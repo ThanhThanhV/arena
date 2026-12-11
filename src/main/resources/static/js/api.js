@@ -76,5 +76,28 @@ export const GameApi = {
     guildDonate: (type = 'GOLD') => requestJson(`/api/guild/donate?type=${type}`, { method: 'POST' }),
     battleGuildBoss: () => requestJson('/api/guild/boss/battle', { method: 'POST' }),
     upgradeGuildTech: (role) => requestJson(`/api/guild/tech/${role}/upgrade`, { method: 'POST' }),
-    buyGuildShopOffer: (offerCode) => requestJson(`/api/guild/shop/buy/${offerCode}`, { method: 'POST' })
+    buyGuildShopOffer: (offerCode) => requestJson(`/api/guild/shop/buy/${offerCode}`, { method: 'POST' }),
+
+    // Epic 9: Quests, Welfare, VIP, Giftcode & Auth
+    getAuthMe: () => requestJson('/api/auth/me'),
+    registerAccount: (username, password, displayName) => requestJson('/api/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({ username, password, displayName })
+    }),
+    loginAccount: (username, password) => requestJson('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ username, password })
+    }),
+    logoutAccount: () => requestJson('/api/auth/logout', { method: 'POST' }),
+
+    getQuestsOverview: () => requestJson('/api/quests/overview'),
+    claimQuest: (code) => requestJson(`/api/quests/claim/${code}`, { method: 'POST' }),
+
+    getWelfareOverview: () => requestJson('/api/welfare/overview'),
+    welfareCheckIn: () => requestJson('/api/welfare/check-in', { method: 'POST' }),
+    claimVipGift: (vipLevel) => requestJson(`/api/welfare/vip/claim/${vipLevel}`, { method: 'POST' }),
+    redeemGiftcode: (code) => requestJson('/api/welfare/giftcode/redeem', {
+        method: 'POST',
+        body: JSON.stringify({ code })
+    })
 };

@@ -19,6 +19,9 @@ import com.academy.arena.repository.FormationSlotRepository;
 import com.academy.arena.repository.HeroInstanceRepository;
 import com.academy.arena.repository.InventoryItemRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
+import com.academy.arena.security.AccountPrincipal;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -55,15 +58,33 @@ public class PlayerBootstrapService {
 
     @Transactional
     public PlayerProfile getOrCreateDefaultPlayer() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.isAuthenticated() && auth.getPrincipal() instanceof AccountPrincipal principal) {
+            PlayerProfile accountProfile = playerRepo.findById(principal.playerId())
+                    .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi cho tài khoản " + principal.username()));
+            ensureEpic6Backfill(accountProfile);
+            return accountProfile;
+        }
         PlayerProfile profile = playerRepo.findFirstByOrderByIdAsc()
-                .orElseGet(this::createStarterPlayer);
+                .orElseGet(() -> createStarterPlayer("Học Viên #01"));
         ensureEpic6Backfill(profile);
         return profile;
     }
 
-    private PlayerProfile createStarterPlayer() {
+    @Transactional
+    public PlayerProfile createNewPlayerProfile(String displayName) {
+        String safeName = (displayName == null || displayName.isBlank()) ? "Học Viên Mới" : displayName.trim();
+        if (safeName.length() > 50) {
+            safeName = safeName.substring(0, 50);
+        }
+        PlayerProfile profile = createStarterPlayer(safeName);
+        ensureEpic6Backfill(profile);
+        return profile;
+    }
+
+    private PlayerProfile createStarterPlayer(String displayName) {
         PlayerProfile profile = new PlayerProfile();
-        profile.setUsername("Học Viên #01");
+        profile.setUsername(displayName);
         profile.setPlayerLevel(1);
         profile.setGold(25000L);
         profile.setHeroExp(15000L);

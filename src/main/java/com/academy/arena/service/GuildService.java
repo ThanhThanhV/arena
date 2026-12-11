@@ -81,6 +81,7 @@ public class GuildService {
     private final GameCatalog catalog;
     private final CombatEngineService combatEngine;
     private final CombatTeamBuilderService teamBuilder;
+    private final QuestService questService;
 
     public GuildService(PlayerBootstrapService bootstrapService,
                         PlayerProfileRepository playerRepo,
@@ -90,7 +91,8 @@ public class GuildService {
                         InventoryService inventoryService,
                         GameCatalog catalog,
                         CombatEngineService combatEngine,
-                        CombatTeamBuilderService teamBuilder) {
+                        CombatTeamBuilderService teamBuilder,
+                        QuestService questService) {
         this.bootstrapService = bootstrapService;
         this.playerRepo = playerRepo;
         this.guildRepo = guildRepo;
@@ -100,6 +102,7 @@ public class GuildService {
         this.catalog = catalog;
         this.combatEngine = combatEngine;
         this.teamBuilder = teamBuilder;
+        this.questService = questService;
     }
 
     @Transactional
@@ -291,6 +294,7 @@ public class GuildService {
 
         addGuildExp(guild, expGain);
         guildRepo.save(guild);
+        questService.recordGuildAction(profile.getId(), false);
 
         return new ShopBuyResultDto(
                 "Điểm danh Bang thành công! +" + coinsGain + " Xu Bang, +" + expGain + " EXP Bang.",
@@ -339,6 +343,7 @@ public class GuildService {
 
         addGuildExp(guild, expGain);
         guildRepo.save(guild);
+        questService.recordGuildAction(profile.getId(), false);
 
         return new ShopBuyResultDto(
                 "Cống hiến thành công! +" + coinsGain + " Xu Bang, +" + expGain + " EXP Bang.",
@@ -430,6 +435,7 @@ public class GuildService {
             profile.setGems(profile.getGems() + gemsGain);
         }
         playerRepo.save(profile);
+        questService.recordGuildAction(profile.getId(), true);
 
         String note = defeated
                 ? "💥 HẠ GỤC BOSS BANG! +150 Xu Bang thưởng kết liễu & +150 💎!"
@@ -512,6 +518,7 @@ public class GuildService {
         if (offer.itemCode() != null && offer.itemQty() > 0) {
             inventoryService.addItem(profile.getId(), offer.itemCode(), offer.itemQty());
         }
+        questService.recordShopBuy(profile.getId());
 
         return new ShopBuyResultDto("Đã đổi thành công: " + offer.name(), offer.code());
     }

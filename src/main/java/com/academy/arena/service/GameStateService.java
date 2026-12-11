@@ -52,6 +52,7 @@ public class GameStateService {
     private final StatCalculatorService statCalc;
     private final CampaignService campaignService;
     private final CombatTeamBuilderService teamBuilder;
+    private final WelfareService welfareService;
 
     public GameStateService(PlayerBootstrapService bootstrapService,
                             HeroInstanceRepository heroRepo,
@@ -64,7 +65,8 @@ public class GameStateService {
                             AfkService afkService,
                             StatCalculatorService statCalc,
                             CampaignService campaignService,
-                            CombatTeamBuilderService teamBuilder) {
+                            CombatTeamBuilderService teamBuilder,
+                            WelfareService welfareService) {
         this.bootstrapService = bootstrapService;
         this.heroRepo = heroRepo;
         this.slotRepo = slotRepo;
@@ -77,6 +79,7 @@ public class GameStateService {
         this.statCalc = statCalc;
         this.campaignService = campaignService;
         this.teamBuilder = teamBuilder;
+        this.welfareService = welfareService;
     }
 
     @Transactional
@@ -84,6 +87,7 @@ public class GameStateService {
         PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
         int quickUsed = LocalDate.now().equals(profile.getQuickBattleResetDate())
                 ? profile.getQuickBattleUsedToday() : 0;
+        WelfareService.VipPerks vip = welfareService.getVipPerks(profile.getId());
 
         PlayerProfileDto profileDto = new PlayerProfileDto(
                 profile.getId(),
@@ -98,9 +102,11 @@ public class GameStateService {
                 profile.getFormationPattern(),
                 profile.getPityCounter(),
                 quickUsed,
-                AfkService.MAX_DAILY_QUICK_BATTLES,
+                AfkService.MAX_DAILY_QUICK_BATTLES + vip.extraQuickBattles(),
                 profile.getSoulCoins(),
-                profile.getEquippedArtifactCode()
+                profile.getEquippedArtifactCode(),
+                vip.vipLevel(),
+                vip.vipExp()
         );
 
         AfkStatusDto afkStatus = afkService.getAfkStatus(profile);

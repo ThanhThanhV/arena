@@ -66,6 +66,7 @@ public class PveModeService {
     private final StatCalculatorService statCalc;
     private final CombatEngineService combatEngine;
     private final CombatTeamBuilderService teamBuilder;
+    private final QuestService questService;
 
     public PveModeService(PlayerBootstrapService bootstrapService,
                           PlayerProfileRepository playerRepo,
@@ -76,7 +77,8 @@ public class PveModeService {
                           GameCatalog catalog,
                           StatCalculatorService statCalc,
                           CombatEngineService combatEngine,
-                          CombatTeamBuilderService teamBuilder) {
+                          CombatTeamBuilderService teamBuilder,
+                          QuestService questService) {
         this.bootstrapService = bootstrapService;
         this.playerRepo = playerRepo;
         this.heroRepo = heroRepo;
@@ -87,6 +89,7 @@ public class PveModeService {
         this.statCalc = statCalc;
         this.combatEngine = combatEngine;
         this.teamBuilder = teamBuilder;
+        this.questService = questService;
     }
 
     @Transactional
@@ -211,6 +214,7 @@ public class PveModeService {
 
             rewards = new RewardBundleDto(gold, exp, stones, gems, tickets, true, drop, bonusNote);
         }
+        questService.recordBattle(profile.getId(), sim.victory(), false, false);
 
         return withRewards(sim, rewards);
     }
@@ -274,6 +278,7 @@ public class PveModeService {
 
             rewards = new RewardBundleDto(gold, exp, stones, gems, tickets, true, null, bonusNote);
         }
+        questService.recordBattle(profile.getId(), sim.victory(), false, false);
 
         return withRewards(sim, rewards);
     }
@@ -358,6 +363,7 @@ public class PveModeService {
 
             rewards = new RewardBundleDto(gold, exp, stones, 0L, 0, false, null, bonusNote);
         }
+        questService.recordBattle(profile.getId(), sim.victory(), false, false);
 
         return withRewards(sim, rewards);
     }
@@ -414,6 +420,7 @@ public class PveModeService {
         profile.setHeroExp(profile.getHeroExp() + partExp);
         profile.setBreakthroughStones(profile.getBreakthroughStones() + partStones);
         playerRepo.save(profile);
+        questService.recordBattle(profile.getId(), sim.victory(), false, true);
 
         RewardBundleDto rewards = new RewardBundleDto(partGold, partExp, partStones, 0L, 0, false, null);
         return new BossBattleReportDto(

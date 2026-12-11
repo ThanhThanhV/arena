@@ -30,6 +30,7 @@ public class CampaignService {
     private final StatCalculatorService statCalc;
     private final CombatEngineService combatEngine;
     private final CombatTeamBuilderService teamBuilder;
+    private final QuestService questService;
 
     public CampaignService(PlayerBootstrapService bootstrapService,
                            PlayerProfileRepository playerRepo,
@@ -37,7 +38,8 @@ public class CampaignService {
                            GameCatalog catalog,
                            StatCalculatorService statCalc,
                            CombatEngineService combatEngine,
-                           CombatTeamBuilderService teamBuilder) {
+                           CombatTeamBuilderService teamBuilder,
+                           QuestService questService) {
         this.bootstrapService = bootstrapService;
         this.playerRepo = playerRepo;
         this.equipmentService = equipmentService;
@@ -45,6 +47,7 @@ public class CampaignService {
         this.statCalc = statCalc;
         this.combatEngine = combatEngine;
         this.teamBuilder = teamBuilder;
+        this.questService = questService;
     }
 
     @Transactional
@@ -143,6 +146,7 @@ public class CampaignService {
             profile.setSummonTickets(profile.getSummonTickets() + rewards.summonTickets());
             playerRepo.save(profile);
         }
+        questService.recordBattle(profile.getId(), sim.victory(), false, false);
 
         return new BattleReportDto(
                 sim.stageNumber(),

@@ -1,7 +1,7 @@
 # Product Backlog — Học Viện Chiến Đấu (Academy Arena)
 
 - **Thư mục dự án:** `C:\Users\ADMIN\IdeaProjects\academy-arena`
-- **Tiến độ tổng thể:** `43 / 50` backlog đã hoàn thành (Giai đoạn 0, Giai đoạn 1 - MVP, Epic 6, Epic 7, Epic 8 & `BL-48`)
+- **Tiến độ tổng thể:** `47 / 50` backlog đã hoàn thành (Giai đoạn 0, Giai đoạn 1 - MVP, Epic 6, Epic 7, Epic 8, Epic 9 & `BL-48`)
 - **Cập nhật lần cuối:** 2026-12-11
 - **Quy ước:** Mỗi khi cập nhật code hoặc hoàn thành tính năng mới, cập nhật lại trạng thái `[x]` và tiến độ trong file này. *(Đã hoàn tất rà soát sâu & gia cố an toàn tài nguyên/UX cho Epic 1–6 + Assets trước khi bước sang Epic 7.)*
 
@@ -67,11 +67,11 @@
 - [x] `BL-40` Boss Bang Hội (HP lưu xuyên trận, thưởng kết liễu) & Shop Bang
 - [x] `BL-41` Kỹ năng Bang Hội (nâng chỉ số vĩnh viễn theo vai trò tướng `TANK/DPS/CONTROL/SUPPORT`)
 
-## Epic 9: Nhiệm Vụ, Phúc Lợi & Tài Khoản (Giai đoạn 3)
-- [ ] `BL-42` Hệ thống Nhiệm vụ ngày / Nhiệm vụ tuần / Thành tựu
-- [ ] `BL-43` Điểm danh 7 ngày tân thủ & tích điểm VIP cày chay
-- [ ] `BL-44` Hệ thống nhập Giftcode nhận quà
-- [ ] `BL-45` Đăng ký / Đăng nhập nhiều tài khoản (Spring Security + JWT/Session)
+## Epic 9: Nhiệm Vụ, Phúc Lợi & Tài Khoản (Đã xong)
+- [x] `BL-42` Hệ thống Nhiệm vụ ngày / Nhiệm vụ tuần / Thành tựu
+- [x] `BL-43` Điểm danh 7 ngày tân thủ & tích điểm VIP cày chay
+- [x] `BL-44` Hệ thống nhập Giftcode nhận quà
+- [x] `BL-45` Đăng ký / Đăng nhập nhiều tài khoản (Spring Security + Session & phân tách người chơi trên BXH PvP)
 
 ## Epic 10: Tùy Biến Cơ Chế Riêng, Đồ Họa & Âm Thanh (Giai đoạn 3)
 - [ ] `BL-46` Chốt & tích hợp các cơ chế chiến đấu mới khác biệt theo thiết kế riêng

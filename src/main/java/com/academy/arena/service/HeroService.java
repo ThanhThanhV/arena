@@ -46,6 +46,7 @@ public class HeroService {
     private final ArenaProfileRepository arenaRepo;
     private final GameCatalog catalog;
     private final StatCalculatorService statCalc;
+    private final QuestService questService;
 
     public HeroService(PlayerBootstrapService bootstrapService,
                        PlayerProfileRepository playerRepo,
@@ -56,7 +57,8 @@ public class HeroService {
                        GuildTechRepository guildTechRepo,
                        ArenaProfileRepository arenaRepo,
                        GameCatalog catalog,
-                       StatCalculatorService statCalc) {
+                       StatCalculatorService statCalc,
+                       QuestService questService) {
         this.bootstrapService = bootstrapService;
         this.playerRepo = playerRepo;
         this.heroRepo = heroRepo;
@@ -67,6 +69,7 @@ public class HeroService {
         this.arenaRepo = arenaRepo;
         this.catalog = catalog;
         this.statCalc = statCalc;
+        this.questService = questService;
     }
 
     @Transactional
@@ -102,6 +105,7 @@ public class HeroService {
 
         playerRepo.save(profile);
         hero = heroRepo.save(hero);
+        questService.recordHeroUpgrade(profile.getId());
         return toDto(hero, profile);
     }
 
@@ -131,6 +135,7 @@ public class HeroService {
 
         playerRepo.save(profile);
         hero = heroRepo.save(hero);
+        questService.recordHeroUpgrade(profile.getId());
         return toDto(hero, profile);
     }
 
@@ -154,6 +159,7 @@ public class HeroService {
 
         playerRepo.save(profile);
         hero = heroRepo.save(hero);
+        questService.recordHeroUpgrade(profile.getId());
         return toDto(hero, profile);
     }
 
@@ -208,6 +214,7 @@ public class HeroService {
         hero.setStars(hero.getStars() + 1);
         playerRepo.save(profile);
         hero = heroRepo.save(hero);
+        questService.recordHeroUpgrade(profile.getId());
         return toDto(hero, profile);
     }
 
@@ -261,6 +268,7 @@ public class HeroService {
         hero.setShards(hero.getShards() + BUY_SHARDS_AMOUNT);
         playerRepo.save(profile);
         hero = heroRepo.save(hero);
+        questService.recordHeroUpgrade(profile.getId());
         return toDto(hero, profile);
     }
 

@@ -28,15 +28,18 @@ public class SummonService {
     private final PlayerProfileRepository playerRepo;
     private final HeroInstanceRepository heroRepo;
     private final GameCatalog catalog;
+    private final QuestService questService;
 
     public SummonService(PlayerBootstrapService bootstrapService,
                          PlayerProfileRepository playerRepo,
                          HeroInstanceRepository heroRepo,
-                         GameCatalog catalog) {
+                         GameCatalog catalog,
+                         QuestService questService) {
         this.bootstrapService = bootstrapService;
         this.playerRepo = playerRepo;
         this.heroRepo = heroRepo;
         this.catalog = catalog;
+        this.questService = questService;
     }
 
     @Transactional
@@ -129,6 +132,7 @@ public class SummonService {
         }
 
         profile = playerRepo.save(profile);
+        questService.recordSummon(profile.getId(), count);
         return new SummonResultDto(pulls, profile.getPityCounter(), profile.getSummonTickets(), profile.getGems());
     }
 }

@@ -124,6 +124,7 @@ public class ArenaService {
     private final StatCalculatorService statCalc;
     private final CombatEngineService combatEngine;
     private final CombatTeamBuilderService teamBuilder;
+    private final QuestService questService;
 
     public ArenaService(PlayerBootstrapService bootstrapService,
                         PlayerProfileRepository playerRepo,
@@ -134,7 +135,8 @@ public class ArenaService {
                         GameCatalog catalog,
                         StatCalculatorService statCalc,
                         CombatEngineService combatEngine,
-                        CombatTeamBuilderService teamBuilder) {
+                        CombatTeamBuilderService teamBuilder,
+                        QuestService questService) {
         this.bootstrapService = bootstrapService;
         this.playerRepo = playerRepo;
         this.arenaRepo = arenaRepo;
@@ -145,6 +147,7 @@ public class ArenaService {
         this.statCalc = statCalc;
         this.combatEngine = combatEngine;
         this.teamBuilder = teamBuilder;
+        this.questService = questService;
     }
 
     @Transactional
@@ -180,6 +183,38 @@ public class ArenaService {
         }
         List<RankCandidate> candidates = new ArrayList<>();
         NPC_RANKERS.forEach(n -> candidates.add(new RankCandidate(n.name(), n.title(), n.rating(), n.power(), false)));
+
+        List<ArenaProfile> allArenas = arenaRepo.findAll();
+        Set<Long> otherIds = allArenas.stream()
+                .map(ArenaProfile::getPlayerId)
+                .filter(id -> !id.equals(profile.getId()))
+                .collect(Collectors.toSet());
+        Map<Long, PlayerProfile> otherProfiles = otherIds.isEmpty()
+                ? Map.of()
+                : playerRepo.findAllById(otherIds).stream().collect(Collectors.toMap(PlayerProfile::getId, Function.identity()));
+        for (ArenaProfile otherArena : allArenas) {
+            if (otherArena.getPlayerId().equals(profile.getId())) {
+                continue;
+            }
+            PlayerProfile other = otherProfiles.get(otherArena.getPlayerId());
+            if (other == null) {
+                continue;
+            }
+            int otherPower = 0;
+            try {
+                List<Long> otherDefSlots = resolveDefenseSlotHeroIds(other.getId(), otherArena);
+                otherPower = teamBuilder.buildTeamFromSlotHeroIds(other, otherDefSlots, "").totalPower();
+            } catch (IllegalStateException ignored) {
+            }
+            candidates.add(new RankCandidate(
+                    other.getUsername(),
+                    resolveRankTierName(otherArena.getRating()),
+                    otherArena.getRating(),
+                    otherPower,
+                    false
+            ));
+        }
+
         String playerTier = resolveRankTierName(arena.getRating());
         candidates.add(new RankCandidate(profile.getUsername() + " (Bạn)", playerTier, arena.getRating(), defensePower, true));
         candidates.sort(Comparator.comparingInt(RankCandidate::rating).reversed()
@@ -327,6 +362,7 @@ public class ArenaService {
 
         profile.setGold(profile.getGold() + goldGain);
         playerRepo.save(profile);
+        questService.recordBattle(profile.getId(), sim.victory(), true, false);
 
         String note = "🏆 +" + coinsGained + " Xu Đấu Trường (" + (actualDelta >= 0 ? "+" : "") + actualDelta + " Điểm Rank)";
         RewardBundleDto rewards = new RewardBundleDto(goldGain, 0L, 0L, 0L, 0, false, null, note);
@@ -394,6 +430,7 @@ public class ArenaService {
         if (offer.itemCode() != null && offer.itemQty() > 0) {
             inventoryService.addItem(profile.getId(), offer.itemCode(), offer.itemQty());
         }
+        questService.recordShopBuy(profile.getId());
 
         return new ShopBuyResultDto("Đã đổi thành công: " + offer.name(), offer.code());
     }

@@ -22,26 +22,33 @@ public class AfkService {
     private final PlayerBootstrapService bootstrapService;
     private final PlayerProfileRepository playerRepo;
     private final GameCatalog catalog;
+    private final WelfareService welfareService;
+    private final QuestService questService;
 
     public AfkService(PlayerBootstrapService bootstrapService,
                       PlayerProfileRepository playerRepo,
-                      GameCatalog catalog) {
+                      GameCatalog catalog,
+                      WelfareService welfareService,
+                      QuestService questService) {
         this.bootstrapService = bootstrapService;
         this.playerRepo = playerRepo;
         this.catalog = catalog;
+        this.welfareService = welfareService;
+        this.questService = questService;
     }
 
     public AfkStatusDto getAfkStatus(PlayerProfile profile) {
         int effectiveStage = Math.max(1, Math.min(catalog.getAllStages().size(), profile.getHighestClearedStage() + 1));
         StageDefinition stage = catalog.getStage(effectiveStage);
+        double vipMult = 1.0 + welfareService.getVipPerks(profile.getId()).afkBonusPct();
 
         long elapsed = Math.max(0L, Duration.between(profile.getLastAfkClaimAt(), Instant.now()).getSeconds());
         long capped = Math.min(MAX_AFK_SECONDS, elapsed);
         double minutes = capped / 60.0;
 
-        long gold = Math.round(stage.afkGoldPerMin() * minutes);
-        long exp = Math.round(stage.afkExpPerMin() * minutes);
-        long stones = Math.round(stage.afkStonesPerMin() * minutes);
+        long gold = Math.round(stage.afkGoldPerMin() * minutes * vipMult);
+        long exp = Math.round(stage.afkExpPerMin() * minutes * vipMult);
+        long stones = Math.round(stage.afkStonesPerMin() * minutes * vipMult);
 
         return new AfkStatusDto(
                 capped,
@@ -69,6 +76,7 @@ public class AfkService {
         profile.setBreakthroughStones(profile.getBreakthroughStones() + status.accruedStones());
         profile.setLastAfkClaimAt(Instant.now());
         playerRepo.save(profile);
+        questService.recordAfkClaim(profile.getId());
 
         return new AfkClaimResultDto(status.accruedGold(), status.accruedExp(), status.accruedStones(), false);
     }
@@ -81,23 +89,27 @@ public class AfkService {
             profile.setQuickBattleResetDate(today);
             profile.setQuickBattleUsedToday(0);
         }
-        if (profile.getQuickBattleUsedToday() >= MAX_DAILY_QUICK_BATTLES) {
-            throw new IllegalStateException("Bạn đã hết lượt Tác Chiến Nhanh hôm nay (" + MAX_DAILY_QUICK_BATTLES + "/" + MAX_DAILY_QUICK_BATTLES + ").");
+        WelfareService.VipPerks vip = welfareService.getVipPerks(profile.getId());
+        int maxDaily = MAX_DAILY_QUICK_BATTLES + vip.extraQuickBattles();
+        if (profile.getQuickBattleUsedToday() >= maxDaily) {
+            throw new IllegalStateException("Bạn đã hết lượt Tác Chiến Nhanh hôm nay (" + maxDaily + "/" + maxDaily + ").");
         }
 
         int effectiveStage = Math.max(1, Math.min(catalog.getAllStages().size(), profile.getHighestClearedStage() + 1));
         StageDefinition stage = catalog.getStage(effectiveStage);
+        double vipMult = 1.0 + vip.afkBonusPct();
 
-        // 120 minutes of AFK rewards instantly
-        long gold = stage.afkGoldPerMin() * 120L;
-        long exp = stage.afkExpPerMin() * 120L;
-        long stones = Math.round(stage.afkStonesPerMin() * 120L);
+        // 120 minutes of AFK rewards instantly (+ VIP bonus)
+        long gold = Math.round(stage.afkGoldPerMin() * 120.0 * vipMult);
+        long exp = Math.round(stage.afkExpPerMin() * 120.0 * vipMult);
+        long stones = Math.round(stage.afkStonesPerMin() * 120.0 * vipMult);
 
         profile.setGold(profile.getGold() + gold);
         profile.setHeroExp(profile.getHeroExp() + exp);
         profile.setBreakthroughStones(profile.getBreakthroughStones() + stones);
         profile.setQuickBattleUsedToday(profile.getQuickBattleUsedToday() + 1);
         playerRepo.save(profile);
+        questService.recordAfkClaim(profile.getId());
 
         return new AfkClaimResultDto(gold, exp, stones, true);
     }

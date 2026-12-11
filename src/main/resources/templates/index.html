@@ -24,7 +24,10 @@
                     </div>
                 </div>
             </div>
-            <div class="version-pill" th:text="${appVersion}">MVP v1.0</div>
+            <div class="top-actions">
+                <button class="vip-pill" id="btnOpenWelfare" title="Phúc Lợi 7 Ngày, VIP & Giftcode">👑 VIP <span id="topVipLevel">0</span></button>
+                <button class="account-pill" id="btnOpenAccount" title="Tài Khoản & Đăng Nhập">👤 <span id="topAccountLabel">Khách</span></button>
+            </div>
         </div>
 
         <div class="resource-strip">
@@ -132,6 +135,11 @@
                     <span>🏰</span>
                     <strong>Bang Hội</strong>
                     <small>Boss & Kỹ Năng</small>
+                </button>
+                <button class="quick-tile" id="btnOpenQuests">
+                    <span>📜</span>
+                    <strong>Nhiệm Vụ</strong>
+                    <small>Ngày • Tuần • Thành Tựu</small>
                 </button>
             </div>
         </section>
@@ -434,6 +442,49 @@
             <button class="subtab-btn" data-guildtab="shop">🛒 Shop</button>
         </div>
         <div id="guildModalBody"></div>
+    </div>
+</div>
+
+<!-- Epic 9: Quest Modal -->
+<div class="modal-backdrop" id="questModal" style="display:none;">
+    <div class="modal-card">
+        <button class="modal-close" id="btnCloseQuestModal">✕</button>
+        <div class="row-between" style="padding-right:32px;margin-bottom:8px;">
+            <h3>📜 Nhiệm Vụ & Thành Tựu</h3>
+            <span class="soul-pill">🎁 <strong id="questClaimableBadge">0</strong></span>
+        </div>
+        <div class="subtab-bar" style="grid-template-columns:repeat(3,1fr);margin-bottom:10px;">
+            <button class="subtab-btn active" data-questtab="daily">☀️ Hàng Ngày</button>
+            <button class="subtab-btn" data-questtab="weekly">📅 Hàng Tuần</button>
+            <button class="subtab-btn" data-questtab="achievements">🏅 Thành Tựu</button>
+        </div>
+        <div id="questModalBody"></div>
+    </div>
+</div>
+
+<!-- Epic 9: Welfare (7-Day, F2P VIP, Giftcode) Modal -->
+<div class="modal-backdrop" id="welfareModal" style="display:none;">
+    <div class="modal-card">
+        <button class="modal-close" id="btnCloseWelfareModal">✕</button>
+        <div class="row-between" style="padding-right:32px;margin-bottom:8px;">
+            <h3>🎁 Phúc Lợi & VIP Cày Chay</h3>
+            <span class="soul-pill">👑 VIP <strong id="welfareVipBadge">0</strong></span>
+        </div>
+        <div class="subtab-bar" style="grid-template-columns:repeat(3,1fr);margin-bottom:10px;">
+            <button class="subtab-btn active" data-welfaretab="newbie">🗓️ 7 Ngày</button>
+            <button class="subtab-btn" data-welfaretab="vip">👑 VIP</button>
+            <button class="subtab-btn" data-welfaretab="giftcode">🎟️ Giftcode</button>
+        </div>
+        <div id="welfareModalBody"></div>
+    </div>
+</div>
+
+<!-- Epic 9: Account Modal -->
+<div class="modal-backdrop" id="accountModal" style="display:none;">
+    <div class="modal-card">
+        <button class="modal-close" id="btnCloseAccountModal">✕</button>
+        <h3 style="margin-bottom:10px;">👤 Quản Lý Tài Khoản</h3>
+        <div id="accountModalBody"></div>
     </div>
 </div>
 

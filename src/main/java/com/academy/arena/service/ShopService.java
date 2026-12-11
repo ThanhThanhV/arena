@@ -75,15 +75,18 @@ public class ShopService {
     private final PlayerProfileRepository playerRepo;
     private final ShopDailyStateRepository shopRepo;
     private final InventoryService inventoryService;
+    private final QuestService questService;
 
     public ShopService(PlayerBootstrapService bootstrapService,
                        PlayerProfileRepository playerRepo,
                        ShopDailyStateRepository shopRepo,
-                       InventoryService inventoryService) {
+                       InventoryService inventoryService,
+                       QuestService questService) {
         this.bootstrapService = bootstrapService;
         this.playerRepo = playerRepo;
         this.shopRepo = shopRepo;
         this.inventoryService = inventoryService;
+        this.questService = questService;
     }
 
     @Transactional
@@ -153,6 +156,7 @@ public class ShopService {
         daily.setPurchasedCodes(String.join(",", purchased));
         playerRepo.save(profile);
         shopRepo.save(daily);
+        questService.recordShopBuy(profile.getId());
 
         return new ShopBuyResultDto("Đã mua thành công: " + offer.name() + "!", offerCode);
     }
