@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title th:text="${appTitle}">Học Viện Chiến Đấu</title>
+    <link rel="stylesheet" th:href="@{/css/game.css}">
+</head>
+<body>
+<div class="ambient-bg"></div>
+
+<div class="phone-shell">
+    <!-- Top Header & Resource Bar -->
+    <header class="top-bar">
+        <div class="player-row">
+            <div class="player-badge">
+                <div class="avatar-ring">HV</div>
+                <div>
+                    <div class="player-name" id="playerName">Học Viên #01</div>
+                    <div class="player-sub">
+                        <span id="playerLevelBadge">Lv.1</span>
+                        <span>•</span>
+                        <span class="power-text">⚔️ <strong id="totalPowerText">0</strong></span>
+                    </div>
+                </div>
+            </div>
+            <div class="version-pill" th:text="${appVersion}">MVP v1.0</div>
+        </div>
+
+        <div class="resource-strip">
+            <div class="res-pill" title="Vàng">
+                <span class="res-ico">🪙</span>
+                <span id="resGold">0</span>
+            </div>
+            <div class="res-pill" title="EXP Tướng">
+                <span class="res-ico">📘</span>
+                <span id="resExp">0</span>
+            </div>
+            <div class="res-pill" title="Đá Tiến Bậc">
+                <span class="res-ico">🔮</span>
+                <span id="resStones">0</span>
+            </div>
+            <div class="res-pill" title="Kim Cương">
+                <span class="res-ico">💎</span>
+                <span id="resGems">0</span>
+            </div>
+            <div class="res-pill" title="Vé Chiêu Mộ">
+                <span class="res-ico">🎫</span>
+                <span id="resTickets">0</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Scrollable Viewport -->
+    <main class="main-viewport">
+
+        <!-- TAB 1: LOBBY -->
+        <section id="tab-lobby" class="tab-panel active">
+            <div class="card hero-banner-card">
+                <div class="banner-overlay">
+                    <div class="tag-pill">CHIẾN DỊCH HIỆN TẠI</div>
+                    <h2 id="lobbyStageTitle">Cổng Học Viện - Ải 1-1</h2>
+                    <p id="lobbyStageSub">Treo máy tại ải cao nhất để tăng sản lượng rương AFK.</p>
+                    <div class="banner-actions">
+                        <button class="btn btn-primary" id="btnLobbyQuickFight">⚔️ Khiêu Chiến Ngay</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card afk-card">
+                <div class="card-header">
+                    <div>
+                        <h3>🎁 Rương Treo Máy (AFK)</h3>
+                        <small id="afkRateText">Tốc độ: 0 Vàng/phút • 0 EXP/phút</small>
+                    </div>
+                    <span class="timer-badge" id="afkTimerText">00:00:00</span>
+                </div>
+                <div class="afk-loot-grid">
+                    <div class="loot-box">
+                        <span class="loot-ico">🪙</span>
+                        <strong id="afkAccruedGold">0</strong>
+                        <small>Vàng</small>
+                    </div>
+                    <div class="loot-box">
+                        <span class="loot-ico">📘</span>
+                        <strong id="afkAccruedExp">0</strong>
+                        <small>EXP Tướng</small>
+                    </div>
+                    <div class="loot-box">
+                        <span class="loot-ico">🔮</span>
+                        <strong id="afkAccruedStones">0</strong>
+                        <small>Đá Tiến Bậc</small>
+                    </div>
+                </div>
+                <div class="afk-actions">
+                    <button class="btn btn-gold" id="btnClaimAfk">Nhận Rương</button>
+                    <button class="btn btn-secondary" id="btnQuickBattle">⚡ Tác Chiến Nhanh (<span id="quickBattleRemain">3</span>/3)</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3>🛡️ Đội Hình Ra Trận</h3>
+                    <button class="btn-link" data-nav="formation">Chỉnh sửa →</button>
+                </div>
+                <div class="aura-banner" id="lobbyAuraBanner">Đang tải Hào Quang...</div>
+                <div class="mini-squad-strip" id="lobbySquadStrip"></div>
+            </div>
+        </section>
+
+        <!-- TAB 2: HEROES, EQUIPMENT & ARTIFACTS -->
+        <section id="tab-heroes" class="tab-panel">
+            <div class="subtab-bar">
+                <button class="subtab-btn active" data-herotab="heroes">🦸 Anh Hùng</button>
+                <button class="subtab-btn" data-herotab="equipment">⚔️ Trang Bị & Rèn</button>
+                <button class="subtab-btn" data-herotab="artifacts">🔱 Thần Khí</button>
+            </div>
+
+            <div id="subtab-heroes">
+                <div class="section-head">
+                    <div class="row-between">
+                        <h2>Kho Anh Hùng (<span id="heroCountText">0</span>)</h2>
+                        <span class="soul-pill" title="Xu Linh Hồn (dùng mua mảnh)">👻 <strong id="soulCoinsText">0</strong></span>
+                    </div>
+                    <div class="filter-chips" id="heroFactionFilters">
+                        <button class="chip active" data-faction="ALL">Tất cả</button>
+                        <button class="chip" data-faction="SCIENCE">Khoa Học</button>
+                        <button class="chip" data-faction="MAGIC">Ma Pháp</button>
+                        <button class="chip" data-faction="COMBAT">Chiến Đấu</button>
+                        <button class="chip" data-faction="DEMON">Ác Ma</button>
+                        <button class="chip" data-faction="DIVINE">Thần Minh</button>
+                    </div>
+                </div>
+                <div class="hero-grid" id="heroGrid" style="margin-top:10px;"></div>
+            </div>
+
+            <div id="subtab-equipment" style="display:none;">
+                <div class="section-head">
+                    <div class="row-between">
+                        <h2>Kho Trang Bị (<span id="equipCountText">0</span>)</h2>
+                        <small style="color:#94a3b8;">Rèn: 2 đồ thừa cùng bậc</small>
+                    </div>
+                    <div class="filter-chips" id="equipSlotFilters">
+                        <button class="chip active" data-slot="ALL">Tất cả</button>
+                        <button class="chip" data-slot="WEAPON">⚔️ Vũ Khí</button>
+                        <button class="chip" data-slot="ARMOR">🛡️ Giáp</button>
+                        <button class="chip" data-slot="BOOTS">👢 Giày</button>
+                        <button class="chip" data-slot="ACCESSORY">💍 Phụ Kiện</button>
+                    </div>
+                </div>
+                <div class="equip-grid" id="equipmentGrid" style="margin-top:10px;"></div>
+            </div>
+
+            <div id="subtab-artifacts" style="display:none;">
+                <div class="section-head">
+                    <h2>Kho Thần Khí (Kích hoạt mỗi 3 hiệp)</h2>
+                </div>
+                <div class="artifact-list" id="artifactGrid" style="margin-top:10px;"></div>
+            </div>
+        </section>
+
+        <!-- TAB 3: FORMATION -->
+        <section id="tab-formation" class="tab-panel">
+            <div class="section-head">
+                <h2>Xếp Đội Hình (6 Ô)</h2>
+                <button class="btn btn-primary btn-sm" id="btnSaveFormation">💾 Lưu Đội Hình</button>
+            </div>
+
+            <div class="card">
+                <div class="sub-label">Chọn Trận Pháp</div>
+                <div class="pattern-selector" id="patternSelector"></div>
+            </div>
+
+            <div class="card">
+                <div class="aura-banner" id="formationAuraBanner">Hào Quang Hệ</div>
+                <div class="aura-banner" id="formationArtifactBanner" style="border-color:rgba(250,204,21,0.35);background:rgba(250,204,21,0.08);display:flex;justify-content:space-between;align-items:center;">
+                    <span>🔱 Thần Khí: Chưa chọn</span>
+                    <button class="btn-link" id="btnGoArtifacts">Đổi →</button>
+                </div>
+                <div class="counter-mini-guide">
+                    <span>⚡ Khắc chế (+25% ST, +10% Bạo):</span>
+                    <span class="c-badge" style="color:#00d2ff">Khoa Học</span> ›
+                    <span class="c-badge" style="color:#a855f7">Ma Pháp</span> ›
+                    <span class="c-badge" style="color:#f97316">Chiến Đấu</span> ›
+                    <span class="c-badge" style="color:#00d2ff">Khoa Học</span>
+                    <span class="sep">|</span>
+                    <span class="c-badge" style="color:#ef4444">Ác Ma</span> ⇄
+                    <span class="c-badge" style="color:#facc15">Thần Minh</span>
+                </div>
+
+                <div class="formation-board">
+                    <div class="row-label">Hàng Trước (Đỡ đòn / Tiên phong • Ô 1–3)</div>
+                    <div class="slots-row" id="frontSlotsRow"></div>
+                    <div class="row-label">Hàng Sau (Sát thương / Hỗ trợ • Ô 4–6)</div>
+                    <div class="slots-row" id="backSlotsRow"></div>
+                </div>
+                <p class="hint-text" id="formationHint">Chạm vào 1 ô trên bàn rồi chọn tướng bên dưới để xếp hoặc hoán đổi.</p>
+            </div>
+
+            <div class="card">
+                <div class="sub-label">Chọn Tướng Để Xếp</div>
+                <div class="picker-strip" id="formationHeroPicker"></div>
+            </div>
+        </section>
+
+        <!-- TAB 4: SUMMON -->
+        <section id="tab-summon" class="tab-panel">
+            <div class="card summon-portal-card">
+                <div class="portal-glow"></div>
+                <div class="tag-pill">TRIỆU HỒI ĐA VŨ TRỤ</div>
+                <h2>Cổng Chiêu Mộ Anh Hùng</h2>
+                <p>SSR: 8% • SR: 32% • R: 60% • Trùng tướng tự chuyển thành Mảnh (đủ 50 mảnh hoặc phôi cùng hệ để Tăng Sao)</p>
+
+                <div class="pity-box">
+                    <div class="pity-head">
+                        <span>Bảo hiểm SSR chắc chắn</span>
+                        <strong id="pityText">0 / 30</strong>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="pityBar" style="width:0%"></div>
+                    </div>
+                </div>
+
+                <div class="summon-buttons">
+                    <button class="btn btn-secondary" id="btnSummon1">
+                        <div>Quay x1</div>
+                        <small id="summon1Cost">1 🎫 hoặc 250 💎</small>
+                    </button>
+                    <button class="btn btn-gold" id="btnSummon10">
+                        <div>Quay x10</div>
+                        <small id="summon10Cost">10 🎫 hoặc 2.200 💎</small>
+                    </button>
+                </div>
+            </div>
+
+            <div class="card" id="summonResultCard" style="display:none;">
+                <div class="card-header">
+                    <h3>✨ Kết Quả Chiêu Mộ</h3>
+                </div>
+                <div class="summon-result-grid" id="summonResultGrid"></div>
+            </div>
+        </section>
+
+        <!-- TAB 5: CAMPAIGN & CANVAS ARENA -->
+        <section id="tab-battle" class="tab-panel">
+            <!-- Stage Picker View -->
+            <div id="campaignListView">
+                <div class="section-head">
+                    <h2>Bản Đồ Vượt Ải</h2>
+                    <span class="stage-progress-pill" id="stageProgressPill">Đã vượt: 0/15</span>
+                </div>
+                <div class="stage-list" id="stageList"></div>
+            </div>
+
+            <!-- HTML5 Canvas Arena View -->
+            <div id="arenaView" style="display:none;">
+                <div class="arena-topbar">
+                    <button class="btn btn-secondary btn-xs" id="btnBackToStages">← Danh sách ải</button>
+                    <div class="arena-title-wrap">
+                        <strong id="arenaStageTitle">Ải 1-1</strong>
+                        <span id="arenaRoundBadge">Hiệp 1 / 15</span>
+                    </div>
+                    <div class="arena-controls">
+                        <button class="btn btn-secondary btn-xs" id="btnSpeedToggle">x1</button>
+                        <button class="btn btn-secondary btn-xs" id="btnSkipBattle">Skip</button>
+                    </div>
+                </div>
+
+                <div class="arena-aura-strip">
+                    <span id="arenaPlayerAura">Phe ta: -</span>
+                    <span id="arenaEnemyAura">Phe địch: -</span>
+                </div>
+
+                <div class="canvas-wrapper">
+                    <canvas id="battleCanvas" width="440" height="520"></canvas>
+                </div>
+
+                <div class="arena-footer">
+                    <button class="btn-link" id="btnToggleBattleLog">📜 Xem nhật ký chiến đấu</button>
+                    <div class="arena-replay-btns" id="arenaPostButtons" style="display:none;">
+                        <button class="btn btn-secondary btn-sm" id="btnRetryStage">🔄 Đánh Lại</button>
+                        <button class="btn btn-primary btn-sm" id="btnNextStage" style="display:none;">▶ Ải Tiếp Theo</button>
+                    </div>
+                </div>
+
+                <div class="battle-log-box" id="battleLogBox" style="display:none;"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <button class="nav-btn active" data-nav="lobby">
+            <span class="nav-ico">🏰</span>
+            <span>Sảnh</span>
+        </button>
+        <button class="nav-btn" data-nav="heroes">
+            <span class="nav-ico">🦸</span>
+            <span>Tướng</span>
+        </button>
+        <button class="nav-btn" data-nav="formation">
+            <span class="nav-ico">🛡️</span>
+            <span>Đội Hình</span>
+        </button>
+        <button class="nav-btn" data-nav="summon">
+            <span class="nav-ico">✨</span>
+            <span>Chiêu Mộ</span>
+        </button>
+        <button class="nav-btn" data-nav="battle">
+            <span class="nav-ico">⚔️</span>
+            <span>Chiến Đấu</span>
+        </button>
+    </nav>
+</div>
+
+<!-- Hero Detail Modal -->
+<div class="modal-backdrop" id="heroModal" style="display:none;">
+    <div class="modal-card">
+        <button class="modal-close" id="btnCloseHeroModal">✕</button>
+        <div id="heroModalBody"></div>
+    </div>
+</div>
+
+<!-- Battle Result Modal -->
+<div class="modal-backdrop" id="battleResultModal" style="display:none;">
+    <div class="modal-card result-modal-card">
+        <div id="battleResultBody"></div>
+    </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script type="module" th:src="@{/js/app.js}"></script>
+</body>
+</html>

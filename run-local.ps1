@@ -1,0 +1,25 @@
+$ErrorActionPreference = "Stop"
+
+$jdk21 = "C:\Users\ADMIN\.jdks\ms-21.0.11"
+if (Test-Path $jdk21) {
+    $env:JAVA_HOME = $jdk21
+    $env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
+}
+
+$mvnCmd = Get-Command mvn -ErrorAction SilentlyContinue
+if ($mvnCmd) {
+    $mvn = $mvnCmd.Source
+} else {
+    $bundled = "C:\Program Files\JetBrains\IntelliJ IDEA 2024.1.2\plugins\maven\lib\maven3\bin\mvn.cmd"
+    if (Test-Path $bundled) {
+        $mvn = $bundled
+    } else {
+        Write-Error "Khong tim thay Maven (mvn). Vui long cai Maven hoac them vao PATH."
+        exit 1
+    }
+}
+
+Write-Host "Using JAVA_HOME: $env:JAVA_HOME"
+Write-Host "Using Maven: $mvn"
+Set-Location $PSScriptRoot
+& $mvn spring-boot:run

@@ -1,0 +1,104 @@
+package com.academy.arena.service;
+
+import com.academy.arena.domain.catalog.GameCatalog;
+import com.academy.arena.domain.catalog.StageDefinition;
+import com.academy.arena.domain.entity.PlayerProfile;
+import com.academy.arena.dto.AfkClaimResultDto;
+import com.academy.arena.dto.AfkStatusDto;
+import com.academy.arena.repository.PlayerProfileRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+
+@Service
+public class AfkService {
+
+    public static final long MAX_AFK_SECONDS = 12L * 3600L;
+    public static final int MAX_DAILY_QUICK_BATTLES = 3;
+
+    private final PlayerBootstrapService bootstrapService;
+    private final PlayerProfileRepository playerRepo;
+    private final GameCatalog catalog;
+
+    public AfkService(PlayerBootstrapService bootstrapService,
+                      PlayerProfileRepository playerRepo,
+                      GameCatalog catalog) {
+        this.bootstrapService = bootstrapService;
+        this.playerRepo = playerRepo;
+        this.catalog = catalog;
+    }
+
+    public AfkStatusDto getAfkStatus(PlayerProfile profile) {
+        int effectiveStage = Math.max(1, Math.min(catalog.getAllStages().size(), profile.getHighestClearedStage() + 1));
+        StageDefinition stage = catalog.getStage(effectiveStage);
+
+        long elapsed = Math.max(0L, Duration.between(profile.getLastAfkClaimAt(), Instant.now()).getSeconds());
+        long capped = Math.min(MAX_AFK_SECONDS, elapsed);
+        double minutes = capped / 60.0;
+
+        long gold = Math.round(stage.afkGoldPerMin() * minutes);
+        long exp = Math.round(stage.afkExpPerMin() * minutes);
+        long stones = Math.round(stage.afkStonesPerMin() * minutes);
+
+        return new AfkStatusDto(
+                capped,
+                MAX_AFK_SECONDS,
+                gold,
+                exp,
+                stones,
+                stage.afkGoldPerMin(),
+                stage.afkExpPerMin(),
+                stage.afkStonesPerMin(),
+                stage.stageCode()
+        );
+    }
+
+    @Transactional
+    public AfkClaimResultDto claimAfkRewards() {
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        AfkStatusDto status = getAfkStatus(profile);
+        if (status.accruedGold() <= 0 && status.accruedExp() <= 0 && status.accruedStones() <= 0) {
+            throw new IllegalStateException("Rương AFK chưa tích lũy đủ tài nguyên, hãy chờ thêm một chút.");
+        }
+
+        profile.setGold(profile.getGold() + status.accruedGold());
+        profile.setHeroExp(profile.getHeroExp() + status.accruedExp());
+        profile.setBreakthroughStones(profile.getBreakthroughStones() + status.accruedStones());
+        profile.setLastAfkClaimAt(Instant.now());
+        playerRepo.save(profile);
+
+        return new AfkClaimResultDto(status.accruedGold(), status.accruedExp(), status.accruedStones(), false);
+    }
+
+    @Transactional
+    public AfkClaimResultDto quickBattle() {
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        LocalDate today = LocalDate.now();
+        if (!today.equals(profile.getQuickBattleResetDate())) {
+            profile.setQuickBattleResetDate(today);
+            profile.setQuickBattleUsedToday(0);
+        }
+        if (profile.getQuickBattleUsedToday() >= MAX_DAILY_QUICK_BATTLES) {
+            throw new IllegalStateException("Bạn đã hết lượt Tác Chiến Nhanh hôm nay (" + MAX_DAILY_QUICK_BATTLES + "/" + MAX_DAILY_QUICK_BATTLES + ").");
+        }
+
+        int effectiveStage = Math.max(1, Math.min(catalog.getAllStages().size(), profile.getHighestClearedStage() + 1));
+        StageDefinition stage = catalog.getStage(effectiveStage);
+
+        // 120 minutes of AFK rewards instantly
+        long gold = stage.afkGoldPerMin() * 120L;
+        long exp = stage.afkExpPerMin() * 120L;
+        long stones = Math.round(stage.afkStonesPerMin() * 120L);
+
+        profile.setGold(profile.getGold() + gold);
+        profile.setHeroExp(profile.getHeroExp() + exp);
+        profile.setBreakthroughStones(profile.getBreakthroughStones() + stones);
+        profile.setQuickBattleUsedToday(profile.getQuickBattleUsedToday() + 1);
+        playerRepo.save(profile);
+
+        return new AfkClaimResultDto(gold, exp, stones, true);
+    }
+}

@@ -1,0 +1,24 @@
+{
+  "heroes": {
+    "sci_kael": "/assets/heroes/sci_kael.jpg",
+    "sci_aegis": "/assets/heroes/sci_aegis.jpg",
+    "sci_nova": "/assets/heroes/sci_nova.jpg",
+    "mag_lyra": "/assets/heroes/mag_lyra.jpg",
+    "mag_orion": "/assets/heroes/mag_orion.jpg",
+    "mag_sylvie": "/assets/heroes/mag_sylvie.jpg",
+    "cmb_rengo": "/assets/heroes/cmb_rengo.jpg",
+    "cmb_bram": "/assets/heroes/cmb_bram.jpg",
+    "cmb_kira": "/assets/heroes/cmb_kira.jpg",
+    "dem_vex": "/assets/heroes/dem_vex.jpg",
+    "dem_morvus": "/assets/heroes/dem_morvus.jpg",
+    "dem_nyx": "/assets/heroes/dem_nyx.jpg",
+    "div_seraphina": "/assets/heroes/div_seraphina.jpg",
+    "div_solarion": "/assets/heroes/div_solarion.jpg",
+    "div_aurora": "/assets/heroes/div_aurora.jpg"
+  },
+  "backgrounds": {
+    "academy_courtyard": "/assets/backgrounds/academy_courtyard.jpg",
+    "arcane_spire": "/assets/backgrounds/arcane_spire.jpg",
+    "celestial_ruins": "/assets/backgrounds/celestial_ruins.jpg"
+  }
+}

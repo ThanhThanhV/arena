@@ -1,0 +1,80 @@
+# Product Backlog — Học Viện Chiến Đấu (Academy Arena)
+
+- **Thư mục dự án:** `C:\Users\ADMIN\IdeaProjects\academy-arena`
+- **Tiến độ tổng thể:** `32 / 50` backlog đã hoàn thành (Giai đoạn 0, Giai đoạn 1 - MVP, Epic 6 & `BL-48`)
+- **Cập nhật lần cuối:** 2026-12-11
+- **Quy ước:** Mỗi khi cập nhật code hoặc hoàn thành tính năng mới, cập nhật lại trạng thái `[x]` và tiến độ trong file này. *(Đã hoàn tất rà soát sâu & gia cố an toàn tài nguyên/UX cho Epic 1–6 + Assets trước khi bước sang Epic 7.)*
+
+---
+
+## Epic 1: Hạ Tầng & Dữ Liệu Nền (Đã xong)
+- [x] `BL-01` Khởi tạo project Spring Boot + Thymeleaf + H2 File DB + script chạy local
+- [x] `BL-01b` Kết nối runtime database sang MySQL 8.4 (`localhost:3306/academy_arena`) cho MySQL Workbench
+- [x] `BL-02` Thiết kế model dữ liệu người chơi, tướng sở hữu và đội hình 6 ô
+- [x] `BL-03` Xây dựng catalog 15 tướng gốc (5 hệ, 4 vai trò, R/SR/SSR)
+- [x] `BL-04` Xây dựng catalog 15 ải chiến dịch (3 chương, có ải Boss)
+- [x] `BL-05` Tự động khởi tạo tài khoản tân thủ (tài nguyên & 4 tướng mặc định)
+- [x] `BL-06` Viết test tự động (Combat Engine + API) và xác minh chạy `localhost:8080`
+
+## Epic 2: Sảnh Chính & Treo Máy AFK (Đã xong)
+- [x] `BL-07` Màn hình Sảnh chính hiển thị thanh tài nguyên, lực chiến và ải hiện tại
+- [x] `BL-08` Logic tích lũy rương AFK theo thời gian thực (tối đa 12 giờ) theo ải cao nhất
+- [x] `BL-09` Chức năng Nhận Rương AFK & Tác Chiến Nhanh (+2 giờ, 3 lượt/ngày)
+
+## Epic 3: Anh Hùng & Đội Hình (Đã xong)
+- [x] `BL-10` Màn hình Kho Tướng & bộ lọc theo 5 hệ
+- [x] `BL-11` Chi tiết Tướng (chỉ số, 3 kỹ năng) & tính năng Nâng cấp (+1 / +5 cấp)
+- [x] `BL-12` Tính năng Đột Phá bậc (mở giới hạn cấp & mở Nội Tại ở Bậc 2)
+- [x] `BL-13` Tính năng Tái Sinh (Reset tướng hoàn 100% tài nguyên)
+- [x] `BL-14` Màn hình xếp đội hình 6 ô (Hàng trước / Hàng sau)
+- [x] `BL-15` Hệ thống 3 Trận Pháp & tự động kích hoạt Hào Quang Hệ
+
+## Epic 4: Triệu Hồi Gacha (Đã xong)
+- [x] `BL-16` Banner Chiêu Mộ x1 / x10 (dùng Vé hoặc Kim Cương)
+- [x] `BL-17` Cơ chế bảo hiểm chắc chắn SSR sau 30 lượt (Pity)
+- [x] `BL-18` Tự động đổi tướng trùng thành Mảnh & tự tăng Sao mỗi 50 mảnh
+
+## Epic 5: Chiến Đấu & HTML5 Canvas (Đã xong)
+- [x] `BL-19` Combat Engine phía server (6v6 theo lượt, Tốc Độ, Nộ 100, Tuyệt Kỹ, Khắc chế 5 hệ)
+- [x] `BL-20` Hệ thống hiệu ứng chiến đấu (Choáng, Thiêu Đốt, Khiên, Hồi máu, Tăng Công, Phá Giáp)
+- [x] `BL-21` Màn hình chọn 15 ải & trao thưởng vượt ải lần đầu / đánh lại
+- [x] `BL-22` Diễn hoạt trận đấu 60fps trên HTML5 Canvas (animation, sát thương bay, HP/Nộ)
+- [x] `BL-23` Điều khiển trận đấu (tốc độ x1/x2, Skip, Nhật ký chiến đấu, Đánh lại / Ải tiếp)
+- [x] `BL-24` Cơ chế nạp ảnh rời qua `assets-manifest.json` (fallback vẽ Canvas khi chưa có ảnh)
+
+---
+
+## Epic 6: Trang Bị, Thần Khí & Nâng Sao Sâu (Đã xong)
+- [x] `BL-25` Thiết kế dữ liệu & 4–6 ô Trang bị cho từng tướng
+- [x] `BL-26` Kích hoạt hiệu ứng Bộ Trang Bị (Set 2 món / 4 món)
+- [x] `BL-27` Cường hóa & ghép nâng bậc Trang bị
+- [x] `BL-28` Giao diện Tăng Sao nâng cao (dùng bản sao + tướng phôi cùng hệ)
+- [x] `BL-29` Tính năng Phân Rã tướng dư thành Xu đổi mảnh
+- [x] `BL-30` Hệ thống Thần Khí / Bổ trợ chiến đấu (kỹ năng kích hoạt theo lượt trong Combat)
+
+## Epic 7: PvE Mở Rộng & Kinh Tế (Giai đoạn 2)
+- [ ] `BL-31` Chế độ Tháp Thử Thách (leo tầng vô cực tăng dần độ khó)
+- [ ] `BL-32` Chế độ Tháp Hệ (giới hạn chỉ dùng tướng cùng hệ)
+- [ ] `BL-33` Phó bản ngày (Vàng, EXP, Mảnh tướng, Đá đột phá — giới hạn lượt/ngày)
+- [ ] `BL-34` Chế độ Săn Boss (tính tổng sát thương nhận mốc thưởng)
+- [ ] `BL-35` Màn hình Túi Đồ (quản lý vật phẩm, mảnh tướng, rương chọn)
+- [ ] `BL-36` Hệ thống Cửa Hàng (Shop thường, Shop Phân rã, làm mới theo ngày)
+
+## Epic 8: PvP & Bang Hội (Giai đoạn 3)
+- [ ] `BL-37` Đấu Trường PvP (xếp đội hình Thủ/Công, khiêu chiến Bot/Người chơi)
+- [ ] `BL-38` Bảng xếp hạng Đấu Trường, thưởng mùa & Shop Đấu Trường
+- [ ] `BL-39` Bang Hội cơ bản (tạo/gia nhập, điểm danh, đóng góp)
+- [ ] `BL-40` Boss Bang Hội & Shop Bang
+- [ ] `BL-41` Kỹ năng Bang Hội (nâng chỉ số vĩnh viễn theo vai trò/hệ)
+
+## Epic 9: Nhiệm Vụ, Phúc Lợi & Tài Khoản (Giai đoạn 3)
+- [ ] `BL-42` Hệ thống Nhiệm vụ ngày / Nhiệm vụ tuần / Thành tựu
+- [ ] `BL-43` Điểm danh 7 ngày tân thủ & tích điểm VIP cày chay
+- [ ] `BL-44` Hệ thống nhập Giftcode nhận quà
+- [ ] `BL-45` Đăng ký / Đăng nhập nhiều tài khoản (Spring Security + JWT/Session)
+
+## Epic 10: Tùy Biến Cơ Chế Riêng, Đồ Họa & Âm Thanh (Giai đoạn 3)
+- [ ] `BL-46` Chốt & tích hợp các cơ chế chiến đấu mới khác biệt theo thiết kế riêng
+- [ ] `BL-47` Chế độ đánh bán tự động / thủ công (chủ động chọn mục tiêu & bấm Tuyệt Kỹ trên Canvas)
+- [x] `BL-48` Thay bộ ảnh chính thức cho toàn bộ tướng, nền đấu và icon UI vào `static/assets/` (15 chân dung tướng + 3 nền sân đấu gốc đã tối ưu JPEG ~1 MB, rà soát & sửa xong lỗi Epic 1–6)
+- [ ] `BL-49` Thêm hiệu ứng âm thanh (đánh, tung chiêu, quay gacha, thắng/thua) và nhạc nền
