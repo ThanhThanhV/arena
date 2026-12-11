@@ -10,6 +10,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import jakarta.persistence.Version;
 
 @Entity
 @Table(
@@ -31,6 +32,10 @@ public class InventoryItem {
 
     @Column(nullable = false)
     private int quantity;
+
+    @Version
+    @Column(nullable = false, columnDefinition = "bigint default 0")
+    private long version = 0L;
 
     public InventoryItem() {
     }
@@ -65,5 +70,13 @@ public class InventoryItem {
 
     public void setQuantity(int quantity) {
         this.quantity = quantity;
+    }
+
+    public long getVersion() {
+        return version;
+    }
+
+    public void setVersion(long version) {
+        this.version = version;
     }
 }

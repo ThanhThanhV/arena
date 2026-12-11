@@ -6,6 +6,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 @Entity
 @Table(name = "guilds")
@@ -44,6 +45,10 @@ public class Guild {
 
     @Column(name = "is_npc", nullable = false)
     private boolean npc;
+
+    @Version
+    @Column(nullable = false, columnDefinition = "bigint default 0")
+    private long version = 0L;
 
     public Guild() {
     }
@@ -134,5 +139,13 @@ public class Guild {
 
     public void setNpc(boolean npc) {
         this.npc = npc;
+    }
+
+    public long getVersion() {
+        return version;
+    }
+
+    public void setVersion(long version) {
+        this.version = version;
     }
 }

@@ -9,6 +9,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import java.time.Instant;
 import java.time.LocalDate;
 
@@ -65,6 +66,10 @@ public class PlayerProfile {
 
     @Column(length = 40)
     private String equippedArtifactCode;
+
+    @Version
+    @Column(nullable = false, columnDefinition = "bigint default 0")
+    private long version = 0L;
 
     public PlayerProfile() {
     }
@@ -195,5 +200,13 @@ public class PlayerProfile {
 
     public void setEquippedArtifactCode(String equippedArtifactCode) {
         this.equippedArtifactCode = equippedArtifactCode;
+    }
+
+    public long getVersion() {
+        return version;
+    }
+
+    public void setVersion(long version) {
+        this.version = version;
     }
 }

@@ -805,7 +805,8 @@ async function onBattleComplete(report) {
     let nextLabel = '▶ Ải Tiếp Theo';
     if (isCampaign && report.victory && report.stageNumber < state.data.stages.length) {
         hasNext = true;
-    } else if (isTower && report.victory && state.pveData && state.pveData.highestTowerFloor < state.pveData.maxTowerFloor) {
+    } else if (isTower && report.victory && state.pveData
+            && (state.pveData.maxTowerFloor <= 0 || state.pveData.highestTowerFloor < state.pveData.maxTowerFloor)) {
         hasNext = true;
         nextLabel = '▶ Tầng Tiếp Theo';
     } else if (isFaction && report.victory && state.pveData) {
@@ -935,14 +936,16 @@ function renderPveModes() {
 
     // 1. Endless Tower
     const towerBox = document.getElementById('pve-tower');
-    const nextFloor = Math.min(pve.maxTowerFloor, pve.highestTowerFloor + 1);
-    const towerClearedAll = pve.highestTowerFloor >= pve.maxTowerFloor;
+    const isEndlessTower = !pve.maxTowerFloor || pve.maxTowerFloor <= 0;
+    const nextFloor = isEndlessTower ? (pve.highestTowerFloor + 1) : Math.min(pve.maxTowerFloor, pve.highestTowerFloor + 1);
+    const towerClearedAll = !isEndlessTower && pve.highestTowerFloor >= pve.maxTowerFloor;
+    const towerCapLabel = isEndlessTower ? '∞ (Vô Cực)' : pve.maxTowerFloor;
     towerBox.innerHTML = `
         <div class="card">
             <div class="card-header">
                 <div>
                     <h3>🗼 Tháp Thử Thách Vô Cực</h3>
-                    <small>Tầng hiện tại: <strong>${pve.highestTowerFloor} / ${pve.maxTowerFloor}</strong></small>
+                    <small>Tầng hiện tại: <strong>${pve.highestTowerFloor} / ${towerCapLabel}</strong></small>
                 </div>
                 <span class="timer-badge">Tầng ${nextFloor}</span>
             </div>

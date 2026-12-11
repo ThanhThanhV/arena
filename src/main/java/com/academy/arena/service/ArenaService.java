@@ -183,7 +183,7 @@ public class ArenaService {
         String playerTier = resolveRankTierName(arena.getRating());
         candidates.add(new RankCandidate(profile.getUsername() + " (Bạn)", playerTier, arena.getRating(), defensePower, true));
         candidates.sort(Comparator.comparingInt(RankCandidate::rating).reversed()
-                .thenComparingInt(RankCandidate::power).reversed());
+                .thenComparing(Comparator.comparingInt(RankCandidate::power).reversed()));
 
         List<ArenaOverviewDto.LeaderboardEntryDto> leaderboard = new ArrayList<>();
         int playerRank = 1;

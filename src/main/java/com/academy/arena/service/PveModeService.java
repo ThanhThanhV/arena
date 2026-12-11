@@ -39,7 +39,7 @@ import java.util.stream.Collectors;
 @Service
 public class PveModeService {
 
-    public static final int MAX_TOWER_FLOOR = 50;
+    public static final int MAX_TOWER_FLOOR = 0; // 0 = Vô cực (không giới hạn tầng)
     public static final int MAX_FACTION_FLOOR = 30;
     public static final int MAX_DUNGEON_DAILY = 2;
     public static final int MAX_BOSS_DAILY = 3;
@@ -95,7 +95,7 @@ public class PveModeService {
         PveProgress prog = getOrResetProgress(profile.getId());
         List<HeroInstance> allHeroes = heroRepo.findByPlayerIdOrderByIdAsc(profile.getId());
 
-        int nextTower = Math.min(MAX_TOWER_FLOOR, prog.getHighestTowerFloor() + 1);
+        int nextTower = prog.getHighestTowerFloor() + 1;
         int nextTowerPower = estimateEnemyGroupPower(buildTowerEnemies(nextTower, null));
 
         List<PveOverviewDto.FactionTowerStatusDto> factionTowers = new ArrayList<>();
@@ -159,9 +159,6 @@ public class PveModeService {
     public BattleReportDto battleEndlessTower() {
         PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
         PveProgress prog = getOrResetProgress(profile.getId());
-        if (prog.getHighestTowerFloor() >= MAX_TOWER_FLOOR) {
-            throw new IllegalStateException("Bạn đã chinh phục đỉnh Tháp Thử Thách (" + MAX_TOWER_FLOOR + "/" + MAX_TOWER_FLOOR + ")!");
-        }
         int floor = prog.getHighestTowerFloor() + 1;
 
         CombatTeamBuilderService.TeamBuild playerTeam = teamBuilder.buildActiveFormationTeam(profile);
@@ -190,10 +187,11 @@ public class PveModeService {
             pveRepo.save(prog);
 
             boolean milestone = (floor % 5 == 0);
-            long gold = 1800L + floor * 350L;
-            long exp = 1400L + floor * 260L;
-            long stones = 25L + floor * 8L;
-            long gems = milestone ? 220L : 80L + floor * 5L;
+            int rewardFloor = Math.min(200, floor);
+            long gold = 1800L + rewardFloor * 350L;
+            long exp = 1400L + rewardFloor * 260L;
+            long stones = 25L + rewardFloor * 8L;
+            long gems = milestone ? 220L : 80L + rewardFloor * 5L;
             int tickets = milestone ? 2 : 0;
 
             EquipmentDto drop = null;
@@ -299,6 +297,14 @@ public class PveModeService {
         }
 
         CombatTeamBuilderService.TeamBuild playerTeam = teamBuilder.buildActiveFormationTeam(profile);
+        switch (type) {
+            case GOLD -> prog.setGoldDungeonUsed(used + 1);
+            case EXP -> prog.setExpDungeonUsed(used + 1);
+            case STONES -> prog.setStoneDungeonUsed(used + 1);
+            case SHARDS -> prog.setShardDungeonUsed(used + 1);
+        }
+        pveRepo.save(prog);
+
         List<CombatUnit> enemyUnits = buildDungeonEnemies(tier);
         FactionAuraDto enemyAura = statCalc.computeFactionAura(
                 enemyUnits.stream().map(u -> u.getTemplate().faction()).toList()
@@ -319,13 +325,6 @@ public class PveModeService {
 
         RewardBundleDto rewards = new RewardBundleDto(0, 0, 0, 0, 0, false, null);
         if (sim.victory()) {
-            switch (type) {
-                case GOLD -> prog.setGoldDungeonUsed(used + 1);
-                case EXP -> prog.setExpDungeonUsed(used + 1);
-                case STONES -> prog.setStoneDungeonUsed(used + 1);
-                case SHARDS -> prog.setShardDungeonUsed(used + 1);
-            }
-            pveRepo.save(prog);
 
             long gold = 0;
             long exp = 0;
@@ -465,23 +464,26 @@ public class PveModeService {
                 .filter(h -> onlyFaction == null || h.faction() == onlyFaction)
                 .toList();
         int count = Math.min(6, 3 + (floor / 4));
-        int lv = 3 + (floor - 1) * 2;
-        int tier = Math.min(6, 1 + (floor - 1) / 7);
+        int lv = Math.min(250, 3 + Math.max(0, floor - 1) * 2);
+        int tier = Math.min(6, 1 + Math.max(0, floor - 1) / 7);
         int[] slotOrder = {0, 1, 3, 2, 4, 5};
-        double scale = 0.72 + floor * 0.032;
+        double scale = Math.min(40.0, 0.72 + floor * 0.032);
 
         List<CombatUnit> units = new ArrayList<>();
         for (int i = 0; i < count; i++) {
             HeroTemplate t = pool.get((floor * 2 + i) % pool.size());
             boolean boss = (floor % 5 == 0) && i == 0;
             HeroStatsDto base = statCalc.computeHeroStats(t, lv + (boss ? 3 : 0), tier, t.rarity().getBaseStars());
+            int tunedHp = (int) Math.min(50_000_000L, Math.round(base.hp() * scale * (boss ? 1.35 : 1.0)));
+            int tunedAtk = (int) Math.min(5_000_000L, Math.round(base.atk() * scale * 0.85));
+            int tunedDef = (int) Math.min(5_000_000L, Math.round(base.def() * scale * 0.85));
             HeroStatsDto tuned = new HeroStatsDto(
-                    (int) Math.round(base.hp() * scale * (boss ? 1.35 : 1.0)),
-                    (int) Math.round(base.atk() * scale * 0.85),
-                    (int) Math.round(base.def() * scale * 0.85),
+                    tunedHp,
+                    tunedAtk,
+                    tunedDef,
                     base.spd(),
                     base.critRate(),
-                    base.combatPower()
+                    statCalc.computeCombatPower(tunedHp, tunedAtk, tunedDef, base.spd(), base.critRate())
             );
             units.add(new CombatUnit("E_" + slotOrder[i], false, slotOrder[i], t, lv, boss, tuned));
         }

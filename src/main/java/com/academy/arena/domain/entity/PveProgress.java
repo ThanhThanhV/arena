@@ -7,6 +7,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 import java.time.LocalDate;
 
@@ -65,6 +66,10 @@ public class PveProgress {
 
     @Column(nullable = false, length = 100)
     private String claimedBossMilestones;
+
+    @Version
+    @Column(nullable = false, columnDefinition = "bigint default 0")
+    private long version = 0L;
 
     public PveProgress() {
     }
@@ -223,5 +228,13 @@ public class PveProgress {
 
     public void setClaimedBossMilestones(String claimedBossMilestones) {
         this.claimedBossMilestones = claimedBossMilestones;
+    }
+
+    public long getVersion() {
+        return version;
+    }
+
+    public void setVersion(long version) {
+        this.version = version;
     }
 }

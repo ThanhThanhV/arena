@@ -35,7 +35,7 @@ class Epic7ApiIntegrationTest {
         // 1. PvE Overview
         MvcResult ovRes = mockMvc.perform(get("/api/pve/overview"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.maxTowerFloor").value(50))
+                .andExpect(jsonPath("$.maxTowerFloor").value(0))
                 .andExpect(jsonPath("$.factionTowers", hasSize(5)))
                 .andExpect(jsonPath("$.dungeons", hasSize(4)))
                 .andExpect(jsonPath("$.dungeons[0].tiers[0].recommendedPower", greaterThan(0)))

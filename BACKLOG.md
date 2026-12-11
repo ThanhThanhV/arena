@@ -32,7 +32,7 @@
 ## Epic 4: Triệu Hồi Gacha (Đã xong)
 - [x] `BL-16` Banner Chiêu Mộ x1 / x10 (dùng Vé hoặc Kim Cương)
 - [x] `BL-17` Cơ chế bảo hiểm chắc chắn SSR sau 30 lượt (Pity)
-- [x] `BL-18` Tự động đổi tướng trùng thành Mảnh & tự tăng Sao mỗi 50 mảnh
+- [x] `BL-18` Tự động đổi tướng trùng thành Mảnh để người chơi chủ động Tăng Sao (`BL-28`: 50 mảnh hoặc phôi cùng hệ)
 
 ## Epic 5: Chiến Đấu & HTML5 Canvas (Đã xong)
 - [x] `BL-19` Combat Engine phía server (6v6 theo lượt, Tốc Độ, Nộ 100, Tuyệt Kỹ, Khắc chế 5 hệ)
@@ -60,12 +60,12 @@
 - [x] `BL-35` Màn hình Túi Đồ (quản lý vật phẩm, mảnh tướng, rương chọn)
 - [x] `BL-36` Hệ thống Cửa Hàng (Shop thường, Shop Phân rã, làm mới theo ngày)
 
-## Epic 8: PvP & Bang Hội (Giai đoạn 3)
-- [x] `BL-37` Đấu Trường PvP (xếp đội hình Thủ/Công, khiêu chiến Bot/Người chơi)
-- [x] `BL-38` Bảng xếp hạng Đấu Trường, thưởng mùa & Shop Đấu Trường
-- [x] `BL-39` Bang Hội cơ bản (tạo/gia nhập, điểm danh, đóng góp)
-- [x] `BL-40` Boss Bang Hội & Shop Bang
-- [x] `BL-41` Kỹ năng Bang Hội (nâng chỉ số vĩnh viễn theo vai trò/hệ)
+## Epic 8: PvP & Bang Hội (Đã xong — Bản Local/Bot & NPC)
+- [x] `BL-37` Đấu Trường PvP (xếp đội hình Thủ/Công, khiêu chiến Bot theo Rank/Lực chiến; mở rộng ghép người chơi thật ở `BL-45`)
+- [x] `BL-38` Bảng xếp hạng Đấu Trường, thưởng ngày & Shop Đấu Trường (BXH NPC + người chơi; mở rộng mùa giải đa người chơi ở `BL-45`)
+- [x] `BL-39` Bang Hội cơ bản (tạo/gia nhập/rời Bang, điểm danh, cống hiến Vàng/Kim Cương tự tăng cấp)
+- [x] `BL-40` Boss Bang Hội (HP lưu xuyên trận, thưởng kết liễu) & Shop Bang
+- [x] `BL-41` Kỹ năng Bang Hội (nâng chỉ số vĩnh viễn theo vai trò tướng `TANK/DPS/CONTROL/SUPPORT`)
 
 ## Epic 9: Nhiệm Vụ, Phúc Lợi & Tài Khoản (Giai đoạn 3)
 - [ ] `BL-42` Hệ thống Nhiệm vụ ngày / Nhiệm vụ tuần / Thành tựu

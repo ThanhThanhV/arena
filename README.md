@@ -9,7 +9,7 @@ Dự án web game đấu tướng thẻ bài theo lượt kết hợp treo máy 
 ### Cấu hình MySQL 8.4 (MySQL Workbench)
 * **Host / Port:** `localhost:3306`
 * **Schema (Database):** `academy_arena` *(tự động tạo khi khởi chạy nếu chưa có)*
-* **Tài khoản mặc định:** đọc từ biến môi trường `DB_USERNAME` (mặc định `root`) và `DB_PASSWORD` (mặc định rỗng), hoặc sửa trực tiếp trong [application.properties](src/main/resources/application.properties).
+* **Tài khoản mặc định:** đọc từ biến môi trường `DB_USERNAME` (mặc định `root`) và `DB_PASSWORD` (mặc định `123456`), hoặc sửa trực tiếp trong [application.properties](src/main/resources/application.properties).
 
 Ví dụ đặt mật khẩu MySQL trước khi chạy bằng PowerShell:
 ```powershell
@@ -20,7 +20,7 @@ $env:DB_PASSWORD = "your_mysql_password"
 
 Sau khi server khởi động xong:
 * **Game UI:** http://localhost:8080
-* **MySQL Workbench:** kết nối vào `localhost:3306` và refresh schema **`academy_arena`** để xem trực tiếp 3 bảng `player_profiles`, `hero_instances`, `formation_slots`.
+* **MySQL Workbench:** kết nối vào `localhost:3306` và refresh schema **`academy_arena`** để xem trực tiếp các bảng dữ liệu (`player_profiles`, `hero_instances`, `formation_slots`, `equipment_instances`, `artifact_instances`, `pve_progress`, `inventory_items`, `shop_daily_state`, `arena_profiles`, `guilds`, `guild_members`, `guild_techs`).
 
 ---
 
@@ -33,7 +33,7 @@ Sau khi server khởi động xong:
 * **Đội hình 6 ô & Trận Pháp:**
   * Xếp 3 ô Hàng Trước / 3 ô Hàng Sau, chọn 3 loại Trận Pháp (*Thăng Bằng*, *Tiền Phong*, *Xung Kích*).
   * Tự động tính **Hào Quang Hệ** (Thuần Hệ, Cộng Hưởng, Song Hệ, Ngũ Hệ Hợp Nhất).
-* **Chiêu Mộ (Gacha):** Quay x1 / x10 dùng Vé hoặc Kim Cương, bảo hiểm chắc chắn SSR sau 30 lượt, tự động chuyển tướng trùng thành Mảnh và tự động tăng Sao mỗi 50 mảnh.
+* **Chiêu Mộ (Gacha):** Quay x1 / x10 dùng Vé hoặc Kim Cương, bảo hiểm chắc chắn SSR sau 30 lượt, tự động chuyển tướng trùng thành Mảnh để dùng cho tính năng **Tăng Sao** (50 mảnh hoặc phôi cùng hệ).
 * **Chiến dịch 15 ải & Đấu Trường HTML5 Canvas:**
   * Combat Engine mô phỏng phía server (tối đa 15 hiệp, thứ tự ra đòn theo Tốc Độ, tích Nộ 100 tung Tuyệt Kỹ, hiệu ứng Choáng/Thiêu Đốt/Phá Giáp/Tăng Công/Khiên).
   * Diễn hoạt 60fps trên HTML5 Canvas kèm nút tăng tốc `x1 / x2`, `Skip`, và Nhật ký chiến đấu.

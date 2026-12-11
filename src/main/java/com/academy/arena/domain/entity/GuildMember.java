@@ -6,6 +6,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 import java.time.LocalDate;
 
@@ -46,6 +47,10 @@ public class GuildMember {
 
     @Column(nullable = false, length = 120)
     private String shopPurchasedCodes = "";
+
+    @Version
+    @Column(nullable = false, columnDefinition = "bigint default 0")
+    private long version = 0L;
 
     public GuildMember() {
     }
@@ -136,5 +141,13 @@ public class GuildMember {
 
     public void setShopPurchasedCodes(String shopPurchasedCodes) {
         this.shopPurchasedCodes = shopPurchasedCodes == null ? "" : shopPurchasedCodes;
+    }
+
+    public long getVersion() {
+        return version;
+    }
+
+    public void setVersion(long version) {
+        this.version = version;
     }
 }

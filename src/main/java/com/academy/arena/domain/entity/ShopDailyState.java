@@ -6,6 +6,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 import java.time.LocalDate;
 
@@ -28,6 +29,10 @@ public class ShopDailyState {
 
     @Column(nullable = false, length = 400)
     private String purchasedCodes;
+
+    @Version
+    @Column(nullable = false, columnDefinition = "bigint default 0")
+    private long version = 0L;
 
     public ShopDailyState() {
     }
@@ -70,5 +75,13 @@ public class ShopDailyState {
 
     public void setPurchasedCodes(String purchasedCodes) {
         this.purchasedCodes = purchasedCodes;
+    }
+
+    public long getVersion() {
+        return version;
+    }
+
+    public void setVersion(long version) {
+        this.version = version;
     }
 }
