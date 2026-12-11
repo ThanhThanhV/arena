@@ -52,7 +52,7 @@ public class AuthService {
     }
 
     @Transactional
-    public AuthStatusDto register(String username, String password, String displayName,
+    public AuthStatusDto register(String username, String password, String displayName, Boolean keepGuestProgress,
                                   HttpServletRequest request, HttpServletResponse response) {
         String cleanUser = username == null ? "" : username.trim();
         if (!USERNAME_PATTERN.matcher(cleanUser).matches()) {
@@ -66,14 +66,17 @@ public class AuthService {
         }
 
         String profileName = (displayName == null || displayName.isBlank()) ? cleanUser : displayName.trim();
-        PlayerProfile createdProfile = bootstrapService.createNewPlayerProfile(profileName);
+        HttpSession existingSession = request.getSession(false);
+        PlayerProfile createdProfile = bootstrapService.claimOrCreateProfileForRegistration(
+                profileName, Boolean.TRUE.equals(keepGuestProgress), existingSession
+        );
 
         UserAccount account = new UserAccount();
         account.setUsername(cleanUser);
         account.setPasswordHash(passwordEncoder.encode(password));
         account.setPlayerId(createdProfile.getId());
         account.setCreatedAt(Instant.now());
-        account = accountRepo.save(account);
+        account = accountRepo.saveAndFlush(account);
 
         persistSessionAuth(account, request, response);
         return new AuthStatusDto(true, account.getUsername(), createdProfile.getUsername(), createdProfile.getId(), false);
@@ -112,7 +115,8 @@ public class AuthService {
     }
 
     private void persistSessionAuth(UserAccount account, HttpServletRequest request, HttpServletResponse response) {
-        request.getSession(true);
+        HttpSession session = request.getSession(true);
+        session.removeAttribute(PlayerBootstrapService.GUEST_PLAYER_ID_ATTR);
         request.changeSessionId();
         AccountPrincipal principal = new AccountPrincipal(account.getId(), account.getPlayerId(), account.getUsername());
         UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(

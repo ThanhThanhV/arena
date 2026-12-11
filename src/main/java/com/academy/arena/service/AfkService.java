@@ -42,17 +42,17 @@ public class AfkService {
         StageDefinition stage = catalog.getStage(effectiveStage);
         double vipMult = 1.0 + welfareService.getVipPerks(profile.getId()).afkBonusPct();
 
+        double exactGoldPerMin = stage.afkGoldPerMin() * vipMult;
+        double exactExpPerMin = stage.afkExpPerMin() * vipMult;
+        double exactStonesPerMin = stage.afkStonesPerMin() * vipMult;
+
         long elapsed = Math.max(0L, Duration.between(profile.getLastAfkClaimAt(), Instant.now()).getSeconds());
         long capped = Math.min(MAX_AFK_SECONDS, elapsed);
         double minutes = capped / 60.0;
 
-        long gold = Math.round(stage.afkGoldPerMin() * minutes * vipMult);
-        long exp = Math.round(stage.afkExpPerMin() * minutes * vipMult);
-        long stones = Math.round(stage.afkStonesPerMin() * minutes * vipMult);
-
-        long effectiveGoldPerMin = Math.round(stage.afkGoldPerMin() * vipMult);
-        long effectiveExpPerMin = Math.round(stage.afkExpPerMin() * vipMult);
-        double effectiveStonesPerMin = Math.round(stage.afkStonesPerMin() * vipMult * 100.0) / 100.0;
+        long gold = Math.round(exactGoldPerMin * minutes);
+        long exp = Math.round(exactExpPerMin * minutes);
+        long stones = Math.round(exactStonesPerMin * minutes);
 
         return new AfkStatusDto(
                 capped,
@@ -60,9 +60,9 @@ public class AfkService {
                 gold,
                 exp,
                 stones,
-                effectiveGoldPerMin,
-                effectiveExpPerMin,
-                effectiveStonesPerMin,
+                exactGoldPerMin,
+                exactExpPerMin,
+                exactStonesPerMin,
                 stage.stageCode()
         );
     }

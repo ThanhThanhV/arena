@@ -1,6 +1,30 @@
+function getCookie(name) {
+    const prefix = `${name}=`;
+    for (const part of document.cookie.split(';')) {
+        const trimmed = part.trim();
+        if (trimmed.startsWith(prefix)) {
+            return decodeURIComponent(trimmed.substring(prefix.length));
+        }
+    }
+    return null;
+}
+
 async function requestJson(url, options = {}) {
+    const method = (options.method || 'GET').toUpperCase();
+    const extraHeaders = {};
+    if (method !== 'GET' && method !== 'HEAD') {
+        let csrf = getCookie('XSRF-TOKEN');
+        if (!csrf) {
+            await fetch('/api/auth/me', { credentials: 'same-origin' });
+            csrf = getCookie('XSRF-TOKEN');
+        }
+        if (csrf) {
+            extraHeaders['X-XSRF-TOKEN'] = csrf;
+        }
+    }
     const res = await fetch(url, {
-        headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', ...extraHeaders, ...(options.headers || {}) },
         ...options
     });
     const text = await res.text();
@@ -80,9 +104,9 @@ export const GameApi = {
 
     // Epic 9: Quests, Welfare, VIP, Giftcode & Auth
     getAuthMe: () => requestJson('/api/auth/me'),
-    registerAccount: (username, password, displayName) => requestJson('/api/auth/register', {
+    registerAccount: (username, password, displayName, keepGuestProgress = false) => requestJson('/api/auth/register', {
         method: 'POST',
-        body: JSON.stringify({ username, password, displayName })
+        body: JSON.stringify({ username, password, displayName, keepGuestProgress })
     }),
     loginAccount: (username, password) => requestJson('/api/auth/login', {
         method: 'POST',

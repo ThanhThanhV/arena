@@ -471,26 +471,27 @@ public class PveModeService {
                 .filter(h -> onlyFaction == null || h.faction() == onlyFaction)
                 .toList();
         int count = Math.min(6, 3 + (floor / 4));
-        int lv = Math.min(250, 3 + Math.max(0, floor - 1) * 2);
+        int lv = 3 + Math.max(0, floor - 1) * 2;
         int tier = Math.min(6, 1 + Math.max(0, floor - 1) / 7);
         int[] slotOrder = {0, 1, 3, 2, 4, 5};
-        double scale = Math.min(40.0, 0.72 + floor * 0.032);
+        double scale = 0.72 + floor * 0.032;
 
         List<CombatUnit> units = new ArrayList<>();
         for (int i = 0; i < count; i++) {
             HeroTemplate t = pool.get((floor * 2 + i) % pool.size());
             boolean boss = (floor % 5 == 0) && i == 0;
             HeroStatsDto base = statCalc.computeHeroStats(t, lv + (boss ? 3 : 0), tier, t.rarity().getBaseStars());
-            int tunedHp = (int) Math.min(50_000_000L, Math.round(base.hp() * scale * (boss ? 1.35 : 1.0)));
-            int tunedAtk = (int) Math.min(5_000_000L, Math.round(base.atk() * scale * 0.85));
-            int tunedDef = (int) Math.min(5_000_000L, Math.round(base.def() * scale * 0.85));
+            int tunedHp = (int) Math.min(1_000_000_000L, Math.round(base.hp() * scale * (boss ? 1.35 : 1.0)));
+            int tunedAtk = (int) Math.min(100_000_000L, Math.round(base.atk() * scale * 0.85));
+            int tunedDef = (int) Math.min(100_000_000L, Math.round(base.def() * scale * 0.85));
+            int tunedSpd = base.spd() + Math.min(200, floor / 5);
             HeroStatsDto tuned = new HeroStatsDto(
                     tunedHp,
                     tunedAtk,
                     tunedDef,
-                    base.spd(),
+                    tunedSpd,
                     base.critRate(),
-                    statCalc.computeCombatPower(tunedHp, tunedAtk, tunedDef, base.spd(), base.critRate())
+                    statCalc.computeCombatPower(tunedHp, tunedAtk, tunedDef, tunedSpd, base.critRate())
             );
             units.add(new CombatUnit("E_" + slotOrder[i], false, slotOrder[i], t, lv, boss, tuned));
         }
@@ -524,9 +525,11 @@ public class PveModeService {
     }
 
     private int estimateEnemyGroupPower(List<CombatUnit> units) {
-        return units.stream()
-                .mapToInt(u -> statCalc.computeCombatPower(u.getMaxHp(), u.getBaseAtk(), u.getBaseDef(), u.getSpd(), u.getCritRate()))
-                .sum();
+        long total = 0L;
+        for (CombatUnit u : units) {
+            total += statCalc.computeCombatPower(u.getMaxHp(), u.getBaseAtk(), u.getBaseDef(), u.getSpd(), u.getCritRate());
+        }
+        return (int) Math.min(Integer.MAX_VALUE, total);
     }
 
     private PveOverviewDto.DungeonStatusDto buildDungeonStatus(DungeonType type, int usedToday) {

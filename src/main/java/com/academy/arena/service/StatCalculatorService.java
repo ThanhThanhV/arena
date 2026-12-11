@@ -122,9 +122,9 @@ public class StatCalculatorService {
             crit += setCritFlat;
         }
 
-        int finalHp = (int) Math.round(hp);
-        int finalAtk = (int) Math.round(atk);
-        int finalDef = (int) Math.round(def);
+        int finalHp = (int) Math.min(Integer.MAX_VALUE, Math.max(1L, Math.round(hp)));
+        int finalAtk = (int) Math.min(Integer.MAX_VALUE, Math.max(1L, Math.round(atk)));
+        int finalDef = (int) Math.min(Integer.MAX_VALUE, Math.max(0L, Math.round(def)));
         double finalCrit = Math.min(0.85, crit);
 
         int power = computeCombatPower(finalHp, finalAtk, finalDef, spd, finalCrit);
@@ -132,7 +132,7 @@ public class StatCalculatorService {
     }
 
     public int computeCombatPower(int hp, int atk, int def, int spd, double critRate) {
-        return (int) Math.round(hp * 0.18 + atk * 2.2 + def * 1.4 + spd * 3.0 + critRate * 500.0);
+        return (int) Math.min(Integer.MAX_VALUE, Math.max(0L, Math.round(hp * 0.18 + atk * 2.2 + def * 1.4 + spd * 3.0 + critRate * 500.0)));
     }
 
     public EquipmentStatValues computeEquipmentStats(EquipmentInstance eq) {

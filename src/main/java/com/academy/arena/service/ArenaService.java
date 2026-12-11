@@ -6,6 +6,7 @@ import com.academy.arena.domain.entity.ArenaProfile;
 import com.academy.arena.domain.entity.FormationSlot;
 import com.academy.arena.domain.entity.HeroInstance;
 import com.academy.arena.domain.entity.PlayerProfile;
+import com.academy.arena.domain.entity.UserAccount;
 import com.academy.arena.domain.enums.Faction;
 import com.academy.arena.domain.enums.InventoryItemCode;
 import com.academy.arena.dto.ArenaBattleReportDto;
@@ -20,6 +21,7 @@ import com.academy.arena.repository.ArenaProfileRepository;
 import com.academy.arena.repository.FormationSlotRepository;
 import com.academy.arena.repository.HeroInstanceRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
+import com.academy.arena.repository.UserAccountRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -119,6 +121,7 @@ public class ArenaService {
     private final ArenaProfileRepository arenaRepo;
     private final FormationSlotRepository slotRepo;
     private final HeroInstanceRepository heroRepo;
+    private final UserAccountRepository userAccountRepo;
     private final InventoryService inventoryService;
     private final GameCatalog catalog;
     private final StatCalculatorService statCalc;
@@ -131,6 +134,7 @@ public class ArenaService {
                         ArenaProfileRepository arenaRepo,
                         FormationSlotRepository slotRepo,
                         HeroInstanceRepository heroRepo,
+                        UserAccountRepository userAccountRepo,
                         InventoryService inventoryService,
                         GameCatalog catalog,
                         StatCalculatorService statCalc,
@@ -142,6 +146,7 @@ public class ArenaService {
         this.arenaRepo = arenaRepo;
         this.slotRepo = slotRepo;
         this.heroRepo = heroRepo;
+        this.userAccountRepo = userAccountRepo;
         this.inventoryService = inventoryService;
         this.catalog = catalog;
         this.statCalc = statCalc;
@@ -185,15 +190,18 @@ public class ArenaService {
         NPC_RANKERS.forEach(n -> candidates.add(new RankCandidate(n.name(), n.title(), n.rating(), n.power(), false)));
 
         List<ArenaProfile> allArenas = arenaRepo.findAll();
+        Set<Long> registeredPlayerIds = userAccountRepo.findAll().stream()
+                .map(UserAccount::getPlayerId)
+                .collect(Collectors.toSet());
         Set<Long> otherIds = allArenas.stream()
                 .map(ArenaProfile::getPlayerId)
-                .filter(id -> !id.equals(profile.getId()))
+                .filter(id -> !id.equals(profile.getId()) && registeredPlayerIds.contains(id))
                 .collect(Collectors.toSet());
         Map<Long, PlayerProfile> otherProfiles = otherIds.isEmpty()
                 ? Map.of()
                 : playerRepo.findAllById(otherIds).stream().collect(Collectors.toMap(PlayerProfile::getId, Function.identity()));
         for (ArenaProfile otherArena : allArenas) {
-            if (otherArena.getPlayerId().equals(profile.getId())) {
+            if (!otherIds.contains(otherArena.getPlayerId())) {
                 continue;
             }
             PlayerProfile other = otherProfiles.get(otherArena.getPlayerId());

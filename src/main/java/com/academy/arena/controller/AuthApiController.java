@@ -34,7 +34,7 @@ public class AuthApiController {
         if (req == null) {
             throw new IllegalArgumentException("Thiếu thông tin đăng ký tài khoản.");
         }
-        return authService.register(req.username(), req.password(), req.displayName(), request, response);
+        return authService.register(req.username(), req.password(), req.displayName(), req.keepGuestProgress(), request, response);
     }
 
     @PostMapping("/login")

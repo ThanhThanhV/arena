@@ -47,7 +47,7 @@ public class ApiExceptionHandler {
     public ResponseEntity<ApiErrorDto> handleDataIntegrity(DataIntegrityViolationException ex) {
         log.warn("Data integrity violation", ex);
         return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(new ApiErrorDto("Dữ liệu bị trùng lặp hoặc vừa được xử lý, vui lòng thử lại.", HttpStatus.CONFLICT.value()));
+                .body(new ApiErrorDto("Yêu cầu không hợp lệ hoặc dữ liệu bị trùng lặp, vui lòng kiểm tra lại.", HttpStatus.CONFLICT.value()));
     }
 
     @ExceptionHandler(Exception.class)

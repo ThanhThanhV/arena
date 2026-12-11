@@ -6,10 +6,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import static org.hamcrest.Matchers.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -25,15 +27,17 @@ class Epic7ApiIntegrationTest {
 
     @Test
     void pveModesInventoryAndShopWorkEndToEnd() throws Exception {
-        // Ensure starter player exists and get hero id
-        MvcResult stateRes = mockMvc.perform(get("/api/state"))
+        MockHttpSession session = new MockHttpSession();
+
+        // Ensure starter player exists on isolated guest session and get hero id
+        MvcResult stateRes = mockMvc.perform(get("/api/state").session(session))
                 .andExpect(status().isOk())
                 .andReturn();
         JsonNode stateJson = objectMapper.readTree(stateRes.getResponse().getContentAsString());
         long heroId = stateJson.get("heroes").get(0).get("id").asLong();
 
         // 1. PvE Overview
-        MvcResult ovRes = mockMvc.perform(get("/api/pve/overview"))
+        MvcResult ovRes = mockMvc.perform(get("/api/pve/overview").session(session))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.maxTowerFloor").value(0))
                 .andExpect(jsonPath("$.factionTowers", hasSize(5)))
@@ -51,22 +55,22 @@ class Epic7ApiIntegrationTest {
         }
 
         // 2. Endless Tower floor 1
-        mockMvc.perform(post("/api/pve/tower/battle"))
+        mockMvc.perform(post("/api/pve/tower/battle").session(session).with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.stageCode").value("T-1"))
                 .andExpect(jsonPath("$.events", hasSize(greaterThan(0))));
 
         // 3. Faction Tower (for an owned faction)
-        mockMvc.perform(post("/api/pve/faction-tower/" + availableFaction + "/battle"))
+        mockMvc.perform(post("/api/pve/faction-tower/" + availableFaction + "/battle").session(session).with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.stageCode").value(availableFaction.substring(0, 3) + "-1"));
 
         // 4. Daily Dungeons (GOLD & SHARDS tier 1 -> bonusNote check if victorious)
-        mockMvc.perform(post("/api/pve/dungeon/GOLD/battle").param("tier", "1"))
+        mockMvc.perform(post("/api/pve/dungeon/GOLD/battle").param("tier", "1").session(session).with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.stageCode").value("PB-1"));
 
-        MvcResult shardDunRes = mockMvc.perform(post("/api/pve/dungeon/SHARDS/battle").param("tier", "1"))
+        MvcResult shardDunRes = mockMvc.perform(post("/api/pve/dungeon/SHARDS/battle").param("tier", "1").session(session).with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.stageCode").value("PB-1"))
                 .andReturn();
@@ -78,50 +82,52 @@ class Epic7ApiIntegrationTest {
 
         // 5. World Boss battle (verify breakthroughStones +30 granted & claim milestone 0 if damage >= 10,000)
         long stonesBeforeBoss = objectMapper.readTree(
-                mockMvc.perform(get("/api/state")).andReturn().getResponse().getContentAsString()
+                mockMvc.perform(get("/api/state").session(session)).andReturn().getResponse().getContentAsString()
         ).get("profile").get("breakthroughStones").asLong();
-        MvcResult bossRes = mockMvc.perform(post("/api/pve/boss/battle"))
+        MvcResult bossRes = mockMvc.perform(post("/api/pve/boss/battle").session(session).with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.damageDealt", greaterThan(0)))
                 .andExpect(jsonPath("$.report.events", hasSize(greaterThan(0))))
                 .andReturn();
         long stonesAfterBoss = objectMapper.readTree(
-                mockMvc.perform(get("/api/state")).andReturn().getResponse().getContentAsString()
+                mockMvc.perform(get("/api/state").session(session)).andReturn().getResponse().getContentAsString()
         ).get("profile").get("breakthroughStones").asLong();
         org.junit.jupiter.api.Assertions.assertEquals(stonesBeforeBoss + 30L, stonesAfterBoss);
         JsonNode bossJson = objectMapper.readTree(bossRes.getResponse().getContentAsString());
         if (bossJson.get("dailyTotalDamage").asLong() >= 10_000L) {
-            mockMvc.perform(post("/api/pve/boss/claim/0"))
+            mockMvc.perform(post("/api/pve/boss/claim/0").session(session).with(csrf()))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.gems").value(80));
         }
 
         // 6. Inventory: starter gets GEAR_CHEST_BLUE and SHARD_SELECTOR_25
-        mockMvc.perform(get("/api/inventory"))
+        mockMvc.perform(get("/api/inventory").session(session))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items", hasSize(greaterThanOrEqualTo(2))));
 
-        mockMvc.perform(post("/api/inventory/open").param("itemCode", "GEAR_CHEST_BLUE"))
+        mockMvc.perform(post("/api/inventory/open").param("itemCode", "GEAR_CHEST_BLUE").session(session).with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.droppedEquipment.id", notNullValue()));
 
         mockMvc.perform(post("/api/inventory/open")
                         .param("itemCode", "SHARD_SELECTOR_25")
-                        .param("heroId", String.valueOf(heroId)))
+                        .param("heroId", String.valueOf(heroId))
+                        .session(session)
+                        .with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.shardsGained").value(25));
 
         // 7. Shop: get, buy, refresh
-        mockMvc.perform(get("/api/shop"))
+        mockMvc.perform(get("/api/shop").session(session))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.generalOffers", hasSize(6)))
                 .andExpect(jsonPath("$.soulOffers", hasSize(4)));
 
-        mockMvc.perform(post("/api/shop/buy/SHOP_STONES_100"))
+        mockMvc.perform(post("/api/shop/buy/SHOP_STONES_100").session(session).with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.offerCode").value("SHOP_STONES_100"));
 
-        mockMvc.perform(post("/api/shop/refresh"))
+        mockMvc.perform(post("/api/shop/refresh").session(session).with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.refreshesUsedToday").value(1));
     }

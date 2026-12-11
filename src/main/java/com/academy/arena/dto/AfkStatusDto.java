@@ -6,8 +6,8 @@ public record AfkStatusDto(
         long accruedGold,
         long accruedExp,
         long accruedStones,
-        long goldPerMin,
-        long expPerMin,
+        double goldPerMin,
+        double expPerMin,
         double stonesPerMin,
         String currentAfkStageCode
 ) {

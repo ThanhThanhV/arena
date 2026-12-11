@@ -163,8 +163,8 @@ function renderLobby() {
     const stage = state.data.stages.find(s => s.stageNumber === nextStageNum) || state.data.stages[0];
 
     document.getElementById('lobbyStageTitle').textContent = stage.title;
-    document.getElementById('lobbyStageSub').textContent = `Lực chiến đề nghị: ${fmtNum(stage.recommendedPower)} • Sản lượng AFK: ${fmtNum(afk.goldPerMin)} Vàng/phút`;
-    document.getElementById('afkRateText').textContent = `Tốc độ ải ${afk.currentAfkStageCode}: ${fmtNum(afk.goldPerMin)} Vàng/phút • ${fmtNum(afk.expPerMin)} EXP/phút`;
+    document.getElementById('lobbyStageSub').textContent = `Lực chiến đề nghị: ${fmtNum(stage.recommendedPower)} • Sản lượng AFK: ${fmtNum(Math.round(afk.goldPerMin))} Vàng/phút`;
+    document.getElementById('afkRateText').textContent = `Tốc độ ải ${afk.currentAfkStageCode}: ${fmtNum(Math.round(afk.goldPerMin))} Vàng/phút • ${fmtNum(Math.round(afk.expPerMin))} EXP/phút`;
     document.getElementById('quickBattleRemain').textContent = Math.max(0, p.quickBattleMaxDaily - p.quickBattleUsedToday);
 
     const aura = state.data.activeAura;
@@ -1773,6 +1773,12 @@ function renderAccountModal() {
         <input id="inpAuthUsername" class="guild-input" maxlength="24" placeholder="Tên đăng nhập (3–24 ký tự, a-z, 0-9, _)..." />
         ${isReg ? `<input id="inpAuthDisplayName" class="guild-input" maxlength="30" placeholder="Tên hiển thị trong game (tùy chọn)..." />` : ''}
         <input id="inpAuthPassword" type="password" class="guild-input" maxlength="72" placeholder="Mật khẩu (ít nhất 6 ký tự)..." />
+        ${isReg ? `
+            <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:#cbd5e1;margin-bottom:10px;cursor:pointer;">
+                <input type="checkbox" id="chkKeepGuest" />
+                <span>Giữ lại toàn bộ tiến độ & tướng của phiên Khách hiện tại</span>
+            </label>
+        ` : ''}
         <button class="btn btn-gold btn-sm" id="btnSubmitAuth" style="width:100%;">
             ${isReg ? '✨ Tạo Tài Khoản & Vào Game' : '🚀 Đăng Nhập'}
         </button>
@@ -1791,7 +1797,8 @@ function renderAccountModal() {
             const pw = document.getElementById('inpAuthPassword').value;
             if (isReg) {
                 const dn = document.getElementById('inpAuthDisplayName').value;
-                await GameApi.registerAccount(u, pw, dn);
+                const keepGuest = Boolean(document.getElementById('chkKeepGuest')?.checked);
+                await GameApi.registerAccount(u, pw, dn, keepGuest);
                 showToast('Đăng ký & đăng nhập thành công!');
             } else {
                 await GameApi.loginAccount(u, pw);
