@@ -6,15 +6,18 @@ import com.academy.arena.domain.entity.ArtifactInstance;
 import com.academy.arena.domain.entity.EquipmentInstance;
 import com.academy.arena.domain.entity.FormationSlot;
 import com.academy.arena.domain.entity.HeroInstance;
+import com.academy.arena.domain.entity.InventoryItem;
 import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.domain.enums.EquipmentGrade;
 import com.academy.arena.domain.enums.EquipmentSetType;
 import com.academy.arena.domain.enums.EquipmentSlotType;
 import com.academy.arena.domain.enums.FormationPattern;
+import com.academy.arena.domain.enums.InventoryItemCode;
 import com.academy.arena.repository.ArtifactInstanceRepository;
 import com.academy.arena.repository.EquipmentInstanceRepository;
 import com.academy.arena.repository.FormationSlotRepository;
 import com.academy.arena.repository.HeroInstanceRepository;
+import com.academy.arena.repository.InventoryItemRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,6 +34,7 @@ public class PlayerBootstrapService {
     private final FormationSlotRepository slotRepo;
     private final EquipmentInstanceRepository equipmentRepo;
     private final ArtifactInstanceRepository artifactRepo;
+    private final InventoryItemRepository inventoryRepo;
     private final GameCatalog catalog;
 
     public PlayerBootstrapService(PlayerProfileRepository playerRepo,
@@ -38,12 +42,14 @@ public class PlayerBootstrapService {
                                   FormationSlotRepository slotRepo,
                                   EquipmentInstanceRepository equipmentRepo,
                                   ArtifactInstanceRepository artifactRepo,
+                                  InventoryItemRepository inventoryRepo,
                                   GameCatalog catalog) {
         this.playerRepo = playerRepo;
         this.heroRepo = heroRepo;
         this.slotRepo = slotRepo;
         this.equipmentRepo = equipmentRepo;
         this.artifactRepo = artifactRepo;
+        this.inventoryRepo = inventoryRepo;
         this.catalog = catalog;
     }
 
@@ -127,9 +133,21 @@ public class PlayerBootstrapService {
                 dirty = true;
             }
         }
+        if (inventoryRepo.countByPlayerId(profile.getId()) == 0) {
+            createStarterItem(profile.getId(), InventoryItemCode.GEAR_CHEST_BLUE, 1);
+            createStarterItem(profile.getId(), InventoryItemCode.SHARD_SELECTOR_25, 1);
+        }
         if (dirty) {
             playerRepo.save(profile);
         }
+    }
+
+    private void createStarterItem(Long playerId, InventoryItemCode code, int qty) {
+        InventoryItem item = new InventoryItem();
+        item.setPlayerId(playerId);
+        item.setItemCode(code);
+        item.setQuantity(qty);
+        inventoryRepo.save(item);
     }
 
     private void createEquipment(Long playerId, EquipmentSlotType slotType, EquipmentSetType setType, EquipmentGrade grade) {

@@ -170,6 +170,28 @@ public class EquipmentService {
         return toDto(eq, countUnequippedByGrade(playerId));
     }
 
+    @Transactional
+    public EquipmentDto grantChestEquipment(Long playerId, EquipmentGrade baseGrade, double upgradeChance) {
+        ThreadLocalRandom rng = ThreadLocalRandom.current();
+        EquipmentSlotType[] slots = EquipmentSlotType.values();
+        EquipmentSetType[] sets = EquipmentSetType.values();
+
+        EquipmentGrade grade = baseGrade;
+        if (baseGrade.nextGrade() != null && rng.nextDouble() < upgradeChance) {
+            grade = baseGrade.nextGrade();
+        }
+
+        EquipmentInstance eq = new EquipmentInstance();
+        eq.setPlayerId(playerId);
+        eq.setSlotType(slots[rng.nextInt(slots.length)]);
+        eq.setSetType(sets[rng.nextInt(sets.length)]);
+        eq.setGrade(grade);
+        eq.setEnhanceLevel(0);
+        eq.setEquippedHeroId(null);
+        eq = equipmentRepo.save(eq);
+        return toDto(eq, countUnequippedByGrade(playerId));
+    }
+
     public List<EquipmentDto> getAllEquipmentDtos(Long playerId) {
         List<EquipmentInstance> all = equipmentRepo.findByPlayerIdOrderByIdAsc(playerId);
         Map<EquipmentGrade, Long> unequippedCounts = countUnequippedByGrade(all);

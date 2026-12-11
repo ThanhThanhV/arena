@@ -1081,3 +1081,180 @@ body {
     padding: 6px 8px;
     font-size: 12px;
 }
+
+/* Epic 7: Lobby Quick Grid, PvE Modes, Inventory & Shop */
+.lobby-quick-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.quick-tile {
+    flex: 1 1 calc(33.33% - 8px);
+    min-width: 96px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 10px 6px;
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    transition: background 0.12s, transform 0.12s;
+}
+
+.quick-tile:hover {
+    background: var(--bg-card-hover);
+    transform: translateY(-1px);
+}
+
+.quick-tile span {
+    font-size: 20px;
+}
+
+.quick-tile strong {
+    font-size: 12px;
+}
+
+.quick-tile small {
+    font-size: 10px;
+    color: var(--text-muted);
+}
+
+.pve-subtab-bar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    background: rgba(15, 23, 42, 0.75);
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--border-soft);
+}
+
+.pve-subtab-bar .subtab-btn {
+    font-size: 10px;
+    padding: 7px 2px;
+}
+
+.dungeon-tiers-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.tier-btn {
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid var(--border-soft);
+    border-radius: 9px;
+    padding: 7px 4px;
+    color: var(--text-main);
+    cursor: pointer;
+    font-size: 10px;
+    text-align: center;
+}
+
+.tier-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+}
+
+.tier-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.milestone-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin-top: 6px;
+    font-size: 11px;
+}
+
+.offer-card {
+    background: rgba(15, 23, 42, 0.7);
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 9px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.offer-card.purchased {
+    opacity: 0.55;
+}
+
+/* Epic 8: PvP Arena & Guild Styles */
+.rank-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    font-size: 12px;
+}
+
+.rank-row.is-player {
+    border-color: var(--gold);
+    background: rgba(250, 204, 21, 0.12);
+}
+
+.guild-hp-track {
+    width: 100%;
+    height: 12px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 6px 0;
+}
+
+.guild-hp-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #dc2626, #f97316);
+    transition: width 0.25s ease;
+}
+
+.tech-card {
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.guild-input {
+    width: 100%;
+    background: rgba(15, 23, 42, 0.85);
+    color: var(--text-main);
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.defense-slot-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    margin: 8px 0;
+}

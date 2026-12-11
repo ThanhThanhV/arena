@@ -37,5 +37,44 @@ export const GameApi = {
         body: JSON.stringify(payload)
     }),
     summon: (count = 1) => requestJson(`/api/summon?count=${count}`, { method: 'POST' }),
-    battleStage: (stageNumber) => requestJson(`/api/campaign/battle/${stageNumber}`, { method: 'POST' })
+    battleStage: (stageNumber) => requestJson(`/api/campaign/battle/${stageNumber}`, { method: 'POST' }),
+
+    // Epic 7: PvE Modes, Inventory & Shop
+    getPveOverview: () => requestJson('/api/pve/overview'),
+    battleEndlessTower: () => requestJson('/api/pve/tower/battle', { method: 'POST' }),
+    battleFactionTower: (faction) => requestJson(`/api/pve/faction-tower/${faction}/battle`, { method: 'POST' }),
+    battleDungeon: (type, tier = 1) => requestJson(`/api/pve/dungeon/${type}/battle?tier=${tier}`, { method: 'POST' }),
+    battleWorldBoss: () => requestJson('/api/pve/boss/battle', { method: 'POST' }),
+    claimBossMilestone: (index) => requestJson(`/api/pve/boss/claim/${index}`, { method: 'POST' }),
+    getInventory: () => requestJson('/api/inventory'),
+    openInventoryItem: (itemCode, heroId = null) => {
+        const q = heroId ? `&heroId=${heroId}` : '';
+        return requestJson(`/api/inventory/open?itemCode=${itemCode}${q}`, { method: 'POST' });
+    },
+    getShop: () => requestJson('/api/shop'),
+    buyShopOffer: (offerCode) => requestJson(`/api/shop/buy/${offerCode}`, { method: 'POST' }),
+    refreshShop: () => requestJson('/api/shop/refresh', { method: 'POST' }),
+
+    // Epic 8: PvP Arena & Guild
+    getArenaOverview: () => requestJson('/api/arena/overview'),
+    updateArenaDefense: (slotHeroIds) => requestJson('/api/arena/defense', {
+        method: 'PUT',
+        body: JSON.stringify({ slotHeroIds })
+    }),
+    challengeArenaOpponent: (opponentIndex) => requestJson(`/api/arena/challenge/${opponentIndex}`, { method: 'POST' }),
+    claimArenaDaily: () => requestJson('/api/arena/claim-daily', { method: 'POST' }),
+    buyArenaShopOffer: (offerCode) => requestJson(`/api/arena/shop/buy/${offerCode}`, { method: 'POST' }),
+
+    getGuildOverview: () => requestJson('/api/guild/overview'),
+    createGuild: (name, bannerIcon, notice) => requestJson('/api/guild/create', {
+        method: 'POST',
+        body: JSON.stringify({ name, bannerIcon, notice })
+    }),
+    joinGuild: (guildId) => requestJson(`/api/guild/join/${guildId}`, { method: 'POST' }),
+    leaveGuild: () => requestJson('/api/guild/leave', { method: 'POST' }),
+    guildCheckIn: () => requestJson('/api/guild/check-in', { method: 'POST' }),
+    guildDonate: (type = 'GOLD') => requestJson(`/api/guild/donate?type=${type}`, { method: 'POST' }),
+    battleGuildBoss: () => requestJson('/api/guild/boss/battle', { method: 'POST' }),
+    upgradeGuildTech: (role) => requestJson(`/api/guild/tech/${role}/upgrade`, { method: 'POST' }),
+    buyGuildShopOffer: (offerCode) => requestJson(`/api/guild/shop/buy/${offerCode}`, { method: 'POST' })
 };

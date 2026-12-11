@@ -1,4 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: com.academy.arena.GameApiIntegrationTest
 -------------------------------------------------------------------------------
-Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.339 s -- in com.academy.arena.GameApiIntegrationTest
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.626 s -- in com.academy.arena.GameApiIntegrationTest

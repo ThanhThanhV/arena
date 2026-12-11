@@ -6,6 +6,8 @@ const state = {
     data: null,
     activeTab: 'lobby',
     heroSubTab: 'heroes',
+    pveSubTab: 'campaign',
+    shopTab: 'general',
     heroFactionFilter: 'ALL',
     equipSlotFilter: 'ALL',
     selectedHeroId: null,
@@ -17,6 +19,15 @@ const state = {
     selectedSlotIndex: 0,
     afkLoadedAt: Date.now(),
     currentBattleStage: null,
+    battleContext: null,
+    pveData: null,
+    inventoryData: null,
+    shopData: null,
+    pvpTab: 'opponents',
+    pvpData: null,
+    pvpDefenseDraft: new Array(6).fill(null),
+    guildTab: 'hall',
+    guildData: null,
     speedMultiplier: 1,
     lastReport: null
 };
@@ -26,6 +37,15 @@ let battleRenderer = null;
 
 function fmtNum(n) {
     return Number(n || 0).toLocaleString('vi-VN');
+}
+
+function escapeHtml(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
 }
 
 function fmtDuration(sec) {
@@ -696,95 +716,826 @@ function renderStages() {
 async function startStageBattle(stageNumber) {
     await withActionLock(async () => {
         try {
-            switchTab('battle');
+            switchPveSubTab('campaign');
             const report = await GameApi.battleStage(stageNumber);
             state.currentBattleStage = stageNumber;
-            state.lastReport = report;
-
-            document.getElementById('campaignListView').style.display = 'none';
-            document.getElementById('arenaView').style.display = 'block';
-            document.getElementById('arenaPostButtons').style.display = 'none';
-            document.getElementById('battleLogBox').innerHTML = '';
-            document.getElementById('arenaStageTitle').textContent = report.stageTitle;
-            document.getElementById('arenaRoundBadge').textContent = `Hiệp 1 / 15`;
-            document.getElementById('arenaPlayerAura').textContent = `Phe ta: ${report.playerAura.name}`;
-            document.getElementById('arenaEnemyAura').textContent = `Phe địch: ${report.enemyAura.name}`;
-
-            if (!battleRenderer) {
-                const canvas = document.getElementById('battleCanvas');
-                battleRenderer = new BattleCanvasRenderer(canvas, assetLoader, {
-                    onRoundChange: (r) => {
-                        document.getElementById('arenaRoundBadge').textContent = `Hiệp ${r} / 15`;
-                    },
-                    onEventLog: (ev) => {
-                        const box = document.getElementById('battleLogBox');
-                        const line = document.createElement('div');
-                        line.className = 'log-line';
-                        line.textContent = `[H${ev.round}] ${ev.message}`;
-                        box.appendChild(line);
-                        box.scrollTop = box.scrollHeight;
-                    },
-                    onComplete: (rep) => onBattleComplete(rep)
-                });
-            }
-            battleRenderer.setSpeed(state.speedMultiplier);
-            battleRenderer.playReport(report);
+            launchArenaReport(report, { mode: 'campaign', stageNumber });
         } catch (e) {
             showToast(e.message, true);
         }
     });
 }
 
+function launchArenaReport(report, context) {
+    document.getElementById('pvpModal').style.display = 'none';
+    document.getElementById('guildModal').style.display = 'none';
+    switchTab('battle');
+    state.lastReport = report;
+    state.battleContext = context;
+
+    document.getElementById('campaignListView').style.display = 'none';
+    document.getElementById('arenaView').style.display = 'block';
+    document.getElementById('arenaPostButtons').style.display = 'none';
+    document.getElementById('battleLogBox').innerHTML = '';
+    document.getElementById('arenaStageTitle').textContent = report.stageTitle;
+    document.getElementById('arenaRoundBadge').textContent = `Hiệp 1 / 15`;
+    document.getElementById('arenaPlayerAura').textContent = `Phe ta: ${report.playerAura.name}`;
+    document.getElementById('arenaEnemyAura').textContent = `Phe địch: ${report.enemyAura.name}`;
+
+    if (!battleRenderer) {
+        const canvas = document.getElementById('battleCanvas');
+        battleRenderer = new BattleCanvasRenderer(canvas, assetLoader, {
+            onRoundChange: (r) => {
+                document.getElementById('arenaRoundBadge').textContent = `Hiệp ${r} / 15`;
+            },
+            onEventLog: (ev) => {
+                const box = document.getElementById('battleLogBox');
+                const line = document.createElement('div');
+                line.className = 'log-line';
+                line.textContent = `[H${ev.round}] ${ev.message}`;
+                box.appendChild(line);
+                box.scrollTop = box.scrollHeight;
+            },
+            onComplete: (rep) => onBattleComplete(rep)
+        });
+    }
+    battleRenderer.setSpeed(state.speedMultiplier);
+    battleRenderer.playReport(report);
+}
+
+async function runNextStageOrFloor(ctx, report) {
+    if (!ctx || ctx.mode === 'campaign') {
+        await startStageBattle((report?.stageNumber || state.currentBattleStage || 0) + 1);
+        return;
+    }
+    if (ctx.mode === 'tower') {
+        await withActionLock(async () => {
+            try { launchArenaReport(await GameApi.battleEndlessTower(), { mode: 'tower' }); } catch (e) { showToast(e.message, true); }
+        });
+    } else if (ctx.mode === 'faction') {
+        await withActionLock(async () => {
+            try { launchArenaReport(await GameApi.battleFactionTower(ctx.faction), { mode: 'faction', faction: ctx.faction }); } catch (e) { showToast(e.message, true); }
+        });
+    }
+}
+
 async function onBattleComplete(report) {
+    await refreshState();
+    const ctx = state.battleContext || { mode: 'campaign', stageNumber: report.stageNumber };
+    if (ctx.mode === 'tower' || ctx.mode === 'faction' || ctx.mode === 'dungeon' || ctx.mode === 'boss') {
+        await refreshPveOverview();
+    } else if (ctx.mode === 'arena' && state.pvpData) {
+        state.pvpData = await GameApi.getArenaOverview();
+    } else if (ctx.mode === 'guild_boss' && state.guildData) {
+        state.guildData = await GameApi.getGuildOverview();
+    }
+
     document.getElementById('arenaPostButtons').style.display = 'flex';
     const nextBtn = document.getElementById('btnNextStage');
-    const hasNext = report.victory && report.stageNumber < state.data.stages.length;
-    nextBtn.style.display = hasNext ? 'inline-block' : 'none';
+    const retryBtn = document.getElementById('btnRetryStage');
 
-    await refreshState();
+    const isCampaign = ctx.mode === 'campaign';
+    const isTower = ctx.mode === 'tower';
+    const isFaction = ctx.mode === 'faction';
+    const isArena = ctx.mode === 'arena';
+    const isBoss = ctx.mode === 'boss';
+    const isGuildBoss = ctx.mode === 'guild_boss';
+
+    let hasNext = false;
+    let nextLabel = '▶ Ải Tiếp Theo';
+    if (isCampaign && report.victory && report.stageNumber < state.data.stages.length) {
+        hasNext = true;
+    } else if (isTower && report.victory && state.pveData && state.pveData.highestTowerFloor < state.pveData.maxTowerFloor) {
+        hasNext = true;
+        nextLabel = '▶ Tầng Tiếp Theo';
+    } else if (isFaction && report.victory && state.pveData) {
+        const ft = (state.pveData.factionTowers || []).find(t => t.faction === ctx.faction);
+        if (ft && ft.highestFloor < ft.maxFloor) {
+            hasNext = true;
+            nextLabel = '▶ Tầng Tiếp Theo';
+        }
+    }
+
+    nextBtn.textContent = nextLabel;
+    nextBtn.style.display = hasNext ? 'inline-block' : 'none';
+    retryBtn.style.display = (((isTower || isFaction) && report.victory) || isArena || isGuildBoss) ? 'none' : 'inline-block';
 
     const modal = document.getElementById('battleResultModal');
     const body = document.getElementById('battleResultBody');
     const rw = report.rewards;
     const drop = rw.droppedEquipment;
+    const anyBoss = isBoss || isGuildBoss;
+
+    let extraBox = '';
+    if (isBoss) {
+        extraBox = `
+            <div style="background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.35);border-radius:10px;padding:8px;margin-bottom:10px;font-size:12px;">
+                <div>Sát thương trận này: <strong style="color:#facc15;font-size:15px;">${fmtNum(ctx.damageDealt)}</strong></div>
+                <div style="color:#cbd5e1;">Tổng sát thương hôm nay: <strong>${fmtNum(ctx.dailyTotalDamage)}</strong></div>
+            </div>
+        `;
+    } else if (isGuildBoss) {
+        extraBox = `
+            <div style="background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.35);border-radius:10px;padding:8px;margin-bottom:10px;font-size:12px;">
+                <div>Boss Bang Cấp ${ctx.bossStage} • Sát thương: <strong style="color:#facc15;font-size:15px;">${fmtNum(ctx.damageDealt)}</strong></div>
+                <div style="color:#cbd5e1;">${ctx.bossDefeated ? '💥 Đã hạ gục Boss! Mở khóa Boss cấp tiếp theo!' : `HP Boss còn lại: <strong>${fmtNum(ctx.bossHpRemaining)} / ${fmtNum(ctx.bossMaxHp)}</strong>`}</div>
+            </div>
+        `;
+    } else if (isArena) {
+        const deltaText = `${ctx.ratingDelta >= 0 ? '+' : ''}${ctx.ratingDelta}`;
+        extraBox = `
+            <div style="background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.35);border-radius:10px;padding:8px;margin-bottom:10px;font-size:12px;">
+                <div>Đối thủ: <strong>${escapeHtml(ctx.opponentName)}</strong></div>
+                <div>Điểm Rank: <strong>${fmtNum(ctx.oldRating)}</strong> → <strong style="color:${ctx.ratingDelta >= 0 ? '#4ade80' : '#f87171'};">${fmtNum(ctx.newRating)} (${deltaText})</strong></div>
+            </div>
+        `;
+    }
+
+    const titleText = anyBoss
+        ? 'HOÀN THÀNH KHIÊU CHIẾN BOSS!'
+        : (report.victory ? 'CHIẾN THẮNG!' : 'THẤT BẠI!');
 
     body.innerHTML = `
         <div style="text-align:center;">
-            <div style="font-size:36px;">${report.victory ? '🏆' : '💀'}</div>
-            <h2 style="color:${report.victory ? '#facc15' : '#f87171'};margin:6px 0;">
-                ${report.victory ? 'CHIẾN THẮNG!' : 'THẤT BẠI!'}
+            <div style="font-size:36px;">${anyBoss ? '🐉' : (report.victory ? '🏆' : '💀')}</div>
+            <h2 style="color:${anyBoss ? '#facc15' : (report.victory ? '#facc15' : '#f87171')};margin:6px 0;">
+                ${titleText}
             </h2>
-            <p style="font-size:12px;color:#94a3b8;margin-bottom:12px;">
+            <p style="font-size:12px;color:#94a3b8;margin-bottom:10px;">
                 ${report.stageTitle} • Kết thúc ở Hiệp ${report.totalRounds}
             </p>
-            ${report.victory ? `
+            ${extraBox}
+            ${(report.victory || anyBoss || isArena) ? `
                 <div style="background:rgba(15,23,42,0.7);border-radius:12px;padding:10px;margin-bottom:14px;">
                     <div style="font-size:11px;color:#38bdf8;font-weight:700;margin-bottom:6px;">
-                        ${rw.firstClear ? '✨ Phần thưởng Vượt Ải Lần Đầu!' : '🎁 Phần thưởng Vượt Ải'}
+                        ${rw.firstClear ? '✨ Phần thưởng Chiến Thắng!' : '🎁 Phần thưởng'}
                     </div>
                     <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;font-size:13px;font-weight:700;">
-                        <span>🪙 +${fmtNum(rw.gold)}</span>
-                        <span>📘 +${fmtNum(rw.heroExp)}</span>
-                        <span>🔮 +${fmtNum(rw.breakthroughStones)}</span>
+                        ${rw.gold > 0 ? `<span>🪙 +${fmtNum(rw.gold)}</span>` : ''}
+                        ${rw.heroExp > 0 ? `<span>📘 +${fmtNum(rw.heroExp)}</span>` : ''}
+                        ${rw.breakthroughStones > 0 ? `<span>🔮 +${fmtNum(rw.breakthroughStones)}</span>` : ''}
                         ${rw.gems > 0 ? `<span>💎 +${fmtNum(rw.gems)}</span>` : ''}
                         ${rw.summonTickets > 0 ? `<span>🎫 +${rw.summonTickets}</span>` : ''}
                     </div>
-                    ${drop ? `<div style="margin-top:8px;font-size:12px;color:${drop.gradeColor};font-weight:700;">🎁 Rơi trang bị: ${drop.slotIcon} ${drop.slotName} [${drop.gradeName}] (${drop.setName})</div>` : ''}
+                    ${rw.bonusNote ? `<div style="margin-top:8px;font-size:12px;color:#4ade80;font-weight:700;">${rw.bonusNote}</div>` : ''}
+                    ${drop ? `<div style="margin-top:6px;font-size:12px;color:${drop.gradeColor};font-weight:700;">🎁 Rơi trang bị: ${drop.slotIcon} ${drop.slotName} [${drop.gradeName}] (${drop.setName})</div>` : ''}
                 </div>
             ` : `<p style="font-size:12px;color:#cbd5e1;margin-bottom:14px;">Mẹo: Hãy mặc trang bị, cường hóa, nâng cấp tướng hoặc đổi Thần Khí!</p>`}
             <div style="display:flex;gap:8px;justify-content:center;">
                 <button class="btn btn-secondary" id="btnResultClose">Đóng</button>
-                ${hasNext ? `<button class="btn btn-primary" id="btnResultNext">▶ Ải Tiếp Theo</button>` : ''}
+                ${(isArena || isGuildBoss) ? `<button class="btn btn-primary" id="btnResultReturnMode">${isArena ? '🏆 Về Đấu Trường' : '🏰 Về Bang Hội'}</button>` : ''}
+                ${hasNext ? `<button class="btn btn-primary" id="btnResultNext">${nextLabel}</button>` : ''}
             </div>
         </div>
     `;
     modal.style.display = 'flex';
     document.getElementById('btnResultClose').onclick = () => { modal.style.display = 'none'; };
+    if (isArena || isGuildBoss) {
+        document.getElementById('btnResultReturnMode').onclick = () => {
+            modal.style.display = 'none';
+            battleRenderer?.stop();
+            document.getElementById('arenaView').style.display = 'none';
+            document.getElementById('campaignListView').style.display = 'block';
+            switchTab('lobby');
+            if (isArena) openPvpModal().catch(e => showToast(e.message, true));
+            else openGuildModal().catch(e => showToast(e.message, true));
+        };
+    }
     if (hasNext) {
         document.getElementById('btnResultNext').onclick = () => {
             modal.style.display = 'none';
-            startStageBattle(report.stageNumber + 1);
+            runNextStageOrFloor(ctx, report);
         };
+    }
+}
+
+async function refreshPveOverview() {
+    state.pveData = await GameApi.getPveOverview();
+    renderPveModes();
+}
+
+function switchPveSubTab(tab) {
+    state.pveSubTab = tab;
+    document.querySelectorAll('[data-pvetab]').forEach(b => b.classList.toggle('active', b.dataset.pvetab === tab));
+    document.getElementById('pve-campaign').style.display = tab === 'campaign' ? 'block' : 'none';
+    document.getElementById('pve-tower').style.display = tab === 'tower' ? 'block' : 'none';
+    document.getElementById('pve-faction').style.display = tab === 'faction' ? 'block' : 'none';
+    document.getElementById('pve-dungeon').style.display = tab === 'dungeon' ? 'block' : 'none';
+    document.getElementById('pve-boss').style.display = tab === 'boss' ? 'block' : 'none';
+    if (tab !== 'campaign' && !state.pveData) {
+        refreshPveOverview().catch(e => showToast(e.message, true));
+    } else if (state.pveData) {
+        renderPveModes();
+    }
+}
+
+function renderPveModes() {
+    const pve = state.pveData;
+    if (!pve) return;
+
+    // 1. Endless Tower
+    const towerBox = document.getElementById('pve-tower');
+    const nextFloor = Math.min(pve.maxTowerFloor, pve.highestTowerFloor + 1);
+    const towerClearedAll = pve.highestTowerFloor >= pve.maxTowerFloor;
+    towerBox.innerHTML = `
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h3>🗼 Tháp Thử Thách Vô Cực</h3>
+                    <small>Tầng hiện tại: <strong>${pve.highestTowerFloor} / ${pve.maxTowerFloor}</strong></small>
+                </div>
+                <span class="timer-badge">Tầng ${nextFloor}</span>
+            </div>
+            <p style="font-size:12px;color:#cbd5e1;margin-bottom:10px;">
+                Vượt từng tầng để nhận Kim Cương, Đá Đột Phá. Mỗi mốc <strong>5 tầng</strong> thưởng thêm 2 Vé Chiêu Mộ & 1 Rương Trang Bị Lam/Tím!
+            </p>
+            <div class="aura-banner">Lực chiến đề nghị Tầng ${nextFloor}: <strong>${fmtNum(pve.nextTowerRecommendedPower)}</strong></div>
+            <button class="btn btn-primary" id="btnBattleTower" style="width:100%;" ${towerClearedAll ? 'disabled' : ''}>
+                ${towerClearedAll ? '🏆 Đã chinh phục toàn bộ Tháp!' : `⚔️ Khiêu Chiến Tầng ${nextFloor}`}
+            </button>
+        </div>
+    `;
+    if (!towerClearedAll) {
+        document.getElementById('btnBattleTower').onclick = () => withActionLock(async () => {
+            try {
+                const rep = await GameApi.battleEndlessTower();
+                launchArenaReport(rep, { mode: 'tower' });
+            } catch (e) { showToast(e.message, true); }
+        });
+    }
+
+    // 2. Faction Towers
+    const facBox = document.getElementById('pve-faction');
+    facBox.innerHTML = `
+        <div class="card" style="margin-bottom:8px;">
+            <h3>⚡ Tháp Ngũ Hệ (Tối đa 30 tầng/hệ)</h3>
+            <small style="color:#94a3b8;">Hệ thống tự chọn tối đa 6 tướng mạnh nhất cùng hệ ra trận. Mỗi 5 tầng tặng Rương Chọn 25 Mảnh!</small>
+        </div>
+        <div class="stage-list">
+            ${pve.factionTowers.map(ft => `
+                <div class="stage-item" style="border-left:4px solid ${ft.factionColor};">
+                    <div class="stage-info">
+                        <h4 style="color:${ft.factionColor};">Tháp ${ft.factionName} (${ft.highestFloor}/${ft.maxFloor})</h4>
+                        <small>Đang có: ${ft.ownedHeroCount} tướng • Đề nghị tầng kế: ${fmtNum(ft.nextRecommendedPower)}</small>
+                    </div>
+                    <button class="btn ${ft.ownedHeroCount > 0 && ft.highestFloor < ft.maxFloor ? 'btn-primary' : 'btn-secondary'} btn-sm btn-fac-tower"
+                            data-faction="${ft.faction}" ${ft.ownedHeroCount === 0 || ft.highestFloor >= ft.maxFloor ? 'disabled' : ''}>
+                        ${ft.highestFloor >= ft.maxFloor ? 'Max' : `Tầng ${ft.highestFloor + 1}`}
+                    </button>
+                </div>
+            `).join('')}
+        </div>
+    `;
+    facBox.querySelectorAll('.btn-fac-tower').forEach(btn => {
+        btn.onclick = () => withActionLock(async () => {
+            try {
+                const rep = await GameApi.battleFactionTower(btn.dataset.faction);
+                launchArenaReport(rep, { mode: 'faction', faction: btn.dataset.faction });
+            } catch (e) { showToast(e.message, true); }
+        });
+    });
+
+    // 3. Daily Dungeons
+    const dunBox = document.getElementById('pve-dungeon');
+    dunBox.innerHTML = pve.dungeons.map(d => {
+        const exhausted = d.usedToday >= d.maxDaily;
+        return `
+            <div class="card" style="margin-bottom:8px;">
+                <div class="row-between">
+                    <div>
+                        <strong style="font-size:14px;">${d.icon} ${d.name}</strong>
+                        <div style="font-size:11px;color:#94a3b8;">${d.description}</div>
+                    </div>
+                    <span class="timer-badge">Lượt: ${d.maxDaily - d.usedToday}/${d.maxDaily}</span>
+                </div>
+                <div class="dungeon-tiers-row">
+                    ${d.tiers.map(t => `
+                        <button class="tier-btn btn-dungeon-run" data-type="${d.type}" data-tier="${t.tier}" ${exhausted ? 'disabled' : ''}>
+                            <strong>${t.label}</strong><br>
+                            <span style="color:#facc15;">${t.rewardSummary}</span><br>
+                            <small style="color:#94a3b8;">~${fmtNum(t.recommendedPower)}</small>
+                        </button>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    }).join('');
+    dunBox.querySelectorAll('.btn-dungeon-run').forEach(btn => {
+        btn.onclick = () => withActionLock(async () => {
+            try {
+                const rep = await GameApi.battleDungeon(btn.dataset.type, Number(btn.dataset.tier));
+                launchArenaReport(rep, { mode: 'dungeon', type: btn.dataset.type, tier: Number(btn.dataset.tier) });
+            } catch (e) { showToast(e.message, true); }
+        });
+    });
+
+    // 4. World Boss
+    const boss = pve.boss;
+    const bossBox = document.getElementById('pve-boss');
+    const remainBoss = Math.max(0, boss.maxDailyAttempts - boss.attemptsUsed);
+    bossBox.innerHTML = `
+        <div class="card" style="border-color:rgba(239,68,68,0.45);margin-bottom:8px;">
+            <div class="row-between" style="margin-bottom:6px;">
+                <div>
+                    <h3 style="color:#f87171;">🐉 ${boss.name}</h3>
+                    <small style="color:#94a3b8;">${boss.title} • HP: ${fmtNum(boss.bossHp)}</small>
+                </div>
+                <span class="timer-badge">Lượt: ${remainBoss}/${boss.maxDailyAttempts}</span>
+            </div>
+            <div class="detail-stats-grid">
+                <div class="stat-chip"><span>🔥 Sát thương hôm nay</span><strong style="color:#facc15;">${fmtNum(boss.dailyDamage)}</strong></div>
+                <div class="stat-chip"><span>🏆 Kỷ lục 1 trận</span><strong style="color:#38bdf8;">${fmtNum(boss.bestDamage)}</strong></div>
+            </div>
+            <button class="btn btn-danger" id="btnFightBoss" style="width:100%;" ${remainBoss === 0 ? 'disabled' : ''}>
+                ${remainBoss === 0 ? 'Đã hết lượt Săn Boss hôm nay' : '⚔️ Khiêu Chiến Boss'}
+            </button>
+        </div>
+        <div class="card">
+            <div class="sub-label">Mốc Thưởng Tổng Sát Thương Ngày</div>
+            ${boss.milestones.map(m => `
+                <div class="milestone-row">
+                    <div>
+                        <strong style="color:#facc15;">Mốc ${fmtNum(m.damageThreshold)} ST</strong>
+                        <div style="color:#cbd5e1;font-size:10px;">
+                            ${fmtNum(m.gold)}🪙 • ${m.gems}💎${m.tickets > 0 ? ` • ${m.tickets}🎫` : ''}${m.bonusItemName ? ` • 🎁 ${m.bonusItemName}` : ''}
+                        </div>
+                    </div>
+                    <button class="btn ${m.claimed ? 'btn-secondary' : (m.reached ? 'btn-gold' : 'btn-secondary')} btn-xs btn-boss-claim"
+                            data-idx="${m.index}" ${!m.reached || m.claimed ? 'disabled' : ''}>
+                        ${m.claimed ? 'Đã nhận' : (m.reached ? 'Nhận' : 'Chưa đạt')}
+                    </button>
+                </div>
+            `).join('')}
+        </div>
+    `;
+    if (remainBoss > 0) {
+        document.getElementById('btnFightBoss').onclick = () => withActionLock(async () => {
+            try {
+                const res = await GameApi.battleWorldBoss();
+                launchArenaReport(res.report, {
+                    mode: 'boss',
+                    damageDealt: res.damageDealt,
+                    dailyTotalDamage: res.dailyTotalDamage
+                });
+            } catch (e) { showToast(e.message, true); }
+        });
+    }
+    bossBox.querySelectorAll('.btn-boss-claim').forEach(btn => {
+        btn.onclick = () => withActionLock(async () => {
+            try {
+                const res = await GameApi.claimBossMilestone(Number(btn.dataset.idx));
+                showToast(`Đã nhận mốc Boss: +${fmtNum(res.gold)}🪙, +${res.gems}💎${res.chestItemName ? ', +1 ' + res.chestItemName : ''}`);
+                await refreshState();
+                await refreshPveOverview();
+            } catch (e) { showToast(e.message, true); }
+        });
+    });
+}
+
+async function openInventoryModal() {
+    state.inventoryData = await GameApi.getInventory();
+    renderInventoryModal();
+    document.getElementById('inventoryModal').style.display = 'flex';
+}
+
+function renderInventoryModal() {
+    const inv = state.inventoryData;
+    const body = document.getElementById('inventoryModalBody');
+    const heroOptions = state.data.heroes
+        .map(h => `<option value="${h.id}">${h.name} (${h.factionName} • ${h.shards} mảnh)</option>`)
+        .join('');
+
+    const itemsHtml = inv.items.length === 0
+        ? '<div style="font-size:12px;color:#94a3b8;margin-bottom:10px;">Túi vật phẩm đang trống. Hãy vượt Tháp, Săn Boss hoặc mua ở Cửa Hàng!</div>'
+        : inv.items.map(it => `
+            <div class="offer-card">
+                <div style="flex:1;">
+                    <strong style="font-size:13px;">${it.icon} ${it.name} <span style="color:#facc15;">(x${it.quantity})</span></strong>
+                    <div style="font-size:11px;color:#94a3b8;">${it.description}</div>
+                    ${it.requiresHeroSelection ? `<select class="fodder-select inv-hero-select" data-code="${it.code}" style="margin-top:6px;">${heroOptions}</select>` : ''}
+                </div>
+                <button class="btn btn-gold btn-sm btn-open-inv" data-code="${it.code}" data-needhero="${it.requiresHeroSelection}">Mở</button>
+            </div>
+        `).join('');
+
+    const shardsHtml = inv.heroShards.filter(s => s.shards > 0).length === 0
+        ? '<div style="font-size:11px;color:#94a3b8;">Chưa có mảnh tướng dư nào.</div>'
+        : inv.heroShards.filter(s => s.shards > 0).map(s => `
+            <div class="stat-chip">
+                <span style="color:${s.factionColor};">${s.name} (${s.stars}★)</span>
+                <strong style="color:${s.rarityColor};">${s.shards} mảnh</strong>
+            </div>
+        `).join('');
+
+    body.innerHTML = `
+        <div class="sub-label">Rương & Vật Phẩm Tiêu Hao</div>
+        ${itemsHtml}
+        <div class="sub-label" style="margin-top:10px;">Mảnh Anh Hùng Hiện Có</div>
+        <div class="detail-stats-grid">${shardsHtml}</div>
+    `;
+
+    body.querySelectorAll('.btn-open-inv').forEach(btn => {
+        btn.onclick = () => withActionLock(async () => {
+            try {
+                const code = btn.dataset.code;
+                let heroId = null;
+                if (btn.dataset.needhero === 'true') {
+                    const sel = body.querySelector(`.inv-hero-select[data-code="${code}"]`);
+                    heroId = sel ? Number(sel.value) : null;
+                }
+                const res = await GameApi.openInventoryItem(code, heroId);
+                showToast(res.message);
+                await refreshState();
+                state.inventoryData = await GameApi.getInventory();
+                renderInventoryModal();
+            } catch (e) { showToast(e.message, true); }
+        });
+    });
+}
+
+async function openShopModal() {
+    state.shopData = await GameApi.getShop();
+    renderShopModal();
+    document.getElementById('shopModal').style.display = 'flex';
+}
+
+function renderShopOfferList(container, offers, btnClass) {
+    container.innerHTML = offers.map(o => `
+        <div class="offer-card${o.purchased ? ' purchased' : ''}">
+            <div>
+                <strong style="font-size:13px;">${o.icon} ${o.name}</strong>
+                <div style="font-size:11px;color:#94a3b8;">${o.description}</div>
+            </div>
+            <button class="btn ${o.purchased ? 'btn-secondary' : 'btn-primary'} btn-sm ${btnClass}" data-code="${o.code}" ${o.purchased ? 'disabled' : ''}>
+                ${o.purchased ? 'Đã mua' : `${fmtNum(o.price)} ${o.currencyIcon}`}
+            </button>
+        </div>
+    `).join('');
+}
+
+function renderShopModal() {
+    const shop = state.shopData;
+    if (!shop) return;
+
+    const p = state.data.profile;
+    document.getElementById('shopBalanceStrip').innerHTML = `
+        <div class="stat-chip"><span>🪙</span><strong>${fmtNum(p.gold)}</strong></div>
+        <div class="stat-chip"><span>💎</span><strong>${fmtNum(p.gems)}</strong></div>
+        <div class="stat-chip"><span>👻</span><strong>${fmtNum(p.soulCoins)}</strong></div>
+    `;
+
+    const refreshBtn = document.getElementById('btnRefreshShop');
+    const freeLeft = shop.refreshesUsedToday < shop.freeRefreshLimit;
+    refreshBtn.textContent = freeLeft ? '🔄 Làm Mới (Miễn phí)' : `🔄 Làm Mới (${shop.paidRefreshGems}💎)`;
+
+    const offers = state.shopTab === 'soul' ? shop.soulOffers : shop.generalOffers;
+    const body = document.getElementById('shopModalBody');
+    renderShopOfferList(body, offers, 'btn-buy-offer');
+
+    body.querySelectorAll('.btn-buy-offer').forEach(btn => {
+        btn.onclick = () => withActionLock(async () => {
+            try {
+                const res = await GameApi.buyShopOffer(btn.dataset.code);
+                showToast(res.message);
+                await refreshState();
+                state.shopData = await GameApi.getShop();
+                renderShopModal();
+            } catch (e) { showToast(e.message, true); }
+        });
+    });
+}
+
+// ============================================================
+// Epic 8: PvP Arena & Guild Modals
+// ============================================================
+async function openPvpModal() {
+    state.pvpData = await GameApi.getArenaOverview();
+    state.pvpDefenseDraft = [...(state.pvpData.defenseSlotHeroIds || new Array(6).fill(null))];
+    renderPvpModal();
+    document.getElementById('pvpModal').style.display = 'flex';
+}
+
+function renderPvpModal() {
+    const pvp = state.pvpData;
+    if (!pvp) return;
+
+    document.getElementById('pvpBalanceStrip').innerHTML = `
+        <div class="stat-chip"><span>🏅 ${pvp.rankTierName}</span><strong>#${pvp.playerRank} (${fmtNum(pvp.rating)})</strong></div>
+        <div class="stat-chip"><span>🏆 Xu ĐT</span><strong>${fmtNum(pvp.arenaCoins)}</strong></div>
+        <div class="stat-chip"><span>⚔️ Lượt hôm nay</span><strong>${pvp.dailyAttemptsUsed}/${pvp.dailyAttemptsLimit}</strong></div>
+    `;
+
+    const dailyBtn = document.getElementById('btnClaimArenaDaily');
+    dailyBtn.disabled = pvp.dailyRewardClaimed;
+    dailyBtn.textContent = pvp.dailyRewardClaimed
+        ? '✅ Đã nhận thưởng ngày'
+        : `🎁 Thưởng (+${pvp.dailyRewardCoins}🏆 +${pvp.dailyRewardGems}💎)`;
+
+    document.querySelectorAll('[data-pvptab]').forEach(b => b.classList.toggle('active', b.dataset.pvptab === state.pvpTab));
+    const body = document.getElementById('pvpModalBody');
+
+    if (state.pvpTab === 'opponents') {
+        const left = pvp.dailyAttemptsLimit - pvp.dailyAttemptsUsed;
+        body.innerHTML = `
+            <div class="sub-label">Đối thủ gợi ý (${left} lượt còn lại • Tỉ lệ Thắng/Thua: ${pvp.wins}W / ${pvp.losses}L)</div>
+            ${pvp.opponents.map(o => `
+                <div class="offer-card">
+                    <div>
+                        <strong style="font-size:13px;">${escapeHtml(o.name)} <span style="color:#facc15;">(${fmtNum(o.rating)} điểm)</span></strong>
+                        <div style="font-size:11px;color:#94a3b8;">${escapeHtml(o.title)} • Lực chiến: <strong style="color:#f87171;">${fmtNum(o.combatPower)}</strong></div>
+                        <div style="font-size:11px;color:#cbd5e1;margin-top:3px;">${o.heroIcons.join(' ')} • ${escapeHtml(o.auraName)}</div>
+                    </div>
+                    <button class="btn btn-primary btn-sm btn-pvp-challenge" data-idx="${o.index}" ${left <= 0 ? 'disabled' : ''}>⚔️ Đấu</button>
+                </div>
+            `).join('')}
+        `;
+        body.querySelectorAll('.btn-pvp-challenge').forEach(btn => {
+            btn.onclick = () => withActionLock(async () => {
+                try {
+                    const res = await GameApi.challengeArenaOpponent(Number(btn.dataset.idx));
+                    launchArenaReport(res.report, {
+                        mode: 'arena',
+                        opponentName: res.opponentName,
+                        oldRating: res.oldRating,
+                        newRating: res.newRating,
+                        ratingDelta: res.ratingDelta
+                    });
+                } catch (e) { showToast(e.message, true); }
+            });
+        });
+    } else if (state.pvpTab === 'defense') {
+        const heroes = state.data?.heroes || [];
+        const usedIds = new Set(state.pvpDefenseDraft.filter(Boolean));
+        const slotLabels = ['Tuyến Đầu 1', 'Tuyến Đầu 2', 'Tuyến Đầu 3', 'Hậu Tuyến 4', 'Hậu Tuyến 5', 'Hậu Tuyến 6'];
+        body.innerHTML = `
+            <div class="sub-label">Đội hình Thủ Thành (Lực chiến thủ hiện tại: <strong style="color:#facc15;">${fmtNum(pvp.defensePower)}</strong>)</div>
+            <div class="defense-slot-grid">
+                ${slotLabels.map((lbl, idx) => {
+                    const curId = state.pvpDefenseDraft[idx];
+                    const opts = `<option value="">-- Trống --</option>` + heroes.map(h => {
+                        const disabled = curId !== h.id && usedIds.has(h.id) ? 'disabled' : '';
+                        const sel = curId === h.id ? 'selected' : '';
+                        return `<option value="${h.id}" ${sel} ${disabled}>${h.roleIcon} ${h.name} (Lv.${h.level})</option>`;
+                    }).join('');
+                    return `
+                        <div style="background:rgba(15,23,42,0.7);border:1px solid var(--border-soft);border-radius:8px;padding:6px;">
+                            <div style="font-size:10px;color:#94a3b8;margin-bottom:4px;">Ô ${idx + 1}: ${lbl}</div>
+                            <select class="fodder-select pvp-def-select" data-slot="${idx}">${opts}</select>
+                        </div>
+                    `;
+                }).join('')}
+            </div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;">
+                <button class="btn btn-secondary btn-sm" id="btnCopyActiveDef">📋 Chép Đội Hình Chính</button>
+                <button class="btn btn-gold btn-sm" id="btnSavePvpDef">💾 Lưu Thủ Thành</button>
+            </div>
+        `;
+        body.querySelectorAll('.pvp-def-select').forEach(sel => {
+            sel.onchange = () => {
+                const slot = Number(sel.dataset.slot);
+                state.pvpDefenseDraft[slot] = sel.value ? Number(sel.value) : null;
+                renderPvpModal();
+            };
+        });
+        document.getElementById('btnCopyActiveDef').onclick = () => {
+            const copied = new Array(6).fill(null);
+            for (const s of (state.data.formationSlots || [])) {
+                if (s.slotIndex >= 0 && s.slotIndex < 6) {
+                    copied[s.slotIndex] = s.heroInstanceId || null;
+                }
+            }
+            state.pvpDefenseDraft = copied;
+            renderPvpModal();
+        };
+        document.getElementById('btnSavePvpDef').onclick = () => withActionLock(async () => {
+            try {
+                state.pvpData = await GameApi.updateArenaDefense(state.pvpDefenseDraft);
+                state.pvpDefenseDraft = [...(state.pvpData.defenseSlotHeroIds || new Array(6).fill(null))];
+                renderPvpModal();
+                showToast('Đã lưu đội hình Thủ Thành Đấu Trường!');
+            } catch (e) { showToast(e.message, true); }
+        });
+    } else if (state.pvpTab === 'leaderboard') {
+        body.innerHTML = `
+            <div class="sub-label">Bảng Xếp Hạng Đấu Trường (Cao nhất: ${fmtNum(pvp.peakRating)} điểm)</div>
+            ${pvp.leaderboard.map(e => `
+                <div class="rank-row${e.isPlayer ? ' is-player' : ''}">
+                    <div>
+                        <strong style="color:${e.rank <= 3 ? '#facc15' : '#e2e8f0'};">#${e.rank} ${escapeHtml(e.name)}</strong>
+                        <div style="font-size:10px;color:#94a3b8;">${escapeHtml(e.title)} • LC ${fmtNum(e.combatPower)}</div>
+                    </div>
+                    <strong style="color:#38bdf8;">${fmtNum(e.rating)} đ</strong>
+                </div>
+            `).join('')}
+        `;
+    } else if (state.pvpTab === 'shop') {
+        renderShopOfferList(body, pvp.shopOffers, 'btn-buy-pvp-offer');
+        body.querySelectorAll('.btn-buy-pvp-offer').forEach(btn => {
+            btn.onclick = () => withActionLock(async () => {
+                try {
+                    const res = await GameApi.buyArenaShopOffer(btn.dataset.code);
+                    showToast(res.message);
+                    await refreshState();
+                    state.pvpData = await GameApi.getArenaOverview();
+                    renderPvpModal();
+                } catch (e) { showToast(e.message, true); }
+            });
+        });
+    }
+}
+
+async function openGuildModal() {
+    state.guildData = await GameApi.getGuildOverview();
+    renderGuildModal();
+    document.getElementById('guildModal').style.display = 'flex';
+}
+
+function renderGuildModal() {
+    const gData = state.guildData;
+    if (!gData) return;
+
+    document.getElementById('guildCoinsBadge').textContent = fmtNum(gData.guildCoins);
+    document.querySelectorAll('[data-guildtab]').forEach(b => b.classList.toggle('active', b.dataset.guildtab === state.guildTab));
+    const body = document.getElementById('guildModalBody');
+
+    if (state.guildTab === 'hall') {
+        if (gData.inGuild && gData.currentGuild) {
+            const g = gData.currentGuild;
+            const m = gData.memberStatus;
+            const expPct = Math.min(100, Math.round((g.exp / Math.max(1, g.nextLevelExp)) * 100));
+            const donateLeft = m.dailyDonateLimit - m.donationsUsedToday;
+            body.innerHTML = `
+                <div class="stat-chip" style="display:block;padding:10px;margin-bottom:10px;">
+                    <div class="row-between">
+                        <strong style="font-size:15px;">${escapeHtml(g.bannerIcon)} ${escapeHtml(g.name)} <span style="color:#facc15;">(Lv.${g.level})</span></strong>
+                        <span style="font-size:11px;color:#38bdf8;">${escapeHtml(m.roleTitle)} • ${g.memberCount}/${g.maxMembers} TV</span>
+                    </div>
+                    <div style="font-size:11px;color:#94a3b8;margin:4px 0;">"${escapeHtml(g.notice)}"</div>
+                    <div style="font-size:10px;color:#cbd5e1;">EXP Bang: ${fmtNum(g.exp)} / ${fmtNum(g.nextLevelExp)} (${expPct}%) • Cống hiến của bạn: <strong>${fmtNum(m.totalContribution)}</strong></div>
+                </div>
+                <button class="btn btn-gold btn-sm" id="btnGuildCheckIn" style="width:100%;margin-bottom:6px;" ${m.checkedInToday ? 'disabled' : ''}>
+                    ${m.checkedInToday ? '✅ Đã Điểm Danh Hôm Nay' : '📅 Điểm Danh Bang (+60 Xu Bang 🏅)'}
+                </button>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;">
+                    <button class="btn btn-primary btn-sm" id="btnDonateGold" ${donateLeft <= 0 ? 'disabled' : ''}>
+                        🪙 Góp ${fmtNum(m.goldDonateCost)} (+80🏅)
+                    </button>
+                    <button class="btn btn-primary btn-sm" id="btnDonateGem" ${donateLeft <= 0 ? 'disabled' : ''}>
+                        💎 Góp ${fmtNum(m.gemDonateCost)} (+150🏅)
+                    </button>
+                </div>
+                <div style="font-size:11px;color:#94a3b8;margin-bottom:10px;">Lượt Cống Hiến hôm nay còn: <strong>${donateLeft}/${m.dailyDonateLimit}</strong></div>
+                <div style="display:flex;justify-content:flex-end;">
+                    <button class="btn btn-secondary btn-xs" id="btnLeaveGuild">🚪 Rời Bang Hội</button>
+                </div>
+            `;
+            document.getElementById('btnGuildCheckIn').onclick = () => withActionLock(async () => {
+                try {
+                    const res = await GameApi.guildCheckIn();
+                    showToast(res.message);
+                    state.guildData = await GameApi.getGuildOverview();
+                    renderGuildModal();
+                } catch (e) { showToast(e.message, true); }
+            });
+            document.getElementById('btnDonateGold').onclick = () => withActionLock(async () => {
+                try {
+                    const res = await GameApi.guildDonate('GOLD');
+                    showToast(res.message);
+                    await refreshState();
+                    state.guildData = await GameApi.getGuildOverview();
+                    renderGuildModal();
+                } catch (e) { showToast(e.message, true); }
+            });
+            document.getElementById('btnDonateGem').onclick = () => withActionLock(async () => {
+                try {
+                    const res = await GameApi.guildDonate('GEMS');
+                    showToast(res.message);
+                    await refreshState();
+                    state.guildData = await GameApi.getGuildOverview();
+                    renderGuildModal();
+                } catch (e) { showToast(e.message, true); }
+            });
+            document.getElementById('btnLeaveGuild').onclick = () => withActionLock(async () => {
+                try {
+                    state.guildData = await GameApi.leaveGuild();
+                    showToast('Đã rời Bang Hội.');
+                    renderGuildModal();
+                } catch (e) { showToast(e.message, true); }
+            });
+        } else {
+            body.innerHTML = `
+                <div class="sub-label">Thành Lập Bang Hội Mới (Phí: ${fmtNum(gData.createCostGold)} 🪙)</div>
+                <div style="background:rgba(15,23,42,0.7);border:1px solid var(--border-soft);border-radius:10px;padding:10px;margin-bottom:10px;">
+                    <input id="inpGuildName" class="guild-input" maxlength="30" placeholder="Nhập tên Bang Hội (2–30 ký tự)..." />
+                    <input id="inpGuildNotice" class="guild-input" maxlength="120" placeholder="Khẩu hiệu Bang Hội (tùy chọn)..." />
+                    <button class="btn btn-gold btn-sm" id="btnCreateGuild" style="width:100%;">🏰 Lập Bang (${fmtNum(gData.createCostGold)} 🪙)</button>
+                </div>
+                <div class="sub-label">Danh Sách Bang Hội Hiện Có</div>
+                ${gData.directory.map(g => `
+                    <div class="offer-card">
+                        <div>
+                            <strong style="font-size:13px;">${escapeHtml(g.bannerIcon)} ${escapeHtml(g.name)} (Lv.${g.level})</strong>
+                            <div style="font-size:11px;color:#94a3b8;">${g.memberCount}/${g.maxMembers} thành viên • Boss Cấp ${g.bossStage}</div>
+                            <div style="font-size:10px;color:#cbd5e1;">${escapeHtml(g.notice)}</div>
+                        </div>
+                        <button class="btn btn-primary btn-sm btn-join-guild" data-id="${g.id}">Gia Nhập</button>
+                    </div>
+                `).join('')}
+            `;
+            document.getElementById('btnCreateGuild').onclick = () => withActionLock(async () => {
+                try {
+                    const name = document.getElementById('inpGuildName').value;
+                    const notice = document.getElementById('inpGuildNotice').value;
+                    state.guildData = await GameApi.createGuild(name, '⚔️', notice);
+                    await refreshState();
+                    renderGuildModal();
+                    showToast('Thành lập Bang Hội thành công!');
+                } catch (e) { showToast(e.message, true); }
+            });
+            body.querySelectorAll('.btn-join-guild').forEach(btn => {
+                btn.onclick = () => withActionLock(async () => {
+                    try {
+                        state.guildData = await GameApi.joinGuild(Number(btn.dataset.id));
+                        renderGuildModal();
+                        showToast('Gia nhập Bang Hội thành công!');
+                    } catch (e) { showToast(e.message, true); }
+                });
+            });
+        }
+    } else if (state.guildTab === 'boss') {
+        if (!gData.inGuild || !gData.currentGuild) {
+            body.innerHTML = `<div style="text-align:center;padding:20px;color:#94a3b8;font-size:12px;">Hãy gia nhập hoặc lập Bang Hội ở tab <strong>Đại Sảnh</strong> để khiêu chiến Boss Bang!</div>`;
+        } else {
+            const g = gData.currentGuild;
+            const m = gData.memberStatus;
+            const hpPct = Math.max(0, Math.min(100, Math.round((g.bossCurrentHp / Math.max(1, g.bossMaxHp)) * 100)));
+            const left = m.dailyBossLimit - m.bossAttemptsUsedToday;
+            body.innerHTML = `
+                <div style="background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.35);border-radius:12px;padding:12px;margin-bottom:10px;">
+                    <div class="row-between">
+                        <strong style="font-size:14px;">🐉 Boss Bang Hội — Cấp ${g.bossStage}</strong>
+                        <span style="font-size:11px;color:#facc15;">Lượt hôm nay: ${m.bossAttemptsUsedToday}/${m.dailyBossLimit}</span>
+                    </div>
+                    <div class="guild-hp-track"><div class="guild-hp-fill" style="width:${hpPct}%;"></div></div>
+                    <div style="font-size:11px;color:#cbd5e1;">HP chung toàn Bang: <strong>${fmtNum(g.bossCurrentHp)} / ${fmtNum(g.bossMaxHp)}</strong> (${hpPct}%)</div>
+                    <div style="font-size:11px;color:#94a3b8;margin-top:6px;">Thưởng mỗi trận: 🪙 2.000 • 📘 1.200 EXP • 🏅 80–140 Xu Bang • Kết liễu: +150 🏅 & +150 💎!</div>
+                    <button class="btn btn-primary btn-sm" id="btnBattleGuildBoss" style="width:100%;margin-top:10px;" ${left <= 0 ? 'disabled' : ''}>
+                        ⚔️ Khiêu Chiến Boss Bang (${left} lượt còn lại)
+                    </button>
+                </div>
+            `;
+            document.getElementById('btnBattleGuildBoss').onclick = () => withActionLock(async () => {
+                try {
+                    const res = await GameApi.battleGuildBoss();
+                    launchArenaReport(res.report, {
+                        mode: 'guild_boss',
+                        bossStage: res.bossStage,
+                        damageDealt: res.damageDealt,
+                        bossDefeated: res.bossDefeated,
+                        bossHpRemaining: res.bossHpRemaining,
+                        bossMaxHp: res.bossMaxHp
+                    });
+                } catch (e) { showToast(e.message, true); }
+            });
+        }
+    } else if (state.guildTab === 'tech') {
+        body.innerHTML = `
+            <div class="sub-label">Kỹ Năng Bang Hội (Cộng chỉ số vĩnh viễn theo vai trò tướng)</div>
+            ${gData.techs.map(t => `
+                <div class="tech-card">
+                    <div>
+                        <strong style="font-size:13px;">${t.icon} ${t.roleName} <span style="color:#facc15;">(Lv.${t.level}/${t.maxLevel})</span></strong>
+                        <div style="font-size:11px;color:#4ade80;margin-top:2px;">Hiệu ứng: ${t.bonusSummary}</div>
+                    </div>
+                    <button class="btn ${t.canUpgrade ? 'btn-gold' : 'btn-secondary'} btn-sm btn-up-tech" data-role="${t.role}" ${t.level >= t.maxLevel || !t.canUpgrade ? 'disabled' : ''}>
+                        ${t.level >= t.maxLevel ? 'Tối Đa' : `Nâng (${fmtNum(t.upgradeCostCoins)} 🏅)`}
+                    </button>
+                </div>
+            `).join('')}
+        `;
+        body.querySelectorAll('.btn-up-tech').forEach(btn => {
+            btn.onclick = () => withActionLock(async () => {
+                try {
+                    state.guildData = await GameApi.upgradeGuildTech(btn.dataset.role);
+                    await refreshState();
+                    renderGuildModal();
+                    showToast('Đã nâng cấp Kỹ Năng Bang Hội!');
+                } catch (e) { showToast(e.message, true); }
+            });
+        });
+    } else if (state.guildTab === 'shop') {
+        renderShopOfferList(body, gData.shopOffers, 'btn-buy-guild-offer');
+        body.querySelectorAll('.btn-buy-guild-offer').forEach(btn => {
+            btn.onclick = () => withActionLock(async () => {
+                try {
+                    const res = await GameApi.buyGuildShopOffer(btn.dataset.code);
+                    showToast(res.message);
+                    await refreshState();
+                    state.guildData = await GameApi.getGuildOverview();
+                    renderGuildModal();
+                } catch (e) { showToast(e.message, true); }
+            });
+        });
     }
 }
 
@@ -795,6 +1546,9 @@ function switchTab(tabName) {
     document.querySelectorAll('.nav-btn').forEach(b => {
         b.classList.toggle('active', b.dataset.nav === tabName);
     });
+    if (tabName === 'battle' && state.pveSubTab !== 'campaign') {
+        refreshPveOverview().catch(e => showToast(e.message, true));
+    }
 }
 
 function bindEvents() {
@@ -802,8 +1556,83 @@ function bindEvents() {
         btn.addEventListener('click', () => switchTab(btn.dataset.nav));
     });
 
-    document.querySelectorAll('.subtab-btn').forEach(btn => {
+    document.querySelectorAll('.subtab-btn[data-herotab]').forEach(btn => {
         btn.addEventListener('click', () => switchHeroSubTab(btn.dataset.herotab));
+    });
+
+    document.querySelectorAll('[data-pvetab]').forEach(btn => {
+        btn.addEventListener('click', () => switchPveSubTab(btn.dataset.pvetab));
+    });
+
+    document.querySelectorAll('[data-shoptab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            state.shopTab = btn.dataset.shoptab;
+            document.querySelectorAll('[data-shoptab]').forEach(b => b.classList.toggle('active', b === btn));
+            renderShopModal();
+        });
+    });
+
+    document.getElementById('btnOpenInventory').addEventListener('click', () => {
+        openInventoryModal().catch(e => showToast(e.message, true));
+    });
+    document.getElementById('btnCloseInventoryModal').addEventListener('click', () => {
+        document.getElementById('inventoryModal').style.display = 'none';
+    });
+
+    document.getElementById('btnOpenShop').addEventListener('click', () => {
+        openShopModal().catch(e => showToast(e.message, true));
+    });
+    document.getElementById('btnCloseShopModal').addEventListener('click', () => {
+        document.getElementById('shopModal').style.display = 'none';
+    });
+
+    // Epic 8: PvP & Guild Modal events
+    document.getElementById('btnOpenPvp').addEventListener('click', () => {
+        openPvpModal().catch(e => showToast(e.message, true));
+    });
+    document.getElementById('btnClosePvpModal').addEventListener('click', () => {
+        document.getElementById('pvpModal').style.display = 'none';
+    });
+    document.querySelectorAll('[data-pvptab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            state.pvpTab = btn.dataset.pvptab;
+            renderPvpModal();
+        });
+    });
+    document.getElementById('btnClaimArenaDaily').addEventListener('click', () => withActionLock(async () => {
+        try {
+            const res = await GameApi.claimArenaDaily();
+            showToast(res.message);
+            await refreshState();
+            state.pvpData = await GameApi.getArenaOverview();
+            renderPvpModal();
+        } catch (e) { showToast(e.message, true); }
+    }));
+
+    document.getElementById('btnOpenGuild').addEventListener('click', () => {
+        openGuildModal().catch(e => showToast(e.message, true));
+    });
+    document.getElementById('btnCloseGuildModal').addEventListener('click', () => {
+        document.getElementById('guildModal').style.display = 'none';
+    });
+    document.querySelectorAll('[data-guildtab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            state.guildTab = btn.dataset.guildtab;
+            renderGuildModal();
+        });
+    });
+    document.getElementById('btnRefreshShop').addEventListener('click', () => withActionLock(async () => {
+        try {
+            state.shopData = await GameApi.refreshShop();
+            await refreshState();
+            renderShopModal();
+            showToast('Đã làm mới Cửa Hàng!');
+        } catch (e) { showToast(e.message, true); }
+    }));
+
+    document.getElementById('btnGoPveModes').addEventListener('click', () => {
+        switchTab('battle');
+        switchPveSubTab('tower');
     });
 
     document.getElementById('btnGoArtifacts').addEventListener('click', () => {
@@ -908,9 +1737,17 @@ function bindEvents() {
     document.getElementById('btnSummon10').addEventListener('click', () => handleSummon(10));
 
     document.getElementById('btnBackToStages').addEventListener('click', () => {
+        const mode = state.battleContext?.mode;
         battleRenderer?.stop();
         document.getElementById('arenaView').style.display = 'none';
         document.getElementById('campaignListView').style.display = 'block';
+        if (mode === 'arena') {
+            switchTab('lobby');
+            openPvpModal().catch(e => showToast(e.message, true));
+        } else if (mode === 'guild_boss') {
+            switchTab('lobby');
+            openGuildModal().catch(e => showToast(e.message, true));
+        }
     });
 
     document.getElementById('btnSpeedToggle').addEventListener('click', (e) => {
@@ -929,11 +1766,28 @@ function bindEvents() {
     });
 
     document.getElementById('btnRetryStage').addEventListener('click', () => {
-        if (state.currentBattleStage) startStageBattle(state.currentBattleStage);
+        const ctx = state.battleContext;
+        if (!ctx) return;
+        if (ctx.mode === 'campaign') startStageBattle(ctx.stageNumber);
+        else if (ctx.mode === 'tower') withActionLock(async () => {
+            try { launchArenaReport(await GameApi.battleEndlessTower(), { mode: 'tower' }); } catch (e) { showToast(e.message, true); }
+        });
+        else if (ctx.mode === 'faction') withActionLock(async () => {
+            try { launchArenaReport(await GameApi.battleFactionTower(ctx.faction), { mode: 'faction', faction: ctx.faction }); } catch (e) { showToast(e.message, true); }
+        });
+        else if (ctx.mode === 'dungeon') withActionLock(async () => {
+            try { launchArenaReport(await GameApi.battleDungeon(ctx.type, ctx.tier), ctx); } catch (e) { showToast(e.message, true); }
+        });
+        else if (ctx.mode === 'boss') withActionLock(async () => {
+            try {
+                const res = await GameApi.battleWorldBoss();
+                launchArenaReport(res.report, { mode: 'boss', damageDealt: res.damageDealt, dailyTotalDamage: res.dailyTotalDamage });
+            } catch (e) { showToast(e.message, true); }
+        });
     });
 
     document.getElementById('btnNextStage').addEventListener('click', () => {
-        if (state.currentBattleStage) startStageBattle(state.currentBattleStage + 1);
+        runNextStageOrFloor(state.battleContext, state.lastReport);
     });
 }
 

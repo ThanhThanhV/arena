@@ -4,9 +4,6 @@ import com.academy.arena.domain.catalog.EnemySpawn;
 import com.academy.arena.domain.catalog.GameCatalog;
 import com.academy.arena.domain.catalog.HeroTemplate;
 import com.academy.arena.domain.catalog.StageDefinition;
-import com.academy.arena.domain.entity.EquipmentInstance;
-import com.academy.arena.domain.entity.FormationSlot;
-import com.academy.arena.domain.entity.HeroInstance;
 import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.domain.enums.Faction;
 import com.academy.arena.domain.enums.FormationPattern;
@@ -15,17 +12,12 @@ import com.academy.arena.dto.EquipmentDto;
 import com.academy.arena.dto.FactionAuraDto;
 import com.academy.arena.dto.HeroStatsDto;
 import com.academy.arena.dto.RewardBundleDto;
-import com.academy.arena.repository.EquipmentInstanceRepository;
-import com.academy.arena.repository.FormationSlotRepository;
-import com.academy.arena.repository.HeroInstanceRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
 @Service
@@ -33,35 +25,26 @@ public class CampaignService {
 
     private final PlayerBootstrapService bootstrapService;
     private final PlayerProfileRepository playerRepo;
-    private final HeroInstanceRepository heroRepo;
-    private final FormationSlotRepository slotRepo;
-    private final EquipmentInstanceRepository equipmentRepo;
     private final EquipmentService equipmentService;
-    private final ArtifactService artifactService;
     private final GameCatalog catalog;
     private final StatCalculatorService statCalc;
     private final CombatEngineService combatEngine;
+    private final CombatTeamBuilderService teamBuilder;
 
     public CampaignService(PlayerBootstrapService bootstrapService,
                            PlayerProfileRepository playerRepo,
-                           HeroInstanceRepository heroRepo,
-                           FormationSlotRepository slotRepo,
-                           EquipmentInstanceRepository equipmentRepo,
                            EquipmentService equipmentService,
-                           ArtifactService artifactService,
                            GameCatalog catalog,
                            StatCalculatorService statCalc,
-                           CombatEngineService combatEngine) {
+                           CombatEngineService combatEngine,
+                           CombatTeamBuilderService teamBuilder) {
         this.bootstrapService = bootstrapService;
         this.playerRepo = playerRepo;
-        this.heroRepo = heroRepo;
-        this.slotRepo = slotRepo;
-        this.equipmentRepo = equipmentRepo;
         this.equipmentService = equipmentService;
-        this.artifactService = artifactService;
         this.catalog = catalog;
         this.statCalc = statCalc;
         this.combatEngine = combatEngine;
+        this.teamBuilder = teamBuilder;
     }
 
     @Transactional
@@ -73,59 +56,10 @@ public class CampaignService {
             throw new IllegalStateException("Bạn cần vượt ải " + (stageNumber - 1) + " trước khi khiêu chiến ải này.");
         }
 
-        List<FormationSlot> slots = slotRepo.findByPlayerIdOrderBySlotIndexAsc(profile.getId());
-        Map<Long, HeroInstance> heroMap = new HashMap<>();
-        for (HeroInstance h : heroRepo.findByPlayerIdOrderByIdAsc(profile.getId())) {
-            heroMap.put(h.getId(), h);
-        }
-
-        Map<Long, List<EquipmentInstance>> eqByHero = new HashMap<>();
-        for (EquipmentInstance eq : equipmentRepo.findByPlayerIdOrderByIdAsc(profile.getId())) {
-            if (eq.getEquippedHeroId() != null) {
-                eqByHero.computeIfAbsent(eq.getEquippedHeroId(), k -> new ArrayList<>()).add(eq);
-            }
-        }
-
-        CombatEngineService.ArtifactCombatSpec artifactSpec = artifactService.getEquippedCombatSpec(profile);
-
-        // Build player combat units
-        List<Faction> playerFactions = new ArrayList<>();
-        record Deployed(FormationSlot slot, HeroInstance hero, HeroTemplate template) {}
-        List<Deployed> deployedList = new ArrayList<>();
-
-        for (FormationSlot slot : slots) {
-            if (slot.getHeroInstanceId() != null) {
-                HeroInstance h = heroMap.get(slot.getHeroInstanceId());
-                if (h != null) {
-                    HeroTemplate t = catalog.getHero(h.getTemplateCode());
-                    playerFactions.add(t.faction());
-                    deployedList.add(new Deployed(slot, h, t));
-                }
-            }
-        }
-        if (deployedList.isEmpty()) {
-            throw new IllegalStateException("Chưa có tướng nào trong đội hình! Hãy vào tab Đội Hình để xếp tướng.");
-        }
-
-        FactionAuraDto playerAura = statCalc.computeFactionAura(playerFactions);
-        List<CombatUnit> playerUnits = new ArrayList<>();
-        for (Deployed d : deployedList) {
-            List<EquipmentInstance> gear = eqByHero.getOrDefault(d.hero().getId(), List.of());
-            HeroStatsDto base = statCalc.computeHeroStatsWithEquipment(d.template(), d.hero(), gear);
-            if (artifactSpec != null) {
-                base = statCalc.applyArtifactPassive(base, artifactSpec.definition(), artifactSpec.level());
-            }
-            HeroStatsDto effective = statCalc.applyFormationAndAura(base, d.slot().getSlotIndex(), profile.getFormationPattern(), playerAura);
-            playerUnits.add(new CombatUnit(
-                    "P_" + d.slot().getSlotIndex(),
-                    true,
-                    d.slot().getSlotIndex(),
-                    d.template(),
-                    d.hero().getLevel(),
-                    false,
-                    effective
-            ));
-        }
+        CombatTeamBuilderService.TeamBuild playerTeam = teamBuilder.buildActiveFormationTeam(profile);
+        CombatEngineService.ArtifactCombatSpec artifactSpec = playerTeam.artifactSpec();
+        FactionAuraDto playerAura = playerTeam.aura();
+        List<CombatUnit> playerUnits = playerTeam.units();
 
         // Build enemy combat units
         List<Faction> enemyFactions = stage.enemies().stream()

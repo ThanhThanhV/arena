@@ -106,6 +106,34 @@
                 <div class="aura-banner" id="lobbyAuraBanner">Đang tải Hào Quang...</div>
                 <div class="mini-squad-strip" id="lobbySquadStrip"></div>
             </div>
+
+            <div class="lobby-quick-grid">
+                <button class="quick-tile" id="btnOpenInventory">
+                    <span>🎒</span>
+                    <strong>Túi Đồ</strong>
+                    <small>Rương & Mảnh</small>
+                </button>
+                <button class="quick-tile" id="btnOpenShop">
+                    <span>🏪</span>
+                    <strong>Cửa Hàng</strong>
+                    <small>Shop & Linh Hồn</small>
+                </button>
+                <button class="quick-tile" id="btnGoPveModes">
+                    <span>🗼</span>
+                    <strong>Tháp & Boss</strong>
+                    <small>Phó bản ngày</small>
+                </button>
+                <button class="quick-tile" id="btnOpenPvp">
+                    <span>🏆</span>
+                    <strong>Đấu Trường</strong>
+                    <small>PvP & Xếp Hạng</small>
+                </button>
+                <button class="quick-tile" id="btnOpenGuild">
+                    <span>🏰</span>
+                    <strong>Bang Hội</strong>
+                    <small>Boss & Kỹ Năng</small>
+                </button>
+            </div>
         </section>
 
         <!-- TAB 2: HEROES, EQUIPMENT & ARTIFACTS -->
@@ -241,21 +269,38 @@
             </div>
         </section>
 
-        <!-- TAB 5: CAMPAIGN & CANVAS ARENA -->
+        <!-- TAB 5: CAMPAIGN, PVE MODES & CANVAS ARENA -->
         <section id="tab-battle" class="tab-panel">
-            <!-- Stage Picker View -->
+            <!-- PvE Modes & Stage Picker View -->
             <div id="campaignListView">
-                <div class="section-head">
-                    <h2>Bản Đồ Vượt Ải</h2>
-                    <span class="stage-progress-pill" id="stageProgressPill">Đã vượt: 0/15</span>
+                <div class="pve-subtab-bar">
+                    <button class="subtab-btn active" data-pvetab="campaign">🗺️ Ải</button>
+                    <button class="subtab-btn" data-pvetab="tower">🗼 Tháp</button>
+                    <button class="subtab-btn" data-pvetab="faction">⚡ Tháp Hệ</button>
+                    <button class="subtab-btn" data-pvetab="dungeon">💎 Phó Bản</button>
+                    <button class="subtab-btn" data-pvetab="boss">🐉 Boss</button>
                 </div>
-                <div class="stage-list" id="stageList"></div>
+
+                <div id="pve-campaign" style="margin-top:10px;">
+                    <div class="section-head">
+                        <div class="row-between">
+                            <h2>Bản Đồ Vượt Ải</h2>
+                            <span class="stage-progress-pill" id="stageProgressPill">Đã vượt: 0/15</span>
+                        </div>
+                    </div>
+                    <div class="stage-list" id="stageList" style="margin-top:8px;"></div>
+                </div>
+
+                <div id="pve-tower" style="display:none;margin-top:10px;"></div>
+                <div id="pve-faction" style="display:none;margin-top:10px;"></div>
+                <div id="pve-dungeon" style="display:none;margin-top:10px;"></div>
+                <div id="pve-boss" style="display:none;margin-top:10px;"></div>
             </div>
 
             <!-- HTML5 Canvas Arena View -->
             <div id="arenaView" style="display:none;">
                 <div class="arena-topbar">
-                    <button class="btn btn-secondary btn-xs" id="btnBackToStages">← Danh sách ải</button>
+                    <button class="btn btn-secondary btn-xs" id="btnBackToStages">← Quay lại</button>
                     <div class="arena-title-wrap">
                         <strong id="arenaStageTitle">Ải 1-1</strong>
                         <span id="arenaRoundBadge">Hiệp 1 / 15</span>
@@ -326,6 +371,69 @@
 <div class="modal-backdrop" id="battleResultModal" style="display:none;">
     <div class="modal-card result-modal-card">
         <div id="battleResultBody"></div>
+    </div>
+</div>
+
+<!-- Inventory Modal -->
+<div class="modal-backdrop" id="inventoryModal" style="display:none;">
+    <div class="modal-card">
+        <button class="modal-close" id="btnCloseInventoryModal">✕</button>
+        <h3 style="margin-bottom:10px;">🎒 Túi Đồ Học Viện</h3>
+        <div id="inventoryModalBody"></div>
+    </div>
+</div>
+
+<!-- Shop Modal -->
+<div class="modal-backdrop" id="shopModal" style="display:none;">
+    <div class="modal-card">
+        <button class="modal-close" id="btnCloseShopModal">✕</button>
+        <div class="row-between" style="padding-right:32px;margin-bottom:8px;">
+            <h3>🏪 Cửa Hàng</h3>
+            <button class="btn btn-secondary btn-xs" id="btnRefreshShop">🔄 Làm Mới</button>
+        </div>
+        <div class="detail-stats-grid" id="shopBalanceStrip" style="grid-template-columns:repeat(3,1fr);margin:0 0 10px 0;"></div>
+        <div class="subtab-bar" style="grid-template-columns:1fr 1fr;margin-bottom:10px;">
+            <button class="subtab-btn active" data-shoptab="general">💎 Shop Thường</button>
+            <button class="subtab-btn" data-shoptab="soul">👻 Shop Linh Hồn</button>
+        </div>
+        <div id="shopModalBody"></div>
+    </div>
+</div>
+
+<!-- Epic 8: PvP Arena Modal -->
+<div class="modal-backdrop" id="pvpModal" style="display:none;">
+    <div class="modal-card">
+        <button class="modal-close" id="btnClosePvpModal">✕</button>
+        <div class="row-between" style="padding-right:32px;margin-bottom:8px;">
+            <h3>🏆 Đấu Trường PvP</h3>
+            <button class="btn btn-gold btn-xs" id="btnClaimArenaDaily">🎁 Thưởng Ngày</button>
+        </div>
+        <div class="detail-stats-grid" id="pvpBalanceStrip" style="grid-template-columns:repeat(3,1fr);margin:0 0 10px 0;"></div>
+        <div class="subtab-bar" style="grid-template-columns:repeat(4,1fr);margin-bottom:10px;">
+            <button class="subtab-btn active" data-pvptab="opponents">⚔️ Chiến</button>
+            <button class="subtab-btn" data-pvptab="defense">🛡️ Thủ</button>
+            <button class="subtab-btn" data-pvptab="leaderboard">📊 Hạng</button>
+            <button class="subtab-btn" data-pvptab="shop">🛒 Shop</button>
+        </div>
+        <div id="pvpModalBody"></div>
+    </div>
+</div>
+
+<!-- Epic 8: Guild Modal -->
+<div class="modal-backdrop" id="guildModal" style="display:none;">
+    <div class="modal-card">
+        <button class="modal-close" id="btnCloseGuildModal">✕</button>
+        <div class="row-between" style="padding-right:32px;margin-bottom:8px;">
+            <h3>🏰 Bang Hội & Kỹ Năng</h3>
+            <span class="soul-pill">🏅 <strong id="guildCoinsBadge">0</strong></span>
+        </div>
+        <div class="subtab-bar" style="grid-template-columns:repeat(4,1fr);margin-bottom:10px;">
+            <button class="subtab-btn active" data-guildtab="hall">🏛️ Đại Sảnh</button>
+            <button class="subtab-btn" data-guildtab="boss">🐉 Boss Bang</button>
+            <button class="subtab-btn" data-guildtab="tech">🧬 Kỹ Năng</button>
+            <button class="subtab-btn" data-guildtab="shop">🛒 Shop</button>
+        </div>
+        <div id="guildModalBody"></div>
     </div>
 </div>
 

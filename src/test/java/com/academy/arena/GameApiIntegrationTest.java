@@ -44,6 +44,7 @@ class GameApiIntegrationTest {
 
         JsonNode stateJson = objectMapper.readTree(stateRes.getResponse().getContentAsString());
         long firstHeroId = stateJson.get("heroes").get(0).get("id").asLong();
+        int startShards = stateJson.get("heroes").get(0).get("shards").asInt();
         long eq0Id = stateJson.get("equipments").get(0).get("id").asLong();
         long eq1Id = stateJson.get("equipments").get(1).get("id").asLong();
         long eq2Id = stateJson.get("equipments").get(2).get("id").asLong();
@@ -60,10 +61,10 @@ class GameApiIntegrationTest {
 
         mockMvc.perform(post("/api/heroes/" + firstHeroId + "/buy-shards"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.shards").value(25));
+                .andExpect(jsonPath("$.shards").value(startShards + 25));
         mockMvc.perform(post("/api/heroes/" + firstHeroId + "/buy-shards"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.shards").value(50));
+                .andExpect(jsonPath("$.shards").value(startShards + 50));
         mockMvc.perform(post("/api/heroes/" + firstHeroId + "/star-up"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.stars", greaterThanOrEqualTo(4)));

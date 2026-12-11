@@ -1,0 +1,211 @@
+package com.academy.arena.service;
+
+import com.academy.arena.domain.entity.PlayerProfile;
+import com.academy.arena.domain.entity.ShopDailyState;
+import com.academy.arena.domain.enums.InventoryItemCode;
+import com.academy.arena.dto.ShopBuyResultDto;
+import com.academy.arena.dto.ShopStateDto;
+import com.academy.arena.repository.PlayerProfileRepository;
+import com.academy.arena.repository.ShopDailyStateRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+@Service
+public class ShopService {
+
+    public static final int FREE_DAILY_REFRESHES = 1;
+    public static final long PAID_REFRESH_GEMS = 100L;
+
+    public enum CurrencyType {
+        GOLD("Vàng", "🪙"),
+        GEMS("Kim Cương", "💎"),
+        SOUL("Xu Linh Hồn", "👻");
+
+        private final String label;
+        private final String icon;
+
+        CurrencyType(String label, String icon) {
+            this.label = label;
+            this.icon = icon;
+        }
+    }
+
+    private record OfferSpec(
+            String code,
+            boolean soulShop,
+            String name,
+            String icon,
+            String description,
+            CurrencyType currency,
+            long price,
+            int tickets,
+            long stones,
+            InventoryItemCode itemCode,
+            int itemQty
+    ) {
+    }
+
+    private static final List<OfferSpec> ALL_OFFERS = List.of(
+            new OfferSpec("SHOP_TICKET_1", false, "1 Vé Chiêu Mộ", "🎫", "Giảm 20% so với quay trực tiếp", CurrencyType.GEMS, 200L, 1, 0L, null, 0),
+            new OfferSpec("SHOP_TICKET_5", false, "5 Vé Chiêu Mộ", "🎫", "Gói vé tiết kiệm hàng ngày", CurrencyType.GEMS, 950L, 5, 0L, null, 0),
+            new OfferSpec("SHOP_STONES_100", false, "100 Đá Tiến Bậc", "🔮", "Dùng để Đột Phá anh hùng", CurrencyType.GOLD, 3500L, 0, 100L, null, 0),
+            new OfferSpec("SHOP_EXP_POUCH", false, "Sách EXP (+4.000)", "📚", "Thêm vào Túi Đồ để mở bất kỳ lúc nào", CurrencyType.GOLD, 2500L, 0, 0L, InventoryItemCode.EXP_POUCH, 1),
+            new OfferSpec("SHOP_GEAR_CHEST", false, "Rương Trang Bị Lam/Tím", "🎁", "Mở trong Túi Đồ nhận đồ Lam hoặc Tím", CurrencyType.GEMS, 450L, 0, 0L, InventoryItemCode.GEAR_CHEST_BLUE, 1),
+            new OfferSpec("SHOP_GOLD_POUCH", false, "Túi Vàng (+5.000)", "💰", "Thêm Túi Vàng vào Túi Đồ", CurrencyType.GEMS, 120L, 0, 0L, InventoryItemCode.GOLD_POUCH, 1),
+
+            new OfferSpec("SOUL_SHARD_CHEST", true, "Rương Chọn 25 Mảnh", "📦", "Chọn 1 tướng đang có để nhận +25 Mảnh", CurrencyType.SOUL, 200L, 0, 0L, InventoryItemCode.SHARD_SELECTOR_25, 1),
+            new OfferSpec("SOUL_TICKET_2", true, "2 Vé Chiêu Mộ", "🎫", "Đổi Xu Linh Hồn lấy lượt quay", CurrencyType.SOUL, 300L, 2, 0L, null, 0),
+            new OfferSpec("SOUL_GEAR_CHEST", true, "Rương Trang Bị Lam/Tím", "🎁", "Rương trang bị phẩm chất cao", CurrencyType.SOUL, 350L, 0, 0L, InventoryItemCode.GEAR_CHEST_BLUE, 1),
+            new OfferSpec("SOUL_STONES_150", true, "150 Đá Tiến Bậc", "🔮", "Nguyên liệu Đột Phá tướng", CurrencyType.SOUL, 180L, 0, 150L, null, 0)
+    );
+
+    private static final Map<String, OfferSpec> OFFER_MAP = ALL_OFFERS.stream()
+            .collect(Collectors.toMap(OfferSpec::code, Function.identity()));
+
+    private final PlayerBootstrapService bootstrapService;
+    private final PlayerProfileRepository playerRepo;
+    private final ShopDailyStateRepository shopRepo;
+    private final InventoryService inventoryService;
+
+    public ShopService(PlayerBootstrapService bootstrapService,
+                       PlayerProfileRepository playerRepo,
+                       ShopDailyStateRepository shopRepo,
+                       InventoryService inventoryService) {
+        this.bootstrapService = bootstrapService;
+        this.playerRepo = playerRepo;
+        this.shopRepo = shopRepo;
+        this.inventoryService = inventoryService;
+    }
+
+    @Transactional
+    public ShopStateDto getShopState() {
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        ShopDailyState daily = getOrResetState(profile.getId());
+        Set<String> purchased = parsePurchased(daily.getPurchasedCodes());
+
+        List<ShopStateDto.ShopOfferDto> general = ALL_OFFERS.stream()
+                .filter(o -> !o.soulShop())
+                .map(o -> toDto(o, purchased.contains(o.code())))
+                .toList();
+        List<ShopStateDto.ShopOfferDto> soul = ALL_OFFERS.stream()
+                .filter(OfferSpec::soulShop)
+                .map(o -> toDto(o, purchased.contains(o.code())))
+                .toList();
+
+        return new ShopStateDto(daily.getRefreshesUsedToday(), FREE_DAILY_REFRESHES, PAID_REFRESH_GEMS, general, soul);
+    }
+
+    @Transactional
+    public ShopBuyResultDto buyOffer(String offerCode) {
+        OfferSpec offer = OFFER_MAP.get(offerCode);
+        if (offer == null) {
+            throw new IllegalArgumentException("Mặt hàng không tồn tại: " + offerCode);
+        }
+
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        ShopDailyState daily = getOrResetState(profile.getId());
+        Set<String> purchased = parsePurchased(daily.getPurchasedCodes());
+        if (purchased.contains(offerCode)) {
+            throw new IllegalStateException("Bạn đã mua mặt hàng này trong lượt Shop hiện tại. Hãy Làm Mới Shop!");
+        }
+
+        switch (offer.currency()) {
+            case GOLD -> {
+                if (profile.getGold() < offer.price()) {
+                    throw new IllegalStateException("Không đủ Vàng (" + offer.price() + ").");
+                }
+                profile.setGold(profile.getGold() - offer.price());
+            }
+            case GEMS -> {
+                if (profile.getGems() < offer.price()) {
+                    throw new IllegalStateException("Không đủ Kim Cương (" + offer.price() + ").");
+                }
+                profile.setGems(profile.getGems() - offer.price());
+            }
+            case SOUL -> {
+                if (profile.getSoulCoins() < offer.price()) {
+                    throw new IllegalStateException("Không đủ Xu Linh Hồn (" + offer.price() + ").");
+                }
+                profile.setSoulCoins(profile.getSoulCoins() - offer.price());
+            }
+        }
+
+        if (offer.tickets() > 0) {
+            profile.setSummonTickets(profile.getSummonTickets() + offer.tickets());
+        }
+        if (offer.stones() > 0) {
+            profile.setBreakthroughStones(profile.getBreakthroughStones() + offer.stones());
+        }
+        if (offer.itemCode() != null && offer.itemQty() > 0) {
+            inventoryService.addItem(profile.getId(), offer.itemCode(), offer.itemQty());
+        }
+
+        purchased.add(offerCode);
+        daily.setPurchasedCodes(String.join(",", purchased));
+        playerRepo.save(profile);
+        shopRepo.save(daily);
+
+        return new ShopBuyResultDto("Đã mua thành công: " + offer.name() + "!", offerCode);
+    }
+
+    @Transactional
+    public ShopStateDto refreshShop() {
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        ShopDailyState daily = getOrResetState(profile.getId());
+
+        if (daily.getRefreshesUsedToday() >= FREE_DAILY_REFRESHES) {
+            if (profile.getGems() < PAID_REFRESH_GEMS) {
+                throw new IllegalStateException("Cần " + PAID_REFRESH_GEMS + " Kim Cương để làm mới Cửa Hàng.");
+            }
+            profile.setGems(profile.getGems() - PAID_REFRESH_GEMS);
+            playerRepo.save(profile);
+        }
+
+        daily.setRefreshesUsedToday(daily.getRefreshesUsedToday() + 1);
+        daily.setPurchasedCodes("");
+        shopRepo.save(daily);
+        return getShopState();
+    }
+
+    private ShopDailyState getOrResetState(Long playerId) {
+        LocalDate today = LocalDate.now();
+        ShopDailyState state = shopRepo.findByPlayerId(playerId).orElseGet(() -> {
+            ShopDailyState s = new ShopDailyState();
+            s.setPlayerId(playerId);
+            s.setShopDate(today);
+            s.setRefreshesUsedToday(0);
+            s.setPurchasedCodes("");
+            return shopRepo.save(s);
+        });
+        if (!today.equals(state.getShopDate())) {
+            state.setShopDate(today);
+            state.setRefreshesUsedToday(0);
+            state.setPurchasedCodes("");
+            state = shopRepo.save(state);
+        }
+        return state;
+    }
+
+    private Set<String> parsePurchased(String raw) {
+        if (raw == null || raw.isBlank()) return new HashSet<>();
+        return Arrays.stream(raw.split(","))
+                .filter(s -> !s.isBlank())
+                .collect(Collectors.toSet());
+    }
+
+    private ShopStateDto.ShopOfferDto toDto(OfferSpec o, boolean purchased) {
+        return new ShopStateDto.ShopOfferDto(
+                o.code(), o.name(), o.icon(), o.description(),
+                o.currency().label, o.currency().icon, o.price(), purchased
+        );
+    }
+}

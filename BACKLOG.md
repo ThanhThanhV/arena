@@ -1,7 +1,7 @@
 # Product Backlog — Học Viện Chiến Đấu (Academy Arena)
 
 - **Thư mục dự án:** `C:\Users\ADMIN\IdeaProjects\academy-arena`
-- **Tiến độ tổng thể:** `32 / 50` backlog đã hoàn thành (Giai đoạn 0, Giai đoạn 1 - MVP, Epic 6 & `BL-48`)
+- **Tiến độ tổng thể:** `43 / 50` backlog đã hoàn thành (Giai đoạn 0, Giai đoạn 1 - MVP, Epic 6, Epic 7, Epic 8 & `BL-48`)
 - **Cập nhật lần cuối:** 2026-12-11
 - **Quy ước:** Mỗi khi cập nhật code hoặc hoàn thành tính năng mới, cập nhật lại trạng thái `[x]` và tiến độ trong file này. *(Đã hoàn tất rà soát sâu & gia cố an toàn tài nguyên/UX cho Epic 1–6 + Assets trước khi bước sang Epic 7.)*
 
@@ -52,20 +52,20 @@
 - [x] `BL-29` Tính năng Phân Rã tướng dư thành Xu đổi mảnh
 - [x] `BL-30` Hệ thống Thần Khí / Bổ trợ chiến đấu (kỹ năng kích hoạt theo lượt trong Combat)
 
-## Epic 7: PvE Mở Rộng & Kinh Tế (Giai đoạn 2)
-- [ ] `BL-31` Chế độ Tháp Thử Thách (leo tầng vô cực tăng dần độ khó)
-- [ ] `BL-32` Chế độ Tháp Hệ (giới hạn chỉ dùng tướng cùng hệ)
-- [ ] `BL-33` Phó bản ngày (Vàng, EXP, Mảnh tướng, Đá đột phá — giới hạn lượt/ngày)
-- [ ] `BL-34` Chế độ Săn Boss (tính tổng sát thương nhận mốc thưởng)
-- [ ] `BL-35` Màn hình Túi Đồ (quản lý vật phẩm, mảnh tướng, rương chọn)
-- [ ] `BL-36` Hệ thống Cửa Hàng (Shop thường, Shop Phân rã, làm mới theo ngày)
+## Epic 7: PvE Mở Rộng & Kinh Tế (Đã xong)
+- [x] `BL-31` Chế độ Tháp Thử Thách (leo tầng vô cực tăng dần độ khó)
+- [x] `BL-32` Chế độ Tháp Hệ (giới hạn chỉ dùng tướng cùng hệ)
+- [x] `BL-33` Phó bản ngày (Vàng, EXP, Mảnh tướng, Đá đột phá — giới hạn lượt/ngày)
+- [x] `BL-34` Chế độ Săn Boss (tính tổng sát thương nhận mốc thưởng)
+- [x] `BL-35` Màn hình Túi Đồ (quản lý vật phẩm, mảnh tướng, rương chọn)
+- [x] `BL-36` Hệ thống Cửa Hàng (Shop thường, Shop Phân rã, làm mới theo ngày)
 
 ## Epic 8: PvP & Bang Hội (Giai đoạn 3)
-- [ ] `BL-37` Đấu Trường PvP (xếp đội hình Thủ/Công, khiêu chiến Bot/Người chơi)
-- [ ] `BL-38` Bảng xếp hạng Đấu Trường, thưởng mùa & Shop Đấu Trường
-- [ ] `BL-39` Bang Hội cơ bản (tạo/gia nhập, điểm danh, đóng góp)
-- [ ] `BL-40` Boss Bang Hội & Shop Bang
-- [ ] `BL-41` Kỹ năng Bang Hội (nâng chỉ số vĩnh viễn theo vai trò/hệ)
+- [x] `BL-37` Đấu Trường PvP (xếp đội hình Thủ/Công, khiêu chiến Bot/Người chơi)
+- [x] `BL-38` Bảng xếp hạng Đấu Trường, thưởng mùa & Shop Đấu Trường
+- [x] `BL-39` Bang Hội cơ bản (tạo/gia nhập, điểm danh, đóng góp)
+- [x] `BL-40` Boss Bang Hội & Shop Bang
+- [x] `BL-41` Kỹ năng Bang Hội (nâng chỉ số vĩnh viễn theo vai trò/hệ)
 
 ## Epic 9: Nhiệm Vụ, Phúc Lợi & Tài Khoản (Giai đoạn 3)
 - [ ] `BL-42` Hệ thống Nhiệm vụ ngày / Nhiệm vụ tuần / Thành tựu

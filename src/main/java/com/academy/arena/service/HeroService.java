@@ -2,24 +2,31 @@ package com.academy.arena.service;
 
 import com.academy.arena.domain.catalog.GameCatalog;
 import com.academy.arena.domain.catalog.HeroTemplate;
+import com.academy.arena.domain.entity.ArenaProfile;
 import com.academy.arena.domain.entity.EquipmentInstance;
 import com.academy.arena.domain.entity.FormationSlot;
+import com.academy.arena.domain.entity.GuildTech;
 import com.academy.arena.domain.entity.HeroInstance;
 import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.domain.enums.EquipmentGrade;
+import com.academy.arena.domain.enums.HeroRole;
 import com.academy.arena.dto.DismantleResultDto;
 import com.academy.arena.dto.EquipmentDto;
 import com.academy.arena.dto.EquipmentSetBonusDto;
 import com.academy.arena.dto.HeroDto;
 import com.academy.arena.dto.HeroStatsDto;
+import com.academy.arena.repository.ArenaProfileRepository;
 import com.academy.arena.repository.EquipmentInstanceRepository;
 import com.academy.arena.repository.FormationSlotRepository;
+import com.academy.arena.repository.GuildTechRepository;
 import com.academy.arena.repository.HeroInstanceRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
@@ -35,6 +42,8 @@ public class HeroService {
     private final FormationSlotRepository slotRepo;
     private final EquipmentInstanceRepository equipmentRepo;
     private final EquipmentService equipmentService;
+    private final GuildTechRepository guildTechRepo;
+    private final ArenaProfileRepository arenaRepo;
     private final GameCatalog catalog;
     private final StatCalculatorService statCalc;
 
@@ -44,6 +53,8 @@ public class HeroService {
                        FormationSlotRepository slotRepo,
                        EquipmentInstanceRepository equipmentRepo,
                        EquipmentService equipmentService,
+                       GuildTechRepository guildTechRepo,
+                       ArenaProfileRepository arenaRepo,
                        GameCatalog catalog,
                        StatCalculatorService statCalc) {
         this.bootstrapService = bootstrapService;
@@ -52,6 +63,8 @@ public class HeroService {
         this.slotRepo = slotRepo;
         this.equipmentRepo = equipmentRepo;
         this.equipmentService = equipmentService;
+        this.guildTechRepo = guildTechRepo;
+        this.arenaRepo = arenaRepo;
         this.catalog = catalog;
         this.statCalc = statCalc;
     }
@@ -182,6 +195,7 @@ public class HeroService {
             }
 
             unequipAllFromHero(profile.getId(), fodder.getId());
+            removeHeroFromArenaDefense(profile.getId(), fodder.getId());
             StatCalculatorService.InvestmentRefund refund = statCalc.calculateTotalInvestment(fodder.getLevel(), fodder.getTier());
             long shardSoulRefund = fodder.getShards() * 4L;
             profile.setGold(profile.getGold() - goldCost + refund.gold());
@@ -220,6 +234,7 @@ public class HeroService {
         long soulGain = baseSoul + hero.getShards() * 4L;
 
         unequipAllFromHero(profile.getId(), hero.getId());
+        removeHeroFromArenaDefense(profile.getId(), hero.getId());
         StatCalculatorService.InvestmentRefund refund = statCalc.calculateTotalInvestment(hero.getLevel(), hero.getTier());
 
         profile.setSoulCoins(profile.getSoulCoins() + soulGain);
@@ -257,6 +272,40 @@ public class HeroService {
         }
     }
 
+    private void removeHeroFromArenaDefense(Long playerId, Long deletedHeroId) {
+        arenaRepo.findByPlayerId(playerId).ifPresent(arena -> {
+            String raw = arena.getDefenseSlotHeroIds();
+            if (raw == null || raw.isBlank()) {
+                return;
+            }
+            String[] parts = raw.split(",", -1);
+            List<String> updated = new ArrayList<>(parts.length);
+            boolean changed = false;
+            String target = String.valueOf(deletedHeroId);
+            for (String p : parts) {
+                if (target.equals(p.trim())) {
+                    updated.add("-1");
+                    changed = true;
+                } else {
+                    updated.add(p.trim());
+                }
+            }
+            if (changed) {
+                boolean allEmpty = updated.stream().allMatch(s -> s.isEmpty() || "-1".equals(s));
+                arena.setDefenseSlotHeroIds(allEmpty ? null : String.join(",", updated));
+                arenaRepo.save(arena);
+            }
+        });
+    }
+
+    private Map<HeroRole, Integer> loadTechLevels(Long playerId) {
+        Map<HeroRole, Integer> levels = new EnumMap<>(HeroRole.class);
+        for (GuildTech tech : guildTechRepo.findByPlayerId(playerId)) {
+            levels.put(tech.getHeroRole(), tech.getLevel());
+        }
+        return levels;
+    }
+
     private boolean isDeployed(Long playerId, Long heroId) {
         return slotRepo.findByPlayerIdOrderBySlotIndexAsc(playerId).stream()
                 .map(FormationSlot::getHeroInstanceId)
@@ -274,8 +323,17 @@ public class HeroService {
                          List<EquipmentInstance> equippedItems,
                          boolean deployed,
                          Map<EquipmentGrade, Long> unequippedCounts) {
+        return toDto(hero, profile, equippedItems, deployed, unequippedCounts, loadTechLevels(profile.getId()));
+    }
+
+    public HeroDto toDto(HeroInstance hero, PlayerProfile profile,
+                         List<EquipmentInstance> equippedItems,
+                         boolean deployed,
+                         Map<EquipmentGrade, Long> unequippedCounts,
+                         Map<HeroRole, Integer> techLevels) {
         HeroTemplate t = catalog.getHero(hero.getTemplateCode());
-        HeroStatsDto stats = statCalc.computeHeroStatsWithEquipment(t, hero, equippedItems);
+        HeroStatsDto baseStats = statCalc.computeHeroStatsWithEquipment(t, hero, equippedItems);
+        HeroStatsDto stats = statCalc.applyGuildTech(baseStats, t.role(), techLevels.getOrDefault(t.role(), 0));
         int maxLevelForTier = statCalc.getMaxLevelForTier(hero.getTier());
         long nextLvGold = statCalc.getLevelUpGoldCost(hero.getLevel());
         long nextLvExp = statCalc.getLevelUpExpCost(hero.getLevel());

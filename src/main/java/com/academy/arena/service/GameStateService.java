@@ -10,6 +10,7 @@ import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.domain.enums.EquipmentGrade;
 import com.academy.arena.domain.enums.Faction;
 import com.academy.arena.domain.enums.FormationPattern;
+import com.academy.arena.domain.enums.HeroRole;
 import com.academy.arena.dto.AfkStatusDto;
 import com.academy.arena.dto.ArtifactDto;
 import com.academy.arena.dto.EquipmentDto;
@@ -50,6 +51,7 @@ public class GameStateService {
     private final AfkService afkService;
     private final StatCalculatorService statCalc;
     private final CampaignService campaignService;
+    private final CombatTeamBuilderService teamBuilder;
 
     public GameStateService(PlayerBootstrapService bootstrapService,
                             HeroInstanceRepository heroRepo,
@@ -61,7 +63,8 @@ public class GameStateService {
                             HeroService heroService,
                             AfkService afkService,
                             StatCalculatorService statCalc,
-                            CampaignService campaignService) {
+                            CampaignService campaignService,
+                            CombatTeamBuilderService teamBuilder) {
         this.bootstrapService = bootstrapService;
         this.heroRepo = heroRepo;
         this.slotRepo = slotRepo;
@@ -73,6 +76,7 @@ public class GameStateService {
         this.afkService = afkService;
         this.statCalc = statCalc;
         this.campaignService = campaignService;
+        this.teamBuilder = teamBuilder;
     }
 
     @Transactional
@@ -115,6 +119,7 @@ public class GameStateService {
 
         List<ArtifactDto> artifactDtos = artifactService.getArtifactDtos(profile);
         CombatEngineService.ArtifactCombatSpec artifactSpec = artifactService.getEquippedCombatSpec(profile);
+        Map<HeroRole, Integer> techLevels = teamBuilder.loadGuildTechLevels(profile.getId());
 
         List<FormationSlot> slots = slotRepo.findByPlayerIdOrderBySlotIndexAsc(profile.getId());
         Set<Long> deployedIds = new HashSet<>();
@@ -134,7 +139,8 @@ public class GameStateService {
                         profile,
                         eqByHero.getOrDefault(h.getId(), List.of()),
                         deployedIds.contains(h.getId()),
-                        unequippedCounts
+                        unequippedCounts,
+                        techLevels
                 ))
                 .sorted(Comparator.comparingInt((HeroDto h) -> h.stats().combatPower()).reversed())
                 .toList();
@@ -159,11 +165,9 @@ public class GameStateService {
                 if (h != null) {
                     HeroTemplate t = catalog.getHero(h.getTemplateCode());
                     List<EquipmentInstance> gear = eqByHero.getOrDefault(h.getId(), List.of());
-                    HeroStatsDto base = statCalc.computeHeroStatsWithEquipment(t, h, gear);
-                    if (artifactSpec != null) {
-                        base = statCalc.applyArtifactPassive(base, artifactSpec.definition(), artifactSpec.level());
-                    }
-                    HeroStatsDto effective = statCalc.applyFormationAndAura(base, s.getSlotIndex(), profile.getFormationPattern(), aura);
+                    HeroStatsDto effective = teamBuilder.computeFullUnitStats(
+                            t, h, gear, techLevels, artifactSpec, s.getSlotIndex(), profile.getFormationPattern(), aura
+                    );
                     totalPower += effective.combatPower();
                 }
             }

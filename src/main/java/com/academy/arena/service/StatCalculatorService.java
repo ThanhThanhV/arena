@@ -8,6 +8,7 @@ import com.academy.arena.domain.enums.EquipmentGrade;
 import com.academy.arena.domain.enums.EquipmentSetType;
 import com.academy.arena.domain.enums.Faction;
 import com.academy.arena.domain.enums.FormationPattern;
+import com.academy.arena.domain.enums.HeroRole;
 import com.academy.arena.dto.EquipmentSetBonusDto;
 import com.academy.arena.dto.FactionAuraDto;
 import com.academy.arena.dto.HeroStatsDto;
@@ -203,6 +204,45 @@ public class StatCalculatorService {
         int spd = stats.spd() + (int) Math.round(def.passiveSpdFlat() * scale);
         int power = computeCombatPower(hp, atk, stats.def(), spd, stats.critRate());
         return new HeroStatsDto(hp, atk, stats.def(), spd, stats.critRate(), power);
+    }
+
+    public HeroStatsDto applyGuildTech(HeroStatsDto stats, HeroRole role, int techLevel) {
+        if (role == null || techLevel <= 0) {
+            return stats;
+        }
+        int lv = Math.min(20, techLevel);
+        double hpMult = 1.0;
+        double atkMult = 1.0;
+        double defMult = 1.0;
+        int spdFlat = 0;
+        double critFlat = 0.0;
+        switch (role) {
+            case TANK -> {
+                hpMult += 0.02 * lv;
+                defMult += 0.02 * lv;
+            }
+            case DPS -> {
+                atkMult += 0.02 * lv;
+                critFlat += 0.005 * lv;
+            }
+            case CONTROL -> {
+                hpMult += 0.015 * lv;
+                atkMult += 0.015 * lv;
+                spdFlat += lv;
+            }
+            case SUPPORT -> {
+                hpMult += 0.02 * lv;
+                atkMult += 0.015 * lv;
+                spdFlat += lv;
+            }
+        }
+        int hp = (int) Math.round(stats.hp() * hpMult);
+        int atk = (int) Math.round(stats.atk() * atkMult);
+        int def = (int) Math.round(stats.def() * defMult);
+        int spd = stats.spd() + spdFlat;
+        double crit = Math.min(0.95, stats.critRate() + critFlat);
+        int power = computeCombatPower(hp, atk, def, spd, crit);
+        return new HeroStatsDto(hp, atk, def, spd, crit, power);
     }
 
     public long getEquipmentEnhanceGoldCost(EquipmentGrade grade, int currentEnhanceLevel) {
