@@ -4,6 +4,7 @@ import com.academy.arena.dto.ApiErrorDto;
 import jakarta.persistence.OptimisticLockException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -40,6 +41,13 @@ public class ApiExceptionHandler {
         log.warn("Optimistic locking conflict detected", ex);
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(new ApiErrorDto("Dữ liệu vừa được cập nhật bởi yêu cầu khác, vui lòng thử lại.", HttpStatus.CONFLICT.value()));
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiErrorDto> handleDataIntegrity(DataIntegrityViolationException ex) {
+        log.warn("Data integrity violation", ex);
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ApiErrorDto("Dữ liệu bị trùng lặp hoặc vừa được xử lý, vui lòng thử lại.", HttpStatus.CONFLICT.value()));
     }
 
     @ExceptionHandler(Exception.class)

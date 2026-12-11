@@ -112,6 +112,8 @@ public class AuthService {
     }
 
     private void persistSessionAuth(UserAccount account, HttpServletRequest request, HttpServletResponse response) {
+        request.getSession(true);
+        request.changeSessionId();
         AccountPrincipal principal = new AccountPrincipal(account.getId(), account.getPlayerId(), account.getUsername());
         UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
                 principal,

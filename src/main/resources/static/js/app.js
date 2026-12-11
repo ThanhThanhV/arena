@@ -205,7 +205,7 @@ function updateAfkTick() {
 
 function switchHeroSubTab(subTab) {
     state.heroSubTab = subTab;
-    document.querySelectorAll('.subtab-btn').forEach(b => {
+    document.querySelectorAll('.subtab-btn[data-herotab]').forEach(b => {
         b.classList.toggle('active', b.dataset.herotab === subTab);
     });
     document.getElementById('subtab-heroes').style.display = subTab === 'heroes' ? 'block' : 'none';
@@ -1720,6 +1720,12 @@ async function openAccountModal() {
 }
 
 async function resetClientStateAfterAuth() {
+    battleRenderer?.stop();
+    document.getElementById('arenaView').style.display = 'none';
+    document.getElementById('campaignListView').style.display = 'block';
+    document.getElementById('battleResultModal').style.display = 'none';
+    document.getElementById('heroModal').style.display = 'none';
+    state.battleContext = null;
     state.pveData = null;
     state.inventoryData = null;
     state.shopData = null;

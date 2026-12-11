@@ -1,6 +1,7 @@
 package com.academy.arena.service;
 
 import com.academy.arena.domain.entity.ArenaProfile;
+import com.academy.arena.domain.entity.HeroInstance;
 import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.domain.entity.PveProgress;
 import com.academy.arena.domain.entity.QuestProgress;
@@ -187,7 +188,8 @@ public class QuestService {
         QuestProgress qp = getOrResetProgress(profile.getId());
 
         int highestTower = pveRepo.findByPlayerId(profile.getId()).map(PveProgress::getHighestTowerFloor).orElse(0);
-        int heroCount = (int) heroRepo.findByPlayerIdOrderByIdAsc(profile.getId()).size();
+        int heroCount = (int) heroRepo.findByPlayerIdOrderByIdAsc(profile.getId()).stream()
+                .map(HeroInstance::getTemplateCode).distinct().count();
         int peakRating = arenaRepo.findByPlayerId(profile.getId()).map(ArenaProfile::getPeakRating).orElse(1000);
 
         Set<String> dailyClaimed = parseCodes(qp.getDailyClaimedCodes());
@@ -237,7 +239,8 @@ public class QuestService {
         QuestProgress qp = getOrResetProgress(profile.getId());
 
         int highestTower = pveRepo.findByPlayerId(profile.getId()).map(PveProgress::getHighestTowerFloor).orElse(0);
-        int heroCount = heroRepo.findByPlayerIdOrderByIdAsc(profile.getId()).size();
+        int heroCount = (int) heroRepo.findByPlayerIdOrderByIdAsc(profile.getId()).stream()
+                .map(HeroInstance::getTemplateCode).distinct().count();
         int peakRating = arenaRepo.findByPlayerId(profile.getId()).map(ArenaProfile::getPeakRating).orElse(1000);
 
         int progress = resolveProgress(spec.code(), qp, profile, highestTower, heroCount, peakRating);

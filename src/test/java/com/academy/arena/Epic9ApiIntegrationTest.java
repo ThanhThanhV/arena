@@ -139,6 +139,22 @@ class Epic9ApiIntegrationTest {
         ).get("goldGained").asLong();
         assertTrue(quickGoldA > quickGoldB, "VIP 1 AFK bonus should yield more gold: " + quickGoldA + " vs " + quickGoldB);
 
+        // Verify AFK per-minute rate in /api/state reflects VIP bonus too (goldPerMinA > goldPerMinB)
+        long rateB = objectMapper.readTree(
+                mockMvc.perform(get("/api/state").session(sessionB)).andReturn().getResponse().getContentAsString()
+        ).get("afkStatus").get("goldPerMin").asLong();
+        long rateA = objectMapper.readTree(
+                mockMvc.perform(get("/api/state").session(sessionA)).andReturn().getResponse().getContentAsString()
+        ).get("afkStatus").get("goldPerMin").asLong();
+        assertTrue(rateA > rateB, "VIP 1 goldPerMin in AfkStatusDto should reflect bonus: " + rateA + " vs " + rateB);
+
+        // Verify unauthenticated Guest uses its own profile separate from registered accounts A & B
+        long guestPlayerId = objectMapper.readTree(
+                mockMvc.perform(get("/api/auth/me")).andExpect(status().isOk()).andReturn().getResponse().getContentAsString()
+        ).get("playerId").asLong();
+        assertNotEquals(playerIdA, guestPlayerId);
+        assertNotEquals(playerIdB, guestPlayerId);
+
         // 5. Account A: Quests auto-track AFK, Summon, Battle & allow claiming once
         mockMvc.perform(post("/api/summon").param("count", "1").session(sessionA))
                 .andExpect(status().isOk());

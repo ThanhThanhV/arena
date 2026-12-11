@@ -65,7 +65,8 @@ public class PlayerBootstrapService {
             ensureEpic6Backfill(accountProfile);
             return accountProfile;
         }
-        PlayerProfile profile = playerRepo.findFirstByOrderByIdAsc()
+        PlayerProfile profile = playerRepo.findGuestProfilesOrderByIdAsc().stream()
+                .findFirst()
                 .orElseGet(() -> createStarterPlayer("Học Viên #01"));
         ensureEpic6Backfill(profile);
         return profile;
@@ -73,10 +74,10 @@ public class PlayerBootstrapService {
 
     @Transactional
     public PlayerProfile createNewPlayerProfile(String displayName) {
-        String safeName = (displayName == null || displayName.isBlank()) ? "Học Viên Mới" : displayName.trim();
-        if (safeName.length() > 50) {
-            safeName = safeName.substring(0, 50);
-        }
+        String safeName = truncateCodePoints(
+                (displayName == null || displayName.isBlank()) ? "Học Viên Mới" : displayName.trim(),
+                50
+        );
         PlayerProfile profile = createStarterPlayer(safeName);
         ensureEpic6Backfill(profile);
         return profile;
@@ -192,5 +193,12 @@ public class PlayerBootstrapService {
         h.setStars(template.rarity().getBaseStars());
         h.setShards(0);
         return heroRepo.save(h);
+    }
+
+    private String truncateCodePoints(String value, int maxCodePoints) {
+        if (value == null || value.codePointCount(0, value.length()) <= maxCodePoints) {
+            return value;
+        }
+        return value.substring(0, value.offsetByCodePoints(0, maxCodePoints));
     }
 }

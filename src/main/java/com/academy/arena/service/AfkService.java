@@ -50,15 +50,19 @@ public class AfkService {
         long exp = Math.round(stage.afkExpPerMin() * minutes * vipMult);
         long stones = Math.round(stage.afkStonesPerMin() * minutes * vipMult);
 
+        long effectiveGoldPerMin = Math.round(stage.afkGoldPerMin() * vipMult);
+        long effectiveExpPerMin = Math.round(stage.afkExpPerMin() * vipMult);
+        double effectiveStonesPerMin = Math.round(stage.afkStonesPerMin() * vipMult * 100.0) / 100.0;
+
         return new AfkStatusDto(
                 capped,
                 MAX_AFK_SECONDS,
                 gold,
                 exp,
                 stones,
-                stage.afkGoldPerMin(),
-                stage.afkExpPerMin(),
-                stage.afkStonesPerMin(),
+                effectiveGoldPerMin,
+                effectiveExpPerMin,
+                effectiveStonesPerMin,
                 stage.stageCode()
         );
     }
