@@ -67,6 +67,9 @@ public class PlayerProfile {
     @Column(length = 40)
     private String equippedArtifactCode;
 
+    @Column(length = 600)
+    private String claimedCodexCodes;
+
     @Version
     @Column(nullable = false, columnDefinition = "bigint default 0")
     private long version = 0L;
@@ -200,6 +203,14 @@ public class PlayerProfile {
 
     public void setEquippedArtifactCode(String equippedArtifactCode) {
         this.equippedArtifactCode = equippedArtifactCode;
+    }
+
+    public String getClaimedCodexCodes() {
+        return claimedCodexCodes;
+    }
+
+    public void setClaimedCodexCodes(String claimedCodexCodes) {
+        this.claimedCodexCodes = claimedCodexCodes;
     }
 
     public long getVersion() {

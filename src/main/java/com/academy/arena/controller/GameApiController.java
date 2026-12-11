@@ -3,6 +3,7 @@ package com.academy.arena.controller;
 import com.academy.arena.dto.AfkClaimResultDto;
 import com.academy.arena.dto.ArtifactDto;
 import com.academy.arena.dto.BattleReportDto;
+import com.academy.arena.dto.CodexClaimResultDto;
 import com.academy.arena.dto.DismantleResultDto;
 import com.academy.arena.dto.EquipmentDto;
 import com.academy.arena.dto.FormationUpdateRequest;
@@ -12,6 +13,7 @@ import com.academy.arena.dto.SummonResultDto;
 import com.academy.arena.service.AfkService;
 import com.academy.arena.service.ArtifactService;
 import com.academy.arena.service.CampaignService;
+import com.academy.arena.service.CodexService;
 import com.academy.arena.service.EquipmentService;
 import com.academy.arena.service.FormationService;
 import com.academy.arena.service.GameStateService;
@@ -38,6 +40,7 @@ public class GameApiController {
     private final FormationService formationService;
     private final SummonService summonService;
     private final CampaignService campaignService;
+    private final CodexService codexService;
 
     public GameApiController(GameStateService gameStateService,
                              AfkService afkService,
@@ -46,7 +49,8 @@ public class GameApiController {
                              ArtifactService artifactService,
                              FormationService formationService,
                              SummonService summonService,
-                             CampaignService campaignService) {
+                             CampaignService campaignService,
+                             CodexService codexService) {
         this.gameStateService = gameStateService;
         this.afkService = afkService;
         this.heroService = heroService;
@@ -55,6 +59,7 @@ public class GameApiController {
         this.formationService = formationService;
         this.summonService = summonService;
         this.campaignService = campaignService;
+        this.codexService = codexService;
     }
 
     @GetMapping("/state")
@@ -151,5 +156,10 @@ public class GameApiController {
     @PostMapping("/campaign/battle/{stageNumber}")
     public BattleReportDto battleStage(@PathVariable int stageNumber) {
         return campaignService.battleStage(stageNumber);
+    }
+
+    @PostMapping("/codex/claim/{templateCode}")
+    public CodexClaimResultDto claimCodexReward(@PathVariable String templateCode) {
+        return codexService.claimReward(templateCode);
     }
 }

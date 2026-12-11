@@ -1,7 +1,12 @@
 package com.academy.arena;
 
+import com.academy.arena.repository.ArenaProfileRepository;
+import com.academy.arena.repository.PlayerProfileRepository;
+import com.academy.arena.security.GuestSessionCleanupListener;
+import com.academy.arena.service.GuestCleanupService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.servlet.http.HttpSessionEvent;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -28,6 +33,18 @@ class Epic9ApiIntegrationTest {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @Autowired
+    private GuestSessionCleanupListener guestSessionCleanupListener;
+
+    @Autowired
+    private GuestCleanupService guestCleanupService;
+
+    @Autowired
+    private PlayerProfileRepository playerProfileRepository;
+
+    @Autowired
+    private ArenaProfileRepository arenaProfileRepository;
 
     @Test
     void questsWelfareVipGiftcodesAndMultiAccountIsolationWorkEndToEnd() throws Exception {
@@ -254,5 +271,13 @@ class Epic9ApiIntegrationTest {
         assertTrue(foundA, "Account A should be visible on Account B's Arena leaderboard");
         assertTrue(foundB, "Account B should be marked isPlayer=true on its own leaderboard");
         assertFalse(foundAnonymousGuest, "Anonymous Guest sessions must not pollute other players' Arena leaderboards");
+
+        // 7. Session expiry purges orphan Guest profile & Arena row, while registered Account A is protected
+        guestSessionCleanupListener.sessionDestroyed(new HttpSessionEvent(guest2));
+        assertTrue(playerProfileRepository.findById(guest2Id).isEmpty(), "Expired guest profile must be purged");
+        assertTrue(arenaProfileRepository.findByPlayerId(guest2Id).isEmpty(), "Expired guest arena profile must be purged");
+
+        assertFalse(guestCleanupService.purgeOrphanGuest(playerIdA), "Registered player profile must never be purged");
+        assertTrue(playerProfileRepository.findById(playerIdA).isPresent());
     }
 }

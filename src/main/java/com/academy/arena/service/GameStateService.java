@@ -17,6 +17,7 @@ import com.academy.arena.dto.EquipmentDto;
 import com.academy.arena.dto.FactionAuraDto;
 import com.academy.arena.dto.FormationSlotDto;
 import com.academy.arena.dto.GameStateDto;
+import com.academy.arena.dto.HeroCodexEntryDto;
 import com.academy.arena.dto.HeroDto;
 import com.academy.arena.dto.HeroStatsDto;
 import com.academy.arena.dto.PlayerProfileDto;
@@ -53,6 +54,7 @@ public class GameStateService {
     private final CampaignService campaignService;
     private final CombatTeamBuilderService teamBuilder;
     private final WelfareService welfareService;
+    private final CodexService codexService;
 
     public GameStateService(PlayerBootstrapService bootstrapService,
                             HeroInstanceRepository heroRepo,
@@ -66,7 +68,8 @@ public class GameStateService {
                             StatCalculatorService statCalc,
                             CampaignService campaignService,
                             CombatTeamBuilderService teamBuilder,
-                            WelfareService welfareService) {
+                            WelfareService welfareService,
+                            CodexService codexService) {
         this.bootstrapService = bootstrapService;
         this.heroRepo = heroRepo;
         this.slotRepo = slotRepo;
@@ -80,6 +83,7 @@ public class GameStateService {
         this.campaignService = campaignService;
         this.teamBuilder = teamBuilder;
         this.welfareService = welfareService;
+        this.codexService = codexService;
     }
 
     @Transactional
@@ -148,13 +152,18 @@ public class GameStateService {
                         unequippedCounts,
                         techLevels
                 ))
-                .sorted(Comparator.comparingInt((HeroDto h) -> h.stats().combatPower()).reversed())
+                .sorted(Comparator.comparingLong((HeroDto h) -> h.stats().combatPower()).reversed())
                 .toList();
 
         List<FormationSlotDto> slotDtos = new ArrayList<>();
         List<Faction> teamFactions = new ArrayList<>();
+        FormationPattern activePattern = profile.getFormationPattern();
         for (FormationSlot s : slots) {
-            slotDtos.add(new FormationSlotDto(s.getSlotIndex(), s.getSlotIndex() <= 2, s.getHeroInstanceId()));
+            if (s.getSlotIndex() < 0 || s.getSlotIndex() >= FormationPattern.MAX_TEAM_SIZE) {
+                continue;
+            }
+            int gridCell = activePattern.getGridCellForSlot(s.getSlotIndex());
+            slotDtos.add(new FormationSlotDto(s.getSlotIndex(), gridCell <= 2, gridCell, s.getHeroInstanceId()));
             if (s.getHeroInstanceId() != null) {
                 HeroInstance h = heroMap.get(s.getHeroInstanceId());
                 if (h != null) {
@@ -164,15 +173,19 @@ public class GameStateService {
         }
 
         FactionAuraDto aura = statCalc.computeFactionAura(teamFactions);
-        int totalPower = 0;
+        long totalPower = 0L;
         for (FormationSlot s : slots) {
+            if (s.getSlotIndex() < 0 || s.getSlotIndex() >= FormationPattern.MAX_TEAM_SIZE) {
+                continue;
+            }
             if (s.getHeroInstanceId() != null) {
                 HeroInstance h = heroMap.get(s.getHeroInstanceId());
                 if (h != null) {
                     HeroTemplate t = catalog.getHero(h.getTemplateCode());
                     List<EquipmentInstance> gear = eqByHero.getOrDefault(h.getId(), List.of());
+                    int gridCell = activePattern.getGridCellForSlot(s.getSlotIndex());
                     HeroStatsDto effective = teamBuilder.computeFullUnitStats(
-                            t, h, gear, techLevels, artifactSpec, s.getSlotIndex(), profile.getFormationPattern(), aura
+                            t, h, gear, techLevels, artifactSpec, gridCell, activePattern, aura
                     );
                     totalPower += effective.combatPower();
                 }
@@ -199,12 +212,16 @@ public class GameStateService {
         }
 
         List<GameStateDto.FormationPatternInfo> patternInfos = Arrays.stream(FormationPattern.values())
-                .map(p -> new GameStateDto.FormationPatternInfo(p, p.getDisplayName(), p.getDescription()))
+                .map(p -> new GameStateDto.FormationPatternInfo(
+                        p, p.getDisplayName(), p.getShapeCode(), p.getDescription(), p.getActiveCells()
+                ))
                 .toList();
 
         List<GameStateDto.FactionInfo> factionInfos = Arrays.stream(Faction.values())
                 .map(f -> new GameStateDto.FactionInfo(f, f.getDisplayName(), f.getColorHex(), f.getCounterDesc()))
                 .toList();
+
+        List<HeroCodexEntryDto> codexEntries = codexService.buildCodexList(profile, heroEntities);
 
         return new GameStateDto(
                 profileDto,
@@ -217,7 +234,8 @@ public class GameStateService {
                 patternInfos,
                 factionInfos,
                 equipmentDtos,
-                artifactDtos
+                artifactDtos,
+                codexEntries
         );
     }
 }

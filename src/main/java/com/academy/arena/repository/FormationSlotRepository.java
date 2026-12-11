@@ -7,4 +7,5 @@ import java.util.List;
 
 public interface FormationSlotRepository extends JpaRepository<FormationSlot, Long> {
     List<FormationSlot> findByPlayerIdOrderBySlotIndexAsc(Long playerId);
+    void deleteByPlayerId(Long playerId);
 }

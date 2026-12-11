@@ -7,4 +7,6 @@ import java.util.Optional;
 
 public interface WelfareStateRepository extends JpaRepository<WelfareState, Long> {
     Optional<WelfareState> findByPlayerId(Long playerId);
+
+    void deleteByPlayerId(Long playerId);
 }

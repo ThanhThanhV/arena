@@ -1,0 +1,144 @@
+package com.academy.arena.service;
+
+import com.academy.arena.domain.entity.Guild;
+import com.academy.arena.domain.entity.GuildMember;
+import com.academy.arena.domain.entity.PlayerProfile;
+import com.academy.arena.repository.ArenaProfileRepository;
+import com.academy.arena.repository.ArtifactInstanceRepository;
+import com.academy.arena.repository.EquipmentInstanceRepository;
+import com.academy.arena.repository.FormationSlotRepository;
+import com.academy.arena.repository.GiftcodeRedemptionRepository;
+import com.academy.arena.repository.GuildMemberRepository;
+import com.academy.arena.repository.GuildRepository;
+import com.academy.arena.repository.GuildTechRepository;
+import com.academy.arena.repository.HeroInstanceRepository;
+import com.academy.arena.repository.InventoryItemRepository;
+import com.academy.arena.repository.PlayerProfileRepository;
+import com.academy.arena.repository.PveProgressRepository;
+import com.academy.arena.repository.QuestProgressRepository;
+import com.academy.arena.repository.ShopDailyStateRepository;
+import com.academy.arena.repository.UserAccountRepository;
+import com.academy.arena.repository.WelfareStateRepository;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class GuestCleanupService {
+
+    private final PlayerProfileRepository playerRepo;
+    private final UserAccountRepository userAccountRepo;
+    private final HeroInstanceRepository heroRepo;
+    private final FormationSlotRepository formationSlotRepo;
+    private final EquipmentInstanceRepository equipmentRepo;
+    private final ArtifactInstanceRepository artifactRepo;
+    private final InventoryItemRepository inventoryRepo;
+    private final PveProgressRepository pveRepo;
+    private final ArenaProfileRepository arenaRepo;
+    private final GuildMemberRepository guildMemberRepo;
+    private final GuildRepository guildRepo;
+    private final GuildTechRepository guildTechRepo;
+    private final QuestProgressRepository questRepo;
+    private final WelfareStateRepository welfareRepo;
+    private final GiftcodeRedemptionRepository giftcodeRepo;
+    private final ShopDailyStateRepository shopDailyRepo;
+
+    public GuestCleanupService(PlayerProfileRepository playerRepo,
+                               UserAccountRepository userAccountRepo,
+                               HeroInstanceRepository heroRepo,
+                               FormationSlotRepository formationSlotRepo,
+                               EquipmentInstanceRepository equipmentRepo,
+                               ArtifactInstanceRepository artifactRepo,
+                               InventoryItemRepository inventoryRepo,
+                               PveProgressRepository pveRepo,
+                               ArenaProfileRepository arenaRepo,
+                               GuildMemberRepository guildMemberRepo,
+                               GuildRepository guildRepo,
+                               GuildTechRepository guildTechRepo,
+                               QuestProgressRepository questRepo,
+                               WelfareStateRepository welfareRepo,
+                               GiftcodeRedemptionRepository giftcodeRepo,
+                               ShopDailyStateRepository shopDailyRepo) {
+        this.playerRepo = playerRepo;
+        this.userAccountRepo = userAccountRepo;
+        this.heroRepo = heroRepo;
+        this.formationSlotRepo = formationSlotRepo;
+        this.equipmentRepo = equipmentRepo;
+        this.artifactRepo = artifactRepo;
+        this.inventoryRepo = inventoryRepo;
+        this.pveRepo = pveRepo;
+        this.arenaRepo = arenaRepo;
+        this.guildMemberRepo = guildMemberRepo;
+        this.guildRepo = guildRepo;
+        this.guildTechRepo = guildTechRepo;
+        this.questRepo = questRepo;
+        this.welfareRepo = welfareRepo;
+        this.giftcodeRepo = giftcodeRepo;
+        this.shopDailyRepo = shopDailyRepo;
+    }
+
+    /**
+     * Xóa hoàn toàn hồ sơ Guest chưa gắn tài khoản và toàn bộ dữ liệu con liên quan.
+     */
+    @Transactional
+    public boolean purgeOrphanGuest(Long playerId) {
+        if (playerId == null || userAccountRepo.findByPlayerId(playerId).isPresent() || !playerRepo.existsById(playerId)) {
+            return false;
+        }
+
+        Optional<GuildMember> memberOpt = guildMemberRepo.findByPlayerId(playerId);
+        if (memberOpt.isPresent()) {
+            GuildMember member = memberOpt.get();
+            if (member.getGuildId() != null) {
+                Optional<Guild> guildOpt = guildRepo.findById(member.getGuildId());
+                if (guildOpt.isPresent()) {
+                    Guild guild = guildOpt.get();
+                    int nextCount = Math.max(0, guild.getMemberCount() - 1);
+                    if (!guild.isNpc() && nextCount == 0) {
+                        guildRepo.delete(guild);
+                    } else {
+                        guild.setMemberCount(nextCount);
+                        guildRepo.save(guild);
+                    }
+                }
+            }
+            guildMemberRepo.deleteByPlayerId(playerId);
+        }
+
+        formationSlotRepo.deleteByPlayerId(playerId);
+        equipmentRepo.deleteByPlayerId(playerId);
+        artifactRepo.deleteByPlayerId(playerId);
+        heroRepo.deleteByPlayerId(playerId);
+        inventoryRepo.deleteByPlayerId(playerId);
+        pveRepo.deleteByPlayerId(playerId);
+        arenaRepo.deleteByPlayerId(playerId);
+        guildTechRepo.deleteByPlayerId(playerId);
+        questRepo.deleteByPlayerId(playerId);
+        welfareRepo.deleteByPlayerId(playerId);
+        giftcodeRepo.deleteByPlayerId(playerId);
+        shopDailyRepo.deleteByPlayerId(playerId);
+        playerRepo.deleteById(playerId);
+        return true;
+    }
+
+    /**
+     * Quét định kỳ các hồ sơ Guest quá 24 giờ không còn phiên hoạt động.
+     */
+    @Scheduled(fixedDelayString = "${academy.guest.cleanup-interval-ms:3600000}")
+    @Transactional
+    public int purgeStaleOrphanGuests() {
+        List<PlayerProfile> stale = playerRepo.findStaleGuestProfiles(Instant.now().minus(Duration.ofHours(24)));
+        int purged = 0;
+        for (PlayerProfile p : stale) {
+            if (purgeOrphanGuest(p.getId())) {
+                purged++;
+            }
+        }
+        return purged;
+    }
+}

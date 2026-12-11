@@ -11,4 +11,6 @@ public interface GuildTechRepository extends JpaRepository<GuildTech, Long> {
     List<GuildTech> findByPlayerId(Long playerId);
 
     Optional<GuildTech> findByPlayerIdAndHeroRole(Long playerId, HeroRole heroRole);
+
+    void deleteByPlayerId(Long playerId);
 }

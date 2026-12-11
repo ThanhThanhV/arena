@@ -5,6 +5,7 @@ import com.academy.arena.domain.catalog.HeroTemplate;
 import com.academy.arena.domain.enums.BattleEventType;
 import com.academy.arena.domain.enums.Faction;
 import com.academy.arena.domain.enums.StatusEffectType;
+import com.academy.arena.dto.BattleEventDto;
 import com.academy.arena.dto.BattleReportDto;
 import com.academy.arena.dto.FactionAuraDto;
 import com.academy.arena.dto.HeroStatsDto;
@@ -13,6 +14,9 @@ import com.academy.arena.service.CombatUnit;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -33,35 +37,66 @@ class CombatEngineServiceTest {
     }
 
     @Test
-    void higherSpeedActsFirstAndTriggersUltimateAndTerminates() {
+    void skillCooldownCycleMatchesHocVienBaVuongRules() {
+        // R1: Skill 1 (CD 2) -> R2: Skill 3 / Ult (CD 4) -> R3: Skill 1 -> R4: Basic -> R5: Skill 1 -> R6: Skill 3
+        HeroTemplate kael = catalog.getHero("SCI_KAEL");
+        HeroTemplate bram = catalog.getHero("CMB_BRAM");
+
+        HeroStatsDto tankyPlayerStats = new HeroStatsDto(200_000, 450, 300, 180, 0.0, 5000);
+        HeroStatsDto tankyEnemyStats = new HeroStatsDto(200_000, 200, 300, 90, 0.0, 5000);
+
+        CombatUnit pUnit = new CombatUnit("P_0", true, 0, kael, 10, 1, false, tankyPlayerStats);
+        CombatUnit eUnit = new CombatUnit("E_0", false, 0, bram, 10, 1, false, tankyEnemyStats);
+
+        FactionAuraDto none = new FactionAuraDto("None", "", 0, 0, 0);
+        BattleReportDto report = combatEngine.simulate(
+                1, "1-1", "Cooldown Cycle Test", "academy_courtyard",
+                List.of(pUnit), List.of(eUnit), none, none, 42L
+        );
+
+        Set<BattleEventType> primaryActionTypes = Set.of(
+                BattleEventType.ACTIVE_SKILL, BattleEventType.ULTIMATE, BattleEventType.BASIC_ATTACK
+        );
+        Map<Integer, BattleEventType> pActionsByRound = report.events().stream()
+                .filter(e -> "P_0".equals(e.actorUnitId()) && primaryActionTypes.contains(e.type()))
+                .collect(Collectors.toMap(BattleEventDto::round, BattleEventDto::type, (a, b) -> a));
+
+        assertEquals(BattleEventType.ACTIVE_SKILL, pActionsByRound.get(1), "Round 1 must cast Skill 1");
+        assertEquals(BattleEventType.ULTIMATE, pActionsByRound.get(2), "Round 2 must cast Skill 3 (Ultimate)");
+        assertEquals(BattleEventType.ACTIVE_SKILL, pActionsByRound.get(3), "Round 3 must cast Skill 1 again");
+        assertEquals(BattleEventType.BASIC_ATTACK, pActionsByRound.get(4), "Round 4 (both on CD) must use Basic Attack");
+        assertEquals(BattleEventType.ACTIVE_SKILL, pActionsByRound.get(5), "Round 5 must cast Skill 1");
+        assertEquals(BattleEventType.ULTIMATE, pActionsByRound.get(6), "Round 6 must cast Skill 3 (Ultimate)");
+    }
+
+    @Test
+    void higherSpeedActsFirstAndTriggersFactionCounterAndEndsCleanly() {
         HeroTemplate kael = catalog.getHero("SCI_KAEL");   // Science DPS
         HeroTemplate lyra = catalog.getHero("MAG_LYRA");   // Magic DPS (countered by Science)
 
         HeroStatsDto fastPlayerStats = new HeroStatsDto(4000, 600, 150, 200, 0.0, 2000);
         HeroStatsDto slowEnemyStats = new HeroStatsDto(1800, 250, 100, 80, 0.0, 1000);
 
-        CombatUnit pUnit = new CombatUnit("P_0", true, 0, kael, 10, false, fastPlayerStats);
-        CombatUnit eUnit = new CombatUnit("E_0", false, 0, lyra, 10, false, slowEnemyStats);
+        CombatUnit pUnit = new CombatUnit("P_0", true, 0, kael, 10, 1, false, fastPlayerStats);
+        CombatUnit eUnit = new CombatUnit("E_0", false, 0, lyra, 10, 1, false, slowEnemyStats);
 
         FactionAuraDto none = new FactionAuraDto("None", "", 0, 0, 0);
         BattleReportDto report = combatEngine.simulate(
-                1, "1-1", "Test", "academy_courtyard",
+                1, "1-1", "Speed & Counter Test", "academy_courtyard",
                 List.of(pUnit), List.of(eUnit), none, none, 42L
         );
 
         assertTrue(report.victory());
         assertTrue(report.totalRounds() <= CombatEngineService.MAX_ROUNDS);
 
-        // First combat action should be by faster unit P_0 and trigger faction counter
-        var firstAttack = report.events().stream()
-                .filter(e -> e.type() == BattleEventType.BASIC_ATTACK)
+        // First combat action in Round 1 must be faster unit P_0 using ACTIVE_SKILL (Skill 1) with faction counter
+        var firstAction = report.events().stream()
+                .filter(e -> e.type() == BattleEventType.ACTIVE_SKILL || e.type() == BattleEventType.BASIC_ATTACK)
                 .findFirst()
                 .orElseThrow();
-        assertEquals("P_0", firstAttack.actorUnitId());
-        assertTrue(firstAttack.factionCounter());
-
-        // Rage started at 50 -> +50 on first basic = 100 -> second turn must fire ULTIMATE
-        assertTrue(report.events().stream().anyMatch(e -> e.type() == BattleEventType.ULTIMATE && "P_0".equals(e.actorUnitId())));
+        assertEquals("P_0", firstAction.actorUnitId());
+        assertEquals(BattleEventType.ACTIVE_SKILL, firstAction.type());
+        assertTrue(firstAction.factionCounter());
     }
 
     @Test
@@ -72,8 +107,8 @@ class CombatEngineServiceTest {
         HeroStatsDto statsA = new HeroStatsDto(5000, 300, 150, 150, 0.0, 1500);
         HeroStatsDto statsB = new HeroStatsDto(5000, 300, 150, 100, 0.0, 1500);
 
-        CombatUnit pUnit = new CombatUnit("P_0", true, 0, orion, 10, false, statsA);
-        CombatUnit eUnit = new CombatUnit("E_0", false, 0, bram, 10, false, statsB);
+        CombatUnit pUnit = new CombatUnit("P_0", true, 0, orion, 10, 1, false, statsA);
+        CombatUnit eUnit = new CombatUnit("E_0", false, 0, bram, 10, 1, false, statsB);
         eUnit.applyStatus(StatusEffectType.STUN, 1, 0.0);
 
         FactionAuraDto none = new FactionAuraDto("None", "", 0, 0, 0);
@@ -91,26 +126,43 @@ class CombatEngineServiceTest {
     }
 
     @Test
-    void artifactSkillTriggersOnRoundThree() {
+    void artifactSunBladeAndChronoOrbTriggerOnRoundThree() {
         HeroTemplate aegis = catalog.getHero("SCI_AEGIS");
         HeroTemplate bram = catalog.getHero("CMB_BRAM");
 
-        HeroStatsDto tankyStats = new HeroStatsDto(25000, 300, 300, 100, 0.0, 2000);
-        CombatUnit pUnit = new CombatUnit("P_0", true, 0, aegis, 10, false, tankyStats);
-        CombatUnit eUnit = new CombatUnit("E_0", false, 0, bram, 10, false, tankyStats);
+        HeroStatsDto tankyStats = new HeroStatsDto(50000, 300, 300, 100, 0.0, 2000);
+        CombatUnit pUnit = new CombatUnit("P_0", true, 0, aegis, 10, 1, false, tankyStats);
+        CombatUnit eUnit = new CombatUnit("E_0", false, 0, bram, 10, 1, false, tankyStats);
 
         var sunBlade = catalog.getArtifact("ART_SUN_BLADE");
-        var spec = new CombatEngineService.ArtifactCombatSpec(
+        var sunSpec = new CombatEngineService.ArtifactCombatSpec(
                 sunBlade.code(), sunBlade.name(), sunBlade.colorHex(), 2, sunBlade
         );
 
         FactionAuraDto none = new FactionAuraDto("None", "", 0, 0, 0);
-        BattleReportDto report = combatEngine.simulate(
-                1, "1-1", "Artifact Test", "academy_courtyard",
-                List.of(pUnit), List.of(eUnit), none, none, 99L, spec
+        BattleReportDto reportSun = combatEngine.simulate(
+                1, "1-1", "Artifact Sun Test", "academy_courtyard",
+                List.of(pUnit), List.of(eUnit), none, none, 99L, sunSpec
         );
+        assertTrue(reportSun.events().stream().anyMatch(e -> e.type() == BattleEventType.ARTIFACT_SKILL && e.round() == 3));
 
-        assertTrue(report.events().stream().anyMatch(e -> e.type() == BattleEventType.ARTIFACT_SKILL && e.round() == 3));
+        // Chrono Orb reduces skill cooldowns by -1 on Round 3 -> P_0's Skill 2 cooldown becomes 1 instead of 2, so R4 can cast Skill 2 early!
+        CombatUnit pOrb = new CombatUnit("P_0", true, 0, aegis, 10, 1, false, tankyStats);
+        CombatUnit eOrb = new CombatUnit("E_0", false, 0, bram, 10, 1, false, tankyStats);
+        var chronoOrb = catalog.getArtifact("ART_CHRONO_ORB");
+        var orbSpec = new CombatEngineService.ArtifactCombatSpec(
+                chronoOrb.code(), chronoOrb.name(), chronoOrb.colorHex(), 1, chronoOrb
+        );
+        BattleReportDto reportOrb = combatEngine.simulate(
+                1, "1-1", "Artifact Chrono Test", "academy_courtyard",
+                List.of(pOrb), List.of(eOrb), none, none, 99L, orbSpec
+        );
+        assertTrue(reportOrb.events().stream().anyMatch(e ->
+                e.type() == BattleEventType.ARTIFACT_SKILL && e.round() == 3
+                        && e.message().contains("giảm -1 lượt hồi chiêu")));
+        assertTrue(reportOrb.events().stream().anyMatch(e ->
+                e.round() == 5 && "P_0".equals(e.actorUnitId()) && e.type() == BattleEventType.ULTIMATE),
+                "Chrono Orb -1 CD on R3 should allow Skill 3 (Ult) at R5 instead of R6");
     }
 
     @Test
@@ -122,9 +174,9 @@ class CombatEngineServiceTest {
         HeroStatsDto allyStats = new HeroStatsDto(15000, 500, 200, 150, 0.0, 2000);
         HeroStatsDto enemyStats = new HeroStatsDto(25000, 200, 200, 90, 0.0, 2000);
 
-        CombatUnit pBram = new CombatUnit("P_0", true, 0, bram, 10, false, allyStats);
-        CombatUnit pSera = new CombatUnit("P_3", true, 3, seraphina, 10, false, allyStats);
-        CombatUnit eUnit = new CombatUnit("E_0", false, 0, enemy, 10, false, enemyStats);
+        CombatUnit pBram = new CombatUnit("P_0", true, 0, bram, 10, 2, false, allyStats);
+        CombatUnit pSera = new CombatUnit("P_3", true, 3, seraphina, 10, 2, false, allyStats);
+        CombatUnit eUnit = new CombatUnit("E_0", false, 0, enemy, 10, 1, false, enemyStats);
 
         FactionAuraDto none = new FactionAuraDto("None", "", 0, 0, 0);
         BattleReportDto report = combatEngine.simulate(
@@ -136,5 +188,487 @@ class CombatEngineServiceTest {
                 e.type() == BattleEventType.BUFF && "P_0".equals(e.actorUnitId()) && e.appliedStatus() == StatusEffectType.SHIELD));
         assertTrue(report.events().stream().anyMatch(e ->
                 e.type() == BattleEventType.BUFF && "P_3".equals(e.actorUnitId()) && e.appliedStatus() == StatusEffectType.SHIELD));
+    }
+
+    @Test
+    void passive2CombatPassivesTriggerWhenTierAtLeastTwo() {
+        HeroTemplate aegis = catalog.getHero("SCI_AEGIS");     // START_ROUND_SELF_SHIELD
+        HeroTemplate nova = catalog.getHero("SCI_NOVA");       // POST_SKILL_HEAL_LOWEST
+        HeroTemplate enemy = catalog.getHero("CMB_KIRA");
+
+        HeroStatsDto tankStats = new HeroStatsDto(10000, 300, 250, 120, 0.0, 2000);
+        HeroStatsDto novaStats = new HeroStatsDto(8000, 350, 150, 110, 0.0, 2000);
+        HeroStatsDto foeStats = new HeroStatsDto(25000, 420, 200, 140, 0.0, 2000);
+
+        CombatUnit pAegis = new CombatUnit("P_0", true, 0, aegis, 15, 2, false, tankStats);
+        CombatUnit pNova = new CombatUnit("P_3", true, 3, nova, 15, 2, false, novaStats);
+        pNova.applyDamage(2000); // Ensure an ally has lost HP so Nova's Post-Skill Heal has HP to restore
+        CombatUnit eUnit = new CombatUnit("E_0", false, 0, enemy, 15, 2, false, foeStats);
+
+        FactionAuraDto none = new FactionAuraDto("None", "", 0, 0, 0);
+        BattleReportDto report = combatEngine.simulate(
+                1, "1-1", "Passive 2 Test", "academy_courtyard",
+                List.of(pAegis, pNova), List.of(eUnit), none, none, 21L
+        );
+
+        assertTrue(report.events().stream().anyMatch(e ->
+                e.type() == BattleEventType.PASSIVE_TRIGGER && "P_0".equals(e.actorUnitId())
+                        && e.skillName().equals(aegis.passive2Name())));
+        assertTrue(report.events().stream().anyMatch(e ->
+                e.type() == BattleEventType.PASSIVE_TRIGGER && "P_3".equals(e.actorUnitId())
+                        && e.skillName().equals(nova.passive2Name())));
+    }
+
+    @Test
+    void frontRowAndBackRowTargetingMatches3x3Grid() {
+        // CMB_KIRA Skill 3 (R2) targets FRONT_ROW; DEM_MORVUS Skill 1 (R1) & Skill 3 (R2) target BACK_ROW
+        HeroTemplate kira = catalog.getHero("CMB_KIRA");
+        HeroTemplate morvus = catalog.getHero("DEM_MORVUS");
+        HeroTemplate aegis = catalog.getHero("SCI_AEGIS");
+
+        HeroStatsDto actorStats = new HeroStatsDto(80_000, 1200, 300, 220, 0.0, 5000);
+        HeroStatsDto dummyStats = new HeroStatsDto(200_000, 50, 200, 60, 0.0, 2000);
+
+        CombatUnit pKira = new CombatUnit("P_1", true, 1, kira, 20, 2, false, actorStats);
+        CombatUnit pMorvus = new CombatUnit("P_6", true, 6, morvus, 20, 2, false, actorStats);
+
+        // ARROW (1-2-2) enemy formation: 1 Front (cell 1), 2 Mid (cells 3, 5), 2 Back (cells 6, 8)
+        CombatUnit eFront = new CombatUnit("E_1", false, 1, aegis, 10, 1, false, dummyStats);
+        CombatUnit eMid0 = new CombatUnit("E_3", false, 3, aegis, 10, 1, false, dummyStats);
+        CombatUnit eMid1 = new CombatUnit("E_5", false, 5, aegis, 10, 1, false, dummyStats);
+        CombatUnit eBack0 = new CombatUnit("E_6", false, 6, aegis, 10, 1, false, dummyStats);
+        CombatUnit eBack1 = new CombatUnit("E_8", false, 8, aegis, 10, 1, false, dummyStats);
+
+        FactionAuraDto none = new FactionAuraDto("None", "", 0, 0, 0);
+        BattleReportDto report = combatEngine.simulate(
+                1, "3x3", "Arrow Targeting", "academy_courtyard",
+                List.of(pKira, pMorvus), List.of(eFront, eMid0, eMid1, eBack0, eBack1), none, none, 77L
+        );
+
+        var r2FrontUltTargets = report.events().stream()
+                .filter(e -> e.round() == 2 && e.type() == BattleEventType.ULTIMATE && "P_1".equals(e.actorUnitId()))
+                .map(BattleEventDto::targetUnitId)
+                .toList();
+        assertEquals(List.of("E_1"), r2FrontUltTargets, "FRONT_ROW must hit only Front column (E_1) while alive");
+
+        var r2BackUltTargets = report.events().stream()
+                .filter(e -> e.round() == 2 && e.type() == BattleEventType.ULTIMATE && "P_6".equals(e.actorUnitId()))
+                .map(BattleEventDto::targetUnitId)
+                .toList();
+        assertEquals(List.of("E_6", "E_8"), r2BackUltTargets, "BACK_ROW must hit only Back column (E_6, E_8)");
+    }
+
+    @Test
+    void sameLanePriorityForBasicAttackAndLanePierce() {
+        HeroTemplate kael = catalog.getHero("SCI_KAEL"); // Skill 1 = LANE_PIERCE
+        HeroTemplate aegis = catalog.getHero("SCI_AEGIS");
+
+        HeroStatsDto actorStats = new HeroStatsDto(100_000, 500, 300, 200, 0.0, 4000);
+        HeroStatsDto dummyStats = new HeroStatsDto(200_000, 10, 200, 50, 0.0, 2000);
+
+        // Kael stands in Bottom lane (slot 8 -> col 2, lane 2)
+        CombatUnit pKael = new CombatUnit("P_8", true, 8, kael, 10, 1, false, actorStats);
+        // Enemies stand in Top lane (0, 3, 6) and Bottom lane (2, 5, 8)
+        CombatUnit eTopFront = new CombatUnit("E_0", false, 0, aegis, 10, 1, false, dummyStats);
+        CombatUnit eTopMid = new CombatUnit("E_3", false, 3, aegis, 10, 1, false, dummyStats);
+        CombatUnit eBotFront = new CombatUnit("E_2", false, 2, aegis, 10, 1, false, dummyStats);
+        CombatUnit eBotMid = new CombatUnit("E_5", false, 5, aegis, 10, 1, false, dummyStats);
+        CombatUnit eBotBack = new CombatUnit("E_8", false, 8, aegis, 10, 1, false, dummyStats);
+
+        FactionAuraDto none = new FactionAuraDto("None", "", 0, 0, 0);
+        BattleReportDto report = combatEngine.simulate(
+                1, "3x3", "Lane Priority & Pierce", "academy_courtyard",
+                List.of(pKael), List.of(eTopFront, eTopMid, eBotFront, eBotMid, eBotBack), none, none, 101L
+        );
+
+        // R1 Skill 1 (LANE_PIERCE) from lane 2 must hit E_2, E_5, E_8 in column order and ignore Top lane!
+        var r1PierceTargets = report.events().stream()
+                .filter(e -> e.round() == 1 && e.type() == BattleEventType.ACTIVE_SKILL && "P_8".equals(e.actorUnitId()))
+                .map(BattleEventDto::targetUnitId)
+                .toList();
+        assertEquals(List.of("E_2", "E_5", "E_8"), r1PierceTargets, "LANE_PIERCE must pierce Bottom lane Front->Mid->Back");
+
+        // R4 Basic Attack from lane 2 must prefer E_2 (same lane 2) over E_0 (lane 0)!
+        var r4BasicTarget = report.events().stream()
+                .filter(e -> e.round() == 4 && e.type() == BattleEventType.BASIC_ATTACK && "P_8".equals(e.actorUnitId()))
+                .map(BattleEventDto::targetUnitId)
+                .findFirst()
+                .orElseThrow();
+        assertEquals("E_2", r4BasicTarget, "Basic Attack must prioritize Front-row foe in same horizontal lane");
+    }
+
+    @Test
+    void highestAtkEnemyAndLowestHpAllies2TargetingWork() {
+        HeroTemplate nyx = catalog.getHero("DEM_NYX");     // Skill 3 = HIGHEST_ATK_ENEMY
+        HeroTemplate nova = catalog.getHero("SCI_NOVA");   // Skill 1 = LOWEST_HP_ALLIES_2
+        HeroTemplate aegis = catalog.getHero("SCI_AEGIS");
+
+        HeroStatsDto supportStats = new HeroStatsDto(10_000, 600, 200, 220, 0.0, 2000);
+        HeroStatsDto nyxStats = new HeroStatsDto(10_000, 800, 200, 210, 0.0, 3000);
+        HeroStatsDto tankStats = new HeroStatsDto(10_000, 200, 250, 90, 0.0, 1500);
+        HeroStatsDto lowAtkFoe = new HeroStatsDto(200_000, 100, 200, 50, 0.0, 1000);
+        HeroStatsDto highAtkFoe = new HeroStatsDto(200_000, 950, 200, 50, 0.0, 3000);
+
+        CombatUnit pNova = new CombatUnit("P_6", true, 6, nova, 10, 1, false, supportStats);
+        CombatUnit pNyx = new CombatUnit("P_7", true, 7, nyx, 10, 1, false, nyxStats);
+        CombatUnit pTank = new CombatUnit("P_1", true, 1, aegis, 10, 1, false, tankStats);
+        pNova.applyDamage(4000); // 60% HP
+        pNyx.applyDamage(1000);  // 90% HP
+        pTank.applyDamage(5000); // 50% HP -> Lowest 2 allies: P_1 (50%), P_6 (60%)
+
+        CombatUnit eFront = new CombatUnit("E_0", false, 0, aegis, 10, 1, false, lowAtkFoe);
+        CombatUnit eCarrier = new CombatUnit("E_8", false, 8, nyx, 10, 1, false, highAtkFoe);
+
+        FactionAuraDto none = new FactionAuraDto("None", "", 0, 0, 0);
+        BattleReportDto report = combatEngine.simulate(
+                1, "3x3", "Highest ATK & 2 Heal", "academy_courtyard",
+                List.of(pNova, pNyx, pTank), List.of(eFront, eCarrier), none, none, 55L
+        );
+
+        var r1HealTargets = report.events().stream()
+                .filter(e -> e.round() == 1 && e.type() == BattleEventType.HEAL && "P_6".equals(e.actorUnitId()))
+                .map(BattleEventDto::targetUnitId)
+                .toList();
+        assertEquals(List.of("P_1", "P_6"), r1HealTargets, "LOWEST_HP_ALLIES_2 must heal 2 lowest HP% allies");
+
+        var r2NyxUltTargets = report.events().stream()
+                .filter(e -> e.round() == 2 && e.type() == BattleEventType.ULTIMATE && "P_7".equals(e.actorUnitId()))
+                .map(BattleEventDto::targetUnitId)
+                .toList();
+        assertEquals(List.of("E_8"), r2NyxUltTargets, "HIGHEST_ATK_ENEMY must snipe highest ATK foe regardless of row");
+    }
+
+    @Test
+    void tauntRedirectsSingleAttacksAndFrontAndMidTargetingExcludesBackCol() {
+        HeroTemplate aegis = catalog.getHero("SCI_AEGIS"); // Skill 1 = FRONT_SINGLE + self TAUNT
+        HeroTemplate bram = catalog.getHero("CMB_BRAM");   // Skill 3 = FRONT_AND_MID
+        HeroTemplate kira = catalog.getHero("CMB_KIRA");
+
+        HeroStatsDto actorStats = new HeroStatsDto(120_000, 600, 300, 210, 0.0, 4000);
+        HeroStatsDto foeStats = new HeroStatsDto(120_000, 300, 200, 120, 0.0, 3000);
+
+        // P_0 (Aegis, lane 0, faster SPD 210) acts first in R1 and activates TAUNT(2 -> 1).
+        // E_2 (Aegis, lane 2, SPD 120) then casts Skill 1 (FRONT_SINGLE).
+        // Without TAUNT, E_2 (lane 2) would hit P_2 (same lane 2); WITH TAUNT, E_2 MUST hit P_0!
+        CombatUnit pAegis = new CombatUnit("P_0", true, 0, aegis, 10, 1, false, actorStats);
+        CombatUnit pBram = new CombatUnit("P_2", true, 2, bram, 10, 1, false, actorStats);
+        CombatUnit eAegis = new CombatUnit("E_2", false, 2, aegis, 10, 1, false, foeStats);
+        CombatUnit eMid = new CombatUnit("E_4", false, 4, kira, 10, 1, false, foeStats);
+        CombatUnit eBack = new CombatUnit("E_7", false, 7, kira, 10, 1, false, foeStats);
+
+        FactionAuraDto none = new FactionAuraDto("None", "", 0, 0, 0);
+        BattleReportDto report = combatEngine.simulate(
+                1, "3x3", "Taunt & FrontAndMid", "academy_courtyard",
+                List.of(pAegis, pBram), List.of(eAegis, eMid, eBack), none, none, 88L
+        );
+
+        var r1EnemySkill1Target = report.events().stream()
+                .filter(e -> e.round() == 1 && e.type() == BattleEventType.ACTIVE_SKILL && "E_2".equals(e.actorUnitId()))
+                .map(BattleEventDto::targetUnitId)
+                .findFirst()
+                .orElseThrow();
+        assertEquals("P_0", r1EnemySkill1Target, "TAUNT on P_0 must redirect FRONT_SINGLE attack from lane 2 P_2 to P_0");
+
+        // At R2, P_2 (Bram) casts Skill 3 (FRONT_AND_MID) -> must hit E_2 (col 0) and E_4 (col 1), NOT E_7 (col 2)!
+        var r2BramTargets = report.events().stream()
+                .filter(e -> e.round() == 2 && e.type() == BattleEventType.ULTIMATE && "P_2".equals(e.actorUnitId()))
+                .map(BattleEventDto::targetUnitId)
+                .toList();
+        assertEquals(List.of("E_2", "E_4"), r2BramTargets, "FRONT_AND_MID must hit Front + Mid columns and skip Back column");
+    }
+
+    @Test
+    void silenceForcesBasicAttackAndFreezeSkipsTurnWithExtraDamage() {
+        HeroTemplate kael = catalog.getHero("SCI_KAEL");
+        HeroTemplate bram = catalog.getHero("CMB_BRAM");
+
+        HeroStatsDto fastStats = new HeroStatsDto(120_000, 500, 200, 220, 0.0, 3000);
+        HeroStatsDto slowStats = new HeroStatsDto(120_000, 400, 200, 100, 0.0, 3000);
+
+        CombatUnit pKael = new CombatUnit("P_0", true, 0, kael, 20, 2, false, fastStats);
+        pKael.applyStatus(StatusEffectType.SILENCE, 2, 0.0);
+
+        CombatUnit eBram = new CombatUnit("E_0", false, 0, bram, 20, 2, false, slowStats);
+        eBram.applyStatus(StatusEffectType.FREEZE, 2, 0.0);
+        assertEquals(1.15, eBram.getDamageTakenMultiplier(), 1e-6, "FREEZE must increase incoming damage by +15%");
+
+        FactionAuraDto none = new FactionAuraDto("None", "", 0, 0, 0);
+        BattleReportDto report = combatEngine.simulate(
+                1, "3x3", "Silence & Freeze", "academy_courtyard",
+                List.of(pKael), List.of(eBram), none, none, 77L
+        );
+
+        var pKaelR1Events = report.events().stream()
+                .filter(e -> e.round() == 1 && "P_0".equals(e.actorUnitId()))
+                .map(BattleEventDto::type)
+                .toList();
+        assertTrue(pKaelR1Events.contains(BattleEventType.BASIC_ATTACK), "SILENCE must force BASIC_ATTACK even when Skill 1 is ready");
+        assertFalse(pKaelR1Events.contains(BattleEventType.ACTIVE_SKILL), "SILENCE must block Skill 1 cast");
+
+        var freezeEvent = report.events().stream()
+                .filter(e -> e.round() == 1 && e.type() == BattleEventType.STUNNED && "E_0".equals(e.actorUnitId()))
+                .findFirst()
+                .orElseThrow();
+        assertEquals(StatusEffectType.FREEZE, freezeEvent.appliedStatus(), "FREEZE must skip turn as STUNNED(FREEZE)");
+
+        boolean bramCounteredWhileFrozen = report.events().stream()
+                .anyMatch(e -> e.round() == 1 && e.type() == BattleEventType.PASSIVE_TRIGGER && "E_0".equals(e.actorUnitId()));
+        assertFalse(bramCounteredWhileFrozen, "FREEZE must prevent counter-attacks");
+    }
+
+    @Test
+    void healBlockPreventsHealingAndCleanseRemovesDebuffs() {
+        HeroTemplate nova = catalog.getHero("SCI_NOVA");
+        HeroTemplate aegis = catalog.getHero("SCI_AEGIS");
+
+        HeroStatsDto supportStats = new HeroStatsDto(120_000, 1200, 200, 250, 0.0, 4000);
+        HeroStatsDto tankStats = new HeroStatsDto(120_000, 200, 300, 80, 0.0, 3000);
+
+        CombatUnit pNova = new CombatUnit("P_6", true, 6, nova, 20, 2, false, supportStats);
+        CombatUnit pTank = new CombatUnit("P_0", true, 0, aegis, 20, 2, false, tankStats);
+        pTank.applyDamage(50_000);
+        pTank.applyStatus(StatusEffectType.HEAL_BLOCK, 3, 0.0);
+
+        assertEquals(0L, pTank.heal(10_000), "HEAL_BLOCK must block direct healing");
+
+        CombatUnit eDummy = new CombatUnit("E_0", false, 0, aegis, 20, 1, false,
+                new HeroStatsDto(500_000, 50, 200, 50, 0.0, 2000));
+
+        FactionAuraDto none = new FactionAuraDto("None", "", 0, 0, 0);
+        BattleReportDto report = combatEngine.simulate(
+                1, "3x3", "HealBlock & Cleanse", "academy_courtyard",
+                List.of(pNova, pTank), List.of(eDummy), none, none, 33L
+        );
+
+        BattleEventDto r1Heal = report.events().stream()
+                .filter(e -> e.round() == 1 && e.type() == BattleEventType.HEAL
+                        && "P_6".equals(e.actorUnitId()) && "P_0".equals(e.targetUnitId()))
+                .findFirst()
+                .orElseThrow();
+        assertTrue(r1Heal.amount() > 0, "Nova Skill 1 must cleanse HEAL_BLOCK first so the heal succeeds");
+        assertTrue(r1Heal.targetStatuses().contains(StatusEffectType.SPD_UP), "Nova Skill 1 must also grant SPD_UP");
+        assertFalse(r1Heal.targetStatuses().contains(StatusEffectType.HEAL_BLOCK), "HEAL_BLOCK must be removed after cleanse");
+    }
+
+    @Test
+    void immunityBlocksDebuffsAndDispelStripsEnemyBuffs() {
+        HeroTemplate kael = catalog.getHero("SCI_KAEL");
+        HeroTemplate aegis = catalog.getHero("SCI_AEGIS");
+        HeroStatsDto stats = new HeroStatsDto(100_000, 500, 200, 120, 0.0, 3000);
+
+        CombatUnit unit = new CombatUnit("U_0", true, 0, kael, 20, 2, false, stats);
+        assertTrue(unit.applyStatus(StatusEffectType.IMMUNITY, 2, 0.0));
+        assertFalse(unit.applyStatus(StatusEffectType.POISON, 2, 300.0), "IMMUNITY must block DoT debuffs");
+        assertFalse(unit.applyStatus(StatusEffectType.SILENCE, 2, 0.0), "IMMUNITY must block CC debuffs");
+        assertFalse(unit.hasStatus(StatusEffectType.POISON));
+        assertFalse(unit.hasStatus(StatusEffectType.SILENCE));
+
+        CombatUnit buffedEnemy = new CombatUnit("E_1", false, 1, aegis, 20, 2, false, stats);
+        buffedEnemy.applyStatus(StatusEffectType.SHIELD, 2, 8000.0);
+        assertEquals(8000L, buffedEnemy.getShield());
+        List<StatusEffectType> dispelled = buffedEnemy.dispelBuffs(1);
+        assertEquals(List.of(StatusEffectType.SHIELD), dispelled, "Dispel must remove enemy buff");
+        assertEquals(0L, buffedEnemy.getShield(), "Dispel of SHIELD must reset shield amount to 0");
+    }
+
+    @Test
+    void bleedAndPoisonStackAndDealDotDamage() {
+        HeroTemplate aegis = catalog.getHero("SCI_AEGIS");
+        HeroStatsDto stats = new HeroStatsDto(200_000, 100, 100, 150, 0.0, 2000);
+
+        CombatUnit pDummy = new CombatUnit("P_0", true, 0, aegis, 10, 1, false,
+                new HeroStatsDto(200_000, 10, 500, 50, 0.0, 1000));
+        CombatUnit eTarget = new CombatUnit("E_0", false, 0, aegis, 10, 1, false, stats);
+
+        eTarget.applyStatus(StatusEffectType.BLEED, 2, 300.0);
+        eTarget.applyStatus(StatusEffectType.BLEED, 2, 300.0); // 2 stacks -> 600 dmg
+        eTarget.applyStatus(StatusEffectType.POISON, 2, 200.0);
+        eTarget.applyStatus(StatusEffectType.POISON, 2, 200.0);
+        eTarget.applyStatus(StatusEffectType.POISON, 2, 200.0);
+        eTarget.applyStatus(StatusEffectType.POISON, 2, 200.0); // capped at 3 stacks -> 600 dmg
+
+        assertEquals(2, eTarget.getStatus(StatusEffectType.BLEED).getStacks());
+        assertEquals(3, eTarget.getStatus(StatusEffectType.POISON).getStacks());
+
+        FactionAuraDto none = new FactionAuraDto("None", "", 0, 0, 0);
+        BattleReportDto report = combatEngine.simulate(
+                1, "3x3", "Stacked DoTs", "academy_courtyard",
+                List.of(pDummy), List.of(eTarget), none, none, 99L
+        );
+
+        long bleedR1 = report.events().stream()
+                .filter(e -> e.round() == 1 && e.type() == BattleEventType.DOT_TICK
+                        && "E_0".equals(e.actorUnitId()) && e.appliedStatus() == StatusEffectType.BLEED)
+                .mapToLong(BattleEventDto::amount)
+                .sum();
+        long poisonR1 = report.events().stream()
+                .filter(e -> e.round() == 1 && e.type() == BattleEventType.DOT_TICK
+                        && "E_0".equals(e.actorUnitId()) && e.appliedStatus() == StatusEffectType.POISON)
+                .mapToLong(BattleEventDto::amount)
+                .sum();
+
+        assertEquals(600L, bleedR1, "2-stack BLEED (300 each) must deal 600 DoT");
+        assertEquals(600L, poisonR1, "3-stack capped POISON (200 each) must deal 600 DoT");
+    }
+
+    @Test
+    void aoeSkillEmitsAllPrimaryHitsBeforeCounterAttack() {
+        HeroTemplate kael = catalog.getHero("SCI_KAEL"); // Skill 1 = LANE_PIERCE (AoE lane 0)
+        HeroTemplate bram = catalog.getHero("CMB_BRAM"); // Passive 2 = COUNTER_ATTACK (50%)
+
+        HeroStatsDto kaelStats = new HeroStatsDto(200_000, 500, 300, 250, 0.0, 4000);
+        HeroStatsDto bramStats = new HeroStatsDto(200_000, 250, 200, 80, 0.0, 3000);
+        FactionAuraDto none = new FactionAuraDto("None", "", 0, 0, 0);
+
+        boolean sawCounter = false;
+        for (long seed = 1L; seed <= 20L; seed++) {
+            CombatUnit pKael = new CombatUnit("P_0", true, 0, kael, 20, 2, false, kaelStats);
+            CombatUnit eBram0 = new CombatUnit("E_0", false, 0, bram, 20, 2, false, bramStats);
+            CombatUnit eBram3 = new CombatUnit("E_3", false, 3, bram, 20, 2, false, bramStats);
+            CombatUnit eBram6 = new CombatUnit("E_6", false, 6, bram, 20, 2, false, bramStats);
+
+            BattleReportDto report = combatEngine.simulate(
+                    1, "3x3", "AoE Counter Order", "academy_courtyard",
+                    List.of(pKael), List.of(eBram0, eBram3, eBram6), none, none, seed
+            );
+
+            int maxSkillHitIdx = -1;
+            int minCounterIdx = Integer.MAX_VALUE;
+            for (int i = 0; i < report.events().size(); i++) {
+                BattleEventDto ev = report.events().get(i);
+                if (ev.round() != 1) continue;
+                if (ev.type() == BattleEventType.ACTIVE_SKILL && "P_0".equals(ev.actorUnitId())) {
+                    maxSkillHitIdx = Math.max(maxSkillHitIdx, i);
+                } else if (ev.type() == BattleEventType.PASSIVE_TRIGGER && "P_0".equals(ev.targetUnitId())) {
+                    minCounterIdx = Math.min(minCounterIdx, i);
+                    sawCounter = true;
+                }
+            }
+            if (minCounterIdx != Integer.MAX_VALUE) {
+                assertTrue(maxSkillHitIdx < minCounterIdx,
+                        "All AoE primary hits must emit before counter-attack passive triggers (seed=" + seed + ")");
+            }
+        }
+        assertTrue(sawCounter, "At least one counter-attack must trigger across seeds to verify ordering");
+    }
+
+    @Test
+    void artifactSkillRespectsImmunityAndFreezeExtraDamage() {
+        HeroTemplate aegis = catalog.getHero("SCI_AEGIS");
+        var sunBlade = catalog.getArtifact("ART_SUN_BLADE");
+        var spec = new CombatEngineService.ArtifactCombatSpec(
+                sunBlade.code(), sunBlade.name(), sunBlade.colorHex(), 1, sunBlade
+        );
+
+        HeroStatsDto playerStats = new HeroStatsDto(500_000, 1000, 300, 50, 0.0, 2000);
+        HeroStatsDto enemyStats = new HeroStatsDto(500_000, 50, 200, 50, 0.0, 2000);
+        FactionAuraDto none = new FactionAuraDto("None", "", 0, 0, 0);
+
+        boolean sawImmunityMessage = false;
+        for (long seed = 1L; seed <= 15L; seed++) {
+            CombatUnit pUnit = new CombatUnit("P_0", true, 0, aegis, 5, 1, false, playerStats);
+            CombatUnit eImmune = new CombatUnit("E_0", false, 0, aegis, 5, 1, false, enemyStats);
+            CombatUnit eFrozen = new CombatUnit("E_3", false, 3, aegis, 5, 1, false, enemyStats);
+            CombatUnit eNormal = new CombatUnit("E_6", false, 6, aegis, 5, 1, false, enemyStats);
+
+            eImmune.applyStatus(StatusEffectType.IMMUNITY, 5, 0.0);
+            eFrozen.applyStatus(StatusEffectType.FREEZE, 5, 0.0);
+
+            BattleReportDto report = combatEngine.simulate(
+                    1, "3x3", "Artifact Checks", "academy_courtyard",
+                    List.of(pUnit), List.of(eImmune, eFrozen, eNormal), none, none, seed, spec
+            );
+
+            BattleEventDto immuneHit = report.events().stream()
+                    .filter(e -> e.round() == 3 && e.type() == BattleEventType.ARTIFACT_SKILL && "E_0".equals(e.targetUnitId()))
+                    .findFirst()
+                    .orElseThrow();
+            BattleEventDto frozenHit = report.events().stream()
+                    .filter(e -> e.round() == 3 && e.type() == BattleEventType.ARTIFACT_SKILL && "E_3".equals(e.targetUnitId()))
+                    .findFirst()
+                    .orElseThrow();
+            BattleEventDto normalHit = report.events().stream()
+                    .filter(e -> e.round() == 3 && e.type() == BattleEventType.ARTIFACT_SKILL && "E_6".equals(e.targetUnitId()))
+                    .findFirst()
+                    .orElseThrow();
+
+            assertNull(immuneHit.appliedStatus(), "IMMUNITY must block Artifact debuff");
+            assertFalse(immuneHit.targetStatuses().contains(StatusEffectType.BURN), "Immune unit must not gain BURN from Artifact in Round 3");
+            if (immuneHit.message().contains("[Miễn Nhiễm!]")) {
+                sawImmunityMessage = true;
+            }
+            assertEquals(Math.round(normalHit.amount() * 1.15), frozenHit.amount(),
+                    "Artifact must deal +15% damage to FREEZE target");
+        }
+        assertTrue(sawImmunityMessage, "Artifact must emit [Miễn Nhiễm!] when IMMUNITY blocks BURN");
+    }
+
+    @Test
+    void tohkaSkill1HitsAllEnemiesAndBuffsTeamCritWhileUltPiercesFrontLane() {
+        HeroTemplate tohka = catalog.getHero("DIV_TOHKA");
+        HeroTemplate sylvie = catalog.getHero("MAG_SYLVIE");
+        HeroTemplate nyx = catalog.getHero("DEM_NYX");
+        HeroTemplate kira = catalog.getHero("CMB_KIRA");
+
+        HeroStatsDto tohkaStats = new HeroStatsDto(200_000, 300, 200, 250, 0.22, 4000);
+        HeroStatsDto allyStats = new HeroStatsDto(200_000, 10, 200, 40, 0.0, 2000);
+        HeroStatsDto enemyStats = new HeroStatsDto(500_000, 10, 200, 40, 0.0, 2000);
+
+        CombatUnit pTohka = new CombatUnit("P_0", true, 0, tohka, 20, 2, false, tohkaStats);
+        CombatUnit pAlly = new CombatUnit("P_3", true, 3, sylvie, 20, 1, false, allyStats);
+
+        CombatUnit eFront0 = new CombatUnit("E_0", false, 0, nyx, 20, 1, false, enemyStats);
+        eFront0.applyStatus(StatusEffectType.SHIELD, 4, 80_000.0);
+        CombatUnit eFront1 = new CombatUnit("E_1", false, 1, kira, 20, 1, false, enemyStats);
+        CombatUnit eBack6 = new CombatUnit("E_6", false, 6, kira, 20, 1, false, enemyStats);
+
+        FactionAuraDto none = new FactionAuraDto("None", "", 0, 0, 0);
+        BattleReportDto report = combatEngine.simulate(
+                1, "3x3", "Tohka Skill Showcase", "celestial_ruins",
+                List.of(pTohka, pAlly), List.of(eFront0, eFront1, eBack6), none, none, 101L
+        );
+
+        List<BattleEventDto> r1Hits = report.events().stream()
+                .filter(e -> e.round() == 1 && e.type() == BattleEventType.ACTIVE_SKILL && "P_0".equals(e.actorUnitId()))
+                .toList();
+        Set<String> r1HitTargets = r1Hits.stream().map(BattleEventDto::targetUnitId).collect(Collectors.toSet());
+        assertEquals(Set.of("E_0", "E_1", "E_6"), r1HitTargets,
+                "Tohka Skill 1 must hit ALL enemies");
+        for (BattleEventDto hitEv : r1Hits) {
+            assertEquals(5, hitEv.hitDamages().size(), "Tohka Skill 1 must split damage into 5 hits");
+            assertEquals(hitEv.amount(), hitEv.hitDamages().stream().mapToLong(Long::longValue).sum(),
+                    "Tohka Skill 1 hitDamages sum must equal total amount");
+            assertTrue(hitEv.hitDamages().stream().allMatch(h -> h > 0), "All multi-hit parts must be > 0");
+        }
+
+        Set<String> r1CritBuffAllies = report.events().stream()
+                .filter(e -> e.round() == 1 && e.type() == BattleEventType.BUFF
+                        && "P_0".equals(e.actorUnitId()) && e.appliedStatus() == StatusEffectType.CRIT_UP)
+                .map(BattleEventDto::targetUnitId)
+                .collect(Collectors.toSet());
+        assertEquals(Set.of("P_0", "P_3"), r1CritBuffAllies,
+                "Tohka Skill 1 must buff CRIT_UP to ALL allies");
+
+        BattleEventDto r2UltOnFront0 = report.events().stream()
+                .filter(e -> e.round() == 2 && e.type() == BattleEventType.ULTIMATE
+                        && "P_0".equals(e.actorUnitId()) && "E_0".equals(e.targetUnitId()))
+                .findFirst()
+                .orElseThrow();
+        List<BattleEventDto> r2UltEvents = report.events().stream()
+                .filter(e -> e.round() == 2 && e.type() == BattleEventType.ULTIMATE && "P_0".equals(e.actorUnitId()))
+                .toList();
+        List<String> r2UltTargets = r2UltEvents.stream()
+                .map(BattleEventDto::targetUnitId)
+                .toList();
+        assertEquals(List.of("E_0", "E_6"), r2UltTargets,
+                "Tohka Ultimate must pierce Tohka's lane Front->Back (E_0, E_6) and skip middle-lane E_1");
+        for (BattleEventDto ultEv : r2UltEvents) {
+            assertEquals(3, ultEv.hitDamages().size(), "Tohka Ultimate must split damage into 3 hits");
+            assertEquals(ultEv.amount(), ultEv.hitDamages().stream().mapToLong(Long::longValue).sum(),
+                    "Tohka Ultimate hitDamages sum must equal total amount");
+            assertTrue(ultEv.hitDamages().stream().allMatch(h -> h > 0), "All Ultimate multi-hit parts must be > 0");
+        }
+        assertEquals(0L, r2UltOnFront0.shieldAfter(),
+                "Tohka Ultimate dispel must strip SHIELD from front-lane target E_0");
     }
 }

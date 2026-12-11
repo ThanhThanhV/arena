@@ -91,6 +91,7 @@ class Epic8ApiIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of("slotHeroIds", List.of(deployedHeroId)))))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.defenseSlotHeroIds", hasSize(5)))
                 .andExpect(jsonPath("$.defenseSlotHeroIds[0]").value(deployedHeroId))
                 .andExpect(jsonPath("$.defensePower", greaterThan(0)))
                 .andReturn();

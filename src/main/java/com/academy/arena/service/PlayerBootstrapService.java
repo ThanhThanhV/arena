@@ -41,6 +41,8 @@ import java.util.Optional;
 public class PlayerBootstrapService {
 
     public static final String GUEST_PLAYER_ID_ATTR = "ACADEMY_GUEST_PLAYER_ID";
+    public static final long STARTER_RESOURCE_AMOUNT = 1_000_000_000L;
+    public static final int STARTER_SUMMON_TICKETS = 1_000_000_000;
 
     private final PlayerProfileRepository playerRepo;
     private final HeroInstanceRepository heroRepo;
@@ -84,6 +86,10 @@ public class PlayerBootstrapService {
         return locks;
     }
 
+    private Object lockForSession(HttpSession session) {
+        return sessionLocks[Math.floorMod(session.getId().hashCode(), sessionLocks.length)];
+    }
+
     @Transactional
     public PlayerProfile getOrCreateDefaultPlayer() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
@@ -96,7 +102,7 @@ public class PlayerBootstrapService {
 
         if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attrs) {
             HttpSession session = attrs.getRequest().getSession(true);
-            Object lock = sessionLocks[Math.floorMod(session.getId().hashCode(), sessionLocks.length)];
+            Object lock = lockForSession(session);
             Long guestIdToLoad = null;
             synchronized (lock) {
                 Object attr = session.getAttribute(GUEST_PLAYER_ID_ATTR);
@@ -144,18 +150,20 @@ public class PlayerBootstrapService {
                 50
         );
         if (keepGuestProgress && session != null) {
-            Object attr = session.getAttribute(GUEST_PLAYER_ID_ATTR);
-            if (attr instanceof Long guestId) {
-                Optional<PlayerProfile> guestOpt = playerRepo.findById(guestId)
-                        .filter(p -> userAccountRepo.findByPlayerId(p.getId()).isEmpty());
-                if (guestOpt.isPresent()) {
-                    PlayerProfile guest = guestOpt.get();
-                    if (displayName != null && !displayName.isBlank()) {
-                        guest.setUsername(safeName);
-                        guest = playerRepo.save(guest);
+            synchronized (lockForSession(session)) {
+                Object attr = session.getAttribute(GUEST_PLAYER_ID_ATTR);
+                if (attr instanceof Long guestId) {
+                    Optional<PlayerProfile> guestOpt = playerRepo.findById(guestId)
+                            .filter(p -> userAccountRepo.findByPlayerId(p.getId()).isEmpty());
+                    if (guestOpt.isPresent()) {
+                        PlayerProfile guest = guestOpt.get();
+                        if (displayName != null && !displayName.isBlank()) {
+                            guest.setUsername(safeName);
+                            guest = playerRepo.save(guest);
+                        }
+                        ensureEpic6Backfill(guest);
+                        return guest;
                     }
-                    ensureEpic6Backfill(guest);
-                    return guest;
                 }
             }
         }
@@ -177,11 +185,11 @@ public class PlayerBootstrapService {
         PlayerProfile profile = new PlayerProfile();
         profile.setUsername(displayName);
         profile.setPlayerLevel(1);
-        profile.setGold(25000L);
-        profile.setHeroExp(15000L);
-        profile.setBreakthroughStones(400L);
-        profile.setGems(3000L);
-        profile.setSummonTickets(15);
+        profile.setGold(STARTER_RESOURCE_AMOUNT);
+        profile.setHeroExp(STARTER_RESOURCE_AMOUNT);
+        profile.setBreakthroughStones(STARTER_RESOURCE_AMOUNT);
+        profile.setGems(STARTER_RESOURCE_AMOUNT);
+        profile.setSummonTickets(STARTER_SUMMON_TICKETS);
         profile.setHighestClearedStage(0);
         profile.setFormationPattern(FormationPattern.BALANCED);
         profile.setPityCounter(0);
@@ -189,26 +197,25 @@ public class PlayerBootstrapService {
         profile.setLastAfkClaimAt(Instant.now().minusSeconds(600));
         profile.setQuickBattleUsedToday(0);
         profile.setQuickBattleResetDate(LocalDate.now());
-        profile.setSoulCoins(400L);
+        profile.setSoulCoins(STARTER_RESOURCE_AMOUNT);
         profile.setEquippedArtifactCode("ART_SUN_BLADE");
         profile = playerRepo.save(profile);
 
-        // Starter squad: 1 Tank (front), 2 DPS (1 front, 1 back), 1 Support (back)
+        // Starter squad (5-slot 3x3 grid): Front (0,1), Mid (2), Back (3,4 empty)
         HeroInstance tank = createHero(profile.getId(), "SCI_AEGIS", 5);
         HeroInstance dpsFront = createHero(profile.getId(), "CMB_KIRA", 5);
-        HeroInstance dpsBack = createHero(profile.getId(), "MAG_LYRA", 5);
+        HeroInstance dpsMid = createHero(profile.getId(), "MAG_LYRA", 5);
         HeroInstance support = createHero(profile.getId(), "SCI_NOVA", 5);
 
         List<Long> starterSlotHeroIds = List.of(
-                tank.getId(),     // slot 0 (front)
-                dpsFront.getId(), // slot 1 (front)
-                -1L,              // slot 2 (front empty)
-                dpsBack.getId(),  // slot 3 (back)
-                support.getId(),  // slot 4 (back)
-                -1L               // slot 5 (back empty)
+                tank.getId(),     // slot 0 -> front
+                dpsFront.getId(), // slot 1 -> front
+                dpsMid.getId(),   // slot 2 -> mid
+                support.getId(),  // slot 3 -> back
+                -1L               // slot 4 -> back empty
         );
 
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < FormationPattern.MAX_TEAM_SIZE; i++) {
             FormationSlot slot = new FormationSlot();
             slot.setPlayerId(profile.getId());
             slot.setSlotIndex(i);
@@ -230,7 +237,7 @@ public class PlayerBootstrapService {
             createEquipment(profile.getId(), EquipmentSlotType.ARMOR, EquipmentSetType.GUARDIAN, EquipmentGrade.GREEN);
             createEquipment(profile.getId(), EquipmentSlotType.WEAPON, EquipmentSetType.TEMPEST, EquipmentGrade.GREEN);
             if (profile.getSoulCoins() == 0L) {
-                profile.setSoulCoins(400L);
+                profile.setSoulCoins(STARTER_RESOURCE_AMOUNT);
                 dirty = true;
             }
         }
@@ -251,6 +258,32 @@ public class PlayerBootstrapService {
         }
         if (dirty) {
             playerRepo.save(profile);
+        }
+        migrateFormationSlotsToFive(profile.getId());
+    }
+
+    private void migrateFormationSlotsToFive(Long playerId) {
+        List<FormationSlot> slots = slotRepo.findByPlayerIdOrderBySlotIndexAsc(playerId);
+        List<FormationSlot> extra = slots.stream()
+                .filter(s -> s.getSlotIndex() >= FormationPattern.MAX_TEAM_SIZE)
+                .toList();
+        if (!extra.isEmpty()) {
+            List<FormationSlot> kept = slots.stream()
+                    .filter(s -> s.getSlotIndex() >= 0 && s.getSlotIndex() < FormationPattern.MAX_TEAM_SIZE)
+                    .toList();
+            for (FormationSlot ex : extra) {
+                Long heroId = ex.getHeroInstanceId();
+                if (heroId != null) {
+                    for (FormationSlot k : kept) {
+                        if (k.getHeroInstanceId() == null) {
+                            k.setHeroInstanceId(heroId);
+                            slotRepo.save(k);
+                            break;
+                        }
+                    }
+                }
+                slotRepo.delete(ex);
+            }
         }
     }
 

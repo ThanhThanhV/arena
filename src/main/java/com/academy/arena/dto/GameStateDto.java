@@ -11,14 +11,21 @@ public record GameStateDto(
         List<HeroDto> heroes,
         List<FormationSlotDto> formationSlots,
         FactionAuraDto activeAura,
-        int totalTeamPower,
+        long totalTeamPower,
         List<StageSummaryDto> stages,
         List<FormationPatternInfo> formationPatterns,
         List<FactionInfo> factions,
         List<EquipmentDto> equipments,
-        List<ArtifactDto> artifacts
+        List<ArtifactDto> artifacts,
+        List<HeroCodexEntryDto> codex
 ) {
-    public record FormationPatternInfo(FormationPattern code, String displayName, String description) {
+    public record FormationPatternInfo(
+            FormationPattern code,
+            String displayName,
+            String shapeCode,
+            String description,
+            List<Integer> activeCells
+    ) {
     }
 
     public record FactionInfo(Faction code, String displayName, String colorHex, String counterDesc) {

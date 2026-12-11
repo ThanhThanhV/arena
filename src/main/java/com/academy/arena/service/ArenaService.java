@@ -8,6 +8,7 @@ import com.academy.arena.domain.entity.HeroInstance;
 import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.domain.entity.UserAccount;
 import com.academy.arena.domain.enums.Faction;
+import com.academy.arena.domain.enums.FormationPattern;
 import com.academy.arena.domain.enums.InventoryItemCode;
 import com.academy.arena.dto.ArenaBattleReportDto;
 import com.academy.arena.dto.ArenaOverviewDto;
@@ -54,7 +55,7 @@ public class ArenaService {
     ) {
     }
 
-    private record NpcLeaderboardRow(String name, String title, int rating, int power) {
+    private record NpcLeaderboardRow(String name, String title, int rating, long power) {
     }
 
     private record ArenaOfferSpec(
@@ -161,20 +162,20 @@ public class ArenaService {
         ArenaProfile arena = getOrCreateArenaProfile(profile.getId());
 
         List<Long> defSlots = resolveDefenseSlotHeroIds(profile.getId(), arena);
-        int defensePower;
+        long defensePower;
         try {
             defensePower = teamBuilder.buildTeamFromSlotHeroIds(profile, defSlots, "Chưa có đội hình thủ!").totalPower();
         } catch (IllegalStateException ex) {
-            defensePower = 0;
+            defensePower = 0L;
         }
 
-        int referencePower = Math.max(5000, resolveActiveAttackPower(profile, defensePower));
+        long referencePower = Math.max(5000L, resolveActiveAttackPower(profile, defensePower));
         List<ArenaOverviewDto.OpponentDto> opponents = new ArrayList<>();
         for (OpponentTemplate tpl : OPPONENT_TEMPLATES) {
             List<CombatUnit> units = buildOpponentUnits(tpl, referencePower);
             FactionAuraDto aura = statCalc.computeFactionAura(units.stream().map(u -> u.getTemplate().faction()).toList());
-            int oppPower = units.stream()
-                    .mapToInt(u -> statCalc.computeCombatPower(u.getMaxHp(), u.getBaseAtk(), u.getBaseDef(), u.getSpd(), u.getCritRate()))
+            long oppPower = units.stream()
+                    .mapToLong(u -> statCalc.computeCombatPower(u.getMaxHp(), u.getBaseAtk(), u.getBaseDef(), u.getSpd(), u.getCritRate()))
                     .sum();
             int oppRating = Math.max(MIN_RATING, arena.getRating() + tpl.ratingOffset());
             List<String> icons = units.stream().map(u -> u.getTemplate().role().getIcon()).toList();
@@ -184,31 +185,30 @@ public class ArenaService {
             ));
         }
 
-        record RankCandidate(String name, String title, int rating, int power, boolean isPlayer) {
+        record RankCandidate(String name, String title, int rating, long power, boolean isPlayer) {
         }
         List<RankCandidate> candidates = new ArrayList<>();
         NPC_RANKERS.forEach(n -> candidates.add(new RankCandidate(n.name(), n.title(), n.rating(), n.power(), false)));
 
-        List<ArenaProfile> allArenas = arenaRepo.findAll();
-        Set<Long> registeredPlayerIds = userAccountRepo.findAll().stream()
+        Set<Long> registeredOtherIds = userAccountRepo.findAll().stream()
                 .map(UserAccount::getPlayerId)
+                .filter(id -> !id.equals(profile.getId()))
                 .collect(Collectors.toSet());
-        Set<Long> otherIds = allArenas.stream()
+        List<ArenaProfile> otherArenas = registeredOtherIds.isEmpty()
+                ? List.of()
+                : arenaRepo.findByPlayerIdIn(registeredOtherIds);
+        Set<Long> otherIds = otherArenas.stream()
                 .map(ArenaProfile::getPlayerId)
-                .filter(id -> !id.equals(profile.getId()) && registeredPlayerIds.contains(id))
                 .collect(Collectors.toSet());
         Map<Long, PlayerProfile> otherProfiles = otherIds.isEmpty()
                 ? Map.of()
                 : playerRepo.findAllById(otherIds).stream().collect(Collectors.toMap(PlayerProfile::getId, Function.identity()));
-        for (ArenaProfile otherArena : allArenas) {
-            if (!otherIds.contains(otherArena.getPlayerId())) {
-                continue;
-            }
+        for (ArenaProfile otherArena : otherArenas) {
             PlayerProfile other = otherProfiles.get(otherArena.getPlayerId());
             if (other == null) {
                 continue;
             }
-            int otherPower = 0;
+            long otherPower = 0L;
             try {
                 List<Long> otherDefSlots = resolveDefenseSlotHeroIds(other.getId(), otherArena);
                 otherPower = teamBuilder.buildTeamFromSlotHeroIds(other, otherDefSlots, "").totalPower();
@@ -226,7 +226,7 @@ public class ArenaService {
         String playerTier = resolveRankTierName(arena.getRating());
         candidates.add(new RankCandidate(profile.getUsername() + " (Bạn)", playerTier, arena.getRating(), defensePower, true));
         candidates.sort(Comparator.comparingInt(RankCandidate::rating).reversed()
-                .thenComparing(Comparator.comparingInt(RankCandidate::power).reversed()));
+                .thenComparing(Comparator.comparingLong(RankCandidate::power).reversed()));
 
         List<ArenaOverviewDto.LeaderboardEntryDto> leaderboard = new ArrayList<>();
         int playerRank = 1;
@@ -277,17 +277,17 @@ public class ArenaService {
         PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
         ArenaProfile arena = getOrCreateArenaProfile(profile.getId());
 
-        if (slotHeroIds == null || slotHeroIds.size() > 6) {
-            throw new IllegalArgumentException("Đội hình phòng thủ tối đa 6 vị trí.");
+        if (slotHeroIds == null || slotHeroIds.size() > FormationPattern.MAX_TEAM_SIZE) {
+            throw new IllegalArgumentException("Đội hình phòng thủ tối đa " + FormationPattern.MAX_TEAM_SIZE + " vị trí.");
         }
 
         Map<Long, HeroInstance> owned = heroRepo.findByPlayerIdOrderByIdAsc(profile.getId()).stream()
                 .collect(Collectors.toMap(HeroInstance::getId, h -> h));
 
         Set<Long> seen = new HashSet<>();
-        List<String> normalized = new ArrayList<>(6);
+        List<String> normalized = new ArrayList<>(FormationPattern.MAX_TEAM_SIZE);
         int count = 0;
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < FormationPattern.MAX_TEAM_SIZE; i++) {
             Long id = i < slotHeroIds.size() ? slotHeroIds.get(i) : null;
             if (id != null && id > 0) {
                 if (!owned.containsKey(id)) {
@@ -325,7 +325,7 @@ public class ArenaService {
 
         CombatTeamBuilderService.TeamBuild atkTeam = teamBuilder.buildActiveFormationTeam(profile);
         OpponentTemplate tpl = OPPONENT_TEMPLATES.get(opponentIndex);
-        int referencePower = Math.max(5000, atkTeam.totalPower());
+        long referencePower = Math.max(5000L, atkTeam.totalPower());
         List<CombatUnit> enemyUnits = buildOpponentUnits(tpl, referencePower);
         FactionAuraDto enemyAura = statCalc.computeFactionAura(
                 enemyUnits.stream().map(u -> u.getTemplate().faction()).toList()
@@ -452,7 +452,7 @@ public class ArenaService {
             created.setPeakRating(INITIAL_RATING);
             created.setWins(0);
             created.setLosses(0);
-            created.setArenaCoins(0L);
+            created.setArenaCoins(PlayerBootstrapService.STARTER_RESOURCE_AMOUNT);
             created.setDailyAttemptsUsed(0);
             created.setDailyResetDate(today);
             created.setShopPurchasedCodes("");
@@ -472,11 +472,11 @@ public class ArenaService {
                 .map(HeroInstance::getId)
                 .collect(Collectors.toSet());
 
-        List<Long> result = new ArrayList<>(6);
+        List<Long> result = new ArrayList<>(FormationPattern.MAX_TEAM_SIZE);
         String raw = arena.getDefenseSlotHeroIds();
         if (raw != null && !raw.isBlank()) {
             String[] parts = raw.split(",", -1);
-            for (int i = 0; i < 6; i++) {
+            for (int i = 0; i < FormationPattern.MAX_TEAM_SIZE; i++) {
                 Long id = null;
                 if (i < parts.length) {
                     String token = parts[i].trim();
@@ -499,15 +499,15 @@ public class ArenaService {
         }
 
         List<FormationSlot> active = slotRepo.findByPlayerIdOrderBySlotIndexAsc(playerId);
-        List<Long> fallback = new ArrayList<>(6);
-        for (int i = 0; i < 6; i++) {
+        List<Long> fallback = new ArrayList<>(FormationPattern.MAX_TEAM_SIZE);
+        for (int i = 0; i < FormationPattern.MAX_TEAM_SIZE; i++) {
             Long id = i < active.size() ? active.get(i).getHeroInstanceId() : null;
             fallback.add(id != null && ownedIds.contains(id) ? id : null);
         }
         return fallback;
     }
 
-    private int resolveActiveAttackPower(PlayerProfile profile, int fallbackDefensePower) {
+    private long resolveActiveAttackPower(PlayerProfile profile, long fallbackDefensePower) {
         try {
             return teamBuilder.buildActiveFormationTeam(profile).totalPower();
         } catch (IllegalStateException ex) {
@@ -515,33 +515,39 @@ public class ArenaService {
         }
     }
 
-    private List<CombatUnit> buildOpponentUnits(OpponentTemplate tpl, int referencePower) {
-        int count = tpl.heroCodes().size();
-        int[] slotOrder = {0, 1, 3, 2, 4, 5};
+    private List<CombatUnit> buildOpponentUnits(OpponentTemplate tpl, long referencePower) {
+        int count = Math.min(FormationPattern.MAX_TEAM_SIZE, tpl.heroCodes().size());
+        FormationPattern oppPattern = switch (tpl.index()) {
+            case 0 -> FormationPattern.BALANCED;
+            case 1 -> FormationPattern.VANGUARD;
+            default -> FormationPattern.PROTECT;
+        };
         double targetTotalPower = referencePower * tpl.powerFactor();
 
-        List<HeroTemplate> templates = tpl.heroCodes().stream().map(catalog::getHero).toList();
-        int baseSumPower = 0;
+        List<HeroTemplate> templates = tpl.heroCodes().stream().limit(count).map(catalog::getHero).toList();
+        long baseSumPower = 0L;
         List<HeroStatsDto> baseStatsList = new ArrayList<>(count);
         for (HeroTemplate ht : templates) {
             HeroStatsDto bs = statCalc.computeHeroStats(ht, 20, 2, ht.rarity().getBaseStars());
             baseStatsList.add(bs);
             baseSumPower += bs.combatPower();
         }
-        double scale = Math.max(0.45, targetTotalPower / Math.max(1, baseSumPower));
+        double scale = Math.max(0.45, targetTotalPower / Math.max(1L, baseSumPower));
         int lv = Math.max(5, Math.min(80, (int) Math.round(14 * scale)));
 
         List<CombatUnit> units = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
             HeroTemplate ht = templates.get(i);
             HeroStatsDto b = baseStatsList.get(i);
-            int hp = (int) Math.round(b.hp() * scale);
-            int atk = (int) Math.round(b.atk() * scale);
-            int def = (int) Math.round(b.def() * scale);
+            int gridCell = oppPattern.getGridCellForSlot(i);
+            long hp = Math.round(b.hp() * scale);
+            long atk = Math.round(b.atk() * scale);
+            long def = Math.round(b.def() * scale);
             int spd = Math.max(85, b.spd() + tpl.index() * 4);
-            int pwr = statCalc.computeCombatPower(hp, atk, def, spd, b.critRate());
+            long pwr = statCalc.computeCombatPower(hp, atk, def, spd, b.critRate());
             HeroStatsDto tuned = new HeroStatsDto(hp, atk, def, spd, b.critRate(), pwr);
-            units.add(new CombatUnit("E_" + slotOrder[i], false, slotOrder[i], ht, lv, false, tuned));
+            int tier = Math.min(6, 1 + lv / 20);
+            units.add(new CombatUnit("E_" + gridCell, false, gridCell, ht, lv, tier, false, tuned));
         }
         return units;
     }

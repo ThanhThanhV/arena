@@ -9,4 +9,6 @@ public interface GiftcodeRedemptionRepository extends JpaRepository<GiftcodeRede
     boolean existsByPlayerIdAndCodeIgnoreCase(Long playerId, String code);
 
     List<GiftcodeRedemption> findByPlayerIdOrderByRedeemedAtDesc(Long playerId);
+
+    void deleteByPlayerId(Long playerId);
 }

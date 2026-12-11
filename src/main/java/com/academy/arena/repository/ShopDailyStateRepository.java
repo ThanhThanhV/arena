@@ -7,4 +7,6 @@ import java.util.Optional;
 
 public interface ShopDailyStateRepository extends JpaRepository<ShopDailyState, Long> {
     Optional<ShopDailyState> findByPlayerId(Long playerId);
+
+    void deleteByPlayerId(Long playerId);
 }

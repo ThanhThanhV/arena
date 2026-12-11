@@ -5,9 +5,11 @@ public enum BattleEventType {
     DOT_TICK,
     STUNNED,
     BASIC_ATTACK,
+    ACTIVE_SKILL,
     ULTIMATE,
     HEAL,
     BUFF,
+    PASSIVE_TRIGGER,
     ARTIFACT_SKILL,
     DEATH,
     BATTLE_END

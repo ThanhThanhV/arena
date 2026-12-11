@@ -7,4 +7,6 @@ import java.util.Optional;
 
 public interface QuestProgressRepository extends JpaRepository<QuestProgress, Long> {
     Optional<QuestProgress> findByPlayerId(Long playerId);
+
+    void deleteByPlayerId(Long playerId);
 }

@@ -11,4 +11,5 @@ public interface InventoryItemRepository extends JpaRepository<InventoryItem, Lo
     long countByPlayerId(Long playerId);
     List<InventoryItem> findByPlayerIdOrderByIdAsc(Long playerId);
     Optional<InventoryItem> findByPlayerIdAndItemCode(Long playerId, InventoryItemCode itemCode);
+    void deleteByPlayerId(Long playerId);
 }

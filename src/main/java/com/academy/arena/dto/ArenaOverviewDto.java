@@ -15,7 +15,7 @@ public record ArenaOverviewDto(
         boolean dailyRewardClaimed,
         long dailyRewardCoins,
         long dailyRewardGems,
-        int defensePower,
+        long defensePower,
         List<Long> defenseSlotHeroIds,
         List<OpponentDto> opponents,
         List<LeaderboardEntryDto> leaderboard,
@@ -26,7 +26,7 @@ public record ArenaOverviewDto(
             String name,
             String title,
             int rating,
-            int combatPower,
+            long combatPower,
             List<String> heroIcons,
             List<String> heroNames,
             String auraName
@@ -38,7 +38,7 @@ public record ArenaOverviewDto(
             String name,
             String title,
             int rating,
-            int combatPower,
+            long combatPower,
             boolean isPlayer
     ) {
     }

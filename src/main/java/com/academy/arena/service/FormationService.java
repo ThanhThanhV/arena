@@ -3,6 +3,7 @@ package com.academy.arena.service;
 import com.academy.arena.domain.entity.FormationSlot;
 import com.academy.arena.domain.entity.HeroInstance;
 import com.academy.arena.domain.entity.PlayerProfile;
+import com.academy.arena.domain.enums.FormationPattern;
 import com.academy.arena.dto.FormationUpdateRequest;
 import com.academy.arena.repository.FormationSlotRepository;
 import com.academy.arena.repository.HeroInstanceRepository;
@@ -51,7 +52,7 @@ public class FormationService {
 
         for (FormationUpdateRequest.SlotAssignment assignment : request.slots()) {
             int idx = assignment.slotIndex();
-            if (idx < 0 || idx > 5) {
+            if (idx < 0 || idx >= FormationPattern.MAX_TEAM_SIZE) {
                 throw new IllegalArgumentException("Vị trí ô đội hình không hợp lệ: " + idx);
             }
             Long heroId = assignment.heroInstanceId();

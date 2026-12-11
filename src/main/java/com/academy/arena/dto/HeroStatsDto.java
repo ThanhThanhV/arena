@@ -1,11 +1,11 @@
 package com.academy.arena.dto;
 
 public record HeroStatsDto(
-        int hp,
-        int atk,
-        int def,
+        long hp,
+        long atk,
+        long def,
         int spd,
         double critRate,
-        int combatPower
+        long combatPower
 ) {
 }

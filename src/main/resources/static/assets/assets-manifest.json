@@ -14,7 +14,50 @@
     "dem_nyx": "/assets/heroes/dem_nyx.jpg",
     "div_seraphina": "/assets/heroes/div_seraphina.jpg",
     "div_solarion": "/assets/heroes/div_solarion.jpg",
-    "div_aurora": "/assets/heroes/div_aurora.jpg"
+    "div_aurora": "/assets/heroes/div_aurora.jpg",
+    "div_tohka": "/assets/heroes/div_tohka.jpg"
+  },
+  "sprites": {
+    "sci_kael": "/assets/sprites/sci_kael.png",
+    "sci_aegis": "/assets/sprites/sci_aegis.png",
+    "sci_nova": "/assets/sprites/sci_nova.png",
+    "mag_lyra": "/assets/sprites/mag_lyra.png",
+    "mag_orion": "/assets/sprites/mag_orion.png",
+    "mag_sylvie": "/assets/sprites/mag_sylvie.png",
+    "cmb_rengo": "/assets/sprites/cmb_rengo.png",
+    "cmb_bram": "/assets/sprites/cmb_bram.png",
+    "cmb_kira": "/assets/sprites/cmb_kira.png",
+    "dem_vex": "/assets/sprites/dem_vex.png",
+    "dem_morvus": "/assets/sprites/dem_morvus.png",
+    "dem_nyx": "/assets/sprites/dem_nyx.png",
+    "div_seraphina": "/assets/sprites/div_seraphina.png",
+    "div_solarion": "/assets/sprites/div_solarion.png",
+    "div_aurora": "/assets/sprites/div_aurora.png",
+    "div_tohka": "/assets/sprites/div_tohka.png"
+  },
+  "spriteSheets": {
+    "sci_kael": "/assets/sprites/sci_kael_sheet.png",
+    "sci_aegis": "/assets/sprites/sci_aegis_sheet.png",
+    "sci_nova": "/assets/sprites/sci_nova_sheet.png",
+    "mag_lyra": "/assets/sprites/mag_lyra_sheet.png",
+    "mag_orion": "/assets/sprites/mag_orion_sheet.png",
+    "mag_sylvie": "/assets/sprites/mag_sylvie_sheet.png",
+    "cmb_rengo": "/assets/sprites/cmb_rengo_sheet.png",
+    "cmb_bram": "/assets/sprites/cmb_bram_sheet.png",
+    "cmb_kira": "/assets/sprites/cmb_kira_sheet.png",
+    "dem_vex": "/assets/sprites/dem_vex_sheet.png",
+    "dem_morvus": "/assets/sprites/dem_morvus_sheet.png",
+    "dem_nyx": "/assets/sprites/dem_nyx_sheet.png",
+    "div_seraphina": "/assets/sprites/div_seraphina_sheet.png",
+    "div_solarion": "/assets/sprites/div_solarion_sheet.png",
+    "div_aurora": "/assets/sprites/div_aurora_sheet.png",
+    "div_tohka": "/assets/sprites/div_tohka_sheet.png"
+  },
+  "vfx": {
+    "slash": "/assets/vfx/vfx_slash_anime.png",
+    "explosion": "/assets/vfx/vfx_explosion_anime.png",
+    "magic": "/assets/vfx/vfx_magic_nova.png",
+    "heal": "/assets/vfx/vfx_heal_bloom.png"
   },
   "backgrounds": {
     "academy_courtyard": "/assets/backgrounds/academy_courtyard.jpg",

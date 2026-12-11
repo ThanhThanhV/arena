@@ -367,11 +367,10 @@ public class GuildService {
         HeroTemplate bossTpl = catalog.getHero(bossCode);
 
         long currentHpLong = Math.max(1L, guild.getBossCurrentHp());
-        int simHp = (int) Math.min(Integer.MAX_VALUE, currentHpLong);
-        int bossAtk = 460 + (stage - 1) * 90;
-        int bossDef = 220 + (stage - 1) * 45;
-        HeroStatsDto bossStats = new HeroStatsDto(simHp, bossAtk, bossDef, 105 + stage * 2, 0.10, simHp / 10);
-        CombatUnit bossUnit = new CombatUnit("E_1", false, 1, bossTpl, 25 + stage * 5, true, bossStats);
+        long bossAtk = 460L + (stage - 1L) * 90L;
+        long bossDef = 220L + (stage - 1L) * 45L;
+        HeroStatsDto bossStats = new HeroStatsDto(currentHpLong, bossAtk, bossDef, 105 + stage * 2, 0.10, currentHpLong / 10L);
+        CombatUnit bossUnit = new CombatUnit("E_1", false, 1, bossTpl, 25 + stage * 5, 6, true, bossStats);
 
         FactionAuraDto bossAura = new FactionAuraDto("Boss Bang Hội Cấp " + stage, "Thủ Lĩnh Liên Minh", 0, 0, 0);
         BattleReportDto sim = combatEngine.simulate(
@@ -391,7 +390,9 @@ public class GuildService {
         for (BattleEventDto ev : sim.events()) {
             if (ev.targetUnitId() != null && ev.targetUnitId().startsWith("E_")
                     && (ev.type() == BattleEventType.BASIC_ATTACK
+                    || ev.type() == BattleEventType.ACTIVE_SKILL
                     || ev.type() == BattleEventType.ULTIMATE
+                    || ev.type() == BattleEventType.PASSIVE_TRIGGER
                     || ev.type() == BattleEventType.DOT_TICK
                     || ev.type() == BattleEventType.ARTIFACT_SKILL)) {
                 rawDamage += ev.amount();
@@ -561,7 +562,7 @@ public class GuildService {
             created.setPlayerId(playerId);
             created.setGuildId(null);
             created.setRoleTitle("Tự Do");
-            created.setGuildCoins(0L);
+            created.setGuildCoins(PlayerBootstrapService.STARTER_RESOURCE_AMOUNT);
             created.setTotalContribution(0L);
             created.setDailyResetDate(today);
             created.setCheckedInToday(false);

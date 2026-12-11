@@ -16,7 +16,7 @@ public record ArtifactDefinition(
         StatusEffectType statusEffect,
         double effectChance,
         int effectDuration,
-        int rageBoost,
+        int cooldownReduction,
         double passiveHpPct,
         double passiveAtkPct,
         int passiveSpdFlat,

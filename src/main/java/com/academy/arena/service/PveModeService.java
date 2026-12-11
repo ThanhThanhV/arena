@@ -8,6 +8,7 @@ import com.academy.arena.domain.entity.PveProgress;
 import com.academy.arena.domain.enums.BattleEventType;
 import com.academy.arena.domain.enums.DungeonType;
 import com.academy.arena.domain.enums.Faction;
+import com.academy.arena.domain.enums.FormationPattern;
 import com.academy.arena.domain.enums.InventoryItemCode;
 import com.academy.arena.dto.BattleEventDto;
 import com.academy.arena.dto.BattleReportDto;
@@ -99,7 +100,7 @@ public class PveModeService {
         List<HeroInstance> allHeroes = heroRepo.findByPlayerIdOrderByIdAsc(profile.getId());
 
         int nextTower = prog.getHighestTowerFloor() + 1;
-        int nextTowerPower = estimateEnemyGroupPower(buildTowerEnemies(nextTower, null));
+        long nextTowerPower = estimateEnemyGroupPower(buildTowerEnemies(nextTower, null));
 
         List<PveOverviewDto.FactionTowerStatusDto> factionTowers = new ArrayList<>();
         for (Faction f : Faction.values()) {
@@ -107,7 +108,7 @@ public class PveModeService {
                     .filter(h -> catalog.getHero(h.getTemplateCode()).faction() == f)
                     .count();
             int fFloor = Math.min(MAX_FACTION_FLOOR, prog.getFactionFloor(f) + 1);
-            int recPower = estimateEnemyGroupPower(buildTowerEnemies(fFloor, f));
+            long recPower = estimateEnemyGroupPower(buildTowerEnemies(fFloor, f));
             factionTowers.add(new PveOverviewDto.FactionTowerStatusDto(
                     f, f.getDisplayName(), f.getColorHex(),
                     prog.getFactionFloor(f), MAX_FACTION_FLOOR, count, recPower
@@ -379,7 +380,7 @@ public class PveModeService {
         CombatTeamBuilderService.TeamBuild playerTeam = teamBuilder.buildActiveFormationTeam(profile);
         HeroTemplate bossTpl = catalog.getHero("DEM_VEX");
         HeroStatsDto bossStats = new HeroStatsDto(WORLD_BOSS_HP, 520, 260, 108, 0.12, 35000);
-        CombatUnit bossUnit = new CombatUnit("E_1", false, 1, bossTpl, 30, true, bossStats);
+        CombatUnit bossUnit = new CombatUnit("E_1", false, 1, bossTpl, 30, 6, true, bossStats);
 
         FactionAuraDto noneAura = new FactionAuraDto("Ác Ma Đế Vương", "Boss Học Viện", 0, 0, 0);
         BattleReportDto sim = combatEngine.simulate(
@@ -399,7 +400,9 @@ public class PveModeService {
         for (BattleEventDto ev : sim.events()) {
             if (ev.targetUnitId() != null && ev.targetUnitId().startsWith("E_")
                     && (ev.type() == BattleEventType.BASIC_ATTACK
+                    || ev.type() == BattleEventType.ACTIVE_SKILL
                     || ev.type() == BattleEventType.ULTIMATE
+                    || ev.type() == BattleEventType.PASSIVE_TRIGGER
                     || ev.type() == BattleEventType.DOT_TICK
                     || ev.type() == BattleEventType.ARTIFACT_SKILL)) {
                 totalDamage += ev.amount();
@@ -470,20 +473,21 @@ public class PveModeService {
         List<HeroTemplate> pool = catalog.getAllHeroes().stream()
                 .filter(h -> onlyFaction == null || h.faction() == onlyFaction)
                 .toList();
-        int count = Math.min(6, 3 + (floor / 4));
+        int count = Math.min(FormationPattern.MAX_TEAM_SIZE, 3 + (floor / 4));
         int lv = 3 + Math.max(0, floor - 1) * 2;
-        int tier = Math.min(6, 1 + Math.max(0, floor - 1) / 7);
-        int[] slotOrder = {0, 1, 3, 2, 4, 5};
+        int tier = 1 + Math.max(0, floor - 1) / 7;
+        FormationPattern pat = FormationPattern.values()[Math.max(0, floor - 1) % FormationPattern.values().length];
         double scale = 0.72 + floor * 0.032;
 
         List<CombatUnit> units = new ArrayList<>();
         for (int i = 0; i < count; i++) {
+            int gridCell = pat.getGridCellForSlot(i);
             HeroTemplate t = pool.get((floor * 2 + i) % pool.size());
             boolean boss = (floor % 5 == 0) && i == 0;
             HeroStatsDto base = statCalc.computeHeroStats(t, lv + (boss ? 3 : 0), tier, t.rarity().getBaseStars());
-            int tunedHp = (int) Math.min(1_000_000_000L, Math.round(base.hp() * scale * (boss ? 1.35 : 1.0)));
-            int tunedAtk = (int) Math.min(100_000_000L, Math.round(base.atk() * scale * 0.85));
-            int tunedDef = (int) Math.min(100_000_000L, Math.round(base.def() * scale * 0.85));
+            long tunedHp = Math.min(StatCalculatorService.MAX_SAFE_STAT, Math.max(1L, Math.round(base.hp() * scale * (boss ? 1.35 : 1.0))));
+            long tunedAtk = Math.min(StatCalculatorService.MAX_SAFE_STAT, Math.max(1L, Math.round(base.atk() * scale * 0.85)));
+            long tunedDef = Math.min(StatCalculatorService.MAX_SAFE_STAT, Math.max(0L, Math.round(base.def() * scale * 0.85)));
             int tunedSpd = base.spd() + Math.min(200, floor / 5);
             HeroStatsDto tuned = new HeroStatsDto(
                     tunedHp,
@@ -493,7 +497,7 @@ public class PveModeService {
                     base.critRate(),
                     statCalc.computeCombatPower(tunedHp, tunedAtk, tunedDef, tunedSpd, base.critRate())
             );
-            units.add(new CombatUnit("E_" + slotOrder[i], false, slotOrder[i], t, lv, boss, tuned));
+            units.add(new CombatUnit("E_" + gridCell, false, gridCell, t, lv, tier, boss, tuned));
         }
         return units;
     }
@@ -504,38 +508,43 @@ public class PveModeService {
         int lv = switch (tier) { case 1 -> 4; case 2 -> 12; default -> 22; };
         int eqTier = Math.min(4, tier);
         double scale = switch (tier) { case 1 -> 0.74; case 2 -> 0.90; default -> 1.15; };
-        int[] slotOrder = {0, 1, 3, 2, 4, 5};
+        FormationPattern pat = switch (tier) {
+            case 1 -> FormationPattern.ARROW;
+            case 2 -> FormationPattern.BALANCED;
+            default -> FormationPattern.VANGUARD;
+        };
 
         List<CombatUnit> units = new ArrayList<>();
         for (int i = 0; i < count; i++) {
+            int gridCell = pat.getGridCellForSlot(i);
             HeroTemplate t = pool.get((tier * 5 + i * 2) % pool.size());
             boolean boss = (tier == 3 && i == 0);
             HeroStatsDto base = statCalc.computeHeroStats(t, lv, eqTier, t.rarity().getBaseStars());
             HeroStatsDto tuned = new HeroStatsDto(
-                    (int) Math.round(base.hp() * scale * (boss ? 1.25 : 1.0)),
-                    (int) Math.round(base.atk() * scale * 0.82),
-                    (int) Math.round(base.def() * scale * 0.82),
+                    Math.round(base.hp() * scale * (boss ? 1.25 : 1.0)),
+                    Math.round(base.atk() * scale * 0.82),
+                    Math.round(base.def() * scale * 0.82),
                     base.spd(),
                     base.critRate(),
                     base.combatPower()
             );
-            units.add(new CombatUnit("E_" + slotOrder[i], false, slotOrder[i], t, lv, boss, tuned));
+            units.add(new CombatUnit("E_" + gridCell, false, gridCell, t, lv, eqTier, boss, tuned));
         }
         return units;
     }
 
-    private int estimateEnemyGroupPower(List<CombatUnit> units) {
+    private long estimateEnemyGroupPower(List<CombatUnit> units) {
         long total = 0L;
         for (CombatUnit u : units) {
             total += statCalc.computeCombatPower(u.getMaxHp(), u.getBaseAtk(), u.getBaseDef(), u.getSpd(), u.getCritRate());
         }
-        return (int) Math.min(Integer.MAX_VALUE, total);
+        return Math.min(9_000_000_000_000_000L, total);
     }
 
     private PveOverviewDto.DungeonStatusDto buildDungeonStatus(DungeonType type, int usedToday) {
-        int p1 = estimateEnemyGroupPower(buildDungeonEnemies(1));
-        int p2 = estimateEnemyGroupPower(buildDungeonEnemies(2));
-        int p3 = estimateEnemyGroupPower(buildDungeonEnemies(3));
+        long p1 = estimateEnemyGroupPower(buildDungeonEnemies(1));
+        long p2 = estimateEnemyGroupPower(buildDungeonEnemies(2));
+        long p3 = estimateEnemyGroupPower(buildDungeonEnemies(3));
 
         List<PveOverviewDto.DungeonTierInfo> tiers = switch (type) {
             case GOLD -> List.of(

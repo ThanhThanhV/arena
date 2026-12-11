@@ -33,7 +33,7 @@ public class CombatTeamBuilderService {
             List<CombatUnit> units,
             FactionAuraDto aura,
             CombatEngineService.ArtifactCombatSpec artifactSpec,
-            int totalPower
+            long totalPower
     ) {
     }
 
@@ -123,7 +123,7 @@ public class CombatTeamBuilderService {
         List<Deployed> deployed = new ArrayList<>();
         List<Faction> factions = new ArrayList<>();
 
-        for (int i = 0; i < Math.min(6, slotHeroIds.size()); i++) {
+        for (int i = 0; i < Math.min(FormationPattern.MAX_TEAM_SIZE, slotHeroIds.size()); i++) {
             Long heroId = slotHeroIds.get(i);
             if (heroId != null && heroId > 0) {
                 HeroInstance h = heroMap.get(heroId);
@@ -140,15 +140,16 @@ public class CombatTeamBuilderService {
 
         FactionAuraDto aura = statCalc.computeFactionAura(factions);
         List<CombatUnit> units = new ArrayList<>();
-        int totalPower = 0;
+        long totalPower = 0L;
         for (Deployed d : deployed) {
+            int gridCell = profile.getFormationPattern().getGridCellForSlot(d.slotIndex());
             List<EquipmentInstance> gear = eqByHero.getOrDefault(d.hero().getId(), List.of());
             HeroStatsDto effective = computeFullUnitStats(
                     d.tpl(), d.hero(), gear, techLevels, artifactSpec,
-                    d.slotIndex(), profile.getFormationPattern(), aura
+                    gridCell, profile.getFormationPattern(), aura
             );
             totalPower += effective.combatPower();
-            units.add(new CombatUnit("P_" + d.slotIndex(), true, d.slotIndex(), d.tpl(), d.hero().getLevel(), false, effective));
+            units.add(new CombatUnit("P_" + gridCell, true, gridCell, d.tpl(), d.hero().getLevel(), d.hero().getTier(), false, effective));
         }
         return new TeamBuild(units, aura, artifactSpec, totalPower);
     }
@@ -162,12 +163,12 @@ public class CombatTeamBuilderService {
                 .filter(h -> catalog.getHero(h.getTemplateCode()).faction() == faction)
                 .sorted(Comparator
                         .comparing((HeroInstance h) -> catalog.getHero(h.getTemplateCode()).role() == HeroRole.TANK ? 0 : 1)
-                        .thenComparing(Comparator.comparingInt((HeroInstance h) -> {
+                        .thenComparing(Comparator.comparingLong((HeroInstance h) -> {
                             HeroTemplate t = catalog.getHero(h.getTemplateCode());
                             HeroStatsDto base = statCalc.computeHeroStatsWithEquipment(t, h, eqByHero.getOrDefault(h.getId(), List.of()));
                             return statCalc.applyGuildTech(base, t.role(), techLevels.getOrDefault(t.role(), 0)).combatPower();
                         }).reversed()))
-                .limit(6)
+                .limit(FormationPattern.MAX_TEAM_SIZE)
                 .toList();
 
         if (matching.isEmpty()) {
@@ -177,16 +178,17 @@ public class CombatTeamBuilderService {
         List<Faction> factions = matching.stream().map(h -> faction).toList();
         FactionAuraDto aura = statCalc.computeFactionAura(factions);
         List<CombatUnit> units = new ArrayList<>();
-        int totalPower = 0;
+        long totalPower = 0L;
         for (int i = 0; i < matching.size(); i++) {
             HeroInstance h = matching.get(i);
             HeroTemplate t = catalog.getHero(h.getTemplateCode());
+            int gridCell = profile.getFormationPattern().getGridCellForSlot(i);
             List<EquipmentInstance> gear = eqByHero.getOrDefault(h.getId(), List.of());
             HeroStatsDto effective = computeFullUnitStats(
-                    t, h, gear, techLevels, artifactSpec, i, FormationPattern.BALANCED, aura
+                    t, h, gear, techLevels, artifactSpec, gridCell, profile.getFormationPattern(), aura
             );
             totalPower += effective.combatPower();
-            units.add(new CombatUnit("P_" + i, true, i, t, h.getLevel(), false, effective));
+            units.add(new CombatUnit("P_" + gridCell, true, gridCell, t, h.getLevel(), h.getTier(), false, effective));
         }
         return new TeamBuild(units, aura, artifactSpec, totalPower);
     }

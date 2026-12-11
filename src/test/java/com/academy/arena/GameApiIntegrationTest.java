@@ -40,7 +40,8 @@ class GameApiIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.profile.username").value("Học Viên #01"))
                 .andExpect(jsonPath("$.heroes", hasSize(greaterThanOrEqualTo(4))))
-                .andExpect(jsonPath("$.formationSlots", hasSize(6)))
+                .andExpect(jsonPath("$.formationSlots", hasSize(5)))
+                .andExpect(jsonPath("$.formationPatterns", hasSize(6)))
                 .andExpect(jsonPath("$.stages", hasSize(15)))
                 .andExpect(jsonPath("$.equipments", hasSize(greaterThanOrEqualTo(6))))
                 .andExpect(jsonPath("$.artifacts", hasSize(3)))
@@ -98,17 +99,16 @@ class GameApiIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.level").value(2));
 
-        // 7. Update formation (keep only firstHeroId deployed so others can be dismantled)
+        // 7. Update formation (5-slot 3x3 geometric ARROW 1-2-2 formation with only firstHeroId deployed)
         String formationBody = """
                 {
-                  "pattern": "ASSAULT",
+                  "pattern": "ARROW",
                   "slots": [
                     {"slotIndex": 0, "heroInstanceId": %d},
                     {"slotIndex": 1, "heroInstanceId": null},
                     {"slotIndex": 2, "heroInstanceId": null},
                     {"slotIndex": 3, "heroInstanceId": null},
-                    {"slotIndex": 4, "heroInstanceId": null},
-                    {"slotIndex": 5, "heroInstanceId": null}
+                    {"slotIndex": 4, "heroInstanceId": null}
                   ]
                 }
                 """.formatted(firstHeroId);
@@ -118,7 +118,8 @@ class GameApiIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(formationBody))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.profile.formationPattern").value("ASSAULT"))
+                .andExpect(jsonPath("$.profile.formationPattern").value("ARROW"))
+                .andExpect(jsonPath("$.formationSlots[0].gridCell").value(1))
                 .andReturn();
 
         JsonNode afterFormJson = objectMapper.readTree(formRes.getResponse().getContentAsString());
@@ -151,5 +152,46 @@ class GameApiIntegrationTest {
                         .content("{invalid-json"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message", not(emptyString())));
+    }
+
+    @Test
+    void heroCodexReturnsAll16HeroesAndClaimsFirstTimeGemRewards() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        MvcResult stateRes = mockMvc.perform(get("/api/state").session(session))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.codex", hasSize(16)))
+                .andReturn();
+
+        JsonNode root = objectMapper.readTree(stateRes.getResponse().getContentAsString());
+        long gemsBefore = root.get("profile").get("gems").asLong();
+        String claimableCode = null;
+        long expectedReward = 0L;
+        String unownedCode = null;
+        for (JsonNode c : root.get("codex")) {
+            if (c.get("canClaimReward").asBoolean() && claimableCode == null) {
+                claimableCode = c.get("templateCode").asText();
+                expectedReward = c.get("rewardGems").asLong();
+            }
+            if (!c.get("owned").asBoolean() && unownedCode == null) {
+                unownedCode = c.get("templateCode").asText();
+            }
+        }
+        org.junit.jupiter.api.Assertions.assertNotNull(claimableCode, "Starter profile must have claimable codex entry");
+        org.junit.jupiter.api.Assertions.assertNotNull(unownedCode, "Starter profile must have unowned codex entries");
+
+        // Claim first-time reward for owned hero
+        mockMvc.perform(post("/api/codex/claim/" + claimableCode).session(session).with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.templateCode").value(claimableCode))
+                .andExpect(jsonPath("$.gemsGained").value(expectedReward))
+                .andExpect(jsonPath("$.totalGems").value(gemsBefore + expectedReward));
+
+        // Duplicate claim must be rejected (IllegalStateException -> 409 Conflict)
+        mockMvc.perform(post("/api/codex/claim/" + claimableCode).session(session).with(csrf()))
+                .andExpect(status().isConflict());
+
+        // Claiming unowned hero must be rejected (IllegalStateException -> 409 Conflict)
+        mockMvc.perform(post("/api/codex/claim/" + unownedCode).session(session).with(csrf()))
+                .andExpect(status().isConflict());
     }
 }

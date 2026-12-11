@@ -11,16 +11,43 @@ public record BattleEventDto(
         String actorUnitId,
         String targetUnitId,
         String skillName,
-        int amount,
-        int shieldAfter,
-        int targetHpAfter,
-        int actorRageAfter,
-        int targetRageAfter,
+        long amount,
+        long shieldAfter,
+        long targetHpAfter,
+        int actorSkill1Cd,
+        int actorSkill2Cd,
         boolean crit,
         boolean factionCounter,
         StatusEffectType appliedStatus,
         List<StatusEffectType> targetStatuses,
         List<StatusEffectType> actorStatuses,
-        String message
+        String message,
+        List<Long> hitDamages
 ) {
+    public BattleEventDto {
+        hitDamages = hitDamages == null ? List.of() : List.copyOf(hitDamages);
+    }
+
+    public BattleEventDto(
+            int round,
+            BattleEventType type,
+            String actorUnitId,
+            String targetUnitId,
+            String skillName,
+            long amount,
+            long shieldAfter,
+            long targetHpAfter,
+            int actorSkill1Cd,
+            int actorSkill2Cd,
+            boolean crit,
+            boolean factionCounter,
+            StatusEffectType appliedStatus,
+            List<StatusEffectType> targetStatuses,
+            List<StatusEffectType> actorStatuses,
+            String message
+    ) {
+        this(round, type, actorUnitId, targetUnitId, skillName, amount, shieldAfter, targetHpAfter,
+                actorSkill1Cd, actorSkill2Cd, crit, factionCounter, appliedStatus, targetStatuses, actorStatuses,
+                message, List.of());
+    }
 }

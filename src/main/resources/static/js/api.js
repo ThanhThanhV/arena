@@ -49,6 +49,7 @@ export const GameApi = {
     },
     dismantleHero: (id) => requestJson(`/api/heroes/${id}/dismantle`, { method: 'POST' }),
     buyShards: (id) => requestJson(`/api/heroes/${id}/buy-shards`, { method: 'POST' }),
+    claimCodexReward: (templateCode) => requestJson(`/api/codex/claim/${encodeURIComponent(templateCode)}`, { method: 'POST' }),
     equipGear: (equipmentId, heroId) => requestJson(`/api/equipment/${equipmentId}/equip?heroId=${heroId}`, { method: 'POST' }),
     unequipGear: (equipmentId) => requestJson(`/api/equipment/${equipmentId}/unequip`, { method: 'POST' }),
     enhanceGear: (equipmentId, times = 1) => requestJson(`/api/equipment/${equipmentId}/enhance?times=${times}`, { method: 'POST' }),

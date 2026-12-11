@@ -8,12 +8,20 @@ const state = {
     heroSubTab: 'heroes',
     pveSubTab: 'campaign',
     shopTab: 'general',
+    inventoryTab: 'items',
+    selectedEquipId: null,
+    selectedInvItemCode: null,
     heroFactionFilter: 'ALL',
+    codexFactionFilter: 'ALL',
     equipSlotFilter: 'ALL',
     selectedHeroId: null,
+    selectedCodexCode: null,
+    heroModalTab: 'stats',
+    codexModalTab: 'stats',
+    codexStatMode: 'max',
     pickerSlotType: null,
     draftPattern: 'BALANCED',
-    draftSlots: new Array(6).fill(null),
+    draftSlots: new Array(5).fill(null),
     formationDirty: false,
     actionBusy: false,
     selectedSlotIndex: 0,
@@ -25,7 +33,7 @@ const state = {
     shopData: null,
     pvpTab: 'opponents',
     pvpData: null,
-    pvpDefenseDraft: new Array(6).fill(null),
+    pvpDefenseDraft: new Array(5).fill(null),
     guildTab: 'hall',
     guildData: null,
     authStatus: null,
@@ -40,9 +48,29 @@ const state = {
 
 const assetLoader = new AssetLoader();
 let battleRenderer = null;
+let heroPreviewRenderer = null;
+
+function closeHeroModal() {
+    state.selectedHeroId = null;
+    state.selectedCodexCode = null;
+    state.pickerSlotType = null;
+    heroPreviewRenderer?.stop();
+    heroPreviewRenderer = null;
+    document.getElementById('heroModal').style.display = 'none';
+}
 
 function fmtNum(n) {
     return Number(n || 0).toLocaleString('vi-VN');
+}
+
+function fmtCompact(n) {
+    const val = Number(n || 0);
+    const abs = Math.abs(val);
+    if (abs >= 1e12) return `${(val / 1e12).toFixed(2).replace(/\.?0+$/, '')}T`;
+    if (abs >= 1e9) return `${(val / 1e9).toFixed(2).replace(/\.?0+$/, '')}B`;
+    if (abs >= 1e6) return `${(val / 1e6).toFixed(2).replace(/\.?0+$/, '')}M`;
+    if (abs >= 100_000) return `${(val / 1e3).toFixed(1).replace(/\.0$/, '')}K`;
+    return fmtNum(val);
 }
 
 function escapeHtml(value) {
@@ -111,10 +139,14 @@ async function refreshState() {
     state.afkLoadedAt = Date.now();
     if (!state.formationDirty) {
         state.draftPattern = state.data.profile.formationPattern;
-        state.draftSlots = state.data.formationSlots.map(s => s.heroInstanceId);
+        const rawSlots = state.data.formationSlots || [];
+        state.draftSlots = Array.from({ length: 5 }, (_, i) => rawSlots.find(s => s.slotIndex === i)?.heroInstanceId ?? null);
     } else {
         const validIds = new Set(state.data.heroes.map(h => h.id));
-        state.draftSlots = state.draftSlots.map(id => (id && validIds.has(id) ? id : null));
+        state.draftSlots = Array.from({ length: 5 }, (_, i) => {
+            const id = state.draftSlots[i];
+            return id && validIds.has(id) ? id : null;
+        });
     }
     renderAll();
 }
@@ -124,33 +156,115 @@ function renderAll() {
     renderHeader();
     renderLobby();
     renderHeroes();
-    renderEquipments();
+    renderCodex();
     renderArtifacts();
     renderFormation();
     renderSummon();
     renderStages();
+    if (document.getElementById('inventoryModal')?.style.display === 'flex' && state.inventoryData) {
+        renderInventoryModal();
+    }
     if (state.selectedHeroId) {
         const h = findHero(state.selectedHeroId);
         if (h) {
             renderHeroModal(h);
         } else {
-            state.selectedHeroId = null;
-            document.getElementById('heroModal').style.display = 'none';
+            closeHeroModal();
+        }
+    } else if (state.selectedCodexCode) {
+        const entry = (state.data.codex || []).find(c => c.templateCode === state.selectedCodexCode);
+        if (entry) {
+            renderCodexModal(entry);
+        } else {
+            closeHeroModal();
         }
     }
+    updateNotificationBadges();
+}
+
+function updateNotificationBadges() {
+    const setVisible = (id, show) => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = show ? '' : 'none';
+    };
+
+    const tickets = Number(state.data?.profile?.summonTickets || 0);
+    setVisible('badgeNavSummon', tickets >= 1);
+
+    const hasStarUpReady = Boolean(state.data?.heroes?.some(h => (h.shards || 0) >= 50));
+    const hasCodexClaimable = Boolean(state.data?.codex?.some(c => c.canClaimReward));
+    setVisible('badgeCodexTab', hasCodexClaimable);
+    setVisible('badgeNavHeroes', hasStarUpReady || hasCodexClaimable);
+
+    const q = state.questData;
+    const questBadge = document.getElementById('badgeQuests');
+    if (questBadge) {
+        const claimable = q
+            ? [...(q.daily || []), ...(q.weekly || []), ...(q.achievements || [])]
+                .filter(i => i.completed && !i.claimed).length
+            : 0;
+        if (claimable > 0) {
+            questBadge.textContent = claimable > 9 ? '9+' : String(claimable);
+            questBadge.style.display = 'inline-flex';
+        } else {
+            questBadge.style.display = 'none';
+        }
+    }
+
+    const w = state.welfareData;
+    const welfareReady = Boolean(w && (
+        (w.canCheckInToday && (w.loginDaysClaimed || 0) < 7)
+        || (w.vipTiers || []).some(t => t.unlocked && !t.giftClaimed)
+    ));
+    setVisible('badgeWelfare', welfareReady);
+
+    const pvpReady = Boolean(state.pvpData && !state.pvpData.dailyRewardClaimed);
+    setVisible('badgePvp', pvpReady);
+
+    const guildReady = Boolean(
+        state.guildData && state.guildData.inGuild && state.guildData.memberStatus
+        && !state.guildData.memberStatus.checkedInToday
+    );
+    setVisible('badgeGuild', guildReady);
+}
+
+async function refreshNotificationBadges() {
+    const tasks = [
+        GameApi.getQuestsOverview().then(res => { state.questData = res; }),
+        GameApi.getWelfareOverview().then(res => { state.welfareData = res; })
+    ];
+    if (state.authStatus?.authenticated) {
+        tasks.push(GameApi.getArenaOverview().then(res => { state.pvpData = res; }));
+        tasks.push(GameApi.getGuildOverview().then(res => { state.guildData = res; }));
+    }
+    await Promise.allSettled(tasks);
+    updateNotificationBadges();
 }
 
 function renderHeader() {
     const p = state.data.profile;
     document.getElementById('playerName').textContent = p.username;
     document.getElementById('playerLevelBadge').textContent = `Lv.${p.playerLevel}`;
-    document.getElementById('totalPowerText').textContent = fmtNum(state.data.totalTeamPower);
-    document.getElementById('resGold').textContent = fmtNum(p.gold);
-    document.getElementById('resExp').textContent = fmtNum(p.heroExp);
-    document.getElementById('resStones').textContent = fmtNum(p.breakthroughStones);
-    document.getElementById('resGems').textContent = fmtNum(p.gems);
-    document.getElementById('resTickets').textContent = fmtNum(p.summonTickets);
-    document.getElementById('soulCoinsText').textContent = fmtNum(p.soulCoins);
+    const powerEl = document.getElementById('totalPowerText');
+    powerEl.textContent = fmtCompact(state.data.totalTeamPower);
+    powerEl.title = fmtNum(state.data.totalTeamPower);
+
+    const setRes = (id, label, val) => {
+        const el = document.getElementById(id);
+        el.textContent = fmtCompact(val);
+        if (el.parentElement) {
+            el.parentElement.title = `${label}: ${fmtNum(val)}`;
+        }
+    };
+    setRes('resGold', 'Vàng', p.gold);
+    setRes('resExp', 'EXP Tướng', p.heroExp);
+    setRes('resStones', 'Đá Tiến Bậc', p.breakthroughStones);
+    setRes('resGems', 'Kim Cương', p.gems);
+    setRes('resTickets', 'Vé Chiêu Mộ', p.summonTickets);
+
+    const soulEl = document.getElementById('soulCoinsText');
+    soulEl.textContent = fmtCompact(p.soulCoins);
+    soulEl.title = `Xu Linh Hồn: ${fmtNum(p.soulCoins)}`;
     document.getElementById('topVipLevel').textContent = String(p.vipLevel ?? 0);
     const accLabel = state.authStatus?.authenticated ? state.authStatus.username : 'Khách';
     document.getElementById('topAccountLabel').textContent = accLabel;
@@ -162,13 +276,54 @@ function renderLobby() {
     const nextStageNum = Math.min(state.data.stages.length, p.highestClearedStage + 1);
     const stage = state.data.stages.find(s => s.stageNumber === nextStageNum) || state.data.stages[0];
 
+    const banner = document.getElementById('lobbyHeroBanner');
+    if (banner && stage.backgroundKey) {
+        banner.style.backgroundImage = `linear-gradient(180deg, rgba(9, 13, 27, 0.42) 0%, rgba(17, 24, 48, 0.25) 45%, rgba(7, 11, 23, 0.92) 100%), url('/assets/backgrounds/${stage.backgroundKey}.jpg')`;
+    }
+
     document.getElementById('lobbyStageTitle').textContent = stage.title;
-    document.getElementById('lobbyStageSub').textContent = `Lực chiến đề nghị: ${fmtNum(stage.recommendedPower)} • Sản lượng AFK: ${fmtNum(Math.round(afk.goldPerMin))} Vàng/phút`;
-    document.getElementById('afkRateText').textContent = `Tốc độ ải ${afk.currentAfkStageCode}: ${fmtNum(Math.round(afk.goldPerMin))} Vàng/phút • ${fmtNum(Math.round(afk.expPerMin))} EXP/phút`;
+    document.getElementById('lobbyStageSub').textContent = `Đề nghị: ${fmtCompact(stage.recommendedPower)} • AFK: ${fmtNum(Math.round(afk.goldPerMin))} 🪙/p`;
+    document.getElementById('afkRateText').textContent = `Ải ${afk.currentAfkStageCode}: ${fmtNum(Math.round(afk.goldPerMin))} Vàng/p • ${fmtNum(Math.round(afk.expPerMin))} EXP/p`;
     document.getElementById('quickBattleRemain').textContent = Math.max(0, p.quickBattleMaxDaily - p.quickBattleUsedToday);
 
     const aura = state.data.activeAura;
-    document.getElementById('lobbyAuraBanner').innerHTML = `<strong>${aura.name}:</strong> ${aura.description}`;
+    const auraEl = document.getElementById('lobbyAuraBanner');
+    auraEl.innerHTML = `✨ <strong>${escapeHtml(aura.name)}</strong>`;
+    auraEl.title = `${aura.name}: ${aura.description}`;
+
+    // Center Showcase Hero (strongest deployed hero, fallback to strongest hero)
+    const deployedHeroes = (state.data.formationSlots || [])
+        .map(s => s.heroInstanceId ? findHero(s.heroInstanceId) : null)
+        .filter(Boolean);
+    const showcaseCandidates = deployedHeroes.length > 0 ? deployedHeroes : (state.data.heroes || []);
+    const leadHero = showcaseCandidates.slice().sort((a, b) => (b.stats?.combatPower || 0) - (a.stats?.combatPower || 0))[0] || null;
+    const showcaseEl = document.getElementById('lobbyShowcaseHero');
+    if (showcaseEl) {
+        if (leadHero) {
+            const fc = leadHero.factionColor || '#38bdf8';
+            showcaseEl.innerHTML = `
+                <div class="showcase-pedestal" style="border-color:${fc};box-shadow:0 0 24px ${fc}55;"></div>
+                <img class="showcase-sprite" src="/assets/sprites/${leadHero.assetKey}.png" alt="${escapeHtml(leadHero.name)}"
+                     onerror="this.onerror=null;this.src='/assets/heroes/${leadHero.assetKey}.jpg';this.style.borderRadius='16px';this.style.height='126px';">
+                <div class="showcase-caption" style="border-color:${fc}88;">
+                    <span style="color:${leadHero.rarityColor}">${leadHero.stars}★</span>
+                    <span>${escapeHtml(leadHero.name)}</span>
+                    <span style="color:#facc15;">⚔️${fmtCompact(leadHero.stats.combatPower)}</span>
+                </div>
+            `;
+            showcaseEl.onclick = () => {
+                state.selectedCodexCode = null;
+                state.selectedHeroId = leadHero.id;
+                state.heroModalTab = 'stats';
+                state.pickerSlotType = null;
+                renderHeroModal(leadHero);
+                document.getElementById('heroModal').style.display = 'flex';
+            };
+        } else {
+            showcaseEl.innerHTML = '';
+            showcaseEl.onclick = null;
+        }
+    }
 
     const strip = document.getElementById('lobbySquadStrip');
     strip.innerHTML = '';
@@ -177,13 +332,24 @@ function renderLobby() {
         const div = document.createElement('div');
         div.className = 'mini-slot';
         if (hero) {
+            div.title = `Xem chi tiết ${hero.name}`;
             div.innerHTML = `
-                <div style="display:flex;justify-content:center;margin-bottom:4px;">${heroAvatarHtml(hero, 32)}</div>
-                <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${hero.name}</div>
-                <div style="color:#94a3b8;">Lv.${hero.level}</div>
+                <div style="display:flex;justify-content:center;margin-bottom:2px;">${heroAvatarHtml(hero, 28)}</div>
+                <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(hero.name)}</div>
+                <div style="color:#94a3b8;font-size:9px;">Lv.${hero.level}</div>
             `;
+            div.addEventListener('click', () => {
+                state.selectedCodexCode = null;
+                state.selectedHeroId = hero.id;
+                state.heroModalTab = 'stats';
+                state.pickerSlotType = null;
+                renderHeroModal(hero);
+                document.getElementById('heroModal').style.display = 'flex';
+            });
         } else {
-            div.innerHTML = `<div class="dot" style="background:#334155;color:#94a3b8;width:32px;height:32px;border-radius:10px;">+</div><div style="color:#64748b;">Trống</div>`;
+            div.title = 'Xếp tướng vào đội hình';
+            div.innerHTML = `<div class="dot" style="background:#334155;color:#94a3b8;width:28px;height:28px;border-radius:8px;">+</div><div style="color:#64748b;">Trống</div>`;
+            div.addEventListener('click', () => switchTab('formation'));
         }
         strip.appendChild(div);
     }
@@ -201,16 +367,90 @@ function updateAfkTick() {
     document.getElementById('afkAccruedGold').textContent = fmtNum(Math.round(afk.goldPerMin * mins));
     document.getElementById('afkAccruedExp').textContent = fmtNum(Math.round(afk.expPerMin * mins));
     document.getElementById('afkAccruedStones').textContent = fmtNum(Math.round(afk.stonesPerMin * mins));
+
+    const claimBtn = document.getElementById('btnClaimAfk');
+    if (claimBtn) {
+        claimBtn.classList.toggle('btn-afk-ready', elapsed >= 300);
+    }
 }
 
 function switchHeroSubTab(subTab) {
+    if (subTab === 'equipment') {
+        openInventoryModal('equipment').catch(e => showToast(e.message, true));
+        return;
+    }
     state.heroSubTab = subTab;
     document.querySelectorAll('.subtab-btn[data-herotab]').forEach(b => {
         b.classList.toggle('active', b.dataset.herotab === subTab);
     });
     document.getElementById('subtab-heroes').style.display = subTab === 'heroes' ? 'block' : 'none';
-    document.getElementById('subtab-equipment').style.display = subTab === 'equipment' ? 'block' : 'none';
+    document.getElementById('subtab-codex').style.display = subTab === 'codex' ? 'block' : 'none';
     document.getElementById('subtab-artifacts').style.display = subTab === 'artifacts' ? 'block' : 'none';
+}
+
+function renderCodex() {
+    const all = state.data.codex || [];
+    const ownedCount = all.filter(c => c.owned).length;
+    const progressEl = document.getElementById('codexProgressText');
+    if (progressEl) {
+        progressEl.textContent = `${ownedCount}/${all.length}`;
+    }
+
+    const claimable = all.filter(c => c.canClaimReward);
+    const totalGems = claimable.reduce((sum, c) => sum + (c.rewardGems || 0), 0);
+    const claimAllBtn = document.getElementById('btnClaimAllCodex');
+    if (claimAllBtn) {
+        if (claimable.length > 0) {
+            claimAllBtn.style.display = '';
+            claimAllBtn.textContent = `🎁 Nhận hết (+${fmtNum(totalGems)} 💎)`;
+        } else {
+            claimAllBtn.style.display = 'none';
+        }
+    }
+
+    const filtered = all.filter(c => state.codexFactionFilter === 'ALL' || c.faction === state.codexFactionFilter);
+    const grid = document.getElementById('codexGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+
+    for (const c of filtered) {
+        const artImg = assetLoader.getHeroImage(c.assetKey);
+        const starsDisplay = '★'.repeat(c.baseStars);
+        let statusPill = `<span class="codex-status-pill locked">Chưa sở hữu</span>`;
+        if (c.canClaimReward) {
+            statusPill = `<span class="codex-status-pill claimable">🎁 +${c.rewardGems} 💎</span>`;
+        } else if (c.owned) {
+            statusPill = `<span class="codex-status-pill owned">✓ Đã mở</span>`;
+        }
+
+        const card = document.createElement('div');
+        card.className = `hero-card${c.owned ? '' : ' codex-unowned'}`;
+        card.style.borderColor = c.owned ? c.rarityColor : 'rgba(148, 163, 184, 0.28)';
+        card.innerHTML = `
+            <div class="hero-card-art">
+                <span class="hero-lv-badge">${c.roleIcon} ${c.roleName}</span>
+                <span class="hero-rarity-badge" style="color:${c.rarityColor}">${c.rarity}</span>
+                ${c.canClaimReward ? '<span class="hero-card-ready-dot" title="Nhận thưởng Kim Cương Đồ Giám"></span>' : ''}
+                ${artImg
+                    ? `<img src="${artImg.src}" alt="${escapeHtml(c.name)}">`
+                    : `<div style="width:100%;height:100%;display:grid;place-items:center;font-weight:900;font-size:24px;background:linear-gradient(135deg,${c.primaryColor},${c.accentColor});">${escapeHtml(c.name.slice(0, 2).toUpperCase())}</div>`}
+                <div class="hero-card-stars">${starsDisplay}</div>
+            </div>
+            <div class="hero-card-body">
+                <div class="hero-card-name">${escapeHtml(c.name)}</div>
+                <div class="hero-card-meta">${c.factionName} • Max ${fmtCompact(c.maxStats.combatPower)}</div>
+                ${statusPill}
+            </div>
+        `;
+        card.addEventListener('click', () => {
+            state.selectedHeroId = null;
+            state.selectedCodexCode = c.templateCode;
+            state.codexModalTab = 'stats';
+            renderCodexModal(c);
+            document.getElementById('heroModal').style.display = 'flex';
+        });
+        grid.appendChild(card);
+    }
 }
 
 function renderHeroes() {
@@ -222,89 +462,36 @@ function renderHeroes() {
     const grid = document.getElementById('heroGrid');
     grid.innerHTML = '';
     for (const h of heroes) {
+        const artImg = assetLoader.getHeroImage(h.assetKey);
+        const starsDisplay = h.stars <= 5 ? '★'.repeat(h.stars) : `★×${h.stars}`;
+        const canUpgradeNotice = h.canStarUpByShards || h.canBreakthrough;
         const card = document.createElement('div');
         card.className = 'hero-card';
         card.style.borderColor = h.rarityColor;
         card.innerHTML = `
-            <span class="hero-lv-badge">Lv.${h.level}</span>
-            <span class="hero-rarity-badge" style="color:${h.rarityColor}">${h.stars}★ ${h.rarity}</span>
-            ${heroAvatarHtml(h, 54)}
-            <div class="hero-card-name">${h.name}</div>
-            <div class="hero-card-meta">${h.roleIcon} ${h.factionName}${h.equippedItems.length > 0 ? ` • ⚔️${h.equippedItems.length}` : ''}</div>
-            <div class="hero-card-power">⚔️ ${fmtNum(h.stats.combatPower)}</div>
+            <div class="hero-card-art">
+                <span class="hero-lv-badge">Lv.${h.level}</span>
+                <span class="hero-rarity-badge" style="color:${h.rarityColor}">${h.rarity}</span>
+                ${canUpgradeNotice ? '<span class="hero-card-ready-dot" title="Có thể tăng sao hoặc đột phá"></span>' : ''}
+                ${artImg
+                    ? `<img src="${artImg.src}" alt="${escapeHtml(h.name)}">`
+                    : `<div style="width:100%;height:100%;display:grid;place-items:center;font-weight:900;font-size:24px;background:linear-gradient(135deg,${h.primaryColor},${h.accentColor});">${escapeHtml(h.name.slice(0, 2).toUpperCase())}</div>`}
+                <div class="hero-card-stars">${starsDisplay}</div>
+            </div>
+            <div class="hero-card-body">
+                <div class="hero-card-name">${escapeHtml(h.name)}</div>
+                <div class="hero-card-meta">${h.roleIcon} ${h.factionName}${h.deployedInFormation ? ' • ⚔️' : ''}</div>
+                <div class="hero-card-power" title="Lực chiến: ${fmtNum(h.stats.combatPower)}">⚔️ ${fmtCompact(h.stats.combatPower)}</div>
+            </div>
         `;
         card.addEventListener('click', () => {
+            state.selectedCodexCode = null;
             state.selectedHeroId = h.id;
+            state.heroModalTab = 'stats';
             state.pickerSlotType = null;
             renderHeroModal(h);
             document.getElementById('heroModal').style.display = 'flex';
         });
-        grid.appendChild(card);
-    }
-}
-
-function renderEquipments() {
-    const all = state.data.equipments || [];
-    document.getElementById('equipCountText').textContent = all.length;
-
-    const items = all.filter(eq => state.equipSlotFilter === 'ALL' || eq.slotType === state.equipSlotFilter);
-    const grid = document.getElementById('equipmentGrid');
-    grid.innerHTML = '';
-
-    if (items.length === 0) {
-        grid.innerHTML = '<div class="card" style="text-align:center;color:#94a3b8;font-size:12px;">Chưa có trang bị thuộc loại này. Hãy vượt ải để nhặt thêm!</div>';
-        return;
-    }
-
-    for (const eq of items) {
-        const owner = eq.equippedHeroId ? findHero(eq.equippedHeroId) : null;
-        const card = document.createElement('div');
-        card.className = 'equip-card';
-        card.style.borderLeftColor = eq.gradeColor;
-
-        const heroOpts = state.data.heroes
-            .map(h => `<option value="${h.id}" ${eq.equippedHeroId === h.id ? 'selected' : ''}>${h.name} (${h.factionName})</option>`)
-            .join('');
-
-        card.innerHTML = `
-            <div class="equip-head">
-                <div>
-                    <strong style="color:${eq.gradeColor};font-size:13px;">${eq.slotIcon} ${eq.slotName} [${eq.gradeName}] +${eq.enhanceLevel}/${eq.maxEnhanceLevel}</strong>
-                    <div style="font-size:11px;color:#cbd5e1;">${eq.setName} • ${formatEqStats(eq)}</div>
-                </div>
-                <span style="font-size:11px;color:${owner ? '#4ade80' : '#94a3b8'};">
-                    ${owner ? `Đang mặc: ${owner.name}` : 'Chưa mặc'}
-                </span>
-            </div>
-            <div class="equip-actions">
-                <button class="btn btn-primary btn-xs btn-enh1" ${eq.enhanceLevel >= eq.maxEnhanceLevel ? 'disabled' : ''}>
-                    +1 (${fmtNum(eq.enhanceGoldCost)}🪙)
-                </button>
-                <button class="btn btn-secondary btn-xs btn-enh5" ${eq.enhanceLevel >= eq.maxEnhanceLevel ? 'disabled' : ''}>+5</button>
-                <button class="btn btn-gold btn-xs btn-forge" ${eq.canForge ? '' : 'disabled'}>
-                    🔨 Rèn (${eq.forgeGoldCost > 0 ? fmtNum(eq.forgeGoldCost) + '🪙' : 'Max'})
-                </button>
-                ${owner ? `<button class="btn btn-secondary btn-xs btn-unequip">Tháo</button>` : ''}
-                <select class="fodder-select eq-hero-pick" style="width:auto;padding:3px 6px;font-size:11px;">
-                    <option value="">-- Mặc cho tướng --</option>
-                    ${heroOpts}
-                </select>
-            </div>
-        `;
-
-        card.querySelector('.btn-enh1').onclick = () => runAction(() => GameApi.enhanceGear(eq.id, 1), 'Đã cường hóa +1!');
-        card.querySelector('.btn-enh5').onclick = () => runAction(() => GameApi.enhanceGear(eq.id, 5), 'Đã cường hóa nhanh!');
-        card.querySelector('.btn-forge').onclick = () => runAction(() => GameApi.forgeGear(eq.id), 'Rèn nâng phẩm chất thành công!');
-        const unBtn = card.querySelector('.btn-unequip');
-        if (unBtn) {
-            unBtn.onclick = () => runAction(() => GameApi.unequipGear(eq.id), 'Đã tháo trang bị!');
-        }
-        card.querySelector('.eq-hero-pick').onchange = (ev) => {
-            const hid = ev.target.value;
-            if (hid) {
-                runAction(() => GameApi.equipGear(eq.id, Number(hid)), 'Đã trang bị cho tướng!');
-            }
-        };
         grid.appendChild(card);
     }
 }
@@ -349,6 +536,195 @@ function renderArtifacts() {
     }
 }
 
+const SKILL_TARGET_LABELS = {
+    FRONT_SINGLE: 'Đơn Mục Tiêu Hàng Trước',
+    BACK_SINGLE: 'Đơn Mục Tiêu Hàng Sau',
+    FRONT_ROW: 'Toàn Bộ Hàng Trước',
+    BACK_ROW: 'Toàn Bộ Hàng Sau',
+    FRONT_AND_MID: 'Hàng Trước & Giữa',
+    MID_AND_BACK: 'Hàng Giữa & Sau',
+    LANE_PIERCE: 'Xuyên 1 Hàng Dọc',
+    HIGHEST_ATK_ENEMY: 'Chủ Lực Công Cao Nhất',
+    RANDOM_2: '2 Mục Tiêu Ngẫu Nhiên',
+    RANDOM_3: '3 Mục Tiêu Ngẫu Nhiên',
+    ALL_ENEMIES: 'Toàn Bộ Đội Địch',
+    LOWEST_HP_ENEMY: 'Địch Ít Máu Nhất',
+    LOWEST_HP_ALLY: 'Đồng Minh Ít Máu Nhất',
+    LOWEST_HP_ALLIES_2: '2 Đồng Minh Ít Máu',
+    HIGHEST_ATK_ALLY: 'Đồng Minh Công Cao Nhất',
+    ALL_ALLIES: 'Toàn Bộ Đồng Minh'
+};
+
+function targetTypeLabel(type) {
+    return SKILL_TARGET_LABELS[type] || type || 'Đơn Mục Tiêu';
+}
+
+function renderHeroSkillsListHtml(h, forceUnlocked = false) {
+    const p1Unlocked = forceUnlocked || h.passiveUnlocked;
+    const p2Unlocked = forceUnlocked || h.passive2Unlocked;
+    return `
+        ${h.activeSkill1 ? `
+        <div class="skill-box" style="border-left-color:#38bdf8;">
+            <strong>KN 1 • ${h.activeSkill1.name} <span style="font-size:10px;color:#7dd3fc;">(Chủ động • Lượt 1 • CD ${h.activeSkill1.cooldown})</span></strong>
+            <div style="font-size:10px;color:#38bdf8;margin-top:2px;">🎯 Mục tiêu: ${targetTypeLabel(h.activeSkill1.targetType)}${(h.activeSkill1.hitCount || 1) > 1 ? ` • 💥 ${h.activeSkill1.hitCount} đòn` : ''}</div>
+            <div style="color:#cbd5e1;margin-top:2px;">${h.activeSkill1.description}</div>
+        </div>` : ''}
+        <div class="skill-box ${p1Unlocked ? '' : 'locked'}" style="border-left-color:${p1Unlocked ? '#22c55e' : '#64748b'};">
+            <strong>KN 2 • ${h.passiveName} <span style="font-size:10px;color:${p1Unlocked ? '#4ade80' : '#94a3b8'};">(Bị động 1 • ${forceUnlocked ? 'Mở ở Bậc 2' : (p1Unlocked ? 'Đã mở' : 'Cần Bậc 2')})</span></strong>
+            <div style="color:#cbd5e1;margin-top:2px;">${h.passiveDesc}</div>
+        </div>
+        <div class="skill-box" style="border-left-color:#facc15;">
+            <strong>KN 3 • ${h.ultimateSkill.name} <span style="font-size:10px;color:#fde047;">(Tuyệt Kỹ • Lượt ${h.ultimateSkill.firstCastRound} • CD ${h.ultimateSkill.cooldown})</span></strong>
+            <div style="font-size:10px;color:#facc15;margin-top:2px;">🎯 Mục tiêu: ${targetTypeLabel(h.ultimateSkill.targetType)}${(h.ultimateSkill.hitCount || 1) > 1 ? ` • 💥 ${h.ultimateSkill.hitCount} đòn` : ''}</div>
+            <div style="color:#cbd5e1;margin-top:2px;">${h.ultimateSkill.description}</div>
+        </div>
+        ${h.passive2Name ? `
+        <div class="skill-box ${p2Unlocked ? '' : 'locked'}" style="border-left-color:${p2Unlocked ? '#c084fc' : '#64748b'};">
+            <strong>KN 4 • ${h.passive2Name} <span style="font-size:10px;color:${p2Unlocked ? '#d8b4fe' : '#94a3b8'};">(Bị động 2 • ${forceUnlocked ? 'Mở ở Bậc 2' : (p2Unlocked ? 'Đã mở' : 'Cần Bậc 2')})</span></strong>
+            <div style="color:#cbd5e1;margin-top:2px;">${h.passive2Desc}</div>
+        </div>` : ''}
+        <div style="font-size:11px;color:#94a3b8;padding:4px 6px 2px;">
+            ⚔️ <strong>Đánh thường (${h.normalSkillName}):</strong> Ưu tiên địch hàng trước cùng làn ngang (100% Công) khi cả 2 KN đang hồi chiêu.
+        </div>
+    `;
+}
+
+function getHeroPreviewModes() {
+    return [
+        { key: 'ENTER', label: 'Xuất Trận' },
+        { key: 'IDLE', label: 'Idle' },
+        { key: 'SKILL1', label: 'Kỹ Năng 1' },
+        { key: 'BASIC', label: 'Đánh Thường' },
+        { key: 'ULTIMATE', label: 'Tuyệt Kỹ' },
+        { key: 'HURT', label: 'Trúng Đòn' },
+        { key: 'DEATH', label: 'Hạ Gục' },
+        { key: 'VICTORY', label: 'Thắng' }
+    ];
+}
+
+function bindModalPreviewCanvas(heroLike, activePreviewMode) {
+    const body = document.getElementById('heroModalBody');
+    const previewCanvas = document.getElementById('heroPreviewCanvas');
+    if (previewCanvas) {
+        heroPreviewRenderer = new BattleCanvasRenderer(previewCanvas, assetLoader, {
+            logicalWidth: 440,
+            logicalHeight: 205,
+            previewMode: true
+        });
+        heroPreviewRenderer.playHeroPreview(heroLike, activePreviewMode);
+        body.querySelectorAll('.preview-btn').forEach(btn => {
+            btn.onclick = () => {
+                const mode = btn.dataset.preview || 'IDLE';
+                state.heroPreviewMode = mode;
+                body.querySelectorAll('.preview-btn').forEach(b => b.classList.toggle('active', b === btn));
+                heroPreviewRenderer?.playHeroPreview(heroLike, mode);
+            };
+        });
+    }
+}
+
+function renderCodexModal(c) {
+    const body = document.getElementById('heroModalBody');
+    heroPreviewRenderer?.stop();
+    heroPreviewRenderer = null;
+
+    const modalTab = state.codexModalTab || 'stats';
+    const statMode = state.codexStatMode || 'max';
+    const shownStats = statMode === 'base' ? c.baseStats : c.maxStats;
+    const fc = c.factionColor || '#38bdf8';
+    const previewModes = getHeroPreviewModes();
+    const activePreviewMode = state.heroPreviewMode || 'IDLE';
+    const heroPreviewModel = {
+        ...c,
+        level: statMode === 'base' ? 1 : 100,
+        stats: shownStats
+    };
+
+    const statsTabHtml = `
+        <div class="subtab-bar" style="grid-template-columns:1fr 1fr;margin-bottom:8px;">
+            <button type="button" class="subtab-btn${statMode === 'base' ? ' active' : ''}" data-codexstat="base">Lv.1 • ${c.baseStars}★ (Cơ Bản)</button>
+            <button type="button" class="subtab-btn${statMode === 'max' ? ' active' : ''}" data-codexstat="max">Lv.100 • 10★ (Tối Đa)</button>
+        </div>
+        <div class="detail-stats-grid">
+            <div class="stat-chip"><span>❤️ HP</span><strong>${fmtNum(shownStats.hp)}</strong></div>
+            <div class="stat-chip"><span>⚔️ Công</span><strong>${fmtNum(shownStats.atk)}</strong></div>
+            <div class="stat-chip"><span>🛡️ Thủ</span><strong>${fmtNum(shownStats.def)}</strong></div>
+            <div class="stat-chip"><span>💨 Tốc độ</span><strong>${fmtNum(shownStats.spd)}</strong></div>
+            <div class="stat-chip"><span>💥 Bạo kích</span><strong>${Math.round(shownStats.critRate * 100)}%</strong></div>
+            <div class="stat-chip"><span>⚡ Lực chiến</span><strong style="color:#facc15;">${fmtNum(shownStats.combatPower)}</strong></div>
+        </div>
+        <div class="aura-banner" style="margin-top:8px;">
+            ${c.canClaimReward
+                ? `🎁 Bạn đã sở hữu <strong>${escapeHtml(c.name)}</strong>! Bấm nhận thưởng Đồ Giám <strong>+${c.rewardGems} 💎</strong>.`
+                : (c.owned
+                    ? `✅ Đã mở khóa Đồ Giám & nhận <strong>+${c.rewardGems} 💎</strong>.`
+                    : `🔒 Chưa sở hữu — Chiêu mộ tại Cổng Triệu Hồi để mở khóa & nhận <strong>+${c.rewardGems} 💎</strong>.`)}
+        </div>
+        ${c.canClaimReward ? `<button class="btn btn-gold" id="btnClaimCodexSingle" style="width:100%;">🎁 Nhận Thưởng Đồ Giám (+${c.rewardGems} 💎)</button>` : ''}
+    `;
+
+    const previewTabHtml = `
+        <div class="hero-preview-box" style="margin-bottom:0;">
+            <div class="hero-preview-head">
+                <strong>🎬 Xem Thử Hoạt Ảnh</strong>
+                <small style="color:#94a3b8;">8 trạng thái chuẩn Idle-RPG</small>
+            </div>
+            <canvas id="heroPreviewCanvas" class="hero-preview-canvas" width="440" height="205"></canvas>
+            <div class="preview-btn-row">
+                ${previewModes.map(m => `<button type="button" class="preview-btn${activePreviewMode === m.key ? ' active' : ''}" data-preview="${m.key}">${m.label}</button>`).join('')}
+            </div>
+        </div>
+    `;
+
+    body.innerHTML = `
+        <div class="hero-modal-header" style="background:linear-gradient(135deg, ${fc}26, rgba(15, 23, 42, 0.92));border-color:${fc}55;">
+            ${heroAvatarHtml(c, 64)}
+            <div>
+                <div style="font-size:11px;font-weight:800;color:${c.rarityColor}">${c.rarity} • ${'★'.repeat(c.baseStars)} • Đồ Giám</div>
+                <h3 style="font-size:17px;">${escapeHtml(c.name)} <small style="font-weight:500;color:#94a3b8;">- ${escapeHtml(c.title)}</small></h3>
+                <div style="font-size:11.5px;color:${fc};margin-top:2px;">
+                    ${c.factionName} • ${c.roleIcon} ${c.roleName}
+                </div>
+                <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">
+                    ${c.owned ? '<span style="color:#4ade80;">✅ Đã sở hữu</span>' : '<span style="color:#94a3b8;">🔒 Chưa sở hữu</span>'} • Thưởng: <strong style="color:#38bdf8;">+${c.rewardGems} 💎</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="subtab-bar hero-modal-tabs">
+            <button type="button" class="subtab-btn${modalTab === 'stats' ? ' active' : ''}" data-codexmodaltab="stats">📊 Chỉ Số</button>
+            <button type="button" class="subtab-btn${modalTab === 'skills' ? ' active' : ''}" data-codexmodaltab="skills">⚡ Kỹ Năng (4)</button>
+            <button type="button" class="subtab-btn${modalTab === 'preview' ? ' active' : ''}" data-codexmodaltab="preview">🎬 Hoạt Ảnh</button>
+        </div>
+
+        ${modalTab === 'stats' ? statsTabHtml : (modalTab === 'skills' ? renderHeroSkillsListHtml(c, true) : previewTabHtml)}
+    `;
+
+    body.querySelectorAll('.subtab-btn[data-codexmodaltab]').forEach(btn => {
+        btn.onclick = () => {
+            state.codexModalTab = btn.dataset.codexmodaltab || 'stats';
+            renderCodexModal(c);
+        };
+    });
+    body.querySelectorAll('.subtab-btn[data-codexstat]').forEach(btn => {
+        btn.onclick = () => {
+            state.codexStatMode = btn.dataset.codexstat || 'max';
+            renderCodexModal(c);
+        };
+    });
+    const claimBtn = document.getElementById('btnClaimCodexSingle');
+    if (claimBtn) {
+        claimBtn.onclick = () => withActionLock(async () => {
+            try {
+                const res = await GameApi.claimCodexReward(c.templateCode);
+                showToast(`Đồ Giám ${res.heroName}: +${fmtNum(res.gemsGained)} 💎!`);
+                await refreshState();
+            } catch (e) { showToast(e.message, true); }
+        });
+    }
+    bindModalPreviewCanvas(heroPreviewModel, activePreviewMode);
+}
+
 function renderHeroModal(h) {
     const body = document.getElementById('heroModalBody');
     const stars = '★'.repeat(h.stars);
@@ -383,30 +759,6 @@ function renderHeroModal(h) {
         `<span class="set-chip">${b.setName} (${b.equippedCount} món): ${b.twoPieceDesc}${b.fourPieceActive ? ' + ' + b.fourPieceDesc : ''}</span>`
     ).join('');
 
-    let gearPickerHtml = '';
-    if (state.pickerSlotType) {
-        const candidates = (state.data.equipments || []).filter(eq =>
-            eq.slotType === state.pickerSlotType && eq.equippedHeroId !== h.id
-        );
-        const currentInSlot = (h.equippedItems || []).find(eq => eq.slotType === state.pickerSlotType);
-        gearPickerHtml = `
-            <div style="background:rgba(15,23,42,0.85);border:1px solid #38bdf8;border-radius:10px;padding:8px;margin-bottom:8px;">
-                <div class="row-between" style="margin-bottom:6px;">
-                    <strong style="font-size:11px;color:#38bdf8;">Chọn trang bị cho ô ${state.pickerSlotType}</strong>
-                    ${currentInSlot ? `<button class="btn btn-danger btn-xs" id="btnModalUnequipSlot">Tháo món đang mặc</button>` : ''}
-                </div>
-                ${candidates.length === 0 ? '<div style="font-size:11px;color:#94a3b8;">Không có món khác cùng loại.</div>' :
-                    candidates.map(c => `
-                        <div class="row-between" style="padding:4px 0;border-top:1px solid rgba(148,163,184,0.1);font-size:11px;">
-                            <span><strong style="color:${c.gradeColor}">[${c.gradeName}] +${c.enhanceLevel}</strong> ${c.setName} (${formatEqStats(c)})</span>
-                            <button class="btn btn-primary btn-xs btn-pick-gear" data-eqid="${c.id}">Mặc</button>
-                        </div>
-                    `).join('')
-                }
-            </div>
-        `;
-    }
-
     const fodderHeroes = state.data.heroes.filter(other =>
         other.id !== h.id && other.faction === h.faction && !other.deployedInFormation
     );
@@ -414,52 +766,35 @@ function renderHeroModal(h) {
         `<option value="${f.id}">${f.name} (${f.rarity} • Lv.${f.level})</option>`
     ).join('');
 
-    body.innerHTML = `
-        <div style="display:flex;gap:12px;align-items:center;margin-bottom:10px;">
-            ${heroAvatarHtml(h, 68)}
-            <div>
-                <div style="font-size:11px;font-weight:800;color:${h.rarityColor}">${h.rarity} • ${stars} (${h.stars}/10★)</div>
-                <h3 style="font-size:18px;">${h.name} <small style="font-weight:500;color:#94a3b8;">- ${h.title}</small></h3>
-                <div style="font-size:12px;color:${h.factionColor};margin-top:2px;">
-                    ${h.factionName} • ${h.roleIcon} ${h.roleName} • Bậc ${h.tier}/6 (Max Lv.${h.maxLevelForTier})
-                </div>
-                <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">Mảnh: <strong>${h.shards}/${h.starUpShardCost}</strong> • Lực chiến: <strong style="color:#facc15">${fmtNum(h.stats.combatPower)}</strong></div>
-            </div>
-        </div>
+    const previewModes = getHeroPreviewModes();
+    const activePreviewMode = state.heroPreviewMode || 'IDLE';
 
+    heroPreviewRenderer?.stop();
+    heroPreviewRenderer = null;
+
+    const modalTab = state.heroModalTab || 'stats';
+    const fc = h.factionColor || '#38bdf8';
+
+    const statsTabHtml = `
         <div class="detail-stats-grid">
-            <div class="stat-chip"><span>❤️ HP</span><strong>${fmtNum(h.stats.hp)}</strong></div>
-            <div class="stat-chip"><span>⚔️ Công</span><strong>${fmtNum(h.stats.atk)}</strong></div>
-            <div class="stat-chip"><span>🛡️ Thủ</span><strong>${fmtNum(h.stats.def)}</strong></div>
+            <div class="stat-chip"><span>❤️ HP</span><strong>${fmtCompact(h.stats.hp)}</strong></div>
+            <div class="stat-chip"><span>⚔️ Công</span><strong>${fmtCompact(h.stats.atk)}</strong></div>
+            <div class="stat-chip"><span>🛡️ Thủ</span><strong>${fmtCompact(h.stats.def)}</strong></div>
             <div class="stat-chip"><span>💨 Tốc độ</span><strong>${fmtNum(h.stats.spd)}</strong></div>
             <div class="stat-chip"><span>💥 Bạo kích</span><strong>${Math.round(h.stats.critRate * 100)}%</strong></div>
-            <div class="stat-chip"><span>📈 Cấp</span><strong>${h.level} / ${h.maxLevelForTier}</strong></div>
+            <div class="stat-chip"><span>📈 Cấp</span><strong>${h.level}/${h.maxLevelForTier}</strong></div>
         </div>
 
-        <div class="sub-label" style="margin-top:6px;">Trang Bị Đang Mặc</div>
+        <div class="sub-label" style="margin-top:4px;margin-bottom:4px;">Trang Bị Đang Mặc</div>
         <div class="modal-gear-grid">${gearHtml}</div>
-        ${setBonusHtml ? `<div style="margin-bottom:8px;">${setBonusHtml}</div>` : ''}
-        ${gearPickerHtml}
-
-        <div class="skill-box">
-            <strong>Đánh thường: ${h.normalSkillName}</strong>
-            <div style="color:#cbd5e1;margin-top:2px;">Gây 100% Công lên mục tiêu hàng trước, hồi +50 Nộ.</div>
-        </div>
-        <div class="skill-box" style="border-left-color:#facc15;">
-            <strong>Tuyệt Kỹ (100 Nộ): ${h.ultimateSkill.name}</strong>
-            <div style="color:#cbd5e1;margin-top:2px;">${h.ultimateSkill.description}</div>
-        </div>
-        <div class="skill-box ${h.passiveUnlocked ? '' : 'locked'}" style="border-left-color:${h.passiveUnlocked ? '#22c55e' : '#64748b'};">
-            <strong>Nội Tại: ${h.passiveName} ${h.passiveUnlocked ? '(Đã mở)' : '(Cần Bậc 2)'}</strong>
-            <div style="color:#cbd5e1;margin-top:2px;">${h.passiveDesc}</div>
-        </div>
+        ${setBonusHtml ? `<div style="margin-bottom:6px;">${setBonusHtml}</div>` : ''}
 
         <div class="detail-actions">
             <button class="btn btn-primary" id="btnModalLv1" ${h.level >= h.maxLevelForTier ? 'disabled' : ''}>
                 Nâng +1 Cấp<br><small>${fmtNum(h.nextLevelGoldCost)}🪙 • ${fmtNum(h.nextLevelExpCost)}📘</small>
             </button>
             <button class="btn btn-secondary" id="btnModalLv5" ${h.level >= h.maxLevelForTier ? 'disabled' : ''}>
-                Nâng +5 Cấp<br><small>Tối đa đến Lv.${h.maxLevelForTier}</small>
+                Nâng +5 Cấp<br><small>Tối đa Lv.${h.maxLevelForTier}</small>
             </button>
             <button class="btn btn-gold" id="btnModalBt" ${h.level < h.maxLevelForTier || h.tier >= 6 ? 'disabled' : ''}>
                 Đột Phá Bậc ${Math.min(6, h.tier + 1)}<br><small>${h.tier >= 6 ? 'Đã tối đa' : `${fmtNum(h.breakthroughGoldCost)}🪙 • ${fmtNum(h.breakthroughStoneCost)}🔮`}</small>
@@ -468,8 +803,12 @@ function renderHeroModal(h) {
                 ♻️ Tái Sinh<br><small>Hoàn 100% tài nguyên</small>
             </button>
         </div>
+    `;
 
-        <div class="starup-box">
+    const skillsTabHtml = renderHeroSkillsListHtml(h, false);
+
+    const upgradeTabHtml = `
+        <div class="starup-box" style="margin-top:0;margin-bottom:10px;">
             <div class="row-between">
                 <strong style="font-size:12px;color:#facc15;">⭐ Tăng Sao (${h.stars}★ → ${Math.min(10, h.stars + 1)}★)</strong>
                 <small style="color:#94a3b8;">Phí: ${h.stars >= 10 ? 'Max' : fmtNum(h.starUpGoldCost) + '🪙'}</small>
@@ -495,64 +834,101 @@ function renderHeroModal(h) {
                 🔥 Phân Rã Tướng ${h.deployedInFormation ? '(Đang ra trận - Hãy gỡ trước)' : '(Nhận Xu Linh Hồn + Hoàn 100%)'}
             </button>
         </div>
+
+        <div class="hero-preview-box" style="margin-bottom:0;">
+            <div class="hero-preview-head">
+                <strong>🎬 Xem Thử Hoạt Ảnh</strong>
+                <small style="color:#94a3b8;">8 trạng thái chuẩn Idle-RPG</small>
+            </div>
+            <canvas id="heroPreviewCanvas" class="hero-preview-canvas" width="440" height="205"></canvas>
+            <div class="preview-btn-row">
+                ${previewModes.map(m => `<button type="button" class="preview-btn${activePreviewMode === m.key ? ' active' : ''}" data-preview="${m.key}">${m.label}</button>`).join('')}
+            </div>
+        </div>
     `;
 
-    body.querySelectorAll('.modal-gear-slot').forEach(el => {
-        el.onclick = () => {
-            const st = el.dataset.slot;
-            state.pickerSlotType = state.pickerSlotType === st ? null : st;
+    body.innerHTML = `
+        <div class="hero-modal-header" style="background:linear-gradient(135deg, ${fc}26, rgba(15, 23, 42, 0.92));border-color:${fc}55;">
+            ${heroAvatarHtml(h, 64)}
+            <div>
+                <div style="font-size:11px;font-weight:800;color:${h.rarityColor}">${h.rarity} • ${stars} (${h.stars}/10★)</div>
+                <h3 style="font-size:17px;">${escapeHtml(h.name)} <small style="font-weight:500;color:#94a3b8;">- ${escapeHtml(h.title)}</small></h3>
+                <div style="font-size:11.5px;color:${fc};margin-top:2px;">
+                    ${h.factionName} • ${h.roleIcon} ${h.roleName} • Bậc ${h.tier}/6 (Max Lv.${h.maxLevelForTier})
+                </div>
+                <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">Mảnh: <strong>${h.shards}/${h.starUpShardCost}</strong> • Lực chiến: <strong style="color:#facc15">${fmtNum(h.stats.combatPower)}</strong></div>
+            </div>
+        </div>
+
+        <div class="subtab-bar hero-modal-tabs">
+            <button type="button" class="subtab-btn${modalTab === 'stats' ? ' active' : ''}" data-heromodaltab="stats">📊 Thuộc Tính</button>
+            <button type="button" class="subtab-btn${modalTab === 'skills' ? ' active' : ''}" data-heromodaltab="skills">⚡ Kỹ Năng (4)</button>
+            <button type="button" class="subtab-btn${modalTab === 'upgrade' ? ' active' : ''}" data-heromodaltab="upgrade">⭐ Sao &amp; Hoạt Ảnh</button>
+        </div>
+
+        ${modalTab === 'stats' ? statsTabHtml : (modalTab === 'skills' ? skillsTabHtml : upgradeTabHtml)}
+    `;
+
+    body.querySelectorAll('.subtab-btn[data-heromodaltab]').forEach(btn => {
+        btn.onclick = () => {
+            state.heroModalTab = btn.dataset.heromodaltab || 'stats';
             renderHeroModal(h);
         };
     });
-    const unequipBtn = document.getElementById('btnModalUnequipSlot');
-    if (unequipBtn) {
-        const cur = (h.equippedItems || []).find(eq => eq.slotType === state.pickerSlotType);
-        unequipBtn.onclick = () => {
-            state.pickerSlotType = null;
-            runAction(() => GameApi.unequipGear(cur.id), 'Đã tháo trang bị!');
-        };
-    }
-    body.querySelectorAll('.btn-pick-gear').forEach(btn => {
-        btn.onclick = () => {
-            const eqId = Number(btn.dataset.eqid);
-            state.pickerSlotType = null;
-            runAction(() => GameApi.equipGear(eqId, h.id), 'Đã mặc trang bị!');
+
+    bindModalPreviewCanvas(h, activePreviewMode);
+
+    body.querySelectorAll('.modal-gear-slot').forEach(el => {
+        el.onclick = () => {
+            openHeroGearPickerPopup(h, el.dataset.slot);
         };
     });
 
-    document.getElementById('btnModalLv1').onclick = () => runAction(() => GameApi.levelUpHero(h.id, 1), 'Đã tăng 1 cấp!');
-    document.getElementById('btnModalLv5').onclick = () => runAction(() => GameApi.levelUpHero(h.id, 5), 'Đã tăng cấp nhanh!');
-    document.getElementById('btnModalBt').onclick = () => runAction(() => GameApi.breakthroughHero(h.id), 'Đột phá thành công!');
-    document.getElementById('btnModalReset').onclick = () => runAction(() => GameApi.resetHero(h.id), 'Đã hoàn trả 100% tài nguyên!');
-    document.getElementById('btnStarUpShards').onclick = () => runAction(() => GameApi.starUpHero(h.id), 'Tăng sao thành công!');
-    document.getElementById('btnBuyShards').onclick = () => runAction(() => GameApi.buyShards(h.id), 'Đã đổi +25 mảnh tướng!');
-    document.getElementById('btnStarUpFodder').onclick = () => {
-        const sel = document.getElementById('selectFodderHero');
-        const fid = sel.value;
-        if (!fid) {
-            showToast('Hãy chọn 1 tướng phôi cùng hệ trước.', true);
-            return;
-        }
-        const fodderLabel = sel.options[sel.selectedIndex]?.text || 'tướng phôi';
-        if (!window.confirm(`Xác nhận dùng ${fodderLabel} làm phôi tăng sao cho ${h.name}?\nTướng phôi sẽ bị tiêu hao (hoàn 100% Vàng/EXP/Đá & đổi mảnh sang Xu Linh Hồn).`)) {
-            return;
-        }
-        runAction(() => GameApi.starUpHero(h.id, Number(fid)), 'Tăng sao bằng phôi thành công!');
-    };
-    document.getElementById('btnDismantleHero').onclick = () => withActionLock(async () => {
-        if (!window.confirm(`Xác nhận Phân Rã ${h.name} (${h.rarity} - Lv.${h.level})?\nTướng sẽ bị xóa vĩnh viễn và hoàn 100% tài nguyên + Xu Linh Hồn.`)) {
-            return;
-        }
-        try {
-            const res = await GameApi.dismantleHero(h.id);
-            state.selectedHeroId = null;
-            document.getElementById('heroModal').style.display = 'none';
-            showToast(`Phân rã thành công: +${fmtNum(res.soulCoinsGained)} 👻 Xu Linh Hồn!`);
-            await refreshState();
-        } catch (e) {
-            showToast(e.message, true);
-        }
-    });
+    const btnLv1 = document.getElementById('btnModalLv1');
+    if (btnLv1) btnLv1.onclick = () => runAction(() => GameApi.levelUpHero(h.id, 1), 'Đã tăng 1 cấp!');
+    const btnLv5 = document.getElementById('btnModalLv5');
+    if (btnLv5) btnLv5.onclick = () => runAction(() => GameApi.levelUpHero(h.id, 5), 'Đã tăng cấp nhanh!');
+    const btnBt = document.getElementById('btnModalBt');
+    if (btnBt) btnBt.onclick = () => runAction(() => GameApi.breakthroughHero(h.id), 'Đột phá thành công!');
+    const btnReset = document.getElementById('btnModalReset');
+    if (btnReset) btnReset.onclick = () => runAction(() => GameApi.resetHero(h.id), 'Đã hoàn trả 100% tài nguyên!');
+
+    const btnStarShards = document.getElementById('btnStarUpShards');
+    if (btnStarShards) btnStarShards.onclick = () => runAction(() => GameApi.starUpHero(h.id), 'Tăng sao thành công!');
+    const btnBuyShards = document.getElementById('btnBuyShards');
+    if (btnBuyShards) btnBuyShards.onclick = () => runAction(() => GameApi.buyShards(h.id), 'Đã đổi +25 mảnh tướng!');
+    const btnStarFodder = document.getElementById('btnStarUpFodder');
+    if (btnStarFodder) {
+        btnStarFodder.onclick = () => {
+            const sel = document.getElementById('selectFodderHero');
+            const fid = sel.value;
+            if (!fid) {
+                showToast('Hãy chọn 1 tướng phôi cùng hệ trước.', true);
+                return;
+            }
+            const fodderLabel = sel.options[sel.selectedIndex]?.text || 'tướng phôi';
+            if (!window.confirm(`Xác nhận dùng ${fodderLabel} làm phôi tăng sao cho ${h.name}?\nTướng phôi sẽ bị tiêu hao (hoàn 100% Vàng/EXP/Đá & đổi mảnh sang Xu Linh Hồn).`)) {
+                return;
+            }
+            runAction(() => GameApi.starUpHero(h.id, Number(fid)), 'Tăng sao bằng phôi thành công!');
+        };
+    }
+    const btnDismantle = document.getElementById('btnDismantleHero');
+    if (btnDismantle) {
+        btnDismantle.onclick = () => withActionLock(async () => {
+            if (!window.confirm(`Xác nhận Phân Rã ${h.name} (${h.rarity} - Lv.${h.level})?\nTướng sẽ bị xóa vĩnh viễn và hoàn 100% tài nguyên + Xu Linh Hồn.`)) {
+                return;
+            }
+            try {
+                const res = await GameApi.dismantleHero(h.id);
+                closeHeroModal();
+                showToast(`Phân rã thành công: +${fmtNum(res.soulCoinsGained)} 👻 Xu Linh Hồn!`);
+                await refreshState();
+            } catch (e) {
+                showToast(e.message, true);
+            }
+        });
+    }
 }
 
 async function runAction(fn, okMsg) {
@@ -578,9 +954,18 @@ function renderFormation() {
     const patBox = document.getElementById('patternSelector');
     patBox.innerHTML = '';
     for (const p of state.data.formationPatterns) {
+        const activeSet = new Set(p.activeCells || []);
+        const dotsHtml = [0, 1, 2].map(lane =>
+            [2, 1, 0].map(col => `<span class="pat-mini-dot${activeSet.has(col * 3 + lane) ? ' on' : ''}"></span>`).join('')
+        ).join('');
         const btn = document.createElement('button');
         btn.className = `pattern-btn${state.draftPattern === p.code ? ' active' : ''}`;
-        btn.innerHTML = `<strong>${p.displayName}</strong><small>${p.description}</small>`;
+        btn.title = p.description;
+        btn.innerHTML = `
+            <div class="pat-head"><strong>${p.displayName}</strong><span class="pat-shape-pill">${p.shapeCode || ''}</span></div>
+            <div class="pat-mini-grid">${dotsHtml}</div>
+            <small>${p.description}</small>
+        `;
         btn.onclick = () => {
             state.draftPattern = p.code;
             state.formationDirty = true;
@@ -613,7 +998,7 @@ function renderFormation() {
     const secC = sortedCounts[1] || 0;
     let draftAuraText = 'Đội Hình Tự Do (Chưa kích hoạt)';
     if (distinctCount >= 5) draftAuraText = 'Ngũ Hệ Hợp Nhất (+15% Công, +15% HP, +8% Tốc)';
-    else if (maxC >= 6) draftAuraText = 'Thuần Hệ Tối Thượng (+20% Công, +20% HP)';
+    else if (maxC >= 5) draftAuraText = 'Thuần Hệ Tối Thượng (+20% Công, +20% HP)';
     else if (maxC >= 4) draftAuraText = `Cộng Hưởng Hệ (${maxC}) (+12% Công, +12% HP)`;
     else if (maxC === 3 && secC >= 2) draftAuraText = 'Song Hệ Liên Kết (3+2) (+12% Công, +10% HP)';
     else if (maxC === 3) draftAuraText = 'Tam Hệ Tương Trợ (+8% Công, +8% HP)';
@@ -623,39 +1008,53 @@ function renderFormation() {
         `<strong>Hào Quang đã lưu (${state.data.activeAura.name}):</strong> ${state.data.activeAura.description}`
         + (countsDesc ? `<div style="font-size:10px;color:#38bdf8;margin-top:3px;">Nháp (${countsDesc}) → ${draftAuraText}</div>` : '');
 
-    const frontRow = document.getElementById('frontSlotsRow');
-    const backRow = document.getElementById('backSlotsRow');
-    frontRow.innerHTML = '';
-    backRow.innerHTML = '';
+    const activePat = state.data.formationPatterns.find(p => p.code === state.draftPattern) || state.data.formationPatterns[0];
+    const activeCells = activePat?.activeCells || [0, 2, 4, 6, 8];
+    const colShortNames = ['Trước', 'Giữa', 'Sau'];
 
-    for (let i = 0; i < 6; i++) {
-        const hid = state.draftSlots[i];
-        const hero = hid ? findHero(hid) : null;
-        const slotEl = document.createElement('div');
-        slotEl.className = `form-slot${hero ? ' filled' : ''}${state.selectedSlotIndex === i ? ' selected' : ''}`;
-        if (hero) {
-            slotEl.style.borderColor = hero.factionColor;
-            slotEl.innerHTML = `
-                <span class="slot-num">#${i + 1}</span>
-                <button class="slot-remove" title="Gỡ">✕</button>
-                ${heroAvatarHtml(hero, 40)}
-                <div style="font-size:11px;font-weight:700;margin-top:3px;">${hero.name}</div>
-                <div style="font-size:9px;color:#94a3b8;">Lv.${hero.level} • ${hero.factionName}</div>
-            `;
-            slotEl.querySelector('.slot-remove').onclick = (ev) => {
-                ev.stopPropagation();
-                state.draftSlots[i] = null;
-                state.formationDirty = true;
+    const grid3x3 = document.getElementById('formationGrid3x3');
+    grid3x3.innerHTML = '';
+
+    for (let lane = 0; lane < 3; lane++) {
+        for (const col of [2, 1, 0]) {
+            const cell = col * 3 + lane;
+            const slotIdx = activeCells.indexOf(cell);
+            if (slotIdx < 0) {
+                const locked = document.createElement('div');
+                locked.className = 'form-slot locked-cell';
+                locked.textContent = '·';
+                grid3x3.appendChild(locked);
+                continue;
+            }
+            const hid = state.draftSlots[slotIdx];
+            const hero = hid ? findHero(hid) : null;
+            const slotEl = document.createElement('div');
+            slotEl.className = `form-slot${hero ? ' filled' : ''}${state.selectedSlotIndex === slotIdx ? ' selected' : ''}`;
+            const rowTag = colShortNames[col] || '';
+            if (hero) {
+                slotEl.style.borderColor = hero.factionColor;
+                slotEl.innerHTML = `
+                    <span class="slot-num">#${slotIdx + 1} ${rowTag}</span>
+                    <button class="slot-remove" title="Gỡ">✕</button>
+                    ${heroAvatarHtml(hero, 38)}
+                    <div style="font-size:11px;font-weight:700;margin-top:3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${hero.name}</div>
+                    <div style="font-size:9px;color:#94a3b8;">Lv.${hero.level} • ${hero.factionName}</div>
+                `;
+                slotEl.querySelector('.slot-remove').onclick = (ev) => {
+                    ev.stopPropagation();
+                    state.draftSlots[slotIdx] = null;
+                    state.formationDirty = true;
+                    renderFormation();
+                };
+            } else {
+                slotEl.innerHTML = `<span class="slot-num">#${slotIdx + 1} ${rowTag}</span><span style="font-size:20px;color:#475569;">+</span><small style="font-size:10px;color:#64748b;">Trống</small>`;
+            }
+            slotEl.onclick = () => {
+                state.selectedSlotIndex = slotIdx;
                 renderFormation();
             };
-        } else {
-            slotEl.innerHTML = `<span class="slot-num">#${i + 1}</span><span style="font-size:20px;color:#475569;">+</span><small style="font-size:10px;color:#64748b;">Trống</small>`;
+            grid3x3.appendChild(slotEl);
         }
-        slotEl.onclick = () => {
-            state.selectedSlotIndex = i;
-            renderFormation();
-        };
-        (i <= 2 ? frontRow : backRow).appendChild(slotEl);
     }
 
     const picker = document.getElementById('formationHeroPicker');
@@ -688,12 +1087,16 @@ function renderSummon() {
     const p = state.data.profile;
     document.getElementById('pityText').textContent = `${p.pityCounter} / 30`;
     document.getElementById('pityBar').style.width = `${Math.min(100, (p.pityCounter / 30) * 100)}%`;
-    document.getElementById('summon1Cost').textContent = p.summonTickets >= 1
-        ? `Dùng 1 🎫 (còn ${p.summonTickets})`
+    const s1El = document.getElementById('summon1Cost');
+    s1El.textContent = p.summonTickets >= 1
+        ? `Dùng 1 🎫 (còn ${fmtCompact(p.summonTickets)})`
         : 'Dùng 250 💎';
-    document.getElementById('summon10Cost').textContent = p.summonTickets >= 10
-        ? `Dùng 10 🎫 (còn ${p.summonTickets})`
+    s1El.title = `Vé Chiêu Mộ: ${fmtNum(p.summonTickets)}`;
+    const s10El = document.getElementById('summon10Cost');
+    s10El.textContent = p.summonTickets >= 10
+        ? `Dùng 10 🎫 (còn ${fmtCompact(p.summonTickets)})`
         : 'Dùng 2.200 💎';
+    s10El.title = `Vé Chiêu Mộ: ${fmtNum(p.summonTickets)}`;
 }
 
 function renderStages() {
@@ -735,6 +1138,11 @@ async function startStageBattle(stageNumber) {
     });
 }
 
+function setBattleExpanded(active) {
+    const shell = document.querySelector('.phone-shell');
+    if (shell) shell.classList.toggle('battle-expanded', Boolean(active));
+}
+
 function launchArenaReport(report, context) {
     document.getElementById('pvpModal').style.display = 'none';
     document.getElementById('guildModal').style.display = 'none';
@@ -743,7 +1151,8 @@ function launchArenaReport(report, context) {
     state.battleContext = context;
 
     document.getElementById('campaignListView').style.display = 'none';
-    document.getElementById('arenaView').style.display = 'block';
+    document.getElementById('arenaView').style.display = 'flex';
+    setBattleExpanded(true);
     document.getElementById('arenaPostButtons').style.display = 'none';
     document.getElementById('battleLogBox').innerHTML = '';
     document.getElementById('arenaStageTitle').textContent = report.stageTitle;
@@ -798,6 +1207,7 @@ async function onBattleComplete(report) {
     } else if (ctx.mode === 'guild_boss' && state.guildData) {
         state.guildData = await GameApi.getGuildOverview();
     }
+    refreshNotificationBadges().catch(() => {});
 
     document.getElementById('arenaPostButtons').style.display = 'flex';
     const nextBtn = document.getElementById('btnNextStage');
@@ -905,6 +1315,7 @@ async function onBattleComplete(report) {
             modal.style.display = 'none';
             battleRenderer?.stop();
             document.getElementById('arenaView').style.display = 'none';
+            setBattleExpanded(false);
             document.getElementById('campaignListView').style.display = 'block';
             switchTab('lobby');
             if (isArena) openPvpModal().catch(e => showToast(e.message, true));
@@ -961,7 +1372,7 @@ function renderPveModes() {
             <p style="font-size:12px;color:#cbd5e1;margin-bottom:10px;">
                 Vượt từng tầng để nhận Kim Cương, Đá Đột Phá. Mỗi mốc <strong>5 tầng</strong> thưởng thêm 2 Vé Chiêu Mộ & 1 Rương Trang Bị Lam/Tím!
             </p>
-            <div class="aura-banner">Lực chiến đề nghị Tầng ${nextFloor}: <strong>${fmtNum(pve.nextTowerRecommendedPower)}</strong></div>
+            <div class="aura-banner" title="Lực chiến đầy đủ: ${fmtNum(pve.nextTowerRecommendedPower)}">Lực chiến đề nghị Tầng ${nextFloor}: <strong>${fmtCompact(pve.nextTowerRecommendedPower)}</strong></div>
             <button class="btn btn-primary" id="btnBattleTower" style="width:100%;" ${towerClearedAll ? 'disabled' : ''}>
                 ${towerClearedAll ? '🏆 Đã chinh phục toàn bộ Tháp!' : `⚔️ Khiêu Chiến Tầng ${nextFloor}`}
             </button>
@@ -981,14 +1392,14 @@ function renderPveModes() {
     facBox.innerHTML = `
         <div class="card" style="margin-bottom:8px;">
             <h3>⚡ Tháp Ngũ Hệ (Tối đa 30 tầng/hệ)</h3>
-            <small style="color:#94a3b8;">Hệ thống tự chọn tối đa 6 tướng mạnh nhất cùng hệ ra trận. Mỗi 5 tầng tặng Rương Chọn 25 Mảnh!</small>
+            <small style="color:#94a3b8;">Hệ thống tự chọn tối đa 5 tướng mạnh nhất cùng hệ ra trận. Mỗi 5 tầng tặng Rương Chọn 25 Mảnh!</small>
         </div>
         <div class="stage-list">
             ${pve.factionTowers.map(ft => `
                 <div class="stage-item" style="border-left:4px solid ${ft.factionColor};">
                     <div class="stage-info">
                         <h4 style="color:${ft.factionColor};">Tháp ${ft.factionName} (${ft.highestFloor}/${ft.maxFloor})</h4>
-                        <small>Đang có: ${ft.ownedHeroCount} tướng • Đề nghị tầng kế: ${fmtNum(ft.nextRecommendedPower)}</small>
+                        <small title="${fmtNum(ft.nextRecommendedPower)}">Đang có: ${ft.ownedHeroCount} tướng • Đề nghị tầng kế: ${fmtCompact(ft.nextRecommendedPower)}</small>
                     </div>
                     <button class="btn ${ft.ownedHeroCount > 0 && ft.highestFloor < ft.maxFloor ? 'btn-primary' : 'btn-secondary'} btn-sm btn-fac-tower"
                             data-faction="${ft.faction}" ${ft.ownedHeroCount === 0 || ft.highestFloor >= ft.maxFloor ? 'disabled' : ''}>
@@ -1104,65 +1515,461 @@ function renderPveModes() {
     });
 }
 
-async function openInventoryModal() {
+function closeItemSelectModal() {
+    const modal = document.getElementById('itemSelectModal');
+    if (modal) modal.style.display = 'none';
+    const body = document.getElementById('itemSelectBody');
+    if (body) body.innerHTML = '';
+}
+
+function openChestHeroPickerPopup(item) {
+    const heroes = state.data?.heroes || [];
+    const modal = document.getElementById('itemSelectModal');
+    const titleEl = document.getElementById('itemSelectTitle');
+    const body = document.getElementById('itemSelectBody');
+    titleEl.textContent = `${item.icon} Chọn Tướng (${item.name})`;
+
+    if (heroes.length === 0) {
+        body.innerHTML = '<div class="card" style="text-align:center;font-size:12px;color:#94a3b8;">Bạn chưa sở hữu anh hùng nào.</div>';
+        modal.style.display = 'flex';
+        return;
+    }
+
+    let selectedHeroId = heroes[0].id;
+    const render = () => {
+        body.innerHTML = `
+            <div class="sub-label" style="margin-bottom:6px;">Chọn anh hùng nhận mảnh từ ${escapeHtml(item.name)} (còn x${item.quantity})</div>
+            <div class="picker-hero-grid">
+                ${heroes.map(h => {
+                    const isSel = h.id === selectedHeroId;
+                    return `
+                        <button type="button" class="picker-hero-tile${isSel ? ' selected' : ''}" data-hid="${h.id}">
+                            ${heroAvatarHtml(h, 42)}
+                            <div style="font-size:11px;font-weight:800;color:${h.factionColor};max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(h.name)}</div>
+                            <div style="font-size:10px;color:#cbd5e1;">${h.shards}/${h.starUpShardCost} mảnh</div>
+                        </button>
+                    `;
+                }).join('')}
+            </div>
+            <div class="picker-footer">
+                <button type="button" class="btn btn-secondary btn-sm" id="btnCancelItemPicker">Hủy</button>
+                <button type="button" class="btn btn-gold btn-sm" id="btnConfirmChestOpen">🎁 Xác Nhận Mở</button>
+            </div>
+        `;
+
+        body.querySelectorAll('.picker-hero-tile').forEach(tile => {
+            tile.onclick = () => {
+                selectedHeroId = Number(tile.dataset.hid);
+                render();
+            };
+        });
+        body.querySelector('#btnCancelItemPicker').onclick = () => closeItemSelectModal();
+        body.querySelector('#btnConfirmChestOpen').onclick = () => withActionLock(async () => {
+            try {
+                const res = await GameApi.openInventoryItem(item.code, selectedHeroId);
+                closeItemSelectModal();
+                showToast(res.message);
+                state.inventoryData = await GameApi.getInventory();
+                await refreshState();
+                renderInventoryModal();
+            } catch (e) { showToast(e.message, true); }
+        });
+    };
+    render();
+    modal.style.display = 'flex';
+}
+
+function openHeroGearPickerPopup(hero, slotType) {
+    const slotLabels = {
+        WEAPON: '⚔️ Vũ Khí',
+        ARMOR: '🛡️ Giáp',
+        BOOTS: '👢 Giày',
+        ACCESSORY: '💍 Phụ Kiện'
+    };
+    const modal = document.getElementById('itemSelectModal');
+    const titleEl = document.getElementById('itemSelectTitle');
+    const body = document.getElementById('itemSelectBody');
+    titleEl.textContent = `Chọn ${slotLabels[slotType] || slotType} • ${hero.name}`;
+
+    const currentInSlot = (hero.equippedItems || []).find(eq => eq.slotType === slotType);
+    const candidates = (state.data?.equipments || [])
+        .filter(eq => eq.slotType === slotType && eq.equippedHeroId !== hero.id)
+        .sort((a, b) =>
+            ((a.equippedHeroId ? 1 : 0) - (b.equippedHeroId ? 1 : 0))
+            || (b.maxEnhanceLevel - a.maxEnhanceLevel)
+            || (b.enhanceLevel - a.enhanceLevel)
+            || (a.id - b.id)
+        );
+
+    let selectedEqId = candidates[0]?.id ?? null;
+    const render = () => {
+        const curHtml = currentInSlot ? `
+            <div class="row-between" style="background:rgba(15,23,42,0.85);border:1px solid ${currentInSlot.gradeColor};border-radius:10px;padding:7px 9px;margin-bottom:8px;font-size:11px;">
+                <span>Đang mặc: <strong style="color:${currentInSlot.gradeColor};">[${currentInSlot.gradeName}] +${currentInSlot.enhanceLevel}</strong> • ${formatEqStats(currentInSlot)}</span>
+                <button type="button" class="btn btn-danger btn-xs" id="btnPopupUnequipSlot">Tháo</button>
+            </div>
+        ` : '';
+
+        const sel = candidates.find(c => c.id === selectedEqId) || null;
+        const gridHtml = candidates.length === 0
+            ? '<div class="card" style="text-align:center;color:#94a3b8;font-size:12px;">Không còn trang bị khác cùng loại trong túi.</div>'
+            : `<div class="equip-tile-grid">${candidates.map(eq => {
+                const owner = eq.equippedHeroId ? findHero(eq.equippedHeroId) : null;
+                const isSel = sel && eq.id === sel.id;
+                return `
+                    <button type="button" class="equip-tile${isSel ? ' selected' : ''}" data-eqid="${eq.id}"
+                        style="border-color:${isSel ? '#facc15' : eq.gradeColor};box-shadow:inset 0 0 14px ${eq.gradeColor}26;">
+                        <span class="equip-tile-lv">+${eq.enhanceLevel}</span>
+                        <span class="equip-tile-ico">${eq.slotIcon}</span>
+                        <span class="equip-tile-name" style="color:${eq.gradeColor};">${eq.gradeName}</span>
+                        ${owner ? `<span class="equip-tile-owner">${escapeHtml(owner.name)}</span>` : ''}
+                    </button>
+                `;
+            }).join('')}</div>`;
+
+        const detailHtml = sel ? `
+            <div class="equip-detail-panel" style="border-left-color:${sel.gradeColor};">
+                <div class="equip-head">
+                    <div>
+                        <strong style="color:${sel.gradeColor};font-size:12.5px;">${sel.slotIcon} ${sel.slotName} [${sel.gradeName}] +${sel.enhanceLevel}/${sel.maxEnhanceLevel}</strong>
+                        <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">${sel.setName} • ${formatEqStats(sel)}</div>
+                    </div>
+                </div>
+                <div class="picker-footer" style="margin-top:2px;">
+                    <button type="button" class="btn btn-secondary btn-sm" id="btnCancelGearPick">Đóng</button>
+                    <button type="button" class="btn btn-primary btn-sm" id="btnConfirmGearPick">⚔️ Mặc Trang Bị Này</button>
+                </div>
+            </div>
+        ` : `<div class="picker-footer"><button type="button" class="btn btn-secondary btn-sm" id="btnCancelGearPick">Đóng</button></div>`;
+
+        body.innerHTML = `${curHtml}${gridHtml}${detailHtml}`;
+
+        const unBtn = body.querySelector('#btnPopupUnequipSlot');
+        if (unBtn && currentInSlot) {
+            unBtn.onclick = () => {
+                closeItemSelectModal();
+                runAction(() => GameApi.unequipGear(currentInSlot.id), 'Đã tháo trang bị!');
+            };
+        }
+        body.querySelectorAll('.equip-tile').forEach(tile => {
+            tile.onclick = () => {
+                selectedEqId = Number(tile.dataset.eqid);
+                render();
+            };
+        });
+        body.querySelector('#btnCancelGearPick').onclick = () => closeItemSelectModal();
+        const okBtn = body.querySelector('#btnConfirmGearPick');
+        if (okBtn && sel) {
+            okBtn.onclick = () => {
+                closeItemSelectModal();
+                runAction(() => GameApi.equipGear(sel.id, hero.id), 'Đã mặc trang bị!');
+            };
+        }
+    };
+    render();
+    modal.style.display = 'flex';
+}
+
+function openEquipHeroPickerPopup(equip) {
+    const heroes = state.data?.heroes || [];
+    const modal = document.getElementById('itemSelectModal');
+    const titleEl = document.getElementById('itemSelectTitle');
+    const body = document.getElementById('itemSelectBody');
+    titleEl.textContent = `${equip.slotIcon} Mặc ${equip.slotName} +${equip.enhanceLevel}`;
+
+    if (heroes.length === 0) {
+        body.innerHTML = '<div class="card" style="text-align:center;font-size:12px;color:#94a3b8;">Bạn chưa có anh hùng nào.</div>';
+        modal.style.display = 'flex';
+        return;
+    }
+
+    let selectedHeroId = equip.equippedHeroId || heroes[0].id;
+    const render = () => {
+        body.innerHTML = `
+            <div class="sub-label" style="margin-bottom:6px;">Chọn tướng trang bị [${equip.gradeName}] ${equip.setName}</div>
+            <div class="picker-hero-grid">
+                ${heroes.map(h => {
+                    const isSel = h.id === selectedHeroId;
+                    const isCur = h.id === equip.equippedHeroId;
+                    return `
+                        <button type="button" class="picker-hero-tile${isSel ? ' selected' : ''}" data-hid="${h.id}">
+                            ${heroAvatarHtml(h, 42)}
+                            <div style="font-size:11px;font-weight:800;color:${h.factionColor};max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(h.name)}</div>
+                            <div style="font-size:10px;color:${isCur ? '#4ade80' : '#facc15'};">${isCur ? 'Đang mặc' : `⚔️ ${fmtCompact(h.stats.combatPower)}`}</div>
+                        </button>
+                    `;
+                }).join('')}
+            </div>
+            <div class="picker-footer">
+                <button type="button" class="btn btn-secondary btn-sm" id="btnCancelEqHeroPick">Hủy</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btnConfirmEqHeroPick">⚔️ Xác Nhận Mặc</button>
+            </div>
+        `;
+        body.querySelectorAll('.picker-hero-tile').forEach(tile => {
+            tile.onclick = () => {
+                selectedHeroId = Number(tile.dataset.hid);
+                render();
+            };
+        });
+        body.querySelector('#btnCancelEqHeroPick').onclick = () => closeItemSelectModal();
+        body.querySelector('#btnConfirmEqHeroPick').onclick = () => {
+            closeItemSelectModal();
+            runAction(() => GameApi.equipGear(equip.id, selectedHeroId), 'Đã trang bị cho tướng!');
+        };
+    };
+    render();
+    modal.style.display = 'flex';
+}
+
+async function openInventoryModal(initialTab = null) {
+    if (initialTab) {
+        state.inventoryTab = initialTab;
+    }
+    state.selectedInvItemCode = null;
     state.inventoryData = await GameApi.getInventory();
     renderInventoryModal();
     document.getElementById('inventoryModal').style.display = 'flex';
 }
 
+function renderInventoryEquipmentTab(body) {
+    const all = state.data?.equipments || [];
+    const sorted = [...all].sort((a, b) =>
+        (b.maxEnhanceLevel - a.maxEnhanceLevel)
+        || (b.enhanceLevel - a.enhanceLevel)
+        || ((b.equippedHeroId ? 1 : 0) - (a.equippedHeroId ? 1 : 0))
+        || (a.id - b.id)
+    );
+    const items = sorted.filter(eq => state.equipSlotFilter === 'ALL' || eq.slotType === state.equipSlotFilter);
+    const selectedEquip = items.find(eq => eq.id === state.selectedEquipId) || items[0] || null;
+    state.selectedEquipId = selectedEquip ? selectedEquip.id : null;
+
+    const filterChips = [
+        { slot: 'ALL', label: 'Tất cả' },
+        { slot: 'WEAPON', label: '⚔️ Vũ Khí' },
+        { slot: 'ARMOR', label: '🛡️ Giáp' },
+        { slot: 'BOOTS', label: '👢 Giày' },
+        { slot: 'ACCESSORY', label: '💍 Phụ Kiện' }
+    ].map(c => `<button type="button" class="chip${state.equipSlotFilter === c.slot ? ' active' : ''}" data-slot="${c.slot}">${c.label}</button>`).join('');
+
+    const gridHtml = items.length === 0
+        ? '<div class="card" style="text-align:center;color:#94a3b8;font-size:12px;">Chưa có trang bị thuộc loại này. Hãy vượt ải để nhặt thêm!</div>'
+        : `<div class="equip-tile-grid">${items.map(eq => {
+            const owner = eq.equippedHeroId ? findHero(eq.equippedHeroId) : null;
+            const isSel = selectedEquip && eq.id === selectedEquip.id;
+            return `
+                <button type="button" class="equip-tile${isSel ? ' selected' : ''}" data-eqid="${eq.id}"
+                    style="border-color:${isSel ? '#facc15' : eq.gradeColor};box-shadow:inset 0 0 14px ${eq.gradeColor}26;"
+                    title="${eq.slotName} [${eq.gradeName}] +${eq.enhanceLevel}">
+                    <span class="equip-tile-lv">+${eq.enhanceLevel}</span>
+                    ${eq.canForge ? '<span class="equip-tile-forge" title="Đủ phôi Rèn nâng phẩm">🔨</span>' : ''}
+                    <span class="equip-tile-ico">${eq.slotIcon}</span>
+                    <span class="equip-tile-name" style="color:${eq.gradeColor};">${eq.gradeName}</span>
+                    ${owner ? `<span class="equip-tile-owner">${escapeHtml(owner.name)}</span>` : ''}
+                </button>
+            `;
+        }).join('')}</div>`;
+
+    let detailHtml = '';
+    if (selectedEquip) {
+        const owner = selectedEquip.equippedHeroId ? findHero(selectedEquip.equippedHeroId) : null;
+        detailHtml = `
+            <div class="equip-detail-panel" style="border-left-color:${selectedEquip.gradeColor};">
+                <div class="equip-head">
+                    <div>
+                        <strong style="color:${selectedEquip.gradeColor};font-size:13px;">${selectedEquip.slotIcon} ${selectedEquip.slotName} [${selectedEquip.gradeName}] +${selectedEquip.enhanceLevel}/${selectedEquip.maxEnhanceLevel}</strong>
+                        <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">${selectedEquip.setName} • ${formatEqStats(selectedEquip)}</div>
+                    </div>
+                    <span style="font-size:11px;color:${owner ? '#4ade80' : '#94a3b8'};">
+                        ${owner ? `Đang mặc: ${escapeHtml(owner.name)}` : 'Chưa mặc'}
+                    </span>
+                </div>
+                <div class="equip-actions">
+                    <button type="button" class="btn btn-primary btn-xs btn-enh1" ${selectedEquip.enhanceLevel >= selectedEquip.maxEnhanceLevel ? 'disabled' : ''}>
+                        +1 (${fmtNum(selectedEquip.enhanceGoldCost)}🪙)
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-xs btn-enh5" ${selectedEquip.enhanceLevel >= selectedEquip.maxEnhanceLevel ? 'disabled' : ''}>+5</button>
+                    <button type="button" class="btn btn-gold btn-xs btn-forge" ${selectedEquip.canForge ? '' : 'disabled'}>
+                        🔨 Rèn (${selectedEquip.forgeGoldCost > 0 ? fmtNum(selectedEquip.forgeGoldCost) + '🪙' : 'Max'})
+                    </button>
+                    ${owner ? `<button type="button" class="btn btn-secondary btn-xs btn-unequip">Tháo</button>` : ''}
+                    <button type="button" class="btn btn-primary btn-xs btn-pick-owner">👤 ${owner ? 'Đổi Tướng' : 'Mặc Tướng'}</button>
+                </div>
+            </div>
+        `;
+    }
+
+    body.innerHTML = `
+        <div class="row-between" style="margin-bottom:6px;">
+            <span class="sub-label" style="margin:0;">Lưới Trang Bị (${items.length}/${all.length})</span>
+            <small style="color:#94a3b8;font-size:10px;">Rèn: 2 đồ thừa cùng bậc</small>
+        </div>
+        <div class="filter-chips" id="invEquipSlotFilters" style="margin-bottom:8px;">${filterChips}</div>
+        ${gridHtml}
+        ${detailHtml}
+    `;
+
+    body.querySelectorAll('#invEquipSlotFilters .chip').forEach(chip => {
+        chip.onclick = () => {
+            state.equipSlotFilter = chip.dataset.slot;
+            renderInventoryEquipmentTab(body);
+        };
+    });
+
+    body.querySelectorAll('.equip-tile').forEach(tile => {
+        tile.onclick = () => {
+            state.selectedEquipId = Number(tile.dataset.eqid);
+            renderInventoryEquipmentTab(body);
+        };
+    });
+
+    if (selectedEquip) {
+        body.querySelector('.btn-enh1').onclick = () => runAction(() => GameApi.enhanceGear(selectedEquip.id, 1), 'Đã cường hóa +1!');
+        body.querySelector('.btn-enh5').onclick = () => runAction(() => GameApi.enhanceGear(selectedEquip.id, 5), 'Đã cường hóa nhanh!');
+        body.querySelector('.btn-forge').onclick = () => runAction(() => GameApi.forgeGear(selectedEquip.id), 'Rèn nâng phẩm chất thành công!');
+        const unBtn = body.querySelector('.btn-unequip');
+        if (unBtn) {
+            unBtn.onclick = () => runAction(() => GameApi.unequipGear(selectedEquip.id), 'Đã tháo trang bị!');
+        }
+        body.querySelector('.btn-pick-owner').onclick = () => openEquipHeroPickerPopup(selectedEquip);
+    }
+}
+
 function renderInventoryModal() {
     const inv = state.inventoryData;
     const body = document.getElementById('inventoryModalBody');
-    const heroOptions = state.data.heroes
-        .map(h => `<option value="${h.id}">${h.name} (${h.factionName} • ${h.shards} mảnh)</option>`)
-        .join('');
+    const itemsList = inv?.items || [];
+    const activeShards = (inv?.heroShards || []).filter(s => s.shards > 0);
+    const equipList = state.data?.equipments || [];
 
-    const itemsHtml = inv.items.length === 0
-        ? '<div style="font-size:12px;color:#94a3b8;margin-bottom:10px;">Túi vật phẩm đang trống. Hãy vượt Tháp, Săn Boss hoặc mua ở Cửa Hàng!</div>'
-        : inv.items.map(it => `
-            <div class="offer-card">
-                <div style="flex:1;">
-                    <strong style="font-size:13px;">${it.icon} ${it.name} <span style="color:#facc15;">(x${it.quantity})</span></strong>
-                    <div style="font-size:11px;color:#94a3b8;">${it.description}</div>
-                    ${it.requiresHeroSelection ? `<select class="fodder-select inv-hero-select" data-code="${it.code}" style="margin-top:6px;">${heroOptions}</select>` : ''}
-                </div>
-                <button class="btn btn-gold btn-sm btn-open-inv" data-code="${it.code}" data-needhero="${it.requiresHeroSelection}">Mở</button>
+    const totalItemQty = itemsList.reduce((sum, it) => sum + (it.quantity || 0), 0);
+    const btnItems = document.getElementById('invTabBtnItems');
+    const btnShards = document.getElementById('invTabBtnShards');
+    const btnEquip = document.getElementById('invTabBtnEquip');
+    if (btnItems) btnItems.textContent = `📦 Vật Phẩm (${totalItemQty})`;
+    if (btnShards) btnShards.textContent = `🧩 Mảnh (${activeShards.length})`;
+    if (btnEquip) btnEquip.textContent = `⚔️ Trang Bị (${equipList.length})`;
+
+    document.querySelectorAll('.subtab-btn[data-invtab]').forEach(b => {
+        b.classList.toggle('active', b.dataset.invtab === state.inventoryTab);
+    });
+
+    if (state.inventoryTab === 'equipment') {
+        renderInventoryEquipmentTab(body);
+        return;
+    }
+
+    if (state.inventoryTab === 'shards') {
+        if (activeShards.length === 0) {
+            body.innerHTML = '<div class="card" style="text-align:center;font-size:12px;color:#94a3b8;">Chưa có mảnh anh hùng nào. Hãy chiêu mộ hoặc mở Rương Mảnh!</div>';
+            return;
+        }
+        body.innerHTML = `
+            <div class="sub-label">Mảnh Anh Hùng (${activeShards.length} tướng — chạm để xem/tăng sao)</div>
+            <div class="inv-shard-grid">
+                ${activeShards.map(s => {
+                    const pct = Math.min(100, Math.round((s.shards / 50) * 100));
+                    return `
+                        <div class="inv-shard-tile" data-heroid="${s.heroId}" data-shards="${s.shards}">
+                            <div style="font-size:11px;font-weight:800;color:${s.factionColor};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(s.name)}</div>
+                            <div style="font-size:10px;color:#facc15;">${'★'.repeat(Math.max(1, s.stars || 1))}</div>
+                            <div style="font-size:11px;font-weight:800;color:${s.shards >= 50 ? '#4ade80' : s.rarityColor};">${s.shards}/50 mảnh</div>
+                            <div class="inv-shard-bar"><div class="inv-shard-fill" style="width:${pct}%;"></div></div>
+                        </div>
+                    `;
+                }).join('')}
             </div>
-        `).join('');
+        `;
+        body.querySelectorAll('.inv-shard-tile').forEach(card => {
+            card.onclick = () => {
+                const hid = Number(card.dataset.heroid);
+                const shardCount = Number(card.dataset.shards || 0);
+                const h = findHero(hid);
+                if (!h) return;
+                document.getElementById('inventoryModal').style.display = 'none';
+                state.selectedCodexCode = null;
+                state.selectedHeroId = h.id;
+                state.heroModalTab = shardCount >= 50 ? 'upgrade' : 'stats';
+                state.pickerSlotType = null;
+                renderHeroModal(h);
+                document.getElementById('heroModal').style.display = 'flex';
+            };
+        });
+        return;
+    }
 
-    const shardsHtml = inv.heroShards.filter(s => s.shards > 0).length === 0
-        ? '<div style="font-size:11px;color:#94a3b8;">Chưa có mảnh tướng dư nào.</div>'
-        : inv.heroShards.filter(s => s.shards > 0).map(s => `
-            <div class="stat-chip">
-                <span style="color:${s.factionColor};">${s.name} (${s.stars}★)</span>
-                <strong style="color:${s.rarityColor};">${s.shards} mảnh</strong>
-            </div>
-        `).join('');
+    const selectedItem = state.selectedInvItemCode
+        ? (itemsList.find(it => it.code === state.selectedInvItemCode) || null)
+        : null;
+    state.selectedInvItemCode = selectedItem ? selectedItem.code : null;
 
-    body.innerHTML = `
-        <div class="sub-label">Rương & Vật Phẩm Tiêu Hao</div>
-        ${itemsHtml}
-        <div class="sub-label" style="margin-top:10px;">Mảnh Anh Hùng Hiện Có</div>
-        <div class="detail-stats-grid">${shardsHtml}</div>
+    if (itemsList.length === 0) {
+        body.innerHTML = '<div class="card" style="text-align:center;font-size:12px;color:#94a3b8;">Túi vật phẩm đang trống. Hãy vượt Tháp, Săn Boss hoặc mua ở Cửa Hàng!</div>';
+        return;
+    }
+
+    const itemsGridHtml = `
+        <div class="equip-tile-grid">
+            ${itemsList.map(it => {
+                const isSel = selectedItem && it.code === selectedItem.code;
+                const borderCol = isSel ? '#facc15' : (it.requiresHeroSelection ? '#a855f7' : '#38bdf8');
+                return `
+                    <button type="button" class="equip-tile inv-item-tile${isSel ? ' selected' : ''}" data-itemcode="${it.code}"
+                        style="border-color:${borderCol};box-shadow:inset 0 0 14px ${borderCol}26;">
+                        <span class="equip-tile-ico">${it.icon}</span>
+                        <span class="inv-item-qty">x${it.quantity}</span>
+                    </button>
+                `;
+            }).join('')}
+        </div>
     `;
 
-    body.querySelectorAll('.btn-open-inv').forEach(btn => {
-        btn.onclick = () => withActionLock(async () => {
-            try {
-                const code = btn.dataset.code;
-                let heroId = null;
-                if (btn.dataset.needhero === 'true') {
-                    const sel = body.querySelector(`.inv-hero-select[data-code="${code}"]`);
-                    heroId = sel ? Number(sel.value) : null;
-                }
-                const res = await GameApi.openInventoryItem(code, heroId);
-                showToast(res.message);
-                await refreshState();
-                state.inventoryData = await GameApi.getInventory();
-                renderInventoryModal();
-            } catch (e) { showToast(e.message, true); }
-        });
+    const itemDetailHtml = selectedItem ? `
+        <div class="equip-detail-panel" style="border-left-color:${selectedItem.requiresHeroSelection ? '#a855f7' : '#facc15'};">
+            <div class="equip-head">
+                <div>
+                    <strong style="color:#f8fafc;font-size:13px;">${selectedItem.icon} ${escapeHtml(selectedItem.name)} <span style="color:#facc15;">(x${selectedItem.quantity})</span></strong>
+                    <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">${escapeHtml(selectedItem.description)}</div>
+                </div>
+            </div>
+            <div class="equip-actions" style="justify-content:flex-end;">
+                <button type="button" class="btn btn-gold btn-sm" id="btnUseSelectedInvItem">
+                    ${selectedItem.requiresHeroSelection ? '🎁 Chọn Mảnh Tướng & Mở' : '✨ Mở / Sử Dụng'}
+                </button>
+            </div>
+        </div>
+    ` : '<div style="margin-top:8px;text-align:center;font-size:11px;color:#94a3b8;">Chạm vào ô vật phẩm để xem tên đầy đủ và sử dụng.</div>';
+
+    body.innerHTML = `
+        <div class="sub-label">Rương & Vật Phẩm Tiêu Hao (${itemsList.length} loại)</div>
+        ${itemsGridHtml}
+        ${itemDetailHtml}
+    `;
+
+    body.querySelectorAll('.equip-tile[data-itemcode]').forEach(tile => {
+        tile.onclick = () => {
+            state.selectedInvItemCode = tile.dataset.itemcode;
+            renderInventoryModal();
+        };
     });
+
+    const useBtn = body.querySelector('#btnUseSelectedInvItem');
+    if (useBtn && selectedItem) {
+        useBtn.onclick = () => {
+            if (selectedItem.requiresHeroSelection) {
+                openChestHeroPickerPopup(selectedItem);
+                return;
+            }
+            withActionLock(async () => {
+                try {
+                    const res = await GameApi.openInventoryItem(selectedItem.code, null);
+                    showToast(res.message);
+                    state.inventoryData = await GameApi.getInventory();
+                    await refreshState();
+                    renderInventoryModal();
+                } catch (e) { showToast(e.message, true); }
+            });
+        };
+    }
 }
 
 async function openShopModal() {
@@ -1191,9 +1998,9 @@ function renderShopModal() {
 
     const p = state.data.profile;
     document.getElementById('shopBalanceStrip').innerHTML = `
-        <div class="stat-chip"><span>🪙</span><strong>${fmtNum(p.gold)}</strong></div>
-        <div class="stat-chip"><span>💎</span><strong>${fmtNum(p.gems)}</strong></div>
-        <div class="stat-chip"><span>👻</span><strong>${fmtNum(p.soulCoins)}</strong></div>
+        <div class="stat-chip" title="Vàng: ${fmtNum(p.gold)}"><span>🪙</span><strong>${fmtCompact(p.gold)}</strong></div>
+        <div class="stat-chip" title="Kim Cương: ${fmtNum(p.gems)}"><span>💎</span><strong>${fmtCompact(p.gems)}</strong></div>
+        <div class="stat-chip" title="Xu Linh Hồn: ${fmtNum(p.soulCoins)}"><span>👻</span><strong>${fmtCompact(p.soulCoins)}</strong></div>
     `;
 
     const refreshBtn = document.getElementById('btnRefreshShop');
@@ -1222,7 +2029,8 @@ function renderShopModal() {
 // ============================================================
 async function openPvpModal() {
     state.pvpData = await GameApi.getArenaOverview();
-    state.pvpDefenseDraft = [...(state.pvpData.defenseSlotHeroIds || new Array(6).fill(null))];
+    const rawDef = state.pvpData.defenseSlotHeroIds || [];
+    state.pvpDefenseDraft = Array.from({ length: 5 }, (_, i) => rawDef[i] ?? null);
     renderPvpModal();
     document.getElementById('pvpModal').style.display = 'flex';
 }
@@ -1230,10 +2038,11 @@ async function openPvpModal() {
 function renderPvpModal() {
     const pvp = state.pvpData;
     if (!pvp) return;
+    updateNotificationBadges();
 
     document.getElementById('pvpBalanceStrip').innerHTML = `
         <div class="stat-chip"><span>🏅 ${pvp.rankTierName}</span><strong>#${pvp.playerRank} (${fmtNum(pvp.rating)})</strong></div>
-        <div class="stat-chip"><span>🏆 Xu ĐT</span><strong>${fmtNum(pvp.arenaCoins)}</strong></div>
+        <div class="stat-chip" title="Xu Đấu Trường: ${fmtNum(pvp.arenaCoins)}"><span>🏆 Xu ĐT</span><strong>${fmtCompact(pvp.arenaCoins)}</strong></div>
         <div class="stat-chip"><span>⚔️ Lượt hôm nay</span><strong>${pvp.dailyAttemptsUsed}/${pvp.dailyAttemptsLimit}</strong></div>
     `;
 
@@ -1278,7 +2087,11 @@ function renderPvpModal() {
     } else if (state.pvpTab === 'defense') {
         const heroes = state.data?.heroes || [];
         const usedIds = new Set(state.pvpDefenseDraft.filter(Boolean));
-        const slotLabels = ['Tuyến Đầu 1', 'Tuyến Đầu 2', 'Tuyến Đầu 3', 'Hậu Tuyến 4', 'Hậu Tuyến 5', 'Hậu Tuyến 6'];
+        const activePat = (state.data?.formationPatterns || []).find(p => p.code === state.data?.profile?.formationPattern)
+            || state.data?.formationPatterns?.[0];
+        const activeCells = activePat?.activeCells || [0, 2, 4, 6, 8];
+        const colLabels = ['Hàng Trước', 'Hàng Giữa', 'Hàng Sau'];
+        const slotLabels = Array.from({ length: 5 }, (_, i) => colLabels[Math.floor((activeCells[i] ?? i) / 3)] || 'Đội Hình');
         body.innerHTML = `
             <div class="sub-label">Đội hình Thủ Thành (Lực chiến thủ hiện tại: <strong style="color:#facc15;">${fmtNum(pvp.defensePower)}</strong>)</div>
             <div class="defense-slot-grid">
@@ -1310,9 +2123,9 @@ function renderPvpModal() {
             };
         });
         document.getElementById('btnCopyActiveDef').onclick = () => {
-            const copied = new Array(6).fill(null);
+            const copied = new Array(5).fill(null);
             for (const s of (state.data.formationSlots || [])) {
-                if (s.slotIndex >= 0 && s.slotIndex < 6) {
+                if (s.slotIndex >= 0 && s.slotIndex < 5) {
                     copied[s.slotIndex] = s.heroInstanceId || null;
                 }
             }
@@ -1322,7 +2135,8 @@ function renderPvpModal() {
         document.getElementById('btnSavePvpDef').onclick = () => withActionLock(async () => {
             try {
                 state.pvpData = await GameApi.updateArenaDefense(state.pvpDefenseDraft);
-                state.pvpDefenseDraft = [...(state.pvpData.defenseSlotHeroIds || new Array(6).fill(null))];
+                const rawDef = state.pvpData.defenseSlotHeroIds || [];
+                state.pvpDefenseDraft = Array.from({ length: 5 }, (_, i) => rawDef[i] ?? null);
                 renderPvpModal();
                 showToast('Đã lưu đội hình Thủ Thành Đấu Trường!');
             } catch (e) { showToast(e.message, true); }
@@ -1365,8 +2179,11 @@ async function openGuildModal() {
 function renderGuildModal() {
     const gData = state.guildData;
     if (!gData) return;
+    updateNotificationBadges();
 
-    document.getElementById('guildCoinsBadge').textContent = fmtNum(gData.guildCoins);
+    const guildCoinsEl = document.getElementById('guildCoinsBadge');
+    guildCoinsEl.textContent = fmtCompact(gData.guildCoins);
+    guildCoinsEl.title = `Xu Bang Hội: ${fmtNum(gData.guildCoins)}`;
     document.querySelectorAll('[data-guildtab]').forEach(b => b.classList.toggle('active', b.dataset.guildtab === state.guildTab));
     const body = document.getElementById('guildModalBody');
 
@@ -1563,6 +2380,7 @@ async function openQuestsModal() {
 function renderQuestsModal() {
     const q = state.questData;
     if (!q) return;
+    updateNotificationBadges();
     document.getElementById('questClaimableBadge').textContent = String(q.claimableCount || 0);
     document.querySelectorAll('[data-questtab]').forEach(b => b.classList.toggle('active', b.dataset.questtab === state.questTab));
 
@@ -1611,6 +2429,7 @@ async function openWelfareModal() {
 function renderWelfareModal() {
     const w = state.welfareData;
     if (!w) return;
+    updateNotificationBadges();
     document.getElementById('welfareVipBadge').textContent = String(w.vipLevel);
     document.querySelectorAll('[data-welfaretab]').forEach(b => b.classList.toggle('active', b.dataset.welfaretab === state.welfareTab));
     const body = document.getElementById('welfareModalBody');
@@ -1722,12 +2541,18 @@ async function openAccountModal() {
 async function resetClientStateAfterAuth() {
     battleRenderer?.stop();
     document.getElementById('arenaView').style.display = 'none';
+    setBattleExpanded(false);
     document.getElementById('campaignListView').style.display = 'block';
     document.getElementById('battleResultModal').style.display = 'none';
     document.getElementById('heroModal').style.display = 'none';
+    document.getElementById('inventoryModal').style.display = 'none';
+    closeItemSelectModal();
     state.battleContext = null;
     state.pveData = null;
     state.inventoryData = null;
+    state.inventoryTab = 'items';
+    state.selectedEquipId = null;
+    state.selectedInvItemCode = null;
     state.shopData = null;
     state.pvpData = null;
     state.guildData = null;
@@ -1737,6 +2562,7 @@ async function resetClientStateAfterAuth() {
     state.selectedHeroId = null;
     state.authStatus = await GameApi.getAuthMe();
     await refreshState();
+    await refreshNotificationBadges().catch(() => {});
 }
 
 function renderAccountModal() {
@@ -1817,6 +2643,11 @@ function switchTab(tabName) {
     document.querySelectorAll('.nav-btn').forEach(b => {
         b.classList.toggle('active', b.dataset.nav === tabName);
     });
+    if (tabName !== 'battle') {
+        setBattleExpanded(false);
+    } else {
+        setBattleExpanded(document.getElementById('arenaView')?.style.display !== 'none');
+    }
     if (tabName === 'battle' && state.pveSubTab !== 'campaign') {
         refreshPveOverview().catch(e => showToast(e.message, true));
     }
@@ -1848,6 +2679,15 @@ function bindEvents() {
     });
     document.getElementById('btnCloseInventoryModal').addEventListener('click', () => {
         document.getElementById('inventoryModal').style.display = 'none';
+    });
+    document.getElementById('btnCloseItemSelectModal').addEventListener('click', () => {
+        closeItemSelectModal();
+    });
+    document.querySelectorAll('.subtab-btn[data-invtab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            state.inventoryTab = btn.dataset.invtab;
+            renderInventoryModal();
+        });
     });
 
     document.getElementById('btnOpenShop').addEventListener('click', () => {
@@ -1950,11 +2790,36 @@ function bindEvents() {
         startStageBattle(nextStage);
     });
 
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+        backdrop.addEventListener('click', (e) => {
+            if (e.target === backdrop) {
+                backdrop.style.display = 'none';
+                if (backdrop.id === 'heroModal') {
+                    closeHeroModal();
+                }
+            }
+        });
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+                if (backdrop.style.display !== 'none') {
+                    backdrop.style.display = 'none';
+                    if (backdrop.id === 'heroModal') {
+                        closeHeroModal();
+                    }
+                }
+            });
+        }
+    });
+
     document.getElementById('btnClaimAfk').addEventListener('click', () => withActionLock(async () => {
         try {
             const res = await GameApi.claimAfk();
             showToast(`Đã nhận: +${fmtNum(res.goldGained)}🪙, +${fmtNum(res.expGained)}📘, +${fmtNum(res.stonesGained)}🔮`);
             await refreshState();
+            refreshNotificationBadges().catch(() => {});
         } catch (e) {
             showToast(e.message, true);
         }
@@ -1965,6 +2830,7 @@ function bindEvents() {
             const res = await GameApi.quickBattle();
             showToast(`Tác Chiến Nhanh (+2h): +${fmtNum(res.goldGained)}🪙, +${fmtNum(res.expGained)}📘, +${fmtNum(res.stonesGained)}🔮`);
             await refreshState();
+            refreshNotificationBadges().catch(() => {});
         } catch (e) {
             showToast(e.message, true);
         }
@@ -1979,19 +2845,33 @@ function bindEvents() {
         });
     });
 
-    document.querySelectorAll('#equipSlotFilters .chip').forEach(chip => {
+    document.querySelectorAll('#codexFactionFilters .chip').forEach(chip => {
         chip.addEventListener('click', () => {
-            document.querySelectorAll('#equipSlotFilters .chip').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('#codexFactionFilters .chip').forEach(c => c.classList.remove('active'));
             chip.classList.add('active');
-            state.equipSlotFilter = chip.dataset.slot;
-            renderEquipments();
+            state.codexFactionFilter = chip.dataset.faction;
+            renderCodex();
         });
     });
 
+    document.getElementById('btnClaimAllCodex').addEventListener('click', () => withActionLock(async () => {
+        const claimable = (state.data?.codex || []).filter(c => c.canClaimReward);
+        if (claimable.length === 0) return;
+        try {
+            let totalGained = 0;
+            for (const c of claimable) {
+                const res = await GameApi.claimCodexReward(c.templateCode);
+                totalGained += res.gemsGained || 0;
+            }
+            showToast(`Đã nhận toàn bộ Đồ Giám (${claimable.length} tướng): +${fmtNum(totalGained)} 💎!`);
+            await refreshState();
+        } catch (e) {
+            showToast(e.message, true);
+        }
+    }));
+
     document.getElementById('btnCloseHeroModal').addEventListener('click', () => {
-        state.selectedHeroId = null;
-        state.pickerSlotType = null;
-        document.getElementById('heroModal').style.display = 'none';
+        closeHeroModal();
     });
 
     document.getElementById('btnSaveFormation').addEventListener('click', () => withActionLock(async () => {
@@ -2033,6 +2913,7 @@ function bindEvents() {
             }
             showToast(`Triệu hồi x${count} thành công!`);
             await refreshState();
+            refreshNotificationBadges().catch(() => {});
         } catch (e) {
             showToast(e.message, true);
         }
@@ -2045,6 +2926,7 @@ function bindEvents() {
         const mode = state.battleContext?.mode;
         battleRenderer?.stop();
         document.getElementById('arenaView').style.display = 'none';
+        setBattleExpanded(false);
         document.getElementById('campaignListView').style.display = 'block';
         if (mode === 'arena') {
             switchTab('lobby');
@@ -2056,7 +2938,7 @@ function bindEvents() {
     });
 
     document.getElementById('btnSpeedToggle').addEventListener('click', (e) => {
-        state.speedMultiplier = state.speedMultiplier === 1 ? 2 : 1;
+        state.speedMultiplier = state.speedMultiplier >= 3 ? 1 : state.speedMultiplier + 1;
         e.target.textContent = `x${state.speedMultiplier}`;
         battleRenderer?.setSpeed(state.speedMultiplier);
     });
@@ -2106,6 +2988,7 @@ async function boot() {
     await refreshState();
     setInterval(updateAfkTick, 1000);
     assetLoader.init().then(() => renderAll());
+    refreshNotificationBadges().catch(() => {});
 }
 
 boot().catch(err => {

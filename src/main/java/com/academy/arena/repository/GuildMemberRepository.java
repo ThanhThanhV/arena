@@ -7,4 +7,6 @@ import java.util.Optional;
 
 public interface GuildMemberRepository extends JpaRepository<GuildMember, Long> {
     Optional<GuildMember> findByPlayerId(Long playerId);
+
+    void deleteByPlayerId(Long playerId);
 }

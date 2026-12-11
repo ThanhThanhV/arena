@@ -8,7 +8,7 @@ import java.util.List;
 public record PveOverviewDto(
         int highestTowerFloor,
         int maxTowerFloor,
-        int nextTowerRecommendedPower,
+        long nextTowerRecommendedPower,
         List<FactionTowerStatusDto> factionTowers,
         List<DungeonStatusDto> dungeons,
         BossStatusDto boss
@@ -20,7 +20,7 @@ public record PveOverviewDto(
             int highestFloor,
             int maxFloor,
             int ownedHeroCount,
-            int nextRecommendedPower
+            long nextRecommendedPower
     ) {
     }
 
@@ -38,7 +38,7 @@ public record PveOverviewDto(
     public record DungeonTierInfo(
             int tier,
             String label,
-            int recommendedPower,
+            long recommendedPower,
             String rewardSummary
     ) {
     }
@@ -46,7 +46,7 @@ public record PveOverviewDto(
     public record BossStatusDto(
             String name,
             String title,
-            int bossHp,
+            long bossHp,
             int attemptsUsed,
             int maxDailyAttempts,
             long dailyDamage,

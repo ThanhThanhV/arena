@@ -71,25 +71,27 @@ public class CampaignService {
         FactionAuraDto enemyAura = statCalc.computeFactionAura(enemyFactions);
 
         List<CombatUnit> enemyUnits = new ArrayList<>();
+        FormationPattern enemyPat = FormationPattern.values()[(stageNumber - 1) % FormationPattern.values().length];
         for (EnemySpawn e : stage.enemies()) {
             HeroTemplate t = catalog.getHero(e.templateCode());
             HeroStatsDto base = statCalc.computeHeroStats(t, e.level(), e.tier(), t.rarity().getBaseStars());
             double pveScale = 0.72 + stageNumber * 0.025 + (e.boss() ? 0.25 : 0.0);
             HeroStatsDto tuned = new HeroStatsDto(
-                    (int) Math.round(base.hp() * pveScale),
-                    (int) Math.round(base.atk() * (pveScale * 0.85)),
-                    (int) Math.round(base.def() * (pveScale * 0.85)),
+                    Math.round(base.hp() * pveScale),
+                    Math.round(base.atk() * (pveScale * 0.85)),
+                    Math.round(base.def() * (pveScale * 0.85)),
                     base.spd(),
                     base.critRate(),
                     base.combatPower()
             );
-            HeroStatsDto effective = statCalc.applyFormationAndAura(tuned, e.slotIndex(), FormationPattern.BALANCED, enemyAura);
+            HeroStatsDto effective = statCalc.applyFormationAndAura(tuned, e.slotIndex(), enemyPat, enemyAura);
             enemyUnits.add(new CombatUnit(
                     "E_" + e.slotIndex(),
                     false,
                     e.slotIndex(),
                     t,
                     e.level(),
+                    e.tier(),
                     e.boss(),
                     effective
             ));
@@ -163,13 +165,13 @@ public class CampaignService {
         );
     }
 
-    public int estimateStagePower(StageDefinition stage) {
-        int total = 0;
+    public long estimateStagePower(StageDefinition stage) {
+        long total = 0L;
         for (EnemySpawn e : stage.enemies()) {
             HeroTemplate t = catalog.getHero(e.templateCode());
             HeroStatsDto base = statCalc.computeHeroStats(t, e.level(), e.tier(), t.rarity().getBaseStars());
             double pveScale = 0.72 + stage.stageNumber() * 0.025 + (e.boss() ? 0.25 : 0.0);
-            total += (int) Math.round(base.combatPower() * pveScale);
+            total += Math.round(base.combatPower() * pveScale);
         }
         return total;
     }

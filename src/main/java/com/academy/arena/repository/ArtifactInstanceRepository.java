@@ -10,4 +10,5 @@ public interface ArtifactInstanceRepository extends JpaRepository<ArtifactInstan
     long countByPlayerId(Long playerId);
     List<ArtifactInstance> findByPlayerIdOrderByIdAsc(Long playerId);
     Optional<ArtifactInstance> findByPlayerIdAndArtifactCode(Long playerId, String artifactCode);
+    void deleteByPlayerId(Long playerId);
 }

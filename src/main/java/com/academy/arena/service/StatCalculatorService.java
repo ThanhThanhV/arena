@@ -27,6 +27,7 @@ public class StatCalculatorService {
     public static final int LEVELS_PER_TIER = 20;
     public static final int MAX_STARS = 10;
     public static final int STAR_UP_SHARD_COST = 50;
+    public static final long MAX_SAFE_STAT = 1_000_000_000_000_000L;
 
     public record EquipmentStatValues(int hp, int atk, int def, int spd, double critRate) {
     }
@@ -122,17 +123,17 @@ public class StatCalculatorService {
             crit += setCritFlat;
         }
 
-        int finalHp = (int) Math.min(Integer.MAX_VALUE, Math.max(1L, Math.round(hp)));
-        int finalAtk = (int) Math.min(Integer.MAX_VALUE, Math.max(1L, Math.round(atk)));
-        int finalDef = (int) Math.min(Integer.MAX_VALUE, Math.max(0L, Math.round(def)));
+        long finalHp = Math.min(MAX_SAFE_STAT, Math.max(1L, Math.round(hp)));
+        long finalAtk = Math.min(MAX_SAFE_STAT, Math.max(1L, Math.round(atk)));
+        long finalDef = Math.min(MAX_SAFE_STAT, Math.max(0L, Math.round(def)));
         double finalCrit = Math.min(0.85, crit);
 
-        int power = computeCombatPower(finalHp, finalAtk, finalDef, spd, finalCrit);
+        long power = computeCombatPower(finalHp, finalAtk, finalDef, spd, finalCrit);
         return new HeroStatsDto(finalHp, finalAtk, finalDef, spd, finalCrit, power);
     }
 
-    public int computeCombatPower(int hp, int atk, int def, int spd, double critRate) {
-        return (int) Math.min(Integer.MAX_VALUE, Math.max(0L, Math.round(hp * 0.18 + atk * 2.2 + def * 1.4 + spd * 3.0 + critRate * 500.0)));
+    public long computeCombatPower(long hp, long atk, long def, int spd, double critRate) {
+        return Math.min(MAX_SAFE_STAT, Math.max(0L, Math.round(hp * 0.18 + atk * 2.2 + def * 1.4 + spd * 3.0 + critRate * 500.0)));
     }
 
     public EquipmentStatValues computeEquipmentStats(EquipmentInstance eq) {
@@ -199,10 +200,10 @@ public class StatCalculatorService {
             return stats;
         }
         double scale = 1.0 + (level - 1) * 0.08;
-        int hp = (int) Math.round(stats.hp() * (1.0 + def.passiveHpPct() * scale));
-        int atk = (int) Math.round(stats.atk() * (1.0 + def.passiveAtkPct() * scale));
+        long hp = Math.min(MAX_SAFE_STAT, Math.max(1L, Math.round(stats.hp() * (1.0 + def.passiveHpPct() * scale))));
+        long atk = Math.min(MAX_SAFE_STAT, Math.max(1L, Math.round(stats.atk() * (1.0 + def.passiveAtkPct() * scale))));
         int spd = stats.spd() + (int) Math.round(def.passiveSpdFlat() * scale);
-        int power = computeCombatPower(hp, atk, stats.def(), spd, stats.critRate());
+        long power = computeCombatPower(hp, atk, stats.def(), spd, stats.critRate());
         return new HeroStatsDto(hp, atk, stats.def(), spd, stats.critRate(), power);
     }
 
@@ -236,12 +237,12 @@ public class StatCalculatorService {
                 spdFlat += lv;
             }
         }
-        int hp = (int) Math.round(stats.hp() * hpMult);
-        int atk = (int) Math.round(stats.atk() * atkMult);
-        int def = (int) Math.round(stats.def() * defMult);
+        long hp = Math.min(MAX_SAFE_STAT, Math.max(1L, Math.round(stats.hp() * hpMult)));
+        long atk = Math.min(MAX_SAFE_STAT, Math.max(1L, Math.round(stats.atk() * atkMult)));
+        long def = Math.min(MAX_SAFE_STAT, Math.max(0L, Math.round(stats.def() * defMult)));
         int spd = stats.spd() + spdFlat;
         double crit = Math.min(0.95, stats.critRate() + critFlat);
-        int power = computeCombatPower(hp, atk, def, spd, crit);
+        long power = computeCombatPower(hp, atk, def, spd, crit);
         return new HeroStatsDto(hp, atk, def, spd, crit, power);
     }
 
@@ -314,8 +315,8 @@ public class StatCalculatorService {
         int maxCount = sorted.get(0);
         int secondCount = sorted.size() > 1 ? sorted.get(1) : 0;
 
-        if (maxCount >= 6) {
-            return new FactionAuraDto("Thuần Hệ Tối Thượng", "6 tướng cùng hệ: +20% Công, +20% HP", 0.20, 0.20, 0.0);
+        if (maxCount >= 5) {
+            return new FactionAuraDto("Thuần Hệ Tối Thượng", "5 tướng cùng hệ: +20% Công, +20% HP", 0.20, 0.20, 0.0);
         }
         if (maxCount >= 4) {
             return new FactionAuraDto("Cộng Hưởng Hệ (" + maxCount + ")", maxCount + " tướng cùng hệ: +12% Công, +12% HP", 0.12, 0.12, 0.0);
@@ -332,18 +333,35 @@ public class StatCalculatorService {
         return new FactionAuraDto("Đội Hình Tự Do", "Cần ≥3 tướng cùng hệ hoặc 5 hệ khác nhau để kích hoạt Aura.", 0.0, 0.0, 0.0);
     }
 
-    public HeroStatsDto applyFormationAndAura(HeroStatsDto base, int slotIndex, FormationPattern pattern, FactionAuraDto aura) {
-        boolean frontRow = slotIndex >= 0 && slotIndex <= 2;
-        double hpMult = 1.0 + aura.hpBonusPct() + (frontRow ? pattern.getFrontHpPct() : 0.0);
-        double atkMult = 1.0 + aura.atkBonusPct() + (frontRow ? pattern.getFrontAtkPct() : pattern.getBackAtkPct());
-        double defMult = 1.0 + (frontRow ? pattern.getFrontDefPct() : 0.0);
-        double spdMult = 1.0 + aura.spdBonusPct() + (frontRow ? pattern.getFrontSpdPct() : pattern.getBackSpdPct());
+    public HeroStatsDto applyFormationAndAura(HeroStatsDto base, int gridCell, FormationPattern pattern, FactionAuraDto aura) {
+        int col = Math.max(0, Math.min(2, gridCell / 3)); // 0=Front, 1=Mid, 2=Back
+        double patHp = switch (col) {
+            case 0 -> pattern.getFrontHpPct();
+            case 1 -> pattern.getMidHpPct();
+            default -> 0.0;
+        };
+        double patAtk = switch (col) {
+            case 0 -> pattern.getFrontAtkPct();
+            case 1 -> pattern.getMidAtkPct();
+            default -> pattern.getBackAtkPct();
+        };
+        double patDef = (col == 0) ? pattern.getFrontDefPct() : 0.0;
+        double patSpd = switch (col) {
+            case 0 -> pattern.getFrontSpdPct();
+            case 1 -> pattern.getMidSpdPct();
+            default -> pattern.getBackSpdPct();
+        };
 
-        int hp = (int) Math.round(base.hp() * hpMult);
-        int atk = (int) Math.round(base.atk() * atkMult);
-        int def = (int) Math.round(base.def() * defMult);
+        double hpMult = 1.0 + aura.hpBonusPct() + patHp;
+        double atkMult = 1.0 + aura.atkBonusPct() + patAtk;
+        double defMult = 1.0 + patDef;
+        double spdMult = 1.0 + aura.spdBonusPct() + patSpd;
+
+        long hp = Math.min(MAX_SAFE_STAT, Math.max(1L, Math.round(base.hp() * hpMult)));
+        long atk = Math.min(MAX_SAFE_STAT, Math.max(1L, Math.round(base.atk() * atkMult)));
+        long def = Math.min(MAX_SAFE_STAT, Math.max(0L, Math.round(base.def() * defMult)));
         int spd = (int) Math.round(base.spd() * spdMult);
-        int power = computeCombatPower(hp, atk, def, spd, base.critRate());
+        long power = computeCombatPower(hp, atk, def, spd, base.critRate());
         return new HeroStatsDto(hp, atk, def, spd, base.critRate(), power);
     }
 }

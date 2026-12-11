@@ -22,12 +22,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -165,7 +167,7 @@ class EdgeCasesIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.stageCode").value("T-51"));
 
-        int[] checkpoints = {50, 150, 300, 600, 1500};
+        int[] checkpoints = {50, 150, 300, 600, 1500, 6000, 20000};
         long prevPower = 0L;
         for (int fl : checkpoints) {
             PveProgress p = pveRepo.findByPlayerId(playerId).orElseThrow();
@@ -200,12 +202,19 @@ class EdgeCasesIntegrationTest {
         profile.setGems(2_000L);
         playerRepo.save(profile);
 
-        // 1. Guild Donate limit (3/day) & Boss limit (2/day) on isolated guest session
-        JsonNode guildOv = objectMapper.readTree(
-                mockMvc.perform(get("/api/guild/overview").session(session)).andReturn().getResponse().getContentAsString()
-        );
-        long npcId = guildOv.get("directory").get(0).get("id").asLong();
-        mockMvc.perform(post("/api/guild/join/" + npcId).session(session).with(csrf())).andExpect(status().isOk());
+        // 1. Guild Donate limit (3/day) & Boss limit (2/day) inside a dedicated temporary Guild (leaves shared NPC Guilds untouched)
+        String tempGuildName = "EdgeGuild_" + (System.nanoTime() % 1_000_000L);
+        mockMvc.perform(post("/api/guild/create")
+                        .session(session)
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "name", tempGuildName,
+                                "bannerIcon", "⚔️",
+                                "notice", "Isolated integration test guild"
+                        ))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.inGuild").value(true));
 
         for (int i = 0; i < 3; i++) {
             mockMvc.perform(post("/api/guild/donate").param("type", "GOLD").session(session).with(csrf())).andExpect(status().isOk());
@@ -216,6 +225,10 @@ class EdgeCasesIntegrationTest {
             mockMvc.perform(post("/api/guild/boss/battle").session(session).with(csrf())).andExpect(status().isOk());
         }
         mockMvc.perform(post("/api/guild/boss/battle").session(session).with(csrf())).andExpect(status().isConflict());
+
+        mockMvc.perform(post("/api/guild/leave").session(session).with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.inGuild").value(false));
 
         // 2. Shop: duplicate offer -> 409; insufficient currency -> 409
         mockMvc.perform(post("/api/shop/buy/SHOP_STONES_100").session(session).with(csrf())).andExpect(status().isOk());

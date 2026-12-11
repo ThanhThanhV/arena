@@ -7,4 +7,6 @@ import java.util.Optional;
 
 public interface PveProgressRepository extends JpaRepository<PveProgress, Long> {
     Optional<PveProgress> findByPlayerId(Long playerId);
+
+    void deleteByPlayerId(Long playerId);
 }

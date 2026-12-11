@@ -1,7 +1,10 @@
 export class AssetLoader {
     constructor() {
-        this.manifest = { heroes: {}, backgrounds: {} };
+        this.manifest = { heroes: {}, sprites: {}, spriteSheets: {}, vfx: {}, backgrounds: {} };
         this.heroImages = new Map();
+        this.heroSprites = new Map();
+        this.heroSheets = new Map();
+        this.vfxImages = new Map();
         this.bgImages = new Map();
     }
 
@@ -19,6 +22,21 @@ export class AssetLoader {
         for (const [key, url] of Object.entries(this.manifest.heroes || {})) {
             loads.push(this._tryLoad(url).then((img) => {
                 if (img) this.heroImages.set(key, img);
+            }));
+        }
+        for (const [key, url] of Object.entries(this.manifest.sprites || {})) {
+            loads.push(this._tryLoad(url).then((img) => {
+                if (img) this.heroSprites.set(key, img);
+            }));
+        }
+        for (const [key, url] of Object.entries(this.manifest.spriteSheets || {})) {
+            loads.push(this._tryLoad(url).then((img) => {
+                if (img) this.heroSheets.set(key, img);
+            }));
+        }
+        for (const [key, url] of Object.entries(this.manifest.vfx || {})) {
+            loads.push(this._tryLoad(url).then((img) => {
+                if (img) this.vfxImages.set(key, img);
             }));
         }
         for (const [key, url] of Object.entries(this.manifest.backgrounds || {})) {
@@ -40,6 +58,22 @@ export class AssetLoader {
 
     getHeroImage(key) {
         return this.heroImages.get(key) || null;
+    }
+
+    getHeroSprite(key) {
+        return this.heroSprites.get(key) || null;
+    }
+
+    getHeroAttackSprite(key) {
+        return this.getHeroSprite(key);
+    }
+
+    getHeroSheet(key) {
+        return this.heroSheets.get(key) || null;
+    }
+
+    getVfxImage(key) {
+        return this.vfxImages.get(key) || null;
     }
 
     getBackgroundImage(key) {

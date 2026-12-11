@@ -10,7 +10,7 @@ public record StageSummaryDto(
         boolean cleared,
         boolean unlocked,
         int enemyCount,
-        int recommendedPower,
+        long recommendedPower,
         long firstClearGems,
         int firstClearTickets,
         long firstClearGold

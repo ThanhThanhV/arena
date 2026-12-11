@@ -11,4 +11,5 @@ public interface EquipmentInstanceRepository extends JpaRepository<EquipmentInst
     List<EquipmentInstance> findByPlayerIdOrderByIdAsc(Long playerId);
     List<EquipmentInstance> findByPlayerIdAndEquippedHeroId(Long playerId, Long equippedHeroId);
     Optional<EquipmentInstance> findByIdAndPlayerId(Long id, Long playerId);
+    void deleteByPlayerId(Long playerId);
 }

@@ -10,4 +10,5 @@ public interface HeroInstanceRepository extends JpaRepository<HeroInstance, Long
     List<HeroInstance> findByPlayerIdOrderByIdAsc(Long playerId);
     Optional<HeroInstance> findByPlayerIdAndTemplateCode(Long playerId, String templateCode);
     Optional<HeroInstance> findByIdAndPlayerId(Long id, Long playerId);
+    void deleteByPlayerId(Long playerId);
 }
