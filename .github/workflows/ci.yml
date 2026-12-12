@@ -49,6 +49,11 @@ jobs:
       - name: Start Spring Boot with the H2 test classpath
         shell: bash
         run: |
+          export SPRING_DATASOURCE_URL='jdbc:h2:mem:arena;DB_CLOSE_DELAY=-1'
+          export SPRING_DATASOURCE_DRIVER_CLASS_NAME=org.h2.Driver
+          export SPRING_DATASOURCE_USERNAME=sa
+          export SPRING_DATASOURCE_PASSWORD=
+          export SPRING_JPA_HIBERNATE_DDL_AUTO=create-drop
           mvn -B spring-boot:run -Dspring-boot.run.useTestClasspath=true -Dspring-boot.run.arguments="--server.port=8080" > /tmp/arena-app.log 2>&1 &
           echo $! > /tmp/arena-app.pid
           for attempt in $(seq 1 60); do
