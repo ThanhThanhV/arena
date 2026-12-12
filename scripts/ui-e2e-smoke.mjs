@@ -80,6 +80,12 @@ try {
         await page.waitForFunction(() => document.getElementById('battleResultModal')?.style.display === 'flex', null, { timeout: 60_000 });
     }
 
+    if (await page.locator('#battleResultModal').evaluate(el => el.style.display === 'flex')) {
+        await page.locator('#btnResultClose').click();
+    }
+    await page.locator('#btnBackToStages').click();
+    await page.locator('.bottom-nav [data-nav="lobby"]').click();
+
     // Desktop shell after resizing the same live session.
     await page.setViewportSize({ width: 1280, height: 900 });
     const desktop = await page.evaluate(() => ({
