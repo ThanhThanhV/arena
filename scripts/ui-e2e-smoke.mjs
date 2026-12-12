@@ -17,6 +17,18 @@ try {
     await page.locator('.bottom-nav [data-nav="heroes"]').click();
     await page.locator('#heroGrid .hero-card').first().click();
     await page.waitForFunction(() => document.getElementById('heroModal')?.style.display === 'flex');
+    const levelUpResponse = page.waitForResponse(response =>
+        /\\/api\\/heroes\\/\\d+\\/level-up/.test(response.url()) && response.request().method() === 'POST'
+    );
+    await page.locator('#btnModalLv1').click();
+    await levelUpResponse;
+    await page.waitForFunction(() => document.getElementById('btnModalReset')?.disabled === false);
+    const resetResponse = page.waitForResponse(response =>
+        /\\/api\\/heroes\\/\\d+\\/reset/.test(response.url()) && response.request().method() === 'POST'
+    );
+    await page.locator('#btnModalReset').click();
+    await resetResponse;
+    await page.waitForFunction(() => document.getElementById('btnModalReset')?.disabled === true);
     await page.locator('#btnCloseHeroModal').click();
     await page.waitForFunction(() => document.getElementById('heroModal')?.style.display === 'none');
 
@@ -77,6 +89,31 @@ try {
         document.getElementById('accountModal')?.style.display === 'none'
         && document.getElementById('topAccountLabel')?.textContent === username,
     testUsername);
+
+    // Double-clicking the AFK claim in the same event turn must dispatch only one mutation.
+    let afkClaimRequests = 0;
+    const countAfkClaim = request => {
+        if (request.url().includes('/api/afk/claim') && request.method() === 'POST') afkClaimRequests += 1;
+    };
+    page.on('request', countAfkClaim);
+    const afkClaimResponse = page.waitForResponse(response =>
+        response.url().includes('/api/afk/claim') && response.request().method() === 'POST'
+    );
+    await page.evaluate(() => {
+        const button = document.getElementById('btnClaimAfk');
+        button.click();
+        button.click();
+    });
+    await afkClaimResponse;
+    await page.waitForFunction(() => !document.getElementById('btnClaimAfk')?.disabled);
+    page.off('request', countAfkClaim);
+    assert.equal(afkClaimRequests, 1, 'Rapid duplicate AFK claim must issue one POST only');
+
+    // Refresh from a non-Lobby tab must restore the authenticated session and boot cleanly.
+    await page.locator('.bottom-nav [data-nav="heroes"]').click();
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => document.querySelectorAll('#heroGrid .hero-card').length > 0, null, { timeout: 60_000 });
+    assert.equal((await page.locator('#topAccountLabel').textContent()).trim(), testUsername);
 
     // Real campaign battle: speed cycle, skip, result, retry and next-stage dispatch.
     const firstBattleResponse = page.waitForResponse(response =>
@@ -156,7 +193,7 @@ try {
 
     assert.deepEqual(pageErrors, [], pageErrors.join('\\n'));
     assert.equal(nextStageExercised, true, 'Next-stage battle dispatch must be exercised');
-    console.log('Live app E2E PASS: boot, mobile navigation, hero detail, formation save, Inventory/Shop/Quest/PvP/Guild/Welfare/Account, register/logout/login, battle speed/skip, result, retry, next stage, mobile landscape, desktop resize.');
+    console.log('Live app E2E PASS: boot, mobile navigation, hero detail, formation save, hero level-up/reset, Inventory/Shop/Quest/PvP/Guild/Welfare/Account, register/logout/login, session refresh, duplicate-claim guard, battle speed/skip, result, retry, next stage, mobile landscape, desktop resize.');
 } finally {
     await browser.close();
 }
