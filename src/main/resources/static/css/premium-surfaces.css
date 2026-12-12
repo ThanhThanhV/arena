@@ -422,3 +422,58 @@ body {
 @media (prefers-reduced-motion: reduce) {
     .modal-card { animation: none !important; }
 }
+
+/* Economy, social and progression surfaces. */
+.codex-status-pill, .codex-unowned, .codex-owned, .claimable, .owned, .purchased {
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    background: rgba(8,13,27,.58);
+}
+.codex-status-pill.claimable, .claimable {
+    border-color: rgba(85,201,139,.38);
+    color: #8ce0b1;
+    background: rgba(85,201,139,.1);
+}
+.codex-unowned { opacity: .72; filter: saturate(.65); }
+.day-card, .quick-tile, .tier-btn, .milestone-row, .rank-row, .tech-card {
+    border: 1px solid rgba(168,178,199,.17);
+    border-radius: 13px;
+    background: linear-gradient(145deg, rgba(32,46,75,.88), rgba(14,22,40,.94));
+}
+.day-card.claimed, .purchased {
+    border-color: rgba(85,201,139,.28);
+    background: linear-gradient(145deg, rgba(33,79,70,.38), rgba(14,29,39,.88));
+}
+.quick-tile:hover, .tier-btn:hover, .day-card:hover {
+    border-color: rgba(216,173,85,.42);
+}
+.quest-card { padding: 13px; }
+.quest-bar-track { height: 6px; }
+.quest-bar-fill { background: linear-gradient(90deg, var(--color-blue), var(--color-purple)); }
+.guild-hp-track { height: 9px; border: 1px solid rgba(230,107,120,.22); }
+.guild-hp-fill { background: linear-gradient(90deg, #d95768, #f08b73); }
+.guild-input, .guild-input input, #accountModalBody input, #welfareModalBody input {
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    background: rgba(8,13,27,.68);
+    color: var(--text-primary);
+}
+.rank-row.is-player {
+    border-color: rgba(216,173,85,.48);
+    background: linear-gradient(100deg, rgba(216,173,85,.14), rgba(32,46,75,.8));
+}
+.arena-title-wrap strong { color: var(--color-gold-light); font-family: var(--font-display); }
+.arena-controls, .arena-replay-btns { gap: 8px; }
+.arena-footer {
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    background: rgba(17,26,48,.88);
+}
+#inventoryModalBody, #shopModalBody, #pvpModalBody, #guildModalBody,
+#questModalBody, #welfareModalBody, #accountModalBody {
+    color: var(--text-primary);
+}
+#inventoryModalBody .sub-label, #shopModalBody .sub-label,
+#pvpModalBody .sub-label, #guildModalBody .sub-label {
+    color: var(--color-gold-light);
+}
