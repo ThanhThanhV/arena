@@ -1,0 +1,86 @@
+/* Shared component baseline — Academy Arena V2
+ * Keep selectors deliberately narrow so existing gameplay-specific layouts remain intact.
+ */
+:where(button, input, select, textarea) {
+    font: inherit;
+}
+
+:where(button) {
+    -webkit-tap-highlight-color: transparent;
+}
+
+:where(button:disabled, input:disabled, select:disabled, textarea:disabled) {
+    cursor: not-allowed;
+}
+
+:where(input, select, textarea) {
+    color: var(--text-primary);
+    accent-color: var(--color-gold);
+}
+
+:where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    border-color: var(--border-subtle);
+    border-radius: var(--radius-sm);
+}
+
+:where(input:not([type="checkbox"]):not([type="radio"]):focus-visible, select:focus-visible, textarea:focus-visible) {
+    outline: 2px solid var(--color-gold-light);
+    outline-offset: 2px;
+}
+
+:where(button, a, input, select, textarea) {
+    touch-action: manipulation;
+}
+
+.btn {
+    border-radius: var(--radius-md);
+    transition:
+        transform var(--duration-fast) var(--ease-standard),
+        filter var(--duration-fast) var(--ease-standard),
+        box-shadow var(--duration-normal) var(--ease-standard);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #278fc9, #7464c8);
+    box-shadow: 0 5px 16px rgba(75, 168, 232, 0.2);
+}
+
+.btn-gold {
+    background: linear-gradient(180deg, var(--color-gold-light), var(--color-gold));
+    color: #171626;
+    box-shadow: 0 5px 16px rgba(216, 173, 85, 0.2);
+}
+
+.btn-secondary {
+    background: var(--surface-card-raised, #202e4b);
+}
+
+.card,
+.modal-card {
+    box-shadow: var(--shadow-card);
+}
+
+.subtab-btn,
+.chip,
+.nav-btn,
+.rail-btn {
+    transition:
+        color var(--duration-fast) var(--ease-standard),
+        background-color var(--duration-fast) var(--ease-standard),
+        border-color var(--duration-fast) var(--ease-standard);
+}
+
+.subtab-btn.active {
+    background: linear-gradient(135deg, #278fc9, #7464c8);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .btn:not(:disabled):hover {
+        filter: brightness(1.08);
+    }
+
+    .btn-primary:not(:disabled):hover,
+    .btn-gold:not(:disabled):hover {
+        box-shadow: var(--shadow-premium);
+    }
+}
