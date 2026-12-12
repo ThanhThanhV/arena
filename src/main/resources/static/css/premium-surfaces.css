@@ -386,3 +386,39 @@ body {
     .tab-panel { animation: none; }
     .hero-card, .stage-item, .activity-link, .city-fight-cta { transition: none; }
 }
+
+/* Mobile-first interaction surfaces: modals become reachable bottom sheets. */
+@media (max-width: 599px) {
+    .modal-backdrop {
+        align-items: flex-end;
+        padding: max(8px, env(safe-area-inset-top, 0px)) 8px 0;
+    }
+    .modal-card {
+        width: 100%;
+        max-width: none;
+        max-height: min(90dvh, 860px);
+        margin: 0;
+        padding: 18px 14px calc(16px + env(safe-area-inset-bottom, 0px));
+        border-radius: 20px 20px 0 0;
+        border-bottom: 0;
+        animation: sheet-enter .2s ease-out both;
+    }
+    .modal-card::before {
+        display: block;
+        width: 38px;
+        height: 4px;
+        margin: -8px auto 14px;
+        border-radius: 99px;
+        content: "";
+        background: rgba(168,178,199,.38);
+    }
+    .modal-close { top: 12px; right: 12px; }
+    .modal-card .subtab-bar { top: -1px; }
+}
+@keyframes sheet-enter {
+    from { opacity: .7; transform: translateY(22px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .modal-card { animation: none !important; }
+}
