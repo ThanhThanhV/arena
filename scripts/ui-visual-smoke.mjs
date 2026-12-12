@@ -23,6 +23,7 @@ const failures = [];
 
 try {
     await page.goto(pathToFileURL(fixturePath).href, { waitUntil: 'load' });
+    await page.addStyleTag({ content: '*, *::before, *::after { animation: none !important; transition: none !important; }' });
     await page.evaluate(() => document.fonts.ready);
 
     for (const width of widths) {
