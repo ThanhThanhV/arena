@@ -168,12 +168,23 @@ try {
     }
 
     await page.setViewportSize({ width: 844, height: 390 });
-    const landscape = await page.evaluate(() => ({
-        overflow: document.documentElement.scrollWidth > innerWidth + 1,
-        bottomNav: getComputedStyle(document.querySelector('.bottom-nav')).display
-    }));
+    const landscape = await page.evaluate(() => {
+        const canvas = document.getElementById('battleCanvas');
+        const rect = canvas.getBoundingClientRect();
+        return {
+            overflow: document.documentElement.scrollWidth > innerWidth + 1,
+            bottomNav: getComputedStyle(document.querySelector('.bottom-nav')).display,
+            canvasWidth: rect.width,
+            canvasHeight: rect.height,
+            intrinsicWidth: canvas.width,
+            intrinsicHeight: canvas.height
+        };
+    });
     assert.equal(landscape.overflow, false, 'Mobile landscape must not overflow horizontally');
     assert.notEqual(landscape.bottomNav, 'none', 'Mobile bottom navigation must remain visible in landscape');
+    assert.ok(landscape.canvasWidth > 0 && landscape.canvasWidth <= 844, 'Battle canvas must scale to landscape width');
+    assert.ok(landscape.canvasHeight > 0 && landscape.intrinsicWidth > 0 && landscape.intrinsicHeight > 0,
+        'Battle canvas must keep valid display and intrinsic dimensions');
     await page.setViewportSize({ width: 390, height: 844 });
 
     if (await page.locator('#battleResultModal').evaluate(el => el.style.display === 'flex')) {
