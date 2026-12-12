@@ -64,11 +64,10 @@ try {
     }
 
     // Exercise the production battle renderer's speed and skip lifecycle on a real browser canvas.
-    await page.addScriptTag({
-        type: 'module',
-        content: `import { BattleCanvasRenderer } from '${pathToFileURL(battleScriptPath).href}';
-            window.BattleCanvasRenderer = BattleCanvasRenderer;`
-    });
+    await page.evaluate(async (moduleUrl) => {
+        const module = await import(moduleUrl);
+        window.BattleCanvasRenderer = module.BattleCanvasRenderer;
+    }, pathToFileURL(battleScriptPath).href);
     const battleSmoke = await page.evaluate(() => {
         const canvas = document.createElement('canvas');
         canvas.width = 480;
