@@ -1,0 +1,122 @@
+/* Premium UI Design Tokens — Academy Arena V2
+ * Loaded after game.css so legacy variables resolve to the new palette.
+ */
+:root {
+    color-scheme: dark;
+
+    /* Core palette */
+    --color-midnight: #080d1b;
+    --color-navy: #111a30;
+    --color-card: #18233b;
+    --color-card-raised: #202e4b;
+    --color-gold: #d8ad55;
+    --color-gold-light: #f5d88a;
+    --color-blue: #4ba8e8;
+    --color-purple: #9672df;
+    --color-text: #f3f4f8;
+    --color-text-muted: #a8b2c7;
+    --color-success: #55c98b;
+    --color-danger: #e66b78;
+
+    /* Semantic tokens */
+    --surface-page: var(--color-midnight);
+    --surface-shell: var(--color-navy);
+    --surface-card: var(--color-card);
+    --surface-card-hover: var(--color-card-raised);
+    --border-subtle: rgba(168, 178, 199, 0.18);
+    --border-strong: rgba(216, 173, 85, 0.42);
+    --text-primary: var(--color-text);
+    --text-secondary: var(--color-text-muted);
+    --accent-primary: var(--color-blue);
+    --accent-premium: var(--color-gold);
+    --status-success: var(--color-success);
+    --status-danger: var(--color-danger);
+
+    /* Typography */
+    --font-sans: Inter, "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: "Segoe UI", Georgia, serif;
+    --font-size-xs: 0.6875rem;
+    --font-size-sm: 0.8125rem;
+    --font-size-md: 0.9375rem;
+    --font-size-lg: 1.125rem;
+    --font-size-xl: 1.375rem;
+    --line-height-copy: 1.5;
+    --line-height-heading: 1.2;
+
+    /* Spacing scale */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.25rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+    --space-10: 2.5rem;
+    --space-12: 3rem;
+
+    /* Shape, elevation and motion */
+    --radius-sm: 0.5rem;
+    --radius-md: 0.75rem;
+    --radius-lg: 1rem;
+    --radius-xl: 1.25rem;
+    --radius-pill: 999px;
+    --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.24);
+    --shadow-premium: 0 0 22px rgba(216, 173, 85, 0.14);
+    --duration-fast: 120ms;
+    --duration-normal: 180ms;
+    --duration-slow: 280ms;
+    --ease-standard: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+    /* Layer scale */
+    --z-content: 1;
+    --z-sticky: 20;
+    --z-nav: 30;
+    --z-overlay: 80;
+    --z-modal: 90;
+    --z-toast: 100;
+
+    /* Backward-compatible names used by game.css and app-generated markup */
+    --bg-deep: var(--color-midnight);
+    --bg-shell: var(--color-navy);
+    --bg-card: rgba(24, 35, 59, 0.94);
+    --bg-card-hover: rgba(32, 46, 75, 0.97);
+    --border-soft: var(--border-subtle);
+    --text-main: var(--text-primary);
+    --text-muted: var(--text-secondary);
+    --accent: var(--color-blue);
+    --gold: var(--color-gold-light);
+    --danger: var(--color-danger);
+    --success: var(--color-success);
+}
+
+html {
+    font-family: var(--font-sans);
+    text-size-adjust: 100%;
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    color: var(--text-primary);
+    line-height: var(--line-height-copy);
+}
+
+:focus-visible {
+    outline: 2px solid var(--color-gold-light);
+    outline-offset: 3px;
+}
+
+::selection {
+    color: var(--color-midnight);
+    background: var(--color-gold-light);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
