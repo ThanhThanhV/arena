@@ -82,8 +82,46 @@ try {
         await page.evaluate(() => { document.getElementById('inventoryModal').style.display = 'none'; });
     }
 
-    assert.deepEqual(failures, [], failures.join('\n'));
-    console.log(`Responsive visual smoke PASS: ${widths.length} viewport widths + 5 modal viewport checks.`);
+    const foundation = await page.evaluate(() => {
+        const triggerButtons = [...document.querySelectorAll('[data-trigger]')];
+        const missingTargets = triggerButtons
+            .map(button => button.dataset.trigger)
+            .filter(id => !document.getElementById(id));
+        const ids = [...document.querySelectorAll('[id]')].map(el => el.id);
+        const duplicateIds = ids.filter((id, index) => ids.indexOf(id) !== index);
+        const dialogCards = [...document.querySelectorAll('.modal-card[role="dialog"]')];
+        const unnamedDialogs = dialogCards.filter(card =>
+            !card.getAttribute('aria-label') && !card.getAttribute('aria-labelledby')
+        );
+        const navTargets = [...document.querySelectorAll('[data-nav]')]
+            .map(button => button.dataset.nav)
+            .filter(tab => !document.getElementById('tab-' + tab));
+        const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+        return {
+            missingTargets, duplicateIds, unnamedDialogs: unnamedDialogs.length, navTargets,
+            dialogCount: dialogCards.length,
+            touchTargets: [...document.querySelectorAll('.bottom-nav .nav-btn')]
+                .map(el => Math.min(el.getBoundingClientRect().width, el.getBoundingClientRect().height))
+        };
+    });
+    if (foundation.missingTargets.length) failures.push(`Missing data-trigger targets: ${foundation.missingTargets.join(', ')}`);
+    if (foundation.duplicateIds.length) failures.push(`Duplicate HTML IDs: ${foundation.duplicateIds.join(', ')}`);
+    if (foundation.unnamedDialogs) failures.push(`${foundation.unnamedDialogs} modal dialogs have no accessible name`);
+    if (foundation.navTargets.length) failures.push(`Missing navigation panels: ${foundation.navTargets.join(', ')}`);
+    if (foundation.touchTargets.some(size => size < 40)) failures.push('Bottom navigation has a touch target below 40px');
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const motion = await page.evaluate(() => ({
+        panelAnimation: getComputedStyle(document.querySelector('.tab-panel')).animationDuration,
+        modalAnimation: getComputedStyle(document.querySelector('#inventoryModal .modal-card')).animationDuration
+    }));
+    if (parseFloat(motion.panelAnimation) > 0.001 || parseFloat(motion.modalAnimation) > 0.001) {
+        failures.push(`Reduced motion not respected: ${JSON.stringify(motion)}`);
+    }
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+
+    assert.deepEqual(failures, [], failures.join('\\n'));
+    console.log(`Responsive visual smoke PASS: ${widths.length} viewport widths + 5 modal checks + foundation checks (${foundation.dialogCount} dialogs).`);
 } finally {
     await browser.close();
     await fs.rm(fixturePath, { force: true });
