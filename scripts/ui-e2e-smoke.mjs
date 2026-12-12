@@ -18,13 +18,13 @@ try {
     await page.locator('#heroGrid .hero-card').first().click();
     await page.waitForFunction(() => document.getElementById('heroModal')?.style.display === 'flex');
     const levelUpResponse = page.waitForResponse(response =>
-        /\\/api\\/heroes\\/\\d+\\/level-up/.test(response.url()) && response.request().method() === 'POST'
+        response.url().includes('/api/heroes/') && response.url().includes('/level-up') && response.request().method() === 'POST'
     );
     await page.locator('#btnModalLv1').click();
     await levelUpResponse;
     await page.waitForFunction(() => document.getElementById('btnModalReset')?.disabled === false);
     const resetResponse = page.waitForResponse(response =>
-        /\\/api\\/heroes\\/\\d+\\/reset/.test(response.url()) && response.request().method() === 'POST'
+        response.url().includes('/api/heroes/') && response.url().includes('/reset') && response.request().method() === 'POST'
     );
     await page.locator('#btnModalReset').click();
     await resetResponse;
