@@ -57,6 +57,24 @@
         </div>
     </header>
 
+    <!-- Responsive content shell: desktop navigation + primary viewport + activity shortcuts -->
+    <div class="desktop-shell-row">
+        <aside class="desktop-sidebar" aria-label="Điều hướng chính">
+            <div class="desktop-brand">
+                <span class="desktop-brand-mark">✦</span>
+                <div><strong>ACADEMY</strong><small>ARENA</small></div>
+            </div>
+            <div class="desktop-nav-label">THÀNH PHỐ</div>
+            <nav class="desktop-nav">
+                <button class="nav-btn active" data-nav="lobby"><span class="nav-ico">🏰</span><span>Thành Chính</span></button>
+                <button class="nav-btn" data-nav="heroes"><span class="nav-ico">🦸</span><span>Anh Hùng</span></button>
+                <button class="nav-btn" data-nav="formation"><span class="nav-ico">🛡️</span><span>Đội Hình</span></button>
+                <button class="nav-btn" data-nav="summon"><span class="nav-ico">✨</span><span>Chiêu Mộ</span></button>
+                <button class="nav-btn" data-nav="battle"><span class="nav-ico">⚔️</span><span>Chiến Đấu</span></button>
+            </nav>
+            <div class="desktop-sidebar-foot"><span class="desktop-online-dot"></span> Học viện đang hoạt động</div>
+        </aside>
+
     <!-- Main Scrollable Viewport -->
     <main class="main-viewport">
 
@@ -346,6 +364,18 @@
         </section>
 
     </main>
+
+        <aside class="activity-rail" aria-label="Hoạt động và tiện ích">
+            <div class="activity-rail-heading"><span>TRUNG TÂM HOẠT ĐỘNG</span><span class="activity-live-dot"></span></div>
+            <button class="activity-link" data-trigger="btnOpenQuests"><span class="activity-link-icon">📜</span><span><strong>Nhiệm vụ</strong><small>Ngày, tuần và thành tựu</small></span><span class="activity-chevron">›</span></button>
+            <button class="activity-link" data-trigger="btnOpenInventory"><span class="activity-link-icon">🎒</span><span><strong>Túi đồ</strong><small>Vật phẩm và trang bị</small></span><span class="activity-chevron">›</span></button>
+            <button class="activity-link" data-trigger="btnOpenShop"><span class="activity-link-icon">🏪</span><span><strong>Cửa hàng</strong><small>Vật phẩm và linh hồn</small></span><span class="activity-chevron">›</span></button>
+            <button class="activity-link" data-trigger="btnOpenPvp"><span class="activity-link-icon">🏆</span><span><strong>Đấu trường</strong><small>Thách đấu và xếp hạng</small></span><span class="activity-chevron">›</span></button>
+            <button class="activity-link" data-trigger="btnOpenGuild"><span class="activity-link-icon">🏰</span><span><strong>Bang hội</strong><small>Boss, kỹ năng và cửa hàng</small></span><span class="activity-chevron">›</span></button>
+            <button class="activity-link" data-trigger="btnOpenWelfare"><span class="activity-link-icon">🎁</span><span><strong>Phúc lợi</strong><small>Điểm danh, VIP, giftcode</small></span><span class="activity-chevron">›</span></button>
+            <div class="activity-rail-note"><strong>Gợi ý học viện</strong><p>Thu thập thưởng AFK và hoàn thành nhiệm vụ để tăng sức mạnh đội hình.</p></div>
+        </aside>
+    </div>
 
     <!-- Bottom Navigation -->
     <nav class="bottom-nav">
