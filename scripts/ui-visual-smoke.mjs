@@ -77,13 +77,14 @@ try {
         const focusables = [...modal.querySelectorAll(
             'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
         )].filter(el => el.getClientRects().length > 0);
+        focusables[0].dataset.smokeFocus = 'first';
+        focusables.at(-1).dataset.smokeFocus = 'last';
         focusables.at(-1).focus();
-        return { first: focusables[0].id, last: focusables.at(-1).id };
     });
     await page.keyboard.press('Tab');
-    await page.waitForFunction(id => document.activeElement?.id === id, parentFocus.first);
+    await page.waitForFunction(() => document.activeElement?.dataset.smokeFocus === 'first');
     await page.keyboard.press('Shift+Tab');
-    await page.waitForFunction(id => document.activeElement?.id === id, parentFocus.last);
+    await page.waitForFunction(() => document.activeElement?.dataset.smokeFocus === 'last');
 
     await page.evaluate(() => { document.getElementById('itemSelectModal').style.display = 'flex'; });
     await page.waitForFunction(() => {
@@ -94,7 +95,7 @@ try {
             && parent.getAttribute('aria-hidden') === 'true';
     });
     await page.evaluate(() => { document.getElementById('itemSelectModal').style.display = 'none'; });
-    await page.waitForFunction(id => document.activeElement?.id === id, parentFocus.first);
+    await page.waitForFunction(() => document.activeElement?.dataset.smokeFocus === 'first');
     await page.evaluate(() => { document.getElementById('inventoryModal').style.display = 'none'; });
     await page.waitForFunction(() =>
         document.activeElement?.id === 'btnOpenInventory'
