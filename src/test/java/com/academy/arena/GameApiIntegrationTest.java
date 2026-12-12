@@ -155,6 +155,49 @@ class GameApiIntegrationTest {
     }
 
     @Test
+    void heroBreakthroughAndResetRefundInvestmentFlowWorks() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        JsonNode initialState = objectMapper.readTree(
+                mockMvc.perform(get("/api/state").session(session))
+                        .andExpect(status().isOk())
+                        .andReturn().getResponse().getContentAsString()
+        );
+        long heroId = initialState.get("heroes").get(0).get("id").asLong();
+
+        // Reach the Tier 1 level cap, then advance one tier.
+        mockMvc.perform(post("/api/heroes/" + heroId + "/level-up")
+                        .param("times", "20").session(session).with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.level").value(20));
+
+        mockMvc.perform(post("/api/heroes/" + heroId + "/breakthrough").session(session).with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.tier").value(2));
+
+        JsonNode beforeReset = objectMapper.readTree(
+                mockMvc.perform(get("/api/state").session(session))
+                        .andExpect(status().isOk())
+                        .andReturn().getResponse().getContentAsString()
+        ).get("profile");
+
+        mockMvc.perform(post("/api/heroes/" + heroId + "/reset").session(session).with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.level").value(1))
+                .andExpect(jsonPath("$.tier").value(1));
+
+        JsonNode afterReset = objectMapper.readTree(
+                mockMvc.perform(get("/api/state").session(session))
+                        .andExpect(status().isOk())
+                        .andReturn().getResponse().getContentAsString()
+        ).get("profile");
+
+        org.junit.jupiter.api.Assertions.assertTrue(afterReset.get("gold").asLong() > beforeReset.get("gold").asLong());
+        org.junit.jupiter.api.Assertions.assertTrue(afterReset.get("heroExp").asLong() > beforeReset.get("heroExp").asLong());
+        org.junit.jupiter.api.Assertions.assertTrue(afterReset.get("breakthroughStones").asLong()
+                > beforeReset.get("breakthroughStones").asLong());
+    }
+
+    @Test
     void heroCodexReturnsAll16HeroesAndClaimsFirstTimeGemRewards() throws Exception {
         MockHttpSession session = new MockHttpSession();
         MvcResult stateRes = mockMvc.perform(get("/api/state").session(session))
