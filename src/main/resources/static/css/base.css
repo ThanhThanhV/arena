@@ -52,7 +52,7 @@
 }
 
 .btn-secondary {
-    background: var(--surface-card-raised, #202e4b);
+    background: var(--color-card-raised);
 }
 
 .card,
