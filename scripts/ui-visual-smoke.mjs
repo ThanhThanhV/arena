@@ -8,6 +8,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const templatePath = path.join(root, 'src/main/resources/templates/index.html');
 const staticDir = path.join(root, 'src/main/resources/static');
 const appScriptPath = path.join(staticDir, 'js/app.js');
+const battleScriptPath = path.join(staticDir, 'js/battle-canvas.js');
 const fixturePath = path.join(root, '.ui-visual-smoke.html');
 
 let html = await fs.readFile(templatePath, 'utf8');
@@ -60,6 +61,39 @@ try {
         if (width >= 900 && result.sidebarDisplay === 'none') {
             failures.push(`Desktop sidebar hidden at ${width}px`);
         }
+    }
+
+    // Exercise the production battle renderer's speed and skip lifecycle on a real browser canvas.
+    await page.addScriptTag({
+        type: 'module',
+        content: `import { BattleCanvasRenderer } from '${pathToFileURL(battleScriptPath).href}';
+            window.BattleCanvasRenderer = BattleCanvasRenderer;`
+    });
+    const battleSmoke = await page.evaluate(() => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 480;
+        canvas.height = 600;
+        document.body.appendChild(canvas);
+        let completed = 0;
+        const renderer = new window.BattleCanvasRenderer(
+            canvas,
+            { getBackgroundImage: () => null },
+            { onComplete: () => { completed += 1; } }
+        );
+        renderer.playReport({ events: [], initialUnits: [], backgroundKey: null });
+        renderer.setSpeed(3);
+        renderer.skipToEnd();
+        const result = {
+            speed: renderer.speedMultiplier,
+            finished: renderer.finished,
+            completed
+        };
+        renderer.stop();
+        canvas.remove();
+        return result;
+    });
+    if (battleSmoke.speed !== 3 || !battleSmoke.finished || battleSmoke.completed !== 1) {
+        failures.push(`Battle speed/skip lifecycle failed: ${JSON.stringify(battleSmoke)}`);
     }
 
     // Exercise the production modal focus/scroll lifecycle without booting game APIs.
@@ -169,7 +203,7 @@ try {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
 
     assert.deepEqual(failures, [], failures.join('\\n'));
-    console.log(`Responsive visual smoke PASS: ${widths.length} viewport widths + 5 modal geometry checks + modal focus lifecycle + foundation checks (${foundation.dialogCount} dialogs).`);
+    console.log(`Responsive visual smoke PASS: ${widths.length} viewport widths + 5 modal geometry checks + battle speed/skip lifecycle + modal focus lifecycle + foundation checks (${foundation.dialogCount} dialogs).`);
 } finally {
     await browser.close();
     await fs.rm(fixturePath, { force: true });
