@@ -191,6 +191,25 @@ try {
     if (foundation.navTargets.length) failures.push(`Missing navigation panels: ${foundation.navTargets.join(', ')}`);
     if (foundation.touchTargets.some(size => size < 40)) failures.push('Bottom navigation has a touch target below 40px');
 
+    const battleControlIds = [
+        'btnSpeedToggle', 'btnSkipBattle', 'btnToggleBattleLog',
+        'btnBackToStages', 'btnRetryStage', 'btnNextStage'
+    ];
+    const missingBattleBindings = battleControlIds.filter(id =>
+        !html.includes(`id="${id}"`) || !appSource.includes(`getElementById('${id}').addEventListener`)
+    );
+    if (missingBattleBindings.length) {
+        failures.push(`Battle controls without a wired handler: ${missingBattleBindings.join(', ')}`);
+    }
+    for (const mode of ['campaign', 'tower', 'faction', 'dungeon', 'boss', 'arena', 'guild_boss']) {
+        if (!appSource.includes(`mode === '${mode}'`)) failures.push(`Battle result flow missing mode: ${mode}`);
+    }
+    if (!appSource.includes('battleRenderer.setSpeed(state.speedMultiplier)')
+        || !appSource.includes('battleRenderer.skipToEnd()')
+        || !appSource.includes('runNextStageOrFloor(state.battleContext, state.lastReport)')) {
+        failures.push('Battle speed, skip or next-stage dispatch is not wired to the renderer');
+    }
+
     await page.keyboard.press('Tab');
     const keyboardFocusVisible = await page.evaluate(() => {
         const active = document.activeElement;
@@ -234,7 +253,7 @@ try {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
 
     assert.deepEqual(failures, [], failures.join('\\n'));
-    console.log(`Responsive visual smoke PASS: ${widths.length} viewport widths + 5 modal geometry checks + battle speed/skip lifecycle + modal focus lifecycle + keyboard/reduced-motion/contrast checks (${foundation.dialogCount} dialogs).`);
+    console.log(`Responsive visual smoke PASS: ${widths.length} viewport widths + 5 modal geometry checks + battle speed/skip lifecycle + modal focus lifecycle + battle control wiring + keyboard/reduced-motion/contrast checks (${foundation.dialogCount} dialogs).`);
 } finally {
     await browser.close();
     await fs.rm(fixturePath, { force: true });
