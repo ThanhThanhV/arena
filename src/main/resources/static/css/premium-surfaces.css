@@ -477,3 +477,36 @@ body {
 #pvpModalBody .sub-label, #guildModalBody .sub-label {
     color: var(--color-gold-light);
 }
+
+
+/* Shared state polish — keep disabled actions visually distinct from active actions. */
+.btn:disabled,
+.btn[aria-disabled="true"],
+.chip:disabled,
+.subtab-btn:disabled,
+.nav-btn:disabled,
+.rail-btn:disabled {
+    opacity: .48;
+    filter: saturate(.45);
+    box-shadow: none;
+    transform: none;
+    cursor: not-allowed;
+}
+.btn[aria-busy="true"] {
+    position: relative;
+    pointer-events: none;
+    color: transparent;
+}
+.btn[aria-busy="true"]::after {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    content: "…";
+    color: var(--text-primary);
+    font-size: 1.25em;
+}
+:where(.hero-card, .equip-card, .artifact-card, .offer-card, .stage-item):focus-visible {
+    outline: 2px solid var(--color-gold-light);
+    outline-offset: 3px;
+}
