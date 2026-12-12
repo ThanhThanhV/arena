@@ -19,7 +19,7 @@
     margin: auto;
     overscroll-behavior: contain;
     scrollbar-gutter: stable;
-    background: linear-gradient(155deg, var(--surface-card-raised), var(--surface-card));
+    background: linear-gradient(155deg, var(--surface-card-raised, #202e4b), var(--surface-card));
     border-color: var(--border-strong);
     box-shadow: var(--shadow-modal, 0 24px 72px rgba(0, 0, 0, 0.58));
     animation: modal-enter var(--duration-normal) var(--ease-standard) both;
