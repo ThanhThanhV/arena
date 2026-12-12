@@ -35,8 +35,8 @@
 ## 2. Trạng thái tổng thể
 
 - **Tổng task:** 39
-- **DONE:** 30
-- **IN_PROGRESS:** 6
+- **DONE:** 34
+- **IN_PROGRESS:** 2
 - **TODO:** 3
 - **BLOCKED:** 0
 
@@ -44,7 +44,7 @@
 |---|---|---|---:|
 | P0 | Khảo sát, baseline và chốt quy chuẩn | DONE | 0.5 ngày |
 | P1 | Design system & responsive foundation | IN_PROGRESS | 2–3 ngày |
-| P2 | Lobby & navigation | IN_PROGRESS | Visual pass toàn bộ entry point; còn browser QA |
+| P2 | Lobby & navigation | DONE | Đã audit entry point, target ID và nav panel; responsive smoke PASS |
 | P3 | Hero ecosystem | IN_PROGRESS | Visual pass collection/detail/equipment/formation; còn regression thao tác |
 | P4 | Gameplay screens | IN_PROGRESS | Visual pass summon/PvE/battle/result; còn combat regression |
 | P5 | Economy & Social | DONE | Hoàn tất visual pass toàn bộ 7 surface; regression nghiệp vụ không bị thay đổi |
@@ -67,12 +67,13 @@
 
 - [x] `V2-004` Tách design tokens: màu, typography, spacing, radius, shadow, z-index, motion.
   - Dự kiến: `static/css/tokens.css`.
-- [~] `V2-005` Chuẩn hóa base styles, typography, focus state, button, input, badge, card, tooltip.
-  - Nghiệm thu: component có trạng thái default/hover/active/disabled/focus.
-- [~] `V2-006` Thiết kế app shell desktop: topbar, sidebar, main viewport, activity rail.
-  - Nghiệm thu: desktop không còn bị giới hạn trong khung phone 480px.
-- [~] `V2-007` Chuẩn hóa mobile shell và bottom navigation.
-  - Nghiệm thu: không che nội dung, hỗ trợ safe-area, không phát sinh scroll ngang.
+- [x] `V2-005` Chuẩn hóa base styles, typography, focus state, button, input, badge, card, tooltip.
+  - Hoàn tất trạng thái default/hover/active/disabled/focus; bổ sung disabled, aria-disabled, aria-busy, invalid và placeholder states; shared focus-visible cho control và card tương tác.
+  - Kiểm thử: CSS syntax + responsive Playwright smoke PASS (commit `7583a14`).
+- [x] `V2-006` Thiết kế app shell desktop: topbar, sidebar, main viewport, activity rail.
+  - Hoàn tất desktop shell nhiều cột, compact sidebar 900–1279px, wide layout từ 1280px; keyboard focus và kích thước tương tác desktop đã có.
+- [x] `V2-007` Chuẩn hóa mobile shell và bottom navigation.
+  - Safe-area cho top/bottom, main viewport chừa chỗ bottom nav, touch target nav/action tối thiểu 44px; Playwright smoke PASS 11 viewport, không overflow ngang.
 - [x] `V2-008` Xây responsive rules cho tablet, desktop compact và desktop wide.
   - Nghiệm thu: Playwright smoke test PASS tại 11 viewport (360, 390, 430, 600, 768, 899, 900, 1024, 1280, 1440, 1920px); không phát hiện horizontal overflow; xác nhận bottom nav/sidebar theo breakpoint.
   - Nghiệm thu: kiểm tra ở 360/390/430/768/1024/1280/1440/1920px.
@@ -88,7 +89,8 @@
 - [x] `V2-013` Thiết kế topbar/resource bar cho vàng, EXP, đá, kim cương, vé, VIP, tài khoản.
 - [x] `V2-014` Thiết kế điều hướng desktop sidebar và mobile bottom navigation.
 - [x] `V2-015` Gom nhiệm vụ, AFK, phúc lợi, sự kiện và thông báo thành activity surfaces.
-- [~] `V2-016` Kiểm tra toàn bộ entry point cũ: Shop, Inventory, Quest, PvP, Guild, Welfare, Account.
+- [x] `V2-016` Kiểm tra toàn bộ entry point cũ: Shop, Inventory, Quest, PvP, Guild, Welfare, Account.
+  - Đối chiếu direct event bindings trong `bindEvents()`, `data-trigger` target và `data-nav` panel; Playwright kiểm tra target tồn tại, ID không trùng và dialog có accessible name.
 
 Nghiệm thu P2: mọi chức năng cũ truy cập được; refresh/đăng nhập lại không làm sai màn hình hoặc trạng thái.
 
