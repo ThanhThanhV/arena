@@ -34,6 +34,7 @@ jobs:
             node --input-type=module --check < "$file"
           done
           node --check scripts/ui-visual-smoke.mjs
+          node --check scripts/ui-e2e-smoke.mjs
 
       - name: Check frontend CSS syntax
         shell: bash
@@ -45,5 +46,23 @@ jobs:
           npm install --no-save --no-package-lock playwright@1.52.0
           npx playwright install --with-deps chromium
 
+      - name: Start Spring Boot with the H2 test classpath
+        shell: bash
+        run: |
+          mvn -B spring-boot:run -Dspring-boot.run.useTestClasspath=true -Dspring-boot.run.arguments="--server.port=8080" > /tmp/arena-app.log 2>&1 &
+          echo $! > /tmp/arena-app.pid
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8080/api/state > /dev/null; then
+              echo "Spring Boot test server is ready"
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/arena-app.log
+          exit 1
+
       - name: Run responsive visual smoke tests
         run: node scripts/ui-visual-smoke.mjs
+
+      - name: Run live application E2E smoke tests
+        run: node scripts/ui-e2e-smoke.mjs
