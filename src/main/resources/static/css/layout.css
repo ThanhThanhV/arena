@@ -132,3 +132,23 @@
 @media (max-width: 899px) {
     .desktop-sidebar, .activity-rail { display: none !important; }
 }
+
+
+/* Keep primary navigation reachable and comfortably tappable on touch devices. */
+@media (max-width: 899px) {
+    .bottom-nav .nav-btn {
+        min-height: 44px;
+        min-width: 44px;
+    }
+    .top-actions > button,
+    .city-rail .rail-btn,
+    .city-afk-btns .btn {
+        min-height: 44px;
+    }
+}
+@media (min-width: 900px) {
+    .desktop-nav .nav-btn,
+    .activity-link {
+        min-height: 48px;
+    }
+}
