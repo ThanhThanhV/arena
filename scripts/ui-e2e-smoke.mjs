@@ -105,7 +105,7 @@ try {
         button.click();
     });
     await afkClaimResponse;
-    await page.waitForFunction(() => !document.getElementById('btnClaimAfk')?.disabled);
+    await page.waitForFunction(() => [...document.querySelectorAll('.toast')].some(el => el.textContent.includes('Đã nhận:')));
     page.off('request', countAfkClaim);
     assert.equal(afkClaimRequests, 1, 'Rapid duplicate AFK claim must issue one POST only');
 
