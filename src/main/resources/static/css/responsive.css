@@ -1,0 +1,47 @@
+/* Breakpoint rules shared by the V2 screen redesigns. */
+@media (max-width: 379px) {
+    .top-bar { padding-left: 8px; padding-right: 8px; }
+    .resource-strip { gap: 3px; }
+    .res-pill { gap: 2px; padding-left: 2px; padding-right: 2px; font-size: 10px; }
+    .res-ico { font-size: 10px; }
+    .main-viewport { padding-left: 8px; padding-right: 8px; }
+    .bottom-nav .nav-btn { font-size: 9.5px; }
+}
+
+@media (min-width: 600px) and (max-width: 899px) {
+    .top-bar { padding: 14px 18px 12px; }
+    .main-viewport { padding: 18px; }
+    .hero-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .hero-card-art { height: 132px; }
+    .picker-hero-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .equip-tile-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .city-middle { grid-template-columns: 64px minmax(0, 1fr) 64px; gap: 10px; min-height: 260px; }
+    .city-stage { min-height: 620px; padding: 14px; }
+    .city-hero-showcase .showcase-sprite { height: 190px; }
+    .modal-card { max-width: min(620px, calc(100vw - 32px)); max-height: 90dvh; }
+}
+
+@media (min-width: 900px) {
+    .hero-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .hero-card-art { height: clamp(126px, 13vw, 190px); }
+    .picker-hero-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .equip-tile-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .city-stage { min-height: max(660px, calc(100dvh - 150px)); padding: 18px; gap: 14px; }
+    .city-middle { grid-template-columns: 68px minmax(0, 1fr) 68px; gap: 14px; min-height: 300px; }
+    .city-hero-showcase .showcase-sprite { height: clamp(190px, 20vw, 280px); }
+    .city-bottom-hud { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: stretch; gap: 12px; }
+    .city-fight-cta { min-width: 176px; align-self: stretch; }
+    .modal-card { max-width: min(760px, calc(100vw - 48px)); max-height: min(90dvh, 900px); }
+}
+
+@media (min-width: 1280px) {
+    .hero-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .picker-hero-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .equip-tile-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .city-middle { grid-template-columns: 76px minmax(0, 1fr) 76px; gap: 18px; }
+}
+
+@media (min-width: 1600px) {
+    .hero-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .main-viewport { padding-left: 36px; padding-right: 36px; }
+}
