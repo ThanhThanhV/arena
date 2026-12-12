@@ -35,14 +35,14 @@
 ## 2. Trạng thái tổng thể
 
 - **Tổng task:** 39
-- **DONE:** 3
+- **DONE:** 4
 - **IN_PROGRESS:** 1
-- **TODO:** 35
+- **TODO:** 34
 - **BLOCKED:** 0
 
 | Phase | Nội dung | Trạng thái | Ước lượng |
 |---|---|---|---:|
-| P0 | Khảo sát, baseline và chốt quy chuẩn | IN_PROGRESS | 0.5 ngày |
+| P0 | Khảo sát, baseline và chốt quy chuẩn | DONE | 0.5 ngày |
 | P1 | Design system & responsive foundation | IN_PROGRESS | 2–3 ngày |
 | P2 | Lobby & navigation | TODO | 2–3 ngày |
 | P3 | Hero ecosystem | TODO | 3–5 ngày |
@@ -58,8 +58,8 @@
 
 - [x] `V2-001` Ghi nhận HEAD, cấu trúc template/CSS/JS, các màn hình và luồng điều hướng hiện tại.
   - Nghiệm thu: có baseline commit và danh sách khu vực UI/entry point.
-- [ ] `V2-002` Kiểm kê chức năng đang có theo màn hình; lập mapping chức năng cũ → vị trí mới.
-  - Nghiệm thu: không bỏ sót chức năng từ Epic 1–9.
+- [x] `V2-002` Kiểm kê chức năng đang có theo màn hình; lập mapping chức năng cũ → vị trí mới.
+  - Nghiệm thu: đã đối chiếu `BACKLOG.md`, template, modal và event binding trong `app.js`; mapping Epic 1–9 được ghi tại mục 2.1 bên dưới.
 - [x] `V2-003` Chốt design tokens, breakpoints, nguyên tắc accessibility và reduced motion.
   - Nghiệm thu: có bộ quy chuẩn dùng chung cho tất cả phase.
 
@@ -139,6 +139,33 @@ Nghiệm thu P5: không thay đổi giao dịch mua/nhận thưởng, giới h�
 
 ---
 
+
+## 2.1. Feature mapping — Epic 1–9 → UI V2
+
+Mapping được lập từ `BACKLOG.md`, `templates/index.html` và các luồng mở/đóng màn hình, chuyển tab trong `static/js/app.js`. Đây là inventory entry point ở frontend; không đồng nghĩa mọi nghiệp vụ backend đã được audit lại.
+
+| Epic nguồn | Chức năng cần giữ | Entry point hiện tại | Vị trí V2 mục tiêu | Ràng buộc khi redesign |
+|---|---|---|---|---|
+| Epic 1 — Hạ tầng & dữ liệu nền | Trạng thái người chơi, dữ liệu hồ sơ, tài nguyên, đăng nhập/đăng ký, CSRF/session | Header `playerName`, `playerLevelBadge`, `totalPowerText`, resource IDs; Account modal | Global player header/resource bar; Account modal hoặc account drawer | Không đổi auth/session, request headers, API/DTO hoặc cách refresh state |
+| Epic 2 — Sảnh chính & AFK | Campaign stage hiện tại, đội hình tóm tắt, aura, AFK timer/rate/loot, claim AFK, quick battle, quick fight | `tab-lobby`, `lobbyHeroBanner`, `lobbySquadStrip`, `btnClaimAfk`, `btnQuickBattle`, `btnLobbyQuickFight` | Lobby showcase; AFK reward panel; squad preview; primary battle CTA | Không tính lại AFK ở client; giữ action lock, giới hạn quick battle và API claim |
+| Epic 3 — Anh hùng & đội hình | Hero collection, faction filters, hero detail, stats/skills, formation pattern, 5 hero slots, save formation | `tab-heroes`, `heroGrid`, `heroModal`; `tab-formation`, `formationGrid3x3`, `formationHeroPicker`, `btnSaveFormation` | Hero Collection, Hero Detail, Formation | Giữ faction filter, điều kiện sở hữu, slot/pattern validation, server-side stats và save |
+| Epic 4 — Triệu hồi Gacha | Banner/pity, summon x1/x10, cost, kết quả, duplicate conversion/history theo dữ liệu hiện có | `tab-summon`, `pityBar`, `btnSummon1`, `btnSummon10`, `summonResultCard` | Summon screen + result/reveal layer | Không đổi rate, pity, cost, duplicate conversion hoặc thứ tự xử lý request |
+| Epic 5 — Chiến đấu & Canvas | Campaign/stage list, PvE battle, battle canvas, speed, skip, log, result, retry/next | `tab-battle`, `stageList`, `arenaView`, `btnSpeedToggle`, `btnSkipBattle`, `battleLogBox`, `battleResultModal`, `btnRetryStage`, `btnNextStage` | Stage selection, Battle HUD, Battle Result | Không thay Combat Engine; giữ canvas ratio, pointer mapping, battle lifecycle và reward flow |
+| Epic 6 — Trang bị, Thần khí & nâng sao | Hero Codex/claim, artifacts, equipment inventory, equip picker, gear upgrade/forge/set bonus, star-up/rebirth flows | Hero subtabs `heroes/codex/artifacts`; `artifactGrid`; Inventory modal subtabs `items/shards/equipment`; hero detail/picker modals | Hero Collection/Detail, Codex, Artifact, Equipment & Inventory surfaces | Không đổi vật phẩm tiêu hao, điều kiện nâng cấp, ownership/equip constraints, set bonus và claim rules |
+| Epic 7 — PvE mở rộng & kinh tế | Tower, faction tower, dungeon, boss; inventory/chests; shop general/soul, refresh, purchase | Battle subtabs `campaign/tower/faction/dungeon/boss`; Inventory modal; Shop modal | PvE mode hub; Inventory; Shop | Giữ unlock/progression, lượt chơi, reward, refresh price/limits, purchase confirmation và server validation |
+| Epic 8 — PvP & Bang hội | PvP opponents, defense, leaderboard, shop, daily reward; Guild hall, boss, tech, shop, membership/contribution | PvP modal subtabs `opponents/defense/leaderboard/shop`; Guild modal subtabs `hall/boss/tech/shop` | Activity hub + PvP and Guild surfaces (page hoặc drawer/modal theo viewport) | Giữ giới hạn lượt, ranking, defense formation, guild membership/permissions, contribution, boss và shop rules |
+| Epic 9 — Nhiệm vụ, phúc lợi & tài khoản | Daily/weekly/achievement; newbie check-in, VIP, giftcode; login/register/logout/account | Quest modal subtabs `daily/weekly/achievements`; Welfare modal `newbie/vip/giftcode`; Account modal | Activity center; Welfare/VIP; Account | Giữ claim idempotency/limits, giftcode validation, VIP data, session transitions và logout |
+| Epic 10 — Tùy biến, đồ họa & âm thanh | Các hạng mục giai đoạn 3 trong backlog gốc | Chưa xác định đầy đủ entry point trong template hiện tại | Chưa đưa vào scope V2 cho tới khi inventory Epic 10 được làm rõ | Không tự đánh dấu hoàn thành hoặc tự thêm tính năng ngoài scope redesign |
+
+### Entry point và hành vi điều hướng cần bảo toàn
+
+- Primary navigation hiện có dùng `[data-nav]` và `switchTab()`; `switchTab()` còn điều khiển trạng thái battle-expanded và refresh PvE overview. Mọi nav desktop mới phải dùng cùng contract này hoặc adapter tương thích.
+- Hero subtabs dùng `[data-herotab]`; PvE dùng `[data-pvetab]`; Shop/PvP/Guild/Quest/Welfare/Inventory có các data-attribute riêng. Không dùng selector quá rộng khiến các tab khác nhau cùng bị active.
+- Các launcher modal hiện được bind trực tiếp theo ID: `btnOpenInventory`, `btnOpenShop`, `btnOpenPvp`, `btnOpenGuild`, `btnOpenQuests`, `btnOpenWelfare`, `btnOpenAccount`. Desktop rail mới cần gọi lại đúng launcher hiện hữu, không tự viết luồng API mới.
+- Lobby shortcut `btnGoPveModes` chuyển sang Battle + Tower; `btnGoArtifacts` chuyển sang Heroes + Artifacts. Cần giữ các deep-link nội bộ này.
+- Modal backdrop hiện hỗ trợ click ngoài và Escape; modal lồng `itemSelectModal` có layer riêng. Responsive modal/drawer phải giữ close semantics, không để overlay tồn dư.
+- Bottom navigation mobile hiện có đúng 5 mục: Lobby, Heroes, Formation, Summon, Battle. Không thay đổi `data-nav` values.
+
 ## 3. Kiến trúc triển khai mục tiêu
 
 Giữ Spring Boot + Thymeleaf + JavaScript hiện tại; chưa chuyển framework frontend chỉ vì redesign.
@@ -204,6 +231,7 @@ Nguyên tắc:
 |---|---|---|---|---|---|
 | 2026-12-12 | P0 / V2-001, V2-003 | Khảo sát baseline; xác định hướng Premium Anime Fantasy, palette, breakpoints và tiêu chuẩn responsive/accessibility | Đã đọc `BACKLOG.md`, `index.html`, `game.css`, `app.js`; mapping toàn bộ chức năng vẫn cần hoàn tất ở V2-002 | `c0487fd` | DONE |
 | 2026-12-12 | P1 / V2-004, V2-010 | Thêm `static/css/tokens.css`, nạp sau `game.css`; định nghĩa semantic/legacy tokens, focus-visible và reduced-motion | Chưa chạy build hoặc browser QA; V2-010 còn IN_PROGRESS, cần xác minh tương phản và keyboard flow | `eaa7775`, `86f35de` | IN_PROGRESS |
+| 2026-12-12 | P0 / V2-002 | Đối chiếu Epic 1–9 với HTML sections, modal IDs, JS render/action handlers và nav/subtab contracts; bổ sung feature mapping | Xác nhận đủ 5 primary tabs, 9 modal surfaces chính, nested item picker và các PvE/hero subtabs; Epic 10 được ghi nhận ngoài scope chưa kiểm kê đầy đủ | Pending | DONE |
 
 ### Quy tắc cập nhật nhật ký
 
@@ -216,5 +244,6 @@ Nguyên tắc:
 ### Lịch sử quyết định
 
 - 2026-12-12: Chủ repo cho phép commit trực tiếp lên `master`; triển khai redesign theo từng phase và cập nhật tiến độ tại file này.
+- 2026-12-12: V2-002 xác nhận 5 primary tabs, các modal launcher và nested subtabs; desktop navigation phải reuse launcher/event contract cũ. Epic 10 vẫn ngoài phạm vi mapping V2.
 - 2026-12-12: Chọn hướng Premium Anime Fantasy Gacha RPG, phạm vi redesign toàn bộ desktop + mobile.
-- 2026-12-12: Đã tạo `BACKLOGV2.md` trực tiếp trên master. P0 baseline/design direction hoàn tất một phần; P1 bắt đầu bằng design tokens. Chưa thay đổi API, backend hoặc gameplay.
+- 2026-12-12: Đã tạo `BACKLOGV2.md` trực tiếp trên master. P0 baseline/design direction và feature mapping Epic 1–9 hoàn tất; P1 bắt đầu bằng design tokens. Chưa thay đổi API, backend hoặc gameplay.
