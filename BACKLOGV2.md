@@ -35,15 +35,15 @@
 ## 2. Trạng thái tổng thể
 
 - **Tổng task:** 39
-- **DONE:** 0
-- **IN_PROGRESS:** 0
-- **TODO:** 39
+- **DONE:** 3
+- **IN_PROGRESS:** 1
+- **TODO:** 35
 - **BLOCKED:** 0
 
 | Phase | Nội dung | Trạng thái | Ước lượng |
 |---|---|---|---:|
-| P0 | Khảo sát, baseline và chốt quy chuẩn | TODO | 0.5 ngày |
-| P1 | Design system & responsive foundation | TODO | 2–3 ngày |
+| P0 | Khảo sát, baseline và chốt quy chuẩn | IN_PROGRESS | 0.5 ngày |
+| P1 | Design system & responsive foundation | IN_PROGRESS | 2–3 ngày |
 | P2 | Lobby & navigation | TODO | 2–3 ngày |
 | P3 | Hero ecosystem | TODO | 3–5 ngày |
 | P4 | Gameplay screens | TODO | 3–5 ngày |
@@ -56,16 +56,16 @@
 
 ## P0 — Khảo sát, baseline và chốt quy chuẩn
 
-- [ ] `V2-001` Ghi nhận HEAD, cấu trúc template/CSS/JS, các màn hình và luồng điều hướng hiện tại.
+- [x] `V2-001` Ghi nhận HEAD, cấu trúc template/CSS/JS, các màn hình và luồng điều hướng hiện tại.
   - Nghiệm thu: có baseline commit và danh sách khu vực UI/entry point.
 - [ ] `V2-002` Kiểm kê chức năng đang có theo màn hình; lập mapping chức năng cũ → vị trí mới.
   - Nghiệm thu: không bỏ sót chức năng từ Epic 1–9.
-- [ ] `V2-003` Chốt design tokens, breakpoints, nguyên tắc accessibility và reduced motion.
+- [x] `V2-003` Chốt design tokens, breakpoints, nguyên tắc accessibility và reduced motion.
   - Nghiệm thu: có bộ quy chuẩn dùng chung cho tất cả phase.
 
 ## P1 — Design System & Responsive Foundation
 
-- [ ] `V2-004` Tách design tokens: màu, typography, spacing, radius, shadow, z-index, motion.
+- [x] `V2-004` Tách design tokens: màu, typography, spacing, radius, shadow, z-index, motion.
   - Dự kiến: `static/css/tokens.css`.
 - [ ] `V2-005` Chuẩn hóa base styles, typography, focus state, button, input, badge, card, tooltip.
   - Nghiệm thu: component có trạng thái default/hover/active/disabled/focus.
@@ -77,7 +77,7 @@
   - Nghiệm thu: kiểm tra ở 360/390/430/768/1024/1280/1440/1920px.
 - [ ] `V2-009` Chuẩn hóa modal, drawer, overlay, toast, loading, empty và error states.
   - Nghiệm thu: modal không tràn viewport; đóng/mở không để sót overlay.
-- [ ] `V2-010` Thiết lập reduced-motion, keyboard focus và độ tương phản cơ bản.
+- [~] `V2-010` Thiết lập reduced-motion, keyboard focus và độ tương phản cơ bản.
   - Nghiệm thu: thao tác chính dùng được bằng bàn phím; tôn trọng `prefers-reduced-motion`.
 
 ## P2 — Lobby & Navigation
@@ -202,11 +202,12 @@ Nguyên tắc:
 
 | Ngày | Task/Phase | Thay đổi | Kiểm thử/kết quả | Commit | Trạng thái |
 |---|---|---|---|---|---|
-| 2026-12-12 | Khởi tạo V2 | Tạo backlog redesign riêng; ghi nhận baseline repo | Đã xác nhận `master` HEAD trước thay đổi: `31a22e5132e12e81fbe02e4509b7f9df410d76c3` | Đang tạo | IN_PROGRESS |
+| 2026-12-12 | P0 / V2-001, V2-003 | Khảo sát baseline; xác định hướng Premium Anime Fantasy, palette, breakpoints và tiêu chuẩn responsive/accessibility | Đã đọc `BACKLOG.md`, `index.html`, `game.css`, `app.js`; mapping toàn bộ chức năng vẫn cần hoàn tất ở V2-002 | `c0487fd` | DONE |
+| 2026-12-12 | P1 / V2-004, V2-010 | Thêm `static/css/tokens.css`, nạp sau `game.css`; định nghĩa semantic/legacy tokens, focus-visible và reduced-motion | Chưa chạy build hoặc browser QA; V2-010 còn IN_PROGRESS, cần xác minh tương phản và keyboard flow | `eaa7775`, `86f35de` | IN_PROGRESS |
 
 ### Quy tắc cập nhật nhật ký
 
-1. Chỉ đánh dấu DONE khi đã kiểm tra thay đổi và tiêu chí nghiệm thu tương ứng.
+1. Dùng `[x]` = DONE, `[~]` = IN_PROGRESS, `[ ]` = TODO; chỉ đánh dấu DONE khi đã kiểm tra thay đổi và tiêu chí nghiệm thu tương ứng.
 2. Nếu mới sửa code nhưng chưa chạy được kiểm thử, giữ trạng thái IN_PROGRESS và ghi rõ giới hạn.
 3. Mỗi commit phải ghi SHA và phạm vi thay đổi.
 4. Nếu phát hiện regression, tạo task/ghi chú mới; không âm thầm bỏ qua.
@@ -216,3 +217,4 @@ Nguyên tắc:
 
 - 2026-12-12: Chủ repo cho phép commit trực tiếp lên `master`; triển khai redesign theo từng phase và cập nhật tiến độ tại file này.
 - 2026-12-12: Chọn hướng Premium Anime Fantasy Gacha RPG, phạm vi redesign toàn bộ desktop + mobile.
+- 2026-12-12: Đã tạo `BACKLOGV2.md` trực tiếp trên master. P0 baseline/design direction hoàn tất một phần; P1 bắt đầu bằng design tokens. Chưa thay đổi API, backend hoặc gameplay.
