@@ -191,6 +191,48 @@ class EdgeCasesIntegrationTest {
     }
 
     @Test
+    void equippingReplacementGearUnequipsOnlyThePreviousSameSlotItem() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        JsonNode state = objectMapper.readTree(
+                mockMvc.perform(get("/api/state").session(session))
+                        .andExpect(status().isOk())
+                        .andReturn().getResponse().getContentAsString()
+        );
+        long playerId = state.get("profile").get("id").asLong();
+        long heroId = state.get("heroes").get(0).get("id").asLong();
+
+        EquipmentInstance first = new EquipmentInstance();
+        first.setPlayerId(playerId);
+        first.setSlotType(EquipmentSlotType.WEAPON);
+        first.setSetType(EquipmentSetType.VALOR);
+        first.setGrade(EquipmentGrade.GREEN);
+        first.setEnhanceLevel(0);
+        first = equipmentRepo.save(first);
+
+        EquipmentInstance replacement = new EquipmentInstance();
+        replacement.setPlayerId(playerId);
+        replacement.setSlotType(EquipmentSlotType.WEAPON);
+        replacement.setSetType(EquipmentSetType.VALOR);
+        replacement.setGrade(EquipmentGrade.BLUE);
+        replacement.setEnhanceLevel(0);
+        replacement = equipmentRepo.save(replacement);
+
+        mockMvc.perform(post("/api/equipment/" + first.getId() + "/equip")
+                        .param("heroId", String.valueOf(heroId)).session(session).with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.equippedHeroId").value(heroId));
+
+        mockMvc.perform(post("/api/equipment/" + replacement.getId() + "/equip")
+                        .param("heroId", String.valueOf(heroId)).session(session).with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.equippedHeroId").value(heroId));
+
+        assertNull(equipmentRepo.findById(first.getId()).orElseThrow().getEquippedHeroId(),
+                "Replacing a weapon must unequip the previous weapon");
+        assertEquals(heroId, equipmentRepo.findById(replacement.getId()).orElseThrow().getEquippedHeroId());
+    }
+
+    @Test
     void guildLimitsShopInventoryHeroStarUpAndErrorHandlingWork() throws Exception {
         MockHttpSession session = new MockHttpSession();
         long playerId = objectMapper.readTree(
