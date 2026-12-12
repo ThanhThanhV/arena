@@ -7,9 +7,16 @@ import { chromium } from 'playwright';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const templatePath = path.join(root, 'src/main/resources/templates/index.html');
 const staticDir = path.join(root, 'src/main/resources/static');
+const appScriptPath = path.join(staticDir, 'js/app.js');
 const fixturePath = path.join(root, '.ui-visual-smoke.html');
 
 let html = await fs.readFile(templatePath, 'utf8');
+const appSource = await fs.readFile(appScriptPath, 'utf8');
+const accessibilityStart = appSource.indexOf('function visibleModalBackdrops()');
+const accessibilityEnd = appSource.indexOf('function bindEvents()', accessibilityStart);
+assert.ok(accessibilityStart >= 0 && accessibilityEnd > accessibilityStart,
+    'Modal accessibility functions must remain available in app.js');
+const accessibilitySource = appSource.slice(accessibilityStart, accessibilityEnd);
 html = html.replace(/th:href="@\{\/([^}]+)\}"/g, (_, asset) => {
     return `href="${pathToFileURL(path.join(staticDir, asset)).href}"`;
 });
@@ -54,6 +61,45 @@ try {
             failures.push(`Desktop sidebar hidden at ${width}px`);
         }
     }
+
+    // Exercise the production modal focus/scroll lifecycle without booting game APIs.
+    await page.addScriptTag({ content: accessibilitySource });
+    await page.evaluate(() => initializeModalAccessibility());
+    await page.locator('#btnOpenInventory').focus();
+    await page.evaluate(() => { document.getElementById('inventoryModal').style.display = 'flex'; });
+    await page.waitForFunction(() => {
+        const modal = document.getElementById('inventoryModal');
+        return modal.contains(document.activeElement) && document.body.style.overflow === 'hidden';
+    });
+
+    const parentFocus = await page.evaluate(() => {
+        const modal = document.getElementById('inventoryModal');
+        const focusables = [...modal.querySelectorAll(
+            'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )].filter(el => el.getClientRects().length > 0);
+        focusables.at(-1).focus();
+        return { first: focusables[0].id, last: focusables.at(-1).id };
+    });
+    await page.keyboard.press('Tab');
+    await page.waitForFunction(id => document.activeElement?.id === id, parentFocus.first);
+    await page.keyboard.press('Shift+Tab');
+    await page.waitForFunction(id => document.activeElement?.id === id, parentFocus.last);
+
+    await page.evaluate(() => { document.getElementById('itemSelectModal').style.display = 'flex'; });
+    await page.waitForFunction(() => {
+        const parent = document.getElementById('inventoryModal');
+        const nested = document.getElementById('itemSelectModal');
+        return nested.contains(document.activeElement)
+            && parent.hasAttribute('inert')
+            && parent.getAttribute('aria-hidden') === 'true';
+    });
+    await page.evaluate(() => { document.getElementById('itemSelectModal').style.display = 'none'; });
+    await page.waitForFunction(id => document.activeElement?.id === id, parentFocus.first);
+    await page.evaluate(() => { document.getElementById('inventoryModal').style.display = 'none'; });
+    await page.waitForFunction(() =>
+        document.activeElement?.id === 'btnOpenInventory'
+        && document.body.style.overflow !== 'hidden'
+    );
 
     for (const width of [360, 390, 768, 1024, 1440]) {
         await page.setViewportSize({ width, height: 900 });
@@ -122,7 +168,7 @@ try {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
 
     assert.deepEqual(failures, [], failures.join('\\n'));
-    console.log(`Responsive visual smoke PASS: ${widths.length} viewport widths + 5 modal checks + foundation checks (${foundation.dialogCount} dialogs).`);
+    console.log(`Responsive visual smoke PASS: ${widths.length} viewport widths + 5 modal geometry checks + modal focus lifecycle + foundation checks (${foundation.dialogCount} dialogs).`);
 } finally {
     await browser.close();
     await fs.rm(fixturePath, { force: true });
