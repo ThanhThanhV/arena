@@ -2682,6 +2682,20 @@ function initializeModalAccessibility() {
     const returnFocus = new WeakMap();
     const openBackdrops = new Set();
 
+    const syncModalLayers = () => {
+        const topmost = topmostModalBackdrop();
+        backdrops.forEach(backdrop => {
+            const isBackgroundLayer = backdrop !== topmost && backdrop.style.display !== 'none';
+            if (isBackgroundLayer) {
+                backdrop.setAttribute('aria-hidden', 'true');
+                backdrop.setAttribute('inert', '');
+            } else {
+                backdrop.removeAttribute('aria-hidden');
+                backdrop.removeAttribute('inert');
+            }
+        });
+    };
+
     const observer = new MutationObserver(records => {
         records.forEach(record => {
             const backdrop = record.target;
@@ -2691,19 +2705,18 @@ function initializeModalAccessibility() {
             if (isOpen && !wasOpen) {
                 openBackdrops.add(backdrop);
                 returnFocus.set(backdrop, document.activeElement);
-                requestAnimationFrame(() => {
-                    if (!openBackdrops.has(backdrop)) return;
-                    const focusable = modalFocusableElements(backdrop);
-                    const target = focusable[0] || backdrop.querySelector('.modal-card');
-                    if (target) {
-                        if (!focusable.length && !target.hasAttribute('tabindex')) {
-                            target.setAttribute('tabindex', '-1');
-                        }
-                        target.focus({ preventScroll: true });
+                const focusable = modalFocusableElements(backdrop);
+                const target = focusable[0] || backdrop.querySelector('.modal-card');
+                if (target) {
+                    if (!focusable.length && !target.hasAttribute('tabindex')) {
+                        target.setAttribute('tabindex', '-1');
                     }
-                });
+                    target.focus({ preventScroll: true });
+                }
+                syncModalLayers();
             } else if (!isOpen && wasOpen) {
                 openBackdrops.delete(backdrop);
+                syncModalLayers();
                 const remaining = visibleModalBackdrops();
                 const target = returnFocus.get(backdrop);
                 if (target?.isConnected && (!remaining.length || remaining.some(modal => modal.contains(target)))) {
