@@ -36,8 +36,8 @@
 
 - **Tổng task:** 39
 - **DONE:** 37
-- **IN_PROGRESS:** 1
-- **TODO:** 1
+- **IN_PROGRESS:** 2
+- **TODO:** 0
 - **BLOCKED:** 0
 
 | Phase | Nội dung | Trạng thái | Ước lượng |
@@ -48,7 +48,7 @@
 | P3 | Hero ecosystem | DONE | Visual pass và integration regression cho hero/equipment/formation PASS |
 | P4 | Gameplay screens | IN_PROGRESS | Visual pass hoàn tất; combat logic regression và renderer smoke đã PASS một phần; còn E2E battle QA |
 | P5 | Economy & Social | DONE | Hoàn tất visual pass toàn bộ 7 surface; regression nghiệp vụ không bị thay đổi |
-| P6 | Polish & regression QA | TODO | 2–3 ngày |
+| P6 | Polish & regression QA | IN_PROGRESS | Live browser E2E trên H2 + responsive/accessibility QA |
 
 Ước lượng là kế hoạch sơ bộ, cần điều chỉnh theo độ phức tạp thực tế và kết quả kiểm thử.
 
@@ -137,8 +137,10 @@ Nghiệm thu P5: không thay đổi giao dịch mua/nhận thưởng, giới h�
 
 ## P6 — Polish & Regression QA
 
-- [ ] `V2-039` Hoàn thiện animation, loading skeleton, empty/error states, responsive QA và regression toàn bộ luồng.
-  - Viewports: 360, 390, 430, 768, 1024, 1280, 1440, 1920px.
+- [~] `V2-039` Hoàn thiện animation, loading skeleton, empty/error states, responsive QA và regression toàn bộ luồng.
+  - Đã bổ sung live Playwright E2E chạy Spring Boot thật với H2; cover boot, mobile navigation, Hero Detail, save Formation, Inventory, battle speed/skip, result, retry, next stage, mobile landscape và desktop resize.
+  - CI live E2E + responsive/accessibility smoke đã PASS ở commit `07745a6`; đang siết thêm assertion bắt buộc next-stage và landscape ở workflow mới.
+  - Viewports: 360, 390, 430, 600, 768, 899, 900, 1024, 1280, 1440, 1920px.
   - Kiểm tra: không scroll ngang; không che bottom nav; modal/drawer đóng mở ổn định.
   - Kiểm tra gameplay: claim lặp nhanh, nâng cấp rồi chuyển màn, refresh ở màn không phải Lobby, resize/rotate trong battle, battle result → next/retry, logout/login.
   - Kiểm tra kỹ thuật: console/network errors, asset loading/fallback, canvas scaling, keyboard/focus, reduced motion.
