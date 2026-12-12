@@ -31,6 +31,21 @@ try {
     await page.locator('#btnCloseInventoryModal').click();
     await page.waitForFunction(() => document.getElementById('inventoryModal')?.style.display === 'none');
 
+    // Verify every remaining economy/social/account entry point opens and closes.
+    for (const [triggerId, modalId] of [
+        ['btnOpenQuests', 'questModal'],
+        ['btnOpenShop', 'shopModal'],
+        ['btnOpenPvp', 'pvpModal'],
+        ['btnOpenGuild', 'guildModal'],
+        ['btnOpenWelfare', 'welfareModal'],
+        ['btnOpenAccount', 'accountModal']
+    ]) {
+        await page.locator(`#${triggerId}`).click();
+        await page.waitForFunction(id => document.getElementById(id)?.style.display === 'flex', modalId);
+        await page.keyboard.press('Escape');
+        await page.waitForFunction(id => document.getElementById(id)?.style.display === 'none', modalId);
+    }
+
     // Real campaign battle: speed cycle, skip, result, retry and next-stage dispatch.
     const firstBattleResponse = page.waitForResponse(response =>
         response.url().includes('/api/campaign/battle/1') && response.request().method() === 'POST'
@@ -109,7 +124,7 @@ try {
 
     assert.deepEqual(pageErrors, [], pageErrors.join('\\n'));
     assert.equal(nextStageExercised, true, 'Next-stage battle dispatch must be exercised');
-    console.log('Live app E2E PASS: boot, mobile navigation, hero detail, formation save, inventory, battle speed/skip, result, retry, next stage, mobile landscape, desktop resize.');
+    console.log('Live app E2E PASS: boot, mobile navigation, hero detail, formation save, Inventory/Shop/Quest/PvP/Guild/Welfare/Account, battle speed/skip, result, retry, next stage, mobile landscape, desktop resize.');
 } finally {
     await browser.close();
 }
