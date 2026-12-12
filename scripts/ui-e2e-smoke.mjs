@@ -66,6 +66,8 @@ try {
     assert.match(retryResult, /CHIẾN THẮNG|THẤT BẠI/);
 
     const nextButton = page.locator('#btnResultNext');
+    assert.equal(await nextButton.count(), 1, 'Starter squad should unlock the next campaign stage after victory');
+    let nextStageExercised = false;
     if (await nextButton.count()) {
         const previousStageTitle = await page.locator('#arenaStageTitle').innerText();
         const nextBattleResponse = page.waitForResponse(response =>
@@ -78,7 +80,17 @@ try {
         previousStageTitle);
         await page.locator('#btnSkipBattle').click();
         await page.waitForFunction(() => document.getElementById('battleResultModal')?.style.display === 'flex', null, { timeout: 60_000 });
+        nextStageExercised = true;
     }
+
+    await page.setViewportSize({ width: 844, height: 390 });
+    const landscape = await page.evaluate(() => ({
+        overflow: document.documentElement.scrollWidth > innerWidth + 1,
+        bottomNav: getComputedStyle(document.querySelector('.bottom-nav')).display
+    }));
+    assert.equal(landscape.overflow, false, 'Mobile landscape must not overflow horizontally');
+    assert.notEqual(landscape.bottomNav, 'none', 'Mobile bottom navigation must remain visible in landscape');
+    await page.setViewportSize({ width: 390, height: 844 });
 
     if (await page.locator('#battleResultModal').evaluate(el => el.style.display === 'flex')) {
         await page.locator('#btnResultClose').click();
@@ -96,7 +108,8 @@ try {
     assert.notEqual(desktop.sidebar, 'none', 'Desktop sidebar must be visible');
 
     assert.deepEqual(pageErrors, [], pageErrors.join('\\n'));
-    console.log('Live app E2E PASS: boot, mobile navigation, hero detail, formation save, inventory, battle speed/skip, result, retry, next-stage dispatch, desktop resize.');
+    assert.equal(nextStageExercised, true, 'Next-stage battle dispatch must be exercised');
+    console.log('Live app E2E PASS: boot, mobile navigation, hero detail, formation save, inventory, battle speed/skip, result, retry, next stage, mobile landscape, desktop resize.');
 } finally {
     await browser.close();
 }
