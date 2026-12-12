@@ -35,17 +35,17 @@
 ## 2. Trạng thái tổng thể
 
 - **Tổng task:** 39
-- **DONE:** 34
-- **IN_PROGRESS:** 2
-- **TODO:** 3
+- **DONE:** 36
+- **IN_PROGRESS:** 1
+- **TODO:** 2
 - **BLOCKED:** 0
 
 | Phase | Nội dung | Trạng thái | Ước lượng |
 |---|---|---|---:|
 | P0 | Khảo sát, baseline và chốt quy chuẩn | DONE | 0.5 ngày |
-| P1 | Design system & responsive foundation | IN_PROGRESS | 2–3 ngày |
+| P1 | Design system & responsive foundation | DONE | 2–3 ngày |
 | P2 | Lobby & navigation | DONE | Đã audit entry point, target ID và nav panel; responsive smoke PASS |
-| P3 | Hero ecosystem | IN_PROGRESS | Visual pass collection/detail/equipment/formation; còn regression thao tác |
+| P3 | Hero ecosystem | IN_PROGRESS | Visual pass hoàn tất; regression thao tác đang chạy CI |
 | P4 | Gameplay screens | IN_PROGRESS | Visual pass summon/PvE/battle/result; còn combat regression |
 | P5 | Economy & Social | DONE | Hoàn tất visual pass toàn bộ 7 surface; regression nghiệp vụ không bị thay đổi |
 | P6 | Polish & regression QA | TODO | 2–3 ngày |
@@ -77,10 +77,11 @@
 - [x] `V2-008` Xây responsive rules cho tablet, desktop compact và desktop wide.
   - Nghiệm thu: Playwright smoke test PASS tại 11 viewport (360, 390, 430, 600, 768, 899, 900, 1024, 1280, 1440, 1920px); không phát hiện horizontal overflow; xác nhận bottom nav/sidebar theo breakpoint.
   - Nghiệm thu: kiểm tra ở 360/390/430/768/1024/1280/1440/1920px.
-- [~] `V2-009` Chuẩn hóa modal, drawer, overlay, toast, loading, empty và error states.
-  - Nghiệm thu: modal không tràn viewport; đóng/mở không để sót overlay.
-- [~] `V2-010` Thiết lập reduced-motion, keyboard focus và độ tương phản cơ bản.
-  - Nghiệm thu: thao tác chính dùng được bằng bàn phím; tôn trọng `prefers-reduced-motion`.
+- [x] `V2-009` Chuẩn hóa modal, drawer, overlay, toast, loading, empty và error states.
+  - Bổ sung scroll lock cho body/root khi có modal; focus trap Tab/Shift+Tab; inert + aria-hidden cho modal nền; khôi phục focus đúng modal cha hoặc trigger khi đóng.
+  - Playwright browser test PASS: modal mở, nested picker, keyboard wrap, inert layer, restore focus, unlock scroll.
+- [x] `V2-010` Thiết lập reduced-motion, keyboard focus và độ tương phản cơ bản.
+  - Playwright xác nhận keyboard focus-visible, reduced-motion không chạy animation; kiểm tra semantic text tokens đạt tối thiểu 4.5:1 trên card surface.
 
 ## P2 — Lobby & Navigation
 
@@ -103,7 +104,8 @@ Nghiệm thu P2: mọi chức năng cũ truy cập được; refresh/đăng nh�
 - [x] `V2-021` Redesign Equipment: danh sách, slot, cường hóa, ghép bậc, set bonus.
 - [x] `V2-022` Redesign Artifact: thông tin, nâng cấp và kỹ năng kích hoạt.
 - [x] `V2-023` Redesign Formation desktop/mobile, đội hình 5 ô theo dữ liệu hiện hữu.
-- [ ] `V2-024` Kiểm thử nâng cấp, đột phá, tăng sao, tái sinh, đổi trang bị và lưu đội hình.
+- [~] `V2-024` Kiểm thử nâng cấp, đột phá, tăng sao, tái sinh, đổi trang bị và lưu đội hình.
+  - Đã bổ sung integration test cho breakthrough → reset/refund và thay trang bị cùng slot; core-loop hiện có cover level-up, star-up, equip/enhance/forge và save formation. Đang chờ CI của test mới.
 
 Nghiệm thu P3: không thay đổi công thức chỉ số, điều kiện nâng cấp, tiêu hao tài nguyên hoặc validation đội hình.
 
