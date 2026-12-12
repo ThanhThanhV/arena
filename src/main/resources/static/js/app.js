@@ -2654,6 +2654,12 @@ function switchTab(tabName) {
 }
 
 function bindEvents() {
+    document.querySelectorAll('[data-trigger]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.getElementById(btn.dataset.trigger)?.click();
+        });
+    });
+
     document.querySelectorAll('[data-nav]').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.nav));
     });
