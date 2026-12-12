@@ -36,8 +36,8 @@
 
 - **Tổng task:** 39
 - **DONE:** 4
-- **IN_PROGRESS:** 1
-- **TODO:** 34
+- **IN_PROGRESS:** 2
+- **TODO:** 33
 - **BLOCKED:** 0
 
 | Phase | Nội dung | Trạng thái | Ước lượng |
@@ -67,7 +67,7 @@
 
 - [x] `V2-004` Tách design tokens: màu, typography, spacing, radius, shadow, z-index, motion.
   - Dự kiến: `static/css/tokens.css`.
-- [ ] `V2-005` Chuẩn hóa base styles, typography, focus state, button, input, badge, card, tooltip.
+- [~] `V2-005` Chuẩn hóa base styles, typography, focus state, button, input, badge, card, tooltip.
   - Nghiệm thu: component có trạng thái default/hover/active/disabled/focus.
 - [ ] `V2-006` Thiết kế app shell desktop: topbar, sidebar, main viewport, activity rail.
   - Nghiệm thu: desktop không còn bị giới hạn trong khung phone 480px.
@@ -229,9 +229,10 @@ Nguyên tắc:
 
 | Ngày | Task/Phase | Thay đổi | Kiểm thử/kết quả | Commit | Trạng thái |
 |---|---|---|---|---|---|
-| 2026-12-12 | P0 / V2-001, V2-003 | Khảo sát baseline; xác định hướng Premium Anime Fantasy, palette, breakpoints và tiêu chuẩn responsive/accessibility | Đã đọc `BACKLOG.md`, `index.html`, `game.css`, `app.js`; mapping toàn bộ chức năng vẫn cần hoàn tất ở V2-002 | `c0487fd` | DONE |
+| 2026-12-12 | P0 / V2-001, V2-003 | Khảo sát baseline; xác định hướng Premium Anime Fantasy, palette, breakpoints và tiêu chuẩn responsive/accessibility | Đã đọc `BACKLOG.md`, `index.html`, `game.css`, `app.js`; feature mapping được hoàn tất ở V2-002 | `c0487fd` | DONE |
 | 2026-12-12 | P1 / V2-004, V2-010 | Thêm `static/css/tokens.css`, nạp sau `game.css`; định nghĩa semantic/legacy tokens, focus-visible và reduced-motion | Chưa chạy build hoặc browser QA; V2-010 còn IN_PROGRESS, cần xác minh tương phản và keyboard flow | `eaa7775`, `86f35de` | IN_PROGRESS |
-| 2026-12-12 | P0 / V2-002 | Đối chiếu Epic 1–9 với HTML sections, modal IDs, JS render/action handlers và nav/subtab contracts; bổ sung feature mapping | Xác nhận đủ 5 primary tabs, 9 modal surfaces chính, nested item picker và các PvE/hero subtabs; Epic 10 được ghi nhận ngoài scope chưa kiểm kê đầy đủ | Pending | DONE |
+| 2026-12-12 | P1 / V2-005 | Thêm `static/css/base.css` cho form controls, button variants, cards, subtabs và hover/focus baseline; nạp sau design tokens | Đã kiểm tra thứ tự stylesheet và token references qua source; chưa chạy browser/build QA, cần kiểm tra trạng thái disabled/hover/focus trên màn hình thực | `e160f3d`, `0e2d337`, `427d922` | IN_PROGRESS |
+| 2026-12-12 | P0 / V2-002 | Đối chiếu Epic 1–9 với HTML sections, modal IDs, JS render/action handlers và nav/subtab contracts; bổ sung feature mapping | Xác nhận đủ 5 primary tabs, 9 modal surfaces chính, nested item picker và các PvE/hero subtabs; Epic 10 được ghi nhận ngoài scope chưa kiểm kê đầy đủ | `e58a397` | DONE |
 
 ### Quy tắc cập nhật nhật ký
 
@@ -245,5 +246,6 @@ Nguyên tắc:
 
 - 2026-12-12: Chủ repo cho phép commit trực tiếp lên `master`; triển khai redesign theo từng phase và cập nhật tiến độ tại file này.
 - 2026-12-12: V2-002 xác nhận 5 primary tabs, các modal launcher và nested subtabs; desktop navigation phải reuse launcher/event contract cũ. Epic 10 vẫn ngoài phạm vi mapping V2.
+- 2026-12-12: Bắt đầu V2-005 bằng `base.css`; chỉ chuẩn hóa lớp dùng chung, chưa thay cấu trúc DOM hoặc event binding.
 - 2026-12-12: Chọn hướng Premium Anime Fantasy Gacha RPG, phạm vi redesign toàn bộ desktop + mobile.
 - 2026-12-12: Đã tạo `BACKLOGV2.md` trực tiếp trên master. P0 baseline/design direction và feature mapping Epic 1–9 hoàn tất; P1 bắt đầu bằng design tokens. Chưa thay đổi API, backend hoặc gameplay.
