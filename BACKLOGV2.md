@@ -35,8 +35,8 @@
 ## 2. Trạng thái tổng thể
 
 - **Tổng task:** 39
-- **DONE:** 5
-- **IN_PROGRESS:** 31
+- **DONE:** 30
+- **IN_PROGRESS:** 6
 - **TODO:** 3
 - **BLOCKED:** 0
 
