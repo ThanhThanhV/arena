@@ -2681,9 +2681,14 @@ function initializeModalAccessibility() {
     const backdrops = [...document.querySelectorAll('.modal-backdrop')];
     const returnFocus = new WeakMap();
     const openBackdrops = new Set();
+    const originalBodyOverflow = document.body.style.overflow;
+    const originalRootOverflow = document.documentElement.style.overflow;
 
     const syncModalLayers = () => {
         const topmost = topmostModalBackdrop();
+        const hasOpenModal = Boolean(topmost);
+        document.body.style.overflow = hasOpenModal ? 'hidden' : originalBodyOverflow;
+        document.documentElement.style.overflow = hasOpenModal ? 'hidden' : originalRootOverflow;
         backdrops.forEach(backdrop => {
             const isBackgroundLayer = backdrop !== topmost && backdrop.style.display !== 'none';
             if (isBackgroundLayer) {
