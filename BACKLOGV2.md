@@ -36,8 +36,8 @@
 
 - **Tổng task:** 39
 - **DONE:** 4
-- **IN_PROGRESS:** 5
-- **TODO:** 30
+- **IN_PROGRESS:** 6
+- **TODO:** 29
 - **BLOCKED:** 0
 
 | Phase | Nội dung | Trạng thái | Ước lượng |
@@ -75,7 +75,7 @@
   - Nghiệm thu: không che nội dung, hỗ trợ safe-area, không phát sinh scroll ngang.
 - [~] `V2-008` Xây responsive rules cho tablet, desktop compact và desktop wide.
   - Nghiệm thu: kiểm tra ở 360/390/430/768/1024/1280/1440/1920px.
-- [ ] `V2-009` Chuẩn hóa modal, drawer, overlay, toast, loading, empty và error states.
+- [~] `V2-009` Chuẩn hóa modal, drawer, overlay, toast, loading, empty và error states.
   - Nghiệm thu: modal không tràn viewport; đóng/mở không để sót overlay.
 - [~] `V2-010` Thiết lập reduced-motion, keyboard focus và độ tương phản cơ bản.
   - Nghiệm thu: thao tác chính dùng được bằng bàn phím; tôn trọng `prefers-reduced-motion`.
@@ -235,6 +235,7 @@ Nguyên tắc:
 | 2026-12-12 | P1 / V2-006 | Thêm desktop sidebar với 5 nav chính, activity rail với 6 shortcut, layout 3 cột và responsive collapse ở desktop compact; shortcut gọi lại launcher ID cũ qua `data-trigger` | Source-level checks và GitHub Actions Maven test PASS tại `c23a4eb`; vẫn cần browser QA cho battle-expanded, tablet và desktop widths | `29e4754`, `5f16545`, `e49f7dd`, `c7e276e`, `d75f805` | IN_PROGRESS |
 | 2026-12-12 | P1 / V2-007, V2-010 | Cho phép pinch zoom; thêm `aria-current` cho tab đang chọn; bổ sung safe-area padding cho bottom navigation | Source-level checks đã xác nhận 10 nav buttons chia đều desktop/mobile, ID không trùng; keyboard/screen-reader và thiết bị notch chưa kiểm tra trực tiếp | `c01dbf4`, `ded313e`, `10d9c9f` | IN_PROGRESS |
 | 2026-12-12 | P1 / V2-008 | Thêm `responsive.css`: mobile hẹp, tablet 600–899, desktop compact 900–1279, desktop wide 1280+, hero/equipment grids và lobby sizing | Đã rà soát breakpoint/selector với markup; GitHub Actions Maven test PASS tại `c23a4eb`; chưa đo viewport thực 360–1920 hoặc kiểm tra overflow bằng browser | `0a11051`, `0258754` | IN_PROGRESS |
+| 2026-12-12 | P1 / V2-009 | Thêm `modal-ui.css` cho modal/backdrop, nested picker overlay, toast, loading skeleton, empty/error state; thêm dialog semantics, aria-live và close labels | Đã xác nhận 10 modal có role=dialog/aria-modal/label, toast live region và token refs có fallback; chưa browser QA về scroll lock, focus trap, z-index thực tế và trạng thái async hiện hữu | `c5c03fe`, `b88cd26`, `2cf3c9c` | IN_PROGRESS |
 | 2026-12-12 | P0 / V2-002 | Đối chiếu Epic 1–9 với HTML sections, modal IDs, JS render/action handlers và nav/subtab contracts; bổ sung feature mapping | Xác nhận đủ 5 primary tabs, 9 modal surfaces chính, nested item picker và các PvE/hero subtabs; Epic 10 được ghi nhận ngoài scope chưa kiểm kê đầy đủ | `e58a397` | DONE |
 
 ### Quy tắc cập nhật nhật ký
@@ -253,5 +254,6 @@ Nguyên tắc:
 - 2026-12-12: Bắt đầu V2-006 với desktop app shell 3 cột. Desktop nav tái sử dụng `[data-nav]`; activity shortcuts kích hoạt các launcher modal hiện có qua `data-trigger`.
 - 2026-12-12: Bổ sung accessibility/responsive baseline: bỏ khóa zoom trên viewport, đồng bộ `aria-current` giữa hai hệ nav và thêm safe-area cho bottom navigation.
 - 2026-12-12: Thêm breakpoint stylesheet cho mobile hẹp, tablet, desktop compact và desktop wide; các grid Hero/Equipment mở rộng theo bề rộng.
+- 2026-12-12: Bắt đầu V2-009: chuẩn hóa presentation của modal/overlay/toast và cung cấp utility class cho loading, empty, error; chưa thêm state giả hoặc thay đổi request flow.
 - 2026-12-12: Chọn hướng Premium Anime Fantasy Gacha RPG, phạm vi redesign toàn bộ desktop + mobile.
 - 2026-12-12: Đã tạo `BACKLOGV2.md` trực tiếp trên master. P0 baseline/design direction và feature mapping Epic 1–9 hoàn tất; P1 bắt đầu bằng design tokens. Chưa thay đổi API, backend hoặc gameplay.
