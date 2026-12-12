@@ -129,7 +129,7 @@ try {
             && parent.getAttribute('aria-hidden') === 'true';
     });
     await page.evaluate(() => { document.getElementById('itemSelectModal').style.display = 'none'; });
-    await page.waitForFunction(() => document.activeElement?.dataset.smokeFocus === 'first');
+    await page.waitForFunction(() => document.activeElement?.dataset.smokeFocus === 'last');
     await page.evaluate(() => { document.getElementById('inventoryModal').style.display = 'none'; });
     await page.waitForFunction(() =>
         document.activeElement?.id === 'btnOpenInventory'
