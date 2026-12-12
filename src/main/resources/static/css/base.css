@@ -84,3 +84,36 @@
         box-shadow: var(--shadow-premium);
     }
 }
+
+
+/* Consistent interaction states for shared controls. */
+:where(button, [role="button"], .activity-link, .hero-card, .equip-card, .artifact-card):not(:disabled) {
+    -webkit-tap-highlight-color: transparent;
+}
+:where(button, [role="button"], .activity-link, .hero-card, .equip-card, .artifact-card):focus-visible {
+    outline: 2px solid var(--color-gold-light);
+    outline-offset: 3px;
+}
+:where(button, input, select, textarea):disabled,
+:where([aria-disabled="true"]) {
+    cursor: not-allowed;
+    opacity: .52;
+    filter: saturate(.55);
+}
+:where(button[aria-pressed="true"], .chip.active, .subtab-btn.active, .nav-btn.active) {
+    position: relative;
+}
+:where(input, select, textarea):not(:disabled):hover {
+    border-color: rgba(216, 173, 85, .42);
+}
+:where(input, select, textarea)::placeholder {
+    color: #9aa8bf;
+    opacity: 1;
+}
+:where(input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"]) {
+    border-color: var(--color-danger);
+    box-shadow: 0 0 0 1px rgba(230, 107, 120, .18);
+}
+:where(button, .activity-link):active:not(:disabled) {
+    filter: brightness(.96);
+}
