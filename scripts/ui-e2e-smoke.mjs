@@ -46,6 +46,38 @@ try {
         await page.waitForFunction(id => document.getElementById(id)?.style.display === 'none', modalId);
     }
 
+    // Register, logout, and login again while preserving the guest session progress.
+    const testUsername = `arena_e2e_${Date.now()}`;
+    const testPassword = 'ArenaE2E2026!';
+    await page.locator('#btnOpenAccount').click();
+    await page.waitForFunction(() => document.getElementById('accountModal')?.style.display === 'flex');
+    await page.locator('#btnTabAccRegister').click();
+    await page.locator('#inpAuthUsername').fill(testUsername);
+    await page.locator('#inpAuthDisplayName').fill('Arena E2E');
+    await page.locator('#inpAuthPassword').fill(testPassword);
+    await page.locator('#chkKeepGuest').check();
+    await page.locator('#btnSubmitAuth').click();
+    await page.waitForFunction(username =>
+        document.getElementById('accountModal')?.style.display === 'none'
+        && document.getElementById('topAccountLabel')?.textContent === username,
+    testUsername);
+
+    await page.locator('#btnOpenAccount').click();
+    await page.waitForFunction(() => document.getElementById('btnDoLogout') !== null);
+    await page.locator('#btnDoLogout').click();
+    await page.waitForFunction(() =>
+        document.getElementById('topAccountLabel')?.textContent === 'Khách'
+        && document.getElementById('btnTabAccLogin') !== null
+    );
+    await page.locator('#btnTabAccLogin').click();
+    await page.locator('#inpAuthUsername').fill(testUsername);
+    await page.locator('#inpAuthPassword').fill(testPassword);
+    await page.locator('#btnSubmitAuth').click();
+    await page.waitForFunction(username =>
+        document.getElementById('accountModal')?.style.display === 'none'
+        && document.getElementById('topAccountLabel')?.textContent === username,
+    testUsername);
+
     // Real campaign battle: speed cycle, skip, result, retry and next-stage dispatch.
     const firstBattleResponse = page.waitForResponse(response =>
         response.url().includes('/api/campaign/battle/1') && response.request().method() === 'POST'
@@ -124,7 +156,7 @@ try {
 
     assert.deepEqual(pageErrors, [], pageErrors.join('\\n'));
     assert.equal(nextStageExercised, true, 'Next-stage battle dispatch must be exercised');
-    console.log('Live app E2E PASS: boot, mobile navigation, hero detail, formation save, Inventory/Shop/Quest/PvP/Guild/Welfare/Account, battle speed/skip, result, retry, next stage, mobile landscape, desktop resize.');
+    console.log('Live app E2E PASS: boot, mobile navigation, hero detail, formation save, Inventory/Shop/Quest/PvP/Guild/Welfare/Account, register/logout/login, battle speed/skip, result, retry, next stage, mobile landscape, desktop resize.');
 } finally {
     await browser.close();
 }
