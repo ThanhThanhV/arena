@@ -35,8 +35,8 @@
 ## 2. Trạng thái tổng thể
 
 - **Tổng task:** 39
-- **DONE:** 4
-- **IN_PROGRESS:** 32
+- **DONE:** 5
+- **IN_PROGRESS:** 31
 - **TODO:** 3
 - **BLOCKED:** 0
 
@@ -73,7 +73,8 @@
   - Nghiệm thu: desktop không còn bị giới hạn trong khung phone 480px.
 - [~] `V2-007` Chuẩn hóa mobile shell và bottom navigation.
   - Nghiệm thu: không che nội dung, hỗ trợ safe-area, không phát sinh scroll ngang.
-- [~] `V2-008` Xây responsive rules cho tablet, desktop compact và desktop wide.
+- [x] `V2-008` Xây responsive rules cho tablet, desktop compact và desktop wide.
+  - Nghiệm thu: Playwright smoke test PASS tại 11 viewport (360, 390, 430, 600, 768, 899, 900, 1024, 1280, 1440, 1920px); không phát hiện horizontal overflow; xác nhận bottom nav/sidebar theo breakpoint.
   - Nghiệm thu: kiểm tra ở 360/390/430/768/1024/1280/1440/1920px.
 - [~] `V2-009` Chuẩn hóa modal, drawer, overlay, toast, loading, empty và error states.
   - Nghiệm thu: modal không tràn viewport; đóng/mở không để sót overlay.
@@ -238,6 +239,7 @@ Nguyên tắc:
 | 2026-12-12 | P1 / V2-009, V2-010 | Thêm `modal-ui.css`; quản lý focus khi mở/đóng modal, focus trap Tab/Shift+Tab, trả focus, Escape chỉ đóng lớp trên cùng; khi mở nested picker, modal cha được `aria-hidden` + `inert` cho tới khi picker đóng | Source review: 10 modal có dialog semantics; Maven tests và Node.js syntax check PASS tại workflow `48941797716` (commit `6f4fae1`). CSS token audit: 2 biến chưa khai báo đều có fallback. Chưa browser QA về nested modal thực tế, scroll lock, z-index, screen reader và viewport | `c5c03fe`, `b88cd26`, `2cf3c9c`, `a1167f8`, `f02d673` | IN_PROGRESS |
 | 2026-12-12 | P0 / V2-002 | Đối chiếu Epic 1–9 với HTML sections, modal IDs, JS render/action handlers và nav/subtab contracts; bổ sung feature mapping | Xác nhận đủ 5 primary tabs, 9 modal surfaces chính, nested item picker và các PvE/hero subtabs; Epic 10 được ghi nhận ngoài scope chưa kiểm kê đầy đủ | `e58a397` | DONE |
 | 2026-12-12 | P2–P5 / V2-011–023, V2-025–030, V2-032–038 | Thêm `premium-surfaces.css` và nạp vào template; áp dụng visual system đồng bộ cho Lobby, Hero/Codex/Artifact, Formation, Summon, Campaign/Tower/Dungeon/Boss, Battle HUD, Inventory, Shop, Quest, Welfare, PvP, Guild và Account; mobile modal chuyển thành bottom sheet có safe-area; giữ nguyên ID/data-attribute/action handlers | Source-level review xác nhận stylesheet gắn với class hiện hữu; workflow `48942846926` PASS Maven, JS syntax và CSS syntax. Không thay API/gameplay; chưa browser QA và regression action flows nên giữ IN_PROGRESS | `f634683`, `9bf4402`, `e92a87f` | IN_PROGRESS |
+| 2026-12-12 | P1 / V2-008, V2-009 | Thêm Playwright responsive smoke test chạy trên Chromium; kiểm tra 11 viewport, overflow ngang, nav visibility và modal/nested overlay bounds tại 5 viewport. V2-008 được nghiệm thu; V2-009 tiếp tục IN_PROGRESS vì chưa test JS focus lifecycle/screen reader | Workflow `48943355821` PASS: Maven tests, JS syntax, CSS syntax và Playwright visual smoke (11 widths + 5 modal checks) | `149afb5`, `17696a8`, `00796bb` | V2-008 DONE; V2-009 IN_PROGRESS |
 
 ### Quy tắc cập nhật nhật ký
 
@@ -258,6 +260,7 @@ Nguyên tắc:
 - 2026-12-12: Bắt đầu V2-009: chuẩn hóa presentation của modal/overlay/toast và cung cấp utility class cho loading, empty, error; chưa thêm state giả hoặc thay đổi request flow.
 - 2026-12-12: Bổ sung modal focus lifecycle cho V2-009/V2-010: focus vào nội dung khi mở, giữ Tab trong modal, Escape chỉ đóng lớp trên cùng, trả focus về phần tử gọi modal khi đóng; nested modal cô lập lớp nền bằng `aria-hidden`/`inert`.
 - 2026-12-12: Mở rộng CI để kiểm tra cú pháp toàn bộ `static/js/*.js` bằng Node.js 22 sau Maven tests. Workflow `48941797716` PASS cả Maven tests và JavaScript syntax check; CSS token audit không phát hiện biến thiếu fallback. Browser QA vẫn chưa được thực hiện.
-- 2026-12-12: Tăng tốc P2–P5 bằng một lượt visual system đồng bộ áp dụng lên toàn bộ màn hình hiện hữu; mobile modal dùng bottom sheet, hỗ trợ safe-area. Chỉ thay presentation, không đổi event binding/API/gameplay. Workflow `48942846926` PASS Maven, JavaScript syntax và CSS syntax. V2-024, V2-031 và V2-039 vẫn TODO do cần regression/QA thực tế.
+- 2026-12-12: Tăng tốc P2–P5 bằng một lượt visual system đồng bộ áp dụng lên toàn bộ màn hình hiện hữu; mobile modal dùng bottom sheet, hỗ trợ safe-area. Chỉ thay presentation, không đổi event binding/API/gameplay.
+- 2026-12-12: Thêm Playwright smoke test trên Chromium; workflow `48943355821` PASS Maven, JavaScript syntax, CSS syntax và browser smoke. Xác nhận 11 viewport không có horizontal overflow, nav hiển thị đúng breakpoint, modal không tràn viewport và nested overlay có z-index cao hơn. Đánh dấu V2-008 DONE; V2-024, V2-031 và V2-039 vẫn TODO do cần regression gameplay và QA end-to-end.
 - 2026-12-12: Chọn hướng Premium Anime Fantasy Gacha RPG, phạm vi redesign toàn bộ desktop + mobile.
 - 2026-12-12: Đã tạo `BACKLOGV2.md` trực tiếp trên master. P0 baseline/design direction và feature mapping Epic 1–9 hoàn tất; P1 bắt đầu bằng design tokens. Chưa thay đổi API, backend hoặc gameplay.
