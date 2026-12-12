@@ -33,3 +33,8 @@ jobs:
           for file in src/main/resources/static/js/*.js; do
             node --input-type=module --check < "$file"
           done
+
+      - name: Check frontend CSS syntax
+        shell: bash
+        run: |
+          npx --yes prettier@3.5.3 --parser css src/main/resources/static/css/*.css > /dev/null
