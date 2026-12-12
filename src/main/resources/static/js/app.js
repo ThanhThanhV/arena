@@ -2659,6 +2659,104 @@ function switchTab(tabName) {
     }
 }
 
+function visibleModalBackdrops() {
+    return [...document.querySelectorAll('.modal-backdrop')]
+        .filter(backdrop => backdrop.style.display !== 'none');
+}
+
+function topmostModalBackdrop() {
+    const visible = visibleModalBackdrops();
+    return visible.find(backdrop => backdrop.classList.contains('modal-layer-top'))
+        || visible[visible.length - 1]
+        || null;
+}
+
+function modalFocusableElements(backdrop) {
+    return [...backdrop.querySelectorAll(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )].filter(element => element.getClientRects().length > 0);
+}
+
+function initializeModalAccessibility() {
+    const backdrops = [...document.querySelectorAll('.modal-backdrop')];
+    const returnFocus = new WeakMap();
+    const openBackdrops = new Set();
+
+    const observer = new MutationObserver(records => {
+        records.forEach(record => {
+            const backdrop = record.target;
+            const isOpen = backdrop.style.display !== 'none';
+            const wasOpen = openBackdrops.has(backdrop);
+
+            if (isOpen && !wasOpen) {
+                openBackdrops.add(backdrop);
+                returnFocus.set(backdrop, document.activeElement);
+                requestAnimationFrame(() => {
+                    if (!openBackdrops.has(backdrop)) return;
+                    const focusable = modalFocusableElements(backdrop);
+                    const target = focusable[0] || backdrop.querySelector('.modal-card');
+                    if (target) {
+                        if (!focusable.length && !target.hasAttribute('tabindex')) {
+                            target.setAttribute('tabindex', '-1');
+                        }
+                        target.focus({ preventScroll: true });
+                    }
+                });
+            } else if (!isOpen && wasOpen) {
+                openBackdrops.delete(backdrop);
+                const remaining = visibleModalBackdrops();
+                const target = returnFocus.get(backdrop);
+                if (target?.isConnected && (!remaining.length || remaining.some(modal => modal.contains(target)))) {
+                    requestAnimationFrame(() => target.focus({ preventScroll: true }));
+                }
+            }
+        });
+    });
+
+    backdrops.forEach(backdrop => observer.observe(backdrop, {
+        attributes: true,
+        attributeFilter: ['style']
+    }));
+
+    backdrops.forEach(backdrop => {
+        backdrop.addEventListener('click', event => {
+            if (event.target !== backdrop) return;
+            backdrop.style.display = 'none';
+            if (backdrop.id === 'heroModal') closeHeroModal();
+        });
+    });
+
+    document.addEventListener('keydown', event => {
+        const backdrop = topmostModalBackdrop();
+        if (!backdrop) return;
+
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            backdrop.style.display = 'none';
+            if (backdrop.id === 'heroModal') closeHeroModal();
+            return;
+        }
+
+        if (event.key !== 'Tab') return;
+        const focusable = modalFocusableElements(backdrop);
+        if (!focusable.length) {
+            event.preventDefault();
+            backdrop.querySelector('.modal-card')?.focus();
+            return;
+        }
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && (document.activeElement === first || !backdrop.contains(document.activeElement))) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && (document.activeElement === last || !backdrop.contains(document.activeElement))) {
+            event.preventDefault();
+            first.focus();
+        }
+    });
+}
+
 function bindEvents() {
     document.querySelectorAll('[data-trigger]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -2802,29 +2900,7 @@ function bindEvents() {
         startStageBattle(nextStage);
     });
 
-    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
-        backdrop.addEventListener('click', (e) => {
-            if (e.target === backdrop) {
-                backdrop.style.display = 'none';
-                if (backdrop.id === 'heroModal') {
-                    closeHeroModal();
-                }
-            }
-        });
-    });
-
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-            document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
-                if (backdrop.style.display !== 'none') {
-                    backdrop.style.display = 'none';
-                    if (backdrop.id === 'heroModal') {
-                        closeHeroModal();
-                    }
-                }
-            });
-        }
-    });
+    initializeModalAccessibility();
 
     document.getElementById('btnClaimAfk').addEventListener('click', () => withActionLock(async () => {
         try {
