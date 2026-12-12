@@ -11,7 +11,7 @@ const fixturePath = path.join(root, '.ui-visual-smoke.html');
 
 let html = await fs.readFile(templatePath, 'utf8');
 html = html.replace(/th:href="@\{\/([^}]+)\}"/g, (_, asset) => {
-    return \`href="\${pathToFileURL(path.join(staticDir, asset)).href}"\`;
+    return `href="${pathToFileURL(path.join(staticDir, asset)).href}"`;
 });
 html = html.replace(/<script[^>]*th:src="@\{\/js\/app\.js\}"[^>]*><\/script>/, '');
 await fs.writeFile(fixturePath, html, 'utf8');
@@ -44,13 +44,13 @@ try {
         });
 
         if (result.documentWidth > width + 1 || result.bodyWidth > width + 1) {
-            failures.push(\`Horizontal overflow at \${width}px: \${JSON.stringify(result)}\`);
+            failures.push(`Horizontal overflow at ${width}px: ${JSON.stringify(result)}`);
         }
         if (width < 900 && result.bottomNavDisplay === 'none') {
-            failures.push(\`Mobile/tablet bottom navigation hidden at \${width}px\`);
+            failures.push(`Mobile/tablet bottom navigation hidden at ${width}px`);
         }
         if (width >= 900 && result.sidebarDisplay === 'none') {
-            failures.push(\`Desktop sidebar hidden at \${width}px\`);
+            failures.push(`Desktop sidebar hidden at ${width}px`);
         }
     }
 
@@ -73,16 +73,16 @@ try {
             };
         });
         if (modal.top < -1 || modal.bottom > 901 || modal.width > width + 1) {
-            failures.push(\`Inventory modal escapes viewport at \${width}px: \${JSON.stringify(modal)}\`);
+            failures.push(`Inventory modal escapes viewport at ${width}px: ${JSON.stringify(modal)}`);
         }
         if (modal.nestedLayer <= modal.layer) {
-            failures.push(\`Nested picker layer is not above modal at \${width}px: \${JSON.stringify(modal)}\`);
+            failures.push(`Nested picker layer is not above modal at ${width}px: ${JSON.stringify(modal)}`);
         }
         await page.evaluate(() => { document.getElementById('inventoryModal').style.display = 'none'; });
     }
 
     assert.deepEqual(failures, [], failures.join('\n'));
-    console.log(\`Responsive visual smoke PASS: \${widths.length} viewport widths + 5 modal viewport checks.\`);
+    console.log(`Responsive visual smoke PASS: ${widths.length} viewport widths + 5 modal viewport checks.`);
 } finally {
     await browser.close();
     await fs.rm(fixturePath, { force: true });
