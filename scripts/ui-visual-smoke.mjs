@@ -205,7 +205,7 @@ try {
         if (!appSource.includes(`mode === '${mode}'`)) failures.push(`Battle result flow missing mode: ${mode}`);
     }
     if (!appSource.includes('battleRenderer.setSpeed(state.speedMultiplier)')
-        || !appSource.includes('battleRenderer.skipToEnd()')
+        || !appSource.includes('battleRenderer?.skipToEnd()')
         || !appSource.includes('runNextStageOrFloor(state.battleContext, state.lastReport)')) {
         failures.push('Battle speed, skip or next-stage dispatch is not wired to the renderer');
     }
