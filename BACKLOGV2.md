@@ -36,8 +36,8 @@
 
 - **Tổng task:** 39
 - **DONE:** 37
-- **IN_PROGRESS:** 0
-- **TODO:** 2
+- **IN_PROGRESS:** 1
+- **TODO:** 1
 - **BLOCKED:** 0
 
 | Phase | Nội dung | Trạng thái | Ước lượng |
@@ -46,7 +46,7 @@
 | P1 | Design system & responsive foundation | DONE | 2–3 ngày |
 | P2 | Lobby & navigation | DONE | Đã audit entry point, target ID và nav panel; responsive smoke PASS |
 | P3 | Hero ecosystem | DONE | Visual pass và integration regression cho hero/equipment/formation PASS |
-| P4 | Gameplay screens | IN_PROGRESS | Visual pass summon/PvE/battle/result; còn combat regression |
+| P4 | Gameplay screens | IN_PROGRESS | Visual pass hoàn tất; combat logic regression và renderer smoke đã PASS một phần; còn E2E battle QA |
 | P5 | Economy & Social | DONE | Hoàn tất visual pass toàn bộ 7 surface; regression nghiệp vụ không bị thay đổi |
 | P6 | Polish & regression QA | TODO | 2–3 ngày |
 
@@ -118,8 +118,9 @@ Nghiệm thu P3: không thay đổi công thức chỉ số, điều kiện nân
 - [x] `V2-028` Redesign Tower, Tower by faction, Daily Dungeon và Boss modes.
 - [x] `V2-029` Redesign Battle HUD desktop/mobile, giữ canvas ratio và mapping tọa độ.
 - [x] `V2-030` Redesign Battle result, replay, next stage và battle log.
-- [ ] `V2-031` Regression combat: speed, skip, turn order, HP/energy, VFX, win/lose, retry/next.
-  
+- [~] `V2-031` Regression combat: speed, skip, turn order, HP/energy, VFX, win/lose, retry/next.
+  - PASS: CombatEngineServiceTest cover speed/turn order, cooldown, trạng thái, target/HP, AoE và multi-hit; integration test cover campaign battle và loss path; Playwright smoke cover renderer speed/skip + wiring các control/result mode.
+  - Còn thiếu: browser E2E trên app đang chạy cho battle HUD/HP-energy, VFX, win/lose modal, retry/next theo từng mode và rotate mobile.
 Nghiệm thu P4: không thay đổi Combat Engine, kết quả trận, phần thưởng, pity hoặc điều kiện mở màn.
 
 ## P5 — Economy & Social
