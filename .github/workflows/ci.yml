@@ -44,7 +44,7 @@ jobs:
       - name: Install Playwright browser
         run: |
           npm install --no-save --no-package-lock playwright@1.52.0
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
 
       - name: Start Spring Boot with the H2 test classpath
         shell: bash
