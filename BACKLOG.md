@@ -77,4 +77,4 @@
 - [ ] `BL-46` Chốt & tích hợp các cơ chế chiến đấu mới khác biệt theo thiết kế riêng
 - [ ] `BL-47` Chế độ đánh bán tự động / thủ công (chủ động chọn mục tiêu & bấm Tuyệt Kỹ trên Canvas)
 - [x] `BL-48` Thay bộ ảnh chính thức cho toàn bộ tướng, nền đấu và icon UI vào `static/assets/` (15 chân dung tướng + 3 nền sân đấu gốc đã tối ưu JPEG ~1 MB, rà soát & sửa xong lỗi Epic 1–6)
-- [ ] `BL-49` Thêm hiệu ứng âm thanh (đánh, tung chiêu, quay gacha, thắng/thua) và nhạc nền
+- [ ] `BL-49` Thêm hiệu ứng âm thanh (đánh, tung chiêu, quay gacha, thắng/thua) và nhạc nền.
