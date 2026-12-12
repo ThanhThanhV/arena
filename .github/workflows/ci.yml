@@ -52,7 +52,7 @@ jobs:
           mvn -B spring-boot:run -Dspring-boot.run.useTestClasspath=true -Dspring-boot.run.arguments="--server.port=8080" > /tmp/arena-app.log 2>&1 &
           echo $! > /tmp/arena-app.pid
           for attempt in $(seq 1 60); do
-            if curl -fsS http://127.0.0.1:8080/api/state > /dev/null; then
+            if curl --connect-timeout 1 --max-time 2 -fsS http://127.0.0.1:8080/api/state > /dev/null; then
               echo "Spring Boot test server is ready"
               exit 0
             fi
