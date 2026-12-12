@@ -35,8 +35,8 @@
 ## 2. Trạng thái tổng thể
 
 - **Tổng task:** 39
-- **DONE:** 36
-- **IN_PROGRESS:** 1
+- **DONE:** 37
+- **IN_PROGRESS:** 0
 - **TODO:** 2
 - **BLOCKED:** 0
 
@@ -45,7 +45,7 @@
 | P0 | Khảo sát, baseline và chốt quy chuẩn | DONE | 0.5 ngày |
 | P1 | Design system & responsive foundation | DONE | 2–3 ngày |
 | P2 | Lobby & navigation | DONE | Đã audit entry point, target ID và nav panel; responsive smoke PASS |
-| P3 | Hero ecosystem | IN_PROGRESS | Visual pass hoàn tất; regression thao tác đang chạy CI |
+| P3 | Hero ecosystem | DONE | Visual pass và integration regression cho hero/equipment/formation PASS |
 | P4 | Gameplay screens | IN_PROGRESS | Visual pass summon/PvE/battle/result; còn combat regression |
 | P5 | Economy & Social | DONE | Hoàn tất visual pass toàn bộ 7 surface; regression nghiệp vụ không bị thay đổi |
 | P6 | Polish & regression QA | TODO | 2–3 ngày |
@@ -104,8 +104,9 @@ Nghiệm thu P2: mọi chức năng cũ truy cập được; refresh/đăng nh�
 - [x] `V2-021` Redesign Equipment: danh sách, slot, cường hóa, ghép bậc, set bonus.
 - [x] `V2-022` Redesign Artifact: thông tin, nâng cấp và kỹ năng kích hoạt.
 - [x] `V2-023` Redesign Formation desktop/mobile, đội hình 5 ô theo dữ liệu hiện hữu.
-- [~] `V2-024` Kiểm thử nâng cấp, đột phá, tăng sao, tái sinh, đổi trang bị và lưu đội hình.
-  - Đã bổ sung integration test cho breakthrough → reset/refund và thay trang bị cùng slot; core-loop hiện có cover level-up, star-up, equip/enhance/forge và save formation. Đang chờ CI của test mới.
+- [x] `V2-024` Kiểm thử nâng cấp, đột phá, tăng sao, tái sinh, đổi trang bị và lưu đội hình.
+  - Integration regression PASS: level-up, breakthrough, reset/refund tài nguyên, star-up, thay trang bị cùng slot (tự unequip món cũ), equip/enhance/forge và lưu đội hình.
+  - CI PASS: Maven tests ở commit `f0679c2` và các workflow kế tiếp.
 
 Nghiệm thu P3: không thay đổi công thức chỉ số, điều kiện nâng cấp, tiêu hao tài nguyên hoặc validation đội hình.
 
