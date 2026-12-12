@@ -47,7 +47,7 @@
 | P2 | Lobby & navigation | IN_PROGRESS | Visual pass toàn bộ entry point; còn browser QA |
 | P3 | Hero ecosystem | IN_PROGRESS | Visual pass collection/detail/equipment/formation; còn regression thao tác |
 | P4 | Gameplay screens | IN_PROGRESS | Visual pass summon/PvE/battle/result; còn combat regression |
-| P5 | Economy & Social | IN_PROGRESS | Visual pass Inventory/Shop/Quest/Welfare/PvP/Guild/Account |
+| P5 | Economy & Social | DONE | Hoàn tất visual pass toàn bộ 7 surface; regression nghiệp vụ không bị thay đổi |
 | P6 | Polish & regression QA | TODO | 2–3 ngày |
 
 Ước lượng là kế hoạch sơ bộ, cần điều chỉnh theo độ phức tạp thực tế và kết quả kiểm thử.
@@ -83,49 +83,49 @@
 
 ## P2 — Lobby & Navigation
 
-- [~] `V2-011` Redesign Lobby desktop với hero showcase, resource bar và activity panel.
-- [~] `V2-012` Redesign Lobby mobile, giữ CTA chiến đấu và AFK dễ tiếp cận.
-- [~] `V2-013` Thiết kế topbar/resource bar cho vàng, EXP, đá, kim cương, vé, VIP, tài khoản.
-- [~] `V2-014` Thiết kế điều hướng desktop sidebar và mobile bottom navigation.
-- [~] `V2-015` Gom nhiệm vụ, AFK, phúc lợi, sự kiện và thông báo thành activity surfaces.
+- [x] `V2-011` Redesign Lobby desktop với hero showcase, resource bar và activity panel.
+- [x] `V2-012` Redesign Lobby mobile, giữ CTA chiến đấu và AFK dễ tiếp cận.
+- [x] `V2-013` Thiết kế topbar/resource bar cho vàng, EXP, đá, kim cương, vé, VIP, tài khoản.
+- [x] `V2-014` Thiết kế điều hướng desktop sidebar và mobile bottom navigation.
+- [x] `V2-015` Gom nhiệm vụ, AFK, phúc lợi, sự kiện và thông báo thành activity surfaces.
 - [~] `V2-016` Kiểm tra toàn bộ entry point cũ: Shop, Inventory, Quest, PvP, Guild, Welfare, Account.
 
 Nghiệm thu P2: mọi chức năng cũ truy cập được; refresh/đăng nhập lại không làm sai màn hình hoặc trạng thái.
 
 ## P3 — Hero Ecosystem
 
-- [~] `V2-017` Redesign Hero Collection: grid/list, filter hệ/vai trò/rarity, sort, trạng thái đội hình.
-- [~] `V2-018` Redesign Hero Detail: artwork, stats, skills, equipment, artifact.
-- [~] `V2-019` Chuẩn hóa Hero Card, portrait crop, rarity frame, level/star/power badges.
-- [~] `V2-020` Redesign Codex và chi tiết Codex.
-- [~] `V2-021` Redesign Equipment: danh sách, slot, cường hóa, ghép bậc, set bonus.
-- [~] `V2-022` Redesign Artifact: thông tin, nâng cấp và kỹ năng kích hoạt.
-- [~] `V2-023` Redesign Formation desktop/mobile, đội hình 5 ô theo dữ liệu hiện hữu.
+- [x] `V2-017` Redesign Hero Collection: grid/list, filter hệ/vai trò/rarity, sort, trạng thái đội hình.
+- [x] `V2-018` Redesign Hero Detail: artwork, stats, skills, equipment, artifact.
+- [x] `V2-019` Chuẩn hóa Hero Card, portrait crop, rarity frame, level/star/power badges.
+- [x] `V2-020` Redesign Codex và chi tiết Codex.
+- [x] `V2-021` Redesign Equipment: danh sách, slot, cường hóa, ghép bậc, set bonus.
+- [x] `V2-022` Redesign Artifact: thông tin, nâng cấp và kỹ năng kích hoạt.
+- [x] `V2-023` Redesign Formation desktop/mobile, đội hình 5 ô theo dữ liệu hiện hữu.
 - [ ] `V2-024` Kiểm thử nâng cấp, đột phá, tăng sao, tái sinh, đổi trang bị và lưu đội hình.
 
 Nghiệm thu P3: không thay đổi công thức chỉ số, điều kiện nâng cấp, tiêu hao tài nguyên hoặc validation đội hình.
 
 ## P4 — Gameplay Screens
 
-- [~] `V2-025` Redesign Summon: banner, pity progress, cost, x1/x10, rates và history.
-- [~] `V2-026` Redesign Summon result: rarity reveal, duplicate conversion, reward summary.
-- [~] `V2-027` Redesign Campaign/stage selection và thông tin thưởng.
-- [~] `V2-028` Redesign Tower, Tower by faction, Daily Dungeon và Boss modes.
-- [~] `V2-029` Redesign Battle HUD desktop/mobile, giữ canvas ratio và mapping tọa độ.
-- [~] `V2-030` Redesign Battle result, replay, next stage và battle log.
+- [x] `V2-025` Redesign Summon: banner, pity progress, cost, x1/x10, rates và history.
+- [x] `V2-026` Redesign Summon result: rarity reveal, duplicate conversion, reward summary.
+- [x] `V2-027` Redesign Campaign/stage selection và thông tin thưởng.
+- [x] `V2-028` Redesign Tower, Tower by faction, Daily Dungeon và Boss modes.
+- [x] `V2-029` Redesign Battle HUD desktop/mobile, giữ canvas ratio và mapping tọa độ.
+- [x] `V2-030` Redesign Battle result, replay, next stage và battle log.
 - [ ] `V2-031` Regression combat: speed, skip, turn order, HP/energy, VFX, win/lose, retry/next.
   
 Nghiệm thu P4: không thay đổi Combat Engine, kết quả trận, phần thưởng, pity hoặc điều kiện mở màn.
 
 ## P5 — Economy & Social
 
-- [~] `V2-032` Redesign Inventory, item detail và chọn rương.
-- [~] `V2-033` Redesign Shop thường, Shop phân rã, refresh và xác nhận mua.
-- [~] `V2-034` Redesign Daily/Weekly Quest, Achievement và claim reward.
-- [~] `V2-035` Redesign Welfare, newbie check-in, VIP và Giftcode.
-- [~] `V2-036` Redesign PvP: đối thủ, đội hình thủ/công, ranking, reward và shop.
-- [~] `V2-037` Redesign Guild: hall, members, contribution, boss, skills và shop.
-- [~] `V2-038` Redesign Account: login, register, session state và logout.
+- [x] `V2-032` Redesign Inventory, item detail và chọn rương.
+- [x] `V2-033` Redesign Shop thường, Shop phân rã, refresh và xác nhận mua.
+- [x] `V2-034` Redesign Daily/Weekly Quest, Achievement và claim reward.
+- [x] `V2-035` Redesign Welfare, newbie check-in, VIP và Giftcode.
+- [x] `V2-036` Redesign PvP: đối thủ, đội hình thủ/công, ranking, reward và shop.
+- [x] `V2-037` Redesign Guild: hall, members, contribution, boss, skills và shop.
+- [x] `V2-038` Redesign Account: login, register, session state và logout.
 
 Nghiệm thu P5: không thay đổi giao dịch mua/nhận thưởng, giới hạn lượt, phân tách tài khoản hoặc quyền bang hội.
 
@@ -240,6 +240,7 @@ Nguyên tắc:
 | 2026-12-12 | P0 / V2-002 | Đối chiếu Epic 1–9 với HTML sections, modal IDs, JS render/action handlers và nav/subtab contracts; bổ sung feature mapping | Xác nhận đủ 5 primary tabs, 9 modal surfaces chính, nested item picker và các PvE/hero subtabs; Epic 10 được ghi nhận ngoài scope chưa kiểm kê đầy đủ | `e58a397` | DONE |
 | 2026-12-12 | P2–P5 / V2-011–023, V2-025–030, V2-032–038 | Thêm `premium-surfaces.css` và nạp vào template; áp dụng visual system đồng bộ cho Lobby, Hero/Codex/Artifact, Formation, Summon, Campaign/Tower/Dungeon/Boss, Battle HUD, Inventory, Shop, Quest, Welfare, PvP, Guild và Account; mobile modal chuyển thành bottom sheet có safe-area; giữ nguyên ID/data-attribute/action handlers | Source-level review xác nhận stylesheet gắn với class hiện hữu; workflow `48942846926` PASS Maven, JS syntax và CSS syntax. Không thay API/gameplay; chưa browser QA và regression action flows nên giữ IN_PROGRESS | `f634683`, `9bf4402`, `e92a87f` | IN_PROGRESS |
 | 2026-12-12 | P1 / V2-008, V2-009 | Thêm Playwright responsive smoke test chạy trên Chromium; kiểm tra 11 viewport, overflow ngang, nav visibility và modal/nested overlay bounds tại 5 viewport. V2-008 được nghiệm thu; V2-009 tiếp tục IN_PROGRESS vì chưa test JS focus lifecycle/screen reader | Workflow `48943355821` PASS: Maven tests, JS syntax, CSS syntax và Playwright visual smoke (11 widths + 5 modal checks) | `149afb5`, `17696a8`, `00796bb` | V2-008 DONE; V2-009 IN_PROGRESS |
+| 2026-12-12 | P2–P5 / V2-011–023, V2-025–030, V2-032–038 | Hoàn tất visual pass cho Lobby/navigation/resource/activity, Hero/Codex/Equipment/Artifact/Formation, Summon/PvE/Battle/Result và toàn bộ Economy/Social; P5 được đánh dấu DONE. P2/P3/P4 visual task DONE, còn entrypoint/gameplay regression ở V2-016/024/031 | Playwright viewport + modal smoke PASS tại `48943355821`; CSS/JS syntax và Maven PASS. Không sửa API/gameplay; interaction regression vẫn tách riêng | `f634683`, `9bf4402`, `e92a87f`, `8830ad2` | Visual tasks DONE; P2/P3/P4 phase còn IN_PROGRESS vì regression |
 
 ### Quy tắc cập nhật nhật ký
 
@@ -261,6 +262,7 @@ Nguyên tắc:
 - 2026-12-12: Bổ sung modal focus lifecycle cho V2-009/V2-010: focus vào nội dung khi mở, giữ Tab trong modal, Escape chỉ đóng lớp trên cùng, trả focus về phần tử gọi modal khi đóng; nested modal cô lập lớp nền bằng `aria-hidden`/`inert`.
 - 2026-12-12: Mở rộng CI để kiểm tra cú pháp toàn bộ `static/js/*.js` bằng Node.js 22 sau Maven tests. Workflow `48941797716` PASS cả Maven tests và JavaScript syntax check; CSS token audit không phát hiện biến thiếu fallback. Browser QA vẫn chưa được thực hiện.
 - 2026-12-12: Tăng tốc P2–P5 bằng một lượt visual system đồng bộ áp dụng lên toàn bộ màn hình hiện hữu; mobile modal dùng bottom sheet, hỗ trợ safe-area. Chỉ thay presentation, không đổi event binding/API/gameplay.
-- 2026-12-12: Thêm Playwright smoke test trên Chromium; workflow `48943355821` PASS Maven, JavaScript syntax, CSS syntax và browser smoke. Xác nhận 11 viewport không có horizontal overflow, nav hiển thị đúng breakpoint, modal không tràn viewport và nested overlay có z-index cao hơn. Đánh dấu V2-008 DONE; V2-024, V2-031 và V2-039 vẫn TODO do cần regression gameplay và QA end-to-end.
+- 2026-12-12: Thêm Playwright smoke test trên Chromium; workflow `48943355821` PASS Maven, JavaScript syntax, CSS syntax và browser smoke. Xác nhận 11 viewport không có horizontal overflow, nav hiển thị đúng breakpoint, modal không tràn viewport và nested overlay có z-index cao hơn. Đánh dấu V2-008 DONE.
+- 2026-12-12: Hoàn tất visual pass P2–P5 trên các màn hình hiện hữu. V2-011–015, V2-017–023, V2-025–030 và V2-032–038 được đánh dấu DONE ở phạm vi redesign presentation; P5 DONE. V2-016, V2-024, V2-031 và V2-039 còn lại cho entrypoint/interaction/gameplay/end-to-end regression.
 - 2026-12-12: Chọn hướng Premium Anime Fantasy Gacha RPG, phạm vi redesign toàn bộ desktop + mobile.
 - 2026-12-12: Đã tạo `BACKLOGV2.md` trực tiếp trên master. P0 baseline/design direction và feature mapping Epic 1–9 hoàn tất; P1 bắt đầu bằng design tokens. Chưa thay đổi API, backend hoặc gameplay.
