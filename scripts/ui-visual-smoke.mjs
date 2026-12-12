@@ -82,6 +82,7 @@ try {
         await page.evaluate(() => { document.getElementById('inventoryModal').style.display = 'none'; });
     }
 
+    await page.setViewportSize({ width: 390, height: 844 });
     const foundation = await page.evaluate(() => {
         const triggerButtons = [...document.querySelectorAll('[data-trigger]')];
         const missingTargets = triggerButtons
