@@ -108,7 +108,8 @@
     .activity-rail-note strong { color: var(--color-gold-light); font-size: 12px; }
     .activity-rail-note p { margin-top: 6px; color: var(--text-secondary); font-size: 11px; line-height: 1.5; }
     .bottom-nav { display: none; }
-    .phone-shell.battle-expanded .desktop-shell-row { display: block; }
+    .phone-shell.battle-expanded .desktop-shell-row { display: flex; flex: 1 1 auto; min-height: 0; }
+    .phone-shell.battle-expanded .main-viewport { width: 100%; min-height: 0; }
     .phone-shell.battle-expanded .desktop-sidebar, .phone-shell.battle-expanded .activity-rail { display: none; }
 }
 
