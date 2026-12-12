@@ -38,3 +38,11 @@ jobs:
         shell: bash
         run: |
           npx --yes prettier@3.5.3 --parser css src/main/resources/static/css/*.css > /dev/null
+
+      - name: Install Playwright browser
+        run: |
+          npm install --no-save --no-package-lock playwright@1.52.0
+          npx playwright install --with-deps chromium
+
+      - name: Run responsive visual smoke tests
+        run: node scripts/ui-visual-smoke.mjs
