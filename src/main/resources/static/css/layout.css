@@ -1,4 +1,7 @@
 /* Responsive application shell — Academy Arena V2 */
+@media (max-width: 899px) {
+    .bottom-nav { padding-bottom: env(safe-area-inset-bottom, 0px); }
+}
 .desktop-shell-row { display: contents; }
 .desktop-sidebar, .activity-rail { display: none; }
 
