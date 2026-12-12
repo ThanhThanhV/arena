@@ -32,7 +32,11 @@ try {
     await page.waitForFunction(() => document.getElementById('inventoryModal')?.style.display === 'none');
 
     // Real campaign battle: speed cycle, skip, result, retry and next-stage dispatch.
+    const firstBattleResponse = page.waitForResponse(response =>
+        response.url().includes('/api/campaign/battle/1') && response.request().method() === 'POST'
+    );
     await page.locator('#btnLobbyQuickFight').click();
+    await firstBattleResponse;
     await page.waitForFunction(() => document.getElementById('arenaView')?.style.display === 'flex');
     const speed = page.locator('#btnSpeedToggle');
     await speed.click();
@@ -49,7 +53,11 @@ try {
 
     await page.locator('#btnResultClose').click();
     await page.waitForFunction(() => document.getElementById('battleResultModal')?.style.display === 'none');
+    const retryResponse = page.waitForResponse(response =>
+        response.url().includes('/api/campaign/battle/1') && response.request().method() === 'POST'
+    );
     await page.locator('#btnRetryStage').click();
+    await retryResponse;
     await page.waitForFunction(() => document.getElementById('arenaView')?.style.display === 'flex');
     await page.locator('#btnSkipBattle').click();
     await page.waitForFunction(() => document.getElementById('battleResultModal')?.style.display === 'flex', null, { timeout: 60_000 });
@@ -59,11 +67,15 @@ try {
 
     const nextButton = page.locator('#btnResultNext');
     if (await nextButton.count()) {
-        await nextButton.click();
-        await page.waitForFunction(() =>
-            document.getElementById('battleResultModal')?.style.display === 'none'
-            && document.getElementById('arenaView')?.style.display === 'flex'
+        const previousStageTitle = await page.locator('#arenaStageTitle').innerText();
+        const nextBattleResponse = page.waitForResponse(response =>
+            response.url().includes('/api/campaign/battle/2') && response.request().method() === 'POST'
         );
+        await nextButton.click();
+        await nextBattleResponse;
+        await page.waitForFunction(previousTitle =>
+            document.getElementById('arenaStageTitle')?.textContent !== previousTitle,
+        previousStageTitle);
         await page.locator('#btnSkipBattle').click();
         await page.waitForFunction(() => document.getElementById('battleResultModal')?.style.display === 'flex', null, { timeout: 60_000 });
     }
