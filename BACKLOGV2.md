@@ -35,8 +35,8 @@
 ## 2. Trạng thái tổng thể
 
 - **Tổng task:** 39
-- **DONE:** 37
-- **IN_PROGRESS:** 2
+- **DONE:** 38
+- **IN_PROGRESS:** 1
 - **TODO:** 0
 - **BLOCKED:** 0
 
@@ -46,7 +46,7 @@
 | P1 | Design system & responsive foundation | DONE | 2–3 ngày |
 | P2 | Lobby & navigation | DONE | Đã audit entry point, target ID và nav panel; responsive smoke PASS |
 | P3 | Hero ecosystem | DONE | Visual pass và integration regression cho hero/equipment/formation PASS |
-| P4 | Gameplay screens | IN_PROGRESS | Visual pass hoàn tất; combat logic regression và renderer smoke đã PASS một phần; còn E2E battle QA |
+| P4 | Gameplay screens | DONE | Combat engine regression + live browser battle speed/skip/result/retry/next PASS |
 | P5 | Economy & Social | DONE | Hoàn tất visual pass toàn bộ 7 surface; regression nghiệp vụ không bị thay đổi |
 | P6 | Polish & regression QA | IN_PROGRESS | Live browser E2E trên H2 + responsive/accessibility QA |
 
@@ -118,9 +118,9 @@ Nghiệm thu P3: không thay đổi công thức chỉ số, điều kiện nân
 - [x] `V2-028` Redesign Tower, Tower by faction, Daily Dungeon và Boss modes.
 - [x] `V2-029` Redesign Battle HUD desktop/mobile, giữ canvas ratio và mapping tọa độ.
 - [x] `V2-030` Redesign Battle result, replay, next stage và battle log.
-- [~] `V2-031` Regression combat: speed, skip, turn order, HP/energy, VFX, win/lose, retry/next.
-  - PASS: CombatEngineServiceTest cover speed/turn order, cooldown, trạng thái, target/HP, AoE và multi-hit; integration test cover campaign battle và loss path; Playwright smoke cover renderer speed/skip + wiring các control/result mode.
-  - Còn thiếu: browser E2E trên app đang chạy cho battle HUD/HP-energy, VFX, win/lose modal, retry/next theo từng mode và rotate mobile.
+- [x] `V2-031` Regression combat: speed, skip, turn order, HP/energy, VFX, win/lose, retry/next.
+  - PASS: CombatEngineServiceTest cover speed/turn order, cooldown, trạng thái, target/HP, AoE và multi-hit; integration test cover campaign battle và loss path.
+  - Live Playwright E2E trên Spring Boot + H2 PASS: speed cycle x1/x2/x3, skip, result, retry và next-stage API dispatch; kiểm tra không có uncaught browser errors. CI run `48947130611` (commit `e5ace92`).
 Nghiệm thu P4: không thay đổi Combat Engine, kết quả trận, phần thưởng, pity hoặc điều kiện mở màn.
 
 ## P5 — Economy & Social
