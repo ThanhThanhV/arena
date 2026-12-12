@@ -2641,7 +2641,13 @@ function switchTab(tabName) {
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
     document.getElementById(`tab-${tabName}`).classList.add('active');
     document.querySelectorAll('.nav-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.nav === tabName);
+        const isActive = b.dataset.nav === tabName;
+        b.classList.toggle('active', isActive);
+        if (isActive) {
+            b.setAttribute('aria-current', 'page');
+        } else {
+            b.removeAttribute('aria-current');
+        }
     });
     if (tabName !== 'battle') {
         setBattleExpanded(false);
