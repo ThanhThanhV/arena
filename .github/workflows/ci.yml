@@ -21,3 +21,15 @@ jobs:
 
       - name: Run Maven tests
         run: mvn -B test
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check frontend JavaScript syntax
+        shell: bash
+        run: |
+          for file in src/main/resources/static/js/*.js; do
+            node --input-type=module --check < "$file"
+          done
