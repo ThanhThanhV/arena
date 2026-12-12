@@ -9,6 +9,7 @@
     <link rel="stylesheet" th:href="@{/css/base.css}">
     <link rel="stylesheet" th:href="@{/css/layout.css}">
     <link rel="stylesheet" th:href="@{/css/responsive.css}">
+    <link rel="stylesheet" th:href="@{/css/modal-ui.css}">
 </head>
 <body>
 <div class="ambient-bg"></div>
@@ -408,23 +409,23 @@
 
 <!-- Hero Detail Modal -->
 <div class="modal-backdrop" id="heroModal" style="display:none;">
-    <div class="modal-card">
-        <button class="modal-close" id="btnCloseHeroModal">✕</button>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="Chi tiết anh hùng">
+        <button class="modal-close" id="btnCloseHeroModal" aria-label="Đóng chi tiết anh hùng">✕</button>
         <div id="heroModalBody"></div>
     </div>
 </div>
 
 <!-- Battle Result Modal -->
 <div class="modal-backdrop" id="battleResultModal" style="display:none;">
-    <div class="modal-card result-modal-card">
+    <div class="modal-card result-modal-card" role="dialog" aria-modal="true" aria-label="Kết quả chiến đấu">
         <div id="battleResultBody"></div>
     </div>
 </div>
 
 <!-- Inventory Modal -->
 <div class="modal-backdrop" id="inventoryModal" style="display:none;">
-    <div class="modal-card">
-        <button class="modal-close" id="btnCloseInventoryModal">✕</button>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="Túi đồ">
+        <button class="modal-close" id="btnCloseInventoryModal" aria-label="Đóng túi đồ">✕</button>
         <h3 style="margin-bottom:8px;">🎒 Túi Đồ Học Viện</h3>
         <div class="subtab-bar" style="grid-template-columns:repeat(3,1fr);margin-bottom:10px;">
             <button class="subtab-btn active" data-invtab="items" id="invTabBtnItems">📦 Vật Phẩm</button>
@@ -437,8 +438,8 @@
 
 <!-- Shop Modal -->
 <div class="modal-backdrop" id="shopModal" style="display:none;">
-    <div class="modal-card">
-        <button class="modal-close" id="btnCloseShopModal">✕</button>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="Cửa hàng">
+        <button class="modal-close" id="btnCloseShopModal" aria-label="Đóng cửa hàng">✕</button>
         <div class="row-between" style="padding-right:32px;margin-bottom:8px;">
             <h3>🏪 Cửa Hàng</h3>
             <button class="btn btn-secondary btn-xs" id="btnRefreshShop">🔄 Làm Mới</button>
@@ -454,8 +455,8 @@
 
 <!-- Epic 8: PvP Arena Modal -->
 <div class="modal-backdrop" id="pvpModal" style="display:none;">
-    <div class="modal-card">
-        <button class="modal-close" id="btnClosePvpModal">✕</button>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="Đấu trường PvP">
+        <button class="modal-close" id="btnClosePvpModal" aria-label="Đóng đấu trường">✕</button>
         <div class="row-between" style="padding-right:32px;margin-bottom:8px;">
             <h3>🏆 Đấu Trường PvP</h3>
             <button class="btn btn-gold btn-xs" id="btnClaimArenaDaily">🎁 Thưởng Ngày</button>
@@ -473,8 +474,8 @@
 
 <!-- Epic 8: Guild Modal -->
 <div class="modal-backdrop" id="guildModal" style="display:none;">
-    <div class="modal-card">
-        <button class="modal-close" id="btnCloseGuildModal">✕</button>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="Bang hội">
+        <button class="modal-close" id="btnCloseGuildModal" aria-label="Đóng bang hội">✕</button>
         <div class="row-between" style="padding-right:32px;margin-bottom:8px;">
             <h3>🏰 Bang Hội & Kỹ Năng</h3>
             <span class="soul-pill">🏅 <strong id="guildCoinsBadge">0</strong></span>
@@ -491,8 +492,8 @@
 
 <!-- Epic 9: Quest Modal -->
 <div class="modal-backdrop" id="questModal" style="display:none;">
-    <div class="modal-card">
-        <button class="modal-close" id="btnCloseQuestModal">✕</button>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="Nhiệm vụ và thành tựu">
+        <button class="modal-close" id="btnCloseQuestModal" aria-label="Đóng nhiệm vụ">✕</button>
         <div class="row-between" style="padding-right:32px;margin-bottom:8px;">
             <h3>📜 Nhiệm Vụ & Thành Tựu</h3>
             <span class="soul-pill">🎁 <strong id="questClaimableBadge">0</strong></span>
@@ -508,8 +509,8 @@
 
 <!-- Epic 9: Welfare (7-Day, F2P VIP, Giftcode) Modal -->
 <div class="modal-backdrop" id="welfareModal" style="display:none;">
-    <div class="modal-card">
-        <button class="modal-close" id="btnCloseWelfareModal">✕</button>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="Phúc lợi và VIP">
+        <button class="modal-close" id="btnCloseWelfareModal" aria-label="Đóng phúc lợi">✕</button>
         <div class="row-between" style="padding-right:32px;margin-bottom:8px;">
             <h3>🎁 Phúc Lợi & VIP Cày Chay</h3>
             <span class="soul-pill">👑 VIP <strong id="welfareVipBadge">0</strong></span>
@@ -525,8 +526,8 @@
 
 <!-- Epic 9: Account Modal -->
 <div class="modal-backdrop" id="accountModal" style="display:none;">
-    <div class="modal-card">
-        <button class="modal-close" id="btnCloseAccountModal">✕</button>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="Quản lý tài khoản">
+        <button class="modal-close" id="btnCloseAccountModal" aria-label="Đóng quản lý tài khoản">✕</button>
         <h3 style="margin-bottom:10px;">👤 Quản Lý Tài Khoản</h3>
         <div id="accountModalBody"></div>
     </div>
@@ -534,15 +535,15 @@
 
 <!-- Grid Picker Popup (Chest Reward / Gear Slot / Hero Equip) -->
 <div class="modal-backdrop modal-layer-top" id="itemSelectModal" style="display:none;">
-    <div class="modal-card">
-        <button class="modal-close" id="btnCloseItemSelectModal">✕</button>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="Chọn vật phẩm">
+        <button class="modal-close" id="btnCloseItemSelectModal" aria-label="Đóng chọn vật phẩm">✕</button>
         <h3 id="itemSelectTitle" style="margin-bottom:8px;padding-right:28px;">Chọn Vật Phẩm</h3>
         <div id="itemSelectBody"></div>
     </div>
 </div>
 
 <!-- Toast Container -->
-<div class="toast-container" id="toastContainer"></div>
+<div class="toast-container" id="toastContainer" role="status" aria-live="polite" aria-relevant="additions" aria-atomic="false"></div>
 
 <script type="module" th:src="@{/js/app.js}"></script>
 </body>
