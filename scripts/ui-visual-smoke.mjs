@@ -191,6 +191,38 @@ try {
     if (foundation.navTargets.length) failures.push(`Missing navigation panels: ${foundation.navTargets.join(', ')}`);
     if (foundation.touchTargets.some(size => size < 40)) failures.push('Bottom navigation has a touch target below 40px');
 
+    await page.keyboard.press('Tab');
+    const keyboardFocusVisible = await page.evaluate(() => {
+        const active = document.activeElement;
+        return active instanceof HTMLElement
+            && active.matches(':focus-visible')
+            && parseFloat(getComputedStyle(active).outlineWidth) >= 2;
+    });
+    if (!keyboardFocusVisible) failures.push('Keyboard navigation does not expose a visible focus outline');
+
+    const contrast = await page.evaluate(() => {
+        const styles = getComputedStyle(document.documentElement);
+        const hex = name => styles.getPropertyValue(name).trim();
+        const toLuminance = value => {
+            const match = value.match(/^#([0-9a-f]{6})$/i);
+            if (!match) return null;
+            const rgb = [0, 2, 4].map(offset => parseInt(match[1].slice(offset, offset + 2), 16) / 255);
+            const channels = rgb.map(channel => channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4);
+            return channels[0] * .2126 + channels[1] * .7152 + channels[2] * .0722;
+        };
+        const surface = toLuminance(hex('--color-card'));
+        return ['--color-text', '--color-text-muted', '--color-gold-light', '--color-blue', '--color-success', '--color-danger']
+            .map(token => {
+                const foreground = toLuminance(hex(token));
+                const ratio = foreground == null || surface == null ? 0
+                    : (Math.max(foreground, surface) + .05) / (Math.min(foreground, surface) + .05);
+                return { token, ratio };
+            });
+    });
+    for (const item of contrast) {
+        if (item.ratio < 4.5) failures.push(`Text contrast below WCAG AA for ${item.token}: ${item.ratio.toFixed(2)}:1`);
+    }
+
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const motion = await page.evaluate(() => ({
         panelAnimation: getComputedStyle(document.querySelector('.tab-panel')).animationDuration,
@@ -202,7 +234,7 @@ try {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
 
     assert.deepEqual(failures, [], failures.join('\\n'));
-    console.log(`Responsive visual smoke PASS: ${widths.length} viewport widths + 5 modal geometry checks + battle speed/skip lifecycle + modal focus lifecycle + foundation checks (${foundation.dialogCount} dialogs).`);
+    console.log(`Responsive visual smoke PASS: ${widths.length} viewport widths + 5 modal geometry checks + battle speed/skip lifecycle + modal focus lifecycle + keyboard/reduced-motion/contrast checks (${foundation.dialogCount} dialogs).`);
 } finally {
     await browser.close();
     await fs.rm(fixturePath, { force: true });
