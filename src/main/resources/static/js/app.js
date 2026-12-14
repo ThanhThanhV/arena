@@ -584,7 +584,7 @@ function bindEvents() {
     const handleSummon = (count, redeemPoints = false) => withActionLock(async () => {
         try {
             const curHeroes = (state.data?.heroes || []).length;
-            const maxSlots = state.data?.profile?.maxHeroSlots || 100;
+            const maxSlots = state.data?.profile?.maxHeroSlots || 500;
             if (curHeroes + count > maxSlots) {
                 showToast(`Kho tướng không đủ chỗ trống (${curHeroes}/${maxSlots}, cần ${count} ô trống)! Hãy Tách mảnh, Phân rã hoặc Thức Tỉnh bớt tướng.`, true);
                 return;

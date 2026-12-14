@@ -37,7 +37,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public class SummonService {
 
     public static final int PITY_THRESHOLD = 10;
-    public static final int MAX_HERO_SLOTS = 100;
+    public static final int MAX_HERO_SLOTS = 500; // Kho tướng (các kho khác trong Túi không giới hạn)
     public static final long GEM_COST_SINGLE = 250L;
     public static final long GEM_COST_TEN = 2200L;
     public static final int FRIENDSHIP_COST_PER_PULL = 10;
