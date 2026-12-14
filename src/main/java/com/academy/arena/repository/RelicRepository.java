@@ -26,4 +26,6 @@ public interface RelicRepository extends JpaRepository<RelicInstance, Long> {
             Long playerId, RelicSlotType slotType, RelicSetType setType, RelicGrade grade);
 
     long countByPlayerId(Long playerId);
+
+    void deleteByPlayerId(Long playerId);
 }

@@ -27,13 +27,13 @@ Sau khi server khởi động xong:
 ## 2. Các tính năng đã hoàn thiện (MVP Giai đoạn 1)
 
 * **Sảnh chính & Rương AFK:** Tự động tích lũy Vàng, EXP Tướng, Đá Tiến Bậc theo thời gian thực (tối đa 12 giờ) dựa trên ải cao nhất đã vượt + tính năng **Tác Chiến Nhanh** (nhận ngay 2 giờ tài nguyên, 3 lượt/ngày).
-* **Hệ thống 15 Tướng gốc (5 Hệ • 4 Vai trò • 3 Độ hiếm R/SR/SSR):**
+* **Hệ thống 17 Tướng gốc (5 Hệ • 4 Vai trò • 3 Độ hiếm R/SR/SSR):**
   * 5 Hệ khắc chế: `Khoa Học > Ma Pháp > Chiến Đấu > Khoa Học`, và `Ác Ma ⇄ Thần Minh` khắc chế chéo (+25% sát thương, +10% bạo kích).
   * Nâng cấp (`+1` / `+5` cấp), **Đột Phá** mở khóa kỹ năng Nội Tại (từ Bậc 2), và **Tái Sinh (Reset)** hoàn trả 100% tài nguyên đã đầu tư.
 * **Đội hình 6 ô & Trận Pháp:**
   * Xếp 3 ô Hàng Trước / 3 ô Hàng Sau, chọn 3 loại Trận Pháp (*Thăng Bằng*, *Tiền Phong*, *Xung Kích*).
   * Tự động tính **Hào Quang Hệ** (Thuần Hệ, Cộng Hưởng, Song Hệ, Ngũ Hệ Hợp Nhất).
-* **Chiêu Mộ (Gacha):** Quay x1 / x10 dùng Vé hoặc Kim Cương, bảo hiểm chắc chắn SSR sau 30 lượt, tự động chuyển tướng trùng thành Mảnh để dùng cho tính năng **Tăng Sao** (50 mảnh hoặc phôi cùng hệ).
+* **Chiêu Mộ (Gacha):** Quay x1 / x10 dùng Vé hoặc Kim Cương, quay x10 đảm bảo ít nhất 1 thẻ 5★ (SSR), bảo hiểm chắc chắn SSR sau 30 lượt; mỗi lượt quay nhận bản thể tướng thực sự (dùng làm phôi Thức Tỉnh hoặc tách thành Mảnh).
 * **Chiến dịch 15 ải & Đấu Trường HTML5 Canvas:**
   * Combat Engine mô phỏng phía server (tối đa 15 hiệp, thứ tự ra đòn theo Tốc Độ, tích Nộ 100 tung Tuyệt Kỹ, hiệu ứng Choáng/Thiêu Đốt/Phá Giáp/Tăng Công/Khiên).
   * Diễn hoạt 60fps trên HTML5 Canvas kèm nút tăng tốc `x1 / x2`, `Skip`, và Nhật ký chiến đấu.

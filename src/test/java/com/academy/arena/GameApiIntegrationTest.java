@@ -155,7 +155,7 @@ class GameApiIntegrationTest {
     }
 
     @Test
-    void heroCodexReturnsAll16HeroesAndClaimsFirstTimeGemRewards() throws Exception {
+    void heroCodexReturnsAll17HeroesAndClaimsFirstTimeGemRewards() throws Exception {
         MockHttpSession session = new MockHttpSession();
         MvcResult stateRes = mockMvc.perform(get("/api/state").session(session))
                 .andExpect(status().isOk())

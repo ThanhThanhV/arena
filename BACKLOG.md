@@ -11,7 +11,7 @@
 - [x] `BL-01` Khởi tạo project Spring Boot + Thymeleaf + H2 File DB + script chạy local
 - [x] `BL-01b` Kết nối runtime database sang MySQL 8.4 (`localhost:3306/academy_arena`) cho MySQL Workbench
 - [x] `BL-02` Thiết kế model dữ liệu người chơi, tướng sở hữu và đội hình 5 tướng trên lưới 3×3
-- [x] `BL-03` Xây dựng catalog 16 tướng (5 hệ, 4 vai trò, R/SR/SSR — đã bổ sung `DIV_TOHKA`)
+- [x] `BL-03` Xây dựng catalog 17 tướng (5 hệ, 4 vai trò, R/SR/SSR — đã bổ sung `DIV_TOHKA` & `DIV_GILGAMESH`)
 - [x] `BL-04` Xây dựng catalog 15 ải chiến dịch (3 chương, có ải Boss)
 - [x] `BL-05` Tự động khởi tạo tài khoản tân thủ (tài nguyên & 4 tướng mặc định)
 - [x] `BL-06` Viết test tự động (Combat Engine + API) và xác minh chạy `localhost:8080`
@@ -32,7 +32,7 @@
 ## Epic 4: Triệu Hồi Gacha (Đã xong)
 - [x] `BL-16` Banner Chiêu Mộ x1 / x10 (dùng Vé hoặc Kim Cương)
 - [x] `BL-17` Cơ chế bảo hiểm chắc chắn SSR sau 30 lượt (Pity)
-- [x] `BL-18` Tự động đổi tướng trùng thành Mảnh để người chơi chủ động Tăng Sao (`BL-28`: 50 mảnh hoặc phôi cùng hệ)
+- [x] `BL-18` Mỗi lượt quay nhận trực tiếp bản thể tướng thực sự (dùng làm phôi Thức Tỉnh) & bổ sung tính năng Tách bản thể Lv.1 thành Mảnh để Tăng Sao (`BL-28`)
 
 ## Epic 5: Chiến Đấu & HTML5 Canvas (Đã xong)
 - [x] `BL-19` Combat Engine phía server (5v5 theo lượt chuẩn Học Viện Bá Vương: Tốc Độ, hồi chiêu theo hiệp không Nộ, 2 kỹ năng chủ động + 2 nội tại, Khắc chế 5 hệ)
@@ -76,5 +76,5 @@
 ## Epic 10: Tùy Biến Cơ Chế Riêng, Đồ Họa & Âm Thanh (Giai đoạn 3)
 - [ ] `BL-46` Chốt & tích hợp các cơ chế chiến đấu mới khác biệt theo thiết kế riêng
 - [ ] `BL-47` Chế độ đánh bán tự động / thủ công (chủ động chọn mục tiêu & bấm Tuyệt Kỹ trên Canvas)
-- [x] `BL-48` Thay bộ ảnh chính thức cho toàn bộ 16 tướng (chân dung + sprite sheet 12 frame), nền sảnh Thành Chính, 3 nền sân đấu và bộ icon UI vào `static/assets/`
+- [x] `BL-48` Thay bộ ảnh chính thức cho toàn bộ 17 tướng (chân dung + sprite sheet 12 frame), nền sảnh Thành Chính, 3 nền sân đấu và bộ icon UI vào `static/assets/`
 - [ ] `BL-49` Thêm hiệu ứng âm thanh (đánh, tung chiêu, quay gacha, thắng/thua) và nhạc nền.

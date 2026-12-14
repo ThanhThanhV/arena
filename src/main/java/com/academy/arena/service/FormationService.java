@@ -48,12 +48,16 @@ public class FormationService {
         }
 
         Map<Integer, Long> assignedBySlot = new HashMap<>();
+        Set<Integer> seenSlots = new HashSet<>();
         Set<Long> usedHeroIds = new HashSet<>();
 
         for (FormationUpdateRequest.SlotAssignment assignment : request.slots()) {
             int idx = assignment.slotIndex();
             if (idx < 0 || idx >= FormationPattern.MAX_TEAM_SIZE) {
                 throw new IllegalArgumentException("Vị trí ô đội hình không hợp lệ: " + idx);
+            }
+            if (!seenSlots.add(idx)) {
+                throw new IllegalArgumentException("Không thể gán trùng vị trí ô đội hình: " + idx);
             }
             Long heroId = assignment.heroInstanceId();
             if (heroId != null) {

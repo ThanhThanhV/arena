@@ -92,7 +92,7 @@ public class PlayerBootstrapService {
                                   GameCatalog catalog,
                                   JdbcTemplate jdbcTemplate,
                                   PlatformTransactionManager transactionManager,
-                                  @Value("${academy.starter.test-mode:true}") boolean starterTestMode) {
+                                  @Value("${academy.starter.test-mode:false}") boolean starterTestMode) {
         this.playerRepo = playerRepo;
         this.heroRepo = heroRepo;
         this.slotRepo = slotRepo;
@@ -179,6 +179,15 @@ public class PlayerBootstrapService {
         return sessionLocks[Math.floorMod(session.getId().hashCode(), sessionLocks.length)];
     }
 
+    private void touchLastActiveIfStale(PlayerProfile profile) {
+        if (profile == null) return;
+        Instant now = Instant.now();
+        if (profile.getLastActiveAt() == null || profile.getLastActiveAt().isBefore(now.minusSeconds(60))) {
+            profile.setLastActiveAt(now);
+            playerRepo.save(profile);
+        }
+    }
+
     @Transactional
     public PlayerProfile getOrCreateDefaultPlayer() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
@@ -186,6 +195,7 @@ public class PlayerBootstrapService {
             PlayerProfile accountProfile = playerRepo.findById(principal.playerId())
                     .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi cho tài khoản " + principal.username()));
             ensureEpic6Backfill(accountProfile);
+            touchLastActiveIfStale(accountProfile);
             return accountProfile;
         }
 
@@ -201,6 +211,7 @@ public class PlayerBootstrapService {
                     if (existing.isPresent()) {
                         PlayerProfile guest = existing.get();
                         ensureEpic6Backfill(guest);
+                        touchLastActiveIfStale(guest);
                         return guest;
                     }
                 }
@@ -226,6 +237,7 @@ public class PlayerBootstrapService {
                     .findFirst()
                     .orElseGet(() -> createStarterPlayer("Học Viên #01"));
             ensureEpic6Backfill(profile);
+            touchLastActiveIfStale(profile);
             return profile;
         }
     }
@@ -242,14 +254,16 @@ public class PlayerBootstrapService {
             synchronized (lockForSession(session)) {
                 Object attr = session.getAttribute(GUEST_PLAYER_ID_ATTR);
                 if (attr instanceof Long guestId) {
-                    Optional<PlayerProfile> guestOpt = playerRepo.findById(guestId)
+                    // Row-level PESSIMISTIC_WRITE serializes registration against GuestCleanupService.purgeOrphanGuest
+                    Optional<PlayerProfile> guestOpt = playerRepo.findByIdForUpdate(guestId)
                             .filter(p -> userAccountRepo.findByPlayerId(p.getId()).isEmpty());
                     if (guestOpt.isPresent()) {
                         PlayerProfile guest = guestOpt.get();
+                        guest.setLastActiveAt(Instant.now());
                         if (displayName != null && !displayName.isBlank()) {
                             guest.setUsername(safeName);
-                            guest = playerRepo.save(guest);
                         }
+                        guest = playerRepo.save(guest);
                         ensureEpic6Backfill(guest);
                         return guest;
                     }
@@ -284,6 +298,7 @@ public class PlayerBootstrapService {
         profile.setPityCounter(0);
         // Give 10 minutes of starter AFK rewards so the chest looks alive right away
         profile.setLastAfkClaimAt(Instant.now().minusSeconds(600));
+        profile.setLastActiveAt(Instant.now());
         profile.setQuickBattleUsedToday(0);
         profile.setQuickBattleResetDate(LocalDate.now());
         profile.setSoulCoins(getStarterSoulCoins());

@@ -23,4 +23,6 @@ public interface SigilRepository extends JpaRepository<SigilInstance, Long> {
 
     List<SigilInstance> findByPlayerIdAndSigilTypeAndGradeAndEquippedHeroIdIsNullOrderByIdAsc(
             Long playerId, SigilType sigilType, SigilGrade grade);
+
+    void deleteByPlayerId(Long playerId);
 }

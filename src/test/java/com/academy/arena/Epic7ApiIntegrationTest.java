@@ -117,15 +117,56 @@ class Epic7ApiIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.shardsGained").value(25));
 
-        // 7. Shop: get, buy, refresh
+        // 7. Shop: get (7 standard + 4 Diamond selector gift chests = 11), buy, refresh
         mockMvc.perform(get("/api/shop").session(session))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.generalOffers", hasSize(7)))
+                .andExpect(jsonPath("$.generalOffers", hasSize(11)))
                 .andExpect(jsonPath("$.soulOffers", hasSize(5)));
 
         mockMvc.perform(post("/api/shop/buy/SHOP_STONES_100").session(session).with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.offerCode").value("SHOP_STONES_100"));
+
+        // Buy & open all 4 Diamond selector gift chests (Red Equip Set, Red Sigil, Red Relic Set, 5★ Hero 50-Shard Box)
+        mockMvc.perform(post("/api/shop/buy/SHOP_RED_EQUIP_SET_BOX").session(session).with(csrf()))
+                .andExpect(status().isOk());
+        mockMvc.perform(post("/api/inventory/open")
+                        .param("itemCode", "RED_EQUIP_SET_BOX")
+                        .param("choiceCode", "VALOR")
+                        .session(session).with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.droppedEquipment.grade").value("RED"));
+
+        mockMvc.perform(post("/api/shop/buy/SHOP_RED_SIGIL_BOX").session(session).with(csrf()))
+                .andExpect(status().isOk());
+        mockMvc.perform(post("/api/inventory/open")
+                        .param("itemCode", "RED_SIGIL_BOX")
+                        .param("choiceCode", "ATTACK")
+                        .session(session).with(csrf()))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/api/shop/buy/SHOP_RED_RELIC_SET_BOX").session(session).with(csrf()))
+                .andExpect(status().isOk());
+        mockMvc.perform(post("/api/inventory/open")
+                        .param("itemCode", "RED_RELIC_SET_BOX")
+                        .param("choiceCode", "CRIMSON_FLAME")
+                        .session(session).with(csrf()))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/api/shop/buy/SHOP_HERO_5STAR_SHARD_BOX").session(session).with(csrf()))
+                .andExpect(status().isOk());
+        mockMvc.perform(post("/api/inventory/open")
+                        .param("itemCode", "HERO_5STAR_SHARD_BOX")
+                        .param("choiceCode", "DIV_TOHKA")
+                        .session(session).with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.shardsGained").value(50));
+
+        mockMvc.perform(post("/api/inventory/fuse-shards")
+                        .param("templateCode", "DIV_TOHKA")
+                        .session(session).with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.targetHeroName").value("Tohka"));
 
         mockMvc.perform(post("/api/shop/refresh").session(session).with(csrf()))
                 .andExpect(status().isOk())

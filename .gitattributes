@@ -1,0 +1,3 @@
+# Chuẩn hóa xuống dòng: repo lưu LF, working copy theo hệ điều hành.
+# Tránh diff rác CRLF/LF khi nhiều công cụ/agent (Windows + Linux) cùng sửa.
+* text=auto

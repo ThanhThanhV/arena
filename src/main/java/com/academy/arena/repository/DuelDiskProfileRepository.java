@@ -7,4 +7,6 @@ import java.util.Optional;
 
 public interface DuelDiskProfileRepository extends JpaRepository<DuelDiskProfile, Long> {
     Optional<DuelDiskProfile> findByPlayerId(Long playerId);
+
+    void deleteByPlayerId(Long playerId);
 }

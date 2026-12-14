@@ -5,6 +5,8 @@ import com.academy.arena.domain.entity.GuildMember;
 import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.repository.ArenaProfileRepository;
 import com.academy.arena.repository.ArtifactInstanceRepository;
+import com.academy.arena.repository.DuelDiskProfileRepository;
+import com.academy.arena.repository.DuelMonsterRepository;
 import com.academy.arena.repository.EquipmentInstanceRepository;
 import com.academy.arena.repository.FormationSlotRepository;
 import com.academy.arena.repository.GiftcodeRedemptionRepository;
@@ -13,12 +15,14 @@ import com.academy.arena.repository.GuildRepository;
 import com.academy.arena.repository.GuildTechRepository;
 import com.academy.arena.repository.HeroInstanceRepository;
 import com.academy.arena.repository.HeroShardStashRepository;
-import com.academy.arena.repository.TalentItemRepository;
 import com.academy.arena.repository.InventoryItemRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
 import com.academy.arena.repository.PveProgressRepository;
 import com.academy.arena.repository.QuestProgressRepository;
+import com.academy.arena.repository.RelicRepository;
 import com.academy.arena.repository.ShopDailyStateRepository;
+import com.academy.arena.repository.SigilRepository;
+import com.academy.arena.repository.TalentItemRepository;
 import com.academy.arena.repository.UserAccountRepository;
 import com.academy.arena.repository.WelfareStateRepository;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -38,6 +42,10 @@ public class GuestCleanupService {
     private final HeroInstanceRepository heroRepo;
     private final HeroShardStashRepository heroShardStashRepo;
     private final TalentItemRepository talentItemRepo;
+    private final SigilRepository sigilRepo;
+    private final RelicRepository relicRepo;
+    private final DuelDiskProfileRepository duelDiskProfileRepo;
+    private final DuelMonsterRepository duelMonsterRepo;
     private final FormationSlotRepository formationSlotRepo;
     private final EquipmentInstanceRepository equipmentRepo;
     private final ArtifactInstanceRepository artifactRepo;
@@ -57,6 +65,10 @@ public class GuestCleanupService {
                                HeroInstanceRepository heroRepo,
                                HeroShardStashRepository heroShardStashRepo,
                                TalentItemRepository talentItemRepo,
+                               SigilRepository sigilRepo,
+                               RelicRepository relicRepo,
+                               DuelDiskProfileRepository duelDiskProfileRepo,
+                               DuelMonsterRepository duelMonsterRepo,
                                FormationSlotRepository formationSlotRepo,
                                EquipmentInstanceRepository equipmentRepo,
                                ArtifactInstanceRepository artifactRepo,
@@ -75,6 +87,10 @@ public class GuestCleanupService {
         this.heroRepo = heroRepo;
         this.heroShardStashRepo = heroShardStashRepo;
         this.talentItemRepo = talentItemRepo;
+        this.sigilRepo = sigilRepo;
+        this.relicRepo = relicRepo;
+        this.duelDiskProfileRepo = duelDiskProfileRepo;
+        this.duelMonsterRepo = duelMonsterRepo;
         this.formationSlotRepo = formationSlotRepo;
         this.equipmentRepo = equipmentRepo;
         this.artifactRepo = artifactRepo;
@@ -92,10 +108,15 @@ public class GuestCleanupService {
 
     /**
      * Xóa hoàn toàn hồ sơ Guest chưa gắn tài khoản và toàn bộ dữ liệu con liên quan.
+     * Dùng khóa mức dòng PESSIMISTIC_WRITE để tránh race condition với luồng Đăng ký tài khoản.
      */
     @Transactional
     public boolean purgeOrphanGuest(Long playerId) {
-        if (playerId == null || userAccountRepo.findByPlayerId(playerId).isPresent() || !playerRepo.existsById(playerId)) {
+        if (playerId == null) {
+            return false;
+        }
+        Optional<PlayerProfile> lockedProfile = playerRepo.findByIdForUpdate(playerId);
+        if (lockedProfile.isEmpty() || userAccountRepo.findByPlayerId(playerId).isPresent()) {
             return false;
         }
 
@@ -126,10 +147,15 @@ public class GuestCleanupService {
             guildMemberRepo.deleteByPlayerId(playerId);
         }
 
+        // Delete hero-referencing child tables first, then heroes and player-scoped state
         formationSlotRepo.deleteByPlayerId(playerId);
         equipmentRepo.deleteByPlayerId(playerId);
-        artifactRepo.deleteByPlayerId(playerId);
+        sigilRepo.deleteByPlayerId(playerId);
+        relicRepo.deleteByPlayerId(playerId);
         talentItemRepo.deleteByPlayerId(playerId);
+        duelMonsterRepo.deleteByPlayerId(playerId);
+        duelDiskProfileRepo.deleteByPlayerId(playerId);
+        artifactRepo.deleteByPlayerId(playerId);
         heroRepo.deleteByPlayerId(playerId);
         heroShardStashRepo.deleteByPlayerId(playerId);
         inventoryRepo.deleteByPlayerId(playerId);
@@ -140,12 +166,12 @@ public class GuestCleanupService {
         welfareRepo.deleteByPlayerId(playerId);
         giftcodeRepo.deleteByPlayerId(playerId);
         shopDailyRepo.deleteByPlayerId(playerId);
-        playerRepo.deleteById(playerId);
+        playerRepo.delete(lockedProfile.get());
         return true;
     }
 
     /**
-     * Quét định kỳ các hồ sơ Guest quá 24 giờ không còn phiên hoạt động.
+     * Quét định kỳ các hồ sơ Guest quá 24 giờ không hoạt động (dựa trên lastActiveAt).
      */
     @Scheduled(fixedDelayString = "${academy.guest.cleanup-interval-ms:3600000}")
     @Transactional

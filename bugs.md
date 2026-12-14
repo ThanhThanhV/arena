@@ -8,13 +8,13 @@
 
 | ID | Priority | Area | Finding | Status |
 |---|---|---|---|---|
-| BUG-01 | P1 | Guest lifecycle / cleanup | Guest may be purged based on AFK claim timestamp rather than actual activity | Open |
-| BUG-02 | P1 | Guest lifecycle / data integrity | Guest purge does not clean all player-owned data repositories | Open |
-| BUG-03 | P1 | Registration / concurrency | Registration and Guest cleanup can race | Needs concurrency verification |
-| BUG-04 | P1 | Economy / configuration | Starter test economy is enabled in the default application configuration | Open |
-| BUG-05 | P2 | Formation | Duplicate slot assignments are not rejected explicitly | Open |
-| BUG-06 | P2 | Summon / product rules | Duplicate-hero behavior differs from the backlog description | Specification decision required |
-| BUG-07 | P3 | Catalog / documentation / tests | Hero count is inconsistent across catalog, backlog, README and a test method name | Open |
+| BUG-01 | P1 | Guest lifecycle / cleanup | Guest may be purged based on AFK claim timestamp rather than actual activity | Fixed (`lastActiveAt` tracking) |
+| BUG-02 | P1 | Guest lifecycle / data integrity | Guest purge does not clean all player-owned data repositories | Fixed (added Sigil, Relic, DuelDisk, DuelMonster cleanup) |
+| BUG-03 | P1 | Registration / concurrency | Registration and Guest cleanup can race | Fixed (`PESSIMISTIC_WRITE` row lock serialization) |
+| BUG-04 | P1 | Economy / configuration | Starter test economy is enabled in the default application configuration | Fixed (`ACADEMY_STARTER_TEST_MODE:false` default; `true` only in test resources) |
+| BUG-05 | P2 | Formation | Duplicate slot assignments are not rejected explicitly | Fixed (`seenSlots` duplicate rejection -> 400) |
+| BUG-06 | P2 | Summon / product rules | Duplicate-hero behavior differs from the backlog description | Fixed (aligned `BACKLOG.md` & `README.md` to real-copy summon + manual split rule) |
+| BUG-07 | P3 | Catalog / documentation / tests | Hero count is inconsistent across catalog, backlog, README and a test method name | Fixed (aligned all to 17 heroes) |
 
 ---
 

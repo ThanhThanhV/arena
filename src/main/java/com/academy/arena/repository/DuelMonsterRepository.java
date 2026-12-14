@@ -13,4 +13,6 @@ public interface DuelMonsterRepository extends JpaRepository<DuelMonsterInstance
     Optional<DuelMonsterInstance> findByPlayerIdAndMonsterCode(Long playerId, DuelMonsterCode monsterCode);
 
     long countByPlayerId(Long playerId);
+
+    void deleteByPlayerId(Long playerId);
 }

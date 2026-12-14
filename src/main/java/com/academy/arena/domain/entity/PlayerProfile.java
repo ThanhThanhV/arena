@@ -55,6 +55,9 @@ public class PlayerProfile {
     @Column(nullable = false)
     private Instant lastAfkClaimAt;
 
+    @Column
+    private Instant lastActiveAt;
+
     @Column(nullable = false)
     private int quickBattleUsedToday;
 
@@ -177,6 +180,14 @@ public class PlayerProfile {
 
     public void setLastAfkClaimAt(Instant lastAfkClaimAt) {
         this.lastAfkClaimAt = lastAfkClaimAt;
+    }
+
+    public Instant getLastActiveAt() {
+        return lastActiveAt;
+    }
+
+    public void setLastActiveAt(Instant lastActiveAt) {
+        this.lastActiveAt = lastActiveAt;
     }
 
     public int getQuickBattleUsedToday() {
