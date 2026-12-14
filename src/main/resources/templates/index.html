@@ -7,7 +7,15 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" th:href="@{/css/game.css?v=hvbv127}">
+    <!-- CSS được tách theo màn hình; giữ đúng thứ tự (file sau ghi đè file trước) -->
+    <link rel="stylesheet" th:href="@{/css/game-01-base.css?v=hvbv128}">
+    <link rel="stylesheet" th:href="@{/css/game-02-theme-hero-detail.css?v=hvbv128}">
+    <link rel="stylesheet" th:href="@{/css/game-03-sigil-heroes-bag.css?v=hvbv128}">
+    <link rel="stylesheet" th:href="@{/css/game-04-hud-city-formation-shop.css?v=hvbv128}">
+    <link rel="stylesheet" th:href="@{/css/game-05-battle-skill-summon.css?v=hvbv128}">
+    <link rel="stylesheet" th:href="@{/css/game-06-talent-comic.css?v=hvbv128}">
+    <link rel="stylesheet" th:href="@{/css/game-07-design-system-awaken.css?v=hvbv128}">
+    <link rel="stylesheet" th:href="@{/css/game-08-relic-duel-pickers.css?v=hvbv128}">
 </head>
 <body>
 <div class="ambient-bg"></div>
@@ -981,6 +989,6 @@
 <!-- Toast Container -->
 <div class="toast-container" id="toastContainer"></div>
 
-<script type="module" th:src="@{/js/app.js?v=hvbv126}"></script>
+<script type="module" th:src="@{/js/app.js?v=hvbv128}"></script>
 </body>
 </html>

@@ -1,0 +1,1349 @@
+/* game-07-design-system-awaken.css — Design system thống nhất, Phòng Thức Tỉnh, modal thuộc tính, icon vector
+   Thứ tự nạp trong index.html quan trọng: file sau ghi đè file trước. */
+/* =====================================================================
+   UNIFIED DESIGN SYSTEM — 1 FONT CHỮ (BE VIETNAM PRO) & 1 KIỂU BUTTON
+   (Chuẩn Comic Action Học Viện Bá Vương đồng bộ toàn hệ thống)
+   ===================================================================== */
+html,
+body,
+button,
+input,
+select,
+textarea,
+code,
+pre,
+.battle-log-box {
+    font-family: var(--font-game) !important;
+}
+
+/* Shared Comic Action Button Geometry Across EVERY Action Button */
+.btn,
+.hv-upg-btn,
+.hv-awaken-cta-green,
+.hv-talent-cta-yellow,
+.hv-talent-cta-green,
+.hv-form-save-btn,
+.hv-form-auto-btn,
+.hv-slant-btn,
+.hv-formation-jump-btn,
+.hv-offer-buy-btn,
+.hv-sum-confirm-btn,
+.hv-hex-gold-btn,
+.hv-btl-pill-btn,
+.hv-mini-pill-btn,
+.hv-hud-acc-btn,
+.hv-tcat-btn,
+.hv-talent-qbtn,
+.hv-awaken-dismantle-link,
+.preview-btn,
+.tier-btn,
+.subtab-btn {
+    font-family: var(--font-game) !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.15px;
+    border-radius: 4px !important;
+    border: 2px solid #14141f !important;
+    color: #ffffff !important;
+    text-shadow:
+        -1.1px -1.1px 0 #14141f,
+         1.1px -1.1px 0 #14141f,
+        -1.1px  1.1px 0 #14141f,
+         1.1px  1.1px 0 #14141f !important;
+    box-shadow: 0 3px 0 #14141f, inset 0 1.5px 0 rgba(255, 255, 255, 0.52) !important;
+    clip-path: none !important;
+    filter: none;
+    transition: transform 0.1s ease, filter 0.12s ease, box-shadow 0.1s ease;
+    cursor: pointer;
+}
+
+.hv-slant-btn {
+    transform: none !important;
+}
+
+/* Unified Press / Hover / Disabled States */
+.btn:hover:not(:disabled),
+.hv-upg-btn:hover:not(:disabled),
+.hv-awaken-cta-green:hover:not(:disabled),
+.hv-talent-cta-yellow:hover:not(:disabled),
+.hv-talent-cta-green:hover:not(:disabled),
+.hv-form-save-btn:hover:not(:disabled),
+.hv-form-auto-btn:hover:not(:disabled),
+.hv-slant-btn:hover:not(:disabled),
+.hv-formation-jump-btn:hover:not(:disabled),
+.hv-offer-buy-btn:hover:not(:disabled),
+.hv-sum-confirm-btn:hover:not(:disabled),
+.hv-hex-gold-btn:hover:not(:disabled),
+.hv-btl-pill-btn:hover:not(:disabled),
+.hv-mini-pill-btn:hover:not(:disabled),
+.hv-hud-acc-btn:hover:not(:disabled),
+.hv-tcat-btn:hover:not(:disabled),
+.hv-talent-qbtn:hover:not(:disabled),
+.hv-awaken-dismantle-link:hover:not(:disabled),
+.preview-btn:hover:not(:disabled),
+.tier-btn:hover:not(:disabled),
+.subtab-btn:hover:not(:disabled) {
+    filter: brightness(1.07);
+    transform: translateY(-1px);
+}
+
+.btn:active:not(:disabled),
+.hv-upg-btn:active:not(:disabled),
+.hv-awaken-cta-green:active:not(:disabled),
+.hv-talent-cta-yellow:active:not(:disabled),
+.hv-talent-cta-green:active:not(:disabled),
+.hv-form-save-btn:active:not(:disabled),
+.hv-form-auto-btn:active:not(:disabled),
+.hv-slant-btn:active:not(:disabled),
+.hv-formation-jump-btn:active:not(:disabled),
+.hv-offer-buy-btn:active:not(:disabled),
+.hv-sum-confirm-btn:active:not(:disabled),
+.hv-hex-gold-btn:active:not(:disabled),
+.hv-btl-pill-btn:active:not(:disabled),
+.hv-mini-pill-btn:active:not(:disabled),
+.hv-hud-acc-btn:active:not(:disabled),
+.hv-tcat-btn:active:not(:disabled),
+.hv-talent-qbtn:active:not(:disabled),
+.hv-awaken-dismantle-link:active:not(:disabled),
+.preview-btn:active:not(:disabled),
+.tier-btn:active:not(:disabled),
+.subtab-btn:active:not(:disabled) {
+    transform: translateY(2px) !important;
+    box-shadow: 0 1px 0 #14141f, inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+}
+
+.btn:disabled,
+.hv-upg-btn:disabled,
+.hv-awaken-cta-green:disabled,
+.hv-talent-cta-yellow:disabled,
+.hv-talent-cta-green:disabled,
+.hv-form-save-btn:disabled,
+.hv-form-auto-btn:disabled,
+.hv-offer-buy-btn:disabled,
+.hv-hex-gold-btn:disabled,
+.hv-awaken-dismantle-link:disabled {
+    opacity: 0.64 !important;
+    filter: grayscale(0.28) !important;
+    cursor: not-allowed !important;
+    transform: none !important;
+    box-shadow: 0 2px 0 #14141f !important;
+}
+
+/* Variant 1: Gold / Yellow (Primary CTA / Claim / Upgrade / Summon / Save) */
+.btn-gold,
+.hv-upg-btn.yellow,
+.hv-talent-cta-yellow,
+.hv-form-save-btn,
+.hv-slant-btn.gold,
+.hv-offer-buy-btn,
+.hv-hex-gold-btn,
+.hv-btl-pill-btn.is-boosted,
+.hv-tcat-btn.active,
+.tier-btn.active,
+.subtab-btn.active {
+    background: linear-gradient(180deg, #fff176 0%, #facc15 55%, #eab308 100%) !important;
+    text-shadow:
+        -1.4px -1.4px 0 #14141f,
+         1.4px -1.4px 0 #14141f,
+        -1.4px  1.4px 0 #14141f,
+         1.4px  1.4px 0 #14141f,
+         0 2px 3px rgba(0, 0, 0, 0.7) !important;
+}
+
+/* Variant 2: Mint / Lime Green (Awaken / Quick Deploy / Talent Shop / Confirm) */
+.hv-upg-btn.green,
+.hv-awaken-cta-green,
+.hv-talent-cta-green,
+.hv-form-auto-btn {
+    background: linear-gradient(180deg, #9cf09c 0%, #5fd968 55%, #3ec74b 100%) !important;
+}
+
+/* Variant 3: Sky Blue (Action / Fight / Level Up / Formation / Account) */
+.btn-primary,
+.hv-talent-cta-blue,
+.hv-upg-btn.blue,
+.hv-formation-jump-btn,
+.hv-hud-acc-btn,
+.hv-awaken-dismantle-link.split-btn,
+.preview-btn.active {
+    background: linear-gradient(180deg, #7dd3fc 0%, #3b82f6 54%, #2563eb 100%) !important;
+}
+
+/* Variant 4: Slate Navy (Secondary / Neutral / Filter / Cancel) */
+.btn-secondary,
+.hv-slant-btn,
+.hv-sum-confirm-btn,
+.hv-btl-pill-btn,
+.hv-mini-pill-btn,
+.hv-tcat-btn,
+.hv-talent-qbtn,
+.preview-btn,
+.tier-btn,
+.subtab-btn {
+    background: linear-gradient(180deg, #64748b 0%, #475569 54%, #334155 100%) !important;
+}
+
+/* Variant 5: Crimson Red (Danger / Dismantle / Remove / Leave) */
+.btn-danger,
+.hv-upg-btn.red,
+.hv-awaken-dismantle-link {
+    background: linear-gradient(180deg, #fca5a5 0%, #ef4444 55%, #dc2626 100%) !important;
+}
+
+/* Compact height tuning for micro/pill controls so they fit tightly in narrow headers */
+.hv-hud-acc-btn,
+.hv-mini-pill-btn,
+.hv-tcat-btn,
+.hv-talent-qbtn,
+.hv-awaken-dismantle-link {
+    box-shadow: 0 2px 0 #14141f, inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+}
+
+/* Second-pass UI Unification: Boss Milestones, Comic Artifacts, Skill Popup Close */
+.milestone-row .btn {
+    white-space: nowrap !important;
+    flex-shrink: 0;
+}
+
+.hv-artifact-comic {
+    background: #ffffff !important;
+    border: 2px solid #2b2533 !important;
+    border-radius: 5px !important;
+    box-shadow: 0 3px 0 rgba(20, 20, 31, 0.3) !important;
+    color: #181826 !important;
+    padding: 10px 12px !important;
+    gap: 6px !important;
+}
+
+.hv-artifact-comic.equipped {
+    background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%) !important;
+    border-color: #d97706 !important;
+}
+
+.hv-art-name {
+    font-size: 14px;
+    font-weight: 900;
+    filter: brightness(0.75) saturate(1.25);
+}
+
+.hv-art-sub {
+    font-size: 11px;
+    font-weight: 700;
+    color: #475569;
+}
+
+.hv-art-desc {
+    font-size: 12px;
+    font-weight: 700;
+    color: #1e293b;
+    line-height: 1.35;
+}
+
+.hv-art-passive {
+    font-size: 11px;
+    font-weight: 800;
+    color: #0369a1;
+}
+
+.hv-art-eq-pill {
+    background: #15803d !important;
+    color: #ffffff !important;
+    border: 1.5px solid #14141f !important;
+    font-weight: 900 !important;
+}
+
+.hv-art-actions {
+    width: 100%;
+    display: flex;
+    gap: 8px;
+    margin-top: 2px;
+}
+
+.hv-skill-popup-card {
+    position: relative;
+}
+
+.hv-skp-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid #14141f;
+    background: linear-gradient(180deg, #fca5a5, #dc2626);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 900;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 2px 0 #14141f;
+    line-height: 1;
+}
+
+.hv-skill-list-pane {
+    padding-top: 8px;
+}
+
+.equip-tile .equip-icon,
+.hv-bag-eq-tile .hv-bag-eq-ico {
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.72));
+}
+
+/* =====================================================================
+   HỌC VIỆN BÁ VƯƠNG — PHÒNG THỨC TỈNH & ĐIỀU TRẢ (LOBBY BUILDING LAB)
+   ===================================================================== */
+.main-viewport.awaken-lab-fullbleed {
+    padding: 0;
+    overflow: hidden;
+}
+
+.hv-awaken-lab-panel.active {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+}
+
+.hv-awlab-stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: #0d1626;
+    overflow: hidden;
+}
+
+/* Upper Sci-Fi Awakening Chamber Backdrop */
+.hv-awlab-upper {
+    position: relative;
+    flex: 0 0 auto;
+    min-height: 248px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 10px 10px 8px;
+    background:
+        radial-gradient(ellipse 60% 42% at 50% 82%, rgba(56, 189, 248, 0.42) 0%, rgba(14, 116, 144, 0.14) 55%, transparent 78%),
+        linear-gradient(180deg, #1b2a41 0%, #243955 34%, #1a2d47 64%, #101e33 100%);
+    overflow: hidden;
+}
+
+/* Sci-Fi Chamber Corridor Frame & Glowing Pedestal */
+.hv-awlab-upper::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        repeating-linear-gradient(90deg, rgba(148, 163, 184, 0.06) 0 1px, transparent 1px 42px),
+        linear-gradient(180deg, rgba(15, 23, 42, 0.55) 0%, transparent 18%, transparent 76%, rgba(8, 15, 30, 0.72) 100%);
+    pointer-events: none;
+}
+
+.hv-awlab-pedestal {
+    position: absolute;
+    left: 50%;
+    bottom: 10px;
+    transform: translateX(-50%);
+    width: 170px;
+    height: 54px;
+    background:
+        radial-gradient(ellipse at 50% 45%, rgba(125, 211, 252, 0.65) 0%, rgba(56, 189, 248, 0.2) 55%, transparent 74%),
+        linear-gradient(180deg, #47688a 0%, #263c57 58%, #16253a 100%);
+    border: 1.5px solid rgba(125, 211, 252, 0.45);
+    border-radius: 6px;
+    clip-path: polygon(16% 0%, 84% 0%, 100% 100%, 0% 100%);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65), 0 0 20px rgba(56, 189, 248, 0.32);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.hv-awlab-pedestal::after {
+    content: '';
+    position: absolute;
+    left: 18%;
+    right: 18%;
+    top: 8px;
+    height: 18px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(224, 242, 254, 0.85) 0%, rgba(56, 189, 248, 0.3) 60%, transparent 80%);
+}
+
+/* Top Dual Pixel-Edge Tab Switcher ('Thức Tỉnh' | 'Điều trả') */
+.hv-awlab-tabs {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    margin: 0 auto 4px;
+}
+
+.hv-awlab-tab-btn {
+    position: relative;
+    min-width: 106px;
+    height: 32px;
+    padding: 0 18px;
+    border: 2px solid #14141f;
+    background: rgba(30, 41, 59, 0.86);
+    color: #e2e8f0;
+    font-family: var(--font-game);
+    font-size: 13px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.48);
+    transition: filter 0.12s, transform 0.1s;
+    text-shadow: 0 1.5px 2px rgba(0, 0, 0, 0.75);
+}
+
+.hv-awlab-tab-btn:first-child {
+    border-right-width: 1px;
+    border-radius: 3px 0 0 3px;
+}
+
+.hv-awlab-tab-btn:last-child {
+    border-left-width: 1px;
+    border-radius: 0 3px 3px 0;
+}
+
+.hv-awlab-tab-btn.active {
+    background: linear-gradient(180deg, #fde047 0%, #f59e0b 65%, #d97706 100%);
+    color: #291400;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.hv-awlab-tab-btn:hover {
+    filter: brightness(1.08);
+}
+
+/* Pixel Accent Wing Squares (Exact Reference Flair) */
+.hv-awlab-tabs::before,
+.hv-awlab-tabs::after {
+    content: '';
+    width: 16px;
+    height: 16px;
+    background:
+        linear-gradient(#facc15 0 0) 0 0 / 6px 6px no-repeat,
+        linear-gradient(#fef08a 0 0) 7px 5px / 5px 5px no-repeat,
+        linear-gradient(rgba(148, 163, 184, 0.55) 0 0) 2px 10px / 5px 5px no-repeat;
+    margin: 0 5px;
+    opacity: 0.92;
+}
+
+.hv-awlab-tabs::after {
+    transform: scaleX(-1);
+}
+
+/* Middle Upper Row: Left Stats Box | Center Chibi Hero | Right Name & Star */
+.hv-awlab-stage-body {
+    position: relative;
+    z-index: 4;
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    min-height: 192px;
+    padding-bottom: 4px;
+}
+
+/* Upper-Left Compact Stats Card */
+.hv-awlab-stats {
+    width: 136px;
+    background: rgba(241, 245, 249, 0.88);
+    border: 1.5px solid #334155;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    align-self: flex-start;
+    margin-top: 2px;
+}
+
+.hv-awlab-stats-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 3px 6px;
+    background: linear-gradient(90deg, #1e293b 0%, #334155 100%);
+    color: #f8fafc;
+    font-size: 11px;
+    font-weight: 900;
+}
+
+.hv-awlab-inspect-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid #cbd5e1;
+    background: radial-gradient(circle, #ffffff, #cbd5e1);
+    color: #0f172a;
+    font-size: 11px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    padding: 0;
+    flex-shrink: 0;
+}
+
+.hv-awlab-stat-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 3px 7px;
+    border-top: 1px solid rgba(148, 163, 184, 0.35);
+    font-size: 11.5px;
+    font-weight: 900;
+    color: #1e293b;
+}
+
+.hv-awlab-stat-ico {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    background: linear-gradient(180deg, #fbbf24, #d97706);
+    border: 1px solid #78350f;
+    display: grid;
+    place-items: center;
+    font-size: 10px;
+    flex-shrink: 0;
+}
+
+.hv-awlab-stat-val {
+    flex: 1;
+    text-align: center;
+    font-size: 12px;
+    color: #0f172a;
+}
+
+.hv-awlab-stat-up {
+    color: #16a34a;
+    font-size: 13px;
+    font-weight: 900;
+    text-shadow: 0 1px 0 #ffffff;
+}
+
+.hv-awlab-stat-up.flat {
+    color: #64748b;
+    font-size: 10px;
+}
+
+/* Center Chibi Hero Standing on Sci-Fi Pedestal */
+.hv-awlab-chibi-wrap {
+    position: absolute;
+    left: 50%;
+    bottom: 12px;
+    transform: translateX(-50%);
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+}
+
+.hv-awlab-chibi-img {
+    height: 146px;
+    width: auto;
+    max-width: 170px;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.72));
+    animation: hvAwLabFloat 2.6s ease-in-out infinite;
+}
+
+.hv-awlab-chibi-canvas {
+    width: 146px;
+    height: 146px;
+    display: block;
+    animation: none;
+}
+
+.hv-awlab-chibi-fb {
+    width: 96px;
+    height: 96px;
+    border-radius: 14px;
+    border: 2.5px solid #facc15;
+    overflow: hidden;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65);
+}
+
+.hv-awlab-chibi-fb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+@keyframes hvAwLabFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+}
+
+/* Right Hero Name + Faction Orb + Star Badge */
+.hv-awlab-hero-meta {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    padding: 4px 6px;
+    margin-bottom: 4px;
+}
+
+.hv-awlab-name-line {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 14px;
+    font-weight: 900;
+    color: #ffffff;
+    text-shadow:
+        -1.2px -1.2px 0 #0f172a,
+         1.2px -1.2px 0 #0f172a,
+        -1.2px  1.2px 0 #0f172a,
+         1.2px  1.2px 0 #0f172a,
+         0 2px 5px rgba(0, 0, 0, 0.85);
+}
+
+.hv-awlab-fac-orb {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid #ffffff;
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+.hv-awlab-star-line {
+    font-size: 13px;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.85));
+}
+
+/* Middle Dark Material & Action Strip */
+.hv-awlab-mat-strip {
+    flex-shrink: 0;
+    background: linear-gradient(180deg, rgba(15, 25, 44, 0.96) 0%, rgba(10, 18, 34, 0.98) 100%);
+    border-top: 2px solid rgba(125, 211, 252, 0.35);
+    border-bottom: 2px solid #14141f;
+    padding: 8px 10px 7px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.hv-awlab-mat-slots {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    flex: 1;
+    min-width: 0;
+}
+
+.hv-awlab-slot {
+    position: relative;
+    width: 56px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.hv-awlab-slot.is-base {
+    cursor: default;
+}
+
+.hv-awlab-slot-frame {
+    position: relative;
+    width: 54px;
+    height: 54px;
+    border-radius: 5px;
+    border: 2px solid #f59e0b;
+    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+    overflow: hidden;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hv-awlab-slot.lack .hv-awlab-slot-frame {
+    border-color: #94a3b8;
+}
+
+.hv-awlab-slot.lack .hv-awlab-slot-frame img {
+    filter: grayscale(0.55) brightness(0.75);
+}
+
+.hv-awlab-slot.qmark .hv-awlab-slot-frame {
+    background: linear-gradient(180deg, #d97706 0%, #92400e 100%);
+    border-color: #fbbf24;
+}
+
+.hv-awlab-slot-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+}
+
+.hv-awlab-slot-fac {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    border: 1px solid #ffffff;
+    font-size: 8px;
+    display: grid;
+    place-items: center;
+    z-index: 2;
+}
+
+.hv-awlab-slot-cnt {
+    position: absolute;
+    top: 1px;
+    right: 2px;
+    padding: 0 3px;
+    border-radius: 3px;
+    background: rgba(9, 13, 26, 0.85);
+    color: #fef08a;
+    font-size: 9.5px;
+    font-weight: 900;
+    z-index: 2;
+}
+
+.hv-awlab-slot.lack .hv-awlab-slot-cnt {
+    color: #fca5a5;
+}
+
+.hv-awlab-slot-stars {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 1px;
+    text-align: center;
+    font-size: 7.5px;
+    color: #fde047;
+    text-shadow: 0 1px 2px #000;
+    z-index: 2;
+    letter-spacing: -0.5px;
+}
+
+.hv-awlab-slot-qmark {
+    font-size: 28px;
+    font-weight: 900;
+    color: #fef3c7;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.hv-awlab-slot-nm {
+    width: 100%;
+    text-align: center;
+    font-size: 9.5px;
+    font-weight: 800;
+    color: #e2e8f0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.hv-awlab-slot-dot {
+    position: absolute;
+    top: -3px;
+    right: -2px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ef4444;
+    border: 1.5px solid #ffffff;
+    z-index: 4;
+}
+
+.hv-awlab-cta-col {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.hv-awlab-cta-green {
+    min-width: 96px;
+    height: 40px;
+    padding: 0 14px;
+    font-size: 13.5px !important;
+}
+
+.hv-awlab-refund-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 49px;
+    height: 52px;
+    border-radius: 5px;
+    border: 1.5px solid rgba(250, 204, 21, 0.55);
+    background: linear-gradient(180deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98));
+    gap: 1px;
+    flex-shrink: 0;
+}
+
+.hv-awlab-refund-ico {
+    font-size: 16px;
+    line-height: 1;
+}
+
+.hv-awlab-refund-val {
+    font-size: 9.5px;
+    font-weight: 900;
+    color: #fef08a;
+}
+
+.hv-awlab-refund-lbl {
+    font-size: 7.5px;
+    font-weight: 700;
+    color: #cbd5e1;
+}
+
+.hv-awlab-return-btns {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.hv-awlab-return-btns .btn {
+    padding: 4px 7px !important;
+    font-size: 10px !important;
+    min-width: 66px;
+}
+
+/* Bottom White/Cream Comic Selector Drawer ('Anh hùng thức tỉnh nhận được') */
+.hv-awlab-drawer {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    margin: 6px 6px 4px;
+    background: linear-gradient(180deg, #faf8f5 0%, #f1eef5 100%);
+    border: 2.5px solid #14141f;
+    border-top: 4px solid #facc15;
+    border-bottom: 4px solid #facc15;
+    border-radius: 4px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+}
+
+.hv-awlab-drawer-head {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 10px 4px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.35);
+    background: linear-gradient(90deg, rgba(254, 240, 138, 0.28), transparent 70%);
+}
+
+.hv-awlab-drawer-title {
+    font-size: 12px;
+    font-weight: 900;
+    color: #1e293b;
+}
+
+.hv-awlab-help-btn {
+    width: 24px;
+    height: 24px;
+    padding: 0 !important;
+    display: grid;
+    place-items: center;
+    font-size: 13px !important;
+}
+
+.hv-awlab-qpick-btn {
+    padding: 3px 7px !important;
+    font-size: 9.5px !important;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+
+.hv-awlab-tile.is-deployed .hv-awlab-tile-frame {
+    opacity: 0.72;
+}
+
+.hv-awlab-help-pop {
+    margin: 4px 8px 0;
+    padding: 6px 8px;
+    background: #fffbeb;
+    border: 1.5px solid #d97706;
+    border-radius: 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #78350f;
+    line-height: 1.4;
+}
+
+.hv-awlab-grid-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 7px 8px 6px;
+}
+
+.hv-awlab-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 7px 6px;
+}
+
+.hv-awlab-tile {
+    position: relative;
+    padding: 0;
+    border: none;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+}
+
+.hv-awlab-tile-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 5px;
+    border: 2px solid #94a3b8;
+    background: #1e293b;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+    transition: transform 0.12s, border-color 0.12s;
+}
+
+.hv-awlab-tile.rarity-SSR .hv-awlab-tile-frame { border-color: #ef4444; }
+.hv-awlab-tile.rarity-SR .hv-awlab-tile-frame { border-color: #a855f7; }
+.hv-awlab-tile.rarity-R .hv-awlab-tile-frame { border-color: #38bdf8; }
+
+.hv-awlab-tile.selected .hv-awlab-tile-frame {
+    border-color: #22c55e;
+    box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.45), 0 3px 10px rgba(0, 0, 0, 0.4);
+}
+
+.hv-awlab-tile-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+}
+
+.hv-awlab-tile.selected .hv-awlab-tile-frame img {
+    filter: brightness(0.62);
+}
+
+.hv-awlab-tile-check {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 28px;
+    font-weight: 900;
+    color: #4ade80;
+    text-shadow: 0 2px 6px #000, -1px -1px 0 #14532d, 1px 1px 0 #14532d;
+    z-index: 3;
+}
+
+.hv-awlab-tile-fac {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    border: 1px solid #ffffff;
+    font-size: 8px;
+    display: grid;
+    place-items: center;
+    z-index: 2;
+}
+
+.hv-awlab-tile-lv {
+    position: absolute;
+    top: 1px;
+    right: 2px;
+    padding: 0 3px;
+    border-radius: 3px;
+    background: rgba(9, 13, 26, 0.82);
+    color: #ffffff;
+    font-size: 8.5px;
+    font-weight: 900;
+    z-index: 2;
+}
+
+.hv-awlab-tile-stars {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 1px;
+    text-align: center;
+    font-size: 8px;
+    color: #fde047;
+    text-shadow: 0 1px 2px #000;
+    z-index: 2;
+    letter-spacing: -0.6px;
+}
+
+.hv-awlab-tile-stars.purple {
+    color: #e879f9;
+    font-size: 10px;
+}
+
+.hv-awlab-tile-dot {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ef4444;
+    border: 1.5px solid #ffffff;
+    z-index: 4;
+}
+
+.hv-awlab-tile-bar {
+    position: relative;
+    width: 100%;
+    height: 12px;
+    border-radius: 3px;
+    background: #334155;
+    border: 1px solid #0f172a;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hv-awlab-tile-bar-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, #22c55e, #4ade80);
+}
+
+.hv-awlab-tile-bar-fill.partial {
+    background: linear-gradient(90deg, #f59e0b, #fbbf24);
+}
+
+.hv-awlab-tile-bar-txt {
+    position: relative;
+    z-index: 1;
+    font-size: 8.5px;
+    font-weight: 900;
+    color: #ffffff;
+    text-shadow: 0 1px 1.5px #000;
+}
+
+.hv-awlab-tile-sub {
+    width: 100%;
+    text-align: center;
+    font-size: 8.5px;
+    font-weight: 800;
+    color: #334155;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Bottom Faction Filter Strip + Iconic Yellow Back Arrow */
+.hv-awlab-bottom-bar {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 10px 6px;
+    background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
+    border-top: 1.5px solid #94a3b8;
+}
+
+.hv-awlab-fac-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: nowrap;
+}
+
+.hv-awlab-fac-btn {
+    position: relative;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid #475569;
+    background: #1e293b;
+    color: #ffffff;
+    font-size: 13px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    padding: 0;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+    transition: transform 0.12s, box-shadow 0.12s;
+}
+
+.hv-awlab-fac-btn.active {
+    border-color: #facc15;
+    transform: scale(1.12);
+    box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.55), 0 3px 8px rgba(0, 0, 0, 0.45);
+}
+
+.hv-awlab-fac-btn .notif-dot {
+    top: -3px;
+    right: -3px;
+    width: 8px;
+    height: 8px;
+}
+
+/* =====================================================================
+   CHI TIẾT THUỘC TÍNH MODAL (HỌC VIỆN BÁ VƯƠNG EXTENDED ATTRIBUTES)
+   ===================================================================== */
+.hv-stat-modal-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 9px;
+    background: #ffffff;
+    border: 1.5px solid #2b2533;
+    border-radius: 4px;
+    margin-bottom: 6px;
+}
+
+.hv-stat-modal-pwr {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: 1.1;
+}
+
+.hv-stat-modal-pwr small {
+    font-size: 8.5px;
+    font-weight: 900;
+    color: #b45309;
+    letter-spacing: 0.4px;
+}
+
+.hv-stat-modal-pwr strong {
+    font-size: 15px;
+    font-weight: 900;
+    color: #dc2626;
+}
+
+.hv-stat-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px 7px;
+}
+
+.hv-stat-detail-cell {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 5px 8px;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 3px;
+}
+
+.hv-stat-detail-grid.basic .hv-stat-detail-cell {
+    border-color: #d97706;
+    background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%);
+}
+
+.hv-sdc-lbl {
+    font-size: 11px;
+    font-weight: 800;
+    color: #334155;
+    white-space: nowrap;
+}
+
+.hv-sdc-val {
+    font-size: 11.5px;
+    font-weight: 900;
+    color: #64748b;
+}
+
+.hv-stat-detail-grid.basic .hv-sdc-val,
+.hv-sdc-val.active {
+    color: #0f172a;
+}
+
+.hv-stat-extra-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.hv-stat-extra-row {
+    padding: 5px 8px;
+    background: #fffbeb;
+    border: 1.5px solid #d97706;
+    border-radius: 3px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #78350f;
+    line-height: 1.35;
+}
+
+
+/* =====================================================================
+   AUDIT POLISH PASS (v=hvbv79): ZERO OVERLAP & HIGH-CONTRAST ACTIVE TABS
+   ===================================================================== */
+.hv-ref-bottom-bar {
+    gap: 6px;
+}
+
+.hv-ref-bottom-center {
+    min-width: 0;
+    flex: 1;
+    max-width: calc(100% - 88px);
+}
+
+.hv-rtab.active,
+.hv-rtab.active span,
+.hv-rtab.active small {
+    color: #1c1003 !important;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.72) !important;
+}
+
+/* =====================================================================
+   BESPOKE HỌC VIỆN BÁ VƯƠNG VECTOR ITEM ICONS (v=hvbv81)
+   ===================================================================== */
+.hv-svg-ico {
+    display: block;
+    flex-shrink: 0;
+    pointer-events: none;
+    filter: drop-shadow(0 1.5px 2px rgba(0, 0, 0, 0.45));
+}
+
+.hv-bag-ico,
+.hv-gear-sq-ico,
+.hv-talent-sq-ico,
+.hv-talent-tile-ico,
+.hv-art-mini-ico,
+.equip-tile-ico {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hv-art-mini-ico.dimmed {
+    opacity: 0.45;
+    filter: grayscale(0.6);
+}
+
+.hv-bag-ico .hv-svg-ico {
+    width: 46px;
+    height: 46px;
+}
+
+.hv-gear-sq-ico .hv-svg-ico {
+    width: 40px;
+    height: 40px;
+}
+
+.hv-talent-sq-ico .hv-svg-ico {
+    width: 44px;
+    height: 44px;
+    border-radius: 6px;
+}
+
+.hv-talent-tile-ico .hv-svg-ico {
+    width: 36px;
+    height: 36px;
+    border-radius: 5px;
+}
+
+.equip-tile-ico .hv-svg-ico {
+    width: 38px;
+    height: 38px;
+    border-radius: 5px;
+}
+
+.hv-offer-icon-sq .hv-svg-ico {
+    width: 42px;
+    height: 42px;
+}
+
+.hv-upg-tier-icon > span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hv-upg-tier-icon .hv-svg-ico {
+    width: 44px;
+    height: 44px;
+    border-radius: 4px;
+}
+
+.hv-upg-mat-icon .hv-svg-ico {
+    width: 34px;
+    height: 34px;
+    border-radius: 4px;
+}
+
+.hv-rune-hex:has(.hv-svg-sigil) {
+    background: transparent !important;
+    clip-path: none !important;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+}
+
+.hv-rune-hex .hv-svg-sigil {
+    width: 100%;
+    height: 100%;
+}
+
+.hv-sref-skill-ico:has(.hv-svg-ico) {
+    padding: 0;
+    overflow: hidden;
+    background: transparent;
+}
+
+.hv-sref-skill-ico .hv-svg-ico {
+    width: 100%;
+    height: 100%;
+    filter: none;
+}
+
+.hv-inline-ico-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.hv-inline-ico-title .hv-svg-ico {
+    border-radius: 4px;
+    filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.35));
+}
+
+.hv-art-ico-badge {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    border: 2px solid #facc15;
+    background: radial-gradient(circle at 40% 35%, #fffbeb 0%, #1e1b4b 92%);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.45);
+}
