@@ -14,7 +14,7 @@ export class AssetLoader {
 
     async init() {
         try {
-            const res = await fetch('/assets/assets-manifest.json?v=hvbv123', { cache: 'no-cache' });
+            const res = await fetch('/assets/assets-manifest.json?v=hvbv144', { cache: 'no-cache' });
             if (res.ok) {
                 this.manifest = await res.json();
             }

@@ -40,7 +40,7 @@ public record SigilDto(
         String nextGradeName,
         boolean canSynthesize,
         long reforgeGoldCost,
-        long reforgeEssenceCost,
+        long reforgeShardCost,
         int reforgePity,
         int reforgePityMax,
         PendingReforgeDto pendingReforge

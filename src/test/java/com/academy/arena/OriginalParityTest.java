@@ -87,9 +87,22 @@ class OriginalParityTest {
         }
         // 5 Hỗn Loạn: HP+35%, Công+25% (bản gốc) + Tốc +3%
         FactionAuraDto five = stats.computeFactionAura(List.of(CHAOS, CHAOS, CHAOS, CHAOS, CHAOS));
-        assertAura(five, 0.35, 0.25);
+        // assertAura() bắt buộc Tốc = 0 nên không dùng được ở đây (Hỗn Loạn đủ 5 có thêm +3% Tốc)
+        assertEquals(0.35, five.hpBonusPct(), 1e-9, "HP% của " + five.name());
+        assertEquals(0.25, five.atkBonusPct(), 1e-9, "Công% của " + five.name());
         assertEquals(0.03, five.spdBonusPct(), 1e-9);
         // Hỗn Loạn không tính vào Hòa Hợp: 4 hệ chính + 1 Hỗn Loạn ≠ Hòa Hợp
         assertNotEquals("Hòa Hợp", stats.computeFactionAura(List.of(SCIENCE, MAGIC, COMBAT, DEMON, CHAOS)).name());
+    }
+
+    @Test
+    void ultRecastTalentMergesPhysicalAndMagicChain() {
+        // Vật Liên / Pháp Liên của bản gốc = tung lại Tuyệt Kỹ; game này gộp thành 1 thiên phú
+        com.academy.arena.domain.enums.TalentCode t = com.academy.arena.domain.enums.TalentCode.ULT_RECAST;
+        assertEquals("Liên Phát", t.getDisplayName());
+        assertEquals(0.20, t.getPrimaryValue(1), 1e-9);
+        assertEquals(0.50, t.getPrimaryValue(4), 1e-9);
+        assertEquals(0.50, t.getSecondaryValue(4), 1e-9); // lần liên phát chỉ 50% hiệu quả như bản gốc
+        assertTrue(t.getSummary().contains("Vật Liên"));
     }
 }

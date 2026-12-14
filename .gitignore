@@ -5,3 +5,7 @@ target/
 *.log
 .DS_Store
 Thumbs.db
+
+# Ảnh trích từ game gốc HVBV (bản quyền NPH) - chỉ dùng cục bộ, KHÔNG commit/phát hành
+art-src/reference/hvbv_original/
+src/main/resources/static/assets/hvbv-pack/

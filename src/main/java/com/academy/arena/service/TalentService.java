@@ -8,6 +8,7 @@ import com.academy.arena.domain.enums.TalentCode;
 import com.academy.arena.dto.HeroDto;
 import com.academy.arena.dto.HeroTalentSlotDto;
 import com.academy.arena.dto.TalentCatalogEntryDto;
+import com.academy.arena.dto.SigilShardDecomposeResultDto;
 import com.academy.arena.dto.TalentItemDto;
 import com.academy.arena.dto.TalentMergeResultDto;
 import com.academy.arena.repository.HeroInstanceRepository;
@@ -36,6 +37,13 @@ public class TalentService {
 
     public static final long CRAFT_GOLD_COST = 2_000L;
     public static final long CRAFT_ESSENCE_COST = 30L;
+
+    // Tách (phân giải) vật phẩm Thiên Phú trong túi -> Mảnh Ấn Ký, theo bảng phân giải chip của game gốc
+    // (TalentCode.getDecomposeShards: 1.800–2.400 Mảnh Ấn Ký). Cấp N = 3^(N-1) vật phẩm Cấp I. Vàng đã ghép không hoàn.
+    // Tiệm Kỹ Năng: giá chip gốc (TalentCode.getShopShardPrice: 2.000–3.000 Mảnh Ấn Ký), 0 = bản gốc không bán.
+
+    public enum CraftCurrency { ESSENCE, SIGIL_SHARD }
+    public static final int DECOMPOSE_MAX_BATCH = 99;
 
     // Gold cost to merge 3 items of grade -> 1 item of grade+1 (index 1: 1->2, index 2: 2->3, index 3: 3->4)
     private static final long[] MERGE_GOLD_COSTS = {0L, 3_000L, 8_000L, 20_000L};
@@ -69,6 +77,19 @@ public class TalentService {
             throw new IllegalArgumentException("Ô Thiên Phú không hợp lệ: " + slotIndex);
         }
         return SLOT_REQUIRED_STARS[slotIndex];
+    }
+
+    public static long getShardPrice(TalentCode code) {
+        return code == null ? 0L : code.getShopShardPrice();
+    }
+
+    public static long getDecomposeShards(TalentCode code, int grade) {
+        int g = Math.max(1, Math.min(TalentCode.MAX_GRADE, grade));
+        long units = 1L;
+        for (int i = 1; i < g; i++) {
+            units *= MERGE_REQUIRED_TOTAL;
+        }
+        return code.getDecomposeShards() * units;
     }
 
     public static long getMergeGoldCost(int currentGrade) {
@@ -183,7 +204,12 @@ public class TalentService {
                         c.getSummary(),
                         c.getGradeDescriptions(),
                         CRAFT_GOLD_COST,
-                        CRAFT_ESSENCE_COST
+                        CRAFT_ESSENCE_COST,
+                        getShardPrice(c),
+                        c.isExclusive(),
+                        c.isSoldInShop(),
+                        c.getDecomposeShards(),
+                        c.getOriginalChipId()
                 ))
                 .toList();
     }
@@ -503,20 +529,39 @@ public class TalentService {
      */
     @Transactional
     public List<TalentItemDto> craftTalentItems(TalentCode talentCode, int count) {
+        return craftTalentItems(talentCode, count, CraftCurrency.ESSENCE);
+    }
+
+    /**
+     * Đổi vật phẩm Thiên Phú Cấp 1: bằng Tinh Hoa Thiên Phú + Vàng, hoặc bằng Mảnh Ấn Ký (giá chip gốc, không tốn Vàng).
+     */
+    @Transactional
+    public List<TalentItemDto> craftTalentItems(TalentCode talentCode, int count, CraftCurrency currency) {
         if (talentCode == null) {
             throw new IllegalArgumentException("Vui lòng chọn loại Thiên Phú cần đổi.");
         }
+        if (!talentCode.isSoldInShop()) {
+            throw new IllegalStateException("[" + talentCode.getDisplayName()
+                    + "] không bán ở Tiệm Kỹ Năng (giống bản gốc) — nhận từ Ấn Ký hoặc sự kiện.");
+        }
         int qty = Math.max(1, Math.min(10, count));
         PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
-        long totalGold = CRAFT_GOLD_COST * qty;
-        long totalEssence = CRAFT_ESSENCE_COST * qty;
 
-        if (profile.getGold() < totalGold || profile.getTalentEssence() < totalEssence) {
-            throw new IllegalStateException("Cần " + totalGold + " Vàng và " + totalEssence + " Tinh Hoa Thiên Phú để đổi x" + qty + " [" + talentCode.getDisplayName() + "].");
+        if (currency == CraftCurrency.SIGIL_SHARD) {
+            long totalShards = getShardPrice(talentCode) * qty;
+            if (profile.getSigilShards() < totalShards) {
+                throw new IllegalStateException("Cần " + totalShards + " Mảnh Ấn Ký để đổi x" + qty + " [" + talentCode.getDisplayName() + "].");
+            }
+            profile.setSigilShards(profile.getSigilShards() - totalShards);
+        } else {
+            long totalGold = CRAFT_GOLD_COST * qty;
+            long totalEssence = CRAFT_ESSENCE_COST * qty;
+            if (profile.getGold() < totalGold || profile.getTalentEssence() < totalEssence) {
+                throw new IllegalStateException("Cần " + totalGold + " Vàng và " + totalEssence + " Tinh Hoa Thiên Phú để đổi x" + qty + " [" + talentCode.getDisplayName() + "].");
+            }
+            profile.setGold(profile.getGold() - totalGold);
+            profile.setTalentEssence(profile.getTalentEssence() - totalEssence);
         }
-
-        profile.setGold(profile.getGold() - totalGold);
-        profile.setTalentEssence(profile.getTalentEssence() - totalEssence);
         playerRepo.save(profile);
 
         List<TalentItemInstance> created = new ArrayList<>(qty);
@@ -535,5 +580,46 @@ public class TalentService {
         return created.stream()
                 .map(i -> toItemDto(i, profile.getGold(), unequippedCounts))
                 .toList();
+    }
+
+    /**
+     * Tách (phân giải) vật phẩm Thiên Phú trong túi thành Mảnh Ấn Ký.
+     * Phân giải {@code count} vật phẩm cùng loại + cùng cấp với vật phẩm được chọn (ưu tiên chính nó).
+     * Chỉ áp dụng cho vật phẩm chưa trang bị — Thiên Phú đang gắn trên tướng phải gỡ ra trước.
+     */
+    @Transactional
+    public SigilShardDecomposeResultDto decomposeTalentItems(Long itemId, int count) {
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        TalentItemInstance picked = talentItemRepo.findByIdAndPlayerId(itemId, profile.getId())
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy vật phẩm Thiên Phú #" + itemId));
+        if (picked.getEquippedHeroId() != null) {
+            throw new IllegalStateException("Thiên Phú [" + picked.getTalentCode().getDisplayName()
+                    + "] đang gắn trên tướng — hãy gỡ ra túi trước khi tách.");
+        }
+
+        int qty = Math.max(1, Math.min(DECOMPOSE_MAX_BATCH, count));
+        final Long pickedId = picked.getId();
+        List<TalentItemInstance> pool = new ArrayList<>();
+        pool.add(picked);
+        talentItemRepo.findByPlayerIdAndTalentCodeAndGradeAndEquippedHeroIdIsNullOrderByIdAsc(
+                        profile.getId(), picked.getTalentCode(), picked.getGrade())
+                .stream()
+                .filter(i -> !i.getId().equals(pickedId))
+                .limit(qty - 1L)
+                .forEach(pool::add);
+
+        int grade = picked.getGrade();
+        long gained = getDecomposeShards(picked.getTalentCode(), grade) * pool.size();
+        talentItemRepo.deleteAll(pool);
+        profile.setSigilShards(profile.getSigilShards() + gained);
+        playerRepo.save(profile);
+
+        return new SigilShardDecomposeResultDto(
+                "Đã tách " + pool.size() + "× [" + picked.getTalentCode().getDisplayName() + " Cấp " + grade
+                        + "] → +" + gained + " Mảnh Ấn Ký.",
+                pool.size(),
+                gained,
+                profile.getSigilShards()
+        );
     }
 }

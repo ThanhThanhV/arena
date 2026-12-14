@@ -1,8 +1,8 @@
 // Module app/battle.js — Chiêu mộ, chọn ải, HUD đấu trường, phát trận (battleRenderer), kết thúc trận
 
-import { BattleCanvasRenderer } from '../battle-canvas.js?v=hvbv128';
+import { BattleCanvasRenderer } from '../battle-canvas.js?v=hvbv147';
 import { GameApi } from '../api.js?v=hvbv125';
-import { renderDuelMonsterIcon } from '../item-icons.js?v=hvbv125';
+import { renderDuelMonsterIcon } from '../item-icons.js?v=hvbv148';
 import { assetLoader, escapeHtml, fmtCompact, fmtNum, refreshState, showToast, state, withActionLock } from './core.js';
 import { refreshNotificationBadges, switchTab } from './shell.js';
 import { openDuelMonsterDetailModal } from './duel-disk.js';

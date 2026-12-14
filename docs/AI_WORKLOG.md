@@ -4,6 +4,88 @@ Mỗi phiên làm việc thêm một mục **ở đầu danh sách** (mới nh�
 
 Mẫu:
 ```
+🚧 **Chờ khởi động lại — Claude:** thiên phú Liên Phát (Java đổi, chưa biên dịch).
+
+## 🚧 Chờ `mvn test` + khởi động lại — Claude: Vật Công/Pháp Công, giữ 1 tỉ tài nguyên, gói Kim Cương — 2026-12-15
+- Đã làm:
+  - `HeroDamageType` đánh giá lại theo bộ kỹ năng: Pháp Công = Kael, Nova, Lyra, Orion, Sylvie, Morvus, Seraphina, Aurora, Kaos; Vật Công = Aegis-9, Rengo, Bram, Kira, Vex, Nyx, Solarion, Tohka, Gilgamesh, Thor. `HeroDto`/`HeroCodexEntryDto` thêm `damageType`, `damageTypeName`; chi tiết tướng + Codex hiện nhãn ⚔️ Vật Công / 🔮 Pháp Công.
+  - `academy.dev.keep-resources` (env `ACADEMY_KEEP_RESOURCES`, mặc định tắt; `run-local.ps1` bật cùng test-mode): mỗi lần tải trạng thái, tài nguyên nào < 100 triệu nạp lại 1 tỉ (Vàng, EXP, Đá, KC, Vé, Xu Linh Hồn, Tinh Hoa, Mảnh Ấn Ký, Ma Tinh, Lệnh Chuyển Hóa, Thẻ Tướng, vé Kho Báu, Xu Đấu Trường/Bang); đủ ≥3 chip mỗi thiên phú (48) và 1 Ấn Ký Vàng mỗi loại thuộc tính.
+  - Tiệm thường thêm 10 gói Kim Cương: Vàng 1M, EXP 500K, 1.000 Đá, 2.000 Tinh Hoa, 50.000 Mảnh Ấn Ký, 10 Vé, Gói Trưởng Thành, Rương chọn 25 Mảnh (x1, x5), 3 Túi Hero 5★ (`generalOffers` 11 → 21).
+- File chạm: `HeroDamageType`, `HeroDto`, `HeroCodexEntryDto`, `HeroService`, `CodexService`, `PlayerBootstrapService`, `ShopService`, `application.properties`, `run-local.ps1`, `hero-modal.js`; test `Epic7ApiIntegrationTest`, `TalentSystemTest`, `OriginalTalentSyncTest` (đổi tướng thử vật lý sang Rengo vì Kael thành Pháp Công).
+- Đã kiểm tra: javac file đổi sạch; `OriginalTalentSyncTest` 12/12; esbuild + ESLint sạch. Chưa chạy `mvn test`.
+
+## 🚧 Chờ `mvn test` + khởi động lại — Claude: Đồng bộ 48 thiên phú theo 49 chip gốc HVBV — 2026-12-14
+- Đã làm:
+  - `TalentCode` sinh lại bằng `art-src/tools/hvbv_gen_talent_code.py` (từ `talents_original.json`): 48 mã = 49 chip gốc (Vật Liên + Pháp Liên gộp **Liên Phát** 20/30/40/50%, lần liên phát hiệu quả 50%). 20 mã cũ giữ tên enum (DB an toàn) nhưng đổi tên/chỉ số theo chip gốc (VD `BRUTAL_CRIT`=Bạo Nộ, `COMBO_STRIKE`=Truy Kích, `DAMAGE_AMP`=Thần Lực, `SOUL_FOCUS`=Chuyên Chú, `SACRED_MEND`=Sức Sống, `AEGIS_WARD`=Khiên); thêm 28 mã mới. Mỗi mã có cờ Độc quyền, Mảnh phân giải, giá Tiệm (0 = gốc không bán: Chấn Động, Thánh Linh, Xua Hồn, Chiến Ý, Kiên Cường).
+  - Độc quyền (Khiên, Tham Lam, Ma Lực, Thần Lực) không xuất hiện trên Ấn Ký (`TalentCode.sigilPool()`); khởi động sẽ đổi kỹ năng Ấn Ký cũ AEGIS_WARD→START_GUARD, DAMAGE_AMP→VALOR.
+  - Vật Công / Pháp Công: `HeroDamageType` (bảng 19 tướng). Cơ chế mới trong `CombatEngineService`/`CombatUnit`: hiệu ứng đầu trận (Khiên toàn đội, Miễn S.Thương, Anh Dũng, Chuyên Chú), Thần Hộ/Hộ Mệnh/Thánh Linh (+Xua Hồn, Diệt Hồn, Hồi Âm, Giáng Lâm), Truy Kích/Bạo Truy (≤2/lượt), Khiêu Khích (`PROVOKED`), Giáng Trị (`HEAL_REDUCE`), Thanh Tẩy, Xung Kích, Giảm Tốc, Vinh Quang, Tái Sinh, Tịnh Hóa (xóa hết), Phản Thương (tỉ lệ), Thiết Giáp/Ma Miễn, Thần Thể, Trấn Áp, Tinh Chuẩn, Chấn Động, Thần Xá, Chiến Ý, Kiên Cường, Dị Phòng, Sức Sống (trị liệu nhận).
+  - `StatCalculatorService` chỉ cộng chỉ số vô điều kiện; hút máu/%ST theo loại sát thương tính trong trận. Catalog thêm `exclusive/soldInShop/decomposeShards/originalChipId`; frontend lấy Mảnh phân giải từ catalog, Tiệm ẩn chip gốc không bán, hiện nhãn Độc quyền; tên sự kiện trận (Hồi sinh/Hút máu/Phản Thương) cập nhật; gói icon cục bộ dựng lại (377 icon, đủ 48 chip + 192 icon kỹ năng).
+- File chạm: `TalentCode`, `StatusEffectType`, `HeroDamageType` (mới), `CombatUnit`, `CombatEngineService`, `StatCalculatorService`, `TalentService`, `SigilService`, `PlayerBootstrapService`, `TalentCatalogEntryDto`; test `TalentSystemTest`, `OriginalParityTest`, `OriginalTalentSyncTest` (mới); JS `hvbv-bag-ui.js`, `upgrade-modals.js`, `battle-canvas.js`, `battle/timeline.js`, `battle/shared.js`; tool `hvbv_gen_talent_code.py`, `hvbv_build_pack.py`.
+- Đã kiểm tra: javac các file đổi (stub Spring) sạch; `OriginalTalentSyncTest` 12/12 PASS chạy ngoài Spring; mô phỏng 400 trận ngẫu nhiên 48 thiên phú không lỗi; các assert combat đã sửa trong `TalentSystemTest` chạy tay đều đạt; esbuild + ESLint sạch. **Chưa chạy `mvn test` đầy đủ.**
+
+## Claude — Giao diện Thiên Phú / Ấn Ký theo bản gốc HVBV (gói UI cục bộ) — 2026-12-14
+- Nguồn: bố cục Cocos Studio gốc (.csb) → `art-src/tools/csb_render.py` (dựng PNG tham chiếu, `art-src/reference/hvbv_original/ui_screens/`) + `csb_export.py` (JSON bố cục + ảnh UI + font UTM gốc → `static/assets/hvbv-pack/ui/`, **gitignored**, chỉ dùng cục bộ).
+- `static/js/hvbv-ui.js` (mới): dựng DOM tuyệt đối từ JSON (khung 720×1280 co theo `.phone-shell`, toạ độ Cocos), 9-slice, chữ/viền chữ, ListView, `clone()` ô mẫu, `itemCell()` kiểu Item.csb. `hasHvbvUi()` = có gói → bật; không có gói → giao diện cũ.
+- `app/hvbv-talent-ui.js`: ô Thiên Phú kiểu `Panel_gift` (khung phẩm theo cấp I lục/II tím/III cam/IV đỏ, cấp, bảng tên, khoá/“+”); **Lĩnh hội Thiên Phú** (UIMyHeroGift: lưới 20 Thiên Phú, nhãn “Đề xuất”/“Đã lĩnh hội”, tiêu hao có/cần, Lĩnh Hội = gắn vật phẩm); **Tăng cấp kỹ năng** (UIMyHeroSkillUp: hiện tại/kế tiếp/tối đa, tiêu hao phôi + Vàng đỏ khi thiếu, Quên Kỹ Năng = gỡ, Thăng Cấp = ghép/ghép nhanh).
+- `app/hvbv-sigil-ui.js`: ô Ấn Ký kiểu gốc; **Danh sách Ấn Ký** (UIMyHeroRune, ô đang mặc ở đầu + Tháo, Chọn, Lấy Thêm); **Chọn Ấn Ký** (UIEquipRuneSelect, tối đa 3 cùng loại cùng phẩm); **Hợp Thành** (UIEquip › Panel_runes, 3 ô đối xứng của ngũ giác, giữ cơ chế 3→1 100%, Thêm Nhanh); **Đúc Lại** (UIRuneRecast: trước/sau, ngẫu nhiên khi chưa đúc, Mảnh Ấn Ký + Vàng, May Mắn ×2, bảo hiểm x/25, Lưu).
+- Hook: `upgrade-modals.js` (openTalentPickerPopup / openEquippedTalentDetailPopup), `inventory.js` (openSigilPickerPopup / openSigilReforgeModal / nút Hợp), `hero-modal.js` (ô Thiên Phú & Ấn Ký). Tất cả rẽ nhánh bằng `hasHvbvUi()`.
+- Đợt 2 (phản hồi "UX khó dùng, phải y bản gốc"): `app/hvbv-bag-ui.js` — **Túi Đồ** = UIBag gốc dựng trong khung Túi (giữa thanh trên/dưới, `mountHvbvScreen` dải y 128→1140): tab Đạo Cụ (vật phẩm + **chip Thiên Phú như gốc**, bỏ tab Thiên phú) / Trang Bị / Mảnh / Ấn Ký / Bảo Khí, lưới 5 cột ô Item gốc; Trang bị/Bảo Khí/Mảnh/Vật phẩm chuyển lệnh bấm sang ô cũ dựng ẩn (giữ hành vi). Nút dưới: Đạo Cụ = Ghép Nhanh / Tiệm Kỹ Năng; Ấn Ký = Đúc Ấn Ký / Hợp Thành.
+  - **Popup Thiên Phú** = UITipsItem (số lượng, tác dụng, mô tả cấp này + cấp kế, Tách / Ghép). **Popup Ấn Ký** = UITipsRunes (dải màu phẩm, thuộc tính, kỹ năng; túi: Hợp Thành / Đúc Lại / Phân Giải; đang mặc: Thay / Gỡ / Đúc Lại). Popup co giãn theo nội dung (`stackPanel`, `growKeepTop` trong hvbv-ui.js).
+  - **Tiệm Kỹ Năng** = UIShopCentre trang Kỹ năng (kệ 3 ô/hàng, giá chip gốc; nút Mảnh Ấn Ký / Tinh Hoa; số dư dưới) thay Tiệm Thiên Phú cũ.
+  - Hook: `bag-shop.js` (renderInventoryModal → renderHvbvBag, giữ `renderInventoryModalLegacy`), `inventory.js` (openSigilDetailModal → popup Ấn Ký), `upgrade-modals.js` (openCraftTalentPopup → Tiệm Kỹ Năng).
+- **Đã soát trong game (dữ liệu thật):** Túi Đồ (Đạo Cụ/Ấn Ký, đổi tab), popup Thiên Phú, popup Ấn Ký, Đúc Lại, Hợp Thành, Chọn Ấn Ký, Tiệm Kỹ Năng (2 trang), ô Thiên Phú + Lĩnh hội. Không lỗi JS. Không bấm thao tác làm đổi dữ liệu (Ghép/Tách/Mua/Đúc).
+- Sửa khi soát: chạm chỗ trống không đóng popup (Panel_action phủ kín nằm trên Panel_touch → đóng khi chạm lớp phủ kín ≥700×1200); nút có thuộc tính chữ bị `pointer-events:none` (tab Túi không bấm được); viền nét đứt cũ ở ô Thiên Phú trống. Import `hvbv-ui.js?v=hvbv151`.
+
+## 🚧 Chờ khởi động lại — Claude: Tách Thiên Phú + Tách Ấn Ký → **Mảnh Ấn Ký** — 2026-12-14
+- Theo phản hồi: tách ra **Mảnh Ấn Ký** (tiền mới, như game gốc), KHÔNG ra Tinh Hoa Thiên Phú. Tinh Hoa chỉ bán trong Tiệm (nguồn hiện có: Tiệm + số dư khởi đầu).
+- Tiền mới: `PlayerProfile.sigilShards` (`bigint default 0`), `PlayerProfileDto.sigilShards`. Hiện số dư ở tab Thiên phú + Ấn ký trong Túi Đồ (icon gốc item 8028).
+- Thiên Phú trong túi: `TalentService.decomposeTalentItems(itemId, count)` → Mảnh Ấn Ký = giá phân giải chip gốc tương ứng (Liên Phát/Tấn Tiệp 2.400; nhóm 2.200; còn lại 2.000) × 3^(cấp-1). `POST /api/talents/{itemId}/decompose?count=N`.
+- Ấn Ký trong túi (từng cái): `SigilService.decomposeSigil(id)` → bảng Ấn Ký II..VI gốc: Lục 300, Lam 1.500, Tím 7.500, Đỏ/Vàng 50.000. `POST /api/sigils/{id}/decompose`.
+- Đồ đang gắn: 409. DTO `SigilShardDecomposeResultDto(message, decomposedCount, shardsGained, sigilShards)`.
+- Test: `TalentSystemTest.decomposeBagTalentsIntoEssenceAndRejectEquipped` (kèm assert Tinh Hoa không đổi), `decomposeBagSigilIntoEssence`.
+- Sửa kèm: Triệu Hồi Hệ dùng 💠 cho Bảo Thạch Ma Lực → đổi sang 🔹 (gói icon map `cur:MAGIC_CRYSTAL` = item 1008) để không bị đổi thành icon Tinh Hoa.
+- Nơi tiêu Mảnh Ấn Ký (người dùng chốt, theo game gốc):
+  - **Đúc Lại Ấn Ký**: `SigilGrade.reforgeShardCost` (thay `reforgeEssenceCost`) = 150 / 500 / 1.500 / 3.750 / 3.750 (bảng đúc lại Ấn Ký II..VI gốc) + Vàng như cũ; May Mắn ×2. `SigilDto.reforgeShardCost`.
+  - **Tiệm đổi Thiên Phú Cấp I**: `POST /api/talents/craft?currency=SIGIL_SHARD` — giá chip gốc 3.000 (Liên Phát, Tấn Tiệp) / 2.500 (7 loại) / 2.750 (còn lại), không tốn Vàng. Mặc định `currency=ESSENCE` (2.000 Vàng + 30 Tinh Hoa như cũ). `TalentCatalogEntryDto.learnShardCost`. UI Tiệm Thiên Phú có nút chọn "Trả bằng".
+  - Test-mode: cấp sẵn Mảnh Ấn Ký (1B), kể cả tài khoản test cũ đang 0. Tài khoản thường bắt đầu 0.
+  - Test: `TalentSystemTest.sigilShardsBuyTalentsAndPayForSigilReforge`.
+- Cần: `mvn test` + khởi động lại server.
+
+## Claude — Gói icon HVBV gốc (tuỳ chọn, chỉ cục bộ) — 2026-12-14
+- Trích ảnh + dữ liệu từ APK gốc: `art-src/reference/hvbv_original/` (2.952 ảnh, `item_mapping.html/.csv` 2.102 vật phẩm). Script: `art-src/tools/hvbv_extract.py`, `hvbv_item_mapping.py`.
+- Gói icon cho game: `art-src/tools/hvbv_build_pack.py` → `static/assets/hvbv-pack/` (143 icon + `pack.json`). Cả 2 thư mục đã vào `.gitignore` — KHÔNG commit/phát hành (bản quyền NPH gốc).
+- `static/js/hvbv-icon-pack.js` (mới): đọc `pack.json` lúc tải; không có gói → trả null, game dùng SVG cũ. Tắt: `localStorage.hvbvPackOff='1'`.
+- `item-icons.js`: 7 hàm render (equip/talent/sigil/item/artifact/relic/duel) ưu tiên icon gói. Thiên phú có huy hiệu bậc I–IV, Ấn Ký có huy hiệu loại. Import đổi sang `item-icons.js?v=hvbv143`.
+- Đợt 2: gói thêm 12 icon tiền tệ (`cur:*`, tổng 155). `hvbv-icon-pack.js` dùng MutationObserver thay emoji tài nguyên trong DOM bằng icon gốc: 🪙💎🎫👻💠🃏🧩 luôn thay; 🔮📘🏅🏆🌀 chỉ thay khi đứng cạnh con số (tránh nút/nhãn như "🔮 Đúc Ấn Ký", "🏅 Thành Tựu"). Bỏ qua input/select/svg/canvas và phần tử có `data-no-pack`. Import đổi sang `?v=hvbv144`.
+- Đợt 3 (theo phản hồi): `renderTalentIcon(code, grade, size, variant)` — `'skill'` = icon kỹ năng Thiên Phú gốc (skill 9XX1, không huy hiệu bậc) cho ô Thiên Phú trên tướng, Xem Thiên Phú, popup ô đã lắp, kỹ năng Ấn Ký; mặc định `'item'` = chip (túi, ghép, chọn lắp, Tiệm). Gói 175 icon. Import `?v=hvbv146`.
+- Đợt 4 (phản hồi: ô Thiên Phú không tràn viền, không đổi màu theo cấp): icon kỹ năng gốc theo bậc `talentskill:CODE:1..4` (skill 9XX1..9XX4: I lục, II tím, III cam, IV đỏ) — 80 icon, tổng gói 235. `hvbv-icon-pack.js` chèn CSS (chỉ khi có gói) cho ảnh phủ kín ô `.hv-talent-sq` (56px trong viền 2px). Danh sách "20 Thiên Phú" dùng icon bậc I. Import `?v=hvbv147`.
+- Chưa có icon gốc tương ứng: STARDUST_DRAGON (giữ SVG). Đã kiểm tra trên trình duyệt: Tiệm, Túi (Vật phẩm/Trang bị/Thiên phú/Ấn ký/Bảo khí) hiển thị icon gốc, 0 ảnh lỗi.
+
+## 2026-12-14 21:50 — Claude — Thiên phú Liên Phát (Vật Liên + Pháp Liên gộp)
+- `TalentCode.ULT_RECAST` “Liên Phát” 🔁: 15/22/30/40% (người dùng chốt tối đa 40%) tung lại nguyên Tuyệt Kỹ ngay sau khi thi triển; không áp dụng vai SUPPORT; chỉ 1 lần, không nối chuỗi (`CombatEngineService.maybeTriggerUltRecast`, event PASSIVE_TRIGGER rồi ULTIMATE lần 2 → canvas tách 2 batch). Giữ nguyên Liên Kích (đòn bồi 65%). Icon trong `item-icons.js`. Tỷ lệ tự đặt.
+- Test: OriginalParityTest thêm `ultRecastTalentMergesPhysicalAndMagicChain`. Test-mode tự cấp vật phẩm thiên phú mới (PlayerBootstrapService duyệt TalentCode.values()).
+
+## 2026-12-14 21:30 — Claude — Lyra idle chuyển sang cơ chế LIVE 60 fps (như Gil/Tohka)
+- Người dùng: bản 20 khung phát 12,5 fps “đơ hơn Gil”. Nguyên nhân: Gil/Tohka diễn bằng code 60 fps (`gilgamesh-live.js`), không phát dải khung; Lyra nhảy khung + thở nguyên pixel + không chớp mắt.
+- Mới: `js/lyra-live.js` (trộn mềm giữa 20 khung tóc/lụa/cầu, thở <1 px + nghiêng thân, đầu/mũ trễ nhịp, ủng khóa, chớp mắt 3,7 s bằng `assets/sprites/mag_lyra_blink.png` cắt từ idle gốc khung 4). `idle-animator.js` thêm nhánh mag_lyra. Sheet `mag_lyra_idle_20f.png` dựng lại KHÔNG nướng thở + khóa mặt K1 (`tools/lyra_idle_build.py … 0`); manifest `?v=aa2`.
+- Đã kiểm: chi tiết tướng Chibi chạy, ảnh mắt nhắm tải đúng, trận ải 1-1 không lỗi. Muốn quay về: đổi `idleSheets.mag_lyra` về `mag_lyra_idle.png?v=6f_stab4`.
+
+## 2026-12-14 21:05 — Claude — Lyra idle: Cổng 5 ĐÃ DUYỆT → STEP 10 (đưa vào game)
+- Chép `mag_lyra_idle_20f.png` vào `static/assets/sprites/` (+ target/classes); manifest `idleSheets.mag_lyra` → `/assets/sprites/mag_lyra_idle_20f.png?v=aa1`. File 6 khung cũ giữ nguyên để quay lại (đổi lại dòng manifest).
+- Chưa kiểm tra trong game: server không phản hồi lúc kiểm tra.
+
+## 2026-12-14 20:55 — Claude — Lyra idle: STEP 6–8 xong, chờ Cổng 5
+- 16 khung trung gian bằng optical flow (`tools/lyra_idle_build.py`), lắp ráp + QA → `idle/final_candidate/mag_lyra_idle_20f.png` (5120×256) + GIF. QA: `idle/reports/qa_final_01.md` — ủng đứng yên 0 sai lệch, thở bước nguyên pixel (C1), nhận diện giữ 20/20.
+- Chưa đưa vào game (STEP 10 sau Cổng 5). Gemini: chờ.
+
+## 2026-12-14 20:40 — Claude — Cổng 4 lần 2 ĐÃ DUYỆT (Lyra idle)
+- Duyệt K1, K2-R1, K3, K4-R1 (sau lắp ráp); chấp nhận S1 (lụa trái + chóp mũ theo hướng tóc) và S2 (K4 tóc xòe ~40%).
+- STEP 6 theo Phương án A (P5): Claude dựng 16 khung trung gian bằng biến dạng optical flow từ keyframe đã duyệt. Gemini ở chế độ chờ — chỉ vẽ lại khung cụ thể khi Claude giao task `AA-ANIM-mag_lyra-idle-IB-xx`.
+
+## 2026-12-14 20:30 — Claude — QA keyframe #02 Lyra idle (`idle/reports/qa_K_02.md`)
+- K2-R1, K4-R1: thân không dịch ✅, lụa phải +13 px giữ hình ✅, quả cầu bị làm mượt → đã thay bằng K1. Sau lắp ráp cả 4 keyframe đạt; GIF xem thử `idle/preview/`. STEP 7 cần nới vùng khóa ủng thêm 12 px.
+- Chờ người dùng duyệt Cổng 4 lần 2 + chọn cách làm khung trung gian (A: Claude optical flow — đề xuất; B: Gemini vẽ). Gemini: không làm gì cho tới khi có task.
+
 ## YYYY-MM-DD HH:MM — <Claude|Gemini|Người> — <tiêu đề ngắn>
 - Đã làm:
 - File chạm:
@@ -15,6 +97,93 @@ Mẫu:
 
 
 
+
+## 2026-12-14 21:45 — Gemini — Rà soát toàn bộ lỗi
+- `mvn -B test`: 71/71 PASS (trước đó 70/71). Lỗi duy nhất là test của Claude `OriginalParityTest.chaosIsOutsideCounterCycleAndHasOwnAura` tự mâu thuẫn: gọi `assertAura` (bắt Tốc = 0) rồi lại kỳ vọng Tốc = 0.03. Sửa test: kiểm HP/Công riêng, giữ kỳ vọng +3% Tốc (không đổi code game).
+- Rà tĩnh 49 file JS (cú pháp, import/export, `?v=`, asset trong manifest, id DOM): sửa `app/idle.js` đang import `battle-canvas.js?v=hvbv128` (bản cũ, tạo 2 bản module riêng) → `hvbv147`. 8 id DOM bị báo thiếu đều là popup tạo động / có `?.` → không lỗi.
+- Mở trang bằng Chrome headless: không có lỗi console.
+
+## 2026-12-14 21:22 — Gemini — Thor KN1 còn 1 hit, bỏ sao khi tung chiêu, bỏ vòng xoay KN3
+- `GameCatalog`: KN1 Thor bỏ `.withHitCount(3)` → 1 hit duy nhất lúc gõ đất (boomerang chỉ là hiệu ứng). Test Thor cập nhật.
+- `ultimate.js`: bỏ 12 hạt sao hội tụ quanh tướng lúc bắt đầu MỌI chiêu (KN1/KN3); KN3 Thor bỏ vòng rune xoay + vòng nét đứt xoay dưới chân (`actor.hideCastRing`, reset trong `_resetUnitPose`, kiểm tra trong `render-units.js`). `?v=hvbv147`.
+- Đã kiểm tra: `node --check` OK, `CombatEngineServiceTest` PASS, đã khởi động lại server.
+
+## 2026-12-14 21:25 — Gemini — Sửa popup chọn trong Túi Đồ bị che + KN1 Thor nứt đất/sét lan toàn đội hình
+- Túi Đồ → chọn rương: `#itemSelectModal` (`.modal-layer-top`, z-index 70) nằm DƯỚI màn hình dock (`.hv-docked-screen`, 900) nên popup mở mà không thấy. Thêm `.modal-backdrop.modal-layer-top { z-index: 1300 }` cuối `game-08` (dưới popup xác nhận 1350); bump CSS `?v=hvbv146` trong `index.html`.
+- Thor KN1: `_spawnThorFormationQuake` — vết nứt phát sáng chạy từ điểm gõ tới từng địch (+ nhánh phụ), sét bò dọc vết nứt rồi bùng quanh chân mỗi địch (đến trễ theo khoảng cách), 4 vòng xung kích phủ cả đội hình (chớp trắng + vàng + tím + bụi), rung màn hình mạnh hơn, địch bị giật lùi. Pool mới `groundCracks` (vẽ dưới tướng).
+- Thor idle: sửa lỗi tách lớp ghi sai mảng pixel làm idle biến mất (`thor-live.js`).
+- Đã kiểm tra: `node --check` OK; render thử bằng Chrome headless (idle + hiệu ứng KN1) đúng.
+
+## 2026-12-14 21:10 — Gemini — Thor: idle nét + búa không lẹm, avatar kiểu Gil, KN1 sét thấp + xung kích, KN3 thả búa–gồng–nhấc búa
+- Idle: `div_thor.png` + các dải hành động dựng lại bằng thu nhỏ lũy tiến + làm nét (hết mờ); `thor-live.js` viết lại theo kiểu Gil (tách lớp thân/tóc/vạt váy, xoay quanh điểm gốc, không cắt cột 2px) → búa không còn bị lẹm góc.
+- Avatar `avatars/div_thor.jpg`: cắt lại khung bán thân mặt ở giữa + nền tím đêm như Gil/Tohka (chưa vẽ mới được vì công cụ sinh ảnh hết quota 72h).
+- KN1: lúc gõ búa → `_spawnThorGroundQuake` (vòng xung kích dẹt lan trên mặt đất + tia sét ngắn bò sát đất), bỏ cột sét cao. Đánh thường dùng cùng hiệu ứng (nhỏ hơn).
+- KN3: hạ búa → thả xuống chân (chấn động nhẹ) → gồng (căng cơ, rung nhẹ, tia lửa bốc lên, sét nhỏ quanh chân) → đỉnh hồi máu + giáp → nhấc búa lên vai. Dải `div_thor_kn3_24f.png` dựng lại theo thứ tự này. Pool mới: `groundArcs`, `quakeRings` (`?v=hvbv144`, manifest `thor3`).
+- Đã kiểm tra: `node --check` 13 file OK, tài nguyên trả 200. Không đổi Java.
+
+## 2026-12-14 20:36 — Gemini — Hoàn thiện Thor KN1 boomerang + KN3 hồi 50% HP tối đa & giáp ảo theo Công + dải frame mượt 60 FPS
+- Đã làm:
+  1. Backend (`SkillDefinition.java`, `CombatEngineService.java`, `GameCatalog.java`): thêm `healMaxHpPct` (`withMaxHpHealPct`) cho hồi theo % HP tối đa; cập nhật `DIV_THOR`: KN1 `Lôi Đình Phá Giáp` (`ALL_ENEMIES`, 145% Công 3 hit + 65% Phá Giáp 2 lượt), KN3 `Lôi Quang Hộ Mệnh` (`LOWEST_HP_ALLIES_2`, hồi 50% HP tối đa + Giáp ảo 165% Công của Thor trong 2 lượt).
+  2. Dải frame mượt chuẩn 1:1 đầu-chân không bóng ma: `div_thor_basic_8f.png`, `div_thor_kn1_24f.png` (ném tay không → lướt → bắt búa trên không → gõ sấm xuống đất), `div_thor_kn3_24f.png` (đứng tại chỗ cắm búa & vận thần lực), sprite búa quay riêng `div_thor_mjolnir.png`.
+  3. Frontend (`battle-canvas.js`, `battle/{shared,timeline,ultimate,render-world}.js`, `assets-manifest.json`, `?v=hvbv143`): thêm `boomerangHammers` búa Mjölnir quay kèm vệt lôi điện bay quét toàn đội địch rồi vòng về giữa đội hình cho Thor bắt và gõ xuống đất kèm tia sét toàn sân; KN3 đứng tại chỗ vận sức kèm Cut-in góc trên trái, không làm mờ đồng minh, hiện cả `+HP` & `🔰 +Khiên Lôi`.
+- Đã kiểm tra: `node --check` 9/9 file JS sạch; `mvn -B test -Dtest="CombatEngineServiceTest,GameApiIntegrationTest,TalentSystemTest"` PASS `32/32` (gồm `thorDivineHeroBoomerangKn1AndMaxHpHealShieldKn3WorkCorrectly`). Đã khởi động lại server với `ACADEMY_STARTER_TEST_MODE=true`.
+
+## 2026-12-14 20:12 — Gemini — Thêm tướng mới Thor (`DIV_THOR` — Thần Minh 5★ SSR, Đấu Sĩ / Đỡ Đòn phản công)
+- Đã làm:
+  1. Đăng ký `DIV_THOR` (Thor — Thần Sấm Bắc Âu, `Faction.DIVINE`, `HeroRole.TANK`, `Rarity.SSR`) trong `GameCatalog.java`: Đánh thường `Lôi Búa Mjölnir`, KN1 `Lôi Đình Phá Giáp` (hàng trước 2 hit + 60% Phá Giáp + tự Khiên 16% HP), KN3 `Geirröd Thor's Hammer` (toàn địch 3 hit + Giải 1 Buff + 45% Choáng + tự Khiên 20% HP), Nội tại 1 `Tích Điện Mjölnir` (+20% HP, +12% Công, +15% Thủ, +8% Bạo), Nội tại 2 `Lôi Giáp Phản Kích` (`COUNTER_ATTACK` 115% Công).
+  2. Sản xuất đủ bộ ảnh chuẩn: `assets/heroes/div_thor.jpg` (1024×1024), `assets/avatars/div_thor.jpg` (256×256), `assets/sprites/div_thor.png`, `div_thor_idle.png`, `div_thor_sheet.png` (12 tư thế chuẩn tỷ lệ đầu-chân 1:1), `assets/vfx/div_thor_kn3_cutin.png` (cut-in không khung). Khai báo trong `assets-manifest.json`.
+  3. Viết `js/thor-live.js` (Live2D 60 FPS idle cho Thor, nối vào `idle-animator.js`), bổ sung VFX đánh thường `thor_hammer`, KN1/KN3 `THOR_GEIRROD` (lôi điện phân nhánh + vòng pháp trận sấm + Cut-in không khung góc trên trái, giữ đúng tỷ lệ ảnh 16:9 trong `render-world.js`).
+  4. Cố định Ấn Ký Vàng khởi đầu luôn mang `ULT_RECAST` IV trong `PlayerBootstrapService.java` (giữ đúng 14 ấn khởi đầu). Cập nhật `GameApiIntegrationTest` codex `18 → 19`.
+- Đã kiểm tra: `node --check` 14/14 file JS sạch; `mvn -B test -Dtest="GameApiIntegrationTest,CombatEngineServiceTest,TalentSystemTest"` PASS `31/31` (`0` fail, `0` error). Đang khởi động lại server và kiểm chứng trực tiếp trên trình duyệt.
+
+## 2026-12-14 19:35 — Gemini — Bổ sung vật phẩm Liên Phát (Thiên Phú + Ấn Ký) + chuẩn hóa màu chữ sát thương & bóng ảo
+- Đã làm:
+  1. Bổ sung 5 lệnh `ALTER TABLE ... MODIFY COLUMN ... VARCHAR(30)` trong `PlayerBootstrapService.migrateLegacySigilGrades()` cho `talent_items.talent_code` và `sigils.{skill1_code,skill2_code,pending_skill1_code,pending_skill2_code}` để MySQL 8.4 lưu được `ULT_RECAST` (Liên Phát) cho cả Thiên Phú và Ấn Ký.
+  2. Test-mode backfill tự động cấp **6× Thiên Phú Liên Phát Cấp 1** và **1× Ấn Công Kích phẩm Vàng mang sẵn Liên Phát IV** (nếu tài khoản chưa có ấn mang `ULT_RECAST`); bump `item-icons.js?v=hvbv139` trên toàn bộ 11 file UI.
+  3. Hoàn thiện chiến đấu: làm mờ đồng minh chỉ áp dụng kỹ năng tấn công chủ động (`isOffensiveSkill`), bóng ảo chỉ dành riêng cho Tohka lúc lướt đi, màu chữ sát thương (Chí mạng Đỏ `#ef4444` không emoji để tránh khựng Skia, Thường Trắng, Giáp ảo Xanh dương `#38bdf8`, Giáp bất tử `Miễn dịch`).
+- File chạm: `PlayerBootstrapService.java`, `TalentSystemTest.java`, `js/battle-canvas.js`, `js/battle/{timeline,ultimate,special-batches}.js`, 11 file `js/app/*.js` (bump `item-icons.js?v=hvbv139`).
+- Đã kiểm tra: `TalentSystemTest` 8/8 PASS (gồm `talentCatalog` = 20, có `ULT_RECAST` ở cả `talentItems` & `sigils`), `OriginalParityTest.ultRecastTalentMergesPhysicalAndMagicChain` PASS (ghi chú cho Claude: `OriginalParityTest.chaosIsOutsideCounterCycleAndHasOwnAura` đang lệch `spdBonusPct` 0.03 vs 0.0). Đã khởi động lại server với `ACADEMY_STARTER_TEST_MODE=true`.
+
+## 2026-12-14 19:08 — Gemini — Làm mờ đồng minh khi tung chiêu + Tohka KN1 biến mất & hiện lại
+- Đã làm:
+  1. Làm mờ mượt đồng minh cùng phe (`castDimAlpha → 0.24`, khôi phục `1.0` khi xong) mỗi khi có tướng tung KN1/KN3 (`isSkillCast: true` trong `_scheduleUltimateBatch`) để nhân vật tung chiêu nổi bật.
+  2. Thay Phase 5 lướt về ở KN1 của Tohka (`isTohkaOmnislash`) bằng biến mất tại trung tâm đội hình địch (`landX, landY` kèm vòng sáng + hạt sao lam-vàng) rồi hiện lại trực tiếp tại ô gốc (`baseX, baseY`) vào Idle.
+- File chạm: `js/battle-canvas.js`, `js/battle/{timeline,render-units,ultimate}.js`, `js/app/{battle,hero-modal}.js` (bump `?v=hvbv134`, đã sync sang `target/classes/static/`).
+- Đã kiểm tra: `node --check` 6/6 file sạch; kiểm chứng trực tiếp trên trình duyệt `http://localhost:8080/` — trận thật Ải 2-1/2-2 (Aegis-9/Nova KN3, Lyra KN1 làm mờ đồng minh rõ và hồi sáng mượt), xem thử 1v5 Tohka KN1 (biến mất tại trung tâm địch rồi hiện lại ô gốc, không lướt), `0` lỗi console, `0` HTTP ≥ 400.
+
+## 2026-12-14 18:22 — Gemini — Nhận kết quả Cổng 4 lần 2 (`mag_lyra` idle) → chế độ chờ
+- Gemini đã nhận kết quả Cổng 4 lần 2 cho `mag_lyra` idle, chuyển sang chế độ chờ. Không sinh khung trung gian và không chạm vào `art-src/animation/mag_lyra/idle/` cho tới khi có task mới (`AA-ANIM-mag_lyra-idle-IB-xx` hoặc gói hoạt ảnh tiếp theo).
+
+## 2026-12-14 18:13 — Gemini — Hoạt ảnh `mag_lyra` idle: nộp Revision R1 cho K2 & K4 + báo cáo (STEP 9 → chờ Cổng 4 lần 2)
+- Đã làm: chạy đúng 2 task `AA-ANIM-mag_lyra-idle-K-02-R1` và `K-04-R1` theo `idle_GEMINI_PROMPTS_R1.md` (đính kèm `REF-K1` làm đầu vào + `REF-K3` làm mẫu phong cách tóc xòe/lụa bay; KHÔNG đụng K3, KHÔNG dịch thân, KHÔNG đổi sáng quả cầu). Lưu 2 file `*_R1.png` `1024×1024` (chuyển 1:1 từ `.jpg`) và báo cáo đo thật tại `idle/reports/gemini_report_K_R1.md`.
+- File chạm:
+  - `art-src/animation/mag_lyra/idle/keyframes/mag_lyra_idle_K2_f06_1024_R1.png`
+  - `art-src/animation/mag_lyra/idle/keyframes/mag_lyra_idle_K4_f16_1024_R1.png`
+  - `art-src/animation/mag_lyra/idle/reports/gemini_report_K_R1.md`
+- Đã kiểm tra: đo pixel trực tiếp trên ảnh thật — cả K2-R1 & K4-R1 đều giữ thân chuẩn (`dx=1, dy=0`), đế ủng `y=995`, vùng khóa `91,65%` / `91,70%` (`≥ 90%`), tóc xòe đúng hướng K3 với thứ tự tăng dần (`K4-R1 24,25% < K2-R1 27,26% < K3 38,21%`), dải lụa phải lệch phải `+13 px` giữ nguyên dáng K1 (sửa lỗi D6/D8), dải lụa trái K4-R1 lệch phải `+4 px`.
+- Dang dở / lưu ý cho Claude (STEP 8 / lắp ráp `lyra_idle_assemble.py`): ghi nhận trung thực các sai lệch nhỏ — quả cầu không bị vẽ vòng/đổi màu nhưng pixel highlight mịn hơn K1 (`diff>10`: K2-R1 `53,9%`, K4-R1 `42,5%` — cần dán quả cầu K1 khi lắp ráp); K2-R1 chóp mũ/lụa trái hơi nghiêng trái theo gió tóc (`-8 px` / `-4 px`, lượt thử 2 gặp 503); K4-R1 tóc xòe ở mức ~35–50% K3 thay vì 15%, chóp mũ `-4 px`. Chờ Claude chấm ảnh thật và lắp GIF thử cho Cổng 4 lần 2.
+
+## 2026-12-14 20:10 — Claude — Cổng 4 lần 1: người dùng duyệt Phương án 1
+- K2 ❌, K3 ⚠️ giữ, K4 ❌; chấp nhận tóc xòe ra ngoài (Frame Breakdown cập nhật + mục 2b phân công).
+- Công cụ lắp ráp `art-src/animation/tools/lyra_idle_assemble.py` (tách nền + khử ám xanh, dán quả cầu K1 + chỉnh sáng, dán vùng khóa, thở dịch khối trên eo, thu 256). Kiểm chứng: K1 khứ hồi sai lệch TB 0,48/255; K3 đã lắp → `idle/assembled/mag_lyra_idle_f11_K3_256.png`.
+
+## 2026-12-14 19:55 — Claude — QA keyframe #01 Lyra idle (`idle/reports/qa_K_01.md`)
+- Đo trên ảnh thật: K2/K4 thân trên dịch 0 px (yêu cầu ±6) → ❌; K2 vẽ lại quả cầu khác thiết kế; K3 đạt có điều kiện (tóc/lụa tự nhiên, quả cầu bạc màu); tóc xòe ra ngoài ngược spec; xuất JPEG → nhiễu nền. Nhận diện giữ tốt.
+- Đề xuất Phương án 1: Claude làm thở ±6 px + độ sáng quả cầu + vùng khóa + tách nền bằng công cụ; Gemini chỉ vẽ tóc/lụa/chóp mũ. Chờ người dùng chọn. Gemini: KHÔNG làm gì thêm cho tới khi có task mới.
+
+## 2026-12-14 17:35 — Gemini — Hoạt ảnh `mag_lyra` idle: nộp 3 keyframe K2–K4 + báo cáo (STEP 5, chờ Cổng 4)
+- Đã làm: chạy tuần tự 3 task `AA-ANIM-mag_lyra-idle-K-02` → `K-03` → `K-04` từ `mag_lyra_idle_K1_ref_1024_green.png` (K3 đính kèm thêm K2), lưu 3 file PNG `1024×1024` (chuyển 1:1 từ output `.jpg` của `generate_image`, không chỉnh tay/dán lại pixel) và viết báo cáo đo đạc thật tại `gemini_report_K.md`. KHÔNG sinh khung trung gian trước Cổng 4.
+- File chạm:
+  - `art-src/animation/mag_lyra/idle/keyframes/mag_lyra_idle_K2_f06_1024.png`
+  - `art-src/animation/mag_lyra/idle/keyframes/mag_lyra_idle_K3_f11_1024.png`
+  - `art-src/animation/mag_lyra/idle/keyframes/mag_lyra_idle_K4_f16_1024.png`
+  - `art-src/animation/mag_lyra/idle/reports/gemini_report_K.md`
+- Đã kiểm tra: xem trực tiếp cả 3 ảnh + đo pixel so với `REF-K1` (`1024×1024`, giữ nhận diện rất sát; K2 quả cầu sáng lõi trắng-xanh ngọc rõ; K3 thân `dy=0`, đuôi lụa trái lệch phải `+11 px` (`x=164→175`) và dải lụa phải phất rõ, quả cầu về mức chuẩn; K4 quả cầu dịu `-16,6%`).
+- Dang dở / lưu ý cho Claude (STEP 8 / Cổng 4): ghi nhận giới hạn rõ của `generate_image` — khi khóa nhận diện pixel-art mạnh ở 1024×1024, dịch khối cứng vi mô (`±6 px` thân trên K2/K4 = `0,58%` chiều cao) bị model giữ nguyên `dy=0`, và định dạng gốc là `.jpg` nên nền `#00FF00` có nhiễu nén `±1..3` và vùng khóa không tuyệt đối 100% pixel-identical. Chờ Claude chấm trực tiếp trên ảnh thật.
+
+## 2026-12-14 19:40 — Claude — Hoạt ảnh Lyra idle: Cổng 2, 3 đã duyệt → STEP 4 prompt package
+- Cổng 2: phương án A (20 khung, 12,5 fps), 256×256, quả cầu sáng trong. Cổng 3: bảng 20 khung, P1–P4, P5 dự phòng, nộp ảnh vào repo.
+- Đã tạo `art-src/animation/mag_lyra/{reference,idle/keyframes,idle/inbetweens,idle/reports}`; ảnh tham chiếu K1 1024 nền xanh + ảnh hướng dẫn vùng khóa.
 
 ## 2026-12-14 19:20 — Claude — Hoạt ảnh: STEP 1 Character Spec `mag_lyra` (chờ Cổng 1)
 - Người dùng chốt dùng ảnh trong repo. Tướng Lyra (đề xuất, người dùng chưa phản đối). `docs/animation/mag_lyra/CHARACTER_SPEC.md` + `lyra_reference_compare.png`.

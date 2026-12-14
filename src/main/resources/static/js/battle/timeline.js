@@ -106,7 +106,23 @@ export class BattleTimelineMixin {
             });
         }
 
+        const castAct = this.activeAction;
+        const isSkillSpotlight = Boolean(castAct && castAct.isSkillCast && castAct.actor && this.targetDimAlpha > 0.01);
+
         for (const u of this.units.values()) {
+            const shouldDimAlly = isSkillSpotlight
+                && u.currentHp > 0
+                && u.playerSide === castAct.actor.playerSide
+                && u !== castAct.actor;
+            const targetCastDim = shouldDimAlly ? 0.24 : 1;
+            const curCastDim = u.castDimAlpha ?? 1;
+            if (Math.abs(curCastDim - targetCastDim) > 0.004) {
+                const dimRate = targetCastDim < curCastDim ? 14 : 6.5;
+                u.castDimAlpha = curCastDim + (targetCastDim - curCastDim) * Math.min(1, dt * dimRate);
+            } else {
+                u.castDimAlpha = targetCastDim;
+            }
+
             if (u.hitFlash > 0) u.hitFlash = Math.max(0, u.hitFlash - dt * 4.2);
             if (u.shieldFlash > 0) u.shieldFlash = Math.max(0, u.shieldFlash - dt * 3.8);
             if (u.muzzleFlare > 0) u.muzzleFlare = Math.max(0, u.muzzleFlare - dt * 4.8);
@@ -257,6 +273,89 @@ export class BattleTimelineMixin {
             if (p.t >= 1 && prevT < 1) {
                 this._spawnBurst(p.toX, p.toY, p.color, p.big ? 14 : 8, p.style === 'star' ? 'star' : 'spark');
                 this.projectiles.splice(i, 1);
+            }
+        }
+        for (let i = this.boomerangHammers.length - 1; i >= 0; i--) {
+            const b = this.boomerangHammers[i];
+            b.elapsed += dt;
+            const u = clamp(b.elapsed / Math.max(0.10, b.dur), 0, 1);
+            // Smooth 2-stage boomerang loop: outbound sweep across enemy backline (u 0..0.52) -> return arc into catch center (0.52..1)
+            let bx, by;
+            if (u <= 0.52) {
+                const s = easeOutCubic(u / 0.52);
+                const ctrlX = (b.fromX + b.apexX) * 0.5;
+                const ctrlY = Math.min(b.fromY, b.apexY) - (b.arcH || 54);
+                const inv = 1 - s;
+                bx = inv * inv * b.fromX + 2 * inv * s * ctrlX + s * s * b.apexX;
+                by = inv * inv * b.fromY + 2 * inv * s * ctrlY + s * s * b.apexY;
+            } else {
+                const s = easeInOutQuad((u - 0.52) / 0.48);
+                const ctrlX = b.apexX + (b.dir || 1) * 28;
+                const ctrlY = Math.max(b.apexY, b.catchY) + (b.returnDip || 46);
+                const inv = 1 - s;
+                bx = inv * inv * b.apexX + 2 * inv * s * ctrlX + s * s * b.catchX;
+                by = inv * inv * b.apexY + 2 * inv * s * ctrlY + s * s * b.catchY;
+            }
+            b.x = bx;
+            b.y = by;
+            b.angle += dt * (b.spinSpeed || 24) * (b.dir || 1);
+            b.trail.push({ x: bx, y: by });
+            if (b.trail.length > 13) b.trail.shift();
+            if (Math.random() < dt * 28) {
+                this.particles.push({
+                    kind: 'spark',
+                    x: bx + (Math.random() - 0.5) * 18,
+                    y: by + (Math.random() - 0.5) * 18,
+                    vx: (Math.random() - 0.5) * 45,
+                    vy: (Math.random() - 0.5) * 45,
+                    life: 0.20,
+                    maxLife: 0.20,
+                    color: Math.random() < 0.55 ? '#fde047' : '#c084fc',
+                    size: 2.2 + Math.random() * 1.4
+                });
+            }
+            if (u >= 1) {
+                this.boomerangHammers.splice(i, 1);
+            }
+        }
+        if (this.groundArcs) {
+            for (let i = this.groundArcs.length - 1; i >= 0; i--) {
+                const a = this.groundArcs[i];
+                a.life -= dt;
+                a.regen -= dt;
+                if (a.life <= 0) { this.groundArcs.splice(i, 1); continue; }
+                if (!a.pts || a.regen <= 0) {
+                    a.regen = 0.045;
+                    const grow = clamp(1 - a.life / a.maxLife, 0, 1);
+                    const reach = a.startR + a.len * Math.min(1, 0.45 + grow * 1.4);
+                    const segs = 6;
+                    const pts = [];
+                    for (let s = 0; s <= segs; s++) {
+                        const f = s / segs;
+                        const r = a.startR + (reach - a.startR) * f;
+                        const jit = (s === 0 || s === segs) ? 0 : (Math.random() - 0.5) * 9;
+                        const px = a.x + Math.cos(a.ang) * r + Math.cos(a.ang + Math.PI / 2) * jit;
+                        const py = a.y + (Math.sin(a.ang) * r + Math.sin(a.ang + Math.PI / 2) * jit) * 0.38 - Math.random() * 3.5 * f;
+                        pts.push({ x: px, y: py });
+                    }
+                    a.pts = pts;
+                }
+            }
+        }
+        if (this.quakeRings) {
+            for (let i = this.quakeRings.length - 1; i >= 0; i--) {
+                const q = this.quakeRings[i];
+                if (q.delay > 0) { q.delay -= dt; continue; }
+                q.life -= dt;
+                if (q.life <= 0) this.quakeRings.splice(i, 1);
+            }
+        }
+        if (this.groundCracks) {
+            for (let i = this.groundCracks.length - 1; i >= 0; i--) {
+                const c = this.groundCracks[i];
+                c.age += dt;
+                if (c.age > 0) c.life -= dt;
+                if (c.life <= 0) this.groundCracks.splice(i, 1);
             }
         }
         for (let i = this.shockwaves.length - 1; i >= 0; i--) {
@@ -739,6 +838,12 @@ export class BattleTimelineMixin {
                 this._spawnAnimeSmokeAndDebris(target.baseX, target.baseY + 18, false);
                 this._spawnGroundDecal(target.baseX, target.baseY + 18, 26);
                 this.rings.push({ x: target.baseX, y: target.baseY + 12, color: '#67e8f9', maxR: 40, life: 0.30, maxLife: 0.30 });
+            } else if (profile.basicAnim === 'thor_hammer') {
+                this._spawnPaintedVfx('explosion', target.baseX, bodyY, atkEv.crit ? 108 : 92, 0, 0.34, flipVfx);
+                this._spawnThorGroundQuake(target.baseX - dir * 10, target.baseY + 18, atkEv.crit ? 0.62 : 0.48);
+                this._spawnAnimeSmokeAndDebris(target.baseX, target.baseY + 18, true);
+                this._spawnGroundDecal(target.baseX, target.baseY + 18, 30);
+                this._addCameraImpulse(0, 150);
             } else if (profile.basicAnim === 'hammer_smash') {
                 this._spawnPaintedVfx('explosion', target.baseX, bodyY, 100, 0, 0.36, flipVfx);
                 this._spawnAnimeSmokeAndDebris(target.baseX, target.baseY + 18, true);
@@ -919,8 +1024,8 @@ export class BattleTimelineMixin {
 
         if (profile.style === 'MELEE') {
             const is12f = this._is12FrameUnit(actor);
-            const isTohkaBasic = is12f && actor.templateCode === 'DIV_TOHKA';
-            const dur = isTohkaBasic ? 0.64 : (is12f ? 0.56 : (profile.basicAnim === 'flame_combo' ? 0.58 : 0.54));
+            const isSmoothMeleeBasic = is12f && (actor.templateCode === 'DIV_TOHKA' || actor.templateCode === 'DIV_THOR');
+            const dur = isSmoothMeleeBasic ? 0.64 : (is12f ? 0.56 : (profile.basicAnim === 'flame_combo' ? 0.58 : 0.54));
             const crouchX = actor.baseX - dir * 8;
             const strikeX = clamp(target.baseX - dir * 46, 42, this.logicalWidth - 42);
             const strikeY = target.baseY;
@@ -936,7 +1041,7 @@ export class BattleTimelineMixin {
                     }},
                     { at: 0.32, fired: false, fn: applyImpact }
                 ]
-                : [{ at: isTohkaBasic ? 0.27 : 0.26, fired: false, fn: applyImpact }];
+                : [{ at: isSmoothMeleeBasic ? 0.27 : 0.26, fired: false, fn: applyImpact }];
 
             this.activeAction = {
                 elapsed: 0,
@@ -945,7 +1050,7 @@ export class BattleTimelineMixin {
                 rawIndices: batch.indices,
                 triggers,
                 motionFn: (t, _prev, dt) => {
-                    if (isTohkaBasic) {
+                    if (isSmoothMeleeBasic) {
                         // Tohka Basic (8 stabilized frames):
                         // 0.00-0.07s crouch (#0->#1) -> 0.07-0.20s dash & raise sword (#1->#2) ->
                         // 0.20-0.34s exact cleave at strikeX (#2->#3->#4, exact #3 slash arc synced to t=0.27s!) ->
@@ -1300,13 +1405,13 @@ export class BattleTimelineMixin {
             }
             if (!target) continue;
 
-            if (ev.skillName === 'Hồi Sinh') {
+            if (['Hồi Sinh', 'Thần Hộ', 'Hộ Mệnh', 'Thánh Linh'].includes(ev.skillName)) {
                 this._spawnBurst(target.baseX, target.baseY - 10, '#f97316', 12, 'star');
                 this._spawnBurst(target.baseX, target.baseY - 16, '#fde047', 8, 'star');
                 this._spawnPaintedVfx('heal', target.baseX, target.baseY - 6, 92, 0, 0.42, false);
-                this._addFloatingText(target.baseX, target.baseY - 70, `🔥 HỒI SINH! +${this._fmtCompact(ev.amount)}`, '#fde047', 13);
+                this._addFloatingText(target.baseX, target.baseY - 70, `🔥 HỒI SINH [${ev.skillName}]! +${this._fmtCompact(ev.amount)}`, '#fde047', 13);
                 duration = Math.max(duration, 0.56);
-            } else if (ev.skillName === 'Hút Máu') {
+            } else if (['Hút Máu', 'Hấp Thu', 'Tham Lam', 'Tái Sinh'].includes(ev.skillName)) {
                 this._spawnPaintedVfx('heal', target.baseX, target.baseY - 6, 62, 0, 0.24, false);
                 this._addFloatingText(target.baseX, target.baseY - 62, `🩸 +${this._fmtCompact(ev.amount)} HP`, '#4ade80', 11);
                 duration = Math.min(duration, 0.26);
@@ -1317,9 +1422,9 @@ export class BattleTimelineMixin {
             } else if (ev.appliedStatus === 'ATK_UP') {
                 this._spawnBurst(target.baseX, target.baseY, '#facc15', 7, 'star');
                 this._addFloatingText(target.baseX, target.baseY - 62, `✨ +${ev.amount}% Công`, '#facc15', 11);
-            } else if (actor && target && actor.playerSide !== target.playerSide) {
+            } else if (actor && target && actor.playerSide !== target.playerSide && (ev.amount || 0) > 0) {
                 const dir = actor.playerSide ? 1 : -1;
-                const isReflect = ev.skillName === 'Phản Chấn';
+                const isReflect = ev.skillName === 'Phản Chấn' || ev.skillName === 'Phản Thương';
                 if (!isReflect && actor.currentHp > 0) {
                     actor.animState = 'ATTACK';
                     actor.sheetFrame = this._is12FrameUnit(actor) ? 6 : 1;

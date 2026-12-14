@@ -2,7 +2,7 @@
 // Các method trong class này được gắn vào BattleCanvasRenderer.prototype (xem cuối battle-canvas.js);
 // `this` luôn là instance BattleCanvasRenderer.
 
-import { drawSilkyIdle, drawSmoothInterpolatedPose } from '../idle-animator.js?v=hvbv123';
+import { drawSilkyIdle, drawSmoothInterpolatedPose } from '../idle-animator.js?v=hvbv145';
 import { BUFF_STATUS_SET, FACTION_ICONS, HERO_BODY_SCALE_OVERRIDES, SMOOTH_MOTION_HEROES, STATUS_ICONS, clamp, easeOutCubic, smoothstep } from './shared.js';
 
 export class BattleRenderUnitsMixin {
@@ -38,7 +38,7 @@ export class BattleRenderUnitsMixin {
         const footPad = vis.bottomPadRatio * drawH;
         const drawX = -drawW * (vis.anchorXRatio ?? 0.5);
 
-        const totalAlpha = u.alpha * (u.ghostAlpha ?? 1);
+        const totalAlpha = u.alpha * (u.ghostAlpha ?? 1) * (u.castDimAlpha ?? 1);
         if (totalAlpha <= 0.01) return;
 
         ctx.save();
@@ -73,7 +73,7 @@ export class BattleRenderUnitsMixin {
         ctx.stroke();
         ctx.restore();
 
-        if (u.isActiveActor && u.currentHp > 0) {
+        if (u.isActiveActor && u.currentHp > 0 && !u.hideCastRing) {
             this._drawGlow(ctx, ringX, ringY, 30, u.accentColor || '#38bdf8', 0.45);
             ctx.save();
             ctx.translate(ringX, ringY);
@@ -440,7 +440,7 @@ export class BattleRenderUnitsMixin {
         const cardW = u.boss ? 76 : 64;
         const cardH = u.boss ? 86 : 72;
 
-        const totalAlpha = u.alpha * (u.ghostAlpha ?? 1);
+        const totalAlpha = u.alpha * (u.ghostAlpha ?? 1) * (u.castDimAlpha ?? 1);
         if (totalAlpha <= 0.01) return;
 
         ctx.save();

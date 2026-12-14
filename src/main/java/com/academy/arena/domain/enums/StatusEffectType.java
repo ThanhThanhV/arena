@@ -20,7 +20,10 @@ public enum StatusEffectType {
     DEF_DOWN("Phá Giáp", "💔", false, false, false),
     ATK_DOWN("Giảm Công", "⬇️", false, false, false),
     SPD_DOWN("Giảm Tốc", "🐌", false, false, false),
-    HEAL_BLOCK("Cấm Hồi", "🚫", false, false, false);
+    HEAL_BLOCK("Cấm Hồi", "🚫", false, false, false),
+    // Thiên phú gốc: Khiêu Khích (buộc đánh vào người khiêu khích) / Giáng Trị (giảm % trị liệu nhận)
+    PROVOKED("Bị Khiêu Khích", "📢", false, true, false),
+    HEAL_REDUCE("Giảm Trị Liệu", "🥀", false, false, false);
 
     private final String displayName;
     private final String icon;

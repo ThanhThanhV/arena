@@ -1,7 +1,7 @@
 // Module app/heroes.js — Danh sách tướng, Đồ giám (codex), Thần Khí
 
 import { GameApi } from '../api.js?v=hvbv125';
-import { renderArtifactIcon } from '../item-icons.js?v=hvbv125';
+import { renderArtifactIcon } from '../item-icons.js?v=hvbv148';
 import { assetLoader, escapeHtml, fmtCompact, fmtNum, state } from './core.js';
 import { formatStarTierLabel, rarityStarLabel, renderTileStarsHtml } from './shell.js';
 import { renderCodexModal, renderHeroModal } from './hero-modal.js';

@@ -1,0 +1,445 @@
+// Module app/hvbv-sigil-ui.js — Giao diện Ấn Ký theo bản gốc HVBV (dùng gói UI cục bộ).
+// Danh sách Ấn Ký (UIMyHeroRune), Chọn Ấn Ký (UIEquipRuneSelect), Hợp Thành (UIEquip › Panel_runes), Đúc Lại (UIRuneRecast).
+// Cơ chế giữ nguyên game mình (Hợp Thành 3→1 chắc chắn thành công).
+
+import { GameApi } from '../api.js?v=hvbv125';
+import { renderItemIcon, renderSigilIcon, renderTalentIcon } from '../item-icons.js?v=hvbv148';
+import { hasHvbvUi, itemCell, mountItem, openHvbvScreen, qualityFrame, uiTex, wrapUi } from '../hvbv-ui.js?v=hvbv151';
+import { escapeHtml, findHero, fmtCompact, refreshState, showToast, state, withActionLock } from './core.js';
+
+export { hasHvbvUi };
+
+const ROMAN = ['', 'I', 'II', 'III', 'IV'];
+const SIGIL_QUALITY = { GREEN: 1, BLUE: 2, PURPLE: 3, RED: 5, GOLD: 6 };
+const TALENT_QUALITY = [0, 1, 3, 4, 5];
+// nhãn chỉ số Ấn Ký → icon thuộc tính gốc (TAB_Attribute.Icon)
+const ATTR_ICON = { 'HP': 2, 'Công': 3, 'Thủ': 4, 'Tốc Độ': 5, 'Bạo kích': 102, 'ST Bạo': 106, 'Miễn Thương': 111, 'CX Hiệu ứng': 108, 'Kháng H.Ứng': 109 };
+
+export function sigilQuality(grade) {
+    return SIGIL_QUALITY[grade] ?? 0;
+}
+
+function attrIcon(label) {
+    const id = ATTR_ICON[label];
+    return id ? uiTex(`icon_uiattribute_attribute_${id}.png`) : null;
+}
+
+function srcOf(html) {
+    const m = /src="([^"]+)"/.exec(html || '');
+    return m ? m[1] : null;
+}
+
+function sigilCell(sg, extra = {}) {
+    return itemCell({ iconHtml: renderSigilIcon(sg.sigilType, sg.grade, 100), quality: sigilQuality(sg.grade), ...extra });
+}
+
+function sigilSkills(src) {
+    const out = [];
+    if (src.skill1Code) out.push({ code: src.skill1Code, name: src.skill1Name, grade: src.skill1Grade, desc: src.skill1Desc });
+    if (src.skill2Code) out.push({ code: src.skill2Code, name: src.skill2Name, grade: src.skill2Grade, desc: src.skill2Desc });
+    return out;
+}
+
+// ------------------------------------------------------------------ ô Ấn Ký trên màn tướng
+/** HTML ô Ấn Ký kiểu gốc (khung phẩm + icon). Giữ class/data-* cũ để hero-modal gắn sự kiện như trước. */
+export function hvbvSigilSlotHtml(sl, unequippedCount) {
+    const frame = (q) => `background:url('${qualityFrame(q)}') center/100% 100% no-repeat;border:0;box-shadow:none;`;
+    if (!sl.unlocked) {
+        return `
+            <button type="button" class="hv-rune-tile locked modal-sigil-slot hvb-rune" data-sigilslot="${sl.slotIndex}" data-locked="1" data-reqstars="${sl.requiredStars}"
+                style="${frame(0)}position:relative" title="${escapeHtml(sl.slotLabel)} — Mở khóa ở ${sl.requiredStars}★">
+                <span style="position:absolute;inset:0;background:url('${uiTex('common_38.png')}') center/100% 100%;display:grid;place-items:center">
+                    <i style="width:38%;height:38%;background:url('${uiTex('common_194.png')}') center/contain no-repeat"></i></span>
+                <span style="position:absolute;left:0;right:0;bottom:-15px;font:11px 'HVBV-UTM',sans-serif;color:#fff;text-shadow:0 1px 2px #000;white-space:nowrap">${sl.requiredStars}★</span>
+            </button>`;
+    }
+    if (sl.equipped && sl.sigil) {
+        const sg = sl.sigil;
+        return `
+            <button type="button" class="hv-rune-tile equipped modal-sigil-slot hvb-rune" data-sigilslot="${sl.slotIndex}" data-sigilid="${sg.id}"
+                style="${frame(sigilQuality(sg.grade))}position:relative" title="${escapeHtml(sg.typeName)} (${escapeHtml(sg.gradeName)}) • ${escapeHtml(sg.statSummary)}">
+                <span style="position:absolute;inset:6%;display:grid;place-items:center">${renderSigilIcon(sg.sigilType, sg.grade, 40)}</span>
+            </button>`;
+    }
+    return `
+        <button type="button" class="hv-rune-tile empty modal-sigil-slot hvb-rune" data-sigilslot="${sl.slotIndex}"
+            style="${frame(0)}position:relative" title="${escapeHtml(sl.slotLabel)} — Chạm để mặc Ấn Ký">
+            <span style="position:absolute;inset:10%;background:url('${uiTex('common_5.png')}') center/100% 100% no-repeat"></span>
+            ${unequippedCount > 0 ? '<span class="notif-dot"></span>' : ''}
+        </button>`;
+}
+
+// ------------------------------------------------------------------ Danh sách Ấn Ký (UIMyHeroRune)
+function fillRuneRow(row, sg) {
+    mountItem(row.el('Panel_rune_item'), sigilCell(sg));
+    // thuộc tính: ListView_att (2 cột) — nhân bản panel_att
+    const attList = row.el('ListView_att');
+    const tpl = row.el('panel_att');
+    attList.innerHTML = '';
+    (sg.statLines || []).forEach(st => {
+        const a = tpl.cloneNode(true);
+        a.classList.remove('hvu-hide');
+        a.style.left = ''; a.style.bottom = '';
+        const ic = a.querySelector('[data-n="Image_attribute"]');
+        const url = attrIcon(st.label);
+        if (ic && url) ic.style.backgroundImage = `url('${url}')`;
+        const tx = a.querySelector('[data-n="Text_attribute"]');
+        if (tx) tx.textContent = `${st.label}: ${st.value}`;
+        attList.appendChild(a);
+    });
+    tpl.classList.add('hvu-hide');
+    // kỹ năng: ListView_rune_skill — "【Tên II】"
+    const skList = row.el('ListView_rune_skill');
+    skList.innerHTML = '';
+    sigilSkills(sg).forEach(sk => {
+        const t = document.createElement('div');
+        t.className = 'hvu hvu-text';
+        t.style.cssText = 'position:relative;height:30px;font-size:22px;color:#ffe08a;text-shadow:-1px 0 #4a2a00,1px 0 #4a2a00,0 -1px #4a2a00,0 1px #4a2a00;align-items:center;margin-right:10px';
+        t.textContent = `【${sk.name} ${ROMAN[sk.grade] || ''}】`;
+        t.title = sk.desc || '';
+        skList.appendChild(t);
+    });
+    skList.style.flexWrap = 'nowrap';
+}
+
+/** Ô Ấn Ký trên tướng: chọn Ấn Ký trong túi để mặc (ô đang mặc hiện ở đầu với nút Tháo). */
+export async function openHvbvRuneList(hero, slotIndex, opts = {}) {
+    const ui = await openHvbvScreen('UIMyHeroRune');
+    ui.text('Text_describe', 'Mặc Ấn Ký giúp tướng nhận được kỹ năng bị động mà Ấn Ký mang theo');
+    ui.text('Text_more', 'Lấy Thêm');
+    ui.click('Button_more', () => { ui.close(); if (typeof opts.onGetMore === 'function') opts.onGetMore(); });
+
+    const draw = () => {
+        const h = findHero(hero.id) || hero;
+        const slot = (h.sigils || []).find(s => s.slotIndex === slotIndex);
+        const list = ui.el('ListView_rune');
+        list.innerHTML = '';
+        list.style.flexDirection = 'column';
+        list.style.flexWrap = 'nowrap';
+        if (slot && slot.equipped && slot.sigil) {
+            const top = ui.clone('Panel_top_rune');
+            fillRuneRow(top, slot.sigil);
+            top.text('Text_choose', 'Tháo');
+            top.root.querySelector('[data-n="Image_71"]').style.filter = 'hue-rotate(-20deg) saturate(1.4)';
+            top.click('Button_choose', () => withActionLock(async () => {
+                try {
+                    await GameApi.unequipSigil(h.id, slotIndex);
+                    showToast(`Đã tháo [${slot.sigil.typeName}] trả về Túi Đồ!`);
+                    await refreshState();
+                    draw();
+                } catch (e) { showToast(e.message, true); }
+            }));
+            top.click(top.el('Panel_rune_item'), () => { if (typeof opts.onOpenDetail === 'function') { ui.close(); opts.onOpenDetail(slot.sigil.id); } });
+            list.appendChild(top.root);
+        }
+        const bag = (state.data?.sigils || []).filter(sg => !sg.equippedHeroId)
+            .sort((a, b) => (b.gradeTier - a.gradeTier) || (a.id - b.id));
+        bag.forEach(sg => {
+            const row = ui.clone('Panel_rune');
+            fillRuneRow(row, sg);
+            row.text('Text_choose', 'Chọn');
+            row.click('Button_choose', () => withActionLock(async () => {
+                try {
+                    await GameApi.equipSigil(h.id, slotIndex, sg.id);
+                    ui.close();
+                    showToast(`Đã mặc [${sg.typeName} - ${sg.gradeName}] cho ${h.name}!`);
+                    await refreshState();
+                } catch (e) { showToast(e.message, true); }
+            }));
+            list.appendChild(row.root);
+        });
+        if (!bag.length && !(slot && slot.equipped)) {
+            const empty = document.createElement('div');
+            empty.className = 'hvu hvu-text';
+            empty.style.cssText = 'position:relative;width:616px;height:120px;justify-content:center;align-items:center;font-size:26px;color:#7a6a55';
+            empty.textContent = 'Túi chưa có Ấn Ký — bấm "Lấy Thêm"';
+            list.appendChild(empty);
+        }
+    };
+    draw();
+    return ui;
+}
+
+// ------------------------------------------------------------------ Chọn Ấn Ký (UIEquipRuneSelect) — chọn tối đa 3 cùng loại cùng phẩm
+export async function openHvbvRuneSelect(preselectedIds, onConfirm) {
+    const ui = await openHvbvScreen('UIEquipRuneSelect');
+    const MAX = 3;
+    ui.text('Text_get', 'Xác Nhận');
+    ui.text('Text_no_list_des', 'Tạm thời không có Ấn Ký có thể hợp thành');
+    const all = (state.data?.sigils || []).filter(sg => !sg.equippedHeroId && sg.grade !== 'GOLD')
+        .sort((a, b) => (a.gradeTier - b.gradeTier) || String(a.sigilType).localeCompare(String(b.sigilType)) || (a.id - b.id));
+    const selected = new Set((preselectedIds || []).filter(id => all.some(s => s.id === id)));
+    ui.show('Image_no_list', all.length === 0);
+
+    const draw = () => {
+        ui.text('Text_47', `(Đã chọn: ${selected.size}/${MAX})`);
+        const list = ui.el('ListView_goods');
+        list.innerHTML = '';
+        all.forEach(sg => {
+            const cell = ui.clone('Panel_item_rune');
+            mountItem(cell.el('Panel_item'), sigilCell(sg));
+            const on = selected.has(sg.id);
+            cell.show('CheckBox_rune', on);
+            cell.el('Panel_item').style.zIndex = '1';
+            cell.el('Image_select_rune_bg').style.zIndex = '2';
+            cell.root.title = `${sg.typeName} (${sg.gradeName}) • ${sg.statSummary}`;
+            cell.click(cell.root, () => {
+                if (selected.has(sg.id)) { selected.delete(sg.id); draw(); return; }
+                const first = all.find(s => selected.has(s.id));
+                if (first && (first.sigilType !== sg.sigilType || first.grade !== sg.grade)) {
+                    showToast('Chỉ chọn được Ấn Ký cùng loại, cùng phẩm chất!', true);
+                    return;
+                }
+                if (selected.size >= MAX) { showToast(`Tối đa ${MAX} Ấn Ký!`, true); return; }
+                selected.add(sg.id);
+                draw();
+            });
+            list.appendChild(cell.root);
+        });
+    };
+    ui.click('Button_get', () => {
+        const ids = all.filter(s => selected.has(s.id)).map(s => s.id);
+        ui.close();
+        if (typeof onConfirm === 'function') onConfirm(ids);
+    });
+    draw();
+    return ui;
+}
+
+// ------------------------------------------------------------------ Hợp Thành Ấn Ký (UIEquip › Panel_runes)
+// Dùng 3 ô đối xứng của ngũ giác gốc: trái (2), trên (3), phải (4). Ô 1, 5 ẩn vì game mình hợp 3→1.
+const COMPOSE_SLOTS = [3, 2, 4];
+
+export async function openHvbvRuneCompose(initialSigilId = null) {
+    const screen = await openHvbvScreen('UIEquip', { touchClose: false });
+    ['Panel_equip', 'Panel_treasure', 'Panel_two', 'Panel_three', 'Image_equip_bg_1'].forEach(n => screen.hide(n));
+    screen.show('Panel_runes');
+    screen.click('Button_back', () => screen.close());
+    // UIEquip có phần tử trùng tên ở tab Trang bị (Button_compose, Text_compose...) → chỉ tìm trong Panel_runes
+    const ui = Object.assign(wrapUi(screen.el('Panel_runes')), { close: screen.close });
+    ['Panel_rune_1', 'Panel_rune_5', 'Image_3_4', 'Image_3_0', 'Text_auto', 'Button_rune_add', 'Button_rune_minus',
+        'Image_rune_compos_bg', 'Text_rune_compos_num', 'Panel_melting_effect_cut', 'Button_melting', 'Button_go_rune',
+        'Button_skill_show'].forEach(n => ui.hide(n));
+    ui.text('Text_tips_show', 'Ấn Ký cùng loại cấp thấp có thể hợp thành Ấn Ký cấp cao');
+    ui.text('Text_compose', 'Thêm Nhanh');
+    ui.text('Text_oneclick', 'Hợp Thành');
+    ui.text('Text_success_des', 'Tiêu hao');
+    ui.click('Button_account', () => showToast('Đặt 3 Ấn Ký cùng loại, cùng phẩm chất → nhận 1 Ấn Ký phẩm cao hơn (giữ kỹ năng 1, có thể mở thêm kỹ năng 2). Tỉ lệ thành công 100%.'));
+
+    let selIds = [];
+    const bag = () => (state.data?.sigils || []).filter(sg => !sg.equippedHeroId);
+    const autoFill = (targetId) => {
+        const t = bag().find(s => s.id === targetId);
+        if (!t) return [];
+        const same = bag().filter(s => s.id !== t.id && s.sigilType === t.sigilType && s.grade === t.grade).slice(0, 2);
+        return [t.id, ...same.map(s => s.id)];
+    };
+    if (initialSigilId) selIds = autoFill(initialSigilId);
+
+    const draw = () => {
+        const p = state.data?.profile || { gold: 0 };
+        const sigs = selIds.map(id => bag().find(s => s.id === id)).filter(Boolean);
+        selIds = sigs.map(s => s.id);
+        COMPOSE_SLOTS.forEach((slotNo, i) => {
+            const panel = ui.el(`Panel_rune_${slotNo}`);
+            const holder = panel.querySelector('[data-n="Panel_rune_item"]');
+            const add = panel.querySelector('[data-n="Button_add"]');
+            const sg = sigs[i];
+            holder.innerHTML = '';
+            if (sg) {
+                holder.appendChild(sigilCell(sg, { size: 96 }));
+                add.classList.add('hvu-hide');
+            } else {
+                add.classList.remove('hvu-hide');
+            }
+            panel.style.cursor = 'pointer';
+            panel.onclick = (ev) => { ev.stopPropagation(); openHvbvRuneSelect(selIds, (ids) => { selIds = ids; draw(); }); };
+        });
+        const high = ui.el('Panel_rune_high');
+        high.innerHTML = '';
+        const ready = sigs.length === 3 && sigs[0].nextGradeName;
+        ui.show('Text_need_num', !ready);
+        ui.show('Panel_success', Boolean(ready));
+        if (!sigs.length) ui.text('Text_need_num', 'Cần 3 Ấn Ký giống nhau');
+        else if (!sigs[0].nextGradeName) ui.text('Text_need_num', 'Ấn Ký đã đạt phẩm tối đa');
+        else ui.text('Text_need_num', `Cần 3 Ấn Ký giống nhau (${sigs.length}/3)`);
+        if (ready) {
+            const t = sigs[0];
+            const nextGrade = { GREEN: 'BLUE', BLUE: 'PURPLE', PURPLE: 'RED', RED: 'GOLD' }[t.grade];
+            mountItem(high, itemCell({ iconHtml: renderSigilIcon(t.sigilType, nextGrade, 100), quality: sigilQuality(nextGrade) }));
+            ui.text('Text_success', 'Tỉ lệ thành công 100%');
+            const cost = ui.text('Text_success_cost_num', fmtCompact(t.synthesizeGoldCost));
+            if (cost) cost.style.color = p.gold >= t.synthesizeGoldCost ? '' : '#ff3b3b';
+            const ic = ui.el('Image_success_cost_num');
+            const goldSrc = srcOf(renderItemIcon('GOLD_POUCH', 40));
+            if (ic && goldSrc) ic.style.backgroundImage = `url('${goldSrc}')`;
+        }
+        ui.enable('Button_oneclick', Boolean(ready));
+    };
+
+    ui.click('Button_compose', () => {
+        // Thêm nhanh: nhóm cùng loại + cùng phẩm đủ 3 cái, ưu tiên phẩm thấp
+        const groups = new Map();
+        bag().filter(s => s.nextGradeName).forEach(s => {
+            const k = `${s.sigilType}|${s.grade}`;
+            if (!groups.has(k)) groups.set(k, []);
+            groups.get(k).push(s);
+        });
+        const ok = [...groups.values()].filter(g => g.length >= 3).sort((a, b) => a[0].gradeTier - b[0].gradeTier)[0];
+        if (!ok) { showToast('Không có đủ 3 Ấn Ký cùng loại, cùng phẩm chất để hợp thành.', true); return; }
+        selIds = ok.slice(0, 3).map(s => s.id);
+        draw();
+    });
+    ui.click('Button_oneclick', () => {
+        if (selIds.length < 3) { showToast('Cần 3 Ấn Ký cùng loại, cùng phẩm chất!', true); return; }
+        withActionLock(async () => {
+            try {
+                const res = await GameApi.synthesizeSigil(selIds[0]);
+                showToast(res.message);
+                await refreshState();
+                selIds = res.sigil ? autoFill(res.sigil.id) : [];
+                draw();
+            } catch (e) { showToast(e.message, true); }
+        });
+    });
+    draw();
+    return screen;
+}
+
+// ------------------------------------------------------------------ Đúc Lại Ấn Ký (UIRuneRecast)
+export async function openHvbvRuneRecast(sigilId) {
+    const ui = await openHvbvScreen('UIRuneRecast');
+    let lucky = false;
+    ui.text('Text_before_word', 'Trước khi đúc');
+    ui.text('Text_after_word', 'Sau khi đúc');
+    ui.all('Text_title_base').forEach(e => { e.textContent = 'Thuộc tính cơ bản'; });
+    ui.text('Text_title_skill', 'Kỹ năng Ấn Ký');
+    ui.text('Text_title_skill_after', 'Kỹ năng Ấn Ký');
+    ui.text('Text_save', 'Lưu');
+    ui.text('Text_recast_start', 'Đúc Lại');
+    ui.text('Text_luck_des', 'Đúc Lại May Mắn');
+    ui.hide('Text_rare_go');
+    ui.hide('Text_rare_up_go');
+    ['Button_up', 'Button_recast', 'Panel_recast_cost_2'].forEach(n => ui.hide(n));
+    ui.click('Button_tips', () => showToast('Đúc Lại đổi ngẫu nhiên loại, thuộc tính và kỹ năng của Ấn Ký. Kết quả chờ ở cột "Sau khi đúc" — bấm Lưu để áp dụng.'));
+    ui.click('Button_luck_des', () => showToast('Đúc Lại May Mắn: tốn ×2 nhưng tăng tỉ lệ kỹ năng cấp cao và +2 bảo hiểm mỗi lần.'));
+    const recastBtn = ui.el('Button_recast_start');
+    const recastLeft = recastBtn.style.left;
+    const upLeft = ui.el('Button_up').style.left;
+
+    const fillBase = (listName, lines) => {
+        const l = ui.el(listName);
+        l.innerHTML = '';
+        (lines || []).forEach(st => {
+            const row = ui.clone('Panel_base');
+            const url = attrIcon(st.label);
+            if (url) row.img('Image_base_type', url);
+            row.text('Text_base_type', `${st.label}: ${st.value}`);
+            l.appendChild(row.root);
+        });
+    };
+    const fillSkills = (listName, skills) => {
+        const l = ui.el(listName);
+        l.innerHTML = '';
+        l.style.flexDirection = 'column';
+        l.style.flexWrap = 'nowrap';
+        skills.forEach(sk => {
+            const row = ui.clone('Panel_skill');
+            row.img('Image_skill_icon_bg', qualityFrame(TALENT_QUALITY[sk.grade] || 0));
+            const ic = srcOf(renderTalentIcon(sk.code, sk.grade, 68, 'skill'));
+            if (ic) row.img('Image_skill_icon', ic);
+            const nm = row.text('Text_skill_name', `${sk.name} ${ROMAN[sk.grade] || ''}`);
+            if (nm) nm.style.color = ['#fff', '#4ade80', '#c084fc', '#fb923c', '#f87171'][sk.grade] || '#fff';
+            const dl = row.el('ListView_text');
+            const d = row.el('Text_skill_att_des');
+            if (d && dl) {
+                d.textContent = sk.desc || '';
+                d.style.position = 'relative'; d.style.left = '0'; d.style.bottom = 'auto';
+                d.style.height = 'auto'; d.style.width = '192px'; d.style.fontSize = '18px'; d.style.whiteSpace = 'normal';
+                d.style.color = '#6b4f2c';
+            }
+            l.appendChild(row.root);
+        });
+    };
+
+    const draw = () => {
+        const sg = (state.data?.sigils || []).find(s => s.id === sigilId);
+        if (!sg) { ui.close(); return; }
+        const p = state.data?.profile || { gold: 0, sigilShards: 0 };
+        mountItem(ui.el('Panel_rune_item'), sigilCell(sg));
+        ui.text('Text_rune_name', `${sg.typeName} (${sg.gradeName})`);
+        fillBase('ListView_rune_base_before', sg.statLines);
+        fillSkills('ListView_rune_skill_before', sigilSkills(sg));
+
+        const pend = sg.pendingReforge;
+        if (pend) {
+            fillBase('ListView_rune_base_after', pend.statLines);
+            fillSkills('ListView_rune_skill_after', sigilSkills(pend));
+        } else {
+            const bl = ui.el('ListView_rune_base_after');
+            bl.innerHTML = '';
+            (sg.statLines || []).forEach(() => {
+                const r = ui.clone('Panel_random_base');
+                r.text('Text_random_base_des', 'Thuộc tính ngẫu nhiên');
+                bl.appendChild(r.root);
+            });
+            const sl = ui.el('ListView_rune_skill_after');
+            sl.innerHTML = '';
+            sl.style.flexDirection = 'column';
+            sl.style.flexWrap = 'nowrap';
+            sigilSkills(sg).forEach(() => {
+                const r = ui.clone('Panel_random_skill');
+                r.text('Text_random_skill_des', 'Kỹ năng ngẫu nhiên');
+                sl.appendChild(r.root);
+            });
+        }
+
+        // chi phí: Mảnh Ấn Ký + Vàng (×2 khi May Mắn)
+        const mult = lucky ? 2 : 1;
+        const shardNeed = (sg.reforgeShardCost || 0) * mult;
+        const goldNeed = (sg.reforgeGoldCost || 0) * mult;
+        const shardSrc = srcOf(renderItemIcon('SIGIL_SHARD', 60));
+        const goldSrc = srcOf(renderItemIcon('GOLD_POUCH', 60));
+        if (shardSrc) ui.img('Image_coin_icon_1', shardSrc);
+        if (goldSrc) ui.img('Image_coin_icon_2', goldSrc);
+        const t1 = ui.text('Text_coin_num_1', `${fmtCompact(p.sigilShards || 0)}/${fmtCompact(shardNeed)}`);
+        const t2 = ui.text('Text_coin_num_2', `${fmtCompact(p.gold || 0)}/${fmtCompact(goldNeed)}`);
+        if (t1) t1.style.color = (p.sigilShards || 0) >= shardNeed ? '' : '#ff3b3b';
+        if (t2) t2.style.color = (p.gold || 0) >= goldNeed ? '' : '#ff3b3b';
+
+        // bảo hiểm kỹ năng hiếm
+        const pity = sg.reforgePity || 0;
+        const pityMax = sg.reforgePityMax || 25;
+        ui.bar('LoadingBar_luck', (100 * pity) / pityMax);
+        ui.text('Text_luck_num', `${pity}/${pityMax}`);
+        ui.show('Panel_rare', !lucky);
+        ui.show('Panel_rare_up', lucky);
+        ui.text('Text_rare_des', `Đúc lại thêm ${Math.max(0, pityMax - pity)} lần chắc chắn ra kỹ năng hiếm`);
+        ui.text('Text_rare_up_des', `Kỹ năng mạnh & hiếm tăng — đúc thêm ${Math.max(0, pityMax - pity)} lần chắc chắn ra kỹ năng hiếm`);
+        ui.check('CheckBox_luck', lucky);
+
+        // nút: có kết quả chờ → Lưu + Đúc Lại (sang trái); chưa có → Đúc Lại ở giữa
+        ui.show('Button_save', Boolean(pend));
+        recastBtn.style.left = pend ? upLeft : recastLeft;
+    };
+
+    ui.click('CheckBox_luck', () => { lucky = !lucky; draw(); });
+    ui.click(recastBtn, () => withActionLock(async () => {
+        try {
+            const res = await GameApi.reforgeSigil(sigilId, lucky);
+            if (res && res.message) showToast(res.message);
+            await refreshState();
+            draw();
+        } catch (e) { showToast(e.message, true); }
+    }));
+    ui.click('Button_save', () => withActionLock(async () => {
+        try {
+            const res = await GameApi.saveSigilReforge(sigilId);
+            showToast(res.message);
+            await refreshState();
+            draw();
+        } catch (e) { showToast(e.message, true); }
+    }));
+    draw();
+    return ui;
+}

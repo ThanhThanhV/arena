@@ -1,7 +1,7 @@
 // Module app/duel-disk.js — Hệ thống Duel Disk (Đĩa Đấu) và các modal của nó
 
 import { GameApi } from '../api.js?v=hvbv125';
-import { renderDuelMonsterIcon } from '../item-icons.js?v=hvbv125';
+import { renderDuelMonsterIcon } from '../item-icons.js?v=hvbv148';
 import { escapeHtml, fmtCompact, fmtNum, refreshState, showToast, state, withActionLock } from './core.js';
 import { closeItemSelectModal } from './pickers.js';
 

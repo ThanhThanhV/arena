@@ -15,6 +15,9 @@ public record HeroCodexEntryDto(
         HeroRole role,
         String roleName,
         String roleIcon,
+        // Loại sát thương theo bản gốc: "PHYSICAL" (Vật Công) / "MAGIC" (Pháp Công)
+        String damageType,
+        String damageTypeName,
         Rarity rarity,
         String rarityColor,
         int baseStars,

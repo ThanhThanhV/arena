@@ -640,65 +640,45 @@ public class StatCalculatorService {
         }
 
         // 2. Merged passive skills from Talents + Sigils (highest grade wins per TalentCode)
+        // Chỉ cộng các chỉ số vô điều kiện. Thiên phú phụ thuộc loại sát thương / tình huống
+        // (Hấp Thu, Tham Lam, Thần Lực/Ma Lực %ST, Thiết Giáp, Ma Miễn...) tính trong CombatUnit / CombatEngine.
+        double spdMult = 1.0;
         for (Map.Entry<TalentCode, Integer> entry : bestByCode.entrySet()) {
             TalentCode code = entry.getKey();
             int grade = entry.getValue();
+            double p = code.getPrimaryValue(grade);
             switch (code) {
-                case DIVINE_BODY -> hpMult += code.getPrimaryValue(grade);
-                case SWIFT_WIND -> spdFlat += (int) Math.round(code.getPrimaryValue(grade));
-                case FURY_CRIT -> critFlat += code.getPrimaryValue(grade);
-                case BRUTAL_CRIT -> {
-                    critDamage = Math.min(3.40, critDamage + code.getPrimaryValue(grade));
-                    extraPower += gradePowerBonus(grade);
+                case SWIFT_WIND -> {
+                    spdMult += p;
+                    spdFlat += (int) Math.round(code.getSecondaryValue(grade));
                 }
-                case ARMOR_PIERCE -> {
-                    armorPierce = Math.min(0.75, armorPierce + code.getPrimaryValue(grade));
-                    extraPower += gradePowerBonus(grade);
+                case SLUGGISH -> {
+                    hpMult += p;
+                    spdMult -= code.getSecondaryValue(grade);
                 }
-                case DAMAGE_AMP -> {
-                    damageBonus = Math.min(0.90, damageBonus + code.getPrimaryValue(grade));
-                    extraPower += gradePowerBonus(grade);
+                case TENACITY -> hpMult += p;
+                case FURY_CRIT -> critFlat += p;
+                case BRUTAL_CRIT -> critDamage = Math.min(3.40, critDamage + p);
+                case ARMOR_PIERCE -> armorPierce = Math.min(0.75, armorPierce + p);
+                case EAGLE_EYE -> accuracy = Math.min(1.80, accuracy + p);
+                case CRIT_WARD -> critResist = Math.min(0.60, critResist + p);
+                case PHANTOM_STEP -> dodge = Math.min(0.40, dodge + p);
+                case IRON_WILL -> effectResist = Math.min(0.85, effectResist + p);
+                case CONTROL_HIT -> effectHit = Math.min(0.95, effectHit + p);
+                case SACRED_MEND -> healBonus = Math.min(1.00, healBonus + p);
+                case DIVINE_PARDON -> atkMult += p;
+                case SOUL_BANISH -> atkMult += code.getSecondaryValue(grade);
+                case DAMAGE_AMP, ARCANE_POWER -> atkFlat += Math.round(code.getSecondaryValue(grade));
+                default -> {
                 }
-                case EAGLE_EYE -> {
-                    accuracy = Math.min(1.80, accuracy + code.getPrimaryValue(grade));
-                    extraPower += gradePowerBonus(grade);
-                }
-                case CRIT_WARD -> {
-                    critResist = Math.min(0.60, critResist + code.getPrimaryValue(grade));
-                    extraPower += gradePowerBonus(grade);
-                }
-                case PHANTOM_STEP -> {
-                    dodge = Math.min(0.40, dodge + code.getPrimaryValue(grade));
-                    extraPower += gradePowerBonus(grade);
-                }
-                case IRON_WALL -> {
-                    damageReduction = Math.min(0.60, damageReduction + code.getPrimaryValue(grade));
-                    extraPower += gradePowerBonus(grade);
-                }
-                case IRON_WILL -> {
-                    effectResist = Math.min(0.85, effectResist + code.getPrimaryValue(grade));
-                    extraPower += gradePowerBonus(grade);
-                }
-                case SOUL_FOCUS -> {
-                    effectHit = Math.min(0.95, effectHit + code.getPrimaryValue(grade));
-                    extraPower += gradePowerBonus(grade);
-                }
-                case LIFE_STEAL -> {
-                    lifeSteal = Math.min(0.60, lifeSteal + code.getPrimaryValue(grade));
-                    extraPower += gradePowerBonus(grade);
-                }
-                case SACRED_MEND -> {
-                    healBonus = Math.min(1.00, healBonus + code.getPrimaryValue(grade));
-                    extraPower += gradePowerBonus(grade);
-                }
-                default -> extraPower += gradePowerBonus(grade);
             }
+            extraPower += gradePowerBonus(grade);
         }
 
         long hp = Math.min(MAX_SAFE_STAT, Math.max(1L, Math.round(stats.hp() * hpMult) + hpFlat));
         long atk = Math.min(MAX_SAFE_STAT, Math.max(1L, Math.round(stats.atk() * atkMult) + atkFlat));
         long def = Math.min(MAX_SAFE_STAT, Math.max(0L, Math.round(stats.def() * defMult)));
-        int spd = stats.spd() + spdFlat;
+        int spd = (int) Math.max(1L, Math.round(stats.spd() * Math.max(0.3, spdMult)) + spdFlat);
         double crit = Math.min(0.95, stats.critRate() + critFlat);
         long power = Math.min(MAX_SAFE_STAT, computeCombatPower(hp, atk, def, spd, crit) + extraPower);
         return new HeroStatsDto(

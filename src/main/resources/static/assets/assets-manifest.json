@@ -16,7 +16,8 @@
     "div_solarion": "/assets/heroes/div_solarion.jpg?v=hd1024",
     "div_aurora": "/assets/heroes/div_aurora.jpg?v=hd1024",
     "div_tohka": "/assets/heroes/div_tohka.jpg?v=hd1024",
-    "div_gilgamesh": "/assets/heroes/div_gilgamesh.jpg?v=hd1024_gil2"
+    "div_gilgamesh": "/assets/heroes/div_gilgamesh.jpg?v=hd1024_gil2",
+    "div_thor": "/assets/heroes/div_thor.jpg?v=thor3"
   },
   "avatars": {
     "sci_kael": "/assets/avatars/sci_kael.jpg?v=ava2",
@@ -35,7 +36,8 @@
     "div_solarion": "/assets/avatars/div_solarion.jpg?v=ava2",
     "div_aurora": "/assets/avatars/div_aurora.jpg?v=ava2",
     "div_tohka": "/assets/avatars/div_tohka.jpg?v=ava2",
-    "div_gilgamesh": "/assets/avatars/div_gilgamesh.jpg?v=ava2"
+    "div_gilgamesh": "/assets/avatars/div_gilgamesh.jpg?v=ava2",
+    "div_thor": "/assets/avatars/div_thor.jpg?v=thor3"
   },
   "sprites": {
     "sci_kael": "/assets/sprites/sci_kael.png",
@@ -54,7 +56,8 @@
     "div_solarion": "/assets/sprites/div_solarion.png",
     "div_aurora": "/assets/sprites/div_aurora.png",
     "div_tohka": "/assets/sprites/div_tohka.png",
-    "div_gilgamesh": "/assets/sprites/div_gilgamesh.png?v=crossed3"
+    "div_gilgamesh": "/assets/sprites/div_gilgamesh.png?v=crossed3",
+    "div_thor": "/assets/sprites/div_thor.png?v=thor3"
   },
   "spriteSheets": {
     "sci_kael": "/assets/sprites/sci_kael_sheet.png?v=12f",
@@ -73,13 +76,14 @@
     "div_solarion": "/assets/sprites/div_solarion_sheet.png?v=12f",
     "div_aurora": "/assets/sprites/div_aurora_sheet.png?v=12f",
     "div_tohka": "/assets/sprites/div_tohka_sheet.png?v=12f",
-    "div_gilgamesh": "/assets/sprites/div_gilgamesh_sheet.png?v=12f_crossed3"
+    "div_gilgamesh": "/assets/sprites/div_gilgamesh_sheet.png?v=12f_crossed3",
+    "div_thor": "/assets/sprites/div_thor_sheet.png?v=thor3"
   },
   "idleSheets": {
     "sci_kael": "/assets/sprites/sci_kael_idle.png?v=6f_stab4",
     "sci_aegis": "/assets/sprites/sci_aegis_idle.png?v=6f_stab4",
     "sci_nova": "/assets/sprites/sci_nova_idle.png?v=6f_stab4",
-    "mag_lyra": "/assets/sprites/mag_lyra_idle.png?v=6f_stab4",
+    "mag_lyra": "/assets/sprites/mag_lyra_idle_20f.png?v=aa2",
     "mag_orion": "/assets/sprites/mag_orion_idle.png?v=6f_stab4",
     "mag_sylvie": "/assets/sprites/mag_sylvie_idle.png?v=6f_stab4",
     "cmb_rengo": "/assets/sprites/cmb_rengo_idle.png?v=6f_stab4",
@@ -92,7 +96,8 @@
     "div_solarion": "/assets/sprites/div_solarion_idle.png?v=6f_stab4",
     "div_aurora": "/assets/sprites/div_aurora_idle.png?v=6f_stab4",
     "div_tohka": "/assets/sprites/div_tohka_idle_20f.png?v=hd1",
-    "div_gilgamesh": "/assets/sprites/div_gilgamesh_idle_20f.png?v=hd1"
+    "div_gilgamesh": "/assets/sprites/div_gilgamesh_idle_20f.png?v=hd1",
+    "div_thor": "/assets/sprites/div_thor_idle.png?v=thor3"
   },
   "actionSheets": {
     "div_gilgamesh": {
@@ -106,17 +111,25 @@
       "basic": "/assets/sprites/div_tohka_basic_8f.png?v=hd2",
       "kn1": "/assets/sprites/div_tohka_kn1_24f.png?v=hd2",
       "kn3": "/assets/sprites/div_tohka_kn3_24f.png?v=hd2"
+    },
+    "div_thor": {
+      "idle": "/assets/sprites/div_thor_idle.png?v=thor3",
+      "basic": "/assets/sprites/div_thor_basic_8f.png?v=thor3",
+      "kn1": "/assets/sprites/div_thor_kn1_24f.png?v=thor3",
+      "kn3": "/assets/sprites/div_thor_kn3_24f.png?v=thor3"
     }
   },
   "vfx": {
     "slash": "/assets/vfx/vfx_slash_anime.png",
     "explosion": "/assets/vfx/vfx_explosion_anime.png",
     "magic": "/assets/vfx/vfx_magic_nova.png",
-    "heal": "/assets/vfx/vfx_heal_bloom.png"
+    "heal": "/assets/vfx/vfx_heal_bloom.png",
+    "thor_mjolnir": "/assets/vfx/div_thor_mjolnir.png?v=thor3"
   },
   "skillCutins": {
     "div_gilgamesh": "/assets/vfx/div_gilgamesh_kn3_cutin.png?v=cutin2",
-    "div_tohka": "/assets/vfx/div_tohka_kn3_cutin.png?v=cutin2"
+    "div_tohka": "/assets/vfx/div_tohka_kn3_cutin.png?v=cutin2",
+    "div_thor": "/assets/vfx/div_thor_kn3_cutin.png?v=thor1"
   },
   "backgrounds": {
     "academy_courtyard": "/assets/backgrounds/academy_courtyard.jpg",

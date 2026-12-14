@@ -1,7 +1,7 @@
 // Module app/awaken-lab.js — Phòng Thức Tỉnh (Awaken Lab): ước tính, bản nháp, render
 
 import { GameApi } from '../api.js?v=hvbv125';
-import { mountHeroDetailIdleCanvas } from '../idle-animator.js?v=hvbv123';
+import { mountHeroDetailIdleCanvas } from '../idle-animator.js?v=hvbv145';
 import { assetLoader, escapeHtml, findHero, fmtCompact, fmtNum, heroAvatarHtml, openHeroStatsDetailModal, refreshState, showToast, state, withActionLock } from './core.js';
 import { formatStarTierLabel, switchTab } from './shell.js';
 import { renderHeroStarsHtml, renderMiniHeroStarsHtml } from './hero-skills.js';

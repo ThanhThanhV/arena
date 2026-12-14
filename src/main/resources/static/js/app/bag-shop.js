@@ -1,7 +1,7 @@
 // Module app/bag-shop.js — Modal Túi đồ tổng, xác nhận dùng vật phẩm, Cửa hàng
 
 import { GameApi } from '../api.js?v=hvbv125';
-import { renderItemIcon } from '../item-icons.js?v=hvbv125';
+import { renderItemIcon } from '../item-icons.js?v=hvbv148';
 import { assetLoader, escapeHtml, findHero, fmtCompact, fmtNum, refreshState, showToast, state, withActionLock } from './core.js';
 import { renderHeroModal } from './hero-modal.js';
 import { openChestSelectorForItem } from './pickers.js';
@@ -9,9 +9,31 @@ import { openComicConfirmModal } from './awaken-modals.js';
 import { renderInventoryEquipmentTab, renderInventorySigilsTab, renderInventoryTalentsTab } from './inventory.js';
 import { renderInventoryRelicsTab } from './relics.js';
 import { dockScreen } from './shell.js';
+import { hasHvbvUi, renderHvbvBag } from './hvbv-bag-ui.js';
+import { openCraftSigilPopup } from './inventory.js';
+import { openCraftTalentPopup, openQuickMergeTalentModal } from './upgrade-modals.js';
 
 
 function renderInventoryModal(resetScroll = false) {
+    if (!hasHvbvUi()) {
+        renderInventoryModalLegacy(resetScroll);
+        return;
+    }
+    // Giao diện gốc HVBV: Túi Đồ (UIBag) phủ lên; nội dung cũ vẫn dựng ẩn bên dưới để chuyển lệnh bấm
+    if (state.inventoryTab === 'talents') state.inventoryTab = 'items';
+    state.equipSlotFilter = 'ALL';
+    state.invRelicGradeFilter = 'ALL';
+    renderInventoryModalLegacy(resetScroll);
+    renderHvbvBag({
+        onSwitchTab: (tab) => { state.inventoryTab = tab; state.selectedInvItemCode = null; renderInventoryModal(true); },
+        openQuickMerge: () => openQuickMergeTalentModal('ALL', () => renderInventoryModal()),
+        openSkillShop: () => openCraftTalentPopup(),
+        openCraftSigil: () => openCraftSigilPopup(),
+        rerender: () => renderInventoryModal()
+    });
+}
+
+function renderInventoryModalLegacy(resetScroll = false) {
     const inv = state.inventoryData;
     const body = document.getElementById('inventoryModalBody');
     const prevBagScroll = resetScroll ? 0 : (body?.querySelector('.hv-bag-frame-scroll')?.scrollTop || 0);

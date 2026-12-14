@@ -277,6 +277,20 @@ public class GameCatalog {
                 CombatPassiveType.BONUS_VS_DEBUFFED, "Vương Uy Tuyệt Đối", "Đột phá Bậc 2 mở: +35% sát thương lên mục tiêu đang chịu hiệu ứng xấu (Thiêu Đốt, Phá Giáp, Choáng).", 0.35,
                 "div_gilgamesh", "#f59e0b", "#dc2626"
         ));
+        register(new HeroTemplate(
+                "DIV_THOR", "Thor", "Thần Sấm Bắc Âu",
+                Faction.DIVINE, HeroRole.TANK, Rarity.SSR,
+                3520, 368, 278, 104, 0.16,
+                "Lôi Búa Mjölnir",
+                new SkillDefinition("Lôi Đình Phá Giáp", "Vung búa Mjölnir bay boomerang quét qua rồi lướt tới giữa đội hình địch gõ xuống đất, làm nứt đất và phóng tia sét lan khắp đội hình, gây 145% Công cho toàn bộ địch và 65% gây Phá Giáp (-25% Thủ) trong 2 lượt.",
+                        SkillTargetType.ALL_ENEMIES, 1.45, 0.0, StatusEffectType.DEF_DOWN, 0.65, 2, 0.25, false, 0.0, 0.0, 1, 2, false, false, false),
+                new SkillDefinition("Lôi Quang Hộ Mệnh", "Đứng tại chỗ vận thần lực Mjölnir, hồi 50% HP tối đa và ban Giáp ảo (165% Công của Thor, 2 lượt) cho 2 đồng đội có HP thấp nhất phe ta.",
+                        SkillTargetType.LOWEST_HP_ALLIES_2, 0.0, 0.0, StatusEffectType.SHIELD, 1.0, 2, 1.65, false, 0.0, 0.0, 2, 4, false, false, false).withMaxHpHealPct(0.50),
+                "Tích Điện Mjölnir", "Đột phá Bậc 2 mở: +20% HP, +12% Công, +15% Thủ, +8% Bạo kích.",
+                0.20, 0.12, 0.15, 0, 0.08,
+                CombatPassiveType.COUNTER_ATTACK, "Lôi Giáp Phản Kích", "Đột phá Bậc 2 mở: Khi bị tấn công, 50% tỷ lệ vung Mjölnir phản kích sấm sét ngay lập tức gây 115% Công.", 1.15,
+                "div_thor", "#ef4444", "#fde047"
+        ));
 
         // === HỖN LOẠN (CHAOS) — tướng MẪU để thử cơ chế hệ 6. Chưa có ảnh (cha_kaos): UI dùng ô màu + chữ cái đầu.
         // Khi có dữ liệu thật: thêm ảnh assets/heroes|avatars/cha_*.jpg + khai báo trong assets-manifest.json.

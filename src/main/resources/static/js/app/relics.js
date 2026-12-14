@@ -1,7 +1,7 @@
 // Module app/relics.js — Bảo Khí (Relic): chi tiết, gán tướng, set, codex, thám hiểm, shop
 
 import { GameApi } from '../api.js?v=hvbv125';
-import { renderRelicIcon } from '../item-icons.js?v=hvbv125';
+import { renderRelicIcon } from '../item-icons.js?v=hvbv148';
 import { escapeHtml, findHero, fmtCompact, fmtNum, heroAvatarHtml, refreshState, showToast, state, withActionLock } from './core.js';
 import { closeItemSelectModal } from './pickers.js';
 

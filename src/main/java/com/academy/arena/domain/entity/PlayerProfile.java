@@ -70,6 +70,10 @@ public class PlayerProfile {
     @Column
     private Long talentEssence;
 
+    // Mảnh Ấn Ký: nhận khi tách Thiên Phú / Ấn Ký (như game gốc). Khác Tinh Hoa Thiên Phú (chỉ bán trong Tiệm).
+    @Column(columnDefinition = "bigint default 0")
+    private Long sigilShards;
+
     @Column(length = 40)
     private String equippedArtifactCode;
 
@@ -332,6 +336,14 @@ public class PlayerProfile {
 
     public void setTalentEssence(long talentEssence) {
         this.talentEssence = Math.max(0L, talentEssence);
+    }
+
+    public long getSigilShards() {
+        return sigilShards == null ? 0L : sigilShards;
+    }
+
+    public void setSigilShards(long sigilShards) {
+        this.sigilShards = Math.max(0L, sigilShards);
     }
 
     public String getEquippedArtifactCode() {

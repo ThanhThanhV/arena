@@ -4,7 +4,7 @@
 // Tab "Mạo Hiểm" ở thanh dưới mở danh sách Tháp / Tháp Hệ / Phó Bản / Boss (campaignListView).
 
 import { GameApi } from '../api.js?v=hvbv125';
-import { BattleCanvasRenderer } from '../battle-canvas.js?v=hvbv128';
+import { BattleCanvasRenderer } from '../battle-canvas.js?v=hvbv147';
 import { assetLoader, fmtDuration, state } from './core.js';
 import { openAfkBenefitsModal, openQuickBattleModal } from './afk.js';
 import { startStageBattle } from './battle.js';

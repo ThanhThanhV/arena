@@ -1,5 +1,6 @@
 package com.academy.arena.service;
 
+import com.academy.arena.domain.catalog.HeroDamageType;
 import com.academy.arena.domain.catalog.HeroTemplate;
 import com.academy.arena.domain.enums.StatusEffectType;
 import com.academy.arena.domain.enums.TalentCode;
@@ -99,6 +100,20 @@ public class CombatUnit {
     private final Map<StatusEffectType, ActiveStatus> statuses = new EnumMap<>(StatusEffectType.class);
     private final Map<TalentCode, Integer> talents = new EnumMap<>(TalentCode.class);
     private boolean resurrectionUsed = false;
+    // ---- Trạng thái thiên phú gốc HVBV ----
+    private final boolean magicDamage;
+    /** Hiệu ứng thiên phú có thời hạn, không thể thanh tẩy / xóa (Miễn S.Thương, Anh Dũng, Chuyên Chú, Hồi Âm, Giáng Lâm). */
+    private final Map<TalentCode, Integer> talentAuras = new EnumMap<>(TalentCode.class);
+    private boolean guardianLifeUsed = false;
+    private boolean holySpiritUsed = false;
+    private boolean soulPending = false;
+    private int soulRounds = 0;
+    private boolean soulBanned = false;
+    private int reviveBlockedUntilRound = 0;
+    private String provokerId;
+    private int pursuitsThisTurn = 0;
+    private CombatUnit lastAttacker;
+    private List<CombatUnit> team = List.of();
 
     public CombatUnit(String unitId, boolean playerSide, int slotIndex, HeroTemplate template,
                       int level, boolean boss, HeroStatsDto stats) {
@@ -149,6 +164,7 @@ public class CombatUnit {
         this.lifeSteal = stats.lifeSteal();
         this.healBonus = stats.healBonus();
         this.talentsAppliedToStats = talentsAppliedToStats;
+        this.magicDamage = HeroDamageType.isMagic(template);
         this.passive2Unlocked = tier >= 2;
         this.skillLevel = Math.max(1, skillLevel);
         this.skill1Cd = 0;
@@ -186,7 +202,8 @@ public class CombatUnit {
         ActiveStatus atkDown = statuses.get(StatusEffectType.ATK_DOWN);
         double upMult = atkUp != null ? (1.0 + atkUp.getValue()) : 1.0;
         double downMult = atkDown != null ? Math.max(0.3, 1.0 - atkDown.getValue()) : 1.0;
-        double mult = upMult * downMult * (1.0 + permanentAtkBonusPct);
+        double auraMult = 1.0 + talentAuraValue(TalentCode.DESCEND);
+        double mult = upMult * downMult * (1.0 + permanentAtkBonusPct) * auraMult;
         return Math.round(baseAtk * mult);
     }
 
@@ -208,7 +225,11 @@ public class CombatUnit {
 
     public double getEffectiveCritRate() {
         ActiveStatus critUp = statuses.get(StatusEffectType.CRIT_UP);
-        return Math.min(0.95, critRate + (critUp != null ? critUp.getValue() : 0.0));
+        double val = critRate + (critUp != null ? critUp.getValue() : 0.0);
+        if (!talentsAppliedToStats) {
+            val += talentPrimary(TalentCode.FURY_CRIT);
+        }
+        return Math.min(0.95, val);
     }
 
     public double getEffectiveCritResist() {
@@ -246,7 +267,8 @@ public class CombatUnit {
             int g = getTalentGrade(TalentCode.PHANTOM_STEP);
             if (g > 0) val += TalentCode.PHANTOM_STEP.getPrimaryValue(g);
         }
-        return Math.max(0.0, Math.min(0.40, val));
+        val += talentAuraValue(TalentCode.ECHO_DODGE);
+        return Math.max(0.0, Math.min(0.60, val));
     }
 
     public double getEffectiveArmorPierce() {
@@ -263,17 +285,23 @@ public class CombatUnit {
     public double getEffectiveDamageBonus() {
         double val = damageBonus;
         if (!talentsAppliedToStats) {
-            int g = getTalentGrade(TalentCode.DAMAGE_AMP);
-            if (g > 0) val += TalentCode.DAMAGE_AMP.getPrimaryValue(g);
         }
-        return Math.max(0.0, Math.min(1.00, val));
+        // Thần Lực (ST vật lý) / Ma Lực (ST ma pháp) — phụ thuộc loại sát thương nên luôn tính trong trận
+        val += talentPrimary(magicDamage ? TalentCode.ARCANE_POWER : TalentCode.DAMAGE_AMP);
+        val += talentAuraValue(magicDamage ? TalentCode.SOUL_FOCUS : TalentCode.VALOR);
+        int will = getTalentGrade(TalentCode.BATTLE_WILL);
+        if (will > 0 && maxHp > 0) {
+            double lostPct = Math.max(0.0, 100.0 * (maxHp - currentHp) / maxHp);
+            val += lostPct * TalentCode.BATTLE_WILL.getPrimaryValue(will);
+        }
+        return Math.max(0.0, Math.min(1.50, val));
     }
 
     public double getEffectiveEffectHit() {
         double val = effectHit;
         if (!talentsAppliedToStats) {
-            int g = getTalentGrade(TalentCode.SOUL_FOCUS);
-            if (g > 0) val += TalentCode.SOUL_FOCUS.getPrimaryValue(g);
+            int g = getTalentGrade(TalentCode.CONTROL_HIT);
+            if (g > 0) val += TalentCode.CONTROL_HIT.getPrimaryValue(g);
         }
         return Math.max(0.0, Math.min(1.00, val));
     }
@@ -289,12 +317,7 @@ public class CombatUnit {
 
     public double getEffectiveLifeSteal() {
         double val = lifeSteal;
-        if (!talentsAppliedToStats) {
-            int lsGrade = getTalentGrade(TalentCode.LIFE_STEAL);
-            if (lsGrade > 0) {
-                val += TalentCode.LIFE_STEAL.getPrimaryValue(lsGrade);
-            }
-        }
+        val += talentPrimary(magicDamage ? TalentCode.GREED : TalentCode.LIFE_STEAL);
         return Math.max(0.0, Math.min(0.65, val));
     }
 
@@ -313,12 +336,8 @@ public class CombatUnit {
 
     public double getDirectDamageReductionMultiplier() {
         double dr = damageReduction;
-        if (!talentsAppliedToStats) {
-            int ironWallGrade = getTalentGrade(TalentCode.IRON_WALL);
-            if (ironWallGrade > 0) {
-                dr += TalentCode.IRON_WALL.getPrimaryValue(ironWallGrade);
-            }
-        }
+        // Miễn S.Thương: đầu trận +Miễn sát thương 4 lượt, không thể thanh tẩy
+        dr += talentAuraValue(TalentCode.START_GUARD);
         return Math.max(0.40, 1.0 - Math.min(0.60, dr));
     }
 
@@ -328,6 +347,130 @@ public class CombatUnit {
 
     public boolean hasTalent(TalentCode code) {
         return getTalentGrade(code) > 0;
+    }
+
+    public boolean hasAnyTalent() {
+        return !talents.isEmpty();
+    }
+
+    /** Chỉ số chính của thiên phú (0 nếu không có). */
+    public double talentPrimary(TalentCode code) {
+        int g = getTalentGrade(code);
+        return g > 0 ? code.getPrimaryValue(g) : 0.0;
+    }
+
+    public double talentSecondary(TalentCode code) {
+        int g = getTalentGrade(code);
+        return g > 0 ? code.getSecondaryValue(g) : 0.0;
+    }
+
+    public boolean isMagicDamage() {
+        return magicDamage;
+    }
+
+    // ---- Hiệu ứng thiên phú có thời hạn (không thể thanh tẩy) ----
+    public void startTalentAura(TalentCode code, int turns) {
+        if (getTalentGrade(code) > 0 && turns > 0) {
+            talentAuras.put(code, turns);
+        }
+    }
+
+    public boolean hasTalentAura(TalentCode code) {
+        return talentAuras.containsKey(code);
+    }
+
+    private double talentAuraValue(TalentCode code) {
+        return talentAuras.containsKey(code) ? talentPrimary(code) : 0.0;
+    }
+
+    public boolean isGuardianLifeUsed() {
+        return guardianLifeUsed;
+    }
+
+    public void markGuardianLifeUsed() {
+        this.guardianLifeUsed = true;
+    }
+
+    public boolean isHolySpiritUsed() {
+        return holySpiritUsed;
+    }
+
+    public boolean isSoulPending() {
+        return soulPending;
+    }
+
+    public void becomeSoul() {
+        this.soulPending = true;
+        this.soulRounds = 0;
+    }
+
+    /** Tăng số lượt đã làm linh hồn, trả về số lượt sau khi tăng. */
+    public int advanceSoulRound() {
+        return ++soulRounds;
+    }
+
+    public void endSoul(boolean revived) {
+        this.soulPending = false;
+        if (revived) {
+            this.holySpiritUsed = true;
+        }
+    }
+
+    public boolean isSoulBanned() {
+        return soulBanned;
+    }
+
+    public void banSoul() {
+        this.soulBanned = true;
+        this.soulPending = false;
+    }
+
+    public boolean isReviveBlocked(int round) {
+        return round <= reviveBlockedUntilRound;
+    }
+
+    public void blockRevive(int untilRound) {
+        this.reviveBlockedUntilRound = Math.max(this.reviveBlockedUntilRound, untilRound);
+    }
+
+    public String getProvokerId() {
+        return hasStatus(StatusEffectType.PROVOKED) ? provokerId : null;
+    }
+
+    public boolean applyProvoke(CombatUnit provoker, int duration) {
+        if (applyStatus(StatusEffectType.PROVOKED, duration, 0.0)) {
+            this.provokerId = provoker.getUnitId();
+            return true;
+        }
+        return false;
+    }
+
+    public int getPursuitsThisTurn() {
+        return pursuitsThisTurn;
+    }
+
+    public void addPursuit() {
+        pursuitsThisTurn++;
+    }
+
+    public void resetTurnCounters() {
+        pursuitsThisTurn = 0;
+    }
+
+    public CombatUnit getLastAttacker() {
+        return lastAttacker;
+    }
+
+    public void setLastAttacker(CombatUnit attacker) {
+        this.lastAttacker = attacker;
+    }
+
+    public List<CombatUnit> getTeam() {
+        return team;
+    }
+
+    public void setTeam(List<CombatUnit> team) {
+        this.team = team != null ? team : List.of();
     }
 
     public boolean isResurrectionUsed() {
@@ -340,6 +483,7 @@ public class CombatUnit {
 
     public long revive(long hpAmount) {
         this.currentHp = Math.min(maxHp, Math.max(1L, hpAmount));
+        this.soulPending = false;
         cleanseDebuffs(10);
         return this.currentHp;
     }
@@ -389,7 +533,12 @@ public class CombatUnit {
         if (!isAlive() || hasStatus(StatusEffectType.HEAL_BLOCK)) {
             return 0L;
         }
-        long gained = Math.min(maxHp - currentHp, Math.max(0L, amount));
+        double mult = 1.0 + talentPrimary(TalentCode.SACRED_MEND);
+        ActiveStatus healReduce = statuses.get(StatusEffectType.HEAL_REDUCE);
+        if (healReduce != null) {
+            mult *= Math.max(0.0, 1.0 - healReduce.getValue());
+        }
+        long gained = Math.min(maxHp - currentHp, Math.max(0L, Math.round(amount * mult)));
         currentHp += gained;
         return gained;
     }
@@ -498,6 +647,8 @@ public class CombatUnit {
                 shield = 0;
             }
         }
+        talentAuras.replaceAll((k, v) -> v - 1);
+        talentAuras.values().removeIf(v -> v <= 0);
     }
 
     public List<StatusEffectType> activeStatusList() {

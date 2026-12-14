@@ -1,9 +1,9 @@
 // Module app/hero-modal.js — Modal chi tiết tướng & codex, canvas xem trước tướng (heroPreviewRenderer)
 
-import { BattleCanvasRenderer } from '../battle-canvas.js?v=hvbv128';
+import { BattleCanvasRenderer } from '../battle-canvas.js?v=hvbv147';
 import { GameApi } from '../api.js?v=hvbv125';
-import { mountHeroDetailIdleCanvas } from '../idle-animator.js?v=hvbv123';
-import { renderEquipIcon, renderRelicIcon, renderSigilIcon, renderTalentIcon } from '../item-icons.js?v=hvbv125';
+import { mountHeroDetailIdleCanvas } from '../idle-animator.js?v=hvbv145';
+import { renderEquipIcon, renderRelicIcon, renderSigilIcon, renderTalentIcon } from '../item-icons.js?v=hvbv148';
 import { assetLoader, escapeHtml, findHero, fmtCompact, fmtNum, formatEqStats, heroAvatarHtml, openHeroStatsDetailModal, refreshState, showToast, state, withActionLock } from './core.js';
 import { formatStarTierLabel, heroAptitude, rarityStarLabel } from './shell.js';
 import { openSkinPopup } from './skins.js';
@@ -11,9 +11,18 @@ import { isTestMode } from './extras.js';
 import { closeSkillDetailPopup, openSkillDetailPopup, renderHeroSkillsListHtml, renderHeroStarsHtml, renderMiniHeroStarsHtml, renderSkillQuickStripHtml, renderTierFlamesHtml } from './hero-skills.js';
 import { runAction } from './formation.js';
 import { openAwakenFactionFodderModal, openAwakenPartnerPickerModal, openAwakenSelfModal, openComicConfirmModal } from './awaken-modals.js';
+import { hasHvbvUi, hvbvTalentSlotHtml } from './hvbv-talent-ui.js';
+import { hvbvSigilSlotHtml } from './hvbv-sigil-ui.js';
 import { openCraftTalentPopup, openEquipmentUpgradeModal, openEquippedTalentDetailPopup, openHeroGearPickerPopup, openQuickMergeTalentModal, openTalentPickerPopup, openViewHeroTalentsPopup } from './upgrade-modals.js';
 import { openCraftSigilPopup, openSigilDetailModal, openSigilPickerPopup } from './inventory.js';
 import { openRelicCodexModal, openRelicDetailModal, openRelicExploreModal, openRelicPickerPopup, openRelicSetManagerModal, openRelicShopModal } from './relics.js';
+
+// Loại sát thương theo bản gốc (Vật Công / Pháp Công) — quyết định chip Hấp Thu/Tham Lam, Thần Lực/Ma Lực, Anh Dũng/Chuyên Chú...
+function dmgTypeTag(h) {
+    if (!h || !h.damageTypeName) return '';
+    const magic = h.damageType === 'MAGIC';
+    return ` <span class="hv-dmg-type" title="Loại sát thương: ${escapeHtml(h.damageTypeName)}" style="display:inline-block;margin-left:4px;padding:0 6px;border-radius:8px;font-size:0.85em;font-weight:700;color:#fff;background:${magic ? '#7c3aed' : '#c2410c'};">${magic ? '🔮' : '⚔️'} ${escapeHtml(h.damageTypeName)}</span>`;
+}
 
 let heroPreviewRenderer = null;
 
@@ -217,7 +226,7 @@ function renderCodexModal(c) {
                 </div>
                 <div class="hv-role-line">
                     <span class="hv-role-badge" style="color:${fc};">${c.roleIcon}</span>
-                    <span>${escapeHtml(c.roleName)} (${escapeHtml(c.factionName)})</span>
+                    <span>${escapeHtml(c.roleName)} (${escapeHtml(c.factionName)})${dmgTypeTag(c)}</span>
                 </div>
                 <div class="hv-qual-line"><span>Tư chất: <strong class="hv-apt-num">${heroAptitude(c.rarity)}</strong></span></div>
                 <div class="hv-qual-line">
@@ -467,6 +476,7 @@ function renderHeroModal(h) {
         { slotIndex: 0, slotLabel: 'Ấn Ký 1', requiredStars: 5, unlocked: h.stars >= 5, equipped: false, sigil: null },
         { slotIndex: 1, slotLabel: 'Ấn Ký 2', requiredStars: 9, unlocked: h.stars >= 9, equipped: false, sigil: null }
     ]).map(sl => {
+        if (hasHvbvUi()) return hvbvSigilSlotHtml(sl, unequippedSigils.length);
         if (!sl.unlocked) {
             return `
                 <button type="button" class="hv-rune-tile locked modal-sigil-slot" data-sigilslot="${sl.slotIndex}" data-locked="1" data-reqstars="${sl.requiredStars}"
@@ -719,6 +729,7 @@ function renderHeroModal(h) {
 
     const renderTalentSquareTile = (slot) => {
         if (!slot) return '';
+        if (hasHvbvUi()) return hvbvTalentSlotHtml(slot);
         if (!slot.unlocked) {
             return `
                 <div class="hv-talent-sq-wrap">
@@ -754,7 +765,7 @@ function renderHeroModal(h) {
                     title="${escapeHtml(slot.name)} • Cấp ${slot.grade} (${escapeHtml(slot.gradeLabel)}): ${escapeHtml(slot.description)}">
                     <span class="hv-talent-sq-lv">${slot.grade}</span>
                     ${slot.canMerge ? '<span class="hv-talent-sq-dot" title="Đủ 3 vật phẩm để ghép lên cấp!"></span>' : ''}
-                    <span class="hv-talent-sq-ico">${renderTalentIcon(slot.talentCode, slot.grade, 46)}</span>
+                    <span class="hv-talent-sq-ico">${renderTalentIcon(slot.talentCode, slot.grade, 46, 'skill')}</span>
                     <span class="hv-talent-sq-nm">${escapeHtml(slot.name)}</span>
                 </button>
                 <span class="hv-talent-sq-sub eq" style="color:${slot.gradeColor};">${escapeHtml(slot.gradeLabel)}</span>
@@ -930,7 +941,7 @@ function renderHeroModal(h) {
                 </div>
                 <div class="hv-role-line">
                     <span class="hv-role-badge" style="color:${fc};">${h.roleIcon}</span>
-                    <span>${escapeHtml(h.roleName)} (${escapeHtml(h.factionName)})</span>
+                    <span>${escapeHtml(h.roleName)} (${escapeHtml(h.factionName)})${dmgTypeTag(h)}</span>
                 </div>
                 <div class="hv-qual-line"><span>Tư chất: <strong class="hv-apt-num">${heroAptitude(h.rarity)}</strong></span></div>
                 <div class="hv-qual-line">
@@ -1177,7 +1188,7 @@ function renderHeroModal(h) {
             }
             const slotIdx = Number(el.dataset.sigilslot);
             const sigilId = el.dataset.sigilid ? Number(el.dataset.sigilid) : null;
-            if (sigilId) {
+            if (sigilId && !hasHvbvUi()) {
                 openSigilDetailModal(sigilId, h, slotIdx);
             } else {
                 openSigilPickerPopup(h, slotIdx);

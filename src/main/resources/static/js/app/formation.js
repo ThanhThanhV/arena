@@ -1,8 +1,8 @@
 // Module app/formation.js — runAction, màn hình Đội hình
 
 import { GameApi } from '../api.js?v=hvbv125';
-import { mountHeroDetailIdleCanvas } from '../idle-animator.js?v=hvbv123';
-import { renderArtifactIcon, renderDuelMonsterIcon } from '../item-icons.js?v=hvbv125';
+import { mountHeroDetailIdleCanvas } from '../idle-animator.js?v=hvbv145';
+import { renderArtifactIcon, renderDuelMonsterIcon } from '../item-icons.js?v=hvbv148';
 import { assetLoader, escapeHtml, findHero, fmtNum, refreshState, showToast, state, withActionLock } from './core.js';
 import { formatStarTierLabel, renderTileStarsHtml } from './shell.js';
 import { openDuelSlotPickerModal } from './duel-disk.js';

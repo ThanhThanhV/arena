@@ -1,6 +1,6 @@
 // Module app/core.js — State toàn cục, asset loader, tiện ích định dạng, toast, khóa hành động, refreshState
 
-import { AssetLoader } from '../asset-loader.js?v=hvbv123';
+import { AssetLoader } from '../asset-loader.js?v=hvbv144';
 import { GameApi } from '../api.js?v=hvbv125';
 import { renderAll } from './shell.js';
 import { closeItemSelectModal, talentRoman } from './pickers.js';

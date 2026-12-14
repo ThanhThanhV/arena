@@ -1,6 +1,8 @@
 // 60 FPS Live2D-style Silky Idle Animator (Zero body shake + continuous hair/cape breeze + natural eye blink)
 import { drawGilgameshLive } from './gilgamesh-live.js?v=hvbv120';
 import { drawTohkaLive } from './tohka-live.js?v=hvbv123';
+import { drawLyraLive } from './lyra-live.js?v=aa1';
+import { drawThorLive } from './thor-live.js?v=hvbv145';
 
 const metricsCache = new WeakMap();
 const activeRafs = new WeakMap();
@@ -95,8 +97,16 @@ export function drawSilkyIdle(ctx, idleSheet, timeSec, phaseOffset, drawX, drawY
         drawGilgameshLive(ctx, idleSheet, timeSec, phaseOffset || 0, drawX, drawY, drawW, drawH, null);
         return;
     }
+    if ((opts && opts.assetKey === 'mag_lyra') || sheetSrc.includes('mag_lyra_idle_20f')) {
+        drawLyraLive(ctx, idleSheet, timeSec, phaseOffset || 0, drawX, drawY, drawW, drawH);
+        return;
+    }
     if ((opts && opts.assetKey === 'div_tohka') || sheetSrc.includes('div_tohka')) {
         drawTohkaLive(ctx, idleSheet, timeSec, phaseOffset || 0, drawX, drawY, drawW, drawH);
+        return;
+    }
+    if ((opts && opts.assetKey === 'div_thor') || sheetSrc.includes('div_thor')) {
+        drawThorLive(ctx, idleSheet, timeSec, phaseOffset || 0, drawX, drawY, drawW, drawH);
         return;
     }
     const m = measureFrame0(idleSheet);

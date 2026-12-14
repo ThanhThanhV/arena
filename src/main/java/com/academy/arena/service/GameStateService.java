@@ -137,6 +137,7 @@ public class GameStateService {
                 AfkService.MAX_DAILY_QUICK_BATTLES + vip.extraQuickBattles(),
                 profile.getSoulCoins(),
                 profile.getTalentEssence(),
+                profile.getSigilShards(),
                 profile.getEquippedArtifactCode(),
                 vip.vipLevel(),
                 vip.vipExp(),

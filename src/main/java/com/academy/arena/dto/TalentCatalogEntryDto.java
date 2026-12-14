@@ -15,6 +15,11 @@ public record TalentCatalogEntryDto(
         String summary,
         List<String> gradeDescriptions,
         long learnGoldCost,
-        long learnEssenceCost
+        long learnEssenceCost,
+        long learnShardCost,
+        boolean exclusive,
+        boolean soldInShop,
+        long decomposeShards,
+        int originalChipId
 ) {
 }

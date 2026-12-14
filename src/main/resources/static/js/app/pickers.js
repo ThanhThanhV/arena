@@ -1,7 +1,7 @@
 // Module app/pickers.js — Popup chọn rương/tướng/set đỏ, tiện ích Thiên phú (talent)
 
 import { GameApi } from '../api.js?v=hvbv125';
-import { renderEquipIcon, renderRelicIcon, renderSigilIcon } from '../item-icons.js?v=hvbv125';
+import { renderEquipIcon, renderRelicIcon, renderSigilIcon } from '../item-icons.js?v=hvbv148';
 import { assetLoader, escapeHtml, heroAvatarHtml, refreshState, showToast, state, withActionLock, withPreservedScroll } from './core.js';
 import { renderInventoryModal } from './bag-shop.js';
 

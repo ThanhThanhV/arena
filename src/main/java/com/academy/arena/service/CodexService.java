@@ -102,6 +102,8 @@ public class CodexService {
                             t.role(),
                             t.role().getDisplayName(),
                             t.role().getIcon(),
+                            com.academy.arena.domain.catalog.HeroDamageType.code(t),
+                            com.academy.arena.domain.catalog.HeroDamageType.label(t),
                             t.rarity(),
                             t.rarity().getColorHex(),
                             t.rarity().getBaseStars(),

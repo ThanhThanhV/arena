@@ -78,6 +78,10 @@ export const GameApi = {
         `/api/heroes/${heroId}/talents/${slotIndex}/unequip`,
         { method: 'POST' }
     ),
+    decomposeTalentItems: (itemId, count = 1) => requestJson(
+        `/api/talents/${itemId}/decompose?count=${count}`,
+        { method: 'POST' }
+    ),
     mergeTalentItem: (itemId) => requestJson(
         `/api/talents/${itemId}/merge`,
         { method: 'POST' }
@@ -94,8 +98,8 @@ export const GameApi = {
         const qs = params.toString();
         return requestJson(`/api/talents/merge-all${qs ? `?${qs}` : ''}`, { method: 'POST' });
     },
-    craftTalentItems: (talentCode, count = 1) => requestJson(
-        `/api/talents/craft?talentCode=${encodeURIComponent(talentCode)}&count=${count}`,
+    craftTalentItems: (talentCode, count = 1, currency = 'ESSENCE') => requestJson(
+        `/api/talents/craft?talentCode=${encodeURIComponent(talentCode)}&count=${count}&currency=${encodeURIComponent(currency)}`,
         { method: 'POST' }
     ),
     equipSigil: (heroId, slotIndex, sigilId) => requestJson(
@@ -112,6 +116,10 @@ export const GameApi = {
     ),
     saveSigilReforge: (sigilId) => requestJson(
         `/api/sigils/${sigilId}/save-reforge`,
+        { method: 'POST' }
+    ),
+    decomposeSigil: (sigilId) => requestJson(
+        `/api/sigils/${sigilId}/decompose`,
         { method: 'POST' }
     ),
     synthesizeSigil: (sigilId) => requestJson(

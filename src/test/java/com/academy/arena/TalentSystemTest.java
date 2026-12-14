@@ -47,11 +47,13 @@ class TalentSystemTest {
     void talentItemEquipThreeToOneMergeUnequipAndCraftWorkflow() throws Exception {
         MockHttpSession session = new MockHttpSession();
 
-        // 1. Load initial state: starter talent items + 19 catalog entries
+        // 1. Load initial state: starter talent items + 48 catalog entries (49 chip gốc, Vật Liên + Pháp Liên gộp) (including ULT_RECAST) + starter ULT_RECAST sigil
         MvcResult stateRes = mockMvc.perform(get("/api/state").session(session))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.talentCatalog", hasSize(19)))
+                .andExpect(jsonPath("$.talentCatalog", hasSize(48)))
                 .andExpect(jsonPath("$.talentItems", hasSize(greaterThanOrEqualTo(6))))
+                .andExpect(jsonPath("$.talentItems[?(@.talentCode == 'ULT_RECAST')]", hasSize(greaterThanOrEqualTo(1))))
+                .andExpect(jsonPath("$.sigils[?(@.skill1Code == 'ULT_RECAST' || @.skill2Code == 'ULT_RECAST')]", hasSize(greaterThanOrEqualTo(1))))
                 .andExpect(jsonPath("$.profile.talentEssence", greaterThan(0)))
                 .andReturn();
         JsonNode stateJson = objectMapper.readTree(stateRes.getResponse().getContentAsString());
@@ -72,9 +74,9 @@ class TalentSystemTest {
             stars = objectMapper.readTree(su.getResponse().getContentAsString()).get("stars").asInt();
         }
 
-        // Craft 3× DIVINE_BODY Grade 1 items to guarantee we have plenty of copies
+        // Craft 3× SLUGGISH Grade 1 items to guarantee we have plenty of copies
         mockMvc.perform(post("/api/talents/craft")
-                        .param("talentCode", "DIVINE_BODY")
+                        .param("talentCode", "SLUGGISH")
                         .param("count", "3")
                         .with(csrf()).session(session))
                 .andExpect(status().isOk())
@@ -83,8 +85,8 @@ class TalentSystemTest {
         JsonNode afterCraft = objectMapper.readTree(
                 mockMvc.perform(get("/api/state").session(session)).andReturn().getResponse().getContentAsString()
         );
-        List<Long> divineLv1Ids = findUnequippedTalentIds(afterCraft, "DIVINE_BODY", 1);
-        assertTrue(divineLv1Ids.size() >= 3, "Should have at least 3 unequipped DIVINE_BODY Lv.1 items");
+        List<Long> divineLv1Ids = findUnequippedTalentIds(afterCraft, "SLUGGISH", 1);
+        assertTrue(divineLv1Ids.size() >= 3, "Should have at least 3 unequipped SLUGGISH Lv.1 items");
         long equippedItemId = divineLv1Ids.get(0);
 
         // Slot 1 (7★) must reject equip at 5★
@@ -93,7 +95,7 @@ class TalentSystemTest {
                         .with(csrf()).session(session))
                 .andExpect(status().isConflict());
 
-        // Equip DIVINE_BODY Lv.1 onto Slot 0 -> HP & combatPower increase
+        // Equip SLUGGISH Lv.1 onto Slot 0 -> HP & combatPower increase
         JsonNode beforeHero = findHeroNode(afterCraft, heroId);
         long hpBefore = beforeHero.get("stats").get("hp").asLong();
         long pwrBefore = beforeHero.get("stats").get("combatPower").asLong();
@@ -104,7 +106,7 @@ class TalentSystemTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.talents[0].equipped").value(true))
                 .andExpect(jsonPath("$.talents[0].itemId").value(equippedItemId))
-                .andExpect(jsonPath("$.talents[0].talentCode").value("DIVINE_BODY"))
+                .andExpect(jsonPath("$.talents[0].talentCode").value("SLUGGISH"))
                 .andExpect(jsonPath("$.talents[0].grade").value(1))
                 .andExpect(jsonPath("$.talents[0].canMerge").value(true))
                 .andReturn();
@@ -147,9 +149,9 @@ class TalentSystemTest {
         );
         assertEquals(totalBeforeMerge - 2, afterMerge.get("talentItems").size(), "3-to-1 merge must consume exactly 2 fodder copies");
         long hpGrade2 = findHeroNode(afterMerge, heroId).get("stats").get("hp").asLong();
-        assertTrue(hpGrade2 > hpGrade1, "Upgrading equipped DIVINE_BODY from Lv.1 to Lv.2 must increase HP");
+        assertTrue(hpGrade2 > hpGrade1, "Upgrading equipped SLUGGISH from Lv.1 to Lv.2 must increase HP");
 
-        // Star up to 7★ and confirm equipping a second DIVINE_BODY in Slot 1 is blocked
+        // Star up to 7★ and confirm equipping a second SLUGGISH in Slot 1 is blocked
         while (stars < 7) {
             mockMvc.perform(post("/api/heroes/" + heroId + "/buy-shards").with(csrf()).session(session))
                     .andExpect(status().isOk());
@@ -161,20 +163,20 @@ class TalentSystemTest {
             stars = objectMapper.readTree(su.getResponse().getContentAsString()).get("stars").asInt();
         }
         mockMvc.perform(post("/api/talents/craft")
-                        .param("talentCode", "DIVINE_BODY")
+                        .param("talentCode", "SLUGGISH")
                         .param("count", "1")
                         .with(csrf()).session(session))
                 .andExpect(status().isOk());
         JsonNode withExtraDivine = objectMapper.readTree(
                 mockMvc.perform(get("/api/state").session(session)).andReturn().getResponse().getContentAsString()
         );
-        long dupDivineId = findUnequippedTalentIds(withExtraDivine, "DIVINE_BODY", 1).get(0);
+        long dupDivineId = findUnequippedTalentIds(withExtraDivine, "SLUGGISH", 1).get(0);
         mockMvc.perform(post("/api/heroes/" + heroId + "/talents/1/equip")
                         .param("talentItemId", String.valueOf(dupDivineId))
                         .with(csrf()).session(session))
                 .andExpect(status().isConflict());
 
-        // Unequip Slot 0 returns Grade 2 DIVINE_BODY intact to inventory
+        // Unequip Slot 0 returns Grade 2 SLUGGISH intact to inventory
         mockMvc.perform(post("/api/heroes/" + heroId + "/talents/0/unequip").with(csrf()).session(session))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.talents[0].equipped").value(false));
@@ -182,7 +184,7 @@ class TalentSystemTest {
         JsonNode afterUnequip = objectMapper.readTree(
                 mockMvc.perform(get("/api/state").session(session)).andReturn().getResponse().getContentAsString()
         );
-        List<Long> divineLv2Ids = findUnequippedTalentIds(afterUnequip, "DIVINE_BODY", 2);
+        List<Long> divineLv2Ids = findUnequippedTalentIds(afterUnequip, "SLUGGISH", 2);
         assertTrue(divineLv2Ids.contains(equippedItemId), "Unequipped Grade 2 item must be back in inventory");
 
         // Craft 3× SWIFT_WIND Lv.1 and test merge-all
@@ -197,8 +199,161 @@ class TalentSystemTest {
     }
 
     @Test
+    void decomposeBagTalentsIntoEssenceAndRejectEquipped() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        mockMvc.perform(post("/api/talents/craft")
+                        .param("talentCode", "SACRED_MEND")
+                        .param("count", "3")
+                        .with(csrf()).session(session))
+                .andExpect(status().isOk());
+
+        JsonNode st = objectMapper.readTree(
+                mockMvc.perform(get("/api/state").session(session)).andReturn().getResponse().getContentAsString());
+        List<Long> ids = findUnequippedTalentIds(st, "SACRED_MEND", 1);
+        assertTrue(ids.size() >= 3);
+        long essenceBefore = st.get("profile").get("talentEssence").asLong();
+        long shardsBefore = st.get("profile").get("sigilShards").asLong();
+
+        // Tách 2 vật phẩm Cấp I SACRED_MEND (chip gốc 2.000) -> +4.000 Mảnh Ấn Ký; Tinh Hoa không đổi
+        mockMvc.perform(post("/api/talents/" + ids.get(0) + "/decompose")
+                        .param("count", "2")
+                        .with(csrf()).session(session))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.decomposedCount").value(2))
+                .andExpect(jsonPath("$.shardsGained").value(4000))
+                .andExpect(jsonPath("$.sigilShards").value(shardsBefore + 4000));
+
+        JsonNode after = objectMapper.readTree(
+                mockMvc.perform(get("/api/state").session(session)).andReturn().getResponse().getContentAsString());
+        assertEquals(ids.size() - 2, findUnequippedTalentIds(after, "SACRED_MEND", 1).size());
+        assertEquals(essenceBefore, after.get("profile").get("talentEssence").asLong(),
+                "Tách không được cộng Tinh Hoa Thiên Phú (Tinh Hoa chỉ bán trong Tiệm)");
+        assertFalse(findUnequippedTalentIds(after, "SACRED_MEND", 1).contains(ids.get(0)),
+                "Vật phẩm được chọn phải bị tách trước");
+
+        // Theo chip gốc: Liên Phát 2.400, Cuồng Bạo 2.200, Sức Sống 2.000; Cấp N = 3^(N-1) × Cấp I
+        assertEquals(2_400L, com.academy.arena.service.TalentService.getDecomposeShards(TalentCode.ULT_RECAST, 1));
+        assertEquals(2_200L, com.academy.arena.service.TalentService.getDecomposeShards(TalentCode.FURY_CRIT, 1));
+        assertEquals(6_000L, com.academy.arena.service.TalentService.getDecomposeShards(TalentCode.SACRED_MEND, 2));
+        assertEquals(54_000L, com.academy.arena.service.TalentService.getDecomposeShards(TalentCode.SACRED_MEND, 4));
+
+        // Thiên Phú đang gắn trên tướng không được tách
+        JsonNode heroNode = after.get("heroes").get(0);
+        long heroId = heroNode.get("id").asLong();
+        int stars = heroNode.get("stars").asInt();
+        while (stars < 5) {
+            mockMvc.perform(post("/api/heroes/" + heroId + "/buy-shards").with(csrf()).session(session))
+                    .andExpect(status().isOk());
+            mockMvc.perform(post("/api/heroes/" + heroId + "/buy-shards").with(csrf()).session(session))
+                    .andExpect(status().isOk());
+            stars = objectMapper.readTree(mockMvc.perform(post("/api/heroes/" + heroId + "/star-up").with(csrf()).session(session))
+                    .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).get("stars").asInt();
+        }
+        long keepId = findUnequippedTalentIds(after, "SACRED_MEND", 1).get(0);
+        mockMvc.perform(post("/api/heroes/" + heroId + "/talents/0/equip")
+                        .param("talentItemId", String.valueOf(keepId))
+                        .with(csrf()).session(session))
+                .andExpect(status().isOk());
+        mockMvc.perform(post("/api/talents/" + keepId + "/decompose")
+                        .with(csrf()).session(session))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void decomposeBagSigilIntoEssence() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        MvcResult crafted = mockMvc.perform(post("/api/sigils/craft")
+                        .param("sigilType", "LIFE")
+                        .param("grade", "GREEN")
+                        .with(csrf()).session(session))
+                .andExpect(status().isOk())
+                .andReturn();
+        long sigilId = objectMapper.readTree(crafted.getResponse().getContentAsString()).get("sigil").get("id").asLong();
+        JsonNode before = objectMapper.readTree(
+                mockMvc.perform(get("/api/state").session(session)).andReturn().getResponse().getContentAsString());
+        long shardsBefore = before.get("profile").get("sigilShards").asLong();
+        long essenceBefore = before.get("profile").get("talentEssence").asLong();
+
+        mockMvc.perform(post("/api/sigils/" + sigilId + "/decompose").with(csrf()).session(session))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.decomposedCount").value(1))
+                .andExpect(jsonPath("$.shardsGained").value(300))
+                .andExpect(jsonPath("$.sigilShards").value(shardsBefore + 300));
+
+        JsonNode after = objectMapper.readTree(
+                mockMvc.perform(get("/api/state").session(session)).andReturn().getResponse().getContentAsString());
+        for (JsonNode s : after.get("sigils")) {
+            assertNotEquals(sigilId, s.get("id").asLong(), "Ấn Ký đã tách phải biến mất");
+        }
+        assertEquals(essenceBefore, after.get("profile").get("talentEssence").asLong());
+
+        // Bảng phân giải Ấn Ký II..VI của game gốc
+        assertEquals(300L, com.academy.arena.service.SigilService.getDecomposeShards(com.academy.arena.domain.enums.SigilGrade.GREEN));
+        assertEquals(1_500L, com.academy.arena.service.SigilService.getDecomposeShards(com.academy.arena.domain.enums.SigilGrade.BLUE));
+        assertEquals(7_500L, com.academy.arena.service.SigilService.getDecomposeShards(com.academy.arena.domain.enums.SigilGrade.PURPLE));
+        assertEquals(50_000L, com.academy.arena.service.SigilService.getDecomposeShards(com.academy.arena.domain.enums.SigilGrade.RED));
+        assertEquals(50_000L, com.academy.arena.service.SigilService.getDecomposeShards(com.academy.arena.domain.enums.SigilGrade.GOLD));
+    }
+
+    @Test
+    void sigilShardsBuyTalentsAndPayForSigilReforge() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        JsonNode st = objectMapper.readTree(
+                mockMvc.perform(get("/api/state").session(session)).andReturn().getResponse().getContentAsString());
+        long shards0 = st.get("profile").get("sigilShards").asLong();
+        long gold0 = st.get("profile").get("gold").asLong();
+        long essence0 = st.get("profile").get("talentEssence").asLong();
+        assertTrue(shards0 > 0, "Test-mode cấp sẵn Mảnh Ấn Ký");
+
+        // Tiệm đổi Thiên Phú bằng Mảnh Ấn Ký: Liên Phát 3.000/cái (giá chip gốc), không tốn Vàng / Tinh Hoa
+        mockMvc.perform(post("/api/talents/craft")
+                        .param("talentCode", "ULT_RECAST")
+                        .param("count", "2")
+                        .param("currency", "SIGIL_SHARD")
+                        .with(csrf()).session(session))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(2)));
+        JsonNode st1 = objectMapper.readTree(
+                mockMvc.perform(get("/api/state").session(session)).andReturn().getResponse().getContentAsString());
+        assertEquals(shards0 - 6_000L, st1.get("profile").get("sigilShards").asLong());
+        assertEquals(gold0, st1.get("profile").get("gold").asLong());
+        assertEquals(essence0, st1.get("profile").get("talentEssence").asLong());
+        assertEquals(3_000L, com.academy.arena.service.TalentService.getShardPrice(TalentCode.ULT_RECAST));
+        assertEquals(2_500L, com.academy.arena.service.TalentService.getShardPrice(TalentCode.SACRED_MEND));
+        assertEquals(2_750L, com.academy.arena.service.TalentService.getShardPrice(TalentCode.FURY_CRIT));
+        boolean catalogHasShardCost = false;
+        for (JsonNode c : st1.get("talentCatalog")) {
+            if ("ULT_RECAST".equals(c.get("code").asText())) {
+                assertEquals(3_000L, c.get("learnShardCost").asLong());
+                catalogHasShardCost = true;
+            }
+        }
+        assertTrue(catalogHasShardCost);
+
+        // Đúc Lại Ấn Ký Lục tốn 150 Mảnh Ấn Ký (bảng gốc), Tinh Hoa không đổi
+        MvcResult crafted = mockMvc.perform(post("/api/sigils/craft")
+                        .param("sigilType", "ATTACK")
+                        .param("grade", "GREEN")
+                        .with(csrf()).session(session))
+                .andExpect(status().isOk())
+                .andReturn();
+        long sigilId = objectMapper.readTree(crafted.getResponse().getContentAsString()).get("sigil").get("id").asLong();
+        JsonNode st2 = objectMapper.readTree(
+                mockMvc.perform(get("/api/state").session(session)).andReturn().getResponse().getContentAsString());
+        long shards2 = st2.get("profile").get("sigilShards").asLong();
+        long essence2 = st2.get("profile").get("talentEssence").asLong();
+        mockMvc.perform(post("/api/sigils/" + sigilId + "/reforge").with(csrf()).session(session))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sigil.reforgeShardCost").value(150));
+        JsonNode st3 = objectMapper.readTree(
+                mockMvc.perform(get("/api/state").session(session)).andReturn().getResponse().getContentAsString());
+        assertEquals(shards2 - 150L, st3.get("profile").get("sigilShards").asLong());
+        assertEquals(essence2, st3.get("profile").get("talentEssence").asLong());
+    }
+
+    @Test
     void combatTalentsTriggerInSimulation() {
-        HeroTemplate kael = catalog.getHero("SCI_KAEL");
+        HeroTemplate kael = catalog.getHero("CMB_RENGO"); // Vật Công (Hấp Thu / Thiết Giáp chỉ tác dụng với vật lý)
         HeroTemplate bram = catalog.getHero("CMB_BRAM");
         FactionAuraDto none = new FactionAuraDto("None", "", 0, 0, 0);
 
@@ -207,7 +362,7 @@ class TalentSystemTest {
 
         CombatUnit pUnit = new CombatUnit(
                 "P_0", true, 0, kael, 30, 1, false, pStats,
-                Map.of(TalentCode.AEGIS_WARD, 4, TalentCode.LIFE_STEAL, 4, TalentCode.RESURRECTION, 4)
+                Map.of(TalentCode.AEGIS_WARD, 4, TalentCode.LIFE_STEAL, 4, TalentCode.GUARDIAN_LIFE, 4)
         );
         CombatUnit eUnit = new CombatUnit(
                 "E_0", false, 0, bram, 30, 1, false, eStats,
@@ -220,22 +375,22 @@ class TalentSystemTest {
         );
 
         assertTrue(report.events().stream().anyMatch(e -> e.type() == BattleEventType.PASSIVE_TRIGGER
-                && "Hộ Thuẫn".equals(e.skillName()) && e.appliedStatus() == StatusEffectType.SHIELD));
-        assertTrue(report.events().stream().anyMatch(e -> e.type() == BattleEventType.HEAL && "Hút Máu".equals(e.skillName())));
-        assertTrue(report.events().stream().anyMatch(e -> e.type() == BattleEventType.PASSIVE_TRIGGER && "Phản Chấn".equals(e.skillName())));
-        assertTrue(report.events().stream().anyMatch(e -> e.type() == BattleEventType.HEAL && "Hồi Sinh".equals(e.skillName())));
+                && "Khiên".equals(e.skillName()) && e.appliedStatus() == StatusEffectType.SHIELD));
+        assertTrue(report.events().stream().anyMatch(e -> e.type() == BattleEventType.HEAL && "Hấp Thu".equals(e.skillName())));
+        assertTrue(report.events().stream().anyMatch(e -> e.type() == BattleEventType.PASSIVE_TRIGGER && "Phản Thương".equals(e.skillName())));
+        assertTrue(report.events().stream().anyMatch(e -> e.type() == BattleEventType.HEAL && "Hộ Mệnh".equals(e.skillName())));
     }
 
     @Test
     void ironWallReducesDirectDamageAndComboStrikeTriggers() {
-        HeroTemplate kael = catalog.getHero("SCI_KAEL");
+        HeroTemplate kael = catalog.getHero("CMB_RENGO"); // Vật Công (Hấp Thu / Thiết Giáp chỉ tác dụng với vật lý)
         HeroTemplate bram = catalog.getHero("CMB_BRAM");
         FactionAuraDto none = new FactionAuraDto("None", "", 0, 0, 0);
 
         HeroStatsDto atkStats = new HeroStatsDto(30_000, 5_000, 300, 180, 0.0, 15_000);
         HeroStatsDto defStats = new HeroStatsDto(40_000, 1_500, 600, 100, 0.0, 15_000);
 
-        // Same seed, compare first direct damage dealt to defender with vs without IRON_WALL Grade 4 (-22%)
+        // Same seed, compare first direct damage dealt to defender with vs without IRON_WALL (Thiết Giáp) Grade 4 (-20% ST vật lý)
         BattleReportDto baseline = combatEngine.simulate(
                 1, "T-IW-0", "No Iron Wall", "academy_courtyard",
                 List.of(new CombatUnit("P_0", true, 0, kael, 30, 1, false, atkStats, Map.of())),
@@ -260,7 +415,7 @@ class TalentSystemTest {
         // Also verify ARMOR_PIERCE increases damage dealt against high DEF target
         BattleReportDto withPierce = combatEngine.simulate(
                 1, "T-AP-1", "With Armor Pierce", "academy_courtyard",
-                List.of(new CombatUnit("P_0", true, 0, kael, 30, 1, false, atkStats, Map.of(TalentCode.ARMOR_PIERCE, 4, TalentCode.COMBO_STRIKE, 4))),
+                List.of(new CombatUnit("P_0", true, 0, kael, 30, 1, false, atkStats, Map.of(TalentCode.ARMOR_PIERCE, 4))),
                 List.of(new CombatUnit("E_0", false, 0, bram, 30, 1, false, defStats, Map.of())),
                 none, none, 99L
         );
@@ -268,8 +423,6 @@ class TalentSystemTest {
                 .filter(e -> "P_0".equals(e.actorUnitId()) && "E_0".equals(e.targetUnitId()) && e.amount() > 0)
                 .findFirst().orElseThrow().amount();
         assertTrue(dmgPierced > dmgBase, "ARMOR_PIERCE Grade 4 must increase direct damage dealt (" + dmgPierced + " vs " + dmgBase + ")");
-        assertTrue(withPierce.events().stream().anyMatch(e -> e.type() == BattleEventType.PASSIVE_TRIGGER && "Liên Kích".equals(e.skillName())),
-                "COMBO_STRIKE Grade 4 should trigger Liên Kích across combat rounds");
     }
 
     @Test

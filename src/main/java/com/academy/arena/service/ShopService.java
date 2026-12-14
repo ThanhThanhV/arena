@@ -64,8 +64,30 @@ public class ShopService {
             long stones,
             long talentEssence,
             InventoryItemCode itemCode,
-            int itemQty
+            int itemQty,
+            long gold,
+            long heroExp,
+            long sigilShards
     ) {
+        OfferSpec(String code, boolean soulShop, String name, String icon, String description, CurrencyType currency,
+                  long price, int tickets, long stones, long talentEssence, InventoryItemCode itemCode, int itemQty) {
+            this(code, soulShop, name, icon, description, currency, price, tickets, stones, talentEssence, itemCode, itemQty,
+                    0L, 0L, 0L);
+        }
+
+        /** Gói tài nguyên mua bằng Kim Cương. */
+        static OfferSpec gemPack(String code, String name, String icon, String description, long gems,
+                                 int tickets, long stones, long essence, long gold, long heroExp, long sigilShards) {
+            return new OfferSpec(code, false, name, icon, description, CurrencyType.GEMS, gems, tickets, stones, essence,
+                    null, 0, gold, heroExp, sigilShards);
+        }
+
+        /** Gói vật phẩm (mảnh tướng...) mua bằng Kim Cương. */
+        static OfferSpec gemItems(String code, String name, String icon, String description, long gems,
+                                  InventoryItemCode item, int qty) {
+            return new OfferSpec(code, false, name, icon, description, CurrencyType.GEMS, gems, 0, 0L, 0L, item, qty,
+                    0L, 0L, 0L);
+        }
     }
 
     private static final List<OfferSpec> ALL_OFFERS = List.of(
@@ -80,6 +102,19 @@ public class ShopService {
             new OfferSpec("SHOP_EXP_POUCH", false, "Sách EXP (+4.000)", "📚", "Thêm vào Túi Đồ để mở bất kỳ lúc nào", CurrencyType.GOLD, 2500L, 0, 0L, 0L, InventoryItemCode.EXP_POUCH, 1),
             new OfferSpec("SHOP_GEAR_CHEST", false, "Rương Trang Bị Lam/Tím", "🎁", "Mở trong Túi Đồ nhận đồ Lam hoặc Tím", CurrencyType.GEMS, 450L, 0, 0L, 0L, InventoryItemCode.GEAR_CHEST_BLUE, 1),
             new OfferSpec("SHOP_GOLD_POUCH", false, "Túi Vàng (+5.000)", "💰", "Thêm Túi Vàng vào Túi Đồ", CurrencyType.GEMS, 120L, 0, 0L, 0L, InventoryItemCode.GOLD_POUCH, 1),
+
+            // Gói tài nguyên Kim Cương (nhận ngay)
+            OfferSpec.gemPack("GEM_GOLD_POUCH_1M", "Rương Vàng Lớn (+1.000.000)", "💰", "Nhận ngay 1.000.000 Vàng", 300L, 0, 0L, 0L, 1_000_000L, 0L, 0L),
+            OfferSpec.gemPack("GEM_PACK_EXP", "Kho Sách EXP (+500.000)", "📚", "Nhận ngay 500.000 EXP Tướng", 300L, 0, 0L, 0L, 0L, 500_000L, 0L),
+            OfferSpec.gemPack("GEM_PACK_STONES", "1.000 Đá Tiến Bậc", "🔮", "Nhận ngay 1.000 Đá Tiến Bậc để Đột Phá", 400L, 0, 1_000L, 0L, 0L, 0L, 0L),
+            OfferSpec.gemPack("GEM_PACK_ESSENCE", "2.000 Tinh Hoa Thiên Phú", "💠", "Nhận ngay 2.000 Tinh Hoa Thiên Phú", 300L, 0, 0L, 2_000L, 0L, 0L, 0L),
+            OfferSpec.gemPack("GEM_PACK_SIGIL_SHARD", "50.000 Mảnh Ấn Ký", "✴️", "Nhận ngay 50.000 Mảnh Ấn Ký (đổi chip Thiên Phú, Đúc Lại Ấn Ký)", 500L, 0, 0L, 0L, 0L, 0L, 50_000L),
+            OfferSpec.gemPack("GEM_PACK_TICKET_10", "10 Vé Chiêu Mộ", "🎫", "Nhận ngay 10 Vé Chiêu Mộ", 1_800L, 10, 0L, 0L, 0L, 0L, 0L),
+            OfferSpec.gemPack("GEM_GROWTH_GEAR_CHEST", "Gói Trưởng Thành", "🎁", "500.000 Vàng + 200.000 EXP + 300 Đá Tiến Bậc + 500 Tinh Hoa + 10.000 Mảnh Ấn Ký", 600L, 0, 300L, 500L, 500_000L, 200_000L, 10_000L),
+            // Mảnh tướng bằng Kim Cương
+            OfferSpec.gemItems("GEM_SHARD_25", "Rương Chọn 25 Mảnh Tướng", "📦", "Chọn 1 tướng đang có để nhận +25 Mảnh", 300L, InventoryItemCode.SHARD_SELECTOR_25, 1),
+            OfferSpec.gemItems("GEM_SHARD_25_X5", "5 Rương Chọn 25 Mảnh Tướng", "📦", "5 rương, mỗi rương chọn 1 tướng đang có để nhận +25 Mảnh (tổng 125)", 1_400L, InventoryItemCode.SHARD_SELECTOR_25, 5),
+            OfferSpec.gemItems("GEM_HERO_5STAR_SHARD_BOX_X3", "3 Túi Hero 5★ Tự Chọn", "⭐", "3 túi, mỗi túi chọn 1 tướng 5★ bất kỳ và nhận 50 Mảnh (tổng 150)", 7_500L, InventoryItemCode.HERO_5STAR_SHARD_BOX, 3),
 
             new OfferSpec("SOUL_SHARD_CHEST", true, "Rương Chọn 25 Mảnh", "📦", "Chọn 1 tướng đang có để nhận +25 Mảnh", CurrencyType.SOUL, 200L, 0, 0L, 0L, InventoryItemCode.SHARD_SELECTOR_25, 1),
             new OfferSpec("SOUL_TICKET_2", true, "2 Vé Chiêu Mộ", "🎫", "Đổi Xu Linh Hồn lấy lượt quay", CurrencyType.SOUL, 300L, 2, 0L, 0L, null, 0),
@@ -173,6 +208,15 @@ public class ShopService {
         }
         if (offer.talentEssence() > 0) {
             profile.setTalentEssence(profile.getTalentEssence() + offer.talentEssence());
+        }
+        if (offer.gold() > 0) {
+            profile.setGold(profile.getGold() + offer.gold());
+        }
+        if (offer.heroExp() > 0) {
+            profile.setHeroExp(profile.getHeroExp() + offer.heroExp());
+        }
+        if (offer.sigilShards() > 0) {
+            profile.setSigilShards(profile.getSigilShards() + offer.sigilShards());
         }
         if (offer.itemCode() != null && offer.itemQty() > 0) {
             inventoryService.addItem(profile.getId(), offer.itemCode(), offer.itemQty());

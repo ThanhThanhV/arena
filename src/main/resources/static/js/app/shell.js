@@ -1,7 +1,7 @@
 // Module app/shell.js — renderAll, switchTab, thông báo badge, header, Sảnh chính (lobby), AFK tick, điều hướng tab tướng
 
 import { GameApi } from '../api.js?v=hvbv125';
-import { mountHeroDetailIdleCanvas } from '../idle-animator.js?v=hvbv123';
+import { mountHeroDetailIdleCanvas } from '../idle-animator.js?v=hvbv145';
 import { assetLoader, escapeHtml, findHero, fmtCompact, fmtDuration, fmtNum, heroAvatarHtml, showToast, state } from './core.js';
 import { renderArtifacts, renderCodex, renderHeroes } from './heroes.js';
 import { renderDuelDisk } from './duel-disk.js';

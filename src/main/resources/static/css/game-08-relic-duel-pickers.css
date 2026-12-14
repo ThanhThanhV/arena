@@ -2648,3 +2648,7 @@
 }
 .hv-skin-card b { font-size: 12px; color: #0f172a; }
 .hv-skin-card small { font-size: 9.5px; color: #64748b; min-height: 2.4em; }
+
+/* Pickers / chọn rương phải nổi trên màn hình được "dock" (Túi Đồ, Cửa Hàng… z-index 900),
+   nằm dưới popup xác nhận (.hv-confirm-backdrop 1350) */
+.modal-backdrop.modal-layer-top { z-index: 1300; }

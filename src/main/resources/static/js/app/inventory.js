@@ -1,12 +1,14 @@
 // Module app/inventory.js — Túi đồ: tab trang bị, thiên phú, Ấn (sigil)
 
 import { GameApi } from '../api.js?v=hvbv125';
-import { renderEquipIcon, renderSigilIcon, renderTalentIcon } from '../item-icons.js?v=hvbv125';
+import { renderEquipIcon, renderItemIcon, renderSigilIcon, renderTalentIcon } from '../item-icons.js?v=hvbv148';
 import { escapeHtml, findHero, fmtCompact, refreshState, showToast, state, withActionLock } from './core.js';
 import { closeItemSelectModal, talentRoman } from './pickers.js';
-import { closeComicUpgradeModal } from './awaken-modals.js';
+import { closeComicUpgradeModal, openComicConfirmModal } from './awaken-modals.js';
 import { groupTalentItems, openBagTalentUpgradeModal, openCraftTalentPopup, openEquipmentUpgradeModal, openQuickMergeTalentModal, simulateQuickMergeBag } from './upgrade-modals.js';
 import { renderInventoryModal } from './bag-shop.js';
+import { hasHvbvUi, openHvbvRuneCompose, openHvbvRuneList, openHvbvRuneRecast } from './hvbv-sigil-ui.js';
+import { openHvbvRuneTips } from './hvbv-bag-ui.js';
 import { dockScreen } from './shell.js';
 
 
@@ -107,6 +109,7 @@ function renderInventoryTalentsTab(body, resetScroll = false) {
                 <button type="button" class="btn btn-xs hv-bag-chip${filter === 'OFFENSE' ? ' active' : ''}" data-tinvcat="OFFENSE">⚔️ Công</button>
                 <button type="button" class="btn btn-xs hv-bag-chip${filter === 'DEFENSE' ? ' active' : ''}" data-tinvcat="DEFENSE">🛡️ Thủ</button>
                 <button type="button" class="btn btn-xs hv-bag-chip${filter === 'UTILITY' ? ' active' : ''}" data-tinvcat="UTILITY">✨ Bổ Trợ</button>
+                ${sigilShardPill(p)}
             </div>
             <div style="display:flex;gap:4px;align-items:center;width:100%;">
                 <button type="button" class="btn btn-gold btn-xs" id="btnBagMergeAllTalents" style="flex:1;">⚡ Ghép Nhanh${quickSim.totalMerges > 0 ? ` (${quickSim.totalMerges} lượt)` : ''}</button>
@@ -182,7 +185,19 @@ const SIGIL_CRAFT_GRADES = [
     { code: 'PURPLE', label: 'Tím', color: '#c084fc', gold: 20000, essence: 200, desc: '1 kỹ năng Cấp II' }
 ];
 
+// Mảnh Ấn Ký nhận khi tách 1 Ấn Ký (khớp SigilService.getDecomposeShards — bảng phân giải Ấn Ký II..VI game gốc).
+const SIGIL_DECOMPOSE_SHARDS = { GREEN: 300, BLUE: 1500, PURPLE: 7500, RED: 50000, GOLD: 50000 };
+
+function sigilShardPill(p) {
+    return `<span class="hv-talent-bal-pill" title="Mảnh Ấn Ký — nhận khi Tách Thiên Phú / Ấn Ký" style="display:inline-flex;align-items:center;gap:3px;">${renderItemIcon('SIGIL_SHARD', 16)} <strong>${fmtCompact(p.sigilShards || 0)}</strong></span>`;
+}
+
 function openSigilDetailModal(sigilId, ownerHero = null, slotIndex = null) {
+    if (hasHvbvUi()) {
+        // Giao diện gốc HVBV: popup Ấn Ký (UITipsRunes)
+        openHvbvRuneTips(sigilId, ownerHero ? { hero: ownerHero, slotIndex } : {});
+        return;
+    }
     const modal = document.getElementById('itemSelectModal');
     const titleEl = document.getElementById('itemSelectTitle');
     const body = document.getElementById('itemSelectBody');
@@ -213,14 +228,14 @@ function openSigilDetailModal(sigilId, ownerHero = null, slotIndex = null) {
             <div class="hv-upg-sec-head" style="margin:6px 0 5px;">Kỹ năng Ấn Ký</div>
             <div class="hv-sigil-skill-card" style="border-left-color:${sg.skill1GradeColor};">
                 <div class="hv-sigil-skill-head">
-                    <span class="hv-inline-ico-title">${renderTalentIcon(sg.skill1Code, sg.skill1Grade, 26)} ${escapeHtml(sg.skill1Name)} ${talentRoman(sg.skill1Grade)}</span>
+                    <span class="hv-inline-ico-title">${renderTalentIcon(sg.skill1Code, sg.skill1Grade, 26, 'skill')} ${escapeHtml(sg.skill1Name)} ${talentRoman(sg.skill1Grade)}</span>
                 </div>
                 <div class="hv-sigil-skill-desc">${escapeHtml(sg.skill1Desc)}</div>
             </div>
             ${sg.skill2Code ? `
                 <div class="hv-sigil-skill-card" style="border-left-color:${sg.skill2GradeColor};">
                     <div class="hv-sigil-skill-head">
-                        <span class="hv-inline-ico-title">${renderTalentIcon(sg.skill2Code, sg.skill2Grade, 26)} ${escapeHtml(sg.skill2Name)} ${talentRoman(sg.skill2Grade)}</span>
+                        <span class="hv-inline-ico-title">${renderTalentIcon(sg.skill2Code, sg.skill2Grade, 26, 'skill')} ${escapeHtml(sg.skill2Name)} ${talentRoman(sg.skill2Grade)}</span>
                     </div>
                     <div class="hv-sigil-skill-desc">${escapeHtml(sg.skill2Desc)}</div>
                 </div>
@@ -242,8 +257,9 @@ function openSigilDetailModal(sigilId, ownerHero = null, slotIndex = null) {
                     <button type="button" class="btn btn-gold btn-sm" id="btnSigilSwap">🔄 Thay đổi</button>
                 ` : `
                     <button type="button" class="btn btn-secondary btn-sm" id="btnSigilClose">Đóng</button>
+                    <button type="button" class="btn btn-danger btn-sm" id="btnSigilDecompose">Tách</button>
                     <button type="button" class="btn btn-primary btn-sm" id="btnSigilReforge">Đúc Lại${sg.pendingReforge ? ' •' : ''}</button>
-                    <button type="button" class="btn btn-gold btn-sm" id="btnSigilSynth" ${sg.canSynthesize ? '' : 'disabled'}>${isMaxGrade ? 'Tối đa' : `Hợp (${sg.nextGradeName})`}</button>
+                    <button type="button" class="btn btn-gold btn-sm" id="btnSigilSynth" ${sg.canSynthesize || (hasHvbvUi() && !isMaxGrade) ? '' : 'disabled'}>${isMaxGrade ? 'Tối đa' : `Hợp (${sg.nextGradeName})`}</button>
                 `}
             </div>
         `;
@@ -272,8 +288,40 @@ function openSigilDetailModal(sigilId, ownerHero = null, slotIndex = null) {
                 openSigilReforgeModal(sg.id);
             };
         }
+        const btnDecompose = document.getElementById('btnSigilDecompose');
+        if (btnDecompose) {
+            btnDecompose.onclick = async () => {
+                const gain = SIGIL_DECOMPOSE_SHARDS[sg.grade] || 0;
+                const skills = [sg.skill1Name && `${sg.skill1Name} ${talentRoman(sg.skill1Grade)}`,
+                    sg.skill2Name && `${sg.skill2Name} ${talentRoman(sg.skill2Grade)}`].filter(Boolean).join(' + ');
+                const ok = await openComicConfirmModal({
+                    ribbonPrefix: 'Tách',
+                    ribbonAccent: 'Ấn Ký',
+                    sectionTitle: 'Phân giải Ấn Ký thành Mảnh Ấn Ký',
+                    avatarHtml: renderSigilIcon(sg.sigilType, sg.grade, 46),
+                    title: `${sg.typeName} (${sg.gradeName})`,
+                    desc: `Nhận +${fmtCompact(gain)} Mảnh Ấn Ký (đang có ${fmtCompact(p.sigilShards || 0)}).`,
+                    sub: skills ? `Kỹ năng sẽ mất: ${skills}` : '',
+                    note: 'Không thể hoàn tác. Vàng đã dùng để Hợp Thành / Đúc Lại không được hoàn.',
+                    confirmLabel: `Tách (+${fmtCompact(gain)})`,
+                    confirmTone: 'red'
+                });
+                if (!ok) return;
+                withActionLock(async () => {
+                    try {
+                        const res = await GameApi.decomposeSigil(sg.id);
+                        closeItemSelectModal();
+                        showToast(res.message);
+                        await refreshState();
+                    } catch (e) { showToast(e.message, true); }
+                });
+            };
+        }
         const btnSynth = document.getElementById('btnSigilSynth');
-        if (btnSynth && sg.canSynthesize) {
+        if (btnSynth && hasHvbvUi() && !isMaxGrade) {
+            // Giao diện gốc HVBV: màn Hợp Thành Ấn Ký (UIEquip › Panel_runes)
+            btnSynth.onclick = () => { closeItemSelectModal(); openHvbvRuneCompose(sg.id); };
+        } else if (btnSynth && sg.canSynthesize) {
             btnSynth.onclick = () => withActionLock(async () => {
                 try {
                     const res = await GameApi.synthesizeSigil(sg.id);
@@ -294,6 +342,11 @@ function sigilGradeRoman(tier) {
 }
 
 function openSigilReforgeModal(sigilId) {
+    if (hasHvbvUi()) {
+        // Giao diện gốc HVBV: Đúc Lại Ấn Ký (UIRuneRecast)
+        openHvbvRuneRecast(sigilId);
+        return;
+    }
     const backdrop = document.getElementById('hvUpgradeModal');
     if (!backdrop) return;
 
@@ -304,7 +357,7 @@ function openSigilReforgeModal(sigilId) {
 
     const renderSkillRow = (skillCode, name, grade, desc) => `
         <div class="hv-sref-skill-item">
-            <div class="hv-sref-skill-ico">${renderTalentIcon(skillCode, grade, 34)}</div>
+            <div class="hv-sref-skill-ico">${renderTalentIcon(skillCode, grade, 34, 'skill')}</div>
             <div class="hv-sref-skill-txt">
                 <div class="hv-sref-skill-name">${escapeHtml(name)} ${talentRoman(grade)}</div>
                 <div class="hv-sref-skill-desc">${escapeHtml(desc)}</div>
@@ -327,9 +380,9 @@ function openSigilReforgeModal(sigilId) {
         }
         const p = state.data?.profile || { gold: 0, talentEssence: 0 };
         const mult = luckyMode ? 2 : 1;
-        const essNeed = (sg.reforgeEssenceCost || 0) * mult;
+        const essNeed = (sg.reforgeShardCost || 0) * mult; // Mảnh Ấn Ký
         const goldNeed = (sg.reforgeGoldCost || 0) * mult;
-        const enoughEss = (p.talentEssence || 0) >= essNeed;
+        const enoughEss = (p.sigilShards || 0) >= essNeed;
         const enoughGold = (p.gold || 0) >= goldNeed;
         const canRoll = enoughEss && enoughGold;
         const pity = sg.reforgePity || 0;
@@ -423,9 +476,9 @@ function openSigilReforgeModal(sigilId) {
                             ` : ''}
 
                             <div class="hv-sref-cost-row">
-                                <div class="hv-sref-cost-pill${enoughEss ? '' : ' lack'}" title="Tinh Hoa Thiên Phú: hiện có / yêu cầu">
-                                    <span>💠</span>
-                                    <span>${fmtCompact(p.talentEssence || 0)}/${fmtCompact(essNeed)}</span>
+                                <div class="hv-sref-cost-pill${enoughEss ? '' : ' lack'}" title="Mảnh Ấn Ký: hiện có / yêu cầu">
+                                    <span style="display:inline-flex;">${renderItemIcon('SIGIL_SHARD', 16)}</span>
+                                    <span>${fmtCompact(p.sigilShards || 0)}/${fmtCompact(essNeed)}</span>
                                 </div>
                                 <div class="hv-sref-cost-pill${enoughGold ? '' : ' lack'}" title="Vàng: hiện có / yêu cầu">
                                     <span>🪙</span>
@@ -502,6 +555,14 @@ function openSigilReforgeModal(sigilId) {
 }
 
 function openSigilPickerPopup(hero, slotIndex) {
+    if (hasHvbvUi()) {
+        // Giao diện gốc HVBV: Danh sách Ấn Ký (UIMyHeroRune)
+        openHvbvRuneList(hero, slotIndex, {
+            onGetMore: () => openCraftSigilPopup(),
+            onOpenDetail: (id) => openSigilDetailModal(id, hero, slotIndex)
+        });
+        return;
+    }
     const modal = document.getElementById('itemSelectModal');
     const titleEl = document.getElementById('itemSelectTitle');
     const body = document.getElementById('itemSelectBody');
@@ -552,8 +613,8 @@ function openSigilPickerPopup(hero, slotIndex) {
                         <strong class="hv-comic-title hv-inline-ico-title" style="font-size:12.5px;">${renderSigilIcon(sel.sigilType, sel.grade, 24)} ${escapeHtml(sel.typeName)}</strong>
                         <span class="hv-comic-next" style="font-size:10.5px;">${escapeHtml(sel.statSummary)}</span>
                     </div>
-                    <div class="hv-comic-accent hv-inline-ico-title" style="font-size:11px;margin-top:2px;">${renderTalentIcon(sel.skill1Code, sel.skill1Grade, 18)} <span><strong>${escapeHtml(sel.skill1Name)} ${talentRoman(sel.skill1Grade)}:</strong> ${escapeHtml(sel.skill1Desc)}</span></div>
-                    ${sel.skill2Code ? `<div class="hv-comic-accent hv-inline-ico-title" style="font-size:11px;margin-top:3px;">${renderTalentIcon(sel.skill2Code, sel.skill2Grade, 18)} <span><strong>${escapeHtml(sel.skill2Name)} ${talentRoman(sel.skill2Grade)}:</strong> ${escapeHtml(sel.skill2Desc)}</span></div>` : ''}
+                    <div class="hv-comic-accent hv-inline-ico-title" style="font-size:11px;margin-top:2px;">${renderTalentIcon(sel.skill1Code, sel.skill1Grade, 18, 'skill')} <span><strong>${escapeHtml(sel.skill1Name)} ${talentRoman(sel.skill1Grade)}:</strong> ${escapeHtml(sel.skill1Desc)}</span></div>
+                    ${sel.skill2Code ? `<div class="hv-comic-accent hv-inline-ico-title" style="font-size:11px;margin-top:3px;">${renderTalentIcon(sel.skill2Code, sel.skill2Grade, 18, 'skill')} <span><strong>${escapeHtml(sel.skill2Name)} ${talentRoman(sel.skill2Grade)}:</strong> ${escapeHtml(sel.skill2Desc)}</span></div>` : ''}
                     <div class="picker-footer" style="margin-top:8px;">
                         <button type="button" class="btn btn-secondary btn-sm" id="btnCancelSigilPick">Đóng</button>
                         ${equippedSigil ? `<button type="button" class="btn btn-danger btn-sm" id="btnUnequipSigilInsidePicker">Tháo</button>` : ''}
@@ -699,6 +760,7 @@ function renderInventorySigilsTab(body, resetScroll = false) {
                 <button type="button" class="btn btn-xs hv-bag-chip${filter === 'PURPLE' ? ' active' : ''}" data-sinvgr="PURPLE">Tím</button>
                 <button type="button" class="btn btn-xs hv-bag-chip${filter === 'BLUE' ? ' active' : ''}" data-sinvgr="BLUE">Lam</button>
                 <button type="button" class="btn btn-xs hv-bag-chip${filter === 'GREEN' ? ' active' : ''}" data-sinvgr="GREEN">Lục</button>
+                ${sigilShardPill(p)}
             </div>
             <button type="button" class="btn btn-gold btn-xs" id="btnBagCraftSigil">🔮 Đúc (${fmtCompact(p.talentEssence || 0)}💠)</button>
         </div>

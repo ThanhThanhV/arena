@@ -31,10 +31,10 @@ function render() {
                     </button>`).join('')}
             </div>
             <div class="hv-fs-desc">Triệu hồi ngẫu nhiên Anh Hùng <b>4–5★</b> hệ <b style="color:${FACTION_META[fs.faction].color}">${FACTION_META[fs.faction].name}</b><br>
-                Mỗi lần tốn <b>1 💠 Bảo Thạch Ma Lực</b>, nhận <b>${d.cardsPerSummon} 🃏 Thẻ Anh Hùng</b></div>
+                Mỗi lần tốn <b>1 🔹 Bảo Thạch Ma Lực</b>, nhận <b>${d.cardsPerSummon} 🃏 Thẻ Anh Hùng</b></div>
             <div class="hv-fs-cta">
-                <button type="button" class="hv-tb-btn gold" id="fsSummon1"><span>Triệu Hồi</span><small>💠 1</small></button>
-                <button type="button" class="hv-tb-btn gold" id="fsSummon10"><span>Triệu Hồi ×10</span><small>💠 10</small></button>
+                <button type="button" class="hv-tb-btn gold" id="fsSummon1"><span>Triệu Hồi</span><small>🔹 1</small></button>
+                <button type="button" class="hv-tb-btn gold" id="fsSummon10"><span>Triệu Hồi ×10</span><small>🔹 10</small></button>
             </div>`;
     } else if (fs.tab === 'transmute') {
         const deployed = deployedIds();
@@ -73,14 +73,14 @@ function render() {
                 <button type="button" class="hv-tb-tab ${fs.tab === 'shop' ? 'active' : ''}" data-fs-tab="shop">Tiệm hệ</button>
             </div>
             <div class="hv-fs-currency">
-                <span title="Bảo Thạch Ma Lực">💠 <b>${d.magicCrystals}</b></span>
+                <span title="Bảo Thạch Ma Lực">🔹 <b>${d.magicCrystals}</b></span>
                 <span title="Lệnh Xuyên Không">🌀 <b>${d.transmuteOrders}</b></span>
                 <span title="Thẻ Anh Hùng">🃏 <b>${d.heroCards}</b></span>
             </div>
             <div class="hv-fs-body">${body}</div>
             <div class="hv-e13-foot">
                 <button type="button" class="hv-bag-back-btn" id="fsBack" title="Quay lại">${BACK_ARROW_SVG}</button>
-                <span class="hv-e13-bal">Nguồn 💠🌀🃏: Tầm Bảo, Lịch Luyện</span>
+                <span class="hv-e13-bal">Nguồn 🔹🌀🃏: Tầm Bảo, Lịch Luyện</span>
             </div>
         </div>`;
 

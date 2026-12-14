@@ -1088,6 +1088,8 @@ public class HeroService {
                 t.role(),
                 t.role().getDisplayName(),
                 t.role().getIcon(),
+                com.academy.arena.domain.catalog.HeroDamageType.code(t),
+                com.academy.arena.domain.catalog.HeroDamageType.label(t),
                 t.rarity(),
                 t.rarity().getColorHex(),
                 hero.getLevel(),

@@ -21,10 +21,38 @@ public record SkillDefinition(
         boolean cleansesAllies,
         boolean dispelsEnemies,
         boolean grantsTeamBuff,
-        int hitCount
+        int hitCount,
+        double healMaxHpPct
 ) {
     public SkillDefinition {
         hitCount = Math.max(1, hitCount);
+        healMaxHpPct = Math.max(0.0, healMaxHpPct);
+    }
+
+    public SkillDefinition(
+            String name,
+            String description,
+            SkillTargetType targetType,
+            double multiplier,
+            double healMultiplier,
+            StatusEffectType effectType,
+            double effectChance,
+            int effectDuration,
+            double effectPower,
+            boolean grantsTeamShield,
+            double teamShieldMult,
+            double selfShieldMult,
+            int firstCastRound,
+            int cooldown,
+            boolean cleansesAllies,
+            boolean dispelsEnemies,
+            boolean grantsTeamBuff,
+            int hitCount
+    ) {
+        this(name, description, targetType, multiplier, healMultiplier,
+                effectType, effectChance, effectDuration, effectPower,
+                grantsTeamShield, teamShieldMult, selfShieldMult,
+                firstCastRound, cooldown, cleansesAllies, dispelsEnemies, grantsTeamBuff, hitCount, 0.0);
     }
 
     public SkillDefinition(
@@ -142,7 +170,16 @@ public record SkillDefinition(
                 name, description, targetType, multiplier, healMultiplier,
                 effectType, effectChance, effectDuration, effectPower,
                 grantsTeamShield, teamShieldMult, selfShieldMult,
-                firstCastRound, cooldown, cleansesAllies, dispelsEnemies, grantsTeamBuff, Math.max(1, hits)
+                firstCastRound, cooldown, cleansesAllies, dispelsEnemies, grantsTeamBuff, Math.max(1, hits), healMaxHpPct
+        );
+    }
+
+    public SkillDefinition withMaxHpHealPct(double pct) {
+        return new SkillDefinition(
+                name, description, targetType, multiplier, healMultiplier,
+                effectType, effectChance, effectDuration, effectPower,
+                grantsTeamShield, teamShieldMult, selfShieldMult,
+                firstCastRound, cooldown, cleansesAllies, dispelsEnemies, grantsTeamBuff, hitCount, Math.max(0.0, pct)
         );
     }
 }

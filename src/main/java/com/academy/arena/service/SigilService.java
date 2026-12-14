@@ -6,6 +6,7 @@ import com.academy.arena.domain.entity.SigilInstance;
 import com.academy.arena.domain.enums.SigilGrade;
 import com.academy.arena.domain.enums.SigilType;
 import com.academy.arena.domain.enums.TalentCode;
+import com.academy.arena.dto.SigilShardDecomposeResultDto;
 import com.academy.arena.dto.HeroDto;
 import com.academy.arena.dto.HeroSigilSlotDto;
 import com.academy.arena.dto.SigilActionResultDto;
@@ -66,6 +67,20 @@ public class SigilService {
             case BLUE -> 8_000L;
             case PURPLE -> 20_000L;
             default -> 0L;
+        };
+    }
+
+    /**
+     * Mảnh Ấn Ký nhận khi tách 1 Ấn Ký — theo bảng phân giải Ấn Ký II..VI của game gốc
+     * (Lục=II 300, Lam=III 1.500, Tím=IV 7.500, Đỏ=V 50.000, Vàng=VI 50.000).
+     */
+    public static long getDecomposeShards(SigilGrade grade) {
+        SigilGrade g = grade == null ? SigilGrade.GREEN : grade;
+        return switch (g) {
+            case GREEN -> 300L;
+            case BLUE -> 1_500L;
+            case PURPLE -> 7_500L;
+            case RED, GOLD -> 50_000L;
         };
     }
 
@@ -213,7 +228,7 @@ public class SigilService {
                 next != null ? next.getDisplayName() : null,
                 canSynth,
                 g.getReforgeGoldCost(),
-                g.getReforgeEssenceCost(),
+                g.getReforgeShardCost(),
                 s.getReforgePity(),
                 REFORGE_PITY_MAX,
                 pendingDto
@@ -250,7 +265,7 @@ public class SigilService {
     }
 
     public static void rollSkillsForGrade(SigilInstance sigil, SigilGrade grade) {
-        TalentCode[] pool = TalentCode.values();
+        TalentCode[] pool = TalentCode.sigilPool(); // bản gốc: kỹ năng Độc quyền không có trên Ấn Ký
         ThreadLocalRandom rng = ThreadLocalRandom.current();
         TalentCode first = pool[rng.nextInt(pool.length)];
         int firstGrade = rollSkillGrade(grade, rng);
@@ -263,7 +278,7 @@ public class SigilService {
                 second = pool[rng.nextInt(pool.length)];
             }
             if (second == first) {
-                second = pool[(first.ordinal() + 1) % pool.length];
+                second = TalentCode.nextInSigilPool(first);
             }
             sigil.setSkill2Code(second);
             sigil.setSkill2Grade(rollSkillGrade(grade, rng));
@@ -357,14 +372,14 @@ public class SigilService {
         SigilGrade g = sigil.getGrade();
         int mult = lucky ? 2 : 1;
         long goldCost = g.getReforgeGoldCost() * mult;
-        long essenceCost = g.getReforgeEssenceCost() * mult;
-        if (profile.getGold() < goldCost || profile.getTalentEssence() < essenceCost) {
-            throw new IllegalStateException("Cần " + goldCost + " Vàng và " + essenceCost + " Tinh Hoa để "
+        long shardCost = g.getReforgeShardCost() * mult;
+        if (profile.getGold() < goldCost || profile.getSigilShards() < shardCost) {
+            throw new IllegalStateException("Cần " + goldCost + " Vàng và " + shardCost + " Mảnh Ấn Ký để "
                     + (lucky ? "Đúc Lại May Mắn" : "Đúc Lại") + " Ấn Ký.");
         }
 
         profile.setGold(profile.getGold() - goldCost);
-        profile.setTalentEssence(profile.getTalentEssence() - essenceCost);
+        profile.setSigilShards(profile.getSigilShards() - shardCost);
 
         int nextPity = sigil.getReforgePity() + (lucky ? 2 : 1);
         boolean guaranteedRare = nextPity >= REFORGE_PITY_MAX;
@@ -374,7 +389,7 @@ public class SigilService {
         SigilType[] types = SigilType.values();
         SigilType rolledType = types[rng.nextInt(types.length)];
 
-        TalentCode[] pool = TalentCode.values();
+        TalentCode[] pool = TalentCode.sigilPool(); // bản gốc: kỹ năng Độc quyền không có trên Ấn Ký
         TalentCode first = pool[rng.nextInt(pool.length)];
         int firstGrade = guaranteedRare ? g.getMaxSkillGrade() : rollSkillGradeWithBonus(g, rng, lucky);
 
@@ -388,7 +403,7 @@ public class SigilService {
                 second = pool[rng.nextInt(pool.length)];
             }
             if (second == first) {
-                second = pool[(first.ordinal() + 1) % pool.length];
+                second = TalentCode.nextInSigilPool(first);
             }
             sigil.setPendingSkill2Code(second);
             sigil.setPendingSkill2Grade(guaranteedRare ? g.getMaxSkillGrade() : rollSkillGradeWithBonus(g, rng, lucky));
@@ -485,14 +500,14 @@ public class SigilService {
         // Preserve skill 1 (upgrading its grade if below nextGrade's min) and roll skill 2 if unlocked
         target.setSkill1Grade(Math.max(target.getSkill1Grade(), nextGrade.getMinSkillGrade()));
         if (nextGrade.getSkillSlots() >= 2 && target.getSkill2Code() == null) {
-            TalentCode[] pool = TalentCode.values();
+            TalentCode[] pool = TalentCode.sigilPool(); // bản gốc: kỹ năng Độc quyền không có trên Ấn Ký
             ThreadLocalRandom rng = ThreadLocalRandom.current();
             TalentCode second = target.getSkill1Code();
             for (int tries = 0; tries < 10 && second == target.getSkill1Code(); tries++) {
                 second = pool[rng.nextInt(pool.length)];
             }
             if (second == target.getSkill1Code()) {
-                second = pool[(target.getSkill1Code().ordinal() + 1) % pool.length];
+                second = TalentCode.nextInSigilPool(target.getSkill1Code());
             }
             target.setSkill2Code(second);
             target.setSkill2Grade(rollSkillGrade(nextGrade, rng));
@@ -509,6 +524,32 @@ public class SigilService {
         return new SigilActionResultDto(
                 "✨ Hợp Thành thành công [" + dto.typeName() + "] lên phẩm " + dto.gradeName() + "!",
                 dto
+        );
+    }
+
+    /**
+     * Tách (phân giải) 1 Ấn Ký trong túi thành Mảnh Ấn Ký. Ấn Ký đang gắn trên tướng phải gỡ trước.
+     * Tách từng cái một vì mỗi Ấn Ký có kỹ năng ngẫu nhiên riêng.
+     */
+    @Transactional
+    public SigilShardDecomposeResultDto decomposeSigil(Long sigilId) {
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        SigilInstance sigil = sigilRepo.findByIdAndPlayerId(sigilId, profile.getId())
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy Ấn Ký #" + sigilId));
+        if (sigil.getEquippedHeroId() != null) {
+            throw new IllegalStateException("Ấn Ký [" + sigil.getSigilType().getDisplayName()
+                    + "] đang gắn trên tướng — hãy gỡ ra túi trước khi tách.");
+        }
+        long gained = getDecomposeShards(sigil.getGrade());
+        String label = sigil.getSigilType().getDisplayName() + " - " + sigil.getGrade().getDisplayName();
+        sigilRepo.delete(sigil);
+        profile.setSigilShards(profile.getSigilShards() + gained);
+        playerRepo.save(profile);
+        return new SigilShardDecomposeResultDto(
+                "Đã tách [" + label + "] → +" + gained + " Mảnh Ấn Ký.",
+                1,
+                gained,
+                profile.getSigilShards()
         );
     }
 

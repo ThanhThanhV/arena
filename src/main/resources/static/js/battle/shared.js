@@ -1,7 +1,7 @@
 // battle/shared.js — Hằng số & hàm tiện ích dùng chung cho BattleCanvasRenderer (icon trạng thái, profile hoạt ảnh, easing)
 
 
-const SMOOTH_MOTION_HEROES = new Set(['DIV_GILGAMESH', 'DIV_TOHKA']);
+const SMOOTH_MOTION_HEROES = new Set(['DIV_GILGAMESH', 'DIV_TOHKA', 'DIV_THOR']);
 // Continuous high-continuity keyframe motion tracks for Gilgamesh & Tohka:
 // - Idle: 20-phase continuous cycle (handled in idle-animator.js smooth20)
 // - Basic Attack: 8 continuous interpolated frames
@@ -114,7 +114,9 @@ const STATUS_ICONS = {
     DEF_DOWN: '💔',
     ATK_DOWN: '⬇️',
     SPD_DOWN: '🐌',
-    HEAL_BLOCK: '🚫'
+    HEAL_BLOCK: '🚫',
+    PROVOKED: '📢',
+    HEAL_REDUCE: '🥀'
 };
 const ROLE_ICONS = {
     TANK: '🛡️',
@@ -148,13 +150,15 @@ const HERO_ANIM_PROFILES = {
     DIV_SOLARION:  { style: 'MELEE',  basicAnim: 'sun_spear',          ultVfx: 'FORTRESS_SLAM',            color: '#facc15' },
     DIV_AURORA:    { style: 'RANGED', basicAnim: 'mini_thunder',       ultVfx: 'LIGHTNING_STRIKE',         color: '#facc15' },
     DIV_TOHKA:     { style: 'MELEE',  basicAnim: 'astral_greatsword',  ultVfx: 'CELESTIAL_GREATSWORD_FALL', color: '#facc15' },
-    DIV_GILGAMESH: { style: 'RANGED', basicAnim: 'gate_weapon',        ultVfx: 'GATE_OF_BABYLON',           color: '#f59e0b' }
+    DIV_GILGAMESH: { style: 'RANGED', basicAnim: 'gate_weapon',        ultVfx: 'GATE_OF_BABYLON',           color: '#f59e0b' },
+    DIV_THOR:      { style: 'MELEE',  basicAnim: 'thor_hammer',        ultVfx: 'THOR_GEIRROD',              color: '#fde047' }
 };
 const FRAME_SCALE_OVERRIDES = {};
 const FRAME_ANCHOR_X_OVERRIDES = {};
 // Fine visual body-proportion normalization for bare-headed / compact-framing sprites
 const HERO_BODY_SCALE_OVERRIDES = {
-    cmb_rengo: 0.90
+    cmb_rengo: 0.90,
+    div_thor: 1.12
 };
 function clamp(v, min, max) {
     return Math.max(min, Math.min(max, v));

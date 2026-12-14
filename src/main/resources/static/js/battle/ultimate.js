@@ -5,6 +5,118 @@
 import { clamp, easeInOutQuad, easeInQuad, easeOutCubic, invWaveProgressCurve, lerp, smoothstep } from './shared.js';
 
 export class BattleUltimateMixin {
+    // Thor: low radial ground lightning arcs crackling outward from a point on the floor (perspective-flattened)
+    _spawnThorGroundArcs(x, y, count, radius, life = 0.30) {
+        if (!this.groundArcs) this.groundArcs = [];
+        for (let i = 0; i < count; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const len = radius * (0.65 + Math.random() * 0.55);
+            this.groundArcs.push({
+                x, y, ang, len,
+                startR: 6 + Math.random() * 6,
+                color: Math.random() < 0.62 ? '#fde047' : '#c084fc',
+                life: life * (0.8 + Math.random() * 0.4),
+                maxLife: life,
+                regen: 0,
+                pts: null
+            });
+        }
+    }
+    // Thor KN1 finisher: hammer slam that splits the ground across the WHOLE enemy formation
+    // (radiating glowing fissures to every enemy + traveling ground lightning + heavy multi-ring shockwave)
+    _spawnThorFormationQuake(cx, cy, enemies, power = 1) {
+        if (!this.quakeRings) this.quakeRings = [];
+        if (!this.groundCracks) this.groundCracks = [];
+        const RY = 0.5;
+        let far = 90;
+        for (const e of enemies) {
+            const dx = e.baseX - cx;
+            const dy = (e.baseY + 18) - cy;
+            far = Math.max(far, Math.sqrt(dx * dx + (dy / RY) * (dy / RY)));
+        }
+        const R = (far + 46) * power;
+
+        // Heavy shockwave: white flash front + thick gold ring + violet ring + wide dusty band
+        this.quakeRings.push({ x: cx, y: cy, maxR: R * 0.75, width: 20, color: '#ffffff', life: 0.22, maxLife: 0.22, delay: 0, ry: RY, fillA: 0.55 });
+        this.quakeRings.push({ x: cx, y: cy, maxR: R, width: 13, color: '#fde047', life: 0.52, maxLife: 0.52, delay: 0.02, ry: RY, fillA: 0.34 });
+        this.quakeRings.push({ x: cx, y: cy, maxR: R * 0.86, width: 8, color: '#c084fc', life: 0.48, maxLife: 0.48, delay: 0.06, ry: RY, fillA: 0.26 });
+        this.quakeRings.push({ x: cx, y: cy, maxR: R * 1.12, width: 26, color: '#fef3c7', life: 0.70, maxLife: 0.70, delay: 0.10, ry: RY, fillA: 0.18 });
+
+        const makeCrack = (tx, ty, extend, life) => {
+            const dx = tx - cx;
+            const dy = ty - cy;
+            const len = Math.sqrt(dx * dx + dy * dy) * extend;
+            const ang = Math.atan2(dy, dx);
+            const segs = Math.max(5, Math.round(len / 22));
+            const pts = [{ x: cx, y: cy }];
+            for (let s = 1; s <= segs; s++) {
+                const f = s / segs;
+                const jit = (Math.random() - 0.5) * 16 * (s === segs ? 0.3 : 1);
+                pts.push({
+                    x: cx + Math.cos(ang) * len * f + Math.cos(ang + Math.PI / 2) * jit,
+                    y: cy + Math.sin(ang) * len * f + Math.sin(ang + Math.PI / 2) * jit * 0.6
+                });
+            }
+            this.groundCracks.push({ pts, age: 0, grow: 0.20, life, maxLife: life, width: 4.5 });
+            // short side branch
+            if (pts.length > 4) {
+                const k = 2 + Math.floor(Math.random() * (pts.length - 3));
+                const b0 = pts[k];
+                const bAng = ang + (Math.random() < 0.5 ? -1 : 1) * (0.5 + Math.random() * 0.5);
+                const bl = 26 + Math.random() * 26;
+                const bp = [b0, { x: b0.x + Math.cos(bAng) * bl * 0.5 + (Math.random() - 0.5) * 6, y: b0.y + Math.sin(bAng) * bl * 0.3 }, { x: b0.x + Math.cos(bAng) * bl, y: b0.y + Math.sin(bAng) * bl * 0.55 }];
+                this.groundCracks.push({ pts: bp, age: -0.05, grow: 0.14, life: life * 0.85, maxLife: life * 0.85, width: 3 });
+            }
+            return pts;
+        };
+
+        const act = this.activeAction;
+        const schedule = (delay, fn) => {
+            if (act && act.triggers) act.triggers.push({ at: act.elapsed + delay, fired: false, fn });
+            else fn();
+        };
+
+        enemies.forEach((e) => {
+            const ex = e.baseX;
+            const ey = e.baseY + 18;
+            const pts = makeCrack(ex, ey, 1.28, 1.15);
+            const dist = Math.hypot(ex - cx, ey - cy);
+            const arrive = dist / 820;
+            // ground lightning racing along the fissure, then erupting around each enemy's feet
+            pts.forEach((p, i) => {
+                if (i === 0 || i % 2 === 1) return;
+                schedule((i / pts.length) * arrive, () => this._spawnThorGroundArcs(p.x, p.y, 2, 22, 0.24));
+            });
+            schedule(arrive, () => {
+                this._spawnThorGroundArcs(ex, ey, 7, 44, 0.40);
+                this.quakeRings.push({ x: ex, y: ey, maxR: 46, width: 6, color: '#fde047', life: 0.30, maxLife: 0.30, delay: 0, ry: 0.36, fillA: 0.3 });
+                this._spawnBurst(ex, ey - 8, '#fde047', 6, 'spark');
+                e.recoilX = (e.playerSide ? -1 : 1) * 9;
+                e.hitFlash = Math.max(e.hitFlash || 0, 0.55);
+            });
+        });
+        // a few extra random fissures for a full shattered-ground look
+        const extra = 6;
+        for (let i = 0; i < extra; i++) {
+            const a = (Math.PI * 2 * i) / extra + (Math.random() - 0.5) * 0.6;
+            const rl = far * (0.45 + Math.random() * 0.35);
+            makeCrack(cx + Math.cos(a) * rl, cy + Math.sin(a) * rl * RY, 1.0, 0.95);
+        }
+        this._spawnThorGroundArcs(cx, cy, 14, 62, 0.40);
+        this._spawnBurst(cx, cy - 8, '#fde047', 18, 'spark');
+        this._spawnBurst(cx, cy - 4, '#c084fc', 10, 'spark');
+        this.impactFlash = { x: cx, y: cy - 10, color: '#fffbeb', life: 0.16, maxLife: 0.16 };
+    }
+    // Thor: hammer-to-ground impact => expanding flat quake shockwave rings + low short ground lightning
+    _spawnThorGroundQuake(x, y, power = 1) {
+        if (!this.quakeRings) this.quakeRings = [];
+        const p = Math.max(0.3, power);
+        this.quakeRings.push({ x, y, maxR: 120 * p, width: 7 * p, color: '#fde047', life: 0.46, maxLife: 0.46, delay: 0 });
+        this.quakeRings.push({ x, y, maxR: 92 * p, width: 5 * p, color: '#c084fc', life: 0.40, maxLife: 0.40, delay: 0.05 });
+        this.quakeRings.push({ x, y, maxR: 150 * p, width: 3 * p, color: '#fef3c7', life: 0.56, maxLife: 0.56, delay: 0.09 });
+        this._spawnThorGroundArcs(x, y, Math.round(9 + 5 * p), 46 * p, 0.34);
+        this._spawnBurst(x, y - 6, '#fde047', Math.round(8 + 6 * p), 'spark');
+    }
     _scheduleUltimateBatch(batch, isUltimate = true) {
         const primaryIdx = batch.indices[0];
         const primary = this.events[primaryIdx];
@@ -62,10 +174,12 @@ export class BattleUltimateMixin {
         const isTohkaUltWave = isUltimate && actor.templateCode === 'DIV_TOHKA' && enemyTargets.length > 0;
         const isGilgameshKn1 = !isUltimate && actor.templateCode === 'DIV_GILGAMESH' && enemyTargets.length > 0;
         const isGilgameshUlt = isUltimate && actor.templateCode === 'DIV_GILGAMESH' && enemyTargets.length > 0;
+        const isThorKn1 = !isUltimate && actor.templateCode === 'DIV_THOR' && enemyTargets.length > 0;
+        const isThorUlt = isUltimate && actor.templateCode === 'DIV_THOR' && allyTargets.length > 0;
 
         if (isUltimate) {
             this.targetDimAlpha = 0.28;
-            if (!isGilgameshUlt && !isTohkaUltWave) {
+            if (!isGilgameshUlt && !isTohkaUltWave && !isThorUlt) {
                 this.ultimateBanner = {
                     header: `⚡ TUYỆT KỸ — ${actor.name.toUpperCase()}`,
                     skillName: primary.skillName || 'Tuyệt Kỹ',
@@ -77,9 +191,22 @@ export class BattleUltimateMixin {
                 };
             } else {
                 this.ultimateBanner = null;
+                if (isThorUlt) {
+                    this.skillShowcase = {
+                        assetKey: actor.assetKey,
+                        skillName: primary.skillName || 'Lôi Quang Hộ Mệnh',
+                        color: '#ef4444',
+                        accent: '#fde047',
+                        playerSide: actor.playerSide,
+                        elapsed: 0,
+                        ttl: 1.48,
+                        hitFlash: 0,
+                        shakeMag: 0
+                    };
+                }
             }
         } else {
-            this.targetDimAlpha = isTohkaOmnislash ? 0.16 : 0.10;
+            this.targetDimAlpha = (isTohkaOmnislash || isThorKn1) ? 0.18 : 0.10;
             this.ultimateBanner = {
                 header: actor.name,
                 skillName: primary.skillName || 'Kỹ Năng',
@@ -96,7 +223,7 @@ export class BattleUltimateMixin {
         const impactAt = isUltimate ? 0.48 : 0.32;
         const strikeEnd = isUltimate ? 0.70 : 0.48;
         const followEnd = isUltimate ? 0.92 : 0.66;
-        const dur = isGilgameshUlt ? 1.76 : (isGilgameshKn1 ? 1.14 : (isTohkaOmnislash ? 1.48 : (isTohkaUltWave ? 1.42 : (isUltimate ? 1.24 : 0.88))));
+        const dur = isGilgameshUlt ? 1.76 : (isGilgameshKn1 ? 1.14 : (isTohkaOmnislash ? 1.52 : (isTohkaUltWave ? 1.42 : (isUltimate ? 1.24 : 0.88))));
 
         let batchTotalDmg = 0;
         let batchTotalHeal = 0;
@@ -107,22 +234,15 @@ export class BattleUltimateMixin {
                 batchTotalHeal += (e.ev.amount || 0);
             }
         }
+        const isOffensiveSkill = enemyTargets.length > 0
+            && (batchTotalDmg > 0 || effectEntries.some(e =>
+                (e.ev.type === 'ACTIVE_SKILL' || e.ev.type === 'ULTIMATE')
+                && e.ev.targetUnitId
+                && seenEnemy.has(e.ev.targetUnitId)
+                && ((e.ev.amount || 0) > 0 || (e.ev.shieldAbsorbed || 0) > 0)
+            ));
 
-        for (let i = 0; i < 12; i++) {
-            const ang = (Math.PI * 2 * i) / 12;
-            const dist = 38 + Math.random() * 14;
-            this.particles.push({
-                kind: 'star',
-                x: actor.baseX + Math.cos(ang) * dist,
-                y: actor.baseY + Math.sin(ang) * dist,
-                vx: -Math.cos(ang) * dist * 2.4,
-                vy: -Math.sin(ang) * dist * 2.4,
-                life: 0.34,
-                maxLife: 0.34,
-                color: profile.color,
-                size: 3.4
-            });
-        }
+        // (Cast-start converging star particles removed per design: no star effect when casting skills)
 
         const triggers = [];
         if (!this.previewMode && (batchTotalDmg > 0 || batchTotalHeal > 0)) {
@@ -183,14 +303,23 @@ export class BattleUltimateMixin {
                     this._spawnPaintedVfx('heal', tx, ty - 6, 98, 0, 0.42, false);
                     this._spawnBurst(tx, ty, '#4ade80', 8, 'star');
                     this._addFloatingText(tx + staggerX, ty - 62, `+${this._fmtCompact(ev.amount)} HP`, '#4ade80', 13);
+                    if (ev.appliedStatus === 'SHIELD') {
+                        target.shieldFlash = 1.0;
+                        this._spawnBurst(tx, ty - 4, '#38bdf8', 7, 'star');
+                        this._addFloatingText(tx + staggerX, ty - 78, '🔰 +Khiên Lôi', '#67e8f9', 11.5);
+                    }
                 } else {
                     this._spawnBurst(tx, ty, '#4ade80', 5, 'star');
-                    const buffLbl = ev.appliedStatus === 'IMMUNITY' ? '✨ MIỄN NHIỄM!'
+                    const buffLbl = ev.appliedStatus === 'SHIELD' ? '🔰 +Khiên Lôi'
+                        : (ev.appliedStatus === 'IMMUNITY' ? '✨ MIỄN NHIỄM!'
                         : (ev.appliedStatus === 'ATK_UP' ? '⬆️ TĂNG CÔNG!'
                         : (ev.appliedStatus === 'DEF_UP' ? '🛡️ TĂNG THỦ!'
-                        : (ev.appliedStatus === 'SPD_UP' ? '💨 TĂNG TỐC!' : null)));
+                        : (ev.appliedStatus === 'SPD_UP' ? '💨 TĂNG TỐC!' : null))));
+                    if (ev.appliedStatus === 'SHIELD') {
+                        target.shieldFlash = 1.0;
+                    }
                     if (buffLbl) {
-                        this._addFloatingText(tx + staggerX, ty - 62, buffLbl, '#fde047', 11);
+                        this._addFloatingText(tx + staggerX, ty - 62, buffLbl, ev.appliedStatus === 'SHIELD' ? '#67e8f9' : '#fde047', 11.5);
                     }
                 }
             } else if (ev.type === 'BUFF') {
@@ -215,7 +344,7 @@ export class BattleUltimateMixin {
                 const flipVfx = !actor.playerSide;
                 const ultVfx = profile.ultVfx;
                 const bodyY = this._unitBaseBodyY(target);
-                if (ultVfx === 'METEOR_RAIN' || ultVfx === 'HELLFIRE' || ultVfx === 'FORTRESS_SLAM' || ultVfx === 'FIST_BARRAGE') {
+                if (ultVfx === 'METEOR_RAIN' || ultVfx === 'HELLFIRE' || ultVfx === 'FORTRESS_SLAM' || ultVfx === 'FIST_BARRAGE' || ultVfx === 'THOR_GEIRROD') {
                     this._spawnPaintedVfx('explosion', target.baseX, bodyY, 112, (Math.random() - 0.5) * 0.5, 0.42, flipVfx);
                     this._spawnAnimeSmokeAndDebris(target.baseX, target.baseY + 18, true);
                     this._spawnGroundDecal(target.baseX, target.baseY + 18, 34);
@@ -444,10 +573,13 @@ export class BattleUltimateMixin {
                 }
             });
 
+            let vanishBackFxFired = false;
+            let reappearHomeFxFired = false;
             this.activeAction = {
                 elapsed: 0,
                 duration: dur,
                 actor,
+                isSkillCast: isOffensiveSkill,
                 rawIndices: batch.indices,
                 triggers,
                 motionFn: (t, _prev, dt) => {
@@ -534,32 +666,71 @@ export class BattleUltimateMixin {
                             actor.scaleY = 1;
                         }
                     } else {
-                        // Phase 5: Smooth Flat Dash Return (3:DASH -> 10:LAND_RECOVER -> Idle)
-                        this.targetDimAlpha = 0;
-                        this.cam.targetZoom = 1;
-                        this.cam.targetX = this.logicalWidth / 2;
-                        this.cam.targetY = this.logicalHeight / 2;
-                        const p = easeInOutQuad(clamp((t - 1.22) / (dur - 1.22), 0, 1));
-                        if (p < 0.98) {
-                            actor.animState = 'MOVE';
-                            actor.sheetFrame = is12f ? (p < 0.78 ? 3 : 10) : (p < 0.72 ? 1 : -1);
-                            actor.ghostAlpha = 1;
-                            actor.castGlow = 0;
-                            const dashArc = Math.sin(p * Math.PI);
-                            actor.lean = -dir * 0.09 * dashArc;
-                            actor.scaleX = 1 + 0.04 * dashArc;
-                            actor.scaleY = 1 - 0.03 * dashArc;
-                            actor.x = lerp(landX, actor.baseX, p);
-                            actor.y = lerp(landY, actor.baseY, p);
+                        // Phase 5: Astral Blink Return — Vanish at enemy formation center -> Reappear at home slot
+                        const retDur = Math.max(0.12, dur - 1.22);
+                        const p = clamp((t - 1.22) / retDur, 0, 1);
+                        if (p < 0.40) {
+                            const vp = clamp(p / 0.40, 0, 1);
+                            actor.animState = 'SKILL';
+                            actor.sheetFrame = is12f ? 10 : 2;
+                            actor.x = landX;
+                            actor.y = landY;
                             actor.jumpY = 0;
-                            if (p < 0.78) {
-                                afterT += dt;
-                                if (afterT >= 0.036) {
-                                    afterT = 0;
-                                    this._spawnAfterimage(actor, '#67e8f9', 0.20);
-                                }
+                            actor.lean = 0;
+                            actor.scaleX = 1;
+                            actor.scaleY = 1;
+                            actor.castGlow = lerp(0.55, 0, vp);
+                            actor.ghostAlpha = 1 - smoothstep(vp);
+                            if (!vanishBackFxFired) {
+                                vanishBackFxFired = true;
+                                this.rings.push({ x: landX, y: landY - 8, color: '#67e8f9', maxR: 48, life: 0.24, maxLife: 0.24 });
+                                this._spawnBurst(landX, landY - 10, '#facc15', 8, 'star');
+                                this._spawnBurst(landX, landY - 8, '#67e8f9', 6, 'spark');
+                            }
+                        } else if (p < 0.56) {
+                            this.targetDimAlpha = 0;
+                            this.cam.targetZoom = 1;
+                            this.cam.targetX = this.logicalWidth / 2;
+                            this.cam.targetY = this.logicalHeight / 2;
+                            actor.animState = 'SKILL';
+                            actor.sheetFrame = is12f ? 10 : -1;
+                            actor.ghostAlpha = 0;
+                            actor.castGlow = 0;
+                            actor.lean = 0;
+                            actor.scaleX = 1;
+                            actor.scaleY = 1;
+                            actor.x = actor.baseX;
+                            actor.y = actor.baseY;
+                            actor.jumpY = 0;
+                        } else if (p < 0.96) {
+                            this.targetDimAlpha = 0;
+                            this.cam.targetZoom = 1;
+                            this.cam.targetX = this.logicalWidth / 2;
+                            this.cam.targetY = this.logicalHeight / 2;
+                            const rp = clamp((p - 0.56) / 0.40, 0, 1);
+                            actor.animState = 'IDLE';
+                            actor.sheetFrame = -1;
+                            actor.smoothPose = null;
+                            actor.actionClip = null;
+                            actor.x = actor.baseX;
+                            actor.y = actor.baseY;
+                            actor.jumpY = 0;
+                            actor.lean = 0;
+                            actor.scaleX = 1;
+                            actor.scaleY = 1;
+                            actor.castGlow = lerp(0.42, 0, rp);
+                            actor.ghostAlpha = smoothstep(rp);
+                            if (!reappearHomeFxFired) {
+                                reappearHomeFxFired = true;
+                                this.rings.push({ x: actor.baseX, y: actor.baseY - 8, color: '#facc15', maxR: 40, life: 0.24, maxLife: 0.24 });
+                                this._spawnBurst(actor.baseX, actor.baseY - 10, '#67e8f9', 7, 'star');
+                                this._spawnBurst(actor.baseX, actor.baseY - 8, '#facc15', 5, 'spark');
                             }
                         } else {
+                            this.targetDimAlpha = 0;
+                            this.cam.targetZoom = 1;
+                            this.cam.targetX = this.logicalWidth / 2;
+                            this.cam.targetY = this.logicalHeight / 2;
                             actor.animState = 'IDLE';
                             actor.sheetFrame = -1;
                             actor.smoothPose = null;
@@ -578,7 +749,7 @@ export class BattleUltimateMixin {
                         // Phase-lock KN1 (24 stabilized frames) directly to Tohka's 5 physical Omnislash phases:
                         // 0.00-0.10s crouch (#0..#1.8) -> 0.10-0.28s dash vanish (#2.0..#4.5) ->
                         // 0.80-0.90s plunge drop (#12.0..#13.8) -> 0.90-1.14s EXACT sword-plant impact (#14.0->#15.2->#16.2) ->
-                        // 1.14-1.22s lift sword (#16.5..#18.5) -> 1.22-dur dash return (#19.0..#23.0)
+                        // 1.14-1.22s lift sword (#16.5..#18.5) -> 1.22-dur astral vanish in place (#18.5..#20.5) & reappear in Idle
                         let fPos = 0;
                         if (t < 0.10) {
                             fPos = lerp(0.0, 1.8, smoothstep(t / 0.10));
@@ -595,7 +766,8 @@ export class BattleUltimateMixin {
                         } else if (t < 1.22) {
                             fPos = lerp(16.5, 18.5, clamp((t - 1.14) / 0.08, 0, 1));
                         } else {
-                            fPos = lerp(19.0, 23.0, clamp((t - 1.22) / Math.max(0.08, dur - 1.22), 0, 1));
+                            const vp = clamp((t - 1.22) / Math.max(0.06, (dur - 1.22) * 0.40), 0, 1);
+                            fPos = lerp(18.5, 20.5, vp);
                         }
                         actor.smoothPose = null;
                         actor.scaleX = 1;
@@ -781,6 +953,7 @@ export class BattleUltimateMixin {
                 elapsed: 0,
                 duration: dur,
                 actor,
+                isSkillCast: isOffensiveSkill,
                 rawIndices: batch.indices,
                 triggers,
                 motionFn: (t, _prev, dt) => {
@@ -850,11 +1023,6 @@ export class BattleUltimateMixin {
                         actor.scaleY = 1;
                         if (dp > 0.55) {
                             this.targetDimAlpha = 0;
-                        }
-                        afterT += dt;
-                        if (afterT >= 0.055 && dp < 0.72) {
-                            afterT = 0;
-                            this._spawnAfterimage(actor, '#67e8f9', 0.16);
                         }
                     } else {
                         // Phase 5: Touchdown Land & Settle -> 60 FPS Idle (feet firmly on ground!)
@@ -994,6 +1162,7 @@ export class BattleUltimateMixin {
                 elapsed: 0,
                 duration: kn1Dur,
                 actor,
+                isSkillCast: isOffensiveSkill,
                 rawIndices: batch.indices,
                 triggers,
                 motionFn: (t) => {
@@ -1184,6 +1353,7 @@ export class BattleUltimateMixin {
                 elapsed: 0,
                 duration: ultDur,
                 actor,
+                isSkillCast: isOffensiveSkill,
                 rawIndices: batch.indices,
                 triggers,
                 motionFn: (t) => {
@@ -1263,6 +1433,367 @@ export class BattleUltimateMixin {
                     actor.scaleX = 1;
                     actor.scaleY = 1;
                     actor.actionClip = { type: 'kn3', tNorm: clamp(fPos / 28, 0, 0.9999) };
+                }
+            };
+            return ultDur + 0.08;
+        }
+
+        if (isThorKn1) {
+            // Thor KN1 (Lôi Đình Phá Giáp) — 24 smooth frames:
+            // 0.00-0.16s coil -> 0.16s throw Mjölnir boomerang across enemy team -> 0.50-0.78s empty-hand dash to enemy center ->
+            // 0.78-0.90s leap & catch Mjölnir overhead -> 0.90s THUNDER GROUND SLAM + forked lightnings on all enemies -> 1.22-1.56s return
+            const kn1Dur = 1.56;
+            const g = this._getGridGeometry();
+            const enemyCenterX = this.previewMode
+                ? (enemyTargets.reduce((s, u) => s + u.baseX, 0) / Math.max(1, enemyTargets.length))
+                : (actor.playerSide ? g.rightCols[1] : g.leftCols[1]);
+            const enemyCenterY = this.previewMode
+                ? (enemyTargets.reduce((s, u) => s + u.baseY, 0) / Math.max(1, enemyTargets.length))
+                : g.midY;
+            const landX = clamp(enemyCenterX, 56, this.logicalWidth - 56);
+            const landY = enemyCenterY;
+            const farX = clamp(actor.playerSide ? (g.rightCols[2] + 18) : (g.leftCols[2] - 18), 32, this.logicalWidth - 32);
+            const farY = enemyCenterY - 22;
+
+            // 1. Launch spinning Mjölnir boomerang at throw release (0.16s)
+            triggers.push({
+                at: 0.16,
+                fired: false,
+                fn: () => {
+                    const startX = actor.baseX + dir * 24;
+                    const startY = this._unitBaseBodyY(actor) - 6;
+                    this.boomerangHammers.push({
+                        fromX: startX,
+                        fromY: startY,
+                        apexX: farX,
+                        apexY: farY,
+                        catchX: landX,
+                        catchY: landY - 36,
+                        x: startX,
+                        y: startY,
+                        dir,
+                        arcH: 52,
+                        returnDip: 44,
+                        size: 56,
+                        angle: 0,
+                        spinSpeed: 26,
+                        elapsed: 0,
+                        dur: 0.62,
+                        trail: []
+                    });
+                    this.rings.push({ x: startX, y: startY, color: '#fde047', maxR: 42, life: 0.26, maxLife: 0.26 });
+                    this._spawnBurst(startX, startY, '#fde047', 10, 'star');
+                    this._addCameraImpulse(dir * 8, 2);
+                }
+            });
+
+            // 2. Boomerang sweep Hits 1 & 2 across enemy formation (0.36s & 0.58s)
+            effectEntries.forEach((entry, i) => {
+                const target = entry.ev.targetUnitId ? this.units.get(entry.ev.targetUnitId) : null;
+                const hits = getEventHits(entry.ev);
+                if (hits.length > 1 && entry.ev.type !== 'HEAL' && entry.ev.type !== 'BUFF') {
+                    for (let h = 0; h < hits.length - 1; h++) {
+                        triggers.push({
+                            at: 0.36 + h * 0.22 + i * 0.02,
+                            fired: false,
+                            fn: () => {
+                                applyIntermediateHit(entry, hits[h], h, i);
+                                if (target) {
+                                    this.rings.push({ x: target.baseX, y: this._unitBaseBodyY(target), color: h % 2 === 0 ? '#fde047' : '#c084fc', maxR: 38, life: 0.24, maxLife: 0.24 });
+                                    this._spawnBurst(target.baseX, this._unitBaseBodyY(target), '#fde047', 6, 'spark');
+                                }
+                            }
+                        });
+                    }
+                    triggers.push({
+                        at: 0.90 + i * 0.015,
+                        fired: false,
+                        fn: () => applyEffectEntry(entry, i, hits[hits.length - 1], false)
+                    });
+                } else {
+                    triggers.push({
+                        at: 0.90 + i * 0.015,
+                        fired: false,
+                        fn: () => applyEffectEntry(entry, i, null, false)
+                    });
+                }
+            });
+
+            // 3. Catch flash overhead at enemy center (0.78s)
+            triggers.push({
+                at: 0.78,
+                fired: false,
+                fn: () => {
+                    this.rings.push({ x: landX, y: landY - 34, color: '#fde047', maxR: 54, life: 0.28, maxLife: 0.28 });
+                    this._spawnBurst(landX, landY - 34, '#fde047', 12, 'star');
+                    this._spawnBurst(landX, landY - 34, '#c084fc', 8, 'spark');
+                }
+            });
+
+            // 4. THUNDER GROUND SLAM at enemy formation center (0.90s) — low radial ground lightning + quake shockwave
+            triggers.push({
+                at: 0.90,
+                fired: false,
+                fn: () => {
+                    const slamGroundY = landY + g.footOffset;
+                    const slamX = landX + dir * 22;
+                    this._spawnThorFormationQuake(slamX, slamGroundY, enemyTargets, 1);
+                    this._spawnGroundDecal(slamX, slamGroundY, this.previewMode ? 52 : 70);
+                    this._spawnAnimeSmokeAndDebris(slamX, slamGroundY, true);
+                    this._addCameraImpulse(dir * 60, 280);
+                    this.hitstopTime = 0.045;
+                }
+            });
+
+            triggers.push({
+                at: 1.06,
+                fired: false,
+                fn: () => {
+                    for (const d of deathByTarget.values()) {
+                        this._applyEventOnce(d.idx, d.ev);
+                        const target = d.ev.targetUnitId ? this.units.get(d.ev.targetUnitId) : null;
+                        if (target) this._spawnDeathEffect(target);
+                    }
+                    deathByTarget.clear();
+                }
+            });
+
+            let takeoffDust = false;
+            this.activeAction = {
+                elapsed: 0,
+                duration: kn1Dur,
+                actor,
+                isSkillCast: isOffensiveSkill,
+                rawIndices: batch.indices,
+                triggers,
+                motionFn: (t) => {
+                    let fPos = 0;
+                    if (t < 0.16) {
+                        // Phase 1: Coil & windup at home slot
+                        const p = smoothstep(t / 0.16);
+                        actor.animState = 'SKILL';
+                        actor.x = lerp(actor.baseX, actor.baseX - dir * 8, p);
+                        actor.y = actor.baseY;
+                        actor.jumpY = 0;
+                        actor.castGlow = 0.35 + p * 0.55;
+                        fPos = lerp(0.0, 3.0, p);
+                    } else if (t < 0.50) {
+                        // Phase 2: Throw release follow-through while Mjölnir boomerangs across enemy backline
+                        const p = clamp((t - 0.16) / 0.34, 0, 1);
+                        actor.animState = 'SKILL';
+                        actor.x = lerp(actor.baseX - dir * 8, actor.baseX + dir * 10, easeOutCubic(Math.min(1, p * 2.4)));
+                        actor.y = actor.baseY;
+                        actor.jumpY = 0;
+                        actor.castGlow = lerp(0.90, 0.45, p);
+                        fPos = lerp(3.2, 6.2, p);
+                    } else if (t < 0.78) {
+                        // Phase 3: Empty-handed high-speed dash to enemy formation center
+                        if (!takeoffDust) {
+                            takeoffDust = true;
+                            this._spawnTakeoffDust(actor.x, actor.baseY + 18, -dir);
+                        }
+                        const p = easeOutCubic(clamp((t - 0.50) / 0.28, 0, 1));
+                        actor.animState = 'MOVE';
+                        actor.x = lerp(actor.baseX + dir * 10, landX, p);
+                        actor.y = lerp(actor.baseY, landY, p);
+                        actor.jumpY = Math.sin(p * Math.PI) * 14;
+                        actor.castGlow = 0.75;
+                        fPos = lerp(7.0, 11.4, p);
+                    } else if (t < 0.90) {
+                        // Phase 4: Leap & Catch Mjölnir overhead right at enemy center
+                        const p = clamp((t - 0.78) / 0.12, 0, 1);
+                        actor.animState = 'SKILL';
+                        actor.x = landX;
+                        actor.y = landY;
+                        actor.jumpY = lerp(26, 0, easeInQuad(p));
+                        actor.castGlow = 1.0;
+                        fPos = lerp(12.0, 15.6, p);
+                    } else if (t < 1.22) {
+                        // Phase 5: Massive Ground Thunder Slam hold
+                        const p = clamp((t - 0.90) / 0.32, 0, 1);
+                        actor.animState = 'SKILL';
+                        actor.x = landX;
+                        actor.y = landY;
+                        actor.jumpY = 0;
+                        actor.castGlow = lerp(1.0, 0.20, p);
+                        fPos = lerp(16.0, 19.4, p);
+                    } else {
+                        // Phase 6: Smooth glide back to home tile -> 60 FPS Live2D Idle
+                        this.targetDimAlpha = 0;
+                        const p = easeInOutQuad(clamp((t - 1.22) / Math.max(0.10, kn1Dur - 1.22), 0, 1));
+                        actor.x = lerp(landX, actor.baseX, p);
+                        actor.y = lerp(landY, actor.baseY, p);
+                        actor.jumpY = Math.sin(p * Math.PI) * 12;
+                        actor.castGlow = lerp(0.20, 0, p);
+                        if (p >= 0.96) {
+                            actor.animState = 'IDLE';
+                            actor.sheetFrame = -1;
+                            actor.actionClip = null;
+                            actor.x = actor.baseX;
+                            actor.y = actor.baseY;
+                            actor.jumpY = 0;
+                            actor.castGlow = 0;
+                            return;
+                        }
+                        actor.animState = 'MOVE';
+                        fPos = lerp(20.0, 23.0, p);
+                    }
+                    // Smooth 60fps secondary motion: forward lean while dashing, heavy squash on the slam, gentle settle
+                    let kLean = 0;
+                    let kSx = 1;
+                    let kSy = 1;
+                    if (t >= 0.50 && t < 0.78) {
+                        kLean = dir * 0.10 * Math.sin(clamp((t - 0.50) / 0.28, 0, 1) * Math.PI);
+                    } else if (t >= 0.78 && t < 0.90) {
+                        const p = clamp((t - 0.78) / 0.12, 0, 1);
+                        kSx = 1 - 0.03 * (1 - p);
+                        kSy = 1 + 0.035 * (1 - p);
+                    } else if (t >= 0.90 && t < 1.08) {
+                        const p = clamp((t - 0.90) / 0.18, 0, 1);
+                        const sq = Math.sin((1 - p) * Math.PI * 0.5);
+                        kSx = 1 + 0.07 * sq;
+                        kSy = 1 - 0.06 * sq;
+                        kLean = dir * 0.05 * sq;
+                    } else if (t >= 1.22) {
+                        kLean = -dir * 0.05 * Math.sin(clamp((t - 1.22) / 0.34, 0, 1) * Math.PI);
+                    }
+                    actor.scaleX = kSx;
+                    actor.scaleY = kSy;
+                    actor.lean = kLean;
+                    actor.actionClip = { type: 'kn1', tNorm: clamp(fPos / 23, 0, 0.999) };
+                }
+            };
+            return kn1Dur + 0.08;
+        }
+
+        if (isThorUlt) {
+            // Thor KN3 (Lôi Quang Hộ Mệnh) — standing in place:
+            // 0.00-0.34s lower & drop Mjölnir at his feet (ground thud) -> 0.34-0.86s flex / power-up (muscle tension, rising sparks, low ground arcs)
+            // 0.86s PEAK: heal 50% max HP + ATK-scaled virtual shield on 2 lowest-HP allies -> 1.02-1.42s lift Mjölnir back -> 1.42-1.66s settle to idle
+            const ultDur = 1.66;
+            const hammerX = actor.baseX + dir * 26;
+            const groundY = actor.baseY + 18;
+            triggers.push({
+                at: 0.30,
+                fired: false,
+                fn: () => {
+                    this._spawnThorGroundQuake(hammerX, groundY, 0.55);
+                    this._spawnTakeoffDust(hammerX, groundY, dir);
+                    this._addCameraImpulse(0, 6);
+                }
+            });
+            triggers.push({
+                at: 0.86,
+                fired: false,
+                fn: () => {
+                    this._spawnThorGroundQuake(actor.baseX, groundY, 0.85);
+                    this.rings.push({ x: actor.baseX, y: actor.baseY - 10, color: '#fde047', maxR: 70, life: 0.36, maxLife: 0.36 });
+                    this._spawnBurst(actor.baseX, this._unitBaseBodyY(actor), '#fde047', 14, 'star');
+                    allyTargets.forEach((ally) => {
+                        this.pillars.push({ x: ally.baseX, y: ally.baseY + 20, w: 44, h: 150, color: '#4ade80', age: 0, life: 0.56, maxLife: 0.56 });
+                        this.rings.push({ x: ally.baseX, y: ally.baseY + 14, color: '#38bdf8', maxR: 62, life: 0.46, maxLife: 0.46 });
+                        this._spawnBurst(ally.baseX, this._unitBaseBodyY(ally), '#fde047', 9, 'star');
+                        this._spawnBurst(ally.baseX, this._unitBaseBodyY(ally), '#38bdf8', 7, 'spark');
+                    });
+                    effectEntries.forEach((entry, i) => applyEffectEntry(entry, i, null, false));
+                    this.impactFlash = { x: actor.baseX, y: actor.baseY - 12, color: '#fef08a', life: 0.10, maxLife: 0.10 };
+                }
+            });
+
+            let arcT = 0;
+            this.activeAction = {
+                elapsed: 0,
+                duration: ultDur,
+                actor,
+                isSkillCast: false, // Buff/heal ultimate: keep allies at full brightness
+                rawIndices: batch.indices,
+                triggers,
+                motionFn: (t, _prev, dt) => {
+                    actor.hideCastRing = true; // KN3: no spinning cast circle under Thor while powering up
+                    actor.x = actor.baseX;
+                    actor.y = actor.baseY;
+                    actor.jumpY = 0;
+                    actor.ghostAlpha = 1;
+                    let fPos = 0;
+                    let sx = 1;
+                    let sy = 1;
+                    let lean = 0;
+                    if (t < 0.34) {
+                        // Lower & drop Mjölnir at his feet
+                        const p = smoothstep(t / 0.34);
+                        actor.animState = 'SKILL';
+                        actor.castGlow = p * 0.35;
+                        fPos = lerp(0.0, 4.4, p);
+                        lean = dir * 0.035 * Math.sin(p * Math.PI);
+                        const land = t > 0.26 ? Math.sin(clamp((t - 0.26) / 0.08, 0, 1) * Math.PI) : 0;
+                        sx = 1 + 0.025 * land;
+                        sy = 1 - 0.022 * land;
+                    } else if (t < 0.86) {
+                        // Flex / power-up: muscle tension ramps with a fine tremor, sparks rise, low ground arcs crackle around boots
+                        const p = clamp((t - 0.34) / 0.52, 0, 1);
+                        const ramp = smoothstep(p);
+                        const tremor = Math.sin(t * 58) * 0.006 * ramp;
+                        actor.animState = 'SKILL';
+                        actor.castGlow = 0.35 + ramp * 0.65;
+                        fPos = lerp(4.6, 15.0, p);
+                        sy = 1 + 0.045 * ramp + tremor;
+                        sx = 1 - 0.022 * ramp - tremor * 0.6;
+                        arcT += dt;
+                        if (arcT >= 0.11) {
+                            arcT = 0;
+                            this._spawnThorGroundArcs(actor.baseX, groundY, 3, 22 + ramp * 26, 0.22);
+                        }
+                        if (Math.random() < dt * (14 + ramp * 26)) {
+                            this.particles.push({
+                                kind: 'star',
+                                x: actor.baseX + (Math.random() - 0.5) * 46,
+                                y: groundY - Math.random() * 10,
+                                vx: (Math.random() - 0.5) * 12,
+                                vy: -50 - Math.random() * 50,
+                                life: 0.38,
+                                maxLife: 0.38,
+                                color: Math.random() < 0.55 ? '#fde047' : '#38bdf8',
+                                size: 2.2 + Math.random() * 1.6
+                            });
+                        }
+                    } else if (t < 1.02) {
+                        // Release snap: overshoot then settle
+                        const p = clamp((t - 0.86) / 0.16, 0, 1);
+                        actor.animState = 'SKILL';
+                        actor.castGlow = lerp(1.0, 0.45, p);
+                        fPos = 15.2;
+                        const ov = Math.sin(p * Math.PI);
+                        sy = lerp(1.045, 1.0, p) - 0.03 * ov;
+                        sx = lerp(0.978, 1.0, p) + 0.025 * ov;
+                    } else if (t < 1.42) {
+                        // Grab & lift Mjölnir back up onto the shoulder
+                        const p = clamp((t - 1.02) / 0.40, 0, 1);
+                        actor.animState = 'SKILL';
+                        actor.castGlow = lerp(0.45, 0.10, p);
+                        fPos = lerp(15.6, 20.8, smoothstep(p));
+                        lean = -dir * 0.04 * Math.sin(p * Math.PI);
+                        sy = 1 + 0.015 * Math.sin(p * Math.PI);
+                    } else {
+                        this.targetDimAlpha = 0;
+                        const p = clamp((t - 1.42) / Math.max(0.10, ultDur - 1.42), 0, 1);
+                        actor.castGlow = lerp(0.10, 0, p);
+                        if (p >= 0.96) {
+                            actor.animState = 'IDLE';
+                            actor.sheetFrame = -1;
+                            actor.actionClip = null;
+                            actor.castGlow = 0;
+                            actor.scaleX = 1;
+                            actor.scaleY = 1;
+                            actor.lean = 0;
+                            return;
+                        }
+                        actor.animState = 'SKILL';
+                        fPos = lerp(21.0, 23.0, p);
+                    }
+                    actor.scaleX = sx;
+                    actor.scaleY = sy;
+                    actor.lean = lean;
+                    actor.actionClip = { type: 'kn3', tNorm: clamp(fPos / 23, 0, 0.999) };
                 }
             };
             return ultDur + 0.08;
@@ -1364,13 +1895,14 @@ export class BattleUltimateMixin {
         let gFinishSmear = false;
         let gFollowSmear = false;
         let gLandDust = false;
-        const isPlungeUlt = isUltimate && (ultVfx === 'FORTRESS_SLAM' || ultVfx === 'HELLFIRE' || ultVfx === 'SHADOW_BLINK' || ultVfx === 'FIST_BARRAGE');
+        const isPlungeUlt = isUltimate && (ultVfx === 'FORTRESS_SLAM' || ultVfx === 'HELLFIRE' || ultVfx === 'SHADOW_BLINK' || ultVfx === 'FIST_BARRAGE' || ultVfx === 'THOR_GEIRROD');
         const isAerialCaster = !isDashUlt && isUltimate && actor.templateCode !== 'SCI_KAEL';
 
         this.activeAction = {
             elapsed: 0,
             duration: dur,
             actor,
+            isSkillCast: isOffensiveSkill,
             rawIndices: batch.indices,
             triggers,
             motionFn: (t, _prev, dt) => {
@@ -1700,6 +2232,40 @@ export class BattleUltimateMixin {
                         color: '#fde047', t: 0, flightDur: 0.18, arc: 0, style: 'slashwave', big: true, trail: []
                     });
                 });
+                break;
+            }
+            case 'THOR_GEIRROD': {
+                if (isUltimate) {
+                    this.skyRunes.push({ x: centerX, y: centerY + 12, r: 108, color: '#fde047', rot: 0, life: 0.72, maxLife: 0.72 });
+                    this.rings.push({ x: centerX, y: centerY + 18, color: '#fde047', maxR: 132, life: 0.52, maxLife: 0.52 });
+                    this.rings.push({ x: centerX, y: centerY + 18, color: '#a855f7', maxR: 104, life: 0.46, maxLife: 0.46 });
+                    this.rings.push({ x: originX, y: originY + 18, color: '#38bdf8', maxR: 62, life: 0.44, maxLife: 0.44 });
+                    targets.forEach((t, idx) => {
+                        this.lightnings.push({
+                            x: t.baseX, yBottom: t.baseY + 18,
+                            color: idx % 2 === 0 ? '#fde047' : '#c084fc', life: 0.54, maxLife: 0.54,
+                            regenTimer: 0.035, branches: this._buildLightningPath(t.baseX, t.baseY + 18)
+                        });
+                        this.pillars.push({ x: t.baseX, y: t.baseY + 20, w: 46, h: 155, color: idx % 2 === 0 ? '#fde047' : '#ef4444', age: 0, life: 0.50, maxLife: 0.50 });
+                        this._spawnGroundDecal(t.baseX, t.baseY + 18, 36);
+                        this._spawnBurst(t.baseX, this._unitBaseBodyY(t), '#fde047', 10, 'star');
+                        this._spawnBurst(t.baseX, this._unitBaseBodyY(t), '#c084fc', 7, 'spark');
+                    });
+                    this.impactFlash = { x: centerX, y: centerY, color: '#fef08a', life: 0.14, maxLife: 0.14 };
+                } else {
+                    this.rings.push({ x: centerX, y: centerY + 18, color: '#fde047', maxR: 88, life: 0.44, maxLife: 0.44 });
+                    this.rings.push({ x: originX, y: originY + 18, color: '#38bdf8', maxR: 56, life: 0.40, maxLife: 0.40 });
+                    targets.forEach((t, idx) => {
+                        this.lightnings.push({
+                            x: t.baseX, yBottom: t.baseY + 18,
+                            color: idx % 2 === 0 ? '#fde047' : '#c084fc', life: 0.44, maxLife: 0.44,
+                            regenTimer: 0.04, branches: this._buildLightningPath(t.baseX, t.baseY + 18)
+                        });
+                        this.pillars.push({ x: t.baseX, y: t.baseY + 20, w: 38, h: 120, color: '#fde047', age: 0, life: 0.42, maxLife: 0.42 });
+                        this._spawnGroundDecal(t.baseX, t.baseY + 18, 30);
+                        this._spawnBurst(t.baseX, this._unitBaseBodyY(t), '#fde047', 8, 'star');
+                    });
+                }
                 break;
             }
             case 'LIGHTNING_STRIKE': {

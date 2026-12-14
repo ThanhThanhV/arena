@@ -267,6 +267,9 @@ export class BattleSpecialBatchMixin {
         });
     }
     _spawnAfterimage(actor, tintColor, life = 0.22) {
+        if (!actor || (actor.templateCode !== 'DIV_TOHKA' && actor.assetKey !== 'div_tohka')) {
+            return;
+        }
         this.afterimages.push({
             assetKey: actor.assetKey,
             sheetFrame: actor.sheetFrame ?? -1,

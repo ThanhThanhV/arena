@@ -4,7 +4,7 @@
 // Dùng lại API có sẵn: POST /api/equipment/{id}/forge và POST /api/sigils/{id}/synthesize.
 
 import { GameApi } from '../api.js?v=hvbv125';
-import { renderEquipIcon, renderSigilIcon } from '../item-icons.js?v=hvbv125';
+import { renderEquipIcon, renderSigilIcon } from '../item-icons.js?v=hvbv148';
 import { escapeHtml, fmtCompact, fmtNum, refreshState, showToast, state, withActionLock } from './core.js';
 import { dockScreen, undockScreen } from './shell.js';
 import { openInventoryModal } from './inventory.js';

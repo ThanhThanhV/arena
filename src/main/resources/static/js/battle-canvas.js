@@ -3,11 +3,11 @@
 // Các nhóm method khác nằm trong js/battle/*.js và được gắn vào prototype ở cuối file.
 
 import { FRAME_ANCHOR_X_OVERRIDES, FRAME_SCALE_OVERRIDES, HERO_ANIM_PROFILES, SMOOTH_ACTION_TRACKS, clamp, lerp, smoothstep } from './battle/shared.js';
-import { BattleTimelineMixin } from './battle/timeline.js';
-import { BattleUltimateMixin } from './battle/ultimate.js';
-import { BattleSpecialBatchMixin } from './battle/special-batches.js';
-import { BattleRenderWorldMixin } from './battle/render-world.js';
-import { BattleRenderUnitsMixin } from './battle/render-units.js';
+import { BattleTimelineMixin } from './battle/timeline.js?v=hvbv146';
+import { BattleUltimateMixin } from './battle/ultimate.js?v=hvbv147';
+import { BattleSpecialBatchMixin } from './battle/special-batches.js?v=hvbv140';
+import { BattleRenderWorldMixin } from './battle/render-world.js?v=hvbv146';
+import { BattleRenderUnitsMixin } from './battle/render-units.js?v=hvbv147';
 
 export class BattleCanvasRenderer {
     constructor(canvas, assetLoader, callbacks = {}) {
@@ -81,6 +81,10 @@ export class BattleCanvasRenderer {
         this.particles = [];
         this.floatingTexts = [];
         this.projectiles = [];
+        this.boomerangHammers = [];
+        this.groundArcs = [];
+        this.quakeRings = [];
+        this.groundCracks = [];
         this.shockwaves = [];
         this.slashes = [];
         this.slashLines = [];
@@ -549,6 +553,10 @@ export class BattleCanvasRenderer {
         this.particles = [];
         this.floatingTexts = [];
         this.projectiles = [];
+        this.boomerangHammers = [];
+        this.groundArcs = [];
+        this.quakeRings = [];
+        this.groundCracks = [];
         this.shockwaves = [];
         this.slashes = [];
         this.slashLines = [];
@@ -594,6 +602,7 @@ export class BattleCanvasRenderer {
             scaleY: 1,
             lean: 0,
             ghostAlpha: 1,
+            castDimAlpha: 1,
             recoilX: 0,
             hitFlash: 0,
             hitFlashColor: '#ffffff',
@@ -926,8 +935,11 @@ export class BattleCanvasRenderer {
             const events = [];
 
             if (isHealMode) {
-                const healAmt = Math.round(heroState.maxHp * (isUlt ? 0.34 : 0.24));
-                const shieldAmt = isUlt ? Math.round(heroState.maxHp * 0.22) : 0;
+                const isThorHealUlt = isUlt && hero?.templateCode === 'DIV_THOR';
+                const healAmt = Math.round(heroState.maxHp * (isThorHealUlt ? 0.50 : (isUlt ? 0.34 : 0.24)));
+                const shieldAmt = isThorHealUlt
+                    ? Math.round((hero.stats?.atk || 368) * 1.65)
+                    : (isUlt ? Math.round(heroState.maxHp * 0.22) : 0);
                 events.push({
                     round: isUlt ? 2 : 1,
                     type: 'HEAL',
@@ -936,14 +948,14 @@ export class BattleCanvasRenderer {
                     skillName: skName,
                     amount: healAmt,
                     shieldAfter: shieldAmt,
-                    targetHpAfter: heroState.maxHp,
+                    targetHpAfter: Math.min(heroState.maxHp, heroState.currentHp + healAmt),
                     actorSkill1Cd: isUlt ? 1 : 2,
                     actorSkill2Cd: isUlt ? 4 : 0,
                     crit: false,
                     factionCounter: false,
                     appliedStatus: isUlt ? 'SHIELD' : 'ATK_UP',
-                    targetStatuses: isUlt ? ['SHIELD', 'ATK_UP'] : ['ATK_UP'],
-                    actorStatuses: isUlt ? ['SHIELD', 'ATK_UP'] : ['ATK_UP'],
+                    targetStatuses: isUlt ? ['SHIELD'] : ['ATK_UP'],
+                    actorStatuses: isUlt ? ['SHIELD'] : ['ATK_UP'],
                     message: `Xem thử ${skName}`
                 });
             } else {
@@ -1100,6 +1112,7 @@ export class BattleCanvasRenderer {
         u.scaleY = 1;
         u.lean = 0;
         u.ghostAlpha = 1;
+        u.castDimAlpha = 1;
         u.recoilX = 0;
         u.hitFlash = 0;
         u.shieldFlash = 0;
@@ -1109,6 +1122,7 @@ export class BattleCanvasRenderer {
         u.muzzleFlare = 0;
         u.sheetFrame = u.currentHp <= 0 ? this._getHurtFrame(u) : -1;
         u.isActiveActor = false;
+        u.hideCastRing = false;
         u.animState = u.currentHp <= 0
             ? 'DEATH'
             : (this.victoryMode && ((this.victoryMode === 'WIN' && u.playerSide) || (this.victoryMode === 'LOSE' && !u.playerSide)) ? 'VICTORY' : 'IDLE');
@@ -1209,7 +1223,7 @@ export class BattleCanvasRenderer {
         }
 
         if (first.type === 'PASSIVE_TRIGGER'
-                || (first.type === 'HEAL' && (first.skillName === 'Hút Máu' || first.skillName === 'Hồi Sinh'))) {
+                || (first.type === 'HEAL' && ['Hút Máu', 'Hấp Thu', 'Tham Lam', 'Hồi Sinh', 'Thần Hộ', 'Hộ Mệnh', 'Thánh Linh', 'Tái Sinh'].includes(first.skillName))) {
             const next = peek();
             if (next && next.type === 'DEATH' && next.targetUnitId === first.targetUnitId) {
                 indices.push(this.eventIndex++);

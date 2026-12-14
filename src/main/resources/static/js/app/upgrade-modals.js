@@ -1,16 +1,23 @@
 // Module app/upgrade-modals.js — Modal Thiên phú, nâng cấp trang bị/thần khí, ghép nhanh, chọn đồ cho tướng
 
 import { GameApi } from '../api.js?v=hvbv125';
-import { renderArtifactIcon, renderEquipIcon, renderItemIcon, renderTalentIcon } from '../item-icons.js?v=hvbv125';
+import { renderArtifactIcon, renderEquipIcon, renderItemIcon, renderTalentIcon } from '../item-icons.js?v=hvbv148';
 import { escapeHtml, findHero, fmtCompact, formatEqStats, heroAvatarHtml, refreshState, showToast, state, withActionLock, withPreservedScroll } from './core.js';
 import { closeHeroModal } from './hero-modal.js';
 import { runAction } from './formation.js';
 import { closeItemSelectModal, talentCategoryBg, talentGradeColor, talentRoman } from './pickers.js';
 import { closeComicUpgradeModal, openComicUpgradeModal } from './awaken-modals.js';
 import { openInventoryModal } from './inventory.js';
+import { hasHvbvUi, openHvbvLearnTalent, openHvbvTalentSkillUp } from './hvbv-talent-ui.js';
+import { openHvbvSkillShop } from './hvbv-bag-ui.js';
 
 
 function openEquippedTalentDetailPopup(hero, slot) {
+    if (hasHvbvUi()) {
+        // Giao diện gốc HVBV: Tăng cấp kỹ năng (UIMyHeroSkillUp)
+        openHvbvTalentSkillUp(hero, slot, { simulateQuickUpgradeTarget });
+        return;
+    }
     const render = () => {
         const latestHero = findHero(hero.id) || hero;
         const latestSlot = (latestHero.talents || []).find(s => s.slotIndex === slot.slotIndex);
@@ -34,7 +41,7 @@ function openEquippedTalentDetailPopup(hero, slot) {
             ribbonAccent: 'kỹ năng',
             sectionTitle: 'Cấp kỹ năng',
             currentTier: {
-                icon: renderTalentIcon(latestSlot.talentCode, latestSlot.grade, 46),
+                icon: renderTalentIcon(latestSlot.talentCode, latestSlot.grade, 46, 'skill'),
                 bg: talentCategoryBg(latestSlot.category, latestSlot.grade),
                 borderColor: latestSlot.gradeColor,
                 badge: `C.${latestSlot.grade}`,
@@ -42,7 +49,7 @@ function openEquippedTalentDetailPopup(hero, slot) {
                 desc: latestSlot.description
             },
             nextTier: !isMax && latestSlot.nextGradeDescription ? {
-                icon: renderTalentIcon(latestSlot.talentCode, latestSlot.grade + 1, 46),
+                icon: renderTalentIcon(latestSlot.talentCode, latestSlot.grade + 1, 46, 'skill'),
                 bg: talentCategoryBg(latestSlot.category, latestSlot.grade + 1),
                 borderColor: talentGradeColor(latestSlot.grade + 1),
                 badge: `C.${latestSlot.grade + 1}`,
@@ -52,7 +59,7 @@ function openEquippedTalentDetailPopup(hero, slot) {
             matSectionTitle: 'Tăng cấp cần',
             materials: isMax ? [] : [
                 {
-                    icon: renderTalentIcon(latestSlot.talentCode, latestSlot.grade, 36),
+                    icon: renderTalentIcon(latestSlot.talentCode, latestSlot.grade, 36, 'skill'),
                     bg: talentCategoryBg(latestSlot.category, latestSlot.grade),
                     borderColor: latestSlot.gradeColor,
                     name: `Phôi ${latestSlot.name} ${talentRoman(latestSlot.grade)} (Túi)`,
@@ -109,7 +116,62 @@ function openEquippedTalentDetailPopup(hero, slot) {
     render();
 }
 
+// Mảnh Ấn Ký nhận khi tách 1 vật phẩm Thiên Phú (khớp TalentService.getDecomposeShards: giá chip gốc × 3^(cấp-1)).
+function talentDecomposeShards(code, grade) {
+    const entry = (state.data?.talentCatalog || []).find(c => c.code === code);
+    return (entry?.decomposeShards || 2000) * Math.pow(3, Math.max(1, Math.min(4, Number(grade || 1))) - 1);
+}
+
 function openBagTalentUpgradeModal(itemId) {
+    const openDecompose = (ti, totalInBag) => {
+        const p = state.data?.profile || { sigilShards: 0 };
+        const per = talentDecomposeShards(ti.talentCode, ti.grade);
+        const doDecompose = (count) => withActionLock(async () => {
+            try {
+                const res = await GameApi.decomposeTalentItems(ti.id, count);
+                showToast(res.message);
+                await refreshState();
+                const nextSame = (state.data?.talentItems || []).find(
+                    x => !x.equippedHeroId && x.talentCode === ti.talentCode && x.grade === ti.grade
+                );
+                if (nextSame) { itemId = nextSame.id; render(); } else { closeComicUpgradeModal(); }
+            } catch (e) { showToast(e.message, true); }
+        });
+        openComicUpgradeModal({
+            ribbonPrefix: 'Tách',
+            ribbonAccent: 'Thiên Phú',
+            sectionTitle: 'Phân giải vật phẩm Thiên Phú thành Mảnh Ấn Ký',
+            currentTier: {
+                icon: renderTalentIcon(ti.talentCode, ti.grade, 46),
+                bg: talentCategoryBg(ti.category, ti.grade),
+                borderColor: ti.gradeColor,
+                badge: `C.${ti.grade}`,
+                title: `${ti.name} ${talentRoman(ti.grade)}`,
+                desc: `Trong túi: ${totalInBag} • Mỗi vật phẩm tách được +${fmtCompact(per)} Mảnh Ấn Ký. Vàng đã dùng để ghép không được hoàn lại.`
+            },
+            nextTier: null,
+            matSectionTitle: 'Nhận được',
+            materials: [
+                {
+                    icon: renderItemIcon('SIGIL_SHARD', 34),
+                    tone: 'gold',
+                    name: 'Mảnh Ấn Ký',
+                    qtyText: `+${fmtCompact(per)}/cái (đang có ${fmtCompact(p.sigilShards || 0)})`,
+                    enough: true
+                }
+            ],
+            buttons: [
+                { label: 'Quay lại', tone: 'green', onClick: () => render() },
+                { label: `Tách 1 (+${fmtCompact(per)})`, tone: 'red', onClick: () => doDecompose(1) },
+                ...(totalInBag > 1 ? [{
+                    label: `Tách hết ×${totalInBag}`,
+                    tone: 'yellow',
+                    onClick: () => doDecompose(totalInBag)
+                }] : [])
+            ]
+        });
+    };
+
     const render = () => {
         const ti = (state.data?.talentItems || []).find(t => t.id === itemId && !t.equippedHeroId);
         if (!ti) {
@@ -180,6 +242,11 @@ function openBagTalentUpgradeModal(itemId) {
                     label: 'Đóng',
                     tone: 'green',
                     onClick: closeComicUpgradeModal
+                },
+                {
+                    label: 'Tách',
+                    tone: 'red',
+                    onClick: () => openDecompose(ti, totalInBag)
                 },
                 ...(canQuickBatch ? [{
                     label: quickLabel,
@@ -579,7 +646,7 @@ function openViewHeroTalentsPopup(hero) {
                         return `
                             <div class="hv-talent-detail-box" style="border-left-color:${s.gradeColor};padding:7px 9px;">
                                 <div class="row-between" style="gap:6px;margin-bottom:2px;">
-                                    <strong class="hv-comic-title hv-inline-ico-title" style="font-size:12.5px;">${renderTalentIcon(s.talentCode, s.grade, 22)} ${escapeHtml(s.name)} ${talentRoman(s.grade)} (${escapeHtml(s.gradeLabel)})</strong>
+                                    <strong class="hv-comic-title hv-inline-ico-title" style="font-size:12.5px;">${renderTalentIcon(s.talentCode, s.grade, 22, 'skill')} ${escapeHtml(s.name)} ${talentRoman(s.grade)} (${escapeHtml(s.gradeLabel)})</strong>
                                     <button type="button" class="btn btn-primary btn-xs btn-view-manage-slot" data-slot="${s.slotIndex}">${s.canMerge ? '⬆️ Nâng cấp' : 'Chi tiết'}</button>
                                 </div>
                                 <div class="hv-comic-accent" style="font-size:11.5px;">${escapeHtml(s.description)}</div>
@@ -601,7 +668,7 @@ function openViewHeroTalentsPopup(hero) {
                         return `
                             <div class="hv-talent-detail-box" style="border-left-color:${t.categoryColor};padding:7px 9px;">
                                 <div class="row-between" style="gap:6px;margin-bottom:3px;">
-                                    <strong class="hv-comic-title hv-inline-ico-title" style="font-size:12px;">${renderTalentIcon(t.code, 2, 20)} ${escapeHtml(t.name)} <span class="hv-comic-muted" style="font-weight:700;">(${escapeHtml(t.categoryName)})</span></strong>
+                                    <strong class="hv-comic-title hv-inline-ico-title" style="font-size:12px;">${renderTalentIcon(t.code, 1, 20, 'skill')} ${escapeHtml(t.name)} <span class="hv-comic-muted" style="font-weight:700;">(${escapeHtml(t.categoryName)})</span></strong>
                                     <span class="hv-comic-muted" style="font-size:10px;font-weight:800;">Túi: ${bagCnt}${eqCnt > 0 ? ` • Đang gắn: ${eqCnt}` : ''}</span>
                                 </div>
                                 <div class="hv-talent-tier-list">
@@ -881,6 +948,11 @@ function groupTalentItems(items) {
 }
 
 function openTalentPickerPopup(hero, slotIndex) {
+    if (hasHvbvUi()) {
+        // Giao diện gốc HVBV: Lĩnh hội Thiên Phú (UIMyHeroGift)
+        openHvbvLearnTalent(hero, slotIndex);
+        return;
+    }
     const modal = document.getElementById('itemSelectModal');
     const titleEl = document.getElementById('itemSelectTitle');
     const body = document.getElementById('itemSelectBody');
@@ -1010,14 +1082,20 @@ function openTalentPickerPopup(hero, slotIndex) {
 }
 
 function openCraftTalentPopup(onReturn = null) {
+    if (hasHvbvUi()) {
+        // Giao diện gốc HVBV: Tiệm Kỹ Năng (UIShopCentre › Kỹ năng)
+        openHvbvSkillShop(typeof onReturn === 'function' ? onReturn : null);
+        return;
+    }
     const modal = document.getElementById('itemSelectModal');
     const titleEl = document.getElementById('itemSelectTitle');
     const body = document.getElementById('itemSelectBody');
-    const catalog = state.data?.talentCatalog || [];
+    const catalog = (state.data?.talentCatalog || []).filter(t => t.soldInShop !== false);
 
     titleEl.textContent = 'Tiệm Thiên Phú (Đổi Phù Cấp I)';
     let activeCat = 'ALL';
     let selectedCode = catalog[0]?.code || null;
+    let payMode = 'ESSENCE'; // 'ESSENCE' = Tinh Hoa + Vàng; 'SIGIL_SHARD' = Mảnh Ấn Ký (giá chip gốc)
 
     const render = () => {
         const prevCraftGrid = body.querySelector('.hv-talent-grid');
@@ -1029,8 +1107,13 @@ function openCraftTalentPopup(onReturn = null) {
         }
         const sel = catalog.find(t => t.code === selectedCode) || null;
         const ownedLv1 = sel ? (state.data?.talentItems || []).filter(ti => !ti.equippedHeroId && ti.talentCode === sel.code && ti.grade === 1).length : 0;
-        const canCraft1 = sel && p.gold >= sel.learnGoldCost && p.talentEssence >= sel.learnEssenceCost;
-        const canCraft3 = sel && p.gold >= sel.learnGoldCost * 3 && p.talentEssence >= sel.learnEssenceCost * 3;
+        const byShard = payMode === 'SIGIL_SHARD';
+        const canAfford = (n) => sel && (byShard
+            ? (p.sigilShards || 0) >= (sel.learnShardCost || 0) * n
+            : p.gold >= sel.learnGoldCost * n && p.talentEssence >= sel.learnEssenceCost * n);
+        const canCraft1 = canAfford(1);
+        const canCraft3 = canAfford(3);
+        const shardIco = renderItemIcon('SIGIL_SHARD', 14);
         const gradeLabels = ['Cấp I (Sơ)', 'Cấp II (Trung)', 'Cấp III (Cao)', 'Cấp IV (Siêu)'];
         const gradeColors = ['#4ade80', '#38bdf8', '#c084fc', '#facc15'];
 
@@ -1045,7 +1128,13 @@ function openCraftTalentPopup(onReturn = null) {
                 <div style="display:flex;gap:4px;align-items:center;">
                     <span class="hv-talent-bal-pill" title="Tinh Hoa Thiên Phú">💠 <strong>${fmtCompact(p.talentEssence || 0)}</strong></span>
                     <span class="hv-talent-bal-pill" title="Vàng hiện có">🪙 <strong>${fmtCompact(p.gold || 0)}</strong></span>
+                    <span class="hv-talent-bal-pill" title="Mảnh Ấn Ký" style="display:inline-flex;align-items:center;gap:3px;">${shardIco} <strong>${fmtCompact(p.sigilShards || 0)}</strong></span>
                 </div>
+            </div>
+            <div class="hv-talent-cat-filters" style="margin:2px 0 6px;">
+                <span class="hv-comic-muted" style="font-size:10.5px;font-weight:800;align-self:center;">Trả bằng:</span>
+                <button type="button" class="hv-tcat-btn${byShard ? '' : ' active'}" data-paymode="ESSENCE">💠 Tinh Hoa + 🪙</button>
+                <button type="button" class="hv-tcat-btn${byShard ? ' active' : ''}" data-paymode="SIGIL_SHARD" style="display:inline-flex;align-items:center;gap:3px;">${shardIco} Mảnh Ấn Ký</button>
             </div>
             <div class="hv-talent-grid">
                 ${filtered.map(t => {
@@ -1075,7 +1164,9 @@ function openCraftTalentPopup(onReturn = null) {
                         `).join('')}
                     </div>
                     <div class="hv-comic-muted" style="font-size:10.5px;margin-top:5px;">
-                        Giá mỗi phù Cấp I: <strong>${sel.learnEssenceCost}💠 + ${fmtCompact(sel.learnGoldCost)}🪙</strong> (x3: <strong>${sel.learnEssenceCost * 3}💠 + ${fmtCompact(sel.learnGoldCost * 3)}🪙</strong>)
+                        ${byShard
+                            ? `Giá mỗi phù Cấp I: <strong>${fmtCompact(sel.learnShardCost || 0)} Mảnh Ấn Ký</strong> (x3: <strong>${fmtCompact((sel.learnShardCost || 0) * 3)}</strong>) — không tốn Vàng`
+                            : `Giá mỗi phù Cấp I: <strong>${sel.learnEssenceCost}💠 + ${fmtCompact(sel.learnGoldCost)}🪙</strong> (x3: <strong>${sel.learnEssenceCost * 3}💠 + ${fmtCompact(sel.learnGoldCost * 3)}🪙</strong>)`}
                     </div>
                     <div class="picker-footer" style="margin-top:8px;">
                         <button type="button" class="btn btn-secondary btn-xs" id="btnCloseCraftTalent">${typeof onReturn === 'function' ? '← Quay lại' : 'Đóng'}</button>
@@ -1087,7 +1178,8 @@ function openCraftTalentPopup(onReturn = null) {
             ` : ''}
         `;
 
-        body.querySelectorAll('.hv-tcat-btn').forEach(b => { b.onclick = () => { activeCat = b.dataset.tcat || 'ALL'; render(); }; });
+        body.querySelectorAll('.hv-tcat-btn[data-tcat]').forEach(b => { b.onclick = () => { activeCat = b.dataset.tcat || 'ALL'; render(); }; });
+        body.querySelectorAll('.hv-tcat-btn[data-paymode]').forEach(b => { b.onclick = () => { payMode = b.dataset.paymode; render(); }; });
         body.querySelectorAll('.hv-talent-tile').forEach(b => { b.onclick = () => { selectedCode = b.dataset.tcode; render(); }; });
         const newCraftGrid = body.querySelector('.hv-talent-grid');
         if (newCraftGrid && prevCraftScroll > 0) newCraftGrid.scrollTop = prevCraftScroll;
@@ -1098,7 +1190,7 @@ function openCraftTalentPopup(onReturn = null) {
         };
         const doCraft = (qty) => withActionLock(async () => {
             try {
-                await GameApi.craftTalentItems(sel.code, qty);
+                await GameApi.craftTalentItems(sel.code, qty, payMode);
                 showToast(`Đã đổi x${qty} [${sel.name} - Cấp I] vào kho Thiên Phú!`);
                 await refreshState();
                 render();

@@ -18,6 +18,7 @@ public record PlayerProfileDto(
         int quickBattleMaxDaily,
         long soulCoins,
         long talentEssence,
+        long sigilShards,
         String equippedArtifactCode,
         int vipLevel,
         long vipExp,

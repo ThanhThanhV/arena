@@ -29,6 +29,7 @@ import com.academy.arena.dto.SplitToShardsResultDto;
 import com.academy.arena.dto.SummonInfoDto;
 import com.academy.arena.dto.SummonResultDto;
 import com.academy.arena.dto.TalentItemDto;
+import com.academy.arena.dto.SigilShardDecomposeResultDto;
 import com.academy.arena.dto.TalentMergeResultDto;
 import com.academy.arena.service.AfkService;
 import com.academy.arena.service.ArtifactService;
@@ -182,6 +183,12 @@ public class GameApiController {
         return talentService.quickMergeTalentItem(itemId);
     }
 
+    @PostMapping("/talents/{itemId}/decompose")
+    public SigilShardDecomposeResultDto decomposeTalent(@PathVariable Long itemId,
+                                                    @RequestParam(defaultValue = "1") int count) {
+        return talentService.decomposeTalentItems(itemId, count);
+    }
+
     @PostMapping("/talents/merge-all")
     public TalentMergeResultDto mergeAllTalents(
             @RequestParam(required = false) TalentCategory category,
@@ -192,8 +199,9 @@ public class GameApiController {
 
     @PostMapping("/talents/craft")
     public List<TalentItemDto> craftTalents(@RequestParam TalentCode talentCode,
-                                            @RequestParam(defaultValue = "1") int count) {
-        return talentService.craftTalentItems(talentCode, count);
+                                            @RequestParam(defaultValue = "1") int count,
+                                            @RequestParam(defaultValue = "ESSENCE") TalentService.CraftCurrency currency) {
+        return talentService.craftTalentItems(talentCode, count, currency);
     }
 
     @PostMapping("/heroes/{id}/sigils/{slotIndex}/equip")
@@ -222,6 +230,11 @@ public class GameApiController {
     @PostMapping("/sigils/{sigilId}/synthesize")
     public SigilActionResultDto synthesizeSigil(@PathVariable Long sigilId) {
         return sigilService.synthesizeSigil(sigilId);
+    }
+
+    @PostMapping("/sigils/{sigilId}/decompose")
+    public SigilShardDecomposeResultDto decomposeSigil(@PathVariable Long sigilId) {
+        return sigilService.decomposeSigil(sigilId);
     }
 
     @PostMapping("/sigils/craft")

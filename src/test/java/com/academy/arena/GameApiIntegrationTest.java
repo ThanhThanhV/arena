@@ -155,11 +155,11 @@ class GameApiIntegrationTest {
     }
 
     @Test
-    void heroCodexReturnsAll17HeroesAndClaimsFirstTimeGemRewards() throws Exception {
+    void heroCodexReturnsAllHeroesAndClaimsFirstTimeGemRewards() throws Exception {
         MockHttpSession session = new MockHttpSession();
         MvcResult stateRes = mockMvc.perform(get("/api/state").session(session))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.codex", hasSize(18)))
+                .andExpect(jsonPath("$.codex", hasSize(19)))
                 .andReturn();
 
         JsonNode root = objectMapper.readTree(stateRes.getResponse().getContentAsString());

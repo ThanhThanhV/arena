@@ -50,6 +50,7 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -62,6 +63,15 @@ public class PlayerBootstrapService {
     public static final int STARTER_SUMMON_TICKETS = 1_000_000_000;
 
     private final boolean starterTestMode;
+
+    /**
+     * Chế độ dev cục bộ (run-local.ps1 bật): luôn giữ ~1 tỉ mỗi loại tài nguyên cho tài khoản đang chơi
+     * (tụt dưới 100 triệu thì nạp lại), đủ chip cho mọi thiên phú và 1 Ấn Ký Vàng cho mỗi loại thuộc tính.
+     * Tắt mặc định để test và máy chủ thật không bị ảnh hưởng.
+     */
+    @Value("${academy.dev.keep-resources:false}")
+    private boolean devKeepResources;
+    public static final long DEV_REFILL_BELOW = 100_000_000L;
 
     private final PlayerProfileRepository playerRepo;
     private final HeroInstanceRepository heroRepo;
@@ -117,6 +127,11 @@ public class PlayerBootstrapService {
             // Ensure MySQL columns accept newly added enum values even if Hibernate initially created MySQL ENUM(...)
             for (String ddl : new String[] {
                     "ALTER TABLE sigils MODIFY COLUMN grade VARCHAR(20) NOT NULL",
+                    "ALTER TABLE sigils MODIFY COLUMN skill1_code VARCHAR(30) NOT NULL",
+                    "ALTER TABLE sigils MODIFY COLUMN skill2_code VARCHAR(30) NULL",
+                    "ALTER TABLE sigils MODIFY COLUMN pending_skill1_code VARCHAR(30) NULL",
+                    "ALTER TABLE sigils MODIFY COLUMN pending_skill2_code VARCHAR(30) NULL",
+                    "ALTER TABLE talent_items MODIFY COLUMN talent_code VARCHAR(30) NOT NULL",
                     "ALTER TABLE equipment_instances MODIFY COLUMN grade VARCHAR(20) NOT NULL",
                     "ALTER TABLE inventory_items MODIFY COLUMN item_code VARCHAR(40) NOT NULL"
             }) {
@@ -124,6 +139,17 @@ public class PlayerBootstrapService {
                     jdbcTemplate.execute(ddl);
                 } catch (Exception ignored) {
                     // H2 or already VARCHAR
+                }
+            }
+            // Đồng bộ thiên phú gốc HVBV: Khiên (AEGIS_WARD) / Thần Lực (DAMAGE_AMP) là kỹ năng Độc quyền,
+            // không xuất hiện trên Ấn Ký → đổi kỹ năng Ấn Ký cũ sang kỹ năng tương đương (giữ nguyên cấp).
+            for (String[] swap : new String[][] {{"AEGIS_WARD", "START_GUARD"}, {"DAMAGE_AMP", "VALOR"}}) {
+                for (String col : new String[] {"skill1_code", "skill2_code", "pending_skill1_code", "pending_skill2_code"}) {
+                    try {
+                        jdbcTemplate.update("UPDATE sigils SET " + col + " = ? WHERE " + col + " = ?", swap[1], swap[0]);
+                    } catch (Exception ignored) {
+                        // bảng chưa có
+                    }
                 }
             }
             Integer legacyOrange = jdbcTemplate.queryForObject(
@@ -167,6 +193,10 @@ public class PlayerBootstrapService {
 
     public long getStarterGuildCoins() {
         return starterTestMode ? STARTER_RESOURCE_AMOUNT : 200L;
+    }
+
+    public long getStarterSigilShards() {
+        return starterTestMode ? STARTER_RESOURCE_AMOUNT : 0L;
     }
 
     public long getStarterTalentEssence() {
@@ -309,6 +339,7 @@ public class PlayerBootstrapService {
         profile.setQuickBattleResetDate(LocalDate.now());
         profile.setSoulCoins(getStarterSoulCoins());
         profile.setTalentEssence(getStarterTalentEssence());
+        profile.setSigilShards(getStarterSigilShards());
         profile.setEquippedArtifactCode("ART_SUN_BLADE");
         profile.setUnlockedCodexCodes("SCI_AEGIS,CMB_KIRA,MAG_LYRA,SCI_NOVA");
         profile = playerRepo.save(profile);
@@ -341,6 +372,9 @@ public class PlayerBootstrapService {
 
     private void ensureEpic6Backfill(PlayerProfile profile) {
         boolean dirty = false;
+        if (devKeepResources) {
+            dirty |= applyDevResourceKit(profile);
+        }
         if (equipmentRepo.countByPlayerId(profile.getId()) == 0) {
             createEquipment(profile.getId(), EquipmentSlotType.WEAPON, EquipmentSetType.VALOR, EquipmentGrade.GREEN);
             createEquipment(profile.getId(), EquipmentSlotType.ARMOR, EquipmentSetType.VALOR, EquipmentGrade.GREEN);
@@ -372,6 +406,11 @@ public class PlayerBootstrapService {
             profile.setTalentEssence(getStarterTalentEssence());
             dirty = true;
         }
+        if (starterTestMode && profile.getSigilShards() == 0L) {
+            // Tài khoản test có sẵn từ trước khi thêm Mảnh Ấn Ký: cấp số dư test như các tài nguyên khác
+            profile.setSigilShards(getStarterSigilShards());
+            dirty = true;
+        }
         if (starterTestMode) {
             List<TalentItemInstance> existingTalents = talentItemRepo.findByPlayerIdOrderByIdAsc(profile.getId());
             Set<TalentCode> ownedCodes = existingTalents.stream()
@@ -399,10 +438,18 @@ public class PlayerBootstrapService {
                 createStarterSigil(profile.getId(), SigilType.CRIT, SigilGrade.PURPLE);
                 createStarterSigil(profile.getId(), SigilType.CRIT, SigilGrade.PURPLE);
                 createStarterSigil(profile.getId(), SigilType.ATTACK, SigilGrade.RED);
-                createStarterSigil(profile.getId(), SigilType.CRIT, SigilGrade.GOLD);
+                createStarterSigilWithSkill(profile.getId(), SigilType.CRIT, SigilGrade.GOLD, TalentCode.ULT_RECAST, 4);
             } else {
                 createStarterSigil(profile.getId(), SigilType.ATTACK, SigilGrade.GREEN);
                 createStarterSigil(profile.getId(), SigilType.LIFE, SigilGrade.GREEN);
+            }
+        }
+        if (starterTestMode) {
+            List<SigilInstance> existingSigils = sigilRepo.findByPlayerIdOrderByIdAsc(profile.getId());
+            boolean hasUltRecastSigil = existingSigils.stream().anyMatch(s ->
+                    s.getSkill1Code() == TalentCode.ULT_RECAST || s.getSkill2Code() == TalentCode.ULT_RECAST);
+            if (!hasUltRecastSigil) {
+                createStarterSigilWithSkill(profile.getId(), SigilType.ATTACK, SigilGrade.GOLD, TalentCode.ULT_RECAST, 4);
             }
         }
         if (relicRepo.countByPlayerId(profile.getId()) == 0) {
@@ -429,6 +476,58 @@ public class PlayerBootstrapService {
             playerRepo.save(profile);
         }
         migrateFormationSlotsToFive(profile.getId());
+    }
+
+    private boolean applyDevResourceKit(PlayerProfile p) {
+        final long full = STARTER_RESOURCE_AMOUNT;
+        final int fullInt = STARTER_SUMMON_TICKETS;
+        boolean d = false;
+        if (p.getGold() < DEV_REFILL_BELOW) { p.setGold(full); d = true; }
+        if (p.getHeroExp() < DEV_REFILL_BELOW) { p.setHeroExp(full); d = true; }
+        if (p.getBreakthroughStones() < DEV_REFILL_BELOW) { p.setBreakthroughStones(full); d = true; }
+        if (p.getGems() < DEV_REFILL_BELOW) { p.setGems(full); d = true; }
+        if (p.getSoulCoins() < DEV_REFILL_BELOW) { p.setSoulCoins(full); d = true; }
+        if (p.getTalentEssence() < DEV_REFILL_BELOW) { p.setTalentEssence(full); d = true; }
+        if (p.getSigilShards() < DEV_REFILL_BELOW) { p.setSigilShards(full); d = true; }
+        if (p.getSummonTickets() < DEV_REFILL_BELOW) { p.setSummonTickets(fullInt); d = true; }
+        if (p.getNormalSummonTickets() < DEV_REFILL_BELOW) { p.setNormalSummonTickets(fullInt); d = true; }
+        if (p.getTreasureNormalTickets() < DEV_REFILL_BELOW) { p.setTreasureNormalTickets(fullInt); d = true; }
+        if (p.getTreasurePremiumTickets() < DEV_REFILL_BELOW) { p.setTreasurePremiumTickets(fullInt); d = true; }
+        if (p.getMagicCrystals() < DEV_REFILL_BELOW) { p.setMagicCrystals(fullInt); d = true; }
+        if (p.getTransmuteOrders() < DEV_REFILL_BELOW) { p.setTransmuteOrders(fullInt); d = true; }
+        if (p.getHeroCards() < DEV_REFILL_BELOW) { p.setHeroCards(fullInt); d = true; }
+        if (p.getId() != null) {
+            for (String sql : new String[] {
+                    "UPDATE arena_profiles SET arena_coins = ? WHERE player_id = ? AND arena_coins < ?",
+                    "UPDATE guild_members SET guild_coins = ? WHERE player_id = ? AND guild_coins < ?"}) {
+                try {
+                    jdbcTemplate.update(sql, full, p.getId(), DEV_REFILL_BELOW);
+                } catch (Exception ignored) {
+                    // bảng chưa có
+                }
+            }
+            // Đủ chip cho cả 48 thiên phú (ít nhất 3 cái mỗi loại để thử ghép / lĩnh hội)
+            Map<TalentCode, Long> owned = talentItemRepo.findByPlayerIdOrderByIdAsc(p.getId()).stream()
+                    .filter(t -> t.getTalentCode() != null)
+                    .collect(Collectors.groupingBy(TalentItemInstance::getTalentCode, Collectors.counting()));
+            for (TalentCode code : TalentCode.values()) {
+                long have = owned.getOrDefault(code, 0L);
+                if (have < 3) {
+                    createStarterTalentItems(p.getId(), code, 1, (int) (3 - have));
+                }
+            }
+            // Mỗi loại thuộc tính có ít nhất 1 Ấn Ký Vàng
+            Set<SigilType> goldTypes = sigilRepo.findByPlayerIdOrderByIdAsc(p.getId()).stream()
+                    .filter(sg -> sg.getGrade() == SigilGrade.GOLD && sg.getSigilType() != null)
+                    .map(SigilInstance::getSigilType)
+                    .collect(Collectors.toSet());
+            for (SigilType st : SigilType.values()) {
+                if (!goldTypes.contains(st)) {
+                    createStarterSigil(p.getId(), st, SigilGrade.GOLD);
+                }
+            }
+        }
+        return d;
     }
 
     private void migrateFormationSlotsToFive(Long playerId) {
@@ -482,6 +581,23 @@ public class PlayerBootstrapService {
         s.setSigilType(type);
         s.setGrade(grade);
         SigilService.rollSkillsForGrade(s, grade);
+        s.setEquippedHeroId(null);
+        s.setEquippedSlotIndex(null);
+        sigilRepo.save(s);
+    }
+
+    private void createStarterSigilWithSkill(Long playerId, SigilType type, SigilGrade grade,
+                                             TalentCode guaranteedSkill, int guaranteedGrade) {
+        SigilInstance s = new SigilInstance();
+        s.setPlayerId(playerId);
+        s.setSigilType(type);
+        s.setGrade(grade);
+        SigilService.rollSkillsForGrade(s, grade);
+        s.setSkill1Code(guaranteedSkill);
+        s.setSkill1Grade(Math.max(1, Math.min(TalentCode.MAX_GRADE, guaranteedGrade)));
+        if (s.getSkill2Code() == guaranteedSkill) {
+            s.setSkill2Code(TalentCode.nextInSigilPool(guaranteedSkill));
+        }
         s.setEquippedHeroId(null);
         s.setEquippedSlotIndex(null);
         sigilRepo.save(s);

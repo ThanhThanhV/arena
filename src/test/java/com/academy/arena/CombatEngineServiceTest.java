@@ -773,4 +773,60 @@ class CombatEngineServiceTest {
         assertTrue(grantedSelfShield,
                 "Vương Chi Bảo Khố • Ea must grant Golden Shield to Gilgamesh");
     }
+
+    @Test
+    void thorDivineHeroBoomerangKn1AndMaxHpHealShieldKn3WorkCorrectly() {
+        HeroTemplate thor = catalog.getHero("DIV_THOR");
+        assertNotNull(thor);
+        assertEquals("Thor", thor.name());
+        assertEquals(com.academy.arena.domain.enums.Faction.DIVINE, thor.faction());
+        assertEquals(com.academy.arena.domain.enums.Rarity.SSR, thor.rarity());
+
+        HeroTemplate aegis = catalog.getHero("SCI_AEGIS");
+        HeroTemplate kira = catalog.getHero("CMB_KIRA");
+        HeroTemplate lyra = catalog.getHero("MAG_LYRA");
+
+        CombatUnit pThor = new CombatUnit("P_0", true, 0, thor, 40, 2, false,
+                new HeroStatsDto(100_000, 3_000, 1_500, 140, 0.16, 15_000));
+        CombatUnit pAlly1 = new CombatUnit("P_1", true, 1, kira, 40, 1, false,
+                new HeroStatsDto(60_000, 1_800, 800, 120, 0.10, 10_000));
+        CombatUnit pAlly2 = new CombatUnit("P_2", true, 2, lyra, 40, 1, false,
+                new HeroStatsDto(50_000, 1_800, 800, 115, 0.10, 10_000));
+        // Pre-damage pAlly1 & pAlly2 below 40% HP so KN3 targets them cleanly
+        pAlly1.applyDamage(42_000L);
+        pAlly2.applyDamage(35_000L);
+
+        CombatUnit e0 = new CombatUnit("E_0", false, 0, aegis, 40, 1, false,
+                new HeroStatsDto(200_000, 1_200, 1_000, 90, 0.05, 8_000));
+        CombatUnit e1 = new CombatUnit("E_1", false, 1, kira, 40, 1, false,
+                new HeroStatsDto(200_000, 1_200, 900, 85, 0.05, 8_000));
+        CombatUnit e2 = new CombatUnit("E_2", false, 2, lyra, 40, 1, false,
+                new HeroStatsDto(200_000, 1_200, 850, 80, 0.05, 8_000));
+
+        FactionAuraDto none = new FactionAuraDto("None", "", 0, 0, 0);
+        BattleReportDto report = combatEngine.simulate(
+                1, "THOR-TEST", "Thor Combat Test", "celestial_ruins",
+                List.of(pThor, pAlly1, pAlly2), List.of(e0, e1, e2), none, none, 888L
+        );
+
+        // Round 1: KN1 Lôi Đình Phá Giáp hits ALL 3 enemies with a single slam hit each
+        List<BattleEventDto> r1Skills = report.events().stream()
+                .filter(e -> e.round() == 1 && "P_0".equals(e.actorUnitId()) && e.type() == BattleEventType.ACTIVE_SKILL)
+                .toList();
+        assertEquals(3, r1Skills.size(), "Thor KN1 must hit all 3 enemies");
+        assertTrue(r1Skills.stream().allMatch(e -> "Lôi Đình Phá Giáp".equals(e.skillName()) && e.hitDamages().size() <= 1));
+
+        // Round 2: KN3 Lôi Quang Hộ Mệnh heals 50% target max HP + grants ATK-scaled virtual SHIELD to 2 lowest-HP allies
+        List<BattleEventDto> r2Heals = report.events().stream()
+                .filter(e -> e.round() == 2 && "P_0".equals(e.actorUnitId()) && e.type() == BattleEventType.HEAL
+                        && "Lôi Quang Hộ Mệnh".equals(e.skillName()))
+                .toList();
+        assertEquals(2, r2Heals.size(), "Thor KN3 must target exactly 2 lowest-HP allies");
+        for (BattleEventDto h : r2Heals) {
+            long expectedMaxHp = "P_1".equals(h.targetUnitId()) ? 60_000L : ("P_2".equals(h.targetUnitId()) ? 50_000L : 100_000L);
+            assertEquals(Math.round(expectedMaxHp * 0.50), h.amount(), "Thor KN3 must heal 50% of target max HP");
+            assertEquals(StatusEffectType.SHIELD, h.appliedStatus(), "Thor KN3 must grant virtual SHIELD");
+            assertTrue(h.shieldAfter() >= Math.round(3_000 * 1.65), "Thor KN3 shield must scale from Thor's ATK (165% ATK)");
+        }
+    }
 }

@@ -20,6 +20,7 @@ export class BattleRenderWorldMixin {
 
         this._drawBackgroundWorld(ctx, w, h, timeSec);
         this._drawGroundDecals(ctx);
+        this._drawGroundCracks(ctx);
 
         if (this.dimAlpha > 0.01) {
             ctx.fillStyle = `rgba(4, 7, 18, ${this.dimAlpha})`;
@@ -44,6 +45,9 @@ export class BattleRenderWorldMixin {
         this._drawMeteors(ctx);
         this._drawLightnings(ctx);
         this._drawProjectiles(ctx);
+        this._drawBoomerangHammers(ctx);
+        this._drawQuakeRings(ctx);
+        this._drawGroundArcs(ctx);
         this._drawShockwaves(ctx);
         this._drawSlashes(ctx);
         this._drawSlashLines(ctx);
@@ -601,6 +605,188 @@ export class BattleRenderWorldMixin {
 
             this._drawGlow(ctx, pos.x, pos.y, p.big ? 20 : 14, p.color, 0.9);
         }
+    }
+    _drawBoomerangHammers(ctx) {
+        if (!this.boomerangHammers || this.boomerangHammers.length === 0) return;
+        const hammerImg = this.assetLoader.getVfxImage('thor_mjolnir');
+        for (const b of this.boomerangHammers) {
+            if (b.trail && b.trail.length > 1) {
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+                for (let i = 1; i < b.trail.length; i++) {
+                    const frac = i / b.trail.length;
+                    ctx.strokeStyle = i % 2 === 0 ? `rgba(253, 224, 71, ${frac * 0.72})` : `rgba(192, 132, 252, ${frac * 0.65})`;
+                    ctx.lineWidth = 2.5 + frac * 11;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(b.trail[i - 1].x, b.trail[i - 1].y);
+                    ctx.lineTo(b.trail[i].x, b.trail[i].y);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            ctx.save();
+            ctx.translate(b.x, b.y);
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            const glowR = (b.size || 56) * 0.68;
+            const g = ctx.createRadialGradient(0, 0, 4, 0, 0, glowR);
+            g.addColorStop(0, 'rgba(254, 240, 138, 0.75)');
+            g.addColorStop(0.55, 'rgba(192, 132, 252, 0.34)');
+            g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(0, 0, glowR, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.rotate(-b.angle * 0.65);
+            ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
+            ctx.lineWidth = 2.4;
+            ctx.setLineDash([12, 8]);
+            ctx.beginPath();
+            ctx.arc(0, 0, glowR * 0.74, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.restore();
+
+            ctx.rotate(b.angle);
+            const sz = b.size || 56;
+            if (hammerImg) {
+                ctx.shadowColor = 'rgba(250, 204, 21, 0.85)';
+                ctx.shadowBlur = 12;
+                ctx.drawImage(hammerImg, -sz * 0.5, -sz * 0.5, sz, sz);
+            } else {
+                ctx.fillStyle = '#cbd5e1';
+                ctx.strokeStyle = '#facc15';
+                ctx.lineWidth = 2;
+                ctx.fillRect(-sz * 0.34, -sz * 0.24, sz * 0.68, sz * 0.44);
+                ctx.strokeRect(-sz * 0.34, -sz * 0.24, sz * 0.68, sz * 0.44);
+            }
+            ctx.restore();
+        }
+    }
+    _drawGroundCracks(ctx) {
+        if (!this.groundCracks || this.groundCracks.length === 0) return;
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        for (const c of this.groundCracks) {
+            if (c.age <= 0 || !c.pts || c.pts.length < 2) continue;
+            const reveal = clamp(c.age / c.grow, 0, 1);
+            const fade = clamp(c.life / (c.maxLife * 0.45), 0, 1);
+            const total = (c.pts.length - 1) * reveal;
+            const trace = () => {
+                ctx.beginPath();
+                ctx.moveTo(c.pts[0].x, c.pts[0].y);
+                const whole = Math.floor(total);
+                for (let i = 1; i <= whole; i++) ctx.lineTo(c.pts[i].x, c.pts[i].y);
+                const frac = total - whole;
+                if (frac > 0 && whole + 1 < c.pts.length) {
+                    const a = c.pts[whole], b = c.pts[whole + 1];
+                    ctx.lineTo(a.x + (b.x - a.x) * frac, a.y + (b.y - a.y) * frac);
+                }
+            };
+            // dark split in the ground
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.globalAlpha = 0.78 * fade;
+            ctx.strokeStyle = '#1a0f08';
+            ctx.lineWidth = c.width + 1.5;
+            trace();
+            ctx.stroke();
+            // molten thunder glow inside the fissure
+            ctx.globalCompositeOperation = 'lighter';
+            const pulse = 0.75 + Math.sin((c.age + c.width) * 26) * 0.25;
+            ctx.globalAlpha = 0.55 * fade * pulse;
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = c.width * 1.6;
+            trace();
+            ctx.stroke();
+            ctx.globalAlpha = 0.95 * fade;
+            ctx.strokeStyle = '#fffbeb';
+            ctx.lineWidth = Math.max(1, c.width * 0.32);
+            trace();
+            ctx.stroke();
+        }
+        ctx.restore();
+    }
+    _drawQuakeRings(ctx) {
+        if (!this.quakeRings || this.quakeRings.length === 0) return;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (const q of this.quakeRings) {
+            if (q.delay > 0) continue;
+            const p = clamp(1 - q.life / q.maxLife, 0, 1);
+            const r = q.maxR * easeOutCubic(p);
+            const ryk = q.ry || 0.34;
+            const fade = 1 - p;
+            const band = Math.max(2, q.width * 2.2);
+            // Soft dusty floor band
+            ctx.globalAlpha = (q.fillA ?? 0.28) * fade;
+            ctx.fillStyle = q.color;
+            ctx.beginPath();
+            ctx.ellipse(q.x, q.y, r, r * ryk, 0, 0, Math.PI * 2);
+            ctx.ellipse(q.x, q.y, Math.max(0, r - band), Math.max(0, (r - band) * ryk), 0, 0, Math.PI * 2, true);
+            ctx.fill('evenodd');
+            // Bright leading edge
+            ctx.globalAlpha = 0.95 * fade;
+            ctx.strokeStyle = q.color;
+            ctx.lineWidth = Math.max(0.8, q.width * (0.35 + 0.65 * fade));
+            ctx.beginPath();
+            ctx.ellipse(q.x, q.y, r, r * ryk, 0, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+        ctx.restore();
+    }
+    _drawQuakeRingsLegacy(ctx) {
+        if (!this.quakeRings || this.quakeRings.length === 0) return;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (const q of this.quakeRings) {
+            if (q.delay > 0) continue;
+            const p = clamp(1 - q.life / q.maxLife, 0, 1);
+            const r = q.maxR * easeOutCubic(p);
+            const fade = 1 - p;
+            // Soft dusty floor band
+            ctx.globalAlpha = 0.28 * fade;
+            ctx.fillStyle = q.color;
+            ctx.beginPath();
+            ctx.ellipse(q.x, q.y, r, r * 0.34, 0, 0, Math.PI * 2);
+            ctx.ellipse(q.x, q.y, Math.max(0, r - q.width * 2.2), Math.max(0, (r - q.width * 2.2) * 0.34), 0, 0, Math.PI * 2, true);
+            ctx.fill('evenodd');
+            // Bright leading edge
+            ctx.globalAlpha = 0.9 * fade;
+            ctx.strokeStyle = q.color;
+            ctx.lineWidth = Math.max(0.8, q.width * fade);
+            ctx.beginPath();
+            ctx.ellipse(q.x, q.y, r, r * 0.34, 0, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+        ctx.restore();
+    }
+    _drawGroundArcs(ctx) {
+        if (!this.groundArcs || this.groundArcs.length === 0) return;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        for (const a of this.groundArcs) {
+            if (!a.pts) continue;
+            const fade = clamp(a.life / a.maxLife, 0, 1);
+            const flick = 0.65 + Math.random() * 0.35;
+            ctx.globalAlpha = 0.45 * fade * flick;
+            ctx.strokeStyle = a.color;
+            ctx.lineWidth = 4.6;
+            ctx.beginPath();
+            ctx.moveTo(a.pts[0].x, a.pts[0].y);
+            for (let i = 1; i < a.pts.length; i++) ctx.lineTo(a.pts[i].x, a.pts[i].y);
+            ctx.stroke();
+            ctx.globalAlpha = 0.95 * fade * flick;
+            ctx.strokeStyle = '#fffbeb';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+        }
+        ctx.restore();
     }
     _drawShockwaves(ctx) {
         for (const sw of this.shockwaves) {
@@ -1238,16 +1424,23 @@ export class BattleRenderWorldMixin {
         ctx.restore();
         ctx.restore();
 
-        // 3. True transparent PNG cutout bust floating cleanly over the sky (smooth continuous zoom, 0 shake!)
+        // 3. True transparent PNG cutout bust floating cleanly over the sky (preserve aspect ratio, smooth continuous zoom, 0 shake!)
         const cutinImg = this.assetLoader.getSkillCutinImage(s.assetKey)
             || this.assetLoader.getHeroImage(s.assetKey);
         if (cutinImg) {
+            const iw = cutinImg.naturalWidth || cutinImg.width || size;
+            const ih = cutinImg.naturalHeight || cutinImg.height || size;
+            const ar = iw / Math.max(1, ih);
+            const drawW = ar > 1.15 ? size * 1.32 : size;
+            const drawH = ar > 1.15 ? drawW / ar : size;
             ctx.save();
             ctx.translate(cx, cy);
             ctx.scale(sideSign * gentleScale, gentleScale);
-            ctx.shadowColor = s.assetKey === 'div_tohka' ? 'rgba(56, 189, 248, 0.48)' : 'rgba(250, 204, 21, 0.50)';
+            ctx.shadowColor = s.assetKey === 'div_tohka'
+                ? 'rgba(56, 189, 248, 0.48)'
+                : (s.assetKey === 'div_thor' ? 'rgba(250, 204, 21, 0.58)' : 'rgba(250, 204, 21, 0.50)');
             ctx.shadowBlur = 14;
-            ctx.drawImage(cutinImg, -size * 0.5, -size * 0.5, size, size);
+            ctx.drawImage(cutinImg, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
             ctx.restore();
         }
 

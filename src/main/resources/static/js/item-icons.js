@@ -1,6 +1,8 @@
 // Bespoke Học Viện Bá Vương Comic/Anime Vector Icon Library
 // Crisp multi-layered SVGs with unique gradient IDs (zero ID collisions, zero blur at any DPR)
 
+import { packIcon, packItemKey } from './hvbv-icon-pack.js?v=hvbv148';
+
 let _iconUid = 1;
 const uid = (prefix) => `${prefix}_${_iconUid++}`;
 
@@ -27,6 +29,9 @@ const SET_ACCENT = {
     ARCANE:   { main: '#a855f7', sub: '#f472b6', metal: '#f3e8ff', dark: '#3b0764' }
 };
 
+// Biểu tượng loại Ấn Ký hiện ở góc khi dùng gói icon gốc (icon gốc chỉ phân theo bậc).
+const SIGIL_BADGE = { LIFE: '❤', ATTACK: '⚔', SPEED: '💨', CRIT: '💥', GUARD: '🛡', CONTROL: '🌀' };
+
 function svgWrap(inner, size = 44, cls = 'hv-svg-ico') {
     return `<svg class="${cls}" viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true">${inner}</svg>`;
 }
@@ -35,6 +40,8 @@ function svgWrap(inner, size = 44, cls = 'hv-svg-ico') {
  * 16 distinct Equipment artworks (4 slots × 4 sets) tinted by 5 grades (GREEN..RED)
  */
 export function renderEquipIcon(slotType, setType = 'VALOR', grade = 'GREEN', size = 44) {
+    const packed = packIcon(`equip:${slotType}:${setType}:${grade}`, size);
+    if (packed) return packed;
     const gp = GRADE_PALETTE[grade] || GRADE_PALETTE.GREEN;
     const sp = SET_ACCENT[setType] || SET_ACCENT.VALOR;
     const gBg = uid('eqbg');
@@ -189,8 +196,11 @@ export function renderEquipIcon(slotType, setType = 'VALOR', grade = 'GREEN', si
 /**
  * 19 distinct Talent Skill Emblems styled after Học Viện Bá Vương skill badges
  */
-export function renderTalentIcon(talentCode, grade = 1, size = 40) {
+/** variant: 'item' = vật phẩm Thiên Phú (chip, túi/tiệm); 'skill' = kỹ năng đã lĩnh hội (ô trên tướng, kỹ năng Ấn Ký). */
+export function renderTalentIcon(talentCode, grade = 1, size = 40, variant = 'item') {
     const g = Math.max(1, Math.min(4, Number(grade || 1)));
+    const packed = packIcon(variant === 'skill' ? `talentskill:${talentCode}:${g}` : `talent:${talentCode}`, size, variant === 'skill' ? '' : ['', 'I', 'II', 'III', 'IV'][g]);
+    if (packed) return packed;
     const p = TALENT_GRADE_PALETTE[g] || TALENT_GRADE_PALETTE[1];
     const gBg = uid('tlbg');
     const gSym = uid('tlsy');
@@ -228,6 +238,13 @@ export function renderTalentIcon(talentCode, grade = 1, size = 40) {
         case 'COMBO_STRIKE': // Crossed Twin Velocity Blades
             sym = `<path d="M13 47 L46 14 L51 19 L18 52 Z" fill="url(#${gSym})" stroke="#14141f" stroke-width="2.2"/>
                    <path d="M51 47 L18 14 L13 19 L46 52 Z" fill="#fef08a" stroke="#14141f" stroke-width="2.2"/>`;
+            break;
+        case 'ULT_RECAST': // Liên Phát — twin circular recast arrows around a star
+            sym = `<path d="M14 30 A18 18 0 0 1 46 20" fill="none" stroke="url(#${gSym})" stroke-width="5" stroke-linecap="round"/>
+                   <polygon points="50,12 51,27 38,22" fill="#fef08a" stroke="#14141f" stroke-width="2"/>
+                   <path d="M50 34 A18 18 0 0 1 18 44" fill="none" stroke="#fef08a" stroke-width="5" stroke-linecap="round"/>
+                   <polygon points="14,52 13,37 26,42" fill="url(#${gSym})" stroke="#14141f" stroke-width="2"/>
+                   <polygon points="32,23 35,30 42,30 36,35 38,42 32,38 26,42 28,35 22,30 29,30" fill="#facc15" stroke="#14141f" stroke-width="1.6"/>`;
             break;
         case 'LIFE_STEAL': // Crimson Blood Crystal & Swirl
             sym = `<path d="M32 10 C32 10 49 28 49 40 C49 49 41 55 32 55 C23 55 15 49 15 40 C15 28 32 10 32 10 Z" fill="#fb7185" stroke="#14141f" stroke-width="2.4"/>
@@ -304,6 +321,8 @@ export function renderTalentIcon(talentCode, grade = 1, size = 40) {
  * Faceted 3D Hexagonal Energy Crystal Ấn Ký (exact Học Viện Bá Vương crystal core)
  */
 export function renderSigilIcon(sigilType = 'ATTACK', grade = 'BLUE', size = 44) {
+    const packed = packIcon(`sigil:${grade}`, size, SIGIL_BADGE[sigilType] || '');
+    if (packed) return packed;
     const gp = GRADE_PALETTE[grade] || GRADE_PALETTE.BLUE;
     const gShell = uid('sgsh');
     const gCore = uid('sgcr');
@@ -356,6 +375,9 @@ export function renderSigilIcon(sigilType = 'ATTACK', grade = 'BLUE', size = 44)
  * Distinct Bag Items, Shop Offers & Currencies
  */
 export function renderItemIcon(code, size = 44) {
+    const packKey = packItemKey(code);
+    const packed = packKey && packIcon(packKey, size);
+    if (packed) return packed;
     const k = String(code || '').toUpperCase();
     const g1 = uid('it1');
     const g2 = uid('it2');
@@ -546,6 +568,20 @@ export function renderItemIcon(code, size = 44) {
         `, size, 'hv-svg-ico hv-svg-item');
     }
 
+    // Mảnh Ấn Ký (tách Thiên Phú / Ấn Ký)
+    if (k.includes('SIGIL_SHARD')) {
+        return svgWrap(`
+            <defs>
+                <linearGradient id="${g1}" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#fde68a"/><stop offset="55%" stop-color="#d97706"/><stop offset="100%" stop-color="#78350f"/>
+                </linearGradient>
+            </defs>
+            <polygon points="20,10 44,8 54,30 40,56 16,50 10,26" fill="url(#${g1})" stroke="#14141f" stroke-width="2.5" stroke-linejoin="round"/>
+            <polygon points="24,18 40,16 46,30 37,46 22,42 18,28" fill="#fef3c7" opacity="0.45"/>
+            <path d="M26 30 L32 24 L38 30 L32 38 Z" fill="#7c2d12" stroke="#14141f" stroke-width="1.6"/>
+        `, size, 'hv-svg-ico hv-svg-item');
+    }
+
     // Default glowing treasure star
     return svgWrap(`
         <circle cx="32" cy="32" r="24" fill="#facc15" stroke="#14141f" stroke-width="2.5"/>
@@ -557,6 +593,8 @@ export function renderItemIcon(code, size = 44) {
  * 3 Bespoke Thần Khí (Artifact) Relics
  */
 export function renderArtifactIcon(artifactCode, size = 48) {
+    const packed = packIcon(`artifact:${artifactCode}`, size);
+    if (packed) return packed;
     const g1 = uid('ar1');
     const g2 = uid('ar2');
 
@@ -625,6 +663,8 @@ const RELIC_SET_COLOR = {
 };
 
 export function renderRelicIcon(slotType = 'CROWN', setType = 'CRIMSON_FLAME', grade = 'PERFECT', size = 44) {
+    const packed = packIcon(`relic:${slotType}:${setType}`, size);
+    if (packed) return packed;
     const gp = RELIC_GRADE_MAP[grade] || RELIC_GRADE_MAP.PERFECT;
     const sp = RELIC_SET_COLOR[setType] || RELIC_SET_COLOR.CRIMSON_FLAME;
     const gBg = uid('rlbg');
@@ -694,6 +734,8 @@ export function renderRelicIcon(slotType = 'CROWN', setType = 'CRIMSON_FLAME', g
  * 8 Bespoke Duel Disk Monster Illustrations (Học Viện Bá Vương)
  */
 export function renderDuelMonsterIcon(code = 'RA_PHOENIX', size = 48) {
+    const packed = packIcon(`duel:${code}`, size);
+    if (packed) return packed;
     const g1 = uid('dm1');
     const g2 = uid('dm2');
 
