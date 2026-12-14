@@ -182,7 +182,8 @@ public class PveModeService {
                 playerTeam.aura(),
                 enemyAura,
                 System.nanoTime() ^ (floor * 97L),
-                playerTeam.artifactSpec()
+                playerTeam.artifactSpec(),
+                playerTeam.duelDiskSpec()
         );
 
         RewardBundleDto rewards = new RewardBundleDto(0, 0, 0, 0, 0, false, null);
@@ -249,7 +250,8 @@ public class PveModeService {
                 factionTeam.aura(),
                 enemyAura,
                 System.nanoTime() ^ (floor * 131L),
-                factionTeam.artifactSpec()
+                factionTeam.artifactSpec(),
+                factionTeam.duelDiskSpec()
         );
 
         RewardBundleDto rewards = new RewardBundleDto(0, 0, 0, 0, 0, false, null);
@@ -326,7 +328,8 @@ public class PveModeService {
                 playerTeam.aura(),
                 enemyAura,
                 System.nanoTime() ^ (tier * 53L),
-                playerTeam.artifactSpec()
+                playerTeam.artifactSpec(),
+                playerTeam.duelDiskSpec()
         );
 
         RewardBundleDto rewards = new RewardBundleDto(0, 0, 0, 0, 0, false, null);
@@ -393,18 +396,13 @@ public class PveModeService {
                 playerTeam.aura(),
                 noneAura,
                 System.nanoTime() ^ 777L,
-                playerTeam.artifactSpec()
+                playerTeam.artifactSpec(),
+                playerTeam.duelDiskSpec()
         );
 
         long totalDamage = 0L;
         for (BattleEventDto ev : sim.events()) {
-            if (ev.targetUnitId() != null && ev.targetUnitId().startsWith("E_")
-                    && (ev.type() == BattleEventType.BASIC_ATTACK
-                    || ev.type() == BattleEventType.ACTIVE_SKILL
-                    || ev.type() == BattleEventType.ULTIMATE
-                    || ev.type() == BattleEventType.PASSIVE_TRIGGER
-                    || ev.type() == BattleEventType.DOT_TICK
-                    || ev.type() == BattleEventType.ARTIFACT_SKILL)) {
+            if (CombatEngineService.isPlayerDamageAgainstEnemy(ev)) {
                 totalDamage += ev.amount();
             }
         }

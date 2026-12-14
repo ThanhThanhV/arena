@@ -17,7 +17,12 @@ public record GameStateDto(
         List<FactionInfo> factions,
         List<EquipmentDto> equipments,
         List<ArtifactDto> artifacts,
-        List<HeroCodexEntryDto> codex
+        List<HeroCodexEntryDto> codex,
+        List<TalentCatalogEntryDto> talentCatalog,
+        List<TalentItemDto> talentItems,
+        List<SigilDto> sigils,
+        List<RelicDto> relics,
+        DuelDiskDto duelDisk
 ) {
     public record FormationPatternInfo(
             FormationPattern code,

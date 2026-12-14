@@ -258,6 +258,7 @@ public class GuildService {
         }
 
         Guild guild = guildRepo.findById(member.getGuildId()).orElse(null);
+        boolean wasLeader = "Hội Trưởng".equals(member.getRoleTitle());
         if (guild != null) {
             int remaining = Math.max(0, guild.getMemberCount() - 1);
             if (!guild.isNpc() && remaining <= 0) {
@@ -265,6 +266,13 @@ public class GuildService {
             } else {
                 guild.setMemberCount(remaining);
                 guildRepo.save(guild);
+                if (!guild.isNpc() && wasLeader) {
+                    memberRepo.findFirstByGuildIdAndPlayerIdNotOrderByIdAsc(guild.getId(), profile.getId())
+                            .ifPresent(successor -> {
+                                successor.setRoleTitle("Hội Trưởng");
+                                memberRepo.save(successor);
+                            });
+                }
             }
         }
 
@@ -383,18 +391,13 @@ public class GuildService {
                 playerTeam.aura(),
                 bossAura,
                 System.nanoTime() ^ ((long) stage * 313L),
-                playerTeam.artifactSpec()
+                playerTeam.artifactSpec(),
+                playerTeam.duelDiskSpec()
         );
 
         long rawDamage = 0L;
         for (BattleEventDto ev : sim.events()) {
-            if (ev.targetUnitId() != null && ev.targetUnitId().startsWith("E_")
-                    && (ev.type() == BattleEventType.BASIC_ATTACK
-                    || ev.type() == BattleEventType.ACTIVE_SKILL
-                    || ev.type() == BattleEventType.ULTIMATE
-                    || ev.type() == BattleEventType.PASSIVE_TRIGGER
-                    || ev.type() == BattleEventType.DOT_TICK
-                    || ev.type() == BattleEventType.ARTIFACT_SKILL)) {
+            if (CombatEngineService.isPlayerDamageAgainstEnemy(ev)) {
                 rawDamage += ev.amount();
             }
         }
@@ -466,6 +469,7 @@ public class GuildService {
         }
         PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
         GuildMember member = getOrCreateMember(profile.getId());
+        requirePlayerGuild(member);
         GuildTech tech = techRepo.findByPlayerIdAndHeroRole(profile.getId(), role)
                 .orElseGet(() -> new GuildTech(profile.getId(), role, 0));
 
@@ -495,6 +499,7 @@ public class GuildService {
         }
         PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
         GuildMember member = getOrCreateMember(profile.getId());
+        requirePlayerGuild(member);
         Set<String> purchased = parsePurchased(member.getShopPurchasedCodes());
         if (purchased.contains(offer.code())) {
             throw new IllegalStateException("Bạn đã mua gói này trong ngày hôm nay rồi.");
@@ -562,7 +567,7 @@ public class GuildService {
             created.setPlayerId(playerId);
             created.setGuildId(null);
             created.setRoleTitle("Tự Do");
-            created.setGuildCoins(PlayerBootstrapService.STARTER_RESOURCE_AMOUNT);
+            created.setGuildCoins(bootstrapService.getStarterGuildCoins());
             created.setTotalContribution(0L);
             created.setDailyResetDate(today);
             created.setCheckedInToday(false);

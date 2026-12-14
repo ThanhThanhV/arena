@@ -64,11 +64,17 @@ public class PlayerProfile {
     @Column
     private Long soulCoins;
 
+    @Column
+    private Long talentEssence;
+
     @Column(length = 40)
     private String equippedArtifactCode;
 
     @Column(length = 600)
     private String claimedCodexCodes;
+
+    @Column(length = 600)
+    private String unlockedCodexCodes;
 
     @Version
     @Column(nullable = false, columnDefinition = "bigint default 0")
@@ -197,6 +203,18 @@ public class PlayerProfile {
         this.soulCoins = soulCoins;
     }
 
+    public boolean hasTalentEssenceInitialized() {
+        return talentEssence != null;
+    }
+
+    public long getTalentEssence() {
+        return talentEssence == null ? 0L : talentEssence;
+    }
+
+    public void setTalentEssence(long talentEssence) {
+        this.talentEssence = Math.max(0L, talentEssence);
+    }
+
     public String getEquippedArtifactCode() {
         return equippedArtifactCode;
     }
@@ -211,6 +229,14 @@ public class PlayerProfile {
 
     public void setClaimedCodexCodes(String claimedCodexCodes) {
         this.claimedCodexCodes = claimedCodexCodes;
+    }
+
+    public String getUnlockedCodexCodes() {
+        return unlockedCodexCodes;
+    }
+
+    public void setUnlockedCodexCodes(String unlockedCodexCodes) {
+        this.unlockedCodexCodes = unlockedCodexCodes;
     }
 
     public long getVersion() {

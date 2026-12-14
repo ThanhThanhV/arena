@@ -12,6 +12,8 @@ import com.academy.arena.repository.GuildMemberRepository;
 import com.academy.arena.repository.GuildRepository;
 import com.academy.arena.repository.GuildTechRepository;
 import com.academy.arena.repository.HeroInstanceRepository;
+import com.academy.arena.repository.HeroShardStashRepository;
+import com.academy.arena.repository.TalentItemRepository;
 import com.academy.arena.repository.InventoryItemRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
 import com.academy.arena.repository.PveProgressRepository;
@@ -34,6 +36,8 @@ public class GuestCleanupService {
     private final PlayerProfileRepository playerRepo;
     private final UserAccountRepository userAccountRepo;
     private final HeroInstanceRepository heroRepo;
+    private final HeroShardStashRepository heroShardStashRepo;
+    private final TalentItemRepository talentItemRepo;
     private final FormationSlotRepository formationSlotRepo;
     private final EquipmentInstanceRepository equipmentRepo;
     private final ArtifactInstanceRepository artifactRepo;
@@ -51,6 +55,8 @@ public class GuestCleanupService {
     public GuestCleanupService(PlayerProfileRepository playerRepo,
                                UserAccountRepository userAccountRepo,
                                HeroInstanceRepository heroRepo,
+                               HeroShardStashRepository heroShardStashRepo,
+                               TalentItemRepository talentItemRepo,
                                FormationSlotRepository formationSlotRepo,
                                EquipmentInstanceRepository equipmentRepo,
                                ArtifactInstanceRepository artifactRepo,
@@ -67,6 +73,8 @@ public class GuestCleanupService {
         this.playerRepo = playerRepo;
         this.userAccountRepo = userAccountRepo;
         this.heroRepo = heroRepo;
+        this.heroShardStashRepo = heroShardStashRepo;
+        this.talentItemRepo = talentItemRepo;
         this.formationSlotRepo = formationSlotRepo;
         this.equipmentRepo = equipmentRepo;
         this.artifactRepo = artifactRepo;
@@ -98,12 +106,20 @@ public class GuestCleanupService {
                 Optional<Guild> guildOpt = guildRepo.findById(member.getGuildId());
                 if (guildOpt.isPresent()) {
                     Guild guild = guildOpt.get();
+                    boolean wasLeader = "Hội Trưởng".equals(member.getRoleTitle());
                     int nextCount = Math.max(0, guild.getMemberCount() - 1);
                     if (!guild.isNpc() && nextCount == 0) {
                         guildRepo.delete(guild);
                     } else {
                         guild.setMemberCount(nextCount);
                         guildRepo.save(guild);
+                        if (!guild.isNpc() && wasLeader) {
+                            guildMemberRepo.findFirstByGuildIdAndPlayerIdNotOrderByIdAsc(guild.getId(), playerId)
+                                    .ifPresent(successor -> {
+                                        successor.setRoleTitle("Hội Trưởng");
+                                        guildMemberRepo.save(successor);
+                                    });
+                        }
                     }
                 }
             }
@@ -113,7 +129,9 @@ public class GuestCleanupService {
         formationSlotRepo.deleteByPlayerId(playerId);
         equipmentRepo.deleteByPlayerId(playerId);
         artifactRepo.deleteByPlayerId(playerId);
+        talentItemRepo.deleteByPlayerId(playerId);
         heroRepo.deleteByPlayerId(playerId);
+        heroShardStashRepo.deleteByPlayerId(playerId);
         inventoryRepo.deleteByPlayerId(playerId);
         pveRepo.deleteByPlayerId(playerId);
         arenaRepo.deleteByPlayerId(playerId);

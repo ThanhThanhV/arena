@@ -17,8 +17,10 @@ public record PlayerProfileDto(
         int quickBattleUsedToday,
         int quickBattleMaxDaily,
         long soulCoins,
+        long talentEssence,
         String equippedArtifactCode,
         int vipLevel,
-        long vipExp
+        long vipExp,
+        int maxHeroSlots
 ) {
 }

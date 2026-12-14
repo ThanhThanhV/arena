@@ -341,7 +341,8 @@ public class ArenaService {
                 atkTeam.aura(),
                 enemyAura,
                 System.nanoTime() ^ ((long) arena.getDailyAttemptsUsed() * 97L + opponentIndex),
-                atkTeam.artifactSpec()
+                atkTeam.artifactSpec(),
+                atkTeam.duelDiskSpec()
         );
 
         arena.setDailyAttemptsUsed(arena.getDailyAttemptsUsed() + 1);
@@ -452,7 +453,7 @@ public class ArenaService {
             created.setPeakRating(INITIAL_RATING);
             created.setWins(0);
             created.setLosses(0);
-            created.setArenaCoins(PlayerBootstrapService.STARTER_RESOURCE_AMOUNT);
+            created.setArenaCoins(bootstrapService.getStarterArenaCoins());
             created.setDailyAttemptsUsed(0);
             created.setDailyResetDate(today);
             created.setShopPurchasedCodes("");

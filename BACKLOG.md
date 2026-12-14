@@ -2,16 +2,16 @@
 
 - **Thư mục dự án:** `C:\Users\ADMIN\IdeaProjects\academy-arena`
 - **Tiến độ tổng thể:** `47 / 50` backlog đã hoàn thành (Giai đoạn 0, Giai đoạn 1 - MVP, Epic 6, Epic 7, Epic 8, Epic 9 & `BL-48`)
-- **Cập nhật lần cuối:** 2026-12-11
-- **Quy ước:** Mỗi khi cập nhật code hoặc hoàn thành tính năng mới, cập nhật lại trạng thái `[x]` và tiến độ trong file này. *(Đã hoàn tất rà soát sâu & gia cố an toàn tài nguyên/UX cho Epic 1–6 + Assets trước khi bước sang Epic 7.)*
+- **Cập nhật lần cuối:** 2026-12-12
+- **Quy ước:** Mỗi khi cập nhật code hoặc hoàn thành tính năng mới, cập nhật lại trạng thái `[x]` và tiến độ trong file này. *(Đã hoàn tất rà soát tổng thể Epic 1–9, nâng cấp giao diện theo chuẩn Học Viện Bá Vương và sửa dứt điểm các lỗi tồn đọng.)*
 
 ---
 
 ## Epic 1: Hạ Tầng & Dữ Liệu Nền (Đã xong)
 - [x] `BL-01` Khởi tạo project Spring Boot + Thymeleaf + H2 File DB + script chạy local
 - [x] `BL-01b` Kết nối runtime database sang MySQL 8.4 (`localhost:3306/academy_arena`) cho MySQL Workbench
-- [x] `BL-02` Thiết kế model dữ liệu người chơi, tướng sở hữu và đội hình 6 ô
-- [x] `BL-03` Xây dựng catalog 15 tướng gốc (5 hệ, 4 vai trò, R/SR/SSR)
+- [x] `BL-02` Thiết kế model dữ liệu người chơi, tướng sở hữu và đội hình 5 tướng trên lưới 3×3
+- [x] `BL-03` Xây dựng catalog 16 tướng (5 hệ, 4 vai trò, R/SR/SSR — đã bổ sung `DIV_TOHKA`)
 - [x] `BL-04` Xây dựng catalog 15 ải chiến dịch (3 chương, có ải Boss)
 - [x] `BL-05` Tự động khởi tạo tài khoản tân thủ (tài nguyên & 4 tướng mặc định)
 - [x] `BL-06` Viết test tự động (Combat Engine + API) và xác minh chạy `localhost:8080`
@@ -23,11 +23,11 @@
 
 ## Epic 3: Anh Hùng & Đội Hình (Đã xong)
 - [x] `BL-10` Màn hình Kho Tướng & bộ lọc theo 5 hệ
-- [x] `BL-11` Chi tiết Tướng (chỉ số, 3 kỹ năng) & tính năng Nâng cấp (+1 / +5 cấp)
+- [x] `BL-11` Chi tiết Tướng (chỉ số, 4 kỹ năng: 2 chủ động + 2 bị động) & tính năng Nâng cấp (+1 / +5 cấp)
 - [x] `BL-12` Tính năng Đột Phá bậc (mở giới hạn cấp & mở Nội Tại ở Bậc 2)
 - [x] `BL-13` Tính năng Tái Sinh (Reset tướng hoàn 100% tài nguyên)
-- [x] `BL-14` Màn hình xếp đội hình 6 ô (Hàng trước / Hàng sau)
-- [x] `BL-15` Hệ thống 3 Trận Pháp & tự động kích hoạt Hào Quang Hệ
+- [x] `BL-14` Màn hình xếp đội hình 5 tướng lưới 3×3 ngang (Hàng trước / giữa / sau)
+- [x] `BL-15` Hệ thống 6 Trận Pháp & tự động kích hoạt Hào Quang Hệ
 
 ## Epic 4: Triệu Hồi Gacha (Đã xong)
 - [x] `BL-16` Banner Chiêu Mộ x1 / x10 (dùng Vé hoặc Kim Cương)
@@ -35,11 +35,11 @@
 - [x] `BL-18` Tự động đổi tướng trùng thành Mảnh để người chơi chủ động Tăng Sao (`BL-28`: 50 mảnh hoặc phôi cùng hệ)
 
 ## Epic 5: Chiến Đấu & HTML5 Canvas (Đã xong)
-- [x] `BL-19` Combat Engine phía server (6v6 theo lượt, Tốc Độ, Nộ 100, Tuyệt Kỹ, Khắc chế 5 hệ)
-- [x] `BL-20` Hệ thống hiệu ứng chiến đấu (Choáng, Thiêu Đốt, Khiên, Hồi máu, Tăng Công, Phá Giáp)
+- [x] `BL-19` Combat Engine phía server (5v5 theo lượt chuẩn Học Viện Bá Vương: Tốc Độ, hồi chiêu theo hiệp không Nộ, 2 kỹ năng chủ động + 2 nội tại, Khắc chế 5 hệ)
+- [x] `BL-20` Hệ thống hiệu ứng chiến đấu mở rộng (Choáng, Đóng Băng, Câm Lặng, Cấm Hồi, Thiêu Đốt, Chảy Máu, Trúng Độc, Khiêu Khích, Miễn Nhiễm, Khiên, Hồi máu, Thanh Tẩy, Giải Buff, Buff/Debuff Công/Thủ/Tốc/Bạo)
 - [x] `BL-21` Màn hình chọn 15 ải & trao thưởng vượt ải lần đầu / đánh lại
-- [x] `BL-22` Diễn hoạt trận đấu 60fps trên HTML5 Canvas (animation, sát thương bay, HP/Nộ)
-- [x] `BL-23` Điều khiển trận đấu (tốc độ x1/x2, Skip, Nhật ký chiến đấu, Đánh lại / Ải tiếp)
+- [x] `BL-22` Diễn hoạt trận đấu 60fps trên HTML5 Canvas (sprite 12 frame, sát thương đa hit, VFX theo tướng, HP/Khiên/Trạng thái)
+- [x] `BL-23` Điều khiển trận đấu (tốc độ x1/x2/x3, Skip, Nhật ký chiến đấu, Đánh lại / Ải tiếp)
 - [x] `BL-24` Cơ chế nạp ảnh rời qua `assets-manifest.json` (fallback vẽ Canvas khi chưa có ảnh)
 
 ---
@@ -76,5 +76,5 @@
 ## Epic 10: Tùy Biến Cơ Chế Riêng, Đồ Họa & Âm Thanh (Giai đoạn 3)
 - [ ] `BL-46` Chốt & tích hợp các cơ chế chiến đấu mới khác biệt theo thiết kế riêng
 - [ ] `BL-47` Chế độ đánh bán tự động / thủ công (chủ động chọn mục tiêu & bấm Tuyệt Kỹ trên Canvas)
-- [x] `BL-48` Thay bộ ảnh chính thức cho toàn bộ tướng, nền đấu và icon UI vào `static/assets/` (15 chân dung tướng + 3 nền sân đấu gốc đã tối ưu JPEG ~1 MB, rà soát & sửa xong lỗi Epic 1–6)
+- [x] `BL-48` Thay bộ ảnh chính thức cho toàn bộ 16 tướng (chân dung + sprite sheet 12 frame), nền sảnh Thành Chính, 3 nền sân đấu và bộ icon UI vào `static/assets/`
 - [ ] `BL-49` Thêm hiệu ứng âm thanh (đánh, tung chiêu, quay gacha, thắng/thua) và nhạc nền.

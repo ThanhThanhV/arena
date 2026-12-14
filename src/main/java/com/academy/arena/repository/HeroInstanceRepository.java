@@ -8,7 +8,9 @@ import java.util.Optional;
 
 public interface HeroInstanceRepository extends JpaRepository<HeroInstance, Long> {
     List<HeroInstance> findByPlayerIdOrderByIdAsc(Long playerId);
-    Optional<HeroInstance> findByPlayerIdAndTemplateCode(Long playerId, String templateCode);
+    List<HeroInstance> findByPlayerIdAndTemplateCodeOrderByIdAsc(Long playerId, String templateCode);
+    boolean existsByPlayerIdAndTemplateCode(Long playerId, String templateCode);
+    long countByPlayerId(Long playerId);
     Optional<HeroInstance> findByIdAndPlayerId(Long id, Long playerId);
     void deleteByPlayerId(Long playerId);
 }

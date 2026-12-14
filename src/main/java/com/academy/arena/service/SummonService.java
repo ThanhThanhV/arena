@@ -13,14 +13,16 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
 @Service
 public class SummonService {
 
     public static final int PITY_THRESHOLD = 30;
+    public static final int MAX_HERO_SLOTS = 100;
     public static final long GEM_COST_SINGLE = 250L;
     public static final long GEM_COST_TEN = 2200L;
 
@@ -50,6 +52,16 @@ public class SummonService {
 
         PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
 
+        // Kiểm tra sức chứa Kho Tướng trước khi trừ vé / kim cương
+        long currentHeroes = heroRepo.countByPlayerId(profile.getId());
+        long remainingSlots = MAX_HERO_SLOTS - currentHeroes;
+        if (remainingSlots < count) {
+            throw new IllegalStateException(
+                    "Kho tướng không đủ chỗ trống (" + currentHeroes + "/" + MAX_HERO_SLOTS
+                            + ", cần " + count + " ô trống)! Hãy Tách mảnh, Phân rã hoặc Thức Tỉnh bớt tướng trước khi triệu hồi."
+            );
+        }
+
         // Consume tickets first, or gems if not enough tickets
         if (profile.getSummonTickets() >= count) {
             profile.setSummonTickets(profile.getSummonTickets() - count);
@@ -62,12 +74,14 @@ public class SummonService {
         }
 
         List<SummonPullDto> pulls = new ArrayList<>();
+        Set<String> seenInBatch = new HashSet<>();
         ThreadLocalRandom rng = ThreadLocalRandom.current();
+        boolean hasFiveStarInBatch = false;
 
         for (int i = 0; i < count; i++) {
             int nextPity = profile.getPityCounter() + 1;
             Rarity rolledRarity;
-            if (nextPity >= PITY_THRESHOLD) {
+            if (nextPity >= PITY_THRESHOLD || (count == 10 && i == count - 1 && !hasFiveStarInBatch)) {
                 rolledRarity = Rarity.SSR;
             } else {
                 double roll = rng.nextDouble();
@@ -81,6 +95,7 @@ public class SummonService {
             }
 
             if (rolledRarity == Rarity.SSR) {
+                hasFiveStarInBatch = true;
                 profile.setPityCounter(0);
             } else {
                 profile.setPityCounter(nextPity);
@@ -89,29 +104,21 @@ public class SummonService {
             List<HeroTemplate> pool = catalog.getHeroesByRarity(rolledRarity);
             HeroTemplate chosen = pool.get(rng.nextInt(pool.size()));
 
-            Optional<HeroInstance> existingOpt = heroRepo.findByPlayerIdAndTemplateCode(profile.getId(), chosen.code());
-            boolean isNew = existingOpt.isEmpty();
-            int shardsGained = 0;
+            boolean isNew = seenInBatch.add(chosen.code())
+                    && !heroRepo.existsByPlayerIdAndTemplateCode(profile.getId(), chosen.code());
 
-            if (isNew) {
-                HeroInstance h = new HeroInstance();
-                h.setPlayerId(profile.getId());
-                h.setTemplateCode(chosen.code());
-                h.setLevel(1);
-                h.setTier(1);
-                h.setStars(chosen.rarity().getBaseStars());
-                h.setShards(0);
-                heroRepo.save(h);
-            } else {
-                shardsGained = switch (chosen.rarity()) {
-                    case SSR -> 30;
-                    case SR -> 20;
-                    case R -> 10;
-                };
-                HeroInstance existing = existingOpt.get();
-                existing.setShards(existing.getShards() + shardsGained);
-                heroRepo.save(existing);
-            }
+            // Chuẩn Học Viện Bá Vương: mỗi lần quay luôn nhận 1 bản thể tướng thực sự (dùng làm phôi Thức Tỉnh hoặc tách thành mảnh)
+            HeroInstance h = new HeroInstance();
+            h.setPlayerId(profile.getId());
+            h.setTemplateCode(chosen.code());
+            h.setLevel(1);
+            h.setTier(1);
+            h.setStars(chosen.rarity().getBaseStars());
+            h.setShards(0);
+            heroRepo.save(h);
+            CodexService.appendUnlockedCode(profile, chosen.code());
+
+            int shardsGained = 0;
 
             pulls.add(new SummonPullDto(
                     chosen.code(),

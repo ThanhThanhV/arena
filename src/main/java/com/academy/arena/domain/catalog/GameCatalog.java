@@ -263,6 +263,20 @@ public class GameCatalog {
                 CombatPassiveType.RAMPING_ATK_ON_CAST, "Bất Khuất Thánh Kiếm", "Đột phá Bậc 2 mở: Sau mỗi lần dùng kỹ năng chủ động, cộng dồn +14% Công đến hết trận (tối đa 5 tầng).", 0.14,
                 "div_tohka", "#f59e0b", "#c7d2fe"
         ));
+        register(new HeroTemplate(
+                "DIV_GILGAMESH", "Gilgamesh", "Vua Anh Hùng",
+                Faction.DIVINE, HeroRole.DPS, Rarity.SSR,
+                2310, 462, 148, 125, 0.24,
+                "Vương Chi Bảo Khố",
+                new SkillDefinition("Thiên Tỏa Enkidu", "Giơ tay nắm chặt triệu hồi Thiên Tỏa Enkidu khóa chặt 2 đơn vị có Công cao nhất phe địch gây 185% Công (3 hit), Giải 1 Buff và 65% gây Choáng 1 lượt.",
+                        SkillTargetType.HIGHEST_ATK_ENEMIES_2, 1.85, 0.0, StatusEffectType.STUN, 0.65, 1, 0.0, false, 0.0, 0.0, 1, 2, false, true, false).withHitCount(3),
+                new SkillDefinition("Vương Chi Bảo Khố • Ea", "Bay lên không trung chỉ xuống trung tâm phe địch mở đại vòng tròn ma pháp, giáng lôi điện xuống toàn bộ đội hình địch gây 175% Công (5 hit), 70% Phá Giáp (-25% Thủ) trong 2 lượt và tự tạo Khiên Hoàng Kim (15% HP).",
+                        SkillTargetType.ALL_ENEMIES, 1.75, 0.0, StatusEffectType.DEF_DOWN, 0.70, 2, 0.25, false, 0.0, 0.15, 2, 4, false, false, false).withHitCount(5),
+                "Thần Huyết Vương Giả", "Đột phá Bậc 2 mở: +18% Công, +10% Bạo kích, +10 Tốc độ.",
+                0.0, 0.18, 0.0, 10, 0.10,
+                CombatPassiveType.BONUS_VS_DEBUFFED, "Vương Uy Tuyệt Đối", "Đột phá Bậc 2 mở: +35% sát thương lên mục tiêu đang chịu hiệu ứng xấu (Thiêu Đốt, Phá Giáp, Choáng).", 0.35,
+                "div_gilgamesh", "#f59e0b", "#dc2626"
+        ));
     }
 
     private void register(HeroTemplate template) {

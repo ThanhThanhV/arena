@@ -192,6 +192,26 @@ public class EquipmentService {
         return toDto(eq, countUnequippedByGrade(playerId));
     }
 
+    @Transactional
+    public List<EquipmentDto> grantEquipmentSet(Long playerId, EquipmentSetType setType, EquipmentGrade grade) {
+        if (setType == null || grade == null) {
+            throw new IllegalArgumentException("Bộ trang bị hoặc phẩm chất không hợp lệ.");
+        }
+        List<EquipmentInstance> created = new java.util.ArrayList<>();
+        for (EquipmentSlotType slot : EquipmentSlotType.values()) {
+            EquipmentInstance eq = new EquipmentInstance();
+            eq.setPlayerId(playerId);
+            eq.setSlotType(slot);
+            eq.setSetType(setType);
+            eq.setGrade(grade);
+            eq.setEnhanceLevel(0);
+            eq.setEquippedHeroId(null);
+            created.add(equipmentRepo.save(eq));
+        }
+        Map<EquipmentGrade, Long> counts = countUnequippedByGrade(playerId);
+        return created.stream().map(e -> toDto(e, counts)).toList();
+    }
+
     public List<EquipmentDto> getAllEquipmentDtos(Long playerId) {
         List<EquipmentInstance> all = equipmentRepo.findByPlayerIdOrderByIdAsc(playerId);
         Map<EquipmentGrade, Long> unequippedCounts = countUnequippedByGrade(all);

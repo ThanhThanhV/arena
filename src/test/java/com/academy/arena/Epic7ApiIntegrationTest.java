@@ -120,8 +120,8 @@ class Epic7ApiIntegrationTest {
         // 7. Shop: get, buy, refresh
         mockMvc.perform(get("/api/shop").session(session))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.generalOffers", hasSize(6)))
-                .andExpect(jsonPath("$.soulOffers", hasSize(4)));
+                .andExpect(jsonPath("$.generalOffers", hasSize(7)))
+                .andExpect(jsonPath("$.soulOffers", hasSize(5)));
 
         mockMvc.perform(post("/api/shop/buy/SHOP_STONES_100").session(session).with(csrf()))
                 .andExpect(status().isOk())

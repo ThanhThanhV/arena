@@ -8,20 +8,35 @@ import com.academy.arena.domain.entity.FormationSlot;
 import com.academy.arena.domain.entity.HeroInstance;
 import com.academy.arena.domain.entity.InventoryItem;
 import com.academy.arena.domain.entity.PlayerProfile;
+import com.academy.arena.domain.entity.RelicInstance;
+import com.academy.arena.domain.entity.SigilInstance;
+import com.academy.arena.domain.entity.TalentItemInstance;
 import com.academy.arena.domain.enums.EquipmentGrade;
 import com.academy.arena.domain.enums.EquipmentSetType;
 import com.academy.arena.domain.enums.EquipmentSlotType;
 import com.academy.arena.domain.enums.FormationPattern;
 import com.academy.arena.domain.enums.InventoryItemCode;
+import com.academy.arena.domain.enums.RelicGrade;
+import com.academy.arena.domain.enums.RelicSetType;
+import com.academy.arena.domain.enums.RelicSlotType;
+import com.academy.arena.domain.enums.SigilGrade;
+import com.academy.arena.domain.enums.SigilType;
+import com.academy.arena.domain.enums.TalentCode;
 import com.academy.arena.repository.ArtifactInstanceRepository;
 import com.academy.arena.repository.EquipmentInstanceRepository;
 import com.academy.arena.repository.FormationSlotRepository;
 import com.academy.arena.repository.HeroInstanceRepository;
 import com.academy.arena.repository.InventoryItemRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
+import com.academy.arena.repository.RelicRepository;
+import com.academy.arena.repository.SigilRepository;
+import com.academy.arena.repository.TalentItemRepository;
 import com.academy.arena.repository.UserAccountRepository;
 import com.academy.arena.security.AccountPrincipal;
+import jakarta.annotation.PostConstruct;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -36,6 +51,8 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class PlayerBootstrapService {
@@ -44,14 +61,20 @@ public class PlayerBootstrapService {
     public static final long STARTER_RESOURCE_AMOUNT = 1_000_000_000L;
     public static final int STARTER_SUMMON_TICKETS = 1_000_000_000;
 
+    private final boolean starterTestMode;
+
     private final PlayerProfileRepository playerRepo;
     private final HeroInstanceRepository heroRepo;
     private final FormationSlotRepository slotRepo;
     private final EquipmentInstanceRepository equipmentRepo;
     private final ArtifactInstanceRepository artifactRepo;
     private final InventoryItemRepository inventoryRepo;
+    private final TalentItemRepository talentItemRepo;
+    private final SigilRepository sigilRepo;
+    private final RelicRepository relicRepo;
     private final UserAccountRepository userAccountRepo;
     private final GameCatalog catalog;
+    private final JdbcTemplate jdbcTemplate;
     private final TransactionTemplate requiresNewTx;
     private final Object[] sessionLocks = createLockStripes(64);
     private final Object defaultGuestLock = new Object();
@@ -62,20 +85,86 @@ public class PlayerBootstrapService {
                                   EquipmentInstanceRepository equipmentRepo,
                                   ArtifactInstanceRepository artifactRepo,
                                   InventoryItemRepository inventoryRepo,
+                                  TalentItemRepository talentItemRepo,
+                                  SigilRepository sigilRepo,
+                                  RelicRepository relicRepo,
                                   UserAccountRepository userAccountRepo,
                                   GameCatalog catalog,
-                                  PlatformTransactionManager transactionManager) {
+                                  JdbcTemplate jdbcTemplate,
+                                  PlatformTransactionManager transactionManager,
+                                  @Value("${academy.starter.test-mode:true}") boolean starterTestMode) {
         this.playerRepo = playerRepo;
         this.heroRepo = heroRepo;
         this.slotRepo = slotRepo;
         this.equipmentRepo = equipmentRepo;
         this.artifactRepo = artifactRepo;
         this.inventoryRepo = inventoryRepo;
+        this.talentItemRepo = talentItemRepo;
+        this.sigilRepo = sigilRepo;
+        this.relicRepo = relicRepo;
         this.userAccountRepo = userAccountRepo;
         this.catalog = catalog;
+        this.jdbcTemplate = jdbcTemplate;
+        this.starterTestMode = starterTestMode;
         TransactionTemplate tx = new TransactionTemplate(transactionManager);
         tx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         this.requiresNewTx = tx;
+    }
+
+    @PostConstruct
+    void migrateLegacySigilGrades() {
+        try {
+            // Ensure MySQL column accepts GOLD even if Hibernate initially created an ENUM
+            try {
+                jdbcTemplate.execute("ALTER TABLE sigils MODIFY COLUMN grade VARCHAR(20) NOT NULL");
+            } catch (Exception ignored) {
+                // H2 or already VARCHAR
+            }
+            Integer legacyOrange = jdbcTemplate.queryForObject(
+                    "SELECT COUNT(*) FROM sigils WHERE grade = 'ORANGE'", Integer.class);
+            if (legacyOrange != null && legacyOrange > 0) {
+                jdbcTemplate.update("UPDATE sigils SET grade = 'GOLD' WHERE grade = 'RED'");
+                jdbcTemplate.update("UPDATE sigils SET grade = 'RED' WHERE grade = 'ORANGE'");
+            }
+        } catch (Exception ignored) {
+            // Table may not exist yet on fresh database
+        }
+    }
+
+    public long getStarterGold() {
+        return starterTestMode ? STARTER_RESOURCE_AMOUNT : 12_000L;
+    }
+
+    public long getStarterHeroExp() {
+        return starterTestMode ? STARTER_RESOURCE_AMOUNT : 8_000L;
+    }
+
+    public long getStarterBreakthroughStones() {
+        return starterTestMode ? STARTER_RESOURCE_AMOUNT : 120L;
+    }
+
+    public long getStarterGems() {
+        return starterTestMode ? STARTER_RESOURCE_AMOUNT : 1_500L;
+    }
+
+    public int getStarterSummonTickets() {
+        return starterTestMode ? STARTER_SUMMON_TICKETS : 10;
+    }
+
+    public long getStarterSoulCoins() {
+        return starterTestMode ? STARTER_RESOURCE_AMOUNT : 250L;
+    }
+
+    public long getStarterArenaCoins() {
+        return starterTestMode ? STARTER_RESOURCE_AMOUNT : 200L;
+    }
+
+    public long getStarterGuildCoins() {
+        return starterTestMode ? STARTER_RESOURCE_AMOUNT : 200L;
+    }
+
+    public long getStarterTalentEssence() {
+        return starterTestMode ? STARTER_RESOURCE_AMOUNT : 150L;
     }
 
     private static Object[] createLockStripes(int count) {
@@ -185,11 +274,11 @@ public class PlayerBootstrapService {
         PlayerProfile profile = new PlayerProfile();
         profile.setUsername(displayName);
         profile.setPlayerLevel(1);
-        profile.setGold(STARTER_RESOURCE_AMOUNT);
-        profile.setHeroExp(STARTER_RESOURCE_AMOUNT);
-        profile.setBreakthroughStones(STARTER_RESOURCE_AMOUNT);
-        profile.setGems(STARTER_RESOURCE_AMOUNT);
-        profile.setSummonTickets(STARTER_SUMMON_TICKETS);
+        profile.setGold(getStarterGold());
+        profile.setHeroExp(getStarterHeroExp());
+        profile.setBreakthroughStones(getStarterBreakthroughStones());
+        profile.setGems(getStarterGems());
+        profile.setSummonTickets(getStarterSummonTickets());
         profile.setHighestClearedStage(0);
         profile.setFormationPattern(FormationPattern.BALANCED);
         profile.setPityCounter(0);
@@ -197,8 +286,10 @@ public class PlayerBootstrapService {
         profile.setLastAfkClaimAt(Instant.now().minusSeconds(600));
         profile.setQuickBattleUsedToday(0);
         profile.setQuickBattleResetDate(LocalDate.now());
-        profile.setSoulCoins(STARTER_RESOURCE_AMOUNT);
+        profile.setSoulCoins(getStarterSoulCoins());
+        profile.setTalentEssence(getStarterTalentEssence());
         profile.setEquippedArtifactCode("ART_SUN_BLADE");
+        profile.setUnlockedCodexCodes("SCI_AEGIS,CMB_KIRA,MAG_LYRA,SCI_NOVA");
         profile = playerRepo.save(profile);
 
         // Starter squad (5-slot 3x3 grid): Front (0,1), Mid (2), Back (3,4 empty)
@@ -237,7 +328,7 @@ public class PlayerBootstrapService {
             createEquipment(profile.getId(), EquipmentSlotType.ARMOR, EquipmentSetType.GUARDIAN, EquipmentGrade.GREEN);
             createEquipment(profile.getId(), EquipmentSlotType.WEAPON, EquipmentSetType.TEMPEST, EquipmentGrade.GREEN);
             if (profile.getSoulCoins() == 0L) {
-                profile.setSoulCoins(STARTER_RESOURCE_AMOUNT);
+                profile.setSoulCoins(getStarterSoulCoins());
                 dirty = true;
             }
         }
@@ -255,6 +346,63 @@ public class PlayerBootstrapService {
         if (inventoryRepo.countByPlayerId(profile.getId()) == 0) {
             createStarterItem(profile.getId(), InventoryItemCode.GEAR_CHEST_BLUE, 1);
             createStarterItem(profile.getId(), InventoryItemCode.SHARD_SELECTOR_25, 1);
+        }
+        if (!profile.hasTalentEssenceInitialized()) {
+            profile.setTalentEssence(getStarterTalentEssence());
+            dirty = true;
+        }
+        if (starterTestMode) {
+            List<TalentItemInstance> existingTalents = talentItemRepo.findByPlayerIdOrderByIdAsc(profile.getId());
+            Set<TalentCode> ownedCodes = existingTalents.stream()
+                    .map(TalentItemInstance::getTalentCode)
+                    .collect(Collectors.toSet());
+            for (TalentCode code : TalentCode.values()) {
+                if (!ownedCodes.contains(code)) {
+                    createStarterTalentItems(profile.getId(), code, 1, 6);
+                }
+            }
+        } else if (talentItemRepo.countByPlayerId(profile.getId()) == 0) {
+            createStarterTalentItems(profile.getId(), TalentCode.FURY_CRIT, 1, 3);
+            createStarterTalentItems(profile.getId(), TalentCode.DIVINE_BODY, 1, 3);
+        }
+        if (sigilRepo.countByPlayerId(profile.getId()) == 0) {
+            if (starterTestMode) {
+                // Starter kit: đủ 3 Ấn cùng loại cho Lục/Lam/Tím để trải nghiệm Hợp Thành 3→1 đúng cùng loại + 1 Đỏ + 1 Vàng
+                for (SigilType st : SigilType.values()) {
+                    createStarterSigil(profile.getId(), st, SigilGrade.GREEN);
+                }
+                createStarterSigil(profile.getId(), SigilType.ATTACK, SigilGrade.BLUE);
+                createStarterSigil(profile.getId(), SigilType.ATTACK, SigilGrade.BLUE);
+                createStarterSigil(profile.getId(), SigilType.ATTACK, SigilGrade.BLUE);
+                createStarterSigil(profile.getId(), SigilType.CRIT, SigilGrade.PURPLE);
+                createStarterSigil(profile.getId(), SigilType.CRIT, SigilGrade.PURPLE);
+                createStarterSigil(profile.getId(), SigilType.CRIT, SigilGrade.PURPLE);
+                createStarterSigil(profile.getId(), SigilType.ATTACK, SigilGrade.RED);
+                createStarterSigil(profile.getId(), SigilType.CRIT, SigilGrade.GOLD);
+            } else {
+                createStarterSigil(profile.getId(), SigilType.ATTACK, SigilGrade.GREEN);
+                createStarterSigil(profile.getId(), SigilType.LIFE, SigilGrade.GREEN);
+            }
+        }
+        if (relicRepo.countByPlayerId(profile.getId()) == 0) {
+            if (starterTestMode) {
+                // Starter kit Bảo Khí: 4 món Hoàn mỹ (Liệt Diễm), 4 món Truyền Thuyết (Thánh Thuẫn), 2 Sử Thi (Cuồng Phong), 2 Sử Thi (Thánh Quang) + 2 phôi Hoàn mỹ
+                for (RelicSlotType slot : RelicSlotType.values()) {
+                    createStarterRelic(profile.getId(), slot, RelicSetType.CRIMSON_FLAME, RelicGrade.PERFECT, 4);
+                }
+                for (RelicSlotType slot : RelicSlotType.values()) {
+                    createStarterRelic(profile.getId(), slot, RelicSetType.VOID_AEGIS, RelicGrade.LEGENDARY, 3);
+                }
+                createStarterRelic(profile.getId(), RelicSlotType.CROWN, RelicSetType.STORM_TEMPEST, RelicGrade.EPIC, 2);
+                createStarterRelic(profile.getId(), RelicSlotType.CHALICE, RelicSetType.STORM_TEMPEST, RelicGrade.EPIC, 2);
+                createStarterRelic(profile.getId(), RelicSlotType.TOME, RelicSetType.CELESTIAL_GRACE, RelicGrade.EPIC, 2);
+                createStarterRelic(profile.getId(), RelicSlotType.PENDANT, RelicSetType.CELESTIAL_GRACE, RelicGrade.EPIC, 2);
+                createStarterRelic(profile.getId(), RelicSlotType.CROWN, RelicSetType.CRIMSON_FLAME, RelicGrade.PERFECT, 1);
+                createStarterRelic(profile.getId(), RelicSlotType.CHALICE, RelicSetType.CRIMSON_FLAME, RelicGrade.PERFECT, 1);
+            } else {
+                createStarterRelic(profile.getId(), RelicSlotType.CROWN, RelicSetType.CRIMSON_FLAME, RelicGrade.COMMON, 1);
+                createStarterRelic(profile.getId(), RelicSlotType.CHALICE, RelicSetType.CRIMSON_FLAME, RelicGrade.COMMON, 1);
+            }
         }
         if (dirty) {
             playerRepo.save(profile);
@@ -293,6 +441,41 @@ public class PlayerBootstrapService {
         item.setItemCode(code);
         item.setQuantity(qty);
         inventoryRepo.save(item);
+    }
+
+    private void createStarterTalentItems(Long playerId, TalentCode code, int grade, int qty) {
+        for (int i = 0; i < qty; i++) {
+            TalentItemInstance item = new TalentItemInstance();
+            item.setPlayerId(playerId);
+            item.setTalentCode(code);
+            item.setGrade(grade);
+            item.setEquippedHeroId(null);
+            item.setEquippedSlotIndex(null);
+            talentItemRepo.save(item);
+        }
+    }
+
+    private void createStarterSigil(Long playerId, SigilType type, SigilGrade grade) {
+        SigilInstance s = new SigilInstance();
+        s.setPlayerId(playerId);
+        s.setSigilType(type);
+        s.setGrade(grade);
+        SigilService.rollSkillsForGrade(s, grade);
+        s.setEquippedHeroId(null);
+        s.setEquippedSlotIndex(null);
+        sigilRepo.save(s);
+    }
+
+    private void createStarterRelic(Long playerId, RelicSlotType slot, RelicSetType setType, RelicGrade grade, int stars) {
+        RelicInstance r = new RelicInstance();
+        r.setPlayerId(playerId);
+        r.setSlotType(slot);
+        r.setSetType(setType);
+        r.setGrade(grade);
+        r.setStars(Math.max(1, Math.min(grade.getMaxStars(), stars)));
+        r.setEnhanceLevel(0);
+        r.setEquippedHeroId(null);
+        relicRepo.save(r);
     }
 
     private void createEquipment(Long playerId, EquipmentSlotType slotType, EquipmentSetType setType, EquipmentGrade grade) {

@@ -1,24 +1,46 @@
 package com.academy.arena.controller;
 
+import com.academy.arena.domain.enums.DuelMonsterCode;
+import com.academy.arena.domain.enums.RelicGrade;
+import com.academy.arena.domain.enums.RelicSetType;
+import com.academy.arena.domain.enums.RelicSlotType;
+import com.academy.arena.domain.enums.SigilGrade;
+import com.academy.arena.domain.enums.SigilType;
+import com.academy.arena.domain.enums.TalentCategory;
+import com.academy.arena.domain.enums.TalentCode;
 import com.academy.arena.dto.AfkClaimResultDto;
 import com.academy.arena.dto.ArtifactDto;
+import com.academy.arena.dto.AwakeningRequest;
+import com.academy.arena.dto.BatchHeroReturnRequest;
+import com.academy.arena.dto.BatchHeroReturnResultDto;
 import com.academy.arena.dto.BattleReportDto;
 import com.academy.arena.dto.CodexClaimResultDto;
 import com.academy.arena.dto.DismantleResultDto;
+import com.academy.arena.dto.DuelDiskDto;
 import com.academy.arena.dto.EquipmentDto;
 import com.academy.arena.dto.FormationUpdateRequest;
 import com.academy.arena.dto.GameStateDto;
 import com.academy.arena.dto.HeroDto;
+import com.academy.arena.dto.RelicActionResultDto;
+import com.academy.arena.dto.RelicExploreResultDto;
+import com.academy.arena.dto.SigilActionResultDto;
+import com.academy.arena.dto.SplitToShardsResultDto;
 import com.academy.arena.dto.SummonResultDto;
+import com.academy.arena.dto.TalentItemDto;
+import com.academy.arena.dto.TalentMergeResultDto;
 import com.academy.arena.service.AfkService;
 import com.academy.arena.service.ArtifactService;
 import com.academy.arena.service.CampaignService;
 import com.academy.arena.service.CodexService;
+import com.academy.arena.service.DuelDiskService;
 import com.academy.arena.service.EquipmentService;
 import com.academy.arena.service.FormationService;
 import com.academy.arena.service.GameStateService;
 import com.academy.arena.service.HeroService;
+import com.academy.arena.service.RelicService;
+import com.academy.arena.service.SigilService;
 import com.academy.arena.service.SummonService;
+import com.academy.arena.service.TalentService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -27,6 +49,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api")
@@ -41,6 +65,10 @@ public class GameApiController {
     private final SummonService summonService;
     private final CampaignService campaignService;
     private final CodexService codexService;
+    private final TalentService talentService;
+    private final SigilService sigilService;
+    private final RelicService relicService;
+    private final DuelDiskService duelDiskService;
 
     public GameApiController(GameStateService gameStateService,
                              AfkService afkService,
@@ -50,7 +78,11 @@ public class GameApiController {
                              FormationService formationService,
                              SummonService summonService,
                              CampaignService campaignService,
-                             CodexService codexService) {
+                             CodexService codexService,
+                             TalentService talentService,
+                             SigilService sigilService,
+                             RelicService relicService,
+                             DuelDiskService duelDiskService) {
         this.gameStateService = gameStateService;
         this.afkService = afkService;
         this.heroService = heroService;
@@ -60,6 +92,10 @@ public class GameApiController {
         this.summonService = summonService;
         this.campaignService = campaignService;
         this.codexService = codexService;
+        this.talentService = talentService;
+        this.sigilService = sigilService;
+        this.relicService = relicService;
+        this.duelDiskService = duelDiskService;
     }
 
     @GetMapping("/state")
@@ -97,14 +133,177 @@ public class GameApiController {
         return heroService.starUp(id, fodderHeroId);
     }
 
+    @PostMapping("/heroes/{id}/awaken")
+    public HeroDto awaken(@PathVariable Long id, @RequestBody(required = false) AwakeningRequest request) {
+        return heroService.awaken(id, request);
+    }
+
     @PostMapping("/heroes/{id}/dismantle")
     public DismantleResultDto dismantle(@PathVariable Long id) {
         return heroService.dismantle(id);
     }
 
+    @PostMapping("/heroes/{id}/split-to-shards")
+    public SplitToShardsResultDto splitToShards(@PathVariable Long id) {
+        return heroService.splitHeroToShards(id);
+    }
+
+    @PostMapping("/heroes/batch-return")
+    public BatchHeroReturnResultDto batchReturnHeroes(@RequestBody BatchHeroReturnRequest request) {
+        return heroService.batchReturnHeroes(request);
+    }
+
     @PostMapping("/heroes/{id}/buy-shards")
     public HeroDto buyShards(@PathVariable Long id) {
         return heroService.buyShards(id);
+    }
+
+    @PostMapping("/heroes/{id}/talents/{slotIndex}/equip")
+    public HeroDto equipTalent(@PathVariable Long id,
+                               @PathVariable int slotIndex,
+                               @RequestParam Long talentItemId) {
+        return talentService.equipTalentItem(id, slotIndex, talentItemId);
+    }
+
+    @PostMapping("/heroes/{id}/talents/{slotIndex}/unequip")
+    public HeroDto unequipTalent(@PathVariable Long id, @PathVariable int slotIndex) {
+        return talentService.unequipTalentSlot(id, slotIndex);
+    }
+
+    @PostMapping("/talents/{itemId}/merge")
+    public TalentMergeResultDto mergeTalent(@PathVariable Long itemId) {
+        return talentService.mergeTalentItem(itemId);
+    }
+
+    @PostMapping("/talents/{itemId}/quick-merge")
+    public TalentMergeResultDto quickMergeTalent(@PathVariable Long itemId) {
+        return talentService.quickMergeTalentItem(itemId);
+    }
+
+    @PostMapping("/talents/merge-all")
+    public TalentMergeResultDto mergeAllTalents(
+            @RequestParam(required = false) TalentCategory category,
+            @RequestParam(required = false) TalentCode talentCode,
+            @RequestParam(required = false) Integer maxTargetGrade) {
+        return talentService.mergeAllUnequipped(category, talentCode, maxTargetGrade);
+    }
+
+    @PostMapping("/talents/craft")
+    public List<TalentItemDto> craftTalents(@RequestParam TalentCode talentCode,
+                                            @RequestParam(defaultValue = "1") int count) {
+        return talentService.craftTalentItems(talentCode, count);
+    }
+
+    @PostMapping("/heroes/{id}/sigils/{slotIndex}/equip")
+    public HeroDto equipSigil(@PathVariable Long id,
+                              @PathVariable int slotIndex,
+                              @RequestParam Long sigilId) {
+        return sigilService.equipSigil(id, slotIndex, sigilId);
+    }
+
+    @PostMapping("/heroes/{id}/sigils/{slotIndex}/unequip")
+    public HeroDto unequipSigil(@PathVariable Long id, @PathVariable int slotIndex) {
+        return sigilService.unequipSigil(id, slotIndex);
+    }
+
+    @PostMapping("/sigils/{sigilId}/reforge")
+    public SigilActionResultDto reforgeSigil(@PathVariable Long sigilId,
+                                             @RequestParam(defaultValue = "false") boolean lucky) {
+        return sigilService.reforgeSigil(sigilId, lucky);
+    }
+
+    @PostMapping("/sigils/{sigilId}/save-reforge")
+    public SigilActionResultDto saveSigilReforge(@PathVariable Long sigilId) {
+        return sigilService.savePendingReforge(sigilId);
+    }
+
+    @PostMapping("/sigils/{sigilId}/synthesize")
+    public SigilActionResultDto synthesizeSigil(@PathVariable Long sigilId) {
+        return sigilService.synthesizeSigil(sigilId);
+    }
+
+    @PostMapping("/sigils/craft")
+    public SigilActionResultDto craftSigil(@RequestParam SigilType sigilType,
+                                           @RequestParam(defaultValue = "BLUE") SigilGrade grade) {
+        return sigilService.craftSigil(sigilType, grade);
+    }
+
+    // ==================== Bảo Khí (Relic System) ====================
+
+    @PostMapping("/heroes/{id}/relics/equip")
+    public HeroDto equipRelic(@PathVariable Long id, @RequestParam Long relicId) {
+        return relicService.equipRelic(id, relicId);
+    }
+
+    @PostMapping("/relics/{relicId}/unequip")
+    public HeroDto unequipRelic(@PathVariable Long relicId) {
+        return relicService.unequipRelic(relicId);
+    }
+
+    @PostMapping("/heroes/{id}/relics/quick-equip")
+    public HeroDto quickEquipRelics(@PathVariable Long id) {
+        return relicService.quickEquipBestSet(id);
+    }
+
+    @PostMapping("/heroes/{id}/relics/unequip-all")
+    public HeroDto unequipAllRelics(@PathVariable Long id) {
+        return relicService.unequipAllForHero(id);
+    }
+
+    @PostMapping("/relics/{relicId}/enhance")
+    public RelicActionResultDto enhanceRelic(@PathVariable Long relicId) {
+        return relicService.enhanceRelic(relicId);
+    }
+
+    @PostMapping("/relics/{relicId}/star-up")
+    public RelicActionResultDto starUpRelic(@PathVariable Long relicId) {
+        return relicService.starUpRelic(relicId);
+    }
+
+    @PostMapping("/relics/explore")
+    public RelicExploreResultDto exploreRelics(@RequestParam(defaultValue = "RUINS") String zone,
+                                               @RequestParam(defaultValue = "1") int count) {
+        return relicService.exploreRelics(zone, count);
+    }
+
+    @PostMapping("/relics/shop/buy")
+    public RelicActionResultDto buyRelicFromShop(@RequestParam RelicSetType setType,
+                                                 @RequestParam RelicSlotType slotType,
+                                                 @RequestParam(defaultValue = "EPIC") RelicGrade grade) {
+        return relicService.buyRelicFromShop(setType, slotType, grade);
+    }
+
+    // ==================== Duel Disk (Học Viện Bá Vương) ====================
+
+    @PostMapping("/duel-disk/level-up")
+    public DuelDiskDto.DuelActionResultDto duelDiskLevelUp(@RequestParam(defaultValue = "1") int times) {
+        return duelDiskService.levelUp(times);
+    }
+
+    @PostMapping("/duel-disk/breakthrough")
+    public DuelDiskDto.DuelActionResultDto duelDiskBreakthrough() {
+        return duelDiskService.breakthrough();
+    }
+
+    @PostMapping("/duel-disk/slots/{slotIndex}")
+    public DuelDiskDto.DuelActionResultDto deployDuelSlot(@PathVariable int slotIndex,
+                                                          @RequestParam(required = false) DuelMonsterCode monsterCode) {
+        return duelDiskService.deploySlot(slotIndex, monsterCode);
+    }
+
+    @PostMapping("/duel-disk/rotate-skills")
+    public DuelDiskDto.DuelActionResultDto rotateDuelSkills() {
+        return duelDiskService.rotateSkillOrder();
+    }
+
+    @PostMapping("/duel-disk/appraise")
+    public DuelDiskDto.DuelAppraiseResultDto appraiseDuelMonsters(@RequestParam(defaultValue = "1") int count) {
+        return duelDiskService.appraise(count);
+    }
+
+    @PostMapping("/duel-disk/monsters/{monsterCode}/upgrade")
+    public DuelDiskDto.DuelActionResultDto upgradeDuelMonster(@PathVariable DuelMonsterCode monsterCode) {
+        return duelDiskService.upgradeMonster(monsterCode);
     }
 
     @PostMapping("/equipment/{id}/equip")

@@ -1,0 +1,37 @@
+package com.academy.arena.dto;
+
+public record AwakeningPreviewDto(
+        boolean canAwakenFurther,
+        int currentStars,
+        int nextStars,
+        int currentMaxLevel,
+        int nextMaxLevel,
+        int currentSkillLevel,
+        int nextSkillLevel,
+        int atkBonusPct,
+        int hpBonusPct,
+        String selfTemplateCode,
+        String selfName,
+        String selfAssetKey,
+        int selfDuplicateCopiesHave,
+        int selfCopiesHave,
+        int selfCopiesNeeded,
+        int selfShardsHave,
+        int selfShardsNeeded,
+        String partnerTemplateCode,
+        String partnerName,
+        String partnerAssetKey,
+        Long partnerHeroId,
+        int partnerCopyCount,
+        int partnerShardsHave,
+        int partnerShardsNeeded,
+        boolean partnerCanUseHero,
+        int factionFoddersNeeded,
+        int factionShardsPerFodder,
+        long goldCost,
+        long stoneCost,
+        String currentStarLabel,
+        String nextStarLabel,
+        boolean quickReady
+) {
+}

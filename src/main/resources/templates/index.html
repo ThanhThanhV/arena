@@ -4,512 +4,983 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title th:text="${appTitle}">Học Viện Chiến Đấu</title>
-    <link rel="stylesheet" th:href="@{/css/game.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/game.css?v=hvbv127}">
 </head>
 <body>
 <div class="ambient-bg"></div>
 
 <div class="phone-shell">
-    <!-- Top Header & Resource Bar -->
-    <header class="top-bar">
-        <div class="player-row">
-            <div class="player-badge">
-                <div class="avatar-wrap">
-                    <div class="avatar-ring">HV</div>
-                    <span class="avatar-lv-pill" id="playerLevelBadge">Lv.1</span>
+    <!-- Top Header & Resource Bar (Học Viện Bá Vương Exact Reference) -->
+    <header class="top-bar hv-top-hud">
+        <div class="hv-hud-main-row">
+            <div class="hv-hud-player-cluster">
+                <div class="hv-hud-avatar-box">
+                    <div class="avatar-ring hv-hud-avatar" id="topAvatarRing">HV</div>
+                    <button class="vip-pill hv-hud-vip-badge" id="btnOpenWelfare" title="Phúc Lợi 7 Ngày, VIP & Giftcode">V<span id="topVipLevel">0</span><span class="notif-dot" id="badgeWelfare" style="display:none;"></span></button>
                 </div>
-                <div>
-                    <div class="player-name" id="playerName">Học Viên #01</div>
-                    <div class="player-sub">
-                        <span class="power-text">⚔️ <strong id="totalPowerText">0</strong></span>
+                <div class="hv-hud-name-block">
+                    <div class="hv-hud-name-bar">
+                        <span class="player-name" id="playerName">Học Viên #01</span>
+                        <span class="hv-hud-lv" id="playerLevelBadge">Lv.1</span>
+                    </div>
+                    <div class="hv-hud-power-bar">
+                        <span class="hv-hud-pwr-tag">LỰC CHIẾN</span>
+                        <strong class="hv-hud-pwr-val" id="totalPowerText">0</strong>
                     </div>
                 </div>
             </div>
-            <div class="top-actions">
-                <button class="vip-pill" id="btnOpenWelfare" title="Phúc Lợi 7 Ngày, VIP & Giftcode">👑 VIP <span id="topVipLevel">0</span><span class="notif-dot" id="badgeWelfare" style="display:none;"></span></button>
-                <button class="account-pill" id="btnOpenAccount" title="Tài Khoản & Đăng Nhập">👤 <span id="topAccountLabel">Khách</span></button>
+
+            <div class="hv-hud-currency-pair">
+                <div class="hv-cur-pill" title="Vàng">
+                    <span class="hv-cur-ico">🪙</span>
+                    <span class="hv-cur-val" id="resGold">0</span>
+                    <button type="button" class="hv-cur-plus" data-open-shop="general" title="Vào Cửa Hàng">+</button>
+                </div>
+                <div class="hv-cur-pill" title="Kim Cương">
+                    <span class="hv-cur-ico">💎</span>
+                    <span class="hv-cur-val" id="resGems">0</span>
+                    <button type="button" class="hv-cur-plus" data-open-welfare="true" title="Nhận Kim Cương Phúc Lợi">+</button>
+                </div>
             </div>
         </div>
 
-        <div class="resource-strip">
-            <div class="res-pill" title="Vàng">
-                <span class="res-ico">🪙</span>
-                <span id="resGold">0</span>
+        <div class="hv-hud-sub-strip">
+            <div class="hv-sub-res-list">
+                <span class="hv-sub-res" title="EXP Tướng">📘 <strong id="resExp">0</strong></span>
+                <span class="hv-sub-res" title="Đá Tiến Bậc">🔮 <strong id="resStones">0</strong></span>
+                <span class="hv-sub-res" title="Vé Chiêu Mộ">🎫 <strong id="resTickets">0</strong></span>
             </div>
-            <div class="res-pill" title="EXP Tướng">
-                <span class="res-ico">📘</span>
-                <span id="resExp">0</span>
-            </div>
-            <div class="res-pill" title="Đá Tiến Bậc">
-                <span class="res-ico">🔮</span>
-                <span id="resStones">0</span>
-            </div>
-            <div class="res-pill" title="Kim Cương">
-                <span class="res-ico">💎</span>
-                <span id="resGems">0</span>
-            </div>
-            <div class="res-pill" title="Vé Chiêu Mộ">
-                <span class="res-ico">🎫</span>
-                <span id="resTickets">0</span>
-            </div>
+            <button class="account-pill hv-hud-acc-btn" id="btnOpenAccount" title="Tài Khoản & Đăng Nhập">✦ <span id="topAccountLabel">Khách</span></button>
         </div>
     </header>
 
     <!-- Main Scrollable Viewport -->
-    <main class="main-viewport">
+    <main class="main-viewport lobby-fullbleed">
 
-        <!-- TAB 1: LOBBY (THÀNH CHÍNH CHUẨN HỌC VIỆN BÁ VƯƠNG) -->
+        <!-- TAB 1: LOBBY (THÀNH CHÍNH CHUẨN ẢNH MẪU HỌC VIỆN BÁ VƯƠNG) -->
         <section id="tab-lobby" class="tab-panel active">
-            <div class="city-stage" id="lobbyHeroBanner">
-                <!-- Top Stage Pill -->
-                <div class="city-stage-header">
-                    <div class="city-stage-left">
-                        <span class="tag-pill">CHIẾN DỊCH</span>
-                        <h2 id="lobbyStageTitle">Cổng Học Viện - Ải 1-1</h2>
-                        <p id="lobbyStageSub">Treo máy tại ải cao nhất để tăng sản lượng rương AFK.</p>
-                    </div>
+            <div class="city-stage hv-city-plaza" id="lobbyHeroBanner">
+                <!-- Top Floating Event / Quick Icons Row -->
+                <div class="hv-city-top-icons">
+                    <button type="button" class="hv-city-mini-ico" id="btnOpenQuests" title="Nhiệm Vụ & Thành Tựu">
+                        <span class="notif-count" id="badgeQuests" style="display:none;">0</span>
+                        <span class="hv-mini-badge-ico c-red">📜</span>
+                        <small>Nhiệm Vụ</small>
+                    </button>
+                    <button type="button" class="hv-city-mini-ico" data-open-welfare="true" title="Phúc Lợi 7 Ngày, VIP & Giftcode">
+                        <span class="hv-mini-badge-ico c-gold">🎁</span>
+                        <small>Phúc Lợi</small>
+                    </button>
+                    <button type="button" class="hv-city-mini-ico" data-open-codex="true" title="Sổ Tay / Đồ Giám Tướng">
+                        <span class="hv-mini-badge-ico c-purple">📖</span>
+                        <small>Sổ Tay</small>
+                    </button>
+                    <button type="button" class="hv-city-mini-ico" id="btnQuickBattle" title="Tác Chiến Nhanh (+2h AFK)">
+                        <span class="hv-mini-badge-ico c-cyan">⚡</span>
+                        <small>Nhanh (<span id="quickBattleRemain">3</span>)</small>
+                    </button>
+                    <button type="button" class="hv-city-mini-ico" data-nav="formation" title="Đội Hình & Trận Pháp">
+                        <span class="hv-mini-badge-ico c-blue">🛡️</span>
+                        <small>Đội Hình</small>
+                    </button>
+                    <button type="button" class="hv-city-mini-ico" id="btnOpenInventory" title="Túi Đồ Học Viện">
+                        <span class="hv-mini-badge-ico c-amber">🎒</span>
+                        <small>Túi Đồ</small>
+                    </button>
                 </div>
 
-                <!-- Center: Left Rail | Hero Showcase | Right Rail -->
-                <div class="city-middle">
-                    <div class="city-rail">
-                        <button class="rail-btn" id="btnOpenQuests" title="Nhiệm Vụ & Thành Tựu">
-                            <span class="notif-count" id="badgeQuests" style="display:none;">0</span>
-                            <span class="rail-ico">📜</span>
-                            <span class="rail-lbl">Nhiệm Vụ</span>
-                        </button>
-                        <button class="rail-btn" id="btnOpenInventory" title="Túi Đồ & Rương">
-                            <span class="rail-ico">🎒</span>
-                            <span class="rail-lbl">Túi Đồ</span>
-                        </button>
-                        <button class="rail-btn" id="btnOpenShop" title="Cửa Hàng & Linh Hồn">
-                            <span class="rail-ico">🏪</span>
-                            <span class="rail-lbl">Cửa Hàng</span>
-                        </button>
-                    </div>
+                <!-- Interactive White-Gold Building Signboards Over Sunlit City -->
+                <div class="hv-city-map-zone">
+                    <button type="button" class="hv-signboard sign-pvp" id="btnOpenPvp" title="Đấu Trường PvP">
+                        <span class="notif-dot" id="badgePvp" style="display:none;"></span>
+                        <span>Đấu Trường</span>
+                    </button>
 
-                    <div class="city-hero-showcase" id="lobbyShowcaseHero"></div>
+                    <button type="button" class="hv-signboard sign-tower" id="btnGoPveModes" title="Tháp Vô Tận, Tháp Hệ, Phó Bản & Boss">
+                        <span>Tháp Vô Tận</span>
+                    </button>
 
-                    <div class="city-rail">
-                        <button class="rail-btn" id="btnGoPveModes" title="Tháp, Tháp Hệ, Phó Bản & Boss">
-                            <span class="rail-ico">🗼</span>
-                            <span class="rail-lbl">Tháp &amp; Boss</span>
-                        </button>
-                        <button class="rail-btn" id="btnOpenPvp" title="Đấu Trường PvP">
-                            <span class="notif-dot" id="badgePvp" style="display:none;"></span>
-                            <span class="rail-ico">🏆</span>
-                            <span class="rail-lbl">Đấu Trường</span>
-                        </button>
-                        <button class="rail-btn" id="btnOpenGuild" title="Bang Hội & Kỹ Năng">
-                            <span class="notif-dot" id="badgeGuild" style="display:none;"></span>
-                            <span class="rail-ico">🏰</span>
-                            <span class="rail-lbl">Bang Hội</span>
-                        </button>
-                    </div>
+                    <button type="button" class="hv-signboard sign-guild" id="btnOpenGuild" title="Bang Hội & Boss Bang">
+                        <span class="notif-dot" id="badgeGuild" style="display:none;"></span>
+                        <span>Bang Hội</span>
+                    </button>
+
+                    <button type="button" class="hv-signboard sign-shop" id="btnOpenShop" title="Cửa Hàng & Shop Linh Hồn">
+                        <span>Tiệm</span>
+                    </button>
+
+                    <button type="button" class="hv-signboard sign-forge" data-open-equip-bag="true" title="Rèn & Cường Hóa Trang Bị">
+                        <span>Đúc</span>
+                    </button>
+
+                    <button type="button" class="hv-signboard sign-awaken" data-nav="awaken-lab" title="Phòng Thức Tỉnh &amp; Điều Trả Anh Hùng">
+                        <span class="notif-dot" id="badgeLobbyAwaken" style="display:none;"></span>
+                        <span>Thức Tỉnh</span>
+                    </button>
+
+                    <button type="button" class="hv-signboard sign-summon" data-nav="summon" title="Cổng Triệu Hồi Anh Hùng">
+                        <span class="notif-dot" id="badgeNavSummon" style="display:none;"></span>
+                        <span>Triệu Hồi</span>
+                    </button>
+
+                    <!-- Compact Lead Hero Companion Badge -->
+                    <div class="hv-city-companion" id="lobbyShowcaseHero"></div>
                 </div>
 
-                <!-- Bottom City HUD: Mini Squad + Compact AFK + Main CTA -->
-                <div class="city-bottom-hud">
-                    <div class="city-squad-bar">
-                        <div class="city-squad-head">
-                            <div class="aura-pill" id="lobbyAuraBanner">✨ Đang tải Hào Quang...</div>
-                            <button class="btn-link" data-nav="formation">Đội hình →</button>
+                <!-- Lower Plaza: Compact AFK + Quick Fight + 5 Dark Circular Icons -->
+                <div class="hv-city-lower">
+                    <div class="hv-plaza-afk-bar">
+                        <div class="hv-plaza-afk-left">
+                            <div class="hv-plaza-stage-line">
+                                <strong id="lobbyStageTitle">Cổng Học Viện - Ải 1-1</strong>
+                                <span class="timer-badge" id="afkTimerText">00:00:00</span>
+                            </div>
+                            <div class="hv-plaza-loot-line">
+                                <span>🪙 <strong id="afkAccruedGold">0</strong></span>
+                                <span>📘 <strong id="afkAccruedExp">0</strong></span>
+                                <span>🔮 <strong id="afkAccruedStones">0</strong></span>
+                                <span class="hv-plaza-aura-mini" id="lobbyAuraBanner">✨ Hào Quang</span>
+                            </div>
+                            <span id="lobbyStageSub" style="display:none;"></span>
+                            <span id="afkRateText" style="display:none;"></span>
                         </div>
-                        <div class="mini-squad-strip" id="lobbySquadStrip"></div>
+                        <div class="hv-plaza-afk-actions">
+                            <button class="btn btn-gold btn-xs" id="btnClaimAfk">🎁 Nhận</button>
+                            <button class="btn btn-primary btn-xs" id="btnLobbyQuickFight">⚔️ Chiến</button>
+                        </div>
                     </div>
 
-                    <div class="city-afk-strip">
-                        <div class="city-afk-top">
-                            <div class="city-afk-info">
-                                <div class="city-afk-title-row">
-                                    <strong>🎁 Rương AFK</strong>
-                                    <span class="timer-badge" id="afkTimerText">00:00:00</span>
+                    <div id="lobbySquadStrip" style="display:none;"></div>
+
+                    <div class="hv-plaza-circle-row">
+                        <button type="button" class="hv-circle-shortcut" data-open-pvp-rank="true" title="Bảng Xếp Hạng Đấu Trường">
+                            <span>📊</span><small>Hạng</small>
+                        </button>
+                        <button type="button" class="hv-circle-shortcut" data-open-welfare="true" title="Quà 7 Ngày & Giftcode">
+                            <span>✉️</span><small>Quà</small>
+                        </button>
+                        <button type="button" class="hv-circle-shortcut" data-nav="formation" title="Hào Quang & Đội Hình">
+                            <span>👥</span><small>Đội</small>
+                        </button>
+                        <button type="button" class="hv-circle-shortcut" data-open-codex="true" title="Thư Viện Anh Hùng">
+                            <span>📚</span><small>Thư Viện</small>
+                        </button>
+                        <button type="button" class="hv-circle-shortcut" data-open-quests="true" title="Nhiệm Vụ Ngày">
+                            <span>📅</span><small>Ngày</small>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: HEROES, CODEX & ARTIFACTS (HỌC VIỆN BÁ VƯƠNG 5-COL ROSTER) -->
+        <section id="tab-heroes" class="tab-panel hv-roster-panel">
+            <div class="hv-roster-header">
+                <span class="hv-roster-tri left">◀</span>
+                <div class="subtab-bar hv-roster-subtabs" style="grid-template-columns:repeat(4,1fr);">
+                    <button class="subtab-btn active" data-herotab="heroes">Anh Hùng</button>
+                    <button class="subtab-btn" data-herotab="codex">Sổ Tay<span class="notif-dot" id="badgeCodexTab" style="display:none;"></span></button>
+                    <button class="subtab-btn" data-herotab="dueldisk">Duel Disk<span class="notif-dot" id="badgeDuelDiskTab" style="display:none;"></span></button>
+                    <button class="subtab-btn" data-herotab="artifacts">Thần Khí</button>
+                </div>
+                <span class="hv-roster-tri right">▶</span>
+            </div>
+
+            <div id="subtab-heroes" class="hv-roster-body">
+                <div class="hv-roster-filter-bar">
+                    <span class="hv-route-tag">Kho Tướng</span>
+                    <div class="hv-faction-orbs" id="heroFactionFilters">
+                        <button class="chip hv-f-orb f-all active" data-faction="ALL" title="Tất cả hệ">🌈</button>
+                        <button class="chip hv-f-orb f-sci" data-faction="SCIENCE" title="Khoa Học">⚙️</button>
+                        <button class="chip hv-f-orb f-mag" data-faction="MAGIC" title="Ma Pháp">✨</button>
+                        <button class="chip hv-f-orb f-cmb" data-faction="COMBAT" title="Chiến Đấu">🔥</button>
+                        <button class="chip hv-f-orb f-dem" data-faction="DEMON" title="Ác Ma">😈</button>
+                        <button class="chip hv-f-orb f-div" data-faction="DIVINE" title="Thần Minh">☀️</button>
+                    </div>
+                    <button class="hv-formation-jump-btn" data-nav="formation" title="Xếp đội hình ra trận">⚔️ Bày trận</button>
+                </div>
+
+                <div class="hv-roster-grid-scroll">
+                    <div class="hv-hero-grid-5col" id="heroGrid"></div>
+                </div>
+
+                <div class="hv-roster-footer">
+                    <div class="hv-roster-cap-group">
+                        <div class="hv-cap-box"><span id="heroCountText">0</span>/100</div>
+                        <button class="hv-cap-plus" data-nav="summon" title="Chiêu mộ thêm anh hùng">+</button>
+                        <span class="hv-soul-mini" title="Xu Linh Hồn (dùng mua mảnh)">👻 <strong id="soulCoinsText">0</strong></span>
+                    </div>
+                    <div class="hv-roster-shortcuts">
+                        <button type="button" class="hv-slant-btn" data-herotab-jump="codex">📖 Sổ Tay</button>
+                        <button type="button" class="hv-slant-btn gold" data-herotab-jump="artifacts">🔱 Thần Khí</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="subtab-codex" class="hv-roster-body" style="display:none;">
+                <div class="hv-roster-filter-bar">
+                    <span class="hv-route-tag">Đồ Giám</span>
+                    <div class="hv-faction-orbs" id="codexFactionFilters">
+                        <button class="chip hv-f-orb f-all active" data-faction="ALL" title="Tất cả hệ">🌈</button>
+                        <button class="chip hv-f-orb f-sci" data-faction="SCIENCE" title="Khoa Học">⚙️</button>
+                        <button class="chip hv-f-orb f-mag" data-faction="MAGIC" title="Ma Pháp">✨</button>
+                        <button class="chip hv-f-orb f-cmb" data-faction="COMBAT" title="Chiến Đấu">🔥</button>
+                        <button class="chip hv-f-orb f-dem" data-faction="DEMON" title="Ác Ma">😈</button>
+                        <button class="chip hv-f-orb f-div" data-faction="DIVINE" title="Thần Minh">☀️</button>
+                    </div>
+                    <button class="btn btn-gold btn-xs" id="btnClaimAllCodex" style="display:none;white-space:nowrap;">🎁 Nhận</button>
+                </div>
+
+                <div class="hv-roster-grid-scroll">
+                    <div class="hv-hero-grid-5col" id="codexGrid"></div>
+                </div>
+
+                <div class="hv-roster-footer">
+                    <div class="hv-roster-cap-group">
+                        <div class="hv-cap-box">Đã mở: <span id="codexProgressText">0/16</span></div>
+                    </div>
+                    <div class="hv-roster-shortcuts">
+                        <button type="button" class="hv-slant-btn" data-herotab-jump="heroes">🦸 Anh Hùng</button>
+                        <button type="button" class="hv-slant-btn gold" data-nav="summon">✨ Triệu Hồi</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="subtab-dueldisk" class="hv-roster-body hv-duel-body" style="display:none;"></div>
+
+            <div id="subtab-artifacts" class="hv-roster-body hv-artifacts-body" style="display:none;">
+                <div class="hv-roster-filter-bar" style="justify-content:space-between;">
+                    <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+                        <span class="hv-route-tag">Thần Khí Đội</span>
+                        <span class="hv-art-hint">Triển khai sau mỗi 3 hiệp</span>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-xs" id="btnArtifactsGoFormation">🛡️ Bày trận</button>
+                </div>
+                <div class="hv-roster-grid-scroll">
+                    <div class="artifact-list" id="artifactGrid"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: FORMATION (HỌC VIỆN BÁ VƯƠNG CHIBI COURTYARD + 6-COL PICKER) -->
+        <section id="tab-formation" class="tab-panel hv-form-panel">
+            <!-- Top Half: Sunlit Academy Courtyard Stage -->
+            <div class="hv-form-stage">
+                <!-- Top Compact Header: Aura Orb + Draft Power | Pattern Diamond | Help -->
+                <div class="hv-form-topbar">
+                    <div class="hv-form-aura-head" id="btnToggleFormAura" title="Chạm để xem chi tiết Hào Quang & Khắc Hệ">
+                        <span class="hv-aura-hex">✡️</span>
+                        <div class="hv-form-power-wrap">
+                            <span class="hv-form-aura-short" id="formAuraShort">Hào Quang</span>
+                            <div class="hv-form-pwr-row">
+                                <span class="hv-hud-pwr-tag">LỰC CHIẾN</span>
+                                <strong class="hv-hud-pwr-val" id="formDraftPower">0</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="hv-pattern-diamond" id="formPatternDiamond" title="Trận pháp hiện tại"></div>
+
+                    <div class="hv-form-topbar-right">
+                        <span class="hv-form-top-summary" id="formTopRightSummary">Trận pháp • 0/5</span>
+                        <button type="button" class="hv-form-help-btn" id="btnToggleFormCounter" title="Xem Hào Quang & Khắc Hệ">?</button>
+                    </div>
+                </div>
+
+                <!-- Collapsible Aura / Counter Tooltip Banner -->
+                <div class="hv-form-info-pop" id="formInfoPop" style="display:none;">
+                    <div class="aura-banner" id="formationAuraBanner" style="margin-bottom:4px;">Hào Quang Hệ</div>
+                    <div class="counter-mini-guide">
+                        <span>⚡ Khắc (+25% ST):</span>
+                        <span class="c-badge" style="color:#00d2ff">Khoa Học</span> ›
+                        <span class="c-badge" style="color:#a855f7">Ma Pháp</span> ›
+                        <span class="c-badge" style="color:#f97316">Chiến Đấu</span> ›
+                        <span class="c-badge" style="color:#00d2ff">KH</span>
+                        <span class="sep">|</span>
+                        <span class="c-badge" style="color:#ef4444">Ác Ma</span> ⇄
+                        <span class="c-badge" style="color:#facc15">Thần Minh</span>
+                    </div>
+                </div>
+
+                <!-- Main Courtyard Split: 3x3 Standing Chibi Grid (Left) | Pattern Rail (Right) -->
+                <div class="hv-form-arena-split">
+                    <div class="hv-form-chibi-stage">
+                        <div class="hv-form-grid-3x3" id="formationGrid3x3"></div>
+                        <div class="hv-form-bottom-row">
+                            <div class="hv-form-duel-bar" id="formationDuelDiskBar" title="Quái Thú Duel Disk (phát đầu mỗi hiệp)"></div>
+                            <button type="button" class="hv-form-duel-rot" id="btnFormDuelRotate" title="Xoay thứ tự kỹ năng Duel Disk">🔄</button>
+                            <div class="hv-form-art-strip" id="formationArtifactBanner">
+                                <span>🔱 Thần Khí</span>
+                                <button class="btn-link" id="btnGoArtifacts">Đổi</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="hv-form-pattern-panel">
+                        <div class="hv-form-pat-tabs">
+                            <span class="hv-pat-tab active">Trận pháp</span>
+                            <button type="button" class="hv-pat-tab" id="btnFormRightArt">Thần Khí</button>
+                        </div>
+                        <div class="hv-form-pat-list" id="patternSelector"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Half: White-Gold Hero Picker Card -->
+            <div class="hv-form-picker-card">
+                <div class="hv-form-picker-filters" id="formationFactionFilters">
+                    <button type="button" class="chip hv-f-orb f-all active" data-faction="ALL" title="Tất cả hệ">🌈</button>
+                    <button type="button" class="chip hv-f-orb f-sci" data-faction="SCIENCE" title="Khoa Học">⚙️</button>
+                    <button type="button" class="chip hv-f-orb f-mag" data-faction="MAGIC" title="Ma Pháp">✨</button>
+                    <button type="button" class="chip hv-f-orb f-cmb" data-faction="COMBAT" title="Chiến Đấu">🔥</button>
+                    <button type="button" class="chip hv-f-orb f-dem" data-faction="DEMON" title="Ác Ma">😈</button>
+                    <button type="button" class="chip hv-f-orb f-div" data-faction="DIVINE" title="Thần Minh">☀️</button>
+                </div>
+
+                <div class="hv-form-picker-scroll">
+                    <div class="hv-form-picker-grid6" id="formationHeroPicker"></div>
+                </div>
+
+                <div class="hv-form-picker-footer">
+                    <div class="hv-form-footer-left">
+                        <small>Kéo thả đổi vị trí • Nhấp đúp để cất kho</small>
+                        <button type="button" class="hv-form-back-arrow" data-nav="lobby" title="Về Thành Chính">
+                            <svg viewBox="0 0 64 32" width="44" height="20" aria-hidden="true">
+                                <path d="M4 16 L24 4 L21 12 L60 12 L52 20 L21 20 L24 28 Z" fill="url(#hvFormBackGrad)" stroke="#1e0b00" stroke-width="2.5" stroke-linejoin="round"/>
+                                <defs>
+                                    <linearGradient id="hvFormBackGrad" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#fff49c"/>
+                                        <stop offset="55%" stop-color="#facc15"/>
+                                        <stop offset="100%" stop-color="#ea580c"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </button>
+                    </div>
+                    <button class="hv-form-save-btn" id="btnSaveFormation">Lưu bày trận</button>
+                    <button type="button" class="hv-form-auto-btn" id="btnAutoFormation">Ra trận nhanh</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: SUMMON (HỌC VIỆN BÁ VƯƠNG ARCANE SUMMON CHAMBER) -->
+        <section id="tab-summon" class="tab-panel hv-summon-panel">
+            <div class="hv-summon-chamber">
+                <!-- Rotating Golden Arcane Magic Circle Background -->
+                <div class="hv-summon-circle-wrap" aria-hidden="true">
+                    <svg class="hv-summon-circle-svg" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <radialGradient id="hvSumGlow" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#fde047" stop-opacity="0.22"/>
+                                <stop offset="55%" stop-color="#d97706" stop-opacity="0.09"/>
+                                <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+                            </radialGradient>
+                        </defs>
+                        <circle cx="200" cy="200" r="190" fill="url(#hvSumGlow)"/>
+                        <circle cx="200" cy="200" r="176" fill="none" stroke="rgba(245, 197, 66, 0.36)" stroke-width="2"/>
+                        <circle cx="200" cy="200" r="154" fill="none" stroke="rgba(245, 197, 66, 0.28)" stroke-width="1.4" stroke-dasharray="7 5"/>
+                        <circle cx="200" cy="200" r="120" fill="none" stroke="rgba(250, 204, 21, 0.25)" stroke-width="1.2"/>
+                        <polygon points="200,46 333,277 67,277" fill="none" stroke="rgba(245, 197, 66, 0.26)" stroke-width="1.6"/>
+                        <polygon points="200,354 67,123 333,123" fill="none" stroke="rgba(245, 197, 66, 0.26)" stroke-width="1.6"/>
+                        <circle cx="200" cy="46" r="4" fill="#fef08a"/>
+                        <circle cx="333" cy="277" r="4" fill="#fef08a"/>
+                        <circle cx="67" cy="277" r="4" fill="#fef08a"/>
+                        <circle cx="200" cy="354" r="3.5" fill="#fde047"/>
+                        <circle cx="67" cy="123" r="3.5" fill="#fde047"/>
+                        <circle cx="333" cy="123" r="3.5" fill="#fde047"/>
+                    </svg>
+                </div>
+
+                <!-- Full-Height Featured Heroine Art -->
+                <div class="hv-summon-hero-stage" aria-hidden="true">
+                    <img id="summonShowcaseImg" class="hv-summon-hero-img" src="/assets/heroes/div_tohka.jpg" alt="Anh Hùng Tiêu Điểm">
+                    <div class="hv-summon-hero-vignette"></div>
+                </div>
+
+                <!-- Top 3-Tab Stepped Summon Banner Selector -->
+                <div class="hv-summon-top-area">
+                    <div class="hv-summon-top-captions">
+                        <span>Bảo hiểm SSR: <strong id="pityText">0 / 30</strong></span>
+                        <span>SSR 8% • SR 32% • R 60%</span>
+                    </div>
+                    <div class="hv-summon-tabs">
+                        <button type="button" class="hv-sum-tab" data-sumtab="standard">Triệu hồi</button>
+                        <button type="button" class="hv-sum-tab active" data-sumtab="premium">
+                            Cao cấp
+                            <span class="notif-dot" id="badgeSummonTabDot" style="display:none;"></span>
+                        </button>
+                        <button type="button" class="hv-sum-tab" data-sumtab="divine">Thần Ma</button>
+                    </div>
+                </div>
+
+                <!-- Hidden progress bar kept for smooth JS state sync -->
+                <div style="display:none;"><div id="pityBar" style="width:0%"></div></div>
+
+                <!-- Right Floating Utility Icons (? / Pity Chest / Đội hình tiến cử) -->
+                <div class="hv-summon-right-rail">
+                    <button type="button" class="hv-sum-help-btn" id="btnSummonRateInfo" title="Xem tỷ lệ triệu hồi & luật bảo hiểm">?</button>
+                    <button type="button" class="hv-sum-rail-item" id="btnSummonPityInfo" title="Tiến độ bảo hiểm chắc chắn SSR">
+                        <span class="hv-sum-chest-ring" id="summonPityChestRing">
+                            <span class="hv-sum-chest-inner">🧰</span>
+                        </span>
+                        <small id="summonPityRingText">0/30</small>
+                    </button>
+                    <button type="button" class="hv-sum-rail-item" id="btnSummonToCodex" title="Xem Thư Viện & Đội Hình Tiến Cử">
+                        <span class="hv-sum-rec-ico">👥</span>
+                        <small>Đội hình tiến cử</small>
+                    </button>
+                </div>
+
+                <!-- Lower Controls Layer -->
+                <div class="hv-summon-bottom-layer">
+                    <!-- Left Skip Toggle & Ticket Counter -->
+                    <div class="hv-summon-left-controls">
+                        <label class="hv-sum-skip-chk">
+                            <input type="checkbox" id="chkSummonSkip">
+                            <span class="hv-sum-chk-box"></span>
+                            <span>Bỏ qua</span>
+                        </label>
+                        <div class="hv-sum-ticket-badge" id="summonTicketBadge" title="Số Vé Chiêu Mộ hiện có">
+                            <span class="hv-sum-ticket-card">🎫</span>
+                            <strong id="summonTicketCounter">0</strong>
+                        </div>
+                    </div>
+
+                    <!-- Center Guaranteed SSR Callout -->
+                    <div class="hv-summon-callout">
+                        <div class="hv-sum-headline">
+                            <span class="hv-sum-gold" id="summonPityRemain">30</span> lần triệu hồi nhận anh hùng <span class="hv-sum-gold">SSR</span>
+                        </div>
+                        <div class="hv-sum-subline">
+                            Triệu hồi <strong>x10</strong> đảm bảo ít nhất <strong>1 thẻ 5★ (SSR)</strong>
+                        </div>
+                    </div>
+
+                    <!-- Twin Hexagonal Golden Summon Buttons -->
+                    <div class="hv-summon-cta-row">
+                        <div class="hv-sum-cta-col">
+                            <div class="hv-sum-cost-pill">
+                                <span class="hv-sum-ticket-card sm">🎫</span>
+                                <span id="summon1Cost">1</span>
+                            </div>
+                            <button type="button" class="hv-hex-gold-btn" id="btnSummon1">
+                                <span>Triệu hồi 1 lần</span>
+                            </button>
+                        </div>
+                        <div class="hv-sum-cta-col">
+                            <div class="hv-sum-cost-pill">
+                                <span class="hv-sum-ticket-card sm">🎫</span>
+                                <span id="summon10Cost">10</span>
+                            </div>
+                            <button type="button" class="hv-hex-gold-btn" id="btnSummon10">
+                                <span>Triệu hồi 10 lần</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Bottom-Left Yellow Return Arrow -->
+                    <div class="hv-summon-back-row">
+                        <button type="button" class="hv-bag-back-btn hv-sum-back-arrow" id="btnSummonBack" title="Quay về Thành Chính">
+                            <svg viewBox="0 0 46 28" width="44" height="26" aria-hidden="true">
+                                <path d="M44 16 C31 12 22 12 16 14 L20 22 L3 12 L22 3 L17 9 C26 8 36 10 44 16 Z" fill="#facc15" stroke="#181209" stroke-width="2.4" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Rate Info Tooltip Overlay (Unified HVBV Comic Modal) -->
+                <div class="hv-sum-rate-pop" id="summonRatePopup" style="display:none;">
+                    <div class="hv-comic-shell" style="max-width:340px;">
+                        <div class="hv-upg-yellow-strip"></div>
+                        <div class="hv-upg-ribbon"><span class="hv-upg-ribbon-text">Quy Tắc <span class="hv-upg-ribbon-accent">Triệu Hồi</span></span></div>
+                        <div class="modal-card hv-comic-card">
+                            <button type="button" class="modal-close hv-comic-x" id="btnCloseSummonRatePop" title="Đóng">✕</button>
+                            <div class="hv-comic-inner">
+                                <div class="hv-upg-sec-head" style="margin-bottom:8px;">Tỷ lệ &amp; Luật Bảo Hiểm SSR</div>
+                                <div class="hv-skp-desc" style="color:#1e293b;font-size:12px;line-height:1.55;">
+                                    • Tỉ lệ SSR (5★): <strong>8%</strong> • SR (4★): <strong>32%</strong> • R (3★): <strong>60%</strong><br>
+                                    • Triệu hồi <strong>x10</strong> luôn đảm bảo nhận ít nhất <strong>1 thẻ tướng 5★ (SSR)</strong>.<br>
+                                    • Bảo hiểm chắc chắn nhận anh hùng SSR sau mỗi <strong>30 lượt</strong> quay đơn.<br>
+                                    • Mỗi lượt quay nhận trực tiếp bản thể anh hùng; có thể Tách bản thể Lv.1 thành Mảnh hoặc dùng làm nguyên liệu Thức Tỉnh.<br>
+                                    • Ưu tiên trừ Vé Chiêu Mộ (1/10 vé); khi hết vé tự dùng Kim Cương (250 / 2.200 💎).
                                 </div>
-                                <small id="afkRateText">0 Vàng/p • 0 EXP/p</small>
-                            </div>
-                            <div class="city-afk-btns">
-                                <button class="btn btn-gold btn-sm" id="btnClaimAfk">Nhận</button>
-                                <button class="btn btn-secondary btn-sm" id="btnQuickBattle">⚡ Nhanh (<span id="quickBattleRemain">3</span>/3)</button>
                             </div>
                         </div>
-                        <div class="city-afk-loot-row">
-                            <span>🪙 <strong id="afkAccruedGold">0</strong></span>
-                            <span>📘 <strong id="afkAccruedExp">0</strong></span>
-                            <span>🔮 <strong id="afkAccruedStones">0</strong></span>
+                    </div>
+                    <div class="hv-upg-close-hint">Nhấp vào chỗ trống để đóng</div>
+                </div>
+
+                <!-- Full-Screen Cosmic Summon Result Overlay (3-4-3 Staggered Tarot Formation) -->
+                <div class="hv-sum-result-overlay" id="summonResultCard" style="display:none;">
+                    <div class="hv-sum-cosmos-bg" aria-hidden="true">
+                        <svg class="hv-sum-cosmos-svg" viewBox="0 0 480 860" preserveAspectRatio="xMidYMid slice">
+                            <circle cx="240" cy="400" r="215" fill="none" stroke="rgba(245, 197, 66, 0.14)" stroke-width="1.8"/>
+                            <circle cx="240" cy="400" r="185" fill="none" stroke="rgba(245, 197, 66, 0.10)" stroke-width="1.2" stroke-dasharray="6 6"/>
+                            <polyline points="24,42 56,148 118,128 158,158" fill="none" stroke="rgba(226, 232, 240, 0.18)" stroke-width="1.2"/>
+                            <circle cx="56" cy="148" r="2.6" fill="rgba(254, 249, 195, 0.55)"/>
+                            <circle cx="118" cy="128" r="2.2" fill="rgba(254, 249, 195, 0.45)"/>
+                            <polyline points="355,68 418,105 452,220 402,275" fill="none" stroke="rgba(226, 232, 240, 0.16)" stroke-width="1.2"/>
+                            <circle cx="418" cy="105" r="2.4" fill="rgba(254, 249, 195, 0.5)"/>
+                            <polyline points="36,685 92,668 122,748 76,782" fill="none" stroke="rgba(226, 232, 240, 0.18)" stroke-width="1.2"/>
+                            <circle cx="92" cy="668" r="2.4" fill="rgba(254, 249, 195, 0.45)"/>
+                            <circle cx="122" cy="748" r="2.8" fill="rgba(254, 249, 195, 0.5)"/>
+                        </svg>
+                    </div>
+                    <div class="hv-sum-result-stage">
+                        <!-- Top bar during sequential card-by-card flip (Counter + Bỏ qua) -->
+                        <div class="hv-sum-reveal-top" id="summonFlipTopBar" style="display:none;">
+                            <span class="hv-sum-reveal-counter" id="summonRevealCounter">Đang mở: 0 / 10</span>
+                            <button type="button" class="btn btn-secondary btn-xs hv-sum-skip-reveal-btn" id="btnSkipSummonReveal">Bỏ qua ⏭</button>
+                        </div>
+
+                        <div class="hv-sum-tarot-formation" id="summonResultGrid"></div>
+                        <div class="hv-sum-result-actions" id="summonResultActions">
+                            <button type="button" class="hv-sum-confirm-btn" id="btnCloseSummonResult">Xác nhận</button>
+                            <button type="button" class="hv-hex-gold-btn sm" id="btnSummonAgain10"><span>Triệu hồi 10 lần</span></button>
                         </div>
                     </div>
-
-                    <button class="btn btn-gold city-fight-cta" id="btnLobbyQuickFight">⚔️ KHIÊU CHIẾN NGAY</button>
                 </div>
             </div>
         </section>
 
-        <!-- TAB 2: HEROES, CODEX & ARTIFACTS -->
-        <section id="tab-heroes" class="tab-panel">
-            <div class="subtab-bar" style="grid-template-columns:repeat(3,1fr);">
-                <button class="subtab-btn active" data-herotab="heroes">🦸 Anh Hùng</button>
-                <button class="subtab-btn" data-herotab="codex">📖 Đồ Giám<span class="notif-dot" id="badgeCodexTab" style="display:none;"></span></button>
-                <button class="subtab-btn" data-herotab="artifacts">🔱 Thần Khí</button>
-            </div>
-
-            <div id="subtab-heroes">
-                <div class="section-head">
-                    <div class="row-between">
-                        <h2>Kho Anh Hùng (<span id="heroCountText">0</span>)</h2>
-                        <span class="soul-pill" title="Xu Linh Hồn (dùng mua mảnh)">👻 <strong id="soulCoinsText">0</strong></span>
-                    </div>
-                    <div class="filter-chips" id="heroFactionFilters">
-                        <button class="chip active" data-faction="ALL">Tất cả</button>
-                        <button class="chip" data-faction="SCIENCE">Khoa Học</button>
-                        <button class="chip" data-faction="MAGIC">Ma Pháp</button>
-                        <button class="chip" data-faction="COMBAT">Chiến Đấu</button>
-                        <button class="chip" data-faction="DEMON">Ác Ma</button>
-                        <button class="chip" data-faction="DIVINE">Thần Minh</button>
-                    </div>
-                </div>
-                <div class="hero-grid" id="heroGrid" style="margin-top:10px;"></div>
-            </div>
-
-            <div id="subtab-codex" style="display:none;">
-                <div class="section-head">
-                    <div class="row-between">
-                        <h2>Thư Viện Tướng (<span id="codexProgressText">0/16</span>)</h2>
-                        <button class="btn btn-gold btn-xs" id="btnClaimAllCodex" style="display:none;">🎁 Nhận hết</button>
-                    </div>
-                    <div class="filter-chips" id="codexFactionFilters">
-                        <button class="chip active" data-faction="ALL">Tất cả</button>
-                        <button class="chip" data-faction="SCIENCE">Khoa Học</button>
-                        <button class="chip" data-faction="MAGIC">Ma Pháp</button>
-                        <button class="chip" data-faction="COMBAT">Chiến Đấu</button>
-                        <button class="chip" data-faction="DEMON">Ác Ma</button>
-                        <button class="chip" data-faction="DIVINE">Thần Minh</button>
-                    </div>
-                </div>
-                <div class="hero-grid" id="codexGrid" style="margin-top:10px;"></div>
-            </div>
-
-            <div id="subtab-artifacts" style="display:none;">
-                <div class="section-head">
-                    <h2>Kho Thần Khí (Kích hoạt mỗi 3 hiệp)</h2>
-                </div>
-                <div class="artifact-list" id="artifactGrid" style="margin-top:10px;"></div>
-            </div>
-        </section>
-
-        <!-- TAB 3: FORMATION -->
-        <section id="tab-formation" class="tab-panel">
-            <div class="section-head row-between" style="flex-direction:row;">
-                <h2>Xếp Đội Hình (5 Tướng • 3×3)</h2>
-                <button class="btn btn-primary btn-sm" id="btnSaveFormation">💾 Lưu Đội Hình</button>
-            </div>
-
-            <div class="card card-compact">
-                <div class="sub-label" style="margin-bottom:6px;">Chọn Trận Pháp (6 Dạng Chuẩn)</div>
-                <div class="pattern-selector" id="patternSelector"></div>
-            </div>
-
-            <div class="card card-compact">
-                <div class="formation-meta-strip">
-                    <div class="aura-banner" id="formationAuraBanner" style="margin-bottom:6px;">Hào Quang Hệ</div>
-                    <div class="aura-banner" id="formationArtifactBanner" style="border-color:rgba(250,204,21,0.35);background:rgba(250,204,21,0.08);display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                        <span>🔱 Thần Khí: Chưa chọn</span>
-                        <button class="btn-link" id="btnGoArtifacts">Đổi →</button>
-                    </div>
-                </div>
-                <div class="counter-mini-guide">
-                    <span>⚡ Khắc (+25% ST):</span>
-                    <span class="c-badge" style="color:#00d2ff">Khoa Học</span> ›
-                    <span class="c-badge" style="color:#a855f7">Ma Pháp</span> ›
-                    <span class="c-badge" style="color:#f97316">Chiến Đấu</span> ›
-                    <span class="c-badge" style="color:#00d2ff">KH</span>
-                    <span class="sep">|</span>
-                    <span class="c-badge" style="color:#ef4444">Ác Ma</span> ⇄
-                    <span class="c-badge" style="color:#facc15">Thần Minh</span>
-                </div>
-
-                <div class="formation-grid-headers">
-                    <span style="color:#c084fc;">🛡️ Hàng Sau</span>
-                    <span style="color:#38bdf8;">⚖️ Hàng Giữa</span>
-                    <span style="color:#fbbf24;">⚔️ Hàng Trước →</span>
-                </div>
-                <div class="formation-grid-3x3" id="formationGrid3x3"></div>
-                <p class="hint-text" id="formationHint">Chạm vào ô sáng trên lưới 3×3 rồi chọn tướng bên dưới để xếp hoặc hoán đổi.</p>
-            </div>
-
-            <div class="card card-compact">
-                <div class="sub-label" style="margin-bottom:6px;">Chọn Tướng Để Xếp</div>
-                <div class="picker-strip" id="formationHeroPicker"></div>
-            </div>
-        </section>
-
-        <!-- TAB 4: SUMMON -->
-        <section id="tab-summon" class="tab-panel">
-            <div class="card summon-portal-card">
-                <div class="portal-glow"></div>
-                <div class="tag-pill">TRIỆU HỒI ĐA VŨ TRỤ</div>
-                <h2>Cổng Chiêu Mộ Anh Hùng</h2>
-                <p>SSR: 8% • SR: 32% • R: 60% • Trùng tướng tự chuyển thành Mảnh (đủ 50 mảnh hoặc phôi cùng hệ để Tăng Sao)</p>
-
-                <div class="pity-box">
-                    <div class="pity-head">
-                        <span>Bảo hiểm SSR chắc chắn</span>
-                        <strong id="pityText">0 / 30</strong>
-                    </div>
-                    <div class="progress-track">
-                        <div class="progress-fill" id="pityBar" style="width:0%"></div>
-                    </div>
-                </div>
-
-                <div class="summon-buttons">
-                    <button class="btn btn-secondary" id="btnSummon1">
-                        <div>Quay x1</div>
-                        <small id="summon1Cost">1 🎫 hoặc 250 💎</small>
-                    </button>
-                    <button class="btn btn-gold" id="btnSummon10">
-                        <div>Quay x10</div>
-                        <small id="summon10Cost">10 🎫 hoặc 2.200 💎</small>
-                    </button>
-                </div>
-            </div>
-
-            <div class="card" id="summonResultCard" style="display:none;">
-                <div class="card-header">
-                    <h3>✨ Kết Quả Chiêu Mộ</h3>
-                </div>
-                <div class="summon-result-grid" id="summonResultGrid"></div>
-            </div>
+        <!-- TAB 4B: AWAKENING & RETURN LAB (HỌC VIỆN BÁ VƯƠNG THỨC TỈNH / ĐIỀU TRẢ) -->
+        <section id="tab-awaken-lab" class="tab-panel hv-awaken-lab-panel">
+            <div class="hv-awlab-stage" id="awakenLabRoot"></div>
         </section>
 
         <!-- TAB 5: CAMPAIGN, PVE MODES & CANVAS ARENA -->
         <section id="tab-battle" class="tab-panel">
-            <!-- PvE Modes & Stage Picker View -->
-            <div id="campaignListView">
-                <div class="pve-subtab-bar">
-                    <button class="subtab-btn active" data-pvetab="campaign">🗺️ Ải</button>
-                    <button class="subtab-btn" data-pvetab="tower">🗼 Tháp</button>
-                    <button class="subtab-btn" data-pvetab="faction">⚡ Tháp Hệ</button>
-                    <button class="subtab-btn" data-pvetab="dungeon">💎 Phó Bản</button>
-                    <button class="subtab-btn" data-pvetab="boss">🐉 Boss</button>
+            <!-- PvE Modes & Stage Picker View (Học Viện Bá Vương Unified) -->
+            <div id="campaignListView" class="hv-pve-view">
+                <div class="hv-roster-header hv-pve-header">
+                    <span class="hv-roster-tri left">◀</span>
+                    <div class="pve-subtab-bar hv-roster-subtabs">
+                        <button class="subtab-btn active" data-pvetab="campaign">Ải</button>
+                        <button class="subtab-btn" data-pvetab="tower">Tháp</button>
+                        <button class="subtab-btn" data-pvetab="faction">Tháp Hệ</button>
+                        <button class="subtab-btn" data-pvetab="dungeon">Phó Bản</button>
+                        <button class="subtab-btn" data-pvetab="boss">Boss</button>
+                    </div>
+                    <span class="hv-roster-tri right">▶</span>
                 </div>
 
-                <div id="pve-campaign" style="margin-top:10px;">
-                    <div class="section-head">
+                <div class="hv-pve-scroll">
+                <div id="pve-campaign" style="margin-top:8px;">
+                    <div class="section-head hv-pve-section-head">
                         <div class="row-between">
-                            <h2>Bản Đồ Vượt Ải</h2>
+                            <h2>🗺️ Bản Đồ Vượt Ải</h2>
                             <span class="stage-progress-pill" id="stageProgressPill">Đã vượt: 0/15</span>
                         </div>
                     </div>
                     <div class="stage-list" id="stageList" style="margin-top:8px;"></div>
                 </div>
 
-                <div id="pve-tower" style="display:none;margin-top:10px;"></div>
-                <div id="pve-faction" style="display:none;margin-top:10px;"></div>
-                <div id="pve-dungeon" style="display:none;margin-top:10px;"></div>
-                <div id="pve-boss" style="display:none;margin-top:10px;"></div>
+                <div id="pve-tower" style="display:none;margin-top:8px;"></div>
+                <div id="pve-faction" style="display:none;margin-top:8px;"></div>
+                <div id="pve-dungeon" style="display:none;margin-top:8px;"></div>
+                <div id="pve-boss" style="display:none;margin-top:8px;"></div>
+                </div>
             </div>
 
-            <!-- HTML5 Canvas Arena View -->
-            <div id="arenaView" style="display:none;">
-                <div class="arena-topbar">
-                    <button class="btn btn-secondary btn-xs" id="btnBackToStages">← Quay lại</button>
-                    <div class="arena-title-wrap">
-                        <strong id="arenaStageTitle">Ải 1-1</strong>
-                        <span id="arenaRoundBadge">Hiệp 1 / 15</span>
+            <!-- HTML5 Canvas Arena View (Học Viện Bá Vương Full-Bleed Battle UI) -->
+            <div id="arenaView" class="hv-battle-view" style="display:none;">
+                <!-- Top VS Header Bar -->
+                <div class="hv-battle-vs-bar">
+                    <div class="hv-vs-side left">
+                        <div class="hv-aura-medallion" id="arenaPlayerAuraBadge" title="Hào Quang Phe Ta">
+                            <span class="hv-aura-star">✡</span>
+                            <span class="hv-aura-dot-num" id="arenaPlayerAuraCount">5</span>
+                        </div>
+                        <div class="hv-vs-info">
+                            <div class="hv-vs-name-ribbon left"><span id="arenaPlayerName">Học Viên #01</span></div>
+                            <div class="hv-vs-power-row">
+                                <span class="hv-vs-pwr-lbl">LỰC CHIẾN</span>
+                                <strong class="hv-vs-pwr-val" id="arenaPlayerPower">0</strong>
+                            </div>
+                        </div>
                     </div>
-                    <div class="arena-controls">
-                        <button class="btn btn-secondary btn-xs" id="btnSpeedToggle">x1</button>
-                        <button class="btn btn-secondary btn-xs" id="btnSkipBattle">Skip</button>
+
+                    <div class="hv-vs-emblem" aria-hidden="true">VS</div>
+
+                    <div class="hv-vs-side right">
+                        <div class="hv-vs-info">
+                            <div class="hv-vs-name-ribbon right"><span id="arenaStageTitle">Ải 1-1</span></div>
+                            <div class="hv-vs-power-row">
+                                <span class="hv-vs-pwr-lbl">LỰC CHIẾN</span>
+                                <strong class="hv-vs-pwr-val" id="arenaEnemyPower">0</strong>
+                            </div>
+                        </div>
+                        <div class="hv-aura-medallion enemy" id="arenaEnemyAuraBadge" title="Hào Quang Phe Địch">
+                            <span class="hv-aura-star">✡</span>
+                            <span class="hv-aura-dot-num" id="arenaEnemyAuraCount">5</span>
+                        </div>
                     </div>
                 </div>
 
-                <div class="arena-aura-strip">
+                <!-- Hidden semantic aura text labels (kept for tooltip & sync) -->
+                <div class="arena-aura-strip" style="display:none;">
                     <span id="arenaPlayerAura">Phe ta: -</span>
                     <span id="arenaEnemyAura">Phe địch: -</span>
                 </div>
 
-                <div class="canvas-wrapper">
-                    <canvas id="battleCanvas" width="480" height="600"></canvas>
-                </div>
+                <!-- Full-Bleed Arena Canvas & Floating Overlays -->
+                <div class="canvas-wrapper hv-battle-stage">
+                    <canvas id="battleCanvas" width="480" height="700"></canvas>
 
-                <div class="arena-footer">
-                    <button class="btn-link" id="btnToggleBattleLog">📜 Xem nhật ký chiến đấu</button>
-                    <div class="arena-replay-btns" id="arenaPostButtons" style="display:none;">
+                    <!-- Compact Back Button (top-left over arena) -->
+                    <button class="hv-btl-back-btn" id="btnBackToStages" title="Thoát trận">◀</button>
+
+                    <!-- Floating Right-Side Controls (Xem / Tốc độ / Bỏ qua) -->
+                    <div class="hv-battle-float-controls">
+                        <button type="button" class="hv-btl-pill-btn" id="btnToggleBattleLog" title="Xem nhật ký chiến đấu">Xem</button>
+                        <button type="button" class="hv-btl-pill-btn" id="btnSpeedToggle" title="Đổi tốc độ chiến đấu">x1</button>
+                        <button type="button" class="hv-btl-pill-btn" id="btnSkipBattle" title="Bỏ qua diễn hoạt">Bỏ qua</button>
+                    </div>
+
+                    <!-- Post-Battle Quick Actions Overlay -->
+                    <div class="hv-battle-post-overlay" id="arenaPostButtons" style="display:none;">
                         <button class="btn btn-secondary btn-sm" id="btnRetryStage">🔄 Đánh Lại</button>
-                        <button class="btn btn-primary btn-sm" id="btnNextStage" style="display:none;">▶ Ải Tiếp Theo</button>
+                        <button class="btn btn-gold btn-sm" id="btnNextStage" style="display:none;">▶ Ải Tiếp Theo</button>
+                    </div>
+
+                    <!-- Floating Combat Log Drawer (toggled via "Xem") -->
+                    <div class="battle-log-box hv-battle-log-drawer" id="battleLogBox" style="display:none;"></div>
+
+                    <!-- Bottom-Center Split Round Trapezoid ("Lượt | 1/15") -->
+                    <div class="hv-battle-round-wrap">
+                        <div class="hv-round-trapezoid">
+                            <span class="hv-round-lbl">Lượt</span>
+                            <span class="hv-round-val" id="arenaRoundBadge">1/15</span>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Lead Portraits + Mini Squad Strip -->
+                    <div class="hv-battle-bottom-hud">
+                        <div class="hv-btl-corner-portrait left" id="arenaPlayerCornerPortrait"></div>
+                        <div class="hv-btl-mini-squads">
+                            <div class="hv-btl-mini-side left" id="arenaPlayerMiniStrip"></div>
+                            <div class="hv-btl-mini-side right" id="arenaEnemyMiniStrip"></div>
+                        </div>
+                        <div class="hv-btl-corner-portrait right" id="arenaEnemyCornerPortrait"></div>
                     </div>
                 </div>
-
-                <div class="battle-log-box" id="battleLogBox" style="display:none;"></div>
             </div>
         </section>
 
     </main>
 
-    <!-- Bottom Navigation -->
-    <nav class="bottom-nav">
+    <!-- Bottom Navigation (Học Viện Bá Vương 7-Slot Dock with Center Crossed Swords) -->
+    <nav class="bottom-nav hv-bottom-nav-7">
         <button class="nav-btn active" data-nav="lobby">
-            <span class="nav-ico">🏰</span>
-            <span>Thành Chính</span>
+            <span class="hv-dock-ico">🏯</span>
+            <span class="nav-lbl">Thành Chính</span>
         </button>
         <button class="nav-btn" data-nav="heroes">
             <span class="notif-dot" id="badgeNavHeroes" style="display:none;"></span>
-            <span class="nav-ico">🦸</span>
-            <span>Anh Hùng</span>
+            <span class="hv-dock-ico">🦸</span>
+            <span class="nav-lbl">Anh Hùng</span>
+        </button>
+        <button class="nav-btn" id="btnNavBag">
+            <span class="hv-dock-ico">🎒</span>
+            <span class="nav-lbl">Túi</span>
+        </button>
+        <button class="nav-btn nav-btn-center-sword" data-nav="battle">
+            <span class="hv-sword-diamond"><span class="hv-sword-ico">⚔️</span></span>
+            <span class="nav-lbl">Ra Trận</span>
         </button>
         <button class="nav-btn" data-nav="formation">
-            <span class="nav-ico">🛡️</span>
-            <span>Đội Hình</span>
+            <span class="hv-dock-ico">🛡️</span>
+            <span class="nav-lbl">Đội Hình</span>
         </button>
-        <button class="nav-btn" data-nav="summon">
-            <span class="notif-dot" id="badgeNavSummon" style="display:none;"></span>
-            <span class="nav-ico">✨</span>
-            <span>Chiêu Mộ</span>
+        <button class="nav-btn" id="btnNavGuild">
+            <span class="hv-dock-ico">🏰</span>
+            <span class="nav-lbl">Bang Hội</span>
         </button>
-        <button class="nav-btn" data-nav="battle">
-            <span class="nav-ico">⚔️</span>
-            <span>Chiến Đấu</span>
+        <button class="nav-btn" id="btnNavArtifacts">
+            <span class="hv-dock-ico">🔱</span>
+            <span class="nav-lbl">Thần Khí</span>
         </button>
     </nav>
 </div>
 
-<!-- Hero Detail Modal -->
-<div class="modal-backdrop" id="heroModal" style="display:none;">
-    <div class="modal-card">
-        <button class="modal-close" id="btnCloseHeroModal">✕</button>
-        <div id="heroModalBody"></div>
+<!-- Hero Detail Modal (Học Viện Bá Vương Exact Reference Layout) -->
+<div class="modal-backdrop hero-detail-backdrop" id="heroModal" style="display:none;">
+    <div class="modal-card hero-detail-sheet">
+        <button class="modal-close hv-back-arrow-btn" id="btnCloseHeroModal" title="Quay lại">
+            <svg viewBox="0 0 64 32" width="46" height="24" aria-hidden="true">
+                <path d="M4 16 L24 4 L21 12 L60 12 L52 20 L21 20 L24 28 Z" fill="url(#hvBackGrad)" stroke="#1e0b00" stroke-width="2.5" stroke-linejoin="round"/>
+                <defs>
+                    <linearGradient id="hvBackGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#fff49c"/>
+                        <stop offset="55%" stop-color="#facc15"/>
+                        <stop offset="100%" stop-color="#ea580c"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+        </button>
+        <div id="heroModalBody" class="hero-detail-body"></div>
     </div>
 </div>
 
-<!-- Battle Result Modal -->
-<div class="modal-backdrop" id="battleResultModal" style="display:none;">
-    <div class="modal-card result-modal-card">
-        <div id="battleResultBody"></div>
+<!-- Battle Result Modal (Học Viện Bá Vương Comic Panel) -->
+<div class="modal-backdrop hv-comic-backdrop" id="battleResultModal" style="display:none;">
+    <div class="hv-comic-shell">
+        <div class="hv-upg-yellow-strip"></div>
+        <div class="hv-upg-ribbon"><span class="hv-upg-ribbon-text">Kết Quả <span class="hv-upg-ribbon-accent">Trận Đấu</span></span></div>
+        <div class="modal-card result-modal-card hv-comic-card">
+            <div class="hv-comic-inner" id="battleResultBody"></div>
+        </div>
+    </div>
+    <div class="hv-upg-close-hint">Nhấp vào chỗ trống để đóng</div>
+</div>
+
+<!-- Inventory Modal (Học Viện Bá Vương 5-Col Bag Screen) -->
+<div class="modal-backdrop hero-detail-backdrop hv-bag-backdrop" id="inventoryModal" style="display:none;">
+    <div class="modal-card hero-detail-sheet hv-bag-sheet">
+        <div class="hv-roster-header hv-bag-header">
+            <span class="hv-roster-tri left">◀</span>
+            <div class="subtab-bar hv-roster-subtabs" style="grid-template-columns:repeat(6,1fr);">
+                <button class="subtab-btn active" data-invtab="items" id="invTabBtnItems">Vật phẩm</button>
+                <button class="subtab-btn" data-invtab="equipment" id="invTabBtnEquip">Trang bị</button>
+                <button class="subtab-btn" data-invtab="talents" id="invTabBtnTalents">Thiên phú</button>
+                <button class="subtab-btn" data-invtab="sigils" id="invTabBtnSigils">Ấn ký</button>
+                <button class="subtab-btn" data-invtab="relics" id="invTabBtnRelics">Bảo khí</button>
+                <button class="subtab-btn" data-invtab="shards" id="invTabBtnShards">Mảnh</button>
+            </div>
+            <span class="hv-roster-tri right">▶</span>
+        </div>
+        <div id="inventoryModalBody" class="hv-bag-board"></div>
+        <div class="hv-bag-bottom-bar">
+            <button class="hv-bag-back-btn" id="btnCloseInventoryModal" title="Quay lại">
+                <svg viewBox="0 0 64 32" width="44" height="22" aria-hidden="true">
+                    <path d="M4 16 L24 4 L21 12 L60 12 L52 20 L21 20 L24 28 Z" fill="url(#hvBagBackGrad)" stroke="#1e0b00" stroke-width="2.5" stroke-linejoin="round"/>
+                    <defs>
+                        <linearGradient id="hvBagBackGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#fff49c"/>
+                            <stop offset="55%" stop-color="#facc15"/>
+                            <stop offset="100%" stop-color="#ea580c"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </button>
+            <span class="hv-bag-bottom-hint">Chạm vào từng ô để xem tên đầy đủ &amp; sử dụng</span>
+        </div>
     </div>
 </div>
 
-<!-- Inventory Modal -->
-<div class="modal-backdrop" id="inventoryModal" style="display:none;">
-    <div class="modal-card">
-        <button class="modal-close" id="btnCloseInventoryModal">✕</button>
-        <h3 style="margin-bottom:8px;">🎒 Túi Đồ Học Viện</h3>
-        <div class="subtab-bar" style="grid-template-columns:repeat(3,1fr);margin-bottom:10px;">
-            <button class="subtab-btn active" data-invtab="items" id="invTabBtnItems">📦 Vật Phẩm</button>
-            <button class="subtab-btn" data-invtab="shards" id="invTabBtnShards">🧩 Mảnh</button>
-            <button class="subtab-btn" data-invtab="equipment" id="invTabBtnEquip">⚔️ Trang Bị</button>
+<!-- Shop Modal (Học Viện Bá Vương Full-Height Shop Screen) -->
+<div class="modal-backdrop hero-detail-backdrop hv-shop-backdrop" id="shopModal" style="display:none;">
+    <div class="modal-card hero-detail-sheet hv-shop-sheet">
+        <!-- Top Dark Illustrated Icon Tab Strip -->
+        <div class="hv-shop-top-tabs">
+            <button type="button" class="hv-shop-tab active" data-shoptab="general">
+                <span class="hv-shop-tab-ico">🏪</span>
+                <small>Tiệm</small>
+            </button>
+            <button type="button" class="hv-shop-tab" data-shoptab="soul">
+                <span class="hv-shop-tab-ico">👻</span>
+                <small>Linh Hồn</small>
+            </button>
+            <button type="button" class="hv-shop-tab" id="btnShopGoWelfare">
+                <span class="hv-shop-tab-ico">🎁</span>
+                <small>Quà Ưu Đãi</small>
+            </button>
+            <button type="button" class="hv-shop-tab" id="btnShopGoSummon">
+                <span class="hv-shop-tab-ico">🃏</span>
+                <small>Triệu Hồi</small>
+            </button>
+            <button type="button" class="hv-shop-tab hv-shop-tab-refresh" id="btnRefreshShop">
+                <span class="hv-shop-tab-ico">🔄</span>
+                <small id="shopRefreshLabel">Làm Mới</small>
+            </button>
         </div>
-        <div id="inventoryModalBody"></div>
-    </div>
-</div>
 
-<!-- Shop Modal -->
-<div class="modal-backdrop" id="shopModal" style="display:none;">
-    <div class="modal-card">
-        <button class="modal-close" id="btnCloseShopModal">✕</button>
-        <div class="row-between" style="padding-right:32px;margin-bottom:8px;">
-            <h3>🏪 Cửa Hàng</h3>
-            <button class="btn btn-secondary btn-xs" id="btnRefreshShop">🔄 Làm Mới</button>
+        <!-- Diagonal Black-Orange Promo Banner -->
+        <div class="hv-shop-promo-wrap">
+            <div class="hv-shop-banner">
+                <div class="hv-shop-banner-left">
+                    <h3 id="shopBannerTitle">Tiệm Học Viện</h3>
+                    <p id="shopBannerSub">Vật phẩm ưu đãi cập nhật mỗi ngày</p>
+                    <div class="hv-shop-bal-row" id="shopBalanceStrip"></div>
+                </div>
+                <div class="hv-shop-banner-right">
+                    <span class="hv-shop-banner-art">🎁</span>
+                    <span class="hv-shop-banner-gem">💎</span>
+                </div>
+            </div>
         </div>
-        <div class="detail-stats-grid" id="shopBalanceStrip" style="grid-template-columns:repeat(3,1fr);margin:0 0 10px 0;"></div>
-        <div class="subtab-bar" style="grid-template-columns:1fr 1fr;margin-bottom:10px;">
-            <button class="subtab-btn active" data-shoptab="general">💎 Shop Thường</button>
-            <button class="subtab-btn" data-shoptab="soul">👻 Shop Linh Hồn</button>
+
+        <!-- Scrollable White Offer Rows -->
+        <div class="hv-shop-body-scroll">
+            <div id="shopModalBody" class="hv-shop-offer-list"></div>
         </div>
-        <div id="shopModalBody"></div>
+
+        <!-- Bottom Return Arrow Bar -->
+        <div class="hv-shop-bottom-bar">
+            <button class="hv-bag-back-btn" id="btnCloseShopModal" title="Quay lại">
+                <svg viewBox="0 0 64 32" width="44" height="22" aria-hidden="true">
+                    <path d="M4 16 L24 4 L21 12 L60 12 L52 20 L21 20 L24 28 Z" fill="url(#hvShopBackGrad)" stroke="#1e0b00" stroke-width="2.5" stroke-linejoin="round"/>
+                    <defs>
+                        <linearGradient id="hvShopBackGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#fff49c"/>
+                            <stop offset="55%" stop-color="#facc15"/>
+                            <stop offset="100%" stop-color="#ea580c"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </button>
+            <span class="hv-shop-bottom-note">Tiệm làm mới miễn phí mỗi ngày • Đủ Xu đổi ngay</span>
+        </div>
     </div>
 </div>
 
 <!-- Epic 8: PvP Arena Modal -->
-<div class="modal-backdrop" id="pvpModal" style="display:none;">
-    <div class="modal-card">
-        <button class="modal-close" id="btnClosePvpModal">✕</button>
-        <div class="row-between" style="padding-right:32px;margin-bottom:8px;">
-            <h3>🏆 Đấu Trường PvP</h3>
-            <button class="btn btn-gold btn-xs" id="btnClaimArenaDaily">🎁 Thưởng Ngày</button>
+<div class="modal-backdrop hv-comic-backdrop" id="pvpModal" style="display:none;">
+    <div class="hv-comic-shell">
+        <div class="hv-upg-yellow-strip"></div>
+        <div class="hv-upg-ribbon"><span class="hv-upg-ribbon-text">Đấu Trường <span class="hv-upg-ribbon-accent">PvP</span></span></div>
+        <div class="modal-card hv-comic-card">
+            <button class="modal-close hv-comic-x" id="btnClosePvpModal" title="Đóng">✕</button>
+            <div class="hv-comic-inner">
+                <div class="row-between" style="margin-bottom:6px;">
+                    <span class="hv-upg-sec-head" style="flex:1;">Đấu trường xếp hạng</span>
+                    <button class="btn btn-gold btn-xs" id="btnClaimArenaDaily">🎁 Thưởng Ngày</button>
+                </div>
+                <div class="detail-stats-grid" id="pvpBalanceStrip" style="grid-template-columns:repeat(3,1fr);margin:0 0 8px 0;"></div>
+                <div class="subtab-bar" style="grid-template-columns:repeat(4,1fr);margin-bottom:8px;">
+                    <button class="subtab-btn active" data-pvptab="opponents">⚔️ Chiến</button>
+                    <button class="subtab-btn" data-pvptab="defense">🛡️ Thủ</button>
+                    <button class="subtab-btn" data-pvptab="leaderboard">📊 Hạng</button>
+                    <button class="subtab-btn" data-pvptab="shop">🛒 Shop</button>
+                </div>
+                <div id="pvpModalBody" class="hv-comic-scroll"></div>
+            </div>
         </div>
-        <div class="detail-stats-grid" id="pvpBalanceStrip" style="grid-template-columns:repeat(3,1fr);margin:0 0 10px 0;"></div>
-        <div class="subtab-bar" style="grid-template-columns:repeat(4,1fr);margin-bottom:10px;">
-            <button class="subtab-btn active" data-pvptab="opponents">⚔️ Chiến</button>
-            <button class="subtab-btn" data-pvptab="defense">🛡️ Thủ</button>
-            <button class="subtab-btn" data-pvptab="leaderboard">📊 Hạng</button>
-            <button class="subtab-btn" data-pvptab="shop">🛒 Shop</button>
-        </div>
-        <div id="pvpModalBody"></div>
     </div>
+    <div class="hv-upg-close-hint">Nhấp vào chỗ trống để đóng</div>
 </div>
 
 <!-- Epic 8: Guild Modal -->
-<div class="modal-backdrop" id="guildModal" style="display:none;">
-    <div class="modal-card">
-        <button class="modal-close" id="btnCloseGuildModal">✕</button>
-        <div class="row-between" style="padding-right:32px;margin-bottom:8px;">
-            <h3>🏰 Bang Hội & Kỹ Năng</h3>
-            <span class="soul-pill">🏅 <strong id="guildCoinsBadge">0</strong></span>
+<div class="modal-backdrop hv-comic-backdrop" id="guildModal" style="display:none;">
+    <div class="hv-comic-shell">
+        <div class="hv-upg-yellow-strip"></div>
+        <div class="hv-upg-ribbon"><span class="hv-upg-ribbon-text">Bang Hội <span class="hv-upg-ribbon-accent">&amp; Kỹ Năng</span></span></div>
+        <div class="modal-card hv-comic-card">
+            <button class="modal-close hv-comic-x" id="btnCloseGuildModal" title="Đóng">✕</button>
+            <div class="hv-comic-inner">
+                <div class="row-between" style="margin-bottom:6px;">
+                    <span class="hv-upg-sec-head" style="flex:1;">Hoạt động bang hội</span>
+                    <span class="soul-pill">🏅 <strong id="guildCoinsBadge">0</strong></span>
+                </div>
+                <div class="subtab-bar" style="grid-template-columns:repeat(4,1fr);margin-bottom:8px;">
+                    <button class="subtab-btn active" data-guildtab="hall">🏛️ Đại Sảnh</button>
+                    <button class="subtab-btn" data-guildtab="boss">🐉 Boss Bang</button>
+                    <button class="subtab-btn" data-guildtab="tech">🧬 Kỹ Năng</button>
+                    <button class="subtab-btn" data-guildtab="shop">🛒 Shop</button>
+                </div>
+                <div id="guildModalBody" class="hv-comic-scroll"></div>
+            </div>
         </div>
-        <div class="subtab-bar" style="grid-template-columns:repeat(4,1fr);margin-bottom:10px;">
-            <button class="subtab-btn active" data-guildtab="hall">🏛️ Đại Sảnh</button>
-            <button class="subtab-btn" data-guildtab="boss">🐉 Boss Bang</button>
-            <button class="subtab-btn" data-guildtab="tech">🧬 Kỹ Năng</button>
-            <button class="subtab-btn" data-guildtab="shop">🛒 Shop</button>
-        </div>
-        <div id="guildModalBody"></div>
     </div>
+    <div class="hv-upg-close-hint">Nhấp vào chỗ trống để đóng</div>
 </div>
 
 <!-- Epic 9: Quest Modal -->
-<div class="modal-backdrop" id="questModal" style="display:none;">
-    <div class="modal-card">
-        <button class="modal-close" id="btnCloseQuestModal">✕</button>
-        <div class="row-between" style="padding-right:32px;margin-bottom:8px;">
-            <h3>📜 Nhiệm Vụ & Thành Tựu</h3>
-            <span class="soul-pill">🎁 <strong id="questClaimableBadge">0</strong></span>
+<div class="modal-backdrop hv-comic-backdrop" id="questModal" style="display:none;">
+    <div class="hv-comic-shell">
+        <div class="hv-upg-yellow-strip"></div>
+        <div class="hv-upg-ribbon"><span class="hv-upg-ribbon-text">Nhiệm Vụ <span class="hv-upg-ribbon-accent">&amp; Thành Tựu</span></span></div>
+        <div class="modal-card hv-comic-card">
+            <button class="modal-close hv-comic-x" id="btnCloseQuestModal" title="Đóng">✕</button>
+            <div class="hv-comic-inner">
+                <div class="row-between" style="margin-bottom:6px;">
+                    <span class="hv-upg-sec-head" style="flex:1;">Danh sách nhiệm vụ</span>
+                    <span class="soul-pill">🎁 <strong id="questClaimableBadge">0</strong></span>
+                </div>
+                <div class="subtab-bar" style="grid-template-columns:repeat(3,1fr);margin-bottom:8px;">
+                    <button class="subtab-btn active" data-questtab="daily">☀️ Hàng Ngày</button>
+                    <button class="subtab-btn" data-questtab="weekly">📅 Hàng Tuần</button>
+                    <button class="subtab-btn" data-questtab="achievements">🏅 Thành Tựu</button>
+                </div>
+                <div id="questModalBody" class="hv-comic-scroll"></div>
+            </div>
         </div>
-        <div class="subtab-bar" style="grid-template-columns:repeat(3,1fr);margin-bottom:10px;">
-            <button class="subtab-btn active" data-questtab="daily">☀️ Hàng Ngày</button>
-            <button class="subtab-btn" data-questtab="weekly">📅 Hàng Tuần</button>
-            <button class="subtab-btn" data-questtab="achievements">🏅 Thành Tựu</button>
-        </div>
-        <div id="questModalBody"></div>
     </div>
+    <div class="hv-upg-close-hint">Nhấp vào chỗ trống để đóng</div>
 </div>
 
 <!-- Epic 9: Welfare (7-Day, F2P VIP, Giftcode) Modal -->
-<div class="modal-backdrop" id="welfareModal" style="display:none;">
-    <div class="modal-card">
-        <button class="modal-close" id="btnCloseWelfareModal">✕</button>
-        <div class="row-between" style="padding-right:32px;margin-bottom:8px;">
-            <h3>🎁 Phúc Lợi & VIP Cày Chay</h3>
-            <span class="soul-pill">👑 VIP <strong id="welfareVipBadge">0</strong></span>
+<div class="modal-backdrop hv-comic-backdrop" id="welfareModal" style="display:none;">
+    <div class="hv-comic-shell">
+        <div class="hv-upg-yellow-strip"></div>
+        <div class="hv-upg-ribbon"><span class="hv-upg-ribbon-text">Phúc Lợi <span class="hv-upg-ribbon-accent">&amp; VIP</span></span></div>
+        <div class="modal-card hv-comic-card">
+            <button class="modal-close hv-comic-x" id="btnCloseWelfareModal" title="Đóng">✕</button>
+            <div class="hv-comic-inner">
+                <div class="row-between" style="margin-bottom:6px;">
+                    <span class="hv-upg-sec-head" style="flex:1;">Quà ưu đãi &amp; VIP cày chay</span>
+                    <span class="soul-pill">👑 VIP <strong id="welfareVipBadge">0</strong></span>
+                </div>
+                <div class="subtab-bar" style="grid-template-columns:repeat(3,1fr);margin-bottom:8px;">
+                    <button class="subtab-btn active" data-welfaretab="newbie">🗓️ 7 Ngày</button>
+                    <button class="subtab-btn" data-welfaretab="vip">👑 VIP</button>
+                    <button class="subtab-btn" data-welfaretab="giftcode">🎟️ Giftcode</button>
+                </div>
+                <div id="welfareModalBody" class="hv-comic-scroll"></div>
+            </div>
         </div>
-        <div class="subtab-bar" style="grid-template-columns:repeat(3,1fr);margin-bottom:10px;">
-            <button class="subtab-btn active" data-welfaretab="newbie">🗓️ 7 Ngày</button>
-            <button class="subtab-btn" data-welfaretab="vip">👑 VIP</button>
-            <button class="subtab-btn" data-welfaretab="giftcode">🎟️ Giftcode</button>
-        </div>
-        <div id="welfareModalBody"></div>
     </div>
+    <div class="hv-upg-close-hint">Nhấp vào chỗ trống để đóng</div>
 </div>
 
 <!-- Epic 9: Account Modal -->
-<div class="modal-backdrop" id="accountModal" style="display:none;">
-    <div class="modal-card">
-        <button class="modal-close" id="btnCloseAccountModal">✕</button>
-        <h3 style="margin-bottom:10px;">👤 Quản Lý Tài Khoản</h3>
-        <div id="accountModalBody"></div>
+<div class="modal-backdrop hv-comic-backdrop" id="accountModal" style="display:none;">
+    <div class="hv-comic-shell">
+        <div class="hv-upg-yellow-strip"></div>
+        <div class="hv-upg-ribbon"><span class="hv-upg-ribbon-text">Quản Lý <span class="hv-upg-ribbon-accent">Tài Khoản</span></span></div>
+        <div class="modal-card hv-comic-card">
+            <button class="modal-close hv-comic-x" id="btnCloseAccountModal" title="Đóng">✕</button>
+            <div class="hv-comic-inner">
+                <div class="row-between" style="margin-bottom:8px;">
+                    <span class="hv-upg-sec-head" style="flex:1;">Thông tin tài khoản</span>
+                </div>
+                <div id="accountModalBody" class="hv-comic-scroll"></div>
+            </div>
+        </div>
     </div>
+    <div class="hv-upg-close-hint">Nhấp vào chỗ trống để đóng</div>
 </div>
 
-<!-- Grid Picker Popup (Chest Reward / Gear Slot / Hero Equip) -->
-<div class="modal-backdrop modal-layer-top" id="itemSelectModal" style="display:none;">
-    <div class="modal-card">
-        <button class="modal-close" id="btnCloseItemSelectModal">✕</button>
-        <h3 id="itemSelectTitle" style="margin-bottom:8px;padding-right:28px;">Chọn Vật Phẩm</h3>
-        <div id="itemSelectBody"></div>
+<!-- Grid Picker Popup (Chest Reward / Gear Slot / Talent Picker / Talent Shop) -->
+<div class="modal-backdrop modal-layer-top hv-comic-backdrop" id="itemSelectModal" style="display:none;">
+    <div class="hv-comic-shell">
+        <div class="hv-upg-yellow-strip"></div>
+        <div class="hv-upg-ribbon"><span class="hv-upg-ribbon-text" id="itemSelectTitle">Chọn Vật Phẩm</span></div>
+        <div class="modal-card hv-comic-card">
+            <button class="modal-close hv-comic-x" id="btnCloseItemSelectModal" title="Đóng">✕</button>
+            <div class="hv-comic-inner">
+                <div id="itemSelectBody" class="hv-comic-scroll"></div>
+            </div>
+        </div>
     </div>
+    <div class="hv-upg-close-hint">Nhấp vào chỗ trống để đóng</div>
 </div>
+
+<!-- Skill Detail Parchment Popup (Học Viện Bá Vương Exact Reference) -->
+<div class="hv-skill-popup-backdrop" id="skillDetailPopup" style="display:none;"></div>
+
+<!-- Comic Upgrade Modal (Học Viện Bá Vương 'Tăng cấp kỹ năng' Exact Reference) -->
+<div class="hv-upg-backdrop" id="hvUpgradeModal" style="display:none;"></div>
+
+<!-- Comic Confirm Modal (Unified Học Viện Bá Vương Confirmation Dialog) -->
+<div class="hv-upg-backdrop hv-confirm-backdrop" id="hvConfirmModal" style="display:none;"></div>
 
 <!-- Toast Container -->
 <div class="toast-container" id="toastContainer"></div>
 
-<script type="module" th:src="@{/js/app.js}"></script>
+<script type="module" th:src="@{/js/app.js?v=hvbv126}"></script>
 </body>
 </html>

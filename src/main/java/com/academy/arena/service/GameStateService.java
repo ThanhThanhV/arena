@@ -7,12 +7,18 @@ import com.academy.arena.domain.entity.EquipmentInstance;
 import com.academy.arena.domain.entity.FormationSlot;
 import com.academy.arena.domain.entity.HeroInstance;
 import com.academy.arena.domain.entity.PlayerProfile;
+import com.academy.arena.domain.entity.RelicInstance;
+import com.academy.arena.domain.entity.SigilInstance;
+import com.academy.arena.domain.entity.TalentItemInstance;
 import com.academy.arena.domain.enums.EquipmentGrade;
 import com.academy.arena.domain.enums.Faction;
 import com.academy.arena.domain.enums.FormationPattern;
 import com.academy.arena.domain.enums.HeroRole;
+import com.academy.arena.domain.enums.RelicGrade;
+import com.academy.arena.domain.enums.SigilGrade;
 import com.academy.arena.dto.AfkStatusDto;
 import com.academy.arena.dto.ArtifactDto;
+import com.academy.arena.dto.DuelDiskDto;
 import com.academy.arena.dto.EquipmentDto;
 import com.academy.arena.dto.FactionAuraDto;
 import com.academy.arena.dto.FormationSlotDto;
@@ -21,10 +27,17 @@ import com.academy.arena.dto.HeroCodexEntryDto;
 import com.academy.arena.dto.HeroDto;
 import com.academy.arena.dto.HeroStatsDto;
 import com.academy.arena.dto.PlayerProfileDto;
+import com.academy.arena.dto.RelicDto;
+import com.academy.arena.dto.SigilDto;
 import com.academy.arena.dto.StageSummaryDto;
+import com.academy.arena.dto.TalentCatalogEntryDto;
+import com.academy.arena.dto.TalentItemDto;
 import com.academy.arena.repository.EquipmentInstanceRepository;
 import com.academy.arena.repository.FormationSlotRepository;
 import com.academy.arena.repository.HeroInstanceRepository;
+import com.academy.arena.repository.RelicRepository;
+import com.academy.arena.repository.SigilRepository;
+import com.academy.arena.repository.TalentItemRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -55,6 +68,11 @@ public class GameStateService {
     private final CombatTeamBuilderService teamBuilder;
     private final WelfareService welfareService;
     private final CodexService codexService;
+    private final TalentItemRepository talentItemRepo;
+    private final TalentService talentService;
+    private final SigilRepository sigilRepo;
+    private final RelicRepository relicRepo;
+    private final DuelDiskService duelDiskService;
 
     public GameStateService(PlayerBootstrapService bootstrapService,
                             HeroInstanceRepository heroRepo,
@@ -69,7 +87,12 @@ public class GameStateService {
                             CampaignService campaignService,
                             CombatTeamBuilderService teamBuilder,
                             WelfareService welfareService,
-                            CodexService codexService) {
+                            CodexService codexService,
+                            TalentItemRepository talentItemRepo,
+                            TalentService talentService,
+                            SigilRepository sigilRepo,
+                            RelicRepository relicRepo,
+                            DuelDiskService duelDiskService) {
         this.bootstrapService = bootstrapService;
         this.heroRepo = heroRepo;
         this.slotRepo = slotRepo;
@@ -84,6 +107,11 @@ public class GameStateService {
         this.teamBuilder = teamBuilder;
         this.welfareService = welfareService;
         this.codexService = codexService;
+        this.talentItemRepo = talentItemRepo;
+        this.talentService = talentService;
+        this.sigilRepo = sigilRepo;
+        this.relicRepo = relicRepo;
+        this.duelDiskService = duelDiskService;
     }
 
     @Transactional
@@ -108,9 +136,11 @@ public class GameStateService {
                 quickUsed,
                 AfkService.MAX_DAILY_QUICK_BATTLES + vip.extraQuickBattles(),
                 profile.getSoulCoins(),
+                profile.getTalentEssence(),
                 profile.getEquippedArtifactCode(),
                 vip.vipLevel(),
-                vip.vipExp()
+                vip.vipExp(),
+                SummonService.MAX_HERO_SLOTS
         );
 
         AfkStatusDto afkStatus = afkService.getAfkStatus(profile);
@@ -143,6 +173,42 @@ public class GameStateService {
         Map<Long, HeroInstance> heroMap = new HashMap<>();
         heroEntities.forEach(h -> heroMap.put(h.getId(), h));
 
+        List<TalentItemInstance> allTalentEntities = talentItemRepo.findByPlayerIdOrderByIdAsc(profile.getId());
+        Map<TalentService.TalentKey, Integer> unequippedTalentCounts = TalentService.countUnequippedByCodeAndGrade(allTalentEntities);
+        Map<Long, List<TalentItemInstance>> talentsByHero = new HashMap<>();
+        for (TalentItemInstance ht : allTalentEntities) {
+            if (ht.getEquippedHeroId() != null) {
+                talentsByHero.computeIfAbsent(ht.getEquippedHeroId(), k -> new ArrayList<>()).add(ht);
+            }
+        }
+        List<TalentItemDto> talentItemDtos = allTalentEntities.stream()
+                .map(ti -> TalentService.toItemDto(ti, profile.getGold(), unequippedTalentCounts))
+                .toList();
+
+        List<SigilInstance> allSigilEntities = sigilRepo.findByPlayerIdOrderByIdAsc(profile.getId());
+        Map<SigilService.SigilKey, Integer> unequippedSigilCounts = SigilService.countUnequippedByTypeAndGrade(allSigilEntities);
+        Map<Long, List<SigilInstance>> sigilsByHero = new HashMap<>();
+        for (SigilInstance s : allSigilEntities) {
+            if (s.getEquippedHeroId() != null) {
+                sigilsByHero.computeIfAbsent(s.getEquippedHeroId(), k -> new ArrayList<>()).add(s);
+            }
+        }
+        List<SigilDto> sigilDtos = allSigilEntities.stream()
+                .map(s -> SigilService.toDto(s, profile.getGold(), unequippedSigilCounts))
+                .toList();
+
+        List<RelicInstance> allRelicEntities = relicRepo.findByPlayerIdOrderByIdAsc(profile.getId());
+        Map<RelicService.RelicKey, Integer> unequippedRelicCounts = RelicService.countUnequippedByKey(allRelicEntities);
+        Map<Long, List<RelicInstance>> relicsByHero = new HashMap<>();
+        for (RelicInstance r : allRelicEntities) {
+            if (r.getEquippedHeroId() != null) {
+                relicsByHero.computeIfAbsent(r.getEquippedHeroId(), k -> new ArrayList<>()).add(r);
+            }
+        }
+        List<RelicDto> relicDtos = allRelicEntities.stream()
+                .map(r -> RelicService.toDto(r, profile.getGold(), unequippedRelicCounts))
+                .toList();
+
         List<HeroDto> heroDtos = heroEntities.stream()
                 .map(h -> heroService.toDto(
                         h,
@@ -150,7 +216,15 @@ public class GameStateService {
                         eqByHero.getOrDefault(h.getId(), List.of()),
                         deployedIds.contains(h.getId()),
                         unequippedCounts,
-                        techLevels
+                        techLevels,
+                        talentsByHero.getOrDefault(h.getId(), List.of()),
+                        unequippedTalentCounts,
+                        sigilsByHero.getOrDefault(h.getId(), List.of()),
+                        unequippedSigilCounts,
+                        relicsByHero.getOrDefault(h.getId(), List.of()),
+                        unequippedRelicCounts,
+                        heroEntities,
+                        deployedIds
                 ))
                 .sorted(Comparator.comparingLong((HeroDto h) -> h.stats().combatPower()).reversed())
                 .toList();
@@ -174,6 +248,11 @@ public class GameStateService {
 
         FactionAuraDto aura = statCalc.computeFactionAura(teamFactions);
         long totalPower = 0L;
+        long deployedSumHp = 0L;
+        long deployedSumAtk = 0L;
+        long deployedSumDef = 0L;
+        int deployedSumSpd = 0;
+        int deployedCount = 0;
         for (FormationSlot s : slots) {
             if (s.getSlotIndex() < 0 || s.getSlotIndex() >= FormationPattern.MAX_TEAM_SIZE) {
                 continue;
@@ -183,14 +262,25 @@ public class GameStateService {
                 if (h != null) {
                     HeroTemplate t = catalog.getHero(h.getTemplateCode());
                     List<EquipmentInstance> gear = eqByHero.getOrDefault(h.getId(), List.of());
+                    List<TalentItemInstance> heroTalents = talentsByHero.getOrDefault(h.getId(), List.of());
+                    List<SigilInstance> heroSigils = sigilsByHero.getOrDefault(h.getId(), List.of());
+                    List<RelicInstance> heroRelics = relicsByHero.getOrDefault(h.getId(), List.of());
                     int gridCell = activePattern.getGridCellForSlot(s.getSlotIndex());
                     HeroStatsDto effective = teamBuilder.computeFullUnitStats(
-                            t, h, gear, techLevels, artifactSpec, gridCell, activePattern, aura
+                            t, h, gear, heroTalents, heroSigils, heroRelics, techLevels, artifactSpec, gridCell, activePattern, aura
                     );
                     totalPower += effective.combatPower();
+                    deployedSumHp += effective.hp();
+                    deployedSumAtk += effective.atk();
+                    deployedSumDef += effective.def();
+                    deployedSumSpd += effective.spd();
+                    deployedCount++;
                 }
             }
         }
+        DuelDiskDto duelDiskDto = duelDiskService.buildDto(
+                profile, deployedSumHp, deployedSumAtk, deployedSumDef, deployedSumSpd, deployedCount
+        );
 
         List<StageSummaryDto> stageDtos = new ArrayList<>();
         for (StageDefinition st : catalog.getAllStages()) {
@@ -222,6 +312,7 @@ public class GameStateService {
                 .toList();
 
         List<HeroCodexEntryDto> codexEntries = codexService.buildCodexList(profile, heroEntities);
+        List<TalentCatalogEntryDto> talentCatalog = talentService.getTalentCatalog();
 
         return new GameStateDto(
                 profileDto,
@@ -235,7 +326,12 @@ public class GameStateService {
                 factionInfos,
                 equipmentDtos,
                 artifactDtos,
-                codexEntries
+                codexEntries,
+                talentCatalog,
+                talentItemDtos,
+                sigilDtos,
+                relicDtos,
+                duelDiskDto
         );
     }
 }

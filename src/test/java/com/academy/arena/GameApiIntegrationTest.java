@@ -159,7 +159,7 @@ class GameApiIntegrationTest {
         MockHttpSession session = new MockHttpSession();
         MvcResult stateRes = mockMvc.perform(get("/api/state").session(session))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.codex", hasSize(16)))
+                .andExpect(jsonPath("$.codex", hasSize(17)))
                 .andReturn();
 
         JsonNode root = objectMapper.readTree(stateRes.getResponse().getContentAsString());
@@ -193,5 +193,29 @@ class GameApiIntegrationTest {
         // Claiming unowned hero must be rejected (IllegalStateException -> 409 Conflict)
         mockMvc.perform(post("/api/codex/claim/" + unownedCode).session(session).with(csrf()))
                 .andExpect(status().isConflict());
+    }
+
+    @Test
+    void tenPullSummonAlwaysGuaranteesAtLeastOneFiveStarHero() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        // Run 5 consecutive x10 summons; every single x10 batch MUST contain at least 1 SSR (5★) hero
+        for (int batch = 1; batch <= 5; batch++) {
+            MvcResult res = mockMvc.perform(post("/api/summon")
+                            .param("count", "10")
+                            .session(session)
+                            .with(csrf()))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.pulls", hasSize(10)))
+                    .andReturn();
+            JsonNode pulls = objectMapper.readTree(res.getResponse().getContentAsString()).get("pulls");
+            int fiveStarCount = 0;
+            for (JsonNode p : pulls) {
+                if ("SSR".equals(p.get("rarity").asText())) {
+                    fiveStarCount++;
+                }
+            }
+            org.junit.jupiter.api.Assertions.assertTrue(fiveStarCount >= 1,
+                    "Batch #" + batch + " of x10 summon must guarantee at least 1 5★ (SSR) card");
+        }
     }
 }

@@ -9,6 +9,7 @@ public enum SkillTargetType {
     MID_AND_BACK("Hàng Giữa & Sau"),
     LANE_PIERCE("Xuyên 1 Hàng Dọc"),
     HIGHEST_ATK_ENEMY("Chủ Lực Công Cao Nhất"),
+    HIGHEST_ATK_ENEMIES_2("2 Địch Công Cao Nhất"),
     RANDOM_2("2 Mục Tiêu Ngẫu Nhiên"),
     RANDOM_3("3 Mục Tiêu Ngẫu Nhiên"),
     ALL_ENEMIES("Toàn Bộ Đội Địch"),

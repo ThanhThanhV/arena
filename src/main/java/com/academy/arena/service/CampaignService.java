@@ -108,7 +108,8 @@ public class CampaignService {
                 playerAura,
                 enemyAura,
                 seed,
-                artifactSpec
+                artifactSpec,
+                playerTeam.duelDiskSpec()
         );
 
         RewardBundleDto rewards = new RewardBundleDto(0, 0, 0, 0, 0, false, null);

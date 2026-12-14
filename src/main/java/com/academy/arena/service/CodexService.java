@@ -49,12 +49,32 @@ public class CodexService {
         };
     }
 
-    public List<HeroCodexEntryDto> buildCodexList(PlayerProfile profile, List<HeroInstance> ownedHeroes) {
-        Set<String> claimedCodes = parseClaimedCodes(profile.getClaimedCodexCodes());
-        Set<String> ownedCodes = new HashSet<>(claimedCodes);
-        for (HeroInstance hero : ownedHeroes) {
-            ownedCodes.add(hero.getTemplateCode());
+    public static boolean appendUnlockedCode(PlayerProfile profile, String templateCode) {
+        if (profile == null || templateCode == null || templateCode.isBlank()) {
+            return false;
         }
+        Set<String> unlocked = parseCodeSet(profile.getUnlockedCodexCodes());
+        if (unlocked.add(templateCode.trim())) {
+            profile.setUnlockedCodexCodes(serializeCodeSet(unlocked));
+            return true;
+        }
+        return false;
+    }
+
+    public List<HeroCodexEntryDto> buildCodexList(PlayerProfile profile, List<HeroInstance> ownedHeroes) {
+        Set<String> claimedCodes = parseCodeSet(profile.getClaimedCodexCodes());
+        Set<String> unlockedCodes = parseCodeSet(profile.getUnlockedCodexCodes());
+        boolean changed = unlockedCodes.addAll(claimedCodes);
+        for (HeroInstance hero : ownedHeroes) {
+            if (unlockedCodes.add(hero.getTemplateCode())) {
+                changed = true;
+            }
+        }
+        if (changed) {
+            profile.setUnlockedCodexCodes(serializeCodeSet(unlockedCodes));
+            playerRepo.save(profile);
+        }
+        Set<String> ownedCodes = unlockedCodes;
 
         return catalog.getAllHeroes().stream()
                 .sorted(Comparator
@@ -67,7 +87,10 @@ public class CodexService {
                     long rewardGems = getRewardGems(t.rarity());
                     HeroStatsDto baseStats = statCalc.computeHeroStats(t, 1, 1, t.rarity().getBaseStars());
                     HeroStatsDto maxStats = statCalc.computeHeroStats(
-                            t, 100, StatCalculatorService.MAX_TIER, StatCalculatorService.MAX_STARS
+                            t,
+                            statCalc.getAwakeningMaxLevel(StatCalculatorService.MAX_STARS),
+                            StatCalculatorService.MAX_TIER,
+                            StatCalculatorService.MAX_STARS
                     );
                     return new HeroCodexEntryDto(
                             t.code(),
@@ -110,8 +133,9 @@ public class CodexService {
 
         boolean hasHero = heroRepo.findByPlayerIdOrderByIdAsc(profile.getId()).stream()
                 .anyMatch(h -> h.getTemplateCode().equals(templateCode));
-        Set<String> claimed = parseClaimedCodes(profile.getClaimedCodexCodes());
-        if (!hasHero && !claimed.contains(templateCode)) {
+        Set<String> unlocked = parseCodeSet(profile.getUnlockedCodexCodes());
+        Set<String> claimed = parseCodeSet(profile.getClaimedCodexCodes());
+        if (!hasHero && !unlocked.contains(templateCode) && !claimed.contains(templateCode)) {
             throw new IllegalStateException("Bạn chưa sở hữu anh hùng này để nhận thưởng Đồ Giám.");
         }
         if (claimed.contains(templateCode)) {
@@ -119,15 +143,17 @@ public class CodexService {
         }
 
         long reward = getRewardGems(t.rarity());
+        unlocked.add(templateCode);
         claimed.add(templateCode);
-        profile.setClaimedCodexCodes(serializeClaimedCodes(claimed));
+        profile.setUnlockedCodexCodes(serializeCodeSet(unlocked));
+        profile.setClaimedCodexCodes(serializeCodeSet(claimed));
         profile.setGems(profile.getGems() + reward);
         playerRepo.save(profile);
 
         return new CodexClaimResultDto(t.code(), t.name(), reward, profile.getGems());
     }
 
-    private Set<String> parseClaimedCodes(String raw) {
+    private static Set<String> parseCodeSet(String raw) {
         Set<String> set = new LinkedHashSet<>();
         if (raw == null || raw.isBlank()) {
             return set;
@@ -141,7 +167,7 @@ public class CodexService {
         return set;
     }
 
-    private String serializeClaimedCodes(Set<String> codes) {
+    private static String serializeCodeSet(Set<String> codes) {
         return codes.stream().collect(Collectors.joining(","));
     }
 }

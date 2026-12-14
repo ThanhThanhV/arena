@@ -671,4 +671,106 @@ class CombatEngineServiceTest {
         assertEquals(0L, r2UltOnFront0.shieldAfter(),
                 "Tohka Ultimate dispel must strip SHIELD from front-lane target E_0");
     }
+
+    @Test
+    void selfAppliedBuffsKeepFullDurationAndBossSelfPassiveIsNotCountedAsPlayerDamage() {
+        // 1. Unit-level check: 1-turn self-buff applied with skipNextTick survives cast-turn end-of-turn tick
+        HeroTemplate tohka = catalog.getHero("DIV_TOHKA");
+        HeroStatsDto stats = new HeroStatsDto(100_000, 500, 200, 180, 0.20, 5000);
+        CombatUnit unit = new CombatUnit("P_0", true, 0, tohka, 20, 2, false, stats);
+
+        unit.applyStatus(StatusEffectType.TAUNT, 1, 0.0, true);
+        unit.tickStatusesEndOfTurn(); // End of cast turn
+        assertTrue(unit.hasStatus(StatusEffectType.TAUNT), "1-turn self-buff must survive end of cast turn");
+        unit.tickStatusesEndOfTurn(); // End of next turn
+        assertFalse(unit.hasStatus(StatusEffectType.TAUNT), "1-turn self-buff must expire at end of next turn");
+
+        // 2. Full combat check: Tohka casts Skill 1 (2-turn CRIT_UP) in Round 1 -> must still have CRIT_UP after Round 2 ends!
+        HeroTemplate aegis = catalog.getHero("SCI_AEGIS");
+        CombatUnit pTohka = new CombatUnit("P_0", true, 0, tohka, 20, 1, false, new HeroStatsDto(300_000, 400, 200, 220, 0.20, 5000));
+        CombatUnit eDummy = new CombatUnit("E_0", false, 0, aegis, 20, 1, false, new HeroStatsDto(500_000, 50, 200, 80, 0.0, 3000));
+        FactionAuraDto none = new FactionAuraDto("None", "", 0, 0, 0);
+        BattleReportDto report = combatEngine.simulate(
+                1, "SELF-BUFF", "Self Buff Duration Test", "academy_courtyard",
+                List.of(pTohka), List.of(eDummy), none, none, 555L
+        );
+
+        BattleEventDto r2LastTohkaEv = report.events().stream()
+                .filter(e -> e.round() == 2 && "P_0".equals(e.actorUnitId()))
+                .reduce((first, second) -> second)
+                .orElseThrow();
+        assertTrue(r2LastTohkaEv.actorStatuses().contains(StatusEffectType.CRIT_UP),
+                "Tohka's 2-turn CRIT_UP from Round 1 must still remain active after Round 2 (1 turn left for Round 3)");
+
+        // 3. Boss damage filter: Boss self-heal/shield PASSIVE_TRIGGER (E_1 -> E_1) must NOT count as player damage
+        BattleEventDto bossSelfHeal = new BattleEventDto(
+                2, BattleEventType.PASSIVE_TRIGGER, "E_1", "E_1", "Thu Hoạch Linh Hồn",
+                37_500L, 0, 100_000L, 0, 0, false, false, null, List.of(), List.of(), "Boss heal"
+        );
+        BattleEventDto playerCounter = new BattleEventDto(
+                2, BattleEventType.PASSIVE_TRIGGER, "P_0", "E_1", "Phản Đòn Cương Thép",
+                1_200L, 0, 98_800L, 0, 0, false, false, null, List.of(), List.of(), "Player counter"
+        );
+        BattleEventDto bossDot = new BattleEventDto(
+                2, BattleEventType.DOT_TICK, "E_1", "E_1", "Thiêu Đốt",
+                800L, 0, 98_000L, 0, 0, false, false, StatusEffectType.BURN, List.of(), List.of(), "Burn tick"
+        );
+        BattleEventDto artifactHit = new BattleEventDto(
+                3, BattleEventType.ARTIFACT_SKILL, null, "E_1", "Thánh Kiếm Thái Dương",
+                2_400L, 0, 95_600L, 0, 0, false, false, null, List.of(), List.of(), "Artifact hit"
+        );
+        assertFalse(CombatEngineService.isPlayerDamageAgainstEnemy(bossSelfHeal));
+        assertTrue(CombatEngineService.isPlayerDamageAgainstEnemy(playerCounter));
+        assertTrue(CombatEngineService.isPlayerDamageAgainstEnemy(bossDot));
+        assertTrue(CombatEngineService.isPlayerDamageAgainstEnemy(artifactHit));
+    }
+
+    @Test
+    void gilgameshDivineHeroSkillsAndPassivesWorkCorrectly() {
+        HeroTemplate gil = catalog.getHero("DIV_GILGAMESH");
+        assertNotNull(gil);
+        assertEquals("Gilgamesh", gil.name());
+        assertEquals(com.academy.arena.domain.enums.Faction.DIVINE, gil.faction());
+        assertEquals(com.academy.arena.domain.enums.Rarity.SSR, gil.rarity());
+
+        HeroTemplate aegis = catalog.getHero("SCI_AEGIS");
+        HeroTemplate kira = catalog.getHero("CMB_KIRA");
+        HeroTemplate lyra = catalog.getHero("MAG_LYRA");
+        CombatUnit pGil = new CombatUnit("P_0", true, 0, gil, 40, 2, false,
+                new HeroStatsDto(80_000, 3_200, 1_100, 220, 0.24, 15_000));
+        CombatUnit eTank = new CombatUnit("E_0", false, 0, aegis, 40, 1, false,
+                new HeroStatsDto(200_000, 1_000, 1_200, 90, 0.05, 8_000));
+        CombatUnit eCarry1 = new CombatUnit("E_1", false, 1, kira, 40, 1, false,
+                new HeroStatsDto(200_000, 4_200, 900, 110, 0.10, 12_000));
+        CombatUnit eCarry2 = new CombatUnit("E_2", false, 2, lyra, 40, 1, false,
+                new HeroStatsDto(200_000, 3_600, 850, 105, 0.10, 11_000));
+
+        FactionAuraDto none = new FactionAuraDto("None", "", 0, 0, 0);
+        BattleReportDto report = combatEngine.simulate(
+                1, "GIL-TEST", "Gilgamesh Combat Test", "celestial_ruins",
+                List.of(pGil), List.of(eTank, eCarry1, eCarry2), none, none, 777L
+        );
+
+        // Round 1: Thiên Tỏa Enkidu targets TOP 2 HIGHEST_ATK_ENEMIES (E_1 and E_2, skipping low-ATK E_0) with 3 hits each
+        List<BattleEventDto> r1Skills = report.events().stream()
+                .filter(e -> e.round() == 1 && "P_0".equals(e.actorUnitId()) && e.type() == BattleEventType.ACTIVE_SKILL)
+                .toList();
+        assertEquals(2, r1Skills.size(), "Thiên Tỏa Enkidu must hit the top 2 highest-ATK enemies");
+        assertTrue(r1Skills.stream().allMatch(e -> "Thiên Tỏa Enkidu".equals(e.skillName()) && e.hitDamages().size() == 3));
+        Set<String> r1Targets = r1Skills.stream().map(BattleEventDto::targetUnitId).collect(java.util.stream.Collectors.toSet());
+        assertEquals(Set.of("E_1", "E_2"), r1Targets, "Must target E_1 (4200 ATK) and E_2 (3600 ATK), skipping E_0 (1000 ATK)");
+
+        // Round 2: Vương Chi Bảo Khố • Ea hits ALL 3 enemies with 5 hits and grants self SHIELD
+        List<BattleEventDto> r2Ults = report.events().stream()
+                .filter(e -> e.round() == 2 && "P_0".equals(e.actorUnitId()) && e.type() == BattleEventType.ULTIMATE)
+                .toList();
+        assertEquals(3, r2Ults.size(), "Vương Chi Bảo Khố • Ea must hit all 3 enemies");
+        assertTrue(r2Ults.stream().allMatch(e -> "Vương Chi Bảo Khố • Ea".equals(e.skillName()) && e.hitDamages().size() == 5));
+        boolean grantedSelfShield = report.events().stream()
+                .anyMatch(e -> e.round() == 2 && "P_0".equals(e.actorUnitId()) && "P_0".equals(e.targetUnitId())
+                        && e.type() == BattleEventType.BUFF && e.appliedStatus() == StatusEffectType.SHIELD
+                        && e.shieldAfter() > 0);
+        assertTrue(grantedSelfShield,
+                "Vương Chi Bảo Khố • Ea must grant Golden Shield to Gilgamesh");
+    }
 }

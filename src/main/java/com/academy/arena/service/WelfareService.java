@@ -9,6 +9,7 @@ import com.academy.arena.dto.WelfareOverviewDto;
 import com.academy.arena.repository.GiftcodeRedemptionRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
 import com.academy.arena.repository.WelfareStateRepository;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -328,7 +329,12 @@ public class WelfareService {
             created.setLastCheckInDate(null);
             created.setVipExp(0L);
             created.setClaimedVipGiftLevels("");
-            return welfareRepo.save(created);
+            try {
+                return welfareRepo.saveAndFlush(created);
+            } catch (DataIntegrityViolationException ex) {
+                return welfareRepo.findByPlayerId(playerId)
+                        .orElseThrow(() -> ex);
+            }
         });
     }
 

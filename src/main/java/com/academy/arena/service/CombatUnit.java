@@ -2,6 +2,7 @@ package com.academy.arena.service;
 
 import com.academy.arena.domain.catalog.HeroTemplate;
 import com.academy.arena.domain.enums.StatusEffectType;
+import com.academy.arena.domain.enums.TalentCode;
 import com.academy.arena.dto.BattleUnitSnapshotDto;
 import com.academy.arena.dto.HeroStatsDto;
 
@@ -16,11 +17,25 @@ public class CombatUnit {
         private int remainingTurns;
         private double value;
         private int stacks = 1;
+        private boolean skipNextTick = false;
 
         public ActiveStatus(int remainingTurns, double value) {
+            this(remainingTurns, value, false);
+        }
+
+        public ActiveStatus(int remainingTurns, double value, boolean skipNextTick) {
             this.remainingTurns = remainingTurns;
             this.value = value;
             this.stacks = 1;
+            this.skipNextTick = skipNextTick;
+        }
+
+        public boolean consumeSkipNextTick() {
+            if (skipNextTick) {
+                skipNextTick = false;
+                return true;
+            }
+            return false;
         }
 
         public int getRemainingTurns() {
@@ -61,7 +76,20 @@ public class CombatUnit {
     private final long baseDef;
     private final int spd;
     private final double critRate;
+    private final double critResist;
+    private final double critDamage;
+    private final double accuracy;
+    private final double dodge;
+    private final double armorPierce;
+    private final double damageBonus;
+    private final double damageReduction;
+    private final double effectHit;
+    private final double effectResist;
+    private final double lifeSteal;
+    private final double healBonus;
+    private final boolean talentsAppliedToStats;
     private final boolean passive2Unlocked;
+    private final int skillLevel;
     private int skill1Cd;
     private int skill2Cd;
     private int rampingAtkStacks;
@@ -69,14 +97,34 @@ public class CombatUnit {
     private long shield;
 
     private final Map<StatusEffectType, ActiveStatus> statuses = new EnumMap<>(StatusEffectType.class);
+    private final Map<TalentCode, Integer> talents = new EnumMap<>(TalentCode.class);
+    private boolean resurrectionUsed = false;
 
     public CombatUnit(String unitId, boolean playerSide, int slotIndex, HeroTemplate template,
                       int level, boolean boss, HeroStatsDto stats) {
-        this(unitId, playerSide, slotIndex, template, level, (level >= 15 || boss) ? 2 : 1, boss, stats);
+        this(unitId, playerSide, slotIndex, template, level, (level >= 15 || boss) ? 2 : 1, boss, stats, Map.of());
     }
 
     public CombatUnit(String unitId, boolean playerSide, int slotIndex, HeroTemplate template,
                       int level, int tier, boolean boss, HeroStatsDto stats) {
+        this(unitId, playerSide, slotIndex, template, level, tier, boss, stats, Map.of());
+    }
+
+    public CombatUnit(String unitId, boolean playerSide, int slotIndex, HeroTemplate template,
+                      int level, int tier, boolean boss, HeroStatsDto stats,
+                      Map<TalentCode, Integer> unitTalents) {
+        this(unitId, playerSide, slotIndex, template, level, tier, 1, boss, stats, unitTalents);
+    }
+
+    public CombatUnit(String unitId, boolean playerSide, int slotIndex, HeroTemplate template,
+                      int level, int tier, int skillLevel, boolean boss, HeroStatsDto stats,
+                      Map<TalentCode, Integer> unitTalents) {
+        this(unitId, playerSide, slotIndex, template, level, tier, skillLevel, boss, stats, unitTalents, false);
+    }
+
+    public CombatUnit(String unitId, boolean playerSide, int slotIndex, HeroTemplate template,
+                      int level, int tier, int skillLevel, boolean boss, HeroStatsDto stats,
+                      Map<TalentCode, Integer> unitTalents, boolean talentsAppliedToStats) {
         this.unitId = unitId;
         this.playerSide = playerSide;
         this.slotIndex = slotIndex;
@@ -89,12 +137,28 @@ public class CombatUnit {
         this.baseDef = stats.def();
         this.spd = stats.spd();
         this.critRate = stats.critRate();
+        this.critResist = stats.critResist();
+        this.critDamage = stats.critDamage() > 0 ? stats.critDamage() : 1.50;
+        this.accuracy = stats.accuracy() > 0 ? stats.accuracy() : 1.00;
+        this.dodge = stats.dodge();
+        this.armorPierce = stats.armorPierce();
+        this.damageBonus = stats.damageBonus();
+        this.damageReduction = stats.damageReduction();
+        this.effectHit = stats.effectHit();
+        this.effectResist = stats.effectResist();
+        this.lifeSteal = stats.lifeSteal();
+        this.healBonus = stats.healBonus();
+        this.talentsAppliedToStats = talentsAppliedToStats;
         this.passive2Unlocked = tier >= 2;
+        this.skillLevel = Math.max(1, skillLevel);
         this.skill1Cd = 0;
         this.skill2Cd = 0;
         this.rampingAtkStacks = 0;
         this.permanentAtkBonusPct = 0.0;
         this.shield = 0;
+        if (unitTalents != null && !unitTalents.isEmpty()) {
+            this.talents.putAll(unitTalents);
+        }
     }
 
     public boolean isAlive() {
@@ -147,8 +211,137 @@ public class CombatUnit {
         return Math.min(0.95, critRate + (critUp != null ? critUp.getValue() : 0.0));
     }
 
+    public double getEffectiveCritResist() {
+        double val = critResist;
+        if (!talentsAppliedToStats) {
+            int g = getTalentGrade(TalentCode.CRIT_WARD);
+            if (g > 0) val += TalentCode.CRIT_WARD.getPrimaryValue(g);
+        }
+        return Math.max(0.0, Math.min(0.60, val));
+    }
+
+    public double getEffectiveCritDamage() {
+        double val = critDamage;
+        if (!talentsAppliedToStats) {
+            int brutalGrade = getTalentGrade(TalentCode.BRUTAL_CRIT);
+            if (brutalGrade > 0) {
+                val += TalentCode.BRUTAL_CRIT.getPrimaryValue(brutalGrade);
+            }
+        }
+        return Math.max(1.20, Math.min(3.50, val));
+    }
+
+    public double getEffectiveAccuracy() {
+        double val = accuracy;
+        if (!talentsAppliedToStats) {
+            int g = getTalentGrade(TalentCode.EAGLE_EYE);
+            if (g > 0) val += TalentCode.EAGLE_EYE.getPrimaryValue(g);
+        }
+        return Math.max(0.50, Math.min(1.80, val));
+    }
+
+    public double getEffectiveDodge() {
+        double val = dodge;
+        if (!talentsAppliedToStats) {
+            int g = getTalentGrade(TalentCode.PHANTOM_STEP);
+            if (g > 0) val += TalentCode.PHANTOM_STEP.getPrimaryValue(g);
+        }
+        return Math.max(0.0, Math.min(0.40, val));
+    }
+
+    public double getEffectiveArmorPierce() {
+        double val = armorPierce;
+        if (!talentsAppliedToStats) {
+            int pierceGrade = getTalentGrade(TalentCode.ARMOR_PIERCE);
+            if (pierceGrade > 0) {
+                val += TalentCode.ARMOR_PIERCE.getPrimaryValue(pierceGrade);
+            }
+        }
+        return Math.max(0.0, Math.min(0.80, val));
+    }
+
+    public double getEffectiveDamageBonus() {
+        double val = damageBonus;
+        if (!talentsAppliedToStats) {
+            int g = getTalentGrade(TalentCode.DAMAGE_AMP);
+            if (g > 0) val += TalentCode.DAMAGE_AMP.getPrimaryValue(g);
+        }
+        return Math.max(0.0, Math.min(1.00, val));
+    }
+
+    public double getEffectiveEffectHit() {
+        double val = effectHit;
+        if (!talentsAppliedToStats) {
+            int g = getTalentGrade(TalentCode.SOUL_FOCUS);
+            if (g > 0) val += TalentCode.SOUL_FOCUS.getPrimaryValue(g);
+        }
+        return Math.max(0.0, Math.min(1.00, val));
+    }
+
+    public double getEffectiveEffectResist() {
+        double val = effectResist;
+        if (!talentsAppliedToStats) {
+            int g = getTalentGrade(TalentCode.IRON_WILL);
+            if (g > 0) val += TalentCode.IRON_WILL.getPrimaryValue(g);
+        }
+        return Math.max(0.0, Math.min(0.85, val));
+    }
+
+    public double getEffectiveLifeSteal() {
+        double val = lifeSteal;
+        if (!talentsAppliedToStats) {
+            int lsGrade = getTalentGrade(TalentCode.LIFE_STEAL);
+            if (lsGrade > 0) {
+                val += TalentCode.LIFE_STEAL.getPrimaryValue(lsGrade);
+            }
+        }
+        return Math.max(0.0, Math.min(0.65, val));
+    }
+
+    public double getEffectiveHealBonus() {
+        double val = healBonus;
+        if (!talentsAppliedToStats) {
+            int g = getTalentGrade(TalentCode.SACRED_MEND);
+            if (g > 0) val += TalentCode.SACRED_MEND.getPrimaryValue(g);
+        }
+        return Math.max(0.0, Math.min(1.00, val));
+    }
+
     public double getDamageTakenMultiplier() {
         return hasStatus(StatusEffectType.FREEZE) ? 1.15 : 1.0;
+    }
+
+    public double getDirectDamageReductionMultiplier() {
+        double dr = damageReduction;
+        if (!talentsAppliedToStats) {
+            int ironWallGrade = getTalentGrade(TalentCode.IRON_WALL);
+            if (ironWallGrade > 0) {
+                dr += TalentCode.IRON_WALL.getPrimaryValue(ironWallGrade);
+            }
+        }
+        return Math.max(0.40, 1.0 - Math.min(0.60, dr));
+    }
+
+    public int getTalentGrade(TalentCode code) {
+        return code == null ? 0 : talents.getOrDefault(code, 0);
+    }
+
+    public boolean hasTalent(TalentCode code) {
+        return getTalentGrade(code) > 0;
+    }
+
+    public boolean isResurrectionUsed() {
+        return resurrectionUsed;
+    }
+
+    public void markResurrectionUsed() {
+        this.resurrectionUsed = true;
+    }
+
+    public long revive(long hpAmount) {
+        this.currentHp = Math.min(maxHp, Math.max(1L, hpAmount));
+        cleanseDebuffs(10);
+        return this.currentHp;
     }
 
     public void tickCooldownsForNewRound() {
@@ -202,11 +395,19 @@ public class CombatUnit {
     }
 
     public void applyShield(long amount, int duration) {
+        applyShield(amount, duration, false);
+    }
+
+    public void applyShield(long amount, int duration, boolean skipNextTick) {
         this.shield = Math.max(this.shield, amount);
-        statuses.put(StatusEffectType.SHIELD, new ActiveStatus(duration, amount));
+        statuses.put(StatusEffectType.SHIELD, new ActiveStatus(duration, amount, skipNextTick));
     }
 
     public boolean applyStatus(StatusEffectType type, int duration, double value) {
+        return applyStatus(type, duration, value, false);
+    }
+
+    public boolean applyStatus(StatusEffectType type, int duration, double value, boolean skipNextTick) {
         if (type == null) {
             return false;
         }
@@ -214,7 +415,7 @@ public class CombatUnit {
             return false;
         }
         if (type == StatusEffectType.SHIELD) {
-            applyShield(Math.round(value), duration);
+            applyShield(Math.round(value), duration, skipNextTick);
             return true;
         }
         if (type.isDamageOverTime()) {
@@ -226,7 +427,7 @@ public class CombatUnit {
                 return true;
             }
         }
-        statuses.put(type, new ActiveStatus(duration, value));
+        statuses.put(type, new ActiveStatus(duration, value, skipNextTick));
         return true;
     }
 
@@ -281,6 +482,9 @@ public class CombatUnit {
     public void tickStatusesEndOfTurn() {
         List<StatusEffectType> expired = new ArrayList<>();
         for (Map.Entry<StatusEffectType, ActiveStatus> entry : statuses.entrySet()) {
+            if (entry.getValue().consumeSkipNextTick()) {
+                continue;
+            }
             int next = entry.getValue().getRemainingTurns() - 1;
             if (next <= 0) {
                 expired.add(entry.getKey());
@@ -393,6 +597,10 @@ public class CombatUnit {
 
     public boolean isPassive2Unlocked() {
         return passive2Unlocked;
+    }
+
+    public int getSkillLevel() {
+        return skillLevel;
     }
 
     public int getRampingAtkStacks() {

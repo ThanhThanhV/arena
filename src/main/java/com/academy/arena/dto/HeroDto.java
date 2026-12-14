@@ -25,6 +25,7 @@ public record HeroDto(
         int maxLevelForTier,
         int stars,
         int shards,
+        int skillLevel,
         HeroStatsDto stats,
         String normalSkillName,
         SkillDefinition activeSkill1,
@@ -46,9 +47,16 @@ public record HeroDto(
         String accentColor,
         List<EquipmentDto> equippedItems,
         List<EquipmentSetBonusDto> activeSetBonuses,
+        List<HeroTalentSlotDto> talents,
+        List<HeroSigilSlotDto> sigils,
+        List<RelicDto> equippedRelics,
+        List<RelicSetBonusDto> activeRelicSetBonuses,
         long starUpGoldCost,
         int starUpShardCost,
         boolean canStarUpByShards,
+        AwakeningPreviewDto awakening,
+        boolean canSplitToShards,
+        String splitBlockReason,
         boolean deployedInFormation
 ) {
 }

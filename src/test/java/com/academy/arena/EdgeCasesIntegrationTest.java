@@ -299,6 +299,110 @@ class EdgeCasesIntegrationTest {
                 .andExpect(jsonPath("$.message").value("Dữ liệu gửi lên không đúng định dạng."));
     }
 
+    @Test
+    void auditFixesCover404ResetQuestCodexPersistenceAndGuildSuccession() throws Exception {
+        MockHttpSession leaderSession = new MockHttpSession();
+        long leaderId = objectMapper.readTree(
+                mockMvc.perform(get("/api/state").session(leaderSession)).andExpect(status().isOk())
+                        .andReturn().getResponse().getContentAsString()
+        ).get("profile").get("id").asLong();
+
+        // 1. Missing static resource returns 404 (not 500)
+        mockMvc.perform(get("/non-existent-static-resource.ico"))
+                .andExpect(status().isNotFound());
+
+        // 2. Hero reset must NOT increment D_UPGRADE daily quest counter
+        HeroInstance resetTarget = new HeroInstance();
+        resetTarget.setPlayerId(leaderId);
+        resetTarget.setTemplateCode("DIV_TOHKA");
+        resetTarget.setLevel(1);
+        resetTarget.setTier(1);
+        resetTarget.setStars(Rarity.SSR.getBaseStars());
+        resetTarget.setShards(0);
+        resetTarget = heroRepo.save(resetTarget);
+
+        mockMvc.perform(post("/api/heroes/" + resetTarget.getId() + "/level-up?times=1")
+                        .session(leaderSession).with(csrf()))
+                .andExpect(status().isOk());
+        int upgradesAfterLevelUp = findQuestProgress(
+                objectMapper.readTree(mockMvc.perform(get("/api/quests/overview").session(leaderSession))
+                        .andReturn().getResponse().getContentAsString()),
+                "D_UPGRADE"
+        );
+        assertEquals(1, upgradesAfterLevelUp);
+
+        mockMvc.perform(post("/api/heroes/" + resetTarget.getId() + "/reset")
+                        .session(leaderSession).with(csrf()))
+                .andExpect(status().isOk());
+        int upgradesAfterReset = findQuestProgress(
+                objectMapper.readTree(mockMvc.perform(get("/api/quests/overview").session(leaderSession))
+                        .andReturn().getResponse().getContentAsString()),
+                "D_UPGRADE"
+        );
+        assertEquals(1, upgradesAfterReset, "Resetting a hero must not count toward D_UPGRADE quest");
+
+        // 3. Dismantling a hero before claiming Codex keeps it claimable
+        mockMvc.perform(post("/api/heroes/" + resetTarget.getId() + "/dismantle")
+                        .session(leaderSession).with(csrf()))
+                .andExpect(status().isOk());
+        mockMvc.perform(post("/api/codex/claim/DIV_TOHKA")
+                        .session(leaderSession).with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.gemsGained").value(200));
+
+        // 4. Guildless player cannot upgrade Guild Tech or buy Guild Shop offers
+        mockMvc.perform(post("/api/guild/tech/DPS/upgrade").session(leaderSession).with(csrf()))
+                .andExpect(status().isConflict());
+        mockMvc.perform(post("/api/guild/shop/buy/GUILD_STONES_150").session(leaderSession).with(csrf()))
+                .andExpect(status().isConflict());
+
+        // 5. Guild Leader leaving promotes next remaining member to "Hội Trưởng"
+        String guildName = "Succession_" + (System.nanoTime() % 1_000_000L);
+        MvcResult createdGuild = mockMvc.perform(post("/api/guild/create")
+                        .session(leaderSession)
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "name", guildName,
+                                "bannerIcon", "👑",
+                                "notice", "Succession test"
+                        ))))
+                .andExpect(status().isOk())
+                .andReturn();
+        long guildId = objectMapper.readTree(createdGuild.getResponse().getContentAsString())
+                .get("currentGuild").get("id").asLong();
+
+        MockHttpSession memberSession = new MockHttpSession();
+        mockMvc.perform(get("/api/state").session(memberSession)).andExpect(status().isOk());
+        mockMvc.perform(post("/api/guild/join/" + guildId).session(memberSession).with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.memberStatus.roleTitle").value("Thành Viên"));
+
+        mockMvc.perform(post("/api/guild/leave").session(leaderSession).with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.inGuild").value(false));
+
+        mockMvc.perform(get("/api/guild/overview").session(memberSession))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.inGuild").value(true))
+                .andExpect(jsonPath("$.memberStatus.roleTitle").value("Hội Trưởng"));
+
+        // Clean up temporary guild
+        mockMvc.perform(post("/api/guild/leave").session(memberSession).with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.inGuild").value(false));
+    }
+
+    private int findQuestProgress(JsonNode questsOverview, String code) {
+        for (JsonNode q : questsOverview.get("daily")) {
+            if (code.equals(q.get("code").asText())) {
+                return q.get("progress").asInt();
+            }
+        }
+        fail("Quest not found: " + code);
+        return -1;
+    }
+
     private int findDungeonUsed(JsonNode pveOverview, String dungeonType) {
         for (JsonNode d : pveOverview.get("dungeons")) {
             if (dungeonType.equals(d.get("type").asText())) {

@@ -27,7 +27,13 @@ public class InventoryApiController {
 
     @PostMapping("/open")
     public InventoryOpenResultDto openItem(@RequestParam InventoryItemCode itemCode,
-                                         @RequestParam(required = false) Long heroId) {
-        return inventoryService.openItem(itemCode, heroId);
+                                           @RequestParam(required = false) Long heroId,
+                                           @RequestParam(required = false) String choiceCode) {
+        return inventoryService.openItem(itemCode, heroId, choiceCode);
+    }
+
+    @PostMapping("/fuse-shards")
+    public InventoryOpenResultDto fuseHeroShards(@RequestParam String templateCode) {
+        return inventoryService.fuseHeroShards(templateCode);
     }
 }
