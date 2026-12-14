@@ -7,6 +7,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
+import java.time.Instant;
 
 import java.time.LocalDate;
 
@@ -33,6 +34,29 @@ public class ShopDailyState {
     @Version
     @Column(nullable = false, columnDefinition = "bigint default 0")
     private long version = 0L;
+
+    // Epic 12 / BL-56 — Tiệm theo bản gốc: 1 lượt làm mới miễn phí mỗi giờ, tích tối đa 5 lượt
+    @Column(nullable = false, columnDefinition = "int default 5")
+    private int freeRefreshTokens = 5;
+
+    @Column
+    private Instant tokensUpdatedAt;
+
+    public int getFreeRefreshTokens() {
+        return freeRefreshTokens;
+    }
+
+    public void setFreeRefreshTokens(int freeRefreshTokens) {
+        this.freeRefreshTokens = freeRefreshTokens;
+    }
+
+    public Instant getTokensUpdatedAt() {
+        return tokensUpdatedAt;
+    }
+
+    public void setTokensUpdatedAt(Instant tokensUpdatedAt) {
+        this.tokensUpdatedAt = tokensUpdatedAt;
+    }
 
     public ShopDailyState() {
     }

@@ -778,16 +778,16 @@ export class BattleCanvasRenderer {
 
         // 5 realistic enemies filling ALL 3 columns (Front/Mid/Back) & ALL 3 lanes (Top/Mid/Bot)
         const baseRoster = [
-            { slotIndex: 0, templateCode: 'SCI_AEGIS', name: 'Aegis-9', faction: 'SCIENCE', factionColor: '#00d2ff', role: 'TANK', rarity: 'SR', assetKey: 'sci_aegis', atk: 280, hpRatio: 1.0 },
-            { slotIndex: 1, templateCode: 'CMB_BRAM', name: 'Bram', faction: 'COMBAT', factionColor: '#f97316', role: 'TANK', rarity: 'R', assetKey: 'cmb_bram', atk: 310, hpRatio: 1.0 },
-            { slotIndex: 4, templateCode: 'MAG_LYRA', name: 'Lyra', faction: 'MAGIC', factionColor: '#a855f7', role: 'DPS', rarity: 'SSR', assetKey: 'mag_lyra', atk: 460, hpRatio: 0.56 },
-            { slotIndex: 6, templateCode: 'CMB_KIRA', name: 'Kira', faction: 'COMBAT', factionColor: '#f97316', role: 'DPS', rarity: 'SR', assetKey: 'cmb_kira', atk: 640, hpRatio: 1.0 },
-            { slotIndex: 8, templateCode: 'MAG_ORION', name: 'Orion', faction: 'MAGIC', factionColor: '#a855f7', role: 'CONTROL', rarity: 'SR', assetKey: 'mag_orion', atk: 560, hpRatio: 1.0 }
+            { slotIndex: 0, templateCode: 'SCI_AEGIS', name: 'Aegis-9', faction: 'SCIENCE', factionColor: '#38bdf8', role: 'TANK', rarity: 'SR', assetKey: 'sci_aegis', atk: 280, hpRatio: 1.0 },
+            { slotIndex: 1, templateCode: 'CMB_BRAM', name: 'Bram', faction: 'COMBAT', factionColor: '#ef4444', role: 'TANK', rarity: 'R', assetKey: 'cmb_bram', atk: 310, hpRatio: 1.0 },
+            { slotIndex: 4, templateCode: 'MAG_LYRA', name: 'Lyra', faction: 'MAGIC', factionColor: '#22c55e', role: 'DPS', rarity: 'SSR', assetKey: 'mag_lyra', atk: 460, hpRatio: 0.56 },
+            { slotIndex: 6, templateCode: 'CMB_KIRA', name: 'Kira', faction: 'COMBAT', factionColor: '#ef4444', role: 'DPS', rarity: 'SR', assetKey: 'cmb_kira', atk: 640, hpRatio: 1.0 },
+            { slotIndex: 8, templateCode: 'MAG_ORION', name: 'Orion', faction: 'MAGIC', factionColor: '#22c55e', role: 'CONTROL', rarity: 'SR', assetKey: 'mag_orion', atk: 560, hpRatio: 1.0 }
         ];
         const backups = [
-            { templateCode: 'DEM_VEX', name: 'Vex', faction: 'DEMON', factionColor: '#ef4444', role: 'DPS', rarity: 'SSR', assetKey: 'dem_vex' },
+            { templateCode: 'DEM_VEX', name: 'Vex', faction: 'DEMON', factionColor: '#a855f7', role: 'DPS', rarity: 'SSR', assetKey: 'dem_vex' },
             { templateCode: 'DIV_SOLARION', name: 'Solarion', faction: 'DIVINE', factionColor: '#facc15', role: 'TANK', rarity: 'SR', assetKey: 'div_solarion' },
-            { templateCode: 'DEM_MORVUS', name: 'Morvus', faction: 'DEMON', factionColor: '#ef4444', role: 'CONTROL', rarity: 'SR', assetKey: 'dem_morvus' }
+            { templateCode: 'DEM_MORVUS', name: 'Morvus', faction: 'DEMON', factionColor: '#a855f7', role: 'CONTROL', rarity: 'SR', assetKey: 'dem_morvus' }
         ];
         let backupPtr = 0;
         const dummyMaxHp = Math.max(25000, Math.round((hero.stats?.atk || 450) * 18));

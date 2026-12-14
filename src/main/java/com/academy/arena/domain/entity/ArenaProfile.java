@@ -55,6 +55,39 @@ public class ArenaProfile {
     @Column(nullable = false, columnDefinition = "bigint default 0")
     private long version = 0L;
 
+    // Epic 12 / BL-58 — Đấu Trường theo bản gốc
+    @Column(nullable = false, columnDefinition = "int default 0")
+    private int challengeTickets;
+
+    /** Lịch sử 10 trận gần nhất: "epochSec|tên|W/L|delta" nối bằng ';' */
+    @Column(length = 1200)
+    private String battleHistory;
+
+    @Column(nullable = false, columnDefinition = "int default 0")
+    private int seasonBattles;
+
+    @Column(length = 60)
+    private String seasonChestsClaimed;
+
+    @Column
+    private LocalDate seasonStart;
+
+    @Column(nullable = false, columnDefinition = "int default 0")
+    private int opponentShift;
+
+    public int getChallengeTickets() { return challengeTickets; }
+    public void setChallengeTickets(int v) { this.challengeTickets = v; }
+    public String getBattleHistory() { return battleHistory; }
+    public void setBattleHistory(String v) { this.battleHistory = v; }
+    public int getSeasonBattles() { return seasonBattles; }
+    public void setSeasonBattles(int v) { this.seasonBattles = v; }
+    public String getSeasonChestsClaimed() { return seasonChestsClaimed; }
+    public void setSeasonChestsClaimed(String v) { this.seasonChestsClaimed = v; }
+    public LocalDate getSeasonStart() { return seasonStart; }
+    public void setSeasonStart(LocalDate v) { this.seasonStart = v; }
+    public int getOpponentShift() { return opponentShift; }
+    public void setOpponentShift(int v) { this.opponentShift = v; }
+
     public ArenaProfile() {
     }
 

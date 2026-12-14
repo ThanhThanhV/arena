@@ -3,7 +3,7 @@
 import { GameApi } from '../api.js?v=hvbv125';
 import { renderArtifactIcon } from '../item-icons.js?v=hvbv125';
 import { assetLoader, escapeHtml, fmtCompact, fmtNum, state } from './core.js';
-import { formatStarTierLabel, renderTileStarsHtml } from './shell.js';
+import { formatStarTierLabel, rarityStarLabel, renderTileStarsHtml } from './shell.js';
 import { renderCodexModal, renderHeroModal } from './hero-modal.js';
 import { runAction } from './formation.js';
 import { openArtifactUpgradeModal } from './upgrade-modals.js';
@@ -40,10 +40,10 @@ function renderCodex() {
         const card = document.createElement('button');
         card.type = 'button';
         card.className = `hv-roster-tile rarity-${c.rarity}${c.owned ? '' : ' codex-unowned'}`;
-        card.title = `${c.name} (${c.rarity}) • ${c.factionName} • ${c.roleName}${c.owned ? ' • Đã mở' : ' • Chưa sở hữu'}`;
+        card.title = `${c.name} (${rarityStarLabel(c.rarity)}) • ${c.factionName} • ${c.roleName}${c.owned ? ' • Đã mở' : ' • Chưa sở hữu'}`;
         card.innerHTML = `
             <span class="hv-tile-faction" style="background:${fc};">${c.roleIcon}</span>
-            <span class="hv-tile-lv">${c.rarity}</span>
+            <span class="hv-tile-lv">${rarityStarLabel(c.rarity)}</span>
             ${c.canClaimReward ? '<span class="hv-tile-dot" title="Nhận thưởng Kim Cương Đồ Giám"></span>' : ''}
             ${artImg
                 ? `<img class="hv-tile-img" src="${artImg.src}" alt="${escapeHtml(c.name)}">`
@@ -86,13 +86,13 @@ function renderHeroes() {
         const card = document.createElement('button');
         card.type = 'button';
         card.className = `hv-roster-tile rarity-${h.rarity}${h.deployedInFormation ? ' is-deployed' : ''}`;
-        card.title = `${h.name} (${h.rarity} • ${formatStarTierLabel(h.stars)} • Lv.${h.level}) • ${h.factionName} • ⚔️ ${fmtNum(h.stats.combatPower)}`;
+        card.title = `${h.name} (${rarityStarLabel(h.rarity)} • ${formatStarTierLabel(h.stars)} • Lv.${h.level}) • ${h.factionName} • ⚔️ ${fmtNum(h.stats.combatPower)}`;
         card.innerHTML = `
             <span class="hv-tile-faction" style="background:${fc};">${h.roleIcon}</span>
             <span class="hv-tile-lv">${h.level}</span>
             ${canUpgradeNotice ? '<span class="hv-tile-dot" title="Có thể tăng sao hoặc đột phá"></span>' : ''}
             ${artImg
-                ? `<img class="hv-tile-img" src="${artImg.src}" alt="${escapeHtml(h.name)}">`
+                ? `<img class="hv-tile-img" src="${artImg.src}" alt="${escapeHtml(h.name)}"${h.skinFilter ? ` style="filter:${escapeHtml(h.skinFilter)}"` : ''}>`
                 : `<div class="hv-tile-fallback" style="background:linear-gradient(135deg,${h.primaryColor},${h.accentColor});">${escapeHtml(h.name.slice(0, 2).toUpperCase())}</div>`}
             <div class="hv-tile-stars">${renderTileStarsHtml(h.stars)}</div>
             ${h.deployedInFormation ? '<span class="hv-tile-deployed">Trận</span>' : ''}

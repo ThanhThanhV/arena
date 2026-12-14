@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -46,5 +47,21 @@ public class ArenaApiController {
     @PostMapping("/shop/buy/{offerCode}")
     public ShopBuyResultDto buyShopOffer(@PathVariable String offerCode) {
         return arenaService.buyShopOffer(offerCode);
+    }
+
+    // Epic 12 / BL-58 — Đấu Trường theo bản gốc
+    @PostMapping("/refresh")
+    public ArenaOverviewDto refreshOpponents() {
+        return arenaService.refreshOpponents();
+    }
+
+    @PostMapping("/tickets/buy")
+    public ArenaOverviewDto buyTickets(@RequestParam(defaultValue = "1") int count) {
+        return arenaService.buyChallengeTickets(count);
+    }
+
+    @PostMapping("/season-chest/{index}/claim")
+    public ArenaOverviewDto claimSeasonChest(@PathVariable int index) {
+        return arenaService.claimSeasonChest(index);
     }
 }

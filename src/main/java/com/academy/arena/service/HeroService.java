@@ -1112,7 +1112,7 @@ public class HeroService {
                 btStones,
                 canLv,
                 canBt,
-                t.assetKey(),
+                SkinService.assetKeyFor(hero.getSkinCode(), t.assetKey()),
                 t.primaryColor(),
                 t.accentColor(),
                 equippedDtos,
@@ -1127,7 +1127,10 @@ public class HeroService {
                 awakening,
                 canSplitToShards,
                 splitBlockReason,
-                deployed
+                deployed,
+                hero.getSkinCode(),
+                SkinService.nameOf(hero.getSkinCode()),
+                SkinService.filterOf(hero.getSkinCode())
         );
     }
 }

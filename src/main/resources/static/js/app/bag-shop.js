@@ -8,6 +8,7 @@ import { openChestSelectorForItem } from './pickers.js';
 import { openComicConfirmModal } from './awaken-modals.js';
 import { renderInventoryEquipmentTab, renderInventorySigilsTab, renderInventoryTalentsTab } from './inventory.js';
 import { renderInventoryRelicsTab } from './relics.js';
+import { dockScreen } from './shell.js';
 
 
 function renderInventoryModal(resetScroll = false) {
@@ -249,38 +250,31 @@ async function openBagItemConfirmModal(item) {
 async function openShopModal() {
     state.shopData = await GameApi.getShop();
     renderShopModal();
-    document.getElementById('shopModal').style.display = 'flex';
+    dockScreen('shop');
 }
 
+// Epic 12 / BL-56 — kệ hàng 3 cột như bản gốc: tag giảm giá, icon, tên, "Hạn mua", giá; hết hàng đóng dấu "Đã bán hết".
 function renderShopOfferList(container, offers, btnClass) {
     if (!offers || offers.length === 0) {
         container.innerHTML = '<div class="hv-shop-empty">Hiện chưa có vật phẩm nào. Hãy thử làm mới cửa hàng!</div>';
         return;
     }
-    container.innerHTML = offers.map((o, idx) => {
+    container.innerHTML = `<div class="hv-shelf-grid">${offers.map((o, idx) => {
         const isRedGift = String(o.code || '').includes('_BOX');
-        const tone = isRedGift ? '#dc2626' : (idx % 3 === 0 ? '#e11d48' : (idx % 3 === 1 ? '#f59e0b' : '#9333ea'));
+        const tone = isRedGift ? '#dc2626' : (idx % 3 === 0 ? '#7c3aed' : (idx % 3 === 1 ? '#0ea5e9' : '#f59e0b'));
+        const limit = o.purchaseLimit || 1;
+        const bought = o.purchased ? limit : 0;
         return `
-            <div class="hv-shop-offer-card${o.purchased ? ' purchased' : ''}">
-                <div class="hv-offer-head">
-                    <strong>${escapeHtml(o.name)}</strong>
-                    <span class="hv-offer-stock">${o.purchased ? 'Đã bán hết' : 'Còn: 1'}</span>
-                </div>
-                <div class="hv-offer-body">
-                    <div class="hv-offer-left">
-                        <div class="hv-offer-icon-sq" style="--tile-tone:${tone};">
-                            <span>${renderItemIcon(o.code, 44)}</span>
-                        </div>
-                        <div class="hv-offer-desc">${escapeHtml(o.description)}</div>
-                    </div>
-                    <div class="hv-offer-divider"></div>
-                    <button type="button" class="hv-offer-buy-btn ${btnClass}" data-code="${o.code}" ${o.purchased ? 'disabled' : ''}>
-                        ${o.purchased ? 'Đã mua' : `${fmtNum(o.price)} ${o.currencyIcon}`}
-                    </button>
-                </div>
-            </div>
-        `;
-    }).join('');
+            <button type="button" class="hv-shelf-item ${btnClass}${o.purchased ? ' sold-out' : ''}" data-code="${o.code}" ${o.purchased ? 'disabled' : ''}
+                    title="${escapeHtml(o.name)} — ${escapeHtml(o.description || '')}">
+                ${o.discountPct ? `<span class="hv-shelf-tag">${o.discountPct}%</span>` : ''}
+                <span class="hv-shelf-icon" style="--tile-tone:${tone};">${renderItemIcon(o.code, 40)}</span>
+                ${o.purchased ? '<span class="hv-shelf-stamp">Đã bán hết</span>' : ''}
+                <span class="hv-shelf-limit">Hạn mua <b>${bought}/${limit}</b></span>
+                <span class="hv-shelf-name">${escapeHtml(o.name)}</span>
+                <span class="hv-shelf-price">${o.currencyIcon} ${fmtCompact(o.price)}</span>
+            </button>`;
+    }).join('')}</div>`;
 }
 
 function renderShopModal() {
@@ -308,9 +302,15 @@ function renderShopModal() {
     `;
 
     const refreshLbl = document.getElementById('shopRefreshLabel');
-    const freeLeft = shop.refreshesUsedToday < shop.freeRefreshLimit;
+    const tokens = shop.freeRefreshTokens ?? 0;
     if (refreshLbl) {
-        refreshLbl.textContent = freeLeft ? 'Miễn phí' : `${shop.paidRefreshGems}💎`;
+        refreshLbl.textContent = tokens > 0 ? `Miễn phí (${tokens}/${shop.freeRefreshLimit})` : `${shop.paidRefreshGems}💎`;
+    }
+    if (subEl && !isSoul) {
+        const s = Math.max(0, Math.round(shop.secondsToNextFreeRefresh || 0));
+        const hms = `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+        subEl.textContent = `Lượt đã làm mới: ${shop.refreshesUsedToday}/${shop.maxDailyRefreshes || 100}`
+            + (tokens < shop.freeRefreshLimit ? ` • Hồi lượt miễn phí sau ${hms}` : '');
     }
 
     const offers = isSoul ? shop.soulOffers : shop.generalOffers;

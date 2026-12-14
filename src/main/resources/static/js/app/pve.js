@@ -12,6 +12,7 @@ async function refreshPveOverview() {
 
 function switchPveSubTab(tab) {
     state.pveSubTab = tab;
+    document.dispatchEvent(new CustomEvent('hv:battle-view')); // cập nhật nút Ra Trận / Mạo Hiểm ở thanh dưới
     document.querySelectorAll('[data-pvetab]').forEach(b => b.classList.toggle('active', b.dataset.pvetab === tab));
     document.getElementById('pve-campaign').style.display = tab === 'campaign' ? 'block' : 'none';
     document.getElementById('pve-tower').style.display = tab === 'tower' ? 'block' : 'none';

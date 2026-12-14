@@ -81,6 +81,7 @@ public class PveProgress {
             case COMBAT -> combatTowerFloor;
             case DEMON -> demonTowerFloor;
             case DIVINE -> divineTowerFloor;
+            case CHAOS -> 0; // Hỗn Loạn không có Tháp hệ
         };
     }
 
@@ -91,6 +92,7 @@ public class PveProgress {
             case COMBAT -> combatTowerFloor = floor;
             case DEMON -> demonTowerFloor = floor;
             case DIVINE -> divineTowerFloor = floor;
+            case CHAOS -> { }
         }
     }
 

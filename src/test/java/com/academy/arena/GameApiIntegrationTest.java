@@ -159,7 +159,7 @@ class GameApiIntegrationTest {
         MockHttpSession session = new MockHttpSession();
         MvcResult stateRes = mockMvc.perform(get("/api/state").session(session))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.codex", hasSize(17)))
+                .andExpect(jsonPath("$.codex", hasSize(18)))
                 .andReturn();
 
         JsonNode root = objectMapper.readTree(stateRes.getResponse().getContentAsString());

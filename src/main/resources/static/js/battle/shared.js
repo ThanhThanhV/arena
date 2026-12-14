@@ -127,7 +127,8 @@ const FACTION_ICONS = {
     MAGIC: '✦',
     COMBAT: '✊',
     DEMON: '👁️',
-    DIVINE: '☀️'
+    DIVINE: '☀️',
+    CHAOS: '🌀'
 };
 const BUFF_STATUS_SET = new Set(['ATK_UP', 'DEF_UP', 'SPD_UP', 'CRIT_UP', 'SHIELD', 'TAUNT', 'IMMUNITY']);
 const HERO_ANIM_PROFILES = {

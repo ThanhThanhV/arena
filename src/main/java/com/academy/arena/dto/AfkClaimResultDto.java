@@ -4,6 +4,9 @@ public record AfkClaimResultDto(
         long goldGained,
         long expGained,
         long stonesGained,
-        boolean quickBattle
+        boolean quickBattle,
+        int normalTicketsGained,
+        int friendshipPointsGained,
+        long gemsSpent
 ) {
 }

@@ -1,0 +1,365 @@
+package com.academy.arena.service;
+
+import com.academy.arena.domain.catalog.GameCatalog;
+import com.academy.arena.domain.entity.Friendship;
+import com.academy.arena.domain.entity.Guild;
+import com.academy.arena.domain.entity.GuildMember;
+import com.academy.arena.domain.entity.HeroInstance;
+import com.academy.arena.domain.entity.PlayerProfile;
+import com.academy.arena.dto.SocialDtos.FriendSearchDto;
+import com.academy.arena.dto.SocialDtos.FriendsOverviewDto;
+import com.academy.arena.dto.SocialDtos.GuildMemberDto;
+import com.academy.arena.dto.SocialDtos.GuildMembersDto;
+import com.academy.arena.dto.SocialDtos.PlayerBriefDto;
+import com.academy.arena.repository.FriendshipRepository;
+import com.academy.arena.repository.GuildMemberRepository;
+import com.academy.arena.repository.GuildRepository;
+import com.academy.arena.repository.HeroInstanceRepository;
+import com.academy.arena.repository.PlayerProfileRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+/**
+ * Nhóm 3 — Bạn bè (lời mời, tặng/nhận Quà tình bạn → Điểm Tình Bạn cho banner Triệu hồi Tình bạn)
+ * và danh sách thành viên Bang hội thật. Số liệu tự đặt: tối đa 30 bạn, mỗi quà 5 điểm, nhận tối đa 20 quà/ngày.
+ */
+@Service
+public class SocialService {
+
+    public static final int MAX_FRIENDS = 30;
+    public static final int GIFT_POINTS = 5;
+    public static final int DAILY_GIFT_CLAIM_LIMIT = 20;
+    private static final Duration ONLINE_WINDOW = Duration.ofMinutes(3);
+
+    private final PlayerBootstrapService bootstrapService;
+    private final PlayerProfileRepository playerRepo;
+    private final FriendshipRepository friendRepo;
+    private final HeroInstanceRepository heroRepo;
+    private final GameCatalog catalog;
+    private final CombatTeamBuilderService teamBuilder;
+    private final PlayerExtrasService extras;
+    private final GuildMemberRepository guildMemberRepo;
+    private final GuildRepository guildRepo;
+
+    public SocialService(PlayerBootstrapService bootstrapService,
+                         PlayerProfileRepository playerRepo,
+                         FriendshipRepository friendRepo,
+                         HeroInstanceRepository heroRepo,
+                         GameCatalog catalog,
+                         CombatTeamBuilderService teamBuilder,
+                         PlayerExtrasService extras,
+                         GuildMemberRepository guildMemberRepo,
+                         GuildRepository guildRepo) {
+        this.bootstrapService = bootstrapService;
+        this.playerRepo = playerRepo;
+        this.friendRepo = friendRepo;
+        this.heroRepo = heroRepo;
+        this.catalog = catalog;
+        this.teamBuilder = teamBuilder;
+        this.extras = extras;
+        this.guildMemberRepo = guildMemberRepo;
+        this.guildRepo = guildRepo;
+    }
+
+    // ---------------------------------------------------------------- Bạn bè
+
+    @Transactional
+    public FriendsOverviewDto getFriends() {
+        PlayerProfile me = bootstrapService.getOrCreateDefaultPlayer();
+        return overview(me);
+    }
+
+    @Transactional
+    public FriendSearchDto search(String query) {
+        PlayerProfile me = bootstrapService.getOrCreateDefaultPlayer();
+        Map<Long, Friendship> mine = friendRepo.findByPlayerId(me.getId()).stream()
+                .collect(Collectors.toMap(Friendship::getFriendId, Function.identity(), (a, b) -> a));
+        Set<Long> incoming = friendRepo.findByFriendIdAndStatus(me.getId(), Friendship.PENDING).stream()
+                .map(Friendship::getPlayerId).collect(Collectors.toSet());
+
+        String q = query == null ? "" : query.trim();
+        List<PlayerProfile> found = new ArrayList<>();
+        if (q.isEmpty()) {
+            found.addAll(playerRepo.findTop20ByLastActiveAtAfterOrderByLastActiveAtDesc(Instant.now().minus(Duration.ofDays(3))));
+        } else {
+            String digits = q.startsWith("#") ? q.substring(1) : q;
+            if (digits.matches("\\d{1,12}")) {
+                playerRepo.findById(Long.parseLong(digits)).ifPresent(found::add);
+            }
+            found.addAll(playerRepo.findTop10ByUsernameContainingIgnoreCaseOrderByIdAsc(q));
+        }
+        Map<Long, PlayerProfile> unique = new LinkedHashMap<>();
+        for (PlayerProfile p : found) {
+            if (!p.getId().equals(me.getId())) {
+                unique.putIfAbsent(p.getId(), p);
+            }
+        }
+        List<PlayerBriefDto> results = unique.values().stream()
+                .filter(p -> !q.isEmpty() || !mine.containsKey(p.getId()))
+                .limit(10)
+                .map(p -> {
+                    Friendship f = mine.get(p.getId());
+                    String relation = f == null ? (incoming.contains(p.getId()) ? "INCOMING" : "NONE")
+                            : Friendship.ACCEPTED.equals(f.getStatus()) ? "FRIEND" : "OUTGOING";
+                    return brief(p, relation, false, false);
+                })
+                .toList();
+        return new FriendSearchDto(results);
+    }
+
+    @Transactional
+    public FriendsOverviewDto sendRequest(Long targetId) {
+        PlayerProfile me = bootstrapService.getOrCreateDefaultPlayer();
+        if (targetId == null || targetId.equals(me.getId())) {
+            throw new IllegalArgumentException("Không thể tự kết bạn với chính mình.");
+        }
+        PlayerProfile target = playerRepo.findById(targetId)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy người chơi."));
+        var existing = friendRepo.findByPlayerIdAndFriendId(me.getId(), targetId);
+        if (existing.isPresent()) {
+            throw new IllegalStateException(Friendship.ACCEPTED.equals(existing.get().getStatus())
+                    ? "Hai bạn đã là bạn bè." : "Đã gửi lời mời, hãy chờ đối phương đồng ý.");
+        }
+        var reverse = friendRepo.findByPlayerIdAndFriendId(targetId, me.getId());
+        if (reverse.isPresent() && Friendship.PENDING.equals(reverse.get().getStatus())) {
+            makeFriends(me.getId(), targetId, reverse.get());
+            return overview(me);
+        }
+        ensureCapacity(me.getId(), "Danh sách bạn của bạn đã đầy (" + MAX_FRIENDS + ").");
+        ensureCapacity(target.getId(), target.getUsername() + " đã đủ " + MAX_FRIENDS + " bạn.");
+        friendRepo.save(new Friendship(me.getId(), targetId, Friendship.PENDING));
+        return overview(me);
+    }
+
+    @Transactional
+    public FriendsOverviewDto accept(Long fromId) {
+        PlayerProfile me = bootstrapService.getOrCreateDefaultPlayer();
+        Friendship req = friendRepo.findByPlayerIdAndFriendId(fromId, me.getId())
+                .filter(f -> Friendship.PENDING.equals(f.getStatus()))
+                .orElseThrow(() -> new IllegalArgumentException("Lời mời không còn tồn tại."));
+        if (playerRepo.findById(fromId).isEmpty()) {
+            friendRepo.delete(req);
+            throw new IllegalArgumentException("Người chơi này không còn tồn tại.");
+        }
+        ensureCapacity(me.getId(), "Danh sách bạn của bạn đã đầy (" + MAX_FRIENDS + ").");
+        ensureCapacity(fromId, "Đối phương đã đủ " + MAX_FRIENDS + " bạn.");
+        makeFriends(me.getId(), fromId, req);
+        return overview(me);
+    }
+
+    @Transactional
+    public FriendsOverviewDto decline(Long fromId) {
+        PlayerProfile me = bootstrapService.getOrCreateDefaultPlayer();
+        friendRepo.findByPlayerIdAndFriendId(fromId, me.getId())
+                .filter(f -> Friendship.PENDING.equals(f.getStatus()))
+                .ifPresent(friendRepo::delete);
+        return overview(me);
+    }
+
+    /** Xóa bạn hoặc hủy lời mời đã gửi. */
+    @Transactional
+    public FriendsOverviewDto remove(Long otherId) {
+        PlayerProfile me = bootstrapService.getOrCreateDefaultPlayer();
+        friendRepo.findByPlayerIdAndFriendId(me.getId(), otherId).ifPresent(friendRepo::delete);
+        friendRepo.findByPlayerIdAndFriendId(otherId, me.getId())
+                .filter(f -> Friendship.ACCEPTED.equals(f.getStatus()))
+                .ifPresent(friendRepo::delete);
+        return overview(me);
+    }
+
+    /** Tặng quà cho 1 bạn (friendId) hoặc tất cả bạn (friendId = null). Mỗi bạn 1 lần/ngày. */
+    @Transactional
+    public FriendsOverviewDto sendGift(Long friendId) {
+        PlayerProfile me = bootstrapService.getOrCreateDefaultPlayer();
+        LocalDate today = LocalDate.now();
+        int sent = 0;
+        for (Friendship f : friendRepo.findByPlayerId(me.getId())) {
+            if (!Friendship.ACCEPTED.equals(f.getStatus()) || (friendId != null && !friendId.equals(f.getFriendId()))) {
+                continue;
+            }
+            if (today.equals(f.getGiftSentDate())) {
+                continue;
+            }
+            f.setGiftSentDate(today);
+            f.setGiftUnclaimed(true);
+            friendRepo.save(f);
+            sent++;
+        }
+        if (sent == 0) {
+            throw new IllegalStateException(friendId == null ? "Hôm nay bạn đã tặng quà cho tất cả bạn bè." : "Hôm nay đã tặng quà cho bạn này rồi.");
+        }
+        return overview(me);
+    }
+
+    /** Nhận toàn bộ quà tình bạn đang chờ (giới hạn {@value #DAILY_GIFT_CLAIM_LIMIT} quà/ngày). */
+    @Transactional
+    public FriendsOverviewDto claimGifts() {
+        PlayerProfile me = bootstrapService.getOrCreateDefaultPlayer();
+        resetGiftCounter(me);
+        int room = DAILY_GIFT_CLAIM_LIMIT - me.getFriendGiftClaims();
+        if (room <= 0) {
+            throw new IllegalStateException("Hôm nay đã nhận đủ " + DAILY_GIFT_CLAIM_LIMIT + " quà tình bạn.");
+        }
+        List<Friendship> waiting = friendRepo.findByFriendIdAndGiftUnclaimedTrue(me.getId()).stream()
+                .filter(f -> Friendship.ACCEPTED.equals(f.getStatus()))
+                .sorted(Comparator.comparing(Friendship::getId))
+                .toList();
+        if (waiting.isEmpty()) {
+            throw new IllegalStateException("Chưa có quà tình bạn nào để nhận.");
+        }
+        int taken = 0;
+        for (Friendship f : waiting) {
+            if (taken >= room) {
+                break;
+            }
+            f.setGiftUnclaimed(false);
+            friendRepo.save(f);
+            taken++;
+        }
+        me.setFriendGiftClaims(me.getFriendGiftClaims() + taken);
+        me.setFriendshipPoints(me.getFriendshipPoints() + taken * GIFT_POINTS);
+        playerRepo.save(me);
+        return overview(me);
+    }
+
+    // ---------------------------------------------------------------- Bang hội
+
+    @Transactional
+    public GuildMembersDto guildMembers() {
+        PlayerProfile me = bootstrapService.getOrCreateDefaultPlayer();
+        GuildMember mine = guildMemberRepo.findByPlayerId(me.getId()).orElse(null);
+        if (mine == null || mine.getGuildId() == null) {
+            return new GuildMembersDto(false, null, false, List.of());
+        }
+        Guild guild = guildRepo.findById(mine.getGuildId()).orElse(null);
+        if (guild == null) {
+            return new GuildMembersDto(false, null, false, List.of());
+        }
+        List<GuildMember> members = guildMemberRepo.findByGuildId(guild.getId());
+        Map<Long, PlayerProfile> profiles = playerRepo.findAllById(members.stream().map(GuildMember::getPlayerId).toList())
+                .stream().collect(Collectors.toMap(PlayerProfile::getId, Function.identity()));
+        List<GuildMemberDto> out = members.stream()
+                .filter(m -> profiles.containsKey(m.getPlayerId()))
+                .map(m -> new GuildMemberDto(brief(profiles.get(m.getPlayerId()), "MEMBER", false, false),
+                        m.getRoleTitle(), m.getTotalContribution(), m.getPlayerId().equals(me.getId())))
+                .sorted(Comparator.comparingInt((GuildMemberDto d) -> roleRank(d.roleTitle()))
+                        .thenComparing(Comparator.comparingLong(GuildMemberDto::contribution).reversed()))
+                .toList();
+        return new GuildMembersDto(true, guild.getName(), guild.isNpc(), out);
+    }
+
+    // ---------------------------------------------------------------- nội bộ
+
+    private static int roleRank(String role) {
+        if ("Hội Trưởng".equals(role)) return 0;
+        if ("Hội Phó".equals(role)) return 1;
+        return 2;
+    }
+
+    private void makeFriends(Long a, Long b, Friendship pendingRow) {
+        pendingRow.setStatus(Friendship.ACCEPTED);
+        friendRepo.save(pendingRow);
+        Long other = pendingRow.getPlayerId().equals(a) ? b : a;
+        Long self = pendingRow.getPlayerId().equals(a) ? a : b;
+        Friendship back = friendRepo.findByPlayerIdAndFriendId(other, self).orElseGet(() -> new Friendship(other, self, Friendship.ACCEPTED));
+        back.setStatus(Friendship.ACCEPTED);
+        friendRepo.save(back);
+    }
+
+    private void ensureCapacity(Long playerId, String message) {
+        if (friendRepo.countByPlayerIdAndStatus(playerId, Friendship.ACCEPTED) >= MAX_FRIENDS) {
+            throw new IllegalStateException(message);
+        }
+    }
+
+    private void resetGiftCounter(PlayerProfile me) {
+        LocalDate today = LocalDate.now();
+        if (!today.equals(me.getFriendGiftDate())) {
+            me.setFriendGiftDate(today);
+            me.setFriendGiftClaims(0);
+        }
+    }
+
+    private FriendsOverviewDto overview(PlayerProfile me) {
+        resetGiftCounter(me);
+        LocalDate today = LocalDate.now();
+        List<Friendship> mine = friendRepo.findByPlayerId(me.getId());
+        List<Friendship> incomingRows = friendRepo.findByFriendIdAndStatus(me.getId(), Friendship.PENDING);
+        Map<Long, Friendship> giftsToMe = friendRepo.findByFriendIdAndGiftUnclaimedTrue(me.getId()).stream()
+                .filter(f -> Friendship.ACCEPTED.equals(f.getStatus()))
+                .collect(Collectors.toMap(Friendship::getPlayerId, Function.identity(), (a, b) -> a));
+
+        Set<Long> ids = new HashSet<>();
+        mine.forEach(f -> ids.add(f.getFriendId()));
+        incomingRows.forEach(f -> ids.add(f.getPlayerId()));
+        Map<Long, PlayerProfile> profiles = playerRepo.findAllById(ids).stream()
+                .collect(Collectors.toMap(PlayerProfile::getId, Function.identity()));
+
+        // Dọn dòng trỏ tới người chơi đã bị xóa (Guest hết hạn).
+        mine.stream().filter(f -> !profiles.containsKey(f.getFriendId())).forEach(friendRepo::delete);
+        incomingRows.stream().filter(f -> !profiles.containsKey(f.getPlayerId())).forEach(friendRepo::delete);
+
+        List<PlayerBriefDto> friends = mine.stream()
+                .filter(f -> Friendship.ACCEPTED.equals(f.getStatus()) && profiles.containsKey(f.getFriendId()))
+                .map(f -> brief(profiles.get(f.getFriendId()), "FRIEND", today.equals(f.getGiftSentDate()), giftsToMe.containsKey(f.getFriendId())))
+                .sorted(Comparator.comparing(PlayerBriefDto::online).reversed()
+                        .thenComparing(Comparator.comparingLong(PlayerBriefDto::power).reversed()))
+                .toList();
+        List<PlayerBriefDto> outgoing = mine.stream()
+                .filter(f -> Friendship.PENDING.equals(f.getStatus()) && profiles.containsKey(f.getFriendId()))
+                .map(f -> brief(profiles.get(f.getFriendId()), "OUTGOING", false, false))
+                .toList();
+        List<PlayerBriefDto> incoming = incomingRows.stream()
+                .filter(f -> profiles.containsKey(f.getPlayerId()))
+                .map(f -> brief(profiles.get(f.getPlayerId()), "INCOMING", false, false))
+                .toList();
+        int waiting = (int) friends.stream().filter(PlayerBriefDto::giftWaiting).count();
+        return new FriendsOverviewDto(friends, incoming, outgoing, MAX_FRIENDS, waiting, GIFT_POINTS,
+                me.getFriendGiftClaims(), DAILY_GIFT_CLAIM_LIMIT, me.getFriendshipPoints());
+    }
+
+    PlayerBriefDto brief(PlayerProfile p, String relation, boolean giftSentToday, boolean giftWaiting) {
+        long power;
+        try {
+            power = teamBuilder.buildActiveFormationTeam(p).totalPower();
+        } catch (RuntimeException ex) {
+            power = 0L;
+        }
+        String avatar = heroRepo.findByPlayerIdOrderByIdAsc(p.getId()).stream()
+                .max(Comparator.comparingInt(HeroInstance::getStars).thenComparingInt(HeroInstance::getLevel))
+                .map(h -> {
+                    try {
+                        return catalog.getHero(h.getTemplateCode()).assetKey();
+                    } catch (RuntimeException ex) {
+                        return null;
+                    }
+                })
+                .orElse(null);
+        Instant last = p.getLastActiveAt();
+        boolean online = last != null && last.isAfter(Instant.now().minus(ONLINE_WINDOW));
+        return new PlayerBriefDto(p.getId(), p.getUsername(), p.getPlayerLevel(), power, extras.titleNameOf(p),
+                avatar, online, lastSeen(last, online), giftSentToday, giftWaiting, relation);
+    }
+
+    private static String lastSeen(Instant last, boolean online) {
+        if (online) return "Trực tuyến";
+        if (last == null) return "Lâu rồi";
+        long mins = Duration.between(last, Instant.now()).toMinutes();
+        if (mins < 60) return mins + " phút trước";
+        if (mins < 60 * 24) return (mins / 60) + " giờ trước";
+        return (mins / (60 * 24)) + " ngày trước";
+    }
+}

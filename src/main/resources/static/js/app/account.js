@@ -6,6 +6,7 @@ import { refreshNotificationBadges, updateNotificationBadges } from './shell.js'
 import { closeSkillDetailPopup } from './hero-skills.js';
 import { closeHeroModal } from './hero-modal.js';
 import { battleRenderer, setBattleExpanded } from './battle.js';
+import { showBattleHome } from './idle.js';
 import { closeItemSelectModal } from './pickers.js';
 import { closeComicConfirmModal, closeComicUpgradeModal } from './awaken-modals.js';
 
@@ -182,9 +183,8 @@ async function openAccountModal() {
 
 async function resetClientStateAfterAuth() {
     battleRenderer?.stop();
-    document.getElementById('arenaView').style.display = 'none';
     setBattleExpanded(false);
-    document.getElementById('campaignListView').style.display = 'block';
+    showBattleHome('idle');
     document.getElementById('battleResultModal').style.display = 'none';
     closeHeroModal();
     closeComicUpgradeModal();

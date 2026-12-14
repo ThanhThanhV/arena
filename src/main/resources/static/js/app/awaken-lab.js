@@ -137,12 +137,13 @@ function renderAwakenLab(resetScroll = false) {
     const FACTION_META = [
         { key: 'ALL', icon: '🌈', label: 'Tất cả', color: '#facc15' },
         { key: 'SCIENCE', icon: '⚙️', label: 'Khoa Học', color: '#38bdf8' },
-        { key: 'MAGIC', icon: '✨', label: 'Ma Pháp', color: '#a855f7' },
-        { key: 'COMBAT', icon: '🔥', label: 'Võ Đạo', color: '#f97316' },
-        { key: 'DEMON', icon: '😈', label: 'Ác Ma', color: '#e11d48' },
-        { key: 'DIVINE', icon: '☀️', label: 'Thần Minh', color: '#eab308' }
+        { key: 'MAGIC', icon: '✨', label: 'Ma Pháp', color: '#22c55e' },
+        { key: 'COMBAT', icon: '🔥', label: 'Chiến Đấu', color: '#ef4444' },
+        { key: 'DEMON', icon: '😈', label: 'Ác Ma', color: '#a855f7' },
+        { key: 'DIVINE', icon: '☀️', label: 'Thần Minh', color: '#eab308' },
+        { key: 'CHAOS', icon: '🌀', label: 'Hỗn Loạn', color: '#f97316' }
     ];
-    const facIconMap = { SCIENCE: '⚙️', MAGIC: '✨', COMBAT: '🔥', DEMON: '😈', DIVINE: '☀️' };
+    const facIconMap = { SCIENCE: '⚙️', MAGIC: '✨', COMBAT: '🔥', DEMON: '😈', DIVINE: '☀️', CHAOS: '🌀' };
 
     const filtered = allHeroes
         .filter(h => facFilter === 'ALL' || h.faction === facFilter)

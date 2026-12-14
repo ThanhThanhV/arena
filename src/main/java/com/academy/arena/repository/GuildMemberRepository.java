@@ -11,4 +11,7 @@ public interface GuildMemberRepository extends JpaRepository<GuildMember, Long> 
     Optional<GuildMember> findFirstByGuildIdAndPlayerIdNotOrderByIdAsc(Long guildId, Long playerId);
 
     void deleteByPlayerId(Long playerId);
+
+    /** Nhóm 3 — danh sách thành viên thật của một bang. */
+    java.util.List<GuildMember> findByGuildId(Long guildId);
 }

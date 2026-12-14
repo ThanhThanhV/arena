@@ -277,6 +277,23 @@ public class GameCatalog {
                 CombatPassiveType.BONUS_VS_DEBUFFED, "Vương Uy Tuyệt Đối", "Đột phá Bậc 2 mở: +35% sát thương lên mục tiêu đang chịu hiệu ứng xấu (Thiêu Đốt, Phá Giáp, Choáng).", 0.35,
                 "div_gilgamesh", "#f59e0b", "#dc2626"
         ));
+
+        // === HỖN LOẠN (CHAOS) — tướng MẪU để thử cơ chế hệ 6. Chưa có ảnh (cha_kaos): UI dùng ô màu + chữ cái đầu.
+        // Khi có dữ liệu thật: thêm ảnh assets/heroes|avatars/cha_*.jpg + khai báo trong assets-manifest.json.
+        register(new HeroTemplate(
+                "CHA_KAOS", "Kaos", "Kẻ Gieo Hỗn Mang (mẫu)",
+                Faction.CHAOS, HeroRole.DPS, Rarity.SSR,
+                2200, 420, 140, 120, 0.18,
+                "Vết Nứt Hư Không",
+                new SkillDefinition("Xé Rách Trật Tự", "Chém xuyên 1 hàng dọc địch (130% Công), 40% tỷ lệ Phá Giáp 2 lượt.",
+                        SkillTargetType.LANE_PIERCE, 1.30, 0.0, StatusEffectType.DEF_DOWN, 0.40, 2, 0.18, 1, 2),
+                new SkillDefinition("Đại Hỗn Mang", "Quét hàng giữa & sau địch (210% Công), Giải 1 Buff và Phá Giáp 2 lượt.",
+                        SkillTargetType.MID_AND_BACK, 2.10, 0.0, StatusEffectType.DEF_DOWN, 0.70, 2, 0.25, false, 0.0, 0.0, 2, 4, false, true).withHitCount(3),
+                "Lõi Hỗn Mang", "Đột phá Bậc 2 mở: +14% Công, +8% Bạo kích.",
+                0.0, 0.14, 0.0, 0, 0.08,
+                CombatPassiveType.BONUS_VS_DEBUFFED, "Không Theo Luật", "Đột phá Bậc 2 mở: +25% sát thương lên mục tiêu đang chịu hiệu ứng bất lợi.", 0.25,
+                "cha_kaos", "#c2410c", "#fb923c"
+        ));
     }
 
     private void register(HeroTemplate template) {
@@ -357,8 +374,9 @@ public class GameCatalog {
         return Collections.unmodifiableCollection(heroes.values());
     }
 
+    /** Bể tướng thường (Triệu hồi, rương chọn 5★): chỉ 5 hệ chính — tướng Hỗn Loạn có nguồn riêng. */
     public List<HeroTemplate> getHeroesByRarity(Rarity rarity) {
-        return heroes.values().stream().filter(h -> h.rarity() == rarity).toList();
+        return heroes.values().stream().filter(h -> h.rarity() == rarity && h.faction().isCore()).toList();
     }
 
     public List<StageDefinition> getAllStages() {

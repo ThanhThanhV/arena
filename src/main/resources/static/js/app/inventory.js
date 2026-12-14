@@ -7,6 +7,7 @@ import { closeItemSelectModal, talentRoman } from './pickers.js';
 import { closeComicUpgradeModal } from './awaken-modals.js';
 import { groupTalentItems, openBagTalentUpgradeModal, openCraftTalentPopup, openEquipmentUpgradeModal, openQuickMergeTalentModal, simulateQuickMergeBag } from './upgrade-modals.js';
 import { renderInventoryModal } from './bag-shop.js';
+import { dockScreen } from './shell.js';
 
 
 async function openInventoryModal(initialTab = null) {
@@ -16,7 +17,7 @@ async function openInventoryModal(initialTab = null) {
     state.selectedInvItemCode = null;
     state.inventoryData = await GameApi.getInventory();
     renderInventoryModal();
-    document.getElementById('inventoryModal').style.display = 'flex';
+    dockScreen('bag'); // Epic 11 / BL-53: Túi là màn có thanh trên + thanh dưới như bản gốc
 }
 
 function renderInventoryEquipmentTab(body, resetScroll = false) {

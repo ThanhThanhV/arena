@@ -5,7 +5,9 @@ import { GameApi } from '../api.js?v=hvbv125';
 import { mountHeroDetailIdleCanvas } from '../idle-animator.js?v=hvbv123';
 import { renderEquipIcon, renderRelicIcon, renderSigilIcon, renderTalentIcon } from '../item-icons.js?v=hvbv125';
 import { assetLoader, escapeHtml, findHero, fmtCompact, fmtNum, formatEqStats, heroAvatarHtml, openHeroStatsDetailModal, refreshState, showToast, state, withActionLock } from './core.js';
-import { formatStarTierLabel } from './shell.js';
+import { formatStarTierLabel, heroAptitude, rarityStarLabel } from './shell.js';
+import { openSkinPopup } from './skins.js';
+import { isTestMode } from './extras.js';
 import { closeSkillDetailPopup, openSkillDetailPopup, renderHeroSkillsListHtml, renderHeroStarsHtml, renderMiniHeroStarsHtml, renderSkillQuickStripHtml, renderTierFlamesHtml } from './hero-skills.js';
 import { runAction } from './formation.js';
 import { openAwakenFactionFodderModal, openAwakenPartnerPickerModal, openAwakenSelfModal, openComicConfirmModal } from './awaken-modals.js';
@@ -120,7 +122,7 @@ function buildHeroStageVisualHtml(heroLike, viewMode) {
         `;
     }
     if (artImg) {
-        return `<img class="hv-stage-splash" src="${artImg.src}" alt="${escapeHtml(heroLike.name)}">`;
+        return `<img class="hv-stage-splash" src="${artImg.src}" alt="${escapeHtml(heroLike.name)}"${heroLike.skinFilter ? ` style="filter:${escapeHtml(heroLike.skinFilter)}"` : ''}>`;
     }
     return `
         <div class="hv-stage-fallback" style="background:linear-gradient(145deg, ${heroLike.primaryColor || fc}, #0b183a);">
@@ -175,9 +177,9 @@ function renderCodexModal(c) {
 
             <!-- TOP HEADER: Crest | Slanted Gold Name Ribbon + Stars | Top-Right Round Icons -->
             <div class="hv-ref-header">
-                <div class="hv-grand-crest rarity-${c.rarity}">
+                <div class="hv-grand-crest rarity-${c.rarity}" title="Độ hiếm ${rarityStarLabel(c.rarity)}">
                     <span class="hv-crest-wings">⚜</span>
-                    <strong>${c.rarity}</strong>
+                    <strong>${rarityStarLabel(c.rarity)}</strong>
                 </div>
 
                 <div class="hv-name-banner-wrap">
@@ -217,9 +219,11 @@ function renderCodexModal(c) {
                     <span class="hv-role-badge" style="color:${fc};">${c.roleIcon}</span>
                     <span>${escapeHtml(c.roleName)} (${escapeHtml(c.factionName)})</span>
                 </div>
+                <div class="hv-qual-line"><span>Tư chất: <strong class="hv-apt-num">${heroAptitude(c.rarity)}</strong></span></div>
                 <div class="hv-qual-line">
                     <span>💎 Đồ Giám: <strong>+${c.rewardGems}</strong></span>
                     <span class="hv-cap-tag">${c.owned ? 'Đã sở hữu' : 'Chưa có'}</span>
+                    ${!c.owned && isTestMode() ? '<button type="button" class="hv-cap-tag hv-dev-grant" id="btnDevGrantHero" title="Chỉ có ở chế độ thử nghiệm">🧪 Nhận thử</button>' : ''}
                 </div>
                 <div class="hv-lv-line">
                     <span>Cấp: <strong>${statMode === 'base' ? '1/30' : '500/500'}</strong></span>
@@ -335,6 +339,16 @@ function renderCodexModal(c) {
     if (toggleBtn) toggleBtn.onclick = doToggleStage;
     const formBadge = document.getElementById('btnFormBadgeToggle');
     if (formBadge) formBadge.onclick = doToggleStage;
+    const devGrant = document.getElementById('btnDevGrantHero');
+    if (devGrant) devGrant.onclick = () => withActionLock(async () => {
+        try {
+            await GameApi.devGrantHero(c.templateCode);
+            showToast(`Đã nhận thử ${c.name} (test-mode).`);
+            await refreshState();
+            const fresh = (state.data?.codex || []).find(x => x.templateCode === c.templateCode);
+            renderCodexModal(fresh || c);
+        } catch (e) { showToast(e.message, true); }
+    });
 
     if (canCycle) {
         document.getElementById('btnPrevHero').onclick = () => {
@@ -860,9 +874,9 @@ function renderHeroModal(h) {
 
             <!-- TOP HEADER: Grand Crest | Slanted Gold Name Ribbon + Stars | Top-Right Round Icons -->
             <div class="hv-ref-header">
-                <div class="hv-grand-crest rarity-${h.rarity}">
+                <div class="hv-grand-crest rarity-${h.rarity}" title="Độ hiếm ${rarityStarLabel(h.rarity)}">
                     <span class="hv-crest-wings">⚜</span>
-                    <strong>${h.rarity}</strong>
+                    <strong>${rarityStarLabel(h.rarity)}</strong>
                 </div>
 
                 <div class="hv-name-banner-wrap">
@@ -882,6 +896,10 @@ function renderHeroModal(h) {
                     <button type="button" class="hv-round-ico-btn" id="btnToggleStageView" title="Đổi Tranh / Mô hình Chibi">
                         <span>${stageView === 'sprite' ? '🎨' : '🧍'}</span>
                         <small>${stageView === 'sprite' ? 'Tranh' : 'Chibi'}</small>
+                    </button>
+                    <button type="button" class="hv-round-ico-btn" id="btnHeroSkin" title="Skin${h.skinName ? ': ' + escapeHtml(h.skinName) : ''}">
+                        <span>👗</span>
+                        <small>Skin</small>
                     </button>
                     <button type="button" class="hv-round-ico-btn" id="btnTopSplitToShards" ${h.canSplitToShards ? '' : 'disabled'}
                         title="${escapeHtml(h.canSplitToShards ? 'Tách bản thể Lv.1 này thành +50 Mảnh cho bản chính' : (h.splitBlockReason || 'Chỉ tách được tướng Lv.1, không đeo đồ/Thiên Phú, không ra trận'))}">
@@ -914,6 +932,7 @@ function renderHeroModal(h) {
                     <span class="hv-role-badge" style="color:${fc};">${h.roleIcon}</span>
                     <span>${escapeHtml(h.roleName)} (${escapeHtml(h.factionName)})</span>
                 </div>
+                <div class="hv-qual-line"><span>Tư chất: <strong class="hv-apt-num">${heroAptitude(h.rarity)}</strong></span></div>
                 <div class="hv-qual-line">
                     <span>🧩 Mảnh: <strong>${h.shards}/${h.starUpShardCost}</strong></span>
                 </div>
@@ -1077,6 +1096,8 @@ function renderHeroModal(h) {
     if (toggleBtn) toggleBtn.onclick = doToggleStage;
     const formBadge = document.getElementById('btnFormBadgeToggle');
     if (formBadge) formBadge.onclick = doToggleStage;
+    const skinBtn = document.getElementById('btnHeroSkin');
+    if (skinBtn) skinBtn.onclick = () => openSkinPopup(h, () => { const fresh = findHero(h.id); if (fresh) renderHeroModal(fresh); });
 
     const btnQuickEquip = document.getElementById('btnGearQuickEquip');
     if (btnQuickEquip) {

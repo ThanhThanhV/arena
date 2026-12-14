@@ -917,37 +917,72 @@ public class StatCalculatorService {
         return new InvestmentRefund(gold, exp, stones);
     }
 
+    // Hào Quang Hệ theo bản gốc Học Viện Bá Vương: mỗi hệ có từ đủ số tướng sẽ cộng buff cho CẢ ĐỘI, các hệ cộng dồn.
+    //  - Khoa Học / Ma Pháp / Chiến Đấu: tính từ 2 tướng. (HP%, Công%) theo số tướng 2..5.
+    //  - Ác Ma / Thần Minh: tính từ 1 tướng. Bản gốc chỉ công bố mốc 1 (HP+6%, Công+4%) và 5 (HP+30%, Công+20%);
+    //    mốc 2..4 nội suy tuyến tính (+6% HP, +4% Công mỗi tướng) — chỉnh lại khi có số liệu chính xác.
+    //  - Hòa Hợp: đủ 5 hệ khác nhau → HP+17%, Công+12%, và buff Ác Ma/Thần Minh không kích hoạt.
+    //  - Bản gốc còn cộng +3% một chỉ số riêng khi đủ 5 tướng cùng hệ. Bản demo (tự đặt): Khoa Học → Tốc, Ma Pháp / Ác Ma → Công,
+    //    Chiến Đấu / Thần Minh → HP, Hỗn Loạn → Tốc. Chỉnh lại khi có số liệu bản gốc.
+    //  - Hỗn Loạn (hệ 6, ngoài vòng khắc chế): buff riêng 2..5 tướng; mốc 5 = HP+35%, Công+25% theo bản gốc, mốc 2..4 tự đặt.
+    //    Không tính vào Hòa Hợp (Hòa Hợp = đủ 5 hệ chính).
+    private static final double[][] TRIAD_AURA = { {0, 0}, {0, 0}, {0.07, 0.05}, {0.11, 0.08}, {0.16, 0.12}, {0.22, 0.16} };
+    private static final double[][] DUAL_AURA = { {0, 0}, {0.06, 0.04}, {0.12, 0.08}, {0.18, 0.12}, {0.24, 0.16}, {0.30, 0.20} };
+    private static final double HARMONY_HP = 0.17;
+    private static final double HARMONY_ATK = 0.12;
+    private static final double[][] CHAOS_AURA = { {0, 0}, {0, 0}, {0.08, 0.06}, {0.14, 0.10}, {0.22, 0.16}, {0.35, 0.25} };
+    private static final double FULL_FACTION_BONUS = 0.03;
+
     public FactionAuraDto computeFactionAura(Collection<Faction> factions) {
         if (factions == null || factions.isEmpty()) {
             return new FactionAuraDto("Chưa kích hoạt", "Xếp tướng vào đội hình để kích hoạt Hào Quang hệ.", 0.0, 0.0, 0.0);
         }
         Map<Faction, Integer> counts = new EnumMap<>(Faction.class);
         for (Faction f : factions) {
-            counts.merge(f, 1, Integer::sum);
+            if (f != null) {
+                counts.merge(f, 1, Integer::sum);
+            }
         }
-        if (counts.size() >= 5) {
-            return new FactionAuraDto("Ngũ Hệ Hợp Nhất", "5 hệ khác nhau: +15% Công, +15% HP, +8% Tốc", 0.15, 0.15, 0.08);
+        long coreDistinct = counts.keySet().stream().filter(Faction::isCore).count();
+        if (coreDistinct >= 5) {
+            return new FactionAuraDto("Hòa Hợp", "Đủ 5 hệ: HP +" + pct(HARMONY_HP) + ", Công +" + pct(HARMONY_ATK)
+                    + " (không kích hoạt buff Ác Ma / Thần Minh)", HARMONY_ATK, HARMONY_HP, 0.0);
         }
-        List<Integer> sorted = counts.values().stream().sorted((a, b) -> Integer.compare(b, a)).toList();
-        int maxCount = sorted.get(0);
-        int secondCount = sorted.size() > 1 ? sorted.get(1) : 0;
+        double hp = 0.0;
+        double atk = 0.0;
+        double spd = 0.0;
+        List<String> parts = new ArrayList<>();
+        for (Map.Entry<Faction, Integer> e : counts.entrySet()) {
+            Faction f = e.getKey();
+            int n = Math.min(5, e.getValue());
+            boolean dual = f == Faction.DEMON || f == Faction.DIVINE;
+            double[] tier = f == Faction.CHAOS ? CHAOS_AURA[n] : dual ? DUAL_AURA[n] : TRIAD_AURA[n];
+            if (tier[0] <= 0.0 && tier[1] <= 0.0) {
+                continue;
+            }
+            hp += tier[0];
+            atk += tier[1];
+            String extra = "";
+            if (n >= 5) {
+                switch (f) {
+                    case SCIENCE, CHAOS -> { spd += FULL_FACTION_BONUS; extra = ", Tốc +3%"; }
+                    case MAGIC, DEMON -> { atk += FULL_FACTION_BONUS; extra = ", Công thêm +3%"; }
+                    case COMBAT, DIVINE -> { hp += FULL_FACTION_BONUS; extra = ", HP thêm +3%"; }
+                }
+            }
+            parts.add(f.getDisplayName() + " ×" + n + ": HP +" + pct(tier[0]) + ", Công +" + pct(tier[1]) + extra);
+        }
+        if (parts.isEmpty()) {
+            return new FactionAuraDto("Đội Hình Tự Do", "Cần ≥2 tướng cùng hệ (Khoa Học/Ma Pháp/Chiến Đấu), 1 tướng Ác Ma/Thần Minh, hoặc đủ 5 hệ.", 0.0, 0.0, 0.0);
+        }
+        String name = parts.size() == 1 ? "Sức Mạnh " + parts.get(0).substring(0, parts.get(0).indexOf(" ×")) : "Hào Quang " + parts.size() + " Hệ";
+        String desc = "Tổng: HP +" + pct(hp) + ", Công +" + pct(atk) + (spd > 0 ? ", Tốc +" + pct(spd) : "")
+                + " (" + String.join(" · ", parts) + ")";
+        return new FactionAuraDto(name, desc, atk, hp, spd);
+    }
 
-        if (maxCount >= 5) {
-            return new FactionAuraDto("Thuần Hệ Tối Thượng", "5 tướng cùng hệ: +20% Công, +20% HP", 0.20, 0.20, 0.0);
-        }
-        if (maxCount >= 4) {
-            return new FactionAuraDto("Cộng Hưởng Hệ (" + maxCount + ")", maxCount + " tướng cùng hệ: +12% Công, +12% HP", 0.12, 0.12, 0.0);
-        }
-        if (maxCount == 3 && secondCount >= 2) {
-            return new FactionAuraDto("Song Hệ Liên Kết (3+2)", "3+2 cùng hệ: +12% Công, +10% HP", 0.12, 0.10, 0.0);
-        }
-        if (maxCount == 3) {
-            return new FactionAuraDto("Tam Hệ Tương Trợ", "3 tướng cùng hệ: +8% Công, +8% HP", 0.08, 0.08, 0.0);
-        }
-        if (maxCount == 2 && secondCount >= 2) {
-            return new FactionAuraDto("Song Đôi Cân Bằng", "2 cặp cùng hệ: +5% Công, +5% HP", 0.05, 0.05, 0.0);
-        }
-        return new FactionAuraDto("Đội Hình Tự Do", "Cần ≥3 tướng cùng hệ hoặc 5 hệ khác nhau để kích hoạt Aura.", 0.0, 0.0, 0.0);
+    private static String pct(double v) {
+        return Math.round(v * 100) + "%";
     }
 
     public HeroStatsDto applyFormationAndAura(HeroStatsDto base, int gridCell, FormationPattern pattern, FactionAuraDto aura) {

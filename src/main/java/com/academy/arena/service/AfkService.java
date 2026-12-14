@@ -17,7 +17,13 @@ import java.time.LocalDate;
 public class AfkService {
 
     public static final long MAX_AFK_SECONDS = 12L * 3600L;
-    public static final int MAX_DAILY_QUICK_BATTLES = 3;
+    /** Tốc chiến theo bản gốc: 1 lần miễn phí + mua thêm 3 lần bằng Kim Cương mỗi ngày (VIP được thêm lượt). */
+    public static final int MAX_DAILY_QUICK_BATTLES = 4;
+    /** Giá Kim Cương theo lượt đã dùng trong ngày (0 = miễn phí); lượt VIP vượt quá bảng dùng giá cuối. */
+    public static final long[] QUICK_BATTLE_GEM_COSTS = {0L, 50L, 80L, 120L};
+    /** Rơi thêm khi treo máy: 1 Vé Triệu Hồi Thường / 120 phút, 1 Điểm Tình Bạn / 30 phút. */
+    public static final int MINUTES_PER_NORMAL_TICKET = 120;
+    public static final int MINUTES_PER_FRIENDSHIP_POINT = 30;
 
     private final PlayerBootstrapService bootstrapService;
     private final PlayerProfileRepository playerRepo;
@@ -54,6 +60,9 @@ public class AfkService {
         long exp = Math.round(exactExpPerMin * minutes);
         long stones = Math.round(exactStonesPerMin * minutes);
 
+        int usedToday = quickBattlesUsedToday(profile);
+        int maxDaily = MAX_DAILY_QUICK_BATTLES + welfareService.getVipPerks(profile.getId()).extraQuickBattles();
+
         return new AfkStatusDto(
                 capped,
                 MAX_AFK_SECONDS,
@@ -63,8 +72,22 @@ public class AfkService {
                 exactGoldPerMin,
                 exactExpPerMin,
                 exactStonesPerMin,
-                stage.stageCode()
+                stage.stageCode(),
+                (int) (capped / 60L / MINUTES_PER_NORMAL_TICKET),
+                (int) (capped / 60L / MINUTES_PER_FRIENDSHIP_POINT),
+                usedToday,
+                maxDaily,
+                usedToday >= maxDaily ? -1L : quickBattleGemCost(usedToday)
         );
+    }
+
+    public static long quickBattleGemCost(int usedToday) {
+        int idx = Math.max(0, Math.min(QUICK_BATTLE_GEM_COSTS.length - 1, usedToday));
+        return QUICK_BATTLE_GEM_COSTS[idx];
+    }
+
+    private static int quickBattlesUsedToday(PlayerProfile profile) {
+        return LocalDate.now().equals(profile.getQuickBattleResetDate()) ? profile.getQuickBattleUsedToday() : 0;
     }
 
     @Transactional
@@ -78,11 +101,14 @@ public class AfkService {
         profile.setGold(profile.getGold() + status.accruedGold());
         profile.setHeroExp(profile.getHeroExp() + status.accruedExp());
         profile.setBreakthroughStones(profile.getBreakthroughStones() + status.accruedStones());
+        profile.setNormalSummonTickets(profile.getNormalSummonTickets() + status.accruedNormalTickets());
+        profile.setFriendshipPoints(profile.getFriendshipPoints() + status.accruedFriendshipPoints());
         profile.setLastAfkClaimAt(Instant.now());
         playerRepo.save(profile);
         questService.recordAfkClaim(profile.getId());
 
-        return new AfkClaimResultDto(status.accruedGold(), status.accruedExp(), status.accruedStones(), false);
+        return new AfkClaimResultDto(status.accruedGold(), status.accruedExp(), status.accruedStones(), false,
+                status.accruedNormalTickets(), status.accruedFriendshipPoints(), 0L);
     }
 
     @Transactional
@@ -96,7 +122,11 @@ public class AfkService {
         WelfareService.VipPerks vip = welfareService.getVipPerks(profile.getId());
         int maxDaily = MAX_DAILY_QUICK_BATTLES + vip.extraQuickBattles();
         if (profile.getQuickBattleUsedToday() >= maxDaily) {
-            throw new IllegalStateException("Bạn đã hết lượt Tác Chiến Nhanh hôm nay (" + maxDaily + "/" + maxDaily + ").");
+            throw new IllegalStateException("Bạn đã hết lượt Tốc Chiến hôm nay (" + maxDaily + "/" + maxDaily + ").");
+        }
+        long gemCost = quickBattleGemCost(profile.getQuickBattleUsedToday());
+        if (profile.getGems() < gemCost) {
+            throw new IllegalStateException("Không đủ Kim Cương để Tốc Chiến (cần " + gemCost + ").");
         }
 
         int effectiveStage = Math.max(1, Math.min(catalog.getAllStages().size(), profile.getHighestClearedStage() + 1));
@@ -111,10 +141,15 @@ public class AfkService {
         profile.setGold(profile.getGold() + gold);
         profile.setHeroExp(profile.getHeroExp() + exp);
         profile.setBreakthroughStones(profile.getBreakthroughStones() + stones);
+        int tickets = 120 / MINUTES_PER_NORMAL_TICKET;
+        int friendship = 120 / MINUTES_PER_FRIENDSHIP_POINT;
+        profile.setNormalSummonTickets(profile.getNormalSummonTickets() + tickets);
+        profile.setFriendshipPoints(profile.getFriendshipPoints() + friendship);
+        profile.setGems(profile.getGems() - gemCost);
         profile.setQuickBattleUsedToday(profile.getQuickBattleUsedToday() + 1);
         playerRepo.save(profile);
         questService.recordAfkClaim(profile.getId());
 
-        return new AfkClaimResultDto(gold, exp, stones, true);
+        return new AfkClaimResultDto(gold, exp, stones, true, tickets, friendship, gemCost);
     }
 }

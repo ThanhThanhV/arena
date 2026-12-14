@@ -79,6 +79,114 @@ public class PlayerProfile {
     @Column(length = 600)
     private String unlockedCodexCodes;
 
+    // Epic 11 / BL-51 — Triệu Hồi theo bản gốc (Thường / Cao cấp / Tình bạn + điểm triệu hồi 1000)
+    @Column(nullable = false, columnDefinition = "int default 0")
+    private int normalSummonTickets;
+
+    @Column(nullable = false, columnDefinition = "int default 0")
+    private int summonPoints;
+
+    @Column(nullable = false, columnDefinition = "int default 0")
+    private int friendshipPoints;
+
+    @Column
+    private LocalDate lastFreeNormalSummon;
+
+    @Column
+    private LocalDate lastFreePremiumSummon;
+
+    // Epic 13 / BL-59 Tầm Bảo, BL-60 Triệu Hồi Hệ, BL-61 Lịch Luyện (lưu trong hồ sơ để dọn Khách tự động)
+    @Column(nullable = false, columnDefinition = "int default 0")
+    private int treasureNormalTickets;
+
+    @Column(nullable = false, columnDefinition = "int default 0")
+    private int treasurePremiumTickets;
+
+    @Column(nullable = false, columnDefinition = "int default 0")
+    private int treasureLuck;
+
+    @Column(length = 40)
+    private String treasureMilestones;
+
+    @Column(length = 400)
+    private String treasureWheel;
+
+    @Column
+    private Instant treasureFreeRefreshAt;
+
+    @Column(length = 800)
+    private String treasureHistory;
+
+    @Column(nullable = false, columnDefinition = "int default 0")
+    private int magicCrystals;
+
+    @Column(nullable = false, columnDefinition = "int default 0")
+    private int transmuteOrders;
+
+    @Column(nullable = false, columnDefinition = "int default 0")
+    private int heroCards;
+
+    @Column(length = 2400)
+    private String bountyBoard;
+
+    @Column
+    private LocalDate bountyDate;
+
+    // Epic 13B / BL-63 — thưởng online, nhiệm vụ chính, hộp thư, tôn hiệu
+    @Column
+    private LocalDate onlineDate;
+
+    @Column(nullable = false, columnDefinition = "int default 0")
+    private int onlineSeconds;
+
+    @Column
+    private Instant onlineLastBeat;
+
+    @Column(length = 40)
+    private String onlineClaimed;
+
+    @Column(nullable = false, columnDefinition = "int default 0")
+    private int mainQuestIndex;
+
+    @Column(length = 200)
+    private String mailClaimed;
+
+    @Column(length = 200)
+    private String mailRead;
+
+    @Column(length = 40)
+    private String titleCode;
+
+    /** Nhóm 3 — số quà tình bạn đã nhận trong ngày friendGiftDate. */
+    private LocalDate friendGiftDate;
+
+    @Column(nullable = false, columnDefinition = "int default 0")
+    private int friendGiftClaims;
+
+    /** Skin đã sở hữu (CSV mã skin). */
+    @Column(length = 400)
+    private String ownedSkins;
+
+    /** Chiến Lệnh (BL-64): mùa hiện tại (ngày bắt đầu), XP, gói Cao cấp, các cấp đã nhận (CSV). */
+    private LocalDate passSeasonStart;
+
+    @Column(nullable = false, columnDefinition = "int default 0")
+    private int passXp;
+
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private boolean passPremium;
+
+    @Column(length = 200)
+    private String passFreeClaimed;
+
+    @Column(length = 200)
+    private String passPremiumClaimed;
+
+    private LocalDate passBattleXpDate;
+
+    @Column(nullable = false, columnDefinition = "int default 0")
+    private int passBattleXpToday;
+
     @Version
     @Column(nullable = false, columnDefinition = "bigint default 0")
     private long version = 0L;
@@ -248,6 +356,239 @@ public class PlayerProfile {
 
     public void setUnlockedCodexCodes(String unlockedCodexCodes) {
         this.unlockedCodexCodes = unlockedCodexCodes;
+    }
+
+    public int getNormalSummonTickets() {
+        return normalSummonTickets;
+    }
+
+    public void setNormalSummonTickets(int normalSummonTickets) {
+        this.normalSummonTickets = normalSummonTickets;
+    }
+
+    public int getSummonPoints() {
+        return summonPoints;
+    }
+
+    public void setSummonPoints(int summonPoints) {
+        this.summonPoints = summonPoints;
+    }
+
+    public int getFriendshipPoints() {
+        return friendshipPoints;
+    }
+
+    public void setFriendshipPoints(int friendshipPoints) {
+        this.friendshipPoints = friendshipPoints;
+    }
+
+    public LocalDate getLastFreeNormalSummon() {
+        return lastFreeNormalSummon;
+    }
+
+    public void setLastFreeNormalSummon(LocalDate lastFreeNormalSummon) {
+        this.lastFreeNormalSummon = lastFreeNormalSummon;
+    }
+
+    public LocalDate getLastFreePremiumSummon() {
+        return lastFreePremiumSummon;
+    }
+
+    public void setLastFreePremiumSummon(LocalDate lastFreePremiumSummon) {
+        this.lastFreePremiumSummon = lastFreePremiumSummon;
+    }
+
+    public int getTreasureNormalTickets() {
+        return treasureNormalTickets;
+    }
+
+    public void setTreasureNormalTickets(int treasureNormalTickets) {
+        this.treasureNormalTickets = treasureNormalTickets;
+    }
+
+    public int getTreasurePremiumTickets() {
+        return treasurePremiumTickets;
+    }
+
+    public void setTreasurePremiumTickets(int treasurePremiumTickets) {
+        this.treasurePremiumTickets = treasurePremiumTickets;
+    }
+
+    public int getTreasureLuck() {
+        return treasureLuck;
+    }
+
+    public void setTreasureLuck(int treasureLuck) {
+        this.treasureLuck = treasureLuck;
+    }
+
+    public String getTreasureMilestones() {
+        return treasureMilestones;
+    }
+
+    public void setTreasureMilestones(String treasureMilestones) {
+        this.treasureMilestones = treasureMilestones;
+    }
+
+    public String getTreasureWheel() {
+        return treasureWheel;
+    }
+
+    public void setTreasureWheel(String treasureWheel) {
+        this.treasureWheel = treasureWheel;
+    }
+
+    public Instant getTreasureFreeRefreshAt() {
+        return treasureFreeRefreshAt;
+    }
+
+    public void setTreasureFreeRefreshAt(Instant treasureFreeRefreshAt) {
+        this.treasureFreeRefreshAt = treasureFreeRefreshAt;
+    }
+
+    public String getTreasureHistory() {
+        return treasureHistory;
+    }
+
+    public void setTreasureHistory(String treasureHistory) {
+        this.treasureHistory = treasureHistory;
+    }
+
+    public int getMagicCrystals() {
+        return magicCrystals;
+    }
+
+    public void setMagicCrystals(int magicCrystals) {
+        this.magicCrystals = magicCrystals;
+    }
+
+    public int getTransmuteOrders() {
+        return transmuteOrders;
+    }
+
+    public void setTransmuteOrders(int transmuteOrders) {
+        this.transmuteOrders = transmuteOrders;
+    }
+
+    public int getHeroCards() {
+        return heroCards;
+    }
+
+    public void setHeroCards(int heroCards) {
+        this.heroCards = heroCards;
+    }
+
+    public String getBountyBoard() {
+        return bountyBoard;
+    }
+
+    public void setBountyBoard(String bountyBoard) {
+        this.bountyBoard = bountyBoard;
+    }
+
+    public LocalDate getBountyDate() {
+        return bountyDate;
+    }
+
+    public void setBountyDate(LocalDate bountyDate) {
+        this.bountyDate = bountyDate;
+    }
+
+    public LocalDate getOnlineDate() {
+        return onlineDate;
+    }
+
+    public void setOnlineDate(LocalDate onlineDate) {
+        this.onlineDate = onlineDate;
+    }
+
+    public int getOnlineSeconds() {
+        return onlineSeconds;
+    }
+
+    public void setOnlineSeconds(int onlineSeconds) {
+        this.onlineSeconds = onlineSeconds;
+    }
+
+    public Instant getOnlineLastBeat() {
+        return onlineLastBeat;
+    }
+
+    public void setOnlineLastBeat(Instant onlineLastBeat) {
+        this.onlineLastBeat = onlineLastBeat;
+    }
+
+    public String getOnlineClaimed() {
+        return onlineClaimed;
+    }
+
+    public void setOnlineClaimed(String onlineClaimed) {
+        this.onlineClaimed = onlineClaimed;
+    }
+
+    public int getMainQuestIndex() {
+        return mainQuestIndex;
+    }
+
+    public void setMainQuestIndex(int mainQuestIndex) {
+        this.mainQuestIndex = mainQuestIndex;
+    }
+
+    public String getMailClaimed() {
+        return mailClaimed;
+    }
+
+    public void setMailClaimed(String mailClaimed) {
+        this.mailClaimed = mailClaimed;
+    }
+
+    public String getMailRead() {
+        return mailRead;
+    }
+
+    public void setMailRead(String mailRead) {
+        this.mailRead = mailRead;
+    }
+
+    public String getOwnedSkins() { return ownedSkins; }
+    public void setOwnedSkins(String v) { this.ownedSkins = v; }
+    public LocalDate getPassSeasonStart() { return passSeasonStart; }
+    public void setPassSeasonStart(LocalDate v) { this.passSeasonStart = v; }
+    public int getPassXp() { return passXp; }
+    public void setPassXp(int v) { this.passXp = v; }
+    public boolean isPassPremium() { return passPremium; }
+    public void setPassPremium(boolean v) { this.passPremium = v; }
+    public String getPassFreeClaimed() { return passFreeClaimed; }
+    public void setPassFreeClaimed(String v) { this.passFreeClaimed = v; }
+    public String getPassPremiumClaimed() { return passPremiumClaimed; }
+    public void setPassPremiumClaimed(String v) { this.passPremiumClaimed = v; }
+    public LocalDate getPassBattleXpDate() { return passBattleXpDate; }
+    public void setPassBattleXpDate(LocalDate v) { this.passBattleXpDate = v; }
+    public int getPassBattleXpToday() { return passBattleXpToday; }
+    public void setPassBattleXpToday(int v) { this.passBattleXpToday = v; }
+
+    public LocalDate getFriendGiftDate() {
+        return friendGiftDate;
+    }
+
+    public void setFriendGiftDate(LocalDate friendGiftDate) {
+        this.friendGiftDate = friendGiftDate;
+    }
+
+    public int getFriendGiftClaims() {
+        return friendGiftClaims;
+    }
+
+    public void setFriendGiftClaims(int friendGiftClaims) {
+        this.friendGiftClaims = friendGiftClaims;
+    }
+
+    public String getTitleCode() {
+        return titleCode;
+    }
+
+    public void setTitleCode(String titleCode) {
+        this.titleCode = titleCode;
     }
 
     public long getVersion() {

@@ -208,6 +208,15 @@ public class CombatTeamBuilderService {
     }
 
     public TeamBuild buildTeamFromSlotHeroIds(PlayerProfile profile, List<Long> slotHeroIds, String emptyError) {
+        return buildFromSlots(profile, slotHeroIds, emptyError, true);
+    }
+
+    /** Nhóm 3: đội thủ Đấu Trường của người chơi khác, đứng phía địch (playerSide=false, id "E_", không Duel Disk). */
+    public TeamBuild buildEnemyTeamFromSlotHeroIds(PlayerProfile profile, List<Long> slotHeroIds, String emptyError) {
+        return buildFromSlots(profile, slotHeroIds, emptyError, false);
+    }
+
+    private TeamBuild buildFromSlots(PlayerProfile profile, List<Long> slotHeroIds, String emptyError, boolean playerSide) {
         Map<Long, HeroInstance> heroMap = heroRepo.findByPlayerIdOrderByIdAsc(profile.getId()).stream()
                 .collect(Collectors.toMap(HeroInstance::getId, h -> h));
         Map<Long, List<EquipmentInstance>> eqByHero = loadEquipmentByHero(profile.getId());
@@ -251,10 +260,10 @@ public class CombatTeamBuilderService {
                     gridCell, profile.getFormationPattern(), aura
             );
             totalPower += effective.combatPower();
-            units.add(new CombatUnit("P_" + gridCell, true, gridCell, d.tpl(), d.hero().getLevel(), d.hero().getTier(),
+            units.add(new CombatUnit((playerSide ? "P_" : "E_") + gridCell, playerSide, gridCell, d.tpl(), d.hero().getLevel(), d.hero().getTier(),
                     statCalc.getSkillLevelForStars(d.hero().getStars()), false, effective, toSkillMap(heroTalents, heroSigils), true));
         }
-        CombatEngineService.DuelDiskCombatSpec duelDiskSpec = duelDiskService.buildCombatSpec(profile, units);
+        CombatEngineService.DuelDiskCombatSpec duelDiskSpec = playerSide ? duelDiskService.buildCombatSpec(profile, units) : null;
         return new TeamBuild(units, aura, artifactSpec, duelDiskSpec, totalPower);
     }
 

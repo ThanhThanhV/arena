@@ -319,6 +319,7 @@ async function refreshState() {
         });
     }
     renderAll();
+    document.dispatchEvent(new CustomEvent('hv:state-refreshed'));
 }
 
 export {

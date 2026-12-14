@@ -96,7 +96,7 @@ function refreshAwakenViews(hero) {
 }
 
 function renderAwakenConsumeTileHtml(item) {
-    const facIcons = { SCIENCE: '⚙️', MAGIC: '✨', COMBAT: '🔥', DEMON: '😈', DIVINE: '☀️' };
+    const facIcons = { SCIENCE: '⚙️', MAGIC: '✨', COMBAT: '🔥', DEMON: '😈', DIVINE: '☀️', CHAOS: '🌀' };
     const img = item.assetKey ? assetLoader.getHeroAvatar(item.assetKey) : null;
     const facColor = item.factionColor || '#38bdf8';
     const facIco = facIcons[item.faction] || item.roleIcon || '✦';

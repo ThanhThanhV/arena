@@ -101,6 +101,7 @@ public class QuestService {
     private final ArenaProfileRepository arenaRepo;
     private final InventoryService inventoryService;
     private final WelfareService welfareService;
+    private final BattlePassService battlePassService;
 
     public QuestService(PlayerBootstrapService bootstrapService,
                         PlayerProfileRepository playerRepo,
@@ -109,7 +110,8 @@ public class QuestService {
                         PveProgressRepository pveRepo,
                         ArenaProfileRepository arenaRepo,
                         InventoryService inventoryService,
-                        WelfareService welfareService) {
+                        WelfareService welfareService,
+                        BattlePassService battlePassService) {
         this.bootstrapService = bootstrapService;
         this.playerRepo = playerRepo;
         this.questRepo = questRepo;
@@ -118,6 +120,7 @@ public class QuestService {
         this.arenaRepo = arenaRepo;
         this.inventoryService = inventoryService;
         this.welfareService = welfareService;
+        this.battlePassService = battlePassService;
     }
 
     @Transactional
@@ -161,6 +164,7 @@ public class QuestService {
             qp.setWeeklyBossBattles(qp.getWeeklyBossBattles() + 1);
         }
         questRepo.save(qp);
+        battlePassService.addBattleXp(playerId); // BL-64 Chiến Lệnh
     }
 
     @Transactional
@@ -283,6 +287,7 @@ public class QuestService {
         if (spec.item() != null) {
             inventoryService.addItem(profile.getId(), spec.item(), 1);
         }
+        battlePassService.addQuestXp(profile.getId(), spec.category()); // BL-64 Chiến Lệnh
 
         int newVip = welfareService.addVipExp(profile.getId(), spec.vipExp());
         return new QuestClaimResultDto(

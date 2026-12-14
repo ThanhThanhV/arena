@@ -6,6 +6,7 @@ import com.academy.arena.domain.enums.RelicSetType;
 import com.academy.arena.domain.enums.RelicSlotType;
 import com.academy.arena.domain.enums.SigilGrade;
 import com.academy.arena.domain.enums.SigilType;
+import com.academy.arena.domain.enums.SummonBanner;
 import com.academy.arena.domain.enums.TalentCategory;
 import com.academy.arena.domain.enums.TalentCode;
 import com.academy.arena.dto.AfkClaimResultDto;
@@ -25,6 +26,7 @@ import com.academy.arena.dto.RelicActionResultDto;
 import com.academy.arena.dto.RelicExploreResultDto;
 import com.academy.arena.dto.SigilActionResultDto;
 import com.academy.arena.dto.SplitToShardsResultDto;
+import com.academy.arena.dto.SummonInfoDto;
 import com.academy.arena.dto.SummonResultDto;
 import com.academy.arena.dto.TalentItemDto;
 import com.academy.arena.dto.TalentMergeResultDto;
@@ -348,8 +350,25 @@ public class GameApiController {
     }
 
     @PostMapping("/summon")
-    public SummonResultDto summon(@RequestParam(defaultValue = "1") int count) {
-        return summonService.summon(count);
+    public SummonResultDto summon(@RequestParam(defaultValue = "1") int count,
+                                  @RequestParam(defaultValue = "PREMIUM") SummonBanner banner) {
+        return summonService.summon(count, banner);
+    }
+
+    @GetMapping("/summon/info")
+    public SummonInfoDto summonInfo() {
+        return summonService.getInfo();
+    }
+
+    @PostMapping("/summon/points/redeem")
+    public SummonResultDto redeemSummonPoints() {
+        return summonService.redeemSummonPoints();
+    }
+
+    /** Epic 12 / BL-54: trận treo máy để màn Ra Trận diễn hoạt liên tục (không thưởng, không đổi tiến độ). */
+    @GetMapping("/campaign/idle-battle")
+    public BattleReportDto idleBattle() {
+        return campaignService.previewIdleBattle();
     }
 
     @PostMapping("/campaign/battle/{stageNumber}")

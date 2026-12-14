@@ -8,48 +8,134 @@ import { refreshNotificationBadges, switchTab } from './shell.js';
 import { openDuelMonsterDetailModal } from './duel-disk.js';
 import { refreshPveOverview, switchPveSubTab } from './pve.js';
 import { openGuildModal, openPvpModal } from './social.js';
+import { showBattleHome, stopIdleScene } from './idle.js';
+import { showVsIntro } from './vs-intro.js';
 
 let battleRenderer = null;
 
+// Epic 11 / BL-51 — 3 banner Triệu Hồi theo bản gốc (Thường / Cao cấp / Tình bạn) + điểm triệu hồi 1000.
+const SUMMON_BANNER_META = {
+    NORMAL: {
+        icon: '🎫', rates: '5★ 0,4% • 4★ 1,5% • 3★ 98,1%',
+        currency: (i) => i.normalTickets, currencyName: 'Vé Triệu Hồi Thường',
+        cost1: (i) => (i.freeNormalAvailable ? 'Miễn phí' : '1'), cost10: () => '10',
+        free: (i) => i.freeNormalAvailable
+    },
+    PREMIUM: {
+        icon: '🎟️', rates: '5★ 10% • 4★ 13% • 3★ 77%',
+        currency: (i) => i.premiumTickets, currencyName: 'Vé Chiêu Mộ',
+        cost1: (i) => (i.freePremiumAvailable ? 'Miễn phí' : (i.premiumTickets >= 1 ? '1' : `${fmtNum(i.premiumGemCostSingle)} 💎`)),
+        cost10: (i) => (i.premiumTickets >= 10 ? '10' : `${fmtNum(i.premiumGemCostTen)} 💎`),
+        free: (i) => i.freePremiumAvailable
+    },
+    FRIENDSHIP: {
+        icon: '💗', rates: '5★ 1% • 4★ 13,5% • 3★ 85,5%',
+        currency: (i) => i.friendshipPoints, currencyName: 'Điểm Tình Bạn',
+        cost1: (i) => String(i.friendshipCostPerPull), cost10: (i) => String(i.friendshipCostPerPull * 10),
+        free: () => false
+    }
+};
+
+let summonInfoLoading = false;
+
+function loadSummonInfo() {
+    if (summonInfoLoading) return;
+    summonInfoLoading = true;
+    GameApi.getSummonInfo()
+        .then((info) => setSummonInfo(info))
+        .catch(() => {})
+        .finally(() => { summonInfoLoading = false; });
+}
+
+function setSummonInfo(info) {
+    if (!info) return;
+    state.summonInfo = info;
+    state.summonInfoAt = Date.now();
+    renderSummon();
+}
+
+function fmtHms(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const h = String(Math.floor(s / 3600)).padStart(2, '0');
+    const m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+    const ss = String(s % 60).padStart(2, '0');
+    return `${h}:${m}:${ss}`;
+}
+
+/** Gọi mỗi giây (shell.updateAfkTick) để chạy đồng hồ "Miễn phí sau". */
+function tickSummonCountdown() {
+    const info = state.summonInfo;
+    const el = document.getElementById('pityText');
+    if (!info || !el) return;
+    const left = info.secondsUntilFreeReset - (Date.now() - (state.summonInfoAt || Date.now())) / 1000;
+    if (left <= 0 && state.activeTab === 'summon') {
+        loadSummonInfo();
+        return;
+    }
+    el.textContent = fmtHms(left);
+}
+
 function renderSummon() {
-    const p = state.data.profile;
-    const pity = Math.max(0, Math.min(30, p.pityCounter || 0));
-    const remain = Math.max(1, 30 - pity);
-    const pct = Math.min(100, Math.round((pity / 30) * 100));
+    const banner = state.summonBanner || 'PREMIUM';
+    const info = state.summonInfo;
+    if (!info || Date.now() - (state.summonInfoAt || 0) > 15000) {
+        loadSummonInfo(); // tải/ làm mới (vé thường & điểm tình bạn thay đổi khi nhận Rương treo máy)
+    }
+    if (!info) return;
+    const meta = SUMMON_BANNER_META[banner] || SUMMON_BANNER_META.PREMIUM;
 
-    const pityTextEl = document.getElementById('pityText');
-    const pityBarEl = document.getElementById('pityBar');
-    const pityRemainEl = document.getElementById('summonPityRemain');
-    const pityRingTextEl = document.getElementById('summonPityRingText');
-    const pityRingEl = document.getElementById('summonPityChestRing');
-    const ticketCounterEl = document.getElementById('summonTicketCounter');
-    const tabDotEl = document.getElementById('badgeSummonTabDot');
+    document.querySelectorAll('#tab-summon .hv-sum-tab').forEach((b) => {
+        b.classList.toggle('active', b.dataset.sumtab === banner);
+    });
+    const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+    const showDot = (id, on) => { const el = document.getElementById(id); if (el) el.style.display = on ? 'block' : 'none'; };
+    showDot('badgeSummonNormalDot', info.freeNormalAvailable || info.normalTickets >= 10);
+    showDot('badgeSummonTabDot', info.freePremiumAvailable || info.premiumTickets >= 10);
+    showDot('badgeSummonFriendDot', info.friendshipPoints >= info.friendshipCostPerPull * 10);
 
-    if (pityTextEl) pityTextEl.textContent = `${pity} / 30`;
-    if (pityBarEl) pityBarEl.style.width = `${pct}%`;
-    if (pityRemainEl) pityRemainEl.textContent = String(remain);
-    if (pityRingTextEl) pityRingTextEl.textContent = `${pity}/30`;
-    if (pityRingEl) {
-        pityRingEl.style.setProperty('--pity-pct', `${pct}%`);
-        pityRingEl.style.cursor = 'pointer';
-        pityRingEl.onclick = () => showToast(`🎁 Bảo hiểm Triệu Hồi: ${pity}/30 lượt — còn ${remain} lượt nữa chắc chắn ra tướng SSR 5★!`);
-    }
-    if (ticketCounterEl) {
-        ticketCounterEl.textContent = fmtCompact(p.summonTickets);
-        ticketCounterEl.title = `Vé Chiêu Mộ: ${fmtNum(p.summonTickets)}`;
-    }
-    if (tabDotEl) tabDotEl.style.display = p.summonTickets >= 10 ? 'block' : 'none';
+    setText('summonRateCaption', meta.rates);
+    const freeCap = document.getElementById('summonFreeCaption');
+    if (freeCap) freeCap.style.visibility = banner === 'FRIENDSHIP' || meta.free(info) ? 'hidden' : 'visible';
+    tickSummonCountdown();
 
-    const s1El = document.getElementById('summon1Cost');
-    if (s1El) {
-        s1El.textContent = p.summonTickets >= 1 ? '1' : '250 💎';
-        s1El.title = `Vé Chiêu Mộ: ${fmtNum(p.summonTickets)}`;
+    // Headline giống bản gốc: Cao cấp hiển thị số lượt còn lại tới 5★ chắc chắn
+    const headline = document.getElementById('summonHeadline');
+    const subline = document.getElementById('summonSubline');
+    if (headline && subline) {
+        if (banner === 'PREMIUM') {
+            const remain = Math.max(1, info.pityThreshold - info.pityCounter);
+            headline.innerHTML = `<span class="hv-sum-gold" id="summonPityRemain">${remain}</span> lần triệu hồi nhận anh hùng <span class="hv-sum-gold">5 sao</span>`;
+            subline.innerHTML = 'Triệu hồi <strong>x10</strong> đảm bảo ít nhất <strong>1 anh hùng 5★</strong>';
+        } else if (banner === 'NORMAL') {
+            headline.innerHTML = 'Triệu hồi <span class="hv-sum-gold">thường</span> mỗi ngày';
+            subline.innerHTML = '<strong>1</strong> lượt miễn phí mỗi ngày • Vé rơi từ Rương treo máy';
+        } else {
+            headline.innerHTML = 'Triệu hồi <span class="hv-sum-gold">tình bạn</span>';
+            subline.innerHTML = `Mỗi lượt tốn <strong>${info.friendshipCostPerPull}</strong> Điểm Tình Bạn 💗`;
+        }
     }
-    const s10El = document.getElementById('summon10Cost');
-    if (s10El) {
-        s10El.textContent = p.summonTickets >= 10 ? '10' : '2.200 💎';
-        s10El.title = `Vé Chiêu Mộ: ${fmtNum(p.summonTickets)}`;
-    }
+
+    // Điểm triệu hồi 1000 (biểu tượng 💝 bên phải)
+    const pts = info.summonPoints || 0;
+    const goal = info.summonPointsGoal || 1000;
+    const pct = Math.min(100, Math.round((pts / goal) * 100));
+    setText('summonPityRingText', `${fmtNum(pts)}/${fmtNum(goal)}`);
+    const ring = document.getElementById('summonPityChestRing');
+    if (ring) ring.style.setProperty('--pity-pct', `${pct}%`);
+    const rail = document.getElementById('btnSummonPityInfo');
+    if (rail) rail.classList.toggle('ready', pts >= goal);
+
+    const cur = meta.currency(info) || 0;
+    setText('summonTicketIcon', meta.icon);
+    setText('summonTicketCounter', fmtCompact(cur));
+    const badge = document.getElementById('summonTicketBadge');
+    if (badge) badge.title = `${meta.currencyName}: ${fmtNum(cur)}`;
+
+    const cost1 = meta.cost1(info);
+    setText('summon1Icon', cost1 === 'Miễn phí' ? '🆓' : meta.icon);
+    setText('summon1Cost', cost1);
+    setText('summon10Icon', meta.icon);
+    setText('summon10Cost', meta.cost10(info));
 }
 
 function renderStages() {
@@ -165,6 +251,7 @@ function renderArenaHudFromReport(report, context) {
     renderCorner('arenaEnemyCornerPortrait', eLead);
 
     renderArenaDuelDiskFooter(1, null);
+    return { playerName, playerPower, enemyPower };
 }
 
 function renderArenaDuelDiskFooter(activeRound = 1, castingCode = null) {
@@ -252,6 +339,8 @@ function launchArenaReport(report, context) {
     state.battleContext = context;
 
     document.getElementById('campaignListView').style.display = 'none';
+    document.getElementById('idleView').style.display = 'none';
+    stopIdleScene();
     document.getElementById('arenaView').style.display = 'flex';
     setBattleExpanded(true);
     document.getElementById('arenaPostButtons').style.display = 'none';
@@ -272,7 +361,7 @@ function launchArenaReport(report, context) {
     document.getElementById('arenaRoundBadge').textContent = `1/15`;
     document.getElementById('arenaPlayerAura').textContent = `Phe ta: ${report.playerAura.name}`;
     document.getElementById('arenaEnemyAura').textContent = `Phe địch: ${report.enemyAura.name}`;
-    renderArenaHudFromReport(report, context);
+    const hudInfo = renderArenaHudFromReport(report, context);
     syncBattleSpeedButton();
 
     if (!battleRenderer) {
@@ -314,8 +403,14 @@ function launchArenaReport(report, context) {
         icon: getArtifactBadgeIcon(equippedArt.code)
     } : null;
 
-    battleRenderer.setSpeed(state.speedMultiplier);
-    battleRenderer.playReport(report, { artifact: artifactOpt, duelDisk: state.data?.duelDisk || null });
+    battleRenderer.stop();
+    // Nhóm 2: màn chuẩn bị trận (VS + đội địch trên sân) trước khi phát diễn hoạt.
+    showVsIntro(report, { ...hudInfo, enemyName: stageTitleEl?.textContent || 'Phe địch' }).then(choice => {
+        if (runSeq !== state.battleRunSeq) return;
+        battleRenderer.setSpeed(state.speedMultiplier);
+        battleRenderer.playReport(report, { artifact: artifactOpt, duelDisk: state.data?.duelDisk || null });
+        if (choice === 'skip') battleRenderer.skipToEnd();
+    });
 }
 
 async function runNextStageOrFloor(ctx, report) {
@@ -448,9 +543,8 @@ async function onBattleComplete(report) {
         document.getElementById('btnResultReturnMode').onclick = () => {
             modal.style.display = 'none';
             battleRenderer?.stop();
-            document.getElementById('arenaView').style.display = 'none';
             setBattleExpanded(false);
-            document.getElementById('campaignListView').style.display = 'block';
+            showBattleHome();
             switchTab('lobby');
             if (isArena) openPvpModal().catch(e => showToast(e.message, true));
             else openGuildModal().catch(e => showToast(e.message, true));
@@ -479,6 +573,7 @@ async function onBattleComplete(report) {
 }
 
 export {
+    loadSummonInfo, setSummonInfo, tickSummonCountdown,
     battleRenderer, renderSummon, renderStages, startStageBattle, setBattleExpanded, syncBattleSpeedButton,
     launchArenaReport, runNextStageOrFloor
 };

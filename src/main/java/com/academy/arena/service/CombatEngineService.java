@@ -550,7 +550,8 @@ public class CombatEngineService {
             return;
         }
         if (target.getEffectiveDodge() > 0.0) {
-            double dodgeChance = Math.max(0.0, Math.min(0.35, target.getEffectiveDodge() - (actor.getEffectiveAccuracy() - 1.0)));
+            double counterAcc = actor.getTemplate().faction().counters(target.getTemplate().faction()) ? COUNTER_ACCURACY_BONUS : 0.0;
+            double dodgeChance = Math.max(0.0, Math.min(0.35, target.getEffectiveDodge() - (actor.getEffectiveAccuracy() - 1.0 + counterAcc)));
             if (dodgeChance > 0.0 && rng.nextDouble() < dodgeChance) {
                 events.add(new BattleEventDto(
                         round, BattleEventType.PASSIVE_TRIGGER, target.getUnitId(), target.getUnitId(),
@@ -1073,6 +1074,10 @@ public class CombatEngineService {
         return res;
     }
 
+    /** Khắc hệ theo bản gốc: +25% sát thương và +20% chính xác (giảm tỉ lệ bị né). */
+    static final double COUNTER_DAMAGE_MULT = 1.25;
+    static final double COUNTER_ACCURACY_BONUS = 0.20;
+
     private record DamageResult(long damage, boolean crit, boolean counter) {
     }
 
@@ -1098,9 +1103,9 @@ public class CombatEngineService {
         double mitigation = 1000.0 / (1000.0 + def);
 
         boolean counter = actor.getTemplate().faction().counters(target.getTemplate().faction());
-        double counterMult = counter ? 1.25 : 1.0;
+        double counterMult = counter ? COUNTER_DAMAGE_MULT : 1.0;
         double critChance = Math.max(0.0, actor.getEffectiveCritRate() - target.getEffectiveCritResist())
-                + (counter ? 0.10 : 0.0) + (extraCrit ? 0.15 : 0.0);
+                + (extraCrit ? 0.15 : 0.0);
         boolean crit = rng.nextDouble() < Math.min(0.85, critChance);
         double critMult = crit ? actor.getEffectiveCritDamage() : 1.0;
         double dmgBonusMult = 1.0 + actor.getEffectiveDamageBonus();

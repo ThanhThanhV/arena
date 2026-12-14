@@ -10,6 +10,8 @@ import com.academy.arena.repository.ShopDailyStateRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -22,8 +24,19 @@ import java.util.stream.Collectors;
 @Service
 public class ShopService {
 
-    public static final int FREE_DAILY_REFRESHES = 1;
+    /** Tiệm theo bản gốc: làm mới miễn phí mỗi 1 giờ, tích tối đa 5 lượt; tối đa 100 lượt làm mới/ngày. */
+    public static final int FREE_DAILY_REFRESHES = 5;
+    public static final long FREE_REFRESH_INTERVAL_SECONDS = 3600L;
+    public static final int MAX_DAILY_REFRESHES = 100;
     public static final long PAID_REFRESH_GEMS = 100L;
+
+    /** Tag giảm giá hiển thị trên kệ (so với giá gốc tham chiếu). */
+    private static final Map<String, Integer> DISCOUNTS = Map.ofEntries(
+            Map.entry("SHOP_TICKET_1", 20), Map.entry("SHOP_TICKET_5", 24), Map.entry("SHOP_STONES_100", 30),
+            Map.entry("SHOP_TALENT_ESSENCE", 20), Map.entry("SHOP_EXP_POUCH", 40), Map.entry("SHOP_GEAR_CHEST", 50),
+            Map.entry("SHOP_GOLD_POUCH", 70), Map.entry("SHOP_RED_EQUIP_SET_BOX", 10), Map.entry("SHOP_RED_SIGIL_BOX", 10),
+            Map.entry("SHOP_RED_RELIC_SET_BOX", 10), Map.entry("SHOP_HERO_5STAR_SHARD_BOX", 10),
+            Map.entry("SOUL_TICKET_2", 25), Map.entry("SOUL_STONES_150", 30), Map.entry("SOUL_GEAR_CHEST", 50));
 
     public enum CurrencyType {
         GOLD("Vàng", "🪙"),
@@ -111,7 +124,10 @@ public class ShopService {
                 .map(o -> toDto(o, purchased.contains(o.code())))
                 .toList();
 
-        return new ShopStateDto(daily.getRefreshesUsedToday(), FREE_DAILY_REFRESHES, PAID_REFRESH_GEMS, general, soul);
+        long nextFree = daily.getFreeRefreshTokens() >= FREE_DAILY_REFRESHES || daily.getTokensUpdatedAt() == null ? 0L
+                : Math.max(0L, FREE_REFRESH_INTERVAL_SECONDS - Duration.between(daily.getTokensUpdatedAt(), Instant.now()).getSeconds());
+        return new ShopStateDto(daily.getRefreshesUsedToday(), FREE_DAILY_REFRESHES, PAID_REFRESH_GEMS, general, soul,
+                daily.getFreeRefreshTokens(), nextFree, MAX_DAILY_REFRESHES);
     }
 
     @Transactional
@@ -176,7 +192,15 @@ public class ShopService {
         PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
         ShopDailyState daily = getOrResetState(profile.getId());
 
-        if (daily.getRefreshesUsedToday() >= FREE_DAILY_REFRESHES) {
+        if (daily.getRefreshesUsedToday() >= MAX_DAILY_REFRESHES) {
+            throw new IllegalStateException("Đã đạt tối đa " + MAX_DAILY_REFRESHES + " lượt làm mới hôm nay.");
+        }
+        if (daily.getFreeRefreshTokens() > 0) {
+            if (daily.getFreeRefreshTokens() >= FREE_DAILY_REFRESHES) {
+                daily.setTokensUpdatedAt(Instant.now()); // bắt đầu đếm ngược hồi lượt miễn phí
+            }
+            daily.setFreeRefreshTokens(daily.getFreeRefreshTokens() - 1);
+        } else {
             if (profile.getGems() < PAID_REFRESH_GEMS) {
                 throw new IllegalStateException("Cần " + PAID_REFRESH_GEMS + " Kim Cương để làm mới Cửa Hàng.");
             }
@@ -206,6 +230,17 @@ public class ShopService {
             state.setPurchasedCodes("");
             state = shopRepo.save(state);
         }
+        // Hồi lượt làm mới miễn phí: +1 mỗi giờ, tối đa FREE_DAILY_REFRESHES
+        if (state.getFreeRefreshTokens() < FREE_DAILY_REFRESHES && state.getTokensUpdatedAt() != null) {
+            long hours = Duration.between(state.getTokensUpdatedAt(), Instant.now()).getSeconds() / FREE_REFRESH_INTERVAL_SECONDS;
+            if (hours > 0) {
+                int tokens = (int) Math.min(FREE_DAILY_REFRESHES, state.getFreeRefreshTokens() + hours);
+                state.setFreeRefreshTokens(tokens);
+                state.setTokensUpdatedAt(tokens >= FREE_DAILY_REFRESHES ? null
+                        : state.getTokensUpdatedAt().plusSeconds(hours * FREE_REFRESH_INTERVAL_SECONDS));
+                state = shopRepo.save(state);
+            }
+        }
         return state;
     }
 
@@ -219,7 +254,8 @@ public class ShopService {
     private ShopStateDto.ShopOfferDto toDto(OfferSpec o, boolean purchased) {
         return new ShopStateDto.ShopOfferDto(
                 o.code(), o.name(), o.icon(), o.description(),
-                o.currency().label, o.currency().icon, o.price(), purchased
+                o.currency().label, o.currency().icon, o.price(), purchased,
+                DISCOUNTS.getOrDefault(o.code(), 0), 1
         );
     }
 }

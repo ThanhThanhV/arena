@@ -159,17 +159,33 @@ function renderFormation() {
     const factionNames = {};
     (state.data.factions || []).forEach(f => { factionNames[f.code] = f.displayName; });
     const countsDesc = Object.entries(factionCounts).map(([f, c]) => `${factionNames[f] || f}: ${c}`).join(' • ');
-    const sortedCounts = Object.values(factionCounts).sort((a, b) => b - a);
-    const maxC = sortedCounts[0] || 0;
-    const secC = sortedCounts[1] || 0;
+    // Phải khớp StatCalculatorService.computeFactionAura (Hào Quang Hệ theo bản gốc: các hệ cộng dồn, đủ 5 hệ = Hòa Hợp).
+    const TRIAD_AURA = [[0, 0], [0, 0], [7, 5], [11, 8], [16, 12], [22, 16]];
+    const DUAL_AURA = [[0, 0], [6, 4], [12, 8], [18, 12], [24, 16], [30, 20]];
+    const CHAOS_AURA = [[0, 0], [0, 0], [8, 6], [14, 10], [22, 16], [35, 25]];
+    const FULL_BONUS = { SCIENCE: 'spd', CHAOS: 'spd', MAGIC: 'atk', DEMON: 'atk', COMBAT: 'hp', DIVINE: 'hp' };
+    const coreDistinct = Object.keys(factionCounts).filter(f => f !== 'CHAOS').length;
     let draftAuraShort = 'Đội Hình Tự Do';
     let draftAuraText = 'Đội Hình Tự Do (Chưa kích hoạt)';
-    if (distinctCount >= 5) { draftAuraShort = 'Ngũ Hệ Hợp Nhất'; draftAuraText = 'Ngũ Hệ Hợp Nhất (+15% Công, +15% HP, +8% Tốc)'; }
-    else if (maxC >= 5) { draftAuraShort = 'Thuần Hệ Tối Thượng'; draftAuraText = 'Thuần Hệ Tối Thượng (+20% Công, +20% HP)'; }
-    else if (maxC >= 4) { draftAuraShort = `Cộng Hưởng (${maxC})`; draftAuraText = `Cộng Hưởng Hệ (${maxC}) (+12% Công, +12% HP)`; }
-    else if (maxC === 3 && secC >= 2) { draftAuraShort = 'Song Hệ (3+2)'; draftAuraText = 'Song Hệ Liên Kết (3+2) (+12% Công, +10% HP)'; }
-    else if (maxC === 3) { draftAuraShort = 'Tam Hệ Tương Trợ'; draftAuraText = 'Tam Hệ Tương Trợ (+8% Công, +8% HP)'; }
-    else if (maxC === 2 && secC >= 2) { draftAuraShort = 'Song Đôi Cân Bằng'; draftAuraText = 'Song Đôi Cân Bằng (+5% Công, +5% HP)'; }
+    if (coreDistinct >= 5) {
+        draftAuraShort = 'Hòa Hợp';
+        draftAuraText = 'Hòa Hợp (HP +17%, Công +12%)';
+    } else {
+        let sumHp = 0, sumAtk = 0, sumSpd = 0;
+        const parts = [];
+        for (const [f, c] of Object.entries(factionCounts)) {
+            const n = Math.min(5, c);
+            const [h, a] = f === 'CHAOS' ? CHAOS_AURA[n] : (f === 'DEMON' || f === 'DIVINE') ? DUAL_AURA[n] : TRIAD_AURA[n];
+            if (!h && !a) continue;
+            sumHp += h; sumAtk += a;
+            if (n >= 5) { if (FULL_BONUS[f] === 'spd') sumSpd += 3; else if (FULL_BONUS[f] === 'atk') sumAtk += 3; else sumHp += 3; }
+            parts.push(`${factionNames[f] || f} ×${n}`);
+        }
+        if (parts.length) {
+            draftAuraShort = parts.length === 1 ? `Sức Mạnh ${parts[0].split(' ×')[0]}` : `Hào Quang ${parts.length} Hệ`;
+            draftAuraText = `${parts.join(' + ')} (HP +${sumHp}%, Công +${sumAtk}%${sumSpd ? `, Tốc +${sumSpd}%` : ''})`;
+        }
+    }
 
     const auraShortEl = document.getElementById('formAuraShort');
     if (auraShortEl) auraShortEl.textContent = draftAuraShort;

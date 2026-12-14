@@ -50,14 +50,20 @@ public class CampaignService {
         this.questService = questService;
     }
 
+    /**
+     * Epic 12 / BL-54 — trận "treo máy" để màn Ra Trận diễn hoạt liên tục như bản gốc:
+     * đội hình hiện tại đánh quái của ải treo máy (ải cao nhất đã vượt, tối thiểu ải 1).
+     * Chỉ để xem: KHÔNG trao thưởng, KHÔNG đổi tiến độ, không ghi nhiệm vụ.
+     */
     @Transactional
-    public BattleReportDto battleStage(int stageNumber) {
+    public BattleReportDto previewIdleBattle() {
         PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
-        StageDefinition stage = catalog.getStage(stageNumber);
+        int stageNumber = Math.max(1, Math.min(catalog.getAllStages().size(), profile.getHighestClearedStage()));
+        return simulateStageBattle(profile, catalog.getStage(stageNumber), System.nanoTime());
+    }
 
-        if (stageNumber > profile.getHighestClearedStage() + 1) {
-            throw new IllegalStateException("Bạn cần vượt ải " + (stageNumber - 1) + " trước khi khiêu chiến ải này.");
-        }
+    private BattleReportDto simulateStageBattle(PlayerProfile profile, StageDefinition stage, long seed) {
+        int stageNumber = stage.stageNumber();
 
         CombatTeamBuilderService.TeamBuild playerTeam = teamBuilder.buildActiveFormationTeam(profile);
         CombatEngineService.ArtifactCombatSpec artifactSpec = playerTeam.artifactSpec();
@@ -97,7 +103,6 @@ public class CampaignService {
             ));
         }
 
-        long seed = System.nanoTime() ^ ((long) stageNumber * 31L);
         BattleReportDto sim = combatEngine.simulate(
                 stage.stageNumber(),
                 stage.stageCode(),
@@ -111,6 +116,19 @@ public class CampaignService {
                 artifactSpec,
                 playerTeam.duelDiskSpec()
         );
+        return sim;
+    }
+
+    @Transactional
+    public BattleReportDto battleStage(int stageNumber) {
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        StageDefinition stage = catalog.getStage(stageNumber);
+
+        if (stageNumber > profile.getHighestClearedStage() + 1) {
+            throw new IllegalStateException("Bạn cần vượt ải " + (stageNumber - 1) + " trước khi khiêu chiến ải này.");
+        }
+
+        BattleReportDto sim = simulateStageBattle(profile, stage, System.nanoTime() ^ ((long) stageNumber * 31L));
 
         RewardBundleDto rewards = new RewardBundleDto(0, 0, 0, 0, 0, false, null);
         if (sim.victory()) {

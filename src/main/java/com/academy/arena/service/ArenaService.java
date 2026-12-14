@@ -41,7 +41,16 @@ import java.util.stream.Collectors;
 @Service
 public class ArenaService {
 
-    public static final int DAILY_ATTEMPTS_LIMIT = 5;
+    /** Bản gốc: 3 lượt khiêu chiến miễn phí mỗi ngày, sau đó dùng Vé Khiêu Chiến. */
+    public static final int DAILY_ATTEMPTS_LIMIT = 3;
+    public static final long CHALLENGE_TICKET_GEMS = 50L;
+    /** Bản gốc: được "Bỏ qua chiến đấu" sau 10 lần khiêu chiến. */
+    public static final int SKIP_UNLOCK_BATTLES = 10;
+    private static final int HISTORY_SIZE = 10;
+    /** Rương Mùa Đấu (mùa = 1 tuần, bắt đầu thứ Hai): mốc số trận → thưởng. */
+    private static final int[] SEASON_THRESHOLDS = {10, 20, 35, 50, 70, 90, 120};
+    private static final long[] SEASON_GEMS = {50, 80, 100, 150, 200, 250, 400};
+    private static final long[] SEASON_COINS = {100, 150, 200, 250, 300, 400, 600};
     public static final int INITIAL_RATING = 1000;
     public static final int MIN_RATING = 800;
 
@@ -57,6 +66,15 @@ public class ArenaService {
 
     private record NpcLeaderboardRow(String name, String title, int rating, long power) {
     }
+
+    /** Nhóm 3: đối thủ là đội thủ của người chơi thật trên cùng server. */
+    private record RealOpponent(PlayerProfile profile, ArenaProfile arena, CombatTeamBuilderService.TeamBuild team) {
+    }
+
+    /** Số ô đối thủ (ô 1, 2) có thể thay bằng người chơi thật; ô 0 luôn là NPC dễ. */
+    private static final int REAL_OPPONENT_SLOTS = 2;
+    private static final int REAL_DEFENDER_LOSS = 10;
+    private static final int REAL_DEFENDER_WIN = 5;
 
     private record ArenaOfferSpec(
             String code,
@@ -171,7 +189,23 @@ public class ArenaService {
 
         long referencePower = Math.max(5000L, resolveActiveAttackPower(profile, defensePower));
         List<ArenaOverviewDto.OpponentDto> opponents = new ArrayList<>();
-        for (OpponentTemplate tpl : OPPONENT_TEMPLATES) {
+        List<RealOpponent> reals = pickRealOpponents(profile, arena);
+        for (int displayIdx = 0; displayIdx < OPPONENT_TEMPLATES.size(); displayIdx++) {
+            RealOpponent real = realAt(reals, displayIdx);
+            if (real != null) {
+                List<CombatUnit> ru = real.team().units();
+                opponents.add(new ArenaOverviewDto.OpponentDto(
+                        displayIdx, real.profile().getUsername(), resolveRankTierName(real.arena().getRating()) + " · Người chơi",
+                        real.arena().getRating(), real.team().totalPower(),
+                        ru.stream().map(u -> u.getTemplate().role().getIcon()).toList(),
+                        ru.stream().map(u -> u.getTemplate().name()).toList(),
+                        real.team().aura().name(),
+                        ru.stream().map(u -> u.getTemplate().assetKey()).toList(),
+                        true, real.profile().getId()
+                ));
+                continue;
+            }
+            OpponentTemplate tpl = templateAt(arena, displayIdx);
             List<CombatUnit> units = buildOpponentUnits(tpl, referencePower);
             FactionAuraDto aura = statCalc.computeFactionAura(units.stream().map(u -> u.getTemplate().faction()).toList());
             long oppPower = units.stream()
@@ -180,8 +214,9 @@ public class ArenaService {
             int oppRating = Math.max(MIN_RATING, arena.getRating() + tpl.ratingOffset());
             List<String> icons = units.stream().map(u -> u.getTemplate().role().getIcon()).toList();
             List<String> names = units.stream().map(u -> u.getTemplate().name()).toList();
+            List<String> assetKeys = units.stream().map(u -> u.getTemplate().assetKey()).toList();
             opponents.add(new ArenaOverviewDto.OpponentDto(
-                    tpl.index(), tpl.name(), tpl.title(), oppRating, oppPower, icons, names, aura.name()
+                    displayIdx, tpl.name(), tpl.title(), oppRating, oppPower, icons, names, aura.name(), assetKeys, false, null
             ));
         }
 
@@ -247,7 +282,7 @@ public class ArenaService {
         List<ShopStateDto.ShopOfferDto> offers = ARENA_OFFERS.stream()
                 .map(o -> new ShopStateDto.ShopOfferDto(
                         o.code(), o.name(), o.icon(), o.description(),
-                        "Xu Đấu Trường", "🏆", o.priceCoins(), purchased.contains(o.code())
+                        "Xu Đấu Trường", "🏆", o.priceCoins(), purchased.contains(o.code()), 0, 1
                 ))
                 .toList();
 
@@ -268,7 +303,15 @@ public class ArenaService {
                 defSlots,
                 opponents,
                 leaderboard,
-                offers
+                offers,
+                arena.getChallengeTickets(),
+                CHALLENGE_TICKET_GEMS,
+                arena.getWins() + arena.getLosses() >= SKIP_UNLOCK_BATTLES,
+                parseHistory(arena.getBattleHistory()),
+                arena.getSeasonBattles(),
+                Math.max(0L, java.time.Duration.between(java.time.LocalDateTime.now(),
+                        arena.getSeasonStart().plusWeeks(1).atStartOfDay()).getSeconds()),
+                seasonChests(arena)
         );
     }
 
@@ -319,22 +362,35 @@ public class ArenaService {
         PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
         ArenaProfile arena = getOrCreateArenaProfile(profile.getId());
 
-        if (arena.getDailyAttemptsUsed() >= DAILY_ATTEMPTS_LIMIT) {
-            throw new IllegalStateException("Bạn đã hết lượt khiêu chiến Đấu Trường hôm nay (" + DAILY_ATTEMPTS_LIMIT + "/" + DAILY_ATTEMPTS_LIMIT + ").");
+        boolean useTicket = arena.getDailyAttemptsUsed() >= DAILY_ATTEMPTS_LIMIT;
+        if (useTicket && arena.getChallengeTickets() <= 0) {
+            throw new IllegalStateException("Đã hết " + DAILY_ATTEMPTS_LIMIT + " lượt khiêu chiến miễn phí hôm nay. Hãy mua Vé Khiêu Chiến ("
+                    + CHALLENGE_TICKET_GEMS + "💎).");
         }
 
         CombatTeamBuilderService.TeamBuild atkTeam = teamBuilder.buildActiveFormationTeam(profile);
-        OpponentTemplate tpl = OPPONENT_TEMPLATES.get(opponentIndex);
+        RealOpponent real = realAt(pickRealOpponents(profile, arena), opponentIndex);
+        OpponentTemplate tpl = templateAt(arena, opponentIndex);
         long referencePower = Math.max(5000L, atkTeam.totalPower());
-        List<CombatUnit> enemyUnits = buildOpponentUnits(tpl, referencePower);
-        FactionAuraDto enemyAura = statCalc.computeFactionAura(
-                enemyUnits.stream().map(u -> u.getTemplate().faction()).toList()
-        );
+        List<CombatUnit> enemyUnits;
+        FactionAuraDto enemyAura;
+        String oppName;
+        if (real != null) {
+            enemyUnits = real.team().units();
+            enemyAura = real.team().aura();
+            oppName = real.profile().getUsername();
+        } else {
+            enemyUnits = buildOpponentUnits(tpl, referencePower);
+            enemyAura = statCalc.computeFactionAura(
+                    enemyUnits.stream().map(u -> u.getTemplate().faction()).toList()
+            );
+            oppName = tpl.name();
+        }
 
         BattleReportDto sim = combatEngine.simulate(
                 100 + opponentIndex,
                 "PVP-" + (opponentIndex + 1),
-                "Đấu Trường vs " + tpl.name(),
+                "Đấu Trường vs " + oppName,
                 opponentIndex == 2 ? "celestial_ruins" : "academy_courtyard",
                 atkTeam.units(),
                 enemyUnits,
@@ -345,14 +401,20 @@ public class ArenaService {
                 atkTeam.duelDiskSpec()
         );
 
-        arena.setDailyAttemptsUsed(arena.getDailyAttemptsUsed() + 1);
+        if (useTicket) {
+            arena.setChallengeTickets(arena.getChallengeTickets() - 1);
+        } else {
+            arena.setDailyAttemptsUsed(arena.getDailyAttemptsUsed() + 1);
+        }
+        arena.setSeasonBattles(arena.getSeasonBattles() + 1);
         int oldRating = arena.getRating();
         int delta;
         long coinsGained;
         long goldGain;
         if (sim.victory()) {
-            delta = 25 + (opponentIndex == 2 ? 5 : 0);
-            coinsGained = 50L + opponentIndex * 10L;
+            int difficulty = real != null ? opponentIndex : tpl.index();
+            delta = 25 + (difficulty == 2 ? 5 : 0);
+            coinsGained = 50L + difficulty * 10L;
             goldGain = 1500L;
             arena.setWins(arena.getWins() + 1);
         } else {
@@ -367,7 +429,18 @@ public class ArenaService {
         arena.setRating(newRating);
         arena.setPeakRating(Math.max(arena.getPeakRating(), newRating));
         arena.setArenaCoins(arena.getArenaCoins() + coinsGained);
+        appendHistory(arena, oppName, sim.victory(), actualDelta);
         arenaRepo.save(arena);
+        if (real != null) {
+            // Người phòng thủ cũng bị cộng/trừ điểm và có dòng lịch sử (đánh bất đồng bộ như bản gốc).
+            ArenaProfile def = real.arena();
+            int defOld = def.getRating();
+            int defNew = Math.max(MIN_RATING, defOld + (sim.victory() ? -REAL_DEFENDER_LOSS : REAL_DEFENDER_WIN));
+            def.setRating(defNew);
+            def.setPeakRating(Math.max(def.getPeakRating(), defNew));
+            appendHistory(def, "(Thủ) " + profile.getUsername(), !sim.victory(), defNew - defOld);
+            arenaRepo.save(def);
+        }
 
         profile.setGold(profile.getGold() + goldGain);
         playerRepo.save(profile);
@@ -380,7 +453,7 @@ public class ArenaService {
                 sim.victory(), sim.totalRounds(), sim.playerAura(), sim.enemyAura(),
                 sim.initialUnits(), sim.events(), rewards
         );
-        return new ArenaBattleReportDto(reportWithRewards, tpl.name(), oldRating, newRating, actualDelta, coinsGained);
+        return new ArenaBattleReportDto(reportWithRewards, oppName, oldRating, newRating, actualDelta, coinsGained);
     }
 
     @Transactional
@@ -465,7 +538,163 @@ public class ArenaService {
             arena.setShopPurchasedCodes("");
             arena = arenaRepo.save(arena);
         }
+        // Mùa đấu = 1 tuần (bắt đầu thứ Hai): sang mùa mới thì đếm lại số trận & rương
+        LocalDate monday = today.with(java.time.DayOfWeek.MONDAY);
+        if (!monday.equals(arena.getSeasonStart())) {
+            arena.setSeasonStart(monday);
+            arena.setSeasonBattles(0);
+            arena.setSeasonChestsClaimed("");
+            arena = arenaRepo.save(arena);
+        }
         return arena;
+    }
+
+    /**
+     * Nhóm 3: chọn tối đa {@link #REAL_OPPONENT_SLOTS} người chơi thật có điểm gần nhất (trong 12 người gần nhất),
+     * xoay theo opponentShift (nút Làm mới). Cùng dữ liệu → cùng kết quả, để challengeOpponent khớp danh sách đang hiển thị.
+     */
+    private List<RealOpponent> pickRealOpponents(PlayerProfile me, ArenaProfile mine) {
+        List<ArenaProfile> near = arenaRepo.findAll().stream()
+                .filter(a -> a.getPlayerId() != null && !a.getPlayerId().equals(me.getId()))
+                .sorted(Comparator.comparingInt((ArenaProfile a) -> Math.abs(a.getRating() - mine.getRating()))
+                        .thenComparing(ArenaProfile::getPlayerId))
+                .limit(12)
+                .toList();
+        if (near.isEmpty()) {
+            return List.of();
+        }
+        Map<Long, PlayerProfile> profiles = playerRepo.findAllById(near.stream().map(ArenaProfile::getPlayerId).toList())
+                .stream().collect(Collectors.toMap(PlayerProfile::getId, Function.identity()));
+        List<RealOpponent> valid = new ArrayList<>();
+        for (ArenaProfile a : near) {
+            PlayerProfile p = profiles.get(a.getPlayerId());
+            if (p == null) {
+                continue;
+            }
+            try {
+                List<Long> slots = resolveDefenseSlotHeroIds(p.getId(), a);
+                valid.add(new RealOpponent(p, a, teamBuilder.buildEnemyTeamFromSlotHeroIds(p, slots, "")));
+            } catch (RuntimeException ignored) {
+                // người chơi chưa có đội thủ hợp lệ → bỏ qua
+            }
+        }
+        if (valid.isEmpty()) {
+            return List.of();
+        }
+        int shift = Math.floorMod(mine.getOpponentShift(), valid.size());
+        List<RealOpponent> rotated = new ArrayList<>(valid.size());
+        for (int i = 0; i < valid.size(); i++) {
+            rotated.add(valid.get((i + shift) % valid.size()));
+        }
+        return rotated.subList(0, Math.min(REAL_OPPONENT_SLOTS, rotated.size()));
+    }
+
+    private static RealOpponent realAt(List<RealOpponent> reals, int displayIndex) {
+        int i = displayIndex - 1;
+        return i >= 0 && i < reals.size() ? reals.get(i) : null;
+    }
+
+    private OpponentTemplate templateAt(ArenaProfile arena, int displayIndex) {
+        int n = OPPONENT_TEMPLATES.size();
+        return OPPONENT_TEMPLATES.get(Math.floorMod(displayIndex + arena.getOpponentShift(), n));
+    }
+
+    private static void appendHistory(ArenaProfile arena, String opponentName, boolean victory, int delta) {
+        List<String> entries = new ArrayList<>();
+        entries.add(java.time.Instant.now().getEpochSecond() + "|" + opponentName.replace("|", " ").replace(";", " ")
+                + "|" + (victory ? "W" : "L") + "|" + delta);
+        String old = arena.getBattleHistory();
+        if (old != null && !old.isBlank()) {
+            entries.addAll(Arrays.asList(old.split(";")));
+        }
+        arena.setBattleHistory(String.join(";", entries.subList(0, Math.min(HISTORY_SIZE, entries.size()))));
+    }
+
+    private static List<ArenaOverviewDto.HistoryEntryDto> parseHistory(String raw) {
+        List<ArenaOverviewDto.HistoryEntryDto> out = new ArrayList<>();
+        if (raw == null || raw.isBlank()) {
+            return out;
+        }
+        for (String e : raw.split(";")) {
+            String[] p = e.split("\\|");
+            if (p.length < 4) {
+                continue;
+            }
+            try {
+                out.add(new ArenaOverviewDto.HistoryEntryDto(Long.parseLong(p[0]), p[1], "W".equals(p[2]), Integer.parseInt(p[3])));
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return out;
+    }
+
+    private static Set<String> claimedSeasonChests(ArenaProfile arena) {
+        String raw = arena.getSeasonChestsClaimed();
+        return raw == null || raw.isBlank() ? new HashSet<>() : new HashSet<>(Arrays.asList(raw.split(",")));
+    }
+
+    private static List<ArenaOverviewDto.SeasonChestDto> seasonChests(ArenaProfile arena) {
+        Set<String> claimed = claimedSeasonChests(arena);
+        List<ArenaOverviewDto.SeasonChestDto> out = new ArrayList<>();
+        for (int i = 0; i < SEASON_THRESHOLDS.length; i++) {
+            boolean c = claimed.contains(String.valueOf(i));
+            out.add(new ArenaOverviewDto.SeasonChestDto(i, SEASON_THRESHOLDS[i], SEASON_GEMS[i], SEASON_COINS[i], c,
+                    !c && arena.getSeasonBattles() >= SEASON_THRESHOLDS[i]));
+        }
+        return out;
+    }
+
+    /** "Làm mới" danh sách đối thủ như bản gốc (xoay vòng nhóm đối thủ). */
+    @Transactional
+    public ArenaOverviewDto refreshOpponents() {
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        ArenaProfile arena = getOrCreateArenaProfile(profile.getId());
+        arena.setOpponentShift(arena.getOpponentShift() + 1);
+        arenaRepo.save(arena);
+        return getOverview();
+    }
+
+    /** Mua Vé Khiêu Chiến bằng Kim Cương (nút + cạnh số vé). */
+    @Transactional
+    public ArenaOverviewDto buyChallengeTickets(int count) {
+        if (count < 1 || count > 10) {
+            throw new IllegalArgumentException("Số vé mua mỗi lần từ 1 đến 10.");
+        }
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        long cost = CHALLENGE_TICKET_GEMS * count;
+        if (profile.getGems() < cost) {
+            throw new IllegalStateException("Không đủ Kim Cương (cần " + cost + ").");
+        }
+        ArenaProfile arena = getOrCreateArenaProfile(profile.getId());
+        profile.setGems(profile.getGems() - cost);
+        playerRepo.save(profile);
+        arena.setChallengeTickets(arena.getChallengeTickets() + count);
+        arenaRepo.save(arena);
+        return getOverview();
+    }
+
+    /** Nhận Rương Mùa Đấu khi đủ số trận trong mùa. */
+    @Transactional
+    public ArenaOverviewDto claimSeasonChest(int index) {
+        if (index < 0 || index >= SEASON_THRESHOLDS.length) {
+            throw new IllegalArgumentException("Rương mùa đấu không hợp lệ.");
+        }
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        ArenaProfile arena = getOrCreateArenaProfile(profile.getId());
+        Set<String> claimed = claimedSeasonChests(arena);
+        if (claimed.contains(String.valueOf(index))) {
+            throw new IllegalStateException("Bạn đã nhận rương này trong mùa đấu hiện tại.");
+        }
+        if (arena.getSeasonBattles() < SEASON_THRESHOLDS[index]) {
+            throw new IllegalStateException("Cần " + SEASON_THRESHOLDS[index] + " trận trong mùa (hiện có " + arena.getSeasonBattles() + ").");
+        }
+        claimed.add(String.valueOf(index));
+        arena.setSeasonChestsClaimed(String.join(",", claimed));
+        arena.setArenaCoins(arena.getArenaCoins() + SEASON_COINS[index]);
+        arenaRepo.save(arena);
+        profile.setGems(profile.getGems() + SEASON_GEMS[index]);
+        playerRepo.save(profile);
+        return getOverview();
     }
 
     private List<Long> resolveDefenseSlotHeroIds(Long playerId, ArenaProfile arena) {

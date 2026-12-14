@@ -8,14 +8,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700;800;900&display=swap" rel="stylesheet">
     <!-- CSS được tách theo màn hình; giữ đúng thứ tự (file sau ghi đè file trước) -->
-    <link rel="stylesheet" th:href="@{/css/game-01-base.css?v=hvbv128}">
-    <link rel="stylesheet" th:href="@{/css/game-02-theme-hero-detail.css?v=hvbv128}">
-    <link rel="stylesheet" th:href="@{/css/game-03-sigil-heroes-bag.css?v=hvbv128}">
-    <link rel="stylesheet" th:href="@{/css/game-04-hud-city-formation-shop.css?v=hvbv128}">
-    <link rel="stylesheet" th:href="@{/css/game-05-battle-skill-summon.css?v=hvbv128}">
-    <link rel="stylesheet" th:href="@{/css/game-06-talent-comic.css?v=hvbv128}">
-    <link rel="stylesheet" th:href="@{/css/game-07-design-system-awaken.css?v=hvbv128}">
-    <link rel="stylesheet" th:href="@{/css/game-08-relic-duel-pickers.css?v=hvbv128}">
+    <link rel="stylesheet" th:href="@{/css/game-01-base.css?v=hvbv132}">
+    <link rel="stylesheet" th:href="@{/css/game-02-theme-hero-detail.css?v=hvbv132}">
+    <link rel="stylesheet" th:href="@{/css/game-03-sigil-heroes-bag.css?v=hvbv132}">
+    <link rel="stylesheet" th:href="@{/css/game-04-hud-city-formation-shop.css?v=hvbv132}">
+    <link rel="stylesheet" th:href="@{/css/game-05-battle-skill-summon.css?v=hvbv132}">
+    <link rel="stylesheet" th:href="@{/css/game-06-talent-comic.css?v=hvbv132}">
+    <link rel="stylesheet" th:href="@{/css/game-07-design-system-awaken.css?v=hvbv132}">
+    <link rel="stylesheet" th:href="@{/css/game-08-relic-duel-pickers.css?v=hvbv132}">
 </head>
 <body>
 <div class="ambient-bg"></div>
@@ -134,6 +134,14 @@
                         <span>Triệu Hồi</span>
                     </button>
 
+                    <!-- Epic 13: công trình theo bản gốc -->
+                    <button type="button" class="hv-signboard sign-treasure" id="btnOpenTreasure" title="Tầm Bảo — vòng quay may mắn">
+                        <span>Tầm Bảo</span>
+                    </button>
+                    <button type="button" class="hv-signboard sign-fsummon" id="btnOpenFactionSummon" title="Triệu Hồi Hệ, Chuyển đổi, Tiệm hệ">
+                        <span>Triệu Hồi Hệ</span>
+                    </button>
+
                     <!-- Compact Lead Hero Companion Badge -->
                     <div class="hv-city-companion" id="lobbyShowcaseHero"></div>
                 </div>
@@ -167,14 +175,19 @@
                         <button type="button" class="hv-circle-shortcut" data-open-pvp-rank="true" title="Bảng Xếp Hạng Đấu Trường">
                             <span>📊</span><small>Hạng</small>
                         </button>
-                        <button type="button" class="hv-circle-shortcut" data-open-welfare="true" title="Quà 7 Ngày & Giftcode">
-                            <span>✉️</span><small>Quà</small>
+                        <!-- Epic 13B: bản gốc có Thư · Bạn · Video · Ngày — dự án: Thư (hộp thư) + Online (thưởng online) -->
+                        <button type="button" class="hv-circle-shortcut" id="btnOpenMail" title="Hộp thư">
+                            <span class="notif-dot" id="badgeMail" style="display:none;"></span>
+                            <span>✉️</span><small>Thư</small>
                         </button>
-                        <button type="button" class="hv-circle-shortcut" data-nav="formation" title="Hào Quang & Đội Hình">
-                            <span>👥</span><small>Đội</small>
+                        <button type="button" class="hv-circle-shortcut" id="btnOpenOnline" title="Thưởng online">
+                            <span class="notif-dot" id="badgeOnline" style="display:none;"></span>
+                            <span>⏰</span><small id="onlineMiniLabel">Online</small>
                         </button>
-                        <button type="button" class="hv-circle-shortcut" data-open-codex="true" title="Thư Viện Anh Hùng">
-                            <span>📚</span><small>Thư Viện</small>
+                        <!-- Nhóm 3: "Bạn" như bản gốc (Thư Viện vẫn mở từ icon Sổ Tay) -->
+                        <button type="button" class="hv-circle-shortcut" id="btnOpenFriends" title="Bạn bè & Quà tình bạn">
+                            <span class="notif-dot" id="badgeFriends" style="display:none;"></span>
+                            <span>👥</span><small>Bạn</small>
                         </button>
                         <button type="button" class="hv-circle-shortcut" data-open-quests="true" title="Nhiệm Vụ Ngày">
                             <span>📅</span><small>Ngày</small>
@@ -207,6 +220,7 @@
                         <button class="chip hv-f-orb f-cmb" data-faction="COMBAT" title="Chiến Đấu">🔥</button>
                         <button class="chip hv-f-orb f-dem" data-faction="DEMON" title="Ác Ma">😈</button>
                         <button class="chip hv-f-orb f-div" data-faction="DIVINE" title="Thần Minh">☀️</button>
+                        <button class="chip hv-f-orb f-cha" data-faction="CHAOS" title="Hỗn Loạn">🌀</button>
                     </div>
                     <button class="hv-formation-jump-btn" data-nav="formation" title="Xếp đội hình ra trận">⚔️ Bày trận</button>
                 </div>
@@ -223,7 +237,7 @@
                     </div>
                     <div class="hv-roster-shortcuts">
                         <button type="button" class="hv-slant-btn" data-herotab-jump="codex">📖 Sổ Tay</button>
-                        <button type="button" class="hv-slant-btn gold" data-herotab-jump="artifacts">🔱 Thần Khí</button>
+                        <button type="button" class="hv-slant-btn gold" id="btnHeroRecommend">👥 Đội hình tiến cử</button>
                     </div>
                 </div>
             </div>
@@ -238,6 +252,7 @@
                         <button class="chip hv-f-orb f-cmb" data-faction="COMBAT" title="Chiến Đấu">🔥</button>
                         <button class="chip hv-f-orb f-dem" data-faction="DEMON" title="Ác Ma">😈</button>
                         <button class="chip hv-f-orb f-div" data-faction="DIVINE" title="Thần Minh">☀️</button>
+                        <button class="chip hv-f-orb f-cha" data-faction="CHAOS" title="Hỗn Loạn">🌀</button>
                     </div>
                     <button class="btn btn-gold btn-xs" id="btnClaimAllCodex" style="display:none;white-space:nowrap;">🎁 Nhận</button>
                 </div>
@@ -302,13 +317,13 @@
                 <div class="hv-form-info-pop" id="formInfoPop" style="display:none;">
                     <div class="aura-banner" id="formationAuraBanner" style="margin-bottom:4px;">Hào Quang Hệ</div>
                     <div class="counter-mini-guide">
-                        <span>⚡ Khắc (+25% ST):</span>
-                        <span class="c-badge" style="color:#00d2ff">Khoa Học</span> ›
-                        <span class="c-badge" style="color:#a855f7">Ma Pháp</span> ›
-                        <span class="c-badge" style="color:#f97316">Chiến Đấu</span> ›
-                        <span class="c-badge" style="color:#00d2ff">KH</span>
+                        <span>⚡ Khắc (+25% ST, +20% Chính xác):</span>
+                        <span class="c-badge" style="color:#38bdf8">Khoa Học</span> ›
+                        <span class="c-badge" style="color:#22c55e">Ma Pháp</span> ›
+                        <span class="c-badge" style="color:#ef4444">Chiến Đấu</span> ›
+                        <span class="c-badge" style="color:#38bdf8">KH</span>
                         <span class="sep">|</span>
-                        <span class="c-badge" style="color:#ef4444">Ác Ma</span> ⇄
+                        <span class="c-badge" style="color:#a855f7">Ác Ma</span> ⇄
                         <span class="c-badge" style="color:#facc15">Thần Minh</span>
                     </div>
                 </div>
@@ -346,6 +361,7 @@
                     <button type="button" class="chip hv-f-orb f-cmb" data-faction="COMBAT" title="Chiến Đấu">🔥</button>
                     <button type="button" class="chip hv-f-orb f-dem" data-faction="DEMON" title="Ác Ma">😈</button>
                     <button type="button" class="chip hv-f-orb f-div" data-faction="DIVINE" title="Thần Minh">☀️</button>
+                    <button type="button" class="chip hv-f-orb f-cha" data-faction="CHAOS" title="Hỗn Loạn">🌀</button>
                 </div>
 
                 <div class="hv-form-picker-scroll">
@@ -411,16 +427,22 @@
                 <!-- Top 3-Tab Stepped Summon Banner Selector -->
                 <div class="hv-summon-top-area">
                     <div class="hv-summon-top-captions">
-                        <span>Bảo hiểm SSR: <strong id="pityText">0 / 30</strong></span>
-                        <span>SSR 8% • SR 32% • R 60%</span>
+                        <span id="summonFreeCaption"><strong id="pityText">--:--:--</strong> Miễn phí sau</span>
+                        <span id="summonRateCaption">5★ 10% • 4★ 13% • 3★ 77%</span>
                     </div>
                     <div class="hv-summon-tabs">
-                        <button type="button" class="hv-sum-tab" data-sumtab="standard">Triệu hồi</button>
-                        <button type="button" class="hv-sum-tab active" data-sumtab="premium">
+                        <button type="button" class="hv-sum-tab" data-sumtab="NORMAL">
+                            Triệu hồi
+                            <span class="notif-dot" id="badgeSummonNormalDot" style="display:none;"></span>
+                        </button>
+                        <button type="button" class="hv-sum-tab active" data-sumtab="PREMIUM">
                             Cao cấp
                             <span class="notif-dot" id="badgeSummonTabDot" style="display:none;"></span>
                         </button>
-                        <button type="button" class="hv-sum-tab" data-sumtab="divine">Thần Ma</button>
+                        <button type="button" class="hv-sum-tab" data-sumtab="FRIENDSHIP">
+                            Tình bạn
+                            <span class="notif-dot" id="badgeSummonFriendDot" style="display:none;"></span>
+                        </button>
                     </div>
                 </div>
 
@@ -430,13 +452,13 @@
                 <!-- Right Floating Utility Icons (? / Pity Chest / Đội hình tiến cử) -->
                 <div class="hv-summon-right-rail">
                     <button type="button" class="hv-sum-help-btn" id="btnSummonRateInfo" title="Xem tỷ lệ triệu hồi & luật bảo hiểm">?</button>
-                    <button type="button" class="hv-sum-rail-item" id="btnSummonPityInfo" title="Tiến độ bảo hiểm chắc chắn SSR">
+                    <button type="button" class="hv-sum-rail-item" id="btnSummonPityInfo" title="Điểm triệu hồi: đủ 1000 đổi 1 anh hùng 5★">
                         <span class="hv-sum-chest-ring" id="summonPityChestRing">
-                            <span class="hv-sum-chest-inner">🧰</span>
+                            <span class="hv-sum-chest-inner">💝</span>
                         </span>
-                        <small id="summonPityRingText">0/30</small>
+                        <small id="summonPityRingText">0/1000</small>
                     </button>
-                    <button type="button" class="hv-sum-rail-item" id="btnSummonToCodex" title="Xem Thư Viện & Đội Hình Tiến Cử">
+                    <button type="button" class="hv-sum-rail-item" id="btnSummonToCodex" title="Đội hình tiến cử">
                         <span class="hv-sum-rec-ico">👥</span>
                         <small>Đội hình tiến cử</small>
                     </button>
@@ -452,18 +474,18 @@
                             <span>Bỏ qua</span>
                         </label>
                         <div class="hv-sum-ticket-badge" id="summonTicketBadge" title="Số Vé Chiêu Mộ hiện có">
-                            <span class="hv-sum-ticket-card">🎫</span>
+                            <span class="hv-sum-ticket-card" id="summonTicketIcon">🎫</span>
                             <strong id="summonTicketCounter">0</strong>
                         </div>
                     </div>
 
                     <!-- Center Guaranteed SSR Callout -->
                     <div class="hv-summon-callout">
-                        <div class="hv-sum-headline">
-                            <span class="hv-sum-gold" id="summonPityRemain">30</span> lần triệu hồi nhận anh hùng <span class="hv-sum-gold">SSR</span>
+                        <div class="hv-sum-headline" id="summonHeadline">
+                            <span class="hv-sum-gold" id="summonPityRemain">10</span> lần triệu hồi nhận anh hùng <span class="hv-sum-gold">5 sao</span>
                         </div>
-                        <div class="hv-sum-subline">
-                            Triệu hồi <strong>x10</strong> đảm bảo ít nhất <strong>1 thẻ 5★ (SSR)</strong>
+                        <div class="hv-sum-subline" id="summonSubline">
+                            Triệu hồi ngẫu nhiên <strong>1</strong> hoặc <strong>10</strong> anh hùng <strong>3–5★</strong>
                         </div>
                     </div>
 
@@ -471,7 +493,7 @@
                     <div class="hv-summon-cta-row">
                         <div class="hv-sum-cta-col">
                             <div class="hv-sum-cost-pill">
-                                <span class="hv-sum-ticket-card sm">🎫</span>
+                                <span class="hv-sum-ticket-card sm" id="summon1Icon">🎫</span>
                                 <span id="summon1Cost">1</span>
                             </div>
                             <button type="button" class="hv-hex-gold-btn" id="btnSummon1">
@@ -480,7 +502,7 @@
                         </div>
                         <div class="hv-sum-cta-col">
                             <div class="hv-sum-cost-pill">
-                                <span class="hv-sum-ticket-card sm">🎫</span>
+                                <span class="hv-sum-ticket-card sm" id="summon10Icon">🎫</span>
                                 <span id="summon10Cost">10</span>
                             </div>
                             <button type="button" class="hv-hex-gold-btn" id="btnSummon10">
@@ -507,13 +529,13 @@
                         <div class="modal-card hv-comic-card">
                             <button type="button" class="modal-close hv-comic-x" id="btnCloseSummonRatePop" title="Đóng">✕</button>
                             <div class="hv-comic-inner">
-                                <div class="hv-upg-sec-head" style="margin-bottom:8px;">Tỷ lệ &amp; Luật Bảo Hiểm SSR</div>
+                                <div class="hv-upg-sec-head" style="margin-bottom:8px;">Tỷ lệ &amp; Luật Triệu Hồi</div>
                                 <div class="hv-skp-desc" style="color:#1e293b;font-size:12px;line-height:1.55;">
-                                    • Tỉ lệ SSR (5★): <strong>8%</strong> • SR (4★): <strong>32%</strong> • R (3★): <strong>60%</strong><br>
-                                    • Triệu hồi <strong>x10</strong> luôn đảm bảo nhận ít nhất <strong>1 thẻ tướng 5★ (SSR)</strong>.<br>
-                                    • Bảo hiểm chắc chắn nhận anh hùng SSR sau mỗi <strong>30 lượt</strong> quay đơn.<br>
-                                    • Mỗi lượt quay nhận trực tiếp bản thể anh hùng; có thể Tách bản thể Lv.1 thành Mảnh hoặc dùng làm nguyên liệu Thức Tỉnh.<br>
-                                    • Ưu tiên trừ Vé Chiêu Mộ (1/10 vé); khi hết vé tự dùng Kim Cương (250 / 2.200 💎).
+                                    • <strong>Triệu hồi thường</strong>: 1 lượt miễn phí mỗi ngày, sau đó dùng Vé Triệu Hồi Thường (rơi từ Rương treo máy). 5★ <strong>0,4%</strong> • 4★ <strong>1,5%</strong> • 3★ 98,1%. +1 điểm/lượt.<br>
+                                    • <strong>Cao cấp</strong>: 1 lượt miễn phí mỗi ngày, sau đó Vé Chiêu Mộ hoặc Kim Cương (250 / 2.200 💎). 5★ <strong>10%</strong> • 4★ <strong>13%</strong> • 3★ 77%. Trong <strong>10 lượt</strong> chắc chắn có 5★; x10 luôn có ít nhất 1 thẻ 5★. +20 điểm/lượt.<br>
+                                    • <strong>Tình bạn</strong>: 10 Điểm Tình Bạn/lượt (rơi từ Rương treo máy). 5★ <strong>1%</strong> • 4★ <strong>13,5%</strong> • 3★ 85,5%. +2 điểm/lượt.<br>
+                                    • Đủ <strong>1000 điểm triệu hồi</strong> (biểu tượng 💝) đổi <strong>1 anh hùng 5★</strong> ngẫu nhiên.<br>
+                                    • Lượt miễn phí làm mới lúc 0h mỗi ngày.
                                 </div>
                             </div>
                         </div>
@@ -561,8 +583,40 @@
 
         <!-- TAB 5: CAMPAIGN, PVE MODES & CANVAS ARENA -->
         <section id="tab-battle" class="tab-panel">
-            <!-- PvE Modes & Stage Picker View (Học Viện Bá Vương Unified) -->
-            <div id="campaignListView" class="hv-pve-view">
+            <!-- Epic 12 / BL-54: Màn Ra Trận = cảnh treo máy sống (đúng bản gốc) -->
+            <div id="idleView" class="hv-idle-view" style="display:none;">
+                <div class="hv-idle-stage"><canvas id="idleCanvas"></canvas></div>
+                <div class="hv-idle-top">
+                    <div class="hv-idle-stage-card">
+                        <div class="hv-idle-stage-name" id="idleStageName">Cổng Học Viện - Ải 1-1</div>
+                        <div class="hv-idle-milestone" id="idleMilestone">Vượt 5 ải mở chương mới 0/5</div>
+                        <button type="button" class="hv-main-quest" id="mainQuestPill" style="display:none;"></button>
+                    </div>
+                    <div class="hv-idle-icons">
+                        <button type="button" class="hv-idle-ico pass" id="btnIdlePass" title="Chiến Lệnh"><span class="notif-dot" id="badgePass" style="display:none;"></span><span>🎖️</span><small>Chiến<br>Lệnh</small></button>
+                        <button type="button" class="hv-idle-ico" id="btnIdleQuests" title="Nhiệm vụ ngày"><span>📜</span><small>Nhiệm vụ<br>ngày</small></button>
+                        <button type="button" class="hv-idle-ico map" id="btnIdleMap" title="Bản đồ vượt ải"><span>🗺️</span><small>Bản đồ<br>ải</small></button>
+                        <button type="button" class="hv-idle-ico bounty" id="btnIdleBounty" title="Lịch Luyện"><span>📋</span><small>Lịch<br>Luyện</small></button>
+                    </div>
+                </div>
+                <button type="button" class="hv-idle-pile" id="btnIdlePile" title="Lợi ích treo máy">
+                    <span class="hv-idle-pile-coins">💰</span>
+                    <span class="hv-idle-pile-timer" id="idlePileTimer">00:00:00</span>
+                </button>
+                <div class="hv-idle-bottom">
+                    <button type="button" class="hv-idle-side" id="btnIdleQuick" title="Tốc chiến">
+                        <span class="notif-dot" id="idleQuickDot" style="display:none;"></span>
+                        <span>⏳</span><small>Tốc chiến</small>
+                    </button>
+                    <button type="button" class="hv-hex-gold-btn hv-idle-fight" id="btnIdleFight"><span id="idleFightLabel">Bắt đầu chiến</span></button>
+                    <button type="button" class="hv-idle-side" id="btnIdleFormation" title="Đội hình tiến cử">
+                        <span>👥</span><small>Đội hình<br>tiến cử</small>
+                    </button>
+                </div>
+            </div>
+
+            <!-- PvE Modes & Stage Picker View (Mạo Hiểm + Bản đồ ải) -->
+            <div id="campaignListView" class="hv-pve-view" style="display:none;">
                 <div class="hv-roster-header hv-pve-header">
                     <span class="hv-roster-tri left">◀</span>
                     <div class="pve-subtab-bar hv-roster-subtabs">
@@ -699,9 +753,10 @@
             <span class="hv-sword-diamond"><span class="hv-sword-ico">⚔️</span></span>
             <span class="nav-lbl">Ra Trận</span>
         </button>
-        <button class="nav-btn" data-nav="formation">
-            <span class="hv-dock-ico">🛡️</span>
-            <span class="nav-lbl">Đội Hình</span>
+        <!-- Epic 12 / BL-55: bản gốc đặt "Mạo Hiểm" ở đây; Bày trận nằm trong Anh Hùng / Ra Trận -->
+        <button class="nav-btn" id="btnNavAdventure">
+            <span class="hv-dock-ico">🧭</span>
+            <span class="nav-lbl">Mạo Hiểm</span>
         </button>
         <button class="nav-btn" id="btnNavGuild">
             <span class="hv-dock-ico">🏰</span>
@@ -840,7 +895,7 @@
                     </defs>
                 </svg>
             </button>
-            <span class="hv-shop-bottom-note">Tiệm làm mới miễn phí mỗi ngày • Đủ Xu đổi ngay</span>
+            <span class="hv-shop-bottom-note">Làm mới miễn phí mỗi giờ (tích tối đa 5 lượt)</span>
         </div>
     </div>
 </div>
@@ -858,11 +913,12 @@
                     <button class="btn btn-gold btn-xs" id="btnClaimArenaDaily">🎁 Thưởng Ngày</button>
                 </div>
                 <div class="detail-stats-grid" id="pvpBalanceStrip" style="grid-template-columns:repeat(3,1fr);margin:0 0 8px 0;"></div>
-                <div class="subtab-bar" style="grid-template-columns:repeat(4,1fr);margin-bottom:8px;">
-                    <button class="subtab-btn active" data-pvptab="opponents">⚔️ Chiến</button>
-                    <button class="subtab-btn" data-pvptab="defense">🛡️ Thủ</button>
-                    <button class="subtab-btn" data-pvptab="leaderboard">📊 Hạng</button>
-                    <button class="subtab-btn" data-pvptab="shop">🛒 Shop</button>
+                <div class="subtab-bar" style="grid-template-columns:repeat(5,1fr);margin-bottom:8px;">
+                    <button class="subtab-btn active" data-pvptab="opponents">Khiêu chiến</button>
+                    <button class="subtab-btn" data-pvptab="leaderboard">BXH</button>
+                    <button class="subtab-btn" data-pvptab="defense">Đội hình thủ</button>
+                    <button class="subtab-btn" data-pvptab="history">Lịch sử</button>
+                    <button class="subtab-btn" data-pvptab="shop">Tiệm ĐT</button>
                 </div>
                 <div id="pvpModalBody" class="hv-comic-scroll"></div>
             </div>
@@ -989,6 +1045,6 @@
 <!-- Toast Container -->
 <div class="toast-container" id="toastContainer"></div>
 
-<script type="module" th:src="@{/js/app.js?v=hvbv128}"></script>
+<script type="module" th:src="@{/js/app.js?v=hvbv132}"></script>
 </body>
 </html>

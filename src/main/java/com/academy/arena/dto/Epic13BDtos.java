@@ -1,0 +1,44 @@
+package com.academy.arena.dto;
+
+import java.util.List;
+
+/** DTO cho Epic 13 phần B: thưởng online, nhiệm vụ chính, hộp thư, thẻ thông tin cá nhân, cấu hình client. */
+public final class Epic13BDtos {
+
+    private Epic13BDtos() {
+    }
+
+    public record OnlineTierDto(int index, int minutes, String rewardLabel, boolean claimed, boolean claimable) {
+    }
+
+    public record OnlineRewardDto(int onlineSeconds, List<OnlineTierDto> tiers) {
+    }
+
+    public record MainQuestDto(int index, int total, String title, String description, long progress, long target,
+                               String rewardLabel, boolean claimable, boolean allDone) {
+    }
+
+    public record MailDto(String id, String title, String sender, String body, String attachmentLabel,
+                          boolean read, boolean claimed) {
+    }
+
+    public record MailboxDto(List<MailDto> mails, int unread, int unclaimed) {
+    }
+
+    public record TitleDto(String code, String name, String condition, boolean unlocked) {
+    }
+
+    public record ProfileCardDto(Long id, String username, int level, int vipLevel, String titleCode, String titleName,
+                                 int highestClearedStage, String guildName, List<TitleDto> titles,
+                                 List<HeroShowcaseDto> showcase) {
+    }
+
+    public record HeroShowcaseDto(String name, String assetKey, int level, int stars) {
+    }
+
+    public record ClientConfigDto(boolean testMode, List<UnlockDto> unlocks) {
+    }
+
+    public record UnlockDto(String feature, String name, int level) {
+    }
+}

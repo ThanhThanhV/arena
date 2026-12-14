@@ -57,6 +57,9 @@ public record HeroDto(
         AwakeningPreviewDto awakening,
         boolean canSplitToShards,
         String splitBlockReason,
-        boolean deployedInFormation
+        boolean deployedInFormation,
+        String skinCode,
+        String skinName,
+        String skinFilter
 ) {
 }

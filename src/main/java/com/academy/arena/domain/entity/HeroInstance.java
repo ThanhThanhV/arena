@@ -33,7 +33,19 @@ public class HeroInstance {
     @Column(nullable = false)
     private int shards;
 
+    /** Skin đang mặc (null = mặc định). Xem SkinService. */
+    @Column(length = 40)
+    private String skinCode;
+
     public HeroInstance() {
+    }
+
+    public String getSkinCode() {
+        return skinCode;
+    }
+
+    public void setSkinCode(String skinCode) {
+        this.skinCode = skinCode;
     }
 
     public Long getId() {

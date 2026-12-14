@@ -8,7 +8,8 @@ import { renderDuelDisk } from './duel-disk.js';
 import { closeHeroModal, renderCodexModal, renderHeroModal } from './hero-modal.js';
 import { renderFormation } from './formation.js';
 import { renderAwakenLab } from './awaken-lab.js';
-import { renderStages, renderSummon, setBattleExpanded } from './battle.js';
+import { renderStages, renderSummon, setBattleExpanded, tickSummonCountdown } from './battle.js';
+import { isIdleVisible, renderIdleHud, showBattleHome, stopIdleScene } from './idle.js';
 import { refreshPveOverview } from './pve.js';
 import { openInventoryModal } from './inventory.js';
 import { renderInventoryModal } from './bag-shop.js';
@@ -258,19 +259,101 @@ function updateAfkTick() {
     if (claimBtn) {
         claimBtn.classList.toggle('btn-afk-ready', elapsed >= 300);
     }
+    if (state.activeTab === 'summon') tickSummonCountdown();
+    if (isIdleVisible()) renderIdleHud();
 }
 
+// Epic 11 / BL-53 — Túi & Bang Hội là "màn" như bản gốc: nằm giữa thanh trên và thanh dưới (không che HUD / nav)
+const DOCKED_SCREENS = {
+    bag: { el: 'inventoryModal', nav: 'btnNavBag' },
+    guild: { el: 'guildModal', nav: 'btnNavGuild' },
+    // Epic 12 / BL-56, BL-58: Cửa hàng & Đấu Trường là màn toàn màn hình (giữ HUD + thanh dưới) như bản gốc
+    shop: { el: 'shopModal', nav: null },
+    forge: { el: 'forgeScreen', nav: null }, // Epic 12 / BL-57 — màn Đúc (tạo bởi app/forge.js)
+    // Epic 13: Tầm Bảo, Triệu Hồi Hệ, Lịch Luyện (tạo bởi app/treasure.js, faction-summon.js, bounty.js)
+    treasure: { el: 'treasureScreen', nav: null },
+    fsummon: { el: 'factionSummonScreen', nav: null },
+    bounty: { el: 'bountyScreen', nav: null },
+    pvp: { el: 'pvpModal', nav: null }
+};
+
+function activeDockedScreen() {
+    for (const [key, cfg] of Object.entries(DOCKED_SCREENS)) {
+        const el = document.getElementById(cfg.el);
+        if (el && el.classList.contains('hv-docked-screen') && el.style.display !== 'none') return key;
+    }
+    return null;
+}
+
+function layoutDockedScreen(el) {
+    const shellEl = document.querySelector('.phone-shell');
+    const hud = document.querySelector('.top-bar');
+    const nav = document.querySelector('.bottom-nav');
+    if (!shellEl || !hud || !nav) return;
+    const s = shellEl.getBoundingClientRect();
+    const h = hud.getBoundingClientRect();
+    const n = nav.getBoundingClientRect();
+    const set = (prop, val) => el.style.setProperty(prop, val, 'important');
+    set('top', `${Math.round(h.bottom)}px`);
+    set('left', `${Math.round(s.left)}px`);
+    set('right', 'auto');
+    set('bottom', 'auto');
+    set('width', `${Math.round(s.width)}px`);
+    set('height', `${Math.max(0, Math.round(n.top - h.bottom))}px`);
+}
+
+function dockScreen(key) {
+    const cfg = DOCKED_SCREENS[key];
+    const el = cfg && document.getElementById(cfg.el);
+    if (!el) return;
+    for (const other of Object.keys(DOCKED_SCREENS)) {
+        if (other !== key) undockScreen(other);
+    }
+    el.classList.add('hv-docked-screen');
+    el.style.display = 'flex';
+    layoutDockedScreen(el);
+    syncBottomNavActive();
+}
+
+function undockScreen(key) {
+    const keys = key ? [key] : Object.keys(DOCKED_SCREENS);
+    for (const k of keys) {
+        const el = document.getElementById(DOCKED_SCREENS[k].el);
+        if (!el || !el.classList.contains('hv-docked-screen')) continue;
+        el.style.display = 'none';
+        el.classList.remove('hv-docked-screen');
+        ['top', 'left', 'right', 'bottom', 'width', 'height'].forEach(p => el.style.removeProperty(p));
+    }
+    syncBottomNavActive();
+}
+
+window.addEventListener('resize', () => {
+    const key = activeDockedScreen();
+    if (key) layoutDockedScreen(document.getElementById(DOCKED_SCREENS[key].el));
+});
+
+document.addEventListener('hv:battle-view', () => syncBottomNavActive());
+
 function syncBottomNavActive() {
+    const dockedKey = activeDockedScreen();
+    const docked = dockedKey === 'bag' || dockedKey === 'guild' ? dockedKey : null; // màn không có nút riêng giữ nguyên nút đang sáng
+    // Epic 12 / BL-55: tab Ra Trận (cảnh treo máy / bản đồ ải) và Mạo Hiểm (Tháp, Tháp Hệ, Phó Bản, Boss) dùng chung tab-battle
+    const adventure = state.activeTab === 'battle' && state.battleView === 'list' && state.pveSubTab && state.pveSubTab !== 'campaign';
     document.querySelectorAll('.nav-btn[data-nav]').forEach(b => {
         const isHeroNav = b.dataset.nav === 'heroes';
-        const active = isHeroNav
+        let active = !docked && (isHeroNav
             ? (state.activeTab === 'heroes' && state.heroSubTab !== 'artifacts')
-            : (b.dataset.nav === state.activeTab);
+            : (b.dataset.nav === state.activeTab));
+        if (b.dataset.nav === 'battle' && adventure) active = false;
         b.classList.toggle('active', active);
     });
+    document.getElementById('btnNavAdventure')?.classList.toggle('active', !docked && adventure);
     const navArt = document.getElementById('btnNavArtifacts');
     if (navArt) {
-        navArt.classList.toggle('active', state.activeTab === 'heroes' && state.heroSubTab === 'artifacts');
+        navArt.classList.toggle('active', !docked && state.activeTab === 'heroes' && state.heroSubTab === 'artifacts');
+    }
+    for (const [key, cfg] of Object.entries(DOCKED_SCREENS)) {
+        if (cfg.nav) document.getElementById(cfg.nav)?.classList.toggle('active', docked === key);
     }
 }
 
@@ -299,6 +382,16 @@ function formatStarTierLabel(stars) {
     return `${s}★`;
 }
 
+// Nhóm 2 — bản gốc hiển thị độ hiếm bằng sao (3★/4★/5★) và có dòng "Tư chất" (số tự đặt: 3★=10, 4★=12, 5★=15).
+const RARITY_STARS = { R: 3, SR: 4, SSR: 5 };
+const RARITY_APTITUDE = { R: 10, SR: 12, SSR: 15 };
+function rarityStarLabel(rarity) {
+    return `${RARITY_STARS[rarity] || 3}★`;
+}
+function heroAptitude(rarity) {
+    return RARITY_APTITUDE[rarity] || 10;
+}
+
 function renderTileStarsHtml(stars) {
     const count = Math.max(1, Number(stars || 1));
     if (count <= 5) {
@@ -315,6 +408,7 @@ function renderTileStarsHtml(stars) {
 
 function switchTab(tabName) {
     state.activeTab = tabName;
+    undockScreen();
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
     document.getElementById(`tab-${tabName}`).classList.add('active');
     syncBottomNavActive();
@@ -326,6 +420,7 @@ function switchTab(tabName) {
         viewport.classList.toggle('heroes-fullbleed', tabName === 'heroes');
         viewport.classList.toggle('formation-fullbleed', tabName === 'formation');
         viewport.classList.toggle('summon-fullbleed', tabName === 'summon');
+        viewport.classList.toggle('battle-idle-fullbleed', tabName === 'battle');
         viewport.classList.toggle('awaken-lab-fullbleed', tabName === 'awaken-lab');
     }
     if (tabName === 'awaken-lab') {
@@ -333,8 +428,11 @@ function switchTab(tabName) {
     }
     if (tabName !== 'battle') {
         setBattleExpanded(false);
+        stopIdleScene();
     } else {
-        setBattleExpanded(document.getElementById('arenaView')?.style.display !== 'none');
+        const fighting = document.getElementById('arenaView')?.style.display !== 'none';
+        setBattleExpanded(fighting);
+        if (!fighting) showBattleHome();
     }
     if (tabName === 'battle' && state.pveSubTab !== 'campaign') {
         refreshPveOverview().catch(e => showToast(e.message, true));
@@ -343,5 +441,5 @@ function switchTab(tabName) {
 
 export {
     renderAll, updateNotificationBadges, refreshNotificationBadges, updateAfkTick, switchHeroSubTab,
-    formatStarTierLabel, renderTileStarsHtml, switchTab
+    formatStarTierLabel, renderTileStarsHtml, switchTab, dockScreen, undockScreen, rarityStarLabel, heroAptitude
 };

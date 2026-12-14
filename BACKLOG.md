@@ -1,7 +1,7 @@
 # Product Backlog — Học Viện Chiến Đấu (Academy Arena)
 
 - **Thư mục dự án:** `C:\Users\ADMIN\IdeaProjects\academy-arena`
-- **Tiến độ tổng thể:** `47 / 66` backlog đã hoàn thành (Giai đoạn 0, Giai đoạn 1 - MVP, Epic 6, Epic 7, Epic 8, Epic 9 & `BL-48`)
+- **Tiến độ tổng thể:** `69 / 77` backlog đã hoàn thành (Giai đoạn 0, Giai đoạn 1 - MVP, Epic 6, Epic 7, Epic 8, Epic 9 & `BL-48`)
 - **Cập nhật lần cuối:** 2026-12-12
 - **Quy ước:** Mỗi khi cập nhật code hoặc hoàn thành tính năng mới, cập nhật lại trạng thái `[x]` và tiến độ trong file này. *(Đã hoàn tất rà soát tổng thể Epic 1–9, nâng cấp giao diện theo chuẩn Học Viện Bá Vương và sửa dứt điểm các lỗi tồn đọng.)*
 
@@ -79,24 +79,41 @@
 - [x] `BL-48` Thay bộ ảnh chính thức cho toàn bộ 17 tướng (chân dung + sprite sheet 12 frame), nền sảnh Thành Chính, 3 nền sân đấu và bộ icon UI vào `static/assets/`
 - [ ] `BL-49` Thêm hiệu ứng âm thanh (đánh, tung chiêu, quay gacha, thắng/thua) và nhạc nền.
 
-## Epic 11: Bám sát bản gốc — Đợt 1: sửa cái đã có (chi tiết: `docs/HVBV_GAP_ANALYSIS.md`)
-- [ ] `BL-50` Màu hệ theo bản gốc (Ma Pháp xanh lá, Chiến Đấu đỏ, Ác Ma tím), khắc chế +25% ST **+20% Chính xác**, buff hệ theo số người cùng hệ + Hòa Hợp (C2.3–C2.5)
-- [ ] `BL-51` Triệu Hồi 3 banner thật: Thường / Cao cấp / Tình bạn, lượt miễn phí mỗi ngày + đếm ngược, điểm triệu hồi 1000 đổi 1 tướng 5★ (C2.1, C3.10)
-- [ ] `BL-52` Popup "Lợi ích treo máy" trước khi nhận AFK; Tốc chiến 1 lần miễn phí + mua 3 lần bằng Kim Cương (C2.6, C2.9)
-- [ ] `BL-53` Túi & Bang Hội thành màn có thanh trên + thanh dưới (không phải popup toàn màn) (C3.5, C3.9)
+## Epic 11: Bám sát bản gốc — Đợt 1: sửa cái đã có (Đã xong UI — chờ `mvn test`) (chi tiết: `docs/HVBV_GAP_ANALYSIS.md`)
+- [x] `BL-50` Màu hệ theo bản gốc (Ma Pháp xanh lá, Chiến Đấu đỏ, Ác Ma tím), khắc chế +25% ST **+20% Chính xác**, buff hệ theo số người cùng hệ + Hòa Hợp (C2.3–C2.5)
+- [x] `BL-51` Triệu Hồi 3 banner thật: Thường / Cao cấp / Tình bạn, lượt miễn phí mỗi ngày + đếm ngược, điểm triệu hồi 1000 đổi 1 tướng 5★ (C2.1, C3.10)
+- [x] `BL-52` Popup "Lợi ích treo máy" trước khi nhận AFK; Tốc chiến 1 lần miễn phí + mua 3 lần bằng Kim Cương (C2.6, C2.9)
+- [x] `BL-53` Túi & Bang Hội thành màn có thanh trên + thanh dưới (không phải popup toàn màn) (C3.5, C3.9)
 
-## Epic 12: Bám sát bản gốc — Đợt 2: dựng lại màn lệch nặng
-- [ ] `BL-54` Ra Trận = cảnh treo máy sống (đội đánh quái liên tục, vàng tích dần, "Bắt đầu chiến", Tốc chiến, Đội hình tiến cử), danh sách ải chuyển vào bản đồ vùng (C3.1)
-- [ ] `BL-55` Thanh dưới: thay "Đội Hình" bằng **Mạo Hiểm** (gom Tháp/Tháp Hệ/Phó Bản/Boss), Bày trận chuyển vào Anh Hùng — cần ảnh tab Mạo Hiểm (C3.2)
-- [ ] `BL-56` Cửa hàng & Tiệm dạng kệ 3 cột, tag giảm giá, giới hạn mua; Tiệm làm mới mỗi giờ (tích 5 lượt) (C3.6, C2.7, C2.8)
-- [ ] `BL-57` Đúc thành màn riêng (ghép lục giác 3→1, tỉ lệ thành công, Điểm đúc, Thêm nhanh) (C3.7)
-- [ ] `BL-58` Đấu Trường toàn màn: avatar đối thủ, Làm mới, Lịch sử, Rương Mùa Đấu, vé khiêu chiến, bỏ qua sau 10 lần (C3.8, C1.13)
+## Epic 12: Bám sát bản gốc — Đợt 2: dựng lại màn lệch nặng (Đã xong UI — chờ `mvn test`)
+- [x] `BL-54` Ra Trận = cảnh treo máy sống (đội đánh quái liên tục, vàng tích dần, "Bắt đầu chiến", Tốc chiến, Đội hình tiến cử), danh sách ải chuyển vào bản đồ vùng (C3.1)
+- [x] `BL-55` Thanh dưới: thay "Đội Hình" bằng **Mạo Hiểm** (gom Tháp/Tháp Hệ/Phó Bản/Boss), Bày trận chuyển vào Anh Hùng — cần ảnh tab Mạo Hiểm (C3.2)
+- [x] `BL-56` Cửa hàng & Tiệm dạng kệ 3 cột, tag giảm giá, giới hạn mua; Tiệm làm mới mỗi giờ (tích 5 lượt) (C3.6, C2.7, C2.8)
+- [x] `BL-57` Đúc thành màn riêng (ghép lục giác 3→1, tỉ lệ thành công, Điểm đúc, Thêm nhanh) (C3.7)
+- [x] `BL-58` Đấu Trường toàn màn: avatar đối thủ, Làm mới, Lịch sử, Rương Mùa Đấu, vé khiêu chiến, bỏ qua sau 10 lần (C3.8, C1.13)
 
 ## Epic 13: Bám sát bản gốc — Đợt 3: hệ thống còn thiếu
-- [ ] `BL-59` Tầm Bảo (vòng quay Thường/Cao cấp, thanh May mắn 1000 + rương mốc, Tiệm Tầm Bảo)
-- [ ] `BL-60` Triệu Hồi Hệ + Chuyển đổi + Tiệm hệ
-- [ ] `BL-61` Lịch Luyện (phái tướng làm nhiệm vụ theo giờ)
+- [x] `BL-59` Tầm Bảo (vòng quay Thường/Cao cấp, thanh May mắn 1000 + rương mốc, Tiệm Tầm Bảo)
+- [x] `BL-60` Triệu Hồi Hệ + Chuyển đổi + Tiệm hệ
+- [x] `BL-61` Lịch Luyện (phái tướng làm nhiệm vụ theo giờ)
 - [ ] `BL-62` Hệ Hỗn Loạn (hệ thứ 6, ngoài vòng khắc, buff riêng)
-- [ ] `BL-63` Hộp thư · Thông tin cá nhân (Đổi quà, Tôn hiệu, Cài đặt) · Thưởng online · Nhiệm vụ chính · Mở khóa theo cấp
-- [ ] `BL-64` Chiến Lệnh · Skin tướng · Hướng dẫn tân thủ · marquee thông báo · nhãn 18+
+- [x] `BL-63` Hộp thư · Thông tin cá nhân (Đổi quà, Tôn hiệu, Cài đặt) · Thưởng online · Nhiệm vụ chính · Mở khóa theo cấp
+- [ ] `BL-64` ~~Chiến Lệnh~~ ✅ · Skin tướng (✅ cơ chế demo, chờ ảnh/số liệu) · Hướng dẫn tân thủ · ~~marquee thông báo~~ ✅ · ~~nhãn 18+~~ ✅ (còn Hướng dẫn)
 - [ ] `BL-65` Bạn bè (Quà bạn bè cho Triệu hồi Tình bạn), chat, liên server — cần kiến trúc nhiều người chơi thật
+
+## Epic 14: Bám sát bản gốc — Nhóm 2: chi tiết UI/UX
+- [x] `BL-66` Màn chuẩn bị trận: VS + đội địch trên sân, "Khiêu chiến" / "Ra trận nhanh", tùy chọn vào thẳng trận
+- [x] `BL-67` Độ hiếm hiển thị bằng sao (3★/4★/5★) + dòng "Tư chất" trong chi tiết tướng
+- [x] `BL-68` Đội hình tiến cử (Anh Hùng, Ra Trận, Triệu Hồi) + popup Hào Quang & Khắc chế (tag Kích hoạt, Tổng hiệu quả Buff)
+- [x] `BL-69` Hàng icon sự kiện có đếm ngược ở Thành Chính (Triệu hồi miễn phí, Mùa Đấu, reset ngày)
+
+## Epic 15: Nhóm 3 — Xã hội trên 1 server
+- [ ] `BL-70` Bạn bè: lời mời, tìm theo tên/ID, gợi ý người chơi hoạt động, tặng/nhận Quà tình bạn → Điểm Tình Bạn (chờ kiểm tra sau khởi động lại)
+- [x] `BL-71` Chat Thế giới / Bang hội (polling), lọc từ thô, chống spam, dải chat ở Thành Chính
+- [ ] `BL-72` Bang hội: danh sách thành viên thật, xem thẻ người chơi khác
+- [x] `BL-73` Đấu Trường đánh đội thủ của người chơi thật, người thủ bị trừ/cộng điểm
+
+## Epic 16: Demo cơ chế chờ dữ liệu thật
+- [x] `BL-74` Hệ Hỗn Loạn (hệ 6): ngoài vòng khắc chế, hào quang riêng, tướng mẫu CHA_KAOS (chưa ảnh), nút "Nhận thử" test-mode
+- [x] `BL-75` Skin tướng: mua/mặc/tháo, skin mẫu bằng bộ lọc màu (chờ ảnh thật, chưa cộng chỉ số/đổi hình trong trận)
+- [x] `BL-76` +3% chỉ số riêng khi đủ 5 tướng cùng hệ (bảng hệ → chỉ số tự đặt)

@@ -156,7 +156,7 @@ public class GuildService {
         List<ShopStateDto.ShopOfferDto> offers = GUILD_OFFERS.stream()
                 .map(o -> new ShopStateDto.ShopOfferDto(
                         o.code(), o.name(), o.icon(), o.description(),
-                        "Xu Bang Hội", "🏅", o.priceCoins(), purchased.contains(o.code())
+                        "Xu Bang Hội", "🏅", o.priceCoins(), purchased.contains(o.code()), 0, 1
                 ))
                 .toList();
 

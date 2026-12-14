@@ -1,11 +1,12 @@
 // Module app/social.js — Epic 8: modal Đấu Trường PvP & Bang Hội
 
 import { GameApi } from '../api.js?v=hvbv125';
-import { escapeHtml, fmtCompact, fmtNum, refreshState, showToast, state, withActionLock } from './core.js';
-import { updateNotificationBadges } from './shell.js';
-import { launchArenaReport } from './battle.js';
+import { assetLoader, escapeHtml, fmtCompact, fmtNum, refreshState, showToast, state, withActionLock } from './core.js';
+import { dockScreen, updateNotificationBadges } from './shell.js';
+import { battleRenderer, launchArenaReport } from './battle.js';
 import { openComicConfirmModal } from './awaken-modals.js';
 import { renderShopOfferList } from './bag-shop.js';
+import { openChat, openGuildMembers, openPlayerCard } from './social-hub.js';
 
 
 // ============================================================
@@ -16,7 +17,7 @@ async function openPvpModal() {
     const rawDef = state.pvpData.defenseSlotHeroIds || [];
     state.pvpDefenseDraft = Array.from({ length: 5 }, (_, i) => rawDef[i] ?? null);
     renderPvpModal();
-    document.getElementById('pvpModal').style.display = 'flex';
+    dockScreen('pvp');
 }
 
 function renderPvpModal() {
@@ -40,20 +41,83 @@ function renderPvpModal() {
     const body = document.getElementById('pvpModalBody');
 
     if (state.pvpTab === 'opponents') {
-        const left = pvp.dailyAttemptsLimit - pvp.dailyAttemptsUsed;
+        // Epic 12 / BL-58 — bố cục theo ảnh gốc: danh sách 3 đối thủ có avatar, nút xanh "Khiêu chiến miễn phí",
+        // vé khiêu chiến (+), "Bỏ qua chiến đấu" (mở sau 10 trận), "Làm mới", Rương Mùa Đấu + đếm ngược kết thúc mùa.
+        const freeLeft = Math.max(0, pvp.dailyAttemptsLimit - pvp.dailyAttemptsUsed);
+        const canFight = freeLeft > 0 || pvp.challengeTickets > 0;
+        const avatar = (key) => {
+            const img = key ? (assetLoader.getHeroAvatar(key) || assetLoader.getHeroImage?.(key)) : null;
+            return `<span class="hv-pvp-ava">${img ? `<img src="${img.src}" alt="">` : '👤'}</span>`;
+        };
+        const s = Math.max(0, Math.round(pvp.seasonEndsInSeconds || 0));
+        const seasonLeft = `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+        const chests = pvp.seasonChests || [];
+        const maxNeed = chests.length ? chests[chests.length - 1].battlesRequired : 1;
         body.innerHTML = `
-            <div class="sub-label">Đối thủ gợi ý (${left} lượt còn lại • Tỉ lệ Thắng/Thua: ${pvp.wins}W / ${pvp.losses}L)</div>
-            ${pvp.opponents.map(o => `
-                <div class="offer-card">
-                    <div>
-                        <strong style="font-size:13px;">${escapeHtml(o.name)} <span style="color:#facc15;">(${fmtNum(o.rating)} điểm)</span></strong>
-                        <div style="font-size:11px;color:#94a3b8;">${escapeHtml(o.title)} • Lực chiến: <strong style="color:#f87171;">${fmtNum(o.combatPower)}</strong></div>
-                        <div style="font-size:11px;color:#cbd5e1;margin-top:3px;">${o.heroIcons.join(' ')} • ${escapeHtml(o.auraName)}</div>
-                    </div>
-                    <button class="btn btn-primary btn-sm btn-pvp-challenge" data-idx="${o.index}" ${left <= 0 ? 'disabled' : ''}>⚔️ Đấu</button>
+            <div class="hv-pvp-topline">
+                <span>Xếp hạng: <b>${pvp.playerRank}</b></span>
+                <span>Điểm: <b>${fmtNum(pvp.rating)}</b></span>
+                <span class="hv-pvp-tickets" title="Vé Khiêu Chiến (dùng khi hết ${pvp.dailyAttemptsLimit} lượt miễn phí)">🎫 <b>${pvp.challengeTickets}</b>
+                    <button type="button" class="hv-pvp-plus" id="btnPvpBuyTicket" title="Mua 1 Vé Khiêu Chiến (${pvp.challengeTicketGemCost}💎)">+</button></span>
+            </div>
+            <div class="hv-pvp-list">
+                ${pvp.opponents.map(o => `
+                    <div class="hv-pvp-opp${o.realPlayer ? ' real' : ''}">
+                        ${avatar((o.heroAssetKeys || [])[0])}
+                        <div class="hv-pvp-opp-info">
+                            <strong>${o.realPlayer ? `<button type="button" class="hv-pvp-real" data-pcard="${o.playerId}" title="Xem thông tin người chơi">${escapeHtml(o.name)}</button> <em class="hv-pvp-real-tag">ID ${o.playerId}</em>` : escapeHtml(o.name)}</strong>
+                            <small>Điểm: <b>${fmtNum(o.rating)}</b></small>
+                            <small>Lực chiến <b class="lc">${fmtNum(o.combatPower)}</b></small>
+                        </div>
+                        <button type="button" class="hv-pvp-fight btn-pvp-challenge" data-idx="${o.index}" ${canFight ? '' : 'disabled'}>
+                            ${freeLeft > 0 ? 'Khiêu chiến<br>miễn phí' : 'Khiêu chiến<br>🎫 1'}
+                        </button>
+                    </div>`).join('')}
+            </div>
+            <div class="hv-pvp-tools">
+                <label class="hv-pvp-skip ${pvp.skipUnlocked ? '' : 'locked'}" title="${pvp.skipUnlocked ? '' : 'Mở sau 10 lần khiêu chiến'}">
+                    <input type="checkbox" id="chkPvpSkip" ${state.pvpSkipBattle && pvp.skipUnlocked ? 'checked' : ''} ${pvp.skipUnlocked ? '' : 'disabled'}> Bỏ qua chiến đấu
+                </label>
+                <button type="button" class="hv-upg-btn yellow" id="btnPvpRefresh">Làm mới</button>
+            </div>
+            <div class="hv-pvp-season">
+                <div class="hv-pvp-season-head"><span>🏆 Rương Mùa Đấu</span><span>Kết thúc: <b>${seasonLeft}</b></span></div>
+                <div class="hv-pvp-season-track">
+                    <div class="hv-pvp-season-fill" style="width:${Math.min(100, Math.round((pvp.seasonBattles / maxNeed) * 100))}%"></div>
+                    ${chests.map(c => `
+                        <button type="button" class="hv-pvp-chest ${c.claimed ? 'claimed' : ''} ${c.claimable ? 'ready' : ''}" data-chest="${c.index}"
+                                style="left:${Math.round((c.battlesRequired / maxNeed) * 100)}%"
+                                title="${c.battlesRequired} trận: +${c.gems}💎 +${c.arenaCoins}🏆">
+                            <span>${c.claimed ? '✅' : '🎁'}</span><small>${c.battlesRequired}</small>
+                        </button>`).join('')}
                 </div>
-            `).join('')}
+                <div class="hv-pvp-season-note">Đã đấu <b>${pvp.seasonBattles}</b> trận mùa này • Thắng/Thua: ${pvp.wins}W / ${pvp.losses}L • Miễn phí còn ${freeLeft}/${pvp.dailyAttemptsLimit}</div>
+            </div>
         `;
+        const skipChk = document.getElementById('chkPvpSkip');
+        if (skipChk) skipChk.onchange = () => { state.pvpSkipBattle = skipChk.checked; };
+        document.getElementById('btnPvpRefresh').onclick = () => withActionLock(async () => {
+            try { state.pvpData = await GameApi.refreshArenaOpponents(); renderPvpModal(); } catch (e) { showToast(e.message, true); }
+        });
+        document.getElementById('btnPvpBuyTicket').onclick = () => withActionLock(async () => {
+            try {
+                state.pvpData = await GameApi.buyArenaTickets(1);
+                await refreshState();
+                renderPvpModal();
+                showToast(`Đã mua 1 Vé Khiêu Chiến (−${pvp.challengeTicketGemCost}💎)`);
+            } catch (e) { showToast(e.message, true); }
+        });
+        body.querySelectorAll('.hv-pvp-chest.ready').forEach(btn => {
+            btn.onclick = () => withActionLock(async () => {
+                try {
+                    state.pvpData = await GameApi.claimArenaSeasonChest(Number(btn.dataset.chest));
+                    await refreshState();
+                    renderPvpModal();
+                    showToast('Đã nhận Rương Mùa Đấu!');
+                } catch (e) { showToast(e.message, true); }
+            });
+        });
+        body.querySelectorAll('[data-pcard]').forEach(b => { b.onclick = () => openPlayerCard(Number(b.dataset.pcard)); });
         body.querySelectorAll('.btn-pvp-challenge').forEach(btn => {
             btn.onclick = () => withActionLock(async () => {
                 try {
@@ -65,9 +129,24 @@ function renderPvpModal() {
                         newRating: res.newRating,
                         ratingDelta: res.ratingDelta
                     });
+                    // Bản gốc: sau 10 trận có thể "Bỏ qua chiến đấu" để xem ngay kết quả
+                    if (state.pvpSkipBattle && pvp.skipUnlocked) battleRenderer?.skipToEnd();
                 } catch (e) { showToast(e.message, true); }
             });
         });
+    } else if (state.pvpTab === 'history') {
+        const hist = pvp.history || [];
+        body.innerHTML = hist.length ? `
+            <div class="sub-label">10 trận gần nhất</div>
+            ${hist.map(h => `
+                <div class="rank-row">
+                    <div>
+                        <strong style="color:${h.victory ? '#4ade80' : '#f87171'};">${h.victory ? 'Thắng' : 'Thua'}</strong> vs ${escapeHtml(h.opponentName)}
+                        <div style="font-size:10px;color:#94a3b8;">${new Date(h.epochSeconds * 1000).toLocaleString('vi-VN')}</div>
+                    </div>
+                    <strong style="color:${h.ratingDelta >= 0 ? '#4ade80' : '#f87171'};">${h.ratingDelta >= 0 ? '+' : ''}${h.ratingDelta}</strong>
+                </div>`).join('')}`
+            : '<div class="hv-shop-empty">Chưa có trận đấu nào.</div>';
     } else if (state.pvpTab === 'defense') {
         const heroes = state.data?.heroes || [];
         const usedIds = new Set(state.pvpDefenseDraft.filter(Boolean));
@@ -157,7 +236,7 @@ function renderPvpModal() {
 async function openGuildModal() {
     state.guildData = await GameApi.getGuildOverview();
     renderGuildModal();
-    document.getElementById('guildModal').style.display = 'flex';
+    dockScreen('guild'); // Epic 11 / BL-53: Bang Hội là màn có thanh trên + thanh dưới như bản gốc
 }
 
 function renderGuildModal() {
@@ -198,10 +277,16 @@ function renderGuildModal() {
                     </button>
                 </div>
                 <div style="font-size:11px;color:#94a3b8;margin-bottom:10px;">Lượt Cống Hiến hôm nay còn: <strong>${donateLeft}/${m.dailyDonateLimit}</strong></div>
-                <div style="display:flex;justify-content:flex-end;">
+                <div style="display:flex;justify-content:space-between;gap:6px;">
+                    <span style="display:flex;gap:6px;">
+                        <button class="btn btn-primary btn-xs" id="btnGuildMembers">👥 Thành viên</button>
+                        <button class="btn btn-primary btn-xs" id="btnGuildChat">💬 Chat bang</button>
+                    </span>
                     <button class="btn btn-secondary btn-xs" id="btnLeaveGuild">🚪 Rời Bang Hội</button>
                 </div>
             `;
+            document.getElementById('btnGuildMembers').onclick = () => openGuildMembers();
+            document.getElementById('btnGuildChat').onclick = () => openChat('GUILD');
             document.getElementById('btnGuildCheckIn').onclick = () => withActionLock(async () => {
                 try {
                     const res = await GameApi.guildCheckIn();

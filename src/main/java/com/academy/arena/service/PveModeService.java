@@ -104,6 +104,9 @@ public class PveModeService {
 
         List<PveOverviewDto.FactionTowerStatusDto> factionTowers = new ArrayList<>();
         for (Faction f : Faction.values()) {
+            if (!f.isCore()) {
+                continue;
+            }
             int count = (int) allHeroes.stream()
                     .filter(h -> catalog.getHero(h.getTemplateCode()).faction() == f)
                     .count();
@@ -223,7 +226,7 @@ public class PveModeService {
 
     @Transactional
     public BattleReportDto battleFactionTower(Faction faction) {
-        if (faction == null) {
+        if (faction == null || !faction.isCore()) {
             throw new IllegalArgumentException("Hệ không hợp lệ.");
         }
         PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
@@ -469,6 +472,7 @@ public class PveModeService {
 
     private List<CombatUnit> buildTowerEnemies(int floor, Faction onlyFaction) {
         List<HeroTemplate> pool = catalog.getAllHeroes().stream()
+                .filter(h -> h.faction().isCore())
                 .filter(h -> onlyFaction == null || h.faction() == onlyFaction)
                 .toList();
         int count = Math.min(FormationPattern.MAX_TEAM_SIZE, 3 + (floor / 4));
@@ -501,7 +505,7 @@ public class PveModeService {
     }
 
     private List<CombatUnit> buildDungeonEnemies(int tier) {
-        List<HeroTemplate> pool = new ArrayList<>(catalog.getAllHeroes());
+        List<HeroTemplate> pool = new ArrayList<>(catalog.getAllHeroes().stream().filter(h -> h.faction().isCore()).toList());
         int count = switch (tier) { case 1 -> 3; case 2 -> 4; default -> 5; };
         int lv = switch (tier) { case 1 -> 4; case 2 -> 12; default -> 22; };
         int eqTier = Math.min(4, tier);

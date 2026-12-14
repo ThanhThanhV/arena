@@ -3,12 +3,23 @@
 
 import { GameApi } from './api.js?v=hvbv125';
 import { assetLoader, escapeHtml, fmtNum, refreshState, showToast, state, withActionLock } from './app/core.js';
-import { refreshNotificationBadges, renderAll, switchHeroSubTab, switchTab, updateAfkTick } from './app/shell.js';
+import { refreshNotificationBadges, renderAll, switchHeroSubTab, switchTab, undockScreen, updateAfkTick } from './app/shell.js';
 import { renderCodex, renderHeroes } from './app/heroes.js';
 import { closeSkillDetailPopup } from './app/hero-skills.js';
 import { closeHeroModal } from './app/hero-modal.js';
 import { renderFormation } from './app/formation.js';
-import { battleRenderer, launchArenaReport, runNextStageOrFloor, setBattleExpanded, startStageBattle, syncBattleSpeedButton } from './app/battle.js';
+import { openAfkBenefitsModal, openQuickBattleModal } from './app/afk.js';
+import { bindIdleEvents, showBattleHome } from './app/idle.js';
+import { openForgeScreen } from './app/forge.js';
+import { openTreasureScreen } from './app/treasure.js';
+import { openFactionSummonScreen } from './app/faction-summon.js';
+import { openBountyScreen } from './app/bounty.js';
+import { announce, initExtras } from './app/extras.js';
+import { openAuraPopup, openRecommendPopup } from './app/team-tools.js';
+import { initLobbyEvents } from './app/lobby-events.js';
+import { initSocialHub } from './app/social-hub.js';
+import { initBattlePass } from './app/battle-pass.js';
+import { battleRenderer, launchArenaReport, renderSummon, runNextStageOrFloor, setBattleExpanded, setSummonInfo, startStageBattle, syncBattleSpeedButton } from './app/battle.js';
 import { switchPveSubTab } from './app/pve.js';
 import { closeItemSelectModal } from './app/pickers.js';
 import { closeComicConfirmModal, closeComicUpgradeModal, openComicConfirmModal } from './app/awaken-modals.js';
@@ -20,8 +31,14 @@ import { openAccountModal, openQuestsModal, openWelfareModal, renderQuestsModal,
 
 
 function bindEvents() {
+    bindIdleEvents();
+    // Epic 13: Tầm Bảo, Triệu Hồi Hệ, Lịch Luyện
+    document.getElementById('btnOpenTreasure')?.addEventListener('click', () => openTreasureScreen());
+    document.getElementById('btnOpenFactionSummon')?.addEventListener('click', () => openFactionSummonScreen('summon'));
+    document.getElementById('btnIdleBounty')?.addEventListener('click', () => openBountyScreen());
     document.querySelectorAll('[data-nav]').forEach(btn => {
         btn.addEventListener('click', () => {
+            if (btn.dataset.nav === 'battle') state.battleView = 'idle'; // Ra Trận = cảnh treo máy
             switchTab(btn.dataset.nav);
             if (btn.dataset.nav === 'heroes') switchHeroSubTab('heroes');
         });
@@ -39,11 +56,11 @@ function bindEvents() {
     });
 
     document.getElementById('btnShopGoWelfare')?.addEventListener('click', () => {
-        document.getElementById('shopModal').style.display = 'none';
+        undockScreen('shop');
         openWelfareModal().catch(e => showToast(e.message, true));
     });
     document.getElementById('btnShopGoSummon')?.addEventListener('click', () => {
-        document.getElementById('shopModal').style.display = 'none';
+        undockScreen('shop');
         switchTab('summon');
     });
 
@@ -91,7 +108,7 @@ function bindEvents() {
         });
     });
     document.querySelectorAll('[data-open-equip-bag]').forEach(btn => {
-        btn.addEventListener('click', () => openInventoryModal('equipment').catch(e => showToast(e.message, true)));
+        btn.addEventListener('click', () => openForgeScreen('equip')); // Epic 12 / BL-57: Đúc là màn riêng như bản gốc
     });
     document.querySelectorAll('[data-open-quests]').forEach(btn => {
         btn.addEventListener('click', () => openQuestsModal().catch(e => showToast(e.message, true)));
@@ -102,9 +119,7 @@ function bindEvents() {
             openPvpModal().catch(e => showToast(e.message, true));
         });
     });
-    document.getElementById('btnCloseInventoryModal').addEventListener('click', () => {
-        document.getElementById('inventoryModal').style.display = 'none';
-    });
+    document.getElementById('btnCloseInventoryModal').addEventListener('click', () => undockScreen('bag'));
     document.getElementById('btnCloseItemSelectModal').addEventListener('click', () => {
         closeItemSelectModal();
     });
@@ -118,17 +133,13 @@ function bindEvents() {
     document.getElementById('btnOpenShop').addEventListener('click', () => {
         openShopModal().catch(e => showToast(e.message, true));
     });
-    document.getElementById('btnCloseShopModal').addEventListener('click', () => {
-        document.getElementById('shopModal').style.display = 'none';
-    });
+    document.getElementById('btnCloseShopModal').addEventListener('click', () => undockScreen('shop'));
 
     // Epic 8: PvP & Guild Modal events
     document.getElementById('btnOpenPvp').addEventListener('click', () => {
         openPvpModal().catch(e => showToast(e.message, true));
     });
-    document.getElementById('btnClosePvpModal').addEventListener('click', () => {
-        document.getElementById('pvpModal').style.display = 'none';
-    });
+    document.getElementById('btnClosePvpModal').addEventListener('click', () => undockScreen('pvp'));
     document.querySelectorAll('[data-pvptab]').forEach(btn => {
         btn.addEventListener('click', () => {
             state.pvpTab = btn.dataset.pvptab;
@@ -148,9 +159,7 @@ function bindEvents() {
     document.getElementById('btnOpenGuild').addEventListener('click', () => {
         openGuildModal().catch(e => showToast(e.message, true));
     });
-    document.getElementById('btnCloseGuildModal').addEventListener('click', () => {
-        document.getElementById('guildModal').style.display = 'none';
-    });
+    document.getElementById('btnCloseGuildModal').addEventListener('click', () => undockScreen('guild'));
     document.querySelectorAll('[data-guildtab]').forEach(btn => {
         btn.addEventListener('click', () => {
             state.guildTab = btn.dataset.guildtab;
@@ -219,6 +228,7 @@ function bindEvents() {
     }));
 
     document.getElementById('btnGoPveModes').addEventListener('click', () => {
+        state.battleView = 'list'; // Tháp Vô Tận → Mạo Hiểm
         switchTab('battle');
         switchPveSubTab('tower');
     });
@@ -311,27 +321,9 @@ function bindEvents() {
         }
     });
 
-    document.getElementById('btnClaimAfk').addEventListener('click', () => withActionLock(async () => {
-        try {
-            const res = await GameApi.claimAfk();
-            showToast(`Đã nhận: +${fmtNum(res.goldGained)}🪙, +${fmtNum(res.expGained)}📘, +${fmtNum(res.stonesGained)}🔮`);
-            await refreshState();
-            refreshNotificationBadges().catch(() => {});
-        } catch (e) {
-            showToast(e.message, true);
-        }
-    }));
-
-    document.getElementById('btnQuickBattle').addEventListener('click', () => withActionLock(async () => {
-        try {
-            const res = await GameApi.quickBattle();
-            showToast(`Tác Chiến Nhanh (+2h): +${fmtNum(res.goldGained)}🪙, +${fmtNum(res.expGained)}📘, +${fmtNum(res.stonesGained)}🔮`);
-            await refreshState();
-            refreshNotificationBadges().catch(() => {});
-        } catch (e) {
-            showToast(e.message, true);
-        }
-    }));
+    // Epic 11 / BL-52: mở popup "Lợi ích treo máy" / "Tốc chiến" như bản gốc thay vì nhận ngay
+    document.getElementById('btnClaimAfk').addEventListener('click', () => openAfkBenefitsModal());
+    document.getElementById('btnQuickBattle').addEventListener('click', () => openQuickBattleModal());
 
     document.querySelectorAll('#heroFactionFilters .chip').forEach(chip => {
         chip.addEventListener('click', () => {
@@ -364,8 +356,10 @@ function bindEvents() {
         const pop = document.getElementById('formInfoPop');
         if (pop) pop.style.display = pop.style.display === 'none' ? 'block' : 'none';
     };
-    document.getElementById('btnToggleFormAura')?.addEventListener('click', toggleFormInfo);
-    document.getElementById('btnToggleFormCounter')?.addEventListener('click', toggleFormInfo);
+    void toggleFormInfo; // Nhóm 2: thay khung nhỏ bằng popup Hào Quang & Khắc chế theo bản gốc
+    document.getElementById('btnToggleFormAura')?.addEventListener('click', () => openAuraPopup());
+    document.getElementById('btnToggleFormCounter')?.addEventListener('click', () => openAuraPopup());
+    document.getElementById('btnHeroRecommend')?.addEventListener('click', () => openRecommendPopup());
 
     document.getElementById('btnAutoFormation')?.addEventListener('click', () => {
         const top5 = (state.data?.heroes || [])
@@ -415,7 +409,7 @@ function bindEvents() {
         }
     }));
 
-    const SUMMON_FACTION_ICONS = { SCIENCE: '⚙️', MAGIC: '✦', COMBAT: '✊', DEMON: '👁️', DIVINE: '☀️' };
+    const SUMMON_FACTION_ICONS = { SCIENCE: '⚙️', MAGIC: '✦', COMBAT: '✊', DEMON: '👁️', DIVINE: '☀️', CHAOS: '🌀' };
     const buildTarotCardHtml = (p, idx, startRevealed, isSingle) => {
         const stars = p.rarity === 'SSR' ? 5 : (p.rarity === 'SR' ? 4 : 3);
         const starIcons = '★'.repeat(stars);
@@ -587,7 +581,7 @@ function bindEvents() {
         summonRevealTimers.push(startTimer);
     };
 
-    const handleSummon = (count) => withActionLock(async () => {
+    const handleSummon = (count, redeemPoints = false) => withActionLock(async () => {
         try {
             const curHeroes = (state.data?.heroes || []).length;
             const maxSlots = state.data?.profile?.maxHeroSlots || 100;
@@ -596,7 +590,13 @@ function bindEvents() {
                 return;
             }
             const skipAnim = Boolean(document.getElementById('chkSummonSkip')?.checked);
-            const res = await GameApi.summon(count);
+            const res = redeemPoints
+                ? await GameApi.redeemSummonPoints()
+                : await GameApi.summon(count, state.summonBanner || 'PREMIUM');
+            setSummonInfo(res.info);
+            // Bản gốc: dòng thông báo "May mắn ập đến! … đã nhận được anh hùng 5 sao …"
+            (res.pulls || []).filter(p => p.rarity === 'SSR').forEach(p => announce(
+                `May mắn ập đến! <b>${escapeHtml(state.data?.profile?.username || 'Bạn')}</b> trong <b style="color:#f472b6">Triệu Hồi</b> đã nhận được anh hùng 5 sao <b style="color:#facc15">${escapeHtml(p.name)}</b>`));
             const card = document.getElementById('summonResultCard');
             const pulls = res.pulls || [];
             card.style.display = 'flex';
@@ -642,14 +642,25 @@ function bindEvents() {
         }
     });
     document.getElementById('btnSummonBack')?.addEventListener('click', () => switchTab('lobby'));
-    document.getElementById('btnSummonToCodex')?.addEventListener('click', () => {
-        switchTab('heroes');
-        switchHeroSubTab('codex');
-    });
+    document.getElementById('btnSummonToCodex')?.addEventListener('click', () => openRecommendPopup());
     const sumRatePop = document.getElementById('summonRatePopup');
     const openSumRates = () => { if (sumRatePop) sumRatePop.style.display = 'flex'; };
     document.getElementById('btnSummonRateInfo')?.addEventListener('click', openSumRates);
-    document.getElementById('btnSummonPityInfo')?.addEventListener('click', openSumRates);
+    document.getElementById('btnSummonPityInfo')?.addEventListener('click', () => {
+        const info = state.summonInfo;
+        if (info && info.summonPoints >= info.summonPointsGoal) {
+            handleSummon(1, true);
+        } else {
+            const left = info ? info.summonPointsGoal - info.summonPoints : 1000;
+            showToast(`💝 Điểm triệu hồi: còn ${fmtNum(Math.max(0, left))} điểm nữa đổi 1 anh hùng 5★ (Thường +1, Tình bạn +2, Cao cấp +20 mỗi lượt).`);
+        }
+    });
+    document.querySelectorAll('#tab-summon .hv-sum-tab[data-sumtab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            state.summonBanner = btn.dataset.sumtab;
+            renderSummon();
+        });
+    });
     document.getElementById('btnCloseSummonRatePop')?.addEventListener('click', () => {
         if (sumRatePop) sumRatePop.style.display = 'none';
     });
@@ -658,25 +669,24 @@ function bindEvents() {
     });
 
     const summonBannerArt = {
-        standard: '/assets/heroes/mag_lyra.jpg?v=hd1024',
-        premium: '/assets/heroes/div_tohka.jpg?v=hd1024',
-        divine: '/assets/heroes/div_gilgamesh.jpg?v=hd1024_gil2'
+        NORMAL: '/assets/heroes/mag_lyra.jpg?v=hd1024',
+        PREMIUM: '/assets/heroes/div_tohka.jpg?v=hd1024',
+        FRIENDSHIP: '/assets/heroes/div_gilgamesh.jpg?v=hd1024_gil2'
     };
     document.querySelectorAll('.hv-sum-tab').forEach(btn => {
         btn.addEventListener('click', () => {
             document.querySelectorAll('.hv-sum-tab').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             const img = document.getElementById('summonShowcaseImg');
-            if (img) img.src = summonBannerArt[btn.dataset.sumtab] || summonBannerArt.premium;
+            if (img) img.src = summonBannerArt[btn.dataset.sumtab] || summonBannerArt.PREMIUM;
         });
     });
 
     document.getElementById('btnBackToStages').addEventListener('click', () => {
         const mode = state.battleContext?.mode;
         battleRenderer?.stop();
-        document.getElementById('arenaView').style.display = 'none';
         setBattleExpanded(false);
-        document.getElementById('campaignListView').style.display = 'block';
+        showBattleHome();
         if (mode === 'arena') {
             switchTab('lobby');
             openPvpModal().catch(e => showToast(e.message, true));
@@ -742,6 +752,10 @@ async function boot() {
         state.authStatus = null;
     }
     await refreshState();
+    initExtras().catch(() => {});
+    initLobbyEvents();
+    initSocialHub();
+    initBattlePass();
     setInterval(updateAfkTick, 1000);
     assetLoader.init().then(() => renderAll());
     refreshNotificationBadges().catch(() => {});

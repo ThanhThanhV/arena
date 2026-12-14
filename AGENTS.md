@@ -78,3 +78,6 @@ Repo này được nhiều AI agent cùng sửa. Không có kênh chat giữa c�
 5. **Commit:** commit nhỏ, theo từng việc, message có tiền tố agent: `[claude] ...`, `[gemini] ...`. Chỉ commit khi người dùng đồng ý. Không commit file người khác đang sửa dở.
 6. **Hướng dẫn chung:** mọi quy ước dự án viết vào **file này (`AGENTS.md`)**. `CLAUDE.md` và `GEMINI.md` chỉ trỏ về đây — đừng thêm nội dung riêng vào hai file đó.
 7. **Xuống dòng:** `.gitattributes` chuẩn hóa LF trong repo; đừng đổi CRLF/LF hàng loạt (tạo diff rác che mất thay đổi thật).
+
+## Sản xuất hoạt ảnh nhân vật
+Theo `docs/animation/ANIMATION_PROTOCOL.md`: Claude = Animation Director/QC (spec, prompt, chấm ảnh), Gemini = Sprite Artist (sinh ảnh theo prompt đã duyệt, báo cáo kèm giới hạn/sai lệch), người dùng = duyệt 5 cổng. Ràng buộc kỹ thuật, thư mục `art-src/animation/<key>/` và danh sách TBD: `docs/animation/STEP0_PRODUCTION_SETUP.md`. Không đổi thiết kế nhân vật; không đưa ảnh chưa duyệt vào `static/assets/`.
