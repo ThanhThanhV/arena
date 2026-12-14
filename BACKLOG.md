@@ -1,7 +1,7 @@
 # Product Backlog — Học Viện Chiến Đấu (Academy Arena)
 
 - **Thư mục dự án:** `C:\Users\ADMIN\IdeaProjects\academy-arena`
-- **Tiến độ tổng thể:** `47 / 50` backlog đã hoàn thành (Giai đoạn 0, Giai đoạn 1 - MVP, Epic 6, Epic 7, Epic 8, Epic 9 & `BL-48`)
+- **Tiến độ tổng thể:** `47 / 66` backlog đã hoàn thành (Giai đoạn 0, Giai đoạn 1 - MVP, Epic 6, Epic 7, Epic 8, Epic 9 & `BL-48`)
 - **Cập nhật lần cuối:** 2026-12-12
 - **Quy ước:** Mỗi khi cập nhật code hoặc hoàn thành tính năng mới, cập nhật lại trạng thái `[x]` và tiến độ trong file này. *(Đã hoàn tất rà soát tổng thể Epic 1–9, nâng cấp giao diện theo chuẩn Học Viện Bá Vương và sửa dứt điểm các lỗi tồn đọng.)*
 
@@ -78,3 +78,25 @@
 - [ ] `BL-47` Chế độ đánh bán tự động / thủ công (chủ động chọn mục tiêu & bấm Tuyệt Kỹ trên Canvas)
 - [x] `BL-48` Thay bộ ảnh chính thức cho toàn bộ 17 tướng (chân dung + sprite sheet 12 frame), nền sảnh Thành Chính, 3 nền sân đấu và bộ icon UI vào `static/assets/`
 - [ ] `BL-49` Thêm hiệu ứng âm thanh (đánh, tung chiêu, quay gacha, thắng/thua) và nhạc nền.
+
+## Epic 11: Bám sát bản gốc — Đợt 1: sửa cái đã có (chi tiết: `docs/HVBV_GAP_ANALYSIS.md`)
+- [ ] `BL-50` Màu hệ theo bản gốc (Ma Pháp xanh lá, Chiến Đấu đỏ, Ác Ma tím), khắc chế +25% ST **+20% Chính xác**, buff hệ theo số người cùng hệ + Hòa Hợp (C2.3–C2.5)
+- [ ] `BL-51` Triệu Hồi 3 banner thật: Thường / Cao cấp / Tình bạn, lượt miễn phí mỗi ngày + đếm ngược, điểm triệu hồi 1000 đổi 1 tướng 5★ (C2.1, C3.10)
+- [ ] `BL-52` Popup "Lợi ích treo máy" trước khi nhận AFK; Tốc chiến 1 lần miễn phí + mua 3 lần bằng Kim Cương (C2.6, C2.9)
+- [ ] `BL-53` Túi & Bang Hội thành màn có thanh trên + thanh dưới (không phải popup toàn màn) (C3.5, C3.9)
+
+## Epic 12: Bám sát bản gốc — Đợt 2: dựng lại màn lệch nặng
+- [ ] `BL-54` Ra Trận = cảnh treo máy sống (đội đánh quái liên tục, vàng tích dần, "Bắt đầu chiến", Tốc chiến, Đội hình tiến cử), danh sách ải chuyển vào bản đồ vùng (C3.1)
+- [ ] `BL-55` Thanh dưới: thay "Đội Hình" bằng **Mạo Hiểm** (gom Tháp/Tháp Hệ/Phó Bản/Boss), Bày trận chuyển vào Anh Hùng — cần ảnh tab Mạo Hiểm (C3.2)
+- [ ] `BL-56` Cửa hàng & Tiệm dạng kệ 3 cột, tag giảm giá, giới hạn mua; Tiệm làm mới mỗi giờ (tích 5 lượt) (C3.6, C2.7, C2.8)
+- [ ] `BL-57` Đúc thành màn riêng (ghép lục giác 3→1, tỉ lệ thành công, Điểm đúc, Thêm nhanh) (C3.7)
+- [ ] `BL-58` Đấu Trường toàn màn: avatar đối thủ, Làm mới, Lịch sử, Rương Mùa Đấu, vé khiêu chiến, bỏ qua sau 10 lần (C3.8, C1.13)
+
+## Epic 13: Bám sát bản gốc — Đợt 3: hệ thống còn thiếu
+- [ ] `BL-59` Tầm Bảo (vòng quay Thường/Cao cấp, thanh May mắn 1000 + rương mốc, Tiệm Tầm Bảo)
+- [ ] `BL-60` Triệu Hồi Hệ + Chuyển đổi + Tiệm hệ
+- [ ] `BL-61` Lịch Luyện (phái tướng làm nhiệm vụ theo giờ)
+- [ ] `BL-62` Hệ Hỗn Loạn (hệ thứ 6, ngoài vòng khắc, buff riêng)
+- [ ] `BL-63` Hộp thư · Thông tin cá nhân (Đổi quà, Tôn hiệu, Cài đặt) · Thưởng online · Nhiệm vụ chính · Mở khóa theo cấp
+- [ ] `BL-64` Chiến Lệnh · Skin tướng · Hướng dẫn tân thủ · marquee thông báo · nhãn 18+
+- [ ] `BL-65` Bạn bè (Quà bạn bè cho Triệu hồi Tình bạn), chat, liên server — cần kiến trúc nhiều người chơi thật

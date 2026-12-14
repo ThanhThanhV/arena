@@ -114,11 +114,17 @@ public class PlayerBootstrapService {
     @PostConstruct
     void migrateLegacySigilGrades() {
         try {
-            // Ensure MySQL column accepts GOLD even if Hibernate initially created an ENUM
-            try {
-                jdbcTemplate.execute("ALTER TABLE sigils MODIFY COLUMN grade VARCHAR(20) NOT NULL");
-            } catch (Exception ignored) {
-                // H2 or already VARCHAR
+            // Ensure MySQL columns accept newly added enum values even if Hibernate initially created MySQL ENUM(...)
+            for (String ddl : new String[] {
+                    "ALTER TABLE sigils MODIFY COLUMN grade VARCHAR(20) NOT NULL",
+                    "ALTER TABLE equipment_instances MODIFY COLUMN grade VARCHAR(20) NOT NULL",
+                    "ALTER TABLE inventory_items MODIFY COLUMN item_code VARCHAR(40) NOT NULL"
+            }) {
+                try {
+                    jdbcTemplate.execute(ddl);
+                } catch (Exception ignored) {
+                    // H2 or already VARCHAR
+                }
             }
             Integer legacyOrange = jdbcTemplate.queryForObject(
                     "SELECT COUNT(*) FROM sigils WHERE grade = 'ORANGE'", Integer.class);
