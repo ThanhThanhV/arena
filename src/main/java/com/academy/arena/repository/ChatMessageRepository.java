@@ -7,16 +7,18 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.Instant;
+import java.util.Optional;
 import java.util.List;
 
 public interface ChatMessageRepository extends JpaRepository<ChatMessage, Long> {
+    Optional<ChatMessage> findTopBySenderIdOrderByIdDesc(Long senderId);
     List<ChatMessage> findTop50ByChannelAndGuildIdIsNullOrderByIdDesc(String channel);
 
-    List<ChatMessage> findTop50ByChannelAndGuildIdIsNullAndIdGreaterThanOrderByIdDesc(String channel, Long afterId);
+    List<ChatMessage> findTop50ByChannelAndGuildIdIsNullAndIdGreaterThanOrderByIdAsc(String channel, Long afterId);
 
     List<ChatMessage> findTop50ByChannelAndGuildIdOrderByIdDesc(String channel, Long guildId);
 
-    List<ChatMessage> findTop50ByChannelAndGuildIdAndIdGreaterThanOrderByIdDesc(String channel, Long guildId, Long afterId);
+    List<ChatMessage> findTop50ByChannelAndGuildIdAndIdGreaterThanOrderByIdAsc(String channel, Long guildId, Long afterId);
 
     @Modifying
     @Query("DELETE FROM ChatMessage c WHERE c.createdAt < :cutoff")
