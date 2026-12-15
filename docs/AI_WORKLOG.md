@@ -215,3 +215,11 @@
 - Audit tài nguyên: 95/97 có Spine; 96/97 có ảnh đầu và ảnh vẽ. Boss Guild thiếu model/ảnh; Gojo Satoru thiếu Spine. 12408 và 2B cùng dùng model 114071 đúng theo TAB_Hero.
 - Cập nhật `hvbv_classic_data.py` để xuất catalog cùng schema ra local pack và static client, giữ cả record thiếu tài nguyên để không biến mất khỏi Học Viện.
 - Chưa runtime-test trong trình duyệt; phần preview phụ thuộc cấu hình `academy.classic.game-dir` trỏ tới thư mục APK đã giải nén. Các action BE (level/equip/star/formation/battle roster) chưa được migrate sang heroId gốc.
+
+
+## 2026-12-16 — GPT — Classic: fallback rõ ràng cho tướng thiếu ảnh/Spine
+- Tiếp tục roster độc lập 97 tướng APK trên `v2-classic`; không dùng card của roster BE.
+- Card tướng nay có placeholder chữ viết tắt nếu cả ảnh đầu/ảnh vẽ không tồn tại hoặc ảnh lỗi tải; màn chi tiết cũng có placeholder riêng cho trường hợp thiếu ảnh vẽ, đồng thời giữ nguyên hồ sơ kỹ năng.
+- Khi Spine load thành công, placeholder và ảnh vẽ được ẩn để chỉ còn stage animation.
+- CI của commit roster trước đó thất bại tại `Epic13BApiIntegrationTest.clientConfigOnlineMailMainQuestAndProfile`: endpoint nhận thưởng online trả 409 "Cần online đủ 5 phút." thay vì 200. Đây là lỗi kiểm thử backend hiện hữu, không liên quan thay đổi giao diện roster; chưa sửa test/luật online để tránh thay đổi gameplay ngoài phạm vi.
+- Chưa chạy browser/E2E vì môi trường hiện tại không có APK assets local. Cần kiểm tra Boss Guild (không có ảnh/Spine) và Gojo Satoru (có ảnh, thiếu Spine) khi chạy với `ACADEMY_CLASSIC_GAME_DIR`.
