@@ -7,7 +7,7 @@ import { BattleTimelineMixin } from './battle/timeline.js?v=hvbv146';
 import { BattleUltimateMixin } from './battle/ultimate.js?v=hvbv147';
 import { BattleSpecialBatchMixin } from './battle/special-batches.js?v=hvbv140';
 import { BattleRenderWorldMixin } from './battle/render-world.js?v=hvbv146';
-import { BattleRenderUnitsMixin } from './battle/render-units.js?v=hvbv147';
+import { BattleRenderUnitsMixin } from './battle/render-units.js?v=tohka-original-idle-1';
 
 export class BattleCanvasRenderer {
     constructor(canvas, assetLoader, callbacks = {}) {
