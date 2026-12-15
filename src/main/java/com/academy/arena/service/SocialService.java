@@ -195,7 +195,7 @@ public class SocialService {
         me = playerRepo.findByIdForUpdate(me.getId()).orElseThrow();
         LocalDate today = LocalDate.now();
         int sent = 0;
-        for (Friendship f : friendRepo.findByPlayerId(me.getId())) {
+        for (Friendship f : friendRepo.findByPlayerIdForUpdate(me.getId())) {
             if (!Friendship.ACCEPTED.equals(f.getStatus()) || (friendId != null && !friendId.equals(f.getFriendId()))) {
                 continue;
             }
@@ -224,7 +224,7 @@ public class SocialService {
         if (room <= 0) {
             throw new IllegalStateException("Hôm nay đã nhận đủ " + DAILY_GIFT_CLAIM_LIMIT + " quà tình bạn.");
         }
-        List<Friendship> waiting = friendRepo.findByFriendIdAndGiftUnclaimedTrue(me.getId()).stream()
+        List<Friendship> waiting = friendRepo.findByFriendIdAndGiftUnclaimedTrueForUpdate(me.getId()).stream()
                 .filter(f -> Friendship.ACCEPTED.equals(f.getStatus()))
                 .sorted(Comparator.comparing(Friendship::getId))
                 .toList();
