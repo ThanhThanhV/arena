@@ -78,10 +78,11 @@ function renderLayers(){
 function updatePreview(){const has=layers.length>0;$('playBtn').disabled=!has;$('stopBtn').disabled=!playing;$('exportGif').disabled=!has;$('previewStatus').textContent=has?layers.length+' layer đã tách. Chạy preview để xem chuyển động.':'Chưa có layer. Hãy tách ít nhất một bộ phận để thử.';drawPreview(0)}
 function drawPreview(t){
  pctx.clearRect(0,0,384,384);if(!img.complete||!img.naturalWidth)return;
- const scale=1.35,ox=192-W*scale/2,oy=185-H*scale/2,amp=Number($('motion').value);
- // Original silhouette is the base; cutout layers are drawn over it. This intentionally exposes
- // overlap/occlusion problems rather than pretending hidden pixels have been reconstructed.
- pctx.save();pctx.translate(192,185+Math.sin(t*2)*amp*.35);pctx.scale(scale,scale);pctx.drawImage(img,-W/2,-H/2);
+ const scale=1.35,amp=Number($('motion').value),base=document.createElement('canvas');base.width=W;base.height=H;const bx=base.getContext('2d');bx.drawImage(img,0,0,W,H);
+ // Remove selected regions from the base before animating their cutouts. Transparent gaps are
+ // intentional: they reveal where hidden artwork must be reconstructed for a production rig.
+ bx.globalCompositeOperation='destination-out';layers.forEach(l=>bx.drawImage(l.canvas,0,0));bx.globalCompositeOperation='source-over';
+ pctx.save();pctx.translate(192,185+Math.sin(t*2)*amp*.35);pctx.scale(scale,scale);pctx.drawImage(base,-W/2,-H/2);
  layers.forEach(l=>{const angle=Math.sin(t*2+l.phase)*.025*amp;pctx.save();pctx.translate(l.pivot.x-W/2,l.pivot.y-H/2);pctx.rotate(angle);pctx.drawImage(l.canvas,-l.pivot.x,-l.pivot.y);pctx.restore()});pctx.restore();
 }
 function tick(now){if(!playing)return;if(!start)start=now;drawPreview((now-start)/1000);raf=requestAnimationFrame(tick)}
