@@ -55,7 +55,7 @@ const CSS = `
 .hv-original-skins{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .hv-original-skin{border:1px solid #d8b66b66;border-radius:20px;padding:6px 11px;color:#f6d58c;background:#ffffff0b;font-size:12px}
 .hv-original-status{position:absolute;left:12px;bottom:12px;padding:6px 10px;border-radius:8px;background:#070d18cc;color:#f7d88c;font-size:12px}
-@media(max-width:700px){.hv-original-card{grid-template-columns:1fr;grid-template-rows:42% 58%;height:96vh}.hv-original-info{padding:16px}.hv-original-name{font-size:23px}.hv-original-desc{margin:8px 0 12px}}
+@media(max-width:700px){.hv-original-card{grid-template-columns:1fr;grid-template-rows:42% 58%;height:96vh}.hv-original-info{padding:16px}.hv-original-name{font-size:23px}.hv-original-desc{margin:8px 0 12px}}`;
 
 function ensureCss() {
     if (document.getElementById('hv-heroes-css')) return;
@@ -148,6 +148,7 @@ export async function openHeroBag() {
 }
 
 export function closeHeroBag() {
+    if (originalDetail) originalDetail.close();
     if (bag) bag.host.style.display = 'none';
 }
 
@@ -219,8 +220,9 @@ function openOriginalHeroDetail(hero) {
     const card = detailNode('section', 'hv-original-card');
     const stageHost = detailNode('div', 'hv-original-stage');
     const fallback = document.createElement('img');
-    fallback.src = heroDrawUrl(hero);
+    fallback.src = hero.drawAvailable ? heroDrawUrl(hero) : '';
     fallback.alt = hero.name;
+    if (!hero.drawAvailable) fallback.style.display = 'none';
     stageHost.appendChild(fallback);
     const canvas = document.createElement('canvas');
     canvas.width = 720; canvas.height = 1280;
@@ -253,18 +255,43 @@ function openOriginalHeroDetail(hero) {
         skills.appendChild(item);
     });
     info.append(name, meta, role, desc, skillTitle, skills);
-    if (hero.skins?.length) {
-        info.appendChild(detailNode('h3', '', 'Skin có Spine'));
-        const skinList = detailNode('div', 'hv-original-skins');
-        hero.skins.forEach(s => skinList.appendChild(detailNode('span', 'hv-original-skin', s.name || s.modelId)));
-        info.appendChild(skinList);
-    }
-    card.append(close, stageHost, info);
-    overlay.appendChild(card);
-    document.body.appendChild(overlay);
 
     let stage = null;
     let closed = false;
+    const playModel = async (model, label) => {
+        if (!stage || closed) return;
+        try {
+            const data = await stage.loadData(model.startsWith('sanim_') ? model : `sanim_${model}`);
+            if (closed) return;
+            stage.actors = stage.actors.filter(a => a.kind !== 'hero');
+            const actor = stage.addActor(data, 360, 190, false);
+            actor.scale = 0.58;
+            canvas.style.opacity = '1';
+            fallback.style.display = 'none';
+            status.textContent = `Spine gốc • ${label || 'animation idle'}`;
+        } catch {
+            status.textContent = `Không tải được ${label || 'Spine'}; hiển thị ảnh minh họa nếu có`;
+        }
+    };
+    if (hero.skins?.length) {
+        info.appendChild(detailNode('h3', '', 'Skin có Spine'));
+        const skinList = detailNode('div', 'hv-original-skins');
+        const baseButton = detailNode('button', 'hv-original-skin', 'Mẫu gốc');
+        baseButton.type = 'button';
+        baseButton.onclick = () => playModel(hero.model, 'mẫu gốc');
+        skinList.appendChild(baseButton);
+        hero.skins.forEach(s => {
+            const button = detailNode('button', 'hv-original-skin', s.name || s.modelId);
+            button.type = 'button';
+            button.onclick = () => playModel(s.modelId, s.name);
+            skinList.appendChild(button);
+        });
+        info.appendChild(skinList);
+    }
+
+    card.append(close, stageHost, info);
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
     const closeDetail = () => {
         if (closed) return;
         closed = true;
@@ -278,14 +305,7 @@ function openOriginalHeroDetail(hero) {
     if (hero.modelAvailable) {
         try {
             stage = new SpineStage(canvas);
-            stage.loadData(hero.model).then(data => {
-                if (closed) { stage.dispose(); return; }
-                const actor = stage.addActor(data, 360, 190, false);
-                actor.scale = 0.58;
-                canvas.style.opacity = '1';
-                fallback.style.display = 'none';
-                status.textContent = 'Spine gốc • animation idle';
-            }).catch(() => { status.textContent = 'Không tải được Spine; hiển thị ảnh minh họa'; });
+            playModel(hero.model, 'animation idle');
         } catch {
             status.textContent = 'WebGL không khả dụng; hiển thị ảnh minh họa';
         }
