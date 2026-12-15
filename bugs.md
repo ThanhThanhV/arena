@@ -239,3 +239,27 @@ Dùng `PlayerProfileRepository.findByIdForUpdate()` để khóa hồ sơ ngườ
 **Status:** Đã áp dụng trong `SocialService`, `SummonService`, `TreasureHuntService`, `ShopService`. CI cho các commit social đã PASS; CI cho các thay đổi kinh tế đang chạy.
 
 **Remaining:** Cần bổ sung test tải đồng thời để xác minh hành vi dưới nhiều request thực tế; khóa hồ sơ chưa thay thế ràng buộc unique/index ở mọi bảng chi tiết.
+
+
+
+### BUG-10 — Player progression, equipment and inventory mutations bypass player-level serialization
+
+**Area:** Hero progression / Formation / Equipment / Relic / Sigil / Talent / Inventory / Skin  
+**Severity:** High (có thể ghi đè số dư cũ, tiêu thụ trùng vật phẩm/phôi hoặc vượt giới hạn khi request đồng thời)
+
+**Finding**
+
+Nhiều mutation service vẫn tải `PlayerProfile` bằng truy vấn thông thường rồi mới kiểm tra tài nguyên và thay đổi dữ liệu. Vì vậy, thao tác nâng cấp tướng, thức tỉnh, phân rã, ghép Thiên Phú/Ấn Ký, nâng cấp Bảo Khí/Trang Bị, mở rương, ghép mảnh, mua skin hoặc cập nhật đội hình có thể chạy song song với các mutation khác trên cùng người chơi mà không dùng chung khóa.
+
+**Fix**
+
+Đã thêm `findByIdForUpdate()` ngay sau khi lấy hồ sơ người chơi trong các mutation thuộc:
+- `HeroService` — nâng cấp, đột phá, tái sinh, tăng sao, thức tỉnh, tách mảnh, phân rã, trả hàng loạt và mua mảnh.
+- `FormationService` — cập nhật đội hình.
+- `EquipmentService`, `RelicService`, `SigilService`, `TalentService` — trang bị/tháo, nâng cấp, ghép, chế tạo, phân rã và tiêu hao tài nguyên.
+- `InventoryService` — mở vật phẩm, ghép mảnh; `addItem` cũng khóa profile trước khi cập nhật stack.
+- `SkinService` — mua và mặc skin.
+
+**Status:** Đã cập nhật code trên branch `v1.0`; CI và test suite cho loạt commit này chưa được xác nhận tại thời điểm ghi nhận.
+
+**Remaining:** Rà soát các luồng grant/drop chạy theo playerId không lấy profile từ bootstrap; kiểm tra unique constraint và optimistic locking ở các bảng item/stash; bổ sung test đồng thời cho double-spend, double-consume và giới hạn kho.
