@@ -42,8 +42,7 @@ public class EquipmentService {
 
     @Transactional
     public EquipmentDto equip(Long equipmentId, Long heroId) {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
-        profile = playerRepo.findByIdForUpdate(profile.getId())
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         EquipmentInstance eq = equipmentRepo.findByIdAndPlayerId(equipmentId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy trang bị #" + equipmentId));
@@ -66,8 +65,7 @@ public class EquipmentService {
 
     @Transactional
     public EquipmentDto unequip(Long equipmentId) {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
-        profile = playerRepo.findByIdForUpdate(profile.getId())
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         EquipmentInstance eq = equipmentRepo.findByIdAndPlayerId(equipmentId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy trang bị #" + equipmentId));
@@ -79,8 +77,7 @@ public class EquipmentService {
     @Transactional
     public EquipmentDto enhance(Long equipmentId, int times) {
         int steps = Math.max(1, Math.min(10, times));
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
-        profile = playerRepo.findByIdForUpdate(profile.getId())
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         EquipmentInstance eq = equipmentRepo.findByIdAndPlayerId(equipmentId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy trang bị #" + equipmentId));
@@ -112,8 +109,7 @@ public class EquipmentService {
 
     @Transactional
     public EquipmentDto forgeUpgrade(Long equipmentId) {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
-        profile = playerRepo.findByIdForUpdate(profile.getId())
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         EquipmentInstance target = equipmentRepo.findByIdAndPlayerId(equipmentId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy trang bị #" + equipmentId));
