@@ -129,8 +129,8 @@ export async function openHeroBag() {
             if (t) { t.textContent = 'Anh Hùng'; t.style.color = '#ffe873'; }
         }
         // lọc theo 7 hệ HeroRace trong TAB_Hero gốc
-        bag.filter = null;
-        Object.entries(RACE_BTN).forEach(([btn, race]) => ui.click(btn, () => { bag.filter = bag.filter === race ? null : race; renderBag(); }));
+        bag.filter = 6; // Button_type_6 trong game gốc là Tất cả
+        Object.entries(RACE_BTN).forEach(([btn, race]) => ui.click(btn, () => { bag.filter = race; renderBag(); }));
         ui.show('Button_type_7');
         ui.click('Button_form', () => openLine({ onSaved: () => renderBag() }));
         const list = ui.el('ListView_page1');
@@ -176,7 +176,7 @@ function renderBag() {
     if (!list) return;
     const keep = list.scrollTop;
     list.innerHTML = '';
-    const heroes = (originalHeroes || []).filter(h => !bag.filter || Number(h.race) === bag.filter);
+    const heroes = (originalHeroes || []).filter(h => bag.filter === 6 || Number(h.race) === bag.filter);
     Object.entries(RACE_BTN).forEach(([btn, race]) => { const b = ui.el(btn); if (b) b.style.filter = bag.filter && bag.filter !== race ? 'grayscale(1) brightness(.7)' : ''; });
     heroes.forEach(h => {
         const el = originalHeroCell(ui, h);
@@ -196,7 +196,9 @@ function originalHeroCell(ui, h) {
     el.classList.add('hv-cell');
     const frame = Math.max(2, Math.min(6, Math.ceil(Number(h.quality || h.initialStar * 3) / 3)));
     setBg(row.el('Image_bg'), qualityFrame(frame));
-    setBg(row.el('Image_icon'), heroHeadUrl(h));
+    const icon = row.el('Image_icon');
+    if (h.headAvailable) setBg(icon, heroHeadUrl(h));
+    else if (icon) { setBg(icon, null); icon.style.background = 'radial-gradient(circle,#34445f,#111827)'; }
     setBg(row.el('Image_race_type'), uiTex(RACE_ICONS[h.race] || 'common_33.png'));
     row.text('Text_lv', h.typeName || 'Tướng gốc');
     row.hide('Image_rank');
