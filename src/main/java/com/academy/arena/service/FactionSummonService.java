@@ -91,7 +91,7 @@ public class FactionSummonService {
         p.setHeroCards(p.getHeroCards() + CARDS_PER_SUMMON * count);
         p = playerRepo.save(p);
         return new FactionSummonResultDto(pulls, "Triệu hồi hệ " + faction.getDisplayName() + " ×" + count, toDto(p));
-    
+    }
 
     @Transactional
     public FactionSummonResultDto transmute(Long heroId) {
@@ -124,7 +124,7 @@ public class FactionSummonService {
         CodexService.appendUnlockedCode(p, next.code());
         p = playerRepo.save(p);
         return new FactionSummonResultDto(List.of(), cur.name() + " đã chuyển đổi thành " + next.name() + "!", toDto(p));
-    
+    }
 
     @Transactional
     public FactionSummonResultDto buyFromShop(String templateCode) {
@@ -142,7 +142,7 @@ public class FactionSummonService {
         SummonPullDto pull = summonService.grantHero(p, Rarity.SSR, null, templateCode, new HashSet<>(), ThreadLocalRandom.current());
         p = playerRepo.save(p);
         return new FactionSummonResultDto(List.of(pull), "Đã đổi " + t.name() + "!", toDto(p));
-    
+    }
 
     private FactionSummonStateDto toDto(PlayerProfile p) {
         List<FactionShopEntryDto> shop = catalog.getAllHeroes().stream()
