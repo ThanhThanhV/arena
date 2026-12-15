@@ -393,7 +393,7 @@ Player row locks serialize requests from one player, but they do not serialize u
 
 **Fix:** The scheduled purge now rechecks the locked profile's latest activity timestamp against the same cutoff before deleting. Session-destroy cleanup retains its immediate-purge behavior.
 
-**Status:** Fixed in commit `1f9d4b8b`. CI pending.
+**Status:** Fixed in commit `1f9d4b8b`. CI PASS.
 
 ### BUG-16 — Guest cleanup updated shared Guild memberCount without a row lock
 
@@ -403,7 +403,7 @@ Player row locks serialize requests from one player, but they do not serialize u
 
 **Fix:** Cleanup now uses `GuildRepository.findByIdForUpdate()` before changing or deleting the Guild. The lock order remains PlayerProfile then Guild, matching `GuildService` mutation paths. The scheduled Guest purge also rechecks activity after acquiring the profile lock (BUG-01 follow-up).
 
-**Status:** Fixed in commit `1f9d4b8b`. CI pending.
+**Status:** Fixed in commit `1f9d4b8b`. CI PASS.
 
 ### Verification update
 
@@ -419,7 +419,7 @@ Player row locks serialize requests from one player, but they do not serialize u
 
 **Fix:** `getOrResetProgress()` now locks the owning PlayerProfile before loading, creating or resetting QuestProgress. Existing callers that already hold the same lock reuse it in the current transaction.
 
-**Status:** Fixed in commit `98ef4d59`. CI pending.
+**Status:** Fixed in commit `98ef4d59`. CI PASS.
 
 **Verification update:** BUG-01 follow-up and BUG-16 Guild locking passed CI at commit `1f9d4b8b`. Chat paging/cooldown/retention passed at `aa510d34`.
 
@@ -431,7 +431,7 @@ Player row locks serialize requests from one player, but they do not serialize u
 
 **Fix:** Added `PlayerProfileRepository.findLowestIdForUpdate()` and use the lowest-ID profile row as a database-backed mutex before checking/seeding the NPC directory. All GuildService entry points already hold the caller's player lock, so the additional lock serializes initialization across application instances.
 
-**Status:** Fixed in commits `dad366b5` and `39efd9f0`. CI pending.
+**Status:** Fixed in commits `dad366b5` and `39efd9f0`. CI PASS at `eec0753d`.
 
 **Verification update:** BUG-24 welfare serialization, BUG-01 stale-Guest recheck, BUG-16 Guild cleanup lock, BUG-18/19/20 chat fixes and BUG-25 QuestProgress serialization have all passed CI on their respective code commits.
 
