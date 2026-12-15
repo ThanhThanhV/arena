@@ -1,3 +1,9 @@
+## 2026-12-15 — Claude — Nhánh v2-classic: bỏ giao diện cũ, client tái hiện bản gốc làm giao diện chính
+- Gỡ toàn bộ FE cũ (`static/js|css|tools|assets`, `templates/index.html`). `/` = client classic (`templates/index.html` + `static/classic/`). Backend không đổi.
+- Màn chính: UICity + UIMainHome + UIMainHomeTitle gốc; tên nút / cấp mở từ `TAB_OpenShow`. Đã chạy: Thành Chính, Túi Đồ (UIBag + popup Thiên Phú / Ấn Ký + Tiệm Kỹ Năng), Hợp Thành Ấn Ký, xem Spine tướng gốc. Nút khác báo "chưa tái hiện".
+- `GameApiIntegrationTest`: trang gốc kiểm `classicRoot` thay `battleCanvas`. ESLint + esbuild sạch; chụp thử Chrome headless với API giả lập (Thành Chính, Túi Đồ hiển thị đúng).
+- Lưu ý: cần `mvn clean` để bỏ file FE cũ còn trong `target/classes`. Gói gốc (`hvbv-pack`, gitignore) phải có: layout `UICity/UIMainHome/UIMainHomeTitle` + `classic/openshow.json`.
+
 ## 2026-12-15 — Claude — Classic: bắt đầu tái hiện client gốc HVBV (giai đoạn 1)
 - Kế hoạch & kiến trúc: `docs/CLASSIC_REMAKE_PLAN.md` (chỉ dùng cục bộ, tài nguyên gốc không vào repo).
 - `config/ClassicClientConfig`: map `/classic-game/**` → `academy.classic.game-dir` (env `ACADEMY_CLASSIC_GAME_DIR`, `run-local.ps1` đặt sẵn; trống = tắt).

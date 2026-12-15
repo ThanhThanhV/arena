@@ -18,11 +18,25 @@
 | Backend | Giữ Spring Boot + MySQL. Thiếu gì thì đối chiếu 90 file `*_pb.lua` (giao thức gốc) để bổ sung API / bảng. |
 | Trận đánh | Server tính, client phát lại (bản gốc `battle_pb` và backend hiện tại cùng mô hình) → ánh xạ `BattleEventDto` sang động tác Spine (`att`, `skill`, `ultimateskill`, `behit`, `death`, `move`…). |
 
-Client classic chạy song song ở `/classic/…`, không ảnh hưởng giao diện hiện tại.
+Nhánh **`v2-classic`**: đã gỡ toàn bộ giao diện cũ (`static/js`, `static/css`, `static/tools`, `static/assets`, `templates/index.html`).
+Trang gốc `/` là client classic; backend giữ nguyên.
+
+```
+templates/index.html          khung máy 720×1280 (Thymeleaf)
+static/classic/
+  main.js, classic.css        Thành Chính (UICity) + thanh chức năng (UIMainHome) + thông tin (UIMainHomeTitle)
+  core/api.js                 client REST của backend
+  core/state.js, confirm.js   trạng thái, toast, khóa thao tác, hộp xác nhận tạm
+  engine/csb-ui.js            dựng bố cục .csb gốc (JSON từ csb_export.py)
+  engine/icon-pack.js, icons  icon gốc từ gói cục bộ
+  screens/bag.js, talent.js, sigil.js   Túi Đồ, Thiên Phú, Ấn Ký (đã tái hiện)
+  spine.html, spine-viewer.js trình xem Spine tướng gốc
+```
+Tên nút / cấp mở lấy từ `TAB_OpenShow` (`hvbv-pack/classic/openshow.json`).
 
 ## Lộ trình
 
-1. **Nền** — ✅ xem Spine tướng gốc (`/classic/index.html`, 95 tướng). ⬜ bộ đọc `.csb` bằng JS, font, particle `.plist`, khung màn hình 720×1280, chuyển cảnh.
+1. **Nền** — ✅ xem Spine tướng gốc (`/classic/spine.html`, 95 tướng). ✅ Thành Chính + thanh chức năng + Túi Đồ gốc chạy trên backend. ⬜ bộ đọc `.csb` bằng JS, font, particle `.plist`, khung màn hình 720×1280, chuyển cảnh.
 2. **Dữ liệu gốc vào backend** — catalog 97 tướng gốc (`TAB_Hero`, `TAB_Skill`, `TAB_Buffer`…), sao / đột phá, trang bị, quái & ải. Giữ khả năng thay bằng catalog riêng (dữ liệu-hóa, không hard-code).
 3. **Vòng chơi chính** — Đăng nhập, Sảnh, Anh Hùng (66 màn `myHero`), Túi, Đội hình, Trận đánh Spine, Ải, Triệu hồi, Tiệm.
 4. **Tính năng đã có backend** — Bang, Đấu Trường, Tầm Bảo, Nhiệm vụ, Phúc lợi, Bạn bè, Chat…

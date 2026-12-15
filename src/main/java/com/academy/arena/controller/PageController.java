@@ -10,7 +10,7 @@ public class PageController {
     @GetMapping("/")
     public String index(Model model) {
         model.addAttribute("appTitle", "Học Viện Chiến Đấu - Academy Arena");
-        model.addAttribute("appVersion", "MVP v1.0");
+        model.addAttribute("appVersion", "v2-classic");
         return "index";
     }
 }

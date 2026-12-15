@@ -98,3 +98,18 @@ os.makedirs(os.path.join(PACK, 'classic'), exist_ok=True)
 json.dump({'version': 1, 'heroes': out}, open(os.path.join(PACK, 'classic', 'heroes.json'), 'w', encoding='utf-8'),
           ensure_ascii=False, indent=1)
 print('heroes with spine:', len(out), '/', len(heroes))
+
+# Nút chức năng ở Sảnh / Thành Chính (UIMainHome, UICity): tên hiển thị, cấp mở, màn gốc
+oh, orows = load_tab('OpenShow')
+oc = {h: i for i, h in enumerate(oh)}
+funcs = []
+for fid, v in sorted(orows.items()):
+    def go(k):
+        i = oc.get(k)
+        return lua_value(v[i]) if i is not None and i < len(v) else None
+    parms = re.findall(r'-?\d+', v[oc['u_OpenParms']]) if 'u_OpenParms' in oc else []
+    funcs.append({'id': fid, 'name': go('s_Name'), 'btn': go('s_BtnName'), 'type': go('Type'),
+                  'openLv': int(parms[0]) if parms else 1, 'ui': go('s_UiName'), 'icon': go('s_Icon')})
+json.dump({'version': 1, 'functions': funcs}, open(os.path.join(PACK, 'classic', 'openshow.json'), 'w', encoding='utf-8'),
+          ensure_ascii=False, indent=1)
+print('open-show functions:', len(funcs))

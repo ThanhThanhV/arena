@@ -33,7 +33,7 @@ class GameApiIntegrationTest {
         // 1. Thymeleaf root page
         mockMvc.perform(get("/").session(session))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("battleCanvas")));
+                .andExpect(content().string(containsString("classicRoot")));
 
         // 2. Initial state on isolated guest session
         MvcResult stateRes = mockMvc.perform(get("/api/state").session(session))
