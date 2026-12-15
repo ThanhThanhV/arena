@@ -85,13 +85,13 @@ Cập nhật: 2026-12-15. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
 
 ### A. Màn chưa tái hiện (nút còn báo "chưa tái hiện")
 
-> Đã hoàn thành trong đợt classic ngày 2026-12-15: **Tháp Vô Tận** (`screens/tower.js`) và **Thần Khí** (`screens/magic.js`). Hai màn dùng API backend hiện hữu, không tạo endpoint giả; xem ghi chú trong `docs/AI_WORKLOG.md`.
+> Đã hoàn thành trong đợt classic ngày 2026-12-15: **Tháp Vô Tận** (`screens/tower.js`) và **Thần Khí** (`screens/magic.js`) và **Mạo Hiểm** (`screens/adventure.js`: Phó Bản Ngày + Săn Boss). Các màn dùng API backend hiện hữu, không tạo endpoint giả; xem ghi chú trong `docs/AI_WORKLOG.md`.
 
 | Chức năng (TAB_OpenShow) | Màn gốc | Backend | Ghi chú |
 |---|---|---|---|
 | Tháp Vô Tận | UITower | có (`GET /api/pve/overview`, `POST /api/pve/tower/battle`) | Classic UI đã tích hợp; tầng tiếp theo do backend xác định |
 | Thần Khí | UIMagic | có trong `/api/state`; thao tác `/api/artifacts/{code}/unlock|equip|upgrade` | Classic UI đã tích hợp |
-| Mạo Hiểm | UIAdventure | có một phần (`/api/pve` hầm ngục, boss thế giới) | |
+| Mạo Hiểm | UIAdventure | có (`GET /api/pve/overview`, `POST /api/pve/dungeon/{type}/battle`, `POST /api/pve/boss/battle`, `POST /api/pve/boss/claim/{milestoneIndex}`) | Classic UI đã tích hợp Phó Bản Ngày và Săn Boss |
 | Guild | UIGuildHall | có (`/api/guild`) | |
 | Tầm Bảo | UILucky | có (`/api/treasure`) | |
 | Triệu Hồi Hệ | UIHighCall | có (`/api/faction-summon`) | |
@@ -135,8 +135,8 @@ Cập nhật: 2026-12-15. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
 
 ### E. Thứ tự đề xuất
 
-1. Tháp Vô Tận, Thần Khí.
-2. Mạo Hiểm (hầm ngục, boss thế giới), Tầm Bảo, Triệu Hồi Hệ.
+1. Tháp Vô Tận, Thần Khí, Mạo Hiểm (Phó Bản Ngày + Săn Boss) — Classic UI đã tích hợp.
+2. Tầm Bảo, Triệu Hồi Hệ.
 3. Guild, Bạn bè, Xếp hạng.
 4. Thay các phần **[tạm]** ở mục B bằng popup gốc.
 5. Trận đánh: buff/debuff, đạn bay, âm thanh.

@@ -14,6 +14,7 @@ import { openMail, openShop, openTasks, openWelfare } from './screens/misc.js';
 import { openArena } from './screens/arena.js';
 import { closeTower, openTower } from './screens/tower.js';
 import { closeMagic, openMagic } from './screens/magic.js';
+import { closeAdventure, openAdventure } from './screens/adventure.js';
 
 const msgEl = document.getElementById('clMsg');
 const bagModal = document.getElementById('inventoryModal');
@@ -55,6 +56,7 @@ async function openBag() {
     closeHeroBag();
     closeTower();
     closeMagic();
+    closeAdventure();
     await refreshState();
     await renderHvbvBag(bagHooks);
     setActive('Button_btn_func8');
@@ -66,6 +68,7 @@ async function openBattle() {
     closeHeroBag();
     closeTower();
     closeMagic();
+    closeAdventure();
     try {
         await refreshState();
         await openHook();
@@ -81,6 +84,7 @@ async function openHeroes() {
     closeHook();
     closeTower();
     closeMagic();
+    closeAdventure();
     try {
         await refreshState();
         await openHeroBag();
@@ -92,14 +96,20 @@ async function openHeroes() {
 
 async function openTowerScreen() {
     bagModal.style.display = 'none';
-    closeHook(); closeHeroBag(); closeMagic();
+    closeHook(); closeHeroBag(); closeMagic(); closeAdventure();
     try { await refreshState(); await openTower(); }
     catch (e) { showToast('Không mở được Tháp Vô Tận: ' + e.message, true); }
 }
 
+async function openAdventureScreen() {
+    bagModal.style.display = 'none';
+    closeHook(); closeHeroBag(); closeTower(); closeMagic();
+    try { await refreshState(); await openAdventure(); }
+    catch (e) { showToast('Không mở được Mạo Hiểm: ' + e.message, true); }
+}
 async function openMagicScreen() {
     bagModal.style.display = 'none';
-    closeHook(); closeHeroBag(); closeTower();
+    closeHook(); closeHeroBag(); closeTower(); closeAdventure();
     try { await refreshState(); await openMagic(); }
     catch (e) { showToast('Không mở được Thần Khí: ' + e.message, true); }
 }
@@ -109,6 +119,7 @@ function closeOverlays() {
     closeHeroBag();
     closeTower();
     closeMagic();
+    closeAdventure();
     setActive('Button_btn_func6');
 }
 
@@ -154,7 +165,7 @@ function labelAndWire(ui) {
         });
         ui.click(btn, () => {
             if (locked) { showToast(`${f.name}: mở ở cấp ${f.openLv}.`, true); return; }
-            const act = ACTIONS[f.btn] || (f.ui === 'UITower' ? openTowerScreen : f.ui === 'UIMagic' ? openMagicScreen : null);
+            const act = ACTIONS[f.btn] || (f.ui === 'UITower' ? openTowerScreen : f.ui === 'UIMagic' ? openMagicScreen : f.ui === 'UIAdventure' ? openAdventureScreen : null);
             if (act) { act(); setActive(f.btn); }
             else showToast(`${f.name} (${f.ui}) chưa được tái hiện.`);
         });

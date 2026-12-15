@@ -1,3 +1,9 @@
+## 2026-12-15 — GPT — Classic: tích hợp Mạo Hiểm (Phó Bản Ngày + Săn Boss)
+- Tạo `screens/adventure.js`: 4 phó bản × 3 độ khó, lượt dùng trong ngày, lực chiến đề xuất và phần thưởng; Săn Boss có lượt còn lại, sát thương ngày/kỷ lục, thanh tiến độ và nhận mốc thưởng.
+- Tái sử dụng `playBattle()` cho kết quả phó bản/Boss; làm mới state + overview sau trận; claim milestone qua API backend.
+- Nối `UIAdventure` trong `main.js`, đóng các overlay classic khác khi chuyển màn. Không thay đổi backend.
+- Kiểm tra: đối chiếu DTO/controller/service/API client; CI #268 PASS cho commit trước (Maven tests). Commit này cần CI chạy lại; chưa kiểm tra UI thực tế trên trình duyệt.
+
 ## 2026-12-15 — GPT — Classic: tích hợp Tháp Vô Tận và Thần Khí
 - Tạo `screens/tower.js`: hiển thị tầng đã qua / tầng kế tiếp / lực chiến đề xuất; gọi `GET /api/pve/overview` và `POST /api/pve/tower/battle`; dùng lại `screens/battle.js`, làm mới state sau trận và hỗ trợ đánh lại.
 - Tạo `screens/magic.js`: danh sách Thần Khí từ `state.data.artifacts`; mở khóa, trang bị, nâng cấp qua các API hiện có; kiểm tra tài nguyên, làm mới state sau thao tác.
