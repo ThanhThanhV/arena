@@ -92,7 +92,8 @@ public class AfkService {
 
     @Transactional
     public AfkClaimResultDto claimAfkRewards() {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         AfkStatusDto status = getAfkStatus(profile);
         if (status.accruedGold() <= 0 && status.accruedExp() <= 0 && status.accruedStones() <= 0) {
             throw new IllegalStateException("Rương AFK chưa tích lũy đủ tài nguyên, hãy chờ thêm một chút.");
@@ -109,11 +110,12 @@ public class AfkService {
 
         return new AfkClaimResultDto(status.accruedGold(), status.accruedExp(), status.accruedStones(), false,
                 status.accruedNormalTickets(), status.accruedFriendshipPoints(), 0L);
-    }
+    
 
     @Transactional
     public AfkClaimResultDto quickBattle() {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         LocalDate today = LocalDate.now();
         if (!today.equals(profile.getQuickBattleResetDate())) {
             profile.setQuickBattleResetDate(today);
@@ -151,5 +153,5 @@ public class AfkService {
         questService.recordAfkClaim(profile.getId());
 
         return new AfkClaimResultDto(gold, exp, stones, true, tickets, friendship, gemCost);
-    }
+    
 }
