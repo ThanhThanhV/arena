@@ -281,7 +281,9 @@ export async function playBattle(report, opts) {
         const shieldAfter = hasShieldAfter ? ev.shieldAfter : shieldBefore;
         const hpDelta = hpAfter - hpBefore;
         const shieldDelta = shieldAfter - shieldBefore;
-        if (ev.type !== 'HEAL' && ev.amount > 0 && ev.actorUnitId) {
+        const actorUnit = ev.actorUnitId ? units.get(ev.actorUnitId) : null;
+        // Chỉ tính sát thương thực hiện lên đối thủ cho MVP; loại DoT tự gây và buff đồng minh.
+        if (ev.type !== 'HEAL' && ev.amount > 0 && actorUnit && actorUnit.playerSide !== t.playerSide) {
             dealt.set(ev.actorUnitId, (dealt.get(ev.actorUnitId) || 0) + ev.amount);
         }
 
@@ -293,6 +295,9 @@ export async function playBattle(report, opts) {
         } else if (hpDelta < 0) {
             floatNum(t, `-${Math.abs(hpDelta)}`, ev.crit ? 'crit' : 'dmg');
             if (t.actor && !t.actor.dead && hpAfter > 0) play(t, 'behit');
+            if (shieldDelta !== 0) {
+                floatNum(t, `${shieldDelta > 0 ? '+' : '-'}${Math.abs(shieldDelta)} 🛡`, 'info');
+            }
         } else if (shieldDelta !== 0) {
             floatNum(t, `${shieldDelta > 0 ? '+' : '-'}${Math.abs(shieldDelta)} 🛡`, 'info');
         } else if (ev.skillName && ev.type !== 'BUFF') {
