@@ -114,7 +114,7 @@ Cập nhật: 2026-12-15. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
 - **[tạm]** Thức tỉnh tự chọn phôi → thêm chọn phôi thủ công.
 - Trang bị: popup chi tiết gốc (UITipsEquip), hiệu ứng bộ trang bị trên màn tướng.
 - Túi: chạm trang bị / Bảo Khí trong túi mới chỉ hiện dòng thông tin.
-- Trận đánh: **biểu tượng buff/debuff/khiên theo trạng thái backend đã cập nhật trực tiếp trên từng tướng**; còn thiếu đạn bay (`OrbType` / `OrbEffect`), hiệu ứng cảnh (`u_SceneEffectId`), hiệu ứng thần khí / thẻ bài (DUEL_DISK_SKILL đang chỉ hiện chữ), âm thanh / nhạc nền, màn nhanh x2 lưu lại.
+- Trận đánh: **biểu tượng buff/debuff/khiên theo trạng thái backend đã cập nhật trực tiếp trên từng tướng; hiệu ứng cảnh `u_SceneEffectId` đã được khôi phục theo `Hero.lua`** (tâm sân, tâm phe, trước cột mục tiêu, offset và đảo chiều). Còn thiếu đạn bay (`OrbType` / `OrbEffect`), hiệu ứng thần khí / thẻ bài (DUEL_DISK_SKILL đang chỉ hiện chữ), âm thanh / nhạc nền, màn nhanh x2 lưu lại.
 - Màn treo máy: quái theo ải thật (đang lấy đội địch trận treo máy), rơi đồ bay vào rương.
 - Triệu hồi: chưa thử màn 10 thẻ; hoạt ảnh triệu hồi gốc.
 - Tên kỹ năng: đang dùng tên backend (tên tướng đã theo bản gốc).
