@@ -92,9 +92,9 @@ class Group3SocialApiIntegrationTest {
         MockHttpSession session = new MockHttpSession();
         JsonNode state = getJson(session, "/api/state");
         long playerId = state.get("profile").get("id").asLong();
-        long cursor = chatMessageRepo.findAll().stream()
-                .mapToLong(ChatMessage::getId)
-                .max().orElse(0L);
+        ChatMessage seed = chatMessageRepo.save(new ChatMessage(
+                "WORLD", null, playerId, "Backlog Tester", 1, null, "backlog-seed"));
+        long cursor = seed.getId();
 
         List<Long> insertedIds = new ArrayList<>();
         for (int i = 0; i < 55; i++) {
