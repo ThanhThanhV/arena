@@ -422,3 +422,15 @@ Player row locks serialize requests from one player, but they do not serialize u
 **Status:** Fixed in commit `98ef4d59`. CI pending.
 
 **Verification update:** BUG-01 follow-up and BUG-16 Guild locking passed CI at commit `1f9d4b8b`. Chat paging/cooldown/retention passed at `aa510d34`.
+
+### BUG-15 — NPC Guild initialization raced across different players
+
+**Area:** Guild bootstrap
+
+**Finding:** `seedNpcGuildsIfEmpty()` used `guildRepo.count()` followed by inserts. The unique Guild name constraint prevented duplicate NPC rows, but concurrent first requests from different players could still make one transaction fail on the duplicate insert.
+
+**Fix:** Added `PlayerProfileRepository.findFirstByOrderByIdAscForUpdate()` and use the lowest-ID profile row as a database-backed mutex before checking/seeding the NPC directory. All GuildService entry points already hold the caller's player lock, so the additional lock serializes initialization across application instances.
+
+**Status:** Fixed in commits `dad366b5` and `39efd9f0`. CI pending.
+
+**Verification update:** BUG-24 welfare serialization, BUG-01 stale-Guest recheck, BUG-16 Guild cleanup lock, BUG-18/19/20 chat fixes and BUG-25 QuestProgress serialization have all passed CI on their respective code commits.
