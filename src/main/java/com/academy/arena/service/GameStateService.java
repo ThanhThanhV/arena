@@ -1,5 +1,7 @@
 package com.academy.arena.service;
 
+import com.academy.arena.util.GameTime;
+
 import com.academy.arena.domain.catalog.GameCatalog;
 import com.academy.arena.domain.catalog.HeroTemplate;
 import com.academy.arena.domain.catalog.StageDefinition;
@@ -117,7 +119,7 @@ public class GameStateService {
     @Transactional
     public GameStateDto getFullState() {
         PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
-        int quickUsed = LocalDate.now().equals(profile.getQuickBattleResetDate())
+        int quickUsed = GameTime.today().equals(profile.getQuickBattleResetDate())
                 ? profile.getQuickBattleUsedToday() : 0;
         WelfareService.VipPerks vip = welfareService.getVipPerks(profile.getId());
 
