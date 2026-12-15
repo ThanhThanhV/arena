@@ -386,3 +386,27 @@ Player row locks serialize requests from one player, but they do not serialize u
 **Fix:** `getOrCreateState()` now acquires `PlayerProfileRepository.findByIdForUpdate()` before reading or creating WelfareState. All public callers are transactional, so creation and VIP EXP mutations are serialized across application instances. Removed the exception-recovery INSERT path.
 
 **Status:** Fixed in commit `8a963fcb`. Test execution pending.
+
+### BUG-01 follow-up — stale candidates are revalidated after locking
+
+**Finding:** The scheduler originally selected stale Guests before locking each row. A Guest could become active after candidate selection but before deletion.
+
+**Fix:** The scheduled purge now rechecks the locked profile's latest activity timestamp against the same cutoff before deleting. Session-destroy cleanup retains its immediate-purge behavior.
+
+**Status:** Fixed in commit `1f9d4b8b`. CI pending.
+
+### BUG-16 — Guest cleanup updated shared Guild memberCount without a row lock
+
+**Area:** Guest cleanup / Guild aggregate
+
+**Finding:** Cleanup locked the Guest profile but loaded the shared Guild row with an ordinary read before decrementing `memberCount`. Concurrent cleanups for different Guests in the same Guild could race; `@Version` would detect a conflict but could fail one entire cleanup transaction.
+
+**Fix:** Cleanup now uses `GuildRepository.findByIdForUpdate()` before changing or deleting the Guild. The lock order remains PlayerProfile then Guild, matching `GuildService` mutation paths. The scheduled Guest purge also rechecks activity after acquiring the profile lock (BUG-01 follow-up).
+
+**Status:** Fixed in commit `1f9d4b8b`. CI pending.
+
+### Verification update
+
+- Welfare serialization (BUG-24): CI PASS at commit `8a963fcb`.
+- Chat cooldown, retention and chronological incremental paging (BUG-18/19/20): CI PASS at commit `aa510d34` (89 tests, 0 failures, 0 errors).
+- Guest cleanup activity recheck and Guild row locking (BUG-01/16): CI run pending at time of this update.
