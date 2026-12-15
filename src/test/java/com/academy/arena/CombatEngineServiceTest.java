@@ -26,6 +26,23 @@ class CombatEngineServiceTest {
     private final CombatEngineService combatEngine = new CombatEngineService();
 
     @Test
+    void duelDiskDamageAgainstEnemyCountsAsPlayerDamage() {
+        BattleEventDto duelDamage = new BattleEventDto(
+                1, BattleEventType.DUEL_DISK_SKILL, "DUEL:RA_PHOENIX", "E_0",
+                "Hỏa Điểu", 1200L, 0L, 3800L, 0, 0,
+                false, false, StatusEffectType.BURN, List.of(), List.of(), "Duel Disk gây sát thương"
+        );
+        BattleEventDto duelHeal = new BattleEventDto(
+                1, BattleEventType.DUEL_DISK_SKILL, "DUEL:WINGED_KURIBOH", "P_0",
+                "Kuriboh", 500L, 300L, 4500L, 0, 0,
+                false, false, StatusEffectType.SHIELD, List.of(), List.of(), "Duel Disk hồi máu"
+        );
+
+        assertTrue(CombatEngineService.isPlayerDamageAgainstEnemy(duelDamage));
+        assertFalse(CombatEngineService.isPlayerDamageAgainstEnemy(duelHeal));
+    }
+
+    @Test
     void factionCounterRulesWorkAsExpected() {
         assertTrue(Faction.SCIENCE.counters(Faction.MAGIC));
         assertTrue(Faction.MAGIC.counters(Faction.COMBAT));
