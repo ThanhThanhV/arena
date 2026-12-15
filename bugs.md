@@ -465,4 +465,4 @@ Player row locks serialize requests from one player, but they do not serialize u
 
 **Fix:** The initializer now acquires `PlayerProfileRepository.findByIdForUpdate()` before reading or creating either set of rows. Added a two-thread integration test that invokes initialization concurrently and verifies exactly one row per monster and one DuelDiskProfile.
 
-**Status:** Fixed in commits `87cb0d78` and `453f432f`. CI pending.
+**Status:** Fixed in commits `87cb0d78`, `453f432f`, and `160823e1`. CI PASS at `160823e1` (91 tests, 0 failures, 0 errors).
