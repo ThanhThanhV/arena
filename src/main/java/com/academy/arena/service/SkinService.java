@@ -85,6 +85,8 @@ public class SkinService {
     @Transactional
     public HeroSkinsDto buy(Long heroId, String skinCode) {
         PlayerProfile p = bootstrapService.getOrCreateDefaultPlayer();
+        p = playerRepo.findByIdForUpdate(p.getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         HeroInstance h = ownHero(p, heroId);
         SkinDef s = skinFor(h, skinCode);
         Set<String> owned = owned(p);
@@ -107,6 +109,8 @@ public class SkinService {
     @Transactional
     public HeroSkinsDto equip(Long heroId, String skinCode) {
         PlayerProfile p = bootstrapService.getOrCreateDefaultPlayer();
+        p = playerRepo.findByIdForUpdate(p.getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         HeroInstance h = ownHero(p, heroId);
         if ("DEFAULT".equalsIgnoreCase(skinCode)) {
             h.setSkinCode(null);
