@@ -221,3 +221,21 @@ Stale friend entries, orphaned social rows and potentially claimable friendship 
 Added `deleteByPlayerIdOrFriendId(playerId, playerId)` to the Guest purge sequence and an integration assertion covering both directions while preserving the other player's profile.
 
 **Status:** Fixed in commit recorded in the latest AI work log; CI verification pending.
+
+
+### BUG-09 — Race condition ở quà bạn bè và các luồng kinh tế
+
+**Area:** Social / Summon / Treasure Hunt / Shop  
+**Severity:** High (có thể gây nhận trùng phần thưởng, tiêu thiếu tài nguyên hoặc vượt giới hạn khi request đồng thời)
+
+**Finding**
+
+Các thao tác thay đổi số dư và trạng thái quà đọc hồ sơ người chơi bằng truy vấn thông thường rồi mới cập nhật. Hai request đồng thời có thể cùng đọc trạng thái cũ. Các điểm bị ảnh hưởng gồm nhận quà tình bạn, gửi/nhận lời mời và giới hạn bạn bè, triệu hồi, đổi điểm triệu hồi, Tầm Bảo, nhận mốc may mắn, mua hàng và làm mới Shop.
+
+**Fix**
+
+Dùng `PlayerProfileRepository.findByIdForUpdate()` để khóa hồ sơ người chơi trong transaction trước khi đọc/kiểm tra/cập nhật. Các thao tác kết bạn khóa hai hồ sơ theo thứ tự ID tăng dần để giảm deadlock; claim quà khóa hồ sơ người nhận để tuần tự hóa số lượt nhận và điểm tình bạn.
+
+**Status:** Đã áp dụng trong `SocialService`, `SummonService`, `TreasureHuntService`, `ShopService`. CI cho các commit social đã PASS; CI cho các thay đổi kinh tế đang chạy.
+
+**Remaining:** Cần bổ sung test tải đồng thời để xác minh hành vi dưới nhiều request thực tế; khóa hồ sơ chưa thay thế ràng buộc unique/index ở mọi bảng chi tiết.
