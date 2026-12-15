@@ -25,6 +25,7 @@ import com.academy.arena.repository.RelicRepository;
 import com.academy.arena.repository.SigilRepository;
 import com.academy.arena.repository.UserAccountRepository;
 import com.academy.arena.service.GuestCleanupService;
+import com.academy.arena.service.DuelDiskService;
 import com.academy.arena.service.PlayerBootstrapService;
 import com.academy.arena.service.SummonService;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -47,6 +48,11 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -308,4 +314,40 @@ class V1BugFixesTest {
                         .content(dupSlotBody))
                 .andExpect(status().isBadRequest());
     }
+
+    @Autowired private DuelDiskService duelDiskService;
+
+    @Test
+    void duelDiskInitializationIsSerializedAcrossConcurrentRequests() throws Exception {
+        PlayerProfile profile = bootstrapService.createNewPlayerProfile("Duel Disk Race Test");
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        CountDownLatch ready = new CountDownLatch(2);
+        CountDownLatch start = new CountDownLatch(1);
+        try {
+            Future<?> first = executor.submit(() -> {
+                ready.countDown();
+                start.await();
+                duelDiskService.ensureInitialized(profile.getId());
+                return null;
+            });
+            Future<?> second = executor.submit(() -> {
+                ready.countDown();
+                start.await();
+                duelDiskService.ensureInitialized(profile.getId());
+                return null;
+            });
+
+            assertTrue(ready.await(5, TimeUnit.SECONDS));
+            start.countDown();
+            first.get(15, TimeUnit.SECONDS);
+            second.get(15, TimeUnit.SECONDS);
+
+            assertEquals(DuelMonsterCode.values().length,
+                    duelMonsterRepo.findByPlayerIdOrderByIdAsc(profile.getId()).size());
+            assertTrue(duelDiskProfileRepo.findByPlayerId(profile.getId()).isPresent());
+        } finally {
+            executor.shutdownNow();
+        }
+    }
+
 }
