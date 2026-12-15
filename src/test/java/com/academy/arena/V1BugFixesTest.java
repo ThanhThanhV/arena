@@ -26,6 +26,8 @@ import com.academy.arena.repository.SigilRepository;
 import com.academy.arena.repository.UserAccountRepository;
 import com.academy.arena.service.GuestCleanupService;
 import com.academy.arena.service.DuelDiskService;
+import com.academy.arena.service.QuestService;
+import com.academy.arena.service.BattlePassService;
 import com.academy.arena.service.PlayerBootstrapService;
 import com.academy.arena.service.SummonService;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -317,6 +319,7 @@ class V1BugFixesTest {
     }
 
     @Autowired private DuelDiskService duelDiskService;
+    @Autowired private QuestService questService;
 
     @Test
     void duelDiskInitializationIsSerializedAcrossConcurrentRequests() throws Exception {
@@ -349,6 +352,19 @@ class V1BugFixesTest {
         } finally {
             executor.shutdownNow();
         }
+    }
+
+
+    @Test
+    void guildBossBattleAwardsBattlePassBattleXp() {
+        PlayerProfile profile = bootstrapService.createNewPlayerProfile("Guild Boss Pass XP Test");
+        int initialXp = profile.getPassXp();
+
+        questService.recordGuildAction(profile.getId(), true);
+
+        PlayerProfile updated = playerRepo.findById(profile.getId()).orElseThrow();
+        assertEquals(initialXp + BattlePassService.BATTLE_XP, updated.getPassXp());
+        assertEquals(BattlePassService.BATTLE_XP, updated.getPassBattleXpToday());
     }
 
 }
