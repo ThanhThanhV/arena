@@ -236,7 +236,7 @@ public class GuildService {
             throw new IllegalStateException("Bạn đã gia nhập một Bang Hội rồi.");
         }
 
-        Guild guild = guildRepo.findById(guildId)
+        Guild guild = guildRepo.findByIdForUpdate(guildId)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy Bang Hội #" + guildId));
         if (guild.getMemberCount() >= MAX_GUILD_MEMBERS) {
             throw new IllegalStateException("Bang Hội đã đủ thành viên (" + MAX_GUILD_MEMBERS + "/" + MAX_GUILD_MEMBERS + ").");
@@ -261,7 +261,7 @@ public class GuildService {
             throw new IllegalStateException("Bạn chưa gia nhập Bang Hội nào.");
         }
 
-        Guild guild = guildRepo.findById(member.getGuildId()).orElse(null);
+        Guild guild = guildRepo.findByIdForUpdate(member.getGuildId()).orElse(null);
         boolean wasLeader = "Hội Trưởng".equals(member.getRoleTitle());
         if (guild != null) {
             int remaining = Math.max(0, guild.getMemberCount() - 1);
@@ -291,7 +291,7 @@ public class GuildService {
         PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         GuildMember member = getOrCreateMember(profile.getId());
-        Guild guild = requirePlayerGuild(member);
+        Guild guild = requirePlayerGuildForUpdate(member);
         if (member.isCheckedInToday()) {
             throw new IllegalStateException("Bạn đã Điểm Danh Bang Hội hôm nay rồi.");
         }
@@ -320,7 +320,7 @@ public class GuildService {
         PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         GuildMember member = getOrCreateMember(profile.getId());
-        Guild guild = requirePlayerGuild(member);
+        Guild guild = requirePlayerGuildForUpdate(member);
         if (member.getDonationsUsedToday() >= DAILY_DONATE_LIMIT) {
             throw new IllegalStateException("Bạn đã hết lượt Cống Hiến hôm nay (" + DAILY_DONATE_LIMIT + "/" + DAILY_DONATE_LIMIT + ").");
         }
@@ -370,7 +370,7 @@ public class GuildService {
         PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         GuildMember member = getOrCreateMember(profile.getId());
-        Guild guild = requirePlayerGuild(member);
+        Guild guild = requirePlayerGuildForUpdate(member);
 
         if (member.getBossAttemptsUsedToday() >= DAILY_BOSS_LIMIT) {
             throw new IllegalStateException("Bạn đã hết lượt đánh Boss Bang hôm nay (" + DAILY_BOSS_LIMIT + "/" + DAILY_BOSS_LIMIT + ").");
@@ -601,6 +601,14 @@ public class GuildService {
             throw new IllegalStateException("Bạn chưa gia nhập Bang Hội nào!");
         }
         return guildRepo.findById(member.getGuildId())
+                .orElseThrow(() -> new IllegalStateException("Bang Hội hiện tại không còn tồn tại."));
+    }
+
+    private Guild requirePlayerGuildForUpdate(GuildMember member) {
+        if (member.getGuildId() == null) {
+            throw new IllegalStateException("Bạn chưa gia nhập Bang Hội nào!");
+        }
+        return guildRepo.findByIdForUpdate(member.getGuildId())
                 .orElseThrow(() -> new IllegalStateException("Bang Hội hiện tại không còn tồn tại."));
     }
 
