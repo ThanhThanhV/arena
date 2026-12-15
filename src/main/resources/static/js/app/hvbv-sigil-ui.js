@@ -266,7 +266,7 @@ export async function openHvbvRuneCompose(initialSigilId = null) {
         if (ready) {
             const t = sigs[0];
             const nextGrade = { GREEN: 'BLUE', BLUE: 'PURPLE', PURPLE: 'RED', RED: 'GOLD' }[t.grade];
-            mountItem(high, itemCell({ iconHtml: renderSigilIcon(t.sigilType, nextGrade, 100), quality: sigilQuality(nextGrade) }));
+            mountItem(high, itemCell({ iconHtml: renderSigilIcon(t.sigilType, nextGrade, 100), quality: sigilQuality(nextGrade), size: 96 }));
             ui.text('Text_success', 'Tỉ lệ thành công 100%');
             const cost = ui.text('Text_success_cost_num', fmtCompact(t.synthesizeGoldCost));
             if (cost) cost.style.color = p.gold >= t.synthesizeGoldCost ? '' : '#ff3b3b';
