@@ -5,9 +5,12 @@
 import { GameApi } from '../core/api.js';
 import { renderEquipIcon, renderItemIcon, renderRelicIcon, renderSigilIcon, renderTalentIcon } from '../engine/icons.js';
 import { growKeepTop, hasHvbvUi, itemCell, mountHvbvScreen, mountItem, openHvbvScreen, stackPanel, uiTex } from '../engine/csb-ui.js';
-import { assetLoader, fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
+import { fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
 import { openComicConfirmModal } from '../core/confirm.js';
 import { openHvbvRuneCompose, openHvbvRuneList, openHvbvRuneRecast, sigilQuality } from './sigil.js';
+import { openItemTips, useHeroShards } from './itemtips.js';
+import { heroHeadUrl } from './heroes.js';
+import { originalName } from '../core/hero-map.js';
 import { talentQuality } from './talent.js';
 
 export { hasHvbvUi };
@@ -62,7 +65,6 @@ export async function renderHvbvBag(hooks) {
     if (!sheet) return;
     bagHooks = hooks;
     const ui = await mountHvbvScreen('UIBag', sheet, { y0: 128, y1: 1140 });
-    const oldBody = document.getElementById('inventoryModalBody');
     if (state.inventoryTab === 'talents') state.inventoryTab = 'items';
     const tab = state.inventoryTab || 'items';
 
@@ -98,17 +100,12 @@ export async function renderHvbvBag(hooks) {
         grid.appendChild(wrap);
         return wrap;
     };
-    // Popup chi tiết Trang bị / Bảo Khí / Mảnh / Vật phẩm gốc chưa tái hiện (giai đoạn 3) — không dùng giao diện cũ
-    const delegate = (selector) => () => {
-        const t = oldBody && oldBody.querySelector(selector);
-        if (t) t.click(); else showToast('Popup chi tiết vật phẩm gốc chưa được tái hiện.', true);
-    };
 
     let count = 0;
     if (tab === 'items') {
         (state.inventoryData?.items || []).forEach(it => {
             addCell(itemCell({ iconHtml: renderItemIcon(it.code, 100), quality: 4, count: it.quantity }),
-                delegate(`.inv-item-tile[data-itemcode="${it.code}"]`), `${it.name} ×${it.quantity}`);
+                () => openItemTips(it, rerenderBag), `${it.name} ×${it.quantity}`);
             count += 1;
         });
         talentGroups().forEach(g => {
@@ -121,7 +118,7 @@ export async function renderHvbvBag(hooks) {
             .sort((a, b) => (EQUIP_QUALITY[b.grade] || 0) - (EQUIP_QUALITY[a.grade] || 0) || (b.enhanceLevel - a.enhanceLevel))
             .forEach(eq => {
                 addCell(itemCell({ iconHtml: renderEquipIcon(eq.slotType, eq.setType, eq.grade, 100), quality: EQUIP_QUALITY[eq.grade] || 0, lv: eq.enhanceLevel > 0 ? `+${eq.enhanceLevel}` : '' }),
-                    delegate(`.equip-tile[data-eqid="${eq.id}"]`), `${eq.slotName} [${eq.gradeName}] +${eq.enhanceLevel}`);
+                    () => showToast(`${eq.setName} • ${eq.slotName} [${eq.gradeName}] +${eq.enhanceLevel} — mặc ở màn Anh Hùng › Trang bị`), `${eq.slotName} [${eq.gradeName}] +${eq.enhanceLevel}`);
                 count += 1;
             });
     } else if (tab === 'relics') {
@@ -129,7 +126,7 @@ export async function renderHvbvBag(hooks) {
             .sort((a, b) => (RELIC_QUALITY[b.grade] || 0) - (RELIC_QUALITY[a.grade] || 0) || (b.stars - a.stars))
             .forEach(r => {
                 addCell(itemCell({ iconHtml: renderRelicIcon(r.slotType, r.setType, r.grade, 100), quality: RELIC_QUALITY[r.grade] || 0, lv: r.enhanceLevel > 0 ? `+${r.enhanceLevel}` : '', count: '★'.repeat(r.stars || 1) }),
-                    delegate(`.inv-relic-tile[data-relicid="${r.id}"]`), `${r.slotName || ''} [${r.gradeName || ''}]`);
+                    () => showToast(`${r.setName || ''} • ${r.slotName || ''} [${r.gradeName || ''}] ${r.stars || 1}★ — ${r.statSummary || ''}`), `${r.slotName || ''} [${r.gradeName || ''}]`);
                 count += 1;
             });
     } else if (tab === 'sigils') {
@@ -143,15 +140,14 @@ export async function renderHvbvBag(hooks) {
     } else if (tab === 'shards') {
         (state.inventoryData?.heroShards || []).filter(s => s.shards > 0).forEach(s => {
             const cell = ui.clone('Panel_shards');
-            const hero = s.assetKey ? assetLoader.getHeroAvatar(s.assetKey) : null;
-            const ic = itemCell({ icon: hero || null, quality: s.shards >= 50 ? 5 : 3 });
+            const ic = itemCell({ icon: heroHeadUrl({ templateCode: s.templateCode }), quality: s.shards >= 50 ? 5 : 3 });
             mountItem(cell.el('Panel_heroitem'), ic);
             cell.bar('LoadingBar_num', Math.min(100, (s.shards / 50) * 100));
             cell.text('Text_heroshards_num', `${s.shards}/50`);
             cell.root.style.cursor = 'pointer';
-            const sel = s.heroId ? `.inv-shard-tile[data-heroid="${s.heroId}"]` : `.inv-shard-tile[data-tcode="${s.templateCode}"]`;
-            cell.root.onclick = (ev) => { ev.stopPropagation(); delegate(sel)(); };
-            cell.root.title = `${s.name}: ${s.shards}/50`;
+            const nm = originalName(s.templateCode, null, s.name);
+            cell.root.onclick = (ev) => { ev.stopPropagation(); useHeroShards({ ...s, name: nm }, rerenderBag); };
+            cell.root.title = `${nm}: ${s.shards}/50`;
             grid.appendChild(cell.root);
             count += 1;
         });

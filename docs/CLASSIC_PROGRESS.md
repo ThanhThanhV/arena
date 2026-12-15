@@ -15,7 +15,7 @@ Cập nhật: 2026-12-15. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
 | Icon | Gói 385 icon gốc, ánh xạ toàn bộ tiền tệ/vật phẩm/chip/ấn ký | Xong |
 | Bỏ FE cũ | Nhánh `v2-classic` xoá toàn bộ `static/js`, `static/css`, `static/assets` cũ; `/` là vỏ điện thoại 720×1280 | Xong |
 | Màn chính | Thành phố (UICity), thanh chức năng (UIMainHome) có tên tiếng Việt + khoá theo cấp, thanh tiêu đề (tên, cấp, vàng, KC, VIP, lực chiến) | Xong |
-| Túi | UIBag gốc + các tab vật phẩm/mảnh/chip/ấn ký, ghép ấn ký, tiệm kỹ năng | Xong (popup chi tiết vật phẩm chưa có) |
+| Túi | UIBag gốc + các tab vật phẩm/mảnh/chip/ấn ký, ghép ấn ký, tiệm kỹ năng; **dùng vật phẩm** (UITipsItem + hộp chọn tướng / bộ / loại khi cần), **ghép tướng từ mảnh** (đủ 50) | Xong |
 | Thiên phú / ấn ký | Màn thiên phú, ấn ký, ghép ấn ký theo bố cục gốc | Xong |
 | Xem Spine | `/classic/spine.html`: xem 95 tướng, mọi động tác, skin | Xong |
 | **Trận đánh** | `screens/battle.js`: UIFight gốc + Spine tướng gốc + hiệu ứng chiêu gốc phát lại `BattleReport` của backend, kết quả UIWin/UILose gốc (xem dưới) | **Chạy được** |

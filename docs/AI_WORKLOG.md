@@ -117,3 +117,8 @@
 - `screens/map.js`: bản đồ chương gốc + danh sách ải + chi tiết ải → khiêu chiến ải bất kỳ đã mở; `hook.js`: nhãn ải mở bản đồ, `challenge(stageNumber)`.
 - Bố cục xuất thêm (local): UIMap, UIMapDes, UIChapterRewardBox.
 - Kiểm tra trên server local: mở bản đồ, chương 1–3 hiện đúng tiến độ, mở chi tiết ải 1-5 BOSS; không lỗi JS.
+
+## 2026-12-15 — [claude] v2-classic: dùng vật phẩm trong Túi
+- `screens/itemtips.js`: UITipsItem cho vật phẩm (Dùng → /api/inventory/open, hỏi tướng / bộ trang bị / loại Ấn Ký / bộ Bảo Khí / tướng 5★ khi cần), ghép tướng từ mảnh.
+- `screens/bag.js`: bỏ chuyển lệnh sang giao diện cũ; mảnh tướng dùng ảnh đầu + tên gốc.
+- Kiểm tra trên server local: mở Rương Trang Bị Lam/Tím (rương biến mất khỏi túi), Rương Chọn 25 Mảnh hiện hộp chọn 5 tướng tên gốc (huỷ, chưa dùng); không lỗi JS.
