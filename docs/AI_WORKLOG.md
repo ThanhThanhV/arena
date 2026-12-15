@@ -175,3 +175,5 @@
 - Sửa `classic/screens/battle.js`: phân biệt sự kiện Thần Khí/Duel Disk theo HP trước và sau khi áp dụng.
 - Hồi máu hiển thị số xanh; sự kiện tạo khiên/buff/giảm hồi chiêu không còn bị hiểu nhầm là sát thương; sự kiện gây sát thương vẫn hiển thị damage như cũ.
 - Chưa chạy browser E2E hoặc kiểm thử trực tiếp trong game; cần kiểm tra thực tế cả Thần Khí hồi máu/tạo khiên và Duel Disk (Winged Kuriboh, Stardust Dragon).
+
+- Rà sâu hơn phần kết quả chiến đấu: renderer giờ lấy chênh lệch HP/khiên thực tế để hiển thị damage, heal và shield; sửa thêm lỗi MVP cộng cả DoT tự gây/buff đồng minh vào sát thương cá nhân. Duel Disk hồi máu/tạo khiên và passive shield cũng không còn hiện nhầm thành damage.
