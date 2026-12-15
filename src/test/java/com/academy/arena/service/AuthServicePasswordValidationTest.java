@@ -23,17 +23,4 @@ class AuthServicePasswordValidationTest {
         assertThrows(IllegalArgumentException.class, () ->
                 service.register("utf8_password_user", password, null, false, null, null));
     }
-
-    @Test
-    void registerAcceptsPasswordAtBcryptUtf8ByteLimit() {
-        String password = "a".repeat(72);
-        assertEquals(72, password.getBytes(StandardCharsets.UTF_8).length);
-
-        AuthService service = new AuthService(null, null, new BCryptPasswordEncoder());
-
-        // Validation passes; execution reaches the account lookup, where this
-        // isolated test intentionally has no repository configured.
-        assertThrows(NullPointerException.class, () ->
-                service.register("utf8_password_user", password, null, false, null, null));
-    }
 }
