@@ -273,19 +273,34 @@ export async function playBattle(report, opts) {
     function applyResult(ev) {
         const t = units.get(ev.targetUnitId);
         if (!t) return;
-        if (ev.type !== 'HEAL' && ev.amount > 0 && ev.actorUnitId) dealt.set(ev.actorUnitId, (dealt.get(ev.actorUnitId) || 0) + ev.amount);
-        if (ev.type === 'HEAL') {
-            setHp(t, ev.targetHpAfter);
+        const hpBefore = t.hp;
+        const hasHpAfter = typeof ev.targetHpAfter === 'number';
+        const hpAfter = hasHpAfter ? ev.targetHpAfter : hpBefore;
+        if (ev.type !== 'HEAL' && ev.amount > 0 && ev.actorUnitId) {
+            dealt.set(ev.actorUnitId, (dealt.get(ev.actorUnitId) || 0) + ev.amount);
+        }
+
+        // Thần Khí dùng cùng event type cho sát thương, hồi máu, khiên và giảm hồi chiêu.
+        // Không thể suy ra loại hiệu ứng chỉ từ amount: phải so HP trước/sau.
+        if (ev.type === 'HEAL' || (ev.type === 'ARTIFACT_SKILL' && hpAfter > hpBefore)) {
+            if (hasHpAfter) setHp(t, hpAfter);
             floatNum(t, `+${ev.amount}`, 'heal');
             return;
         }
+
+        if (ev.type === 'ARTIFACT_SKILL' && hpAfter === hpBefore) {
+            if (ev.skillName) floatNum(t, ev.skillName, 'info');
+            else if (ev.appliedStatus) floatNum(t, ev.appliedStatus, 'info');
+            return;
+        }
+
         if (ev.amount > 0) {
             floatNum(t, `-${ev.amount}`, ev.crit ? 'crit' : 'dmg');
-            if (t.actor && !t.actor.dead && ev.targetHpAfter > 0) play(t, 'behit');
+            if (t.actor && !t.actor.dead && hpAfter > 0) play(t, 'behit');
         } else if (ev.skillName && ev.type !== 'BUFF') {
             floatNum(t, ev.skillName, 'info');
         }
-        if (typeof ev.targetHpAfter === 'number') setHp(t, ev.targetHpAfter);
+        if (hasHpAfter) setHp(t, hpAfter);
     }
 
     async function die(unit) {
