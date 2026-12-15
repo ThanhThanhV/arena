@@ -1,5 +1,7 @@
 package com.academy.arena.service;
 
+import com.academy.arena.util.GameTime;
+
 import com.academy.arena.domain.catalog.GameCatalog;
 import com.academy.arena.domain.entity.HeroInstance;
 import com.academy.arena.domain.entity.PlayerProfile;
@@ -261,7 +263,7 @@ public class BountyService {
     }
 
     private List<Quest> loadOrGenerate(PlayerProfile p) {
-        LocalDate today = LocalDate.now();
+        LocalDate today = GameTime.today();
         if (!today.equals(p.getBountyDate()) || p.getBountyBoard() == null || p.getBountyBoard().isBlank()) {
             List<Quest> keep = new ArrayList<>();
             if (p.getBountyBoard() != null && !p.getBountyBoard().isBlank()) {
