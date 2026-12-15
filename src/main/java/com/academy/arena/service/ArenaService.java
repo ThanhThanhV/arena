@@ -312,7 +312,7 @@ public class ArenaService {
                 arena.getWins() + arena.getLosses() >= SKIP_UNLOCK_BATTLES,
                 parseHistory(arena.getBattleHistory()),
                 arena.getSeasonBattles(),
-                Math.max(0L, java.time.Duration.between(java.time.GameTime.nowDateTime(),
+                Math.max(0L, java.time.Duration.between(GameTime.nowDateTime(),
                         arena.getSeasonStart().plusWeeks(1).atStartOfDay()).getSeconds()),
                 seasonChests(arena)
         );
