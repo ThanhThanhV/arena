@@ -17,12 +17,14 @@ import com.academy.arena.repository.DuelDiskProfileRepository;
 import com.academy.arena.repository.DuelMonsterRepository;
 import com.academy.arena.repository.FriendshipRepository;
 import com.academy.arena.repository.HeroShardStashRepository;
+import com.academy.arena.repository.HeroInstanceRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
 import com.academy.arena.repository.RelicRepository;
 import com.academy.arena.repository.SigilRepository;
 import com.academy.arena.repository.UserAccountRepository;
 import com.academy.arena.service.GuestCleanupService;
 import com.academy.arena.service.PlayerBootstrapService;
+import com.academy.arena.service.SummonService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
@@ -38,6 +40,9 @@ import java.io.InputStream;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Properties;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.concurrent.ThreadLocalRandom;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -59,6 +64,8 @@ class V1BugFixesTest {
     @Autowired private DuelMonsterRepository duelMonsterRepo;
     @Autowired private FriendshipRepository friendshipRepo;
     @Autowired private HeroShardStashRepository heroShardStashRepo;
+    @Autowired private HeroInstanceRepository heroRepo;
+    @Autowired private SummonService summonService;
 
     @Test
     void bug01ActiveGuestWithOldAfkClaimIsNotPurged() throws Exception {
@@ -204,6 +211,38 @@ class V1BugFixesTest {
         assertEquals(12_000L, balanced.getStarterGold());
         assertEquals(1_500L, balanced.getStarterGems());
         assertEquals(10, balanced.getStarterSummonTickets());
+    }
+
+    @Test
+    void bug11SharedHeroGrantEntryPointCannotBypassFiveHundredSlotLimit() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        MvcResult stateRes = mockMvc.perform(get("/api/state").session(session))
+                .andExpect(status().isOk())
+                .andReturn();
+        Long playerId = objectMapper.readTree(stateRes.getResponse().getContentAsString())
+                .get("profile").get("id").asLong();
+        PlayerProfile profile = playerRepo.findById(playerId).orElseThrow();
+
+        List<HeroInstance> heroes = new ArrayList<>();
+        for (int i = 0; i < 500; i++) {
+            HeroInstance hero = new HeroInstance();
+            hero.setPlayerId(playerId);
+            hero.setTemplateCode("CAP_TEST_" + i);
+            hero.setLevel(1);
+            hero.setTier(1);
+            hero.setStars(1);
+            hero.setShards(0);
+            heroes.add(hero);
+        }
+        heroRepo.saveAll(heroes);
+        heroRepo.flush();
+        assertEquals(500, heroRepo.countByPlayerId(playerId));
+
+        assertThrows(IllegalStateException.class, () -> summonService.grantHero(
+                profile, Rarity.SSR, null, null, new HashSet<>(), ThreadLocalRandom.current()
+        ));
+        assertEquals(500, heroRepo.countByPlayerId(playerId),
+                "Direct calls to the shared grant method must not exceed the hero storage cap");
     }
 
     @Test
