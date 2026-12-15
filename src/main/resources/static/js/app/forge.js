@@ -85,10 +85,10 @@ function render() {
             </div>
             <div class="hv-forge-chamber">
                 <div class="hv-forge-ring"></div>
-                ${hex('in a', target ? target.icon(46) : '', col, target ? 'Chính' : '')}
-                ${hex('in b', target ? target.icon(46) : '', col, target ? 'Nguyên liệu' : '')}
-                ${hex('in c', target ? target.icon(46) : '', col, target ? 'Nguyên liệu' : '')}
-                ${hex('out', target ? target.nextIcon(54) : '<span class="hv-forge-q">?</span>', nextGrade ? GRADE_COLOR[nextGrade] : '#38bdf8', '')}
+                ${hex('in a', target ? target.icon(52) : '', col, target ? 'Chính' : '')}
+                ${hex('in b', target ? target.icon(52) : '', col, target ? 'Nguyên liệu' : '')}
+                ${hex('in c', target ? target.icon(52) : '', col, target ? 'Nguyên liệu' : '')}
+                ${hex('out', target ? target.nextIcon(64) : '<span class="hv-forge-q">?</span>', nextGrade ? GRADE_COLOR[nextGrade] : '#38bdf8', '')}
                 <div class="hv-forge-rate">${target ? `Tỉ lệ thành công <b>100%</b><br>Tiêu hao 🪙 <b class="${gold < totalCost ? 'lack' : ''}">${fmtNum(totalCost)}</b>` : 'Chọn món ở dưới hoặc bấm <b>Thêm nhanh</b>'}</div>
                 <div class="hv-forge-points">Có thể ghép<br><b>${list.length}</b></div>
             </div>
