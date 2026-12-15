@@ -16,11 +16,11 @@ Tạo idle Tohka giữ nguyên artwork nhìn thấy từ PNG gốc, dùng layer/
 |---|---|---|---|
 | 0 | Kiểm kê asset, kích thước, manifest và renderer | [x] | Đã xác nhận PNG gốc 256×256; idle sheet 20 frame; asset loader có getter riêng; renderer đã gọi idle animator |
 | 1 | Đặc tả chuyển động idle và giới hạn giữ nguyên thiết kế | [x] | Tohka giữ nguyên tóc trắng, giáp vàng, áo choàng xanh, đại kiếm; chuyển động chỉ ở thở, đầu, tóc sau, áo choàng |
-| 2 | Tách layer từ đúng PNG gốc | [ ] | Tách tối thiểu back-hair, cape, head, torso/arms/sword, lower-body; giữ pixel nguồn, ghi rõ vùng bị che |
+| 2 | Tách layer từ đúng PNG gốc | [~] | Tách tối thiểu back-hair, cape, head, torso/arms/sword, lower-body; giữ pixel nguồn, ghi rõ vùng bị che |
 | 3 | Phục dựng vùng khuất và kiểm tra viền | [ ] | Không lộ lỗ trong silhouette ở biên độ idle; phần tái tạo phải được phân biệt với pixel gốc |
 | 4 | Rig/pivot và thứ tự lớp | [ ] | Pivot ổn định ở cổ, thân, gốc tóc và áo choàng; chân/đế không trượt |
 | 5 | Dựng idle loop và GIF preview | [ ] | Loop liền mạch; chuyển động nhẹ; không ghosting, rung thân hoặc méo vũ khí |
-| 6 | Tích hợp vào game Canvas | [ ] | Dùng asset gốc để tạo layer; renderer chạy idle khi trạng thái IDLE; không ảnh hưởng action sheets |
+| 6 | Tích hợp vào game Canvas | [~] | Dùng asset gốc để tạo layer; renderer chạy idle khi trạng thái IDLE; không ảnh hưởng action sheets |
 | 7 | QA trong game và hoàn thiện bàn giao | [ ] | Kiểm tra phe trái/phải, scale, anchor, hit flash, chuyển trạng thái idle→đánh; cập nhật báo cáo |
 
 ## Quyết định kỹ thuật đã xác nhận
@@ -46,5 +46,15 @@ Tạo idle Tohka giữ nguyên artwork nhìn thấy từ PNG gốc, dùng layer/
 - [x] Đọc `ANIMATION_PROTOCOL.md`, `STEP0_PRODUCTION_SETUP.md` và `AGENTS.md`.
 - [x] Xác nhận asset gốc và bộ idle 20 frame tồn tại trong nhánh `v1.0`.
 - [x] Xác nhận `idle-animator.js` route Tohka qua `tohka-live.js`; battle renderer gọi `drawSilkyIdle()`.
+- [x] Cập nhật đường truyền base sprite gốc qua renderer → idle animator → Tohka live decomposition.
 - [ ] Chưa xác nhận chất lượng rig thực tế; chưa chạy browser E2E.
 - **Kết luận:** cần sửa đường truyền base image để thuật toán layer lấy trực tiếp `div_tohka.png`, không lấy frame đầu của idle sheet làm nguồn phân tách.
+
+
+### 2026-12-15 — Kết nối PNG gốc vào bộ tách layer
+- [x] `battle/render-units.js` truyền `AssetLoader.getHeroSprite('div_tohka')` làm nguồn rig riêng.
+- [x] `idle-animator.js` ưu tiên `opts.baseSprite` khi gọi `drawTohkaLive()`.
+- [x] Bump query version import renderer để tránh cache module cũ.
+- **Ý nghĩa:** thuật toán decompose của Tohka nhận trực tiếp `div_tohka.png` 256×256, không còn lấy frame đầu của `div_tohka_idle_20f.png` làm nguồn tách.
+- **Giới hạn còn lại:** các vùng layer vẫn được phân loại bằng heuristic tọa độ trong `tohka-live.js`; chưa phải mask chính xác từng chi tiết và chưa phục dựng pixel bị che.
+- **Verification:** đã kiểm tra đường gọi và nguồn asset bằng code; chưa chạy browser/game E2E.
