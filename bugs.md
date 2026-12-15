@@ -346,3 +346,43 @@ Player row locks serialize requests from one player, but they do not serialize u
 **Status:** Implemented on `v1.0`; CI PASS at code commit `6051bdf5` (run `49481885332`), including the existing social send/claim integration flow.
 
 **Remaining:** No concurrent sender/recipient stress test yet. Existing social integration test covers the send/claim functional flow.
+
+---
+
+## Follow-up audit and fixes — 2026-12-15
+
+### BUG-18 — Chat anti-spam cooldown was process-local
+
+**Area:** World/Guild chat  
+**Finding:** Cooldown and duplicate-content checks relied on an in-memory map. This allowed bypass across application instances and retained one map entry per sender for the lifetime of each process.
+
+**Fix:** Removed the process-local map. `ChatService.send()` now locks the sender's `PlayerProfile` row and reads the latest persisted chat message for cooldown and duplicate-content checks. Added an index on `(sender_id, id)` for this lookup.
+
+**Status:** Fixed in commits `9e755afa`, `0bf327c9`, and `a83196a4`. Test execution pending.
+
+### BUG-19 — Chat retention depended on message volume
+
+**Area:** Chat data lifecycle  
+**Finding:** Old messages were deleted only after every 200 sends. A low-traffic deployment could retain expired messages indefinitely.
+
+**Fix:** Added scheduled cleanup using configurable `academy.chat.cleanup-interval-ms` and `academy.chat.cleanup-initial-delay-ms`. The delete operation is idempotent and safe to run on more than one instance.
+
+**Status:** Fixed in commit `9e755afa`. Test execution pending.
+
+### BUG-20 — Chat polling skipped messages when backlog exceeded 50
+
+**Area:** Chat polling / client feed  
+**Finding:** Incremental queries selected the newest 50 rows in descending order, then reversed them. When more than 50 messages arrived between polls, the cursor advanced past older unseen rows.
+
+**Fix:** Incremental repository queries now select the oldest 50 IDs greater than the cursor in ascending order. The service preserves that order, allowing the next poll to drain the next page. Added an integration test that inserts 55 messages and verifies the 50 + 5 paging sequence.
+
+**Status:** Fixed in commits `0bf327c9`, `cef54e89`, and `bc31b682`. Test execution pending.
+
+### BUG-24 — WelfareState writes were not serialized for every entry point
+
+**Area:** Welfare / VIP EXP  
+**Finding:** `getVipPerks()` and `addVipExp()` called `getOrCreateState()` without first locking the player's profile. Concurrent calls could race while creating the unique per-player row or overwrite VIP EXP updates. The previous catch-and-requery after a unique violation was also unsafe on databases that mark the current transaction rollback-only after the failed INSERT.
+
+**Fix:** `getOrCreateState()` now acquires `PlayerProfileRepository.findByIdForUpdate()` before reading or creating WelfareState. All public callers are transactional, so creation and VIP EXP mutations are serialized across application instances. Removed the exception-recovery INSERT path.
+
+**Status:** Fixed in commit `8a963fcb`. Test execution pending.
