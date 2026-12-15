@@ -1,5 +1,7 @@
 package com.academy.arena.service;
 
+import com.academy.arena.util.GameTime;
+
 import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.dto.BattlePassDtos.BattlePassDto;
 import com.academy.arena.dto.BattlePassDtos.PassClaimResultDto;
@@ -105,7 +107,7 @@ public class BattlePassService {
     public void addBattleXp(Long playerId) {
         playerRepo.findByIdForUpdate(playerId).ifPresent(p -> {
             ensureSeason(p);
-            LocalDate today = LocalDate.now();
+            LocalDate today = GameTime.today();
             if (!today.equals(p.getPassBattleXpDate())) {
                 p.setPassBattleXpDate(today);
                 p.setPassBattleXpToday(0);
@@ -215,7 +217,7 @@ public class BattlePassService {
     // ------------------------------------------------------------ nội bộ
 
     private static LocalDate currentSeasonStart() {
-        long days = ChronoUnit.DAYS.between(SEASON_EPOCH, LocalDate.now());
+        long days = ChronoUnit.DAYS.between(SEASON_EPOCH, GameTime.today());
         return SEASON_EPOCH.plusDays(Math.floorDiv(days, SEASON_DAYS) * SEASON_DAYS);
     }
 
@@ -290,9 +292,9 @@ public class BattlePassService {
             levels.add(new PassLevelDto(lv, dto(freeReward(lv)), dto(premiumReward(lv)), reached, fc, pc));
         }
         LocalDate start = currentSeasonStart();
-        long secondsLeft = Math.max(0L, Duration.between(LocalDateTime.now(), start.plusDays(SEASON_DAYS).atStartOfDay()).getSeconds());
+        long secondsLeft = Math.max(0L, Duration.between(GameTime.nowDateTime(), start.plusDays(SEASON_DAYS).atStartOfDay()).getSeconds());
         int seasonNumber = (int) (ChronoUnit.DAYS.between(SEASON_EPOCH, start) / SEASON_DAYS) + 1;
-        LocalDate today = LocalDate.now();
+        LocalDate today = GameTime.today();
         int battleXpToday = today.equals(p.getPassBattleXpDate()) ? p.getPassBattleXpToday() : 0;
         List<String> sources = new ArrayList<>(new LinkedHashSet<>(List.of(
                 "Nhận thưởng Nhiệm vụ ngày: +" + DAILY_QUEST_XP + " XP",
