@@ -187,7 +187,7 @@ export async function playBattle(report, opts) {
         } catch {
             model = null;
         }
-        const unit = { ...u, hp: u.currentHp, max: Math.max(1, u.maxHp), model, x, y, h: 150 };
+        const unit = { ...u, hp: u.currentHp, shield: u.shield || 0, max: Math.max(1, u.maxHp), model, x, y, h: 150 };
         unit.heroId = model ? Math.floor(Number(model.replace('sanim_', '').split('_')[0]) / 10) : 0;
         unit.perf = (fx[unit.heroId]) || {};
         if (data) {
@@ -274,36 +274,34 @@ export async function playBattle(report, opts) {
         const t = units.get(ev.targetUnitId);
         if (!t) return;
         const hpBefore = t.hp;
+        const shieldBefore = t.shield || 0;
         const hasHpAfter = typeof ev.targetHpAfter === 'number';
+        const hasShieldAfter = typeof ev.shieldAfter === 'number';
         const hpAfter = hasHpAfter ? ev.targetHpAfter : hpBefore;
+        const shieldAfter = hasShieldAfter ? ev.shieldAfter : shieldBefore;
+        const hpDelta = hpAfter - hpBefore;
+        const shieldDelta = shieldAfter - shieldBefore;
         if (ev.type !== 'HEAL' && ev.amount > 0 && ev.actorUnitId) {
             dealt.set(ev.actorUnitId, (dealt.get(ev.actorUnitId) || 0) + ev.amount);
         }
 
-        // Thần Khí và Duel Disk dùng chung event type cho sát thương, hồi máu,
-        // tạo khiên và buff. Phân loại bằng HP thực tế trước/sau, không chỉ amount.
-        const supportSkill = ev.type === 'ARTIFACT_SKILL' || ev.type === 'DUEL_DISK_SKILL';
-        if (ev.type === 'HEAL' || (supportSkill && hpAfter > hpBefore)) {
+        // Combat event amount là lượng tác động; HP/shield delta mới cho biết phần thực tế.
+        // Điều này xử lý đúng cả Thần Khí, Duel Disk, passive shield và sát thương bị khiên hấp thụ.
+        if (hpDelta > 0 || ev.type === 'HEAL') {
             if (hasHpAfter) setHp(t, hpAfter);
-            floatNum(t, `+${ev.amount}`, 'heal');
-            return;
-        }
-
-        if (supportSkill && hpAfter === hpBefore) {
-            if (ev.skillName) floatNum(t, ev.skillName, 'info');
-            else if (ev.appliedStatus) floatNum(t, ev.appliedStatus, 'info');
-            return;
-        }
-
-        if (ev.amount > 0) {
-            floatNum(t, `-${ev.amount}`, ev.crit ? 'crit' : 'dmg');
+            floatNum(t, `+${Math.max(0, hpDelta || ev.amount)}`, 'heal');
+        } else if (hpDelta < 0) {
+            floatNum(t, `-${Math.abs(hpDelta)}`, ev.crit ? 'crit' : 'dmg');
             if (t.actor && !t.actor.dead && hpAfter > 0) play(t, 'behit');
+        } else if (shieldDelta !== 0) {
+            floatNum(t, `${shieldDelta > 0 ? '+' : '-'}${Math.abs(shieldDelta)} 🛡`, 'info');
         } else if (ev.skillName && ev.type !== 'BUFF') {
             floatNum(t, ev.skillName, 'info');
         }
-        if (hasHpAfter) setHp(t, hpAfter);
-    }
 
+        if (hasHpAfter) setHp(t, hpAfter);
+        if (hasShieldAfter) t.shield = shieldAfter;
+    }
     async function die(unit) {
         if (!unit || unit.actor?.dead) return;
         setHp(unit, 0);
