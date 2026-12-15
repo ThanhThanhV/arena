@@ -27,7 +27,6 @@ import com.academy.arena.repository.TalentItemRepository;
 import com.academy.arena.repository.UserAccountRepository;
 import com.academy.arena.repository.WelfareStateRepository;
 import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
