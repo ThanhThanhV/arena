@@ -34,6 +34,16 @@ const CSS = `
 #clHeroes .hvu{pointer-events:none}
 #clHeroes .hvu-btn,#clHeroes .hvu-list,#clHeroes .hv-cell{pointer-events:auto}
 .hv-cell{cursor:pointer}
+#clHeroes .hv-original-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:142px;gap:10px;padding:8px 8px 18px;align-content:start;overflow-y:auto;overscroll-behavior:contain}
+#clHeroes .hv-roster-card{position:relative;min-width:0;height:142px;overflow:hidden;border:1px solid #d8b66b88;border-radius:9px;background:linear-gradient(155deg,#26364e,#101827 72%);box-shadow:inset 0 0 12px #0009;cursor:pointer}
+#clHeroes .hv-roster-card:active{transform:scale(.97);filter:brightness(1.2)}
+#clHeroes .hv-roster-frame{position:absolute;inset:0;background-position:center;background-size:100% 100%;opacity:.88;pointer-events:none}
+#clHeroes .hv-roster-portrait{position:absolute;inset:3px 3px 22px;width:calc(100% - 6px);height:calc(100% - 25px);object-fit:contain;object-position:center bottom;filter:drop-shadow(0 3px 4px #000b)}
+#clHeroes .hv-roster-name{position:absolute;left:3px;right:3px;bottom:3px;overflow:hidden;text-align:center;white-space:nowrap;text-overflow:ellipsis;color:#fff1c4;font-size:11px;font-weight:800;text-shadow:0 1px 3px #000,0 0 5px #000}
+#clHeroes .hv-roster-race{position:absolute;top:4px;left:4px;width:22px;height:22px;object-fit:contain;filter:drop-shadow(0 1px 2px #000)}
+#clHeroes .hv-roster-stars{position:absolute;top:4px;right:3px;color:#ffe28a;font-size:9px;letter-spacing:-1px;text-shadow:0 1px 3px #000}
+#clHeroes .hv-roster-id{position:absolute;left:4px;bottom:23px;color:#ffffffb0;font-size:8px;text-shadow:0 1px 2px #000}
+@media(max-width:520px){#clHeroes .hv-original-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:132px;gap:7px}#clHeroes .hv-roster-card{height:132px}}
 .hv-tab-on{filter:brightness(1.25) drop-shadow(0 0 8px #ffd36b)}
 .hv-stat{font-weight:700}
 .hv-original-detail{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(3,7,18,.88);backdrop-filter:blur(8px)}
@@ -136,8 +146,9 @@ export async function openHeroBag() {
         if (list) {
             list.style.bottom = '185px';
             list.style.height = '740px';
-            list.style.gap = '14px';
-            list.style.padding = '8px 6px';
+            list.classList.add('hv-original-grid');
+            list.style.gap = '';
+            list.style.padding = '';
         }
         document.addEventListener('classic:state', () => { if (bag && bag.host.style.display !== 'none') renderBag(); });
     }
@@ -187,24 +198,37 @@ function renderBag() {
     ui.text('Text_diamond_num', `${heroes.length}/${originalHeroes.length} tướng gốc`);
 }
 
-function originalHeroCell(ui, h) {
-    const row = ui.clone('Panel_heroitem');
-    if (!row) return null;
-    const el = row.root;
-    el.classList.remove('hvu-hide');
-    el.classList.add('hv-cell');
+function originalHeroCell(_ui, h) {
+    // Roster gốc dùng card riêng, không clone Panel_heroitem của roster BE.
+    const el = detailNode('button', 'hv-roster-card');
+    el.type = 'button';
+    el.setAttribute('aria-label', `${h.name} • ${h.raceName} • ${h.typeName}`);
     const frame = Math.max(2, Math.min(6, Math.ceil(Number(h.quality || h.initialStar * 3) / 3)));
-    setBg(row.el('Image_bg'), qualityFrame(frame));
-    const icon = row.el('Image_icon');
-    if (h.headAvailable) setBg(icon, heroHeadUrl(h));
-    else if (icon) { setBg(icon, null); icon.style.background = 'radial-gradient(circle,#34445f,#111827)'; }
-    setBg(row.el('Image_race_type'), uiTex(RACE_ICONS[h.race] || 'common_33.png'));
-    row.text('Text_lv', h.typeName || 'Tướng gốc');
-    row.hide('Image_rank');
-    row.hide('Panel_star_high');
-    setStars(row, row.el('Panel_star'), h.initialStar || 1);
-    row.hide('Image_line');
-    el.title = `${h.name} • ${h.raceName} • ${h.typeName} • ${h.initialStar}★`;
+    const frameLayer = detailNode('div', 'hv-roster-frame');
+    setBg(frameLayer, qualityFrame(frame));
+    el.appendChild(frameLayer);
+
+    if (h.headAvailable || h.drawAvailable) {
+        const portrait = document.createElement('img');
+        portrait.className = 'hv-roster-portrait';
+        portrait.loading = 'lazy';
+        portrait.alt = h.name;
+        portrait.src = h.headAvailable ? heroHeadUrl(h) : heroDrawUrl(h);
+        portrait.onerror = () => { portrait.remove(); };
+        el.appendChild(portrait);
+    }
+
+    const race = document.createElement('img');
+    race.className = 'hv-roster-race';
+    race.alt = h.raceName || '';
+    race.src = uiTex(RACE_ICONS[h.race] || 'common_33.png');
+    race.onerror = () => race.remove();
+    el.appendChild(race);
+
+    el.appendChild(detailNode('span', 'hv-roster-stars', '★'.repeat(Math.max(1, Math.min(5, Number(h.initialStar) || 1)))));
+    el.appendChild(detailNode('span', 'hv-roster-id', String(h.id)));
+    el.appendChild(detailNode('span', 'hv-roster-name', h.name || h.originalName || `Hero #${h.id}`));
+    el.title = `${h.name} • ${h.raceName} • ${h.typeName} • ID ${h.id}`;
     return el;
 }
 
