@@ -15,7 +15,8 @@ public interface PlayerProfileRepository extends JpaRepository<PlayerProfile, Lo
     Optional<PlayerProfile> findFirstByOrderByIdAsc();
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    Optional<PlayerProfile> findFirstByOrderByIdAscForUpdate();
+    @Query("SELECT p FROM PlayerProfile p WHERE p.id = (SELECT MIN(p2.id) FROM PlayerProfile p2)")
+    Optional<PlayerProfile> findLowestIdForUpdate();
 
     /** Nhóm 3 — tìm bạn theo tên. */
     List<PlayerProfile> findTop10ByUsernameContainingIgnoreCaseOrderByIdAsc(String keyword);
