@@ -138,7 +138,7 @@ public class WelfareService {
             state = welfareRepo.save(state);
         }
         return toVipPerks(state.getVipExp()).vipLevel();
-    
+    }
 
     @Transactional
     public WelfareOverviewDto getOverview() {
@@ -191,7 +191,7 @@ public class WelfareService {
                 redeemed,
                 new ArrayList<>(GIFTCODES.keySet())
         );
-    
+    }
 
     @Transactional
     public WelfareClaimResultDto checkInNewbieDay() {
@@ -234,7 +234,7 @@ public class WelfareService {
                 spec.gold(), spec.heroExp(), spec.stones(), spec.gems(), spec.tickets(),
                 spec.vipExp(), newVip, bonusName
         );
-    
+    }
 
     @Transactional
     public WelfareClaimResultDto claimVipGift(int vipLevel) {
@@ -275,7 +275,7 @@ public class WelfareService {
                 spec.giftGold(), 0L, 0L, spec.giftGems(), spec.giftTickets(),
                 0L, currentVip, bonusName
         );
-    
+    }
 
     @Transactional
     public WelfareClaimResultDto redeemGiftcode(String rawCode) {
@@ -323,7 +323,7 @@ public class WelfareService {
                 spec.gold(), spec.heroExp(), spec.stones(), spec.gems(), spec.tickets(),
                 spec.vipExp(), newVip, bonusName
         );
-    
+    }
 
     private WelfareState getOrCreateState(Long playerId) {
         return welfareRepo.findByPlayerId(playerId).orElseGet(() -> {
