@@ -236,6 +236,7 @@ public class ShopService {
     @Transactional
     public ShopStateDto refreshShop() {
         PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        profile = playerRepo.findByIdForUpdate(profile.getId()).orElseThrow();
         ShopDailyState daily = getOrResetState(profile.getId());
 
         if (daily.getRefreshesUsedToday() >= MAX_DAILY_REFRESHES) {
