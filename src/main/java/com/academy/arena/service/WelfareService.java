@@ -1,5 +1,7 @@
 package com.academy.arena.service;
 
+import com.academy.arena.util.GameTime;
+
 import com.academy.arena.domain.entity.GiftcodeRedemption;
 import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.domain.entity.WelfareState;
@@ -146,7 +148,7 @@ public class WelfareService {
         WelfareState state = getOrCreateState(profile.getId());
         VipPerks perks = toVipPerks(state.getVipExp());
 
-        LocalDate today = LocalDate.now();
+        LocalDate today = GameTime.today();
         boolean canCheckInToday = state.getLoginDaysClaimed() < MAX_NEWBIE_DAYS
                 && !today.equals(state.getLastCheckInDate());
 
@@ -197,7 +199,7 @@ public class WelfareService {
         PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         WelfareState state = getOrCreateState(profile.getId());
-        LocalDate today = LocalDate.now();
+        LocalDate today = GameTime.today();
 
         if (state.getLoginDaysClaimed() >= MAX_NEWBIE_DAYS) {
             throw new IllegalStateException("Bạn đã nhận hết quà điểm danh 7 ngày tân thủ!");
