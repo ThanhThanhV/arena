@@ -44,3 +44,12 @@
 - Code commits: `2e96ef2d` (bootstrap), `316dad42` (backfill test), `98d6aa2a` (inventory transaction mode), `ca310c87` (Guild repository lock), `68d29570` (Guild service lock), `1de954a2` (test table correction). Docs commit: `316421de`.
 - CI PASS for combined code state at `1de954a2`, run `49481420922` (88 tests, 0 failures, 0 errors).
 - Remaining: no multi-instance bootstrap stress test, no concurrent multi-player Guild Boss/join load test, and no production database verification yet.
+
+
+## 2026-12-15 — GPT — Friendship gift cross-player row race
+- BUG-14: `sendGift()` and `claimGifts()` previously locked different PlayerProfile rows but both updated the same Friendship row (`giftSentDate` / `giftUnclaimed`), allowing a stale write/lost gift under concurrent sender-recipient activity.
+- Added `FriendshipRepository.findByPlayerIdForUpdate()` for sender's outgoing rows and `findByFriendIdAndGiftUnclaimedTrueForUpdate()` for recipient's pending gift rows; wired both into SocialService gift flows.
+- Added `@Version` default 0 to Friendship as a secondary optimistic guard.
+- Code commits: `16dc475b` (repository row locks), `57950afb` (Friendship version), `6051bdf5` (SocialService wiring). `bugs.md` updated at `5ce3ebc0`.
+- CI for the latest code commit `6051bdf5` is running at run `49481885332`; result not yet verified.
+- Remaining: no concurrent sender/recipient stress test; existing Group3SocialApiIntegrationTest covers the ordinary send/claim flow.
