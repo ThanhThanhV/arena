@@ -191,3 +191,10 @@
 - `battle.js`: runtime bắt đầu phát `pf.scene` (`u_SceneEffectId`) bằng Spine effect, đúng animation index và z-layer; hỗ trợ vị trí mặc định giữa màn hình, tâm phe địch (mode 3), tâm sân (mode 4), tâm phe thi triển (mode 5), trước cột mục tiêu (mode 6), `SceneEffectIdOffset` và `SceneReversal`.
 - Không thêm tài nguyên vào Git; vẫn tải `seffect` từ thư mục game cục bộ qua `/classic-game/**`.
 - Đã sửa vị trí mode 3 sau khi rà lại hướng phe; chưa chạy kiểm thử trình duyệt vì không có runtime APK/asset local trong phiên này.
+
+## 2026-12-16 — GPT — Classic: khôi phục đạn bay theo TAB_EffectPerfor
+- Đối chiếu `Hero.lua:orbEffect` và `Hero.lua:getBeHitPos`; extractor `hvbv_classic_effects.py` nay xuất thêm `OrbType`/`OrbEffect` vào effects.json cục bộ.
+- `SpineStage.addEffect` hỗ trợ animation loop mà không tự kết thúc ở event complete của mỗi vòng.
+- `battle.js`: OrbType 1 bay theo đường cong parabol, OrbType 2 bay thẳng; sát thương/HP chỉ cập nhật khi projectile tới mục tiêu, vẫn giữ kết quả backend nếu asset đạn thiếu. Sửa mapping HitEffectType: 1 thân, 2 chân, 3 đầu theo Hero.lua.
+- OrbType 3 (liên hoàn) và 4 (nảy) chưa triển khai; điểm xuất phát hiện dùng vị trí xấp xỉ trên actor thay vì event attachment chính xác từ `g_animation_config`.
+- Chưa chạy browser test do thiếu thư mục APK local trong phiên; cần chạy lại `python3 -I art-src/tools/hvbv_classic_effects.py <game/assets> src/main/resources/static/assets/hvbv-pack` để tái sinh effects.json cục bộ sau khi cập nhật extractor.
