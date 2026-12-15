@@ -17,6 +17,7 @@ import { closeMagic, openMagic } from './screens/magic.js';
 import { closeAdventure, openAdventure } from './screens/adventure.js';
 import { closeTreasure, openTreasure } from './screens/treasure.js';
 import { closeFactionSummon, openFactionSummon } from './screens/faction-summon.js';
+import { closeGuild, openGuild } from './screens/guild.js';
 
 const msgEl = document.getElementById('clMsg');
 const bagModal = document.getElementById('inventoryModal');
@@ -59,7 +60,7 @@ async function openBag() {
     closeTower();
     closeMagic();
     closeAdventure();
-    closeTreasure(); closeFactionSummon();
+    closeTreasure(); closeFactionSummon(); closeGuild();
     await refreshState();
     await renderHvbvBag(bagHooks);
     setActive('Button_btn_func8');
@@ -71,7 +72,7 @@ async function openBattle() {
     closeHeroBag();
     closeTower();
     closeMagic();
-    closeAdventure(); closeTreasure(); closeFactionSummon();
+    closeAdventure(); closeTreasure(); closeFactionSummon(); closeGuild();
     try {
         await refreshState();
         await openHook();
@@ -87,7 +88,7 @@ async function openHeroes() {
     closeHook();
     closeTower();
     closeMagic();
-    closeAdventure(); closeTreasure(); closeFactionSummon();
+    closeAdventure(); closeTreasure(); closeFactionSummon(); closeGuild();
     try {
         await refreshState();
         await openHeroBag();
@@ -136,8 +137,15 @@ function closeOverlays() {
     closeTower();
     closeMagic();
     closeAdventure();
-    closeTreasure(); closeFactionSummon();
+    closeTreasure(); closeFactionSummon(); closeGuild();
     setActive('Button_btn_func6');
+}
+
+async function openGuildScreen() {
+    bagModal.style.display = 'none';
+    closeHook(); closeHeroBag(); closeTower(); closeMagic(); closeAdventure(); closeTreasure(); closeFactionSummon(); closeGuild();
+    try { await refreshState(); await openGuild(); }
+    catch (e) { showToast('Không mở được Bang Hội: ' + e.message, true); }
 }
 
 // ------------------------------------------------------------------ chức năng theo TAB_OpenShow
@@ -182,7 +190,7 @@ function labelAndWire(ui) {
         });
         ui.click(btn, () => {
             if (locked) { showToast(`${f.name}: mở ở cấp ${f.openLv}.`, true); return; }
-            const act = ACTIONS[f.btn] || (f.ui === 'UITower' ? openTowerScreen : f.ui === 'UIMagic' ? openMagicScreen : f.ui === 'UIAdventure' ? openAdventureScreen : f.ui === 'UILucky' ? openTreasureScreen : f.ui === 'UIHighCall' ? openFactionSummonScreen : null);
+            const act = ACTIONS[f.btn] || (f.ui === 'UITower' ? openTowerScreen : f.ui === 'UIMagic' ? openMagicScreen : f.ui === 'UIAdventure' ? openAdventureScreen : f.ui === 'UILucky' ? openTreasureScreen : f.ui === 'UIHighCall' ? openFactionSummonScreen : (f.ui === 'UIGuildHall' || f.ui === 'UIGuildHome') ? openGuildScreen : null);
             if (act) { act(); setActive(f.btn); }
             else showToast(`${f.name} (${f.ui}) chưa được tái hiện.`);
         });
