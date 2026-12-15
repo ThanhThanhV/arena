@@ -1,5 +1,7 @@
 package com.academy.arena.service;
 
+import com.academy.arena.util.GameTime;
+
 import com.academy.arena.domain.catalog.GameCatalog;
 import com.academy.arena.domain.catalog.StageDefinition;
 import com.academy.arena.domain.entity.PlayerProfile;
@@ -87,7 +89,7 @@ public class AfkService {
     }
 
     private static int quickBattlesUsedToday(PlayerProfile profile) {
-        return LocalDate.now().equals(profile.getQuickBattleResetDate()) ? profile.getQuickBattleUsedToday() : 0;
+        return GameTime.today().equals(profile.getQuickBattleResetDate()) ? profile.getQuickBattleUsedToday() : 0;
     }
 
     @Transactional
@@ -116,7 +118,7 @@ public class AfkService {
     public AfkClaimResultDto quickBattle() {
         PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
-        LocalDate today = LocalDate.now();
+        LocalDate today = GameTime.today();
         if (!today.equals(profile.getQuickBattleResetDate())) {
             profile.setQuickBattleResetDate(today);
             profile.setQuickBattleUsedToday(0);
