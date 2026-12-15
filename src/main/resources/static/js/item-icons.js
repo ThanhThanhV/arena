@@ -479,6 +479,20 @@ export function renderItemIcon(code, size = 44) {
         `, size, 'hv-svg-ico hv-svg-item');
     }
 
+    // Mảnh Ấn Ký (tách Thiên Phú / Ấn Ký)
+    if (k.includes('SIGIL_SHARD')) {
+        return svgWrap(`
+            <defs>
+                <linearGradient id="${g1}" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#fde68a"/><stop offset="55%" stop-color="#d97706"/><stop offset="100%" stop-color="#78350f"/>
+                </linearGradient>
+            </defs>
+            <polygon points="20,10 44,8 54,30 40,56 16,50 10,26" fill="url(#${g1})" stroke="#14141f" stroke-width="2.5" stroke-linejoin="round"/>
+            <polygon points="24,18 40,16 46,30 37,46 22,42 18,28" fill="#fef3c7" opacity="0.45"/>
+            <path d="M26 30 L32 24 L38 30 L32 38 Z" fill="#7c2d12" stroke="#14141f" stroke-width="1.6"/>
+        `, size, 'hv-svg-ico hv-svg-item');
+    }
+
     // Shard Selector Crate
     if (k.includes('SHARD')) {
         return svgWrap(`
@@ -565,20 +579,6 @@ export function renderItemIcon(code, size = 44) {
             <polygon points="32,7 53,32 32,57 11,32" fill="url(#${g1})" stroke="#14141f" stroke-width="2.5" stroke-linejoin="round"/>
             <polygon points="32,16 44,32 32,48 20,32" fill="#e0f2fe" opacity="0.6" stroke="#0369a1" stroke-width="1.6"/>
             <circle cx="32" cy="32" r="4" fill="#fef08a"/>
-        `, size, 'hv-svg-ico hv-svg-item');
-    }
-
-    // Mảnh Ấn Ký (tách Thiên Phú / Ấn Ký)
-    if (k.includes('SIGIL_SHARD')) {
-        return svgWrap(`
-            <defs>
-                <linearGradient id="${g1}" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#fde68a"/><stop offset="55%" stop-color="#d97706"/><stop offset="100%" stop-color="#78350f"/>
-                </linearGradient>
-            </defs>
-            <polygon points="20,10 44,8 54,30 40,56 16,50 10,26" fill="url(#${g1})" stroke="#14141f" stroke-width="2.5" stroke-linejoin="round"/>
-            <polygon points="24,18 40,16 46,30 37,46 22,42 18,28" fill="#fef3c7" opacity="0.45"/>
-            <path d="M26 30 L32 24 L38 30 L32 38 Z" fill="#7c2d12" stroke="#14141f" stroke-width="1.6"/>
         `, size, 'hv-svg-ico hv-svg-item');
     }
 
