@@ -368,7 +368,8 @@ public class DuelDiskService {
     @Transactional
     public DuelDiskDto.DuelActionResultDto levelUp(int times) {
         int safeTimes = Math.max(1, Math.min(10, times));
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         DuelDiskProfile disk = ensureInitialized(profile.getId());
         int cap = getMaxLevelForTier(disk.getTier());
         if (disk.getLevel() >= cap) {
@@ -400,11 +401,12 @@ public class DuelDiskService {
                 "⚡ Đã tăng +" + gained + " Cấp Quyết Đấu (Lv." + disk.getLevel() + "/" + cap + ")!",
                 buildDto(profile, 0, 0, 0, 0, 5)
         );
-    }
+    
 
     @Transactional
     public DuelDiskDto.DuelActionResultDto breakthrough() {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         DuelDiskProfile disk = ensureInitialized(profile.getId());
         if (disk.getTier() >= MAX_TIER) {
             throw new IllegalStateException("Duel Disk đã đạt Bậc quyết đấu tối đa (Bậc " + MAX_TIER + ")!");
@@ -428,14 +430,15 @@ public class DuelDiskService {
                 "🔥 Tiến bậc Duel Disk lên Bậc " + disk.getTier() + " (Hệ số kế thừa " + getInheritancePct(disk.getTier()) + "%)!",
                 buildDto(profile, 0, 0, 0, 0, 5)
         );
-    }
+    
 
     @Transactional
     public DuelDiskDto.DuelActionResultDto deploySlot(int slotIndex, DuelMonsterCode monsterCode) {
         if (slotIndex < 0 || slotIndex > 3) {
             throw new IllegalArgumentException("Ô Duel Disk không hợp lệ (0–3).");
         }
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         DuelDiskProfile disk = ensureInitialized(profile.getId());
         if (monsterCode == null) {
             disk.setSlot(slotIndex, null);
@@ -466,11 +469,12 @@ public class DuelDiskService {
                 "🎴 Đã xuất trận [" + monsterCode.getDisplayName() + "] tại ô số " + (slotIndex + 1) + "!",
                 buildDto(profile, 0, 0, 0, 0, 5)
         );
-    }
+    
 
     @Transactional
     public DuelDiskDto.DuelActionResultDto rotateSkillOrder() {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         DuelDiskProfile disk = ensureInitialized(profile.getId());
         DuelMonsterCode s0 = disk.getSlot(0);
         disk.setSlot(0, disk.getSlot(1));
@@ -482,12 +486,13 @@ public class DuelDiskService {
                 "🔄 Đã xoay thứ tự thi triển kỹ năng Duel Disk!",
                 buildDto(profile, 0, 0, 0, 0, 5)
         );
-    }
+    
 
     @Transactional
     public DuelDiskDto.DuelAppraiseResultDto appraise(int count) {
         int safeCount = Math.max(1, Math.min(5, count));
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         ensureInitialized(profile.getId());
 
         long totalGold = APPRAISE_GOLD_PER_PULL * safeCount;
@@ -526,14 +531,15 @@ public class DuelDiskService {
                 drops,
                 buildDto(profile, 0, 0, 0, 0, 5)
         );
-    }
+    
 
     @Transactional
     public DuelDiskDto.DuelActionResultDto upgradeMonster(DuelMonsterCode code) {
         if (code == null) {
             throw new IllegalArgumentException("Vui lòng chọn Quái Thú Quyết Đấu.");
         }
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         ensureInitialized(profile.getId());
         DuelMonsterInstance inst = monsterRepo.findByPlayerIdAndMonsterCode(profile.getId(), code)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy Quái Thú " + code));
@@ -563,5 +569,5 @@ public class DuelDiskService {
         monsterRepo.save(inst);
         questService.recordHeroUpgrade(profile.getId());
         return new DuelDiskDto.DuelActionResultDto(msg, buildDto(profile, 0, 0, 0, 0, 5));
-    }
+    
 }
