@@ -362,8 +362,8 @@ export function renderSigilIcon(sigilType = 'ATTACK', grade = 'BLUE', size = 44)
                 <stop offset="100%" stop-color="${gp.bg2}"/>
             </radialGradient>
         </defs>
-        <polygon points="32,4 56,18 56,46 32,60 8,46 8,18" fill="url(#${gShell})" stroke="#14141f" stroke-width="2.6" stroke-linejoin="round"/>
-        <polygon points="32,10 50,21 50,43 32,54 14,43 14,21" fill="url(#${gCore})" stroke="#14141f" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="32,3 61,19 61,45 32,61 3,45 3,19" fill="url(#${gShell})" stroke="#14141f" stroke-width="2.6" stroke-linejoin="round"/>
+        <polygon points="32,8 56,22 56,42 32,56 8,42 8,22" fill="url(#${gCore})" stroke="#14141f" stroke-width="2" stroke-linejoin="round"/>
         <path d="M32 10 L32 16 M50 21 L44 24 M50 43 L44 40 M32 54 L32 48 M14 43 L20 40 M14 21 L20 24" stroke="#ffffff" stroke-width="1.6" opacity="0.65"/>
         ${glyph}
         <circle cx="22" cy="21" r="2.2" fill="#ffffff" opacity="0.9"/>
