@@ -147,6 +147,7 @@ public class ShopService {
     @Transactional
     public ShopStateDto getShopState() {
         PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        profile = playerRepo.findByIdForUpdate(profile.getId()).orElseThrow();
         ShopDailyState daily = getOrResetState(profile.getId());
         Set<String> purchased = parsePurchased(daily.getPurchasedCodes());
 
@@ -173,6 +174,7 @@ public class ShopService {
         }
 
         PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        profile = playerRepo.findByIdForUpdate(profile.getId()).orElseThrow();
         ShopDailyState daily = getOrResetState(profile.getId());
         Set<String> purchased = parsePurchased(daily.getPurchasedCodes());
         if (purchased.contains(offerCode)) {
