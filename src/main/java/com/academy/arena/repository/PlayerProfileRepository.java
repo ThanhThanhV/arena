@@ -14,6 +14,9 @@ import java.util.Optional;
 public interface PlayerProfileRepository extends JpaRepository<PlayerProfile, Long> {
     Optional<PlayerProfile> findFirstByOrderByIdAsc();
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<PlayerProfile> findFirstByOrderByIdAscForUpdate();
+
     /** Nhóm 3 — tìm bạn theo tên. */
     List<PlayerProfile> findTop10ByUsernameContainingIgnoreCaseOrderByIdAsc(String keyword);
 
