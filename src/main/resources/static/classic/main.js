@@ -12,6 +12,8 @@ import { closeHeroBag, openHeroBag } from './screens/heroes.js';
 import { openSummon } from './screens/summon.js';
 import { openMail, openShop, openTasks, openWelfare } from './screens/misc.js';
 import { openArena } from './screens/arena.js';
+import { closeTower, openTower } from './screens/tower.js';
+import { closeMagic, openMagic } from './screens/magic.js';
 
 const msgEl = document.getElementById('clMsg');
 const bagModal = document.getElementById('inventoryModal');
@@ -51,6 +53,8 @@ async function openBag() {
     bagModal.style.display = 'block';
     closeHook();
     closeHeroBag();
+    closeTower();
+    closeMagic();
     await refreshState();
     await renderHvbvBag(bagHooks);
     setActive('Button_btn_func8');
@@ -60,6 +64,8 @@ async function openBag() {
 async function openBattle() {
     bagModal.style.display = 'none';
     closeHeroBag();
+    closeTower();
+    closeMagic();
     try {
         await refreshState();
         await openHook();
@@ -73,6 +79,8 @@ async function openBattle() {
 async function openHeroes() {
     bagModal.style.display = 'none';
     closeHook();
+    closeTower();
+    closeMagic();
     try {
         await refreshState();
         await openHeroBag();
@@ -82,10 +90,25 @@ async function openHeroes() {
     }
 }
 
+async function openTowerScreen() {
+    bagModal.style.display = 'none';
+    closeHook(); closeHeroBag(); closeMagic();
+    try { await refreshState(); await openTower(); }
+    catch (e) { showToast('Không mở được Tháp Vô Tận: ' + e.message, true); }
+}
+
+async function openMagicScreen() {
+    bagModal.style.display = 'none';
+    closeHook(); closeHeroBag(); closeTower();
+    try { await refreshState(); await openMagic(); }
+    catch (e) { showToast('Không mở được Thần Khí: ' + e.message, true); }
+}
 function closeOverlays() {
     bagModal.style.display = 'none';
     closeHook();
     closeHeroBag();
+    closeTower();
+    closeMagic();
     setActive('Button_btn_func6');
 }
 
@@ -131,8 +154,8 @@ function labelAndWire(ui) {
         });
         ui.click(btn, () => {
             if (locked) { showToast(`${f.name}: mở ở cấp ${f.openLv}.`, true); return; }
-            const act = ACTIONS[f.btn];
-            if (act) act();
+            const act = ACTIONS[f.btn] || (f.ui === 'UITower' ? openTowerScreen : f.ui === 'UIMagic' ? openMagicScreen : null);
+            if (act) { act(); setActive(f.btn); }
             else showToast(`${f.name} (${f.ui}) chưa được tái hiện.`);
         });
     });

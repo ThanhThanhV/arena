@@ -1,3 +1,9 @@
+## 2026-12-15 — GPT — Classic: tích hợp Tháp Vô Tận và Thần Khí
+- Tạo `screens/tower.js`: hiển thị tầng đã qua / tầng kế tiếp / lực chiến đề xuất; gọi `GET /api/pve/overview` và `POST /api/pve/tower/battle`; dùng lại `screens/battle.js`, làm mới state sau trận và hỗ trợ đánh lại.
+- Tạo `screens/magic.js`: danh sách Thần Khí từ `state.data.artifacts`; mở khóa, trang bị, nâng cấp qua các API hiện có; kiểm tra tài nguyên, làm mới state sau thao tác.
+- Nối hai màn theo `f.ui` (`UITower`, `UIMagic`) trong `main.js`; đóng màn classic khác khi chuyển màn.
+- Kiểm tra: đối chiếu route/controller/DTO/service/API client và luồng `playBattle`; chưa chạy `mvn test` hoặc UI browser trong môi trường này. Lưu ý: bố cục hiện là panel classic tự dựng, chưa phải CSB gốc UITower/UIMagic.
+
 ## 2026-12-15 — Claude — Nhánh v2-classic: bỏ giao diện cũ, client tái hiện bản gốc làm giao diện chính
 - Gỡ toàn bộ FE cũ (`static/js|css|tools|assets`, `templates/index.html`). `/` = client classic (`templates/index.html` + `static/classic/`). Backend không đổi.
 - Màn chính: UICity + UIMainHome + UIMainHomeTitle gốc; tên nút / cấp mở từ `TAB_OpenShow`. Đã chạy: Thành Chính, Túi Đồ (UIBag + popup Thiên Phú / Ấn Ký + Tiệm Kỹ Năng), Hợp Thành Ấn Ký, xem Spine tướng gốc. Nút khác báo "chưa tái hiện".

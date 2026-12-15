@@ -85,10 +85,12 @@ Cập nhật: 2026-12-15. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
 
 ### A. Màn chưa tái hiện (nút còn báo "chưa tái hiện")
 
+> Đã hoàn thành trong đợt classic ngày 2026-12-15: **Tháp Vô Tận** (`screens/tower.js`) và **Thần Khí** (`screens/magic.js`). Hai màn dùng API backend hiện hữu, không tạo endpoint giả; xem ghi chú trong `docs/AI_WORKLOG.md`.
+
 | Chức năng (TAB_OpenShow) | Màn gốc | Backend | Ghi chú |
 |---|---|---|---|
-| Tháp Vô Tận | UITower | có (`/api/pve/tower`) | ưu tiên tiếp theo |
-| Thần Khí | UIMagic | có (`/api/artifacts`) | ưu tiên tiếp theo |
+| Tháp Vô Tận | UITower | có (`GET /api/pve/overview`, `POST /api/pve/tower/battle`) | Classic UI đã tích hợp; tầng tiếp theo do backend xác định |
+| Thần Khí | UIMagic | có trong `/api/state`; thao tác `/api/artifacts/{code}/unlock|equip|upgrade` | Classic UI đã tích hợp |
 | Mạo Hiểm | UIAdventure | có một phần (`/api/pve` hầm ngục, boss thế giới) | |
 | Guild | UIGuildHall | có (`/api/guild`) | |
 | Tầm Bảo | UILucky | có (`/api/treasure`) | |
