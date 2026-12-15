@@ -71,14 +71,16 @@ public class BountyService {
 
     @Transactional
     public BountyBoardDto getBoard() {
-        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         List<Quest> qs = loadOrGenerate(p);
         return toDto(qs);
-    }
+    
 
     @Transactional
     public BountyBoardDto refresh() {
-        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         List<Quest> qs = loadOrGenerate(p);
         if (p.getGems() < REFRESH_GEMS) {
             throw new IllegalStateException("Cần " + REFRESH_GEMS + " Kim Cương để làm mới Lịch Luyện.");
@@ -98,11 +100,12 @@ public class BountyService {
         }
         save(p, out);
         return toDto(out);
-    }
+    
 
     @Transactional
     public BountyBoardDto dispatch(int questId, List<Long> heroIds, boolean quick) {
-        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         List<Quest> qs = loadOrGenerate(p);
         Quest q = qs.stream().filter(x -> x.id == questId).findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy nhiệm vụ #" + questId));
@@ -118,11 +121,12 @@ public class BountyService {
         q.startEpoch = Instant.now().getEpochSecond();
         save(p, qs);
         return toDto(qs);
-    }
+    
 
     @Transactional
     public BountyBoardDto claim(int questId) {
-        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         List<Quest> qs = loadOrGenerate(p);
         Quest q = qs.stream().filter(x -> x.id == questId).findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy nhiệm vụ #" + questId));
@@ -136,7 +140,7 @@ public class BountyService {
         q.claimed = true;
         save(p, qs);
         return toDto(qs);
-    }
+    
 
     // ---------- helpers ----------
 
