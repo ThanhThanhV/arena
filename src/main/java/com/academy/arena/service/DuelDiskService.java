@@ -401,7 +401,7 @@ public class DuelDiskService {
                 "⚡ Đã tăng +" + gained + " Cấp Quyết Đấu (Lv." + disk.getLevel() + "/" + cap + ")!",
                 buildDto(profile, 0, 0, 0, 0, 5)
         );
-    
+    }
 
     @Transactional
     public DuelDiskDto.DuelActionResultDto breakthrough() {
@@ -430,7 +430,7 @@ public class DuelDiskService {
                 "🔥 Tiến bậc Duel Disk lên Bậc " + disk.getTier() + " (Hệ số kế thừa " + getInheritancePct(disk.getTier()) + "%)!",
                 buildDto(profile, 0, 0, 0, 0, 5)
         );
-    
+    }
 
     @Transactional
     public DuelDiskDto.DuelActionResultDto deploySlot(int slotIndex, DuelMonsterCode monsterCode) {
@@ -469,7 +469,7 @@ public class DuelDiskService {
                 "🎴 Đã xuất trận [" + monsterCode.getDisplayName() + "] tại ô số " + (slotIndex + 1) + "!",
                 buildDto(profile, 0, 0, 0, 0, 5)
         );
-    
+    }
 
     @Transactional
     public DuelDiskDto.DuelActionResultDto rotateSkillOrder() {
@@ -486,7 +486,7 @@ public class DuelDiskService {
                 "🔄 Đã xoay thứ tự thi triển kỹ năng Duel Disk!",
                 buildDto(profile, 0, 0, 0, 0, 5)
         );
-    
+    }
 
     @Transactional
     public DuelDiskDto.DuelAppraiseResultDto appraise(int count) {
@@ -531,7 +531,7 @@ public class DuelDiskService {
                 drops,
                 buildDto(profile, 0, 0, 0, 0, 5)
         );
-    
+    }
 
     @Transactional
     public DuelDiskDto.DuelActionResultDto upgradeMonster(DuelMonsterCode code) {
@@ -569,5 +569,5 @@ public class DuelDiskService {
         monsterRepo.save(inst);
         questService.recordHeroUpgrade(profile.getId());
         return new DuelDiskDto.DuelActionResultDto(msg, buildDto(profile, 0, 0, 0, 0, 5));
-    
+    }
 }
