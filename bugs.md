@@ -199,3 +199,25 @@ Epic 10 still has backlog items marked incomplete (`BL-46`, `BL-47`, `BL-49`). T
 6. BUG-06 — confirm the product rule, then align implementation/backlog/tests.
 7. BUG-07 — reconcile hero roster count and documentation.
 8. Close the verification gaps with CI and browser E2E evidence.
+
+
+### BUG-08 — Guest cleanup leaves bidirectional friendship rows behind
+
+**Area:** Guest lifecycle / social data integrity  
+**Relevant files:**
+- `src/main/java/com/academy/arena/service/GuestCleanupService.java`
+- `src/main/java/com/academy/arena/repository/FriendshipRepository.java`
+
+**Finding**
+
+The Guest purge deletes player-owned progression and guild records but does not delete `Friendship` rows where the Guest is either `playerId` or `friendId`. A surviving player can retain an outgoing/incoming relation to a deleted profile; an unclaimed gift row can also remain queryable by its recipient until another cleanup path happens to remove it.
+
+**Impact**
+
+Stale friend entries, orphaned social rows and potentially claimable friendship gifts from a deleted Guest.
+
+**Fix**
+
+Added `deleteByPlayerIdOrFriendId(playerId, playerId)` to the Guest purge sequence and an integration assertion covering both directions while preserving the other player's profile.
+
+**Status:** Fixed in commit recorded in the latest AI work log; CI verification pending.
