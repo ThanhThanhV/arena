@@ -6,6 +6,7 @@ import { itemCell, mountHvbvScreen, mountItem, openHvbvScreen, qualityFrame, uiT
 import { renderEquipIcon, renderRelicIcon, renderSigilIcon } from '../engine/icons.js';
 import { packIcon } from '../engine/icon-pack.js';
 import { modelFor } from '../core/hero-map.js';
+import { SpineStage } from '../engine/spine-stage.js';
 import { GameApi } from '../core/api.js';
 import { findHero, fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
 import { openHvbvLearnTalent, openHvbvTalentSkillUp, talentSkillIconUrl, talentQuality } from './talent.js';
@@ -19,7 +20,8 @@ const RARITY_QUALITY = { R: 2, SR: 3, SSR: 4, UR: 5 };
 // Panel_equip_1..4 gốc: kiếm, mũ, áo, giày
 const EQUIP_SLOTS = ['WEAPON', 'ACCESSORY', 'ARMOR', 'BOOTS'];
 const FACTION_RACE = { SCIENCE: 'common_33.png', MAGIC: 'common_34.png', COMBAT: 'common_35.png', DEMON: 'common_36.png', DIVINE: 'common_37.png', CHAOS: 'common_32.png' };
-const RACE_BTN = { Button_type_1: 'SCIENCE', Button_type_2: 'MAGIC', Button_type_3: 'COMBAT', Button_type_4: 'DEMON', Button_type_5: 'DIVINE', Button_type_6: 'CHAOS' };
+const RACE_BTN = { Button_type_1: 1, Button_type_2: 2, Button_type_3: 3, Button_type_4: 4, Button_type_5: 5, Button_type_6: 6, Button_type_7: 7 };
+const RACE_ICONS = { 1: 'common_33.png', 2: 'common_34.png', 3: 'common_35.png', 4: 'common_36.png', 5: 'common_37.png', 6: 'common_32.png', 7: 'common_382.png' };
 const TABS = [
     { btn: 'Button_cultrue', key: 'culture' },
     { btn: 'Button_equip', key: 'equip' },
@@ -34,7 +36,26 @@ const CSS = `
 #clHeroes .hvu-btn,#clHeroes .hvu-list,#clHeroes .hv-cell{pointer-events:auto}
 .hv-cell{cursor:pointer}
 .hv-tab-on{filter:brightness(1.25) drop-shadow(0 0 8px #ffd36b)}
-.hv-stat{font-weight:700}`;
+.hv-stat{font-weight:700}
+.hv-original-detail{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(3,7,18,.88);backdrop-filter:blur(8px)}
+.hv-original-card{position:relative;display:grid;grid-template-columns:minmax(260px,38%) 1fr;width:min(1080px,96vw);height:min(850px,94vh);overflow:hidden;border:1px solid rgba(255,220,130,.35);border-radius:18px;background:linear-gradient(135deg,#18243a,#090f1d 70%);box-shadow:0 24px 90px #000b;color:#fff}
+.hv-original-stage{position:relative;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 65%,#52627a55,transparent 62%)}
+.hv-original-stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.hv-original-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.hv-original-info{min-width:0;overflow:auto;padding:28px 28px 24px}
+.hv-original-close{position:absolute;right:14px;top:12px;z-index:3;width:40px;height:40px;border:1px solid #ffffff55;border-radius:50%;background:#101827;color:#fff;font-size:24px;cursor:pointer}
+.hv-original-name{margin:0 48px 8px 0;font-size:30px;color:#ffe4a1}
+.hv-original-meta{color:#b8c5d8;font-size:14px;margin-bottom:16px}
+.hv-original-desc{color:#e1e8f1;line-height:1.5;margin:14px 0 20px}
+.hv-original-skills{display:grid;gap:10px}
+.hv-original-skill{display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:center;padding:10px;border:1px solid #ffffff20;border-radius:12px;background:#ffffff08}
+.hv-original-skill img{width:52px;height:52px;object-fit:contain}
+.hv-original-skill b{display:block;color:#ffe4a1;margin-bottom:4px}
+.hv-original-skill small{display:block;color:#c7d2e2;line-height:1.4}
+.hv-original-skins{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.hv-original-skin{border:1px solid #d8b66b66;border-radius:20px;padding:6px 11px;color:#f6d58c;background:#ffffff0b;font-size:12px}
+.hv-original-status{position:absolute;left:12px;bottom:12px;padding:6px 10px;border-radius:8px;background:#070d18cc;color:#f7d88c;font-size:12px}
+@media(max-width:700px){.hv-original-card{grid-template-columns:1fr;grid-template-rows:42% 58%;height:96vh}.hv-original-info{padding:16px}.hv-original-name{font-size:23px}.hv-original-desc{margin:8px 0 12px}}
 
 function ensureCss() {
     if (document.getElementById('hv-heroes-css')) return;
@@ -45,7 +66,7 @@ function ensureCss() {
 }
 
 const fmt = (n) => Number(n || 0).toLocaleString('vi-VN');
-const modelId = (h) => modelFor(h.templateCode, h.role).replace('sanim_', '');
+const modelId = (h) => h.modelId || modelFor(h.templateCode, h.role).replace('sanim_', '');
 const heroIdOf = (h) => Math.floor(Number(modelId(h)) / 10);
 export const heroHeadUrl = (h) => `${ICON}HeroHead/herohead_${modelId(h)}.png`;
 const heroDrawUrl = (h) => `${ICON}HeroDraw/herodraw_${modelId(h)}.png`;
@@ -67,9 +88,29 @@ function setStars(ui, panel, n, prefix = 'Image_star_') {
 
 // ------------------------------------------------------------------ danh sách tướng (UIMyHeroBag)
 let bag = null;
+let originalHeroes = null;
+let originalCatalogPromise = null;
+let originalDetail = null;
+
+async function loadOriginalHeroCatalog() {
+    if (originalHeroes) return originalHeroes;
+    if (!originalCatalogPromise) {
+        originalCatalogPromise = fetch('/classic/data/hero-catalog.json', { cache: 'no-cache' })
+            .then(r => { if (!r.ok) throw new Error('Không tải được catalog tướng gốc'); return r.json(); })
+            .then(data => {
+                if (!Array.isArray(data.heroes) || !data.heroes.length) throw new Error('Catalog tướng gốc rỗng');
+                originalHeroes = data.heroes;
+                return originalHeroes;
+            })
+            .catch(error => { originalCatalogPromise = null; throw error; });
+    }
+    return originalCatalogPromise;
+}
 
 export async function openHeroBag() {
     ensureCss();
+    try { await loadOriginalHeroCatalog(); }
+    catch (e) { showToast(e.message || 'Không tải được danh sách tướng gốc', true); return; }
     if (!bag) {
         const host = document.createElement('div');
         host.id = 'clHeroes';
@@ -78,7 +119,7 @@ export async function openHeroBag() {
         const ui = await mountHvbvScreen('UIMyHeroBag', host);
         bag = { host, ui };
         ['Panel_sacristy', 'ListView_page2', 'Image_back5', 'Button_library', 'Button_fashion', 'Button_refer', 'Button_favor', 'Button_diamond_add',
-            'Panel_help', 'Panel_dueldisk_unlock', 'Panel_dueldisk', 'Button_main', 'Button_add', 'Button_type_7', 'Button_left_0', 'Button_right_0',
+            'Panel_help', 'Panel_dueldisk_unlock', 'Panel_dueldisk', 'Button_main', 'Button_add', 'Button_left_0', 'Button_right_0',
             'Button_item', 'Button_chip', 'Button_help', 'Button_other', 'Button_explain'].forEach(n => ui.hide(n));
         // thẻ trên cùng: chỉ "Anh Hùng"
         const tab = ui.el('Button_equip');
@@ -87,9 +128,10 @@ export async function openHeroBag() {
             const t = tab.querySelector('.hvu-text');
             if (t) { t.textContent = 'Anh Hùng'; t.style.color = '#ffe873'; }
         }
-        // lọc theo hệ (Button_type_1..6 gốc)
+        // lọc theo 7 hệ HeroRace trong TAB_Hero gốc
         bag.filter = null;
-        Object.entries(RACE_BTN).forEach(([btn, fac]) => ui.click(btn, () => { bag.filter = bag.filter === fac ? null : fac; renderBag(); }));
+        Object.entries(RACE_BTN).forEach(([btn, race]) => ui.click(btn, () => { bag.filter = bag.filter === race ? null : race; renderBag(); }));
+        ui.show('Button_type_7');
         ui.click('Button_form', () => openLine({ onSaved: () => renderBag() }));
         const list = ui.el('ListView_page1');
         // dùng cả chiều cao màn cho lưới (bỏ trang Thánh Văn bên dưới)
@@ -133,16 +175,121 @@ function renderBag() {
     if (!list) return;
     const keep = list.scrollTop;
     list.innerHTML = '';
-    const heroes = sortedHeroes().filter(h => !bag.filter || h.faction === bag.filter);
-    Object.entries(RACE_BTN).forEach(([btn, fac]) => { const b = ui.el(btn); if (b) b.style.filter = bag.filter && bag.filter !== fac ? 'grayscale(1) brightness(.7)' : ''; });
+    const heroes = (originalHeroes || []).filter(h => !bag.filter || Number(h.race) === bag.filter);
+    Object.entries(RACE_BTN).forEach(([btn, race]) => { const b = ui.el(btn); if (b) b.style.filter = bag.filter && bag.filter !== race ? 'grayscale(1) brightness(.7)' : ''; });
     heroes.forEach(h => {
-        const el = heroCell(ui, h);
+        const el = originalHeroCell(ui, h);
         if (!el) return;
-        el.onclick = (ev) => { ev.stopPropagation(); openHeroDetail(h.id, heroes.map(x => x.id)); };
+        el.onclick = (ev) => { ev.stopPropagation(); openOriginalHeroDetail(h); };
         list.appendChild(el);
     });
     list.scrollTop = keep;
-    ui.text('Text_diamond_num', `${(state.data?.heroes || []).length}/${state.data?.profile?.maxHeroSlots || 500}`);
+    ui.text('Text_diamond_num', `${heroes.length}/${originalHeroes.length} tướng gốc`);
+}
+
+function originalHeroCell(ui, h) {
+    const row = ui.clone('Panel_heroitem');
+    if (!row) return null;
+    const el = row.root;
+    el.classList.remove('hvu-hide');
+    el.classList.add('hv-cell');
+    const frame = Math.max(2, Math.min(6, Math.ceil(Number(h.quality || h.initialStar * 3) / 3)));
+    setBg(row.el('Image_bg'), qualityFrame(frame));
+    setBg(row.el('Image_icon'), heroHeadUrl(h));
+    setBg(row.el('Image_race_type'), uiTex(RACE_ICONS[h.race] || 'common_33.png'));
+    row.text('Text_lv', h.typeName || 'Tướng gốc');
+    row.hide('Image_rank');
+    row.hide('Panel_star_high');
+    setStars(row, row.el('Panel_star'), h.initialStar || 1);
+    row.hide('Image_line');
+    el.title = `${h.name} • ${h.raceName} • ${h.typeName} • ${h.initialStar}★`;
+    return el;
+}
+
+function detailNode(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+}
+
+function openOriginalHeroDetail(hero) {
+    if (originalDetail) originalDetail.close();
+    const overlay = detailNode('div', 'hv-original-detail');
+    const card = detailNode('section', 'hv-original-card');
+    const stageHost = detailNode('div', 'hv-original-stage');
+    const fallback = document.createElement('img');
+    fallback.src = heroDrawUrl(hero);
+    fallback.alt = hero.name;
+    stageHost.appendChild(fallback);
+    const canvas = document.createElement('canvas');
+    canvas.width = 720; canvas.height = 1280;
+    canvas.style.opacity = '0';
+    stageHost.appendChild(canvas);
+    const status = detailNode('div', 'hv-original-status', hero.modelAvailable ? 'Đang tải Spine gốc…' : 'APK hiện thiếu Spine cho tướng này');
+    stageHost.appendChild(status);
+
+    const info = detailNode('div', 'hv-original-info');
+    const name = detailNode('h2', 'hv-original-name', hero.name);
+    const close = detailNode('button', 'hv-original-close', '×');
+    close.type = 'button'; close.setAttribute('aria-label', 'Đóng');
+    const meta = detailNode('div', 'hv-original-meta', `${hero.raceName} • ${hero.typeName} • ${hero.initialStar}★ • ID ${hero.id}`);
+    const role = detailNode('div', 'hv-original-meta', hero.typeInfo || hero.typeShow || '');
+    const desc = detailNode('p', 'hv-original-desc', hero.description || hero.originalDescription || '');
+    const skillTitle = detailNode('h3', '', 'Kỹ năng gốc');
+    const skills = detailNode('div', 'hv-original-skills');
+    (hero.skills || []).forEach((skill, i) => {
+        const item = detailNode('div', 'hv-original-skill');
+        if (skill.iconAvailable) {
+            const img = document.createElement('img');
+            img.src = `${ICON}Skill/skill_${skill.icon}.png`;
+            img.alt = skill.name || '';
+            item.appendChild(img);
+        } else item.appendChild(detailNode('div', '', '✦'));
+        const body = detailNode('div');
+        body.appendChild(detailNode('b', '', skill.name || `Kỹ năng ${i + 1}`));
+        body.appendChild(detailNode('small', '', skill.description || 'Chưa có mô tả trong bảng kỹ năng.'));
+        item.appendChild(body);
+        skills.appendChild(item);
+    });
+    info.append(name, meta, role, desc, skillTitle, skills);
+    if (hero.skins?.length) {
+        info.appendChild(detailNode('h3', '', 'Skin có Spine'));
+        const skinList = detailNode('div', 'hv-original-skins');
+        hero.skins.forEach(s => skinList.appendChild(detailNode('span', 'hv-original-skin', s.name || s.modelId)));
+        info.appendChild(skinList);
+    }
+    card.append(close, stageHost, info);
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+
+    let stage = null;
+    let closed = false;
+    const closeDetail = () => {
+        if (closed) return;
+        closed = true;
+        if (stage) stage.dispose();
+        overlay.remove();
+        if (originalDetail?.overlay === overlay) originalDetail = null;
+    };
+    close.onclick = closeDetail;
+    overlay.onclick = ev => { if (ev.target === overlay) closeDetail(); };
+    originalDetail = { overlay, close: closeDetail };
+    if (hero.modelAvailable) {
+        try {
+            stage = new SpineStage(canvas);
+            stage.loadData(hero.model).then(data => {
+                if (closed) { stage.dispose(); return; }
+                const actor = stage.addActor(data, 360, 190, false);
+                actor.scale = 0.58;
+                canvas.style.opacity = '1';
+                fallback.style.display = 'none';
+                status.textContent = 'Spine gốc • animation idle';
+            }).catch(() => { status.textContent = 'Không tải được Spine; hiển thị ảnh minh họa'; });
+        } catch {
+            status.textContent = 'WebGL không khả dụng; hiển thị ảnh minh họa';
+        }
+    }
 }
 
 // ------------------------------------------------------------------ màn tướng (UIMyHero)
