@@ -119,7 +119,7 @@ async function boss(panel,ui){
   try{
    const r=await GameApi.battleGuildBoss();
    await playBattle(r.report,{host:document.getElementById('classicRoot'),title:'Boss Bang Hội • Cấp '+r.bossStage,playerName:state.data?.profile?.username||'Bạn',enemyName:'Boss Bang Hội',
-    onClose:async()=>{await refreshState();await reload(panel,ui);showToast('Gây '+fmt(r.damageDealt)+' sát thương • '+(r.defeated?'Đã hạ Boss!':'Boss còn '+fmt(r.bossHpRemaining)+' HP'));}});
+    onClose:async()=>{await refreshState();await reload(panel,ui);showToast('Gây '+fmt(r.damageDealt)+' sát thương • '+(r.bossDefeated?'Đã hạ Boss!':'Boss còn '+fmt(r.bossHpRemaining)+' HP'));}});
   }catch(e){showToast(e.message||'Không thể đánh Boss Bang',true);}
  });
 }
