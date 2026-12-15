@@ -221,6 +221,8 @@ public class TalentService {
         }
         int requiredStars = getRequiredStarsForSlot(slotIndex);
         PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        profile = playerRepo.findByIdForUpdate(profile.getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         HeroInstance hero = heroRepo.findByIdAndPlayerId(heroId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tướng #" + heroId));
 
@@ -270,6 +272,8 @@ public class TalentService {
     public HeroDto unequipTalentSlot(Long heroId, int slotIndex) {
         getRequiredStarsForSlot(slotIndex);
         PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        profile = playerRepo.findByIdForUpdate(profile.getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         HeroInstance hero = heroRepo.findByIdAndPlayerId(heroId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tướng #" + heroId));
 
@@ -290,6 +294,8 @@ public class TalentService {
     @Transactional
     public TalentMergeResultDto mergeTalentItem(Long targetItemId) {
         PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        profile = playerRepo.findByIdForUpdate(profile.getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         TalentItemInstance target = talentItemRepo.findByIdAndPlayerId(targetItemId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy vật phẩm Thiên Phú #" + targetItemId));
 
@@ -343,6 +349,8 @@ public class TalentService {
     @Transactional
     public TalentMergeResultDto quickMergeTalentItem(Long targetItemId) {
         PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        profile = playerRepo.findByIdForUpdate(profile.getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         TalentItemInstance target = talentItemRepo.findByIdAndPlayerId(targetItemId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy vật phẩm Thiên Phú #" + targetItemId));
 
@@ -474,6 +482,8 @@ public class TalentService {
                                                    TalentCode talentCode,
                                                    Integer maxTargetGrade) {
         PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        profile = playerRepo.findByIdForUpdate(profile.getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         int targetCap = maxTargetGrade == null
                 ? TalentCode.MAX_GRADE
                 : Math.max(2, Math.min(TalentCode.MAX_GRADE, maxTargetGrade));
@@ -546,6 +556,8 @@ public class TalentService {
         }
         int qty = Math.max(1, Math.min(10, count));
         PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        profile = playerRepo.findByIdForUpdate(profile.getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
 
         if (currency == CraftCurrency.SIGIL_SHARD) {
             long totalShards = getShardPrice(talentCode) * qty;
@@ -590,6 +602,8 @@ public class TalentService {
     @Transactional
     public SigilShardDecomposeResultDto decomposeTalentItems(Long itemId, int count) {
         PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        profile = playerRepo.findByIdForUpdate(profile.getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         TalentItemInstance picked = talentItemRepo.findByIdAndPlayerId(itemId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy vật phẩm Thiên Phú #" + itemId));
         if (picked.getEquippedHeroId() != null) {
