@@ -85,7 +85,7 @@ public class InventoryService {
         inventoryRepo.save(item);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public InventoryDto getInventory() {
         PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
 
