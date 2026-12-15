@@ -93,6 +93,10 @@ public class DuelDiskService {
 
     @Transactional
     public DuelDiskProfile ensureInitialized(Long playerId) {
+        // This method is also used by state-building paths; protect first-time row creation
+        // even when a caller did not already acquire the owning player's lock.
+        playerRepo.findByIdForUpdate(playerId)
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         List<DuelMonsterInstance> existingMonsters = monsterRepo.findByPlayerIdOrderByIdAsc(playerId);
         Map<DuelMonsterCode, DuelMonsterInstance> byCode = new EnumMap<>(DuelMonsterCode.class);
         for (DuelMonsterInstance m : existingMonsters) {
