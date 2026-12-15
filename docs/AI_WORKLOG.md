@@ -84,3 +84,8 @@
 - `spine-viewer.js`: bỏ qua attachment thiếu vùng atlas.
 - `docs/CLASSIC_PROGRESS.md`: báo cáo tiến độ.
 - Kiểm tra: ESLint sạch, esbuild bundle sạch, chạy Chrome headless với báo cáo trận 5v5 sinh từ CombatEngineService.
+
+## 2026-12-15 — [claude] v2-classic: hiệu ứng chiêu gốc trong trận
+- `art-src/tools/hvbv_classic_effects.py` → `hvbv-pack/classic/effects.json` (local, gitignore): TAB_EffectPerfor của 95 tướng (khởi phát, trúng đòn, di chuyển, màn tối, cắt cảnh).
+- `screens/battle.js`: hiệu ứng Spine `res/seffect`, nhịp trúng đòn theo sự kiện faqi/chufa/qishou (chia sát thương nhiều nhịp), di chuyển WhetherMove + SkillOffset, màn tối + cắt cảnh tuyệt kỹ, rung màn hình shakestart_N, tỉ lệ 0.3 như Hero.lua.
+- Kiểm tra: ESLint/esbuild sạch; Chrome headless với Spine + hiệu ứng thật Gilgamesh/Kirito.

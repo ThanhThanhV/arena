@@ -18,7 +18,7 @@ Cập nhật: 2026-12-15. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
 | Túi | UIBag gốc + các tab vật phẩm/mảnh/chip/ấn ký, ghép ấn ký, tiệm kỹ năng | Xong (popup chi tiết vật phẩm chưa có) |
 | Thiên phú / ấn ký | Màn thiên phú, ấn ký, ghép ấn ký theo bố cục gốc | Xong |
 | Xem Spine | `/classic/spine.html`: xem 95 tướng, mọi động tác, skin | Xong |
-| **Trận đánh** | `screens/battle.js`: UIFight gốc + Spine tướng gốc phát lại `BattleReport` của backend (xem dưới) | **Bản đầu — chạy được** |
+| **Trận đánh** | `screens/battle.js`: UIFight gốc + Spine tướng gốc + hiệu ứng chiêu gốc phát lại `BattleReport` của backend, kết quả UIWin/UILose gốc (xem dưới) | **Chạy được** |
 | Backend | 48 thiên phú gốc, chia sát thương vật lý/phép, kho 500, gói KC, sửa BUG-30 (mất dữ liệu khi khởi động lại) | Xong |
 
 ### Trận đánh (bản đầu)
@@ -30,11 +30,18 @@ Cập nhật: 2026-12-15. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
 - Thời điểm trúng đòn lấy từ sự kiện Spine gốc `faqi_*` / `chufa_*`.
 - Số sát thương / chí mạng / hồi máu bay lên, thanh máu, "Hiệp N", màn THẮNG/THUA.
 - Nút ×2 tốc độ, Bỏ qua, Thoát.
-- Đã test trên Chrome headless với báo cáo trận thật sinh từ `CombatEngineService` (5v5, 35 sự kiện).
+- **Hiệu ứng chiêu gốc** (`effects.json` sinh bởi `art-src/tools/hvbv_classic_effects.py` từ `TAB_EffectPerfor`):
+  - PerforID = heroId×1000 + 10/110/310 (đánh thường / kỹ năng / tuyệt kỹ).
+  - Hiệu ứng khởi phát (`u_StartEffect`, vị trí theo StartEffectType 1/2/3/8/9), hiệu ứng trúng đòn (`u_HitEffect` theo HitEffectType) — Spine `res/seffect`.
+  - Nhịp trúng đòn theo sự kiện gốc: `faqi_*` / `chufa_<nhóm>_<tổng>_<lượt>` của tướng, `qishou_*` của hiệu ứng → chia sát thương thành nhiều nhịp, máu tụt dần.
+  - Di chuyển khi ra chiêu theo `WhetherMove` (0 tại chỗ, 1 trước mục tiêu, 2/3 giữa đội địch, 4 giữa màn, 5 giữa đội mình, 6 trước hàng, 7/8 trước cột) + `SkillOffset`.
+  - Tuyệt kỹ: màn tối (`Dark` → Panel_fight_black, chỉ phủ nền), cắt cảnh ảnh tướng (`BigMove` → ảnh `HeroMvp`), rung màn hình theo `shakestart_N`.
+  - Tướng và hiệu ứng tỉ lệ 0.3 như `Hero.lua`.
+- Đã test trên Chrome headless với báo cáo trận thật sinh từ `CombatEngineService` (5v5) + Spine/hiệu ứng thật của Gilgamesh và Kirito.
 
 ## Chưa làm / tiếp theo
 
-1. Trận đánh: hiệu ứng đạn/skill (particle `.plist`, hiệu ứng TX), rung màn hình (`shakestart_*`), UIWin/UILose gốc thay cho màn chữ, phần thưởng.
+1. Trận đánh: đạn bay (`OrbType`/`OrbEffect`), hiệu ứng cảnh (`u_SceneEffectId`), biểu tượng buff/debuff trên đầu tướng (`res/sbuff`), âm thanh.
 2. UIHook (màn treo máy) + chọn ải → `POST /api/campaign/battle/{n}`.
 3. Danh sách tướng / chi tiết tướng (UIMyHero) nối API thật.
 4. Triệu hồi, cửa hàng, nhiệm vụ, thư, bạn bè… (các nút còn báo "chưa tái hiện").

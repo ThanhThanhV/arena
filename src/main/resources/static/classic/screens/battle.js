@@ -15,8 +15,15 @@ const SLOT_FEET = {
     1: [258, 712], 2: [258, 581], 3: [258, 436], 4: [156, 712], 5: [156, 581], 6: [156, 436], 7: [55, 712], 8: [55, 581], 9: [55, 436],
     10: [462, 712], 11: [462, 581], 12: [462, 436], 13: [565, 712], 14: [565, 581], 15: [565, 436], 16: [667, 712], 17: [667, 581], 18: [667, 436],
 };
-const HERO_HEIGHT = 150;   // chiều cao tướng (đơn vị thiết kế) khi đứng
+const HERO_SCALE = 0.3;    // tỉ lệ tướng & hiệu ứng như Hero.lua gốc (heroScale = 0.3)
+const FX_DIR = '/classic-game/res/seffect/';
+const MVP_DIR = '/classic-game/res/icon/HeroMvp/';
+// Mốc đội hình của UIFight gốc (Panel_enemy_center_1/2, Panel_center) — y đã trừ nửa ô (50) như Hero.lua
+const CENTER_L = [150, 583];
+const CENTER_R = [560, 583];
+const CENTER_MID = [355, 583];
 const ACTION_ANIM = { BASIC_ATTACK: 'att', ACTIVE_SKILL: 'skill', ULTIMATE: 'ultimateskill' };
+const ACTION_PERF = { BASIC_ATTACK: 'att', ACTIVE_SKILL: 'skill', ULTIMATE: 'ult' };
 
 const CSS = `
 .cb-root{position:absolute;inset:0;z-index:30;background:#000}
@@ -39,7 +46,17 @@ const CSS = `
 .cb-mvp{position:absolute;inset:0;background-size:100% 100%}
 .cb-rew{position:absolute;left:60px;right:60px;bottom:470px;display:flex;flex-wrap:wrap;justify-content:center;gap:18px;font:700 22px system-ui;color:#fff;text-shadow:0 0 3px #000}
 .cb-rew span{display:inline-flex;align-items:center;gap:6px}
-@keyframes cbFade{from{opacity:0}to{opacity:1}}`;
+@keyframes cbFade{from{opacity:0}to{opacity:1}}
+.cb-cut{position:absolute;left:0;right:0;top:24%;height:34%;z-index:35;pointer-events:none;overflow:hidden;
+  background:linear-gradient(90deg,rgba(0,0,0,0),rgba(20,10,40,.85) 20%,rgba(20,10,40,.85) 80%,rgba(0,0,0,0));animation:cbCutBg .9s ease-out forwards}
+.cb-cut i{position:absolute;left:0;top:-18%;width:72%;height:136%;background:center/contain no-repeat;animation:cbCutL .9s ease-out forwards}
+.cb-cut.enemy i{left:auto;right:0;animation-name:cbCutR;transform:scaleX(-1)}
+.cb-cut b{position:absolute;right:6%;bottom:12%;max-width:60%;text-align:right;font:900 clamp(20px,6vw,40px) system-ui;color:#ffe873;text-shadow:0 0 6px #000,3px 3px 0 #7a3a00;animation:cbCutT .9s ease-out forwards}
+.cb-cut.enemy b{right:auto;left:6%;text-align:left}
+@keyframes cbCutBg{0%{opacity:0;transform:scaleY(.2)}15%{opacity:1;transform:scaleY(1)}85%{opacity:1}100%{opacity:0}}
+@keyframes cbCutL{0%{translate:-120% 0}25%{translate:0 0}80%{translate:6% 0}100%{translate:40% 0;opacity:0}}
+@keyframes cbCutR{0%{translate:120% 0}25%{translate:0 0}80%{translate:-6% 0}100%{translate:-40% 0;opacity:0}}
+@keyframes cbCutT{0%{opacity:0;translate:0 30px}30%{opacity:1;translate:0 0}85%{opacity:1}100%{opacity:0}}`;
 
 function ensureCss() {
     if (document.getElementById('cb-css')) return;
@@ -83,15 +100,18 @@ class SpineStage {
         requestAnimationFrame((t) => this.frame(t));
     }
 
-    async loadData(model) {
-        if (this.dataCache.has(model)) return this.dataCache.get(model);
+    /** Nạp SkeletonData của dir+model (.json/.atlas/.png) — dùng cho cả tướng (sanim) và hiệu ứng (seffect). */
+    async loadData(model, dir = GAME) {
+        const key = dir + model;
+        if (this.dataCache.has(key)) return this.dataCache.get(key);
         const p = new Promise((resolve, reject) => {
-            const base = GAME + model;
+            const base = key;
             this.assets.loadText(base + '.json');
             this.assets.loadText(base + '.atlas');
             const t0 = performance.now();
+            const failed = (path) => { const e = this.assets.getErrors ? this.assets.getErrors() : null; return e && e[path]; };
             const step = () => {
-                if (this.assets.hasErrors()) { reject(new Error('Không tải được ' + model)); return; }
+                if (failed(base + '.json') || failed(base + '.atlas')) { reject(new Error('Không tải được ' + model)); return; }
                 const json = this.assets.get(base + '.json');
                 const atlasText = this.assets.get(base + '.atlas');
                 if (json === undefined || atlasText === undefined) {
@@ -99,38 +119,77 @@ class SpineStage {
                     requestAnimationFrame(step);
                     return;
                 }
-                const pages = atlasText.split(/\r?\n/).map(s => s.trim()).filter(s => /\.png$/i.test(s));
-                pages.forEach(pg => { if (this.assets.get(GAME + pg) === undefined) this.assets.loadTexture(GAME + pg); });
+                const pages = atlasText.split(/\r?\n/).map(x => x.trim()).filter(x => /\.png$/i.test(x));
+                pages.forEach(pg => { if (this.assets.get(dir + pg) === undefined && !failed(dir + pg)) this.assets.loadTexture(dir + pg); });
                 const waitPages = () => {
-                    if (this.assets.hasErrors()) { reject(new Error('Không tải được ảnh ' + model)); return; }
-                    if (!pages.every(pg => this.assets.get(GAME + pg) !== undefined)) { requestAnimationFrame(waitPages); return; }
-                    const atlas = new spine.TextureAtlas(atlasText, (path) => this.assets.get(GAME + path));
-                    const sj = new spine.SkeletonJson(tolerantLoader(atlas));
-                    resolve(sj.readSkeletonData(json));
+                    if (pages.some(pg => failed(dir + pg))) { reject(new Error('Không tải được ảnh ' + model)); return; }
+                    if (!pages.every(pg => this.assets.get(dir + pg) !== undefined)) { requestAnimationFrame(waitPages); return; }
+                    try {
+                        const atlas = new spine.TextureAtlas(atlasText, (path) => this.assets.get(dir + path));
+                        const sj = new spine.SkeletonJson(tolerantLoader(atlas));
+                        resolve(sj.readSkeletonData(json));
+                    } catch (e) {
+                        reject(e);
+                    }
                 };
                 waitPages();
             };
             step();
         });
-        this.dataCache.set(model, p);
+        p.catch(() => {});
+        this.dataCache.set(key, p);
         return p;
     }
 
+    /** Thêm một tướng (vòng lặp holdon). */
     addActor(data, x, y, flip) {
         const sk = new spine.Skeleton(data);
         const st = new spine.AnimationState(new spine.AnimationStateData(data));
         st.data.defaultMix = 0.12;
-        // chuẩn hoá chiều cao theo dáng đứng
         st.setAnimation(0, data.findAnimation('holdon') ? 'holdon' : data.animations[0].name, true);
+        const a = { kind: 'hero', z: 0, sk, st, data, x, y, homeX: x, homeY: y, scale: HERO_SCALE, sx: 1, flip, alpha: 1, dead: false };
+        // chiều cao đứng (để đặt thanh máu / số sát thương)
         st.apply(sk);
+        sk.getRootBone().scaleX = sk.getRootBone().scaleY = HERO_SCALE;
         sk.updateWorldTransform();
         const off = new spine.Vector2();
         const size = new spine.Vector2();
         sk.getBounds(off, size);
-        const scale = size.y > 0 ? Math.min(1.2, HERO_HEIGHT / size.y) : 0.6;
-        const a = { sk, st, data, x, y, homeX: x, homeY: y, scale, flip, alpha: 1, dead: false };
+        a.h = Math.max(90, Math.min(260, size.y || (data.height || 500) * HERO_SCALE));
         this.actors.push(a);
         return a;
+    }
+
+    /**
+     * Phát một hiệu ứng (seffect) một lần rồi tự xoá. z < 0: dưới tướng (Panel_down_effect_layer), ngược lại trên tướng.
+     * @returns {object|null}
+     */
+    addEffect(data, anim, x, y, { scale = HERO_SCALE, flip = false, z = 5, onEvent = null } = {}) {
+        if (!data || !data.findAnimation(anim)) return null;
+        const sk = new spine.Skeleton(data);
+        const st = new spine.AnimationState(new spine.AnimationStateData(data));
+        const a = { kind: 'fx', z, sk, st, data, x, y, scale, sx: 1, flip, alpha: 1 };
+        st.setAnimation(0, anim, false);
+        st.addListener({
+            event: (_e, ev) => { if (onEvent) onEvent(ev.data.name); },
+            complete: () => { a.done = true; },
+        });
+        this.actors.push(a);
+        return a;
+    }
+
+    draw(a, dt) {
+        if (a.alpha <= 0) return;
+        a.st.update(dt);
+        a.st.apply(a.sk);
+        a.sk.x = a.x;
+        a.sk.y = a.y;
+        a.sk.flipX = a.flip;
+        a.sk.getRootBone().scaleX = a.scale * a.sx;
+        a.sk.getRootBone().scaleY = a.scale;
+        a.sk.color.a = a.alpha;
+        a.sk.updateWorldTransform();
+        this.renderer.draw(this.batcher, a.sk);
     }
 
     frame(now) {
@@ -146,20 +205,12 @@ class SpineStage {
         this.shader.setUniformi(spine.webgl.Shader.SAMPLER, 0);
         this.shader.setUniform4x4f(spine.webgl.Shader.MVP_MATRIX, this.mvp.values);
         this.batcher.begin(this.shader);
-        // hàng trên vẽ trước (đứng sau)
-        [...this.actors].sort((p, q) => q.y - p.y).forEach(a => {
-            if (a.alpha <= 0) return;
-            a.st.update(dt);
-            a.st.apply(a.sk);
-            a.sk.x = a.x;
-            a.sk.y = a.y;
-            a.sk.flipX = a.flip;
-            a.sk.getRootBone().scaleX = a.scale;
-            a.sk.getRootBone().scaleY = a.scale;
-            a.sk.color.a = a.alpha;
-            a.sk.updateWorldTransform();
-            this.renderer.draw(this.batcher, a.sk);
-        });
+        this.actors = this.actors.filter(a => !a.done);
+        const fx = this.actors.filter(a => a.kind === 'fx');
+        fx.filter(a => a.z < 0).forEach(a => this.draw(a, dt));
+        // tướng: hàng trên vẽ trước (đứng sau)
+        this.actors.filter(a => a.kind === 'hero').sort((p, q) => q.y - p.y).forEach(a => this.draw(a, dt));
+        fx.filter(a => a.z >= 0).forEach(a => this.draw(a, dt));
         this.batcher.end();
         this.shader.unbind();
         requestAnimationFrame((t) => this.frame(t));
@@ -177,19 +228,17 @@ function animDuration(data, name) {
     return a ? a.duration : 0;
 }
 
-/** Thời điểm trúng đòn trong động tác: sự kiện faqi_ / chufa_ đầu tiên (Spine gốc), không có thì giữa động tác. */
-function hitTime(data, name) {
-    const a = data.findAnimation(name);
-    if (!a) return 0.3;
-    for (const tl of a.timelines) {
-        if (tl instanceof spine.EventTimeline) {
-            for (let i = 0; i < tl.events.length; i++) {
-                const ev = tl.events[i];
-                if (/^(faqi|chufa)/.test(ev.data.name)) return tl.frames[i];
-            }
-        }
+/** Bảng hiệu ứng chiêu thức gốc (TAB_EffectPerfor) — sinh bởi art-src/tools/hvbv_classic_effects.py. */
+let effectsTable = null;
+async function loadEffects() {
+    if (effectsTable) return effectsTable;
+    try {
+        const r = await fetch('/assets/hvbv-pack/classic/effects.json');
+        effectsTable = r.ok ? await r.json() : {};
+    } catch {
+        effectsTable = {};
     }
-    return a.duration * 0.5;
+    return effectsTable;
 }
 
 /**
@@ -232,7 +281,8 @@ export async function playBattle(report, opts) {
     canvas.height = Math.round(H * dpr * 0.75);
     canvas.style.cssText = `position:absolute;left:0;bottom:0;width:${W}px;height:${H}px;pointer-events:none`;
     // chèn ngay sau nhánh chứa nền bản đồ: tướng đứng trên nền, dưới các nút
-    let mapTop = ui && ui.el('Image_map');
+    // (sau cả Panel_fight_black: màn tối của tuyệt kỹ chỉ phủ nền, tướng vẫn sáng như bản gốc)
+    let mapTop = ui && (ui.el('Panel_fight_black') || ui.el('Image_map'));
     while (mapTop && mapTop.parentElement !== field) mapTop = mapTop.parentElement;
     if (field && mapTop) field.insertBefore(canvas, mapTop.nextSibling);
     else if (field) field.insertBefore(canvas, field.firstChild);
@@ -291,6 +341,7 @@ export async function playBattle(report, opts) {
 
     // ------------------------------------------------ dựng đội hình
     const units = new Map();
+    const fx = await loadEffects();
     await Promise.all(report.initialUnits.map(async (u) => {
         const kSlot = (u.playerSide ? 1 : 10) + Math.max(0, Math.min(8, u.slotIndex));
         const [x, y] = SLOT_FEET[kSlot];
@@ -301,16 +352,26 @@ export async function playBattle(report, opts) {
         } catch {
             model = null;
         }
-        const unit = { ...u, hp: u.currentHp, max: Math.max(1, u.maxHp), model, x, y };
-        if (data) unit.actor = stage.addActor(data, x, y, !u.playerSide);
+        const unit = { ...u, hp: u.currentHp, max: Math.max(1, u.maxHp), model, x, y, h: 150 };
+        unit.heroId = model ? Math.floor(Number(model.replace('sanim_', '').split('_')[0]) / 10) : 0;
+        unit.perf = (fx[unit.heroId]) || {};
+        if (data) {
+            unit.actor = stage.addActor(data, x, y, !u.playerSide);
+            unit.h = unit.actor.h;
+            unit.actor.st.addListener({ event: (_e, ev) => { if (unit.onEvent) unit.onEvent(ev.data.name); } });
+        }
+        // nạp sẵn hiệu ứng chiêu của tướng
+        Object.values(unit.perf).forEach(pf => {
+            [...(pf.start || []), ...(pf.hit ? [pf.hit] : [])].forEach(e => { stage.loadData(`seffect_${e[0]}`, FX_DIR).catch(() => {}); });
+        });
         const name = document.createElement('div');
         name.className = 'cb-name';
         name.textContent = u.name;
-        place(name, x, y + HERO_HEIGHT + 22);
+        place(name, x, y + unit.h + 22);
         const hp = document.createElement('div');
         hp.className = 'cb-hud-hp' + (u.playerSide ? '' : ' enemy');
         hp.innerHTML = '<b></b><i></i>';
-        place(hp, x, y + HERO_HEIGHT + 8);
+        place(hp, x, y + unit.h + 8);
         overlay.append(name, hp);
         unit.hpEl = hp;
         unit.nameEl = name;
@@ -330,7 +391,8 @@ export async function playBattle(report, opts) {
         const el = document.createElement('div');
         el.className = `cb-num ${cls}`;
         el.textContent = text;
-        place(el, unit.x + (Math.random() * 30 - 15), unit.y + HERO_HEIGHT * 0.6);
+        const a = unit.actor;
+        place(el, (a ? a.x : unit.x) + (Math.random() * 30 - 15), (a ? a.y : unit.y) + unit.h * 0.6);
         overlay.appendChild(el);
         setTimeout(() => el.remove(), 1100);
     }
@@ -350,7 +412,8 @@ export async function playBattle(report, opts) {
     function play(unit, anim, loopAfter = true) {
         const a = unit?.actor;
         if (!a || a.dead || !a.data.findAnimation(anim)) return 0;
-        a.st.setAnimation(0, anim, false);
+        if (anim === 'holdon') { a.st.setAnimation(0, 'holdon', true); return 0; }
+        a.st.setAnimation(0, anim, anim === 'move');
         if (loopAfter) a.st.addAnimation(0, 'holdon', true, 0);
         return animDuration(a.data, anim);
     }
@@ -403,6 +466,205 @@ export async function playBattle(report, opts) {
         unit.nameEl.style.display = 'none';
     }
 
+
+    // ------------------------------------------------ hiệu ứng gốc (TAB_EffectPerfor)
+    const sideSign = (u) => (u.playerSide ? 1 : -1);
+    const darkEl = ui ? ui.el('Panel_fight_black') : null;
+    if (darkEl) { darkEl.style.transition = 'opacity .25s'; darkEl.style.opacity = '0'; }
+    function setDark(on) {
+        if (!darkEl) return;
+        if (on) { ui.show(darkEl); darkEl.style.backgroundColor = 'rgba(0,0,0,.72)'; }
+        darkEl.style.opacity = on ? '1' : '0';
+    }
+
+    function shake(power) {
+        if (skip) return;
+        const amp = Math.max(3, Math.min(14, power || 6));
+        const el = field || root;
+        const t0 = performance.now();
+        const run = (now) => {
+            const k = (now - t0) / 260;
+            if (k >= 1 || closed) { el.style.translate = ''; return; }
+            const d = amp * (1 - k);
+            el.style.translate = `${(Math.random() * 2 - 1) * d}px ${(Math.random() * 2 - 1) * d}px`;
+            requestAnimationFrame(run);
+        };
+        requestAnimationFrame(run);
+    }
+
+    /** Cắt cảnh tuyệt kỹ (BigMove): ảnh tướng lướt ngang + tên chiêu. */
+    async function cutIn(unit, skillName) {
+        if (skip) return;
+        const el = document.createElement('div');
+        el.className = 'cb-cut' + (unit.playerSide ? '' : ' enemy');
+        const art = unit.model ? `${MVP_DIR}heromvp_${unit.model.replace('sanim_', '')}.png` : '';
+        el.innerHTML = `<i style="background-image:url('${art}')"></i><b>${skillName || 'Tuyệt Kỹ'}</b>`;
+        root.appendChild(el);
+        await wait(0.9);
+        el.remove();
+    }
+
+    function spawnFx(id, idx, x, y, o = {}) {
+        return stage.loadData(`seffect_${id}`, FX_DIR)
+            .then(d => stage.addEffect(d, `animation_${idx}`, x, y, o))
+            .catch(() => null);
+    }
+
+    /** Vị trí hiệu ứng khởi phát (StartEffectType 1/2/3/8/9 như Hero:startEffect). */
+    function startPos(pf, unit, target) {
+        const a = unit.actor;
+        const sg = sideSign(unit);
+        const off = (pf.so || 0) * sg;
+        const own = unit.playerSide ? CENTER_L : CENTER_R;
+        const foe = unit.playerSide ? CENTER_R : CENTER_L;
+        switch (pf.st) {
+            case 1: return pf.so ? [own[0] - off, own[1]] : [a.x, a.y];
+            case 2: return [own[0] - off, own[1]];
+            case 3: return [foe[0] - off, foe[1]];
+            case 8: return [CENTER_MID[0] - off, CENTER_MID[1]];
+            case 9: return target ? [target.x - off, target.y] : [a.x, a.y];
+            default: return [a.x, a.y];
+        }
+    }
+
+    /** Điểm đứng khi ra chiêu (WhetherMove 1..8 như Hero.lua). null = đứng yên. */
+    function moveDest(pf, unit, target) {
+        const sg = sideSign(unit);
+        const off = (pf.off || 0) * sg;
+        const foe = unit.playerSide ? CENTER_R : CENTER_L;
+        const own = unit.playerSide ? CENTER_L : CENTER_R;
+        const slotPos = (k) => SLOT_FEET[k];
+        const tSlot = target ? (target.playerSide ? 1 : 10) + target.slotIndex : 0;
+        switch (pf.move) {
+            case 1: return target ? [target.x - 100 * sg - off, target.y] : null;
+            case 2: case 3: return [foe[0] - off, foe[1]];
+            case 4: return [CENTER_MID[0] - off, CENTER_MID[1]];
+            case 5: return [own[0] - off, own[1]];
+            case 6: { // trước cột (cùng hàng ngang) của mục tiêu
+                if (!target) return null;
+                const lane = target.slotIndex % 3;
+                const [cx, cy] = slotPos((target.playerSide ? 1 : 10) + lane);
+                return [cx - 100 * sg - off, cy];
+            }
+            case 7: case 8: { // trước 1 / 2 hàng dọc
+                if (!target) return null;
+                const col = Math.floor((tSlot - (target.playerSide ? 1 : 10)) / 3);
+                const useCol = pf.move === 8 ? Math.max(0, col - 1) : col;
+                const [cx, cy] = slotPos((target.playerSide ? 1 : 10) + useCol * 3 + 1);
+                return [cx - 100 * sg - off, cy];
+            }
+            default: return null;
+        }
+    }
+
+    /** Một nhịp trúng đòn k/n: chia sát thương, máu giảm dần, hiệu ứng trúng đòn. */
+    function makeHitter(pf, actor, hits) {
+        const prog = new Map(hits.map(h => [h, { k: 0, shown: 0, hp0: units.get(h.targetUnitId)?.hp ?? 0 }]));
+        const targets = [...new Set(hits.map(h => h.targetUnitId))].map(id => units.get(id)).filter(Boolean);
+        let finished = false;
+        const hit = (k, n) => {
+            if (finished) return;
+            k = Math.min(k, n);
+            if (pf.hit && !skip) {
+                const [id, z, idx] = pf.hit;
+                targets.forEach(t => {
+                    if (!t.actor || t.actor.dead) return;
+                    const y = pf.ht === 2 ? t.actor.y + t.h * 0.85 : pf.ht === 3 ? t.actor.y + t.h * 0.5 : t.actor.y;
+                    spawnFx(id, idx, t.actor.x, y, { flip: !t.playerSide, z: z < 0 ? -1 : 5 });
+                });
+            }
+            hits.forEach(h => {
+                const p = prog.get(h);
+                if (k <= p.k) return;
+                p.k = k;
+                const t = units.get(h.targetUnitId);
+                if (!t) return;
+                const last = k >= n;
+                if (h.type === 'HEAL') {
+                    if (last) { setHp(t, h.targetHpAfter); floatNum(t, `+${h.amount}`, 'heal'); }
+                    return;
+                }
+                if (h.amount > 0) {
+                    const share = Math.round((h.amount * k) / n);
+                    const delta = share - p.shown;
+                    p.shown = share;
+                    if (delta > 0) floatNum(t, `-${delta}`, h.crit ? 'crit' : 'dmg');
+                    if (t.actor && !t.actor.dead && (h.targetHpAfter > 0 || !last)) play(t, 'behit');
+                    if (typeof h.targetHpAfter === 'number') setHp(t, last ? h.targetHpAfter : p.hp0 + ((h.targetHpAfter - p.hp0) * k) / n);
+                    if (last && h.actorUnitId) dealt.set(h.actorUnitId, (dealt.get(h.actorUnitId) || 0) + h.amount);
+                } else if (last) {
+                    if (h.skillName && h.type !== 'BUFF') floatNum(t, h.skillName, 'info');
+                    if (typeof h.targetHpAfter === 'number') setHp(t, h.targetHpAfter);
+                }
+            });
+            if (k >= n) finished = true;
+        };
+        return { hit, done: () => finished };
+    }
+
+    const parseHit = (name) => { // chufa_<nhóm>_<tổng>_<còn lại>  /  qishou_… → [k, n]
+        const p = name.split('_');
+        if (p.length >= 4) { const n = Math.max(1, +p[2] || 1); return [n - (+p[3] || 1) + 1, n]; }
+        return [1, 1];
+    };
+
+    async function performAction(ev, group) {
+        const hits = group.filter(g => g.type !== 'DEATH');
+        const deaths = group.filter(g => g.type === 'DEATH');
+        const actor = units.get(ev.actorUnitId);
+        const a = actor?.actor;
+        if (skip || !a || a.dead) {
+            hits.forEach(applyResult);
+            for (const d of deaths) await die(units.get(d.targetUnitId));
+            return;
+        }
+        const target = units.get(ev.targetUnitId);
+        const anim = a.data.findAnimation(ACTION_ANIM[ev.type]) ? ACTION_ANIM[ev.type] : 'att';
+        const pf = actor.perf[ACTION_PERF[ev.type]] || (ev.type === 'BASIC_ATTACK' ? (fx.basic || {}) : {});
+        if (pf.dark) setDark(true);
+        if (ev.type === 'ULTIMATE') {
+            if (pf.big) await cutIn(actor, ev.skillName);
+            else banner(ev.skillName || 'Tuyệt Kỹ');
+        }
+        const dest = moveDest(pf, actor, target);
+        if (dest) { play(actor, 'move', false); await moveTo(actor, dest[0], dest[1], 0.15); }
+        const hitter = makeHitter(pf, actor, hits);
+        let started = false;
+        actor.onEvent = (name) => {
+            if (name.startsWith('shakestart')) { shake(+name.split('_')[1]); return; }
+            if (!/^(faqi|chufa)/.test(name)) return;
+            const [k, n] = name.startsWith('chufa') ? parseHit(name) : [1, 1];
+            if (pf.start && pf.start.length) {
+                if (started) return;
+                started = true;
+                const [sx, sy] = startPos(pf, actor, target);
+                pf.start.forEach(([id, z, idx]) => {
+                    spawnFx(id, idx, sx, sy, {
+                        scale: (HERO_SCALE * (pf.sc || 100)) / 100, flip: pf.sf === 0 ? false : !actor.playerSide, z: z < 0 ? -1 : 5,
+                        onEvent: (fxName) => {
+                            if (fxName.startsWith('qishou')) { const [k2, n2] = parseHit(fxName); hitter.hit(k2, n2); }
+                            else if (fxName.startsWith('shakestart')) shake(+fxName.split('_')[1]);
+                        },
+                    }).then(e => {
+                        // hiệu ứng không có mốc qishou → trúng đòn ngay khi phát
+                        if (!e || !e.data.findAnimation(`animation_${idx}`).timelines.some(tl => tl instanceof spine.EventTimeline)) hitter.hit(k, n);
+                    });
+                });
+            } else {
+                hitter.hit(k, n);
+            }
+        };
+        const dur = play(actor, anim) || 0.6;
+        await wait(dur);
+        // chờ hiệu ứng trúng đòn chạy nốt (tối đa 1.5s), sau đó chốt kết quả
+        for (let t = 0; t < 15 && !hitter.done() && !skip && !closed; t++) await wait(0.1);
+        actor.onEvent = null;
+        if (!hitter.done()) hitter.hit(1, 1);
+        if (dest) { play(actor, 'move', false); await moveTo(actor, a.homeX, a.homeY, 0.15); play(actor, 'holdon', true); }
+        if (pf.dark) setDark(false);
+        for (const d of deaths) await die(units.get(d.targetUnitId));
+    }
+
     // ------------------------------------------------ vòng phát
     const evs = report.events || [];
     for (let i = 0; i < evs.length && !closed; i++) {
@@ -418,29 +680,14 @@ export async function playBattle(report, opts) {
             await die(units.get(ev.targetUnitId));
             continue;
         }
-        const anim = ACTION_ANIM[ev.type];
-        if (anim) {
+        if (ACTION_ANIM[ev.type]) {
             // gom các sự kiện cùng một lần ra đòn (cùng người, cùng loại) + các cái chết xen giữa
             const group = [ev];
             while (i + 1 < evs.length) {
                 const n = evs[i + 1];
                 if ((n.type === ev.type && n.actorUnitId === ev.actorUnitId) || n.type === 'DEATH') { group.push(n); i++; } else break;
             }
-            const actor = units.get(ev.actorUnitId);
-            const target = units.get(ev.targetUnitId);
-            const useAnim = actor?.actor?.data.findAnimation(anim) ? anim : 'att';
-            if (ev.type === 'ULTIMATE') banner(ev.skillName || 'Tuyệt Kỹ');
-            // đánh thường: lướt tới trước mục tiêu như Hero.lua gốc, đánh xong quay về
-            const melee = ev.type === 'BASIC_ATTACK' && actor?.actor && target;
-            if (melee) await moveTo(actor, target.x + (actor.playerSide ? -95 : 95), target.y, 0.15);
-            const dur = play(actor, useAnim) || 0.6;
-            const ht = actor?.actor ? hitTime(actor.actor.data, useAnim) : 0.3;
-            await wait(ht);
-            const deaths = [];
-            group.forEach(g => (g.type === 'DEATH' ? deaths.push(g) : applyResult(g)));
-            await wait(Math.max(0.15, dur - ht));
-            if (melee) await moveTo(actor, actor.actor.homeX, actor.actor.homeY, 0.15);
-            for (const d of deaths) await die(units.get(d.targetUnitId));
+            await performAction(ev, group);
             continue;
         }
         // hồi máu / buff / bị động / sát thương theo lượt / choáng / thần khí...
