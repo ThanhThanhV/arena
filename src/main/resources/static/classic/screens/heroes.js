@@ -208,13 +208,16 @@ function originalHeroCell(_ui, h) {
     setBg(frameLayer, qualityFrame(frame));
     el.appendChild(frameLayer);
 
+    const portraitFallback = detailNode('div', 'hv-roster-placeholder', heroInitials(h.name || h.originalName));
+    portraitFallback.style.display = h.headAvailable || h.drawAvailable ? 'none' : 'grid';
+    el.appendChild(portraitFallback);
     if (h.headAvailable || h.drawAvailable) {
         const portrait = document.createElement('img');
         portrait.className = 'hv-roster-portrait';
         portrait.loading = 'lazy';
         portrait.alt = h.name;
         portrait.src = h.headAvailable ? heroHeadUrl(h) : heroDrawUrl(h);
-        portrait.onerror = () => { portrait.remove(); };
+        portrait.onerror = () => { portrait.remove(); portraitFallback.style.display = 'grid'; };
         el.appendChild(portrait);
     }
 
@@ -232,7 +235,7 @@ function originalHeroCell(_ui, h) {
     return el;
 }
 
-function detailNode(tag, className, text) {
+function heroInitials(name) {\n    return String(name || '?').trim().split(/\\s+/).slice(0, 2).map(part => Array.from(part)[0] || '').join('').toUpperCase() || '?';\n}\n\nfunction detailNode(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
     if (text != null) node.textContent = text;
@@ -247,9 +250,15 @@ function openOriginalHeroDetail(hero) {
     const fallback = document.createElement('img');
     fallback.src = hero.drawAvailable ? heroDrawUrl(hero) : '';
     fallback.alt = hero.name;
-    fallback.onerror = () => { fallback.style.display = 'none'; };
+    const stagePlaceholder = detailNode('div', 'hv-original-placeholder');
+    stagePlaceholder.style.display = hero.drawAvailable ? 'none' : 'grid';
+    stagePlaceholder.append(
+        detailNode('strong', '', heroInitials(hero.name || hero.originalName)),
+        detailNode('span', '', (hero.name || 'Tướng gốc') + ' • ' + (hero.typeInfo || hero.typeName || 'Học Viện Bá Vương') + '\\nAPK chưa có ảnh vẽ hoặc Spine; hồ sơ kỹ năng gốc vẫn được giữ.')
+    );
+    fallback.onerror = () => { fallback.style.display = 'none'; stagePlaceholder.style.display = 'grid'; };
     if (!hero.drawAvailable) fallback.style.display = 'none';
-    stageHost.appendChild(fallback);
+    stageHost.append(fallback, stagePlaceholder);
     const canvas = document.createElement('canvas');
     canvas.width = 720; canvas.height = 1280;
     canvas.style.opacity = '0';
