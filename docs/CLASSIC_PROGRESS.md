@@ -92,10 +92,10 @@ Cập nhật: 2026-12-15. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
 | Tháp Vô Tận | UITower | có (`GET /api/pve/overview`, `POST /api/pve/tower/battle`) | Classic UI đã tích hợp; tầng tiếp theo do backend xác định |
 | Thần Khí | UIMagic | có trong `/api/state`; thao tác `/api/artifacts/{code}/unlock|equip|upgrade` | Classic UI đã tích hợp |
 | Mạo Hiểm | UIAdventure | có (`GET /api/pve/overview`, `POST /api/pve/dungeon/{type}/battle`, `POST /api/pve/boss/battle`, `POST /api/pve/boss/claim/{milestoneIndex}`) | Classic UI đã tích hợp Phó Bản Ngày và Săn Boss |
-| Guild | UIGuildHall | có (`/api/guild`) | |
+| Guild | UIGuildHome / UIGuildHall | có (`/api/guild/**`) | Classic UI giai đoạn 1: tạo/gia nhập/rời Bang, điểm danh, cống hiến, Boss Bang phát lại bằng Spine, nghiên cứu vai trò, tiệm Bang. Dùng nền CSB gốc; bảng thao tác hiện là overlay tạm, cần thay bằng các popup CSB con (UIGuildBuild/UIGuildBoss/UIGuildSkill/UIShopCentre) để đạt độ khớp hoàn chỉnh. |
 | Tầm Bảo | UILucky | có (`GET /api/treasure`, spin/refresh/milestone) | Classic UI đã tích hợp vòng quay thường/cao cấp, May Mắn, mốc thưởng, lịch sử |
 | Triệu Hồi Hệ | UIHighCall | có (`GET/POST /api/faction-summon`, transmute, shop) | Classic UI đã tích hợp triệu hồi 5 hệ, chuyển đổi tướng, tiệm hệ |
-| Bạn bè | UIFriend | có (`/api/friends`) | |
+| Bạn bè | UIFriend / UIFriendFind | có (`/api/friends`) | Chưa tái hiện; cần ánh xạ danh sách, lời mời, tặng/nhận quà và tìm người chơi theo Lua gốc. |
 | Xếp hạng | UIRank | một phần (bảng xếp hạng đấu trường) | **[BE]** bảng xếp hạng chung |
 | Cửa Hàng (trung tâm) | UIShopCentre | có (tiệm kỹ năng đã dùng UIShopCentre) | gộp các tiệm |
 | Đúc | UIEquip | đang mở Hợp Thành Ấn Ký | **[tạm]** |
