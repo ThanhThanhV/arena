@@ -144,3 +144,12 @@ Cập nhật: 2026-12-15. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
 
 
 | Battle playback | Đang sửa | Đã sửa phân loại sự kiện ARTIFACT_SKILL và DUEL_DISK_SKILL theo HP delta: hồi máu, hỗ trợ và sát thương không còn dùng chung cách hiển thị. Cần kiểm thử trong game các kỹ năng hồi máu/khiên/buff. |
+
+
+## Học Viện — roster tướng gốc APK (đang triển khai)
+- Học Viện Classic đã chuyển nguồn danh sách sang catalog sinh từ `TAB_Hero`, không còn lấy `state.data.heroes` / 19 template của BE để quyết định roster.
+- Catalog hiện có **97 cấu hình tướng gốc**, **139 dòng TAB_Shero** (bao gồm skin/biến thể và model phụ), dữ liệu tên/mô tả/loại tướng từ `datai`, kỹ năng và icon từ `TAB_Skill`.
+- Audit tài nguyên theo model ID lấy từ phần tử đầu của `u_SkillID`: 95/97 tướng có đủ Spine JSON + atlas + texture; 96/97 có HeroHead và HeroDraw. Boss Guild (model 120021) hiện thiếu cả Spine và ảnh; Gojo Satoru (525171) có ảnh nhưng thiếu Spine. ID 12408 dùng chung model 114071 theo cấu hình APK, không tự tạo model riêng.
+- Danh sách Học Viện hiển thị toàn bộ catalog gốc, lọc theo HeroRace; nút hệ số 6 là “Tất cả”, hệ số 7 là Hỗn Loạn. Bấm tướng mở preview Spine idle, ảnh minh họa dự phòng, kỹ năng gốc và các skin có Spine.
+- Đã thêm `classic/data/hero-catalog.json` làm catalog tĩnh và cập nhật `hvbv_classic_data.py` để tái sinh catalog từ APK (không loại bỏ tướng thiếu Spine; không còn suy model bằng `heroId * 10 + 1`).
+- **Giới hạn hiện tại:** trang Học Viện đang là catalog/preview đọc dữ liệu APK. Các thao tác nâng cấp, trang bị, thức tỉnh và chiến đấu vẫn thuộc luồng BE cũ, chưa được chuyển sang 97 cấu hình gốc; không được xem là đã hoàn tất gameplay tướng.
