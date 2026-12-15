@@ -19,9 +19,9 @@ def lua_value(tok):
         except ValueError: return tok
 
 def split_top(body):
-    out, depth, cur, quoted, escaped = [], 0, '', False, False
+    out, depth, cur, quoted = [], 0, '', False
     for ch in body:
-        if ch == '"' and not escaped: quoted = not quoted
+        if ch == '"': quoted = not quoted
         if not quoted:
             if ch == '{': depth += 1
             elif ch == '}': depth -= 1
