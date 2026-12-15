@@ -188,7 +188,8 @@ public class QuestService {
 
     @Transactional
     public QuestOverviewDto getOverview() {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         QuestProgress qp = getOrResetProgress(profile.getId());
 
         int highestTower = pveRepo.findByPlayerId(profile.getId()).map(PveProgress::getHighestTowerFloor).orElse(0);
@@ -297,7 +298,7 @@ public class QuestService {
                 spec.vipExp(),
                 newVip
         );
-    
+    }
 
     private QuestProgress getOrResetProgress(Long playerId) {
         LocalDate today = LocalDate.now();
