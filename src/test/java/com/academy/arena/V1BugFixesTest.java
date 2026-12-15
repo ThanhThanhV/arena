@@ -69,6 +69,7 @@ class V1BugFixesTest {
     @Autowired private PlayerProfileRepository playerRepo;
     @Autowired private UserAccountRepository userAccountRepo;
     @Autowired private GuestCleanupService guestCleanupService;
+    @Autowired private PlayerBootstrapService bootstrapService;
     @Autowired private SigilRepository sigilRepo;
     @Autowired private RelicRepository relicRepo;
     @Autowired private DuelDiskProfileRepository duelDiskProfileRepo;
