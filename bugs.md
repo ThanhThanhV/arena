@@ -434,3 +434,14 @@ Player row locks serialize requests from one player, but they do not serialize u
 **Status:** Fixed in commits `dad366b5` and `39efd9f0`. CI pending.
 
 **Verification update:** BUG-24 welfare serialization, BUG-01 stale-Guest recheck, BUG-16 Guild cleanup lock, BUG-18/19/20 chat fixes and BUG-25 QuestProgress serialization have all passed CI on their respective code commits.
+
+### BUG-17 — Daily reset dates depended on the JVM default timezone
+
+**Area:** Daily/weekly resets, check-ins, quests, shops, arena, summon, battle pass and AFK.
+
+**Finding:** The game used `LocalDate.now()` and `LocalDateTime.now()` directly in 13 services. The JDBC `serverTimezone=Asia/Ho_Chi_Minh` setting controls the database connection, not the JVM default timezone. A deployment running with UTC could therefore reset daily content at a different calendar boundary from Vietnam time.
+
+**Fix:** Added `GameTime` as the shared calendar source. All 13 affected services now use `GameTime.today()` / `GameTime.nowDateTime()`. The timezone defaults to `Asia/Ho_Chi_Minh` and can be overridden with `ACADEMY_GAME_TIME_ZONE`. Added a deterministic UTC-boundary unit test.
+
+**Status:** Code and regression test committed in `ab390e1c` and `4b565890`. CI pending.
+
