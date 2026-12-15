@@ -429,6 +429,58 @@ export async function playBattle(report, opts) {
         }
     }
 
+    function hitPoint(unit, hitType) {
+        const a = unit?.actor;
+        if (!a) return [unit?.x || 0, unit?.y || 0];
+        if (Number(hitType) === 2) return [a.x, a.y]; // HitEffectType 2: chân
+        if (Number(hitType) === 3) return [a.x, a.y + unit.h * 0.85]; // HitEffectType 3: đầu
+        return [a.x, a.y + unit.h * 0.5]; // HitEffectType 1: thân / mặc định: điểm nổ
+    }
+
+    /** Đạn gốc OrbType 1 (parabol) / 2 (đường thẳng), đồng bộ tác động khi đạn chạm mục tiêu. */
+    async function flyProjectiles(pf, actor, hits) {
+        const orbType = Number(pf?.orb) || 0;
+        const orbId = Number(pf?.orbId) || 0;
+        if (!orbId || ![1, 2].includes(orbType) || skip || closed) return;
+        const source = actor?.actor;
+        if (!source) return;
+        await Promise.all(hits.map(async h => {
+            const target = units.get(h.targetUnitId);
+            if (!target?.actor || target.actor.dead) return;
+            try {
+                const data = await stage.loadData(`seffect_${orbId}`, FX_DIR);
+                const startX = source.x + sideSign(actor) * 36;
+                const startY = source.y + actor.h * 0.58;
+                const [endX, endY] = hitPoint(target, pf.ht);
+                const projectile = stage.addEffect(data, 'animation', startX, startY, {
+                    scale: HERO_SCALE, flip: !actor.playerSide, z: 5, loop: true,
+                });
+                if (!projectile) return;
+                const frames = Math.max(1, Math.ceil(12 / stage.speed));
+                const sign = sideSign(actor);
+                const dx = endX - startX;
+                const dy = endY - startY;
+                const controlX = (startX + endX) / 2 + sign * Math.abs(dx) * 0.375;
+                const controlY = (startY + endY) / 2 + Math.abs(dy) * 0.375;
+                for (let i = 1; i <= frames && !skip && !closed; i++) {
+                    const t = i / frames;
+                    if (orbType === 1) {
+                        const q = 1 - t;
+                        projectile.x = q * q * startX + 2 * q * t * controlX + t * t * endX;
+                        projectile.y = q * q * startY + 2 * q * t * controlY + t * t * endY;
+                    } else {
+                        projectile.x = startX + dx * t;
+                        projectile.y = startY + dy * t;
+                    }
+                    await sleep(1000 / 60);
+                }
+                projectile.done = true;
+            } catch {
+                // Thiếu tài nguyên đạn không được làm mất sự kiện sát thương của backend.
+            }
+        }));
+    }
+
     /** Vị trí hiệu ứng khởi phát (StartEffectType 1/2/3/8/9 như Hero:startEffect). */
     function startPos(pf, unit, target) {
         const a = unit.actor;
@@ -488,7 +540,7 @@ export async function playBattle(report, opts) {
                 const [id, z, idx] = pf.hit;
                 targets.forEach(t => {
                     if (!t.actor || t.actor.dead) return;
-                    const y = pf.ht === 2 ? t.actor.y + t.h * 0.85 : pf.ht === 3 ? t.actor.y + t.h * 0.5 : t.actor.y;
+                    const [, y] = hitPoint(t, pf.ht);
                     spawnFx(id, idx, t.actor.x, y, { flip: !t.playerSide, z: z < 0 ? -1 : 5 });
                 });
             }
@@ -552,6 +604,13 @@ export async function playBattle(report, opts) {
         const dest = moveDest(pf, actor, target);
         if (dest) { play(actor, 'move', false); await moveTo(actor, dest[0], dest[1], 0.15); }
         const hitter = makeHitter(pf, actor, hits);
+        let impactQueue = Promise.resolve();
+        const triggerHit = (k, n) => {
+            impactQueue = impactQueue.then(async () => {
+                await flyProjectiles(pf, actor, hits);
+                hitter.hit(k, n);
+            }).catch(() => hitter.hit(k, n));
+        };
         let started = false;
         actor.onEvent = (name) => {
             if (name.startsWith('shakestart')) { shake(+name.split('_')[1]); return; }
@@ -565,20 +624,21 @@ export async function playBattle(report, opts) {
                     spawnFx(id, idx, sx, sy, {
                         scale: (HERO_SCALE * (pf.sc || 100)) / 100, flip: pf.sf === 0 ? false : !actor.playerSide, z: z < 0 ? -1 : 5,
                         onEvent: (fxName) => {
-                            if (fxName.startsWith('qishou')) { const [k2, n2] = parseHit(fxName); hitter.hit(k2, n2); }
+                            if (fxName.startsWith('qishou')) { const [k2, n2] = parseHit(fxName); triggerHit(k2, n2); }
                             else if (fxName.startsWith('shakestart')) shake(+fxName.split('_')[1]);
                         },
                     }).then(e => {
                         // hiệu ứng không có mốc qishou → trúng đòn ngay khi phát
-                        if (!e || !e.data.findAnimation(`animation_${idx}`).timelines.some(tl => tl instanceof spine.EventTimeline)) hitter.hit(k, n);
+                        if (!e || !e.data.findAnimation(`animation_${idx}`).timelines.some(tl => tl instanceof spine.EventTimeline)) triggerHit(k, n);
                     });
                 });
             } else {
-                hitter.hit(k, n);
+                triggerHit(k, n);
             }
         };
         const dur = play(actor, anim) || 0.6;
         await wait(dur);
+        await impactQueue;
         // chờ hiệu ứng trúng đòn chạy nốt (tối đa 1.5s), sau đó chốt kết quả
         for (let t = 0; t < 15 && !hitter.done() && !skip && !closed; t++) await wait(0.1);
         actor.onEvent = null;
