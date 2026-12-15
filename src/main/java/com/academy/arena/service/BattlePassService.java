@@ -94,16 +94,16 @@ public class BattlePassService {
     public void addQuestXp(Long playerId, String category) {
         int xp = "DAILY".equals(category) ? DAILY_QUEST_XP : "WEEKLY".equals(category) ? WEEKLY_QUEST_XP : 0;
         if (xp <= 0) return;
-        playerRepo.findById(playerId).ifPresent(p -> {
+        playerRepo.findByIdForUpdate(playerId).ifPresent(p -> {
             ensureSeason(p);
             p.setPassXp(Math.min(MAX_LEVEL * XP_PER_LEVEL, p.getPassXp() + xp));
             playerRepo.save(p);
         });
-    }
+    
 
     @Transactional
     public void addBattleXp(Long playerId) {
-        playerRepo.findById(playerId).ifPresent(p -> {
+        playerRepo.findByIdForUpdate(playerId).ifPresent(p -> {
             ensureSeason(p);
             LocalDate today = LocalDate.now();
             if (!today.equals(p.getPassBattleXpDate())) {
@@ -116,20 +116,22 @@ public class BattlePassService {
             p.setPassXp(Math.min(MAX_LEVEL * XP_PER_LEVEL, p.getPassXp() + add));
             playerRepo.save(p);
         });
-    }
+    
 
     // ------------------------------------------------------------ API
 
     @Transactional
     public BattlePassDto getPass() {
-        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         if (ensureSeason(p)) playerRepo.save(p);
         return toDto(p);
-    }
+    
 
     @Transactional
     public PassClaimResultDto claim(int level, boolean premiumTrack) {
-        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         ensureSeason(p);
         if (level < 1 || level > MAX_LEVEL) {
             throw new IllegalArgumentException("Cấp Chiến Lệnh không hợp lệ.");
@@ -149,11 +151,12 @@ public class BattlePassService {
         if (premiumTrack) p.setPassPremiumClaimed(join(claimed)); else p.setPassFreeClaimed(join(claimed));
         playerRepo.save(p);
         return new PassClaimResultDto("Nhận " + label(r), toDto(p));
-    }
+    
 
     @Transactional
     public PassClaimResultDto claimAll() {
-        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         ensureSeason(p);
         int reached = levelOf(p);
         Set<Integer> free = parse(p.getPassFreeClaimed());
@@ -178,11 +181,12 @@ public class BattlePassService {
         p.setPassPremiumClaimed(join(prem));
         playerRepo.save(p);
         return new PassClaimResultDto("Đã nhận " + got.size() + " phần thưởng Chiến Lệnh", toDto(p));
-    }
+    
 
     @Transactional
     public PassClaimResultDto unlockPremium() {
-        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         ensureSeason(p);
         if (p.isPassPremium()) {
             throw new IllegalStateException("Bạn đã mở Chiến Lệnh Cao Cấp mùa này.");
@@ -191,11 +195,12 @@ public class BattlePassService {
         p.setPassPremium(true);
         playerRepo.save(p);
         return new PassClaimResultDto("Đã mở Chiến Lệnh Cao Cấp!", toDto(p));
-    }
+    
 
     @Transactional
     public PassClaimResultDto buyLevel() {
-        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         ensureSeason(p);
         if (levelOf(p) >= MAX_LEVEL) {
             throw new IllegalStateException("Chiến Lệnh đã đạt cấp tối đa.");
@@ -205,7 +210,7 @@ public class BattlePassService {
         p.setPassXp(Math.min(MAX_LEVEL * XP_PER_LEVEL, nextLevelXp));
         playerRepo.save(p);
         return new PassClaimResultDto("Lên cấp " + levelOf(p) + " Chiến Lệnh!", toDto(p));
-    }
+    
 
     // ------------------------------------------------------------ nội bộ
 
