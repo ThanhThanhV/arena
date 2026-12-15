@@ -151,11 +151,11 @@ function installEmojiSwap() {
     if (document.body) start(); else document.addEventListener('DOMContentLoaded', start, { once: true });
 }
 
-// CSS chỉ áp dụng khi có gói: icon kỹ năng gốc là ảnh vuông kín màu nên phủ kín ô như game gốc.
+// Giữ đúng kích thước mà renderTalentIcon(size) yêu cầu ở cả ảnh gói và SVG fallback.
+// Không ép ảnh gói phủ kín ô 60×60: SVG fallback chỉ render 46×46 nên sẽ gây lệch mapping.
 const PACK_CSS = `
-.hv-talent-sq-ico:has(> .hv-pack-ico){position:absolute;inset:0;z-index:0;filter:none;display:block;line-height:0}
-.hv-talent-sq-ico > .hv-pack-ico{width:100% !important;height:100% !important;object-fit:cover;border-radius:0;filter:none;display:block}
-.hv-talent-sq:has(.hv-pack-ico) .hv-talent-sq-lv,.hv-talent-sq:has(.hv-pack-ico) .hv-talent-sq-dot,.hv-talent-sq:has(.hv-pack-ico) .hv-talent-sq-nm{z-index:1}
+.hv-talent-sq-ico:has(> .hv-pack-ico){filter:none;line-height:0}
+.hv-talent-sq-ico > .hv-pack-ico{object-fit:contain;border-radius:0;filter:none;display:block}
 .hv-sref-skill-ico > .hv-pack-ico{border-radius:6px;filter:none}
 `;
 
