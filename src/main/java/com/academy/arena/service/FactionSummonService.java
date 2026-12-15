@@ -73,7 +73,8 @@ public class FactionSummonService {
         if (count != 1 && count != 10) {
             throw new IllegalArgumentException("Chỉ hỗ trợ triệu hồi x1 hoặc x10.");
         }
-        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         if (p.getMagicCrystals() < count) {
             throw new IllegalStateException("Không đủ Bảo Thạch Ma Lực (cần " + count + ", có " + p.getMagicCrystals()
                     + "). Nhận thêm từ Tầm Bảo.");
@@ -90,11 +91,12 @@ public class FactionSummonService {
         p.setHeroCards(p.getHeroCards() + CARDS_PER_SUMMON * count);
         p = playerRepo.save(p);
         return new FactionSummonResultDto(pulls, "Triệu hồi hệ " + faction.getDisplayName() + " ×" + count, toDto(p));
-    }
+    
 
     @Transactional
     public FactionSummonResultDto transmute(Long heroId) {
-        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         HeroInstance hero = heroRepo.findByIdAndPlayerId(heroId, p.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tướng #" + heroId));
         HeroTemplate cur = catalog.getHero(hero.getTemplateCode());
@@ -122,7 +124,7 @@ public class FactionSummonService {
         CodexService.appendUnlockedCode(p, next.code());
         p = playerRepo.save(p);
         return new FactionSummonResultDto(List.of(), cur.name() + " đã chuyển đổi thành " + next.name() + "!", toDto(p));
-    }
+    
 
     @Transactional
     public FactionSummonResultDto buyFromShop(String templateCode) {
@@ -130,7 +132,8 @@ public class FactionSummonService {
         if (t.rarity() != Rarity.SSR) {
             throw new IllegalArgumentException("Tiệm hệ chỉ đổi tướng 5★.");
         }
-        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         if (p.getHeroCards() < SHOP_COST) {
             throw new IllegalStateException("Cần " + SHOP_COST + " Thẻ Anh Hùng (có " + p.getHeroCards() + ").");
         }
@@ -139,7 +142,7 @@ public class FactionSummonService {
         SummonPullDto pull = summonService.grantHero(p, Rarity.SSR, null, templateCode, new HashSet<>(), ThreadLocalRandom.current());
         p = playerRepo.save(p);
         return new FactionSummonResultDto(List.of(pull), "Đã đổi " + t.name() + "!", toDto(p));
-    }
+    
 
     private FactionSummonStateDto toDto(PlayerProfile p) {
         List<FactionShopEntryDto> shop = catalog.getAllHeroes().stream()
