@@ -116,6 +116,10 @@ public class GuestCleanupService {
      */
     @Transactional
     public boolean purgeOrphanGuest(Long playerId) {
+        return purgeOrphanGuest(playerId, null);
+    }
+
+    private boolean purgeOrphanGuest(Long playerId, Instant staleCutoff) {
         if (playerId == null) {
             return false;
         }
@@ -123,12 +127,23 @@ public class GuestCleanupService {
         if (lockedProfile.isEmpty() || userAccountRepo.findByPlayerId(playerId).isPresent()) {
             return false;
         }
+        PlayerProfile profile = lockedProfile.get();
+        if (staleCutoff != null) {
+            Instant lastActivity = profile.getLastActiveAt() != null
+                    ? profile.getLastActiveAt()
+                    : profile.getLastAfkClaimAt();
+            // Re-check after acquiring the row lock: the Guest may have become active
+            // after the scheduler selected its stale-candidate list.
+            if (lastActivity == null || !lastActivity.isBefore(staleCutoff)) {
+                return false;
+            }
+        }
 
         Optional<GuildMember> memberOpt = guildMemberRepo.findByPlayerId(playerId);
         if (memberOpt.isPresent()) {
             GuildMember member = memberOpt.get();
             if (member.getGuildId() != null) {
-                Optional<Guild> guildOpt = guildRepo.findById(member.getGuildId());
+                Optional<Guild> guildOpt = guildRepo.findByIdForUpdate(member.getGuildId());
                 if (guildOpt.isPresent()) {
                     Guild guild = guildOpt.get();
                     boolean wasLeader = "Hội Trưởng".equals(member.getRoleTitle());
@@ -173,7 +188,7 @@ public class GuestCleanupService {
         welfareRepo.deleteByPlayerId(playerId);
         giftcodeRepo.deleteByPlayerId(playerId);
         shopDailyRepo.deleteByPlayerId(playerId);
-        playerRepo.delete(lockedProfile.get());
+        playerRepo.delete(profile);
         return true;
     }
 
@@ -183,10 +198,11 @@ public class GuestCleanupService {
     @Scheduled(fixedDelayString = "${academy.guest.cleanup-interval-ms:3600000}")
     @Transactional
     public int purgeStaleOrphanGuests() {
-        List<PlayerProfile> stale = playerRepo.findStaleGuestProfiles(Instant.now().minus(Duration.ofHours(24)));
+        Instant cutoff = Instant.now().minus(Duration.ofHours(24));
+        List<PlayerProfile> stale = playerRepo.findStaleGuestProfiles(cutoff);
         int purged = 0;
         for (PlayerProfile p : stale) {
-            if (purgeOrphanGuest(p.getId())) {
+            if (purgeOrphanGuest(p.getId(), cutoff)) {
                 purged++;
             }
         }
