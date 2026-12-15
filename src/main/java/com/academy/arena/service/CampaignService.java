@@ -121,7 +121,8 @@ public class CampaignService {
 
     @Transactional
     public BattleReportDto battleStage(int stageNumber) {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         StageDefinition stage = catalog.getStage(stageNumber);
 
         if (stageNumber > profile.getHighestClearedStage() + 1) {
@@ -182,7 +183,7 @@ public class CampaignService {
                 sim.events(),
                 rewards
         );
-    }
+    
 
     public long estimateStagePower(StageDefinition stage) {
         long total = 0L;
