@@ -176,7 +176,8 @@ public class ArenaService {
 
     @Transactional
     public ArenaOverviewDto getOverview() {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         ArenaProfile arena = getOrCreateArenaProfile(profile.getId());
 
         List<Long> defSlots = resolveDefenseSlotHeroIds(profile.getId(), arena);
@@ -313,11 +314,12 @@ public class ArenaService {
                         arena.getSeasonStart().plusWeeks(1).atStartOfDay()).getSeconds()),
                 seasonChests(arena)
         );
-    }
+    
 
     @Transactional
     public ArenaOverviewDto updateDefense(List<Long> slotHeroIds) {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         ArenaProfile arena = getOrCreateArenaProfile(profile.getId());
 
         if (slotHeroIds == null || slotHeroIds.size() > FormationPattern.MAX_TEAM_SIZE) {
@@ -352,14 +354,15 @@ public class ArenaService {
         arena.setDefenseSlotHeroIds(String.join(",", normalized));
         arenaRepo.save(arena);
         return getOverview();
-    }
+    
 
     @Transactional
     public ArenaBattleReportDto challengeOpponent(int opponentIndex) {
         if (opponentIndex < 0 || opponentIndex >= OPPONENT_TEMPLATES.size()) {
             throw new IllegalArgumentException("Đối thủ Đấu Trường không hợp lệ (chỉ số 0..2).");
         }
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         ArenaProfile arena = getOrCreateArenaProfile(profile.getId());
 
         boolean useTicket = arena.getDailyAttemptsUsed() >= DAILY_ATTEMPTS_LIMIT;
@@ -454,11 +457,12 @@ public class ArenaService {
                 sim.initialUnits(), sim.events(), rewards
         );
         return new ArenaBattleReportDto(reportWithRewards, oppName, oldRating, newRating, actualDelta, coinsGained);
-    }
+    
 
     @Transactional
     public ShopBuyResultDto claimDailyReward() {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         ArenaProfile arena = getOrCreateArenaProfile(profile.getId());
         LocalDate today = LocalDate.now();
         if (today.equals(arena.getLastDailyRewardDate())) {
@@ -478,7 +482,7 @@ public class ArenaService {
                         + ": +" + spec.coins() + " Xu Đấu Trường & +" + spec.gems() + " Kim Cương!",
                 "DAILY_RANK_REWARD"
         );
-    }
+    
 
     @Transactional
     public ShopBuyResultDto buyShopOffer(String offerCode) {
@@ -486,7 +490,8 @@ public class ArenaService {
         if (offer == null) {
             throw new IllegalArgumentException("Gói Shop Đấu Trường không tồn tại: " + offerCode);
         }
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         ArenaProfile arena = getOrCreateArenaProfile(profile.getId());
         Set<String> purchased = parsePurchased(arena.getShopPurchasedCodes());
         if (purchased.contains(offer.code())) {
@@ -515,7 +520,7 @@ public class ArenaService {
         questService.recordShopBuy(profile.getId());
 
         return new ShopBuyResultDto("Đã đổi thành công: " + offer.name(), offer.code());
-    }
+    
 
     private ArenaProfile getOrCreateArenaProfile(Long playerId) {
         LocalDate today = LocalDate.now();
@@ -647,12 +652,13 @@ public class ArenaService {
     /** "Làm mới" danh sách đối thủ như bản gốc (xoay vòng nhóm đối thủ). */
     @Transactional
     public ArenaOverviewDto refreshOpponents() {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         ArenaProfile arena = getOrCreateArenaProfile(profile.getId());
         arena.setOpponentShift(arena.getOpponentShift() + 1);
         arenaRepo.save(arena);
         return getOverview();
-    }
+    
 
     /** Mua Vé Khiêu Chiến bằng Kim Cương (nút + cạnh số vé). */
     @Transactional
@@ -660,7 +666,8 @@ public class ArenaService {
         if (count < 1 || count > 10) {
             throw new IllegalArgumentException("Số vé mua mỗi lần từ 1 đến 10.");
         }
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         long cost = CHALLENGE_TICKET_GEMS * count;
         if (profile.getGems() < cost) {
             throw new IllegalStateException("Không đủ Kim Cương (cần " + cost + ").");
@@ -671,7 +678,7 @@ public class ArenaService {
         arena.setChallengeTickets(arena.getChallengeTickets() + count);
         arenaRepo.save(arena);
         return getOverview();
-    }
+    
 
     /** Nhận Rương Mùa Đấu khi đủ số trận trong mùa. */
     @Transactional
@@ -679,7 +686,8 @@ public class ArenaService {
         if (index < 0 || index >= SEASON_THRESHOLDS.length) {
             throw new IllegalArgumentException("Rương mùa đấu không hợp lệ.");
         }
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         ArenaProfile arena = getOrCreateArenaProfile(profile.getId());
         Set<String> claimed = claimedSeasonChests(arena);
         if (claimed.contains(String.valueOf(index))) {
@@ -695,7 +703,7 @@ public class ArenaService {
         profile.setGems(profile.getGems() + SEASON_GEMS[index]);
         playerRepo.save(profile);
         return getOverview();
-    }
+    
 
     private List<Long> resolveDefenseSlotHeroIds(Long playerId, ArenaProfile arena) {
         Set<Long> ownedIds = heroRepo.findByPlayerIdOrderByIdAsc(playerId).stream()
