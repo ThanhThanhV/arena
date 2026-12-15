@@ -1,5 +1,7 @@
 package com.academy.arena.service;
 
+import com.academy.arena.util.GameTime;
+
 import com.academy.arena.domain.entity.ArenaProfile;
 import com.academy.arena.domain.entity.HeroInstance;
 import com.academy.arena.domain.entity.PlayerProfile;
@@ -306,7 +308,7 @@ public class QuestService {
         playerRepo.findByIdForUpdate(playerId)
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
 
-        LocalDate today = LocalDate.now();
+        LocalDate today = GameTime.today();
         LocalDate monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
         QuestProgress qp = questRepo.findByPlayerId(playerId).orElseGet(() -> {
             QuestProgress created = new QuestProgress();
