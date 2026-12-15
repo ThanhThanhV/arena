@@ -235,7 +235,11 @@ function originalHeroCell(_ui, h) {
     return el;
 }
 
-function heroInitials(name) {\n    return String(name || '?').trim().split(/\\s+/).slice(0, 2).map(part => Array.from(part)[0] || '').join('').toUpperCase() || '?';\n}\n\nfunction detailNode(tag, className, text) {
+function heroInitials(name) {
+    return String(name || '?').trim().split(/\s+/).slice(0, 2).map(part => Array.from(part)[0] || '').join('').toUpperCase() || '?';
+}
+
+function detailNode(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
     if (text != null) node.textContent = text;
@@ -254,7 +258,7 @@ function openOriginalHeroDetail(hero) {
     stagePlaceholder.style.display = hero.drawAvailable ? 'none' : 'grid';
     stagePlaceholder.append(
         detailNode('strong', '', heroInitials(hero.name || hero.originalName)),
-        detailNode('span', '', (hero.name || 'Tướng gốc') + ' • ' + (hero.typeInfo || hero.typeName || 'Học Viện Bá Vương') + '\\nAPK chưa có ảnh vẽ hoặc Spine; hồ sơ kỹ năng gốc vẫn được giữ.')
+        detailNode('span', '', (hero.name || 'Tướng gốc') + ' • ' + (hero.typeInfo || hero.typeName || 'Học Viện Bá Vương') + '\nAPK chưa có ảnh vẽ hoặc Spine; hồ sơ kỹ năng gốc vẫn được giữ.')
     );
     fallback.onerror = () => { fallback.style.display = 'none'; stagePlaceholder.style.display = 'grid'; };
     if (!hero.drawAvailable) fallback.style.display = 'none';
@@ -309,6 +313,7 @@ function openOriginalHeroDetail(hero) {
             actor.scale = 0.58;
             canvas.style.opacity = '1';
             fallback.style.display = 'none';
+            stagePlaceholder.style.display = 'none';
             status.textContent = `Spine gốc • ${label || 'animation idle'}`;
         } catch {
             status.textContent = `Không tải được ${label || 'Spine'}; hiển thị ảnh minh họa nếu có`;
