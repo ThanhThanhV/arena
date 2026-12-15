@@ -301,6 +301,11 @@ public class QuestService {
     }
 
     private QuestProgress getOrResetProgress(Long playerId) {
+        // All quest progress writers (including event callbacks from other services) must
+        // serialize on the owning player before reading, creating or resetting this row.
+        playerRepo.findByIdForUpdate(playerId)
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+
         LocalDate today = LocalDate.now();
         LocalDate monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
         QuestProgress qp = questRepo.findByPlayerId(playerId).orElseGet(() -> {
