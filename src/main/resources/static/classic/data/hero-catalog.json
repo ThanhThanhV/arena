@@ -25,7 +25,7 @@
     ],
     "withHead": 96,
     "withDraw": 96,
-    "skinWithSpine": 132,
+    "skinWithSpine": 131,
     "skillCount": 334,
     "skillIconsAvailable": 332,
     "missingSkillData": [
@@ -7092,7 +7092,7 @@
       "replace": "100000",
       "type": 3,
       "name": "Gojo Satoru",
-      "hasSpine": true
+      "hasSpine": false
     },
     {
       "id": 82,
