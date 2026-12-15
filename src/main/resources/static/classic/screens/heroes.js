@@ -174,7 +174,8 @@ function renderBag() {
     if (!list) return;
     const keep = list.scrollTop;
     list.innerHTML = '';
-    const heroes = (originalHeroes || []).filter(h => bag.filter === 6 || Number(h.race) === bag.filter);
+    const heroes = [...(originalHeroes || [])].sort((a, b) => (Number(a.sequence || 0) - Number(b.sequence || 0)) || (a.id - b.id))
+        .filter(h => bag.filter === 6 || Number(h.race) === bag.filter);
     Object.entries(RACE_BTN).forEach(([btn, race]) => { const b = ui.el(btn); if (b) b.style.filter = bag.filter && bag.filter !== race ? 'grayscale(1) brightness(.7)' : ''; });
     heroes.forEach(h => {
         const el = originalHeroCell(ui, h);
