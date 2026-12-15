@@ -179,6 +179,9 @@ public class QuestService {
             qp.setWeeklyBossBattles(qp.getWeeklyBossBattles() + 1);
         }
         questRepo.save(qp);
+        if (isBossBattle) {
+            battlePassService.addBattleXp(playerId); // Guild Boss is a battle for BL-64 too.
+        }
     }
 
     @Transactional
