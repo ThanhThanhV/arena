@@ -41,8 +41,7 @@ public class FormationService {
             throw new IllegalArgumentException("Dữ liệu đội hình không hợp lệ.");
         }
 
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
-        profile = playerRepo.findByIdForUpdate(profile.getId())
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         Set<Long> ownedIds = new HashSet<>();
         for (HeroInstance h : heroRepo.findByPlayerIdOrderByIdAsc(profile.getId())) {
