@@ -182,7 +182,7 @@ public class PlayerExtrasService {
         }
         p.setOnlineLastBeat(now);
         return onlineDto(playerRepo.save(p));
-    
+    }
 
     @Transactional
     public OnlineRewardDto claimOnline(int index) {
@@ -204,7 +204,7 @@ public class PlayerExtrasService {
         claimed.add(String.valueOf(index));
         p.setOnlineClaimed(String.join(",", claimed));
         return onlineDto(playerRepo.save(p));
-    
+    }
 
     private OnlineRewardDto onlineDto(PlayerProfile p) {
         Set<String> claimed = split(p.getOnlineClaimed());
@@ -230,7 +230,7 @@ public class PlayerExtrasService {
     @Transactional
     public MainQuestDto getMainQuest() {
         return mainDto(bootstrapService.getOrCreateDefaultPlayer());
-    
+    }
 
     @Transactional
     public MainQuestDto claimMainQuest() {
@@ -247,7 +247,7 @@ public class PlayerExtrasService {
         q.apply().accept(p, this);
         p.setMainQuestIndex(idx + 1);
         return mainDto(playerRepo.save(p));
-    
+    }
 
     private MainQuestDto mainDto(PlayerProfile p) {
         int idx = p.getMainQuestIndex();
@@ -274,7 +274,7 @@ public class PlayerExtrasService {
         read.add(id);
         p.setMailRead(String.join(",", read));
         return mailDto(playerRepo.save(p));
-    
+    }
 
     @Transactional
     public MailboxDto claimMail(String id) {
@@ -292,7 +292,7 @@ public class PlayerExtrasService {
         p.setMailClaimed(String.join(",", claimed));
         p.setMailRead(String.join(",", read));
         return mailDto(playerRepo.save(p));
-    
+    }
 
     @Transactional
     public MailboxDto claimAllMail() {
@@ -309,7 +309,7 @@ public class PlayerExtrasService {
         p.setMailClaimed(String.join(",", claimed));
         p.setMailRead(String.join(",", read));
         return mailDto(playerRepo.save(p));
-    
+    }
 
     private static Mail findMail(String id) {
         return MAILS.stream().filter(m -> m.id().equals(id)).findFirst()
@@ -359,7 +359,7 @@ public class PlayerExtrasService {
         }
         p.setTitleCode(code);
         return cardDto(playerRepo.save(p));
-    
+    }
 
     private ProfileCardDto cardDto(PlayerProfile p) {
         List<TitleDto> titles = TITLES.stream()
