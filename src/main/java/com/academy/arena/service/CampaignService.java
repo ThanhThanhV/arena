@@ -57,7 +57,8 @@ public class CampaignService {
      */
     @Transactional
     public BattleReportDto previewIdleBattle() {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         int stageNumber = Math.max(1, Math.min(catalog.getAllStages().size(), profile.getHighestClearedStage()));
         return simulateStageBattle(profile, catalog.getStage(stageNumber), System.nanoTime());
     }
@@ -183,7 +184,7 @@ public class CampaignService {
                 sim.events(),
                 rewards
         );
-    
+    }
 
     public long estimateStagePower(StageDefinition stage) {
         long total = 0L;
