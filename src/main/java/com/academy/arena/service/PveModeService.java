@@ -1,5 +1,7 @@
 package com.academy.arena.service;
 
+import com.academy.arena.util.GameTime;
+
 import com.academy.arena.domain.catalog.GameCatalog;
 import com.academy.arena.domain.catalog.HeroTemplate;
 import com.academy.arena.domain.entity.HeroInstance;
@@ -583,7 +585,7 @@ public class PveModeService {
     }
 
     private PveProgress getOrResetProgress(Long playerId) {
-        LocalDate today = LocalDate.now();
+        LocalDate today = GameTime.today();
         PveProgress prog = pveRepo.findByPlayerId(playerId).orElseGet(() -> {
             PveProgress p = new PveProgress();
             p.setPlayerId(playerId);
