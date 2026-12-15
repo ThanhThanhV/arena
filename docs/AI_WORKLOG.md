@@ -223,3 +223,10 @@
 - Khi Spine load thành công, placeholder và ảnh vẽ được ẩn để chỉ còn stage animation.
 - CI của commit roster trước đó thất bại tại `Epic13BApiIntegrationTest.clientConfigOnlineMailMainQuestAndProfile`: endpoint nhận thưởng online trả 409 "Cần online đủ 5 phút." thay vì 200. Đây là lỗi kiểm thử backend hiện hữu, không liên quan thay đổi giao diện roster; chưa sửa test/luật online để tránh thay đổi gameplay ngoài phạm vi.
 - Chưa chạy browser/E2E vì môi trường hiện tại không có APK assets local. Cần kiểm tra Boss Guild (không có ảnh/Spine) và Gojo Satoru (có ảnh, thiếu Spine) khi chạy với `ACADEMY_CLASSIC_GAME_DIR`.
+
+
+## 2026-12-16 — GPT — Classic: preview animation gốc theo SkeletonData
+- Màn chi tiết tướng gốc tự liệt kê chính xác các animation name có trong Spine `SkeletonData`; người dùng có thể bấm từng animation để preview trực tiếp.
+- Không hard-code các tên như attack/skill/ultimate vì mỗi model APK có thể đặt tên khác nhau; loop chỉ bật cho tên có dấu hiệu holdon/idle/stand/loop, animation còn lại phát một lần.
+- Thêm sequence token để kết quả tải model/skin cũ không ghi đè lựa chọn mới khi người dùng chuyển skin liên tục.
+- Cần browser-test với model có nhiều animation và model chỉ có idle; chưa xác nhận bằng APK local trong phiên này.
