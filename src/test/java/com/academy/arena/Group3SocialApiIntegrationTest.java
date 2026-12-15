@@ -2,6 +2,11 @@ package com.academy.arena;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.academy.arena.domain.entity.ChatMessage;
+import com.academy.arena.repository.ChatMessageRepository;
+
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -25,6 +30,8 @@ class Group3SocialApiIntegrationTest {
     private MockMvc mockMvc;
     @Autowired
     private ObjectMapper objectMapper;
+    @Autowired
+    private ChatMessageRepository chatMessageRepo;
 
     private JsonNode getJson(MockHttpSession s, String url) throws Exception {
         return objectMapper.readTree(mockMvc.perform(get(url).session(s)).andExpect(status().isOk())
@@ -77,6 +84,35 @@ class Group3SocialApiIntegrationTest {
         JsonNode removed = postJson(a, "/api/friends/" + idB + "/remove");
         assertEquals(0, removed.get("friends").size());
         assertEquals(0, getJson(b, "/api/friends").get("friends").size());
+    }
+
+
+    @Test
+    void worldChatPollingDrainsBacklogWithoutSkippingMessages() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        JsonNode state = getJson(session, "/api/state");
+        long playerId = state.get("profile").get("id").asLong();
+        long cursor = chatMessageRepo.findAll().stream()
+                .mapToLong(ChatMessage::getId)
+                .max().orElse(0L);
+
+        List<Long> insertedIds = new ArrayList<>();
+        for (int i = 0; i < 55; i++) {
+            ChatMessage saved = chatMessageRepo.save(new ChatMessage(
+                    "WORLD", null, playerId, "Backlog Tester", 1, null, "backlog-" + i));
+            insertedIds.add(saved.getId());
+        }
+
+        JsonNode firstPage = getJson(session, "/api/chat?channel=WORLD&afterId=" + cursor);
+        assertEquals(50, firstPage.get("messages").size());
+        assertEquals(insertedIds.get(0), firstPage.get("messages").get(0).get("id").asLong());
+        assertEquals(insertedIds.get(49), firstPage.get("messages").get(49).get("id").asLong());
+
+        long nextCursor = firstPage.get("messages").get(49).get("id").asLong();
+        JsonNode secondPage = getJson(session, "/api/chat?channel=WORLD&afterId=" + nextCursor);
+        assertEquals(5, secondPage.get("messages").size());
+        assertEquals(insertedIds.get(50), secondPage.get("messages").get(0).get("id").asLong());
+        assertEquals(insertedIds.get(54), secondPage.get("messages").get(4).get("id").asLong());
     }
 
     @Test
