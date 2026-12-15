@@ -267,3 +267,23 @@ Nhiều mutation service vẫn tải `PlayerProfile` bằng truy vấn thông th
 **Status:** Đã cập nhật code trên branch `v1.0`. CI tại HEAD `7c21ee02` PASS (job `test`).
 
 **Remaining:** Chưa chạy concurrency load test hoặc browser E2E. Cần bổ sung test đồng thời cho double-claim, double-consume, daily limits và giới hạn kho; tiếp tục rà các đường mutation trực tiếp ngoài service.
+
+
+### BUG-11 — Shared hero grant helper could bypass the 500-slot limit
+
+**Area:** Hero inventory / Summon / Faction Summon  
+**Severity:** High (có thể cấp vượt giới hạn kho nếu một caller mới gọi helper trực tiếp mà quên pre-check)
+
+**Finding**
+
+SummonService.grantHero() là entry point cấp bản thể tướng dùng chung, nhưng trước đây không tự khóa hồ sơ hoặc kiểm tra sức chứa. Các caller hiện tại có pre-check, nhưng helper public có thể được gọi từ luồng mới trong tương lai và bỏ qua giới hạn 500.
+
+**Fix**
+- Helper tự lấy PlayerProfile bằng findByIdForUpdate() và gọi ensureHeroSlots(..., 1) trước khi tạo tướng.
+- Giữ pre-check theo batch ở Summon/Faction Summon để từ chối sớm trước khi trừ tài nguyên; helper check lại mỗi lần cấp để bảo vệ mọi caller.
+- Thêm @Version cho HeroInstance, HeroShardStash, DuelDiskProfile để phát hiện ghi đè khi có đường cập nhật không dùng cùng player lock.
+- Thêm test bug11SharedHeroGrantEntryPointCannotBypassFiveHundredSlotLimit: tạo 500 tướng, gọi trực tiếp helper và xác nhận bị từ chối, số lượng vẫn là 500.
+
+**Status:** Code và test đã cập nhật trên v1.0. CI đang chạy; lần CI trước bắt lỗi thiếu import trong test, đã bổ sung import ở commit 9e0ec06f. Chờ kết quả workflow mới.
+
+**Remaining:** Chưa chạy concurrent load test; cần tiếp tục kiểm tra mọi luồng tạo tướng và xác nhận việc migrate cột version trên môi trường triển khai.
