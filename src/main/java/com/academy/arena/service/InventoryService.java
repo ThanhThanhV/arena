@@ -169,8 +169,7 @@ public class InventoryService {
         if (code == null) {
             throw new IllegalArgumentException("Mã vật phẩm không hợp lệ.");
         }
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
-        profile = playerRepo.findByIdForUpdate(profile.getId())
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         InventoryItem item = inventoryRepo.findByPlayerIdAndItemCode(profile.getId(), code)
                 .filter(i -> i.getQuantity() > 0)
@@ -284,8 +283,7 @@ public class InventoryService {
         if (template == null) {
             throw new IllegalArgumentException("Không tìm thấy mẫu anh hùng: " + cleanCode);
         }
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
-        profile = playerRepo.findByIdForUpdate(profile.getId())
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         long currentHeroes = heroRepo.countByPlayerId(profile.getId());
         if (currentHeroes >= SummonService.MAX_HERO_SLOTS) {
