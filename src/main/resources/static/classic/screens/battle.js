@@ -396,6 +396,39 @@ export async function playBattle(report, opts) {
             .catch(() => null);
     }
 
+    /** Khôi phục u_SceneEffectId theo Hero.lua:startEffect (điểm giữa, tâm đội, tâm sân hoặc trước cột mục tiêu). */
+    function spawnSceneEffects(pf, actor, target) {
+        if (!Array.isArray(pf?.scene) || !pf.scene.length) return;
+        const sign = sideSign(actor);
+        const offset = (Number(pf.sof) || 0) * sign;
+        let x = W / 2;
+        let y = H / 2;
+        switch (Number(pf.sm) || 0) {
+            case 3: x = CENTER_R[0] - (actor.playerSide ? 0 : 410); y = CENTER_R[1]; break;
+            case 4: x = CENTER_MID[0]; y = CENTER_MID[1]; break;
+            case 5: x = actor.playerSide ? CENTER_L[0] : CENTER_R[0]; y = CENTER_L[1]; break;
+            case 6:
+                if (target?.actor) {
+                    x = target.actor.x - 100 * sign;
+                    y = target.actor.y;
+                }
+                break;
+            default: break;
+        }
+        // SceneEffectIdOffset luôn dịch ngược theo hướng nhìn của người thi triển.
+        if ([3, 4, 5, 6].includes(Number(pf.sm))) x -= offset;
+        for (const entry of pf.scene) {
+            if (!Array.isArray(entry) || entry.length < 3) continue;
+            const [id, z, idx] = entry.map(Number);
+            if (!Number.isFinite(id) || !Number.isFinite(idx)) continue;
+            spawnFx(id, idx, x, y, {
+                scale: HERO_SCALE,
+                flip: Number(pf.srev) === 1 && !actor.playerSide,
+                z: z < 0 ? z : 5,
+            });
+        }
+    }
+
     /** Vị trí hiệu ứng khởi phát (StartEffectType 1/2/3/8/9 như Hero:startEffect). */
     function startPos(pf, unit, target) {
         const a = unit.actor;
@@ -510,6 +543,7 @@ export async function playBattle(report, opts) {
         const target = units.get(ev.targetUnitId);
         const anim = a.data.findAnimation(ACTION_ANIM[ev.type]) ? ACTION_ANIM[ev.type] : 'att';
         const pf = actor.perf[ACTION_PERF[ev.type]] || (ev.type === 'BASIC_ATTACK' ? (fx.basic || {}) : {});
+        spawnSceneEffects(pf, actor, target);
         if (pf.dark) setDark(true);
         if (ev.type === 'ULTIMATE') {
             if (pf.big) await cutIn(actor, ev.skillName);
