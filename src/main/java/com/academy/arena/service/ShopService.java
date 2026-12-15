@@ -1,5 +1,7 @@
 package com.academy.arena.service;
 
+import com.academy.arena.util.GameTime;
+
 import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.domain.entity.ShopDailyState;
 import com.academy.arena.domain.enums.InventoryItemCode;
@@ -262,7 +264,7 @@ public class ShopService {
     }
 
     private ShopDailyState getOrResetState(Long playerId) {
-        LocalDate today = LocalDate.now();
+        LocalDate today = GameTime.today();
         ShopDailyState state = shopRepo.findByPlayerId(playerId).orElseGet(() -> {
             ShopDailyState s = new ShopDailyState();
             s.setPlayerId(playerId);
