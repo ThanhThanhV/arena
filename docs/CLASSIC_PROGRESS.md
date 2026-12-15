@@ -79,10 +79,63 @@ Cập nhật: 2026-12-15. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
 - **Đấu trường (UIArena)**: nút Đấu trường ở Thành Chính; thẻ **Khiêu chiến** (hạng, điểm, vé + mua vé, 3 đối thủ với đầu tướng / điểm / lực chiến, khiêu chiến → trận đánh gốc → báo +/− điểm và xu; làm mới; đặt đội phòng thủ = đội hình hiện tại; lịch sử; cửa hàng đấu trường; rương mùa theo số trận + đếm ngược mùa), **Xếp hạng** (top 3 huy hiệu gốc, bản thân tô vàng), **Thưởng ngày** (thưởng theo hạng, Nhận).
 - Popup gốc có khung đặt lệch ngoài màn (Panel_aciton) tự trượt vào giữa.
 
-## Chưa làm / tiếp theo
+## Việc cần làm (cập nhật 2026-12-15)
 
-1. Trận đánh: đạn bay (`OrbType`/`OrbEffect`), hiệu ứng cảnh (`u_SceneEffectId`), biểu tượng buff/debuff trên đầu tướng (`res/sbuff`), âm thanh.
-2. Chọn phôi thức tỉnh thủ công, popup chi tiết trang bị gốc (UITipsEquip).
-3. Rương chương (UIChapterRewardBox) — backend chưa có API rương chương.
-4. Triệu hồi, cửa hàng, nhiệm vụ, thư, bạn bè… (các nút còn báo "chưa tái hiện").
-5. Popup chi tiết vật phẩm (UITipsItem).
+Đánh dấu: **[BE]** cần thêm/sửa backend, **[tạm]** đang làm tạm cần thay bằng bản gốc, **[gỡ]** phải gỡ trước khi phát hành.
+
+### A. Màn chưa tái hiện (nút còn báo "chưa tái hiện")
+
+| Chức năng (TAB_OpenShow) | Màn gốc | Backend | Ghi chú |
+|---|---|---|---|
+| Tháp Vô Tận | UITower | có (`/api/pve/tower`) | ưu tiên tiếp theo |
+| Thần Khí | UIMagic | có (`/api/artifacts`) | ưu tiên tiếp theo |
+| Mạo Hiểm | UIAdventure | có một phần (`/api/pve` hầm ngục, boss thế giới) | |
+| Guild | UIGuildHall | có (`/api/guild`) | |
+| Tầm Bảo | UILucky | có (`/api/treasure`) | |
+| Triệu Hồi Hệ | UIHighCall | có (`/api/faction-summon`) | |
+| Bạn bè | UIFriend | có (`/api/friends`) | |
+| Xếp hạng | UIRank | một phần (bảng xếp hạng đấu trường) | **[BE]** bảng xếp hạng chung |
+| Cửa Hàng (trung tâm) | UIShopCentre | có (tiệm kỹ năng đã dùng UIShopCentre) | gộp các tiệm |
+| Đúc | UIEquip | đang mở Hợp Thành Ấn Ký | **[tạm]** |
+| Nghiên Cứu, Tiếp Ứng, Đảo Di Tích, Cộng Hưởng, Xuyên Không, Võ Đạo, Điện Anh Linh, Máy Dẫn Lực, Video, Ngày (lịch hoạt động) | UIResearchChoice, UISupport, UIIsland, UIResonance, UIBackOff, UISeverFightMain, UIHeroUpload, UIForceMain, UIVideo, UIDaily thẻ 4 | **[BE]** chưa có | làm sau khi xong phần cơ bản |
+| Giải phóng tướng (Button_next) | UIMyHeroNext* | **[BE]** chưa có | |
+| Rương chương | UIChapterRewardBox | **[BE]** chưa có API | |
+| Thưởng hạng mùa đấu trường (thẻ 4) | UIArena Panel_arena_4 | **[BE]** chưa có dữ liệu | |
+
+### B. Phần đã có nhưng còn tạm / thiếu
+
+- **[tạm]** Hộp xác nhận / hộp chọn dùng `core/confirm.js` và hộp chọn trong `itemtips.js` → thay bằng popup gốc (UITips…).
+- **[tạm]** Nút tròn Nhiệm vụ / Thư / Phúc lợi cạnh phải dùng ký tự (✔ ✉ 🎁) → xuất icon gốc (common_238 / 241 …) và đặt đúng vị trí nút chức năng loại 1 của UIMainHome.
+- **[tạm]** Giftcode dùng `window.prompt` → popup nhập gốc.
+- **[tạm]** Đấu trường: Lịch sử, Cửa hàng đấu trường, Phòng thủ dùng hộp xác nhận; phòng thủ = đội hình hiện tại → làm UIArenaHigh*/UILine chế độ phòng thủ, sảnh UIArenaMain (top 3, bái lạy).
+- **[tạm]** Phúc lợi: chỉ có điểm danh tân thủ; thiếu khung thẻ UIWelfareTitle (VIP, quà VIP, thẻ tháng…).
+- **[tạm]** Thức tỉnh tự chọn phôi → thêm chọn phôi thủ công.
+- Trang bị: popup chi tiết gốc (UITipsEquip), hiệu ứng bộ trang bị trên màn tướng.
+- Túi: chạm trang bị / Bảo Khí trong túi mới chỉ hiện dòng thông tin.
+- Trận đánh: đạn bay (`OrbType` / `OrbEffect`), hiệu ứng cảnh (`u_SceneEffectId`), biểu tượng buff/debuff trên đầu tướng (`res/sbuff`), hiệu ứng thần khí / thẻ bài (DUEL_DISK_SKILL đang chỉ hiện chữ), âm thanh / nhạc nền, màn nhanh x2 lưu lại.
+- Màn treo máy: quái theo ải thật (đang lấy đội địch trận treo máy), rơi đồ bay vào rương.
+- Triệu hồi: chưa thử màn 10 thẻ; hoạt ảnh triệu hồi gốc.
+- Tên kỹ năng: đang dùng tên backend (tên tướng đã theo bản gốc).
+
+### C. Thay tướng / kỹ năng (khi chuyển sang tướng riêng)
+
+- `core/hero-map.js` là bảng ghép tạm tướng backend → mẫu Spine + tên gốc. Thay tướng: sửa bảng này hoặc trỏ tới Spine riêng; `originalName` sẽ lấy theo bảng.
+- Hiệu ứng chiêu lấy theo PerforID của tướng được ghép (`effects.json`) → tướng riêng cần bảng hiệu ứng riêng.
+
+### D. Kỹ thuật / dọn dẹp
+
+- **[gỡ]** `academy.dev.player-level=200` (application.properties) — đặt 0 hoặc xoá trước khi phát hành.
+- **[gỡ]** `academy.classic.game-dir` mặc định trỏ `C:/Users/ADMIN/Downloads/game/assets` — chỉ dùng cục bộ.
+- Chạy `mvn clean test` cho nhánh `v2-classic` (chưa chạy cho các thay đổi backend: player-level, CampaignService) và thêm test cho chúng.
+- Bản quyền: tài nguyên gốc (ảnh, csb, Spine, runtime Spine) chỉ cục bộ — không commit, không phát hành; tướng là IP bên thứ ba → phải thay trước khi công khai.
+- Server chạy từ IntelliJ đọc file tĩnh trong `target/classes` → sau khi sửa `static/` cần build lại (hoặc chép sang) mới thấy.
+- Thêm gói bố cục mới: `python3 -I art-src/tools/csb_export.py <game>/assets src/main/resources/static/assets/hvbv-pack Ten.csb`.
+
+### E. Thứ tự đề xuất
+
+1. Tháp Vô Tận, Thần Khí.
+2. Mạo Hiểm (hầm ngục, boss thế giới), Tầm Bảo, Triệu Hồi Hệ.
+3. Guild, Bạn bè, Xếp hạng.
+4. Thay các phần **[tạm]** ở mục B bằng popup gốc.
+5. Trận đánh: buff/debuff, đạn bay, âm thanh.
+6. Các chức năng cần **[BE]** mới.
