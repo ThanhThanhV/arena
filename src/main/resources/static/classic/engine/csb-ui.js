@@ -227,6 +227,15 @@ function placeOverlay(ov, stage) {
     stage.style.transform = `translate(${(r.width - DESIGN_W * k) / 2}px, ${(r.height - DESIGN_H * k) / 2}px) scale(${k})`;
 }
 
+/** Bố cục gốc để Panel_action* trong suốt rồi chạy hiệu ứng hiện ra (Lua) — ở đây cho hiện dần. */
+function revealActions(root) {
+    root.querySelectorAll('[data-n^="Panel_action"]').forEach(e => {
+        if (e.style.opacity !== '0') return;
+        e.style.transition = 'opacity .18s ease-out';
+        requestAnimationFrame(() => { e.style.opacity = '1'; });
+    });
+}
+
 /**
  * Mở 1 màn gốc dạng popup.
  * @param {string} name  tên bố cục (vd 'UIMyHeroGift')
@@ -252,6 +261,7 @@ export async function openHvbvScreen(name, opts = {}) {
     const onResize = () => placeOverlay(ov, stage);
     window.addEventListener('resize', onResize);
     const ui = wrapUi(root);
+    revealActions(root);
     ui.overlay = ov;
     ui.close = () => {
         window.removeEventListener('resize', onResize);

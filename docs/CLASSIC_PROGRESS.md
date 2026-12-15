@@ -39,10 +39,26 @@ Cập nhật: 2026-12-15. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
   - Tướng và hiệu ứng tỉ lệ 0.3 như `Hero.lua`.
 - Đã test trên Chrome headless với báo cáo trận thật sinh từ `CombatEngineService` (5v5) + Spine/hiệu ứng thật của Gilgamesh và Kirito.
 
+### Đi ải (Ra Trận — UIHook)
+
+- Nút **Ra Trận** mở màn treo máy gốc: nền chạy ngang (map_down/up), đội hình đang lưu chạy + gặp quái + đánh (Spine gốc, hiệu ứng trúng đòn gốc).
+- Nhãn ải kế tiếp + lực chiến đề xuất; **Bắt đầu chiến** → `POST /api/campaign/battle/{n}` → trận đánh → UIWin/UILose; thắng mở ải sau, nút "Ải tiếp".
+- Thanh tích luỹ treo máy (thời gian / tối đa); chạm rương → **UIHookReward** (thu nhập/phút, đã tích luỹ, Nhận → `/api/afk/claim`).
+- **Đánh nhanh** → **UIFastFighting** (lượt còn lại, giá kim cương, `/api/afk/quick-battle`).
+
+### Anh Hùng (UIMyHeroBag → UIMyHero)
+
+- Danh sách tướng gốc (đầu tướng `HeroHead`, cấp, sao, hệ, dấu đang ra trận), lọc theo hệ.
+- Màn tướng gốc: ảnh `HeroDraw`, tên, sao, chuyển tướng ◀ ▶.
+  - **Dưỡng**: lực chiến, cấp/tối đa, bậc, HP/Công/Thủ/Tốc, 4 kỹ năng (icon gốc), **Lên cấp / Đột phá** (EXP + vàng / đá + vàng).
+  - **Trang bị**: 4 ô (kiếm, mũ, áo, giày) + 2 ô **Ấn Ký**; chạm ô → **UIMyHeroEquip** (đang mặc + danh sách, điểm, thuộc tính, Mặc/Tháo); **Mặc nhanh**.
+  - **Thiên phú**: 3 ô (khoá theo sao) → Lĩnh hội (**UIMyHeroGift**) / nâng cấp (**UIMyHeroSkillUp**); Tiệm kỹ năng.
+- Đã test trên server local thật: qua ải 1-1 nhận thưởng, lên cấp, mặc nhanh 4 trang bị, lĩnh hội thiên phú, mặc ấn ký.
+
 ## Chưa làm / tiếp theo
 
 1. Trận đánh: đạn bay (`OrbType`/`OrbEffect`), hiệu ứng cảnh (`u_SceneEffectId`), biểu tượng buff/debuff trên đầu tướng (`res/sbuff`), âm thanh.
-2. UIHook (màn treo máy) + chọn ải → `POST /api/campaign/battle/{n}`.
-3. Danh sách tướng / chi tiết tướng (UIMyHero) nối API thật.
+2. Bày trận gốc (UILine), Thức tỉnh / thăng sao, Bảo Khí, cường hoá trang bị (UITipsEquip).
+3. Bản đồ chương / danh sách ải, rương chương.
 4. Triệu hồi, cửa hàng, nhiệm vụ, thư, bạn bè… (các nút còn báo "chưa tái hiện").
 5. Popup chi tiết vật phẩm (UITipsItem).

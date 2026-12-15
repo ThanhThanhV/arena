@@ -7,8 +7,8 @@ import './engine/icon-pack.js';
 import { fmtCompact, refreshState, showToast, state } from './core/state.js';
 import { openHvbvSkillShop, renderHvbvBag } from './screens/bag.js';
 import { openHvbvRuneCompose } from './screens/sigil.js';
-import { playBattle } from './screens/battle.js';
-import { GameApi } from './core/api.js';
+import { closeHook, openHook } from './screens/hook.js';
+import { closeHeroBag, openHeroBag } from './screens/heroes.js';
 
 const msgEl = document.getElementById('clMsg');
 const bagModal = document.getElementById('inventoryModal');
@@ -46,40 +46,50 @@ const bagHooks = {
 
 async function openBag() {
     bagModal.style.display = 'block';
+    closeHook();
+    closeHeroBag();
     await refreshState();
     await renderHvbvBag(bagHooks);
     setActive('Button_btn_func8');
 }
 
-// ------------------------------------------------------------------ Ra Trận (UIHook → UIFight): trận treo máy của backend
-let battleOpen = false;
+// ------------------------------------------------------------------ Ra Trận (UIHook): treo máy + khiêu chiến ải
 async function openBattle() {
-    if (battleOpen) return;
-    battleOpen = true;
+    bagModal.style.display = 'none';
+    closeHeroBag();
     try {
-        const report = await GameApi.getIdleBattle();
-        await playBattle(report, {
-            host: document.getElementById('classicRoot'),
-            title: report.stageTitle,
-            playerName: state.data?.profile?.username || 'Bạn',
-            onClose: () => { battleOpen = false; },
-            onReplay: () => { battleOpen = false; openBattle(); },
-        });
+        await refreshState();
+        await openHook();
+        setActive('Button_btn_func9');
     } catch (e) {
-        battleOpen = false;
-        showToast('Không mở được trận đánh: ' + e.message, true);
+        showToast('Không mở được màn Ra Trận: ' + e.message, true);
+    }
+}
+
+// ------------------------------------------------------------------ Anh Hùng (UIMyHeroBag → UIMyHero)
+async function openHeroes() {
+    bagModal.style.display = 'none';
+    closeHook();
+    try {
+        await refreshState();
+        await openHeroBag();
+        setActive('Button_btn_func7');
+    } catch (e) {
+        showToast('Không mở được Anh Hùng: ' + e.message, true);
     }
 }
 
 function closeOverlays() {
     bagModal.style.display = 'none';
+    closeHook();
+    closeHeroBag();
     setActive('Button_btn_func6');
 }
 
 // ------------------------------------------------------------------ chức năng theo TAB_OpenShow
 const ACTIONS = {
     Button_btn_func6: () => closeOverlays(),                       // Thành Chính
-    Button_btn_func7: () => { location.href = '/classic/spine.html'; }, // Anh Hùng (tạm: xem tướng gốc)
+    Button_btn_func7: () => openHeroes(),                          // Anh Hùng
     Button_btn_func8: () => openBag(),                             // Túi
     Button_btn_func9: () => openBattle(),                          // Ra Trận
     Button_equip: () => openHvbvRuneCompose(),                      // Đúc (tạm: Hợp Thành Ấn Ký)
@@ -87,7 +97,7 @@ const ACTIONS = {
 
 function setActive(btnName) {
     if (!hudUi) return;
-    ['Button_btn_func6', 'Button_btn_func7', 'Button_btn_func8', 'Button_btn_func10', 'Button_btn_func11', 'Button_btn_func12']
+    ['Button_btn_func6', 'Button_btn_func7', 'Button_btn_func8', 'Button_btn_func9', 'Button_btn_func10', 'Button_btn_func11', 'Button_btn_func12']
         .forEach(n => { const b = hudUi.el(n); if (b) b.style.filter = n === btnName ? 'brightness(1.25)' : ''; });
 }
 

@@ -89,3 +89,11 @@
 - `art-src/tools/hvbv_classic_effects.py` → `hvbv-pack/classic/effects.json` (local, gitignore): TAB_EffectPerfor của 95 tướng (khởi phát, trúng đòn, di chuyển, màn tối, cắt cảnh).
 - `screens/battle.js`: hiệu ứng Spine `res/seffect`, nhịp trúng đòn theo sự kiện faqi/chufa/qishou (chia sát thương nhiều nhịp), di chuyển WhetherMove + SkillOffset, màn tối + cắt cảnh tuyệt kỹ, rung màn hình shakestart_N, tỉ lệ 0.3 như Hero.lua.
 - Kiểm tra: ESLint/esbuild sạch; Chrome headless với Spine + hiệu ứng thật Gilgamesh/Kirito.
+
+## 2026-12-15 — [claude] v2-classic: đi ải, Anh Hùng, trang bị, thiên phú, ấn ký
+- `engine/spine-stage.js`: tách sân khấu Spine dùng chung (trận đánh + treo máy).
+- `screens/hook.js`: UIHook (nền chạy, đội hình đánh quái), khiêu chiến ải thật, UIHookReward, UIFastFighting.
+- `screens/heroes.js`: UIMyHeroBag + UIMyHero (Dưỡng / Trang bị + Ấn Ký / Thiên phú), UIMyHeroEquip, mặc nhanh.
+- `engine/csb-ui.js`: popup gốc có Panel_action trong suốt → hiện dần.
+- Bố cục xuất thêm (local): UIMyHeroBag, UIMyHeroEquip, UIHookReward, UIFastFighting, UILine, ItemHero, UITipsEquip, UIReward.
+- Kiểm tra: ESLint/esbuild sạch; thao tác thật trên server local của người dùng (qua ải 1-1, lên cấp, mặc trang bị, lĩnh hội thiên phú, mặc ấn ký), không lỗi JS.
