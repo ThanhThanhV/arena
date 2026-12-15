@@ -78,16 +78,16 @@ public class WelfareService {
             new VipTierSpec(0, 0L, 0.0, 0, 0L, 0L, 0, null, "Mặc định"),
             new VipTierSpec(1, 100L, 0.10, 0, 5_000L, 200L, 1, null, "🪙 5.000 • 💎 200 • 🎫 1"),
             new VipTierSpec(2, 300L, 0.20, 1, 8_000L, 350L, 2, null, "🪙 8.000 • 💎 350 • 🎫 2"),
-            new VipTierSpec(3, 600L, 0.30, 1, 12_000L, 500L, 2, InventoryItemCode.GEAR_CHEST_BLUE, "🪙 12.000 • 💎 500 • 🎫 2 • 🎁 Rương TB"),
+            new VipTierSpec(3, 600L, 0.30, 1, 12_000L, 500L, 2, InventoryItemCode.GEAR_CHEST_BLUE, "🪙 12.000 • 💎 500 • 🎫 2 • 🧰 Rương TB"),
             new VipTierSpec(4, 1_000L, 0.40, 2, 18_000L, 700L, 3, InventoryItemCode.SHARD_SELECTOR_25, "🪙 18.000 • 💎 700 • 🎫 3 • 📦 25 Mảnh"),
-            new VipTierSpec(5, 1_600L, 0.50, 2, 25_000L, 1_000L, 4, InventoryItemCode.GEAR_CHEST_BLUE, "🪙 25.000 • 💎 1.000 • 🎫 4 • 🎁 Rương TB"),
+            new VipTierSpec(5, 1_600L, 0.50, 2, 25_000L, 1_000L, 4, InventoryItemCode.GEAR_CHEST_BLUE, "🪙 25.000 • 💎 1.000 • 🎫 4 • 🧰 Rương TB"),
             new VipTierSpec(6, 2_500L, 0.60, 3, 40_000L, 1_500L, 6, InventoryItemCode.SHARD_SELECTOR_25, "🪙 40.000 • 💎 1.500 • 🎫 6 • 📦 25 Mảnh")
     );
 
     private static final List<DayRewardSpec> NEWBIE_DAYS = List.of(
             new DayRewardSpec(1, "Ngày 1: Khởi Hành", 5_000L, 3_000L, 50L, 200L, 2, 40L, null, "🪙 5.000 • 💎 200 • 🎫 2 • +40 VIP"),
             new DayRewardSpec(2, "Ngày 2: Chiêu Mộ", 7_000L, 4_000L, 80L, 300L, 3, 50L, null, "🪙 7.000 • 💎 300 • 🎫 3 • +50 VIP"),
-            new DayRewardSpec(3, "Ngày 3: Trang Bị", 9_000L, 5_000L, 100L, 300L, 2, 60L, InventoryItemCode.GEAR_CHEST_BLUE, "💎 300 • 🎫 2 • 🎁 Rương TB • +60 VIP"),
+            new DayRewardSpec(3, "Ngày 3: Trang Bị", 9_000L, 5_000L, 100L, 300L, 2, 60L, InventoryItemCode.GEAR_CHEST_BLUE, "💎 300 • 🎫 2 • 🧰 Rương TB • +60 VIP"),
             new DayRewardSpec(4, "Ngày 4: Bứt Phá", 12_000L, 6_000L, 180L, 400L, 2, 70L, null, "🪙 12.000 • 🔮 180 • 💎 400 • +70 VIP"),
             new DayRewardSpec(5, "Ngày 5: Anh Hùng", 15_000L, 7_000L, 150L, 500L, 3, 80L, InventoryItemCode.SHARD_SELECTOR_25, "💎 500 • 🎫 3 • 📦 25 Mảnh • +80 VIP"),
             new DayRewardSpec(6, "Ngày 6: Tinh Anh", 18_000L, 9_000L, 220L, 600L, 4, 100L, null, "🪙 18.000 • 💎 600 • 🎫 4 • +100 VIP"),

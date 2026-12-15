@@ -51,9 +51,9 @@ public class PlayerExtrasService {
     private static final List<OnlineTier> ONLINE_TIERS = List.of(
             new OnlineTier(5, "🪙 20K Vàng", (p, s) -> p.setGold(p.getGold() + 20_000L)),
             new OnlineTier(15, "💎 50 Kim Cương", (p, s) -> p.setGems(p.getGems() + 50L)),
-            new OnlineTier(30, "🎫 2 Vé Tầm Bảo", (p, s) -> p.setTreasureNormalTickets(p.getTreasureNormalTickets() + 2)),
-            new OnlineTier(60, "💠 1 Bảo Thạch Ma Lực", (p, s) -> p.setMagicCrystals(p.getMagicCrystals() + 1)),
-            new OnlineTier(120, "💎 100 KC + 🎟️ 1 Vé Chiêu Mộ", (p, s) -> {
+            new OnlineTier(30, "🧧 2 Vé Tầm Bảo", (p, s) -> p.setTreasureNormalTickets(p.getTreasureNormalTickets() + 2)),
+            new OnlineTier(60, "🔹 1 Bảo Thạch Ma Lực", (p, s) -> p.setMagicCrystals(p.getMagicCrystals() + 1)),
+            new OnlineTier(120, "💎 100 KC + 🎫 1 Vé Chiêu Mộ", (p, s) -> {
                 p.setGems(p.getGems() + 100L);
                 p.setSummonTickets(p.getSummonTickets() + 1);
             })
@@ -70,11 +70,11 @@ public class PlayerExtrasService {
     private static final List<MainQuest> MAIN_QUESTS = List.of(
             new MainQuest("Bước chân đầu tiên", "Vượt ải 1-1", Kind.STAGE, 1, "🪙 10K Vàng", (p, s) -> p.setGold(p.getGold() + 10_000L)),
             new MainQuest("Rèn luyện", "Nâng 1 tướng lên Lv.10", Kind.HERO_LEVEL, 10, "📘 10K EXP", (p, s) -> p.setHeroExp(p.getHeroExp() + 10_000L)),
-            new MainQuest("Chiêu mộ đồng đội", "Sở hữu 6 tướng", Kind.HERO_COUNT, 6, "🎟️ 2 Vé Chiêu Mộ", (p, s) -> p.setSummonTickets(p.getSummonTickets() + 2)),
+            new MainQuest("Chiêu mộ đồng đội", "Sở hữu 6 tướng", Kind.HERO_COUNT, 6, "🎫 2 Vé Chiêu Mộ", (p, s) -> p.setSummonTickets(p.getSummonTickets() + 2)),
             new MainQuest("Tiến vào học viện", "Vượt ải 1-3", Kind.STAGE, 3, "💎 100 Kim Cương", (p, s) -> p.setGems(p.getGems() + 100L)),
             new MainQuest("Hạ gục thủ lĩnh", "Vượt ải 1-5 (Boss)", Kind.STAGE, 5, "🔮 150 Đá Tiến Bậc", (p, s) -> p.setBreakthroughStones(p.getBreakthroughStones() + 150L)),
-            new MainQuest("Học viên chăm chỉ", "Nâng 1 tướng lên Lv.30", Kind.HERO_LEVEL, 30, "🎫 3 Vé Tầm Bảo", (p, s) -> p.setTreasureNormalTickets(p.getTreasureNormalTickets() + 3)),
-            new MainQuest("Đội hình hoàn chỉnh", "Sở hữu 10 tướng", Kind.HERO_COUNT, 10, "💠 2 Bảo Thạch Ma Lực", (p, s) -> p.setMagicCrystals(p.getMagicCrystals() + 2)),
+            new MainQuest("Học viên chăm chỉ", "Nâng 1 tướng lên Lv.30", Kind.HERO_LEVEL, 30, "🧧 3 Vé Tầm Bảo", (p, s) -> p.setTreasureNormalTickets(p.getTreasureNormalTickets() + 3)),
+            new MainQuest("Đội hình hoàn chỉnh", "Sở hữu 10 tướng", Kind.HERO_COUNT, 10, "🔹 2 Bảo Thạch Ma Lực", (p, s) -> p.setMagicCrystals(p.getMagicCrystals() + 2)),
             new MainQuest("Chương mới", "Vượt ải 2-5 (Boss)", Kind.STAGE, 10, "💎 200 Kim Cương", (p, s) -> p.setGems(p.getGems() + 200L)),
             new MainQuest("Thức tỉnh sức mạnh", "Có 1 tướng đạt 6★", Kind.HERO_STARS, 6, "🌀 2 Lệnh Xuyên Không", (p, s) -> p.setTransmuteOrders(p.getTransmuteOrders() + 2)),
             new MainQuest("Bá Vương Học Viện", "Vượt toàn bộ 15 ải", Kind.STAGE, 15, "💎 500 KC + 🃏 100 Thẻ Anh Hùng", (p, s) -> {
@@ -90,12 +90,12 @@ public class PlayerExtrasService {
 
     private static final List<Mail> MAILS = List.of(
             new Mail("WELCOME", "Chào mừng tân học viên!", "Chào mừng bạn đến với Học Viện. Đây là quà nhập học, chúc bạn sớm trở thành Bá Vương!",
-                    "💎 500 KC • 🎟️ 5 Vé Chiêu Mộ", (p, s) -> {
+                    "💎 500 KC • 🎫 5 Vé Chiêu Mộ", (p, s) -> {
                         p.setGems(p.getGems() + 500L);
                         p.setSummonTickets(p.getSummonTickets() + 5);
                     }),
             new Mail("NEW_FEATURES", "Ra mắt Tầm Bảo, Triệu Hồi Hệ & Lịch Luyện", "Ba tính năng mới đã mở ở Thành Chính và Ra Trận. Nhận ngay quà khởi động!",
-                    "🎫 3 Vé Tầm Bảo Cao Cấp • 💠 3 Bảo Thạch • 🌀 2 Lệnh Xuyên Không", (p, s) -> {
+                    "🎏 3 Vé Tầm Bảo Cao Cấp • 🔹 3 Bảo Thạch • 🌀 2 Lệnh Xuyên Không", (p, s) -> {
                         p.setTreasurePremiumTickets(p.getTreasurePremiumTickets() + 3);
                         p.setMagicCrystals(p.getMagicCrystals() + 3);
                         p.setTransmuteOrders(p.getTransmuteOrders() + 2);

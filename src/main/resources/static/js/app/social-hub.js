@@ -88,10 +88,10 @@ function renderFriends() {
             </div>
             <div class="hv-fr-giftbtns">
                 <button type="button" class="hv-upg-btn blue" id="frGiftAll" ${f.friends.some(x => !x.giftSentToday) ? '' : 'disabled'}>🎁 Tặng tất cả</button>
-                <button type="button" class="hv-upg-btn yellow" id="frClaim" ${f.giftsWaiting > 0 ? '' : 'disabled'}>💝 Nhận quà (${f.giftsWaiting})</button>
+                <button type="button" class="hv-upg-btn yellow" id="frClaim" ${f.giftsWaiting > 0 ? '' : 'disabled'}>🎁 Nhận quà (${f.giftsWaiting})</button>
             </div>
             <div class="hv-fr-list">${f.friends.length ? f.friends.map(p => playerRow(p, `
-                ${p.giftWaiting ? '<span class="hv-fr-heart" title="Bạn này đã tặng quà cho bạn">💝</span>' : ''}
+                ${p.giftWaiting ? '<span class="hv-fr-heart" title="Bạn này đã tặng quà cho bạn">💌</span>' : ''}
                 <button type="button" class="hv-fr-btn gift" data-gift="${p.playerId}" ${p.giftSentToday ? 'disabled' : ''}>${p.giftSentToday ? 'Đã tặng' : '🎁 Tặng'}</button>`)).join('')
                 : '<div class="hv-fr-empty">Chưa có bạn bè. Qua tab "Tìm bạn" để kết bạn với người chơi khác trên server.</div>'}</div>
             <div class="hv-fr-tip">Điểm Tình Bạn dùng cho banner <b>Triệu hồi Tình bạn</b>.</div>`;

@@ -91,13 +91,17 @@ for k, fn in {'ART_SUN_BLADE': 'magic/60001.png', 'ART_CHRONO_ORB': 'magic/60004
 
 # --- duel monsters -> original duel cards ---
 DUEL = {'RA_PHOENIX': 1730701, 'DARK_MAGICIAN': 1730301, 'WINGED_KURIBOH': 1730501, 'BLUE_EYES_DRAGON': 1730101,
-        'OBELISK_TITAN': 1730201, 'SLIFER_SKY': 1730601, 'RED_EYES_DRAGON': 1710101}
+        'OBELISK_TITAN': 1730201, 'SLIFER_SKY': 1730601, 'RED_EYES_DRAGON': 1710101,
+        'STARDUST_DRAGON': 1720101}  # gốc không có Stardust → Cyber End Dragon
 for k, iid in DUEL.items():
     put(f'duel:{k}', item_icon(iid))
 
 # --- currencies / resources shown as emoji in the UI ---
-CURRENCY = {'GOLD': 8001, 'GEMS': 8002, 'TICKET': 1002, 'SOUL': 8040, 'TALENT_ESSENCE': 1057, 'HERO_CARD': 8020,
-            'SHARD': 3621, 'MAGIC_CRYSTAL': 1008, 'STONES': 1001, 'EXP': 8005, 'GUILD_COIN': 8007, 'PVP_COIN': 8009, 'WARP': 1009}
+CURRENCY = {'GOLD': 8001, 'GEMS': 8002, 'TICKET': 1003, 'SOUL': 8040, 'TALENT_ESSENCE': 1057, 'HERO_CARD': 8020,
+            'SHARD': 3621, 'MAGIC_CRYSTAL': 1008, 'STONES': 1001, 'EXP': 8005, 'GUILD_COIN': 8007, 'PVP_COIN': 8009, 'WARP': 1009,
+            # Vé Chiêu Mộ = Vé Triệu Hồi Cao cấp (1003); vé thường, Tầm Bảo, Tình Bạn, Điểm Triệu Hồi, Mảnh Ấn Ký, EXP VIP
+            'NORMAL_TICKET': 1002, 'TREASURE_TICKET': 1004, 'TREASURE_TICKET_PREMIUM': 1005, 'FRIENDSHIP': 8027,
+            'SUMMON_POINT': 8006, 'SIGIL_SHARD': 8028, 'VIP_EXP': 8038}
 for k, iid in CURRENCY.items():
     put(f'cur:{k}', item_icon(iid))
 

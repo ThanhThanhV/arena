@@ -16,13 +16,13 @@ let battleRenderer = null;
 // Epic 11 / BL-51 — 3 banner Triệu Hồi theo bản gốc (Thường / Cao cấp / Tình bạn) + điểm triệu hồi 1000.
 const SUMMON_BANNER_META = {
     NORMAL: {
-        icon: '🎫', rates: '5★ 0,4% • 4★ 1,5% • 3★ 98,1%',
+        icon: '🎟️', rates: '5★ 0,4% • 4★ 1,5% • 3★ 98,1%',
         currency: (i) => i.normalTickets, currencyName: 'Vé Triệu Hồi Thường',
         cost1: (i) => (i.freeNormalAvailable ? 'Miễn phí' : '1'), cost10: () => '10',
         free: (i) => i.freeNormalAvailable
     },
     PREMIUM: {
-        icon: '🎟️', rates: '5★ 10% • 4★ 13% • 3★ 77%',
+        icon: '🎫', rates: '5★ 10% • 4★ 13% • 3★ 77%',
         currency: (i) => i.premiumTickets, currencyName: 'Vé Chiêu Mộ',
         cost1: (i) => (i.freePremiumAvailable ? 'Miễn phí' : (i.premiumTickets >= 1 ? '1' : `${fmtNum(i.premiumGemCostSingle)} 💎`)),
         cost10: (i) => (i.premiumTickets >= 10 ? '10' : `${fmtNum(i.premiumGemCostTen)} 💎`),

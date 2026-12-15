@@ -152,7 +152,7 @@ function renderWelfareModal() {
             <div class="filter-chips" style="margin-bottom:10px;">
                 ${(w.sampleGiftcodes || []).map(c => {
                     const used = redeemedSet.has(c);
-                    return `<button class="chip btn-sample-code" data-code="${escapeHtml(c)}" ${used ? 'disabled' : ''}>${used ? '✅ ' : '🎟️ '}${escapeHtml(c)}</button>`;
+                    return `<button class="chip btn-sample-code" data-code="${escapeHtml(c)}" ${used ? 'disabled' : ''}>${used ? '✅ ' : '🏷️ '}${escapeHtml(c)}</button>`;
                 }).join('')}
             </div>
             <div style="font-size:11px;color:#94a3b8;">Đã đổi: ${w.redeemedCodes?.length ? w.redeemedCodes.map(escapeHtml).join(', ') : 'Chưa có'}</div>

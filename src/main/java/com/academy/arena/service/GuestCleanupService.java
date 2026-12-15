@@ -26,6 +26,7 @@ import com.academy.arena.repository.SigilRepository;
 import com.academy.arena.repository.TalentItemRepository;
 import com.academy.arena.repository.UserAccountRepository;
 import com.academy.arena.repository.WelfareStateRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -204,11 +205,18 @@ public class GuestCleanupService {
     }
 
     /**
-     * Quét định kỳ các hồ sơ Guest quá 24 giờ không hoạt động (dựa trên lastActiveAt).
+     * Guest không hoạt động quá khoảng này mới bị dọn. Mặc định 24 giờ (test dùng giá trị này);
+     * application.properties đặt bằng thời hạn phiên (30 ngày) để Khách còn phiên hợp lệ không bị xóa dữ liệu.
+     */
+    @Value("${academy.guest.stale-after:24h}")
+    private Duration staleAfter = Duration.ofHours(24);
+
+    /**
+     * Quét định kỳ các hồ sơ Guest quá {@code academy.guest.stale-after} không hoạt động (dựa trên lastActiveAt).
      */
     @Scheduled(fixedDelayString = "${academy.guest.cleanup-interval-ms:3600000}")
     public int purgeStaleOrphanGuests() {
-        Instant cutoff = Instant.now().minus(Duration.ofHours(24));
+        Instant cutoff = Instant.now().minus(staleAfter);
         List<PlayerProfile> stale = playerRepo.findStaleGuestProfiles(cutoff);
         int purged = 0;
         for (PlayerProfile p : stale) {

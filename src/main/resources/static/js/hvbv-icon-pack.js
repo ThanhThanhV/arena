@@ -71,6 +71,14 @@ const EMOJI_MAP = {
     '🏅': ['cur:GUILD_COIN', 'Xu Bang', true],
     '🏆': ['cur:PVP_COIN', 'Xu Đấu Trường', true],
     '🌀': ['cur:WARP', 'Lệnh Xuyên Không', true],
+    '🎟': ['cur:NORMAL_TICKET', 'Vé Triệu Hồi Thường', false],
+    '🧧': ['cur:TREASURE_TICKET', 'Vé Tầm Bảo', false],
+    '🎏': ['cur:TREASURE_TICKET_PREMIUM', 'Vé Tầm Bảo Cao Cấp', false],
+    '💗': ['cur:FRIENDSHIP', 'Điểm Tình Bạn', false],
+    '💝': ['cur:SUMMON_POINT', 'Điểm Triệu Hồi', false],
+    '✴': ['cur:SIGIL_SHARD', 'Mảnh Ấn Ký', true],
+    '🧰': ['item:GEAR_CHEST', 'Rương Trang Bị', false],
+    '📦': ['item:SHARD', 'Rương Chọn Mảnh Tướng', true],
 };
 const EMOJI_RE = new RegExp(`(${Object.keys(EMOJI_MAP).join('|')})\\uFE0F?`, 'gu');
 const EMOJI_TEST = new RegExp(Object.keys(EMOJI_MAP).join('|'), 'u');

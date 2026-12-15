@@ -73,7 +73,7 @@ public class QuestService {
             new QuestSpec("W_ARENA_WIN", "WEEKLY", "Cao Thủ Đấu Trường", "Thắng 5 trận Đấu Trường trong tuần", 5,
                     9_000L, 4_000L, 100L, 220L, 2, 70L, null, "💎 220 • 🎫 2 • +70 VIP"),
             new QuestSpec("W_BOSS", "WEEKLY", "Thợ Săn Quái Thú", "Đánh Boss Thế Giới hoặc Boss Bang 3 lần", 3,
-                    10_000L, 5_000L, 150L, 250L, 0, 75L, InventoryItemCode.GEAR_CHEST_BLUE, "💎 250 • 🎁 Rương TB • +75 VIP"),
+                    10_000L, 5_000L, 150L, 250L, 0, 75L, InventoryItemCode.GEAR_CHEST_BLUE, "💎 250 • 🧰 Rương TB • +75 VIP"),
             new QuestSpec("W_SHOP", "WEEKLY", "Thương Nhân Học Viện", "Mua 3 món đồ tại các Cửa Hàng trong tuần", 3,
                     12_000L, 0L, 120L, 200L, 2, 65L, null, "🪙 12.000 • 💎 200 • 🎫 2 • +65 VIP"),
 
@@ -83,7 +83,7 @@ public class QuestService {
             new QuestSpec("A_STAGE_15", "ACHIEVEMENT", "Chinh Phục Học Viện", "Hoàn thành toàn bộ 15 ải Chiến dịch", 15,
                     20_000L, 10_000L, 250L, 600L, 5, 200L, InventoryItemCode.SHARD_SELECTOR_25, "💎 600 • 🎫 5 • 📦 25 Mảnh • +200 VIP"),
             new QuestSpec("A_TOWER_10", "ACHIEVEMENT", "Thợ Leo Tháp", "Đạt Tầng 10 Tháp Thử Thách Vô Cực", 10,
-                    8_000L, 4_000L, 120L, 300L, 2, 100L, InventoryItemCode.GEAR_CHEST_BLUE, "💎 300 • 🎫 2 • 🎁 Rương TB • +100 VIP"),
+                    8_000L, 4_000L, 120L, 300L, 2, 100L, InventoryItemCode.GEAR_CHEST_BLUE, "💎 300 • 🎫 2 • 🧰 Rương TB • +100 VIP"),
             new QuestSpec("A_HEROES_8", "ACHIEVEMENT", "Sưu Tập Anh Hùng", "Sở hữu từ 8 anh hùng khác nhau trở lên", 8,
                     8_000L, 5_000L, 100L, 300L, 3, 100L, null, "💎 300 • 🎫 3 • +100 VIP"),
             new QuestSpec("A_SUMMON_30", "ACHIEVEMENT", "Triệu Hồi Sư Đại Tài", "Thực hiện tổng cộng 30 lượt Chiêu Mộ", 30,

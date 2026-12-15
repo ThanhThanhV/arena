@@ -1,3 +1,20 @@
+## 2026-12-15 — Claude — Classic: bắt đầu tái hiện client gốc HVBV (giai đoạn 1)
+- Kế hoạch & kiến trúc: `docs/CLASSIC_REMAKE_PLAN.md` (chỉ dùng cục bộ, tài nguyên gốc không vào repo).
+- `config/ClassicClientConfig`: map `/classic-game/**` → `academy.classic.game-dir` (env `ACADEMY_CLASSIC_GAME_DIR`, `run-local.ps1` đặt sẵn; trống = tắt).
+- Trình xem Spine tướng gốc `/classic/index.html` (`static/classic/`), runtime spine-webgl 3.5.51 ở `hvbv-pack/vendor/` (gitignore), dữ liệu `hvbv-pack/classic/heroes.json` từ `art-src/tools/hvbv_classic_data.py` (95/97 tướng có Spine). Đã chụp thử bằng Chrome headless: Gilgamesh 15 động tác, hiển thị đúng khi tắt alpha nhân sẵn.
+- Cần khởi động lại server (có Java mới).
+
+## 2026-12-15 — Claude — Ghép icon gốc HVBV cho toàn bộ tài nguyên / vật phẩm còn thiếu
+- Gói icon cục bộ (385 icon): Vé Chiêu Mộ đổi sang Vé Triệu Hồi Cao cấp (1003); thêm Vé Triệu Hồi Thường 1002, Vé Tầm Bảo 1004 / Cao Cấp 1005, Điểm Tình Bạn 8027, Điểm Triệu Hồi 8006, Mảnh Ấn Ký 8028, EXP VIP 8038; thẻ Duel `STARDUST_DRAGON` (gốc không có → Cyber End Dragon 1720101).
+- Chuẩn hóa emoji ↔ tài nguyên (1 emoji = 1 loại) để gói tự thay ảnh gốc: 🎫 Vé Chiêu Mộ, 🎟️ Vé Triệu Hồi Thường, 🧧/🎏 Vé Tầm Bảo thường/cao cấp, 🔹 Bảo Thạch Ma Lực (trước lẫn với 💠 Tinh Hoa), 💗 Điểm Tình Bạn, 💝 Điểm Triệu Hồi, ✴️ Mảnh Ấn Ký (cạnh số), 🧰 Rương Trang Bị, 📦 Rương Chọn Mảnh (cạnh số). Sửa nhãn ở `BattlePassService` (đảo 🎫/🎟️), `PlayerExtrasService`, `BountyService`, `TreasureHuntService`, `QuestService`, `WelfareService`, `PveModeService`; JS `battle.js` (icon vé 2 banner bị đảo), `treasure.js` (vé Tầm Bảo + ô vòng quay là vật phẩm dùng `renderItemIcon`), `social-hub.js` (💝 nút quà → 🎁/💌), `account.js` + `index.html` (Giftcode 🎟️ → 🏷️).
+- Đã kiểm tra: esbuild + ESLint sạch; xem trước ảnh 10 icon tiền tệ mới. Chưa xem trong game (server đang tắt) — cần khởi động lại vì có đổi Java.
+
+## 2026-12-15 — Claude — Rà soát v1.0 + BUG-30 (Khách mất dữ liệu khi khởi động lại server)
+- Đồng bộ bản cục bộ với `origin/v1.0` (`b0463e4`, trước đó chậm 115 commit; fast-forward, không có thay đổi cục bộ). CI run #251 tại `b0463e4` PASS.
+- BUG-30: `GuestSessionCleanupListener` xóa hồ sơ Khách khi phiên hủy; Tomcat (session không persistent) hủy mọi phiên khi tắt server → mất dữ liệu Khách mỗi lần restart, sau 30 phút không thao tác, hoặc đóng trình duyệt. Sửa: `server.servlet.session.persistent=true`, `timeout=30d`, `cookie.max-age=30d`, `academy.guest.stale-after=30d` (mới trong `GuestCleanupService`, mặc định code 24h cho test).
+- Rà soát: ESLint + esbuild toàn bộ JS sạch; import `?v=` nhất quán (52 module); mọi `findByIdForUpdate` đều nằm trong transaction; không còn `LocalDate.now()` lệch múi giờ. Cập nhật trạng thái `bugs.md` (các mục "pending" → CI PASS tại `b0463e4`), `BACKLOG.md` (19 tướng; Kaos mẫu chưa có ảnh).
+- Chưa làm: chưa chạy CI cho BUG-30 (chưa push); chưa test E2E tắt/bật server thật.
+
 ## 2026-12-15 — GPT — Serialize social and economy mutations
 - BUG-09: tìm thấy nguy cơ race condition khi nhiều request cùng nhận quà, kết bạn, triệu hồi, quay Tầm Bảo, nhận mốc hoặc mua/làm mới Shop.
 - Sửa bằng pessimistic write lock trên PlayerProfile qua `findByIdForUpdate` trước các thao tác mutation. Kết bạn/accept/decline/remove khóa hai profile theo thứ tự ID; claimGifts khóa profile người nhận; sendGift khóa profile người gửi. Summon, redeem points, Treasure spin/refresh/claim milestone và Shop get/reset/buy/refresh cũng khóa profile.

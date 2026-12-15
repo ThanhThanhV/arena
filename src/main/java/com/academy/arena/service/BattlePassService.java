@@ -53,8 +53,8 @@ public class BattlePassService {
             Kind.HERO_EXP, new String[]{"📘", "EXP Tướng"},
             Kind.STONES, new String[]{"🔮", "Đá Đột Phá"},
             Kind.GEMS, new String[]{"💎", "Kim Cương"},
-            Kind.PREMIUM_TICKET, new String[]{"🎟️", "Vé Chiêu Mộ"},
-            Kind.NORMAL_TICKET, new String[]{"🎫", "Vé Triệu Hồi Thường"},
+            Kind.PREMIUM_TICKET, new String[]{"🎫", "Vé Chiêu Mộ"},
+            Kind.NORMAL_TICKET, new String[]{"🎟️", "Vé Triệu Hồi Thường"},
             Kind.FRIEND_POINTS, new String[]{"💗", "Điểm Tình Bạn"}
     );
 

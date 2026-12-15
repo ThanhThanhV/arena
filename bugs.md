@@ -220,7 +220,7 @@ Stale friend entries, orphaned social rows and potentially claimable friendship 
 
 Added `deleteByPlayerIdOrFriendId(playerId, playerId)` to the Guest purge sequence and an integration assertion covering both directions while preserving the other player's profile.
 
-**Status:** Fixed in commit recorded in the latest AI work log; CI verification pending.
+**Status:** Fixed. CI PASS tại `b0463e4` (run #251, toàn bộ test suite).
 
 
 ### BUG-09 — Race condition ở quà bạn bè và các luồng kinh tế
@@ -236,7 +236,7 @@ Các thao tác thay đổi số dư và trạng thái quà đọc hồ sơ ngư�
 
 Dùng `PlayerProfileRepository.findByIdForUpdate()` để khóa hồ sơ người chơi trong transaction trước khi đọc/kiểm tra/cập nhật. Các thao tác kết bạn khóa hai hồ sơ theo thứ tự ID tăng dần để giảm deadlock; claim quà khóa hồ sơ người nhận để tuần tự hóa số lượt nhận và điểm tình bạn.
 
-**Status:** Đã áp dụng trong `SocialService`, `SummonService`, `TreasureHuntService`, `ShopService`. CI cho các commit social đã PASS; CI cho các thay đổi kinh tế đang chạy.
+**Status:** Đã áp dụng trong `SocialService`, `SummonService`, `TreasureHuntService`, `ShopService`. CI PASS tại `b0463e4` (run #251).
 
 **Remaining:** Cần bổ sung test tải đồng thời để xác minh hành vi dưới nhiều request thực tế; khóa hồ sơ chưa thay thế ràng buộc unique/index ở mọi bảng chi tiết.
 
@@ -284,7 +284,7 @@ SummonService.grantHero() là entry point cấp bản thể tướng dùng chung
 - Thêm @Version cho HeroInstance, HeroShardStash, DuelDiskProfile để phát hiện ghi đè khi có đường cập nhật không dùng cùng player lock.
 - Thêm test bug11SharedHeroGrantEntryPointCannotBypassFiveHundredSlotLimit: tạo 500 tướng, gọi trực tiếp helper và xác nhận bị từ chối, số lượng vẫn là 500.
 
-**Status:** Code và test đã cập nhật trên v1.0. CI đang chạy; lần CI trước bắt lỗi thiếu import trong test, đã bổ sung import ở commit 9e0ec06f. Chờ kết quả workflow mới.
+**Status:** Code và test đã cập nhật trên v1.0. Lần CI trước bắt lỗi thiếu import trong test, đã bổ sung ở commit 9e0ec06f. CI PASS tại `b0463e4` (run #251).
 
 **Remaining:** Chưa chạy concurrent load test; cần tiếp tục kiểm tra mọi luồng tạo tướng và xác nhận việc migrate cột version trên môi trường triển khai.
 
@@ -358,7 +358,7 @@ Player row locks serialize requests from one player, but they do not serialize u
 
 **Fix:** Removed the process-local map. `ChatService.send()` now locks the sender's `PlayerProfile` row and reads the latest persisted chat message for cooldown and duplicate-content checks. Added an index on `(sender_id, id)` for this lookup.
 
-**Status:** Fixed in commits `9e755afa`, `0bf327c9`, and `a83196a4`. Test execution pending.
+**Status:** Fixed in commits `9e755afa`, `0bf327c9`, and `a83196a4`. CI PASS tại `b0463e4` (run #251).
 
 ### BUG-19 — Chat retention depended on message volume
 
@@ -367,7 +367,7 @@ Player row locks serialize requests from one player, but they do not serialize u
 
 **Fix:** Added scheduled cleanup using configurable `academy.chat.cleanup-interval-ms` and `academy.chat.cleanup-initial-delay-ms`. The delete operation is idempotent and safe to run on more than one instance.
 
-**Status:** Fixed in commit `9e755afa`. Test execution pending.
+**Status:** Fixed in commit `9e755afa`. CI PASS tại `b0463e4` (run #251).
 
 ### BUG-20 — Chat polling skipped messages when backlog exceeded 50
 
@@ -376,7 +376,7 @@ Player row locks serialize requests from one player, but they do not serialize u
 
 **Fix:** Incremental repository queries now select the oldest 50 IDs greater than the cursor in ascending order. The service preserves that order, allowing the next poll to drain the next page. Added an integration test that inserts 55 messages and verifies the 50 + 5 paging sequence.
 
-**Status:** Fixed in commits `0bf327c9`, `cef54e89`, and `bc31b682`. Test execution pending.
+**Status:** Fixed in commits `0bf327c9`, `cef54e89`, and `bc31b682`. CI PASS tại `b0463e4` (run #251).
 
 ### BUG-24 — WelfareState writes were not serialized for every entry point
 
@@ -385,7 +385,7 @@ Player row locks serialize requests from one player, but they do not serialize u
 
 **Fix:** `getOrCreateState()` now acquires `PlayerProfileRepository.findByIdForUpdate()` before reading or creating WelfareState. All public callers are transactional, so creation and VIP EXP mutations are serialized across application instances. Removed the exception-recovery INSERT path.
 
-**Status:** Fixed in commit `8a963fcb`. Test execution pending.
+**Status:** Fixed in commit `8a963fcb`. CI PASS tại `b0463e4` (run #251).
 
 ### BUG-01 follow-up — stale candidates are revalidated after locking
 
@@ -409,7 +409,7 @@ Player row locks serialize requests from one player, but they do not serialize u
 
 - Welfare serialization (BUG-24): CI PASS at commit `8a963fcb`.
 - Chat cooldown, retention and chronological incremental paging (BUG-18/19/20): CI PASS at commit `aa510d34` (89 tests, 0 failures, 0 errors).
-- Guest cleanup activity recheck and Guild row locking (BUG-01/16): CI run pending at time of this update.
+- Guest cleanup activity recheck and Guild row locking (BUG-01/16): CI PASS (BUG-01 follow-up / BUG-16 ở trên).
 
 ### BUG-25 — QuestProgress event updates did not enforce the player lock internally
 
@@ -487,4 +487,25 @@ Player row locks serialize requests from one player, but they do not serialize u
 
 **Fix:** Registration now checks the UTF-8 byte length and rejects values over 72 bytes before creating/claiming a player profile. Added a regression test for the 25-character / 75-byte case. Login behavior for existing hashes is unchanged.
 
-**Status:** Implemented on `v1.0`; CI verification pending.
+**Status:** Implemented on `v1.0`; CI PASS tại `b0463e4` (run #251).
+
+
+### BUG-30 — Dữ liệu Khách bị xóa mỗi lần khởi động lại server (và sau 30 phút không thao tác)
+
+**Area:** Guest lifecycle / session  
+**Severity:** P1 (mất toàn bộ tiến trình của người chơi Khách)
+
+**Finding**
+
+Khách được nhận diện bằng `HttpSession` (thuộc tính `GUEST_PLAYER_ID_ATTR`), và `GuestSessionCleanupListener.sessionDestroyed` xóa sạch hồ sơ Khách khi phiên kết thúc. Với cấu hình mặc định (`server.servlet.session.persistent=false`), khi tắt server Tomcat gọi `session.expire()` có thông báo cho mọi phiên → listener chạy `purgeOrphanGuest` → toàn bộ dữ liệu Khách trong MySQL bị xóa. Phiên mặc định cũng hết hạn sau 30 phút không thao tác và cookie `JSESSIONID` mất khi đóng trình duyệt, nên Khách mất dữ liệu cả trong các trường hợp đó. Người chơi có tài khoản không mất dữ liệu nhưng bị đăng xuất sau mỗi lần khởi động lại.
+
+**Fix**
+
+- `server.servlet.session.persistent=true`: Tomcat ghi phiên ra đĩa khi tắt (`expire(false)` — không gọi listener) và nạp lại khi bật → Khách và tài khoản giữ nguyên phiên qua các lần khởi động lại.
+- `server.servlet.session.timeout=30d`, `server.servlet.session.cookie.max-age=30d`: phiên chỉ hết hạn sau 30 ngày không vào; cookie còn sau khi đóng trình duyệt.
+- `academy.guest.stale-after=30d` (mới, `GuestCleanupService`, mặc định trong code vẫn 24h cho test): lịch dọn Khách không xóa hồ sơ còn phiên hợp lệ.
+
+**Remaining:** Phiên lưu ở thư mục tạm của hệ điều hành; nếu thư mục tạm bị dọn hoặc server bị kill cứng (không qua shutdown hook) thì Khách vẫn mất phiên. Khuyến nghị người chơi đăng ký tài khoản để giữ dữ liệu lâu dài. Chưa có test tự động cho vòng tắt/bật server thật.
+
+**Status:** Fixed (cấu hình + `GuestCleanupService`). Chưa chạy CI cho thay đổi này.
+

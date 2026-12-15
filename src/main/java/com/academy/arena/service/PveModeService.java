@@ -211,7 +211,7 @@ public class PveModeService {
             if (milestone) {
                 inventoryService.addItem(profile.getId(), InventoryItemCode.GEAR_CHEST_BLUE, 1);
                 drop = equipmentService.grantRandomDrop(profile.getId(), Math.min(15, 3 + floor / 3));
-                bonusNote = "🎁 +1 Rương Trang Bị Lam/Tím (đã vào Túi Đồ)";
+                bonusNote = "🧰 +1 Rương Trang Bị Lam/Tím (đã vào Túi Đồ)";
             }
 
             profile.setGold(profile.getGold() + gold);

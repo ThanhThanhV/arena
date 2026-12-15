@@ -22,6 +22,8 @@ if ($mvnCmd) {
 # Chay cuc bo: tai khoan test (starter kit) + luon giu ~1 ty moi loai tai nguyen
 $env:ACADEMY_STARTER_TEST_MODE = "true"
 $env:ACADEMY_KEEP_RESOURCES = "true"
+# Client classic (tai hien ban goc): thu muc assets cua APK goc da giai nen
+$env:ACADEMY_CLASSIC_GAME_DIR = "C:\Users\ADMIN\Downloads\game\assets"
 
 Write-Host "Using JAVA_HOME: $env:JAVA_HOME"
 Write-Host "Using Maven: $mvn"

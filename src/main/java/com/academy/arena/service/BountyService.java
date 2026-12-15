@@ -238,8 +238,8 @@ public class BountyService {
             case 1 -> "🪙 15K Vàng";
             case 2 -> "📘 20K EXP";
             case 3 -> "🔮 120 Đá Tiến Bậc";
-            case 4 -> "💠 1 Bảo Thạch Ma Lực";
-            default -> "💎 100 KC + 🎟️ 1 Vé Chiêu Mộ";
+            case 4 -> "🔹 1 Bảo Thạch Ma Lực";
+            default -> "💎 100 KC + 🎫 1 Vé Chiêu Mộ";
         };
     }
 

@@ -3,12 +3,20 @@
 // nút "Tầm bảo 1 lần" / "Làm mới" (miễn phí mỗi 3h) / "Tầm bảo 10 lần".
 
 import { GameApi } from '../api.js?v=hvbv125';
+import { renderItemIcon } from '../item-icons.js?v=hvbv148';
 import { escapeHtml, fmtCompact, fmtNum, refreshState, showToast, withActionLock } from './core.js';
 import { dockScreen, undockScreen } from './shell.js';
 import { BACK_ARROW_SVG, ensureScreenEl, fmtHms } from './screens.js';
 
 const tr = { tab: 'normal', data: null, spinning: false, highlight: -1, loadedAt: 0 };
 let tickTimer = null;
+
+// Ô vòng quay là vật phẩm túi → icon gốc qua renderItemIcon; tài nguyên giữ emoji (gói icon tự thay bằng ảnh gốc)
+const WHEEL_ITEM_CODES = { GOLD_POUCH: 'GOLD_POUCH', SHARD_BOX: 'SHARD_SELECTOR_25', GEAR_CHEST: 'GEAR_CHEST_BLUE', RED_SIGIL_BOX: 'RED_SIGIL_BOX' };
+function wheelIcon(s) {
+    const code = WHEEL_ITEM_CODES[s.code];
+    return code ? renderItemIcon(code, 28) : s.icon;
+}
 
 function wheel() {
     return tr.tab === 'premium' ? tr.data.premiumWheel : tr.data.normalWheel;
@@ -21,8 +29,9 @@ function render() {
     const premium = tr.tab === 'premium';
     const slots = wheel();
     const tickets = premium ? d.premiumTickets : d.normalTickets;
-    const cost1 = tickets >= 1 ? `🎫 1` : (premium ? `💎 ${d.premiumGemCost}` : `🪙 ${fmtCompact(d.normalGoldCost)}`);
-    const cost10 = tickets >= 10 ? `🎫 10` : (premium ? `💎 ${d.premiumGemCost * 10}` : `🪙 ${fmtCompact(d.normalGoldCost * 10)}`);
+    const tIco = premium ? '🎏' : '🧧'; // Vé Tầm Bảo Cao Cấp / Vé Tầm Bảo (icon gốc qua gói)
+    const cost1 = tickets >= 1 ? `${tIco} 1` : (premium ? `💎 ${d.premiumGemCost}` : `🪙 ${fmtCompact(d.normalGoldCost)}`);
+    const cost10 = tickets >= 10 ? `${tIco} 10` : (premium ? `💎 ${d.premiumGemCost * 10}` : `🪙 ${fmtCompact(d.normalGoldCost * 10)}`);
     const pct = Math.min(100, Math.round((d.luck / d.luckMax) * 100));
     el.innerHTML = `
         <div class="hv-tb-sheet ${premium ? 'premium' : ''}">
@@ -48,7 +57,7 @@ function render() {
                     const x = 50 + Math.cos(ang) * 38;
                     const y = 50 + Math.sin(ang) * 38;
                     return `<div class="hv-tb-slot r-${s.rarity} ${tr.highlight === i ? 'hit' : ''}" style="left:${x}%;top:${y}%" title="${escapeHtml(s.label)}">
-                        <span>${s.icon}</span><small>${escapeHtml(s.label)}</small></div>`;
+                        <span>${wheelIcon(s)}</span><small>${escapeHtml(s.label)}</small></div>`;
                 }).join('')}
                 <div class="hv-tb-center">
                     <div class="hv-tb-center-title">Thưởng May Mắn</div>
@@ -68,7 +77,7 @@ function render() {
             </div>
             <div class="hv-e13-foot">
                 <button type="button" class="hv-bag-back-btn" id="tbBack" title="Quay lại">${BACK_ARROW_SVG}</button>
-                <span class="hv-e13-bal">🎫 ${tickets} • 🪙 ${fmtCompact(d.gold)} • 💎 ${fmtCompact(d.gems)}</span>
+                <span class="hv-e13-bal">${tIco} ${tickets} • 🪙 ${fmtCompact(d.gold)} • 💎 ${fmtCompact(d.gems)}</span>
             </div>
         </div>`;
 
