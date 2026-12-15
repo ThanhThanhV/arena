@@ -107,7 +107,8 @@ public class GuildService {
 
     @Transactional
     public GuildOverviewDto getOverview() {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         seedNpcGuildsIfEmpty();
         GuildMember member = getOrCreateMember(profile.getId());
 
@@ -223,7 +224,7 @@ public class GuildService {
         memberRepo.save(member);
 
         return getOverview();
-    
+    }
 
     @Transactional
     public GuildOverviewDto joinGuild(Long guildId) {
@@ -249,7 +250,7 @@ public class GuildService {
         memberRepo.save(member);
 
         return getOverview();
-    
+    }
 
     @Transactional
     public GuildOverviewDto leaveGuild() {
@@ -283,7 +284,7 @@ public class GuildService {
         member.setRoleTitle("Tự Do");
         memberRepo.save(member);
         return getOverview();
-    
+    }
 
     @Transactional
     public ShopBuyResultDto checkIn() {
@@ -312,7 +313,7 @@ public class GuildService {
                 "Điểm danh Bang thành công! +" + coinsGain + " Xu Bang, +" + expGain + " EXP Bang.",
                 "GUILD_CHECKIN"
         );
-    
+    }
 
     @Transactional
     public ShopBuyResultDto donate(String type) {
@@ -362,7 +363,7 @@ public class GuildService {
                 "Cống hiến thành công! +" + coinsGain + " Xu Bang, +" + expGain + " EXP Bang.",
                 "GUILD_DONATE_" + normalized
         );
-    
+    }
 
     @Transactional
     public GuildBossBattleReportDto battleGuildBoss() {
@@ -466,7 +467,7 @@ public class GuildService {
                 guild.getBossMaxHp(),
                 coinsGain
         );
-    
+    }
 
     @Transactional
     public GuildOverviewDto upgradeTech(HeroRole role) {
@@ -496,7 +497,7 @@ public class GuildService {
         techRepo.save(tech);
 
         return getOverview();
-    
+    }
 
     @Transactional
     public ShopBuyResultDto buyShopOffer(String offerCode) {
@@ -535,7 +536,7 @@ public class GuildService {
         questService.recordShopBuy(profile.getId());
 
         return new ShopBuyResultDto("Đã đổi thành công: " + offer.name(), offer.code());
-    
+    }
 
     private void seedNpcGuildsIfEmpty() {
         if (guildRepo.count() > 0) {
