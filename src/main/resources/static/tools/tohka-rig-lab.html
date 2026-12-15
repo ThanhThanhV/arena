@@ -17,7 +17,7 @@ button.primary{background:#76572b;border-color:#b58b4b}button:disabled{opacity:.
 .stage{display:grid;place-items:center;min-height:440px;background-color:#0a0e19;background-image:linear-gradient(45deg,#19243a 25%,transparent 25%),linear-gradient(-45deg,#19243a 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#19243a 75%),linear-gradient(-45deg,transparent 75%,#19243a 75%);background-size:22px 22px;background-position:0 0,0 11px,11px -11px,-11px 0;border-radius:10px;overflow:hidden}
 canvas{max-width:100%;height:auto;image-rendering:pixelated;touch-action: none}
 .note{color:var(--muted);font-size:12px}.field{display:flex;gap:8px;align-items:center;margin:8px 0}.field label{color:var(--muted);min-width:90px}.field input[type=text]{flex:1;min-width:0;background:#0b1324;color:white;border:1px solid var(--line);padding:8px;border-radius:7px}
-.layer-list{display:grid;gap:7px;margin-top:12px}.layer{display:flex;align-items:center;gap:8px;background:#0d1526;border:1px solid var(--line);padding:8px;border-radius:8px}.layer span{flex:1}.layer small{color:var(--muted)}
+.layer-list{display:grid;gap:7px;margin-top:12px}.layer{display:flex;align-items:center;gap:6px;background:#0d1526;border:1px solid var(--line);padding:7px;border-radius:8px}.layer.active{border-color:var(--gold);background:#202b40}.layer span{flex:1;cursor:pointer}.layer small{color:var(--muted);white-space:nowrap}.layer button{padding:5px 8px}
 .preview-wrap{display:grid;place-items:center;min-height:340px;background-color:#0a0e19;background-image:linear-gradient(45deg,#19243a 25%,transparent 25%),linear-gradient(-45deg,#19243a 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#19243a 75%),linear-gradient(-45deg,transparent 75%,#19243a 75%);background-size:22px 22px;background-position:0 0,0 11px,11px -11px,-11px 0;border-radius:10px}
 #preview{width:min(100%,360px)}.status{color:var(--gold);min-height:20px;margin-top:8px}
 @media(max-width:850px){main{grid-template-columns:1fr;padding:10px}.stage{min-height:320px}}
@@ -28,9 +28,10 @@ canvas{max-width:100%;height:auto;image-rendering:pixelated;touch-action: none}
 <main>
 <section class="panel">
 <h2>1. Tách bộ phận bằng polygon</h2>
-<p class="note">Nhập tên layer, bấm các điểm quanh bộ phận trên ảnh rồi nhấn “Hoàn tất polygon”. Mỗi layer giữ pixel gốc bên trong vùng chọn. Vùng bị bộ phận khác che cần được vẽ bù ở bước cleanup.</p>
+<p class="note">Chọn bộ phận có sẵn, vẽ polygon quanh vùng cần tách rồi hoàn tất. Chọn một layer và dùng “Đặt pivot” để đặt tâm xoay trực tiếp trên ảnh. Các vùng bị che khuất vẫn cần phục dựng thủ công.</p>
+<div class="field"><label for="preset">Bộ phận</label><select id="preset"><option value="hair-back">Tóc phía sau</option><option value="hair-front">Tóc phía trước</option><option value="head">Đầu / mặt</option><option value="body">Thân / giáp</option><option value="arm-left">Tay trái</option><option value="arm-right">Tay phải</option><option value="cape">Áo choàng</option><option value="weapon">Kiếm</option><option value="custom">Tùy chỉnh</option></select></div>
 <div class="field"><label for="layerName">Tên layer</label><input id="layerName" type="text" value="hair-back"></div>
-<div class="toolbar"><button id="drawBtn" class="primary">Vẽ polygon</button><button id="finishBtn" disabled>Hoàn tất polygon</button><button id="undoBtn" disabled>Undo điểm</button><button id="cancelBtn" disabled>Hủy</button></div>
+<div class="toolbar"><button id="drawBtn" class="primary">Vẽ polygon</button><button id="finishBtn" disabled>Hoàn tất polygon</button><button id="undoBtn" disabled>Undo điểm</button><button id="cancelBtn" disabled>Hủy</button><button id="pivotBtn">Đặt pivot</button></div>
 <div class="stage"><canvas id="sourceCanvas" width="256" height="256"></canvas></div>
 <div class="actions"><button id="downloadLayers" disabled>Xuất tất cả layer PNG</button><button id="clearLayers">Xóa layer đã tách</button></div>
 <div id="layerList" class="layer-list"></div>
@@ -1796,13 +1797,15 @@ fu5Mfuv/MnXUvzDxt//yjb3ZBZKjg95SfayMjIyMjIyMjIyMjIyMjIyMjIyM
 jIyMjIyMjIyMjIyMjIyMjIyMjIyMjMz/fP4/ThuS6UiVHbQAAAAASUVORK5C
 YII=
 ';
-const $=id=>document.getElementById(id);let drawing=false,points=[],layers=[],playing=false,raf=0,start=0;
+const $=id=>document.getElementById(id);let drawing=false,points=[],layers=[],playing=false,raf=0,start=0,activeLayer=-1,settingPivot=false;
 function status(t){$('sourceStatus').textContent=t}
 img.onload=()=>{sctx.clearRect(0,0,W,H);sctx.drawImage(img,0,0,W,H);renderSource();status('Đã tải ảnh gốc 256×256. Có thể bắt đầu tách layer.')};
 img.onerror=()=>status('Không đọc được ảnh nhúng trong file HTML.');
 function renderSource(){sctx.clearRect(0,0,W,H);sctx.drawImage(img,0,0,W,H);if(points.length){sctx.save();sctx.strokeStyle='#ffcf70';sctx.fillStyle='#ffcf70';sctx.lineWidth=1.5;sctx.beginPath();points.forEach((p,i)=>i?sctx.lineTo(p.x,p.y):sctx.moveTo(p.x,p.y));sctx.stroke();points.forEach(p=>{sctx.beginPath();sctx.arc(p.x,p.y,2.5,0,Math.PI*2);sctx.fill()});sctx.restore()}}
 function pos(e){const r=src.getBoundingClientRect();return{x:Math.max(0,Math.min(W,(e.clientX-r.left)*W/r.width)),y:Math.max(0,Math.min(H,(e.clientY-r.top)*H/r.height))}}
-src.addEventListener('pointerdown',e=>{if(!drawing)return;points.push(pos(e));$('undoBtn').disabled=false;renderSource()});
+src.addEventListener('pointerdown',e=>{const p=pos(e);if(settingPivot){if(activeLayer>=0&&layers[activeLayer]){layers[activeLayer].pivot=p;settingPivot=false;$('pivotBtn').classList.remove('primary');renderLayers();renderSource();status('Đã cập nhật pivot cho '+layers[activeLayer].name+'.')}return}if(!drawing)return;points.push(p);$('undoBtn').disabled=false;renderSource()});
+$('preset').onchange=()=>{if($('preset').value!=='custom')$('layerName').value=$('preset').value};
+$('pivotBtn').onclick=()=>{if(activeLayer<0){status('Chọn một layer trong danh sách trước.');return}settingPivot=true;$('pivotBtn').classList.add('primary');status('Bấm vào vị trí khớp muốn làm tâm xoay trên ảnh.')};
 $('drawBtn').onclick=()=>{if(!img.complete||!img.naturalWidth)return;drawing=true;points=[];$('finishBtn').disabled=false;$('cancelBtn').disabled=false;$('drawBtn').disabled=true;status('Đang vẽ polygon: bấm quanh đường viền bộ phận.')};
 $('undoBtn').onclick=()=>{points.pop();$('undoBtn').disabled=!points.length;renderSource()};
 $('cancelBtn').onclick=()=>{drawing=false;points=[];renderSource();$('finishBtn').disabled=true;$('cancelBtn').disabled=true;$('drawBtn').disabled=false;$('undoBtn').disabled=true};
@@ -1812,11 +1815,11 @@ $('finishBtn').onclick=()=>{
  const c=document.createElement('canvas');c.width=W;c.height=H;const cx=c.getContext('2d');
  cx.save();cx.beginPath();points.forEach((p,i)=>i?cx.lineTo(p.x,p.y):cx.moveTo(p.x,p.y));cx.closePath();cx.clip();cx.drawImage(img,0,0,W,H);cx.restore();
  const xs=points.map(p=>p.x),ys=points.map(p=>p.y),pivot={x:(Math.min(...xs)+Math.max(...xs))/2,y:(Math.min(...ys)+Math.max(...ys))/2};
- layers.push({name,canvas:c,pivot,phase:layers.length*.9,amp:1});drawing=false;points=[];renderSource();renderLayers();updatePreview();$('finishBtn').disabled=true;$('cancelBtn').disabled=true;$('drawBtn').disabled=false;$('undoBtn').disabled=true;status('Đã tạo layer "'+name+'".');
+ layers.push({name,canvas:c,pivot,phase:layers.length*.9,amp:1});activeLayer=layers.length-1;drawing=false;points=[];renderSource();renderLayers();updatePreview();$('finishBtn').disabled=true;$('cancelBtn').disabled=true;$('drawBtn').disabled=false;$('undoBtn').disabled=true;status('Đã tạo layer "'+name+'".');
 };
 function renderLayers(){
  $('layerList').innerHTML='';
- layers.forEach((l,i)=>{const row=document.createElement('div');row.className='layer';const label=document.createElement('span');label.textContent=l.name;const meta=document.createElement('small');meta.textContent='pivot '+Math.round(l.pivot.x)+','+Math.round(l.pivot.y);const del=document.createElement('button');del.textContent='×';del.title='Xóa layer';del.onclick=()=>{layers.splice(i,1);renderLayers();updatePreview()};row.append(label,meta,del);$('layerList').append(row)});
+ layers.forEach((l,i)=>{const row=document.createElement('div');row.className='layer'+(i===activeLayer?' active':'');const label=document.createElement('span');label.textContent=l.name;label.onclick=()=>{activeLayer=i;renderLayers()};const meta=document.createElement('small');meta.textContent='pivot '+Math.round(l.pivot.x)+','+Math.round(l.pivot.y);const up=document.createElement('button');up.textContent='↑';up.title='Đưa layer lên trước';up.disabled=i===0;up.onclick=()=>{[layers[i-1],layers[i]]=[layers[i],layers[i-1]];activeLayer=i-1;renderLayers();updatePreview()};const down=document.createElement('button');down.textContent='↓';down.title='Đưa layer xuống sau';down.disabled=i===layers.length-1;down.onclick=()=>{[layers[i+1],layers[i]]=[layers[i],layers[i+1]];activeLayer=i+1;renderLayers();updatePreview()};const del=document.createElement('button');del.textContent='×';del.title='Xóa layer';del.onclick=()=>{layers.splice(i,1);if(activeLayer>=layers.length)activeLayer=layers.length-1;renderLayers();updatePreview()};row.append(label,meta,up,down,del);$('layerList').append(row)});
  $('downloadLayers').disabled=!layers.length;
 }
 function updatePreview(){const has=layers.length>0;$('playBtn').disabled=!has;$('stopBtn').disabled=!playing;$('exportGif').disabled=!has;$('previewStatus').textContent=has?layers.length+' layer đã tách. Chạy preview để xem chuyển động.':'Chưa có layer. Hãy tách ít nhất một bộ phận để thử.';drawPreview(0)}
@@ -1834,7 +1837,7 @@ $('playBtn').onclick=()=>{playing=true;start=0;$('stopBtn').disabled=false;$('pl
 $('stopBtn').onclick=()=>{playing=false;cancelAnimationFrame(raf);$('stopBtn').disabled=true;$('playBtn').disabled=!layers.length;drawPreview(0)};
 $('motion').oninput=()=>{$('motionValue').textContent=$('motion').value};
 $('downloadLayers').onclick=()=>layers.forEach((l,i)=>{const a=document.createElement('a');a.href=l.canvas.toDataURL('image/png');a.download='tohka-'+l.name.replace(/[^a-z0-9_-]/gi,'_')+'.png';a.click()});
-$('clearLayers').onclick=()=>{layers=[];renderLayers();updatePreview()};
+$('clearLayers').onclick=()=>{layers=[];activeLayer=-1;renderLayers();updatePreview()};
 $('exportGif').onclick=async()=>{
  if(!window.GIF){$('previewStatus').textContent='Không tải được GIF encoder (kiểm tra kết nối CDN).';return}
  $('exportGif').disabled=true;$('previewStatus').textContent='Đang render GIF…';
