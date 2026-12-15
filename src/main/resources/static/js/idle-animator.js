@@ -102,7 +102,7 @@ export function drawSilkyIdle(ctx, idleSheet, timeSec, phaseOffset, drawX, drawY
         return;
     }
     if ((opts && opts.assetKey === 'div_tohka') || sheetSrc.includes('div_tohka')) {
-        drawTohkaLive(ctx, idleSheet, timeSec, phaseOffset || 0, drawX, drawY, drawW, drawH);
+        drawTohkaLive(ctx, (opts && opts.baseSprite) || idleSheet, timeSec, phaseOffset || 0, drawX, drawY, drawW, drawH);
         return;
     }
     if ((opts && opts.assetKey === 'div_thor') || sheetSrc.includes('div_thor')) {
