@@ -89,7 +89,7 @@ for skin_id, values in sorted(skin_rows.items()):
     model_id = str(lua_value(skin.get('s_Name', '')))
     skin_catalog.append({'id': skin_id, 'modelId': model_id, 'replace': lua_value(skin.get('s_Replace', '')),
         'type': lua_value(skin.get('type', '')), 'name': lua_value(skin.get('s_tips', '')),
-        'hasSpine': model_id in sanims})
+        'hasSpine': model_id in sanims and os.path.isfile(os.path.join(SANIM, f'sanim_{model_id}.atlas')) and os.path.isfile(os.path.join(SANIM, f'sanim_{model_id}.png'))})
 
 out = []
 for hero_id, values in sorted(hero_rows.items()):
@@ -133,7 +133,6 @@ write_catalog(STATIC_CATALOG)
 print('original heroes:', len(out), '| Spine:', catalog['summary']['withSpine'],
     '| missing Spine:', len(catalog['summary']['missingSpine']), '| skins:', len(skin_catalog))
 
-# Nút chức năng ở Sảnh / Thành Chính (UIMainHome, UICity): tên hiển thị, cấp mở, màn gốc
 # Nút chức năng ở Sảnh / Thành Chính (UIMainHome, UICity): tên hiển thị, cấp mở, màn gốc
 oh, orows = load_tab('OpenShow')
 oc = {h: i for i, h in enumerate(oh)}
