@@ -32,3 +32,5 @@
 - Chưa chạy concurrency load test hoặc kiểm thử trực tiếp trên production database.
 
 - Follow-up test correction: Guest starter profile already owns 4 heroes, so the first version of the test accidentally created 504 and failed its setup assertion. Test now creates only (500 - existingHeroes), reaches exactly 500, then direct grant is rejected. CI PASS at code commit 714c1952, run 49479449095 (test job success).
+
+- Optimistic version columns được khai báo với default 0 để tránh thêm cột NOT NULL không có default trên bảng đã tồn tại khi Hibernate ddl-auto=update. CI xác nhận tại commit 5595b597: 87 tests, 0 failures, 0 errors (run 49479834037).
