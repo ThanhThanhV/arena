@@ -2,6 +2,7 @@ package com.academy.arena;
 
 import com.academy.arena.domain.entity.DuelDiskProfile;
 import com.academy.arena.domain.entity.DuelMonsterInstance;
+import com.academy.arena.domain.entity.Friendship;
 import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.domain.entity.RelicInstance;
 import com.academy.arena.domain.entity.SigilInstance;
@@ -14,6 +15,7 @@ import com.academy.arena.domain.enums.SigilType;
 import com.academy.arena.domain.enums.TalentCode;
 import com.academy.arena.repository.DuelDiskProfileRepository;
 import com.academy.arena.repository.DuelMonsterRepository;
+import com.academy.arena.repository.FriendshipRepository;
 import com.academy.arena.repository.HeroShardStashRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
 import com.academy.arena.repository.RelicRepository;
@@ -55,6 +57,7 @@ class V1BugFixesTest {
     @Autowired private RelicRepository relicRepo;
     @Autowired private DuelDiskProfileRepository duelDiskProfileRepo;
     @Autowired private DuelMonsterRepository duelMonsterRepo;
+    @Autowired private FriendshipRepository friendshipRepo;
     @Autowired private HeroShardStashRepository heroShardStashRepo;
 
     @Test
@@ -92,6 +95,17 @@ class V1BugFixesTest {
                 .andReturn();
         Long guestId = objectMapper.readTree(stateRes.getResponse().getContentAsString())
                 .get("profile").get("id").asLong();
+
+        // Seed a second Guest and a bidirectional friendship; both rows must be removed on purge.
+        MockHttpSession friendSession = new MockHttpSession();
+        MvcResult friendState = mockMvc.perform(get("/api/state").session(friendSession))
+                .andExpect(status().isOk()).andReturn();
+        Long friendId = objectMapper.readTree(friendState.getResponse().getContentAsString())
+                .get("profile").get("id").asLong();
+        friendshipRepo.save(new Friendship(guestId, friendId, Friendship.ACCEPTED));
+        friendshipRepo.save(new Friendship(friendId, guestId, Friendship.ACCEPTED));
+        assertEquals(1, friendshipRepo.findByPlayerId(guestId).size());
+        assertEquals(1, friendshipRepo.findByFriendIdAndStatus(guestId, Friendship.ACCEPTED).size());
 
         // Seed sigil, relic, duel disk profile, and duel monster explicitly
         SigilInstance s = new SigilInstance();
@@ -136,6 +150,9 @@ class V1BugFixesTest {
         boolean purged = guestCleanupService.purgeOrphanGuest(guestId);
         assertTrue(purged);
         assertFalse(playerRepo.existsById(guestId));
+        assertTrue(playerRepo.existsById(friendId), "Other player's profile must remain intact");
+        assertTrue(friendshipRepo.findByPlayerId(guestId).isEmpty(), "Outgoing friendships must be deleted");
+        assertTrue(friendshipRepo.findByFriendIdAndStatus(guestId, Friendship.ACCEPTED).isEmpty(), "Incoming friendships must be deleted");
         assertEquals(0, sigilRepo.countByPlayerId(guestId));
         assertEquals(0, relicRepo.countByPlayerId(guestId));
         assertTrue(duelDiskProfileRepo.findByPlayerId(guestId).isEmpty());
