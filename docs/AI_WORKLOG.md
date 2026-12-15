@@ -185,3 +185,9 @@
 - Đồng bộ từ `targetStatuses` và `actorStatuses` trên cả luồng sự kiện thường (`applyResult`) lẫn các nhịp đánh gom (`makeHitter`), nên trạng thái cập nhật ngay khi hiệu ứng được áp dụng/thanh tẩy; tooltip hiển thị tên trạng thái.
 - Chỉ đọc trạng thái từ `BattleEventDto`, không tự suy đoán hiệu ứng hoặc thay đổi luật chiến đấu/backend.
 - Chưa chạy Maven/ESLint hoặc kiểm tra trực tiếp trên trình duyệt trong phiên này; cần kiểm tra hiển thị với trận có buff, debuff, khiên và thanh tẩy.
+
+## 2026-12-16 — GPT — Classic: khôi phục hiệu ứng cảnh trong trận
+- Đối chiếu trực tiếp `src/.../app/fight/Hero.lua` (`startEffect`) với `TAB_EffectPerfor` và extractor `hvbv_classic_effects.py`.
+- `battle.js`: runtime bắt đầu phát `pf.scene` (`u_SceneEffectId`) bằng Spine effect, đúng animation index và z-layer; hỗ trợ vị trí mặc định giữa màn hình, tâm phe địch (mode 3), tâm sân (mode 4), tâm phe thi triển (mode 5), trước cột mục tiêu (mode 6), `SceneEffectIdOffset` và `SceneReversal`.
+- Không thêm tài nguyên vào Git; vẫn tải `seffect` từ thư mục game cục bộ qua `/classic-game/**`.
+- Đã sửa vị trí mode 3 sau khi rà lại hướng phe; chưa chạy kiểm thử trình duyệt vì không có runtime APK/asset local trong phiên này.
