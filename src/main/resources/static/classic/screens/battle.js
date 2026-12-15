@@ -404,7 +404,7 @@ export async function playBattle(report, opts) {
         let x = W / 2;
         let y = H / 2;
         switch (Number(pf.sm) || 0) {
-            case 3: x = CENTER_R[0] - (actor.playerSide ? 0 : 410); y = CENTER_R[1]; break;
+            case 3: { const foe = actor.playerSide ? CENTER_R : CENTER_L; x = foe[0]; y = foe[1]; break; }
             case 4: x = CENTER_MID[0]; y = CENTER_MID[1]; break;
             case 5: x = actor.playerSide ? CENTER_L[0] : CENTER_R[0]; y = CENTER_L[1]; break;
             case 6:
