@@ -37,7 +37,8 @@ public class ArtifactService {
 
     @Transactional
     public ArtifactDto unlock(String code) {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         ArtifactDefinition def = catalog.getArtifact(code);
         if (artifactRepo.findByPlayerIdAndArtifactCode(profile.getId(), code).isPresent()) {
             throw new IllegalStateException("Bạn đã sở hữu Thần Khí này rồi.");
@@ -54,22 +55,24 @@ public class ArtifactService {
         inst.setLevel(1);
         inst = artifactRepo.save(inst);
         return toDto(def, inst, profile);
-    }
+    
 
     @Transactional
     public ArtifactDto equip(String code) {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         ArtifactDefinition def = catalog.getArtifact(code);
         ArtifactInstance inst = artifactRepo.findByPlayerIdAndArtifactCode(profile.getId(), code)
                 .orElseThrow(() -> new IllegalStateException("Bạn cần mở khóa Thần Khí " + def.name() + " trước."));
         profile.setEquippedArtifactCode(code);
         playerRepo.save(profile);
         return toDto(def, inst, profile);
-    }
+    
 
     @Transactional
     public ArtifactDto upgrade(String code) {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         ArtifactDefinition def = catalog.getArtifact(code);
         ArtifactInstance inst = artifactRepo.findByPlayerIdAndArtifactCode(profile.getId(), code)
                 .orElseThrow(() -> new IllegalStateException("Bạn chưa sở hữu Thần Khí " + def.name() + "."));
@@ -91,7 +94,7 @@ public class ArtifactService {
         inst.setLevel(inst.getLevel() + 1);
         inst = artifactRepo.save(inst);
         return toDto(def, inst, profile);
-    }
+    
 
     public List<ArtifactDto> getArtifactDtos(PlayerProfile profile) {
         List<ArtifactInstance> owned = artifactRepo.findByPlayerIdOrderByIdAsc(profile.getId());
