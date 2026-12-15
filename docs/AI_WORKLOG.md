@@ -34,3 +34,13 @@
 - Follow-up test correction: Guest starter profile already owns 4 heroes, so the first version of the test accidentally created 504 and failed its setup assertion. Test now creates only (500 - existingHeroes), reaches exactly 500, then direct grant is rejected. CI PASS at code commit 714c1952, run 49479449095 (test job success).
 
 - Optimistic version columns được khai báo với default 0 để tránh thêm cột NOT NULL không có default trên bảng đã tồn tại khi Hibernate ddl-auto=update. CI xác nhận tại commit 5595b597: 87 tests, 0 failures, 0 errors (run 49479834037).
+
+
+## 2026-12-15 — GPT — Bootstrap and guild shared-state concurrency
+- BUG-12: `getOrCreateDefaultPlayer()` used local session synchronization but did not acquire a DB row lock before `ensureEpic6Backfill()` for authenticated profiles, existing session Guests, or fallback Guest. Added `findByIdForUpdate()` at each existing-profile entry point so count-then-create starter backfills are serialized across application instances.
+- `InventoryService.getInventory()` changed from `@Transactional(readOnly = true)` to `@Transactional`: it calls bootstrap, which can update last-active/backfill state and now performs a pessimistic lock. This avoids running the locking bootstrap query inside a read-only transaction.
+- Added `bug12RepeatedBootstrapDoesNotDuplicateStarterBackfill`; after correcting table name `artifact_instances`, CI passed at `1de954a2`: 88 tests, 0 failures, 0 errors (run `49481420922`).
+- BUG-13: added `GuildRepository.findByIdForUpdate()` and applied Guild row locks to join, leave, check-in, donation, and Guild Boss battle. This serializes shared guild aggregate changes across different players. Retained Guild `@Version` as a secondary guard. Lock order is player then guild.
+- Code commits: `2e96ef2d` (bootstrap), `316dad42` (backfill test), `98d6aa2a` (inventory transaction mode), `ca310c87` (Guild repository lock), `68d29570` (Guild service lock), `1de954a2` (test table correction). Docs commit: `316421de`.
+- CI PASS for combined code state at `1de954a2`, run `49481420922` (88 tests, 0 failures, 0 errors).
+- Remaining: no multi-instance bootstrap stress test, no concurrent multi-player Guild Boss/join load test, and no production database verification yet.
