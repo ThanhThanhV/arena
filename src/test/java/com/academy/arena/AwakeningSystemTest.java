@@ -195,7 +195,7 @@ class AwakeningSystemTest {
         long mainId = deployedStarter.get("id").asLong();
         String mainTpl = deployedStarter.get("templateCode").asText();
 
-        // Create duplicate Lv.2 copy -> blocked by Lv > 1
+        // Create duplicate Lv 2 copy -> blocked by Lv > 1
         HeroInstance dup = new HeroInstance();
         dup.setPlayerId(playerId);
         dup.setTemplateCode(mainTpl);
