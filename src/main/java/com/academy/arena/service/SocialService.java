@@ -167,6 +167,8 @@ public class SocialService {
     @Transactional
     public FriendsOverviewDto decline(Long fromId) {
         PlayerProfile me = bootstrapService.getOrCreateDefaultPlayer();
+        lockProfiles(me.getId(), fromId);
+        me = playerRepo.findById(me.getId()).orElseThrow();
         friendRepo.findByPlayerIdAndFriendId(fromId, me.getId())
                 .filter(f -> Friendship.PENDING.equals(f.getStatus()))
                 .ifPresent(friendRepo::delete);
