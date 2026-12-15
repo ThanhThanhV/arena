@@ -167,3 +167,11 @@
 - Nối chức năng `UIGuildHome/UIGuildHall` từ `TAB_OpenShow` trong `main.js`; đóng overlay Bang khi chuyển màn.
 - Cập nhật `docs/CLASSIC_PROGRESS.md`. Các popup con vẫn là overlay HTML tạm; chưa thay bằng CSB gốc `UIGuildBuild/UIGuildBoss/UIGuildSkill` và cần tiếp tục khớp từng node/hiệu ứng.
 - Verification: đối chiếu DTO/API và trường `bossDefeated`; chưa chạy Maven/ESLint hoặc browser E2E trong môi trường này. Cần chạy local với `hvbv-pack` đã export và kiểm tra tạo/gia nhập, cống hiến, Boss, thoát/chuyển màn.
+
+
+## 2026-12-15 — Battle playback: Thần Khí và Duel Disk
+
+- Ưu tiên gameplay theo yêu cầu: tiếp tục rà luồng combat trước các màn xã hội/phụ.
+- Sửa `classic/screens/battle.js`: phân biệt sự kiện Thần Khí/Duel Disk theo HP trước và sau khi áp dụng.
+- Hồi máu hiển thị số xanh; sự kiện tạo khiên/buff/giảm hồi chiêu không còn bị hiểu nhầm là sát thương; sự kiện gây sát thương vẫn hiển thị damage như cũ.
+- Chưa chạy browser E2E hoặc kiểm thử trực tiếp trong game; cần kiểm tra thực tế cả Thần Khí hồi máu/tạo khiên và Duel Disk (Winged Kuriboh, Stardust Dragon).
