@@ -287,3 +287,43 @@ SummonService.grantHero() là entry point cấp bản thể tướng dùng chung
 **Status:** Code và test đã cập nhật trên v1.0. CI đang chạy; lần CI trước bắt lỗi thiếu import trong test, đã bổ sung import ở commit 9e0ec06f. Chờ kết quả workflow mới.
 
 **Remaining:** Chưa chạy concurrent load test; cần tiếp tục kiểm tra mọi luồng tạo tướng và xác nhận việc migrate cột version trên môi trường triển khai.
+
+
+### BUG-12 — Player starter backfill was only process-local serialized
+
+**Area:** Player bootstrap / Starter data migration  
+**Severity:** Medium (nguy cơ tạo trùng trang bị, vật phẩm, thiên phú, ấn ký hoặc bảo khí khi nhiều application instance cùng xử lý một player)
+
+**Finding**
+
+`getOrCreateDefaultPlayer()` previously used session-striped Java synchronization for Guest requests, but account-profile backfill and cross-instance Guest requests were not serialized at the database row. `ensureEpic6Backfill()` uses count-then-create checks, so two instances could both observe an empty collection and insert duplicate starter rows.
+
+**Fix**
+- Lock account profile with `findByIdForUpdate()` before backfill.
+- Lock existing session Guest row before checking account ownership and running backfill.
+- Lock the selected default Guest row before backfill.
+- Change `InventoryService.getInventory()` from read-only transaction to regular transaction because bootstrap may update last-active/backfill data and now requires a write-capable row lock.
+- Add `bug12RepeatedBootstrapDoesNotDuplicateStarterBackfill` to verify repeated `/api/state` requests for the same Guest do not increase starter equipment/artifact/inventory/talent/sigil/relic rows.
+
+**Status:** Implemented. CI PASS at commit `1de954a2` (run `49481420922`): 88 tests, 0 failures, 0 errors.
+
+**Remaining:** Test is sequential idempotency coverage, not a multi-instance concurrency/load test. Production database multi-node verification remains outstanding.
+
+### BUG-13 — Guild aggregate mutations could collide across different players
+
+**Area:** Guild membership / Guild Boss / Guild progression  
+**Severity:** Medium (concurrent requests from different members could cause optimistic-lock failures and rejected actions)
+
+**Finding**
+
+Player row locks serialize requests from one player, but they do not serialize updates to a shared Guild row. Multiple members could concurrently attack the Guild Boss, donate/check in, or join/leave the same guild. `@Version` prevented silent lost updates, but one request could still fail at commit.
+
+**Fix**
+- Add `GuildRepository.findByIdForUpdate()` using `PESSIMISTIC_WRITE`.
+- Lock the Guild row for join/leave membership count changes and for check-in, donation, and Guild Boss battle mutations.
+- Keep `@Version` on Guild as a secondary optimistic consistency guard.
+- Maintain lock order: player row first, then guild row, to keep mutation paths consistent.
+
+**Status:** Implemented. Included in CI PASS at commit `1de954a2` (run `49481420922`).
+
+**Remaining:** No concurrent multi-player Guild Boss/join load test yet; expected serialization is enforced by DB row locks.
