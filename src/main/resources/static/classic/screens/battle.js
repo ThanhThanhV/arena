@@ -29,6 +29,8 @@ const CSS = `
 .cb-hud-hp i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#7dff6a,#2fae1e);transition:width .25s}
 .cb-hud-hp.enemy i{background:linear-gradient(#ff7a6a,#c3261c)}
 .cb-hud-hp b{position:absolute;left:0;top:0;bottom:0;background:rgba(255,255,255,.55);transition:width .6s .15s}
+.cb-status{position:absolute;display:flex;justify-content:center;gap:2px;max-width:126px;transform:translateX(-50%);pointer-events:none;white-space:nowrap;z-index:3}
+.cb-status i{display:grid;place-items:center;min-width:17px;height:17px;padding:0 2px;border:1px solid rgba(255,255,255,.72);border-radius:4px;background:rgba(10,12,20,.82);font:11px/1 system-ui;font-style:normal;text-shadow:0 1px 2px #000;box-shadow:0 1px 3px #000}
 .cb-name{position:absolute;width:100px;margin-left:-50px;overflow:hidden;text-overflow:ellipsis;text-align:center;font:700 13px system-ui;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none;white-space:nowrap}
 .cb-num{position:absolute;width:200px;margin-left:-100px;text-align:center;font:900 34px system-ui;pointer-events:none;
   text-shadow:0 0 3px #000,0 0 4px #000,2px 2px 0 #000;animation:cbUp 1s ease-out forwards}
@@ -210,8 +212,13 @@ export async function playBattle(report, opts) {
         overlay.append(name, hp);
         unit.hpEl = hp;
         unit.nameEl = name;
+        unit.statusEl = document.createElement('div');
+        unit.statusEl.className = 'cb-status';
+        place(unit.statusEl, x, y + unit.h + 43);
+        overlay.append(unit.statusEl);
         units.set(u.unitId, unit);
         setHp(unit, unit.hp);
+        setStatuses(unit, []);
     }));
 
     function setHp(unit, hp) {
@@ -219,6 +226,29 @@ export async function playBattle(report, opts) {
         const pct = `${Math.max(0, Math.min(100, (unit.hp / unit.max) * 100))}%`;
         unit.hpEl.querySelector('i').style.width = pct;
         unit.hpEl.querySelector('b').style.width = pct;
+    }
+
+    const STATUS_BADGES = {
+        ATK_UP: ['⬆', 'Tăng Công'], DEF_UP: ['🛡', 'Tăng Thủ'], SPD_UP: ['💨', 'Tăng Tốc'],
+        CRIT_UP: ['💥', 'Tăng Bạo'], SHIELD: ['🔰', 'Khiên'], TAUNT: ['🎯', 'Khiêu Khích'],
+        IMMUNITY: ['✨', 'Miễn Nhiễm'], STUN: ['⚡', 'Choáng'], FREEZE: ['❄', 'Đóng Băng'],
+        SILENCE: ['🔇', 'Câm Lặng'], BURN: ['🔥', 'Thiêu Đốt'], BLEED: ['🩸', 'Chảy Máu'],
+        POISON: ['☠', 'Trúng Độc'], DEF_DOWN: ['💔', 'Phá Giáp'], ATK_DOWN: ['⬇', 'Giảm Công'],
+        SPD_DOWN: ['🐌', 'Giảm Tốc'], HEAL_BLOCK: ['🚫', 'Cấm Hồi'], PROVOKED: ['📢', 'Bị Khiêu Khích'],
+        HEAL_REDUCE: ['🥀', 'Giảm Trị Liệu'],
+    };
+    function setStatuses(unit, statuses) {
+        if (!unit?.statusEl || !Array.isArray(statuses)) return;
+        const unique = [...new Set(statuses.filter(Boolean))];
+        unit.statusEl.replaceChildren(...unique.map(code => {
+            const [icon, label] = STATUS_BADGES[code] || ['•', String(code)];
+            const badge = document.createElement('i');
+            badge.textContent = icon;
+            badge.title = label;
+            badge.setAttribute('aria-label', label);
+            return badge;
+        }));
+        unit.statusEl.hidden = unique.length === 0;
     }
 
     function floatNum(unit, text, cls) {
@@ -282,6 +312,8 @@ export async function playBattle(report, opts) {
         const hpDelta = hpAfter - hpBefore;
         const shieldDelta = shieldAfter - shieldBefore;
         const actorUnit = ev.actorUnitId ? units.get(ev.actorUnitId) : null;
+        if (Array.isArray(ev.targetStatuses)) setStatuses(t, ev.targetStatuses);
+        if (actorUnit && Array.isArray(ev.actorStatuses)) setStatuses(actorUnit, ev.actorStatuses);
         // Chỉ tính sát thương thực hiện lên đối thủ cho MVP; loại DoT tự gây và buff đồng minh.
         if (ev.type !== 'HEAL' && ev.amount > 0 && actorUnit && actorUnit.playerSide !== t.playerSide) {
             dealt.set(ev.actorUnitId, (dealt.get(ev.actorUnitId) || 0) + ev.amount);
@@ -433,6 +465,9 @@ export async function playBattle(report, opts) {
                 p.k = k;
                 const t = units.get(h.targetUnitId);
                 if (!t) return;
+                if (Array.isArray(h.targetStatuses)) setStatuses(t, h.targetStatuses);
+                const source = h.actorUnitId ? units.get(h.actorUnitId) : null;
+                if (source && Array.isArray(h.actorStatuses)) setStatuses(source, h.actorStatuses);
                 const last = k >= n;
                 if (h.type === 'HEAL') {
                     if (last) { setHp(t, h.targetHpAfter); floatNum(t, `+${h.amount}`, 'heal'); }
