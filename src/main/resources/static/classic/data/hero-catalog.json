@@ -37,7 +37,8 @@
         "heroId": 52512,
         "skillId": 120031
       }
-    ]
+    ],
+    "extraSkillCount": 3
   },
   "heroes": [
     {
@@ -89,7 +90,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 112020,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 11407,
@@ -148,7 +152,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 114070,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 11512,
@@ -226,7 +233,10 @@
           "type": 4,
           "hasSpine": true
         }
-      ]
+      ],
+      "normalAttackId": 115120,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 11513,
@@ -293,7 +303,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 115130,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 11514,
@@ -371,7 +384,10 @@
           "type": 4,
           "hasSpine": true
         }
-      ]
+      ],
+      "normalAttackId": 115140,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 12408,
@@ -430,7 +446,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 114070,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 12515,
@@ -497,7 +516,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 125150,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 12516,
@@ -556,7 +578,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 125160,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 13101,
@@ -599,7 +624,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 131010,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 13303,
@@ -650,7 +678,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 133030,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 13405,
@@ -709,7 +740,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 134050,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 13509,
@@ -776,7 +810,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 135090,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 14404,
@@ -835,7 +872,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 144040,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 14406,
@@ -894,7 +934,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 144060,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 14510,
@@ -961,7 +1004,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 145100,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 14511,
@@ -1039,7 +1085,10 @@
           "type": 4,
           "hasSpine": true
         }
-      ]
+      ],
+      "normalAttackId": 145110,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 21202,
@@ -1090,7 +1139,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 212020,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 21512,
@@ -1168,7 +1220,10 @@
           "type": 4,
           "hasSpine": true
         }
-      ]
+      ],
+      "normalAttackId": 215120,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 22101,
@@ -1211,7 +1266,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 221010,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 22304,
@@ -1262,7 +1320,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 223040,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 22404,
@@ -1321,7 +1382,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 224040,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 22407,
@@ -1380,7 +1444,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 224070,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 22513,
@@ -1447,7 +1514,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 225130,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 22514,
@@ -1514,7 +1584,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 225140,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 22515,
@@ -1581,7 +1654,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 225150,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 22516,
@@ -1659,7 +1735,10 @@
           "type": 4,
           "hasSpine": true
         }
-      ]
+      ],
+      "normalAttackId": 225160,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 23405,
@@ -1718,7 +1797,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 234050,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 23508,
@@ -1777,7 +1859,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 235080,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 23509,
@@ -1844,7 +1929,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 235090,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 24406,
@@ -1903,7 +1991,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 244060,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 24510,
@@ -1970,7 +2061,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 245100,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 24511,
@@ -2048,7 +2142,10 @@
           "type": 4,
           "hasSpine": true
         }
-      ]
+      ],
+      "normalAttackId": 245110,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 31101,
@@ -2091,7 +2188,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 311010,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 31406,
@@ -2150,7 +2250,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 314060,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 31510,
@@ -2228,7 +2331,10 @@
           "type": 4,
           "hasSpine": true
         }
-      ]
+      ],
+      "normalAttackId": 315100,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 31511,
@@ -2295,7 +2401,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 315110,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 31512,
@@ -2354,7 +2463,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 315120,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 31513,
@@ -2413,7 +2525,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 315130,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 31514,
@@ -2491,7 +2606,10 @@
           "type": 4,
           "hasSpine": true
         }
-      ]
+      ],
+      "normalAttackId": 315140,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 31517,
@@ -2558,7 +2676,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 315170,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 32202,
@@ -2609,7 +2730,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 322020,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 32404,
@@ -2668,7 +2792,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 324040,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 32407,
@@ -2727,7 +2854,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 324070,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 32515,
@@ -2794,7 +2924,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 325150,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 32516,
@@ -2861,7 +2994,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 325160,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 33303,
@@ -2912,7 +3048,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 333030,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 33405,
@@ -2971,7 +3110,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 334050,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 33508,
@@ -3038,7 +3180,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 335080,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 34509,
@@ -3105,7 +3250,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 345090,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 41301,
@@ -3156,7 +3304,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 413010,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 41403,
@@ -3215,7 +3366,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 414030,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 41511,
@@ -3282,7 +3436,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 415110,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 41512,
@@ -3360,7 +3517,10 @@
           "type": 5,
           "hasSpine": true
         }
-      ]
+      ],
+      "normalAttackId": 415120,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 41514,
@@ -3438,7 +3598,10 @@
           "type": 5,
           "hasSpine": true
         }
-      ]
+      ],
+      "normalAttackId": 415140,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 41518,
@@ -3505,7 +3668,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 415180,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 42402,
@@ -3564,7 +3730,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 424020,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 42502,
@@ -3652,7 +3821,10 @@
           "type": 5,
           "hasSpine": true
         }
-      ]
+      ],
+      "normalAttackId": 425020,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 42509,
@@ -3730,7 +3902,10 @@
           "type": 5,
           "hasSpine": true
         }
-      ]
+      ],
+      "normalAttackId": 425090,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 42510,
@@ -3808,7 +3983,10 @@
           "type": 5,
           "hasSpine": true
         }
-      ]
+      ],
+      "normalAttackId": 425100,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 42515,
@@ -3875,7 +4053,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 425150,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 43501,
@@ -3934,7 +4115,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 435010,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 43503,
@@ -4012,7 +4196,10 @@
           "type": 5,
           "hasSpine": true
         }
-      ]
+      ],
+      "normalAttackId": 435030,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 43513,
@@ -4090,7 +4277,10 @@
           "type": 5,
           "hasSpine": true
         }
-      ]
+      ],
+      "normalAttackId": 435130,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 43517,
@@ -4157,7 +4347,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 435170,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 44401,
@@ -4216,7 +4409,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 444010,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 44403,
@@ -4275,7 +4471,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 444030,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 44506,
@@ -4363,7 +4562,10 @@
           "type": 5,
           "hasSpine": true
         }
-      ]
+      ],
+      "normalAttackId": 445060,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 44507,
@@ -4430,7 +4632,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 445070,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 44508,
@@ -4518,7 +4723,10 @@
           "type": 5,
           "hasSpine": true
         }
-      ]
+      ],
+      "normalAttackId": 445080,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 44516,
@@ -4585,7 +4793,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 445160,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 51301,
@@ -4636,7 +4847,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 513010,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 51502,
@@ -4714,7 +4928,10 @@
           "type": 5,
           "hasSpine": true
         }
-      ]
+      ],
+      "normalAttackId": 515020,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 51507,
@@ -4792,7 +5009,10 @@
           "type": 5,
           "hasSpine": true
         }
-      ]
+      ],
+      "normalAttackId": 515070,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 51508,
@@ -4859,7 +5079,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 515080,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 51509,
@@ -4937,7 +5160,10 @@
           "type": 5,
           "hasSpine": true
         }
-      ]
+      ],
+      "normalAttackId": 515090,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 51512,
@@ -5004,7 +5230,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 515120,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 51515,
@@ -5082,7 +5311,10 @@
           "type": 5,
           "hasSpine": true
         }
-      ]
+      ],
+      "normalAttackId": 515150,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 51519,
@@ -5149,7 +5381,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 515190,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 52403,
@@ -5208,7 +5443,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 524030,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 52404,
@@ -5267,7 +5505,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 524040,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 52501,
@@ -5334,7 +5575,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 525010,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 52510,
@@ -5393,7 +5637,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 525100,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 52511,
@@ -5471,7 +5718,10 @@
           "type": 5,
           "hasSpine": true
         }
-      ]
+      ],
+      "normalAttackId": 525110,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 52512,
@@ -5522,7 +5772,10 @@
           "available": false
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 120011,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 52513,
@@ -5600,7 +5853,10 @@
           "type": 5,
           "hasSpine": true
         }
-      ]
+      ],
+      "normalAttackId": 525130,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 52517,
@@ -5667,7 +5923,10 @@
           "available": false
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 525170,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 53402,
@@ -5726,7 +5985,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 534020,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 53505,
@@ -5793,7 +6055,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 535050,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 53516,
@@ -5871,7 +6136,10 @@
           "type": 5,
           "hasSpine": true
         }
-      ]
+      ],
+      "normalAttackId": 535160,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 54401,
@@ -5930,7 +6198,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 544010,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 54506,
@@ -6008,7 +6279,10 @@
           "type": 5,
           "hasSpine": true
         }
-      ]
+      ],
+      "normalAttackId": 545060,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 54514,
@@ -6096,7 +6370,10 @@
           "type": 5,
           "hasSpine": true
         }
-      ]
+      ],
+      "normalAttackId": 545140,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 54518,
@@ -6163,7 +6440,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 545180,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 61503,
@@ -6230,7 +6510,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 615030,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 62504,
@@ -6297,7 +6580,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 625040,
+      "extraSkillIds": [],
+      "extraSkills": []
     },
     {
       "id": 63501,
@@ -6375,6 +6661,35 @@
           "type": 5,
           "hasSpine": true
         }
+      ],
+      "normalAttackId": 635010,
+      "extraSkillIds": [
+        635014,
+        635015,
+        635016
+      ],
+      "extraSkills": [
+        {
+          "id": 635014,
+          "name": "Raphael",
+          "description": "Khi viện quân chưa ra trận, hồi phục HP bằng 1% HP tối đa toàn phe ta, kèm 20% lực công bản thân cho chiến binh, pháp sư, 20% thủ cho Tank, Hỗ trợ, duy trì 2 lượt (hồi 2 lượt, thi triển hồi 1, chịu ảnh hưởng của tốc độ bản thân); khi phe bạn ra trận tử vong, lượt viện quân, hồi sinh đơn thể phe ta, hồi phục HP bằng 110% lực công (mỗi trận kích hoạt 1 lần, tối thiểu hồi phục 15% HP mục tiêu); sau khi viện quân ra trận, kèm 10% Miễn giảm S.Thương cho toàn phe ta, duy trì 2 lượt",
+          "icon": 6350141,
+          "iconAvailable": true
+        },
+        {
+          "id": 635015,
+          "name": "Raphael",
+          "description": "Khi phe bạn ra trận tử vong, lượt viện quân, hồi sinh đơn thể phe ta, hồi phục HP bằng 110% lực công; mỗi trận kích hoạt 1 lần",
+          "icon": 6350141,
+          "iconAvailable": true
+        },
+        {
+          "id": 635016,
+          "name": "Raphael",
+          "description": "Khi viện quân chưa ra trận, hồi phục HP bằng 1% HP tối đa cho toàn phe ta, kèm 20% lực công bản thân cho chiến binh, pháp sư, 20% thủ cho Tank, Hỗ trợ, duy trì 2 lượt (hồi 2 lượt, thi triển hồi 1, chịu ảnh hưởng của tốc độ bản thân)",
+          "icon": 6350141,
+          "iconAvailable": true
+        }
       ]
     },
     {
@@ -6442,7 +6757,10 @@
           "available": true
         }
       ],
-      "skins": []
+      "skins": [],
+      "normalAttackId": 645020,
+      "extraSkillIds": [],
+      "extraSkills": []
     }
   ],
   "skins": [
