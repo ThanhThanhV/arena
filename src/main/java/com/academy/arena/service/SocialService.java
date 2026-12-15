@@ -126,6 +126,8 @@ public class SocialService {
         if (targetId == null || targetId.equals(me.getId())) {
             throw new IllegalArgumentException("Không thể tự kết bạn với chính mình.");
         }
+        lockProfiles(me.getId(), targetId);
+        me = playerRepo.findById(me.getId()).orElseThrow();
         PlayerProfile target = playerRepo.findById(targetId)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy người chơi."));
         var existing = friendRepo.findByPlayerIdAndFriendId(me.getId(), targetId);
@@ -147,6 +149,8 @@ public class SocialService {
     @Transactional
     public FriendsOverviewDto accept(Long fromId) {
         PlayerProfile me = bootstrapService.getOrCreateDefaultPlayer();
+        lockProfiles(me.getId(), fromId);
+        me = playerRepo.findById(me.getId()).orElseThrow();
         Friendship req = friendRepo.findByPlayerIdAndFriendId(fromId, me.getId())
                 .filter(f -> Friendship.PENDING.equals(f.getStatus()))
                 .orElseThrow(() -> new IllegalArgumentException("Lời mời không còn tồn tại."));
@@ -173,6 +177,8 @@ public class SocialService {
     @Transactional
     public FriendsOverviewDto remove(Long otherId) {
         PlayerProfile me = bootstrapService.getOrCreateDefaultPlayer();
+        lockProfiles(me.getId(), otherId);
+        me = playerRepo.findById(me.getId()).orElseThrow();
         friendRepo.findByPlayerIdAndFriendId(me.getId(), otherId).ifPresent(friendRepo::delete);
         friendRepo.findByPlayerIdAndFriendId(otherId, me.getId())
                 .filter(f -> Friendship.ACCEPTED.equals(f.getStatus()))
@@ -184,6 +190,7 @@ public class SocialService {
     @Transactional
     public FriendsOverviewDto sendGift(Long friendId) {
         PlayerProfile me = bootstrapService.getOrCreateDefaultPlayer();
+        me = playerRepo.findByIdForUpdate(me.getId()).orElseThrow();
         LocalDate today = LocalDate.now();
         int sent = 0;
         for (Friendship f : friendRepo.findByPlayerId(me.getId())) {
@@ -208,6 +215,8 @@ public class SocialService {
     @Transactional
     public FriendsOverviewDto claimGifts() {
         PlayerProfile me = bootstrapService.getOrCreateDefaultPlayer();
+        // Serialize claims per recipient: a second request must see gifts consumed by the first.
+        me = playerRepo.findByIdForUpdate(me.getId()).orElseThrow();
         resetGiftCounter(me);
         int room = DAILY_GIFT_CLAIM_LIMIT - me.getFriendGiftClaims();
         if (room <= 0) {
@@ -277,6 +286,21 @@ public class SocialService {
         Friendship back = friendRepo.findByPlayerIdAndFriendId(other, self).orElseGet(() -> new Friendship(other, self, Friendship.ACCEPTED));
         back.setStatus(Friendship.ACCEPTED);
         friendRepo.save(back);
+    }
+
+    /**
+     * Khóa hồ sơ theo thứ tự ID cố định để tránh hai request kết bạn đồng thời
+     * cùng vượt giới hạn bạn bè và giảm nguy cơ deadlock khi A↔B gửi lời mời.
+     */
+    private void lockProfiles(Long firstId, Long secondId) {
+        Long low = Math.min(firstId, secondId);
+        Long high = Math.max(firstId, secondId);
+        playerRepo.findByIdForUpdate(low)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy người chơi."));
+        if (!low.equals(high)) {
+            playerRepo.findByIdForUpdate(high)
+                    .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy người chơi."));
+        }
     }
 
     private void ensureCapacity(Long playerId, String message) {
