@@ -1,5 +1,7 @@
 package com.academy.arena.service;
 
+import com.academy.arena.util.GameTime;
+
 import com.academy.arena.domain.catalog.GameCatalog;
 import com.academy.arena.domain.catalog.HeroTemplate;
 import com.academy.arena.domain.entity.ArenaProfile;
@@ -275,7 +277,7 @@ public class ArenaService {
             leaderboard.add(new ArenaOverviewDto.LeaderboardEntryDto(rank, c.name(), c.title(), c.rating(), c.power(), c.isPlayer()));
         }
 
-        LocalDate today = LocalDate.now();
+        LocalDate today = GameTime.today();
         boolean dailyClaimed = today.equals(arena.getLastDailyRewardDate());
         DailyRewardSpec dailySpec = resolveDailyReward(arena.getRating());
 
@@ -310,7 +312,7 @@ public class ArenaService {
                 arena.getWins() + arena.getLosses() >= SKIP_UNLOCK_BATTLES,
                 parseHistory(arena.getBattleHistory()),
                 arena.getSeasonBattles(),
-                Math.max(0L, java.time.Duration.between(java.time.LocalDateTime.now(),
+                Math.max(0L, java.time.Duration.between(java.time.GameTime.nowDateTime(),
                         arena.getSeasonStart().plusWeeks(1).atStartOfDay()).getSeconds()),
                 seasonChests(arena)
         );
@@ -464,7 +466,7 @@ public class ArenaService {
         PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         ArenaProfile arena = getOrCreateArenaProfile(profile.getId());
-        LocalDate today = LocalDate.now();
+        LocalDate today = GameTime.today();
         if (today.equals(arena.getLastDailyRewardDate())) {
             throw new IllegalStateException("Bạn đã nhận thưởng hạng Đấu Trường hôm nay rồi.");
         }
@@ -523,7 +525,7 @@ public class ArenaService {
     }
 
     private ArenaProfile getOrCreateArenaProfile(Long playerId) {
-        LocalDate today = LocalDate.now();
+        LocalDate today = GameTime.today();
         ArenaProfile arena = arenaRepo.findByPlayerId(playerId).orElseGet(() -> {
             ArenaProfile created = new ArenaProfile();
             created.setPlayerId(playerId);
