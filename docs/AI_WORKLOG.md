@@ -108,3 +108,7 @@
 - `core/hero-map.js`: tên gốc từ heroes.json; `core/state.js` đổi tên sau mỗi lần nạp state; `battle.js` đổi tên đơn vị trong báo cáo trận.
 - `screens/summon.js`: UICall + UIObtain (xuất thêm UICall, UICallShowTips, UIObtain vào pack local).
 - Kiểm tra trên server local: tên hiện Shana / Asuka Langley / Kirito / Ayanami Rei; triệu hồi cao cấp miễn phí ra Angewomon; không lỗi JS.
+
+## 2026-12-15 — [claude] v2-classic: Bảo Khí + cường hoá trang bị
+- `screens/heroes.js`: trang Bảo Khí (Panel_treasure), popup chọn dùng chung trang bị / Bảo Khí, nút Cường hoá / Rèn / Thăng sao cho món đang mặc.
+- Kiểm tra trên server local: mặc nhanh Bảo Khí (kích hoạt bộ 2 món), cường hoá vũ khí +0 → +1; không lỗi JS.

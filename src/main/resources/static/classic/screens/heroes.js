@@ -3,7 +3,7 @@
 // Chọn trang bị: UIMyHeroEquip. Thiên Phú / Ấn Ký dùng các popup gốc đã tái hiện (talent.js, sigil.js).
 
 import { itemCell, mountHvbvScreen, mountItem, openHvbvScreen, qualityFrame, uiTex } from '../engine/csb-ui.js';
-import { renderEquipIcon, renderSigilIcon } from '../engine/icons.js';
+import { renderEquipIcon, renderRelicIcon, renderSigilIcon } from '../engine/icons.js';
 import { packIcon } from '../engine/icon-pack.js';
 import { modelFor } from '../core/hero-map.js';
 import { GameApi } from '../core/api.js';
@@ -182,7 +182,7 @@ const BOTTOM = {
     equip: ['Button_equip_up'],
     gift: ['Button_previewing', 'Button_skillshop'],
     star: ['Panel_star_money', 'Button_star_lv_up'],
-    treasure: [],
+    treasure: ['Button_tre_list', 'Button_tre_get'],
     next: [],
 };
 const ALL_BOTTOM = ['Panel_money', 'Button_lv_up', 'Button_equip_up', 'Button_previewing', 'Button_skillshop', 'Panel_star_money',
@@ -200,8 +200,8 @@ function renderDetail() {
     ui.hide('Panel_main_star_high');
     setStars(ui, ui.el('Panel_main_star'), h.stars);
     // trang chưa làm → báo
-    if (['treasure', 'next'].includes(detail.tab)) {
-        showToast({ treasure: 'Bảo Khí', next: 'Giải phóng' }[detail.tab] + ' gốc sẽ làm ở bước sau.');
+    if (detail.tab === 'next') {
+        showToast('Giải phóng gốc chưa có trong backend.');
         detail.tab = 'culture';
     }
     TABS.forEach(t => { const b = ui.el(t.btn); if (b) b.classList.toggle('hv-tab-on', t.key === detail.tab); });
@@ -211,6 +211,7 @@ function renderDetail() {
     if (detail.tab === 'equip') renderEquip(ui, h);
     if (detail.tab === 'gift') renderGift(ui, h);
     if (detail.tab === 'star') renderStar(ui, h);
+    if (detail.tab === 'treasure') renderTreasure(ui, h);
 }
 
 // ------------------------------------------------------------------ Dưỡng
@@ -364,25 +365,73 @@ function equipAttrs(eq) {
     ].filter(([, v]) => v);
 }
 
-async function openEquipSelect(h, slot) {
+const RELIC_QUALITY = { COMMON: 1, RARE: 2, EPIC: 3, LEGENDARY: 5, PERFECT: 6 };
+// Panel_treasure_1..4 gốc
+const RELIC_SLOTS = ['CROWN', 'PENDANT', 'TOME', 'CHALICE'];
+const relicCell = (r) => itemCell({
+    iconHtml: renderRelicIcon(r.slotType, r.setType, r.grade, 100),
+    quality: RELIC_QUALITY[r.grade] || 0,
+    lv: r.enhanceLevel > 0 ? `+${r.enhanceLevel}` : '',
+    count: '★'.repeat(Math.max(1, r.stars || 1)),
+});
+
+/** Mô tả chung cho trang bị / Bảo Khí trong popup chọn (UIMyHeroEquip). */
+const GEAR = {
+    equip: {
+        list: () => state.data?.equipments || [],
+        cell: equipCell,
+        name: (e) => `${e.slotName} ${e.gradeName}${e.enhanceLevel ? ' +' + e.enhanceLevel : ''}`,
+        full: (e) => `${e.setName} • ${e.slotName} [${e.gradeName}]`,
+        color: (e) => e.gradeColor,
+        score: equipScore,
+        attrs: (e) => equipAttrs(e).map(([k, v, ic]) => [`${k}: +${typeof v === 'number' ? fmt(v) : v}`, ic]),
+        on: (e, h) => GameApi.equipGear(e.id, h.id),
+        off: (e) => GameApi.unequipGear(e.id),
+        up: (e) => (e.enhanceLevel >= e.maxEnhanceLevel
+            ? (e.canForge ? { label: 'Rèn', cost: e.forgeGoldCost, run: () => GameApi.forgeGear(e.id) } : null)
+            : { label: 'Cường hoá', cost: e.enhanceGoldCost, run: () => GameApi.enhanceGear(e.id, 1) }),
+        empty: 'Túi không có trang bị loại này',
+    },
+    relic: {
+        list: () => state.data?.relics || [],
+        cell: relicCell,
+        name: (r) => `${r.slotName} ${r.gradeName}${r.enhanceLevel ? ' +' + r.enhanceLevel : ''}`,
+        full: (r) => `${r.setName} • ${r.slotName} [${r.gradeName}] ${r.stars}★`,
+        color: (r) => r.gradeColor,
+        score: (r) => r.powerScore || 0,
+        attrs: (r) => String(r.statSummary || '').split('•').map(t => [t.trim(), 'icon_uiattribute_attribute_1.png']).filter(([t]) => t),
+        on: (r, h) => GameApi.equipRelic(h.id, r.id),
+        off: (r) => GameApi.unequipRelic(r.id),
+        up: (r) => (r.canEnhance ? { label: 'Cường hoá', cost: r.enhanceGoldCost, run: () => GameApi.enhanceRelic(r.id) }
+            : (r.canStarUp ? { label: 'Thăng sao', cost: r.starUpGoldCost, run: () => GameApi.starUpRelic(r.id) } : null)),
+        empty: 'Túi không có Bảo Khí loại này',
+    },
+};
+
+async function openEquipSelect(h, slot, kind = 'equip') {
+    const G = GEAR[kind];
     const ui = await openHvbvScreen('UIMyHeroEquip');
     const tpl = ui.el('Panel_equip');
     const attrTpl = ui.el('Panel_attr');
-    const fill = (row, eq, worn) => {
+    const run = (fn) => withActionLock(async () => {
+        try { await fn(); ui.close(); await refreshState(); } catch (e) { showToast(e.message || 'Không thực hiện được', true); }
+    });
+    const fill = (row, it, worn) => {
         const r = (n) => row.querySelector(`[data-n="${n}"]`);
-        mountItem(r('Panel_equip_item'), equipCell(eq));
+        mountItem(r('Panel_equip_item'), G.cell(it));
         const name = r('Text_equip_name');
-        if (name) { name.textContent = `${eq.setName} • ${eq.slotName} [${eq.gradeName}]${eq.enhanceLevel ? ' +' + eq.enhanceLevel : ''}`; name.style.color = eq.gradeColor || '#fff'; }
-        const sc = r('Text_score'); if (sc) sc.textContent = `Điểm: ${fmt(equipScore(eq))}`;
+        if (name) { name.textContent = G.name(it); name.style.color = G.color(it) || '#fff'; }
+        row.title = G.full(it);
+        const sc = r('Text_score'); if (sc) sc.textContent = `Điểm: ${fmt(G.score(it))}`;
         const al = r('ListView_attrs');
         if (al && attrTpl) {
             al.innerHTML = '';
-            equipAttrs(eq).forEach(([k, v, ic]) => {
+            G.attrs(it).forEach(([text, ic]) => {
                 const a = attrTpl.cloneNode(true);
                 a.classList.remove('hvu-hide');
                 a.style.left = ''; a.style.bottom = '';
                 const img = a.querySelector('[data-n="Image_attribute"]'); if (img) img.style.backgroundImage = `url('${uiTex(ic)}')`;
-                const t = a.querySelector('[data-n="Text_attribute"]'); if (t) t.textContent = `${k}: +${typeof v === 'number' ? fmt(v) : v}`;
+                const t = a.querySelector('[data-n="Text_attribute"]'); if (t) t.textContent = text;
                 al.appendChild(a);
             });
         }
@@ -391,16 +440,42 @@ async function openEquipSelect(h, slot) {
         const tOff = r('Text_putoff'); if (tOff) tOff.textContent = 'Tháo';
         if (on) on.classList.toggle('hvu-hide', worn);
         if (off) off.classList.toggle('hvu-hide', !worn);
-        const act = (fn) => (ev) => {
-            ev.stopPropagation();
-            withActionLock(async () => {
-                try { await fn(); ui.close(); await refreshState(); } catch (e) { showToast(e.message || 'Không thực hiện được', true); }
-            });
-        };
-        if (on) on.onclick = act(() => GameApi.equipGear(eq.id, h.id));
-        if (off) off.onclick = act(() => GameApi.unequipGear(eq.id));
+        if (on) on.onclick = (ev) => { ev.stopPropagation(); run(() => G.on(it, h)); };
+        if (off) off.onclick = (ev) => { ev.stopPropagation(); run(() => G.off(it)); };
+        // món đang mặc: thêm nút Cường hoá / Rèn / Thăng sao (giữ popup mở để bấm liên tục)
+        const up = worn ? G.up(it) : null;
+        if (up && off) {
+            off.style.transform = 'scale(.82)';
+            off.style.bottom = '62px';
+            const b = off.cloneNode(true);
+            b.removeAttribute('data-n');
+            b.style.backgroundImage = `url('${uiTex('common_16.png')}')`;
+            b.style.bottom = '4px';
+            const t = b.querySelector('.hvu-text'); if (t) t.textContent = up.label;
+            b.title = `${up.label}: ${fmt(up.cost)} vàng`;
+            b.onclick = (ev) => {
+                ev.stopPropagation();
+                withActionLock(async () => {
+                    try {
+                        await up.run();
+                        await refreshState();
+                        const fresh = G.list().find(x => x.id === it.id);
+                        if (fresh) { row.querySelectorAll('[data-up]').forEach(x => x.remove()); off.style.transform = ''; off.style.bottom = ''; fill(row, fresh, true); }
+                        showToast(`${up.label} thành công`);
+                    } catch (e) { showToast(e.message || 'Không thực hiện được', true); }
+                });
+            };
+            b.dataset.up = '1';
+            off.parentElement.appendChild(b);
+            const cost = document.createElement('div');
+            cost.dataset.up = '1';
+            cost.className = 'hvu hvu-text';
+            cost.style.cssText = `left:${parseFloat(off.style.left) - 120}px;bottom:14px;width:120px;height:30px;justify-content:flex-end;font-size:20px;color:#ffe873;text-shadow:0 0 3px #000`;
+            cost.innerHTML = `${packIcon('cur:GOLD', 26) || ''}&nbsp;${fmtCompact(up.cost)}`;
+            off.parentElement.appendChild(cost);
+        }
     };
-    const all = state.data?.equipments || [];
+    const all = G.list();
     const cur = all.find(e => e.equippedHeroId === h.id && e.slotType === slot);
     const nowBox = ui.el('Panel_now_equip');
     if (nowBox) {
@@ -414,23 +489,71 @@ async function openEquipSelect(h, slot) {
         }
     }
     const list = ui.el('ListView_equip');
-    const cands = all.filter(e => !e.equippedHeroId && e.slotType === slot).sort((a, b) => equipScore(b) - equipScore(a));
+    const cands = all.filter(e => !e.equippedHeroId && e.slotType === slot).sort((a, b) => G.score(b) - G.score(a));
     if (list && tpl) {
         list.innerHTML = '';
-        if (cur) { list.style.height = '520px'; }
-        cands.forEach(eq => {
+        if (cur) list.style.height = '520px';
+        cands.forEach(it => {
             const row = tpl.cloneNode(true);
             row.classList.remove('hvu-hide');
             row.style.marginBottom = '8px';
-            fill(row, eq, false);
+            fill(row, it, false);
             list.appendChild(row);
         });
     }
     if (tpl) tpl.classList.add('hvu-hide');
     if (attrTpl) attrTpl.classList.add('hvu-hide');
     ui.show('Image_no_list', !cands.length);
-    ui.text('Text_no_list_des', 'Túi không có trang bị loại này');
+    ui.text('Text_no_list_des', G.empty);
     ui.hide('Text_title');
+}
+
+// ------------------------------------------------------------------ Bảo Khí (Panel_treasure)
+function renderTreasure(ui, h) {
+    ['Image_suitlight_1', 'Image_suitlight_2', 'Image_suitlight_3', 'Image_suitlight_4', 'Image_suit_light', 'Image_suit_bg',
+        'Panel_suit_effect', 'Button_rule', 'Button_tre_preview', 'Image_tre_suit', 'Button_tre_shop'].forEach(n => ui.all(n).forEach(e => ui.hide(e)));
+    const mine = (state.data?.relics || []).filter(r => r.equippedHeroId === h.id);
+    const free = (state.data?.relics || []).filter(r => !r.equippedHeroId);
+    RELIC_SLOTS.forEach((slot, i) => {
+        const p = ui.el(`Panel_treasure_${i + 1}`);
+        if (!p) return;
+        const q = (n) => p.querySelector(`[data-n="${n}"]`);
+        ['Image_reson', 'Image_unlock'].forEach(n => { const e = q(n); if (e) e.classList.add('hvu-hide'); });
+        const r = mine.find(x => x.slotType === slot);
+        const holder = q('Panel_item');
+        if (r) { mountItem(holder, relicCell(r)); if (holder) holder.style.transform = 'scale(.76)'; } else if (holder) holder.innerHTML = '';
+        p.style.pointerEvents = 'auto';
+        p.style.cursor = 'pointer';
+        p.style.filter = !r && free.some(x => x.slotType === slot) ? 'drop-shadow(0 0 6px #ff5b3a)' : '';
+        p.title = r ? `${r.setName} • ${r.slotName} [${r.gradeName}] ${r.stars}★ — ${r.statSummary}` : 'Chạm để mặc Bảo Khí';
+        p.onclick = (ev) => { ev.stopPropagation(); openEquipSelect(h, slot, 'relic'); };
+    });
+    // hiệu ứng bộ đang kích hoạt
+    let info = ui.root.querySelector('.hv-relic-set');
+    const host = ui.el('Panel_tre_info');
+    if (!info && host) {
+        info = document.createElement('div');
+        info.className = 'hvu hv-relic-set';
+        info.style.cssText = 'left:285px;bottom:560px;width:280px;height:150px;color:#fff;font:600 19px system-ui;line-height:1.35;text-shadow:0 0 3px #000,0 0 3px #000;white-space:normal';
+        host.appendChild(info);
+    }
+    if (info) {
+        const sets = h.activeRelicSetBonuses || [];
+        info.innerHTML = sets.length
+            ? sets.map(b => `<div style="color:${b.colorHex || '#ffe873'}">${b.setName} (${b.equippedCount}/4)</div>`
+                + `<div style="opacity:${b.twoPieceActive ? 1 : 0.5}">2 món: ${b.twoPieceDesc}</div>`
+                + `<div style="opacity:${b.fourPieceActive ? 1 : 0.5}">4 món: ${b.fourPieceDesc}</div>`).join('')
+            : '<div style="opacity:.75">Mặc đủ 2/4 món cùng bộ để kích hoạt hiệu ứng bộ</div>';
+    }
+    const txt = (btn, t) => { const b = ui.el(btn); const e = b && b.querySelector('.hvu-text'); if (e) e.textContent = t; };
+    txt('Button_tre_list', 'Tháo hết');
+    txt('Button_tre_get', 'Mặc nhanh');
+    ui.click('Button_tre_list', () => withActionLock(async () => {
+        try { await GameApi.unequipAllRelics(h.id); await refreshState(); } catch (e) { showToast(e.message || 'Không tháo được', true); }
+    }));
+    ui.click('Button_tre_get', () => withActionLock(async () => {
+        try { await GameApi.quickEquipRelics(h.id); await refreshState(); showToast('Đã mặc nhanh Bảo Khí'); } catch (e) { showToast(e.message || 'Không mặc được', true); }
+    }));
 }
 
 // ------------------------------------------------------------------ Thiên Phú

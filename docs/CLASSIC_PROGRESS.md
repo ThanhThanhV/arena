@@ -52,6 +52,8 @@ Cập nhật: 2026-12-15. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
 - Màn tướng gốc: ảnh `HeroDraw`, tên, sao, chuyển tướng ◀ ▶.
   - **Dưỡng**: lực chiến, cấp/tối đa, bậc, HP/Công/Thủ/Tốc, 4 kỹ năng (icon gốc), **Lên cấp / Đột phá** (EXP + vàng / đá + vàng).
   - **Trang bị**: 4 ô (kiếm, mũ, áo, giày) + 2 ô **Ấn Ký**; chạm ô → **UIMyHeroEquip** (đang mặc + danh sách, điểm, thuộc tính, Mặc/Tháo); **Mặc nhanh**.
+  - **Bảo Khí**: 4 ô (vương miện, mặt dây, sách, chén) → chọn Bảo Khí trong UIMyHeroEquip; hiệu ứng bộ 2/4 món đang kích hoạt; **Mặc nhanh** / **Tháo hết**.
+  - Popup chọn trang bị / Bảo Khí: món đang mặc có thêm **Cường hoá** (+1, hiện giá vàng; trang bị tối đa cấp → **Rèn**; Bảo Khí hết cường hoá → **Thăng sao**), bấm liên tục không đóng popup.
   - **Thiên phú**: 3 ô (khoá theo sao) → Lĩnh hội (**UIMyHeroGift**) / nâng cấp (**UIMyHeroSkillUp**); Tiệm kỹ năng.
   - **Thức tỉnh**: sao hiện tại → sau, cấp tối đa, cấp kỹ năng, % Công/HP; tự chọn phôi (bản thể, tướng chỉ định hoặc mảnh, phôi cùng hệ hoặc mảnh) như backend; báo thiếu gì; xác nhận → `/api/heroes/{id}/awaken`.
 - **Bày trận (UILine)**: sân 9 ô với Spine tướng, 6 trận hình của backend (nút Trận hình đổi kiểu), danh sách tướng lọc theo hệ, chạm để thêm/rút, **Tự xếp** (tank lên hàng trước), **Lưu** → `PUT /api/formation`. Mở từ Ra Trận (Đội hình) và Anh Hùng (Bày trận); lưu xong đội chạy ở màn treo máy cập nhật ngay.
@@ -69,7 +71,7 @@ Cập nhật: 2026-12-15. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
 ## Chưa làm / tiếp theo
 
 1. Trận đánh: đạn bay (`OrbType`/`OrbEffect`), hiệu ứng cảnh (`u_SceneEffectId`), biểu tượng buff/debuff trên đầu tướng (`res/sbuff`), âm thanh.
-2. Bảo Khí, cường hoá trang bị (UITipsEquip), chọn phôi thức tỉnh thủ công.
+2. Chọn phôi thức tỉnh thủ công, popup chi tiết trang bị gốc (UITipsEquip).
 3. Bản đồ chương / danh sách ải, rương chương.
 4. Triệu hồi, cửa hàng, nhiệm vụ, thư, bạn bè… (các nút còn báo "chưa tái hiện").
 5. Popup chi tiết vật phẩm (UITipsItem).
