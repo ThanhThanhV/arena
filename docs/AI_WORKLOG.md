@@ -1,3 +1,8 @@
+## 2026-12-15 — GPT — Guest social-data cleanup audit
+- Đã phát hiện và sửa BUG-08: Guest purge trước đây không xóa các dòng `Friendship` mà Guest là người gửi hoặc người nhận. Bổ sung xóa quan hệ hai chiều trước khi xóa hồ sơ; cập nhật integration test tạo hai Guest, seed quan hệ hai chiều, purge một Guest và xác nhận Guest còn lại vẫn tồn tại.
+- File chạm: `FriendshipRepository.java`, `GuestCleanupService.java`, `V1BugFixesTest.java`, `bugs.md`, file này.
+- Kiểm tra: source diff đã rà; cần chờ CI `mvn test` xác nhận. Chưa chạy browser E2E.
+
 # AI Worklog — nhật ký bàn giao giữa các agent
 
 Mỗi phiên làm việc thêm một mục **ở đầu danh sách** (mới nhất trên cùng). Giữ ngắn gọn. Quy trình: xem mục "Làm việc nhiều agent" trong `AGENTS.md`.
