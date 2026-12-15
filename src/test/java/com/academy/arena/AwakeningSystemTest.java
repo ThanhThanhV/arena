@@ -11,6 +11,7 @@ import com.academy.arena.dto.AwakeningRequest;
 import com.academy.arena.repository.EquipmentInstanceRepository;
 import com.academy.arena.repository.HeroInstanceRepository;
 import com.academy.arena.repository.TalentItemRepository;
+import com.academy.arena.service.SummonService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
@@ -256,9 +257,10 @@ class AwakeningSystemTest {
         assertEquals(shardsBeforeSplit + 50, heroRepo.findById(mainId).orElseThrow().getShards(),
                 "Main copy must receive +50 shards from split copy");
 
-        // 3. Hero slot capacity check before summon: fill to 95/100 -> summon x10 blocked (409) without spending tickets, x1 succeeds
+        // 3. Hero slot capacity check before summon: leave only 5 free slots -> summon x10 blocked (409), x1 succeeds
         long curTotal = heroRepo.countByPlayerId(playerId);
-        for (long k = curTotal; k < 95; k++) {
+        long fullThreshold = SummonService.MAX_HERO_SLOTS - 5L;
+        for (long k = curTotal; k < fullThreshold; k++) {
             HeroInstance filler = new HeroInstance();
             filler.setPlayerId(playerId);
             filler.setTemplateCode("DIV_AURORA");
@@ -282,7 +284,7 @@ class AwakeningSystemTest {
 
         mockMvc.perform(post("/api/summon").param("count", "1").with(csrf()).session(session))
                 .andExpect(status().isOk());
-        assertEquals(96L, heroRepo.countByPlayerId(playerId));
+        assertEquals(SummonService.MAX_HERO_SLOTS - 4L, heroRepo.countByPlayerId(playerId));
 
         // 4. Batch Quick Return (Điều trả nhanh): SPLIT 3 duplicate DIV_AURORA + DISMANTLE 4 filler heroes
         List<HeroInstance> allNow = heroRepo.findByPlayerIdOrderByIdAsc(playerId);
@@ -317,7 +319,7 @@ class AwakeningSystemTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.processedCount").value(4))
                 .andExpect(jsonPath("$.soulCoinsGained", greaterThan(0)));
-        assertEquals(89L, heroRepo.countByPlayerId(playerId));
+        assertEquals(SummonService.MAX_HERO_SLOTS - 11L, heroRepo.countByPlayerId(playerId));
     }
 
     @Test
