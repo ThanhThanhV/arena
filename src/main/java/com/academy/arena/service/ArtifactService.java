@@ -55,7 +55,7 @@ public class ArtifactService {
         inst.setLevel(1);
         inst = artifactRepo.save(inst);
         return toDto(def, inst, profile);
-    
+    }
 
     @Transactional
     public ArtifactDto equip(String code) {
@@ -67,7 +67,7 @@ public class ArtifactService {
         profile.setEquippedArtifactCode(code);
         playerRepo.save(profile);
         return toDto(def, inst, profile);
-    
+    }
 
     @Transactional
     public ArtifactDto upgrade(String code) {
@@ -94,7 +94,7 @@ public class ArtifactService {
         inst.setLevel(inst.getLevel() + 1);
         inst = artifactRepo.save(inst);
         return toDto(def, inst, profile);
-    
+    }
 
     public List<ArtifactDto> getArtifactDtos(PlayerProfile profile) {
         List<ArtifactInstance> owned = artifactRepo.findByPlayerIdOrderByIdAsc(profile.getId());
