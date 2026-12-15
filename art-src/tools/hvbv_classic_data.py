@@ -28,7 +28,7 @@ def split_top(body):
             elif ch == ',' and depth == 0:
                 out.append(cur.strip()); cur = ''; continue
         cur += ch
-        escaped = ch == '\\' and not escaped if ch == '\\' else False
+        escaped = ch == '\' and not escaped if ch == '\' else False
     if cur.strip(): out.append(cur.strip())
     return out
 
@@ -36,10 +36,10 @@ def load_tab(name, directory=DATA):
     rows, header = {}, None
     if not os.path.isdir(directory): return header, rows
     for fn in sorted(os.listdir(directory)):
-        if not re.match(rf'TAB_{name}_\\d+\\.lua$', fn): continue
+        if not re.match(rf'TAB_{name}_\d+\.lua$', fn): continue
         with open(os.path.join(directory, fn), encoding='utf-8') as stream:
             for line in stream:
-                m = re.match(rf'TAB_{name}\\[(-?\\d+)\\] = \\{{(.*)\\}}\\s*$', line)
+                m = re.match(rf'TAB_{name}\[(-?\d+)\] = \{{(.*)\}}\s*$', line)
                 if not m: continue
                 vals = split_top(m.group(2))
                 if m.group(1) == '-1': header = [lua_value(v) for v in vals]
@@ -54,7 +54,7 @@ def field(row, columns, key):
     return lua_value(row[i]) if i is not None and i < len(row) else None
 
 def number_list(value):
-    return [int(x) for x in re.findall(r'\\d+', str(value or ''))]
+    return [int(x) for x in re.findall(r'\d+', str(value or ''))]
 
 def indexed_skills(rows, header):
     columns = {name: i for i, name in enumerate(header or [])}
