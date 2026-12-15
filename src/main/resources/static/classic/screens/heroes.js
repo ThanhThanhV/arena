@@ -239,23 +239,27 @@ function openOriginalHeroDetail(hero) {
     const meta = detailNode('div', 'hv-original-meta', `${hero.raceName} • ${hero.typeName} • ${hero.initialStar}★ • ID ${hero.id}`);
     const role = detailNode('div', 'hv-original-meta', hero.typeInfo || hero.typeShow || '');
     const desc = detailNode('p', 'hv-original-desc', hero.description || hero.originalDescription || '');
-    const skillTitle = detailNode('h3', '', 'Kỹ năng gốc');
-    const skills = detailNode('div', 'hv-original-skills');
-    (hero.skills || []).forEach((skill, i) => {
-        const item = detailNode('div', 'hv-original-skill');
-        if (skill.iconAvailable) {
-            const img = document.createElement('img');
-            img.src = `${ICON}Skill/skill_${skill.icon}.png`;
-            img.alt = skill.name || '';
-            item.appendChild(img);
-        } else item.appendChild(detailNode('div', '', '✦'));
-        const body = detailNode('div');
-        body.appendChild(detailNode('b', '', skill.name || `Kỹ năng ${i + 1}`));
-        body.appendChild(detailNode('small', '', skill.description || 'Chưa có mô tả trong bảng kỹ năng.'));
-        item.appendChild(body);
-        skills.appendChild(item);
-    });
-    info.append(name, meta, role, desc, skillTitle, skills);
+    const appendSkillGroup = (title, rows) => {
+        if (!rows?.length) return;
+        info.appendChild(detailNode('h3', '', title));
+        const list = detailNode('div', 'hv-original-skills');
+        rows.forEach((skill, i) => {
+            const item = detailNode('div', 'hv-original-skill');
+            if (skill.iconAvailable) {
+                const img = document.createElement('img');
+                img.src = `${ICON}Skill/skill_${skill.icon}.png`;
+                img.alt = skill.name || '';
+                item.appendChild(img);
+            } else item.appendChild(detailNode('div', '', '✦'));
+            const body = detailNode('div');
+            body.appendChild(detailNode('b', '', skill.name || `Kỹ năng ${i + 1}`));
+            body.appendChild(detailNode('small', '', skill.description || 'Chưa có mô tả trong bảng kỹ năng.'));
+            item.appendChild(body);
+            list.appendChild(item);
+        });
+        info.appendChild(list);
+    };
+
 
     let stage = null;
     let closed = false;
