@@ -53,3 +53,13 @@
 - Code commits: `16dc475b` (repository row locks), `57950afb` (Friendship version), `6051bdf5` (SocialService wiring). `bugs.md` updated at `5ce3ebc0`.
 - CI PASS for code commit `6051bdf5` at run `49481885332`; social integration flow and all tests passed.
 - Remaining: no concurrent sender/recipient stress test; existing Group3SocialApiIntegrationTest covers the ordinary send/claim flow.
+
+
+## 2026-12-15 — GPT — Tohka idle: route original PNG into live cutout renderer
+- Tạo roadmap riêng tại `docs/animation/div_tohka/IDLE_ROADMAP.md`, ghi rõ nguồn asset, 7 bước, trạng thái, rủi ro và tiêu chí QA.
+- Audit xác nhận `div_tohka.png` (256×256) là sprite gốc; `div_tohka_idle_20f.png` đã tồn tại nhưng không được mặc định coi là layer rig tách từ PNG gốc.
+- Xác nhận đường tích hợp hiện hữu: `battle/render-units.js` → `drawSilkyIdle()` trong `idle-animator.js` → `drawTohkaLive()`.
+- Thay đổi: renderer truyền `AssetLoader.getHeroSprite('div_tohka')` vào idle options; idle animator ưu tiên sprite gốc khi gọi `drawTohkaLive()`. Bump query version cho module `battle/render-units.js`.
+- Phạm vi: chỉ thay nguồn đầu vào cho phần idle cutout; không sửa PNG gốc, idle sheet, basic/KN1/KN3 sheets hoặc cut-in.
+- Commits: `68254f0e` (roadmap), `d2af9cd8` (renderer source), `7a2ef8c2` (idle route), `a56853bb` (cache bust), `844d2dbe` (roadmap progress).
+- Verification: kiểm tra nội dung file/đường gọi sau cập nhật; **chưa chạy browser E2E**, chưa xác nhận trực quan GIF/idle trong runtime. Tách hiện tại vẫn là heuristic mask theo vùng, chưa phải rig mask hoàn chỉnh và chưa phục dựng pixel khuất.
