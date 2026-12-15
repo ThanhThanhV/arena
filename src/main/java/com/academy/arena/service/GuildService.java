@@ -174,7 +174,8 @@ public class GuildService {
 
     @Transactional
     public GuildOverviewDto createGuild(String name, String bannerIcon, String notice) {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         seedNpcGuildsIfEmpty();
         GuildMember member = getOrCreateMember(profile.getId());
         if (member.getGuildId() != null) {
@@ -222,11 +223,12 @@ public class GuildService {
         memberRepo.save(member);
 
         return getOverview();
-    }
+    
 
     @Transactional
     public GuildOverviewDto joinGuild(Long guildId) {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         seedNpcGuildsIfEmpty();
         GuildMember member = getOrCreateMember(profile.getId());
         if (member.getGuildId() != null) {
@@ -247,11 +249,12 @@ public class GuildService {
         memberRepo.save(member);
 
         return getOverview();
-    }
+    
 
     @Transactional
     public GuildOverviewDto leaveGuild() {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         GuildMember member = getOrCreateMember(profile.getId());
         if (member.getGuildId() == null) {
             throw new IllegalStateException("Bạn chưa gia nhập Bang Hội nào.");
@@ -280,11 +283,12 @@ public class GuildService {
         member.setRoleTitle("Tự Do");
         memberRepo.save(member);
         return getOverview();
-    }
+    
 
     @Transactional
     public ShopBuyResultDto checkIn() {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         GuildMember member = getOrCreateMember(profile.getId());
         Guild guild = requirePlayerGuild(member);
         if (member.isCheckedInToday()) {
@@ -308,11 +312,12 @@ public class GuildService {
                 "Điểm danh Bang thành công! +" + coinsGain + " Xu Bang, +" + expGain + " EXP Bang.",
                 "GUILD_CHECKIN"
         );
-    }
+    
 
     @Transactional
     public ShopBuyResultDto donate(String type) {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         GuildMember member = getOrCreateMember(profile.getId());
         Guild guild = requirePlayerGuild(member);
         if (member.getDonationsUsedToday() >= DAILY_DONATE_LIMIT) {
@@ -357,11 +362,12 @@ public class GuildService {
                 "Cống hiến thành công! +" + coinsGain + " Xu Bang, +" + expGain + " EXP Bang.",
                 "GUILD_DONATE_" + normalized
         );
-    }
+    
 
     @Transactional
     public GuildBossBattleReportDto battleGuildBoss() {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         GuildMember member = getOrCreateMember(profile.getId());
         Guild guild = requirePlayerGuild(member);
 
@@ -460,14 +466,15 @@ public class GuildService {
                 guild.getBossMaxHp(),
                 coinsGain
         );
-    }
+    
 
     @Transactional
     public GuildOverviewDto upgradeTech(HeroRole role) {
         if (role == null) {
             throw new IllegalArgumentException("Vai trò anh hùng không hợp lệ.");
         }
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         GuildMember member = getOrCreateMember(profile.getId());
         requirePlayerGuild(member);
         GuildTech tech = techRepo.findByPlayerIdAndHeroRole(profile.getId(), role)
@@ -489,7 +496,7 @@ public class GuildService {
         techRepo.save(tech);
 
         return getOverview();
-    }
+    
 
     @Transactional
     public ShopBuyResultDto buyShopOffer(String offerCode) {
@@ -497,7 +504,8 @@ public class GuildService {
         if (offer == null) {
             throw new IllegalArgumentException("Gói Shop Bang Hội không tồn tại: " + offerCode);
         }
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         GuildMember member = getOrCreateMember(profile.getId());
         requirePlayerGuild(member);
         Set<String> purchased = parsePurchased(member.getShopPurchasedCodes());
@@ -527,7 +535,7 @@ public class GuildService {
         questService.recordShopBuy(profile.getId());
 
         return new ShopBuyResultDto("Đã đổi thành công: " + offer.name(), offer.code());
-    }
+    
 
     private void seedNpcGuildsIfEmpty() {
         if (guildRepo.count() > 0) {
