@@ -475,4 +475,4 @@ Player row locks serialize requests from one player, but they do not serialize u
 
 **Fix:** `recordGuildAction()` now grants Battle Pass battle XP only when `isBossBattle` is true; check-in and donation actions do not grant it. Added an integration test asserting Guild Boss event recording adds the expected Battle Pass XP.
 
-**Status:** Fixed in commits `c231e048` and `16959e3c`. CI pending.
+**Status:** Fixed in commits `c231e048` and `16959e3c`. CI PASS at `16959e3c` (92 tests, 0 failures, 0 errors).
