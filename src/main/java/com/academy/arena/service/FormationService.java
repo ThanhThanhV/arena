@@ -42,6 +42,8 @@ public class FormationService {
         }
 
         PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        profile = playerRepo.findByIdForUpdate(profile.getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         Set<Long> ownedIds = new HashSet<>();
         for (HeroInstance h : heroRepo.findByPlayerIdOrderByIdAsc(profile.getId())) {
             ownedIds.add(h.getId());
