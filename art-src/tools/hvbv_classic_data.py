@@ -101,6 +101,8 @@ for hero_id, values in sorted(hero_rows.items()):
     variants = sorted(m for m in sanims if m == model_id or m.startswith(model_id + '_'))
     if model_id not in variants: variants.insert(0, model_id)
     skills = [read_skill(sid, source_skills, local_skills, os.path.join(ICON, 'Skill')) for sid in skill_ids]
+    extra_skill_ids = number_list(values[hero_columns['u_ExtraSkillID']]) if 'u_ExtraSkillID' in hero_columns else []
+    extra_skills = [read_skill(sid, source_skills, local_skills, os.path.join(ICON, 'Skill')) for sid in extra_skill_ids]
     hero_skins = [{'modelId': s['modelId'], 'name': s['name'], 'type': s['type'], 'hasSpine': s['hasSpine']}
         for s in skin_catalog if s['modelId'].startswith(model_id + '_') and s['hasSpine']]
     head = os.path.isfile(os.path.join(ICON, 'HeroHead', f'herohead_{model_id}.png'))
@@ -112,8 +114,7 @@ for hero_id, values in sorted(hero_rows.items()):
         'type': g('HeroType'), 'typeName': {1:'Chiến Binh',2:'Pháp Sư',3:'Tank',4:'Hỗ Trợ'}.get(g('HeroType'),'Khác'),
         'typeInfo': gi('s_HeroTypeInfo') or g('s_HeroTypeInfo'), 'typeShow': gi('s_HeroTypeShow') or g('s_HeroTypeShow'),
         'heroGroup': g('HeroGroup'), 'initialStar': g('InitialStar'), 'quality': g('Quality'), 'sequence': g('Sequence'),
-        'isCoreHero': g('IsCoreHero'), 'skinId': g('SkinId'), 'skillIds': skill_ids, 'skills': skills,
-        'modelId': model_id, 'model': 'sanim_' + model_id, 'modelAvailable': spine_ok,
+        'isCoreHero': g('IsCoreHero'), 'skinId': g('SkinId'), 'normalAttackId': g('NormalAttID'), 'skillIds': skill_ids, 'skills': skills,\n        'extraSkillIds': extra_skill_ids, 'extraSkills': extra_skills,\n        'modelId': model_id, 'model': 'sanim_' + model_id, 'modelAvailable': spine_ok,
         'headAvailable': head, 'drawAvailable': draw,
         'models': [{'id': m, 'available': m in sanims} for m in variants], 'skins': hero_skins})
 
@@ -123,7 +124,7 @@ catalog = {'version': 2, 'source': ['TAB_Hero','TAB_Hero(datai)','TAB_Shero','TA
         'missingSpine': [{'id':h['id'],'name':h['name'],'modelId':h['modelId']} for h in out if not h['modelAvailable']],
         'withHead': sum(1 for h in out if h['headAvailable']), 'withDraw': sum(1 for h in out if h['drawAvailable']),
         'skinWithSpine': sum(1 for s in skin_catalog if s['hasSpine']),
-        'skillCount': sum(len(h['skills']) for h in out),
+        'skillCount': sum(len(h['skills']) for h in out), 'extraSkillCount': sum(len(h['extraSkills']) for h in out),
         'skillIconsAvailable': sum(1 for h in out for s in h['skills'] if s['iconAvailable']),
         'missingSkillData': [{'heroId': h['id'], 'skillId': s['id']} for h in out for s in h['skills'] if not s['name']]},
     'heroes': out, 'skins': skin_catalog}
