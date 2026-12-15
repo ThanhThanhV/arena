@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+    <dict>
+        <key>frames</key>
+        <dict>
+            <key>ui_magicsmelt_1.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{0,0},{640,446}}</string>
+                <key>offset</key>
+                <string>{-1,1}</string>
+                <key>sourceSize</key>
+                <string>{646,448}</string>
+            </dict>
+        </dict>
+        <key>metadata</key>
+        <dict>
+            <key>format</key>
+            <integer>1</integer>
+            <key>realTextureFileName</key>
+            <string>UIMagicSmelt.png</string>
+            <key>size</key>
+            <string>{1024,512}</string>
+            <key>smartupdate</key>
+            <string>$TexturePacker:SmartUpdate:153ca9f55942b4dea1b11c047cd2e133$</string>
+            <key>textureFileName</key>
+            <string>UIMagicSmelt.png</string>
+        </dict>
+    </dict>
+</plist>

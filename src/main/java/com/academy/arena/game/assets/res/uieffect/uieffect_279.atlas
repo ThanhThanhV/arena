@@ -1,0 +1,146 @@
+
+uieffect_279.png
+size: 2017,378
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+djtx_0001
+  rotate: false
+  xy: 1922, 289
+  size: 93, 87
+  orig: 300, 300
+  offset: 99, 105
+  index: -1
+djtx_0002
+  rotate: true
+  xy: 1811, 246
+  size: 130, 109
+  orig: 300, 300
+  offset: 72, 93
+  index: -1
+djtx_0003
+  rotate: false
+  xy: 782, 27
+  size: 173, 125
+  orig: 300, 300
+  offset: 50, 86
+  index: -1
+djtx_0004
+  rotate: false
+  xy: 1600, 215
+  size: 209, 161
+  orig: 300, 300
+  offset: 34, 77
+  index: -1
+djtx_0005
+  rotate: false
+  xy: 1120, 185
+  size: 236, 191
+  orig: 300, 300
+  offset: 22, 71
+  index: -1
+djtx_0006
+  rotate: true
+  xy: 442, 123
+  size: 253, 209
+  orig: 300, 300
+  offset: 17, 68
+  index: -1
+djtx_0007
+  rotate: true
+  xy: 222, 113
+  size: 263, 218
+  orig: 300, 300
+  offset: 15, 69
+  index: -1
+djtx_0008
+  rotate: true
+  xy: 2, 111
+  size: 265, 218
+  orig: 300, 300
+  offset: 16, 72
+  index: -1
+djtx_0009
+  rotate: false
+  xy: 653, 154
+  size: 222, 222
+  orig: 300, 300
+  offset: 60, 69
+  index: -1
+djtx_0010
+  rotate: true
+  xy: 1681, 8
+  size: 205, 224
+  orig: 300, 300
+  offset: 68, 64
+  index: -1
+djtx_0011
+  rotate: true
+  xy: 1457, 2
+  size: 200, 222
+  orig: 300, 300
+  offset: 67, 56
+  index: -1
+djtx_0012
+  rotate: true
+  xy: 877, 180
+  size: 196, 241
+  orig: 300, 300
+  offset: 63, 48
+  index: -1
+djtx_0013
+  rotate: true
+  xy: 1220, 6
+  size: 177, 235
+  orig: 300, 300
+  offset: 67, 59
+  index: -1
+djtx_0014
+  rotate: true
+  xy: 957, 2
+  size: 176, 261
+  orig: 300, 300
+  offset: 70, 36
+  index: -1
+djtx_0015
+  rotate: true
+  xy: 1358, 204
+  size: 172, 240
+  orig: 300, 300
+  offset: 72, 14
+  index: -1
+djtx_0016
+  rotate: true
+  xy: 527, 5
+  size: 116, 253
+  orig: 300, 300
+  offset: 121, 6
+  index: -1
+djtx_0017
+  rotate: true
+  xy: 2, 13
+  size: 96, 262
+  orig: 300, 300
+  offset: 132, 2
+  index: -1
+djtx_0018
+  rotate: true
+  xy: 266, 3
+  size: 108, 259
+  orig: 300, 300
+  offset: 113, 6
+  index: -1
+djtx_0019
+  rotate: false
+  xy: 1907, 35
+  size: 66, 111
+  orig: 300, 300
+  offset: 151, 153
+  index: -1
+glow_wb_215
+  rotate: false
+  xy: 1907, 148
+  size: 96, 96
+  orig: 128, 128
+  offset: 16, 16
+  index: -1

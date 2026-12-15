@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+    <dict>
+        <key>frames</key>
+        <dict>
+            <key>ui_heroracefightreward_1.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{0,0},{626,148}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>sourceSize</key>
+                <string>{626,148}</string>
+            </dict>
+        </dict>
+        <key>metadata</key>
+        <dict>
+            <key>format</key>
+            <integer>1</integer>
+            <key>realTextureFileName</key>
+            <string>UIHeroRaceFightReward.png</string>
+            <key>size</key>
+            <string>{1024,256}</string>
+            <key>smartupdate</key>
+            <string>$TexturePacker:SmartUpdate:db88e72cf3bd7616e1ec532439c5627f$</string>
+            <key>textureFileName</key>
+            <string>UIHeroRaceFightReward.png</string>
+        </dict>
+    </dict>
+</plist>

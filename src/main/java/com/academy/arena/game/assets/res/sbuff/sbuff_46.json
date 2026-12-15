@@ -1,0 +1,77 @@
+{
+"skeleton": { "hash": "ijG/boWHbEmyoejvTYGv3GLH840", "spine": "3.5.35", "width": 0, "height": 0 },
+"bones": [
+	{ "name": "root" },
+	{ "name": "mingrixiang_zx", "parent": "root", "scaleX": 3.33, "scaleY": 3.33 },
+	{ "name": "texiao", "parent": "mingrixiang_zx" },
+	{ "name": "buff", "parent": "texiao" },
+	{ "name": "dun", "parent": "buff", "scaleX": 2, "scaleY": 2 }
+],
+"slots": [
+	{ "name": "buff/dun_00", "bone": "dun" }
+],
+"skins": {
+	"default": {
+		"buff/dun_00": {
+			"buff/dun/dun_buff_00": { "width": 100, "height": 100 },
+			"buff/dun/dun_buff_02": { "width": 100, "height": 100 },
+			"buff/dun/dun_buff_04": { "width": 100, "height": 100 },
+			"buff/dun/dun_buff_06": { "width": 100, "height": 100 },
+			"buff/dun/dun_buff_08": { "width": 100, "height": 100 },
+			"buff/dun/dun_buff_10": { "width": 100, "height": 100 },
+			"buff/dun/dun_buff_12": { "width": 100, "height": 100 },
+			"buff/dun/dun_buff_14": { "width": 100, "height": 100 },
+			"buff/dun/dun_buff_16": { "width": 100, "height": 100 },
+			"buff/dun/dun_buff_18": { "width": 100, "height": 100 },
+			"buff/dun/dun_buff_20": { "width": 100, "height": 100 },
+			"buff/dun/dun_buff_22": { "width": 100, "height": 100 },
+			"buff/dun/dun_buff_24": { "width": 100, "height": 100 }
+		}
+	}
+},
+"animations": {
+	"animation": {
+		"slots": {
+			"buff/dun_00": {
+				"color": [
+					{ "time": 0, "color": "ffffffff" }
+				],
+				"attachment": [
+					{ "time": 0, "name": "buff/dun/dun_buff_00" },
+					{ "time": 0.0667, "name": "buff/dun/dun_buff_02" },
+					{ "time": 0.1333, "name": "buff/dun/dun_buff_04" },
+					{ "time": 0.2, "name": "buff/dun/dun_buff_06" },
+					{ "time": 0.2667, "name": "buff/dun/dun_buff_08" },
+					{ "time": 0.3333, "name": "buff/dun/dun_buff_10" },
+					{ "time": 0.4, "name": "buff/dun/dun_buff_12" },
+					{ "time": 0.4667, "name": "buff/dun/dun_buff_14" },
+					{ "time": 0.5333, "name": "buff/dun/dun_buff_16" },
+					{ "time": 0.6, "name": "buff/dun/dun_buff_18" },
+					{ "time": 0.6667, "name": "buff/dun/dun_buff_20" },
+					{ "time": 0.7333, "name": "buff/dun/dun_buff_22" },
+					{ "time": 0.8, "name": "buff/dun/dun_buff_24" }
+				]
+			}
+		},
+		"bones": {
+			"dun": {
+				"translate": [
+					{
+						"time": 0,
+						"x": 0,
+						"y": 73.1,
+						"curve": [ 0.25, 0, 0.75, 1 ]
+					},
+					{
+						"time": 0.4,
+						"x": 0,
+						"y": 65.1,
+						"curve": [ 0.25, 0, 0.75, 1 ]
+					},
+					{ "time": 0.8, "x": 0, "y": 73.1 }
+				]
+			}
+		}
+	}
+}
+}

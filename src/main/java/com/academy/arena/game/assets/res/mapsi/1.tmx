@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.0" tiledversion="1.0.1" orientation="hexagonal" renderorder="right-down" width="9" height="8" tilewidth="164" tileheight="189" hexsidelength="95" staggeraxis="y" staggerindex="odd" nextobjectid="180">
+ <properties>
+  <property name="PathfindingType" value="1"/>
+  <property name="birth" value="64"/>
+ </properties>
+ <tileset firstgid="1" source="8251.tsx"/>
+ <tileset firstgid="13" name="grass" tilewidth="164" tileheight="189" tilecount="15" columns="3">
+  <image source="grass.png" width="512" height="1024"/>
+ </tileset>
+ <tileset firstgid="28" source="grass2.tsx"/>
+ <tileset firstgid="43" source="grass3.tsx"/>
+ <layer name="Round" width="9" height="8" offsetx="82" offsety="-48">
+  <data encoding="csv">
+48,51,50,43,51,45,51,51,46,
+49,47,51,45,46,47,51,46,45,
+49,51,51,51,51,51,51,45,46,
+47,51,51,51,50,51,45,46,51,
+46,51,51,51,51,51,51,47,50,
+47,51,51,51,51,47,46,50,50,
+46,51,51,49,51,50,51,51,43,
+43,45,46,47,45,46,47,46,45
+</data>
+ </layer>
+ <objectgroup name="Obstruct">
+  <properties>
+   <property name="effect" value="180"/>
+   <property name="land" value="23,36,42,48"/>
+  </properties>
+  <object id="102" name="1" type="1" gid="6" x="82" y="141" width="165" height="189"/>
+  <object id="104" name="10" type="1" gid="6" x="164" y="282" width="165" height="189"/>
+  <object id="105" name="11" type="1" gid="6" x="328" y="282" width="165" height="189"/>
+  <object id="106" name="19" type="1" gid="6" x="82" y="423" width="165" height="189"/>
+  <object id="108" name="28" type="1" gid="6" x="164" y="564" width="165" height="189"/>
+  <object id="109" name="37" type="1" gid="6" x="82" y="705" width="165" height="189"/>
+  <object id="110" name="46" type="1" gid="6" x="164" y="846" width="165" height="189"/>
+  <object id="111" name="55" type="1" gid="6" x="82" y="987" width="165" height="189"/>
+  <object id="112" name="48" type="1" gid="6" x="492" y="846" width="165" height="189">
+   <properties>
+    <property name="effect" value="180"/>
+   </properties>
+  </object>
+  <object id="113" name="58" type="1" gid="6" x="574" y="987" width="165" height="189"/>
+  <object id="114" name="65" type="1" gid="6" x="328" y="1128" width="165" height="189"/>
+  <object id="115" name="66" type="1" gid="6" x="492" y="1128" width="165" height="189"/>
+  <object id="116" name="67" type="1" gid="6" x="656" y="1128" width="165" height="189"/>
+  <object id="117" name="68" type="1" gid="6" x="820" y="1128" width="165" height="189"/>
+  <object id="118" name="69" type="1" gid="6" x="984" y="1128" width="165" height="189"/>
+  <object id="119" name="70" type="1" gid="6" x="1148" y="1128" width="165" height="189"/>
+  <object id="120" name="71" type="1" gid="6" x="1312" y="1128" width="165" height="189"/>
+  <object id="121" name="72" type="1" gid="6" x="1476" y="1128" width="165" height="189"/>
+  <object id="122" name="52" type="1" gid="6" x="1148" y="846" width="165" height="189"/>
+  <object id="123" name="51" type="1" gid="6" x="984" y="846" width="165" height="189"/>
+  <object id="125" name="42" type="1" gid="6" x="902" y="705" width="165" height="189">
+   <properties>
+    <property name="effect" value="181"/>
+   </properties>
+  </object>
+  <object id="126" name="44" type="1" gid="6" x="1230" y="705" width="165" height="189"/>
+  <object id="127" name="34" type="1" gid="6" x="1148" y="564" width="165" height="189"/>
+  <object id="128" name="35" type="1" gid="6" x="1312" y="564" width="165" height="189"/>
+  <object id="129" name="36" type="1" gid="6" x="1476" y="564" width="165" height="189">
+   <properties>
+    <property name="effect" value="181"/>
+   </properties>
+  </object>
+  <object id="130" name="27" type="1" gid="6" x="1394" y="423" width="165" height="189"/>
+  <object id="131" name="26" type="1" gid="6" x="1230" y="423" width="165" height="189"/>
+  <object id="132" name="17" type="1" gid="6" x="1312" y="282" width="165" height="189"/>
+  <object id="133" name="18" type="1" gid="6" x="1476" y="282" width="165" height="189"/>
+  <object id="134" name="9" type="1" gid="6" x="1394" y="141" width="165" height="189"/>
+  <object id="135" name="15" type="1" gid="6" x="984" y="282" width="165" height="189"/>
+  <object id="136" name="6" type="1" gid="6" x="902" y="141" width="165" height="189"/>
+  <object id="137" name="14" type="1" gid="6" x="820" y="282" width="165" height="189"/>
+  <object id="138" name="13" type="1" gid="6" x="656" y="282" width="165" height="189"/>
+  <object id="139" name="23" type="1" gid="6" x="738" y="423" width="165" height="189">
+   <properties>
+    <property name="effect" value="181"/>
+   </properties>
+  </object>
+ </objectgroup>
+ <objectgroup name="Monster" visible="0">
+  <object id="141" name="56" type="53" gid="6" x="246" y="987" width="165" height="189"/>
+  <object id="142" name="39" type="54" gid="6" x="410" y="705" width="165" height="189"/>
+  <object id="143" name="61" type="56" gid="6" x="1066" y="987" width="165" height="189"/>
+  <object id="144" name="12" type="55" gid="6" x="492" y="282" width="165" height="189"/>
+  <object id="145" name="32" type="57" gid="6" x="820" y="564" width="165" height="189"/>
+  <object id="146" name="33" type="58" gid="6" x="984" y="564" width="165" height="189"/>
+  <object id="147" name="25" type="59" gid="6" x="1066" y="423" width="165" height="189"/>
+  <object id="148" name="16" type="60" gid="6" x="1148" y="282" width="165" height="189"/>
+ </objectgroup>
+ <objectgroup name="Treasure" visible="0">
+  <object id="149" name="57" type="191" gid="6" x="410" y="987" width="165" height="189"/>
+  <object id="150" name="20" type="192" gid="6" x="246" y="423" width="165" height="189"/>
+  <object id="151" name="2" type="193" gid="6" x="246" y="141" width="165" height="189"/>
+  <object id="152" name="62" type="194" gid="6" x="1230" y="987" width="165" height="189"/>
+  <object id="153" name="43" type="195" gid="6" x="1066" y="705" width="165" height="189"/>
+  <object id="154" name="8" type="196" gid="6" x="1230" y="141" width="165" height="189"/>
+ </objectgroup>
+ <objectgroup name="Event">
+  <object id="155" name="29" type="2" gid="6" x="328" y="564" width="165" height="189"/>
+  <object id="157" name="30" gid="6" x="492" y="564" width="165" height="189"/>
+  <object id="158" name="5" gid="6" x="738" y="141" width="165" height="189"/>
+  <object id="159" name="24" type="3" gid="6" x="902" y="423" width="165" height="189"/>
+ </objectgroup>
+ <objectgroup name="Nothing" visible="0">
+  <object id="160" name="64" gid="6" x="164" y="1128" width="165" height="189"/>
+  <object id="161" name="47" gid="6" x="328" y="846" width="165" height="189"/>
+  <object id="162" name="38" gid="6" x="246" y="705" width="165" height="189"/>
+  <object id="164" name="3" gid="6" x="410" y="141" width="165" height="189"/>
+  <object id="165" name="4" gid="6" x="574" y="141" width="165" height="189"/>
+  <object id="166" name="21" gid="6" x="410" y="423" width="165" height="189"/>
+  <object id="167" name="22" gid="6" x="574" y="423" width="165" height="189"/>
+  <object id="168" name="31" gid="6" x="656" y="564" width="165" height="189"/>
+  <object id="169" name="40" gid="6" x="574" y="705" width="165" height="189"/>
+  <object id="170" name="41" gid="6" x="738" y="705" width="165" height="189"/>
+  <object id="171" name="49" gid="6" x="656" y="846" width="165" height="189"/>
+  <object id="172" name="50" gid="6" x="820" y="846" width="165" height="189"/>
+  <object id="173" name="59" gid="6" x="738" y="987" width="165" height="189"/>
+  <object id="174" name="60" gid="6" x="902" y="987" width="165" height="189"/>
+  <object id="175" name="7" gid="6" x="1066" y="141" width="165" height="189"/>
+  <object id="176" name="53" gid="6" x="1312" y="846" width="165" height="189"/>
+  <object id="177" name="63" gid="6" x="1394" y="987" width="165" height="189"/>
+  <object id="178" name="54" gid="6" x="1476" y="846" width="165" height="189"/>
+  <object id="179" name="45" gid="6" x="1394" y="705" width="165" height="189"/>
+ </objectgroup>
+</map>

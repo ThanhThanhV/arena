@@ -1,0 +1,78 @@
+{
+"skeleton": { "hash": "jBSkO9I+1iZBODYSo3WAD2HS49k", "spine": "3.5.35", "width": 428.84, "height": 430.26 },
+"bones": [
+	{ "name": "root" },
+	{ "name": "zx", "parent": "root" },
+	{ "name": "TX", "parent": "zx" },
+	{ "name": "miaozhun", "parent": "TX", "scaleX": 1.42, "scaleY": 1.42 }
+],
+"slots": [
+	{ "name": "SKILL_SB1", "bone": "root", "attachment": "SKILL_SB1" },
+	{ "name": "SKILL_SB2", "bone": "root", "attachment": "SKILL_SB2" },
+	{ "name": "SKILL_SHENGSHOU", "bone": "root", "attachment": "SKILL_SHENGSHOU" },
+	{ "name": "SKILL_SHOU", "bone": "root", "attachment": "SKILL_SHOU" },
+	{ "name": "miaozhun", "bone": "miaozhun", "attachment": "tx/uskill/miao_z_kuang" }
+],
+"skins": {
+	"default": {
+		"miaozhun": {
+			"tx/uskill/miao_z_kuang": { "scaleX": 0.8, "scaleY": 0.8, "width": 302, "height": 303 }
+		}
+	}
+},
+"animations": {
+	"animation": {
+		"slots": {
+			"SKILL_SB1": {
+				"attachment": [
+					{ "time": 0, "name": null }
+				]
+			},
+			"SKILL_SB2": {
+				"attachment": [
+					{ "time": 0, "name": null }
+				]
+			},
+			"SKILL_SHENGSHOU": {
+				"attachment": [
+					{ "time": 0, "name": null }
+				]
+			},
+			"SKILL_SHOU": {
+				"attachment": [
+					{ "time": 0, "name": null }
+				]
+			},
+			"miaozhun": {
+				"color": [
+					{ "time": 0, "color": "ff0300ff" },
+					{ "time": 0.2333, "color": "ff7a00dd" },
+					{ "time": 0.5, "color": "ff0300ff" }
+				]
+			}
+		},
+		"bones": {
+			"miaozhun": {
+				"rotate": [
+					{ "time": 0, "angle": 0 }
+				],
+				"translate": [
+					{ "time": 0, "x": -0.49, "y": -5.73 }
+				],
+				"scale": [
+					{ "time": 0, "x": 1, "y": 1 },
+					{ "time": 0.5, "x": 0.838, "y": 0.838 }
+				]
+			},
+			"root": {
+				"translate": [
+					{ "time": 0, "x": 0, "y": 6.19 }
+				],
+				"scale": [
+					{ "time": 0, "x": 0.7, "y": 0.7 }
+				]
+			}
+		}
+	}
+}
+}

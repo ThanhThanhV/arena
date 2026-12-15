@@ -1,0 +1,40 @@
+{
+"skeleton": { "hash": "1yG2slhTgu3Nc2NXNBMFzKQIp5Y", "spine": "3.5.35", "width": 1080, "height": 1920 },
+"bones": [
+	{ "name": "root" },
+	{ "name": "bone", "parent": "root", "scaleX": 0.63, "scaleY": 0.63 }
+],
+"slots": [
+	{ "name": "glow_wb_046", "bone": "bone", "color": "3caaffff", "attachment": "glow_wb_046", "blend": "additive" }
+],
+"skins": {
+	"default": {
+		"glow_wb_046": {
+			"glow_wb_046": { "scaleX": 1.5, "scaleY": 1.5, "width": 128, "height": 128 }
+		}
+	}
+},
+"animations": {
+	"animation": {
+		"slots": {
+			"glow_wb_046": {
+				"color": [
+					{ "time": 0, "color": "3dabff00" },
+					{ "time": 0.1333, "color": "3dabffff", "curve": "stepped" },
+					{ "time": 0.7, "color": "3dabffff" },
+					{ "time": 0.8333, "color": "3dabff00" }
+				]
+			}
+		},
+		"bones": {
+			"bone": {
+				"scale": [
+					{ "time": 0, "x": 1, "y": 1 },
+					{ "time": 0.8333, "x": 1.905, "y": 1.905, "curve": "stepped" },
+					{ "time": 1, "x": 1.905, "y": 1.905 }
+				]
+			}
+		}
+	}
+}
+}

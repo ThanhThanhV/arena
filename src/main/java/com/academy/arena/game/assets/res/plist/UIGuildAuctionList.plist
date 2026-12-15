@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+    <dict>
+        <key>frames</key>
+        <dict>
+            <key>ui_guildauctionlist_1.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{0,59},{641,58}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>sourceSize</key>
+                <string>{641,58}</string>
+            </dict>
+            <key>ui_guildauctionlist_2.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{0,0},{641,58}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>sourceSize</key>
+                <string>{641,58}</string>
+            </dict>
+        </dict>
+        <key>metadata</key>
+        <dict>
+            <key>format</key>
+            <integer>1</integer>
+            <key>realTextureFileName</key>
+            <string>UIGuildAuctionList.png</string>
+            <key>size</key>
+            <string>{1024,128}</string>
+            <key>smartupdate</key>
+            <string>$TexturePacker:SmartUpdate:69d45ec7a129df5808e595420a1b2fae$</string>
+            <key>textureFileName</key>
+            <string>UIGuildAuctionList.png</string>
+        </dict>
+    </dict>
+</plist>

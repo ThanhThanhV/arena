@@ -1,0 +1,14 @@
+TAB_ConquerEmploy = TAB_ConquerEmploy or {}
+TAB_ConquerEmploy[-1] = {"u_Employ"}
+TAB_ConquerEmploy[20001] = {{22514,44507,24511,51502}}
+TAB_ConquerEmploy[20002] = {{14511,13509,51502,43503}}
+TAB_ConquerEmploy[20003] = {{23509,52511,33508,42502}}
+TAB_ConquerEmploy[20004] = {{14511,51507,51508,51509}}
+TAB_ConquerEmploy[20005] = {{23509,54506,33508,24511}}
+TAB_ConquerEmploy[20006] = {{11513,52511,51509,44508}}
+TAB_ConquerEmploy[20007] = {{21512,32516,33508,44508}}
+TAB_ConquerEmploy[20008] = {{12515,52511,51509,43503}}
+TAB_ConquerEmploy[20009] = {{23509,44507,51508,44508}}
+TAB_ConquerEmploy[20010] = {{11513,54506,51502,33508}}
+TAB_ConquerEmploy[20011] = {{23509,34509,42509,24511}}
+TAB_ConquerEmploy[20012] = {{32515,22515,42502,51508}}

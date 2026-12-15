@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+    <dict>
+        <key>frames</key>
+        <dict>
+            <key>ui_heroraceadd_1.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{0,21},{578,2}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>sourceSize</key>
+                <string>{578,2}</string>
+            </dict>
+            <key>ui_heroraceadd_2.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{0,0},{142,20}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>sourceSize</key>
+                <string>{142,20}</string>
+            </dict>
+        </dict>
+        <key>metadata</key>
+        <dict>
+            <key>format</key>
+            <integer>1</integer>
+            <key>realTextureFileName</key>
+            <string>UIHeroRaceAdd.png</string>
+            <key>size</key>
+            <string>{1024,32}</string>
+            <key>smartupdate</key>
+            <string>$TexturePacker:SmartUpdate:8a7d47b753926c848eced73c46b1f92a$</string>
+            <key>textureFileName</key>
+            <string>UIHeroRaceAdd.png</string>
+        </dict>
+    </dict>
+</plist>

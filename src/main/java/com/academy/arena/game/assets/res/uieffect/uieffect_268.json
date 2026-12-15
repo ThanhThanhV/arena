@@ -1,0 +1,70 @@
+{
+"skeleton": { "hash": "gVmHr3qNhvGVE8lyHW+DhxS8/MY", "spine": "3.5.35", "width": 69.83, "height": 89.4 },
+"bones": [
+	{ "name": "root" },
+	{ "name": "bone2", "parent": "root", "rotation": -1.2 }
+],
+"slots": [
+	{ "name": "1", "bone": "bone2", "attachment": "0" }
+],
+"skins": {
+	"default": {
+		"1": {
+			"0": { "width": 68, "height": 88 },
+			"1": { "width": 47, "height": 80 },
+			"2": { "width": 67, "height": 80 },
+			"3": { "width": 70, "height": 83 },
+			"4": { "width": 73, "height": 84 },
+			"5": { "width": 75, "height": 84 },
+			"6": { "width": 67, "height": 83 },
+			"7": { "width": 68, "height": 81 },
+			"8": { "width": 70, "height": 83 },
+			"9": { "width": 68, "height": 87 }
+		}
+	}
+},
+"events": {
+	"0": {},
+	"1": {},
+	"2": {},
+	"3": {},
+	"4": {},
+	"5": {},
+	"6": {},
+	"7": {},
+	"8": {},
+	"9": {}
+},
+"animations": {
+	"animation": {
+		"slots": {
+			"1": {
+				"attachment": [
+					{ "time": 0, "name": "0" },
+					{ "time": 0.0333, "name": "1" },
+					{ "time": 0.0667, "name": "2" },
+					{ "time": 0.1, "name": "3" },
+					{ "time": 0.1333, "name": "4" },
+					{ "time": 0.1667, "name": "5" },
+					{ "time": 0.2, "name": "6" },
+					{ "time": 0.2333, "name": "7" },
+					{ "time": 0.2667, "name": "8" },
+					{ "time": 0.3, "name": "9" }
+				]
+			}
+		},
+		"events": [
+			{ "time": 0, "name": "0" },
+			{ "time": 0.0333, "name": "1" },
+			{ "time": 0.0667, "name": "2" },
+			{ "time": 0.1, "name": "3" },
+			{ "time": 0.1333, "name": "4" },
+			{ "time": 0.1667, "name": "5" },
+			{ "time": 0.2, "name": "6" },
+			{ "time": 0.2333, "name": "7" },
+			{ "time": 0.2667, "name": "8" },
+			{ "time": 0.3, "name": "9" }
+		]
+	}
+}
+}

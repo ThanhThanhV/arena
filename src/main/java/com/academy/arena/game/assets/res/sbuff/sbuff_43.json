@@ -1,0 +1,104 @@
+{
+"skeleton": { "hash": "dXgeRPuC9blhsIfPxb04HZCOKvc", "spine": "3.5.35", "width": 1056.7, "height": 519.98, "images": "./Images/" },
+"bones": [
+	{ "name": "root" },
+	{ "name": "tx", "parent": "root" },
+	{ "name": "tx2", "parent": "root" }
+],
+"slots": [
+	{ "name": "tx", "bone": "tx", "blend": "additive" },
+	{ "name": "tx2", "bone": "tx2", "blend": "additive" }
+],
+"skins": {
+	"default": {
+		"tx": {
+			"buff1/gandian/lig_0001": { "width": 164, "height": 200 },
+			"buff1/gandian/lig_0002": { "width": 164, "height": 200 },
+			"buff1/gandian/lig_0003": { "width": 164, "height": 200 },
+			"buff1/gandian/lig_0004": { "width": 164, "height": 200 },
+			"buff1/gandian/lig_0005": { "width": 164, "height": 200 },
+			"buff1/gandian/lig_0006": { "width": 164, "height": 200 },
+			"buff1/gandian/lig_0007": { "width": 164, "height": 200 },
+			"buff1/gandian/lig_0008": { "width": 164, "height": 200 },
+			"buff1/gandian/lig_0009": { "width": 164, "height": 200 }
+		},
+		"tx2": {
+			"buff1/guanghuan/sbuff_19_01": { "width": 172, "height": 64 },
+			"buff1/guanghuan/sbuff_19_02": { "width": 172, "height": 64 },
+			"buff1/guanghuan/sbuff_19_03": { "width": 172, "height": 64 },
+			"buff1/guanghuan/sbuff_19_04": { "width": 172, "height": 64 },
+			"buff1/guanghuan/sbuff_19_05": { "width": 172, "height": 64 },
+			"buff1/guanghuan/sbuff_19_06": { "width": 172, "height": 64 },
+			"buff1/guanghuan/sbuff_19_07": { "width": 172, "height": 64 },
+			"buff1/guanghuan/sbuff_19_08": { "width": 172, "height": 64 },
+			"buff1/guanghuan/sbuff_19_09": { "width": 172, "height": 64 },
+			"buff1/guanghuan/sbuff_19_10": { "width": 172, "height": 64 },
+			"buff1/guanghuan/sbuff_19_11": { "width": 172, "height": 64 },
+			"buff1/guanghuan/sbuff_19_12": { "width": 172, "height": 64 },
+			"buff1/guanghuan/sbuff_19_13": { "width": 172, "height": 64 },
+			"buff1/guanghuan/sbuff_19_14": { "width": 172, "height": 64 }
+		}
+	}
+},
+"animations": {
+	"animation_0": {
+		"slots": {
+			"tx": {
+				"color": [
+					{ "time": 0, "color": "6c85edff" }
+				],
+				"attachment": [
+					{ "time": 0, "name": "buff1/gandian/lig_0001" },
+					{ "time": 0.0667, "name": "buff1/gandian/lig_0002" },
+					{ "time": 0.1, "name": "buff1/gandian/lig_0003" },
+					{ "time": 0.1667, "name": "buff1/gandian/lig_0004" },
+					{ "time": 0.2333, "name": "buff1/gandian/lig_0005" },
+					{ "time": 0.2667, "name": "buff1/gandian/lig_0006" },
+					{ "time": 0.3333, "name": "buff1/gandian/lig_0007" },
+					{ "time": 0.3667, "name": "buff1/gandian/lig_0008" },
+					{ "time": 0.4333, "name": "buff1/gandian/lig_0009" }
+				]
+			},
+			"tx2": {
+				"color": [
+					{ "time": 0, "color": "5aabffff" }
+				],
+				"attachment": [
+					{ "time": 0, "name": "buff1/guanghuan/sbuff_19_01" },
+					{ "time": 0.0333, "name": "buff1/guanghuan/sbuff_19_02" },
+					{ "time": 0.0667, "name": "buff1/guanghuan/sbuff_19_03" },
+					{ "time": 0.1, "name": "buff1/guanghuan/sbuff_19_04" },
+					{ "time": 0.1333, "name": "buff1/guanghuan/sbuff_19_05" },
+					{ "time": 0.1667, "name": "buff1/guanghuan/sbuff_19_06" },
+					{ "time": 0.2, "name": "buff1/guanghuan/sbuff_19_07" },
+					{ "time": 0.2333, "name": "buff1/guanghuan/sbuff_19_08" },
+					{ "time": 0.2667, "name": "buff1/guanghuan/sbuff_19_09" },
+					{ "time": 0.3, "name": "buff1/guanghuan/sbuff_19_10" },
+					{ "time": 0.3333, "name": "buff1/guanghuan/sbuff_19_11" },
+					{ "time": 0.3667, "name": "buff1/guanghuan/sbuff_19_12" },
+					{ "time": 0.4, "name": "buff1/guanghuan/sbuff_19_13" },
+					{ "time": 0.4333, "name": "buff1/guanghuan/sbuff_19_14" }
+				]
+			}
+		},
+		"bones": {
+			"tx": {
+				"translate": [
+					{ "time": 0, "x": 12.99, "y": 198.13 }
+				],
+				"scale": [
+					{ "time": 0, "x": 2, "y": 2 }
+				]
+			},
+			"tx2": {
+				"translate": [
+					{ "time": 0, "x": -2.27, "y": 482.92 }
+				],
+				"scale": [
+					{ "time": 0, "x": 1.5, "y": 1.5 }
+				]
+			}
+		}
+	}
+}
+}

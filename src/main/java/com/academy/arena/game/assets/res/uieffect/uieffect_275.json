@@ -1,0 +1,87 @@
+{
+"skeleton": { "hash": "7iIrSkVw42kqkl/STFzAflBoYng", "spine": "3.5.35", "width": 200, "height": 200 },
+"bones": [
+	{ "name": "root" },
+	{ "name": "bone", "parent": "root", "scaleX": 2, "scaleY": 2 }
+],
+"slots": [
+	{ "name": "zzjf_0000", "bone": "bone", "attachment": "zzjf_0000" }
+],
+"skins": {
+	"default": {
+		"zzjf_0000": {
+			"zzjf_0000": { "width": 100, "height": 100 },
+			"zzjf_0002": { "width": 100, "height": 100 },
+			"zzjf_0004": { "width": 100, "height": 100 },
+			"zzjf_0006": { "width": 100, "height": 100 },
+			"zzjf_0008": { "width": 100, "height": 100 },
+			"zzjf_0010": { "width": 100, "height": 100 },
+			"zzjf_0012": { "width": 100, "height": 100 },
+			"zzjf_0014": { "width": 100, "height": 100 },
+			"zzjf_0016": { "width": 100, "height": 100 },
+			"zzjf_0018": { "width": 100, "height": 100 },
+			"zzjf_0020": { "width": 100, "height": 100 },
+			"zzjf_0022": { "width": 100, "height": 100 },
+			"zzjf_0024": { "width": 100, "height": 100 },
+			"zzjf_0026": { "width": 100, "height": 100 },
+			"zzjf_0028": { "width": 100, "height": 100 },
+			"zzjf_0030": { "width": 100, "height": 100 },
+			"zzjf_0032": { "width": 100, "height": 100 },
+			"zzjf_0034": { "width": 100, "height": 100 },
+			"zzjf_0036": { "width": 100, "height": 100 },
+			"zzjf_0038": { "width": 100, "height": 100 },
+			"zzjf_0040": { "width": 100, "height": 100 },
+			"zzjf_0042": { "width": 100, "height": 100 },
+			"zzjf_0044": { "width": 100, "height": 100 },
+			"zzjf_0046": { "width": 100, "height": 100 },
+			"zzjf_0048": { "width": 100, "height": 100 },
+			"zzjf_0050": { "width": 100, "height": 100 },
+			"zzjf_0052": { "width": 100, "height": 100 },
+			"zzjf_0054": { "width": 100, "height": 100 },
+			"zzjf_0056": { "width": 100, "height": 100 },
+			"zzjf_0058": { "width": 100, "height": 100 }
+		}
+	}
+},
+"animations": {
+	"animation": {
+		"slots": {
+			"zzjf_0000": {
+				"attachment": [
+					{ "time": 0, "name": "zzjf_0000" },
+					{ "time": 0.0667, "name": "zzjf_0002" },
+					{ "time": 0.1333, "name": "zzjf_0004" },
+					{ "time": 0.2, "name": "zzjf_0006" },
+					{ "time": 0.2667, "name": "zzjf_0008" },
+					{ "time": 0.3333, "name": "zzjf_0010" },
+					{ "time": 0.4, "name": "zzjf_0012" },
+					{ "time": 0.4667, "name": "zzjf_0014" },
+					{ "time": 0.5333, "name": "zzjf_0016" },
+					{ "time": 0.6, "name": "zzjf_0018" },
+					{ "time": 0.6667, "name": "zzjf_0020" },
+					{ "time": 0.7333, "name": "zzjf_0022" },
+					{ "time": 0.8, "name": "zzjf_0024" },
+					{ "time": 0.8667, "name": "zzjf_0026" },
+					{ "time": 0.9333, "name": "zzjf_0028" },
+					{ "time": 1, "name": "zzjf_0030" },
+					{ "time": 1.0667, "name": "zzjf_0032" },
+					{ "time": 1.1333, "name": "zzjf_0034" },
+					{ "time": 1.2, "name": "zzjf_0036" },
+					{ "time": 1.2667, "name": "zzjf_0038" },
+					{ "time": 1.3333, "name": "zzjf_0040" },
+					{ "time": 1.4, "name": "zzjf_0042" },
+					{ "time": 1.4667, "name": "zzjf_0044" },
+					{ "time": 1.5333, "name": "zzjf_0046" },
+					{ "time": 1.6, "name": "zzjf_0048" },
+					{ "time": 1.6667, "name": "zzjf_0050" },
+					{ "time": 1.7333, "name": "zzjf_0052" },
+					{ "time": 1.8, "name": "zzjf_0054" },
+					{ "time": 1.8667, "name": "zzjf_0056" },
+					{ "time": 1.9333, "name": "zzjf_0058" },
+					{ "time": 2, "name": "zzjf_0000" }
+				]
+			}
+		}
+	}
+}
+}

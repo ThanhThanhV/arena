@@ -1,0 +1,14 @@
+TAB_RoleHeadFrame = TAB_RoleHeadFrame or {}
+TAB_RoleHeadFrame[-1] = {"HeadFrameIcon","s_Name","s_Describe","u_Rule","Effective","Acquire","Sort","Sourceid","s_Activate","UseShow"}
+TAB_RoleHeadFrame[1] = {1,"Nhà Thám Hiểm","Biểu tượng Nhà Thám Hiểm",{},0,1,1,0,"Mặc định nhận của Tân Thủ",1}
+TAB_RoleHeadFrame[101] = {101,"Quý Tộc Thiên Sinh","Điều kiện nhận: Đạt VIP5",{2,5},0,1,2,0,"Cần đạt cấp VIP",1}
+TAB_RoleHeadFrame[102] = {102,"Sang Trọng Quý Phái","Điều kiện nhận: Đạt VIP10",{2,10},0,1,3,0,"Cần đạt cấp VIP",1}
+TAB_RoleHeadFrame[103] = {103,"Vua Chiến Đấu","Biểu tượng đoạt top 1 ở Giải Xếp Hạng-Đấu Trường",{3,3037},7,1,4,8,"Không đủ vật phẩm {Khung AVA Top 1 Chiến Đấu}",1}
+TAB_RoleHeadFrame[104] = {104,"Đánh Đâu Thắng Đó","Biểu tượng đoạt top 2 ở Giải Xếp Hạng-Đấu Trường",{3,3038},7,1,5,8,"Không đủ vật phẩm {Khung AVA Top 2 Chiến Đấu}",1}
+TAB_RoleHeadFrame[105] = {105,"Càng Chiến Càng Mạnh","Biểu tượng đoạt top 3 ở Giải Xếp Hạng-Đấu Trường",{3,3039},7,1,6,8,"Không đủ vật phẩm {Khung AVA Top 3 Chiến Đấu}",1}
+TAB_RoleHeadFrame[106] = {106,"Nổi Dậy Thứ Nguyên","Mua ở Nổi Dậy Thứ Nguyên",{3,3084},30,1,7,87,"Mua kích hoạt sự kiện {Nổi Dậy Thứ Nguyên}",1}
+TAB_RoleHeadFrame[999] = {999,"Đặc quyền GM","Biểu tượng của GM, chỉ CSKH GM mới được dùng",{3,3104},0,0,8,0,"Đặc quyền GM",0}
+TAB_RoleHeadFrame[107] = {119,"Lao Động Vinh Quang","Nhận ở sự kiện Mừng Lễ Lao Động",{3,3109},0,1,9,109,"Tham gia sự kiện {Mừng Lễ Lao Động} kích hoạt",1}
+TAB_RoleHeadFrame[108] = {120,"Chiến Thần Toàn Dân","Đạt Top 1% XH Đấu Trường Toàn Dân được nhận",{3,4001},30,1,10,120,"Tham gia sự kiện {Đấu Trường Toàn Dân} kích hoạt",1}
+TAB_RoleHeadFrame[109] = {121,"Đấu Sĩ Đại Ma","Đạt bậc Cường Giả III hoặc trở lên khi tổng kết Giải Thường Niên Bậc Chí Tôn được nhận",{3,3128},12,1,11,153,"Tham gia lối chơi {Giải Bậc Chí Tôn} kích hoạt",1}
+TAB_RoleHeadFrame[110] = {122,"Like","Nhận ở sự kiện Quốc Khánh Vui Vẻ",{3,3132},0,1,12,166,"Tham gia sự kiện {Quốc Khánh Vui Vẻ} kích hoạt",1}

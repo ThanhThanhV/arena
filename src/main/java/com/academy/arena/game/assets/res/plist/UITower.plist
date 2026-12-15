@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+    <dict>
+        <key>frames</key>
+        <dict>
+            <key>ui_tower_1.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{0,0},{273,119}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>sourceSize</key>
+                <string>{273,119}</string>
+            </dict>
+            <key>ui_tower_2.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{274,0},{74,110}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>sourceSize</key>
+                <string>{74,110}</string>
+            </dict>
+        </dict>
+        <key>metadata</key>
+        <dict>
+            <key>format</key>
+            <integer>1</integer>
+            <key>realTextureFileName</key>
+            <string>UITower.png</string>
+            <key>size</key>
+            <string>{512,128}</string>
+            <key>smartupdate</key>
+            <string>$TexturePacker:SmartUpdate:aded78102b4cb16dacb6a2dfc3d347dc$</string>
+            <key>textureFileName</key>
+            <string>UITower.png</string>
+        </dict>
+    </dict>
+</plist>

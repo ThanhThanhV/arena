@@ -1,0 +1,13 @@
+
+sbuff_39.png
+size: 305,305
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+BUFF
+  rotate: false
+  xy: 2, 72
+  size: 301, 231
+  orig: 305, 233
+  offset: 1, 1
+  index: -1

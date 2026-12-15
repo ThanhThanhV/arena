@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+    <dict>
+        <key>frames</key>
+        <dict>
+            <key>ui_resonanceIncrease_1.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{0,0},{607,45}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>sourceSize</key>
+                <string>{607,45}</string>
+            </dict>
+        </dict>
+        <key>metadata</key>
+        <dict>
+            <key>format</key>
+            <integer>1</integer>
+            <key>realTextureFileName</key>
+            <string>UIResonanceIncrease.png</string>
+            <key>size</key>
+            <string>{1024,64}</string>
+            <key>smartupdate</key>
+            <string>$TexturePacker:SmartUpdate:655c5a62f5a34cfc74e1e324efe36f8f$</string>
+            <key>textureFileName</key>
+            <string>UIResonanceIncrease.png</string>
+        </dict>
+    </dict>
+</plist>

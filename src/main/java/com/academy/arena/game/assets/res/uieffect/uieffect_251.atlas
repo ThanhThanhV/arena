@@ -1,0 +1,146 @@
+
+uieffect_251.png
+size: 1024,512
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+1
+  rotate: true
+  xy: 321, 228
+  size: 48, 41
+  orig: 48, 42
+  offset: 0, 1
+  index: -1
+2
+  rotate: false
+  xy: 160, 11
+  size: 48, 59
+  orig: 48, 60
+  offset: 0, 1
+  index: -1
+3
+  rotate: false
+  xy: 640, 312
+  size: 47, 67
+  orig: 47, 67
+  offset: 0, 0
+  index: -1
+4
+  rotate: false
+  xy: 958, 372
+  size: 45, 52
+  orig: 45, 52
+  offset: 0, 0
+  index: -1
+5
+  rotate: false
+  xy: 958, 426
+  size: 49, 68
+  orig: 49, 68
+  offset: 0, 0
+  index: -1
+6
+  rotate: false
+  xy: 689, 319
+  size: 47, 60
+  orig: 47, 61
+  offset: 0, 1
+  index: -1
+7
+  rotate: false
+  xy: 210, 19
+  size: 51, 51
+  orig: 51, 51
+  offset: 0, 0
+  index: -1
+8
+  rotate: true
+  xy: 321, 278
+  size: 51, 46
+  orig: 51, 46
+  offset: 0, 0
+  index: -1
+9
+  rotate: false
+  xy: 107, 4
+  size: 51, 66
+  orig: 51, 66
+  offset: 0, 0
+  index: -1
+dizuo
+  rotate: false
+  xy: 760, 372
+  size: 196, 122
+  orig: 212, 174
+  offset: 16, 0
+  index: -1
+dizuo1
+  rotate: false
+  xy: 145, 208
+  size: 174, 121
+  orig: 174, 121
+  offset: 0, 0
+  index: -1
+gaizi
+  rotate: false
+  xy: 2, 2
+  size: 103, 236
+  orig: 103, 236
+  offset: 0, 0
+  index: -1
+he
+  rotate: false
+  xy: 2, 240
+  size: 141, 254
+  orig: 141, 254
+  offset: 0, 0
+  index: -1
+s1
+  rotate: false
+  xy: 542, 289
+  size: 96, 90
+  orig: 96, 90
+  offset: 0, 0
+  index: -1
+s2
+  rotate: true
+  xy: 274, 81
+  size: 125, 110
+  orig: 125, 111
+  offset: 0, 0
+  index: -1
+s3
+  rotate: true
+  xy: 354, 339
+  size: 155, 186
+  orig: 155, 186
+  offset: 0, 0
+  index: -1
+s4
+  rotate: false
+  xy: 369, 302
+  size: 47, 35
+  orig: 48, 35
+  offset: 0, 0
+  index: -1
+s5
+  rotate: false
+  xy: 542, 381
+  size: 216, 113
+  orig: 216, 113
+  offset: 0, 0
+  index: -1
+s6
+  rotate: false
+  xy: 107, 72
+  size: 165, 134
+  orig: 166, 135
+  offset: 0, 1
+  index: -1
+shitai
+  rotate: false
+  xy: 145, 331
+  size: 207, 163
+  orig: 212, 174
+  offset: 5, 0
+  index: -1

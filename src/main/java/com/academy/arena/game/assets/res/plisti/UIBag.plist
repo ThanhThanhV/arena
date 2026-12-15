@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+    <dict>
+        <key>frames</key>
+        <dict>
+            <key>ui_bag_1.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{0,0},{524,126}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>sourceSize</key>
+                <string>{524,126}</string>
+            </dict>
+            <key>ui_bag_4.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{525,0},{112,114}}</string>
+                <key>offset</key>
+                <string>{1,0}</string>
+                <key>sourceSize</key>
+                <string>{114,114}</string>
+            </dict>
+        </dict>
+        <key>metadata</key>
+        <dict>
+            <key>format</key>
+            <integer>1</integer>
+            <key>realTextureFileName</key>
+            <string>UIBag.png</string>
+            <key>size</key>
+            <string>{1024,128}</string>
+            <key>smartupdate</key>
+            <string>$TexturePacker:SmartUpdate:19ae65a486bb227209ce5105268e5d62$</string>
+            <key>textureFileName</key>
+            <string>UIBag.png</string>
+        </dict>
+    </dict>
+</plist>

@@ -1,0 +1,96 @@
+{
+"skeleton": { "hash": "+KiMdZtt34qp90cOrWTSMxYrsag", "spine": "3.5.35", "width": 0, "height": 0, "images": "" },
+"bones": [
+	{ "name": "root" },
+	{ "name": "shaoguang", "parent": "root" }
+],
+"slots": [
+	{ "name": "Texture/uieffect_xx0003", "bone": "root" },
+	{ "name": "shaoguang", "bone": "shaoguang" }
+],
+"skins": {
+	"default": {
+		"Texture/uieffect_xx0003": {
+			"Texture/uieffect_xx0003": { "width": 647, "height": 132 },
+			"Texture/uieffect_xx0004": { "width": 647, "height": 132 },
+			"Texture/uieffect_xx0006": { "width": 647, "height": 132 },
+			"Texture/uieffect_xx0008": { "width": 647, "height": 132 },
+			"Texture/uieffect_xx0010": { "width": 647, "height": 132 },
+			"Texture/uieffect_xx0012": { "width": 647, "height": 132 },
+			"Texture/uieffect_xx0014": { "width": 647, "height": 132 },
+			"Texture/uieffect_xx0015": { "width": 647, "height": 132 },
+			"Texture/uieffect_xx0016": { "width": 647, "height": 132 },
+			"Texture/uieffect_xx0017": { "width": 647, "height": 132 },
+			"Texture/uieffect_xx0018": { "width": 647, "height": 132 },
+			"Texture/uieffect_xx0019": { "width": 647, "height": 132 }
+		},
+		"shaoguang": {
+			"shaoguang/shaoguang_00000": { "width": 660, "height": 186 },
+			"shaoguang/shaoguang_00001": { "width": 660, "height": 186 },
+			"shaoguang/shaoguang_00002": { "width": 660, "height": 186 },
+			"shaoguang/shaoguang_00003": { "width": 660, "height": 186 },
+			"shaoguang/shaoguang_00004": { "width": 660, "height": 186 },
+			"shaoguang/shaoguang_00005": { "width": 660, "height": 186 },
+			"shaoguang/shaoguang_00006": { "width": 660, "height": 186 },
+			"shaoguang/shaoguang_00007": { "width": 660, "height": 186 },
+			"shaoguang/shaoguang_00008": { "width": 660, "height": 186 },
+			"shaoguang/shaoguang_00009": { "width": 660, "height": 186 },
+			"shaoguang/shaoguang_00010": { "width": 660, "height": 186 },
+			"shaoguang/shaoguang_00011": { "width": 660, "height": 186 },
+			"shaoguang/shaoguang_00012": { "width": 660, "height": 186 },
+			"shaoguang/shaoguang_00013": { "width": 660, "height": 186 },
+			"shaoguang/shaoguang_00014": { "width": 660, "height": 186 },
+			"shaoguang/shaoguang_00015": { "width": 660, "height": 186 }
+		}
+	}
+},
+"animations": {
+	"animation": {
+		"slots": {
+			"Texture/uieffect_xx0003": {
+				"attachment": [
+					{ "time": 0, "name": null },
+					{ "time": 0.0333, "name": "Texture/uieffect_xx0003" },
+					{ "time": 0.0667, "name": "Texture/uieffect_xx0004" },
+					{ "time": 0.1, "name": "Texture/uieffect_xx0006" },
+					{ "time": 0.1333, "name": "Texture/uieffect_xx0008" },
+					{ "time": 0.1667, "name": "Texture/uieffect_xx0010" },
+					{ "time": 0.2, "name": "Texture/uieffect_xx0012" },
+					{ "time": 0.2333, "name": "Texture/uieffect_xx0014" },
+					{ "time": 0.2667, "name": "Texture/uieffect_xx0015" },
+					{ "time": 0.3, "name": "Texture/uieffect_xx0016" },
+					{ "time": 0.3333, "name": "Texture/uieffect_xx0017" },
+					{ "time": 0.3667, "name": "Texture/uieffect_xx0018" },
+					{ "time": 0.4, "name": "Texture/uieffect_xx0019" },
+					{ "time": 0.4333, "name": null }
+				]
+			}
+		}
+	},
+	"animation_1": {
+		"slots": {
+			"shaoguang": {
+				"attachment": [
+					{ "time": 0, "name": "shaoguang/shaoguang_00000" },
+					{ "time": 0.0333, "name": "shaoguang/shaoguang_00001" },
+					{ "time": 0.0667, "name": "shaoguang/shaoguang_00002" },
+					{ "time": 0.1, "name": "shaoguang/shaoguang_00003" },
+					{ "time": 0.1333, "name": "shaoguang/shaoguang_00004" },
+					{ "time": 0.1667, "name": "shaoguang/shaoguang_00005" },
+					{ "time": 0.2, "name": "shaoguang/shaoguang_00006" },
+					{ "time": 0.2333, "name": "shaoguang/shaoguang_00007" },
+					{ "time": 0.2667, "name": "shaoguang/shaoguang_00008" },
+					{ "time": 0.3, "name": "shaoguang/shaoguang_00009" },
+					{ "time": 0.3333, "name": "shaoguang/shaoguang_00010" },
+					{ "time": 0.3667, "name": "shaoguang/shaoguang_00011" },
+					{ "time": 0.4, "name": "shaoguang/shaoguang_00012" },
+					{ "time": 0.4333, "name": "shaoguang/shaoguang_00013" },
+					{ "time": 0.4667, "name": "shaoguang/shaoguang_00014" },
+					{ "time": 0.5, "name": "shaoguang/shaoguang_00015" },
+					{ "time": 0.5333, "name": null }
+				]
+			}
+		}
+	}
+}
+}

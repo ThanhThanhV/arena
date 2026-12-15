@@ -1,0 +1,76 @@
+
+uieffect_285.png
+size: 1086,1086
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+images/1/1_00000
+  rotate: false
+  xy: 2, 815
+  size: 273, 269
+  orig: 273, 269
+  offset: 0, 0
+  index: -1
+images/1/1_00001
+  rotate: false
+  xy: 2, 544
+  size: 273, 269
+  orig: 273, 269
+  offset: 0, 0
+  index: -1
+images/1/1_00002
+  rotate: false
+  xy: 277, 815
+  size: 273, 269
+  orig: 273, 269
+  offset: 0, 0
+  index: -1
+images/1/1_00003
+  rotate: false
+  xy: 2, 273
+  size: 273, 269
+  orig: 273, 269
+  offset: 0, 0
+  index: -1
+images/1/1_00004
+  rotate: false
+  xy: 277, 544
+  size: 273, 269
+  orig: 273, 269
+  offset: 0, 0
+  index: -1
+images/1/1_00005
+  rotate: false
+  xy: 552, 815
+  size: 273, 269
+  orig: 273, 269
+  offset: 0, 0
+  index: -1
+images/1/1_00006
+  rotate: false
+  xy: 2, 2
+  size: 273, 269
+  orig: 273, 269
+  offset: 0, 0
+  index: -1
+images/1/1_00007
+  rotate: false
+  xy: 277, 273
+  size: 273, 269
+  orig: 273, 269
+  offset: 0, 0
+  index: -1
+images/1/1_00008
+  rotate: false
+  xy: 552, 544
+  size: 273, 269
+  orig: 273, 269
+  offset: 0, 0
+  index: -1
+images/1/1_00009
+  rotate: false
+  xy: 277, 2
+  size: 273, 269
+  orig: 273, 269
+  offset: 0, 0
+  index: -1

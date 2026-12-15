@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+    <dict>
+        <key>frames</key>
+        <dict>
+            <key>ui_video_1.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{0,0},{334,78}}</string>
+                <key>offset</key>
+                <string>{2,4}</string>
+                <key>sourceSize</key>
+                <string>{342,98}</string>
+            </dict>
+        </dict>
+        <key>metadata</key>
+        <dict>
+            <key>format</key>
+            <integer>1</integer>
+            <key>realTextureFileName</key>
+            <string>UIVideo.png</string>
+            <key>size</key>
+            <string>{512,128}</string>
+            <key>smartupdate</key>
+            <string>$TexturePacker:SmartUpdate:7cd2affb682ca64f47267ba721a14913$</string>
+            <key>textureFileName</key>
+            <string>UIVideo.png</string>
+        </dict>
+    </dict>
+</plist>

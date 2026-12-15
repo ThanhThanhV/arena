@@ -1,0 +1,111 @@
+
+uieffect_69.png
+size: 2048,128
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+dibu
+  rotate: false
+  xy: 312, 29
+  size: 103, 97
+  orig: 107, 101
+  offset: 2, 3
+  index: -1
+dibu1
+  rotate: false
+  xy: 417, 29
+  size: 103, 97
+  orig: 107, 101
+  offset: 2, 3
+  index: -1
+dibu2
+  rotate: false
+  xy: 522, 29
+  size: 103, 97
+  orig: 107, 101
+  offset: 2, 3
+  index: -1
+dibu4
+  rotate: false
+  xy: 627, 29
+  size: 103, 97
+  orig: 107, 101
+  offset: 2, 3
+  index: -1
+dibu5
+  rotate: false
+  xy: 732, 29
+  size: 103, 97
+  orig: 107, 101
+  offset: 2, 3
+  index: -1
+dibu6
+  rotate: false
+  xy: 837, 29
+  size: 103, 97
+  orig: 107, 101
+  offset: 2, 3
+  index: -1
+gaizi
+  rotate: false
+  xy: 1051, 65
+  size: 102, 61
+  orig: 105, 70
+  offset: 1, 6
+  index: -1
+gaizi2
+  rotate: false
+  xy: 1051, 2
+  size: 102, 61
+  orig: 105, 70
+  offset: 1, 6
+  index: -1
+gaizi3
+  rotate: false
+  xy: 1155, 65
+  size: 102, 61
+  orig: 105, 70
+  offset: 1, 6
+  index: -1
+gaizi4
+  rotate: false
+  xy: 1155, 2
+  size: 102, 61
+  orig: 105, 70
+  offset: 1, 6
+  index: -1
+gaizi5
+  rotate: false
+  xy: 1259, 65
+  size: 102, 61
+  orig: 105, 70
+  offset: 1, 6
+  index: -1
+gaizi6
+  rotate: false
+  xy: 1259, 2
+  size: 102, 61
+  orig: 105, 70
+  offset: 1, 6
+  index: -1
+yinying
+  rotate: false
+  xy: 942, 55
+  size: 107, 71
+  orig: 113, 77
+  offset: 3, 3
+  index: -1
+zhaocm_bgb_half
+  rotate: false
+  xy: 2, 34
+  size: 167, 92
+  orig: 205, 205
+  offset: 20, 78
+  index: -1
+zhaocm_bgb_half_lig
+  rotate: false
+  xy: 171, 48
+  size: 139, 78
+  orig: 205, 205
+  offset: 29, 89
+  index: -1

@@ -1,0 +1,62 @@
+
+sbuff_45.png
+size: 97,157
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+effect/usk/hudie_dan/hd0001
+  rotate: true
+  xy: 0, 0
+  size: 36, 44
+  orig: 58, 53
+  offset: 7, 5
+  index: -1
+effect/usk/hudie_dan/hd0003
+  rotate: false
+  xy: 0, 116
+  size: 52, 41
+  orig: 58, 53
+  offset: 0, 4
+  index: -1
+effect/usk/hudie_dan/hd0005
+  rotate: true
+  xy: 54, 107
+  size: 50, 33
+  orig: 58, 53
+  offset: 8, 0
+  index: -1
+effect/usk/hudie_dan/hd0007
+  rotate: false
+  xy: 53, 73
+  size: 44, 32
+  orig: 58, 53
+  offset: 14, 0
+  index: -1
+effect/usk/hudie_dan/hd0009
+  rotate: false
+  xy: 53, 4
+  size: 40, 33
+  orig: 58, 53
+  offset: 15, 0
+  index: -1
+effect/usk/hudie_dan/hd0011
+  rotate: false
+  xy: 53, 39
+  size: 44, 32
+  orig: 58, 53
+  offset: 14, 0
+  index: -1
+effect/usk/hudie_dan/hd0013
+  rotate: false
+  xy: 0, 38
+  size: 51, 33
+  orig: 58, 53
+  offset: 7, 0
+  index: -1
+effect/usk/hudie_dan/hd0015
+  rotate: false
+  xy: 0, 73
+  size: 51, 41
+  orig: 58, 53
+  offset: 0, 5
+  index: -1

@@ -1,0 +1,496 @@
+{
+"skeleton": { "hash": "mEqkQmS1XYSmPJp3eTcmL6pB7XE", "spine": "3.5.35", "width": 1224.68, "height": 1027.25 },
+"bones": [
+	{ "name": "root" },
+	{ "name": "ZH", "parent": "root" },
+	{ "name": "yz", "parent": "ZH" },
+	{ "name": "yz2", "parent": "ZH", "rotation": 156.02, "x": -642.95, "y": -191.41 },
+	{ "name": "yz3", "parent": "ZH", "rotation": 156.02, "x": -449.08, "y": -404.91 },
+	{ "name": "yz4", "parent": "ZH", "rotation": 156.02, "x": 169.33, "y": -422.09 },
+	{ "name": "yz5", "parent": "ZH", "rotation": 179.8, "x": 41.72, "y": 122.7 },
+	{ "name": "yz6", "parent": "ZH", "x": 201.23 },
+	{ "name": "yz7", "parent": "ZH", "rotation": 180, "x": 201.23, "y": 105.52 },
+	{ "name": "yz8", "parent": "ZH", "rotation": 156.02, "x": -103.07, "y": -483.44 },
+	{ "name": "yz9", "parent": "ZH", "rotation": 156.02, "x": -294.48, "y": -377.92 },
+	{ "name": "yz10", "parent": "ZH", "rotation": 156.02, "x": -449.08, "y": -404.91 },
+	{ "name": "yz11", "parent": "ZH", "rotation": 156.02, "x": -390.19, "y": -576.69 },
+	{ "name": "yz12", "parent": "ZH", "rotation": 156.02, "x": -103.07, "y": -483.44 },
+	{ "name": "yz13", "parent": "ZH", "rotation": 156.02, "x": 417.18, "y": -431.9 },
+	{ "name": "yz14", "parent": "ZH", "rotation": 156.02, "x": 154.6, "y": -615.95 },
+	{ "name": "yz15", "parent": "ZH", "rotation": 156.02, "x": 397.55, "y": -615.95 }
+],
+"slots": [
+	{ "name": "yz", "bone": "yz", "attachment": "yz01" },
+	{ "name": "yz5", "bone": "yz5", "attachment": "yz01" },
+	{ "name": "yz6", "bone": "yz6", "attachment": "yz01" },
+	{ "name": "yz7", "bone": "yz7", "attachment": "yz01" },
+	{ "name": "yz2", "bone": "yz2", "attachment": "yz02" },
+	{ "name": "yz8", "bone": "yz8", "attachment": "yz02" },
+	{ "name": "yz12", "bone": "yz12", "attachment": "yz02" },
+	{ "name": "yz9", "bone": "yz9", "attachment": "yz02" },
+	{ "name": "yz3", "bone": "yz3", "attachment": "yz03" },
+	{ "name": "yz10", "bone": "yz10", "attachment": "yz03" },
+	{ "name": "yz11", "bone": "yz11", "attachment": "yz03" },
+	{ "name": "yz4", "bone": "yz4", "attachment": "yz04" },
+	{ "name": "yz13", "bone": "yz13", "attachment": "yz04" },
+	{ "name": "yz14", "bone": "yz14", "attachment": "yz04" },
+	{ "name": "yz15", "bone": "yz15", "attachment": "yz04" }
+],
+"skins": {
+	"default": {
+		"yz": {
+			"yz01": {
+				"type": "mesh",
+				"uvs": [ 0, 0, 0.5, 0, 1, 0, 1, 1, 0.5, 1, 0, 1 ],
+				"triangles": [ 0, 5, 1, 1, 5, 4, 1, 4, 2, 2, 4, 3 ],
+				"vertices": [ -320, 211.5, 0, 211.5, 320, 211.5, 320, -211.5, 0, -211.5, -320, -211.5 ],
+				"hull": 6
+			}
+		},
+		"yz10": {
+			"yz03": {
+				"type": "mesh",
+				"uvs": [ 1, 1, 0, 1, 0, 0, 1, 0 ],
+				"triangles": [ 1, 2, 3, 1, 3, 0 ],
+				"vertices": [ -110.9, 72.15, 20.66, 130.68, 110.9, -72.15, -20.66, -130.68 ],
+				"hull": 4
+			}
+		},
+		"yz11": {
+			"yz03": {
+				"type": "mesh",
+				"uvs": [ 1, 1, 0, 1, 0, 0, 1, 0 ],
+				"triangles": [ 1, 2, 3, 1, 3, 0 ],
+				"vertices": [ -110.9, 72.15, 20.66, 130.68, 110.9, -72.15, -20.66, -130.68 ],
+				"hull": 4
+			}
+		},
+		"yz12": {
+			"yz02": {
+				"type": "mesh",
+				"uvs": [ 1, 1, 0, 1, 0, 0, 1, 0 ],
+				"triangles": [ 1, 2, 3, 1, 3, 0 ],
+				"vertices": [ -136.57, 158.14, -26.02, 207.32, 136.57, -158.14, 26.02, -207.32 ],
+				"hull": 4
+			}
+		},
+		"yz13": {
+			"yz04": {
+				"type": "mesh",
+				"uvs": [ 1, 1, 0, 1, 0, 0, 1, 0 ],
+				"triangles": [ 1, 2, 3, 1, 3, 0 ],
+				"vertices": [ -96.22, 40.37, 34.43, 98.5, 96.22, -40.37, -34.43, -98.5 ],
+				"hull": 4
+			}
+		},
+		"yz14": {
+			"yz04": {
+				"type": "mesh",
+				"uvs": [ 1, 1, 0, 1, 0, 0, 1, 0 ],
+				"triangles": [ 1, 2, 3, 1, 3, 0 ],
+				"vertices": [ -96.22, 40.37, 34.43, 98.5, 96.22, -40.37, -34.43, -98.5 ],
+				"hull": 4
+			}
+		},
+		"yz15": {
+			"yz04": {
+				"type": "mesh",
+				"uvs": [ 1, 1, 0, 1, 0, 0, 1, 0 ],
+				"triangles": [ 1, 2, 3, 1, 3, 0 ],
+				"vertices": [ -96.22, 40.37, 34.43, 98.5, 96.22, -40.37, -34.43, -98.5 ],
+				"hull": 4
+			}
+		},
+		"yz2": {
+			"yz02": {
+				"type": "mesh",
+				"uvs": [ 1, 1, 0, 1, 0, 0, 1, 0 ],
+				"triangles": [ 1, 2, 3, 1, 3, 0 ],
+				"vertices": [ -136.57, 158.14, -26.02, 207.32, 136.57, -158.14, 26.02, -207.32 ],
+				"hull": 4
+			}
+		},
+		"yz3": {
+			"yz03": {
+				"type": "mesh",
+				"uvs": [ 1, 1, 0, 1, 0, 0, 1, 0 ],
+				"triangles": [ 1, 2, 3, 1, 3, 0 ],
+				"vertices": [ -110.9, 72.15, 20.66, 130.68, 110.9, -72.15, -20.66, -130.68 ],
+				"hull": 4
+			}
+		},
+		"yz4": {
+			"yz04": {
+				"type": "mesh",
+				"uvs": [ 1, 1, 0, 1, 0, 0, 1, 0 ],
+				"triangles": [ 1, 2, 3, 1, 3, 0 ],
+				"vertices": [ -96.22, 40.37, 34.43, 98.5, 96.22, -40.37, -34.43, -98.5 ],
+				"hull": 4
+			}
+		},
+		"yz5": {
+			"yz01": {
+				"type": "mesh",
+				"uvs": [ 0, 0, 0.5, 0, 1, 0, 1, 1, 0.5, 1, 0, 1 ],
+				"triangles": [ 0, 5, 1, 1, 5, 4, 1, 4, 2, 2, 4, 3 ],
+				"vertices": [ -320, 211.5, 0, 211.5, 320, 211.5, 320, -211.5, 0, -211.5, -320, -211.5 ],
+				"hull": 6
+			}
+		},
+		"yz6": {
+			"yz01": {
+				"type": "mesh",
+				"uvs": [ 0, 0, 0.5, 0, 1, 0, 1, 1, 0.5, 1, 0, 1 ],
+				"triangles": [ 0, 5, 1, 1, 5, 4, 1, 4, 2, 2, 4, 3 ],
+				"vertices": [ -320, 211.5, 0, 211.5, 320, 211.5, 320, -211.5, 0, -211.5, -320, -211.5 ],
+				"hull": 6
+			}
+		},
+		"yz7": {
+			"yz01": {
+				"type": "mesh",
+				"uvs": [ 0, 0, 0.5, 0, 1, 0, 1, 1, 0.5, 1, 0, 1 ],
+				"triangles": [ 0, 5, 1, 1, 5, 4, 1, 4, 2, 2, 4, 3 ],
+				"vertices": [ -320, 211.5, 0, 211.5, 320, 211.5, 320, -211.5, 0, -211.5, -320, -211.5 ],
+				"hull": 6
+			}
+		},
+		"yz8": {
+			"yz02": {
+				"type": "mesh",
+				"uvs": [ 1, 1, 0, 1, 0, 0, 1, 0 ],
+				"triangles": [ 1, 2, 3, 1, 3, 0 ],
+				"vertices": [ -136.57, 158.14, -26.02, 207.32, 136.57, -158.14, 26.02, -207.32 ],
+				"hull": 4
+			}
+		},
+		"yz9": {
+			"yz02": {
+				"type": "mesh",
+				"uvs": [ 1, 1, 0, 1, 0, 0, 1, 0 ],
+				"triangles": [ 1, 2, 3, 1, 3, 0 ],
+				"vertices": [ -136.57, 158.14, -26.02, 207.32, 136.57, -158.14, 26.02, -207.32 ],
+				"hull": 4
+			}
+		}
+	}
+},
+"animations": {
+	"animation": {
+		"slots": {
+			"yz": {
+				"color": [
+					{ "time": 0.3333, "color": "ffffffff" },
+					{ "time": 0.5333, "color": "ffffff00" }
+				]
+			},
+			"yz2": {
+				"color": [
+					{ "time": 0.2667, "color": "ffffffff" },
+					{ "time": 0.4, "color": "ffffff00" }
+				]
+			},
+			"yz3": {
+				"color": [
+					{ "time": 0.2667, "color": "ffffffff" },
+					{ "time": 0.4333, "color": "ffffff00" }
+				]
+			},
+			"yz4": {
+				"color": [
+					{ "time": 0.2667, "color": "ffffffff" },
+					{ "time": 0.4333, "color": "ffffff00" }
+				]
+			},
+			"yz5": {
+				"color": [
+					{ "time": 0.3333, "color": "ffffffff" },
+					{ "time": 0.5333, "color": "ffffff00" }
+				]
+			},
+			"yz6": {
+				"color": [
+					{ "time": 0.3333, "color": "ffffffff" },
+					{ "time": 0.5333, "color": "ffffff00" }
+				]
+			},
+			"yz7": {
+				"color": [
+					{ "time": 0.3333, "color": "ffffffff" },
+					{ "time": 0.5333, "color": "ffffff00" }
+				]
+			},
+			"yz8": {
+				"color": [
+					{ "time": 0.2667, "color": "ffffffff" },
+					{ "time": 0.4333, "color": "ffffff00" }
+				]
+			},
+			"yz9": {
+				"color": [
+					{ "time": 0.3, "color": "ffffffff" },
+					{ "time": 0.4333, "color": "ffffff00" }
+				]
+			},
+			"yz10": {
+				"color": [
+					{ "time": 0.3333, "color": "ffffffff" },
+					{ "time": 0.4333, "color": "ffffff00" }
+				]
+			},
+			"yz11": {
+				"color": [
+					{ "time": 0.2, "color": "ffffffff" },
+					{ "time": 0.4, "color": "ffffff00" }
+				]
+			},
+			"yz12": {
+				"color": [
+					{ "time": 0.2667, "color": "ffffffff" },
+					{ "time": 0.4, "color": "ffffff00" }
+				]
+			},
+			"yz13": {
+				"color": [
+					{ "time": 0.2667, "color": "ffffffff" },
+					{ "time": 0.4333, "color": "ffffff00" }
+				]
+			},
+			"yz14": {
+				"color": [
+					{ "time": 0.2, "color": "ffffffff" },
+					{ "time": 0.4333, "color": "ffffff00" }
+				]
+			},
+			"yz15": {
+				"color": [
+					{ "time": 0.2, "color": "ffffffff" },
+					{ "time": 0.4333, "color": "ffffff00" }
+				]
+			}
+		},
+		"bones": {
+			"yz": {
+				"translate": [
+					{ "time": 0, "x": 0, "y": 0, "curve": "stepped" },
+					{ "time": 0.1667, "x": 0, "y": 0 }
+				],
+				"scale": [
+					{ "time": 0, "x": 1, "y": 1, "curve": "stepped" },
+					{ "time": 0.1667, "x": 1, "y": 1 },
+					{ "time": 0.5333, "x": 1.243, "y": 1.417 }
+				]
+			},
+			"yz5": {
+				"translate": [
+					{ "time": 0.1667, "x": 0, "y": 0 }
+				],
+				"scale": [
+					{ "time": 0.1667, "x": 1, "y": 1 },
+					{ "time": 0.5333, "x": 1.138, "y": 1.417 }
+				]
+			},
+			"yz6": {
+				"translate": [
+					{ "time": 0, "x": 93.25, "y": 0, "curve": "stepped" },
+					{ "time": 0.1667, "x": 93.25, "y": 0 },
+					{ "time": 0.5333, "x": 93.25, "y": 56.44 }
+				],
+				"scale": [
+					{ "time": 0.1667, "x": 1, "y": 1 },
+					{ "time": 0.5333, "x": 1.194, "y": 1.722 }
+				]
+			},
+			"yz7": {
+				"translate": [
+					{ "time": 0, "x": 93.25, "y": 0, "curve": "stepped" },
+					{ "time": 0.1667, "x": 93.25, "y": 0 },
+					{ "time": 0.5333, "x": 139.88, "y": 78.94 }
+				],
+				"scale": [
+					{ "time": 0.1667, "x": 1, "y": 1 },
+					{ "time": 0.5333, "x": 1.19, "y": 1.425 }
+				]
+			},
+			"yz2": {
+				"rotate": [
+					{ "time": 0, "angle": -332.13 },
+					{ "time": 0.4333, "angle": -326.92 }
+				],
+				"translate": [
+					{ "time": 0, "x": 925.16, "y": 78.53 },
+					{ "time": 0.4333, "x": 1183.31, "y": -100.99 }
+				],
+				"scale": [
+					{ "time": 0, "x": 1, "y": 1 },
+					{ "time": 0.4333, "x": 2, "y": 2 }
+				]
+			},
+			"yz8": {
+				"rotate": [
+					{ "time": 0, "angle": 0 },
+					{ "time": 0.4333, "angle": -13.9 }
+				],
+				"translate": [
+					{ "time": 0, "x": 233.13, "y": 331.29 },
+					{ "time": 0.4333, "x": 311.43, "y": 131.81 }
+				],
+				"scale": [
+					{ "time": 0, "x": 1, "y": 1 },
+					{ "time": 0.4333, "x": 2, "y": 2 }
+				]
+			},
+			"yz9": {
+				"rotate": [
+					{ "time": 0, "angle": -170.41 },
+					{ "time": 0.4333, "angle": -184.31 }
+				],
+				"translate": [
+					{ "time": 0, "x": 400, "y": 645.4, "curve": "stepped" },
+					{ "time": 0.1, "x": 400, "y": 645.4 },
+					{ "time": 0.4333, "x": 361.84, "y": 1006.86 }
+				],
+				"scale": [
+					{ "time": 0, "x": 1, "y": 1 },
+					{ "time": 0.4333, "x": 2, "y": 2 }
+				]
+			},
+			"yz3": {
+				"rotate": [
+					{ "time": 0, "angle": -232.17 },
+					{ "time": 0.4333, "angle": -246.07 }
+				],
+				"translate": [
+					{ "time": 0, "x": 434.36, "y": 444.17 },
+					{ "time": 0.4, "x": 250.06, "y": 447.96 }
+				],
+				"scale": [
+					{ "time": 0, "x": 1, "y": 1 },
+					{ "time": 0.4333, "x": 2, "y": 2 }
+				]
+			},
+			"yz10": {
+				"rotate": [
+					{ "time": 0, "angle": -211.77, "curve": "stepped" },
+					{ "time": 0.0667, "angle": -211.77 },
+					{ "time": 0.4333, "angle": -226.91 }
+				],
+				"translate": [
+					{ "time": 0, "x": 490.8, "y": 368.1, "curve": "stepped" },
+					{ "time": 0.0667, "x": 490.8, "y": 368.1 },
+					{ "time": 0.4333, "x": 384.68, "y": 125.19 }
+				]
+			},
+			"yz11": {
+				"rotate": [
+					{ "time": 0, "angle": -13.56 },
+					{ "time": 0.4333, "angle": -28.7 }
+				],
+				"translate": [
+					{ "time": 0, "x": 640.49, "y": 728.84 },
+					{ "time": 0.4333, "x": 881.24, "y": 941.88 }
+				],
+				"scale": [
+					{ "time": 0, "x": 1, "y": 1 },
+					{ "time": 0.4333, "x": 2, "y": 2 }
+				]
+			},
+			"yz4": {
+				"rotate": [
+					{ "time": 0.4333, "angle": 13.47 }
+				],
+				"translate": [
+					{ "time": 0, "x": -78.53, "y": 355.83 },
+					{ "time": 0.4333, "x": -232.66, "y": 274.49 }
+				],
+				"scale": [
+					{ "time": 0, "x": 1, "y": 1 },
+					{ "time": 0.4333, "x": 2, "y": 2 }
+				]
+			},
+			"yz13": {
+				"rotate": [
+					{ "time": 0, "angle": -144.48 },
+					{ "time": 0.4333, "angle": -179.89 }
+				],
+				"translate": [
+					{ "time": 0, "x": -262.58, "y": 561.97 },
+					{ "time": 0.4333, "x": -128.36, "y": 919.4 }
+				],
+				"scale": [
+					{ "time": 0, "x": 1, "y": 1 },
+					{ "time": 0.4333, "x": 2, "y": 2 }
+				]
+			},
+			"yz15": {
+				"rotate": [
+					{ "time": 0, "angle": -223.33, "curve": "stepped" },
+					{ "time": 0.0667, "angle": -223.33 },
+					{ "time": 0.4333, "angle": -237.23 }
+				],
+				"translate": [
+					{ "time": 0, "x": -130.06, "y": 638.04, "curve": "stepped" },
+					{ "time": 0.0667, "x": -130.06, "y": 638.04 },
+					{ "time": 0.4333, "x": 197.15, "y": 657.79 }
+				],
+				"scale": [
+					{ "time": 0, "x": 1, "y": 1, "curve": "stepped" },
+					{ "time": 0.0667, "x": 1, "y": 1 },
+					{ "time": 0.4333, "x": 2, "y": 2 }
+				]
+			},
+			"yz14": {
+				"rotate": [
+					{ "time": 0, "angle": -67.66 },
+					{ "time": 0.4333, "angle": -82.8 }
+				],
+				"translate": [
+					{ "time": 0, "x": -100.61, "y": 667.49 },
+					{ "time": 0.4333, "x": -402.65, "y": 735.07 }
+				],
+				"scale": [
+					{ "time": 0, "x": 1, "y": 1 },
+					{ "time": 0.4333, "x": 2, "y": 2 }
+				]
+			},
+			"yz12": {
+				"rotate": [
+					{ "time": 0, "angle": -140.77 },
+					{ "time": 0.4333, "angle": -127.3 }
+				],
+				"translate": [
+					{ "time": 0, "x": 127.65, "y": 613.23 },
+					{ "time": 0.4333, "x": -155.19, "y": 856.03 }
+				],
+				"scale": [
+					{ "time": 0, "x": 1, "y": 1 },
+					{ "time": 0.4333, "x": 2, "y": 2 }
+				]
+			},
+			"ZH": {
+				"translate": [
+					{ "time": 0, "x": -169.44, "y": -43.1 }
+				]
+			}
+		},
+		"drawOrder": [
+			{
+				"time": 0,
+				"offsets": [
+					{ "slot": "yz10", "offset": 2 },
+					{ "slot": "yz11", "offset": 3 },
+					{ "slot": "yz14", "offset": -4 }
+				]
+			},
+			{
+				"time": 0.0667,
+				"offsets": [
+					{ "slot": "yz10", "offset": 2 },
+					{ "slot": "yz11", "offset": 3 },
+					{ "slot": "yz14", "offset": -4 }
+				]
+			}
+		]
+	}
+}
+}

@@ -1,0 +1,167 @@
+
+sbuff_43.png
+size: 1024,512
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+buff1/gandian/lig_0001
+  rotate: false
+  xy: 2, 308
+  size: 164, 200
+  orig: 164, 200
+  offset: 0, 0
+  index: -1
+buff1/gandian/lig_0002
+  rotate: false
+  xy: 2, 106
+  size: 164, 200
+  orig: 164, 200
+  offset: 0, 0
+  index: -1
+buff1/gandian/lig_0003
+  rotate: false
+  xy: 168, 308
+  size: 164, 200
+  orig: 164, 200
+  offset: 0, 0
+  index: -1
+buff1/gandian/lig_0004
+  rotate: false
+  xy: 168, 106
+  size: 164, 200
+  orig: 164, 200
+  offset: 0, 0
+  index: -1
+buff1/gandian/lig_0005
+  rotate: false
+  xy: 334, 308
+  size: 164, 200
+  orig: 164, 200
+  offset: 0, 0
+  index: -1
+buff1/gandian/lig_0006
+  rotate: false
+  xy: 334, 106
+  size: 164, 200
+  orig: 164, 200
+  offset: 0, 0
+  index: -1
+buff1/gandian/lig_0007
+  rotate: false
+  xy: 500, 308
+  size: 164, 200
+  orig: 164, 200
+  offset: 0, 0
+  index: -1
+buff1/gandian/lig_0008
+  rotate: false
+  xy: 500, 106
+  size: 164, 200
+  orig: 164, 200
+  offset: 0, 0
+  index: -1
+buff1/gandian/lig_0009
+  rotate: false
+  xy: 666, 308
+  size: 164, 200
+  orig: 164, 200
+  offset: 0, 0
+  index: -1
+buff1/guanghuan/sbuff_19_01
+  rotate: false
+  xy: 2, 40
+  size: 172, 64
+  orig: 172, 64
+  offset: 0, 0
+  index: -1
+buff1/guanghuan/sbuff_19_02
+  rotate: true
+  xy: 666, 134
+  size: 172, 64
+  orig: 172, 64
+  offset: 0, 0
+  index: -1
+buff1/guanghuan/sbuff_19_03
+  rotate: false
+  xy: 832, 444
+  size: 172, 64
+  orig: 172, 64
+  offset: 0, 0
+  index: -1
+buff1/guanghuan/sbuff_19_04
+  rotate: false
+  xy: 176, 40
+  size: 172, 64
+  orig: 172, 64
+  offset: 0, 0
+  index: -1
+buff1/guanghuan/sbuff_19_05
+  rotate: true
+  xy: 732, 134
+  size: 172, 64
+  orig: 172, 64
+  offset: 0, 0
+  index: -1
+buff1/guanghuan/sbuff_19_06
+  rotate: false
+  xy: 832, 378
+  size: 172, 64
+  orig: 172, 64
+  offset: 0, 0
+  index: -1
+buff1/guanghuan/sbuff_19_07
+  rotate: false
+  xy: 350, 40
+  size: 172, 64
+  orig: 172, 64
+  offset: 0, 0
+  index: -1
+buff1/guanghuan/sbuff_19_08
+  rotate: false
+  xy: 832, 312
+  size: 172, 64
+  orig: 172, 64
+  offset: 0, 0
+  index: -1
+buff1/guanghuan/sbuff_19_09
+  rotate: true
+  xy: 798, 134
+  size: 172, 64
+  orig: 172, 64
+  offset: 0, 0
+  index: -1
+buff1/guanghuan/sbuff_19_10
+  rotate: true
+  xy: 864, 138
+  size: 172, 64
+  orig: 172, 64
+  offset: 0, 0
+  index: -1
+buff1/guanghuan/sbuff_19_11
+  rotate: true
+  xy: 930, 138
+  size: 172, 64
+  orig: 172, 64
+  offset: 0, 0
+  index: -1
+buff1/guanghuan/sbuff_19_12
+  rotate: false
+  xy: 524, 40
+  size: 172, 64
+  orig: 172, 64
+  offset: 0, 0
+  index: -1
+buff1/guanghuan/sbuff_19_13
+  rotate: false
+  xy: 698, 68
+  size: 172, 64
+  orig: 172, 64
+  offset: 0, 0
+  index: -1
+buff1/guanghuan/sbuff_19_14
+  rotate: false
+  xy: 698, 2
+  size: 172, 64
+  orig: 172, 64
+  offset: 0, 0
+  index: -1

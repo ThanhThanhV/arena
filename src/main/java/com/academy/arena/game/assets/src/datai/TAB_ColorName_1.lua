@@ -1,0 +1,10 @@
+TAB_ColorName = TAB_ColorName or {}
+TAB_ColorName[-1] = {"s_Name"}
+TAB_ColorName[1] = {"黄色"}
+TAB_ColorName[2] = {"绿色"}
+TAB_ColorName[3] = {"蓝色"}
+TAB_ColorName[4] = {"紫色"}
+TAB_ColorName[5] = {"橙色"}
+TAB_ColorName[6] = {"红色"}
+TAB_ColorName[7] = {"金色"}
+TAB_ColorName[8] = {"彩色"}

@@ -1,0 +1,12 @@
+TAB_LevelPrice = TAB_LevelPrice or {}
+TAB_LevelPrice[-1] = {"StoryGroup","s_Des1","s_Des2","Picture1"}
+TAB_LevelPrice[1] = {15,"Vượt ải 15 tặng #C(#%s)Levi","#C(#000000)Vượt tiếp #C(#B1633A)%s#C(#000000) ải được nhận #C(#B1633A)Levi",1}
+TAB_LevelPrice[2] = {50,"Vượt ải 50 tặng #C(#%s)Đá Tiến Bậc","#C(#000000)Vượt tiếp #C(#B1633A)%s#C(#000000) ải được nhận #C(#B1633A)Đá Tiến Bậc",2}
+TAB_LevelPrice[3] = {90,"Vượt ải 90 tặng #C(#%s)Vũ Khí Đỏ","#C(#000000)Vượt tiếp #C(#B1633A)%s#C(#000000) ải, sẽ nhận được #C(#B1633A)Vũ Khí Đỏ",3}
+TAB_LevelPrice[4] = {120,"Vượt ải 120 tặng #C(#%s)2B","#C(#000000)Vượt tiếp #C(#B1633A)%s#C(#000000) ải, sẽ nhận được #C(#B1633A)2B",4}
+TAB_LevelPrice[5] = {150,"Vượt ải 150 tặng #C(#%s)Levi","#C(#000000)Vượt tiếp #C(#B1633A)%s#C(#000000) ải được nhận #C(#B1633A)Levi",5}
+TAB_LevelPrice[6] = {190,"Vượt ải 190 tặng #C(#%s)Mảnh Thần Khí","#C(#000000)Vượt tiếp #C(#B1633A)%s#C(#000000) ải, sẽ nhận được #C(#B1633A)Mảnh Thần Khí",6}
+TAB_LevelPrice[7] = {210,"Vượt ải 210 tặng #C(#%s)Đá Thần Luyện","#C(#000000)Vượt tiếp #C(#B1633A)%s#C(#000000) ải, sẽ nhận được #C(#B1633A)Đá Thần Luyện",7}
+TAB_LevelPrice[8] = {220,"Vượt ải 220 tặng #C(#%s)Saber","#C(#000000)Vượt tiếp #C(#B1633A)%s#C(#000000) ải, sẽ nhận được #C(#B1633A)Saber",8}
+TAB_LevelPrice[9] = {230,"Vượt ải 230 tặng #C(#%s)Sparti","#C(#000000)Vượt tiếp #C(#B1633A)%s#C(#000000) ải, sẽ nhận được #C(#B1633A)Sparti",9}
+TAB_LevelPrice[10] = {240,"Vượt ải 240 tặng #C(#%s)Saber","#C(#000000)Vượt tiếp #C(#B1633A)%s#C(#000000) ải, sẽ nhận được #C(#B1633A)Saber",10}

@@ -1,0 +1,3 @@
+local pngPaths = {}
+
+return pngPaths

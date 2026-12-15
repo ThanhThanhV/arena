@@ -1,0 +1,181 @@
+
+uieffect_281.png
+size: 659,554
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+images/guang/guang_00000
+  rotate: false
+  xy: 483, 426
+  size: 38, 58
+  orig: 96, 96
+  offset: 29, 16
+  index: -1
+images/lizi/lizi_00000
+  rotate: false
+  xy: 531, 21
+  size: 118, 129
+  orig: 250, 250
+  offset: 64, 75
+  index: -1
+images/lizi/lizi_00002
+  rotate: false
+  xy: 134, 96
+  size: 128, 147
+  orig: 250, 250
+  offset: 68, 53
+  index: -1
+images/lizi/lizi_00004
+  rotate: false
+  xy: 401, 119
+  size: 128, 139
+  orig: 250, 250
+  offset: 73, 56
+  index: -1
+images/lizi/lizi_00006
+  rotate: false
+  xy: 406, 277
+  size: 120, 132
+  orig: 250, 250
+  offset: 77, 57
+  index: -1
+images/lizi/lizi_00008
+  rotate: false
+  xy: 531, 152
+  size: 124, 124
+  orig: 250, 250
+  offset: 68, 60
+  index: -1
+images/lizi/lizi_00010
+  rotate: true
+  xy: 2, 96
+  size: 147, 130
+  orig: 250, 250
+  offset: 47, 63
+  index: -1
+images/lizi/lizi_00012
+  rotate: true
+  xy: 276, 260
+  size: 142, 128
+  orig: 250, 250
+  offset: 49, 67
+  index: -1
+images/lizi/lizi_00014
+  rotate: false
+  xy: 294, 411
+  size: 134, 141
+  orig: 250, 250
+  offset: 53, 69
+  index: -1
+images/lizi/lizi_00016
+  rotate: false
+  xy: 148, 256
+  size: 126, 146
+  orig: 250, 250
+  offset: 57, 60
+  index: -1
+images/lizi/lizi_00018
+  rotate: false
+  xy: 144, 404
+  size: 148, 148
+  orig: 250, 250
+  offset: 58, 53
+  index: -1
+images/lizi/lizi_00020
+  rotate: true
+  xy: 2, 399
+  size: 153, 140
+  orig: 250, 250
+  offset: 50, 56
+  index: -1
+images/lizi/lizi_00022
+  rotate: false
+  xy: 2, 245
+  size: 144, 152
+  orig: 250, 250
+  offset: 54, 59
+  index: -1
+images/lizi/lizi_00024
+  rotate: false
+  xy: 264, 110
+  size: 135, 144
+  orig: 250, 250
+  offset: 59, 63
+  index: -1
+images/lizi/lizi_00026
+  rotate: false
+  xy: 531, 417
+  size: 126, 135
+  orig: 250, 250
+  offset: 65, 67
+  index: -1
+images/lizi/lizi_00028
+  rotate: false
+  xy: 531, 278
+  size: 125, 137
+  orig: 250, 250
+  offset: 61, 71
+  index: -1
+images/saoguang/saoguang_00000
+  rotate: true
+  xy: 423, 69
+  size: 48, 81
+  orig: 120, 120
+  offset: 14, 19
+  index: -1
+images/saoguang/saoguang_00001
+  rotate: true
+  xy: 430, 486
+  size: 66, 83
+  orig: 120, 120
+  offset: 15, 19
+  index: -1
+images/saoguang/saoguang_00002
+  rotate: false
+  xy: 430, 426
+  size: 51, 58
+  orig: 120, 120
+  offset: 50, 34
+  index: -1
+images/saoguang/saoguang_00003
+  rotate: false
+  xy: 423, 11
+  size: 28, 56
+  orig: 120, 120
+  offset: 78, 46
+  index: -1
+images/ui_heroupload_2
+  rotate: true
+  xy: 2, 2
+  size: 92, 83
+  orig: 96, 96
+  offset: 2, 7
+  index: -1
+images/ui_heroupload_4
+  rotate: true
+  xy: 87, 2
+  size: 92, 82
+  orig: 96, 96
+  offset: 2, 7
+  index: -1
+images/ui_heroupload_5
+  rotate: true
+  xy: 171, 2
+  size: 92, 82
+  orig: 96, 96
+  offset: 2, 7
+  index: -1
+images/ui_heroupload_6
+  rotate: true
+  xy: 255, 2
+  size: 92, 82
+  orig: 96, 96
+  offset: 2, 7
+  index: -1
+images/ui_heroupload_7
+  rotate: true
+  xy: 339, 16
+  size: 92, 82
+  orig: 96, 96
+  offset: 2, 7
+  index: -1

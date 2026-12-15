@@ -1,0 +1,167 @@
+
+sbuff_50.png
+size: 918,173
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+tx/zhoushentexiao/huo/huo_0000
+  rotate: false
+  xy: 2, 2
+  size: 74, 64
+  orig: 111, 128
+  offset: 18, 33
+  index: -1
+tx/zhoushentexiao/huo/huo_0002
+  rotate: true
+  xy: 368, 2
+  size: 67, 97
+  orig: 111, 128
+  offset: 21, 9
+  index: -1
+tx/zhoushentexiao/huo/huo_0004
+  rotate: false
+  xy: 254, 70
+  size: 75, 101
+  orig: 111, 128
+  offset: 17, 11
+  index: -1
+tx/zhoushentexiao/huo/huo_0006
+  rotate: false
+  xy: 86, 68
+  size: 81, 103
+  orig: 111, 128
+  offset: 13, 12
+  index: -1
+tx/zhoushentexiao/huo/huo_0008
+  rotate: false
+  xy: 169, 70
+  size: 83, 101
+  orig: 111, 128
+  offset: 12, 15
+  index: -1
+tx/zhoushentexiao/huo/huo_0010
+  rotate: false
+  xy: 569, 77
+  size: 82, 94
+  orig: 111, 128
+  offset: 13, 21
+  index: -1
+tx/zhoushentexiao/huo/huo_0012
+  rotate: false
+  xy: 467, 17
+  size: 82, 52
+  orig: 111, 128
+  offset: 13, 28
+  index: -1
+tx/zhoushentexiao/huo/huo_0014
+  rotate: false
+  xy: 78, 7
+  size: 78, 59
+  orig: 111, 128
+  offset: 16, 31
+  index: -1
+tx/zhoushentexiao/huo/huo_0016
+  rotate: true
+  xy: 605, 3
+  size: 72, 94
+  orig: 111, 128
+  offset: 18, 9
+  index: -1
+tx/zhoushentexiao/huo/huo_0018
+  rotate: false
+  xy: 411, 71
+  size: 71, 100
+  orig: 111, 128
+  offset: 18, 10
+  index: -1
+tx/zhoushentexiao/huo/huo_0020
+  rotate: false
+  xy: 331, 71
+  size: 78, 100
+  orig: 111, 128
+  offset: 15, 13
+  index: -1
+tx/zhoushentexiao/huo/huo_0022
+  rotate: false
+  xy: 2, 68
+  size: 82, 103
+  orig: 111, 128
+  offset: 13, 13
+  index: -1
+tx/zhoushentexiao/huo/huo_0024
+  rotate: false
+  xy: 484, 73
+  size: 83, 98
+  orig: 111, 128
+  offset: 12, 18
+  index: -1
+tx/zhoushentexiao/huo/huo_0026
+  rotate: false
+  xy: 834, 81
+  size: 82, 90
+  orig: 111, 128
+  offset: 13, 24
+  index: -1
+tx/zhoushentexiao/huo/huo_0028
+  rotate: false
+  xy: 286, 14
+  size: 80, 54
+  orig: 111, 128
+  offset: 14, 29
+  index: -1
+tx/zhoushentexiao/shandian/sd1_0000
+  rotate: false
+  xy: 551, 2
+  size: 52, 69
+  orig: 116, 112
+  offset: 13, 33
+  index: -1
+tx/zhoushentexiao/shandian/sd1_0002
+  rotate: true
+  xy: 781, 37
+  size: 40, 49
+  orig: 116, 112
+  offset: 18, 53
+  index: -1
+tx/zhoushentexiao/shandian/sd1_0004
+  rotate: false
+  xy: 653, 79
+  size: 89, 92
+  orig: 116, 112
+  offset: 15, 10
+  index: -1
+tx/zhoushentexiao/shandian/sd1_0006
+  rotate: true
+  xy: 232, 10
+  size: 58, 52
+  orig: 116, 112
+  offset: 21, 16
+  index: -1
+tx/zhoushentexiao/shandian/sd1_0008
+  rotate: true
+  xy: 701, 6
+  size: 71, 78
+  orig: 116, 112
+  offset: 17, 9
+  index: -1
+tx/zhoushentexiao/shandian/sd1_0010
+  rotate: false
+  xy: 744, 79
+  size: 88, 92
+  orig: 116, 112
+  offset: 17, 10
+  index: -1
+tx/zhoushentexiao/shandian/sd1_0012
+  rotate: true
+  xy: 158, 7
+  size: 59, 72
+  orig: 116, 112
+  offset: 45, 30
+  index: -1
+tx/zhoushentexiao/shandian/sd1_0014
+  rotate: false
+  xy: 834, 32
+  size: 80, 47
+  orig: 116, 112
+  offset: 15, 14
+  index: -1

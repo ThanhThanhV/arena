@@ -1,0 +1,69 @@
+
+sbuff_49.png
+size: 1115,494
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+1
+  rotate: true
+  xy: 591, 4
+  size: 73, 85
+  orig: 73, 85
+  offset: 0, 0
+  index: -1
+2
+  rotate: false
+  xy: 678, 5
+  size: 69, 72
+  orig: 69, 72
+  offset: 0, 0
+  index: -1
+3
+  rotate: false
+  xy: 486, 2
+  size: 103, 75
+  orig: 103, 75
+  offset: 0, 0
+  index: -1
+4
+  rotate: false
+  xy: 749, 12
+  size: 80, 65
+  orig: 80, 65
+  offset: 0, 0
+  index: -1
+biaoz
+  rotate: false
+  xy: 2, 8
+  size: 482, 484
+  orig: 482, 484
+  offset: 0, 0
+  index: -1
+guang
+  rotate: true
+  xy: 486, 79
+  size: 413, 410
+  orig: 413, 410
+  offset: 0, 0
+  index: -1
+zhen1
+  rotate: false
+  xy: 898, 20
+  size: 204, 239
+  orig: 204, 239
+  offset: 0, 0
+  index: -1
+zhen2
+  rotate: true
+  xy: 898, 261
+  size: 188, 209
+  orig: 188, 209
+  offset: 0, 0
+  index: -1
+zhen3
+  rotate: false
+  xy: 898, 451
+  size: 215, 41
+  orig: 215, 41
+  offset: 0, 0
+  index: -1

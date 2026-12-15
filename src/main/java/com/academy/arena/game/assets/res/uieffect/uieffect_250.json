@@ -1,0 +1,124 @@
+{
+"skeleton": { "hash": "jRllrVIekd1yPbKgVXq1SFho4CI", "spine": "3.5.35", "width": 0, "height": 0, "images": "" },
+"bones": [
+	{ "name": "root" },
+	{ "name": "suipianZX", "parent": "root", "scaleX": 2, "scaleY": 2 },
+	{ "name": "suipianZX2", "parent": "root", "scaleX": -2, "scaleY": -2 }
+],
+"slots": [
+	{ "name": "suipianZX", "bone": "suipianZX" },
+	{ "name": "suipianZX2", "bone": "suipianZX2" }
+],
+"skins": {
+	"default": {
+		"suipianZX": {
+			"images/saber/saber_0000": { "width": 266, "height": 191 },
+			"images/saber/saber_0002": { "width": 266, "height": 191 },
+			"images/saber/saber_0004": { "width": 266, "height": 191 },
+			"images/saber/saber_0006": { "width": 266, "height": 191 },
+			"images/saber/saber_0008": { "width": 266, "height": 191 },
+			"images/saber/saber_0010": { "width": 266, "height": 191 },
+			"images/saber/saber_0012": { "width": 266, "height": 191 },
+			"images/saber/saber_0014": { "width": 266, "height": 191 },
+			"images/saber/saber_0016": { "width": 266, "height": 191 },
+			"images/saber/saber_0018": { "width": 266, "height": 191 },
+			"images/saber/saber_0020": { "width": 266, "height": 191 },
+			"images/saber/saber_0022": { "width": 266, "height": 191 },
+			"images/saber/saber_0024": { "width": 266, "height": 191 },
+			"images/saber/saber_0026": { "width": 266, "height": 191 },
+			"images/saber/saber_0028": { "width": 266, "height": 191 }
+		},
+		"suipianZX2": {
+			"images/saber/saber_0000": { "width": 266, "height": 191 },
+			"images/saber/saber_0002": { "width": 266, "height": 191 },
+			"images/saber/saber_0004": { "width": 266, "height": 191 },
+			"images/saber/saber_0006": { "width": 266, "height": 191 },
+			"images/saber/saber_0008": { "width": 266, "height": 191 },
+			"images/saber/saber_0010": { "width": 266, "height": 191 },
+			"images/saber/saber_0012": { "width": 266, "height": 191 },
+			"images/saber/saber_0014": { "width": 266, "height": 191 },
+			"images/saber/saber_0016": { "width": 266, "height": 191 },
+			"images/saber/saber_0018": { "width": 266, "height": 191 },
+			"images/saber/saber_0020": { "width": 266, "height": 191 },
+			"images/saber/saber_0022": { "width": 266, "height": 191 },
+			"images/saber/saber_0024": { "width": 266, "height": 191 },
+			"images/saber/saber_0026": { "width": 266, "height": 191 },
+			"images/saber/saber_0028": { "width": 266, "height": 191 }
+		}
+	}
+},
+"animations": {
+	"animation_1": {
+		"slots": {
+			"suipianZX": {
+				"attachment": [
+					{ "time": 0, "name": "images/saber/saber_0000" },
+					{ "time": 0.0667, "name": "images/saber/saber_0002" },
+					{ "time": 0.1333, "name": "images/saber/saber_0004" },
+					{ "time": 0.2, "name": "images/saber/saber_0006" },
+					{ "time": 0.2667, "name": "images/saber/saber_0008" },
+					{ "time": 0.3333, "name": "images/saber/saber_0010" },
+					{ "time": 0.4, "name": "images/saber/saber_0012" },
+					{ "time": 0.4667, "name": "images/saber/saber_0014" },
+					{ "time": 0.5333, "name": "images/saber/saber_0016" },
+					{ "time": 0.6, "name": "images/saber/saber_0018" },
+					{ "time": 0.6667, "name": "images/saber/saber_0020" },
+					{ "time": 0.7333, "name": "images/saber/saber_0022" },
+					{ "time": 0.8, "name": "images/saber/saber_0024" },
+					{ "time": 0.8667, "name": "images/saber/saber_0026" },
+					{ "time": 0.9333, "name": "images/saber/saber_0028" },
+					{ "time": 1, "name": "images/saber/saber_0000" }
+				]
+			}
+		},
+		"bones": {
+			"suipianZX": {
+				"translate": [
+					{ "time": 0, "x": -77.96, "y": 0 }
+				]
+			},
+			"suipianZX2": {
+				"translate": [
+					{ "time": 0, "x": 79.39, "y": 0 }
+				]
+			}
+		}
+	},
+	"animation_2": {
+		"slots": {
+			"suipianZX2": {
+				"attachment": [
+					{ "time": 0, "name": "images/saber/saber_0000" },
+					{ "time": 0.0667, "name": "images/saber/saber_0002" },
+					{ "time": 0.1333, "name": "images/saber/saber_0004" },
+					{ "time": 0.2, "name": "images/saber/saber_0006" },
+					{ "time": 0.2667, "name": "images/saber/saber_0008" },
+					{ "time": 0.3333, "name": "images/saber/saber_0010" },
+					{ "time": 0.4, "name": "images/saber/saber_0012" },
+					{ "time": 0.4667, "name": "images/saber/saber_0014" },
+					{ "time": 0.5333, "name": "images/saber/saber_0016" },
+					{ "time": 0.6, "name": "images/saber/saber_0018" },
+					{ "time": 0.6667, "name": "images/saber/saber_0020" },
+					{ "time": 0.7333, "name": "images/saber/saber_0022" },
+					{ "time": 0.8, "name": "images/saber/saber_0024" },
+					{ "time": 0.8667, "name": "images/saber/saber_0026" },
+					{ "time": 0.9333, "name": "images/saber/saber_0028" },
+					{ "time": 1, "name": "images/saber/saber_0000" }
+				]
+			}
+		},
+		"bones": {
+			"suipianZX": {
+				"translate": [
+					{ "time": 0, "x": -77.96, "y": 0 }
+				]
+			},
+			"suipianZX2": {
+				"translate": [
+					{ "time": 0, "x": 79.39, "y": 0 }
+				]
+			}
+		}
+	}
+}
+}

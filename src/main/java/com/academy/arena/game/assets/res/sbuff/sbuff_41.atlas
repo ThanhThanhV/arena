@@ -1,0 +1,13 @@
+
+sbuff_41.png
+size: 307,307
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+tx/uskill/miao_z_kuang
+  rotate: false
+  xy: 2, 2
+  size: 302, 303
+  orig: 302, 303
+  offset: 0, 0
+  index: -1

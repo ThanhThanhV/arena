@@ -1,0 +1,118 @@
+
+uieffect_274.png
+size: 2048,2048
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+g1_00
+  rotate: false
+  xy: 404, 1616
+  size: 406, 406
+  orig: 434, 434
+  offset: 14, 14
+  index: -1
+g2_00
+  rotate: false
+  xy: 2, 964
+  size: 400, 1058
+  orig: 446, 1081
+  offset: 23, 23
+  index: -1
+lizi/lizi_01
+  rotate: false
+  xy: 1395, 1782
+  size: 121, 240
+  orig: 540, 650
+  offset: 203, 355
+  index: -1
+lizi/lizi_02
+  rotate: false
+  xy: 1256, 1760
+  size: 137, 262
+  orig: 540, 650
+  offset: 194, 318
+  index: -1
+lizi/lizi_03
+  rotate: false
+  xy: 552, 1346
+  size: 143, 268
+  orig: 540, 650
+  offset: 189, 289
+  index: -1
+lizi/lizi_04
+  rotate: false
+  xy: 152, 681
+  size: 145, 281
+  orig: 540, 650
+  offset: 187, 262
+  index: -1
+lizi/lizi_05
+  rotate: false
+  xy: 404, 1315
+  size: 146, 299
+  orig: 540, 650
+  offset: 186, 230
+  index: -1
+lizi/lizi_06
+  rotate: false
+  xy: 2, 649
+  size: 148, 313
+  orig: 540, 650
+  offset: 184, 202
+  index: -1
+lizi/lizi_07
+  rotate: false
+  xy: 1145, 1722
+  size: 109, 300
+  orig: 540, 650
+  offset: 216, 201
+  index: -1
+lizi/lizi_08
+  rotate: false
+  xy: 1035, 1713
+  size: 108, 309
+  orig: 540, 650
+  offset: 215, 179
+  index: -1
+lizi/lizi_09
+  rotate: false
+  xy: 2, 2
+  size: 107, 317
+  orig: 540, 650
+  offset: 216, 159
+  index: -1
+lizi/lizi_10
+  rotate: false
+  xy: 925, 1700
+  size: 108, 322
+  orig: 540, 650
+  offset: 214, 141
+  index: -1
+lizi/lizi_11
+  rotate: false
+  xy: 2, 321
+  size: 109, 326
+  orig: 540, 650
+  offset: 213, 124
+  index: -1
+lizi/lizi_12
+  rotate: false
+  xy: 812, 1690
+  size: 111, 332
+  orig: 540, 650
+  offset: 212, 107
+  index: -1
+lizi/lizi_13
+  rotate: false
+  xy: 404, 985
+  size: 104, 328
+  orig: 540, 650
+  offset: 211, 91
+  index: -1
+q
+  rotate: false
+  xy: 1518, 1901
+  size: 121, 121
+  orig: 128, 128
+  offset: 4, 3
+  index: -1

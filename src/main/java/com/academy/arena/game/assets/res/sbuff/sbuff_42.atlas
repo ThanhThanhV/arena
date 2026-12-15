@@ -1,0 +1,111 @@
+
+sbuff_42.png
+size: 748,748
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+tx1/buff/buff_0000
+  rotate: false
+  xy: 2, 571
+  size: 194, 175
+  orig: 194, 175
+  offset: 0, 0
+  index: -1
+tx1/buff/buff_0002
+  rotate: true
+  xy: 198, 552
+  size: 194, 175
+  orig: 194, 175
+  offset: 0, 0
+  index: -1
+tx1/buff/buff_0004
+  rotate: true
+  xy: 2, 375
+  size: 194, 175
+  orig: 194, 175
+  offset: 0, 0
+  index: -1
+tx1/buff/buff_0006
+  rotate: false
+  xy: 179, 375
+  size: 194, 175
+  orig: 194, 175
+  offset: 0, 0
+  index: -1
+tx1/buff/buff_0008
+  rotate: true
+  xy: 375, 552
+  size: 194, 175
+  orig: 194, 175
+  offset: 0, 0
+  index: -1
+tx1/buff/buff_0010
+  rotate: true
+  xy: 375, 356
+  size: 194, 175
+  orig: 194, 175
+  offset: 0, 0
+  index: -1
+tx1/buff/buff_0012
+  rotate: true
+  xy: 2, 179
+  size: 194, 175
+  orig: 194, 175
+  offset: 0, 0
+  index: -1
+tx1/buff/buff_0014
+  rotate: true
+  xy: 179, 179
+  size: 194, 175
+  orig: 194, 175
+  offset: 0, 0
+  index: -1
+tx1/buff/buff_0016
+  rotate: false
+  xy: 356, 179
+  size: 194, 175
+  orig: 194, 175
+  offset: 0, 0
+  index: -1
+tx1/buff/buff_0018
+  rotate: false
+  xy: 2, 2
+  size: 194, 175
+  orig: 194, 175
+  offset: 0, 0
+  index: -1
+tx1/buff/buff_0020
+  rotate: false
+  xy: 198, 2
+  size: 194, 175
+  orig: 194, 175
+  offset: 0, 0
+  index: -1
+tx1/buff/buff_0022
+  rotate: false
+  xy: 394, 2
+  size: 194, 175
+  orig: 194, 175
+  offset: 0, 0
+  index: -1
+tx1/buff/buff_0024
+  rotate: true
+  xy: 552, 552
+  size: 194, 175
+  orig: 194, 175
+  offset: 0, 0
+  index: -1
+tx1/buff/buff_0026
+  rotate: true
+  xy: 552, 356
+  size: 194, 175
+  orig: 194, 175
+  offset: 0, 0
+  index: -1
+tx1/buff/buff_0028
+  rotate: false
+  xy: 552, 179
+  size: 194, 175
+  orig: 194, 175
+  offset: 0, 0
+  index: -1

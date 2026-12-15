@@ -1,0 +1,13 @@
+TAB_BossLevelReward = TAB_BossLevelReward or {}
+TAB_BossLevelReward[-1] = {"Reward"}
+TAB_BossLevelReward[200] = {30011}
+TAB_BossLevelReward[500] = {30012}
+TAB_BossLevelReward[1000] = {30001}
+TAB_BossLevelReward[2000] = {30002}
+TAB_BossLevelReward[3000] = {30003}
+TAB_BossLevelReward[5000] = {30004}
+TAB_BossLevelReward[7000] = {30005}
+TAB_BossLevelReward[10000] = {30006}
+TAB_BossLevelReward[13000] = {30007}
+TAB_BossLevelReward[18000] = {30008}
+TAB_BossLevelReward[23000] = {30009}

@@ -1,0 +1,11 @@
+TAB_DuelcardEntrust = TAB_DuelcardEntrust or {}
+TAB_DuelcardEntrust[-1] = {"Item","GroupId","Weight","FloorNum","FloorId","Time","SimpleShop","Order"}
+TAB_DuelcardEntrust[1] = {3501,1,400,15,1,14400,3501,1}
+TAB_DuelcardEntrust[2] = {3501,2,200,0,0,14400,3501,1}
+TAB_DuelcardEntrust[3] = {3501,3,50,0,0,14400,3501,1}
+TAB_DuelcardEntrust[4] = {3502,1,600,0,0,21600,0,2}
+TAB_DuelcardEntrust[5] = {3502,2,50,0,0,21600,0,2}
+TAB_DuelcardEntrust[6] = {3502,3,5,0,0,21600,0,2}
+TAB_DuelcardEntrust[7] = {3503,1,800,15,1,28800,0,3}
+TAB_DuelcardEntrust[8] = {3503,2,200,0,0,28800,0,3}
+TAB_DuelcardEntrust[9] = {3503,3,1,0,0,28800,0,3}

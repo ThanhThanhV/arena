@@ -1,0 +1,34 @@
+
+sbuff_48.png
+size: 94,40
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+1
+  rotate: false
+  xy: 57, 3
+  size: 18, 16
+  orig: 18, 16
+  offset: 0, 0
+  index: -1
+2
+  rotate: false
+  xy: 77, 3
+  size: 15, 16
+  orig: 15, 16
+  offset: 0, 0
+  index: -1
+3
+  rotate: false
+  xy: 57, 21
+  size: 34, 17
+  orig: 34, 17
+  offset: 0, 0
+  index: -1
+k
+  rotate: false
+  xy: 2, 2
+  size: 53, 36
+  orig: 53, 36
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,13 @@
+
+uieffect_277.png
+size: 116,115
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+glow_wb_046
+  rotate: false
+  xy: 2, 2
+  size: 112, 111
+  orig: 128, 128
+  offset: 8, 8
+  index: -1

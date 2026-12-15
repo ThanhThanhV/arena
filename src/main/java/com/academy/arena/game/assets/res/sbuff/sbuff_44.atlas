@@ -1,0 +1,13 @@
+
+sbuff_44.png
+size: 530,530
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+buff
+  rotate: false
+  xy: 2, 2
+  size: 359, 526
+  orig: 359, 526
+  offset: 0, 0
+  index: -1

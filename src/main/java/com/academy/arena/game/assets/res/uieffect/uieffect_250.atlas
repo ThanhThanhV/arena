@@ -1,0 +1,111 @@
+
+uieffect_250.png
+size: 2048,512
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+images/saber/saber_0000
+  rotate: false
+  xy: 784, 19
+  size: 211, 187
+  orig: 266, 191
+  offset: 3, 2
+  index: -1
+images/saber/saber_0002
+  rotate: false
+  xy: 523, 17
+  size: 242, 186
+  orig: 266, 191
+  offset: 3, 2
+  index: -1
+images/saber/saber_0004
+  rotate: false
+  xy: 263, 190
+  size: 258, 186
+  orig: 266, 191
+  offset: 3, 2
+  index: -1
+images/saber/saber_0006
+  rotate: false
+  xy: 2, 190
+  size: 259, 186
+  orig: 266, 191
+  offset: 3, 2
+  index: -1
+images/saber/saber_0008
+  rotate: false
+  xy: 263, 2
+  size: 258, 186
+  orig: 266, 191
+  offset: 4, 2
+  index: -1
+images/saber/saber_0010
+  rotate: false
+  xy: 1558, 190
+  size: 241, 186
+  orig: 266, 191
+  offset: 21, 3
+  index: -1
+images/saber/saber_0012
+  rotate: false
+  xy: 1306, 199
+  size: 250, 177
+  orig: 266, 191
+  offset: 12, 12
+  index: -1
+images/saber/saber_0014
+  rotate: false
+  xy: 784, 208
+  size: 259, 168
+  orig: 266, 191
+  offset: 3, 21
+  index: -1
+images/saber/saber_0016
+  rotate: false
+  xy: 1045, 209
+  size: 259, 167
+  orig: 266, 191
+  offset: 3, 22
+  index: -1
+images/saber/saber_0018
+  rotate: false
+  xy: 523, 205
+  size: 259, 171
+  orig: 266, 191
+  offset: 3, 18
+  index: -1
+images/saber/saber_0020
+  rotate: false
+  xy: 2, 2
+  size: 259, 186
+  orig: 266, 191
+  offset: 3, 3
+  index: -1
+images/saber/saber_0022
+  rotate: false
+  xy: 1801, 190
+  size: 235, 186
+  orig: 266, 191
+  offset: 3, 3
+  index: -1
+images/saber/saber_0024
+  rotate: true
+  xy: 997, 13
+  size: 193, 186
+  orig: 266, 191
+  offset: 3, 3
+  index: -1
+images/saber/saber_0026
+  rotate: false
+  xy: 1375, 10
+  size: 179, 187
+  orig: 266, 191
+  offset: 3, 2
+  index: -1
+images/saber/saber_0028
+  rotate: false
+  xy: 1185, 10
+  size: 188, 187
+  orig: 266, 191
+  offset: 3, 2
+  index: -1

@@ -1,0 +1,97 @@
+
+sbuff_46.png
+size: 1009,101
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+buff/dun/dun_buff_00
+  rotate: false
+  xy: 470, 3
+  size: 76, 96
+  orig: 100, 100
+  offset: 10, 0
+  index: -1
+buff/dun/dun_buff_02
+  rotate: false
+  xy: 2, 2
+  size: 76, 97
+  orig: 100, 100
+  offset: 10, 0
+  index: -1
+buff/dun/dun_buff_04
+  rotate: false
+  xy: 80, 2
+  size: 76, 97
+  orig: 100, 100
+  offset: 10, 0
+  index: -1
+buff/dun/dun_buff_06
+  rotate: false
+  xy: 158, 2
+  size: 76, 97
+  orig: 100, 100
+  offset: 10, 0
+  index: -1
+buff/dun/dun_buff_08
+  rotate: false
+  xy: 548, 3
+  size: 76, 96
+  orig: 100, 100
+  offset: 10, 0
+  index: -1
+buff/dun/dun_buff_10
+  rotate: false
+  xy: 704, 3
+  size: 75, 96
+  orig: 100, 100
+  offset: 11, 0
+  index: -1
+buff/dun/dun_buff_12
+  rotate: false
+  xy: 781, 7
+  size: 75, 92
+  orig: 100, 100
+  offset: 11, 2
+  index: -1
+buff/dun/dun_buff_14
+  rotate: false
+  xy: 934, 11
+  size: 73, 88
+  orig: 100, 100
+  offset: 12, 4
+  index: -1
+buff/dun/dun_buff_16
+  rotate: false
+  xy: 858, 7
+  size: 74, 92
+  orig: 100, 100
+  offset: 11, 2
+  index: -1
+buff/dun/dun_buff_18
+  rotate: false
+  xy: 626, 3
+  size: 76, 96
+  orig: 100, 100
+  offset: 10, 0
+  index: -1
+buff/dun/dun_buff_20
+  rotate: false
+  xy: 236, 2
+  size: 76, 97
+  orig: 100, 100
+  offset: 10, 0
+  index: -1
+buff/dun/dun_buff_22
+  rotate: false
+  xy: 314, 2
+  size: 76, 97
+  orig: 100, 100
+  offset: 10, 0
+  index: -1
+buff/dun/dun_buff_24
+  rotate: false
+  xy: 392, 2
+  size: 76, 97
+  orig: 100, 100
+  offset: 10, 0
+  index: -1

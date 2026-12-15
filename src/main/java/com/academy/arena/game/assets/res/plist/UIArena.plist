@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+    <dict>
+        <key>frames</key>
+        <dict>
+            <key>ui_arena_1.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{0,0},{336,78}}</string>
+                <key>offset</key>
+                <string>{2,4}</string>
+                <key>sourceSize</key>
+                <string>{342,98}</string>
+            </dict>
+        </dict>
+        <key>metadata</key>
+        <dict>
+            <key>format</key>
+            <integer>1</integer>
+            <key>realTextureFileName</key>
+            <string>UIArena.png</string>
+            <key>size</key>
+            <string>{512,128}</string>
+            <key>smartupdate</key>
+            <string>$TexturePacker:SmartUpdate:cc2c6d5a6d8838903ae8cf92d78f3d14$</string>
+            <key>textureFileName</key>
+            <string>UIArena.png</string>
+        </dict>
+    </dict>
+</plist>

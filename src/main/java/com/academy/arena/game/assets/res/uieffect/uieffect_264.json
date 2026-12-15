@@ -1,0 +1,50 @@
+{
+"skeleton": { "hash": "9Cj+Tc/DpanxRSXYty7puXDx2kU", "spine": "3.5.35", "width": 1080, "height": 1920 },
+"bones": [
+	{ "name": "root" },
+	{ "name": "bone3", "parent": "root" },
+	{ "name": "bone", "parent": "bone3", "scaleX": 0.76, "scaleY": 0.76 },
+	{ "name": "bone2", "parent": "bone3", "scaleX": 0.76, "scaleY": 0.76 }
+],
+"slots": [
+	{ "name": "kuang_0000", "bone": "bone", "blend": "additive" },
+	{ "name": "kuang_0", "bone": "bone2" }
+],
+"skins": {
+	"default": {
+		"kuang_0": {
+			"kuang_0000": { "width": 150, "height": 150 }
+		},
+		"kuang_0000": {
+			"kuang_0000": { "width": 150, "height": 150 }
+		}
+	}
+},
+"animations": {
+	"animation": {
+		"slots": {
+			"kuang_0000": {
+				"color": [
+					{ "time": 0, "color": "ffffffff", "curve": "stepped" },
+					{ "time": 0.1, "color": "ffffffff" },
+					{ "time": 0.3333, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 0, "name": "kuang_0000" },
+					{ "time": 0.3333, "name": null }
+				]
+			},
+			"kuang_0": {
+				"color": [
+					{ "time": 0.1, "color": "ffffffff" },
+					{ "time": 0.3333, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 0, "name": "kuang_0000" },
+					{ "time": 0.3333, "name": null }
+				]
+			}
+		}
+	}
+}
+}

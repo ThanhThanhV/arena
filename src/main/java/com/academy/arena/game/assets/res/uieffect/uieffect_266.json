@@ -1,0 +1,88 @@
+{
+"skeleton": { "hash": "oVX/dufDgB89CqWc6fua5Iu0SOc", "spine": "3.5.35", "width": 463, "height": 346 },
+"bones": [
+	{ "name": "root", "x": 1118, "y": 129 },
+	{ "name": "bone", "parent": "root", "x": -1118, "y": -102, "scaleX": 2, "scaleY": 2 }
+],
+"slots": [
+	{ "name": "法阵底图", "bone": "root", "attachment": "法阵底图" },
+	{ "name": "fazhen/fazhen_0000", "bone": "bone", "blend": "additive" }
+],
+"skins": {
+	"default": {
+		"fazhen/fazhen_0000": {
+			"fazhen/fazhen_0000": { "width": 232, "height": 199 },
+			"fazhen/fazhen_0002": { "width": 232, "height": 199 },
+			"fazhen/fazhen_0004": { "width": 232, "height": 199 },
+			"fazhen/fazhen_0006": { "width": 232, "height": 199 },
+			"fazhen/fazhen_0008": { "width": 232, "height": 199 },
+			"fazhen/fazhen_0010": { "width": 232, "height": 199 },
+			"fazhen/fazhen_0012": { "width": 232, "height": 199 },
+			"fazhen/fazhen_0014": { "width": 232, "height": 199 },
+			"fazhen/fazhen_0016": { "width": 232, "height": 199 },
+			"fazhen/fazhen_0018": { "width": 232, "height": 199 },
+			"fazhen/fazhen_0020": { "width": 232, "height": 199 },
+			"fazhen/fazhen_0022": { "width": 232, "height": 199 },
+			"fazhen/fazhen_0024": { "width": 232, "height": 199 },
+			"fazhen/fazhen_0026": { "width": 232, "height": 199 },
+			"fazhen/fazhen_0028": { "width": 232, "height": 199 },
+			"fazhen/fazhen_0030": { "width": 232, "height": 199 },
+			"fazhen/fazhen_0032": { "width": 232, "height": 199 },
+			"fazhen/fazhen_0034": { "width": 232, "height": 199 },
+			"fazhen/fazhen_0036": { "width": 232, "height": 199 },
+			"fazhen/fazhen_0038": { "width": 232, "height": 199 },
+			"fazhen/fazhen_0040": { "width": 232, "height": 199 },
+			"fazhen/fazhen_0042": { "width": 232, "height": 199 },
+			"fazhen/fazhen_0044": { "width": 232, "height": 199 },
+			"fazhen/fazhen_0046": { "width": 232, "height": 199 },
+			"fazhen/fazhen_0048": { "width": 232, "height": 199 },
+			"fazhen/fazhen_0050": { "width": 232, "height": 199 },
+			"fazhen/fazhen_0052": { "width": 232, "height": 199 },
+			"fazhen/fazhen_0054": { "width": 232, "height": 199 },
+			"fazhen/fazhen_0056": { "width": 232, "height": 199 },
+			"fazhen/fazhen_0058": { "width": 232, "height": 199 }
+		}
+	}
+},
+"animations": {
+	"animation": {
+		"slots": {
+			"fazhen/fazhen_0000": {
+				"attachment": [
+					{ "time": 0, "name": "fazhen/fazhen_0000" },
+					{ "time": 0.1, "name": "fazhen/fazhen_0002" },
+					{ "time": 0.2, "name": "fazhen/fazhen_0004" },
+					{ "time": 0.3, "name": "fazhen/fazhen_0006" },
+					{ "time": 0.4, "name": "fazhen/fazhen_0008" },
+					{ "time": 0.5, "name": "fazhen/fazhen_0010" },
+					{ "time": 0.6, "name": "fazhen/fazhen_0012" },
+					{ "time": 0.7, "name": "fazhen/fazhen_0014" },
+					{ "time": 0.8, "name": "fazhen/fazhen_0016" },
+					{ "time": 0.9, "name": "fazhen/fazhen_0018" },
+					{ "time": 1, "name": "fazhen/fazhen_0020" },
+					{ "time": 1.1, "name": "fazhen/fazhen_0022" },
+					{ "time": 1.2, "name": "fazhen/fazhen_0024" },
+					{ "time": 1.3, "name": "fazhen/fazhen_0026" },
+					{ "time": 1.4, "name": "fazhen/fazhen_0028" },
+					{ "time": 1.5, "name": "fazhen/fazhen_0030" },
+					{ "time": 1.6, "name": "fazhen/fazhen_0032" },
+					{ "time": 1.7, "name": "fazhen/fazhen_0034" },
+					{ "time": 1.8, "name": "fazhen/fazhen_0036" },
+					{ "time": 1.9, "name": "fazhen/fazhen_0038" },
+					{ "time": 2, "name": "fazhen/fazhen_0040" },
+					{ "time": 2.1, "name": "fazhen/fazhen_0042" },
+					{ "time": 2.2, "name": "fazhen/fazhen_0044" },
+					{ "time": 2.3, "name": "fazhen/fazhen_0046" },
+					{ "time": 2.4, "name": "fazhen/fazhen_0048" },
+					{ "time": 2.5, "name": "fazhen/fazhen_0050" },
+					{ "time": 2.6, "name": "fazhen/fazhen_0052" },
+					{ "time": 2.7, "name": "fazhen/fazhen_0054" },
+					{ "time": 2.8, "name": "fazhen/fazhen_0056" },
+					{ "time": 2.9, "name": "fazhen/fazhen_0058" },
+					{ "time": 3, "name": "fazhen/fazhen_0000" }
+				]
+			}
+		}
+	}
+}
+}

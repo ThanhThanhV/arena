@@ -1,0 +1,64 @@
+{
+"skeleton": { "hash": "7ytbtyJ3a1UeO0pOqoWIQ/RHiEM", "spine": "3.5.35", "width": 544.82, "height": 387.19, "images": "./Images/" },
+"bones": [
+	{ "name": "root" },
+	{ "name": "BG", "parent": "root", "y": 111.42, "scaleX": 3.33, "scaleY": 3.33 },
+	{ "name": "bone131", "parent": "root", "rotation": 93.13, "x": -21.74, "y": 39.49, "color": "ff0000ff" }
+],
+"slots": [
+	{ "name": "bg", "bone": "BG", "color": "9e9e9eff" },
+	{ "name": "buff", "bone": "bone131", "attachment": "buff" }
+],
+"skins": {
+	"default": {
+		"buff": {
+			"buff": {
+				"type": "mesh",
+				"uvs": [ 1, 1, 0, 1, 0, 0, 1, 0 ],
+				"triangles": [ 1, 2, 3, 1, 3, 0 ],
+				"vertices": [ 1, 2, 173.2, -278.19, 1, 1, 2, -185.8, -278.19, 1, 1, 2, -185.8, 247.81, 1, 1, 2, 173.2, 247.81, 1 ],
+				"hull": 4,
+				"edges": [ 0, 2, 2, 4, 4, 6, 0, 6 ],
+				"width": 359,
+				"height": 526
+			}
+		}
+	}
+},
+"animations": {
+	"animation": {
+		"bones": {
+			"root": {
+				"rotate": [
+					{ "time": 0, "angle": 0, "curve": "stepped" },
+					{ "time": 2, "angle": 0 }
+				],
+				"translate": [
+					{ "time": 0, "x": 0, "y": 0, "curve": "stepped" },
+					{ "time": 2, "x": 0, "y": 0 }
+				]
+			},
+			"bone131": {
+				"rotate": [
+					{ "time": 0, "angle": 84.34, "curve": "stepped" },
+					{ "time": 0.6667, "angle": 84.34, "curve": "stepped" },
+					{ "time": 1, "angle": 84.34 },
+					{ "time": 1.3333, "angle": 204.34 },
+					{ "time": 1.6667, "angle": 324.34 },
+					{ "time": 2, "angle": 84.34, "curve": "stepped" },
+					{ "time": 2.3333, "angle": 84.34 }
+				],
+				"translate": [
+					{ "time": 0, "x": -70.31, "y": 351.12 }
+				],
+				"scale": [
+					{ "time": 0, "x": 0.277, "y": 0.277 },
+					{ "time": 0.3333, "x": -0.004, "y": 0.277 },
+					{ "time": 0.6667, "x": 0.277, "y": 0.277, "curve": "stepped" },
+					{ "time": 1, "x": 0.277, "y": 0.277 }
+				]
+			}
+		}
+	}
+}
+}

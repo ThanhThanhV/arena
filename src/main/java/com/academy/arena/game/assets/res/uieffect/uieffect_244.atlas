@@ -1,0 +1,90 @@
+
+uieffect_244.png
+size: 1024,1024
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+to_spine/line_B/line_B_0016
+  rotate: false
+  xy: 2, 543
+  size: 183, 354
+  orig: 183, 354
+  offset: 0, 0
+  index: -1
+to_spine/line_B/line_B_0018
+  rotate: false
+  xy: 2, 187
+  size: 183, 354
+  orig: 183, 354
+  offset: 0, 0
+  index: -1
+to_spine/line_B/line_B_0020
+  rotate: false
+  xy: 187, 543
+  size: 183, 354
+  orig: 183, 354
+  offset: 0, 0
+  index: -1
+to_spine/line_B/line_B_0022
+  rotate: false
+  xy: 187, 187
+  size: 183, 354
+  orig: 183, 354
+  offset: 0, 0
+  index: -1
+to_spine/line_B/line_B_0024
+  rotate: true
+  xy: 2, 2
+  size: 183, 354
+  orig: 183, 354
+  offset: 0, 0
+  index: -1
+to_spine/line_B/line_B_0026
+  rotate: false
+  xy: 372, 543
+  size: 183, 354
+  orig: 183, 354
+  offset: 0, 0
+  index: -1
+to_spine/line_B/line_B_0028
+  rotate: false
+  xy: 372, 187
+  size: 183, 354
+  orig: 183, 354
+  offset: 0, 0
+  index: -1
+to_spine/line_B/line_B_0030
+  rotate: false
+  xy: 557, 543
+  size: 183, 354
+  orig: 183, 354
+  offset: 0, 0
+  index: -1
+to_spine/line_B/line_B_0032
+  rotate: false
+  xy: 557, 187
+  size: 183, 354
+  orig: 183, 354
+  offset: 0, 0
+  index: -1
+to_spine/line_B/line_B_0034
+  rotate: true
+  xy: 358, 2
+  size: 183, 354
+  orig: 183, 354
+  offset: 0, 0
+  index: -1
+to_spine/line_B/line_B_0036
+  rotate: false
+  xy: 742, 543
+  size: 183, 354
+  orig: 183, 354
+  offset: 0, 0
+  index: -1
+to_spine/line_B/line_B_0038
+  rotate: false
+  xy: 742, 187
+  size: 183, 354
+  orig: 183, 354
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,754 @@
+{
+"skeleton": { "hash": "NlNSDA9FmJyDd6vDkQu72aXqMcM", "spine": "3.5.35", "width": 361.58, "height": 361.58 },
+"bones": [
+	{ "name": "root", "rotation": -130.91 },
+	{ "name": "ROT", "parent": "root" },
+	{ "name": "jin", "parent": "ROT", "rotation": 130.91 },
+	{ "name": "lv", "parent": "ROT", "rotation": 130.91 },
+	{ "name": "panzi", "parent": "ROT", "rotation": 130.91 },
+	{ "name": "qing", "parent": "ROT", "rotation": 130.91 },
+	{ "name": "quan", "parent": "ROT", "rotation": 130.91 },
+	{ "name": "quna_bai", "parent": "ROT", "rotation": 130.91 },
+	{ "name": "tou1", "parent": "panzi", "rotation": 3.3, "x": -99.84, "y": 1.56 },
+	{ "name": "tou2", "parent": "panzi", "rotation": 130.8, "x": 2.34, "y": 102.18 },
+	{ "name": "tou3", "parent": "panzi", "rotation": 130.7, "x": 0.78, "y": -99.84 },
+	{ "name": "tou4", "parent": "panzi", "rotation": 129, "x": 101.4, "y": 2.34 },
+	{ "name": "zi", "parent": "ROT", "rotation": 130.91 }
+],
+"slots": [
+	{ "name": "image/mantuoluo", "bone": "panzi", "attachment": "image/FZ" },
+	{ "name": "tou1", "bone": "tou1", "attachment": "image/1" },
+	{ "name": "tou2", "bone": "tou2", "attachment": "image/2" },
+	{ "name": "tou3", "bone": "tou3", "attachment": "image/3" },
+	{ "name": "tou4", "bone": "tou4", "attachment": "image/4" },
+	{ "name": "image/jin_0000", "bone": "jin", "blend": "additive" },
+	{ "name": "image/lv_0000", "bone": "lv", "blend": "additive" },
+	{ "name": "image/qing_0000", "bone": "qing", "blend": "additive" },
+	{ "name": "image/quan_bai", "bone": "quna_bai", "blend": "additive" },
+	{ "name": "image/zi_0000", "bone": "zi", "blend": "additive" },
+	{ "name": "quan", "bone": "quan", "blend": "additive" }
+],
+"skins": {
+	"default": {
+		"image/jin_0000": {
+			"image/jin_0000": { "width": 179, "height": 163 }
+		},
+		"image/lv_0000": {
+			"image/lv_0000": { "width": 118, "height": 111 }
+		},
+		"image/mantuoluo": {
+			"image/FZ": { "rotation": 179.75, "width": 360, "height": 360 }
+		},
+		"image/qing_0000": {
+			"image/qing_0000": { "width": 125, "height": 117 }
+		},
+		"image/quan_bai": {
+			"image/quan_bai": { "width": 312, "height": 314 }
+		},
+		"image/zi_0000": {
+			"image/zi_0000": { "width": 112, "height": 110 }
+		},
+		"quan": {
+			"image/quan/quan_0000": { "width": 377, "height": 381 },
+			"image/quan/quan_0002": { "width": 377, "height": 381 },
+			"image/quan/quan_0004": { "width": 377, "height": 381 },
+			"image/quan/quan_0006": { "width": 377, "height": 381 },
+			"image/quan/quan_0008": { "width": 377, "height": 381 },
+			"image/quan/quan_0010": { "width": 377, "height": 381 },
+			"image/quan/quan_0012": { "width": 377, "height": 381 },
+			"image/quan/quan_0014": { "width": 377, "height": 381 },
+			"image/quan/quan_0016": { "width": 377, "height": 381 },
+			"image/quan/quan_0018": { "width": 377, "height": 381 },
+			"image/quan/quan_0020": { "width": 377, "height": 381 },
+			"image/quan/quan_0022": { "width": 377, "height": 381 },
+			"image/quan/quan_0024": { "width": 377, "height": 381 }
+		},
+		"tou1": {
+			"image/1": { "width": 63, "height": 67 }
+		},
+		"tou2": {
+			"image/2": { "rotation": -130.91, "width": 55, "height": 62 }
+		},
+		"tou3": {
+			"image/3": { "rotation": -130.91, "width": 58, "height": 55 }
+		},
+		"tou4": {
+			"image/4": { "rotation": -130.91, "width": 58, "height": 61 }
+		}
+	}
+},
+"animations": {
+	"animation_4": {
+		"slots": {
+			"image/jin_0000": {
+				"color": [
+					{
+						"time": 0.3,
+						"color": "ffffffb7",
+						"curve": [ 0.25, 0, 0.75, 1 ]
+					},
+					{ "time": 0.4333, "color": "ffffffff" },
+					{ "time": 1, "color": "ffffffed" },
+					{ "time": 1.2, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 0.3, "name": "image/jin_0000" }
+				]
+			},
+			"image/lv_0000": {
+				"color": [
+					{
+						"time": 0.3,
+						"color": "ffffffb3",
+						"curve": [ 0.25, 0, 0.75, 1 ]
+					},
+					{ "time": 0.4333, "color": "ffffffff" },
+					{ "time": 1.1333, "color": "ffffffed" },
+					{ "time": 1.3333, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 0.3, "name": "image/lv_0000" }
+				]
+			},
+			"image/mantuoluo": {
+				"color": [
+					{ "time": 0, "color": "ffffff00" },
+					{ "time": 0.2333, "color": "ffffffff", "curve": "stepped" },
+					{ "time": 1.1, "color": "ffffffff" },
+					{ "time": 1.2667, "color": "ffffff00" }
+				]
+			},
+			"image/qing_0000": {
+				"color": [
+					{
+						"time": 0.3,
+						"color": "ffffffbc",
+						"curve": [ 0.25, 0, 0.75, 1 ]
+					},
+					{ "time": 0.4333, "color": "ffffffff" },
+					{ "time": 1.1333, "color": "ffffffed" },
+					{ "time": 1.3333, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 0.3, "name": "image/qing_0000" }
+				]
+			},
+			"image/quan_bai": {
+				"color": [
+					{ "time": 1.1333, "color": "fff931ff" },
+					{ "time": 1.2667, "color": "ffe44dff" },
+					{ "time": 1.3667, "color": "fffa4600" }
+				],
+				"attachment": [
+					{ "time": 1.1333, "name": "image/quan_bai" }
+				]
+			},
+			"image/zi_0000": {
+				"color": [
+					{
+						"time": 0.3,
+						"color": "ffffffad",
+						"curve": [ 0.25, 0, 0.75, 1 ]
+					},
+					{ "time": 0.4333, "color": "ffffffed", "curve": "stepped" },
+					{ "time": 1.1333, "color": "ffffffed" },
+					{ "time": 1.3333, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 0.3, "name": "image/zi_0000" }
+				]
+			},
+			"quan": {
+				"color": [
+					{ "time": 0.5333, "color": "ffbb2aff", "curve": "stepped" },
+					{ "time": 1.1667, "color": "ffbb2aff" },
+					{ "time": 1.3333, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 0.5333, "name": "image/quan/quan_0000" },
+					{ "time": 0.5667, "name": "image/quan/quan_0002" },
+					{ "time": 0.8, "name": "image/quan/quan_0004" },
+					{ "time": 0.8333, "name": "image/quan/quan_0006" },
+					{ "time": 0.8667, "name": "image/quan/quan_0008" },
+					{ "time": 0.9, "name": "image/quan/quan_0010" },
+					{ "time": 0.9333, "name": "image/quan/quan_0012" },
+					{ "time": 1, "name": "image/quan/quan_0016" },
+					{ "time": 1.0333, "name": "image/quan/quan_0018" },
+					{ "time": 1.0667, "name": "image/quan/quan_0022" },
+					{ "time": 1.1333, "name": "image/quan/quan_0024" },
+					{ "time": 1.3333, "name": null }
+				]
+			},
+			"tou1": {
+				"color": [
+					{ "time": 0, "color": "ffffff00" },
+					{ "time": 0.1667, "color": "ffffffff", "curve": "stepped" },
+					{ "time": 1.2333, "color": "ffffffff" },
+					{ "time": 1.3667, "color": "ffffff00" }
+				]
+			},
+			"tou2": {
+				"color": [
+					{ "time": 0, "color": "ffffff00" },
+					{ "time": 0.1667, "color": "ffffffff", "curve": "stepped" },
+					{ "time": 1.2333, "color": "ffffffff" },
+					{ "time": 1.3667, "color": "ffffff00" }
+				]
+			},
+			"tou3": {
+				"color": [
+					{ "time": 0, "color": "ffffff00" },
+					{ "time": 0.1667, "color": "ffffffff", "curve": "stepped" },
+					{ "time": 1.2333, "color": "ffffffff" },
+					{ "time": 1.3667, "color": "ffffff00" }
+				]
+			},
+			"tou4": {
+				"color": [
+					{ "time": 0, "color": "ffffff00" },
+					{ "time": 0.1667, "color": "ffffffff", "curve": "stepped" },
+					{ "time": 1.2333, "color": "ffffffff" },
+					{ "time": 1.3667, "color": "ffffff00" }
+				]
+			}
+		},
+		"bones": {
+			"panzi": {
+				"scale": [
+					{
+						"time": 0,
+						"x": 0.621,
+						"y": 0.621,
+						"curve": [ 0.25, 0, 0.75, 1 ]
+					},
+					{ "time": 0.2333, "x": 1, "y": 1 }
+				]
+			},
+			"jin": {
+				"translate": [
+					{ "time": 0.3, "x": 75.22, "y": 65.19 }
+				]
+			},
+			"zi": {
+				"translate": [
+					{ "time": 0.3, "x": -79.86, "y": -71.98 }
+				]
+			},
+			"quan": {
+				"translate": [
+					{ "time": 0.5333, "x": -2.91, "y": 0.8 }
+				],
+				"scale": [
+					{ "time": 0.5333, "x": 1.024, "y": 1.024 }
+				]
+			},
+			"lv": {
+				"translate": [
+					{ "time": 0.3, "x": 66.83, "y": -77.11 }
+				]
+			},
+			"ROT": {
+				"rotate": [
+					{
+						"time": 0.7333,
+						"angle": 0,
+						"curve": [ 0.25, 0, 0.75, 1 ]
+					},
+					{ "time": 1.5, "angle": -89.12 }
+				],
+				"scale": [
+					{
+						"time": 0.5667,
+						"x": 1,
+						"y": 1,
+						"curve": [ 0.25, 0, 0.75, 1 ]
+					},
+					{
+						"time": 0.7333,
+						"x": 1.4,
+						"y": 1.4,
+						"curve": [ 0.25, 0, 0.75, 1 ]
+					},
+					{ "time": 0.9, "x": 1, "y": 1, "curve": "stepped" },
+					{ "time": 1.4, "x": 1, "y": 1 },
+					{ "time": 1.6, "x": 0.393, "y": 0.393 }
+				]
+			},
+			"qing": {
+				"translate": [
+					{ "time": 0.3, "x": -64.06, "y": 73.92 }
+				]
+			},
+			"quna_bai": {
+				"scale": [
+					{ "time": 1.1333, "x": 0.332, "y": 0.332 },
+					{ "time": 1.3667, "x": 2.689, "y": 2.689 }
+				]
+			}
+		}
+	},
+	"animation_2": {
+		"slots": {
+			"image/jin_0000": {
+				"color": [
+					{
+						"time": 0.3,
+						"color": "ffffffb7",
+						"curve": [ 0.25, 0, 0.75, 1 ]
+					},
+					{ "time": 0.4333, "color": "ffffffff" },
+					{ "time": 0.8667, "color": "ffffffed" },
+					{ "time": 1.0667, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 0.3, "name": "image/jin_0000" }
+				]
+			},
+			"image/lv_0000": {
+				"color": [
+					{
+						"time": 0.3,
+						"color": "ffffffb3",
+						"curve": [ 0.25, 0, 0.75, 1 ]
+					},
+					{ "time": 0.4333, "color": "ffffffff" },
+					{ "time": 0.8667, "color": "ffffffed" },
+					{ "time": 1.0667, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 0.3, "name": "image/lv_0000" }
+				]
+			},
+			"image/mantuoluo": {
+				"color": [
+					{ "time": 0, "color": "ffffff00" },
+					{ "time": 0.2333, "color": "ffffffff", "curve": "stepped" },
+					{ "time": 0.9667, "color": "ffffffff" },
+					{ "time": 1.1333, "color": "ffffff00" }
+				]
+			},
+			"image/quan_bai": {
+				"color": [
+					{ "time": 0.7333, "color": "2c35ffff" },
+					{ "time": 0.8667, "color": "4548ffff" },
+					{ "time": 0.9667, "color": "4340ff00" }
+				],
+				"attachment": [
+					{ "time": 0.7333, "name": "image/quan_bai" }
+				]
+			},
+			"quan": {
+				"color": [
+					{ "time": 0.5333, "color": "5057ffff", "curve": "stepped" },
+					{ "time": 0.9667, "color": "5057ffff" },
+					{ "time": 1.1333, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 0.5333, "name": "image/quan/quan_0000" },
+					{ "time": 0.5667, "name": "image/quan/quan_0002" },
+					{ "time": 0.6, "name": "image/quan/quan_0004" },
+					{ "time": 0.6333, "name": "image/quan/quan_0006" },
+					{ "time": 0.6667, "name": "image/quan/quan_0008" },
+					{ "time": 0.7, "name": "image/quan/quan_0010" },
+					{ "time": 0.7333, "name": "image/quan/quan_0012" },
+					{ "time": 0.8, "name": "image/quan/quan_0016" },
+					{ "time": 0.8333, "name": "image/quan/quan_0018" },
+					{ "time": 0.8667, "name": "image/quan/quan_0022" },
+					{ "time": 0.9333, "name": "image/quan/quan_0024" },
+					{ "time": 1.1333, "name": null }
+				]
+			},
+			"tou1": {
+				"color": [
+					{ "time": 0, "color": "ffffff00" },
+					{ "time": 0.1667, "color": "ffffffff", "curve": "stepped" },
+					{ "time": 1.0667, "color": "ffffffff" },
+					{ "time": 1.2, "color": "ffffff00" }
+				]
+			},
+			"tou2": {
+				"attachment": [
+					{ "time": 0, "name": null }
+				]
+			},
+			"tou3": {
+				"color": [
+					{ "time": 0, "color": "ffffff00" },
+					{ "time": 0.1667, "color": "ffffffff", "curve": "stepped" },
+					{ "time": 1.0667, "color": "ffffffff" },
+					{ "time": 1.2, "color": "ffffff00" }
+				]
+			},
+			"tou4": {
+				"attachment": [
+					{ "time": 0, "name": null }
+				]
+			}
+		},
+		"bones": {
+			"panzi": {
+				"scale": [
+					{
+						"time": 0,
+						"x": 0.621,
+						"y": 0.621,
+						"curve": [ 0.25, 0, 0.75, 1 ]
+					},
+					{ "time": 0.2333, "x": 1, "y": 1 }
+				]
+			},
+			"jin": {
+				"translate": [
+					{ "time": 0.3, "x": 75.22, "y": 65.19 }
+				]
+			},
+			"quan": {
+				"translate": [
+					{ "time": 0.5333, "x": -2.91, "y": 0.8 }
+				],
+				"scale": [
+					{ "time": 0.5333, "x": 1.024, "y": 1.024 }
+				]
+			},
+			"lv": {
+				"translate": [
+					{ "time": 0.3, "x": 66.83, "y": -77.11 }
+				]
+			},
+			"ROT": {
+				"rotate": [
+					{
+						"time": 0.6,
+						"angle": 0,
+						"curve": [ 0.25, 0, 0.75, 1 ]
+					},
+					{ "time": 1.2, "angle": -89.12 }
+				],
+				"scale": [
+					{ "time": 1, "x": 1, "y": 1 },
+					{ "time": 1.2, "x": 0.393, "y": 0.393 }
+				]
+			},
+			"quna_bai": {
+				"scale": [
+					{ "time": 0.7333, "x": 0.332, "y": 0.332 },
+					{ "time": 0.9667, "x": 1.634, "y": 1.634 }
+				]
+			}
+		}
+	},
+	"animation_1": {
+		"slots": {
+			"image/lv_0000": {
+				"color": [
+					{
+						"time": 0.3,
+						"color": "ffffffb3",
+						"curve": [ 0.25, 0, 0.75, 1 ]
+					},
+					{ "time": 0.4333, "color": "ffffffff" },
+					{ "time": 0.8667, "color": "ffffffed" },
+					{ "time": 1.0667, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 0.3, "name": "image/lv_0000" }
+				]
+			},
+			"image/mantuoluo": {
+				"color": [
+					{ "time": 0, "color": "ffffff00" },
+					{ "time": 0.2333, "color": "ffffffff", "curve": "stepped" },
+					{ "time": 0.9667, "color": "ffffffff" },
+					{ "time": 1.1333, "color": "ffffff00" }
+				]
+			},
+			"image/quan_bai": {
+				"color": [
+					{ "time": 0.7333, "color": "f5fffeff" },
+					{ "time": 0.8667, "color": "f0fffbff" },
+					{ "time": 0.9667, "color": "fff8f900" }
+				],
+				"attachment": [
+					{ "time": 0.7333, "name": "image/quan_bai" }
+				]
+			},
+			"quan": {
+				"color": [
+					{ "time": 0.5333, "color": "ffffff20", "curve": "stepped" },
+					{ "time": 0.9667, "color": "ffffff20" },
+					{ "time": 1.1333, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 0.5333, "name": "image/quan/quan_0000" },
+					{ "time": 0.5667, "name": "image/quan/quan_0002" },
+					{ "time": 0.6, "name": "image/quan/quan_0004" },
+					{ "time": 0.6333, "name": "image/quan/quan_0006" },
+					{ "time": 0.6667, "name": "image/quan/quan_0008" },
+					{ "time": 0.7, "name": "image/quan/quan_0010" },
+					{ "time": 0.7333, "name": "image/quan/quan_0012" },
+					{ "time": 0.8, "name": "image/quan/quan_0016" },
+					{ "time": 0.8333, "name": "image/quan/quan_0018" },
+					{ "time": 0.8667, "name": "image/quan/quan_0022" },
+					{ "time": 0.9333, "name": "image/quan/quan_0024" },
+					{ "time": 1.1333, "name": null }
+				]
+			},
+			"tou1": {
+				"color": [
+					{ "time": 0, "color": "ffffff00" },
+					{ "time": 0.1667, "color": "ffffffff", "curve": "stepped" },
+					{ "time": 1.0667, "color": "ffffffff" },
+					{ "time": 1.2, "color": "ffffff00" }
+				]
+			},
+			"tou2": {
+				"attachment": [
+					{ "time": 0, "name": null }
+				]
+			},
+			"tou3": {
+				"attachment": [
+					{ "time": 0, "name": null }
+				]
+			},
+			"tou4": {
+				"attachment": [
+					{ "time": 0, "name": null }
+				]
+			}
+		},
+		"bones": {
+			"panzi": {
+				"scale": [
+					{
+						"time": 0,
+						"x": 0.621,
+						"y": 0.621,
+						"curve": [ 0.25, 0, 0.75, 1 ]
+					},
+					{ "time": 0.2333, "x": 1, "y": 1 }
+				]
+			},
+			"quan": {
+				"translate": [
+					{ "time": 0.5333, "x": -2.91, "y": 0.8 }
+				],
+				"scale": [
+					{ "time": 0.5333, "x": 1.024, "y": 1.024 }
+				]
+			},
+			"lv": {
+				"translate": [
+					{ "time": 0.3, "x": 66.83, "y": -77.11 }
+				]
+			},
+			"ROT": {
+				"rotate": [
+					{
+						"time": 0.6,
+						"angle": 0,
+						"curve": [ 0.25, 0, 0.75, 1 ]
+					},
+					{ "time": 1.2, "angle": -89.12 }
+				],
+				"scale": [
+					{ "time": 1, "x": 1, "y": 1 },
+					{ "time": 1.2, "x": 0.393, "y": 0.393 }
+				]
+			},
+			"quna_bai": {
+				"scale": [
+					{ "time": 0.7333, "x": 0.332, "y": 0.332 },
+					{ "time": 0.9667, "x": 1.264, "y": 1.264 }
+				]
+			}
+		}
+	},
+	"animation_3": {
+		"slots": {
+			"image/jin_0000": {
+				"color": [
+					{
+						"time": 0.3,
+						"color": "ffffffb7",
+						"curve": [ 0.25, 0, 0.75, 1 ]
+					},
+					{ "time": 0.4333, "color": "ffffffff" },
+					{ "time": 1, "color": "ffffffed" },
+					{ "time": 1.2, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 0.3, "name": "image/jin_0000" }
+				]
+			},
+			"image/lv_0000": {
+				"color": [
+					{
+						"time": 0.3,
+						"color": "ffffffb3",
+						"curve": [ 0.25, 0, 0.75, 1 ]
+					},
+					{ "time": 0.4333, "color": "ffffffff" },
+					{ "time": 1, "color": "ffffffed" },
+					{ "time": 1.2, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 0.3, "name": "image/lv_0000" }
+				]
+			},
+			"image/mantuoluo": {
+				"color": [
+					{ "time": 0, "color": "ffffff00" },
+					{ "time": 0.2333, "color": "ffffffff", "curve": "stepped" },
+					{ "time": 1.1, "color": "ffffffff" },
+					{ "time": 1.2667, "color": "ffffff00" }
+				]
+			},
+			"image/quan_bai": {
+				"color": [
+					{ "time": 0.8667, "color": "ff0ae7ff" },
+					{ "time": 1, "color": "ff10eaff" },
+					{ "time": 1.1, "color": "ff1be000" }
+				],
+				"attachment": [
+					{ "time": 0.8667, "name": "image/quan_bai" }
+				]
+			},
+			"image/zi_0000": {
+				"color": [
+					{
+						"time": 0.3,
+						"color": "ffffffad",
+						"curve": [ 0.25, 0, 0.75, 1 ]
+					},
+					{ "time": 0.4333, "color": "ffffffed", "curve": "stepped" },
+					{ "time": 1, "color": "ffffffed" },
+					{ "time": 1.2, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 0.3, "name": "image/zi_0000" }
+				]
+			},
+			"quan": {
+				"color": [
+					{ "time": 0.5333, "color": "ff1fdfff", "curve": "stepped" },
+					{ "time": 1.1, "color": "ff1fdfff" },
+					{ "time": 1.2667, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 0.5333, "name": "image/quan/quan_0000" },
+					{ "time": 0.5667, "name": "image/quan/quan_0002" },
+					{ "time": 0.7333, "name": "image/quan/quan_0004" },
+					{ "time": 0.7667, "name": "image/quan/quan_0006" },
+					{ "time": 0.8, "name": "image/quan/quan_0008" },
+					{ "time": 0.8333, "name": "image/quan/quan_0010" },
+					{ "time": 0.8667, "name": "image/quan/quan_0012" },
+					{ "time": 0.9333, "name": "image/quan/quan_0016" },
+					{ "time": 0.9667, "name": "image/quan/quan_0018" },
+					{ "time": 1, "name": "image/quan/quan_0022" },
+					{ "time": 1.0667, "name": "image/quan/quan_0024" },
+					{ "time": 1.2667, "name": null }
+				]
+			},
+			"tou1": {
+				"color": [
+					{ "time": 0, "color": "ffffff00" },
+					{ "time": 0.1667, "color": "ffffffff", "curve": "stepped" },
+					{ "time": 1.2, "color": "ffffffff" },
+					{ "time": 1.3333, "color": "ffffff00" }
+				]
+			},
+			"tou2": {
+				"color": [
+					{ "time": 0, "color": "ffffff00" },
+					{ "time": 0.1667, "color": "ffffffff", "curve": "stepped" },
+					{ "time": 1.2, "color": "ffffffff" },
+					{ "time": 1.3333, "color": "ffffff00" }
+				]
+			},
+			"tou3": {
+				"color": [
+					{ "time": 0, "color": "ffffff00" },
+					{ "time": 0.1667, "color": "ffffffff", "curve": "stepped" },
+					{ "time": 1.2, "color": "ffffffff" },
+					{ "time": 1.3333, "color": "ffffff00" }
+				]
+			},
+			"tou4": {
+				"attachment": [
+					{ "time": 0, "name": null }
+				]
+			}
+		},
+		"bones": {
+			"panzi": {
+				"scale": [
+					{
+						"time": 0,
+						"x": 0.621,
+						"y": 0.621,
+						"curve": [ 0.25, 0, 0.75, 1 ]
+					},
+					{ "time": 0.2333, "x": 1, "y": 1 }
+				]
+			},
+			"jin": {
+				"translate": [
+					{ "time": 0.3, "x": 75.22, "y": 65.19 }
+				]
+			},
+			"zi": {
+				"translate": [
+					{ "time": 0.3, "x": -79.86, "y": -71.98 }
+				]
+			},
+			"quan": {
+				"translate": [
+					{ "time": 0.5333, "x": -2.91, "y": 0.8 }
+				],
+				"scale": [
+					{ "time": 0.5333, "x": 1.024, "y": 1.024 }
+				]
+			},
+			"lv": {
+				"translate": [
+					{ "time": 0.3, "x": 66.83, "y": -77.11 }
+				]
+			},
+			"ROT": {
+				"rotate": [
+					{
+						"time": 0.6667,
+						"angle": 0,
+						"curve": [ 0.25, 0, 0.75, 1 ]
+					},
+					{ "time": 1.5, "angle": -89.12 }
+				],
+				"scale": [
+					{
+						"time": 0.5,
+						"x": 1,
+						"y": 1,
+						"curve": [ 0.25, 0, 0.75, 1 ]
+					},
+					{
+						"time": 0.6667,
+						"x": 1.2,
+						"y": 1.2,
+						"curve": [ 0.25, 0, 0.75, 1 ]
+					},
+					{ "time": 0.8333, "x": 1, "y": 1, "curve": "stepped" },
+					{ "time": 1.4, "x": 1, "y": 1 },
+					{ "time": 1.6, "x": 0.393, "y": 0.393 }
+				]
+			},
+			"quna_bai": {
+				"scale": [
+					{ "time": 0.8667, "x": 0.332, "y": 0.332 },
+					{ "time": 1.1, "x": 2.004, "y": 2.004 }
+				]
+			}
+		}
+	}
+}
+}

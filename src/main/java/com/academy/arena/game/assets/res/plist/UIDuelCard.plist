@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+    <dict>
+        <key>frames</key>
+        <dict>
+            <key>ui_duelcard_4.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{0,0},{129,35}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>sourceSize</key>
+                <string>{129,35}</string>
+            </dict>
+        </dict>
+        <key>metadata</key>
+        <dict>
+            <key>format</key>
+            <integer>1</integer>
+            <key>realTextureFileName</key>
+            <string>UIDuelCard.png</string>
+            <key>size</key>
+            <string>{256,64}</string>
+            <key>smartupdate</key>
+            <string>$TexturePacker:SmartUpdate:db3c41511a7beb3d9cba445eb597b6ae$</string>
+            <key>textureFileName</key>
+            <string>UIDuelCard.png</string>
+        </dict>
+    </dict>
+</plist>

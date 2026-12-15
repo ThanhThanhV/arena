@@ -1,0 +1,48 @@
+
+sanim_60012.png
+size: 281,281
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bihe
+  rotate: false
+  xy: 99, 51
+  size: 81, 228
+  orig: 81, 228
+  offset: 0, 0
+  index: -1
+guangxiao
+  rotate: false
+  xy: 2, 38
+  size: 95, 241
+  orig: 99, 245
+  offset: 2, 2
+  index: -1
+zhangkai1
+  rotate: true
+  xy: 182, 195
+  size: 84, 97
+  orig: 84, 98
+  offset: 0, 0
+  index: -1
+zhangkai2
+  rotate: true
+  xy: 182, 109
+  size: 84, 97
+  orig: 84, 98
+  offset: 0, 0
+  index: -1
+zhangkai3
+  rotate: true
+  xy: 182, 53
+  size: 54, 88
+  orig: 54, 88
+  offset: 0, 0
+  index: -1
+zhangkai4
+  rotate: true
+  xy: 99, 4
+  size: 45, 115
+  orig: 45, 115
+  offset: 0, 0
+  index: -1

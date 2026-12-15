@@ -1,0 +1,286 @@
+
+uieffect_282.png
+size: 1024,1024
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+lizi/lizi_01
+  rotate: true
+  xy: 223, 258
+  size: 118, 135
+  orig: 300, 300
+  offset: 85, 83
+  index: -1
+lizi/lizi_03
+  rotate: false
+  xy: 223, 378
+  size: 126, 143
+  orig: 300, 300
+  offset: 78, 75
+  index: -1
+lizi/lizi_05
+  rotate: true
+  xy: 462, 262
+  size: 114, 122
+  orig: 300, 300
+  offset: 100, 101
+  index: -1
+lizi/lizi_07
+  rotate: true
+  xy: 203, 523
+  size: 129, 132
+  orig: 300, 300
+  offset: 95, 96
+  index: -1
+lizi/lizi_09
+  rotate: false
+  xy: 163, 137
+  size: 128, 119
+  orig: 300, 300
+  offset: 97, 112
+  index: -1
+lizi/lizi_11
+  rotate: false
+  xy: 463, 378
+  size: 120, 138
+  orig: 300, 300
+  offset: 77, 93
+  index: -1
+lizi/lizi_13
+  rotate: true
+  xy: 641, 590
+  size: 126, 149
+  orig: 300, 300
+  offset: 80, 77
+  index: -1
+lizi/lizi_15
+  rotate: false
+  xy: 337, 523
+  size: 124, 129
+  orig: 300, 300
+  offset: 90, 75
+  index: -1
+lizi/lizi_17
+  rotate: true
+  xy: 360, 272
+  size: 113, 100
+  orig: 300, 300
+  offset: 83, 110
+  index: -1
+lizi/lizi_19
+  rotate: false
+  xy: 147, 24
+  size: 128, 111
+  orig: 300, 300
+  offset: 74, 103
+  index: -1
+lizi/lizi_21
+  rotate: true
+  xy: 463, 518
+  size: 140, 123
+  orig: 300, 300
+  offset: 70, 96
+  index: -1
+lizi/lizi_23
+  rotate: false
+  xy: 351, 387
+  size: 110, 134
+  orig: 300, 300
+  offset: 92, 89
+  index: -1
+lizi/lizi_25
+  rotate: true
+  xy: 792, 589
+  size: 127, 144
+  orig: 300, 300
+  offset: 84, 87
+  index: -1
+lizi/lizi_27
+  rotate: false
+  xy: 2, 2
+  size: 143, 151
+  orig: 300, 300
+  offset: 75, 80
+  index: -1
+lizi/lizi_29
+  rotate: false
+  xy: 800, 718
+  size: 147, 136
+  orig: 300, 300
+  offset: 72, 79
+  index: -1
+q_00
+  rotate: false
+  xy: 641, 718
+  size: 157, 157
+  orig: 300, 300
+  offset: 69, 71
+  index: -1
+shandian/shandian_00
+  rotate: false
+  xy: 641, 536
+  size: 88, 52
+  orig: 300, 300
+  offset: 106, 101
+  index: -1
+shandian/shandian_01
+  rotate: false
+  xy: 641, 536
+  size: 88, 52
+  orig: 300, 300
+  offset: 106, 101
+  index: -1
+shandian/shandian_03
+  rotate: true
+  xy: 949, 767
+  size: 87, 50
+  orig: 300, 300
+  offset: 106, 101
+  index: -1
+shandian/shandian_05
+  rotate: false
+  xy: 783, 539
+  size: 87, 48
+  orig: 300, 300
+  offset: 106, 103
+  index: -1
+shandian/shandian_06
+  rotate: false
+  xy: 783, 539
+  size: 87, 48
+  orig: 300, 300
+  offset: 106, 103
+  index: -1
+shandian/shandian_08
+  rotate: true
+  xy: 731, 501
+  size: 87, 50
+  orig: 300, 300
+  offset: 106, 102
+  index: -1
+shandian/shandian_12
+  rotate: true
+  xy: 293, 166
+  size: 90, 52
+  orig: 300, 300
+  offset: 107, 101
+  index: -1
+shandian/shandian_14
+  rotate: true
+  xy: 588, 521
+  size: 88, 51
+  orig: 300, 300
+  offset: 106, 105
+  index: -1
+shandian2/shandian2_00
+  rotate: false
+  xy: 2, 155
+  size: 159, 184
+  orig: 300, 300
+  offset: 56, 62
+  index: -1
+shandian2/shandian2_01
+  rotate: false
+  xy: 2, 155
+  size: 159, 184
+  orig: 300, 300
+  offset: 56, 62
+  index: -1
+shandian2/shandian2_03
+  rotate: true
+  xy: 811, 856
+  size: 164, 179
+  orig: 300, 300
+  offset: 45, 61
+  index: -1
+shandian2/shandian2_05
+  rotate: false
+  xy: 2, 854
+  size: 205, 166
+  orig: 300, 300
+  offset: 40, 68
+  index: -1
+shandian2/shandian2_06
+  rotate: false
+  xy: 2, 686
+  size: 205, 166
+  orig: 300, 300
+  offset: 40, 68
+  index: -1
+shandian2/shandian2_08
+  rotate: false
+  xy: 209, 866
+  size: 206, 154
+  orig: 300, 300
+  offset: 41, 70
+  index: -1
+shandian2/shandian2_10
+  rotate: false
+  xy: 417, 877
+  size: 195, 143
+  orig: 300, 300
+  offset: 52, 74
+  index: -1
+shandian2/shandian2_11
+  rotate: false
+  xy: 614, 877
+  size: 195, 143
+  orig: 300, 300
+  offset: 52, 74
+  index: -1
+shandian2/shandian2_13
+  rotate: false
+  xy: 209, 705
+  size: 199, 159
+  orig: 300, 300
+  offset: 51, 80
+  index: -1
+shandian2/shandian2_17
+  rotate: false
+  xy: 2, 523
+  size: 199, 161
+  orig: 300, 300
+  offset: 44, 76
+  index: -1
+shandian2/shandian2_19
+  rotate: false
+  xy: 410, 660
+  size: 176, 163
+  orig: 300, 300
+  offset: 51, 73
+  index: -1
+shandian2/shandian2_22
+  rotate: false
+  xy: 2, 341
+  size: 166, 180
+  orig: 300, 300
+  offset: 56, 55
+  index: -1
+shandian3/shandian3_00
+  rotate: true
+  xy: 170, 315
+  size: 206, 51
+  orig: 300, 300
+  offset: 38, 121
+  index: -1
+shandian3/shandian3_01
+  rotate: true
+  xy: 588, 611
+  size: 212, 51
+  orig: 300, 300
+  offset: 43, 125
+  index: -1
+shandian3/shandian3_02
+  rotate: false
+  xy: 417, 825
+  size: 217, 50
+  orig: 300, 300
+  offset: 44, 124
+  index: -1
+shandian3/shandian3_03
+  rotate: false
+  xy: 209, 654
+  size: 187, 49
+  orig: 300, 300
+  offset: 67, 123
+  index: -1

@@ -1,0 +1,94 @@
+{
+"skeleton": { "hash": "UeCJKDBKW7OgqhRQd0skSzwwjBU", "spine": "3.5.35", "width": 295, "height": 160 },
+"bones": [
+	{ "name": "root" },
+	{ "name": "BG", "parent": "root" },
+	{ "name": "LIGHT", "parent": "root" }
+],
+"slots": [
+	{ "name": "images/BG", "bone": "BG", "attachment": "images/BG" },
+	{ "name": "light", "bone": "LIGHT", "blend": "additive" }
+],
+"skins": {
+	"default": {
+		"images/BG": {
+			"images/BG": { "width": 295, "height": 160 }
+		},
+		"light": {
+			"images/light/light_0000": { "width": 325, "height": 125 },
+			"images/light/light_0002": { "width": 325, "height": 125 },
+			"images/light/light_0004": { "width": 325, "height": 125 },
+			"images/light/light_0006": { "width": 325, "height": 125 },
+			"images/light/light_0008": { "width": 325, "height": 125 },
+			"images/light/light_0010": { "width": 325, "height": 125 },
+			"images/light/light_0012": { "width": 325, "height": 125 },
+			"images/light/light_0014": { "width": 325, "height": 125 },
+			"images/light/light_0016": { "width": 325, "height": 125 },
+			"images/light/light_0018": { "width": 325, "height": 125 },
+			"images/light/light_0020": { "width": 325, "height": 125 },
+			"images/light/light_0022": { "width": 325, "height": 125 },
+			"images/light/light_0024": { "width": 325, "height": 125 },
+			"images/light/light_0026": { "width": 325, "height": 125 },
+			"images/light/light_0028": { "width": 325, "height": 125 },
+			"images/light/light_0030": { "width": 325, "height": 125 },
+			"images/light/light_0032": { "width": 325, "height": 125 },
+			"images/light/light_0034": { "width": 325, "height": 125 },
+			"images/light/light_0036": { "width": 325, "height": 125 },
+			"images/light/light_0038": { "width": 325, "height": 125 },
+			"images/light/light_0040": { "width": 325, "height": 125 },
+			"images/light/light_0042": { "width": 325, "height": 125 },
+			"images/light/light_0044": { "width": 325, "height": 125 },
+			"images/light/light_0046": { "width": 325, "height": 125 },
+			"images/light/light_0048": { "width": 325, "height": 125 }
+		}
+	}
+},
+"animations": {
+	"animation": {
+		"slots": {
+			"light": {
+				"attachment": [
+					{ "time": 0, "name": "images/light/light_0000" },
+					{ "time": 0.0667, "name": "images/light/light_0002" },
+					{ "time": 0.1333, "name": "images/light/light_0004" },
+					{ "time": 0.2, "name": "images/light/light_0006" },
+					{ "time": 0.2667, "name": "images/light/light_0008" },
+					{ "time": 0.3333, "name": "images/light/light_0010" },
+					{ "time": 0.4, "name": "images/light/light_0012" },
+					{ "time": 0.4667, "name": "images/light/light_0014" },
+					{ "time": 0.5333, "name": "images/light/light_0016" },
+					{ "time": 0.6, "name": "images/light/light_0018" },
+					{ "time": 0.6667, "name": "images/light/light_0020" },
+					{ "time": 0.7333, "name": "images/light/light_0022" },
+					{ "time": 0.8, "name": "images/light/light_0024" },
+					{ "time": 0.8667, "name": "images/light/light_0026" },
+					{ "time": 0.9333, "name": "images/light/light_0028" },
+					{ "time": 1, "name": "images/light/light_0030" },
+					{ "time": 1.0667, "name": "images/light/light_0032" },
+					{ "time": 1.1333, "name": "images/light/light_0034" },
+					{ "time": 1.2, "name": "images/light/light_0036" },
+					{ "time": 1.2667, "name": "images/light/light_0038" },
+					{ "time": 1.3333, "name": "images/light/light_0040" },
+					{ "time": 1.4, "name": "images/light/light_0042" },
+					{ "time": 1.4667, "name": "images/light/light_0044" },
+					{ "time": 1.5333, "name": "images/light/light_0046" },
+					{ "time": 1.6, "name": "images/light/light_0048" },
+					{ "time": 1.6667, "name": "images/light/light_0000" }
+				]
+			}
+		},
+		"bones": {
+			"LIGHT": {
+				"translate": [
+					{ "time": 0, "x": -0.57, "y": -4.64 }
+				]
+			},
+			"BG": {
+				"translate": [
+					{ "time": 0, "x": 0, "y": -14 }
+				]
+			}
+		}
+	}
+}
+}

@@ -1,0 +1,105 @@
+{
+"skeleton": { "hash": "opvPJwbZ/tkc5cGtmaMzzabW0wg", "spine": "3.5.35", "width": 0, "height": 0 },
+"bones": [
+	{ "name": "root" },
+	{ "name": "mingrixiang_zx", "parent": "root", "scaleX": 3.33, "scaleY": 3.33 },
+	{ "name": "texiao", "parent": "mingrixiang_zx" },
+	{ "name": "buff", "parent": "texiao" },
+	{ "name": "shizi", "parent": "buff" },
+	{ "name": "skill2", "parent": "texiao" },
+	{ "name": "skill2_guanghuan", "parent": "skill2", "scaleX": 2, "scaleY": 2 }
+],
+"slots": [
+	{ "name": "skill2/guanghuan/gh_100", "bone": "skill2_guanghuan" },
+	{ "name": "shizi", "bone": "shizi" }
+],
+"skins": {
+	"default": {
+		"shizi": {
+			"buff/szj_buff_21": { "width": 64, "height": 80 }
+		},
+		"skill2/guanghuan/gh_100": {
+			"effect/gh/gh_00": { "width": 200, "height": 100 },
+			"effect/gh/gh_02": { "width": 200, "height": 100 },
+			"effect/gh/gh_04": { "width": 200, "height": 100 },
+			"effect/gh/gh_06": { "width": 200, "height": 100 },
+			"effect/gh/gh_08": { "width": 200, "height": 100 },
+			"effect/gh/gh_10": { "width": 200, "height": 100 },
+			"effect/gh/gh_12": { "width": 200, "height": 100 },
+			"effect/gh/gh_14": { "width": 200, "height": 100 },
+			"effect/gh/gh_16": { "width": 200, "height": 100 },
+			"effect/gh/gh_18": { "width": 200, "height": 100 },
+			"effect/gh/gh_20": { "width": 200, "height": 100 },
+			"effect/gh/gh_22": { "width": 200, "height": 100 },
+			"effect/gh/gh_24": { "width": 200, "height": 100 },
+			"effect/gh/gh_26": { "width": 200, "height": 100 },
+			"effect/gh/gh_28": { "width": 200, "height": 100 }
+		}
+	}
+},
+"animations": {
+	"animation": {
+		"slots": {
+			"shizi": {
+				"attachment": [
+					{ "time": 0, "name": "buff/szj_buff_21" }
+				]
+			},
+			"skill2/guanghuan/gh_100": {
+				"attachment": [
+					{ "time": 0, "name": "effect/gh/gh_00" },
+					{ "time": 0.0333, "name": "effect/gh/gh_02" },
+					{ "time": 0.1, "name": "effect/gh/gh_04" },
+					{ "time": 0.1333, "name": "effect/gh/gh_06" },
+					{ "time": 0.2, "name": "effect/gh/gh_08" },
+					{ "time": 0.2333, "name": "effect/gh/gh_10" },
+					{ "time": 0.2667, "name": "effect/gh/gh_12" },
+					{ "time": 0.3333, "name": "effect/gh/gh_14" },
+					{ "time": 0.3667, "name": "effect/gh/gh_16" },
+					{ "time": 0.4333, "name": "effect/gh/gh_00" },
+					{ "time": 0.4667, "name": "effect/gh/gh_02" },
+					{ "time": 0.5, "name": "effect/gh/gh_04" },
+					{ "time": 0.5667, "name": "effect/gh/gh_06" },
+					{ "time": 0.6, "name": "effect/gh/gh_08" },
+					{ "time": 0.6667, "name": "effect/gh/gh_10" },
+					{ "time": 0.7, "name": "effect/gh/gh_12" },
+					{ "time": 0.7333, "name": "effect/gh/gh_14" },
+					{ "time": 0.8, "name": "effect/gh/gh_16" }
+				]
+			}
+		},
+		"bones": {
+			"shizi": {
+				"translate": [
+					{
+						"time": 0,
+						"x": 0,
+						"y": 175.37,
+						"curve": [ 0.25, 0, 0.75, 1 ]
+					},
+					{
+						"time": 0.4,
+						"x": 0,
+						"y": 167.57,
+						"curve": [ 0.25, 0, 0.75, 1 ]
+					},
+					{ "time": 0.8, "x": 0, "y": 175.37 }
+				],
+				"scale": [
+					{ "time": 0, "x": 1.2, "y": 1.2, "curve": "stepped" },
+					{ "time": 0.4, "x": 1.2, "y": 1.2, "curve": "stepped" },
+					{ "time": 0.8, "x": 1.2, "y": 1.2 }
+				]
+			},
+			"skill2_guanghuan": {
+				"translate": [
+					{ "time": 0, "x": 0, "y": 154.7 }
+				],
+				"scale": [
+					{ "time": 0, "x": 0.35, "y": 0.35 }
+				]
+			}
+		}
+	}
+}
+}

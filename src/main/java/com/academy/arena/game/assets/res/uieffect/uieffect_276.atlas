@@ -1,0 +1,153 @@
+
+uieffect_276.png
+size: 947,372
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flare_xq_5003
+  rotate: true
+  xy: 2, 10
+  size: 360, 400
+  orig: 512, 512
+  offset: 80, 60
+  index: -1
+glow_099
+  rotate: false
+  xy: 404, 210
+  size: 216, 160
+  orig: 256, 256
+  offset: 16, 48
+  index: -1
+suo_0000
+  rotate: false
+  xy: 820, 14
+  size: 73, 44
+  orig: 100, 100
+  offset: 14, 28
+  index: -1
+suo_0001
+  rotate: true
+  xy: 899, 41
+  size: 73, 46
+  orig: 100, 100
+  offset: 14, 28
+  index: -1
+suo_0002
+  rotate: false
+  xy: 820, 60
+  size: 77, 54
+  orig: 100, 100
+  offset: 12, 22
+  index: -1
+suo_0003
+  rotate: true
+  xy: 755, 19
+  size: 81, 63
+  orig: 100, 100
+  offset: 10, 17
+  index: -1
+suo_0004
+  rotate: true
+  xy: 592, 2
+  size: 85, 72
+  orig: 100, 100
+  offset: 8, 9
+  index: -1
+suo_0005
+  rotate: false
+  xy: 666, 4
+  size: 87, 83
+  orig: 100, 100
+  offset: 7, 2
+  index: -1
+suo_0006
+  rotate: false
+  xy: 501, 2
+  size: 89, 85
+  orig: 100, 100
+  offset: 6, 3
+  index: -1
+suo_0007
+  rotate: false
+  xy: 816, 185
+  size: 91, 89
+  orig: 100, 100
+  offset: 5, 3
+  index: -1
+suo_0008
+  rotate: true
+  xy: 622, 178
+  size: 93, 94
+  orig: 100, 100
+  offset: 5, 0
+  index: -1
+suo_0009
+  rotate: false
+  xy: 622, 273
+  size: 94, 97
+  orig: 100, 100
+  offset: 3, 1
+  index: -1
+suo_0010
+  rotate: false
+  xy: 404, 109
+  size: 96, 99
+  orig: 100, 100
+  offset: 2, 0
+  index: -1
+suo_0011
+  rotate: false
+  xy: 718, 276
+  size: 95, 94
+  orig: 100, 100
+  offset: 1, 0
+  index: -1
+suo_0012
+  rotate: false
+  xy: 502, 116
+  size: 99, 92
+  orig: 100, 100
+  offset: 0, 3
+  index: -1
+suo_0013
+  rotate: false
+  xy: 718, 184
+  size: 96, 90
+  orig: 100, 100
+  offset: 0, 7
+  index: -1
+suo_0014
+  rotate: false
+  xy: 815, 276
+  size: 94, 94
+  orig: 100, 100
+  offset: 0, 4
+  index: -1
+suo_0015
+  rotate: false
+  xy: 404, 11
+  size: 95, 96
+  orig: 100, 100
+  offset: 0, 3
+  index: -1
+suo_0016
+  rotate: false
+  xy: 603, 89
+  size: 99, 87
+  orig: 100, 100
+  offset: 0, 13
+  index: -1
+suo_0017
+  rotate: false
+  xy: 718, 102
+  size: 97, 80
+  orig: 100, 100
+  offset: 0, 15
+  index: -1
+suo_0018
+  rotate: false
+  xy: 817, 116
+  size: 97, 67
+  orig: 100, 100
+  offset: 0, 29
+  index: -1

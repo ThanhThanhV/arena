@@ -1,0 +1,61 @@
+{
+"skeleton": { "hash": "7vEZbVdUuuNMbR9FD17qfhlw2W4", "spine": "3.5.35", "width": 0, "height": 0, "images": "" },
+"bones": [
+	{ "name": "root", "rotation": 99.7 },
+	{ "name": "chuchang", "parent": "root", "rotation": -99.7, "x": 535.33, "y": -630.9 }
+],
+"slots": [
+	{ "name": "chuchang", "bone": "chuchang" }
+],
+"skins": {
+	"default": {
+		"chuchang": {
+			"to_spine/line_B/line_B_0016": { "width": 183, "height": 354 },
+			"to_spine/line_B/line_B_0018": { "width": 183, "height": 354 },
+			"to_spine/line_B/line_B_0020": { "width": 183, "height": 354 },
+			"to_spine/line_B/line_B_0022": { "width": 183, "height": 354 },
+			"to_spine/line_B/line_B_0024": { "width": 183, "height": 354 },
+			"to_spine/line_B/line_B_0026": { "width": 183, "height": 354 },
+			"to_spine/line_B/line_B_0028": { "width": 183, "height": 354 },
+			"to_spine/line_B/line_B_0030": { "width": 183, "height": 354 },
+			"to_spine/line_B/line_B_0032": { "width": 183, "height": 354 },
+			"to_spine/line_B/line_B_0034": { "width": 183, "height": 354 },
+			"to_spine/line_B/line_B_0036": { "width": 183, "height": 354 },
+			"to_spine/line_B/line_B_0038": { "width": 183, "height": 354 }
+		}
+	}
+},
+"animations": {
+	"animation_1": {
+		"slots": {
+			"chuchang": {
+				"attachment": [
+					{ "time": 0, "name": "to_spine/line_B/line_B_0016" },
+					{ "time": 0.0333, "name": "to_spine/line_B/line_B_0018" },
+					{ "time": 0.1, "name": "to_spine/line_B/line_B_0020" },
+					{ "time": 0.1333, "name": "to_spine/line_B/line_B_0022" },
+					{ "time": 0.1667, "name": "to_spine/line_B/line_B_0024" },
+					{ "time": 0.2, "name": "to_spine/line_B/line_B_0026" },
+					{ "time": 0.2667, "name": "to_spine/line_B/line_B_0028" },
+					{ "time": 0.3, "name": "to_spine/line_B/line_B_0030" },
+					{ "time": 0.3333, "name": "to_spine/line_B/line_B_0032" },
+					{ "time": 0.3667, "name": "to_spine/line_B/line_B_0034" },
+					{ "time": 0.4333, "name": "to_spine/line_B/line_B_0036" },
+					{ "time": 0.4667, "name": "to_spine/line_B/line_B_0038" },
+					{ "time": 0.5, "name": null }
+				]
+			}
+		},
+		"bones": {
+			"chuchang": {
+				"translate": [
+					{ "time": 0, "x": 0, "y": 538.24 }
+				],
+				"scale": [
+					{ "time": 0, "x": 4, "y": 4 }
+				]
+			}
+		}
+	}
+}
+}

@@ -1,0 +1,306 @@
+{
+"skeleton": { "hash": "8KHrhcl4yiH45MNUXJzj9OQAnpk", "spine": "3.5.35", "width": 0, "height": 0 },
+"bones": [
+	{ "name": "root" },
+	{ "name": "baoshishandian", "parent": "root" },
+	{ "name": "baoshishandian2", "parent": "root" },
+	{ "name": "shandian1", "parent": "root" },
+	{ "name": "shandian2", "parent": "root" },
+	{ "name": "shandian3", "parent": "root" },
+	{ "name": "shandian4", "parent": "root" }
+],
+"slots": [
+	{ "name": "shandian4/shandian4_0000", "bone": "shandian2", "blend": "additive" },
+	{ "name": "shandian2/shandian2_0000", "bone": "shandian1" },
+	{ "name": "shandian1/shandian1_0000", "bone": "shandian3", "blend": "additive" },
+	{ "name": "shandian3/shandian3_0002", "bone": "shandian4", "blend": "additive" },
+	{ "name": "baoshixuli/baoshi_0000", "bone": "baoshishandian", "blend": "additive" },
+	{ "name": "baoshixuli/baoshi_0", "bone": "baoshishandian2", "blend": "additive" }
+],
+"skins": {
+	"default": {
+		"baoshixuli/baoshi_0": {
+			"baoshixuli/baoshi_0000": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0001": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0002": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0003": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0004": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0005": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0006": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0007": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0008": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0009": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0010": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0011": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0012": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0013": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0014": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0015": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0016": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0017": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0018": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0019": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0020": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0021": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0022": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0023": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0024": { "width": 286, "height": 306 }
+		},
+		"baoshixuli/baoshi_0000": {
+			"baoshixuli/baoshi_0000": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0001": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0002": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0003": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0004": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0005": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0006": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0007": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0008": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0009": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0010": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0011": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0012": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0013": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0014": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0015": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0016": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0017": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0018": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0019": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0020": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0021": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0022": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0023": { "width": 286, "height": 306 },
+			"baoshixuli/baoshi_0024": { "width": 286, "height": 306 }
+		},
+		"shandian1/shandian1_0000": {
+			"shandian1/shandian1_0000": { "x": 198.35, "y": 17.12, "width": 427, "height": 216 },
+			"shandian1/shandian1_0001": { "x": 198.35, "y": 17.12, "width": 427, "height": 216 },
+			"shandian1/shandian1_0002": { "x": 198.35, "y": 17.12, "width": 427, "height": 216 },
+			"shandian1/shandian1_0003": { "x": 198.35, "y": 17.12, "width": 427, "height": 216 },
+			"shandian1/shandian1_0004": { "x": 198.35, "y": 17.12, "width": 427, "height": 216 },
+			"shandian1/shandian1_0005": { "x": 198.35, "y": 17.12, "width": 427, "height": 216 },
+			"shandian1/shandian1_0006": { "x": 198.35, "y": 17.12, "width": 427, "height": 216 },
+			"shandian1/shandian1_0008": { "x": 198.35, "y": 17.12, "width": 427, "height": 216 },
+			"shandian1/shandian1_0012": { "x": 198.35, "y": 17.12, "width": 427, "height": 216 },
+			"shandian1/shandian1_0014": { "x": 198.35, "y": 17.12, "width": 427, "height": 216 }
+		},
+		"shandian2/shandian2_0000": {
+			"shandian2/shandian2_0000": { "x": 126.77, "y": 5.78, "width": 314, "height": 124 },
+			"shandian2/shandian2_0001": { "x": 126.77, "y": 5.78, "width": 314, "height": 124 },
+			"shandian2/shandian2_0002": { "x": 126.77, "y": 5.78, "width": 314, "height": 124 },
+			"shandian2/shandian2_0004": { "x": 126.77, "y": 5.78, "width": 314, "height": 124 },
+			"shandian2/shandian2_0005": { "x": 126.77, "y": 5.78, "width": 314, "height": 124 },
+			"shandian2/shandian2_0006": { "x": 126.77, "y": 5.78, "width": 314, "height": 124 },
+			"shandian2/shandian2_0007": { "x": 126.77, "y": 5.78, "width": 314, "height": 124 },
+			"shandian2/shandian2_0008": { "x": 126.77, "y": 5.78, "width": 314, "height": 124 },
+			"shandian2/shandian2_0009": { "x": 126.77, "y": 5.78, "width": 314, "height": 124 },
+			"shandian2/shandian2_0010": { "x": 126.77, "y": 5.78, "width": 314, "height": 124 },
+			"shandian2/shandian2_0013": { "x": 126.77, "y": 5.78, "width": 314, "height": 124 },
+			"shandian2/shandian2_0014": { "x": 126.77, "y": 5.78, "width": 314, "height": 124 },
+			"shandian2/shandian2_0015": { "x": 126.77, "y": 5.78, "width": 314, "height": 124 },
+			"shandian2/shandian2_0017": { "x": 126.77, "y": 5.78, "width": 314, "height": 124 },
+			"shandian2/shandian2_0018": { "x": 126.77, "y": 5.78, "width": 314, "height": 124 }
+		},
+		"shandian3/shandian3_0002": {
+			"shandian3/shandian3_0002": { "x": 218.81, "y": 8.63, "width": 500, "height": 200 },
+			"shandian3/shandian3_0003": { "x": 218.81, "y": 8.63, "width": 500, "height": 200 },
+			"shandian3/shandian3_0004": { "x": 218.81, "y": 8.63, "width": 500, "height": 200 },
+			"shandian3/shandian3_0007": { "x": 218.81, "y": 8.63, "width": 500, "height": 200 },
+			"shandian3/shandian3_0008": { "x": 218.81, "y": 8.63, "width": 500, "height": 200 },
+			"shandian3/shandian3_0009": { "x": 218.81, "y": 8.63, "width": 500, "height": 200 },
+			"shandian3/shandian3_0012": { "x": 218.81, "y": 8.63, "width": 500, "height": 200 },
+			"shandian3/shandian3_0013": { "x": 218.81, "y": 8.63, "width": 500, "height": 200 },
+			"shandian3/shandian3_0015": { "x": 218.81, "y": 8.63, "width": 500, "height": 200 }
+		},
+		"shandian4/shandian4_0000": {
+			"shandian4/shandian4_0000": { "x": 119.63, "y": -5.71, "width": 314, "height": 124 },
+			"shandian4/shandian4_0001": { "x": 119.63, "y": -5.71, "width": 314, "height": 124 },
+			"shandian4/shandian4_0002": { "x": 119.63, "y": -5.71, "width": 314, "height": 124 },
+			"shandian4/shandian4_0003": { "x": 119.63, "y": -5.71, "width": 314, "height": 124 },
+			"shandian4/shandian4_0004": { "x": 119.63, "y": -5.71, "width": 314, "height": 124 },
+			"shandian4/shandian4_0005": { "x": 119.63, "y": -5.71, "width": 314, "height": 124 },
+			"shandian4/shandian4_0006": { "x": 119.63, "y": -5.71, "width": 314, "height": 124 },
+			"shandian4/shandian4_0007": { "x": 119.63, "y": -5.71, "width": 314, "height": 124 },
+			"shandian4/shandian4_0008": { "x": 119.63, "y": -5.71, "width": 314, "height": 124 },
+			"shandian4/shandian4_0009": { "x": 119.63, "y": -5.71, "width": 314, "height": 124 },
+			"shandian4/shandian4_0010": { "x": 119.63, "y": -5.71, "width": 314, "height": 124 },
+			"shandian4/shandian4_0011": { "x": 119.63, "y": -5.71, "width": 314, "height": 124 },
+			"shandian4/shandian4_0012": { "x": 119.63, "y": -5.71, "width": 314, "height": 124 },
+			"shandian4/shandian4_0013": { "x": 119.63, "y": -5.71, "width": 314, "height": 124 },
+			"shandian4/shandian4_0014": { "x": 119.63, "y": -5.71, "width": 314, "height": 124 },
+			"shandian4/shandian4_0015": { "x": 119.63, "y": -5.71, "width": 314, "height": 124 },
+			"shandian4/shandian4_0016": { "x": 119.63, "y": -5.71, "width": 314, "height": 124 }
+		}
+	}
+},
+"animations": {
+	"animation1": {
+		"slots": {
+			"baoshixuli/baoshi_0000": {
+				"color": [
+					{ "time": 0, "color": "ffffff00" },
+					{ "time": 0.4, "color": "ffffffff" },
+					{ "time": 0.8333, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 0, "name": "baoshixuli/baoshi_0000" },
+					{ "time": 0.0333, "name": "baoshixuli/baoshi_0001" },
+					{ "time": 0.0667, "name": "baoshixuli/baoshi_0002" },
+					{ "time": 0.1, "name": "baoshixuli/baoshi_0003" },
+					{ "time": 0.1333, "name": "baoshixuli/baoshi_0004" },
+					{ "time": 0.1667, "name": "baoshixuli/baoshi_0005" },
+					{ "time": 0.2, "name": "baoshixuli/baoshi_0006" },
+					{ "time": 0.2333, "name": "baoshixuli/baoshi_0007" },
+					{ "time": 0.2667, "name": "baoshixuli/baoshi_0008" },
+					{ "time": 0.3, "name": "baoshixuli/baoshi_0009" },
+					{ "time": 0.3333, "name": "baoshixuli/baoshi_0010" },
+					{ "time": 0.3667, "name": "baoshixuli/baoshi_0011" },
+					{ "time": 0.4, "name": "baoshixuli/baoshi_0012" },
+					{ "time": 0.4333, "name": "baoshixuli/baoshi_0013" },
+					{ "time": 0.4667, "name": "baoshixuli/baoshi_0014" },
+					{ "time": 0.5, "name": "baoshixuli/baoshi_0015" },
+					{ "time": 0.5333, "name": "baoshixuli/baoshi_0016" },
+					{ "time": 0.5667, "name": "baoshixuli/baoshi_0017" },
+					{ "time": 0.6, "name": "baoshixuli/baoshi_0018" },
+					{ "time": 0.6333, "name": "baoshixuli/baoshi_0019" },
+					{ "time": 0.6667, "name": "baoshixuli/baoshi_0020" },
+					{ "time": 0.7, "name": "baoshixuli/baoshi_0021" },
+					{ "time": 0.7333, "name": "baoshixuli/baoshi_0022" },
+					{ "time": 0.7667, "name": "baoshixuli/baoshi_0023" },
+					{ "time": 0.8, "name": "baoshixuli/baoshi_0024" },
+					{ "time": 0.8333, "name": null }
+				]
+			},
+			"baoshixuli/baoshi_0": {
+				"color": [
+					{ "time": 0, "color": "ffffffff" },
+					{ "time": 0.4, "color": "ffffff00" },
+					{ "time": 0.8333, "color": "ffffffff" }
+				],
+				"attachment": [
+					{ "time": 0, "name": "baoshixuli/baoshi_0012" },
+					{ "time": 0.0333, "name": "baoshixuli/baoshi_0013" },
+					{ "time": 0.0667, "name": "baoshixuli/baoshi_0014" },
+					{ "time": 0.1, "name": "baoshixuli/baoshi_0015" },
+					{ "time": 0.1333, "name": "baoshixuli/baoshi_0016" },
+					{ "time": 0.1667, "name": "baoshixuli/baoshi_0017" },
+					{ "time": 0.2, "name": "baoshixuli/baoshi_0018" },
+					{ "time": 0.2333, "name": "baoshixuli/baoshi_0019" },
+					{ "time": 0.2667, "name": "baoshixuli/baoshi_0020" },
+					{ "time": 0.3, "name": "baoshixuli/baoshi_0021" },
+					{ "time": 0.3333, "name": "baoshixuli/baoshi_0022" },
+					{ "time": 0.3667, "name": "baoshixuli/baoshi_0023" },
+					{ "time": 0.4, "name": "baoshixuli/baoshi_0024" },
+					{ "time": 0.4333, "name": "baoshixuli/baoshi_0000" },
+					{ "time": 0.4667, "name": "baoshixuli/baoshi_0001" },
+					{ "time": 0.5, "name": "baoshixuli/baoshi_0002" },
+					{ "time": 0.5333, "name": "baoshixuli/baoshi_0003" },
+					{ "time": 0.5667, "name": "baoshixuli/baoshi_0004" },
+					{ "time": 0.6, "name": "baoshixuli/baoshi_0005" },
+					{ "time": 0.6333, "name": "baoshixuli/baoshi_0006" },
+					{ "time": 0.6667, "name": "baoshixuli/baoshi_0007" },
+					{ "time": 0.7, "name": "baoshixuli/baoshi_0008" },
+					{ "time": 0.7333, "name": "baoshixuli/baoshi_0009" },
+					{ "time": 0.7667, "name": "baoshixuli/baoshi_0010" },
+					{ "time": 0.8, "name": "baoshixuli/baoshi_0011" },
+					{ "time": 0.8333, "name": "baoshixuli/baoshi_0012" }
+				]
+			}
+		},
+		"bones": {
+			"baoshishandian2": {
+				"translate": [
+					{ "time": 0, "x": 7.49, "y": 0 }
+				],
+				"scale": [
+					{ "time": 0, "x": -1, "y": 1 }
+				],
+				"shear": [
+					{ "time": 0, "x": -8.79, "y": 0 }
+				]
+			}
+		}
+	},
+	"animation3": {
+		"slots": {
+			"shandian1/shandian1_0000": {
+				"attachment": [
+					{ "time": 0, "name": "shandian1/shandian1_0000" },
+					{ "time": 0.0333, "name": "shandian1/shandian1_0001" },
+					{ "time": 0.0667, "name": "shandian1/shandian1_0002" },
+					{ "time": 0.1, "name": "shandian1/shandian1_0003" },
+					{ "time": 0.1333, "name": "shandian1/shandian1_0004" },
+					{ "time": 0.1667, "name": "shandian1/shandian1_0005" },
+					{ "time": 0.2, "name": "shandian1/shandian1_0006" },
+					{ "time": 0.2333, "name": null },
+					{ "time": 0.2667, "name": "shandian1/shandian1_0008" },
+					{ "time": 0.3333, "name": "shandian1/shandian1_0012" },
+					{ "time": 0.4, "name": null },
+					{ "time": 0.4333, "name": "shandian1/shandian1_0014" },
+					{ "time": 0.5, "name": null }
+				]
+			},
+			"shandian3/shandian3_0002": {
+				"attachment": [
+					{ "time": 0, "name": "shandian3/shandian3_0002" },
+					{ "time": 0.0667, "name": "shandian3/shandian3_0003" },
+					{ "time": 0.1, "name": "shandian3/shandian3_0004" },
+					{ "time": 0.1667, "name": "shandian3/shandian3_0007" },
+					{ "time": 0.2333, "name": "shandian3/shandian3_0008" },
+					{ "time": 0.2667, "name": "shandian3/shandian3_0009" },
+					{ "time": 0.3333, "name": "shandian3/shandian3_0012" },
+					{ "time": 0.3667, "name": "shandian3/shandian3_0013" },
+					{ "time": 0.4333, "name": "shandian3/shandian3_0015" },
+					{ "time": 0.5, "name": null }
+				]
+			}
+		},
+		"bones": {
+			"shandian3": {
+				"scale": [
+					{ "time": 0, "x": 0.886, "y": 0.446 }
+				]
+			},
+			"shandian4": {
+				"scale": [
+					{ "time": 0, "x": 0.602, "y": 0.44 }
+				]
+			}
+		}
+	},
+	"animation2": {
+		"slots": {
+			"shandian4/shandian4_0000": {
+				"attachment": [
+					{ "time": 0, "name": "shandian4/shandian4_0000" },
+					{ "time": 0.0333, "name": "shandian4/shandian4_0001" },
+					{ "time": 0.0667, "name": "shandian4/shandian4_0002" },
+					{ "time": 0.1, "name": "shandian4/shandian4_0003" },
+					{ "time": 0.1333, "name": "shandian4/shandian4_0004" },
+					{ "time": 0.1667, "name": "shandian4/shandian4_0005" },
+					{ "time": 0.2, "name": "shandian4/shandian4_0006" },
+					{ "time": 0.2333, "name": "shandian4/shandian4_0007" },
+					{ "time": 0.2667, "name": "shandian4/shandian4_0008" },
+					{ "time": 0.3, "name": "shandian4/shandian4_0009" },
+					{ "time": 0.3333, "name": "shandian4/shandian4_0010" },
+					{ "time": 0.3667, "name": "shandian4/shandian4_0011" },
+					{ "time": 0.4, "name": "shandian4/shandian4_0012" },
+					{ "time": 0.4333, "name": "shandian4/shandian4_0013" },
+					{ "time": 0.4667, "name": "shandian4/shandian4_0014" },
+					{ "time": 0.5, "name": "shandian4/shandian4_0015" },
+					{ "time": 0.5333, "name": "shandian4/shandian4_0016" },
+					{ "time": 0.5667, "name": null }
+				]
+			}
+		},
+		"bones": {
+			"shandian2": {
+				"scale": [
+					{ "time": 0, "x": 1.38, "y": 0.85 }
+				]
+			}
+		}
+	}
+}
+}

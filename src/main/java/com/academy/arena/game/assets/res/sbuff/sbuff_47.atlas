@@ -1,0 +1,118 @@
+
+sbuff_47.png
+size: 926,171
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+buff/szj_buff_21
+  rotate: true
+  xy: 765, 2
+  size: 60, 78
+  orig: 64, 80
+  offset: 2, 1
+  index: -1
+effect/gh/gh_00
+  rotate: true
+  xy: 476, 6
+  size: 163, 56
+  orig: 200, 100
+  offset: 18, 23
+  index: -1
+effect/gh/gh_02
+  rotate: true
+  xy: 650, 8
+  size: 161, 56
+  orig: 200, 100
+  offset: 20, 23
+  index: -1
+effect/gh/gh_04
+  rotate: true
+  xy: 240, 7
+  size: 162, 57
+  orig: 200, 100
+  offset: 19, 22
+  index: -1
+effect/gh/gh_06
+  rotate: true
+  xy: 358, 8
+  size: 161, 57
+  orig: 200, 100
+  offset: 19, 23
+  index: -1
+effect/gh/gh_08
+  rotate: true
+  xy: 299, 7
+  size: 162, 57
+  orig: 200, 100
+  offset: 18, 23
+  index: -1
+effect/gh/gh_10
+  rotate: true
+  xy: 534, 6
+  size: 163, 56
+  orig: 200, 100
+  offset: 18, 23
+  index: -1
+effect/gh/gh_12
+  rotate: true
+  xy: 62, 6
+  size: 163, 58
+  orig: 200, 100
+  offset: 18, 22
+  index: -1
+effect/gh/gh_14
+  rotate: true
+  xy: 122, 6
+  size: 163, 57
+  orig: 200, 100
+  offset: 18, 23
+  index: -1
+effect/gh/gh_16
+  rotate: true
+  xy: 592, 7
+  size: 162, 56
+  orig: 200, 100
+  offset: 18, 23
+  index: -1
+effect/gh/gh_18
+  rotate: true
+  xy: 2, 5
+  size: 164, 58
+  orig: 200, 100
+  offset: 17, 22
+  index: -1
+effect/gh/gh_20
+  rotate: true
+  xy: 417, 8
+  size: 161, 57
+  orig: 200, 100
+  offset: 19, 23
+  index: -1
+effect/gh/gh_22
+  rotate: true
+  xy: 181, 6
+  size: 163, 57
+  orig: 200, 100
+  offset: 18, 23
+  index: -1
+effect/gh/gh_24
+  rotate: true
+  xy: 708, 7
+  size: 162, 55
+  orig: 200, 100
+  offset: 18, 24
+  index: -1
+effect/gh/gh_26
+  rotate: false
+  xy: 765, 116
+  size: 159, 53
+  orig: 200, 100
+  offset: 21, 25
+  index: -1
+effect/gh/gh_28
+  rotate: false
+  xy: 765, 64
+  size: 153, 50
+  orig: 200, 100
+  offset: 22, 26
+  index: -1

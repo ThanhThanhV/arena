@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+    <dict>
+        <key>frames</key>
+        <dict>
+            <key>ui_magicwishmax_1.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{0,0},{620,639}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>sourceSize</key>
+                <string>{620,639}</string>
+            </dict>
+            <key>ui_magicwishmax_2.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{621,0},{208,55}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>sourceSize</key>
+                <string>{208,55}</string>
+            </dict>
+        </dict>
+        <key>metadata</key>
+        <dict>
+            <key>format</key>
+            <integer>1</integer>
+            <key>realTextureFileName</key>
+            <string>UIMagicWishMax.png</string>
+            <key>size</key>
+            <string>{1024,1024}</string>
+            <key>smartupdate</key>
+            <string>$TexturePacker:SmartUpdate:ca3d0f4564e2d270519c845a0f8d330a$</string>
+            <key>textureFileName</key>
+            <string>UIMagicWishMax.png</string>
+        </dict>
+    </dict>
+</plist>

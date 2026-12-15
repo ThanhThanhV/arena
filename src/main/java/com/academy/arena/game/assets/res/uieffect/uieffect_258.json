@@ -1,0 +1,362 @@
+{
+"skeleton": { "hash": "D3aXxpnc8/UbUmjzwpvp1CHEPrM", "spine": "3.5.35", "width": 0, "height": 0 },
+"bones": [
+	{ "name": "root" },
+	{ "name": "shashi", "parent": "root", "scaleX": 1.25, "scaleY": 1.25 },
+	{ "name": "shashi2", "parent": "root", "scaleX": 1.25, "scaleY": 1.25 },
+	{ "name": "shashi3", "parent": "root", "scaleX": 1.25, "scaleY": 1.25 },
+	{ "name": "shashi4", "parent": "root", "scaleX": 1.25, "scaleY": 1.25 },
+	{ "name": "骨骼", "parent": "root" }
+],
+"slots": [
+	{ "name": "images/BG_0000", "bone": "骨骼" },
+	{ "name": "shashi", "bone": "shashi" },
+	{ "name": "shashi4", "bone": "shashi4", "color": "ffffff95" },
+	{ "name": "shashi2", "bone": "shashi2" },
+	{ "name": "shashi3", "bone": "shashi3" }
+],
+"skins": {
+	"default": {
+		"shashi": {
+			"images/shashi/shashi_0003": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0005": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0007": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0009": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0011": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0013": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0015": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0017": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0019": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0021": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0023": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0025": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0027": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0029": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0031": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0033": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0035": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0037": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0056": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0058": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0060": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0062": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0064": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0066": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0068": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0070": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0072": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0074": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0076": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0078": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0080": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0082": { "width": 96, "height": 881 }
+		},
+		"shashi2": {
+			"images/shashi/shashi_0003": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0005": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0007": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0009": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0011": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0013": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0015": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0017": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0019": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0021": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0023": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0025": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0027": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0029": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0031": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0033": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0035": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0037": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0056": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0058": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0060": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0062": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0064": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0066": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0068": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0070": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0072": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0074": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0076": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0078": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0080": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0082": { "width": 96, "height": 881 }
+		},
+		"shashi3": {
+			"images/shashi/shashi_0003": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0005": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0007": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0009": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0011": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0013": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0015": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0017": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0019": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0021": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0023": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0025": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0027": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0029": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0031": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0033": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0035": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0037": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0056": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0058": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0060": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0062": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0064": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0066": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0068": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0070": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0072": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0074": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0076": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0078": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0080": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0082": { "width": 96, "height": 881 }
+		},
+		"shashi4": {
+			"images/shashi/shashi_0003": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0005": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0007": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0009": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0011": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0013": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0015": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0017": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0019": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0021": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0023": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0025": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0027": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0029": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0031": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0033": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0035": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0037": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0056": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0058": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0060": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0062": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0064": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0066": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0068": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0070": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0072": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0074": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0076": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0078": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0080": { "width": 96, "height": 881 },
+			"images/shashi/shashi_0082": { "width": 96, "height": 881 }
+		}
+	}
+},
+"animations": {
+	"animation": {
+		"slots": {
+			"shashi": {
+				"attachment": [
+					{ "time": 0.1, "name": "images/shashi/shashi_0003" },
+					{ "time": 0.1667, "name": "images/shashi/shashi_0005" },
+					{ "time": 0.2333, "name": "images/shashi/shashi_0007" },
+					{ "time": 0.3, "name": "images/shashi/shashi_0009" },
+					{ "time": 0.3667, "name": "images/shashi/shashi_0011" },
+					{ "time": 0.4333, "name": "images/shashi/shashi_0013" },
+					{ "time": 0.5, "name": "images/shashi/shashi_0015" },
+					{ "time": 0.5667, "name": "images/shashi/shashi_0017" },
+					{ "time": 0.6333, "name": "images/shashi/shashi_0019" },
+					{ "time": 0.7, "name": "images/shashi/shashi_0021" },
+					{ "time": 0.7667, "name": "images/shashi/shashi_0023" },
+					{ "time": 0.8333, "name": "images/shashi/shashi_0025" },
+					{ "time": 0.9, "name": "images/shashi/shashi_0027" },
+					{ "time": 0.9667, "name": "images/shashi/shashi_0029" },
+					{ "time": 1.0333, "name": "images/shashi/shashi_0031" },
+					{ "time": 1.1, "name": "images/shashi/shashi_0033" },
+					{ "time": 1.1667, "name": "images/shashi/shashi_0035" },
+					{ "time": 1.2333, "name": "images/shashi/shashi_0037" },
+					{ "time": 1.2667, "name": null },
+					{ "time": 1.8667, "name": "images/shashi/shashi_0056" },
+					{ "time": 1.9333, "name": "images/shashi/shashi_0058" },
+					{ "time": 2, "name": "images/shashi/shashi_0060" },
+					{ "time": 2.0667, "name": "images/shashi/shashi_0062" },
+					{ "time": 2.1333, "name": "images/shashi/shashi_0064" },
+					{ "time": 2.2, "name": "images/shashi/shashi_0066" },
+					{ "time": 2.2667, "name": "images/shashi/shashi_0068" },
+					{ "time": 2.3333, "name": "images/shashi/shashi_0070" },
+					{ "time": 2.4, "name": "images/shashi/shashi_0072" },
+					{ "time": 2.4667, "name": "images/shashi/shashi_0074" },
+					{ "time": 2.5333, "name": "images/shashi/shashi_0076" },
+					{ "time": 2.6, "name": "images/shashi/shashi_0078" },
+					{ "time": 2.6667, "name": "images/shashi/shashi_0080" },
+					{ "time": 2.7333, "name": "images/shashi/shashi_0082" },
+					{ "time": 2.7667, "name": null }
+				]
+			},
+			"shashi2": {
+				"attachment": [
+					{ "time": 0.1, "name": "images/shashi/shashi_0003" },
+					{ "time": 0.1667, "name": "images/shashi/shashi_0005" },
+					{ "time": 0.2333, "name": "images/shashi/shashi_0007" },
+					{ "time": 0.3, "name": "images/shashi/shashi_0009" },
+					{ "time": 0.3667, "name": "images/shashi/shashi_0011" },
+					{ "time": 0.4333, "name": "images/shashi/shashi_0013" },
+					{ "time": 0.4667, "name": "images/shashi/shashi_0015" },
+					{ "time": 0.5333, "name": "images/shashi/shashi_0017" },
+					{ "time": 0.6, "name": "images/shashi/shashi_0019" },
+					{ "time": 0.6667, "name": "images/shashi/shashi_0021" },
+					{ "time": 0.7333, "name": "images/shashi/shashi_0023" },
+					{ "time": 0.8, "name": "images/shashi/shashi_0025" },
+					{ "time": 0.8667, "name": "images/shashi/shashi_0027" },
+					{ "time": 0.9333, "name": "images/shashi/shashi_0029" },
+					{ "time": 1, "name": "images/shashi/shashi_0031" },
+					{ "time": 1.0667, "name": "images/shashi/shashi_0033" },
+					{ "time": 1.1, "name": "images/shashi/shashi_0035" },
+					{ "time": 1.1667, "name": "images/shashi/shashi_0037" },
+					{ "time": 1.2333, "name": null },
+					{ "time": 1.6667, "name": "images/shashi/shashi_0056" },
+					{ "time": 1.7333, "name": "images/shashi/shashi_0058" },
+					{ "time": 1.7667, "name": "images/shashi/shashi_0060" },
+					{ "time": 1.8333, "name": "images/shashi/shashi_0062" },
+					{ "time": 1.8667, "name": "images/shashi/shashi_0064" },
+					{ "time": 1.9333, "name": "images/shashi/shashi_0066" },
+					{ "time": 1.9667, "name": "images/shashi/shashi_0068" },
+					{ "time": 2.0333, "name": "images/shashi/shashi_0070" },
+					{ "time": 2.0667, "name": "images/shashi/shashi_0072" },
+					{ "time": 2.1333, "name": "images/shashi/shashi_0074" },
+					{ "time": 2.1667, "name": "images/shashi/shashi_0076" },
+					{ "time": 2.2333, "name": "images/shashi/shashi_0078" },
+					{ "time": 2.2667, "name": "images/shashi/shashi_0080" },
+					{ "time": 2.3333, "name": "images/shashi/shashi_0082" }
+				]
+			},
+			"shashi3": {
+				"attachment": [
+					{ "time": 0.6333, "name": "images/shashi/shashi_0003" },
+					{ "time": 0.6667, "name": "images/shashi/shashi_0005" },
+					{ "time": 0.7667, "name": "images/shashi/shashi_0007" },
+					{ "time": 0.8333, "name": "images/shashi/shashi_0009" },
+					{ "time": 0.8667, "name": "images/shashi/shashi_0011" },
+					{ "time": 0.9333, "name": "images/shashi/shashi_0013" },
+					{ "time": 1.0333, "name": "images/shashi/shashi_0015" },
+					{ "time": 1.0667, "name": "images/shashi/shashi_0017" },
+					{ "time": 1.1333, "name": "images/shashi/shashi_0019" },
+					{ "time": 1.2333, "name": "images/shashi/shashi_0021" },
+					{ "time": 1.2667, "name": "images/shashi/shashi_0023" },
+					{ "time": 1.3333, "name": "images/shashi/shashi_0025" },
+					{ "time": 1.4333, "name": "images/shashi/shashi_0027" },
+					{ "time": 1.4667, "name": "images/shashi/shashi_0029" },
+					{ "time": 1.5333, "name": "images/shashi/shashi_0031" },
+					{ "time": 1.5667, "name": "images/shashi/shashi_0033" },
+					{ "time": 1.6667, "name": "images/shashi/shashi_0035" },
+					{ "time": 1.7333, "name": "images/shashi/shashi_0037" },
+					{ "time": 1.7667, "name": null },
+					{ "time": 1.9667, "name": "images/shashi/shashi_0056" },
+					{ "time": 2, "name": "images/shashi/shashi_0058" },
+					{ "time": 2.0667, "name": "images/shashi/shashi_0060" },
+					{ "time": 2.1, "name": "images/shashi/shashi_0062" },
+					{ "time": 2.1333, "name": "images/shashi/shashi_0064" },
+					{ "time": 2.2, "name": "images/shashi/shashi_0066" },
+					{ "time": 2.2333, "name": "images/shashi/shashi_0068" },
+					{ "time": 2.2667, "name": "images/shashi/shashi_0070" },
+					{ "time": 2.3333, "name": "images/shashi/shashi_0072" },
+					{ "time": 2.3667, "name": "images/shashi/shashi_0074" },
+					{ "time": 2.4333, "name": "images/shashi/shashi_0076" },
+					{ "time": 2.4667, "name": "images/shashi/shashi_0078" },
+					{ "time": 2.5, "name": "images/shashi/shashi_0080" },
+					{ "time": 2.5667, "name": "images/shashi/shashi_0082" },
+					{ "time": 2.6, "name": null }
+				]
+			},
+			"shashi4": {
+				"attachment": [
+					{ "time": 0.3333, "name": "images/shashi/shashi_0003" },
+					{ "time": 0.4, "name": "images/shashi/shashi_0005" },
+					{ "time": 0.4333, "name": "images/shashi/shashi_0007" },
+					{ "time": 0.5333, "name": "images/shashi/shashi_0009" },
+					{ "time": 0.5667, "name": "images/shashi/shashi_0011" },
+					{ "time": 0.6333, "name": "images/shashi/shashi_0013" },
+					{ "time": 0.6667, "name": "images/shashi/shashi_0015" },
+					{ "time": 0.7333, "name": "images/shashi/shashi_0017" },
+					{ "time": 0.8, "name": "images/shashi/shashi_0019" },
+					{ "time": 0.8667, "name": "images/shashi/shashi_0021" },
+					{ "time": 0.9, "name": "images/shashi/shashi_0023" },
+					{ "time": 0.9667, "name": "images/shashi/shashi_0025" },
+					{ "time": 1, "name": "images/shashi/shashi_0027" },
+					{ "time": 1.1, "name": "images/shashi/shashi_0029" },
+					{ "time": 1.1333, "name": "images/shashi/shashi_0031" },
+					{ "time": 1.2, "name": "images/shashi/shashi_0033" },
+					{ "time": 1.2333, "name": "images/shashi/shashi_0035" },
+					{ "time": 1.3, "name": "images/shashi/shashi_0037" },
+					{ "time": 1.3667, "name": null },
+					{ "time": 1.7333, "name": "images/shashi/shashi_0056" },
+					{ "time": 1.8, "name": "images/shashi/shashi_0058" },
+					{ "time": 1.8333, "name": "images/shashi/shashi_0060" },
+					{ "time": 1.9, "name": "images/shashi/shashi_0062" },
+					{ "time": 1.9333, "name": "images/shashi/shashi_0064" },
+					{ "time": 2, "name": "images/shashi/shashi_0066" },
+					{ "time": 2.0333, "name": "images/shashi/shashi_0068" },
+					{ "time": 2.1, "name": "images/shashi/shashi_0070" },
+					{ "time": 2.1333, "name": "images/shashi/shashi_0072" },
+					{ "time": 2.2, "name": "images/shashi/shashi_0074" },
+					{ "time": 2.2333, "name": "images/shashi/shashi_0076" },
+					{ "time": 2.3, "name": "images/shashi/shashi_0078" },
+					{ "time": 2.3333, "name": "images/shashi/shashi_0080" },
+					{ "time": 2.4, "name": "images/shashi/shashi_0082" },
+					{ "time": 2.4333, "name": null }
+				]
+			}
+		},
+		"bones": {
+			"shashi": {
+				"rotate": [
+					{ "time": 0.1, "angle": -0.24 }
+				],
+				"translate": [
+					{ "time": 0.1, "x": -452.28, "y": 395.69 }
+				],
+				"scale": [
+					{ "time": 0.1, "x": 2.68, "y": 1 },
+					{ "time": 0.6333, "x": 2, "y": 1 }
+				]
+			},
+			"shashi2": {
+				"rotate": [
+					{ "time": 0.1, "angle": 1.22 },
+					{ "time": 0.6667, "angle": 1.21 }
+				],
+				"translate": [
+					{ "time": 0.1, "x": 290.97, "y": 372.68 }
+				],
+				"scale": [
+					{ "time": 0.1, "x": -3, "y": 2 },
+					{ "time": 0.6667, "x": -1.68, "y": 2 }
+				]
+			},
+			"shashi3": {
+				"rotate": [
+					{ "time": 0.6333, "angle": 0.08 }
+				],
+				"translate": [
+					{ "time": 0.6333, "x": -242.62, "y": 348.77 }
+				],
+				"scale": [
+					{ "time": 0.6333, "x": 1, "y": 1 },
+					{ "time": 1.1333, "x": 1, "y": 1.36 }
+				]
+			},
+			"shashi4": {
+				"translate": [
+					{ "time": 0.3333, "x": 517.76, "y": 190.51 }
+				],
+				"scale": [
+					{ "time": 0.3333, "x": 3.68, "y": 2 }
+				]
+			}
+		}
+	}
+}
+}

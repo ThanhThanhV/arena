@@ -1,0 +1,60 @@
+{
+"skeleton": { "hash": "syi59y1XNRkL/3gaHH5B49/r8ag", "spine": "3.5.35", "width": 53, "height": 36 },
+"bones": [
+	{ "name": "root" },
+	{ "name": "bone", "parent": "root" },
+	{ "name": "bone2", "parent": "root" },
+	{ "name": "bone3", "parent": "root", "x": 9.01, "y": -1.35 },
+	{ "name": "bone4", "parent": "root", "x": -9.98, "y": -0.61 }
+],
+"slots": [
+	{ "name": "k", "bone": "bone", "attachment": "k" },
+	{ "name": "1", "bone": "bone4", "color": "ffffff00", "attachment": "1" },
+	{ "name": "2", "bone": "bone3", "color": "ffffff00", "attachment": "2" },
+	{ "name": "3", "bone": "bone2", "color": "ffffff00", "attachment": "3" }
+],
+"skins": {
+	"default": {
+		"1": {
+			"1": { "x": 1.14, "y": 0.61, "width": 18, "height": 16 }
+		},
+		"2": {
+			"2": { "x": -0.53, "y": -0.23, "width": 15, "height": 16 }
+		},
+		"3": {
+			"3": { "x": -1.08, "y": -0.5, "width": 34, "height": 17 }
+		},
+		"k": {
+			"k": { "x": 0.59, "y": -2.45, "width": 53, "height": 36 }
+		}
+	}
+},
+"animations": {
+	"animation": {
+		"slots": {
+			"1": {
+				"color": [
+					{ "time": 0, "color": "ffffff00" },
+					{ "time": 0.2333, "color": "ffffffff" }
+				]
+			},
+			"2": {
+				"color": [
+					{ "time": 0.2333, "color": "ffffff00" },
+					{ "time": 0.4667, "color": "ffffffff" }
+				]
+			}
+		},
+		"bones": {
+			"root": {
+				"translate": [
+					{ "time": 0, "x": -119.27, "y": 47.99 }
+				],
+				"scale": [
+					{ "time": 0, "x": 3, "y": 3 }
+				]
+			}
+		}
+	}
+}
+}

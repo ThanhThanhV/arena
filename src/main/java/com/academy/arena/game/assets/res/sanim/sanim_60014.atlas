@@ -1,0 +1,174 @@
+
+sanim_60014.png
+size: 866,1047
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+faguang
+  rotate: false
+  xy: 0, 77
+  size: 329, 246
+  orig: 329, 246
+  offset: 0, 0
+  index: -1
+jq1
+  rotate: false
+  xy: 0, 325
+  size: 239, 722
+  orig: 239, 722
+  offset: 0, 0
+  index: -1
+jq5
+  rotate: false
+  xy: 0, 325
+  size: 239, 722
+  orig: 239, 722
+  offset: 0, 0
+  index: -1
+jq2
+  rotate: false
+  xy: 610, 394
+  size: 125, 653
+  orig: 125, 653
+  offset: 0, 0
+  index: -1
+jq3
+  rotate: false
+  xy: 610, 394
+  size: 125, 653
+  orig: 125, 653
+  offset: 0, 0
+  index: -1
+jq4
+  rotate: false
+  xy: 815, 750
+  size: 49, 297
+  orig: 49, 297
+  offset: 0, 0
+  index: -1
+jq6
+  rotate: true
+  xy: 241, 325
+  size: 722, 239
+  orig: 722, 239
+  offset: 0, 0
+  index: -1
+jq10
+  rotate: true
+  xy: 241, 325
+  size: 722, 239
+  orig: 722, 239
+  offset: 0, 0
+  index: -1
+jq7
+  rotate: true
+  xy: 482, 394
+  size: 653, 126
+  orig: 653, 126
+  offset: 0, 0
+  index: -1
+jq8
+  rotate: true
+  xy: 482, 394
+  size: 653, 126
+  orig: 653, 126
+  offset: 0, 0
+  index: -1
+jq9
+  rotate: false
+  xy: 461, 66
+  size: 297, 49
+  orig: 297, 49
+  offset: 0, 0
+  index: -1
+lan_jq1
+  rotate: true
+  xy: 449, 189
+  size: 70, 407
+  orig: 70, 407
+  offset: 0, 0
+  index: -1
+lan_jq4
+  rotate: true
+  xy: 449, 189
+  size: 70, 407
+  orig: 70, 407
+  offset: 0, 0
+  index: -1
+lan_jq2
+  rotate: true
+  xy: 0, 0
+  size: 75, 459
+  orig: 75, 459
+  offset: 0, 0
+  index: -1
+lan_jq3
+  rotate: true
+  xy: 0, 0
+  size: 75, 459
+  orig: 75, 459
+  offset: 0, 0
+  index: -1
+lan_jq5
+  rotate: false
+  xy: 449, 117
+  size: 406, 70
+  orig: 406, 70
+  offset: 0, 0
+  index: -1
+lan_jq6
+  rotate: false
+  xy: 449, 117
+  size: 406, 70
+  orig: 406, 70
+  offset: 0, 0
+  index: -1
+lan_jq7
+  rotate: true
+  xy: 737, 588
+  size: 459, 76
+  orig: 459, 76
+  offset: 0, 0
+  index: -1
+lan_jq8
+  rotate: true
+  xy: 737, 588
+  size: 459, 76
+  orig: 459, 76
+  offset: 0, 0
+  index: -1
+pengqi3
+  rotate: false
+  xy: 331, 82
+  size: 116, 241
+  orig: 116, 241
+  offset: 0, 0
+  index: -1
+penqi2
+  rotate: false
+  xy: 331, 82
+  size: 116, 241
+  orig: 116, 241
+  offset: 0, 0
+  index: -1
+penqi0
+  rotate: true
+  xy: 750, 346
+  size: 240, 116
+  orig: 240, 116
+  offset: 0, 0
+  index: -1
+penqi1
+  rotate: true
+  xy: 750, 346
+  size: 240, 116
+  orig: 240, 116
+  offset: 0, 0
+  index: -1
+zhu
+  rotate: true
+  xy: 482, 261
+  size: 131, 266
+  orig: 131, 266
+  offset: 0, 0
+  index: -1

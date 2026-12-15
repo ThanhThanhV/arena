@@ -1,0 +1,12 @@
+TAB_Update = TAB_Update or {}
+TAB_Update[-1] = {"s_Describe_cn"}
+TAB_Update[1] = {"Có %s tài nguyên cần update, xác nhận tải về?"}
+TAB_Update[2] = {"Dung lượng: "}
+TAB_Update[3] = {"Người chơi thân mến, PB mới đã phát hành, hãy nhấp vào để tải PB mới. Sau khi update xong nhớ vào game để nhận thưởng update nhé!"}
+TAB_Update[4] = {"Đang giải nén tài nguyên, không tốn lưu lượng"}
+TAB_Update[5] = {"Xác nhận"}
+TAB_Update[6] = {"Hủy"}
+TAB_Update[7] = {"Nhấp vào chỗ trống để đóng"}
+TAB_Update[8] = {"Hiển thị"}
+TAB_Update[9] = {"Tải tài nguyên: %s/%s"}
+TAB_Update[10] = {"Đang giải nén gói update thứ %s/%s, không tốn lưu lượng"}

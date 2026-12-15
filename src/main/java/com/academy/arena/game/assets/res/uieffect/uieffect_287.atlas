@@ -1,0 +1,13 @@
+
+uieffect_287.png
+size: 254,254
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+images/huan_00000
+  rotate: false
+  xy: 2, 2
+  size: 250, 250
+  orig: 250, 250
+  offset: 0, 0
+  index: -1

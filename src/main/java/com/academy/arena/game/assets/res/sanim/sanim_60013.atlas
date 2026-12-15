@@ -1,0 +1,48 @@
+
+sanim_60013.png
+size: 662,662
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+biyan
+  rotate: false
+  xy: 322, 96
+  size: 95, 94
+  orig: 95, 94
+  offset: 0, 0
+  index: -1
+boqil
+  rotate: true
+  xy: 2, 2
+  size: 188, 318
+  orig: 188, 318
+  offset: 0, 0
+  index: -1
+boqita
+  rotate: false
+  xy: 2, 192
+  size: 532, 468
+  orig: 532, 468
+  offset: 0, 0
+  index: -1
+juchi
+  rotate: false
+  xy: 322, 50
+  size: 28, 44
+  orig: 28, 44
+  offset: 0, 0
+  index: -1
+jupian
+  rotate: true
+  xy: 536, 456
+  size: 204, 124
+  orig: 204, 124
+  offset: 0, 0
+  index: -1
+yanqiu
+  rotate: false
+  xy: 536, 387
+  size: 67, 67
+  orig: 67, 67
+  offset: 0, 0
+  index: -1

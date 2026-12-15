@@ -1,0 +1,251 @@
+
+uieffect_278.png
+size: 1982,1677
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+g_10
+  rotate: false
+  xy: 1151, 228
+  size: 282, 287
+  orig: 320, 328
+  offset: 18, 23
+  index: -1
+hg_19
+  rotate: false
+  xy: 471, 509
+  size: 429, 132
+  orig: 446, 142
+  offset: 9, 5
+  index: -1
+huishou/huishou_03
+  rotate: false
+  xy: 716, 21
+  size: 128, 79
+  orig: 720, 720
+  offset: 273, 325
+  index: -1
+huishou/huishou_05
+  rotate: true
+  xy: 1809, 1016
+  size: 210, 171
+  orig: 720, 720
+  offset: 245, 284
+  index: -1
+huishou/huishou_07
+  rotate: true
+  xy: 1435, 240
+  size: 275, 247
+  orig: 720, 720
+  offset: 211, 237
+  index: -1
+huishou/huishou_09
+  rotate: false
+  xy: 874, 219
+  size: 275, 288
+  orig: 720, 720
+  offset: 226, 209
+  index: -1
+huishou/huishou_11
+  rotate: false
+  xy: 921, 521
+  size: 334, 318
+  orig: 720, 720
+  offset: 178, 190
+  index: -1
+huishou/huishou_13
+  rotate: true
+  xy: 1450, 840
+  size: 384, 357
+  orig: 720, 720
+  offset: 144, 169
+  index: -1
+huishou/huishou_15
+  rotate: false
+  xy: 444, 102
+  size: 428, 405
+  orig: 720, 720
+  offset: 118, 149
+  index: -1
+huishou/huishou_17
+  rotate: false
+  xy: 1053, 1226
+  size: 465, 449
+  orig: 720, 720
+  offset: 90, 130
+  index: -1
+huishou/huishou_19
+  rotate: true
+  xy: 2, 8
+  size: 512, 440
+  orig: 720, 720
+  offset: 64, 114
+  index: -1
+kuo_19
+  rotate: true
+  xy: 1684, 254
+  size: 267, 249
+  orig: 278, 262
+  offset: 5, 5
+  index: -1
+lizi/lizi_01
+  rotate: false
+  xy: 921, 861
+  size: 120, 114
+  orig: 600, 600
+  offset: 238, 244
+  index: -1
+lizi/lizi_03
+  rotate: false
+  xy: 1371, 5
+  size: 254, 221
+  orig: 600, 600
+  offset: 165, 193
+  index: -1
+lizi/lizi_05
+  rotate: false
+  xy: 1257, 517
+  size: 322, 321
+  orig: 600, 600
+  offset: 127, 146
+  index: -1
+lizi/lizi_07
+  rotate: true
+  xy: 1053, 841
+  size: 383, 395
+  orig: 600, 600
+  offset: 96, 107
+  index: -1
+lizi/lizi_09
+  rotate: true
+  xy: 1520, 1228
+  size: 447, 451
+  orig: 600, 600
+  offset: 61, 80
+  index: -1
+lizi/lizi_11
+  rotate: false
+  xy: 548, 1167
+  size: 503, 508
+  orig: 600, 600
+  offset: 35, 44
+  index: -1
+lizi/lizi_13
+  rotate: false
+  xy: 2, 1093
+  size: 544, 582
+  orig: 600, 600
+  offset: 24, 8
+  index: -1
+lizi/lizi_15
+  rotate: true
+  xy: 2, 522
+  size: 569, 467
+  orig: 600, 600
+  offset: 25, 56
+  index: -1
+lizi/lizi_17
+  rotate: true
+  xy: 1581, 523
+  size: 315, 304
+  orig: 600, 600
+  offset: 233, 96
+  index: -1
+lj/lj_02
+  rotate: true
+  xy: 778, 1111
+  size: 54, 220
+  orig: 300, 300
+  offset: 126, 41
+  index: -1
+lj/lj_04
+  rotate: false
+  xy: 1887, 584
+  size: 75, 255
+  orig: 300, 300
+  offset: 115, 29
+  index: -1
+lj/lj_06
+  rotate: true
+  xy: 444, 20
+  size: 80, 270
+  orig: 300, 300
+  offset: 113, 20
+  index: -1
+lj/lj_08
+  rotate: true
+  xy: 874, 139
+  size: 78, 240
+  orig: 300, 300
+  offset: 114, 37
+  index: -1
+lj/lj_10
+  rotate: true
+  xy: 548, 1094
+  size: 71, 228
+  orig: 300, 300
+  offset: 117, 24
+  index: -1
+lj/lj_12
+  rotate: true
+  xy: 1627, 12
+  size: 55, 160
+  orig: 300, 300
+  offset: 121, 24
+  index: -1
+qq/qq_02
+  rotate: false
+  xy: 977, 70
+  size: 66, 67
+  orig: 300, 300
+  offset: 117, 116
+  index: -1
+qq/qq_04
+  rotate: true
+  xy: 874, 38
+  size: 99, 101
+  orig: 300, 300
+  offset: 102, 96
+  index: -1
+qq/qq_06
+  rotate: true
+  xy: 921, 977
+  size: 132, 129
+  orig: 300, 300
+  offset: 87, 82
+  index: -1
+qq/qq_08
+  rotate: true
+  xy: 1792, 93
+  size: 159, 151
+  orig: 300, 300
+  offset: 70, 72
+  index: -1
+qq/qq_10
+  rotate: true
+  xy: 1809, 841
+  size: 173, 171
+  orig: 300, 300
+  offset: 63, 59
+  index: -1
+qq/qq_12
+  rotate: false
+  xy: 1627, 69
+  size: 163, 169
+  orig: 300, 300
+  offset: 70, 61
+  index: -1
+s_40
+  rotate: false
+  xy: 471, 643
+  size: 448, 448
+  orig: 457, 459
+  offset: 4, 6
+  index: -1
+xz_19
+  rotate: true
+  xy: 1151, 2
+  size: 224, 218
+  orig: 253, 245
+  offset: 15, 13
+  index: -1

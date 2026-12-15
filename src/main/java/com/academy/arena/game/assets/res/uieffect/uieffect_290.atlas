@@ -1,0 +1,286 @@
+
+uieffect_290.png
+size: 1024,1024
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+images/Noise_Ober_00
+  rotate: true
+  xy: 290, 270
+  size: 117, 118
+  orig: 128, 128
+  offset: 5, 2
+  index: -1
+images/Noise_Ober_01
+  rotate: false
+  xy: 189, 506
+  size: 125, 121
+  orig: 128, 128
+  offset: 1, 0
+  index: -1
+images/Noise_Ober_02
+  rotate: true
+  xy: 898, 908
+  size: 114, 124
+  orig: 128, 128
+  offset: 8, 2
+  index: -1
+images/Noise_Ober_03
+  rotate: false
+  xy: 316, 506
+  size: 121, 121
+  orig: 128, 128
+  offset: 3, 2
+  index: -1
+images/Noise_Ober_04
+  rotate: false
+  xy: 439, 505
+  size: 119, 122
+  orig: 128, 128
+  offset: 1, 0
+  index: -1
+images/partical_bg_0000
+  rotate: false
+  xy: 512, 782
+  size: 103, 127
+  orig: 256, 256
+  offset: 74, 63
+  index: -1
+images/partical_bg_0002
+  rotate: true
+  xy: 439, 389
+  size: 114, 125
+  orig: 256, 256
+  offset: 75, 68
+  index: -1
+images/partical_bg_0004
+  rotate: false
+  xy: 252, 629
+  size: 132, 109
+  orig: 256, 256
+  offset: 53, 74
+  index: -1
+images/partical_bg_0006
+  rotate: true
+  xy: 400, 754
+  size: 128, 110
+  orig: 256, 256
+  offset: 57, 79
+  index: -1
+images/partical_bg_0008
+  rotate: false
+  xy: 167, 310
+  size: 121, 112
+  orig: 256, 256
+  offset: 61, 84
+  index: -1
+images/partical_bg_0010
+  rotate: true
+  xy: 324, 389
+  size: 115, 113
+  orig: 256, 256
+  offset: 65, 89
+  index: -1
+images/partical_bg_0012
+  rotate: false
+  xy: 410, 273
+  size: 108, 114
+  orig: 256, 256
+  offset: 69, 94
+  index: -1
+images/partical_bg_0014
+  rotate: false
+  xy: 520, 272
+  size: 102, 115
+  orig: 256, 256
+  offset: 73, 99
+  index: -1
+images/partical_bg_0016
+  rotate: true
+  xy: 512, 706
+  size: 74, 115
+  orig: 256, 256
+  offset: 99, 104
+  index: -1
+images/smoke_1012 #0005120
+  rotate: false
+  xy: 2, 766
+  size: 250, 256
+  orig: 256, 256
+  offset: 1, 0
+  index: -1
+images/uieffect_42_0001
+  rotate: false
+  xy: 760, 900
+  size: 136, 122
+  orig: 140, 140
+  offset: 2, 10
+  index: -1
+images/uieffect_42_0002
+  rotate: false
+  xy: 560, 533
+  size: 106, 107
+  orig: 140, 140
+  offset: 17, 17
+  index: -1
+images/uieffect_42_0003
+  rotate: false
+  xy: 386, 629
+  size: 110, 109
+  orig: 140, 140
+  offset: 15, 16
+  index: -1
+images/uieffect_42_0004
+  rotate: false
+  xy: 96, 317
+  size: 69, 125
+  orig: 140, 140
+  offset: 35, 8
+  index: -1
+images/xian_cir_0000
+  rotate: false
+  xy: 124, 444
+  size: 36, 23
+  orig: 360, 641
+  offset: 258, 214
+  index: -1
+images/xian_cir_0001
+  rotate: false
+  xy: 69, 75
+  size: 91, 52
+  orig: 360, 641
+  offset: 218, 205
+  index: -1
+images/xian_cir_0002
+  rotate: true
+  xy: 189, 632
+  size: 132, 61
+  orig: 360, 641
+  offset: 180, 200
+  index: -1
+images/xian_cir_0003
+  rotate: true
+  xy: 124, 469
+  size: 163, 63
+  orig: 360, 641
+  offset: 149, 198
+  index: -1
+images/xian_cir_0004
+  rotate: true
+  xy: 2, 69
+  size: 181, 65
+  orig: 360, 641
+  offset: 132, 198
+  index: -1
+images/xian_cir_0005
+  rotate: true
+  xy: 2, 252
+  size: 190, 92
+  orig: 360, 641
+  offset: 121, 197
+  index: -1
+images/xian_cir_0006
+  rotate: false
+  xy: 432, 911
+  size: 186, 111
+  orig: 360, 641
+  offset: 115, 199
+  index: -1
+images/xian_cir_0007
+  rotate: true
+  xy: 2, 444
+  size: 188, 120
+  orig: 360, 641
+  offset: 112, 203
+  index: -1
+images/xian_cir_0008
+  rotate: false
+  xy: 2, 634
+  size: 185, 130
+  orig: 360, 641
+  offset: 112, 205
+  index: -1
+images/xian_cir_0009
+  rotate: false
+  xy: 254, 884
+  size: 176, 138
+  orig: 360, 641
+  offset: 112, 206
+  index: -1
+images/xian_cir_0010
+  rotate: false
+  xy: 254, 740
+  size: 144, 142
+  orig: 360, 641
+  offset: 112, 208
+  index: -1
+images/xian_cir_0011
+  rotate: true
+  xy: 620, 912
+  size: 110, 138
+  orig: 360, 641
+  offset: 115, 211
+  index: -1
+images/xian_cir_0012
+  rotate: true
+  xy: 189, 424
+  size: 80, 133
+  orig: 360, 641
+  offset: 117, 215
+  index: -1
+images/xian_cir_0013
+  rotate: false
+  xy: 69, 129
+  size: 66, 121
+  orig: 360, 641
+  offset: 122, 225
+  index: -1
+images/xian_cir_0014
+  rotate: true
+  xy: 498, 642
+  size: 62, 103
+  orig: 360, 641
+  offset: 125, 242
+  index: -1
+images/xian_cir_0015
+  rotate: true
+  xy: 2, 7
+  size: 60, 82
+  orig: 360, 641
+  offset: 126, 261
+  index: -1
+images/xian_cir_0016
+  rotate: false
+  xy: 603, 642
+  size: 57, 62
+  orig: 360, 641
+  offset: 129, 280
+  index: -1
+images/xian_cir_0017
+  rotate: false
+  xy: 96, 270
+  size: 52, 45
+  orig: 360, 641
+  offset: 133, 295
+  index: -1
+images/xian_cir_0018
+  rotate: false
+  xy: 86, 37
+  size: 44, 36
+  orig: 360, 641
+  offset: 141, 302
+  index: -1
+images/xian_cir_0019
+  rotate: false
+  xy: 86, 2
+  size: 35, 33
+  orig: 360, 641
+  offset: 150, 304
+  index: -1
+images/xian_cir_0020
+  rotate: true
+  xy: 432, 884
+  size: 25, 28
+  orig: 360, 641
+  offset: 160, 306
+  index: -1

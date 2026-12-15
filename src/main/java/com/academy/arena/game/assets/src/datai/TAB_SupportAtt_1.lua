@@ -1,0 +1,15 @@
+TAB_SupportAtt = TAB_SupportAtt or {}
+TAB_SupportAtt[-1] = {"Bufferid"}
+TAB_SupportAtt[1] = {0}
+TAB_SupportAtt[2] = {0}
+TAB_SupportAtt[3] = {0}
+TAB_SupportAtt[4] = {0}
+TAB_SupportAtt[5] = {201001}
+TAB_SupportAtt[6] = {201002}
+TAB_SupportAtt[7] = {201003}
+TAB_SupportAtt[8] = {201004}
+TAB_SupportAtt[9] = {201005}
+TAB_SupportAtt[10] = {201006}
+TAB_SupportAtt[11] = {201007}
+TAB_SupportAtt[12] = {201008}
+TAB_SupportAtt[13] = {201009}

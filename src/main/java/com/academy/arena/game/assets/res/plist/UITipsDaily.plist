@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+    <dict>
+        <key>frames</key>
+        <dict>
+            <key>ui_tipsdaily_1.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{0,0},{636,164}}</string>
+                <key>offset</key>
+                <string>{0,1}</string>
+                <key>sourceSize</key>
+                <string>{644,172}</string>
+            </dict>
+            <key>ui_tipsdaily_2.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{0,165},{166,52}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>sourceSize</key>
+                <string>{166,52}</string>
+            </dict>
+        </dict>
+        <key>metadata</key>
+        <dict>
+            <key>format</key>
+            <integer>1</integer>
+            <key>realTextureFileName</key>
+            <string>UITipsDaily.png</string>
+            <key>size</key>
+            <string>{1024,256}</string>
+            <key>smartupdate</key>
+            <string>$TexturePacker:SmartUpdate:7b8121e9f2469e6e03cf301e4509b8a1$</string>
+            <key>textureFileName</key>
+            <string>UITipsDaily.png</string>
+        </dict>
+    </dict>
+</plist>

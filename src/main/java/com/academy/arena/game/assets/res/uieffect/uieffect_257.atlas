@@ -1,0 +1,62 @@
+
+uieffect_257.png
+size: 1024,128
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+images/red_kuang/red_kuang_0000
+  rotate: false
+  xy: 651, 2
+  size: 84, 84
+  orig: 99, 88
+  offset: 10, 2
+  index: -1
+images/red_kuang/red_kuang_0001
+  rotate: false
+  xy: 191, 2
+  size: 91, 84
+  orig: 99, 88
+  offset: 4, 2
+  index: -1
+images/red_kuang/red_kuang_0002
+  rotate: false
+  xy: 2, 2
+  size: 93, 84
+  orig: 99, 88
+  offset: 3, 2
+  index: -1
+images/red_kuang/red_kuang_0003
+  rotate: false
+  xy: 97, 2
+  size: 92, 84
+  orig: 99, 88
+  offset: 5, 2
+  index: -1
+images/red_kuang/red_kuang_0004
+  rotate: false
+  xy: 284, 2
+  size: 91, 84
+  orig: 99, 88
+  offset: 6, 2
+  index: -1
+images/red_kuang/red_kuang_0005
+  rotate: false
+  xy: 469, 2
+  size: 89, 84
+  orig: 99, 88
+  offset: 8, 2
+  index: -1
+images/red_kuang/red_kuang_0006
+  rotate: false
+  xy: 377, 2
+  size: 90, 84
+  orig: 99, 88
+  offset: 3, 2
+  index: -1
+images/red_kuang/red_kuang_0007
+  rotate: false
+  xy: 560, 2
+  size: 89, 84
+  orig: 99, 88
+  offset: 7, 2
+  index: -1

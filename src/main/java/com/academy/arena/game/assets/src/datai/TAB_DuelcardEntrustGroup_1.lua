@@ -1,0 +1,17 @@
+TAB_DuelcardEntrustGroup = TAB_DuelcardEntrustGroup or {}
+TAB_DuelcardEntrustGroup[-1] = {"GroupId","CardItem","Weight"}
+TAB_DuelcardEntrustGroup[1] = {1,1001,100}
+TAB_DuelcardEntrustGroup[2] = {1,1002,100}
+TAB_DuelcardEntrustGroup[3] = {1,1003,100}
+TAB_DuelcardEntrustGroup[4] = {1,1004,100}
+TAB_DuelcardEntrustGroup[5] = {1,1005,100}
+TAB_DuelcardEntrustGroup[6] = {2,1001,100}
+TAB_DuelcardEntrustGroup[7] = {2,1002,100}
+TAB_DuelcardEntrustGroup[8] = {2,1003,100}
+TAB_DuelcardEntrustGroup[9] = {2,1004,100}
+TAB_DuelcardEntrustGroup[10] = {2,1005,100}
+TAB_DuelcardEntrustGroup[11] = {3,1001,100}
+TAB_DuelcardEntrustGroup[12] = {3,1002,100}
+TAB_DuelcardEntrustGroup[13] = {3,1003,100}
+TAB_DuelcardEntrustGroup[14] = {3,1004,100}
+TAB_DuelcardEntrustGroup[15] = {3,1005,100}
