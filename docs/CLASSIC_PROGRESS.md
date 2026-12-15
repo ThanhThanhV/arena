@@ -141,3 +141,6 @@ Cập nhật: 2026-12-15. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
 4. Thay các phần **[tạm]** ở mục B bằng popup gốc.
 5. Trận đánh: buff/debuff, đạn bay, âm thanh.
 6. Các chức năng cần **[BE]** mới.
+
+
+| Battle playback | Đang sửa | Đã sửa phân loại sự kiện ARTIFACT_SKILL và DUEL_DISK_SKILL theo HP delta: hồi máu, hỗ trợ và sát thương không còn dùng chung cách hiển thị. Cần kiểm thử trong game các kỹ năng hồi máu/khiên/buff. |
