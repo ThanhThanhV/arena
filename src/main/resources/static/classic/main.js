@@ -191,6 +191,7 @@ function labelAndWire(ui) {
         ui.click(btn, () => {
             if (locked) { showToast(`${f.name}: mở ở cấp ${f.openLv}.`, true); return; }
             const act = ACTIONS[f.btn] || (f.ui === 'UITower' ? openTowerScreen : f.ui === 'UIMagic' ? openMagicScreen : f.ui === 'UIAdventure' ? openAdventureScreen : f.ui === 'UILucky' ? openTreasureScreen : f.ui === 'UIHighCall' ? openFactionSummonScreen : (f.ui === 'UIGuildHall' || f.ui === 'UIGuildHome') ? openGuildScreen : null);
+            if (f.ui !== 'UIGuildHall' && f.ui !== 'UIGuildHome') closeGuild();
             if (act) { act(); setActive(f.btn); }
             else showToast(`${f.name} (${f.ui}) chưa được tái hiện.`);
         });
