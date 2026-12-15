@@ -179,3 +179,9 @@
 - Rà sâu hơn phần kết quả chiến đấu: renderer giờ lấy chênh lệch HP/khiên thực tế để hiển thị damage, heal và shield; sửa thêm lỗi MVP cộng cả DoT tự gây/buff đồng minh vào sát thương cá nhân. Duel Disk hồi máu/tạo khiên và passive shield cũng không còn hiện nhầm thành damage.
 
 - Backend gameplay fix: `CombatEngineService.isPlayerDamageAgainstEnemy()` now counts player Duel Disk attack events (actor tag `DUEL:...`) against enemy targets. This corrects World Boss daily damage totals and milestone progression. Added a JUnit regression test verifying enemy damage is counted while an allied Duel Disk heal is not.
+
+## 2026-12-16 — GPT — Classic: hiển thị trạng thái buff/debuff trong trận
+- `battle.js`: thêm dải biểu tượng trạng thái cho từng tướng; map đủ các `StatusEffectType` backend (buff, khống chế, DOT, giảm chỉ số, cấm hồi, khiên...).
+- Đồng bộ từ `targetStatuses` và `actorStatuses` trên cả luồng sự kiện thường (`applyResult`) lẫn các nhịp đánh gom (`makeHitter`), nên trạng thái cập nhật ngay khi hiệu ứng được áp dụng/thanh tẩy; tooltip hiển thị tên trạng thái.
+- Chỉ đọc trạng thái từ `BattleEventDto`, không tự suy đoán hiệu ứng hoặc thay đổi luật chiến đấu/backend.
+- Chưa chạy Maven/ESLint hoặc kiểm tra trực tiếp trên trình duyệt trong phiên này; cần kiểm tra hiển thị với trận có buff, debuff, khiên và thanh tẩy.
