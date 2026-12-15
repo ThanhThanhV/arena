@@ -8,6 +8,8 @@ import com.academy.arena.dto.SocialDtos.ChatMessageDto;
 import com.academy.arena.repository.ChatMessageRepository;
 import com.academy.arena.repository.GuildMemberRepository;
 import com.academy.arena.repository.GuildRepository;
+import com.academy.arena.repository.PlayerProfileRepository;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,9 +19,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Pattern;
 
 /**
@@ -38,27 +37,24 @@ public class ChatService {
     private static final Pattern BAD_WORDS = Pattern.compile(
             "(?iu)(?<![\\p{L}\\p{N}])(đm|dm|đmm|vcl|vkl|đéo|địt|dit|lồn|cặc|buồi|fuck|shit)(?![\\p{L}\\p{N}])");
 
-    private record LastPost(Instant at, String content) {
-    }
-
-    private final Map<Long, LastPost> lastPost = new ConcurrentHashMap<>();
-    private final AtomicInteger sendsSinceCleanup = new AtomicInteger();
-
     private final PlayerBootstrapService bootstrapService;
     private final ChatMessageRepository chatRepo;
     private final GuildMemberRepository guildMemberRepo;
     private final GuildRepository guildRepo;
+    private final PlayerProfileRepository playerRepo;
     private final PlayerExtrasService extras;
 
     public ChatService(PlayerBootstrapService bootstrapService,
                        ChatMessageRepository chatRepo,
                        GuildMemberRepository guildMemberRepo,
                        GuildRepository guildRepo,
+                       PlayerProfileRepository playerRepo,
                        PlayerExtrasService extras) {
         this.bootstrapService = bootstrapService;
         this.chatRepo = chatRepo;
         this.guildMemberRepo = guildMemberRepo;
         this.guildRepo = guildRepo;
+        this.playerRepo = playerRepo;
         this.extras = extras;
     }
 
@@ -70,7 +66,10 @@ public class ChatService {
 
     @Transactional
     public ChatFeedDto send(String channel, String rawContent, Long afterId) {
-        PlayerProfile me = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile current = bootstrapService.getOrCreateDefaultPlayer();
+        // A database row lock serializes sends by this player across all application instances.
+        PlayerProfile me = playerRepo.findByIdForUpdate(current.getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         String ch = normalize(channel);
         String content = clean(rawContent);
         if (content.isEmpty()) {
@@ -80,11 +79,12 @@ public class ChatService {
             throw new IllegalArgumentException("Tin nhắn tối đa " + MAX_LENGTH + " ký tự.");
         }
         Instant now = Instant.now();
-        LastPost last = lastPost.get(me.getId());
-        if (last != null && last.at().plusSeconds(COOLDOWN_SECONDS).isAfter(now)) {
+        ChatMessage last = chatRepo.findTopBySenderIdOrderByIdDesc(me.getId()).orElse(null);
+        if (last != null && last.getCreatedAt().plusSeconds(COOLDOWN_SECONDS).isAfter(now)) {
             throw new IllegalStateException("Bạn gửi quá nhanh, chờ " + COOLDOWN_SECONDS + " giây nhé.");
         }
-        if (last != null && last.content().equalsIgnoreCase(content) && last.at().plusSeconds(30).isAfter(now)) {
+        if (last != null && last.getContent().equalsIgnoreCase(content)
+                && last.getCreatedAt().plusSeconds(30).isAfter(now)) {
             throw new IllegalStateException("Không gửi lặp lại cùng một nội dung.");
         }
         Long guildId = null;
@@ -97,12 +97,16 @@ public class ChatService {
         }
         chatRepo.save(new ChatMessage(ch, guildId, me.getId(), me.getUsername(), me.getPlayerLevel(),
                 extras.titleNameOf(me), content));
-        lastPost.put(me.getId(), new LastPost(now, content));
-        if (sendsSinceCleanup.incrementAndGet() >= 200) {
-            sendsSinceCleanup.set(0);
-            chatRepo.deleteOlderThan(now.minus(KEEP));
-        }
         return buildFeed(me, ch, afterId == null ? 0L : afterId);
+    }
+
+    @Scheduled(
+            fixedDelayString = "${academy.chat.cleanup-interval-ms:3600000}",
+            initialDelayString = "${academy.chat.cleanup-initial-delay-ms:60000}"
+    )
+    @Transactional
+    public void cleanupExpiredMessages() {
+        chatRepo.deleteOlderThan(Instant.now().minus(KEEP));
     }
 
     private ChatFeedDto buildFeed(PlayerProfile me, String ch, long afterId) {
@@ -113,11 +117,11 @@ public class ChatService {
                 return new ChatFeedDto(ch, false, null, List.of());
             }
             rows = afterId > 0
-                    ? chatRepo.findTop50ByChannelAndGuildIdAndIdGreaterThanOrderByIdDesc(GUILD, guild.getId(), afterId)
+                    ? chatRepo.findTop50ByChannelAndGuildIdAndIdGreaterThanOrderByIdAsc(GUILD, guild.getId(), afterId)
                     : chatRepo.findTop50ByChannelAndGuildIdOrderByIdDesc(GUILD, guild.getId());
         } else {
             rows = afterId > 0
-                    ? chatRepo.findTop50ByChannelAndGuildIdIsNullAndIdGreaterThanOrderByIdDesc(WORLD, afterId)
+                    ? chatRepo.findTop50ByChannelAndGuildIdIsNullAndIdGreaterThanOrderByIdAsc(WORLD, afterId)
                     : chatRepo.findTop50ByChannelAndGuildIdIsNullOrderByIdDesc(WORLD);
         }
         List<ChatMessageDto> out = new ArrayList<>(rows.size());
