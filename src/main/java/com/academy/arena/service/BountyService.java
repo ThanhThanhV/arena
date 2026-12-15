@@ -75,7 +75,7 @@ public class BountyService {
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         List<Quest> qs = loadOrGenerate(p);
         return toDto(qs);
-    
+    }
 
     @Transactional
     public BountyBoardDto refresh() {
@@ -100,7 +100,7 @@ public class BountyService {
         }
         save(p, out);
         return toDto(out);
-    
+    }
 
     @Transactional
     public BountyBoardDto dispatch(int questId, List<Long> heroIds, boolean quick) {
@@ -121,7 +121,7 @@ public class BountyService {
         q.startEpoch = Instant.now().getEpochSecond();
         save(p, qs);
         return toDto(qs);
-    
+    }
 
     @Transactional
     public BountyBoardDto claim(int questId) {
@@ -140,7 +140,7 @@ public class BountyService {
         q.claimed = true;
         save(p, qs);
         return toDto(qs);
-    
+    }
 
     // ---------- helpers ----------
 
