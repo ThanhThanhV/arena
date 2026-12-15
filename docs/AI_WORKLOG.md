@@ -20,3 +20,13 @@
 - Integrity review: `InventoryItem` có unique player+item và `@Version`; `HeroShardStash` có unique player+template; `GuildMember`, `QuestProgress`, `ArenaProfile`, `PveProgress`, `WelfareState` có unique player và `@Version`. `HeroShardStash`/ `DuelDiskProfile` chưa có `@Version`, đang dựa trên player lock.
 - CI HEAD `7c21ee02` PASS (GitHub Actions job `test`, run 49478375167). Chưa chạy concurrency load test/browser E2E.
 - Commits chính của đợt này: `2e71ea60`, `306c8cb5`, `071b4e64`, `ade0a0f4`, `81054b39`, `63b0c184`, `64580f89`, `2170e989`, `9ea9f7e3`, `2628732d`, `1f8119cc`, `4719c517`, `12706ee4`, `03fb0c3c`, `7c21ee02`.
+
+
+## 2026-12-15 — GPT — Enforce hero capacity at shared grant boundary
+- BUG-11: phát hiện SummonService.grantHero() là public shared helper tạo HeroInstance nhưng không tự kiểm tra sức chứa. Các caller hiện tại đã pre-check, nhưng caller tương lai có thể bỏ qua và vượt cap 500.
+- Thêm @Transactional, lock PlayerProfile bằng findByIdForUpdate(), rồi ensureHeroSlots(profile, 1) ngay trong grantHero() trước khi tạo bản thể. Giữ batch pre-check ở Summon/Faction Summon để chặn sớm trước khi trừ vé/tiền.
+- Bổ sung @Version cho HeroInstance, HeroShardStash và DuelDiskProfile; Hibernate ddl-auto=update sẽ quản lý cột version khi deploy.
+- Thêm integration test bug11SharedHeroGrantEntryPointCannotBypassFiveHundredSlotLimit: tạo đủ 500 bản thể, gọi thẳng grantHero và xác nhận throw, count không đổi.
+- CI đầu tiên thất bại do thiếu import HeroInstance/Rarity trong test; đã bổ sung ở commit 9e0ec06f. CI mới đang chạy, chưa kết luận PASS.
+- Commits code: 6818cbc2, abc8cd70, 4bcd0b76, 03aeeece, 16dda51b, b2d2e0f8, 9e0ec06f. Docs: bugs.md 08540f2d.
+- Chưa chạy concurrency load test hoặc kiểm thử trực tiếp trên production database.
