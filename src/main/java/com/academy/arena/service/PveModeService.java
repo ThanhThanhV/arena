@@ -161,7 +161,7 @@ public class PveModeService {
                 dungeons,
                 bossDto
         );
-    
+    }
 
     @Transactional
     public BattleReportDto battleEndlessTower() {
@@ -224,7 +224,7 @@ public class PveModeService {
         questService.recordBattle(profile.getId(), sim.victory(), false, false);
 
         return withRewards(sim, rewards);
-    
+    }
 
     @Transactional
     public BattleReportDto battleFactionTower(Faction faction) {
@@ -290,7 +290,7 @@ public class PveModeService {
         questService.recordBattle(profile.getId(), sim.victory(), false, false);
 
         return withRewards(sim, rewards);
-    
+    }
 
     @Transactional
     public BattleReportDto battleDailyDungeon(DungeonType type, int tier) {
@@ -377,7 +377,7 @@ public class PveModeService {
         questService.recordBattle(profile.getId(), sim.victory(), false, false);
 
         return withRewards(sim, rewards);
-    
+    }
 
     @Transactional
     public BossBattleReportDto battleWorldBoss() {
@@ -438,7 +438,7 @@ public class PveModeService {
                 prog.getDailyBossDamage(),
                 prog.getBestBossDamage()
         );
-    
+    }
 
     @Transactional
     public BossMilestoneClaimDto claimBossMilestone(int milestoneIndex) {
@@ -474,7 +474,7 @@ public class PveModeService {
         }
 
         return new BossMilestoneClaimDto(milestoneIndex, spec.gold(), spec.gems(), spec.tickets(), chestName);
-    
+    }
 
     private List<CombatUnit> buildTowerEnemies(int floor, Faction onlyFaction) {
         List<HeroTemplate> pool = catalog.getAllHeroes().stream()
