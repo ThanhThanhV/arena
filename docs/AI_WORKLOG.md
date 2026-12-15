@@ -51,5 +51,5 @@
 - Added `FriendshipRepository.findByPlayerIdForUpdate()` for sender's outgoing rows and `findByFriendIdAndGiftUnclaimedTrueForUpdate()` for recipient's pending gift rows; wired both into SocialService gift flows.
 - Added `@Version` default 0 to Friendship as a secondary optimistic guard.
 - Code commits: `16dc475b` (repository row locks), `57950afb` (Friendship version), `6051bdf5` (SocialService wiring). `bugs.md` updated at `5ce3ebc0`.
-- CI for the latest code commit `6051bdf5` is running at run `49481885332`; result not yet verified.
+- CI PASS for code commit `6051bdf5` at run `49481885332`; social integration flow and all tests passed.
 - Remaining: no concurrent sender/recipient stress test; existing Group3SocialApiIntegrationTest covers the ordinary send/claim flow.
