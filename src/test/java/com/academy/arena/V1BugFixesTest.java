@@ -227,7 +227,7 @@ class V1BugFixesTest {
         Long playerId = objectMapper.readTree(first.getResponse().getContentAsString())
                 .get("profile").get("id").asLong();
 
-        String[] tables = {"equipment_instances", "artifacts", "inventory_items", "talent_items", "sigils", "relics"};
+        String[] tables = {"equipment_instances", "artifact_instances", "inventory_items", "talent_items", "sigils", "relics"};
         List<Integer> firstCounts = new ArrayList<>();
         for (String table : tables) {
             firstCounts.add(jdbcTemplate.queryForObject(
