@@ -1,5 +1,7 @@
 package com.academy.arena.service;
 
+import com.academy.arena.util.GameTime;
+
 import com.academy.arena.domain.catalog.GameCatalog;
 import com.academy.arena.domain.catalog.HeroTemplate;
 import com.academy.arena.domain.entity.HeroInstance;
@@ -85,7 +87,7 @@ public class SummonService {
         profile = playerRepo.findByIdForUpdate(profile.getId()).orElseThrow();
         ensureHeroSlots(profile, count);
 
-        LocalDate today = LocalDate.now();
+        LocalDate today = GameTime.today();
         boolean usedFree = false;
         switch (banner) {
             case NORMAL -> {
@@ -258,8 +260,8 @@ public class SummonService {
     }
 
     private SummonInfoDto toInfo(PlayerProfile p) {
-        LocalDate today = LocalDate.now();
-        long secondsToMidnight = Duration.between(LocalDateTime.now(), today.plusDays(1).atStartOfDay()).getSeconds();
+        LocalDate today = GameTime.today();
+        long secondsToMidnight = Duration.between(GameTime.nowDateTime(), today.plusDays(1).atStartOfDay()).getSeconds();
         return new SummonInfoDto(
                 p.getNormalSummonTickets(),
                 p.getSummonTickets(),
