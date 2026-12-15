@@ -1,5 +1,7 @@
 package com.academy.arena.service;
 
+import com.academy.arena.util.GameTime;
+
 import com.academy.arena.domain.entity.HeroInstance;
 import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.domain.catalog.GameCatalog;
@@ -159,7 +161,7 @@ public class PlayerExtrasService {
 
     // ---------- Online ----------
     private static void rollOnlineDay(PlayerProfile p) {
-        LocalDate today = LocalDate.now();
+        LocalDate today = GameTime.today();
         if (!today.equals(p.getOnlineDate())) {
             p.setOnlineDate(today);
             p.setOnlineSeconds(0);
