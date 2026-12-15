@@ -228,7 +228,7 @@ public class PlayerBootstrapService {
     public PlayerProfile getOrCreateDefaultPlayer() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth != null && auth.isAuthenticated() && auth.getPrincipal() instanceof AccountPrincipal principal) {
-            PlayerProfile accountProfile = playerRepo.findById(principal.playerId())
+            PlayerProfile accountProfile = playerRepo.findByIdForUpdate(principal.playerId())
                     .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi cho tài khoản " + principal.username()));
             ensureEpic6Backfill(accountProfile);
             touchLastActiveIfStale(accountProfile);
@@ -242,7 +242,7 @@ public class PlayerBootstrapService {
             synchronized (lock) {
                 Object attr = session.getAttribute(GUEST_PLAYER_ID_ATTR);
                 if (attr instanceof Long guestId) {
-                    Optional<PlayerProfile> existing = playerRepo.findById(guestId)
+                    Optional<PlayerProfile> existing = playerRepo.findByIdForUpdate(guestId)
                             .filter(p -> userAccountRepo.findByPlayerId(p.getId()).isEmpty());
                     if (existing.isPresent()) {
                         PlayerProfile guest = existing.get();
@@ -269,9 +269,11 @@ public class PlayerBootstrapService {
         }
 
         synchronized (defaultGuestLock) {
-            PlayerProfile profile = playerRepo.findGuestProfilesOrderByIdAsc().stream()
+            PlayerProfile candidate = playerRepo.findGuestProfilesOrderByIdAsc().stream()
                     .findFirst()
                     .orElseGet(() -> createStarterPlayer("Học Viên #01"));
+            PlayerProfile profile = playerRepo.findByIdForUpdate(candidate.getId())
+                    .orElseThrow(() -> new IllegalStateException("Không thể khóa hồ sơ khách."));
             ensureEpic6Backfill(profile);
             touchLastActiveIfStale(profile);
             return profile;
