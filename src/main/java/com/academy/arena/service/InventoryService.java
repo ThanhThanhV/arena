@@ -71,6 +71,8 @@ public class InventoryService {
     @Transactional
     public void addItem(Long playerId, InventoryItemCode code, int delta) {
         if (delta <= 0) return;
+        playerRepo.findByIdForUpdate(playerId)
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         InventoryItem item = inventoryRepo.findByPlayerIdAndItemCode(playerId, code)
                 .orElseGet(() -> {
                     InventoryItem created = new InventoryItem();
@@ -168,6 +170,8 @@ public class InventoryService {
             throw new IllegalArgumentException("Mã vật phẩm không hợp lệ.");
         }
         PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        profile = playerRepo.findByIdForUpdate(profile.getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         InventoryItem item = inventoryRepo.findByPlayerIdAndItemCode(profile.getId(), code)
                 .filter(i -> i.getQuantity() > 0)
                 .orElseThrow(() -> new IllegalStateException("Bạn không còn vật phẩm " + code.getDisplayName() + " trong túi."));
@@ -281,6 +285,8 @@ public class InventoryService {
             throw new IllegalArgumentException("Không tìm thấy mẫu anh hùng: " + cleanCode);
         }
         PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        profile = playerRepo.findByIdForUpdate(profile.getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         long currentHeroes = heroRepo.countByPlayerId(profile.getId());
         if (currentHeroes >= SummonService.MAX_HERO_SLOTS) {
             throw new IllegalStateException("Kho tướng đã đầy (" + currentHeroes + "/" + SummonService.MAX_HERO_SLOTS + "). Hãy dọn bớt trước khi ghép mảnh!");
