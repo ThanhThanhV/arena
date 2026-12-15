@@ -1,5 +1,7 @@
 package com.academy.arena.service;
 
+import com.academy.arena.util.GameTime;
+
 import com.academy.arena.domain.catalog.GameCatalog;
 import com.academy.arena.domain.entity.Friendship;
 import com.academy.arena.domain.entity.Guild;
@@ -193,7 +195,7 @@ public class SocialService {
     public FriendsOverviewDto sendGift(Long friendId) {
         PlayerProfile me = bootstrapService.getOrCreateDefaultPlayer();
         me = playerRepo.findByIdForUpdate(me.getId()).orElseThrow();
-        LocalDate today = LocalDate.now();
+        LocalDate today = GameTime.today();
         int sent = 0;
         for (Friendship f : friendRepo.findByPlayerIdForUpdate(me.getId())) {
             if (!Friendship.ACCEPTED.equals(f.getStatus()) || (friendId != null && !friendId.equals(f.getFriendId()))) {
@@ -312,7 +314,7 @@ public class SocialService {
     }
 
     private void resetGiftCounter(PlayerProfile me) {
-        LocalDate today = LocalDate.now();
+        LocalDate today = GameTime.today();
         if (!today.equals(me.getFriendGiftDate())) {
             me.setFriendGiftDate(today);
             me.setFriendGiftClaims(0);
@@ -321,7 +323,7 @@ public class SocialService {
 
     private FriendsOverviewDto overview(PlayerProfile me) {
         resetGiftCounter(me);
-        LocalDate today = LocalDate.now();
+        LocalDate today = GameTime.today();
         List<Friendship> mine = friendRepo.findByPlayerId(me.getId());
         List<Friendship> incomingRows = friendRepo.findByFriendIdAndStatus(me.getId(), Friendship.PENDING);
         Map<Long, Friendship> giftsToMe = friendRepo.findByFriendIdAndGiftUnclaimedTrue(me.getId()).stream()
