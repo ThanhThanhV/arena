@@ -1631,6 +1631,8 @@ public class CombatEngineService {
             case BASIC_ATTACK, ACTIVE_SKILL, ULTIMATE, PASSIVE_TRIGGER ->
                     ev.actorUnitId() != null && ev.actorUnitId().startsWith("P_");
             case DOT_TICK, ARTIFACT_SKILL -> true;
+            // Duel Disk is a player-side combat source (actor tag is not a hero unit ID).
+            case DUEL_DISK_SKILL -> ev.actorUnitId() != null && ev.actorUnitId().startsWith("DUEL:");
             default -> false;
         };
     }
