@@ -14,7 +14,8 @@ import java.time.Instant;
 @Entity
 @Table(name = "chat_messages", indexes = {
         @Index(name = "idx_chat_channel_id", columnList = "channel, guild_id, id"),
-        @Index(name = "idx_chat_created", columnList = "created_at")
+        @Index(name = "idx_chat_created", columnList = "created_at"),
+        @Index(name = "idx_chat_sender_id", columnList = "sender_id, id")
 })
 public class ChatMessage {
 
