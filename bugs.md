@@ -456,3 +456,13 @@ Player row locks serialize requests from one player, but they do not serialize u
 
 **Status:** Fixed in commits `76e2c4af` and `be512c9e`. CI pending.
 
+
+### BUG-27 — Duel Disk first-time initialization depended on caller-held lock
+
+**Area:** Duel Disk / player state initialization
+
+**Finding:** `DuelDiskService.ensureInitialized(playerId)` is a public transactional method that creates the per-player DuelDiskProfile and one DuelMonsterInstance per monster code. Its callers normally held the PlayerProfile lock, but the initializer itself did not enforce that invariant. A direct/new caller could race on the unique per-player rows and fail with duplicate-key or optimistic-lock errors.
+
+**Fix:** The initializer now acquires `PlayerProfileRepository.findByIdForUpdate()` before reading or creating either set of rows. Added a two-thread integration test that invokes initialization concurrently and verifies exactly one row per monster and one DuelDiskProfile.
+
+**Status:** Fixed in commits `87cb0d78` and `453f432f`. CI pending.
