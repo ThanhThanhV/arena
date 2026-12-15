@@ -16,4 +16,7 @@ public interface FriendshipRepository extends JpaRepository<Friendship, Long> {
     Optional<Friendship> findByPlayerIdAndFriendId(Long playerId, Long friendId);
 
     long countByPlayerIdAndStatus(Long playerId, String status);
+
+    /** Xóa cả quan hệ do người chơi tạo và quan hệ đang trỏ tới người chơi đó. */
+    void deleteByPlayerIdOrFriendId(Long playerId, Long friendId);
 }
