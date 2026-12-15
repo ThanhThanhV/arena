@@ -280,15 +280,16 @@ export async function playBattle(report, opts) {
             dealt.set(ev.actorUnitId, (dealt.get(ev.actorUnitId) || 0) + ev.amount);
         }
 
-        // Thần Khí dùng cùng event type cho sát thương, hồi máu, khiên và giảm hồi chiêu.
-        // Không thể suy ra loại hiệu ứng chỉ từ amount: phải so HP trước/sau.
-        if (ev.type === 'HEAL' || (ev.type === 'ARTIFACT_SKILL' && hpAfter > hpBefore)) {
+        // Thần Khí và Duel Disk dùng chung event type cho sát thương, hồi máu,
+        // tạo khiên và buff. Phân loại bằng HP thực tế trước/sau, không chỉ amount.
+        const supportSkill = ev.type === 'ARTIFACT_SKILL' || ev.type === 'DUEL_DISK_SKILL';
+        if (ev.type === 'HEAL' || (supportSkill && hpAfter > hpBefore)) {
             if (hasHpAfter) setHp(t, hpAfter);
             floatNum(t, `+${ev.amount}`, 'heal');
             return;
         }
 
-        if (ev.type === 'ARTIFACT_SKILL' && hpAfter === hpBefore) {
+        if (supportSkill && hpAfter === hpBefore) {
             if (ev.skillName) floatNum(t, ev.skillName, 'info');
             else if (ev.appliedStatus) floatNum(t, ev.appliedStatus, 'info');
             return;
