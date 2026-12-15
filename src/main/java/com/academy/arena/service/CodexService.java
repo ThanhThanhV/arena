@@ -61,6 +61,7 @@ public class CodexService {
         return false;
     }
 
+    @Transactional
     public List<HeroCodexEntryDto> buildCodexList(PlayerProfile profile, List<HeroInstance> ownedHeroes) {
         PlayerProfile lockedProfile = playerRepo.findByIdForUpdate(profile.getId())
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
