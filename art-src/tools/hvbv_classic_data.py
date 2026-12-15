@@ -28,7 +28,7 @@ def split_top(body):
             elif ch == ',' and depth == 0:
                 out.append(cur.strip()); cur = ''; continue
         cur += ch
-        escaped = ch == '\\\\' and not escaped if ch == '\\\\' else False
+        escaped = ch == '\\' and not escaped if ch == '\\' else False
     if cur.strip(): out.append(cur.strip())
     return out
 
