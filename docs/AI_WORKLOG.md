@@ -112,3 +112,8 @@
 ## 2026-12-15 — [claude] v2-classic: Bảo Khí + cường hoá trang bị
 - `screens/heroes.js`: trang Bảo Khí (Panel_treasure), popup chọn dùng chung trang bị / Bảo Khí, nút Cường hoá / Rèn / Thăng sao cho món đang mặc.
 - Kiểm tra trên server local: mặc nhanh Bảo Khí (kích hoạt bộ 2 món), cường hoá vũ khí +0 → +1; không lỗi JS.
+
+## 2026-12-15 — [claude] v2-classic: bản đồ chương (UIMap / UIMapDes)
+- `screens/map.js`: bản đồ chương gốc + danh sách ải + chi tiết ải → khiêu chiến ải bất kỳ đã mở; `hook.js`: nhãn ải mở bản đồ, `challenge(stageNumber)`.
+- Bố cục xuất thêm (local): UIMap, UIMapDes, UIChapterRewardBox.
+- Kiểm tra trên server local: mở bản đồ, chương 1–3 hiện đúng tiến độ, mở chi tiết ải 1-5 BOSS; không lỗi JS.

@@ -12,6 +12,7 @@ import { fmtCompact, refreshState, showToast, state } from '../core/state.js';
 import { openComicConfirmModal } from '../core/confirm.js';
 import { playBattle } from './battle.js';
 import { openLine } from './line.js';
+import { openMap } from './map.js';
 
 const W = 720;
 const H = 1280;
@@ -29,7 +30,7 @@ const CSS = `
 #clHook [data-n="Panel_up"]{animation-duration:40s}
 #clHook.hk-stop [data-n="Panel_down"],#clHook.hk-stop [data-n="Panel_up"]{animation-play-state:paused}
 @keyframes hkScroll{from{translate:0 0}to{translate:-${SCROLL_W}px 0}}
-.hk-stage{position:absolute;left:0;right:0;top:118px;text-align:center;pointer-events:none;z-index:3}
+.hk-stage{position:absolute;left:160px;right:160px;top:118px;text-align:center;pointer-events:none;z-index:3}
 .hk-stage b{display:inline-block;padding:6px 22px;border-radius:18px;background:rgba(10,8,30,.72);border:1px solid #c9a64a;
   font:800 26px 'HVBV-UTM',system-ui,sans-serif;color:#ffe9a6;text-shadow:0 0 3px #000}
 .hk-stage small{display:block;margin-top:6px;font:600 19px system-ui;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
@@ -84,6 +85,11 @@ export async function openHook() {
     label.className = 'hk-stage';
     (ui.el('Panel_root_1') || ui.root).appendChild(label);
     hook.label = label;
+    // chạm nhãn ải → bản đồ chương (UIMap)
+    label.style.pointerEvents = 'auto';
+    label.style.cursor = 'pointer';
+    label.title = 'Mở bản đồ chương';
+    label.onclick = (ev) => { ev.stopPropagation(); openMap({ onFight: (n) => challenge(n) }); };
 
     ui.text('Text_fast', 'Đánh nhanh');
     ui.text('Text_lineup', 'Đội hình');
@@ -135,7 +141,7 @@ function renderControls() {
     if (s) {
         const low = power < s.recommendedPower;
         hook.label.innerHTML = `<b>Chương ${s.chapter} • Ải ${s.stageCode}${s.bossStage ? ' • BOSS' : ''}</b>`
-            + `<small class="${low ? 'low' : ''}">Lực chiến ${fmt(power)} / đề xuất ${fmt(s.recommendedPower)}</small>`;
+            + `<small class="${low ? 'low' : ''}">Lực chiến ${fmt(power)} / đề xuất ${fmt(s.recommendedPower)} • Bản đồ ›</small>`;
     }
     const allClear = s && s.cleared;
     hook.ui.show('Button_challenge', !allClear);
@@ -143,10 +149,10 @@ function renderControls() {
 }
 
 // ------------------------------------------------------------------ khiêu chiến ải
-async function challenge() {
-    const s = nextStage();
+async function challenge(stageNumber = null) {
+    const s = stageNumber ? (state.data?.stages || []).find(x => x.stageNumber === stageNumber) : nextStage();
     if (!s) return;
-    if (s.cleared) { showToast('Đã qua toàn bộ ải đang mở.'); return; }
+    if (!stageNumber && s.cleared) { showToast('Đã qua toàn bộ ải đang mở.'); return; }
     let report;
     try {
         report = await GameApi.battleStage(s.stageNumber);
@@ -168,7 +174,7 @@ async function challenge() {
         onReplay: async () => {
             await refreshState();
             renderControls();
-            challenge();
+            challenge(report.victory ? null : s.stageNumber);
         },
     });
 }

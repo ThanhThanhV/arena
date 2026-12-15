@@ -46,6 +46,8 @@ Cập nhật: 2026-12-15. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
 - Thanh tích luỹ treo máy (thời gian / tối đa); chạm rương → **UIHookReward** (thu nhập/phút, đã tích luỹ, Nhận → `/api/afk/claim`).
 - **Đánh nhanh** → **UIFastFighting** (lượt còn lại, giá kim cương, `/api/afk/quick-battle`).
 
+- **Bản đồ chương (UIMap)**: chạm nhãn ải ở màn treo máy → bản đồ gốc cuộn ngang, 8 vùng chương (vùng chưa mở phủ mây), tên + tiến độ + "Đã qua" từng chương, đầu đội trưởng đánh dấu chương hiện tại; dải ải của chương (ải kế tiếp sáng + "New!"); chạm ải → **UIMapDes** (số quái, lực chiến đề xuất so với đội, thưởng lần đầu) → **Khiêu chiến** đúng ải đó (đánh lại ải đã qua được).
+
 ### Anh Hùng (UIMyHeroBag → UIMyHero)
 
 - Danh sách tướng gốc (đầu tướng `HeroHead`, cấp, sao, hệ, dấu đang ra trận), lọc theo hệ.
@@ -72,6 +74,6 @@ Cập nhật: 2026-12-15. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
 
 1. Trận đánh: đạn bay (`OrbType`/`OrbEffect`), hiệu ứng cảnh (`u_SceneEffectId`), biểu tượng buff/debuff trên đầu tướng (`res/sbuff`), âm thanh.
 2. Chọn phôi thức tỉnh thủ công, popup chi tiết trang bị gốc (UITipsEquip).
-3. Bản đồ chương / danh sách ải, rương chương.
+3. Rương chương (UIChapterRewardBox) — backend chưa có API rương chương.
 4. Triệu hồi, cửa hàng, nhiệm vụ, thư, bạn bè… (các nút còn báo "chưa tái hiện").
 5. Popup chi tiết vật phẩm (UITipsItem).
