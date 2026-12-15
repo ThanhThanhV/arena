@@ -159,3 +159,11 @@
 ## 2026-12-15 — [claude] v2-classic: Đấu trường (UIArena)
 - `screens/arena.js`: UIArena (Khiêu chiến / Xếp hạng / Thưởng ngày), trận dùng battle.js; nút Button_arena ở Thành Chính. Bố cục xuất thêm (local): UIArena, UIArenaMain.
 - Kiểm tra trên server local: mở 3 thẻ, 3 đối thủ, 7 dòng xếp hạng, 7 rương mùa; chưa đánh trận (hết vé); không lỗi JS.
+
+
+## 2026-12-15 — GPT — Classic: tích hợp Bang Hội giai đoạn 1
+- Đọc Lua gốc `UIGuildHome.lua` / `UIGuildHall.lua` để xác nhận điểm vào, các nút và luồng Bang; đối chiếu `GuildApiController`, `GuildService`, `GuildOverviewDto`, `GuildBossBattleReportDto` và `GameApi`.
+- Thêm `screens/guild.js`: dùng nền CSB gốc `UIGuildHome/UIGuildHall`, hiển thị danh sách Bang, tạo/gia nhập/rời Bang, điểm danh, cống hiến vàng/kim cương, nghiên cứu kỹ năng theo vai trò, tiệm Bang và đánh Boss phát lại bằng `playBattle()`.
+- Nối chức năng `UIGuildHome/UIGuildHall` từ `TAB_OpenShow` trong `main.js`; đóng overlay Bang khi chuyển màn.
+- Cập nhật `docs/CLASSIC_PROGRESS.md`. Các popup con vẫn là overlay HTML tạm; chưa thay bằng CSB gốc `UIGuildBuild/UIGuildBoss/UIGuildSkill` và cần tiếp tục khớp từng node/hiệu ứng.
+- Verification: đối chiếu DTO/API và trường `bossDefeated`; chưa chạy Maven/ESLint hoặc browser E2E trong môi trường này. Cần chạy local với `hvbv-pack` đã export và kiểm tra tạo/gia nhập, cống hiến, Boss, thoát/chuyển màn.
