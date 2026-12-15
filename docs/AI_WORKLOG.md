@@ -1,3 +1,11 @@
+## 2026-12-16 — GPT — Classic: tách roster 97 tướng khỏi card template backend
+- Thay card tướng gốc trong `screens/heroes.js`: trước đây mỗi mục roster 97 tướng clone `Panel_heroitem` của roster BE, chỉ thay icon / tên / sao; cách này vẫn phụ thuộc kích thước và cấu trúc UI backend.
+- Tạo card DOM riêng cho roster gốc: khung phẩm chất, portrait theo HeroHead (fallback HeroDraw), biểu tượng hệ, sao, ID và tên; lưới responsive 4 cột (3 cột màn hẹp). Không lấy danh sách tướng, template hoặc chỉ số từ BE.
+- Giữ trang chi tiết Spine / kỹ năng / skin gốc hiện có; không đổi mapping gameplay BE và không đưa tướng BE vào roster gốc.
+- Catalog đã kiểm: 97 tướng; 95 có Spine; Gojo Satoru có ảnh head/draw nhưng thiếu Spine; Boss Guild thiếu Spine và cả head/draw. Hai trường hợp này cần xử lý bằng tài nguyên thay thế/animation riêng, không được báo là đã hoàn thành.
+- Verification: đã đọc generator `hvbv_classic_data.py` và đối chiếu schema catalog. Chưa chạy browser/E2E hoặc xác minh render thực tế trong APK local; cần kiểm tra trên máy có `ACADEMY_CLASSIC_GAME_DIR` trỏ tới APK đã giải nén.
+- Commit code: `9eac0aa6d110469a046feed94f93a18853afadc0`.
+
 ## 2026-12-15 — GPT — Classic: tích hợp Tầm Bảo và Triệu Hồi Hệ
 - Tạo `screens/treasure.js`: vòng quay thường/cao cấp 8 ô, chi phí vé/vàng/kim cương, spin x1/x10, điểm May Mắn, 5 mốc nhận thưởng, làm mới miễn phí/theo phí và lịch sử.
 - Tạo `screens/faction-summon.js`: triệu hồi 5 hệ x1/x10, kết quả tướng, chuyển đổi tướng chưa ra trận (giữ nguyên điều kiện backend), tiệm đổi tướng 5★ bằng Thẻ Anh Hùng.
