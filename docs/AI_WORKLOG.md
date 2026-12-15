@@ -30,3 +30,5 @@
 - CI đầu tiên thất bại do thiếu import HeroInstance/Rarity trong test; đã bổ sung ở commit 9e0ec06f. CI mới đang chạy, chưa kết luận PASS.
 - Commits code: 6818cbc2, abc8cd70, 4bcd0b76, 03aeeece, 16dda51b, b2d2e0f8, 9e0ec06f. Docs: bugs.md 08540f2d.
 - Chưa chạy concurrency load test hoặc kiểm thử trực tiếp trên production database.
+
+- Follow-up test correction: Guest starter profile already owns 4 heroes, so the first version of the test accidentally created 504 and failed its setup assertion. Test now creates only (500 - existingHeroes), reaches exactly 500, then direct grant is rejected. CI PASS at code commit 714c1952, run 49479449095 (test job success).
