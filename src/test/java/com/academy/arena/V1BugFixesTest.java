@@ -31,6 +31,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
@@ -57,6 +58,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class V1BugFixesTest {
 
     @Autowired private MockMvc mockMvc;
+    @Autowired private JdbcTemplate jdbcTemplate;
     @Autowired private ObjectMapper objectMapper;
     @Autowired private PlayerProfileRepository playerRepo;
     @Autowired private UserAccountRepository userAccountRepo;
@@ -214,6 +216,34 @@ class V1BugFixesTest {
         assertEquals(12_000L, balanced.getStarterGold());
         assertEquals(1_500L, balanced.getStarterGems());
         assertEquals(10, balanced.getStarterSummonTickets());
+    }
+
+    @Test
+    void bug12RepeatedBootstrapDoesNotDuplicateStarterBackfill() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        MvcResult first = mockMvc.perform(get("/api/state").session(session))
+                .andExpect(status().isOk())
+                .andReturn();
+        Long playerId = objectMapper.readTree(first.getResponse().getContentAsString())
+                .get("profile").get("id").asLong();
+
+        String[] tables = {"equipment_instances", "artifacts", "inventory_items", "talent_items", "sigils", "relics"};
+        List<Integer> firstCounts = new ArrayList<>();
+        for (String table : tables) {
+            firstCounts.add(jdbcTemplate.queryForObject(
+                    "SELECT COUNT(*) FROM " + table + " WHERE player_id = ?", Integer.class, playerId));
+        }
+
+        mockMvc.perform(get("/api/state").session(session))
+                .andExpect(status().isOk());
+
+        List<Integer> secondCounts = new ArrayList<>();
+        for (String table : tables) {
+            secondCounts.add(jdbcTemplate.queryForObject(
+                    "SELECT COUNT(*) FROM " + table + " WHERE player_id = ?", Integer.class, playerId));
+        }
+        assertEquals(firstCounts, secondCounts,
+                "Repeated bootstrap must not duplicate starter equipment, artifacts, inventory, talents, sigils or relics");
     }
 
     @Test
