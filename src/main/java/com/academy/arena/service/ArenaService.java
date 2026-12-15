@@ -314,7 +314,7 @@ public class ArenaService {
                         arena.getSeasonStart().plusWeeks(1).atStartOfDay()).getSeconds()),
                 seasonChests(arena)
         );
-    
+    }
 
     @Transactional
     public ArenaOverviewDto updateDefense(List<Long> slotHeroIds) {
@@ -354,7 +354,7 @@ public class ArenaService {
         arena.setDefenseSlotHeroIds(String.join(",", normalized));
         arenaRepo.save(arena);
         return getOverview();
-    
+    }
 
     @Transactional
     public ArenaBattleReportDto challengeOpponent(int opponentIndex) {
@@ -457,7 +457,7 @@ public class ArenaService {
                 sim.initialUnits(), sim.events(), rewards
         );
         return new ArenaBattleReportDto(reportWithRewards, oppName, oldRating, newRating, actualDelta, coinsGained);
-    
+    }
 
     @Transactional
     public ShopBuyResultDto claimDailyReward() {
@@ -482,7 +482,7 @@ public class ArenaService {
                         + ": +" + spec.coins() + " Xu Đấu Trường & +" + spec.gems() + " Kim Cương!",
                 "DAILY_RANK_REWARD"
         );
-    
+    }
 
     @Transactional
     public ShopBuyResultDto buyShopOffer(String offerCode) {
@@ -520,7 +520,7 @@ public class ArenaService {
         questService.recordShopBuy(profile.getId());
 
         return new ShopBuyResultDto("Đã đổi thành công: " + offer.name(), offer.code());
-    
+    }
 
     private ArenaProfile getOrCreateArenaProfile(Long playerId) {
         LocalDate today = LocalDate.now();
@@ -658,7 +658,7 @@ public class ArenaService {
         arena.setOpponentShift(arena.getOpponentShift() + 1);
         arenaRepo.save(arena);
         return getOverview();
-    
+    }
 
     /** Mua Vé Khiêu Chiến bằng Kim Cương (nút + cạnh số vé). */
     @Transactional
@@ -678,7 +678,7 @@ public class ArenaService {
         arena.setChallengeTickets(arena.getChallengeTickets() + count);
         arenaRepo.save(arena);
         return getOverview();
-    
+    }
 
     /** Nhận Rương Mùa Đấu khi đủ số trận trong mùa. */
     @Transactional
@@ -703,7 +703,7 @@ public class ArenaService {
         profile.setGems(profile.getGems() + SEASON_GEMS[index]);
         playerRepo.save(profile);
         return getOverview();
-    
+    }
 
     private List<Long> resolveDefenseSlotHeroIds(Long playerId, ArenaProfile arena) {
         Set<Long> ownedIds = heroRepo.findByPlayerIdOrderByIdAsc(playerId).stream()
