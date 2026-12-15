@@ -57,6 +57,15 @@ Cập nhật: 2026-12-15. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
 - **Bày trận (UILine)**: sân 9 ô với Spine tướng, 6 trận hình của backend (nút Trận hình đổi kiểu), danh sách tướng lọc theo hệ, chạm để thêm/rút, **Tự xếp** (tank lên hàng trước), **Lưu** → `PUT /api/formation`. Mở từ Ra Trận (Đội hình) và Anh Hùng (Bày trận); lưu xong đội chạy ở màn treo máy cập nhật ngay.
 - Đã test trên server local thật: qua ải 1-1 nhận thưởng, lên cấp, mặc nhanh 4 trang bị, lĩnh hội thiên phú, mặc ấn ký.
 
+### Tên tướng gốc
+
+- Toàn bộ client classic hiển thị **tên tướng gốc** (TAB_Hero.s_Name qua `heroes.json`) cho tướng được ghép (`core/hero-map.js`: `originalName`, `applyOriginalNames`): danh sách tướng, màn tướng, thức tỉnh, đồ giám, trận đánh (tên trên đầu, MVP), triệu hồi. Backend giữ nguyên tên của mình.
+
+### Triệu hồi (UICall → UIObtain)
+
+- Nút **Triệu Hồi** ở Thành Chính mở UICall gốc: 3 loại Cơ bản / Cao cấp / Tình bạn (SummonBanner backend), lượt miễn phí + đếm ngược, giá vé / kim cương / điểm tình bạn, số đang có, "còn N lần chắc chắn 5 sao", rương điểm triệu hồi.
+- Kết quả UIObtain gốc: thẻ 1 / 10 tướng (ảnh `HeroRewardHead`, khung `CallCard/quality_N`, hệ, sao, tên gốc, Mới / +mảnh), lật lần lượt, "Thêm N lần".
+
 ## Chưa làm / tiếp theo
 
 1. Trận đánh: đạn bay (`OrbType`/`OrbEffect`), hiệu ứng cảnh (`u_SceneEffectId`), biểu tượng buff/debuff trên đầu tướng (`res/sbuff`), âm thanh.

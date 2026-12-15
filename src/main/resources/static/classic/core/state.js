@@ -2,6 +2,7 @@
 // Dữ liệu lấy từ backend Spring (GET /api/state, /api/inventory); không dùng code giao diện cũ.
 
 import { GameApi } from './api.js';
+import { applyOriginalNames, loadOriginalNames } from './hero-map.js';
 
 export const state = {
     data: null,
@@ -74,7 +75,8 @@ export async function withActionLock(fn) {
 }
 
 export async function refreshState() {
-    state.data = await GameApi.getState();
+    await loadOriginalNames();
+    state.data = applyOriginalNames(await GameApi.getState());
     try {
         state.inventoryData = await GameApi.getInventory();
     } catch {

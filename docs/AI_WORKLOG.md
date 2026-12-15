@@ -103,3 +103,8 @@
 - `screens/hook.js`: nạp lại đội chạy sau khi lưu đội hình.
 - `screens/heroes.js`: trang Thức tỉnh (Panel_star_up) với tự chọn phôi.
 - Kiểm tra trên server local: đổi trận hình, lưu đội hình, mở Thức tỉnh (báo thiếu phôi đúng); không lỗi JS.
+
+## 2026-12-15 — [claude] v2-classic: tên tướng gốc + Triệu hồi
+- `core/hero-map.js`: tên gốc từ heroes.json; `core/state.js` đổi tên sau mỗi lần nạp state; `battle.js` đổi tên đơn vị trong báo cáo trận.
+- `screens/summon.js`: UICall + UIObtain (xuất thêm UICall, UICallShowTips, UIObtain vào pack local).
+- Kiểm tra trên server local: tên hiện Shana / Asuka Langley / Kirito / Ayanami Rei; triệu hồi cao cấp miễn phí ra Angewomon; không lỗi JS.

@@ -4,7 +4,7 @@
 /* global spine */
 
 import { mountHvbvScreen } from '../engine/csb-ui.js';
-import { modelFor } from '../core/hero-map.js';
+import { applyOriginalNamesToReport, loadOriginalNames, modelFor } from '../core/hero-map.js';
 import { packIcon } from '../engine/icon-pack.js';
 import { FX_DIR, HERO_SCALE, SpineStage, loadEffects } from '../engine/spine-stage.js';
 
@@ -80,6 +80,8 @@ function animDuration(data, name) {
  * @param {{host: HTMLElement, title?: string, onClose?: Function}} opts
  */
 export async function playBattle(report, opts) {
+    await loadOriginalNames();
+    applyOriginalNamesToReport(report);
     ensureCss();
     const root = document.createElement('div');
     root.className = 'cb-root';

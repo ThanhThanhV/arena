@@ -9,6 +9,7 @@ import { openHvbvSkillShop, renderHvbvBag } from './screens/bag.js';
 import { openHvbvRuneCompose } from './screens/sigil.js';
 import { closeHook, openHook } from './screens/hook.js';
 import { closeHeroBag, openHeroBag } from './screens/heroes.js';
+import { openSummon } from './screens/summon.js';
 
 const msgEl = document.getElementById('clMsg');
 const bagModal = document.getElementById('inventoryModal');
@@ -92,6 +93,7 @@ const ACTIONS = {
     Button_btn_func7: () => openHeroes(),                          // Anh Hùng
     Button_btn_func8: () => openBag(),                             // Túi
     Button_btn_func9: () => openBattle(),                          // Ra Trận
+    Button_call: () => openSummon(),                               // Triệu Hồi
     Button_equip: () => openHvbvRuneCompose(),                      // Đúc (tạm: Hợp Thành Ấn Ký)
 };
 
