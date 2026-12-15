@@ -70,6 +70,13 @@ Cập nhật: 2026-12-15. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
 - Nút **Triệu Hồi** ở Thành Chính mở UICall gốc: 3 loại Cơ bản / Cao cấp / Tình bạn (SummonBanner backend), lượt miễn phí + đếm ngược, giá vé / kim cương / điểm tình bạn, số đang có, "còn N lần chắc chắn 5 sao", rương điểm triệu hồi.
 - Kết quả UIObtain gốc: thẻ 1 / 10 tướng (ảnh `HeroRewardHead`, khung `CallCard/quality_N`, hệ, sao, tên gốc, Mới / +mảnh), lật lần lượt, "Thêm N lần".
 
+### Chức năng cơ bản
+
+- **Nhiệm vụ (UIDaily)**: nút Nhiệm vụ cạnh phải + nhiệm vụ chính ở Thành Chính; 3 thẻ Hằng ngày / Thành tựu / Hằng tuần; tiến độ, phần thưởng, **Nhận** (`/api/quests/claim/{code}`), dấu đã nhận.
+- **Thư (UIMail)**: nút Thư cạnh phải; danh sách thư (đính kèm, người gửi, đã đọc); mở thư → đọc + **Nhận** đính kèm; **Nhận hết**.
+- **Tiệm (UIShop)**: nút Tiệm ở Thành Chính; kệ 3 món/hàng (icon gốc, giá theo vàng/kim cương, giảm giá, đã bán), mua có xác nhận; làm mới miễn phí (tích theo giờ) / bằng kim cương, đếm ngược, số lần đã làm mới.
+- Popup gốc có khung đặt lệch ngoài màn (Panel_aciton) tự trượt vào giữa.
+
 ## Chưa làm / tiếp theo
 
 1. Trận đánh: đạn bay (`OrbType`/`OrbEffect`), hiệu ứng cảnh (`u_SceneEffectId`), biểu tượng buff/debuff trên đầu tướng (`res/sbuff`), âm thanh.

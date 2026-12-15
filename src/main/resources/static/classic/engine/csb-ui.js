@@ -229,7 +229,14 @@ function placeOverlay(ov, stage) {
 
 /** Bố cục gốc để Panel_action* trong suốt rồi chạy hiệu ứng hiện ra (Lua) — ở đây cho hiện dần. */
 function revealActions(root) {
-    root.querySelectorAll('[data-n^="Panel_action"]').forEach(e => {
+    root.querySelectorAll('[data-n^="Panel_action"],[data-n^="Panel_aciton"]').forEach(e => {
+        // khung đặt lệch ngoài màn để trượt vào (vd Panel_aciton x = -180) → đưa về giữa
+        const left = parseFloat(e.style.left || '0');
+        const w = parseFloat(e.style.width || '0');
+        if (w >= 700 && left < -100) {
+            e.style.transition = 'left .2s ease-out';
+            requestAnimationFrame(() => { e.style.left = '0px'; });
+        }
         if (e.style.opacity !== '0') return;
         e.style.transition = 'opacity .18s ease-out';
         requestAnimationFrame(() => { e.style.opacity = '1'; });

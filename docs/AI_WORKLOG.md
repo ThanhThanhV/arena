@@ -122,3 +122,9 @@
 - `screens/itemtips.js`: UITipsItem cho vật phẩm (Dùng → /api/inventory/open, hỏi tướng / bộ trang bị / loại Ấn Ký / bộ Bảo Khí / tướng 5★ khi cần), ghép tướng từ mảnh.
 - `screens/bag.js`: bỏ chuyển lệnh sang giao diện cũ; mảnh tướng dùng ảnh đầu + tên gốc.
 - Kiểm tra trên server local: mở Rương Trang Bị Lam/Tím (rương biến mất khỏi túi), Rương Chọn 25 Mảnh hiện hộp chọn 5 tướng tên gốc (huỷ, chưa dùng); không lỗi JS.
+
+## 2026-12-15 — [claude] v2-classic: Nhiệm vụ, Thư, Tiệm
+- `screens/misc.js`: UIDaily (nhiệm vụ ngày/tuần/thành tựu), UIMail, UIShop; `main.js`: nút Tiệm / Nhiệm vụ ở Thành Chính, nút tròn Nhiệm vụ / Thư cạnh phải.
+- `engine/icon-pack.js`: `emojiIconKey`; `engine/csb-ui.js`: đưa Panel_aciton lệch màn về giữa.
+- Bố cục xuất thêm (local): UIDaily, UIMail, UIShop.
+- Kiểm tra trên server local: nhận 1 nhiệm vụ ngày, mở 3 thư, mở tiệm 6 món; không lỗi JS.

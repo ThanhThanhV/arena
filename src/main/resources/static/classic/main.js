@@ -2,7 +2,7 @@
 // + thông tin người chơi (UIMainHomeTitle). Dữ liệu từ backend Spring; tên/cấp mở nút từ TAB_OpenShow gốc.
 // Chưa tái hiện màn nào thì báo; KHÔNG dùng giao diện cũ.
 
-import { hasHvbvUi, mountHvbvScreen } from './engine/csb-ui.js';
+import { hasHvbvUi, mountHvbvScreen, uiTex } from './engine/csb-ui.js';
 import './engine/icon-pack.js';
 import { fmtCompact, refreshState, showToast, state } from './core/state.js';
 import { openHvbvSkillShop, renderHvbvBag } from './screens/bag.js';
@@ -10,6 +10,7 @@ import { openHvbvRuneCompose } from './screens/sigil.js';
 import { closeHook, openHook } from './screens/hook.js';
 import { closeHeroBag, openHeroBag } from './screens/heroes.js';
 import { openSummon } from './screens/summon.js';
+import { openMail, openShop, openTasks } from './screens/misc.js';
 
 const msgEl = document.getElementById('clMsg');
 const bagModal = document.getElementById('inventoryModal');
@@ -94,6 +95,8 @@ const ACTIONS = {
     Button_btn_func8: () => openBag(),                             // Túi
     Button_btn_func9: () => openBattle(),                          // Ra Trận
     Button_call: () => openSummon(),                               // Triệu Hồi
+    Button_shop: () => openShop(),                                 // Tiệm
+    Button_task: () => openTasks(),                                // Nhiệm vụ
     Button_equip: () => openHvbvRuneCompose(),                      // Đúc (tạm: Hợp Thành Ấn Ký)
 };
 
@@ -133,6 +136,26 @@ function labelAndWire(ui) {
     });
 }
 
+/** Nút tròn cạnh phải dưới thanh tiêu đề (kiểu nút chức năng phụ của UIMainHome gốc). */
+function addSideButton(label, y, fn) {
+    if (!titleUi) return;
+    const b = document.createElement('div');
+    b.className = 'hvu hvu-btn';
+    b.style.cssText = `left:632px;bottom:${y}px;width:76px;height:76px;background:url('${uiTex('icon_uimain_circle_bg.png')}') center/100% 100% no-repeat;`;
+    const t = document.createElement('div');
+    t.className = 'hvu hvu-text';
+    t.style.cssText = 'left:-12px;bottom:-18px;width:100px;height:26px;justify-content:center;font-size:19px;color:#fff;'
+        + 'text-shadow:-1px 0 #3a1d00,1px 0 #3a1d00,0 -1px #3a1d00,0 1px #3a1d00';
+    t.textContent = label;
+    const ic = document.createElement('div');
+    ic.className = 'hvu hvu-text';
+    ic.style.cssText = 'left:0;bottom:8px;width:76px;height:60px;justify-content:center;font:900 30px system-ui;color:#ffe873;text-shadow:0 0 4px #000';
+    ic.textContent = label === 'Thư' ? '✉' : '✔';
+    b.append(ic, t);
+    b.onclick = (ev) => { ev.stopPropagation(); fn(); };
+    titleUi.root.appendChild(b);
+}
+
 // ------------------------------------------------------------------ thông tin người chơi (UIMainHomeTitle)
 function renderTitle() {
     if (!titleUi || !state.data) return;
@@ -169,6 +192,10 @@ function renderTitle() {
     titleUi = await mountHvbvScreen('UIMainHomeTitle', document.getElementById('clTitle'));
     labelAndWire(cityUi);
     labelAndWire(hudUi);
+    // nhiệm vụ chính ở Thành Chính (Button_task) + nút cạnh phải: Nhiệm vụ / Thư (TAB_OpenShow loại 1)
+    if (cityUi && cityUi.el('Button_task')) cityUi.click('Button_task', () => openTasks());
+    addSideButton('Nhiệm vụ', 1040, () => openTasks());
+    addSideButton('Thư', 940, () => openMail());
     renderTitle();
     setActive('Button_btn_func6');
     document.addEventListener('classic:state', renderTitle);

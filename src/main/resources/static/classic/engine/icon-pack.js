@@ -177,3 +177,9 @@ function installPackCss() {
 
 installPackCss();
 installEmojiSwap();
+
+/** Khoá icon gốc cho một emoji tài nguyên (vd '💎' → 'cur:GEMS'), không có thì null. */
+export function emojiIconKey(emoji) {
+    const e = EMOJI_MAP[String(emoji || '').trim()];
+    return e ? e[0] : null;
+}
