@@ -76,6 +76,7 @@ Cập nhật: 2026-12-15. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
 - **Thư (UIMail)**: nút Thư cạnh phải; danh sách thư (đính kèm, người gửi, đã đọc); mở thư → đọc + **Nhận** đính kèm; **Nhận hết**.
 - **Tiệm (UIShop)**: nút Tiệm ở Thành Chính; kệ 3 món/hàng (icon gốc, giá theo vàng/kim cương, giảm giá, đã bán), mua có xác nhận; làm mới miễn phí (tích theo giờ) / bằng kim cương, đếm ngược, số lần đã làm mới.
 - **Phúc lợi (UIWelfareTitleSign)**: nút Phúc lợi cạnh phải; điểm danh tân thủ 7 ngày (ô thưởng icon gốc, ngày nhận được hôm nay nổi bật, dấu đã nhận), VIP / EXP / thưởng treo máy, nhập **Giftcode**.
+- **Đấu trường (UIArena)**: nút Đấu trường ở Thành Chính; thẻ **Khiêu chiến** (hạng, điểm, vé + mua vé, 3 đối thủ với đầu tướng / điểm / lực chiến, khiêu chiến → trận đánh gốc → báo +/− điểm và xu; làm mới; đặt đội phòng thủ = đội hình hiện tại; lịch sử; cửa hàng đấu trường; rương mùa theo số trận + đếm ngược mùa), **Xếp hạng** (top 3 huy hiệu gốc, bản thân tô vàng), **Thưởng ngày** (thưởng theo hạng, Nhận).
 - Popup gốc có khung đặt lệch ngoài màn (Panel_aciton) tự trượt vào giữa.
 
 ## Chưa làm / tiếp theo

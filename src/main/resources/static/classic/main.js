@@ -11,6 +11,7 @@ import { closeHook, openHook } from './screens/hook.js';
 import { closeHeroBag, openHeroBag } from './screens/heroes.js';
 import { openSummon } from './screens/summon.js';
 import { openMail, openShop, openTasks, openWelfare } from './screens/misc.js';
+import { openArena } from './screens/arena.js';
 
 const msgEl = document.getElementById('clMsg');
 const bagModal = document.getElementById('inventoryModal');
@@ -96,6 +97,7 @@ const ACTIONS = {
     Button_btn_func9: () => openBattle(),                          // Ra Trận
     Button_call: () => openSummon(),                               // Triệu Hồi
     Button_shop: () => openShop(),                                 // Tiệm
+    Button_arena: () => openArena(),                               // Đấu trường
     Button_task: () => openTasks(),                                // Nhiệm vụ
     Button_equip: () => openHvbvRuneCompose(),                      // Đúc (tạm: Hợp Thành Ấn Ký)
 };

@@ -137,3 +137,7 @@
 - `academy.dev.player-level` (mặc định `${ACADEMY_DEV_PLAYER_LEVEL:200}` trong application.properties; @Value mặc định 0 nên test không bị ảnh hưởng): PlayerBootstrapService nâng cấp người chơi lên tối thiểu mức này mỗi lần nạp hồ sơ → mở mọi chức năng khoá theo TAB_OpenShow.
 - CampaignService: qua ải lần đầu không còn hạ cấp người chơi (`max(cấp hiện tại, 1 + ải/2)`).
 - Cần khởi động lại server. Đặt `ACADEMY_DEV_PLAYER_LEVEL=0` để tắt.
+
+## 2026-12-15 — [claude] v2-classic: Đấu trường (UIArena)
+- `screens/arena.js`: UIArena (Khiêu chiến / Xếp hạng / Thưởng ngày), trận dùng battle.js; nút Button_arena ở Thành Chính. Bố cục xuất thêm (local): UIArena, UIArenaMain.
+- Kiểm tra trên server local: mở 3 thẻ, 3 đối thủ, 7 dòng xếp hạng, 7 rương mùa; chưa đánh trận (hết vé); không lỗi JS.
