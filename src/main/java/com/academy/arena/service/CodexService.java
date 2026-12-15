@@ -62,8 +62,10 @@ public class CodexService {
     }
 
     public List<HeroCodexEntryDto> buildCodexList(PlayerProfile profile, List<HeroInstance> ownedHeroes) {
-        Set<String> claimedCodes = parseCodeSet(profile.getClaimedCodexCodes());
-        Set<String> unlockedCodes = parseCodeSet(profile.getUnlockedCodexCodes());
+        PlayerProfile lockedProfile = playerRepo.findByIdForUpdate(profile.getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        Set<String> claimedCodes = parseCodeSet(lockedProfile.getClaimedCodexCodes());
+        Set<String> unlockedCodes = parseCodeSet(lockedProfile.getUnlockedCodexCodes());
         boolean changed = unlockedCodes.addAll(claimedCodes);
         for (HeroInstance hero : ownedHeroes) {
             if (unlockedCodes.add(hero.getTemplateCode())) {
@@ -71,8 +73,8 @@ public class CodexService {
             }
         }
         if (changed) {
-            profile.setUnlockedCodexCodes(serializeCodeSet(unlockedCodes));
-            playerRepo.save(profile);
+            lockedProfile.setUnlockedCodexCodes(serializeCodeSet(unlockedCodes));
+            playerRepo.save(lockedProfile);
         }
         Set<String> ownedCodes = unlockedCodes;
 
@@ -130,7 +132,8 @@ public class CodexService {
 
     @Transactional
     public CodexClaimResultDto claimReward(String templateCode) {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         HeroTemplate t = catalog.getHero(templateCode);
 
         boolean hasHero = heroRepo.findByPlayerIdOrderByIdAsc(profile.getId()).stream()
