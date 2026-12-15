@@ -24,7 +24,20 @@
       }
     ],
     "withHead": 96,
-    "withDraw": 96
+    "withDraw": 96,
+    "skinWithSpine": 132,
+    "skillCount": 334,
+    "skillIconsAvailable": 332,
+    "missingSkillData": [
+      {
+        "heroId": 52512,
+        "skillId": 120021
+      },
+      {
+        "heroId": 52512,
+        "skillId": 120031
+      }
+    ]
   },
   "heroes": [
     {
