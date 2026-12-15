@@ -99,7 +99,7 @@ public class BattlePassService {
             p.setPassXp(Math.min(MAX_LEVEL * XP_PER_LEVEL, p.getPassXp() + xp));
             playerRepo.save(p);
         });
-    
+    }
 
     @Transactional
     public void addBattleXp(Long playerId) {
@@ -116,7 +116,7 @@ public class BattlePassService {
             p.setPassXp(Math.min(MAX_LEVEL * XP_PER_LEVEL, p.getPassXp() + add));
             playerRepo.save(p);
         });
-    
+    }
 
     // ------------------------------------------------------------ API
 
@@ -126,7 +126,7 @@ public class BattlePassService {
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         if (ensureSeason(p)) playerRepo.save(p);
         return toDto(p);
-    
+    }
 
     @Transactional
     public PassClaimResultDto claim(int level, boolean premiumTrack) {
@@ -151,7 +151,7 @@ public class BattlePassService {
         if (premiumTrack) p.setPassPremiumClaimed(join(claimed)); else p.setPassFreeClaimed(join(claimed));
         playerRepo.save(p);
         return new PassClaimResultDto("Nhận " + label(r), toDto(p));
-    
+    }
 
     @Transactional
     public PassClaimResultDto claimAll() {
@@ -181,7 +181,7 @@ public class BattlePassService {
         p.setPassPremiumClaimed(join(prem));
         playerRepo.save(p);
         return new PassClaimResultDto("Đã nhận " + got.size() + " phần thưởng Chiến Lệnh", toDto(p));
-    
+    }
 
     @Transactional
     public PassClaimResultDto unlockPremium() {
@@ -195,7 +195,7 @@ public class BattlePassService {
         p.setPassPremium(true);
         playerRepo.save(p);
         return new PassClaimResultDto("Đã mở Chiến Lệnh Cao Cấp!", toDto(p));
-    
+    }
 
     @Transactional
     public PassClaimResultDto buyLevel() {
@@ -210,7 +210,7 @@ public class BattlePassService {
         p.setPassXp(Math.min(MAX_LEVEL * XP_PER_LEVEL, nextLevelXp));
         playerRepo.save(p);
         return new PassClaimResultDto("Lên cấp " + levelOf(p) + " Chiến Lệnh!", toDto(p));
-    
+    }
 
     // ------------------------------------------------------------ nội bộ
 
