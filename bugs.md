@@ -429,7 +429,7 @@ Player row locks serialize requests from one player, but they do not serialize u
 
 **Finding:** `seedNpcGuildsIfEmpty()` used `guildRepo.count()` followed by inserts. The unique Guild name constraint prevented duplicate NPC rows, but concurrent first requests from different players could still make one transaction fail on the duplicate insert.
 
-**Fix:** Added `PlayerProfileRepository.findFirstByOrderByIdAscForUpdate()` and use the lowest-ID profile row as a database-backed mutex before checking/seeding the NPC directory. All GuildService entry points already hold the caller's player lock, so the additional lock serializes initialization across application instances.
+**Fix:** Added `PlayerProfileRepository.findLowestIdForUpdate()` and use the lowest-ID profile row as a database-backed mutex before checking/seeding the NPC directory. All GuildService entry points already hold the caller's player lock, so the additional lock serializes initialization across application instances.
 
 **Status:** Fixed in commits `dad366b5` and `39efd9f0`. CI pending.
 
