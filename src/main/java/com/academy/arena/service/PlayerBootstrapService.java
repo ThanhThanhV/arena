@@ -73,6 +73,12 @@ public class PlayerBootstrapService {
      */
     @Value("${academy.dev.keep-resources:false}")
     private boolean devKeepResources;
+    /**
+     * Cấp người chơi tối thiểu (tạm thời cho giai đoạn tái hiện bản gốc: mở khoá mọi chức năng theo TAB_OpenShow).
+     * 0 = tắt. Đặt qua academy.dev.player-level / ACADEMY_DEV_PLAYER_LEVEL.
+     */
+    @Value("${academy.dev.player-level:0}")
+    private int devPlayerLevel;
     public static final long DEV_REFILL_BELOW = 100_000_000L;
 
     private final PlayerProfileRepository playerRepo;
@@ -378,6 +384,10 @@ public class PlayerBootstrapService {
         boolean dirty = false;
         if (devKeepResources) {
             dirty |= applyDevResourceKit(profile);
+        }
+        if (devPlayerLevel > 0 && profile.getPlayerLevel() < devPlayerLevel) {
+            profile.setPlayerLevel(devPlayerLevel);
+            dirty = true;
         }
         if (equipmentRepo.countByPlayerId(profile.getId()) == 0) {
             createEquipment(profile.getId(), EquipmentSlotType.WEAPON, EquipmentSetType.VALOR, EquipmentGrade.GREEN);

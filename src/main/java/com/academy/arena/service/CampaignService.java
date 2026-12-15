@@ -141,7 +141,7 @@ public class CampaignService {
 
             if (firstClear) {
                 profile.setHighestClearedStage(stageNumber);
-                profile.setPlayerLevel(1 + stageNumber / 2);
+                profile.setPlayerLevel(Math.max(profile.getPlayerLevel(), 1 + stageNumber / 2));
                 rewards = new RewardBundleDto(
                         stage.firstClearGold(),
                         stage.firstClearExp(),

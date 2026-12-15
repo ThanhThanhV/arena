@@ -132,3 +132,8 @@
 ## 2026-12-15 — [claude] v2-classic: Phúc lợi (điểm danh tân thủ + Giftcode)
 - `screens/misc.js`: `openWelfare` dùng UIWelfareTitleSign; nút Phúc lợi cạnh phải. Bố cục xuất thêm (local): UIWelfareTitle, UIWelfareTitleSign.
 - Kiểm tra trên server local: điểm danh ngày 1 (đã nhận 1/7); không lỗi JS.
+
+## 2026-12-15 — [claude] v2-classic: cấp người chơi tạm thời 200
+- `academy.dev.player-level` (mặc định `${ACADEMY_DEV_PLAYER_LEVEL:200}` trong application.properties; @Value mặc định 0 nên test không bị ảnh hưởng): PlayerBootstrapService nâng cấp người chơi lên tối thiểu mức này mỗi lần nạp hồ sơ → mở mọi chức năng khoá theo TAB_OpenShow.
+- CampaignService: qua ải lần đầu không còn hạ cấp người chơi (`max(cấp hiện tại, 1 + ải/2)`).
+- Cần khởi động lại server. Đặt `ACADEMY_DEV_PLAYER_LEVEL=0` để tắt.
