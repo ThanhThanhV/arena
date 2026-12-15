@@ -95,7 +95,8 @@ public class PveModeService {
 
     @Transactional
     public PveOverviewDto getOverview() {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         PveProgress prog = getOrResetProgress(profile.getId());
         List<HeroInstance> allHeroes = heroRepo.findByPlayerIdOrderByIdAsc(profile.getId());
 
@@ -160,11 +161,12 @@ public class PveModeService {
                 dungeons,
                 bossDto
         );
-    }
+    
 
     @Transactional
     public BattleReportDto battleEndlessTower() {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         PveProgress prog = getOrResetProgress(profile.getId());
         int floor = prog.getHighestTowerFloor() + 1;
 
@@ -222,14 +224,15 @@ public class PveModeService {
         questService.recordBattle(profile.getId(), sim.victory(), false, false);
 
         return withRewards(sim, rewards);
-    }
+    
 
     @Transactional
     public BattleReportDto battleFactionTower(Faction faction) {
         if (faction == null || !faction.isCore()) {
             throw new IllegalArgumentException("Hệ không hợp lệ.");
         }
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         PveProgress prog = getOrResetProgress(profile.getId());
         int current = prog.getFactionFloor(faction);
         if (current >= MAX_FACTION_FLOOR) {
@@ -287,14 +290,15 @@ public class PveModeService {
         questService.recordBattle(profile.getId(), sim.victory(), false, false);
 
         return withRewards(sim, rewards);
-    }
+    
 
     @Transactional
     public BattleReportDto battleDailyDungeon(DungeonType type, int tier) {
         if (type == null || tier < 1 || tier > 3) {
             throw new IllegalArgumentException("Loại phó bản hoặc cấp độ (1–3) không hợp lệ.");
         }
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         PveProgress prog = getOrResetProgress(profile.getId());
 
         int used = switch (type) {
@@ -373,11 +377,12 @@ public class PveModeService {
         questService.recordBattle(profile.getId(), sim.victory(), false, false);
 
         return withRewards(sim, rewards);
-    }
+    
 
     @Transactional
     public BossBattleReportDto battleWorldBoss() {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         PveProgress prog = getOrResetProgress(profile.getId());
         if (prog.getBossAttemptsUsed() >= MAX_BOSS_DAILY) {
             throw new IllegalStateException("Bạn đã hết lượt Săn Boss hôm nay (" + MAX_BOSS_DAILY + "/" + MAX_BOSS_DAILY + ").");
@@ -433,14 +438,15 @@ public class PveModeService {
                 prog.getDailyBossDamage(),
                 prog.getBestBossDamage()
         );
-    }
+    
 
     @Transactional
     public BossMilestoneClaimDto claimBossMilestone(int milestoneIndex) {
         if (milestoneIndex < 0 || milestoneIndex >= BOSS_MILESTONES.size()) {
             throw new IllegalArgumentException("Mốc thưởng Boss không hợp lệ.");
         }
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         PveProgress prog = getOrResetProgress(profile.getId());
         BossMilestoneSpec spec = BOSS_MILESTONES.get(milestoneIndex);
 
@@ -468,7 +474,7 @@ public class PveModeService {
         }
 
         return new BossMilestoneClaimDto(milestoneIndex, spec.gold(), spec.gems(), spec.tickets(), chestName);
-    }
+    
 
     private List<CombatUnit> buildTowerEnemies(int floor, Faction onlyFaction) {
         List<HeroTemplate> pool = catalog.getAllHeroes().stream()
