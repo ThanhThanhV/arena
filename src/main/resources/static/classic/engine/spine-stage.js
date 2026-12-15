@@ -110,7 +110,7 @@ export class SpineStage {
         st.setAnimation(0, anim, loop);
         st.addListener({
             event: (_e, ev) => { if (onEvent) onEvent(ev.data.name); },
-            complete: () => { a.done = true; },
+            complete: () => { if (!loop) a.done = true; },
         });
         this.actors.push(a);
         return a;
