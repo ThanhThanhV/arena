@@ -12,7 +12,6 @@ import { findHero, fmtCompact, refreshState, showToast, state, withActionLock } 
 import { openHvbvLearnTalent, openHvbvTalentSkillUp, talentSkillIconUrl, talentQuality } from './talent.js';
 import { openHvbvRuneList, sigilQuality } from './sigil.js';
 import { openHvbvRuneTips } from './bag.js';
-import { openLine } from './line.js';
 
 const ICON = '/classic-game/res/icon/';
 const EQUIP_QUALITY = { GREEN: 1, BLUE: 2, PURPLE: 3, RED: 5, GOLD: 6 };
