@@ -443,7 +443,7 @@ Player row locks serialize requests from one player, but they do not serialize u
 
 **Fix:** Added `GameTime` as the shared calendar source. All 14 affected services now use `GameTime.today()` / `GameTime.nowDateTime()`. The timezone defaults to `Asia/Ho_Chi_Minh` and can be overridden with `ACADEMY_GAME_TIME_ZONE`. Added a deterministic UTC-boundary unit test.
 
-**Status:** Code and regression test committed in `ab390e1c` and `4b565890`. CI pending.
+**Status:** Code and regression test committed in `ab390e1c` and `4b565890`. CI PASS at `5cd3e95f` and later `93ba323b` (GameStateService timezone follow-up).
 
 
 ### BUG-26 — One failed Guest purge could roll back the entire scheduled cleanup batch
@@ -454,7 +454,7 @@ Player row locks serialize requests from one player, but they do not serialize u
 
 **Fix:** Removed the batch-wide transaction. Each candidate is now processed in its own `PROPAGATION_REQUIRES_NEW` transaction. Failures are logged per Guest and the scheduler continues with the remaining candidates; the failed Guest can be retried on the next run.
 
-**Status:** Fixed in commits `76e2c4af` and `be512c9e`. CI pending.
+**Status:** Fixed in commits `76e2c4af` and `be512c9e`. CI PASS at `be512c9e`.
 
 
 ### BUG-27 — Duel Disk first-time initialization depended on caller-held lock
