@@ -129,7 +129,9 @@ public class ChatService {
             out.add(new ChatMessageDto(m.getId(), m.getSenderId(), m.getSenderName(), m.getSenderLevel(),
                     m.getSenderTitle(), m.getContent(), m.getCreatedAt().toEpochMilli(), m.getSenderId().equals(me.getId())));
         }
-        Collections.reverse(out);
+        if (afterId <= 0) {
+            Collections.reverse(out);
+        }
         return new ChatFeedDto(ch, guild != null, guild == null ? null : guild.getName(), out);
     }
 
