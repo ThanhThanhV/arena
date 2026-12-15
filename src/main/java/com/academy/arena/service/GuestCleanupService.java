@@ -9,6 +9,7 @@ import com.academy.arena.repository.DuelDiskProfileRepository;
 import com.academy.arena.repository.DuelMonsterRepository;
 import com.academy.arena.repository.EquipmentInstanceRepository;
 import com.academy.arena.repository.FormationSlotRepository;
+import com.academy.arena.repository.FriendshipRepository;
 import com.academy.arena.repository.GiftcodeRedemptionRepository;
 import com.academy.arena.repository.GuildMemberRepository;
 import com.academy.arena.repository.GuildRepository;
@@ -53,6 +54,7 @@ public class GuestCleanupService {
     private final PveProgressRepository pveRepo;
     private final ArenaProfileRepository arenaRepo;
     private final GuildMemberRepository guildMemberRepo;
+    private final FriendshipRepository friendshipRepo;
     private final GuildRepository guildRepo;
     private final GuildTechRepository guildTechRepo;
     private final QuestProgressRepository questRepo;
@@ -76,6 +78,7 @@ public class GuestCleanupService {
                                PveProgressRepository pveRepo,
                                ArenaProfileRepository arenaRepo,
                                GuildMemberRepository guildMemberRepo,
+                               FriendshipRepository friendshipRepo,
                                GuildRepository guildRepo,
                                GuildTechRepository guildTechRepo,
                                QuestProgressRepository questRepo,
@@ -98,6 +101,7 @@ public class GuestCleanupService {
         this.pveRepo = pveRepo;
         this.arenaRepo = arenaRepo;
         this.guildMemberRepo = guildMemberRepo;
+        this.friendshipRepo = friendshipRepo;
         this.guildRepo = guildRepo;
         this.guildTechRepo = guildTechRepo;
         this.questRepo = questRepo;
@@ -146,6 +150,9 @@ public class GuestCleanupService {
             }
             guildMemberRepo.deleteByPlayerId(playerId);
         }
+
+        // Xóa quan hệ xã hội ở cả hai chiều để không còn lời mời/quà trỏ tới Guest đã bị xóa.
+        friendshipRepo.deleteByPlayerIdOrFriendId(playerId, playerId);
 
         // Delete hero-referencing child tables first, then heroes and player-scoped state
         formationSlotRepo.deleteByPlayerId(playerId);
