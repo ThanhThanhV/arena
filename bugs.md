@@ -343,6 +343,6 @@ Player row locks serialize requests from one player, but they do not serialize u
 - Add `findByFriendIdAndGiftUnclaimedTrueForUpdate()` and use it in `claimGifts()`.
 - Add `@Version` with default `0` to Friendship as a secondary stale-write guard.
 
-**Status:** Implemented on `v1.0`; CI verification pending for the latest commits.
+**Status:** Implemented on `v1.0`; CI PASS at code commit `6051bdf5` (run `49481885332`), including the existing social send/claim integration flow.
 
 **Remaining:** No concurrent sender/recipient stress test yet. Existing social integration test covers the send/claim functional flow.
