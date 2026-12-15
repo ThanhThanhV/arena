@@ -207,8 +207,13 @@ public class SummonService {
      * @param faction nếu khác null chỉ chọn tướng thuộc hệ này (không có thì nới sang mọi độ hiếm của hệ)
      * @param templateCode nếu khác null tạo đúng tướng này
      */
+    @Transactional
     public SummonPullDto grantHero(PlayerProfile profile, Rarity rarity, com.academy.arena.domain.enums.Faction faction,
                                    String templateCode, Set<String> seenInBatch, ThreadLocalRandom rng) {
+        // Guard this shared grant entry point too: callers must not be able to bypass the 500-slot cap.
+        PlayerProfile lockedProfile = playerRepo.findByIdForUpdate(profile.getId()).orElseThrow();
+        ensureHeroSlots(lockedProfile, 1);
+
         List<HeroTemplate> pool = catalog.getHeroesByRarity(rarity);
         if (templateCode != null) {
             pool = List.of(catalog.getHero(templateCode));
@@ -221,18 +226,18 @@ public class SummonService {
         HeroTemplate chosen = pool.get(rng.nextInt(pool.size()));
 
         boolean isNew = seenInBatch.add(chosen.code())
-                && !heroRepo.existsByPlayerIdAndTemplateCode(profile.getId(), chosen.code());
+                && !heroRepo.existsByPlayerIdAndTemplateCode(lockedProfile.getId(), chosen.code());
 
         // Chuẩn Học Viện Bá Vương: mỗi lần quay luôn nhận 1 bản thể tướng thực sự (dùng làm phôi Thức Tỉnh hoặc tách thành mảnh)
         HeroInstance h = new HeroInstance();
-        h.setPlayerId(profile.getId());
+        h.setPlayerId(lockedProfile.getId());
         h.setTemplateCode(chosen.code());
         h.setLevel(1);
         h.setTier(1);
         h.setStars(chosen.rarity().getBaseStars());
         h.setShards(0);
         heroRepo.save(h);
-        CodexService.appendUnlockedCode(profile, chosen.code());
+        CodexService.appendUnlockedCode(lockedProfile, chosen.code());
 
         return new SummonPullDto(
                 chosen.code(),
