@@ -226,8 +226,11 @@ class V1BugFixesTest {
                 .get("profile").get("id").asLong();
         PlayerProfile profile = playerRepo.findById(playerId).orElseThrow();
 
+        long existingHeroes = heroRepo.countByPlayerId(playerId);
+        int heroesToAdd = (int) (500 - existingHeroes);
+        assertTrue(heroesToAdd >= 0, "Test guest should start below the hero storage cap");
         List<HeroInstance> heroes = new ArrayList<>();
-        for (int i = 0; i < 500; i++) {
+        for (int i = 0; i < heroesToAdd; i++) {
             HeroInstance hero = new HeroInstance();
             hero.setPlayerId(playerId);
             hero.setTemplateCode("CAP_TEST_" + i);
