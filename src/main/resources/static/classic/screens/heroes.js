@@ -119,7 +119,7 @@ export async function openHeroBag() {
         const ui = await mountHvbvScreen('UIMyHeroBag', host);
         bag = { host, ui };
         ['Panel_sacristy', 'ListView_page2', 'Image_back5', 'Button_library', 'Button_fashion', 'Button_refer', 'Button_favor', 'Button_diamond_add',
-            'Panel_help', 'Panel_dueldisk_unlock', 'Panel_dueldisk', 'Button_main', 'Button_add', 'Button_left_0', 'Button_right_0',
+            'Panel_help', 'Panel_dueldisk_unlock', 'Panel_dueldisk', 'Button_main', 'Button_add', 'Button_form', 'Button_left_0', 'Button_right_0',
             'Button_item', 'Button_chip', 'Button_help', 'Button_other', 'Button_explain'].forEach(n => ui.hide(n));
         // thẻ trên cùng: chỉ "Anh Hùng"
         const tab = ui.el('Button_equip');
@@ -132,7 +132,6 @@ export async function openHeroBag() {
         bag.filter = 6; // Button_type_6 trong game gốc là Tất cả
         Object.entries(RACE_BTN).forEach(([btn, race]) => ui.click(btn, () => { bag.filter = race; renderBag(); }));
         ui.show('Button_type_7');
-        ui.click('Button_form', () => openLine({ onSaved: () => renderBag() }));
         const list = ui.el('ListView_page1');
         // dùng cả chiều cao màn cho lưới (bỏ trang Thánh Văn bên dưới)
         if (list) {
@@ -224,6 +223,7 @@ function openOriginalHeroDetail(hero) {
     const fallback = document.createElement('img');
     fallback.src = hero.drawAvailable ? heroDrawUrl(hero) : '';
     fallback.alt = hero.name;
+    fallback.onerror = () => { fallback.style.display = 'none'; };
     if (!hero.drawAvailable) fallback.style.display = 'none';
     stageHost.appendChild(fallback);
     const canvas = document.createElement('canvas');
