@@ -259,7 +259,9 @@ function openOriginalHeroDetail(hero) {
         });
         info.appendChild(list);
     };
-
+    info.append(name, meta, role, desc);
+    appendSkillGroup('Kỹ năng gốc', hero.skills);
+    appendSkillGroup('Kỹ năng đặc biệt / viện quân', hero.extraSkills);
 
     let stage = null;
     let closed = false;
