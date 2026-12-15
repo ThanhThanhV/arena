@@ -110,7 +110,7 @@ public class AfkService {
 
         return new AfkClaimResultDto(status.accruedGold(), status.accruedExp(), status.accruedStones(), false,
                 status.accruedNormalTickets(), status.accruedFriendshipPoints(), 0L);
-    
+    }
 
     @Transactional
     public AfkClaimResultDto quickBattle() {
@@ -153,5 +153,5 @@ public class AfkService {
         questService.recordAfkClaim(profile.getId());
 
         return new AfkClaimResultDto(gold, exp, stones, true, tickets, friendship, gemCost);
-    
+    }
 }
