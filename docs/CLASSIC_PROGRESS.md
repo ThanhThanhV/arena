@@ -75,6 +75,7 @@ Cập nhật: 2026-12-15. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
 - **Nhiệm vụ (UIDaily)**: nút Nhiệm vụ cạnh phải + nhiệm vụ chính ở Thành Chính; 3 thẻ Hằng ngày / Thành tựu / Hằng tuần; tiến độ, phần thưởng, **Nhận** (`/api/quests/claim/{code}`), dấu đã nhận.
 - **Thư (UIMail)**: nút Thư cạnh phải; danh sách thư (đính kèm, người gửi, đã đọc); mở thư → đọc + **Nhận** đính kèm; **Nhận hết**.
 - **Tiệm (UIShop)**: nút Tiệm ở Thành Chính; kệ 3 món/hàng (icon gốc, giá theo vàng/kim cương, giảm giá, đã bán), mua có xác nhận; làm mới miễn phí (tích theo giờ) / bằng kim cương, đếm ngược, số lần đã làm mới.
+- **Phúc lợi (UIWelfareTitleSign)**: nút Phúc lợi cạnh phải; điểm danh tân thủ 7 ngày (ô thưởng icon gốc, ngày nhận được hôm nay nổi bật, dấu đã nhận), VIP / EXP / thưởng treo máy, nhập **Giftcode**.
 - Popup gốc có khung đặt lệch ngoài màn (Panel_aciton) tự trượt vào giữa.
 
 ## Chưa làm / tiếp theo

@@ -10,7 +10,7 @@ import { openHvbvRuneCompose } from './screens/sigil.js';
 import { closeHook, openHook } from './screens/hook.js';
 import { closeHeroBag, openHeroBag } from './screens/heroes.js';
 import { openSummon } from './screens/summon.js';
-import { openMail, openShop, openTasks } from './screens/misc.js';
+import { openMail, openShop, openTasks, openWelfare } from './screens/misc.js';
 
 const msgEl = document.getElementById('clMsg');
 const bagModal = document.getElementById('inventoryModal');
@@ -150,7 +150,7 @@ function addSideButton(label, y, fn) {
     const ic = document.createElement('div');
     ic.className = 'hvu hvu-text';
     ic.style.cssText = 'left:0;bottom:8px;width:76px;height:60px;justify-content:center;font:900 30px system-ui;color:#ffe873;text-shadow:0 0 4px #000';
-    ic.textContent = label === 'Thư' ? '✉' : '✔';
+    ic.textContent = { 'Thư': '✉', 'Phúc lợi': '🎁' }[label] || '✔';
     b.append(ic, t);
     b.onclick = (ev) => { ev.stopPropagation(); fn(); };
     titleUi.root.appendChild(b);
@@ -196,6 +196,7 @@ function renderTitle() {
     if (cityUi && cityUi.el('Button_task')) cityUi.click('Button_task', () => openTasks());
     addSideButton('Nhiệm vụ', 1040, () => openTasks());
     addSideButton('Thư', 940, () => openMail());
+    addSideButton('Phúc lợi', 840, () => openWelfare());
     renderTitle();
     setActive('Button_btn_func6');
     document.addEventListener('classic:state', renderTitle);

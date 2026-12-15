@@ -1,6 +1,6 @@
 // Classic — chức năng cơ bản: Nhiệm vụ (UIDaily: hằng ngày / thành tựu / hằng tuần), Thư (UIMail), Tiệm (UIShop).
 
-import { itemCell, mountItem, openHvbvScreen } from '../engine/csb-ui.js';
+import { itemCell, mountItem, openHvbvScreen, uiTex } from '../engine/csb-ui.js';
 import { emojiIconKey, packIcon, packItemKey } from '../engine/icon-pack.js';
 import { GameApi } from '../core/api.js';
 import { escapeHtml, fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
@@ -282,3 +282,87 @@ export async function openShop() {
     return ui;
 }
 
+
+// ------------------------------------------------------------------ Phúc lợi: điểm danh tân thủ (UIWelfareTitleSign) + Giftcode
+export async function openWelfare() {
+    const ui = await openHvbvScreen('UIWelfareTitleSign', { touchClose: false });
+    ['Text_residuals', 'Button_tips'].forEach(n => ui.hide(n));
+    const tpl = ui.el('Panel_item_show');
+    // nút quay lại (màn gốc nằm trong UIWelfareTitle) + Giftcode
+    const mkBtn = (tex, x, y, w, h, label, fn) => {
+        const b = document.createElement('div');
+        b.className = 'hvu hvu-btn';
+        b.style.cssText = `left:${x}px;bottom:${y}px;width:${w}px;height:${h}px;background:url('${uiTex(tex)}') center/100% 100% no-repeat`;
+        if (label) {
+            const t = document.createElement('div');
+            t.className = 'hvu hvu-text';
+            t.style.cssText = `left:0;bottom:0;width:${w}px;height:${h}px;justify-content:center;font-size:24px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000`;
+            t.textContent = label;
+            b.appendChild(t);
+        }
+        b.onclick = (ev) => { ev.stopPropagation(); fn(); };
+        ui.root.appendChild(b);
+        return b;
+    };
+    mkBtn('common_60.png', 26, 128, 124, 66, '', () => ui.close());
+    mkBtn('common_9.png', 520, 128, 170, 68, 'Giftcode', () => giftcode());
+    const info = document.createElement('div');
+    info.className = 'hvu';
+    info.style.cssText = 'left:40px;bottom:1062px;width:640px;height:64px;color:#fff;font:800 28px system-ui;text-shadow:0 0 4px #000,0 0 4px #000;pointer-events:none';
+    ui.root.appendChild(info);
+
+    async function load() {
+        const w = await GameApi.getWelfareOverview();
+        info.innerHTML = `Điểm danh tân thủ • đã nhận ${w.loginDaysClaimed}/${(w.newbieDays || []).length} ngày`
+            + `<div style="font:600 20px system-ui;margin-top:4px">VIP ${w.vipLevel} • EXP ${fmt(w.vipExp)}/${fmt(w.nextVipExp)} • treo máy +${Math.round((w.afkBonusPct || 0) * 100)}%</div>`;
+        const list = ui.el('ListView_days');
+        if (!list || !tpl) return;
+        list.style.gap = '14px';
+        list.style.padding = '10px';
+        list.innerHTML = '';
+        (w.newbieDays || []).forEach(d => {
+            const c = tpl.cloneNode(true);
+            c.classList.remove('hvu-hide');
+            const q = (n) => c.querySelector(`[data-n="${n}"]`);
+            const emo = (String(d.rewardSummary || '').match(/\p{Extended_Pictographic}/u) || [])[0];
+            const key = emojiIconKey(emo);
+            const html = (key && packIcon(key, 100)) || `<div style="font-size:60px;line-height:100px;text-align:center">${escapeHtml(emo || '🎁')}</div>`;
+            mountItem(q('Panel_item'), itemCell({ iconHtml: html, quality: d.day >= 7 ? 5 : 4 }));
+            const t6 = q('Text_6'); if (t6) t6.textContent = `Ngày ${d.day}`;
+            const now = q('Image_nowday'); if (now) now.classList.toggle('hvu-hide', !d.claimableNow);
+            const nt = q('Text_nowdays'); if (nt) nt.textContent = `Ngày ${d.day}`;
+            const got = q('Image_gets'); if (got) got.classList.toggle('hvu-hide', !d.claimed);
+            const re = q('Image_reclaim'); if (re) re.classList.add('hvu-hide');
+            c.title = `${d.title}: ${d.rewardSummary}`;
+            c.style.pointerEvents = 'auto';
+            c.style.cursor = d.claimableNow ? 'pointer' : 'default';
+            c.onclick = (ev) => {
+                ev.stopPropagation();
+                if (!d.claimableNow) { showToast(`Ngày ${d.day}: ${d.rewardSummary}${d.claimed ? ' (đã nhận)' : ''}`); return; }
+                withActionLock(async () => {
+                    try {
+                        const r = await GameApi.welfareCheckIn();
+                        showToast(r?.message || `Đã nhận ngày ${d.day}: ${d.rewardSummary}`);
+                        await refreshState();
+                        await load();
+                    } catch (e) { showToast(e.message || 'Không điểm danh được', true); }
+                });
+            };
+            list.appendChild(c);
+        });
+    }
+
+    async function giftcode() {
+        const code = window.prompt('Nhập Giftcode');
+        if (!code) return;
+        try {
+            const r = await GameApi.redeemGiftcode(code.trim());
+            showToast(r?.message || 'Đổi Giftcode thành công');
+            await refreshState();
+            await load();
+        } catch (e) { showToast(e.message || 'Giftcode không hợp lệ', true); }
+    }
+
+    await load();
+    return ui;
+}

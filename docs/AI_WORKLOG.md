@@ -128,3 +128,7 @@
 - `engine/icon-pack.js`: `emojiIconKey`; `engine/csb-ui.js`: đưa Panel_aciton lệch màn về giữa.
 - Bố cục xuất thêm (local): UIDaily, UIMail, UIShop.
 - Kiểm tra trên server local: nhận 1 nhiệm vụ ngày, mở 3 thư, mở tiệm 6 món; không lỗi JS.
+
+## 2026-12-15 — [claude] v2-classic: Phúc lợi (điểm danh tân thủ + Giftcode)
+- `screens/misc.js`: `openWelfare` dùng UIWelfareTitleSign; nút Phúc lợi cạnh phải. Bố cục xuất thêm (local): UIWelfareTitle, UIWelfareTitleSign.
+- Kiểm tra trên server local: điểm danh ngày 1 (đã nhận 1/7); không lỗi JS.
