@@ -201,7 +201,7 @@
 
 
 ## 2026-12-16 — GPT — Classic: dựng lại roster Học Viện từ APK
-- Đối chiếu `TAB_Hero` (97 cấu hình), `TAB_Shero` (139 skin/model entries), `TAB_Skill` và các bảng `datai`. Xác định model Spine theo skill ID đầu tiên trong `u_SkillID`, tránh lỗi ánh xạ bằng `heroId * 10 + 1` (ví dụ Boss Guild và các hero alias).
+- Đối chiếu `TAB_Hero` (97 cấu hình), `TAB_Shero` (139 skin/model entries; 131 model skin đủ Spine), toàn bộ các chunk `TAB_Skill` và các bảng `datai` (334 kỹ năng, 332 icon). Xác định model Spine theo skill ID đầu tiên trong `u_SkillID`, tránh lỗi ánh xạ bằng `heroId * 10 + 1` (ví dụ Boss Guild và các hero alias).
 - Tạo `src/main/resources/static/classic/data/hero-catalog.json` với đủ 97 tướng, tên/mô tả Việt hóa khi có, class/race/star/quality, skill IDs, skill names/descriptions/icons, model ID, trạng thái asset và skin variants.
 - Đổi Học Viện Classic sang catalog APK, không dùng danh sách 19 template BE. Thêm lọc 7 nút theo HeroRace (nút 6 = tất cả), preview Spine idle, kỹ năng gốc và chọn skin Spine trong popup.
 - Audit tài nguyên: 95/97 có Spine; 96/97 có ảnh đầu và ảnh vẽ. Boss Guild thiếu model/ảnh; Gojo Satoru thiếu Spine. 12408 và 2B cùng dùng model 114071 đúng theo TAB_Hero.
