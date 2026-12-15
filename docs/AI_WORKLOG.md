@@ -4,3 +4,9 @@
 - File chạm: `SocialService.java`, `SummonService.java`, `TreasureHuntService.java`, `ShopService.java`, `bugs.md`.
 - CI: social commits `84196fb7` và `b225fb08` PASS; CI các commit kinh tế mới nhất còn in progress tại thời điểm ghi log. Chưa chạy browser E2E hoặc concurrency load test.
 
+
+## 2026-12-15 — GPT — Serialize hero progression and inventory mutations
+- BUG-10: mở rộng audit race condition sang vòng đời tướng, đội hình, trang bị, Bảo Khí, Ấn Ký, Thiên Phú, kho vật phẩm và skin. Nhiều mutation trước đó vẫn đọc PlayerProfile không khóa trước khi kiểm tra/cập nhật tài nguyên.
+- Thêm pessimistic write lock qua `PlayerProfileRepository.findByIdForUpdate()` trong các mutation của `HeroService`, `FormationService`, `EquipmentService`, `RelicService`, `SigilService`, `TalentService`, `InventoryService` và `SkinService`. `InventoryService.addItem` cũng khóa profile theo playerId trước khi cập nhật stack để tuần tự hóa cả trường hợp tạo stack đầu tiên.
+- Các commit code: `21b660d4`, `399c2ac4`, `08de7b71`, `b117aa20`, `f97f02ad`, `246a2a63`, `0d4d6f63`, `0b24a6bb`. Cập nhật BUG-10 trong `bugs.md`.
+- Verification: chưa xác nhận CI/test suite cho loạt commit này; chưa chạy concurrency load test hoặc browser E2E. Tiếp tục audit các luồng grant/drop và kiểm tra unique constraint/optimistic locking ở bảng item và shard stash.
