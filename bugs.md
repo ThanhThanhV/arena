@@ -476,3 +476,15 @@ Player row locks serialize requests from one player, but they do not serialize u
 **Fix:** `recordGuildAction()` now grants Battle Pass battle XP only when `isBossBattle` is true; check-in and donation actions do not grant it. Added an integration test asserting Guild Boss event recording adds the expected Battle Pass XP.
 
 **Status:** Fixed in commits `c231e048` and `16959e3c`. CI PASS at `16959e3c` (92 tests, 0 failures, 0 errors).
+
+
+### BUG-29 — BCrypt registration accepted passwords longer than its UTF-8 byte limit
+
+**Area:** Authentication / Registration  
+**Severity:** Medium (passwords containing multibyte characters could be silently truncated by BCrypt at its 72-byte input boundary, so distinct long passwords could authenticate as the same byte prefix).
+
+**Finding:** Registration validated Java character count (6–72) but did not validate UTF-8 byte length. A password with 25 Vietnamese characters such as `ấ` is only 25 Java characters but occupies 75 UTF-8 bytes, exceeding BCrypt's 72-byte input limit.
+
+**Fix:** Registration now checks the UTF-8 byte length and rejects values over 72 bytes before creating/claiming a player profile. Added a regression test for the 25-character / 75-byte case. Login behavior for existing hashes is unchanged.
+
+**Status:** Implemented on `v1.0`; CI verification pending.
