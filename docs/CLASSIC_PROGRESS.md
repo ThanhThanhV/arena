@@ -85,7 +85,7 @@ Cập nhật: 2026-12-15. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
 
 ### A. Màn chưa tái hiện (nút còn báo "chưa tái hiện")
 
-> Đã hoàn thành trong đợt classic ngày 2026-12-15: **Tháp Vô Tận** (`screens/tower.js`) và **Thần Khí** (`screens/magic.js`) và **Mạo Hiểm** (`screens/adventure.js`: Phó Bản Ngày + Săn Boss). Các màn dùng API backend hiện hữu, không tạo endpoint giả; xem ghi chú trong `docs/AI_WORKLOG.md`.
+> Đã hoàn thành trong đợt classic ngày 2026-12-15: **Tháp Vô Tận**, **Thần Khí**, **Mạo Hiểm**, **Tầm Bảo** và **Triệu Hồi Hệ**. Các màn dùng API backend hiện hữu, không tạo endpoint giả; xem ghi chú trong `docs/AI_WORKLOG.md`.
 
 | Chức năng (TAB_OpenShow) | Màn gốc | Backend | Ghi chú |
 |---|---|---|---|
@@ -93,8 +93,8 @@ Cập nhật: 2026-12-15. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
 | Thần Khí | UIMagic | có trong `/api/state`; thao tác `/api/artifacts/{code}/unlock|equip|upgrade` | Classic UI đã tích hợp |
 | Mạo Hiểm | UIAdventure | có (`GET /api/pve/overview`, `POST /api/pve/dungeon/{type}/battle`, `POST /api/pve/boss/battle`, `POST /api/pve/boss/claim/{milestoneIndex}`) | Classic UI đã tích hợp Phó Bản Ngày và Săn Boss |
 | Guild | UIGuildHall | có (`/api/guild`) | |
-| Tầm Bảo | UILucky | có (`/api/treasure`) | |
-| Triệu Hồi Hệ | UIHighCall | có (`/api/faction-summon`) | |
+| Tầm Bảo | UILucky | có (`GET /api/treasure`, spin/refresh/milestone) | Classic UI đã tích hợp vòng quay thường/cao cấp, May Mắn, mốc thưởng, lịch sử |
+| Triệu Hồi Hệ | UIHighCall | có (`GET/POST /api/faction-summon`, transmute, shop) | Classic UI đã tích hợp triệu hồi 5 hệ, chuyển đổi tướng, tiệm hệ |
 | Bạn bè | UIFriend | có (`/api/friends`) | |
 | Xếp hạng | UIRank | một phần (bảng xếp hạng đấu trường) | **[BE]** bảng xếp hạng chung |
 | Cửa Hàng (trung tâm) | UIShopCentre | có (tiệm kỹ năng đã dùng UIShopCentre) | gộp các tiệm |
@@ -136,7 +136,7 @@ Cập nhật: 2026-12-15. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
 ### E. Thứ tự đề xuất
 
 1. Tháp Vô Tận, Thần Khí, Mạo Hiểm (Phó Bản Ngày + Săn Boss) — Classic UI đã tích hợp.
-2. Tầm Bảo, Triệu Hồi Hệ.
+2. Tầm Bảo, Triệu Hồi Hệ — Classic UI đã tích hợp.
 3. Guild, Bạn bè, Xếp hạng.
 4. Thay các phần **[tạm]** ở mục B bằng popup gốc.
 5. Trận đánh: buff/debuff, đạn bay, âm thanh.

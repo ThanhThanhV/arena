@@ -1,3 +1,9 @@
+## 2026-12-15 — GPT — Classic: tích hợp Tầm Bảo và Triệu Hồi Hệ
+- Tạo `screens/treasure.js`: vòng quay thường/cao cấp 8 ô, chi phí vé/vàng/kim cương, spin x1/x10, điểm May Mắn, 5 mốc nhận thưởng, làm mới miễn phí/theo phí và lịch sử.
+- Tạo `screens/faction-summon.js`: triệu hồi 5 hệ x1/x10, kết quả tướng, chuyển đổi tướng chưa ra trận (giữ nguyên điều kiện backend), tiệm đổi tướng 5★ bằng Thẻ Anh Hùng.
+- Nối `UILucky` và `UIHighCall` trong `main.js`; đóng overlay khi chuyển màn. Chỉ gọi các API đã có trong `GameApi`; không sửa backend.
+- Kiểm tra: đối chiếu controller/service/DTO và `Epic13ApiIntegrationTest`; CI cần chạy lại sau commit. Chưa kiểm tra UI trực tiếp trên trình duyệt; hai màn hiện là panel classic tự dựng, chưa khôi phục CSB gốc.
+
 ## 2026-12-15 — GPT — Classic: tích hợp Mạo Hiểm (Phó Bản Ngày + Săn Boss)
 - Tạo `screens/adventure.js`: 4 phó bản × 3 độ khó, lượt dùng trong ngày, lực chiến đề xuất và phần thưởng; Săn Boss có lượt còn lại, sát thương ngày/kỷ lục, thanh tiến độ và nhận mốc thưởng.
 - Tái sử dụng `playBattle()` cho kết quả phó bản/Boss; làm mới state + overview sau trận; claim milestone qua API backend.

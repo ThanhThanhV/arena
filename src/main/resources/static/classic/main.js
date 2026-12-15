@@ -15,6 +15,8 @@ import { openArena } from './screens/arena.js';
 import { closeTower, openTower } from './screens/tower.js';
 import { closeMagic, openMagic } from './screens/magic.js';
 import { closeAdventure, openAdventure } from './screens/adventure.js';
+import { closeTreasure, openTreasure } from './screens/treasure.js';
+import { closeFactionSummon, openFactionSummon } from './screens/faction-summon.js';
 
 const msgEl = document.getElementById('clMsg');
 const bagModal = document.getElementById('inventoryModal');
@@ -57,6 +59,7 @@ async function openBag() {
     closeTower();
     closeMagic();
     closeAdventure();
+    closeTreasure(); closeFactionSummon();
     await refreshState();
     await renderHvbvBag(bagHooks);
     setActive('Button_btn_func8');
@@ -68,7 +71,7 @@ async function openBattle() {
     closeHeroBag();
     closeTower();
     closeMagic();
-    closeAdventure();
+    closeAdventure(); closeTreasure(); closeFactionSummon();
     try {
         await refreshState();
         await openHook();
@@ -84,7 +87,7 @@ async function openHeroes() {
     closeHook();
     closeTower();
     closeMagic();
-    closeAdventure();
+    closeAdventure(); closeTreasure(); closeFactionSummon();
     try {
         await refreshState();
         await openHeroBag();
@@ -96,20 +99,33 @@ async function openHeroes() {
 
 async function openTowerScreen() {
     bagModal.style.display = 'none';
-    closeHook(); closeHeroBag(); closeMagic(); closeAdventure();
+    closeHook(); closeHeroBag(); closeMagic(); closeAdventure(); closeTreasure(); closeFactionSummon();
     try { await refreshState(); await openTower(); }
     catch (e) { showToast('Không mở được Tháp Vô Tận: ' + e.message, true); }
 }
 
 async function openAdventureScreen() {
     bagModal.style.display = 'none';
-    closeHook(); closeHeroBag(); closeTower(); closeMagic();
+    closeHook(); closeHeroBag(); closeTower(); closeMagic(); closeTreasure(); closeFactionSummon();
     try { await refreshState(); await openAdventure(); }
     catch (e) { showToast('Không mở được Mạo Hiểm: ' + e.message, true); }
 }
+async function openTreasureScreen() {
+    bagModal.style.display = 'none';
+    closeHook(); closeHeroBag(); closeTower(); closeMagic(); closeAdventure(); closeFactionSummon();
+    try { await refreshState(); await openTreasure(); }
+    catch (e) { showToast('Không mở được Tầm Bảo: ' + e.message, true); }
+}
+
+async function openFactionSummonScreen() {
+    bagModal.style.display = 'none';
+    closeHook(); closeHeroBag(); closeTower(); closeMagic(); closeAdventure(); closeTreasure();
+    try { await openFactionSummon(); }
+    catch (e) { showToast('Không mở được Triệu Hồi Hệ: ' + e.message, true); }
+}
 async function openMagicScreen() {
     bagModal.style.display = 'none';
-    closeHook(); closeHeroBag(); closeTower(); closeAdventure();
+    closeHook(); closeHeroBag(); closeTower(); closeAdventure(); closeTreasure(); closeFactionSummon();
     try { await refreshState(); await openMagic(); }
     catch (e) { showToast('Không mở được Thần Khí: ' + e.message, true); }
 }
@@ -120,6 +136,7 @@ function closeOverlays() {
     closeTower();
     closeMagic();
     closeAdventure();
+    closeTreasure(); closeFactionSummon();
     setActive('Button_btn_func6');
 }
 
@@ -165,7 +182,7 @@ function labelAndWire(ui) {
         });
         ui.click(btn, () => {
             if (locked) { showToast(`${f.name}: mở ở cấp ${f.openLv}.`, true); return; }
-            const act = ACTIONS[f.btn] || (f.ui === 'UITower' ? openTowerScreen : f.ui === 'UIMagic' ? openMagicScreen : f.ui === 'UIAdventure' ? openAdventureScreen : null);
+            const act = ACTIONS[f.btn] || (f.ui === 'UITower' ? openTowerScreen : f.ui === 'UIMagic' ? openMagicScreen : f.ui === 'UIAdventure' ? openAdventureScreen : f.ui === 'UILucky' ? openTreasureScreen : f.ui === 'UIHighCall' ? openFactionSummonScreen : null);
             if (act) { act(); setActive(f.btn); }
             else showToast(`${f.name} (${f.ui}) chưa được tái hiện.`);
         });
