@@ -170,7 +170,8 @@ public class PlayerExtrasService {
 
     @Transactional
     public OnlineRewardDto heartbeat() {
-        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         rollOnlineDay(p);
         Instant now = Instant.now();
         if (p.getOnlineLastBeat() != null) {
@@ -181,14 +182,15 @@ public class PlayerExtrasService {
         }
         p.setOnlineLastBeat(now);
         return onlineDto(playerRepo.save(p));
-    }
+    
 
     @Transactional
     public OnlineRewardDto claimOnline(int index) {
         if (index < 0 || index >= ONLINE_TIERS.size()) {
             throw new IllegalArgumentException("Mốc thưởng online không hợp lệ.");
         }
-        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         rollOnlineDay(p);
         Set<String> claimed = split(p.getOnlineClaimed());
         OnlineTier tier = ONLINE_TIERS.get(index);
@@ -202,7 +204,7 @@ public class PlayerExtrasService {
         claimed.add(String.valueOf(index));
         p.setOnlineClaimed(String.join(",", claimed));
         return onlineDto(playerRepo.save(p));
-    }
+    
 
     private OnlineRewardDto onlineDto(PlayerProfile p) {
         Set<String> claimed = split(p.getOnlineClaimed());
@@ -228,11 +230,12 @@ public class PlayerExtrasService {
     @Transactional
     public MainQuestDto getMainQuest() {
         return mainDto(bootstrapService.getOrCreateDefaultPlayer());
-    }
+    
 
     @Transactional
     public MainQuestDto claimMainQuest() {
-        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         int idx = p.getMainQuestIndex();
         if (idx >= MAIN_QUESTS.size()) {
             throw new IllegalStateException("Bạn đã hoàn thành toàn bộ Nhiệm vụ chính.");
@@ -244,7 +247,7 @@ public class PlayerExtrasService {
         q.apply().accept(p, this);
         p.setMainQuestIndex(idx + 1);
         return mainDto(playerRepo.save(p));
-    }
+    
 
     private MainQuestDto mainDto(PlayerProfile p) {
         int idx = p.getMainQuestIndex();
@@ -264,17 +267,19 @@ public class PlayerExtrasService {
 
     @Transactional
     public MailboxDto readMail(String id) {
-        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         findMail(id);
         Set<String> read = split(p.getMailRead());
         read.add(id);
         p.setMailRead(String.join(",", read));
         return mailDto(playerRepo.save(p));
-    }
+    
 
     @Transactional
     public MailboxDto claimMail(String id) {
-        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         Mail m = findMail(id);
         Set<String> claimed = split(p.getMailClaimed());
         if (claimed.contains(id)) {
@@ -287,11 +292,12 @@ public class PlayerExtrasService {
         p.setMailClaimed(String.join(",", claimed));
         p.setMailRead(String.join(",", read));
         return mailDto(playerRepo.save(p));
-    }
+    
 
     @Transactional
     public MailboxDto claimAllMail() {
-        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         Set<String> claimed = split(p.getMailClaimed());
         Set<String> read = split(p.getMailRead());
         for (Mail m : MAILS) {
@@ -303,7 +309,7 @@ public class PlayerExtrasService {
         p.setMailClaimed(String.join(",", claimed));
         p.setMailRead(String.join(",", read));
         return mailDto(playerRepo.save(p));
-    }
+    
 
     private static Mail findMail(String id) {
         return MAILS.stream().filter(m -> m.id().equals(id)).findFirst()
@@ -344,7 +350,8 @@ public class PlayerExtrasService {
 
     @Transactional
     public ProfileCardDto setTitle(String code) {
-        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         Title t = TITLES.stream().filter(x -> x.code().equals(code)).findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Tôn hiệu không tồn tại."));
         if (t.metric().applyAsLong(p) < t.need()) {
@@ -352,7 +359,7 @@ public class PlayerExtrasService {
         }
         p.setTitleCode(code);
         return cardDto(playerRepo.save(p));
-    }
+    
 
     private ProfileCardDto cardDto(PlayerProfile p) {
         List<TitleDto> titles = TITLES.stream()
