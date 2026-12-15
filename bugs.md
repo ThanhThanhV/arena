@@ -445,3 +445,14 @@ Player row locks serialize requests from one player, but they do not serialize u
 
 **Status:** Code and regression test committed in `ab390e1c` and `4b565890`. CI pending.
 
+
+### BUG-26 — One failed Guest purge could roll back the entire scheduled cleanup batch
+
+**Area:** Guest lifecycle / scheduled cleanup
+
+**Finding:** `purgeStaleOrphanGuests()` was `@Transactional` and called a private purge helper in the same bean. All stale Guests therefore shared one transaction. A single optimistic-lock, constraint or delete failure could roll back every earlier deletion and prevent later candidates from being processed on that run.
+
+**Fix:** Removed the batch-wide transaction. Each candidate is now processed in its own `PROPAGATION_REQUIRES_NEW` transaction. Failures are logged per Guest and the scheduler continues with the remaining candidates; the failed Guest can be retried on the next run.
+
+**Status:** Fixed in commits `76e2c4af` and `be512c9e`. CI pending.
+
