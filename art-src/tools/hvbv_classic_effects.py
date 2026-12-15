@@ -67,6 +67,7 @@ def entry(pid):
         'st': g('StartEffectType'), 'so': g('StartEffectOffset'), 'start': start,
         'ht': g('HitEffectType'), 'hit': hit[:3] if ok(hit) else None,
         'move': g('WhetherMove'), 'off': g('SkillOffset'), 'sc': g('StartEffectCorrect'), 'sf': g('Start_Flip'), 'dark': g('Dark'), 'big': g('BigMove'),
+        'orb': g('OrbType'), 'orbId': g('OrbEffect'),
         'scene': scene, 'sm': g('SceneEffectWhetherMove'), 'sof': g('SceneEffectIdOffset'), 'srev': g('SceneReversal'),
     }
 
