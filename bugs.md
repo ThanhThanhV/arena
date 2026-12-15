@@ -327,3 +327,22 @@ Player row locks serialize requests from one player, but they do not serialize u
 **Status:** Implemented. Included in CI PASS at commit `1de954a2` (run `49481420922`).
 
 **Remaining:** No concurrent multi-player Guild Boss/join load test yet; expected serialization is enforced by DB row locks.
+
+
+### BUG-14 — Sending and claiming friendship gifts could overwrite the same relation row
+
+**Area:** Social / Friendship gifts  
+**Severity:** Medium (có thể mất quà mới gửi hoặc xảy ra ghi đè trạng thái khi người gửi và người nhận thao tác đồng thời)
+
+**Finding**
+
+`sendGift()` locked the sender's PlayerProfile, while `claimGifts()` locked the recipient's PlayerProfile. Those are different rows, but both mutate the same outgoing `Friendship` row (`giftSentDate`, `giftUnclaimed`). `Friendship` previously had neither a version column nor a pessimistic lock on these paths.
+
+**Fix**
+- Add `FriendshipRepository.findByPlayerIdForUpdate()` and use it in `sendGift()`.
+- Add `findByFriendIdAndGiftUnclaimedTrueForUpdate()` and use it in `claimGifts()`.
+- Add `@Version` with default `0` to Friendship as a secondary stale-write guard.
+
+**Status:** Implemented on `v1.0`; CI verification pending for the latest commits.
+
+**Remaining:** No concurrent sender/recipient stress test yet. Existing social integration test covers the send/claim functional flow.
