@@ -1,5 +1,7 @@
 package com.academy.arena.service;
 
+import com.academy.arena.util.GameTime;
+
 import com.academy.arena.domain.catalog.GameCatalog;
 import com.academy.arena.domain.catalog.HeroTemplate;
 import com.academy.arena.domain.entity.Guild;
@@ -574,7 +576,7 @@ public class GuildService {
     }
 
     private GuildMember getOrCreateMember(Long playerId) {
-        LocalDate today = LocalDate.now();
+        LocalDate today = GameTime.today();
         GuildMember member = memberRepo.findByPlayerId(playerId).orElseGet(() -> {
             GuildMember created = new GuildMember();
             created.setPlayerId(playerId);
