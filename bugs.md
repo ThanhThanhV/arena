@@ -260,6 +260,10 @@ Nhiều mutation service vẫn tải `PlayerProfile` bằng truy vấn thông th
 - `InventoryService` — mở vật phẩm, ghép mảnh; `addItem` cũng khóa profile trước khi cập nhật stack.
 - `SkinService` — mua và mặc skin.
 
-**Status:** Đã cập nhật code trên branch `v1.0`; CI và test suite cho loạt commit này chưa được xác nhận tại thời điểm ghi nhận.
+**Mở rộng Fix:** Đã khóa thêm các đường thưởng/tiến trình có thể cấp tài nguyên hoặc thay đổi trạng thái theo playerId: `CampaignService`, `FactionSummonService`, `QuestService`, `BattlePassService`, `PlayerExtrasService` (online reward, main quest, mailbox), `GuildService`, `AfkService`, `ArenaService`, `ArtifactService`, `BountyService`, `DuelDiskService`, `PveModeService`, `WelfareService` và `CodexService`. Các luồng nhận thưởng, nhận thư, giftcode, điểm danh, PvE, đấu trường, bang hội, nhiệm vụ, Chiến Lệnh và Đồ Giám nay khóa cùng `PlayerProfile` trước khi kiểm tra/cập nhật.
 
-**Remaining:** Rà soát các luồng grant/drop chạy theo playerId không lấy profile từ bootstrap; kiểm tra unique constraint và optimistic locking ở các bảng item/stash; bổ sung test đồng thời cho double-spend, double-consume và giới hạn kho.
+**Kiểm tra tính toàn vẹn dữ liệu:** `InventoryItem` đã có unique `(player_id, item_code)` và `@Version`; `HeroShardStash` có unique `(player_id, template_code)`; `GuildMember`, `QuestProgress`, `ArenaProfile`, `PveProgress`, `WelfareState` có unique theo player và `@Version`. `HeroShardStash`/`DuelDiskProfile` chưa có `@Version`, nên các mutation hiện dựa vào khóa hồ sơ người chơi.
+
+**Status:** Đã cập nhật code trên branch `v1.0`. CI tại HEAD `7c21ee02` PASS (job `test`).
+
+**Remaining:** Chưa chạy concurrency load test hoặc browser E2E. Cần bổ sung test đồng thời cho double-claim, double-consume, daily limits và giới hạn kho; tiếp tục rà các đường mutation trực tiếp ngoài service.
