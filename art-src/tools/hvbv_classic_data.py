@@ -121,7 +121,7 @@ catalog = {'version': 2, 'source': ['TAB_Hero','TAB_Hero(datai)','TAB_Shero','TA
     'heroCount': len(out), 'skinCount': len(skin_catalog),
     'summary': {'withSpine': sum(1 for h in out if h['modelAvailable']),
         'missingSpine': [{'id':h['id'],'name':h['name'],'modelId':h['modelId']} for h in out if not h['modelAvailable']],
-        'withHead': sum(1 for h in out if h['headAvailable']), 'withDraw': sum(1 for h in out if h['drawAvailable'])},
+        'withHead': sum(1 for h in out if h['headAvailable']), 'withDraw': sum(1 for h in out if h['drawAvailable']),\n        'skinWithSpine': sum(1 for s in skin_catalog if s['hasSpine']),\n        'skillCount': sum(len(h['skills']) for h in out),\n        'skillIconsAvailable': sum(1 for h in out for s in h['skills'] if s['iconAvailable']),\n        'missingSkillData': [{'heroId': h['id'], 'skillId': s['id']} for h in out for s in h['skills'] if not s['name']]},
     'heroes': out, 'skins': skin_catalog}
 
 def write_catalog(path):
