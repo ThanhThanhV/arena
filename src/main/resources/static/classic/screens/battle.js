@@ -743,7 +743,11 @@ export async function playBattle(report, opts) {
                 r.text('Text_mvp_fight_num', `${dmg.toLocaleString('vi-VN')} (${Math.round((dmg * 100) / total)}%)`);
                 const art = r.el('Image_hero_mvp');
                 if (art && mvp.model) {
-                    art.style.backgroundImage = `url('/classic-game/res/icon/HeroMvp/heromvp_${mvp.model.replace('sanim_', '')}.png')`;
+                    art.style.backgroundImage = `url('${MVP_DIR}heromvp_${mvp.model.replace('sanim_', '')}.png')`;
+                    // bố cục gốc để ảnh MVP trong suốt rồi chạy hiệu ứng hiện dần
+                    art.style.transition = 'opacity .5s, translate .5s';
+                    art.style.translate = '-40px 0';
+                    requestAnimationFrame(() => { art.style.opacity = '1'; art.style.translate = '0 0'; });
                 }
             }
             const rw = report.rewards || {};

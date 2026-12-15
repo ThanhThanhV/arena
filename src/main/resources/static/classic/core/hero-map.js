@@ -3,7 +3,7 @@
 
 const BY_TEMPLATE = {
     SCI_KAEL: 42510,       // Mikoto — pháo điện từ
-    SCI_AEGIS: 13405,      // Iron Tager — tank máy
+    SCI_AEGIS: 43517,      // Asuka Langley — tank khiên (Iron Tager gốc quá to so với ô đứng)
     SCI_NOVA: 14511,       // Ayanami Rei — hỗ trợ
     MAG_LYRA: 22515,       // Shana — pháp sư lửa
     MAG_ORION: 42509,      // Kurumi — thao túng thời gian
