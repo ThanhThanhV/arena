@@ -53,12 +53,14 @@ Cập nhật: 2026-12-15. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
   - **Dưỡng**: lực chiến, cấp/tối đa, bậc, HP/Công/Thủ/Tốc, 4 kỹ năng (icon gốc), **Lên cấp / Đột phá** (EXP + vàng / đá + vàng).
   - **Trang bị**: 4 ô (kiếm, mũ, áo, giày) + 2 ô **Ấn Ký**; chạm ô → **UIMyHeroEquip** (đang mặc + danh sách, điểm, thuộc tính, Mặc/Tháo); **Mặc nhanh**.
   - **Thiên phú**: 3 ô (khoá theo sao) → Lĩnh hội (**UIMyHeroGift**) / nâng cấp (**UIMyHeroSkillUp**); Tiệm kỹ năng.
+  - **Thức tỉnh**: sao hiện tại → sau, cấp tối đa, cấp kỹ năng, % Công/HP; tự chọn phôi (bản thể, tướng chỉ định hoặc mảnh, phôi cùng hệ hoặc mảnh) như backend; báo thiếu gì; xác nhận → `/api/heroes/{id}/awaken`.
+- **Bày trận (UILine)**: sân 9 ô với Spine tướng, 6 trận hình của backend (nút Trận hình đổi kiểu), danh sách tướng lọc theo hệ, chạm để thêm/rút, **Tự xếp** (tank lên hàng trước), **Lưu** → `PUT /api/formation`. Mở từ Ra Trận (Đội hình) và Anh Hùng (Bày trận); lưu xong đội chạy ở màn treo máy cập nhật ngay.
 - Đã test trên server local thật: qua ải 1-1 nhận thưởng, lên cấp, mặc nhanh 4 trang bị, lĩnh hội thiên phú, mặc ấn ký.
 
 ## Chưa làm / tiếp theo
 
 1. Trận đánh: đạn bay (`OrbType`/`OrbEffect`), hiệu ứng cảnh (`u_SceneEffectId`), biểu tượng buff/debuff trên đầu tướng (`res/sbuff`), âm thanh.
-2. Bày trận gốc (UILine), Thức tỉnh / thăng sao, Bảo Khí, cường hoá trang bị (UITipsEquip).
+2. Bảo Khí, cường hoá trang bị (UITipsEquip), chọn phôi thức tỉnh thủ công.
 3. Bản đồ chương / danh sách ải, rương chương.
 4. Triệu hồi, cửa hàng, nhiệm vụ, thư, bạn bè… (các nút còn báo "chưa tái hiện").
 5. Popup chi tiết vật phẩm (UITipsItem).

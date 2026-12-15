@@ -97,3 +97,9 @@
 - `engine/csb-ui.js`: popup gốc có Panel_action trong suốt → hiện dần.
 - Bố cục xuất thêm (local): UIMyHeroBag, UIMyHeroEquip, UIHookReward, UIFastFighting, UILine, ItemHero, UITipsEquip, UIReward.
 - Kiểm tra: ESLint/esbuild sạch; thao tác thật trên server local của người dùng (qua ải 1-1, lên cấp, mặc trang bị, lĩnh hội thiên phú, mặc ấn ký), không lỗi JS.
+
+## 2026-12-15 — [claude] v2-classic: Bày trận (UILine) + Thức tỉnh
+- `screens/line.js`: UILine — sân Spine 9 ô, trận hình backend, chọn tướng, Tự xếp, Lưu (PUT /api/formation); mở từ Ra Trận và Anh Hùng.
+- `screens/hook.js`: nạp lại đội chạy sau khi lưu đội hình.
+- `screens/heroes.js`: trang Thức tỉnh (Panel_star_up) với tự chọn phôi.
+- Kiểm tra trên server local: đổi trận hình, lưu đội hình, mở Thức tỉnh (báo thiếu phôi đúng); không lỗi JS.

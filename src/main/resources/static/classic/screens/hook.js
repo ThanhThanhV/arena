@@ -11,6 +11,7 @@ import { GameApi } from '../core/api.js';
 import { fmtCompact, refreshState, showToast, state } from '../core/state.js';
 import { openComicConfirmModal } from '../core/confirm.js';
 import { playBattle } from './battle.js';
+import { openLine } from './line.js';
 
 const W = 720;
 const H = 1280;
@@ -87,7 +88,7 @@ export async function openHook() {
     ui.text('Text_fast', 'Đánh nhanh');
     ui.text('Text_lineup', 'Đội hình');
     ui.click('Button_fast', () => openFastFight());
-    ui.click('Button_lineup', () => showToast('Đội hình gốc (UILine) sẽ làm ở bước sau — hiện dùng đội hình đang lưu.'));
+    ui.click('Button_lineup', () => openLine({ onSaved: async () => { await loadTeam(); renderControls(); } }));
     ui.click('Button_challenge', () => challenge());
     // vùng bấm nhận thưởng treo máy (rương + thanh tích luỹ)
     const fb = ui.el('Panel_fight_begin');
@@ -293,6 +294,25 @@ async function buildRun() {
     }
     hook.stage = stage;
     const slotPos = (k) => HOOK_SLOTS[k] || [360, 600];
+    hook.slotPos = slotPos;
+    await loadTeam();
+    // quái: lấy đội địch của trận treo máy để có mẫu
+    let foes = [];
+    try {
+        const idle = await GameApi.getIdleBattle();
+        foes = (idle.initialUnits || []).filter(u => !u.playerSide).map(u => modelFor(u.templateCode, u.role));
+    } catch { /* bỏ qua */ }
+    if (!foes.length) foes = ['sanim_131011'];
+    hook.foes = foes;
+    hook.fxLayer = fxLayer;
+    loop();
+}
+
+/** (Nạp lại) đội hình đang lưu lên sân chạy. */
+async function loadTeam() {
+    const stage = hook.stage;
+    if (!stage) return;
+    (hook.heroes || []).forEach(({ a }) => { a.done = true; });
     const fx = await loadEffects();
     const byId = new Map((state.data?.heroes || []).map(h => [h.id, h]));
     const team = (state.data?.formationSlots || []).filter(s => s.heroInstanceId && byId.get(s.heroInstanceId))
@@ -302,7 +322,7 @@ async function buildRun() {
         const model = modelFor(hero.templateCode, hero.role);
         try {
             const data = await stage.loadData(model);
-            const [x, y] = slotPos(Math.max(0, Math.min(8, cell)) + 1);
+            const [x, y] = hook.slotPos(Math.max(0, Math.min(8, cell)) + 1);
             const a = stage.addActor(data, x, y, false);
             a.st.setAnimation(0, data.findAnimation('move') ? 'move' : 'holdon', true);
             const heroId = Math.floor(Number(model.replace('sanim_', '')) / 10);
@@ -310,17 +330,6 @@ async function buildRun() {
         } catch { /* thiếu mẫu: bỏ qua */ }
     }));
     hook.heroes = heroes;
-    // quái: lấy đội địch của trận treo máy để có mẫu
-    let foes = [];
-    try {
-        const idle = await GameApi.getIdleBattle();
-        foes = (idle.initialUnits || []).filter(u => !u.playerSide).map(u => modelFor(u.templateCode, u.role));
-    } catch { /* bỏ qua */ }
-    if (!foes.length) foes = ['sanim_131011'];
-    hook.foes = foes;
-    hook.slotPos = slotPos;
-    hook.fxLayer = fxLayer;
-    loop();
 }
 
 async function loop() {

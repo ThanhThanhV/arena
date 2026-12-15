@@ -11,6 +11,7 @@ import { findHero, fmtCompact, refreshState, showToast, state, withActionLock } 
 import { openHvbvLearnTalent, openHvbvTalentSkillUp, talentSkillIconUrl, talentQuality } from './talent.js';
 import { openHvbvRuneList, sigilQuality } from './sigil.js';
 import { openHvbvRuneTips } from './bag.js';
+import { openLine } from './line.js';
 
 const ICON = '/classic-game/res/icon/';
 const EQUIP_QUALITY = { GREEN: 1, BLUE: 2, PURPLE: 3, RED: 5, GOLD: 6 };
@@ -89,7 +90,7 @@ export async function openHeroBag() {
         // lọc theo hệ (Button_type_1..6 gốc)
         bag.filter = null;
         Object.entries(RACE_BTN).forEach(([btn, fac]) => ui.click(btn, () => { bag.filter = bag.filter === fac ? null : fac; renderBag(); }));
-        ui.click('Button_form', () => showToast('Bày trận gốc (UILine) sẽ làm ở bước sau.'));
+        ui.click('Button_form', () => openLine({ onSaved: () => renderBag() }));
         const list = ui.el('ListView_page1');
         // dùng cả chiều cao màn cho lưới (bỏ trang Thánh Văn bên dưới)
         if (list) {
@@ -180,7 +181,7 @@ const BOTTOM = {
     culture: ['Panel_money', 'Button_lv_up'],
     equip: ['Button_equip_up'],
     gift: ['Button_previewing', 'Button_skillshop'],
-    star: [],
+    star: ['Panel_star_money', 'Button_star_lv_up'],
     treasure: [],
     next: [],
 };
@@ -199,8 +200,8 @@ function renderDetail() {
     ui.hide('Panel_main_star_high');
     setStars(ui, ui.el('Panel_main_star'), h.stars);
     // trang chưa làm → báo
-    if (['star', 'treasure', 'next'].includes(detail.tab)) {
-        showToast({ star: 'Thức tỉnh / thăng sao', treasure: 'Bảo Khí', next: 'Giải phóng' }[detail.tab] + ' gốc sẽ làm ở bước sau.');
+    if (['treasure', 'next'].includes(detail.tab)) {
+        showToast({ treasure: 'Bảo Khí', next: 'Giải phóng' }[detail.tab] + ' gốc sẽ làm ở bước sau.');
         detail.tab = 'culture';
     }
     TABS.forEach(t => { const b = ui.el(t.btn); if (b) b.classList.toggle('hv-tab-on', t.key === detail.tab); });
@@ -209,6 +210,7 @@ function renderDetail() {
     if (detail.tab === 'culture') renderCulture(ui, h);
     if (detail.tab === 'equip') renderEquip(ui, h);
     if (detail.tab === 'gift') renderGift(ui, h);
+    if (detail.tab === 'star') renderStar(ui, h);
 }
 
 // ------------------------------------------------------------------ Dưỡng
@@ -370,11 +372,7 @@ async function openEquipSelect(h, slot) {
         const r = (n) => row.querySelector(`[data-n="${n}"]`);
         mountItem(r('Panel_equip_item'), equipCell(eq));
         const name = r('Text_equip_name');
-        if (name) {
-            name.textContent = `${eq.slotName} ${eq.gradeName}${eq.enhanceLevel ? ' +' + eq.enhanceLevel : ''}`;
-            name.style.color = eq.gradeColor || '#fff';
-            row.title = `${eq.setName} • ${eq.slotName} [${eq.gradeName}]`;
-        }
+        if (name) { name.textContent = `${eq.setName} • ${eq.slotName} [${eq.gradeName}]${eq.enhanceLevel ? ' +' + eq.enhanceLevel : ''}`; name.style.color = eq.gradeColor || '#fff'; }
         const sc = r('Text_score'); if (sc) sc.textContent = `Điểm: ${fmt(equipScore(eq))}`;
         const al = r('ListView_attrs');
         if (al && attrTpl) {
@@ -479,4 +477,132 @@ function renderGift(ui, h) {
         const { openHvbvSkillShop } = await import('./bag.js');
         openHvbvSkillShop(() => refreshState());
     });
+}
+
+// ------------------------------------------------------------------ Thức Tỉnh (Panel_star_up)
+function starPanels(ui, normal, high, n) {
+    const p = ui.el(normal);
+    const ph = ui.el(high);
+    const over = n > 5;
+    if (p) { p.classList.toggle('hvu-hide', over); setStars(ui, p, n); }
+    if (ph) {
+        ph.classList.toggle('hvu-hide', !over);
+        const t = ph.querySelector('[data-n="Text_star_lv"]');
+        if (t) t.textContent = String(n - 5);
+    }
+}
+
+/** Tự chọn phôi Thức Tỉnh như backend yêu cầu: bản thể chính, tướng chỉ định, phôi cùng hệ (tướng hoặc mảnh). */
+function awakenPick(h) {
+    const aw = h.awakening;
+    const all = state.data?.heroes || [];
+    const free = (x) => x.id !== h.id && !x.deployedInFormation;
+    const asc = (a, b) => (a.stars - b.stars) || (a.level - b.level) || (a.id - b.id);
+    const self = all.filter(x => free(x) && x.templateCode === h.templateCode).sort(asc).slice(0, aw.selfCopiesNeeded).map(x => x.id);
+    const selfHave = Math.min(aw.selfCopiesNeeded, self.length + Math.floor((h.shards || 0) / 50));
+    let partnerHero = null;
+    let partnerOk = !aw.partnerTemplateCode;
+    if (aw.partnerTemplateCode) {
+        partnerHero = all.filter(x => free(x) && x.templateCode === aw.partnerTemplateCode).sort(asc)[0] || null;
+        partnerOk = !!partnerHero || aw.partnerShardsHave >= aw.partnerShardsNeeded;
+    }
+    const reserved = new Set([...self, ...(partnerHero ? [partnerHero.id] : [])]);
+    const fodders = all.filter(x => free(x) && x.faction === h.faction && !reserved.has(x.id)).sort(asc).slice(0, aw.factionFoddersNeeded).map(x => x.id);
+    const shards = [];
+    if (fodders.length < aw.factionFoddersNeeded) {
+        all.filter(x => x.id !== h.id && x.faction === h.faction && !reserved.has(x.id) && !fodders.includes(x.id) && (x.shards || 0) >= (aw.factionShardsPerFodder || 30))
+            .slice(0, aw.factionFoddersNeeded - fodders.length).forEach(x => shards.push(x.id));
+    }
+    return {
+        self, selfHave, partnerHero, partnerOk, fodders, shards,
+        factionHave: fodders.length + shards.length,
+        payload: {
+            selfFodderHeroIds: self,
+            partnerFodderHeroId: partnerHero ? partnerHero.id : null,
+            usePartnerHeroAsFodder: !!partnerHero,
+            factionFodderHeroIds: fodders,
+            factionShardHeroIds: shards,
+        },
+    };
+}
+
+function renderStar(ui, h) {
+    const aw = h.awakening;
+    const p = state.data?.profile || {};
+    ui.text('Text_star_power', fmt(h.stats?.combatPower));
+    ['Panel_expends_high', 'Text_star_go', 'Panel_star_skill', 'Button_star_lv_cost', 'Button_goto_star'].forEach(n => ui.hide(n));
+    if (!aw || !aw.canAwakenFurther) {
+        ui.hide('Button_star_lv_up');
+        ui.hide('Panel_star_money');
+        ui.show('Image_level_over');
+        ui.text('Text_level_over', 'Đã Thức Tỉnh tối đa');
+        starPanels(ui, 'Panel_star_now', 'Panel_star_now_high', h.stars);
+        ['Panel_star_next', 'Panel_star_next_high', 'Image_arrow', 'Panel_expends'].forEach(n => ui.hide(n));
+        return;
+    }
+    ['Image_arrow', 'Panel_expends'].forEach(n => ui.show(n));
+    starPanels(ui, 'Panel_star_now', 'Panel_star_now_high', aw.currentStars);
+    starPanels(ui, 'Panel_star_next', 'Panel_star_next_high', aw.nextStars);
+    ui.text('Text_level_des', 'Cấp tối đa:'); ui.text('Text_level_now', String(aw.currentMaxLevel)); ui.text('Text_level_next', String(aw.nextMaxLevel));
+    ui.text('Text_skill_des', 'Cấp kỹ năng:'); ui.text('Text_skilllv_now', String(aw.currentSkillLevel)); ui.text('Text_skilllv_next', String(aw.nextSkillLevel));
+    ui.text('Text_skill_att', `Công/HP tăng ${aw.atkBonusPct}%/${aw.hpBonusPct}%`);
+    ui.text('Text_star_res', 'Tướng phôi được hoàn 100% vàng, EXP, đá tiến bậc; trang bị / thiên phú tự tháo về túi.');
+    ui.text('Text_expends_des', 'Tiêu hao');
+    const pick = awakenPick(h);
+    const codex = (code) => (state.data?.codex || []).find(c => c.templateCode === code);
+    const cells = [
+        { head: heroHeadUrl(h), name: aw.selfName, have: pick.selfHave, need: aw.selfCopiesNeeded, stars: h.stars },
+        aw.partnerTemplateCode ? {
+            head: heroHeadUrl({ templateCode: aw.partnerTemplateCode, role: codex(aw.partnerTemplateCode)?.role }),
+            name: aw.partnerName, have: pick.partnerOk ? 1 : 0, need: 1, stars: codex(aw.partnerTemplateCode)?.baseStars || 5,
+        } : null,
+        { race: FACTION_RACE[h.faction], name: `Cùng hệ`, have: pick.factionHave, need: aw.factionFoddersNeeded, stars: 0 },
+    ];
+    for (let k = 1; k <= 3; k++) {
+        const box = [...ui.all(`Panel_usehero_${k}`)].find(e => e.closest('[data-n="Panel_expends"]'));
+        if (!box) continue;
+        const c = cells[k - 1];
+        box.classList.toggle('hvu-hide', !c);
+        if (!c) continue;
+        const q = (n) => box.querySelector(`[data-n="${n}"]`);
+        setBg(q('Image_expends_icon'), c.head || uiTex(c.race || 'common_33.png'));
+        setBg(q('Image_expends_bg'), qualityFrame(c.race ? 0 : 4));
+        const sp = q('Image_expends_special_lv'); if (sp) sp.classList.add('hvu-hide');
+        const num = q('Text_expends_num');
+        if (num) { num.textContent = `${c.have}/${c.need}`; num.style.color = c.have >= c.need ? '#7dff6a' : '#ff6a5a'; }
+        const nm = q('Text_usehero_name'); if (nm) nm.textContent = c.name || '';
+        const st = q('Panel_expends_star'); if (st) { st.classList.toggle('hvu-hide', !c.stars || c.stars > 5); setStars(ui, st, c.stars); }
+        const sh = q('Panel_expends_star_high'); if (sh) sh.classList.add('hvu-hide');
+    }
+    const ic = ui.el('Image_star_itemexp');
+    if (ic) { ic.style.backgroundImage = ''; ic.innerHTML = packIcon('cur:GOLD', 60) || ''; }
+    ui.text('Text_star_itemexp_num', `${fmtCompact(p.gold)}/${fmtCompact(aw.goldCost)}${aw.stoneCost ? ` • đá ${fmtCompact(p.breakthroughStones)}/${fmtCompact(aw.stoneCost)}` : ''}`);
+    ui.hide('Image_level_over');
+    ui.text('Text_star_lv_up', 'Thức tỉnh');
+    ui.click('Button_star_lv_up', () => withActionLock(async () => {
+        const miss = [];
+        if (pick.selfHave < aw.selfCopiesNeeded) miss.push(`bản thể ${aw.selfName} ${pick.selfHave}/${aw.selfCopiesNeeded}`);
+        if (!pick.partnerOk) miss.push(`tướng ${aw.partnerName} (hoặc ${aw.partnerShardsNeeded} mảnh)`);
+        if (pick.factionHave < aw.factionFoddersNeeded) miss.push(`phôi cùng hệ ${pick.factionHave}/${aw.factionFoddersNeeded}`);
+        if ((p.gold || 0) < aw.goldCost) miss.push(`vàng ${fmt(aw.goldCost)}`);
+        if ((p.breakthroughStones || 0) < (aw.stoneCost || 0)) miss.push(`đá tiến bậc ${fmt(aw.stoneCost)}`);
+        if (miss.length) { showToast('Chưa đủ: ' + miss.join(' • '), true); return; }
+        const used = [...pick.self, ...(pick.partnerHero ? [pick.partnerHero.id] : []), ...pick.fodders].map(id => findHero(id)?.name).filter(Boolean);
+        const { openComicConfirmModal } = await import('../core/confirm.js');
+        const ok = await openComicConfirmModal({
+            title: `${h.name}: ${aw.currentStarLabel} ➜ ${aw.nextStarLabel}`,
+            desc: `Cấp tối đa ${aw.currentMaxLevel} ➜ ${aw.nextMaxLevel} • Kỹ năng Lv.${aw.currentSkillLevel} ➜ ${aw.nextSkillLevel}`,
+            sub: used.length ? `Tiêu hao tướng: ${used.join(', ')}` : 'Tiêu hao mảnh tướng',
+            confirmLabel: 'Thức tỉnh',
+            cancelLabel: 'Huỷ',
+        });
+        if (!ok) return;
+        try {
+            await GameApi.awakenHero(h.id, pick.payload);
+            showToast(`Thức tỉnh thành công ${h.name} lên ${aw.nextStarLabel}!`);
+            await refreshState();
+        } catch (e) {
+            showToast(e.message || 'Không thức tỉnh được', true);
+        }
+    }));
 }
