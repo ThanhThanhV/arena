@@ -21,6 +21,7 @@ public class HeroShardStash {
     private Long id;
 
     @Version
+    @Column(nullable = false, columnDefinition = "bigint default 0")
     private Long version;
 
     @Column(name = "player_id", nullable = false)
