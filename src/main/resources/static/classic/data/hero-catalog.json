@@ -1597,31 +1597,31 @@
       "skills": [
         {
           "id": 225161,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Bạch Băng Toái Si",
+          "description": "Gây cho hàng trước và hàng giữa của địch 91% sát thương ma pháp, 40% tỉ lệ kèm 15% giảm tốc, duy trì 2 lượt",
+          "icon": 2251611,
+          "iconAvailable": true
         },
         {
           "id": 225162,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Ác Ma Thuần Túy",
+          "description": "Tấn công tăng 20%, HP tăng 10%",
+          "icon": 2251621,
+          "iconAvailable": true
         },
         {
           "id": 225163,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Đóng băng",
+          "description": "Gây cho 4 mục tiêu ngẫu nhiên 91% sát thương ma pháp, 28% tỉ lệ kèm {Giam cầm}, duy trì 2 lượt",
+          "icon": 2251631,
+          "iconAvailable": true
         },
         {
           "id": 225164,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Nữ Hoàng Băng Giá",
+          "description": "Khiến địch rơi vào hàn băng, giảm 8% tốc độ toàn thể địch, duy trì 2 lượt, không thể thanh tẩy. Tấn công mục tiêu có trạng thái {Giam cầm} thì sát thương tăng 20%",
+          "icon": 2251641,
+          "iconAvailable": true
         }
       ],
       "modelId": "225161",
@@ -2166,31 +2166,31 @@
       "skills": [
         {
           "id": 315101,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Độc Chú",
+          "description": "Teigu Murasame có hiệu quả đặc biệt, gây 181% sát thương vật lý cho đơn vị có tấn công cao nhất, hút 10% tấn công, không thể thanh tẩy. Kéo dài 2 lượt",
+          "icon": 3151011,
+          "iconAvailable": true
         },
         {
           "id": 315102,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Ý Chí Kẻ Ám Sát",
+          "description": "Tấn công tăng 20%, bạo kích tăng 5%, tốc độ tăng 5",
+          "icon": 3151021,
+          "iconAvailable": true
         },
         {
           "id": 315103,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Chôn vùi",
+          "description": "Gây 144% sát thương vật lý cho 1 hàng có số lượng địch nhiều nhất, 60% tỉ lệ kèm {Mất HP}, kéo dài 2 lượt",
+          "icon": 3151031,
+          "iconAvailable": true
         },
         {
           "id": 315104,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Hiện Hóa Sát Ý",
+          "description": "Tăng 10% bạo kích đối với mục tiêu ở trạng thái {Mất HP} hoặc {Nội thương mất HP}, cường hóa kỹ năng {Chôn vùi}, tăng 10% sát thương đối với Hỗ Trợ, có 30% tỉ lệ kèm 2 lượt {Trầm mặc}",
+          "icon": 3151041,
+          "iconAvailable": true
         }
       ],
       "modelId": "315101",
@@ -2507,31 +2507,31 @@
       "skills": [
         {
           "id": 315171,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Trảm Kép Hình Quạt",
+          "description": "Kirito dùng {Dual Blades} đột ngột tấn công với kỹ năng {Trảm Kép Hình Quạt} gây ra 151% ST vật lý lên 2 mục tiêu ngẫu nhiên phe địch (ưu tiên chiến binh), 40% tỷ lệ kèm {Không Ngừng Mất HP}, duy trì 2 lượt, trạng thái này xem như mất HP, không thể thanh tẩy.",
+          "icon": 3151711,
+          "iconAvailable": true
         },
         {
           "id": 315172,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Kẻ Gian Lận",
+          "description": "Kirito hiểu cơ chế game sớm hơn người khác, còn có ưu thế hơn; tấn công tăng 20%, HP tăng 10%, bạo kích tăng 5%",
+          "icon": 3151721,
+          "iconAvailable": true
         },
         {
           "id": 315173,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Star Burst Stream",
+          "description": "Kirito dùng {Dual Blades} đạt kỹ năng kiếm {Star Burst Stream} trước rồi phát động tấn công 2 lần, gây 124% x2 sát thương cho mục tiêu HP thấp nhất phe địch",
+          "icon": 3151731,
+          "iconAvailable": true
         },
         {
           "id": 315174,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Dual Blades",
+          "description": "Tốc độ phản ứng nhanh nhất còn nhận kỹ năng {Dual Blades}, khi dùng đồng thời trang bị {Elucidator} và {Dark Repulsor}; tỷ lệ kích hoạt hiệu quả mất HP tăng 10%, khi sát thương mất HP sinh hiệu lực, kèm sát thương bằng 5% lực công Kirito",
+          "icon": 3151741,
+          "iconAvailable": true
         }
       ],
       "modelId": "315171",
@@ -3298,31 +3298,31 @@
       "skills": [
         {
           "id": 415121,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Mũi Tên Sao Rơi",
+          "description": "Để Ishtar đến gần chiến trường, biến sức mạnh ngôi sao thành mưa tên rơi xuống, gây 89% sát thương vật lý cho toàn bộ phe địch, 30% tỉ lệ tăng 10% chịu sát thương vật lý, kéo dài 2 lượt",
+          "icon": 4151211,
+          "iconAvailable": true
         },
         {
           "id": 415122,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Sắc Đẹp Hiện Rõ",
+          "description": "Sức hấp dẫn đáng sợ của Nữ Thần Sắc Đẹp, tấn công tăng 20%, HP tăng 10%, tốc độ tăng 10",
+          "icon": 4151221,
+          "iconAvailable": true
         },
         {
           "id": 415123,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "An Gal Ta Kigal She",
+          "description": "Gây cho 2 kẻ địch ngẫu nhiên hàng giữa và hàng sau 220% sát thương vật lý, có 50% tỉ lệ hấp thu 1% kháng bạo của mục tiêu (Hấp thu ít nhất 1%) và chuyển hóa thành bạo kích của bản thân (tối đa bị hấp thu 5 lần, không thể thanh tẩy). Khi mục tiêu hoặc bản thân tử vong sẽ hoàn trả hiệu quả hấp thu",
+          "icon": 4151231,
+          "iconAvailable": true
         },
         {
           "id": 415124,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Vương Miện Lấp Lánh",
+          "description": "Bảo thạch trên vương miện dẫn lối cho bạn, ở chiến trường tăng 5% chính xác, tăng 10% bạo thương cho tất cả chiến binh kèm {Vương Miện Lấp Lánh}, phe ta sau mỗi lần bạo kích tăng cho toàn bộ 2% tấn công, có thể cộng dồn (giới hạn 5 tầng), duy trì 1 lượt",
+          "icon": 4151241,
+          "iconAvailable": true
         }
       ],
       "modelId": "415121",
@@ -3376,31 +3376,31 @@
       "skills": [
         {
           "id": 415141,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Sandalphon",
+          "description": "Tohka dùng Sandalphon triệu hồi ngai vàng; gây cho toàn thể địch 68% ST vật lý, kèm cho mọi mục tiêu phe ta {Chúc phúc ngai vàng}, đơn vị mang {Chúc phúc ngai vàng} khi tấn công thêm 5% bạo kích cho Tank hoặc Hỗ Trợ, duy trì 2 lượt, không thể thanh tẩy",
+          "icon": 4151411,
+          "iconAvailable": true
         },
         {
           "id": 415142,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Adonai Melekh",
+          "description": "Tohka có linh trang thần uy-Juban; tấn công tăng 20%, HP tăng 10%, bạo kích tăng 5%, đang chiến đấu tăng cho bản thân 10% kháng khống, giảm 30% khống chế bản thân.",
+          "icon": 4151421,
+          "iconAvailable": true
         },
         {
           "id": 415143,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Halvanhelev",
+          "description": "Tohka dùng Halvanhelev của thiên sứ kiếm - Sandalphon tiến hành trảm kích toàn lực; gây cho hàng có số người nhiều nhất của địch 161% ST vật lý, tăng sát thương 10% cho Tank và Hỗ Trợ",
+          "icon": 4151431,
+          "iconAvailable": true
         },
         {
           "id": 415144,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Kabala-Malkuth",
+          "description": "Tohka có sức mạnh Malkuth; khi tự hành động tốc độ nhanh nhất phe ta, tấn công lần này kèm 15% sát thương và 5% bạo kích, nếu không thì thêm {Giải phóng Thần Lực}, tăng 4% miễn vật lý, 4% miễn ma pháp, 3% miễn giảm sát thương, 5% kháng khống, 5% được trị liệu, 5% chính xác, 5% bạo thương, 5% sát thương vật lý, 15% hút HP, duy trì cả trận chiến, không thể cộng dồn, thanh tẩy, tử vong không kế thừa",
+          "icon": 4151441,
+          "iconAvailable": true
         }
       ],
       "modelId": "415141",
@@ -3454,31 +3454,31 @@
       "skills": [
         {
           "id": 415181,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Tia Chớp Cao Su",
+          "description": "Gây cho 3 mục tiêu ngẫu nhiên của địch 109% sát thương vật lý, 60% kèm thêm {Đồng Hóa Cao Su}, buff sát thương giảm 5%, miễn vật lý giảm 5%, duy trì 2 lượt",
+          "icon": 4151811,
+          "iconAvailable": true
         },
         {
           "id": 415182,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Quả Cao Su",
+          "description": "Tấn công tăng 20%, bạo kích tăng 10%, tốc độ tăng 10",
+          "icon": 4151821,
+          "iconAvailable": true
         },
         {
           "id": 415183,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Thương Viên Thần Cao Su",
+          "description": "Gây cho toàn thể mục tiêu địch 565% sát thương vật lý, phân chia cho tất cả mục tiêu, sát thương phải chịu của mỗi đơn vị cao nhất không vượt quá 4 lần lực công bản thân; nếu mục tiêu mang trạng thái xấu, thì kèm thêm cho mục tiêu sát thương bằng 5% giới hạn HP, không vượt quá 2 lần công bản thân",
+          "icon": 4151831,
+          "iconAvailable": true
         },
         {
           "id": 415184,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Hình thái Quả thức tỉnh Nika",
+          "description": "Khi bị {Vương Miện Lấp Lánh} hoặc {Chúc Phúc Ngai Vàng} kích hoạt, trở thành {Vua Hải Tặc}, sát thương tăng 11%, nếu không chỉ tăng cho bản thân 5% buff sát thương",
+          "icon": 4151841,
+          "iconAvailable": true
         }
       ],
       "modelId": "415181",
@@ -3824,31 +3824,31 @@
       "skills": [
         {
           "id": 425151,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Geass",
+          "description": "Gây cho 3 mục tiêu ngẫu nhiên 105% sát thương ma pháp, 60% kèm {Geass}, khiến sát thương ma pháp phải chịu của mục tiêu tăng 10%, duy trì 2 lượt",
+          "icon": 4251511,
+          "iconAvailable": true
         },
         {
           "id": 425152,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Mệnh Lệnh Tuyệt Đối",
+          "description": "Mọi người đều là con cờ của ta; công tăng 20%, HP tăng 10%, bạo kích tăng 5%",
+          "icon": 4251521,
+          "iconAvailable": true
         },
         {
           "id": 425153,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Pháo Kích Cường Lạp Tử",
+          "description": "Gây cho toàn thể địch 120% ST ma pháp, sau khi thi triển kỹ năng, kèm cho mục tiêu HP thấp nhất phe địch {Mệnh Lệnh Chiến Thuật-ATK}, không thể thanh tẩy, duy trì 2 lượt. Đơn vị mang hiệu quả {Mệnh Lệnh Chiến Thuật-ATK} tăng 10% sát thương phải chịu và trở thành một trong những mục tiêu",
+          "icon": 4251531,
+          "iconAvailable": true
         },
         {
           "id": 425154,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Ném Bom Chiến Thuật",
+          "description": "Bị sát thương 1 lần sẽ không vượt quá 60% giới hạn HP bản thân; khi Lelouch tấn công, nếu HP bị địch tấn công > 60% thì lần tấn công này nhận thêm 8% tăng ST;",
+          "icon": 4251541,
+          "iconAvailable": true
         }
       ],
       "modelId": "425151",
@@ -4028,31 +4028,31 @@
       "skills": [
         {
           "id": 435131,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Excalibur",
+          "description": "对敌方全体单位造成90%的伤害，并有30%的概率附加20%的【破甲】，持续2回合",
+          "icon": 4351311,
+          "iconAvailable": true
         },
         {
           "id": 435132,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Vùng Đất Avalon",
+          "description": "HP tăng 20%, tấn công tăng 10%, kháng bạo tăng 10%",
+          "icon": 4351321,
+          "iconAvailable": true
         },
         {
           "id": 435133,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Invisible Air",
+          "description": "恢复自身生命上限14%的生命，且为自己添加一个恢复2次的【回春】效果。回合开始时，恢复自身生命上限10%的生命",
+          "icon": 4351331,
+          "iconAvailable": true
         },
         {
           "id": 435134,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Thi Triển Ma Lực",
+          "description": "回合开始时，选择我方优先后排生命最低的1个单位，若其生命值低于50%，则为其添加【绝对援护】效果，持续1回合",
+          "icon": 4351341,
+          "iconAvailable": true
         }
       ],
       "modelId": "435131",
@@ -4106,31 +4106,31 @@
       "skills": [
         {
           "id": 435171,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Vách Tim",
+          "description": "Bảo vệ đơn thể có bạo kích cao nhất phe ta, gánh vác 50% sát thương nó phải chịu, kèm lên bản thân và mục tiêu Khiên bằng 12% HP tối đa của bản thân, duy trì 3 lượt",
+          "icon": 4351711,
+          "iconAvailable": true
         },
         {
           "id": 435172,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Người Đủ Tiêu Chuẩn",
+          "description": "Người lái EVA tổ chức WILLE; HP tăng 20%, công tăng 10%, kháng bạo tăng 10%",
+          "icon": 4351721,
+          "iconAvailable": true
         },
         {
           "id": 435173,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Bạo tẩu",
+          "description": "Cường hóa đánh thường gây cho 3 mục tiêu ngẫu nhiên phe địch 60% ST vật lý, 40% kèm {Ấn Ký Sứ Đồ}, kháng bạo giảm 1%, khi bị bạo kích khiến Ấn Ký nổ, gây sát thương thực bằng 2% giới hạn HP của người thi triển, không thể thanh tẩy, tử vong không kết thúc, kế thừa sau khi hồi sinh; nếu mục tiêu mang theo 8 tầng {Ấn Ký Sứ Đồ} sẽ chủ động kích nổ gây ra sát thương",
+          "icon": 4351731,
+          "iconAvailable": true
         },
         {
           "id": 435174,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Sứ Đồ Hóa",
+          "description": "Lúc bắt đầu chiến đấu, kèm lên tất cả đồng đội 200 điểm phòng ST khác thường, duy trì 4 lượt; khi bị tấn công có 40% kèm {Ấn Ký Sứ Đồ} lên kẻ tấn công, kháng bạo giảm 1%, lúc bị bạo kích khiến Ấn Ký nổ, gây ra sát thương thực bằng 2% giới hạn HP của người thi triển, không thể thanh tẩy, tử vong không kết thúc, kế thừa sau khi hồi sinh",
+          "icon": 4351741,
+          "iconAvailable": true
         }
       ],
       "modelId": "435171",
@@ -4534,31 +4534,31 @@
       "skills": [
         {
           "id": 445161,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Shiten Koshun",
+          "description": "Tấn công ngẫu nhiên 3 mục tiêu địch, gây ra sát thương ma pháp bằng 87% lực công, hồi phục HP bằng 60% lực công cho 3 mục tiêu HP thấp nhất phe ta, đồng thời tăng 10% bạo kích cho mục tiêu tấn công cao nhất phe ta, tất cả buff đều duy trì 2 lượt",
+          "icon": 4451611,
+          "iconAvailable": true
         },
         {
           "id": 445162,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Shun Shun Rikka",
+          "description": "HP tăng 20%, tấn công tăng 10%, trị liệu tăng 10%, tốc độ tăng 10",
+          "icon": 4451621,
+          "iconAvailable": true
         },
         {
           "id": 445163,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Soten Kisshun",
+          "description": "Khiến 1 đơn vị đã tử vong phe ta hồi sinh HP bằng 93% lực công, nếu hồi sinh thành công dùng thêm 50% hiệu quả hồi sinh mục tiêu tiếp theo; nếu phe ta không có đơn vị tử vong, hồi phục HP bằng 136% lực công cho 2 đơn vị HP thấp nhất phe ta",
+          "icon": 4451631,
+          "iconAvailable": true
         },
         {
           "id": 445164,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Sức Mạnh Từ Chối",
+          "description": "Mỗi lần bản thân hành động, sẽ chuyển hóa 10% trị liệu của mình thành sát thương ma pháp kèm cho toàn thể, duy trì 1 lượt, không thể cộng dồn",
+          "icon": 4451641,
+          "iconAvailable": true
         }
       ],
       "modelId": "445161",
@@ -5020,31 +5020,31 @@
       "skills": [
         {
           "id": 515151,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Viêm Âu",
+          "description": "Nhảy lên đè đối thủ xuống đất và dùng Quỷ Thiêu truy kích, kỹ năng này bỏ qua khống chế, gây 144% ST vật lý cho 2 mục tiêu địch ngẫu nhiên, gây thêm sát thương bằng 3% giới hạn HP mục tiêu cho Tank, Hỗ Trợ (Không vượt quá 2 lần lực công bản thân)",
+          "icon": 5151511,
+          "iconAvailable": true
         },
         {
           "id": 515152,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Sức Mạnh Thương Viêm",
+          "description": "Lửa sức mạnh của nhà Bát Thần, tấn công tăng 20%, HP tăng 10%, sau khi vào chiến đấu phòng thủ tăng thêm 5%",
+          "icon": 5151521,
+          "iconAvailable": true
         },
         {
           "id": 515153,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Yatagarasu",
+          "description": "Dùng {8 Ly Rượu} đánh úp đối thủ, {Yatagara} tiến đánh bằng vết móng xanh nóng, kỹ năng này bỏ qua khống chế, tăng 10% bạo kích, tạo 150% ST vật lý cho 3 mục tiêu lực công cao nhất của địch",
+          "icon": 5151531,
+          "iconAvailable": true
         },
         {
           "id": 515154,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Banned",
+          "description": "Khi tấn công chính xác, nếu HP bản thân >40%, sát thương lần này tăng 10%, nếu không, 20% sát thương lần này chuyển thành HP bản thân; khi chủ động đánh thường, có 30% thêm thi triển {Banned}, gây thêm 134% sát thương vật lý",
+          "icon": 5151541,
+          "iconAvailable": true
         }
       ],
       "modelId": "515151",
@@ -5098,31 +5098,31 @@
       "skills": [
         {
           "id": 515191,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Lốc Đen",
+          "description": "Gây cho toàn thể phe địch 86% ST vật lý, 50% kèm Thiêu Đốt, ở hình thái Ác Ma kỹ năng đổi thành {Sao Băng Đen} không CD",
+          "icon": 5151911,
+          "iconAvailable": true
         },
         {
           "id": 515192,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Đồng Hóa Ác Ma",
+          "description": "Tấn công tăng 20%, HP tăng 10%, bạo kích tăng 5%; khi tổng HP <80%, tiến vào hình thái Ác Ma, thanh tẩy tất cả hiệu quả debuff, tăng 10% Hút HP, trong thời gian này miễn dịch tất cả khống chế, khi tử vong có thể dùng 15% HP hồi sinh 1 lần; hình thái Ác Ma duy trì 4 lượt, có thể kích hoạt 1 lần, không thể thanh tẩy",
+          "icon": 5151921,
+          "iconAvailable": true
         },
         {
           "id": 515193,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Trảm Ma-Trảm Vô Hạn",
+          "description": "Tập kích mục tiêu có HP thấp nhất phe địch, gây ra 3 lần tổng 310% ST vật lý, mỗi lần sát thương đều có 50% tỉ lệ kèm Thiêu Đốt, kỹ năng ở hình thái Ác Ma đổi thành {Trảm Ma Vô Hạn Trảm-Bến Bờ}",
+          "icon": 5151931,
+          "iconAvailable": true
         },
         {
           "id": 515194,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Phản Ma Pháp",
+          "description": "Lúc tấn công mục tiêu mang Thiêu Đốt, sát thương lần này tăng 3%; không ở hình thái Ác Ma, sau mỗi lần hành động bạo kích sẽ tăng cho bản thân  1% tấn công, tối đa cộng dồn 4 tầng, duy trì 3 lượt, không thể thanh tẩy; ở hình thái Ác Ma, sau mỗi lần hành động bạo kích, tăng cho bản thân 2% S.Thương vật lý, tối đa cộng dồn 3 tầng, duy trì 3 lượt, không thể thanh tẩy",
+          "icon": 5151941,
+          "iconAvailable": true
         }
       ],
       "modelId": "515191",
@@ -5538,31 +5538,31 @@
       "skills": [
         {
           "id": 525131,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Trụ Linh Khí (Trước khi biến hình)",
+          "description": "Gây 105% sát thương ma pháp cho 3 kẻ địch có HP thấp nhất, kèm thêm sát thương thực tối đa 2% HP (không quá x3 lực công), 40% tỉ lệ kèm {Lời nguyền}, kéo dài 2 lượt",
+          "icon": 5251311,
+          "iconAvailable": true
         },
         {
           "id": 525132,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Trung tâm vũ trụ",
+          "description": "Orochi, tấn công tăng 20%, HP tăng 10%, bạo kích tăng 5%, tốc độ tăng 10",
+          "icon": 5251321,
+          "iconAvailable": true
         },
         {
           "id": 525133,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Mặt Trời Chiếu Sáng (Trước khi biến hình)",
+          "description": "Tăng 10% tỉ lệ bạo kích của bản thân, gây 104% sát thương ma pháp cho toàn bộ mục tiêu. Nếu đơn vị mang hiệu quả tiêu cực có thể thanh tẩy, thì 100% kèm thêm 1 tầng {Lời nguyền}, kéo dài 2 lượt",
+          "icon": 5251331,
+          "iconAvailable": true
         },
         {
           "id": 525134,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Chuyển đổi trước và sau biến hình",
+          "description": "Khi bắt đầu lượt, nếu HP bản thân dưới 40% thì vào trạng thái {Orochi sau khi biến hình}, thêm 1 Khiên 80% lực công cho bản thân (Khiên CD 3 lượt), tăng 10% miễn S.Thương, nếu không thì khi vào trạng thái {Orochi trước khi biến hình}, sát thương ma pháp tăng 10%. Đều không thể thanh tẩy",
+          "icon": 5251341,
+          "iconAvailable": true
         }
       ],
       "modelId": "525131",
@@ -5616,31 +5616,31 @@
       "skills": [
         {
           "id": 525171,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Thuật thức Phản Chuyển-Hách",
+          "description": "10 lượt đầu tiên, bản thân không hành động, nhưng khi địch hành động tăng sát thương ma pháp bằng 97% lực công cho địch; sau 10 lượt dùng thêm đánh thường (hệ số sát thương 50%) để tấn công",
+          "icon": 5251711,
+          "iconAvailable": true
         },
         {
           "id": 525172,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Chú thuật Vô Hạ Hạn",
+          "description": "Thuật thức tương truyền của gia tộc Gojo; tấn công tăng 20%, HP tăng 10%, bạo kích tăng 5%",
+          "icon": 5251721,
+          "iconAvailable": true
         },
         {
           "id": 525173,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Lục Nhãn",
+          "description": "Khi bắt đầu chiến đấu, tăng cho bản thân 5 tầng miễn sát thương 3%, duy trì 4 lượt; khi địch tử vong, tăng cho bản thân 6% công, tối đa cộng dồn 3 tầng, tất cả trạng thái buff đều không thể thanh tẩy; khi đơn thể địch hồi sinh, truy sát mục tiêu, gây ra 10% sát thương ma pháp",
+          "icon": 5251731,
+          "iconAvailable": true
         },
         {
           "id": 525174,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Triển khai {Khoảng Trống Vô Tận}",
+          "description": "Cưỡng chế đối tượng nhận tình báo mà không thể phản kháng; bắt đầu chiến đấu, khiến tất cả địch rơi vào trong lĩnh vực, sát thương gây cho địch trong lĩnh vực tăng 15%",
+          "icon": 5251741,
+          "iconAvailable": true
         }
       ],
       "modelId": "525171",
@@ -5809,31 +5809,31 @@
       "skills": [
         {
           "id": 535161,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Sasuke·Amaterasu",
+          "description": "Gây cho đơn thể phía trước 180% sát thương vật lý, kèm lời nguyền, duy trì 2 lượt và có 35% khiến mục tiêu trầm mặc, duy trì 2 lượt",
+          "icon": 5351611,
+          "iconAvailable": true
         },
         {
           "id": 535162,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Sharingan Vạn Hoa vĩnh viễn",
+          "description": "Sharingan tiến hóa thành trạng thái cuối cùng; công tăng 20%, HP tăng 10%, tốc độ tăng 10",
+          "icon": 5351621,
+          "iconAvailable": true
         },
         {
           "id": 535163,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Viêm Độn-Sasuke",
+          "description": "Kỹ năng này bỏ qua khống chế, gây cho toàn thể địch sát thương thực bằng 15% giới hạn HP bản thân, kèm lời nguyền, duy trì 2 lượt (không kích hoạt truy kích, liên kích loại tấn công)",
+          "icon": 5351631,
+          "iconAvailable": true
         },
         {
           "id": 535164,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Uy Trang-Sasuke",
+          "description": "Khi bắt đầu lượt, tăng 10% kháng khống và 10% miễn sát thương cho bản thân và mục tiêu tấn công cao nhất phe ta, không thể thanh tẩy, duy trì 1 lượt",
+          "icon": 5351641,
+          "iconAvailable": true
         }
       ],
       "modelId": "535161",
@@ -6024,31 +6024,31 @@
       "skills": [
         {
           "id": 545141,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Ca Sĩ Cầu Nguyện",
+          "description": "Hồi HP bằng 68% lực công cho toàn bộ phe ta, tăng 15% lực công",
+          "icon": 5451411,
+          "iconAvailable": true
         },
         {
           "id": 545142,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Virus Apocalypse",
+          "description": "HP tăng 20%, tấn công tăng 10%, tốc độ tăng 10",
+          "icon": 5451421,
+          "iconAvailable": true
         },
         {
           "id": 545143,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Thủ Hộ Cuối Cùng",
+          "description": "Kèm 1 Khiên bằng 52% lực công cho toàn bộ phe ta (không thể thanh tẩy), duy trì 2 lượt",
+          "icon": 5451431,
+          "iconAvailable": true
         },
         {
           "id": 545144,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Tinh Hóa Dịch Chuyển",
+          "description": "Khi bắt đầu lượt xóa bỏ cho 3 đồng đội ngẫu nhiên phe ta 1 trạng thái tiêu cực loại phi khống chế ngoại trừ {Lời nguyền}",
+          "icon": 5451441,
+          "iconAvailable": true
         }
       ],
       "modelId": "545141",
@@ -6112,31 +6112,31 @@
       "skills": [
         {
           "id": 545181,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Wicked Weave",
+          "description": "Madama Butterfly gây cho toàn thể địch 81% ST ma phát, 40% kèm 40% trạng thái {Phá Giáp}, duy trì 3 lượt, không thể cộng dồn với phá giáp khác, không thể thanh tẩy",
+          "icon": 5451811,
+          "iconAvailable": true
         },
         {
           "id": 545182,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Witch Walk",
+          "description": "Bí pháp của Ma Nữ Ám Ảnh; HP tăng 20%, công tăng 10%, né tăng 5%",
+          "icon": 5451821,
+          "iconAvailable": true
         },
         {
           "id": 545183,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Fortissimo",
+          "description": "Gemola hồi phục HP bằng 74% công cho hàng sau phe ta, kèm {Witch Blessings}, tăng 5% kháng bạo, 10% bạo kích, duy trì 2 lượt, không thể thanh tẩy",
+          "icon": 5451831,
+          "iconAvailable": true
         },
         {
           "id": 545184,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Witch Time",
+          "description": "Khi bắt đầu chiến đấu, kèm cho bản thân 2 tầng {Tăng Tốc Độ} không thể thanh tẩy, mỗi tầng tăng 5%, mỗi lượt giảm 1 tầng. Khi HP bản thân < 50%, tăng 10% né; hành động xong kèm giảm được trị liệu 30% cho mục tiêu HP thấp nhất phe địch",
+          "icon": 5451841,
+          "iconAvailable": true
         }
       ],
       "modelId": "545181",
@@ -6179,31 +6179,31 @@
       "skills": [
         {
           "id": 615031,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Thánh Xướng-Thánh Vực Lễ Tán",
+          "description": "Gây cho toàn thể địch 83% sát thương vật lý và có 20% duy trì thêm 2 lượt {Ấn Ký Reishi} cho mục tiêu, đơn vị mang trạng thái này giảm 10% tấn công, hơn nữa 5% kháng bạo được hấp thu chuyển hóa thành bạo kích kèm cho người thi triển, không thể thanh tẩy, kết thúc khi tử vong",
+          "icon": 6150311,
+          "iconAvailable": true
         },
         {
           "id": 615032,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Chữ Thánh-A-Toàn Trí Toàn Năng",
+          "description": "Tấn công tăng 20%, HP tăng 10%, tốc độ tăng 5, bạo kích tăng 5%",
+          "icon": 6150321,
+          "iconAvailable": true
         },
         {
           "id": 615033,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Heilig Pfeil Lớn",
+          "description": "Ưu tiên tấn công mục tiêu mang {Ấn Ký Reishi}, gây cho đơn thể phía trước sát thương vật lý bằng 311% lực công, nếu mục tiêu mang {Ấn Ký Reishi} thì sát thương lần này bỏ qua 50% phòng ngự của mục tiêu nếu không thì lấy một nửa hệ số thi triển lại kỹ năng này.",
+          "icon": 6150331,
+          "iconAvailable": true
         },
         {
           "id": 615034,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Khắc Ấn Chữ Thánh-Thánh Biệt",
+          "description": "Khi bắt đầu chiến đấu, Yhwach phân tặng linh hồn mình cho tất cả đồng đội, kèm thêm {Khắc Ấn Chữ Thánh}, tăng 4% miễn sát thương. Đoạt hết sức mạnh Quincy lai cho riêng mình, dựa vào đó lấy lại nhịp tim, ý thức và sức mạnh đã mất; khi thi triển {Heilig Pfeil Lớn} giải trừ {Khắc Ấn Chữ Thánh} của đồng đội và thu lại linh hồn, hấp thu 4% lực công đồng đội x2 kèm cho bản thân. Nếu mục tiêu mang {Khắc Ấn Chữ Thánh} hoặc {Thu Hồi Linh Hồn} tử vong, phát động {Thánh Biệt} tăng 4% sát thương cho bản thân",
+          "icon": 6150341,
+          "iconAvailable": true
         }
       ],
       "modelId": "615031",
@@ -6246,31 +6246,31 @@
       "skills": [
         {
           "id": 625041,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Phi Đao Dừng Thời Gian",
+          "description": "Gây cho 3 mục tiêu ngẫu nhiên 120% sát thương, có 10% tỉ lệ khiêu khích mục tiêu, duy trì 1 lượt",
+          "icon": 6250411,
+          "iconAvailable": true
         },
         {
           "id": 625042,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Quá tuyệt vời",
+          "description": "HP tăng 20%, công tăng 10%, kháng bạo tăng 10%; năng lực sẵn có: đánh thường của DIO là dùng gỗ lớn đánh liên tiếp kẻ địch HP thấp nhất, gây sát thương bằng 100% lực công",
+          "icon": 6250421,
+          "iconAvailable": true
         },
         {
           "id": 625043,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Xe Lu Dừng Thời Gian",
+          "description": "Gây cho toàn thể địch 124% sát thương vật lý, 15% tỉ lệ kèm trạng thái {Dừng thời gian}, duy trì 1 lượt",
+          "icon": 6250431,
+          "iconAvailable": true
         },
         {
           "id": 625044,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Tắt thở",
+          "description": "Khi kỹ năng chính xác mục tiêu, 45% tỉ lệ gây nội thương mất HP, lấy cắp của mục tiêu 5% công, không thể thanh tẩy, duy trì 1 lượt; khi lượt bắt đầu, DIO sẽ đưa huyết dịch bản thân cho toàn thể phe mình, tăng cho nó 10% hút HP, không thể thanh tẩy; sau khi địch hành động, nếu HP < 8% thì phát động truy kích trực tiếp trảm sát mục tiêu (sát thương trảm sát bỏ qua Khiên, phòng ngự, phân tán sát thương, là 8% điểm HP của đơn vị này, không thể vượt quá 10% giới hạn HP bản thân)",
+          "icon": 6250441,
+          "iconAvailable": true
         }
       ],
       "modelId": "625041",
@@ -6313,31 +6313,31 @@
       "skills": [
         {
           "id": 635011,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Tơ Nhện Quấn Quanh",
+          "description": "Hấp thu tốc độ của toàn bộ địch, và đính kèm cho toàn thể phe ta, hiệu quả cụ thể là 30% tốc độ Duel Disk của bản thân, duy trì 2 lượt.",
+          "icon": 6350111,
+          "iconAvailable": true
         },
         {
           "id": 635012,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Ma Vương Thức Tỉnh",
+          "description": "HP tăng 20%, kháng bạo tăng 10%, phòng thủ tăng 5%",
+          "icon": 6350121,
+          "iconAvailable": true
         },
         {
           "id": 635013,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Thần nổi giận",
+          "description": "Gây cho toàn thể địch 105% sát thương vật lý, 30% giảm 10% bạo kích cho mục tiêu, duy trì 2 lượt; nếu HP mục tiêu >50%, thì tấn công lần này bỏ qua 20% thủ của mục tiêu",
+          "icon": 6350131,
+          "iconAvailable": true
         },
         {
           "id": 635014,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Raphael",
+          "description": "Khi viện quân chưa ra trận, hồi phục HP bằng 1% HP tối đa toàn phe ta, kèm 20% lực công bản thân cho chiến binh, pháp sư, 20% thủ cho Tank, Hỗ trợ, duy trì 2 lượt (hồi 2 lượt, thi triển hồi 1, chịu ảnh hưởng của tốc độ bản thân); khi phe bạn ra trận tử vong, lượt viện quân, hồi sinh đơn thể phe ta, hồi phục HP bằng 110% lực công (mỗi trận kích hoạt 1 lần, tối thiểu hồi phục 15% HP mục tiêu); sau khi viện quân ra trận, kèm 10% Miễn giảm S.Thương cho toàn phe ta, duy trì 2 lượt",
+          "icon": 6350141,
+          "iconAvailable": true
         }
       ],
       "modelId": "635011",
@@ -6391,31 +6391,31 @@
       "skills": [
         {
           "id": 645021,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Gudoudama",
+          "description": "Gây cho 3 đơn vị ngẫu nhiên của địch 72% sát thương ma pháp, đồng thời thanh tẩy toàn bộ hiệu quả debuff 3 đơn vị công cao nhất phe ta, kèm {Thiên Ngự Trung}, duy trì 1 lượt, không thể thanh tẩy, và tăng thêm 15% công, duy trì 2 lượt, không thể cộng dồn",
+          "icon": 6450211,
+          "iconAvailable": true
         },
         {
           "id": 645022,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Huyết Kế Võng La-Rinne Sharingan",
+          "description": "Huyết Tục Võng La, có năng lực Rinnegan và Sharingan; công tăng 20%, HP tăng 10%, tốc độ tăng 10",
+          "icon": 6450221,
+          "iconAvailable": true
         },
         {
           "id": 645023,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Vô Hạn Nguyệt Độc-Thần-Thụ Giới Hàng Đản",
+          "description": "Khiến cho 1 đơn vị đã trận vong của phe ta hồi sinh HP bằng 110% lực công; nếu phe ta không có đơn vị tử vong thì hồi phục HP bằng 185% lực công cho đơn thể có HP thấp nhất phe ta",
+          "icon": 6450231,
+          "iconAvailable": true
         },
         {
           "id": 645024,
-          "name": null,
-          "description": null,
-          "icon": null,
-          "iconAvailable": false
+          "name": "Thập Vĩ-Cây Thần",
+          "description": "5% sát thương chủ động gây ra của phe ta là HP hồi phục toàn đội",
+          "icon": 6450241,
+          "iconAvailable": true
         }
       ],
       "modelId": "645021",
