@@ -177,3 +177,5 @@
 - Chưa chạy browser E2E hoặc kiểm thử trực tiếp trong game; cần kiểm tra thực tế cả Thần Khí hồi máu/tạo khiên và Duel Disk (Winged Kuriboh, Stardust Dragon).
 
 - Rà sâu hơn phần kết quả chiến đấu: renderer giờ lấy chênh lệch HP/khiên thực tế để hiển thị damage, heal và shield; sửa thêm lỗi MVP cộng cả DoT tự gây/buff đồng minh vào sát thương cá nhân. Duel Disk hồi máu/tạo khiên và passive shield cũng không còn hiện nhầm thành damage.
+
+- Backend gameplay fix: `CombatEngineService.isPlayerDamageAgainstEnemy()` now counts player Duel Disk attack events (actor tag `DUEL:...`) against enemy targets. This corrects World Boss daily damage totals and milestone progression. Added a JUnit regression test verifying enemy damage is counted while an allied Duel Disk heal is not.
