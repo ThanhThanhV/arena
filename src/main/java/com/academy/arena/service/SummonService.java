@@ -82,6 +82,7 @@ public class SummonService {
         }
 
         PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        profile = playerRepo.findByIdForUpdate(profile.getId()).orElseThrow();
         ensureHeroSlots(profile, count);
 
         LocalDate today = LocalDate.now();
@@ -161,6 +162,7 @@ public class SummonService {
     @Transactional
     public SummonResultDto redeemSummonPoints() {
         PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        profile = playerRepo.findByIdForUpdate(profile.getId()).orElseThrow();
         if (profile.getSummonPoints() < SUMMON_POINTS_GOAL) {
             throw new IllegalStateException("Cần " + SUMMON_POINTS_GOAL + " điểm triệu hồi (hiện có "
                     + profile.getSummonPoints() + ").");
