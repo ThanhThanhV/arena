@@ -191,7 +191,11 @@ export class BattleRenderUnitsMixin {
             const idleOpts = SMOOTH_MOTION_HEROES.has(u.templateCode)
                 ? { smooth20: true, assetKey: u.assetKey }
                 : null;
-            drawSilkyIdle(ctx, frameSpec.img, timeSec, idleSeed, drawX, -drawH + footPad, drawW, drawH, idleOpts);
+            const idleBaseSprite = u.assetKey === 'div_tohka'
+                ? (this.assetLoader.getHeroSprite?.(u.assetKey) || null)
+                : null;
+            drawSilkyIdle(ctx, frameSpec.img, timeSec, idleSeed, drawX, -drawH + footPad, drawW, drawH,
+                idleBaseSprite ? { ...idleOpts, baseSprite: idleBaseSprite } : idleOpts);
         } else if (u.smoothPose && u.currentHp > 0 && (u.hurtTimer || 0) <= 0 && SMOOTH_MOTION_HEROES.has(u.templateCode)) {
             const rectA = this._getPoseFrameRect(u.assetKey, u.smoothPose.frameA);
             const rectB = this._getPoseFrameRect(u.assetKey, u.smoothPose.frameB);
