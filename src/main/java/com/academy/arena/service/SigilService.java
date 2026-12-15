@@ -301,8 +301,7 @@ public class SigilService {
             throw new IllegalArgumentException("Vui lòng chọn Ấn Ký để trang bị.");
         }
         int requiredStars = getRequiredStarsForSlot(slotIndex);
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
-        profile = playerRepo.findByIdForUpdate(profile.getId())
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         HeroInstance hero = heroRepo.findByIdAndPlayerId(heroId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tướng #" + heroId));
@@ -347,8 +346,7 @@ public class SigilService {
     @Transactional
     public HeroDto unequipSigil(Long heroId, int slotIndex) {
         getRequiredStarsForSlot(slotIndex);
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
-        profile = playerRepo.findByIdForUpdate(profile.getId())
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         HeroInstance hero = heroRepo.findByIdAndPlayerId(heroId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tướng #" + heroId));
@@ -369,8 +367,7 @@ public class SigilService {
      */
     @Transactional
     public SigilActionResultDto reforgeSigil(Long sigilId, boolean lucky) {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
-        profile = playerRepo.findByIdForUpdate(profile.getId())
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         SigilInstance sigil = sigilRepo.findByIdAndPlayerId(sigilId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy Ấn Ký #" + sigilId));
@@ -441,8 +438,7 @@ public class SigilService {
 
     @Transactional
     public SigilActionResultDto savePendingReforge(Long sigilId) {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
-        profile = playerRepo.findByIdForUpdate(profile.getId())
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         SigilInstance sigil = sigilRepo.findByIdAndPlayerId(sigilId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy Ấn Ký #" + sigilId));
@@ -472,8 +468,7 @@ public class SigilService {
      */
     @Transactional
     public SigilActionResultDto synthesizeSigil(Long targetSigilId) {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
-        profile = playerRepo.findByIdForUpdate(profile.getId())
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         SigilInstance target = sigilRepo.findByIdAndPlayerId(targetSigilId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy Ấn Ký #" + targetSigilId));
@@ -543,8 +538,7 @@ public class SigilService {
      */
     @Transactional
     public SigilShardDecomposeResultDto decomposeSigil(Long sigilId) {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
-        profile = playerRepo.findByIdForUpdate(profile.getId())
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         SigilInstance sigil = sigilRepo.findByIdAndPlayerId(sigilId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy Ấn Ký #" + sigilId));
@@ -577,8 +571,7 @@ public class SigilService {
         if (safeGrade != SigilGrade.GREEN && safeGrade != SigilGrade.BLUE && safeGrade != SigilGrade.PURPLE) {
             throw new IllegalArgumentException("Chỉ có thể đúc Ấn Ký phẩm Lục, Lam hoặc Tím (phẩm Đỏ/Vàng cần Hợp Thành 3→1).");
         }
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
-        profile = playerRepo.findByIdForUpdate(profile.getId())
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         long goldCost = getCraftGoldCost(safeGrade);
         long essenceCost = getCraftEssenceCost(safeGrade);
