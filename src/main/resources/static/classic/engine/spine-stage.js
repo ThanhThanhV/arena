@@ -102,12 +102,12 @@ export class SpineStage {
      * Phát một hiệu ứng (seffect) một lần rồi tự xoá. z < 0: dưới tướng (Panel_down_effect_layer), ngược lại trên tướng.
      * @returns {object|null}
      */
-    addEffect(data, anim, x, y, { scale = HERO_SCALE, flip = false, z = 5, onEvent = null } = {}) {
+    addEffect(data, anim, x, y, { scale = HERO_SCALE, flip = false, z = 5, onEvent = null, loop = false } = {}) {
         if (!data || !data.findAnimation(anim)) return null;
         const sk = new spine.Skeleton(data);
         const st = new spine.AnimationState(new spine.AnimationStateData(data));
         const a = { kind: 'fx', z, sk, st, data, x, y, scale, sx: 1, flip, alpha: 1 };
-        st.setAnimation(0, anim, false);
+        st.setAnimation(0, anim, loop);
         st.addListener({
             event: (_e, ev) => { if (onEvent) onEvent(ev.data.name); },
             complete: () => { a.done = true; },
