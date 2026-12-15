@@ -120,6 +120,7 @@ public class TreasureHuntService {
             throw new IllegalArgumentException("Chỉ hỗ trợ Tầm Bảo x1 hoặc x10.");
         }
         PlayerProfile p = bootstrapService.getOrCreateDefaultPlayer();
+        p = playerRepo.findByIdForUpdate(p.getId()).orElseThrow();
         ensureWheels(p);
         if (premium) {
             int fromTickets = Math.min(count, p.getTreasurePremiumTickets());
@@ -169,6 +170,7 @@ public class TreasureHuntService {
     @Transactional
     public TreasureStateDto refreshWheels() {
         PlayerProfile p = bootstrapService.getOrCreateDefaultPlayer();
+        p = playerRepo.findByIdForUpdate(p.getId()).orElseThrow();
         ensureWheels(p);
         Instant now = Instant.now();
         boolean free = p.getTreasureFreeRefreshAt() == null || !now.isBefore(p.getTreasureFreeRefreshAt());
@@ -190,6 +192,7 @@ public class TreasureHuntService {
             throw new IllegalArgumentException("Mốc May mắn không hợp lệ.");
         }
         PlayerProfile p = bootstrapService.getOrCreateDefaultPlayer();
+        p = playerRepo.findByIdForUpdate(p.getId()).orElseThrow();
         Set<String> claimed = claimed(p);
         Milestone m = MILESTONES.get(index);
         if (claimed.contains(String.valueOf(index))) {
