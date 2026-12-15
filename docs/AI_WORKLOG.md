@@ -76,3 +76,11 @@
 - Code commits: `16dc475b` (repository row locks), `57950afb` (Friendship version), `6051bdf5` (SocialService wiring). `bugs.md` updated at `5ce3ebc0`.
 - CI PASS for code commit `6051bdf5` at run `49481885332`; social integration flow and all tests passed.
 - Remaining: no concurrent sender/recipient stress test; existing Group3SocialApiIntegrationTest covers the ordinary send/claim flow.
+
+## 2026-12-15 — [claude] v2-classic: màn trận đánh gốc
+- `static/classic/screens/battle.js`: UIFight gốc + Spine 3.5 tướng gốc phát lại `BattleReportDto` (att/skill/ultimateskill/behit/death/win, mốc trúng đòn từ sự kiện Spine faqi_/chufa_), số sát thương, thanh máu, hiệp, ×2/Bỏ qua/Thoát, kết quả UIWin (MVP + phần thưởng) / UILose (máu còn lại).
+- `static/classic/core/hero-map.js`: bảng tạm tướng backend → mẫu Spine gốc.
+- `main.js`: nút Ra Trận (`Button_btn_func9`) → `GET /api/campaign/idle-battle`.
+- `spine-viewer.js`: bỏ qua attachment thiếu vùng atlas.
+- `docs/CLASSIC_PROGRESS.md`: báo cáo tiến độ.
+- Kiểm tra: ESLint sạch, esbuild bundle sạch, chạy Chrome headless với báo cáo trận 5v5 sinh từ CombatEngineService.

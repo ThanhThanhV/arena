@@ -7,6 +7,8 @@ import './engine/icon-pack.js';
 import { fmtCompact, refreshState, showToast, state } from './core/state.js';
 import { openHvbvSkillShop, renderHvbvBag } from './screens/bag.js';
 import { openHvbvRuneCompose } from './screens/sigil.js';
+import { playBattle } from './screens/battle.js';
+import { GameApi } from './core/api.js';
 
 const msgEl = document.getElementById('clMsg');
 const bagModal = document.getElementById('inventoryModal');
@@ -49,6 +51,26 @@ async function openBag() {
     setActive('Button_btn_func8');
 }
 
+// ------------------------------------------------------------------ Ra Trận (UIHook → UIFight): trận treo máy của backend
+let battleOpen = false;
+async function openBattle() {
+    if (battleOpen) return;
+    battleOpen = true;
+    try {
+        const report = await GameApi.getIdleBattle();
+        await playBattle(report, {
+            host: document.getElementById('classicRoot'),
+            title: report.stageTitle,
+            playerName: state.data?.profile?.username || 'Bạn',
+            onClose: () => { battleOpen = false; },
+            onReplay: () => { battleOpen = false; openBattle(); },
+        });
+    } catch (e) {
+        battleOpen = false;
+        showToast('Không mở được trận đánh: ' + e.message, true);
+    }
+}
+
 function closeOverlays() {
     bagModal.style.display = 'none';
     setActive('Button_btn_func6');
@@ -59,6 +81,7 @@ const ACTIONS = {
     Button_btn_func6: () => closeOverlays(),                       // Thành Chính
     Button_btn_func7: () => { location.href = '/classic/spine.html'; }, // Anh Hùng (tạm: xem tướng gốc)
     Button_btn_func8: () => openBag(),                             // Túi
+    Button_btn_func9: () => openBattle(),                          // Ra Trận
     Button_equip: () => openHvbvRuneCompose(),                      // Đúc (tạm: Hợp Thành Ấn Ký)
 };
 

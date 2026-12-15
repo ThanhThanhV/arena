@@ -34,6 +34,16 @@ function setMsg(text) {
     msgEl.style.display = text ? 'grid' : 'none';
 }
 
+/** Bộ nạp attachment bỏ qua vùng ảnh không có trong atlas (một số mẫu gốc tham chiếu hiệu ứng ở atlas khác). */
+function tolerantLoader(atlas) {
+    const loader = new spine.AtlasAttachmentLoader(atlas);
+    const region = loader.newRegionAttachment.bind(loader);
+    const mesh = loader.newMeshAttachment.bind(loader);
+    loader.newRegionAttachment = (skin, name, path) => (atlas.findRegion(path) ? region(skin, name, path) : null);
+    loader.newMeshAttachment = (skin, name, path) => (atlas.findRegion(path) ? mesh(skin, name, path) : null);
+    return loader;
+}
+
 function loadModel(model) {
     return new Promise((resolve, reject) => {
         const base = GAME + model;
@@ -61,7 +71,7 @@ function loadModel(model) {
                 if (assets.hasErrors()) { reject(new Error(JSON.stringify(assets.getErrors()))); return; }
                 if (!pages.every(p => assets.get(GAME + p) !== undefined)) { requestAnimationFrame(waitPages); return; }
                 const atlas = new spine.TextureAtlas(atlasText, (path) => assets.get(GAME + path));
-                const json = new spine.SkeletonJson(new spine.AtlasAttachmentLoader(atlas));
+                const json = new spine.SkeletonJson(tolerantLoader(atlas));
                 resolve(json.readSkeletonData(assets.get(base + '.json')));
             };
             waitPages();
