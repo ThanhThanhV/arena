@@ -1,5 +1,7 @@
 package com.academy.arena.service;
 
+import com.academy.arena.util.GameTime;
+
 import com.academy.arena.domain.catalog.GameCatalog;
 import com.academy.arena.domain.catalog.HeroTemplate;
 import com.academy.arena.domain.entity.ArtifactInstance;
@@ -338,7 +340,7 @@ public class PlayerBootstrapService {
         profile.setLastAfkClaimAt(Instant.now().minusSeconds(600));
         profile.setLastActiveAt(Instant.now());
         profile.setQuickBattleUsedToday(0);
-        profile.setQuickBattleResetDate(LocalDate.now());
+        profile.setQuickBattleResetDate(GameTime.today());
         profile.setSoulCoins(getStarterSoulCoins());
         profile.setTalentEssence(getStarterTalentEssence());
         profile.setSigilShards(getStarterSigilShards());
