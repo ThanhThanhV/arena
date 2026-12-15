@@ -466,3 +466,13 @@ Player row locks serialize requests from one player, but they do not serialize u
 **Fix:** The initializer now acquires `PlayerProfileRepository.findByIdForUpdate()` before reading or creating either set of rows. Added a two-thread integration test that invokes initialization concurrently and verifies exactly one row per monster and one DuelDiskProfile.
 
 **Status:** Fixed in commits `87cb0d78`, `453f432f`, and `160823e1`. CI PASS at `160823e1` (91 tests, 0 failures, 0 errors).
+
+### BUG-28 — Guild Boss battles advanced quests but did not award Battle Pass battle XP
+
+**Area:** Guild Boss / Battle Pass
+
+**Finding:** `GuildService.battleGuildBoss()` records a Guild Boss fight through `QuestService.recordGuildAction(playerId, true)`. That method incremented daily battles, weekly battles and weekly boss battles, but unlike `recordBattle()` it did not call `BattlePassService.addBattleXp()`. Guild Boss therefore counted as a battle for quests but not for the Battle Pass daily battle XP/cap.
+
+**Fix:** `recordGuildAction()` now grants Battle Pass battle XP only when `isBossBattle` is true; check-in and donation actions do not grant it. Added an integration test asserting Guild Boss event recording adds the expected Battle Pass XP.
+
+**Status:** Fixed in commits `c231e048` and `16959e3c`. CI pending.
