@@ -410,3 +410,15 @@ Player row locks serialize requests from one player, but they do not serialize u
 - Welfare serialization (BUG-24): CI PASS at commit `8a963fcb`.
 - Chat cooldown, retention and chronological incremental paging (BUG-18/19/20): CI PASS at commit `aa510d34` (89 tests, 0 failures, 0 errors).
 - Guest cleanup activity recheck and Guild row locking (BUG-01/16): CI run pending at time of this update.
+
+### BUG-25 — QuestProgress event updates did not enforce the player lock internally
+
+**Area:** Daily/weekly quests and achievements
+
+**Finding:** Quest event methods are called from several other services. Although current mutation callers generally already lock the player, `getOrResetProgress()` itself did not enforce that invariant. A future or overlooked caller could race on the unique per-player row or encounter optimistic-lock failures while incrementing progress.
+
+**Fix:** `getOrResetProgress()` now locks the owning PlayerProfile before loading, creating or resetting QuestProgress. Existing callers that already hold the same lock reuse it in the current transaction.
+
+**Status:** Fixed in commit `98ef4d59`. CI pending.
+
+**Verification update:** BUG-01 follow-up and BUG-16 Guild locking passed CI at commit `1f9d4b8b`. Chat paging/cooldown/retention passed at `aa510d34`.
