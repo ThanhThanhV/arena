@@ -19,6 +19,7 @@ import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -27,6 +28,7 @@ import java.util.regex.Pattern;
 public class AuthService {
 
     private static final Pattern USERNAME_PATTERN = Pattern.compile("^[a-zA-Z0-9_]{3,24}$");
+    private static final int MAX_BCRYPT_PASSWORD_BYTES = 72;
 
     private final UserAccountRepository accountRepo;
     private final PlayerBootstrapService bootstrapService;
@@ -60,6 +62,9 @@ public class AuthService {
         }
         if (password == null || password.length() < 6 || password.length() > 72) {
             throw new IllegalArgumentException("Mật khẩu phải từ 6 đến 72 ký tự.");
+        }
+        if (password.getBytes(StandardCharsets.UTF_8).length > MAX_BCRYPT_PASSWORD_BYTES) {
+            throw new IllegalArgumentException("Mật khẩu không được vượt quá 72 byte UTF-8 khi sử dụng mã hóa BCrypt.");
         }
         if (accountRepo.findByUsernameIgnoreCase(cleanUser).isPresent()) {
             throw new IllegalStateException("Tên đăng nhập \"" + cleanUser + "\" đã được sử dụng.");
