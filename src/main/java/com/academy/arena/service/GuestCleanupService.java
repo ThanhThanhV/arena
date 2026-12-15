@@ -27,6 +27,12 @@ import com.academy.arena.repository.TalentItemRepository;
 import com.academy.arena.repository.UserAccountRepository;
 import com.academy.arena.repository.WelfareStateRepository;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,6 +43,8 @@ import java.util.Optional;
 
 @Service
 public class GuestCleanupService {
+
+    private static final Logger log = LoggerFactory.getLogger(GuestCleanupService.class);
 
     private final PlayerProfileRepository playerRepo;
     private final UserAccountRepository userAccountRepo;
@@ -61,6 +69,7 @@ public class GuestCleanupService {
     private final WelfareStateRepository welfareRepo;
     private final GiftcodeRedemptionRepository giftcodeRepo;
     private final ShopDailyStateRepository shopDailyRepo;
+    private final TransactionTemplate cleanupTransaction;
 
     public GuestCleanupService(PlayerProfileRepository playerRepo,
                                UserAccountRepository userAccountRepo,
@@ -84,7 +93,8 @@ public class GuestCleanupService {
                                QuestProgressRepository questRepo,
                                WelfareStateRepository welfareRepo,
                                GiftcodeRedemptionRepository giftcodeRepo,
-                               ShopDailyStateRepository shopDailyRepo) {
+                               ShopDailyStateRepository shopDailyRepo,
+                               PlatformTransactionManager transactionManager) {
         this.playerRepo = playerRepo;
         this.userAccountRepo = userAccountRepo;
         this.heroRepo = heroRepo;
@@ -108,6 +118,8 @@ public class GuestCleanupService {
         this.welfareRepo = welfareRepo;
         this.giftcodeRepo = giftcodeRepo;
         this.shopDailyRepo = shopDailyRepo;
+        this.cleanupTransaction = new TransactionTemplate(transactionManager);
+        this.cleanupTransaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
     }
 
     /**
@@ -196,14 +208,20 @@ public class GuestCleanupService {
      * Quét định kỳ các hồ sơ Guest quá 24 giờ không hoạt động (dựa trên lastActiveAt).
      */
     @Scheduled(fixedDelayString = "${academy.guest.cleanup-interval-ms:3600000}")
-    @Transactional
     public int purgeStaleOrphanGuests() {
         Instant cutoff = Instant.now().minus(Duration.ofHours(24));
         List<PlayerProfile> stale = playerRepo.findStaleGuestProfiles(cutoff);
         int purged = 0;
         for (PlayerProfile p : stale) {
-            if (purgeOrphanGuest(p.getId(), cutoff)) {
-                purged++;
+            try {
+                Boolean removed = cleanupTransaction.execute(status ->
+                        purgeOrphanGuest(p.getId(), cutoff));
+                if (Boolean.TRUE.equals(removed)) {
+                    purged++;
+                }
+            } catch (RuntimeException ex) {
+                // One corrupt/conflicting Guest must not roll back the entire cleanup batch.
+                log.warn("Không thể dọn Guest {} trong lượt này; sẽ thử lại ở lượt kế tiếp.", p.getId(), ex);
             }
         }
         return purged;
