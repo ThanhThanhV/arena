@@ -105,8 +105,7 @@ public class HeroService {
     @Transactional
     public HeroDto levelUp(Long heroId, int times) {
         int steps = Math.max(1, Math.min(20, times));
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
-        profile = playerRepo.findByIdForUpdate(profile.getId())
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         HeroInstance hero = heroRepo.findByIdAndPlayerId(heroId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tướng #" + heroId));
@@ -146,8 +145,7 @@ public class HeroService {
 
     @Transactional
     public HeroDto breakthrough(Long heroId) {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
-        profile = playerRepo.findByIdForUpdate(profile.getId())
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         HeroInstance hero = heroRepo.findByIdAndPlayerId(heroId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tướng #" + heroId));
@@ -178,8 +176,7 @@ public class HeroService {
 
     @Transactional
     public HeroDto resetHero(Long heroId) {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
-        profile = playerRepo.findByIdForUpdate(profile.getId())
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         HeroInstance hero = heroRepo.findByIdAndPlayerId(heroId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tướng #" + heroId));
@@ -203,8 +200,7 @@ public class HeroService {
 
     @Transactional
     public HeroDto starUp(Long heroId, Long fodderHeroId) {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
-        profile = playerRepo.findByIdForUpdate(profile.getId())
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         HeroInstance hero = heroRepo.findByIdAndPlayerId(heroId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tướng #" + heroId));
@@ -275,8 +271,7 @@ public class HeroService {
      */
     @Transactional
     public HeroDto awaken(Long heroId, AwakeningRequest req) {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
-        profile = playerRepo.findByIdForUpdate(profile.getId())
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         HeroInstance hero = heroRepo.findByIdAndPlayerId(heroId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tướng #" + heroId));
@@ -643,8 +638,7 @@ public class HeroService {
      */
     @Transactional
     public SplitToShardsResultDto splitHeroToShards(Long heroId) {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
-        profile = playerRepo.findByIdForUpdate(profile.getId())
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         HeroInstance hero = heroRepo.findByIdAndPlayerId(heroId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tướng #" + heroId));
@@ -726,8 +720,7 @@ public class HeroService {
 
     @Transactional
     public DismantleResultDto dismantle(Long heroId) {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
-        profile = playerRepo.findByIdForUpdate(profile.getId())
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         HeroInstance hero = heroRepo.findByIdAndPlayerId(heroId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tướng #" + heroId));
@@ -779,8 +772,7 @@ public class HeroService {
             throw new IllegalArgumentException("Chế độ Điều Trả Nhanh không hợp lệ: " + mode);
         }
 
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
-        profile = playerRepo.findByIdForUpdate(profile.getId())
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         List<HeroInstance> all = new ArrayList<>(heroRepo.findByPlayerIdOrderByIdAsc(profile.getId()));
         Map<Long, HeroInstance> byId = new HashMap<>();
@@ -908,8 +900,7 @@ public class HeroService {
 
     @Transactional
     public HeroDto buyShards(Long heroId) {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
-        profile = playerRepo.findByIdForUpdate(profile.getId())
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         HeroInstance hero = heroRepo.findByIdAndPlayerId(heroId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tướng #" + heroId));
