@@ -114,7 +114,9 @@ for hero_id, values in sorted(hero_rows.items()):
         'type': g('HeroType'), 'typeName': {1:'Chiến Binh',2:'Pháp Sư',3:'Tank',4:'Hỗ Trợ'}.get(g('HeroType'),'Khác'),
         'typeInfo': gi('s_HeroTypeInfo') or g('s_HeroTypeInfo'), 'typeShow': gi('s_HeroTypeShow') or g('s_HeroTypeShow'),
         'heroGroup': g('HeroGroup'), 'initialStar': g('InitialStar'), 'quality': g('Quality'), 'sequence': g('Sequence'),
-        'isCoreHero': g('IsCoreHero'), 'skinId': g('SkinId'), 'normalAttackId': g('NormalAttID'), 'skillIds': skill_ids, 'skills': skills,\n        'extraSkillIds': extra_skill_ids, 'extraSkills': extra_skills,\n        'modelId': model_id, 'model': 'sanim_' + model_id, 'modelAvailable': spine_ok,
+        'isCoreHero': g('IsCoreHero'), 'skinId': g('SkinId'), 'normalAttackId': g('NormalAttID'), 'skillIds': skill_ids, 'skills': skills,
+        'extraSkillIds': extra_skill_ids, 'extraSkills': extra_skills,
+        'modelId': model_id, 'model': 'sanim_' + model_id, 'modelAvailable': spine_ok,
         'headAvailable': head, 'drawAvailable': draw,
         'models': [{'id': m, 'available': m in sanims} for m in variants], 'skins': hero_skins})
 
