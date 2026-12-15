@@ -539,6 +539,10 @@ public class GuildService {
     }
 
     private void seedNpcGuildsIfEmpty() {
+        // Use the lowest-ID profile as a stable database-backed mutex so different
+        // players cannot seed the NPC guild directory concurrently on separate nodes.
+        playerRepo.findFirstByOrderByIdAscForUpdate()
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ khóa khởi tạo Bang Hội."));
         if (guildRepo.count() > 0) {
             return;
         }
