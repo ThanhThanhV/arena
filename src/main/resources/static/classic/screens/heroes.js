@@ -300,14 +300,21 @@ function openOriginalHeroDetail(hero) {
     info.append(name, meta, role, desc);
     appendSkillGroup('Kỹ năng gốc', hero.skills);
     appendSkillGroup('Kỹ năng đặc biệt / viện quân', hero.extraSkills);
+    if (hero.modelAvailable) {
+        info.appendChild(detailNode('h3', '', 'Animation có trong Spine'));
+        info.appendChild(animationList);
+    }
 
     let stage = null;
     let closed = false;
+    let modelLoadSeq = 0;
+    const animationList = detailNode('div', 'hv-original-skins');
     const playModel = async (model, label) => {
         if (!stage || closed) return;
+        const requestSeq = ++modelLoadSeq;
         try {
             const data = await stage.loadData(model.startsWith('sanim_') ? model : `sanim_${model}`);
-            if (closed) return;
+            if (closed || requestSeq !== modelLoadSeq) return;
             stage.actors = stage.actors.filter(a => a.kind !== 'hero');
             const actor = stage.addActor(data, 360, 190, false);
             actor.scale = 0.58;
@@ -315,8 +322,23 @@ function openOriginalHeroDetail(hero) {
             fallback.style.display = 'none';
             stagePlaceholder.style.display = 'none';
             status.textContent = `Spine gốc • ${label || 'animation idle'}`;
+
+            // Liệt kê đúng animation name trong SkeletonData, không tự đặt tên theo phỏng đoán.
+            animationList.replaceChildren();
+            (data.animations || []).forEach(animation => {
+                const animationName = animation.name;
+                const button = detailNode('button', 'hv-original-skin', animationName);
+                button.type = 'button';
+                button.title = `Phát animation: ${animationName}`;
+                button.onclick = () => {
+                    if (closed || !stage?.actors.includes(actor)) return;
+                    actor.st.setAnimation(0, animationName, /holdon|idle|stand|loop/i.test(animationName));
+                    status.textContent = `Spine gốc • ${label || 'mẫu gốc'} • ${animationName}`;
+                };
+                animationList.appendChild(button);
+            });
         } catch {
-            status.textContent = `Không tải được ${label || 'Spine'}; hiển thị ảnh minh họa nếu có`;
+            if (requestSeq === modelLoadSeq) status.textContent = `Không tải được ${label || 'Spine'}; hiển thị ảnh minh họa nếu có`;
         }
     };
     if (hero.skins?.length) {
