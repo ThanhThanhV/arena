@@ -2,6 +2,7 @@ package com.academy.arena.controller;
 
 import com.academy.arena.domain.catalog.OriginalHeroProgressionCatalog;
 import com.academy.arena.domain.catalog.OriginalHeroStarModel;
+import com.academy.arena.domain.catalog.OriginalHeroBreakthrough;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,6 +29,18 @@ public class OriginalHeroProgressionApiController {
         } catch (IllegalArgumentException ex) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND,
                     "Không tìm thấy tiến trình gốc của tướng ID " + originalHeroId, ex);
+        }
+    }
+
+    @GetMapping("/heroes/{originalHeroId}/breakthroughs/{breakLevel}")
+    public OriginalHeroBreakthrough getBreakthrough(
+            @PathVariable long originalHeroId,
+            @PathVariable int breakLevel) {
+        try {
+            return catalog.getBreakthrough(originalHeroId, breakLevel);
+        } catch (IllegalArgumentException ex) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "Không tìm thấy đột phá cấp " + breakLevel + " của tướng ID " + originalHeroId, ex);
         }
     }
 
