@@ -181,7 +181,8 @@ export async function playBattle(report, opts) {
         const kSlot = (u.playerSide ? 1 : 10) + Math.max(0, Math.min(8, u.slotIndex));
         const [x, y] = SLOT_FEET[kSlot];
         let data = null;
-        let model = modelFor(u.templateCode, u.role);
+        let model = typeof u.assetKey === 'string' && u.assetKey.startsWith('sanim_')
+            ? u.assetKey : modelFor(u.templateCode, u.role);
         try {
             data = await stage.loadData(model);
         } catch {
