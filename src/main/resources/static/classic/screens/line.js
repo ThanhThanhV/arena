@@ -4,7 +4,6 @@
 
 import { itemCell, openHvbvScreen, uiTex } from '../engine/csb-ui.js';
 import { SpineStage } from '../engine/spine-stage.js';
-import { modelFor } from '../core/hero-map.js';
 import { GameApi } from '../core/api.js';
 import { refreshState, showToast, state, withActionLock } from '../core/state.js';
 import { heroHeadUrl } from './heroes.js';
@@ -14,7 +13,7 @@ const H = 1280;
 // chân tướng theo Panel_hero_1..9 của UILine.csb: ô lưới c (0..8) → Panel_hero_(c+1); cột = c/3 (0 trước), làn = c%3 (0 trên)
 const CELL_FEET = [[257, 712], [257, 583], [257, 436], [155, 712], [155, 583], [155, 436], [54, 712], [54, 583], [54, 436]];
 const RARITY_QUALITY = { R: 2, SR: 3, SSR: 4, UR: 5 };
-const RACE_BTN = { Button_type_1: 'SCIENCE', Button_type_2: 'MAGIC', Button_type_3: 'COMBAT', Button_type_4: 'DEMON', Button_type_5: 'DIVINE', Button_type_6: 'CHAOS' };
+const RACE_BTN = { Button_type_1: 1, Button_type_2: 2, Button_type_3: 3, Button_type_4: 4, Button_type_5: 5, Button_type_6: 6 };
 const fmt = (n) => Number(n || 0).toLocaleString('vi-VN');
 
 /**
@@ -23,14 +22,31 @@ const fmt = (n) => Number(n || 0).toLocaleString('vi-VN');
  */
 export async function openLine(opts = {}) {
     await refreshState();
+    const [collection, savedFormation] = await Promise.all([
+        GameApi.getOriginalHeroCollection(), GameApi.getOriginalHeroFormation()
+    ]);
+    const ownedHeroes = (collection.heroes || []).filter(entry => entry.owned && entry.source?.playable !== false)
+        .flatMap(entry => (entry.instances || []).map(instance => ({
+            ...entry.source,
+            id: Number(instance.instanceId ?? instance.id),
+            originalHeroId: Number(entry.originalHeroId),
+            stars: Number(entry.source.initialStar || 1),
+            level: 1,
+            faction: Number(entry.source.race || 0),
+            stats: { combatPower: 0 },
+        })))
+        .filter(hero => Number.isSafeInteger(hero.id) && hero.id > 0);
     const ui = await openHvbvScreen('UILine', { touchClose: false });
     const patterns = state.data?.formationPatterns || [];
-    let pattern = patterns.find(p => p.code === state.data?.profile?.formationPattern) || patterns[0];
-    // slot i (0..4) → heroId; ô lưới = pattern.activeCells[i]
+    let pattern = patterns.find(p => p.code === savedFormation.pattern)
+        || patterns.find(p => p.code === state.data?.profile?.formationPattern) || patterns[0];
+    // slot i (0..4) → originalHeroInstanceId; tuyệt đối không dùng ID prototype.
     const slots = [null, null, null, null, null];
-    (state.data?.formationSlots || []).forEach(s => { if (s.slotIndex < 5) slots[s.slotIndex] = s.heroInstanceId || null; });
+    (savedFormation.slots || []).forEach(s => {
+        if (s.slotIndex >= 0 && s.slotIndex < 5) slots[s.slotIndex] = s.originalHeroInstanceId || null;
+    });
     let filter = null;
-    const heroes = () => state.data?.heroes || [];
+    const heroes = () => ownedHeroes;
     const byId = (id) => heroes().find(h => h.id === id);
 
     ['Panel_my_support_duel', 'Panel_enemy_support_duel', 'Panel_dueldisk', 'Panel_duelcard', 'Panel_fight_btn', 'Panel_sort',
@@ -91,7 +107,7 @@ export async function openLine(opts = {}) {
             const h = id && byId(id);
             if (!h) return;
             try {
-                const data = await stage.loadData(modelFor(h.templateCode, h.role));
+                const data = await stage.loadData(`sanim_${h.modelId}`);
                 if (drawn !== key) return;
                 const [x, y] = CELL_FEET[pattern.activeCells[i]];
                 stage.addActor(data, x, y, false);
@@ -110,8 +126,7 @@ export async function openLine(opts = {}) {
         }
         ui.text('Text_formation', pattern.displayName);
         const team = slots.filter(Boolean).map(byId).filter(Boolean);
-        const power = team.reduce((a, h) => a + (h.stats?.combatPower || 0), 0);
-        info.innerHTML = `Trận hình <span style="color:#ffe873">${pattern.displayName} (${pattern.shapeCode})</span> • Lực chiến <span style="color:#ffe873">${fmt(power)}</span>`
+        info.innerHTML = `Trận hình <span style="color:#ffe873">${pattern.displayName} (${pattern.shapeCode})</span> • Tướng gốc sở hữu <span style="color:#ffe873">${heroes().length}</span>`
             + `<div style="font:600 18px system-ui;margin-top:6px;color:#d8e6ff">${pattern.description}</div>`;
         ui.text('Text_des10', `Đã chọn ${team.length}/5 • chạm tướng để thêm/rút`);
         drawList();
@@ -131,14 +146,14 @@ export async function openLine(opts = {}) {
             const sel = b && b.querySelector('[data-n="Image_select"]');
             if (sel) sel.classList.toggle('hvu-hide', filter !== fac);
         });
-        [...heroes()].filter(h => !filter || h.faction === filter)
-            .sort((a, b) => (b.stats?.combatPower || 0) - (a.stats?.combatPower || 0))
+        [...heroes()].filter(h => !filter || h.race === filter)
+            .sort((a, b) => (b.quality || 0) - (a.quality || 0) || a.originalHeroId - b.originalHeroId)
             .forEach(h => {
                 const w = document.createElement('div');
                 w.className = 'hvu';
                 w.style.cssText = 'position:relative;width:110px;height:110px;pointer-events:auto;cursor:pointer';
                 const on = slots.includes(h.id);
-                const c = itemCell({ icon: heroHeadUrl(h), quality: RARITY_QUALITY[h.rarity] ?? 3, lv: h.level, count: `${h.stars}★` });
+                const c = itemCell({ icon: heroHeadUrl(h), quality: h.quality >= 16 ? 4 : h.quality >= 12 ? 3 : 2, lv: h.level, count: `${h.stars}★` });
                 c.style.left = '0px'; c.style.top = '0px';
                 w.appendChild(c);
                 if (on) {
@@ -146,7 +161,7 @@ export async function openLine(opts = {}) {
                     m.style.cssText = `position:absolute;inset:0;background:rgba(0,0,0,.2) url('${uiTex('common_233.png')}') right 2px top 2px/40px no-repeat`;
                     w.appendChild(m);
                 }
-                w.title = `${h.name} • Lực chiến ${fmt(h.stats?.combatPower)}`;
+                w.title = `${h.name} • ID gốc ${h.originalHeroId}`;
                 w.onclick = (ev) => {
                     ev.stopPropagation();
                     const i = slots.indexOf(h.id);
@@ -167,7 +182,7 @@ export async function openLine(opts = {}) {
         draw();
     });
     ui.click('Button_battle', () => {
-        const best = [...heroes()].sort((a, b) => (b.stats?.combatPower || 0) - (a.stats?.combatPower || 0)).slice(0, 5);
+        const best = [...heroes()].sort((a, b) => (b.quality || 0) - (a.quality || 0)).slice(0, 5);
         // đỡ đòn (TANK) đứng hàng trước: xếp tank lên các ô cột 0 trước
         const order = pattern.activeCells.map((c, i) => ({ i, col: Math.floor(c / 3) })).sort((a, b) => a.col - b.col);
         const tanks = best.filter(h => h.role === 'TANK');
@@ -180,9 +195,9 @@ export async function openLine(opts = {}) {
     ui.click('Button_challenge', () => withActionLock(async () => {
         if (!slots.some(Boolean)) { showToast('Đội hình phải có ít nhất 1 tướng.', true); return; }
         try {
-            await GameApi.updateFormation({ pattern: pattern.code, slots: slots.map((id, i) => ({ slotIndex: i, heroInstanceId: id })) });
+            await GameApi.updateOriginalHeroFormation({ pattern: pattern.code, slots: slots.map((id, i) => ({ slotIndex: i, originalHeroInstanceId: id })) });
             await refreshState();
-            showToast('Đã lưu đội hình');
+            showToast('Đã lưu đội hình tướng gốc');
             close();
             if (typeof opts.onSaved === 'function') opts.onSaved();
         } catch (e) {
