@@ -32,7 +32,7 @@ public class OriginalHeroInstanceProgressionService {
         this.progressionCatalog = progressionCatalog;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public InstanceProgressionDto getProgression(long heroInstanceId) {
         PlayerProfile player = bootstrapService.getOrCreateDefaultPlayer();
         HeroInstance instance = heroRepository.findByIdAndPlayerId(heroInstanceId, player.getId())
