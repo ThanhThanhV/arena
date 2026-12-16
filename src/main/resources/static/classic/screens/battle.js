@@ -265,11 +265,14 @@ export async function playBattle(report, opts) {
         // Fallback heroId vẫn phải hoạt động kể cả khi thiếu Spine model.
         unit.perf = (modelKey && fx[modelKey]) || fx[unit.heroId] || {};
         if (data) {
-            // Cả Hades mặc định và skin Chuyển Thế đều có rig kiếm riêng.
-            // Trước đây chỉ skin _1 được giảm scale nên Hades mặc định cầm kiếm quá khổ.
-            const boneScaleCorrections = model === 'sanim_515071' || model === 'sanim_515071_1'
-                ? { zc_jianqiao: 0.25, zc_jianqiao2: 0.25 }
-                : {};
+            // Rig Hades mặc định có 3 slot kiếm độc lập; attachment của cả 3 đều khai báo scale 2.
+            // Spine dùng transform "noScale" ở các bone cha, nên phải scale trực tiếp bone gắn slot.
+            // Skin _1 lại khai báo scale 4 trên bone zc_jianqiao2, cần triệt đúng hệ số đó.
+            const boneScaleCorrections = model === 'sanim_515071'
+                ? { zc_jianqiao2: 0.5, zc_jianqiao4: 0.5, zc_jianqiao5: 0.5 }
+                : model === 'sanim_515071_1'
+                    ? { zc_jianqiao2: 0.25 }
+                    : {};
             unit.actor = stage.addActor(data, x, y, !u.playerSide, boneScaleCorrections);
             unit.h = unit.actor.h;
             unit.actor.st.addListener({ event: (_e, ev) => { if (unit.onEvent) unit.onEvent(ev.data.name); } });
