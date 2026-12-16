@@ -188,3 +188,7 @@ Cập nhật: 2026-12-16. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
 
 - **Hoàn tất khôi phục 3 dòng kỹ năng Boss Guild bị đánh dấu thiếu:** `TAB_Hero.u_SkillID` của Boss Guild tham chiếu trực tiếp các khóa dòng `TAB_Skill` (`120021`, `120031`, `120011`), trong khi dữ liệu trước đây chỉ tra theo `GroupID`. Đã bổ sung `referenceId` riêng, resolve sang GroupID thật (`12002`, `12003`, `12001`), khôi phục đủ normal attack và 2 skill source rows; danh sách missing skill/normal attack hiện rỗng. Bộ trích xuất `hvbv_classic_data.py` cũng được sửa để lần tái sinh dữ liệu sau không tái tạo lỗi này.
 - Runtime profile giờ phân biệt rõ `skillReferenceIds` (khóa TAB_Hero) và `skillGroupIds` (GroupID dùng truy xuất cấp kỹ năng). Việc phân biệt này áp dụng chung cho toàn roster, không chỉ Boss Guild.
+
+- Đã bổ sung `groupId` chuẩn vào từng thẻ kỹ năng của visual catalog; `referenceId` vẫn giữ khóa TAB_Hero. Kiểm tra dữ liệu hiện tại: 97 tướng, 334 kỹ năng chính, không còn mục thiếu tên/mô tả và đủ 334 icon kỹ năng.
+- Tiến trình bản thể trả thêm `skillLevels`, giải từ các cặp [vị trí kỹ năng, cấp kỹ năng] trong `TAB_ElevateStar.unlock`, ánh xạ qua GroupID nguồn. Màn chi tiết `UIMyHero` hiển thị cấp kỹ năng thực tế theo số sao thay vì để trống hoặc lấy cấp từ prototype.
+- Hai ngoại lệ asset vẫn còn: Boss Guild là NPC không có bộ Spine/ảnh chân dung; Gojo Satoru có skeleton/atlas và ảnh head/draw nhưng thiếu texture `sanim_525171.png`, nên chưa được đánh dấu có model Spine hoàn chỉnh. Không lấy texture của tướng khác để lấp.
