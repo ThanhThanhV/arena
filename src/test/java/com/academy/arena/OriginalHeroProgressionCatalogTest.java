@@ -17,6 +17,17 @@ class OriginalHeroProgressionCatalogTest {
             new com.fasterxml.jackson.databind.ObjectMapper(), new DefaultResourceLoader());
 
     @Test
+    void resolvesExactOriginalHeroExpAndGoldCostsFromTabHeroExp() {
+        var firstLevel = catalog.getHeroLevelCost(1);
+        assertEquals(12L, firstLevel.heroExp());
+        assertEquals(53L, firstLevel.gold());
+
+        var lastLevel = catalog.getHeroLevelCost(400);
+        assertEquals(3_972_847L, lastLevel.heroExp());
+        assertEquals(3_869_851L, lastLevel.gold());
+    }
+
+    @Test
     void loadsProgressionForAllNinetySevenOriginalHeroes() {
         assertEquals(97, catalog.size());
         assertEquals(41514, catalog.getHero(41514L).path("id").asInt());
