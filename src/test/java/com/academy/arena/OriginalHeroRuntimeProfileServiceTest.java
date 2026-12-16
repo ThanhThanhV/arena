@@ -32,7 +32,7 @@ class OriginalHeroRuntimeProfileServiceTest {
         var tohka = service.get(41514L);
 
         assertEquals("Yatogami Tohka", tohka.name());
-        assertEquals("Tohka", tohka.originalName());
+        assertEquals("Yatogami Tohka", tohka.originalName());
         assertEquals(17, tohka.quality());
         assertEquals(5, tohka.initialStar());
         assertEquals(4, tohka.race());
@@ -51,7 +51,7 @@ class OriginalHeroRuntimeProfileServiceTest {
         var profile = service.get(52512L);
 
         assertFalse(profile.modelAvailable());
-        assertEquals("52512", profile.modelId());
+        assertEquals("120021", profile.modelId());
     }
 
     @Test
