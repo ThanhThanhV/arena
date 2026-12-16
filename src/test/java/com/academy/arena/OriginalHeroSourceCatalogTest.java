@@ -2,6 +2,7 @@ package com.academy.arena;
 
 import com.academy.arena.controller.OriginalHeroSourceApiController;
 import com.academy.arena.domain.catalog.OriginalHeroSourceCatalog;
+import com.academy.arena.domain.catalog.OriginalHeroCatalog;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.DefaultResourceLoader;
@@ -137,5 +138,37 @@ class OriginalHeroSourceCatalogTest {
                 .put("s_Name", "tampered");
         assertEquals("Yatogami Tohka",
                 catalog.getHero(41514L).path("source").path("s_Name").asText());
+    }
+
+    @Test
+    void catalogIdentityAndGameplayReferencesMatchTheOriginalTabHeroRowsForAllNinetySevenHeroes() {
+        var displayCatalog = new OriginalHeroCatalog(new ObjectMapper(), new DefaultResourceLoader());
+
+        for (var hero : displayCatalog.getAllHeroes()) {
+            long id = hero.path("id").asLong();
+            var source = catalog.getBaseProfile(id);
+
+            assertEquals(source.originalHeroId(), id, "original hero ID mismatch: " + id);
+            assertEquals(source.name(), hero.path("originalName").asText(), "source name mismatch: " + id);
+            assertEquals(source.description(), hero.path("originalDescription").asText(), "description mismatch: " + id);
+            assertEquals(source.race(), hero.path("race").asInt(), "race mismatch: " + id);
+            assertEquals(source.type(), hero.path("type").asInt(), "type mismatch: " + id);
+            assertEquals(source.typeDescription(), hero.path("typeInfo").asText(), "type description mismatch: " + id);
+            assertEquals(source.heroGroupId(), hero.path("heroGroup").asLong(), "hero group mismatch: " + id);
+            assertEquals(source.initialStar(), hero.path("initialStar").asInt(), "initial star mismatch: " + id);
+            assertEquals(source.quality(), hero.path("quality").asInt(), "quality mismatch: " + id);
+            assertEquals(source.sequence(), hero.path("sequence").asLong(), "sequence mismatch: " + id);
+            assertEquals(source.coreHero(), hero.path("isCoreHero").asInt() == 1, "core hero mismatch: " + id);
+            assertEquals(source.normalAttackGroupId(), hero.path("normalAttackId").asLong(),
+                    "normal attack group mismatch: " + id);
+
+            var skillIds = new java.util.ArrayList<Long>();
+            hero.path("skillIds").forEach(value -> skillIds.add(value.asLong()));
+            assertEquals(source.skillGroupIds(), skillIds, "skill group mapping mismatch: " + id);
+
+            assertFalse(skillIds.isEmpty(), "missing source skill group: " + id);
+            assertEquals(Long.toString(skillIds.get(0)), hero.path("modelId").asText(),
+                    "default model must resolve from the original first skill/model group: " + id);
+        }
     }
 }
