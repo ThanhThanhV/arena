@@ -70,7 +70,7 @@ Branch: `v2-classic`
 - Tohka (41514) source row confirms base source values: RacialLife 1,113,900; RacialAtt 228,200; RacialDef 63,800; RacialSpeed 57,600; NormalAttID 415140; four skill groups 415141–415144.
 - Extracted the original hero table columns and all matching skill-level rows into `static/classic/data/original-hero-source.json`: 97 heroes and 4,545 skill records, preserving raw skill scripts, attributes, descriptions and level progression rather than translating them into prototype definitions.
 - Added `OriginalHeroSourceCatalog` validation and `GET /api/original-heroes/{id}/source-data`. The API serves the exact raw source structure and returns 404 for unknown IDs.
-- Two skill groups for Boss Guild (52512: 120021 and 120031) have no matching rows in the three checked skill tables. They are explicitly retained as missing source groups, not fabricated.
+- Boss Guild (52512) has no matching normal-attack row (120011) or skill rows (120021 and 120031) in the three checked skill tables. All three gaps are explicitly retained as missing source groups, not fabricated.
 - Source hero table `HeroGroup` is not always the same as the row key (for example 12408 points to HeroGroup 14406); the source catalog preserves this grouping instead of rejecting or rewriting it.
 - This establishes source-backed base stats and skill progression data, but it is not yet a combat-engine migration. Lua script semantics, attribute IDs, target rules and effects still need to be decoded and implemented before replacing BE combat.
 - Latest source-data test and catalog validation CI runs are in progress; check the latest run after the next commits.
