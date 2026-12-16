@@ -2,6 +2,9 @@ package com.academy.arena.controller;
 
 import com.academy.arena.domain.catalog.OriginalHeroCatalog;
 import com.academy.arena.domain.catalog.OriginalHeroRuntimeProfile;
+import com.academy.arena.domain.catalog.OriginalHeroSourceCatalog;
+import com.academy.arena.domain.catalog.OriginalHeroBaseProfile;
+import com.academy.arena.domain.catalog.OriginalEquipmentCatalog;
 import com.academy.arena.service.OriginalHeroAcquisitionService;
 import com.academy.arena.service.OriginalHeroCollectionService;
 import com.academy.arena.service.OriginalHeroRuntimeProfileService;
@@ -23,15 +26,21 @@ import java.util.List;
 public class OriginalHeroApiController {
 
     private final OriginalHeroCatalog catalog;
+    private final OriginalHeroSourceCatalog sourceCatalog;
+    private final OriginalEquipmentCatalog equipmentCatalog;
     private final OriginalHeroCollectionService collectionService;
     private final OriginalHeroRuntimeProfileService runtimeProfileService;
     private final OriginalHeroAcquisitionService acquisitionService;
 
     public OriginalHeroApiController(OriginalHeroCatalog catalog,
+                                     OriginalHeroSourceCatalog sourceCatalog,
+                                     OriginalEquipmentCatalog equipmentCatalog,
                                      OriginalHeroCollectionService collectionService,
                                      OriginalHeroRuntimeProfileService runtimeProfileService,
                                      OriginalHeroAcquisitionService acquisitionService) {
         this.catalog = catalog;
+        this.sourceCatalog = sourceCatalog;
+        this.equipmentCatalog = equipmentCatalog;
         this.collectionService = collectionService;
         this.runtimeProfileService = runtimeProfileService;
         this.acquisitionService = acquisitionService;
@@ -82,6 +91,34 @@ public class OriginalHeroApiController {
                     "Không tìm thấy tướng gốc ID " + originalHeroId, ex);
         }
     }
+
+
+    /**
+     * Returns source-defined equipment choices for a hero slot. These are catalog
+     * definitions only; ownership and equip state are deliberately not implied.
+     */
+    @GetMapping("/{originalHeroId}/equipment-catalog/{slotIndex}")
+    public OriginalHeroEquipmentCatalogDto getEquipmentCatalog(
+            @PathVariable long originalHeroId,
+            @PathVariable int slotIndex) {
+        try {
+            OriginalHeroBaseProfile hero = sourceCatalog.getBaseProfile(originalHeroId);
+            if (slotIndex < 1 || slotIndex > hero.equipmentTypes().size()) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "Không tìm thấy ô trang bị " + slotIndex + " của tướng gốc " + originalHeroId);
+            }
+            int itemType = hero.equipmentTypes().get(slotIndex - 1);
+            return new OriginalHeroEquipmentCatalogDto(originalHeroId, slotIndex, itemType,
+                    equipmentCatalog.getByType(itemType), false);
+        } catch (IllegalArgumentException ex) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "Không tìm thấy dữ liệu trang bị cho tướng gốc " + originalHeroId, ex);
+        }
+    }
+
+    public record OriginalHeroEquipmentCatalogDto(long originalHeroId, int slotIndex, int itemType,
+                                                   List<OriginalEquipmentCatalog.EquipmentItem> items,
+                                                   boolean playerOwnedOnly) { }
 
     public record OriginalHeroRosterDto(int schemaVersion, int heroCount, List<JsonNode> heroes) { }
 }
