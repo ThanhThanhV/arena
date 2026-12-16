@@ -9,7 +9,7 @@ import java.util.Map;
 
 /**
  * Typed, lossless interpretation of TAB_Hero identity and raw racial base values.
- * These values are source fields, not final level/breakthrough-adjusted combat stats.
+ * Skill reference IDs (TAB_Hero) are kept distinct from canonical TAB_Skill GroupIDs.
  */
 public record OriginalHeroBaseProfile(
         long originalHeroId,
@@ -23,8 +23,11 @@ public record OriginalHeroBaseProfile(
         long starId,
         long breakId,
         long normalAttackGroupId,
+        long normalAttackReferenceId,
         List<Long> skillGroupIds,
+        List<Long> skillReferenceIds,
         List<Long> extraSkillGroupIds,
+        List<Long> extraSkillReferenceIds,
         long racialLife,
         long racialAttack,
         long racialDefense,
@@ -37,12 +40,17 @@ public record OriginalHeroBaseProfile(
 ) {
     public OriginalHeroBaseProfile {
         skillGroupIds = List.copyOf(skillGroupIds);
+        skillReferenceIds = List.copyOf(skillReferenceIds);
         extraSkillGroupIds = List.copyOf(extraSkillGroupIds);
+        extraSkillReferenceIds = List.copyOf(extraSkillReferenceIds);
         initialAttributes = Map.copyOf(initialAttributes);
     }
 
     static OriginalHeroBaseProfile from(JsonNode hero) {
         JsonNode source = hero.path("source");
+        JsonNode normalAttack = hero.path("normalAttack");
+        JsonNode skills = hero.path("skills");
+        JsonNode extraSkills = hero.path("extraSkills");
         return new OriginalHeroBaseProfile(
                 hero.path("id").asLong(),
                 source.path("s_Name").asText(),
@@ -54,9 +62,12 @@ public record OriginalHeroBaseProfile(
                 source.path("InitialStar").asInt(),
                 source.path("StarID").asLong(),
                 source.path("BreakID").asLong(),
-                source.path("NormalAttID").asLong(),
-                toLongList(source.path("u_SkillID")),
-                toLongList(source.path("u_ExtraSkillID")),
+                normalAttack.path("groupId").asLong(source.path("NormalAttID").asLong()),
+                normalAttack.path("referenceId").asLong(source.path("NormalAttID").asLong()),
+                toGroupIds(skills, source.path("u_SkillID")),
+                toReferenceIds(skills, source.path("u_SkillID")),
+                toGroupIds(extraSkills, source.path("u_ExtraSkillID")),
+                toReferenceIds(extraSkills, source.path("u_ExtraSkillID")),
                 source.path("RacialLife").asLong(),
                 source.path("RacialAtt").asLong(),
                 source.path("RacialDef").asLong(),
@@ -69,11 +80,28 @@ public record OriginalHeroBaseProfile(
         );
     }
 
+    private static List<Long> toGroupIds(JsonNode groups, JsonNode fallback) {
+        List<Long> result = new ArrayList<>();
+        if (groups.isArray() && !groups.isEmpty()) {
+            groups.forEach(group -> result.add(group.path("groupId").asLong()));
+            return result;
+        }
+        return toLongList(fallback);
+    }
+
+    private static List<Long> toReferenceIds(JsonNode groups, JsonNode fallback) {
+        List<Long> result = new ArrayList<>();
+        if (groups.isArray() && !groups.isEmpty()) {
+            groups.forEach(group -> result.add(group.path("referenceId")
+                    .asLong(group.path("groupId").asLong())));
+            return result;
+        }
+        return toLongList(fallback);
+    }
+
     private static List<Long> toLongList(JsonNode values) {
         List<Long> result = new ArrayList<>();
-        if (values.isArray()) {
-            values.forEach(value -> result.add(value.asLong()));
-        }
+        if (values.isArray()) values.forEach(value -> result.add(value.asLong()));
         return result;
     }
 
