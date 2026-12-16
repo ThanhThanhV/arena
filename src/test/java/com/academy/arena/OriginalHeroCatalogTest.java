@@ -33,6 +33,16 @@ class OriginalHeroCatalogTest {
     }
 
     @Test
+    void distinguishesNinetyFivePlayableHeroesFromPlaceholderAndNpcCatalogEntries() {
+        assertEquals(95, catalog.getAllHeroes().stream()
+                .filter(hero -> hero.path("playable").asBoolean()).count());
+        assertFalse(catalog.getHero(12408L).path("playable").asBoolean());
+        assertEquals("placeholder", catalog.getHero(12408L).path("playableKind").asText());
+        assertFalse(catalog.getHero(52512L).path("playable").asBoolean());
+        assertEquals("npc", catalog.getHero(52512L).path("playableKind").asText());
+    }
+
+    @Test
     void everyEntryHasCanonicalIdentityAndExplicitModelAvailability() {
         for (var hero : catalog.getAllHeroes()) {
             assertTrue(hero.path("id").asLong() > 0);
