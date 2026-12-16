@@ -28,7 +28,7 @@ public class OriginalHeroCollectionService {
         this.heroRepository = heroRepository;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public CollectionDto getCollection() {
         PlayerProfile player = bootstrapService.getOrCreateDefaultPlayer();
         Map<Long, List<OriginalHeroInstance>> ownedByOriginalId = heroRepository
