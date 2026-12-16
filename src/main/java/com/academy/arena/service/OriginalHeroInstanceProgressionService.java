@@ -89,6 +89,66 @@ public class OriginalHeroInstanceProgressionService {
         return getProgression(heroInstanceId);
     }
 
+    /** Break through a canonical owned instance using the current TAB_BreakThrough row costs. */
+    @Transactional
+    public InstanceProgressionDto breakthrough(long heroInstanceId) {
+        PlayerProfile player = playerRepository.findByIdForUpdate(
+                        bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        OriginalHeroInstance instance = heroRepository.findByIdAndPlayerId(heroInstanceId, player.getId())
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Không tìm thấy tướng gốc #" + heroInstanceId + " trong tài khoản."));
+
+        int currentBreakthroughLevel = Math.max(0, instance.getBreakthrough());
+        JsonNode heroProgression = progressionCatalog.getHero(instance.getOriginalHeroId());
+        boolean hasNextBreakthrough = false;
+        for (JsonNode row : heroProgression.path("breakthroughs")) {
+            JsonNode values = row.path("values");
+            if (values.isArray() && values.size() == 8
+                    && values.get(1).asInt(-1) == currentBreakthroughLevel + 1) {
+                hasNextBreakthrough = true;
+                break;
+            }
+        }
+        if (!hasNextBreakthrough) {
+            throw new IllegalStateException("Tướng đã đạt bậc đột phá tối đa theo dữ liệu APK.");
+        }
+
+        OriginalHeroBreakthrough current = progressionCatalog.getBreakthrough(
+                instance.getOriginalHeroId(), currentBreakthroughLevel);
+        long requiredStones = 0L;
+        long requiredGold = 0L;
+        JsonNode requiredItems = current.requiredItems();
+        if (!requiredItems.isArray()) {
+            throw new IllegalStateException("Dữ liệu chi phí đột phá APK không hợp lệ.");
+        }
+        for (JsonNode item : requiredItems) {
+            if (!item.isArray() || item.size() < 2) continue;
+            long itemId = item.get(0).asLong(-1);
+            long amount = item.get(1).asLong(-1);
+            if (amount < 0) {
+                throw new IllegalStateException("Dữ liệu số lượng vật phẩm đột phá không hợp lệ.");
+            }
+            if (itemId == 1001L) {
+                requiredStones = Math.addExact(requiredStones, amount);
+            } else if (itemId == 8001L) {
+                requiredGold = Math.addExact(requiredGold, amount);
+            } else {
+                throw new IllegalStateException("Chưa hỗ trợ vật phẩm đột phá APK ID " + itemId + ".");
+            }
+        }
+        if (player.getBreakthroughStones() < requiredStones || player.getGold() < requiredGold) {
+            throw new IllegalStateException("Không đủ Đá Tiến Bậc hoặc Vàng để đột phá.");
+        }
+
+        player.setBreakthroughStones(player.getBreakthroughStones() - requiredStones);
+        player.setGold(player.getGold() - requiredGold);
+        instance.setBreakthrough(currentBreakthroughLevel + 1);
+        playerRepository.save(player);
+        heroRepository.save(instance);
+        return getProgression(heroInstanceId);
+    }
+
     @Transactional
     public InstanceProgressionDto getProgression(long heroInstanceId) {
         PlayerProfile player = bootstrapService.getOrCreateDefaultPlayer();
