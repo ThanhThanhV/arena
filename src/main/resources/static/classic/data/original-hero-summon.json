@@ -1,0 +1,16 @@
+{
+ "schemaVersion": 1,
+ "sourceFiles": [
+  "TAB_WildCatch",
+  "TAB_Drop",
+  "TAB_WildCatchLucky",
+  "TAB_WildCatchLv",
+  "TAB_WildCatchShow"
+ ],
+ "banners": [],
+ "dropPools": {},
+ "luckyRewards": [],
+ "pityLevels": [],
+ "heroDisplayOdds": [],
+ "poolCoverage": {}
+}
