@@ -74,3 +74,10 @@ Branch: `v2-classic`
 - Source hero table `HeroGroup` is not always the same as the row key (for example 12408 points to HeroGroup 14406); the source catalog preserves this grouping instead of rejecting or rewriting it.
 - This establishes source-backed base stats and skill progression data, but it is not yet a combat-engine migration. Lua script semantics, attribute IDs, target rules and effects still need to be decoded and implemented before replacing BE combat.
 - Latest source-data test and catalog validation CI runs are in progress; check the latest run after the next commits.
+
+### Original APK hero progression data
+- Added `static/classic/data/original-hero-progression.json` as a separate compact source file. It contains per-hero `TAB_StarModel`, `TAB_BreakThrough` and `TAB_ElevateStar` rows for all 97 original IDs, plus `TAB_Attribute`, `TAB_HeroMaxLv` and `TAB_HeroExp` shared tables.
+- Verified progression references for every hero: all 97 have non-empty star-model, breakthrough and star-progression rows. Grouped hero 12408 correctly follows `StarID=14406` and `BreakID=14406`, while its own original hero ID remains 12408.
+- Tohka (41514), star 5 source model has raw attribute pairs `18=12923`, `19=2644`, `20=767`, `21=731`; attribute table identifies these as HP, attack, defense and speed respectively.
+- Added `OriginalHeroProgressionCatalog` and endpoints `GET /api/original-hero-progression/heroes/{id}` and `GET /api/original-hero-progression/tables`. The shared-tables endpoint intentionally excludes the duplicated 97 per-hero records.
+- These are source tables, not a finished stat formula. Level, breakthrough and star multipliers still need to be applied according to the original calculation path before replacing the current combat builder.
