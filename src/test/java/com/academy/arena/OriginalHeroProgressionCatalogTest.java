@@ -108,6 +108,21 @@ class OriginalHeroProgressionCatalogTest {
     }
 
     @Test
+    void typedStarAndBreakthroughResolversCoverAllNinetySevenOriginalHeroes() {
+        var roster = new com.academy.arena.domain.catalog.OriginalHeroCatalog(
+                new com.fasterxml.jackson.databind.ObjectMapper(), new DefaultResourceLoader());
+        for (JsonNode hero : roster.getAllHeroes()) {
+            long id = hero.path("id").asLong();
+            var firstStar = catalog.getStarProgression(id, 1);
+            var firstBreak = catalog.getBreakthrough(id, 0);
+            assertEquals(id, firstStar.originalHeroId());
+            assertTrue(firstStar.maxLevel() > 0, "missing star max level for " + id);
+            assertEquals(id, firstBreak.originalHeroId());
+            assertTrue(firstBreak.maxLevel() > 0, "missing breakthrough max level for " + id);
+        }
+    }
+
+    @Test
     void followsOriginalStarAndBreakIdsForGroupedHeroAliases() {
         JsonNode alias = catalog.getHero(12408L);
         assertEquals(14406, alias.path("starId").asInt());
