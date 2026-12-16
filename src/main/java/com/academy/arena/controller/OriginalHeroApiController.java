@@ -2,6 +2,8 @@ package com.academy.arena.controller;
 
 import com.academy.arena.domain.catalog.OriginalHeroCatalog;
 import com.academy.arena.service.OriginalHeroCollectionService;
+import com.academy.arena.service.OriginalHeroRuntimeProfileService;
+import com.academy.arena.domain.catalog.OriginalHeroRuntimeProfile;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,11 +27,14 @@ public class OriginalHeroApiController {
 
     private final OriginalHeroCatalog catalog;
     private final OriginalHeroCollectionService collectionService;
+    private final OriginalHeroRuntimeProfileService runtimeProfileService;
 
     public OriginalHeroApiController(OriginalHeroCatalog catalog,
-                                     OriginalHeroCollectionService collectionService) {
+                                     OriginalHeroCollectionService collectionService,
+                                     OriginalHeroRuntimeProfileService runtimeProfileService) {
         this.catalog = catalog;
         this.collectionService = collectionService;
+        this.runtimeProfileService = runtimeProfileService;
     }
 
     @GetMapping
@@ -46,6 +51,21 @@ public class OriginalHeroApiController {
     @GetMapping("/collection")
     public OriginalHeroCollectionService.CollectionDto getCollection() {
         return collectionService.getCollection();
+    }
+
+    @GetMapping("/runtime-profiles")
+    public List<OriginalHeroRuntimeProfile> getRuntimeProfiles() {
+        return runtimeProfileService.getAll();
+    }
+
+    @GetMapping("/{originalHeroId}/runtime-profile")
+    public OriginalHeroRuntimeProfile getRuntimeProfile(@PathVariable long originalHeroId) {
+        try {
+            return runtimeProfileService.get(originalHeroId);
+        } catch (IllegalArgumentException ex) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "Không tìm thấy tướng gốc ID " + originalHeroId, ex);
+        }
     }
 
     @GetMapping("/{originalHeroId}")
