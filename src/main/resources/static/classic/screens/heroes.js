@@ -219,7 +219,10 @@ function setOriginalTab(ui, tab) {
 }
 
 function showOriginalTabMessage(_ui, message) {
-    if (message) showToast(message);
+    const current = originalDetail;
+    if (!current || !message || current.lastTabMessage === message) return;
+    current.lastTabMessage = message;
+    showToast(message);
 }
 
 function renderOriginalCulture(ui, hero, progression, owned, loading = false, progressionError = null) {
@@ -386,6 +389,7 @@ async function openOriginalHeroDetail(hero) {
     TABS.forEach(({ btn, key }) => ui.click(btn, () => {
         if (!originalDetail || originalDetail.ui !== ui) return;
         originalDetail.tab = key;
+        originalDetail.lastTabMessage = null;
         renderOriginalDetail();
     }));
     const onState = () => { if (originalDetail && originalDetail.ui === ui) renderOriginalDetail(); };
