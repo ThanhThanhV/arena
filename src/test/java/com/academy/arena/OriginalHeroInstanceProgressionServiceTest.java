@@ -63,6 +63,38 @@ class OriginalHeroInstanceProgressionServiceTest {
     }
 
     @Test
+    void resolvesNpcSkillGroupIdsWithoutConfusingHeroReferenceKeys() {
+        var loader = new DefaultResourceLoader();
+        var mapper = new ObjectMapper();
+        var bootstrap = mock(PlayerBootstrapService.class);
+        var repository = mock(OriginalHeroInstanceRepository.class);
+        var player = new PlayerProfile();
+        player.setId(77L);
+        when(bootstrap.getOrCreateDefaultPlayer()).thenReturn(player);
+
+        var instance = new OriginalHeroInstance();
+        instance.setId(903L);
+        instance.setPlayerId(77L);
+        instance.setOriginalHeroId(52512L);
+        instance.setLevel(1);
+        instance.setBreakthrough(0);
+        instance.setStars(5);
+        instance.setShards(0);
+        when(repository.findByIdAndPlayerId(903L, 77L)).thenReturn(Optional.of(instance));
+
+        var service = new OriginalHeroInstanceProgressionService(
+                bootstrap, repository,
+                new OriginalHeroProgressionCatalog(mapper, loader),
+                new OriginalHeroCatalog(mapper, loader),
+                new OriginalHeroSourceCatalog(mapper, loader));
+        var result = service.getProgression(903L);
+
+        assertEquals(2, result.skillLevels().size());
+        assertEquals(1, result.skillLevels().get(12002L));
+        assertEquals(1, result.skillLevels().get(12003L));
+    }
+
+    @Test
     void rejectsInstancesNotOwnedByCurrentPlayer() {
         var bootstrap = mock(PlayerBootstrapService.class);
         var repository = mock(OriginalHeroInstanceRepository.class);
