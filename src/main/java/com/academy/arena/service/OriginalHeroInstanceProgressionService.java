@@ -100,6 +100,10 @@ public class OriginalHeroInstanceProgressionService {
                         "Không tìm thấy tướng gốc #" + heroInstanceId + " trong tài khoản."));
 
         int currentBreakthroughLevel = Math.max(0, instance.getBreakthrough());
+        if (instance.getLevel() <= 0) instance.setLevel(1);
+        if (instance.getBreakthrough() < 0) instance.setBreakthrough(0);
+        JsonNode canonicalHero = heroCatalog.getHero(instance.getOriginalHeroId());
+        if (instance.getStars() <= 0) instance.setStars(canonicalHero.path("initialStar").asInt(1));
         JsonNode heroProgression = progressionCatalog.getHero(instance.getOriginalHeroId());
         boolean hasNextBreakthrough = false;
         for (JsonNode row : heroProgression.path("breakthroughs")) {
