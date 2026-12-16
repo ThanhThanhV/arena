@@ -99170,5 +99170,11 @@
         }
       ]
     }
+  ],
+  "missingNormalAttacks": [
+    {
+      "heroId": 52512,
+      "groupId": 120011
+    }
   ]
 }
