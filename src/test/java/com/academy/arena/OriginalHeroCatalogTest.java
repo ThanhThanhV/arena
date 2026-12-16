@@ -20,7 +20,7 @@ class OriginalHeroCatalogTest {
     private final OriginalEquipmentCatalog equipmentCatalog = new OriginalEquipmentCatalog(mapper, resourceLoader);
 
     private OriginalHeroApiController api() {
-        return new OriginalHeroApiController(catalog, sourceCatalog, equipmentCatalog, null, null, null);
+        return new OriginalHeroApiController(catalog, sourceCatalog, equipmentCatalog, null, null, null, null);
     }
 
     @Test
