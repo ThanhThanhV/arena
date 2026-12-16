@@ -30,6 +30,44 @@ const PERF_ACTION_TYPE = {
 const SPEED_STORAGE_KEY = 'hvbv_battle_speed';
 const MUTE_STORAGE_KEY = 'hvbv_battle_muted';
 
+// Voice/âm thanh hành động gốc của Gojo (TAB_EffectPerfor.StartSound).
+// Các file tương ứng nằm trong /classic-game/res/music/effect/.
+const GOJO_FIGHT_SOUNDS = {
+    BASIC_ATTACK: '52517010',
+    'Phản Chuyển-Hách': '52517110',
+    'Lục Nhãn': '52517310',
+    'Khoảng Trống Vô Tận': '52517410',
+};
+let activeHeroVoice = null;
+const heroVoiceCache = new Map();
+function playHeroVoice(unit, ev, actionKind) {
+    if (Number(unit?.heroId) !== 52517 || localStorage.getItem(MUTE_STORAGE_KEY) === '1') return;
+    const skillName = String(ev?.skillName || '');
+    let soundId = Object.entries(GOJO_FIGHT_SOUNDS).find(([name]) =>
+        name !== 'BASIC_ATTACK' && skillName.includes(name))?.[1];
+    if (!soundId && actionKind === 'BASIC_ATTACK') soundId = GOJO_FIGHT_SOUNDS.BASIC_ATTACK;
+    if (!soundId) return;
+
+    try {
+        if (activeHeroVoice) {
+            activeHeroVoice.pause();
+            activeHeroVoice.currentTime = 0;
+        }
+        let audio = heroVoiceCache.get(soundId);
+        if (!audio) {
+            audio = new Audio('/classic-game/res/music/effect/StartSound_' + soundId + '.ogg');
+            audio.preload = 'auto';
+            audio.volume = 0.85;
+            heroVoiceCache.set(soundId, audio);
+        }
+        activeHeroVoice = audio;
+        audio.currentTime = 0;
+        const playback = audio.play();
+        if (playback?.catch) playback.catch(() => {});
+    } catch { /* trình duyệt có thể chặn phát âm thanh */ }
+}
+
+
 // Bộ âm thanh chiến đấu tổng hợp WebAudio nhẹ (không cần file mp3 ngoài)
 let _audioCtx = null;
 function playSfx(kind) {
@@ -191,6 +229,7 @@ export async function playBattle(report, opts) {
     const close = () => {
         if (closed) return;
         closed = true;
+        if (activeHeroVoice) { activeHeroVoice.pause(); activeHeroVoice.currentTime = 0; activeHeroVoice = null; }
         stage.dispose();
         root.remove();
         if (typeof opts.onClose === 'function') opts.onClose();
@@ -220,6 +259,7 @@ export async function playBattle(report, opts) {
             ev.stopPropagation();
             const next = localStorage.getItem(MUTE_STORAGE_KEY) === '1' ? '0' : '1';
             try { localStorage.setItem(MUTE_STORAGE_KEY, next); } catch { /* bỏ qua */ }
+            if (next === '1' && activeHeroVoice) { activeHeroVoice.pause(); activeHeroVoice.currentTime = 0; activeHeroVoice = null; }
             syncMute();
         };
         (field || root).appendChild(muteBtn);
@@ -856,6 +896,7 @@ export async function playBattle(report, opts) {
             return;
         }
         const target = units.get(ev.targetUnitId);
+        playHeroVoice(actor, ev, actionKind);
         if (!a) {
             await performDetachedAction(ev, hits, actionKind, actor, target);
             for (const d of deaths) await die(units.get(d.targetUnitId));
