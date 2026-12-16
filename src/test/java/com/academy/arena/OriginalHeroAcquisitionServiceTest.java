@@ -62,7 +62,8 @@ class OriginalHeroAcquisitionServiceTest {
         var mapper = new ObjectMapper();
         var loader = new DefaultResourceLoader();
         var heroCatalog = new OriginalHeroCatalog(mapper, loader);
-        var acquisitionCatalog = new OriginalHeroAcquisitionCatalog(mapper, loader, heroCatalog);
+        var summonCatalog = new OriginalHeroSummonCatalog(mapper, loader, heroCatalog);
+        var acquisitionCatalog = new OriginalHeroAcquisitionCatalog(mapper, loader, heroCatalog, summonCatalog);
         var bootstrap = mock(PlayerBootstrapService.class);
         var repository = mock(OriginalHeroInstanceRepository.class);
         var player = new PlayerProfile();
@@ -84,7 +85,8 @@ class OriginalHeroAcquisitionServiceTest {
         var mapper = new ObjectMapper();
         var loader = new DefaultResourceLoader();
         var heroCatalog = new OriginalHeroCatalog(mapper, loader);
-        var acquisitionCatalog = new OriginalHeroAcquisitionCatalog(mapper, loader, heroCatalog);
+        var summonCatalog = new OriginalHeroSummonCatalog(mapper, loader, heroCatalog);
+        var acquisitionCatalog = new OriginalHeroAcquisitionCatalog(mapper, loader, heroCatalog, summonCatalog);
         var bootstrap = mock(PlayerBootstrapService.class);
         var repository = mock(OriginalHeroInstanceRepository.class);
         var player = new PlayerProfile();
