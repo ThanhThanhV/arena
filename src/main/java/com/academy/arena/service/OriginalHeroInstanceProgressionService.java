@@ -75,7 +75,7 @@ public class OriginalHeroInstanceProgressionService {
             int currentStars,
             int shards,
             OriginalHeroStarModel starModel,
-            OriginalHeroStarProgression nextStarProgression,
+            OriginalHeroStarProgression currentStarProgression,
             OriginalHeroBreakthrough currentBreakthroughData,
             int availableStarLevels,
             int availableBreakthroughLevels
