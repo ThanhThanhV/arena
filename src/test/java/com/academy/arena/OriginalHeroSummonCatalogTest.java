@@ -58,6 +58,14 @@ class OriginalHeroSummonCatalogTest {
         assertEquals(1, catalog.getDropPoolHeroCount(2004));
         assertEquals(44, catalog.getDropPoolHeroCount(2053));
 
+        var premiumIds = new java.util.HashSet<Long>();
+        for (int dropId : new int[]{2050, 2051, 2040, 2030, 2052}) {
+            catalog.getDropPool(dropId).stream()
+                    .filter(row -> row.path("type").asInt() == 1)
+                    .forEach(row -> premiumIds.add(row.path("itemId").asLong()));
+        }
+        assertEquals(69, premiumIds.size());
+
         assertEquals(140, catalog.getPityLevels().size());
         assertEquals(2, catalog.getLuckyRewards().size());
         assertEquals(61, catalog.getHeroDisplayOdds().size());
