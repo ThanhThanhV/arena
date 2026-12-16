@@ -258,10 +258,9 @@ export async function playBattle(report, opts) {
         // Không được suy heroId từ modelKey khi modelKey rỗng, nếu không sẽ mất toàn bộ VFX.
         const templateId = String(u.templateCode || '').match(/\d{5,}/)?.[0];
         const heroIdFromTemplate = Number(templateId || 0);
-        const heroIdFromName = String(u.name || '').toLowerCase() === 'gojo satoru' ? 52517 : 0;
         unit.heroId = modelKey
             ? Math.floor(Number(modelKey.split('_')[0]) / 10)
-            : (heroIdFromTemplate || heroIdFromName);
+            : heroIdFromTemplate;
         // Ưu tiên hiệu ứng riêng theo skin (TAB_Skin.u_EffectPerforID) rồi mới rơi về heroId gốc.
         // Fallback heroId vẫn phải hoạt động kể cả khi thiếu Spine model.
         unit.perf = (modelKey && fx[modelKey]) || fx[unit.heroId] || {};
@@ -971,7 +970,8 @@ export async function playBattle(report, opts) {
     /** Nhận diện nhóm sự kiện HEAL/BUFF phát sinh từ chiêu chủ động KN1 (" thi triển [") hoặc KN3 (" tung Tuyệt Kỹ ["). */
     function supportCastKind(ev) {
         if (!ev || (ev.type !== 'HEAL' && ev.type !== 'BUFF') || !ev.actorUnitId) return null;
-        const d = ev.description || '';
+        // BattleEventDto serializes this field as `message`, not `description`.
+        const d = ev.message || '';
         if (d.includes(' tung Tuyệt Kỹ [')) return 'ULTIMATE';
         if (d.includes(' thi triển [')) return 'ACTIVE_SKILL';
         return null;
