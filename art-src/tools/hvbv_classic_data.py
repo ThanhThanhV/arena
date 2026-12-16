@@ -256,6 +256,15 @@ lucky_header, lucky_rows = load_tab('WildCatchLucky')
 lucky_level_header, lucky_level_rows = load_tab('WildCatchLv')
 show_header, show_rows = load_tab('WildCatchShow')
 
+def parse_lua_value(value):
+    value = value.strip()
+    if value.startswith('{') and value.endswith('}'):
+        return [parse_lua_value(part) for part in split_top(value[1:-1])]
+    if value == 'nil': return None
+    if value == 'true': return True
+    if value == 'false': return False
+    return lua_value(value)
+
 def parsed_table_row(header, values):
     return {key: parse_lua_value(value) for key, value in row_dict(header, values).items()}
 
