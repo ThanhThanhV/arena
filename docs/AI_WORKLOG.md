@@ -120,6 +120,16 @@ Branch: `v2-classic`
 - This is not an executable skill interpreter. The repository's checked client Lua renders skill descriptions, HP and buffs received in battle responses; authoritative operator semantics for target selection, damage, buffs, durations and triggers remain unverified.
 
 
+## 2026-12-16 — Remove prototype progression from canonical roster response
+
+Branch: `v2-classic`
+
+- Changed `GET /api/original-hero-collection` collection envelope to schema version 2.
+- Owned instance entries now expose only the instance identity needed for ownership counting.
+- Removed `level`, `tier`, `stars`, `shards` and `skinCode` from this canonical roster response. Those values are legacy `HeroInstance` fields and are not verified APK progression/skin state.
+- Frontend roster currently consumes `instances.length` only for duplicate ownership display, so the response change preserves that behavior without leaking prototype progression.
+- This does not yet delete legacy persistence columns or migrate the progression service; those changes require the full consumer/dependency cutover.
+
 ## 2026-12-16 — 97-hero APK asset integrity gate
 
 Branch: `v2-classic`
