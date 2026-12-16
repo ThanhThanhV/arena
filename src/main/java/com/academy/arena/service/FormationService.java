@@ -82,6 +82,7 @@ public class FormationService {
         List<FormationSlot> existingSlots = slotRepo.findByPlayerIdOrderBySlotIndexAsc(profile.getId());
         for (FormationSlot slot : existingSlots) {
             slot.setHeroInstanceId(assignedBySlot.getOrDefault(slot.getSlotIndex(), null));
+            slot.setOriginalHeroInstanceId(null);
             slotRepo.save(slot);
         }
     }

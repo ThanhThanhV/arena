@@ -27,6 +27,10 @@ public class FormationSlot {
 
     private Long heroInstanceId;
 
+    /** Canonical APK instance reference; mutually exclusive with the retired prototype instance reference. */
+    @Column(name = "original_hero_instance_id")
+    private Long originalHeroInstanceId;
+
     public FormationSlot() {
     }
 
@@ -60,5 +64,13 @@ public class FormationSlot {
 
     public void setHeroInstanceId(Long heroInstanceId) {
         this.heroInstanceId = heroInstanceId;
+    }
+
+    public Long getOriginalHeroInstanceId() {
+        return originalHeroInstanceId;
+    }
+
+    public void setOriginalHeroInstanceId(Long originalHeroInstanceId) {
+        this.originalHeroInstanceId = originalHeroInstanceId;
     }
 }

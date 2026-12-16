@@ -1,5 +1,16 @@
 # AI Work Log — Academy Arena
 
+## 2026-12-16 — Canonical formation persistence bridge
+
+Branch: `v2-classic`
+
+- Added `original_hero_instance_id` to the existing formation slot row, keeping canonical instance identity separate from legacy prototype identity.
+- Added `OriginalHeroFormationService` and `GET/PUT /api/original-heroes/formation`, validating that every selected instance belongs to the current player and preventing duplicate slot/instance assignments.
+- Saving a canonical formation clears prototype slot references; saving through the legacy formation endpoint clears canonical references. The two identity systems cannot silently coexist in one formation.
+- Added API client methods and service regression tests for successful canonical assignment, duplicate selection and non-owned instance rejection.
+- This slice does not connect canonical units to combat. `CombatTeamBuilderService`, `CombatUnit` and replay/render snapshots remain the next major dependency chain. No prototype stats or skill definitions are reused.
+- Test execution is pending; CI must be checked after the branch update.
+
 ## 2026-12-16 — Original Học Viện Bá Vương roster migration
 
 Branch: `v2-classic`

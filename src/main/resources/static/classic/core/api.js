@@ -51,6 +51,11 @@ async function requestJson(url, options = {}, retriedCsrf = false) {
 export const GameApi = {
     getState: () => requestJson('/api/state'),
     getOriginalHeroCollection: () => requestJson('/api/original-heroes/collection'),
+    getOriginalHeroFormation: () => requestJson('/api/original-heroes/formation'),
+    updateOriginalHeroFormation: (payload) => requestJson('/api/original-heroes/formation', {
+        method: 'PUT',
+        body: JSON.stringify(payload)
+    }),
     grantOriginalHeroTutorialFirstSummon: () => requestJson('/api/original-heroes/tutorial-first-summon', { method: 'POST' }),
     getOriginalHeroSourceData: (originalHeroId) => requestJson(`/api/original-heroes/${originalHeroId}/source-data`),
     getOriginalHeroInstanceProgression: (instanceId) => requestJson(`/api/original-hero-progression/instances/${instanceId}`),

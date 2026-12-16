@@ -116,6 +116,15 @@ The canonical 97-hero collection now has a player-facing API and the classic her
 - Legacy instances without `originalHeroId` return HTTP 409. Unknown or non-owned instance IDs return HTTP 404. There is deliberately no fallback through `templateCode`.
 - This endpoint is read-only. It does not spend items, update level/stars/breakthrough, or calculate combat stats. Mutation is still blocked until the original APK's consume requirements and attribute formulas are decoded and connected to canonical inventory/resource ownership.
 
+### 9. Canonical identity in formation persistence (staged)
+
+- Added nullable `formation_slots.original_hero_instance_id` alongside the legacy `hero_instance_id`; the new column stores only an owned `OriginalHeroInstance.id`, never an APK hero ID or prototype template code.
+- Added `GET/PUT /api/original-heroes/formation`. The write path validates ownership against `OriginalHeroInstanceRepository`, rejects duplicate instances/slots, requires at least one deployed hero, and clears legacy slot references when a canonical lineup is saved.
+- The legacy `PUT /api/formation` path clears the canonical reference when it writes a prototype lineup, preventing both identity systems from occupying the same slot.
+- Added classic API client methods for the canonical formation endpoints.
+- This is a persistence/API bridge only. `CombatTeamBuilderService` still consumes legacy `heroInstanceId` and `HeroTemplate`; canonical formation is not yet battle-ready and must not be advertised as playable until the combat adapter and snapshot/render path are migrated.
+- Schema change is additive; no existing player data is deleted or converted.
+
 ## Guardrails
 
 - Work only on `v2-classic`; never commit this work to `master`.
