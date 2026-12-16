@@ -63,3 +63,14 @@ Branch: `v2-classic`
 - CI for the previous roster API commits completed successfully: runs `49704960361`, `49704973357`, and `49705028660`.
 - Filter implementation commits: `bfcc8f8` (catalog), `510821e` (controller), `0859215` and `28f284c` (tests).
 - Current CI for the filter slice must still be checked after the latest test correction.
+
+### APK combat-source extraction
+- Found the original APK Lua tables already stored in the repository: `TAB_Hero_1.lua` plus `TAB_Skill_1.lua`, `TAB_Skill_2.lua` and `TAB_Skill_3.lua`.
+- Verified `TAB_Hero_1.lua` contains exactly 97 hero rows and its complete set of 97 table keys matches the 97 IDs in `hero-catalog.json` (no missing IDs in either direction).
+- Tohka (41514) source row confirms base source values: RacialLife 1,113,900; RacialAtt 228,200; RacialDef 63,800; RacialSpeed 57,600; NormalAttID 415140; four skill groups 415141–415144.
+- Extracted the original hero table columns and all matching skill-level rows into `static/classic/data/original-hero-source.json`: 97 heroes and 4,545 skill records, preserving raw skill scripts, attributes, descriptions and level progression rather than translating them into prototype definitions.
+- Added `OriginalHeroSourceCatalog` validation and `GET /api/original-heroes/{id}/source-data`. The API serves the exact raw source structure and returns 404 for unknown IDs.
+- Two skill groups for Boss Guild (52512: 120021 and 120031) have no matching rows in the three checked skill tables. They are explicitly retained as missing source groups, not fabricated.
+- Source hero table `HeroGroup` is not always the same as the row key (for example 12408 points to HeroGroup 14406); the source catalog preserves this grouping instead of rejecting or rewriting it.
+- This establishes source-backed base stats and skill progression data, but it is not yet a combat-engine migration. Lua script semantics, attribute IDs, target rules and effects still need to be decoded and implemented before replacing BE combat.
+- Latest source-data test and catalog validation CI runs are in progress; check the latest run after the next commits.
