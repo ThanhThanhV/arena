@@ -277,8 +277,12 @@ function renderOriginalCulture(ui, hero, progression, owned, loading = false, pr
     }
     // Tăng cấp đã nối riêng với TAB_HeroExp và original_hero_instances.
     const canLevelUp = owned && !!progression && Number(level) < Number(maxLevel);
-    hideOriginalHeroActions(ui, canLevelUp);
-    ui.show('Button_lv_up', canLevelUp);
+    const canBreakthrough = owned && !!progression
+        && Number(level) >= Number(maxLevel)
+        && Number(progression.availableBreakthroughLevels || 0) > Number(currentBreakthrough || 0) + 1;
+    hideOriginalHeroActions(ui, canLevelUp || canBreakthrough);
+    ui.show('Button_lv_up', canLevelUp || canBreakthrough);
+    ui.text('Text_lv_up', canBreakthrough && !canLevelUp ? 'Đột phá' : 'Tăng cấp');
 }
 
 function hideOriginalHeroActions(ui, keepLevelUp = false) {
@@ -401,7 +405,28 @@ async function openOriginalHeroDetail(hero) {
             active.progressionLoading = true;
             active.progressionError = null;
             renderOriginalDetail();
-            const updated = await GameApi.levelUpOriginalHeroInstance(active.instanceId, 1);
+            const current = active.progression;
+            const atLevelCap = Number(current.currentLevel) >= Number(current.maxLevel);
+            let updated;
+            if (atLevelCap) {
+                const nextExists = Number(current.availableBreakthroughLevels || 0)
+                    > Number(current.currentBreakthrough || 0) + 1;
+                if (!nextExists) throw new Error('Tướng đã đạt giới hạn đột phá theo dữ liệu APK.');
+                const costs = (current.currentBreakthroughData?.requiredItems || [])
+                    .filter(item => Array.isArray(item) && item.length >= 2)
+                    .map(item => Number(item[1]).toLocaleString('vi-VN') + ' '
+                        + (Number(item[0]) === 1001 ? 'Đá Tiến Bậc'
+                            : Number(item[0]) === 8001 ? 'Vàng' : 'Vật phẩm ' + item[0]))
+                    .join(' + ');
+                if (!window.confirm('Đột phá tướng? Chi phí: ' + (costs || 'Miễn phí'))) {
+                    active.progressionLoading = false;
+                    renderOriginalDetail();
+                    return;
+                }
+                updated = await GameApi.breakthroughOriginalHeroInstance(active.instanceId);
+            } else {
+                updated = await GameApi.levelUpOriginalHeroInstance(active.instanceId, 1);
+            }
             if (originalDetail !== active || active.closed) return;
             active.progression = updated;
             active.progressionLoading = false;
