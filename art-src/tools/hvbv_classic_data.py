@@ -378,3 +378,119 @@ for target in [
         json.dump(summon_catalog, stream, ensure_ascii=False, indent=1)
 print('original summon banners:', len(wild_entries), '| drop pools:', len(drop_pools),
     '| pity levels:', len(pity_levels), '| show odds:', len(hero_display_odds))
+
+
+# Export all source-backed acquisition routes for the original 97-entry roster.
+activity_exchange_header, activity_exchange_rows = load_tab('ActivityHeroExchange')
+prophet_exchange_header, prophet_exchange_rows = load_tab('ProphetExchange')
+hero_soul_header, hero_soul_rows = load_tab('HeroSoul')
+guide_task_header, guide_task_rows = load_tab('GuideTask')
+
+activity_exchange = []
+activity_hero_ids = set()
+for table_key, values in sorted(activity_exchange_rows.items()):
+    row = parsed_table_row(activity_exchange_header, values)
+    hero_id = int(row['HeroID'])
+    activity_hero_ids.add(hero_id)
+    activity_exchange.append({
+        'originalHeroId': hero_id,
+        'exchangeValue': row.get('Value')
+    })
+
+prophet_exchange = []
+prophet_hero_ids = set()
+for table_key, values in sorted(prophet_exchange_rows.items()):
+    row = parsed_table_row(prophet_exchange_header, values)
+    candidates = []
+    for candidate in row.get('u_Hero') or []:
+        hero_id, weight = int(candidate[0]), int(candidate[1])
+        prophet_hero_ids.add(hero_id)
+        candidates.append({'originalHeroId': hero_id, 'weight': weight})
+    demand = row.get('u_Demand') or []
+    prophet_exchange.append({
+        'id': int(table_key),
+        'race': row.get('Race'),
+        'star': row.get('Star'),
+        'heroes': candidates,
+        'cost': {'itemId': demand[0], 'count': demand[1]} if len(demand) >= 2 else None
+    })
+
+hero_soul = []
+for table_key, values in sorted(hero_soul_rows.items()):
+    row = parsed_table_row(hero_soul_header, values)
+    hero_soul.append({
+        'id': int(table_key),
+        'originalHeroId': row.get('HeroID'),
+        'score': row.get('Score'),
+        'sendBack': row.get('u_SendBack'),
+        'rebornCost': row.get('u_RebornCost'),
+        'dialogue': row.get('s_Dialogue')
+    })
+
+guide_values = guide_task_rows.get(5003)
+if not guide_values:
+    raise ValueError('Missing original tutorial first-summon guide task 5003')
+guide_row = parsed_table_row(guide_task_header, guide_values)
+guide_action = guide_row.get('u_ExecuteScript') or []
+guide_reward = guide_row.get('u_TypeParameter') or []
+if len(guide_action) < 2 or not guide_reward or not guide_reward[0]:
+    raise ValueError('Tutorial task 5003 no longer contains the verified first-summon action/reward')
+tutorial_first_summon = {
+    'guideTaskId': 5003,
+    'nextGuideTaskId': guide_row.get('JumpId'),
+    'action': f'{guide_action[0]}.{guide_action[1]}',
+    'originalHeroId': int(guide_reward[0][0]),
+    'fixedHeroReward': True
+}
+
+standard_summon_hero_ids = set()
+for rows in drop_pools.values():
+    for row in rows:
+        if row['type'] == 1:
+            standard_summon_hero_ids.add(int(row['itemId']))
+
+non_playable_heroes = [
+    {'originalHeroId': 12408, 'kind': 'placeholder', 'name': 'Anh Hùng Vô Hiệu',
+     'reason': 'TAB_Hero invalid hero placeholder; not present in summon or exchange acquisition tables.'},
+    {'originalHeroId': 52512, 'kind': 'npc', 'name': 'Boss Guild',
+     'reason': 'Boss/NPC source entry without player acquisition route or playable character assets.'}
+]
+non_playable_ids = {row['originalHeroId'] for row in non_playable_heroes}
+playable_hero_ids = set(int(hero_id) for hero_id in hero_rows) - non_playable_ids
+covered_playable_ids = playable_hero_ids & (
+    standard_summon_hero_ids | activity_hero_ids | prophet_hero_ids
+)
+uncovered_playable_ids = sorted(playable_hero_ids - covered_playable_ids)
+if len(playable_hero_ids) != 95 or uncovered_playable_ids:
+    raise ValueError(f'Original playable hero acquisition coverage incomplete: {uncovered_playable_ids}')
+
+acquisition_catalog = {
+    'schemaVersion': 2,
+    'sourceFile': 'src/main/java/com/academy/arena/game/assets/src/data/TAB_GuideTask_1.lua',
+    'sourceFiles': ['TAB_WildCatch', 'TAB_Drop', 'TAB_ActivityHeroExchange',
+                    'TAB_ProphetExchange', 'TAB_HeroSoul'],
+    'tutorialFirstSummon': tutorial_first_summon,
+    'activityHeroExchange': activity_exchange,
+    'prophetExchange': prophet_exchange,
+    'heroSoul': hero_soul,
+    'nonPlayableHeroes': non_playable_heroes,
+    'acquisitionCoverage': {
+        'playableHeroCount': len(playable_hero_ids),
+        'standardSummonHeroIds': sorted(standard_summon_hero_ids),
+        'activityHeroExchangeHeroIds': sorted(activity_hero_ids),
+        'prophetExchangeHeroIds': sorted(prophet_hero_ids),
+        'playableHeroIds': sorted(playable_hero_ids),
+        'coveredPlayableHeroIds': sorted(covered_playable_ids),
+        'uncoveredPlayableHeroIds': uncovered_playable_ids
+    }
+}
+for target in [
+    os.path.join(PACK, 'classic', 'original-hero-acquisition.json'),
+    os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..',
+        'src', 'main', 'resources', 'static', 'classic', 'data', 'original-hero-acquisition.json'))
+]:
+    os.makedirs(os.path.dirname(target), exist_ok=True)
+    with open(target, 'w', encoding='utf-8') as stream:
+        json.dump(acquisition_catalog, stream, ensure_ascii=False, indent=1)
+print('original acquisition:', len(playable_hero_ids), 'playable heroes covered; '
+    'activity exchanges:', len(activity_exchange), '| prophet groups:', len(prophet_exchange))
