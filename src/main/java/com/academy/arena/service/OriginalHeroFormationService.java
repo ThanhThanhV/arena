@@ -38,7 +38,7 @@ public class OriginalHeroFormationService {
         this.slotRepository = slotRepository;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public FormationDto getFormation() {
         PlayerProfile player = bootstrapService.getOrCreateDefaultPlayer();
         return toDto(player, slotRepository.findByPlayerIdOrderBySlotIndexAsc(player.getId()));
