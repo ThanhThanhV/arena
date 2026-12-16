@@ -45,14 +45,36 @@ public class OriginalHeroSourceCatalog {
                 JsonNode source = hero.path("source");
                 JsonNode skillGroups = hero.path("skills");
                 JsonNode normalAttack = hero.path("normalAttack");
+                JsonNode starModels = hero.path("starModels");
+                JsonNode breakthroughs = hero.path("breakthroughs");
+                JsonNode starProgression = hero.path("starProgression");
                 if (id <= 0 || !source.path("s_Name").isTextual()
                         || !source.path("u_SkillID").isArray()
                         || source.path("u_SkillID").size() != skillGroups.size()
                         || normalAttack.path("groupId").asLong(-1) != source.path("NormalAttID").asLong(0)
                         || !normalAttack.path("levels").isArray()
+                        || !starModels.isArray() || starModels.isEmpty()
+                        || !breakthroughs.isArray() || breakthroughs.isEmpty()
+                        || !starProgression.isArray() || starProgression.isEmpty()
                         || (normalAttack.path("levels").isEmpty()
                             && !(id == 52512L && normalAttack.path("groupId").asLong() == 120011L))) {
                     throw new IllegalStateException("Invalid source hero record: " + id);
+                }
+
+                for (JsonNode model : starModels) {
+                    if (model.path("HeroId").asLong(-1) != source.path("StarID").asLong(0)) {
+                        throw new IllegalStateException("Invalid star model reference for hero " + id);
+                    }
+                }
+                for (JsonNode breakthrough : breakthroughs) {
+                    if (breakthrough.path("BreakID").asLong(-1) != source.path("BreakID").asLong(0)) {
+                        throw new IllegalStateException("Invalid breakthrough reference for hero " + id);
+                    }
+                }
+                for (JsonNode progression : starProgression) {
+                    if (progression.path("StarID").asLong(-1) != source.path("StarID").asLong(0)) {
+                        throw new IllegalStateException("Invalid star progression reference for hero " + id);
+                    }
                 }
 
                 for (int i = 0; i < skillGroups.size(); i++) {
