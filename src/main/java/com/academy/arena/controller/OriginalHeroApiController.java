@@ -2,7 +2,6 @@ package com.academy.arena.controller;
 
 import com.academy.arena.domain.catalog.OriginalHeroCatalog;
 import com.academy.arena.domain.catalog.OriginalHeroRuntimeProfile;
-import com.academy.arena.domain.catalog.OriginalHeroSourceCatalog;
 import com.academy.arena.service.OriginalHeroAcquisitionService;
 import com.academy.arena.service.OriginalHeroCollectionService;
 import com.academy.arena.service.OriginalHeroRuntimeProfileService;
@@ -27,18 +26,15 @@ public class OriginalHeroApiController {
     private final OriginalHeroCollectionService collectionService;
     private final OriginalHeroRuntimeProfileService runtimeProfileService;
     private final OriginalHeroAcquisitionService acquisitionService;
-    private final OriginalHeroSourceCatalog sourceCatalog;
 
     public OriginalHeroApiController(OriginalHeroCatalog catalog,
                                      OriginalHeroCollectionService collectionService,
                                      OriginalHeroRuntimeProfileService runtimeProfileService,
-                                     OriginalHeroAcquisitionService acquisitionService,
-                                     OriginalHeroSourceCatalog sourceCatalog) {
+                                     OriginalHeroAcquisitionService acquisitionService) {
         this.catalog = catalog;
         this.collectionService = collectionService;
         this.runtimeProfileService = runtimeProfileService;
         this.acquisitionService = acquisitionService;
-        this.sourceCatalog = sourceCatalog;
     }
 
     @GetMapping
@@ -74,17 +70,6 @@ public class OriginalHeroApiController {
         } catch (IllegalArgumentException ex) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND,
                     "Không tìm thấy tướng gốc ID " + originalHeroId, ex);
-        }
-    }
-
-    /** Raw TAB_Hero/TAB_Skill source rows for exact original skill reconstruction. */
-    @GetMapping("/{originalHeroId}/source-data")
-    public JsonNode getSourceData(@PathVariable long originalHeroId) {
-        try {
-            return sourceCatalog.getHero(originalHeroId);
-        } catch (IllegalArgumentException ex) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
-                    "Không tìm thấy dữ liệu nguồn tướng ID " + originalHeroId, ex);
         }
     }
 
