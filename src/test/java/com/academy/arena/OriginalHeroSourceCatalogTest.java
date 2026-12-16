@@ -5,6 +5,7 @@ import com.academy.arena.domain.catalog.OriginalHeroSourceCatalog;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.DefaultResourceLoader;
+import org.springframework.web.server.ResponseStatusException;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -70,7 +71,7 @@ class OriginalHeroSourceCatalogTest {
 
         assertEquals(41514, tohka.path("id").asInt());
         assertEquals(1113900, tohka.path("source").path("RacialLife").asInt());
-        assertThrows(IllegalArgumentException.class, () -> api.getSourceData(-1L));
+        assertThrows(ResponseStatusException.class, () -> api.getSourceData(-1L));
     }
 
     @Test
