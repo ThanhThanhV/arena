@@ -65,7 +65,7 @@ public class OriginalHeroInstanceProgressionService {
         OriginalHeroBreakthrough currentBreakthrough = progressionCatalog.getBreakthrough(
                 instance.getOriginalHeroId(), instance.getBreakthrough());
         // UIMyHero.lua: maxLv = min(starMd.Level, breakMd.MaxLevel).
-        int maxLevel = Math.min(currentStarModel.level(), currentBreakthrough.maxLevel());
+        int maxLevel = Math.min(currentStarModel.maxLevel(), currentBreakthrough.maxLevel());
         int upgraded = 0;
         for (int i = 0; i < times && instance.getLevel() < maxLevel; i++) {
             OriginalHeroProgressionCatalog.HeroLevelCost cost =
@@ -113,7 +113,7 @@ public class OriginalHeroInstanceProgressionService {
                 progressionCatalog.getStarProgression(originalHeroId, stars);
         OriginalHeroBreakthrough breakthrough =
                 progressionCatalog.getBreakthrough(originalHeroId, breakthroughLevel);
-        int maxLevel = Math.min(starModel.level(), breakthrough.maxLevel());
+        int maxLevel = Math.min(starModel.maxLevel(), breakthrough.maxLevel());
 
         Map<String, Long> attributes = new LinkedHashMap<>();
         for (var attribute : starModel.attributes().entrySet()) {
