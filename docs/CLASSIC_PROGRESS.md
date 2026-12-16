@@ -1,6 +1,6 @@
 # Tiến độ tái hiện Học Viện Bá Vương (nhánh `v2-classic`)
 
-Cập nhật: 2026-12-15. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
+Cập nhật: 2026-12-16. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
 
 > Tài nguyên gốc (ảnh, csb, Spine, runtime Spine) chỉ dùng **cục bộ**: nằm trong `hvbv-pack/` (gitignore) hoặc phục vụ thẳng từ thư mục APK giải nén qua `/classic-game/**`. Không commit, không phát hành.
 
@@ -15,6 +15,7 @@ Cập nhật: 2026-12-15. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
 - Đã nối điều hướng trái/phải và sáu tab của `UIMyHero`. Collection backend trả `instances[].instanceId` (không phải `id`); client đã sửa đúng field và gọi `GET /api/original-hero-progression/instances/{instanceId}`.
 - Endpoint instance progression đã tồn tại ở backend và đọc trực tiếp bảng APK theo `HeroInstance.originalHeroId`; trước đây client không dùng endpoint này và còn tìm bản thể trong `/api/state`, dễ rơi vào renderer prototype. Client hiện dùng endpoint source-backed để hiển thị cấp/bậc/sao; không gọi `renderCulture`, `renderEquip`, `renderGift`, `renderStar` hoặc `renderTreasure` prototype cho hồ sơ tướng gốc.
 - Tiến trình instance hiện trả thêm thuộc tính theo tên lấy trực tiếp từ `attributeDefinitions` của APK; tab Dưỡng hiển thị HP/Công/Thủ/Tốc từ `starModel.attributes`, không lấy chỉ số tính từ `HeroTemplate` prototype.
+- Tách riêng `original_level`, `original_breakthrough`, `original_stars`, `original_shards` trên `HeroInstance`; endpoint chỉ đọc các trường canonical này. Khi instance gốc chưa có dữ liệu canonical, khởi tạo cấp 1/bậc 0/sao khởi đầu/mảnh 0 theo catalog 97 tướng. Không đọc `level/tier/stars/shards` prototype để suy ra tiến trình gốc.
 - Các thao tác tăng cấp/trang bị/ấn ký/thiên phú/bảo khí/thức tỉnh chưa được nối với service source-backed; nút thao tác bị ẩn thay vì gửi nhầm `HeroService` prototype. Những màn này cần được khôi phục theo CSB và API gốc ở các bước tiếp theo.
 - Thức tỉnh vẫn ở chế độ đọc và khóa nút xác nhận: logic chọn phôi cũ dựa trên `templateCode` prototype, chưa chứng minh được mapping phôi cho 97 tướng gốc.
 - Khi thao tác cập nhật state, màn chi tiết đang mở tự render lại. Hồ sơ catalog của tướng chưa sở hữu không hiển thị nút thao tác giả.
