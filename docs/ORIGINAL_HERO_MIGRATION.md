@@ -120,3 +120,21 @@ Do not loosen `hero_instances.template_code` or start writing original IDs into 
 5. Tests covering bootstrap, all summon entry points, ownership/duplicates, hero operations and formation-to-battle handoff.
 
 The source catalog currently exposes `quality`, `race`, `type`, `modelId`, `skills` and `skillIds`; these are APK fields. They must not be assigned guessed meanings in the old `Rarity`, `Faction` or `HeroRole` enums. Any game-specific interpretation must be explicit and separately testable.
+
+
+## Tutorial acquisition source verification (2026-12-16)
+
+A targeted read of the original APK table
+`src/main/java/com/academy/arena/game/assets/src/data/TAB_GuideTask_1.lua`
+found the first-summon tutorial sequence:
+
+- Guide task `5003` opens `UICall` and operates `Button_call_one`.
+- Its task type parameter contains the fixed original hero ID `12516`.
+- The next guide task is `5004`, which closes the obtain-result flow.
+
+This is concrete evidence for the tutorial's first guaranteed summon, not evidence that 12516 is one of four heroes granted at account creation. The migration now records this fact in
+`src/main/resources/static/classic/data/original-hero-acquisition.json`,
+validates that the ID exists in the canonical 97-hero catalog, and exposes it through
+`GET /api/original-heroes/tutorial-first-summon`.
+
+Do not reuse this one tutorial reward as a general summon pool or infer the remaining summon probabilities from it. The bootstrap cutover remains blocked until the initial account/guide sequence and all instance consumers can be switched together without leaving an original-ID hero unable to upgrade or enter combat.
