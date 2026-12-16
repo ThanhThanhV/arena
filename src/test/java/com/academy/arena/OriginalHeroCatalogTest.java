@@ -48,7 +48,7 @@ class OriginalHeroCatalogTest {
     void originalHeroApiExposesOnlyTheCanonicalNinetySevenEntryRoster() {
         var api = new OriginalHeroApiController(catalog);
 
-        var roster = api.getRoster();
+        var roster = api.getRoster(null, null, null, null);
 
         assertEquals(1, roster.schemaVersion());
         assertEquals(97, roster.heroCount());
