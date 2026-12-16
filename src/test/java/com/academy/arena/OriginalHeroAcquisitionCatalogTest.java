@@ -6,6 +6,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.DefaultResourceLoader;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class OriginalHeroAcquisitionCatalogTest {
@@ -27,5 +31,23 @@ class OriginalHeroAcquisitionCatalogTest {
         assertTrue(firstSummon.fixedHeroReward());
         assertTrue(heroCatalog.contains(firstSummon.originalHeroId()));
         assertTrue(firstSummon.sourceFile().endsWith("TAB_GuideTask_1.lua"));
+    }
+
+    @Test
+    void acquisitionRecordMatchesTheActualGuideTaskRewardNotJustItsUiAction() throws IOException {
+        String source = Files.readString(Path.of(
+                "src/main/java/com/academy/arena/game/assets/src/data/TAB_GuideTask_1.lua"
+        ));
+
+        // TAB_GuideTask[5003]: next task 5004, action Button_call_one, fixed reward {{12516}}.
+        assertTrue(source.contains(
+                "TAB_GuideTask[5003] = {5004,{},0,{\\"g_openDlgWithName(%s,DlgManager._ui):changeCall({index = 1})\\",\\"UICall\\"},0,{},{{\\"UICall\\",300}},100,1,{\\"UICall\\",\\"Button_call_one\\"},3,{{12516}},3,1,{},{},5,{},{},75,{0}}"
+        ));
+
+        // The later tutorial tasks use 12516 as a battle target / hero to inspect or upgrade.
+        // They are not additional summon rewards.
+        assertTrue(source.contains("TAB_GuideTask[5010] = {5011"));
+        assertTrue(source.contains("TAB_GuideTask[5011] = {5012"));
+        assertFalse(source.contains("TAB_GuideTask[5010] = {5011,{},0,{},0,{},{{12516}}"));
     }
 }
