@@ -27,7 +27,7 @@
   "withDraw": 96,
   "skinWithSpine": 131,
   "skillCount": 334,
-  "skillIconsAvailable": 332,
+  "skillIconsAvailable": 334,
   "missingSkillData": [],
   "extraSkillCount": 3
  },
@@ -5742,14 +5742,14 @@
      "name": "Huyết thống Long tộc",
      "description": "Mỗi lượt tăng thêm 10% lực công, nhận % HP miễn dịch Super Armor, Thẻ Tarot, sát thương thần  khí",
      "icon": 120021,
-     "iconAvailable": false
+     "iconAvailable": true
     },
     {
      "id": 120031,
      "name": "Trăm Nghìn Vụ Nổ",
      "description": "Gây cho toàn thể địch 168% ST ma pháp,  kèm mất HP, duy trì 2 lượt",
      "icon": 120031,
-     "iconAvailable": false
+     "iconAvailable": true
     }
    ],
    "modelId": "120021",
