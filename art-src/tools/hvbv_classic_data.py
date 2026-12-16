@@ -64,7 +64,7 @@ def indexed_skills(rows, header):
         if group is not None and (group not in result or level == 1):
             result[group] = row
         # TAB_Hero may reference a TAB_Skill row key instead of its GroupID.
-        result[table_key] = row
+        result.setdefault(table_key, row)
     return result
 
 def read_skill(skill_id, source_skills, local_skills, skill_icon_dir):
