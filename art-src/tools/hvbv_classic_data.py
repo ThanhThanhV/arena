@@ -58,10 +58,13 @@ def number_list(value):
 def indexed_skills(rows, header):
     columns = {name: i for i, name in enumerate(header or [])}
     result = {}
-    for values in rows.values():
+    for table_key, values in rows.items():
         group, level = field(values, columns, 'GroupID'), field(values, columns, 'Level')
+        row = row_dict(header, values)
         if group is not None and (group not in result or level == 1):
-            result[group] = row_dict(header, values)
+            result[group] = row
+        # TAB_Hero may reference a TAB_Skill row key instead of its GroupID.
+        result[table_key] = row
     return result
 
 def read_skill(skill_id, source_skills, local_skills, skill_icon_dir):
