@@ -317,6 +317,7 @@ function openOriginalHeroDetail(hero) {
     progressionPanel.appendChild(detailNode('h3', '', 'Tiến cấp gốc từ APK'));
     progressionPanel.appendChild(detailNode('small', 'hv-original-progression-muted', 'Đang tải bảng sao và đột phá…'));
     info.appendChild(progressionPanel);
+    const animationList = detailNode('div', 'hv-original-skins');
     if (hero.modelAvailable) {
         info.appendChild(detailNode('h3', '', 'Animation có trong Spine'));
         info.appendChild(animationList);
@@ -325,7 +326,6 @@ function openOriginalHeroDetail(hero) {
     let stage = null;
     let closed = false;
     let modelLoadSeq = 0;
-    const animationList = detailNode('div', 'hv-original-skins');
     const playModel = async (model, label) => {
         if (!stage || closed) return;
         const requestSeq = ++modelLoadSeq;
