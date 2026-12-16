@@ -13,9 +13,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Read-only bridge between an owned canonical hero instance and the exact APK
- * progression rows. It intentionally performs no legacy HeroTemplate/stat
- * calculation and does not spend resources or mutate player state.
+ * Canonical progression bridge between an owned hero instance and exact APK
+ * progression rows. It seeds the separate original_* state once from catalog
+ * defaults, and never reads prototype level/tier/stars/shards or HeroTemplate stats.
  */
 @Service
 public class OriginalHeroInstanceProgressionService {
