@@ -49,26 +49,21 @@ public class OriginalHeroSourceCatalog {
                 if (id <= 0 || !source.path("s_Name").isTextual()
                         || !source.path("u_SkillID").isArray()
                         || source.path("u_SkillID").size() != skillGroups.size()
-                        || normalAttack.path("groupId").asLong(-1) != source.path("NormalAttID").asLong(0)
-                        || !normalAttack.path("levels").isArray()
-                        || (normalAttack.path("levels").isEmpty()
-                            && !(id == 52512L && normalAttack.path("groupId").asLong() == 120011L))) {
+                        || normalAttack.path("referenceId").asLong(normalAttack.path("groupId").asLong(-1))
+                            != source.path("NormalAttID").asLong(0)
+                        || !normalAttack.path("levels").isArray() || normalAttack.path("levels").isEmpty()) {
                     throw new IllegalStateException("Invalid source hero record: " + id);
                 }
 
                 for (int i = 0; i < skillGroups.size(); i++) {
                     JsonNode group = skillGroups.get(i);
                     long groupId = group.path("groupId").asLong(0);
-                    if (groupId != source.path("u_SkillID").get(i).asLong(-1)
-                            || !group.path("levels").isArray()) {
+                    if (group.path("referenceId").asLong(groupId)
+                            != source.path("u_SkillID").get(i).asLong(-1)
+                            || !group.path("levels").isArray() || group.path("levels").isEmpty()) {
                         throw new IllegalStateException("Invalid source skill group for hero " + id);
                     }
-                    if (group.path("levels").isEmpty()
-                            && !(id == 52512L && (groupId == 120021L || groupId == 120031L))) {
-                        throw new IllegalStateException("Missing source skill levels for hero "
-                                + id + ", group " + groupId);
-                    }
-                    int previousLevel = 0;
+                                        int previousLevel = 0;
                     for (JsonNode level : group.path("levels")) {
                         JsonNode values = level.path("values");
                         int currentLevel = values.size() > 4 ? values.get(4).asInt(0) : 0;
