@@ -6,7 +6,6 @@ import { itemCell, mountHvbvScreen, mountItem, openHvbvScreen, qualityFrame, uiT
 import { renderEquipIcon, renderRelicIcon, renderSigilIcon } from '../engine/icons.js';
 import { packIcon } from '../engine/icon-pack.js';
 import { modelFor } from '../core/hero-map.js';
-import { SpineStage } from '../engine/spine-stage.js';
 import { GameApi } from '../core/api.js';
 import { findHero, fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
 import { openHvbvLearnTalent, openHvbvTalentSkillUp, talentSkillIconUrl, talentQuality } from './talent.js';
@@ -34,42 +33,8 @@ const CSS = `
 #clHeroes .hvu{pointer-events:none}
 #clHeroes .hvu-btn,#clHeroes .hvu-list,#clHeroes .hv-cell{pointer-events:auto}
 .hv-cell{cursor:pointer}
-#clHeroes .hv-original-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:142px;gap:10px;padding:8px 8px 18px;align-content:start;overflow-y:auto;overscroll-behavior:contain}
-#clHeroes .hv-roster-card{position:relative;min-width:0;height:142px;overflow:hidden;border:1px solid #d8b66b88;border-radius:9px;background:linear-gradient(155deg,#26364e,#101827 72%);box-shadow:inset 0 0 12px #0009;cursor:pointer}
-#clHeroes .hv-roster-card:active{transform:scale(.97);filter:brightness(1.2)}
-#clHeroes .hv-roster-frame{position:absolute;inset:0;background-position:center;background-size:100% 100%;opacity:.88;pointer-events:none}
-#clHeroes .hv-roster-portrait{position:absolute;inset:3px 3px 22px;width:calc(100% - 6px);height:calc(100% - 25px);object-fit:contain;object-position:center bottom;filter:drop-shadow(0 3px 4px #000b)}
-#clHeroes .hv-roster-name{position:absolute;left:3px;right:3px;bottom:3px;overflow:hidden;text-align:center;white-space:nowrap;text-overflow:ellipsis;color:#fff1c4;font-size:11px;font-weight:800;text-shadow:0 1px 3px #000,0 0 5px #000}
-#clHeroes .hv-roster-race{position:absolute;top:4px;left:4px;width:22px;height:22px;object-fit:contain;filter:drop-shadow(0 1px 2px #000)}
-#clHeroes .hv-roster-stars{position:absolute;top:4px;right:3px;color:#ffe28a;font-size:9px;letter-spacing:-1px;text-shadow:0 1px 3px #000}
-#clHeroes  .hv-roster-id{position:absolute;left:4px;bottom:23px;color:#ffffffb0;font-size:8px;text-shadow:0 1px 2px #000}\n#clHeroes .hv-roster-owned{position:absolute;right:4px;bottom:22px;padding:2px 5px;border-radius:7px;background:#176b43;color:#eaffd7;font-size:8px;font-weight:900;text-shadow:0 1px 2px #000}
-@media(max-width:520px){#clHeroes .hv-original-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:132px;gap:7px}#clHeroes .hv-roster-card{height:132px}}
 .hv-tab-on{filter:brightness(1.25) drop-shadow(0 0 8px #ffd36b)}
-.hv-stat{font-weight:700}
-.hv-original-detail{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(3,7,18,.88);backdrop-filter:blur(8px)}
-.hv-original-card{position:relative;display:grid;grid-template-columns:minmax(260px,38%) 1fr;width:min(1080px,96vw);height:min(850px,94vh);overflow:hidden;border:1px solid rgba(255,220,130,.35);border-radius:18px;background:linear-gradient(135deg,#18243a,#090f1d 70%);box-shadow:0 24px 90px #000b;color:#fff}
-.hv-original-stage{position:relative;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 65%,#52627a55,transparent 62%)}
-.hv-original-stage canvas{position:absolute;inset:0;width:100%;height:100%}
-.hv-original-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.hv-original-info{min-width:0;overflow:auto;padding:28px 28px 24px}
-.hv-original-close{position:absolute;right:14px;top:12px;z-index:3;width:40px;height:40px;border:1px solid #ffffff55;border-radius:50%;background:#101827;color:#fff;font-size:24px;cursor:pointer}
-.hv-original-name{margin:0 48px 8px 0;font-size:30px;color:#ffe4a1}
-.hv-original-meta{color:#b8c5d8;font-size:14px;margin-bottom:16px}
-.hv-original-desc{color:#e1e8f1;line-height:1.5;margin:14px 0 20px}
-.hv-original-skills{display:grid;gap:10px}
-.hv-original-skill{display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:center;padding:10px;border:1px solid #ffffff20;border-radius:12px;background:#ffffff08}
-.hv-original-skill img{width:52px;height:52px;object-fit:contain}
-.hv-original-skill b{display:block;color:#ffe4a1;margin-bottom:4px}
-.hv-original-progression{display:grid;gap:8px;margin:16px 0;padding:12px;border:1px solid #ffffff20;border-radius:12px;background:#ffffff06}
-.hv-original-progression-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-.hv-original-progression-item{padding:8px;border:1px solid #ffffff18;border-radius:9px;background:#0a1220;color:#dbe6f5;font-size:12px;line-height:1.45}
-.hv-original-progression-item b{display:block;color:#ffe4a1;margin-bottom:3px}
-.hv-original-progression-muted{color:#aebbd0;font-size:11px}
-.hv-original-skill small{display:block;color:#c7d2e2;line-height:1.4}
-.hv-original-skins{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.hv-original-skin{border:1px solid #d8b66b66;border-radius:20px;padding:6px 11px;color:#f6d58c;background:#ffffff0b;font-size:12px}
-.hv-original-status{position:absolute;left:12px;bottom:12px;padding:6px 10px;border-radius:8px;background:#070d18cc;color:#f7d88c;font-size:12px}
-@media(max-width:700px){.hv-original-card{grid-template-columns:1fr;grid-template-rows:42% 58%;height:96vh}.hv-original-info{padding:16px}.hv-original-name{font-size:23px}.hv-original-desc{margin:8px 0 12px}}`;
+.hv-stat{font-weight:700}`;
 
 function ensureCss() {
     if (document.getElementById('hv-heroes-css')) return;
@@ -153,14 +118,7 @@ export async function openHeroBag() {
         Object.entries(RACE_BTN).forEach(([btn, race]) => ui.click(btn, () => { bag.filter = race; renderBag(); }));
         ui.show('Button_type_7');
         const list = ui.el('ListView_page1');
-        // dùng cả chiều cao màn cho lưới (bỏ trang Thánh Văn bên dưới)
-        if (list) {
-            list.style.bottom = '185px';
-            list.style.height = '740px';
-            list.classList.add('hv-original-grid');
-            list.style.gap = '';
-            list.style.padding = '';
-        }
+        // Giữ nguyên kích thước, vị trí và cách cuộn của ListView trong CSB gốc.
         document.addEventListener('classic:state', () => { if (bag && bag.host.style.display !== 'none') renderBag(); });
     }
     bag.host.style.display = '';
@@ -202,7 +160,7 @@ function renderBag() {
     heroes.forEach(h => {
         const el = originalHeroCell(ui, h);
         if (!el) return;
-        el.onclick = (ev) => { ev.stopPropagation(); openOriginalHeroDetail(h); };
+        el.onclick = (ev) => { ev.stopPropagation(); openOriginalHeroDetail(h).catch(error => showToast(error.message || 'Không mở được hồ sơ tướng', true)); };
         list.appendChild(el);
     });
     list.scrollTop = keep;
@@ -210,249 +168,86 @@ function renderBag() {
     ui.text('Text_diamond_num', `${ownedCount}/${originalHeroes.length} sở hữu • ${heroes.length} hiển thị`);
 }
 
-function originalHeroCell(_ui, h) {
-    // Roster gốc dùng card riêng, không clone Panel_heroitem của roster BE.
-    const el = detailNode('button', 'hv-roster-card');
-    el.type = 'button';
-    el.setAttribute('aria-label', `${h.name} • ${h.raceName} • ${h.typeName}`);
-    const frame = Math.max(2, Math.min(6, Math.ceil(Number(h.quality || h.initialStar * 3) / 3)));
-    const frameLayer = detailNode('div', 'hv-roster-frame');
-    setBg(frameLayer, qualityFrame(frame));
-    el.appendChild(frameLayer);
-
-    const portraitFallback = detailNode('div', 'hv-roster-placeholder', heroInitials(h.name || h.originalName));
-    portraitFallback.style.display = h.headAvailable || h.drawAvailable ? 'none' : 'grid';
-    el.appendChild(portraitFallback);
-    if (h.headAvailable || h.drawAvailable) {
-        const portrait = document.createElement('img');
-        portrait.className = 'hv-roster-portrait';
-        portrait.loading = 'lazy';
-        portrait.alt = h.name;
-        portrait.src = h.headAvailable ? heroHeadUrl(h) : heroDrawUrl(h);
-        portrait.onerror = () => { portrait.remove(); portraitFallback.style.display = 'grid'; };
-        el.appendChild(portrait);
-    }
-
-    const race = document.createElement('img');
-    race.className = 'hv-roster-race';
-    race.alt = h.raceName || '';
-    race.src = uiTex(RACE_ICONS[h.race] || 'common_33.png');
-    race.onerror = () => race.remove();
-    el.appendChild(race);
-
-    el.appendChild(detailNode('span', 'hv-roster-stars', '★'.repeat(Math.max(1, Math.min(5, Number(h.initialStar) || 1)))));
-    el.appendChild(detailNode('span', 'hv-roster-id', String(h.id)));
-    if (h.owned) el.appendChild(detailNode('span', 'hv-roster-owned', h.instances?.length > 1 ? `SỞ HỮU ×${h.instances.length}` : 'SỞ HỮU'));
-    el.appendChild(detailNode('span', 'hv-roster-name', h.name || h.originalName || `Hero #${h.id}`));
-    el.title = `${h.name} • ${h.raceName} • ${h.typeName} • ID ${h.id}`;
+function originalHeroCell(ui, h) {
+    // Dùng đúng Panel_heroitem được dựng từ CSB UIMyHeroBag; không tự tạo card HTML/CSS.
+    const row = ui.clone('Panel_heroitem');
+    if (!row) return null;
+    const el = row.root;
+    el.classList.remove('hvu-hide');
+    el.classList.add('hv-cell');
+    const quality = Math.max(2, Math.min(6, Math.ceil(Number(h.quality || (h.initialStar || 1) * 2) / 2)));
+    setBg(row.el('Image_bg'), qualityFrame(quality));
+    setBg(row.el('Image_icon'), h.headAvailable ? heroHeadUrl(h) : (h.drawAvailable ? heroDrawUrl(h) : ''));
+    setBg(row.el('Image_race_type'), uiTex(RACE_ICONS[h.race] || 'common_33.png'));
+    row.hide('Image_rank');
+    row.hide('Image_line');
+    row.hide('Text_lv');
+    row.hide('Panel_star_high');
+    setStars(row, row.el('Panel_star'), h.initialStar || 1);
+    el.title = `${h.name || h.originalName || 'Tướng'} • ${h.raceName || ''} • ${h.typeName || ''} • ID ${h.id}`;
     return el;
 }
 
-function heroInitials(name) {
-    return String(name || '?').trim().split(/\s+/).slice(0, 2).map(part => Array.from(part)[0] || '').join('').toUpperCase() || '?';
-}
-
-function detailNode(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text != null) node.textContent = text;
-    return node;
-}
-
-function openOriginalHeroDetail(hero) {
+async function openOriginalHeroDetail(hero) {
     if (originalDetail) originalDetail.close();
-    const overlay = detailNode('div', 'hv-original-detail');
-    const card = detailNode('section', 'hv-original-card');
-    const stageHost = detailNode('div', 'hv-original-stage');
-    const fallback = document.createElement('img');
-    fallback.src = hero.drawAvailable ? heroDrawUrl(hero) : '';
-    fallback.alt = hero.name;
-    const stagePlaceholder = detailNode('div', 'hv-original-placeholder');
-    stagePlaceholder.style.display = hero.drawAvailable ? 'none' : 'grid';
-    stagePlaceholder.append(
-        detailNode('strong', '', heroInitials(hero.name || hero.originalName)),
-        detailNode('span', '', (hero.name || 'Tướng gốc') + ' • ' + (hero.typeInfo || hero.typeName || 'Học Viện Bá Vương') + '\nAPK chưa có ảnh vẽ hoặc Spine; hồ sơ kỹ năng gốc vẫn được giữ.')
-    );
-    fallback.onerror = () => { fallback.style.display = 'none'; stagePlaceholder.style.display = 'grid'; };
-    if (!hero.drawAvailable) fallback.style.display = 'none';
-    stageHost.append(fallback, stagePlaceholder);
-    const canvas = document.createElement('canvas');
-    canvas.width = 720; canvas.height = 1280;
-    canvas.style.opacity = '0';
-    stageHost.appendChild(canvas);
-    const status = detailNode('div', 'hv-original-status', hero.modelAvailable ? 'Đang tải Spine gốc…' : 'APK hiện thiếu Spine cho tướng này');
-    stageHost.appendChild(status);
-
-    const info = detailNode('div', 'hv-original-info');
-    const name = detailNode('h2', 'hv-original-name', hero.name);
-    const close = detailNode('button', 'hv-original-close', '×');
-    close.type = 'button'; close.setAttribute('aria-label', 'Đóng');
-    const meta = detailNode('div', 'hv-original-meta', `${hero.raceName} • ${hero.typeName} • ${hero.initialStar}★ • ID ${hero.id}`);
-    const role = detailNode('div', 'hv-original-meta', hero.typeInfo || hero.typeShow || '');
-    const desc = detailNode('p', 'hv-original-desc', hero.description || hero.originalDescription || '');
-    const appendSkillGroup = (title, rows) => {
-        if (!rows?.length) return;
-        info.appendChild(detailNode('h3', '', title));
-        const list = detailNode('div', 'hv-original-skills');
-        rows.forEach((skill, i) => {
-            const item = detailNode('div', 'hv-original-skill');
-            if (skill.iconAvailable) {
-                const img = document.createElement('img');
-                img.src = `${ICON}Skill/skill_${skill.icon}.png`;
-                img.alt = skill.name || '';
-                item.appendChild(img);
-            } else item.appendChild(detailNode('div', '', '✦'));
-            const body = detailNode('div');
-            body.appendChild(detailNode('b', '', skill.name || `Kỹ năng ${i + 1}`));
-            body.appendChild(detailNode('small', '', skill.description || 'Chưa có mô tả trong bảng kỹ năng.'));
-            item.appendChild(body);
-            list.appendChild(item);
-        });
-        info.appendChild(list);
-    };
-    info.append(name, meta, role, desc);
-    appendSkillGroup('Kỹ năng gốc', hero.skills);
-    appendSkillGroup('Kỹ năng đặc biệt / viện quân', hero.extraSkills);
-    const progressionPanel = detailNode('section', 'hv-original-progression');
-    progressionPanel.appendChild(detailNode('h3', '', 'Tiến cấp gốc từ APK'));
-    progressionPanel.appendChild(detailNode('small', 'hv-original-progression-muted', 'Đang tải bảng sao và đột phá…'));
-    info.appendChild(progressionPanel);
-    const animationList = detailNode('div', 'hv-original-skins');
-    if (hero.modelAvailable) {
-        info.appendChild(detailNode('h3', '', 'Animation có trong Spine'));
-        info.appendChild(animationList);
-    }
-
-    let stage = null;
+    const ui = await openHvbvScreen('UIMyHero', {
+        touchClose: false,
+        onClose: () => { originalDetail = null; }
+    });
     let closed = false;
-    let modelLoadSeq = 0;
-    const playModel = async (model, label) => {
-        if (!stage || closed) return;
-        const requestSeq = ++modelLoadSeq;
-        try {
-            const data = await stage.loadData(model.startsWith('sanim_') ? model : `sanim_${model}`);
-            if (closed || requestSeq !== modelLoadSeq) return;
-            stage.actors = stage.actors.filter(a => a.kind !== 'hero');
-            const actor = stage.addActor(data, 360, 190, false);
-            actor.scale = 0.58;
-            canvas.style.opacity = '1';
-            fallback.style.display = 'none';
-            stagePlaceholder.style.display = 'none';
-            status.textContent = `Spine gốc • ${label || 'animation idle'}`;
-
-            // Liệt kê đúng animation name trong SkeletonData, không tự đặt tên theo phỏng đoán.
-            animationList.replaceChildren();
-            (data.animations || []).forEach(animation => {
-                const animationName = animation.name;
-                const button = detailNode('button', 'hv-original-skin', animationName);
-                button.type = 'button';
-                button.title = `Phát animation: ${animationName}`;
-                button.onclick = () => {
-                    if (closed || !stage?.actors.includes(actor)) return;
-                    actor.st.setAnimation(0, animationName, /holdon|idle|stand|loop/i.test(animationName));
-                    status.textContent = `Spine gốc • ${label || 'mẫu gốc'} • ${animationName}`;
-                };
-                animationList.appendChild(button);
-            });
-        } catch {
-            if (requestSeq === modelLoadSeq) status.textContent = `Không tải được ${label || 'Spine'}; hiển thị ảnh minh họa nếu có`;
-        }
-    };
-    if (hero.skins?.length) {
-        info.appendChild(detailNode('h3', '', 'Skin có Spine'));
-        const skinList = detailNode('div', 'hv-original-skins');
-        const baseButton = detailNode('button', 'hv-original-skin', 'Mẫu gốc');
-        baseButton.type = 'button';
-        baseButton.onclick = () => playModel(hero.model, 'mẫu gốc');
-        skinList.appendChild(baseButton);
-        hero.skins.forEach(s => {
-            const button = detailNode('button', 'hv-original-skin', s.name || s.modelId);
-            button.type = 'button';
-            button.onclick = () => playModel(s.modelId, s.name);
-            skinList.appendChild(button);
-        });
-        info.appendChild(skinList);
-    }
-
-    card.append(close, stageHost, info);
-    overlay.appendChild(card);
-    document.body.appendChild(overlay);
-    const closeDetail = () => {
+    const close = () => {
         if (closed) return;
         closed = true;
-        if (stage) stage.dispose();
-        overlay.remove();
-        if (originalDetail?.overlay === overlay) originalDetail = null;
+        ui.close();
     };
-    close.onclick = closeDetail;
-    overlay.onclick = ev => { if (ev.target === overlay) closeDetail(); };
-    originalDetail = { overlay, close: closeDetail };
-    GameApi.getOriginalHeroProgression(hero.id).then(progression => {
-        if (closed || !progressionPanel.isConnected) return;
-        progressionPanel.replaceChildren();
-        progressionPanel.appendChild(detailNode('h3', '', 'Tiến cấp gốc từ APK'));
-        const stars = Array.isArray(progression.starModels) ? progression.starModels : [];
-        const breaks = Array.isArray(progression.breakthroughs) ? progression.breakthroughs : [];
-        const starProgression = Array.isArray(progression.starProgression) ? progression.starProgression : [];
-        const grid = detailNode('div', 'hv-original-progression-grid');
-        stars.forEach(row => {
-            const values = row?.values;
-            if (!Array.isArray(values) || values.length < 10) return;
-            const attrs = Array.isArray(values[9]) ? values[9] : [];
-            const labels = { 18: 'HP', 19: 'Công', 20: 'Thủ', 21: 'Tốc' };
-            const summary = attrs.filter(pair => Array.isArray(pair) && pair.length >= 2)
-                .map(pair => `${labels[pair[0]] || `Thuộc tính ${pair[0]}`}: ${fmt(pair[1])}`).join(' • ');
-            const item = detailNode('div', 'hv-original-progression-item');
-            item.appendChild(detailNode('b', '', `Sao ${values[1]} • Cấp tối đa ${values[8]}`));
-            item.appendChild(detailNode('span', '', summary || 'Không có thuộc tính bổ sung trong dòng này.'));
-            grid.appendChild(item);
-        });
-        breaks.forEach(row => {
-            const values = row?.values;
-            if (!Array.isArray(values) || values.length < 8) return;
-            const item = detailNode('div', 'hv-original-progression-item');
-            item.appendChild(detailNode('b', '', `Đột phá ${values[1]} • Cấp tối đa ${values[2]}`));
-            item.appendChild(detailNode('span', '', `Hệ số HP/Công: ${values[3]}/${values[4]} • Mở khóa: ${values[7]}`));
-            grid.appendChild(item);
-        });
-        if (grid.childElementCount) progressionPanel.appendChild(grid);
-        else progressionPanel.appendChild(detailNode('small', 'hv-original-progression-muted', 'APK không có dòng tiến cấp hiển thị cho tướng này.'));
-        if (starProgression.length) {
-            progressionPanel.appendChild(detailNode('h4', '', 'Điều kiện tăng sao theo APK'));
-            const requirementGrid = detailNode('div', 'hv-original-progression-grid');
-            starProgression.forEach(row => {
-                const values = row?.values;
-                if (!Array.isArray(values) || values.length < 16) return;
-                const item = detailNode('div', 'hv-original-progression-item');
-                item.appendChild(detailNode('b', '', `Mốc sao ${values[1]} • Cấp tối đa ${values[8]}`));
-                const requirements = [
-                    values[7] > 0 ? `Đột phá tối đa: ${values[7]}` : '',
-                    values[12] > 0 ? `Cấp người chơi: ${values[12]}` : '',
-                    values[13] > 0 ? `Cấp thế giới: ${values[13]}` : ''
-                ].filter(Boolean).join(' • ');
-                item.appendChild(detailNode('span', '', requirements || 'Không yêu cầu cấp người chơi/thế giới riêng.'));
-                if (values[10] && values[10] !== '0') {
-                    item.appendChild(detailNode('small', 'hv-original-progression-muted', String(values[10])));
-                }
-                requirementGrid.appendChild(item);
-            });
-            if (requirementGrid.childElementCount) progressionPanel.appendChild(requirementGrid);
+    originalDetail = { ui, hero, close };
+
+    // Dữ liệu định danh và tài nguyên lấy từ catalog 97 tướng gốc.
+    setBg(ui.el('Image_draw'), hero.drawAvailable ? heroDrawUrl(hero) : '');
+    ui.text('Text_heroname', hero.name || hero.originalName || `Hero #${hero.id}`);
+    setBg(ui.el('Image_camp'), uiTex(RACE_ICONS[hero.race] || 'common_33.png'));
+    ui.hide('Panel_main_star_high');
+    setStars(ui, ui.el('Panel_main_star'), hero.initialStar || 1);
+
+    // Chỉ hiển thị kỹ năng có dữ liệu trong catalog APK, không mượn kỹ năng từ 19 prototype BE.
+    const skills = [...(hero.skills || []), ...(hero.extraSkills || [])].slice(0, 4);
+    for (let i = 1; i <= 4; i++) {
+        const box = ui.el(`Image_skill_bg_${i}`);
+        const skill = skills[i - 1];
+        if (!box || !skill) {
+            if (box) box.classList.add('hvu-hide');
+            continue;
         }
-    }).catch(() => {
-        if (progressionPanel.isConnected) {
-            progressionPanel.replaceChildren();
-            progressionPanel.appendChild(detailNode('h3', '', 'Tiến cấp gốc từ APK'));
-            progressionPanel.appendChild(detailNode('small', 'hv-original-progression-muted', 'Không tải được bảng tiến cấp; hồ sơ tướng và kỹ năng vẫn hiển thị.'));
+        box.classList.remove('hvu-hide');
+        const icon = box.querySelector('[data-n="Image_skill_icon"]');
+        if (icon) {
+            const iconId = skill.icon;
+            setBg(icon, skill.iconAvailable && iconId ? `${ICON}Skill/skill_${iconId}.png` : '');
         }
-    });
-    if (hero.modelAvailable) {
-        try {
-            stage = new SpineStage(canvas);
-            playModel(hero.model, 'animation idle');
-        } catch {
-            status.textContent = 'WebGL không khả dụng; hiển thị ảnh minh họa';
-        }
+        const level = box.querySelector('[data-n="Text_skill_lv"]');
+        if (level) level.textContent = '';
+        box.title = `${skill.name || 'Kỹ năng'}${skill.description ? ' — ' + skill.description : ''}`;
+        box.style.pointerEvents = 'auto';
+        box.onclick = (ev) => {
+            ev.stopPropagation();
+            showToast(`${skill.name || 'Kỹ năng'}: ${skill.description || 'Chưa có mô tả'}`);
+        };
     }
+    // Các chỉ số runtime chỉ có khi backend đã cấp một bản thể của đúng originalHeroId.
+    const instance = hero.instances?.[0];
+    const stats = instance?.stats || {};
+    ui.text('Text_culture_power', fmt(stats.combatPower));
+    ui.text('Text_culture_level', instance?.level != null ? `Cấp: ${instance.level}` : 'Chưa sở hữu');
+    ui.text('Text_life', 'HP'); ui.text('Text_lifenumber', fmt(stats.hp));
+    ui.text('Text_cul_attack', 'Công'); ui.text('Text_cul_attacknumber', fmt(stats.atk));
+    ui.text('Text_defense', 'Thủ'); ui.text('Text_defensenumber', fmt(stats.def));
+    ui.text('Text_speed', 'Tốc'); ui.text('Text_speednumber', fmt(stats.spd));
+
+    ui.all('Button_back').forEach(button => ui.click(button, close));
+    // Tạm khóa các thao tác thay đổi trang bị/tiến cấp chưa được nối với bản thể gốc,
+    // tránh gọi nhầm API của các prototype cũ.
+    ['Button_lv_up', 'Button_equip_up', 'Button_previewing', 'Button_skillshop',
+        'Button_star_lv_up', 'Button_tre_get', 'Button_tre_list'].forEach(name => ui.hide(name));
 }
 
 // ------------------------------------------------------------------ màn tướng (UIMyHero)
