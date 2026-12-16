@@ -91,7 +91,7 @@ The project currently uses `spring.jpa.hibernate.ddl-auto=update` and has no Fly
 
 ## Current next implementation slice
 
-The canonical 97-hero collection now has a player-facing API and the classic hero bag consumes it; ownership is counted only from original-ID instances. Existing accounts still own zero canonical heroes until acquisition/bootstrap is migrated. The UI change is deliberately limited to roster identity and ownership visibility; progression/detail/formation/battle actions still use the legacy HeroService and must not be treated as migrated. The next large slice is to migrate `HeroService` progression and DTO identity rules, then acquisition and combat. Do not present the old prototype heroes as canonical owners. Before altering/removing the legacy non-null `templateCode` column or resetting data, map all hero-owned dependent rows and the current dev database reset boundary. Do not start summon or combat cutover while those identity paths still resolve through `GameCatalog`.
+The canonical 97-hero collection and original-ID ownership remain separate from the retired prototype roster. The statements in this paragraph describe the migration state at the time it was first recorded; sections 9–11 supersede its formation/combat status. Before altering/removing the legacy non-null `templateCode` column or resetting data, map all hero-owned dependent rows and the current dev database reset boundary.
 
 
 ### 6. Current implementation progress — source-backed progression UI
@@ -122,7 +122,7 @@ The canonical 97-hero collection now has a player-facing API and the classic her
 - Added `GET/PUT /api/original-heroes/formation`. The write path validates ownership against `OriginalHeroInstanceRepository`, rejects duplicate instances/slots, requires at least one deployed hero, and clears legacy slot references when a canonical lineup is saved.
 - The legacy `PUT /api/formation` path clears the canonical reference when it writes a prototype lineup, preventing both identity systems from occupying the same slot.
 - Added classic API client methods for the canonical formation endpoints.
-- This is a persistence/API bridge only. `CombatTeamBuilderService` still consumes legacy `heroInstanceId` and `HeroTemplate`; canonical formation is not yet battle-ready and must not be advertised as playable until the combat adapter and snapshot/render path are migrated.
+- At the time this section was written, this was only a persistence/API bridge. See section 11 for the later first playable combat bridge, which now consumes these canonical slot references.
 - Schema change is additive; no existing player data is deleted or converted.
 
 ### 10. Source-backed combat profile layer (staged)
@@ -130,7 +130,7 @@ The canonical 97-hero collection now has a player-facing API and the classic her
 - Added a read-only combat profile model for all 97 original heroes, including exact base/star/breakthrough rows, normal-attack TAB_Skill row, and unlocked skill slots with original group/reference IDs and script/operator data.
 - Added `GET /api/original-heroes/combat-profiles`, `GET /api/original-heroes/{id}/combat-profile`, and `GET /api/original-heroes/combat-profiles/instances/{instanceId}`. The instance endpoint enforces ownership.
 - Locked skills remain represented as locked slots; the API does not silently grant skills that the original star progression has not unlocked.
-- Combat simulation is not switched over in this slice. The legacy engine still expects `HeroTemplate`/`SkillDefinition`; source script operators must be interpreted explicitly before combat migration.
+- At the time this section was written, combat simulation was not switched over. See section 11 for the later basic-attack-only bridge; full source skill execution still requires verified operator semantics.
 
 ## Guardrails
 
@@ -141,3 +141,14 @@ The canonical 97-hero collection now has a player-facing API and the classic her
 - Never copy prototype stats/skills/progression to original heroes.
 - Never fabricate missing original combat data.
 - Retain only combat-engine mechanics that can be fed by verified original definitions.
+
+### 11. First playable canonical campaign combat slice
+
+- `CombatTeamBuilderService.buildActiveFormationTeam` now detects `formation_slots.original_hero_instance_id` and builds the player team from owned `OriginalHeroInstance` records plus the source-backed original combat profile. It rejects mixed canonical/prototype references and excludes the two catalogued NPC/placeholder entries.
+- The temporary combat carrier uses the original source name, normal-attack name, source initial attributes (IDs 2/3/4/5, 105/106) and exact `sanim_<modelId>` asset key. It does not resolve a player hero through `GameCatalog` or copy a prototype hero's active/passive skills.
+- Until the APK script operators are decoded, canonical units execute basic attacks only. Active/ultimate slots are intentionally unreachable rather than populated with guessed prototype effects. Prototype faction counters/aura and Duel Disk are disabled for this bridge.
+- The source `u_InitialAttribute` values are used as the current temporary combat baseline. Original level-growth, star/breakthrough multipliers, equipment, faction rules, passives and script effects are not yet applied. The bridge is playable, not source-accurate progression/combat parity.
+- `UILine` now reads owned original instances and persists `originalHeroInstanceId` through the canonical formation API. `UIHook` idle formation and `UIFight` battle replay load the exact Spine model from the battle snapshot asset key.
+- The summon screen exposes only the verified fixed tutorial first summon: Angewomon / original hero ID 12516, only when no original hero is owned. Random summon buttons remain disabled until drop pools, rates, pity and bonus rules are implemented from source evidence.
+- After claiming that first summon, the intended smoke path is: Summon → Bày Trận → save at least one canonical hero → Ra Trận → challenge campaign stage 1. CI is tracked per commit and must be green before deployment.
+- This is deliberately a narrow first step. Do not call the 95 playable heroes fully combat-ready until source progression formulas, skill operators, original faction rules and enemy roster have been migrated and tested.
