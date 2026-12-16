@@ -242,7 +242,7 @@ function resolveOriginalSkillText(skill, sourceData, skillLevel) {
 function renderOriginalCulture(ui, hero, progression, owned, loading = false, progressionError = null, sourceData = null) {
     // Chỉ dùng tiến trình APK trả về theo originalHeroId/instanceId.
     // Không gọi renderCulture() vì renderer đó đọc stats/templateCode của 19 prototype cũ.
-    const maxLevel = progression?.currentBreakthroughData?.maxLevel ?? hero.maxLevel ?? '—';
+    const maxLevel = progression?.maxLevel ?? hero.maxLevel ?? '—';
     const level = progression?.currentLevel;
     const currentBreakthrough = progression?.currentBreakthrough;
     ui.text('Text_culture_power', '—');
