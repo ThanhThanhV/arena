@@ -72,7 +72,7 @@ def read_skill(skill_id, source_skills, local_skills, skill_icon_dir):
     def get(key):
         return lua_value(local[key]) if local.get(key) else lua_value(source[key]) if source.get(key) else None
     icon = get('Icon')
-    return {'id': int(skill_id), 'name': get('s_Name'), 'description': get('s_Describe'),
+    return {'id': int(skill_id), 'groupId': get('GroupID'), 'name': get('s_Name'), 'description': get('s_Describe'),
             'icon': icon, 'iconAvailable': bool(icon is not None and os.path.isfile(os.path.join(skill_icon_dir, f'skill_{icon}.png')))}
 
 hero_header, hero_rows = load_tab('Hero')
