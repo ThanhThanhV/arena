@@ -137,6 +137,45 @@ class OriginalHeroInstanceProgressionServiceTest {
     }
 
     @Test
+    void breaksThroughCanonicalInstanceUsingCurrentApkRowCosts() {
+        var loader = new DefaultResourceLoader();
+        var mapper = new ObjectMapper();
+        var bootstrap = mock(PlayerBootstrapService.class);
+        var playerRepository = mock(PlayerProfileRepository.class);
+        var repository = mock(OriginalHeroInstanceRepository.class);
+        var player = new PlayerProfile();
+        player.setId(77L);
+        player.setGold(20_000L);
+        player.setBreakthroughStones(100L);
+        when(bootstrap.getOrCreateDefaultPlayer()).thenReturn(player);
+        when(playerRepository.findByIdForUpdate(77L)).thenReturn(Optional.of(player));
+
+        var instance = new OriginalHeroInstance();
+        instance.setId(905L);
+        instance.setPlayerId(77L);
+        instance.setOriginalHeroId(41514L);
+        instance.setLevel(30);
+        instance.setBreakthrough(0);
+        instance.setStars(5);
+        instance.setShards(0);
+        when(repository.findByIdAndPlayerId(905L, 77L)).thenReturn(Optional.of(instance));
+
+        var service = new OriginalHeroInstanceProgressionService(
+                bootstrap, playerRepository, repository,
+                new OriginalHeroProgressionCatalog(mapper, loader),
+                new OriginalHeroCatalog(mapper, loader),
+                new OriginalHeroSourceCatalog(mapper, loader));
+        var result = service.breakthrough(905L);
+
+        assertEquals(1, result.currentBreakthrough());
+        assertEquals(40, result.maxLevel());
+        assertEquals(10_000L, player.getGold());
+        assertEquals(50L, player.getBreakthroughStones());
+        verify(playerRepository).save(player);
+        verify(repository).save(instance);
+    }
+
+    @Test
     void rejectsInstancesNotOwnedByCurrentPlayer() {
         var bootstrap = mock(PlayerBootstrapService.class);
         var repository = mock(OriginalHeroInstanceRepository.class);
