@@ -1,6 +1,7 @@
 package com.academy.arena.domain.catalog;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.DefaultResourceLoader;
@@ -48,7 +49,7 @@ class OriginalHeroSourceCatalogTest {
     @Test
     void returnsDefensiveCopiesOfRawHeroRows() {
         var first = catalog.getHero(41514L);
-        first.path("source").put("s_Name", "Prototype alias");
+        ((ObjectNode) first.path("source")).put("s_Name", "Prototype alias");
 
         assertEquals("Yatogami Tohka", catalog.getHero(41514L).path("source").path("s_Name").asText());
     }
