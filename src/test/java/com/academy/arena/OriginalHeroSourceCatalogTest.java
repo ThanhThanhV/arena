@@ -43,6 +43,8 @@ class OriginalHeroSourceCatalogTest {
     @Test
     void recordsTheTwoSourceSkillGroupsThatAreAbsentForBossGuild() {
         var boss = catalog.getHero(52512L);
+        assertEquals(120011, boss.path("normalAttack").path("groupId").asInt());
+        assertTrue(boss.path("normalAttack").path("levels").isEmpty());
         assertEquals(2, boss.path("skills").size());
         assertTrue(boss.path("skills").get(0).path("levels").isEmpty());
         assertTrue(boss.path("skills").get(1).path("levels").isEmpty());
