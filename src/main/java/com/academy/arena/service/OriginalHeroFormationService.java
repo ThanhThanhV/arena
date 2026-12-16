@@ -53,6 +53,13 @@ public class OriginalHeroFormationService {
         PlayerProfile player = playerRepository.findByIdForUpdate(
                         bootstrapService.getOrCreateDefaultPlayer().getId())
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        if (!request.pattern().isOriginalApkArrangement()) {
+            throw new IllegalArgumentException("Chỉ chấp nhận 6 trận pháp trong TAB_Arrangment của APK gốc.");
+        }
+        if (player.getPlayerLevel() < request.pattern().getRequiredPlayerLevel()) {
+            throw new IllegalStateException("Trận pháp " + request.pattern().getDisplayName()
+                    + " mở ở cấp " + request.pattern().getRequiredPlayerLevel() + ".");
+        }
 
         Set<Long> ownedInstanceIds = new HashSet<>();
         for (OriginalHeroInstance hero : heroRepository.findByPlayerIdOrderByIdAsc(player.getId())) {
@@ -115,6 +122,10 @@ public class OriginalHeroFormationService {
     }
 
     private FormationDto toDto(PlayerProfile player, List<FormationSlot> slots) {
+        FormationPattern pattern = player.getFormationPattern();
+        if (pattern == null || !pattern.isOriginalApkArrangement()) {
+            pattern = FormationPattern.APK_RING_WIND;
+        }
         Map<Integer, Long> instanceBySlot = new HashMap<>();
         for (FormationSlot slot : slots) {
             if (slot.getSlotIndex() >= 0 && slot.getSlotIndex() < FormationPattern.MAX_TEAM_SIZE) {
@@ -123,12 +134,12 @@ public class OriginalHeroFormationService {
         }
         List<SlotDto> result = new ArrayList<>(FormationPattern.MAX_TEAM_SIZE);
         for (int index = 0; index < FormationPattern.MAX_TEAM_SIZE; index++) {
-            result.add(new SlotDto(index, player.getFormationPattern().getGridCellForSlot(index),
+            result.add(new SlotDto(index, pattern.getGridCellForSlot(index),
                     instanceBySlot.get(index)));
         }
-        return new FormationDto(player.getFormationPattern(), List.copyOf(result));
+        return new FormationDto(pattern, player.getPlayerLevel(), List.copyOf(result));
     }
 
-    public record FormationDto(FormationPattern pattern, List<SlotDto> slots) { }
+    public record FormationDto(FormationPattern pattern, int playerLevel, List<SlotDto> slots) { }
     public record SlotDto(int slotIndex, int gridCell, Long originalHeroInstanceId) { }
 }
