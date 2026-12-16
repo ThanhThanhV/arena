@@ -2,6 +2,7 @@ package com.academy.arena;
 
 import com.academy.arena.domain.catalog.OriginalHeroAcquisitionCatalog;
 import com.academy.arena.domain.catalog.OriginalHeroCatalog;
+import com.academy.arena.domain.catalog.OriginalHeroSummonCatalog;
 import com.academy.arena.domain.entity.OriginalHeroInstance;
 import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.repository.OriginalHeroInstanceRepository;
@@ -23,7 +24,8 @@ class OriginalHeroAcquisitionServiceTest {
         var mapper = new ObjectMapper();
         var loader = new DefaultResourceLoader();
         var heroCatalog = new OriginalHeroCatalog(mapper, loader);
-        var acquisitionCatalog = new OriginalHeroAcquisitionCatalog(mapper, loader, heroCatalog);
+        var summonCatalog = new OriginalHeroSummonCatalog(mapper, loader, heroCatalog);
+        var acquisitionCatalog = new OriginalHeroAcquisitionCatalog(mapper, loader, heroCatalog, summonCatalog);
         var bootstrap = mock(PlayerBootstrapService.class);
         var repository = mock(OriginalHeroInstanceRepository.class);
         var player = new PlayerProfile();
