@@ -7,6 +7,9 @@ import com.academy.arena.domain.entity.FormationSlot;
 import com.academy.arena.domain.entity.OriginalHeroInstance;
 import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.domain.enums.FormationPattern;
+import com.academy.arena.domain.enums.BattleEventType;
+import com.academy.arena.dto.FactionAuraDto;
+import com.academy.arena.dto.HeroStatsDto;
 import com.academy.arena.repository.EquipmentInstanceRepository;
 import com.academy.arena.repository.FormationSlotRepository;
 import com.academy.arena.repository.GuildTechRepository;
@@ -17,6 +20,8 @@ import com.academy.arena.repository.SigilRepository;
 import com.academy.arena.repository.TalentItemRepository;
 import com.academy.arena.service.ArtifactService;
 import com.academy.arena.service.CombatTeamBuilderService;
+import com.academy.arena.service.CombatEngineService;
+import com.academy.arena.service.CombatUnit;
 import com.academy.arena.service.DuelDiskService;
 import com.academy.arena.service.OriginalHeroCombatProfileService;
 import com.academy.arena.service.StatCalculatorService;
@@ -105,5 +110,17 @@ class OriginalHeroCombatTeamBuilderTest {
         assertEquals(0.0, team.aura().atkBonusPct());
         verify(prototypeCatalog, never()).getHero(anyString());
         verify(profiles).getOwnedProfile(71L);
+
+        var enemyTemplate = new GameCatalog().getHero("SCI_KAEL");
+        CombatUnit enemy = new CombatUnit("E_0", false, 0, enemyTemplate, 1, 1,
+                false, new HeroStatsDto(10_000, 10, 10, 1, 0.0, 100));
+        FactionAuraDto noAura = new FactionAuraDto("None", "", 0.0, 0.0, 0.0);
+        var report = new CombatEngineService().simulate(
+                1, "1-1", "Original hero smoke test", "academy_courtyard",
+                team.units(), List.of(enemy), team.aura(), noAura, 123L
+        );
+        assertTrue(report.events().stream().anyMatch(event ->
+                event.type() == BattleEventType.BASIC_ATTACK && "P_0".equals(event.actorUnitId())),
+                "Canonical original hero must execute a basic attack in the combat engine.");
     }
 }
