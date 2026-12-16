@@ -19,20 +19,29 @@ public class OriginalHeroCollectionService {
     private final OriginalHeroCatalog catalog;
     private final PlayerBootstrapService bootstrapService;
     private final OriginalHeroInstanceRepository heroRepository;
+    private final OriginalHeroAcquisitionService acquisitionService;
 
     public OriginalHeroCollectionService(OriginalHeroCatalog catalog,
                                          PlayerBootstrapService bootstrapService,
-                                         OriginalHeroInstanceRepository heroRepository) {
+                                         OriginalHeroInstanceRepository heroRepository,
+                                         OriginalHeroAcquisitionService acquisitionService) {
         this.catalog = catalog;
         this.bootstrapService = bootstrapService;
         this.heroRepository = heroRepository;
+        this.acquisitionService = acquisitionService;
     }
 
     @Transactional
     public CollectionDto getCollection() {
         PlayerProfile player = bootstrapService.getOrCreateDefaultPlayer();
-        Map<Long, List<OriginalHeroInstance>> ownedByOriginalId = heroRepository
-                .findByPlayerIdOrderByIdAsc(player.getId()).stream()
+        List<OriginalHeroInstance> ownedInstances = heroRepository.findByPlayerIdOrderByIdAsc(player.getId());
+        // Tài khoản mới phải nhận phần thưởng hướng dẫn gốc trước khi vào túi Anh Hùng.
+        // Chỉ cấp khi chưa sở hữu bất kỳ tướng APK nào; không đụng tới 19 tướng prototype.
+        if (ownedInstances.isEmpty()) {
+            acquisitionService.grantTutorialFirstSummon();
+            ownedInstances = heroRepository.findByPlayerIdOrderByIdAsc(player.getId());
+        }
+        Map<Long, List<OriginalHeroInstance>> ownedByOriginalId = ownedInstances.stream()
                 .collect(Collectors.groupingBy(OriginalHeroInstance::getOriginalHeroId));
 
         List<EntryDto> entries = catalog.getAllHeroes().stream()
