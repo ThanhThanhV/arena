@@ -74,7 +74,7 @@ public class OriginalHeroProgressionCatalog {
         if (!rows.isArray() || rows.isEmpty()) {
             return false;
         }
-        int previousLevel = 0;
+        int previousLevel = Integer.MIN_VALUE;
         for (JsonNode row : rows) {
             JsonNode values = row.path("values");
             if (!values.isArray() || values.size() <= idIndex
@@ -83,7 +83,7 @@ public class OriginalHeroProgressionCatalog {
             }
             if (values.size() > 1 && values.get(1).canConvertToInt()) {
                 int level = values.get(1).asInt();
-                if (level <= previousLevel) {
+                if (previousLevel != Integer.MIN_VALUE && level <= previousLevel) {
                     return false;
                 }
                 previousLevel = level;
