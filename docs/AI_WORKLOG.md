@@ -103,3 +103,10 @@ Branch: `v2-classic`
 - Exposes source break ID, max level, raw `LifeMultiple`/`AtkMultiple`, additional attribute pairs, required items and unlock value.
 - Added `GET /api/original-hero-progression/heroes/{id}/breakthroughs/{breakLevel}` with 404 handling and Tohka source-row tests.
 - The multiplier fields are retained in their original integer scale (for example 4761 and 5523); the service does not apply an assumed formula to battle stats.
+
+
+### Typed original star progression
+- Added `OriginalHeroStarProgression`, a typed projection of exact `TAB_ElevateStar` rows keyed by original hero ID and star level.
+- Preserves raw racial HP/attack multipliers, additional attributes, both consume arrays, max breakthrough, max level, unlock requirements, explanation, sacrifice, level/world gates, required-star groups and runes.
+- Added `GET /api/original-hero-progression/heroes/{id}/star-progression/{starLevel}` with source-backed Tohka star-6 assertions (15000/14000 multipliers, max break 6, max level 145).
+- Values remain source table values; no inferred multiplier application or prototype progression rules are introduced.
