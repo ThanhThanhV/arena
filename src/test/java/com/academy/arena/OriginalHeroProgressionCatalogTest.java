@@ -1,0 +1,72 @@
+package com.academy.arena;
+
+import com.academy.arena.controller.OriginalHeroProgressionApiController;
+import com.academy.arena.domain.catalog.OriginalHeroProgressionCatalog;
+import com.fasterxml.jackson.databind.JsonNode;
+import org.junit.jupiter.api.Test;
+import org.springframework.core.io.DefaultResourceLoader;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.stream.StreamSupport;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class OriginalHeroProgressionCatalogTest {
+
+    private final OriginalHeroProgressionCatalog catalog = new OriginalHeroProgressionCatalog(
+            new com.fasterxml.jackson.databind.ObjectMapper(), new DefaultResourceLoader());
+
+    @Test
+    void loadsProgressionForAllNinetySevenOriginalHeroes() {
+        assertEquals(97, catalog.size());
+        assertEquals(41514, catalog.getHero(41514L).path("id").asInt());
+    }
+
+    @Test
+    void preservesTohkaStarStatsBreakthroughAndStarProgression() {
+        JsonNode tohka = catalog.getHero(41514L);
+        assertEquals(19, tohka.path("starModels").size());
+        assertEquals(7, tohka.path("breakthroughs").size());
+        assertEquals(23, tohka.path("starProgression").size());
+
+        JsonNode fiveStar = StreamSupport.stream(tohka.path("starModels").spliterator(), false)
+                .filter(row -> row.path("values").get(1).asInt() == 5)
+                .findFirst().orElseThrow();
+        JsonNode attributes = fiveStar.path("values").get(9);
+        assertEquals(12923, attributes.get(0).get(1).asInt());
+        assertEquals(2644, attributes.get(1).get(1).asInt());
+        assertEquals(767, attributes.get(2).get(1).asInt());
+        assertEquals(731, attributes.get(3).get(1).asInt());
+
+        assertEquals(30, tohka.path("breakthroughs").get(0).path("values").get(2).asInt());
+        assertEquals(15000, tohka.path("starProgression").get(5).path("values").get(2).asInt());
+    }
+
+    @Test
+    void followsOriginalStarAndBreakIdsForGroupedHeroAliases() {
+        JsonNode alias = catalog.getHero(12408L);
+        assertEquals(14406, alias.path("starId").asInt());
+        assertEquals(14406, alias.path("breakId").asInt());
+        assertEquals(14406, alias.path("starModels").get(0).path("values").get(0).asInt());
+        assertEquals(14406, alias.path("breakthroughs").get(0).path("values").get(0).asInt());
+    }
+
+    @Test
+    void exposesOriginalAttributeAndLevelTables() {
+        JsonNode tables = catalog.getSharedTables();
+        JsonNode hp = StreamSupport.stream(tables.path("attributeDefinitions").spliterator(), false)
+                .filter(row -> row.path("id").asInt() == 18)
+                .findFirst().orElseThrow();
+        assertEquals("HP", hp.path("values").get(0).asText());
+        assertEquals(10, tables.path("heroMaxLevels").size());
+        assertEquals(400, tables.path("heroExpLevels").size());
+    }
+
+    @Test
+    void progressionApiReturnsSourceRowsAndNotFoundForUnknownHero() {
+        var api = new OriginalHeroProgressionApiController(catalog);
+        assertEquals(41514, api.getHeroProgression(41514L).path("id").asInt());
+        assertThrows(ResponseStatusException.class, () -> api.getHeroProgression(-1L));
+        assertEquals(51, api.getSharedTables().path("attributeDefinitions").size());
+    }
+}
