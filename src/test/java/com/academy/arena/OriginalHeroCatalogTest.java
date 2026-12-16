@@ -57,6 +57,8 @@ class OriginalHeroCatalogTest {
                 assertFalse(skill.path("name").asText().isBlank(), "missing skill name for hero " + hero.path("id"));
                 assertFalse(skill.path("description").asText().isBlank(),
                         "missing skill description for hero " + hero.path("id"));
+                assertTrue(skill.path("iconAvailable").asBoolean(),
+                        "missing skill icon for hero " + hero.path("id"));
             }
         }
 
