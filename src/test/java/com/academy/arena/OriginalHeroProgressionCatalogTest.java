@@ -60,7 +60,8 @@ class OriginalHeroProgressionCatalogTest {
         assertEquals(145, sixthStar.maxLevel());
         assertEquals(2, sixthStar.attributes().get(0).get(0).asInt());
         assertEquals(200, sixthStar.attributes().get(0).get(1).asInt());
-        assertEquals(3, sixthStar.consume1().size());
+        assertEquals(1, sixthStar.consume1().size());
+        assertEquals(4, sixthStar.consume1().get(0).size());
         assertEquals("Tăng trưởng công/HP tăng: 40%/50%", sixthStar.explanation());
         assertThrows(IllegalArgumentException.class,
                 () -> catalog.getStarProgression(41514L, 99));
