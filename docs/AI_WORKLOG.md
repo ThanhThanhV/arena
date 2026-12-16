@@ -110,3 +110,11 @@ Branch: `v2-classic`
 - Preserves raw racial HP/attack multipliers, additional attributes, both consume arrays, max breakthrough, max level, unlock requirements, explanation, sacrifice, level/world gates, required-star groups and runes.
 - Added `GET /api/original-hero-progression/heroes/{id}/star-progression/{starLevel}` with source-backed Tohka star-6 assertions (15000/14000 multipliers, max break 6, max level 145).
 - Values remain source table values; no inferred multiplier application or prototype progression rules are introduced.
+
+
+### Original skill script operator inventory
+- Added a lexical `scriptOperatorIds` index to typed `OriginalHeroSkillLevel`; the exact raw script remains unchanged.
+- Audited 2,252 skill-level rows linked to the 97 canonical heroes: 1,716 non-null expressions, 1,543 distinct expressions and 44 distinct numeric operator IDs.
+- Tohka examples verify operator extraction for normal attack and all four skill groups.
+- Added `docs/ORIGINAL_SKILL_SCRIPT_AUDIT.md` with operator frequency, source examples and the verified client/server boundary.
+- This is not an executable skill interpreter. The repository's checked client Lua renders skill descriptions, HP and buffs received in battle responses; authoritative operator semantics for target selection, damage, buffs, durations and triggers remain unverified.
