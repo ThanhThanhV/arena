@@ -37,6 +37,31 @@ class OriginalHeroAcquisitionCatalogTest {
     }
 
     @Test
+    void mapsAllPlayableHeroesToSourceAcquisitionAndClassifiesTheTwoNonPlayableEntries() {
+        var mapper = new ObjectMapper();
+        var loader = new DefaultResourceLoader();
+        var heroCatalog = new OriginalHeroCatalog(mapper, loader);
+        var summonCatalog = new com.academy.arena.domain.catalog.OriginalHeroSummonCatalog(
+                mapper, loader, heroCatalog);
+        var catalog = new OriginalHeroAcquisitionCatalog(mapper, loader, heroCatalog, summonCatalog);
+
+        var coverage = catalog.getAcquisitionCoverage();
+        assertEquals(95, coverage.path("playableHeroCount").asInt());
+        assertEquals(95, coverage.path("coveredPlayableHeroIds").size());
+        assertEquals(0, coverage.path("uncoveredPlayableHeroIds").size());
+        assertEquals(64, catalog.getActivityHeroExchange().size());
+        assertEquals(6, catalog.getProphetExchange().size());
+        assertEquals(39, catalog.getHeroSoulRules().size());
+
+        var nonPlayable = catalog.getNonPlayableHeroes();
+        assertEquals(2, nonPlayable.size());
+        assertEquals(12408, nonPlayable.get(0).path("originalHeroId").asInt());
+        assertEquals("placeholder", nonPlayable.get(0).path("kind").asText());
+        assertEquals(52512, nonPlayable.get(1).path("originalHeroId").asInt());
+        assertEquals("npc", nonPlayable.get(1).path("kind").asText());
+    }
+
+    @Test
     void acquisitionRecordMatchesTheActualGuideTaskRewardNotJustItsUiAction() throws IOException {
         String source = Files.readString(Path.of(
                 "src/main/java/com/academy/arena/game/assets/src/data/TAB_GuideTask_1.lua"
