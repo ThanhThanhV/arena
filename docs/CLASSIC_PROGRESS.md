@@ -17,11 +17,12 @@ Cập nhật: 2026-12-16. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
 - Tiến trình instance hiện trả thêm thuộc tính theo tên lấy trực tiếp từ `attributeDefinitions` của APK; tab Dưỡng hiển thị HP/Công/Thủ/Tốc từ `starModel.attributes`, không lấy chỉ số tính từ `HeroTemplate` prototype.
 - Tách riêng `original_level`, `original_breakthrough`, `original_stars`, `original_shards` trên `HeroInstance`; endpoint chỉ đọc các trường canonical này. Khi instance gốc chưa có dữ liệu canonical, khởi tạo cấp 1/bậc 0/sao khởi đầu/mảnh 0 theo catalog 97 tướng. Không đọc `level/tier/stars/shards` prototype để suy ra tiến trình gốc.
 - Đã nối riêng thao tác **Lên cấp** với `original_hero_instances` và `TAB_HeroExp`; chi phí mỗi cấp là EXP Tướng + Vàng item 8001, khóa hồ sơ người chơi khi trừ tài nguyên, chỉ tăng tối đa 20 cấp/lần và không gọi `HeroService` prototype. Giới hạn cấp tuân đúng `UIMyHero.lua`: `min(TAB_StarModel.Level, TAB_BreakThrough.MaxLevel)`.
-- **Đột phá / Trang bị / Ấn Ký / Thiên Phú / Bảo Khí / Thức Tỉnh / Giải Phóng** vẫn chưa có đầy đủ service source-backed cho roster gốc; các nút tương ứng tiếp tục bị khóa, không gọi nhầm API prototype.
+- Đã nối **Đột phá** cho tướng gốc: khi chạm giới hạn bậc hiện tại nhưng chưa chạm giới hạn sao, nút đổi thành Đột phá; client hiển thị xác nhận chi phí. Backend đọc chi phí từ `TAB_BreakThrough` của chính tướng, trừ item 1001 (Đá Tiến Bậc) và item 8001 (Vàng), khóa hồ sơ người chơi, tăng `original_breakthrough`, rồi trả lại tiến trình mới. API: `POST /api/original-hero-progression/instances/{instanceId}/breakthrough`. Có kiểm tra sở hữu, giới hạn cấp, bậc tiếp theo và số dư; không gọi API prototype.
+- **Trang bị / Ấn Ký / Thiên Phú / Bảo Khí / Thức Tỉnh / Giải Phóng** vẫn chưa có đầy đủ service source-backed cho roster gốc; các nút tương ứng tiếp tục bị khóa, không gọi nhầm API prototype.
 - Thức tỉnh vẫn ở chế độ đọc và khóa nút xác nhận: logic chọn phôi cũ dựa trên `templateCode` prototype, chưa chứng minh được mapping phôi cho 97 tướng gốc.
 - Khi thao tác cập nhật state, màn chi tiết đang mở tự render lại. Hồ sơ catalog của tướng chưa sở hữu không hiển thị nút thao tác giả.
 
-**Còn phải khôi phục tiếp:** xác minh nghiệp vụ thức tỉnh/phôi cho 97 tướng gốc; khôi phục Giải Phóng; kiểm tra hình học và thứ tự cell trực tiếp với gói CSB/APK cục bộ. Chưa đánh dấu Anh Hùng hoàn tất cho tới khi kiểm tra được toàn bộ luồng trên client.
+**Còn phải khôi phục tiếp:** Trang bị/Ấn Ký, Thiên Phú, Bảo Khí, xác minh nghiệp vụ thức tỉnh/phôi cho 97 tướng gốc, khôi phục Giải Phóng; kiểm tra hình học và thứ tự cell trực tiếp với gói CSB/APK cục bộ. Chưa đánh dấu Anh Hùng hoàn tất cho tới khi kiểm tra được toàn bộ luồng trên client.
 
 ## Đã xong
 
@@ -72,7 +73,7 @@ Cập nhật: 2026-12-16. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
 - Danh sách tướng gốc dùng `Panel_heroitem` từ CSB `UIMyHeroBag`; catalog vẫn giữ đủ 97 entry nguồn nhưng roster có thể chọn chỉ hiển thị 95 tướng `playable=true` (ẩn placeholder 12408 và NPC Boss Guild 52512), bộ đếm sở hữu và điều hướng trái/phải cũng chỉ tính 95 tướng có thể chơi. Có đầu tướng `HeroHead`, sao, hệ và lọc theo hệ.
 - Đã nối tăng cấp tướng gốc: `POST /api/original-hero-progression/instances/{instanceId}/level-up?times=1` dùng `original_hero_instances` và chi phí từng cấp lấy trực tiếp từ `TAB_HeroExp` (EXP Tướng + Vàng item 8001); client chỉ hiện nút tăng cấp khi có bản thể và còn cấp trong bậc. Không gọi `HeroService` của 19 prototype.
 - Màn tướng gốc: ảnh `HeroDraw`, tên, sao, chuyển tướng ◀ ▶.
-  - **Dưỡng**: cấp/tối đa và bậc theo bảng APK; HP/Công/Thủ/Tốc hiện lấy từ `TAB_StarModel` (chưa phải chỉ số cuối cùng sau tăng cấp/trang bị); 4 kỹ năng dùng icon gốc; **Lên cấp** đã nối API nguồn, **Đột phá** còn khóa.
+  - **Dưỡng**: cấp/tối đa và bậc theo bảng APK; HP/Công/Thủ/Tốc hiện lấy từ `TAB_StarModel` (chưa phải chỉ số cuối cùng sau tăng cấp/trang bị); 4 kỹ năng dùng icon gốc; **Lên cấp** đã nối API nguồn, **Đột phá** đã nối chi phí `TAB_BreakThrough` (item 1001 + 8001), chỉ hiện khi chạm giới hạn cấp của bậc hiện tại.
   - **Trang bị**: 4 ô (kiếm, mũ, áo, giày) + 2 ô **Ấn Ký**; chạm ô → **UIMyHeroEquip** (đang mặc + danh sách, điểm, thuộc tính, Mặc/Tháo); **Mặc nhanh**.
   - **Bảo Khí**: 4 ô (vương miện, mặt dây, sách, chén) → chọn Bảo Khí trong UIMyHeroEquip; hiệu ứng bộ 2/4 món đang kích hoạt; **Mặc nhanh** / **Tháo hết**.
   - Popup chọn trang bị / Bảo Khí: món đang mặc có thêm **Cường hoá** (+1, hiện giá vàng; trang bị tối đa cấp → **Rèn**; Bảo Khí hết cường hoá → **Thăng sao**), bấm liên tục không đóng popup.
@@ -99,7 +100,7 @@ Cập nhật: 2026-12-16. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
 - **Đấu trường (UIArena)**: nút Đấu trường ở Thành Chính; thẻ **Khiêu chiến** (hạng, điểm, vé + mua vé, 3 đối thủ với đầu tướng / điểm / lực chiến, khiêu chiến → trận đánh gốc → báo +/− điểm và xu; làm mới; đặt đội phòng thủ = đội hình hiện tại; lịch sử; cửa hàng đấu trường; rương mùa theo số trận + đếm ngược mùa), **Xếp hạng** (top 3 huy hiệu gốc, bản thân tô vàng), **Thưởng ngày** (thưởng theo hạng, Nhận).
 - Popup gốc có khung đặt lệch ngoài màn (Panel_aciton) tự trượt vào giữa.
 
-## Việc cần làm (cập nhật 2026-12-15)
+## Việc cần làm (cập nhật 2026-12-16)
 
 Đánh dấu: **[BE]** cần thêm/sửa backend, **[tạm]** đang làm tạm cần thay bằng bản gốc, **[gỡ]** phải gỡ trước khi phát hành.
 
