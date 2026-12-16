@@ -54,6 +54,10 @@ export const GameApi = {
     grantOriginalHeroTutorialFirstSummon: () => requestJson('/api/original-heroes/tutorial-first-summon', { method: 'POST' }),
     getOriginalHeroSourceData: (originalHeroId) => requestJson(`/api/original-heroes/${originalHeroId}/source-data`),
     getOriginalHeroInstanceProgression: (instanceId) => requestJson(`/api/original-hero-progression/instances/${instanceId}`),
+    levelUpOriginalHeroInstance: (instanceId, times = 1) => requestJson(
+        `/api/original-hero-progression/instances/${instanceId}/level-up?times=${times}`,
+        { method: 'POST' }
+    ),
     claimAfk: () => requestJson('/api/afk/claim', { method: 'POST' }),
     quickBattle: () => requestJson('/api/afk/quick-battle', { method: 'POST' }),
     levelUpHero: (id, times = 1) => requestJson(`/api/heroes/${id}/level-up?times=${times}`, { method: 'POST' }),
