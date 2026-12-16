@@ -30,36 +30,6 @@ const PERF_ACTION_TYPE = {
 const SPEED_STORAGE_KEY = 'hvbv_battle_speed';
 const MUTE_STORAGE_KEY = 'hvbv_battle_muted';
 
-// Giọng thoại nhân vật gốc: TAB_Hero.Voice = 52517 -> res/music/ui/ui_52517.ogg.
-// Không dùng StartSound_* ở music/effect vì đó là âm thanh hiệu ứng chiêu, không phải voice line.
-let activeHeroVoice = null;
-let gojoVoiceLastPlayedAt = 0;
-let gojoVoiceAudio = null;
-function playHeroVoice(unit) {
-    if (Number(unit?.heroId) !== 52517 || localStorage.getItem(MUTE_STORAGE_KEY) === '1') return;
-    const now = Date.now();
-    // Một voice line duy nhất của Gojo; không cắt ngang chính nó hoặc phát dồn theo từng hit.
-    if (gojoVoiceAudio && !gojoVoiceAudio.paused && !gojoVoiceAudio.ended) return;
-    if (now - gojoVoiceLastPlayedAt < 1800) return;
-    try {
-        if (!gojoVoiceAudio) {
-            gojoVoiceAudio = new Audio('/classic-game/res/music/ui/ui_52517.ogg');
-            gojoVoiceAudio.preload = 'auto';
-            gojoVoiceAudio.volume = 1;
-        }
-        gojoVoiceLastPlayedAt = now;
-        activeHeroVoice = gojoVoiceAudio;
-        gojoVoiceAudio.currentTime = 0;
-        const playback = gojoVoiceAudio.play();
-        if (playback?.catch) playback.catch(error => {
-            console.warn('[battle] Gojo voice playback failed:', error);
-        });
-    } catch (error) {
-        console.warn('[battle] Gojo voice playback failed:', error);
-    }
-}
-
-
 // Bộ âm thanh chiến đấu tổng hợp WebAudio nhẹ (không cần file mp3 ngoài)
 let _audioCtx = null;
 function playSfx(kind) {
@@ -221,7 +191,6 @@ export async function playBattle(report, opts) {
     const close = () => {
         if (closed) return;
         closed = true;
-        if (activeHeroVoice) { activeHeroVoice.pause(); activeHeroVoice.currentTime = 0; activeHeroVoice = null; }
         stage.dispose();
         root.remove();
         if (typeof opts.onClose === 'function') opts.onClose();
@@ -251,7 +220,6 @@ export async function playBattle(report, opts) {
             ev.stopPropagation();
             const next = localStorage.getItem(MUTE_STORAGE_KEY) === '1' ? '0' : '1';
             try { localStorage.setItem(MUTE_STORAGE_KEY, next); } catch { /* bỏ qua */ }
-            if (next === '1' && activeHeroVoice) { activeHeroVoice.pause(); activeHeroVoice.currentTime = 0; activeHeroVoice = null; }
             syncMute();
         };
         (field || root).appendChild(muteBtn);
@@ -888,7 +856,6 @@ export async function playBattle(report, opts) {
             return;
         }
         const target = units.get(ev.targetUnitId);
-        playHeroVoice(actor);
         if (!a) {
             await performDetachedAction(ev, hits, actionKind, actor, target);
             for (const d of deaths) await die(units.get(d.targetUnitId));
