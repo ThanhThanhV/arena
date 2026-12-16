@@ -64,7 +64,16 @@ public class OriginalHeroCombatProfileService {
     @Transactional
     public CombatProfileDto getOwnedProfile(long heroInstanceId) {
         PlayerProfile player = bootstrapService.getOrCreateDefaultPlayer();
-        OriginalHeroInstance instance = instanceRepository.findByIdAndPlayerId(heroInstanceId, player.getId())
+        return getOwnedProfile(heroInstanceId, player.getId());
+    }
+
+    /**
+     * Resolves an owned instance against the player whose team is being built.
+     * Combat callers must not silently fall back to the default account context.
+     */
+    @Transactional(readOnly = true)
+    public CombatProfileDto getOwnedProfile(long heroInstanceId, long playerId) {
+        OriginalHeroInstance instance = instanceRepository.findByIdAndPlayerId(heroInstanceId, playerId)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Không tìm thấy tướng gốc instance #" + heroInstanceId + " trong tài khoản."));
         JsonNode canonical = heroCatalog.getHero(instance.getOriginalHeroId());
