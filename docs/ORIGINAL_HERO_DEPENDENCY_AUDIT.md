@@ -1,0 +1,52 @@
+# Original Hero Identity Dependency Audit
+
+Branch: `v2-classic`  
+Audit date: 2026-12-16  
+Scope: trace the current legacy `templateCode` identity path before replacing it with the 97 APK `originalHeroId` identities.
+
+## Finding
+
+The current BE roster identity is not isolated to the catalog or renderer. `templateCode` is the primary key used by persistence, acquisition, duplicate/fodder rules, Codex, skins, combat team construction and battle snapshots. A frontend-only remap would leave legacy BE gameplay active behind original APK artwork.
+
+## Verified dependency map
+
+| Layer | File / symbol | Current coupling | Required target |
+|---|---|---|---|
+| Persistence | `domain/entity/HeroInstance.java` | Non-null `templateCode`; no original ID | Persist `originalHeroId` as canonical identity; remove `templateCode` after all consumers migrate |
+| Repository | `repository/HeroInstanceRepository.java` | `findByPlayerIdAndTemplateCodeOrderByIdAsc`, `existsByPlayerIdAndTemplateCode` | Queries by `originalHeroId` |
+| Bootstrap | `service/PlayerBootstrapService.java:createHero` | Resolves a `HeroTemplate` and stores its code; starter path currently creates four prototype heroes | Starter acquisition must use APK-confirmed starter IDs and original catalog data |
+| Normal summon | `service/SummonService.java:grantHero` | Selects `GameCatalog.getHeroesByRarity`; duplicate detection by template code; persists selected code | Pool/rates from verified APK summon tables; persist original ID |
+| Faction summon/shop | `service/FactionSummonService.java` | Reads and mutates `HeroTemplate`; shop accepts legacy template code | Original race/faction eligibility and original-ID shop entries from source data |
+| Progression / fodder | `service/HeroService.java` | 25+ template-code references for same-copy checks, partner/faction fodder, shard conversion, dismantle/return and Codex unlock | All ownership and consumption checks compare original IDs or source-backed original group/race rules |
+| Codex | `service/CodexService.java` | Stores unlocked/claimed template-code strings; validates against `GameCatalog` | Persist and expose original hero IDs; reward eligibility from original catalog |
+| Skin | `service/SkinService.java` | Skin ownership/equip checks compare `heroCode` with `HeroInstance.templateCode`; resolves legacy template | Skin/model ownership keyed by original hero ID and APK skin/model IDs |
+| Team construction | `service/CombatTeamBuilderService.java` | Resolves each deployed hero through `catalog.getHero(templateCode)`; legacy faction/role feed aura, tech and stats | Resolve original hero plus verified combat definition; original race/type drive only mechanics confirmed by source |
+| Battle snapshot | `service/CombatUnit.java:toSnapshot` | Emits `template.code/name/faction/role/rarity/assetKey` | Snapshot carries `originalHeroId`, `modelId`, original name and a separately versioned combat definition |
+| API contract | `dto/HeroDto.java` | Exposes `templateCode`, legacy faction/role/rarity and legacy skill definitions | Expose original identity and source skill metadata; combat values only when verified |
+| Battle API | `dto/BattleUnitSnapshotDto.java` | Exposes `templateCode`; no original ID/model ID | Replace identity with original ID/model ID; keep explicit combat snapshot values |
+
+## High-risk details
+
+1. `HeroService` has identity rules beyond displaying a hero: same-copy requirements, partner copies, faction fodder, duplicate grouping, split-to-shards and return/dismantle. These must be migrated together; changing only the repository field will break gameplay rules.
+2. `CodexService` persists unlocked and claimed codes in player profile data. Existing values are legacy identifiers and must not be guessed into APK IDs.
+3. `SkinService` keys skin ownership by legacy hero code. APK skin IDs/model IDs must become canonical; a skin cannot be attached based on visual similarity.
+4. `CombatTeamBuilderService` uses legacy faction and role for faction aura, guild-tech bonuses, stats and unit construction. The APK catalog's race/type/quality fields are not automatically equivalent to the BE enums; define explicit, source-backed conversion rules before using them.
+5. `CombatUnit.toSnapshot()` serializes legacy template identity and visual asset key. The battle renderer cannot be switched safely until this snapshot contract is changed.
+6. `HeroInstance.templateCode` is currently non-null. Adding a nullable `originalHeroId` while continuing to use `templateCode` as gameplay authority would create two competing identities, not complete the migration.
+
+## Safe implementation sequence
+
+1. Define a typed immutable original-hero definition and validate all 97 IDs, model references, original skill IDs and source metadata.
+2. Define the canonical persistence/API contract and an explicit development-save reset. Do not infer mappings from the old visual map; do not run a destructive production reset.
+3. Migrate repositories, HeroService, Codex and SkinService to original IDs and source-backed rules.
+4. Migrate starter/summon/faction-shop pools only after APK source tables confirm starter IDs, pool eligibility, rates, duplicate handling and shop rules.
+5. Build a combat-definition adapter that separates original identity/model/skills from verified combat parameters. Preserve the existing engine runtime only where semantics match.
+6. Change battle snapshots and frontend rendering to explicit `originalHeroId` / `modelId`; remove all 19 prototype definitions and old visual mappings after no production consumer remains.
+
+## Guardrails
+
+- The final playable roster is exactly the 97 original APK heroes.
+- The 19 BE prototype heroes are discarded, not aliases or a fallback roster.
+- Never copy their stats, skills, faction, role, rarity or progression rules to APK heroes.
+- Do not invent starter IDs, summon rules, skill coefficients or status behavior.
+- Work only on `v2-classic`; do not commit this work to `master`.
