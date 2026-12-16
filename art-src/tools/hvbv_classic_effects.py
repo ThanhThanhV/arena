@@ -25,7 +25,9 @@ import sys
 GAME, PACK = sys.argv[1], sys.argv[2]
 DATA = os.path.join(GAME, 'src', 'data')
 SEFFECT = os.path.join(GAME, 'res', 'seffect')
-HERO_SRC = os.path.join(os.path.dirname(PACK), '..', 'classic', 'data', 'original-hero-source.json')
+STATIC_CLASSIC_DATA = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'main', 'resources', 'static', 'classic', 'data'))
+HERO_SRC = os.path.join(STATIC_CLASSIC_DATA, 'original-hero-source.json')
+HERO_CATALOG = os.path.join(STATIC_CLASSIC_DATA, 'hero-catalog.json')
 
 
 def parse(s):
@@ -123,7 +125,15 @@ if os.path.exists(HERO_SRC):
     for h in json.load(open(HERO_SRC, encoding='utf-8')).get('heroes', []):
         source_by_id[int(h['id'])] = h
 
-heroes = json.load(open(os.path.join(PACK, 'classic', 'heroes.json'), encoding='utf-8'))['heroes']
+pack_heroes = os.path.join(PACK, 'classic', 'heroes.json')
+if os.path.exists(pack_heroes):
+    heroes_path = pack_heroes
+else:
+    # Run-local may not have built the optional pack catalog yet; use the committed canonical catalog.
+    heroes_path = HERO_CATALOG
+if not os.path.exists(heroes_path):
+    raise SystemExit(f'Missing hero catalog: {heroes_path}; build the Classic catalog first.')
+heroes = json.load(open(heroes_path, encoding='utf-8'))['heroes']
 out = {'basic': entry(1001)}
 hero_exported = 0
 skin_keys = set()
@@ -191,6 +201,30 @@ for h in heroes:
                         if v.get('aux'):
                             aux_exported += 1
 
+if 52517 in {int(h['id']) for h in heroes}:
+    # Gojo has no Type=2 skill rows: all four TAB_Skill groups are Type=3.
+    # Resolve his three special action performances explicitly and fail fast if source VFX are missing.
+    gojo = out.get('52517', {})
+    required_gojo = {
+        'att': (52517010, 52517111011),
+        'skill': (52517110, 52517111012),
+        'ult': (52517410, 52517111014),
+        'chase': (52517310, 52517111013),
+    }
+    for action, (perfor_id, effect_id) in required_gojo.items():
+        entry_data = gojo.get(action) or {}
+        effect_ids = set()
+        for key in ('start', 'aux', 'scene'):
+            effect_ids.update(int(e[0]) for e in entry_data.get(key, []) if isinstance(e, list) and e)
+        if entry_data.get('hit'):
+            effect_ids.add(int(entry_data['hit'][0]))
+        if entry_data.get('pid') != perfor_id or effect_id not in effect_ids:
+            raise SystemExit(
+                f'Gojo VFX mapping incomplete: {action}, expected TAB_EffectPerfor={perfor_id} '
+                f'and seffect={effect_id}; got {entry_data}'
+            )
+
+os.makedirs(os.path.join(PACK, 'classic'), exist_ok=True)
 path = os.path.join(PACK, 'classic', 'effects.json')
 json.dump(out, open(path, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print(f"{path}: {hero_exported} tướng + {len(skin_keys)} skin, {aux_exported} chiêu có AuxiliaryEffect")
