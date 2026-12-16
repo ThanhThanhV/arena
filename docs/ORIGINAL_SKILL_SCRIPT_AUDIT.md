@@ -86,3 +86,12 @@ The raw Lua tables provide more evidence than the script-token index alone. The 
 - `TAB_Buffer` contains a linked graph of trigger rows and effect rows. A buffer row's Vietnamese display text is useful evidence, but is not a complete trigger/stacking/timing specification.
 - The numbers `37`, `19`, `32` and `76` remain operator identifiers. This audit does **not** claim their runtime semantics are decoded.
 - The next safe implementation slice is to model source attributes and the verified buffer graph as typed original-source data, then add engine behavior only where trigger, target, duration, coexistence and removal rules are confirmed. Do not route these rows through `SkillDefinition`.
+
+
+## Current combat bridge gap found during follow-up review
+
+The current `CombatTeamBuilderService.buildOriginalHeroFormationTeam` still constructs a placeholder `HeroTemplate` with two unavailable skills and derives HP/ATK/DEF/SPD from `TAB_Hero.u_InitialAttribute` only. It does not yet apply the selected instance's level, star-model attributes, breakthrough multipliers, or executable original skills to the `CombatUnit`.
+
+This is an important gameplay limitation: a levelled-up original hero can currently enter combat with effectively the same source base attributes as a level-1 instance. Do not mark original-hero combat as complete on the strength of the ownership/team-builder fix alone.
+
+The APK client confirms the level cap is `min(TAB_StarModel.Level, TAB_BreakThrough.MaxLevel)`, but the inspected client `app/fight/Hero.lua` consumes `max_hp` and `curr_hp` from the battle payload; it does not establish the authoritative server-side formula for calculating combat stats. The next implementation must first recover the exact stat calculation from source tables/server behavior, then replace the placeholder stat assembly. Until that formula is verified, retaining a clearly identified migration bridge is safer than fabricating growth multipliers.
