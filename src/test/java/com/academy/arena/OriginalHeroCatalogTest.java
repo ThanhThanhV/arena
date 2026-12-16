@@ -36,6 +36,12 @@ class OriginalHeroCatalogTest {
     void distinguishesNinetyFivePlayableHeroesFromPlaceholderAndNpcCatalogEntries() {
         assertEquals(95, catalog.getAllHeroes().stream()
                 .filter(hero -> hero.path("playable").asBoolean()).count());
+        for (var hero : catalog.getAllHeroes()) {
+            assertTrue(hero.path("playable").isBoolean(),
+                    "Every canonical entry must explicitly declare playable status: " + hero.path("id"));
+            assertFalse(hero.path("playableKind").asText().isBlank(),
+                    "Every canonical entry must declare its playable classification: " + hero.path("id"));
+        }
         assertFalse(catalog.getHero(12408L).path("playable").asBoolean());
         assertEquals("placeholder", catalog.getHero(12408L).path("playableKind").asText());
         assertFalse(catalog.getHero(52512L).path("playable").asBoolean());
