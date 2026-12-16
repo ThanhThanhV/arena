@@ -4,6 +4,18 @@ Cập nhật: 2026-12-15. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
 
 > Tài nguyên gốc (ảnh, csb, Spine, runtime Spine) chỉ dùng **cục bộ**: nằm trong `hvbv-pack/` (gitignore) hoặc phục vụ thẳng từ thư mục APK giải nén qua `/classic-game/**`. Không commit, không phát hành.
 
+## Khôi phục UI Anh Hùng — 2026-12-16
+
+Đã sửa trên `v2-classic` tại `classic/screens/heroes.js`:
+
+- Gỡ roster card HTML/CSS tự dựng (`hv-roster-card`, `hv-original-grid`); danh sách dùng lại `Panel_heroitem` clone từ CSB `UIMyHeroBag`.
+- Bỏ ép chiều cao, vị trí, số cột và khoảng cách của `ListView_page1`; để bộ dựng CSB giữ nguyên hình học gốc.
+- Bỏ popup chi tiết tự dựng; mở CSB `UIMyHero`, đưa tên, ảnh, hệ, sao và kỹ năng từ catalog 97 tướng gốc vào các widget tương ứng.
+- Không lấy dữ liệu kỹ năng/chỉ số từ 19 prototype cũ. Chỉ hiển thị chỉ số runtime khi có instance backend của đúng tướng gốc.
+- Các nút thao tác thay đổi dữ liệu chưa nối đúng định danh `originalHeroId` đang được ẩn để tránh gọi nhầm API prototype.
+
+**Còn phải khôi phục tiếp:** điều hướng trái/phải trong `UIMyHero`; nối đầy đủ các tab Dưỡng / Trang Bị / Bảo Khí / Thiên Phú / Thức Tỉnh theo đúng bản thể gốc; kiểm tra hình học và thứ tự cell trực tiếp với gói CSB/APK cục bộ. Chưa đánh dấu Anh Hùng hoàn tất cho tới khi kiểm tra được toàn bộ luồng trên client.
+
 ## Đã xong
 
 | Hạng mục | Nội dung | Trạng thái |
