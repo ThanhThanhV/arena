@@ -301,7 +301,7 @@ function renderOriginalCatalogCulture(ui, hero) {
         const icon = box.querySelector('[data-n="Image_skill_icon"]');
         if (icon) setBg(icon, skill.iconAvailable && skill.icon ? `${ICON}Skill/skill_${skill.icon}.png` : '');
         const level = box.querySelector('[data-n="Text_skill_lv"]');
-        if (level) level.textContent = '';
+        if (level) level.textContent = skill.groupId != null ? '1' : '';
         box.title = `${skill.name || 'Kỹ năng'}${skill.description ? ' — ' + skill.description : ''}`;
         box.onclick = (ev) => { ev.stopPropagation(); showToast(`${skill.name || 'Kỹ năng'}: ${skill.description || 'Chưa có mô tả'}`); };
     }
