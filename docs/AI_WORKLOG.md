@@ -130,6 +130,11 @@ Branch: `v2-classic`
 - Frontend roster currently consumes `instances.length` only for duplicate ownership display, so the response change preserves that behavior without leaking prototype progression.
 - This does not yet delete legacy persistence columns or migrate the progression service; those changes require the full consumer/dependency cutover.
 
+### Canonical ownership payload regression test
+- Added `OriginalHeroCollectionServiceTest` with both an owned APK identity (Tohka 41514) and legacy-only prototype records.
+- Verifies the collection counts only persisted `originalHeroId` ownership, returns schema version 2, and serializes no prototype `level`, `tier`, `stars`, `shards`, `skinCode` or template-code values.
+- This test protects the boundary while the remaining persistence and gameplay consumers are migrated; it does not claim the full roster cutover is complete.
+
 ## 2026-12-16 — 97-hero APK asset integrity gate
 
 Branch: `v2-classic`
