@@ -66,17 +66,6 @@ public class OriginalHeroSourceCatalog {
                             || !validSkillLevels(group.path("levels"), groupId)) {
                         throw new IllegalStateException("Invalid source skill group for hero " + id);
                     }
-                    int previousLevel = 0;
-                    for (JsonNode level : group.path("levels")) {
-                        JsonNode values = level.path("values");
-                        int currentLevel = values.size() > 4 ? values.get(4).asInt(0) : 0;
-                        if (values.size() != 23 || values.get(0).asLong(-1) != groupId
-                                || currentLevel <= previousLevel || level.path("tableKey").asLong(0) <= 0) {
-                            throw new IllegalStateException("Invalid skill progression for hero "
-                                    + id + ", group " + groupId);
-                        }
-                        previousLevel = currentLevel;
-                    }
                 }
 
                 if (indexed.putIfAbsent(id, hero.deepCopy()) != null) {
