@@ -1,6 +1,7 @@
 package com.academy.arena.controller;
 
 import com.academy.arena.domain.catalog.OriginalHeroProgressionCatalog;
+import com.academy.arena.domain.catalog.OriginalHeroStarModel;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,6 +28,18 @@ public class OriginalHeroProgressionApiController {
         } catch (IllegalArgumentException ex) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND,
                     "Không tìm thấy tiến trình gốc của tướng ID " + originalHeroId, ex);
+        }
+    }
+
+    @GetMapping("/heroes/{originalHeroId}/star-models/{star}")
+    public OriginalHeroStarModel getStarModel(
+            @PathVariable long originalHeroId,
+            @PathVariable int star) {
+        try {
+            return catalog.getStarModel(originalHeroId, star);
+        } catch (IllegalArgumentException ex) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "Không tìm thấy bậc sao " + star + " của tướng ID " + originalHeroId, ex);
         }
     }
 
