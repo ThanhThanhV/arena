@@ -9,6 +9,7 @@ import java.util.List;
 
 public record HeroDto(
         Long id,
+        Long originalHeroId,
         String templateCode,
         String name,
         String title,
