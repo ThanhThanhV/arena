@@ -18,11 +18,28 @@ class OriginalHeroCatalogTest {
         assertTrue(catalog.contains(41514L));
 
         var tohka = catalog.getHero(41514L);
+        assertEquals("Yatogami Tohka", tohka.path("name").asText());
         assertEquals("Yatogami Tohka", tohka.path("originalName").asText());
         assertEquals("415141", tohka.path("modelId").asText());
         assertEquals(4, tohka.path("skills").size());
 
         assertThrows(IllegalArgumentException.class, () -> catalog.getHero(-1L));
+    }
+
+    @Test
+    void everyEntryHasCanonicalIdentityAndExplicitModelAvailability() {
+        for (var hero : catalog.getAllHeroes()) {
+            assertTrue(hero.path("id").asLong() > 0);
+            assertFalse(hero.path("name").asText().isBlank());
+            assertFalse(hero.path("originalName").asText().isBlank());
+            assertFalse(hero.path("modelId").asText().isBlank());
+            assertTrue(hero.path("skills").isArray());
+            assertTrue(hero.path("skillIds").isArray());
+            assertTrue(hero.path("modelAvailable").isBoolean());
+        }
+
+        assertFalse(catalog.getHero(52512L).path("modelAvailable").asBoolean());
+        assertFalse(catalog.getHero(52517L).path("modelAvailable").asBoolean());
     }
 
     @Test
