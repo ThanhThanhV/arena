@@ -244,6 +244,18 @@ async function openOriginalHeroDetail(hero) {
     ui.text('Text_speed', 'Tốc'); ui.text('Text_speednumber', fmt(stats.spd));
 
     ui.all('Button_back').forEach(button => ui.click(button, close));
+    const moveHero = (delta) => {
+        const ordered = [...(originalHeroes || [])].sort((a, b) =>
+            (Number(a.sequence || 0) - Number(b.sequence || 0)) || (Number(a.id) - Number(b.id)));
+        const current = ordered.findIndex(item => Number(item.id) === Number(hero.id));
+        if (current < 0 || !ordered.length) return;
+        const next = ordered[(current + delta + ordered.length) % ordered.length];
+        close();
+        openOriginalHeroDetail(next).catch(error =>
+            showToast(error.message || 'Không chuyển được tướng', true));
+    };
+    ui.all('Button_left').forEach(button => ui.click(button, () => moveHero(-1)));
+    ui.all('Button_right').forEach(button => ui.click(button, () => moveHero(1)));
     // Tạm khóa các thao tác thay đổi trang bị/tiến cấp chưa được nối với bản thể gốc,
     // tránh gọi nhầm API của các prototype cũ.
     ['Button_lv_up', 'Button_equip_up', 'Button_previewing', 'Button_skillshop',
