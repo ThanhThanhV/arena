@@ -92,7 +92,7 @@ class OriginalHeroFormationServiceTest {
                 fixture.bootstrap, fixture.players, fixture.heroes, fixture.slots);
 
         assertThrows(IllegalArgumentException.class, () -> service.updateFormation(
-                new OriginalHeroFormationUpdateRequest(FormationPattern.BALANCED, List.of(
+                new OriginalHeroFormationUpdateRequest(FormationPattern.APK_RING_WIND, List.of(
                         new OriginalHeroFormationUpdateRequest.SlotAssignment(0, 999L)
                 ))
         ));
@@ -110,7 +110,7 @@ class OriginalHeroFormationServiceTest {
         when(heroes.findByPlayerIdOrderByIdAsc(77L)).thenReturn(List.of(hero(101L, 41514L)));
         when(slots.findByPlayerIdOrderBySlotIndexAsc(77L)).thenReturn(existingSlots(77L));
         when(slots.save(any(FormationSlot.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        return new Fixture(bootstrap, players, heroes, slots);
+        return new Fixture(bootstrap, players, heroes, slots, player);
     }
 
     private static PlayerProfile player(long id) {
@@ -144,6 +144,7 @@ class OriginalHeroFormationServiceTest {
             PlayerBootstrapService bootstrap,
             PlayerProfileRepository players,
             OriginalHeroInstanceRepository heroes,
-            FormationSlotRepository slots
+            FormationSlotRepository slots,
+            PlayerProfile player
     ) { }
 }
