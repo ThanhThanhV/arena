@@ -60,6 +60,11 @@ const CSS = `
 .hv-original-skill{display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:center;padding:10px;border:1px solid #ffffff20;border-radius:12px;background:#ffffff08}
 .hv-original-skill img{width:52px;height:52px;object-fit:contain}
 .hv-original-skill b{display:block;color:#ffe4a1;margin-bottom:4px}
+.hv-original-progression{display:grid;gap:8px;margin:16px 0;padding:12px;border:1px solid #ffffff20;border-radius:12px;background:#ffffff06}
+.hv-original-progression-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.hv-original-progression-item{padding:8px;border:1px solid #ffffff18;border-radius:9px;background:#0a1220;color:#dbe6f5;font-size:12px;line-height:1.45}
+.hv-original-progression-item b{display:block;color:#ffe4a1;margin-bottom:3px}
+.hv-original-progression-muted{color:#aebbd0;font-size:11px}
 .hv-original-skill small{display:block;color:#c7d2e2;line-height:1.4}
 .hv-original-skins{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .hv-original-skin{border:1px solid #d8b66b66;border-radius:20px;padding:6px 11px;color:#f6d58c;background:#ffffff0b;font-size:12px}
@@ -308,6 +313,10 @@ function openOriginalHeroDetail(hero) {
     info.append(name, meta, role, desc);
     appendSkillGroup('Kỹ năng gốc', hero.skills);
     appendSkillGroup('Kỹ năng đặc biệt / viện quân', hero.extraSkills);
+    const progressionPanel = detailNode('section', 'hv-original-progression');
+    progressionPanel.appendChild(detailNode('h3', '', 'Tiến cấp gốc từ APK'));
+    progressionPanel.appendChild(detailNode('small', 'hv-original-progression-muted', 'Đang tải bảng sao và đột phá…'));
+    info.appendChild(progressionPanel);
     if (hero.modelAvailable) {
         info.appendChild(detailNode('h3', '', 'Animation có trong Spine'));
         info.appendChild(animationList);
@@ -378,6 +387,47 @@ function openOriginalHeroDetail(hero) {
     close.onclick = closeDetail;
     overlay.onclick = ev => { if (ev.target === overlay) closeDetail(); };
     originalDetail = { overlay, close: closeDetail };
+    GameApi.getOriginalHeroProgression(hero.id).then(progression => {
+        if (closed || !progressionPanel.isConnected) return;
+        progressionPanel.replaceChildren();
+        progressionPanel.appendChild(detailNode('h3', '', 'Tiến cấp gốc từ APK'));
+        const stars = Array.isArray(progression.starModels) ? progression.starModels : [];
+        const breaks = Array.isArray(progression.breakthroughs) ? progression.breakthroughs : [];
+        const starProgression = Array.isArray(progression.starProgression) ? progression.starProgression : [];
+        const grid = detailNode('div', 'hv-original-progression-grid');
+        stars.forEach(row => {
+            const values = row?.values;
+            if (!Array.isArray(values) || values.length < 10) return;
+            const attrs = Array.isArray(values[9]) ? values[9] : [];
+            const labels = { 18: 'HP', 19: 'Công', 20: 'Thủ', 21: 'Tốc' };
+            const summary = attrs.filter(pair => Array.isArray(pair) && pair.length >= 2)
+                .map(pair => `${labels[pair[0]] || `Thuộc tính ${pair[0]}`}: ${fmt(pair[1])}`).join(' • ');
+            const item = detailNode('div', 'hv-original-progression-item');
+            item.appendChild(detailNode('b', '', `Sao ${values[1]} • Cấp tối đa ${values[8]}`));
+            item.appendChild(detailNode('span', '', summary || 'Không có thuộc tính bổ sung trong dòng này.'));
+            grid.appendChild(item);
+        });
+        breaks.forEach(row => {
+            const values = row?.values;
+            if (!Array.isArray(values) || values.length < 8) return;
+            const item = detailNode('div', 'hv-original-progression-item');
+            item.appendChild(detailNode('b', '', `Đột phá ${values[1]} • Cấp tối đa ${values[2]}`));
+            item.appendChild(detailNode('span', '', `Hệ số HP/Công: ${values[3]}/${values[4]} • Mở khóa: ${values[7]}`));
+            grid.appendChild(item);
+        });
+        if (grid.childElementCount) progressionPanel.appendChild(grid);
+        else progressionPanel.appendChild(detailNode('small', 'hv-original-progression-muted', 'APK không có dòng tiến cấp hiển thị cho tướng này.'));
+        if (starProgression.length) {
+            progressionPanel.appendChild(detailNode('small', 'hv-original-progression-muted',
+                `Có ${starProgression.length} mốc tăng sao; dữ liệu nguyên liệu và điều kiện được giữ nguyên trong API tiến cấp.`));
+        }
+    }).catch(() => {
+        if (progressionPanel.isConnected) {
+            progressionPanel.replaceChildren();
+            progressionPanel.appendChild(detailNode('h3', '', 'Tiến cấp gốc từ APK'));
+            progressionPanel.appendChild(detailNode('small', 'hv-original-progression-muted', 'Không tải được bảng tiến cấp; hồ sơ tướng và kỹ năng vẫn hiển thị.'));
+        }
+    });
     if (hero.modelAvailable) {
         try {
             stage = new SpineStage(canvas);
