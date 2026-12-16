@@ -55,3 +55,11 @@ Branch: `v2-classic`
 - Commits: `09d6a5d` (API), `8ed17ac` (tests).
 - CI run `49704973357` was triggered on `v2-classic`; result pending at the time of this update.
 - This is a read-only integration foundation, not the completed owned-hero gameplay migration. Existing `HeroInstance.templateCode` consumers remain and are the next high-risk cutover slice. No starter, summon, progression or combat rules have been fabricated.
+
+### Original roster query/filter API
+- Extended `GET /api/original-heroes` with optional source-field filters: `query` (case-insensitive match against original display/name fields), `race`, `type` and `quality`.
+- Filtering operates only on the 97 canonical APK records and preserves original order, IDs, model IDs and skill metadata. It does not map APK values into BE `Faction`, `HeroRole` or `Rarity` enums.
+- Added tests for combined Tohka filters (ID 41514, race 4, type 1, quality 17), mismatched race, blank query and API envelope counts.
+- CI for the previous roster API commits completed successfully: runs `49704960361`, `49704973357`, and `49705028660`.
+- Filter implementation commits: `bfcc8f8` (catalog), `510821e` (controller), `0859215` and `28f284c` (tests).
+- Current CI for the filter slice must still be checked after the latest test correction.
