@@ -55,6 +55,30 @@ public enum FormationPattern {
             0.0, 0.0, 0.0,
             0.12, 0.0
     ),
+    APK_RING_WIND(
+            "Nhẫn Phong", "2-1-2", "Trận pháp gốc APK #1 • mở từ cấp 1",
+            new int[]{1, 3, 5, 6, 8}, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    ),
+    APK_LINH_DU(
+            "Linh Du", "2-2-1", "Trận pháp gốc APK #2 • mở từ cấp 20",
+            new int[]{0, 2, 3, 5, 7}, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    ),
+    APK_LUU_TINH(
+            "Lưu Tinh", "3-1-1", "Trận pháp gốc APK #3 • mở từ cấp 30",
+            new int[]{0, 1, 2, 4, 7}, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    ),
+    APK_GAI(
+            "Gai", "1-1-3", "Trận pháp gốc APK #4 • mở từ cấp 40",
+            new int[]{1, 4, 6, 7, 8}, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    ),
+    APK_THAN_DAO(
+            "Thần Đạo", "2-1-2", "Trận pháp gốc APK #5 • mở từ cấp 50",
+            new int[]{0, 2, 4, 6, 8}, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    ),
+    APK_THIEN_KHAI(
+            "Thiên Khải", "1-3-1", "Trận pháp gốc APK #6 • mở từ cấp 60",
+            new int[]{1, 3, 4, 5, 7}, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    ),
     FLEX(
             "Linh Hoạt",
             "1-3-1",
@@ -64,6 +88,35 @@ public enum FormationPattern {
             0.06, 0.06, 0.10,
             0.06, 0.10
     );
+
+    public boolean isOriginalApkArrangement() {
+        return this == APK_RING_WIND || this == APK_LINH_DU || this == APK_LUU_TINH
+                || this == APK_GAI || this == APK_THAN_DAO || this == APK_THIEN_KHAI;
+    }
+
+    public int getOriginalArrangementId() {
+        return switch (this) {
+            case APK_RING_WIND -> 1;
+            case APK_LINH_DU -> 2;
+            case APK_LUU_TINH -> 3;
+            case APK_GAI -> 4;
+            case APK_THAN_DAO -> 5;
+            case APK_THIEN_KHAI -> 6;
+            default -> 0;
+        };
+    }
+
+    public int getRequiredPlayerLevel() {
+        return switch (getOriginalArrangementId()) {
+            case 1 -> 0;
+            case 2 -> 20;
+            case 3 -> 30;
+            case 4 -> 40;
+            case 5 -> 50;
+            case 6 -> 60;
+            default -> Integer.MAX_VALUE;
+        };
+    }
 
     public static final int MAX_TEAM_SIZE = 5;
 
