@@ -6,10 +6,31 @@ import { GameApi } from '../core/api.js';
 import { showToast } from '../core/state.js';
 
 const BANNERS = [
-    { btn: 'Button_select', text: 'Text_nomel_call', label: 'Cơ bản · tạm khóa' },
-    { btn: 'Button_select_high', text: 'Text_high_call', label: 'Cao cấp · tạm khóa' },
-    { btn: 'Button_select_friend', text: 'Text_friend_call', label: 'Tình bạn · tạm khóa' },
+    { btn: 'Button_select', text: 'Text_nomel_call', bannerId: 1, label: 'Cơ bản' },
+    { btn: 'Button_select_high', text: 'Text_high_call', bannerId: 5, label: 'Cao cấp' },
+    { btn: 'Button_select_friend', text: 'Text_friend_call', bannerId: 3, label: 'Tình bạn' },
 ];
+
+function poolHeroCount(catalog, dropIds = []) {
+    const ids = new Set();
+    for (const dropId of dropIds) {
+        for (const row of catalog.dropPools?.[String(dropId)] || []) {
+            if (Number(row.type) === 1) ids.add(Number(row.itemId));
+        }
+    }
+    return ids.size;
+}
+
+function costLabel(cost) {
+    if (!cost) return 'Miễn phí';
+    const itemNames = {
+        1002: 'Vé triệu hồi thường',
+        1003: 'Vé triệu hồi cao cấp',
+        8027: 'Điểm tình bạn',
+        8002: 'Kim cương'
+    };
+    return `${cost.count} ${itemNames[cost.itemId] || `vật phẩm #${cost.itemId}`}`;
+}
 
 export async function openSummon() {
     const ui = await openHvbvScreen('UICall', { touchClose: false });
@@ -46,8 +67,35 @@ export async function openSummon() {
         'Không sử dụng dữ liệu của 19 tướng prototype để cấp tướng gốc.');
 
     try {
-        const collection = await GameApi.getOriginalHeroCollection();
+        const [collection, catalog] = await Promise.all([
+            GameApi.getOriginalHeroCollection(),
+            GameApi.getOriginalHeroSummonCatalog()
+        ]);
+        const bannerById = new Map(catalog.banners.map(banner => [Number(banner.id), banner]));
+        const normal = bannerById.get(1);
+        const normalTen = bannerById.get(2);
+        const premium = bannerById.get(5);
+        const premiumTen = bannerById.get(6);
+        const friend = bannerById.get(3);
+        const friendTen = bannerById.get(4);
+
+        BANNERS.forEach(entry => {
+            const banner = bannerById.get(entry.bannerId);
+            const count = poolHeroCount(catalog, banner?.dropIds || []);
+            ui.text(entry.text, `${entry.label} · ${count} tướng trong pool`);
+        });
+        ui.text('Text_call_ten', `Thường x10: ${costLabel(normalTen?.itemCost)}`);
+        ui.text('Text_friend_recruit10', `Tình bạn x10: ${costLabel(friendTen?.itemCost)}`);
         ui.text('Text_rate', `Đã sở hữu ${collection.ownedHeroes}/${collection.totalHeroes} tướng gốc`);
+        ui.text('Text_1',
+            `Pool APK: Thường ${poolHeroCount(catalog, normal?.dropIds || [])}, ` +
+            `Cao cấp ${poolHeroCount(catalog, premium?.dropIds || [])}, ` +
+            `Tình bạn ${poolHeroCount(catalog, friend?.dropIds || [])} tướng. ` +
+            `Chi phí: Thường ${costLabel(normal?.itemCost)}/${costLabel(normalTen?.itemCost)}; ` +
+            `Cao cấp ${costLabel(premium?.itemCost)} hoặc ${costLabel(premium?.alternativeCost)} ` +
+            `(x10: ${costLabel(premiumTen?.itemCost)} hoặc ${costLabel(premiumTen?.alternativeCost)}); ` +
+            `Tình bạn ${costLabel(friend?.itemCost)}/${costLabel(friendTen?.itemCost)}. ` +
+            'Tạm khóa lượt quay để xác minh thuật toán bảo hiểm và các lượt thưởng đặc biệt.');
     } catch (error) {
         ui.text('Text_rate', 'Không tải được dữ liệu kho tướng gốc');
         showToast(error.message || 'Không tải được kho tướng', true);
