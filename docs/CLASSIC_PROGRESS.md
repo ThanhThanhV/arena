@@ -179,7 +179,9 @@ Cập nhật: 2026-12-16. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
 - `OriginalHeroCollectionService` chỉ đọc bảng bản thể gốc. Danh sách vẫn trả đủ 97 cấu hình; trạng thái sở hữu và `instanceId` chỉ đến từ bản thể canonical. Dữ liệu 19 tướng prototype không thể tự xuất hiện thành sở hữu tướng APK.
 - `OriginalHeroInstanceProgressionService` đã chuyển sang repository/entity canonical mới và resolve cấp/sao/đột phá/chỉ số từ `original-hero-progression.json`. API cũ giữ nguyên URL để client không phải đổi luồng.
 - Đã thêm `POST /api/original-heroes/tutorial-first-summon`: chỉ cấp tướng cố định được xác nhận từ bảng hướng dẫn APK, dùng làm đường nhận tướng đầu tiên; gọi lại không tạo thêm bản thể trùng của phần thưởng hướng dẫn.
-- Đã thêm `GET /api/original-heroes/{id}/source-data` để truy xuất dữ liệu TAB_Hero/TAB_Skill nguyên bản theo từng ID, đồng thời bổ sung client API tương ứng.
-- Đã thêm test cho collection 97 tướng, tiến trình bản thể canonical và phần thưởng triệu hồi hướng dẫn. Chưa có kết quả `mvn clean test` xác nhận sau các commit này.
+- Đã bổ sung client API gọi endpoint nguồn `GET /api/original-heroes/{id}/source-data` vốn đã có trong `OriginalHeroSourceApiController`; endpoint nguồn không bị nhân đôi.
+- Đã thêm test cho collection 97 tướng, tiến trình bản thể canonical và phần thưởng triệu hồi hướng dẫn. CI đã compile/test được các test mới ở commit trước; đang kiểm tra lại toàn bộ suite sau khi tách route nguồn và bổ sung dọn dữ liệu Guest.
 - **Chưa hoàn tất gameplay 97 tướng:** triệu hồi thường/cao cấp/tình bạn hiện vẫn dùng pool prototype; chưa tìm thấy bảng nguồn xác thực cho tỷ lệ/pool gacha để thay thế. Đội hình, GameState, trang bị và CombatEngine vẫn còn phụ thuộc `HeroInstance`/`HeroTemplate` cũ. Không được bật các luồng này cho tướng gốc bằng cách gán template hoặc chỉ số prototype.
 - Bước tiếp theo bắt buộc: xác minh toàn bộ bảng Drop/guide/shop liên quan tới nguồn nhận tướng; chuyển FormationSlot và GameState sang ID bản thể canonical; sau đó xây adapter combat chạy theo skill group và chỉ số APK cho đủ 97 ID. Chỉ khi các luồng đó được nối và kiểm thử mới đánh dấu hoàn thành toàn bộ tướng.
+
+- Luồng dọn Guest đã được mở rộng để xóa cả `original_hero_instances`, tránh bản thể tướng gốc bị mồ côi khi hồ sơ khách hết hạn.
