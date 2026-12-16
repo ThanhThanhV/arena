@@ -49,6 +49,34 @@ class OriginalHeroProgressionCatalogTest {
     }
 
     @Test
+    void resolvesTypedStarProgressionMultipliersAndRequirements() {
+        var sixthStar = catalog.getStarProgression(41514L, 6);
+        assertEquals(41514L, sixthStar.originalHeroId());
+        assertEquals(41514L, sixthStar.starId());
+        assertEquals(6, sixthStar.starLevel());
+        assertEquals(15000L, sixthStar.racialLifeMultiple());
+        assertEquals(14000L, sixthStar.racialAttackMultiple());
+        assertEquals(6, sixthStar.maxBreakLevel());
+        assertEquals(145, sixthStar.maxLevel());
+        assertEquals(2, sixthStar.attributes().get(0).get(0).asInt());
+        assertEquals(200, sixthStar.attributes().get(0).get(1).asInt());
+        assertEquals(3, sixthStar.consume1().size());
+        assertEquals("Tăng trưởng công/HP tăng: 40%/50%", sixthStar.explanation());
+        assertThrows(IllegalArgumentException.class,
+                () -> catalog.getStarProgression(41514L, 99));
+    }
+
+    @Test
+    void starProgressionApiReturnsTypedRowsAndNotFoundForMissingLevels() {
+        var api = new OriginalHeroProgressionApiController(catalog);
+        assertEquals(15000L, api.getStarProgression(41514L, 6).racialLifeMultiple());
+        assertThrows(ResponseStatusException.class,
+                () -> api.getStarProgression(41514L, 99));
+        assertThrows(ResponseStatusException.class,
+                () -> api.getStarProgression(-1L, 6));
+    }
+
+    @Test
     void resolvesTypedBreakthroughMultipliersAndUnlocksFromOriginalRows() {
         var first = catalog.getBreakthrough(41514L, 0);
         assertEquals(41514L, first.originalHeroId());
