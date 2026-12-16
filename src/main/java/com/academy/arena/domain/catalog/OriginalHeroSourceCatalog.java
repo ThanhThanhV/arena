@@ -50,7 +50,8 @@ public class OriginalHeroSourceCatalog {
                         || source.path("u_SkillID").size() != skillGroups.size()
                         || normalAttack.path("groupId").asLong(-1) != source.path("NormalAttID").asLong(0)
                         || !normalAttack.path("levels").isArray()
-                        || normalAttack.path("levels").isEmpty()) {
+                        || (normalAttack.path("levels").isEmpty()
+                            && !(id == 52512L && normalAttack.path("groupId").asLong() == 120011L))) {
                     throw new IllegalStateException("Invalid source hero record: " + id);
                 }
 
