@@ -100,6 +100,37 @@ public class OriginalHeroProgressionCatalog {
         return hero.deepCopy();
     }
 
+    public OriginalHeroStarModel getStarModel(long originalHeroId, int star) {
+        JsonNode hero = heroesById.get(originalHeroId);
+        if (hero == null) {
+            throw new IllegalArgumentException("Unknown original hero ID: " + originalHeroId);
+        }
+        for (JsonNode row : hero.path("starModels")) {
+            JsonNode values = row.path("values");
+            if (values.size() > 9 && values.get(1).asInt(-1) == star) {
+                Map<Integer, Long> attributes = new LinkedHashMap<>();
+                for (JsonNode attribute : values.get(9)) {
+                    if (attribute.isArray() && attribute.size() >= 2) {
+                        attributes.put(attribute.get(0).asInt(), attribute.get(1).asLong());
+                    }
+                }
+                return new OriginalHeroStarModel(
+                        originalHeroId,
+                        values.get(0).asLong(),
+                        values.get(1).asInt(),
+                        values.get(2).asInt(),
+                        values.get(3).asLong(),
+                        values.get(4).asLong(),
+                        values.get(5).asLong(),
+                        values.get(8).asInt(),
+                        attributes
+                );
+            }
+        }
+        throw new IllegalArgumentException("No original star model for hero "
+                + originalHeroId + " at star " + star);
+    }
+
     public JsonNode getSharedTables() {
         return sharedTables.deepCopy();
     }
