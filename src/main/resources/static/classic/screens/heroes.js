@@ -83,7 +83,9 @@ async function loadOriginalHeroCatalog() {
                     ...entry.source,
                     originalHeroId: entry.originalHeroId,
                     owned: entry.owned,
-                    instances: entry.instances || []
+                    instances: (entry.instances || [])
+                        .map(instance => ({ instanceId: Number(instance.instanceId ?? instance.id) }))
+                        .filter(instance => Number.isSafeInteger(instance.instanceId) && instance.instanceId > 0)
                 }));
                 return originalHeroes;
             })
@@ -216,29 +218,29 @@ function setOriginalTab(ui, tab) {
     });
 }
 
-function showOriginalTabMessage(ui, message) {
-    const activeTab = originalDetail?.tab || 'culture';
-    let panel = ui.el(ORIGINAL_PANELS[activeTab] || 'Panel_use_1');
-    if (!panel) return;
-    let note = panel.querySelector('.hv-original-tab-note');
-    if (!note) {
-        note = document.createElement('div');
-        note.className = 'hvu hvu-text hv-original-tab-note';
-        note.style.cssText = 'left:115px;bottom:250px;width:480px;height:100px;justify-content:center;text-align:center;white-space:normal;color:#ffe873;font-size:24px;text-shadow:0 0 4px #000';
-        panel.appendChild(note);
-    }
-    note.textContent = message;
+function showOriginalTabMessage(_ui, message) {
+    if (message) showToast(message);
 }
 
-function renderOriginalCulture(ui, hero, progression) {
-    const instance = hero.instances?.[0];
-    const stats = progression?.stats || instance?.stats || {};
-    ui.text('Text_culture_power', fmt(stats.combatPower));
-    ui.text('Text_culture_level', instance?.level != null ? `Cấp: ${instance.level}` : 'Chưa sở hữu');
-    ui.text('Text_life', 'HP'); ui.text('Text_lifenumber', fmt(stats.hp));
-    ui.text('Text_cul_attack', 'Công'); ui.text('Text_cul_attacknumber', fmt(stats.atk));
-    ui.text('Text_defense', 'Thủ'); ui.text('Text_defensenumber', fmt(stats.def));
-    ui.text('Text_speed', 'Tốc'); ui.text('Text_speednumber', fmt(stats.spd));
+function renderOriginalCulture(ui, hero, progression, owned, loading = false, progressionError = null) {
+    // Chỉ dùng tiến trình APK trả về theo originalHeroId/instanceId.
+    // Không gọi renderCulture() vì renderer đó đọc stats/templateCode của 19 prototype cũ.
+    const maxLevel = progression?.currentBreakthroughData?.maxLevel ?? hero.maxLevel ?? '—';
+    const level = progression?.currentLevel;
+    const currentBreakthrough = progression?.currentBreakthrough;
+    ui.text('Text_culture_power', '—');
+    ui.text('Text_culture_level', progression
+        ? `Cấp: ${level}/${maxLevel}`
+        : !owned ? 'Chưa sở hữu'
+            : loading ? 'Đang tải tiến trình gốc…'
+                : progressionError ? 'Chưa có dữ liệu tiến trình APK'
+                    : 'Chưa có dữ liệu tiến trình');
+    ui.text('Text_life', 'HP'); ui.text('Text_lifenumber', '—');
+    ui.text('Text_cul_attack', 'Công'); ui.text('Text_cul_attacknumber', '—');
+    ui.text('Text_defense', 'Thủ'); ui.text('Text_defensenumber', '—');
+    ui.text('Text_speed', 'Tốc'); ui.text('Text_speednumber', '—');
+    ui.text('Text_advanced_des', currentBreakthrough != null ? `Bậc: ${currentBreakthrough}` : 'Bậc: —');
+
     const skills = [...(hero.skills || []), ...(hero.extraSkills || [])].slice(0, 4);
     for (let i = 1; i <= 4; i++) {
         const box = ui.el(`Image_skill_bg_${i}`);
@@ -248,16 +250,15 @@ function renderOriginalCulture(ui, hero, progression) {
         box.classList.remove('hvu-hide');
         const icon = box.querySelector('[data-n="Image_skill_icon"]');
         if (icon) setBg(icon, skill.iconAvailable && skill.icon ? `${ICON}Skill/skill_${skill.icon}.png` : '');
-        const level = box.querySelector('[data-n="Text_skill_lv"]');
-        if (level) level.textContent = progression?.skillLevels?.[i - 1] != null ? String(progression.skillLevels[i - 1]) : '';
+        const levelEl = box.querySelector('[data-n="Text_skill_lv"]');
+        if (levelEl) levelEl.textContent = '';
         box.title = `${skill.name || 'Kỹ năng'}${skill.description ? ' — ' + skill.description : ''}`;
         box.onclick = (ev) => { ev.stopPropagation(); showToast(`${skill.name || 'Kỹ năng'}: ${skill.description || 'Chưa có mô tả'}`); };
     }
-    // Hồ sơ gốc chưa có API tăng cấp được xác nhận; không gọi nhầm /api/heroes/{id}.
-    ui.hide('Button_lv_up');
-    ui.hide('Panel_money');
+    // Các API tăng cấp/trang bị/thức tỉnh source-backed chưa hoàn tất:
+    // ẩn thao tác thay vì gọi nhầm HeroService của roster prototype.
+    hideOriginalHeroActions(ui);
 }
-
 
 function hideOriginalHeroActions(ui) {
     ['Button_lv_up', 'Button_equip_up', 'Button_previewing', 'Button_skillshop',
@@ -289,23 +290,6 @@ function renderOriginalCatalogCulture(ui, hero) {
     }
 }
 
-function renderOriginalOwnedCulture(ui, hero, instance) {
-    // Dùng dữ liệu của đúng bản thể được API collection gắn dưới originalHeroId,
-    // không lấy prototype/template id làm heroId cho các API thao tác.
-    renderCulture(ui, instance);
-    const skills = [...(hero.skills || []), ...(hero.extraSkills || [])].slice(0, 4);
-    for (let i = 1; i <= 4; i++) {
-        const box = ui.el(`Image_skill_bg_${i}`);
-        const skill = skills[i - 1];
-        if (!box) continue;
-        if (!skill) { box.classList.add('hvu-hide'); continue; }
-        box.classList.remove('hvu-hide');
-        const icon = box.querySelector('[data-n="Image_skill_icon"]');
-        if (icon) setBg(icon, skill.iconAvailable && skill.icon ? `${ICON}Skill/skill_${skill.icon}.png` : '');
-        box.title = `${skill.name || 'Kỹ năng'}${skill.description ? ' — ' + skill.description : ''}`;
-        box.onclick = (ev) => { ev.stopPropagation(); showToast(`${skill.name || 'Kỹ năng'}: ${skill.description || 'Chưa có mô tả'}`); };
-    }
-}
 
 function renderOriginalDetail() {
     const current = originalDetail;
@@ -313,33 +297,36 @@ function renderOriginalDetail() {
     const { ui, hero, tab } = current;
     setOriginalTab(ui, tab);
 
-    const instanceRef = (hero.instances || []).find(x => x && x.id != null);
-    const instance = instanceRef ? findHero(Number(instanceRef.id)) : null;
-    // Collection response is the authority for membership: only an instance nested
-    // under this originalHeroId may be passed to the legacy instance-based actions.
-    const isOwnedOriginalInstance = !!instance && (hero.instances || []).some(x => Number(x.id) === Number(instance.id));
+    const instanceId = current.instanceId;
+    const owned = Number.isSafeInteger(instanceId) && instanceId > 0;
 
     if (tab === 'culture') {
-        if (isOwnedOriginalInstance) renderOriginalOwnedCulture(ui, hero, instance);
-        else renderOriginalCatalogCulture(ui, hero);
-        return;
-    }
-    if (!isOwnedOriginalInstance) {
-        hideOriginalHeroActions(ui);
-        showOriginalTabMessage(ui, 'Tướng chưa có bản thể sở hữu. Các chức năng phát triển sẽ mở sau khi nhận tướng.');
+        renderOriginalCulture(ui, hero, current.progression, owned,
+            current.progressionLoading, current.progressionError);
         return;
     }
 
-    if (tab === 'equip') renderEquip(ui, instance);
-    else if (tab === 'gift') renderGift(ui, instance);
-    else if (tab === 'star') {
-        renderStar(ui, instance);
-        // Chưa bật thức tỉnh: logic chọn phôi cũ dùng templateCode của prototype,
-        // không bảo đảm chọn đúng 97 tướng catalog gốc.
-        ui.hide('Button_star_lv_up');
-        ui.hide('Panel_star_money');
-    } else if (tab === 'treasure') renderTreasure(ui, instance);
-    else if (tab === 'next') showOriginalTabMessage(ui, 'Chức năng Giải Phóng chưa được khôi phục từ dữ liệu gốc.');
+    hideOriginalHeroActions(ui);
+    if (!owned) {
+        showOriginalTabMessage(ui, 'Tướng chưa có bản thể sở hữu. Chức năng phát triển chỉ mở sau khi nhận tướng.');
+        return;
+    }
+    if (tab === 'star') {
+        const p = current.progression;
+        if (p) {
+            ui.text('Text_advanced_des', `Sao: ${p.currentStars} • Bậc: ${p.currentBreakthrough}`);
+        } else if (current.progressionLoading) {
+            showOriginalTabMessage(ui, 'Đang tải tiến trình sao từ dữ liệu APK gốc…');
+        } else if (current.progressionError) {
+            showOriginalTabMessage(ui, current.progressionError.message || 'Không tải được tiến trình tướng gốc.');
+        }
+        return;
+    }
+    if (tab === 'next') {
+        showOriginalTabMessage(ui, 'Giải Phóng chưa có dữ liệu Lua/API source-backed hoàn chỉnh.');
+        return;
+    }
+    showOriginalTabMessage(ui, 'Tab này đang chờ nối API và dữ liệu gốc; chưa dùng thao tác của tướng prototype.');
 }
 
 async function openOriginalHeroDetail(hero) {
@@ -355,7 +342,16 @@ async function openOriginalHeroDetail(hero) {
         if (originalDetail) originalDetail.closed = true;
         ui.close();
     };
-    originalDetail = { ui, hero, close, tab: 'culture', closed: false };
+    const instanceRef = (hero.instances || []).find(x => x && (x.instanceId != null || x.id != null));
+    const instanceId = Number(instanceRef?.instanceId ?? instanceRef?.id);
+    const current = {
+        ui, hero, close, tab: 'culture', closed: false,
+        instanceId: Number.isSafeInteger(instanceId) && instanceId > 0 ? instanceId : null,
+        progression: null,
+        progressionLoading: Number.isSafeInteger(instanceId) && instanceId > 0,
+        progressionError: null
+    };
+    originalDetail = current;
 
     setBg(ui.el('Image_draw'), hero.drawAvailable ? heroDrawUrl(hero) : '');
     ui.text('Text_heroname', hero.name || hero.originalName || `Hero #${hero.id}`);
@@ -390,13 +386,28 @@ async function openOriginalHeroDetail(hero) {
     TABS.forEach(({ btn, key }) => ui.click(btn, () => {
         if (!originalDetail || originalDetail.ui !== ui) return;
         originalDetail.tab = key;
-        renderOriginalDetail().catch(error => showToast(error.message || 'Không mở được tab tướng', true));
+        renderOriginalDetail();
     }));
     const onState = () => { if (originalDetail && originalDetail.ui === ui) renderOriginalDetail(); };
     document.addEventListener('classic:state', onState);
     const closeUi = ui.close;
     ui.close = () => { document.removeEventListener('classic:state', onState); closeUi(); };
     renderOriginalDetail();
+    if (current.instanceId) {
+        GameApi.getOriginalHeroInstanceProgression(current.instanceId)
+            .then(progression => {
+                if (originalDetail !== current || current.closed) return;
+                current.progression = progression;
+                current.progressionLoading = false;
+                renderOriginalDetail();
+            })
+            .catch(error => {
+                if (originalDetail !== current || current.closed) return;
+                current.progressionError = error;
+                current.progressionLoading = false;
+                renderOriginalDetail();
+            });
+    }
 }
 
 // ------------------------------------------------------------------ màn tướng (UIMyHero)
