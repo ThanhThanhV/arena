@@ -23,6 +23,7 @@ Branch: `v2-classic`
 - `ea3bf98` — validate the 97-entry catalog.
 
 ### Current work
+- Strengthened canonical catalog validation and tests; default model IDs must be present in each hero's model list. Unavailable model flags remain explicit for Boss Guild and Gojo rather than being treated as startup errors.
 - Corrected the migration requirements to explicitly retire all 19 prototype heroes and prohibit a permanent legacy save/read path.
 - The destructive save cutover is not executed. First identify all hero-owned dependent records and define a safe dev/test reset.
 - No gameplay cutover is claimed yet: acquisition, hero progression and battle still use legacy templates.
