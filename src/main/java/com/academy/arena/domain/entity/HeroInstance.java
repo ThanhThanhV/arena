@@ -44,6 +44,19 @@ public class HeroInstance {
     @Column(nullable = false)
     private int shards;
 
+    /** Canonical APK progression; kept separate from deprecated prototype fields above. */
+    @Column(name = "original_level")
+    private Integer originalLevel;
+
+    @Column(name = "original_breakthrough")
+    private Integer originalBreakthrough;
+
+    @Column(name = "original_stars")
+    private Integer originalStars;
+
+    @Column(name = "original_shards")
+    private Integer originalShards;
+
     /** Skin đang mặc (null = mặc định). Xem SkinService. */
     @Column(length = 40)
     private String skinCode;
@@ -126,4 +139,16 @@ public class HeroInstance {
     public void setShards(int shards) {
         this.shards = shards;
     }
+
+    public Integer getOriginalLevel() { return originalLevel; }
+    public void setOriginalLevel(Integer originalLevel) { this.originalLevel = originalLevel; }
+
+    public Integer getOriginalBreakthrough() { return originalBreakthrough; }
+    public void setOriginalBreakthrough(Integer originalBreakthrough) { this.originalBreakthrough = originalBreakthrough; }
+
+    public Integer getOriginalStars() { return originalStars; }
+    public void setOriginalStars(Integer originalStars) { this.originalStars = originalStars; }
+
+    public Integer getOriginalShards() { return originalShards; }
+    public void setOriginalShards(Integer originalShards) { this.originalShards = originalShards; }
 }
