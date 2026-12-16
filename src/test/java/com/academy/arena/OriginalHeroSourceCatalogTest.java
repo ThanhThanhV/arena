@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.core.io.DefaultResourceLoader;
 import org.springframework.web.server.ResponseStatusException;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.*;\nimport java.util.List;
 
 class OriginalHeroSourceCatalogTest {
 
@@ -50,6 +50,51 @@ class OriginalHeroSourceCatalogTest {
         assertTrue(boss.path("skills").get(0).path("levels").isEmpty());
         assertTrue(boss.path("skills").get(1).path("levels").isEmpty());
         assertEquals(52512, boss.path("id").asInt());
+    }
+
+    @Test
+    void exposesTypedSourceBaseProfileWithoutTreatingItAsFinalCombatStats() {
+        var tohka = catalog.getBaseProfile(41514L);
+
+        assertEquals(41514L, tohka.originalHeroId());
+        assertEquals("Yatogami Tohka", tohka.name());
+        assertEquals(4, tohka.race());
+        assertEquals(1, tohka.type());
+        assertEquals(41514L, tohka.heroGroupId());
+        assertEquals(5, tohka.initialStar());
+        assertEquals(41514L, tohka.starId());
+        assertEquals(41514L, tohka.breakId());
+        assertEquals(415140L, tohka.normalAttackGroupId());
+        assertEquals(List.of(415141L, 415142L, 415143L, 415144L), tohka.skillGroupIds());
+        assertEquals(1_113_900L, tohka.racialLife());
+        assertEquals(228_200L, tohka.racialAttack());
+        assertEquals(63_800L, tohka.racialDefense());
+        assertEquals(57_600L, tohka.racialSpeed());
+        assertEquals(784L, tohka.initialAttributes().get(2));
+        assertEquals(162L, tohka.initialAttributes().get(3));
+        assertEquals(49L, tohka.initialAttributes().get(4));
+        assertEquals(105L, tohka.initialAttributes().get(5));
+        assertEquals(17, tohka.quality());
+        assertTrue(tohka.coreHero());
+        assertThrows(IllegalArgumentException.class, () -> catalog.getBaseProfile(-1L));
+    }
+
+    @Test
+    void allNinetySevenHeroesHaveTypedBaseProfilesAndSourceIdentityLinks() {
+        var roster = new com.academy.arena.domain.catalog.OriginalHeroCatalog(
+                new ObjectMapper(), new DefaultResourceLoader());
+        for (var hero : roster.getAllHeroes()) {
+            long id = hero.path("id").asLong();
+            var profile = catalog.getBaseProfile(id);
+            assertEquals(id, profile.originalHeroId());
+            assertTrue(profile.racialLife() > 0, "missing racial life for " + id);
+            assertTrue(profile.racialAttack() > 0, "missing racial attack for " + id);
+            assertTrue(profile.racialDefense() > 0, "missing racial defense for " + id);
+            assertTrue(profile.racialSpeed() > 0, "missing racial speed for " + id);
+            assertTrue(profile.starId() > 0, "missing star ID for " + id);
+            assertTrue(profile.breakId() > 0, "missing break ID for " + id);
+            assertFalse(profile.skillGroupIds().isEmpty(), "missing skill IDs for " + id);
+        }
     }
 
     @Test
