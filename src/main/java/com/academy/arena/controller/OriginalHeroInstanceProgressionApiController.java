@@ -33,6 +33,18 @@ public class OriginalHeroInstanceProgressionApiController {
         }
     }
 
+    @org.springframework.web.bind.annotation.PostMapping("/{heroInstanceId}/breakthrough")
+    public OriginalHeroInstanceProgressionService.InstanceProgressionDto breakthrough(
+            @PathVariable long heroInstanceId) {
+        try {
+            return progressionService.breakthrough(heroInstanceId);
+        } catch (IllegalArgumentException ex) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, ex.getMessage(), ex);
+        } catch (IllegalStateException ex) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, ex.getMessage(), ex);
+        }
+    }
+
     @GetMapping("/{heroInstanceId}")
     public OriginalHeroInstanceProgressionService.InstanceProgressionDto getInstanceProgression(
             @PathVariable long heroInstanceId) {
