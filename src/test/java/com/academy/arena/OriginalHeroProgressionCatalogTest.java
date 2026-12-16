@@ -21,10 +21,10 @@ class OriginalHeroProgressionCatalogTest {
         assertEquals(97, catalog.size());
         assertEquals(41514, catalog.getHero(41514L).path("id").asInt());
         var starModel = catalog.getStarModel(41514L, 5);
-        assertEquals(12923, starModel.attributes().get(18));
-        assertEquals(2644, starModel.attributes().get(19));
-        assertEquals(767, starModel.attributes().get(20));
-        assertEquals(731, starModel.attributes().get(21));
+        assertEquals(12923L, starModel.attributes().get(18));
+        assertEquals(2644L, starModel.attributes().get(19));
+        assertEquals(767L, starModel.attributes().get(20));
+        assertEquals(731L, starModel.attributes().get(21));
         assertEquals(100, starModel.maxLevel());
     }
 
@@ -39,10 +39,10 @@ class OriginalHeroProgressionCatalogTest {
                 .filter(row -> row.path("values").get(1).asInt() == 5)
                 .findFirst().orElseThrow();
         JsonNode attributes = fiveStar.path("values").get(9);
-        assertEquals(12923, attributes.get(0).get(1).asInt());
-        assertEquals(2644, attributes.get(1).get(1).asInt());
-        assertEquals(767, attributes.get(2).get(1).asInt());
-        assertEquals(731, attributes.get(3).get(1).asInt());
+        assertEquals(12923L, attributes.get(0).get(1).asInt());
+        assertEquals(2644L, attributes.get(1).get(1).asInt());
+        assertEquals(767L, attributes.get(2).get(1).asInt());
+        assertEquals(731L, attributes.get(3).get(1).asInt());
 
         assertEquals(30, tohka.path("breakthroughs").get(0).path("values").get(2).asInt());
         assertEquals(15000, tohka.path("starProgression").get(5).path("values").get(2).asInt());
@@ -74,7 +74,7 @@ class OriginalHeroProgressionCatalogTest {
         assertEquals(41514, api.getHeroProgression(41514L).path("id").asInt());
         assertThrows(ResponseStatusException.class, () -> api.getHeroProgression(-1L));
         var starModel = api.getStarModel(41514L, 5);
-        assertEquals(12923, starModel.attributes().get(18));
+        assertEquals(12923L, starModel.attributes().get(18));
         assertThrows(ResponseStatusException.class, () -> api.getStarModel(41514L, 99));
         assertEquals(51, api.getSharedTables().path("attributeDefinitions").size());
     }
