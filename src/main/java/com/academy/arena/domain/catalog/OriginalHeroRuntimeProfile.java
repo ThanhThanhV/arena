@@ -6,9 +6,7 @@ import java.util.List;
 
 /**
  * Runtime-facing identity contract for an original APK hero.
- *
- * This deliberately keeps APK quality/race/type values and source skill group IDs
- * intact. It is not a conversion to the retired prototype Rarity/Faction/HeroRole.
+ * APK skill reference IDs are distinct from TAB_Skill GroupIDs when source tables differ.
  */
 public record OriginalHeroRuntimeProfile(
         long originalHeroId,
@@ -23,8 +21,11 @@ public record OriginalHeroRuntimeProfile(
         String typeName,
         String typeInfo,
         long normalAttackGroupId,
+        long normalAttackReferenceId,
         List<Long> skillGroupIds,
+        List<Long> skillReferenceIds,
         List<Long> extraSkillGroupIds,
+        List<Long> extraSkillReferenceIds,
         int maxLevel,
         boolean coreHero,
         String modelId,
@@ -34,7 +35,9 @@ public record OriginalHeroRuntimeProfile(
 ) {
     public OriginalHeroRuntimeProfile {
         skillGroupIds = List.copyOf(skillGroupIds);
+        skillReferenceIds = List.copyOf(skillReferenceIds);
         extraSkillGroupIds = List.copyOf(extraSkillGroupIds);
+        extraSkillReferenceIds = List.copyOf(extraSkillReferenceIds);
     }
 
     public static OriginalHeroRuntimeProfile from(JsonNode visual, OriginalHeroBaseProfile source) {
@@ -51,8 +54,11 @@ public record OriginalHeroRuntimeProfile(
                 visual.path("typeName").asText(""),
                 source.typeDescription(),
                 source.normalAttackGroupId(),
+                source.normalAttackReferenceId(),
                 source.skillGroupIds(),
+                source.skillReferenceIds(),
                 source.extraSkillGroupIds(),
+                source.extraSkillReferenceIds(),
                 source.maxLevel(),
                 source.coreHero(),
                 visual.path("modelId").asText(""),
