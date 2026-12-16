@@ -36,9 +36,19 @@ public class OriginalHeroAcquisitionService {
     public TutorialRewardDto grantTutorialFirstSummon() {
         PlayerProfile player = bootstrapService.getOrCreateDefaultPlayer();
         var reward = acquisitionCatalog.getTutorialFirstSummon();
-        OriginalHeroInstance instance = instanceRepository
-                .findFirstByPlayerIdAndOriginalHeroIdOrderByIdAsc(player.getId(), reward.originalHeroId())
-                .orElseGet(() -> createTutorialReward(player.getId(), reward.originalHeroId()));
+        var existing = instanceRepository
+                .findFirstByPlayerIdAndOriginalHeroIdOrderByIdAsc(player.getId(), reward.originalHeroId());
+        if (existing.isPresent()) {
+            return toReward(existing.get(), reward);
+        }
+        if (instanceRepository.countByPlayerId(player.getId()) > 0) {
+            throw new IllegalStateException("Phần thưởng tướng hướng dẫn chỉ dành cho tài khoản chưa sở hữu tướng gốc.");
+        }
+        OriginalHeroInstance instance = createTutorialReward(player.getId(), reward.originalHeroId());
+        return toReward(instance, reward);
+    }
+
+    private TutorialRewardDto toReward(OriginalHeroInstance instance, OriginalHeroAcquisitionCatalog.TutorialFirstSummon reward) {
         JsonNode hero = heroCatalog.getHero(instance.getOriginalHeroId());
         return new TutorialRewardDto(
                 instance.getId(),
@@ -49,8 +59,6 @@ public class OriginalHeroAcquisitionService {
                 reward.nextGuideTaskId(),
                 reward.action()
         );
-    }
-
     private OriginalHeroInstance createTutorialReward(long playerId, long originalHeroId) {
         JsonNode hero = heroCatalog.getHero(originalHeroId);
         OriginalHeroInstance instance = new OriginalHeroInstance();
