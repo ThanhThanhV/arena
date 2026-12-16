@@ -154,3 +154,93 @@ for fid, v in sorted(orows.items()):
 json.dump({'version': 1, 'functions': funcs}, open(os.path.join(PACK, 'classic', 'openshow.json'), 'w', encoding='utf-8'),
           ensure_ascii=False, indent=1)
 print('open-show functions:', len(funcs))
+
+
+# Export the complete source combat rows separately from the visual catalog.
+# TAB_Hero stores references that are usually GroupIDs, but a small number of
+# NPC/Boss entries point directly at TAB_Skill row keys. Resolve both forms.
+def parse_lua_value(token):
+    token = token.strip()
+    if token.startswith('{') and token.endswith('}'):
+        return [parse_lua_value(value) for value in split_top(token[1:-1])]
+    if token.startswith('"') and token.endswith('"'):
+        return token[1:-1]
+    if token == 'nil': return None
+    if token == 'true': return True
+    if token == 'false': return False
+    try: return int(token)
+    except ValueError:
+        try: return float(token)
+        except ValueError: return token
+
+skill_columns = {name: i for i, name in enumerate(skill_header or [])}
+skill_groups = {}
+for table_key, values in skill_rows.items():
+    group_id = field(values, skill_columns, 'GroupID')
+    if group_id is not None:
+        skill_groups.setdefault(int(group_id), []).append({
+            'tableKey': int(table_key),
+            'values': [parse_lua_value(value) for value in values]
+        })
+for levels in skill_groups.values():
+    levels.sort(key=lambda row: (row['values'][4], row['tableKey']))
+
+def resolve_skill_group(reference_id):
+    if reference_id in skill_groups:
+        return reference_id
+    referenced_row = skill_rows.get(reference_id)
+    if referenced_row:
+        group_id = field(referenced_row, skill_columns, 'GroupID')
+        if group_id is not None:
+            return int(group_id)
+    return None
+
+def source_skill(reference_id):
+    group_id = resolve_skill_group(reference_id)
+    return {
+        'groupId': group_id or 0,
+        'referenceId': int(reference_id),
+        'levels': skill_groups.get(group_id, []) if group_id is not None else []
+    }
+
+source_heroes = []
+missing_skill_groups = []
+missing_normal_attacks = []
+for hero_id, values in sorted(hero_rows.items()):
+    source = {key: parse_lua_value(value) for key, value in row_dict(hero_header, values).items()}
+    normal_reference = int(source.get('NormalAttID') or 0)
+    normal_attack = source_skill(normal_reference)
+    if not normal_attack['levels']:
+        missing_normal_attacks.append({'heroId': hero_id, 'groupId': normal_reference})
+    skills = [source_skill(int(reference)) for reference in (source.get('u_SkillID') or [])]
+    extra_skills = [source_skill(int(reference)) for reference in (source.get('u_ExtraSkillID') or [])]
+    for skill in skills:
+        if not skill['levels']:
+            missing_skill_groups.append({'heroId': hero_id, 'skillGroupId': skill['referenceId']})
+    source_heroes.append({
+        'id': hero_id,
+        'source': source,
+        'normalAttack': normal_attack,
+        'skills': skills,
+        'extraSkills': extra_skills
+    })
+
+source_catalog = {
+    'schemaVersion': 1,
+    'sourceFiles': ['TAB_Hero', 'TAB_Skill'],
+    'heroCount': len(source_heroes),
+    'skillRecordCount': len(skill_rows),
+    'missingSkillGroups': missing_skill_groups,
+    'missingNormalAttacks': missing_normal_attacks,
+    'heroes': source_heroes
+}
+for target in [
+    os.path.join(PACK, 'classic', 'original-hero-source.json'),
+    os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..',
+        'src', 'main', 'resources', 'static', 'classic', 'data', 'original-hero-source.json'))
+]:
+    os.makedirs(os.path.dirname(target), exist_ok=True)
+    with open(target, 'w', encoding='utf-8') as stream:
+        json.dump(source_catalog, stream, ensure_ascii=False, indent=1)
+print('original hero source:', len(source_heroes), '| skill rows:', len(skill_rows),
+    '| missing skill groups:', len(missing_skill_groups), '| missing normal attacks:', len(missing_normal_attacks))
