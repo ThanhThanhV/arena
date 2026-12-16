@@ -38,7 +38,9 @@ Do not convert original heroes into legacy `HeroTemplate` objects. The typed bas
 - Added `OriginalHeroSourceCatalogTest` covering the 97 unique IDs, stable profile/ID ordering, Tohka's original ID and skill groups, the source skill operator index, defensive copies and unknown-ID rejection. Commit: `fc635c665db7b36e38a91e7aac3522ec9f246ea4`. No GitHub Actions push workflow was configured for this commit, so execution is not yet verified.
 - The APK skill-script audit links 2,252 skill-level rows to the canonical roster. 1,716 linked rows contain script expressions, with 44 distinct operator IDs. The operator IDs are indexed only; they are not yet decoded into executable behavior.
 - Two skill groups for Boss Guild (52512) and the normal-attack/skill-level gaps recorded in source data are explicit source exceptions. Do not fabricate missing rows.
-- `HeroInstance` still persists only `templateCode`; no `originalHeroId` exists yet.
+- On 2026-12-16, `HeroInstance` gained nullable `originalHeroId` mapped to `original_hero_id`. The old `templateCode` column/accessors remain deprecated for staged deployment; no legacy code is mapped to an original ID. Commit: `39a1e2fb7bb83dbe4ca54db96b1eb88001e967ce`.
+- `HeroInstanceRepository` gained lookups by `(playerId, originalHeroId)`, existence checks and a canonical-ID ordered query. Legacy `templateCode` query methods remain deprecated until all consumers are migrated. Commit: `5625a65610203c6af8972e1e4b593ffcb3481e5f`.
+- This is an additive schema step only. New code has not yet been switched to create original-ID instances; existing bootstrap/acquisition paths still create prototype records.
 - `PlayerBootstrapService` still creates four prototype heroes: `SCI_AEGIS`, `CMB_KIRA`, `MAG_LYRA`, `SCI_NOVA`.
 - `SummonService` and `FactionSummonService` still use `GameCatalog` and legacy `HeroTemplate` records.
 - `HeroService` has extensive `templateCode` dependencies in duplicate/fodder/partner checks, codex, shard conversion, dismantle/return and DTO construction.
@@ -86,7 +88,7 @@ The project currently uses `spring.jpa.hibernate.ddl-auto=update` and has no Fly
 
 ## Current next implementation slice
 
-The complete typed roster can now be enumerated directly from `OriginalHeroSourceCatalog` without passing through the 19 prototype templates. The next safe code slice is to establish original-ID persistence and repository contracts, then migrate every `HeroService` identity rule as one unit. Before altering schema, map all hero-owned dependent rows and the current dev database reset boundary. Do not start summon or combat cutover while those identity paths still resolve through `GameCatalog`.
+The complete typed roster can now be enumerated directly from `OriginalHeroSourceCatalog` without passing through the 19 prototype templates. Original-ID persistence and repository lookup contracts are now additive and committed. The next safe slice is to define an original-ID-owned hero DTO/service contract and migrate `HeroService` identity-sensitive operations in coherent groups. Before altering/removing the legacy non-null `templateCode` column or resetting data, map all hero-owned dependent rows and the current dev database reset boundary. Do not start summon or combat cutover while those identity paths still resolve through `GameCatalog`.
 
 ## Guardrails
 
