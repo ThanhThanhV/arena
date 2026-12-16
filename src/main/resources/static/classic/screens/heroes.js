@@ -218,6 +218,14 @@ async function openOriginalFormationSelector(selectedPattern, playerLevel, onCho
         if (!row) return;
         row.root.classList.remove('hvu-hide');
         row.root.dataset.originalFormation = item.id;
+        row.root.style.position = 'relative';
+        row.root.style.left = 'auto';
+        row.root.style.right = 'auto';
+        row.root.style.top = 'auto';
+        row.root.style.bottom = 'auto';
+        row.root.style.flex = '0 0 auto';
+        row.root.style.width = '100%';
+        row.root.style.cursor = 'pointer';
         setBg(row.el('Image_array_show'), uiTex(`ui_linearray_${item.icon}.png`));
         setBg(row.el('Image_array_bg'), uiTex(`ui_linearray_${item.background}.png`));
         row.text('Text_line_name', item.name);
