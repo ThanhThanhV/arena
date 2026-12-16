@@ -67,3 +67,22 @@ The actual battle result, HP changes and buff state are supplied as data to the 
 ## Implementation rule
 
 Do not map operator IDs to the old prototype `SkillDefinition` effects and do not infer behavior from Vietnamese descriptions alone. Next reverse-engineering work must correlate each operator with its referenced IDs, `TAB_Buffer`/effect rows, skill attributes and observed battle events. Only after that should an executable original-skill adapter be added to `CombatEngineService`.
+
+
+## Verified source-to-buffer chain: Yatogami Tohka (41514)
+
+The raw Lua tables provide more evidence than the script-token index alone. The following links were checked directly against `TAB_Skill_2.lua` and `TAB_Buffer_2.lua`:
+
+| Skill group | Source script (level 1) | Referenced buffer rows | Source-backed meaning |
+|---:|---|---|---|
+| 415141 (Sandalphon) | `($37|?41514110)($19#41514110)` | 41514110, 41514111 | The skill applies the throne blessing; the paired row is named `Tohka-Giảm bạo`. The skill description states the blessing grants allied Tank/Support units bonus critical rate when attacking, for 2 turns, and cannot be cleansed. |
+| 415142 (Adonai Melekh) | `($32?41514210)($37|?41514211)` | 41514210, 41514211 | The skill's raw attribute array is `{{11,2000},{10,1000},{102,500}}`: source values for attack, HP and critical rate. The description also specifies control resistance and reduced control duration. |
+| 415143 (Halvanhelev) | `$76#41514310&41514310` | 41514310, 41514311 | Buffer row 41514310 is named `Tăng sát thương cho Tank và Hỗ Trợ`; the skill description specifies the highest-population enemy row as its target and increased damage against Tank/Support. |
+| 415144 (Kabala-Malkuth) | `$32?41514410` | 41514410, 41514411, 41514412... | Buffer 41514411 is `Giải phóng Thần Lực`; its linked rows define the persistent passive package. The skill description lists physical/magic damage reduction, control resistance, healing received, accuracy, critical damage, physical damage and lifesteal. |
+
+### What this proves—and what it does not
+
+- Tohka's source skill rows contain concrete level-based values and attribute arrays; these must be read from the APK tables rather than reconstructed from prototype stats.
+- `TAB_Buffer` contains a linked graph of trigger rows and effect rows. A buffer row's Vietnamese display text is useful evidence, but is not a complete trigger/stacking/timing specification.
+- The numbers `37`, `19`, `32` and `76` remain operator identifiers. This audit does **not** claim their runtime semantics are decoded.
+- The next safe implementation slice is to model source attributes and the verified buffer graph as typed original-source data, then add engine behavior only where trigger, target, duration, coexistence and removal rules are confirmed. Do not route these rows through `SkillDefinition`.
