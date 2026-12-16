@@ -58,6 +58,10 @@ export const GameApi = {
         `/api/original-hero-progression/instances/${instanceId}/level-up?times=${times}`,
         { method: 'POST' }
     ),
+    breakthroughOriginalHeroInstance: (instanceId) => requestJson(
+        `/api/original-hero-progression/instances/${instanceId}/breakthrough`,
+        { method: 'POST' }
+    ),
     claimAfk: () => requestJson('/api/afk/claim', { method: 'POST' }),
     quickBattle: () => requestJson('/api/afk/quick-battle', { method: 'POST' }),
     levelUpHero: (id, times = 1) => requestJson(`/api/heroes/${id}/level-up?times=${times}`, { method: 'POST' }),
