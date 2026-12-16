@@ -138,6 +138,11 @@ class OriginalHeroProgressionCatalogTest {
                 .filter(row -> row.path("id").asInt() == 18)
                 .findFirst().orElseThrow();
         assertEquals("HP", hp.path("values").get(0).asText());
+        assertEquals("HP", catalog.getAttributeName(18));
+        assertEquals("Công", catalog.getAttributeName(19));
+        assertEquals("Thủ", catalog.getAttributeName(20));
+        assertEquals("Tốc Độ", catalog.getAttributeName(21));
+        assertEquals("", catalog.getAttributeName(-1));
         assertEquals(10, tables.path("heroMaxLevels").size());
         assertEquals(400, tables.path("heroExpLevels").size());
     }
