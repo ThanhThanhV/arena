@@ -49,6 +49,36 @@ class OriginalHeroProgressionCatalogTest {
     }
 
     @Test
+    void resolvesTypedBreakthroughMultipliersAndUnlocksFromOriginalRows() {
+        var first = catalog.getBreakthrough(41514L, 0);
+        assertEquals(41514L, first.originalHeroId());
+        assertEquals(41514L, first.breakId());
+        assertEquals(0, first.breakLevel());
+        assertEquals(30, first.maxLevel());
+        assertEquals(4761L, first.lifeMultiple());
+        assertEquals(4761L, first.attackMultiple());
+        assertEquals(1, first.unlock());
+
+        var second = catalog.getBreakthrough(41514L, 1);
+        assertEquals(40, second.maxLevel());
+        assertEquals(5523L, second.lifeMultiple());
+        assertEquals(5523L, second.attackMultiple());
+        assertEquals(4, second.additionalAttributes().size());
+        assertThrows(IllegalArgumentException.class,
+                () -> catalog.getBreakthrough(41514L, 99));
+    }
+
+    @Test
+    void breakthroughApiReturnsTypedRowsAndNotFoundForMissingLevels() {
+        var api = new OriginalHeroProgressionApiController(catalog);
+        assertEquals(4761L, api.getBreakthrough(41514L, 0).lifeMultiple());
+        assertThrows(ResponseStatusException.class,
+                () -> api.getBreakthrough(41514L, 99));
+        assertThrows(ResponseStatusException.class,
+                () -> api.getBreakthrough(-1L, 0));
+    }
+
+    @Test
     void followsOriginalStarAndBreakIdsForGroupedHeroAliases() {
         JsonNode alias = catalog.getHero(12408L);
         assertEquals(14406, alias.path("starId").asInt());
