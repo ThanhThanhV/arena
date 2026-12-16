@@ -418,8 +418,25 @@ function openOriginalHeroDetail(hero) {
         if (grid.childElementCount) progressionPanel.appendChild(grid);
         else progressionPanel.appendChild(detailNode('small', 'hv-original-progression-muted', 'APK không có dòng tiến cấp hiển thị cho tướng này.'));
         if (starProgression.length) {
-            progressionPanel.appendChild(detailNode('small', 'hv-original-progression-muted',
-                `Có ${starProgression.length} mốc tăng sao; dữ liệu nguyên liệu và điều kiện được giữ nguyên trong API tiến cấp.`));
+            progressionPanel.appendChild(detailNode('h4', '', 'Điều kiện tăng sao theo APK'));
+            const requirementGrid = detailNode('div', 'hv-original-progression-grid');
+            starProgression.forEach(row => {
+                const values = row?.values;
+                if (!Array.isArray(values) || values.length < 16) return;
+                const item = detailNode('div', 'hv-original-progression-item');
+                item.appendChild(detailNode('b', '', `Mốc sao ${values[1]} • Cấp tối đa ${values[8]}`));
+                const requirements = [
+                    values[7] > 0 ? `Đột phá tối đa: ${values[7]}` : '',
+                    values[12] > 0 ? `Cấp người chơi: ${values[12]}` : '',
+                    values[13] > 0 ? `Cấp thế giới: ${values[13]}` : ''
+                ].filter(Boolean).join(' • ');
+                item.appendChild(detailNode('span', '', requirements || 'Không yêu cầu cấp người chơi/thế giới riêng.'));
+                if (values[10] && values[10] !== '0') {
+                    item.appendChild(detailNode('small', 'hv-original-progression-muted', String(values[10])));
+                }
+                requirementGrid.appendChild(item);
+            });
+            if (requirementGrid.childElementCount) progressionPanel.appendChild(requirementGrid);
         }
     }).catch(() => {
         if (progressionPanel.isConnected) {
