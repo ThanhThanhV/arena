@@ -1,5 +1,6 @@
 package com.academy.arena.controller;
 
+import com.academy.arena.domain.catalog.OriginalHeroAcquisitionCatalog;
 import com.academy.arena.domain.catalog.OriginalHeroCatalog;
 import com.academy.arena.service.OriginalHeroCollectionService;
 import com.academy.arena.service.OriginalHeroRuntimeProfileService;
@@ -28,13 +29,16 @@ public class OriginalHeroApiController {
     private final OriginalHeroCatalog catalog;
     private final OriginalHeroCollectionService collectionService;
     private final OriginalHeroRuntimeProfileService runtimeProfileService;
+    private final OriginalHeroAcquisitionCatalog acquisitionCatalog;
 
     public OriginalHeroApiController(OriginalHeroCatalog catalog,
                                      OriginalHeroCollectionService collectionService,
-                                     OriginalHeroRuntimeProfileService runtimeProfileService) {
+                                     OriginalHeroRuntimeProfileService runtimeProfileService,
+                                     OriginalHeroAcquisitionCatalog acquisitionCatalog) {
         this.catalog = catalog;
         this.collectionService = collectionService;
         this.runtimeProfileService = runtimeProfileService;
+        this.acquisitionCatalog = acquisitionCatalog;
     }
 
     @GetMapping
@@ -56,6 +60,11 @@ public class OriginalHeroApiController {
     @GetMapping("/runtime-profiles")
     public List<OriginalHeroRuntimeProfile> getRuntimeProfiles() {
         return runtimeProfileService.getAll();
+    }
+
+    @GetMapping("/tutorial-first-summon")
+    public OriginalHeroAcquisitionCatalog.TutorialFirstSummon getTutorialFirstSummon() {
+        return acquisitionCatalog.getTutorialFirstSummon();
     }
 
     @GetMapping("/{originalHeroId}/runtime-profile")
