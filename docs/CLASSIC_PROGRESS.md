@@ -68,7 +68,7 @@ Cập nhật: 2026-12-16. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
 
 ### Anh Hùng (UIMyHeroBag → UIMyHero)
 
-- Danh sách tướng gốc (đầu tướng `HeroHead`, cấp, sao, hệ, dấu đang ra trận), lọc theo hệ.
+- Danh sách tướng gốc dùng `Panel_heroitem` từ CSB `UIMyHeroBag`; catalog vẫn giữ đủ 97 entry nguồn nhưng roster có thể chọn chỉ hiển thị 95 tướng `playable=true` (ẩn placeholder 12408 và NPC Boss Guild 52512), bộ đếm sở hữu và điều hướng trái/phải cũng chỉ tính 95 tướng có thể chơi. Có đầu tướng `HeroHead`, sao, hệ và lọc theo hệ.
 - Màn tướng gốc: ảnh `HeroDraw`, tên, sao, chuyển tướng ◀ ▶.
   - **Dưỡng**: lực chiến, cấp/tối đa, bậc, HP/Công/Thủ/Tốc, 4 kỹ năng (icon gốc), **Lên cấp / Đột phá** (EXP + vàng / đá + vàng).
   - **Trang bị**: 4 ô (kiếm, mũ, áo, giày) + 2 ô **Ấn Ký**; chạm ô → **UIMyHeroEquip** (đang mặc + danh sách, điểm, thuộc tính, Mặc/Tháo); **Mặc nhanh**.
