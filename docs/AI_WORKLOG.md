@@ -34,3 +34,15 @@ Branch: `v2-classic`
 2. Define original-ID persistence/DTO contract and the safe dev/test reset boundary.
 3. Recover original starter, summon and combat rules from APK source data before changing those flows.
 4. Replace production acquisition/progression/combat input contracts, then remove old prototype definitions and frontend mappings.
+
+### Dependency audit completed
+- Added `docs/ORIGINAL_HERO_DEPENDENCY_AUDIT.md` with the verified identity path across persistence, repository queries, bootstrap, normal/faction summon, HeroService progression, Codex, SkinService, team construction, battle snapshots and DTOs.
+- Confirmed `HeroService` contains more than 25 direct legacy identity references; same-copy, partner, faction fodder, duplicate grouping, split/return and Codex unlock paths must migrate as a coherent unit.
+- Confirmed `CombatTeamBuilderService` uses legacy faction/role not only for display but for faction aura, guild-tech bonuses, stats and CombatUnit construction. APK race/type fields must not be assumed equivalent without source verification.
+- Confirmed `CombatUnit.toSnapshot()` emits legacy template code/name/faction/role/rarity/asset key, while `BattleUnitSnapshotDto` has no original hero ID or model ID.
+- Confirmed `HeroInstance.templateCode` is non-null. A parallel nullable `originalHeroId` field alone would create competing identity authorities, so it is not being added as a superficial partial fix.
+- The previous CI failure was a test-source compile error: `JsonNode.put(...)` was called on a `JsonNode`. The current branch test source uses an `ObjectNode` cast and defensive-copy test; the failure belongs to the earlier checked commit, not proof that the current branch still fails. A fresh CI result for the current branch head remains to be verified.
+
+### Next implementation slice
+- Start the canonical identity cutover design from `HeroInstance`, repository query methods, `HeroDto`, and battle snapshot DTO; first enumerate every dependent row and every constructor/consumer so the change compiles as one controlled slice.
+- Do not touch summon pools or combat mechanics until original APK starter/summon/combat source rules have been recovered and recorded.
