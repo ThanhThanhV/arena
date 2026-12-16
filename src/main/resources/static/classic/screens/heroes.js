@@ -275,15 +275,17 @@ function renderOriginalCulture(ui, hero, progression, owned, loading = false, pr
         box.title = `${skillText.name}${skillText.description ? ' — ' + skillText.description : ''}`;
         box.onclick = (ev) => { ev.stopPropagation(); showToast(`${skillText.name}: ${skillText.description}`); };
     }
-    // Các API tăng cấp/trang bị/thức tỉnh source-backed chưa hoàn tất:
-    // ẩn thao tác thay vì gọi nhầm HeroService của roster prototype.
-    hideOriginalHeroActions(ui);
+    // Tăng cấp đã nối riêng với TAB_HeroExp và original_hero_instances.
+    const canLevelUp = owned && !!progression && Number(level) < Number(maxLevel);
+    hideOriginalHeroActions(ui, canLevelUp);
+    ui.show('Button_lv_up', canLevelUp);
 }
 
-function hideOriginalHeroActions(ui) {
-    ['Button_lv_up', 'Button_equip_up', 'Button_previewing', 'Button_skillshop',
+function hideOriginalHeroActions(ui, keepLevelUp = false) {
+    ['Button_equip_up', 'Button_previewing', 'Button_skillshop',
         'Button_star_lv_up', 'Button_tre_list', 'Button_tre_get', 'Panel_money', 'Panel_star_money']
         .forEach(name => ui.hide(name));
+    if (!keepLevelUp) ui.hide('Button_lv_up');
 }
 
 function renderOriginalCatalogCulture(ui, hero) {
@@ -392,6 +394,28 @@ async function openOriginalHeroDetail(hero) {
         box.onclick = (ev) => { ev.stopPropagation(); showToast(`${skill.name || 'Kỹ năng'}: ${skill.description || 'Chưa có mô tả'}`); };
     }
 
+    ui.click('Button_lv_up', () => withActionLock(async () => {
+        const active = originalDetail;
+        if (!active || active.ui !== ui || !active.instanceId) return;
+        try {
+            active.progressionLoading = true;
+            active.progressionError = null;
+            renderOriginalDetail();
+            const updated = await GameApi.levelUpOriginalHeroInstance(active.instanceId, 1);
+            if (originalDetail !== active || active.closed) return;
+            active.progression = updated;
+            active.progressionLoading = false;
+            await refreshState();
+            renderOriginalDetail();
+        } catch (error) {
+            if (originalDetail === active && !active.closed) {
+                active.progressionLoading = false;
+                active.progressionError = error;
+                renderOriginalDetail();
+            }
+            showToast(error.message || 'Không thể tăng cấp tướng gốc', true);
+        }
+    }));
     ui.all('Button_back').forEach(button => ui.click(button, close));
     const moveHero = (delta) => {
         const ordered = (originalHeroes || []).filter(item => item.playable === true).sort((a, b) =>
