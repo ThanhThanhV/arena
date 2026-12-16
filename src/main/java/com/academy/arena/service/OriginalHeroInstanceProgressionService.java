@@ -116,6 +116,12 @@ public class OriginalHeroInstanceProgressionService {
 
         OriginalHeroBreakthrough current = progressionCatalog.getBreakthrough(
                 instance.getOriginalHeroId(), currentBreakthroughLevel);
+        OriginalHeroStarModel starModel = progressionCatalog.getStarModel(
+                instance.getOriginalHeroId(), instance.getStars());
+        int currentMaximumLevel = Math.min(starModel.maxLevel(), current.maxLevel());
+        if (instance.getLevel() < currentMaximumLevel || instance.getLevel() >= starModel.maxLevel()) {
+            throw new IllegalStateException("Chỉ có thể đột phá khi tướng chạm giới hạn cấp của bậc hiện tại.");
+        }
         long requiredStones = 0L;
         long requiredGold = 0L;
         JsonNode requiredItems = current.requiredItems();
