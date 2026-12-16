@@ -54,6 +54,7 @@ class OriginalHeroCatalogTest {
             assertTrue(hero.path("skills").isArray());
             for (var skill : hero.path("skills")) {
                 assertTrue(skill.path("id").asLong() > 0, "missing skill reference for hero " + hero.path("id"));
+                assertTrue(skill.path("groupId").asLong() > 0, "missing canonical skill group for hero " + hero.path("id"));
                 assertFalse(skill.path("name").asText().isBlank(), "missing skill name for hero " + hero.path("id"));
                 assertFalse(skill.path("description").asText().isBlank(),
                         "missing skill description for hero " + hero.path("id"));
