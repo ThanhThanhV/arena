@@ -265,7 +265,10 @@ export async function playBattle(report, opts) {
         // Fallback heroId vẫn phải hoạt động kể cả khi thiếu Spine model.
         unit.perf = (modelKey && fx[modelKey]) || fx[unit.heroId] || {};
         if (data) {
-            unit.actor = stage.addActor(data, x, y, !u.playerSide);
+            const boneScaleCorrections = model === 'sanim_515071_1'
+                ? { zc_jianqiao: 0.25, zc_jianqiao2: 0.25 }
+                : {};
+            unit.actor = stage.addActor(data, x, y, !u.playerSide, boneScaleCorrections);
             unit.h = unit.actor.h;
             unit.actor.st.addListener({ event: (_e, ev) => { if (unit.onEvent) unit.onEvent(ev.data.name); } });
         }

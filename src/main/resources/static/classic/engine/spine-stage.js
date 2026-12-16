@@ -107,14 +107,26 @@ export class SpineStage {
     }
 
     /** Thêm một tướng (vòng lặp holdon). */
-    addActor(data, x, y, flip) {
+    addActor(data, x, y, flip, boneScaleCorrections = {}) {
         const sk = new spine.Skeleton(data);
         const st = new spine.AnimationState(new spine.AnimationStateData(data));
         st.data.defaultMix = 0.12;
         st.setAnimation(0, data.findAnimation('holdon') ? 'holdon' : data.animations[0].name, true);
-        const a = { kind: 'hero', z: 0, sk, st, data, x, y, homeX: x, homeY: y, scale: HERO_SCALE, sx: 1, flip, alpha: 1, dead: false };
+        const boneScaleFixes = Object.entries(boneScaleCorrections)
+            .map(([name, factor]) => ({
+                bone: sk.bones.find(bone => bone.data?.name === name),
+                factor: Number(factor),
+                applied: false,
+            }))
+            .filter(fix => fix.bone && Number.isFinite(fix.factor) && fix.factor > 0 && fix.factor !== 1);
+        const a = { kind: 'hero', z: 0, sk, st, data, x, y, homeX: x, homeY: y, scale: HERO_SCALE, sx: 1, flip, alpha: 1, dead: false, boneScaleFixes };
         // chiều cao đứng (để đặt thanh máu / số sát thương)
         st.apply(sk);
+        for (const fix of boneScaleFixes) {
+            fix.bone.scaleX *= fix.factor;
+            fix.bone.scaleY *= fix.factor;
+            fix.applied = true;
+        }
         sk.getRootBone().scaleX = sk.getRootBone().scaleY = HERO_SCALE;
         sk.updateWorldTransform();
         const off = new spine.Vector2();
@@ -153,8 +165,22 @@ export class SpineStage {
 
     draw(a, dt) {
         if (a.alpha <= 0) return;
+        // Hoàn tác hiệu chỉnh của frame trước trước khi Spine áp animation mới.
+        // Scale timeline của Spine là hệ số trên setup pose; nhân lại correction sau apply
+        // giúp giữ đúng tỷ lệ kiếm mà không làm thay đổi thân Hades hay các animation khác.
+        for (const fix of a.boneScaleFixes || []) {
+            if (!fix.applied) continue;
+            fix.bone.scaleX /= fix.factor;
+            fix.bone.scaleY /= fix.factor;
+            fix.applied = false;
+        }
         a.st.update(dt);
         a.st.apply(a.sk);
+        for (const fix of a.boneScaleFixes || []) {
+            fix.bone.scaleX *= fix.factor;
+            fix.bone.scaleY *= fix.factor;
+            fix.applied = true;
+        }
         a.sk.x = a.x;
         a.sk.y = a.y;
         a.sk.flipX = a.flip;
