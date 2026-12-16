@@ -135,6 +135,13 @@ Branch: `v2-classic`
 - Verifies the collection counts only persisted `originalHeroId` ownership, returns schema version 2, and serializes no prototype `level`, `tier`, `stars`, `shards`, `skinCode` or template-code values.
 - This test protects the boundary while the remaining persistence and gameplay consumers are migrated; it does not claim the full roster cutover is complete.
 
+### Tutorial first-summon source verification
+- Cross-checked `original-hero-acquisition.json` against the raw APK `TAB_GuideTask_1.lua` row, not merely the UI action label.
+- Task 5003 advances to 5004, invokes `UICall.Button_call_one`, and its reward payload is exactly `{{12516}}`; this establishes canonical hero 12516 as the fixed first-summon reward.
+- Later task references to 12516 are tutorial battle/inspection/upgrade targets, not evidence of extra grants or a four-hero starter squad.
+- Added a regression test that asserts the raw source row remains aligned with the acquisition catalog.
+- This confirms one tutorial reward only. It does not authorize retaining the four prototype starter heroes or guessing the remaining starting formation.
+
 ## 2026-12-16 — 97-hero APK asset integrity gate
 
 Branch: `v2-classic`
