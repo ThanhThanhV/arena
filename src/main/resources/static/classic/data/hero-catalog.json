@@ -5742,14 +5742,16 @@
      "name": "Huyết thống Long tộc",
      "description": "Mỗi lượt tăng thêm 10% lực công, nhận % HP miễn dịch Super Armor, Thẻ Tarot, sát thương thần  khí",
      "icon": 120021,
-     "iconAvailable": true
+     "iconAvailable": true,
+     "groupId": 12002
     },
     {
      "id": 120031,
      "name": "Trăm Nghìn Vụ Nổ",
      "description": "Gây cho toàn thể địch 168% ST ma pháp,  kèm mất HP, duy trì 2 lượt",
      "icon": 120031,
-     "iconAvailable": true
+     "iconAvailable": true,
+     "groupId": 12003
     }
    ],
    "modelId": "120021",
