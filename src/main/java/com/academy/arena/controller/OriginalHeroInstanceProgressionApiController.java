@@ -20,6 +20,19 @@ public class OriginalHeroInstanceProgressionApiController {
         this.progressionService = progressionService;
     }
 
+    @org.springframework.web.bind.annotation.PostMapping("/{heroInstanceId}/level-up")
+    public OriginalHeroInstanceProgressionService.InstanceProgressionDto levelUp(
+            @PathVariable long heroInstanceId,
+            @org.springframework.web.bind.annotation.RequestParam(defaultValue = "1") int times) {
+        try {
+            return progressionService.levelUp(heroInstanceId, times);
+        } catch (IllegalArgumentException ex) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, ex.getMessage(), ex);
+        } catch (IllegalStateException ex) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, ex.getMessage(), ex);
+        }
+    }
+
     @GetMapping("/{heroInstanceId}")
     public OriginalHeroInstanceProgressionService.InstanceProgressionDto getInstanceProgression(
             @PathVariable long heroInstanceId) {
