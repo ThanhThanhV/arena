@@ -239,7 +239,8 @@ function setOriginalTab(ui, tab) {
 }
 
 function showOriginalTabMessage(ui, message) {
-    let panel = ui.el('Panel_use_1');
+    const activeTab = originalDetail?.tab || 'culture';
+    let panel = ui.el(ORIGINAL_PANELS[activeTab] || 'Panel_use_1');
     if (!panel) return;
     let note = panel.querySelector('.hv-original-tab-note');
     if (!note) {
