@@ -2,6 +2,11 @@ package com.academy.arena.domain.catalog;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 /** Typed view of one exact TAB_Skill row; nested APK fields remain lossless JSON values. */
 public record OriginalHeroSkillLevel(
         long groupId,
@@ -17,6 +22,7 @@ public record OriginalHeroSkillLevel(
         int cooldown,
         int ignoreControl,
         String script,
+        List<Integer> scriptOperatorIds,
         JsonNode attributes,
         String description,
         JsonNode effectShow,
@@ -30,9 +36,22 @@ public record OriginalHeroSkillLevel(
 ) {
     public OriginalHeroSkillLevel {
         rarity = rarity.deepCopy();
+        scriptOperatorIds = List.copyOf(scriptOperatorIds);
         attributes = attributes.deepCopy();
         effectShow = effectShow.deepCopy();
         needHero = needHero.deepCopy();
+    }
+
+    private static List<Integer> extractOperatorIds(String script) {
+        if (script == null || script.isBlank() || "null".equalsIgnoreCase(script)) {
+            return List.of();
+        }
+        Matcher matcher = Pattern.compile("\\$(\\d+)").matcher(script);
+        List<Integer> operatorIds = new ArrayList<>();
+        while (matcher.find()) {
+            operatorIds.add(Integer.parseInt(matcher.group(1)));
+        }
+        return List.copyOf(operatorIds);
     }
 
     static OriginalHeroSkillLevel from(JsonNode values) {
@@ -53,6 +72,7 @@ public record OriginalHeroSkillLevel(
                 values.get(10).asInt(),
                 values.get(11).asInt(),
                 values.get(12).asText(),
+                extractOperatorIds(values.get(12).asText()),
                 values.get(13),
                 values.get(14).asText(),
                 values.get(15),
