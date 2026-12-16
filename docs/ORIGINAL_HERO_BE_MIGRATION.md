@@ -101,6 +101,13 @@ The canonical 97-hero collection now has a player-facing API and the classic her
 - Source check of `TAB_RookieGuide_1.lua`: tutorial highlight IDs `11052`, `22011`, `11014` and `33009` are not members of the canonical 97-hero catalog. They are guide UI references, not evidence of starter grants. `TAB_FirstFightHero_1.lua` contains scripted battle ConfigIds, not player acquisition records. Therefore neither table is used to invent a starter squad.
 - Starter acquisition remains blocked on locating a genuine original grant/reward source table or a verified account bootstrap sequence. Do not substitute the four prototype heroes or promote tutorial highlight IDs into the 97-hero roster.
 
+
+### 7. Canonical identity in legacy hero responses
+
+- `HeroDto` now exposes nullable `originalHeroId`, populated directly from `HeroInstance.originalHeroId`. Consumers can identify canonical ownership without parsing a prototype `templateCode`.
+- `templateCode` remains present only as a deprecated transition field for existing prototype endpoints. It is not a mapping from a prototype hero to any of the 97 original heroes.
+- This is an identity bridge only: the existing `HeroService` stat, faction, skill, awakening, and return calculations still use `HeroTemplate`. Do not treat this DTO addition as completion of the canonical upgrade/awakening migration. Those mechanics must be replaced with original source progression and skill definitions before canonical instances are routed through those actions.
+
 ## Guardrails
 
 - Work only on `v2-classic`; never commit this work to `master`.
