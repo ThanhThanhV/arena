@@ -323,6 +323,7 @@ async function loadTeam() {
     const [collection, formation] = await Promise.all([
         GameApi.getOriginalHeroCollection(), GameApi.getOriginalHeroFormation()
     ]);
+    const fx = await loadEffects();
     const byInstanceId = new Map();
     (collection.heroes || []).forEach(entry => {
         (entry.instances || []).forEach(instance => {
