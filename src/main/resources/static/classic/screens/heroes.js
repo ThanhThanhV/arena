@@ -255,7 +255,8 @@ function renderOriginalCulture(ui, hero, progression, owned, loading = false, pr
         const icon = box.querySelector('[data-n="Image_skill_icon"]');
         if (icon) setBg(icon, skill.iconAvailable && skill.icon ? `${ICON}Skill/skill_${skill.icon}.png` : '');
         const levelEl = box.querySelector('[data-n="Text_skill_lv"]');
-        if (levelEl) levelEl.textContent = '';
+        const skillLevel = skill.groupId != null ? progression?.skillLevels?.[skill.groupId] : null;
+        if (levelEl) levelEl.textContent = skillLevel == null ? '' : String(skillLevel);
         box.title = `${skill.name || 'Kỹ năng'}${skill.description ? ' — ' + skill.description : ''}`;
         box.onclick = (ev) => { ev.stopPropagation(); showToast(`${skill.name || 'Kỹ năng'}: ${skill.description || 'Chưa có mô tả'}`); };
     }
