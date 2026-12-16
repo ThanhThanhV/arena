@@ -1,0 +1,1264 @@
+{
+  "schemaVersion": 1,
+  "source": "TAB_Item_1.lua",
+  "itemCount": 69,
+  "items": [
+    {
+      "configId": 1400101,
+      "name": "Gậy Tân Thủ",
+      "quality": 0,
+      "star": 1,
+      "itemType": 4001,
+      "buttonType": 1,
+      "sequence": 1,
+      "icon": 1400101,
+      "sellPrice": 250,
+      "attributes": [
+        {
+          "attributeId": 7,
+          "value": 44
+        }
+      ]
+    },
+    {
+      "configId": 1400102,
+      "name": "Gậy Đặc Chế",
+      "quality": 1,
+      "star": 1,
+      "itemType": 4001,
+      "buttonType": 1,
+      "sequence": 5,
+      "icon": 1400102,
+      "sellPrice": 500,
+      "attributes": [
+        {
+          "attributeId": 7,
+          "value": 53
+        }
+      ]
+    },
+    {
+      "configId": 1400103,
+      "name": "Găng Tay Chiến Đấu",
+      "quality": 2,
+      "star": 1,
+      "itemType": 4001,
+      "buttonType": 1,
+      "sequence": 9,
+      "icon": 1400103,
+      "sellPrice": 1000,
+      "attributes": [
+        {
+          "attributeId": 7,
+          "value": 89
+        }
+      ]
+    },
+    {
+      "configId": 1400104,
+      "name": "Súng Quyết Đấu",
+      "quality": 2,
+      "star": 2,
+      "itemType": 4001,
+      "buttonType": 1,
+      "sequence": 13,
+      "icon": 1400104,
+      "sellPrice": 2000,
+      "attributes": [
+        {
+          "attributeId": 7,
+          "value": 114
+        }
+      ]
+    },
+    {
+      "configId": 1400105,
+      "name": "Dao Găm Công Kích",
+      "quality": 3,
+      "star": 1,
+      "itemType": 4001,
+      "buttonType": 1,
+      "sequence": 17,
+      "icon": 1400105,
+      "sellPrice": 4500,
+      "attributes": [
+        {
+          "attributeId": 7,
+          "value": 224
+        }
+      ]
+    },
+    {
+      "configId": 1400106,
+      "name": "Đao Chính Nghĩa",
+      "quality": 3,
+      "star": 2,
+      "itemType": 4001,
+      "buttonType": 1,
+      "sequence": 21,
+      "icon": 1400106,
+      "sellPrice": 7500,
+      "attributes": [
+        {
+          "attributeId": 7,
+          "value": 289
+        }
+      ]
+    },
+    {
+      "configId": 1400107,
+      "name": "Súng Ngắn Dũng Mãnh",
+      "quality": 3,
+      "star": 3,
+      "itemType": 4001,
+      "buttonType": 1,
+      "sequence": 25,
+      "icon": 1400107,
+      "sellPrice": 12500,
+      "attributes": [
+        {
+          "attributeId": 7,
+          "value": 356
+        }
+      ]
+    },
+    {
+      "configId": 1400108,
+      "name": "Kiếm Kỵ Sĩ",
+      "quality": 4,
+      "star": 1,
+      "itemType": 4001,
+      "buttonType": 1,
+      "sequence": 29,
+      "icon": 1400108,
+      "sellPrice": 21500,
+      "attributes": [
+        {
+          "attributeId": 7,
+          "value": 547
+        }
+      ]
+    },
+    {
+      "configId": 1400109,
+      "name": "Kiếm Hợp Kim",
+      "quality": 4,
+      "star": 2,
+      "itemType": 4001,
+      "buttonType": 1,
+      "sequence": 33,
+      "icon": 1400109,
+      "sellPrice": 36500,
+      "attributes": [
+        {
+          "attributeId": 7,
+          "value": 665
+        }
+      ]
+    },
+    {
+      "configId": 1400110,
+      "name": "Quyền Trượng Tử Kim",
+      "quality": 4,
+      "star": 3,
+      "itemType": 4001,
+      "buttonType": 1,
+      "sequence": 37,
+      "icon": 1400110,
+      "sellPrice": 62500,
+      "attributes": [
+        {
+          "attributeId": 7,
+          "value": 784
+        }
+      ]
+    },
+    {
+      "configId": 1400111,
+      "name": "Sách Ma Thuật Tân Nhật",
+      "quality": 4,
+      "star": 4,
+      "itemType": 4001,
+      "buttonType": 1,
+      "sequence": 41,
+      "icon": 1400111,
+      "sellPrice": 105000,
+      "attributes": [
+        {
+          "attributeId": 7,
+          "value": 896
+        }
+      ]
+    },
+    {
+      "configId": 1400112,
+      "name": "Đao Ám Dạ",
+      "quality": 5,
+      "star": 1,
+      "itemType": 4001,
+      "buttonType": 1,
+      "sequence": 45,
+      "icon": 1400112,
+      "sellPrice": 175000,
+      "attributes": [
+        {
+          "attributeId": 7,
+          "value": 1205
+        }
+      ]
+    },
+    {
+      "configId": 1400113,
+      "name": "Đao Ma Đỏ",
+      "quality": 5,
+      "star": 2,
+      "itemType": 4001,
+      "buttonType": 1,
+      "sequence": 49,
+      "icon": 1400113,
+      "sellPrice": 290000,
+      "attributes": [
+        {
+          "attributeId": 7,
+          "value": 1475
+        }
+      ]
+    },
+    {
+      "configId": 1400114,
+      "name": "Súng Ngắn Đại Lý",
+      "quality": 5,
+      "star": 3,
+      "itemType": 4001,
+      "buttonType": 1,
+      "sequence": 53,
+      "icon": 1400114,
+      "sellPrice": 480000,
+      "attributes": [
+        {
+          "attributeId": 7,
+          "value": 1739
+        },
+        {
+          "attributeId": 11,
+          "value": 100
+        }
+      ]
+    },
+    {
+      "configId": 1400115,
+      "name": "Súng Ngắn Vương Bài",
+      "quality": 5,
+      "star": 4,
+      "itemType": 4001,
+      "buttonType": 1,
+      "sequence": 57,
+      "icon": 1400115,
+      "sellPrice": 800000,
+      "attributes": [
+        {
+          "attributeId": 7,
+          "value": 2002
+        },
+        {
+          "attributeId": 11,
+          "value": 200
+        }
+      ]
+    },
+    {
+      "configId": 1400116,
+      "name": "Súng Laser GX",
+      "quality": 5,
+      "star": 5,
+      "itemType": 4001,
+      "buttonType": 1,
+      "sequence": 61,
+      "icon": 1400116,
+      "sellPrice": 1330000,
+      "attributes": [
+        {
+          "attributeId": 7,
+          "value": 3248
+        },
+        {
+          "attributeId": 11,
+          "value": 400
+        }
+      ]
+    },
+    {
+      "configId": 1400117,
+      "name": "Súng Ion",
+      "quality": 6,
+      "star": 6,
+      "itemType": 4001,
+      "buttonType": 1,
+      "sequence": 65,
+      "icon": 1400117,
+      "sellPrice": 2215000,
+      "attributes": [
+        {
+          "attributeId": 7,
+          "value": 4833
+        },
+        {
+          "attributeId": 11,
+          "value": 500
+        },
+        {
+          "attributeId": 102,
+          "value": 400
+        }
+      ]
+    },
+    {
+      "configId": 1400201,
+      "name": "Bộ Đồ Tân Thủ",
+      "quality": 0,
+      "star": 1,
+      "itemType": 4003,
+      "buttonType": 1,
+      "sequence": 2,
+      "icon": 1400201,
+      "sellPrice": 250,
+      "attributes": [
+        {
+          "attributeId": 6,
+          "value": 326
+        }
+      ]
+    },
+    {
+      "configId": 1400202,
+      "name": "Bộ Đồ Đặc Chế",
+      "quality": 1,
+      "star": 1,
+      "itemType": 4003,
+      "buttonType": 1,
+      "sequence": 6,
+      "icon": 1400202,
+      "sellPrice": 500,
+      "attributes": [
+        {
+          "attributeId": 6,
+          "value": 395
+        }
+      ]
+    },
+    {
+      "configId": 1400203,
+      "name": "Bộ Đồ Chiến Đấu",
+      "quality": 2,
+      "star": 1,
+      "itemType": 4003,
+      "buttonType": 1,
+      "sequence": 10,
+      "icon": 1400203,
+      "sellPrice": 1000,
+      "attributes": [
+        {
+          "attributeId": 6,
+          "value": 672
+        }
+      ]
+    },
+    {
+      "configId": 1400204,
+      "name": "Bộ Đồ Quyết Đấu",
+      "quality": 2,
+      "star": 2,
+      "itemType": 4003,
+      "buttonType": 1,
+      "sequence": 14,
+      "icon": 1400204,
+      "sellPrice": 2000,
+      "attributes": [
+        {
+          "attributeId": 6,
+          "value": 850
+        }
+      ]
+    },
+    {
+      "configId": 1400205,
+      "name": "Áo Công Kích",
+      "quality": 3,
+      "star": 1,
+      "itemType": 4003,
+      "buttonType": 1,
+      "sequence": 18,
+      "icon": 1400205,
+      "sellPrice": 4500,
+      "attributes": [
+        {
+          "attributeId": 6,
+          "value": 1680
+        }
+      ]
+    },
+    {
+      "configId": 1400206,
+      "name": "Áo Choàng Chính Nghĩa",
+      "quality": 3,
+      "star": 2,
+      "itemType": 4003,
+      "buttonType": 1,
+      "sequence": 22,
+      "icon": 1400206,
+      "sellPrice": 7500,
+      "attributes": [
+        {
+          "attributeId": 6,
+          "value": 2174
+        }
+      ]
+    },
+    {
+      "configId": 1400207,
+      "name": "Áo Khoác Dũng Mãnh",
+      "quality": 3,
+      "star": 3,
+      "itemType": 4003,
+      "buttonType": 1,
+      "sequence": 26,
+      "icon": 1400207,
+      "sellPrice": 12500,
+      "attributes": [
+        {
+          "attributeId": 6,
+          "value": 2668
+        }
+      ]
+    },
+    {
+      "configId": 1400208,
+      "name": "Áo Choàng Kỵ Sĩ",
+      "quality": 4,
+      "star": 1,
+      "itemType": 4003,
+      "buttonType": 1,
+      "sequence": 30,
+      "icon": 1400208,
+      "sellPrice": 21500,
+      "attributes": [
+        {
+          "attributeId": 6,
+          "value": 4101
+        }
+      ]
+    },
+    {
+      "configId": 1400209,
+      "name": "Áo Khoác Hợp Kim",
+      "quality": 4,
+      "star": 2,
+      "itemType": 4003,
+      "buttonType": 1,
+      "sequence": 34,
+      "icon": 1400209,
+      "sellPrice": 36500,
+      "attributes": [
+        {
+          "attributeId": 6,
+          "value": 4991
+        }
+      ]
+    },
+    {
+      "configId": 1400210,
+      "name": "Áo Choàng Tử Kim",
+      "quality": 4,
+      "star": 3,
+      "itemType": 4003,
+      "buttonType": 1,
+      "sequence": 38,
+      "icon": 1400210,
+      "sellPrice": 62500,
+      "attributes": [
+        {
+          "attributeId": 6,
+          "value": 5881
+        }
+      ]
+    },
+    {
+      "configId": 1400211,
+      "name": "Áo Choàng Tân Nguyệt",
+      "quality": 4,
+      "star": 4,
+      "itemType": 4003,
+      "buttonType": 1,
+      "sequence": 42,
+      "icon": 1400211,
+      "sellPrice": 105000,
+      "attributes": [
+        {
+          "attributeId": 6,
+          "value": 6720
+        }
+      ]
+    },
+    {
+      "configId": 1400212,
+      "name": "Áo Choàng Ám Dạ",
+      "quality": 5,
+      "star": 1,
+      "itemType": 4003,
+      "buttonType": 1,
+      "sequence": 46,
+      "icon": 1400212,
+      "sellPrice": 175000,
+      "attributes": [
+        {
+          "attributeId": 6,
+          "value": 9043
+        }
+      ]
+    },
+    {
+      "configId": 1400213,
+      "name": "Áo Choàng Đỏ",
+      "quality": 5,
+      "star": 2,
+      "itemType": 4003,
+      "buttonType": 1,
+      "sequence": 50,
+      "icon": 1400213,
+      "sellPrice": 290000,
+      "attributes": [
+        {
+          "attributeId": 6,
+          "value": 11069
+        }
+      ]
+    },
+    {
+      "configId": 1400214,
+      "name": "Áo Choàng Đại Lý",
+      "quality": 5,
+      "star": 3,
+      "itemType": 4003,
+      "buttonType": 1,
+      "sequence": 54,
+      "icon": 1400214,
+      "sellPrice": 480000,
+      "attributes": [
+        {
+          "attributeId": 6,
+          "value": 13046
+        },
+        {
+          "attributeId": 10,
+          "value": 100
+        }
+      ]
+    },
+    {
+      "configId": 1400215,
+      "name": "Áo Choàng Kim Bài",
+      "quality": 5,
+      "star": 4,
+      "itemType": 4003,
+      "buttonType": 1,
+      "sequence": 58,
+      "icon": 1400215,
+      "sellPrice": 800000,
+      "attributes": [
+        {
+          "attributeId": 6,
+          "value": 15022
+        },
+        {
+          "attributeId": 10,
+          "value": 200
+        }
+      ]
+    },
+    {
+      "configId": 1400216,
+      "name": "Áo Chống Đạn GX",
+      "quality": 5,
+      "star": 5,
+      "itemType": 4003,
+      "buttonType": 1,
+      "sequence": 62,
+      "icon": 1400216,
+      "sellPrice": 1330000,
+      "attributes": [
+        {
+          "attributeId": 6,
+          "value": 24361
+        },
+        {
+          "attributeId": 10,
+          "value": 400
+        }
+      ]
+    },
+    {
+      "configId": 1400217,
+      "name": "Áo Bảo Hộ",
+      "quality": 6,
+      "star": 6,
+      "itemType": 4003,
+      "buttonType": 1,
+      "sequence": 66,
+      "icon": 1400217,
+      "sellPrice": 2215000,
+      "attributes": [
+        {
+          "attributeId": 6,
+          "value": 36253
+        },
+        {
+          "attributeId": 10,
+          "value": 500
+        },
+        {
+          "attributeId": 8,
+          "value": 100
+        }
+      ]
+    },
+    {
+      "configId": 1400301,
+      "name": "Giày Tân Thủ",
+      "quality": 0,
+      "star": 1,
+      "itemType": 4004,
+      "buttonType": 1,
+      "sequence": 3,
+      "icon": 1400301,
+      "sellPrice": 250,
+      "attributes": [
+        {
+          "attributeId": 7,
+          "value": 29
+        }
+      ]
+    },
+    {
+      "configId": 1400302,
+      "name": "Giày Đặc Chế",
+      "quality": 1,
+      "star": 1,
+      "itemType": 4004,
+      "buttonType": 1,
+      "sequence": 7,
+      "icon": 1400302,
+      "sellPrice": 500,
+      "attributes": [
+        {
+          "attributeId": 7,
+          "value": 35
+        }
+      ]
+    },
+    {
+      "configId": 1400303,
+      "name": "Giày Chiến Đấu",
+      "quality": 2,
+      "star": 1,
+      "itemType": 4004,
+      "buttonType": 1,
+      "sequence": 11,
+      "icon": 1400303,
+      "sellPrice": 1000,
+      "attributes": [
+        {
+          "attributeId": 7,
+          "value": 60
+        }
+      ]
+    },
+    {
+      "configId": 1400304,
+      "name": "Giày Quyết Đấu",
+      "quality": 2,
+      "star": 2,
+      "itemType": 4004,
+      "buttonType": 1,
+      "sequence": 15,
+      "icon": 1400304,
+      "sellPrice": 2000,
+      "attributes": [
+        {
+          "attributeId": 7,
+          "value": 75
+        }
+      ]
+    },
+    {
+      "configId": 1400305,
+      "name": "Giày Công Kích",
+      "quality": 3,
+      "star": 1,
+      "itemType": 4004,
+      "buttonType": 1,
+      "sequence": 19,
+      "icon": 1400305,
+      "sellPrice": 4500,
+      "attributes": [
+        {
+          "attributeId": 7,
+          "value": 149
+        }
+      ]
+    },
+    {
+      "configId": 1400306,
+      "name": "Giày Chính Nghĩa",
+      "quality": 3,
+      "star": 2,
+      "itemType": 4004,
+      "buttonType": 1,
+      "sequence": 23,
+      "icon": 1400306,
+      "sellPrice": 7500,
+      "attributes": [
+        {
+          "attributeId": 7,
+          "value": 193
+        }
+      ]
+    },
+    {
+      "configId": 1400307,
+      "name": "Giày Dũng Mãnh",
+      "quality": 3,
+      "star": 3,
+      "itemType": 4004,
+      "buttonType": 1,
+      "sequence": 27,
+      "icon": 1400307,
+      "sellPrice": 12500,
+      "attributes": [
+        {
+          "attributeId": 7,
+          "value": 237
+        }
+      ]
+    },
+    {
+      "configId": 1400308,
+      "name": "Giày Kỵ Sĩ",
+      "quality": 4,
+      "star": 1,
+      "itemType": 4004,
+      "buttonType": 1,
+      "sequence": 31,
+      "icon": 1400308,
+      "sellPrice": 21500,
+      "attributes": [
+        {
+          "attributeId": 7,
+          "value": 364
+        }
+      ]
+    },
+    {
+      "configId": 1400309,
+      "name": "Giày Hợp Kim",
+      "quality": 4,
+      "star": 2,
+      "itemType": 4004,
+      "buttonType": 1,
+      "sequence": 35,
+      "icon": 1400309,
+      "sellPrice": 36500,
+      "attributes": [
+        {
+          "attributeId": 7,
+          "value": 444
+        }
+      ]
+    },
+    {
+      "configId": 1400310,
+      "name": "Giày Tử Kim",
+      "quality": 4,
+      "star": 3,
+      "itemType": 4004,
+      "buttonType": 1,
+      "sequence": 39,
+      "icon": 1400310,
+      "sellPrice": 62500,
+      "attributes": [
+        {
+          "attributeId": 7,
+          "value": 523
+        }
+      ]
+    },
+    {
+      "configId": 1400311,
+      "name": "Giày Tân Nguyệt",
+      "quality": 4,
+      "star": 4,
+      "itemType": 4004,
+      "buttonType": 1,
+      "sequence": 43,
+      "icon": 1400311,
+      "sellPrice": 105000,
+      "attributes": [
+        {
+          "attributeId": 7,
+          "value": 597
+        }
+      ]
+    },
+    {
+      "configId": 1400312,
+      "name": "Giày Ám Dạ",
+      "quality": 5,
+      "star": 1,
+      "itemType": 4004,
+      "buttonType": 1,
+      "sequence": 47,
+      "icon": 1400312,
+      "sellPrice": 175000,
+      "attributes": [
+        {
+          "attributeId": 7,
+          "value": 803
+        }
+      ]
+    },
+    {
+      "configId": 1400313,
+      "name": "Giày Da Đỏ",
+      "quality": 5,
+      "star": 2,
+      "itemType": 4004,
+      "buttonType": 1,
+      "sequence": 51,
+      "icon": 1400313,
+      "sellPrice": 290000,
+      "attributes": [
+        {
+          "attributeId": 7,
+          "value": 983
+        }
+      ]
+    },
+    {
+      "configId": 1400314,
+      "name": "Giày Đại Lý",
+      "quality": 5,
+      "star": 3,
+      "itemType": 4004,
+      "buttonType": 1,
+      "sequence": 55,
+      "icon": 1400314,
+      "sellPrice": 480000,
+      "attributes": [
+        {
+          "attributeId": 7,
+          "value": 1159
+        },
+        {
+          "attributeId": 11,
+          "value": 100
+        }
+      ]
+    },
+    {
+      "configId": 1400315,
+      "name": "Giày Vương Bài",
+      "quality": 5,
+      "star": 4,
+      "itemType": 4004,
+      "buttonType": 1,
+      "sequence": 59,
+      "icon": 1400315,
+      "sellPrice": 800000,
+      "attributes": [
+        {
+          "attributeId": 7,
+          "value": 1335
+        },
+        {
+          "attributeId": 11,
+          "value": 200
+        }
+      ]
+    },
+    {
+      "configId": 1400316,
+      "name": "Giày Xung Kích GX",
+      "quality": 5,
+      "star": 5,
+      "itemType": 4004,
+      "buttonType": 1,
+      "sequence": 63,
+      "icon": 1400316,
+      "sellPrice": 1330000,
+      "attributes": [
+        {
+          "attributeId": 7,
+          "value": 2165
+        },
+        {
+          "attributeId": 11,
+          "value": 400
+        }
+      ]
+    },
+    {
+      "configId": 1400317,
+      "name": "Giày Chiến Ion",
+      "quality": 6,
+      "star": 6,
+      "itemType": 4004,
+      "buttonType": 1,
+      "sequence": 67,
+      "icon": 1400317,
+      "sellPrice": 2215000,
+      "attributes": [
+        {
+          "attributeId": 7,
+          "value": 3222
+        },
+        {
+          "attributeId": 11,
+          "value": 500
+        },
+        {
+          "attributeId": 106,
+          "value": 800
+        }
+      ]
+    },
+    {
+      "configId": 1400401,
+      "name": "Mũ Tân Thủ",
+      "quality": 0,
+      "star": 1,
+      "itemType": 4002,
+      "buttonType": 1,
+      "sequence": 4,
+      "icon": 1400401,
+      "sellPrice": 250,
+      "attributes": [
+        {
+          "attributeId": 6,
+          "value": 218
+        }
+      ]
+    },
+    {
+      "configId": 1400402,
+      "name": "Mũ Đặc Chế",
+      "quality": 1,
+      "star": 1,
+      "itemType": 4002,
+      "buttonType": 1,
+      "sequence": 8,
+      "icon": 1400402,
+      "sellPrice": 500,
+      "attributes": [
+        {
+          "attributeId": 6,
+          "value": 263
+        }
+      ]
+    },
+    {
+      "configId": 1400403,
+      "name": "Băng Đô Chiến Đấu",
+      "quality": 2,
+      "star": 1,
+      "itemType": 4002,
+      "buttonType": 1,
+      "sequence": 12,
+      "icon": 1400403,
+      "sellPrice": 1000,
+      "attributes": [
+        {
+          "attributeId": 6,
+          "value": 448
+        }
+      ]
+    },
+    {
+      "configId": 1400404,
+      "name": "Mũ Quyết Đấu",
+      "quality": 2,
+      "star": 2,
+      "itemType": 4002,
+      "buttonType": 1,
+      "sequence": 16,
+      "icon": 1400404,
+      "sellPrice": 2000,
+      "attributes": [
+        {
+          "attributeId": 6,
+          "value": 567
+        }
+      ]
+    },
+    {
+      "configId": 1400405,
+      "name": "Mũ Xung Phong",
+      "quality": 3,
+      "star": 1,
+      "itemType": 4002,
+      "buttonType": 1,
+      "sequence": 20,
+      "icon": 1400405,
+      "sellPrice": 4500,
+      "attributes": [
+        {
+          "attributeId": 6,
+          "value": 1120
+        }
+      ]
+    },
+    {
+      "configId": 1400406,
+      "name": "Mũ Chính Nghĩa",
+      "quality": 3,
+      "star": 2,
+      "itemType": 4002,
+      "buttonType": 1,
+      "sequence": 24,
+      "icon": 1400406,
+      "sellPrice": 7500,
+      "attributes": [
+        {
+          "attributeId": 6,
+          "value": 1450
+        }
+      ]
+    },
+    {
+      "configId": 1400407,
+      "name": "Kính Dũng Mãnh",
+      "quality": 3,
+      "star": 3,
+      "itemType": 4002,
+      "buttonType": 1,
+      "sequence": 28,
+      "icon": 1400407,
+      "sellPrice": 12500,
+      "attributes": [
+        {
+          "attributeId": 6,
+          "value": 1779
+        }
+      ]
+    },
+    {
+      "configId": 1400408,
+      "name": "Mũ Kỵ Sĩ",
+      "quality": 4,
+      "star": 1,
+      "itemType": 4002,
+      "buttonType": 1,
+      "sequence": 32,
+      "icon": 1400408,
+      "sellPrice": 21500,
+      "attributes": [
+        {
+          "attributeId": 6,
+          "value": 2735
+        }
+      ]
+    },
+    {
+      "configId": 1400409,
+      "name": "Mũ Hợp Kim",
+      "quality": 4,
+      "star": 2,
+      "itemType": 4002,
+      "buttonType": 1,
+      "sequence": 36,
+      "icon": 1400409,
+      "sellPrice": 36500,
+      "attributes": [
+        {
+          "attributeId": 6,
+          "value": 3327
+        }
+      ]
+    },
+    {
+      "configId": 1400410,
+      "name": "Mũ Tử Kim",
+      "quality": 4,
+      "star": 3,
+      "itemType": 4002,
+      "buttonType": 1,
+      "sequence": 40,
+      "icon": 1400410,
+      "sellPrice": 62500,
+      "attributes": [
+        {
+          "attributeId": 6,
+          "value": 3920
+        }
+      ]
+    },
+    {
+      "configId": 1400411,
+      "name": "Mũ Tân Nguyệt",
+      "quality": 4,
+      "star": 4,
+      "itemType": 4002,
+      "buttonType": 1,
+      "sequence": 44,
+      "icon": 1400411,
+      "sellPrice": 105000,
+      "attributes": [
+        {
+          "attributeId": 6,
+          "value": 4480
+        }
+      ]
+    },
+    {
+      "configId": 1400412,
+      "name": "Bịt Mắt Bóng Đêm",
+      "quality": 5,
+      "star": 1,
+      "itemType": 4002,
+      "buttonType": 1,
+      "sequence": 48,
+      "icon": 1400412,
+      "sellPrice": 175000,
+      "attributes": [
+        {
+          "attributeId": 6,
+          "value": 6028
+        }
+      ]
+    },
+    {
+      "configId": 1400413,
+      "name": "Băng Đô Đỏ",
+      "quality": 5,
+      "star": 2,
+      "itemType": 4002,
+      "buttonType": 1,
+      "sequence": 52,
+      "icon": 1400413,
+      "sellPrice": 290000,
+      "attributes": [
+        {
+          "attributeId": 6,
+          "value": 7380
+        }
+      ]
+    },
+    {
+      "configId": 1400414,
+      "name": "Mũ Đại Lý",
+      "quality": 5,
+      "star": 3,
+      "itemType": 4002,
+      "buttonType": 1,
+      "sequence": 56,
+      "icon": 1400414,
+      "sellPrice": 480000,
+      "attributes": [
+        {
+          "attributeId": 6,
+          "value": 8697
+        },
+        {
+          "attributeId": 10,
+          "value": 100
+        }
+      ]
+    },
+    {
+      "configId": 1400415,
+      "name": "Mũ Vương Bài",
+      "quality": 5,
+      "star": 4,
+      "itemType": 4002,
+      "buttonType": 1,
+      "sequence": 60,
+      "icon": 1400415,
+      "sellPrice": 800000,
+      "attributes": [
+        {
+          "attributeId": 6,
+          "value": 10015
+        },
+        {
+          "attributeId": 10,
+          "value": 200
+        }
+      ]
+    },
+    {
+      "configId": 1400416,
+      "name": "Kính Bảo Hộ GX",
+      "quality": 5,
+      "star": 5,
+      "itemType": 4002,
+      "buttonType": 1,
+      "sequence": 64,
+      "icon": 1400416,
+      "sellPrice": 1330000,
+      "attributes": [
+        {
+          "attributeId": 6,
+          "value": 16241
+        },
+        {
+          "attributeId": 10,
+          "value": 400
+        }
+      ]
+    },
+    {
+      "configId": 1400417,
+      "name": "Kính Bảo Hộ",
+      "quality": 6,
+      "star": 6,
+      "itemType": 4002,
+      "buttonType": 1,
+      "sequence": 68,
+      "icon": 1400417,
+      "sellPrice": 2215000,
+      "attributes": [
+        {
+          "attributeId": 6,
+          "value": 24169
+        },
+        {
+          "attributeId": 10,
+          "value": 500
+        },
+        {
+          "attributeId": 127,
+          "value": 200
+        }
+      ]
+    },
+    {
+      "configId": 1499999,
+      "name": "Vũ Khí GM",
+      "quality": 6,
+      "star": 6,
+      "itemType": 4001,
+      "buttonType": 1,
+      "sequence": 1,
+      "icon": 1400101,
+      "sellPrice": 0,
+      "attributes": [
+        {
+          "attributeId": 7,
+          "value": 9
+        },
+        {
+          "attributeId": 6,
+          "value": 9
+        }
+      ]
+    }
+  ]
+}
