@@ -56,7 +56,7 @@ public enum FormationPattern {
             0.12, 0.0
     ),
     APK_RING_WIND(
-            "Nhẫn Phong", "2-1-2", "Trận pháp gốc APK #1 • mở từ cấp 1",
+            "Nhẫn Phong", "1-2-2", "Trận pháp gốc APK #1 • mở từ cấp 1",
             new int[]{1, 3, 5, 6, 8}, 0, 0, 0, 0, 0, 0, 0, 0, 0
     ),
     APK_LINH_DU(
