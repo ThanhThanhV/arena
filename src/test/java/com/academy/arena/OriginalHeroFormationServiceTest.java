@@ -36,14 +36,16 @@ class OriginalHeroFormationServiceTest {
 
         var service = new OriginalHeroFormationService(bootstrap, players, heroes, slots);
         var result = service.updateFormation(new OriginalHeroFormationUpdateRequest(
-                FormationPattern.ARROW,
+                FormationPattern.APK_RING_WIND,
                 List.of(
                         new OriginalHeroFormationUpdateRequest.SlotAssignment(0, 101L),
                         new OriginalHeroFormationUpdateRequest.SlotAssignment(2, 102L)
                 )
         ));
 
-        assertEquals(FormationPattern.ARROW, result.pattern());
+        assertEquals(FormationPattern.APK_RING_WIND, result.pattern());
+        assertEquals(1, result.playerLevel());
+        assertEquals(List.of(1, 3, 5, 6, 8), result.slots().stream().map(OriginalHeroFormationService.SlotDto::gridCell).toList());
         assertEquals(5, result.slots().size());
         assertEquals(101L, result.slots().get(0).originalHeroInstanceId());
         assertNull(result.slots().get(1).originalHeroInstanceId());
@@ -54,13 +56,28 @@ class OriginalHeroFormationServiceTest {
     }
 
     @Test
+    void rejectsOriginalArrangementUntilItsApkPlayerLevelUnlocks() {
+        var fixture = fixture();
+        fixture.player.setPlayerLevel(19);
+        var service = new OriginalHeroFormationService(
+                fixture.bootstrap, fixture.players, fixture.heroes, fixture.slots);
+
+        assertThrows(IllegalStateException.class, () -> service.updateFormation(
+                new OriginalHeroFormationUpdateRequest(FormationPattern.APK_LINH_DU, List.of(
+                        new OriginalHeroFormationUpdateRequest.SlotAssignment(0, 101L)
+                ))
+        ));
+        verify(fixture.slots, never()).save(any(FormationSlot.class));
+    }
+
+    @Test
     void rejectsDuplicateCanonicalInstanceAcrossSlots() {
         var fixture = fixture();
         var service = new OriginalHeroFormationService(
                 fixture.bootstrap, fixture.players, fixture.heroes, fixture.slots);
 
         assertThrows(IllegalArgumentException.class, () -> service.updateFormation(
-                new OriginalHeroFormationUpdateRequest(FormationPattern.BALANCED, List.of(
+                new OriginalHeroFormationUpdateRequest(FormationPattern.APK_RING_WIND, List.of(
                         new OriginalHeroFormationUpdateRequest.SlotAssignment(0, 101L),
                         new OriginalHeroFormationUpdateRequest.SlotAssignment(1, 101L)
                 ))
@@ -100,6 +117,7 @@ class OriginalHeroFormationServiceTest {
         var player = new PlayerProfile();
         player.setId(id);
         player.setFormationPattern(FormationPattern.BALANCED);
+        player.setPlayerLevel(1);
         return player;
     }
 
