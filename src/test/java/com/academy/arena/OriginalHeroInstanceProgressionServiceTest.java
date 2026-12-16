@@ -6,6 +6,7 @@ import com.academy.arena.domain.catalog.OriginalHeroSourceCatalog;
 import com.academy.arena.domain.entity.OriginalHeroInstance;
 import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.repository.OriginalHeroInstanceRepository;
+import com.academy.arena.repository.PlayerProfileRepository;
 import com.academy.arena.service.OriginalHeroInstanceProgressionService;
 import com.academy.arena.service.PlayerBootstrapService;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -27,6 +28,7 @@ class OriginalHeroInstanceProgressionServiceTest {
         var heroes = new OriginalHeroCatalog(mapper, loader);
         var bootstrap = mock(PlayerBootstrapService.class);
         var repository = mock(OriginalHeroInstanceRepository.class);
+        var playerRepository = mock(PlayerProfileRepository.class);
 
         var player = new PlayerProfile();
         player.setId(77L);
@@ -43,7 +45,7 @@ class OriginalHeroInstanceProgressionServiceTest {
         when(repository.findByIdAndPlayerId(901L, 77L)).thenReturn(Optional.of(instance));
 
         var source = new OriginalHeroSourceCatalog(mapper, loader);
-        var service = new OriginalHeroInstanceProgressionService(bootstrap, repository, progression, heroes, source);
+        var service = new OriginalHeroInstanceProgressionService(bootstrap, playerRepository, repository, progression, heroes, source);
         var result = service.getProgression(901L);
 
         assertEquals(1, result.currentLevel());
@@ -68,6 +70,7 @@ class OriginalHeroInstanceProgressionServiceTest {
         var mapper = new ObjectMapper();
         var bootstrap = mock(PlayerBootstrapService.class);
         var repository = mock(OriginalHeroInstanceRepository.class);
+        var playerRepository = mock(PlayerProfileRepository.class);
         var player = new PlayerProfile();
         player.setId(77L);
         when(bootstrap.getOrCreateDefaultPlayer()).thenReturn(player);
@@ -83,7 +86,7 @@ class OriginalHeroInstanceProgressionServiceTest {
         when(repository.findByIdAndPlayerId(903L, 77L)).thenReturn(Optional.of(instance));
 
         var service = new OriginalHeroInstanceProgressionService(
-                bootstrap, repository,
+                bootstrap, playerRepository, repository,
                 new OriginalHeroProgressionCatalog(mapper, loader),
                 new OriginalHeroCatalog(mapper, loader),
                 new OriginalHeroSourceCatalog(mapper, loader));
@@ -95,16 +98,55 @@ class OriginalHeroInstanceProgressionServiceTest {
     }
 
     @Test
+    void levelsUpCanonicalInstanceUsingExactApkHeroExpAndGoldCosts() {
+        var loader = new DefaultResourceLoader();
+        var mapper = new ObjectMapper();
+        var bootstrap = mock(PlayerBootstrapService.class);
+        var playerRepository = mock(PlayerProfileRepository.class);
+        var repository = mock(OriginalHeroInstanceRepository.class);
+        var player = new PlayerProfile();
+        player.setId(77L);
+        player.setGold(1000L);
+        player.setHeroExp(100L);
+        when(bootstrap.getOrCreateDefaultPlayer()).thenReturn(player);
+        when(playerRepository.findByIdForUpdate(77L)).thenReturn(Optional.of(player));
+
+        var instance = new OriginalHeroInstance();
+        instance.setId(904L);
+        instance.setPlayerId(77L);
+        instance.setOriginalHeroId(41514L);
+        instance.setLevel(1);
+        instance.setBreakthrough(0);
+        instance.setStars(5);
+        instance.setShards(0);
+        when(repository.findByIdAndPlayerId(904L, 77L)).thenReturn(Optional.of(instance));
+
+        var service = new OriginalHeroInstanceProgressionService(
+                bootstrap, playerRepository, repository,
+                new OriginalHeroProgressionCatalog(mapper, loader),
+                new OriginalHeroCatalog(mapper, loader),
+                new OriginalHeroSourceCatalog(mapper, loader));
+        var result = service.levelUp(904L, 1);
+
+        assertEquals(2, result.currentLevel());
+        assertEquals(947L, player.getGold());
+        assertEquals(88L, player.getHeroExp());
+        verify(playerRepository).save(player);
+        verify(repository).save(instance);
+    }
+
+    @Test
     void rejectsInstancesNotOwnedByCurrentPlayer() {
         var bootstrap = mock(PlayerBootstrapService.class);
         var repository = mock(OriginalHeroInstanceRepository.class);
+        var playerRepository = mock(PlayerProfileRepository.class);
         var player = new PlayerProfile();
         player.setId(77L);
         when(bootstrap.getOrCreateDefaultPlayer()).thenReturn(player);
         when(repository.findByIdAndPlayerId(902L, 77L)).thenReturn(Optional.empty());
 
         var service = new OriginalHeroInstanceProgressionService(
-                bootstrap, repository,
+                bootstrap, playerRepository, repository,
                 new OriginalHeroProgressionCatalog(new ObjectMapper(), new DefaultResourceLoader()),
                 new OriginalHeroCatalog(new ObjectMapper(), new DefaultResourceLoader()),
                 new OriginalHeroSourceCatalog(new ObjectMapper(), new DefaultResourceLoader()));
