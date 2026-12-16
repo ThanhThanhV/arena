@@ -1,42 +1,35 @@
-// Classic — ánh xạ tướng của backend → mẫu Spine tướng gốc (res/sanim/sanim_<heroId*10+1>).
-// TẠM THỜI cho giai đoạn tái hiện: khi thay toàn bộ tướng, chỉ cần sửa bảng này (hoặc trỏ tới Spine riêng).
+# AI Work Log — Academy Arena
 
-const BY_TEMPLATE = {
-    SCI_KAEL: 42510,       // Mikoto — pháo điện từ
-    SCI_AEGIS: 43517,      // Asuka Langley — tank khiên (Iron Tager gốc quá to so với ô đứng)
-    SCI_NOVA: 14511,       // Ayanami Rei — hỗ trợ
-    MAG_LYRA: 22515,       // Shana — pháp sư lửa
-    MAG_ORION: 42509,      // Kurumi — thao túng thời gian
-    MAG_SYLVIE: 44506,     // Belldandy — hồi máu
-    CMB_RENGO: 31511,      // Kenshiro — quyền
-    CMB_BRAM: 13303,       // Kuma — tank
-    CMB_KIRA: 31517,       // Kirito — kiếm sĩ
-    DEM_VEX: 51512,        // Diablo — huyết kiếm ma
-    DEM_MORVUS: 52511,     // Ainz — hắc ám
-    DEM_NYX: 31510,        // Akame — sát thủ
-    DIV_SERAPHINA: 44507,  // Athena — thánh nữ hồi máu
-    DIV_SOLARION: 43501,   // Valkyrie — tank thánh
-    DIV_AURORA: 12516,     // Angewomon — thiên sứ
-    DIV_TOHKA: 41514,      // Yatogami Tohka
-    DIV_GILGAMESH: 42502,  // Gilgamesh
-    DIV_THOR: 43513,       // Thần Sấm Thor
-    CHA_KAOS: 61503,       // Yhwach
-};
+## 2026-12-16 — Original Học Viện Bá Vương roster migration
 
-const BY_ROLE = { TANK: 13101, DPS: 11202, CONTROL: 22101, SUPPORT: 14404 };
+Branch: `v2-classic`
 
-/** Mã mẫu Spine (không đuôi .json) cho một tướng của backend. */
-export function modelFor(templateCode, role) {
-    const id = BY_TEMPLATE[templateCode] || BY_ROLE[role] || 11202;
-    return `sanim_${id * 10 + 1}`;
-}
+### Product direction confirmed
+- The 97 heroes from the original APK are the only canonical roster.
+- All 19 prototype heroes in the old BE `GameCatalog` (Kael, Aegis, Nova, etc.) are discarded; they must be removed from gameplay, not retained as aliases or a parallel roster.
+- Do not transfer prototype stats, skills, faction, role, rarity or progression rules to APK heroes.
+- Retain reusable BE combat-engine mechanics only after adapting their input contracts to original hero data.
 
+### Verified source and BE dependencies
+- `hero-catalog.json` has 97 entries and includes original hero IDs, names, race/type, quality, initial stars, sequence, model/skin metadata and skill IDs/descriptions.
+- 95 heroes have Spine. Boss Guild (52512) and Gojo Satoru (52517) need non-Spine fallbacks.
+- Tohka is original hero ID `41514`, default model `415141`, with four original skill records.
+- `HeroInstance` still stores `templateCode` only.
+- Bootstrap, summon, faction summon, HeroService, CombatTeamBuilderService, CombatUnit, battle snapshots and frontend battle rendering still depend on the old template identity.
+- Current database config uses Hibernate `ddl-auto=update`; no Flyway/Liquibase migration directory was found. Existing test saves need an explicit reset policy, not inferred ID conversion.
 
-// Chỉ ánh xạ tài nguyên hiển thị. Tên, ID, chỉ số và kỹ năng luôn lấy từ backend template.
+### Commits already present on this branch
+- `bebc2a5` — load canonical original hero catalog.
+- `ea3bf98` — validate the 97-entry catalog.
 
-## 2026-12-16 — GPT — chuẩn hóa mapping hiển thị BE ↔ model APK
-- Đối chiếu `GameCatalog` và `hero-catalog.json` trên `v2-classic`: hiện có 19 template BE và cả 19 đều có mapping tài nguyên ở `hero-map.js`.
-- Xác nhận đây chỉ là mapping hình/Spine phía frontend. `HeroTemplate` chưa có `originalHeroId` / `originalModelId`; BE không có mapping định danh nghiệp vụ sang 97 nhân vật APK.
-- Chuẩn hóa mapping theo model ID chính xác lấy từ catalog APK, lưu kèm original hero ID và tên nguồn; sửa các chú thích cũ sai tên. Không thay đổi code nghiệp vụ, ID, chỉ số hoặc kỹ năng chiến đấu BE.
-- Các cặp BE ↔ nhân vật APK hiện vẫn là liên kết hiển thị tạm thời, không khẳng định hai nhân vật cùng danh tính. Không dùng bảng này để biến 19 template BE thành roster Học Viện; roster Học Viện tiếp tục lấy đủ 97 nhân vật từ APK.
-- Chưa browser-test do thiếu APK assets/runtime local trong phiên này.
+### Current work
+- Corrected the migration requirements to explicitly retire all 19 prototype heroes and prohibit a permanent legacy save/read path.
+- The destructive save cutover is not executed. First identify all hero-owned dependent records and define a safe dev/test reset.
+- No gameplay cutover is claimed yet: acquisition, hero progression and battle still use legacy templates.
+- No APK combat mechanics have been fabricated. Original skill descriptions are not sufficient to safely infer all structured combat parameters.
+
+### Next
+1. Inventory every `templateCode` consumer and repository query.
+2. Define original-ID persistence/DTO contract and the safe dev/test reset boundary.
+3. Recover original starter, summon and combat rules from APK source data before changing those flows.
+4. Replace production acquisition/progression/combat input contracts, then remove old prototype definitions and frontend mappings.
