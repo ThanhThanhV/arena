@@ -188,78 +188,266 @@ function originalHeroCell(ui, h) {
     return el;
 }
 
-async function openOriginalHeroDetail(hero) {
-    if (originalDetail) originalDetail.close();
-    const ui = await openHvbvScreen('UIMyHero', {
-        touchClose: false,
-        onClose: () => { originalDetail = null; }
-    });
-    let closed = false;
-    const close = () => {
-        if (closed) return;
-        closed = true;
-        ui.close();
-    };
-    originalDetail = { ui, hero, close };
+const ORIGINAL_PANELS = {
+    culture: 'Panel_use_1', equip: 'Panel_use_2', gift: 'Panel_use_3',
+    star: 'Panel_use_4', treasure: 'Panel_treasure', next: 'Panel_next',
+};
+const ORIGINAL_BOTTOM = {
+    culture: ['Panel_money', 'Button_lv_up'],
+    equip: ['Button_equip_up'],
+    gift: ['Button_previewing', 'Button_skillshop'],
+    star: ['Panel_star_money', 'Button_star_lv_up'],
+    treasure: ['Button_tre_list', 'Button_tre_get'],
+    next: [],
+};
+const ORIGINAL_ALL_BOTTOM = ['Panel_money', 'Button_lv_up', 'Button_equip_up', 'Button_previewing',
+    'Button_skillshop', 'Panel_star_money', 'Button_star_lv_up', 'Button_star_lv_cost',
+    'Button_goto_star', 'Image_level_over', 'Button_tre_list', 'Button_tre_get', 'Button_tre_shop'];
 
-    // Dữ liệu định danh và tài nguyên lấy từ catalog 97 tướng gốc.
-    setBg(ui.el('Image_draw'), hero.drawAvailable ? heroDrawUrl(hero) : '');
-    ui.text('Text_heroname', hero.name || hero.originalName || `Hero #${hero.id}`);
-    setBg(ui.el('Image_camp'), uiTex(RACE_ICONS[hero.race] || 'common_33.png'));
-    ui.hide('Panel_main_star_high');
-    setStars(ui, ui.el('Panel_main_star'), hero.initialStar || 1);
+function resolveOriginalProgression(payload, expectedInstanceId) {
+    if (!payload || typeof payload !== 'object') return null;
+    const candidates = [
+        payload.hero, payload.instance, payload.originalHero,
+        payload.progression?.hero, payload.data?.hero, payload.data?.instance,
+        payload.progression, payload.data, payload,
+    ].filter(x => x && typeof x === 'object' && !Array.isArray(x));
+    return candidates.find(x => Number(x.id) === Number(expectedInstanceId)) || null;
+}
 
-    // Chỉ hiển thị kỹ năng có dữ liệu trong catalog APK, không mượn kỹ năng từ 19 prototype BE.
-    const skills = [...(hero.skills || []), ...(hero.extraSkills || [])].slice(0, 4);
-    for (let i = 1; i <= 4; i++) {
-        const box = ui.el(`Image_skill_bg_${i}`);
-        const skill = skills[i - 1];
-        if (!box || !skill) {
-            if (box) box.classList.add('hvu-hide');
-            continue;
-        }
-        box.classList.remove('hvu-hide');
-        const icon = box.querySelector('[data-n="Image_skill_icon"]');
-        if (icon) {
-            const iconId = skill.icon;
-            setBg(icon, skill.iconAvailable && iconId ? `${ICON}Skill/skill_${iconId}.png` : '');
-        }
-        const level = box.querySelector('[data-n="Text_skill_lv"]');
-        if (level) level.textContent = '';
-        box.title = `${skill.name || 'Kỹ năng'}${skill.description ? ' — ' + skill.description : ''}`;
-        box.style.pointerEvents = 'auto';
-        box.onclick = (ev) => {
-            ev.stopPropagation();
-            showToast(`${skill.name || 'Kỹ năng'}: ${skill.description || 'Chưa có mô tả'}`);
-        };
-    }
-    // Các chỉ số runtime chỉ có khi backend đã cấp một bản thể của đúng originalHeroId.
+async function loadOriginalProgression(hero) {
     const instance = hero.instances?.[0];
-    const stats = instance?.stats || {};
+    if (!hero.owned || !instance?.id) return null;
+    if (instance.originalProgression) return instance.originalProgression;
+    const payload = await GameApi.getOriginalHeroProgression(hero.id);
+    const progression = resolveOriginalProgression(payload, instance.id);
+    if (!progression) {
+        throw new Error('Backend progression không khớp bản thể của tướng gốc này; đã chặn không dùng nhầm dữ liệu tướng prototype.');
+    }
+    instance.originalProgression = progression;
+    return progression;
+}
+
+function setOriginalTab(ui, tab) {
+    Object.entries(ORIGINAL_PANELS).forEach(([key, name]) =>
+        ui.all(name).forEach(panel => ui.show(panel, key === tab)));
+    ORIGINAL_ALL_BOTTOM.forEach(name =>
+        ui.all(name).forEach(el => ui.show(el, (ORIGINAL_BOTTOM[tab] || []).includes(name))));
+    TABS.forEach(({ btn, key }) => {
+        const button = ui.el(btn);
+        if (button) button.classList.toggle('hv-tab-on', key === tab);
+    });
+}
+
+function showOriginalTabMessage(ui, message) {
+    let panel = ui.el('Panel_use_1');
+    if (!panel) return;
+    let note = panel.querySelector('.hv-original-tab-note');
+    if (!note) {
+        note = document.createElement('div');
+        note.className = 'hvu hvu-text hv-original-tab-note';
+        note.style.cssText = 'left:115px;bottom:250px;width:480px;height:100px;justify-content:center;text-align:center;white-space:normal;color:#ffe873;font-size:24px;text-shadow:0 0 4px #000';
+        panel.appendChild(note);
+    }
+    note.textContent = message;
+}
+
+function renderOriginalCulture(ui, hero, progression) {
+    const instance = hero.instances?.[0];
+    const stats = progression?.stats || instance?.stats || {};
     ui.text('Text_culture_power', fmt(stats.combatPower));
     ui.text('Text_culture_level', instance?.level != null ? `Cấp: ${instance.level}` : 'Chưa sở hữu');
     ui.text('Text_life', 'HP'); ui.text('Text_lifenumber', fmt(stats.hp));
     ui.text('Text_cul_attack', 'Công'); ui.text('Text_cul_attacknumber', fmt(stats.atk));
     ui.text('Text_defense', 'Thủ'); ui.text('Text_defensenumber', fmt(stats.def));
     ui.text('Text_speed', 'Tốc'); ui.text('Text_speednumber', fmt(stats.spd));
+    const skills = [...(hero.skills || []), ...(hero.extraSkills || [])].slice(0, 4);
+    for (let i = 1; i <= 4; i++) {
+        const box = ui.el(`Image_skill_bg_${i}`);
+        const skill = skills[i - 1];
+        if (!box) continue;
+        if (!skill) { box.classList.add('hvu-hide'); continue; }
+        box.classList.remove('hvu-hide');
+        const icon = box.querySelector('[data-n="Image_skill_icon"]');
+        if (icon) setBg(icon, skill.iconAvailable && skill.icon ? `${ICON}Skill/skill_${skill.icon}.png` : '');
+        const level = box.querySelector('[data-n="Text_skill_lv"]');
+        if (level) level.textContent = progression?.skillLevels?.[i - 1] != null ? String(progression.skillLevels[i - 1]) : '';
+        box.title = `${skill.name || 'Kỹ năng'}${skill.description ? ' — ' + skill.description : ''}`;
+        box.onclick = (ev) => { ev.stopPropagation(); showToast(`${skill.name || 'Kỹ năng'}: ${skill.description || 'Chưa có mô tả'}`); };
+    }
+    // Hồ sơ gốc chưa có API tăng cấp được xác nhận; không gọi nhầm /api/heroes/{id}.
+    ui.hide('Button_lv_up');
+    ui.hide('Panel_money');
+}
+
+function renderOriginalReadOnlyTab(ui, hero, progression, tab) {
+    const instance = hero.instances?.[0];
+    const runtime = progression || instance;
+    const instanceId = Number(instance?.id);
+    if (!instance || !runtime || !Number.isFinite(instanceId)) {
+        showOriginalTabMessage(ui, 'Sở hữu tướng để mở dữ liệu phát triển.');
+        return;
+    }
+    if (tab === 'equip') {
+        const equipped = (state.data?.equipments || []).filter(x => Number(x.equippedHeroId) === instanceId);
+        const slots = ['WEAPON', 'ACCESSORY', 'ARMOR', 'BOOTS'];
+        slots.forEach((slot, i) => {
+            const panel = ui.el(`Panel_equip_${i + 1}`);
+            const item = equipped.find(x => x.slotType === slot);
+            if (!panel) return;
+            const holder = panel.querySelector('[data-n="Panel_item"]');
+            if (holder) {
+                holder.innerHTML = '';
+                if (item) mountItem(holder, equipCell(item));
+            }
+            const add = panel.querySelector('[data-n="Button_equ_add"]');
+            if (add) { add.onclick = null; add.style.opacity = item ? '0' : '1'; }
+        });
+        const sigils = runtime.sigils || [];
+        sigils.slice(0, 2).forEach((sigil, i) => {
+            const p = ui.el(`Panel_equip_sp_${i + 1}`);
+            const btn = p?.querySelector('[data-n="Button_sp_add"]');
+            if (btn) btn.onclick = null;
+        });
+        ui.hide('Button_equip_up');
+        return;
+    }
+    if (tab === 'gift') {
+        const talents = runtime.talents || [];
+        talents.slice(0, 3).forEach((slot, i) => {
+            const p = ui.el(`Panel_gift_${i + 1}`);
+            if (!p) return;
+            const icon = p.querySelector('[data-n="Image_gift_icon"]');
+            const bg = p.querySelector('[data-n="Image_gift_bg"]');
+            const lv = p.querySelector('[data-n="Text_gift_lv"]');
+            const name = p.querySelector('[data-n="Text_gift_name_des"]');
+            const add = p.querySelector('[data-n="Button_gift_add"]');
+            if (slot.equipped) {
+                setBg(icon, talentSkillIconUrl(slot.talentCode, slot.grade));
+                setBg(bg, qualityFrame(talentQuality(slot.grade)));
+                if (lv) lv.textContent = String(slot.grade);
+                if (name) name.textContent = slot.name || '';
+            } else if (name) name.textContent = slot.unlocked ? 'Chưa lĩnh hội' : `${slot.requiredStars || 0}★ mở`;
+            if (add) add.onclick = null;
+            p.onclick = null;
+        });
+        ui.hide('Button_previewing');
+        ui.hide('Button_skillshop');
+        return;
+    }
+    if (tab === 'star') {
+        const aw = runtime.awakening;
+        if (aw) {
+            starPanels(ui, 'Panel_star_now', 'Panel_star_now_high', aw.currentStars ?? hero.initialStar ?? 1);
+            starPanels(ui, 'Panel_star_next', 'Panel_star_next_high', aw.nextStars ?? aw.currentStars ?? hero.initialStar ?? 1);
+            ui.text('Text_level_des', 'Cấp tối đa:');
+            ui.text('Text_level_now', String(aw.currentMaxLevel ?? instance.level ?? 0));
+            ui.text('Text_level_next', String(aw.nextMaxLevel ?? aw.currentMaxLevel ?? 0));
+            ui.text('Text_skill_des', 'Cấp kỹ năng:');
+            ui.text('Text_skilllv_now', String(aw.currentSkillLevel ?? 0));
+            ui.text('Text_skilllv_next', String(aw.nextSkillLevel ?? aw.currentSkillLevel ?? 0));
+        } else showOriginalTabMessage(ui, 'Backend chưa trả dữ liệu thức tỉnh cho bản thể này.');
+        ui.hide('Button_star_lv_up');
+        ui.hide('Panel_star_money');
+        return;
+    }
+    if (tab === 'treasure') {
+        const relics = (state.data?.relics || []).filter(x => Number(x.equippedHeroId) === instanceId);
+        RELIC_SLOTS.forEach((slot, i) => {
+            const panel = ui.el(`Panel_treasure_${i + 1}`);
+            if (!panel) return;
+            const holder = panel.querySelector('[data-n="Panel_item"]');
+            const relic = relics.find(x => x.slotType === slot);
+            if (holder) {
+                holder.innerHTML = '';
+                if (relic) mountItem(holder, relicCell(relic));
+            }
+            panel.onclick = null;
+        });
+        ui.hide('Button_tre_list');
+        ui.hide('Button_tre_get');
+        return;
+    }
+    if (tab === 'next') showOriginalTabMessage(ui, 'Chức năng giải phóng gốc chưa có dữ liệu backend.');
+}
+
+async function renderOriginalDetail() {
+    const current = originalDetail;
+    if (!current || current.closed) return;
+    const { ui, hero, tab } = current;
+    setOriginalTab(ui, tab);
+    if (tab === 'culture') {
+        renderOriginalCulture(ui, hero, current.progression);
+        return;
+    }
+    if (!hero.owned || !hero.instances?.length) {
+        showOriginalTabMessage(ui, 'Tướng chưa được sở hữu — dữ liệu phát triển sẽ mở khi có bản thể.');
+        return;
+    }
+    if (!current.progression && !current.progressionError && !current.loading) {
+        current.loading = true;
+        try { current.progression = await loadOriginalProgression(hero); }
+        catch (error) { current.progressionError = error; }
+        finally { current.loading = false; }
+    }
+    if (current.closed || originalDetail !== current) return;
+    if (current.progressionError) {
+        showOriginalTabMessage(ui, current.progressionError.message || 'Không tải được dữ liệu phát triển.');
+        return;
+    }
+    renderOriginalReadOnlyTab(ui, hero, current.progression, tab);
+}
+
+async function openOriginalHeroDetail(hero) {
+    if (originalDetail) originalDetail.close();
+    const ui = await openHvbvScreen('UIMyHero', {
+        touchClose: false,
+        onClose: () => { if (originalDetail) originalDetail.closed = true; originalDetail = null; }
+    });
+    let closed = false;
+    const close = () => {
+        if (closed) return;
+        closed = true;
+        if (originalDetail) originalDetail.closed = true;
+        ui.close();
+    };
+    originalDetail = { ui, hero, close, tab: 'culture', progression: null, progressionError: null, loading: false, closed: false };
+
+    setBg(ui.el('Image_draw'), hero.drawAvailable ? heroDrawUrl(hero) : '');
+    ui.text('Text_heroname', hero.name || hero.originalName || `Hero #${hero.id}`);
+    setBg(ui.el('Image_camp'), uiTex(RACE_ICONS[hero.race] || 'common_33.png'));
+    ui.hide('Panel_main_star_high');
+    setStars(ui, ui.el('Panel_main_star'), hero.initialStar || 1);
+
+    const skills = [...(hero.skills || []), ...(hero.extraSkills || [])].slice(0, 4);
+    for (let i = 1; i <= 4; i++) {
+        const box = ui.el(`Image_skill_bg_${i}`);
+        const skill = skills[i - 1];
+        if (!box || !skill) { if (box) box.classList.add('hvu-hide'); continue; }
+        box.classList.remove('hvu-hide');
+        const icon = box.querySelector('[data-n="Image_skill_icon"]');
+        if (icon) setBg(icon, skill.iconAvailable && skill.icon ? `${ICON}Skill/skill_${skill.icon}.png` : '');
+        box.title = `${skill.name || 'Kỹ năng'}${skill.description ? ' — ' + skill.description : ''}`;
+        box.onclick = (ev) => { ev.stopPropagation(); showToast(`${skill.name || 'Kỹ năng'}: ${skill.description || 'Chưa có mô tả'}`); };
+    }
 
     ui.all('Button_back').forEach(button => ui.click(button, close));
     const moveHero = (delta) => {
         const ordered = [...(originalHeroes || [])].sort((a, b) =>
             (Number(a.sequence || 0) - Number(b.sequence || 0)) || (Number(a.id) - Number(b.id)));
-        const current = ordered.findIndex(item => Number(item.id) === Number(hero.id));
-        if (current < 0 || !ordered.length) return;
-        const next = ordered[(current + delta + ordered.length) % ordered.length];
+        const currentIndex = ordered.findIndex(item => Number(item.id) === Number(hero.id));
+        if (currentIndex < 0 || !ordered.length) return;
         close();
-        openOriginalHeroDetail(next).catch(error =>
-            showToast(error.message || 'Không chuyển được tướng', true));
+        openOriginalHeroDetail(ordered[(currentIndex + delta + ordered.length) % ordered.length])
+            .catch(error => showToast(error.message || 'Không chuyển được tướng', true));
     };
     ui.all('Button_left').forEach(button => ui.click(button, () => moveHero(-1)));
     ui.all('Button_right').forEach(button => ui.click(button, () => moveHero(1)));
-    // Tạm khóa các thao tác thay đổi trang bị/tiến cấp chưa được nối với bản thể gốc,
-    // tránh gọi nhầm API của các prototype cũ.
-    ['Button_lv_up', 'Button_equip_up', 'Button_previewing', 'Button_skillshop',
-        'Button_star_lv_up', 'Button_tre_get', 'Button_tre_list'].forEach(name => ui.hide(name));
+    TABS.forEach(({ btn, key }) => ui.click(btn, () => {
+        if (!originalDetail || originalDetail.ui !== ui) return;
+        originalDetail.tab = key;
+        renderOriginalDetail().catch(error => showToast(error.message || 'Không mở được tab tướng', true));
+    }));
+    await renderOriginalDetail();
 }
 
 // ------------------------------------------------------------------ màn tướng (UIMyHero)
