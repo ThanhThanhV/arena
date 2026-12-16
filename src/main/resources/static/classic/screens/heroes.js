@@ -201,7 +201,8 @@ function renderBag() {
         list.appendChild(el);
     });
     list.scrollTop = keep;
-    const ownedCount = originalHeroes.filter(h => h.owned).length;\n    ui.text('Text_diamond_num', `${ownedCount}/${originalHeroes.length} sở hữu • ${heroes.length} hiển thị`);
+    const ownedCount = originalHeroes.filter(h => h.owned).length;
+    ui.text('Text_diamond_num', `${ownedCount}/${originalHeroes.length} sở hữu • ${heroes.length} hiển thị`);
 }
 
 function originalHeroCell(_ui, h) {
