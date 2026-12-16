@@ -45,7 +45,8 @@ public class OriginalHeroSourceCatalog {
                 JsonNode source = hero.path("source");
                 JsonNode skillGroups = hero.path("skills");
                 JsonNode normalAttack = hero.path("normalAttack");
-                if (id <= 0 || source.path("HeroGroup").asLong(-1) != id
+                if (id <= 0 || !source.path("s_Name").isTextual()
+                        || !source.path("u_SkillID").isArray()
                         || source.path("u_SkillID").size() != skillGroups.size()
                         || normalAttack.path("groupId").asLong(-1) != source.path("NormalAttID").asLong(0)
                         || !normalAttack.path("levels").isArray()
