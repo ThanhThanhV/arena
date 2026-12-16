@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -101,6 +102,21 @@ public class OriginalHeroSourceCatalog {
 
     public OriginalHeroBaseProfile getBaseProfile(long originalHeroId) {
         return OriginalHeroBaseProfile.from(getHero(originalHeroId));
+    }
+
+    /**
+     * Returns the complete canonical roster in the source table's stable order.
+     * Callers receive typed APK profiles, never the retired prototype templates.
+     */
+    public List<OriginalHeroBaseProfile> getAllBaseProfiles() {
+        return heroesById.values().stream()
+                .map(OriginalHeroBaseProfile::from)
+                .toList();
+    }
+
+    /** Returns canonical IDs in the same stable order as the original source table. */
+    public List<Long> getOriginalHeroIds() {
+        return List.copyOf(heroesById.keySet());
     }
 
     public OriginalHeroSkillLevel getSkillLevel(long originalHeroId, long groupId, int level) {
