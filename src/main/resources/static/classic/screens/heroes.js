@@ -237,6 +237,7 @@ function originalHeroCell(_ui, h) {
 
     el.appendChild(detailNode('span', 'hv-roster-stars', '★'.repeat(Math.max(1, Math.min(5, Number(h.initialStar) || 1)))));
     el.appendChild(detailNode('span', 'hv-roster-id', String(h.id)));
+    if (h.owned) el.appendChild(detailNode('span', 'hv-roster-owned', h.instances?.length > 1 ? `SỞ HỮU ×${h.instances.length}` : 'SỞ HỮU'));
     el.appendChild(detailNode('span', 'hv-roster-name', h.name || h.originalName || `Hero #${h.id}`));
     el.title = `${h.name} • ${h.raceName} • ${h.typeName} • ID ${h.id}`;
     return el;
