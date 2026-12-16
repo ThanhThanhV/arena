@@ -161,6 +161,38 @@ public class OriginalHeroProgressionCatalog {
                 + originalHeroId + " at star " + star);
     }
 
+    /** Exact TAB_HeroExp row: required hero EXP and gold item 8001 for one level step. */
+    public HeroLevelCost getHeroLevelCost(int currentLevel) {
+        for (JsonNode row : sharedTables.path("heroExpLevels")) {
+            JsonNode values = row.path("values");
+            if (!values.isArray() || values.size() < 3 || values.get(0).asInt(-1) != currentLevel) {
+                continue;
+            }
+            long heroExp = values.get(1).asLong(-1);
+            long gold = 0;
+            JsonNode consumes = values.get(2);
+            if (!consumes.isArray()) {
+                throw new IllegalStateException("Invalid TAB_HeroExp consume row at level " + currentLevel);
+            }
+            for (JsonNode consume : consumes) {
+                if (!consume.isArray() || consume.size() < 2) continue;
+                long itemId = consume.get(0).asLong();
+                long amount = consume.get(1).asLong();
+                if (itemId != 8001L) {
+                    throw new IllegalStateException("Unsupported original hero level-up cost item " + itemId);
+                }
+                gold = Math.addExact(gold, amount);
+            }
+            if (heroExp < 0 || gold < 0) {
+                throw new IllegalStateException("Invalid TAB_HeroExp cost at level " + currentLevel);
+            }
+            return new HeroLevelCost(heroExp, gold);
+        }
+        throw new IllegalArgumentException("No original hero EXP cost for level " + currentLevel);
+    }
+
+    public record HeroLevelCost(long heroExp, long gold) { }
+
     public String getAttributeName(int attributeId) {
         for (JsonNode definition : sharedTables.path("attributeDefinitions")) {
             if (definition.path("id").asInt(-1) == attributeId) {
