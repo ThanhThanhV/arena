@@ -9,6 +9,7 @@ import com.academy.arena.domain.catalog.OriginalHeroStarProgression;
 import com.academy.arena.domain.entity.OriginalHeroInstance;
 import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.repository.OriginalHeroInstanceRepository;
+import com.academy.arena.repository.PlayerProfileRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,6 +22,7 @@ import java.util.Map;
 public class OriginalHeroInstanceProgressionService {
 
     private final PlayerBootstrapService bootstrapService;
+    private final PlayerProfileRepository playerRepository;
     private final OriginalHeroInstanceRepository heroRepository;
     private final OriginalHeroProgressionCatalog progressionCatalog;
     private final OriginalHeroCatalog heroCatalog;
@@ -28,15 +30,64 @@ public class OriginalHeroInstanceProgressionService {
 
     public OriginalHeroInstanceProgressionService(
             PlayerBootstrapService bootstrapService,
+            PlayerProfileRepository playerRepository,
             OriginalHeroInstanceRepository heroRepository,
             OriginalHeroProgressionCatalog progressionCatalog,
             OriginalHeroCatalog heroCatalog,
             OriginalHeroSourceCatalog sourceCatalog) {
         this.bootstrapService = bootstrapService;
+        this.playerRepository = playerRepository;
         this.heroRepository = heroRepository;
         this.progressionCatalog = progressionCatalog;
         this.heroCatalog = heroCatalog;
         this.sourceCatalog = sourceCatalog;
+    }
+
+    /** Level up a canonical owned instance using the exact TAB_HeroExp costs. */
+    @Transactional
+    public InstanceProgressionDto levelUp(long heroInstanceId, int requestedTimes) {
+        int times = Math.max(1, Math.min(20, requestedTimes));
+        PlayerProfile player = playerRepository.findByIdForUpdate(
+                        bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        OriginalHeroInstance instance = heroRepository.findByIdAndPlayerId(heroInstanceId, player.getId())
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Không tìm thấy tướng gốc #" + heroInstanceId + " trong tài khoản."));
+
+        JsonNode progression = progressionCatalog.getHero(instance.getOriginalHeroId());
+        JsonNode canonicalHero = heroCatalog.getHero(instance.getOriginalHeroId());
+        if (instance.getLevel() <= 0) instance.setLevel(1);
+        if (instance.getBreakthrough() < 0) instance.setBreakthrough(0);
+        if (instance.getStars() <= 0) instance.setStars(canonicalHero.path("initialStar").asInt(1));
+
+        OriginalHeroBreakthrough currentBreakthrough = progressionCatalog.getBreakthrough(
+                instance.getOriginalHeroId(), instance.getBreakthrough());
+        int maxLevel = currentBreakthrough.maxLevel();
+        if (maxLevel <= 0 || maxLevel >= 999) {
+            maxLevel = progression.path("breakthroughs").get(progression.path("breakthroughs").size() - 1)
+                    .path("values").get(2).asInt(maxLevel);
+        }
+        int upgraded = 0;
+        for (int i = 0; i < times && instance.getLevel() < maxLevel; i++) {
+            OriginalHeroProgressionCatalog.HeroLevelCost cost =
+                    progressionCatalog.getHeroLevelCost(instance.getLevel());
+            if (player.getGold() < cost.gold() || player.getHeroExp() < cost.heroExp()) {
+                if (upgraded == 0) {
+                    throw new IllegalStateException("Không đủ Vàng hoặc EXP Tướng để tăng cấp.");
+                }
+                break;
+            }
+            player.setGold(player.getGold() - cost.gold());
+            player.setHeroExp(player.getHeroExp() - cost.heroExp());
+            instance.setLevel(instance.getLevel() + 1);
+            upgraded++;
+        }
+        if (upgraded == 0) {
+            throw new IllegalStateException("Tướng đã đạt cấp tối đa của bậc hiện tại (" + maxLevel + ").");
+        }
+        playerRepository.save(player);
+        heroRepository.save(instance);
+        return getProgression(heroInstanceId);
     }
 
     @Transactional
