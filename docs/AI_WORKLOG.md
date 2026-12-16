@@ -182,3 +182,17 @@ Branch: `v2-classic`
 - The comparison exposed eight incorrect `typeInfo` descriptions in the display catalog (IDs 11512, 11513, 22404, 22407, 22513, 23508, 52501 and 52510). Corrected them to the exact `s_HeroTypeInfo` values from the APK extraction instead of preserving hand-edited descriptions.
 - The display `name` remains the Vietnamese localized name; `originalName` is the source APK name. They are intentionally different fields, not a mapping error.
 - CI for the source cross-check and correction commits is being verified; do not call the roster fully playable yet. Acquisition, progression, formation and combat still need canonical identity cutover.
+
+
+## 2026-12-16 — First playable original-hero campaign bridge
+
+Branch: `v2-classic`
+
+- `CombatTeamBuilderService.buildActiveFormationTeam` now detects canonical `original_hero_instance_id` slots and builds player combat units from owned `OriginalHeroInstance` records plus the original APK combat profile. It rejects mixed prototype/canonical formation references and rejects the two non-playable NPC/placeholder entries.
+- The temporary combat shell carries only the original hero identity/name, source normal-attack name, original Spine model key and source `u_InitialAttribute` core stats. It does not load a prototype `HeroTemplate` from `GameCatalog`, nor copy any prototype active/passive skill.
+- Until the 44 APK script operators are decoded, canonical units use basic attacks only. Their active/ultimate skill slots are deliberately unreachable (first cast round = `Integer.MAX_VALUE`), not substituted with prototype skills. Prototype faction aura/counters and Duel Disk are disabled for this canonical bridge.
+- The source initial attribute IDs 2/3/4/5 and 105/106 are read as the source-provided base HP/ATK/DEF/SPD/accuracy/critical-damage values. This MVP does **not** yet apply level-growth, star/breakthrough multipliers, original faction counters, equipment or original passive effects; those formulas must be decoded before being called source-accurate.
+- The original formation screen now reads owned canonical instances and saves `originalHeroInstanceId` through `/api/original-heroes/formation`; the idle battle preview roster and battle replay now render the exact `sanim_<modelId>` carried in the battle snapshot.
+- The summon screen now exposes only the source-verified fixed tutorial first summon (hero 12516 / Angewomon) when the account owns no original hero. Random summon buttons remain disabled until pool/drop/protection behavior is implemented from APK evidence.
+- Campaign battle and idle preview share `buildActiveFormationTeam`, so once the first tutorial hero is claimed and assigned in Bày Trận, both use the canonical hero instance. The old prototype roster remains isolated and is not granted to the player as a substitute.
+- CI passed for the backend combat bridge commit `368fd618`; frontend/formation/tutorial wiring commits are being checked separately. This is a first playable combat slice, not completion of the original combat system.
