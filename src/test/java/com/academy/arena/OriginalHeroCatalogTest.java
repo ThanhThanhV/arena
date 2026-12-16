@@ -63,6 +63,8 @@ class OriginalHeroCatalogTest {
         var boss = catalog.getHero(52512L);
         assertEquals("Huyết thống Long tộc", boss.path("skills").get(0).path("name").asText());
         assertEquals("Trăm Nghìn Vụ Nổ", boss.path("skills").get(1).path("name").asText());
+        assertTrue(boss.path("skills").get(0).path("iconAvailable").asBoolean());
+        assertTrue(boss.path("skills").get(1).path("iconAvailable").asBoolean());
     }
 
     @Test
