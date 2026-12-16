@@ -23,6 +23,12 @@ public class HeroInstance {
     @Column(nullable = false)
     private Long playerId;
 
+    /** Canonical APK identity. Nullable only during the staged migration away from prototype saves. */
+    @Column(name = "original_hero_id")
+    private Long originalHeroId;
+
+    /** @deprecated Prototype identity; retained temporarily so existing services remain deployable during cutover. */
+    @Deprecated
     @Column(nullable = false, length = 50)
     private String templateCode;
 
@@ -69,10 +75,22 @@ public class HeroInstance {
         this.playerId = playerId;
     }
 
+    public Long getOriginalHeroId() {
+        return originalHeroId;
+    }
+
+    public void setOriginalHeroId(Long originalHeroId) {
+        this.originalHeroId = originalHeroId;
+    }
+
+    /** @deprecated Prototype identity; remove after all consumers use originalHeroId. */
+    @Deprecated
     public String getTemplateCode() {
         return templateCode;
     }
 
+    /** @deprecated Prototype identity; remove after all consumers use originalHeroId. */
+    @Deprecated
     public void setTemplateCode(String templateCode) {
         this.templateCode = templateCode;
     }
