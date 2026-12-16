@@ -93,6 +93,14 @@ The project currently uses `spring.jpa.hibernate.ddl-auto=update` and has no Fly
 
 The canonical 97-hero collection now has a player-facing API and the classic hero bag consumes it; ownership is counted only from original-ID instances. Existing accounts still own zero canonical heroes until acquisition/bootstrap is migrated. The UI change is deliberately limited to roster identity and ownership visibility; progression/detail/formation/battle actions still use the legacy HeroService and must not be treated as migrated. The next large slice is to migrate `HeroService` progression and DTO identity rules, then acquisition and combat. Do not present the old prototype heroes as canonical owners. Before altering/removing the legacy non-null `templateCode` column or resetting data, map all hero-owned dependent rows and the current dev database reset boundary. Do not start summon or combat cutover while those identity paths still resolve through `GameCatalog`.
 
+
+### 6. Current implementation progress — source-backed progression UI
+
+- Added a classic client API call to `GET /api/original-hero-progression/heroes/{originalHeroId}`.
+- The original hero detail overlay now loads the matching APK progression record and displays the original star-model max levels, base attribute values and breakthrough max levels/multipliers. The UI reads only the original progression catalog; it does not call legacy `HeroService` or infer progression from prototype stars/tiers.
+- Source check of `TAB_RookieGuide_1.lua`: tutorial highlight IDs `11052`, `22011`, `11014` and `33009` are not members of the canonical 97-hero catalog. They are guide UI references, not evidence of starter grants. `TAB_FirstFightHero_1.lua` contains scripted battle ConfigIds, not player acquisition records. Therefore neither table is used to invent a starter squad.
+- Starter acquisition remains blocked on locating a genuine original grant/reward source table or a verified account bootstrap sequence. Do not substitute the four prototype heroes or promote tutorial highlight IDs into the 97-hero roster.
+
 ## Guardrails
 
 - Work only on `v2-classic`; never commit this work to `master`.
