@@ -5,6 +5,7 @@ import com.academy.arena.domain.entity.OriginalHeroInstance;
 import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.repository.OriginalHeroInstanceRepository;
 import com.academy.arena.service.OriginalHeroCollectionService;
+import com.academy.arena.service.OriginalHeroAcquisitionService;
 import com.academy.arena.service.PlayerBootstrapService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
@@ -23,6 +24,7 @@ class OriginalHeroCollectionServiceTest {
         var catalog = new OriginalHeroCatalog(mapper, new DefaultResourceLoader());
         var bootstrap = mock(PlayerBootstrapService.class);
         var repository = mock(OriginalHeroInstanceRepository.class);
+        var acquisition = mock(OriginalHeroAcquisitionService.class);
 
         var player = new PlayerProfile();
         player.setId(77L);
@@ -38,7 +40,7 @@ class OriginalHeroCollectionServiceTest {
         tohka.setShards(0);
         when(repository.findByPlayerIdOrderByIdAsc(77L)).thenReturn(List.of(tohka));
 
-        var service = new OriginalHeroCollectionService(catalog, bootstrap, repository);
+        var service = new OriginalHeroCollectionService(catalog, bootstrap, repository, acquisition);
         var collection = service.getCollection();
 
         assertEquals(3, collection.schemaVersion());
@@ -49,6 +51,7 @@ class OriginalHeroCollectionServiceTest {
                 .findFirst().orElseThrow();
         assertTrue(entry.owned());
         assertEquals(901L, entry.instances().getFirst().instanceId());
+        verify(acquisition, never()).grantTutorialFirstSummon();
 
         String json = mapper.writeValueAsString(collection);
         assertFalse(json.contains("LEGACY_"));
