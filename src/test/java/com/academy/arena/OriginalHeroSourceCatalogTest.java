@@ -105,10 +105,15 @@ class OriginalHeroSourceCatalogTest {
         var levelEight = catalog.getSkillLevel(41514L, 415143L, 8);
 
         assertEquals("Halvanhelev", levelOne.name());
+        assertEquals(java.util.List.of(76), levelOne.scriptOperatorIds());
         assertEquals(1, levelOne.hurtType());
         assertTrue(levelOne.description().contains("161%"));
         assertTrue(levelEight.description().contains("263%"));
         assertEquals(3, levelOne.cooldown());
+        assertEquals(java.util.List.of(76), levelEight.scriptOperatorIds());
+        assertEquals(java.util.List.of(37, 19), catalog.getSkillLevel(41514L, 415141L, 1).scriptOperatorIds());
+        assertEquals(java.util.List.of(32, 37), catalog.getSkillLevel(41514L, 415142L, 1).scriptOperatorIds());
+        assertEquals(java.util.List.of(2), catalog.getSkillLevel(41514L, 415140L, 1).scriptOperatorIds());
         assertThrows(IllegalArgumentException.class,
                 () -> catalog.getSkillLevel(41514L, 415143L, 9));
     }
