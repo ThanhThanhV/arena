@@ -161,6 +161,15 @@ public class OriginalHeroProgressionCatalog {
                 + originalHeroId + " at star " + star);
     }
 
+    public String getAttributeName(int attributeId) {
+        for (JsonNode definition : sharedTables.path("attributeDefinitions")) {
+            if (definition.path("id").asInt(-1) == attributeId) {
+                return definition.path("values").path(0).asText("");
+            }
+        }
+        return "";
+    }
+
     public JsonNode getSharedTables() {
         return sharedTables.deepCopy();
     }
