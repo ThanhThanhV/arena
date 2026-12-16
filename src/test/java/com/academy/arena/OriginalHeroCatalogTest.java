@@ -49,6 +49,23 @@ class OriginalHeroCatalogTest {
     }
 
     @Test
+    void everyOriginalHeroHasResolvedSourceSkillNamesAndDescriptions() {
+        for (var hero : catalog.getAllHeroes()) {
+            assertTrue(hero.path("skills").isArray());
+            for (var skill : hero.path("skills")) {
+                assertTrue(skill.path("id").asLong() > 0, "missing skill reference for hero " + hero.path("id"));
+                assertFalse(skill.path("name").asText().isBlank(), "missing skill name for hero " + hero.path("id"));
+                assertFalse(skill.path("description").asText().isBlank(),
+                        "missing skill description for hero " + hero.path("id"));
+            }
+        }
+
+        var boss = catalog.getHero(52512L);
+        assertEquals("Huyết thống Long tộc", boss.path("skills").get(0).path("name").asText());
+        assertEquals("Trăm Nghìn Vụ Nổ", boss.path("skills").get(1).path("name").asText());
+    }
+
+    @Test
     void originalHeroApiExposesOnlyTheCanonicalNinetySevenEntryRoster() {
         var roster = api().getRoster(null, null, null, null);
 
