@@ -3,6 +3,7 @@ package com.academy.arena.service;
 import com.academy.arena.domain.catalog.OriginalHeroBreakthrough;
 import com.academy.arena.domain.catalog.OriginalHeroCatalog;
 import com.academy.arena.domain.catalog.OriginalHeroProgressionCatalog;
+import com.academy.arena.domain.catalog.OriginalHeroSourceCatalog;
 import com.academy.arena.domain.catalog.OriginalHeroStarModel;
 import com.academy.arena.domain.catalog.OriginalHeroStarProgression;
 import com.academy.arena.domain.entity.OriginalHeroInstance;
@@ -23,16 +24,19 @@ public class OriginalHeroInstanceProgressionService {
     private final OriginalHeroInstanceRepository heroRepository;
     private final OriginalHeroProgressionCatalog progressionCatalog;
     private final OriginalHeroCatalog heroCatalog;
+    private final OriginalHeroSourceCatalog sourceCatalog;
 
     public OriginalHeroInstanceProgressionService(
             PlayerBootstrapService bootstrapService,
             OriginalHeroInstanceRepository heroRepository,
             OriginalHeroProgressionCatalog progressionCatalog,
-            OriginalHeroCatalog heroCatalog) {
+            OriginalHeroCatalog heroCatalog,
+            OriginalHeroSourceCatalog sourceCatalog) {
         this.bootstrapService = bootstrapService;
         this.heroRepository = heroRepository;
         this.progressionCatalog = progressionCatalog;
         this.heroCatalog = heroCatalog;
+        this.sourceCatalog = sourceCatalog;
     }
 
     @Transactional
@@ -66,11 +70,34 @@ public class OriginalHeroInstanceProgressionService {
             if (!name.isBlank()) attributes.put(name, attribute.getValue());
         }
 
+        Map<Long, Integer> skillLevels = resolveSkillLevels(originalHeroId, starProgression);
         return new InstanceProgressionDto(
                 instance.getId(), originalHeroId, level, breakthroughLevel, stars, instance.getShards(),
-                Map.copyOf(attributes), starModel, starProgression, breakthrough,
+                Map.copyOf(attributes), Map.copyOf(skillLevels), starModel, starProgression, breakthrough,
                 source.path("starProgression").size(), source.path("breakthroughs").size()
         );
+    }
+
+    /**
+     * TAB_ElevateStar.unlock stores [1-based skill slot, unlocked skill level] pairs.
+     * Resolve slots through canonical TAB_Skill GroupIDs, never the prototype skill enum.
+     */
+    private Map<Long, Integer> resolveSkillLevels(
+            long originalHeroId, OriginalHeroStarProgression starProgression) {
+        var skillGroups = sourceCatalog.getBaseProfile(originalHeroId).skillGroupIds();
+        Map<Long, Integer> levels = new LinkedHashMap<>();
+        JsonNode unlocks = starProgression.unlock();
+        if (!unlocks.isArray()) return levels;
+
+        for (JsonNode unlock : unlocks) {
+            if (!unlock.isArray() || unlock.size() < 2) continue;
+            int slot = unlock.get(0).asInt(0) - 1;
+            int skillLevel = unlock.get(1).asInt(0);
+            if (slot >= 0 && slot < skillGroups.size() && skillLevel > 0) {
+                levels.put(skillGroups.get(slot), skillLevel);
+            }
+        }
+        return levels;
     }
 
     public record InstanceProgressionDto(
@@ -81,6 +108,7 @@ public class OriginalHeroInstanceProgressionService {
             int currentStars,
             int shards,
             Map<String, Long> attributes,
+            Map<Long, Integer> skillLevels,
             OriginalHeroStarModel starModel,
             OriginalHeroStarProgression currentStarProgression,
             OriginalHeroBreakthrough currentBreakthroughData,
