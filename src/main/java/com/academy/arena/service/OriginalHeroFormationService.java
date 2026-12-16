@@ -41,7 +41,15 @@ public class OriginalHeroFormationService {
     @Transactional
     public FormationDto getFormation() {
         PlayerProfile player = bootstrapService.getOrCreateDefaultPlayer();
-        return toDto(player, slotRepository.findByPlayerIdOrderBySlotIndexAsc(player.getId()));
+        List<FormationSlot> slots = slotRepository.findByPlayerIdOrderBySlotIndexAsc(player.getId());
+        boolean hasOriginalHero = slots.stream().anyMatch(slot -> slot.getOriginalHeroInstanceId() != null);
+        if (hasOriginalHero && (player.getFormationPattern() == null
+                || !player.getFormationPattern().isOriginalApkArrangement())) {
+            // Chuyển đội hình tướng gốc đã lưu từ layout prototype cũ sang trận pháp APK #1.
+            player.setFormationPattern(FormationPattern.APK_RING_WIND);
+            playerRepository.save(player);
+        }
+        return toDto(player, slots);
     }
 
     @Transactional
