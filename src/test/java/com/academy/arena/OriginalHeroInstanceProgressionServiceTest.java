@@ -49,6 +49,7 @@ class OriginalHeroInstanceProgressionServiceTest {
         var result = service.getProgression(901L);
 
         assertEquals(1, result.currentLevel());
+        assertEquals(30, result.maxLevel());
         assertEquals(0, result.currentBreakthrough());
         assertEquals(5, result.currentStars());
         assertEquals(0, result.shards());
