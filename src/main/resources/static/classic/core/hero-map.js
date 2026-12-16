@@ -35,6 +35,16 @@ export function visualHeroMapping(templateCode) {
     return BY_TEMPLATE[templateCode] || null;
 }
 
+/**
+ * Tên hiển thị tương thích cho các popup legacy còn nhận templateCode.
+ * Ưu tiên tên visual đã khai báo; nếu template chưa có mapping thì dùng tên BE.
+ * Không dùng hàm này làm định danh hay tên chính thức của roster 97 tướng gốc.
+ */
+export function originalName(templateCode, _role, fallbackName) {
+    const mapping = visualHeroMapping(templateCode);
+    return mapping?.sourceName || fallbackName || templateCode || 'Unknown Hero';
+}
+
 /** Mã Spine (không đuôi .json) dùng để render một template BE. */
 export function modelFor(templateCode, role) {
     const mapping = visualHeroMapping(templateCode);
