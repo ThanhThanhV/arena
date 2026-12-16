@@ -18,6 +18,7 @@ import com.academy.arena.repository.HeroInstanceRepository;
 import com.academy.arena.repository.HeroShardStashRepository;
 import com.academy.arena.repository.InventoryItemRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
+import com.academy.arena.repository.OriginalHeroInstanceRepository;
 import com.academy.arena.repository.PveProgressRepository;
 import com.academy.arena.repository.QuestProgressRepository;
 import com.academy.arena.repository.RelicRepository;
@@ -49,6 +50,7 @@ public class GuestCleanupService {
     private final PlayerProfileRepository playerRepo;
     private final UserAccountRepository userAccountRepo;
     private final HeroInstanceRepository heroRepo;
+    private final OriginalHeroInstanceRepository originalHeroRepo;
     private final HeroShardStashRepository heroShardStashRepo;
     private final TalentItemRepository talentItemRepo;
     private final SigilRepository sigilRepo;
@@ -74,6 +76,7 @@ public class GuestCleanupService {
     public GuestCleanupService(PlayerProfileRepository playerRepo,
                                UserAccountRepository userAccountRepo,
                                HeroInstanceRepository heroRepo,
+                               OriginalHeroInstanceRepository originalHeroRepo,
                                HeroShardStashRepository heroShardStashRepo,
                                TalentItemRepository talentItemRepo,
                                SigilRepository sigilRepo,
@@ -98,6 +101,7 @@ public class GuestCleanupService {
         this.playerRepo = playerRepo;
         this.userAccountRepo = userAccountRepo;
         this.heroRepo = heroRepo;
+        this.originalHeroRepo = originalHeroRepo;
         this.heroShardStashRepo = heroShardStashRepo;
         this.talentItemRepo = talentItemRepo;
         this.sigilRepo = sigilRepo;
@@ -191,6 +195,7 @@ public class GuestCleanupService {
         duelDiskProfileRepo.deleteByPlayerId(playerId);
         artifactRepo.deleteByPlayerId(playerId);
         heroRepo.deleteByPlayerId(playerId);
+        originalHeroRepo.deleteByPlayerId(playerId);
         heroShardStashRepo.deleteByPlayerId(playerId);
         inventoryRepo.deleteByPlayerId(playerId);
         pveRepo.deleteByPlayerId(playerId);
