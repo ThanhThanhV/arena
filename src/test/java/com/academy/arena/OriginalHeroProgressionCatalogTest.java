@@ -156,6 +156,7 @@ class OriginalHeroProgressionCatalogTest {
                 int level = unlock.get(1).asInt();
                 if (slot >= 0 && slot < groups.size() && level > 0) {
                     assertTrue(groups.get(slot) > 0, "invalid skill group for hero " + id);
+                    assertEquals(1, level, "initial star should unlock skill level 1 for hero " + id);
                     resolved++;
                 }
             }
