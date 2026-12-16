@@ -138,6 +138,32 @@ class OriginalHeroProgressionCatalogTest {
     }
 
     @Test
+    void everyInitialStarUnlockMapsToARealCanonicalSkillGroupForAllHeroes() {
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        var loader = new DefaultResourceLoader();
+        var roster = new com.academy.arena.domain.catalog.OriginalHeroCatalog(mapper, loader);
+        var source = new com.academy.arena.domain.catalog.OriginalHeroSourceCatalog(mapper, loader);
+
+        for (JsonNode hero : roster.getAllHeroes()) {
+            long id = hero.path("id").asLong();
+            int initialStar = hero.path("initialStar").asInt();
+            var progression = catalog.getStarProgression(id, initialStar);
+            var groups = source.getBaseProfile(id).skillGroupIds();
+            int resolved = 0;
+
+            for (JsonNode unlock : progression.unlock()) {
+                int slot = unlock.get(0).asInt() - 1;
+                int level = unlock.get(1).asInt();
+                if (slot >= 0 && slot < groups.size() && level > 0) {
+                    assertTrue(groups.get(slot) > 0, "invalid skill group for hero " + id);
+                    resolved++;
+                }
+            }
+            assertTrue(resolved > 0, "no initial skill unlocks for hero " + id);
+        }
+    }
+
+    @Test
     void followsOriginalStarAndBreakIdsForGroupedHeroAliases() {
         JsonNode alias = catalog.getHero(12408L);
         assertEquals(14406, alias.path("starId").asInt());
