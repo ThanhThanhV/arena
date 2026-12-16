@@ -2,6 +2,7 @@ package com.academy.arena;
 
 import com.academy.arena.domain.catalog.OriginalHeroAcquisitionCatalog;
 import com.academy.arena.domain.catalog.OriginalHeroCatalog;
+import com.academy.arena.domain.catalog.OriginalHeroSummonCatalog;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.DefaultResourceLoader;
@@ -18,8 +19,10 @@ class OriginalHeroAcquisitionCatalogTest {
     void resolvesFixedFirstTutorialSummonFromOriginalApkGuideTask() {
         var mapper = new ObjectMapper();
         var heroCatalog = new OriginalHeroCatalog(mapper, new DefaultResourceLoader());
+        var loader = new DefaultResourceLoader();
+        var summonCatalog = new OriginalHeroSummonCatalog(mapper, loader, heroCatalog);
         var acquisitionCatalog = new OriginalHeroAcquisitionCatalog(
-                mapper, new DefaultResourceLoader(), heroCatalog
+                mapper, loader, heroCatalog, summonCatalog
         );
 
         var firstSummon = acquisitionCatalog.getTutorialFirstSummon();
