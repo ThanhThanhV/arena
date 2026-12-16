@@ -50,6 +50,10 @@ public class OriginalHeroInstance {
     @Column(name = "liberation_fire_mask", nullable = false, columnDefinition = "int default 0")
     private int liberationFireMask;
 
+    /** MSG_HERO_LOCK (UIMyHero.Button_lock): tướng khóa không được chọn làm phôi Thức Tỉnh. */
+    @Column(name = "hero_locked", nullable = false, columnDefinition = "bit default 0")
+    private boolean locked;
+
     public OriginalHeroInstance() {
     }
 
@@ -71,4 +75,6 @@ public class OriginalHeroInstance {
     public void setSelectedModelId(String selectedModelId) { this.selectedModelId = selectedModelId; }
     public int getLiberationFireMask() { return liberationFireMask; }
     public void setLiberationFireMask(int liberationFireMask) { this.liberationFireMask = liberationFireMask; }
+    public boolean isLocked() { return locked; }
+    public void setLocked(boolean locked) { this.locked = locked; }
 }

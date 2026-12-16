@@ -32,7 +32,21 @@ public class OriginalHeroAwakeningApiController {
 
     @PostMapping("/{instanceId}/awaken")
     public AwakenResultDto awaken(@PathVariable long instanceId, @RequestBody(required = false) AwakenRequestDto body) {
-        return service.awaken(instanceId, body == null ? null : body.fodderInstanceIds());
+        return service.awaken(instanceId,
+                body == null ? null : body.fodderInstanceIds(),
+                body == null ? null : body.fodderItemIds());
+    }
+
+    @GetMapping("/{instanceId}/lock")
+    public com.academy.arena.dto.OriginalHeroAwakeningDtos.HeroLockDto lock(@PathVariable long instanceId) {
+        return service.getLocked(instanceId);
+    }
+
+    @PostMapping("/{instanceId}/lock")
+    public com.academy.arena.dto.OriginalHeroAwakeningDtos.HeroLockDto setLock(@PathVariable long instanceId,
+            @RequestBody(required = false) java.util.Map<String, Object> body) {
+        boolean locked = body != null && Boolean.TRUE.equals(body.get("locked"));
+        return service.setLocked(instanceId, locked);
     }
 
     @PostMapping("/{instanceId}/reset")

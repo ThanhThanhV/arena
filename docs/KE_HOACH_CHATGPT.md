@@ -1,0 +1,570 @@
+# Kế hoạch fix bug & triển khai phần còn thiếu — giao ChatGPT (`v2-classic`)
+
+> Danh sách đầy đủ chức năng gốc ↔ trạng thái hiện tại: **`docs/TONG_HOP_CHUC_NANG_HVBV.md`**.
+> Lập ngày 2026-12-17 (Claude), dựa trên rà soát code hiện tại trên working tree, `docs/BE_ORIGINAL_AUDIT.md`, `docs/BUG_AUDIT_CLASSIC.md`, `docs/CLASSIC_ROADMAP.md`, `docs/AI_WORKLOG.md` và client gốc (Lua) của Học Viện Bá Vương.
+> **Bộ skill cho ChatGPT:** `docs/chatgpt-skills/` (đọc `00-HUONG-DAN-SU-DUNG.md`).
+> Cách dùng: mỗi lần giao 1 task (ví dụ `A1`), dán **Phần 0 (Quy tắc chung)** + nguyên mục task đó cho ChatGPT. Làm xong task nào thì đánh dấu `[x]` ở bảng Phần 1 và ghi 1 dòng vào `docs/AI_WORKLOG.md`.
+
+---
+
+## Phần 0 — Quy tắc chung (dán kèm mọi task)
+
+**Dự án:** "Học Viện Chiến Đấu (Academy Arena)", tái hiện game gốc "Học Viện Bá Vương" (HVBV).
+- Stack: Java 21, Spring Boot 3.4, JPA (`ddl-auto=update`), MySQL local / H2 khi test.
+- FE: JS thuần ES module, không bundler, tại `src/main/resources/static/classic/`.
+- Repo `C:\Users\ADMIN\IdeaProjects\academy-arena`, nhánh **`v2-classic`**.
+
+**Nguồn gốc để tham chiếu (bắt buộc đọc trước khi code):**
+- APK đã giải nén: `C:\Users\ADMIN\Downloads\game\assets`.
+  - Client Lua: `src/app/<module>/UI*.lua`.
+  - Cache/logic dùng chung: `src/app/cache/*.lua`, ví dụ `LocalData.lua`, `HeroCache.lua`, `ItemCache.lua`.
+  - Bảng dữ liệu: `src/data/TAB_*.lua`. Cột nằm ở dòng `TAB_X[-1]`.
+  - Giao thức: `src/app/.../*_pb.lua` cho biết tên REQ/ACK.
+- Layout CSB gốc (`*.csb`) xuất bằng `art-src/tools/csb_export.py`, ra JSON trong `static/assets/hvbv-pack/ui/layouts/`.
+- Bảng `TAB_*` → JSON:
+  - Đọc bằng `art-src/tools/lua2py.py`, xuất bằng `art-src/tools/hvbv_original_tables.py`.
+  - Đầu ra trong `static/classic/data/original-*.json`, đọc qua các `Original*Catalog`.
+
+**Khi BE chưa có logic cho chức năng → làm theo Phần 5 (quy trình suy ra logic gốc & khung code).**
+
+**Nguyên tắc nghiệp vụ:**
+1. **Logic & số liệu lấy 100% từ game gốc** (`TAB_*` + logic client Lua).
+   - Phần server gốc không có trong APK (công thức, chu kỳ, giới hạn…) phải ghi rõ là **"QUY ƯỚC"** trong `docs/BE_ORIGINAL_AUDIT.md`. Không được bịa rồi gọi là dữ liệu gốc.
+   - VIP mặc định = 0 cho mọi người chơi.
+2. **ID vật phẩm gốc** dùng chung qua `OriginalRewardService`:
+   - Map sang cột hồ sơ người chơi: 8001 Vàng→`gold`, 8002 KC→`gems`, 8005 EXP tướng→`heroExp`, 8006 Điểm triệu hồi→`summonPoints`, 1001 Đá Tiến Bậc→`breakthroughStones`, 1002/1003 Vé triệu hồi.
+   - Các ID còn lại nằm trong bảng `original_item_stacks` (túi gốc).
+   - Trao quà luôn qua `OriginalRewardService.grant(...)`, trừ vật phẩm qua `addStack(..., -n)`.
+3. UI dùng **layout CSB gốc** (`openHvbvScreen('UIxxx')` / `mountHvbvScreen` trong `engine/csb-ui.js`), **không tự dựng HTML** nếu bản gốc có CSB.
+   - Text hiển thị bằng tiếng Việt, xưng "bạn". Không để sót chữ Trung.
+
+**Nguyên tắc kỹ thuật:**
+- **Không xóa/đổi tên cột hoặc bảng** (ddl-auto=update). Muốn thêm thì thêm entity/cột mới.
+- Working tree đang có **nhiều thay đổi chưa commit của agent khác** (Claude, Gemini).
+  - Không `git checkout`/`reset`/`stash`.
+  - Không ghi đè file người khác vừa sửa: sửa tại chỗ, tối thiểu.
+- **Git (ChatGPT web có kết nối GitHub):** mỗi task 1 branch `gpt/<mã-task>-<tên-ngắn>` từ `v2-classic` mới nhất, commit `[gpt] <mã-task>: ...`, mở PR vào `v2-classic`. Không push thẳng `v2-classic`, không bao giờ đụng `master`, không force-push. Chi tiết: `docs/chatgpt-skills/07-skill-kiem-tra-ban-giao.md`.
+- **APK gốc trong repo:** `src/main/java/com/academy/arena/game/assets/src/` (client `app/`, bảng `data/`, giao thức `*_pb.lua`, báo cáo trận `report_*`). Chỉ đọc, không sửa.
+- **Không commit tài sản APK gốc** (ảnh, csb, spine, `src/main/java/com/academy/arena/game/`) — đây là tài sản bản quyền, chỉ dùng local.
+- Khi đổi file JS có tham số `?v=` trong `templates/index.html` hoặc import thì tăng version.
+- Kiểm tra trước khi báo xong:
+  - BE: `mvn -B test`. Hiện có **205/207 xanh**; 2 test fail sẵn (`OriginalHeroAssetMappingTest`, `OriginalHeroAcquisitionCatalogTest`) vì cần thư mục APK — xem task A8.
+  - Mỗi file JS sửa: `node --input-type=module --check < file.js` (phải chạy chế độ module, `node --check` thường cho kết quả sai).
+  - Thử trên trình duyệt `http://localhost:8080/` (restart server trong IntelliJ sau khi sửa Java). Mở DevTools Console: 0 lỗi đỏ, 0 request 4xx/5xx.
+- Thêm/cập nhật test tích hợp cho mỗi API mới (mẫu: `OriginalPveApiIntegrationTest`, `OriginalCampaignApiIntegrationTest`, `OriginalHeroAwakeningServiceTest`).
+- Ghi tiến độ:
+  - `docs/AI_WORKLOG.md`: 1 mục mỗi task.
+  - `docs/BE_ORIGINAL_AUDIT.md`: cập nhật trạng thái module (✅/🟡/⬜) + các QUY ƯỚC mới.
+
+---
+
+## Phần 1 — Bảng tổng kế hoạch
+
+Ưu tiên: **P0** chặn chơi / sai nghiêm trọng · **P1** chức năng chính · **P2** hiển thị / nhỏ.
+Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
+
+| ID | Hạng mục | Loại | Ưu tiên | Cỡ | Phụ thuộc | Xong |
+|---|---|---|---|---|---|---|
+| **Đợt A — Fix bug đang mở** |||||||
+| A1 | Phó bản ngày: bấm Khiêu chiến không hiện trận, nút bị xám | FE | P0 | S | — | [ ] |
+| A2 | Đội hình gốc trống thì lấy tướng prototype; tướng hướng dẫn 12516 không tự lên đội hình | BE+FE | P0 | M | — | [ ] |
+| A3 | Lực chiến quái lệch: UIHook 446 vs màn VS 600 | BE+FE | P1 | S | — | [ ] |
+| A4 | Marker đầu tướng trên bản đồ (`UIMap`) bị đen | FE | P2 | S | — | [ ] |
+| A5 | 6 lỗi UI còn mở trong `BUG_AUDIT_CLASSIC.md` (UI-1…UI-6) | FE | P1/P2 | M | — | [ ] |
+| A6 | API thiếu tham số trả 500 thay vì 400 | BE | P2 | S | — | [ ] |
+| A7 | Kiểm tra lại Thức Tỉnh sau khi sửa nguyên liệu + phôi đang ra trận *(Claude đã làm phần logic 2026-12-17, còn kiểm tra trên trình duyệt)* | BE+FE | P1 | S | — | [ ] |
+| A8 | 2 test phụ thuộc thư mục APK → bỏ qua khi thiếu | Test | P1 | S | — | [ ] |
+| A9 | Sót chữ Trung (`资质:%s` …) — quét toàn bộ | FE | P2 | S | — | [ ] |
+| A10 | Quét UI nốt các màn chưa kiểm (ghi lỗi mới vào BUG_AUDIT) | QA | P1 | M | A1–A9 | [ ] |
+| A11 | Hiển thị sao/ô tướng theo gốc ở các màn còn lại (Bày trận, Triệu hồi `UIObtain`, Cộng Hưởng, Điện Anh Linh…) | FE | P2 | S | — | [ ] |
+| A12 | Thức Tỉnh — phần còn sót: ô "+" nguồn nhận tướng (`UIGetAway`), khóa tướng ở các luồng tiêu hao khác | BE+FE | P2 | S | — | [ ] |
+| A13 | `Button_soul` đang bị dùng làm "Giải tán" — gốc là **Đúc Hồn**; chuyển Giải tán/Điều trả về đúng chỗ gốc | FE | P1 | S | — | [ ] |
+| **Đợt B — FE còn thiếu cho BE đã có / màn còn HTML tự dựng** |||||||
+| B1 | Cung Hades (Purgatory) — dựng FE từ `UITowerPurgatory` | FE | P1 | M | — | [ ] |
+| B2 | Đồ Giám (Codex) đang là HTML tự dựng → CSB gốc `UIHandbook` | FE | P2 | M | — | [ ] |
+| B3 | Nhiệm vụ gốc: kiểm tra đếm tiến độ đã gắn sự kiện ở các service chưa | BE | P1 | M | — | [ ] |
+| B4 | Túi đồ: tách hẳn đồ prototype khỏi túi gốc | BE+FE | P1 | S | D1 | [ ] |
+| **Đợt C — Thay BE prototype bằng logic gốc** |||||||
+| C1 | Đấu Trường gốc (`arena_pb`) | BE+FE | P1 | L | A2 | [ ] |
+| C2 | Săn Boss gốc (`boss_pb`, tab Boss trong Mạo Hiểm) | BE+FE | P1 | M | — | [ ] |
+| C3 | Thư gốc (`mail_pb`, `TAB_Mail`) | BE+FE | P1 | S | — | [ ] |
+| C4 | Phúc Lợi: Quà VIP theo `TAB_Vip`/`VipPrivilege`/`VipShow` | BE+FE | P1 | S | A5 | [ ] |
+| C5 | Tháp Hệ gốc (`UITowerRace`, `TAB_RaceTowerOpen` + `TAB_Tower`) | BE+FE | P1 | M | — | [ ] |
+| C6 | Thần Khí gốc (`artifact_pb`, `TAB_Artifact*`) | BE+FE | P2 | L | — | [ ] |
+| C7 | Tầm Bảo gốc (`treasure_pb`, `TAB_Treasure*`) | BE+FE | P2 | L | — | [ ] |
+| C8 | **Thám Hiểm / phái cử gốc** (`UIRisks`/`UIRisksDispatch`, `adventure_pb`, `TAB_AdventureMission`/`AdventureType`) thay cho `BountyService` | BE+FE | P2 | M | — | [ ] |
+| C13 | **Lệnh Thợ Săn + Chiến Lệnh gốc** (`UIActivityLord` 1020, `UIActivityFund` 1048, Huy hiệu Thợ Săn `UIActivityHunter`/`TAB_MainQuest`) thay cho `BattlePassService` | BE+FE | P2 | L | B3 | [ ] |
+| C9 | Bang Hội gốc (`faction_pb`, `TAB_Guild*`) | BE+FE | P2 | L | — | [ ] |
+| **Đợt D — Gỡ hệ 19 tướng prototype (GĐ 5)** |||||||
+| D1 | Tân thủ & `GameStateService` 100% tướng gốc | BE | P0 | M | A2 | [ ] |
+| D2 | Xóa 19 tướng prototype + `HeroTemplate` + `core/hero-map.js` | BE+FE | P1 | L | D1, C1 | [ ] |
+| D3 | Kịch bản E2E hồi quy toàn luồng | QA | P1 | M | D2 | [ ] |
+| D4 | Cập nhật `AGENTS.md` (đang mô tả FE cũ `static/js`) | Docs | P2 | S | — | [ ] |
+| C10 | Rà soát Thiên Phú / Ấn Ký / Bảo Khí với bảng gốc (đang dùng hệ vật phẩm prototype gắn vào tướng gốc) | BE+FE | P1 | M | — | [ ] |
+| C11 | Hoạt động/sự kiện gốc (`activity_pb`: 7 ngày, quay, quỹ…) — chỉ những cái không cần nạp tiền | BE+FE | P2 | L | — | [ ] |
+| C12 | Bạn bè / Chat / Xếp hạng: kiểm tra với client gốc (`nfriend_pb`, `rank_pb` — không có bảng `TAB_*`, chủ yếu là QUY ƯỚC) | BE+FE | P2 | M | — | [ ] |
+| **Đợt E — Chế độ mở rộng (có giao diện trong client gốc)** |||||||
+| E1 | Giải Phóng tướng 13★+ (`UIMyHeroNext*`) — kiểm tra BE `liberation` đã đúng gốc chưa, hoàn thiện FE | BE+FE | P2 | M | — | [ ] |
+| E2 | Thánh Đường / Thánh Vật (`hallow_pb`, tab Panel_sacristy trong `UIMyHeroBag`, `UIMyHeroSacristy*`) | BE+FE | P2 | L | — | [ ] |
+| E3 | Totem — ô thẻ trên tướng (`Panel_card` → `card/UICardRaise*`, `totem_pb`, `TAB_Totem*`) | BE+FE | P2 | L | — | [ ] |
+| E4 | **Duel Disk + Thẻ Bài gốc** (`dueldisk_pb` + `card_pb`, `TAB_Dueldisk*`, `TAB_DuelCard*`, `TAB_DuelLevel`): làm lại `DuelDiskService` theo bảng gốc thay cho quái tự đặt | BE+FE | P1 | L | — | [ ] |
+| E5 | Máy Dẫn Lực (`force/UIForce*`, giao thức `orbment_pb`, `TAB_Orbment*`, `Panel_force` trên tướng) | BE+FE | P2 | L | — | [ ] |
+| E6 | Stand `stand_pb` | BE+FE | P2 | M | — | [ ] |
+| E7 | Các nút còn thiếu trên màn tướng `UIMyHero`: Đúc Hồn (`Button_soul`, ≥10★), Bổ Hoàn (`Button_aidproject`/`UIAidProject`), Tùy tùng (`Button_follow`), Vũ khí độc quyền (`Panel_hero_unique`, `exclusive_pb`), Máy Dẫn Lực (`Panel_force`) | BE+FE | P2 | L | — | [ ] |
+| E8 | Hệ thống hướng dẫn tân thủ (`src/app/guide`, `TAB_GuideTask`) | BE+FE | P2 | L | A2, D1 | [ ] |
+| **Đợt G — Chức năng gốc chưa có (xem `docs/TONG_HOP_CHUC_NANG_HVBV.md`)** |||||||
+| G1 | 8 chế độ Mạo Hiểm còn thiếu (`TAB_Adventure` 2–9): Khiêu Chiến Giới Hạn, Xâm Lược Xeno, Thánh Điện, Mê Cung Ảo Cảnh, Tấn Công Thứ Nguyên, Mê Cung Bàn Cờ, Thế Giới Hỗn Loạn, Chén Thánh | BE+FE | P2 | L×8 | A1 | [ ] |
+| G2 | Nghiên Cứu (`UIResearch*`) & Xuyên Không (`UIBackOff`): đối chiếu logic gốc, bổ sung BE nếu thiếu | BE+FE | P1 | M | A7 | [ ] |
+| G3 | Võ Đạo (`UISeverFightMain`) — liên server; quyết định làm bản đấu bot hay bỏ | BE+FE | P2 | L | C1 | [ ] |
+| G4 | Đảo Di Tích (`UIIsland`, `island/` 53 màn) | BE+FE | P2 | L | — | [ ] |
+| G5 | Tiếp Ứng (`UISupport`, `support/` 21 màn) | BE+FE | P2 | L | — | [ ] |
+| G6 | Cộng Hưởng & Điện Anh Linh: đối chiếu đủ với `resonance/*.lua`, `UIHeroUpload*.lua` | BE+FE | P2 | M | — | [ ] |
+| G7 | Video phát lại trận (`UIVideo`) | BE+FE | P2 | M | — | [ ] |
+| G8 | Phần phụ Ra Trận: Thợ Săn, Ant-Man, Cấp Thế Giới (`UIWorldLv`), Offline (`UIOffLine`), Mạnh Hơn (`UIStronger`) | BE+FE | P2 | L | — | [ ] |
+| G9 | Hồ sơ nhân vật (`UISpace*`: đổi tên, khung đầu, cài đặt) + Chat trên `UIMainHome` | BE+FE | P2 | M | — | [ ] |
+| G10 | Chế độ chơi đơn khác: Viễn Chinh (`expedition/`), Toàn Anh Hùng (`allHero/`) | BE+FE | P2 | L | — | [ ] |
+| G11 | Hảo Cảm (`UIMyHeroFavor*`, `favour_pb`) + Hỗ trợ đổi tướng (`UIMyHeroHelp*`) trong túi tướng | BE+FE | P2 | M | — | [ ] |
+| G12 | Đúc: Ghép / Nung chảy trang bị (`UIEquipSynthesizes`, `UIEquipSmelReward`); quà mở hệ thống (`UIOpenSystem`, `TAB_OpenSystem`) + quà lên cấp (`UILevelRewardBox`) | BE+FE | P2 | M | — | [ ] |
+| **Đợt F — Trước khi public** |||||||
+| F1 | Gỡ APK khỏi git (commit `7af39c67`, 14.717 file trong `src/main/java/.../game/`) | Repo | P0 trước public | S | A8 | [ ] |
+| F2 | Tắt cờ dev (`academy.dev.player-level=200`, `academy.dev.keep-resources`, đường dẫn cứng `academy.classic.game-dir`) | BE | P0 trước public | S | — | [ ] |
+| F3 | Thay toàn bộ tài sản IP bên thứ ba (ảnh, Spine, CSB, tên/kỹ năng tướng) | Art | P0 trước public | L | — | [ ] |
+
+**Thứ tự giao đề xuất:**
+- Ngày 1: A1, A2, A6, A8, A3.
+- Ngày 2: A5, A7, A9, A4, A10.
+- Ngày 3: B1, B3, C3, C4.
+- Ngày 4–5: C1, C2, C5.
+- Tiếp theo: D1 → D2 → D3, rồi C6–C9, E*, F* khi chuẩn bị public.
+
+---
+
+## Phần 2 — Chi tiết từng task
+
+### A1 — Phó bản ngày: không hiện trận sau khi Khiêu chiến (P0)
+- **Hiện trạng:** Ở `UIAdventureDaily`, bấm Khiêu chiến thì `POST /api/original/instances/{type}/challenge/{difficulty}` trả 200, nhưng không chuyển sang màn đánh. Nút Khiêu chiến bị xám luôn.
+- **File:** `static/classic/screens/adventure.js` (hàm `fightDungeon`/xử lý challenge), `static/classic/screens/battle.js`.
+  - Tham khảo cách `tower.js` và `hook.js` gọi màn đánh với kết quả trận (`report`) từ `OriginalMonsterBattleService`.
+- **Gốc:** `src/app/adventure/UIAdventureDaily.lua`.
+- **Làm:**
+  1. So sánh JSON trả về của API phó bản với API Tháp (`/api/original/tower/challenge`), xem tên trường `report`/`battle` có khác không.
+  2. Gọi đúng hàm mở trận như `tower.js`.
+  3. Bỏ khóa nút sau khi trận kết thúc (kể cả khi lỗi). Kiểm tra `withActionLock`.
+- **Nghiệm thu:**
+  - Đánh được cả 6 loại phó bản, độ khó 1.
+  - Thắng: hiện `UIWin` với vật phẩm thật và trừ lượt.
+  - Càn quét hoạt động.
+  - Console không có lỗi.
+
+### A2 — Đội hình gốc trống / tướng hướng dẫn không tự lên đội hình (P0)
+- **Hiện trạng:**
+  1. Đội hình tướng gốc trống thì `CombatTeamBuilderService` lấy tướng prototype (`SCI_AEGIS`…) để đánh.
+  2. Sau triệu hồi hướng dẫn (`POST /api/original-heroes/tutorial-first-summon` → tướng 12516 Angewomon), tướng không tự lên đội hình.
+- **File:**
+  - `CombatTeamBuilderService`, `OriginalHeroFormationService`, `OriginalHeroAcquisitionService`, `PlayerBootstrapService`, `GameStateService`.
+  - FE: `screens/hook.js`, `screens/line.js`.
+- **Gốc:** `TAB_GuideTask` (bước 5003 cấp tướng hướng dẫn) và `src/app/guide/*.lua` (bước hướng dẫn lên trận).
+- **Làm:**
+  1. Khi cấp tướng hướng dẫn và đội hình gốc đang trống, tự xếp tướng đó vào ô giữa. Ghi QUY ƯỚC nếu client gốc không có bước này.
+  2. Trận ải, tháp, phó bản, Cung Hades: nếu đội hình gốc trống thì trả lỗi 400 `"Chưa bày trận"`, **không** dùng tướng prototype.
+  3. FE: nếu gặp lỗi này thì hiện toast và mở `UILine`.
+- **Nghiệm thu:**
+  - Nick mới → triệu hồi hướng dẫn → vào `UIHook` → đánh ải 1 bằng Angewomon.
+  - Có test tích hợp cho cả 2 nhánh (đội hình trống / có tướng).
+
+### A3 — Lực chiến quái lệch giữa UIHook và màn VS (P1)
+- **Hiện trạng:** Ải Tokyo 1: nhãn lực chiến quái trên `UIHook` là 446, màn VS trước trận là 600.
+- **File:** `OriginalCampaignService` (trường lực chiến quái của ải kế tiếp), `OriginalMonsterBattleService`, `screens/hook.js`, `screens/battle.js`.
+- **Gốc:** `src/app/hook/UIHook.lua` và màn VS (`src/app/fight/`) — xem mỗi nơi lấy số từ đâu (cột lực chiến trong `TAB_Level` hay tính từ `TAB_Monster`).
+- **Làm:** Thống nhất một công thức đúng bản gốc, dùng chung cho cả 2 nơi.
+- **Nghiệm thu:** Hai màn hiển thị cùng một con số cho 5 ải bất kỳ. Thêm assert vào `OriginalCampaignApiIntegrationTest`.
+
+### A4 — Marker đầu tướng trên bản đồ bị đen (P2)
+- **File:** `screens/map.js`.
+- **Gốc:** `src/app/map/*.lua` (ảnh đầu dùng `herohead_<Icon>` của tướng đội trưởng hoặc tướng mặc định).
+- **Nghiệm thu:** Marker hiện đúng ảnh đầu tướng, không lỗi 404.
+
+### A5 — 6 lỗi UI còn mở trong `docs/BUG_AUDIT_CLASSIC.md` (P1/P2)
+Tất cả nằm trong `screens/misc.js` (riêng UI-6 ở `main.js`). Chi tiết từng lỗi xem file audit.
+- **UI-1:** Phúc Lợi → tab Quà VIP trống. Làm cùng C4, hoặc tối thiểu hiển thị danh sách quà VIP 0..N.
+- **UI-2:** Quà Online có 2 icon 404 (`item_444031.png`, `item_144061.png`).
+  - Đây là thẻ tướng. Phải lấy icon theo `TAB_Item.Icon`; nếu `ItemType` là thẻ tướng / mảnh tướng thì dùng `HeroHead/herohead_<Icon>.png`.
+  - Tham khảo cách `G_ItemAll:icon` của gốc chọn ảnh.
+- **UI-3:** `UIMail` cắt chữ tiêu đề/đính kèm, tên người gửi tràn.
+- **UI-4:** `UIGold` chữ khó đọc, nhãn bị tràn.
+- **UI-5:** `UIWelfareTitleSign` bong bóng đè chữ, chữ tab đáy lệch.
+- **UI-6:** `UICity` nhãn icon cạnh phải trùng chữ in sẵn trong ảnh; nút "Ra Trận" có nền xám.
+- **Nghiệm thu:** Chụp màn hình trước/sau từng lỗi. Đánh `[x]` trong `BUG_AUDIT_CLASSIC.md`.
+
+### A6 — Thiếu tham số request trả 500 (P2)
+- **File:** `controller/ApiExceptionHandler.java`.
+- **Làm:** Bắt `MissingServletRequestParameterException`, `MethodArgumentTypeMismatchException`, `HttpMessageNotReadableException` → trả 400 với thông báo tiếng Việt.
+- **Nghiệm thu:** Thêm test, ví dụ gọi endpoint chế tạo trang bị (`/api/original-heroes/loadout/equipment/craft`) thiếu tham số → 400.
+
+### A7 — Thức Tỉnh: kiểm tra lại sau khi sửa nguyên liệu (P1)
+- **Bối cảnh:** Ngày 2026-12-17 Claude đã sửa `OriginalHeroAwakeningService` và tab Thức Tỉnh (`original-hero-tabs.js`, `original-hero-popups.js`). Chi tiết xem `docs/BE_ORIGINAL_AUDIT.md` mục 3d:
+  - Vật phẩm 1032 trừ trong túi gốc.
+  - Thêm Búp Bê thay phôi (`fodderItemIds`).
+  - Khớp đúng mã tướng.
+  - Thêm điều kiện số tướng sao cao `u_NeedStar` khi lên 10★–13★.
+- **Làm:**
+  1. Kiểm tra trên trình duyệt:
+     - 5★→6★ (3 ô phôi).
+     - 8★→9★.
+     - 11★→12★ (4 ô: 3 phôi + ô vật phẩm 1032).
+     - Chọn Búp Bê trong popup chọn phôi.
+     - Thông báo khi chưa đủ điều kiện số tướng sao cao.
+  2. **Phôi đang ra trận:** bản gốc cho chọn, rồi hỏi xác nhận gỡ khỏi đội hình (`UISureAgainUnloads`). Hiện BE đang cấm. Làm như gốc:
+     - Preview trả cả tướng đang ra trận, kèm cờ `deployed`.
+     - FE hỏi xác nhận.
+     - BE gỡ tướng khỏi `formation_slots` rồi mới tiêu hao.
+  3. Gốc tự điền phôi (`drawStar`): Bản Thể / tướng chỉ định, và tướng cùng hệ 3★ chưa khóa. Làm nút "Chọn nhanh" theo đúng quy tắc này.
+- **Nghiệm thu:** `OriginalHeroAwakeningServiceTest` xanh (đang 4/4). Thêm test cho phôi đang ra trận.
+
+### A8 — Test phụ thuộc thư mục APK (P1)
+- **File:** `src/test/java/.../OriginalHeroAssetMappingTest.java`, `OriginalHeroAcquisitionCatalogTest.java`.
+- **Làm:**
+  - Đọc từ `academy.classic.game-dir` / biến môi trường `ACADEMY_CLASSIC_GAME_DIR` thay vì `src/main/java/.../game`.
+  - Dùng `Assumptions.assumeTrue(Files.isDirectory(...))` để bỏ qua khi máy không có APK.
+- **Nghiệm thu:** `mvn -B test` xanh 100% trên máy không có APK (CI). Đây là điều kiện để làm F1.
+
+### A9 — Sót chữ Trung (P2)
+- **Làm:** Quét `static/classic/**/*.js` và các layout JSON đang dùng để tìm ký tự CJK (regex `[\u4e00-\u9fff]`). Với mỗi text node còn hiện ra màn hình: dịch sang tiếng Việt hoặc ẩn. Đã biết: `资质:%s`.
+- **Nghiệm thu:** Mở 20 màn chính không thấy chữ Trung nào.
+
+### A10 — Quét UI nốt các màn chưa kiểm (P1)
+- Các màn chưa quét:
+  - Xếp hạng, Bạn bè, Cửa Hàng (`UIShopCentre`), Tháp Cộng Hưởng (`resonance.js`), Nghiên Cứu (`research.js`), Điện Anh Linh (`hero-upload.js`), Xuyên Không.
+  - Anh Hùng (5 tab), Bày trận, Đi ải, Tháp, Đấu Trường, Bang Hội, Túi, Triệu hồi.
+- **Làm:** Với mỗi màn: mở → bấm mọi nút/tab → ghi lỗi (console đỏ, request 4xx/5xx, đè chữ, chữ Trung, nút chết) vào `BUG_AUDIT_CLASSIC.md` theo mẫu có sẵn (P0/P1/P2 + file + nguyên nhân).
+- Lỗi nhỏ thì sửa luôn; lỗi lớn thì tách thành task mới.
+
+### B1 — Cung Hades (Purgatory) FE (P1)
+- **BE đã có:**
+  - `GET /api/original/purgatory`
+  - `POST /api/original/purgatory/challenge/{layer}`
+  - `POST /api/original/purgatory/sweep`
+  - `POST /api/original/purgatory/buy`
+  - `POST /api/original/purgatory/star-reward/{type}/{index}`
+  - FE API đã khai trong `core/api.js`.
+- **Thiếu:** Màn FE. Layout `UITowerPurgatory` chưa xuất.
+- **Gốc:**
+  - `src/app/tow/UITowerPurgatory.lua`, `UITowerPurStar.lua`, `UITowerPurTarget.lua`, `UITowerPurWin.lua`, `UITowerPurMass.lua`, `UITowerPurShop.lua`.
+  - Bảng: `TAB_PurgatoryTower`/`PurgatoryTask`/`PurgatoryPrice`.
+- **Làm:**
+  1. Xuất CSB: `uv run --with pillow python art-src/tools/csb_export.py` cho các file `UITowerPur*.csb` trong APK (`res/csb/...`).
+  2. Tạo `screens/purgatory.js` theo mẫu `tower.js`, gồm: danh sách tầng, sao từng tầng, rương sao, lượt/mua lượt, càn quét, màn thắng.
+  3. Nối lối vào giống gốc (từ `UITower` / `UITowerChoice`).
+- **Nghiệm thu:** Đánh tầng 1 được sao, nhận rương sao, mua lượt trừ KC đúng `TAB_PurgatoryPrice`, càn quét được.
+
+### B2 — Đồ Giám → CSB gốc `UIHandbook` (P2)
+- **Hiện trạng:** `screens/original-codex-skin.js` dựng giao diện HTML riêng.
+- **Gốc:** `src/app/handbook/UIHandbook.lua`, `UIHandbookStory.lua`, `TAB_HandBook`.
+- **Làm:** Xuất CSB, dựng lại bằng layout gốc. Giữ nguyên API `/api/original-heroes/codex/**`.
+
+### B3 — Nhiệm vụ gốc: gắn sự kiện tiến độ (P1)
+- **BE đã có:** `OriginalMissionService` + `/api/original/missions/**` (daily, daily-active, achievements, main-tasks); FE trong `misc.js`.
+- **Cần kiểm tra:** Tiến độ từng loại nhiệm vụ (`TAB_DailyMission.Type`/`TAB_Achievement.Type`/`TAB_MainTask`) đã tăng khi người chơi làm hành động chưa?
+  - Các hành động: đăng nhập, đánh ải, treo máy, Tốc chiến, triệu hồi, nâng cấp/đột phá/thức tỉnh tướng, tháp, phó bản, đấu trường, mua vàng, cửa hàng…
+- **Làm:**
+  1. Liệt kê toàn bộ `Type` trong các bảng nhiệm vụ. Đối chiếu ý nghĩa với client gốc (`src/app/daily/*.lua`, `src/app/task/*.lua`) để biết mỗi Type đếm cái gì.
+  2. Gọi `OriginalMissionService.record(type, n)` (hoặc tương đương) ở các service gốc.
+  3. Type nào chưa có chức năng thì ghi rõ trong audit.
+- **Nghiệm thu:** Test tích hợp: đánh 1 ải → nhiệm vụ "đánh ải" +1 → nhận thưởng đúng `Dropid`.
+
+### B4 — Túi đồ: tách đồ prototype (P1, sau D1)
+- **Hiện trạng:** Túi hiển thị lẫn đồ prototype (`/api/inventory`) với túi gốc (`/api/original/bag`).
+- **Làm:** `screens/bag.js` chỉ dùng túi gốc cho các tab vật phẩm. Trang bị, Ấn Ký, Thiên Phú giữ hệ hiện tại nếu chưa có bản gốc. Ghi rõ trong audit.
+
+### C1 — Đấu Trường gốc (P1)
+- **Hiện trạng:** `ArenaService` prototype, FE `screens/arena.js` gọi `/api/arena/**`.
+- **Gốc:**
+  - Client: `src/app/arena/UIArena.lua`, `UIArenaMain.lua`, `UIArenaBuy.lua`, `UIArenaEnd.lua`, `UIArenaInfor.lua`; giao thức `arena_pb` (`RANK_CHALLENGE`, `RANK_REWARD`, `PRAISE`…).
+  - Bảng: `TAB_ArenaMonster` (robot), `TAB_ArenaRandom` (bốc đối thủ), `TAB_ArenaRankAward`, `TAB_ArenaRankRiseAward`, `TAB_ArenaAwardEveryday`, `TAB_ArenaUpAward`, `TAB_PurchaseTimes` (mua lượt).
+- **Làm:**
+  1. Xuất bảng ra `original-arena.json` bằng `hvbv_original_tables.py`.
+  2. Viết `OriginalArenaService` + `/api/original/arena/**`:
+     - Hạng ban đầu, danh sách đối thủ (robot `TAB_ArenaMonster` + người chơi thật theo `TAB_ArenaRandom`).
+     - Khiêu chiến bằng `OriginalMonsterBattleService` / đội hình gốc, đổi hạng.
+     - Thưởng lên hạng lần đầu, thưởng ngày theo hạng, lượt miễn phí/mua.
+  3. Chu kỳ phát thưởng ngày (server gốc không có trong APK) → ghi QUY ƯỚC.
+  4. Nối `arena.js` sang API mới.
+- **Nghiệm thu:** Test tích hợp (khiêu chiến thắng thì lên hạng, nhận thưởng lên hạng đúng bảng). Thử trên trình duyệt.
+
+### C2 — Săn Boss gốc (P1)
+- **Hiện trạng:** Tab Boss trong `adventure.js` vẫn gọi `/api/pve/boss/**` prototype.
+- **Gốc:** `boss_pb` (`BOSS_CHALLENGE`), `TAB_BossLevel`, `TAB_BossLevelReward`. Client: tìm trong `src/app/adventure/` và `src/app/mythboss/`.
+- **Làm:** Viết `/api/original/boss/**` (dùng chung `OriginalMonsterBattleService`), mốc sát thương, thưởng, lượt. Nối lại FE.
+
+### C3 — Thư gốc (P1)
+- **Gốc:** `TAB_Mail`, `mail_pb` (`MAIL_LOAD/READ/DELETE`), `src/app/email/UIMail.lua`, `UIMailReward.lua`.
+- **Làm:**
+  - Thư hệ thống theo `TAB_Mail`; đính kèm trao qua `OriginalRewardService`.
+  - Đọc, nhận, nhận tất cả, xóa.
+  - Gửi thư khi nào (server gốc) → ghi QUY ƯỚC.
+  - Sửa luôn lỗi UI-3.
+
+### C4 — Phúc Lợi: Quà VIP gốc (P1)
+- **Gốc:** `TAB_Vip`, `TAB_VipPrivilege`, `TAB_VipShow`, `recharge_pb` (`VIPGIFT`).
+- **Lưu ý:**
+  - Không có nạp thật: VIP lên bằng EXP VIP từ đâu thì ghi QUY ƯỚC. Mặc định VIP 0.
+  - `TAB_SigninReward` không có giao diện trong client gốc → **không làm** (đã ghi trong audit).
+
+### C5 — Tháp Hệ gốc (P1)
+- **Hiện trạng:** `/api/pve/faction-tower` prototype.
+- **Gốc:** `src/app/tow/UITowerRace.lua`, `UIRaceTowerEnd.lua`, `UIRaceTowerTarget.lua`, `UITowerChoice.lua`; `TAB_RaceTowerOpen`, `TAB_Tower`/`TAB_ClimbTower` (các Type ≠ 1), `TAB_StageClear`.
+- **Làm:** Mở rộng `OriginalPveService` (đã có Tháp Vô Tận Type 1) cho các tháp hệ: ngày mở, giới hạn hệ tướng lên trận, thưởng mốc. Nối `tower.js` / `UITowerChoice`.
+
+### C6 — Thần Khí gốc (P2)
+- **Gốc:** `artifact_pb`, `TAB_Artifact`, `ArtifactOpen`, `ArtifactUpgrade`, `ArtifactSkillUp`, `ArtifactRefine`, `ArtifactSmelt`, `ArtifactBlessing`, `ArtifactTrans`, `ArtifactTaskAct`, `ArtifactReopen`; client `src/app/magic/`.
+- **Hiện trạng:** `ArtifactService` prototype, `screens/magic.js` đã dùng CSB `UIMagic`.
+- **Làm:** BE mới theo bảng gốc, giữ FE CSB. Chỉ số Thần Khí phải được cộng vào `OriginalHeroStatCalculatorService` / `CombatTeamBuilderService`.
+
+### C7 — Tầm Bảo gốc (P2)
+- **Gốc:** `treasure_pb`, `TAB_Treasure*` (`TreasureLottery*`, `TreasureStage`…); client `src/app/treasure/`.
+- **Hiện trạng:** `TreasureHuntService` prototype, FE `treasure.js` (CSB `UILucky`).
+- Đọc kỹ client để phân biệt "vòng quay may mắn" với "Bảo vật" (cường hóa/tẩy luyện).
+
+### C8 — Mạo Hiểm / Truy nã gốc (P2)
+- **Gốc:** `adventure_pb` (`ADVENTURE_START/AWARD/SPEEDUP`), `TAB_Adventure`, `TAB_AdventureMission`, `TAB_AdventureType`; client `src/app/adventure/UIAdventure.lua`.
+- **Hiện trạng:** `BountyService` prototype.
+
+### C9 — Bang Hội gốc (P2)
+- **Gốc:** `faction_pb` (82 message), `TAB_Guild`, `GuildLevel`, `GuildBuild`, `GuildContribute`, `GuildSkill`, `GuildBossLevel`, `GuildBossReward`, `GuildActive`…; client `src/app/guild/`.
+- **Hiện trạng:** `GuildService` prototype, FE `guild.js` đã dùng CSB.
+- **Làm theo thứ tự:** tạo/vào/rời → điểm danh/cống hiến (`GuildContribute`) → xây dựng (`GuildBuild`) → kỹ năng (`GuildSkill`) → Boss Bang (`GuildBoss*`).
+- Đấu giá, Bang chiến liên server: **không làm**.
+
+### D1 — Tân thủ & trạng thái game 100% tướng gốc (P0, GĐ 5.1)
+- **File:** `PlayerBootstrapService`, `GameStateService`, `CombatTeamBuilderService`.
+- **Làm:**
+  - Ngừng tạo 4 tướng prototype (`SCI_AEGIS`, `CMB_KIRA`, `MAG_LYRA`, `SCI_NOVA`).
+  - `/api/state` không trả dữ liệu tướng prototype.
+  - Lực chiến chỉ tính từ đội hình gốc.
+- **Nghiệm thu:** Nick mới không có bản ghi trong `hero_instances`; toàn bộ test xanh.
+
+### D2 — Xóa hệ 19 tướng prototype (P1, GĐ 5.2–5.3)
+- **Làm:**
+  - Xóa `GameCatalog` (phần tướng), `HeroTemplate`, `templateCode`, `core/hero-map.js` và các API `/api/heroes/**` prototype mà FE classic không còn dùng.
+  - Trước khi xóa, grep FE xem còn chỗ nào gọi không.
+  - **Không DROP bảng** `hero_instances`: chỉ ngừng dùng. Dọn dữ liệu bằng script riêng, có backup.
+- Cập nhật hoặc xóa các test prototype tương ứng.
+
+### D3 — E2E hồi quy (P1, GĐ 5.4)
+- Viết kịch bản (ví dụ Python + `requests` gọi API, như `e2e_api.py`) chạy được trên H2:
+  - tạo nick → triệu hồi hướng dẫn → nâng cấp/đột phá/thức tỉnh → bày trận
+  - → ải 1–10, treo máy, Tốc chiến → tháp, phó bản, Cung Hades → đấu trường
+  - → nhiệm vụ, túi, cửa hàng, thư.
+- Lưu trong `art-src/tools/e2e/` hoặc `src/test` (dạng test tích hợp).
+
+### D4 — Cập nhật `AGENTS.md` (P2)
+- `AGENTS.md` đang mô tả FE cũ (`static/js/app/*.js`, `battle-canvas.js`, CSS `game-0N-*`) — FE đó đã bị gỡ.
+- Viết lại cho FE classic: `static/classic/main.js`, `core/`, `engine/csb-ui.js`, `screens/*.js`, `data/original-*.json`, cách xuất CSB/bảng. Thêm Phần 0 của file này.
+
+### E1 — Giải Phóng tướng 13★+ (P2) — **BE hiện tại KHÁC gốc, cần làm lại**
+- **Hiện trạng (Claude kiểm 2026-12-17):**
+  - BE `liberation` (Gemini) chỉ có 3 cảnh giới 13/14/15 + 4 "Hồn Hỏa".
+  - Bản gốc lên sao tiếp 13★ → 23★ bằng chính `MSG_HERO_UP_STAR` với các dòng `TAB_ElevateStar` sao 13–23 (`u_Consume1`/`u_Consume2`/`u_NeedStar {{13,6}}`), giao diện `UIMyHeroNextRasie.lua` / `UIMyHeroNextUp.lua` / `UIMyHeroNextUnlock.lua`.
+  - Mở theo cấp Cộng Hưởng: `TAB_GlobleValue` 10386 (13–17★), 10387 (18★+).
+  - Biểu tượng sao theo `UIMyHero.drawNextStar` / `g_setStar` (đã có `setOriginalStars` trong `engine/csb-ui.js`).
+- `OriginalHeroProgressionCatalog.getStarProgression` đang ép 14/15★ về 13★ — sai, phải đọc đúng dòng sao 14..23.
+- Tái dùng logic phôi/Búp Bê/gỡ đội hình/khóa của `OriginalHeroAwakeningService` cho Giải Phóng.
+
+#### (ghi chú cũ)
+- BE đã có `/api/original-heroes/liberation/**` (Gemini) và data `original-hero-liberation.json`.
+- **Làm:**
+  - Đối chiếu với `src/app/myHero/UIMyHeroNext*.lua` / `UIMyHeroNextRasie.lua` và `TAB_HeroLiberation`.
+  - Lưu ý: `TAB_ElevateStar` có dòng 14★…23★ cho một số tướng. Hiện `OriginalHeroProgressionCatalog.getStarProgression` đang ép 14/15★ về 13★ → kiểm tra lại có đúng logic gốc không.
+  - Hoàn thiện FE.
+
+### E2–E6 — Chế độ mở rộng (P2)
+- Mỗi chế độ làm theo cùng một quy trình:
+  1. Đọc client Lua + `*_pb`.
+  2. Xuất bảng.
+  3. Viết BE + test.
+  4. Xuất CSB.
+  5. Viết FE.
+  6. Cộng chỉ số vào `OriginalHeroStatCalculatorService` nếu có.
+- **Thứ tự gợi ý:** Thánh Vật (`hallow`) → Totem → Thẻ Bài (`card`, `TAB_DuelCard*`) → Orbment → Stand.
+- Trước khi làm, kiểm tra chế độ đó có lối vào trong `UIMainHome`/`TAB_OpenShow` của bản gốc không. Không có thì bỏ.
+
+### F1–F3 — Trước khi public
+- **F1:** ⚠ ChatGPT đang dùng thư mục APK trong repo làm nguồn đọc logic gốc → **chỉ làm F1 khi đã xong mọi task cần đọc gốc** (hoặc chuyển APK sang repo private riêng / submodule trước). `git rm -r --cached src/main/java/com/academy/arena/game` và thêm vào `.gitignore` (cần A8 trước). Lịch sử git vẫn còn APK → nếu public phải viết lại lịch sử (`git filter-repo`). **Chỉ làm khi chủ dự án đồng ý.**
+- **F2:** Tắt `academy.dev.player-level=200`, `academy.dev.keep-resources`; đường dẫn APK chỉ lấy từ biến môi trường.
+- **F3:** Thay tài sản IP (tướng là IP bên thứ ba) — việc của art, ngoài phạm vi ChatGPT.
+
+---
+
+## Phần 3 — Mẫu prompt giao 1 task cho ChatGPT
+
+```
+Mày làm task <ID> trong docs/KE_HOACH_CHATGPT.md (repo academy-arena, nhánh v2-classic).
+Đọc Phần 0 (Quy tắc chung) và mục <ID> trước khi làm.
+Trước khi code: làm Bước 1–2 của Phần 5 (tìm nguồn logic gốc, ghi bảng Message gốc → endpoint → logic → nguồn) và gửi tao xem trước khi viết code.
+Làm xong:
+- chạy mvn -B test và node --input-type=module --check cho các file JS đã sửa
+- tự thử trên http://localhost:8080 (nhắc tao restart server nếu có sửa Java)
+- đánh [x] task trong bảng Phần 1, ghi 1 mục vào docs/AI_WORKLOG.md, cập nhật docs/BE_ORIGINAL_AUDIT.md nếu đổi trạng thái module / thêm QUY ƯỚC
+- KHÔNG commit, KHÔNG ghi đè thay đổi chưa commit của agent khác.
+```
+
+
+---
+
+## Phần 4 — Bổ sung sau rà soát 2026-12-17 (Claude)
+
+### A11 — Hiển thị sao / ô tướng theo gốc ở các màn còn lại (P2)
+- Gốc dùng chung `g_setStar` (utils/help.lua) và ô tướng `ItemHero`:
+  - 1–5★ = sao vàng.
+  - 6–9★ = sao tím (`star_2.png`).
+  - 10★ = sao đỏ không số; 11–12★ = sao đỏ + số 1/2; 13–17★ = sao đỏ + "3".
+  - 18–22★ = `common_395`; 23★+ = `common_398`.
+- Đã có sẵn trong `engine/csb-ui.js`: `setOriginalStars(normalEl, highEl, n)` và `heroItemCell(await loadLayout('ItemHero'), {...})`. Đã áp cho màn tướng, tab Thức Tỉnh, popup chọn phôi, popup chúc mừng.
+- **Còn phải áp:** `line.js` (đang ghi `${h.stars}★`), `summon.js` (`UIObtain`), `resonance.js`, `hero-upload.js`, thẻ tướng ở Đấu Trường/Tháp nếu có.
+
+### A12 — Thức Tỉnh còn sót (P2)
+- Ô "+" cuối danh sách `UIMyHeroUp` (`_type = 2`) mở `UIGetAway` (nguồn nhận tướng) — chưa có.
+- Khóa tướng (`hero_locked`) mới chặn ở Thức Tỉnh. Kiểm tra bản gốc xem các luồng khác (Giải tán / Điều trả, Điện Anh Linh, Nghiên Cứu, Cộng Hưởng) có chặn tướng khóa không; chặn giống gốc.
+
+### A13 — `Button_soul` dùng sai chức năng (P1)
+- `heroes.js` đang gán `Button_soul` = "Giải tán" (điều trả tướng).
+- Trong gốc, `Button_soul` = **Đúc Hồn** (铸魂): hiện khi tướng ≥10★ và có đủ 4 kỹ năng cố định — xem `UIMyHero.showEquip`.
+- Điều trả/giải tán trong gốc nằm ở túi tướng (`UIMyHeroBag`, `Panel_sacristy`). Chuyển về đúng chỗ, Đúc Hồn làm ở E7.
+
+### C10 — Thiên Phú / Ấn Ký / Bảo Khí (P1)
+- Ba tab này đang dùng vật phẩm của hệ prototype (`TalentItemInstance`, `SigilInstance`, `RelicInstance`) gắn thêm cột tướng gốc.
+- Cần đối chiếu với client gốc:
+  - Thiên Phú: `UIMyHero` `Panel_gift`, `TAB_Talent*`.
+  - Ấn Ký: `u_Rune`, `TAB_Rune*`.
+  - Bảo Khí: `Panel_treasure`, `treasure_pb`, `TAB_Treasure*`.
+- Chỗ nào số liệu không theo bảng gốc thì chuyển sang bảng gốc. Ghi rõ trong audit.
+
+### C11 — Hoạt động / sự kiện (P2)
+- `activity_pb` (124 message) + `TAB_Activity*`. Chỉ làm sự kiện có giao diện và không cần nạp tiền (7 ngày, đăng nhập, quay thưởng bằng vật phẩm…).
+
+### C12 — Bạn bè / Chat / Xếp hạng (P2)
+- Đã có BE prototype (`SocialService`, `ChatService`, `RankService`). Đối chiếu luồng với `src/app/friend`, `src/app/rank`.
+- Phần server không có bảng → ghi QUY ƯỚC.
+
+### E7 — Các nút còn thiếu trên `UIMyHero` (P2)
+- Đúc Hồn (`Button_soul`), Bổ Hoàn (`UIAidProject.lua`), Tùy tùng (`Button_follow`, `UIMyHeroFollower*`), Vũ khí độc quyền (`Panel_hero_unique`, `exclusive_pb`), Thẻ bài trong tab trang bị (`Panel_card`, xem E4), Stand (`Panel_stand`, xem E6), Máy Dẫn Lực → xem E5.
+- Hiện các panel này đang bị ẩn trong `heroes.js`. Làm từng cái theo quy trình E2–E6.
+
+### E8 — Hướng dẫn tân thủ (P2)
+- Gốc: `src/app/guide/*`, `TAB_GuideTask`, `UIWeakGuide`. Hiện chỉ có bước cấp tướng 12516. Làm sau D1.
+
+### Lưu ý chung đã phát hiện
+- File Lua gốc dùng `g_getStrById(id)` = `TAB_Describe[id].s_Describe_cn` (đã là tiếng Việt). Khi cần câu thông báo, lấy đúng câu gốc theo ID, đừng tự viết.
+- Ảnh trong atlas gốc chưa xuất (ví dụ `star_2.png`) thì xuất bằng `export_tex({'path': 'ten.png', 'plist': None, 'type': 1})` trong `art-src/tools/csb_export.py`. Chép sang cả `target/classes/static/assets/hvbv-pack/ui/tex/`.
+
+### Đợt G — cách làm chung
+- Mỗi task G: mở `docs/TONG_HOP_CHUC_NANG_HVBV.md` lấy tên màn gốc.
+- Đọc `src/app/<thư mục>/*.lua` + `*_pb.lua` + bảng `TAB_*` liên quan.
+- Làm theo quy trình E2–E6: xuất bảng → BE + test → xuất CSB → FE.
+- Làm xong thì đổi trạng thái trong file tổng hợp.
+- Chế độ liên server (➖) không làm trừ khi chủ dự án yêu cầu.
+
+### E4 — Duel Disk + Thẻ Bài (bổ sung 2026-12-17)
+- Duel Disk **là hệ thống gốc**, chính là hệ thống thẻ bài:
+  - `dueldisk_pb` (90 message) + `card_pb` (455).
+  - Bảng: `TAB_DueldiskOpen/Level/Grade/Hole/Story`, `TAB_DuelCard` (145 thẻ), `TAB_DuelCardonce`, `TAB_DuelPrice`, `TAB_DuelcardEntrust*`, `TAB_DuelLevel/Grade/gradeFloor/Assistance`.
+  - Client: `src/app/bag/UIDuelCard*.lua`, `UIDuelDiskAtt.lua`, `UIDuelDiskUpSuc.lua`, tab giám định trong `UIMyHeroBag`, `src/app/fight/Dueldisk.lua` (kỹ năng trong trận).
+- Hiện `DuelDiskService` dùng quái tự đặt (Blue-Eyes, Ra Phoenix…) — phải thay bằng dữ liệu bảng gốc.
+- Giữ phần VFX trận đã làm (GĐ 4.8), chỉ đổi nguồn dữ liệu và kỹ năng sang `TAB_DuelCard.u_Skill`.
+
+### C8 / C13 — hai hệ thống "tự thêm" thực ra có trong gốc (bổ sung 2026-12-17)
+- **Bounty → Thám Hiểm (`UIRisks`):**
+  - Mở từ `UIHookFunction` ở Ra Trận. Giao thức `adventure_pb` (`ADVENTURE_LIST/START/AWARD/SPEEDUP`).
+  - Nhiệm vụ trong `TAB_AdventureMission`, loại trong `TAB_AdventureType`, thưởng `TAB_Drop`.
+  - Dùng Điểm Lịch Luyện (8003), giới hạn `TAB_RoleExp.RiskValueLimit` — vật phẩm 8003 đang được trao từ ải nhưng chưa dùng vào đâu.
+  - Mở ở cấp `TAB_GlobleValue` 10142.
+- **Battle Pass → Lệnh Thợ Săn / Chiến Lệnh:**
+  - `UIActivityLord.lua` (Activityid 1020), `UIActivityFund.lua` (1048: Leo Tháp 1–8, Hades 1–6, Chính tuyến 1–6), `UIActivityHunter.lua` (huy hiệu theo `TAB_MainQuest`).
+  - Đọc client để lấy bảng thưởng (`TAB_Activity*` theo Activityid). Nhánh trả phí: chỉ làm nếu chủ dự án đồng ý (QUY ƯỚC mở bằng KC).
+- Làm xong thì gỡ `BountyService` / `BattlePassService` prototype (hoặc để ẩn), cập nhật `docs/TONG_HOP_CHUC_NANG_HVBV.md`.
+
+### Đính chính 2026-12-17
+- `Panel_card` trên `UIMyHero` là **Totem** (`UICardRaise`, `hero.totemid`), không phải Thẻ Bài Duel.
+- Máy Dẫn Lực dùng giao thức `orbment_pb` → E5 chính là Máy Dẫn Lực.
+- Thánh Vật (`hallow_pb`) = tab Thánh Đường trong túi tướng.
+- `hearten_pb` / `inheritance_pb` không có giao diện trong client → không làm.
+
+
+---
+
+## Phần 5 — Quy trình khi BE chưa có logic (bắt buộc cho mọi task BE mới)
+
+Server gốc **không có** trong APK. Chỉ có: client Lua, giao thức `*_pb.lua`, bảng `TAB_*`, văn bản luật, và vài báo cáo trận thật. Logic server phải **suy ra** từ các nguồn này theo thứ tự tin cậy dưới đây. Không được tự nghĩ ra số liệu.
+
+### Bước 1 — Tìm nguồn logic (theo thứ tự tin cậy)
+
+Đường dẫn gốc: `C:\Users\ADMIN\Downloads\game\assets\src\` (gọi tắt là `src/`).
+
+| # | Nguồn | Lấy được gì | Cách đọc |
+|---|---|---|---|
+| 1 | Bảng `src/data/TAB_*.lua` | Số liệu: chi phí, thưởng, giới hạn, quái, rơi đồ | Dòng `TAB_X[-1]` là tên cột. Đọc bằng `art-src/tools/lua2py.py` (`load_tab(datadir, 'TAB_X')`) |
+| 2 | Client Lua `src/app/<thư mục>/UI*.lua` | **Kiểm tra phía client** (đủ cấp? đủ vật phẩm? đủ lượt?) = server phải kiểm y hệt. **Tham số gửi lên** (`reader.xxx = ...` trước `NetWorkManager.sendMsg(MSGID_..._REQ)`). **Client đổi gì sau khi nhận RESP** (`onMessage` → `MSGID_..._RESP`) = kết quả server trả về | Tìm `sendMsg(msg_pb.MSGID_` và `elseif msgId == msg_pb.MSGID_` trong file màn |
+| 3 | Cache client `src/cache/*.lua` (vd `HeroCache`, `ItemCache`, `LocalData`) | Công thức client tự tính (lọc, đếm, ghép bảng) | Tìm hàm được màn gọi |
+| 4 | Giao thức `src/<module>_pb.lua` | Tên message + **các trường** của REQ/RESP và struct dữ liệu → mô hình dữ liệu cần lưu | Tìm `*_FIELD.name` trong message tương ứng |
+| 5 | **Văn bản luật** `TAB_Rule` (118 luật) → `u_describeid` → `TAB_Describe.s_Describe_cn` | Cơ chế server bằng lời: giờ reset, số lượt, cách tính điểm, chu kỳ thưởng… (vd luật 9 Tầm Bảo: "0h mỗi ngày cài lại…, mỗi lần +10 điểm May Mắn, 1000 điểm nhận quà") | Màn gốc gọi `g_openDlgWithName("UIRule", nil, {id})` → biết id luật của màn |
+| 6 | Hằng số & giới hạn | `TAB_GlobleValue` (hằng số), `TAB_Vip` (giới hạn theo VIP — dùng VIP0), `TAB_PurchaseTimes` (giá mua lượt), `TAB_Source`/`TAB_OpenShow`/`TAB_Adventure` (cấp mở) | Client gọi `g_tab("TAB_GlobleValue", id, "Value")` — id ghi kèm chú thích tiếng Trung giải thích ý nghĩa |
+| 7 | Câu thông báo | `g_getStrById(id)` = `TAB_Describe[id].s_Describe_cn` (đã tiếng Việt) → dùng đúng câu này cho thông báo lỗi/tips | |
+| 8 | Báo cáo trận thật `src/report_*` (54 file, bảng Lua) | Dữ liệu trận do server gốc trả: đội, chỉ số, buff, kỹ năng, kết quả → đối chiếu khi làm chế độ có chiến đấu | Đọc như bảng Lua (`lua2py`) |
+| 9 | **Không có ở đâu** | → **QUY ƯỚC** | Xem Bước 3 |
+
+### Bước 2 — Viết bảng logic trước khi code
+
+Thêm vào `docs/BE_ORIGINAL_AUDIT.md` một mục cho module, dạng:
+
+| Message gốc | Endpoint mới | Logic | Nguồn (file:dòng / bảng / luật) |
+|---|---|---|---|
+| `MSG_ADVENTURE_START_REQ` (configid, heroids) | `POST /api/original/risks/{id}/start` | Kiểm cấp ≥ `TAB_GlobleValue` 10142; trừ 8003 theo `TAB_AdventureMission`…; lưu thời điểm bắt đầu | `risks/UIRisks.lua:109`, `TAB_AdventureMission` |
+
+Chủ dự án duyệt bảng này rồi mới code.
+
+### Bước 3 — QUY ƯỚC (khi không có nguồn)
+- Chọn cách **đơn giản nhất mà khớp mô tả của client/luật**. Ví dụ: luật ghi "reset 0h" → reset theo `GameTime.today()`.
+- Ghi vào bảng QUY ƯỚC của `docs/BE_ORIGINAL_AUDIT.md`: số thứ tự Qn, nội dung, lý do.
+- Trong code, đặt hằng số ở một chỗ (`private static final`) với comment `// QUY ƯỚC Qn: ...`.
+- Mặc định đã chốt:
+  - VIP = 0.
+  - Không có nạp tiền: nhánh trả phí thì bỏ, hoặc mở bằng KC nếu chủ dự án đồng ý.
+  - Chế độ liên server → đối thủ là bot/dữ liệu người chơi local.
+
+### Bước 4 — Xuất dữ liệu bảng gốc
+1. Thêm bảng vào `art-src/tools/hvbv_original_tables.py`:
+   - Dùng `rows(datadir, 'TAB_X')`, gom vào một file `original-<module>.json`.
+   - Có `schemaVersion`, `sourceFiles`, chỉ chép cột cần dùng.
+2. **DropID** module dùng phải thêm vào tập `want` trong script, thì `original-drops.json` mới chứa nhóm rơi đó.
+3. Chạy lệnh:
+   `python3 art-src/tools/hvbv_original_tables.py C:\Users\ADMIN\Downloads\game\assets\src\data src/main/resources/static/classic/data`
+4. Chép file JSON mới sang `target/classes/static/classic/data/`.
+5. Các file JSON này **là dữ liệu gốc bản quyền** → không commit lên remote public (xem F1).
+
+### Bước 5 — Khung code BE (theo mẫu có sẵn)
+
+| Phần | Mẫu để copy | Ghi chú |
+|---|---|---|
+| Catalog đọc JSON | `OriginalPveCatalog`, `OriginalCampaignCatalog` | `@Component`, đọc `classpath:static/classic/data/original-<module>.json` |
+| Trạng thái theo người chơi | entity `OriginalPveState` / `OriginalCampaignState` + repository | Bảng **mới**, không sửa bảng cũ. Dữ liệu lồng nhau lưu cột JSON. Đăng ký xóa trong `GuestCleanupService` (setter injection như các repo gốc khác) |
+| Service | `OriginalPveService` | Khóa người chơi `playerRepo.findByIdForUpdate(...)`. Kiểm tra y như client. Trao thưởng `OriginalRewardService.grant(...)`, trừ vật phẩm `addStack(id, -n)`. Đánh quái `OriginalMonsterBattleService.fight(...)` với quái `TAB_Monster`. Đội hình gốc qua `CombatTeamBuilderService`. Ngày/giờ dùng `util.GameTime` |
+| Controller | `OriginalPveApiController` | Prefix `/api/original/<module>`. Lỗi nghiệp vụ ném `IllegalStateException`/`IllegalArgumentException` (đã map trong `ApiExceptionHandler`) |
+| Nhiệm vụ | `OriginalMissionService` | Hành động có `Type` nhiệm vụ thì ghi tiến độ (task B3) |
+| Test | `OriginalPveApiIntegrationTest` | Ít nhất: luồng thành công đúng số liệu bảng gốc, 1 luồng bị từ chối, 1 assert số liệu lấy thẳng từ bảng |
+
+### Bước 6 — FE
+1. Xuất màn gốc:
+   `uv run --with pillow python art-src/tools/csb_export.py C:\Users\ADMIN\Downloads\game\assets src/main/resources/static/assets/hvbv-pack UIxxx.csb ...`
+   - Ảnh lẻ trong atlas (không nằm trong csb) xuất bằng `export_tex({'path': 'ten.png', 'plist': None, 'type': 1})`.
+   - Chép sang `target/classes/static/assets/hvbv-pack/`.
+2. Tạo `static/classic/screens/<module>.js` theo mẫu `tower.js`:
+   - `openHvbvScreen('UIxxx')`, `ui.text/ui.click/ui.show`.
+   - Ô tướng dùng `heroItemCell`, sao dùng `setOriginalStars`.
+   - Chữ lấy từ `TAB_Describe`/csb, dịch nốt chữ Trung.
+3. Khai API trong `core/api.js`, nối lối vào (Thành Chính `main.js` / Mạo Hiểm / Ra Trận…) đúng chỗ của bản gốc.
+
+### Bước 7 — Xong khi
+- [ ] Bảng logic (Bước 2) + QUY ƯỚC (Bước 3) đã ghi trong `BE_ORIGINAL_AUDIT.md`.
+- [ ] `mvn -B test` xanh (trừ 2 test APK nếu chưa làm A8); `node --input-type=module --check` cho file JS đã sửa.
+- [ ] Thử trên `http://localhost:8080`: luồng chính chạy, Console không lỗi đỏ, không request 4xx/5xx ngoài ý muốn.
+- [ ] Cập nhật trạng thái trong `docs/TONG_HOP_CHUC_NANG_HVBV.md` và bảng Phần 1, ghi `docs/AI_WORKLOG.md`.

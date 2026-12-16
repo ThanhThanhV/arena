@@ -2,7 +2,7 @@
 // Dưỡng (cấp, chỉ số, kỹ năng), Trang Bị (4 trang bị + 2 Ấn Ký, mặc nhanh), Thiên Phú (3 ô).
 // Chọn trang bị: UIMyHeroEquip. Thiên Phú / Ấn Ký dùng các popup gốc đã tái hiện (talent.js, sigil.js).
 
-import { itemCell, mountHvbvScreen, mountItem, openHvbvScreen, qualityFrame, uiTex } from '../engine/csb-ui.js';
+import { itemCell, mountHvbvScreen, mountItem, openHvbvScreen, qualityFrame, setOriginalStars, uiTex } from '../engine/csb-ui.js';
 import { renderEquipIcon, renderRelicIcon, renderSigilIcon } from '../engine/icons.js';
 import { packIcon } from '../engine/icon-pack.js';
 import { modelFor } from '../core/hero-map.js';
@@ -12,7 +12,7 @@ import { openHvbvLearnTalent, openHvbvTalentSkillUp, talentSkillIconUrl, talentQ
 import { openHvbvRuneList, sigilQuality } from './sigil.js';
 import { openHvbvRuneTips } from './bag.js';
 import { openOriginalCodex } from './original-codex-skin.js';
-import { clearOriginalCanonicalTab, renderOriginalCanonicalTab } from './original-hero-tabs.js';
+import { bindOriginalHeroLock, clearOriginalCanonicalTab, renderOriginalCanonicalTab } from './original-hero-tabs.js';
 import { openNativeAdvancePopup, openNativeRebirthPopup, openNativeSkillTips, openNativeSkinPopup } from './original-hero-popups.js';
 import { openComicConfirmModal } from '../core/confirm.js';
 import { openLine } from './line.js';
@@ -99,7 +99,11 @@ let originalDetail = null;
 let originalFormation = null;
 let formationScreen = null;
 
-async function loadOriginalHeroCatalog() {
+async function loadOriginalHeroCatalog(force = false) {
+    if (force) {
+        originalHeroes = null;
+        originalCatalogPromise = null;
+    }
     if (originalHeroes) return originalHeroes;
     if (!originalCatalogPromise) {
         originalCatalogPromise = Promise.all([
@@ -111,15 +115,28 @@ async function loadOriginalHeroCatalog() {
                 if (!Array.isArray(data.heroes) || data.totalHeroes !== 97) throw new Error('Danh sách sở hữu tướng gốc không hợp lệ');
                 // Collection API trả về nguồn catalog + trạng thái sở hữu theo originalHeroId.
                 // Không đọc/mapping templateCode của 19 tướng prototype.
-                originalHeroes = data.heroes.map(entry => ({
-                    ...entry.source,
-                    originalHeroId: entry.originalHeroId,
-                    owned: entry.owned,
-                    instances: (entry.instances || [])
-                        .map(instance => ({ instanceId: Number(instance.instanceId ?? instance.id) }))
-                        .filter(instance => Number.isSafeInteger(instance.instanceId) && instance.instanceId > 0),
-                    deployedInFormation: (entry.instances || []).some(instance => deployedIds.has(Number(instance.instanceId ?? instance.id)))
-                }));
+                originalHeroes = data.heroes.map(entry => {
+                    const instances = (entry.instances || [])
+                        .map(instance => {
+                            const instanceId = Number(instance.instanceId ?? instance.id);
+                            return {
+                                instanceId,
+                                level: Number(instance.level || 1),
+                                stars: Number(instance.stars || entry.source?.initialStar || 1),
+                                breakthroughLevel: Number(instance.breakthroughLevel || 0),
+                                selectedModelId: instance.selectedModelId || null,
+                                deployedInFormation: deployedIds.has(instanceId),
+                            };
+                        })
+                        .filter(instance => Number.isSafeInteger(instance.instanceId) && instance.instanceId > 0);
+                    return {
+                        ...entry.source,
+                        originalHeroId: entry.originalHeroId,
+                        owned: entry.owned || instances.length > 0,
+                        instances,
+                        deployedInFormation: instances.some(instance => instance.deployedInFormation)
+                    };
+                });
                 return originalHeroes;
             })
             .catch(error => { originalCatalogPromise = null; throw error; });
@@ -127,9 +144,46 @@ async function loadOriginalHeroCatalog() {
     return originalCatalogPromise;
 }
 
+document.addEventListener('classic:original-heroes-changed', () => {
+    originalHeroes = null;
+    originalCatalogPromise = null;
+    if (bag && bag.host.style.display !== 'none') {
+        loadOriginalHeroCatalog(true).then(() => renderBag()).catch(() => {});
+    }
+});
+
+function getOwnedBagInstances(filterRace = 6) {
+    const playableHeroes = (originalHeroes || []).filter(h => h.playable === true);
+    const items = [];
+    for (const h of playableHeroes) {
+        if (!h.owned || !Array.isArray(h.instances) || !h.instances.length) continue;
+        for (const inst of h.instances) {
+            items.push({
+                ...h,
+                instanceId: inst.instanceId,
+                level: inst.level,
+                stars: inst.stars,
+                breakthroughLevel: inst.breakthroughLevel,
+                selectedModelId: inst.selectedModelId,
+                deployedInFormation: inst.deployedInFormation,
+            });
+        }
+    }
+    items.sort((a, b) =>
+        (Number(b.deployedInFormation) - Number(a.deployedInFormation))
+        || (Number(b.stars || 0) - Number(a.stars || 0))
+        || (Number(b.level || 0) - Number(a.level || 0))
+        || (Number(b.breakthroughLevel || 0) - Number(a.breakthroughLevel || 0))
+        || (Number(a.sequence || 0) - Number(b.sequence || 0))
+        || (Number(a.id) - Number(b.id))
+        || (Number(a.instanceId) - Number(b.instanceId))
+    );
+    return filterRace === 6 ? items : items.filter(h => Number(h.race) === filterRace);
+}
+
 export async function openHeroBag() {
     ensureCss();
-    try { await loadOriginalHeroCatalog(); }
+    try { await loadOriginalHeroCatalog(true); }
     catch (e) { showToast(e.message || 'Không tải được danh sách tướng gốc', true); return; }
     if (!bag) {
         const host = document.createElement('div');
@@ -201,13 +255,6 @@ export async function openHeroBag() {
         Object.entries(RACE_BTN).forEach(([btn, race]) => ui.click(btn, () => { bag.filter = race; renderBag(); }));
         ui.show('Button_type_7');
         document.addEventListener('classic:state', () => { if (bag && bag.host.style.display !== 'none') renderBag(); });
-        document.addEventListener('classic:original-heroes-changed', () => {
-            originalHeroes = null;
-            originalCatalogPromise = null;
-            if (bag && bag.host.style.display !== 'none') {
-                loadOriginalHeroCatalog().then(() => renderBag()).catch(() => {});
-            }
-        });
     }
     bag.host.style.display = '';
     if (bag.syncTopTabs) bag.syncTopTabs();
@@ -248,17 +295,17 @@ function renderBag() {
     const playableHeroes = (originalHeroes || []).filter(h => h.playable === true);
     const isLibrary = bag.page === 'library';
     const codexById = new Map((originalCodex?.entries || []).map(e => [Number(e.originalHeroId), e]));
-    const sourceList = isLibrary ? playableHeroes : playableHeroes.filter(h => h.owned);
-    const heroes = [...sourceList].sort((a, b) => {
-        if (isLibrary) {
+    const allOwnedInstances = isLibrary ? [] : getOwnedBagInstances(6);
+    const heroes = isLibrary
+        ? [...playableHeroes].sort((a, b) => {
             const ca = codexById.get(Number(a.id));
             const cb = codexById.get(Number(b.id));
             const claimA = (ca?.unlocked && !ca?.claimed) ? 0 : (a.owned ? 1 : 2);
             const claimB = (cb?.unlocked && !cb?.claimed) ? 0 : (b.owned ? 1 : 2);
             if (claimA !== claimB) return claimA - claimB;
-        }
-        return (Number(a.sequence || 0) - Number(b.sequence || 0)) || (a.id - b.id);
-    }).filter(h => bag.filter === 6 || Number(h.race) === bag.filter);
+            return (Number(a.sequence || 0) - Number(b.sequence || 0)) || (a.id - b.id);
+        }).filter(h => bag.filter === 6 || Number(h.race) === bag.filter)
+        : (bag.filter === 6 ? allOwnedInstances : allOwnedInstances.filter(h => Number(h.race) === bag.filter));
 
     Object.entries(RACE_BTN).forEach(([btn, race]) => {
         const b = ui.el(btn);
@@ -266,7 +313,7 @@ function renderBag() {
     });
 
     heroes.forEach(h => {
-        const el = originalHeroCell(ui, h);
+        const el = originalHeroCell(ui, h, isLibrary);
         if (!el) return;
         if (isLibrary) {
             const entry = codexById.get(Number(h.id));
@@ -302,7 +349,8 @@ function renderBag() {
         }
         el.onclick = (ev) => {
             ev.stopPropagation();
-            openOriginalHeroDetail(h).catch(error => showToast(error.message || 'Không mở được hồ sơ tướng', true));
+            openOriginalHeroDetail(h, isLibrary ? null : h.instanceId)
+                .catch(error => showToast(error.message || 'Không mở được hồ sơ tướng', true));
         };
         list.appendChild(el);
     });
@@ -313,7 +361,9 @@ function renderBag() {
         const claimable = originalCodex?.claimableGems ?? 0;
         ui.text('Text_diamond_num', `Thư viện ${unlockedCount}/${playableHeroes.length}` + (claimable > 0 ? ` • +${claimable}💎` : ''));
     } else {
-        ui.text('Text_diamond_num', `Sở hữu: ${ownedTotal} (${heroes.length})`);
+        ui.text('Text_diamond_num', bag.filter === 6
+            ? `Túi: ${allOwnedInstances.length}/500`
+            : `Túi: ${heroes.length}/${allOwnedInstances.length}`);
     }
 }
 
@@ -502,25 +552,36 @@ async function openOriginalFormation() {
     renderOwned();
 }
 
-function originalHeroCell(ui, h) {
+function originalHeroCell(ui, h, isLibrary = false) {
     // Dùng đúng Panel_heroitem được dựng từ CSB UIMyHeroBag; không tự tạo card HTML/CSS.
     const row = ui.clone('Panel_heroitem');
     if (!row) return null;
     const el = row.root;
     el.classList.remove('hvu-hide');
     el.classList.add('hv-cell');
-    const quality = Math.max(2, Math.min(6, Math.ceil(Number(h.quality || (h.initialStar || 1) * 2) / 2)));
+    const isInstance = !isLibrary && Number.isSafeInteger(h.instanceId) && h.instanceId > 0;
+    const stars = isInstance ? Number(h.stars || h.initialStar || 1) : Number(h.initialStar || 1);
+    const quality = stars >= 10 ? 6 : stars >= 6 ? 5 : Math.max(2, Math.min(6, Math.ceil(Number(h.quality || stars * 2) / 2)));
     setBg(row.el('Image_bg'), qualityFrame(quality));
-    setBg(row.el('Image_icon'), h.headAvailable ? heroHeadUrl(h) : (h.drawAvailable ? heroDrawUrl(h) : ''));
+    const headSrc = (isInstance && h.selectedModelId)
+        ? `${ICON}HeroHead/herohead_${h.selectedModelId}.png`
+        : (h.headAvailable ? heroHeadUrl(h) : (h.drawAvailable ? heroDrawUrl(h) : ''));
+    setBg(row.el('Image_icon'), headSrc);
     setBg(row.el('Image_race_type'), uiTex(RACE_ICONS[h.race] || 'common_33.png'));
     row.hide('Image_rank');
     row.show('Image_line', !!h.deployedInFormation);
-    row.hide('Text_lv');
+    if (isInstance) {
+        row.show('Text_lv', true);
+        row.text('Text_lv', String(h.level || 1));
+    } else {
+        row.hide('Text_lv');
+    }
     const lock = row.el('Image_lock_0');
     if (lock) lock.classList.toggle('hvu-hide', !!h.owned);
-    row.hide('Panel_star_high');
-    setStars(row, row.el('Panel_star'), h.initialStar || 1);
-    el.title = `${h.originalName || h.name || 'Tướng'} • ${h.owned ? 'Đã sở hữu' : 'Chưa sở hữu'} • ${h.raceName || ''} • ${h.typeName || ''} • ID ${h.id}`;
+    starPanels(row, 'Panel_star', 'Panel_star_high', stars);
+    el.title = isInstance
+        ? `${h.originalName || h.name || 'Tướng'} • Lv.${h.level || 1} • ${stars}★ • ${h.raceName || ''} • #${h.instanceId}`
+        : `${h.originalName || h.name || 'Tướng'} • ${h.owned ? 'Đã sở hữu' : 'Chưa sở hữu'} • ${h.raceName || ''} • ${h.typeName || ''} • ID ${h.id}`;
     return el;
 }
 
@@ -711,6 +772,7 @@ function renderOriginalDetail() {
 
     const instanceId = current.instanceId;
     const owned = Number.isSafeInteger(instanceId) && instanceId > 0;
+    bindOriginalHeroLock(ui, instanceId);
     const curStars = current.progression?.currentStars || hero.initialStar || 1;
     starPanels(ui, 'Panel_main_star', 'Panel_main_star_high', curStars);
 
@@ -737,19 +799,20 @@ function renderOriginalDetail() {
             try {
                 current.progression = await GameApi.getOriginalHeroInstanceProgression(instanceId);
                 starPanels(ui, 'Panel_main_star', 'Panel_main_star_high', current.progression?.currentStars || hero.initialStar || 1);
+                document.dispatchEvent(new Event('classic:original-heroes-changed'));
             } catch { /* bỏ qua */ }
         },
         onHeroDeleted: async () => {
             originalHeroes = null;
             originalCatalogPromise = null;
             current.close();
-            await loadOriginalHeroCatalog();
+            await loadOriginalHeroCatalog(true);
             renderBag();
         }
     });
 }
 
-async function openOriginalHeroDetail(hero) {
+async function openOriginalHeroDetail(hero, preferredInstanceId = null) {
     if (originalDetail) originalDetail.close();
     const ui = await openHvbvScreen('UIMyHero', {
         touchClose: false,
@@ -762,7 +825,10 @@ async function openOriginalHeroDetail(hero) {
         if (originalDetail) originalDetail.closed = true;
         ui.close();
     };
-    const instanceRef = (hero.instances || []).find(x => x && (x.instanceId != null || x.id != null));
+    const explicitId = Number(preferredInstanceId);
+    const instanceRef = (Number.isSafeInteger(explicitId) && explicitId > 0)
+        ? ((hero.instances || []).find(x => x && Number(x.instanceId ?? x.id) === explicitId) || { instanceId: explicitId })
+        : (hero.instances || []).find(x => x && (x.instanceId != null || x.id != null));
     const instanceId = Number(instanceRef?.instanceId ?? instanceRef?.id);
     const current = {
         ui, hero, close, tab: 'culture', closed: false,
@@ -814,6 +880,7 @@ async function openOriginalHeroDetail(hero) {
         rbBtn.title = 'Tái Sinh (Hoàn 100% Vàng, EXP, Đá Tiến Bậc về Lv.1)';
         ui.click('Button_rebirth', () => openNativeRebirthPopup(current.instanceId, hero, current.progression, async () => {
             current.progression = await GameApi.getOriginalHeroInstanceProgression(current.instanceId);
+            document.dispatchEvent(new Event('classic:original-heroes-changed'));
             renderOriginalDetail();
         }));
     }
@@ -841,12 +908,18 @@ async function openOriginalHeroDetail(hero) {
         }));
     }
 
-    setBg(ui.el('Image_draw'), hero.drawAvailable ? heroDrawUrl(hero) : '');
+    const initialModelId = hero.selectedModelId || instanceRef?.selectedModelId || null;
+    setBg(ui.el('Image_draw'), initialModelId
+        ? `${ICON}HeroDraw/herodraw_${initialModelId}.png`
+        : (hero.drawAvailable ? heroDrawUrl(hero) : ''));
     const hasAltSkins = current.instanceId && Array.isArray(hero.models) && hero.models.length > 1;
     ui.show('Button_skin_btn', Boolean(hasAltSkins));
     if (hasAltSkins) {
         ui.click('Button_skin_btn', () => openNativeSkinPopup(current.instanceId, (equippedModelId) => {
-            if (equippedModelId) setBg(ui.el('Image_draw'), `${ICON}HeroDraw/herodraw_${equippedModelId}.png`);
+            if (equippedModelId) {
+                setBg(ui.el('Image_draw'), `${ICON}HeroDraw/herodraw_${equippedModelId}.png`);
+                document.dispatchEvent(new Event('classic:original-heroes-changed'));
+            }
         }).catch(err => showToast(err.message || 'Không mở được Skin', true)));
     }
     ui.text('Text_heroname', hero.originalName || hero.name || `Hero #${hero.id}`);
@@ -885,6 +958,7 @@ async function openOriginalHeroDetail(hero) {
                 await openNativeAdvancePopup(active.instanceId, hero, current, async (newProg) => {
                     if (originalDetail !== active || active.closed) return;
                     active.progression = newProg;
+                    document.dispatchEvent(new Event('classic:original-heroes-changed'));
                     renderOriginalDetail();
                 });
                 return;
@@ -895,6 +969,7 @@ async function openOriginalHeroDetail(hero) {
             active.progression = updated;
             active.progressionLoading = false;
             await refreshState();
+            document.dispatchEvent(new Event('classic:original-heroes-changed'));
             renderOriginalDetail();
         } catch (error) {
             if (originalDetail === active && !active.closed) {
@@ -907,6 +982,17 @@ async function openOriginalHeroDetail(hero) {
     }));
     ui.all('Button_back').forEach(button => ui.click(button, close));
     const moveHero = (delta) => {
+        const isLib = bag && bag.page === 'library';
+        if (!isLib && current.instanceId) {
+            const ordered = getOwnedBagInstances(bag ? bag.filter : 6);
+            const idx = ordered.findIndex(item => Number(item.instanceId) === Number(current.instanceId));
+            if (idx < 0 || !ordered.length) return;
+            const next = ordered[(idx + delta + ordered.length) % ordered.length];
+            close();
+            openOriginalHeroDetail(next, next.instanceId)
+                .catch(error => showToast(error.message || 'Không chuyển được tướng', true));
+            return;
+        }
         const ordered = (originalHeroes || []).filter(item => item.playable === true).sort((a, b) =>
             (Number(a.sequence || 0) - Number(b.sequence || 0)) || (Number(a.id) - Number(b.id)));
         const currentIndex = ordered.findIndex(item => Number(item.id) === Number(hero.id));
@@ -1423,15 +1509,8 @@ function renderGift(ui, h) {
 
 // ------------------------------------------------------------------ Thức Tỉnh (Panel_star_up)
 function starPanels(ui, normal, high, n) {
-    const p = ui.el(normal);
-    const ph = ui.el(high);
-    const over = n > 5;
-    if (p) { p.classList.toggle('hvu-hide', over); setStars(ui, p, n); }
-    if (ph) {
-        ph.classList.toggle('hvu-hide', !over);
-        const t = ph.querySelector('[data-n="Text_star_lv"]');
-        if (t) t.textContent = String(n - 5);
-    }
+    // g_setStar gốc: 6–9★ sao tím, 10★+ sao đỏ (xem setOriginalStars)
+    setOriginalStars(ui.el(normal), ui.el(high), n);
 }
 
 /** Tự chọn phôi Thức Tỉnh như backend yêu cầu: bản thể chính, tướng chỉ định, phôi cùng hệ (tướng hoặc mảnh). */

@@ -238,6 +238,7 @@ export async function openResearch(initialTab = 1) {
             try {
                 const res = await GameApi.awakenOriginalHero(selectedAwakenId, null);
                 showToast(res.message || 'Thức Tỉnh thành công!');
+                document.dispatchEvent(new Event('classic:original-heroes-changed'));
                 await refreshState();
                 await reload();
             } catch (e) {
@@ -277,6 +278,7 @@ export async function openResearch(initialTab = 1) {
                 const res = await GameApi.batchDismantleOriginalHeroes(ids);
                 selectedSendIds.clear();
                 showToast(res.message || `Đã điều trả ${ids.length} tướng!`);
+                document.dispatchEvent(new Event('classic:original-heroes-changed'));
                 await refreshState();
                 await reload();
             } catch (e) {

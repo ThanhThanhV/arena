@@ -63,6 +63,51 @@ function ensureCss() {
     cssDone = true;
 }
 
+/**
+ * g_setStar (utils/help.lua) của Học Viện Bá Vương:
+ *  1–5★: star_1 (vàng) × n · 6–9★: star_2 (tím) × (n−5) · 10★: star_3 (đỏ) không số
+ *  11–12★: star_3 + số n−10 · 13–17★: star_3 + "3" · 18–22★: common_395 · ≥23★: common_398.
+ * Sao thường được căn giữa trong Panel_star như gốc (index = (5 − k)/2 + i).
+ */
+export function setOriginalStars(normalEl, highEl, nowStar, center = true) {
+    const n = Math.max(0, Number(nowStar) || 0);
+    if (!normalEl && !highEl) return;
+    if (n <= 9) {
+        const k = n >= 6 ? n - 5 : n;
+        const tex = uiTex(n >= 6 ? 'star_2.png' : 'star_1.png');
+        if (normalEl) {
+            const stars = [...normalEl.children].filter(c => /^Image_star(_\d+)?$/.test(c.dataset.n || ''));
+            const pw = parseFloat(normalEl.style.width) || normalEl.offsetWidth || 150;
+            stars.forEach((el, idx) => {
+                const i = idx + 1;
+                el.style.backgroundImage = `url('${tex}')`;
+                el.classList.toggle('hvu-hide', i > k);
+                if (center && k > 0) {
+                    const index = (5 - k) / 2 + i;
+                    el.style.left = `${(index - 1) * (pw / 5)}px`;
+                }
+            });
+            normalEl.classList.remove('hvu-hide');
+        }
+        if (highEl) highEl.classList.add('hvu-hide');
+        return;
+    }
+    if (normalEl) normalEl.classList.add('hvu-hide');
+    if (!highEl) return;
+    highEl.classList.remove('hvu-hide');
+    const txt = highEl.querySelector('[data-n="Text_star_lv"]');
+    const img = highEl.querySelector('[data-n="Image_star"]');
+    let tex = 'star_3.png';
+    let label = '';
+    if (n > 10) {
+        label = (n >= 13 && n < 18) ? '3' : String(n - 10);
+        if (n >= 18 && n < 23) { tex = 'common_395.png'; label = ''; }
+        else if (n >= 23) { tex = 'common_398.png'; label = ''; }
+    }
+    if (img) img.style.backgroundImage = `url('${uiTex(tex)}')`;
+    if (txt) { txt.textContent = label; txt.classList.toggle('hvu-hide', !label); }
+}
+
 export function uiTex(file) {
     return `${UI_BASE}tex/${file}`;
 }
@@ -432,6 +477,40 @@ export function itemCell(o = {}) {
         lv.textContent = String(o.lv);
         el.appendChild(lv);
     }
+    return el;
+}
+
+/**
+ * Ô tướng gốc dựng từ layout `ItemHero` (ItemHero.lua): khung TAB_StarModel.Quality, đầu tướng,
+ * icon hệ, cấp, sao theo g_setStar, khóa (Image_lock_0), đã chọn (Image_selected), ra trận (Image_line).
+ * `layout` = await loadLayout('ItemHero').
+ */
+export function heroItemCell(layout, o = {}) {
+    ensureCss();
+    const el = document.createElement('div');
+    el.className = 'hvu-item';
+    el.style.width = '110px';
+    el.style.height = '110px';
+    const size = o.size || 110;
+    if (size !== 110) { el.style.transform = `scale(${size / 110})`; el.style.transformOrigin = '0 0'; }
+    const rootNode = (layout?.ch || []).find(c => c.n === 'Panel_root') || layout;
+    const root = buildNode(rootNode);
+    root.style.left = '0px'; root.style.bottom = '0px';
+    el.appendChild(root);
+    const q = (n) => root.querySelector(`[data-n="${n}"]`);
+    const hide = (n, on = true) => q(n)?.classList.toggle('hvu-hide', on);
+    const bg = q('Image_bg'); if (bg) bg.style.backgroundImage = `url('${qualityFrame(o.quality ?? 1)}')`;
+    const ic = q('Image_icon'); if (ic) ic.style.backgroundImage = o.icon ? `url('${o.icon}')` : '';
+    const race = q('Image_race_type');
+    if (race) { if (o.raceTex) race.style.backgroundImage = `url('${uiTex(o.raceTex)}')`; race.classList.toggle('hvu-hide', !o.raceTex); }
+    const lv = q('Text_lv'); if (lv) lv.textContent = o.level ? String(o.level) : '';
+    ['Text_god_equip_quality', 'Text_num', 'Image_help', 'Image_help_player', 'Image_refer', 'Image_dead', 'Image_get', 'Image_line_team']
+        .forEach(n => hide(n));
+    hide('Image_selected', !o.selected);
+    hide('Image_lock_0', !o.locked);
+    hide('Image_line', !o.deployed);
+    if (o.stars != null) setOriginalStars(q('Panel_star'), q('Panel_star_high'), o.stars);
+    else { hide('Panel_star'); hide('Panel_star_high'); }
     return el;
 }
 

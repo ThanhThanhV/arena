@@ -306,6 +306,7 @@ export async function openSummon() {
             await withActionLock(async () => {
                 try {
                     const reward = await GameApi.grantOriginalHeroTutorialFirstSummon();
+                    document.dispatchEvent(new Event('classic:original-heroes-changed'));
                     await refreshState();
                     await load();
                     await openObtainModal({
@@ -350,6 +351,7 @@ export async function openSummon() {
             try {
                 const res = await GameApi.pullOriginalHeroSummon(selectedBanner, count);
                 summonState = res.state;
+                document.dispatchEvent(new Event('classic:original-heroes-changed'));
                 await refreshState();
                 await load();
                 await openObtainModal(res, {
@@ -384,6 +386,7 @@ export async function openSummon() {
             try {
                 const res = await GameApi.redeemOriginalHeroSummonLucky();
                 summonState = res.state;
+                document.dispatchEvent(new Event('classic:original-heroes-changed'));
                 await refreshState();
                 await load();
                 await openObtainModal(res, { bannerKey: 'LUCKY_BOX', count: 1, skipAnim: false });

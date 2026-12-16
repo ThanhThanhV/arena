@@ -196,10 +196,15 @@ export const GameApi = {
     ),
     quickEquipOriginalRelics: (instanceId) => requestJson(`/api/original-heroes/loadout/${instanceId}/relics/quick-equip`, { method: 'POST' }),
     unequipAllOriginalRelics: (instanceId) => requestJson(`/api/original-heroes/loadout/${instanceId}/relics/unequip-all`, { method: 'POST' }),
+    getOriginalHeroLock: (instanceId) => requestJson(`/api/original-hero-progression/instances/${instanceId}/lock`),
+    setOriginalHeroLock: (instanceId, locked) => requestJson(
+        `/api/original-hero-progression/instances/${instanceId}/lock`,
+        { method: 'POST', body: JSON.stringify({ locked: !!locked }) }
+    ),
     getOriginalAwakenPreview: (instanceId) => requestJson(`/api/original-hero-progression/instances/${instanceId}/awaken-preview`),
-    awakenOriginalHero: (instanceId, fodderInstanceIds) => requestJson(
+    awakenOriginalHero: (instanceId, fodderInstanceIds, fodderItemIds = []) => requestJson(
         `/api/original-hero-progression/instances/${instanceId}/awaken`,
-        { method: 'POST', body: JSON.stringify({ fodderInstanceIds }) }
+        { method: 'POST', body: JSON.stringify({ fodderInstanceIds, fodderItemIds }) }
     ),
     resetOriginalHero: (instanceId) => requestJson(`/api/original-hero-progression/instances/${instanceId}/reset`, { method: 'POST' }),
     dismantleOriginalHero: (instanceId) => requestJson(`/api/original-hero-progression/instances/${instanceId}/dismantle`, { method: 'POST' }),

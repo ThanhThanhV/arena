@@ -1,6 +1,8 @@
 package com.academy.arena;
 
+import com.academy.arena.domain.entity.FormationSlot;
 import com.academy.arena.domain.entity.OriginalHeroInstance;
+import com.academy.arena.repository.FormationSlotRepository;
 import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.dto.OriginalHeroAwakeningDtos.AwakenPreviewDto;
 import com.academy.arena.dto.OriginalHeroAwakeningDtos.AwakenResultDto;
@@ -9,6 +11,7 @@ import com.academy.arena.repository.OriginalHeroInstanceRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
 import com.academy.arena.service.OriginalHeroAwakeningService;
 import com.academy.arena.service.OriginalHeroInstanceProgressionService;
+import com.academy.arena.service.OriginalRewardService;
 import com.academy.arena.service.PlayerBootstrapService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest
 @Transactional
@@ -27,6 +31,8 @@ class OriginalHeroAwakeningServiceTest {
     @Autowired private OriginalHeroAwakeningService awakeningService;
     @Autowired private OriginalHeroInstanceProgressionService progressionService;
     @Autowired private PlayerBootstrapService bootstrapService;
+    @Autowired private OriginalRewardService rewardService;
+    @Autowired private FormationSlotRepository slotRepo;
     @Autowired private PlayerProfileRepository playerRepo;
     @Autowired private OriginalHeroInstanceRepository heroRepo;
 
@@ -105,5 +111,95 @@ class OriginalHeroAwakeningServiceTest {
         assertThat(dis.refund().soulCoinsRefunded()).isEqualTo(250L);
         assertThat(dis.refund().breakthroughStonesRefunded()).isEqualTo(250L);
         assertThat(heroRepo.findById(hero.getId())).isEmpty();
+    }
+
+    @Test
+    void dollsReplaceSameRaceFodderButNotSelfAsInUIMyHeroUp() {
+        // Tohka 41514 5★→6★: [0,5,1] bản thể, [44403,5,1] Angela, [4,5,3] cùng hệ 4 → 3 Búp Bê Thần Minh 5 sao (10024)
+        OriginalHeroInstance target = spawn(41514L, 5, 1);
+        OriginalHeroInstance selfCopy = spawn(41514L, 5, 1);
+        OriginalHeroInstance specific = spawn(44403L, 5, 1);
+        rewardService.addStack(player.getId(), 10024, 3);
+
+        AwakenPreviewDto preview = awakeningService.getAwakenPreview(target.getId());
+        assertThat(preview.itemCandidates()).anyMatch(c -> c.itemId() == 10024 && c.count() == 3);
+        assertThat(preview.requirements()).extracting(r -> r.quality()).containsExactly(4, 4, 4);
+
+        // Búp Bê không thay được ô Bản Thể
+        assertThatThrownBy(() -> awakeningService.awaken(target.getId(),
+                List.of(specific.getId(), spawn(43501L, 5, 1).getId()), List.of(10024, 10024, 10024)))
+                .isInstanceOf(IllegalStateException.class);
+
+        AwakenResultDto res = awakeningService.awaken(target.getId(),
+                List.of(selfCopy.getId(), specific.getId()), List.of(10024, 10024, 10024));
+        assertThat(res.newStars()).isEqualTo(6);
+        assertThat(res.foddersConsumed()).isEqualTo(5);
+        assertThat(rewardService.stackCount(player.getId(), 10024)).isZero();
+    }
+
+    @Test
+    void star11UsesItem1032FromBagAndNeedStarGate() {
+        // Tohka 11★→12★: u_Consume2 {{1001,20000},{1032,20}}, u_NeedStar {{11,3},{10,5}}
+        OriginalHeroInstance target = spawn(41514L, 11, 1);
+        OriginalHeroInstance selfCopy = spawn(41514L, 6, 1);
+        OriginalHeroInstance any10 = spawn(43501L, 10, 1);
+        rewardService.addStack(player.getId(), 1032, 20);
+
+        AwakenPreviewDto gated = awakeningService.getAwakenPreview(target.getId());
+        assertThat(gated.starGate().met()).isFalse();
+        assertThat(gated.soulEssenceCost()).isEqualTo(20L);
+        assertThat(gated.soulEssenceOwned()).isEqualTo(20L);
+        assertThatThrownBy(() -> awakeningService.awaken(target.getId(), List.of(selfCopy.getId(), any10.getId()), List.of()))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("Cần sở hữu");
+
+        spawn(43503L, 11, 1);
+        spawn(44506L, 11, 1);
+        spawn(44403L, 10, 1);
+        AwakenPreviewDto open = awakeningService.getAwakenPreview(target.getId());
+        assertThat(open.starGate().met()).isTrue();
+
+        AwakenResultDto res = awakeningService.awaken(target.getId(), List.of(selfCopy.getId(), any10.getId()), List.of());
+        assertThat(res.newStars()).isEqualTo(12);
+        PlayerProfile after = playerRepo.findById(player.getId()).orElseThrow();
+        assertThat(rewardService.stackCount(player.getId(), 1032)).isZero();
+        assertThat(after.getSoulCoins()).isZero();
+        assertThat(after.getBreakthroughStones()).isEqualTo(50_000L - 20_000L);
+    }
+
+    @Test
+    void deployedFodderIsUnloadedAndLockedFodderRejectedAsInUIMyHeroUp() {
+        // Tohka 41514 6★→7★: u_Consume1 {{4,5,4,4}} = 4 tướng hệ Thần Minh 5★
+        OriginalHeroInstance target = spawn(41514L, 6, 1);
+        OriginalHeroInstance a = spawn(43501L, 5, 1);
+        OriginalHeroInstance b = spawn(43503L, 5, 1);
+        OriginalHeroInstance c = spawn(44506L, 5, 1);
+        OriginalHeroInstance d = spawn(44403L, 5, 1);
+
+        FormationSlot slot = slotRepo.findByPlayerIdOrderBySlotIndexAsc(player.getId()).stream()
+                .filter(x -> x.getSlotIndex() == 4).findFirst().orElseGet(() -> {
+                    FormationSlot n = new FormationSlot();
+                    n.setPlayerId(player.getId());
+                    n.setSlotIndex(4);
+                    return n;
+                });
+        slot.setOriginalHeroInstanceId(a.getId());
+        slotRepo.saveAndFlush(slot);
+
+        AwakenPreviewDto preview = awakeningService.getAwakenPreview(target.getId());
+        assertThat(preview.candidates()).anyMatch(x -> x.instanceId() == a.getId() && x.deployed());
+        assertThat(preview.hasItemCost()).isTrue();
+        assertThat(preview.currentMaxLevel()).isGreaterThan(0);
+
+        awakeningService.setLocked(d.getId(), true);
+        assertThatThrownBy(() -> awakeningService.awaken(target.getId(),
+                List.of(a.getId(), b.getId(), c.getId(), d.getId()), List.of()))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("khóa");
+
+        awakeningService.setLocked(d.getId(), false);
+        AwakenResultDto res = awakeningService.awaken(target.getId(),
+                List.of(a.getId(), b.getId(), c.getId(), d.getId()), List.of());
+        assertThat(res.newStars()).isEqualTo(7);
+        assertThat(slotRepo.findByPlayerIdOrderBySlotIndexAsc(player.getId()))
+                .noneMatch(s -> a.getId().equals(s.getOriginalHeroInstanceId()));
     }
 }

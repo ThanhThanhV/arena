@@ -7,7 +7,7 @@
 import { GameApi } from '../core/api.js';
 import { openComicConfirmModal } from '../core/confirm.js';
 import { escapeHtml, fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
-import { itemCell, mountItem, openHvbvScreen, qualityFrame, uiTex, wrapUi } from '../engine/csb-ui.js';
+import { itemCell, mountItem, openHvbvScreen, qualityFrame, setOriginalStars, uiTex, wrapUi } from '../engine/csb-ui.js';
 import { renderEquipIcon, renderRelicIcon, renderSigilIcon, renderTalentIcon } from '../engine/icons.js';
 import { packIcon } from '../engine/icon-pack.js';
 import { sigilQuality } from './sigil.js';
@@ -90,15 +90,25 @@ function setStars(panel, n, prefix = 'Image_star_') {
 }
 
 function starPanels(ui, normal, high, n) {
-    const p = ui.el(normal);
-    const ph = ui.el(high);
-    const over = n > 5;
-    if (p) { p.classList.toggle('hvu-hide', over); setStars(p, n); }
-    if (ph) {
-        ph.classList.toggle('hvu-hide', !over);
-        const t = ph.querySelector('[data-n="Text_star_lv"]');
-        if (t) t.textContent = String(n - 5);
-    }
+    setOriginalStars(ui.el(normal), ui.el(high), n);
+}
+
+/** UIMyHero.heroLock (MSG_HERO_LOCK): khóa thì nút sáng, mở khóa thì xám; tướng khóa không làm phôi được. */
+export async function bindOriginalHeroLock(ui, instanceId) {
+    const btn = ui?.el?.('Button_lock');
+    if (!btn) return;
+    const owned = Number.isSafeInteger(instanceId) && instanceId > 0;
+    btn.classList.toggle('hvu-hide', !owned);
+    if (!owned) return;
+    const paint = (locked) => { btn.style.filter = locked ? '' : 'grayscale(1) brightness(.8)'; btn.dataset.locked = locked ? '1' : '0'; };
+    try { paint((await GameApi.getOriginalHeroLock(instanceId)).locked); } catch { paint(false); }
+    ui.click('Button_lock', () => withActionLock(async () => {
+        try {
+            const res = await GameApi.setOriginalHeroLock(instanceId, btn.dataset.locked !== '1');
+            paint(res.locked);
+            showToast(res.locked ? 'Đã khóa Anh Hùng' : 'Đã mở khóa Anh Hùng');
+        } catch (e) { showToast(e.message || 'Không đổi được trạng thái khóa', true); }
+    }));
 }
 
 export function clearOriginalCanonicalTab(ui) {
@@ -625,156 +635,252 @@ async function openOriginalTalentPopup(instanceId, slotState, availableTalents, 
 // TAB 4: THỨC TỈNH (Panel_use_4 gốc + Chọn tiêu hao HVBV)
 // =====================================================================
 async function renderNativeStarTab(ui, instanceId, hero, progression, onHeroChanged, _onHeroDeleted) {
+    // Bám UIMyHero.showStar / drawStar / drawStarHeroNum / starUpRequest của Học Viện Bá Vương.
     let preview = await GameApi.getOriginalAwakenPreview(instanceId);
-    // pickedByReq[reqIdx] = Set of instanceId
+    // pickedByReq[i] = Set id đã đặt vào ô tiêu hao i (id tướng, hoặc 'item:<itemId>:<n>' cho Búp Bê)
     let pickedByReq = [];
 
-    const resetPicks = () => {
-        pickedByReq = (preview.requirements || []).map(() => new Set());
-    };
-    resetPicks();
-
+    // UIMyHeroUp.initDatas: đúng sao; 0 = bản thể (đúng configid), 1..5 cùng hệ, -1 bất kỳ, còn lại = configid chỉ định.
     const matchesReq = (req, cand) => {
         if (cand.stars !== req.requiredStars) return false;
         if (req.matchKind === 'SELF') return Number(cand.originalHeroId) === Number(preview.originalHeroId);
-        if (req.matchKind === 'SPECIFIC_HERO') return Number(cand.originalHeroId) === Number(req.targetValue) || Number(cand.heroGroupId) === Number(req.targetValue);
+        if (req.matchKind === 'SPECIFIC_HERO') return Number(cand.originalHeroId) === Number(req.targetValue);
         if (req.matchKind === 'SAME_RACE') return Number(cand.race) === Number(req.targetValue);
         return true; // ANY_RACE
     };
-
+    // Búp Bê (TAB_Item ItemType 1023): đúng Star, cùng HeroRace (ô hệ) hoặc ô bất kỳ; không thay Bản Thể / tướng chỉ định.
+    const dollEntries = (req) => {
+        if (req.matchKind !== 'SAME_RACE' && req.matchKind !== 'ANY_RACE') return [];
+        const out = [];
+        (preview.itemCandidates || []).forEach(it => {
+            if (it.stars !== req.requiredStars) return;
+            if (req.matchKind === 'SAME_RACE' && Number(it.race) !== Number(req.targetValue)) return;
+            for (let i = 1; i <= Number(it.count || 0) && i <= 50; i++) {
+                out.push({ instanceId: `item:${it.itemId}:${i}`, isItem: true, name: it.name, stars: it.stars, level: 0,
+                    icon: `${ICON}Item/item_${it.icon || it.itemId}.png`, quality: Math.min(6, it.stars) });
+            }
+        });
+        return out;
+    };
     const allPickedIds = () => {
         const ids = [];
         pickedByReq.forEach(s => s.forEach(id => ids.push(id)));
         return ids;
     };
 
+    // drawStar: ô trống tự đặt tướng chưa khóa, không ra trận/cộng hưởng, đúng sao:
+    // ô bản thể / ô tướng chỉ định, và ô cùng hệ 3★.
+    const autoFill = () => {
+        pickedByReq = (preview.requirements || []).map(() => new Set());
+        const used = new Set();
+        (preview.requirements || []).forEach((req, i) => {
+            const auto = req.matchKind === 'SELF' || req.matchKind === 'SPECIFIC_HERO'
+                || (req.matchKind === 'SAME_RACE' && req.requiredStars === 3);
+            if (!auto) return;
+            for (const c of preview.candidates || []) {
+                if (pickedByReq[i].size >= req.count) break;
+                if (c.locked || c.deployed || c.inResonance || used.has(c.instanceId)) continue;
+                if (!matchesReq(req, c)) continue;
+                pickedByReq[i].add(c.instanceId);
+                used.add(c.instanceId);
+            }
+        });
+    };
+    autoFill();
+
     const apply = () => {
         const p = state.data?.profile || {};
         ui.text('Text_star_power', fmt(progression?.computedStats?.combatPower || 0));
-        ['Text_star_go', 'Panel_star_skill', 'Button_star_lv_cost', 'Button_goto_star'].forEach(n => ui.hide(n));
+        ['Text_star_go', 'Button_goto_star', 'Panel_star_skill', 'Panel_skill_all_add'].forEach(n => ui.hide(n));
 
         if (!preview.canAwakenFurther) {
-            ui.hide('Button_star_lv_up');
-            ui.hide('Panel_star_money');
+            // 13★ trở lên: gốc ẩn tab Thức Tỉnh, chuyển sang Giải Phóng (Button_next)
+            ['Button_star_lv_up', 'Button_star_lv_cost', 'Panel_star_money'].forEach(n => ui.hide(n));
             ui.show('Image_level_over');
-            ui.text('Text_level_over', 'Đã Thức Tỉnh tối đa');
+            ui.text('Text_level_over', preview.currentStars >= 13 ? 'Đã Thức Tỉnh tối đa — tiếp tục ở Giải Phóng' : 'Đã Thức Tỉnh tối đa');
             starPanels(ui, 'Panel_star_now', 'Panel_star_now_high', preview.currentStars);
             ['Panel_star_next', 'Panel_star_next_high', 'Image_arrow', 'Panel_expends', 'Panel_expends_high'].forEach(n => ui.hide(n));
             return;
         }
 
         const reqs = preview.requirements || [];
-        const useHighExpends = reqs.length > 3;
+        const soulCost = Number(preview.soulEssenceCost || 0);
+        // drawStar: #u_Consume2 == 2 và #u_Consume1 == 3 → bố cục 4 ô (Panel_expends_high)
+        const useHighExpends = soulCost > 0 && reqs.length === 3;
+        const extraSlot = soulCost > 0 ? (useHighExpends ? 4 : 3) : 0;
         ui.show('Image_arrow');
         ui.show('Panel_expends', !useHighExpends);
         ui.show('Panel_expends_high', useHighExpends);
-        ui.show('Button_star_lv_up');
-        ui.show('Panel_star_money');
         ui.hide('Image_level_over');
         starPanels(ui, 'Panel_star_now', 'Panel_star_now_high', preview.currentStars);
         starPanels(ui, 'Panel_star_next', 'Panel_star_next_high', preview.nextStars);
 
+        // Cấp tối đa: TAB_ElevateStar[sao hiện tại].MaxLevel → [sao kế].MaxLevel
         ui.text('Text_level_des', 'Cấp tối đa:');
-        ui.text('Text_level_now', String(progression?.starModel?.maxLevel || progression?.maxLevel || 100));
+        ui.text('Text_level_now', String(preview.currentMaxLevel));
         ui.text('Text_level_next', String(preview.nextMaxLevel));
-        ui.text('Text_skill_des', 'Bậc tối đa:');
-        ui.text('Text_skilllv_now', String(progression?.currentBreakthrough ?? 0));
-        ui.text('Text_skilllv_next', String(preview.nextMaxBreakthrough));
-        ui.text('Text_skill_att', `Mở khóa chỉ số & bậc đột phá ${preview.nextStars}★`);
-        ui.text('Text_star_res', 'Phôi bị tiêu hao được hoàn trả 100% Vàng, EXP, Đá Tiến Bậc; trang bị tự tháo về túi.');
+
+        // getSkillUp: 0 hoặc 4 kỹ năng đổi → "Tất cả kỹ năng"; còn lại hiện 1 kỹ năng now → next
+        const ups = preview.skillUps || [];
+        const skills = [...(hero.skills || []), ...(hero.extraSkills || [])];
+        if (ups.length === 0 || ups.length === 4) {
+            ui.show('Panel_skill_all_add', ups.length === 4);
+            if (ups.length === 4) {
+                ui.text('Text_skill_des', 'Tất cả kỹ năng:');
+                ui.text('Text_skilllv_now', String(ups[0].now));
+                ui.text('Text_skilllv_next', String(ups[0].next));
+            }
+        } else {
+            ui.show('Panel_star_skill');
+            const up = ups[0];
+            const sk = skills.find(s => Number(s.groupId) === Number(up.skillGroupId)) || skills[up.skillIndex - 1];
+            const iconUrl = sk?.icon ? `${ICON}Skill/skill_${sk.icon}.png` : '';
+            [['Image_skill_bg_now', up.now], ['Image_skill_bg_next', up.next]].forEach(([n, lv]) => {
+                const bg = ui.el(n);
+                if (!bg) return;
+                setBg(bg.querySelector('[data-n="Image_star_skill_icon"]'), iconUrl);
+                const t = bg.querySelector('[data-n="Text_star_skill_lv"]');
+                if (t) t.textContent = String(lv);
+                if (sk?.quality != null) setBg(bg, qualityFrame(sk.quality));
+                bg.classList.add('hv-click');
+                bg.onclick = (ev) => { ev.stopPropagation(); showToast(`${sk?.name || 'Kỹ năng'} Lv.${lv}`); };
+            });
+        }
+        ui.text('Text_skill_att', preview.explanation || '');
+        ui.text('Text_star_res', '(Anh Hùng bị tiêu hao, hoàn trả 100% Vàng, Exp, Đá Tăng Bậc tốn khi tăng cấp, tăng bậc anh hùng)');
         ui.text('Text_expends_des', 'Tiêu hao');
+        ui.text('Text_expends_des2', 'Tiêu hao');
 
         const hostExpendsName = useHighExpends ? 'Panel_expends_high' : 'Panel_expends';
         const maxSlots = useHighExpends ? 4 : 3;
         for (let k = 1; k <= maxSlots; k++) {
             const box = [...ui.all(`Panel_usehero_${k}`)].find(e => e.closest(`[data-n="${hostExpendsName}"]`));
             if (!box) continue;
+            const q = (n) => box.querySelector(`[data-n="${n}"]`);
             const req = reqs[k - 1];
+            if (k === extraSlot && !req) {
+                // "高级消耗": ô vật phẩm u_Consume2[2] ở ô cuối, chỉ hiện số có/cần
+                box.classList.remove('hvu-hide');
+                ['Image_expends_special_lv', 'Panel_expends_star', 'Panel_expends_star_high', 'Text_usehero_name'].forEach(n => q(n)?.classList.add('hvu-hide'));
+                setBg(q('Image_expends_bg'), qualityFrame(5));
+                const ic = q('Image_expends_icon');
+                setBg(ic, `${ICON}Item/item_${preview.soulEssenceItemId || 1032}.png`);
+                const own = Number(preview.soulEssenceOwned || 0);
+                if (ic) ic.style.filter = own < soulCost ? 'grayscale(1)' : '';
+                const num = q('Text_expends_num');
+                if (num) { num.textContent = `${own}/${soulCost}`; num.style.color = ''; }
+                box.classList.remove('hv-click');
+                box.onclick = null;
+                continue;
+            }
             box.classList.toggle('hvu-hide', !req);
             if (!req) continue;
             const picked = pickedByReq[k - 1] || new Set();
-            const q = (n) => box.querySelector(`[data-n="${n}"]`);
-            const iconUrl = req.matchKind === 'SELF'
-                ? headUrl(hero.modelId)
-                : req.matchKind === 'SAME_RACE'
-                    ? uiTex(RACE_ICONS[req.targetValue] || 'common_33.png')
-                    : uiTex('common_32.png');
-            setBg(q('Image_expends_icon'), iconUrl);
-            setBg(q('Image_expends_bg'), qualityFrame(req.requiredStars >= 6 ? 5 : 4));
-            const sp = q('Image_expends_special_lv'); if (sp) sp.classList.add('hvu-hide');
-            const num = q('Text_expends_num');
-            if (num) {
-                num.textContent = `${picked.size}/${req.count}`;
-                num.style.color = picked.size >= req.count ? '#7dff6a' : '#ff6a5a';
+            // Icon: ô trống = đầu tướng yêu cầu (bản thể/chỉ định) hoặc herohead_0, xám; đã đặt = đầu phôi đầu tiên.
+            let iconUrl = (req.matchKind === 'SELF' || req.matchKind === 'SPECIFIC_HERO')
+                ? headUrl(req.targetModelId || (req.matchKind === 'SELF' ? hero.modelId : ''))
+                : `${ICON}HeroHead/herohead_0.png`;
+            const first = [...picked][0];
+            if (first != null) {
+                if (typeof first === 'string') {
+                    const itemId = Number(String(first).split(':')[1]);
+                    const it = (preview.itemCandidates || []).find(x => Number(x.itemId) === itemId);
+                    iconUrl = `${ICON}Item/item_${it?.icon || itemId}.png`;
+                } else {
+                    const c = (preview.candidates || []).find(x => x.instanceId === first);
+                    if (c?.modelId) iconUrl = headUrl(c.modelId);
+                }
             }
+            const iconEl = q('Image_expends_icon');
+            setBg(iconEl, iconUrl);
+            if (iconEl) iconEl.style.filter = picked.size === 0 ? 'grayscale(1)' : '';
+            setBg(q('Image_expends_bg'), qualityFrame(req.quality || 0));
+            const sp = q('Image_expends_special_lv');
+            if (sp) {
+                const raceKey = req.matchKind === 'SAME_RACE' ? req.targetValue
+                    : req.matchKind === 'ANY_RACE' ? 6 : (req.matchKind === 'SELF' ? hero.race : null);
+                const tex = raceKey === 6 ? 'common_32.png' : RACE_ICONS[raceKey];
+                sp.classList.toggle('hvu-hide', !tex);
+                if (tex) setBg(sp, uiTex(tex));
+            }
+            const num = q('Text_expends_num');
+            if (num) { num.textContent = `${picked.size}/${req.count}`; num.style.color = ''; }
             const nm = q('Text_usehero_name');
             if (nm) {
-                const shortLbl = req.matchKind === 'SELF' ? `Bản thể ${req.requiredStars}★`
-                    : req.matchKind === 'SAME_RACE' ? `Cùng hệ ${req.requiredStars}★`
-                        : req.matchKind === 'ANY_RACE' ? `Bất kỳ ${req.requiredStars}★`
-                            : (req.label || '').slice(0, 12);
-                nm.textContent = shortLbl;
-                nm.style.fontSize = '15px';
-                nm.style.width = '82px';
-                nm.style.left = '8px';
-                nm.style.justifyContent = 'center';
+                // Gốc: chỉ ô bản thể / chỉ định có tên tướng
+                nm.textContent = (req.matchKind === 'SELF') ? (preview.heroName || '')
+                    : (req.matchKind === 'SPECIFIC_HERO') ? String(req.label || '').replace(/\s*\(\d+★\)$/, '') : '';
                 nm.style.overflow = 'hidden';
                 nm.style.textOverflow = 'ellipsis';
             }
-            const st = q('Panel_expends_star');
-            if (st) { st.classList.toggle('hvu-hide', req.requiredStars > 5); setStars(st, req.requiredStars); }
-            const sh = q('Panel_expends_star_high');
-            if (sh) {
-                sh.classList.toggle('hvu-hide', req.requiredStars <= 5);
-                const slv = sh.querySelector('[data-n="Text_star_lv"]');
-                if (slv) slv.textContent = String(req.requiredStars - 5);
-            }
+            setOriginalStars(q('Panel_expends_star'), q('Panel_expends_star_high'), req.requiredStars);
             box.classList.add('hv-click');
             box.onclick = (ev) => {
                 ev.stopPropagation();
+                // UIMyHeroUp.heroIsInHaveTabs: bỏ tướng đã đặt ở ô khác và chính tướng đang thức tỉnh
                 const usedOther = new Set();
                 pickedByReq.forEach((s, idx) => { if (idx !== k - 1) s.forEach(id => usedOther.add(id)); });
-                const eligible = (preview.candidates || []).filter(c => matchesReq(req, c) && !usedOther.has(c.instanceId));
-                openNativeFodderPicker(req, eligible, picked, () => apply());
+                const heroes = (preview.candidates || [])
+                    .filter(c => matchesReq(req, c) && !usedOther.has(c.instanceId))
+                    .sort((a, b) => (Number(a.locked) - Number(b.locked)) || (a.level - b.level)
+                        || (a.originalHeroId - b.originalHeroId) || (a.instanceId - b.instanceId));
+                const dolls = dollEntries(req).filter(c => !usedOther.has(c.instanceId));
+                openNativeFodderPicker(req, [...dolls, ...heroes], picked, () => apply(), {
+                    allCandidates: preview.candidates || [],
+                });
             };
         }
 
-        const needStone = Number(preview.breakthroughStoneCost || 0) > 0;
-        ui.show('Panel_star_money', needStone);
-        if (needStone) {
+        // Panel_star_money: u_Consume2[1] (Đá Tiến Bậc, icon item_1001)
+        const stoneCost = Number(preview.breakthroughStoneCost || 0);
+        ui.show('Panel_star_money', !!preview.hasItemCost);
+        if (preview.hasItemCost) {
             const ic = ui.el('Image_star_itemexp');
-            if (ic) { ic.style.backgroundImage = ''; ic.innerHTML = packIcon('cur:STONES', 60) || ''; }
-            ui.text('Text_star_itemexp_num', `${fmtCompact(p.breakthroughStones)}/${fmtCompact(preview.breakthroughStoneCost)}`);
+            if (ic) { ic.innerHTML = ''; setBg(ic, `${ICON}Item/item_1001.png`); }
+            const ownStone = Number(preview.breakthroughStoneOwned ?? p.breakthroughStones ?? 0);
+            ui.text('Text_star_itemexp_num', `${fmtCompact(ownStone)}/${fmtCompact(stoneCost)}`);
+            const numEl = ui.el('Text_star_itemexp_num');
+            if (numEl) numEl.style.color = ownStone >= stoneCost ? '#00ff05' : '#a52a2a';
         }
-        ui.text('Text_star_lv_up', 'Thức tỉnh');
+        // Có vật phẩm tiêu hao → Button_star_lv_cost ("Thức Tỉnh"), không có → Button_star_lv_up
+        const btnName = preview.hasItemCost ? 'Button_star_lv_cost' : 'Button_star_lv_up';
+        ui.show('Button_star_lv_cost', !!preview.hasItemCost);
+        ui.show('Button_star_lv_up', !preview.hasItemCost);
+        ui.text('Text_star_lv_cost', 'Thức Tỉnh');
+        ui.text('Text_star_lv_up', 'Thức Tỉnh');
+        // u_NeedStar (10★–12★): starlvlimit = -2 → nút xám, bấm hiện TAB_Describe 2831/2832/2833
+        const gate = preview.starGate || { met: true };
+        const btnEl = ui.el(btnName);
+        if (btnEl) btnEl.style.filter = gate.met ? '' : 'grayscale(1)';
 
-        ui.click('Button_star_lv_up', () => withActionLock(async () => {
-            const needTotal = reqs.reduce((s, r) => s + r.count, 0);
-            const pickedIds = allPickedIds();
-            if (pickedIds.length < needTotal) {
-                showToast(`Hãy chạm vào các ô Tiêu hao bên trên để chọn đủ ${pickedIds.length}/${needTotal} phôi!`, true);
+        ui.click(btnName, () => withActionLock(async () => {
+            if (!gate.met) { showToast(gate.text, true); return; }
+            // starUpRequest: kiểm tra vật phẩm (u_Consume2) trước, rồi đủ phôi từng ô (TAB_Describe 271)
+            const ownStone = Number(preview.breakthroughStoneOwned ?? 0);
+            if (stoneCost > 0 && ownStone < stoneCost) { showToast('Không đủ Đá Tiến Bậc', true); return; }
+            if (soulCost > 0 && Number(preview.soulEssenceOwned || 0) < soulCost) {
+                showToast(`Không đủ vật phẩm Thức Tỉnh (${preview.soulEssenceOwned || 0}/${soulCost})`, true);
                 return;
             }
-            const ok = await openComicConfirmModal({
-                ribbonPrefix: 'Thức Tỉnh', ribbonAccent: preview.heroName,
-                title: `${preview.heroName}: ${preview.currentStars}★ ➜ ${preview.nextStars}★`,
-                desc: `Cấp tối đa → ${preview.nextMaxLevel} • Bậc tối đa → ${preview.nextMaxBreakthrough}. Phôi sẽ hoàn trả 100% tài nguyên đã đầu tư.`,
-                confirmLabel: 'Thức tỉnh', confirmTone: 'yellow',
-            });
-            if (!ok) return;
+            const short = reqs.some((r, i) => (pickedByReq[i]?.size || 0) < r.count);
+            if (short) { showToast('Vui lòng chọn phí Thức Tỉnh', true); return; }
+            const allIds = allPickedIds();
+            const pickedIds = allIds.filter(id => typeof id !== 'string');
+            const pickedItemIds = allIds.filter(id => typeof id === 'string').map(id => Number(String(id).split(':')[1]));
             try {
                 const beforeStars = preview.currentStars;
                 const beforeProg = progression;
-                const res = await GameApi.awakenOriginalHero(instanceId, pickedIds);
-                showToast(res.message);
+                const beforeSkillUps = preview.skillUps || [];
+                const res = await GameApi.awakenOriginalHero(instanceId, pickedIds, pickedItemIds);
+                document.dispatchEvent(new Event('classic:original-heroes-changed'));
                 await refreshState();
                 const afterProg = await GameApi.getOriginalHeroInstanceProgression(instanceId);
                 progression = afterProg;
                 preview = await GameApi.getOriginalAwakenPreview(instanceId);
-                resetPicks();
+                autoFill();
                 if (onHeroChanged) await onHeroChanged();
                 apply();
-                openNativeStarUpResult(hero, beforeStars, res.newStars, beforeProg, afterProg);
+                openNativeStarUpResult(hero, beforeStars, res.newStars, beforeProg, afterProg, beforeSkillUps);
             } catch (err) { showToast(err.message || 'Thức tỉnh thất bại', true); }
         }));
     };
@@ -899,8 +1005,17 @@ async function renderNativeLiberationTab(ui, instanceId, hero, onHeroChanged) {
         const newStar = ui.el('Panel_star_new');
         const oldLv = oldStar?.querySelector('[data-n="Text_star_lv"]');
         const newLv = newStar?.querySelector('[data-n="Text_star_lv"]');
-        if (oldLv) oldLv.textContent = String(data.currentStars);
-        if (newLv) newLv.textContent = String(data.maxed ? 15 : Math.max(14, data.currentStars + 1));
+        // UIMyHero.drawNextStar gốc: 13–17★ (Phàm Đỉnh) = sao đỏ "3" → common_395; 18★+ = common_395 → common_398, không số.
+        // Cảnh giới 13/14/15 của BE Giải Phóng tương ứng 3 mốc biểu tượng gốc star_3 / common_395 / common_398.
+        const tierTex = (st) => (st >= 15 ? 'common_398.png' : st >= 14 ? 'common_395.png' : 'star_3.png');
+        const cur = Number(data.currentStars || 13);
+        const nxt = data.maxed ? cur : Math.max(14, cur + 1);
+        const oldImg = oldStar?.querySelector('[data-n="Image_star"]');
+        const newImg = newStar?.querySelector('[data-n="Image_star"]');
+        if (oldImg) setBg(oldImg, uiTex(tierTex(cur)));
+        if (newImg) setBg(newImg, uiTex(tierTex(nxt)));
+        if (oldLv) { oldLv.textContent = '3'; oldLv.classList.toggle('hvu-hide', cur >= 14); }
+        if (newLv) newLv.classList.add('hvu-hide');
         if (oldStar) oldStar.title = `Cảnh giới hiện tại: ${data.currentStars}★ (${data.realmName})`;
         if (newStar) newStar.title = `Cảnh giới kế tiếp: ${data.nextRealmName} (Trần cấp ${data.maxLevel})`;
 

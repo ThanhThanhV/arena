@@ -238,3 +238,16 @@
   - Nên gỡ khỏi git (`git rm -r --cached`) và thêm vào `.gitignore` trước khi đẩy lên remote công khai.
   - Hai test `OriginalHeroAcquisitionCatalogTest`/`OriginalHeroAssetMappingTest` đang đọc file từ thư mục này. Nên đổi sang đọc từ đường dẫn APK cục bộ (`academy.classic.game-dir`) hoặc bỏ qua khi thiếu.
 - `TAB_SigninReward` (điểm danh tháng) **không có giao diện trong client gốc** (chỉ còn dòng `loadTabToKeyTab` bị comment) → không làm.
+
+## 3d. Thức Tỉnh — sửa nguyên liệu theo gốc (UIMyHero.drawStar / starUpRequest / UIMyHeroUp.initDatas)
+- u_Consume2 thứ 2 (1032) trừ từ túi gốc `OriginalItemStack`, trước đây trừ nhầm Tình Báo Anh Hùng (8015, soulCoins).
+- Búp Bê (TAB_Item ItemType 1023, 10001..) thay được phôi cùng hệ / bất kỳ đúng sao; không thay Bản Thể / tướng chỉ định. API: `fodderItemIds`.
+- Bản Thể / tướng chỉ định khớp đúng configid (bỏ khớp theo HeroGroup).
+- u_NeedStar (10★→13★): kiểm tra số tướng ≥X sao, preview trả `starGate`, nút xám + nhắc như string 2831–2833.
+- FE: khung ô theo u_Consume1[4] (quality), icon đầu tướng chỉ định, icon hệ, ô vật phẩm 1032 (bố cục 4 ô khi 3 phôi + 2 consume2), đá tiến bậc đổi màu đủ/thiếu.
+- Đợt 2 (2026-12-17): làm theo UIMyHeroUp / UISureAgainUnloads:
+  - Tướng ra trận / ở ô Cộng Hưởng được chọn làm phôi sau khi xác nhận gỡ; BE gỡ khỏi `formation_slots` / trả cấp gốc ô Cộng Hưởng rồi mới tiêu hao.
+  - Khóa tướng (`Button_lock`, `hero_locked`, `GET/POST /api/original-hero-progression/instances/{id}/lock`): tướng khóa không làm phôi (TAB_Describe 1724).
+  - Tướng Trung Tâm (`IsCoreHero`) ở ô hệ/bất kỳ phải xác nhận (2264). Chọn thông minh chỉ mở cho ô hệ 4★ khi có ≥17 tướng 4★ hệ đó, giữ 3 tướng cùng tên.
+  - Tự đặt phôi như `drawStar` (ô bản thể/chỉ định, ô hệ 3★; bỏ tướng khóa/ra trận). Thứ tự danh sách: Búp Bê trước, rồi tướng theo khóa → cấp → configid → id.
+  - Panel: Cấp tối đa = `MaxLevel` sao hiện tại → sao kế; kỹ năng tăng theo `u_Unlock` (1 kỹ năng hoặc "Tất cả kỹ năng"); mô tả = `s_Explain`; nút `Button_star_lv_cost` khi có `u_Consume2`; bỏ hộp xác nhận (gốc gửi thẳng); kiểm tra vật phẩm trước, rồi "Vui lòng chọn phí Thức Tỉnh" (271).

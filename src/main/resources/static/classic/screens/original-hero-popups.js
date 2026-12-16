@@ -6,12 +6,14 @@
 import { GameApi } from '../core/api.js';
 import { openComicConfirmModal } from '../core/confirm.js';
 import { fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
-import { itemCell, mountItem, openHvbvScreen, qualityFrame, uiTex, wrapUi } from '../engine/csb-ui.js';
+import { heroItemCell, itemCell, loadLayout, mountItem, openHvbvScreen, qualityFrame, uiTex, wrapUi } from '../engine/csb-ui.js';
 import { renderRelicIcon, renderTalentIcon } from '../engine/icons.js';
 import { packIcon } from '../engine/icon-pack.js';
 import { talentQuality, talentSkillIconUrl } from './talent.js';
 
 const ICON = '/classic-game/res/icon/';
+// UIMyHero.raceImgs gốc: 1..5 hệ, 6 = bất kỳ, 7 = Hỗn Loạn
+const RACE_TEX = { 1: 'common_33.png', 2: 'common_34.png', 3: 'common_35.png', 4: 'common_36.png', 5: 'common_37.png', 6: 'common_32.png', 7: 'common_382.png' };
 const fmt = (n) => Number(n || 0).toLocaleString('vi-VN');
 const setBg = (el, url) => { if (el) el.style.backgroundImage = url ? `url('${url}')` : ''; };
 const headUrl = (modelId) => modelId ? `${ICON}HeroHead/herohead_${modelId}.png` : '';
@@ -204,18 +206,59 @@ export async function openNativeRebirthPopup(instanceId, hero, progression, onRe
 // =====================================================================
 // 4. UIMyHeroUp — Popup "Chọn tiêu hao" gốc (Thức Tỉnh)
 // =====================================================================
-export async function openNativeFodderPicker(req, eligible, pickedSet, onConfirm) {
+export async function openNativeFodderPicker(req, eligible, pickedSet, onConfirm, opts = {}) {
+    // Bám UIMyHeroUp (initDatas / touchHero / checkHeroLockSelect / oneKeyCall / sure) của Học Viện Bá Vương.
     ensurePopupCss();
     const ui = await openHvbvScreen('UIMyHeroUp');
+    const heroLayout = await loadLayout('ItemHero').catch(() => null);
     const local = new Set(pickedSet);
     const list = ui.el('ListView_hero');
     const tpl = ui.el('Panel_shards');
     if (tpl) tpl.classList.add('hvu-hide');
+    const raceSlot = req.matchKind === 'SAME_RACE' || req.matchKind === 'ANY_RACE';
+    const unloadConfirmed = new Set();
 
-    ui.text('Text_des', 'Anh Hùng bị tiêu hao hoàn trả 100% Vàng, EXP, Đá Tiến Bậc đã dùng để tăng cấp và tăng bậc');
-    ui.text('Text_des_0', `Yêu cầu: ${req.label} (chạm để chọn / bỏ chọn)`);
+    ui.text('Text_des', 'Anh Hùng bị tiêu hao, hoàn trả 100% Vàng, Exp, Đá Tăng Bậc tốn khi tăng cấp, tăng bậc anh hùng');
     ui.text('Text_choose', 'Chọn');
-    ui.text('Text_onekey', 'Chọn nhanh');
+    ui.text('Text_onekey', 'Chọn thông minh');
+    ui.text('Text_des_0', 'Chọn thông minh sẽ giữ lại tối đa 3 Anh Hùng cùng tên, hãy chọn Anh Hùng để đặt vào');
+
+    // Chọn thông minh chỉ mở cho ô cùng hệ 4★ khi có ≥ 17 tướng 4★ hệ đó (TAB_GlobleValue 10157..10161)
+    const all = opts.allCandidates || [];
+    const race4 = all.filter(c => Number(c.race) === Number(req.targetValue) && c.stars === 4).length + 0;
+    const oneKeyOn = req.requiredStars === 4 && req.matchKind === 'SAME_RACE' && race4 >= 17;
+    ui.show('Button_one_key', oneKeyOn);
+    ui.show('Text_des_0', oneKeyOn);
+
+    const selectOrToggle = (c) => {
+        if (local.has(c.instanceId)) { local.delete(c.instanceId); redraw(); return; }
+        if (local.size >= req.count) { showToast('Đã chọn đủ'); return; }
+        local.add(c.instanceId);
+        redraw();
+    };
+
+    const onTap = async (c) => {
+        if (c.locked) { showToast('Anh Hùng này đã khóa', true); return; }
+        const selecting = !local.has(c.instanceId);
+        if (selecting && raceSlot && c.coreHero) {
+            const ok = await openComicConfirmModal({
+                title: 'Xác nhận', desc: 'Xác nhận dùng Anh Hùng Trung Tâm làm vật liệu dưỡng?',
+                confirmLabel: 'Xác nhận', confirmTone: 'yellow',
+            });
+            if (!ok) return;
+        }
+        if (selecting && (c.deployed || c.inResonance) && !unloadConfirmed.has(c.instanceId)) {
+            const where = c.deployed ? 'đang ra trận trong đội hình' : 'đang ở ô Cộng Hưởng';
+            const ok = await openComicConfirmModal({
+                title: 'Gỡ Anh Hùng',
+                desc: `${c.name} ${where}. Gỡ xuống để làm vật liệu Thức Tỉnh?`,
+                confirmLabel: 'Gỡ xuống', confirmTone: 'yellow',
+            });
+            if (!ok) return;
+            unloadConfirmed.add(c.instanceId);
+        }
+        selectOrToggle(c);
+    };
 
     const redraw = () => {
         ui.text('Text_select_num', `Đã chọn: ${local.size}/${req.count}`);
@@ -227,7 +270,7 @@ export async function openNativeFodderPicker(req, eligible, pickedSet, onConfirm
             const empty = document.createElement('div');
             empty.className = 'hvu hvu-text';
             empty.style.cssText = 'position:relative;width:100%;height:160px;justify-content:center;font-size:22px;color:#7a6242';
-            empty.textContent = 'Chưa có tướng phôi phù hợp trong kho';
+            empty.textContent = 'Chưa có Anh Hùng phù hợp';
             list.appendChild(empty);
             return;
         }
@@ -243,40 +286,37 @@ export async function openNativeFodderPicker(req, eligible, pickedSet, onConfirm
             const nm = row.querySelector('[data-n="Text_heroname"]');
             if (nm) nm.textContent = c.name;
             const on = local.has(c.instanceId);
-            const cell = itemCell({
-                icon: headUrl(c.modelId),
-                quality: c.stars >= 6 ? 5 : 4,
-                lv: c.level,
-                count: `${c.stars}★`,
-            });
+            // ItemHero gốc: khung Quality, sao g_setStar, Image_lock_0 (khóa / ra trận / cộng hưởng), Image_selected
+            const cell = heroLayout
+                ? heroItemCell(heroLayout, {
+                    icon: c.icon || headUrl(c.modelId),
+                    quality: c.quality ?? (c.stars >= 6 ? 5 : 4),
+                    raceTex: c.isItem ? (RACE_TEX[c.race] || null) : RACE_TEX[c.race],
+                    level: c.isItem ? null : c.level,
+                    stars: c.stars,
+                    locked: !c.isItem && (c.locked || c.deployed || c.inResonance),
+                    selected: on,
+                })
+                : itemCell({ icon: c.icon || headUrl(c.modelId), quality: c.quality ?? 4, lv: c.level || undefined, count: `${c.stars}★` });
             cell.style.left = '0px'; cell.style.top = '0px';
-            if (on) {
-                const tick = document.createElement('div');
-                tick.style.cssText = `position:absolute;inset:0;border:3px solid #ffe873;border-radius:8px;background:rgba(0,0,0,.22) url('${uiTex('common_233.png')}') right 2px top 2px/38px no-repeat`;
-                cell.appendChild(tick);
-            }
             mountItem(holder, cell);
-            row.onclick = (ev) => {
-                ev.stopPropagation();
-                if (local.has(c.instanceId)) {
-                    local.delete(c.instanceId);
-                } else if (local.size < req.count) {
-                    local.add(c.instanceId);
-                } else {
-                    showToast(`Chỉ cần chọn ${req.count} phôi cho ô này`);
-                }
-                redraw();
-            };
+            row.onclick = (ev) => { ev.stopPropagation(); onTap(c); };
             list.appendChild(row);
         });
     };
 
+    // oneKeyCall: giữ lại 3 tướng cùng tên (TAB_GlobleValue 10129), bỏ qua tướng ra trận / cộng hưởng / khóa
     ui.click('Button_one_key', () => {
-        local.clear();
-        [...eligible]
-            .sort((a, b) => (a.level - b.level) || (a.instanceId - b.instanceId))
-            .slice(0, req.count)
-            .forEach(c => local.add(c.instanceId));
+        const keep = new Map();
+        for (const c of eligible) {
+            if (local.size >= req.count) break;
+            if (c.isItem || local.has(c.instanceId) || c.locked) continue;
+            const n = keep.get(c.originalHeroId) || 0;
+            if (n < 3) { keep.set(c.originalHeroId, n + 1); continue; }
+            if (c.deployed || c.inResonance) continue;
+            local.add(c.instanceId);
+        }
+        if (local.size < req.count) showToast('Chọn thông minh sẽ giữ lại tối đa 3 Anh Hùng cùng tên, hãy chọn Anh Hùng để đặt vào');
         redraw();
     });
 
@@ -293,13 +333,20 @@ export async function openNativeFodderPicker(req, eligible, pickedSet, onConfirm
 // =====================================================================
 // 5. UIMyHeroStarUP — Popup Chúc mừng Thức Tỉnh thành công gốc
 // =====================================================================
-export async function openNativeStarUpResult(hero, beforeStars, afterStars, beforeProg, afterProg) {
+export async function openNativeStarUpResult(hero, beforeStars, afterStars, beforeProg, afterProg, skillUps = []) {
+    // Bám UIMyHeroStarUP.lua: 2 ô ItemHero (trước/sau), lực chiến, 4 thuộc tính TAB_Attribute 18–21, kỹ năng tăng.
     ensurePopupCss();
     const ui = await openHvbvScreen('UIMyHeroStarUP');
-    const cNow = itemCell({ icon: headUrl(hero.modelId), quality: beforeStars >= 6 ? 5 : 4, count: `${beforeStars}★` });
-    const cNext = itemCell({ icon: headUrl(hero.modelId), quality: afterStars >= 6 ? 5 : 4, count: `${afterStars}★` });
-    mountItem(ui.el('Panel_hero_now'), cNow);
-    mountItem(ui.el('Panel_hero_next'), cNext);
+    const heroLayout = await loadLayout('ItemHero').catch(() => null);
+    const mk = (prog, stars) => {
+        const sm = prog?.starModel;
+        const icon = headUrl(hero.selectedModelId || (sm?.iconId ? String(sm.iconId) : hero.modelId));
+        return heroLayout
+            ? heroItemCell(heroLayout, { icon, quality: sm?.quality ?? (stars >= 6 ? 5 : 4), raceTex: RACE_TEX[hero.race], level: prog?.currentLevel, stars })
+            : itemCell({ icon, quality: sm?.quality ?? 4, count: `${stars}★` });
+    };
+    mountItem(ui.el('Panel_hero_now'), mk(beforeProg, beforeStars));
+    mountItem(ui.el('Panel_hero_next'), mk(afterProg, afterStars));
 
     const bStats = beforeProg?.computedStats;
     const aStats = afterProg?.computedStats;
@@ -311,28 +358,63 @@ export async function openNativeStarUpResult(hero, beforeStars, afterStars, befo
     const tpl = ui.el('Panel_att');
     if (list && tpl) {
         list.innerHTML = '';
+        // attTypes {18,19,20,21}: HP / Công / Thủ / Tốc Độ (TAB_Attribute.Icon 2..5)
         const rows = [
-            ['Cấp tối đa:', beforeProg?.starModel?.maxLevel || 100, afterProg?.starModel?.maxLevel || 145, 2],
-            ['HP:', fmt(bStats?.hp || 0), fmt(aStats?.hp || 0), 2],
-            ['Công:', fmt(bStats?.atk || 0), fmt(aStats?.atk || 0), 3],
-            ['Thủ:', fmt(bStats?.def || 0), fmt(aStats?.def || 0), 4],
+            ['HP', bStats?.hp, aStats?.hp, 2],
+            ['Công', bStats?.atk, aStats?.atk, 3],
+            ['Thủ', bStats?.def, aStats?.def, 4],
+            ['Tốc Độ', bStats?.spd, aStats?.spd, 5],
         ];
         rows.forEach(([label, nowV, nextV, ic]) => {
             const r = tpl.cloneNode(true);
             r.classList.remove('hvu-hide');
+            r.style.position = 'relative';
             r.style.left = ''; r.style.bottom = '';
             const q = (n) => r.querySelector(`[data-n="${n}"]`);
             setBg(q('Image_att_icon'), uiTex(`icon_uiattribute_attribute_${ic}.png`));
             if (q('Text_att')) q('Text_att').textContent = label;
-            if (q('Text_att_now')) q('Text_att_now').textContent = String(nowV);
-            if (q('Text_att_next')) q('Text_att_next').textContent = String(nextV);
+            if (q('Text_att_now')) q('Text_att_now').textContent = fmt(nowV || 0);
+            if (q('Text_att_next')) q('Text_att_next').textContent = fmt(nextV || 0);
             list.appendChild(r);
         });
         tpl.classList.add('hvu-hide');
     }
-    ui.text('Text_des_2', 'Thức tỉnh hoàn tất');
-    ui.text('Text_no_change', `Đã mở khóa giới hạn ${afterStars}★!`);
-    ['Panel_skill', 'Panel_skill_allup', 'Panel_skill_item'].forEach(n => ui.hide(n));
+
+    // Kỹ năng: 0 → "Kỹ năng không đổi"; 4 → Panel_skill_allup (cấp mới); 1 → Panel_skill now → next
+    const skills = [...(hero.skills || []), ...(hero.extraSkills || [])];
+    const tplSkill = ui.el('Panel_skill_item');
+    if (tplSkill) tplSkill.classList.add('hvu-hide');
+    const skillCell = (up, lv) => {
+        const sk = skills.find(s => Number(s.groupId) === Number(up.skillGroupId)) || skills[up.skillIndex - 1];
+        const c = tplSkill ? tplSkill.cloneNode(true) : document.createElement('div');
+        c.classList.remove('hvu-hide');
+        c.style.left = '0px'; c.style.bottom = '0px';
+        const q = (n) => c.querySelector(`[data-n="${n}"]`);
+        setBg(q('Image_icon'), sk?.icon ? `${ICON}Skill/skill_${sk.icon}.png` : '');
+        if (sk?.quality != null) setBg(q('Image_bg'), qualityFrame(sk.quality));
+        if (q('Text_lv')) q('Text_lv').textContent = String(lv);
+        c.title = sk?.name || '';
+        return c;
+    };
+    const ups = skillUps || [];
+    ui.hide('Panel_skill'); ui.hide('Panel_skill_allup');
+    if (ups.length === 0) {
+        ui.show('Text_no_change'); ui.hide('Text_des_2');
+        ui.text('Text_no_change', 'Kỹ năng không đổi');
+    } else if (ups.length === 4) {
+        ui.hide('Text_no_change'); ui.show('Text_des_2'); ui.text('Text_des_2', 'Kỹ năng tăng');
+        ui.show('Panel_skill_allup');
+        ups.forEach((up, i) => {
+            const p = ui.el(`Panel_skill_up_${i + 1}`);
+            if (p) { p.innerHTML = ''; p.appendChild(skillCell(up, up.next)); }
+        });
+    } else {
+        ui.hide('Text_no_change'); ui.show('Text_des_2'); ui.text('Text_des_2', 'Kỹ năng tăng');
+        ui.show('Panel_skill');
+        const pn = ui.el('Panel_skill_now'); const px = ui.el('Panel_skill_next');
+        if (pn) { pn.innerHTML = ''; pn.appendChild(skillCell(ups[0], ups[0].now)); }
+        if (px) { px.innerHTML = ''; px.appendChild(skillCell(ups[0], ups[0].next)); }
+    }
 }
 
 // =====================================================================
