@@ -83,8 +83,11 @@ public record OriginalHeroBaseProfile(
     private static List<Long> toGroupIds(JsonNode groups, JsonNode fallback) {
         List<Long> result = new ArrayList<>();
         if (groups.isArray() && !groups.isEmpty()) {
-            groups.forEach(group -> result.add(group.path("groupId").asLong()));
-            return result;
+            groups.forEach(group -> {
+                long groupId = group.path("groupId").asLong(0);
+                if (groupId > 0) result.add(groupId);
+            });
+            if (!result.isEmpty()) return result;
         }
         return toLongList(fallback);
     }
