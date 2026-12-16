@@ -15,7 +15,7 @@ class OriginalHeroCatalogTest {
             new ObjectMapper(), new DefaultResourceLoader());
 
     private OriginalHeroApiController api() {
-        return new OriginalHeroApiController(catalog, null, null, null);
+        return new OriginalHeroApiController(catalog, null, null, null, null);
     }
 
     @Test
