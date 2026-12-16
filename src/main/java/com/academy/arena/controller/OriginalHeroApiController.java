@@ -109,7 +109,7 @@ public class OriginalHeroApiController {
             }
             int itemType = hero.equipmentTypes().get(slotIndex - 1);
             return new OriginalHeroEquipmentCatalogDto(originalHeroId, slotIndex, itemType,
-                    equipmentCatalog.getByType(itemType), false);
+                    equipmentCatalog.getByType(itemType), true);
         } catch (IllegalArgumentException ex) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND,
                     "Không tìm thấy dữ liệu trang bị cho tướng gốc " + originalHeroId, ex);
@@ -118,7 +118,7 @@ public class OriginalHeroApiController {
 
     public record OriginalHeroEquipmentCatalogDto(long originalHeroId, int slotIndex, int itemType,
                                                    List<OriginalEquipmentCatalog.EquipmentItem> items,
-                                                   boolean playerOwnedOnly) { }
+                                                   boolean catalogOnly) { }
 
     public record OriginalHeroRosterDto(int schemaVersion, int heroCount, List<JsonNode> heroes) { }
 }
