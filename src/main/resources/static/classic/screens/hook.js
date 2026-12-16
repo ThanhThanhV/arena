@@ -306,7 +306,8 @@ async function buildRun() {
     let foes = [];
     try {
         const idle = await GameApi.getIdleBattle();
-        foes = (idle.initialUnits || []).filter(u => !u.playerSide).map(u => modelFor(u.templateCode, u.role));
+        foes = (idle.initialUnits || []).filter(u => !u.playerSide).map(u =>
+            typeof u.assetKey === 'string' && u.assetKey.startsWith('sanim_') ? u.assetKey : modelFor(u.templateCode, u.role));
     } catch { /* bỏ qua */ }
     if (!foes.length) foes = ['sanim_131011'];
     hook.foes = foes;
@@ -319,25 +320,38 @@ async function loadTeam() {
     const stage = hook.stage;
     if (!stage) return;
     (hook.heroes || []).forEach(({ a }) => { a.done = true; });
-    const fx = await loadEffects();
-    const byId = new Map((state.data?.heroes || []).map(h => [h.id, h]));
-    const team = (state.data?.formationSlots || []).filter(s => s.heroInstanceId && byId.get(s.heroInstanceId))
-        .map(s => ({ cell: s.gridCell ?? s.slotIndex, hero: byId.get(s.heroInstanceId) }));
+    const [collection, formation] = await Promise.all([
+        GameApi.getOriginalHeroCollection(), GameApi.getOriginalHeroFormation()
+    ]);
+    const byInstanceId = new Map();
+    (collection.heroes || []).forEach(entry => {
+        (entry.instances || []).forEach(instance => {
+            const id = Number(instance.instanceId ?? instance.id);
+            if (Number.isSafeInteger(id) && id > 0) {
+                byInstanceId.set(id, { ...entry.source, originalHeroId: entry.originalHeroId });
+            }
+        });
+    });
+    const team = (formation.slots || [])
+        .filter(slot => slot.originalHeroInstanceId && byInstanceId.has(Number(slot.originalHeroInstanceId)))
+        .map(slot => ({
+            cell: slot.gridCell ?? slot.slotIndex,
+            hero: byInstanceId.get(Number(slot.originalHeroInstanceId))
+        }));
     const heroes = [];
     await Promise.all(team.map(async ({ cell, hero }) => {
-        const model = modelFor(hero.templateCode, hero.role);
+        const model = `sanim_${hero.modelId}`;
         try {
             const data = await stage.loadData(model);
             const [x, y] = hook.slotPos(Math.max(0, Math.min(8, cell)) + 1);
             const a = stage.addActor(data, x, y, false);
             a.st.setAnimation(0, data.findAnimation('move') ? 'move' : 'holdon', true);
-            const heroId = Math.floor(Number(model.replace('sanim_', '')) / 10);
+            const heroId = Math.floor(Number(hero.modelId) / 10);
             heroes.push({ a, perf: (fx[heroId] || {}).att || fx.basic || {} });
         } catch { /* thiếu mẫu: bỏ qua */ }
     }));
     hook.heroes = heroes;
 }
-
 async function loop() {
     const h = hook;
     const waitRun = async (ms) => { const t = performance.now(); while (performance.now() - t < ms || !h.running) await sleep(100); };
