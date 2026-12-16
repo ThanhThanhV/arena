@@ -63,8 +63,7 @@ export async function openSummon() {
     ui.text('Text_call_ten', 'Chưa khả dụng');
     ui.text('Text_friend_recruit10', 'Chưa khả dụng');
     ui.text('Text_1',
-        'Tạm khóa triệu hồi: pool và tỷ lệ DropID chưa được xác minh đầy đủ theo APK. ' +
-        'Không sử dụng dữ liệu của 19 tướng prototype để cấp tướng gốc.');
+        'Các lượt triệu hồi ngẫu nhiên đang được xác minh theo APK. Phần thưởng triệu hồi đầu tiên cố định vẫn khả dụng.');
 
     try {
         const [collection, catalog] = await Promise.all([
@@ -96,6 +95,36 @@ export async function openSummon() {
             `(x10: ${costLabel(premiumTen?.itemCost)} hoặc ${costLabel(premiumTen?.alternativeCost)}); ` +
             `Tình bạn ${costLabel(friend?.itemCost)}/${costLabel(friendTen?.itemCost)}. ` +
             'Tạm khóa lượt quay để xác minh thuật toán bảo hiểm và các lượt thưởng đặc biệt.');
+
+        // TAB_Guide xác nhận lượt đầu là phần thưởng cố định: chỉ cấp đúng một lần,
+        // không mở nhầm pool ngẫu nhiên hoặc cấp tướng prototype.
+        if (Number(collection.ownedHeroes) === 0) {
+            ui.text('Text_call_one', 'Nhận tướng đầu tiên · Miễn phí');
+            ui.all('Button_call_one').forEach(button => {
+                button.style.filter = '';
+                button.style.pointerEvents = 'auto';
+                button.disabled = false;
+            });
+            let claimingFirstSummon = false;
+            ui.click('Button_call_one', async () => {
+                if (claimingFirstSummon) return;
+                claimingFirstSummon = true;
+                ui.all('Button_call_one').forEach(button => { button.disabled = true; button.style.pointerEvents = 'none'; });
+                try {
+                    const reward = await GameApi.grantOriginalHeroTutorialFirstSummon();
+                    const refreshed = await GameApi.getOriginalHeroCollection();
+                    ui.text('Text_rate', `Đã sở hữu ${refreshed.ownedHeroes}/${refreshed.totalHeroes} tướng gốc`);
+                    ui.text('Text_1', `Đã nhận ${reward.name} theo phần thưởng hướng dẫn gốc (tướng ID ${reward.originalHeroId}). Vào Bày Trận để xếp tướng.`);
+                    ui.text('Text_call_one', 'Đã nhận tướng đầu tiên');
+                    showToast(`Đã nhận ${reward.name}. Hãy vào Bày Trận để xếp đội hình.`);
+                } catch (error) {
+                    showToast(error.message || 'Không nhận được tướng đầu tiên', true);
+                    ui.all('Button_call_one').forEach(button => { button.disabled = false; button.style.pointerEvents = 'auto'; });
+                } finally {
+                    claimingFirstSummon = false;
+                }
+            });
+        }
     } catch (error) {
         ui.text('Text_rate', 'Không tải được dữ liệu kho tướng gốc');
         showToast(error.message || 'Không tải được kho tướng', true);
