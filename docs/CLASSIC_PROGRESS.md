@@ -185,3 +185,6 @@ Cập nhật: 2026-12-16. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
 - Bước tiếp theo bắt buộc: xác minh toàn bộ bảng Drop/guide/shop liên quan tới nguồn nhận tướng; chuyển FormationSlot và GameState sang ID bản thể canonical; sau đó xây adapter combat chạy theo skill group và chỉ số APK cho đủ 97 ID. Chỉ khi các luồng đó được nối và kiểm thử mới đánh dấu hoàn thành toàn bộ tướng.
 
 - Luồng dọn Guest đã được mở rộng để xóa cả `original_hero_instances`, tránh bản thể tướng gốc bị mồ côi khi hồ sơ khách hết hạn.
+
+- **Hoàn tất khôi phục 3 dòng kỹ năng Boss Guild bị đánh dấu thiếu:** `TAB_Hero.u_SkillID` của Boss Guild tham chiếu trực tiếp các khóa dòng `TAB_Skill` (`120021`, `120031`, `120011`), trong khi dữ liệu trước đây chỉ tra theo `GroupID`. Đã bổ sung `referenceId` riêng, resolve sang GroupID thật (`12002`, `12003`, `12001`), khôi phục đủ normal attack và 2 skill source rows; danh sách missing skill/normal attack hiện rỗng. Bộ trích xuất `hvbv_classic_data.py` cũng được sửa để lần tái sinh dữ liệu sau không tái tạo lỗi này.
+- Runtime profile giờ phân biệt rõ `skillReferenceIds` (khóa TAB_Hero) và `skillGroupIds` (GroupID dùng truy xuất cấp kỹ năng). Việc phân biệt này áp dụng chung cho toàn roster, không chỉ Boss Guild.
