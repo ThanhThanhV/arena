@@ -2,6 +2,7 @@ package com.academy.arena;
 
 import com.academy.arena.domain.catalog.OriginalHeroCatalog;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.DefaultResourceLoader;
 
@@ -45,7 +46,7 @@ class OriginalHeroCatalogTest {
     @Test
     void returnsDefensiveCopiesOfCatalogEntries() {
         var first = catalog.getHero(41514L);
-        first.put("name", "modified");
+        ((ObjectNode) first).put("name", "modified");
         assertNotEquals("modified", catalog.getHero(41514L).path("name").asText());
     }
 }
