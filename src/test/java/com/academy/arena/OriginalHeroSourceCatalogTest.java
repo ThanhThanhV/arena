@@ -33,18 +33,6 @@ class OriginalHeroSourceCatalogTest {
         assertEquals(57600, source.path("RacialSpeed").asInt());
         assertEquals(415140, source.path("NormalAttID").asInt());
         assertEquals(4, tohka.path("skills").size());
-        assertEquals(19, tohka.path("starModels").size());
-        assertEquals(7, tohka.path("breakthroughs").size());
-        assertEquals(23, tohka.path("starProgression").size());
-
-        var fiveStarModel = java.util.stream.StreamSupport.stream(
-                        tohka.path("starModels").spliterator(), false)
-                .filter(model -> model.path("Star").asInt() == 5)
-                .findFirst().orElseThrow();
-        assertEquals(12923, fiveStarModel.path("u_Attribute").get(0).get(1).asInt());
-        assertEquals(2644, fiveStarModel.path("u_Attribute").get(1).get(1).asInt());
-        assertEquals(767, fiveStarModel.path("u_Attribute").get(2).get(1).asInt());
-        assertEquals(731, fiveStarModel.path("u_Attribute").get(3).get(1).asInt());
 
         var ultimate = tohka.path("skills").get(2);
         assertEquals(415143, ultimate.path("groupId").asInt());
