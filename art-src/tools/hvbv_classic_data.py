@@ -247,3 +247,128 @@ for target in [
         json.dump(source_catalog, stream, ensure_ascii=False, indent=1)
 print('original hero source:', len(source_heroes), '| skill rows:', len(skill_rows),
     '| missing skill groups:', len(missing_skill_groups), '| missing normal attacks:', len(missing_normal_attacks))
+
+
+# Export the original summon definitions and all referenced weighted drop rows.
+wild_header, wild_rows = load_tab('WildCatch')
+drop_header, drop_rows = load_tab('Drop')
+lucky_header, lucky_rows = load_tab('WildCatchLucky')
+lucky_level_header, lucky_level_rows = load_tab('WildCatchLv')
+show_header, show_rows = load_tab('WildCatchShow')
+
+def parsed_table_row(header, values):
+    return {key: parse_lua_value(value) for key, value in row_dict(header, values).items()}
+
+wild_entries = []
+referenced_drop_ids = set()
+for table_key, values in sorted(wild_rows.items()):
+    row = parsed_table_row(wild_header, values)
+    drop_ids = row.get('u_DropId') or []
+    referenced_drop_ids.update(int(value) for value in drop_ids)
+    for field_name in ('FirstFree', 'FreeDrop', 'FirstPay'):
+        if row.get(field_name):
+            referenced_drop_ids.add(int(row[field_name]))
+    item_cost = row.get('u_ItemId') or []
+    alternative_cost = row.get('u_Instead') or []
+    wild_entries.append({
+        'id': int(table_key),
+        'icon': row.get('Icon'),
+        'name': row.get('s_Name'),
+        'firstFreeDropId': row.get('FirstFree'),
+        'dailyFreeDropId': row.get('FreeDrop'),
+        'freeIntervalSeconds': row.get('FreeGive'),
+        'firstPaidDropId': row.get('FirstPay'),
+        'dropIds': drop_ids,
+        'pointsPerPull': row.get('AccruedNum'),
+        'maxPulls': row.get('MaxCatchNum'),
+        'itemCost': {'itemId': item_cost[0], 'count': item_cost[1]} if len(item_cost) >= 2 else None,
+        'alternativeCost': {'itemId': alternative_cost[0], 'count': alternative_cost[1]}
+            if len(alternative_cost) >= 2 else None,
+        'description': row.get('s_BallDescribe'),
+        'oddsDescription': row.get('s_OddsDescribe'),
+        'sort': row.get('Sort')
+    })
+
+lucky_rewards = []
+for table_key, values in sorted(lucky_rows.items()):
+    row = parsed_table_row(lucky_header, values)
+    if row.get('Dropid'):
+        referenced_drop_ids.add(int(row['Dropid']))
+    lucky_rewards.append({
+        'id': int(table_key),
+        'cumulative': row.get('Cumulative'),
+        'dropId': row.get('Dropid'),
+        'needCard': row.get('NeedCard'),
+        'description': row.get('s_Descrip'),
+        'tips': row.get('s_Tips'),
+        'heroId': row.get('HeroId')
+    })
+
+drop_pools = {}
+for table_key, values in sorted(drop_rows.items()):
+    row = parsed_table_row(drop_header, values)
+    drop_id = int(row['DropID'])
+    if drop_id not in referenced_drop_ids:
+        continue
+    drop_pools.setdefault(str(drop_id), []).append({
+        'tableKey': int(table_key),
+        'groupId': row.get('DropGroupID'),
+        'type': row.get('DropType'),
+        'itemId': row.get('DropItemID'),
+        'min': row.get('MinDropNum'),
+        'max': row.get('MaxDropNum'),
+        'weight': row.get('Weight')
+    })
+
+pool_coverage = {}
+for drop_id, rows in drop_pools.items():
+    hero_ids = sorted({int(row['itemId']) for row in rows if row['type'] == 1})
+    pool_coverage[drop_id] = {
+        'rows': len(rows),
+        'heroCount': len(hero_ids),
+        'unmappedHeroIds': [hero_id for hero_id in hero_ids if hero_id not in hero_rows],
+        'totalWeight': sum(int(row['weight'] or 0) for row in rows)
+    }
+
+pity_levels = []
+for table_key, values in sorted(lucky_level_rows.items()):
+    row = parsed_table_row(lucky_level_header, values)
+    pity_levels.append({
+        'level': int(table_key),
+        'findS1': row.get('FindS1'),
+        'findSn': row.get('FindSn'),
+        'findAn': row.get('FindAn'),
+        'findSS': row.get('FindSS')
+    })
+
+hero_display_odds = []
+for table_key, values in sorted(show_rows.items()):
+    row = parsed_table_row(show_header, values)
+    hero_display_odds.append({
+        'originalHeroId': int(table_key),
+        'show': row.get('u_Show'),
+        'probabilities': row.get('u_Probability'),
+        'name': row.get('s_Name')
+    })
+
+summon_catalog = {
+    'schemaVersion': 1,
+    'sourceFiles': ['TAB_WildCatch', 'TAB_Drop', 'TAB_WildCatchLucky',
+                    'TAB_WildCatchLv', 'TAB_WildCatchShow'],
+    'banners': wild_entries,
+    'dropPools': drop_pools,
+    'luckyRewards': lucky_rewards,
+    'pityLevels': pity_levels,
+    'heroDisplayOdds': hero_display_odds,
+    'poolCoverage': pool_coverage
+}
+for target in [
+    os.path.join(PACK, 'classic', 'original-hero-summon.json'),
+    os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..',
+        'src', 'main', 'resources', 'static', 'classic', 'data', 'original-hero-summon.json'))
+]:
+    os.makedirs(os.path.dirname(target), exist_ok=True)
+    with open(target, 'w', encoding='utf-8') as stream:
+        json.dump(summon_catalog, stream, ensure_ascii=False, indent=1)
+print('original summon banners:', len(wild_entries), '| drop pools:', len(drop_pools),
+    '| pity levels:', len(pity_levels), '| show odds:', len(hero_display_odds))
