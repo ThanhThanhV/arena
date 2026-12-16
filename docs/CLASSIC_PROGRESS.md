@@ -12,11 +12,12 @@ Cập nhật: 2026-12-15. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
 - Bỏ ép chiều cao, vị trí, số cột và khoảng cách của `ListView_page1`; để bộ dựng CSB giữ nguyên hình học gốc.
 - Bỏ popup chi tiết tự dựng; mở CSB `UIMyHero`, đưa tên, ảnh, hệ, sao và kỹ năng từ catalog 97 tướng gốc vào các widget tương ứng.
 - Không lấy dữ liệu kỹ năng/chỉ số từ 19 prototype cũ. Chỉ hiển thị chỉ số runtime khi có instance backend của đúng tướng gốc.
-- Đã nối điều hướng trái/phải và sáu tab của `UIMyHero`; các tab lấy dữ liệu phát triển qua `/api/original-hero-progression/heroes/{originalHeroId}` và chỉ chấp nhận bản ghi có ID trùng với instance đang sở hữu.
-- Tab Trang Bị / Thiên Phú / Thức Tỉnh / Bảo Khí hiện ở chế độ đọc; các nút ghi dữ liệu vẫn bị khóa cho tới khi xác minh API thao tác dùng đúng định danh tướng gốc. Không fallback sang `/api/heroes/{prototypeId}`.
-- Tướng chưa sở hữu vẫn xem được hồ sơ catalog (ảnh, tên, hệ, sao, kỹ năng); các tab phát triển báo trạng thái chưa sở hữu thay vì hiển thị dữ liệu của prototype.
+- Đã nối điều hướng trái/phải và sáu tab của `UIMyHero`. Với tướng đã sở hữu, client lấy `instance.id` từ danh sách `instances` nằm dưới đúng entry `originalHeroId`, sau đó tra lại bản thể trong `/api/state`; các thao tác tăng cấp, trang bị, ấn ký, thiên phú và bảo khí dùng ID bản thể này, không dùng ID template/prototype.
+- Không gọi endpoint progression chưa được xác minh. Các thao tác hiện có được tái sử dụng từ luồng instance hiện tại; không có bản thể tương ứng trong `/api/state` thì chỉ hiển thị hồ sơ catalog và khóa nút thao tác.
+- Thức tỉnh vẫn ở chế độ đọc và khóa nút xác nhận: logic chọn phôi cũ dựa trên `templateCode` prototype, chưa chứng minh được mapping phôi cho 97 tướng gốc.
+- Khi thao tác cập nhật state, màn chi tiết đang mở tự render lại. Hồ sơ catalog của tướng chưa sở hữu không hiển thị nút thao tác giả.
 
-**Còn phải khôi phục tiếp:** nối các API thao tác tăng cấp, trang bị, thiên phú, thức tỉnh và bảo khí theo `originalHeroId`; xác minh schema progression và hình học/thứ tự cell trực tiếp với gói CSB/APK cục bộ. Chưa đánh dấu Anh Hùng hoàn tất cho tới khi kiểm tra được toàn bộ luồng trên client.
+**Còn phải khôi phục tiếp:** xác minh nghiệp vụ thức tỉnh/phôi cho 97 tướng gốc; khôi phục Giải Phóng; kiểm tra hình học và thứ tự cell trực tiếp với gói CSB/APK cục bộ. Chưa đánh dấu Anh Hùng hoàn tất cho tới khi kiểm tra được toàn bộ luồng trên client.
 
 ## Đã xong
 
