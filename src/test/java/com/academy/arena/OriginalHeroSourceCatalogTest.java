@@ -45,13 +45,25 @@ class OriginalHeroSourceCatalogTest {
     }
 
     @Test
-    void recordsTheTwoSourceSkillGroupsThatAreAbsentForBossGuild() {
+    void resolvesBossGuildSkillsUsingReferencedTableKeysAndCanonicalGroupIds() {
         var boss = catalog.getHero(52512L);
-        assertEquals(120011, boss.path("normalAttack").path("groupId").asInt());
-        assertTrue(boss.path("normalAttack").path("levels").isEmpty());
+        assertEquals(12001, boss.path("normalAttack").path("groupId").asInt());
+        assertEquals(120011, boss.path("normalAttack").path("referenceId").asInt());
+        assertEquals(1, boss.path("normalAttack").path("levels").size());
         assertEquals(2, boss.path("skills").size());
-        assertTrue(boss.path("skills").get(0).path("levels").isEmpty());
-        assertTrue(boss.path("skills").get(1).path("levels").isEmpty());
+        assertEquals(12002, boss.path("skills").get(0).path("groupId").asInt());
+        assertEquals(120021, boss.path("skills").get(0).path("referenceId").asInt());
+        assertEquals(1, boss.path("skills").get(0).path("levels").size());
+        assertEquals(12003, boss.path("skills").get(1).path("groupId").asInt());
+        assertEquals(120031, boss.path("skills").get(1).path("referenceId").asInt());
+        assertEquals(1, boss.path("skills").get(1).path("levels").size());
+
+        var passive = catalog.getSkillLevel(52512L, 12002L, 1);
+        assertEquals("Huyết thống Long tộc", passive.name());
+        assertEquals(java.util.List.of(32), passive.scriptOperatorIds());
+        var active = catalog.getSkillLevel(52512L, 12003L, 1);
+        assertEquals("Trăm Nghìn Vụ Nổ", active.name());
+        assertEquals(java.util.List.of(19), active.scriptOperatorIds());
         assertEquals(52512, boss.path("id").asInt());
     }
 
@@ -159,12 +171,14 @@ class OriginalHeroSourceCatalogTest {
             assertEquals(source.quality(), hero.path("quality").asInt(), "quality mismatch: " + id);
             assertEquals(source.sequence(), hero.path("sequence").asLong(), "sequence mismatch: " + id);
             assertEquals(source.coreHero(), hero.path("isCoreHero").asInt() == 1, "core hero mismatch: " + id);
-            assertEquals(source.normalAttackGroupId(), hero.path("normalAttackId").asLong(),
-                    "normal attack group mismatch: " + id);
+            assertEquals(source.normalAttackReferenceId(), hero.path("normalAttackId").asLong(),
+                    "normal attack reference mismatch: " + id);
 
             var skillIds = new java.util.ArrayList<Long>();
             hero.path("skillIds").forEach(value -> skillIds.add(value.asLong()));
-            assertEquals(source.skillGroupIds(), skillIds, "skill group mapping mismatch: " + id);
+            assertEquals(source.skillReferenceIds(), skillIds, "skill reference mapping mismatch: " + id);
+            assertEquals(source.skillGroupIds(), catalog.getHero(id).path("skills").findValuesAsText("groupId")
+                    .stream().map(Long::parseLong).toList(), "canonical skill group mismatch: " + id);
 
             assertFalse(skillIds.isEmpty(), "missing source skill group: " + id);
             assertEquals(Long.toString(skillIds.get(0)), hero.path("modelId").asText(),
