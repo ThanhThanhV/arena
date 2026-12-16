@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -28,8 +29,13 @@ public class OriginalHeroApiController {
     }
 
     @GetMapping
-    public OriginalHeroRosterDto getRoster() {
-        return new OriginalHeroRosterDto(1, catalog.size(), catalog.getAllHeroes());
+    public OriginalHeroRosterDto getRoster(
+            @RequestParam(required = false) String query,
+            @RequestParam(required = false) Integer race,
+            @RequestParam(required = false) Integer type,
+            @RequestParam(required = false) Integer quality) {
+        List<JsonNode> heroes = catalog.searchHeroes(query, race, type, quality);
+        return new OriginalHeroRosterDto(1, heroes.size(), heroes);
     }
 
     @GetMapping("/{originalHeroId}")
