@@ -35,6 +35,7 @@ Do not convert original heroes into legacy `HeroTemplate` objects. The typed bas
 - Original source catalog validates exactly 97 unique hero IDs, links normal attack/skill groups to source rows, and checks row shape, level ordering and source group IDs.
 - Original progression catalog validates 97 hero progression records and the shared attribute/max-level/EXP tables.
 - On 2026-12-16, `OriginalHeroSourceCatalog` gained `getAllBaseProfiles()` and `getOriginalHeroIds()`, returning the full canonical roster in stable source-table order. Commit: `cc9919c00342229678bc361e62963ebd92bfa685`.
+- Added `OriginalHeroSourceCatalogTest` covering the 97 unique IDs, stable profile/ID ordering, Tohka's original ID and skill groups, the source skill operator index, defensive copies and unknown-ID rejection. Commit: `fc635c665db7b36e38a91e7aac3522ec9f246ea4`. No GitHub Actions push workflow was configured for this commit, so execution is not yet verified.
 - The APK skill-script audit links 2,252 skill-level rows to the canonical roster. 1,716 linked rows contain script expressions, with 44 distinct operator IDs. The operator IDs are indexed only; they are not yet decoded into executable behavior.
 - Two skill groups for Boss Guild (52512) and the normal-attack/skill-level gaps recorded in source data are explicit source exceptions. Do not fabricate missing rows.
 - `HeroInstance` still persists only `templateCode`; no `originalHeroId` exists yet.
