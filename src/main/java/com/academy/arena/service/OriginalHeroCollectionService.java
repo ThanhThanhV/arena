@@ -15,8 +15,8 @@ import java.util.stream.Collectors;
 /**
  * Player-facing view of the canonical APK roster.
  *
- * Prototype template codes are deliberately ignored: only a persisted originalHeroId
- * can establish ownership in this collection.
+ * Prototype template codes and prototype progression fields are deliberately ignored:
+ * only a persisted originalHeroId can establish ownership in this collection.
  */
 @Service
 public class OriginalHeroCollectionService {
@@ -46,7 +46,7 @@ public class OriginalHeroCollectionService {
                 .toList();
 
         int ownedCount = (int) entries.stream().filter(EntryDto::owned).count();
-        return new CollectionDto(1, catalog.size(), ownedCount, entries);
+        return new CollectionDto(2, catalog.size(), ownedCount, entries);
     }
 
     private EntryDto toEntry(JsonNode source, Map<Long, List<HeroInstance>> ownedByOriginalId) {
@@ -74,23 +74,13 @@ public class OriginalHeroCollectionService {
     ) {
     }
 
-    public record OwnedInstanceDto(
-            long instanceId,
-            int level,
-            int tier,
-            int stars,
-            int shards,
-            String skinCode
-    ) {
+    /**
+     * Ownership reference only. Level/tier/stars/shards on HeroInstance belong to
+     * the retired prototype progression model and must not be presented as APK data.
+     */
+    public record OwnedInstanceDto(long instanceId) {
         static OwnedInstanceDto from(HeroInstance hero) {
-            return new OwnedInstanceDto(
-                    hero.getId(),
-                    hero.getLevel(),
-                    hero.getTier(),
-                    hero.getStars(),
-                    hero.getShards(),
-                    hero.getSkinCode()
-            );
+            return new OwnedInstanceDto(hero.getId());
         }
     }
 }
