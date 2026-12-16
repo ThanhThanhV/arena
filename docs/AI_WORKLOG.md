@@ -85,3 +85,7 @@ Branch: `v2-classic`
 - Added typed `OriginalHeroStarModel` resolution for exact source star-level attributes and `GET /api/original-hero-progression/heroes/{id}/star-models/{star}`. Tohka star 5 resolves attribute IDs 18/19/20/21 to 12923/2644/767/731; the API does not pretend these are level-adjusted final battle stats.
 - The progression JSON now records the `TAB_Hero_1.lua` hash as a provenance dependency alongside all six progression/attribute tables.
 - CI for the progression catalog, API and typed star-model tests passed on commit `2143198`.
+
+- Added typed `OriginalHeroSkillLevel` resolution from the exact 23-column `TAB_Skill` row, retaining original script expressions and nested attribute/effect data.
+- Added `GET /api/original-heroes/{id}/skills/{groupId}/levels/{level}`; Tohka group 415143 is verified at levels 1 and 8 (161% and 263% physical damage in source descriptions). Unknown group/level returns 404.
+- This is still source-data integration: the Lua script operators and referenced buff/effect execution have not yet been ported into `CombatEngineService`.
