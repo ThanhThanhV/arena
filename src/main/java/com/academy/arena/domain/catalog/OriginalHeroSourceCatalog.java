@@ -63,7 +63,7 @@ public class OriginalHeroSourceCatalog {
                             || !group.path("levels").isArray() || group.path("levels").isEmpty()) {
                         throw new IllegalStateException("Invalid source skill group for hero " + id);
                     }
-                                        int previousLevel = 0;
+                    int previousLevel = 0;
                     for (JsonNode level : group.path("levels")) {
                         JsonNode values = level.path("values");
                         int currentLevel = values.size() > 4 ? values.get(4).asInt(0) : 0;
