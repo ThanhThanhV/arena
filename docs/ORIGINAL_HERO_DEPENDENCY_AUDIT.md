@@ -77,6 +77,6 @@ The branch contains the original APK Lua tables under `src/main/java/com/academy
 - `TAB_Skill_1.lua`, `TAB_Skill_2.lua`, `TAB_Skill_3.lua`: 4,545 skill rows combined.
 - Tohka (41514) has source base values `RacialLife=1113900`, `RacialAtt=228200`, `RacialDef=63800`, `RacialSpeed=57600`, normal attack group 415140, and skill groups 415141–415144.
 - Extracted all 97 hero rows and matching normal-attack/skill-level rows to `src/main/resources/static/classic/data/original-hero-source.json`, preserving raw columns and Lua script expressions.
-- Boss Guild (52512) references skill groups 120021 and 120031, absent from the three checked skill tables. Those gaps remain explicit; no substitute skills are generated.
+- Boss Guild (52512) has no matching normal-attack row (120011) or skill rows (120021 and 120031) in the three checked skill tables. All three gaps remain explicit; no substitute records are generated.
 - `HeroGroup` is a grouping field and can differ from the table key (e.g. row 12408 has HeroGroup 14406). Use the row key as the original hero ID and preserve HeroGroup separately.
 - A source-data API and immutable catalog now expose the extracted source data. The next gameplay step is to decode source attribute IDs and Lua skill-script operators into an explicit engine adapter, with tests against source table records. Do not treat the prose descriptions alone as a complete skill implementation.
