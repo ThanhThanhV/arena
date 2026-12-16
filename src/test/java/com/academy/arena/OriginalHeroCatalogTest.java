@@ -58,6 +58,28 @@ class OriginalHeroCatalogTest {
     }
 
     @Test
+    void originalHeroCatalogFiltersByOriginalNameAndApkMetadata() {
+        var tohka = catalog.searchHeroes("tohka", 4, 1, 17);
+        assertEquals(1, tohka.size());
+        assertEquals(41514L, tohka.get(0).path("id").asLong());
+
+        assertTrue(catalog.searchHeroes("tohka", 1, null, null).isEmpty());
+        assertEquals(97, catalog.searchHeroes(" ", null, null, null).size());
+        assertEquals(1, catalog.searchHeroes(null, null, null, 17).stream()
+                .filter(hero -> hero.path("id").asLong() == 41514L).count());
+    }
+
+    @Test
+    void originalHeroApiFiltersRosterWithoutChangingSourceIdentity() {
+        var api = new OriginalHeroApiController(catalog);
+        var filtered = api.getRoster("Tohka", 4, 1, 17);
+
+        assertEquals(1, filtered.heroCount());
+        assertEquals(41514L, filtered.heroes().get(0).path("id").asLong());
+        assertEquals("415141", filtered.heroes().get(0).path("modelId").asText());
+    }
+
+    @Test
     void originalHeroApiReturnsTheExactSourceModelAndSkillIdentity() {
         var api = new OriginalHeroApiController(catalog);
 
