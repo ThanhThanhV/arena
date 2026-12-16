@@ -100,6 +100,21 @@ public class OriginalHeroProgressionCatalog {
         return hero.deepCopy();
     }
 
+    public OriginalHeroStarProgression getStarProgression(long originalHeroId, int starLevel) {
+        JsonNode hero = heroesById.get(originalHeroId);
+        if (hero == null) {
+            throw new IllegalArgumentException("Unknown original hero ID: " + originalHeroId);
+        }
+        for (JsonNode row : hero.path("starProgression")) {
+            JsonNode values = row.path("values");
+            if (values.size() == 16 && values.get(1).asInt(-1) == starLevel) {
+                return OriginalHeroStarProgression.from(originalHeroId, values);
+            }
+        }
+        throw new IllegalArgumentException("No original star progression for hero "
+                + originalHeroId + " at star " + starLevel);
+    }
+
     public OriginalHeroBreakthrough getBreakthrough(long originalHeroId, int breakLevel) {
         JsonNode hero = heroesById.get(originalHeroId);
         if (hero == null) {
