@@ -1,5 +1,15 @@
 # AI Work Log — Academy Arena
 
+## 2026-12-16 — Source-backed combat profile layer for all 97 heroes
+
+Branch: `v2-classic`
+
+- Added a combat-profile read model sourced directly from `TAB_Hero`, `TAB_StarModel`, `TAB_ElevateStar`, `TAB_BreakThrough`, and `TAB_Skill` extraction.
+- Each profile retains original hero ID, raw base profile, exact star/breakthrough rows, normal-attack skill row, skill group/reference IDs, and only the skill levels unlocked by the APK star progression row.
+- Added roster and single-hero profile endpoints plus an owned-instance profile endpoint that verifies player ownership before returning current progression-backed data.
+- The profile layer deliberately preserves raw skill scripts/operator IDs; it does not invent prototype multipliers or translate unknown APK operators into old `SkillDefinition` behavior.
+- This is a data/runtime boundary, not yet a playable combat adapter. `CombatUnit` and `CombatEngineService` still depend on prototype `HeroTemplate`/`SkillDefinition`; the next task is an APK script-operator interpreter and a template-independent combat unit.
+
 ## 2026-12-16 — Canonical formation persistence bridge
 
 Branch: `v2-classic`

@@ -125,6 +125,13 @@ The canonical 97-hero collection now has a player-facing API and the classic her
 - This is a persistence/API bridge only. `CombatTeamBuilderService` still consumes legacy `heroInstanceId` and `HeroTemplate`; canonical formation is not yet battle-ready and must not be advertised as playable until the combat adapter and snapshot/render path are migrated.
 - Schema change is additive; no existing player data is deleted or converted.
 
+### 10. Source-backed combat profile layer (staged)
+
+- Added a read-only combat profile model for all 97 original heroes, including exact base/star/breakthrough rows, normal-attack TAB_Skill row, and unlocked skill slots with original group/reference IDs and script/operator data.
+- Added `GET /api/original-heroes/combat-profiles`, `GET /api/original-heroes/{id}/combat-profile`, and `GET /api/original-heroes/combat-profiles/instances/{instanceId}`. The instance endpoint enforces ownership.
+- Locked skills remain represented as locked slots; the API does not silently grant skills that the original star progression has not unlocked.
+- Combat simulation is not switched over in this slice. The legacy engine still expects `HeroTemplate`/`SkillDefinition`; source script operators must be interpreted explicitly before combat migration.
+
 ## Guardrails
 
 - Work only on `v2-classic`; never commit this work to `master`.

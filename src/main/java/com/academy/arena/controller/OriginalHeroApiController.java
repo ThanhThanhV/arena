@@ -6,6 +6,7 @@ import com.academy.arena.domain.catalog.OriginalHeroSourceCatalog;
 import com.academy.arena.domain.catalog.OriginalHeroBaseProfile;
 import com.academy.arena.domain.catalog.OriginalEquipmentCatalog;
 import com.academy.arena.service.OriginalHeroAcquisitionService;
+import com.academy.arena.service.OriginalHeroCombatProfileService;
 import com.academy.arena.service.OriginalHeroCollectionService;
 import com.academy.arena.service.OriginalHeroRuntimeProfileService;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -31,19 +32,22 @@ public class OriginalHeroApiController {
     private final OriginalHeroCollectionService collectionService;
     private final OriginalHeroRuntimeProfileService runtimeProfileService;
     private final OriginalHeroAcquisitionService acquisitionService;
+    private final OriginalHeroCombatProfileService combatProfileService;
 
     public OriginalHeroApiController(OriginalHeroCatalog catalog,
                                      OriginalHeroSourceCatalog sourceCatalog,
                                      OriginalEquipmentCatalog equipmentCatalog,
                                      OriginalHeroCollectionService collectionService,
                                      OriginalHeroRuntimeProfileService runtimeProfileService,
-                                     OriginalHeroAcquisitionService acquisitionService) {
+                                     OriginalHeroAcquisitionService acquisitionService,
+                                     OriginalHeroCombatProfileService combatProfileService) {
         this.catalog = catalog;
         this.sourceCatalog = sourceCatalog;
         this.equipmentCatalog = equipmentCatalog;
         this.collectionService = collectionService;
         this.runtimeProfileService = runtimeProfileService;
         this.acquisitionService = acquisitionService;
+        this.combatProfileService = combatProfileService;
     }
 
     @GetMapping
@@ -64,6 +68,32 @@ public class OriginalHeroApiController {
     @GetMapping("/runtime-profiles")
     public List<OriginalHeroRuntimeProfile> getRuntimeProfiles() {
         return runtimeProfileService.getAll();
+    }
+
+    @GetMapping("/combat-profiles")
+    public List<OriginalHeroCombatProfileService.CombatProfileDto> getCombatProfiles() {
+        return combatProfileService.getAll();
+    }
+
+    @GetMapping("/{originalHeroId}/combat-profile")
+    public OriginalHeroCombatProfileService.CombatProfileDto getCombatProfile(
+            @PathVariable long originalHeroId) {
+        try {
+            return combatProfileService.getDefaultProfile(originalHeroId);
+        } catch (IllegalArgumentException ex) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "Không tìm thấy dữ liệu chiến đấu cho tướng gốc ID " + originalHeroId, ex);
+        }
+    }
+
+    @GetMapping("/combat-profiles/instances/{heroInstanceId}")
+    public OriginalHeroCombatProfileService.CombatProfileDto getOwnedCombatProfile(
+            @PathVariable long heroInstanceId) {
+        try {
+            return combatProfileService.getOwnedProfile(heroInstanceId);
+        } catch (IllegalArgumentException ex) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, ex.getMessage(), ex);
+        }
     }
 
     /** Only the fixed first-summon reward proven by the APK tutorial table is granted here. */
