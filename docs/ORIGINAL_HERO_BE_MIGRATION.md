@@ -1,74 +1,89 @@
 # Original Hero Roster → BE Combat Migration
 
 Branch: `v2-classic`  
-Status: discovery complete; implementation boundary identified  
-Scope: make the 97 original Học Viện Bá Vương heroes the canonical gameplay roster while retaining the existing BE combat engine.
+Status: canonical catalog implemented; gameplay migration in progress  
+Scope: replace the prototype BE roster with the 97 original Học Viện Bá Vương heroes while retaining reusable combat-engine mechanics.
 
-## Non-negotiable identity rule
+## Product rule — no legacy roster
 
-The 19 `HeroTemplate` entries in `GameCatalog` (Kael, Aegis, Nova, etc.) are legacy BE prototype characters. They are not aliases, skins, or gameplay identities for the 97 original APK heroes. The old `hero-map.js` links must not be used to establish canonical identity. In particular, do not copy a legacy template's stats, skills, faction, role, or progression rules onto an original hero merely because their visuals appear compatible.
+The 19 `HeroTemplate` entries in `GameCatalog` (Kael, Aegis, Nova, etc.) are discarded BE prototype characters. They are **not** an alternate roster, aliases, skins, fallback heroes, or compatibility characters.
 
-Canonical identity must originate from the original catalog:
+The final player-facing game must contain only the 97 original APK heroes. Remove all 19 prototypes from:
+- player-owned hero records and starter teams;
+- summon and faction-summon pools, conversion, faction shop and rewards;
+- hero inventory, hero detail, codex, formation and battle/replay payloads;
+- duplicate/fodder/partner checks, shards and all progression operations.
 
-`originalHeroId → original modelId / selected skin → original skill IDs → combat configuration → CombatEngine`
+Do not map an old BE template code to an original hero. Do not reuse any old template's stats, skills, faction, role, rarity, progression rules or identity. The old visual mapping is not canonical data and must disappear from the battle path.
 
-## Verified current implementation
+## Canonical identity
 
-- `static/classic/data/hero-catalog.json` contains 97 original heroes, their original IDs, model IDs, race/type/quality/star metadata, skill IDs, skill descriptions, and skin/model availability.
-- 95/97 heroes have Spine. Boss Guild (52512) and Gojo Satoru (52517) require non-Spine presentation fallbacks.
-- `HeroInstance` persists only `templateCode` (string, non-null); it has no original hero ID.
-- `PlayerBootstrapService.createStarterPlayer` creates four legacy heroes: `SCI_AEGIS`, `CMB_KIRA`, `MAG_LYRA`, `SCI_NOVA`.
-- `SummonService.grantHero` chooses from `GameCatalog.getHeroesByRarity` and persists `chosen.code()`. `FactionSummonService` also reads and mutates legacy templates.
-- `HeroService` uses template codes for identity-sensitive operations: duplicate/self-copy matching, faction fodder, partner requirements, codex unlocks, shard conversion, dismantle/return, and DTO construction.
-- `CombatTeamBuilderService` resolves each deployed instance through `catalog.getHero(templateCode)`; template faction/role and stats drive team aura, stat calculation, and CombatUnit construction.
-- `CombatUnit` snapshots `template.code()`, `template.name()`, role, rarity, asset key and combat skills into the battle report.
-- `static/classic/screens/battle.js` chooses Spine through `modelFor(u.templateCode, u.role)`. Thus the current battle renderer is still keyed to the legacy BE identity.
-- The existing combat engine is substantially data-driven through `HeroTemplate` and `SkillDefinition`; it can be retained, but it currently receives only legacy template data.
+The original catalog is the only source of hero identity:
 
-## Why a direct 19 → 97 remap is unsafe
+`originalHeroId → original modelId / selected skin → original skill IDs → verified combat definition → retained CombatEngine`
 
-The legacy template code is currently the primary key for player-owned hero identity across persistence, summoning, duplicate/fodder rules, codex, progression, team building, and battle snapshots. Replacing only the frontend mapping would change only the appearance, not the gameplay identity. Assigning the 19 old templates to selected APK heroes would repeat the exact identity conflation the product direction rejects.
+The 97-entry source file is `src/main/resources/static/classic/data/hero-catalog.json`. Its entries contain original IDs/names, race/type, quality, initial stars, sequence, core-hero flag, model/skin availability and skill IDs/descriptions. The backend `OriginalHeroCatalog` loads and validates all 97 unique IDs. It deliberately does not turn original heroes into legacy `HeroTemplate` objects.
 
-The original catalog has authoritative descriptive skill data and IDs, but the current BE combat schema requires structured target types, coefficients, status effects, cooldowns, and passive behavior. Those mechanics cannot be inferred safely from display descriptions alone. Missing mechanics must be recovered from original source tables/Lua/protobuf where possible; otherwise they must be explicitly authored and reviewed.
+## Verified implementation state
 
-## Migration design
+- `OriginalHeroCatalog` and `OriginalHeroCatalogTest` are implemented; test coverage checks the 97 count, Tohka's source ID/model/skills, unknown IDs and defensive copies.
+- 95/97 heroes have Spine. Boss Guild (52512) and Gojo Satoru (52517) require explicit non-Spine presentation fallbacks.
+- `HeroInstance` still persists only `templateCode`; no `originalHeroId` exists yet.
+- `PlayerBootstrapService` still creates four prototype heroes: `SCI_AEGIS`, `CMB_KIRA`, `MAG_LYRA`, `SCI_NOVA`.
+- `SummonService` and `FactionSummonService` still use `GameCatalog` and legacy `HeroTemplate` records.
+- `HeroService` has extensive `templateCode` dependencies in duplicate/fodder/partner checks, codex, shard conversion, dismantle/return and DTO construction.
+- `CombatTeamBuilderService` still resolves heroes through `catalog.getHero(templateCode)`; template faction/role/stats feed team aura, stat calculation and `CombatUnit`.
+- `CombatUnit` and `BattleUnitSnapshotDto` still snapshot the legacy template identity. `battle.js` still selects Spine from `templateCode` / role via `hero-map.js`.
+- The existing combat engine can be retained as a mechanics/runtime layer, but its current production input contract is coupled to legacy template data. The original catalog's descriptions alone do not supply all structured target types, coefficients, cooldowns, status effects and passive triggers.
 
-### Phase A — Canonical original catalog
-1. Add a backend catalog model for original heroes, keyed by `originalHeroId`, loaded from the generated original catalog data.
-2. Preserve original fields: name, race, type, quality, initial stars, sequence, core-hero flag, model/skin IDs, skill IDs and source descriptions.
-3. Validate catalog integrity at startup: exactly 97 unique hero IDs; each default model/skin reference is present or explicitly marked unavailable; skill references are accounted for.
-4. Keep legacy `GameCatalog` isolated as a compatibility source during migration; do not present its 19 records as the original roster.
+## Persistence policy — no legacy compatibility roster
 
-### Phase B — Persistent player identity
-1. Add `originalHeroId` to `HeroInstance` and migrate existing records deliberately; do not infer IDs from the old visual mapping.
-2. Make duplicate ownership, fodder, codex, summon, shop and faction operations compare canonical original IDs.
-3. Replace starter squad and summon pools with data-backed original heroes.
-4. Keep a temporary legacy read path only for existing saves; record/report any unmigratable legacy instances rather than silently assigning an APK identity.
+Existing development/test saves that contain only legacy `templateCode` values must not be silently converted using the old visual map. They must be discarded/reset as part of the roster cutover, or handled by a separately approved one-time reset procedure. No old hero should remain playable merely to preserve an old save.
 
-### Phase C — Combat adapter (retain engine)
-1. Introduce an adapter that resolves an owned original hero into a combat definition.
-2. Feed the existing `CombatUnit` / `CombatEngineService` contracts from that definition; avoid rewriting turn order, targeting engine, damage pipeline, status handling, replay events, or battle lifecycle unless an original mechanic requires an extension.
-3. Separate original hero identity/model/skin from combat configuration. Battle snapshots should carry `originalHeroId` and `modelId`; rendering must not infer model identity from a legacy template code.
-4. Add structured skill configurations only from verified source data or explicit authored specifications. Track provenance and confidence per skill.
+Before cutover, inspect the actual database and identify dependent rows referencing `hero_instances.id` (formation, equipment, talents, sigils, relics, etc.). The reset must remove dependent test data in a safe order and preserve unrelated account/profile data only where it does not retain old hero identities. Do not execute a destructive production reset automatically.
 
-### Phase D — Frontend and regression
-1. Remove the legacy template-to-APK mapping from the player-facing battle path.
-2. Render by the battle snapshot's original `modelId`, with explicit fallback for the two heroes without Spine.
-3. Test summon → owned hero → hero detail → formation → battle → replay, plus awakening/fodder/codex and legacy-save compatibility.
-4. Keep a migration report of all original heroes whose combat configuration is incomplete; do not claim the roster is gameplay-complete until all are resolved.
+The project currently uses `spring.jpa.hibernate.ddl-auto=update` and has no Flyway/Liquibase SQL migration directory. Schema changes therefore need explicit review and tests; do not assume that adding a nullable field completes the data migration.
 
-## Immediate implementation order
+## Implementation plan
 
-1. Build and validate the backend original-hero catalog without changing existing combat behavior.
-2. Add canonical identity to persistence and DTOs with compatibility tests.
-3. Migrate player bootstrap and summoning to original IDs.
-4. Implement the combat adapter in small slices, beginning with a single verified original hero and an integration test, then expand by source-backed skill archetypes.
-5. Switch battle rendering to explicit model IDs only after the backend snapshot supplies them.
+### 1. Canonical source and combat-data audit
+1. Keep the original catalog keyed by `originalHeroId`; validate all 97 IDs and model/skill references.
+2. Recover combat formulas and behavior from original APK data/scripts wherever available.
+3. Record missing mechanics and provenance per hero/skill. Never invent original values from legacy BE templates.
+
+### 2. Replace persistence and identity
+1. Change `HeroInstance` identity from `templateCode` to `originalHeroId`; add only the minimum source-backed fields required by original progression.
+2. Define and test a one-time dev/test save reset for old prototype hero records and dependent hero-owned rows.
+3. Replace all identity-sensitive `HeroService` logic with original IDs.
+4. Remove legacy codex codes and any player-facing prototype references.
+
+### 3. Replace acquisition and bootstrap
+1. Derive summon pools and faction rules from original catalog fields (quality, race, core-hero flag and source-backed rates).
+2. Replace the starter squad only after the original APK's starter/progression source is confirmed. Do not guess four starter IDs.
+3. Replace faction conversion/shop eligibility with original-ID rules.
+
+### 4. Adapt the retained combat engine
+1. Introduce a combat-definition adapter keyed by `originalHeroId`.
+2. Keep turn order, target selection framework, damage pipeline, status engine, replay events and battle lifecycle where compatible.
+3. Build battle snapshots with `originalHeroId`, `modelId`, original name and verified combat configuration.
+4. Extend the engine only where an original mechanic requires it; do not use the 19 prototype definitions as the source for any original hero.
+
+### 5. Remove old roster and verify end-to-end
+1. Delete the 19 prototype hero definitions and remove their production references after all consumers are migrated.
+2. Remove `hero-map.js` template-code mappings and role fallbacks from battle rendering; render from the snapshot's explicit model ID.
+3. Test bootstrap → summon → owned hero → detail → formation → battle → replay, plus upgrade/awakening/fodder/codex/shop.
+4. Verify no legacy template codes appear in production catalog, persisted player heroes, API responses or UI.
+
+## Current next implementation slice
+
+The catalog source and its integrity tests are complete. The next safe slice is to map every `HeroService` and repository dependency on `templateCode`, define the hero-owned dependent-row reset boundary, and establish original-ID DTO/contracts before replacing acquisition or combat. This avoids a partial cutover where old identities remain playable through a hidden service path.
 
 ## Guardrails
 
-- Work only on `v2-classic`; do not push this work to `master`.
-- Do not rename or reuse legacy BE heroes as original heroes.
-- Do not fabricate missing original stats or skill mechanics.
-- Preserve the existing combat engine where possible; isolate required changes behind the adapter.
-- Test each migration slice and keep legacy-save behavior explicit.
+- Work only on `v2-classic`; never commit this work to `master`.
+- The 97 original APK heroes are the only final roster.
+- The 19 prototype BE heroes are retired, not retained as a compatibility roster.
+- Never infer original identity from the old visual mapping.
+- Never copy prototype stats/skills/progression to original heroes.
+- Never fabricate missing original combat data.
+- Retain only combat-engine mechanics that can be fed by verified original definitions.
