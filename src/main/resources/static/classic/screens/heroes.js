@@ -209,7 +209,7 @@ async function openOriginalFormation() {
                     : pattern === 'FLEX' ? [1, 3, 4, 5, 7] : [0, 2, 4, 6, 8];
 
     ['Button_skip', 'Button_buff', 'Button_battle', 'Button_formation', 'Button_one', 'Button_more',
-        'Panel_sort', 'Panel_change', 'Panel_message', 'Panel_enemy_support_duel'].forEach(name => ui.hide(name));
+        'Panel_sort', 'Panel_change', 'Panel_enemy_support_duel'].forEach(name => ui.hide(name));
     ui.text('Text_challenge', 'Lưu đội hình');
     ui.show('Button_challenge');
     ui.click('Button_back', () => { ui.close(); if (formationScreen === ui) formationScreen = null; });
