@@ -254,8 +254,15 @@ export async function playBattle(report, opts) {
         }
         const unit = { ...u, hp: u.currentHp, shield: u.shield || 0, max: Math.max(1, u.maxHp), model, x, y, h: 150 };
         const modelKey = model ? model.replace('sanim_', '') : '';
-        unit.heroId = modelKey ? Math.floor(Number(modelKey.split('_')[0]) / 10) : 0;
-        // Ưu tiên hiệu ứng riêng theo skin (TAB_Skin.u_EffectPerforID) rồi mới rơi về heroId gốc
+        // Một số tướng gốc (vd: Gojo 52517) không có Spine nhưng vẫn có EffectPerfor riêng.
+        // Không được suy heroId từ modelKey khi modelKey rỗng, nếu không sẽ mất toàn bộ VFX.
+        const templateId = String(u.templateCode || '').match(/\d{5,}/)?.[0];
+        const heroIdFromTemplate = Number(templateId || 0);
+        unit.heroId = modelKey
+            ? Math.floor(Number(modelKey.split('_')[0]) / 10)
+            : heroIdFromTemplate;
+        // Ưu tiên hiệu ứng riêng theo skin (TAB_Skin.u_EffectPerforID) rồi mới rơi về heroId gốc.
+        // Fallback heroId vẫn phải hoạt động kể cả khi thiếu Spine model.
         unit.perf = (modelKey && fx[modelKey]) || fx[unit.heroId] || {};
         if (data) {
             unit.actor = stage.addActor(data, x, y, !u.playerSide);
@@ -487,9 +494,9 @@ export async function playBattle(report, opts) {
             case 4: x = CENTER_MID[0]; y = CENTER_MID[1]; break;
             case 5: x = actor.playerSide ? CENTER_L[0] : CENTER_R[0]; y = CENTER_L[1]; break;
             case 6:
-                if (target?.actor) {
-                    x = target.actor.x - 100 * sign;
-                    y = target.actor.y;
+                if (target) {
+                    x = (target.actor?.x ?? target.x) - 100 * sign;
+                    y = target.actor?.y ?? target.y;
                 }
                 break;
             default: break;
@@ -621,7 +628,8 @@ export async function playBattle(report, opts) {
 
     /** Vị trí hiệu ứng khởi phát (StartEffectType 1/2/3/8/9 như Hero:startEffect). */
     function startPos(pf, unit, target) {
-        const a = unit.actor;
+        // Tọa độ của unit vẫn tồn tại ngay cả khi không có Spine actor.
+        const a = unit.actor || unit;
         const sg = sideSign(unit);
         const off = (pf.so || 0) * sg;
         const own = unit.playerSide ? CENTER_L : CENTER_R;
@@ -769,17 +777,90 @@ export async function playBattle(report, opts) {
     const shownCounterCutIn = new Set();
     let domainAuraEl = null;
 
+    /**
+     * Phát chiêu dựa trên EffectPerfor khi tướng không có Spine (vd: Gojo 52517).
+     * Vẫn chạy cut-in, SceneEffect, StartEffect và hiệu ứng lĩnh vực; kết quả chiến đấu
+     * được áp dụng theo event backend như bình thường.
+     */
+    async function performDetachedAction(ev, hits, actionKind, actor, target) {
+        const isChaseSkill = String(ev.skillName || '') === 'Lục Nhãn' && actor.perf.chase;
+        const pf = isChaseSkill
+            ? actor.perf.chase
+            : (actor.perf[ACTION_PERF[actionKind]] || (actionKind === 'BASIC_ATTACK' ? (fx.basic || {}) : {}));
+
+        setActorHudVisible(actor, false);
+        if (pf.dark) setDark(true);
+        if (actionKind === 'ULTIMATE' || actionKind === 'ACTIVE_SKILL') {
+            if (pf.big) {
+                playSfx('ult');
+                await cutIn(actor, ev.skillName);
+            } else if (ev.skillName) {
+                if (actionKind === 'ULTIMATE') playSfx('ult');
+                banner(ev.skillName);
+            }
+        }
+
+        if (String(ev.skillName || '').includes('Khoảng Trống Vô Tận') && !domainAuraEl && field) {
+            domainAuraEl = document.createElement('div');
+            domainAuraEl.className = 'hvu';
+            domainAuraEl.style.cssText = 'left:0;bottom:0;width:720px;height:1280px;pointer-events:none;z-index:1;'
+                + 'background:radial-gradient(ellipse at 55% 48%, rgba(88,28,135,.22), rgba(15,23,42,.38) 65%, rgba(2,6,23,.52));'
+                + 'box-shadow:inset 0 0 90px rgba(139,92,246,.35)';
+            field.insertBefore(domainAuraEl, field.firstChild);
+            flashScreen('rgba(139,92,246,.48)');
+            shake(5);
+        }
+
+        spawnSceneEffects(pf, actor, target);
+        if (Array.isArray(pf.start) && pf.start.length) {
+            const [sx, sy] = startPos(pf, actor, target);
+            await Promise.all(pf.start.map(([id, z, idx]) => spawnFx(id, idx, sx, sy, {
+                scale: (HERO_SCALE * (pf.sc || 100)) / 100,
+                flip: pf.sf === 0 ? false : !actor.playerSide,
+                z: z < 0 ? z : 5,
+            })));
+        }
+
+        // Hiệu ứng va chạm/aux vẫn có thể neo theo tọa độ đội hình khi mục tiêu không có Spine.
+        const visualTargets = [...new Set(hits.map(h => units.get(h.targetUnitId)).filter(Boolean))];
+        if (Array.isArray(pf.aux)) {
+            for (const [id, z, idx] of pf.aux) {
+                for (const t of visualTargets) {
+                    const [x, y] = hitPoint(t, pf.at || 1);
+                    spawnFx(id, idx, x, y, { flip: Number(pf.sxa) === 1 ? false : !actor.playerSide, z: z < 0 ? z : 5 });
+                }
+            }
+        }
+        if (pf.hit) {
+            const [id, z, idx] = pf.hit;
+            for (const t of visualTargets) {
+                const [x, y] = hitPoint(t, pf.ht || 1);
+                spawnFx(id, idx, x, y, { flip: Number(pf.sxa) === 1 ? !actor.playerSide : false, z: z < 0 ? z : 5 });
+            }
+        }
+
+        hits.forEach(applyResult);
+        await wait(pf.big ? 0.55 : 0.25);
+        if (pf.dark) setDark(false);
+        setActorHudVisible(actor, true);
+    }
+
     async function performAction(ev, group, actionKind = ev.type) {
         const hits = group.filter(g => g.type !== 'DEATH');
         const deaths = group.filter(g => g.type === 'DEATH');
         const actor = units.get(ev.actorUnitId);
         const a = actor?.actor;
-        if (skip || !a || a.dead) {
+        if (skip || !actor || actor.hp <= 0 || a?.dead) {
             hits.forEach(applyResult);
             for (const d of deaths) await die(units.get(d.targetUnitId));
             return;
         }
         const target = units.get(ev.targetUnitId);
+        if (!a) {
+            await performDetachedAction(ev, hits, actionKind, actor, target);
+            for (const d of deaths) await die(units.get(d.targetUnitId));
+            return;
+        }
         // Hỗ trợ hiệu ứng riêng cho chiêu truy kích (vd: Gojo Lục Nhãn 52517310)
         const isChaseSkill = String(ev.skillName || '') === 'Lục Nhãn' && actor.perf.chase;
         const pf = isChaseSkill
@@ -889,7 +970,8 @@ export async function playBattle(report, opts) {
     /** Nhận diện nhóm sự kiện HEAL/BUFF phát sinh từ chiêu chủ động KN1 (" thi triển [") hoặc KN3 (" tung Tuyệt Kỹ ["). */
     function supportCastKind(ev) {
         if (!ev || (ev.type !== 'HEAL' && ev.type !== 'BUFF') || !ev.actorUnitId) return null;
-        const d = ev.description || '';
+        // BattleEventDto serializes this field as `message`, not `description`.
+        const d = ev.message || '';
         if (d.includes(' tung Tuyệt Kỹ [')) return 'ULTIMATE';
         if (d.includes(' thi triển [')) return 'ACTIVE_SKILL';
         return null;
