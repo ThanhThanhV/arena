@@ -196,3 +196,9 @@ Branch: `v2-classic`
 - The summon screen now exposes only the source-verified fixed tutorial first summon (hero 12516 / Angewomon) when the account owns no original hero. Random summon buttons remain disabled until pool/drop/protection behavior is implemented from APK evidence.
 - Campaign battle and idle preview share `buildActiveFormationTeam`, so once the first tutorial hero is claimed and assigned in Bày Trận, both use the canonical hero instance. The old prototype roster remains isolated and is not granted to the player as a substitute.
 - CI passed for the backend combat bridge commit `368fd618`; frontend/formation/tutorial wiring commits are being checked separately. This is a first playable combat slice, not completion of the original combat system.
+
+### Original-hero combat smoke test — CI green
+
+- Added `OriginalHeroCombatTeamBuilderTest`: canonical formation slot → owned original instance → source-backed combat profile → combat unit. The test asserts source identity/name/Spine key and initial APK attributes, verifies the prototype `GameCatalog` is not queried, and runs the unit through `CombatEngineService` to assert a real `BASIC_ATTACK` event.
+- CI passed for the smoke-test commit `411723b` (run `49763356708`).
+- The formation screen, tutorial first-summon, idle preview and battle replay frontend wiring also passed CI individually. The docs/migration update passed CI on commit `aa5ad32` (run `49763526007`).
