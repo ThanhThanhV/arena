@@ -75,7 +75,7 @@ class OriginalHeroCombatTeamBuilderTest {
                 71L, 12516L, 1, 205, 5, 0,
                 base, null, null, null, null, Map.of(), List.of()
         );
-        when(profiles.getOwnedProfile(71L)).thenReturn(profileData);
+        when(profiles.getOwnedProfile(71L, 7L)).thenReturn(profileData);
         var heroJson = new ObjectMapper().createObjectNode()
                 .put("playable", true)
                 .put("modelId", "125161");
@@ -109,7 +109,7 @@ class OriginalHeroCombatTeamBuilderTest {
         assertNull(team.duelDiskSpec());
         assertEquals(0.0, team.aura().atkBonusPct());
         verify(prototypeCatalog, never()).getHero(anyString());
-        verify(profiles).getOwnedProfile(71L);
+        verify(profiles).getOwnedProfile(71L, 7L);
 
         var enemyTemplate = new GameCatalog().getHero("SCI_KAEL");
         CombatUnit enemy = new CombatUnit("E_0", false, 0, enemyTemplate, 1, 1,
