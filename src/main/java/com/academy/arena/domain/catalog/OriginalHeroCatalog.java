@@ -12,6 +12,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Locale;
 
 /**
  * Read-only source catalog for the 97 original Học Viện Bá Vương heroes.
@@ -96,6 +97,31 @@ public class OriginalHeroCatalog {
     public List<JsonNode> getAllHeroes() {
         List<JsonNode> result = new ArrayList<>(heroesById.size());
         heroesById.values().forEach(hero -> result.add(hero.deepCopy()));
+        return List.copyOf(result);
+    }
+
+    public List<JsonNode> searchHeroes(String query, Integer race, Integer type, Integer quality) {
+        String normalizedQuery = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
+        List<JsonNode> result = new ArrayList<>();
+        for (JsonNode hero : heroesById.values()) {
+            if (race != null && hero.path("race").asInt(Integer.MIN_VALUE) != race) {
+                continue;
+            }
+            if (type != null && hero.path("type").asInt(Integer.MIN_VALUE) != type) {
+                continue;
+            }
+            if (quality != null && hero.path("quality").asInt(Integer.MIN_VALUE) != quality) {
+                continue;
+            }
+            if (!normalizedQuery.isEmpty()) {
+                String name = hero.path("name").asText("").toLowerCase(Locale.ROOT);
+                String originalName = hero.path("originalName").asText("").toLowerCase(Locale.ROOT);
+                if (!name.contains(normalizedQuery) && !originalName.contains(normalizedQuery)) {
+                    continue;
+                }
+            }
+            result.add(hero.deepCopy());
+        }
         return List.copyOf(result);
     }
 
