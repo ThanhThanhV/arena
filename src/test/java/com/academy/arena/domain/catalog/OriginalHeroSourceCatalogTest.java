@@ -1,0 +1,67 @@
+package com.academy.arena.domain.catalog;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.core.io.DefaultResourceLoader;
+
+import java.util.HashSet;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class OriginalHeroSourceCatalogTest {
+
+    private OriginalHeroSourceCatalog catalog;
+
+    @BeforeEach
+    void setUp() {
+        catalog = new OriginalHeroSourceCatalog(new ObjectMapper(), new DefaultResourceLoader());
+    }
+
+    @Test
+    void exposesExactlyNinetySevenCanonicalProfilesInStableSourceOrder() {
+        var profiles = catalog.getAllBaseProfiles();
+        var ids = catalog.getOriginalHeroIds();
+
+        assertEquals(97, catalog.size());
+        assertEquals(97, profiles.size());
+        assertEquals(97, ids.size());
+        assertEquals(97, new HashSet<>(ids).size());
+        assertEquals(ids, profiles.stream().map(OriginalHeroBaseProfile::originalHeroId).toList());
+    }
+
+    @Test
+    void exposesTohkaFromOriginalApkIdentityAndSkillGroups() {
+        OriginalHeroBaseProfile tohka = catalog.getBaseProfile(41514L);
+
+        assertEquals("Yatogami Tohka", tohka.name());
+        assertEquals(41514L, tohka.originalHeroId());
+        assertEquals(415140L, tohka.normalAttackGroupId());
+        assertEquals(java.util.List.of(415141L, 415142L, 415143L, 415144L), tohka.skillGroupIds());
+
+        OriginalHeroSkillLevel skill = catalog.getSkillLevel(41514L, 415141L, 1);
+        assertEquals(415141L, skill.groupId());
+        assertEquals(1, skill.level());
+        assertEquals(java.util.List.of(37, 19), skill.scriptOperatorIds());
+    }
+
+    @Test
+    void returnsDefensiveCopiesOfRawHeroRows() {
+        var first = catalog.getHero(41514L);
+        first.path("source").put("s_Name", "Prototype alias");
+
+        assertEquals("Yatogami Tohka", catalog.getHero(41514L).path("source").path("s_Name").asText());
+    }
+
+    @Test
+    void rejectsUnknownOriginalHeroIds() {
+        assertThrows(IllegalArgumentException.class, () -> catalog.getBaseProfile(-1L));
+        assertThrows(IllegalArgumentException.class, () -> catalog.getHero(999999L));
+    }
+
+    @Test
+    void exposesImmutableRosterCollections() {
+        assertThrows(UnsupportedOperationException.class, () -> catalog.getOriginalHeroIds().add(999999L));
+        assertThrows(UnsupportedOperationException.class, () -> catalog.getAllBaseProfiles().clear());
+    }
+}
