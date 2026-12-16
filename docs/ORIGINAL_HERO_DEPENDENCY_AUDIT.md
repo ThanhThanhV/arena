@@ -50,3 +50,21 @@ The current BE roster identity is not isolated to the catalog or renderer. `temp
 - Never copy their stats, skills, faction, role, rarity or progression rules to APK heroes.
 - Do not invent starter IDs, summon rules, skill coefficients or status behavior.
 - Work only on `v2-classic`; do not commit this work to `master`.
+
+## Hero-owned data and reset boundary
+
+The inspected entities store equipment/progression ownership as scalar hero-instance IDs rather than ORM relationships:
+
+| Entity | Hero reference | Reset/cutover consideration |
+|---|---|---|
+| `FormationSlot` | `heroInstanceId` | Clear deployed slots before deleting old hero instances |
+| `EquipmentInstance` | `equippedHeroId` | Unequip/clear references; equipment inventory may be retained only if independent of prototype identity |
+| `TalentItemInstance` | `equippedHeroId` | Clear equipped references; talent inventory can be evaluated separately |
+| `SigilInstance` | `equippedHeroId` | Clear equipped references; preserve/clear inventory only under an explicit reset rule |
+| `RelicInstance` | `equippedHeroId` | Clear equipped references; relic inventory can be evaluated separately |
+| `ArenaProfile` | `defenseSlotHeroIds` serialized string | Reset/replace defense references; these IDs cannot survive deletion of their hero instances |
+| `HeroInstance` | primary owned row | Remove prototype instances only after dependent references are handled |
+
+These columns are not declared as JPA foreign-key relationships in the inspected entity classes. The cutover therefore cannot rely on cascading deletes. In addition, hero-owned inventory records and player profile data are separate concerns: do not wipe an entire player account just to remove the 19 prototype identities.
+
+The exact set of all tables referencing hero instance IDs still requires a repository-wide schema/query audit before any destructive reset. The table above is the confirmed subset, not a claim of exhaustive database coverage.
