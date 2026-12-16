@@ -41,7 +41,7 @@ class OriginalHeroAcquisitionCatalogTest {
 
         // TAB_GuideTask[5003]: next task 5004, action Button_call_one, fixed reward {{12516}}.
         assertTrue(source.contains(
-                "TAB_GuideTask[5003] = {5004,{},0,{\\"g_openDlgWithName(%s,DlgManager._ui):changeCall({index = 1})\\",\\"UICall\\"},0,{},{{\\"UICall\\",300}},100,1,{\\"UICall\\",\\"Button_call_one\\"},3,{{12516}},3,1,{},{},5,{},{},75,{0}}"
+                "TAB_GuideTask[5003] = {5004,{},0,{\"g_openDlgWithName(%s,DlgManager._ui):changeCall({index = 1})\",\"UICall\"},0,{},{{\"UICall\",300}},100,1,{\"UICall\",\"Button_call_one\"},3,{{12516}},3,1,{},{},5,{},{},75,{0}}"
         ));
 
         // The later tutorial tasks use 12516 as a battle target / hero to inspect or upgrade.
