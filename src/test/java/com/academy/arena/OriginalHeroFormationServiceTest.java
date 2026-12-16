@@ -22,6 +22,25 @@ import static org.mockito.Mockito.*;
 class OriginalHeroFormationServiceTest {
 
     @Test
+    void defaultsEmptyOriginalFormationToTheFirstApkArrangement() {
+        var bootstrap = mock(PlayerBootstrapService.class);
+        var players = mock(PlayerProfileRepository.class);
+        var heroes = mock(OriginalHeroInstanceRepository.class);
+        var slots = mock(FormationSlotRepository.class);
+        var player = player(77L);
+        when(bootstrap.getOrCreateDefaultPlayer()).thenReturn(player);
+        when(slots.findByPlayerIdOrderBySlotIndexAsc(77L)).thenReturn(List.of());
+
+        var service = new OriginalHeroFormationService(bootstrap, players, heroes, slots);
+        var result = service.getFormation();
+
+        assertEquals(FormationPattern.APK_RING_WIND, result.pattern());
+        assertEquals(1, result.playerLevel());
+        assertEquals(List.of(1, 3, 5, 6, 8),
+                result.slots().stream().map(OriginalHeroFormationService.SlotDto::gridCell).toList());
+    }
+
+    @Test
     void savesCanonicalInstanceIdsAndClearsPrototypeReferences() {
         var bootstrap = mock(PlayerBootstrapService.class);
         var players = mock(PlayerProfileRepository.class);
