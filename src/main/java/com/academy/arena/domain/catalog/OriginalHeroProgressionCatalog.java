@@ -100,6 +100,21 @@ public class OriginalHeroProgressionCatalog {
         return hero.deepCopy();
     }
 
+    public OriginalHeroBreakthrough getBreakthrough(long originalHeroId, int breakLevel) {
+        JsonNode hero = heroesById.get(originalHeroId);
+        if (hero == null) {
+            throw new IllegalArgumentException("Unknown original hero ID: " + originalHeroId);
+        }
+        for (JsonNode row : hero.path("breakthroughs")) {
+            JsonNode values = row.path("values");
+            if (values.size() == 8 && values.get(1).asInt(-1) == breakLevel) {
+                return OriginalHeroBreakthrough.from(originalHeroId, values);
+            }
+        }
+        throw new IllegalArgumentException("No original breakthrough for hero "
+                + originalHeroId + " at break level " + breakLevel);
+    }
+
     public OriginalHeroStarModel getStarModel(long originalHeroId, int star) {
         JsonNode hero = heroesById.get(originalHeroId);
         if (hero == null) {
