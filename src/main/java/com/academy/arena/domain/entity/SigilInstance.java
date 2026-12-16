@@ -48,6 +48,9 @@ public class SigilInstance {
     @Column(name = "equipped_hero_id")
     private Long equippedHeroId;
 
+    @Column(name = "equipped_original_hero_instance_id")
+    private Long equippedOriginalHeroInstanceId;
+
     @Column(name = "equipped_slot_index")
     private Integer equippedSlotIndex;
 
@@ -201,6 +204,14 @@ public class SigilInstance {
 
     public void setPendingSkill2Grade(Integer pendingSkill2Grade) {
         this.pendingSkill2Grade = pendingSkill2Grade;
+    }
+
+    public Long getEquippedOriginalHeroInstanceId() {
+        return equippedOriginalHeroInstanceId;
+    }
+
+    public void setEquippedOriginalHeroInstanceId(Long equippedOriginalHeroInstanceId) {
+        this.equippedOriginalHeroInstanceId = equippedOriginalHeroInstanceId;
     }
 
     public boolean hasPendingReforge() {

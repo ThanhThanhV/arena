@@ -39,9 +39,9 @@ export async function openArena() {
     let tab = 1;
     let ov = null;
     let t0 = 0;
-    const TABS = [[1, 'Khiêu chiến'], [2, 'Xếp hạng'], [3, 'Thưởng ngày']];
-    ui.hide('Button_arena_4');
-    ui.hide('Panel_arena_4');
+    const TABS = [[1, 'Khiêu chiến'], [2, 'Xếp hạng'], [3, 'Thưởng ngày'], [4, 'Thưởng mùa']];
+    ui.show('Button_arena_4');
+    ['Panel_arena_2', 'Panel_arena_3', 'Panel_arena_4', 'Image_no_list'].forEach(n => ui.hide(n));
     ui.hide('CheckBox_jump');
     ui.all('Button_back').forEach(b => ui.click(b, () => { clearInterval(timer); ui.close(); }));
     TABS.forEach(([k, label]) => {
@@ -54,20 +54,30 @@ export async function openArena() {
     ui.text('Text_defenline', 'Phòng thủ');
     ui.text('Text_challengerecord', 'Lịch sử');
     ui.text('Text_sportinggoods', 'Cửa hàng');
-    ui.text('Text_over', 'Mùa kết thúc sau:');
+    const overLbl = ui.text('Text_over', 'Mùa kết thúc:');
+    if (overLbl) overLbl.style.left = '415px';
+    const overTime = ui.el('Text_over_time');
+    if (overTime) { overTime.style.left = '535px'; overTime.style.fontSize = '20px'; }
     ui.text('Text_coll_box', 'Rương mùa');
+    ui.text('Text_coll_box_num', '(0 trận)');
     const rivalTpl = ui.el('Panel_rivals_show');
     const playerTpl = ui.el('Panel_player');
 
     async function load(fn) {
-        ov = await (fn ? fn() : GameApi.getArenaOverview());
-        t0 = performance.now();
-        draw();
+        try {
+            ov = await (fn ? fn() : GameApi.getArenaOverview());
+            t0 = performance.now();
+            draw();
+        } catch (e) {
+            showToast(e.message || 'Không tải được Đấu trường', true);
+        }
     }
 
     function tick() {
         if (!ov) return;
-        ui.text('Text_over_time', hms(ov.seasonEndsInSeconds - (performance.now() - t0) / 1000));
+        const left = hms(ov.seasonEndsInSeconds - (performance.now() - t0) / 1000);
+        ui.text('Text_over_time', left);
+        ui.text('Text_remaintime', `Còn lại mùa: ${left}`);
     }
     const timer = setInterval(tick, 1000);
 
@@ -82,6 +92,7 @@ export async function openArena() {
         if (tab === 1) drawChallenge();
         if (tab === 2) drawRank();
         if (tab === 3) drawDaily();
+        if (tab === 4) drawSeasonReward();
         tick();
     }
 
@@ -105,9 +116,19 @@ export async function openArena() {
                 row.classList.remove('hvu-hide');
                 const r = (n) => row.querySelector(`[data-n="${n}"]`);
                 head(r('Image_head_bg'), headOf((o.heroAssetKeys || [])[0]));
-                const nm = r('Text_name'); if (nm) nm.textContent = `${o.name}${o.title ? ' • ' + o.title : ''}`;
-                const it = r('Text_integral'); if (it) it.textContent = `Điểm: ${fmt(o.rating)}`;
-                const pw = r('Text_power'); if (pw) pw.textContent = fmtCompact(o.combatPower);
+                const nm = r('Text_name');
+                if (nm) {
+                    nm.textContent = `${o.name}${o.title ? ' • ' + o.title : ''}`;
+                    nm.style.maxWidth = '290px';
+                    nm.style.overflow = 'hidden';
+                    nm.style.textOverflow = 'ellipsis';
+                    nm.style.color = '#4a280a';
+                    nm.style.textShadow = 'none';
+                }
+                const it = r('Text_integral');
+                if (it) { it.textContent = `Điểm: ${fmt(o.rating)}`; it.style.color = '#6e3a10'; it.style.textShadow = 'none'; }
+                const pw = r('Text_power');
+                if (pw) { pw.textContent = fmtCompact(o.combatPower); pw.style.paddingLeft = '18px'; pw.style.color = '#4a280a'; pw.style.textShadow = 'none'; }
                 const free = r('Button_free_challenge');
                 const paid = r('Button_cost_challenge');
                 const has = ov.challengeTickets > 0;
@@ -276,6 +297,69 @@ export async function openArena() {
                 });
             };
         }
+    }
+
+    // ------------------------------------------------ Thưởng xếp hạng mùa (Panel_arena_4)
+    const SEASON_TIERS = [
+        { min: 1, max: 1, label: 'Hạng 1', gems: 2500, coins: 15000, title: 'Bá Chủ Học Viện' },
+        { min: 2, max: 2, label: 'Hạng 2', gems: 2000, coins: 12000, title: 'Á Quân Học Viện' },
+        { min: 3, max: 3, label: 'Hạng 3', gems: 1600, coins: 10000, title: 'Quý Quân Học Viện' },
+        { min: 4, max: 10, label: 'Hạng 4 - 10', gems: 1200, coins: 8000, title: 'Top 10 Đấu Trường' },
+        { min: 11, max: 50, label: 'Hạng 11 - 50', gems: 800, coins: 5000, title: 'Tinh Anh Học Viện' },
+        { min: 51, max: 100, label: 'Hạng 51 - 100', gems: 500, coins: 3000, title: 'Chiến Binh Đấu Trường' },
+        { min: 101, max: 999999, label: 'Ngoài Top 100', gems: 300, coins: 1500, title: '' },
+    ];
+
+    function drawSeasonReward() {
+        ui.text('Text_des_4', 'Hạng mùa');
+        ui.text('Text_des_3', 'Phần thưởng kết mùa');
+        const p4 = ui.el('Panel_arena_4');
+        const rt = p4?.querySelector('[data-n="Text_remaintime"]');
+        if (rt) { rt.style.left = '340px'; rt.style.width = '330px'; rt.style.fontSize = '19px'; rt.style.color = '#ffe873'; }
+        ui.text('Text_rank_reward_1', 'Hạng hiện tại:');
+        ui.text('Text_keep_1', 'Giữ hạng cuối mùa nhận:');
+        const myRankEl = p4?.querySelector('[data-n="Text_myreward_rank"]');
+        if (myRankEl) { myRankEl.textContent = String(ov.playerRank); myRankEl.style.color = '#c0392b'; myRankEl.style.fontSize = '26px'; }
+        const myTier = SEASON_TIERS.find(t => ov.playerRank >= t.min && ov.playerRank <= t.max) || SEASON_TIERS[SEASON_TIERS.length - 1];
+        const noRew = p4?.querySelector('[data-n="Text_no_reward_1"]');
+        if (noRew) {
+            noRew.textContent = `${fmt(myTier.gems)} 💎  •  ${fmt(myTier.coins)} Xu Đấu Trường`;
+            noRew.style.left = '276px';
+            noRew.style.width = '360px';
+            noRew.style.fontSize = '21px';
+            noRew.style.color = '#7a3d00';
+            noRew.style.textShadow = 'none';
+        }
+        const myList = p4?.querySelector('[data-n="ListView_rank_reward"]');
+        if (myList) myList.innerHTML = '';
+
+        const list = ui.el('ListView_rank_reward_1');
+        if (!list) return;
+        list.innerHTML = '';
+        list.style.display = 'flex';
+        list.style.flexDirection = 'column';
+        list.style.gap = '8px';
+        list.style.padding = '8px 6px';
+
+        SEASON_TIERS.forEach((tier, idx) => {
+            const isMine = ov.playerRank >= tier.min && ov.playerRank <= tier.max;
+            const row = document.createElement('div');
+            row.style.cssText = `position:relative;flex:0 0 auto;width:100%;height:74px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;box-sizing:border-box;border-radius:10px;`
+                + `background:${isMine ? 'linear-gradient(90deg,rgba(255,232,140,.92),rgba(255,248,214,.92))' : 'rgba(255,248,232,.88)'};`
+                + `border:2px solid ${isMine ? '#d97706' : '#c9a66b'};color:#4a280a;font-family:'HVBV-UTM',sans-serif`;
+            const rankBadge = idx < 3
+                ? `<span style="display:inline-flex;align-items:center;gap:8px;font:900 22px HVBV-UTM,sans-serif;color:${idx === 0 ? '#b45309' : idx === 1 ? '#475569' : '#9a3412'}"><img src="${uiTex(`number_${idx + 1}.png`)}" style="width:36px;height:36px;object-fit:contain"> ${tier.label}</span>`
+                : `<span style="font:900 20px HVBV-UTM,sans-serif;color:#5c3310">${tier.label}</span>`;
+            const titleTag = tier.title ? `<div style="font:700 14px HVBV-UTM,sans-serif;color:#9a3412">Danh hiệu: ${tier.title}</div>` : '';
+            row.innerHTML = `
+                <div style="min-width:190px">${rankBadge}${titleTag}</div>
+                <div style="display:flex;align-items:center;gap:16px;font:800 19px HVBV-UTM,sans-serif;color:#5c3310">
+                    <span>💎 ${fmt(tier.gems)}</span>
+                    <span>🏅 ${fmt(tier.coins)} Xu</span>
+                </div>
+            `;
+            list.appendChild(row);
+        });
     }
 
     await load();

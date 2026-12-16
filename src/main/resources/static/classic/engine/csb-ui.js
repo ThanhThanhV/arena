@@ -31,15 +31,15 @@ export function hasHvbvUi() {
 const CSS = `
 @font-face{font-family:'HVBV-UTM';src:url('${UI_BASE}fonts/fangzheng.ttf') format('truetype');font-display:block}
 @font-face{font-family:'HVBV-Cafeta';src:url('${UI_BASE}fonts/kuhei.ttf') format('truetype');font-display:block}
-.hvu-overlay{position:fixed;z-index:1320;overflow:hidden;touch-action:manipulation}
+.hvu-overlay{position:fixed;z-index:1320;overflow:clip;touch-action:manipulation}
 .hvu-stage{position:absolute;left:0;top:0;width:${DESIGN_W}px;height:${DESIGN_H}px;transform-origin:0 0}
-.hvu{position:absolute;box-sizing:border-box;background-repeat:no-repeat;background-size:100% 100%;font-family:'HVBV-UTM',system-ui,sans-serif;color:#fff;line-height:1.15}
+.hvu{position:absolute;box-sizing:border-box;background-repeat:no-repeat;background-size:100% 100%;font-family:'HVBV-UTM',system-ui,sans-serif;color:#fff;line-height:1.15;pointer-events:none}
 .hvu-hide{display:none !important}
-.hvu-btn{cursor:pointer;transition:transform .08s,filter .08s}
-.hvu-btn:active{filter:brightness(.88)}
+.hvu-btn,.hvu-clickable{cursor:pointer;transition:transform .08s,filter .08s;pointer-events:auto}
+.hvu-btn:active,.hvu-clickable:active{filter:brightness(.88)}
 .hvu-btn.hvu-disabled{filter:grayscale(1) brightness(.85);cursor:default}
 .hvu-text{display:flex;white-space:nowrap;pointer-events:none}
-.hvu-btn,.hvu-btn.hvu-text,.hvu-list{pointer-events:auto}
+.hvu-btn,.hvu-btn.hvu-text,.hvu-clickable,.hvu-list,.hvu-list > .hvu,.hvu-item,[data-n="Panel_touch"],.hvu input,.hvu textarea,.hvu select,.hvu button{pointer-events:auto}
 .hvu-text.hvu-wrap{white-space:normal;word-break:break-word}
 .hvu-list{overflow-x:hidden;overflow-y:auto;scrollbar-width:none;display:flex;flex-wrap:wrap;align-content:flex-start}
 .hvu-list::-webkit-scrollbar{display:none}
@@ -203,7 +203,7 @@ export function wrapUi(root) {
         show(name, on = true) { const e = typeof name === 'string' ? api.el(name) : name; if (e) e.classList.toggle('hvu-hide', !on); return e; },
         hide(name) { return api.show(name, false); },
         img(name, url) { const e = typeof name === 'string' ? api.el(name) : name; if (e) { e.style.backgroundImage = url ? `url('${url}')` : 'none'; const s9 = e.querySelector(':scope > .hvu-s9'); if (s9) s9.remove(); } return e; },
-        click(name, fn) { const e = typeof name === 'string' ? api.el(name) : name; if (e) { e.onclick = (ev) => { ev.stopPropagation(); if (!e.classList.contains('hvu-disabled')) fn(ev); }; } return e; },
+        click(name, fn) { const e = typeof name === 'string' ? api.el(name) : name; if (e) { e.classList.add('hvu-clickable'); e.onclick = (ev) => { ev.stopPropagation(); if (!e.classList.contains('hvu-disabled')) fn(ev); }; } return e; },
         enable(name, on = true) { const e = typeof name === 'string' ? api.el(name) : name; if (e) e.classList.toggle('hvu-disabled', !on); return e; },
         /** Nhân bản ô mẫu (thường nằm ngoài màn hình) để dùng trong ListView. */
         clone(name) { const t = api.el(name); return t ? wrapUi(clonePlain(t)) : null; },
@@ -230,16 +230,16 @@ function placeOverlay(ov, stage) {
 /** Bố cục gốc để Panel_action* trong suốt rồi chạy hiệu ứng hiện ra (Lua) — ở đây cho hiện dần. */
 function revealActions(root) {
     root.querySelectorAll('[data-n^="Panel_action"],[data-n^="Panel_aciton"]').forEach(e => {
-        // khung đặt lệch ngoài màn để trượt vào (vd Panel_aciton x = -180) → đưa về giữa
+        // khung đặt lệch ngoài màn để trượt vào (vd Panel_aciton x = -180 → left = -540) → đưa về giữa khung 720×1280
         const left = parseFloat(e.style.left || '0');
         const w = parseFloat(e.style.width || '0');
         if (w >= 700 && left < -100) {
-            e.style.transition = 'left .2s ease-out';
-            requestAnimationFrame(() => { e.style.left = '0px'; });
+            e.style.left = '0px';
         }
-        if (e.style.opacity !== '0') return;
-        e.style.transition = 'opacity .18s ease-out';
-        requestAnimationFrame(() => { e.style.opacity = '1'; });
+        if (e.style.opacity === '0') {
+            e.style.transition = 'opacity .18s ease-out';
+            requestAnimationFrame(() => { e.style.opacity = '1'; });
+        }
     });
 }
 
@@ -314,7 +314,7 @@ export async function mountHvbvScreen(name, container, band = {}) {
     const layout = await loadLayout(name);
     const host = document.createElement('div');
     host.className = 'hvu-mount';
-    host.style.cssText = 'position:absolute;inset:0;overflow:hidden;z-index:6';
+    host.style.cssText = 'position:absolute;inset:0;overflow:clip;z-index:6';
     const stage = document.createElement('div');
     stage.className = 'hvu-stage';
     const root = buildNode(layout);
@@ -327,6 +327,7 @@ export async function mountHvbvScreen(name, container, band = {}) {
     if (getComputedStyle(container).position === 'static') container.style.position = 'relative';
     container.appendChild(host);
     const ui = wrapUi(root);
+    revealActions(root);
     ui.name = name;
     ui.host = host;
     ui.place = () => {

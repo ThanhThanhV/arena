@@ -44,6 +44,23 @@ function tolerantLoader(atlas) {
     return loader;
 }
 
+const TEXTURE_ALIASES = { 'sanim_525171.png': 'gojo.png' };
+function extractAtlasPages(atlasText) {
+    const lines = String(atlasText || '').split(/\r?\n/);
+    const pages = [];
+    for (let i = 0; i < lines.length; i++) {
+        const cur = lines[i].trim();
+        if (!/\.png$/i.test(cur)) continue;
+        let next = '';
+        for (let j = i + 1; j < lines.length; j++) {
+            const t = lines[j].trim();
+            if (t) { next = t; break; }
+        }
+        if (/^size\s*:/i.test(next)) pages.push(cur);
+    }
+    return pages;
+}
+
 function loadModel(model) {
     return new Promise((resolve, reject) => {
         const base = GAME + model;
@@ -63,14 +80,14 @@ function loadModel(model) {
                 requestAnimationFrame(wait);
                 return;
             }
-            // Atlas: tải các trang ảnh mà file .atlas khai báo
+            // Atlas: tải đúng các trang ảnh (trước dòng size:) và ánh xạ alias tên file (vd: sanim_525171.png → gojo.png)
             const atlasText = assets.get(base + '.atlas');
-            const pages = atlasText.split(/\r?\n/).map(s => s.trim()).filter(s => /\.png$/i.test(s));
+            const pages = extractAtlasPages(atlasText).map(p => TEXTURE_ALIASES[p] || p);
             pages.forEach(p => { if (assets.get(GAME + p) === undefined) assets.loadTexture(GAME + p); });
             const waitPages = () => {
                 if (assets.hasErrors()) { reject(new Error(JSON.stringify(assets.getErrors()))); return; }
                 if (!pages.every(p => assets.get(GAME + p) !== undefined)) { requestAnimationFrame(waitPages); return; }
-                const atlas = new spine.TextureAtlas(atlasText, (path) => assets.get(GAME + path));
+                const atlas = new spine.TextureAtlas(atlasText, (path) => assets.get(GAME + (TEXTURE_ALIASES[path] || path)));
                 const json = new spine.SkeletonJson(tolerantLoader(atlas));
                 resolve(json.readSkeletonData(assets.get(base + '.json')));
             };

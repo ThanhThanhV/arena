@@ -2,34 +2,38 @@
 // danh sách ải của chương (ô Panel_now gốc), chi tiết ải (UIMapDes) → khiêu chiến.
 
 import { openHvbvScreen } from '../engine/csb-ui.js';
-import { state } from '../core/state.js';
+import { showToast, state } from '../core/state.js';
+import { GameApi } from '../core/api.js';
+import { loadChapter, originalItemCell } from './hook.js';
 import { heroHeadUrl } from './heroes.js';
 
 const fmt = (n) => Number(n || 0).toLocaleString('vi-VN');
 
-function chapters() {
-    const map = new Map();
-    (state.data?.stages || []).forEach(s => {
-        if (!map.has(s.chapter)) map.set(s.chapter, []);
-        map.get(s.chapter).push(s);
-    });
-    return [...map.entries()].sort((a, b) => a[0] - b[0]).map(([no, stages]) => ({
-        no,
-        stages,
-        title: String(stages[0].title || '').split(' - ')[0] || `Chương ${no}`,
-        cleared: stages.filter(s => s.cleared).length,
-        unlocked: stages.some(s => s.unlocked),
+/** Chương gốc TAB_Chapter (5 chương) + tiến độ theo levelid (GET /api/original/chapter). */
+function chapters(chState) {
+    return (chState?.chapters || []).map(c => ({
+        no: c.id,
+        mapId: c.mapId,
+        title: c.name,
+        description: c.description,
+        first: c.firstLevelId,
+        last: c.lastLevelId,
+        cleared: c.cleared,
+        total: c.total,
+        unlocked: c.unlocked,
     }));
 }
 
 /**
- * @param {{onFight:(stageNumber:number)=>void}} opts  gọi khi bấm Khiêu chiến một ải
+ * @param {{onFight:()=>void}} opts  gọi khi bấm Khiêu chiến ải kế tiếp (gốc chỉ cho đánh levelid + 1)
  */
 export async function openMap(opts = {}) {
     const ui = await openHvbvScreen('UIMap', { touchClose: false });
-    const chs = chapters();
-    const next = (state.data?.stages || []).find(s => s.unlocked && !s.cleared);
-    let current = (next && next.chapter) || (chs.length ? chs[chs.length - 1].no : 1);
+    const chState = await loadChapter();
+    const chs = chapters(chState);
+    const next = chState?.nextLevel || null;
+    let current = (next && next.chapterId) || (chs.length ? chs[chs.length - 1].no : 1);
+    const levelCache = new Map();
     ['PageView_2', 'Page_map', 'Panel_no', 'Image_2', 'Image_map_title', 'Panel_hero'].forEach(n => ui.all(n).forEach(e => ui.hide(e)));
     ui.all('Button_back').forEach(b => ui.click(b, () => ui.close()));
 
@@ -47,12 +51,12 @@ export async function openMap(opts = {}) {
         if (!ch) continue;
         const q = (n) => box.querySelector(`[data-n="${n}"]`);
         const nm = q('Text_map_name'); if (nm) nm.textContent = `${ch.no}. ${ch.title}`;
-        const pro = q('Text_maopro'); if (pro) pro.textContent = `${ch.cleared}/${ch.stages.length}`;
+        const pro = q('Text_maopro'); if (pro) pro.textContent = `${ch.cleared}/${ch.total}`;
         const bar = q('LoadingBar_map');
         const fill = bar && bar.querySelector('.hvu-bar');
-        if (fill) fill.style.width = `${(ch.cleared / Math.max(1, ch.stages.length)) * 100}%`;
+        if (fill) fill.style.width = `${(ch.cleared / Math.max(1, ch.total)) * 100}%`;
         const over = q('Image_chapter_over');
-        if (over) over.classList.toggle('hvu-hide', ch.cleared < ch.stages.length);
+        if (over) over.classList.toggle('hvu-hide', ch.cleared < ch.total);
         const ot = q('Text_chapter_over'); if (ot) ot.textContent = 'Đã qua';
         box.style.pointerEvents = 'auto';
         box.style.cursor = ch.unlocked ? 'pointer' : 'default';
@@ -79,7 +83,7 @@ export async function openMap(opts = {}) {
             marker.style.bottom = `${parseFloat(fly.style.bottom) + 20}px`;
             if (sv) sv.scrollTo({ left: Math.max(0, parseFloat(fly.style.left) - 360), behavior: 'smooth' });
         }
-        // danh sách ải của chương
+        // danh sách ải của chương (TAB_Level theo ChapterId)
         const ch = chs.find(c => c.no === current);
         const list = ui.el('ListView_all');
         const tpl = ui.el('Panel_now');
@@ -90,40 +94,65 @@ export async function openMap(opts = {}) {
         list.style.alignItems = 'center';
         list.style.gap = '6px';
         list.innerHTML = '';
-        ch.stages.forEach(s => {
-            const cell = tpl.cloneNode(true);
-            cell.classList.remove('hvu-hide');
-            cell.style.cursor = s.unlocked ? 'pointer' : 'default';
-            cell.style.pointerEvents = 'auto';
-            const q = (n) => cell.querySelector(`[data-n="${n}"]`);
-            const isNext = next && next.stageNumber === s.stageNumber;
-            const light = q('Image_light'); if (light) light.classList.toggle('hvu-hide', !isNext);
-            const normal = q('Image_nomel'); if (normal) normal.style.filter = s.unlocked ? '' : 'grayscale(1) brightness(.6)';
-            const flag = q('Image_131'); if (flag) flag.classList.toggle('hvu-hide', !isNext);
-            const t = q('Text_name_show');
-            if (t) { t.textContent = `${s.stageCode}${s.bossStage ? ' BOSS' : ''}`; t.style.color = s.cleared ? '#9dff8a' : (isNext ? '#ffe873' : '#fff'); }
-            cell.onclick = (ev) => { ev.stopPropagation(); if (s.unlocked) openStage(s); };
-            list.appendChild(cell);
-        });
+        const drawLevels = (levels) => {
+            if (ch.no !== current) return;
+            list.innerHTML = '';
+            levels.forEach(s => {
+                const cell = tpl.cloneNode(true);
+                cell.classList.remove('hvu-hide');
+                const open = s.cleared || s.current;
+                cell.style.cursor = open ? 'pointer' : 'default';
+                cell.style.pointerEvents = 'auto';
+                const q = (n) => cell.querySelector(`[data-n="${n}"]`);
+                const light = q('Image_light'); if (light) light.classList.toggle('hvu-hide', !s.current);
+                const normal = q('Image_nomel'); if (normal) normal.style.filter = open ? '' : 'grayscale(1) brightness(.6)';
+                const flag = q('Image_131'); if (flag) flag.classList.toggle('hvu-hide', !s.current);
+                const t = q('Text_name_show');
+                if (t) { t.textContent = `${s.name}${s.bossShow ? ' BOSS' : ''}`; t.style.color = s.cleared ? '#9dff8a' : (s.current ? '#ffe873' : '#fff'); }
+                cell.onclick = (ev) => { ev.stopPropagation(); openStage(s); };
+                list.appendChild(cell);
+                if (s.current) requestAnimationFrame(() => cell.scrollIntoView({ inline: 'center', block: 'nearest' }));
+            });
+        };
+        if (levelCache.has(ch.no)) drawLevels(levelCache.get(ch.no));
+        else GameApi.getChapterLevels(ch.no).then(ls => { levelCache.set(ch.no, ls); drawLevels(ls); })
+            .catch(e => showToast(e.message || 'Không tải được danh sách ải', true));
     }
 
     async function openStage(s) {
         const d = await openHvbvScreen('UIMapDes');
-        d.text('Text_base', `Ải ${s.stageCode}${s.bossStage ? ' • BOSS' : ''}`);
-        const power = state.data?.totalTeamPower || 0;
+        d.text('Text_base', `${s.name}${s.bossShow ? ' • BOSS' : ''}`);
+        const lvNow = chState?.playerLevel || 1;
         const desc = d.el('Text_time');
         if (desc) {
             desc.style.whiteSpace = 'normal';
             desc.style.display = 'block';
-            desc.style.fontSize = '24px';
+            desc.style.fontSize = '22px';
             desc.style.alignItems = 'flex-start';
-            desc.style.lineHeight = '1.45';
-            desc.innerHTML = `${s.title}<br>Số quái: ${s.enemyCount} • Lực chiến đề xuất: <b style="color:${power < s.recommendedPower ? '#ff8a7a' : '#9dff8a'}">${fmt(s.recommendedPower)}</b> (đội: ${fmt(power)})`
-                + `<br>${s.cleared ? 'Đã qua — đánh lại không nhận thưởng lần đầu'
-                    : `Thưởng lần đầu: ${fmt(s.firstClearGold)} vàng • ${fmt(s.firstClearGems)} kim cương${s.firstClearTickets ? ` • ${s.firstClearTickets} vé` : ''}`}`;
+            desc.style.lineHeight = '1.4';
+            const mons = (s.monsters || []).map(m => `${m.name} Lv${m.level}`).join(', ');
+            desc.innerHTML = `${s.stageName} • Ải ${s.id}<br>Quái: ${mons || '—'}<br>Lực chiến quái: <b>${fmt(s.fightValue)}</b>`
+                + ` • Cấp mở: <b style="color:${lvNow < s.openLevel ? '#ff8a7a' : '#9dff8a'}">${s.openLevel}</b>`
+                + `<br>${s.cleared ? 'Đã qua' : (s.current ? 'Thưởng qua ải lần đầu:' : 'Chưa mở — cần qua ải trước')}`;
+            if (!s.cleared && s.firstClearReward?.length) {
+                const row = document.createElement('div');
+                row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-top:8px';
+                s.firstClearReward.forEach(it => {
+                    const w = document.createElement('div');
+                    w.style.cssText = 'position:relative;width:77px;height:77px';
+                    w.appendChild(originalItemCell(it, 77));
+                    row.appendChild(w);
+                });
+                desc.appendChild(row);
+            }
         }
-        d.text('Text_go', 'Khiêu chiến');
-        d.click('Button_go', () => { d.close(); ui.close(); if (typeof opts.onFight === 'function') opts.onFight(s.stageNumber); });
+        d.text('Text_go', s.current ? 'Khiêu chiến' : 'Đóng');
+        d.click('Button_go', () => {
+            d.close();
+            if (!s.current) return;
+            ui.close();
+            if (typeof opts.onFight === 'function') opts.onFight();
+        });
         d.hide('Image_title');
     }
 

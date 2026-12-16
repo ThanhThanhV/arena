@@ -1,112 +1,237 @@
-// Classic — Thần Khí (UIMagic): danh sách, mở khóa, trang bị và nâng cấp từ backend.
+// Classic — Thần Khí (UIMagic CSB gốc): duyệt Thần Khí, mở khóa, nâng cấp & trang bị từ backend.
+import { openHvbvScreen, uiTex } from '../engine/csb-ui.js';
+import { packIcon } from '../engine/icon-pack.js';
 import { GameApi } from '../core/api.js';
-import { escapeHtml, fmtCompact, refreshState, showToast, state } from '../core/state.js';
+import { fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
 
-let layer = null;
+let activeUi = null;
+let selectedIdx = 0;
+let subTab = 'level'; // 'level' | 'skill'
 let busy = false;
 
-const CSS = [
-'.cm-panel{position:absolute;inset:0;z-index:20;overflow:auto;background:radial-gradient(ellipse at 50% 0,#3b2a4d 0,#171626 48%,#090b16 100%);color:#f7ecd5;font-family:system-ui,sans-serif;padding:20px 15px 34px;box-sizing:border-box}',
-'.cm-panel *{box-sizing:border-box}.cm-top{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #94764b;padding:4px 2px 15px}',
-'.cm-kicker{font-size:11px;letter-spacing:3px;color:#d4b978;font-weight:800}.cm-title{font-size:27px;font-weight:950;text-shadow:0 3px 5px #000;margin-top:3px}',
-'.cm-close{border:1px solid #a88b57;background:#30243a;color:#fff1d0;border-radius:12px;width:42px;height:42px;font-size:25px;cursor:pointer}',
-'.cm-res{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 18px}.cm-res span{flex:1 1 28%;min-width:95px;border:1px solid #776344;background:#111526;border-radius:9px;padding:9px;text-align:center;font-size:12px;color:#d9c9a8}',
-'.cm-list{display:grid;grid-template-columns:1fr;gap:13px}.cm-card{position:relative;border:1px solid #816a4b;border-radius:15px;padding:15px;background:linear-gradient(145deg,#25243a,#111827);box-shadow:0 8px 18px #0006;overflow:hidden}',
-'.cm-card:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--artifact-color,#b99a5c)}.cm-card-head{display:flex;align-items:flex-start;gap:12px}',
-'.cm-orb{flex:0 0 52px;height:52px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#fff8 0,#8e77a0 28%,#211d37 72%);border:2px solid var(--artifact-color,#b99a5c);font-size:25px;box-shadow:0 0 16px color-mix(in srgb,var(--artifact-color,#b99a5c),transparent 55%)}',
-'.cm-name{font-size:17px;font-weight:900;color:#fff1c7}.cm-sub{font-size:11px;color:#c6b48e;margin-top:3px}.cm-desc{font-size:12px;line-height:1.5;color:#d4d0d1;margin:12px 0 8px}.cm-passive{font-size:12px;color:#b9e6c0;border-top:1px solid #ffffff18;padding-top:9px}',
-'.cm-status{font-size:10px;font-weight:900;letter-spacing:1px;padding:5px 8px;border-radius:7px;background:#3a3445;color:#e4d6bd;white-space:nowrap}.cm-status.on{background:#234b38;color:#b7f3c5}',
-'.cm-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}.cm-btn{flex:1 1 30%;min-width:90px;border:1px solid #b3945d;border-radius:9px;padding:10px 8px;background:linear-gradient(#72563b,#493321);color:#fff0cf;font-weight:800;font-size:12px;cursor:pointer}',
-'.cm-btn.primary{background:linear-gradient(#dfbd69,#9c642e);color:#281b0d}.cm-btn:disabled{opacity:.42;filter:grayscale(1);cursor:not-allowed}.cm-empty{padding:24px;text-align:center;color:#c7b99d}',
-'.cm-panel button:focus-visible{outline:2px solid #fff1b8;outline-offset:3px}'
-].join('');
+const fmt = (v) => Number(v || 0).toLocaleString('vi-VN');
+const safeColor = (v) => (/^#[0-9a-f]{6}$/i.test(String(v || '')) ? v : '#ffd36b');
 
-function ensureCss() {
-    if (document.getElementById('cm-css')) return;
-    const style = document.createElement('style');
-    style.id = 'cm-css';
-    style.textContent = CSS;
-    document.head.appendChild(style);
-}
-
-function fmt(value) { return Number(value || 0).toLocaleString('vi-VN'); }
-function safeColor(value) { return /^#[0-9a-f]{6}$/i.test(String(value || '')) ? value : '#b99a5c'; }
-
-function render() {
-    if (!layer) return;
+function renderMagic() {
+    if (!activeUi) return;
+    const ui = activeUi;
     const profile = state.data?.profile || {};
     const artifacts = state.data?.artifacts || [];
-    const cards = artifacts.map((a) => {
-        const color = safeColor(a.colorHex);
-        const owned = !!a.unlocked;
-        const maxed = owned && Number(a.level) >= Number(a.maxLevel);
-        const canUnlock = Number(profile.gems || 0) >= Number(a.unlockGems || 0);
-        const canUpgrade = Number(profile.gold || 0) >= Number(a.upgradeGoldCost || 0)
-            && Number(profile.breakthroughStones || 0) >= Number(a.upgradeStoneCost || 0);
-        const status = a.equipped ? '<span class="cm-status on">ĐANG TRANG BỊ</span>'
-            : owned ? '<span class="cm-status">ĐÃ SỞ HỮU</span>' : '<span class="cm-status">CHƯA MỞ KHÓA</span>';
-        let actions = '';
-        if (!owned) {
-            actions = '<button class="cm-btn primary" data-action="unlock" data-code="' + escapeHtml(a.code) + '" '
-                + (canUnlock && !busy ? '' : 'disabled') + '>Mở khóa • ' + fmt(a.unlockGems) + ' KC</button>';
-        } else {
-            actions = '<button class="cm-btn" data-action="equip" data-code="' + escapeHtml(a.code) + '" '
-                + (a.equipped || busy ? 'disabled' : '') + '>' + (a.equipped ? 'Đang trang bị' : 'Trang bị') + '</button>';
-            actions += '<button class="cm-btn primary" data-action="upgrade" data-code="' + escapeHtml(a.code) + '" '
-                + (maxed || !canUpgrade || busy ? 'disabled' : '') + '>' + (maxed ? 'Đã tối đa' : 'Nâng cấp • ' + fmt(a.upgradeGoldCost) + ' vàng + ' + fmt(a.upgradeStoneCost) + ' đá') + '</button>';
+    if (!artifacts.length) {
+        ui.text('Text_magic_name', 'Chưa có Thần Khí');
+        ui.hide('Panel_task_all');
+        ui.hide('Panel_culture');
+        return;
+    }
+    if (selectedIdx < 0 || selectedIdx >= artifacts.length) selectedIdx = 0;
+    const a = artifacts[selectedIdx];
+    const color = safeColor(a.colorHex);
+    const owned = !!a.unlocked;
+    const maxed = owned && Number(a.level) >= Number(a.maxLevel);
+
+    ui.text('Text_magic_name', `${a.name || a.code} (${selectedIdx + 1}/${artifacts.length})`);
+
+    // Khung trưng bày Thần Khí trung tâm (Panel_model)
+    const stage = ui.el('Panel_model');
+    if (stage) {
+        stage.innerHTML = '';
+        const orb = document.createElement('div');
+        orb.style.cssText = `position:absolute;left:10px;top:10px;width:180px;height:180px;border-radius:50%;`
+            + `display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;`
+            + `background:radial-gradient(circle at 35% 30%,#fff9 0,${color}aa 32%,#18142b 76%);`
+            + `border:3px solid ${color};box-shadow:0 0 28px ${color}aa,inset 0 0 18px #fff5`;
+        orb.innerHTML = `<div style="font-size:64px;line-height:1;filter:drop-shadow(0 4px 8px #000)">${a.equipped ? '⚡' : owned ? '✦' : '🔒'}</div>`
+            + `<div style="padding:2px 10px;border-radius:10px;background:rgba(12,8,24,.82);color:#ffe9a6;font:800 16px HVBV-UTM,sans-serif">`
+            + `${a.equipped ? 'ĐANG MANG' : owned ? `Cấp ${a.level}/${a.maxLevel}` : 'CHƯA MỞ'}</div>`;
+        stage.appendChild(orb);
+    }
+
+    const attTpl = ui.el('Panel_magic_ob_att');
+
+    // Khi chưa mở khóa → dùng Panel_task_all / Panel_obtain gốc
+    ui.show('Panel_task_all', !owned);
+    ui.show('Panel_culture', owned);
+
+    if (!owned) {
+        ['Image_4', 'ListView_task', 'Panel_task', 'Text_progress_des', 'Image_progress_bg', 'LoadingBar_progress', 'Text_progress_num']
+            .forEach(n => ui.hide(n));
+        ui.show('Panel_magic_skill');
+        ui.show('Panel_obtain');
+        ui.text('Text_magic_skill_name', `${a.title || a.name} (Kích hoạt sau 3 hiệp)`);
+        const skDes = ui.text('Text_magic_skill_des', a.description || '');
+        if (skDes) { skDes.style.whiteSpace = 'normal'; skDes.style.fontSize = '18px'; }
+        ui.text('Text_magic_att_ob', `Hiệu quả bị động: ${a.passiveDesc || 'Tăng chỉ số toàn đội'} • Mở khóa: ${fmt(a.unlockGems)} Kim Cương`);
+
+        const obList = ui.el('ListView_magic_ob');
+        if (obList && attTpl) {
+            obList.innerHTML = '';
+            const r = attTpl.cloneNode(true);
+            r.classList.remove('hvu-hide');
+            r.style.position = 'relative'; r.style.left = ''; r.style.bottom = '';
+            const tx = r.querySelector('[data-n="Text_magic_att"]');
+            if (tx) tx.textContent = `Kim Cương: ${fmtCompact(profile.gems)} / ${fmtCompact(a.unlockGems)}`;
+            obList.appendChild(r);
         }
-        return '<article class="cm-card" style="--artifact-color:' + color + '"><div class="cm-card-head">'
-            + '<div class="cm-orb">✦</div><div style="flex:1;min-width:0"><div class="cm-name">' + escapeHtml(a.name || a.code) + '</div>'
-            + '<div class="cm-sub">' + escapeHtml(a.title || '') + (owned ? ' • Cấp ' + fmt(a.level) + '/' + fmt(a.maxLevel) : '') + '</div></div>' + status + '</div>'
-            + '<div class="cm-desc">' + escapeHtml(a.description || '') + '</div>'
-            + '<div class="cm-passive">' + escapeHtml(a.passiveDesc || '') + '</div><div class="cm-actions">' + actions + '</div></article>';
-    }).join('');
-    layer.innerHTML = '<header class="cm-top"><div><div class="cm-kicker">BẢO VẬT HỌC VIỆN</div><div class="cm-title">Thần Khí</div></div>'
-        + '<button class="cm-close" data-action="close" aria-label="Đóng">×</button></header>'
-        + '<div class="cm-res"><span>◆ Kim cương<br><b>' + fmtCompact(profile.gems) + '</b></span>'
-        + '<span>● Vàng<br><b>' + fmtCompact(profile.gold) + '</b></span>'
-        + '<span>✧ Đá tiến bậc<br><b>' + fmtCompact(profile.breakthroughStones) + '</b></span></div>'
-        + '<div class="cm-list">' + (cards || '<div class="cm-empty">Chưa có dữ liệu Thần Khí.</div>') + '</div>';
+
+        const goBtn = ui.el('Button_go_on');
+        if (goBtn) {
+            const canUnlock = Number(profile.gems || 0) >= Number(a.unlockGems || 0);
+            goBtn.classList.toggle('hvu-disabled', !canUnlock || busy);
+            let txt = goBtn.querySelector('.hvu-text');
+            if (!txt) {
+                txt = document.createElement('div');
+                txt.className = 'hvu hvu-text';
+                txt.style.cssText = 'inset:0;width:100%;height:100%;justify-content:center;font-size:22px;color:#fff;text-shadow:0 1px 3px #000';
+                goBtn.appendChild(txt);
+            }
+            txt.textContent = `Mở khóa (${fmtCompact(a.unlockGems)} KC)`;
+            ui.click(goBtn, () => act('unlock', a.code));
+        }
+        return;
+    }
+
+    // Khi đã sở hữu → dùng Panel_culture gốc với 2 tab Nâng cấp & Kỹ năng
+    ui.text('Text_level_up', 'Nâng cấp');
+    ui.text('Text_skill', 'Kỹ năng');
+    ['Button_refine', 'Button_recast', 'Button_magically', 'Button_seal', 'Image_skill_bonus_bg', 'Panel_refine', 'Button_stop']
+        .forEach(n => ui.hide(n));
+
+    const lvTab = ui.el('Button_level_up');
+    const skTab = ui.el('Button_skill');
+    if (lvTab) lvTab.style.filter = subTab === 'level' ? 'brightness(1.22) drop-shadow(0 0 6px #ffd36b)' : 'brightness(.8)';
+    if (skTab) skTab.style.filter = subTab === 'skill' ? 'brightness(1.22) drop-shadow(0 0 6px #ffd36b)' : 'brightness(.8)';
+
+    ui.show('Panel_level_up', subTab === 'level');
+    ui.show('Panel_skill_lv', subTab === 'skill');
+    ui.show('Text_max', subTab === 'level' && maxed);
+
+    if (subTab === 'level') {
+        ui.text('Text_all_att_des', `Chỉ số toàn đội • ${a.title || ''}`);
+        const allList = ui.el('ListView_magic_all_ob');
+        if (allList && attTpl) {
+            allList.innerHTML = '';
+            const r = attTpl.cloneNode(true);
+            r.classList.remove('hvu-hide');
+            r.style.position = 'relative'; r.style.left = ''; r.style.bottom = ''; r.style.width = '590px';
+            const tx = r.querySelector('[data-n="Text_magic_att"]');
+            if (tx) { tx.textContent = a.passiveDesc || 'Tăng lực chiến toàn đội'; tx.style.width = '520px'; }
+            allList.appendChild(r);
+        }
+
+        const pct = Math.min(100, Math.round((Number(a.level || 1) / Math.max(1, Number(a.maxLevel || 1))) * 100));
+        ui.bar('LoadingBar_magic_all_ob', pct);
+        ui.text('Text_magic_all_num', `Cấp ${a.level}/${a.maxLevel}`);
+
+        const ic1 = ui.el('Image_level_up_coin_1');
+        if (ic1) { ic1.style.backgroundImage = ''; ic1.innerHTML = packIcon('cur:STONES', 48) || ''; }
+        const ic2 = ui.el('Image_level_up_coin_2');
+        if (ic2) { ic2.style.backgroundImage = ''; ic2.innerHTML = packIcon('cur:GOLD', 48) || ''; }
+        ui.text('Text_level_coin_num_1', `${fmtCompact(profile.breakthroughStones)}/${fmtCompact(a.upgradeStoneCost)}`);
+        ui.text('Text_level_coin_num_2', `${fmtCompact(profile.gold)}/${fmtCompact(a.upgradeGoldCost)}`);
+
+        const canUpgrade = !maxed
+            && Number(profile.gold || 0) >= Number(a.upgradeGoldCost || 0)
+            && Number(profile.breakthroughStones || 0) >= Number(a.upgradeStoneCost || 0);
+
+        const setBtnLabel = (btn, text) => {
+            if (!btn) return;
+            let t = btn.querySelector('.hvu-text');
+            if (!t) {
+                t = document.createElement('div');
+                t.className = 'hvu hvu-text';
+                t.style.cssText = 'inset:0;width:100%;height:100%;justify-content:center;font-size:23px;color:#fff;text-shadow:0 1px 3px #000';
+                btn.appendChild(t);
+            }
+            t.textContent = text;
+        };
+
+        const upBtn = ui.el('Button_use_lv_up');
+        if (upBtn) {
+            upBtn.classList.toggle('hvu-hide', maxed);
+            upBtn.classList.toggle('hvu-disabled', !canUpgrade || busy);
+            setBtnLabel(upBtn, 'Nâng cấp');
+            ui.click(upBtn, () => act('upgrade', a.code));
+        }
+
+        const eqBtn = ui.el('Button_one_click_lvup');
+        if (eqBtn) {
+            eqBtn.classList.remove('hvu-hide');
+            eqBtn.classList.toggle('hvu-disabled', !!a.equipped || busy);
+            setBtnLabel(eqBtn, a.equipped ? 'Đang trang bị' : 'Trang bị đội');
+            ui.click(eqBtn, () => act('equip', a.code));
+        }
+    } else {
+        ['Text_seal_des', 'Text_wish_des', 'Panel_lv_up_cost', 'Button_skill_lv_up', 'Text_no_lv_up', 'Text_look_skill', 'Image_skill_add', 'Image_seal']
+            .forEach(n => ui.hide(n));
+        ui.text('Text_skill_att_name', `${a.name} • Cấp ${a.level}/${a.maxLevel}`);
+        const dEl = ui.text('Text_skill_att_des', `${a.description || ''}\nBị động: ${a.passiveDesc || ''}`);
+        if (dEl) { dEl.style.whiteSpace = 'normal'; dEl.style.fontSize = '20px'; dEl.style.lineHeight = '1.45'; }
+    }
 }
 
 async function act(action, code) {
     if (busy) return;
     busy = true;
-    render();
+    renderMagic();
     try {
-        if (action === 'unlock') await GameApi.unlockArtifact(code);
-        else if (action === 'equip') await GameApi.equipArtifact(code);
-        else if (action === 'upgrade') await GameApi.upgradeArtifact(code);
-        else return;
-        await refreshState();
-        render();
-        showToast(action === 'unlock' ? 'Đã mở khóa Thần Khí.' : action === 'equip' ? 'Đã trang bị Thần Khí.' : 'Đã nâng cấp Thần Khí.');
+        await withActionLock(async () => {
+            if (action === 'unlock') await GameApi.unlockArtifact(code);
+            else if (action === 'equip') await GameApi.equipArtifact(code);
+            else if (action === 'upgrade') await GameApi.upgradeArtifact(code);
+            await refreshState();
+            showToast(action === 'unlock' ? 'Đã mở khóa Thần Khí!' : action === 'equip' ? 'Đã trang bị Thần Khí cho đội hình!' : 'Đã nâng cấp Thần Khí!');
+        });
     } catch (e) {
         showToast(e.message || 'Không thể thực hiện thao tác Thần Khí', true);
     } finally {
         busy = false;
-        render();
+        renderMagic();
     }
 }
 
 export async function openMagic() {
-    ensureCss();
-    if (!layer) {
-        layer = document.createElement('section');
-        layer.id = 'classicMagic';
-        layer.className = 'cm-panel';
-        document.getElementById('classicRoot').appendChild(layer);
-        layer.addEventListener('click', (event) => {
-            const button = event.target.closest('[data-action]');
-            if (!button) return;
-            if (button.dataset.action === 'close') closeMagic();
-            else act(button.dataset.action, button.dataset.code);
-        });
-    }
-    layer.style.display = '';
-    render();
+    closeMagic();
+    const ui = await openHvbvScreen('UIMagic', { touchClose: false });
+    activeUi = ui;
+    subTab = 'level';
+
+    const artifacts = state.data?.artifacts || [];
+    const eqIdx = artifacts.findIndex(a => a.equipped);
+    selectedIdx = eqIdx >= 0 ? eqIdx : 0;
+
+    ['Image_18add', 'Button_wish', 'Panel_effect_wish', 'Button_model_show', 'Panel_magic_ob_att']
+        .forEach(n => ui.hide(n));
+
+    ui.click('Button_left', () => {
+        const len = (state.data?.artifacts || []).length;
+        if (!len) return;
+        selectedIdx = (selectedIdx - 1 + len) % len;
+        renderMagic();
+    });
+    ui.click('Button_right', () => {
+        const len = (state.data?.artifacts || []).length;
+        if (!len) return;
+        selectedIdx = (selectedIdx + 1) % len;
+        renderMagic();
+    });
+    ui.click('Button_level_up', () => { subTab = 'level'; renderMagic(); });
+    ui.click('Button_skill', () => { subTab = 'skill'; renderMagic(); });
+    ui.click('Button_explain', () => showToast('Thần Khí trang bị cho cả đội và tự kích hoạt kỹ năng chủ động sau mỗi 3 hiệp chiến đấu.'));
+
+    // Nút quay lại góc dưới-trái chuẩn HVBV
+    const backBtn = document.createElement('div');
+    backBtn.className = 'hvu hvu-btn';
+    backBtn.style.cssText = `left:26px;bottom:130px;width:124px;height:66px;background:url('${uiTex('common_60.png')}') center/100% 100% no-repeat;z-index:25`;
+    backBtn.onclick = () => closeMagic();
+    ui.root.appendChild(backBtn);
+
+    renderMagic();
+    return ui;
 }
 
 export function closeMagic() {
-    if (layer) layer.style.display = 'none';
+    if (activeUi) {
+        activeUi.close();
+        activeUi = null;
+    }
 }

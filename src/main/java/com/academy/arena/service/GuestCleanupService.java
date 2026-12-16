@@ -8,6 +8,7 @@ import com.academy.arena.repository.ArtifactInstanceRepository;
 import com.academy.arena.repository.DuelDiskProfileRepository;
 import com.academy.arena.repository.DuelMonsterRepository;
 import com.academy.arena.repository.EquipmentInstanceRepository;
+import com.academy.arena.repository.OriginalEquipmentInstanceRepository;
 import com.academy.arena.repository.FormationSlotRepository;
 import com.academy.arena.repository.FriendshipRepository;
 import com.academy.arena.repository.GiftcodeRedemptionRepository;
@@ -59,6 +60,7 @@ public class GuestCleanupService {
     private final DuelMonsterRepository duelMonsterRepo;
     private final FormationSlotRepository formationSlotRepo;
     private final EquipmentInstanceRepository equipmentRepo;
+    private final OriginalEquipmentInstanceRepository originalEquipmentRepo;
     private final ArtifactInstanceRepository artifactRepo;
     private final InventoryItemRepository inventoryRepo;
     private final PveProgressRepository pveRepo;
@@ -85,6 +87,7 @@ public class GuestCleanupService {
                                DuelMonsterRepository duelMonsterRepo,
                                FormationSlotRepository formationSlotRepo,
                                EquipmentInstanceRepository equipmentRepo,
+                               OriginalEquipmentInstanceRepository originalEquipmentRepo,
                                ArtifactInstanceRepository artifactRepo,
                                InventoryItemRepository inventoryRepo,
                                PveProgressRepository pveRepo,
@@ -110,6 +113,7 @@ public class GuestCleanupService {
         this.duelMonsterRepo = duelMonsterRepo;
         this.formationSlotRepo = formationSlotRepo;
         this.equipmentRepo = equipmentRepo;
+        this.originalEquipmentRepo = originalEquipmentRepo;
         this.artifactRepo = artifactRepo;
         this.inventoryRepo = inventoryRepo;
         this.pveRepo = pveRepo;
@@ -124,6 +128,42 @@ public class GuestCleanupService {
         this.shopDailyRepo = shopDailyRepo;
         this.cleanupTransaction = new TransactionTemplate(transactionManager);
         this.cleanupTransaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+    }
+
+    /** Bảng Chinh chiến/túi đồ gốc (thêm sau, tiêm qua setter để không đổi chữ ký constructor). */
+    private com.academy.arena.repository.OriginalItemStackRepository originalItemStackRepo;
+    private com.academy.arena.repository.OriginalCampaignStateRepository originalCampaignStateRepo;
+    private com.academy.arena.repository.ResonanceSlotRepository resonanceSlotRepo;
+    private com.academy.arena.repository.OriginalMissionStateRepository originalMissionStateRepo;
+    private com.academy.arena.repository.OriginalShopExtrasStateRepository originalShopExtrasRepo;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setOriginalProgressRepos(com.academy.arena.repository.OriginalItemStackRepository stacks,
+                                         com.academy.arena.repository.OriginalCampaignStateRepository campaign) {
+        this.originalItemStackRepo = stacks;
+        this.originalCampaignStateRepo = campaign;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setExtraClassicRepos(com.academy.arena.repository.ResonanceSlotRepository resonanceSlots,
+                                     com.academy.arena.repository.OriginalMissionStateRepository missionStates,
+                                     com.academy.arena.repository.OriginalShopExtrasStateRepository shopExtras) {
+        this.resonanceSlotRepo = resonanceSlots;
+        this.originalMissionStateRepo = missionStates;
+        this.originalShopExtrasRepo = shopExtras;
+    }
+
+    private com.academy.arena.repository.OriginalPveStateRepository originalPveStateRepo;
+    private com.academy.arena.repository.OriginalHeroUploadStateRepository originalHeroUploadRepo;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setOriginalPveRepo(com.academy.arena.repository.OriginalPveStateRepository pve) {
+        this.originalPveStateRepo = pve;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setOriginalHeroUploadRepo(com.academy.arena.repository.OriginalHeroUploadStateRepository heroUpload) {
+        this.originalHeroUploadRepo = heroUpload;
     }
 
     /**
@@ -196,6 +236,7 @@ public class GuestCleanupService {
         artifactRepo.deleteByPlayerId(playerId);
         heroRepo.deleteByPlayerId(playerId);
         originalHeroRepo.deleteByPlayerId(playerId);
+        originalEquipmentRepo.deleteByPlayerId(playerId);
         heroShardStashRepo.deleteByPlayerId(playerId);
         inventoryRepo.deleteByPlayerId(playerId);
         pveRepo.deleteByPlayerId(playerId);
@@ -205,6 +246,13 @@ public class GuestCleanupService {
         welfareRepo.deleteByPlayerId(playerId);
         giftcodeRepo.deleteByPlayerId(playerId);
         shopDailyRepo.deleteByPlayerId(playerId);
+        if (originalItemStackRepo != null) originalItemStackRepo.deleteByPlayerId(playerId);
+        if (originalCampaignStateRepo != null) originalCampaignStateRepo.deleteByPlayerId(playerId);
+        if (resonanceSlotRepo != null) resonanceSlotRepo.deleteByPlayerId(playerId);
+        if (originalMissionStateRepo != null) originalMissionStateRepo.deleteByPlayerId(playerId);
+        if (originalShopExtrasRepo != null) originalShopExtrasRepo.deleteByPlayerId(playerId);
+        if (originalPveStateRepo != null) originalPveStateRepo.deleteByPlayerId(playerId);
+        if (originalHeroUploadRepo != null) originalHeroUploadRepo.deleteByPlayerId(playerId);
         playerRepo.delete(profile);
         return true;
     }

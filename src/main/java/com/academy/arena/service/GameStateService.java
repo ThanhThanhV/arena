@@ -256,28 +256,45 @@ public class GameStateService {
         long deployedSumDef = 0L;
         int deployedSumSpd = 0;
         int deployedCount = 0;
-        for (FormationSlot s : slots) {
-            if (s.getSlotIndex() < 0 || s.getSlotIndex() >= FormationPattern.MAX_TEAM_SIZE) {
-                continue;
-            }
-            if (s.getHeroInstanceId() != null) {
-                HeroInstance h = heroMap.get(s.getHeroInstanceId());
-                if (h != null) {
-                    HeroTemplate t = catalog.getHero(h.getTemplateCode());
-                    List<EquipmentInstance> gear = eqByHero.getOrDefault(h.getId(), List.of());
-                    List<TalentItemInstance> heroTalents = talentsByHero.getOrDefault(h.getId(), List.of());
-                    List<SigilInstance> heroSigils = sigilsByHero.getOrDefault(h.getId(), List.of());
-                    List<RelicInstance> heroRelics = relicsByHero.getOrDefault(h.getId(), List.of());
-                    int gridCell = activePattern.getGridCellForSlot(s.getSlotIndex());
-                    HeroStatsDto effective = teamBuilder.computeFullUnitStats(
-                            t, h, gear, heroTalents, heroSigils, heroRelics, techLevels, artifactSpec, gridCell, activePattern, aura
-                    );
-                    totalPower += effective.combatPower();
-                    deployedSumHp += effective.hp();
-                    deployedSumAtk += effective.atk();
-                    deployedSumDef += effective.def();
-                    deployedSumSpd += effective.spd();
+        boolean hasOriginalDeployed = slots.stream().anyMatch(s -> s.getOriginalHeroInstanceId() != null);
+        if (hasOriginalDeployed) {
+            try {
+                var built = teamBuilder.buildActiveFormationTeam(profile);
+                totalPower = built.totalPower();
+                for (CombatUnit u : built.units()) {
+                    deployedSumHp += u.getMaxHp();
+                    deployedSumAtk += u.getEffectiveAtk();
+                    deployedSumDef += u.getEffectiveDef();
+                    deployedSumSpd += u.getEffectiveSpd();
                     deployedCount++;
+                }
+            } catch (RuntimeException ignored) {
+                // Giữ tổng = 0 nếu chưa có đơn vị hợp lệ
+            }
+        } else {
+            for (FormationSlot s : slots) {
+                if (s.getSlotIndex() < 0 || s.getSlotIndex() >= FormationPattern.MAX_TEAM_SIZE) {
+                    continue;
+                }
+                if (s.getHeroInstanceId() != null) {
+                    HeroInstance h = heroMap.get(s.getHeroInstanceId());
+                    if (h != null) {
+                        HeroTemplate t = catalog.getHero(h.getTemplateCode());
+                        List<EquipmentInstance> gear = eqByHero.getOrDefault(h.getId(), List.of());
+                        List<TalentItemInstance> heroTalents = talentsByHero.getOrDefault(h.getId(), List.of());
+                        List<SigilInstance> heroSigils = sigilsByHero.getOrDefault(h.getId(), List.of());
+                        List<RelicInstance> heroRelics = relicsByHero.getOrDefault(h.getId(), List.of());
+                        int gridCell = activePattern.getGridCellForSlot(s.getSlotIndex());
+                        HeroStatsDto effective = teamBuilder.computeFullUnitStats(
+                                t, h, gear, heroTalents, heroSigils, heroRelics, techLevels, artifactSpec, gridCell, activePattern, aura
+                        );
+                        totalPower += effective.combatPower();
+                        deployedSumHp += effective.hp();
+                        deployedSumAtk += effective.atk();
+                        deployedSumDef += effective.def();
+                        deployedSumSpd += effective.spd();
+                        deployedCount++;
+                    }
                 }
             }
         }

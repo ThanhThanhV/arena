@@ -15,6 +15,8 @@ public interface RelicRepository extends JpaRepository<RelicInstance, Long> {
 
     List<RelicInstance> findByPlayerIdAndEquippedHeroId(Long playerId, Long equippedHeroId);
 
+    List<RelicInstance> findByPlayerIdAndEquippedOriginalHeroInstanceId(Long playerId, Long equippedOriginalHeroInstanceId);
+
     Optional<RelicInstance> findByIdAndPlayerId(Long id, Long playerId);
 
     List<RelicInstance> findByPlayerIdAndGradeAndEquippedHeroIdIsNullOrderByIdAsc(Long playerId, RelicGrade grade);

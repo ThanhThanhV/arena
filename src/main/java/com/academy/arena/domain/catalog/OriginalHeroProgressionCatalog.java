@@ -105,9 +105,10 @@ public class OriginalHeroProgressionCatalog {
         if (hero == null) {
             throw new IllegalArgumentException("Unknown original hero ID: " + originalHeroId);
         }
+        int lookupStar = (starLevel == 14 || starLevel == 15) ? 13 : starLevel;
         for (JsonNode row : hero.path("starProgression")) {
             JsonNode values = row.path("values");
-            if (values.size() == 16 && values.get(1).asInt(-1) == starLevel) {
+            if (values.size() == 16 && values.get(1).asInt(-1) == lookupStar) {
                 return OriginalHeroStarProgression.from(originalHeroId, values);
             }
         }
@@ -135,9 +136,10 @@ public class OriginalHeroProgressionCatalog {
         if (hero == null) {
             throw new IllegalArgumentException("Unknown original hero ID: " + originalHeroId);
         }
+        int lookupStar = (star == 14 || star == 15) ? 13 : star;
         for (JsonNode row : hero.path("starModels")) {
             JsonNode values = row.path("values");
-            if (values.size() > 9 && values.get(1).asInt(-1) == star) {
+            if (values.size() > 9 && values.get(1).asInt(-1) == lookupStar) {
                 Map<Integer, Long> attributes = new LinkedHashMap<>();
                 for (JsonNode attribute : values.get(9)) {
                     if (attribute.isArray() && attribute.size() >= 2) {

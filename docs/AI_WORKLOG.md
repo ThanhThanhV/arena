@@ -1,5 +1,168 @@
 # AI Work Log — Academy Arena
 
+## 2026-12-16 — GĐ 6.0: Rà soát BE so với game gốc + Nền tảng vật phẩm gốc + Chinh chiến gốc (`chapter_pb`)
+
+Branch: `v2-classic` · Agent: Claude
+
+- **Rà soát:** `docs/BE_ORIGINAL_AUDIT.md` — 90 module `_pb` (1.589 message) × 548 `TAB_*` × 189 route BE, phân loại ✅/🟡/⬜/➖, thứ tự triển khai tiếp, danh sách QUY ƯỚC Q1–Q5 cho phần server không có trong APK.
+- **Dữ liệu:** `art-src/tools/hvbv_original_tables.py` (+ `lua2py.py`) xuất `original-campaign.json` (601 dòng `TAB_Level`, 2.959 quái, 439 kỹ năng quái, `TAB_Chapter`/`StageClear`/`LevelPrice`/`RoleExp`/`Vip`/`PurchaseTimes`/`Arrangment`), `original-drops.json`, `original-items.json`, `original-missions.json`.
+- **BE mới:** `OriginalItemCatalog`, `OriginalDropCatalog`, `OriginalCampaignCatalog`, `OriginalDropService`, `OriginalRewardService`, `OriginalCampaignService`, `OriginalChapterApiController` (`/api/original/chapter/**`), entity `OriginalItemStack` + `OriginalCampaignState` (ddl-auto), dọn guest cho 2 bảng mới.
+- **Client:** `hook.js` (ải/treo máy/Tốc chiến/quái theo dữ liệu gốc), `map.js` (5 chương `TAB_Chapter`, danh sách ải, `UIMapDes`), `battle.js` (vật phẩm thật trên `UIWin`), `api.js`; `index.html` → `main.js?v=c14`.
+- **Kiểm tra:** `OriginalCampaignApiIntegrationTest` 3/3; `mvn -o test` 191/193 (2 test đọc APK trong `src/main/java/.../game` không có trong bản sao kiểm thử).
+- **Lưu ý:** commit `7af39c67` đưa nguyên APK (14.717 file) vào `src/main/java/com/academy/arena/game/` — cần gỡ khỏi git trước khi public.
+
+## 2026-12-16 — Hoàn tất 100% GĐ 1.8 (`UIEquip`, Quà VIP, fix spot-check CSB) & GĐ 4.8 (`battle.js` OrbType 3/4, VFX Thần Khí/Duel Disk, SFX, nhớ ×2)
+
+Branch: `v2-classic` · Agent: Gemini
+
+- **Hoàn tất GĐ 1.8 (`UIEquip` & Phúc Lợi Quà VIP + fix 100% lỗi spot-check trình duyệt):**
+  - Xuất thêm `UIEquip.csb`, `UIWelfareTitle.csb`, `UIArenaMain.csb` (+110 texture) và xuất riêng 16 texture động bị 404 (`ui_linearray_1..12.png`, `icon_uiadventuredaily_ui_adventuredaily_level_1..4.png`).
+  - Tạo `static/classic/screens/forge.js` (CSB gốc `UIEquip`) nối vào `Button_equip` Thành Chính: chế tạo đủ 69 trang bị canonical `TAB_Item` (Vũ Khí / Giáp / Phụ Kiện / Giày), chọn số lượng `1..10`, chuyển nhanh sang Đúc Ấn Ký (`openHvbvRuneCompose`).
+  - Nâng cấp `openWelfare()` trong `misc.js` thêm tab **Quà VIP** (nối `GameApi.claimVipGift`) cạnh **Điểm danh** & **Giftcode**.
+  - Sửa sạch toàn bộ lỗi phát hiện từ spot-check trực tiếp: `UILineArray` (đủ 12 icon trận pháp, xếp hàng ngang chuẩn, Việt hóa `"Chạm biểu tượng để chọn trận pháp"` & `"Xác nhận"`), `UIAdventureDaily` (hết 404 `level_2/3`, dọn số `999` trên nút, dịch `ListView_40` khỏi ruy-băng), `UILucky` (ẩn hộp trắng `"探宝记录"` giữa vòng quay), `UIHighCall` (dọn sạch chữ Hoa & 3 ô `99999`, căn giữa chữ trên nút `×1`/`×10`), `UITower` (dịch thanh lực chiến xuống dưới tiêu đề, bỏ chữ `"Button"` thừa), `UIHook` (nâng `Rương Treo Máy` khỏi đồng hồ).
+- **Hoàn tất GĐ 4.8 (`static/classic/screens/battle.js` — Chốt 100% Giai đoạn 4):**
+  - Bổ sung `OrbType 3` (đạn liên hoàn 3 viên tốc độ cao) & `OrbType 4` (đạn nảy chuỗi qua từng mục tiêu) trong `flyProjectiles()`.
+  - Bổ sung VFX riêng cho **Thần Khí (`ARTIFACT_SKILL`)** và **Duel Disk (`DUEL_DISK_SKILL` / `DUEL:*`)** với flash toàn màn, banner nổi bật, rung sân và âm thanh.
+  - Bổ sung âm thanh chiến đấu tổng hợp WebAudio (`hit/crit/heal/ult/artifact/win/lose`) + nút `🔊/🔇` lưu `localStorage`, và tự nhớ tốc độ `×1 / ×2` giữa các trận.
+- **Kiểm tra:** `node --check` toàn bộ JS classic (`0` lỗi); đang chạy `mvn -B test` (đã đồng bộ 1.262 tài nguyên vào `target/classes`).
+
+## 2026-12-16 — Chuyển toàn bộ 5 màn HTML tạm cuối cùng sang 100% CSB gốc + Xuất `UILineArray` + Kéo ngang Thành Chính
+
+Branch: `v2-classic` · Agent: Gemini
+
+- **Xuất thêm 9 CSB & 192 texture gốc từ APK:** `UILineArray.csb`, `UITower.csb`, `UIMagic.csb`, `UIAdventure.csb`, `UIAdventureDaily.csb`, `UILucky.csb`, `UILuckyReward.csb`, `UIHighCall.csb`, `UIHighCallCard.csb` (dùng `uv run --with pillow python art-src/tools/csb_export.py`), đã đồng bộ vào `target/classes/static/assets/hvbv-pack/ui/`.
+- **Chuyển 5/5 màn còn lại từ HTML/CSS tối sang 100% bố cục CSB gốc:**
+  - `static/classic/screens/tower.js` → `UITower` (tầng tháp cuộn dọc, nút Khiêu chiến, Xếp hạng Tháp, Thưởng mốc, lực chiến).
+  - `static/classic/screens/magic.js` → `UIMagic` (duyệt Thần Khí trái/phải, mở khóa `Panel_task_all`, nâng cấp & kỹ năng `Panel_culture`, trang bị cho đội).
+  - `static/classic/screens/adventure.js` → `UIAdventureDaily` (các tab Phó Bản Ngày + Săn Boss Thế Giới & mốc sát thương).
+  - `static/classic/screens/treasure.js` → `UILucky` (vòng quay 8 ô thường/cao cấp, thanh điểm May Mắn & mốc rương, quay ×1/×10, làm mới, lịch sử).
+  - `static/classic/screens/faction-summon.js` → `UIHighCall` (3 tab gốc Triệu Hồi 4 nhóm hệ, Chuyển Đổi tướng, Tiệm Hệ 64 tướng 5★ lọc 6 hệ + Hỗn Loạn).
+- **Hoàn thiện Thành Chính & sửa dứt điểm các lỗi tái kiểm thử trực tiếp:**
+  - `main.js`: thêm kéo ngang parallax bản đồ `UICity`, đổi icon `Cửa Hàng` (`common_195.png`), thêm lối tắt `Tầm Bảo` (`common_55.png`), giữ thanh nút phải khi đóng các màn overlay (`UIGuild`, `UITower`, `UIMagic`...).
+  - `heroes.js`: đưa mũi tên `<`/`>` lên 2 bên tên tướng (`bottom: 1086px`) hết đè mọi tab/ô; xóa sạch `"%s星解锁"` và đổi `"Điều trả"` → `"Giải tán"`; ẩn `"全服第10"`.
+  - `misc.js` (`UIShopCentre`, `UIDaily`, `UIShop`), `hook.js` (rương `icon_box_box_1.png` trên `UIHook`, fix `"Miễn phí"` đè nút ở `UIFastFighting`), `rank.js`, `guild.js`, `friends.js`, `arena.js` (tương phản chữ tab `#ffe873` & tách `"Thành viên: X/Y"`).
+- **Kiểm tra:** `node --check` toàn bộ JS classic (`0` lỗi); `mvn -B process-resources` xanh (1.248 tài nguyên); `mvn -B test` trước đó 190/190 xanh (không sửa thêm Java trong lượt này).
+
+## 2026-12-16 — Đã sửa toàn bộ 26/26 lỗi QA trong `docs/BUG_AUDIT_CLASSIC.md` (5 đợt)
+
+Branch: `v2-classic` · Agent: Gemini
+
+- **Đợt 1 — Lỗi nền tảng (HTTP 409 & CSB occlusion/shift):**
+  - Thêm `PlayerProfileRepository.touchLastActiveAt` (`@Modifying` JPQL bulk `UPDATE` không chạm `@Version`) và cập nhật `PlayerBootstrapService.touchLastActiveIfStale()` → triệt tiêu hoàn toàn `HTTP 409 OptimisticLock` khi nhiều GET gọi song song.
+  - Cập nhật `static/classic/engine/csb-ui.js` & `classic.css`: chuyển `.hvu` mặc định sang `pointer-events: none` (bật `pointer-events: auto` cho `.hvu-btn`, `.hvu-clickable`, `.hvu-list`, `Panel_touch`, input/button và tự gắn `.hvu-clickable` trong `ui.click()`), đổi `overflow: hidden` → `overflow: clip` trên `.hvu-overlay`/`.hvu-mount`/`.phone-shell`, gọi `revealActions()` cả ở `mountHvbvScreen`.
+  - Cập nhật `static/classic/main.js`: tách 5+1 nút cạnh phải vào `sideBtnsWrap` chỉ hiển thị ở `UICity`, đưa `Button_mall` vào vùng bấm được + thêm nút `Cửa Hàng`, nối `Button_keep` thu gọn nút phải, dọn `Text_openlv` tiếng Trung & `"英灵殿"`, chỉnh `V0`.
+- **Đợt 2 — `UIMyHero` (5 tab + popup) & `UIMyHeroBag`:**
+  - Sửa `OriginalHeroAwakeningService.raceName` chuẩn APK (`4=Thần Minh`, `5=Ác Ma`, `7=Hỗn Loạn`).
+  - Sửa `heroes.js`, `original-hero-tabs.js`, `original-hero-popups.js`: đổi map `Button_type_4=5`/`Button_type_5=4` & `RACE_ICONS` 4↔5, thay toàn bộ icon `attribute_1` → `2..5/102` (hết 404), sửa trang bị Thiên Phú (`UIMyHeroGift`) & Đồ giám (`UIMyHeroSkill`), dời `Button_left`/`Button_right` khỏi `Button_next`, căn lại Bảo Khí & tổng cộng dồn, ẩn `Panel_line` sọc dọc ở `UIMyHeroRebirth`, bỏ chuỗi raw `(TAB_ElevateStar)` / `PENDANT` / `Model Spine`, sửa tương phản chữ trên nền kem.
+- **Đợt 3 — `UILine`, `UIHook`, `UIFight`/`UIWin`, `UITower` & đồng bộ chỉ số:**
+  - Cập nhật `GameStateService.java` tính `totalPower` & chỉ số đội hình từ `teamBuilder.buildActiveFormationTeam(profile)` khi bày tướng gốc (hết `"Lực chiến 0"` ở `UIHook`/`UITower`/`UIMainHomeTitle`).
+  - Mở rộng `OriginalHeroCollectionService.OwnedInstanceDto` trả đủ `level`, `stars`, `breakthrough`, `selectedModelId` → đồng bộ lên `UILine`.
+  - Nâng `Panel_fight_begin` + thêm icon `Rương Treo Máy` trên `UIHook`; dọn `statusEl` khi địch chết và ẩn `UIFight` HUD khi mở `UIWin` (+ thêm tiêu đề `CHIẾN THẮNG`) trong `battle.js`; sửa đại từ `"mày"` → `"bạn"` trong `tower.js`.
+- **Đợt 4 & 5 — Màn phụ & Polish P2:**
+  - Sửa `rank.js`, `misc.js` (`UIDaily`, `UIShop`, `UIMail`), `arena.js`, `guild.js`, `friends.js`, `bag.js` (đủ 6 tab gồm `Thiên Phú`, không tràn mép phải), `summon.js` (huy hiệu `NEW` thay `"LỖI"`, tổng `95` khớp Thư Viện), `faction-summon.js` + `OriginalHeroFactionSummonService.java` (bỏ raw `TAB_*` và tên hệ trộn), `itemtips.js`.
+- **Kiểm tra:** `node --check` toàn bộ JS classic = **0 lỗi**; `mvn -B test` = **190/190 xanh** (0 fail, 0 error). Chưa commit.
+- **Cần làm tiếp:** Khởi động lại máy chủ Spring Boot trên `http://localhost:8080/` để nạp các file `.class` mới, rồi kiểm thử lại trực tiếp trên trình duyệt.
+
+## 2026-12-16 — Kiểm thử E2E toàn bộ chức năng đã hoàn thành & ghi nhận 26 lỗi tồn đọng (`docs/BUG_AUDIT_CLASSIC.md`)
+
+Branch: `v2-classic` · Agent: Gemini
+
+- **Bổ sung trước QA (đã test xanh 190/190):**
+  - Mở khóa tab **Thư Viện** (`Button_item` trong `UIMyHeroBag`), chuyển toàn bộ tên hiển thị tướng sang `originalName` APK, sửa bày trận `UILine` (6 trận pháp APK), dựng lại 5 tab `UIMyHero` bằng 12 popup CSB gốc, tặng mặc định **500× Hòm Anh Hùng Tự Chọn** (`ORIGINAL_HERO_SELECTOR_BOX`) cho mọi user & guest, và xử lý deadlock `Lock wait timeout exceeded` trên đường đọc `PlayerBootstrapService.getOrCreateDefaultPlayer()`.
+- **Kiểm thử trình duyệt E2E trên `http://localhost:8080/` (6 khối chức năng):**
+  - Xác nhận đã chạy ổn: mở Hòm Tự Chọn 500× nhận tướng gốc, Thư Viện 95 tướng & tên APK chuẩn, Triệu hồi `UICall` & `UIHighCall` ra `OriginalHeroInstance`, nâng cấp `UIMyHero`, vào trận `UIFight` Spine thắng `UIWin`.
+  - Phát hiện và đối chiếu nguyên nhân gốc **26 lỗi tồn đọng (9 P0, 10 P1, 7 P2)**, ghi chi tiết vào `docs/BUG_AUDIT_CLASSIC.md` và cập nhật cảnh báo trên `docs/CLASSIC_ROADMAP.md`:
+    - **2 lỗi nền tảng gây dây chuyền:** (1) `PlayerBootstrapService.touchLastActiveIfStale()` gọi `playerRepo.save()` trong `GET` song song gây HTTP `409 Conflict` (`OptimisticLock`) trên `/api/quests/overview`, `/api/shop`, `/api/original-heroes/collection`; (2) `.hvu` container trong `csb-ui.js` để `pointer-events: auto` + `revealActions()` gây `[occluded]` và trượt lệch khung trái trên `UIArena`, `UIGuild`, `UIFriend`, `UIDaily`, `UILine`, `UIMyHero`.
+    - **Các lỗi P0/P1 trọng điểm khác:** `UIRank` trống; `UIShop` báo "Đã bán hết" & `Cửa Hàng` không mở; `UIHook` bị thanh nav che nút đáy + LC = 0; `UIMyHero` tab Thiên Phú (không trang bị được, `Đồ giám` không mở), Trang bị (lệch cột trái, 6× 404 `icon_uiattribute_attribute_1.png`), Thức Tỉnh (`raceName` đảo 4/5/7), Bảo Khí (đè chữ & mũi tên); `UIMyHeroBag` lọc hệ lệch; `UIObtain` dịch `"NEW"` → `"LỖI"`; `OwnedInstanceDto` thiếu `level`/`stars`.
+- **Trạng thái:** Chưa sửa code cho 26 lỗi mới theo đúng yêu cầu đánh dấu lại để fix đợt sau; không commit.
+- **Bước tiếp theo:** Bắt đầu fix theo 5 đợt trong `docs/BUG_AUDIT_CLASSIC.md` (ưu tiên **Đợt 1: Lỗi nền tảng HTTP 409 + CSB occlusion/shift**).
+
+## 2026-12-16 — Hoàn tất GĐ 4.5, 4.6 & 4.7: Công thức chỉ số chuẩn APK (`d=0`), `TAB_Buffer` + Skill Adapter 97 tướng & Chiến đấu canonical
+
+Branch: `v2-classic` · Agent: Gemini
+
+- **GĐ 4.5 — Công thức chỉ số chuẩn APK (`OriginalHeroStatCalculatorService`):**
+  - Giải mã và kiểm chứng khớp sai số `d = 0` với `TAB_StarModel` trên toàn bộ mốc 5★ → 13★ (`init[2..5] + ΣbrkFlat + ΣesFlat + level * (Racial*/10000) * brkMult * esMult`), cộng dồn nội tại mở khóa `TAB_Skill.u_Attribute`, trang bị canonical `TAB_Item` (4001–4004 + cường hóa 5%/cấp), Ấn Ký, Thiên Phú, Bảo Khí, Guild Tech, Duel Disk, Thần Khí, Trận Pháp & Hào Quang.
+  - Bổ sung `computedStats` vào `OriginalHeroInstanceProgressionService.InstanceProgressionDto` và nối hiển thị HP/Công/Thủ/Tốc/Lực chiến thật trên tab Dưỡng `UIMyHero` (`static/classic/screens/heroes.js`).
+- **GĐ 4.6 — Trích xuất `TAB_Buffer` & Bộ biên dịch kỹ năng canonical (`OriginalBufferCatalog`, `OriginalHeroSkillAdapter`):**
+  - Trích xuất 1.569 dòng `TAB_Buffer` từ `TAB_Buffer_1/2.lua` vào `static/classic/data/original-skill-buffers.json` + loader `OriginalBufferCatalog.java`.
+  - Xây dựng `OriginalHeroSkillAdapter.java` biên dịch KN1 & KN3 thật từ 35 mã `$op` chọn mục tiêu, `StartRound`/`CoolRound`, `HurtType` (Vật lý/Ma pháp/Hỗ trợ), `TAB_Buffer` (`Flag`, `Type`, `LastTime`, `s_Show`) và hệ số mô tả `s_Describe` cho toàn bộ 95 tướng chơi được.
+- **GĐ 4.7 — Nối chiến đấu canonical (`CombatTeamBuilderService`, `CombatUnit`):**
+  - Sửa và khóa bảng ánh xạ `TAB_Hero.HeroRace` theo đúng APK (`1=Khoa Học`, `2=Ma Pháp`, `3=Chiến Đấu`, `4=Thần Minh/Quang`, `5=Ác Ma/Ám`, `7=Hỗn Loạn`), `HeroType` (`1..4`) và truyền `magicDamageOverride` chuẩn `HurtType` vào `CombatUnit`.
+  - Nối toàn bộ chỉ số thật, kỹ năng thật, Hào Quang Hệ, Ấn Ký/Thiên Phú/Bảo Khí, Guild Tech, Thần Khí và Duel Disk vào `CombatTeamBuilderService.buildOriginalHeroFormationTeam`.
+- **Kiểm tra:** `mvn -B test` đạt **189/189** (0 fail, 0 error; thêm `OriginalHeroStatCalculatorTest` 3/3 & `OriginalHeroSkillCombatTest` 2/2); `node --check` `screens/heroes.js` (0 lỗi). Cập nhật `docs/CLASSIC_ROADMAP.md` (**GĐ 4 đạt ~85%**).
+- **Bước tiếp theo theo lộ trình:** **GĐ 4.8** (hoàn thiện diễn hoạt trận đánh `screens/battle.js`: đạn bay `OrbType` 3/4, VFX Thần Khí/Duel Disk, âm thanh, nhớ tốc độ ×2) hoặc chuyển sang **Giai đoạn 5** (gỡ hoàn toàn 19 tướng prototype cũ, chuyển `PlayerBootstrapService` sang 100% canonical & kiểm thử E2E).
+
+## 2026-12-16 — Hoàn tất GĐ 3.5 – 3.8: Kho đồ & Trang bị/Rune/Thiên Phú/Bảo Khí + Thức Tỉnh/Tái Sinh/Điều Trả tướng gốc
+
+Branch: `v2-classic` · Agent: Gemini
+
+- **GĐ 3.5 — Kho đồ canonical (`TAB_Item` 4001..4004):**
+  - Thêm entity `OriginalEquipmentInstance` (`original_equipment_instances`), `OriginalEquipmentInstanceRepository`, và bổ sung xóa trong `GuestCleanupService`.
+  - Tạo `OriginalHeroLoadoutDtos.java`, `OriginalHeroLoadoutService.java`, `OriginalHeroLoadoutApiController.java` (`/api/original-heroes/loadout/**`): chế tạo từ 69 trang bị `OriginalEquipmentCatalog`, cường hóa, mặc/tháo theo đúng `TAB_Hero.u_Equip[0..3]`, mặc nhanh, tháo hết.
+- **GĐ 3.6 & 3.7 — Ấn Ký (Rune), Thiên Phú & Bảo Khí cho tướng gốc:**
+  - Bổ sung cột additive `equipped_original_hero_instance_id` trên `SigilInstance`, `TalentItemInstance`, `RelicInstance` + phương thức truy vấn trong `SigilRepository`, `TalentItemRepository`, `RelicRepository`.
+  - Nối gắn/tháo Ấn Ký theo đúng điều kiện cấp/sao của `TAB_Hero.u_Rune`, Thiên Phú 3 ô theo sao (chống trùng loại), Bảo Khí 4 ô (tự tính hiệu ứng bộ 2/4 món, mặc nhanh/tháo hết).
+- **GĐ 3.8 — Thức Tỉnh (`TAB_ElevateStar`), Tái Sinh & Điều Trả:**
+  - Thêm `OriginalHeroAwakeningDtos.java`, `OriginalHeroAwakeningService.java`, `OriginalHeroAwakeningApiController.java` (`/api/original-hero-progression/instances/{id}/{awaken-preview,awaken,reset,dismantle}`).
+  - Khớp phôi bằng backtracking chính xác theo `consume1` (`SELF`, `SPECIFIC_HERO`, `SAME_RACE`, `ANY_RACE`) + `consume2` (`1001`/`1032`), tự tháo trang bị & hoàn 100% tài nguyên phôi đã đầu tư; Tái sinh hoàn 100% `TAB_HeroExp` + `TAB_BreakThrough`; Điều trả hoàn thêm `TAB_ElevateStar.sacrifice` (`8005`/`8015`/`1001`).
+- **Frontend Classic:**
+  - Bổ sung client API trong `static/classic/core/api.js`, tạo module `static/classic/screens/original-hero-tabs.js` và nối 4 tab (`equip`, `gift`, `treasure`, `star`) trên `UIMyHero` trong `static/classic/screens/heroes.js`.
+- **Kiểm tra:** `mvn -B test` đạt **184/184** (0 fail, 0 error; thêm `OriginalHeroLoadoutServiceTest` 2/2 & `OriginalHeroAwakeningServiceTest` 2/2); kiểm tra cú pháp & import/export 32 file JS classic (0 lỗi). Cập nhật `docs/CLASSIC_ROADMAP.md` (**GĐ 3 đạt ~90%**).
+- **Bước tiếp theo theo lộ trình:** chuyển sang **Giai đoạn 4 (`GĐ 4.5` – `4.7`)**: Công thức tính chỉ số chiến đấu canonical (áp cấp/sao/đột phá + trang bị/rune/thiên phú/bảo khí) + Trình chạy kỹ năng & `TAB_Buffer` cho 97 tướng gốc + hệ khắc chế/hào quang `HeroRace` gốc.
+
+## 2026-12-16 — Hoàn tất GĐ 2.5 (Triệu Hồi Hệ canonical) & GĐ 2.6 (Đồ Giám + Skin canonical) — Chốt 100% Giai đoạn 2
+
+Branch: `v2-classic` · Agent: Gemini
+
+- **GĐ 2.5 — Triệu Hồi Hệ / Chuyển đổi / Tiệm hệ canonical:**
+  - Trích xuất `static/classic/data/original-faction-summon.json` trực tiếp từ `TAB_ProphetCrystal_1.lua` (4 nhóm hệ), `TAB_ProphetExchange_1.lua` (6 nhóm chuyển đổi có trọng số) và `TAB_ActivityHeroExchange_1.lua` (64 tướng 5★ gồm cả hệ Hỗn Loạn).
+  - Thêm `OriginalFactionSummonCatalog.java`, `OriginalHeroFactionSummonDtos.java`, `OriginalHeroFactionSummonService.java`, `OriginalHeroFactionSummonApiController.java` (`/api/original-heroes/faction-summon/**`) và `OriginalHeroFactionSummonServiceTest.java` (3/3 xanh).
+  - Chuyển `static/classic/screens/faction-summon.js` sang 100% `OriginalHeroInstance`, ảnh `HeroHead` gốc, lọc 6 hệ trên Tiệm Hệ 64 tướng.
+- **GĐ 2.6 — Đồ Giám (Codex) & Skin canonical:**
+  - Bổ sung cột additive `originalCodexClaimedIds`, `originalOwnedModelIds` trên `PlayerProfile` và `selectedModelId` trên `OriginalHeroInstance`.
+  - Thêm `OriginalHeroCodexSkinDtos.java`, `OriginalHeroCodexSkinService.java`, `OriginalHeroCodexSkinApiController.java` (`/api/original-heroes/{codex,skins}/**`) và `OriginalHeroCodexSkinServiceTest.java` (2/2 xanh).
+  - Nối `OriginalHeroInstance.selectedModelId` vào `CombatTeamBuilderService.java` để skin đang mặc tự động hiển thị bằng Spine thật (`sanim_<modelId>`) khi ra trận.
+  - Thêm module `static/classic/screens/original-codex-skin.js` và nối `Button_library` (Sổ Tay) + `Button_skin_btn` (Skin) trong `static/classic/screens/heroes.js`.
+- **Kiểm tra:** `mvn -B test` đạt **180/180** (0 fail, 0 error); kiểm tra cú pháp & import/export 31 file JS classic (0 lỗi). Cập nhật `docs/CLASSIC_ROADMAP.md` (**GĐ 2 đạt 100%**).
+- **Bước tiếp theo theo lộ trình:** chuyển sang **Giai đoạn 3 (`GĐ 3.5` – `3.8`)**: kho đồ theo `configId` + Trang bị/Rune, Thiên Phú/Bảo Khí, và Thức Tỉnh/Tái sinh/Điều trả cho tướng gốc.
+
+## 2026-12-16 — Hoàn tất GĐ 2.4: Executor Triệu hồi gốc (`UICall` + `UIObtain`)
+
+Branch: `v2-classic` · Agent: Gemini
+
+- **Backend Triệu hồi 97 tướng gốc:**
+  - Bổ sung 3 cột additive `originalSsPityCounter`, `originalNormalPulls`, `originalPremiumPulls` trên `PlayerProfile` (`ddl-auto=update` an toàn).
+  - Thêm `OriginalHeroSummonDtos.java`, `OriginalHeroSummonService.java`, mở rộng `OriginalHeroSummonApiController.java` với `GET /api/original-heroes/summon/state`, `POST /api/original-heroes/summon/pull?banner=&count=`, `POST /api/original-heroes/summon/lucky-redeem`.
+  - Bám đúng `TAB_WildCatch` (chi phí, trộn vé + `200` KC/vé thiếu ở x10 Cao cấp, điểm `+1/+2/+20`), weighted `TAB_Drop`, lượt miễn phí ngày (`1001/1002`, `2002`), pity `TAB_WildCatchLv` (10 lượt 5★, 140 lượt 5★ hiếm `2052`) và rương 1000 điểm (`DropID 2053`). Luôn tạo `OriginalHeroInstance`, không động `GameCatalog` / `HeroInstance` prototype.
+  - Thêm 5 test trong `OriginalHeroSummonServiceTest.java` (trộn vé+KC x10 + bảo đảm 5★, miễn phí ngày, Tình bạn `3050`, rương điểm `2053`, pity SS lượt 140 `2052`).
+- **Frontend Classic:**
+  - Bổ sung 4 phương thức summon canonical trong `static/classic/core/api.js` (bao gồm sửa thiếu `getOriginalHeroSummonCatalog`).
+  - Nâng cấp `static/classic/screens/summon.js`: mở khóa đủ 3 banner trên `UICall` (vẫn giữ phần thưởng hướng dẫn cố định `12516` khi chưa có tướng gốc), hiển thị đếm ngược miễn phí, bộ đếm pity 5★ & 5★ hiếm, rương điểm `1000`, hộp xác nhận khi tốn KC, và kết quả x1/x10 trên `UIObtain` gốc (`CallCard`, `HeroRewardHead`, sao, hệ, hiệu ứng lật thẻ, nút "Thêm N lần").
+- **Kiểm tra:** `mvn -B test` đạt **175/175** (0 fail, 0 error); kiểm tra cú pháp & import/export 30 file JS classic (0 lỗi). Đã cập nhật `docs/CLASSIC_ROADMAP.md` (GĐ 2 đạt ~80%).
+- **Bước tiếp theo theo lộ trình:** **GĐ 2.5 — Chuyển Triệu Hồi Hệ / Chuyển đổi / Tiệm hệ (`UIHighCall`)** sang `OriginalHeroInstance` theo `TAB_ProphetCrystal` / `TAB_ProphetExchange` / `TAB_ActivityHeroExchange`.
+
+## 2026-12-16 — Hoàn tất GĐ 1.6 (Guild CSB), GĐ 1.7 (Bạn bè + Xếp hạng BE/FE) & nâng cấp GĐ 1.8
+
+Branch: `v2-classic` · Agent: Gemini
+
+- **Backend Bảng Xếp Hạng chung (GĐ 1.7):** thêm `RankDtos.java`, `RankService.java`, `RankApiController.java` (`GET /api/ranks`, `GET /api/ranks/{type}` cho 5 bảng `POWER`, `CAMPAIGN`, `TOWER`, `ARENA`, `GUILD`) và `RankApiIntegrationTest.java`. Bổ sung `@ExceptionHandler(ResponseStatusException.class)` trong `ApiExceptionHandler.java` để lỗi `404`/`409` trả đúng mã trạng thái thay vì rơi vào `500`.
+- **Xuất tài nguyên cục bộ (`hvbv-pack/`):** xuất thêm 12 layout CSB (`UIFriend`, `UIFriendFind`, `UIRank`, `UIRankShow`, `UIGuildHall`, `UIGuildMain`, `UIGuildCreate`, `UIGuildBuild`, `UIGuildBoss`, `UIGuildSkill`, `UITips`, `UITipsSelect`) và 5 icon nút tròn cạnh phải gốc (`common_237..241.png`).
+- **Frontend Classic:**
+  - Thêm `static/classic/screens/friends.js` (`UIFriend` 4 tab + `UIFriendFind` tìm/gợi ý/kết bạn) và `static/classic/screens/rank.js` (`UIRank` + `UIRankShow`).
+  - Nâng cấp `static/classic/screens/guild.js` (GĐ 1.6): gỡ hoàn toàn `.cg-overlay` tạm, dùng toàn bộ CSB gốc (`UIGuildCreate`, `UIGuildHall`, `UIGuildMain`, `UIGuildBuild`, `UIGuildBoss`, `UIGuildSkill`, `UIShopCentre`).
+  - Nâng cấp `core/confirm.js` (thêm `openClassicInputModal`), thay `window.prompt` Giftcode & thêm `openShopCentre` trong `screens/misc.js`, nối nút `Button_mall` + 5 nút cạnh phải dùng icon gốc `common_237..241.png` trong `main.js`.
+- **Kiểm tra:** `mvn -B test` đạt **170/170** (0 fail, 0 error); kiểm tra cú pháp & import/export cho 30 file JS classic (0 lỗi); 16/16 layout JSON được tham chiếu đều tồn tại. Cập nhật tiến độ & báo cáo kết quả vào `docs/CLASSIC_ROADMAP.md`.
+- **Bước tiếp theo theo lộ trình:** **GĐ 2.4 — Triệu hồi gốc (`UICall` + `UIObtain`)** theo weighted `DropID`, pity (`TAB_WildCatchLv`) và điểm thưởng (`TAB_WildCatchLucky`).
+
+## 2026-12-16 — Chốt file lộ trình thống nhất & báo cáo hoàn thành (`docs/CLASSIC_ROADMAP.md`)
+
+Branch: `v2-classic` · Agent: Gemini
+
+- Tổng hợp toàn bộ kế hoạch, tiến độ và audit rải rác (`CLASSIC_REMAKE_PLAN.md`, `CLASSIC_PROGRESS.md`, `ORIGINAL_HERO_MIGRATION.md`, `ORIGINAL_HERO_BE_MIGRATION.md`, `ORIGINAL_SKILL_SCRIPT_AUDIT.md`) vào một file duy nhất: `docs/CLASSIC_ROADMAP.md`.
+- Chia rõ 7 giai đoạn (GĐ 0 → GĐ 6) với trạng thái hiện tại, checklist từng đầu việc, điểm rủi ro kỹ thuật (ranh giới client/server APK cho công thức chỉ số & 44 toán tử `$`) và bảng **Báo cáo kết quả hoàn thành** để cập nhật sau mỗi mốc.
+- Chưa chỉnh sửa code Java/JS; chờ người dùng xác nhận hạng mục tiếp theo cần triển khai (gợi ý: GĐ 2.4 Triệu hồi gốc, GĐ 3.5–3.8 Kho đồ/Trang bị/Thức tỉnh, hoặc GĐ 4.5–4.6 Chỉ số & Kỹ năng chiến đấu).
+
 ## 2026-12-16 — Source-backed combat profile layer for all 97 heroes
 
 Branch: `v2-classic`

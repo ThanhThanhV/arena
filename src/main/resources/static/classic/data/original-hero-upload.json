@@ -1,0 +1,1290 @@
+{
+  "source": "TAB_HeroSoul + TAB_HeroSoulReward + TAB_Drop(58001..58017) + TAB_GlobleValue(10468..10472)",
+  "openLevel": 110,
+  "minStar": 5,
+  "baseSlots": 10,
+  "souls": [
+    {
+      "id": 1,
+      "heroId": 11512,
+      "score": 50,
+      "sendBack": [
+        [
+          10021,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "Chỉ cần có ngươi, ta không gì là không thể"
+    },
+    {
+      "id": 2,
+      "heroId": 11514,
+      "score": 50,
+      "sendBack": [
+        [
+          10021,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "Ta chỉ hứng thú anh hùng như thế"
+    },
+    {
+      "id": 3,
+      "heroId": 14511,
+      "score": 50,
+      "sendBack": [
+        [
+          10021,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "Ngươi sẽ không sao cả, ta sẽ bảo vệ ngươi"
+    },
+    {
+      "id": 4,
+      "heroId": 21512,
+      "score": 50,
+      "sendBack": [
+        [
+          10022,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "Ta phải bảo vệ đồng đội của ta, cho dù đánh cược cả linh hồn!"
+    },
+    {
+      "id": 5,
+      "heroId": 22515,
+      "score": 50,
+      "sendBack": [
+        [
+          10022,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "Lần này phải làm chiến binh hoàn thành sứ mệnh của chính mình"
+    },
+    {
+      "id": 6,
+      "heroId": 22516,
+      "score": 50,
+      "sendBack": [
+        [
+          10022,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "Vạn vật thế gian đều sẽ ngưng kết trước mặt ta!"
+    },
+    {
+      "id": 7,
+      "heroId": 23509,
+      "score": 50,
+      "sendBack": [
+        [
+          10022,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "Tiêu diệt ngươi ta không cần một giây!"
+    },
+    {
+      "id": 8,
+      "heroId": 31510,
+      "score": 50,
+      "sendBack": [
+        [
+          10023,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "Sự mạnh mẽ của ta nằm ở tất cả gánh nặng ta gánh vác"
+    },
+    {
+      "id": 9,
+      "heroId": 31514,
+      "score": 50,
+      "sendBack": [
+        [
+          10023,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "Không muốn thua game này và thế giới này"
+    },
+    {
+      "id": 10,
+      "heroId": 31517,
+      "score": 50,
+      "sendBack": [
+        [
+          10023,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "Tuy chỉ là game, nhưng không thể đùa được"
+    },
+    {
+      "id": 11,
+      "heroId": 34509,
+      "score": 50,
+      "sendBack": [
+        [
+          10023,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "Thứ từ thế hệ đầu truyền lại mới là sức mạnh của ta"
+    },
+    {
+      "id": 12,
+      "heroId": 41512,
+      "score": 100,
+      "sendBack": [
+        [
+          10024,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "Ta vốn dĩ hấp dẫn hơn nữa mới đúng"
+    },
+    {
+      "id": 13,
+      "heroId": 41514,
+      "score": 100,
+      "sendBack": [
+        [
+          10024,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "Hắn vì ta mà đặt tên, lật đổ sự tồn tại của ta"
+    },
+    {
+      "id": 14,
+      "heroId": 41518,
+      "score": 150,
+      "sendBack": [
+        [
+          10024,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "Ta muốn trở thành nam nhân của Vua Hải Tặc"
+    },
+    {
+      "id": 15,
+      "heroId": 42502,
+      "score": 100,
+      "sendBack": [
+        [
+          10024,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "Vua đến thừa nhận, Vua đến cho phép, Vua đến gánh vác cả một thế giới"
+    },
+    {
+      "id": 16,
+      "heroId": 42509,
+      "score": 70,
+      "sendBack": [
+        [
+          10024,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "Các đạo sĩ sẽ không quên ta chứ?"
+    },
+    {
+      "id": 17,
+      "heroId": 42510,
+      "score": 70,
+      "sendBack": [
+        [
+          10024,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "Cho dù là ta, cũng có thể trở thành sức mạnh của ngươi!"
+    },
+    {
+      "id": 18,
+      "heroId": 42515,
+      "score": 150,
+      "sendBack": [
+        [
+          10024,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "All Hail Britannia! All Hail Lelouch!"
+    },
+    {
+      "id": 19,
+      "heroId": 43503,
+      "score": 70,
+      "sendBack": [
+        [
+          10024,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "Lý tưởng vô nghĩa, trước sau gì cũng vỡ tan trước hiện thực"
+    },
+    {
+      "id": 20,
+      "heroId": 43513,
+      "score": 100,
+      "sendBack": [
+        [
+          10024,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "Ngươi… làm người thật đáng tiếc"
+    },
+    {
+      "id": 21,
+      "heroId": 43517,
+      "score": 150,
+      "sendBack": [
+        [
+          10024,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "Ngươi ngốc sao?"
+    },
+    {
+      "id": 22,
+      "heroId": 44506,
+      "score": 90,
+      "sendBack": [
+        [
+          10024,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "Nói nguyện vọng của ngươi ra xem"
+    },
+    {
+      "id": 23,
+      "heroId": 44508,
+      "score": 90,
+      "sendBack": [
+        [
+          10024,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "Ta có thể dùng Ma Pháp thực hiện bất cứ nguyện vọng nào của ngươi"
+    },
+    {
+      "id": 24,
+      "heroId": 44516,
+      "score": 150,
+      "sendBack": [
+        [
+          10024,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "Năm lần đều muốn… thích cùng một người!"
+    },
+    {
+      "id": 25,
+      "heroId": 51502,
+      "score": 90,
+      "sendBack": [
+        [
+          10025,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "Vận mệnh thế giới đặt cược vào nắm đấm của ta!"
+    },
+    {
+      "id": 26,
+      "heroId": 51507,
+      "score": 70,
+      "sendBack": [
+        [
+          10025,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "Có thể bỏ mạng trong tay ta, ngươi nên cảm thấy vinh quang"
+    },
+    {
+      "id": 27,
+      "heroId": 51508,
+      "score": 70,
+      "sendBack": [
+        [
+          10025,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "Biết từ bỏ cũng rất quan trọng"
+    },
+    {
+      "id": 28,
+      "heroId": 51509,
+      "score": 90,
+      "sendBack": [
+        [
+          10025,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "Cá cược tất cả sự tôn nghiêm của ta!"
+    },
+    {
+      "id": 29,
+      "heroId": 51515,
+      "score": 100,
+      "sendBack": [
+        [
+          10025,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "Đêm trăng khiến máu huyết ta sôi sùng sục!"
+    },
+    {
+      "id": 30,
+      "heroId": 51519,
+      "score": 150,
+      "sendBack": [
+        [
+          10025,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "Siêu cấp cực hạn"
+    },
+    {
+      "id": 31,
+      "heroId": 52501,
+      "score": 70,
+      "sendBack": [
+        [
+          10025,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "Lần này, ta phải bảo vệ bằng được!"
+    },
+    {
+      "id": 32,
+      "heroId": 52511,
+      "score": 100,
+      "sendBack": [
+        [
+          10025,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "Chinh phục thế giới chắc sẽ rất thú vị"
+    },
+    {
+      "id": 33,
+      "heroId": 52513,
+      "score": 100,
+      "sendBack": [
+        [
+          10025,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "Hủy diệt tất cả, tạo một không gian siêu vũ trụ mới"
+    },
+    {
+      "id": 34,
+      "heroId": 52517,
+      "score": 150,
+      "sendBack": [
+        [
+          10025,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "Không sao, ta là mạnh nhất!"
+    },
+    {
+      "id": 35,
+      "heroId": 53505,
+      "score": 70,
+      "sendBack": [
+        [
+          10025,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "Các chiến binh, tiến lên nào!"
+    },
+    {
+      "id": 36,
+      "heroId": 53516,
+      "score": 100,
+      "sendBack": [
+        [
+          10025,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "Trước khi diệt hắn ta tuyệt đối sẽ không mất mạng"
+    },
+    {
+      "id": 37,
+      "heroId": 54506,
+      "score": 70,
+      "sendBack": [
+        [
+          10025,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "Kỳ tích là sự tồn tại cho dù trả bằng sinh mạng cũng không thể đổi lại được"
+    },
+    {
+      "id": 38,
+      "heroId": 54514,
+      "score": 100,
+      "sendBack": [
+        [
+          10025,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "Hãy dùng ta"
+    },
+    {
+      "id": 39,
+      "heroId": 54518,
+      "score": 150,
+      "sendBack": [
+        [
+          10025,
+          1
+        ]
+      ],
+      "rebornCost": [
+        [
+          8002,
+          30
+        ]
+      ],
+      "dialogue": "AVAVAGO - Thunders"
+    }
+  ],
+  "tiers": [
+    {
+      "id": 1,
+      "minScore": 1,
+      "maxScore": 100,
+      "dropId": 58001,
+      "picId": 1,
+      "firstDrop": [],
+      "dailyDrops": [
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 8001,
+          "min": 250000,
+          "max": 250000,
+          "weight": 10000
+        },
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 8005,
+          "min": 250000,
+          "max": 250000,
+          "weight": 10000
+        },
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 1600056,
+          "min": 1,
+          "max": 1,
+          "weight": 5000
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "minScore": 101,
+      "maxScore": 300,
+      "dropId": 58002,
+      "picId": 1,
+      "firstDrop": [],
+      "dailyDrops": [
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 8001,
+          "min": 500000,
+          "max": 500000,
+          "weight": 10000
+        },
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 8005,
+          "min": 500000,
+          "max": 500000,
+          "weight": 10000
+        },
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 1600056,
+          "min": 1,
+          "max": 1,
+          "weight": 10000
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "minScore": 301,
+      "maxScore": 600,
+      "dropId": 58003,
+      "picId": 1,
+      "firstDrop": [],
+      "dailyDrops": [
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 8001,
+          "min": 1000000,
+          "max": 1000000,
+          "weight": 10000
+        },
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 8005,
+          "min": 1000000,
+          "max": 1000000,
+          "weight": 10000
+        },
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 1600056,
+          "min": 2,
+          "max": 2,
+          "weight": 10000
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "minScore": 601,
+      "maxScore": 900,
+      "dropId": 58004,
+      "picId": 1,
+      "firstDrop": [],
+      "dailyDrops": [
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 8001,
+          "min": 1500000,
+          "max": 1500000,
+          "weight": 10000
+        },
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 8005,
+          "min": 1500000,
+          "max": 1500000,
+          "weight": 10000
+        },
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 1600056,
+          "min": 3,
+          "max": 3,
+          "weight": 10000
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "minScore": 901,
+      "maxScore": 1200,
+      "dropId": 58005,
+      "picId": 1,
+      "firstDrop": [],
+      "dailyDrops": [
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 8001,
+          "min": 2000000,
+          "max": 2000000,
+          "weight": 10000
+        },
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 8005,
+          "min": 2000000,
+          "max": 2000000,
+          "weight": 10000
+        },
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 1600056,
+          "min": 4,
+          "max": 4,
+          "weight": 10000
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "minScore": 1201,
+      "maxScore": 1500,
+      "dropId": 58006,
+      "picId": 2,
+      "firstDrop": [],
+      "dailyDrops": [
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 8001,
+          "min": 2500000,
+          "max": 2500000,
+          "weight": 10000
+        },
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 8005,
+          "min": 2500000,
+          "max": 2500000,
+          "weight": 10000
+        },
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 1600056,
+          "min": 5,
+          "max": 5,
+          "weight": 10000
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "minScore": 1501,
+      "maxScore": 1800,
+      "dropId": 58007,
+      "picId": 2,
+      "firstDrop": [],
+      "dailyDrops": [
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 8001,
+          "min": 3000000,
+          "max": 3000000,
+          "weight": 10000
+        },
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 8005,
+          "min": 3000000,
+          "max": 3000000,
+          "weight": 10000
+        },
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 1600056,
+          "min": 6,
+          "max": 6,
+          "weight": 10000
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "minScore": 1801,
+      "maxScore": 2100,
+      "dropId": 58008,
+      "picId": 2,
+      "firstDrop": [],
+      "dailyDrops": [
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 8001,
+          "min": 3500000,
+          "max": 3500000,
+          "weight": 10000
+        },
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 8005,
+          "min": 3500000,
+          "max": 3500000,
+          "weight": 10000
+        },
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 1600056,
+          "min": 7,
+          "max": 7,
+          "weight": 10000
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "minScore": 2101,
+      "maxScore": 2400,
+      "dropId": 58009,
+      "picId": 2,
+      "firstDrop": [],
+      "dailyDrops": [
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 8001,
+          "min": 4000000,
+          "max": 4000000,
+          "weight": 10000
+        },
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 8005,
+          "min": 4000000,
+          "max": 4000000,
+          "weight": 10000
+        },
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 1600056,
+          "min": 8,
+          "max": 8,
+          "weight": 10000
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "minScore": 2401,
+      "maxScore": 2700,
+      "dropId": 58010,
+      "picId": 3,
+      "firstDrop": [],
+      "dailyDrops": [
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 8001,
+          "min": 4500000,
+          "max": 4500000,
+          "weight": 10000
+        },
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 8005,
+          "min": 4500000,
+          "max": 4500000,
+          "weight": 10000
+        },
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 1600056,
+          "min": 9,
+          "max": 9,
+          "weight": 10000
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "minScore": 2701,
+      "maxScore": 3000,
+      "dropId": 58011,
+      "picId": 3,
+      "firstDrop": [],
+      "dailyDrops": [
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 8001,
+          "min": 5000000,
+          "max": 5000000,
+          "weight": 10000
+        },
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 8005,
+          "min": 5000000,
+          "max": 5000000,
+          "weight": 10000
+        },
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 1600056,
+          "min": 10,
+          "max": 10,
+          "weight": 10000
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "minScore": 3001,
+      "maxScore": 3300,
+      "dropId": 58012,
+      "picId": 3,
+      "firstDrop": [],
+      "dailyDrops": [
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 8001,
+          "min": 5500000,
+          "max": 5500000,
+          "weight": 10000
+        },
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 8005,
+          "min": 5500000,
+          "max": 5500000,
+          "weight": 10000
+        },
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 1600056,
+          "min": 11,
+          "max": 11,
+          "weight": 10000
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "minScore": 3301,
+      "maxScore": 3600,
+      "dropId": 58013,
+      "picId": 3,
+      "firstDrop": [],
+      "dailyDrops": [
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 8001,
+          "min": 6000000,
+          "max": 6000000,
+          "weight": 10000
+        },
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 8005,
+          "min": 6000000,
+          "max": 6000000,
+          "weight": 10000
+        },
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 1600056,
+          "min": 12,
+          "max": 12,
+          "weight": 10000
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "minScore": 3601,
+      "maxScore": 3900,
+      "dropId": 58014,
+      "picId": 4,
+      "firstDrop": [],
+      "dailyDrops": [
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 8001,
+          "min": 6500000,
+          "max": 6500000,
+          "weight": 10000
+        },
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 8005,
+          "min": 6500000,
+          "max": 6500000,
+          "weight": 10000
+        },
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 1600056,
+          "min": 13,
+          "max": 13,
+          "weight": 10000
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "minScore": 3901,
+      "maxScore": 4200,
+      "dropId": 58015,
+      "picId": 4,
+      "firstDrop": [],
+      "dailyDrops": [
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 8001,
+          "min": 7000000,
+          "max": 7000000,
+          "weight": 10000
+        },
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 8005,
+          "min": 7000000,
+          "max": 7000000,
+          "weight": 10000
+        },
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 1600056,
+          "min": 14,
+          "max": 14,
+          "weight": 10000
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "minScore": 4201,
+      "maxScore": 4500,
+      "dropId": 58016,
+      "picId": 4,
+      "firstDrop": [],
+      "dailyDrops": [
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 8001,
+          "min": 7500000,
+          "max": 7500000,
+          "weight": 10000
+        },
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 8005,
+          "min": 7500000,
+          "max": 7500000,
+          "weight": 10000
+        },
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 1600056,
+          "min": 15,
+          "max": 15,
+          "weight": 10000
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "minScore": 4501,
+      "maxScore": 99999,
+      "dropId": 58017,
+      "picId": 4,
+      "firstDrop": [],
+      "dailyDrops": [
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 8001,
+          "min": 8000000,
+          "max": 8000000,
+          "weight": 10000
+        },
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 8005,
+          "min": 8000000,
+          "max": 8000000,
+          "weight": 10000
+        },
+        {
+          "groupId": 1,
+          "dropType": 2,
+          "itemId": 1600056,
+          "min": 16,
+          "max": 16,
+          "weight": 10000
+        }
+      ]
+    }
+  ]
+}

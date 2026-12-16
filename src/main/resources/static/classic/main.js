@@ -7,17 +7,23 @@ import './engine/icon-pack.js';
 import { fmtCompact, refreshState, showToast, state } from './core/state.js';
 import { openHvbvSkillShop, renderHvbvBag } from './screens/bag.js';
 import { openHvbvRuneCompose } from './screens/sigil.js';
+import { openForge } from './screens/forge.js';
 import { closeHook, openHook } from './screens/hook.js';
 import { closeHeroBag, openHeroBag } from './screens/heroes.js';
 import { openSummon } from './screens/summon.js';
-import { openMail, openShop, openTasks, openWelfare } from './screens/misc.js';
+import { openGoldBuy, openMail, openShop, openShopCentre, openTasks, openWelfare } from './screens/misc.js';
 import { openArena } from './screens/arena.js';
+import { openFriends } from './screens/friends.js';
+import { openRank } from './screens/rank.js';
 import { closeTower, openTower } from './screens/tower.js';
 import { closeMagic, openMagic } from './screens/magic.js';
 import { closeAdventure, openAdventure } from './screens/adventure.js';
 import { closeTreasure, openTreasure } from './screens/treasure.js';
 import { closeFactionSummon, openFactionSummon } from './screens/faction-summon.js';
 import { closeGuild, openGuild } from './screens/guild.js';
+import { openResonance } from './screens/resonance.js';
+import { openBackOff, openResearchChoice } from './screens/research.js';
+import { openHeroUpload } from './screens/hero-upload.js';
 
 const msgEl = document.getElementById('clMsg');
 const bagModal = document.getElementById('inventoryModal');
@@ -25,6 +31,18 @@ let functions = [];
 let cityUi = null;
 let hudUi = null;
 let titleUi = null;
+let sideBtnsWrap = null;
+let sideBtnsVisible = true;
+
+function setCityMode(onCity) {
+    if (sideBtnsWrap) {
+        sideBtnsWrap.style.display = (onCity && sideBtnsVisible) ? '' : 'none';
+    }
+    if (onCity && titleUi?.root) {
+        titleUi.root.scrollLeft = 0;
+        titleUi.root.scrollTop = 0;
+    }
+}
 
 function setMsg(text) {
     msgEl.textContent = text || '';
@@ -54,6 +72,7 @@ const bagHooks = {
 };
 
 async function openBag() {
+    setCityMode(false);
     bagModal.style.display = 'block';
     closeHook();
     closeHeroBag();
@@ -68,6 +87,7 @@ async function openBag() {
 
 // ------------------------------------------------------------------ Ra Trận (UIHook): treo máy + khiêu chiến ải
 async function openBattle() {
+    setCityMode(false);
     bagModal.style.display = 'none';
     closeHeroBag();
     closeTower();
@@ -84,6 +104,7 @@ async function openBattle() {
 
 // ------------------------------------------------------------------ Anh Hùng (UIMyHeroBag → UIMyHero)
 async function openHeroes() {
+    setCityMode(false);
     bagModal.style.display = 'none';
     closeHook();
     closeTower();
@@ -100,33 +121,38 @@ async function openHeroes() {
 
 async function openTowerScreen() {
     bagModal.style.display = 'none';
-    closeHook(); closeHeroBag(); closeMagic(); closeAdventure(); closeTreasure(); closeFactionSummon();
+    closeHook(); closeHeroBag(); closeMagic(); closeAdventure(); closeTreasure(); closeFactionSummon(); closeGuild();
+    setCityMode(true);
     try { await refreshState(); await openTower(); }
     catch (e) { showToast('Không mở được Tháp Vô Tận: ' + e.message, true); }
 }
 
 async function openAdventureScreen() {
     bagModal.style.display = 'none';
-    closeHook(); closeHeroBag(); closeTower(); closeMagic(); closeTreasure(); closeFactionSummon();
+    closeHook(); closeHeroBag(); closeTower(); closeMagic(); closeTreasure(); closeFactionSummon(); closeGuild();
+    setCityMode(true);
     try { await refreshState(); await openAdventure(); }
     catch (e) { showToast('Không mở được Mạo Hiểm: ' + e.message, true); }
 }
 async function openTreasureScreen() {
     bagModal.style.display = 'none';
-    closeHook(); closeHeroBag(); closeTower(); closeMagic(); closeAdventure(); closeFactionSummon();
+    closeHook(); closeHeroBag(); closeTower(); closeMagic(); closeAdventure(); closeFactionSummon(); closeGuild();
+    setCityMode(true);
     try { await refreshState(); await openTreasure(); }
     catch (e) { showToast('Không mở được Tầm Bảo: ' + e.message, true); }
 }
 
 async function openFactionSummonScreen() {
     bagModal.style.display = 'none';
-    closeHook(); closeHeroBag(); closeTower(); closeMagic(); closeAdventure(); closeTreasure();
+    closeHook(); closeHeroBag(); closeTower(); closeMagic(); closeAdventure(); closeTreasure(); closeGuild();
+    setCityMode(true);
     try { await openFactionSummon(); }
     catch (e) { showToast('Không mở được Triệu Hồi Hệ: ' + e.message, true); }
 }
 async function openMagicScreen() {
     bagModal.style.display = 'none';
-    closeHook(); closeHeroBag(); closeTower(); closeAdventure(); closeTreasure(); closeFactionSummon();
+    closeHook(); closeHeroBag(); closeTower(); closeAdventure(); closeTreasure(); closeFactionSummon(); closeGuild();
+    setCityMode(true);
     try { await refreshState(); await openMagic(); }
     catch (e) { showToast('Không mở được Thần Khí: ' + e.message, true); }
 }
@@ -138,12 +164,14 @@ function closeOverlays() {
     closeMagic();
     closeAdventure();
     closeTreasure(); closeFactionSummon(); closeGuild();
+    setCityMode(true);
     setActive('Button_btn_func6');
 }
 
 async function openGuildScreen() {
     bagModal.style.display = 'none';
     closeHook(); closeHeroBag(); closeTower(); closeMagic(); closeAdventure(); closeTreasure(); closeFactionSummon(); closeGuild();
+    setCityMode(true);
     try { await refreshState(); await openGuild(); }
     catch (e) { showToast('Không mở được Bang Hội: ' + e.message, true); }
 }
@@ -156,9 +184,14 @@ const ACTIONS = {
     Button_btn_func9: () => openBattle(),                          // Ra Trận
     Button_call: () => openSummon(),                               // Triệu Hồi
     Button_shop: () => openShop(),                                 // Tiệm
+    Button_mall: () => openShopCentre(),                           // Cửa Hàng (UIShopCentre)
     Button_arena: () => openArena(),                               // Đấu trường
     Button_task: () => openTasks(),                                // Nhiệm vụ
-    Button_equip: () => openHvbvRuneCompose(),                      // Đúc (tạm: Hợp Thành Ấn Ký)
+    Button_equip: () => openForge(),                               // Đúc Trang Bị + Ấn Ký (UIEquip gốc)
+    Button_resonance: () => openResonance(),                       // Tháp Cộng Hưởng (UIResonance gốc)
+    Button_research: () => openResearchChoice(),                   // Nghiên Cứu (UIResearchChoice / UIResearch gốc)
+    Button_back: () => openBackOff(),                              // Xuyên Không (UIBackOff gốc)
+    Button_treasure: () => openHeroUpload(),                       // Điện Anh Linh (UIHeroUpload gốc)
 };
 
 function setActive(btnName) {
@@ -190,7 +223,7 @@ function labelAndWire(ui) {
         });
         ui.click(btn, () => {
             if (locked) { showToast(`${f.name}: mở ở cấp ${f.openLv}.`, true); return; }
-            const act = ACTIONS[f.btn] || (f.ui === 'UITower' ? openTowerScreen : f.ui === 'UIMagic' ? openMagicScreen : f.ui === 'UIAdventure' ? openAdventureScreen : f.ui === 'UILucky' ? openTreasureScreen : f.ui === 'UIHighCall' ? openFactionSummonScreen : (f.ui === 'UIGuildHall' || f.ui === 'UIGuildHome') ? openGuildScreen : null);
+            const act = ACTIONS[f.btn] || (f.ui === 'UITower' ? openTowerScreen : f.ui === 'UIMagic' ? openMagicScreen : f.ui === 'UIAdventure' ? openAdventureScreen : f.ui === 'UILucky' ? openTreasureScreen : f.ui === 'UIHighCall' ? openFactionSummonScreen : f.ui === 'UIResonance' ? openResonance : f.ui === 'UIResearchChoice' ? openResearchChoice : f.ui === 'UIBackOff' ? openBackOff : f.ui === 'UIHeroUpload' ? openHeroUpload : (f.ui === 'UIGuildHall' || f.ui === 'UIGuildHome') ? openGuildScreen : f.ui === 'UIFriend' ? openFriends : f.ui === 'UIRank' ? openRank : f.ui === 'UIShopCentre' ? openShopCentre : null);
             if (f.ui !== 'UIGuildHall' && f.ui !== 'UIGuildHome') closeGuild();
             if (act) { act(); setActive(f.btn); }
             else showToast(`${f.name} (${f.ui}) chưa được tái hiện.`);
@@ -198,24 +231,36 @@ function labelAndWire(ui) {
     });
 }
 
-/** Nút tròn cạnh phải dưới thanh tiêu đề (kiểu nút chức năng phụ của UIMainHome gốc). */
-function addSideButton(label, y, fn) {
+/** Nút tròn cạnh phải dưới thanh tiêu đề (chỉ hiện ở Thành Chính để không đè UIBag/UIMyHeroBag). */
+function addSideButton(label, iconFile, y, fn) {
     if (!titleUi) return;
+    if (!sideBtnsWrap) {
+        sideBtnsWrap = document.createElement('div');
+        sideBtnsWrap.className = 'hvu';
+        sideBtnsWrap.style.cssText = 'left:0;bottom:0;width:720px;height:1280px;pointer-events:none';
+        titleUi.root.appendChild(sideBtnsWrap);
+    }
     const b = document.createElement('div');
     b.className = 'hvu hvu-btn';
-    b.style.cssText = `left:632px;bottom:${y}px;width:76px;height:76px;background:url('${uiTex('icon_uimain_circle_bg.png')}') center/100% 100% no-repeat;`;
+    b.style.cssText = `left:634px;bottom:${y}px;width:72px;height:72px;background:url('${uiTex('icon_uimain_circle_bg.png')}') center/100% 100% no-repeat;`;
+    const ic = document.createElement('div');
+    ic.className = 'hvu';
+    if (iconFile) {
+        ic.style.cssText = `left:4px;bottom:6px;width:64px;height:64px;background:url('${uiTex(iconFile)}') center/contain no-repeat;pointer-events:none`;
+    } else {
+        ic.className = 'hvu hvu-text';
+        ic.style.cssText = 'left:0;bottom:10px;width:72px;height:52px;justify-content:center;font:900 28px HVBV-UTM,sans-serif;color:#ffe873;text-shadow:0 0 4px #000';
+        ic.textContent = '★';
+    }
     const t = document.createElement('div');
     t.className = 'hvu hvu-text';
-    t.style.cssText = 'left:-12px;bottom:-18px;width:100px;height:26px;justify-content:center;font-size:19px;color:#fff;'
-        + 'text-shadow:-1px 0 #3a1d00,1px 0 #3a1d00,0 -1px #3a1d00,0 1px #3a1d00';
+    t.style.cssText = 'left:-10px;bottom:-10px;width:92px;height:24px;justify-content:center;font-size:16px;color:#fff;'
+        + 'background:rgba(16,12,26,.82);border:1px solid rgba(255,214,120,.45);border-radius:10px;'
+        + 'text-shadow:-1px 0 #2a1200,1px 0 #2a1200,0 -1px #2a1200,0 1px #2a1200';
     t.textContent = label;
-    const ic = document.createElement('div');
-    ic.className = 'hvu hvu-text';
-    ic.style.cssText = 'left:0;bottom:8px;width:76px;height:60px;justify-content:center;font:900 30px system-ui;color:#ffe873;text-shadow:0 0 4px #000';
-    ic.textContent = { 'Thư': '✉', 'Phúc lợi': '🎁' }[label] || '✔';
     b.append(ic, t);
     b.onclick = (ev) => { ev.stopPropagation(); fn(); };
-    titleUi.root.appendChild(b);
+    sideBtnsWrap.appendChild(b);
 }
 
 // ------------------------------------------------------------------ thông tin người chơi (UIMainHomeTitle)
@@ -228,8 +273,8 @@ function renderTitle() {
     set('Text_coins_num', fmtCompact(p.gold));
     set('Text_diamond_num', fmtCompact(p.gems));
     set('Text_vip_num', `V${p.vipLevel || 0}`);
-    const power = (state.data.heroes || []).reduce((s, h) => s + (h.stats?.combatPower || 0), 0);
-    set('Text_power_num', fmtCompact(p.combatPower || power));
+    const power = Number(state.data.totalTeamPower || 0) || (state.data.heroes || []).reduce((s, h) => s + (h.stats?.combatPower || 0), 0);
+    set('Text_power_num', fmtCompact(power || p.combatPower || 0));
 }
 
 (async () => {
@@ -254,11 +299,90 @@ function renderTitle() {
     titleUi = await mountHvbvScreen('UIMainHomeTitle', document.getElementById('clTitle'));
     labelAndWire(cityUi);
     labelAndWire(hudUi);
-    // nhiệm vụ chính ở Thành Chính (Button_task) + nút cạnh phải: Nhiệm vụ / Thư (TAB_OpenShow loại 1)
+    // Dọn chữ Hoa / nút ngoài khung trên Thành Chính (UICity) & chỉnh nút Cửa Hàng (Button_mall) vào vùng bấm được
+    if (cityUi) {
+        cityUi.root.querySelectorAll('[data-n="Text_openlv"]').forEach(t => {
+            if (/%s|级开启/.test(t.textContent || '')) t.classList.add('hvu-hide');
+        });
+        cityUi.root.querySelectorAll('[data-n="Button_treasure"]').forEach(b => {
+            if (parseFloat(b.style.left || '0') > 2500) b.classList.add('hvu-hide');
+        });
+        const mallBtn = cityUi.el('Button_mall');
+        if (mallBtn) {
+            mallBtn.style.left = `${(parseFloat(mallBtn.style.left || '0') || 0) + 190}px`;
+            cityUi.click(mallBtn, () => openShopCentre());
+        }
+        // Bật kéo ngang bản đồ Thành Chính (giống bản gốc 2726px) để chạm được Tầm Bảo, Nghiên Cứu, Điện Anh Linh...
+        const cityHost = document.getElementById('clCity');
+        const parallaxLayers = [1, 2, 3, 4, 5, 6].map(i => cityUi.el(`Panel_layer_${i}`)).filter(Boolean);
+        let panX = 0;
+        const applyPan = (x) => {
+            panX = Math.max(-520, Math.min(480, x));
+            parallaxLayers.forEach((l, idx) => {
+                const factor = 0.72 + idx * 0.055;
+                l.style.translate = `${Math.round(panX * factor)}px 0`;
+            });
+        };
+        if (cityHost && parallaxLayers.length) {
+            let dragStartX = null;
+            let startPan = 0;
+            let moved = false;
+            cityHost.style.touchAction = 'pan-y';
+            cityHost.addEventListener('pointerdown', (ev) => {
+                dragStartX = ev.clientX;
+                startPan = panX;
+                moved = false;
+            });
+            window.addEventListener('pointermove', (ev) => {
+                if (dragStartX == null) return;
+                const dx = (ev.clientX - dragStartX) * 1.4;
+                if (Math.abs(dx) > 6) moved = true;
+                if (moved) applyPan(startPan + dx);
+            });
+            window.addEventListener('pointerup', () => { dragStartX = null; });
+            cityHost.addEventListener('wheel', (ev) => {
+                if (Math.abs(ev.deltaX) + Math.abs(ev.deltaY) > 0) {
+                    applyPan(panX - (ev.deltaX || ev.deltaY) * 0.6);
+                }
+            }, { passive: true });
+        }
+        const keepBtn = cityUi.el('Button_keep');
+        if (keepBtn) {
+            cityUi.click(keepBtn, () => {
+                sideBtnsVisible = !sideBtnsVisible;
+                setCityMode(true);
+                const img = keepBtn.querySelector('[data-n="Image_keep"]');
+                if (img) img.style.transform = sideBtnsVisible ? '' : 'scaleX(-1)';
+            });
+        }
+    }
+    // Chỉnh vị trí V0 (không chạm viền avatar) & gắn nút Mua Vàng (UIGold) vào thanh Vàng trên cùng
+    if (titleUi) {
+        const vipNum = titleUi.el('Text_vip_num');
+        if (vipNum) vipNum.style.left = '14px';
+        ['Button_coins_add', 'Button_gold_add', 'Image_coins_bg'].forEach(n => {
+            const el = titleUi.el(n);
+            if (el) titleUi.click(el, () => openGoldBuy());
+        });
+    }
+    if (hudUi) {
+        const fightBtn = hudUi.el('Button_btn_func9');
+        if (fightBtn) {
+            fightBtn.querySelectorAll('[data-n*="red"],[data-n*="point"],[data-n*="icon"]').forEach(n => {
+                if (n !== fightBtn) n.classList.add('hvu-hide');
+            });
+        }
+    }
+    // nhiệm vụ chính ở Thành Chính (Button_task) + nút cạnh phải dùng icon gốc (TAB_OpenShow loại 1)
     if (cityUi && cityUi.el('Button_task')) cityUi.click('Button_task', () => openTasks());
-    addSideButton('Nhiệm vụ', 1040, () => openTasks());
-    addSideButton('Thư', 940, () => openMail());
-    addSideButton('Phúc lợi', 840, () => openWelfare());
+    addSideButton('Nhiệm vụ', 'common_241.png', 1044, () => openTasks());
+    addSideButton('Thư', 'common_238.png', 948, () => openMail());
+    addSideButton('Bạn bè', 'common_239.png', 852, () => openFriends());
+    addSideButton('Xếp hạng', 'common_237.png', 756, () => openRank());
+    addSideButton('Phúc lợi', null, 660, () => openWelfare());
+    addSideButton('Cửa Hàng', 'common_195.png', 564, () => openShopCentre());
+    addSideButton('Tầm Bảo', 'common_55.png', 468, () => openTreasureScreen());
+    setCityMode(true);
     renderTitle();
     setActive('Button_btn_func6');
     document.addEventListener('classic:state', renderTitle);

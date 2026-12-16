@@ -2,9 +2,11 @@ package com.academy.arena.service;
 
 import com.academy.arena.domain.catalog.GameCatalog;
 import com.academy.arena.domain.catalog.HeroTemplate;
+import com.academy.arena.domain.catalog.OriginalHeroCatalog;
 import com.academy.arena.domain.entity.HeroInstance;
 import com.academy.arena.domain.entity.HeroShardStash;
 import com.academy.arena.domain.entity.InventoryItem;
+import com.academy.arena.domain.entity.OriginalHeroInstance;
 import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.domain.enums.EquipmentGrade;
 import com.academy.arena.domain.enums.EquipmentSetType;
@@ -22,7 +24,9 @@ import com.academy.arena.dto.SigilDto;
 import com.academy.arena.repository.HeroInstanceRepository;
 import com.academy.arena.repository.HeroShardStashRepository;
 import com.academy.arena.repository.InventoryItemRepository;
+import com.academy.arena.repository.OriginalHeroInstanceRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
+import com.fasterxml.jackson.databind.JsonNode;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -47,6 +51,8 @@ public class InventoryService {
     private final SigilService sigilService;
     private final RelicService relicService;
     private final GameCatalog catalog;
+    private final OriginalHeroCatalog originalHeroCatalog;
+    private final OriginalHeroInstanceRepository originalHeroRepo;
 
     public InventoryService(PlayerBootstrapService bootstrapService,
                             PlayerProfileRepository playerRepo,
@@ -56,7 +62,9 @@ public class InventoryService {
                             EquipmentService equipmentService,
                             @Lazy SigilService sigilService,
                             @Lazy RelicService relicService,
-                            GameCatalog catalog) {
+                            GameCatalog catalog,
+                            OriginalHeroCatalog originalHeroCatalog,
+                            OriginalHeroInstanceRepository originalHeroRepo) {
         this.bootstrapService = bootstrapService;
         this.playerRepo = playerRepo;
         this.inventoryRepo = inventoryRepo;
@@ -66,6 +74,8 @@ public class InventoryService {
         this.sigilService = sigilService;
         this.relicService = relicService;
         this.catalog = catalog;
+        this.originalHeroCatalog = originalHeroCatalog;
+        this.originalHeroRepo = originalHeroRepo;
     }
 
     @Transactional
@@ -263,6 +273,39 @@ public class InventoryService {
                     shardStashRepo.save(stash);
                     msg = "⭐ Đã nhận +50 Mảnh tướng 5★ [" + template.name() + "] vào Túi Mảnh (đủ 50 mảnh để ghép triệu hồi)!";
                 }
+            }
+            case ORIGINAL_HERO_SELECTOR_BOX -> {
+                if (choiceCode == null || choiceCode.isBlank()) {
+                    throw new IllegalArgumentException("Vui lòng chọn 1 Anh Hùng gốc muốn nhận.");
+                }
+                long originalHeroId;
+                try {
+                    originalHeroId = Long.parseLong(choiceCode.trim());
+                } catch (NumberFormatException ex) {
+                    throw new IllegalArgumentException("Mã Anh Hùng gốc không hợp lệ: " + choiceCode);
+                }
+                JsonNode heroNode = originalHeroCatalog.getHero(originalHeroId);
+                if (!heroNode.path("playable").asBoolean(false)) {
+                    throw new IllegalArgumentException("Không thể chọn NPC hoặc placeholder từ Hòm Anh Hùng Tự Chọn.");
+                }
+                long ownedCount = originalHeroRepo.countByPlayerId(profile.getId());
+                if (ownedCount >= OriginalHeroSummonService.MAX_HERO_SLOTS) {
+                    throw new IllegalStateException("Kho Anh Hùng gốc đã đầy (" + ownedCount + "/"
+                            + OriginalHeroSummonService.MAX_HERO_SLOTS + "). Hãy điều trả bớt trước khi mở hòm.");
+                }
+                int stars = Math.max(1, heroNode.path("initialStar").asInt(5));
+                OriginalHeroInstance inst = new OriginalHeroInstance();
+                inst.setPlayerId(profile.getId());
+                inst.setOriginalHeroId(originalHeroId);
+                inst.setLevel(1);
+                inst.setBreakthrough(0);
+                inst.setStars(stars);
+                inst.setShards(0);
+                originalHeroRepo.save(inst);
+
+                String origName = heroNode.path("originalName").asText("");
+                targetHeroName = !origName.isBlank() ? origName : heroNode.path("name").asText("Hero #" + originalHeroId);
+                msg = "🎁 Đã nhận Anh Hùng [" + targetHeroName + " " + stars + "★] vào Kho Anh Hùng!";
             }
             default -> throw new IllegalArgumentException("Vật phẩm không hỗ trợ mở.");
         }

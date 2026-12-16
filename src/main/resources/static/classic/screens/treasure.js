@@ -1,66 +1,218 @@
-// Classic — Tầm Bảo (UILucky), dùng vòng quay và phần thưởng từ TreasureHuntService.
+// Classic — Tầm Bảo (UILucky CSB gốc): vòng quay 8 ô thường / cao cấp, điểm may mắn & rương mốc từ TreasureHuntService.
+import { itemCell, mountItem, openHvbvScreen, uiTex } from '../engine/csb-ui.js';
+import { emojiIconKey, packIcon } from '../engine/icon-pack.js';
 import { GameApi } from '../core/api.js';
-import { escapeHtml, fmtCompact, showToast } from '../core/state.js';
+import { openComicConfirmModal } from '../core/confirm.js';
+import { escapeHtml, fmtCompact, refreshState, showToast, withActionLock } from '../core/state.js';
 
-let layer=null, data=null, mode='normal', busy=false, lastHits=[], timer=null, opened=false;
-const CSS=[
-'.cz-panel{position:absolute;inset:0;z-index:25;overflow:auto;background:radial-gradient(ellipse at 50% 0,#49324d 0,#19182b 48%,#090b16 100%);color:#f8edcf;font-family:system-ui,sans-serif;padding:19px 14px 32px;box-sizing:border-box}',
-'.cz-panel *{box-sizing:border-box}.cz-top{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #98794e;padding:3px 2px 14px}.cz-kicker{font-size:10px;letter-spacing:3px;color:#e3c27b;font-weight:900}.cz-title{font-size:27px;font-weight:950}.cz-close{width:40px;height:40px;border:1px solid #aa8c5d;border-radius:11px;background:#30243a;color:#fff;font-size:24px;cursor:pointer}',
-'.cz-res{display:flex;gap:7px;margin:13px 0}.cz-res span{flex:1;background:#101627;border:1px solid #796346;border-radius:9px;padding:9px 5px;text-align:center;font-size:11px;color:#d7c6a3}.cz-res b{display:block;color:#fff0c8;font-size:15px;margin-top:3px}',
-'.cz-tabs{display:flex;gap:8px;margin:14px 0}.cz-tab{flex:1;padding:11px 5px;border:1px solid #816b4b;border-radius:10px;background:#191b2d;color:#d8c9a9;font-weight:900}.cz-tab.active{background:linear-gradient(#e6c675,#99622f);color:#26190d;border-color:#ffe19a}',
-'.cz-wheel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:12px;border:1px solid #9b8054;border-radius:15px;background:linear-gradient(145deg,#332743,#101727);box-shadow:0 10px 24px #0007}',
-'.cz-slot{min-height:86px;border:1px solid #7e6b53;border-radius:10px;background:linear-gradient(#323047,#171c2d);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px 3px;position:relative}.cz-slot.hit{border:2px solid #ffe37d;box-shadow:0 0 16px #ffcf5d;background:linear-gradient(#71552f,#31253b)}.cz-slot .ic{font-size:23px}.cz-slot .nm{font-size:10px;line-height:1.3;color:#f3e5c9;margin-top:5px}.cz-slot .idx{position:absolute;top:3px;left:5px;font-size:9px;color:#b9a47e}',
-'.cz-luck{margin:15px 0;border:1px solid #826b4c;border-radius:13px;background:#101627;padding:13px}.cz-luck-head{display:flex;justify-content:space-between;font-size:12px;color:#e7d4ac;font-weight:800}.cz-bar{height:13px;border-radius:8px;background:#070b15;border:1px solid #766044;overflow:hidden;margin:9px 0}.cz-bar i{display:block;height:100%;background:linear-gradient(90deg,#a65bde,#f2c45e);width:0}.cz-ms{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.cz-ms button{padding:7px 2px;border:1px solid #80694a;border-radius:8px;background:#24243a;color:#e4d4b5;font-size:10px}.cz-ms button.ready{background:linear-gradient(#e5c16b,#98602e);color:#25190d}.cz-ms button:disabled{opacity:.5}',
-'.cz-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px}.cz-action{padding:13px 6px;border:1px solid #ffe19a;border-radius:11px;background:linear-gradient(#e7c46d,#9e642e);color:#26180b;font-weight:950;font-size:13px}.cz-action.alt{border-color:#927b59;background:linear-gradient(#49405a,#28263c);color:#f1dfbd}.cz-action:disabled,.cz-ms button:disabled{opacity:.42;filter:grayscale(1)}',
-'.cz-history{margin-top:14px;border:1px solid #6d5a43;border-radius:12px;background:#101627;padding:12px}.cz-history h3{font-size:13px;margin:0 0 8px;color:#f0d69b}.cz-history p{font-size:11px;color:#c6bba6;margin:6px 0;border-bottom:1px solid #ffffff12;padding-bottom:5px}.cz-hint{font-size:11px;color:#c8bda8;line-height:1.55;margin:12px 3px}.cz-panel button{cursor:pointer}.cz-panel button:focus-visible{outline:2px solid #fff1b8;outline-offset:2px}'
-].join('');
-function css(){if(document.getElementById('cz-css'))return;const s=document.createElement('style');s.id='cz-css';s.textContent=CSS;document.head.appendChild(s);}
-const fmt=n=>Number(n||0).toLocaleString('vi-VN');
-function slots(){return mode==='premium'?(data?.premiumWheel||[]):(data?.normalWheel||[]);}
-function render(){
- if(!layer||!data)return;
- const tickets=mode==='premium'?data.premiumTickets:data.normalTickets;
- const currency=mode==='premium'?data.gems:data.gold;
- const unit=mode==='premium'?data.premiumGemCost:data.normalGoldCost;
- const cost1=Math.max(0,1-tickets)*unit, cost10=Math.max(0,10-tickets)*unit;
- const can1=tickets>=1||currency>=cost1, can10=tickets>=10||currency>=cost10;
- const wheel=slots().map((s,i)=>'<div class="cz-slot '+(lastHits.includes(i)?'hit':'')+'"><span class="idx">'+(i+1)+'</span><span class="ic">'+escapeHtml(s.icon)+'</span><span class="nm">'+escapeHtml(s.label)+'</span></div>').join('');
- const ms=(data.milestones||[]).map(m=>'<button class="'+(m.claimable?'ready':'')+'" data-act="claim" data-index="'+m.index+'" '+(busy||!m.claimable?'disabled':'')+'><b>'+m.luckRequired+'</b><br>'+(m.claimed?'Đã nhận':m.claimable?'Nhận':'May mắn')+'</button>').join('');
- const history=(data.history||[]).map(h=>'<p>'+escapeHtml(h)+'</p>').join('');
- layer.innerHTML='<header class="cz-top"><div><div class="cz-kicker">KHO BÁU HỌC VIỆN</div><div class="cz-title">Tầm Bảo</div></div><button class="cz-close" data-act="close">×</button></header>'
- +'<div class="cz-res"><span>Vé thường<b>'+fmt(data.normalTickets)+'</b></span><span>Vé cao cấp<b>'+fmt(data.premiumTickets)+'</b></span><span>Kim cương<b>'+fmtCompact(data.gems)+'</b></span><span>Vàng<b>'+fmtCompact(data.gold)+'</b></span></div>'
- +'<nav class="cz-tabs"><button class="cz-tab '+(mode==='normal'?'active':'')+'" data-act="mode" data-mode="normal">Vòng Thường</button><button class="cz-tab '+(mode==='premium'?'active':'')+'" data-act="mode" data-mode="premium">Vòng Cao Cấp</button></nav>'
- +'<section class="cz-wheel">'+wheel+'</section>'
- +'<section class="cz-luck"><div class="cz-luck-head"><span>ĐIỂM MAY MẮN</span><span>'+fmt(data.luck)+' / '+fmt(data.luckMax)+'</span></div><div class="cz-bar"><i style="width:'+Math.min(100,data.luck/Math.max(1,data.luckMax)*100)+'%"></i></div><div class="cz-ms">'+ms+'</div></section>'
- +'<div class="cz-controls"><button class="cz-action" data-act="spin" data-count="1" '+(busy||!can1?'disabled':'')+'>Tầm Bảo ×1<br><small>'+ (tickets>=1?'Dùng 1 vé':fmt(cost1)+' '+(mode==='premium'?'KC':'Vàng'))+'</small></button>'
- +'<button class="cz-action" data-act="spin" data-count="10" '+(busy||!can10?'disabled':'')+'>Tầm Bảo ×10<br><small>'+(tickets>=10?'Dùng 10 vé':fmt(cost10)+' '+(mode==='premium'?'KC':'Vàng'))+'</small></button></div>'
- +'<button class="cz-action alt" style="width:100%;margin-top:9px" data-act="refresh" '+(busy?'disabled':'')+'>'+(data.freeRefreshAvailable?'Làm mới vòng quay miễn phí':'Làm mới vòng quay • '+fmt(data.paidRefreshGems)+' KC')+'</button>'
- +'<p class="cz-hint">Mỗi lượt Tầm Bảo tăng điểm May Mắn. Đạt mốc sẽ mở rương thưởng. Vòng quay làm mới miễn phí theo thời gian hoặc dùng Kim Cương.</p>'
- +'<section class="cz-history"><h3>LỊCH SỬ TẦM BẢO</h3>'+(history||'<p>Chưa có lượt Tầm Bảo.</p>')+'</section>';
+let activeUi = null;
+let data = null;
+let mode = 'normal';
+let busy = false;
+let lastHits = [];
+let timer = null;
+
+const fmt = (n) => Number(n || 0).toLocaleString('vi-VN');
+const hms = (sec) => {
+    const s = Math.max(0, Math.floor(sec));
+    return [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60].map(v => String(v).padStart(2, '0')).join(':');
+};
+
+function renderLucky() {
+    if (!activeUi || !data) return;
+    const ui = activeUi;
+    const isPrem = mode === 'premium';
+    const slots = isPrem ? (data.premiumWheel || []) : (data.normalWheel || []);
+    const tickets = isPrem ? data.premiumTickets : data.normalTickets;
+    const currency = isPrem ? data.gems : data.gold;
+    const unit = isPrem ? data.premiumGemCost : data.normalGoldCost;
+    const cost1 = Math.max(0, 1 - tickets) * unit;
+    const cost10 = Math.max(0, 10 - tickets) * unit;
+    const can1 = tickets >= 1 || currency >= cost1;
+    const can10 = tickets >= 10 || currency >= cost10;
+
+    // 2 tab Thường / Cao Cấp
+    const ordBtn = ui.el('Button_ordinary');
+    const hiBtn = ui.el('Button_high');
+    if (ordBtn) ordBtn.style.filter = !isPrem ? 'brightness(1.2) drop-shadow(0 0 8px #ffd36b)' : 'brightness(.75)';
+    if (hiBtn) hiBtn.style.filter = isPrem ? 'brightness(1.2) drop-shadow(0 0 8px #ffd36b)' : 'brightness(.75)';
+
+    // Thanh điểm may mắn & mốc rương
+    ui.text('Text_totalpoints', `${data.luck}/${data.luckMax}`);
+    ui.bar('LoadingBar_Activity', Math.min(100, (Number(data.luck || 0) / Math.max(1, Number(data.luckMax || 100))) * 100));
+
+    const pray = ui.el('Panel_pray');
+    if (pray) {
+        pray.querySelectorAll('.cl-lucky-ms').forEach(x => x.remove());
+        const milestones = data.milestones || [];
+        const maxL = Math.max(1, Number(data.luckMax || 100));
+        milestones.forEach((m) => {
+            const leftPx = Math.round((Number(m.luckRequired || 0) / maxL) * 480) + 12;
+            const b = document.createElement('div');
+            b.className = 'hvu hvu-btn cl-lucky-ms';
+            b.style.cssText = `left:${leftPx}px;bottom:2px;width:62px;height:62px;`
+                + `background:url('${uiTex('icon_box_box_1.png')}') center/contain no-repeat;`
+                + `${m.claimed ? 'filter:grayscale(1) brightness(.6)' : m.claimable ? 'filter:drop-shadow(0 0 10px #ffe36b)' : ''}`;
+            b.title = `Mốc ${m.luckRequired} điểm May Mắn${m.claimed ? ' (đã nhận)' : m.claimable ? ' — chạm để nhận!' : ''}`;
+            const num = document.createElement('div');
+            num.className = 'hvu hvu-text';
+            num.style.cssText = 'left:0;bottom:-22px;width:62px;height:22px;justify-content:center;font-size:17px;color:#ffe9a6;text-shadow:0 1px 3px #000';
+            num.textContent = String(m.luckRequired);
+            b.appendChild(num);
+            b.onclick = (ev) => {
+                ev.stopPropagation();
+                if (!m.claimable) { showToast(b.title); return; }
+                mutate(() => GameApi.claimTreasureMilestone(m.index), 'Đã nhận rương May Mắn!');
+            };
+            pray.appendChild(b);
+        });
+    }
+
+    // 8 ô vật phẩm quanh vòng quay gốc (Panel_item)
+    const wheelSlots = ui.all('Panel_item');
+    wheelSlots.slice(0, 8).forEach((holder, i) => {
+        const s = slots[i];
+        holder.innerHTML = '';
+        if (!s) return;
+        const key = emojiIconKey(s.icon);
+        const iconHtml = (key && packIcon(key, 96))
+            || `<div style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:48px">${escapeHtml(s.icon || '🎁')}</div>`;
+        const cell = itemCell({ iconHtml, quality: i === 0 || i === 4 ? 5 : 4 });
+        if (lastHits.includes(i)) {
+            cell.style.outline = '4px solid #ffe36b';
+            cell.style.boxShadow = '0 0 22px #ffcf5d';
+        }
+        cell.title = s.label || '';
+        mountItem(holder, cell);
+
+        const lbl = document.createElement('div');
+        lbl.className = 'hvu hvu-text';
+        lbl.style.cssText = 'left:-6px;bottom:-16px;width:128px;height:22px;justify-content:center;font-size:14px;color:#fff;'
+            + 'background:rgba(14,10,24,.78);border-radius:6px;overflow:hidden;text-overflow:ellipsis';
+        lbl.textContent = s.label || '';
+        holder.appendChild(lbl);
+    });
+
+    // Thanh tài nguyên nhanh giữa vòng quay
+    let resBar = ui.root.querySelector('.cl-lucky-res');
+    if (!resBar) {
+        resBar = document.createElement('div');
+        resBar.className = 'hvu hvu-text cl-lucky-res';
+        resBar.style.cssText = 'left:120px;bottom:922px;width:480px;height:34px;justify-content:center;border-radius:14px;'
+            + 'background:rgba(14,10,28,.8);border:1px solid #d4af5a;font-size:18px;color:#ffe9a6';
+        ui.root.appendChild(resBar);
+    }
+    resBar.textContent = `Vé thường: ${fmt(data.normalTickets)} • Vé cao cấp: ${fmt(data.premiumTickets)} • KC: ${fmtCompact(data.gems)}`;
+
+    // Nút quay ×1, ×10, Làm mới
+    ui.text('Text_one', 'Tầm Bảo ×1');
+    ui.text('Text_one_num', tickets >= 1 ? '1 Vé' : `${fmtCompact(cost1)} ${isPrem ? 'KC' : 'Vàng'}`);
+    ui.text('Text_ten', 'Tầm Bảo ×10');
+    ui.text('Text_ten_num', tickets >= 10 ? '10 Vé' : `${fmtCompact(cost10)} ${isPrem ? 'KC' : 'Vàng'}`);
+    ui.enable('Button_one', !busy && can1);
+    ui.enable('Button_ten', !busy && can10);
+
+    ui.text('Text_beFresh', data.freeRefreshAvailable ? 'Làm mới miễn phí' : 'Làm mới');
+    ui.text('Text_cost', data.freeRefreshAvailable ? '' : `${fmt(data.paidRefreshGems)}`);
+    ui.show('Image_cost', !data.freeRefreshAvailable);
+    ui.show('Panel_free_times', !data.freeRefreshAvailable);
+    ui.text('Text_next', 'Miễn phí sau:');
+    ui.text('Text_next_time', hms(data.secondsToFreeRefresh || 0));
 }
-async function load(){data=await GameApi.getTreasure();render();}
-async function spin(count){
- if(busy)return;busy=true;render();
- try{const r=await GameApi.spinTreasure(mode==='premium',count);data=r.state;lastHits=r.hitIndexes||[];render();showToast((r.rewards||[]).join(' • '));}
- catch(e){showToast(e.message||'Tầm Bảo thất bại',true);}
- finally{busy=false;render();}
+
+async function load() {
+    try {
+        data = await GameApi.getTreasure();
+        renderLucky();
+    } catch (e) {
+        showToast(e.message || 'Không tải được Tầm Bảo', true);
+    }
 }
-async function mutate(fn,success){
- if(busy)return;busy=true;render();
- try{data=await fn();lastHits=[];showToast(success); }
- catch(e){showToast(e.message||'Thao tác thất bại',true);}
- finally{busy=false;render();}
+
+async function spin(count) {
+    if (busy) return;
+    busy = true;
+    renderLucky();
+    try {
+        await withActionLock(async () => {
+            const r = await GameApi.spinTreasure(mode === 'premium', count);
+            data = r.state;
+            lastHits = r.hitIndexes || [];
+            await refreshState();
+            showToast((r.rewards || []).join(' • ') || 'Tầm Bảo thành công!');
+        });
+    } catch (e) {
+        showToast(e.message || 'Tầm Bảo thất bại', true);
+    } finally {
+        busy = false;
+        renderLucky();
+    }
 }
-export async function openTreasure(){
- css();
- if(!layer){layer=document.createElement('section');layer.id='classicTreasure';layer.className='cz-panel';document.getElementById('classicRoot').appendChild(layer);
- layer.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
- if(a==='close')closeTreasure();else if(a==='mode'){mode=b.dataset.mode;lastHits=[];render();}
- else if(a==='spin')spin(Number(b.dataset.count));else if(a==='refresh')mutate(()=>GameApi.refreshTreasure(),'Đã làm mới hai vòng quay.');
- else if(a==='claim')mutate(()=>GameApi.claimTreasureMilestone(Number(b.dataset.index)),'Đã nhận rương May Mắn.');
- });}
- layer.style.display='';lastHits=[];await load();
- if(timer)clearInterval(timer);
- timer=setInterval(()=>{if(!layer||layer.style.display==='none'||!data)return;if(!data.freeRefreshAvailable&&data.secondsToFreeRefresh>0){data.secondsToFreeRefresh=Math.max(0,data.secondsToFreeRefresh-1);if(data.secondsToFreeRefresh===0)data.freeRefreshAvailable=true;render();}},1000);
+
+async function mutate(fn, success) {
+    if (busy) return;
+    busy = true;
+    renderLucky();
+    try {
+        await withActionLock(async () => {
+            data = await fn();
+            lastHits = [];
+            await refreshState();
+            showToast(success);
+        });
+    } catch (e) {
+        showToast(e.message || 'Thao tác thất bại', true);
+    } finally {
+        busy = false;
+        renderLucky();
+    }
 }
-export function closeTreasure(){if(layer)layer.style.display='none';if(timer){clearInterval(timer);timer=null;}}
+
+export async function openTreasure() {
+    closeTreasure();
+    const ui = await openHvbvScreen('UILucky', { touchClose: false });
+    activeUi = ui;
+    lastHits = [];
+
+    ['Panel_effect_box', 'Button_shop', 'Image_get_tips', 'Text_records', 'ListView_get_tips', 'Panel_item_show'].forEach(n => ui.all(n).forEach(e => ui.hide(e)));
+    ui.text('Text_ordinary', 'Vòng Thường');
+    ui.text('Text_advanced', 'Vòng Cao Cấp');
+    ui.text('Text_look_more', 'Lịch sử');
+    const oneT = ui.el('Text_one'); if (oneT) oneT.style.bottom = '42px';
+    const oneN = ui.el('Text_one_num'); if (oneN) oneN.style.bottom = '12px';
+    const tenT = ui.el('Text_ten'); if (tenT) tenT.style.bottom = '42px';
+    const tenN = ui.el('Text_ten_num'); if (tenN) tenN.style.bottom = '12px';
+
+    ui.click('Button_ordinary', () => { mode = 'normal'; lastHits = []; renderLucky(); });
+    ui.click('Button_high', () => { mode = 'premium'; lastHits = []; renderLucky(); });
+    ui.click('Button_one', () => spin(1));
+    ui.click('Button_ten', () => spin(10));
+    ui.click('Button_refresh', () => mutate(() => GameApi.refreshTreasure(), 'Đã làm mới vòng quay Tầm Bảo!'));
+    ui.click('Button_look_more', () => {
+        const hist = (data?.history || []).slice(0, 12);
+        openComicConfirmModal({
+            ribbonPrefix: 'Lịch sử', ribbonAccent: 'Tầm Bảo',
+            title: 'Các lượt quay gần đây',
+            desc: hist.length ? hist.join(' • ') : 'Chưa có lượt Tầm Bảo nào.',
+            confirmLabel: 'Đóng', cancelLabel: 'Đóng',
+        });
+    });
+    ui.click('Button_tips', () => showToast('Mỗi lượt Tầm Bảo tăng điểm May Mắn để mở rương thưởng ở thanh trên.'));
+    ui.click('Button_close', () => closeTreasure());
+
+    await load();
+    timer = setInterval(() => {
+        if (!activeUi || !data) return;
+        if (!data.freeRefreshAvailable && data.secondsToFreeRefresh > 0) {
+            data.secondsToFreeRefresh = Math.max(0, data.secondsToFreeRefresh - 1);
+            if (data.secondsToFreeRefresh === 0) data.freeRefreshAvailable = true;
+            renderLucky();
+        }
+    }, 1000);
+    return ui;
+}
+
+export function closeTreasure() {
+    if (timer) { clearInterval(timer); timer = null; }
+    if (activeUi) { activeUi.close(); activeUi = null; }
+}

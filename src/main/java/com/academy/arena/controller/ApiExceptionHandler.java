@@ -13,6 +13,7 @@ import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @RestControllerAdvice(basePackages = "com.academy.arena.controller")
@@ -51,6 +52,14 @@ public class ApiExceptionHandler {
     public ResponseEntity<ApiErrorDto> handleDataIntegrity(DataIntegrityViolationException ex) {
         log.warn("Data integrity violation", ex);
         return jsonError(HttpStatus.CONFLICT, "Yêu cầu không hợp lệ hoặc dữ liệu bị trùng lặp, vui lòng kiểm tra lại.");
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<ApiErrorDto> handleResponseStatus(ResponseStatusException ex) {
+        String msg = ex.getReason() != null ? ex.getReason() : "Yêu cầu không hợp lệ.";
+        return ResponseEntity.status(ex.getStatusCode())
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(new ApiErrorDto(msg, ex.getStatusCode().value()));
     }
 
     @ExceptionHandler(NoResourceFoundException.class)

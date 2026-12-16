@@ -8,7 +8,8 @@ public enum InventoryItemCode {
     RED_EQUIP_SET_BOX("Túi Bộ Trang Bị Đỏ Tự Chọn", "🎁", "Tự chọn 1 bộ Trang Bị phẩm Đỏ và nhận trọn bộ 4 món (Vũ Khí, Giáp, Giày, Phụ Kiện).", false, "EQUIP_SET"),
     RED_SIGIL_BOX("Túi Ấn Ký Đỏ Tự Chọn", "🔮", "Tự chọn 1 Ấn Ký phẩm Đỏ theo loại thuộc tính (kèm 2 kỹ năng ngẫu nhiên bậc II–III).", false, "SIGIL_TYPE"),
     RED_RELIC_SET_BOX("Túi Bộ Bảo Khí Đỏ Tự Chọn", "👑", "Tự chọn 1 bộ Bảo Khí phẩm Đỏ (Truyền Thuyết) và nhận trọn bộ 4 món (Vương Miện, Chén Thánh, Ma Điển, Bảo Liễn).", false, "RELIC_SET"),
-    HERO_5STAR_SHARD_BOX("Túi Hero 5★ Tự Chọn", "⭐", "Tự chọn 1 tướng 5★ (SSR) bất kỳ để nhận ngay 50 Mảnh tướng đó.", false, "HERO_5STAR_TEMPLATE");
+    HERO_5STAR_SHARD_BOX("Túi Hero 5★ Tự Chọn", "⭐", "Tự chọn 1 tướng 5★ (SSR) bất kỳ để nhận ngay 50 Mảnh tướng đó.", false, "HERO_5STAR_TEMPLATE"),
+    ORIGINAL_HERO_SELECTOR_BOX("Hòm Anh Hùng Tự Chọn", "🎁", "Tự chọn 1 trong 95 Anh Hùng gốc bất kỳ (gồm cả Thần Minh, Ác Ma, Hỗn Loạn) để nhận ngay vào Kho Anh Hùng.", false, "ORIGINAL_HERO");
 
     private final String displayName;
     private final String icon;

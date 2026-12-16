@@ -1,0 +1,45 @@
+package com.academy.arena.controller;
+
+import com.academy.arena.dto.OriginalHeroFactionSummonDtos.OriginalFactionSummonResultDto;
+import com.academy.arena.dto.OriginalHeroFactionSummonDtos.OriginalFactionSummonStateDto;
+import com.academy.arena.service.OriginalHeroFactionSummonService;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+/** API Triệu Hồi Hệ / Chuyển đổi / Tiệm hệ canonical (97 tướng gốc). */
+@RestController
+@RequestMapping("/api/original-heroes/faction-summon")
+public class OriginalHeroFactionSummonApiController {
+
+    private final OriginalHeroFactionSummonService service;
+
+    public OriginalHeroFactionSummonApiController(OriginalHeroFactionSummonService service) {
+        this.service = service;
+    }
+
+    @GetMapping
+    public OriginalFactionSummonStateDto state() {
+        return service.getState();
+    }
+
+    @PostMapping("/pull")
+    public OriginalFactionSummonResultDto pull(
+            @RequestParam(defaultValue = "1") int crystalId,
+            @RequestParam(defaultValue = "1") int count) {
+        return service.summon(crystalId, count);
+    }
+
+    @PostMapping("/transmute/{instanceId}")
+    public OriginalFactionSummonResultDto transmute(@PathVariable long instanceId) {
+        return service.transmute(instanceId);
+    }
+
+    @PostMapping("/shop/{originalHeroId}")
+    public OriginalFactionSummonResultDto buyShop(@PathVariable long originalHeroId) {
+        return service.buyShopHero(originalHeroId);
+    }
+}

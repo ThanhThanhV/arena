@@ -1,0 +1,186 @@
+// Classic — Bảng Xếp Hạng (UIRank + UIRankShow). Dựng trên CSB gốc, nối /api/ranks.
+import { openHvbvScreen } from '../engine/csb-ui.js';
+import { GameApi } from '../core/api.js';
+import { fmtCompact, showToast } from '../core/state.js';
+
+const RANK_COLORS = { 1: '#ffd447', 2: '#d9e7f5', 3: '#f2a467' };
+
+function setElText(root, name, value) {
+    const el = root.querySelector(`[data-n="${name}"]`);
+    if (el) el.textContent = value;
+    return el;
+}
+
+function showEl(root, name, visible) {
+    const el = root.querySelector(`[data-n="${name}"]`);
+    if (el) el.classList.toggle('hvu-hide', !visible);
+    return el;
+}
+
+function renderAvatarBadge(headEl, name, level) {
+    if (!headEl) return;
+    headEl.innerHTML = '';
+    const badge = document.createElement('div');
+    badge.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;'
+        + 'font:900 30px HVBV-UTM,sans-serif;color:#fff6d6;text-shadow:0 2px 5px #000;'
+        + 'background:radial-gradient(circle at 35% 30%,rgba(125,86,194,.92),rgba(24,34,66,.96));border-radius:10px';
+    badge.textContent = String(name || '?').trim().charAt(0).toUpperCase() || '?';
+    headEl.appendChild(badge);
+    if (level > 0) {
+        const lv = document.createElement('div');
+        lv.style.cssText = 'position:absolute;right:2px;bottom:1px;padding:0 4px;border-radius:4px;'
+            + 'background:rgba(0,0,0,.7);color:#ffe48a;font:700 15px HVBV-UTM,sans-serif';
+        lv.textContent = `Lv.${level}`;
+        headEl.appendChild(lv);
+    }
+}
+
+export async function openRankDetail(type, fallbackTitle = 'Bảng Xếp Hạng') {
+    const ui = await openHvbvScreen('UIRankShow', { touchClose: true });
+    ui.hide('Panel_rank');
+    const tpl = ui.el('Panel_rank');
+    const list = ui.el('ListView_1');
+    if (list) list.style.gap = '6px';
+
+    try {
+        const detail = await GameApi.getRankBoard(type);
+        const myRankText = detail.myRank > 0 ? `Hạng của bạn: #${detail.myRank} (${detail.myScoreLabel})` : `Bạn: ${detail.myScoreLabel}`;
+        ui.text('Text_des', `${detail.title || fallbackTitle} • ${myRankText}`);
+
+        if (list && tpl) {
+            list.innerHTML = '';
+            const entries = detail.entries || [];
+            if (!entries.length) {
+                const empty = document.createElement('div');
+                empty.className = 'hvu hvu-text';
+                empty.style.cssText = 'position:relative;width:100%;height:80px;justify-content:center;align-items:center;font-size:22px;color:#7a4414';
+                empty.textContent = 'Chưa có dữ liệu xếp hạng.';
+                list.appendChild(empty);
+                return ui;
+            }
+            entries.forEach(entry => {
+                const row = tpl.cloneNode(true);
+                row.classList.remove('hvu-hide');
+                if (entry.mine) {
+                    row.style.background = 'rgba(255, 215, 92, 0.24)';
+                    row.style.borderRadius = '10px';
+                }
+                showEl(row, 'Image_rank', false);
+                const rankTxt = setElText(row, 'Text_rank_all', `#${entry.rank}`);
+                if (rankTxt) {
+                    rankTxt.classList.remove('hvu-hide');
+                    rankTxt.style.color = RANK_COLORS[entry.rank] || '#5a2d0c';
+                    rankTxt.style.fontWeight = '900';
+                    rankTxt.style.fontSize = entry.rank <= 3 ? '28px' : '22px';
+                }
+                renderAvatarBadge(row.querySelector('[data-n="Image_head"]'), entry.name, entry.level);
+                setElText(row, 'Text_player_name', entry.mine ? `${entry.name} (Bạn)` : entry.name);
+                const sub = setElText(row, 'Text_times', `${entry.scoreLabel}${entry.subtitle ? ' • ' + entry.subtitle : ''}`);
+                if (sub) {
+                    sub.style.fontSize = '18px';
+                    sub.style.color = '#6e3a10';
+                }
+                list.appendChild(row);
+            });
+        }
+    } catch (e) {
+        ui.text('Text_des', fallbackTitle);
+        showToast(e.message || 'Không tải được bảng xếp hạng', true);
+    }
+    return ui;
+}
+
+export async function openRank() {
+    const ui = await openHvbvScreen('UIRank', { touchClose: false });
+    ui.all('Button_back').forEach(b => ui.click(b, () => ui.close()));
+    ui.click('Panel_touch', () => ui.close());
+    ui.hide('Panel_Tran');
+    ui.hide('ListView_rank_0');
+
+    const btnServer = ui.el('Button_rank');
+    const btnCross = ui.el('Button_all_rank');
+    if (btnServer) {
+        const lbl = btnServer.querySelector('[data-n="Text_btn"]');
+        if (lbl) { lbl.textContent = 'Bảng Máy Chủ'; lbl.style.color = '#ffe873'; lbl.style.textShadow = '0 1px 3px #000'; }
+        btnServer.style.filter = 'brightness(1.16) drop-shadow(0 0 6px #ffd36b)';
+    }
+    if (btnCross) {
+        const lbl = btnCross.querySelector('[data-n="Text_btn"]');
+        if (lbl) { lbl.textContent = 'Liên Server'; lbl.style.color = '#f2e2b0'; }
+        btnCross.style.filter = 'grayscale(.8) brightness(.75)';
+        ui.click(btnCross, () => showToast('Bảng xếp hạng Liên Server sẽ mở ở giai đoạn liên server.'));
+    }
+
+    const tpl = ui.el('Panel_Tran');
+    const list = ui.el('ListView_rank');
+    if (list) {
+        list.style.gap = '10px';
+        list.style.flexDirection = 'column';
+        list.style.flexWrap = 'nowrap';
+    }
+
+    try {
+        const overview = await GameApi.getRanks();
+        const boards = overview?.boards || [];
+        if (list && tpl) {
+            list.innerHTML = '';
+            if (!boards.length) {
+                const empty = document.createElement('div');
+                empty.className = 'hvu hvu-text';
+                empty.style.cssText = 'position:relative;width:100%;height:100px;justify-content:center;align-items:center;font-size:22px;color:#7a4414;text-shadow:none';
+                empty.textContent = 'Chưa có dữ liệu xếp hạng.';
+                list.appendChild(empty);
+            }
+            boards.forEach(board => {
+                const card = tpl.cloneNode(true);
+                card.classList.remove('hvu-hide');
+                card.classList.add('hvu-clickable');
+                card.style.left = '';
+                card.style.bottom = '';
+                card.style.cursor = 'pointer';
+                card.style.pointerEvents = 'auto';
+
+                const top1 = board.top1;
+                showEl(card, 'Panel_fight', board.type === 'POWER');
+                showEl(card, 'Panel_fight_total', board.type === 'GUILD');
+                showEl(card, 'Panel_arena', board.type === 'ARENA');
+                showEl(card, 'Text_level', board.type === 'CAMPAIGN');
+                showEl(card, 'Text_layers', board.type === 'TOWER');
+                showEl(card, 'Image_guild', board.type === 'GUILD');
+                showEl(card, 'Button_box', false);
+
+                renderAvatarBadge(card.querySelector('[data-n="Image_head"]'), top1?.name || board.title, top1?.level || 0);
+                setElText(card, 'Text_player_name', `${board.title} — #1 ${top1 ? top1.name : 'Chưa có'}`);
+
+                if (board.type === 'POWER') {
+                    setElText(card, 'Text_fight', top1 ? fmtCompact(top1.score) : '0');
+                } else if (board.type === 'GUILD') {
+                    setElText(card, 'Text_fight_total', top1 ? top1.scoreLabel : 'Chưa có Bang');
+                } else if (board.type === 'ARENA') {
+                    setElText(card, 'Text_arena_num', top1 ? top1.scoreLabel : '0 điểm');
+                } else if (board.type === 'CAMPAIGN') {
+                    setElText(card, 'Text_level', `Top 1: ${top1 ? top1.scoreLabel : 'Ải 0'} • Bạn: ${board.myRank > 0 ? '#' + board.myRank : '—'}`);
+                } else if (board.type === 'TOWER') {
+                    setElText(card, 'Text_layers', `Top 1: ${top1 ? top1.scoreLabel : 'Tầng 0'} • Bạn: ${board.myRank > 0 ? '#' + board.myRank : '—'}`);
+                }
+
+                // Hiển thị thêm hạng hiện tại của bản thân ở góc phải thẻ
+                const myTag = document.createElement('div');
+                myTag.className = 'hvu hvu-text';
+                myTag.style.cssText = 'right:22px;bottom:14px;width:auto;height:26px;font-size:18px;color:#6c370b;font-weight:700';
+                myTag.textContent = board.myRank > 0 ? `Hạng bạn: #${board.myRank} ›` : 'Xem chi tiết ›';
+                card.appendChild(myTag);
+
+                card.onclick = (ev) => {
+                    ev.stopPropagation();
+                    openRankDetail(board.type, board.title);
+                };
+                list.appendChild(card);
+            });
+        }
+    } catch (e) {
+        showToast(e.message || 'Không tải được bảng xếp hạng', true);
+    }
+
+    return ui;
+}

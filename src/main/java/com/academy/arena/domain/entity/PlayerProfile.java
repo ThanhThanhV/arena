@@ -93,6 +93,24 @@ public class PlayerProfile {
     @Column(nullable = false, columnDefinition = "int default 0")
     private int friendshipPoints;
 
+    @Column(nullable = false, columnDefinition = "int default 0")
+    private int originalSsPityCounter;
+
+    @Column(nullable = false, columnDefinition = "int default 0")
+    private int originalNormalPulls;
+
+    @Column(nullable = false, columnDefinition = "int default 0")
+    private int originalPremiumPulls;
+
+    @Column(length = 1200)
+    private String originalCodexClaimedIds;
+
+    @Column(length = 2000)
+    private String originalOwnedModelIds;
+
+    @Column(nullable = false, columnDefinition = "int default 0")
+    private int resonanceExtraSlots;
+
     @Column
     private LocalDate lastFreeNormalSummon;
 
@@ -601,6 +619,54 @@ public class PlayerProfile {
 
     public void setTitleCode(String titleCode) {
         this.titleCode = titleCode;
+    }
+
+    public int getOriginalSsPityCounter() {
+        return originalSsPityCounter;
+    }
+
+    public void setOriginalSsPityCounter(int originalSsPityCounter) {
+        this.originalSsPityCounter = originalSsPityCounter;
+    }
+
+    public int getOriginalNormalPulls() {
+        return originalNormalPulls;
+    }
+
+    public void setOriginalNormalPulls(int originalNormalPulls) {
+        this.originalNormalPulls = originalNormalPulls;
+    }
+
+    public int getOriginalPremiumPulls() {
+        return originalPremiumPulls;
+    }
+
+    public void setOriginalPremiumPulls(int originalPremiumPulls) {
+        this.originalPremiumPulls = originalPremiumPulls;
+    }
+
+    public String getOriginalCodexClaimedIds() {
+        return originalCodexClaimedIds;
+    }
+
+    public void setOriginalCodexClaimedIds(String originalCodexClaimedIds) {
+        this.originalCodexClaimedIds = originalCodexClaimedIds;
+    }
+
+    public String getOriginalOwnedModelIds() {
+        return originalOwnedModelIds;
+    }
+
+    public void setOriginalOwnedModelIds(String originalOwnedModelIds) {
+        this.originalOwnedModelIds = originalOwnedModelIds;
+    }
+
+    public int getResonanceExtraSlots() {
+        return resonanceExtraSlots;
+    }
+
+    public void setResonanceExtraSlots(int resonanceExtraSlots) {
+        this.resonanceExtraSlots = Math.max(0, resonanceExtraSlots);
     }
 
     public long getVersion() {

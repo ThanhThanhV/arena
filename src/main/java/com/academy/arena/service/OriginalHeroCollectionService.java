@@ -63,9 +63,21 @@ public class OriginalHeroCollectionService {
 
     public record CollectionDto(int schemaVersion, int totalHeroes, int ownedHeroes, List<EntryDto> heroes) { }
     public record EntryDto(long originalHeroId, JsonNode source, boolean owned, List<OwnedInstanceDto> instances) { }
-    public record OwnedInstanceDto(long instanceId) {
+    public record OwnedInstanceDto(
+            long instanceId,
+            int level,
+            int stars,
+            int breakthroughLevel,
+            String selectedModelId
+    ) {
         static OwnedInstanceDto from(OriginalHeroInstance hero) {
-            return new OwnedInstanceDto(hero.getId());
+            return new OwnedInstanceDto(
+                    hero.getId(),
+                    hero.getLevel(),
+                    hero.getStars(),
+                    hero.getBreakthrough(),
+                    hero.getSelectedModelId()
+            );
         }
     }
 }

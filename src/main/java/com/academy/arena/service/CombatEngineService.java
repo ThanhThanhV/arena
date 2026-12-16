@@ -108,8 +108,8 @@ public class CombatEngineService {
 
         List<BattleEventDto> events = new ArrayList<>();
         int lastRound = 1;
-        playerUnits.forEach(u -> u.setTeam(playerUnits));
-        enemyUnits.forEach(u -> u.setTeam(enemyUnits));
+        playerUnits.forEach(u -> { u.setTeam(playerUnits); u.setOpponents(enemyUnits); });
+        enemyUnits.forEach(u -> { u.setTeam(enemyUnits); u.setOpponents(playerUnits); });
 
         for (int round = 1; round <= MAX_ROUNDS; round++) {
             lastRound = round;
@@ -132,6 +132,10 @@ public class CombatEngineService {
             // Start-of-round Skill 4 (Combat Passive) triggers
             triggerStartOfRoundPassives(round, playerUnits, events);
             triggerStartOfRoundPassives(round, enemyUnits, events);
+            if (round == 1) {
+                triggerGojoBattleStart(round, playerUnits, enemyUnits, events);
+                triggerGojoBattleStart(round, enemyUnits, playerUnits, events);
+            }
 
             // Start-of-round Duel Disk Monster rotation trigger (Học Viện Bá Vương: phát đầu mỗi hiệp, Slot 0 -> 1 -> 2 -> 3)
             if (playerDuelDisk != null && playerDuelDisk.slots() != null && !playerDuelDisk.slots().isEmpty()
@@ -217,8 +221,16 @@ public class CombatEngineService {
                 // 3. Action priority (Học Viện Bá Vương rules: SILENCE forces Basic Attack)
                 SkillDefinition skill1 = actor.getTemplate().activeSkill1();
                 SkillDefinition skill2 = actor.getTemplate().ultimateSkill();
+                boolean actedThisTurn = true;
 
-                if (actor.hasStatus(StatusEffectType.SILENCE)) {
+                if (actor.getGojoKit() != null) {
+                    // Gojo Satoru (TAB_Skill 525171): 10 lượt đầu không hành động; từ lượt 11 đánh thường hệ số 50% ma pháp
+                    if (round <= 10) {
+                        actedThisTurn = false;
+                    } else {
+                        executeBasicAttack(round, actor, foes, rng, events, actor.getGojoKit().basicAfter10Mult());
+                    }
+                } else if (actor.hasStatus(StatusEffectType.SILENCE)) {
                     executeBasicAttack(round, actor, foes, rng, events);
                 } else if (round >= skill2.firstCastRound() && actor.getSkill2Cd() == 0) {
                     executeActiveSkill(round, actor, skill2, true, allies, foes, rng, events);
@@ -231,6 +243,11 @@ public class CombatEngineService {
 
                 actor.tickStatusesEndOfTurn();
                 syncActorEndOfTurnStatuses(events, turnStartEventIdx, actor);
+
+                // Gojo Satoru (525171): khi địch hành động, Gojo phe đối diện lập tức phản kích bằng Thuật thức Phản Chuyển-Hách
+                if (actedThisTurn && actor.isAlive() && hasAlive(playerUnits) && hasAlive(enemyUnits)) {
+                    triggerGojoRedCounters(round, actor, foes, rng, events);
+                }
 
                 if (!hasAlive(playerUnits) || !hasAlive(enemyUnits)) {
                     break;
@@ -545,6 +562,11 @@ public class CombatEngineService {
 
     private void executeBasicAttack(int round, CombatUnit actor, List<CombatUnit> foes,
                                     Random rng, List<BattleEventDto> events) {
+        executeBasicAttack(round, actor, foes, rng, events, 1.0);
+    }
+
+    private void executeBasicAttack(int round, CombatUnit actor, List<CombatUnit> foes,
+                                    Random rng, List<BattleEventDto> events, double damageMultiplier) {
         CombatUnit target = selectSingleFront(actor, foes);
         if (target == null) {
             return;
@@ -563,7 +585,7 @@ public class CombatEngineService {
                 return;
             }
         }
-        DamageResult dmg = computeDamage(actor, target, 1.0, false, rng);
+        DamageResult dmg = computeDamage(actor, target, damageMultiplier, false, rng);
         target.applyDamage(dmg.damage());
 
         events.add(new BattleEventDto(
@@ -1247,6 +1269,7 @@ public class CombatEngineService {
             }
         }
         events.add(deathEvent(round, unit));
+        triggerGojoSixEyesOnEnemyDeath(round, unit, events);
         if (unit.hasTalent(TalentCode.HOLY_SPIRIT) && !unit.isHolySpiritUsed() && !unit.isSoulBanned()) {
             CombatUnit killer = unit.getLastAttacker();
             if (killer != null && killer.hasTalent(TalentCode.SOUL_BANISH)) {
@@ -1289,6 +1312,108 @@ public class CombatEngineService {
         ));
         startAura(round, unit, TalentCode.ECHO_DODGE, "🔔", "tăng " + pct(unit.talentPrimary(TalentCode.ECHO_DODGE)) + " Né tránh", events);
         startAura(round, unit, TalentCode.DESCEND, "🌟", "tăng " + pct(unit.talentPrimary(TalentCode.DESCEND)) + " Tấn công", events);
+        triggerGojoSixEyesChaseOnRevive(round, unit, events);
+    }
+
+    /** Gojo Satoru — đầu trận: Triển khai {Khoảng Trống Vô Tận} (525174) + 5 tầng Miễn S.Thương {Lục Nhãn} (525173). */
+    private void triggerGojoBattleStart(int round, List<CombatUnit> team, List<CombatUnit> foes, List<BattleEventDto> events) {
+        for (CombatUnit gojo : team) {
+            CombatUnit.GojoKitSpec kit = gojo.getGojoKit();
+            if (kit == null || !gojo.isAlive()) continue;
+            if (kit.domainUnlocked()) {
+                long bonusPct = Math.round(kit.domainDmgTakenBonus() * 100);
+                for (CombatUnit foe : foes) {
+                    if (!foe.isAlive()) continue;
+                    foe.applyDomainVulnerability(kit.domainDmgTakenBonus());
+                    events.add(new BattleEventDto(
+                            round, BattleEventType.BUFF, gojo.getUnitId(), foe.getUnitId(),
+                            "Triển khai {Khoảng Trống Vô Tận}", bonusPct, foe.getShield(), foe.getCurrentHp(),
+                            gojo.getSkill1Cd(), gojo.getSkill2Cd(), false, false, null,
+                            foe.activeStatusList(), gojo.activeStatusList(),
+                            gojo.getTemplate().name() + " tung Tuyệt Kỹ [Triển khai {Khoảng Trống Vô Tận}]! "
+                                    + foe.getTemplate().name() + " rơi vào Lĩnh Vực (+ " + bonusPct + "% ST nhận vào)"
+                    ));
+                }
+            }
+            if (kit.sixEyesUnlocked()) {
+                double totalDr = kit.sixEyesDrPerStack() * 5.0;
+                gojo.activateSixEyesDr(totalDr, 4);
+                long totalPct = Math.round(totalDr * 100);
+                events.add(new BattleEventDto(
+                        round, BattleEventType.PASSIVE_TRIGGER, gojo.getUnitId(), gojo.getUnitId(),
+                        "Lục Nhãn", totalPct, gojo.getShield(), gojo.getCurrentHp(),
+                        gojo.getSkill1Cd(), gojo.getSkill2Cd(), false, false, null,
+                        gojo.activeStatusList(), gojo.activeStatusList(),
+                        "👁️ " + gojo.getTemplate().name() + " kích hoạt [Lục Nhãn]: +5 tầng Miễn S.Thương (" + totalPct + "%, 4 lượt, không thể thanh tẩy)"
+                ));
+            }
+        }
+    }
+
+    /** Gojo Satoru (525171): khi địch hành động, phản kích Thuật thức Phản Chuyển-Hách gây 97%–168% ST ma pháp lên địch đó. */
+    private void triggerGojoRedCounters(int round, CombatUnit actingEnemy, List<CombatUnit> gojoTeam,
+                                        Random rng, List<BattleEventDto> events) {
+        if (!actingEnemy.isAlive()) return;
+        for (CombatUnit gojo : gojoTeam) {
+            CombatUnit.GojoKitSpec kit = gojo.getGojoKit();
+            if (kit == null || !gojo.isAlive() || !actingEnemy.isAlive()) continue;
+            if (gojo.hasStatus(StatusEffectType.STUN) || gojo.hasStatus(StatusEffectType.FREEZE)) continue;
+            DamageResult dmg = computeDamage(gojo, actingEnemy, kit.redCounterMult(), false, rng);
+            actingEnemy.applyDamage(dmg.damage());
+            actingEnemy.setLastAttacker(gojo);
+            events.add(new BattleEventDto(
+                    round, BattleEventType.ACTIVE_SKILL, gojo.getUnitId(), actingEnemy.getUnitId(),
+                    "Thuật thức Phản Chuyển-Hách", dmg.damage(), actingEnemy.getShield(), actingEnemy.getCurrentHp(),
+                    gojo.getSkill1Cd(), gojo.getSkill2Cd(), dmg.crit(), dmg.counter(), null,
+                    actingEnemy.activeStatusList(), gojo.activeStatusList(),
+                    "🔴 " + gojo.getTemplate().name() + " phản kích [Thuật thức Phản Chuyển-Hách] lên "
+                            + actingEnemy.getTemplate().name() + " gây " + dmg.damage() + " ST ma pháp"
+                            + (dmg.crit() ? " [BẠO KÍCH!]" : "")
+            ));
+            maybeTriggerLifeSteal(round, gojo, dmg.damage(), events);
+            if (!actingEnemy.isAlive()) {
+                handleUnitDefeated(round, actingEnemy, rng, events);
+                break;
+            }
+        }
+    }
+
+    /** Gojo Satoru (525173 — Lục Nhãn): khi địch tử vong, tăng +6%–12% Công (tối đa 3 tầng, không thể thanh tẩy). */
+    private void triggerGojoSixEyesOnEnemyDeath(int round, CombatUnit deadUnit, List<BattleEventDto> events) {
+        for (CombatUnit gojo : deadUnit.getOpponents()) {
+            CombatUnit.GojoKitSpec kit = gojo.getGojoKit();
+            if (kit == null || !kit.sixEyesUnlocked() || !gojo.isAlive()) continue;
+            if (gojo.addSixEyesAtkStack(kit.sixEyesAtkOnKill())) {
+                long pct = Math.round(kit.sixEyesAtkOnKill() * 100);
+                events.add(new BattleEventDto(
+                        round, BattleEventType.PASSIVE_TRIGGER, gojo.getUnitId(), gojo.getUnitId(),
+                        "Lục Nhãn", pct, gojo.getShield(), gojo.getCurrentHp(),
+                        gojo.getSkill1Cd(), gojo.getSkill2Cd(), false, false, null,
+                        gojo.activeStatusList(), gojo.activeStatusList(),
+                        "👁️ " + gojo.getTemplate().name() + " kích hoạt [Lục Nhãn]: +" + pct + "% Công (Tầng "
+                                + gojo.getSixEyesAtkStacks() + "/3, không thể thanh tẩy)"
+                ));
+            }
+        }
+    }
+
+    /** Gojo Satoru (525173 — Lục Nhãn): khi đơn thể địch hồi sinh, truy sát mục tiêu gây 10%–20% ST ma pháp. */
+    private void triggerGojoSixEyesChaseOnRevive(int round, CombatUnit revivedUnit, List<BattleEventDto> events) {
+        for (CombatUnit gojo : revivedUnit.getOpponents()) {
+            CombatUnit.GojoKitSpec kit = gojo.getGojoKit();
+            if (kit == null || !kit.sixEyesUnlocked() || !gojo.isAlive() || !revivedUnit.isAlive()) continue;
+            DamageResult dmg = computeDamage(gojo, revivedUnit, kit.sixEyesChaseMult(), false, new Random(round * 997L + revivedUnit.getSlotIndex()));
+            revivedUnit.applyDamage(dmg.damage());
+            revivedUnit.setLastAttacker(gojo);
+            events.add(new BattleEventDto(
+                    round, BattleEventType.ACTIVE_SKILL, gojo.getUnitId(), revivedUnit.getUnitId(),
+                    "Lục Nhãn", dmg.damage(), revivedUnit.getShield(), revivedUnit.getCurrentHp(),
+                    gojo.getSkill1Cd(), gojo.getSkill2Cd(), dmg.crit(), dmg.counter(), null,
+                    revivedUnit.activeStatusList(), gojo.activeStatusList(),
+                    "👁️ " + gojo.getTemplate().name() + " truy kích [Lục Nhãn] lên " + revivedUnit.getTemplate().name()
+                            + " vừa hồi sinh, gây " + dmg.damage() + " ST ma pháp"
+            ));
+        }
     }
 
     private void triggerPostSkillPassives(int round, CombatUnit actor, List<CombatUnit> allies,

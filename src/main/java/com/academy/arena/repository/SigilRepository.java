@@ -17,6 +17,10 @@ public interface SigilRepository extends JpaRepository<SigilInstance, Long> {
 
     List<SigilInstance> findByPlayerIdAndEquippedHeroIdOrderByEquippedSlotIndexAsc(Long playerId, Long equippedHeroId);
 
+    List<SigilInstance> findByPlayerIdAndEquippedOriginalHeroInstanceIdOrderByEquippedSlotIndexAsc(Long playerId, Long equippedOriginalHeroInstanceId);
+
+    Optional<SigilInstance> findByPlayerIdAndEquippedOriginalHeroInstanceIdAndEquippedSlotIndex(Long playerId, Long equippedOriginalHeroInstanceId, Integer equippedSlotIndex);
+
     Optional<SigilInstance> findByPlayerIdAndEquippedHeroIdAndEquippedSlotIndex(Long playerId, Long equippedHeroId, Integer equippedSlotIndex);
 
     List<SigilInstance> findByPlayerIdAndGradeAndEquippedHeroIdIsNullOrderByIdAsc(Long playerId, SigilGrade grade);

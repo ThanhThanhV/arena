@@ -6,15 +6,29 @@ import com.academy.arena.domain.catalog.OriginalHeroProgressionCatalog;
 import com.academy.arena.domain.catalog.OriginalHeroSourceCatalog;
 import com.academy.arena.domain.catalog.OriginalHeroStarModel;
 import com.academy.arena.domain.catalog.OriginalHeroStarProgression;
+import com.academy.arena.domain.entity.GuildTech;
+import com.academy.arena.domain.entity.OriginalEquipmentInstance;
 import com.academy.arena.domain.entity.OriginalHeroInstance;
 import com.academy.arena.domain.entity.PlayerProfile;
+import com.academy.arena.domain.entity.RelicInstance;
+import com.academy.arena.domain.entity.SigilInstance;
+import com.academy.arena.domain.entity.TalentItemInstance;
+import com.academy.arena.domain.enums.HeroRole;
+import com.academy.arena.dto.HeroStatsDto;
+import com.academy.arena.repository.GuildTechRepository;
+import com.academy.arena.repository.OriginalEquipmentInstanceRepository;
 import com.academy.arena.repository.OriginalHeroInstanceRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
+import com.academy.arena.repository.RelicRepository;
+import com.academy.arena.repository.SigilRepository;
+import com.academy.arena.repository.TalentItemRepository;
 import com.fasterxml.jackson.databind.JsonNode;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /** Resolves player-owned canonical instances against the exact APK progression tables. */
@@ -27,6 +41,13 @@ public class OriginalHeroInstanceProgressionService {
     private final OriginalHeroProgressionCatalog progressionCatalog;
     private final OriginalHeroCatalog heroCatalog;
     private final OriginalHeroSourceCatalog sourceCatalog;
+    private final OriginalHeroCombatProfileService combatProfileService;
+    private final OriginalHeroStatCalculatorService statCalculatorService;
+    private final OriginalEquipmentInstanceRepository equipRepository;
+    private final SigilRepository sigilRepository;
+    private final TalentItemRepository talentRepository;
+    private final RelicRepository relicRepository;
+    private final GuildTechRepository guildTechRepository;
 
     public OriginalHeroInstanceProgressionService(
             PlayerBootstrapService bootstrapService,
@@ -35,12 +56,38 @@ public class OriginalHeroInstanceProgressionService {
             OriginalHeroProgressionCatalog progressionCatalog,
             OriginalHeroCatalog heroCatalog,
             OriginalHeroSourceCatalog sourceCatalog) {
+        this(bootstrapService, playerRepository, heroRepository, progressionCatalog, heroCatalog, sourceCatalog,
+                null, null, null, null, null, null, null);
+    }
+
+    @Autowired
+    public OriginalHeroInstanceProgressionService(
+            PlayerBootstrapService bootstrapService,
+            PlayerProfileRepository playerRepository,
+            OriginalHeroInstanceRepository heroRepository,
+            OriginalHeroProgressionCatalog progressionCatalog,
+            OriginalHeroCatalog heroCatalog,
+            OriginalHeroSourceCatalog sourceCatalog,
+            OriginalHeroCombatProfileService combatProfileService,
+            OriginalHeroStatCalculatorService statCalculatorService,
+            OriginalEquipmentInstanceRepository equipRepository,
+            SigilRepository sigilRepository,
+            TalentItemRepository talentRepository,
+            RelicRepository relicRepository,
+            GuildTechRepository guildTechRepository) {
         this.bootstrapService = bootstrapService;
         this.playerRepository = playerRepository;
         this.heroRepository = heroRepository;
         this.progressionCatalog = progressionCatalog;
         this.heroCatalog = heroCatalog;
         this.sourceCatalog = sourceCatalog;
+        this.combatProfileService = combatProfileService;
+        this.statCalculatorService = statCalculatorService;
+        this.equipRepository = equipRepository;
+        this.sigilRepository = sigilRepository;
+        this.talentRepository = talentRepository;
+        this.relicRepository = relicRepository;
+        this.guildTechRepository = guildTechRepository;
     }
 
     /** Level up a canonical owned instance using the exact TAB_HeroExp costs. */
@@ -64,8 +111,8 @@ public class OriginalHeroInstanceProgressionService {
                 instance.getOriginalHeroId(), instance.getStars());
         OriginalHeroBreakthrough currentBreakthrough = progressionCatalog.getBreakthrough(
                 instance.getOriginalHeroId(), instance.getBreakthrough());
-        // UIMyHero.lua: maxLv = min(starMd.Level, breakMd.MaxLevel).
-        int maxLevel = Math.min(currentStarModel.maxLevel(), currentBreakthrough.maxLevel());
+        // UIMyHero.lua: maxLv = min(starMd.Level, breakMd.MaxLevel), nâng trần lên 340 khi Giải Phóng (13★+ Hồn Hỏa / 14★ / 15★).
+        int maxLevel = resolveEffectiveMaxLevel(instance, currentStarModel, currentBreakthrough);
         int upgraded = 0;
         for (int i = 0; i < times && instance.getLevel() < maxLevel; i++) {
             OriginalHeroProgressionCatalog.HeroLevelCost cost =
@@ -183,7 +230,7 @@ public class OriginalHeroInstanceProgressionService {
                 progressionCatalog.getStarProgression(originalHeroId, stars);
         OriginalHeroBreakthrough breakthrough =
                 progressionCatalog.getBreakthrough(originalHeroId, breakthroughLevel);
-        int maxLevel = Math.min(starModel.maxLevel(), breakthrough.maxLevel());
+        int maxLevel = resolveEffectiveMaxLevel(instance, starModel, breakthrough);
 
         Map<String, Long> attributes = new LinkedHashMap<>();
         for (var attribute : starModel.attributes().entrySet()) {
@@ -192,11 +239,57 @@ public class OriginalHeroInstanceProgressionService {
         }
 
         Map<Long, Integer> skillLevels = resolveSkillLevels(originalHeroId, starProgression);
+        HeroStatsDto computedStats = computeInstanceStats(player.getId(), instance);
         return new InstanceProgressionDto(
                 instance.getId(), originalHeroId, level, maxLevel, breakthroughLevel, stars, instance.getShards(),
                 Map.copyOf(attributes), Map.copyOf(skillLevels), starModel, starProgression, breakthrough,
-                source.path("starProgression").size(), source.path("breakthroughs").size()
+                source.path("starProgression").size(), source.path("breakthroughs").size(),
+                computedStats
         );
+    }
+
+    private static int resolveEffectiveMaxLevel(
+            OriginalHeroInstance instance,
+            OriginalHeroStarModel starModel,
+            OriginalHeroBreakthrough breakthrough) {
+        int baseMax = Math.min(starModel.maxLevel(), breakthrough.maxLevel());
+        if (instance.getStars() >= 14
+                || (instance.getStars() == 13 && (instance.getLiberationFireMask() & 0b1111) != 0)) {
+            if (instance.getBreakthrough() >= 6) {
+                return Math.max(baseMax, 340);
+            }
+        }
+        return baseMax;
+    }
+
+    private HeroStatsDto computeInstanceStats(Long playerId, OriginalHeroInstance instance) {
+        if (combatProfileService == null || statCalculatorService == null) {
+            return null;
+        }
+        var combatProfile = combatProfileService.getOwnedProfile(instance.getId(), playerId);
+        List<OriginalEquipmentInstance> eqs = equipRepository != null
+                ? equipRepository.findByPlayerIdAndEquippedOriginalHeroInstanceIdOrderByEquippedSlotIndexAsc(playerId, instance.getId())
+                : List.of();
+        List<SigilInstance> sigils = sigilRepository != null
+                ? sigilRepository.findByPlayerIdAndEquippedOriginalHeroInstanceIdOrderByEquippedSlotIndexAsc(playerId, instance.getId())
+                : List.of();
+        List<TalentItemInstance> talents = talentRepository != null
+                ? talentRepository.findByPlayerIdAndEquippedOriginalHeroInstanceIdOrderByEquippedSlotIndexAsc(playerId, instance.getId())
+                : List.of();
+        List<RelicInstance> relics = relicRepository != null
+                ? relicRepository.findByPlayerIdAndEquippedOriginalHeroInstanceId(playerId, instance.getId())
+                : List.of();
+        HeroRole role = OriginalHeroStatCalculatorService.mapHeroTypeToRole(combatProfile.base().type());
+        int techLv = 0;
+        if (guildTechRepository != null) {
+            for (GuildTech t : guildTechRepository.findByPlayerId(playerId)) {
+                if (t.getHeroRole() == role) {
+                    techLv = t.getLevel();
+                    break;
+                }
+            }
+        }
+        return statCalculatorService.computeHeroStats(combatProfile, eqs, talents, sigils, relics, techLv);
     }
 
     /**
@@ -235,7 +328,8 @@ public class OriginalHeroInstanceProgressionService {
             OriginalHeroStarProgression currentStarProgression,
             OriginalHeroBreakthrough currentBreakthroughData,
             int availableStarLevels,
-            int availableBreakthroughLevels
+            int availableBreakthroughLevels,
+            HeroStatsDto computedStats
     ) { }
 
     /** Kept for API compatibility while old clients may still send a retired prototype instance ID. */

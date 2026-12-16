@@ -1,18 +1,17 @@
 // Classic — màn Ra Trận / treo máy gốc (UIHook): nền chạy ngang, đội hình chạy + đánh quái liên tục,
 // thanh tích luỹ treo máy, nhận thưởng treo máy (UIHookReward), chiến đấu nhanh (UIFastFighting),
-// khiêu chiến ải tiếp theo → trận đánh thật (POST /api/campaign/battle/{n}).
+// khiêu chiến ải tiếp theo → trận đánh thật theo TAB_Level gốc (POST /api/original/chapter/challenge/{levelId}).
 /* global spine */
 
-import { itemCell, mountHvbvScreen, mountItem, openHvbvScreen } from '../engine/csb-ui.js';
+import { itemCell, mountHvbvScreen, mountItem, openHvbvScreen, uiTex } from '../engine/csb-ui.js';
 import { FX_DIR, SpineStage, loadEffects } from '../engine/spine-stage.js';
-import { packIcon } from '../engine/icon-pack.js';
-import { modelFor } from '../core/hero-map.js';
 import { GameApi } from '../core/api.js';
 import { fmtCompact, refreshState, showToast, state } from '../core/state.js';
 import { openComicConfirmModal } from '../core/confirm.js';
 import { playBattle } from './battle.js';
 import { openLine } from './line.js';
 import { openMap } from './map.js';
+import { openStageClearBox } from './stage-clear-box.js';
 
 const W = 720;
 const H = 1280;
@@ -25,7 +24,7 @@ const HOOK_SLOTS = {
 const CSS = `
 #clHook{z-index:2}
 #clHook .hvu{pointer-events:none}
-#clHook .hvu-btn{pointer-events:auto}
+#clHook .hvu-btn,#clHook .hvu-clickable,#clHook .hk-tap{pointer-events:auto}
 #clHook [data-n="Panel_down"],#clHook [data-n="Panel_up"]{animation:hkScroll 26s linear infinite}
 #clHook [data-n="Panel_up"]{animation-duration:40s}
 #clHook.hk-stop [data-n="Panel_down"],#clHook.hk-stop [data-n="Panel_up"]{animation-play-state:paused}
@@ -33,8 +32,8 @@ const CSS = `
 .hk-stage{position:absolute;left:160px;right:160px;top:118px;text-align:center;pointer-events:none;z-index:3}
 .hk-stage b{display:inline-block;padding:6px 22px;border-radius:18px;background:rgba(10,8,30,.72);border:1px solid #c9a64a;
   font:800 26px 'HVBV-UTM',system-ui,sans-serif;color:#ffe9a6;text-shadow:0 0 3px #000}
-.hk-stage small{display:block;margin-top:6px;font:600 19px system-ui;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
-.hk-stage small.low{color:#ff9a8a}
+.hk-stage small{display:inline-block;margin-top:6px;padding:3px 14px;border-radius:12px;background:rgba(10,8,30,.78);font:700 18px system-ui;color:#d6ffcf;text-shadow:0 1px 3px #000}
+.hk-stage small.low{color:#ffb4a2}
 .hk-tap{position:absolute;pointer-events:auto;cursor:pointer}
 .hk-dmg{position:absolute;width:120px;margin-left:-60px;text-align:center;font:900 26px system-ui;color:#ffe14a;pointer-events:none;
   text-shadow:0 0 3px #000,2px 2px 0 #000;animation:hkUp .9s ease-out forwards}
@@ -57,10 +56,45 @@ const hms = (sec) => {
     return [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60].map(v => String(v).padStart(2, '0')).join(':');
 };
 
-/** Ải kế tiếp cần đánh: ải mở khoá đầu tiên chưa qua; qua hết thì ải cuối. */
-export function nextStage() {
-    const st = state.data?.stages || [];
-    return st.find(s => s.unlocked && !s.cleared) || st.filter(s => s.unlocked).pop() || st[0] || null;
+/** Trạng thái Chinh chiến gốc (GET /api/original/chapter) — TAB_Level/TAB_Vip/TAB_StageClear. */
+let chapter = null;
+let chapterAt = 0;
+export async function loadChapter() {
+    try {
+        chapter = await GameApi.getChapter();
+        chapterAt = performance.now();
+    } catch (e) {
+        showToast(e.message || 'Không tải được Chinh chiến', true);
+    }
+    return chapter;
+}
+export function chapterState() {
+    return chapter;
+}
+const ITEM_ICON = '/classic-game/res/icon/Item/item_';
+/** Ô vật phẩm gốc TAB_Item (icon res/icon/Item/item_<Icon>.png). */
+export function originalItemCell(it, size = 100) {
+    const cell = itemCell({ icon: `${ITEM_ICON}${it.icon}.png`, quality: it.quality ?? 0, count: fmtCompact(it.count ?? it.perMinute ?? 0), size });
+    cell.title = `${it.name} ×${fmt(it.count ?? 0)}`;
+    return cell;
+}
+function itemRow(list) {
+    const box = document.createElement('div');
+    box.className = 'hk-goods';
+    (list || []).filter(it => (it.count ?? 0) > 0).forEach(it => {
+        const w = document.createElement('div');
+        w.className = 'hvu';
+        w.style.height = '110px';
+        const cell = originalItemCell(it);
+        cell.style.left = '0px'; cell.style.top = '0px';
+        w.appendChild(cell);
+        box.appendChild(w);
+    });
+    return box;
+}
+function awardToast(prefix, award) {
+    const parts = (award || []).slice(0, 6).map(a => `${a.name} ×${fmt(a.count)}`);
+    showToast(`${prefix}: ${parts.join(' • ') || 'không có vật phẩm'}${(award || []).length > 6 ? ' …' : ''}`);
 }
 
 let hook = null;
@@ -68,7 +102,7 @@ let hook = null;
 /** Mở màn treo máy trong khung #classicRoot (nằm trên Thành Chính, dưới thanh HUD). */
 export async function openHook() {
     ensureCss();
-    if (hook) { hook.host.style.display = ''; hook.resume(); renderControls(); return; }
+    if (hook) { hook.host.style.display = ''; hook.resume(); await loadChapter(); renderControls(); return; }
     const host = document.createElement('div');
     host.id = 'clHook';
     host.className = 'cl-layer';
@@ -89,22 +123,60 @@ export async function openHook() {
     label.style.pointerEvents = 'auto';
     label.style.cursor = 'pointer';
     label.title = 'Mở bản đồ chương';
-    label.onclick = (ev) => { ev.stopPropagation(); openMap({ onFight: (n) => challenge(n) }); };
+    label.onclick = (ev) => { ev.stopPropagation(); openMap({ onFight: () => challenge() }); };
 
     ui.text('Text_fast', 'Đánh nhanh');
     ui.text('Text_lineup', 'Đội hình');
+    // Nâng cụm nút đáy UIHook lên trên thanh điều hướng dưới (UIMainHome) để không bị che khuất
+    const fb = ui.el('Panel_fight_begin');
+    if (fb) fb.style.bottom = '16px';
+    ['Button_fast', 'Button_lineup', 'Button_challenge'].forEach(n => {
+        const b = ui.el(n);
+        if (b) { b.style.zIndex = '12'; b.style.pointerEvents = 'auto'; }
+    });
     ui.click('Button_fast', () => openFastFight());
     ui.click('Button_lineup', () => openLine({ onSaved: async () => { await loadTeam(); renderControls(); } }));
     ui.click('Button_challenge', () => challenge());
-    // vùng bấm nhận thưởng treo máy (rương + thanh tích luỹ)
-    const fb = ui.el('Panel_fight_begin');
+    // vùng bấm nhận thưởng treo máy (rương gốc đặt trên thanh đồng hồ, không chồng chữ)
     const tap = document.createElement('div');
     tap.className = 'hk-tap';
-    tap.style.cssText += 'left:200px;width:320px;bottom:300px;height:200px';
+    tap.style.cssText += 'left:265px;width:190px;bottom:336px;height:126px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px';
+    tap.innerHTML = `<div style="width:82px;height:82px;background:url('${uiTex('icon_box_box_1.png')}') center/contain no-repeat;filter:drop-shadow(0 4px 10px rgba(255,212,96,.85))"></div>`
+        + `<div style="padding:2px 10px;border-radius:12px;background:rgba(16,10,28,.82);border:1px solid #ffd46b;color:#ffe9a6;font:800 16px 'HVBV-UTM',sans-serif;text-shadow:0 1px 3px #000">Rương Treo Máy</div>`;
     tap.title = 'Nhận thưởng treo máy';
     tap.onclick = (ev) => { ev.stopPropagation(); openHookReward(); };
     if (fb) fb.appendChild(tap);
 
+    // Nút Rương Chương (TAB_StageClear Type 1 → UIChapterRewardBox gốc)
+    const chBox = document.createElement('div');
+    chBox.className = 'hk-tap';
+    chBox.style.cssText += 'left:572px;width:132px;bottom:340px;height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px';
+    chBox.innerHTML = `<div style="position:relative;width:72px;height:72px;background:url('${uiTex('icon_box_box_1.png')}') center/contain no-repeat;filter:hue-rotate(18deg) drop-shadow(0 4px 10px rgba(255,190,80,.85))">`
+        + `<span class="hk-ch-dot" style="display:none;position:absolute;right:0;top:0;width:18px;height:18px;border-radius:50%;background:#ef4444;border:2px solid #fff"></span></div>`
+        + `<div style="padding:2px 8px;border-radius:10px;background:rgba(16,10,28,.82);border:1px solid #ffd46b;color:#ffe9a6;font:800 15px 'HVBV-UTM',sans-serif;text-shadow:0 1px 3px #000">Rương Chương</div>`;
+    chBox.title = 'Thưởng mốc vượt ải (Rương Chương)';
+    chBox.onclick = (ev) => {
+        ev.stopPropagation();
+        openStageClearBox({
+            progressPrefix: 'Ải',
+            loadData: async () => {
+                await loadChapter();
+                renderControls();
+                return { progress: chapter?.levelId || 0, items: chapter?.stageClear || [] };
+            },
+            claimNext: async () => {
+                const r = await GameApi.claimStageClear();
+                await loadChapter();
+                renderControls();
+                return r;
+            },
+            onGoto: () => challenge(),
+        });
+    };
+    if (fb) fb.appendChild(chBox);
+    hook.chDot = chBox.querySelector('.hk-ch-dot');
+
+    await loadChapter();
     await buildRun();
     renderControls();
     hook.tick = setInterval(renderAfk, 1000);
@@ -121,112 +193,105 @@ export function isHookOpen() {
 }
 
 // ------------------------------------------------------------------ thanh điều khiển dưới
-let afkBase = null;
 function renderAfk() {
-    if (!hook) return;
-    const a = state.data?.afkStatus;
-    if (!a) return;
-    if (!afkBase || afkBase.src !== a) afkBase = { src: a, t0: performance.now() };
-    const el = Math.min(a.maxSeconds, a.elapsedSeconds + (performance.now() - afkBase.t0) / 1000);
+    if (!hook || !chapter) return;
+    const h = chapter.hangup;
+    const el = Math.min(h.maxSeconds, h.elapsedSeconds + (performance.now() - chapterAt) / 1000);
     hook.ui.text('Text_offline_time', hms(el));
     const bar = hook.ui.el('LoadingBar_offline');
     const fill = bar && bar.querySelector('.hvu-bar');
-    if (fill) fill.style.width = `${Math.min(100, (el / Math.max(1, a.maxSeconds)) * 100)}%`;
+    if (fill) fill.style.width = `${Math.min(100, (el / Math.max(1, h.maxSeconds)) * 100)}%`;
 }
 
 function renderControls() {
-    if (!hook) return;
-    const s = nextStage();
-    const power = state.data?.totalTeamPower || 0;
-    if (s) {
-        const low = power < s.recommendedPower;
-        hook.label.innerHTML = `<b>Chương ${s.chapter} • Ải ${s.stageCode}${s.bossStage ? ' • BOSS' : ''}</b>`
-            + `<small class="${low ? 'low' : ''}">Lực chiến ${fmt(power)} / đề xuất ${fmt(s.recommendedPower)} • Bản đồ ›</small>`;
+    if (!hook || !chapter) return;
+    const n = chapter.nextLevel;
+    const ch = chapter.currentChapter;
+    if (n) {
+        const low = chapter.playerLevel < n.openLevel;
+        hook.label.innerHTML = `<b>${ch ? `${ch.name} • ` : ''}${n.name}${n.bossShow ? ' • BOSS' : ''}</b>`
+            + `<small class="${low ? 'low' : ''}">Đã qua ${chapter.levelId}/${chapter.maxLevelId} • Lực chiến quái ${fmt(n.fightValue)}`
+            + `${low ? ` • cần Lv${n.openLevel}` : ''} • Bản đồ ›</small>`;
+    } else {
+        hook.label.innerHTML = `<b>Đã vượt toàn bộ ${chapter.maxLevelId} ải</b>`;
     }
-    const allClear = s && s.cleared;
-    hook.ui.show('Button_challenge', !allClear);
+    hook.ui.show('Button_challenge', !!n);
+    if (hook.chDot) {
+        const hasClaimable = (chapter.stageClear || []).some(x => x.claimable);
+        hook.chDot.style.display = hasClaimable ? 'block' : 'none';
+    }
     renderAfk();
 }
 
-// ------------------------------------------------------------------ khiêu chiến ải
-async function challenge(stageNumber = null) {
-    const s = stageNumber ? (state.data?.stages || []).find(x => x.stageNumber === stageNumber) : nextStage();
-    if (!s) return;
-    if (!stageNumber && s.cleared) { showToast('Đã qua toàn bộ ải đang mở.'); return; }
-    let report;
+// ------------------------------------------------------------------ khiêu chiến ải (MSG_CHAPTER_CHALLENGE)
+async function challenge() {
+    if (!chapter) await loadChapter();
+    const n = chapter && chapter.nextLevel;
+    if (!n) { showToast('Đã qua toàn bộ ải.'); return; }
+    if (chapter.playerLevel < n.openLevel) { showToast(`Cần cấp nhân vật ${n.openLevel} để khiêu chiến ${n.name}.`, true); return; }
+    let res;
     try {
-        report = await GameApi.battleStage(s.stageNumber);
+        res = await GameApi.challengeLevel(n.id);
     } catch (e) {
         showToast(e.message || 'Không khiêu chiến được', true);
         return;
     }
+    const report = { ...res.battle, originalAward: res.award };
     hook.pause();
     await playBattle(report, {
         host: document.getElementById('classicRoot'),
         title: report.stageTitle,
         playerName: state.data?.profile?.username || 'Bạn',
         onClose: async () => {
-            await refreshState();
+            await Promise.all([refreshState(), loadChapter()]);
+            await refreshFoes();
             renderControls();
             hook.resume();
         },
         nextLabel: 'Ải tiếp',
         onReplay: async () => {
-            await refreshState();
+            await Promise.all([refreshState(), loadChapter()]);
             renderControls();
-            challenge(report.victory ? null : s.stageNumber);
+            challenge();
         },
     });
+    if (res.victory && res.playerLevelAfter > res.playerLevelBefore) {
+        showToast(`Lên cấp nhân vật ${res.playerLevelAfter}!`);
+    }
 }
 
 // ------------------------------------------------------------------ nhận thưởng treo máy (UIHookReward)
-function rewardCells(list) {
-    const box = document.createElement('div');
-    box.className = 'hk-goods';
-    list.filter(([, v]) => v > 0).forEach(([key, v, q]) => {
-        const w = document.createElement('div');
-        w.className = 'hvu';
-        w.style.height = '110px';
-        const cell = itemCell({ iconHtml: packIcon(key, 100) || '', quality: q ?? 4, count: fmtCompact(v) });
-        cell.style.left = '0px'; cell.style.top = '0px';
-        w.title = fmt(v);
-        w.appendChild(cell);
-        box.appendChild(w);
-    });
-    return box;
-}
-
 async function openHookReward() {
-    await refreshState();
-    const a = state.data?.afkStatus;
-    if (!a) return;
+    await loadChapter();
+    if (!chapter) return;
+    const h = chapter.hangup;
     const ui = await openHvbvScreen('UIHookReward');
     ui.text('Text_reward_time_des', 'Thời gian tích luỹ: ');
-    ui.text('Text_reward_time', `${hms(a.elapsedSeconds)} / ${hms(a.maxSeconds)}`);
+    ui.text('Text_reward_time', `${hms(h.elapsedSeconds)} / ${hms(h.maxSeconds)}`);
     ui.text('Text_reward_des2', 'Đã tích luỹ');
     ui.text('Text_get', 'Nhận');
     ui.hide('Button_drop_show');
-    const rates = [['cur:GOLD', `${fmt(a.goldPerMin)}/p`], ['cur:EXP', `${fmt(a.expPerMin)}/p`], ['cur:STONES', `${a.stonesPerMin}/p`], ['cur:NORMAL_TICKET', 'ngẫu nhiên']];
-    rates.forEach(([k, t], i) => {
-        ui.text(`Text_drop_${i + 1}`, t);
+    // UIHookReward gốc: 4 ô 8001/8003/8004/8005 hiện "MinDropNum/m" của TAB_Level.HangUpReward
+    const order = [8001, 8003, 8004, 8005];
+    order.forEach((id, i) => {
+        const r = (h.rates || []).find(x => x.itemId === id);
+        ui.text(`Text_drop_${i + 1}`, `${r ? fmt(r.perMinute) : 0}/m`);
         const ic = ui.el(`Image_icon_${i + 1}`);
-        if (ic) { ic.style.backgroundImage = ''; ic.innerHTML = packIcon(k, 60) || ''; }
+        if (ic) ic.style.backgroundImage = `url('${ITEM_ICON}${id}.png')`;
     });
-    const goods = [['cur:GOLD', a.accruedGold], ['cur:EXP', a.accruedExp], ['cur:STONES', a.accruedStones],
-        ['cur:NORMAL_TICKET', a.accruedNormalTickets], ['cur:FRIENDSHIP', a.accruedFriendshipPoints]];
+    const minutes = Math.floor(h.elapsedSeconds / 60);
+    const est = (h.rates || []).map(r => ({ ...r, count: r.perMinute * minutes }));
     const lv = ui.el('ListView_goods');
-    const empty = goods.every(([, v]) => !(v > 0));
-    if (lv) { lv.innerHTML = ''; if (!empty) lv.appendChild(rewardCells(goods)); }
+    const empty = minutes < 1;
+    if (lv) { lv.innerHTML = ''; if (!empty) lv.appendChild(itemRow(est)); }
     ui.show('Image_no_list', empty);
     ui.text('Text_no_list_des', 'Chưa có thu nhập');
     ui.click('Button_get', async () => {
         try {
-            const r = await GameApi.claimAfk();
+            const r = await GameApi.claimHangup();
             ui.close();
-            showToast(`Nhận: ${fmt(r.goldGained)} vàng • ${fmt(r.expGained)} EXP • ${fmt(r.stonesGained)} đá`
-                + (r.normalTicketsGained ? ` • ${r.normalTicketsGained} vé` : ''));
-            await refreshState();
-            afkBase = null;
+            awardToast('Thu hoạch treo máy', r.award);
+            await Promise.all([refreshState(), loadChapter()]);
             renderControls();
         } catch (e) {
             showToast(e.message || 'Không nhận được', true);
@@ -234,47 +299,45 @@ async function openHookReward() {
     });
 }
 
-// ------------------------------------------------------------------ chiến đấu nhanh (UIFastFighting)
+// ------------------------------------------------------------------ Tốc chiến (UIFastFighting / MSG_CHAPTER_FAST)
 async function openFastFight() {
-    await refreshState();
-    const a = state.data?.afkStatus || {};
+    await loadChapter();
+    if (!chapter) return;
+    const f = chapter.fast;
     const ui = await openHvbvScreen('UIFastFighting');
-    const left = Math.max(0, (a.quickBattleMaxDaily || 0) - (a.quickBattleUsedToday || 0));
-    const cost = a.nextQuickBattleGemCost || 0;
-    ui.text('Text_des1', 'Đánh nhanh nhận ngay thu nhập 2 giờ treo máy');
-    ui.text('Text_card_des', `Mỗi ngày ${a.quickBattleMaxDaily || 0} lượt`);
+    const left = f.freeLeft + f.buyLeft;
+    const cost = f.nextCost;
+    ui.text('Text_des1', `Tốc Chiến có thể nhận ${f.minutes} phút lợi ích chiến đấu`);
+    ui.text('Text_card_des', `Mỗi ngày miễn phí ${f.freeTotal} lần, mua thêm ${f.buyTotal} lần`);
     ['Text_not_active', 'Text_activate', 'Text_vip_activated', 'Image_1', 'Button_question', 'Text_today_fight_free'].forEach(n => ui.hide(n));
     ui.text('Text_1', 'Có thể nhận được');
     ui.all('Text_fast_fight').forEach(t => {
-        if (t.closest('[data-n="Button_fast_fight"]')) ui.text(t, 'Đánh nhanh'); else ui.text(t, 'Còn hôm nay:');
+        if (t.closest('[data-n="Button_fast_fight"]')) ui.text(t, cost > 0 ? 'Tốc chiến' : 'Tốc Chiến miễn phí'); else ui.text(t, 'Còn hôm nay:');
     });
     ui.all('Text_fast_fight_0').forEach(t => { if (t.closest('[data-n="Button_fast_fight"]')) ui.hide(t); else ui.text(t, 'lượt'); });
     ui.text('Text_today_fight_num', String(left));
     const money = ui.el('Panel_money');
     if (cost > 0) {
+        if (money) { money.classList.remove('hvu-hide'); money.style.left = '250px'; money.style.bottom = '368px'; }
         const ic = ui.el('Image_money');
-        if (ic) { ic.style.backgroundImage = ''; ic.innerHTML = packIcon('cur:GEMS', 60) || ''; }
+        if (ic) { ic.innerHTML = ''; ic.style.backgroundImage = `url('${ITEM_ICON}8002.png')`; }
         ui.text('Text_cost_num', fmt(cost));
     } else if (money) {
-        ui.text('Text_cost_num', 'Miễn phí');
-        ui.hide('Image_money');
+        money.classList.add('hvu-hide');
     }
     const lv = ui.el('ListView_goods');
-    if (lv) {
-        lv.innerHTML = '';
-        lv.appendChild(rewardCells([['cur:GOLD', a.goldPerMin * 120], ['cur:EXP', a.expPerMin * 120], ['cur:STONES', Math.round(a.stonesPerMin * 120)]]));
-    }
+    if (lv) { lv.innerHTML = ''; lv.appendChild(itemRow(f.preview)); }
     ui.click('Button_fast_fight', async () => {
-        if (left <= 0) { showToast('Hết lượt đánh nhanh hôm nay.', true); return; }
-        if (cost > 0 && !(await openComicConfirmModal({ title: 'Đánh nhanh', desc: `Tốn ${fmt(cost)} kim cương cho lượt đánh nhanh này?` }))) return;
+        if (left <= 0 || cost < 0) { showToast('Đã dùng hết lượt', true); return; }
+        if (cost > 0 && !(await openComicConfirmModal({ title: 'Tốc chiến', desc: `Tốn ${fmt(cost)} Kim Cương cho lượt Tốc chiến này?` }))) return;
         try {
-            const r = await GameApi.quickBattle();
+            const r = await GameApi.fastFight();
             ui.close();
-            showToast(`Đánh nhanh: ${fmt(r.goldGained)} vàng • ${fmt(r.expGained)} EXP • ${fmt(r.stonesGained)} đá`);
-            await refreshState();
+            awardToast('Tốc chiến', r.award);
+            await Promise.all([refreshState(), loadChapter()]);
             renderControls();
         } catch (e) {
-            showToast(e.message || 'Không đánh nhanh được', true);
+            showToast(e.message || 'Không Tốc chiến được', true);
         }
     });
 }
@@ -302,17 +365,18 @@ async function buildRun() {
     const slotPos = (k) => HOOK_SLOTS[k] || [360, 600];
     hook.slotPos = slotPos;
     await loadTeam();
-    // quái: lấy đội địch của trận treo máy để có mẫu
-    let foes = [];
-    try {
-        const idle = await GameApi.getIdleBattle();
-        foes = (idle.initialUnits || []).filter(u => !u.playerSide).map(u =>
-            typeof u.assetKey === 'string' && u.assetKey.startsWith('sanim_') ? u.assetKey : modelFor(u.templateCode, u.role));
-    } catch { /* bỏ qua */ }
-    if (!foes.length) foes = ['sanim_131011'];
-    hook.foes = foes;
+    // quái: lấy đúng quái TAB_Level của ải kế tiếp (RoleShapesID gốc)
+    await refreshFoes();
+    const foes = hook.foes;
     hook.fxLayer = fxLayer;
     loop();
+}
+
+async function refreshFoes() {
+    if (!hook) return;
+    const lvl = chapter && (chapter.nextLevel || null);
+    const foes = (lvl?.monsters || []).map(m => `sanim_${m.shapeId}`);
+    hook.foes = foes.length ? foes : (hook.foes || ['sanim_131011']);
 }
 
 /** (Nạp lại) đội hình đang lưu lên sân chạy. */

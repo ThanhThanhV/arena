@@ -9,6 +9,7 @@ import com.academy.arena.domain.entity.FormationSlot;
 import com.academy.arena.domain.entity.GuildTech;
 import com.academy.arena.domain.entity.HeroInstance;
 import com.academy.arena.domain.entity.PlayerProfile;
+import com.academy.arena.domain.entity.OriginalEquipmentInstance;
 import com.academy.arena.domain.entity.OriginalHeroInstance;
 import com.academy.arena.domain.entity.RelicInstance;
 import com.academy.arena.domain.entity.SigilInstance;
@@ -25,6 +26,7 @@ import com.academy.arena.repository.EquipmentInstanceRepository;
 import com.academy.arena.repository.FormationSlotRepository;
 import com.academy.arena.repository.GuildTechRepository;
 import com.academy.arena.repository.HeroInstanceRepository;
+import com.academy.arena.repository.OriginalEquipmentInstanceRepository;
 import com.academy.arena.repository.OriginalHeroInstanceRepository;
 import com.academy.arena.repository.RelicRepository;
 import com.academy.arena.repository.SigilRepository;
@@ -66,6 +68,9 @@ public class CombatTeamBuilderService {
     private final OriginalHeroInstanceRepository originalHeroRepo;
     private final OriginalHeroCatalog originalHeroCatalog;
     private final OriginalHeroCombatProfileService originalCombatProfiles;
+    private final OriginalEquipmentInstanceRepository originalEquipRepo;
+    private final OriginalHeroStatCalculatorService originalStatCalc;
+    private final OriginalHeroSkillAdapter originalSkillAdapter;
 
     public CombatTeamBuilderService(HeroInstanceRepository heroRepo,
                                     FormationSlotRepository slotRepo,
@@ -79,7 +84,26 @@ public class CombatTeamBuilderService {
                                     GameCatalog catalog,
                                     StatCalculatorService statCalc) {
         this(heroRepo, slotRepo, equipmentRepo, guildTechRepo, talentItemRepo, sigilRepo, relicRepo,
-                artifactService, duelDiskService, catalog, statCalc, null, null, null);
+                artifactService, duelDiskService, catalog, statCalc, null, null, null, null, null, null);
+    }
+
+    public CombatTeamBuilderService(HeroInstanceRepository heroRepo,
+                                    FormationSlotRepository slotRepo,
+                                    EquipmentInstanceRepository equipmentRepo,
+                                    GuildTechRepository guildTechRepo,
+                                    TalentItemRepository talentItemRepo,
+                                    SigilRepository sigilRepo,
+                                    RelicRepository relicRepo,
+                                    ArtifactService artifactService,
+                                    DuelDiskService duelDiskService,
+                                    GameCatalog catalog,
+                                    StatCalculatorService statCalc,
+                                    OriginalHeroInstanceRepository originalHeroRepo,
+                                    OriginalHeroCatalog originalHeroCatalog,
+                                    OriginalHeroCombatProfileService originalCombatProfiles) {
+        this(heroRepo, slotRepo, equipmentRepo, guildTechRepo, talentItemRepo, sigilRepo, relicRepo,
+                artifactService, duelDiskService, catalog, statCalc,
+                originalHeroRepo, originalHeroCatalog, originalCombatProfiles, null, null, null);
     }
 
     @Autowired
@@ -96,7 +120,10 @@ public class CombatTeamBuilderService {
                                     StatCalculatorService statCalc,
                                     OriginalHeroInstanceRepository originalHeroRepo,
                                     OriginalHeroCatalog originalHeroCatalog,
-                                    OriginalHeroCombatProfileService originalCombatProfiles) {
+                                    OriginalHeroCombatProfileService originalCombatProfiles,
+                                    OriginalEquipmentInstanceRepository originalEquipRepo,
+                                    OriginalHeroStatCalculatorService originalStatCalc,
+                                    OriginalHeroSkillAdapter originalSkillAdapter) {
         this.heroRepo = heroRepo;
         this.slotRepo = slotRepo;
         this.equipmentRepo = equipmentRepo;
@@ -111,6 +138,9 @@ public class CombatTeamBuilderService {
         this.originalHeroRepo = originalHeroRepo;
         this.originalHeroCatalog = originalHeroCatalog;
         this.originalCombatProfiles = originalCombatProfiles;
+        this.originalEquipRepo = originalEquipRepo;
+        this.originalStatCalc = originalStatCalc;
+        this.originalSkillAdapter = originalSkillAdapter;
     }
 
     public Map<HeroRole, Integer> loadGuildTechLevels(Long playerId) {
@@ -248,9 +278,9 @@ public class CombatTeamBuilderService {
     }
 
     /**
-     * Playable migration bridge: source identity and initial attributes only.
-     * APK skill scripts are not translated into prototype SkillDefinition.
-     * Until the operator interpreter is ready, units use their source-named basic attack.
+     * GĐ 4.5 + 4.6 + 4.7: Xây dựng đội hình chiến đấu chuẩn APK cho 97 tướng gốc.
+     * Tính chỉ số thật từ TAB_Hero/TAB_BreakThrough/TAB_ElevateStar + nội tại + trang bị/ấn ký/thiên phú/bảo khí/Guild Tech/Duel Disk/Thần Khí,
+     * biên dịch kỹ năng chủ động từ TAB_Skill + TAB_Buffer và áp dụng đầy đủ khắc chế & Hào Quang Hệ theo HeroRace (1..6).
      */
     private TeamBuild buildOriginalHeroFormationTeam(PlayerProfile profile, List<FormationSlot> slots) {
         if (originalHeroRepo == null || originalHeroCatalog == null || originalCombatProfiles == null) {
@@ -258,9 +288,28 @@ public class CombatTeamBuilderService {
         }
         Map<Long, OriginalHeroInstance> owned = originalHeroRepo.findByPlayerIdOrderByIdAsc(profile.getId())
                 .stream().collect(Collectors.toMap(OriginalHeroInstance::getId, instance -> instance));
-        List<CombatUnit> units = new ArrayList<>();
-        long totalPower = 0L;
-        int deployed = 0;
+
+        Map<Long, List<OriginalEquipmentInstance>> origEqByHero = loadOriginalEquipmentByHero(profile.getId());
+        Map<Long, List<TalentItemInstance>> origTalentsByHero = loadOriginalTalentsByHero(profile.getId());
+        Map<Long, List<SigilInstance>> origSigilsByHero = loadOriginalSigilsByHero(profile.getId());
+        Map<Long, List<RelicInstance>> origRelicsByHero = loadOriginalRelicsByHero(profile.getId());
+        Map<HeroRole, Integer> techLevels = loadGuildTechLevels(profile.getId());
+        CombatEngineService.ArtifactCombatSpec artifactSpec = artifactService.getEquippedCombatSpec(profile);
+        DuelDiskService.DuelDiskFlatAura duelDiskAura = duelDiskService != null
+                ? duelDiskService.computeTeamAura(profile.getId())
+                : null;
+
+        record DeployedOriginal(
+                int slotIndex,
+                OriginalHeroInstance instance,
+                OriginalHeroCombatProfileService.CombatProfileDto profileData,
+                com.fasterxml.jackson.databind.JsonNode heroJson,
+                Faction faction,
+                HeroRole role
+        ) { }
+
+        List<DeployedOriginal> deployed = new ArrayList<>();
+        List<Faction> factions = new ArrayList<>();
         for (FormationSlot slot : slots) {
             Long instanceId = slot.getOriginalHeroInstanceId();
             if (instanceId == null) continue;
@@ -274,54 +323,136 @@ public class CombatTeamBuilderService {
             if (!heroJson.path("playable").asBoolean(false)) {
                 throw new IllegalStateException("Tướng " + base.name() + " là NPC/placeholder, không thể ra trận.");
             }
-
-            Map<Integer, Long> attributes = base.initialAttributes();
-            long hp = Math.max(1L, attributes.getOrDefault(2, base.racialLife() / 10000L));
-            long atk = Math.max(1L, attributes.getOrDefault(3, base.racialAttack() / 10000L));
-            long def = Math.max(0L, attributes.getOrDefault(4, base.racialDefense() / 10000L));
-            int spd = (int) Math.max(1L, attributes.getOrDefault(5, base.racialSpeed() / 10000L));
-            double accuracy = attributes.getOrDefault(105, 10000L) / 10000.0;
-            double critDamage = attributes.getOrDefault(106, 15000L) / 10000.0;
-            long power = hp + atk * 5L + def * 2L + spd * 10L;
-            HeroStatsDto stats = new HeroStatsDto(hp, atk, def, spd, 0.0,
-                    0.0, critDamage, accuracy, 0.0, 0.0, 0.0, 0.0,
-                    0.0, 0.0, 0.0, 0.0, power);
-
-            SkillDefinition unavailable = new SkillDefinition(
-                    "Chưa giải mã", "Kỹ năng APK đang được tích hợp.",
-                    SkillTargetType.FRONT_SINGLE, 0.0, 0.0, null, 0.0, 0, 0.0,
-                    false, 0.0, 0.0, Integer.MAX_VALUE, 1,
-                    false, false, false, 1);
-            String normalName = profileData.normalAttack() == null
-                    || profileData.normalAttack().name().isBlank()
-                    ? "Đánh thường" : profileData.normalAttack().name();
-            HeroTemplate originalCombatShell = new HeroTemplate(
-                    "ORIGINAL_" + profileData.originalHeroId(),
-                    base.name(), base.description(), Faction.CHAOS, HeroRole.DPS,
-                    base.quality() >= 16 ? Rarity.SSR : base.quality() >= 12 ? Rarity.SR : Rarity.R,
-                    (int) Math.min(Integer.MAX_VALUE, hp),
-                    (int) Math.min(Integer.MAX_VALUE, atk),
-                    (int) Math.min(Integer.MAX_VALUE, def),
-                    spd, 0.0, normalName, unavailable, unavailable,
-                    "", "", 0.0, 0.0, 0.0, 0, 0.0,
-                    null, "", "", 0.0,
-                    "sanim_" + heroJson.path("modelId").asText(), "#f97316", "#facc15");
-
-            int gridCell = profile.getFormationPattern().getGridCellForSlot(slot.getSlotIndex());
-            units.add(new CombatUnit("P_" + gridCell, true, gridCell, originalCombatShell,
-                    profileData.level(), 1, 1, false, stats, Map.of(), true));
-            totalPower += power;
-            deployed++;
-            if (deployed >= FormationPattern.MAX_TEAM_SIZE) break;
+            Faction faction = OriginalHeroStatCalculatorService.mapRaceToFaction(base.race());
+            HeroRole role = OriginalHeroStatCalculatorService.mapHeroTypeToRole(base.type());
+            factions.add(faction);
+            deployed.add(new DeployedOriginal(slot.getSlotIndex(), instance, profileData, heroJson, faction, role));
+            if (deployed.size() >= FormationPattern.MAX_TEAM_SIZE) break;
         }
-        if (units.isEmpty()) {
+        if (deployed.isEmpty()) {
             throw new IllegalStateException("Chưa có tướng gốc nào được xếp vào đội hình.");
         }
-        FactionAuraDto noPrototypeAura = new FactionAuraDto(
-                "Đội hình gốc", "Không áp dụng khắc chế/aura prototype trong giai đoạn chuyển đổi.",
-                0.0, 0.0, 0.0);
-        CombatEngineService.ArtifactCombatSpec artifactSpec = artifactService.getEquippedCombatSpec(profile);
-        return new TeamBuild(units, noPrototypeAura, artifactSpec, null, totalPower);
+
+        FactionAuraDto aura = statCalc != null ? statCalc.computeFactionAura(factions) : null;
+        if (aura == null) {
+            aura = new FactionAuraDto("Đội hình gốc", "Chưa kích hoạt Hào Quang hệ.", 0.0, 0.0, 0.0);
+        }
+
+        List<CombatUnit> units = new ArrayList<>();
+        long totalPower = 0L;
+        for (DeployedOriginal d : deployed) {
+            var profileData = d.profileData();
+            var base = profileData.base();
+            int gridCell = profile.getFormationPattern().getGridCellForSlot(d.slotIndex());
+            List<OriginalEquipmentInstance> eqs = origEqByHero.getOrDefault(d.instance().getId(), List.of());
+            List<TalentItemInstance> heroTalents = origTalentsByHero.getOrDefault(d.instance().getId(), List.of());
+            List<SigilInstance> heroSigils = origSigilsByHero.getOrDefault(d.instance().getId(), List.of());
+            List<RelicInstance> heroRelics = origRelicsByHero.getOrDefault(d.instance().getId(), List.of());
+
+            HeroStatsDto stats;
+            if (originalStatCalc != null) {
+                stats = originalStatCalc.computeFullCombatStats(
+                        profileData, eqs, heroTalents, heroSigils, heroRelics,
+                        techLevels.getOrDefault(d.role(), 0),
+                        duelDiskAura, artifactSpec, gridCell, profile.getFormationPattern(), aura);
+            } else {
+                Map<Integer, Long> attributes = base.initialAttributes();
+                long hp = Math.max(1L, attributes.getOrDefault(2, base.racialLife() / 10000L));
+                long atk = Math.max(1L, attributes.getOrDefault(3, base.racialAttack() / 10000L));
+                long def = Math.max(0L, attributes.getOrDefault(4, base.racialDefense() / 10000L));
+                int spd = (int) Math.max(1L, attributes.getOrDefault(5, base.racialSpeed() / 10000L));
+                double accuracy = attributes.getOrDefault(105, 10000L) / 10000.0;
+                double critDamage = attributes.getOrDefault(106, 15000L) / 10000.0;
+                long power = hp + atk * 5L + def * 2L + spd * 10L;
+                stats = new HeroStatsDto(hp, atk, def, spd, 0.0,
+                        0.0, critDamage, accuracy, 0.0, 0.0, 0.0, 0.0,
+                        0.0, 0.0, 0.0, 0.0, power);
+            }
+
+            OriginalHeroSkillAdapter.CompiledKit kit = originalSkillAdapter != null
+                    ? originalSkillAdapter.compile(profileData)
+                    : new OriginalHeroSkillAdapter.CompiledKit(
+                            profileData.normalAttack() == null || profileData.normalAttack().name().isBlank()
+                                    ? "Đánh thường" : profileData.normalAttack().name(),
+                            OriginalHeroSkillAdapter.unavailableSkill(),
+                            OriginalHeroSkillAdapter.unavailableSkill(),
+                            "", "",
+                            d.role() == HeroRole.CONTROL || d.role() == HeroRole.SUPPORT);
+
+            String activeModelId = (d.instance().getSelectedModelId() != null && !d.instance().getSelectedModelId().isBlank())
+                    ? d.instance().getSelectedModelId()
+                    : d.heroJson().path("modelId").asText();
+
+            HeroTemplate originalCombatShell = new HeroTemplate(
+                    "ORIGINAL_" + profileData.originalHeroId(),
+                    base.name(), base.description(), d.faction(), d.role(),
+                    base.quality() >= 16 ? Rarity.SSR : base.quality() >= 12 ? Rarity.SR : Rarity.R,
+                    (int) Math.min(Integer.MAX_VALUE, stats.hp()),
+                    (int) Math.min(Integer.MAX_VALUE, stats.atk()),
+                    (int) Math.min(Integer.MAX_VALUE, stats.def()),
+                    stats.spd(), stats.critRate(), kit.normalAttackName(),
+                    kit.activeSkill1(), kit.ultimateSkill(),
+                    kit.passiveName(), kit.passiveDesc(),
+                    0.0, 0.0, 0.0, 0, 0.0,
+                    null, "", "", 0.0,
+                    "sanim_" + activeModelId, d.faction().getColorHex(), "#facc15");
+
+            int tier = Math.max(1, profileData.breakthrough() + 1);
+            // Kỹ năng gốc đã lấy đúng dòng TAB_Skill theo cấp mở khóa nên skillLevel = 1 (không nhân chồng multiplier prototype).
+            CombatUnit unit = new CombatUnit("P_" + gridCell, true, gridCell, originalCombatShell,
+                    profileData.level(), tier, 1, false, stats,
+                    toSkillMap(heroTalents, heroSigils), true, kit.magicDamage());
+            if (originalSkillAdapter != null) {
+                unit.setGojoKit(originalSkillAdapter.buildGojoKit(profileData));
+            }
+            units.add(unit);
+            totalPower += stats.combatPower();
+        }
+        CombatEngineService.DuelDiskCombatSpec duelDiskSpec = duelDiskService != null
+                ? duelDiskService.buildCombatSpec(profile, units)
+                : null;
+        return new TeamBuild(units, aura, artifactSpec, duelDiskSpec, totalPower);
+    }
+
+    private Map<Long, List<OriginalEquipmentInstance>> loadOriginalEquipmentByHero(Long playerId) {
+        Map<Long, List<OriginalEquipmentInstance>> byHero = new HashMap<>();
+        if (originalEquipRepo == null) return byHero;
+        for (OriginalEquipmentInstance eq : originalEquipRepo.findByPlayerIdOrderByIdAsc(playerId)) {
+            if (eq.getEquippedOriginalHeroInstanceId() != null) {
+                byHero.computeIfAbsent(eq.getEquippedOriginalHeroInstanceId(), k -> new ArrayList<>()).add(eq);
+            }
+        }
+        return byHero;
+    }
+
+    private Map<Long, List<TalentItemInstance>> loadOriginalTalentsByHero(Long playerId) {
+        Map<Long, List<TalentItemInstance>> byHero = new HashMap<>();
+        for (TalentItemInstance ht : talentItemRepo.findByPlayerIdOrderByIdAsc(playerId)) {
+            if (ht.getEquippedOriginalHeroInstanceId() != null) {
+                byHero.computeIfAbsent(ht.getEquippedOriginalHeroInstanceId(), k -> new ArrayList<>()).add(ht);
+            }
+        }
+        return byHero;
+    }
+
+    private Map<Long, List<SigilInstance>> loadOriginalSigilsByHero(Long playerId) {
+        Map<Long, List<SigilInstance>> byHero = new HashMap<>();
+        for (SigilInstance s : sigilRepo.findByPlayerIdOrderByIdAsc(playerId)) {
+            if (s.getEquippedOriginalHeroInstanceId() != null) {
+                byHero.computeIfAbsent(s.getEquippedOriginalHeroInstanceId(), k -> new ArrayList<>()).add(s);
+            }
+        }
+        return byHero;
+    }
+
+    private Map<Long, List<RelicInstance>> loadOriginalRelicsByHero(Long playerId) {
+        Map<Long, List<RelicInstance>> byHero = new HashMap<>();
+        for (RelicInstance r : relicRepo.findByPlayerIdOrderByIdAsc(playerId)) {
+            if (r.getEquippedOriginalHeroInstanceId() != null) {
+                byHero.computeIfAbsent(r.getEquippedOriginalHeroInstanceId(), k -> new ArrayList<>()).add(r);
+            }
+        }
+        return byHero;
     }
 
     public TeamBuild buildTeamFromSlotHeroIds(PlayerProfile profile, List<Long> slotHeroIds, String emptyError) {

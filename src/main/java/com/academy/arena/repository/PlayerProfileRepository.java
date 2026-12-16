@@ -4,6 +4,7 @@ import com.academy.arena.domain.entity.PlayerProfile;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -33,4 +34,8 @@ public interface PlayerProfileRepository extends JpaRepository<PlayerProfile, Lo
 
     @Query("SELECT p FROM PlayerProfile p WHERE p.id NOT IN (SELECT u.playerId FROM UserAccount u) AND COALESCE(p.lastActiveAt, p.lastAfkClaimAt) < :cutoff")
     List<PlayerProfile> findStaleGuestProfiles(@Param("cutoff") Instant cutoff);
+
+    @Modifying(clearAutomatically = false, flushAutomatically = false)
+    @Query("UPDATE PlayerProfile p SET p.lastActiveAt = :now WHERE p.id = :id AND (p.lastActiveAt IS NULL OR p.lastActiveAt < :cutoff)")
+    int touchLastActiveAt(@Param("id") Long id, @Param("now") Instant now, @Param("cutoff") Instant cutoff);
 }

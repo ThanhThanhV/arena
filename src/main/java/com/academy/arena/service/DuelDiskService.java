@@ -19,7 +19,7 @@ import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
 @Service
-public class DuelDiskService {
+public class  DuelDiskService {
 
     public static final int MAX_TIER = 7;
     public static final int LEVELS_PER_TIER = 30;

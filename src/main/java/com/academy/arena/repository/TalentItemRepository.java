@@ -12,6 +12,10 @@ public interface TalentItemRepository extends JpaRepository<TalentItemInstance, 
 
     List<TalentItemInstance> findByPlayerIdAndEquippedHeroIdOrderByEquippedSlotIndexAsc(Long playerId, Long equippedHeroId);
 
+    List<TalentItemInstance> findByPlayerIdAndEquippedOriginalHeroInstanceIdOrderByEquippedSlotIndexAsc(Long playerId, Long equippedOriginalHeroInstanceId);
+
+    Optional<TalentItemInstance> findByPlayerIdAndEquippedOriginalHeroInstanceIdAndEquippedSlotIndex(Long playerId, Long equippedOriginalHeroInstanceId, Integer equippedSlotIndex);
+
     Optional<TalentItemInstance> findByIdAndPlayerId(Long id, Long playerId);
 
     Optional<TalentItemInstance> findByPlayerIdAndEquippedHeroIdAndEquippedSlotIndex(Long playerId, Long equippedHeroId, Integer equippedSlotIndex);

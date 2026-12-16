@@ -16,14 +16,81 @@ const RELIC_SETS = [['CRIMSON_FLAME', 'Liệt Diễm Bá Vương'], ['VOID_AEGIS
 // ------------------------------------------------------------------ hộp chọn đơn giản (cùng kiểu hộp xác nhận)
 const CSS = `
 .ch-ov{position:fixed;inset:0;z-index:2100;background:rgba(0,0,0,.62);display:grid;place-items:center}
-.ch-box{width:min(440px,90vw);max-height:80vh;display:flex;flex-direction:column;background:linear-gradient(#fff8e6,#f3dfb4);border:3px solid #8a5a24;border-radius:14px;overflow:hidden;color:#4a2c10;font-family:system-ui,sans-serif}
-.ch-head{background:linear-gradient(#c8852e,#9b5d1c);color:#fff;font-weight:800;padding:10px 14px;text-align:center;font-size:17px}
-.ch-list{overflow:auto;padding:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
-.ch-opt{border:2px solid #b98a4a;border-radius:10px;background:#fffdf5;padding:8px 6px;cursor:pointer;text-align:center;font-weight:700;font-size:14px}
+.ch-box{width:min(520px,94vw);max-height:86vh;display:flex;flex-direction:column;background:linear-gradient(#fff8e6,#f3dfb4);border:3px solid #8a5a24;border-radius:14px;overflow:hidden;color:#4a2c10;font-family:'HVBV-UTM',system-ui,sans-serif}
+.ch-head{background:linear-gradient(#c8852e,#9b5d1c);color:#fff;font-weight:800;padding:10px 14px;text-align:center;font-size:18px}
+.ch-bar{padding:8px 10px 0;display:flex;flex-direction:column;gap:6px}
+.ch-search{width:100%;box-sizing:border-box;padding:7px 10px;border:2px solid #b98a4a;border-radius:9px;background:#fffdf5;font-size:14px;color:#3d220a}
+.ch-chips{display:flex;flex-wrap:wrap;gap:5px}
+.ch-chip{border:1.5px solid #9d7137;border-radius:999px;padding:4px 9px;background:#fff8e6;color:#5a3714;font-size:12px;font-weight:800;cursor:pointer}
+.ch-chip.on{background:#c8852e;color:#fff;border-color:#7a440d}
+.ch-list{overflow:auto;padding:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(106px,1fr));gap:8px}
+.ch-opt{border:2px solid #b98a4a;border-radius:10px;background:#fffdf5;padding:7px 5px;cursor:pointer;text-align:center;font-weight:700;font-size:13px}
 .ch-opt:hover{background:#ffe9b0}
 .ch-opt img{width:64px;height:64px;object-fit:cover;border-radius:8px;display:block;margin:0 auto 4px}
-.ch-opt small{display:block;font-weight:500;color:#7a5a36;font-size:12px}
+.ch-opt small{display:block;font-weight:600;color:#7a5a36;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ch-foot{padding:8px;text-align:center}.ch-foot button{padding:8px 22px;border-radius:9px;border:2px solid #6b3f12;background:#e9dcc3;font-weight:800;cursor:pointer}`;
+
+const ORIGINAL_RACES = [
+    [0, 'Tất cả'], [1, 'Khoa Học'], [2, 'Ma Pháp'], [3, 'Chiến Đấu'], [4, 'Thần Minh'], [5, 'Ác Ma'], [7, 'Hỗn Loạn'],
+];
+
+function openOriginalHeroChoice(title, heroes) {
+    if (!document.getElementById('ch-css')) {
+        const st = document.createElement('style');
+        st.id = 'ch-css';
+        st.textContent = CSS;
+        document.head.appendChild(st);
+    }
+    return new Promise(resolve => {
+        const ov = document.createElement('div');
+        ov.className = 'ch-ov';
+        ov.innerHTML = `<div class="ch-box">
+            <div class="ch-head">${escapeHtml(title)} (${heroes.length} Anh Hùng gốc)</div>
+            <div class="ch-bar">
+                <input class="ch-search" type="search" placeholder="Tìm tên tướng (VD: Tohka, Gilgamesh, Mikasa, Saitama, Rimuru…)">
+                <div class="ch-chips">${ORIGINAL_RACES.map(([r, lbl]) => `<button type="button" class="ch-chip ${r === 0 ? 'on' : ''}" data-race="${r}">${lbl}</button>`).join('')}</div>
+            </div>
+            <div class="ch-list"></div>
+            <div class="ch-foot"><button type="button" data-cancel>Huỷ</button></div>
+        </div>`;
+        const list = ov.querySelector('.ch-list');
+        const search = ov.querySelector('.ch-search');
+        let raceFilter = 0;
+        let query = '';
+        const draw = () => {
+            list.innerHTML = '';
+            const q = query.trim().toLowerCase();
+            const filtered = heroes.filter(h => {
+                if (raceFilter !== 0 && Number(h.race) !== raceFilter) return false;
+                if (q && !h.displayName.toLowerCase().includes(q) && !(h.name || '').toLowerCase().includes(q)) return false;
+                return true;
+            });
+            filtered.forEach(h => {
+                const b = document.createElement('div');
+                b.className = 'ch-opt';
+                b.innerHTML = `<img src="/classic-game/res/icon/HeroHead/herohead_${escapeHtml(h.modelId)}.png" alt="">${escapeHtml(h.displayName)}<small>${'★'.repeat(Math.min(5, h.initialStar || 5))} • ${escapeHtml(h.raceName || '')}</small>`;
+                b.onclick = () => { ov.remove(); resolve(String(h.id)); };
+                list.appendChild(b);
+            });
+            if (!filtered.length) {
+                list.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:24px;color:#7a5a36">Không tìm thấy anh hùng phù hợp</div>';
+            }
+        };
+        search.oninput = () => { query = search.value; draw(); };
+        ov.querySelectorAll('.ch-chip').forEach(btn => {
+            btn.onclick = () => {
+                raceFilter = Number(btn.dataset.race);
+                ov.querySelectorAll('.ch-chip').forEach(x => x.classList.toggle('on', x === btn));
+                draw();
+            };
+        });
+        const done = () => { ov.remove(); resolve(null); };
+        ov.querySelector('[data-cancel]').onclick = done;
+        ov.onclick = (e) => { if (e.target === ov) done(); };
+        document.body.appendChild(ov);
+        draw();
+    });
+}
 
 function openChoice(title, options) {
     if (!document.getElementById('ch-css')) {
@@ -56,6 +123,16 @@ function openChoice(title, options) {
 async function askSelection(it) {
     const kind = it.selectionKind || 'NONE';
     if (kind === 'NONE') return {};
+    if (kind === 'ORIGINAL_HERO') {
+        const col = await GameApi.getOriginalHeroCollection();
+        const playable = (col?.heroes || [])
+            .map(e => e.source)
+            .filter(h => h && h.playable === true)
+            .map(h => ({ ...h, displayName: h.originalName || h.name || `#${h.id}` }))
+            .sort((a, b) => (Number(b.initialStar || 0) - Number(a.initialStar || 0)) || (Number(b.quality || 0) - Number(a.quality || 0)) || a.displayName.localeCompare(b.displayName, 'vi'));
+        const id = await openOriginalHeroChoice(it.name, playable);
+        return id == null ? null : { choiceCode: id };
+    }
     if (kind === 'OWNED_HERO') {
         const heroes = state.data?.heroes || [];
         const id = await openChoice(it.name, heroes.map(h => ({ value: h.id, label: h.name, sub: `Lv.${h.level} • ${h.stars}★ • ${h.shards || 0} mảnh`, img: heroHeadUrl(h) })));
@@ -81,7 +158,16 @@ function block(ui, name, title, text) {
     if (!fn) return null;
     fn.text('Text_basic_des', title);
     const v = fn.text('Text_basic_des_0', text);
-    if (v) { v.style.left = '104px'; v.style.fontSize = '20px'; v.style.whiteSpace = 'normal'; v.style.width = '300px'; }
+    if (v) {
+        v.style.left = '108px';
+        v.style.fontSize = '19px';
+        v.style.lineHeight = '1.35';
+        v.style.whiteSpace = 'normal';
+        v.style.width = '296px';
+        v.style.paddingTop = '6px';
+        v.style.paddingBottom = '10px';
+    }
+    fn.root.style.height = '96px';
     fn.hide('Panel_item_type');
     return fn.root;
 }
@@ -110,6 +196,9 @@ export async function openItemTips(it, after) {
                 const r = await GameApi.openInventoryItem(it.code, sel.heroId ?? null, sel.choiceCode ?? null);
                 showToast(r?.message || `Đã dùng ${it.name}`);
                 ui.close();
+                if (it.selectionKind === 'ORIGINAL_HERO') {
+                    document.dispatchEvent(new Event('classic:original-heroes-changed'));
+                }
                 await refreshState();
                 if (typeof after === 'function') after();
             } catch (e) {

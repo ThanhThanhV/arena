@@ -64,6 +64,17 @@ public class CombatUnit {
         }
     }
 
+    public record GojoKitSpec(
+            double redCounterMult,
+            double basicAfter10Mult,
+            boolean sixEyesUnlocked,
+            double sixEyesDrPerStack,
+            double sixEyesAtkOnKill,
+            double sixEyesChaseMult,
+            boolean domainUnlocked,
+            double domainDmgTakenBonus
+    ) { }
+
     private final String unitId;
     private final boolean playerSide;
     private final int slotIndex;
@@ -114,6 +125,13 @@ public class CombatUnit {
     private int pursuitsThisTurn = 0;
     private CombatUnit lastAttacker;
     private List<CombatUnit> team = List.of();
+    private List<CombatUnit> opponents = List.of();
+    private GojoKitSpec gojoKit;
+    private double domainVulnerabilityBonus = 0.0;
+    private int sixEyesDrTurns = 0;
+    private double sixEyesDrTotal = 0.0;
+    private int sixEyesAtkStacks = 0;
+    private double sixEyesAtkBonusTotal = 0.0;
 
     public CombatUnit(String unitId, boolean playerSide, int slotIndex, HeroTemplate template,
                       int level, boolean boss, HeroStatsDto stats) {
@@ -140,6 +158,13 @@ public class CombatUnit {
     public CombatUnit(String unitId, boolean playerSide, int slotIndex, HeroTemplate template,
                       int level, int tier, int skillLevel, boolean boss, HeroStatsDto stats,
                       Map<TalentCode, Integer> unitTalents, boolean talentsAppliedToStats) {
+        this(unitId, playerSide, slotIndex, template, level, tier, skillLevel, boss, stats, unitTalents, talentsAppliedToStats, null);
+    }
+
+    public CombatUnit(String unitId, boolean playerSide, int slotIndex, HeroTemplate template,
+                      int level, int tier, int skillLevel, boolean boss, HeroStatsDto stats,
+                      Map<TalentCode, Integer> unitTalents, boolean talentsAppliedToStats,
+                      Boolean magicDamageOverride) {
         this.unitId = unitId;
         this.playerSide = playerSide;
         this.slotIndex = slotIndex;
@@ -164,7 +189,7 @@ public class CombatUnit {
         this.lifeSteal = stats.lifeSteal();
         this.healBonus = stats.healBonus();
         this.talentsAppliedToStats = talentsAppliedToStats;
-        this.magicDamage = HeroDamageType.isMagic(template);
+        this.magicDamage = magicDamageOverride != null ? magicDamageOverride : HeroDamageType.isMagic(template);
         this.passive2Unlocked = tier >= 2;
         this.skillLevel = Math.max(1, skillLevel);
         this.skill1Cd = 0;
@@ -203,7 +228,7 @@ public class CombatUnit {
         double upMult = atkUp != null ? (1.0 + atkUp.getValue()) : 1.0;
         double downMult = atkDown != null ? Math.max(0.3, 1.0 - atkDown.getValue()) : 1.0;
         double auraMult = 1.0 + talentAuraValue(TalentCode.DESCEND);
-        double mult = upMult * downMult * (1.0 + permanentAtkBonusPct) * auraMult;
+        double mult = upMult * downMult * (1.0 + permanentAtkBonusPct + sixEyesAtkBonusTotal) * auraMult;
         return Math.round(baseAtk * mult);
     }
 
@@ -331,13 +356,20 @@ public class CombatUnit {
     }
 
     public double getDamageTakenMultiplier() {
-        return hasStatus(StatusEffectType.FREEZE) ? 1.15 : 1.0;
+        double mult = hasStatus(StatusEffectType.FREEZE) ? 1.15 : 1.0;
+        if (domainVulnerabilityBonus > 0.0) {
+            mult *= (1.0 + domainVulnerabilityBonus);
+        }
+        return mult;
     }
 
     public double getDirectDamageReductionMultiplier() {
         double dr = damageReduction;
         // Miễn S.Thương: đầu trận +Miễn sát thương 4 lượt, không thể thanh tẩy
         dr += talentAuraValue(TalentCode.START_GUARD);
+        if (sixEyesDrTurns > 0 && sixEyesDrTotal > 0.0) {
+            dr += sixEyesDrTotal;
+        }
         return Math.max(0.40, 1.0 - Math.min(0.60, dr));
     }
 
@@ -473,6 +505,50 @@ public class CombatUnit {
         this.team = team != null ? team : List.of();
     }
 
+    public List<CombatUnit> getOpponents() {
+        return opponents;
+    }
+
+    public void setOpponents(List<CombatUnit> opponents) {
+        this.opponents = opponents != null ? opponents : List.of();
+    }
+
+    public GojoKitSpec getGojoKit() {
+        return gojoKit;
+    }
+
+    public void setGojoKit(GojoKitSpec gojoKit) {
+        this.gojoKit = gojoKit;
+    }
+
+    public void applyDomainVulnerability(double bonus) {
+        this.domainVulnerabilityBonus = Math.max(this.domainVulnerabilityBonus, Math.max(0.0, bonus));
+    }
+
+    public double getDomainVulnerabilityBonus() {
+        return domainVulnerabilityBonus;
+    }
+
+    public void activateSixEyesDr(double drTotal, int rounds) {
+        this.sixEyesDrTotal = Math.max(0.0, drTotal);
+        this.sixEyesDrTurns = Math.max(0, rounds);
+    }
+
+    public int getSixEyesDrTurns() {
+        return sixEyesDrTurns;
+    }
+
+    public boolean addSixEyesAtkStack(double pctPerStack) {
+        if (sixEyesAtkStacks >= 3) return false;
+        sixEyesAtkStacks++;
+        sixEyesAtkBonusTotal += pctPerStack;
+        return true;
+    }
+
+    public int getSixEyesAtkStacks() {
+        return sixEyesAtkStacks;
+    }
+
     public boolean isResurrectionUsed() {
         return resurrectionUsed;
     }
@@ -491,6 +567,9 @@ public class CombatUnit {
     public void tickCooldownsForNewRound() {
         this.skill1Cd = Math.max(0, this.skill1Cd - 1);
         this.skill2Cd = Math.max(0, this.skill2Cd - 1);
+        if (this.sixEyesDrTurns > 0) {
+            this.sixEyesDrTurns--;
+        }
     }
 
     public void reduceCooldowns(int delta) {

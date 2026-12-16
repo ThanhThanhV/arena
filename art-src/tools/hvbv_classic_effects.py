@@ -1,10 +1,19 @@
 #!/usr/bin/env python3
-"""Sinh <pack>/classic/effects.json: hiệu ứng chiêu thức gốc (TAB_EffectPerfor) cho từng tướng.
+"""Sinh <pack>/classic/effects.json: hiệu ứng chiêu thức gốc (TAB_Skill -> TAB_Effect -> TAB_EffectPerfor + TAB_Skin).
 
-PerforID của tướng = heroId*1000 + 10 (đánh thường) / 110 (kỹ năng) / 310 (tuyệt kỹ), skin dùng 30/130/330.
-Mỗi mục: st/so = StartEffectType/Offset, start = [[seffectId, z, animIdx]...], ht = HitEffectType,
-hit = [seffectId, z, animIdx] | null, move/off = WhetherMove/SkillOffset, sc/sf = StartEffectCorrect/Start_Flip, dark, big (cắt cảnh tuyệt kỹ), scene = u_SceneEffectId, sm/sof = di chuyển/lệch cảnh.
-Chỉ dùng cục bộ (pack đã gitignore).
+Tra đúng PerforID từ TAB_Skill.s_Script (#effectId) -> TAB_Effect[effectId].PerforID (rơi về heroId*1000 + 10/110/310 nếu thiếu),
+đồng thời xuất thêm bản ghi riêng theo skin (TAB_Skin.u_EffectPerforID) theo khóa modelId.
+
+Mỗi mục chứa đủ trường diễn hoạt chuẩn Hero.lua:
+  act  = ActionType (1=att, 2=skill, 3=ultimateskill, 4..9=superskill..superskill6)
+  move = WhetherMove (0..8), off = SkillOffset
+  st/so = StartEffectType/Offset, start = [[seffectId, z, animIdx]...], sc = StartEffectCorrect, sf = Start_Flip
+  ht   = HitEffectType (1=thân, 2=chân, 3=đầu), hit = [seffectId, z, animIdx] | null
+  at   = AuxiliaryEffectType (1=thân, 2=chân, 3=đầu), aux = [[seffectId, z, animIdx]...]
+  sxa  = isScaleXAuto
+  orb  = OrbType (1..4), orbId = OrbEffect
+  scene = [[seffectId, z, animIdx]...], sm = SceneEffectWhetherMove, sof = SceneEffectIdOffset, srev = SceneReversal
+  dark = Dark, big = BigMove, cam = Camera
 
 python3 -I hvbv_classic_effects.py C:/Users/ADMIN/Downloads/game/assets src/main/resources/static/assets/hvbv-pack
 """
@@ -16,10 +25,10 @@ import sys
 GAME, PACK = sys.argv[1], sys.argv[2]
 DATA = os.path.join(GAME, 'src', 'data')
 SEFFECT = os.path.join(GAME, 'res', 'seffect')
+HERO_SRC = os.path.join(os.path.dirname(PACK), '..', 'classic', 'data', 'original-hero-source.json')
 
 
 def parse(s):
-    """Bảng Lua literal → Python (chỉ số, chuỗi, bảng lồng)."""
     s = s.strip()
     js = re.sub(r'\{', '[', s)
     js = re.sub(r'\}', ']', js)
@@ -46,8 +55,15 @@ def load_tab(name):
     return header, rows
 
 
-header, perf = load_tab('EffectPerfor')
-c = {h: i for i, h in enumerate(header)}
+eh, eff_rows = load_tab('Effect')
+ec = {h: i for i, h in enumerate(eh)}
+
+ph, perf = load_tab('EffectPerfor')
+pc = {h: i for i, h in enumerate(ph)}
+
+sh, skin_rows = load_tab('Skin')
+sc_map = {h: i for i, h in enumerate(sh)} if sh else {}
+
 have = {f[len('seffect_'):-len('.json')] for f in os.listdir(SEFFECT) if f.startswith('seffect_') and f.endswith('.json')}
 
 
@@ -59,27 +75,122 @@ def entry(pid):
     r = perf.get(pid)
     if not r:
         return None
-    g = lambda k: r[c[k]]
-    start = [e[:3] for e in g('u_StartEffect') if ok(e)]
+    g = lambda k: r[pc[k]] if k in pc else 0
+    start = [e[:3] for e in (g('u_StartEffect') or []) if ok(e)]
+    aux = [e[:3] for e in (g('u_AuxiliaryEffect') or []) if ok(e)]
     hit = g('u_HitEffect')
-    scene = [e[:3] for e in g('u_SceneEffectId') if ok(e)]
+    scene = [e[:3] for e in (g('u_SceneEffectId') or []) if ok(e)]
+    orb_id = g('OrbEffect') or 0
+    if orb_id and str(orb_id) not in have:
+        orb_id = 0
     return {
+        'pid': pid,
+        'act': g('ActionType'),
         'st': g('StartEffectType'), 'so': g('StartEffectOffset'), 'start': start,
         'ht': g('HitEffectType'), 'hit': hit[:3] if ok(hit) else None,
-        'move': g('WhetherMove'), 'off': g('SkillOffset'), 'sc': g('StartEffectCorrect'), 'sf': g('Start_Flip'), 'dark': g('Dark'), 'big': g('BigMove'),
-        'orb': g('OrbType'), 'orbId': g('OrbEffect'),
+        'at': g('AuxiliaryEffectType'), 'aux': aux,
+        'sxa': g('isScaleXAuto'),
+        'move': g('WhetherMove'), 'off': g('SkillOffset'),
+        'sc': g('StartEffectCorrect'), 'sf': g('Start_Flip'),
+        'dark': g('Dark'), 'big': g('BigMove'), 'cam': g('Camera'),
+        'orb': g('OrbType'), 'orbId': orb_id,
         'scene': scene, 'sm': g('SceneEffectWhetherMove'), 'sof': g('SceneEffectIdOffset'), 'srev': g('SceneReversal'),
     }
 
 
+def resolve_perfor_id(hero_id, skill_obj, fallback_suffix):
+    fallback = hero_id * 1000 + fallback_suffix
+    if skill_obj and skill_obj.get('levels'):
+        lv1 = skill_obj['levels'][0].get('values', [])
+        script = str(lv1[12] if len(lv1) > 12 else '')
+        for eid_str in re.findall(r'[#?&](\d{5,})', script):
+            er = eff_rows.get(int(eid_str))
+            if not er:
+                continue
+            pid = int(er[ec['PerforID']])
+            if pid in (1001, 1002):
+                # Hero.lua L1051: PerforID 1001/1002 ưu tiên heroId*1000+10 nếu có
+                if fallback in perf:
+                    return fallback
+                return pid
+            if pid > 0 and pid in perf:
+                return pid
+    return fallback if fallback in perf else None
+
+
+source_by_id = {}
+if os.path.exists(HERO_SRC):
+    for h in json.load(open(HERO_SRC, encoding='utf-8')).get('heroes', []):
+        source_by_id[int(h['id'])] = h
+
 heroes = json.load(open(os.path.join(PACK, 'classic', 'heroes.json'), encoding='utf-8'))['heroes']
 out = {'basic': entry(1001)}
+hero_exported = 0
+skin_keys = set()
+aux_exported = 0
+
 for h in heroes:
-    hid = h['id']
-    e = {k: entry(hid * 1000 + n) for k, n in (('att', 10), ('skill', 110), ('ult', 310))}
+    hid = int(h['id'])
+    src_h = source_by_id.get(hid)
+    normal_sk = src_h.get('normalAttack') if src_h else None
+    active_sks = []
+    if src_h:
+        for sk in src_h.get('skills', []):
+            lv1 = sk['levels'][0]['values'] if sk.get('levels') else []
+            if len(lv1) > 5 and lv1[5] == 2:
+                active_sks.append((lv1[9], lv1[20] if len(lv1) > 20 else 0, sk['groupId'], sk))
+        active_sks.sort(key=lambda x: (x[0], x[1], x[2]))
+
+    kn1_sk = active_sks[0][3] if len(active_sks) >= 1 else None
+    kn3_sk = active_sks[1][3] if len(active_sks) >= 2 else None
+
+    # Ngoại lệ bản gốc (vd: Gojo Satoru 52517): toàn bộ 4 chiêu đều Type=3 nhưng có đủ EffectPerfor 110 (Phản Chuyển-Hách), 310 (Lục Nhãn truy kích) và 410 (Triển khai Khoảng Trống Vô Tận ActionType=4 BigMove=1).
+    ult_fallback = 410 if (not active_sks and (hid * 1000 + 410) in perf) else 310
+    pid_map = {
+        'att': resolve_perfor_id(hid, normal_sk, 10),
+        'skill': resolve_perfor_id(hid, kn1_sk, 110),
+        'ult': resolve_perfor_id(hid, kn3_sk, ult_fallback),
+    }
+    if not active_sks and (hid * 1000 + 410) in perf and (hid * 1000 + 310) in perf:
+        pid_map['chase'] = hid * 1000 + 310
+    e = {k: entry(pid) for k, pid in pid_map.items() if pid}
     e = {k: v for k, v in e.items() if v}
     if e:
         out[str(hid)] = e
+        hero_exported += 1
+        for v in e.values():
+            if v.get('aux'):
+                aux_exported += 1
+
+    # Xuất bản ghi riêng cho skin theo TAB_Skin.u_EffectPerforID (khóa = modelId, vd: "425021_1")
+    if sc_map:
+        for sid, srow in skin_rows.items():
+            if int(srow[sc_map.get('HeroId', -1)]) != hid:
+                continue
+            model_suffix = str(srow[sc_map.get('s_ModelId', -1)])
+            remaps = {}
+            for pair in (srow[sc_map.get('u_EffectPerforID', -1)] or []):
+                if isinstance(pair, list) and len(pair) >= 2:
+                    remaps[int(pair[0])] = int(pair[1])
+            if not remaps:
+                continue
+            se = {}
+            for k, orig_pid in pid_map.items():
+                if not orig_pid:
+                    continue
+                new_pid = remaps.get(orig_pid, orig_pid)
+                ent = entry(new_pid)
+                if ent:
+                    se[k] = ent
+            if se:
+                model_key = f"{hid}1{model_suffix}"
+                if model_key not in skin_keys:
+                    out[model_key] = se
+                    skin_keys.add(model_key)
+                    for v in se.values():
+                        if v.get('aux'):
+                            aux_exported += 1
+
 path = os.path.join(PACK, 'classic', 'effects.json')
 json.dump(out, open(path, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-print(path, len(out) - 1, 'tướng')
+print(f"{path}: {hero_exported} tướng + {len(skin_keys)} skin, {aux_exported} chiêu có AuxiliaryEffect")

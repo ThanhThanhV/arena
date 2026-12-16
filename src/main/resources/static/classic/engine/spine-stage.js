@@ -8,6 +8,32 @@ export const HERO_SCALE = 0.3;
 const W = 720;
 const H = 1280;
 
+// APK gốc đổi tên file texture của Gojo Satoru (sanim_525171.atlas trỏ sanim_525171.png nhưng file thật là gojo.png)
+const TEXTURE_ALIASES = {
+    'sanim_525171.png': 'gojo.png',
+};
+
+/** Trích đúng danh sách trang ảnh của file .atlas (chỉ lấy dòng *.png ngay trước dòng "size:"), tránh nhầm tên vùng ảnh kết thúc bằng .png. */
+export function extractAtlasPages(atlasText) {
+    const lines = String(atlasText || '').split(/\r?\n/);
+    const pages = [];
+    for (let i = 0; i < lines.length; i++) {
+        const cur = lines[i].trim();
+        if (!/\.png$/i.test(cur)) continue;
+        let next = '';
+        for (let j = i + 1; j < lines.length; j++) {
+            const t = lines[j].trim();
+            if (t) { next = t; break; }
+        }
+        if (/^size\s*:/i.test(next)) pages.push(cur);
+    }
+    return pages;
+}
+
+function resolveAtlasTexture(pg) {
+    return TEXTURE_ALIASES[pg] || pg;
+}
+
 /** Bộ nạp attachment bỏ qua vùng ảnh không có trong atlas (một số mẫu gốc tham chiếu hiệu ứng ở atlas khác). */
 export function tolerantLoader(atlas) {
     const loader = new spine.AtlasAttachmentLoader(atlas);
@@ -57,13 +83,14 @@ export class SpineStage {
                     requestAnimationFrame(step);
                     return;
                 }
-                const pages = atlasText.split(/\r?\n/).map(x => x.trim()).filter(x => /\.png$/i.test(x));
-                pages.forEach(pg => { if (this.assets.get(dir + pg) === undefined && !failed(dir + pg)) this.assets.loadTexture(dir + pg); });
+                const pages = extractAtlasPages(atlasText);
+                const resolvedPages = pages.map(pg => resolveAtlasTexture(pg));
+                resolvedPages.forEach(pg => { if (this.assets.get(dir + pg) === undefined && !failed(dir + pg)) this.assets.loadTexture(dir + pg); });
                 const waitPages = () => {
-                    if (pages.some(pg => failed(dir + pg))) { reject(new Error('Không tải được ảnh ' + model)); return; }
-                    if (!pages.every(pg => this.assets.get(dir + pg) !== undefined)) { requestAnimationFrame(waitPages); return; }
+                    if (resolvedPages.some(pg => failed(dir + pg))) { reject(new Error('Không tải được ảnh ' + model)); return; }
+                    if (!resolvedPages.every(pg => this.assets.get(dir + pg) !== undefined)) { requestAnimationFrame(waitPages); return; }
                     try {
-                        const atlas = new spine.TextureAtlas(atlasText, (path) => this.assets.get(dir + path));
+                        const atlas = new spine.TextureAtlas(atlasText, (path) => this.assets.get(dir + resolveAtlasTexture(path)));
                         const sj = new spine.SkeletonJson(tolerantLoader(atlas));
                         resolve(sj.readSkeletonData(json));
                     } catch (e) {
@@ -100,14 +127,22 @@ export class SpineStage {
 
     /**
      * Phát một hiệu ứng (seffect) một lần rồi tự xoá. z < 0: dưới tướng (Panel_down_effect_layer), ngược lại trên tướng.
+     * Tự động fallback animation_0 / animation / animation đầu tiên nếu tên animation_<idx> không tồn tại trong file.
      * @returns {object|null}
      */
-    addEffect(data, anim, x, y, { scale = HERO_SCALE, flip = false, z = 5, onEvent = null, loop = false } = {}) {
-        if (!data || !data.findAnimation(anim)) return null;
+    addEffect(data, anim, x, y, { scale = HERO_SCALE, flip = false, z = 5, onEvent = null, loop = false, rotation = 0 } = {}) {
+        if (!data) return null;
+        let resolvedAnim = anim;
+        if (!data.findAnimation(resolvedAnim)) {
+            if (data.findAnimation('animation_0')) resolvedAnim = 'animation_0';
+            else if (data.findAnimation('animation')) resolvedAnim = 'animation';
+            else if (data.animations && data.animations.length > 0) resolvedAnim = data.animations[0].name;
+            else return null;
+        }
         const sk = new spine.Skeleton(data);
         const st = new spine.AnimationState(new spine.AnimationStateData(data));
-        const a = { kind: 'fx', z, sk, st, data, x, y, scale, sx: 1, flip, alpha: 1 };
-        st.setAnimation(0, anim, loop);
+        const a = { kind: 'fx', z, sk, st, data, animName: resolvedAnim, x, y, scale, sx: 1, flip, alpha: 1, rot: rotation || 0 };
+        st.setAnimation(0, resolvedAnim, loop);
         st.addListener({
             event: (_e, ev) => { if (onEvent) onEvent(ev.data.name); },
             complete: () => { if (!loop) a.done = true; },
@@ -123,8 +158,10 @@ export class SpineStage {
         a.sk.x = a.x;
         a.sk.y = a.y;
         a.sk.flipX = a.flip;
-        a.sk.getRootBone().scaleX = a.scale * a.sx;
-        a.sk.getRootBone().scaleY = a.scale;
+        const root = a.sk.getRootBone();
+        root.scaleX = a.scale * a.sx;
+        root.scaleY = a.scale;
+        if (a.rot) root.rotation = a.rot;
         a.sk.color.a = a.alpha;
         a.sk.updateWorldTransform();
         this.renderer.draw(this.batcher, a.sk);

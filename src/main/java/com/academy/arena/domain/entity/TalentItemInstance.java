@@ -31,6 +31,9 @@ public class TalentItemInstance {
     @Column(name = "equipped_hero_id")
     private Long equippedHeroId;
 
+    @Column(name = "equipped_original_hero_instance_id")
+    private Long equippedOriginalHeroInstanceId;
+
     @Column(name = "equipped_slot_index")
     private Integer equippedSlotIndex;
 
@@ -75,6 +78,14 @@ public class TalentItemInstance {
 
     public void setEquippedHeroId(Long equippedHeroId) {
         this.equippedHeroId = equippedHeroId;
+    }
+
+    public Long getEquippedOriginalHeroInstanceId() {
+        return equippedOriginalHeroInstanceId;
+    }
+
+    public void setEquippedOriginalHeroInstanceId(Long equippedOriginalHeroInstanceId) {
+        this.equippedOriginalHeroInstanceId = equippedOriginalHeroInstanceId;
     }
 
     public Integer getEquippedSlotIndex() {

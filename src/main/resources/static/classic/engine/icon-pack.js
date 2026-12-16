@@ -50,6 +50,7 @@ const ITEM_KEYS = ['SIGIL_SHARD', 'RED_EQUIP_SET_BOX', 'RED_SIGIL_BOX', 'RED_REL
 
 export function packItemKey(code) {
     const k = String(code || '').toUpperCase();
+    if (k === 'ORIGINAL_HERO_SELECTOR_BOX') return 'item:HERO_5STAR_SHARD_BOX';
     const hit = ITEM_KEYS.find((x) => k.includes(x));
     return hit ? `item:${hit}` : null;
 }

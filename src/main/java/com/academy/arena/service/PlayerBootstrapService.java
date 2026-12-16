@@ -45,6 +45,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
@@ -63,6 +64,7 @@ public class PlayerBootstrapService {
     public static final String GUEST_PLAYER_ID_ATTR = "ACADEMY_GUEST_PLAYER_ID";
     public static final long STARTER_RESOURCE_AMOUNT = 1_000_000_000L;
     public static final int STARTER_SUMMON_TICKETS = 1_000_000_000;
+    public static final int DEFAULT_ORIGINAL_HERO_SELECTOR_BOX_QTY = 500;
 
     private final boolean starterTestMode;
 
@@ -166,6 +168,17 @@ public class PlayerBootstrapService {
                 jdbcTemplate.update("UPDATE sigils SET grade = 'GOLD' WHERE grade = 'RED'");
                 jdbcTemplate.update("UPDATE sigils SET grade = 'RED' WHERE grade = 'ORANGE'");
             }
+            if (!starterTestMode) {
+                // Gỡ Duel Disk Lv30 RA_PHOENIX sinh nhầm khi tạm bật starter.test-mode (gây sát thương toàn sân đầu hiệp 1)
+                try {
+                    jdbcTemplate.update(
+                            "UPDATE duel_disk_profiles SET level = 1, tier = 1, slot0_monster = 'WINGED_KURIBOH', "
+                                    + "slot1_monster = NULL, slot2_monster = NULL, slot3_monster = NULL "
+                                    + "WHERE level = 30 AND tier = 2 AND slot0_monster = 'RA_PHOENIX'");
+                } catch (Exception ignored) {
+                    // bảng chưa có
+                }
+            }
         } catch (Exception ignored) {
             // Table may not exist yet on fresh database
         }
@@ -224,11 +237,13 @@ public class PlayerBootstrapService {
     }
 
     private void touchLastActiveIfStale(PlayerProfile profile) {
-        if (profile == null) return;
+        if (profile == null || profile.getId() == null) return;
+        if (TransactionSynchronizationManager.isCurrentTransactionReadOnly()) return;
         Instant now = Instant.now();
-        if (profile.getLastActiveAt() == null || profile.getLastActiveAt().isBefore(now.minusSeconds(60))) {
-            profile.setLastActiveAt(now);
-            playerRepo.save(profile);
+        Instant cutoff = now.minusSeconds(60);
+        if (profile.getLastActiveAt() == null || profile.getLastActiveAt().isBefore(cutoff)) {
+            // Bulk JPQL update không tăng @Version, tránh 409 OptimisticLock khi nhiều GET gọi song song
+            playerRepo.touchLastActiveAt(profile.getId(), now, cutoff);
         }
     }
 
@@ -236,7 +251,7 @@ public class PlayerBootstrapService {
     public PlayerProfile getOrCreateDefaultPlayer() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth != null && auth.isAuthenticated() && auth.getPrincipal() instanceof AccountPrincipal principal) {
-            PlayerProfile accountProfile = playerRepo.findByIdForUpdate(principal.playerId())
+            PlayerProfile accountProfile = playerRepo.findById(principal.playerId())
                     .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi cho tài khoản " + principal.username()));
             ensureEpic6Backfill(accountProfile);
             touchLastActiveIfStale(accountProfile);
@@ -245,12 +260,23 @@ public class PlayerBootstrapService {
 
         if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attrs) {
             HttpSession session = attrs.getRequest().getSession(true);
+            Object existingAttr = session.getAttribute(GUEST_PLAYER_ID_ATTR);
+            if (existingAttr instanceof Long guestId) {
+                Optional<PlayerProfile> existing = playerRepo.findById(guestId)
+                        .filter(p -> userAccountRepo.findByPlayerId(p.getId()).isEmpty());
+                if (existing.isPresent()) {
+                    PlayerProfile guest = existing.get();
+                    ensureEpic6Backfill(guest);
+                    touchLastActiveIfStale(guest);
+                    return guest;
+                }
+            }
             Object lock = lockForSession(session);
-            Long guestIdToLoad = null;
+            Long guestIdToLoad;
             synchronized (lock) {
                 Object attr = session.getAttribute(GUEST_PLAYER_ID_ATTR);
                 if (attr instanceof Long guestId) {
-                    Optional<PlayerProfile> existing = playerRepo.findByIdForUpdate(guestId)
+                    Optional<PlayerProfile> existing = playerRepo.findById(guestId)
                             .filter(p -> userAccountRepo.findByPlayerId(p.getId()).isEmpty());
                     if (existing.isPresent()) {
                         PlayerProfile guest = existing.get();
@@ -276,12 +302,17 @@ public class PlayerBootstrapService {
                     .orElseThrow(() -> new IllegalStateException("Không thể tải hồ sơ khách vừa khởi tạo.")));
         }
 
+        List<PlayerProfile> guests = playerRepo.findGuestProfilesOrderByIdAsc();
+        if (!guests.isEmpty()) {
+            PlayerProfile profile = guests.get(0);
+            ensureEpic6Backfill(profile);
+            touchLastActiveIfStale(profile);
+            return profile;
+        }
         synchronized (defaultGuestLock) {
-            PlayerProfile candidate = playerRepo.findGuestProfilesOrderByIdAsc().stream()
+            PlayerProfile profile = playerRepo.findGuestProfilesOrderByIdAsc().stream()
                     .findFirst()
                     .orElseGet(() -> createStarterPlayer("Học Viên #01"));
-            PlayerProfile profile = playerRepo.findByIdForUpdate(candidate.getId())
-                    .orElseThrow(() -> new IllegalStateException("Không thể khóa hồ sơ khách."));
             ensureEpic6Backfill(profile);
             touchLastActiveIfStale(profile);
             return profile;
@@ -381,9 +412,17 @@ public class PlayerBootstrapService {
     }
 
     private void ensureEpic6Backfill(PlayerProfile profile) {
+        boolean readOnly = TransactionSynchronizationManager.isCurrentTransactionReadOnly();
         boolean dirty = false;
         if (devKeepResources) {
-            dirty |= applyDevResourceKit(profile);
+            if (readOnly) {
+                refillDevResourcesSafely(profile);
+            } else {
+                dirty |= applyDevResourceKit(profile);
+            }
+        }
+        if (readOnly) {
+            return;
         }
         if (devPlayerLevel > 0 && profile.getPlayerLevel() < devPlayerLevel) {
             profile.setPlayerLevel(devPlayerLevel);
@@ -415,6 +454,13 @@ public class PlayerBootstrapService {
         if (inventoryRepo.countByPlayerId(profile.getId()) == 0) {
             createStarterItem(profile.getId(), InventoryItemCode.GEAR_CHEST_BLUE, 1);
             createStarterItem(profile.getId(), InventoryItemCode.SHARD_SELECTOR_25, 1);
+        }
+        if (inventoryRepo.findByPlayerIdAndItemCode(profile.getId(), InventoryItemCode.ORIGINAL_HERO_SELECTOR_BOX).isEmpty()) {
+            try {
+                createStarterItem(profile.getId(), InventoryItemCode.ORIGINAL_HERO_SELECTOR_BOX, DEFAULT_ORIGINAL_HERO_SELECTOR_BOX_QTY);
+            } catch (org.springframework.dao.DataIntegrityViolationException ignored) {
+                // Đã được luồng song song cấp cùng lúc
+            }
         }
         if (!profile.hasTalentEssenceInitialized()) {
             profile.setTalentEssence(getStarterTalentEssence());
@@ -492,7 +538,40 @@ public class PlayerBootstrapService {
         migrateFormationSlotsToFive(profile.getId());
     }
 
-    private boolean applyDevResourceKit(PlayerProfile p) {
+    private void refillDevResourcesSafely(PlayerProfile profile) {
+        if (profile == null || profile.getId() == null) return;
+        boolean needsProfileRefill = profile.getGold() < DEV_REFILL_BELOW
+                || profile.getHeroExp() < DEV_REFILL_BELOW
+                || profile.getBreakthroughStones() < DEV_REFILL_BELOW
+                || profile.getGems() < DEV_REFILL_BELOW
+                || profile.getSoulCoins() < DEV_REFILL_BELOW
+                || profile.getTalentEssence() < DEV_REFILL_BELOW
+                || profile.getSigilShards() < DEV_REFILL_BELOW
+                || profile.getSummonTickets() < DEV_REFILL_BELOW
+                || profile.getNormalSummonTickets() < DEV_REFILL_BELOW
+                || profile.getFriendshipPoints() < DEV_REFILL_BELOW
+                || profile.getSummonPoints() < DEV_REFILL_BELOW
+                || profile.getTreasureNormalTickets() < DEV_REFILL_BELOW
+                || profile.getTreasurePremiumTickets() < DEV_REFILL_BELOW
+                || profile.getMagicCrystals() < DEV_REFILL_BELOW
+                || profile.getTransmuteOrders() < DEV_REFILL_BELOW
+                || profile.getHeroCards() < DEV_REFILL_BELOW;
+        if (!needsProfileRefill) return;
+        Long pid = profile.getId();
+        try {
+            requiresNewTx.executeWithoutResult(status -> playerRepo.findByIdForUpdate(pid).ifPresent(locked -> {
+                if (applyDevResourceKit(locked)) {
+                    playerRepo.save(locked);
+                }
+            }));
+            // Đồng bộ luôn đối tượng đang giữ trong request hiện tại để trả về ngay 1 tỉ
+            applyDevResourceValuesOnly(profile);
+        } catch (Exception ignored) {
+            // Bỏ qua nếu đang có luồng khác refill cùng lúc
+        }
+    }
+
+    private boolean applyDevResourceValuesOnly(PlayerProfile p) {
         final long full = STARTER_RESOURCE_AMOUNT;
         final int fullInt = STARTER_SUMMON_TICKETS;
         boolean d = false;
@@ -505,11 +584,19 @@ public class PlayerBootstrapService {
         if (p.getSigilShards() < DEV_REFILL_BELOW) { p.setSigilShards(full); d = true; }
         if (p.getSummonTickets() < DEV_REFILL_BELOW) { p.setSummonTickets(fullInt); d = true; }
         if (p.getNormalSummonTickets() < DEV_REFILL_BELOW) { p.setNormalSummonTickets(fullInt); d = true; }
+        if (p.getFriendshipPoints() < DEV_REFILL_BELOW) { p.setFriendshipPoints(fullInt); d = true; }
+        if (p.getSummonPoints() < DEV_REFILL_BELOW) { p.setSummonPoints(fullInt); d = true; }
         if (p.getTreasureNormalTickets() < DEV_REFILL_BELOW) { p.setTreasureNormalTickets(fullInt); d = true; }
         if (p.getTreasurePremiumTickets() < DEV_REFILL_BELOW) { p.setTreasurePremiumTickets(fullInt); d = true; }
         if (p.getMagicCrystals() < DEV_REFILL_BELOW) { p.setMagicCrystals(fullInt); d = true; }
         if (p.getTransmuteOrders() < DEV_REFILL_BELOW) { p.setTransmuteOrders(fullInt); d = true; }
         if (p.getHeroCards() < DEV_REFILL_BELOW) { p.setHeroCards(fullInt); d = true; }
+        return d;
+    }
+
+    private boolean applyDevResourceKit(PlayerProfile p) {
+        final long full = STARTER_RESOURCE_AMOUNT;
+        boolean d = applyDevResourceValuesOnly(p);
         if (p.getId() != null) {
             for (String sql : new String[] {
                     "UPDATE arena_profiles SET arena_coins = ? WHERE player_id = ? AND arena_coins < ?",
@@ -518,6 +605,25 @@ public class PlayerBootstrapService {
                     jdbcTemplate.update(sql, full, p.getId(), DEV_REFILL_BELOW);
                 } catch (Exception ignored) {
                     // bảng chưa có
+                }
+            }
+            // Các loại tiền tệ / nguyên liệu trong túi gốc (original_item_stacks)
+            for (int itemId : new int[] { 8003, 8009, 8010, 8011, 8015, 1004, 1006, 1007, 1008, 1009, 1032 }) {
+                try {
+                    Integer exists = jdbcTemplate.queryForObject(
+                            "SELECT COUNT(*) FROM original_item_stacks WHERE player_id = ? AND item_id = ?",
+                            Integer.class, p.getId(), itemId);
+                    if (exists == null || exists == 0) {
+                        jdbcTemplate.update(
+                                "INSERT INTO original_item_stacks (player_id, item_id, item_count, version) VALUES (?, ?, ?, 0)",
+                                p.getId(), itemId, full);
+                    } else {
+                        jdbcTemplate.update(
+                                "UPDATE original_item_stacks SET item_count = ? WHERE player_id = ? AND item_id = ? AND item_count < ?",
+                                full, p.getId(), itemId, DEV_REFILL_BELOW);
+                    }
+                } catch (Exception ignored) {
+                    // bảng chưa có hoặc tranh chấp song song
                 }
             }
             // Đủ chip cho cả 48 thiên phú (ít nhất 3 cái mỗi loại để thử ghép / lĩnh hội)

@@ -43,6 +43,13 @@ public class OriginalHeroInstance {
     @Column(nullable = false)
     private int shards;
 
+    @Column(name = "selected_model_id", length = 40)
+    private String selectedModelId;
+
+    /** Bitmask 0..15 đại diện 4 Hồn Hỏa (bit 0..3) đã thắp sáng ở cảnh giới Giải Phóng hiện tại (13★/14★). */
+    @Column(name = "liberation_fire_mask", nullable = false, columnDefinition = "int default 0")
+    private int liberationFireMask;
+
     public OriginalHeroInstance() {
     }
 
@@ -60,4 +67,8 @@ public class OriginalHeroInstance {
     public void setStars(int stars) { this.stars = stars; }
     public int getShards() { return shards; }
     public void setShards(int shards) { this.shards = shards; }
+    public String getSelectedModelId() { return selectedModelId; }
+    public void setSelectedModelId(String selectedModelId) { this.selectedModelId = selectedModelId; }
+    public int getLiberationFireMask() { return liberationFireMask; }
+    public void setLiberationFireMask(int liberationFireMask) { this.liberationFireMask = liberationFireMask; }
 }

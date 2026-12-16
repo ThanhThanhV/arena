@@ -1,0 +1,673 @@
+{
+ "schemaVersion": 1,
+ "sourceFiles": [
+  "TAB_ProphetCrystal_1.lua",
+  "TAB_ProphetExchange_1.lua",
+  "TAB_ActivityHeroExchange_1.lua"
+ ],
+ "crystals": [
+  {
+   "id": 1,
+   "races": [
+    1
+   ],
+   "dropId": 5011,
+   "ensurePulls": 10,
+   "ensureDropId": 5012,
+   "costItemId": 1008,
+   "costCount": 1,
+   "fourStarHeroIds": [
+    11407,
+    13405,
+    14404,
+    14406
+   ],
+   "fiveStarHeroIds": [
+    12516,
+    11513,
+    13509,
+    12515,
+    14510,
+    11512,
+    11514,
+    14511
+   ]
+  },
+  {
+   "id": 2,
+   "races": [
+    2
+   ],
+   "dropId": 5021,
+   "ensurePulls": 10,
+   "ensureDropId": 5022,
+   "costItemId": 1008,
+   "costCount": 1,
+   "fourStarHeroIds": [
+    22404,
+    22407,
+    23405,
+    24406
+   ],
+   "fiveStarHeroIds": [
+    23508,
+    22513,
+    22514,
+    24510,
+    24511,
+    21512,
+    22515,
+    23509,
+    22516
+   ]
+  },
+  {
+   "id": 3,
+   "races": [
+    3
+   ],
+   "dropId": 5031,
+   "ensurePulls": 10,
+   "ensureDropId": 5032,
+   "costItemId": 1008,
+   "costCount": 1,
+   "fourStarHeroIds": [
+    31406,
+    32404,
+    32407,
+    33405
+   ],
+   "fiveStarHeroIds": [
+    31517,
+    31512,
+    31513,
+    32516,
+    31511,
+    32515,
+    33508,
+    31514,
+    34509,
+    31510
+   ]
+  },
+  {
+   "id": 4,
+   "races": [
+    4,
+    5
+   ],
+   "dropId": 5041,
+   "ensurePulls": 20,
+   "ensureDropId": 5042,
+   "costItemId": 1008,
+   "costCount": 1,
+   "fourStarHeroIds": [
+    41403,
+    42402,
+    44401,
+    44403,
+    52403,
+    52404,
+    53402,
+    54401
+   ],
+   "fiveStarHeroIds": [
+    43501,
+    41511,
+    44507,
+    42510,
+    42509,
+    43503,
+    44508,
+    44506,
+    42502,
+    41512,
+    52510,
+    51512,
+    52501,
+    53505,
+    54506,
+    51507,
+    51508,
+    51509,
+    51502,
+    52511,
+    52513
+   ]
+  }
+ ],
+ "exchanges": [
+  {
+   "id": 1,
+   "race": 1,
+   "star": 4,
+   "costItemId": 1009,
+   "costCount": 20,
+   "candidates": [
+    {
+     "originalHeroId": 11407,
+     "weight": 1691
+    },
+    {
+     "originalHeroId": 13405,
+     "weight": 1691
+    },
+    {
+     "originalHeroId": 14404,
+     "weight": 1691
+    },
+    {
+     "originalHeroId": 14406,
+     "weight": 1691
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "race": 1,
+   "star": 5,
+   "costItemId": 1009,
+   "costCount": 100,
+   "candidates": [
+    {
+     "originalHeroId": 12516,
+     "weight": 1443
+    },
+    {
+     "originalHeroId": 11513,
+     "weight": 1111
+    },
+    {
+     "originalHeroId": 13509,
+     "weight": 1111
+    },
+    {
+     "originalHeroId": 12515,
+     "weight": 714
+    },
+    {
+     "originalHeroId": 14510,
+     "weight": 714
+    },
+    {
+     "originalHeroId": 11512,
+     "weight": 154
+    },
+    {
+     "originalHeroId": 11514,
+     "weight": 154
+    },
+    {
+     "originalHeroId": 14511,
+     "weight": 154
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "race": 2,
+   "star": 4,
+   "costItemId": 1009,
+   "costCount": 20,
+   "candidates": [
+    {
+     "originalHeroId": 22404,
+     "weight": 2266
+    },
+    {
+     "originalHeroId": 22407,
+     "weight": 2266
+    },
+    {
+     "originalHeroId": 23405,
+     "weight": 2266
+    },
+    {
+     "originalHeroId": 24406,
+     "weight": 1699
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "race": 2,
+   "star": 5,
+   "costItemId": 1009,
+   "costCount": 100,
+   "candidates": [
+    {
+     "originalHeroId": 23508,
+     "weight": 1443
+    },
+    {
+     "originalHeroId": 22513,
+     "weight": 1111
+    },
+    {
+     "originalHeroId": 22514,
+     "weight": 1111
+    },
+    {
+     "originalHeroId": 24510,
+     "weight": 714
+    },
+    {
+     "originalHeroId": 24511,
+     "weight": 714
+    },
+    {
+     "originalHeroId": 21512,
+     "weight": 154
+    },
+    {
+     "originalHeroId": 22515,
+     "weight": 154
+    },
+    {
+     "originalHeroId": 22516,
+     "weight": 154
+    },
+    {
+     "originalHeroId": 23509,
+     "weight": 714
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "race": 3,
+   "star": 4,
+   "costItemId": 1009,
+   "costCount": 20,
+   "candidates": [
+    {
+     "originalHeroId": 31406,
+     "weight": 2267
+    },
+    {
+     "originalHeroId": 32404,
+     "weight": 2267
+    },
+    {
+     "originalHeroId": 32407,
+     "weight": 1700
+    },
+    {
+     "originalHeroId": 33405,
+     "weight": 2267
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "race": 3,
+   "star": 5,
+   "costItemId": 1009,
+   "costCount": 100,
+   "candidates": [
+    {
+     "originalHeroId": 31512,
+     "weight": 1141
+    },
+    {
+     "originalHeroId": 31513,
+     "weight": 972
+    },
+    {
+     "originalHeroId": 32516,
+     "weight": 972
+    },
+    {
+     "originalHeroId": 31511,
+     "weight": 715
+    },
+    {
+     "originalHeroId": 32515,
+     "weight": 715
+    },
+    {
+     "originalHeroId": 33508,
+     "weight": 715
+    },
+    {
+     "originalHeroId": 31510,
+     "weight": 163
+    },
+    {
+     "originalHeroId": 31514,
+     "weight": 163
+    },
+    {
+     "originalHeroId": 34509,
+     "weight": 163
+    },
+    {
+     "originalHeroId": 31517,
+     "weight": 163
+    }
+   ]
+  }
+ ],
+ "shopEntries": [
+  {
+   "id": 1,
+   "originalHeroId": 11512,
+   "costCards": 60
+  },
+  {
+   "id": 2,
+   "originalHeroId": 11513,
+   "costCards": 60
+  },
+  {
+   "id": 3,
+   "originalHeroId": 11514,
+   "costCards": 60
+  },
+  {
+   "id": 4,
+   "originalHeroId": 12515,
+   "costCards": 60
+  },
+  {
+   "id": 5,
+   "originalHeroId": 12516,
+   "costCards": 60
+  },
+  {
+   "id": 6,
+   "originalHeroId": 13509,
+   "costCards": 60
+  },
+  {
+   "id": 7,
+   "originalHeroId": 14510,
+   "costCards": 60
+  },
+  {
+   "id": 8,
+   "originalHeroId": 14511,
+   "costCards": 60
+  },
+  {
+   "id": 9,
+   "originalHeroId": 21512,
+   "costCards": 60
+  },
+  {
+   "id": 10,
+   "originalHeroId": 22513,
+   "costCards": 60
+  },
+  {
+   "id": 11,
+   "originalHeroId": 22514,
+   "costCards": 60
+  },
+  {
+   "id": 12,
+   "originalHeroId": 22515,
+   "costCards": 60
+  },
+  {
+   "id": 13,
+   "originalHeroId": 23508,
+   "costCards": 60
+  },
+  {
+   "id": 14,
+   "originalHeroId": 23509,
+   "costCards": 60
+  },
+  {
+   "id": 15,
+   "originalHeroId": 24510,
+   "costCards": 60
+  },
+  {
+   "id": 16,
+   "originalHeroId": 24511,
+   "costCards": 60
+  },
+  {
+   "id": 17,
+   "originalHeroId": 31511,
+   "costCards": 60
+  },
+  {
+   "id": 18,
+   "originalHeroId": 31512,
+   "costCards": 60
+  },
+  {
+   "id": 19,
+   "originalHeroId": 31513,
+   "costCards": 60
+  },
+  {
+   "id": 20,
+   "originalHeroId": 31514,
+   "costCards": 60
+  },
+  {
+   "id": 21,
+   "originalHeroId": 32515,
+   "costCards": 60
+  },
+  {
+   "id": 22,
+   "originalHeroId": 32516,
+   "costCards": 60
+  },
+  {
+   "id": 23,
+   "originalHeroId": 33508,
+   "costCards": 60
+  },
+  {
+   "id": 24,
+   "originalHeroId": 34509,
+   "costCards": 60
+  },
+  {
+   "id": 25,
+   "originalHeroId": 42502,
+   "costCards": 100
+  },
+  {
+   "id": 26,
+   "originalHeroId": 42509,
+   "costCards": 70
+  },
+  {
+   "id": 27,
+   "originalHeroId": 42510,
+   "costCards": 70
+  },
+  {
+   "id": 28,
+   "originalHeroId": 43501,
+   "costCards": 70
+  },
+  {
+   "id": 29,
+   "originalHeroId": 43503,
+   "costCards": 70
+  },
+  {
+   "id": 30,
+   "originalHeroId": 44506,
+   "costCards": 70
+  },
+  {
+   "id": 31,
+   "originalHeroId": 44507,
+   "costCards": 70
+  },
+  {
+   "id": 32,
+   "originalHeroId": 44508,
+   "costCards": 70
+  },
+  {
+   "id": 33,
+   "originalHeroId": 51502,
+   "costCards": 70
+  },
+  {
+   "id": 34,
+   "originalHeroId": 51507,
+   "costCards": 70
+  },
+  {
+   "id": 35,
+   "originalHeroId": 51508,
+   "costCards": 70
+  },
+  {
+   "id": 36,
+   "originalHeroId": 51509,
+   "costCards": 70
+  },
+  {
+   "id": 37,
+   "originalHeroId": 52501,
+   "costCards": 70
+  },
+  {
+   "id": 38,
+   "originalHeroId": 52510,
+   "costCards": 70
+  },
+  {
+   "id": 39,
+   "originalHeroId": 52511,
+   "costCards": 100
+  },
+  {
+   "id": 40,
+   "originalHeroId": 53505,
+   "costCards": 70
+  },
+  {
+   "id": 41,
+   "originalHeroId": 54506,
+   "costCards": 70
+  },
+  {
+   "id": 42,
+   "originalHeroId": 41511,
+   "costCards": 70
+  },
+  {
+   "id": 43,
+   "originalHeroId": 51512,
+   "costCards": 70
+  },
+  {
+   "id": 44,
+   "originalHeroId": 52513,
+   "costCards": 100
+  },
+  {
+   "id": 45,
+   "originalHeroId": 31510,
+   "costCards": 70
+  },
+  {
+   "id": 46,
+   "originalHeroId": 41512,
+   "costCards": 100
+  },
+  {
+   "id": 47,
+   "originalHeroId": 54514,
+   "costCards": 100
+  },
+  {
+   "id": 48,
+   "originalHeroId": 43513,
+   "costCards": 100
+  },
+  {
+   "id": 49,
+   "originalHeroId": 22516,
+   "costCards": 70
+  },
+  {
+   "id": 50,
+   "originalHeroId": 63501,
+   "costCards": 200
+  },
+  {
+   "id": 51,
+   "originalHeroId": 51515,
+   "costCards": 100
+  },
+  {
+   "id": 52,
+   "originalHeroId": 31517,
+   "costCards": 70
+  },
+  {
+   "id": 54,
+   "originalHeroId": 41514,
+   "costCards": 100
+  },
+  {
+   "id": 55,
+   "originalHeroId": 53516,
+   "costCards": 100
+  },
+  {
+   "id": 56,
+   "originalHeroId": 64502,
+   "costCards": 200
+  },
+  {
+   "id": 57,
+   "originalHeroId": 42515,
+   "costCards": 110
+  },
+  {
+   "id": 58,
+   "originalHeroId": 52517,
+   "costCards": 110
+  },
+  {
+   "id": 59,
+   "originalHeroId": 61503,
+   "costCards": 200
+  },
+  {
+   "id": 60,
+   "originalHeroId": 44516,
+   "costCards": 110
+  },
+  {
+   "id": 61,
+   "originalHeroId": 54518,
+   "costCards": 110
+  },
+  {
+   "id": 62,
+   "originalHeroId": 43517,
+   "costCards": 110
+  },
+  {
+   "id": 63,
+   "originalHeroId": 62504,
+   "costCards": 200
+  },
+  {
+   "id": 64,
+   "originalHeroId": 51519,
+   "costCards": 110
+  },
+  {
+   "id": 65,
+   "originalHeroId": 41518,
+   "costCards": 110
+  }
+ ]
+}
