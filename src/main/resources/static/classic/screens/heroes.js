@@ -259,7 +259,14 @@ function renderOriginalCulture(ui, hero, progression) {
 }
 
 
+function hideOriginalHeroActions(ui) {
+    ['Button_lv_up', 'Button_equip_up', 'Button_previewing', 'Button_skillshop',
+        'Button_star_lv_up', 'Button_tre_list', 'Button_tre_get', 'Panel_money', 'Panel_star_money']
+        .forEach(name => ui.hide(name));
+}
+
 function renderOriginalCatalogCulture(ui, hero) {
+    hideOriginalHeroActions(ui);
     ui.text('Text_culture_power', '—');
     ui.text('Text_culture_level', hero.owned ? 'Đang tải bản thể…' : 'Chưa sở hữu');
     ui.text('Text_life', 'HP'); ui.text('Text_lifenumber', '—');
@@ -318,6 +325,7 @@ function renderOriginalDetail() {
         return;
     }
     if (!isOwnedOriginalInstance) {
+        hideOriginalHeroActions(ui);
         showOriginalTabMessage(ui, 'Tướng chưa có bản thể sở hữu. Các chức năng phát triển sẽ mở sau khi nhận tướng.');
         return;
     }
