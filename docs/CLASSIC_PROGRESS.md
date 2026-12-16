@@ -11,9 +11,10 @@ Cập nhật: 2026-12-15. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
 - Gỡ roster card HTML/CSS tự dựng (`hv-roster-card`, `hv-original-grid`); danh sách dùng lại `Panel_heroitem` clone từ CSB `UIMyHeroBag`.
 - Bỏ ép chiều cao, vị trí, số cột và khoảng cách của `ListView_page1`; để bộ dựng CSB giữ nguyên hình học gốc.
 - Bỏ popup chi tiết tự dựng; mở CSB `UIMyHero`, đưa tên, ảnh, hệ, sao và kỹ năng từ catalog 97 tướng gốc vào các widget tương ứng.
-- Không lấy dữ liệu kỹ năng/chỉ số từ 19 prototype cũ. Chỉ hiển thị chỉ số runtime khi có instance backend của đúng tướng gốc.
-- Đã nối điều hướng trái/phải và sáu tab của `UIMyHero`. Với tướng đã sở hữu, client lấy `instance.id` từ danh sách `instances` nằm dưới đúng entry `originalHeroId`, sau đó tra lại bản thể trong `/api/state`; các thao tác tăng cấp, trang bị, ấn ký, thiên phú và bảo khí dùng ID bản thể này, không dùng ID template/prototype.
-- Không gọi endpoint progression chưa được xác minh. Các thao tác hiện có được tái sử dụng từ luồng instance hiện tại; không có bản thể tương ứng trong `/api/state` thì chỉ hiển thị hồ sơ catalog và khóa nút thao tác.
+- Không lấy dữ liệu kỹ năng/chỉ số từ 19 prototype cũ. Chỉ hiển thị dữ liệu tiến trình khi đọc được từ catalog APK theo `originalHeroId`.
+- Đã nối điều hướng trái/phải và sáu tab của `UIMyHero`. Collection backend trả `instances[].instanceId` (không phải `id`); client đã sửa đúng field và gọi `GET /api/original-hero-progression/instances/{instanceId}`.
+- Endpoint instance progression đã tồn tại ở backend và đọc trực tiếp bảng APK theo `HeroInstance.originalHeroId`; trước đây client không dùng endpoint này và còn tìm bản thể trong `/api/state`, dễ rơi vào renderer prototype. Client hiện dùng endpoint source-backed để hiển thị cấp/bậc/sao; không gọi `renderCulture`, `renderEquip`, `renderGift`, `renderStar` hoặc `renderTreasure` prototype cho hồ sơ tướng gốc.
+- Các thao tác tăng cấp/trang bị/ấn ký/thiên phú/bảo khí/thức tỉnh chưa được nối với service source-backed; nút thao tác bị ẩn thay vì gửi nhầm `HeroService` prototype. Những màn này cần được khôi phục theo CSB và API gốc ở các bước tiếp theo.
 - Thức tỉnh vẫn ở chế độ đọc và khóa nút xác nhận: logic chọn phôi cũ dựa trên `templateCode` prototype, chưa chứng minh được mapping phôi cho 97 tướng gốc.
 - Khi thao tác cập nhật state, màn chi tiết đang mở tự render lại. Hồ sơ catalog của tướng chưa sở hữu không hiển thị nút thao tác giả.
 
