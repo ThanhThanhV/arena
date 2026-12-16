@@ -42,7 +42,7 @@ const CSS = `
 #clHeroes .hv-roster-name{position:absolute;left:3px;right:3px;bottom:3px;overflow:hidden;text-align:center;white-space:nowrap;text-overflow:ellipsis;color:#fff1c4;font-size:11px;font-weight:800;text-shadow:0 1px 3px #000,0 0 5px #000}
 #clHeroes .hv-roster-race{position:absolute;top:4px;left:4px;width:22px;height:22px;object-fit:contain;filter:drop-shadow(0 1px 2px #000)}
 #clHeroes .hv-roster-stars{position:absolute;top:4px;right:3px;color:#ffe28a;font-size:9px;letter-spacing:-1px;text-shadow:0 1px 3px #000}
-#clHeroes .hv-roster-id{position:absolute;left:4px;bottom:23px;color:#ffffffb0;font-size:8px;text-shadow:0 1px 2px #000}
+#clHeroes  .hv-roster-id{position:absolute;left:4px;bottom:23px;color:#ffffffb0;font-size:8px;text-shadow:0 1px 2px #000}\n#clHeroes .hv-roster-owned{position:absolute;right:4px;bottom:22px;padding:2px 5px;border-radius:7px;background:#176b43;color:#eaffd7;font-size:8px;font-weight:900;text-shadow:0 1px 2px #000}
 @media(max-width:520px){#clHeroes .hv-original-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:132px;gap:7px}#clHeroes .hv-roster-card{height:132px}}
 .hv-tab-on{filter:brightness(1.25) drop-shadow(0 0 8px #ffd36b)}
 .hv-stat{font-weight:700}
@@ -104,11 +104,17 @@ let originalDetail = null;
 async function loadOriginalHeroCatalog() {
     if (originalHeroes) return originalHeroes;
     if (!originalCatalogPromise) {
-        originalCatalogPromise = fetch('/classic/data/hero-catalog.json', { cache: 'no-cache' })
-            .then(r => { if (!r.ok) throw new Error('Không tải được catalog tướng gốc'); return r.json(); })
+        originalCatalogPromise = GameApi.getOriginalHeroCollection()
             .then(data => {
-                if (!Array.isArray(data.heroes) || !data.heroes.length) throw new Error('Catalog tướng gốc rỗng');
-                originalHeroes = data.heroes;
+                if (!Array.isArray(data.heroes) || data.totalHeroes !== 97) throw new Error('Danh sách sở hữu tướng gốc không hợp lệ');
+                // Collection API trả về nguồn catalog + trạng thái sở hữu theo originalHeroId.
+                // Không đọc/mapping templateCode của 19 tướng prototype.
+                originalHeroes = data.heroes.map(entry => ({
+                    ...entry.source,
+                    originalHeroId: entry.originalHeroId,
+                    owned: entry.owned,
+                    instances: entry.instances || []
+                }));
                 return originalHeroes;
             })
             .catch(error => { originalCatalogPromise = null; throw error; });
@@ -195,7 +201,7 @@ function renderBag() {
         list.appendChild(el);
     });
     list.scrollTop = keep;
-    ui.text('Text_diamond_num', `${heroes.length}/${originalHeroes.length} tướng gốc`);
+    const ownedCount = originalHeroes.filter(h => h.owned).length;\n    ui.text('Text_diamond_num', `${ownedCount}/${originalHeroes.length} sở hữu • ${heroes.length} hiển thị`);
 }
 
 function originalHeroCell(_ui, h) {
