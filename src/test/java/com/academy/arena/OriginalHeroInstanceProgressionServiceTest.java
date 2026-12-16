@@ -2,9 +2,9 @@ package com.academy.arena;
 
 import com.academy.arena.domain.catalog.OriginalHeroCatalog;
 import com.academy.arena.domain.catalog.OriginalHeroProgressionCatalog;
-import com.academy.arena.domain.entity.HeroInstance;
+import com.academy.arena.domain.entity.OriginalHeroInstance;
 import com.academy.arena.domain.entity.PlayerProfile;
-import com.academy.arena.repository.HeroInstanceRepository;
+import com.academy.arena.repository.OriginalHeroInstanceRepository;
 import com.academy.arena.service.OriginalHeroInstanceProgressionService;
 import com.academy.arena.service.PlayerBootstrapService;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -19,29 +19,27 @@ import static org.mockito.Mockito.*;
 class OriginalHeroInstanceProgressionServiceTest {
 
     @Test
-    void seedsCanonicalProgressionWithoutReadingPrototypeFields() {
+    void resolvesProgressionFromCanonicalInstanceAndSourceTables() {
         var loader = new DefaultResourceLoader();
         var mapper = new ObjectMapper();
         var progression = new OriginalHeroProgressionCatalog(mapper, loader);
         var heroes = new OriginalHeroCatalog(mapper, loader);
         var bootstrap = mock(PlayerBootstrapService.class);
-        var repository = mock(HeroInstanceRepository.class);
+        var repository = mock(OriginalHeroInstanceRepository.class);
 
         var player = new PlayerProfile();
         player.setId(77L);
         when(bootstrap.getOrCreateDefaultPlayer()).thenReturn(player);
 
-        var instance = new HeroInstance();
+        var instance = new OriginalHeroInstance();
         instance.setId(901L);
         instance.setPlayerId(77L);
         instance.setOriginalHeroId(41514L);
-        // Deliberately conflicting legacy values must never leak into canonical progress.
-        instance.setLevel(99);
-        instance.setTier(8);
-        instance.setStars(2);
-        instance.setShards(9999);
+        instance.setLevel(1);
+        instance.setBreakthrough(0);
+        instance.setStars(5);
+        instance.setShards(0);
         when(repository.findByIdAndPlayerId(901L, 77L)).thenReturn(Optional.of(instance));
-        when(repository.save(any(HeroInstance.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         var service = new OriginalHeroInstanceProgressionService(bootstrap, repository, progression, heroes);
         var result = service.getProgression(901L);
@@ -54,31 +52,22 @@ class OriginalHeroInstanceProgressionServiceTest {
         assertEquals(2644L, result.attributes().get("Công"));
         assertEquals(767L, result.attributes().get("Thủ"));
         assertEquals(731L, result.attributes().get("Tốc Độ"));
-        assertEquals(1, instance.getOriginalLevel());
-        assertEquals(0, instance.getOriginalBreakthrough());
-        assertEquals(5, instance.getOriginalStars());
-        assertEquals(0, instance.getOriginalShards());
-        verify(repository).save(instance);
+        verify(repository, never()).save(any());
     }
 
     @Test
-    void refusesPrototypeOnlyInstances() {
+    void rejectsInstancesNotOwnedByCurrentPlayer() {
         var bootstrap = mock(PlayerBootstrapService.class);
-        var repository = mock(HeroInstanceRepository.class);
+        var repository = mock(OriginalHeroInstanceRepository.class);
         var player = new PlayerProfile();
         player.setId(77L);
         when(bootstrap.getOrCreateDefaultPlayer()).thenReturn(player);
-        var instance = new HeroInstance();
-        instance.setId(902L);
-        instance.setPlayerId(77L);
-        when(repository.findByIdAndPlayerId(902L, 77L)).thenReturn(Optional.of(instance));
+        when(repository.findByIdAndPlayerId(902L, 77L)).thenReturn(Optional.empty());
 
         var service = new OriginalHeroInstanceProgressionService(
                 bootstrap, repository,
                 new OriginalHeroProgressionCatalog(new ObjectMapper(), new DefaultResourceLoader()),
                 new OriginalHeroCatalog(new ObjectMapper(), new DefaultResourceLoader()));
-        assertThrows(OriginalHeroInstanceProgressionService.LegacyHeroInstanceException.class,
-                () -> service.getProgression(902L));
-        verify(repository, never()).save(any());
+        assertThrows(IllegalArgumentException.class, () -> service.getProgression(902L));
     }
 }
