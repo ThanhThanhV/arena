@@ -51,9 +51,11 @@ class OriginalHeroCombatProfileServiceTest {
     }
 
     @Test
-    void retainsLockedSkillsInsteadOfGrantingPrototypeSkills() {
+    void keepsSkillSlotsBoundToTheirOriginalUnlockState() {
         var profiles = service().getAll();
         assertTrue(profiles.stream().flatMap(profile -> profile.skills().stream())
-                .anyMatch(slot -> !slot.unlocked() && slot.sourceSkill() == null));
+                .allMatch(slot -> slot.unlocked()
+                        ? slot.unlockedLevel() > 0 && slot.sourceSkill() != null
+                        : slot.unlockedLevel() == 0 && slot.sourceSkill() == null));
     }
 }
