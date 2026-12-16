@@ -81,3 +81,7 @@ Branch: `v2-classic`
 - Tohka (41514), star 5 source model has raw attribute pairs `18=12923`, `19=2644`, `20=767`, `21=731`; attribute table identifies these as HP, attack, defense and speed respectively.
 - Added `OriginalHeroProgressionCatalog` and endpoints `GET /api/original-hero-progression/heroes/{id}` and `GET /api/original-hero-progression/tables`. The shared-tables endpoint intentionally excludes the duplicated 97 per-hero records.
 - These are source tables, not a finished stat formula. Level, breakthrough and star multipliers still need to be applied according to the original calculation path before replacing the current combat builder.
+
+- Added typed `OriginalHeroStarModel` resolution for exact source star-level attributes and `GET /api/original-hero-progression/heroes/{id}/star-models/{star}`. Tohka star 5 resolves attribute IDs 18/19/20/21 to 12923/2644/767/731; the API does not pretend these are level-adjusted final battle stats.
+- The progression JSON now records the `TAB_Hero_1.lua` hash as a provenance dependency alongside all six progression/attribute tables.
+- CI for the progression catalog, API and typed star-model tests passed on commit `2143198`.
