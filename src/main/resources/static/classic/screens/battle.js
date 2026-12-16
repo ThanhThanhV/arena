@@ -30,41 +30,33 @@ const PERF_ACTION_TYPE = {
 const SPEED_STORAGE_KEY = 'hvbv_battle_speed';
 const MUTE_STORAGE_KEY = 'hvbv_battle_muted';
 
-// Voice/âm thanh hành động gốc của Gojo (TAB_EffectPerfor.StartSound).
-// Các file tương ứng nằm trong /classic-game/res/music/effect/.
-const GOJO_FIGHT_SOUNDS = {
-    BASIC_ATTACK: '52517010',
-    'Phản Chuyển-Hách': '52517110',
-    'Lục Nhãn': '52517310',
-    'Khoảng Trống Vô Tận': '52517410',
-};
+// Giọng thoại nhân vật gốc: TAB_Hero.Voice = 52517 -> res/music/ui/ui_52517.ogg.
+// Không dùng StartSound_* ở music/effect vì đó là âm thanh hiệu ứng chiêu, không phải voice line.
 let activeHeroVoice = null;
-const heroVoiceCache = new Map();
-function playHeroVoice(unit, ev, actionKind) {
+let gojoVoiceLastPlayedAt = 0;
+let gojoVoiceAudio = null;
+function playHeroVoice(unit) {
     if (Number(unit?.heroId) !== 52517 || localStorage.getItem(MUTE_STORAGE_KEY) === '1') return;
-    const skillName = String(ev?.skillName || '');
-    let soundId = Object.entries(GOJO_FIGHT_SOUNDS).find(([name]) =>
-        name !== 'BASIC_ATTACK' && skillName.includes(name))?.[1];
-    if (!soundId && actionKind === 'BASIC_ATTACK') soundId = GOJO_FIGHT_SOUNDS.BASIC_ATTACK;
-    if (!soundId) return;
-
+    const now = Date.now();
+    // Một voice line duy nhất của Gojo; không cắt ngang chính nó hoặc phát dồn theo từng hit.
+    if (gojoVoiceAudio && !gojoVoiceAudio.paused && !gojoVoiceAudio.ended) return;
+    if (now - gojoVoiceLastPlayedAt < 1800) return;
     try {
-        if (activeHeroVoice) {
-            activeHeroVoice.pause();
-            activeHeroVoice.currentTime = 0;
+        if (!gojoVoiceAudio) {
+            gojoVoiceAudio = new Audio('/classic-game/res/music/ui/ui_52517.ogg');
+            gojoVoiceAudio.preload = 'auto';
+            gojoVoiceAudio.volume = 1;
         }
-        let audio = heroVoiceCache.get(soundId);
-        if (!audio) {
-            audio = new Audio('/classic-game/res/music/effect/StartSound_' + soundId + '.ogg');
-            audio.preload = 'auto';
-            audio.volume = 0.85;
-            heroVoiceCache.set(soundId, audio);
-        }
-        activeHeroVoice = audio;
-        audio.currentTime = 0;
-        const playback = audio.play();
-        if (playback?.catch) playback.catch(() => {});
-    } catch { /* trình duyệt có thể chặn phát âm thanh */ }
+        gojoVoiceLastPlayedAt = now;
+        activeHeroVoice = gojoVoiceAudio;
+        gojoVoiceAudio.currentTime = 0;
+        const playback = gojoVoiceAudio.play();
+        if (playback?.catch) playback.catch(error => {
+            console.warn('[battle] Gojo voice playback failed:', error);
+        });
+    } catch (error) {
+        console.warn('[battle] Gojo voice playback failed:', error);
+    }
 }
 
 
@@ -896,7 +888,7 @@ export async function playBattle(report, opts) {
             return;
         }
         const target = units.get(ev.targetUnitId);
-        playHeroVoice(actor, ev, actionKind);
+        playHeroVoice(actor);
         if (!a) {
             await performDetachedAction(ev, hits, actionKind, actor, target);
             for (const d of deaths) await die(units.get(d.targetUnitId));
