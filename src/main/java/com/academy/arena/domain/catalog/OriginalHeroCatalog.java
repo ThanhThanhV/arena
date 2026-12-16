@@ -53,9 +53,26 @@ public class OriginalHeroCatalog {
             for (JsonNode hero : heroes) {
                 long id = hero.path("id").asLong(0);
                 String name = hero.path("name").asText("");
+                String originalName = hero.path("originalName").asText("");
                 String modelId = hero.path("modelId").asText("");
-                if (id <= 0 || name.isBlank() || modelId.isBlank()) {
+                JsonNode skills = hero.path("skills");
+                JsonNode skillIds = hero.path("skillIds");
+                if (id <= 0 || name.isBlank() || originalName.isBlank() || modelId.isBlank()
+                        || !skills.isArray() || !skillIds.isArray()) {
                     throw new IllegalStateException("Invalid original hero entry: " + hero);
+                }
+                JsonNode models = hero.path("models");
+                if (models.isArray() && !models.isEmpty()) {
+                    boolean defaultModelListed = false;
+                    for (JsonNode model : models) {
+                        if (modelId.equals(model.path("id").asText())) {
+                            defaultModelListed = true;
+                            break;
+                        }
+                    }
+                    if (!defaultModelListed) {
+                        throw new IllegalStateException("Default model is not listed for original hero ID: " + id);
+                    }
                 }
                 if (indexed.putIfAbsent(id, hero.deepCopy()) != null) {
                     throw new IllegalStateException("Duplicate original hero ID: " + id);
