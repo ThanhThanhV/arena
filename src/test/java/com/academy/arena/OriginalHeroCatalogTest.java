@@ -1,6 +1,7 @@
 package com.academy.arena;
 
 import com.academy.arena.domain.catalog.OriginalHeroCatalog;
+import com.academy.arena.controller.OriginalHeroApiController;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.Test;
@@ -41,6 +42,30 @@ class OriginalHeroCatalogTest {
 
         assertFalse(catalog.getHero(52512L).path("modelAvailable").asBoolean());
         assertFalse(catalog.getHero(52517L).path("modelAvailable").asBoolean());
+    }
+
+    @Test
+    void originalHeroApiExposesOnlyTheCanonicalNinetySevenEntryRoster() {
+        var api = new OriginalHeroApiController(catalog);
+
+        var roster = api.getRoster();
+
+        assertEquals(1, roster.schemaVersion());
+        assertEquals(97, roster.heroCount());
+        assertEquals(97, roster.heroes().size());
+        assertTrue(roster.heroes().stream().anyMatch(hero -> hero.path("id").asLong() == 41514L));
+        assertFalse(roster.heroes().stream().anyMatch(hero -> hero.path("name").asText().equalsIgnoreCase("Kael")));
+    }
+
+    @Test
+    void originalHeroApiReturnsTheExactSourceModelAndSkillIdentity() {
+        var api = new OriginalHeroApiController(catalog);
+
+        var tohka = api.getHero(41514L);
+
+        assertEquals(41514L, tohka.path("id").asLong());
+        assertEquals("415141", tohka.path("modelId").asText());
+        assertEquals(4, tohka.path("skills").size());
     }
 
     @Test
