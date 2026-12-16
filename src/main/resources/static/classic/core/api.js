@@ -51,7 +51,6 @@ async function requestJson(url, options = {}, retriedCsrf = false) {
 export const GameApi = {
     getState: () => requestJson('/api/state'),
     getOriginalHeroCollection: () => requestJson('/api/original-heroes/collection'),
-    getOriginalHeroProgression: (originalHeroId) => requestJson(`/api/original-hero-progression/heroes/${originalHeroId}`),
     claimAfk: () => requestJson('/api/afk/claim', { method: 'POST' }),
     quickBattle: () => requestJson('/api/afk/quick-battle', { method: 'POST' }),
     levelUpHero: (id, times = 1) => requestJson(`/api/heroes/${id}/level-up?times=${times}`, { method: 'POST' }),
