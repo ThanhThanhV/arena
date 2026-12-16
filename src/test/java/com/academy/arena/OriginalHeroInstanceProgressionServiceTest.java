@@ -2,6 +2,7 @@ package com.academy.arena;
 
 import com.academy.arena.domain.catalog.OriginalHeroCatalog;
 import com.academy.arena.domain.catalog.OriginalHeroProgressionCatalog;
+import com.academy.arena.domain.catalog.OriginalHeroSourceCatalog;
 import com.academy.arena.domain.entity.OriginalHeroInstance;
 import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.repository.OriginalHeroInstanceRepository;
@@ -41,7 +42,8 @@ class OriginalHeroInstanceProgressionServiceTest {
         instance.setShards(0);
         when(repository.findByIdAndPlayerId(901L, 77L)).thenReturn(Optional.of(instance));
 
-        var service = new OriginalHeroInstanceProgressionService(bootstrap, repository, progression, heroes);
+        var source = new OriginalHeroSourceCatalog(mapper, loader);
+        var service = new OriginalHeroInstanceProgressionService(bootstrap, repository, progression, heroes, source);
         var result = service.getProgression(901L);
 
         assertEquals(1, result.currentLevel());
@@ -52,6 +54,11 @@ class OriginalHeroInstanceProgressionServiceTest {
         assertEquals(2644L, result.attributes().get("Công"));
         assertEquals(767L, result.attributes().get("Thủ"));
         assertEquals(731L, result.attributes().get("Tốc Độ"));
+        assertEquals(4, result.skillLevels().size());
+        assertEquals(1, result.skillLevels().get(415141L));
+        assertEquals(1, result.skillLevels().get(415142L));
+        assertEquals(1, result.skillLevels().get(415143L));
+        assertEquals(1, result.skillLevels().get(415144L));
         verify(repository, never()).save(any());
     }
 
@@ -67,7 +74,8 @@ class OriginalHeroInstanceProgressionServiceTest {
         var service = new OriginalHeroInstanceProgressionService(
                 bootstrap, repository,
                 new OriginalHeroProgressionCatalog(new ObjectMapper(), new DefaultResourceLoader()),
-                new OriginalHeroCatalog(new ObjectMapper(), new DefaultResourceLoader()));
+                new OriginalHeroCatalog(new ObjectMapper(), new DefaultResourceLoader()),
+                new OriginalHeroSourceCatalog(new ObjectMapper(), new DefaultResourceLoader()));
         assertThrows(IllegalArgumentException.class, () -> service.getProgression(902L));
     }
 }
