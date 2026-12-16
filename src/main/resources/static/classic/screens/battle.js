@@ -265,7 +265,9 @@ export async function playBattle(report, opts) {
         // Fallback heroId vẫn phải hoạt động kể cả khi thiếu Spine model.
         unit.perf = (modelKey && fx[modelKey]) || fx[unit.heroId] || {};
         if (data) {
-            const boneScaleCorrections = model === 'sanim_515071_1'
+            // Cả Hades mặc định và skin Chuyển Thế đều có rig kiếm riêng.
+            // Trước đây chỉ skin _1 được giảm scale nên Hades mặc định cầm kiếm quá khổ.
+            const boneScaleCorrections = model === 'sanim_515071' || model === 'sanim_515071_1'
                 ? { zc_jianqiao: 0.25, zc_jianqiao2: 0.25 }
                 : {};
             unit.actor = stage.addActor(data, x, y, !u.playerSide, boneScaleCorrections);
