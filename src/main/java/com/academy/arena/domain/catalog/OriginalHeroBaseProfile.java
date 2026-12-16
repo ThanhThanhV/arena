@@ -36,7 +36,9 @@ public record OriginalHeroBaseProfile(
         int quality,
         long sequence,
         int maxLevel,
-        boolean coreHero
+        boolean coreHero,
+        List<Integer> equipmentTypes,
+        List<RuneSlot> runeSlots
 ) {
     public OriginalHeroBaseProfile {
         skillGroupIds = List.copyOf(skillGroupIds);
@@ -44,6 +46,8 @@ public record OriginalHeroBaseProfile(
         extraSkillGroupIds = List.copyOf(extraSkillGroupIds);
         extraSkillReferenceIds = List.copyOf(extraSkillReferenceIds);
         initialAttributes = Map.copyOf(initialAttributes);
+        equipmentTypes = List.copyOf(equipmentTypes);
+        runeSlots = List.copyOf(runeSlots);
     }
 
     static OriginalHeroBaseProfile from(JsonNode hero) {
@@ -76,7 +80,9 @@ public record OriginalHeroBaseProfile(
                 source.path("Quality").asInt(),
                 source.path("Sequence").asLong(),
                 source.path("Maxlv").asInt(),
-                source.path("IsCoreHero").asInt() == 1
+                source.path("IsCoreHero").asInt() == 1,
+                toIntList(source.path("u_Equip")),
+                toRuneSlots(source.path("u_Rune"))
         );
     }
 
@@ -107,6 +113,30 @@ public record OriginalHeroBaseProfile(
         if (values.isArray()) values.forEach(value -> result.add(value.asLong()));
         return result;
     }
+
+
+    private static List<Integer> toIntList(JsonNode values) {
+        List<Integer> result = new ArrayList<>();
+        if (values.isArray()) values.forEach(value -> result.add(value.asInt()));
+        return result;
+    }
+
+    private static List<RuneSlot> toRuneSlots(JsonNode values) {
+        List<RuneSlot> result = new ArrayList<>();
+        if (values.isArray()) {
+            for (int i = 0; i < values.size(); i++) {
+                JsonNode row = values.get(i);
+                if (row.isArray() && row.size() >= 3) {
+                    result.add(new RuneSlot(i + 1, row.get(0).asInt(),
+                            row.get(1).asInt(), row.get(2).asInt()));
+                }
+            }
+        }
+        return result;
+    }
+
+    /** TAB_Hero.u_Rune row: [rune item type, required hero level, required hero stars]. */
+    public record RuneSlot(int index, int runeType, int requiredHeroLevel, int requiredHeroStars) { }
 
     private static Map<Integer, Long> toAttributeMap(JsonNode values) {
         Map<Integer, Long> result = new LinkedHashMap<>();
