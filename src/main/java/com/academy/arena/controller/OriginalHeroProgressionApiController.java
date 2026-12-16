@@ -1,0 +1,37 @@
+package com.academy.arena.controller;
+
+import com.academy.arena.domain.catalog.OriginalHeroProgressionCatalog;
+import com.fasterxml.jackson.databind.JsonNode;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
+
+/** Read-only access to original APK star, level, breakthrough and attribute tables. */
+@RestController
+@RequestMapping("/api/original-hero-progression")
+public class OriginalHeroProgressionApiController {
+
+    private final OriginalHeroProgressionCatalog catalog;
+
+    public OriginalHeroProgressionApiController(OriginalHeroProgressionCatalog catalog) {
+        this.catalog = catalog;
+    }
+
+    @GetMapping("/heroes/{originalHeroId}")
+    public JsonNode getHeroProgression(@PathVariable long originalHeroId) {
+        try {
+            return catalog.getHero(originalHeroId);
+        } catch (IllegalArgumentException ex) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "Không tìm thấy tiến trình gốc của tướng ID " + originalHeroId, ex);
+        }
+    }
+
+    @GetMapping("/tables")
+    public JsonNode getSharedTables() {
+        return catalog.getSharedTables();
+    }
+}
