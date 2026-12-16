@@ -12,9 +12,11 @@ Cập nhật: 2026-12-15. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
 - Bỏ ép chiều cao, vị trí, số cột và khoảng cách của `ListView_page1`; để bộ dựng CSB giữ nguyên hình học gốc.
 - Bỏ popup chi tiết tự dựng; mở CSB `UIMyHero`, đưa tên, ảnh, hệ, sao và kỹ năng từ catalog 97 tướng gốc vào các widget tương ứng.
 - Không lấy dữ liệu kỹ năng/chỉ số từ 19 prototype cũ. Chỉ hiển thị chỉ số runtime khi có instance backend của đúng tướng gốc.
-- Các nút thao tác thay đổi dữ liệu chưa nối đúng định danh `originalHeroId` đang được ẩn để tránh gọi nhầm API prototype.
+- Đã nối điều hướng trái/phải và sáu tab của `UIMyHero`; các tab lấy dữ liệu phát triển qua `/api/original-hero-progression/heroes/{originalHeroId}` và chỉ chấp nhận bản ghi có ID trùng với instance đang sở hữu.
+- Tab Trang Bị / Thiên Phú / Thức Tỉnh / Bảo Khí hiện ở chế độ đọc; các nút ghi dữ liệu vẫn bị khóa cho tới khi xác minh API thao tác dùng đúng định danh tướng gốc. Không fallback sang `/api/heroes/{prototypeId}`.
+- Tướng chưa sở hữu vẫn xem được hồ sơ catalog (ảnh, tên, hệ, sao, kỹ năng); các tab phát triển báo trạng thái chưa sở hữu thay vì hiển thị dữ liệu của prototype.
 
-**Còn phải khôi phục tiếp:** điều hướng trái/phải trong `UIMyHero`; nối đầy đủ các tab Dưỡng / Trang Bị / Bảo Khí / Thiên Phú / Thức Tỉnh theo đúng bản thể gốc; kiểm tra hình học và thứ tự cell trực tiếp với gói CSB/APK cục bộ. Chưa đánh dấu Anh Hùng hoàn tất cho tới khi kiểm tra được toàn bộ luồng trên client.
+**Còn phải khôi phục tiếp:** nối các API thao tác tăng cấp, trang bị, thiên phú, thức tỉnh và bảo khí theo `originalHeroId`; xác minh schema progression và hình học/thứ tự cell trực tiếp với gói CSB/APK cục bộ. Chưa đánh dấu Anh Hùng hoàn tất cho tới khi kiểm tra được toàn bộ luồng trên client.
 
 ## Đã xong
 
