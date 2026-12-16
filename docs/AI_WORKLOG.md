@@ -96,3 +96,10 @@ Branch: `v2-classic`
 - Preserves original IDs/group IDs, race/type as source integers, initial star, star/break table IDs, normal/active skill group IDs, raw racial HP/attack/defense/speed, initial attribute pairs, quality, sequence, max-level source value and core-hero flag.
 - Added `GET /api/original-heroes/{id}/base-profile` and tests covering Tohka plus all 97 source identities.
 - Explicitly labels racial values as raw source fields, not final battle stats; no guessed level/breakthrough formula or mapping to BE faction/role enums is introduced.
+
+
+### Typed original breakthrough data
+- Added `OriginalHeroBreakthrough`, resolving exact `TAB_BreakThrough` rows by original hero ID and breakthrough level.
+- Exposes source break ID, max level, raw `LifeMultiple`/`AtkMultiple`, additional attribute pairs, required items and unlock value.
+- Added `GET /api/original-hero-progression/heroes/{id}/breakthroughs/{breakLevel}` with 404 handling and Tohka source-row tests.
+- The multiplier fields are retained in their original integer scale (for example 4761 and 5523); the service does not apply an assumed formula to battle stats.
