@@ -1,9 +1,9 @@
 package com.academy.arena.service;
 
 import com.academy.arena.domain.catalog.OriginalHeroCatalog;
-import com.academy.arena.domain.entity.HeroInstance;
+import com.academy.arena.domain.entity.OriginalHeroInstance;
 import com.academy.arena.domain.entity.PlayerProfile;
-import com.academy.arena.repository.HeroInstanceRepository;
+import com.academy.arena.repository.OriginalHeroInstanceRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,44 +12,38 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-/**
- * Player-facing view of the canonical APK roster.
- *
- * Prototype template codes and prototype progression fields are deliberately ignored:
- * only a persisted originalHeroId can establish ownership in this collection.
- */
+/** Player-facing view of the 97-hero APK roster backed by isolated canonical instances. */
 @Service
 public class OriginalHeroCollectionService {
 
     private final OriginalHeroCatalog catalog;
     private final PlayerBootstrapService bootstrapService;
-    private final HeroInstanceRepository heroRepository;
+    private final OriginalHeroInstanceRepository heroRepository;
 
     public OriginalHeroCollectionService(OriginalHeroCatalog catalog,
                                          PlayerBootstrapService bootstrapService,
-                                         HeroInstanceRepository heroRepository) {
+                                         OriginalHeroInstanceRepository heroRepository) {
         this.catalog = catalog;
         this.bootstrapService = bootstrapService;
         this.heroRepository = heroRepository;
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public CollectionDto getCollection() {
         PlayerProfile player = bootstrapService.getOrCreateDefaultPlayer();
-        Map<Long, List<HeroInstance>> ownedByOriginalId = heroRepository
+        Map<Long, List<OriginalHeroInstance>> ownedByOriginalId = heroRepository
                 .findByPlayerIdOrderByIdAsc(player.getId()).stream()
-                .filter(hero -> hero.getOriginalHeroId() != null)
-                .collect(Collectors.groupingBy(HeroInstance::getOriginalHeroId));
+                .collect(Collectors.groupingBy(OriginalHeroInstance::getOriginalHeroId));
 
         List<EntryDto> entries = catalog.getAllHeroes().stream()
                 .map(hero -> toEntry(hero, ownedByOriginalId))
                 .toList();
 
         int ownedCount = (int) entries.stream().filter(EntryDto::owned).count();
-        return new CollectionDto(2, catalog.size(), ownedCount, entries);
+        return new CollectionDto(3, catalog.size(), ownedCount, entries);
     }
 
-    private EntryDto toEntry(JsonNode source, Map<Long, List<HeroInstance>> ownedByOriginalId) {
+    private EntryDto toEntry(JsonNode source, Map<Long, List<OriginalHeroInstance>> ownedByOriginalId) {
         long originalHeroId = source.path("id").asLong();
         List<OwnedInstanceDto> instances = ownedByOriginalId
                 .getOrDefault(originalHeroId, List.of()).stream()
@@ -58,28 +52,10 @@ public class OriginalHeroCollectionService {
         return new EntryDto(originalHeroId, source, !instances.isEmpty(), instances);
     }
 
-    public record CollectionDto(
-            int schemaVersion,
-            int totalHeroes,
-            int ownedHeroes,
-            List<EntryDto> heroes
-    ) {
-    }
-
-    public record EntryDto(
-            long originalHeroId,
-            JsonNode source,
-            boolean owned,
-            List<OwnedInstanceDto> instances
-    ) {
-    }
-
-    /**
-     * Ownership reference only. Level/tier/stars/shards on HeroInstance belong to
-     * the retired prototype progression model and must not be presented as APK data.
-     */
+    public record CollectionDto(int schemaVersion, int totalHeroes, int ownedHeroes, List<EntryDto> heroes) { }
+    public record EntryDto(long originalHeroId, JsonNode source, boolean owned, List<OwnedInstanceDto> instances) { }
     public record OwnedInstanceDto(long instanceId) {
-        static OwnedInstanceDto from(HeroInstance hero) {
+        static OwnedInstanceDto from(OriginalHeroInstance hero) {
             return new OwnedInstanceDto(hero.getId());
         }
     }
