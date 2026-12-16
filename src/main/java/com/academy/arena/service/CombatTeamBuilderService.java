@@ -268,7 +268,7 @@ public class CombatTeamBuilderService {
             if (instance == null) {
                 throw new IllegalStateException("Tướng gốc #" + instanceId + " không thuộc sở hữu của người chơi.");
             }
-            var profileData = originalCombatProfiles.getOwnedProfile(instanceId);
+            var profileData = originalCombatProfiles.getOwnedProfile(instanceId, profile.getId());
             var base = profileData.base();
             var heroJson = originalHeroCatalog.getHero(profileData.originalHeroId());
             if (!heroJson.path("playable").asBoolean(false)) {
