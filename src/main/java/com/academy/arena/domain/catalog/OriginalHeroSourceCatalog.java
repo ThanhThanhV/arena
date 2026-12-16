@@ -35,7 +35,9 @@ public class OriginalHeroSourceCatalog {
             JsonNode root = mapper.readTree(input);
             JsonNode heroes = root.path("heroes");
             if (!heroes.isArray() || root.path("heroCount").asInt(-1) != EXPECTED_HERO_COUNT
-                    || heroes.size() != EXPECTED_HERO_COUNT) {
+                    || heroes.size() != EXPECTED_HERO_COUNT
+                    || !root.path("missingSkillGroups").isArray() || !root.path("missingSkillGroups").isEmpty()
+                    || !root.path("missingNormalAttacks").isArray() || !root.path("missingNormalAttacks").isEmpty()) {
                 throw new IllegalStateException("Original source data must contain exactly "
                         + EXPECTED_HERO_COUNT + " heroes.");
             }
@@ -51,7 +53,8 @@ public class OriginalHeroSourceCatalog {
                         || source.path("u_SkillID").size() != skillGroups.size()
                         || normalAttack.path("referenceId").asLong(normalAttack.path("groupId").asLong(-1))
                             != source.path("NormalAttID").asLong(0)
-                        || !normalAttack.path("levels").isArray() || normalAttack.path("levels").isEmpty()) {
+                        || !validSkillLevels(normalAttack.path("levels"),
+                                normalAttack.path("groupId").asLong(0))) {
                     throw new IllegalStateException("Invalid source hero record: " + id);
                 }
 
@@ -60,7 +63,7 @@ public class OriginalHeroSourceCatalog {
                     long groupId = group.path("groupId").asLong(0);
                     if (group.path("referenceId").asLong(groupId)
                             != source.path("u_SkillID").get(i).asLong(-1)
-                            || !group.path("levels").isArray() || group.path("levels").isEmpty()) {
+                            || !validSkillLevels(group.path("levels"), groupId)) {
                         throw new IllegalStateException("Invalid source skill group for hero " + id);
                     }
                     int previousLevel = 0;
@@ -85,6 +88,23 @@ public class OriginalHeroSourceCatalog {
             throw new IllegalStateException("Cannot load original APK hero source data from "
                     + RESOURCE, ex);
         }
+    }
+
+    private boolean validSkillLevels(JsonNode levels, long groupId) {
+        if (!levels.isArray() || levels.isEmpty() || groupId <= 0) {
+            return false;
+        }
+        int previousLevel = 0;
+        for (JsonNode row : levels) {
+            JsonNode values = row.path("values");
+            int currentLevel = values.size() > 4 ? values.get(4).asInt(0) : 0;
+            if (values.size() != 23 || values.get(0).asLong(-1) != groupId
+                    || currentLevel <= previousLevel || row.path("tableKey").asLong(0) <= 0) {
+                return false;
+            }
+            previousLevel = currentLevel;
+        }
+        return true;
     }
 
     public JsonNode getHero(long originalHeroId) {
