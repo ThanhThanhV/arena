@@ -99,6 +99,32 @@ public class OriginalHeroSourceCatalog {
         return hero.deepCopy();
     }
 
+    public OriginalHeroSkillLevel getSkillLevel(long originalHeroId, long groupId, int level) {
+        JsonNode hero = getHero(originalHeroId);
+        JsonNode normalAttack = hero.path("normalAttack");
+        if (normalAttack.path("groupId").asLong(-1) == groupId) {
+            for (JsonNode row : normalAttack.path("levels")) {
+                JsonNode values = row.path("values");
+                if (values.size() == 23 && values.get(4).asInt(-1) == level) {
+                    return OriginalHeroSkillLevel.from(values);
+                }
+            }
+        }
+        for (JsonNode group : hero.path("skills")) {
+            if (group.path("groupId").asLong(-1) != groupId) {
+                continue;
+            }
+            for (JsonNode row : group.path("levels")) {
+                JsonNode values = row.path("values");
+                if (values.size() == 23 && values.get(4).asInt(-1) == level) {
+                    return OriginalHeroSkillLevel.from(values);
+                }
+            }
+        }
+        throw new IllegalArgumentException("Unknown original skill group/level: "
+                + originalHeroId + "/" + groupId + "/" + level);
+    }
+
     public int size() {
         return heroesById.size();
     }
