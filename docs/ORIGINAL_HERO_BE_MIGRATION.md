@@ -108,6 +108,14 @@ The canonical 97-hero collection now has a player-facing API and the classic her
 - `templateCode` remains present only as a deprecated transition field for existing prototype endpoints. It is not a mapping from a prototype hero to any of the 97 original heroes.
 - This is an identity bridge only: the existing `HeroService` stat, faction, skill, awakening, and return calculations still use `HeroTemplate`. Do not treat this DTO addition as completion of the canonical upgrade/awakening migration. Those mechanics must be replaced with original source progression and skill definitions before canonical instances are routed through those actions.
 
+
+### 8. Owned-instance progression bridge (read-only)
+
+- `OriginalHeroInstanceProgressionService` resolves a player's `HeroInstance` by instance ID and player ID, then requires a non-null `originalHeroId`.
+- `GET /api/original-hero-progression/instances/{heroInstanceId}` returns the exact star model, star progression and breakthrough rows associated with that owned canonical instance.
+- Legacy instances without `originalHeroId` return HTTP 409. Unknown or non-owned instance IDs return HTTP 404. There is deliberately no fallback through `templateCode`.
+- This endpoint is read-only. It does not spend items, update level/stars/breakthrough, or calculate combat stats. Mutation is still blocked until the original APK's consume requirements and attribute formulas are decoded and connected to canonical inventory/resource ownership.
+
 ## Guardrails
 
 - Work only on `v2-classic`; never commit this work to `master`.
