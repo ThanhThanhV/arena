@@ -156,7 +156,10 @@ function renderBag() {
     if (!list) return;
     const keep = list.scrollTop;
     list.innerHTML = '';
-    const heroes = [...(originalHeroes || [])].sort((a, b) => (Number(a.sequence || 0) - Number(b.sequence || 0)) || (a.id - b.id))
+    // Catalog có 97 entry nguồn, nhưng chỉ 95 entry là tướng người chơi có thể sở hữu.
+    // Placeholder (12408) và NPC Boss Guild (52512) không được xuất hiện như tướng có thể chọn.
+    const playableHeroes = (originalHeroes || []).filter(h => h.playable !== false);
+    const heroes = [...playableHeroes].sort((a, b) => (Number(a.sequence || 0) - Number(b.sequence || 0)) || (a.id - b.id))
         .filter(h => bag.filter === 6 || Number(h.race) === bag.filter);
     Object.entries(RACE_BTN).forEach(([btn, race]) => { const b = ui.el(btn); if (b) b.style.filter = bag.filter && bag.filter !== race ? 'grayscale(1) brightness(.7)' : ''; });
     heroes.forEach(h => {
@@ -166,8 +169,8 @@ function renderBag() {
         list.appendChild(el);
     });
     list.scrollTop = keep;
-    const ownedCount = originalHeroes.filter(h => h.owned).length;
-    ui.text('Text_diamond_num', `${ownedCount}/${originalHeroes.length} sở hữu • ${heroes.length} hiển thị`);
+    const ownedCount = playableHeroes.filter(h => h.owned).length;
+    ui.text('Text_diamond_num', `${ownedCount}/${playableHeroes.length} sở hữu • ${heroes.length} hiển thị`);
 }
 
 function originalHeroCell(ui, h) {
@@ -391,7 +394,7 @@ async function openOriginalHeroDetail(hero) {
 
     ui.all('Button_back').forEach(button => ui.click(button, close));
     const moveHero = (delta) => {
-        const ordered = [...(originalHeroes || [])].sort((a, b) =>
+        const ordered = (originalHeroes || []).filter(item => item.playable !== false).sort((a, b) =>
             (Number(a.sequence || 0) - Number(b.sequence || 0)) || (Number(a.id) - Number(b.id)));
         const currentIndex = ordered.findIndex(item => Number(item.id) === Number(hero.id));
         if (currentIndex < 0 || !ordered.length) return;
