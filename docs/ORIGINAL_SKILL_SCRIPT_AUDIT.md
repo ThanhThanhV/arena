@@ -95,3 +95,14 @@ The current `CombatTeamBuilderService.buildOriginalHeroFormationTeam` still cons
 This is an important gameplay limitation: a levelled-up original hero can currently enter combat with effectively the same source base attributes as a level-1 instance. Do not mark original-hero combat as complete on the strength of the ownership/team-builder fix alone.
 
 The APK client confirms the level cap is `min(TAB_StarModel.Level, TAB_BreakThrough.MaxLevel)`, but the inspected client `app/fight/Hero.lua` consumes `max_hp` and `curr_hp` from the battle payload; it does not establish the authoritative server-side formula for calculating combat stats. The next implementation must first recover the exact stat calculation from source tables/server behavior, then replace the placeholder stat assembly. Until that formula is verified, retaining a clearly identified migration bridge is safer than fabricating growth multipliers.
+
+### Follow-up: authoritative attribute ownership is server-side
+
+A wider client-path inspection confirms why the exact formula is not recoverable from the presentation Lua alone:
+
+- `hero_pb.lua` defines `Hero.attribute` as repeated `ATTRIBUTE` entries, each containing an attribute ID and value. `HeroCache.newReaderData` copies those values directly from the server response into `heroData.attribute`; it does not derive them from level/star/breakthrough locally.
+- The hero detail UI reads the resulting attribute IDs 18/19/20/21 as HP/ATK/DEF/SPD. These are already-calculated values delivered by the server.
+- `battle_pb.lua` defines `WarriorInfo.curr_hp` and `WarriorInfo.max_hp`; `app/fight/Hero.lua:initFightData` consumes those fields directly. The client does not recalculate combat HP from hero progression.
+- `TAB_ElevateStar` exposes `RacialLifeMultiple`, `RacialAttMultiple` and extra attributes; `TAB_BreakThrough` exposes `LifeMultiple`, `AtkMultiple` and added attributes. These are inputs to the missing server calculation, not sufficient proof of its complete order, rounding, base-value conversion, or interaction with other bonuses.
+
+**Implementation consequence:** the current APK bundle provides the exact progression inputs and the wire contract for calculated attributes, but not the server formula itself. Do not turn the multipliers into an assumed formula. The correct next source is an authoritative server implementation or captured server responses for controlled hero states (same hero across level, star and breakthrough changes). Until one is available, keep the combat bridge explicitly marked as provisional and avoid presenting its power/stat values as APK-accurate.
