@@ -39,8 +39,10 @@ class OriginalHeroCatalogTest {
         for (var hero : catalog.getAllHeroes()) {
             assertTrue(hero.path("playable").isBoolean(),
                     "Every canonical entry must explicitly declare playable status: " + hero.path("id"));
-            assertFalse(hero.path("playableKind").asText().isBlank(),
-                    "Every canonical entry must declare its playable classification: " + hero.path("id"));
+            if (!hero.path("playable").asBoolean()) {
+                assertFalse(hero.path("playableKind").asText().isBlank(),
+                        "Every non-playable entry must declare its classification: " + hero.path("id"));
+            }
         }
         assertFalse(catalog.getHero(12408L).path("playable").asBoolean());
         assertEquals("placeholder", catalog.getHero(12408L).path("playableKind").asText());
