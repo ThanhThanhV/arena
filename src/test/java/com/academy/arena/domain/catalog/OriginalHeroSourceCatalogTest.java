@@ -46,6 +46,20 @@ class OriginalHeroSourceCatalogTest {
         assertEquals(java.util.List.of(37, 19), skill.scriptOperatorIds());
     }
 
+
+    @Test
+    void exposesOriginalEquipmentAndRuneSlotRequirements() {
+        OriginalHeroBaseProfile tohka = catalog.getBaseProfile(41514L);
+        assertEquals(java.util.List.of(4001, 4002, 4003, 4004), tohka.equipmentTypes());
+        assertEquals(2, tohka.runeSlots().size());
+        assertEquals(new OriginalHeroBaseProfile.RuneSlot(1, 7001, 100, 0), tohka.runeSlots().get(0));
+        assertEquals(new OriginalHeroBaseProfile.RuneSlot(2, 7001, 0, 7), tohka.runeSlots().get(1));
+
+        OriginalHeroBaseProfile alex = catalog.getBaseProfile(11202L);
+        assertEquals(java.util.List.of(4001, 4002, 4003, 4004), alex.equipmentTypes());
+        assertTrue(alex.runeSlots().isEmpty());
+    }
+
     @Test
     void separatesBossGuildTabHeroReferencesFromSkillGroupIds() {
         OriginalHeroBaseProfile boss = catalog.getBaseProfile(52512L);
