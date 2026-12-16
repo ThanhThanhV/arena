@@ -99,6 +99,10 @@ public class OriginalHeroSourceCatalog {
         return hero.deepCopy();
     }
 
+    public OriginalHeroBaseProfile getBaseProfile(long originalHeroId) {
+        return OriginalHeroBaseProfile.from(getHero(originalHeroId));
+    }
+
     public OriginalHeroSkillLevel getSkillLevel(long originalHeroId, long groupId, int level) {
         JsonNode hero = getHero(originalHeroId);
         JsonNode normalAttack = hero.path("normalAttack");
