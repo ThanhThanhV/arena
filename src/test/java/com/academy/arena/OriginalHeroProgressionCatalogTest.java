@@ -20,6 +20,12 @@ class OriginalHeroProgressionCatalogTest {
     void loadsProgressionForAllNinetySevenOriginalHeroes() {
         assertEquals(97, catalog.size());
         assertEquals(41514, catalog.getHero(41514L).path("id").asInt());
+        var starModel = catalog.getStarModel(41514L, 5);
+        assertEquals(12923, starModel.attributes().get(18));
+        assertEquals(2644, starModel.attributes().get(19));
+        assertEquals(767, starModel.attributes().get(20));
+        assertEquals(731, starModel.attributes().get(21));
+        assertEquals(100, starModel.maxLevel());
     }
 
     @Test
@@ -67,6 +73,9 @@ class OriginalHeroProgressionCatalogTest {
         var api = new OriginalHeroProgressionApiController(catalog);
         assertEquals(41514, api.getHeroProgression(41514L).path("id").asInt());
         assertThrows(ResponseStatusException.class, () -> api.getHeroProgression(-1L));
+        var starModel = api.getStarModel(41514L, 5);
+        assertEquals(12923, starModel.attributes().get(18));
+        assertThrows(ResponseStatusException.class, () -> api.getStarModel(41514L, 99));
         assertEquals(51, api.getSharedTables().path("attributeDefinitions").size());
     }
 }
