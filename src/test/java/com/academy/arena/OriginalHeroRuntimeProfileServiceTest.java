@@ -55,6 +55,17 @@ class OriginalHeroRuntimeProfileServiceTest {
     }
 
     @Test
+    void resolvesBossGuildSkillReferencesToActualTabSkillGroups() {
+        var boss = service.get(52512L);
+
+        assertEquals(12001L, boss.normalAttackGroupId());
+        assertEquals(120011L, boss.normalAttackReferenceId());
+        assertEquals(java.util.List.of(12002L, 12003L), boss.skillGroupIds());
+        assertEquals(java.util.List.of(120021L, 120031L), boss.skillReferenceIds());
+        assertEquals("120021", boss.modelId());
+    }
+
+    @Test
     void rejectsUnknownOriginalHeroIds() {
         assertThrows(IllegalArgumentException.class, () -> service.get(-1L));
     }
