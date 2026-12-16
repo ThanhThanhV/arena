@@ -51,6 +51,13 @@ public class OriginalHeroInstanceProgressionService {
                 progressionCatalog.getStarProgression(originalHeroId, instance.getStars());
         OriginalHeroBreakthrough breakthrough =
                 progressionCatalog.getBreakthrough(originalHeroId, instance.getTier());
+        java.util.Map<String, Long> attributes = new java.util.LinkedHashMap<>();
+        for (var attribute : starModel.attributes().entrySet()) {
+            String name = progressionCatalog.getAttributeName(attribute.getKey());
+            if (!name.isBlank()) {
+                attributes.put(name, attribute.getValue());
+            }
+        }
 
         return new InstanceProgressionDto(
                 instance.getId(),
@@ -59,6 +66,7 @@ public class OriginalHeroInstanceProgressionService {
                 instance.getTier(),
                 instance.getStars(),
                 instance.getShards(),
+                java.util.Map.copyOf(attributes),
                 starModel,
                 starProgression,
                 breakthrough,
@@ -74,6 +82,7 @@ public class OriginalHeroInstanceProgressionService {
             int currentBreakthrough,
             int currentStars,
             int shards,
+            java.util.Map<String, Long> attributes,
             OriginalHeroStarModel starModel,
             OriginalHeroStarProgression currentStarProgression,
             OriginalHeroBreakthrough currentBreakthroughData,
