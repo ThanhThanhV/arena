@@ -2,6 +2,7 @@ package com.academy.arena.domain.catalog;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Component;
@@ -47,8 +48,22 @@ public class OriginalHeroProgressionCatalog {
                     throw new IllegalStateException("Duplicate original progression hero ID: " + id);
                 }
             }
+            JsonNode attributes = root.path("attributeDefinitions");
+            JsonNode maxLevels = root.path("heroMaxLevels");
+            JsonNode expLevels = root.path("heroExpLevels");
+            if (!attributes.isArray() || attributes.size() != 51
+                    || !maxLevels.isArray() || maxLevels.size() != 10
+                    || !expLevels.isArray() || expLevels.size() != 400) {
+                throw new IllegalStateException("Original shared progression tables are incomplete.");
+            }
+
             this.heroesById = Collections.unmodifiableMap(indexed);
-            this.sharedTables = root.deepCopy();
+            ObjectNode tables = mapper.createObjectNode();
+            for (String field : new String[]{"schemaVersion", "sourceFiles", "tableHeaders",
+                    "attributeDefinitions", "heroMaxLevels", "heroExpLevels"}) {
+                tables.set(field, root.path(field).deepCopy());
+            }
+            this.sharedTables = tables;
         } catch (IOException ex) {
             throw new IllegalStateException("Cannot load original APK progression data from "
                     + RESOURCE, ex);
