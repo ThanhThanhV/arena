@@ -7,7 +7,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.core.io.DefaultResourceLoader;
 import org.springframework.web.server.ResponseStatusException;
 
-import static org.junit.jupiter.api.Assertions.*;\nimport java.util.List;
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.List;
 
 class OriginalHeroSourceCatalogTest {
 
