@@ -47,6 +47,23 @@ class OriginalHeroSourceCatalogTest {
     }
 
     @Test
+    void separatesBossGuildTabHeroReferencesFromSkillGroupIds() {
+        OriginalHeroBaseProfile boss = catalog.getBaseProfile(52512L);
+
+        assertEquals(12001L, boss.normalAttackGroupId());
+        assertEquals(120011L, boss.normalAttackReferenceId());
+        assertEquals(java.util.List.of(12002L, 12003L), boss.skillGroupIds());
+        assertEquals(java.util.List.of(120021L, 120031L), boss.skillReferenceIds());
+
+        OriginalHeroSkillLevel passive = catalog.getSkillLevel(52512L, 12002L, 1);
+        assertEquals(12002L, passive.groupId());
+        assertEquals("Huyết thống Long tộc", passive.name());
+        OriginalHeroSkillLevel active = catalog.getSkillLevel(52512L, 12003L, 1);
+        assertEquals(12003L, active.groupId());
+        assertEquals("Trăm Nghìn Vụ Nổ", active.name());
+    }
+
+    @Test
     void returnsDefensiveCopiesOfRawHeroRows() {
         var first = catalog.getHero(41514L);
         ((ObjectNode) first.path("source")).put("s_Name", "Prototype alias");
