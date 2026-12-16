@@ -41,6 +41,8 @@ Do not convert original heroes into legacy `HeroTemplate` objects. The typed bas
 - On 2026-12-16, `HeroInstance` gained nullable `originalHeroId` mapped to `original_hero_id`. The old `templateCode` column/accessors remain deprecated for staged deployment; no legacy code is mapped to an original ID. Commit: `39a1e2fb7bb83dbe4ca54db96b1eb88001e967ce`.
 - `HeroInstanceRepository` gained lookups by `(playerId, originalHeroId)`, existence checks and a canonical-ID ordered query. Legacy `templateCode` query methods remain deprecated until all consumers are migrated. Commit: `5625a65610203c6af8972e1e4b593ffcb3481e5f`.
 - This is an additive schema step only. New code has not yet been switched to create original-ID instances; existing bootstrap/acquisition paths still create prototype records.
+- Added `OriginalHeroCollectionService` and `GET /api/original-heroes/collection`: returns the full 97-entry source catalog annotated with ownership only when a player instance has a matching `originalHeroId`. Prototype `templateCode` values are explicitly ignored. Commits: `fe2c169b3750abb0075f3467966730d6b88531a7`, `a771173c6f948c1550d1ab5258cc830c38c82d2d`, `f2be1bc76391d9c2230d5929c29b98476577dca3`.
+- Classic frontend now loads its 97-hero bag from the collection API, displays original-ID ownership counts and owned-instance counts, and has a dedicated `GameApi.getOriginalHeroCollection()` client method. Commits: `882593fe53e5921866cb9db6fed1205d3fd9171c`, `fef4c1e73c25713bd378b5739a98f3a18a8bfffa`.
 - `PlayerBootstrapService` still creates four prototype heroes: `SCI_AEGIS`, `CMB_KIRA`, `MAG_LYRA`, `SCI_NOVA`.
 - `SummonService` and `FactionSummonService` still use `GameCatalog` and legacy `HeroTemplate` records.
 - `HeroService` has extensive `templateCode` dependencies in duplicate/fodder/partner checks, codex, shard conversion, dismantle/return and DTO construction.
@@ -88,7 +90,7 @@ The project currently uses `spring.jpa.hibernate.ddl-auto=update` and has no Fly
 
 ## Current next implementation slice
 
-The complete typed roster can now be enumerated directly from `OriginalHeroSourceCatalog` without passing through the 19 prototype templates. Original-ID persistence and repository lookup contracts are now additive and committed. The next safe slice is to define an original-ID-owned hero DTO/service contract and migrate `HeroService` identity-sensitive operations in coherent groups. Before altering/removing the legacy non-null `templateCode` column or resetting data, map all hero-owned dependent rows and the current dev database reset boundary. Do not start summon or combat cutover while those identity paths still resolve through `GameCatalog`.
+The canonical 97-hero collection now has a player-facing API and the classic hero bag consumes it; ownership is counted only from original-ID instances. Existing accounts still own zero canonical heroes until acquisition/bootstrap is migrated. The next large slice is to migrate `HeroService` progression and DTO identity rules, then acquisition and combat. Do not present the old prototype heroes as canonical owners. Before altering/removing the legacy non-null `templateCode` column or resetting data, map all hero-owned dependent rows and the current dev database reset boundary. Do not start summon or combat cutover while those identity paths still resolve through `GameCatalog`.
 
 ## Guardrails
 
