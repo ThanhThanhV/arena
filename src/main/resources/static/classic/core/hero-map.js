@@ -1,35 +1,42 @@
-// Classic — ánh xạ tướng của backend → mẫu Spine tướng gốc (res/sanim/sanim_<heroId*10+1>).
-// TẠM THỜI cho giai đoạn tái hiện: khi thay toàn bộ tướng, chỉ cần sửa bảng này (hoặc trỏ tới Spine riêng).
+// Classic — ánh xạ hiển thị tướng BE sang model nhân vật trong catalog APK Học Viện Bá Vương.
+//
+// QUAN TRỌNG:
+// - Đây là mapping tài nguyên hình/Spine ở frontend, KHÔNG phải mapping định danh nghiệp vụ trong BE.
+// - Tên/ID/chỉ số/kỹ năng chiến đấu vẫn lấy từ HeroTemplate và dữ liệu BE.
+// - Các liên kết dưới đây là lựa chọn visual hiện tại; không được hiểu là cùng một nhân vật/cốt truyện.
+// - Dùng modelId cụ thể từ hero-catalog.json, không suy ra bằng heroId * 10 + 1.
 
 const BY_TEMPLATE = {
-    SCI_KAEL: 42510,       // Mikoto — pháo điện từ
-    SCI_AEGIS: 43517,      // Asuka Langley — tank khiên (Iron Tager gốc quá to so với ô đứng)
-    SCI_NOVA: 14511,       // Ayanami Rei — hỗ trợ
-    MAG_LYRA: 22515,       // Shana — pháp sư lửa
-    MAG_ORION: 42509,      // Kurumi — thao túng thời gian
-    MAG_SYLVIE: 44506,     // Belldandy — hồi máu
-    CMB_RENGO: 31511,      // Kenshiro — quyền
-    CMB_BRAM: 13303,       // Kuma — tank
-    CMB_KIRA: 31517,       // Kirito — kiếm sĩ
-    DEM_VEX: 51512,        // Diablo — huyết kiếm ma
-    DEM_MORVUS: 52511,     // Ainz — hắc ám
-    DEM_NYX: 31510,        // Akame — sát thủ
-    DIV_SERAPHINA: 44507,  // Athena — thánh nữ hồi máu
-    DIV_SOLARION: 43501,   // Valkyrie — tank thánh
-    DIV_AURORA: 12516,     // Angewomon — thiên sứ
-    DIV_TOHKA: 41514,      // Yatogami Tohka
-    DIV_GILGAMESH: 42502,  // Gilgamesh
-    DIV_THOR: 43513,       // Thần Sấm Thor
-    CHA_KAOS: 61503,       // Yhwach
+    SCI_KAEL:       { originalHeroId: 42510, modelId: '425101', sourceName: 'Chớp Sáng' },
+    SCI_AEGIS:      { originalHeroId: 43517, modelId: '435171', sourceName: 'Asuka Langley' },
+    SCI_NOVA:       { originalHeroId: 14511, modelId: '145111', sourceName: 'Thương Ngự Đỏ' },
+    MAG_LYRA:       { originalHeroId: 22515, modelId: '225151', sourceName: 'Hiệp Nữ Lạc Anh' },
+    MAG_ORION:      { originalHeroId: 42509, modelId: '425091', sourceName: 'Ma Nữ Song Thương' },
+    MAG_SYLVIE:     { originalHeroId: 44506, modelId: '445061', sourceName: 'Nữ Thần Vĩnh Viễn' },
+    CMB_RENGO:      { originalHeroId: 31511, modelId: '315111', sourceName: 'Đấu Sĩ La Mã' },
+    CMB_BRAM:       { originalHeroId: 13303, modelId: '133031', sourceName: 'Người Gấu Kiên Cố' },
+    CMB_KIRA:       { originalHeroId: 31517, modelId: '315171', sourceName: 'Kirito' },
+    DEM_VEX:        { originalHeroId: 51512, modelId: '515121', sourceName: 'Cuồng Nhân Bóng Đêm' },
+    DEM_MORVUS:     { originalHeroId: 52511, modelId: '525111', sourceName: 'Pháp Vương Cô Lâu' },
+    DEM_NYX:        { originalHeroId: 31510, modelId: '315101', sourceName: 'Kiếm Tập Kích Đêm' },
+    DIV_SERAPHINA:  { originalHeroId: 44507, modelId: '445071', sourceName: 'Chiến Thần Trí Tuệ' },
+    DIV_SOLARION:   { originalHeroId: 43501, modelId: '435011', sourceName: 'Chiến Sĩ Linh Kiếm' },
+    DIV_AURORA:     { originalHeroId: 12516, modelId: '125161', sourceName: 'Nữ Thần Sáu Cánh' },
+    DIV_TOHKA:      { originalHeroId: 41514, modelId: '415141', sourceName: 'Yatogami Tohka' },
+    DIV_GILGAMESH:  { originalHeroId: 42502, modelId: '425021', sourceName: 'Giáp Sĩ Hoàng Kim' },
+    DIV_THOR:       { originalHeroId: 43513, modelId: '435131', sourceName: 'Thần Sấm Thor' },
+    CHA_KAOS:       { originalHeroId: 61503, modelId: '615031', sourceName: 'Yhwach' },
 };
 
-const BY_ROLE = { TANK: 13101, DPS: 11202, CONTROL: 22101, SUPPORT: 14404 };
+const BY_ROLE = { TANK: '131011', DPS: '112021', CONTROL: '221011', SUPPORT: '144041' };
 
-/** Mã mẫu Spine (không đuôi .json) cho một tướng của backend. */
-export function modelFor(templateCode, role) {
-    const id = BY_TEMPLATE[templateCode] || BY_ROLE[role] || 11202;
-    return `sanim_${id * 10 + 1}`;
+/** Trả về metadata mapping hiển thị; null nếu template chưa có mapping riêng. */
+export function visualHeroMapping(templateCode) {
+    return BY_TEMPLATE[templateCode] || null;
 }
 
-
-// Chỉ ánh xạ tài nguyên hiển thị. Tên, ID, chỉ số và kỹ năng luôn lấy từ backend template.
+/** Mã Spine (không đuôi .json) dùng để render một template BE. */
+export function modelFor(templateCode, role) {
+    const mapping = visualHeroMapping(templateCode);
+    return `sanim_${mapping?.modelId || BY_ROLE[role] || BY_ROLE.DPS}`;
+}
