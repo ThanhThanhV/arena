@@ -225,7 +225,18 @@ function showOriginalTabMessage(_ui, message) {
     showToast(message);
 }
 
-function renderOriginalCulture(ui, hero, progression, owned, loading = false, progressionError = null) {
+function resolveOriginalSkillText(skill, sourceData, skillLevel) {
+    const groups = [...(sourceData?.skills || []), ...(sourceData?.extraSkills || [])];
+    const group = groups.find(item => Number(item.groupId) === Number(skill.groupId));
+    const row = group?.levels?.find(item => Number(item.values?.[4]) === Number(skillLevel))
+        || group?.levels?.[0];
+    return {
+        name: row?.values?.[18] || skill.name || 'Kỹ năng',
+        description: row?.values?.[14] || skill.description || 'Chưa có mô tả'
+    };
+}
+
+function renderOriginalCulture(ui, hero, progression, owned, loading = false, progressionError = null, sourceData = null) {
     // Chỉ dùng tiến trình APK trả về theo originalHeroId/instanceId.
     // Không gọi renderCulture() vì renderer đó đọc stats/templateCode của 19 prototype cũ.
     const maxLevel = progression?.currentBreakthroughData?.maxLevel ?? hero.maxLevel ?? '—';
@@ -255,10 +266,11 @@ function renderOriginalCulture(ui, hero, progression, owned, loading = false, pr
         const icon = box.querySelector('[data-n="Image_skill_icon"]');
         if (icon) setBg(icon, skill.iconAvailable && skill.icon ? `${ICON}Skill/skill_${skill.icon}.png` : '');
         const levelEl = box.querySelector('[data-n="Text_skill_lv"]');
-        const skillLevel = skill.groupId != null ? progression?.skillLevels?.[skill.groupId] : null;
-        if (levelEl) levelEl.textContent = skillLevel == null ? '' : String(skillLevel);
-        box.title = `${skill.name || 'Kỹ năng'}${skill.description ? ' — ' + skill.description : ''}`;
-        box.onclick = (ev) => { ev.stopPropagation(); showToast(`${skill.name || 'Kỹ năng'}: ${skill.description || 'Chưa có mô tả'}`); };
+        const skillLevel = skill.groupId != null ? (progression?.skillLevels?.[skill.groupId] ?? 1) : 1;
+        const skillText = resolveOriginalSkillText(skill, sourceData, skillLevel);
+        if (levelEl) levelEl.textContent = progression ? String(skillLevel) : '';
+        box.title = `${skillText.name}${skillText.description ? ' — ' + skillText.description : ''}`;
+        box.onclick = (ev) => { ev.stopPropagation(); showToast(`${skillText.name}: ${skillText.description}`); };
     }
     // Các API tăng cấp/trang bị/thức tỉnh source-backed chưa hoàn tất:
     // ẩn thao tác thay vì gọi nhầm HeroService của roster prototype.
@@ -307,7 +319,7 @@ function renderOriginalDetail() {
 
     if (tab === 'culture') {
         renderOriginalCulture(ui, hero, current.progression, owned,
-            current.progressionLoading, current.progressionError);
+            current.progressionLoading, current.progressionError, current.sourceData);
         return;
     }
 
@@ -354,7 +366,8 @@ async function openOriginalHeroDetail(hero) {
         instanceId: Number.isSafeInteger(instanceId) && instanceId > 0 ? instanceId : null,
         progression: null,
         progressionLoading: Number.isSafeInteger(instanceId) && instanceId > 0,
-        progressionError: null
+        progressionError: null,
+        sourceData: null
     };
     originalDetail = current;
 
@@ -400,6 +413,16 @@ async function openOriginalHeroDetail(hero) {
     ui.close = () => { document.removeEventListener('classic:state', onState); closeUi(); };
     renderOriginalDetail();
     if (current.instanceId) {
+        GameApi.getOriginalHeroSourceData(hero.id)
+            .then(sourceData => {
+                if (originalDetail !== current || current.closed) return;
+                current.sourceData = sourceData;
+                renderOriginalDetail();
+            })
+            .catch(error => {
+                if (originalDetail !== current || current.closed) return;
+                current.sourceDataError = error;
+            });
         GameApi.getOriginalHeroInstanceProgression(current.instanceId)
             .then(progression => {
                 if (originalDetail !== current || current.closed) return;
