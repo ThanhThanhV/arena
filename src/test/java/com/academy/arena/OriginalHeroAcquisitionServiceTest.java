@@ -29,6 +29,7 @@ class OriginalHeroAcquisitionServiceTest {
         var player = new PlayerProfile();
         player.setId(77L);
         when(bootstrap.getOrCreateDefaultPlayer()).thenReturn(player);
+        when(repository.countByPlayerId(77L)).thenReturn(0L);
         when(repository.findFirstByPlayerIdAndOriginalHeroIdOrderByIdAsc(
                 77L, acquisitionCatalog.getTutorialFirstSummon().originalHeroId()))
                 .thenReturn(Optional.empty());
@@ -52,6 +53,28 @@ class OriginalHeroAcquisitionServiceTest {
                         && instance.getLevel() == 1
                         && instance.getBreakthrough() == 0
                         && instance.getShards() == 0));
+    }
+
+    @Test
+    void rejectsTutorialRewardAfterAnyOtherOriginalHeroHasBeenAcquired() {
+        var mapper = new ObjectMapper();
+        var loader = new DefaultResourceLoader();
+        var heroCatalog = new OriginalHeroCatalog(mapper, loader);
+        var acquisitionCatalog = new OriginalHeroAcquisitionCatalog(mapper, loader, heroCatalog);
+        var bootstrap = mock(PlayerBootstrapService.class);
+        var repository = mock(OriginalHeroInstanceRepository.class);
+        var player = new PlayerProfile();
+        player.setId(77L);
+        when(bootstrap.getOrCreateDefaultPlayer()).thenReturn(player);
+        when(repository.findFirstByPlayerIdAndOriginalHeroIdOrderByIdAsc(
+                77L, acquisitionCatalog.getTutorialFirstSummon().originalHeroId()))
+                .thenReturn(Optional.empty());
+        when(repository.countByPlayerId(77L)).thenReturn(1L);
+
+        var service = new OriginalHeroAcquisitionService(
+                bootstrap, repository, acquisitionCatalog, heroCatalog);
+        assertThrows(IllegalStateException.class, service::grantTutorialFirstSummon);
+        verify(repository, never()).save(any());
     }
 
     @Test
