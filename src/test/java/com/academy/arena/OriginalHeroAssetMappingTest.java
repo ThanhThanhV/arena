@@ -1,0 +1,127 @@
+package com.academy.arena;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.Test;
+
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class OriginalHeroAssetMappingTest {
+
+    private static final Path APK_ASSET_ROOT = Path.of(
+            "src/main/java/com/academy/arena/game/assets/res");
+
+    @Test
+    void everyCanonicalHeroAndAvailableSkinMapsToTrackedApkAssets() throws Exception {
+        ObjectMapper mapper = new ObjectMapper();
+        JsonNode catalog;
+
+        try (InputStream input = getClass().getResourceAsStream(
+                "/static/classic/data/hero-catalog.json")) {
+            assertNotNull(input, "Canonical original hero catalog must be on the test classpath");
+            catalog = mapper.readTree(input);
+        }
+
+        assertEquals(97, catalog.path("heroCount").asInt());
+        JsonNode heroes = catalog.path("heroes");
+        assertTrue(heroes.isArray());
+        assertEquals(97, heroes.size());
+        assertTrue(Files.isDirectory(APK_ASSET_ROOT), "Tracked APK asset directory must exist");
+
+        Set<Long> heroIds = new HashSet<>();
+        int defaultSpineCount = 0;
+        int headCount = 0;
+        int drawCount = 0;
+        int modelVariantCount = 0;
+        int availableModelVariantCount = 0;
+
+        for (JsonNode hero : heroes) {
+            long heroId = hero.path("id").asLong();
+            assertTrue(heroId > 0, "Every original hero must have a positive source ID");
+            assertTrue(heroIds.add(heroId), "Duplicate original hero ID: " + heroId);
+
+            String modelId = hero.path("modelId").asText();
+            String model = hero.path("model").asText();
+            assertFalse(modelId.isBlank(), "Missing model ID for hero " + heroId);
+            assertEquals("sanim_" + modelId, model,
+                    "Default model key must match its explicit APK model ID for hero " + heroId);
+
+            if (hero.path("modelAvailable").asBoolean()) {
+                defaultSpineCount++;
+                assertSpineFiles(model, heroId);
+            }
+
+            if (hero.path("headAvailable").asBoolean()) {
+                headCount++;
+                assertTrue(Files.isRegularFile(APK_ASSET_ROOT.resolve(
+                                "icon/HeroHead/herohead_" + modelId + ".png")),
+                        "Missing head portrait for hero " + heroId + " / model " + modelId);
+            }
+
+            if (hero.path("drawAvailable").asBoolean()) {
+                drawCount++;
+                assertTrue(Files.isRegularFile(APK_ASSET_ROOT.resolve(
+                                "icon/HeroDraw/herodraw_" + modelId + ".png")),
+                        "Missing draw portrait for hero " + heroId + " / model " + modelId);
+            }
+
+            JsonNode models = hero.path("models");
+            assertTrue(models.isArray(), "Model variants must be explicit for hero " + heroId);
+            for (JsonNode variant : models) {
+                modelVariantCount++;
+                if (variant.path("available").asBoolean()) {
+                    availableModelVariantCount++;
+                    String variantId = variant.path("id").asText();
+                    assertFalse(variantId.isBlank(),
+                            "Available model variant has no ID for hero " + heroId);
+                    assertSpineFiles("sanim_" + variantId, heroId);
+                }
+            }
+        }
+
+        assertEquals(97, heroIds.size());
+        assertEquals(95, defaultSpineCount);
+        assertEquals(96, headCount);
+        assertEquals(96, drawCount);
+        assertEquals(128, modelVariantCount);
+        assertEquals(126, availableModelVariantCount);
+
+        JsonNode bossGuild = findHero(heroes, 52512);
+        assertFalse(bossGuild.path("modelAvailable").asBoolean());
+        assertFalse(bossGuild.path("headAvailable").asBoolean());
+        assertFalse(bossGuild.path("drawAvailable").asBoolean());
+
+        JsonNode gojo = findHero(heroes, 52517);
+        assertFalse(gojo.path("modelAvailable").asBoolean());
+        assertTrue(gojo.path("headAvailable").asBoolean());
+        assertTrue(gojo.path("drawAvailable").asBoolean());
+
+        JsonNode sharedModelHero = findHero(heroes, 12408);
+        assertEquals("114071", sharedModelHero.path("modelId").asText());
+    }
+
+    private static JsonNode findHero(JsonNode heroes, long originalHeroId) {
+        for (JsonNode hero : heroes) {
+            if (hero.path("id").asLong() == originalHeroId) {
+                return hero;
+            }
+        }
+        fail("Missing original hero ID " + originalHeroId);
+        return null;
+    }
+
+    private static void assertSpineFiles(String model, long originalHeroId) {
+        Path spineRoot = APK_ASSET_ROOT.resolve("sanim");
+        for (String extension : new String[]{"json", "atlas", "png"}) {
+            assertTrue(Files.isRegularFile(spineRoot.resolve(model + "." + extension)),
+                    "Missing Spine " + extension + " for hero " + originalHeroId
+                            + " / model " + model);
+        }
+    }
+}
