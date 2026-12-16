@@ -2,6 +2,7 @@ package com.academy.arena.controller;
 
 import com.academy.arena.domain.catalog.OriginalHeroSourceCatalog;
 import com.academy.arena.domain.catalog.OriginalHeroSkillLevel;
+import com.academy.arena.domain.catalog.OriginalHeroBaseProfile;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,6 +20,16 @@ public class OriginalHeroSourceApiController {
 
     public OriginalHeroSourceApiController(OriginalHeroSourceCatalog catalog) {
         this.catalog = catalog;
+    }
+
+    @GetMapping("/{originalHeroId}/base-profile")
+    public OriginalHeroBaseProfile getBaseProfile(@PathVariable long originalHeroId) {
+        try {
+            return catalog.getBaseProfile(originalHeroId);
+        } catch (IllegalArgumentException ex) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "Không tìm thấy hồ sơ chỉ số gốc của tướng ID " + originalHeroId, ex);
+        }
     }
 
     @GetMapping("/{originalHeroId}/skills/{groupId}/levels/{level}")
