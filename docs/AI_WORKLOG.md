@@ -89,3 +89,10 @@ Branch: `v2-classic`
 - Added typed `OriginalHeroSkillLevel` resolution from the exact 23-column `TAB_Skill` row, retaining original script expressions and nested attribute/effect data.
 - Added `GET /api/original-heroes/{id}/skills/{groupId}/levels/{level}`; Tohka group 415143 is verified at levels 1 and 8 (161% and 263% physical damage in source descriptions). Unknown group/level returns 404.
 - This is still source-data integration: the Lua script operators and referenced buff/effect execution have not yet been ported into `CombatEngineService`.
+
+
+### Typed original hero base profile
+- Added `OriginalHeroBaseProfile`, a typed projection of the exact `TAB_Hero` source row for all 97 canonical heroes.
+- Preserves original IDs/group IDs, race/type as source integers, initial star, star/break table IDs, normal/active skill group IDs, raw racial HP/attack/defense/speed, initial attribute pairs, quality, sequence, max-level source value and core-hero flag.
+- Added `GET /api/original-heroes/{id}/base-profile` and tests covering Tohka plus all 97 source identities.
+- Explicitly labels racial values as raw source fields, not final battle stats; no guessed level/breakthrough formula or mapping to BE faction/role enums is introduced.
