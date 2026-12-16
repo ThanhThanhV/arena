@@ -1,6 +1,7 @@
 package com.academy.arena.controller;
 
 import com.academy.arena.domain.catalog.OriginalHeroCatalog;
+import com.academy.arena.service.OriginalHeroCollectionService;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,9 +24,12 @@ import java.util.List;
 public class OriginalHeroApiController {
 
     private final OriginalHeroCatalog catalog;
+    private final OriginalHeroCollectionService collectionService;
 
-    public OriginalHeroApiController(OriginalHeroCatalog catalog) {
+    public OriginalHeroApiController(OriginalHeroCatalog catalog,
+                                     OriginalHeroCollectionService collectionService) {
         this.catalog = catalog;
+        this.collectionService = collectionService;
     }
 
     @GetMapping
@@ -36,6 +40,12 @@ public class OriginalHeroApiController {
             @RequestParam(required = false) Integer quality) {
         List<JsonNode> heroes = catalog.searchHeroes(query, race, type, quality);
         return new OriginalHeroRosterDto(1, heroes.size(), heroes);
+    }
+
+    /** Full canonical roster annotated with actual original-ID ownership, never prototype-code aliases. */
+    @GetMapping("/collection")
+    public OriginalHeroCollectionService.CollectionDto getCollection() {
+        return collectionService.getCollection();
     }
 
     @GetMapping("/{originalHeroId}")
