@@ -123,6 +123,21 @@ class OriginalHeroProgressionCatalogTest {
     }
 
     @Test
+    void everyOriginalHeroHasItsDeclaredInitialStarModel() {
+        var roster = new com.academy.arena.domain.catalog.OriginalHeroCatalog(
+                new com.fasterxml.jackson.databind.ObjectMapper(), new DefaultResourceLoader());
+        for (JsonNode hero : roster.getAllHeroes()) {
+            long id = hero.path("id").asLong();
+            int initialStar = hero.path("initialStar").asInt();
+            var model = catalog.getStarModel(id, initialStar);
+            var starProgression = catalog.getStarProgression(id, initialStar);
+            assertEquals(id, model.originalHeroId(), "wrong star model for " + id);
+            assertEquals(initialStar, model.star(), "wrong initial star for " + id);
+            assertEquals(initialStar, starProgression.starLevel(), "missing initial star progression for " + id);
+        }
+    }
+
+    @Test
     void followsOriginalStarAndBreakIdsForGroupedHeroAliases() {
         JsonNode alias = catalog.getHero(12408L);
         assertEquals(14406, alias.path("starId").asInt());
