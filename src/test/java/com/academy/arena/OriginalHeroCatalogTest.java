@@ -14,6 +14,10 @@ class OriginalHeroCatalogTest {
     private final OriginalHeroCatalog catalog = new OriginalHeroCatalog(
             new ObjectMapper(), new DefaultResourceLoader());
 
+    private OriginalHeroApiController api() {
+        return new OriginalHeroApiController(catalog, null, null, null);
+    }
+
     @Test
     void loadsAllNinetySevenOriginalHeroesWithoutLegacyTemplateAliases() {
         assertEquals(97, catalog.size());
@@ -46,9 +50,7 @@ class OriginalHeroCatalogTest {
 
     @Test
     void originalHeroApiExposesOnlyTheCanonicalNinetySevenEntryRoster() {
-        var api = new OriginalHeroApiController(catalog, null);
-
-        var roster = api.getRoster(null, null, null, null);
+        var roster = api().getRoster(null, null, null, null);
 
         assertEquals(1, roster.schemaVersion());
         assertEquals(97, roster.heroCount());
@@ -71,8 +73,7 @@ class OriginalHeroCatalogTest {
 
     @Test
     void originalHeroApiFiltersRosterWithoutChangingSourceIdentity() {
-        var api = new OriginalHeroApiController(catalog, null);
-        var filtered = api.getRoster("Tohka", 4, 1, 17);
+        var filtered = api().getRoster("Tohka", 4, 1, 17);
 
         assertEquals(1, filtered.heroCount());
         assertEquals(41514L, filtered.heroes().get(0).path("id").asLong());
@@ -81,9 +82,7 @@ class OriginalHeroCatalogTest {
 
     @Test
     void originalHeroApiReturnsTheExactSourceModelAndSkillIdentity() {
-        var api = new OriginalHeroApiController(catalog, null);
-
-        var tohka = api.getHero(41514L);
+        var tohka = api().getHero(41514L);
 
         assertEquals(41514L, tohka.path("id").asLong());
         assertEquals("415141", tohka.path("modelId").asText());
