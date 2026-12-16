@@ -1088,6 +1088,7 @@ public class HeroService {
 
         return new HeroDto(
                 hero.getId(),
+                hero.getOriginalHeroId(),
                 t.code(),
                 t.name(),
                 t.title(),
