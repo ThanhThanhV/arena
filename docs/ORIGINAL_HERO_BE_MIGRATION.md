@@ -1,7 +1,7 @@
 # Original Hero Roster → BE Combat Migration
 
 Branch: `v2-classic`  
-Status: canonical catalog implemented; gameplay migration in progress  
+Status: original APK source catalogs implemented; canonical roster read access exposed; persistence/acquisition/combat cutover in progress  
 Scope: replace the prototype BE roster with the 97 original Học Viện Bá Vương heroes while retaining reusable combat-engine mechanics.
 
 ## Product rule — no legacy roster
@@ -18,23 +18,32 @@ Do not map an old BE template code to an original hero. Do not reuse any old tem
 
 ## Canonical identity
 
-The original catalog is the only source of hero identity:
-
+The only canonical identity is the original APK `originalHeroId`:
+ 
 `originalHeroId → original modelId / selected skin → original skill IDs → verified combat definition → retained CombatEngine`
 
-The 97-entry source file is `src/main/resources/static/classic/data/hero-catalog.json`. Its entries contain original IDs/names, race/type, quality, initial stars, sequence, core-hero flag, model/skin availability and skill IDs/descriptions. The backend `OriginalHeroCatalog` loads and validates all 97 unique IDs. It deliberately does not turn original heroes into legacy `HeroTemplate` objects.
+Source-backed resources currently available:
+- `src/main/resources/static/classic/data/original-hero-source.json`: 97 original hero records, raw `TAB_Hero` fields, normal-attack/skill group IDs and linked `TAB_Skill` level rows.
+- `src/main/resources/static/classic/data/original-hero-progression.json`: 97 hero progression records plus shared original attribute definitions, max-level and EXP tables.
+- `OriginalHeroSourceCatalog`: validates and indexes all 97 records by original ID, preserves raw rows, exposes typed base profiles and original skill-level lookup.
+- `OriginalHeroProgressionCatalog`: validates and exposes original star models, star progression, breakthroughs and shared progression tables.
+
+Do not convert original heroes into legacy `HeroTemplate` objects. The typed base profile exposes source fields; it is not a fully calculated final combat stat block.
 
 ## Verified implementation state
 
-- `OriginalHeroCatalog` and `OriginalHeroCatalogTest` are implemented; test coverage checks the 97 count, Tohka's source ID/model/skills, unknown IDs and defensive copies.
-- 95/97 heroes have Spine. Boss Guild (52512) and Gojo Satoru (52517) require explicit non-Spine presentation fallbacks.
+- Original source catalog validates exactly 97 unique hero IDs, links normal attack/skill groups to source rows, and checks row shape, level ordering and source group IDs.
+- Original progression catalog validates 97 hero progression records and the shared attribute/max-level/EXP tables.
+- On 2026-12-16, `OriginalHeroSourceCatalog` gained `getAllBaseProfiles()` and `getOriginalHeroIds()`, returning the full canonical roster in stable source-table order. Commit: `cc9919c00342229678bc361e62963ebd92bfa685`.
+- The APK skill-script audit links 2,252 skill-level rows to the canonical roster. 1,716 linked rows contain script expressions, with 44 distinct operator IDs. The operator IDs are indexed only; they are not yet decoded into executable behavior.
+- Two skill groups for Boss Guild (52512) and the normal-attack/skill-level gaps recorded in source data are explicit source exceptions. Do not fabricate missing rows.
 - `HeroInstance` still persists only `templateCode`; no `originalHeroId` exists yet.
 - `PlayerBootstrapService` still creates four prototype heroes: `SCI_AEGIS`, `CMB_KIRA`, `MAG_LYRA`, `SCI_NOVA`.
 - `SummonService` and `FactionSummonService` still use `GameCatalog` and legacy `HeroTemplate` records.
 - `HeroService` has extensive `templateCode` dependencies in duplicate/fodder/partner checks, codex, shard conversion, dismantle/return and DTO construction.
 - `CombatTeamBuilderService` still resolves heroes through `catalog.getHero(templateCode)`; template faction/role/stats feed team aura, stat calculation and `CombatUnit`.
 - `CombatUnit` and `BattleUnitSnapshotDto` still snapshot the legacy template identity. `battle.js` still selects Spine from `templateCode` / role via `hero-map.js`.
-- The existing combat engine can be retained as a mechanics/runtime layer, but its current production input contract is coupled to legacy template data. The original catalog's descriptions alone do not supply all structured target types, coefficients, cooldowns, status effects and passive triggers.
+- The existing combat engine can be retained as a mechanics/runtime layer, but its current production input contract is coupled to legacy template data. Original descriptions alone do not supply all structured target types, coefficients, cooldowns, status effects and passive triggers.
 
 ## Persistence policy — no legacy compatibility roster
 
@@ -47,7 +56,7 @@ The project currently uses `spring.jpa.hibernate.ddl-auto=update` and has no Fly
 ## Implementation plan
 
 ### 1. Canonical source and combat-data audit
-1. Keep the original catalog keyed by `originalHeroId`; validate all 97 IDs and model/skill references.
+1. Keep the original catalogs keyed by `originalHeroId`; validate all 97 IDs and model/skill/progression references.
 2. Recover combat formulas and behavior from original APK data/scripts wherever available.
 3. Record missing mechanics and provenance per hero/skill. Never invent original values from legacy BE templates.
 
@@ -76,7 +85,7 @@ The project currently uses `spring.jpa.hibernate.ddl-auto=update` and has no Fly
 
 ## Current next implementation slice
 
-The catalog source and its integrity tests are complete. The next safe slice is to map every `HeroService` and repository dependency on `templateCode`, define the hero-owned dependent-row reset boundary, and establish original-ID DTO/contracts before replacing acquisition or combat. This avoids a partial cutover where old identities remain playable through a hidden service path.
+The complete typed roster can now be enumerated directly from `OriginalHeroSourceCatalog` without passing through the 19 prototype templates. The next safe code slice is to establish original-ID persistence and repository contracts, then migrate every `HeroService` identity rule as one unit. Before altering schema, map all hero-owned dependent rows and the current dev database reset boundary. Do not start summon or combat cutover while those identity paths still resolve through `GameCatalog`.
 
 ## Guardrails
 
