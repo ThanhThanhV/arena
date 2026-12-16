@@ -305,6 +305,7 @@ public class GameStateService {
         }
 
         List<GameStateDto.FormationPatternInfo> patternInfos = Arrays.stream(FormationPattern.values())
+                .filter(p -> !p.isOriginalApkArrangement())
                 .map(p -> new GameStateDto.FormationPatternInfo(
                         p, p.getDisplayName(), p.getShapeCode(), p.getDescription(), p.getActiveCells()
                 ))
