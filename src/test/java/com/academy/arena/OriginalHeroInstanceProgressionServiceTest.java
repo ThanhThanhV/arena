@@ -176,6 +176,43 @@ class OriginalHeroInstanceProgressionServiceTest {
     }
 
     @Test
+    void rejectsBreakthroughBeforeCurrentLevelCapWithoutSpendingResources() {
+        var loader = new DefaultResourceLoader();
+        var mapper = new ObjectMapper();
+        var bootstrap = mock(PlayerBootstrapService.class);
+        var playerRepository = mock(PlayerProfileRepository.class);
+        var repository = mock(OriginalHeroInstanceRepository.class);
+        var player = new PlayerProfile();
+        player.setId(77L);
+        player.setGold(20_000L);
+        player.setBreakthroughStones(100L);
+        when(bootstrap.getOrCreateDefaultPlayer()).thenReturn(player);
+        when(playerRepository.findByIdForUpdate(77L)).thenReturn(Optional.of(player));
+
+        var instance = new OriginalHeroInstance();
+        instance.setId(906L);
+        instance.setPlayerId(77L);
+        instance.setOriginalHeroId(41514L);
+        instance.setLevel(29);
+        instance.setBreakthrough(0);
+        instance.setStars(5);
+        instance.setShards(0);
+        when(repository.findByIdAndPlayerId(906L, 77L)).thenReturn(Optional.of(instance));
+
+        var service = new OriginalHeroInstanceProgressionService(
+                bootstrap, playerRepository, repository,
+                new OriginalHeroProgressionCatalog(mapper, loader),
+                new OriginalHeroCatalog(mapper, loader),
+                new OriginalHeroSourceCatalog(mapper, loader));
+
+        assertThrows(IllegalStateException.class, () -> service.breakthrough(906L));
+        assertEquals(20_000L, player.getGold());
+        assertEquals(100L, player.getBreakthroughStones());
+        verify(playerRepository, never()).save(player);
+        verify(repository, never()).save(instance);
+    }
+
+    @Test
     void rejectsInstancesNotOwnedByCurrentPlayer() {
         var bootstrap = mock(PlayerBootstrapService.class);
         var repository = mock(OriginalHeroInstanceRepository.class);
