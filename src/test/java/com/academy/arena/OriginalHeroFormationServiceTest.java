@@ -41,6 +41,28 @@ class OriginalHeroFormationServiceTest {
     }
 
     @Test
+    void migratesPreviouslySavedOriginalSlotsToTheFirstApkArrangement() {
+        var bootstrap = mock(PlayerBootstrapService.class);
+        var players = mock(PlayerProfileRepository.class);
+        var heroes = mock(OriginalHeroInstanceRepository.class);
+        var slots = mock(FormationSlotRepository.class);
+        var player = player(77L);
+        var originalSlot = new FormationSlot();
+        originalSlot.setPlayerId(77L);
+        originalSlot.setSlotIndex(0);
+        originalSlot.setOriginalHeroInstanceId(101L);
+        when(bootstrap.getOrCreateDefaultPlayer()).thenReturn(player);
+        when(slots.findByPlayerIdOrderBySlotIndexAsc(77L)).thenReturn(List.of(originalSlot));
+
+        var service = new OriginalHeroFormationService(bootstrap, players, heroes, slots);
+        var result = service.getFormation();
+
+        assertEquals(FormationPattern.APK_RING_WIND, player.getFormationPattern());
+        assertEquals(FormationPattern.APK_RING_WIND, result.pattern());
+        verify(players).save(player);
+    }
+
+    @Test
     void savesCanonicalInstanceIdsAndClearsPrototypeReferences() {
         var bootstrap = mock(PlayerBootstrapService.class);
         var players = mock(PlayerProfileRepository.class);
