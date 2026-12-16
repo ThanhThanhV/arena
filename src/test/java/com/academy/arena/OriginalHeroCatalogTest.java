@@ -1,6 +1,8 @@
 package com.academy.arena;
 
 import com.academy.arena.domain.catalog.OriginalHeroCatalog;
+import com.academy.arena.domain.catalog.OriginalHeroSourceCatalog;
+import com.academy.arena.domain.catalog.OriginalEquipmentCatalog;
 import com.academy.arena.controller.OriginalHeroApiController;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -11,11 +13,14 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class OriginalHeroCatalogTest {
 
-    private final OriginalHeroCatalog catalog = new OriginalHeroCatalog(
-            new ObjectMapper(), new DefaultResourceLoader());
+    private final ObjectMapper mapper = new ObjectMapper();
+    private final DefaultResourceLoader resourceLoader = new DefaultResourceLoader();
+    private final OriginalHeroCatalog catalog = new OriginalHeroCatalog(mapper, resourceLoader);
+    private final OriginalHeroSourceCatalog sourceCatalog = new OriginalHeroSourceCatalog(mapper, resourceLoader);
+    private final OriginalEquipmentCatalog equipmentCatalog = new OriginalEquipmentCatalog(mapper, resourceLoader);
 
     private OriginalHeroApiController api() {
-        return new OriginalHeroApiController(catalog, null, null, null);
+        return new OriginalHeroApiController(catalog, sourceCatalog, equipmentCatalog, null, null, null);
     }
 
     @Test
