@@ -60,13 +60,12 @@ public class OriginalHeroInstanceProgressionService {
         if (instance.getBreakthrough() < 0) instance.setBreakthrough(0);
         if (instance.getStars() <= 0) instance.setStars(canonicalHero.path("initialStar").asInt(1));
 
+        OriginalHeroStarModel currentStarModel = progressionCatalog.getStarModel(
+                instance.getOriginalHeroId(), instance.getStars());
         OriginalHeroBreakthrough currentBreakthrough = progressionCatalog.getBreakthrough(
                 instance.getOriginalHeroId(), instance.getBreakthrough());
-        int maxLevel = currentBreakthrough.maxLevel();
-        if (maxLevel <= 0 || maxLevel >= 999) {
-            maxLevel = progression.path("breakthroughs").get(progression.path("breakthroughs").size() - 1)
-                    .path("values").get(2).asInt(maxLevel);
-        }
+        // UIMyHero.lua: maxLv = min(starMd.Level, breakMd.MaxLevel).
+        int maxLevel = Math.min(currentStarModel.level(), currentBreakthrough.maxLevel());
         int upgraded = 0;
         for (int i = 0; i < times && instance.getLevel() < maxLevel; i++) {
             OriginalHeroProgressionCatalog.HeroLevelCost cost =
@@ -114,6 +113,7 @@ public class OriginalHeroInstanceProgressionService {
                 progressionCatalog.getStarProgression(originalHeroId, stars);
         OriginalHeroBreakthrough breakthrough =
                 progressionCatalog.getBreakthrough(originalHeroId, breakthroughLevel);
+        int maxLevel = Math.min(starModel.level(), breakthrough.maxLevel());
 
         Map<String, Long> attributes = new LinkedHashMap<>();
         for (var attribute : starModel.attributes().entrySet()) {
@@ -123,7 +123,7 @@ public class OriginalHeroInstanceProgressionService {
 
         Map<Long, Integer> skillLevels = resolveSkillLevels(originalHeroId, starProgression);
         return new InstanceProgressionDto(
-                instance.getId(), originalHeroId, level, breakthroughLevel, stars, instance.getShards(),
+                instance.getId(), originalHeroId, level, maxLevel, breakthroughLevel, stars, instance.getShards(),
                 Map.copyOf(attributes), Map.copyOf(skillLevels), starModel, starProgression, breakthrough,
                 source.path("starProgression").size(), source.path("breakthroughs").size()
         );
@@ -155,6 +155,7 @@ public class OriginalHeroInstanceProgressionService {
             long heroInstanceId,
             long originalHeroId,
             int currentLevel,
+            int maxLevel,
             int currentBreakthrough,
             int currentStars,
             int shards,
