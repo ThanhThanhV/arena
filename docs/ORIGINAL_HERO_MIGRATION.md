@@ -97,3 +97,26 @@ Therefore the 97-hero catalog and read-only APIs are real, but the player-owned 
 ## Immediate next implementation slice
 
 Start with Phase A, but first inventory every write path for `HeroInstance` and every consumer of `getTemplateCode()`. Convert creation/ownership/collection/summon paths as one coherent unit; do not change combat or delete the legacy catalog until the new combat adapter is ready. This avoids a half-migrated state where heroes can be owned but cannot be upgraded or enter battle.
+
+## Phase A dependency audit (2026-12-16)
+
+The first creation-path inspection confirms that Phase A is not a repository-only change:
+
+- `PlayerBootstrapService.createStarterPlayer()` creates four prototype instances (`SCI_AEGIS`, `CMB_KIRA`, `MAG_LYRA`, `SCI_NOVA`) and writes those prototype codes into the player's unlocked codex. Its private `createHero()` sets only `templateCode`; it does not set `originalHeroId`.
+- `SummonService.grantHero()` builds its pool with `GameCatalog.getHeroesByRarity()`, filters by prototype `Faction`, checks duplicates with `existsByPlayerIdAndTemplateCode()`, creates a prototype instance, and returns `SummonPullDto.templateCode`.
+- `FactionSummonService` also uses prototype `HeroTemplate` for transmutation and the faction shop. The shop accepts a template code; transmutation changes the existing instance's template code in place.
+- `SummonPullDto` is itself prototype-shaped: `templateCode`, `Faction`, `HeroRole`, `Rarity`, `assetKey`, and prototype colors. The summon screen resolves the result image using `modelFor(p.templateCode, p.role)`; the faction-summon screen displays `templateCode` and the same legacy enums. Replacing only the backend pool would leave the response and visual layer unable to identify the acquired APK hero.
+- `HeroService` uses template codes for awakening partner/self-copy validation, duplicate grouping, shard splitting, dismantling refunds, and base-stat calculation. A new `originalHeroId` instance cannot safely enter those paths until their rules are source-backed.
+- `FormationService` currently validates ownership by instance ID and can remain structurally compatible, but battle team construction still resolves the selected instance through `templateCode`. Formation acceptance alone therefore does not mean an original hero can fight.
+
+### Cutover rule
+
+Do not loosen `hero_instances.template_code` or start writing original IDs into live `HeroInstance` rows until the following are introduced together:
+
+1. A canonical hero profile adapter that reads original quality/race/type/model/skill identity without converting it into a prototype `HeroTemplate`.
+2. A canonical acquisition result DTO carrying `originalHeroId` and source metadata; both summon screens must consume it.
+3. Source-backed duplicate, faction, quality, shard and codex rules for owned instances.
+4. A deliberate policy for legacy prototype-owned instances and codex values. No implicit one-to-one mapping exists between the 19 retired prototypes and the 97 APK heroes.
+5. Tests covering bootstrap, all summon entry points, ownership/duplicates, hero operations and formation-to-battle handoff.
+
+The source catalog currently exposes `quality`, `race`, `type`, `modelId`, `skills` and `skillIds`; these are APK fields. They must not be assigned guessed meanings in the old `Rarity`, `Faction` or `HeroRole` enums. Any game-specific interpretation must be explicit and separately testable.
