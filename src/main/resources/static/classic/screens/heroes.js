@@ -277,8 +277,10 @@ function renderOriginalCulture(ui, hero, progression, owned, loading = false, pr
     }
     // Tăng cấp đã nối riêng với TAB_HeroExp và original_hero_instances.
     const canLevelUp = owned && !!progression && Number(level) < Number(maxLevel);
+    const starLevelCap = Number(progression?.starModel?.maxLevel || 0);
     const canBreakthrough = owned && !!progression
         && Number(level) >= Number(maxLevel)
+        && Number(level) < starLevelCap
         && Number(progression.availableBreakthroughLevels || 0) > Number(currentBreakthrough || 0) + 1;
     hideOriginalHeroActions(ui, canLevelUp || canBreakthrough);
     ui.show('Button_lv_up', canLevelUp || canBreakthrough);
