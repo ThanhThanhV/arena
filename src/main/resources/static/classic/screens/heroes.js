@@ -167,8 +167,10 @@ function renderBag() {
     list.innerHTML = '';
     // Catalog có 97 entry nguồn, nhưng chỉ 95 entry là tướng người chơi có thể sở hữu.
     // Placeholder (12408) và NPC Boss Guild (52512) không được xuất hiện như tướng có thể chọn.
+    // Túi Anh Hùng chỉ chứa bản thể người chơi thực sự sở hữu; catalog 97 tướng không phải inventory.
     const playableHeroes = (originalHeroes || []).filter(h => h.playable === true);
-    const heroes = [...playableHeroes].sort((a, b) => (Number(a.sequence || 0) - Number(b.sequence || 0)) || (a.id - b.id))
+    const ownedHeroes = playableHeroes.filter(h => h.owned);
+    const heroes = [...ownedHeroes].sort((a, b) => (Number(a.sequence || 0) - Number(b.sequence || 0)) || (a.id - b.id))
         .filter(h => bag.filter === 6 || Number(h.race) === bag.filter);
     Object.entries(RACE_BTN).forEach(([btn, race]) => { const b = ui.el(btn); if (b) b.style.filter = bag.filter && bag.filter !== race ? 'grayscale(1) brightness(.7)' : ''; });
     heroes.forEach(h => {
@@ -178,8 +180,7 @@ function renderBag() {
         list.appendChild(el);
     });
     list.scrollTop = keep;
-    const ownedCount = playableHeroes.filter(h => h.owned).length;
-    ui.text('Text_diamond_num', `${ownedCount}/${playableHeroes.length} sở hữu • ${heroes.length} hiển thị`);
+    ui.text('Text_diamond_num', `${heroes.length} anh hùng sở hữu • ${heroes.length} hiển thị`);
 }
 
 async function openOriginalFormation() {
@@ -278,7 +279,6 @@ async function openOriginalFormation() {
                 slots: slots.map((originalHeroInstanceId, slotIndex) => ({ slotIndex, originalHeroInstanceId }))
             });
             originalFormation = saved;
-            await loadOriginalHeroCatalog();
             originalCatalogPromise = null;
             originalHeroes = null;
             await loadOriginalHeroCatalog();
