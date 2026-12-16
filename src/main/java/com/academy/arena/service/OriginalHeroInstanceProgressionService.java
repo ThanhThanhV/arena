@@ -2,6 +2,7 @@ package com.academy.arena.service;
 
 import com.academy.arena.domain.catalog.OriginalHeroBreakthrough;
 import com.academy.arena.domain.catalog.OriginalHeroProgressionCatalog;
+import com.academy.arena.domain.catalog.OriginalHeroCatalog;
 import com.academy.arena.domain.catalog.OriginalHeroStarModel;
 import com.academy.arena.domain.catalog.OriginalHeroStarProgression;
 import com.academy.arena.domain.entity.HeroInstance;
@@ -22,14 +23,17 @@ public class OriginalHeroInstanceProgressionService {
     private final PlayerBootstrapService bootstrapService;
     private final HeroInstanceRepository heroRepository;
     private final OriginalHeroProgressionCatalog progressionCatalog;
+    private final OriginalHeroCatalog heroCatalog;
 
     public OriginalHeroInstanceProgressionService(
             PlayerBootstrapService bootstrapService,
             HeroInstanceRepository heroRepository,
-            OriginalHeroProgressionCatalog progressionCatalog) {
+            OriginalHeroProgressionCatalog progressionCatalog,
+            OriginalHeroCatalog heroCatalog) {
         this.bootstrapService = bootstrapService;
         this.heroRepository = heroRepository;
         this.progressionCatalog = progressionCatalog;
+        this.heroCatalog = heroCatalog;
     }
 
     @Transactional
@@ -46,11 +50,28 @@ public class OriginalHeroInstanceProgressionService {
         }
 
         JsonNode source = progressionCatalog.getHero(originalHeroId);
-        OriginalHeroStarModel starModel = progressionCatalog.getStarModel(originalHeroId, instance.getStars());
+        JsonNode canonicalHero = heroCatalog.getHero(originalHeroId);
+
+        // Never read prototype level/tier/stars/shards to initialise or resolve APK progress.
+        // New canonical fields are seeded from the original catalog on first access.
+        boolean initialise = instance.getOriginalLevel() == null
+                || instance.getOriginalBreakthrough() == null
+                || instance.getOriginalStars() == null
+                || instance.getOriginalShards() == null;
+        if (instance.getOriginalLevel() == null) instance.setOriginalLevel(1);
+        if (instance.getOriginalBreakthrough() == null) instance.setOriginalBreakthrough(0);
+        if (instance.getOriginalStars() == null) instance.setOriginalStars(canonicalHero.path("initialStar").asInt(1));
+        if (instance.getOriginalShards() == null) instance.setOriginalShards(0);
+        if (initialise) instance = heroRepository.save(instance);
+
+        int level = instance.getOriginalLevel();
+        int breakthroughLevel = instance.getOriginalBreakthrough();
+        int stars = instance.getOriginalStars();
+        OriginalHeroStarModel starModel = progressionCatalog.getStarModel(originalHeroId, stars);
         OriginalHeroStarProgression starProgression =
-                progressionCatalog.getStarProgression(originalHeroId, instance.getStars());
+                progressionCatalog.getStarProgression(originalHeroId, stars);
         OriginalHeroBreakthrough breakthrough =
-                progressionCatalog.getBreakthrough(originalHeroId, instance.getTier());
+                progressionCatalog.getBreakthrough(originalHeroId, breakthroughLevel);
         java.util.Map<String, Long> attributes = new java.util.LinkedHashMap<>();
         for (var attribute : starModel.attributes().entrySet()) {
             String name = progressionCatalog.getAttributeName(attribute.getKey());
@@ -62,10 +83,10 @@ public class OriginalHeroInstanceProgressionService {
         return new InstanceProgressionDto(
                 instance.getId(),
                 originalHeroId,
-                instance.getLevel(),
-                instance.getTier(),
-                instance.getStars(),
-                instance.getShards(),
+                level,
+                breakthroughLevel,
+                stars,
+                instance.getOriginalShards(),
                 java.util.Map.copyOf(attributes),
                 starModel,
                 starProgression,
