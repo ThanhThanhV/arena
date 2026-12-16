@@ -53,13 +53,29 @@ class OriginalHeroSourceCatalogTest {
     }
 
     @Test
+    void resolvesTohkaOriginalUltimateAtEachSkillLevel() {
+        var levelOne = catalog.getSkillLevel(41514L, 415143L, 1);
+        var levelEight = catalog.getSkillLevel(41514L, 415143L, 8);
+
+        assertEquals("Halvanhelev", levelOne.name());
+        assertEquals(1, levelOne.hurtType());
+        assertTrue(levelOne.description().contains("161%"));
+        assertTrue(levelEight.description().contains("263%"));
+        assertEquals(3, levelOne.cooldown());
+        assertThrows(IllegalArgumentException.class,
+                () -> catalog.getSkillLevel(41514L, 415143L, 9));
+    }
+
+    @Test
     void sourceDataApiReturnsRawDataAndRejectsUnknownIds() {
         var api = new OriginalHeroSourceApiController(catalog);
         var tohka = api.getSourceData(41514L);
 
         assertEquals(41514, tohka.path("id").asInt());
         assertEquals(1113900, tohka.path("source").path("RacialLife").asInt());
+        assertEquals("Sandalphon", api.getSkillLevel(41514L, 415141L, 1).name());
         assertThrows(ResponseStatusException.class, () -> api.getSourceData(-1L));
+        assertThrows(ResponseStatusException.class, () -> api.getSkillLevel(41514L, 415143L, 99));
     }
 
     @Test
