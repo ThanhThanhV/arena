@@ -20,6 +20,14 @@ const EQUIP_SLOTS = ['WEAPON', 'ACCESSORY', 'ARMOR', 'BOOTS'];
 const FACTION_RACE = { SCIENCE: 'common_33.png', MAGIC: 'common_34.png', COMBAT: 'common_35.png', DEMON: 'common_36.png', DIVINE: 'common_37.png', CHAOS: 'common_32.png' };
 const RACE_BTN = { Button_type_1: 1, Button_type_2: 2, Button_type_3: 3, Button_type_4: 4, Button_type_5: 5, Button_type_6: 6, Button_type_7: 7 };
 const RACE_ICONS = { 1: 'common_33.png', 2: 'common_34.png', 3: 'common_35.png', 4: 'common_36.png', 5: 'common_37.png', 6: 'common_32.png', 7: 'common_382.png' };
+const ORIGINAL_APK_FORMATIONS = [
+    { id: 'APK_RING_WIND', sourceId: 1, name: 'Nhẫn Phong', needLevel: 0, icon: 1, background: 7, cells: [1, 3, 5, 6, 8] },
+    { id: 'APK_LINH_DU', sourceId: 2, name: 'Linh Du', needLevel: 20, icon: 2, background: 8, cells: [0, 2, 3, 5, 7] },
+    { id: 'APK_LUU_TINH', sourceId: 3, name: 'Lưu Tinh', needLevel: 30, icon: 3, background: 9, cells: [0, 1, 2, 4, 7] },
+    { id: 'APK_GAI', sourceId: 4, name: 'Gai', needLevel: 40, icon: 4, background: 10, cells: [1, 4, 6, 7, 8] },
+    { id: 'APK_THAN_DAO', sourceId: 5, name: 'Thần Đạo', needLevel: 50, icon: 5, background: 11, cells: [0, 2, 4, 6, 8] },
+    { id: 'APK_THIEN_KHAI', sourceId: 6, name: 'Thiên Khải', needLevel: 60, icon: 6, background: 12, cells: [1, 3, 4, 5, 7] }
+];
 const TABS = [
     { btn: 'Button_cultrue', key: 'culture' },
     { btn: 'Button_equip', key: 'equip' },
@@ -183,6 +191,62 @@ function renderBag() {
     ui.text('Text_diamond_num', `${heroes.length} anh hùng sở hữu • ${heroes.length} hiển thị`);
 }
 
+async function openOriginalFormationSelector(selectedPattern, playerLevel, onChoose) {
+    const picker = await openHvbvScreen('UILineArray', { touchClose: false });
+    const list = picker.el('ListView_array');
+    if (!list) {
+        picker.close();
+        throw new Error('Bố cục UILineArray gốc thiếu ListView_array');
+    }
+    picker.hide('Panel_array');
+    list.innerHTML = '';
+    list.style.display = 'flex';
+    list.style.flexDirection = 'column';
+    list.style.gap = '8px';
+    let selected = ORIGINAL_APK_FORMATIONS.find(item => item.id === selectedPattern) || ORIGINAL_APK_FORMATIONS[0];
+    const refreshSelection = () => {
+        list.querySelectorAll('[data-original-formation]').forEach(node => {
+            const active = node.dataset.originalFormation === selected.id;
+            const select = node.querySelector('[data-n="Image_select"]');
+            const current = node.querySelector('[data-n="Image_now_select"]');
+            if (select) select.classList.toggle('hvu-hide', !active);
+            if (current) current.classList.toggle('hvu-hide', !active);
+        });
+    };
+    ORIGINAL_APK_FORMATIONS.forEach(item => {
+        const row = picker.clone('Panel_array');
+        if (!row) return;
+        row.root.classList.remove('hvu-hide');
+        row.root.dataset.originalFormation = item.id;
+        setBg(row.el('Image_array_show'), uiTex(`ui_linearray_${item.icon}.png`));
+        setBg(row.el('Image_array_bg'), uiTex(`ui_linearray_${item.background}.png`));
+        row.text('Text_line_name', item.name);
+        row.show('Image_select', item.id === selected.id);
+        row.show('Image_now_select', item.id === selected.id);
+        row.show('Image_lock', playerLevel < item.needLevel);
+        row.text('Text_lock', item.needLevel > 0 ? `Mở ở cấp ${item.needLevel}` : '');
+        row.root.title = item.needLevel > 0 ? `${item.name} • mở ở cấp ${item.needLevel}` : item.name;
+        row.root.onclick = () => {
+            if (playerLevel < item.needLevel) {
+                showToast(`Trận pháp ${item.name} mở ở cấp ${item.needLevel}.`, true);
+                return;
+            }
+            selected = item;
+            refreshSelection();
+        };
+        list.appendChild(row.root);
+    });
+    picker.click('Button_Sure', () => {
+        if (playerLevel < selected.needLevel) {
+            showToast(`Trận pháp ${selected.name} mở ở cấp ${selected.needLevel}.`, true);
+            return;
+        }
+        picker.close();
+        onChoose(selected);
+    });
+    picker.click('Panel_touch', () => picker.close());
+}
+
 async function openOriginalFormation() {
     if (formationScreen) formationScreen.close();
     const owned = (originalHeroes || []).filter(hero => hero.playable === true && hero.owned)
@@ -195,21 +259,30 @@ async function openOriginalFormation() {
     const ui = await openHvbvScreen('UILine', { touchClose: false });
     formationScreen = ui;
     const formation = await GameApi.getOriginalHeroFormation();
-    const pattern = formation.pattern || 'BALANCED';
+    let pattern = formation.pattern || 'APK_RING_WIND';
+    let activeFormation = ORIGINAL_APK_FORMATIONS.find(item => item.id === pattern) || ORIGINAL_APK_FORMATIONS[0];
+    pattern = activeFormation.id;
     const slots = Array(5).fill(null);
     (formation.slots || []).forEach(slot => {
         if (slot.slotIndex >= 0 && slot.slotIndex < slots.length) slots[slot.slotIndex] = slot.originalHeroInstanceId || null;
     });
     let activeSlot = slots.findIndex(value => value == null);
     if (activeSlot < 0) activeSlot = 0;
-    const activeCells = pattern === 'ARROW' ? [1, 3, 5, 6, 8]
-        : pattern === 'VANGUARD' ? [0, 2, 3, 5, 7]
-            : pattern === 'ASSAULT' ? [0, 1, 2, 6, 8]
-                : pattern === 'PROTECT' ? [1, 4, 6, 7, 8]
-                    : pattern === 'FLEX' ? [1, 3, 4, 5, 7] : [0, 2, 4, 6, 8];
+    let activeCells = activeFormation.cells;
 
-    ['Button_skip', 'Button_buff', 'Button_battle', 'Button_formation', 'Button_one', 'Button_more',
+    ['Button_skip', 'Button_buff', 'Button_battle', 'Button_one', 'Button_more',
         'Panel_sort', 'Panel_change', 'Panel_enemy_support_duel'].forEach(name => ui.hide(name));
+    ui.show('Button_formation');
+    ui.click('Button_formation', () => openOriginalFormationSelector(pattern, formation.playerLevel || 1, selected => {
+        activeFormation = selected;
+        pattern = selected.id;
+        activeCells = selected.cells;
+        ui.text('Text_formation', selected.name);
+        setBg(ui.el('Image_formation'), uiTex(`ui_linearray_${selected.icon}.png`));
+        setBg(ui.el('Image_formation_1'), uiTex(`ui_linearray_${selected.icon}.png`));
+        setBg(ui.el('Button_formation'), uiTex(`ui_lineshow_${selected.background}.png`));
+        renderSlots();
+    }));
     ui.text('Text_challenge', 'Lưu đội hình');
     ui.show('Button_challenge');
     ui.click('Button_back', () => { ui.close(); if (formationScreen === ui) formationScreen = null; });
