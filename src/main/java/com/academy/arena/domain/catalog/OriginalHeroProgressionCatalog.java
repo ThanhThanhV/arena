@@ -1,0 +1,95 @@
+package com.academy.arena.domain.catalog;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.ResourceLoader;
+import org.springframework.stereotype.Component;
+
+import java.io.IOException;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/** Original APK star, level and breakthrough progression tables keyed by original hero ID. */
+@Component
+public class OriginalHeroProgressionCatalog {
+
+    private static final String RESOURCE = "classpath:static/classic/data/original-hero-progression.json";
+    private static final int EXPECTED_HERO_COUNT = 97;
+
+    private final Map<Long, JsonNode> heroesById;
+    private final JsonNode sharedTables;
+
+    public OriginalHeroProgressionCatalog(ObjectMapper mapper, ResourceLoader resourceLoader) {
+        Resource resource = resourceLoader.getResource(RESOURCE);
+        try (var input = resource.getInputStream()) {
+            JsonNode root = mapper.readTree(input);
+            JsonNode heroes = root.path("heroes");
+            if (!heroes.isArray() || heroes.size() != EXPECTED_HERO_COUNT
+                    || root.path("heroCount").asInt(-1) != EXPECTED_HERO_COUNT) {
+                throw new IllegalStateException("Original progression data must contain exactly "
+                        + EXPECTED_HERO_COUNT + " heroes.");
+            }
+
+            Map<Long, JsonNode> indexed = new LinkedHashMap<>();
+            for (JsonNode hero : heroes) {
+                long id = hero.path("id").asLong(0);
+                long starId = hero.path("starId").asLong(0);
+                long breakId = hero.path("breakId").asLong(0);
+                if (id <= 0 || starId <= 0 || breakId <= 0
+                        || !validRows(hero.path("starModels"), starId, 1)
+                        || !validRows(hero.path("breakthroughs"), breakId, 1)
+                        || !validRows(hero.path("starProgression"), starId, 1)) {
+                    throw new IllegalStateException("Invalid original progression record: " + id);
+                }
+                if (indexed.putIfAbsent(id, hero.deepCopy()) != null) {
+                    throw new IllegalStateException("Duplicate original progression hero ID: " + id);
+                }
+            }
+            this.heroesById = Collections.unmodifiableMap(indexed);
+            this.sharedTables = root.deepCopy();
+        } catch (IOException ex) {
+            throw new IllegalStateException("Cannot load original APK progression data from "
+                    + RESOURCE, ex);
+        }
+    }
+
+    private boolean validRows(JsonNode rows, long expectedId, int idIndex) {
+        if (!rows.isArray() || rows.isEmpty()) {
+            return false;
+        }
+        int previousLevel = 0;
+        for (JsonNode row : rows) {
+            JsonNode values = row.path("values");
+            if (!values.isArray() || values.size() <= idIndex
+                    || values.get(0).asLong(-1) != expectedId) {
+                return false;
+            }
+            if (values.size() > 1 && values.get(1).canConvertToInt()) {
+                int level = values.get(1).asInt();
+                if (level <= previousLevel) {
+                    return false;
+                }
+                previousLevel = level;
+            }
+        }
+        return true;
+    }
+
+    public JsonNode getHero(long originalHeroId) {
+        JsonNode hero = heroesById.get(originalHeroId);
+        if (hero == null) {
+            throw new IllegalArgumentException("Unknown original hero ID: " + originalHeroId);
+        }
+        return hero.deepCopy();
+    }
+
+    public JsonNode getSharedTables() {
+        return sharedTables.deepCopy();
+    }
+
+    public int size() {
+        return heroesById.size();
+    }
+}
