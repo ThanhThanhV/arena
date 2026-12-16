@@ -7,10 +7,5197 @@
   "TAB_WildCatchLv",
   "TAB_WildCatchShow"
  ],
- "banners": [],
- "dropPools": {},
- "luckyRewards": [],
- "pityLevels": [],
- "heroDisplayOdds": [],
- "poolCoverage": {}
+ "banners": [
+  {
+   "id": 1,
+   "icon": 2,
+   "name": "Rút cấp thấp",
+   "firstFreeDropId": 1001,
+   "dailyFreeDropId": 1002,
+   "freeIntervalSeconds": 86400,
+   "firstPaidDropId": 1003,
+   "dropIds": [
+    1050
+   ],
+   "pointsPerPull": 1,
+   "maxPulls": 1,
+   "itemCost": {
+    "itemId": 1002,
+    "count": 1
+   },
+   "alternativeCost": null,
+   "description": "Rút cấp thấp",
+   "oddsDescription": "1-5 sao, có thể thấp hơn tối thiểu",
+   "sort": 1
+  },
+  {
+   "id": 2,
+   "icon": 2,
+   "name": "Rút cấp thấp x10",
+   "firstFreeDropId": 0,
+   "dailyFreeDropId": 0,
+   "freeIntervalSeconds": 0,
+   "firstPaidDropId": 1003,
+   "dropIds": [
+    1050
+   ],
+   "pointsPerPull": 10,
+   "maxPulls": 10,
+   "itemCost": {
+    "itemId": 1002,
+    "count": 10
+   },
+   "alternativeCost": null,
+   "description": "Rút cấp thấp x10",
+   "oddsDescription": "1-5 sao, có thể thấp hơn tối thiểu",
+   "sort": 2
+  },
+  {
+   "id": 3,
+   "icon": 1,
+   "name": "Rút bạn bè",
+   "firstFreeDropId": 0,
+   "dailyFreeDropId": 0,
+   "freeIntervalSeconds": 0,
+   "firstPaidDropId": 0,
+   "dropIds": [
+    3050
+   ],
+   "pointsPerPull": 2,
+   "maxPulls": 1,
+   "itemCost": {
+    "itemId": 8027,
+    "count": 100
+   },
+   "alternativeCost": null,
+   "description": "Rút độ thân thiết",
+   "oddsDescription": "2-5 sao, có thể thấp hơn tối thiểu",
+   "sort": 5
+  },
+  {
+   "id": 4,
+   "icon": 1,
+   "name": "Rút bạn bè x10",
+   "firstFreeDropId": 0,
+   "dailyFreeDropId": 0,
+   "freeIntervalSeconds": 0,
+   "firstPaidDropId": 0,
+   "dropIds": [
+    3050
+   ],
+   "pointsPerPull": 20,
+   "maxPulls": 10,
+   "itemCost": {
+    "itemId": 8027,
+    "count": 1000
+   },
+   "alternativeCost": null,
+   "description": "Rút độ thân thiết x10",
+   "oddsDescription": "2-5 sao, có thể thấp hơn tối thiểu",
+   "sort": 6
+  },
+  {
+   "id": 5,
+   "icon": 3,
+   "name": "Rút cấp cao",
+   "firstFreeDropId": 2001,
+   "dailyFreeDropId": 2002,
+   "freeIntervalSeconds": 86400,
+   "firstPaidDropId": 2004,
+   "dropIds": [
+    2050,
+    2051,
+    2040,
+    2030,
+    2052
+   ],
+   "pointsPerPull": 20,
+   "maxPulls": 1,
+   "itemCost": {
+    "itemId": 1003,
+    "count": 1
+   },
+   "alternativeCost": {
+    "itemId": 8002,
+    "count": 220
+   },
+   "description": "Rút cấp cao",
+   "oddsDescription": "3-5 sao, không thấp hơn tối thiểu",
+   "sort": 3
+  },
+  {
+   "id": 6,
+   "icon": 3,
+   "name": "Rút cấp cao x10",
+   "firstFreeDropId": 0,
+   "dailyFreeDropId": 0,
+   "freeIntervalSeconds": 0,
+   "firstPaidDropId": 2004,
+   "dropIds": [
+    2050,
+    2051,
+    2040,
+    2030,
+    2052
+   ],
+   "pointsPerPull": 200,
+   "maxPulls": 10,
+   "itemCost": {
+    "itemId": 1003,
+    "count": 10
+   },
+   "alternativeCost": {
+    "itemId": 8002,
+    "count": 200
+   },
+   "description": "Rút cấp cao x10",
+   "oddsDescription": "3-5 sao, không thấp hơn tối thiểu",
+   "sort": 4
+  }
+ ],
+ "dropPools": {
+  "1001": [
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 31406,
+    "min": 1,
+    "max": 1,
+    "weight": 2280,
+    "heroName": "Chiến Sĩ Trí Dũng",
+    "initialStar": 4
+   }
+  ],
+  "1002": [
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 13101,
+    "min": 1,
+    "max": 1,
+    "weight": 166600,
+    "heroName": "Quái Nhân Dị Hóa",
+    "initialStar": 1
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 22101,
+    "min": 1,
+    "max": 1,
+    "weight": 166800,
+    "heroName": "Mặt Nạ Dưới Ô",
+    "initialStar": 1
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 31101,
+    "min": 1,
+    "max": 1,
+    "weight": 166600,
+    "heroName": "Đại Sư Tóc Bạc",
+    "initialStar": 1
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 11202,
+    "min": 1,
+    "max": 1,
+    "weight": 126600,
+    "heroName": "Tà Thủ",
+    "initialStar": 2
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 21202,
+    "min": 1,
+    "max": 1,
+    "weight": 126800,
+    "heroName": "Ma Nữ Tình Yêu",
+    "initialStar": 2
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 32202,
+    "min": 1,
+    "max": 1,
+    "weight": 126600,
+    "heroName": "Thiếu Niên Đại Kiếm",
+    "initialStar": 2
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 13303,
+    "min": 1,
+    "max": 1,
+    "weight": 25000,
+    "heroName": "Người Gấu Kiên Cố",
+    "initialStar": 3
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 22304,
+    "min": 1,
+    "max": 1,
+    "weight": 25000,
+    "heroName": "Thiếu Nữ Lưỡi Hái",
+    "initialStar": 3
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 33303,
+    "min": 1,
+    "max": 1,
+    "weight": 25000,
+    "heroName": "Kiếm Vương Tóc Đỏ",
+    "initialStar": 3
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 41301,
+    "min": 1,
+    "max": 1,
+    "weight": 12500,
+    "heroName": "Du Hiệp Tiêu Dao",
+    "initialStar": 3
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 51301,
+    "min": 1,
+    "max": 1,
+    "weight": 12500,
+    "heroName": "Quái Nhân Dị Hình",
+    "initialStar": 3
+   }
+  ],
+  "1003": [
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 13303,
+    "min": 1,
+    "max": 1,
+    "weight": 25000,
+    "heroName": "Người Gấu Kiên Cố",
+    "initialStar": 3
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 22304,
+    "min": 1,
+    "max": 1,
+    "weight": 25000,
+    "heroName": "Thiếu Nữ Lưỡi Hái",
+    "initialStar": 3
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 33303,
+    "min": 1,
+    "max": 1,
+    "weight": 25000,
+    "heroName": "Kiếm Vương Tóc Đỏ",
+    "initialStar": 3
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 41301,
+    "min": 1,
+    "max": 1,
+    "weight": 12500,
+    "heroName": "Du Hiệp Tiêu Dao",
+    "initialStar": 3
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 51301,
+    "min": 1,
+    "max": 1,
+    "weight": 12500,
+    "heroName": "Quái Nhân Dị Hình",
+    "initialStar": 3
+   }
+  ],
+  "1050": [
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 13101,
+    "min": 1,
+    "max": 1,
+    "weight": 166600,
+    "heroName": "Quái Nhân Dị Hóa",
+    "initialStar": 1
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 22101,
+    "min": 1,
+    "max": 1,
+    "weight": 166800,
+    "heroName": "Mặt Nạ Dưới Ô",
+    "initialStar": 1
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 31101,
+    "min": 1,
+    "max": 1,
+    "weight": 166600,
+    "heroName": "Đại Sư Tóc Bạc",
+    "initialStar": 1
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 11202,
+    "min": 1,
+    "max": 1,
+    "weight": 126600,
+    "heroName": "Tà Thủ",
+    "initialStar": 2
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 21202,
+    "min": 1,
+    "max": 1,
+    "weight": 126800,
+    "heroName": "Ma Nữ Tình Yêu",
+    "initialStar": 2
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 32202,
+    "min": 1,
+    "max": 1,
+    "weight": 126600,
+    "heroName": "Thiếu Niên Đại Kiếm",
+    "initialStar": 2
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 13303,
+    "min": 1,
+    "max": 1,
+    "weight": 25000,
+    "heroName": "Người Gấu Kiên Cố",
+    "initialStar": 3
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 22304,
+    "min": 1,
+    "max": 1,
+    "weight": 25000,
+    "heroName": "Thiếu Nữ Lưỡi Hái",
+    "initialStar": 3
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 33303,
+    "min": 1,
+    "max": 1,
+    "weight": 25000,
+    "heroName": "Kiếm Vương Tóc Đỏ",
+    "initialStar": 3
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 41301,
+    "min": 1,
+    "max": 1,
+    "weight": 12500,
+    "heroName": "Du Hiệp Tiêu Dao",
+    "initialStar": 3
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 51301,
+    "min": 1,
+    "max": 1,
+    "weight": 12500,
+    "heroName": "Quái Nhân Dị Hình",
+    "initialStar": 3
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 11407,
+    "min": 1,
+    "max": 1,
+    "weight": 825,
+    "heroName": "Ngự Kiếm Sĩ",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 13405,
+    "min": 1,
+    "max": 1,
+    "weight": 825,
+    "heroName": "Người Sắt Punk",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 14404,
+    "min": 1,
+    "max": 1,
+    "weight": 825,
+    "heroName": "Đại Sư Máy Móc",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 14406,
+    "min": 1,
+    "max": 1,
+    "weight": 825,
+    "heroName": "Âm Thanh Vô Hạn",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 22404,
+    "min": 1,
+    "max": 1,
+    "weight": 825,
+    "heroName": "Chiến Sĩ Liệt Diệm",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 22407,
+    "min": 1,
+    "max": 1,
+    "weight": 825,
+    "heroName": "Điện Quang Thạch Hỏa",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 23405,
+    "min": 1,
+    "max": 1,
+    "weight": 825,
+    "heroName": "Dũng Sĩ Tay Sắt",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 24406,
+    "min": 1,
+    "max": 1,
+    "weight": 825,
+    "heroName": "Pháp Sư Lửa",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 31406,
+    "min": 1,
+    "max": 1,
+    "weight": 825,
+    "heroName": "Chiến Sĩ Trí Dũng",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 32404,
+    "min": 1,
+    "max": 1,
+    "weight": 825,
+    "heroName": "Nắm Đấm Ngọn Lửa",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 32407,
+    "min": 1,
+    "max": 1,
+    "weight": 825,
+    "heroName": "Hiệp Nữ Thể Thuật",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 33405,
+    "min": 1,
+    "max": 1,
+    "weight": 825,
+    "heroName": "Tiểu Tử Võ Thuật",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 41403,
+    "min": 1,
+    "max": 1,
+    "weight": 638,
+    "heroName": "Chiến Thần Bất Tử",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 42402,
+    "min": 1,
+    "max": 1,
+    "weight": 638,
+    "heroName": "Thiên Sứ Cung Nhọn",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 44401,
+    "min": 1,
+    "max": 1,
+    "weight": 638,
+    "heroName": "Trợ Thủ Quang Minh",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 44403,
+    "min": 1,
+    "max": 1,
+    "weight": 638,
+    "heroName": "Thiên Sứ Bốn Cánh",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 52403,
+    "min": 1,
+    "max": 1,
+    "weight": 638,
+    "heroName": "Phục Vụ Hắc Ám",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 52404,
+    "min": 1,
+    "max": 1,
+    "weight": 638,
+    "heroName": "Độc Nhãn Kiếm Hồn",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 53402,
+    "min": 1,
+    "max": 1,
+    "weight": 638,
+    "heroName": "Thuật Sĩ Bảo Ngọc",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 54401,
+    "min": 1,
+    "max": 1,
+    "weight": 638,
+    "heroName": "Vua Tà Thuật",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 12516,
+    "min": 1,
+    "max": 1,
+    "weight": 290,
+    "heroName": "Nữ Thần Sáu Cánh",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 11513,
+    "min": 1,
+    "max": 1,
+    "weight": 272,
+    "heroName": "Chiến Sĩ Bất Bại",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 13509,
+    "min": 1,
+    "max": 1,
+    "weight": 272,
+    "heroName": "Thiếu Nữ Lá Chắn",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 12515,
+    "min": 1,
+    "max": 1,
+    "weight": 175,
+    "heroName": "Trượng Tăng Sáu Cánh",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 14510,
+    "min": 1,
+    "max": 1,
+    "weight": 175,
+    "heroName": "Tượng Quăng Củ Hành",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 23508,
+    "min": 1,
+    "max": 1,
+    "weight": 292,
+    "heroName": "Song Kiếm Hồng Diệp",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 22513,
+    "min": 1,
+    "max": 1,
+    "weight": 274,
+    "heroName": "Hiệp Khách Kiếm Đen",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 22514,
+    "min": 1,
+    "max": 1,
+    "weight": 274,
+    "heroName": "Ma Nữ Phi Thiên",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 24510,
+    "min": 1,
+    "max": 1,
+    "weight": 117,
+    "heroName": "Bảo Vệ Hồng Phấn",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 24511,
+    "min": 1,
+    "max": 1,
+    "weight": 117,
+    "heroName": "Viện Trợ Thanh Lam",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 23509,
+    "min": 1,
+    "max": 1,
+    "weight": 117,
+    "heroName": "Dũng Sĩ Bất Khuất",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 31512,
+    "min": 1,
+    "max": 1,
+    "weight": 146,
+    "heroName": "Chiến Sĩ Tương Lai",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 31513,
+    "min": 1,
+    "max": 1,
+    "weight": 274,
+    "heroName": "Cuồng Chiến Bất Khuất",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 32516,
+    "min": 1,
+    "max": 1,
+    "weight": 274,
+    "heroName": "Dũng Sĩ Lãnh Kiếm",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 31511,
+    "min": 1,
+    "max": 1,
+    "weight": 176,
+    "heroName": "Đấu Sĩ La Mã",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 32515,
+    "min": 1,
+    "max": 1,
+    "weight": 176,
+    "heroName": "Đại Sư Nhẫn Thuật",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 33508,
+    "min": 1,
+    "max": 1,
+    "weight": 176,
+    "heroName": "Đại Sư Khí Công",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 43501,
+    "min": 1,
+    "max": 1,
+    "weight": 110,
+    "heroName": "Chiến Sĩ Linh Kiếm",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 41511,
+    "min": 1,
+    "max": 1,
+    "weight": 110,
+    "heroName": "Thánh Nữ Hộ Kỳ",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 44507,
+    "min": 1,
+    "max": 1,
+    "weight": 104,
+    "heroName": "Chiến Thần Trí Tuệ",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 43503,
+    "min": 1,
+    "max": 1,
+    "weight": 70,
+    "heroName": "Kiếm Sao Băng",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 42510,
+    "min": 1,
+    "max": 1,
+    "weight": 14,
+    "heroName": "Chớp Sáng",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 52510,
+    "min": 1,
+    "max": 1,
+    "weight": 110,
+    "heroName": "Ám Hồn Ma Kiếm",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 51512,
+    "min": 1,
+    "max": 1,
+    "weight": 110,
+    "heroName": "Cuồng Nhân Bóng Đêm",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 52501,
+    "min": 1,
+    "max": 1,
+    "weight": 104,
+    "heroName": "Dũng Sĩ Ám Đao",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 53505,
+    "min": 1,
+    "max": 1,
+    "weight": 70,
+    "heroName": "Kỵ Sĩ Ác Ma",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 54506,
+    "min": 1,
+    "max": 1,
+    "weight": 11,
+    "heroName": "Dạ Ma Nữ",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 11512,
+    "min": 1,
+    "max": 1,
+    "weight": 59,
+    "heroName": "Nữ Thợ Săn",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 11514,
+    "min": 1,
+    "max": 1,
+    "weight": 59,
+    "heroName": "La Hán Đấm Thép",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 14511,
+    "min": 1,
+    "max": 1,
+    "weight": 59,
+    "heroName": "Thương Ngự Đỏ",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 21512,
+    "min": 1,
+    "max": 1,
+    "weight": 59,
+    "heroName": "Chủ Kiếm Kỹ",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 22515,
+    "min": 1,
+    "max": 1,
+    "weight": 59,
+    "heroName": "Hiệp Nữ Lạc Anh",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 22516,
+    "min": 1,
+    "max": 1,
+    "weight": 59,
+    "heroName": "Esdese",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 31514,
+    "min": 1,
+    "max": 1,
+    "weight": 45,
+    "heroName": "Kiếm Sắt Bén",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 31517,
+    "min": 1,
+    "max": 1,
+    "weight": 45,
+    "heroName": "Kirito",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 31510,
+    "min": 1,
+    "max": 1,
+    "weight": 45,
+    "heroName": "Kiếm Tập Kích Đêm",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 34509,
+    "min": 1,
+    "max": 1,
+    "weight": 45,
+    "heroName": "Quyền Nữ Phá Núi",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 42509,
+    "min": 1,
+    "max": 1,
+    "weight": 14,
+    "heroName": "Ma Nữ Song Thương",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 44508,
+    "min": 1,
+    "max": 1,
+    "weight": 14,
+    "heroName": "Nữ Thần Thủ Hộ",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 44506,
+    "min": 1,
+    "max": 1,
+    "weight": 14,
+    "heroName": "Nữ Thần Vĩnh Viễn",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 51507,
+    "min": 1,
+    "max": 1,
+    "weight": 11,
+    "heroName": "Thiết Vệ Hàn Kiếm",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 51508,
+    "min": 1,
+    "max": 1,
+    "weight": 11,
+    "heroName": "Pháp Sư Tan Vỡ",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 51509,
+    "min": 1,
+    "max": 1,
+    "weight": 11,
+    "heroName": "Ma Kiếm Thanh Lam",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 51502,
+    "min": 1,
+    "max": 1,
+    "weight": 11,
+    "heroName": "Chiến Sĩ Ngoan Cường",
+    "initialStar": 5
+   }
+  ],
+  "2001": [
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 12516,
+    "min": 1,
+    "max": 1,
+    "weight": 10000,
+    "heroName": "Nữ Thần Sáu Cánh",
+    "initialStar": 5
+   }
+  ],
+  "2002": [
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 13303,
+    "min": 1,
+    "max": 1,
+    "weight": 18000,
+    "heroName": "Người Gấu Kiên Cố",
+    "initialStar": 3
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 22304,
+    "min": 1,
+    "max": 1,
+    "weight": 18000,
+    "heroName": "Thiếu Nữ Lưỡi Hái",
+    "initialStar": 3
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 33303,
+    "min": 1,
+    "max": 1,
+    "weight": 18000,
+    "heroName": "Kiếm Vương Tóc Đỏ",
+    "initialStar": 3
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 41301,
+    "min": 1,
+    "max": 1,
+    "weight": 11500,
+    "heroName": "Du Hiệp Tiêu Dao",
+    "initialStar": 3
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 51301,
+    "min": 1,
+    "max": 1,
+    "weight": 11500,
+    "heroName": "Quái Nhân Dị Hình",
+    "initialStar": 3
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 11407,
+    "min": 1,
+    "max": 1,
+    "weight": 7500,
+    "heroName": "Ngự Kiếm Sĩ",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 13405,
+    "min": 1,
+    "max": 1,
+    "weight": 7500,
+    "heroName": "Người Sắt Punk",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 14404,
+    "min": 1,
+    "max": 1,
+    "weight": 7500,
+    "heroName": "Đại Sư Máy Móc",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 14406,
+    "min": 1,
+    "max": 1,
+    "weight": 7500,
+    "heroName": "Âm Thanh Vô Hạn",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 22404,
+    "min": 1,
+    "max": 1,
+    "weight": 7500,
+    "heroName": "Chiến Sĩ Liệt Diệm",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 22407,
+    "min": 1,
+    "max": 1,
+    "weight": 7500,
+    "heroName": "Điện Quang Thạch Hỏa",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 23405,
+    "min": 1,
+    "max": 1,
+    "weight": 7500,
+    "heroName": "Dũng Sĩ Tay Sắt",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 24406,
+    "min": 1,
+    "max": 1,
+    "weight": 7500,
+    "heroName": "Pháp Sư Lửa",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 31406,
+    "min": 1,
+    "max": 1,
+    "weight": 7500,
+    "heroName": "Chiến Sĩ Trí Dũng",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 32404,
+    "min": 1,
+    "max": 1,
+    "weight": 7500,
+    "heroName": "Nắm Đấm Ngọn Lửa",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 32407,
+    "min": 1,
+    "max": 1,
+    "weight": 7500,
+    "heroName": "Hiệp Nữ Thể Thuật",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 33405,
+    "min": 1,
+    "max": 1,
+    "weight": 7500,
+    "heroName": "Tiểu Tử Võ Thuật",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 41403,
+    "min": 1,
+    "max": 1,
+    "weight": 5000,
+    "heroName": "Chiến Thần Bất Tử",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 42402,
+    "min": 1,
+    "max": 1,
+    "weight": 5000,
+    "heroName": "Thiên Sứ Cung Nhọn",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 44401,
+    "min": 1,
+    "max": 1,
+    "weight": 5000,
+    "heroName": "Trợ Thủ Quang Minh",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 44403,
+    "min": 1,
+    "max": 1,
+    "weight": 5000,
+    "heroName": "Thiên Sứ Bốn Cánh",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 52403,
+    "min": 1,
+    "max": 1,
+    "weight": 5000,
+    "heroName": "Phục Vụ Hắc Ám",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 52404,
+    "min": 1,
+    "max": 1,
+    "weight": 5000,
+    "heroName": "Độc Nhãn Kiếm Hồn",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 53402,
+    "min": 1,
+    "max": 1,
+    "weight": 5000,
+    "heroName": "Thuật Sĩ Bảo Ngọc",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 54401,
+    "min": 1,
+    "max": 1,
+    "weight": 5000,
+    "heroName": "Vua Tà Thuật",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 12516,
+    "min": 1,
+    "max": 1,
+    "weight": 568,
+    "heroName": "Nữ Thần Sáu Cánh",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 23508,
+    "min": 1,
+    "max": 1,
+    "weight": 602,
+    "heroName": "Song Kiếm Hồng Diệp",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 31512,
+    "min": 1,
+    "max": 1,
+    "weight": 456,
+    "heroName": "Chiến Sĩ Tương Lai",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 31513,
+    "min": 1,
+    "max": 1,
+    "weight": 428,
+    "heroName": "Cuồng Chiến Bất Khuất",
+    "initialStar": 5
+   }
+  ],
+  "2004": [
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 23405,
+    "min": 1,
+    "max": 1,
+    "weight": 10000,
+    "heroName": "Dũng Sĩ Tay Sắt",
+    "initialStar": 4
+   }
+  ],
+  "2030": [
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 13303,
+    "min": 1,
+    "max": 1,
+    "weight": 18000,
+    "heroName": "Người Gấu Kiên Cố",
+    "initialStar": 3
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 22304,
+    "min": 1,
+    "max": 1,
+    "weight": 18000,
+    "heroName": "Thiếu Nữ Lưỡi Hái",
+    "initialStar": 3
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 33303,
+    "min": 1,
+    "max": 1,
+    "weight": 18000,
+    "heroName": "Kiếm Vương Tóc Đỏ",
+    "initialStar": 3
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 41301,
+    "min": 1,
+    "max": 1,
+    "weight": 11500,
+    "heroName": "Du Hiệp Tiêu Dao",
+    "initialStar": 3
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 51301,
+    "min": 1,
+    "max": 1,
+    "weight": 11500,
+    "heroName": "Quái Nhân Dị Hình",
+    "initialStar": 3
+   }
+  ],
+  "2040": [
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 11407,
+    "min": 1,
+    "max": 1,
+    "weight": 7500,
+    "heroName": "Ngự Kiếm Sĩ",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 13405,
+    "min": 1,
+    "max": 1,
+    "weight": 7500,
+    "heroName": "Người Sắt Punk",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 14404,
+    "min": 1,
+    "max": 1,
+    "weight": 7500,
+    "heroName": "Đại Sư Máy Móc",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 14406,
+    "min": 1,
+    "max": 1,
+    "weight": 7500,
+    "heroName": "Âm Thanh Vô Hạn",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 22404,
+    "min": 1,
+    "max": 1,
+    "weight": 7500,
+    "heroName": "Chiến Sĩ Liệt Diệm",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 22407,
+    "min": 1,
+    "max": 1,
+    "weight": 7500,
+    "heroName": "Điện Quang Thạch Hỏa",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 23405,
+    "min": 1,
+    "max": 1,
+    "weight": 7500,
+    "heroName": "Dũng Sĩ Tay Sắt",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 24406,
+    "min": 1,
+    "max": 1,
+    "weight": 7500,
+    "heroName": "Pháp Sư Lửa",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 31406,
+    "min": 1,
+    "max": 1,
+    "weight": 7500,
+    "heroName": "Chiến Sĩ Trí Dũng",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 32404,
+    "min": 1,
+    "max": 1,
+    "weight": 7500,
+    "heroName": "Nắm Đấm Ngọn Lửa",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 32407,
+    "min": 1,
+    "max": 1,
+    "weight": 7500,
+    "heroName": "Hiệp Nữ Thể Thuật",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 33405,
+    "min": 1,
+    "max": 1,
+    "weight": 7500,
+    "heroName": "Tiểu Tử Võ Thuật",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 41403,
+    "min": 1,
+    "max": 1,
+    "weight": 5000,
+    "heroName": "Chiến Thần Bất Tử",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 42402,
+    "min": 1,
+    "max": 1,
+    "weight": 5000,
+    "heroName": "Thiên Sứ Cung Nhọn",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 44401,
+    "min": 1,
+    "max": 1,
+    "weight": 5000,
+    "heroName": "Trợ Thủ Quang Minh",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 44403,
+    "min": 1,
+    "max": 1,
+    "weight": 5000,
+    "heroName": "Thiên Sứ Bốn Cánh",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 52403,
+    "min": 1,
+    "max": 1,
+    "weight": 5000,
+    "heroName": "Phục Vụ Hắc Ám",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 52404,
+    "min": 1,
+    "max": 1,
+    "weight": 5000,
+    "heroName": "Độc Nhãn Kiếm Hồn",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 53402,
+    "min": 1,
+    "max": 1,
+    "weight": 5000,
+    "heroName": "Thuật Sĩ Bảo Ngọc",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 54401,
+    "min": 1,
+    "max": 1,
+    "weight": 5000,
+    "heroName": "Vua Tà Thuật",
+    "initialStar": 4
+   }
+  ],
+  "2050": [
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 11513,
+    "min": 1,
+    "max": 1,
+    "weight": 10000,
+    "heroName": "Chiến Sĩ Bất Bại",
+    "initialStar": 5
+   }
+  ],
+  "2051": [
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 12516,
+    "min": 1,
+    "max": 1,
+    "weight": 5815,
+    "heroName": "Nữ Thần Sáu Cánh",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 11513,
+    "min": 1,
+    "max": 1,
+    "weight": 5460,
+    "heroName": "Chiến Sĩ Bất Bại",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 13509,
+    "min": 1,
+    "max": 1,
+    "weight": 5460,
+    "heroName": "Thiếu Nữ Lá Chắn",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 12515,
+    "min": 1,
+    "max": 1,
+    "weight": 3508,
+    "heroName": "Trượng Tăng Sáu Cánh",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 14510,
+    "min": 1,
+    "max": 1,
+    "weight": 3508,
+    "heroName": "Tượng Quăng Củ Hành",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 23508,
+    "min": 1,
+    "max": 1,
+    "weight": 5815,
+    "heroName": "Song Kiếm Hồng Diệp",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 22513,
+    "min": 1,
+    "max": 1,
+    "weight": 5460,
+    "heroName": "Hiệp Khách Kiếm Đen",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 22514,
+    "min": 1,
+    "max": 1,
+    "weight": 5460,
+    "heroName": "Ma Nữ Phi Thiên",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 24510,
+    "min": 1,
+    "max": 1,
+    "weight": 2339,
+    "heroName": "Bảo Vệ Hồng Phấn",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 24511,
+    "min": 1,
+    "max": 1,
+    "weight": 2339,
+    "heroName": "Viện Trợ Thanh Lam",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 23509,
+    "min": 1,
+    "max": 1,
+    "weight": 2339,
+    "heroName": "Dũng Sĩ Bất Khuất",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 31512,
+    "min": 1,
+    "max": 1,
+    "weight": 2918,
+    "heroName": "Chiến Sĩ Tương Lai",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 31513,
+    "min": 1,
+    "max": 1,
+    "weight": 2918,
+    "heroName": "Cuồng Chiến Bất Khuất",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 32516,
+    "min": 1,
+    "max": 1,
+    "weight": 5480,
+    "heroName": "Dũng Sĩ Lãnh Kiếm",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 31511,
+    "min": 1,
+    "max": 1,
+    "weight": 5480,
+    "heroName": "Đấu Sĩ La Mã",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 32515,
+    "min": 1,
+    "max": 1,
+    "weight": 3521,
+    "heroName": "Đại Sư Nhẫn Thuật",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 33508,
+    "min": 1,
+    "max": 1,
+    "weight": 3521,
+    "heroName": "Đại Sư Khí Công",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 43501,
+    "min": 1,
+    "max": 1,
+    "weight": 3109,
+    "heroName": "Chiến Sĩ Linh Kiếm",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 41511,
+    "min": 1,
+    "max": 1,
+    "weight": 3109,
+    "heroName": "Thánh Nữ Hộ Kỳ",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 44507,
+    "min": 1,
+    "max": 1,
+    "weight": 963,
+    "heroName": "Chiến Thần Trí Tuệ",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 43503,
+    "min": 1,
+    "max": 1,
+    "weight": 711,
+    "heroName": "Kiếm Sao Băng",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 52510,
+    "min": 1,
+    "max": 1,
+    "weight": 3109,
+    "heroName": "Ám Hồn Ma Kiếm",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 51512,
+    "min": 1,
+    "max": 1,
+    "weight": 3109,
+    "heroName": "Cuồng Nhân Bóng Đêm",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 52501,
+    "min": 1,
+    "max": 1,
+    "weight": 963,
+    "heroName": "Dũng Sĩ Ám Đao",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 53505,
+    "min": 1,
+    "max": 1,
+    "weight": 711,
+    "heroName": "Kỵ Sĩ Ác Ma",
+    "initialStar": 5
+   }
+  ],
+  "2052": [
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 11512,
+    "min": 1,
+    "max": 1,
+    "weight": 1183,
+    "heroName": "Nữ Thợ Săn",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 11514,
+    "min": 1,
+    "max": 1,
+    "weight": 1183,
+    "heroName": "La Hán Đấm Thép",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 14511,
+    "min": 1,
+    "max": 1,
+    "weight": 1183,
+    "heroName": "Thương Ngự Đỏ",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 21512,
+    "min": 1,
+    "max": 1,
+    "weight": 1183,
+    "heroName": "Chủ Kiếm Kỹ",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 22515,
+    "min": 1,
+    "max": 1,
+    "weight": 1183,
+    "heroName": "Hiệp Nữ Lạc Anh",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 22516,
+    "min": 1,
+    "max": 1,
+    "weight": 1183,
+    "heroName": "Esdese",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 31514,
+    "min": 1,
+    "max": 1,
+    "weight": 891,
+    "heroName": "Kiếm Sắt Bén",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 31517,
+    "min": 1,
+    "max": 1,
+    "weight": 891,
+    "heroName": "Kirito",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 31510,
+    "min": 1,
+    "max": 1,
+    "weight": 891,
+    "heroName": "Kiếm Tập Kích Đêm",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 34509,
+    "min": 1,
+    "max": 1,
+    "weight": 891,
+    "heroName": "Quyền Nữ Phá Núi",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 42509,
+    "min": 1,
+    "max": 1,
+    "weight": 277,
+    "heroName": "Ma Nữ Song Thương",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 42510,
+    "min": 1,
+    "max": 1,
+    "weight": 277,
+    "heroName": "Chớp Sáng",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 44508,
+    "min": 1,
+    "max": 1,
+    "weight": 277,
+    "heroName": "Nữ Thần Thủ Hộ",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 44506,
+    "min": 1,
+    "max": 1,
+    "weight": 277,
+    "heroName": "Nữ Thần Vĩnh Viễn",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 51507,
+    "min": 1,
+    "max": 1,
+    "weight": 222,
+    "heroName": "Thiết Vệ Hàn Kiếm",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 54506,
+    "min": 1,
+    "max": 1,
+    "weight": 222,
+    "heroName": "Dạ Ma Nữ",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 51508,
+    "min": 1,
+    "max": 1,
+    "weight": 222,
+    "heroName": "Pháp Sư Tan Vỡ",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 51509,
+    "min": 1,
+    "max": 1,
+    "weight": 222,
+    "heroName": "Ma Kiếm Thanh Lam",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 51502,
+    "min": 1,
+    "max": 1,
+    "weight": 222,
+    "heroName": "Chiến Sĩ Ngoan Cường",
+    "initialStar": 5
+   }
+  ],
+  "2053": [
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 12516,
+    "min": 1,
+    "max": 1,
+    "weight": 5815,
+    "heroName": "Nữ Thần Sáu Cánh",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 11513,
+    "min": 1,
+    "max": 1,
+    "weight": 5460,
+    "heroName": "Chiến Sĩ Bất Bại",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 13509,
+    "min": 1,
+    "max": 1,
+    "weight": 5460,
+    "heroName": "Thiếu Nữ Lá Chắn",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 12515,
+    "min": 1,
+    "max": 1,
+    "weight": 3508,
+    "heroName": "Trượng Tăng Sáu Cánh",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 14510,
+    "min": 1,
+    "max": 1,
+    "weight": 3508,
+    "heroName": "Tượng Quăng Củ Hành",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 23508,
+    "min": 1,
+    "max": 1,
+    "weight": 5815,
+    "heroName": "Song Kiếm Hồng Diệp",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 22513,
+    "min": 1,
+    "max": 1,
+    "weight": 5460,
+    "heroName": "Hiệp Khách Kiếm Đen",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 22514,
+    "min": 1,
+    "max": 1,
+    "weight": 5460,
+    "heroName": "Ma Nữ Phi Thiên",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 24510,
+    "min": 1,
+    "max": 1,
+    "weight": 2339,
+    "heroName": "Bảo Vệ Hồng Phấn",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 24511,
+    "min": 1,
+    "max": 1,
+    "weight": 2339,
+    "heroName": "Viện Trợ Thanh Lam",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 23509,
+    "min": 1,
+    "max": 1,
+    "weight": 2339,
+    "heroName": "Dũng Sĩ Bất Khuất",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 31512,
+    "min": 1,
+    "max": 1,
+    "weight": 2918,
+    "heroName": "Chiến Sĩ Tương Lai",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 31513,
+    "min": 1,
+    "max": 1,
+    "weight": 2918,
+    "heroName": "Cuồng Chiến Bất Khuất",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 32516,
+    "min": 1,
+    "max": 1,
+    "weight": 5480,
+    "heroName": "Dũng Sĩ Lãnh Kiếm",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 31511,
+    "min": 1,
+    "max": 1,
+    "weight": 5480,
+    "heroName": "Đấu Sĩ La Mã",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 32515,
+    "min": 1,
+    "max": 1,
+    "weight": 3521,
+    "heroName": "Đại Sư Nhẫn Thuật",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 33508,
+    "min": 1,
+    "max": 1,
+    "weight": 3521,
+    "heroName": "Đại Sư Khí Công",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 43501,
+    "min": 1,
+    "max": 1,
+    "weight": 3109,
+    "heroName": "Chiến Sĩ Linh Kiếm",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 41511,
+    "min": 1,
+    "max": 1,
+    "weight": 3109,
+    "heroName": "Thánh Nữ Hộ Kỳ",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 44507,
+    "min": 1,
+    "max": 1,
+    "weight": 963,
+    "heroName": "Chiến Thần Trí Tuệ",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 43503,
+    "min": 1,
+    "max": 1,
+    "weight": 711,
+    "heroName": "Kiếm Sao Băng",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 52510,
+    "min": 1,
+    "max": 1,
+    "weight": 3109,
+    "heroName": "Ám Hồn Ma Kiếm",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 51512,
+    "min": 1,
+    "max": 1,
+    "weight": 3109,
+    "heroName": "Cuồng Nhân Bóng Đêm",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 52501,
+    "min": 1,
+    "max": 1,
+    "weight": 963,
+    "heroName": "Dũng Sĩ Ám Đao",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 53505,
+    "min": 1,
+    "max": 1,
+    "weight": 711,
+    "heroName": "Kỵ Sĩ Ác Ma",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 11512,
+    "min": 1,
+    "max": 1,
+    "weight": 1183,
+    "heroName": "Nữ Thợ Săn",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 11514,
+    "min": 1,
+    "max": 1,
+    "weight": 1183,
+    "heroName": "La Hán Đấm Thép",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 14511,
+    "min": 1,
+    "max": 1,
+    "weight": 1183,
+    "heroName": "Thương Ngự Đỏ",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 21512,
+    "min": 1,
+    "max": 1,
+    "weight": 1183,
+    "heroName": "Chủ Kiếm Kỹ",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 22515,
+    "min": 1,
+    "max": 1,
+    "weight": 1183,
+    "heroName": "Hiệp Nữ Lạc Anh",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 22516,
+    "min": 1,
+    "max": 1,
+    "weight": 1183,
+    "heroName": "Esdese",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 31514,
+    "min": 1,
+    "max": 1,
+    "weight": 891,
+    "heroName": "Kiếm Sắt Bén",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 31517,
+    "min": 1,
+    "max": 1,
+    "weight": 891,
+    "heroName": "Kirito",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 31510,
+    "min": 1,
+    "max": 1,
+    "weight": 891,
+    "heroName": "Kiếm Tập Kích Đêm",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 34509,
+    "min": 1,
+    "max": 1,
+    "weight": 891,
+    "heroName": "Quyền Nữ Phá Núi",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 42509,
+    "min": 1,
+    "max": 1,
+    "weight": 277,
+    "heroName": "Ma Nữ Song Thương",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 42510,
+    "min": 1,
+    "max": 1,
+    "weight": 277,
+    "heroName": "Chớp Sáng",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 44508,
+    "min": 1,
+    "max": 1,
+    "weight": 277,
+    "heroName": "Nữ Thần Thủ Hộ",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 44506,
+    "min": 1,
+    "max": 1,
+    "weight": 277,
+    "heroName": "Nữ Thần Vĩnh Viễn",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 51507,
+    "min": 1,
+    "max": 1,
+    "weight": 222,
+    "heroName": "Thiết Vệ Hàn Kiếm",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 54506,
+    "min": 1,
+    "max": 1,
+    "weight": 222,
+    "heroName": "Dạ Ma Nữ",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 51508,
+    "min": 1,
+    "max": 1,
+    "weight": 222,
+    "heroName": "Pháp Sư Tan Vỡ",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 51509,
+    "min": 1,
+    "max": 1,
+    "weight": 222,
+    "heroName": "Ma Kiếm Thanh Lam",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 51502,
+    "min": 1,
+    "max": 1,
+    "weight": 222,
+    "heroName": "Chiến Sĩ Ngoan Cường",
+    "initialStar": 5
+   }
+  ],
+  "3050": [
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 11202,
+    "min": 1,
+    "max": 1,
+    "weight": 116600,
+    "heroName": "Tà Thủ",
+    "initialStar": 2
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 21202,
+    "min": 1,
+    "max": 1,
+    "weight": 116800,
+    "heroName": "Ma Nữ Tình Yêu",
+    "initialStar": 2
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 32202,
+    "min": 1,
+    "max": 1,
+    "weight": 116600,
+    "heroName": "Thiếu Niên Đại Kiếm",
+    "initialStar": 2
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 13303,
+    "min": 1,
+    "max": 1,
+    "weight": 120000,
+    "heroName": "Người Gấu Kiên Cố",
+    "initialStar": 3
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 22304,
+    "min": 1,
+    "max": 1,
+    "weight": 120000,
+    "heroName": "Thiếu Nữ Lưỡi Hái",
+    "initialStar": 3
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 33303,
+    "min": 1,
+    "max": 1,
+    "weight": 120000,
+    "heroName": "Kiếm Vương Tóc Đỏ",
+    "initialStar": 3
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 41301,
+    "min": 1,
+    "max": 1,
+    "weight": 70000,
+    "heroName": "Du Hiệp Tiêu Dao",
+    "initialStar": 3
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 51301,
+    "min": 1,
+    "max": 1,
+    "weight": 70000,
+    "heroName": "Quái Nhân Dị Hình",
+    "initialStar": 3
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 11407,
+    "min": 1,
+    "max": 1,
+    "weight": 8750,
+    "heroName": "Ngự Kiếm Sĩ",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 13405,
+    "min": 1,
+    "max": 1,
+    "weight": 8750,
+    "heroName": "Người Sắt Punk",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 14404,
+    "min": 1,
+    "max": 1,
+    "weight": 8750,
+    "heroName": "Đại Sư Máy Móc",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 14406,
+    "min": 1,
+    "max": 1,
+    "weight": 8750,
+    "heroName": "Âm Thanh Vô Hạn",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 22404,
+    "min": 1,
+    "max": 1,
+    "weight": 8750,
+    "heroName": "Chiến Sĩ Liệt Diệm",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 22407,
+    "min": 1,
+    "max": 1,
+    "weight": 8750,
+    "heroName": "Điện Quang Thạch Hỏa",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 23405,
+    "min": 1,
+    "max": 1,
+    "weight": 8750,
+    "heroName": "Dũng Sĩ Tay Sắt",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 24406,
+    "min": 1,
+    "max": 1,
+    "weight": 8750,
+    "heroName": "Pháp Sư Lửa",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 31406,
+    "min": 1,
+    "max": 1,
+    "weight": 8750,
+    "heroName": "Chiến Sĩ Trí Dũng",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 32404,
+    "min": 1,
+    "max": 1,
+    "weight": 8750,
+    "heroName": "Nắm Đấm Ngọn Lửa",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 32407,
+    "min": 1,
+    "max": 1,
+    "weight": 8750,
+    "heroName": "Hiệp Nữ Thể Thuật",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 33405,
+    "min": 1,
+    "max": 1,
+    "weight": 8750,
+    "heroName": "Tiểu Tử Võ Thuật",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 41403,
+    "min": 1,
+    "max": 1,
+    "weight": 4375,
+    "heroName": "Chiến Thần Bất Tử",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 42402,
+    "min": 1,
+    "max": 1,
+    "weight": 4375,
+    "heroName": "Thiên Sứ Cung Nhọn",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 44401,
+    "min": 1,
+    "max": 1,
+    "weight": 4375,
+    "heroName": "Trợ Thủ Quang Minh",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 44403,
+    "min": 1,
+    "max": 1,
+    "weight": 4375,
+    "heroName": "Thiên Sứ Bốn Cánh",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 52403,
+    "min": 1,
+    "max": 1,
+    "weight": 4375,
+    "heroName": "Phục Vụ Hắc Ám",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 52404,
+    "min": 1,
+    "max": 1,
+    "weight": 4375,
+    "heroName": "Độc Nhãn Kiếm Hồn",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 53402,
+    "min": 1,
+    "max": 1,
+    "weight": 4375,
+    "heroName": "Thuật Sĩ Bảo Ngọc",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 54401,
+    "min": 1,
+    "max": 1,
+    "weight": 4375,
+    "heroName": "Vua Tà Thuật",
+    "initialStar": 4
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 12516,
+    "min": 1,
+    "max": 1,
+    "weight": 581,
+    "heroName": "Nữ Thần Sáu Cánh",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 11513,
+    "min": 1,
+    "max": 1,
+    "weight": 546,
+    "heroName": "Chiến Sĩ Bất Bại",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 13509,
+    "min": 1,
+    "max": 1,
+    "weight": 546,
+    "heroName": "Thiếu Nữ Lá Chắn",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 12515,
+    "min": 1,
+    "max": 1,
+    "weight": 351,
+    "heroName": "Trượng Tăng Sáu Cánh",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 14510,
+    "min": 1,
+    "max": 1,
+    "weight": 351,
+    "heroName": "Tượng Quăng Củ Hành",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 23508,
+    "min": 1,
+    "max": 1,
+    "weight": 581,
+    "heroName": "Song Kiếm Hồng Diệp",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 22513,
+    "min": 1,
+    "max": 1,
+    "weight": 546,
+    "heroName": "Hiệp Khách Kiếm Đen",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 22514,
+    "min": 1,
+    "max": 1,
+    "weight": 546,
+    "heroName": "Ma Nữ Phi Thiên",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 24510,
+    "min": 1,
+    "max": 1,
+    "weight": 234,
+    "heroName": "Bảo Vệ Hồng Phấn",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 24511,
+    "min": 1,
+    "max": 1,
+    "weight": 234,
+    "heroName": "Viện Trợ Thanh Lam",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 23509,
+    "min": 1,
+    "max": 1,
+    "weight": 234,
+    "heroName": "Dũng Sĩ Bất Khuất",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 31512,
+    "min": 1,
+    "max": 1,
+    "weight": 292,
+    "heroName": "Chiến Sĩ Tương Lai",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 31513,
+    "min": 1,
+    "max": 1,
+    "weight": 548,
+    "heroName": "Cuồng Chiến Bất Khuất",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 32516,
+    "min": 1,
+    "max": 1,
+    "weight": 548,
+    "heroName": "Dũng Sĩ Lãnh Kiếm",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 31511,
+    "min": 1,
+    "max": 1,
+    "weight": 352,
+    "heroName": "Đấu Sĩ La Mã",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 32515,
+    "min": 1,
+    "max": 1,
+    "weight": 352,
+    "heroName": "Đại Sư Nhẫn Thuật",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 33508,
+    "min": 1,
+    "max": 1,
+    "weight": 352,
+    "heroName": "Đại Sư Khí Công",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 43501,
+    "min": 1,
+    "max": 1,
+    "weight": 221,
+    "heroName": "Chiến Sĩ Linh Kiếm",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 41511,
+    "min": 1,
+    "max": 1,
+    "weight": 221,
+    "heroName": "Thánh Nữ Hộ Kỳ",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 44507,
+    "min": 1,
+    "max": 1,
+    "weight": 209,
+    "heroName": "Chiến Thần Trí Tuệ",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 43503,
+    "min": 1,
+    "max": 1,
+    "weight": 139,
+    "heroName": "Kiếm Sao Băng",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 42510,
+    "min": 1,
+    "max": 1,
+    "weight": 28,
+    "heroName": "Chớp Sáng",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 52510,
+    "min": 1,
+    "max": 1,
+    "weight": 221,
+    "heroName": "Ám Hồn Ma Kiếm",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 51512,
+    "min": 1,
+    "max": 1,
+    "weight": 221,
+    "heroName": "Cuồng Nhân Bóng Đêm",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 52501,
+    "min": 1,
+    "max": 1,
+    "weight": 209,
+    "heroName": "Dũng Sĩ Ám Đao",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 53505,
+    "min": 1,
+    "max": 1,
+    "weight": 139,
+    "heroName": "Kỵ Sĩ Ác Ma",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 54506,
+    "min": 1,
+    "max": 1,
+    "weight": 22,
+    "heroName": "Dạ Ma Nữ",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 11512,
+    "min": 1,
+    "max": 1,
+    "weight": 118,
+    "heroName": "Nữ Thợ Săn",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 11514,
+    "min": 1,
+    "max": 1,
+    "weight": 118,
+    "heroName": "La Hán Đấm Thép",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 14511,
+    "min": 1,
+    "max": 1,
+    "weight": 118,
+    "heroName": "Thương Ngự Đỏ",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 21512,
+    "min": 1,
+    "max": 1,
+    "weight": 118,
+    "heroName": "Chủ Kiếm Kỹ",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 22515,
+    "min": 1,
+    "max": 1,
+    "weight": 118,
+    "heroName": "Hiệp Nữ Lạc Anh",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 22516,
+    "min": 1,
+    "max": 1,
+    "weight": 118,
+    "heroName": "Esdese",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 31514,
+    "min": 1,
+    "max": 1,
+    "weight": 89,
+    "heroName": "Kiếm Sắt Bén",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 31517,
+    "min": 1,
+    "max": 1,
+    "weight": 89,
+    "heroName": "Kirito",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 31510,
+    "min": 1,
+    "max": 1,
+    "weight": 89,
+    "heroName": "Kiếm Tập Kích Đêm",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 34509,
+    "min": 1,
+    "max": 1,
+    "weight": 89,
+    "heroName": "Quyền Nữ Phá Núi",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 42509,
+    "min": 1,
+    "max": 1,
+    "weight": 28,
+    "heroName": "Ma Nữ Song Thương",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 44508,
+    "min": 1,
+    "max": 1,
+    "weight": 28,
+    "heroName": "Nữ Thần Thủ Hộ",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 44506,
+    "min": 1,
+    "max": 1,
+    "weight": 28,
+    "heroName": "Nữ Thần Vĩnh Viễn",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 51507,
+    "min": 1,
+    "max": 1,
+    "weight": 22,
+    "heroName": "Thiết Vệ Hàn Kiếm",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 51508,
+    "min": 1,
+    "max": 1,
+    "weight": 22,
+    "heroName": "Pháp Sư Tan Vỡ",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 51509,
+    "min": 1,
+    "max": 1,
+    "weight": 22,
+    "heroName": "Ma Kiếm Thanh Lam",
+    "initialStar": 5
+   },
+   {
+    "groupId": 1,
+    "type": 1,
+    "itemId": 51502,
+    "min": 1,
+    "max": 1,
+    "weight": 22,
+    "heroName": "Chiến Sĩ Ngoan Cường",
+    "initialStar": 5
+   }
+  ]
+ },
+ "luckyRewards": [
+  {
+   "id": 1,
+   "cumulative": 1000,
+   "dropId": 2053
+  },
+  {
+   "id": 2,
+   "cumulative": 1000,
+   "dropId": 2053
+  }
+ ],
+ "pityLevels": [
+  {
+   "level": 1,
+   "findS1": 0,
+   "findSn": 0,
+   "findAn": 285,
+   "findSS": 0
+  },
+  {
+   "level": 2,
+   "findS1": 0,
+   "findSn": 0,
+   "findAn": 295,
+   "findSS": 0
+  },
+  {
+   "level": 3,
+   "findS1": 0,
+   "findSn": 0,
+   "findAn": 305,
+   "findSS": 0
+  },
+  {
+   "level": 4,
+   "findS1": 0,
+   "findSn": 0,
+   "findAn": 315,
+   "findSS": 0
+  },
+  {
+   "level": 5,
+   "findS1": 0,
+   "findSn": 0,
+   "findAn": 325,
+   "findSS": 0
+  },
+  {
+   "level": 6,
+   "findS1": 0,
+   "findSn": 0,
+   "findAn": 335,
+   "findSS": 0
+  },
+  {
+   "level": 7,
+   "findS1": 0,
+   "findSn": 0,
+   "findAn": 345,
+   "findSS": 0
+  },
+  {
+   "level": 8,
+   "findS1": 0,
+   "findSn": 0,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 9,
+   "findS1": 0,
+   "findSn": 0,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 10,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 11,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 12,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 13,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 14,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 15,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 16,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 17,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 18,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 19,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 20,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 21,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 22,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 23,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 24,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 25,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 26,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 27,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 28,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 29,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 30,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 31,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 32,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 33,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 34,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 35,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 36,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 37,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 38,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 39,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 40,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 41,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 42,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 43,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 44,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 45,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 46,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 47,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 48,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 49,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 50,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 51,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 52,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 53,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 54,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 55,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 56,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 57,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 58,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 59,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 60,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 61,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 62,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 63,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 64,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 65,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 66,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 67,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 68,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 69,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 70,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 3077
+  },
+  {
+   "level": 71,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 72,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 73,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 74,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 75,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 76,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 77,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 78,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 79,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 80,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 10000
+  },
+  {
+   "level": 81,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 82,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 83,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 84,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 85,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 86,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 87,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 88,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 89,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 90,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 10000
+  },
+  {
+   "level": 91,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 92,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 93,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 94,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 95,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 96,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 97,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 98,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 99,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 100,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 10000
+  },
+  {
+   "level": 101,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 102,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 103,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 104,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 105,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 106,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 107,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 108,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 109,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 110,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 10000
+  },
+  {
+   "level": 111,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 112,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 113,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 114,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 115,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 116,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 117,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 118,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 119,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 120,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 10000
+  },
+  {
+   "level": 121,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 122,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 123,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 124,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 125,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 126,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 127,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 128,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 129,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 130,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 10000
+  },
+  {
+   "level": 131,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 132,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 133,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 134,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 135,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 136,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 137,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 138,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 139,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 0
+  },
+  {
+   "level": 140,
+   "findS1": 10000,
+   "findSn": 10000,
+   "findAn": 10000,
+   "findSS": 10000
+  }
+ ],
+ "heroDisplayOdds": [
+  {
+   "originalHeroId": 11202,
+   "show": [
+    1,
+    2
+   ],
+   "probabilities": [
+    10227,
+    3125
+   ]
+  },
+  {
+   "originalHeroId": 11407,
+   "show": [
+    1,
+    2,
+    3
+   ],
+   "probabilities": [
+    56,
+    158,
+    531
+   ]
+  },
+  {
+   "originalHeroId": 11513,
+   "show": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "probabilities": [
+    2,
+    1,
+    44,
+    44
+   ]
+  },
+  {
+   "originalHeroId": 11514,
+   "show": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "probabilities": [
+    2,
+    1,
+    44,
+    44
+   ]
+  },
+  {
+   "originalHeroId": 12515,
+   "show": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "probabilities": [
+    12,
+    9,
+    213,
+    213
+   ]
+  },
+  {
+   "originalHeroId": 12516,
+   "show": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "probabilities": [
+    28,
+    20,
+    828,
+    828
+   ]
+  },
+  {
+   "originalHeroId": 13101,
+   "show": [
+    1
+   ],
+   "probabilities": [
+    15051
+   ]
+  },
+  {
+   "originalHeroId": 13303,
+   "show": [
+    1,
+    2,
+    3
+   ],
+   "probabilities": [
+    2280,
+    3883,
+    17028
+   ]
+  },
+  {
+   "originalHeroId": 13405,
+   "show": [
+    1,
+    2,
+    3
+   ],
+   "probabilities": [
+    75,
+    211,
+    708
+   ]
+  },
+  {
+   "originalHeroId": 13509,
+   "show": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "probabilities": [
+    12,
+    9,
+    213,
+    213
+   ]
+  },
+  {
+   "originalHeroId": 14404,
+   "show": [
+    1,
+    2,
+    3
+   ],
+   "probabilities": [
+    75,
+    211,
+    708
+   ]
+  },
+  {
+   "originalHeroId": 14406,
+   "show": [
+    1,
+    2,
+    3
+   ],
+   "probabilities": [
+    75,
+    211,
+    708
+   ]
+  },
+  {
+   "originalHeroId": 14511,
+   "show": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "probabilities": [
+    2,
+    1,
+    44,
+    44
+   ]
+  },
+  {
+   "originalHeroId": 21202,
+   "show": [
+    1,
+    2
+   ],
+   "probabilities": [
+    10227,
+    3125
+   ]
+  },
+  {
+   "originalHeroId": 21512,
+   "show": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "probabilities": [
+    2,
+    1,
+    39,
+    39
+   ]
+  },
+  {
+   "originalHeroId": 22101,
+   "show": [
+    1
+   ],
+   "probabilities": [
+    15051
+   ]
+  },
+  {
+   "originalHeroId": 22304,
+   "show": [
+    1,
+    2,
+    3
+   ],
+   "probabilities": [
+    2280,
+    3883,
+    17028
+   ]
+  },
+  {
+   "originalHeroId": 22407,
+   "show": [
+    1,
+    2,
+    3
+   ],
+   "probabilities": [
+    75,
+    211,
+    708
+   ]
+  },
+  {
+   "originalHeroId": 22513,
+   "show": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "probabilities": [
+    12,
+    9,
+    213,
+    213
+   ]
+  },
+  {
+   "originalHeroId": 22514,
+   "show": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "probabilities": [
+    12,
+    9,
+    213,
+    213
+   ]
+  },
+  {
+   "originalHeroId": 22515,
+   "show": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "probabilities": [
+    2,
+    1,
+    39,
+    39
+   ]
+  },
+  {
+   "originalHeroId": 23405,
+   "show": [
+    1,
+    2,
+    3
+   ],
+   "probabilities": [
+    75,
+    211,
+    708
+   ]
+  },
+  {
+   "originalHeroId": 23508,
+   "show": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "probabilities": [
+    28,
+    20,
+    1189,
+    1189
+   ]
+  },
+  {
+   "originalHeroId": 23509,
+   "show": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "probabilities": [
+    2,
+    1,
+    39,
+    39
+   ]
+  },
+  {
+   "originalHeroId": 24406,
+   "show": [
+    1,
+    2,
+    3
+   ],
+   "probabilities": [
+    56,
+    158,
+    531
+   ]
+  },
+  {
+   "originalHeroId": 24510,
+   "show": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "probabilities": [
+    28,
+    20,
+    1189,
+    1189
+   ]
+  },
+  {
+   "originalHeroId": 24511,
+   "show": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "probabilities": [
+    2,
+    1,
+    39,
+    39
+   ]
+  },
+  {
+   "originalHeroId": 31101,
+   "show": [
+    1
+   ],
+   "probabilities": [
+    15051
+   ]
+  },
+  {
+   "originalHeroId": 31406,
+   "show": [
+    1,
+    2,
+    3
+   ],
+   "probabilities": [
+    75,
+    211,
+    708
+   ]
+  },
+  {
+   "originalHeroId": 31511,
+   "show": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "probabilities": [
+    12,
+    9,
+    284,
+    284
+   ]
+  },
+  {
+   "originalHeroId": 31512,
+   "show": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "probabilities": [
+    28,
+    20,
+    810,
+    810
+   ]
+  },
+  {
+   "originalHeroId": 31513,
+   "show": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "probabilities": [
+    28,
+    20,
+    810,
+    810
+   ]
+  },
+  {
+   "originalHeroId": 31514,
+   "show": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "probabilities": [
+    2,
+    1,
+    35,
+    35
+   ]
+  },
+  {
+   "originalHeroId": 32202,
+   "show": [
+    1,
+    2
+   ],
+   "probabilities": [
+    10227,
+    3125
+   ]
+  },
+  {
+   "originalHeroId": 32404,
+   "show": [
+    1,
+    2,
+    3
+   ],
+   "probabilities": [
+    75,
+    211,
+    708
+   ]
+  },
+  {
+   "originalHeroId": 32407,
+   "show": [
+    1,
+    2,
+    3
+   ],
+   "probabilities": [
+    56,
+    158,
+    531
+   ]
+  },
+  {
+   "originalHeroId": 32515,
+   "show": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "probabilities": [
+    2,
+    1,
+    35,
+    35
+   ]
+  },
+  {
+   "originalHeroId": 32516,
+   "show": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "probabilities": [
+    12,
+    9,
+    284,
+    284
+   ]
+  },
+  {
+   "originalHeroId": 33303,
+   "show": [
+    1,
+    2,
+    3
+   ],
+   "probabilities": [
+    2280,
+    3883,
+    17028
+   ]
+  },
+  {
+   "originalHeroId": 33405,
+   "show": [
+    1,
+    2,
+    3
+   ],
+   "probabilities": [
+    75,
+    211,
+    708
+   ]
+  },
+  {
+   "originalHeroId": 33508,
+   "show": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "probabilities": [
+    2,
+    1,
+    35,
+    35
+   ]
+  },
+  {
+   "originalHeroId": 34509,
+   "show": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "probabilities": [
+    2,
+    1,
+    35,
+    35
+   ]
+  },
+  {
+   "originalHeroId": 41301,
+   "show": [
+    1,
+    2,
+    3
+   ],
+   "probabilities": [
+    456,
+    777,
+    3405
+   ]
+  },
+  {
+   "originalHeroId": 41403,
+   "show": [
+    1,
+    2,
+    3
+   ],
+   "probabilities": [
+    55,
+    148,
+    502
+   ]
+  },
+  {
+   "originalHeroId": 42402,
+   "show": [
+    1,
+    2,
+    3
+   ],
+   "probabilities": [
+    55,
+    148,
+    502
+   ]
+  },
+  {
+   "originalHeroId": 42502,
+   "show": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "probabilities": [
+    1,
+    1,
+    11,
+    11
+   ]
+  },
+  {
+   "originalHeroId": 42509,
+   "show": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "probabilities": [
+    1,
+    1,
+    11,
+    11
+   ]
+  },
+  {
+   "originalHeroId": 43503,
+   "show": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "probabilities": [
+    1,
+    1,
+    11,
+    11
+   ]
+  },
+  {
+   "originalHeroId": 44403,
+   "show": [
+    1,
+    2,
+    3
+   ],
+   "probabilities": [
+    55,
+    148,
+    502
+   ]
+  },
+  {
+   "originalHeroId": 44507,
+   "show": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "probabilities": [
+    1,
+    1,
+    11,
+    11
+   ]
+  },
+  {
+   "originalHeroId": 44508,
+   "show": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "probabilities": [
+    1,
+    1,
+    11,
+    11
+   ]
+  },
+  {
+   "originalHeroId": 51301,
+   "show": [
+    1,
+    2,
+    3
+   ],
+   "probabilities": [
+    456,
+    777,
+    3405
+   ]
+  },
+  {
+   "originalHeroId": 51502,
+   "show": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "probabilities": [
+    1,
+    1,
+    15,
+    15
+   ]
+  },
+  {
+   "originalHeroId": 51507,
+   "show": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "probabilities": [
+    1,
+    1,
+    15,
+    15
+   ]
+  },
+  {
+   "originalHeroId": 51508,
+   "show": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "probabilities": [
+    1,
+    1,
+    15,
+    15
+   ]
+  },
+  {
+   "originalHeroId": 51509,
+   "show": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "probabilities": [
+    1,
+    1,
+    15,
+    15
+   ]
+  },
+  {
+   "originalHeroId": 52403,
+   "show": [
+    1,
+    2,
+    3
+   ],
+   "probabilities": [
+    55,
+    148,
+    502
+   ]
+  },
+  {
+   "originalHeroId": 52404,
+   "show": [
+    1,
+    2,
+    3
+   ],
+   "probabilities": [
+    55,
+    148,
+    502
+   ]
+  },
+  {
+   "originalHeroId": 52510,
+   "show": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "probabilities": [
+    17,
+    17,
+    700,
+    700
+   ]
+  },
+  {
+   "originalHeroId": 53505,
+   "show": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "probabilities": [
+    1,
+    1,
+    15,
+    15
+   ]
+  },
+  {
+   "originalHeroId": 54506,
+   "show": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "probabilities": [
+    1,
+    1,
+    15,
+    15
+   ]
+  }
+ ],
+ "poolCoverage": {
+  "1001": {
+   "rows": 1,
+   "heroCount": 1,
+   "unmappedHeroIds": [],
+   "totalWeight": 2280
+  },
+  "1002": {
+   "rows": 11,
+   "heroCount": 11,
+   "unmappedHeroIds": [],
+   "totalWeight": 980000
+  },
+  "1003": {
+   "rows": 5,
+   "heroCount": 5,
+   "unmappedHeroIds": [],
+   "totalWeight": 100000
+  },
+  "1050": {
+   "rows": 75,
+   "heroCount": 75,
+   "unmappedHeroIds": [],
+   "totalWeight": 1000034
+  },
+  "2001": {
+   "rows": 1,
+   "heroCount": 1,
+   "unmappedHeroIds": [],
+   "totalWeight": 10000
+  },
+  "2002": {
+   "rows": 29,
+   "heroCount": 29,
+   "unmappedHeroIds": [],
+   "totalWeight": 209054
+  },
+  "2004": {
+   "rows": 1,
+   "heroCount": 1,
+   "unmappedHeroIds": [],
+   "totalWeight": 10000
+  },
+  "2030": {
+   "rows": 5,
+   "heroCount": 5,
+   "unmappedHeroIds": [],
+   "totalWeight": 77000
+  },
+  "2040": {
+   "rows": 20,
+   "heroCount": 20,
+   "unmappedHeroIds": [],
+   "totalWeight": 130000
+  },
+  "2050": {
+   "rows": 1,
+   "heroCount": 1,
+   "unmappedHeroIds": [],
+   "totalWeight": 10000
+  },
+  "2051": {
+   "rows": 25,
+   "heroCount": 25,
+   "unmappedHeroIds": [],
+   "totalWeight": 87125
+  },
+  "2052": {
+   "rows": 19,
+   "heroCount": 19,
+   "unmappedHeroIds": [],
+   "totalWeight": 12880
+  },
+  "2053": {
+   "rows": 44,
+   "heroCount": 44,
+   "unmappedHeroIds": [],
+   "totalWeight": 100005
+  },
+  "3050": {
+   "rows": 72,
+   "heroCount": 72,
+   "unmappedHeroIds": [],
+   "totalWeight": 1000060
+  }
+ }
 }
