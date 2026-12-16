@@ -46,7 +46,7 @@ class OriginalHeroCatalogTest {
 
     @Test
     void originalHeroApiExposesOnlyTheCanonicalNinetySevenEntryRoster() {
-        var api = new OriginalHeroApiController(catalog);
+        var api = new OriginalHeroApiController(catalog, null);
 
         var roster = api.getRoster(null, null, null, null);
 
@@ -71,7 +71,7 @@ class OriginalHeroCatalogTest {
 
     @Test
     void originalHeroApiFiltersRosterWithoutChangingSourceIdentity() {
-        var api = new OriginalHeroApiController(catalog);
+        var api = new OriginalHeroApiController(catalog, null);
         var filtered = api.getRoster("Tohka", 4, 1, 17);
 
         assertEquals(1, filtered.heroCount());
@@ -81,7 +81,7 @@ class OriginalHeroCatalogTest {
 
     @Test
     void originalHeroApiReturnsTheExactSourceModelAndSkillIdentity() {
-        var api = new OriginalHeroApiController(catalog);
+        var api = new OriginalHeroApiController(catalog, null);
 
         var tohka = api.getHero(41514L);
 
