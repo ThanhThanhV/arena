@@ -265,11 +265,17 @@ export async function playBattle(report, opts) {
         // Fallback heroId vẫn phải hoạt động kể cả khi thiếu Spine model.
         unit.perf = (modelKey && fx[modelKey]) || fx[unit.heroId] || {};
         if (data) {
-            // Rig Hades mặc định có 3 slot kiếm độc lập; attachment của cả 3 đều khai báo scale 2.
-            // Spine dùng transform "noScale" ở các bone cha, nên phải scale trực tiếp bone gắn slot.
-            // Skin _1 lại khai báo scale 4 trên bone zc_jianqiao2, cần triệt đúng hệ số đó.
+            // Rig Hades mặc định có nhiều slot vũ khí: zc_wuqi/zc_wuqi2 và các slot jianqiao.
+            // Chúng gắn lần lượt vào 5 bone độc lập; attachment gốc đều có scale 2.
+            // Skin _1 dùng rig khác, bone zc_jianqiao2 có setup scale 4.
             const boneScaleCorrections = model === 'sanim_515071'
-                ? { zc_jianqiao2: 0.5, zc_jianqiao4: 0.5, zc_jianqiao5: 0.5 }
+                ? {
+                    zc_jianqiao: 0.5,
+                    zc_jianqiao2: 0.5,
+                    zc_jianqiao3: 0.5,
+                    zc_jianqiao4: 0.5,
+                    zc_jianqiao5: 0.5,
+                }
                 : model === 'sanim_515071_1'
                     ? { zc_jianqiao2: 0.25 }
                     : {};
