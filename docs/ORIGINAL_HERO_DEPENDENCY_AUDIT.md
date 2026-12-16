@@ -80,3 +80,10 @@ The branch contains the original APK Lua tables under `src/main/java/com/academy
 - Boss Guild (52512) has no matching normal-attack row (120011) or skill rows (120021 and 120031) in the three checked skill tables. All three gaps remain explicit; no substitute records are generated.
 - `HeroGroup` is a grouping field and can differ from the table key (e.g. row 12408 has HeroGroup 14406). Use the row key as the original hero ID and preserve HeroGroup separately.
 - A source-data API and immutable catalog now expose the extracted source data. The next gameplay step is to decode source attribute IDs and Lua skill-script operators into an explicit engine adapter, with tests against source table records. Do not treat the prose descriptions alone as a complete skill implementation.
+
+### Original APK hero progression data
+- Added `static/classic/data/original-hero-progression.json` as a separate compact source file. It contains per-hero `TAB_StarModel`, `TAB_BreakThrough` and `TAB_ElevateStar` rows for all 97 original IDs, plus `TAB_Attribute`, `TAB_HeroMaxLv` and `TAB_HeroExp` shared tables.
+- Verified progression references for every hero: all 97 have non-empty star-model, breakthrough and star-progression rows. Grouped hero 12408 correctly follows `StarID=14406` and `BreakID=14406`, while its own original hero ID remains 12408.
+- Tohka (41514), star 5 source model has raw attribute pairs `18=12923`, `19=2644`, `20=767`, `21=731`; attribute table identifies these as HP, attack, defense and speed respectively.
+- Added `OriginalHeroProgressionCatalog` and endpoints `GET /api/original-hero-progression/heroes/{id}` and `GET /api/original-hero-progression/tables`. The shared-tables endpoint intentionally excludes the duplicated 97 per-hero records.
+- These are source tables, not a finished stat formula. Level, breakthrough and star multipliers still need to be applied according to the original calculation path before replacing the current combat builder.
