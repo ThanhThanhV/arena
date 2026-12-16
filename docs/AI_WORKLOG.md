@@ -46,3 +46,12 @@ Branch: `v2-classic`
 ### Next implementation slice
 - Start the canonical identity cutover design from `HeroInstance`, repository query methods, `HeroDto`, and battle snapshot DTO; first enumerate every dependent row and every constructor/consumer so the change compiles as one controlled slice.
 - Do not touch summon pools or combat mechanics until original APK starter/summon/combat source rules have been recovered and recorded.
+
+### First backend integration slice — canonical roster API
+- Added `GET /api/original-heroes`, returning a versioned roster envelope with schemaVersion, heroCount and the exact 97 source catalog entries.
+- Added `GET /api/original-heroes/{originalHeroId}`; unknown IDs return HTTP 404 rather than leaking an internal exception.
+- The API reads directly from `OriginalHeroCatalog`; it does not convert entries into legacy `HeroTemplate` objects or expose prototype stats/skills.
+- Added tests for the 97-entry API contract, Tohka's original ID/model/skill records, and exclusion of the old Kael prototype name.
+- Commits: `09d6a5d` (API), `8ed17ac` (tests).
+- CI run `49704973357` was triggered on `v2-classic`; result pending at the time of this update.
+- This is a read-only integration foundation, not the completed owned-hero gameplay migration. Existing `HeroInstance.templateCode` consumers remain and are the next high-risk cutover slice. No starter, summon, progression or combat rules have been fabricated.
