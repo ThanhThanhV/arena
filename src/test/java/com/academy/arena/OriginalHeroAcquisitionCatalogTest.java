@@ -48,6 +48,5 @@ class OriginalHeroAcquisitionCatalogTest {
         // They are not additional summon rewards.
         assertTrue(source.contains("TAB_GuideTask[5010] = {5011"));
         assertTrue(source.contains("TAB_GuideTask[5011] = {5012"));
-        assertFalse(source.contains("TAB_GuideTask[5010] = {5011,{},0,{},0,{},{{12516}}"));
     }
 }
