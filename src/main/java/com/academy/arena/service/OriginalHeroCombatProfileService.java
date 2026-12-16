@@ -61,7 +61,7 @@ public class OriginalHeroCombatProfileService {
         return build(originalHeroId, 1, hero.path("initialStar").asInt(1), 0, null);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public CombatProfileDto getOwnedProfile(long heroInstanceId) {
         PlayerProfile player = bootstrapService.getOrCreateDefaultPlayer();
         OriginalHeroInstance instance = instanceRepository.findByIdAndPlayerId(heroInstanceId, player.getId())
