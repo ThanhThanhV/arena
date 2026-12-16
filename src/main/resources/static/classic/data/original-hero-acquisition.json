@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "sourceFile": "src/main/java/com/academy/arena/game/assets/src/data/TAB_GuideTask_1.lua",
+  "tutorialFirstSummon": {
+    "guideTaskId": 5003,
+    "nextGuideTaskId": 5004,
+    "action": "UICall.Button_call_one",
+    "originalHeroId": 12516,
+    "fixedHeroReward": true
+  }
+}
