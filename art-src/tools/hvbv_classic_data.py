@@ -310,7 +310,7 @@ for table_key, values in sorted(drop_rows.items()):
     drop_id = int(row['DropID'])
     if drop_id not in referenced_drop_ids:
         continue
-    drop_pools.setdefault(str(drop_id), []).append({
+    entry = {
         'tableKey': int(table_key),
         'groupId': row.get('DropGroupID'),
         'type': row.get('DropType'),
@@ -318,7 +318,13 @@ for table_key, values in sorted(drop_rows.items()):
         'min': row.get('MinDropNum'),
         'max': row.get('MaxDropNum'),
         'weight': row.get('Weight')
-    })
+    }
+    if row.get('DropType') == 1 and int(row.get('DropItemID') or 0) in hero_rows:
+        hero_values = hero_rows[int(row['DropItemID'])]
+        hero_columns = {name: i for i, name in enumerate(hero_header or [])}
+        entry['heroName'] = field(hero_values, hero_columns, 's_Name')
+        entry['initialStar'] = field(hero_values, hero_columns, 'InitialStar')
+    drop_pools.setdefault(str(drop_id), []).append(entry)
 
 pool_coverage = {}
 for drop_id, rows in drop_pools.items():
