@@ -238,10 +238,11 @@ function renderOriginalCulture(ui, hero, progression, owned, loading = false, pr
             : loading ? 'Đang tải tiến trình gốc…'
                 : progressionError ? 'Chưa có dữ liệu tiến trình APK'
                     : 'Chưa có dữ liệu tiến trình');
-    ui.text('Text_life', 'HP'); ui.text('Text_lifenumber', '—');
-    ui.text('Text_cul_attack', 'Công'); ui.text('Text_cul_attacknumber', '—');
-    ui.text('Text_defense', 'Thủ'); ui.text('Text_defensenumber', '—');
-    ui.text('Text_speed', 'Tốc'); ui.text('Text_speednumber', '—');
+    const attributes = progression?.attributes || {};
+    ui.text('Text_life', 'HP'); ui.text('Text_lifenumber', attributes['HP'] == null ? '—' : fmt(attributes['HP']));
+    ui.text('Text_cul_attack', 'Công'); ui.text('Text_cul_attacknumber', attributes['Công'] == null ? '—' : fmt(attributes['Công']));
+    ui.text('Text_defense', 'Thủ'); ui.text('Text_defensenumber', attributes['Thủ'] == null ? '—' : fmt(attributes['Thủ']));
+    ui.text('Text_speed', 'Tốc'); ui.text('Text_speednumber', attributes['Tốc Độ'] == null ? '—' : fmt(attributes['Tốc Độ']));
     ui.text('Text_advanced_des', currentBreakthrough != null ? `Bậc: ${currentBreakthrough}` : 'Bậc: —');
 
     const skills = [...(hero.skills || []), ...(hero.extraSkills || [])].slice(0, 4);
