@@ -305,7 +305,7 @@ public class CombatTeamBuilderService {
                     spd, 0.0, normalName, unavailable, unavailable,
                     "", "", 0.0, 0.0, 0.0, 0, 0.0,
                     null, "", "", 0.0,
-                    "original-" + profileData.originalHeroId(), "#f97316", "#facc15");
+                    "sanim_" + heroJson.path("modelId").asText(), "#f97316", "#facc15");
 
             int gridCell = profile.getFormationPattern().getGridCellForSlot(slot.getSlotIndex());
             units.add(new CombatUnit("P_" + gridCell, true, gridCell, originalCombatShell,
