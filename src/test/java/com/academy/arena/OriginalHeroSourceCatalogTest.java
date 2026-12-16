@@ -18,6 +18,7 @@ class OriginalHeroSourceCatalogTest {
         assertEquals(97, catalog.size());
         assertTrue(catalog.contains(41514L));
         assertFalse(catalog.contains(999999L));
+        assertEquals(14406, catalog.getHero(12408L).path("source").path("HeroGroup").asInt());
     }
 
     @Test
@@ -35,7 +36,7 @@ class OriginalHeroSourceCatalogTest {
         var ultimate = tohka.path("skills").get(2);
         assertEquals(415143, ultimate.path("groupId").asInt());
         assertEquals(8, ultimate.path("levels").size());
-        assertEquals(263, ultimate.path("levels").get(7).path("values").get(15).asInt());
+        assertTrue(ultimate.path("levels").get(7).path("values").get(14).asText().contains("263%"));
         assertEquals("Halvanhelev", ultimate.path("levels").get(0).path("values").get(18).asText());
     }
 
