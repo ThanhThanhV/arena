@@ -19,6 +19,37 @@ import static org.mockito.Mockito.*;
 class OriginalHeroCollectionServiceTest {
 
     @Test
+    void grantsTheFixedTutorialHeroWhenTheOriginalRosterIsEmpty() throws Exception {
+        var mapper = new ObjectMapper();
+        var catalog = new OriginalHeroCatalog(mapper, new DefaultResourceLoader());
+        var bootstrap = mock(PlayerBootstrapService.class);
+        var repository = mock(OriginalHeroInstanceRepository.class);
+        var acquisition = mock(OriginalHeroAcquisitionService.class);
+        var player = new PlayerProfile();
+        player.setId(77L);
+        when(bootstrap.getOrCreateDefaultPlayer()).thenReturn(player);
+
+        var starter = new OriginalHeroInstance();
+        starter.setId(902L);
+        starter.setPlayerId(77L);
+        starter.setOriginalHeroId(41514L);
+        starter.setLevel(1);
+        starter.setBreakthrough(0);
+        starter.setStars(5);
+        starter.setShards(0);
+        when(repository.findByPlayerIdOrderByIdAsc(77L)).thenReturn(List.of(), List.of(starter));
+
+        var service = new OriginalHeroCollectionService(catalog, bootstrap, repository, acquisition);
+        var collection = service.getCollection();
+
+        verify(acquisition).grantTutorialFirstSummon();
+        assertEquals(1, collection.ownedHeroes());
+        assertTrue(collection.heroes().stream()
+                .filter(hero -> hero.originalHeroId() == 41514L)
+                .findFirst().orElseThrow().owned());
+    }
+
+    @Test
     void exposesOnlyCanonicalOwnedInstancesAcrossAllNinetySevenHeroes() throws Exception {
         var mapper = new ObjectMapper();
         var catalog = new OriginalHeroCatalog(mapper, new DefaultResourceLoader());
