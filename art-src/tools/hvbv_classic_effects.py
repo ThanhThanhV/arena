@@ -126,11 +126,8 @@ if os.path.exists(HERO_SRC):
         source_by_id[int(h['id'])] = h
 
 pack_heroes = os.path.join(PACK, 'classic', 'heroes.json')
-if os.path.exists(pack_heroes):
-    heroes_path = pack_heroes
-else:
-    # Run-local may not have built the optional pack catalog yet; use the committed canonical catalog.
-    heroes_path = HERO_CATALOG
+# Prefer the committed 97-entry canonical catalog; the ignored local pack can be stale.
+heroes_path = HERO_CATALOG if os.path.exists(HERO_CATALOG) else pack_heroes
 if not os.path.exists(heroes_path):
     raise SystemExit(f'Missing hero catalog: {heroes_path}; build the Classic catalog first.')
 heroes = json.load(open(heroes_path, encoding='utf-8'))['heroes']
