@@ -69,6 +69,7 @@ Cập nhật: 2026-12-16. Kế hoạch tổng ở `docs/CLASSIC_REMAKE_PLAN.md`.
 ### Anh Hùng (UIMyHeroBag → UIMyHero)
 
 - Danh sách tướng gốc dùng `Panel_heroitem` từ CSB `UIMyHeroBag`; catalog vẫn giữ đủ 97 entry nguồn nhưng roster có thể chọn chỉ hiển thị 95 tướng `playable=true` (ẩn placeholder 12408 và NPC Boss Guild 52512), bộ đếm sở hữu và điều hướng trái/phải cũng chỉ tính 95 tướng có thể chơi. Có đầu tướng `HeroHead`, sao, hệ và lọc theo hệ.
+- Đã nối tăng cấp tướng gốc: `POST /api/original-hero-progression/instances/{instanceId}/level-up?times=1` dùng `original_hero_instances` và chi phí từng cấp lấy trực tiếp từ `TAB_HeroExp` (EXP Tướng + Vàng item 8001); client chỉ hiện nút tăng cấp khi có bản thể và còn cấp trong bậc. Không gọi `HeroService` của 19 prototype.
 - Màn tướng gốc: ảnh `HeroDraw`, tên, sao, chuyển tướng ◀ ▶.
   - **Dưỡng**: lực chiến, cấp/tối đa, bậc, HP/Công/Thủ/Tốc, 4 kỹ năng (icon gốc), **Lên cấp / Đột phá** (EXP + vàng / đá + vàng).
   - **Trang bị**: 4 ô (kiếm, mũ, áo, giày) + 2 ô **Ấn Ký**; chạm ô → **UIMyHeroEquip** (đang mặc + danh sách, điểm, thuộc tính, Mặc/Tháo); **Mặc nhanh**.
