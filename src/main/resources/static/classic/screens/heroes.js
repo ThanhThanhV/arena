@@ -203,10 +203,14 @@ export async function openHeroBag() {
         ui.show('Button_form');
         // Căn lại dải 7 hệ + Bày trận trong nền 690px: icon chọn hệ có halo 70px,
         // nút Bày trận gốc rộng 136px sát mép phải nên dễ chạm/hiển thị tràn ở viewport hẹp.
-        const typeCenters = [90, 160, 230, 300, 370, 440, 510];
-        Object.keys(RACE_BTN).forEach((name, index) => {
+        const typeCenters = {
+            Button_type_6: 90, Button_type_1: 160, Button_type_2: 230,
+            Button_type_3: 300, Button_type_4: 370, Button_type_5: 440,
+            Button_type_7: 510,
+        };
+        Object.entries(typeCenters).forEach(([name, center]) => {
             const button = ui.el(name);
-            if (button) button.style.left = `${typeCenters[index] - 30}px`;
+            if (button) button.style.left = `${center - 30}px`;
         });
         const formButton = ui.el('Button_form');
         if (formButton) {
