@@ -6,6 +6,7 @@ import { GameApi } from '../core/api.js';
 import { fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
 import { openComicConfirmModal } from '../core/confirm.js';
 import { playBattle } from './battle.js';
+import { openLine } from './line.js';
 import { openRankDetail } from './rank.js';
 import { openStageClearBox } from './stage-clear-box.js';
 
@@ -176,6 +177,12 @@ async function startBattle() {
             },
         });
     } catch (e) {
+        if ((e.message || '').includes('Chưa bày trận')) {
+            busy = false;
+            showToast('Hãy xếp tướng gốc vào đội hình trước khi khiêu chiến.', true);
+            await openLine({ onBattle: () => startBattle() });
+            return;
+        }
         showToast(e.message || 'Không thể khiêu chiến Tháp Vô Tận', true);
     } finally {
         busy = false;

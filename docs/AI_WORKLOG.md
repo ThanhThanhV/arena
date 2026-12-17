@@ -6,7 +6,7 @@ Branch: `v2-classic`
   - `OriginalHeroFormationService.getFormation()`: khi đội hình canonical trống và đã sở hữu tướng gốc, ưu tiên instance 12516; nếu không có thì chọn instance tướng gốc đầu tiên. Tạo đủ 5 slot canonical, đặt tướng mặc định vào slot giữa (slotIndex 2), xóa toàn bộ `heroInstanceId` prototype và dùng trận pháp APK #1.
   - `CombatTeamBuilderService.buildActiveFormationTeam()`: khi bridge canonical hoạt động, không còn fallback sang đội hình prototype. Nếu có tướng gốc nhưng đội hình chưa lưu thì build đội hình canonical mặc định trong lần chiến đấu; nếu không sở hữu tướng gốc thì ném `IllegalArgumentException("Chưa bày trận")` (HTTP 400 qua `ApiExceptionHandler`).
   - `line.js`: tải collection trước formation để bảo đảm phần thưởng hướng dẫn 12516 được cấp trước khi đọc đội hình; có fallback hiển thị về slot giữa nếu response đội hình cũ còn trống.
-  - `hook.js`: khi API khiêu chiến trả lỗi `Chưa bày trận`, hiện toast và mở `UILine`; người chơi xác nhận đội hình thì tự tiếp tục khiêu chiến.
+  - `hook.js` và `tower.js`: khi API khiêu chiến trả lỗi `Chưa bày trận`, hiện toast và mở `UILine`; người chơi xác nhận đội hình thì tự tiếp tục khiêu chiến. Phó bản ngày vốn đã mở `UILine` trước khi gửi challenge.
 - **Test đã bổ sung/cập nhật:**
   - `OriginalHeroFormationServiceTest`: kiểm tra tự xếp 12516 vào slot giữa, xóa tham chiếu prototype và chọn tướng gốc đầu tiên khi không sở hữu 12516.
   - `OriginalHeroCombatTeamBuilderTest`: đổi case chiến đấu sang đội hình canonical rỗng để kiểm tra tự chọn 12516; thêm case không sở hữu tướng gốc phải từ chối và không đọc prototype catalog.
