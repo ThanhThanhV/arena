@@ -572,4 +572,4 @@ Branch: `v2-classic`
 - **Endpoint kiểm chứng:** `POST /api/original-heroes/loadout/equipment/craft` yêu cầu query param `configId`; thiếu param sẽ phát sinh lỗi binding trước khi vào controller/service.
 - **Thay đổi dự kiến:** thêm handler riêng trả HTTP 400 và thông báo tên tham số thiếu; không đổi xử lý lỗi hệ thống thật.
 - **Test:** thêm MockMvc integration test gọi endpoint trên mà không truyền `configId`, xác nhận HTTP 400 và JSON `message` báo thiếu `configId`.
-- **Trạng thái:** đang triển khai; chờ CI xác nhận.
+- **Trạng thái:** hoàn thành; integration test xác nhận HTTP 400 và CI run `49997810428` PASS.
