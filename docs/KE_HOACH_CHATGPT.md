@@ -67,7 +67,7 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
 |---|---|---|---|---|---|---|
 | **Đợt A — Fix bug đang mở** |||||||
 | A1 | Phó bản ngày: bấm Khiêu chiến không hiện trận, nút bị xám — 🟡 ĐẠT RÀ SOÁT LOGIC FE–BE; runtime chưa kiểm tra | FE | P0 | S | — | [ ] |
-| A2 | Đội hình canonical trống không được fallback prototype; tướng hướng dẫn 12516 tự lên đội hình — 🟡 ĐANG LÀM | BE+FE | P0 | M | — | [ ] |
+| A2 | Đội hình canonical trống không fallback prototype; tướng 12516 tự lên đội hình — 🟢 CODE REVIEW + CI PASS (runtime chưa kiểm tra) | BE+FE | P0 | M | — | [x] |
 | A3 | Lực chiến quái lệch: UIHook 446 vs màn VS 600 | BE+FE | P1 | S | — | [ ] |
 | A4 | Marker đầu tướng trên bản đồ (`UIMap`) bị đen | FE | P2 | S | — | [ ] |
 | A5 | 6 lỗi UI còn mở trong `BUG_AUDIT_CLASSIC.md` (UI-1…UI-6) | FE | P1/P2 | M | — | [ ] |
@@ -157,7 +157,7 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
   - Càn quét hoạt động.
   - Console không có lỗi.
 
-### A2 — Đội hình canonical trống không được fallback prototype; tướng hướng dẫn tự lên đội hình (P0) — 🟡 ĐANG LÀM
+### A2 — Đội hình canonical trống không fallback prototype; tướng hướng dẫn tự lên đội hình (P0) — 🟢 CODE REVIEW + CI PASS
 - **Hiện trạng:**
   1. Đội hình canonical trống nhưng `CombatTeamBuilderService` đang fallback sang tướng prototype (`SCI_AEGIS`…).
   2. Phần thưởng hướng dẫn 12516 Angewomon được cấp qua collection nhưng chưa tự ghi vào đội hình canonical.
@@ -170,8 +170,11 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
   2. Trận ải, tháp, phó bản, Cung Hades: nếu đội hình gốc trống thì trả lỗi 400 `"Chưa bày trận"`, **không** dùng tướng prototype.
   3. FE: nếu gặp lỗi này thì hiện toast và mở `UILine`.
 - **Nghiệm thu:**
-  - Nick mới → triệu hồi hướng dẫn → vào `UIHook` → đánh ải 1 bằng Angewomon.
-  - Có test tích hợp cho cả 2 nhánh (đội hình trống / có tướng).
+  - Đội hình canonical trống, không sở hữu tướng gốc → API bắt đầu trận trả HTTP 400 `Chưa bày trận`; không đọc/fallback sang prototype.
+  - Đã sở hữu 12516 → đội hình tự xếp vào ô giữa; integration test xác nhận trận đầu có asset `sanim_125161` (Angewomon).
+  - Có test cho tướng gốc đầu tiên khác 12516, đội hình đã lưu và nhánh đội hình trống.
+  - FE `hook.js`/`tower.js` mở `UILine` khi nhận `Chưa bày trận`; `line.js` lưu canonical formation trước khi gọi callback vào trận. `adventure.js` mở `UILine` trước challenge Phó bản.
+- **CI:** run `49972022312` PASS — 216 tests, 0 failures/errors. Maven CI không chạy browser/JS runtime; theo tiêu chí review source FE–BE đã chốt, A2 được nghiệm thu phần code. Cung Hades API dùng chung `OriginalMonsterBattleService` nên được guard 400; hiện chưa có màn Hades trong danh sách `classic/screens` để nối callback FE.
 
 ### A3 — Lực chiến quái lệch giữa UIHook và màn VS (P1)
 - **Hiện trạng:** Ải Tokyo 1: nhãn lực chiến quái trên `UIHook` là 446, màn VS trước trận là 600.

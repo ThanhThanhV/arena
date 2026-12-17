@@ -13,6 +13,19 @@ Branch: `v2-classic`
   - `OriginalHeroCombatTeamBuilderTest`: đổi case chiến đấu sang đội hình canonical rỗng để kiểm tra tự chọn 12516; thêm case không sở hữu tướng gốc phải từ chối và không đọc prototype catalog.
 - **Kiểm tra:** chưa chạy Maven/Node từ phiên GitHub; cần CI sau commit xác nhận. Chưa đánh dấu hoàn thành A2.
 
+### A2 — Kết quả nghiệm thu code + CI (2026-12-17)
+
+- **Code backend:**
+  - `OriginalHeroCollectionService.getCollection()` cấp duy nhất phần thưởng hướng dẫn gốc 12516 khi tài khoản chưa sở hữu tướng APK nào; không chuyển 4 tướng prototype thành tướng gốc.
+  - `OriginalHeroFormationService.getFormation()` nếu đội hình canonical trống và đã sở hữu tướng gốc thì ưu tiên instance 12516; nếu không có 12516 thì chọn instance tướng gốc đầu tiên. Tạo 5 slot canonical, đặt tướng vào slot giữa, chuyển sang trận pháp APK #1 và xóa prototype refs trên các slot đã chuyển.
+  - `CombatTeamBuilderService.buildActiveFormationTeam()` chỉ build canonical original hero; nếu chưa có tướng gốc thì trả team rỗng, không fallback `HeroInstance` prototype.
+  - `OriginalMonsterBattleService.fight()` từ chối team rỗng bằng `IllegalArgumentException("Chưa bày trận")`; API trả HTTP 400.
+- **Code frontend:** `line.js` tải collection trước formation, lưu đội hình canonical rồi mới gọi `onBattle`; `hook.js` và `tower.js` bắt lỗi 400 để mở `UILine`; Phó bản ngày mở `UILine` trước khi gửi challenge.
+- **Test:** unit test formation mặc định 12516 và chọn hero gốc đầu tiên; combat builder test không fallback prototype và build Angewomon từ đội hình trống; campaign API test nhánh đội hình trống trả 400 và nhánh có tutorial hero xác nhận asset người chơi `sanim_125161`. Các integration fixtures đã chuyển từ prototype-only sang tutorial collection + canonical formation.
+- **CI:** GitHub Actions run `49972022312`, commit `f6d09031058078516d76720cf08ea6606cf9594b`, **PASS** — 216 tests, 0 failures, 0 errors. Lỗi test fixture phát sinh ở các lần CI trước đã được xử lý; riêng shop extras fixture được bổ sung đủ 100.000 EXP Anh Hùng để đáp ứng giá món test mua.
+- **Giới hạn:** CI chạy Maven, không chạy JavaScript syntax/browser. Đã rà luồng FE–BE từ source; chưa test trình duyệt thực tế. Cung Hades API dùng chung battle service nên được bảo vệ bởi guard 400; repository hiện chưa có màn Hades trong `classic/screens` để nối luồng mở `UILine`.
+- **Trạng thái:** A2 hoàn thành phần code và CI; không tuyên bố runtime đã test.
+
 ## 2026-12-17 — A1 Phó bản ngày: đã xử lý code, review logic FE–BE đạt; runtime chưa kiểm tra
 
 Branch: `v2-classic`
