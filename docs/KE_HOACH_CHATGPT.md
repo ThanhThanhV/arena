@@ -80,7 +80,8 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
 | A12 | Thức Tỉnh — phần còn sót: ô "+" nguồn nhận tướng (`UIGetAway`), khóa tướng ở các luồng tiêu hao khác — 🟡 PR #4 đã merge vào v2-classic (merge `3dbc803`); catalog 97 tướng, popup + route 6/7/148, guard khóa + contract/test đã có; source 165/UIExpedList còn thiếu, chưa nghiệm thu toàn bộ | BE+FE | P2 | S | — | [ ] |
 | A13 | `Button_soul` đang bị dùng làm "Giải tán" — gốc là **Đúc Hồn**; chuyển Giải tán/Điều trả về đúng chỗ gốc — 🟡 ĐANG LÀM: PR #5 đã squash-merge vào v2-classic (merge a05b03c), CI run 750 PASS; BE Phụ Linh persistence/API/combat và FE popup/layout vẫn chưa triển khai | FE | P1 | S | — | [ ] |
 | PERF-1 | Thử cache `/api/original-heroes/collection` theo player + revision `@Version`; đo trước/sau và rà soát stale data — 🟡 ĐANG LÀM: đã thêm Caffeine cache 10s + revision fingerprint; chờ Maven/CI xác minh | BE | P1 | M | — | [ ] |
-| UI-7 | Túi Anh Hùng/Thư Viện: icon Kim Cương bị cộng dồn khi đổi tab — 🔴 CHƯA XÁC ĐỊNH NGUYÊN NHÂN: bỏ sửa helper chung; cập nhật trực tiếp Text_diamond_num bằng textContent; CI commit trước FAIL Maven, cần kiểm tra lại và xác minh runtime | FE | P2 | S | — | [ ] |
+| UI-7 | Túi Anh Hùng/Thư Viện: icon Kim Cương bị cộng dồn khi đổi tab — 🟡 TẠM ỔN THEO XÁC NHẬN NGƯỜI DÙNG; giữ cách cập nhật `Text_diamond_num` bằng `textContent`, còn kiểm tra hồi quy | FE | P2 | S | — | [ ] |
+| UI-8 | Bày trận: menu khác nhau giữa Anh Hùng/Thư Viện và vùng Hệ + Bày trận tràn khung — 🟡 ĐÃ SỬA SOURCE: dùng chung `openLine()`; khóa `Panel_line`/`ListView_hero` trong khung 720px; chờ CI + runtime | FE | P1 | S | — | [ ] |
 | **Đợt B — FE còn thiếu cho BE đã có / màn còn HTML tự dựng** |||||||
 | B1 | Cung Hades (Purgatory) — dựng FE từ `UITowerPurgatory` | FE | P1 | M | — | [ ] |
 | B2 | Đồ Giám (Codex) đang là HTML tự dựng → CSB gốc `UIHandbook` | FE | P2 | M | — | [ ] |
@@ -596,9 +597,14 @@ Chủ dự án duyệt bảng này rồi mới code.
 - Tiêu chí nghiệm thu: test cache hit, test revision thay đổi làm miss, Maven/CI xanh, đo p50/p95 trước-sau trên cùng môi trường. Không tuyên bố đạt vài ms nếu chưa benchmark runtime.
 
 
-### UI-7 — Không cộng dồn icon Kim Cương khi đổi tab Túi Anh Hùng/Thư Viện · 🔴 CHƯA XÁC ĐỊNH NGUYÊN NHÂN
+### UI-7 — Không cộng dồn icon Kim Cương khi đổi tab Túi Anh Hùng/Thư Viện · 🟡 TẠM ỔN THEO XÁC NHẬN NGƯỜI DÙNG
 
 - Layout nguồn `UIMyHeroBag.json` xác nhận `Text_diamond_num` là Text node độc lập, không có icon con; các `Image_diamond` còn lại thuộc `Panel_sacristy` / `Panel_help` và đã được ẩn.
-- Bản sửa helper `wrapUi.text()` không đủ căn cứ và CI commit `0ef221f` FAIL tại Maven tests; đã bỏ thay đổi helper đó.
-- Chuyển riêng summary Túi/Thư Viện sang gán `textContent` trực tiếp để luôn thay thế toàn bộ nội dung cũ, không nối thêm node.
-- Vẫn cần xác định đúng node hình ảnh đang nhân bản và kiểm tra runtime chuyển tab; chưa đánh dấu hoàn thành.
+- Bỏ thay đổi helper `wrapUi.text()` không đủ căn cứ; chỉ cập nhật riêng `Text_diamond_num` bằng `textContent` ở hai trạng thái.
+- Người dùng xác nhận bản sửa hiện tại đã tạm khắc phục hiện tượng cộng dồn. Giữ nguyên patch, chưa đánh dấu nghiệm thu hoàn toàn; cần kiểm tra hồi quy sau các thay đổi UI liên quan.
+
+### UI-8 — Bày trận: thống nhất menu và chống tràn UI · 🟡 ĐÃ SỬA SOURCE, CHỜ CI/RUNTIME
+
+- Nguyên nhân menu khác nhau: `heroes.js` gắn `Button_form` theo tab; tab Anh Hùng gọi `openLine()`, tab Thư Viện lại gọi `openOriginalCodex()`. Đã bỏ nhánh theo tab để cả hai đều mở cùng `openLine()`.
+- Layout `UILine.json` có `Panel_line` 720px nhưng `ListView_hero` gốc rộng 780px. Đã giới hạn `Panel_line` đúng 720px, ẩn tràn và đặt `ListView_hero` trong vùng an toàn 640px (từ x=48), bật cuộn dọc và chặn cuộn ngang.
+- Chưa có browser runtime trong lượt này; cần CI JS syntax và kiểm tra trực quan cả hai tab, các nút lọc hệ, nút chọn trận pháp, danh sách tướng và thao tác lưu đội hình.
