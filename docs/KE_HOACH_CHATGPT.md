@@ -66,7 +66,7 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
 | ID | Hạng mục | Loại | Ưu tiên | Cỡ | Phụ thuộc | Xong |
 |---|---|---|---|---|---|---|
 | **Đợt A — Fix bug đang mở** |||||||
-| A1 | Phó bản ngày: bấm Khiêu chiến không hiện trận, nút bị xám — 🟡 ĐANG LÀM (CI PASS; runtime/browser chưa kiểm tra) | FE | P0 | S | — | [ ] |
+| A1 | Phó bản ngày: bấm Khiêu chiến không hiện trận, nút bị xám — ⏸️ CHỜ KIỂM TRA RUNTIME (CI PASS; rà soát source xác nhận contract và điều kiện enable, chưa có browser/live response) | FE | P0 | S | — | [ ] |
 | A2 | Đội hình gốc trống thì lấy tướng prototype; tướng hướng dẫn 12516 không tự lên đội hình | BE+FE | P0 | M | — | [ ] |
 | A3 | Lực chiến quái lệch: UIHook 446 vs màn VS 600 | BE+FE | P1 | S | — | [ ] |
 | A4 | Marker đầu tướng trên bản đồ (`UIMap`) bị đen | FE | P2 | S | — | [ ] |
@@ -141,8 +141,8 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
 
 ## Phần 2 — Chi tiết từng task
 
-### A1 — Phó bản ngày: không hiện trận sau khi Khiêu chiến (P0) — 🟡 ĐANG LÀM
-> Trạng thái cập nhật 2026-12-17: CI Maven PASS (run `49960730191`); chưa xác minh JavaScript/browser runtime, đóng trận và thử lại, cũng chưa xác minh nguyên nhân nút xám theo số lượt thực tế. Không chuyển sang A2 cho đến khi hoàn tất các kiểm tra này.
+### A1 — Phó bản ngày: không hiện trận sau khi Khiêu chiến (P0) — ⏸️ CHỜ KIỂM TRA RUNTIME
+> Trạng thái cập nhật 2026-12-17: CI Maven PASS (run `49960730191`). Rà soát source xác nhận API trả `InstanceTypeDto` với `freeLeft`, `buyLeft`, `maxDifficulty`, `levels`; độ khó đầu tiên được mở khi `maxDifficulty=0`. FE chỉ khóa nút khi `busy` hoặc `freeLeft + buyLeft <= 0`, nên với tài khoản mới còn lượt, điều kiện dữ liệu phải cho phép bấm. Chưa có browser/runtime và response GET thực tế để xác định vì sao nút đang xám trên tài khoản của chủ dự án. Chưa nghiệm thu mở trận/đóng trận/đánh lại; không chuyển sang A2.
 - **Hiện trạng:** Ở `UIAdventureDaily`, bấm Khiêu chiến thì `POST /api/original/instances/{type}/challenge/{difficulty}` trả 200, nhưng không chuyển sang màn đánh. Nút Khiêu chiến bị xám luôn.
 - **File:** `static/classic/screens/adventure.js` (hàm `fightDungeon`/xử lý challenge), `static/classic/screens/battle.js`.
   - Tham khảo cách `tower.js` và `hook.js` gọi màn đánh với kết quả trận (`report`) từ `OriginalMonsterBattleService`.
