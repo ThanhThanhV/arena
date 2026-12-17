@@ -1,3 +1,9 @@
+## 2026-12-17 — A13: khôi phục đúng contract CollectionDto cho Nghiên Cứu · Agent: ChatGPT
+
+- Phát hiện commit A13 cũng làm lệch mapping FE: `research.js` đọc `col.ownedInstances` và `heroes[].id`, trong khi `OriginalHeroCollectionService.CollectionDto` trả `heroes[] { originalHeroId, source, owned, instances[] }`.
+- Đã khôi phục flatten từ `heroes[].instances[]`, lấy metadata qua `entry.source`, giữ `locked` từ `OwnedInstanceDto` và giữ bộ lọc khóa ở cả ba thao tác Điều Trả.
+- Không thay đổi contract BE hiện hữu; mapping FE bám đúng DTO thực tế.
+
 ## 2026-12-17 — A13 regression fix: giữ bảo vệ tướng khóa khi Điều Trả · Agent: ChatGPT
 
 - Rà commit `85e7d88` phát hiện A13 đã vô tình bỏ guard `locked` ở Điều Trả đơn, preview batch và batch; FE Nghiên Cứu cũng cho phép chọn tướng khóa. Điều này trái với `UIResearch.lua` gốc: `fastput` chỉ chọn `lock == 0`, `addBackID` từ chối `lock == 1`.
