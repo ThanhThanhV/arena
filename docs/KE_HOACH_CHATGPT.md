@@ -77,7 +77,7 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
 | A9 | Quét chữ Trung trên toàn bộ Classic FE — 🟢 ĐÃ QUÉT 39 JS/HTML + index.html; không còn chuỗi Trung hiển thị, các match còn lại chỉ là regex dọn text gốc/comment | FE | P2 | S | — | [x] |
 | A10 | Quét UI nốt các màn chưa kiểm (ghi lỗi mới vào BUG_AUDIT) | QA | P1 | M | A1–A9 | [ ] |
 | A11 | Hiển thị sao/ô tướng theo gốc ở các màn còn lại (Bày trận, Triệu hồi `UIObtain`, Cộng Hưởng, Điện Anh Linh…) — 🟡 ĐANG LÀM: chuẩn hóa star badge theo sprite APK trên Bày trận, Triệu hồi phe, Cộng Hưởng, Điện Anh Linh | FE | P2 | S | — | [ ] |
-| A12 | Thức Tỉnh — phần còn sót: ô "+" nguồn nhận tướng (`UIGetAway`), khóa tướng ở các luồng tiêu hao khác | BE+FE | P2 | S | — | [ ] |
+| A12 | Thức Tỉnh — phần còn sót: ô "+" nguồn nhận tướng (`UIGetAway`), khóa tướng ở các luồng tiêu hao khác — 🟡 ĐANG LÀM: Điều Trả đã có guard FE/BE + regression test; chờ CI, còn ô "+" | BE+FE | P2 | S | — | [ ] |
 | A13 | `Button_soul` đang bị dùng làm "Giải tán" — gốc là **Đúc Hồn**; chuyển Giải tán/Điều trả về đúng chỗ gốc | FE | P1 | S | — | [ ] |
 | **Đợt B — FE còn thiếu cho BE đã có / màn còn HTML tự dựng** |||||||
 | B1 | Cung Hades (Purgatory) — dựng FE từ `UITowerPurgatory` | FE | P1 | M | — | [ ] |
@@ -421,9 +421,16 @@ Làm xong:
 - Đã có sẵn trong `engine/csb-ui.js`: `setOriginalStars(normalEl, highEl, n)` và `heroItemCell(await loadLayout('ItemHero'), {...})`. Đã áp cho màn tướng, tab Thức Tỉnh, popup chọn phôi, popup chúc mừng.
 - **Còn phải áp:** `line.js` (đang ghi `${h.stars}★`), `summon.js` (`UIObtain`), `resonance.js`, `hero-upload.js`, thẻ tướng ở Đấu Trường/Tháp nếu có.
 
-### A12 — Thức Tỉnh còn sót (P2)
-- Ô "+" cuối danh sách `UIMyHeroUp` (`_type = 2`) mở `UIGetAway` (nguồn nhận tướng) — chưa có.
-- Khóa tướng (`hero_locked`) mới chặn ở Thức Tỉnh. Kiểm tra bản gốc xem các luồng khác (Giải tán / Điều trả, Điện Anh Linh, Nghiên Cứu, Cộng Hưởng) có chặn tướng khóa không; chặn giống gốc.
+### A12 — Thức Tỉnh còn sót (P2) — 🟡 ĐANG LÀM
+- Ô "+" cuối danh sách `UIMyHeroUp` (`_type = 2`) mở `UIGetAway` (nguồn nhận tướng) — chưa triển khai; cần đối chiếu ID item/source từ dữ liệu APK, không suy diễn bằng ID bản thể.
+- Đối chiếu khóa với Lua gốc:
+  - Thức Tỉnh: tướng khóa không được làm phôi (BE đã chặn).
+  - Nghiên Cứu / Điều Trả: tướng khóa vẫn hiện trong danh sách nhưng không chọn được; Chọn nhanh cũng loại tướng khóa.
+  - Điện Anh Linh (`UIHeroUploadSelect`): không kiểm tra `lock`; chỉ chặn tướng đang nằm trong đội hình / prophet theo `UISureAgainUnloads`. Không tự thêm hạn chế khóa.
+  - Cộng Hưởng (`UIResonanceSelect`): chỉ khóa tướng đã ở ô Cộng Hưởng; không kiểm tra `hero.lock`. Không tự thêm hạn chế khóa.
+- Đã sửa BE Điều Trả đơn, preview hàng loạt và Điều Trả hàng loạt để từ chối tướng khóa (TAB_Describe 1724); DTO sở hữu tướng trả thêm `locked`; FE giữ tướng khóa trong danh sách nhưng chặn chọn và Chọn nhanh.
+- Regression test mới: khóa tướng rồi gọi Điều Trả đơn / preview batch / batch dismantle đều phải bị từ chối.
+- PR #4: https://github.com/ThanhThanhV/arena/pull/4. Chưa merge; chỉ chuyển [x] sau CI PASS và hoàn tất ô "+" nguồn nhận tướng.
 
 ### A13 — `Button_soul` dùng sai chức năng (P1)
 - `heroes.js` đang gán `Button_soul` = "Giải tán" (điều trả tướng).
