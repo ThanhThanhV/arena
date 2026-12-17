@@ -367,6 +367,9 @@ public class OriginalHeroAwakeningService {
     public ResetOrDismantleResultDto dismantleHero(long instanceId) {
         PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
         OriginalHeroInstance hero = ownHeroOr404(p.getId(), instanceId);
+        if (hero.isLocked()) {
+            throw new IllegalStateException("Anh Hùng này đã khóa");
+        }
         if (deployedOriginalIds(p.getId()).contains(hero.getId())) {
             throw new IllegalStateException("Hãy gỡ tướng khỏi đội hình trước khi Điều Trả.");
         }
@@ -414,6 +417,9 @@ public class OriginalHeroAwakeningService {
             if (id == null) continue;
             OriginalHeroInstance hero = heroRepo.findByIdAndPlayerId(id, p.getId()).orElse(null);
             if (hero == null) continue;
+            if (hero.isLocked()) {
+                throw new IllegalStateException("Anh Hùng này đã khóa");
+            }
             RefundSummaryDto invested = computeInvestedRefund(hero);
             OriginalHeroStarProgression row = findStarProgressionOrNull(hero.getOriginalHeroId(), hero.getStars());
             gold += invested.goldRefunded();
@@ -444,6 +450,9 @@ public class OriginalHeroAwakeningService {
         List<OriginalHeroInstance> targets = new ArrayList<>();
         for (Long id : uniqueIds) {
             OriginalHeroInstance h = ownHeroOr404(p.getId(), id);
+            if (h.isLocked()) {
+                throw new IllegalStateException("Anh Hùng này đã khóa");
+            }
             if (deployed.contains(h.getId())) {
                 throw new IllegalStateException("Không thể điều trả tướng đang ra trận.");
             }
