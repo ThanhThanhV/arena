@@ -827,7 +827,7 @@ async function renderNativeStarTab(ui, instanceId, hero, progression, onHeroChan
                 const dolls = dollEntries(req).filter(c => !usedOther.has(c.instanceId));
                 openNativeFodderPicker(req, [...dolls, ...heroes], picked, () => apply(), {
                     allCandidates: preview.candidates || [],
-                    sourceHeroId: req.matchKind === 'SPECIFIC_HERO' ? req.targetValue : (hero.originalHeroId || hero.id),
+                    sourceHeroId: req.matchKind === 'SPECIFIC_HERO' ? req.targetValue : preview.originalHeroId,
                 });
             };
         }
