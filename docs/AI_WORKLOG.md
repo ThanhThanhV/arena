@@ -1,3 +1,11 @@
+## 2026-12-17 — A13 regression fix: giữ bảo vệ tướng khóa khi Điều Trả · Agent: ChatGPT
+
+- Rà commit `85e7d88` phát hiện A13 đã vô tình bỏ guard `locked` ở Điều Trả đơn, preview batch và batch; FE Nghiên Cứu cũng cho phép chọn tướng khóa. Điều này trái với `UIResearch.lua` gốc: `fastput` chỉ chọn `lock == 0`, `addBackID` từ chối `lock == 1`.
+- Khôi phục kiểm tra khóa ở cả ba nhánh BE; trả lại trường `locked` trong `OwnedInstanceDto`; FE lọc tướng khóa khỏi danh sách, Chọn nhanh và Điều Trả nhanh.
+- Bổ sung regression test xác nhận tướng khóa bị từ chối ở Điều Trả đơn, preview batch và batch, đồng thời bản thể vẫn còn trong kho.
+- Giữ nguyên phần sửa chính A13: `Button_soul` không còn gọi API phá hủy; Điều Trả đi qua `UIResearch`; nút Đúc Hồn vẫn ẩn cho tới khi tích hợp được `UIEquipSoul` gốc.
+- **Trạng thái:** patch chờ CI; UIEquipSoul chưa export/kiểm thử runtime nên A13 vẫn mở.
+
 ## 2026-12-17 — A13: tách Đúc Hồn khỏi Điều Trả · Agent: ChatGPT
 
 - Đối chiếu `UIMyHero.lua`: `Button_soul` gọi `openSoul()` → `UIEquipSoul`; chỉ hiện khi `heroData.star >= 10` và có đủ 4 `fixed_skill`. Text gốc trên layout là `铸魂` (Đúc Hồn), icon `common_339.png`.
