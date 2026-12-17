@@ -33,29 +33,23 @@ async function fetchOwnedWithCatalog() {
         GameApi.getOriginalFormation().catch(() => ({ slots: [] })),
     ]);
     const deployed = new Set((form?.slots || []).map(s => s.originalHeroInstanceId).filter(Boolean));
+    // OriginalHeroCollectionService.CollectionDto:
+    // heroes[] = { originalHeroId, source, owned, instances[] }.
     const entries = col?.heroes || [];
-    const catById = new Map(entries.map(entry => [
-        Number(entry.originalHeroId ?? entry.id),
-        entry.source || entry,
-    ]));
-    // CollectionDto stores owned instances under each hero entry (EntryDto.instances),
-    // not in a top-level ownedInstances array.
-    const ownedInstances = col?.ownedInstances || entries.flatMap(entry =>
-        (entry.instances || []).map(inst => ({
+    const catById = new Map(entries.map(entry => [Number(entry.originalHeroId), entry.source || {}]));
+    const owned = entries.flatMap(entry => {
+        const originalHeroId = Number(entry.originalHeroId);
+        const meta = catById.get(originalHeroId) || {};
+        return (entry.instances || []).map(inst => ({
             ...inst,
-            originalHeroId: entry.originalHeroId ?? entry.id,
-        }))
-    );
-    const owned = ownedInstances.map(inst => {
-        const meta = catById.get(Number(inst.originalHeroId)) || {};
-        return {
-            ...inst,
+            originalHeroId,
+            locked: !!inst.locked,
             breakthrough: Number(inst.breakthroughLevel ?? inst.breakthrough ?? 0),
-            name: meta.originalName || meta.name || `Anh Hùng #${inst.originalHeroId}`,
+            name: meta.originalName || meta.name || `Anh Hùng #${originalHeroId}`,
             race: Number(meta.race || 1),
-            modelId: inst.selectedModelId || meta.modelId || String(inst.originalHeroId),
+            modelId: inst.selectedModelId || meta.modelId || String(originalHeroId),
             deployed: deployed.has(inst.instanceId),
-        };
+        }));
     });
     return { owned, deployed };
 }
@@ -181,7 +175,7 @@ export async function openResearch(initialTab = 1) {
     function renderSendBackTab() {
         const list = ui.el('ListView_back_hero');
         if (!list) return;
-        const candidates = owned.filter(h => !h.deployed && (!raceFilter || h.race === raceFilter));
+        const candidates = owned.filter(h => !h.locked && !h.deployed && (!raceFilter || h.race === raceFilter));
         ui.text('Text_send_hero', `Có thể điều trả: ${candidates.length}`);
         ui.text('Text_hero_num_now', `Đã chọn: ${selectedSendIds.size}/20`);
 
@@ -203,9 +197,7 @@ export async function openResearch(initialTab = 1) {
         candidates.forEach(h => {
             list.appendChild(makeHeroMiniCard(h, {
                 selected: selectedSendIds.has(h.instanceId),
-                badge: h.locked ? 'Đã khóa' : '',
                 onClick: () => {
-                    if (h.locked) { showToast('Anh Hùng này đã khóa', true); return; }
                     if (selectedSendIds.has(h.instanceId)) selectedSendIds.delete(h.instanceId);
                     else if (selectedSendIds.size < 20) selectedSendIds.add(h.instanceId);
                     else showToast('Mỗi lần chọn tối đa 20 tướng.', true);
