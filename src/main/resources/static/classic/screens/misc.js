@@ -556,7 +556,21 @@ export async function openWelfare() {
                 const q = (n) => c.querySelector(`[data-n="${n}"]`);
                 mountItem(q('Panel_item'), itemCell({ iconHtml: packIcon('cur:GEMS', 96) || '👑', quality: v.vipLevel >= 5 ? 5 : 4, count: `V${v.vipLevel}` }));
                 const t6 = q('Text_6');
-                if (t6) { t6.textContent = `VIP ${v.vipLevel}`; t6.classList.toggle('hvu-hide', !!v.claimable); }
+                if (t6) {
+                    t6.textContent = v.rewardSummary || 'Phần thưởng VIP';
+                    t6.classList.remove('hvu-hide');
+                    t6.style.left = '2px';
+                    t6.style.bottom = '2px';
+                    t6.style.width = '120px';
+                    t6.style.height = '42px';
+                    t6.style.fontSize = '10px';
+                    t6.style.lineHeight = '1.1';
+                    t6.style.whiteSpace = 'normal';
+                    t6.style.textAlign = 'center';
+                    t6.style.justifyContent = 'center';
+                    t6.style.color = '#5b310e';
+                    t6.style.textShadow = 'none';
+                }
                 const now = q('Image_nowday'); if (now) now.classList.toggle('hvu-hide', !v.claimable);
                 const nt = q('Text_nowdays'); if (nt) nt.textContent = `VIP ${v.vipLevel}`;
                 const got = q('Image_gets'); if (got) got.classList.toggle('hvu-hide', !v.claimed);
