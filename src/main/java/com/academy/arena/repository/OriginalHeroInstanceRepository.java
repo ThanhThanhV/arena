@@ -22,5 +22,5 @@ public interface OriginalHeroInstanceRepository extends JpaRepository<OriginalHe
      */
     @Query("select count(h), coalesce(sum(h.version), 0), coalesce(max(h.id), 0) "
             + "from OriginalHeroInstance h where h.playerId = :playerId")
-    Object[] getCollectionRevision(@Param("playerId") Long playerId);
+    List<Object[]> getCollectionRevision(@Param("playerId") Long playerId);
 }
