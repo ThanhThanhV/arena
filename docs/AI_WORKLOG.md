@@ -692,3 +692,11 @@ Branch: `v2-classic`
 - Cache chỉ bỏ qua truy vấn danh sách instance và mapping 97 entry khi revision không đổi. Mỗi request vẫn chạy bootstrap và một truy vấn aggregate revision; do đó đây là thử nghiệm giảm DB hydration/mapping, chưa phải cam kết độ trễ vài ms.
 - Đã thêm unit regression test cho cache hit. Cần bổ sung/kiểm chứng cache miss khi revision đổi và chạy Maven/CI trước khi đánh giá hiệu năng.
 - PERF-1 vẫn 🟡; chưa có benchmark p50/p95 và chưa sửa `/api/state`. Không thay đổi `master`.
+
+
+## 2026-12-17 — UI-7: sửa icon Kim Cương cộng dồn khi đổi tab Túi · Agent: ChatGPT
+
+- Rà soát luồng `openHeroBag()` / `renderBag()` trong `screens/heroes.js`: hai tab Anh Hùng và Thư Viện dùng chung màn CSB, render lại danh sách và cập nhật `Text_diamond_num`.
+- Xác định điểm cần gia cố là `wrapUi.text()` trong `engine/csb-ui.js`: hàm cũ chỉ cập nhật text node trực tiếp đầu tiên và giữ nguyên mọi text node trực tiếp khác của node CSB. Khi node có text node dư từ layout, các lần render tiếp tục để lại phần text/icon emoji cũ.
+- Sửa theo hướng idempotent: giữ một text node trực tiếp, cập nhật nội dung và loại text node trực tiếp dư; không xóa node con để bảo toàn icon hình ảnh gốc của CSB.
+- Chưa xác nhận runtime trên trình duyệt; chờ CI JS syntax và cần kiểm tra chuyển tab lặp lại. UI-7 vẫn 🟡, không tuyên bố đã hết lỗi khi chưa runtime xác minh.

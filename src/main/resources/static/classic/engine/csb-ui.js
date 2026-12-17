@@ -269,11 +269,18 @@ export function wrapUi(root) {
         text(name, value) {
             const e = typeof name === 'string' ? api.el(name) : name;
             if (!e) return e;
-            // giữ phần tử con (vd icon nằm trong Text như Image_success_cost_num): chỉ thay nút chữ trực tiếp
-            const tn = [...e.childNodes].find(n => n.nodeType === 3);
-            if (tn) tn.nodeValue = value;
-            else if (e.children.length) e.insertBefore(document.createTextNode(value), e.firstChild);
-            else e.textContent = value;
+            // Giữ các node con (đặc biệt icon kim cương/đồng xu trong CSB), nhưng chuẩn hóa
+            // text node trực tiếp về đúng MỘT node để render lặp không làm chữ/icon emoji chồng lớp.
+            const textNodes = [...e.childNodes].filter(n => n.nodeType === 3);
+            const tn = textNodes.shift();
+            if (tn) {
+                tn.nodeValue = value;
+                textNodes.forEach(node => node.remove());
+            } else if (e.children.length) {
+                e.insertBefore(document.createTextNode(value), e.firstChild);
+            } else {
+                e.textContent = value;
+            }
             return e;
         },
         show(name, on = true) { const e = typeof name === 'string' ? api.el(name) : name; if (e) e.classList.toggle('hvu-hide', !on); return e; },
