@@ -707,3 +707,12 @@ Branch: `v2-classic`
 - Lỗi runtime phát sinh vì repository khai báo query nhiều cột aggregate trả về trực tiếp `Object[]`; khi Spring Data/JPA materialize kết quả, service nhận phần tử đầu tiên là một mảng `Object[]`, không phải `Number` như code giả định.
 - Đổi repository sang `List<Object[]>`, lấy hàng đầu tiên bằng `getFirst()`, kiểm tra trường hợp không có hàng; cập nhật ba test fixture theo đúng kiểu danh sách hàng.
 - Đã sửa trực tiếp trên `v2-classic`; chưa kết luận hết lỗi cho đến khi Maven/CI chạy qua. Không thay đổi `master`.
+
+
+## 2026-12-17 — UI-7 điều tra lại sau khi người dùng xác nhận lỗi còn tồn tại
+
+- Người dùng xác nhận lỗi vẫn xảy ra khi chuyển Anh Hùng ↔ Thư Viện, tại vùng summary `Túi: 1/500`.
+- Đọc layout `UIMyHeroBag.json`: `Text_diamond_num` là Text node riêng, không có icon con. Các node `Image_diamond` trùng tên nằm trong `Panel_sacristy` và `Panel_help`, không nằm trong `Panel_hero_num`; code khởi tạo đã ẩn toàn bộ các node đó.
+- Kết luận: giả thuyết trước về text node/icon con không được layout xác nhận. Đã gỡ thay đổi chung ở `wrapUi.text()`; thay vào đó cập nhật riêng `Text_diamond_num` bằng `textContent` ở cả hai tab để tránh nối nội dung.
+- CI của commit `0ef221f` thất bại tại bước Maven tests; bước JS syntax bị skip. Chưa có log chi tiết nguyên nhân Maven và chưa có browser runtime, do đó UI-7 vẫn mở và chưa khẳng định đã sửa hết.
+- PERF-1 source hiện đã khai báo Caffeine trong `pom.xml`; repository trả `List<Object[]>` và service đọc hàng đầu tiên trước khi cast từng cột sang `Number`. Cần đối chiếu lỗi ClassCastException với đúng build đang chạy để chắc chắn máy local đã cập nhật branch/dependency.
