@@ -607,3 +607,6 @@ Branch: `v2-classic`
 - Trích xuất tự động từ `TAB_Item_1.lua`, `TAB_Item_2.lua`, `TAB_Source_1.lua`: 97 hero IDs trong catalog; 96 có item row, 1 ID (52512) không có row; source IDs duy nhất là 6, 7, 148, 165. Đã tạo `static/classic/data/original-hero-getaway.json` với SHA nguồn Lua, itemId, sourceIds và metadata nguồn.
 - Đã thêm ô `_type=2` ở cuối picker Thức Tỉnh; popup đọc mapping JSON và nối source 6 sang Triệu Hồi, 7 sang Triệu Hồi Hệ, 148 sang Tiệm hệ. Đã mở API nội bộ `openFactionSummon(initialTab)` để vào đúng tab call/exchange. Source 165 vẫn chưa có màn Classic tương ứng nên hiện thông báo rõ, không điều hướng sai.
 - Chờ CI của commit popup mới; chưa coi A12 hoàn tất và chưa merge PR #4.
+
+- **CI xác nhận phần A12 hiện tại:** run `50051210501` trên commit `3987fa50f996c243115989805c0ca1295d361bc6` hoàn tất `success`; job `test` PASS (Maven tests + Classic JavaScript syntax). Run trung gian `50051119136` lỗi `OriginalShopExtrasServiceTest` do thiếu EXP Anh Hùng trong fixture, không liên quan A12; run mới nhất đã PASS.
+- PR #4 đã cập nhật mô tả đầy đủ phạm vi khóa tướng, mapping nguồn, các route đã nối và giới hạn source 165.

@@ -77,7 +77,7 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
 | A9 | Quét chữ Trung trên toàn bộ Classic FE — 🟢 ĐÃ QUÉT 39 JS/HTML + index.html; không còn chuỗi Trung hiển thị, các match còn lại chỉ là regex dọn text gốc/comment | FE | P2 | S | — | [x] |
 | A10 | Quét UI nốt các màn chưa kiểm (ghi lỗi mới vào BUG_AUDIT) | QA | P1 | M | A1–A9 | [ ] |
 | A11 | Hiển thị sao/ô tướng theo gốc ở các màn còn lại (Bày trận, Triệu hồi `UIObtain`, Cộng Hưởng, Điện Anh Linh…) — 🟡 ĐANG LÀM: chuẩn hóa star badge theo sprite APK trên Bày trận, Triệu hồi phe, Cộng Hưởng, Điện Anh Linh | FE | P2 | S | — | [ ] |
-| A12 | Thức Tỉnh — phần còn sót: ô "+" nguồn nhận tướng (`UIGetAway`), khóa tướng ở các luồng tiêu hao khác — 🟡 ĐANG LÀM: khóa FE/BE + test đã có; mapping nguồn 97 tướng đã trích xuất, popup + route 6/7/148 đã nối; 165 còn chờ màn Viễn Chinh Classic | BE+FE | P2 | S | — | [ ] |
+| A12 | Thức Tỉnh — phần còn sót: ô "+" nguồn nhận tướng (`UIGetAway`), khóa tướng ở các luồng tiêu hao khác — 🟡 ĐANG LÀM: khóa FE/BE + test đã có; mapping nguồn 97 tướng đã trích xuất, popup + route 6/7/148 đã nối; CI run 50051210501 PASS; 165 còn chờ màn Viễn Chinh Classic | BE+FE | P2 | S | — | [ ] |
 | A13 | `Button_soul` đang bị dùng làm "Giải tán" — gốc là **Đúc Hồn**; chuyển Giải tán/Điều trả về đúng chỗ gốc | FE | P1 | S | — | [ ] |
 | **Đợt B — FE còn thiếu cho BE đã có / màn còn HTML tự dựng** |||||||
 | B1 | Cung Hades (Purgatory) — dựng FE từ `UITowerPurgatory` | FE | P1 | M | — | [ ] |
@@ -432,7 +432,7 @@ Làm xong:
   - Cộng Hưởng (`UIResonanceSelect`): chỉ khóa tướng đã ở ô Cộng Hưởng; không kiểm tra `hero.lock`. Không tự thêm hạn chế khóa.
 - Đã sửa BE Điều Trả đơn, preview hàng loạt và Điều Trả hàng loạt để từ chối tướng khóa (TAB_Describe 1724); DTO sở hữu tướng trả thêm `locked`; FE giữ tướng khóa trong danh sách nhưng chặn chọn và Chọn nhanh.
 - Regression test mới: khóa tướng rồi gọi Điều Trả đơn / preview batch / batch dismantle đều phải bị từ chối.
-- CI docs/code trước đó run 50022711913 attempt 2 đã PASS. Sau phần popup + mapping mới, cần chờ CI mới kiểm tra syntax/test. PR #4: https://github.com/ThanhThanhV/arena/pull/4. Chưa merge; chỉ chuyển [x] sau CI PASS và xử lý nguồn 165.
+- CI run 50051210501 trên commit 3987fa50 PASS (Maven tests + Classic JS syntax). Một run trung gian lỗi test không liên quan A12 `OriginalShopExtrasServiceTest`; run HEAD mới nhất đã PASS. PR #4: https://github.com/ThanhThanhV/arena/pull/4. Chưa merge; chỉ chuyển [x] sau CI PASS và xử lý nguồn 165.
 
 ### A13 — `Button_soul` dùng sai chức năng (P1)
 - `heroes.js` đang gán `Button_soul` = "Giải tán" (điều trả tướng).
