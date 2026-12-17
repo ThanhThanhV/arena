@@ -36,6 +36,17 @@ Branch: `v2-classic`
 - **Hướng sửa:** bỏ phụ thuộc `state.data.heroes`; tải collection trước formation, resolve canonical slot đầu tiên sang instance + modelId, dùng ảnh head; lỗi API/đội hình rỗng thì fallback ảnh mặc định thay vì URL rỗng.
 - **Trạng thái:** patch đang triển khai, chưa commit/CI.
 
+## 2026-12-17 — A4 Hoàn thiện marker đầu tướng UIMap
+
+Branch: `v2-classic`
+
+- **Root cause:** marker cũ đọc `state.data.heroes[].deployedInFormation` từ roster prototype, không phải đội hình canonical APK; sau chuyển roster, lead rỗng và CSS tạo `background:url('')`.
+- **Sửa:** `map.js` tải collection trước formation, tìm instance ở slot canonical đầu tiên, lấy `selectedModelId` hoặc `source.modelId`, rồi dùng `heroHeadUrl()` từ `heroes.js`. Nếu chưa có tướng hoặc request lỗi, dùng ảnh mặc định `/classic-game/res/icon/HeroHead/herohead_0.png` (không tạo URL rỗng).
+- **Assets đã xác nhận:** `HeroHead/herohead_0.png` và `HeroHead/herohead_125161.png` đều tồn tại trong repo.
+- **CI:** GitHub Actions run `49975285698`, commit `8acd0f7e7c423bee1752a235822fd684998a49da`, **PASS** — 217 tests, 0 failures, 0 errors; bước Node syntax check toàn bộ JavaScript Classic cũng PASS.
+- **Giới hạn:** chưa kiểm tra marker bằng browser thực tế.
+- **Trạng thái:** A4 hoàn thành code review + CI.
+
 ## 2026-12-17 — A3 Rà soát chênh lệch lực chiến UIHook / VS
 
 Branch: `v2-classic`
