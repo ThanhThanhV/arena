@@ -1,3 +1,10 @@
+## 2026-12-17 — A13: tách Đúc Hồn khỏi Điều Trả · Agent: ChatGPT
+
+- Đối chiếu `UIMyHero.lua`: `Button_soul` gọi `openSoul()` → `UIEquipSoul`; chỉ hiện khi `heroData.star >= 10` và có đủ 4 `fixed_skill`. Text gốc trên layout là `铸魂` (Đúc Hồn), icon `common_339.png`.
+- FE `heroes.js` trước đó gán `Button_soul` thành "Giải tán" và gọi `dismantleOriginalHero`, sai chức năng và có thể xóa tướng từ nút Đúc Hồn.
+- Đã gỡ callback phá hủy; đổi nhãn về "Đúc Hồn" và ẩn nút vì `UIEquipSoul` chưa có layout JSON/FE tương ứng. `Button_rebirth` vẫn giữ luồng Tái Sinh.
+- Điều Trả đã có đúng màn `UIResearchChoice` → `UIResearch` tab Điều Trả; chọn 1 tướng vẫn có thể gửi batch với một ID.
+- **A13 còn mở:** export/khôi phục UIEquipSoul gốc, xác định API/logic Đúc Hồn, rồi bật nút đúng điều kiện 10★ + 4 kỹ năng cố định. Không tự thay bằng UI giả.
 ## 2026-12-17 — A12 CI và dữ liệu nguồn UIGetAway · Agent: ChatGPT
 
 - CI run `50055308215` trên commit `0a5509f04795955e4e11f9d9ad70f16d11f2fc0e`: **PASS**. Maven: 220 tests, 0 failures, 0 errors, 2 skipped; bước kiểm tra cú pháp Classic JavaScript: PASS.

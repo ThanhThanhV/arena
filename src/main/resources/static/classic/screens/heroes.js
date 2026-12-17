@@ -860,7 +860,7 @@ async function openOriginalHeroDetail(hero, preferredInstanceId = null) {
         const e = ui.el(n);
         if (e) e.style.left = `${(parseFloat(e.style.left || '80') || 80) + 26}px`;
     });
-    // Dọn chữ Hoa trên các nút phụ (Skin / Tái sinh / Giải tán)
+    // Button_soul trong UIMyHero gốc là Đúc Hồn (UIEquipSoul), KHÔNG phải Điều Trả.
     const setBtnShortLabel = (btnName, text) => {
         const btn = ui.el(btnName);
         if (!btn) return;
@@ -868,43 +868,19 @@ async function openOriginalHeroDetail(hero, preferredInstanceId = null) {
     };
     setBtnShortLabel('Button_skin_btn', 'Skin');
     setBtnShortLabel('Button_rebirth', 'Tái sinh');
-    setBtnShortLabel('Button_soul', 'Giải tán');
+    setBtnShortLabel('Button_soul', 'Đúc Hồn');
 
-    // Nút Tái Sinh (Button_rebirth) & Điều Trả (Button_soul) nguyên bản của UIMyHero
+    // UIEquipSoul chưa được export layout/FE; ẩn nút thay vì gắn nhầm API Điều Trả.
+    // Điều Trả đúng vị trí gốc: UIResearchChoice → Điều Trả Hàng Loạt (có thể chọn 1 tướng).
     const rbBtn = ui.el('Button_rebirth');
-    const slBtn = ui.el('Button_soul');
     ui.show('Button_rebirth', Boolean(current.instanceId));
-    ui.show('Button_soul', Boolean(current.instanceId));
-    if (slBtn) slBtn.style.left = `${parseFloat(slBtn.style.left || '636') - 68}px`;
+    ui.hide('Button_soul');
     if (rbBtn && current.instanceId) {
         rbBtn.title = 'Tái Sinh (Hoàn 100% Vàng, EXP, Đá Tiến Bậc về Lv.1)';
         ui.click('Button_rebirth', () => openNativeRebirthPopup(current.instanceId, hero, current.progression, async () => {
             current.progression = await GameApi.getOriginalHeroInstanceProgression(current.instanceId);
             document.dispatchEvent(new Event('classic:original-heroes-changed'));
             renderOriginalDetail();
-        }));
-    }
-    if (slBtn && current.instanceId) {
-        slBtn.title = 'Điều Trả (Giải tán tướng, nhận Xu Linh Hồn + hoàn 100% tài nguyên)';
-        ui.click('Button_soul', () => withActionLock(async () => {
-            const heroLabel = hero.originalName || hero.name || 'tướng';
-            const ok = await openComicConfirmModal({
-                ribbonPrefix: 'Điều Trả', ribbonAccent: heroLabel,
-                title: `Xác nhận điều trả ${heroLabel}?`,
-                desc: 'Tướng sẽ bị giải tán, hoàn trả 100% tài nguyên nâng cấp + Xu Linh Hồn theo bảng TAB_ElevateStar.',
-                confirmLabel: 'Điều Trả', confirmTone: 'red'
-            });
-            if (!ok) return;
-            try {
-                const res = await GameApi.dismantleOriginalHero(current.instanceId);
-                showToast(res.message);
-                await refreshState();
-                originalHeroes = null;
-                originalCatalogPromise = null;
-                current.close();
-                await loadOriginalHeroCatalog();
-                renderBag();
-            } catch (err) { showToast(err.message || 'Không thể điều trả', true); }
         }));
     }
 
