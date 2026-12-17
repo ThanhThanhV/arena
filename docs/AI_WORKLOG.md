@@ -592,3 +592,7 @@ Branch: `v2-classic`
 - Sửa BE `dismantleHero`, `previewBatchDismantle`, `batchDismantle` để từ chối hero locked; thêm test bao phủ cả ba đường.
 - Thêm `locked` vào `OwnedInstanceDto`; FE Nghiên Cứu hiển thị nhãn Đã khóa, không cho chọn và loại khỏi Chọn nhanh.
 - PR #4: https://github.com/ThanhThanhV/arena/pull/4. CI workflow run 50022439557 đang chạy tại thời điểm cập nhật; chưa merge, chưa đánh dấu A12 hoàn thành.
+
+
+- Phát hiện thêm mismatch contract trong FE `research.js`: BE `CollectionDto` trả bản thể trong `heroes[].instances[]` và metadata trong `EntryDto.source`, trong khi FE cũ đọc `ownedInstances` top-level / `hero.id`. Đã sửa flatten đúng cấu trúc để danh sách Điều Trả thực sự nhận được cờ `locked` và metadata gốc.
+- Tinh chỉnh regression test batch: tạo thêm một tướng không khóa để test vượt qua guard “phải giữ lại ít nhất 1 tướng” và xác nhận đúng guard khóa.
