@@ -1,3 +1,13 @@
+## 2026-12-17 — A13 · cập nhật trạng thái task sau lượt rà soát
+
+- **Bảng Phần 1:** A13 vẫn 🟡 ĐANG LÀM; ghi rõ source audit UIEquipSoul đã xong nhưng BE persistence/API/combat và FE popup chưa triển khai. Không đánh dấu hoàn thành.
+- **Chi tiết Phần 2:** cập nhật heading cùng trạng thái để hai vị trí trong kế hoạch nhất quán.
+- **Đã có:** PR #5 chứa guard tướng khóa, DTO `locked`, contract `heroes[].instances[]`, regression tests. CI run 748 PASS (Maven + JS syntax). CI run 749 (commit `5e6f2fcc8e73cb0b24dae3724bdd5e5453387a1b`) đang chạy tại thời điểm ghi nhận.
+- **Source audit:** `UIEquipSoul.lua` + `UIEquipSoul.csb` gốc có trong repo; CSB 107 node, 720×1280. Đã xác định các message và bảng `TAB_ForgeOpen`/`TAB_ForgeLevel`/luồng tái đúc.
+- **Chưa làm/chưa test:** chưa thêm persistence `soul_hole/fixed_skill`, API mở ô/tăng cấp/tái đúc, combat skill-level integration, layout JSON/texture export, FE popup hoặc browser runtime test.
+- **Quyết định:** giữ A13 mở; không bật nút Đúc Hồn và không merge PR cho tới khi luồng hoàn chỉnh, có regression test và kiểm tra runtime phù hợp.
+- **Quy trình từ lượt sau:** mọi lần bắt đầu/tiếp tục/chuyển trạng thái task đều cập nhật bảng Phần 1, heading Phần 2 và AI_WORKLOG trong cùng lượt.
+
 ## 2026-12-17 — A13: audit sâu UIEquipSoul và xác nhận CI · Agent: ChatGPT
 
 - CI PR #5 PASS: workflow run `50059581256`; job `test` gồm `Run Maven tests` và `Check Classic JavaScript syntax`, cả hai đều success.
