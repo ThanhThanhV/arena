@@ -207,10 +207,11 @@ class OriginalHeroAwakeningServiceTest {
     }
 
     @Test
-    void lockedHeroesCannotBeDismantledOrIncludedInBatchPreview() {
-        OriginalHeroInstance locked = spawn(12516L, 5, 1);
-        spawn(43501L, 5, 1); // giữ lại một tướng khác để test đi tới guard khóa trong batch
-        awakeningService.setLocked(locked.getId(), true);
+    void lockedHeroCannotBeDismantledIndividuallyOrInBatch() {
+        OriginalHeroInstance locked = spawn(43501L, 5, 1);
+        locked.setLocked(true);
+        heroRepo.saveAndFlush(locked);
+        spawn(43503L, 5, 1);
 
         assertThatThrownBy(() -> awakeningService.dismantleHero(locked.getId()))
                 .isInstanceOf(IllegalStateException.class).hasMessageContaining("khóa");
