@@ -596,3 +596,8 @@ Branch: `v2-classic`
 
 - Phát hiện thêm mismatch contract trong FE `research.js`: BE `CollectionDto` trả bản thể trong `heroes[].instances[]` và metadata trong `EntryDto.source`, trong khi FE cũ đọc `ownedInstances` top-level / `hero.id`. Đã sửa flatten đúng cấu trúc để danh sách Điều Trả thực sự nhận được cờ `locked` và metadata gốc.
 - Tinh chỉnh regression test batch: tạo thêm một tướng không khóa để test vượt qua guard “phải giữ lại ít nhất 1 tướng” và xác nhận đúng guard khóa.
+
+
+- **CI lần code cuối:** workflow run `50022686175` trên commit `fe1ca1e8bdd3d1598f2d6bfa6eeed067cccbd7b8` PASS toàn bộ Maven tests và Classic JavaScript syntax. Lần chạy trước đó bắt được lỗi trong chính regression test (batch guard giữ tối thiểu 1 tướng chạy trước guard lock); đã bổ sung một tướng không khóa vào fixture và run sau PASS.
+- Sau khi cập nhật docs, run `50022711913` trên HEAD mới gặp một lỗi test khác không liên quan A12: `OriginalBagServiceTest.opensDropChestOpensSelectorBoxComposesHeroShardsAndSells` kỳ vọng 0 nhưng nhận 50. Đã yêu cầu rerun failed job; không coi run này là PASS cho tới khi rerun hoàn tất.
+- **Phần ô `+` đang truy xuất tiếp:** xác minh trực tiếp `TAB_Item[12516]` có `u_SourceID={6,7,148}`; `TAB_Source[6]` = Triệu Hồi, `[7]` = Triệu Hồi Hệ, `[148]` = Triệu Hồi Hệ – Tiệm hệ. Tướng Saber còn có nguồn 165 (Viễn Chinh Bụi Sao). File `original-items.json` hiện không chứa `u_SourceID`, nên phải đưa mapping nguồn từ Lua vào data contract thay vì suy ra từ catalog hiện tại.
