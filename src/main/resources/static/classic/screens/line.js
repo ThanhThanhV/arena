@@ -166,16 +166,7 @@ export async function openLine(opts = {}) {
     for (let k = 10; k <= 18; k++) ui.all(`Image_hero_line_${k}`).forEach(e => ui.hide(e));
 
     const line = ui.el('Panel_line');
-    if (line) {
-        line.style.left = '0px';
-        line.style.right = '0px';
-        line.style.width = '720px';
-        line.style.maxWidth = '100%';
-        line.style.boxSizing = 'border-box';
-        line.style.overflow = 'hidden';
-        line.style.bottom = '0px';
-        line.style.opacity = '1';
-    }
+    if (line) { line.style.bottom = '0px'; line.style.opacity = '1'; }
     ui.show('Button_type_7');
     ui.text('Text_challenge', typeof opts.onBattle === 'function' ? 'Khiêu chiến' : 'Lưu');
     ui.text('Text_battle', 'Tự xếp');
@@ -301,17 +292,7 @@ export async function openLine(opts = {}) {
     function drawList() {
         const list = ui.el('ListView_hero');
         if (!list) return;
-        // CSB gốc khai báo ListView_hero rộng 780px trong màn 720px; khóa lại
-        // theo vùng an toàn 48..672 để danh sách không tràn khỏi khung điện thoại.
         list.style.width = '640px';
-        list.style.maxWidth = 'calc(100% - 96px)';
-        list.style.boxSizing = 'border-box';
-        list.style.overflowX = 'hidden';
-        list.style.overflowY = 'auto';
-        list.style.display = 'flex';
-        list.style.flexWrap = 'wrap';
-        list.style.alignContent = 'flex-start';
-        list.style.justifyContent = 'flex-start';
         list.style.gap = '10px';
         list.style.padding = '6px';
         list.innerHTML = '';
