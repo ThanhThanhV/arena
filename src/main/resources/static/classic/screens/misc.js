@@ -453,7 +453,7 @@ export async function openWelfare() {
         if (label) {
             const t = document.createElement('div');
             t.className = 'hvu hvu-text';
-            t.style.cssText = `left:0;bottom:0;width:${w}px;height:${h}px;justify-content:center;font-size:24px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000`;
+            t.style.cssText = `left:0;bottom:0;width:${w}px;height:${h}px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding-top:5px;font-size:17px;line-height:1;color:#5b310e;text-shadow:0 1px 0 rgba(255,255,255,.7)`;
             t.textContent = label;
             b.appendChild(t);
         }
