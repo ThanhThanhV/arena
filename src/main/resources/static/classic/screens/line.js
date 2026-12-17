@@ -2,7 +2,7 @@
 // lọc 7 hệ HeroRace, chạm thêm/rút, chạm hoán đổi vị trí, Tự xếp, Lưu → PUT /api/original-heroes/formation.
 /* global spine */
 
-import { itemCell, openHvbvScreen, uiTex } from '../engine/csb-ui.js';
+import { itemCell, openHvbvScreen, originalStarBadge, uiTex } from '../engine/csb-ui.js';
 import { SpineStage } from '../engine/spine-stage.js';
 import { GameApi } from '../core/api.js';
 import { refreshState, showToast, withActionLock } from '../core/state.js';
@@ -315,8 +315,11 @@ export async function openLine(opts = {}) {
                     icon: headUrl(h),
                     quality: h.quality >= 16 ? 4 : h.quality >= 12 ? 3 : 2,
                     lv: h.level,
-                    count: `${h.stars}★`,
                 });
+                const starBadge = originalStarBadge(h.stars, { width: 82, height: 18 });
+                starBadge.style.left = '14px';
+                starBadge.style.bottom = '1px';
+                w.appendChild(starBadge);
                 c.style.left = '0px';
                 c.style.top = '0px';
                 w.appendChild(c);

@@ -573,3 +573,11 @@ Branch: `v2-classic`
 - **Thay đổi dự kiến:** thêm handler riêng trả HTTP 400 và thông báo tên tham số thiếu; không đổi xử lý lỗi hệ thống thật.
 - **Test:** thêm MockMvc integration test gọi endpoint trên mà không truyền `configId`, xác nhận HTTP 400 và JSON `message` báo thiếu `configId`.
 - **Trạng thái:** hoàn thành; integration test xác nhận HTTP 400 và CI run `49997810428` PASS.
+
+
+## 2026-12-17 — A11 hiển thị sao tướng theo sprite APK · Agent: ChatGPT
+
+- Source review xác nhận một số màn đang dùng text `n★` thay vì sprite sao gốc: Bày trận (`line.js`), kết quả/chọn chuyển đổi Triệu Hồi phe (`faction-summon.js`), Cộng Hưởng (`resonance.js`) và Điện Anh Linh (`hero-upload.js`).
+- `summon.js` đã dùng các panel sao gốc `Panel_star_1..5`, không thay đổi ở lượt này.
+- Thêm helper `originalStarBadge` dùng `setOriginalStars` và texture APK (1–5★ vàng, 6–9★ tím, 10★+ đỏ / số cấp) để các thẻ compact dùng chung một cách hiển thị.
+- Thay badge chữ ở bốn màn trên bằng sprite sao gốc; chưa tuyên bố hoàn tất trước khi kiểm tra JS syntax/CI và đối chiếu runtime.

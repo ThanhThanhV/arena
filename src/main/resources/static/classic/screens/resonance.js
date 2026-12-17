@@ -2,7 +2,7 @@
 // 6 tướng cấp cao nhất tự động làm Trụ Cộng Hưởng; Cấp Cộng Hưởng = cấp thấp nhất trong 6 trụ.
 // Đặt tướng vào ô Cộng Hưởng để đồng bộ cấp ngay lập tức; tháo ra hoàn trả cấp gốc.
 
-import { openHvbvScreen, qualityFrame, uiTex } from '../engine/csb-ui.js';
+import { openHvbvScreen, originalStarBadge, qualityFrame, uiTex } from '../engine/csb-ui.js';
 import { GameApi } from '../core/api.js';
 import { openComicConfirmModal } from '../core/confirm.js';
 import { escapeHtml, refreshState, showToast, withActionLock } from '../core/state.js';
@@ -20,8 +20,11 @@ function renderMiniHeroCard(hero, levelText, highlight = false) {
         <div style="position:absolute;inset:5px;border-radius:7px;background:#1a1d2b url('${headUrl(hero.modelId)}') center/cover no-repeat"></div>
         <div style="position:absolute;left:4px;top:4px;width:24px;height:24px;background:url('${uiTex(RACE_ICONS[hero.race] || 'common_33.png')}') center/contain no-repeat"></div>
         <div style="position:absolute;right:4px;top:3px;padding:1px 5px;border-radius:6px;background:rgba(10,16,30,.85);color:${highlight ? '#7dd3fc' : '#ffe873'};font:900 14px/1.2 HVBV-UTM,sans-serif;text-shadow:0 1px 2px #000">${escapeHtml(levelText)}</div>
-        <div style="position:absolute;left:0;right:0;bottom:2px;text-align:center;color:#ffd336;font:900 12px/1 HVBV-UTM,sans-serif;text-shadow:0 1px 2px #000">${hero.stars || 5}★</div>
     `;
+    const stars = originalStarBadge(hero.stars || 5, { width: 70, height: 17 });
+    stars.style.left = '15px';
+    stars.style.bottom = '2px';
+    el.appendChild(stars);
     return el;
 }
 
