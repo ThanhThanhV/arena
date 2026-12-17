@@ -164,7 +164,7 @@ export async function openLine(opts = {}) {
     const line = ui.el('Panel_line');
     if (line) { line.style.bottom = '0px'; line.style.opacity = '1'; }
     ui.show('Button_type_7');
-    ui.text('Text_challenge', 'Lưu');
+    ui.text('Text_challenge', typeof opts.onBattle === 'function' ? 'Khiêu chiến' : 'Lưu');
     ui.text('Text_battle', 'Tự xếp');
     ui.show('Button_formation');
     const formBtn = ui.el('Button_formation');
@@ -384,8 +384,13 @@ export async function openLine(opts = {}) {
                 slots: slots.map((id, i) => ({ slotIndex: i, originalHeroInstanceId: id })),
             });
             await refreshState();
-            showToast('Đã lưu đội hình tướng gốc!');
             close();
+            if (typeof opts.onBattle === 'function') {
+                // Không giữ action lock trong suốt trận; fightDungeon tự quản lý khóa Phó Bản.
+                void opts.onBattle();
+                return;
+            }
+            showToast('Đã lưu đội hình tướng gốc!');
             if (typeof opts.onSaved === 'function') await opts.onSaved();
         } catch (e) {
             showToast(e.message || 'Không lưu được đội hình', true);

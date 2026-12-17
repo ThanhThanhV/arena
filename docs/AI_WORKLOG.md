@@ -2,10 +2,13 @@
 
 Branch: `v2-classic`
 
-- **Đã xử lý:** `static/classic/screens/adventure.js` — sửa khóa luồng đánh lại (replay), tránh trạng thái `busy` cũ chặn lượt đánh mới hoặc `finally` của lượt cũ ghi đè trạng thái lượt mới; bổ sung kiểm tra cấu trúc dữ liệu trận trước khi mở battle.
-- **CI:** GitHub Actions #691 PASS; bước `Run Maven tests` thành công.
-- **Chưa kiểm thử runtime:** chưa xác nhận trực tiếp trên trình duyệt rằng nút Khiêu chiến mở trận đúng, nút hết bị xám sai trạng thái và luồng đánh lại hoạt động.
-- **Trạng thái:** ĐÃ XỬ LÝ CODE / CHƯA TEST THỰC TẾ — A1 vẫn mở, không đánh dấu hoàn thành và chưa chuyển sang A2. Tiếp tục truy nguyên lỗi mở trận ban đầu và kiểm thử sau khi có môi trường runtime.
+- **Đã xử lý code:** 
+  - `static/classic/screens/adventure.js`: sửa khóa luồng đánh lại (replay), tránh trạng thái `busy` cũ chặn lượt mới hoặc `finally` cũ ghi đè trạng thái lượt mới; kiểm tra cấu trúc dữ liệu trận; nút Khiêu chiến chuyển qua bước mở đội hình.
+  - `static/classic/screens/line.js`: bổ sung chế độ mở từ Phó Bản — dùng `UILine` để người chơi xác nhận/lưu đội hình, sau đó mới gọi callback vào trận; nhãn nút đổi thành `Khiêu chiến`. Luồng mở Bày Trận thông thường vẫn giữ nút `Lưu`.
+  - Đối chiếu Lua: `UIAdventureDaily.lua:394-433` mở `UILine` với `instancetype/difficulty/FightGround`; `UILine.lua:675-677, 755-758, 11067-11071` nhận context và gửi `MSG_INSTANCE_CHALLENGE_REQ` khi bắt đầu.
+- **CI:** GitHub Actions #691 PASS cho commit trước đó; thay đổi mới cần CI chạy lại.
+- **Chưa kiểm thử runtime:** chưa xác nhận trực tiếp trên trình duyệt rằng luồng Phó Bản → UILine → trận đánh, khóa nút và đánh lại hoạt động.
+- **Trạng thái:** ĐÃ XỬ LÝ CODE / CHƯA TEST THỰC TẾ — A1 vẫn mở, không đánh dấu hoàn thành và chưa chuyển sang A2.
 
 # AI Work Log — Academy Arena
 

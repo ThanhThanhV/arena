@@ -4,6 +4,7 @@ import { itemCell, openHvbvScreen, uiTex } from '../engine/csb-ui.js';
 import { GameApi } from '../core/api.js';
 import { fmtCompact, refreshState, showToast, state } from '../core/state.js';
 import { playBattle } from './battle.js';
+import { openLine } from './line.js';
 
 let activeUi = null;
 let overview = null;
@@ -224,7 +225,7 @@ function renderAdventure() {
                 btn.appendChild(x); return x;
             })();
             lbl.textContent = rem > 0 ? (t.cleared ? 'Đánh lại' : 'Khiêu chiến') : 'Hết lượt';
-            btn.onclick = (ev) => { ev.stopPropagation(); if (!busy && rem > 0) fightDungeon(d.type, t.difficulty); };
+            btn.onclick = (ev) => { ev.stopPropagation(); if (!busy && rem > 0) openDungeonLine(d.type, t.difficulty); };
         }
         if (!t.unlocked) {
             const nop = q('Button_notopen'); if (nop) nop.classList.remove('hvu-hide');
@@ -259,6 +260,16 @@ async function loadOverview() {
         renderAdventure();
     } catch (e) {
         showToast(e.message || 'Không tải được dữ liệu Mạo Hiểm', true);
+    }
+}
+
+async function openDungeonLine(type, tier) {
+    if (busy) return;
+    try {
+        // Bản gốc mở UILine trước: người chơi xác nhận/xếp đội hình rồi mới gửi MSG_INSTANCE_CHALLENGE_REQ.
+        await openLine({ onBattle: () => fightDungeon(type, tier) });
+    } catch (e) {
+        showToast(e.message || 'Không mở được đội hình Phó Bản', true);
     }
 }
 
