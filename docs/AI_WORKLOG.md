@@ -700,3 +700,10 @@ Branch: `v2-classic`
 - Xác định điểm cần gia cố là `wrapUi.text()` trong `engine/csb-ui.js`: hàm cũ chỉ cập nhật text node trực tiếp đầu tiên và giữ nguyên mọi text node trực tiếp khác của node CSB. Khi node có text node dư từ layout, các lần render tiếp tục để lại phần text/icon emoji cũ.
 - Sửa theo hướng idempotent: giữ một text node trực tiếp, cập nhật nội dung và loại text node trực tiếp dư; không xóa node con để bảo toàn icon hình ảnh gốc của CSB.
 - Chưa xác nhận runtime trên trình duyệt; chờ CI JS syntax và cần kiểm tra chuyển tab lặp lại. UI-7 vẫn 🟡, không tuyên bố đã hết lỗi khi chưa runtime xác minh.
+
+
+## 2026-12-17 — PERF-1: sửa lỗi ClassCastException ở collection revision · Agent: ChatGPT
+
+- Lỗi runtime phát sinh vì repository khai báo query nhiều cột aggregate trả về trực tiếp `Object[]`; khi Spring Data/JPA materialize kết quả, service nhận phần tử đầu tiên là một mảng `Object[]`, không phải `Number` như code giả định.
+- Đổi repository sang `List<Object[]>`, lấy hàng đầu tiên bằng `getFirst()`, kiểm tra trường hợp không có hàng; cập nhật ba test fixture theo đúng kiểu danh sách hàng.
+- Đã sửa trực tiếp trên `v2-classic`; chưa kết luận hết lỗi cho đến khi Maven/CI chạy qua. Không thay đổi `master`.
