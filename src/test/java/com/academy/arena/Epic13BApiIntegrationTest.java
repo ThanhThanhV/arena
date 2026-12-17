@@ -80,7 +80,8 @@ class Epic13BApiIntegrationTest {
         JsonNode next = postJson(s, "/api/main-quest/claim");
         assertEquals(1, next.get("index").asInt());
 
-        // Thông tin cá nhân & tôn hiệu
+        // Thông tin cá nhân & tôn hiệu (cấp tướng hướng dẫn gốc 12516 trước khi mở thẻ cá nhân)
+        getJson(s, "/api/original-heroes/collection");
         JsonNode card = getJson(s, "/api/profile-card");
         assertEquals("NEWBIE", card.get("titleCode").asText());
         assertTrue(card.get("showcase").size() > 0);

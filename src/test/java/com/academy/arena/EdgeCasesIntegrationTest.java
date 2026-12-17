@@ -312,6 +312,15 @@ class EdgeCasesIntegrationTest {
                 .andExpect(status().isNotFound());
 
         // 2. Hero reset must NOT increment D_UPGRADE daily quest counter
+        HeroInstance keeper = new HeroInstance();
+        keeper.setPlayerId(leaderId);
+        keeper.setTemplateCode("SCI_AEGIS");
+        keeper.setLevel(1);
+        keeper.setTier(1);
+        keeper.setStars(3);
+        keeper.setShards(0);
+        heroRepo.save(keeper);
+
         HeroInstance resetTarget = new HeroInstance();
         resetTarget.setPlayerId(leaderId);
         resetTarget.setTemplateCode("DIV_TOHKA");

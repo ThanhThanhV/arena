@@ -1,5 +1,10 @@
 package com.academy.arena;
 
+import com.academy.arena.domain.entity.HeroInstance;
+import com.academy.arena.domain.entity.PlayerProfile;
+import com.academy.arena.repository.HeroInstanceRepository;
+import com.academy.arena.repository.PlayerProfileRepository;
+import com.academy.arena.service.HeroService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
@@ -24,6 +29,12 @@ class DemoMechanicsApiIntegrationTest {
     private MockMvc mockMvc;
     @Autowired
     private ObjectMapper objectMapper;
+    @Autowired
+    private HeroInstanceRepository heroRepo;
+    @Autowired
+    private PlayerProfileRepository playerRepo;
+    @Autowired
+    private HeroService heroService;
 
     private JsonNode getJson(MockHttpSession s, String url) throws Exception {
         return objectMapper.readTree(mockMvc.perform(get(url).session(s)).andExpect(status().isOk())
@@ -35,20 +46,22 @@ class DemoMechanicsApiIntegrationTest {
                 .andReturn().getResponse().getContentAsString());
     }
 
-    private static JsonNode heroByCode(JsonNode state, String code) {
-        for (JsonNode h : state.get("heroes")) {
-            if (code.equals(h.get("templateCode").asText())) return h;
-        }
-        return null;
+    private JsonNode heroByCode(long playerId, String code) {
+        PlayerProfile profile = playerRepo.findById(playerId).orElseThrow();
+        return heroRepo.findByPlayerIdOrderByIdAsc(playerId).stream()
+                .filter(h -> code.equals(h.getTemplateCode()))
+                .findFirst()
+                .map(h -> (JsonNode) objectMapper.valueToTree(heroService.toDto(h, profile)))
+                .orElse(null);
     }
 
     @Test
     void chaosHeroGrantAndCoreOnlySystems() throws Exception {
         MockHttpSession s = new MockHttpSession();
-        getJson(s, "/api/state");
+        long playerId = getJson(s, "/api/state").get("profile").get("id").asLong();
         JsonNode pull = postJson(s, "/api/dev/grant-hero/CHA_KAOS");
         assertEquals("CHAOS", pull.get("faction").asText());
-        assertNotNull(heroByCode(getJson(s, "/api/state"), "CHA_KAOS"));
+        assertNotNull(heroByCode(playerId, "CHA_KAOS"));
 
         // Hỗn Loạn không có Tháp hệ và không có Triệu hồi hệ
         assertEquals(5, getJson(s, "/api/pve/overview").get("factionTowers").size());
@@ -59,9 +72,9 @@ class DemoMechanicsApiIntegrationTest {
     @Test
     void buyEquipAndRemoveSkin() throws Exception {
         MockHttpSession s = new MockHttpSession();
-        getJson(s, "/api/state");
+        long playerId = getJson(s, "/api/state").get("profile").get("id").asLong();
         postJson(s, "/api/dev/grant-hero/MAG_LYRA");
-        long heroId = heroByCode(getJson(s, "/api/state"), "MAG_LYRA").get("id").asLong();
+        long heroId = heroByCode(playerId, "MAG_LYRA").get("id").asLong();
 
         JsonNode list = getJson(s, "/api/heroes/" + heroId + "/skins");
         assertEquals(1, list.get("skins").size());
@@ -72,7 +85,7 @@ class DemoMechanicsApiIntegrationTest {
         JsonNode bought = postJson(s, "/api/heroes/" + heroId + "/skins/" + code + "/buy");
         assertTrue(bought.get("skins").get(0).get("owned").asBoolean());
         assertEquals(code, bought.get("equippedCode").asText());
-        JsonNode hero = heroByCode(getJson(s, "/api/state"), "MAG_LYRA");
+        JsonNode hero = heroByCode(playerId, "MAG_LYRA");
         assertEquals(code, hero.get("skinCode").asText());
         assertFalse(hero.get("skinFilter").asText().isEmpty());
         mockMvc.perform(post("/api/heroes/" + heroId + "/skins/" + code + "/buy").session(s).with(csrf()))

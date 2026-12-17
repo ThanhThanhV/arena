@@ -120,7 +120,11 @@ class Group3SocialApiIntegrationTest {
         MockHttpSession a = new MockHttpSession();
         MockHttpSession b = new MockHttpSession();
         getJson(a, "/api/state");
+        getJson(a, "/api/original-heroes/collection");
+        getJson(a, "/api/original-heroes/formation");
         getJson(b, "/api/state");
+        getJson(b, "/api/original-heroes/collection");
+        getJson(b, "/api/original-heroes/formation");
         getJson(b, "/api/arena/overview");
         JsonNode ov = getJson(a, "/api/arena/overview");
         assertFalse(ov.get("opponents").get(0).get("realPlayer").asBoolean(), "Ô 0 luôn là NPC");

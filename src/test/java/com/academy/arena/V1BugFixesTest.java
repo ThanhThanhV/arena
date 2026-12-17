@@ -296,9 +296,25 @@ class V1BugFixesTest {
         MvcResult stateRes = mockMvc.perform(get("/api/state").session(session))
                 .andExpect(status().isOk())
                 .andReturn();
-        JsonNode heroes = objectMapper.readTree(stateRes.getResponse().getContentAsString()).get("heroes");
-        long h0 = heroes.get(0).get("id").asLong();
-        long h1 = heroes.get(1).get("id").asLong();
+        long playerId = objectMapper.readTree(stateRes.getResponse().getContentAsString()).get("profile").get("id").asLong();
+        HeroInstance hero0 = new HeroInstance();
+        hero0.setPlayerId(playerId);
+        hero0.setTemplateCode("SCI_AEGIS");
+        hero0.setLevel(5);
+        hero0.setTier(1);
+        hero0.setStars(3);
+        hero0.setShards(0);
+        hero0 = heroRepo.save(hero0);
+        HeroInstance hero1 = new HeroInstance();
+        hero1.setPlayerId(playerId);
+        hero1.setTemplateCode("CMB_KIRA");
+        hero1.setLevel(5);
+        hero1.setTier(1);
+        hero1.setStars(3);
+        hero1.setShards(0);
+        hero1 = heroRepo.save(hero1);
+        long h0 = hero0.getId();
+        long h1 = hero1.getId();
 
         String dupSlotBody = """
                 {

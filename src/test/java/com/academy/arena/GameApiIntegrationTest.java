@@ -1,7 +1,14 @@
 package com.academy.arena;
 
+import com.academy.arena.domain.entity.HeroInstance;
+import com.academy.arena.domain.entity.PlayerProfile;
+import com.academy.arena.dto.HeroCodexEntryDto;
+import com.academy.arena.repository.HeroInstanceRepository;
+import com.academy.arena.repository.PlayerProfileRepository;
+import com.academy.arena.service.CodexService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -26,6 +33,15 @@ class GameApiIntegrationTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @Autowired
+    private HeroInstanceRepository heroRepo;
+
+    @Autowired
+    private PlayerProfileRepository playerRepo;
+
+    @Autowired
+    private CodexService codexService;
+
     @Test
     void fullCoreLoopEndpointsWork() throws Exception {
         MockHttpSession session = new MockHttpSession();
@@ -35,11 +51,11 @@ class GameApiIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("classicRoot")));
 
-        // 2. Initial state on isolated guest session
+        // 2. Initial state on isolated guest session (D1: 0 tướng prototype trong /api/state)
         MvcResult stateRes = mockMvc.perform(get("/api/state").session(session))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.profile.username").value("Học Viên #01"))
-                .andExpect(jsonPath("$.heroes", hasSize(greaterThanOrEqualTo(4))))
+                .andExpect(jsonPath("$.heroes", hasSize(0)))
                 .andExpect(jsonPath("$.formationSlots", hasSize(5)))
                 .andExpect(jsonPath("$.formationPatterns", hasSize(6)))
                 .andExpect(jsonPath("$.stages", hasSize(15)))
@@ -48,8 +64,28 @@ class GameApiIntegrationTest {
                 .andReturn();
 
         JsonNode stateJson = objectMapper.readTree(stateRes.getResponse().getContentAsString());
-        long firstHeroId = stateJson.get("heroes").get(0).get("id").asLong();
-        int startShards = stateJson.get("heroes").get(0).get("shards").asInt();
+        long playerId = stateJson.get("profile").get("id").asLong();
+        HeroInstance seededFirst = new HeroInstance();
+        seededFirst.setPlayerId(playerId);
+        seededFirst.setTemplateCode("SCI_AEGIS");
+        seededFirst.setLevel(5);
+        seededFirst.setTier(1);
+        seededFirst.setStars(3);
+        seededFirst.setShards(0);
+        seededFirst = heroRepo.save(seededFirst);
+
+        HeroInstance seededSecond = new HeroInstance();
+        seededSecond.setPlayerId(playerId);
+        seededSecond.setTemplateCode("CMB_KIRA");
+        seededSecond.setLevel(5);
+        seededSecond.setTier(1);
+        seededSecond.setStars(3);
+        seededSecond.setShards(0);
+        seededSecond = heroRepo.save(seededSecond);
+
+        long firstHeroId = seededFirst.getId();
+        long secondHeroId = seededSecond.getId();
+        int startShards = seededFirst.getShards();
         long eq0Id = stateJson.get("equipments").get(0).get("id").asLong();
         long eq1Id = stateJson.get("equipments").get(1).get("id").asLong();
         long eq2Id = stateJson.get("equipments").get(2).get("id").asLong();
@@ -112,25 +148,16 @@ class GameApiIntegrationTest {
                   ]
                 }
                 """.formatted(firstHeroId);
-        MvcResult formRes = mockMvc.perform(put("/api/formation")
+        mockMvc.perform(put("/api/formation")
                         .session(session)
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(formationBody))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.profile.formationPattern").value("ARROW"))
-                .andExpect(jsonPath("$.formationSlots[0].gridCell").value(1))
-                .andReturn();
+                .andExpect(jsonPath("$.formationSlots[0].gridCell").value(1));
 
-        JsonNode afterFormJson = objectMapper.readTree(formRes.getResponse().getContentAsString());
-        long undeployedHeroId = -1;
-        for (JsonNode h : afterFormJson.get("heroes")) {
-            if (h.get("id").asLong() != firstHeroId) {
-                undeployedHeroId = h.get("id").asLong();
-                break;
-            }
-        }
-        mockMvc.perform(post("/api/heroes/" + undeployedHeroId + "/dismantle").session(session).with(csrf()))
+        mockMvc.perform(post("/api/heroes/" + secondHeroId + "/dismantle").session(session).with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.soulCoinsGained", greaterThan(0)));
 
@@ -139,7 +166,9 @@ class GameApiIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.pulls", hasSize(10)));
 
-        // 9. Battle Stage 1 & malformed JSON error handler
+        // 9. Battle Stage 1 (với đội hình tướng gốc canonical) & malformed JSON error handler
+        mockMvc.perform(get("/api/original-heroes/collection").session(session)).andExpect(status().isOk());
+        mockMvc.perform(get("/api/original-heroes/formation").session(session)).andExpect(status().isOk());
         mockMvc.perform(post("/api/campaign/battle/1").session(session).with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.stageNumber").value(1))
@@ -159,21 +188,36 @@ class GameApiIntegrationTest {
         MockHttpSession session = new MockHttpSession();
         MvcResult stateRes = mockMvc.perform(get("/api/state").session(session))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.codex", hasSize(19)))
+                .andExpect(jsonPath("$.codex", hasSize(0)))
                 .andReturn();
 
         JsonNode root = objectMapper.readTree(stateRes.getResponse().getContentAsString());
+        long playerId = root.get("profile").get("id").asLong();
         long gemsBefore = root.get("profile").get("gems").asLong();
+
+        HeroInstance owned = new HeroInstance();
+        owned.setPlayerId(playerId);
+        owned.setTemplateCode("SCI_AEGIS");
+        owned.setLevel(5);
+        owned.setTier(1);
+        owned.setStars(3);
+        owned.setShards(0);
+        heroRepo.save(owned);
+
+        PlayerProfile profile = playerRepo.findById(playerId).orElseThrow();
+        List<HeroCodexEntryDto> codexEntries = codexService.buildCodexList(
+                profile, heroRepo.findByPlayerIdOrderByIdAsc(playerId));
+        org.junit.jupiter.api.Assertions.assertEquals(19, codexEntries.size());
         String claimableCode = null;
         long expectedReward = 0L;
         String unownedCode = null;
-        for (JsonNode c : root.get("codex")) {
-            if (c.get("canClaimReward").asBoolean() && claimableCode == null) {
-                claimableCode = c.get("templateCode").asText();
-                expectedReward = c.get("rewardGems").asLong();
+        for (HeroCodexEntryDto c : codexEntries) {
+            if (c.canClaimReward() && claimableCode == null) {
+                claimableCode = c.templateCode();
+                expectedReward = c.rewardGems();
             }
-            if (!c.get("owned").asBoolean() && unownedCode == null) {
-                unownedCode = c.get("templateCode").asText();
+            if (!c.owned() && unownedCode == null) {
+                unownedCode = c.templateCode();
             }
         }
         org.junit.jupiter.api.Assertions.assertNotNull(claimableCode, "Starter profile must have claimable codex entry");

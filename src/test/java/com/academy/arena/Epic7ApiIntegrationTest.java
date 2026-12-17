@@ -1,5 +1,7 @@
 package com.academy.arena;
 
+import com.academy.arena.domain.entity.HeroInstance;
+import com.academy.arena.repository.HeroInstanceRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
@@ -25,6 +27,9 @@ class Epic7ApiIntegrationTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @Autowired
+    private HeroInstanceRepository heroRepo;
+
     @Test
     void pveModesInventoryAndShopWorkEndToEnd() throws Exception {
         MockHttpSession session = new MockHttpSession();
@@ -36,7 +41,15 @@ class Epic7ApiIntegrationTest {
         JsonNode stateJson = objectMapper.readTree(stateRes.getResponse().getContentAsString());
         mockMvc.perform(get("/api/original-heroes/collection").session(session)).andExpect(status().isOk());
         mockMvc.perform(get("/api/original-heroes/formation").session(session)).andExpect(status().isOk());
-        long heroId = stateJson.get("heroes").get(0).get("id").asLong();
+        long playerId = stateJson.get("profile").get("id").asLong();
+        HeroInstance legacyHero = new HeroInstance();
+        legacyHero.setPlayerId(playerId);
+        legacyHero.setTemplateCode("SCI_AEGIS");
+        legacyHero.setLevel(5);
+        legacyHero.setTier(1);
+        legacyHero.setStars(3);
+        legacyHero.setShards(0);
+        long heroId = heroRepo.save(legacyHero).getId();
 
         // 1. PvE Overview
         MvcResult ovRes = mockMvc.perform(get("/api/pve/overview").session(session))

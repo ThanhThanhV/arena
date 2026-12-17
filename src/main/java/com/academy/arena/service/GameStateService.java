@@ -150,153 +150,71 @@ public class GameStateService {
 
         List<EquipmentInstance> allEquipmentEntities = equipmentRepo.findByPlayerIdOrderByIdAsc(profile.getId());
         Map<EquipmentGrade, Long> unequippedCounts = equipmentService.countUnequippedByGrade(allEquipmentEntities);
-        Map<Long, List<EquipmentInstance>> eqByHero = new HashMap<>();
-        for (EquipmentInstance eq : allEquipmentEntities) {
-            if (eq.getEquippedHeroId() != null) {
-                eqByHero.computeIfAbsent(eq.getEquippedHeroId(), k -> new ArrayList<>()).add(eq);
-            }
-        }
         List<EquipmentDto> equipmentDtos = allEquipmentEntities.stream()
                 .map(eq -> equipmentService.toDto(eq, unequippedCounts))
                 .toList();
 
         List<ArtifactDto> artifactDtos = artifactService.getArtifactDtos(profile);
-        CombatEngineService.ArtifactCombatSpec artifactSpec = artifactService.getEquippedCombatSpec(profile);
-        Map<HeroRole, Integer> techLevels = teamBuilder.loadGuildTechLevels(profile.getId());
 
         List<FormationSlot> slots = slotRepo.findByPlayerIdOrderBySlotIndexAsc(profile.getId());
-        Set<Long> deployedIds = new HashSet<>();
-        for (FormationSlot s : slots) {
-            if (s.getHeroInstanceId() != null) {
-                deployedIds.add(s.getHeroInstanceId());
-            }
-        }
-
-        List<HeroInstance> heroEntities = heroRepo.findByPlayerIdOrderByIdAsc(profile.getId());
-        Map<Long, HeroInstance> heroMap = new HashMap<>();
-        heroEntities.forEach(h -> heroMap.put(h.getId(), h));
 
         List<TalentItemInstance> allTalentEntities = talentItemRepo.findByPlayerIdOrderByIdAsc(profile.getId());
         Map<TalentService.TalentKey, Integer> unequippedTalentCounts = TalentService.countUnequippedByCodeAndGrade(allTalentEntities);
-        Map<Long, List<TalentItemInstance>> talentsByHero = new HashMap<>();
-        for (TalentItemInstance ht : allTalentEntities) {
-            if (ht.getEquippedHeroId() != null) {
-                talentsByHero.computeIfAbsent(ht.getEquippedHeroId(), k -> new ArrayList<>()).add(ht);
-            }
-        }
         List<TalentItemDto> talentItemDtos = allTalentEntities.stream()
                 .map(ti -> TalentService.toItemDto(ti, profile.getGold(), unequippedTalentCounts))
                 .toList();
 
         List<SigilInstance> allSigilEntities = sigilRepo.findByPlayerIdOrderByIdAsc(profile.getId());
         Map<SigilService.SigilKey, Integer> unequippedSigilCounts = SigilService.countUnequippedByTypeAndGrade(allSigilEntities);
-        Map<Long, List<SigilInstance>> sigilsByHero = new HashMap<>();
-        for (SigilInstance s : allSigilEntities) {
-            if (s.getEquippedHeroId() != null) {
-                sigilsByHero.computeIfAbsent(s.getEquippedHeroId(), k -> new ArrayList<>()).add(s);
-            }
-        }
         List<SigilDto> sigilDtos = allSigilEntities.stream()
                 .map(s -> SigilService.toDto(s, profile.getGold(), unequippedSigilCounts))
                 .toList();
 
         List<RelicInstance> allRelicEntities = relicRepo.findByPlayerIdOrderByIdAsc(profile.getId());
         Map<RelicService.RelicKey, Integer> unequippedRelicCounts = RelicService.countUnequippedByKey(allRelicEntities);
-        Map<Long, List<RelicInstance>> relicsByHero = new HashMap<>();
-        for (RelicInstance r : allRelicEntities) {
-            if (r.getEquippedHeroId() != null) {
-                relicsByHero.computeIfAbsent(r.getEquippedHeroId(), k -> new ArrayList<>()).add(r);
-            }
-        }
         List<RelicDto> relicDtos = allRelicEntities.stream()
                 .map(r -> RelicService.toDto(r, profile.getGold(), unequippedRelicCounts))
                 .toList();
 
-        List<HeroDto> heroDtos = heroEntities.stream()
-                .map(h -> heroService.toDto(
-                        h,
-                        profile,
-                        eqByHero.getOrDefault(h.getId(), List.of()),
-                        deployedIds.contains(h.getId()),
-                        unequippedCounts,
-                        techLevels,
-                        talentsByHero.getOrDefault(h.getId(), List.of()),
-                        unequippedTalentCounts,
-                        sigilsByHero.getOrDefault(h.getId(), List.of()),
-                        unequippedSigilCounts,
-                        relicsByHero.getOrDefault(h.getId(), List.of()),
-                        unequippedRelicCounts,
-                        heroEntities,
-                        deployedIds
-                ))
-                .sorted(Comparator.comparingLong((HeroDto h) -> h.stats().combatPower()).reversed())
-                .toList();
+        // D1: /api/state không trả dữ liệu tướng prototype (hero_instances);
+        // danh sách tướng gốc canonical đi qua /api/original-heroes/collection và /api/original-heroes/formation.
+        List<HeroDto> heroDtos = List.of();
 
         List<FormationSlotDto> slotDtos = new ArrayList<>();
-        List<Faction> teamFactions = new ArrayList<>();
-        FormationPattern activePattern = profile.getFormationPattern();
+        FormationPattern activePattern = profile.getFormationPattern() != null
+                ? profile.getFormationPattern()
+                : FormationPattern.APK_RING_WIND;
         for (FormationSlot s : slots) {
             if (s.getSlotIndex() < 0 || s.getSlotIndex() >= FormationPattern.MAX_TEAM_SIZE) {
                 continue;
             }
             int gridCell = activePattern.getGridCellForSlot(s.getSlotIndex());
-            slotDtos.add(new FormationSlotDto(s.getSlotIndex(), gridCell <= 2, gridCell, s.getHeroInstanceId()));
-            if (s.getHeroInstanceId() != null) {
-                HeroInstance h = heroMap.get(s.getHeroInstanceId());
-                if (h != null) {
-                    teamFactions.add(catalog.getHero(h.getTemplateCode()).faction());
-                }
-            }
+            slotDtos.add(new FormationSlotDto(s.getSlotIndex(), gridCell <= 2, gridCell, s.getOriginalHeroInstanceId()));
         }
 
-        FactionAuraDto aura = statCalc.computeFactionAura(teamFactions);
+        // D1: Lực chiến và tổng chỉ số ra trận chỉ tính từ đội hình tướng gốc canonical.
+        FactionAuraDto aura = new FactionAuraDto("Đội hình gốc", "Chưa bày trận.", 0.0, 0.0, 0.0);
         long totalPower = 0L;
         long deployedSumHp = 0L;
         long deployedSumAtk = 0L;
         long deployedSumDef = 0L;
         int deployedSumSpd = 0;
         int deployedCount = 0;
-        boolean hasOriginalDeployed = slots.stream().anyMatch(s -> s.getOriginalHeroInstanceId() != null);
-        if (hasOriginalDeployed) {
-            try {
-                var built = teamBuilder.buildActiveFormationTeam(profile);
-                totalPower = built.totalPower();
-                for (CombatUnit u : built.units()) {
-                    deployedSumHp += u.getMaxHp();
-                    deployedSumAtk += u.getEffectiveAtk();
-                    deployedSumDef += u.getEffectiveDef();
-                    deployedSumSpd += u.getEffectiveSpd();
-                    deployedCount++;
-                }
-            } catch (RuntimeException ignored) {
-                // Giữ tổng = 0 nếu chưa có đơn vị hợp lệ
+        try {
+            var built = teamBuilder.buildActiveFormationTeam(profile);
+            if (built.aura() != null) {
+                aura = built.aura();
             }
-        } else {
-            for (FormationSlot s : slots) {
-                if (s.getSlotIndex() < 0 || s.getSlotIndex() >= FormationPattern.MAX_TEAM_SIZE) {
-                    continue;
-                }
-                if (s.getHeroInstanceId() != null) {
-                    HeroInstance h = heroMap.get(s.getHeroInstanceId());
-                    if (h != null) {
-                        HeroTemplate t = catalog.getHero(h.getTemplateCode());
-                        List<EquipmentInstance> gear = eqByHero.getOrDefault(h.getId(), List.of());
-                        List<TalentItemInstance> heroTalents = talentsByHero.getOrDefault(h.getId(), List.of());
-                        List<SigilInstance> heroSigils = sigilsByHero.getOrDefault(h.getId(), List.of());
-                        List<RelicInstance> heroRelics = relicsByHero.getOrDefault(h.getId(), List.of());
-                        int gridCell = activePattern.getGridCellForSlot(s.getSlotIndex());
-                        HeroStatsDto effective = teamBuilder.computeFullUnitStats(
-                                t, h, gear, heroTalents, heroSigils, heroRelics, techLevels, artifactSpec, gridCell, activePattern, aura
-                        );
-                        totalPower += effective.combatPower();
-                        deployedSumHp += effective.hp();
-                        deployedSumAtk += effective.atk();
-                        deployedSumDef += effective.def();
-                        deployedSumSpd += effective.spd();
-                        deployedCount++;
-                    }
-                }
+            totalPower = built.totalPower();
+            for (CombatUnit u : built.units()) {
+                deployedSumHp += u.getMaxHp();
+                deployedSumAtk += u.getEffectiveAtk();
+                deployedSumDef += u.getEffectiveDef();
+                deployedSumSpd += u.getEffectiveSpd();
+                deployedCount++;
             }
+        } catch (RuntimeException ignored) {
+            // Giữ tổng = 0 nếu chưa có đơn vị tướng gốc hợp lệ
         }
         DuelDiskDto duelDiskDto = duelDiskService.buildDto(
                 profile, deployedSumHp, deployedSumAtk, deployedSumDef, deployedSumSpd, deployedCount
@@ -322,7 +240,7 @@ public class GameStateService {
         }
 
         List<GameStateDto.FormationPatternInfo> patternInfos = Arrays.stream(FormationPattern.values())
-                .filter(p -> !p.isOriginalApkArrangement())
+                .filter(FormationPattern::isOriginalApkArrangement)
                 .map(p -> new GameStateDto.FormationPatternInfo(
                         p, p.getDisplayName(), p.getShapeCode(), p.getDescription(), p.getActiveCells()
                 ))
@@ -332,7 +250,8 @@ public class GameStateService {
                 .map(f -> new GameStateDto.FactionInfo(f, f.getDisplayName(), f.getColorHex(), f.getCounterDesc()))
                 .toList();
 
-        List<HeroCodexEntryDto> codexEntries = codexService.buildCodexList(profile, heroEntities);
+        // D1: Không trả danh mục 19 tướng prototype trong /api/state (đồ giám tướng gốc dùng /api/original-heroes/codex).
+        List<HeroCodexEntryDto> codexEntries = List.of();
         List<TalentCatalogEntryDto> talentCatalog = talentService.getTalentCatalog();
 
         return new GameStateDto(

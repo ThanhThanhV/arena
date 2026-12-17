@@ -2,14 +2,19 @@ package com.academy.arena;
 
 import com.academy.arena.domain.catalog.GameCatalog;
 import com.academy.arena.domain.catalog.HeroTemplate;
+import com.academy.arena.domain.entity.HeroInstance;
+import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.domain.enums.BattleEventType;
 import com.academy.arena.domain.enums.StatusEffectType;
 import com.academy.arena.domain.enums.TalentCode;
 import com.academy.arena.dto.BattleReportDto;
 import com.academy.arena.dto.FactionAuraDto;
 import com.academy.arena.dto.HeroStatsDto;
+import com.academy.arena.repository.HeroInstanceRepository;
+import com.academy.arena.repository.PlayerProfileRepository;
 import com.academy.arena.service.CombatEngineService;
 import com.academy.arena.service.CombatUnit;
+import com.academy.arena.service.HeroService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
@@ -40,6 +45,15 @@ class TalentSystemTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @Autowired
+    private HeroInstanceRepository heroRepo;
+
+    @Autowired
+    private PlayerProfileRepository playerRepo;
+
+    @Autowired
+    private HeroService heroService;
+
     private final GameCatalog catalog = new GameCatalog();
     private final CombatEngineService combatEngine = new CombatEngineService();
 
@@ -57,8 +71,11 @@ class TalentSystemTest {
                 .andExpect(jsonPath("$.profile.talentEssence", greaterThan(0)))
                 .andReturn();
         JsonNode stateJson = objectMapper.readTree(stateRes.getResponse().getContentAsString());
+        long playerId = stateJson.get("profile").get("id").asLong();
+        HeroInstance seeded0 = seedLegacyHero(playerId, "SCI_AEGIS");
+        seedLegacyHero(playerId, "CMB_KIRA");
 
-        JsonNode heroNode = stateJson.get("heroes").get(0);
+        JsonNode heroNode = findHeroNode(stateJson, seeded0.getId());
         long heroId = heroNode.get("id").asLong();
         int stars = heroNode.get("stars").asInt();
 
@@ -238,7 +255,9 @@ class TalentSystemTest {
         assertEquals(54_000L, com.academy.arena.service.TalentService.getDecomposeShards(TalentCode.SACRED_MEND, 4));
 
         // Thiên Phú đang gắn trên tướng không được tách
-        JsonNode heroNode = after.get("heroes").get(0);
+        long playerId = after.get("profile").get("id").asLong();
+        HeroInstance seeded = seedLegacyHero(playerId, "SCI_AEGIS");
+        JsonNode heroNode = findHeroNode(after, seeded.getId());
         long heroId = heroNode.get("id").asLong();
         int stars = heroNode.get("stars").asInt();
         while (stars < 5) {
@@ -430,12 +449,16 @@ class TalentSystemTest {
         MockHttpSession session = new MockHttpSession();
         MvcResult stateRes = mockMvc.perform(get("/api/state").session(session))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.heroes[0].stats.critDamage", greaterThanOrEqualTo(1.5)))
-                .andExpect(jsonPath("$.heroes[0].stats.accuracy", greaterThanOrEqualTo(1.0)))
-                .andExpect(jsonPath("$.heroes[0].stats.dodge", greaterThan(0.0)))
-                .andExpect(jsonPath("$.heroes[0].stats.effectResist", greaterThan(0.0)))
                 .andReturn();
         assertNotNull(stateRes.getResponse().getContentAsString());
+        JsonNode stateJson = objectMapper.readTree(stateRes.getResponse().getContentAsString());
+        long playerId = stateJson.get("profile").get("id").asLong();
+        HeroInstance seeded = seedLegacyHero(playerId, "SCI_AEGIS");
+        JsonNode heroNode = findHeroNode(stateJson, seeded.getId());
+        assertTrue(heroNode.get("stats").get("critDamage").asDouble() >= 1.5);
+        assertTrue(heroNode.get("stats").get("accuracy").asDouble() >= 1.0);
+        assertTrue(heroNode.get("stats").get("dodge").asDouble() > 0.0);
+        assertTrue(heroNode.get("stats").get("effectResist").asDouble() > 0.0);
 
         // Combat Dodge verification: target with 35% dodge vs attacker with 100% accuracy
         HeroTemplate kael = catalog.getHero("SCI_KAEL");
@@ -455,8 +478,6 @@ class TalentSystemTest {
                 "Target with 35% dodge should trigger Né tránh during combat");
 
         // Equip newly added extended-attribute talent (PHANTOM_STEP -> dodge, DAMAGE_AMP -> damageBonus)
-        JsonNode stateJson = objectMapper.readTree(stateRes.getResponse().getContentAsString());
-        JsonNode heroNode = stateJson.get("heroes").get(0);
         long heroId = heroNode.get("id").asLong();
         double dodgeBefore = heroNode.get("stats").get("dodge").asDouble();
         List<Long> phantomIds = findUnequippedTalentIds(stateJson, "PHANTOM_STEP", 1);
@@ -491,8 +512,9 @@ class TalentSystemTest {
         JsonNode init = objectMapper.readTree(
                 mockMvc.perform(get("/api/state").session(session)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString()
         );
-        long heroId = init.get("heroes").get(0).get("id").asLong();
-        int stars = init.get("heroes").get(0).get("stars").asInt();
+        HeroInstance seeded = seedLegacyHero(init.get("profile").get("id").asLong(), "SCI_AEGIS");
+        long heroId = seeded.getId();
+        int stars = seeded.getStars();
         while (stars < 5) {
             mockMvc.perform(post("/api/heroes/" + heroId + "/buy-shards").with(csrf()).session(session)).andExpect(status().isOk());
             mockMvc.perform(post("/api/heroes/" + heroId + "/buy-shards").with(csrf()).session(session)).andExpect(status().isOk());
@@ -560,7 +582,8 @@ class TalentSystemTest {
                 .andReturn();
         JsonNode stateJson = objectMapper.readTree(stateRes.getResponse().getContentAsString());
 
-        JsonNode heroNode = stateJson.get("heroes").get(0);
+        HeroInstance seeded = seedLegacyHero(stateJson.get("profile").get("id").asLong(), "SCI_AEGIS");
+        JsonNode heroNode = findHeroNode(stateJson, seeded.getId());
         long heroId = heroNode.get("id").asLong();
         int stars = heroNode.get("stars").asInt();
         while (stars < 5) {
@@ -678,7 +701,8 @@ class TalentSystemTest {
                 .andReturn();
 
         JsonNode stateJson = objectMapper.readTree(stateRes.getResponse().getContentAsString());
-        JsonNode firstHero = stateJson.get("heroes").get(0);
+        HeroInstance seeded = seedLegacyHero(stateJson.get("profile").get("id").asLong(), "SCI_AEGIS");
+        JsonNode firstHero = findHeroNode(stateJson, seeded.getId());
         long heroId = firstHero.get("id").asLong();
         long pwrBefore = firstHero.get("stats").get("combatPower").asLong();
 
@@ -821,13 +845,23 @@ class TalentSystemTest {
                 "Duel Disk must trigger at the START of each round BEFORE hero turns!");
     }
 
+    private HeroInstance seedLegacyHero(long playerId, String templateCode) {
+        HeroInstance h = new HeroInstance();
+        h.setPlayerId(playerId);
+        h.setTemplateCode(templateCode);
+        h.setLevel(5);
+        h.setTier(1);
+        h.setStars(3);
+        h.setShards(0);
+        return heroRepo.save(h);
+    }
+
     private JsonNode findHeroNode(JsonNode stateJson, long heroId) {
-        for (JsonNode h : stateJson.get("heroes")) {
-            if (h.get("id").asLong() == heroId) {
-                return h;
-            }
-        }
-        throw new AssertionError("Hero #" + heroId + " not found");
+        long playerId = stateJson.get("profile").get("id").asLong();
+        PlayerProfile profile = playerRepo.findById(playerId).orElseThrow();
+        HeroInstance hero = heroRepo.findById(heroId)
+                .orElseThrow(() -> new AssertionError("Hero #" + heroId + " not found"));
+        return objectMapper.valueToTree(heroService.toDto(hero, profile));
     }
 
     private List<Long> findUnequippedTalentIds(JsonNode stateJson, String code, int grade) {

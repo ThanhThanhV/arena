@@ -1,6 +1,8 @@
 package com.academy.arena;
 
+import com.academy.arena.domain.entity.HeroInstance;
 import com.academy.arena.domain.entity.PlayerProfile;
+import com.academy.arena.repository.HeroInstanceRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -31,6 +33,8 @@ class Epic13ApiIntegrationTest {
     private ObjectMapper objectMapper;
     @Autowired
     private PlayerProfileRepository playerRepo;
+    @Autowired
+    private HeroInstanceRepository heroRepo;
 
     private JsonNode getJson(MockHttpSession s, String url) throws Exception {
         return objectMapper.readTree(mockMvc.perform(get(url).session(s)).andExpect(status().isOk())
@@ -92,14 +96,15 @@ class Epic13ApiIntegrationTest {
         assertEquals(300, res.get("state").get("heroCards").asInt());
 
         // Chuyển đổi tướng vừa nhận (không ở đội hình)
-        JsonNode heroes = getJson(s, "/api/state").get("heroes");
-        long newest = heroes.get(heroes.size() - 1).get("id").asLong();
-        String beforeCode = heroes.get(heroes.size() - 1).get("templateCode").asText();
+        List<HeroInstance> heroes = heroRepo.findByPlayerIdOrderByIdAsc(id);
+        HeroInstance newestHero = heroes.get(heroes.size() - 1);
+        long newest = newestHero.getId();
+        String beforeCode = newestHero.getTemplateCode();
         JsonNode t = objectMapper.readTree(mockMvc.perform(post("/api/faction-summon/transmute/" + newest).session(s).with(csrf()))
                 .andReturn().getResponse().getContentAsString());
         if (t.has("state")) {
-            JsonNode after = getJson(s, "/api/state").get("heroes");
-            String afterCode = after.get(after.size() - 1).get("templateCode").asText();
+            List<HeroInstance> after = heroRepo.findByPlayerIdOrderByIdAsc(id);
+            String afterCode = after.get(after.size() - 1).getTemplateCode();
             assertNotEquals(beforeCode, afterCode);
         }
 
@@ -114,6 +119,14 @@ class Epic13ApiIntegrationTest {
     void bountyBoardQuickDispatchAndClaim() throws Exception {
         MockHttpSession s = new MockHttpSession();
         long id = pid(s);
+        HeroInstance dispatchHero = new HeroInstance();
+        dispatchHero.setPlayerId(id);
+        dispatchHero.setTemplateCode("SCI_AEGIS");
+        dispatchHero.setLevel(5);
+        dispatchHero.setTier(1);
+        dispatchHero.setStars(3);
+        dispatchHero.setShards(0);
+        heroRepo.save(dispatchHero);
         JsonNode board = getJson(s, "/api/bounty");
         assertEquals(6, board.get("quests").size());
 

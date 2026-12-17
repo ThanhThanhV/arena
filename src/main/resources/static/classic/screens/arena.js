@@ -68,9 +68,37 @@ export async function openArena() {
     ui.text('Text_coll_box_num', '(0 trận)');
     const rivalTpl = ui.el('Panel_rivals_show');
     const playerTpl = ui.el('Panel_player');
+    let myLeadHeadUrl = '';
+
+    async function loadMyLeadHead() {
+        try {
+            const col = await GameApi.getOriginalHeroCollection();
+            const form = await GameApi.getOriginalHeroFormation();
+            const byInst = new Map();
+            let fallbackModel = null;
+            for (const entry of (col?.heroes || [])) {
+                const defModel = entry?.source?.modelId || null;
+                for (const inst of (entry?.instances || [])) {
+                    const mid = inst?.selectedModelId || defModel;
+                    if (mid) {
+                        byInst.set(Number(inst.instanceId ?? inst.id), mid);
+                        if (!fallbackModel) fallbackModel = mid;
+                    }
+                }
+            }
+            let leadModel = null;
+            for (const s of (form?.slots || [])) {
+                const mid = byInst.get(Number(s?.originalHeroInstanceId));
+                if (mid) { leadModel = mid; break; }
+            }
+            const mid = leadModel || fallbackModel;
+            if (mid) myLeadHeadUrl = `/classic-game/res/icon/HeroHead/herohead_${mid}.png`;
+        } catch { /* ignore */ }
+    }
 
     async function load(fn) {
         try {
+            if (!myLeadHeadUrl) await loadMyLeadHead();
             ov = await (fn ? fn() : GameApi.getArenaOverview());
             t0 = performance.now();
             draw();
@@ -278,8 +306,7 @@ export async function openArena() {
         ui.text('Text_my_rank_player', String(ov.playerRank));
         ui.hide('Image_my_rank_player');
         ui.hide('Button_my_likeit');
-        const myLead = (state.data?.heroes || []).find(h => h.deployedInFormation) || (state.data?.heroes || [])[0];
-        head(ui.el('Panel_player_my')?.querySelector('[data-n="Image_head_bg"]'), myLead ? heroHeadUrl(myLead) : '', state.data?.profile?.playerLevel);
+        head(ui.el('Panel_player_my')?.querySelector('[data-n="Image_head_bg"]'), myLeadHeadUrl, state.data?.profile?.playerLevel);
     }
 
     // ------------------------------------------------ Thưởng ngày

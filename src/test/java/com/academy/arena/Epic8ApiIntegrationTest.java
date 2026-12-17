@@ -55,29 +55,21 @@ class Epic8ApiIntegrationTest {
         profile.setGems(Math.max(profile.getGems(), 1_000L));
         playerRepo.save(profile);
 
-        long firstOwnedId = stateJson.get("heroes").get(0).get("id").asLong();
+        long firstOwnedId = -1L;
         String deployedRole = "DPS";
-        long deployedHeroId = firstOwnedId;
-        for (JsonNode slot : stateJson.get("formationSlots")) {
-            if (!slot.get("heroInstanceId").isNull()) {
-                deployedHeroId = slot.get("heroInstanceId").asLong();
-                break;
-            }
-        }
-        for (JsonNode h : stateJson.get("heroes")) {
-            if (h.get("id").asLong() == deployedHeroId) {
-                deployedRole = h.get("role").asText();
-                break;
-            }
-        }
-        // Guild Tech must upgrade the actual canonical starter hero role, not a prototype role.
+        // Guild Tech & Arena defense use the actual canonical starter hero (12516 Angewomon).
         for (JsonNode entry : originalCollection.get("heroes")) {
             if (entry.get("originalHeroId").asLong() == 12516L) {
                 deployedRole = OriginalHeroStatCalculatorService
                         .mapHeroTypeToRole(entry.get("source").path("type").asInt()).name();
+                if (entry.path("instances").size() > 0) {
+                    firstOwnedId = entry.path("instances").get(0).path("instanceId").asLong();
+                }
                 break;
             }
         }
+        assertTrue(firstOwnedId > 0L, "Canonical starter hero 12516 must be owned");
+        long deployedHeroId = firstOwnedId;
 
         // 1. Arena overview
         MvcResult initialArenaOv = mockMvc.perform(get("/api/arena/overview").session(session))

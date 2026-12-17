@@ -7,6 +7,7 @@ import com.academy.arena.domain.catalog.HeroTemplate;
 import com.academy.arena.domain.entity.ArenaProfile;
 import com.academy.arena.domain.entity.FormationSlot;
 import com.academy.arena.domain.entity.HeroInstance;
+import com.academy.arena.domain.entity.OriginalHeroInstance;
 import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.domain.entity.UserAccount;
 import com.academy.arena.domain.enums.Faction;
@@ -23,6 +24,7 @@ import com.academy.arena.dto.ShopStateDto;
 import com.academy.arena.repository.ArenaProfileRepository;
 import com.academy.arena.repository.FormationSlotRepository;
 import com.academy.arena.repository.HeroInstanceRepository;
+import com.academy.arena.repository.OriginalHeroInstanceRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
 import com.academy.arena.repository.UserAccountRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -143,6 +145,7 @@ public class ArenaService {
     private final ArenaProfileRepository arenaRepo;
     private final FormationSlotRepository slotRepo;
     private final HeroInstanceRepository heroRepo;
+    private final OriginalHeroInstanceRepository originalHeroRepo;
     private final UserAccountRepository userAccountRepo;
     private final InventoryService inventoryService;
     private final GameCatalog catalog;
@@ -163,6 +166,7 @@ public class ArenaService {
                         ArenaProfileRepository arenaRepo,
                         FormationSlotRepository slotRepo,
                         HeroInstanceRepository heroRepo,
+                        OriginalHeroInstanceRepository originalHeroRepo,
                         UserAccountRepository userAccountRepo,
                         InventoryService inventoryService,
                         GameCatalog catalog,
@@ -175,6 +179,7 @@ public class ArenaService {
         this.arenaRepo = arenaRepo;
         this.slotRepo = slotRepo;
         this.heroRepo = heroRepo;
+        this.originalHeroRepo = originalHeroRepo;
         this.userAccountRepo = userAccountRepo;
         this.inventoryService = inventoryService;
         this.catalog = catalog;
@@ -191,12 +196,9 @@ public class ArenaService {
         ArenaProfile arena = getOrCreateArenaProfile(profile.getId());
 
         List<Long> defSlots = resolveDefenseSlotHeroIds(profile.getId(), arena);
-        long defensePower;
-        try {
-            defensePower = teamBuilder.buildTeamFromSlotHeroIds(profile, defSlots, "Chưa có đội hình thủ!").totalPower();
-        } catch (IllegalStateException ex) {
-            defensePower = 0L;
-        }
+        long defensePower = resolveDefenseTeam(profile, arena, true)
+                .map(CombatTeamBuilderService.TeamBuild::totalPower)
+                .orElse(0L);
 
         long referencePower = Math.max(5000L, resolveActiveAttackPower(profile, defensePower));
         List<ArenaOverviewDto.OpponentDto> opponents = new ArrayList<>();
@@ -254,12 +256,9 @@ public class ArenaService {
             if (other == null) {
                 continue;
             }
-            long otherPower = 0L;
-            try {
-                List<Long> otherDefSlots = resolveDefenseSlotHeroIds(other.getId(), otherArena);
-                otherPower = teamBuilder.buildTeamFromSlotHeroIds(other, otherDefSlots, "").totalPower();
-            } catch (IllegalStateException ignored) {
-            }
+            long otherPower = resolveDefenseTeam(other, otherArena, true)
+                    .map(CombatTeamBuilderService.TeamBuild::totalPower)
+                    .orElse(0L);
             candidates.add(new RankCandidate(
                     other.getUsername(),
                     resolveRankTierName(otherArena.getRating()),
@@ -336,8 +335,9 @@ public class ArenaService {
             throw new IllegalArgumentException("Đội hình phòng thủ tối đa " + FormationPattern.MAX_TEAM_SIZE + " vị trí.");
         }
 
-        Map<Long, HeroInstance> owned = heroRepo.findByPlayerIdOrderByIdAsc(profile.getId()).stream()
-                .collect(Collectors.toMap(HeroInstance::getId, h -> h));
+        Set<Long> ownedIds = new HashSet<>();
+        originalHeroRepo.findByPlayerIdOrderByIdAsc(profile.getId()).forEach(h -> ownedIds.add(h.getId()));
+        heroRepo.findByPlayerIdOrderByIdAsc(profile.getId()).forEach(h -> ownedIds.add(h.getId()));
 
         Set<Long> seen = new HashSet<>();
         List<String> normalized = new ArrayList<>(FormationPattern.MAX_TEAM_SIZE);
@@ -345,7 +345,7 @@ public class ArenaService {
         for (int i = 0; i < FormationPattern.MAX_TEAM_SIZE; i++) {
             Long id = i < slotHeroIds.size() ? slotHeroIds.get(i) : null;
             if (id != null && id > 0) {
-                if (!owned.containsKey(id)) {
+                if (!ownedIds.contains(id)) {
                     throw new IllegalArgumentException("Không tìm thấy anh hùng #" + id);
                 }
                 if (!seen.add(id)) {
@@ -589,12 +589,8 @@ public class ArenaService {
             if (p == null) {
                 continue;
             }
-            try {
-                List<Long> slots = resolveDefenseSlotHeroIds(p.getId(), a);
-                valid.add(new RealOpponent(p, a, teamBuilder.buildEnemyTeamFromSlotHeroIds(p, slots, "")));
-            } catch (RuntimeException ignored) {
-                // người chơi chưa có đội thủ hợp lệ → bỏ qua
-            }
+            resolveDefenseTeam(p, a, false)
+                    .ifPresent(team -> valid.add(new RealOpponent(p, a, team)));
         }
         if (valid.isEmpty()) {
             return List.of();
@@ -718,10 +714,37 @@ public class ArenaService {
         return getOverview();
     }
 
+    private java.util.Optional<CombatTeamBuilderService.TeamBuild> resolveDefenseTeam(
+            PlayerProfile target, ArenaProfile targetArena, boolean playerSide) {
+        try {
+            CombatTeamBuilderService.TeamBuild canonical = teamBuilder.buildActiveFormationTeam(target);
+            if (!canonical.units().isEmpty()) {
+                if (playerSide) {
+                    return java.util.Optional.of(canonical);
+                }
+                List<CombatUnit> enemyUnits = canonical.units().stream()
+                        .map(CombatUnit::asEnemyCopy)
+                        .toList();
+                return java.util.Optional.of(new CombatTeamBuilderService.TeamBuild(
+                        enemyUnits, canonical.aura(), canonical.artifactSpec(), null, canonical.totalPower()));
+            }
+        } catch (RuntimeException ignored) {
+        }
+        try {
+            List<Long> slots = resolveDefenseSlotHeroIds(target.getId(), targetArena);
+            CombatTeamBuilderService.TeamBuild legacy = playerSide
+                    ? teamBuilder.buildTeamFromSlotHeroIds(target, slots, "")
+                    : teamBuilder.buildEnemyTeamFromSlotHeroIds(target, slots, "");
+            return legacy.units().isEmpty() ? java.util.Optional.empty() : java.util.Optional.of(legacy);
+        } catch (RuntimeException ignored) {
+            return java.util.Optional.empty();
+        }
+    }
+
     private List<Long> resolveDefenseSlotHeroIds(Long playerId, ArenaProfile arena) {
-        Set<Long> ownedIds = heroRepo.findByPlayerIdOrderByIdAsc(playerId).stream()
-                .map(HeroInstance::getId)
-                .collect(Collectors.toSet());
+        Set<Long> ownedIds = new HashSet<>();
+        originalHeroRepo.findByPlayerIdOrderByIdAsc(playerId).forEach(h -> ownedIds.add(h.getId()));
+        heroRepo.findByPlayerIdOrderByIdAsc(playerId).forEach(h -> ownedIds.add(h.getId()));
 
         List<Long> result = new ArrayList<>(FormationPattern.MAX_TEAM_SIZE);
         String raw = arena.getDefenseSlotHeroIds();
@@ -752,7 +775,12 @@ public class ArenaService {
         List<FormationSlot> active = slotRepo.findByPlayerIdOrderBySlotIndexAsc(playerId);
         List<Long> fallback = new ArrayList<>(FormationPattern.MAX_TEAM_SIZE);
         for (int i = 0; i < FormationPattern.MAX_TEAM_SIZE; i++) {
-            Long id = i < active.size() ? active.get(i).getHeroInstanceId() : null;
+            Long id = null;
+            if (i < active.size()) {
+                Long origId = active.get(i).getOriginalHeroInstanceId();
+                Long legacyId = active.get(i).getHeroInstanceId();
+                id = origId != null ? origId : legacyId;
+            }
             fallback.add(id != null && ownedIds.contains(id) ? id : null);
         }
         return fallback;

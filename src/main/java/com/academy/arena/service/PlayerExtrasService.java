@@ -2,9 +2,11 @@ package com.academy.arena.service;
 
 import com.academy.arena.util.GameTime;
 
-import com.academy.arena.domain.entity.HeroInstance;
-import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.domain.catalog.GameCatalog;
+import com.academy.arena.domain.catalog.OriginalHeroCatalog;
+import com.academy.arena.domain.entity.HeroInstance;
+import com.academy.arena.domain.entity.OriginalHeroInstance;
+import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.dto.Epic13BDtos.ClientConfigDto;
 import com.academy.arena.dto.Epic13BDtos.HeroShowcaseDto;
 import com.academy.arena.dto.Epic13BDtos.MailDto;
@@ -18,6 +20,7 @@ import com.academy.arena.dto.Epic13BDtos.UnlockDto;
 import com.academy.arena.repository.GuildMemberRepository;
 import com.academy.arena.repository.GuildRepository;
 import com.academy.arena.repository.HeroInstanceRepository;
+import com.academy.arena.repository.OriginalHeroInstanceRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -131,6 +134,8 @@ public class PlayerExtrasService {
     private final PlayerBootstrapService bootstrapService;
     private final PlayerProfileRepository playerRepo;
     private final HeroInstanceRepository heroRepo;
+    private final OriginalHeroInstanceRepository originalHeroRepo;
+    private final OriginalHeroCatalog originalHeroCatalog;
     private final GameCatalog catalog;
     private final WelfareService welfareService;
     private final GuildMemberRepository guildMemberRepo;
@@ -140,6 +145,8 @@ public class PlayerExtrasService {
     public PlayerExtrasService(PlayerBootstrapService bootstrapService,
                                PlayerProfileRepository playerRepo,
                                HeroInstanceRepository heroRepo,
+                               OriginalHeroInstanceRepository originalHeroRepo,
+                               OriginalHeroCatalog originalHeroCatalog,
                                GameCatalog catalog,
                                WelfareService welfareService,
                                GuildMemberRepository guildMemberRepo,
@@ -148,6 +155,8 @@ public class PlayerExtrasService {
         this.bootstrapService = bootstrapService;
         this.playerRepo = playerRepo;
         this.heroRepo = heroRepo;
+        this.originalHeroRepo = originalHeroRepo;
+        this.originalHeroCatalog = originalHeroCatalog;
         this.catalog = catalog;
         this.welfareService = welfareService;
         this.guildMemberRepo = guildMemberRepo;
@@ -221,11 +230,16 @@ public class PlayerExtrasService {
 
     // ---------- Nhiệm vụ chính ----------
     private long progressOf(PlayerProfile p, MainQuest q) {
+        List<OriginalHeroInstance> origHeroes = originalHeroRepo.findByPlayerIdOrderByIdAsc(p.getId());
         return switch (q.kind()) {
             case STAGE -> p.getHighestClearedStage();
-            case HERO_COUNT -> heroRepo.countByPlayerId(p.getId());
-            case HERO_LEVEL -> heroRepo.findByPlayerIdOrderByIdAsc(p.getId()).stream().mapToLong(HeroInstance::getLevel).max().orElse(0);
-            case HERO_STARS -> heroRepo.findByPlayerIdOrderByIdAsc(p.getId()).stream().mapToLong(HeroInstance::getStars).max().orElse(0);
+            case HERO_COUNT -> !origHeroes.isEmpty() ? origHeroes.size() : heroRepo.countByPlayerId(p.getId());
+            case HERO_LEVEL -> !origHeroes.isEmpty()
+                    ? origHeroes.stream().mapToLong(OriginalHeroInstance::getLevel).max().orElse(0)
+                    : heroRepo.findByPlayerIdOrderByIdAsc(p.getId()).stream().mapToLong(HeroInstance::getLevel).max().orElse(0);
+            case HERO_STARS -> !origHeroes.isEmpty()
+                    ? origHeroes.stream().mapToLong(OriginalHeroInstance::getStars).max().orElse(0)
+                    : heroRepo.findByPlayerIdOrderByIdAsc(p.getId()).stream().mapToLong(HeroInstance::getStars).max().orElse(0);
         };
     }
 
@@ -372,14 +386,34 @@ public class PlayerExtrasService {
         String guildName = guildMemberRepo.findByPlayerId(p.getId())
                 .map(m -> m.getGuildId() == null ? null : guildRepo.findById(m.getGuildId()).map(g -> g.getName()).orElse(null))
                 .orElse(null);
-        List<HeroShowcaseDto> showcase = heroRepo.findByPlayerIdOrderByIdAsc(p.getId()).stream()
-                .sorted(Comparator.comparingInt(HeroInstance::getStars).thenComparingInt(HeroInstance::getLevel).reversed())
-                .limit(5)
-                .map(h -> {
-                    var t = catalog.getHero(h.getTemplateCode());
-                    return new HeroShowcaseDto(t.name(), t.assetKey(), h.getLevel(), h.getStars());
-                })
-                .toList();
+        List<OriginalHeroInstance> origHeroes = originalHeroRepo.findByPlayerIdOrderByIdAsc(p.getId());
+        List<HeroShowcaseDto> showcase;
+        if (!origHeroes.isEmpty()) {
+            showcase = origHeroes.stream()
+                    .sorted(Comparator.comparingInt(OriginalHeroInstance::getStars)
+                            .thenComparingInt(OriginalHeroInstance::getLevel).reversed())
+                    .limit(5)
+                    .map(h -> {
+                        var source = originalHeroCatalog.getHero(h.getOriginalHeroId());
+                        String name = source != null ? source.path("name").asText("#" + h.getOriginalHeroId()) : ("#" + h.getOriginalHeroId());
+                        String modelId = h.getSelectedModelId();
+                        if ((modelId == null || modelId.isBlank()) && source != null) {
+                            modelId = source.path("modelId").asText("");
+                        }
+                        String assetKey = (modelId != null && !modelId.isBlank()) ? ("sanim_" + modelId) : "";
+                        return new HeroShowcaseDto(name, assetKey, h.getLevel(), h.getStars());
+                    })
+                    .toList();
+        } else {
+            showcase = heroRepo.findByPlayerIdOrderByIdAsc(p.getId()).stream()
+                    .sorted(Comparator.comparingInt(HeroInstance::getStars).thenComparingInt(HeroInstance::getLevel).reversed())
+                    .limit(5)
+                    .map(h -> {
+                        var t = catalog.getHero(h.getTemplateCode());
+                        return new HeroShowcaseDto(t.name(), t.assetKey(), h.getLevel(), h.getStars());
+                    })
+                    .toList();
+        }
         return new ProfileCardDto(p.getId(), p.getUsername(), p.getPlayerLevel(), welfareService.getVipPerks(p.getId()).vipLevel(),
                 code, titleName, p.getHighestClearedStage(), guildName == null ? "Không" : guildName, titles, showcase);
     }

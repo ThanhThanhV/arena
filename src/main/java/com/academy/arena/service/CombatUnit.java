@@ -843,4 +843,21 @@ public class CombatUnit {
     public long getShield() {
         return shield;
     }
+
+    /** Tạo bản sao đơn vị đứng phía địch (id {@code E_<slot>}, giữ nguyên toàn bộ chỉ số & kỹ năng). */
+    public CombatUnit asEnemyCopy() {
+        HeroStatsDto stats = new HeroStatsDto(
+                maxHp, baseAtk, baseDef, spd, critRate,
+                critResist, critDamage, accuracy, dodge, armorPierce,
+                damageBonus, damageReduction, effectHit, effectResist, lifeSteal, healBonus,
+                combatPower
+        );
+        CombatUnit copy = new CombatUnit(
+                "E_" + slotIndex, false, slotIndex, template,
+                level, passive2Unlocked ? 2 : 1, skillLevel, boss,
+                stats, talents, talentsAppliedToStats, magicDamage
+        );
+        copy.setGojoKit(gojoKit);
+        return copy;
+    }
 }

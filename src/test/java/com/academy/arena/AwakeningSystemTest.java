@@ -1,7 +1,9 @@
 package com.academy.arena;
 
 import com.academy.arena.domain.entity.EquipmentInstance;
+import com.academy.arena.domain.entity.FormationSlot;
 import com.academy.arena.domain.entity.HeroInstance;
+import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.domain.entity.TalentItemInstance;
 import com.academy.arena.domain.enums.EquipmentGrade;
 import com.academy.arena.domain.enums.EquipmentSetType;
@@ -9,8 +11,11 @@ import com.academy.arena.domain.enums.EquipmentSlotType;
 import com.academy.arena.domain.enums.TalentCode;
 import com.academy.arena.dto.AwakeningRequest;
 import com.academy.arena.repository.EquipmentInstanceRepository;
+import com.academy.arena.repository.FormationSlotRepository;
 import com.academy.arena.repository.HeroInstanceRepository;
+import com.academy.arena.repository.PlayerProfileRepository;
 import com.academy.arena.repository.TalentItemRepository;
+import com.academy.arena.service.HeroService;
 import com.academy.arena.service.SummonService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -50,6 +55,15 @@ class AwakeningSystemTest {
 
     @Autowired
     private TalentItemRepository talentItemRepo;
+
+    @Autowired
+    private PlayerProfileRepository playerRepo;
+
+    @Autowired
+    private FormationSlotRepository slotRepo;
+
+    @Autowired
+    private HeroService heroService;
 
     @Test
     void awakenFiveToSixStarConsumesRecipeRefundsFodderAndBoostsStatsAndSkillLevel() throws Exception {
@@ -170,30 +184,30 @@ class AwakeningSystemTest {
                 mockMvc.perform(get("/api/state").session(session)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString()
         );
         long playerId = before.get("profile").get("id").asLong();
-        int initialCount = before.get("heroes").size();
+        HeroInstance deployedMain = new HeroInstance();
+        deployedMain.setPlayerId(playerId);
+        deployedMain.setTemplateCode("SCI_AEGIS");
+        deployedMain.setLevel(5);
+        deployedMain.setTier(1);
+        deployedMain.setStars(3);
+        deployedMain.setShards(0);
+        deployedMain = heroRepo.save(deployedMain);
+        List<FormationSlot> slots = slotRepo.findByPlayerIdOrderBySlotIndexAsc(playerId);
+        slots.get(0).setHeroInstanceId(deployedMain.getId());
+        slotRepo.save(slots.get(0));
+        long initialCount = heroRepo.countByPlayerId(playerId);
 
         // 1. Summon x10 always creates 10 real HeroInstance copies (no auto-conversion to shards)
         mockMvc.perform(post("/api/summon").param("count", "10").with(csrf()).session(session))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.pulls[0].shardsGained").value(0));
 
-        JsonNode afterSummon = objectMapper.readTree(
-                mockMvc.perform(get("/api/state").session(session)).andReturn().getResponse().getContentAsString()
-        );
-        assertEquals(initialCount + 10, afterSummon.get("heroes").size(),
+        assertEquals(initialCount + 10L, heroRepo.countByPlayerId(playerId),
                 "Summon x10 must create 10 real HeroInstance copies");
 
-        // 2. Test strict Split-to-Shards rules on a duplicate copy of starter deployed hero SCI_AEGIS
-        JsonNode deployedStarter = null;
-        for (JsonNode h : before.get("heroes")) {
-            if (h.get("deployedInFormation").asBoolean()) {
-                deployedStarter = h;
-                break;
-            }
-        }
-        assertNotNull(deployedStarter);
-        long mainId = deployedStarter.get("id").asLong();
-        String mainTpl = deployedStarter.get("templateCode").asText();
+        // 2. Test strict Split-to-Shards rules on a duplicate copy of deployed hero SCI_AEGIS
+        long mainId = deployedMain.getId();
+        String mainTpl = deployedMain.getTemplateCode();
 
         // Create duplicate Lv 2 copy -> blocked by Lv > 1
         HeroInstance dup = new HeroInstance();
@@ -439,11 +453,10 @@ class AwakeningSystemTest {
     }
 
     private JsonNode findHero(JsonNode stateJson, long heroId) {
-        for (JsonNode h : stateJson.get("heroes")) {
-            if (h.get("id").asLong() == heroId) {
-                return h;
-            }
-        }
-        throw new AssertionError("Hero #" + heroId + " not found");
+        long playerId = stateJson.get("profile").get("id").asLong();
+        PlayerProfile profile = playerRepo.findById(playerId).orElseThrow();
+        HeroInstance hero = heroRepo.findById(heroId)
+                .orElseThrow(() -> new AssertionError("Hero #" + heroId + " not found"));
+        return objectMapper.valueToTree(heroService.toDto(hero, profile));
     }
 }

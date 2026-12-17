@@ -371,7 +371,7 @@ public class PlayerBootstrapService {
         profile.setGems(getStarterGems());
         profile.setSummonTickets(getStarterSummonTickets());
         profile.setHighestClearedStage(0);
-        profile.setFormationPattern(FormationPattern.BALANCED);
+        profile.setFormationPattern(FormationPattern.APK_RING_WIND);
         profile.setPityCounter(0);
         // Give 10 minutes of starter AFK rewards so the chest looks alive right away
         profile.setLastAfkClaimAt(Instant.now().minusSeconds(600));
@@ -382,29 +382,17 @@ public class PlayerBootstrapService {
         profile.setTalentEssence(getStarterTalentEssence());
         profile.setSigilShards(getStarterSigilShards());
         profile.setEquippedArtifactCode("ART_SUN_BLADE");
-        profile.setUnlockedCodexCodes("SCI_AEGIS,CMB_KIRA,MAG_LYRA,SCI_NOVA");
+        profile.setUnlockedCodexCodes("");
         profile = playerRepo.save(profile);
 
-        // Starter squad (5-slot 3x3 grid): Front (0,1), Mid (2), Back (3,4 empty)
-        HeroInstance tank = createHero(profile.getId(), "SCI_AEGIS", 5);
-        HeroInstance dpsFront = createHero(profile.getId(), "CMB_KIRA", 5);
-        HeroInstance dpsMid = createHero(profile.getId(), "MAG_LYRA", 5);
-        HeroInstance support = createHero(profile.getId(), "SCI_NOVA", 5);
-
-        List<Long> starterSlotHeroIds = List.of(
-                tank.getId(),     // slot 0 -> front
-                dpsFront.getId(), // slot 1 -> front
-                dpsMid.getId(),   // slot 2 -> mid
-                support.getId(),  // slot 3 -> back
-                -1L               // slot 4 -> back empty
-        );
-
+        // D1: Tài khoản mới không tạo 4 tướng prototype trong hero_instances;
+        // 5 ô đội hình khởi tạo trống và nhận tướng gốc hướng dẫn (12516) qua OriginalHeroCollectionService / OriginalHeroFormationService.
         for (int i = 0; i < FormationPattern.MAX_TEAM_SIZE; i++) {
             FormationSlot slot = new FormationSlot();
             slot.setPlayerId(profile.getId());
             slot.setSlotIndex(i);
-            long hid = starterSlotHeroIds.get(i);
-            slot.setHeroInstanceId(hid > 0 ? hid : null);
+            slot.setHeroInstanceId(null);
+            slot.setOriginalHeroInstanceId(null);
             slotRepo.save(slot);
         }
 
@@ -744,18 +732,6 @@ public class PlayerBootstrapService {
         eq.setEnhanceLevel(0);
         eq.setEquippedHeroId(null);
         equipmentRepo.save(eq);
-    }
-
-    private HeroInstance createHero(Long playerId, String templateCode, int level) {
-        HeroTemplate template = catalog.getHero(templateCode);
-        HeroInstance h = new HeroInstance();
-        h.setPlayerId(playerId);
-        h.setTemplateCode(templateCode);
-        h.setLevel(level);
-        h.setTier(1);
-        h.setStars(template.rarity().getBaseStars());
-        h.setShards(0);
-        return heroRepo.save(h);
     }
 
     private String truncateCodePoints(String value, int maxCodePoints) {
