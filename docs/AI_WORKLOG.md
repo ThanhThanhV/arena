@@ -1,3 +1,15 @@
+## 2026-12-17 — A9 Quét sót chữ Trung trong Classic FE · Agent: ChatGPT
+
+- Quét toàn bộ 39 file JavaScript/HTML trong `src/main/resources/static/classic/` và `src/main/resources/templates/index.html`.
+- Không phát hiện chuỗi tiếng Trung còn hiển thị cho người chơi.
+- Các match còn lại đều có chủ đích:
+  - `classic/main.js`: regex nhận diện chuỗi placeholder gốc `级开启` / `%s` để ẩn text chưa được thay.
+  - `classic/screens/heroes.js`: regex xóa placeholder gốc `星解锁` trên ô Ấn Ký / Thiên Phú.
+  - `classic/screens/misc.js`: nhận diện nhãn nguồn `已读` để chuyển thành `Đã đọc`.
+  - `classic/screens/original-hero-tabs.js`: chỉ còn trong comment.
+- Không thay đổi các regex này vì chúng đang xử lý chuỗi gốc, không phải nội dung UI chưa dịch; thay đổi có thể làm mất khả năng dọn text template.
+- **Trạng thái:** A9 hoàn thành, không cần sửa code. Phạm vi quét là Classic FE; không tính thư viện vendor và tài liệu tham chiếu APK.
+
 ## 2026-12-17 — A7 Thức Tỉnh · đối chiếu FE/BE + bổ sung kiểm tra Cộng Hưởng · Agent: ChatGPT
 
 - Đối chiếu FE `original-hero-tabs.js` với BE `OriginalHeroAwakeningService` và API:
