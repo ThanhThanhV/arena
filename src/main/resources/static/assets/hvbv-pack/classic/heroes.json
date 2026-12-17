@@ -1,0 +1,1368 @@
+{
+ "version": 1,
+ "heroes": [
+  {
+   "id": 11202,
+   "name": "Alex",
+   "desc": "Thẻ 2 Sao (Phong)",
+   "race": 1,
+   "type": 1,
+   "typeInfo": "Chiến Binh (Giảm tốc)",
+   "typeShow": "Chiến Binh",
+   "star": 2,
+   "quality": 6,
+   "models": [
+    "sanim_112021"
+   ]
+  },
+  {
+   "id": 11407,
+   "name": "2B",
+   "desc": "Thẻ 4 Sao (Phong)",
+   "race": 1,
+   "type": 1,
+   "typeInfo": "Chiến Binh (Thiêu đốt, truy kích)",
+   "typeShow": "Chiến Binh",
+   "star": 4,
+   "quality": 12,
+   "models": [
+    "sanim_114071"
+   ]
+  },
+  {
+   "id": 11512,
+   "name": "Mikasa",
+   "desc": "Thẻ 5 Sao (Phong) Cao Cấp",
+   "race": 1,
+   "type": 1,
+   "typeInfo": "Chiến Binh (Kế thừa, bộc phát)",
+   "typeShow": "Chiến Binh",
+   "star": 5,
+   "quality": 16,
+   "models": [
+    "sanim_115121",
+    "sanim_115121_1"
+   ]
+  },
+  {
+   "id": 11513,
+   "name": "Levi",
+   "desc": "Thẻ 5 Sao (Phong) Thường",
+   "race": 1,
+   "type": 1,
+   "typeInfo": "Chiến Binh (Truy kích, giảm trị liệu)",
+   "typeShow": "Chiến Binh",
+   "star": 5,
+   "quality": 15,
+   "models": [
+    "sanim_115131"
+   ]
+  },
+  {
+   "id": 11514,
+   "name": "Saitama",
+   "desc": "Thẻ 5 Sao (Phong) Cao Cấp",
+   "race": 1,
+   "type": 1,
+   "typeInfo": "Chiến Binh (Trầm mặc, truy kích, hồi HP)",
+   "typeShow": "Chiến Binh",
+   "star": 5,
+   "quality": 16,
+   "models": [
+    "sanim_115141",
+    "sanim_115141_1"
+   ]
+  },
+  {
+   "id": 12515,
+   "name": "Angemon",
+   "desc": "Thẻ 5 Sao (Phong) Thường",
+   "race": 1,
+   "type": 2,
+   "typeInfo": "Pháp Sư (Cấm trị liệu, phá giáp, tăng S.Thương)",
+   "typeShow": "Pháp Sư",
+   "star": 5,
+   "quality": 15,
+   "models": [
+    "sanim_125151"
+   ]
+  },
+  {
+   "id": 12516,
+   "name": "Angewomon",
+   "desc": "Thẻ 5 Sao (Phong) Cẩu Lương",
+   "race": 1,
+   "type": 2,
+   "typeInfo": "Pháp Sư (Khống chế, tăng S.Thương)",
+   "typeShow": "Pháp Sư",
+   "star": 5,
+   "quality": 13,
+   "models": [
+    "sanim_125161"
+   ]
+  },
+  {
+   "id": 13101,
+   "name": "Armored Titan",
+   "desc": "Thẻ 1 Sao (Phong)",
+   "race": 1,
+   "type": 3,
+   "typeInfo": "Tank (Thiêu đốt)",
+   "typeShow": "Tank",
+   "star": 1,
+   "quality": 3,
+   "models": [
+    "sanim_131011"
+   ]
+  },
+  {
+   "id": 13303,
+   "name": "Kuma",
+   "desc": "Thẻ 3 Sao (Phong)",
+   "race": 1,
+   "type": 3,
+   "typeInfo": "Tank (Giảm công)",
+   "typeShow": "Tank",
+   "star": 3,
+   "quality": 8,
+   "models": [
+    "sanim_133031"
+   ]
+  },
+  {
+   "id": 13405,
+   "name": "Iron Tager",
+   "desc": "Thẻ 4 Sao (Phong)",
+   "race": 1,
+   "type": 3,
+   "typeInfo": "Tank (Choáng, Khiên)",
+   "typeShow": "Tank",
+   "star": 4,
+   "quality": 10,
+   "models": [
+    "sanim_134051"
+   ]
+  },
+  {
+   "id": 13509,
+   "name": "Maple",
+   "desc": "Thẻ 5 Sao (Phong) Thường",
+   "race": 1,
+   "type": 3,
+   "typeInfo": "Tank (Khiêu khích, miễn S.Thương)",
+   "typeShow": "Tank",
+   "star": 5,
+   "quality": 15,
+   "models": [
+    "sanim_135091"
+   ]
+  },
+  {
+   "id": 14404,
+   "name": "Zenyatta",
+   "desc": "Thẻ 4 Sao (Phong)",
+   "race": 1,
+   "type": 4,
+   "typeInfo": "Hỗ Trợ (Trị liệu nhóm)",
+   "typeShow": "Hỗ Trợ",
+   "star": 4,
+   "quality": 10,
+   "models": [
+    "sanim_144041"
+   ]
+  },
+  {
+   "id": 14406,
+   "name": "Lambda",
+   "desc": "Thẻ 4 Sao (Phong)",
+   "race": 1,
+   "type": 4,
+   "typeInfo": "Hỗ Trợ (Tăng công, tăng bạo)",
+   "typeShow": "Hỗ Trợ",
+   "star": 4,
+   "quality": 10,
+   "models": [
+    "sanim_144061"
+   ]
+  },
+  {
+   "id": 14510,
+   "name": "Miku",
+   "desc": "Thẻ 5 Sao (Phong) Cẩu Lương",
+   "race": 1,
+   "type": 4,
+   "typeInfo": "Hỗ Trợ (Trị liệu nhóm, hồi sinh)",
+   "typeShow": "Hỗ Trợ",
+   "star": 5,
+   "quality": 15,
+   "models": [
+    "sanim_145101"
+   ]
+  },
+  {
+   "id": 14511,
+   "name": "Ayanami Rei",
+   "desc": "Thẻ 5 Sao (Phong) Thường",
+   "race": 1,
+   "type": 4,
+   "typeInfo": "Hỗ Trợ (Trị liệu nhóm, tăng S.Thương, tăng công)",
+   "typeShow": "Hỗ Trợ",
+   "star": 5,
+   "quality": 16,
+   "models": [
+    "sanim_145111",
+    "sanim_145111_1"
+   ]
+  },
+  {
+   "id": 21202,
+   "name": "Yoruichi",
+   "desc": "Thẻ 2 Sao (Thủy)",
+   "race": 2,
+   "type": 1,
+   "typeInfo": "Chiến Binh (Đơn, thiêu đốt)",
+   "typeShow": "Chiến Binh",
+   "star": 2,
+   "quality": 6,
+   "models": [
+    "sanim_212021"
+   ]
+  },
+  {
+   "id": 21512,
+   "name": "Ichigo",
+   "desc": "Thẻ 5 Sao (Thủy) Thường",
+   "race": 2,
+   "type": 1,
+   "typeInfo": "Chiến Binh (Tăng công, giảm bạo, phá phòng)",
+   "typeShow": "Chiến Binh",
+   "star": 5,
+   "quality": 16,
+   "models": [
+    "sanim_215121",
+    "sanim_215121_1"
+   ]
+  },
+  {
+   "id": 22101,
+   "name": "Akari Ichijou",
+   "desc": "Thẻ 1 Sao (Thủy)",
+   "race": 2,
+   "type": 2,
+   "typeInfo": "Pháp Sư (Đánh đơn)",
+   "typeShow": "Pháp Sư",
+   "star": 1,
+   "quality": 3,
+   "models": [
+    "sanim_221011"
+   ]
+  },
+  {
+   "id": 22304,
+   "name": "Maka Albarn",
+   "desc": "Thẻ 3 Sao (Thủy)",
+   "race": 2,
+   "type": 2,
+   "typeInfo": "Pháp Sư (Phá giáp)",
+   "typeShow": "Pháp Sư",
+   "star": 3,
+   "quality": 8,
+   "models": [
+    "sanim_223041"
+   ]
+  },
+  {
+   "id": 22404,
+   "name": "Tsunayoshi",
+   "desc": "Thẻ 4 Sao (Thủy)",
+   "race": 2,
+   "type": 2,
+   "typeInfo": "Pháp Sư (Giảm tốc, giam cầm)",
+   "typeShow": "Pháp Sư",
+   "star": 4,
+   "quality": 10,
+   "models": [
+    "sanim_224041"
+   ]
+  },
+  {
+   "id": 22407,
+   "name": "Killua",
+   "desc": "Thẻ 4 Sao (Thủy)",
+   "race": 2,
+   "type": 2,
+   "typeInfo": "Pháp Sư (Đánh nhóm, giam cầm)",
+   "typeShow": "Pháp Sư",
+   "star": 4,
+   "quality": 10,
+   "models": [
+    "sanim_224071"
+   ]
+  },
+  {
+   "id": 22513,
+   "name": "Tanjiro",
+   "desc": "Thẻ 5 Sao (Thủy) Thường",
+   "race": 2,
+   "type": 2,
+   "typeInfo": "Pháp Sư (Giảm trị liệu, đánh nhóm, giam cầm)",
+   "typeShow": "Pháp Sư",
+   "star": 5,
+   "quality": 15,
+   "models": [
+    "sanim_225131"
+   ]
+  },
+  {
+   "id": 22514,
+   "name": "Kirisame Marisa",
+   "desc": "Thẻ 5 Sao (Thủy) Thường",
+   "race": 2,
+   "type": 2,
+   "typeInfo": "Pháp Sư (Đánh nhóm, giảm tốc)",
+   "typeShow": "Pháp Sư",
+   "star": 5,
+   "quality": 15,
+   "models": [
+    "sanim_225141"
+   ]
+  },
+  {
+   "id": 22515,
+   "name": "Shana",
+   "desc": "Thẻ 5 Sao (Thủy) Thường",
+   "race": 2,
+   "type": 2,
+   "typeInfo": "Pháp Sư (Đánh nhóm, giảm bạo, Khiên)",
+   "typeShow": "Pháp Sư",
+   "star": 5,
+   "quality": 16,
+   "models": [
+    "sanim_225151"
+   ]
+  },
+  {
+   "id": 22516,
+   "name": "Esdese",
+   "desc": "Thẻ 5 Sao (Thủy) Cao Cấp",
+   "race": 2,
+   "type": 2,
+   "typeInfo": "Pháp sư (Giảm tốc, giam cầm)",
+   "typeShow": "Pháp Sư",
+   "star": 5,
+   "quality": 16,
+   "models": [
+    "sanim_225161",
+    "sanim_225161_1"
+   ]
+  },
+  {
+   "id": 23405,
+   "name": "Edward Elric",
+   "desc": "Thẻ 4 Sao (Thủy)",
+   "race": 2,
+   "type": 3,
+   "typeInfo": "Tank (Choáng, miễn S.Thương)",
+   "typeShow": "Tank",
+   "star": 4,
+   "quality": 10,
+   "models": [
+    "sanim_234051"
+   ]
+  },
+  {
+   "id": 23508,
+   "name": "Titania",
+   "desc": "Thẻ 5 Sao (Thủy) Cẩu Lương",
+   "race": 2,
+   "type": 3,
+   "typeInfo": "Tank (Khiêu Khích,Phản Kích)",
+   "typeShow": "Tank",
+   "star": 5,
+   "quality": 13,
+   "models": [
+    "sanim_235081"
+   ]
+  },
+  {
+   "id": 23509,
+   "name": "Kujo Jotaro",
+   "desc": "Thẻ 5 Sao (Thủy) Thường",
+   "race": 2,
+   "type": 3,
+   "typeInfo": "Tank (Hiệp trợ, phản kích, khống chế đơn)",
+   "typeShow": "Tank",
+   "star": 5,
+   "quality": 16,
+   "models": [
+    "sanim_235091"
+   ]
+  },
+  {
+   "id": 24406,
+   "name": "Lina Inverse",
+   "desc": "Thẻ 4 Sao (Thủy)",
+   "race": 2,
+   "type": 4,
+   "typeInfo": "Hỗ Trợ (Choáng, nhanh nhẹn)",
+   "typeShow": "Hỗ Trợ",
+   "star": 4,
+   "quality": 10,
+   "models": [
+    "sanim_244061"
+   ]
+  },
+  {
+   "id": 24510,
+   "name": "Illya",
+   "desc": "Thẻ 5 Sao (Thủy) Cẩu Lương",
+   "race": 2,
+   "type": 4,
+   "typeInfo": "Hỗ Trợ (Trị liệu, thanh tẩy)",
+   "typeShow": "Hỗ Trợ",
+   "star": 5,
+   "quality": 15,
+   "models": [
+    "sanim_245101"
+   ]
+  },
+  {
+   "id": 24511,
+   "name": "Rem",
+   "desc": "Thẻ 5 Sao (Thủy) Cao Cấp",
+   "race": 2,
+   "type": 4,
+   "typeInfo": "Hỗ Trợ (Hồi sinh, tăng bạo)",
+   "typeShow": "Hỗ Trợ",
+   "star": 5,
+   "quality": 15,
+   "models": [
+    "sanim_245111",
+    "sanim_245111_1"
+   ]
+  },
+  {
+   "id": 31101,
+   "name": "Master Roshi",
+   "desc": "Thẻ 1 Sao (Hỏa)",
+   "race": 3,
+   "type": 1,
+   "typeInfo": "Chiến Binh (Đánh đơn)",
+   "typeShow": "Chiến Binh",
+   "star": 1,
+   "quality": 3,
+   "models": [
+    "sanim_311011"
+   ]
+  },
+  {
+   "id": 31406,
+   "name": "Ikki",
+   "desc": "Thẻ 4 Sao (Hỏa)",
+   "race": 3,
+   "type": 1,
+   "typeInfo": "Chiến Binh (nhanh nhẹn)",
+   "typeShow": "Chiến Binh",
+   "star": 4,
+   "quality": 10,
+   "models": [
+    "sanim_314061"
+   ]
+  },
+  {
+   "id": 31510,
+   "name": "Akame",
+   "desc": "Thẻ 5 Sao (Hỏa) Cao Cấp",
+   "race": 3,
+   "type": 1,
+   "typeInfo": "Chiến Binh (Trộm công, trầm mặc)",
+   "typeShow": "Chiến Binh",
+   "star": 5,
+   "quality": 16,
+   "models": [
+    "sanim_315101",
+    "sanim_315101_1"
+   ]
+  },
+  {
+   "id": 31511,
+   "name": "Kenshiro",
+   "desc": "Thẻ 5 Sao (Hỏa) Thường",
+   "race": 3,
+   "type": 1,
+   "typeInfo": "Chiến Binh (Hôn mê, hỗ trợ khắc chế)",
+   "typeShow": "Chiến Binh",
+   "star": 5,
+   "quality": 15,
+   "models": [
+    "sanim_315111"
+   ]
+  },
+  {
+   "id": 31512,
+   "name": "BLACK",
+   "desc": "Thẻ 5 Sao (Hỏa) Cẩu Lương",
+   "race": 3,
+   "type": 1,
+   "typeInfo": "Chiến Binh (Thiêu đốt, tăng S.Thương)",
+   "typeShow": "Chiến Binh",
+   "star": 5,
+   "quality": 13,
+   "models": [
+    "sanim_315121"
+   ]
+  },
+  {
+   "id": 31513,
+   "name": "Krato",
+   "desc": "Thẻ 5 Sao (Hỏa) Cẩu Lương",
+   "race": 3,
+   "type": 1,
+   "typeInfo": "Chiến Binh (Thiêu đốt, hút HP)",
+   "typeShow": "Chiến Binh",
+   "star": 5,
+   "quality": 13,
+   "models": [
+    "sanim_315131"
+   ]
+  },
+  {
+   "id": 31514,
+   "name": "Asuna",
+   "desc": "Thẻ 5 Sao (Hỏa) Cao Cấp",
+   "race": 3,
+   "type": 1,
+   "typeInfo": "Chiến Binh (nhanh nhẹn, bạo kích, tốc độ)",
+   "typeShow": "Chiến Binh",
+   "star": 5,
+   "quality": 16,
+   "models": [
+    "sanim_315141",
+    "sanim_315141_1"
+   ]
+  },
+  {
+   "id": 31517,
+   "name": "Kirito",
+   "desc": "Thẻ 5 Sao (Hỏa) Cao Cấp",
+   "race": 3,
+   "type": 1,
+   "typeInfo": "Chiến Binh (Mất HP, Bạo Kích, tăng ST)",
+   "typeShow": "Chiến Binh",
+   "star": 5,
+   "quality": 16,
+   "models": [
+    "sanim_315171"
+   ]
+  },
+  {
+   "id": 32202,
+   "name": "Nam Cung",
+   "desc": "Thẻ 2 Sao (Hỏa)",
+   "race": 3,
+   "type": 2,
+   "typeInfo": "Pháp Sư (Đánh đơn)",
+   "typeShow": "Pháp Sư",
+   "star": 2,
+   "quality": 6,
+   "models": [
+    "sanim_322021"
+   ]
+  },
+  {
+   "id": 32404,
+   "name": "Ace",
+   "desc": "Thẻ 4 Sao (Hỏa)",
+   "race": 3,
+   "type": 2,
+   "typeInfo": "Pháp Sư (Đánh nhóm, nhanh nhẹn)",
+   "typeShow": "Pháp Sư",
+   "star": 4,
+   "quality": 10,
+   "models": [
+    "sanim_324041"
+   ]
+  },
+  {
+   "id": 32407,
+   "name": "Hinata",
+   "desc": "Thẻ 4 Sao (Hỏa)",
+   "race": 3,
+   "type": 2,
+   "typeInfo": "Pháp Sư (nhanh nhẹn, bạo kích)",
+   "typeShow": "Pháp Sư",
+   "star": 4,
+   "quality": 10,
+   "models": [
+    "sanim_324071"
+   ]
+  },
+  {
+   "id": 32515,
+   "name": "Kakashi",
+   "desc": "Thẻ 5 Sao (Hỏa) Thường",
+   "race": 3,
+   "type": 2,
+   "typeInfo": "Pháp Sư (nhanh nhẹn, bạo kích, tăng S.Thương)",
+   "typeShow": "Pháp Sư",
+   "star": 5,
+   "quality": 15,
+   "models": [
+    "sanim_325151"
+   ]
+  },
+  {
+   "id": 32516,
+   "name": "Hiei",
+   "desc": "Thẻ 5 Sao (Hỏa) Thường",
+   "race": 3,
+   "type": 2,
+   "typeInfo": "Pháp Sư (nhanh nhẹn, tăng S.Thương, mù)",
+   "typeShow": "Pháp Sư",
+   "star": 5,
+   "quality": 15,
+   "models": [
+    "sanim_325161"
+   ]
+  },
+  {
+   "id": 33303,
+   "name": "Shanks",
+   "desc": "Thẻ 3 Sao (Hỏa)",
+   "race": 3,
+   "type": 3,
+   "typeInfo": "Tank (nhanh nhẹn)",
+   "typeShow": "Tank",
+   "star": 3,
+   "quality": 8,
+   "models": [
+    "sanim_333031"
+   ]
+  },
+  {
+   "id": 33405,
+   "name": "Kamuy",
+   "desc": "Thẻ 4 Sao (Hỏa)",
+   "race": 3,
+   "type": 3,
+   "typeInfo": "Tank (Trầm mặc, Khiên)",
+   "typeShow": "Tank",
+   "star": 4,
+   "quality": 10,
+   "models": [
+    "sanim_334051"
+   ]
+  },
+  {
+   "id": 33508,
+   "name": "Akuma",
+   "desc": "Thẻ 5 Sao (Hỏa) Cao Cấp",
+   "race": 3,
+   "type": 3,
+   "typeInfo": "Tank (nhanh nhẹn, hồi sinh)",
+   "typeShow": "Tank",
+   "star": 5,
+   "quality": 15,
+   "models": [
+    "sanim_335081"
+   ]
+  },
+  {
+   "id": 34509,
+   "name": "Tsunade",
+   "desc": "Thẻ 5 Sao (Hỏa) Thường",
+   "race": 3,
+   "type": 4,
+   "typeInfo": "Hỗ Trợ (Thanh tẩy, khiên, tăng S.Thương)",
+   "typeShow": "Hỗ Trợ",
+   "star": 5,
+   "quality": 16,
+   "models": [
+    "sanim_345091"
+   ]
+  },
+  {
+   "id": 41301,
+   "name": "Mỹ Hầu",
+   "desc": "Thẻ 3 Sao (Quang)",
+   "race": 4,
+   "type": 1,
+   "typeInfo": "Chiến Binh (Đánh đơn, bộc phát)",
+   "typeShow": "Chiến Binh",
+   "star": 3,
+   "quality": 8,
+   "models": [
+    "sanim_413011"
+   ]
+  },
+  {
+   "id": 41403,
+   "name": "Sparta",
+   "desc": "Thẻ 4 Sao (Quang)",
+   "race": 4,
+   "type": 1,
+   "typeInfo": "Chiến Binh (Đánh đơn, bộc phát)",
+   "typeShow": "Chiến Binh",
+   "star": 4,
+   "quality": 10,
+   "models": [
+    "sanim_414031"
+   ]
+  },
+  {
+   "id": 41511,
+   "name": "Gioanna",
+   "desc": "Thẻ 5 Sao (Quang) Thường",
+   "race": 4,
+   "type": 1,
+   "typeInfo": "Chiến Binh (nhanh nhẹn, bạo kích)",
+   "typeShow": "Chiến Binh",
+   "star": 5,
+   "quality": 15,
+   "models": [
+    "sanim_415111"
+   ]
+  },
+  {
+   "id": 41512,
+   "name": "Ishtar",
+   "desc": "Thẻ 5 Sao (Quang) Thần Cấp",
+   "race": 4,
+   "type": 1,
+   "typeInfo": "Chiến Binh (Tăng S.Thương, bạo kích)",
+   "typeShow": "Chiến Binh",
+   "star": 5,
+   "quality": 17,
+   "models": [
+    "sanim_415121",
+    "sanim_415121_1"
+   ]
+  },
+  {
+   "id": 41514,
+   "name": "Yatogami Tohka",
+   "desc": "Thẻ 5 Sao (Quang) Thần Cấp",
+   "race": 4,
+   "type": 1,
+   "typeInfo": "Chiến Binh (Tăng S.Thương, bạo kích)",
+   "typeShow": "Chiến Binh",
+   "star": 5,
+   "quality": 17,
+   "models": [
+    "sanim_415141",
+    "sanim_415141_1"
+   ]
+  },
+  {
+   "id": 41518,
+   "name": "Luffy",
+   "desc": "Thẻ 5 Sao (Quang) Thần Cấp",
+   "race": 4,
+   "type": 1,
+   "typeInfo": "Chiến binh (Suy yếu, sát thương)",
+   "typeShow": "Chiến Binh",
+   "star": 5,
+   "quality": 18,
+   "models": [
+    "sanim_415181"
+   ]
+  },
+  {
+   "id": 42402,
+   "name": "Icarus",
+   "desc": "Thẻ 4 Sao (Quang)",
+   "race": 4,
+   "type": 2,
+   "typeInfo": "Pháp Sư (Phá giáp, hỗn loạn)",
+   "typeShow": "Pháp Sư",
+   "star": 4,
+   "quality": 10,
+   "models": [
+    "sanim_424021"
+   ]
+  },
+  {
+   "id": 42502,
+   "name": "Gilgamesh",
+   "desc": "Thẻ 5 Sao (Quang) Cao Cấp",
+   "race": 4,
+   "type": 2,
+   "typeInfo": "Pháp Sư (S.Thương cao, áp chế, trung tâm)",
+   "typeShow": "Pháp Sư",
+   "star": 5,
+   "quality": 17,
+   "models": [
+    "sanim_425021",
+    "sanim_425021_1",
+    "sanim_425021_2"
+   ]
+  },
+  {
+   "id": 42509,
+   "name": "Kurumi",
+   "desc": "Thẻ 5 Sao (Quang) Thần Cấp",
+   "race": 4,
+   "type": 2,
+   "typeInfo": "Pháp Sư (Giảm công, thanh tẩy, đánh nhóm)",
+   "typeShow": "Pháp Sư",
+   "star": 5,
+   "quality": 16,
+   "models": [
+    "sanim_425091",
+    "sanim_425091_1"
+   ]
+  },
+  {
+   "id": 42510,
+   "name": "Mikoto",
+   "desc": "Thẻ 5 Sao (Quang) Thường",
+   "race": 4,
+   "type": 2,
+   "typeInfo": "Pháp Sư (Đánh nhóm, khống chế, phong ấn)",
+   "typeShow": "Pháp Sư",
+   "star": 5,
+   "quality": 16,
+   "models": [
+    "sanim_425101",
+    "sanim_425101_1"
+   ]
+  },
+  {
+   "id": 42515,
+   "name": "Lelouch",
+   "desc": "Thẻ 5 Sao (Quang) Thần Cấp",
+   "race": 4,
+   "type": 2,
+   "typeInfo": "Pháp Sư (Sát thương nhóm, áp chế, liên hoàn)",
+   "typeShow": "Pháp Sư",
+   "star": 5,
+   "quality": 18,
+   "models": [
+    "sanim_425151",
+    "sanim_425151_1"
+   ]
+  },
+  {
+   "id": 43501,
+   "name": "Valkyrie",
+   "desc": "Thẻ 5 Sao (Quang) Cẩu Lương",
+   "race": 4,
+   "type": 3,
+   "typeInfo": "Tank (Khiêu khích, Khiên)",
+   "typeShow": "Tank",
+   "star": 5,
+   "quality": 13,
+   "models": [
+    "sanim_435011"
+   ]
+  },
+  {
+   "id": 43503,
+   "name": "Saber",
+   "desc": "Thẻ 5 Sao (Quang) Cao Cấp",
+   "race": 4,
+   "type": 1,
+   "typeInfo": "Chiến Binh (Phá phòng, truy kích, phản kích)",
+   "typeShow": "Chiến Binh",
+   "star": 5,
+   "quality": 16,
+   "models": [
+    "sanim_435031",
+    "sanim_435031_1"
+   ]
+  },
+  {
+   "id": 43513,
+   "name": "Thần Sấm Thor",
+   "desc": "Thẻ 5 Sao (Quang) Cao Cấp",
+   "race": 4,
+   "type": 3,
+   "typeInfo": "Tank (Phá giáp, hiệp trợ)",
+   "typeShow": "Tank",
+   "star": 5,
+   "quality": 17,
+   "models": [
+    "sanim_435131",
+    "sanim_435131_1"
+   ]
+  },
+  {
+   "id": 43517,
+   "name": "Asuka Langley",
+   "desc": "Thẻ 5 Sao (Quang) Thần Cấp",
+   "race": 4,
+   "type": 3,
+   "typeInfo": "Tank (Khiên, cường hóa đánh thường)",
+   "typeShow": "Tank",
+   "star": 5,
+   "quality": 18,
+   "models": [
+    "sanim_435171"
+   ]
+  },
+  {
+   "id": 44401,
+   "name": "Sailor Moon",
+   "desc": "Thẻ 4 Sao (Quang)",
+   "race": 4,
+   "type": 4,
+   "typeInfo": "Hỗ Trợ (Giảm công, trị liệu)",
+   "typeShow": "Hỗ Trợ",
+   "star": 4,
+   "quality": 10,
+   "models": [
+    "sanim_444011"
+   ]
+  },
+  {
+   "id": 44403,
+   "name": "Angela",
+   "desc": "Thẻ 4 Sao (Quang)",
+   "race": 4,
+   "type": 4,
+   "typeInfo": "Hỗ Trợ (Trị liệu)",
+   "typeShow": "Hỗ Trợ",
+   "star": 4,
+   "quality": 10,
+   "models": [
+    "sanim_444031"
+   ]
+  },
+  {
+   "id": 44506,
+   "name": "Belldandy",
+   "desc": "Thẻ 5 Sao (Quang) Thần Cấp",
+   "race": 4,
+   "type": 4,
+   "typeInfo": "Hỗ Trợ (Thanh tẩy, cường hóa, gánh vác)",
+   "typeShow": "Hỗ Trợ",
+   "star": 5,
+   "quality": 17,
+   "models": [
+    "sanim_445061",
+    "sanim_445061_1",
+    "sanim_445061_2"
+   ]
+  },
+  {
+   "id": 44507,
+   "name": "Athena",
+   "desc": "Thẻ 5 Sao (Quang) Thường",
+   "race": 4,
+   "type": 4,
+   "typeInfo": "Hỗ Trợ (Phá giáp, trị liệu nhóm, tăng công)",
+   "typeShow": "Hỗ Trợ",
+   "star": 5,
+   "quality": 15,
+   "models": [
+    "sanim_445071"
+   ]
+  },
+  {
+   "id": 44508,
+   "name": "Madoka",
+   "desc": "Thẻ 5 Sao (Quang) Cao Cấp",
+   "race": 4,
+   "type": 4,
+   "typeInfo": "Hỗ Trợ (Hồi sinh, trị liệu nhóm, buff)",
+   "typeShow": "Hỗ Trợ",
+   "star": 5,
+   "quality": 17,
+   "models": [
+    "sanim_445081",
+    "sanim_445081_1",
+    "sanim_445081_2"
+   ]
+  },
+  {
+   "id": 44516,
+   "name": "Inoue Orihime",
+   "desc": "Thẻ 5 Sao (Quang) Thần Cấp",
+   "race": 4,
+   "type": 4,
+   "typeInfo": "Hỗ trợ (Bạo kích, hồi sinh, ST ma pháp)",
+   "typeShow": "Hỗ Trợ",
+   "star": 5,
+   "quality": 18,
+   "models": [
+    "sanim_445161"
+   ]
+  },
+  {
+   "id": 51301,
+   "name": "Predator",
+   "desc": "Thẻ 3 Sao (Ám)",
+   "race": 5,
+   "type": 1,
+   "typeInfo": "Chiến Binh (Trúng độc đơn)",
+   "typeShow": "Chiến Binh",
+   "star": 3,
+   "quality": 8,
+   "models": [
+    "sanim_513011"
+   ]
+  },
+  {
+   "id": 51502,
+   "name": "Songoku",
+   "desc": "Thẻ 5 Sao (Ám) Cao Cấp",
+   "race": 5,
+   "type": 1,
+   "typeInfo": "Chiến Binh (Bộc phát, lời nguyền, biến hình)",
+   "typeShow": "Chiến Binh",
+   "star": 5,
+   "quality": 17,
+   "models": [
+    "sanim_515021",
+    "sanim_515021_1"
+   ]
+  },
+  {
+   "id": 51507,
+   "name": "Hades",
+   "desc": "Thẻ 5 Sao (Ám) Thường",
+   "race": 5,
+   "type": 1,
+   "typeInfo": "Chiến Binh (Tốc độ, truy kích, bộc phát)",
+   "typeShow": "Chiến Binh",
+   "star": 5,
+   "quality": 16,
+   "models": [
+    "sanim_515071",
+    "sanim_515071_1"
+   ]
+  },
+  {
+   "id": 51508,
+   "name": "Beerus",
+   "desc": "Thẻ 5 Sao (Ám) Cao Cấp",
+   "race": 5,
+   "type": 1,
+   "typeInfo": "Chiến Binh (Choáng, tốc độ, tăng S.Thương)",
+   "typeShow": "Chiến Binh",
+   "star": 5,
+   "quality": 16,
+   "models": [
+    "sanim_515081"
+   ]
+  },
+  {
+   "id": 51509,
+   "name": "Sesshomaru",
+   "desc": "Thẻ 5 Sao (Ám) Cao Cấp",
+   "race": 5,
+   "type": 1,
+   "typeInfo": "Chiến Binh (Ấn ký, bộc phát, trảm sát)",
+   "typeShow": "Chiến Binh",
+   "star": 5,
+   "quality": 17,
+   "models": [
+    "sanim_515091",
+    "sanim_515091_1",
+    "sanim_515091_2"
+   ]
+  },
+  {
+   "id": 51512,
+   "name": "Diablo",
+   "desc": "Thẻ 5 Sao (Ám) Thường",
+   "race": 5,
+   "type": 1,
+   "typeInfo": "Chiến Binh (Trầm mặc, hút HP)",
+   "typeShow": "Chiến Binh",
+   "star": 5,
+   "quality": 15,
+   "models": [
+    "sanim_515121"
+   ]
+  },
+  {
+   "id": 51515,
+   "name": "Iori",
+   "desc": "Thẻ 5 Sao (Ám) Thần Cấp",
+   "race": 5,
+   "type": 1,
+   "typeInfo": "Chiến Binh (Hút HP, bỏ qua khống chế)",
+   "typeShow": "Chiến Binh",
+   "star": 5,
+   "quality": 17,
+   "models": [
+    "sanim_515151",
+    "sanim_515151_1"
+   ]
+  },
+  {
+   "id": 51519,
+   "name": "Asta",
+   "desc": "Thẻ 5 Sao (Ám) Thần Cấp",
+   "race": 5,
+   "type": 1,
+   "typeInfo": "Chiến Binh (Biến hình, Bộc phát)",
+   "typeShow": "Chiến Binh",
+   "star": 5,
+   "quality": 18,
+   "models": [
+    "sanim_515191"
+   ]
+  },
+  {
+   "id": 52403,
+   "name": "Sebas Tian",
+   "desc": "Thẻ 4 Sao (Ám)",
+   "race": 5,
+   "type": 2,
+   "typeInfo": "Pháp Sư (Đánh nhóm, trúng độc)",
+   "typeShow": "Pháp Sư",
+   "star": 4,
+   "quality": 10,
+   "models": [
+    "sanim_524031"
+   ]
+  },
+  {
+   "id": 52404,
+   "name": "Shinsuke",
+   "desc": "Thẻ 4 Sao (Ám)",
+   "race": 5,
+   "type": 2,
+   "typeInfo": "Pháp Sư (Nhanh nhẹn, cấm trị liệu)",
+   "typeShow": "Pháp Sư",
+   "star": 4,
+   "quality": 10,
+   "models": [
+    "sanim_524041"
+   ]
+  },
+  {
+   "id": 52501,
+   "name": "Meliodas",
+   "desc": "Thẻ 5 Sao (Ám) Thường",
+   "race": 5,
+   "type": 2,
+   "typeInfo": "Pháp Sư (Lời nguyền, giam cầm)",
+   "typeShow": "Pháp Sư",
+   "star": 5,
+   "quality": 16,
+   "models": [
+    "sanim_525011"
+   ]
+  },
+  {
+   "id": 52510,
+   "name": "Kuroki Gai",
+   "desc": "Thẻ 5 Sao (Ám) Cẩu Lương",
+   "race": 5,
+   "type": 2,
+   "typeInfo": "Pháp Sư (Thiêu đốt, giam cầm)",
+   "typeShow": "Pháp Sư",
+   "star": 5,
+   "quality": 13,
+   "models": [
+    "sanim_525101"
+   ]
+  },
+  {
+   "id": 52511,
+   "name": "Ainz",
+   "desc": "Thẻ 5 Sao (Ám) Thường",
+   "race": 5,
+   "type": 2,
+   "typeInfo": "Pháp Sư (Đánh nhóm, chú thương, trung tâm)",
+   "typeShow": "Pháp Sư",
+   "star": 5,
+   "quality": 17,
+   "models": [
+    "sanim_525111",
+    "sanim_525111_1"
+   ]
+  },
+  {
+   "id": 52513,
+   "name": "Orochi",
+   "desc": "Thẻ 5 Sao (Ám) Thần Cấp",
+   "race": 5,
+   "type": 2,
+   "typeInfo": "Pháp Sư (Đánh nhóm, lời nguyền)",
+   "typeShow": "Pháp Sư",
+   "star": 5,
+   "quality": 17,
+   "models": [
+    "sanim_525131",
+    "sanim_525131_1"
+   ]
+  },
+  {
+   "id": 52517,
+   "name": "Gojo Satoru",
+   "desc": "Thẻ 5 Sao (Ám) Thần Cấp",
+   "race": 5,
+   "type": 2,
+   "typeInfo": "Pháp Sư (Phản chế, Debuff)",
+   "typeShow": "Pháp Sư",
+   "star": 5,
+   "quality": 18,
+   "models": [
+    "sanim_525171"
+   ]
+  },
+  {
+   "id": 53402,
+   "name": "Shirou",
+   "desc": "Thẻ 4 Sao (Ám)",
+   "race": 5,
+   "type": 3,
+   "typeInfo": "Tank (nhanh nhẹn, choáng)",
+   "typeShow": "Tank",
+   "star": 4,
+   "quality": 10,
+   "models": [
+    "sanim_534021"
+   ]
+  },
+  {
+   "id": 53505,
+   "name": "Menethil",
+   "desc": "Thẻ 5 Sao (Ám) Thần Cấp",
+   "race": 5,
+   "type": 3,
+   "typeInfo": "Tank (Miễn S.Thương, choáng, lời nguyền)",
+   "typeShow": "Tank",
+   "star": 5,
+   "quality": 16,
+   "models": [
+    "sanim_535051"
+   ]
+  },
+  {
+   "id": 53516,
+   "name": "Sasuke",
+   "desc": "Thẻ 5 Sao (Ám) Thần Cấp",
+   "race": 5,
+   "type": 3,
+   "typeInfo": "Tank (mặc định, thanh tẩy)",
+   "typeShow": "Tank",
+   "star": 5,
+   "quality": 17,
+   "models": [
+    "sanim_535161",
+    "sanim_535161_1"
+   ]
+  },
+  {
+   "id": 54401,
+   "name": "Kaneki Ken",
+   "desc": "Thẻ 4 Sao (Ám)",
+   "race": 5,
+   "type": 1,
+   "typeInfo": "Chiến Binh (Giam cầm)",
+   "typeShow": "Chiến Binh",
+   "star": 4,
+   "quality": 10,
+   "models": [
+    "sanim_544011"
+   ]
+  },
+  {
+   "id": 54506,
+   "name": "Homura",
+   "desc": "Thẻ 5 Sao (Ám) Thường",
+   "race": 5,
+   "type": 4,
+   "typeInfo": "Hỗ Trợ (Khiên, giảm công, trị liệu)",
+   "typeShow": "Hỗ Trợ",
+   "star": 5,
+   "quality": 16,
+   "models": [
+    "sanim_545061",
+    "sanim_545061_1"
+   ]
+  },
+  {
+   "id": 54514,
+   "name": "Inori Yuzuriha",
+   "desc": "Thẻ 5 Sao (Ám) Thần Cấp",
+   "race": 5,
+   "type": 4,
+   "typeInfo": "Hỗ Trợ (Trị liệu, bạo kích, Khiên)",
+   "typeShow": "Hỗ Trợ",
+   "star": 5,
+   "quality": 17,
+   "models": [
+    "sanim_545141",
+    "sanim_545141_1",
+    "sanim_545141_2"
+   ]
+  },
+  {
+   "id": 54518,
+   "name": "Bayonetta",
+   "desc": "Thẻ 5 Sao (Ám) Thần Cấp",
+   "race": 5,
+   "type": 4,
+   "typeInfo": "Hỗ trợ (phá giáp, bạo kích)",
+   "typeShow": "Hỗ Trợ",
+   "star": 5,
+   "quality": 18,
+   "models": [
+    "sanim_545181"
+   ]
+  },
+  {
+   "id": 61503,
+   "name": "Yhwach",
+   "desc": "Thần Thẻ 5 sao (Hỗn Loạn)",
+   "race": 7,
+   "type": 1,
+   "typeInfo": "Chiến Binh (Sát thương nhóm, trung tâm)",
+   "typeShow": "Chiến Binh",
+   "star": 5,
+   "quality": 18,
+   "models": [
+    "sanim_615031"
+   ]
+  },
+  {
+   "id": 62504,
+   "name": "DIO",
+   "desc": "Thần Thẻ 5 sao (Hỗn Loạn)",
+   "race": 7,
+   "type": 3,
+   "typeInfo": "Tank (Khống chế, vòng sáng hút HP)",
+   "typeShow": "Tank",
+   "star": 5,
+   "quality": 18,
+   "models": [
+    "sanim_625041"
+   ]
+  },
+  {
+   "id": 63501,
+   "name": "Rimuru",
+   "desc": "Thẻ 5 Sao (Ám) Thần Cấp",
+   "race": 7,
+   "type": 3,
+   "typeInfo": "Tank (Viện trợ, tăng buff)",
+   "typeShow": "Tank",
+   "star": 5,
+   "quality": 18,
+   "models": [
+    "sanim_635011",
+    "sanim_635011_1"
+   ]
+  },
+  {
+   "id": 64502,
+   "name": "Kaguya",
+   "desc": "Thẻ 5 Sao (Quang) Thần Cấp",
+   "race": 7,
+   "type": 4,
+   "typeInfo": "Hỗ Trợ (Miễn tử, bạo kích, thanh tẩy)",
+   "typeShow": "Hỗ Trợ",
+   "star": 5,
+   "quality": 18,
+   "models": [
+    "sanim_645021"
+   ]
+  }
+ ]
+}

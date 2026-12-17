@@ -1,0 +1,275 @@
+{
+ "version": 1,
+ "functions": [
+  {
+   "id": 1,
+   "name": "Xếp hạng",
+   "btn": "",
+   "type": 1,
+   "openLv": 30,
+   "ui": "UIRank",
+   "icon": "common_237"
+  },
+  {
+   "id": 2,
+   "name": "Thư",
+   "btn": "",
+   "type": 1,
+   "openLv": 6,
+   "ui": "UIMail",
+   "icon": "common_238"
+  },
+  {
+   "id": 3,
+   "name": "Bạn bè",
+   "btn": "",
+   "type": 1,
+   "openLv": 6,
+   "ui": "UIFriend",
+   "icon": "common_239"
+  },
+  {
+   "id": 4,
+   "name": "Video",
+   "btn": "",
+   "type": 1,
+   "openLv": 20,
+   "ui": "UIVideo",
+   "icon": "common_240"
+  },
+  {
+   "id": 5,
+   "name": "Ngày",
+   "btn": "",
+   "type": 1,
+   "openLv": 6,
+   "ui": "UIDaily",
+   "icon": "common_241"
+  },
+  {
+   "id": 6,
+   "name": "Thành Chính",
+   "btn": "Button_btn_func6",
+   "type": 3,
+   "openLv": 1,
+   "ui": "UICity",
+   "icon": ""
+  },
+  {
+   "id": 7,
+   "name": "Anh Hùng",
+   "btn": "Button_btn_func7",
+   "type": 3,
+   "openLv": 1,
+   "ui": "UIMyHeroBag",
+   "icon": ""
+  },
+  {
+   "id": 8,
+   "name": "Túi",
+   "btn": "Button_btn_func8",
+   "type": 3,
+   "openLv": 1,
+   "ui": "UIBag",
+   "icon": ""
+  },
+  {
+   "id": 9,
+   "name": "Ra Trận",
+   "btn": "Button_btn_func9",
+   "type": 3,
+   "openLv": 1,
+   "ui": "UIHook",
+   "icon": ""
+  },
+  {
+   "id": 10,
+   "name": "Mạo Hiểm",
+   "btn": "Button_btn_func10",
+   "type": 3,
+   "openLv": 15,
+   "ui": "UIAdventure",
+   "icon": ""
+  },
+  {
+   "id": 11,
+   "name": "Guild",
+   "btn": "Button_btn_func11",
+   "type": 3,
+   "openLv": 15,
+   "ui": "UIGuildHall",
+   "icon": ""
+  },
+  {
+   "id": 12,
+   "name": "Thần Khí",
+   "btn": "Button_btn_func12",
+   "type": 3,
+   "openLv": 4,
+   "ui": "UIMagic",
+   "icon": ""
+  },
+  {
+   "id": 13,
+   "name": "Cửa Hàng",
+   "btn": "Button_mall",
+   "type": 4,
+   "openLv": 6,
+   "ui": "UIShopCentre",
+   "icon": ""
+  },
+  {
+   "id": 14,
+   "name": "Tiệm",
+   "btn": "Button_shop",
+   "type": 4,
+   "openLv": 2,
+   "ui": "UIShop",
+   "icon": ""
+  },
+  {
+   "id": 15,
+   "name": "Đấu trường",
+   "btn": "Button_arena",
+   "type": 4,
+   "openLv": 8,
+   "ui": "UIArena",
+   "icon": ""
+  },
+  {
+   "id": 16,
+   "name": "Triệu Hồi",
+   "btn": "Button_call",
+   "type": 4,
+   "openLv": 1,
+   "ui": "UICall",
+   "icon": ""
+  },
+  {
+   "id": 17,
+   "name": "Triệu Hồi Hệ",
+   "btn": "Button_call_high",
+   "type": 4,
+   "openLv": 18,
+   "ui": "UIHighCall",
+   "icon": ""
+  },
+  {
+   "id": 18,
+   "name": "Nghiên Cứu",
+   "btn": "Button_research",
+   "type": 4,
+   "openLv": 6,
+   "ui": "UIResearchChoice",
+   "icon": ""
+  },
+  {
+   "id": 19,
+   "name": "Võ Đạo",
+   "btn": "Button_violent",
+   "type": 4,
+   "openLv": 55,
+   "ui": "UISeverFightMain",
+   "icon": ""
+  },
+  {
+   "id": 20,
+   "name": "Tháp Vô Tận",
+   "btn": "Button_tower",
+   "type": 4,
+   "openLv": 15,
+   "ui": "UITower",
+   "icon": ""
+  },
+  {
+   "id": 21,
+   "name": "Đảo Di Tích",
+   "btn": "Button_vestiges",
+   "type": 4,
+   "openLv": 90,
+   "ui": "UIIsland",
+   "icon": ""
+  },
+  {
+   "id": 22,
+   "name": "Đúc",
+   "btn": "Button_equip",
+   "type": 4,
+   "openLv": 1,
+   "ui": "UIEquip",
+   "icon": ""
+  },
+  {
+   "id": 23,
+   "name": "Tiếp Ứng",
+   "btn": "Button_trial",
+   "type": 4,
+   "openLv": 45,
+   "ui": "UISupport",
+   "icon": ""
+  },
+  {
+   "id": 24,
+   "name": "Tầm Bảo",
+   "btn": "Button_lucky",
+   "type": 4,
+   "openLv": 15,
+   "ui": "UILucky",
+   "icon": ""
+  },
+  {
+   "id": 25,
+   "name": "Cộng Hưởng",
+   "btn": "Button_resonance",
+   "type": 4,
+   "openLv": 110,
+   "ui": "UIResonance",
+   "icon": ""
+  },
+  {
+   "id": 26,
+   "name": "Xuyên Không",
+   "btn": "Button_back",
+   "type": 4,
+   "openLv": 40,
+   "ui": "UIBackOff",
+   "icon": ""
+  },
+  {
+   "id": 27,
+   "name": "Hạn giờ",
+   "btn": "",
+   "type": 5,
+   "openLv": 1,
+   "ui": "UICityTips",
+   "icon": "activity_8"
+  },
+  {
+   "id": 28,
+   "name": "Tiếp Ứng",
+   "btn": "",
+   "type": 5,
+   "openLv": 25,
+   "ui": "UISupportFavor",
+   "icon": "activity_16"
+  },
+  {
+   "id": 29,
+   "name": "Điện Anh Linh",
+   "btn": "Button_treasure",
+   "type": 4,
+   "openLv": 110,
+   "ui": "UIHeroUpload",
+   "icon": ""
+  },
+  {
+   "id": 30,
+   "name": "Máy Dẫn Lực",
+   "btn": "Button_force",
+   "type": 4,
+   "openLv": 80,
+   "ui": "UIForceMain",
+   "icon": ""
+  }
+ ]
+}

@@ -1,0 +1,311 @@
+===== UIBag.csb
+Node 'Layer' pos=(0, 0) size=(720, 1280) vis=True  
+  ImageView 'Image_back1' pos=(360, 640) size=(1080, 1920) vis=True res=images/bag_bg.png 
+  ImageView 'Image_back2' pos=(360, 1280) size=(720, 252) vis=True res=common_bg/common_bg_106.png 
+  ImageView 'Image_back3' pos=(360, 1280) size=(720, 124) vis=True res=common_bg/common_bg_64.png 
+  ImageView 'Image_back4' pos=(360, 40) size=(720, 158) vis=True res=common_bg/common_bg_2.png 
+  ImageView 'Image_18add' pos=(247, 185) size=(58, 53) vis=True res=common_385.png 
+  ImageView 'Image_back5' pos=(360, 1020) size=(680, 800) vis=True res=common_74.png 
+    Panel 'Panel_line1' pos=(4, 797) size=(10, 785) vis=True  
+      ImageView 'Image_5' pos=(5, 245) size=(3, 1060) vis=True res=common_322.png 
+    Panel 'Panel_line2' pos=(666, 797) size=(10, 785) vis=True  
+      ImageView 'Image_5' pos=(5, 245) size=(3, 1060) vis=True res=common_322.png 
+    Panel 'Panel_line3' pos=(341, 789) size=(663, 10) vis=True  
+      ImageView 'Image_5' pos=(413, 6) size=(3, 1060) vis=True res=common_322.png 
+    Panel 'Panel_line4' pos=(341, 11) size=(663, 10) vis=True  
+      ImageView 'Image_5' pos=(413, 6) size=(3, 1060) vis=True res=common_322.png 
+  ListView 'ListView_wide' pos=(360, 1080) size=(625, 82) vis=True  
+    Button 'Button_type_2' pos=(84, 41) size=(168, 82) vis=True res=common_40.png 
+      Text 'Text_name' pos=(84, 41) size=(31, 31) vis=True  text='道具'
+    Button 'Button_type_1' pos=(252, 41) size=(168, 82) vis=True res=common_40.png 
+      Text 'Text_name' pos=(84, 41) size=(31, 31) vis=True  text='装备'
+    Button 'Button_type_3' pos=(420, 41) size=(168, 82) vis=True res=common_40.png 
+      Text 'Text_name' pos=(84, 41) size=(31, 31) vis=True  text='碎片'
+    Button 'Button_type_4' pos=(588, 41) size=(168, 82) vis=True res=common_40.png 
+      Text 'Text_name' pos=(84, 41) size=(31, 31) vis=True  text='印记'
+    Button 'Button_type_7' pos=(756, 41) size=(168, 82) vis=True res=common_40.png 
+      Text 'Text_name' pos=(84, 41) size=(31, 31) vis=True  text='宝石'
+    Button 'Button_type_5' pos=(924, 41) size=(168, 82) vis=True res=common_40.png 
+      Text 'Text_name' pos=(84, 41) size=(31, 31) vis=True  text='宝具'
+    Button 'Button_type_6' pos=(1092, 41) size=(168, 82) vis=True res=common_40.png 
+      Text 'Text_name' pos=(84, 41) size=(31, 31) vis=True  text='精灵'
+  ListView 'ListView_equip' pos=(363, 1002) size=(640, 761) vis=True  
+  Button 'Button_tre_get' pos=(607, 180) size=(200, 68) vis=True res=common_10.png 
+    Text 'Text_tre_get' pos=(100, 37) size=(49, 27) vis=True  text='获取宝具'
+  Button 'Button_piece' pos=(607, 180) size=(200, 68) vis=True res=common_10.png 
+    Text 'Text_piece' pos=(100, 37) size=(49, 27) vis=True  text='获取宝具'
+  Button 'Button_sell' pos=(117, 181) size=(200, 68) vis=True res=common_9.png 
+    Text 'Text_sell' pos=(100, 37) size=(49, 27) vis=True  text='一键出售'
+  Button 'Button_open' pos=(117, 180) size=(200, 68) vis=True res=common_9.png 
+    Text 'Text_open' pos=(100, 36) size=(49, 27) vis=True  text='一键打开'
+  ImageView 'Image_arrows_1' pos=(694, 1121) size=(35, 47) vis=True res=common_68.png 
+  ImageView 'Image_arrows_2' pos=(25, 1122) size=(35, 47) vis=True res=common_68.png 
+  Panel 'Panel_item' pos=(-565, 633) size=(116, 116) vis=True  
+  Panel 'Panel_shards' pos=(-710, 625) size=(110, 144) vis=True  
+    Panel 'Panel_heroitem' pos=(0, 27) size=(110, 110) vis=True  
+    Panel 'Panel_shards_num' pos=(0, 0) size=(110, 28) vis=True  
+      ImageView 'Image_2' pos=(55, 12) size=(92, 14) vis=True res=icon/UIFight/hp_bg.png 
+      LoadingBar 'LoadingBar_num' pos=(55, 12) size=(88, 10) vis=True res=icon/UIFight/hp_loadingbar.png 
+      Text 'Text_heroshards_num' pos=(55, 11) size=(44, 24) vis=True  text='99/99'
+===== UITipsItem.csb
+Node 'Layer' pos=(0, 0) size=(720, 1280) vis=True  
+  Panel 'Panel_root' pos=(0, 0) size=(720, 1280) vis=True  
+    Panel 'Panel_touch' pos=(-180, -360) size=(1080, 1920) vis=True  
+    Panel 'Panel_aciton' pos=(360, 640) size=(720, 1280) vis=True  
+      Panel 'Panel_tips_show' pos=(136, 825) size=(448, 370) vis=True  
+        ImageView 'Image_Sure_Gg' pos=(229, 370) size=(448, 370) vis=True res=common_bg/common_bg_107.png 
+        ImageView 'Image_1' pos=(226, 227) size=(392, 2) vis=True res=common_323.png 
+        Panel 'Panel_item_show' pos=(37, 241) size=(110, 110) vis=True  
+        Text 'Text_item_name' pos=(160, 318) size=(41, 29) vis=True  text='道具名称'
+        Panel 'Panel_shards_type' pos=(164, 245) size=(200, 35) vis=True  
+          Text 'Text_shards_type' pos=(834, 157) size=(41, 29) vis=False  text='获得途径'
+          Button 'Button_shards_soure' pos=(250, 28) size=(40, 40) vis=True res=common_70.png 
+        Panel 'Panel_num' pos=(157, 245) size=(200, 35) vis=True  
+          Text 'Text_num_title' pos=(2, 27) size=(50, 29) vis=True  text='拥有数量：'
+          Text 'Text_num' pos=(93, 27) size=(45, 29) vis=True  text='9999'
+        ListView 'ListView_1' pos=(30, 217) size=(392, 200) vis=True  
+      Panel 'Panel_function' pos=(-777, 620) size=(392, 36) vis=True  
+        ImageView 'Image_2' pos=(1, 18) size=(340, 33) vis=True res=common_325.png 
+        Text 'Text_basic_des' pos=(11, 17) size=(25, 25) vis=True  text='作用:'
+        Text 'Text_basic_des_0' pos=(88, 17) size=(39, 25) vis=True  text='英雄合成'
+        Panel 'Panel_item_type' pos=(393, 18) size=(80, 35) vis=True  
+          Text 'Text_item_type' pos=(-1063, -1060) size=(27, 29) vis=True  text='类型:'
+          Text 'Text_type_show' pos=(5, 18) size=(21, 25) vis=True  text='衣服'
+      Panel 'Panel_account_des' pos=(-777, 577) size=(392, 30) vis=True res=common_324.png 
+        Text 'Text_account' pos=(11, 25) size=(358, 30) vis=True  text='装备描述'
+      ListView 'ListView_suits' pos=(-766, 787) size=(500, 50) vis=True  
+      Panel 'Panel_shards_btn' pos=(-1353, 471) size=(392, 76) vis=True  
+        Button 'Button_details' pos=(76, 36) size=(105, 52) vis=True res=common_125.png 
+          Text 'Text_details' pos=(54, 26) size=(23, 23) vis=True  text='详情'
+        Button 'Button_compose' pos=(318, 36) size=(105, 52) vis=True res=common_124.png 
+          Text 'Text_compose' pos=(54, 26) size=(23, 23) vis=True  text='合成'
+      Panel 'Panel_open_item' pos=(-765, 469) size=(392, 26) vis=True  
+        Text 'Text_item_num_have' pos=(6, 12) size=(79, 25) vis=True  text='道具名字*999'
+      Panel 'Panel_item' pos=(-662, 870) size=(110, 110) vis=True  
+      Panel 'Panel_change_btn_use' pos=(-1353, 947) size=(392, 76) vis=True  
+        Button 'Button_use' pos=(197, 36) size=(105, 52) vis=True res=common_124.png 
+          Text 'Text_use' pos=(54, 26) size=(23, 23) vis=True  text='使用'
+      Panel 'Panel_change_btn_0' pos=(-1353, 834) size=(392, 76) vis=True  
+        Button 'Button_sell' pos=(195, 38) size=(105, 52) vis=True res=common_125.png 
+          Text 'Text_sell' pos=(54, 26) size=(23, 23) vis=True  text='出售'
+      Panel 'Panel_change_btn_1' pos=(-1353, 701) size=(392, 76) vis=True  
+        Button 'Button_sell' pos=(76, 37) size=(105, 52) vis=True res=common_125.png 
+          Text 'Text_sell' pos=(54, 26) size=(23, 23) vis=True  text='出售'
+        Button 'Button_use' pos=(318, 36) size=(105, 52) vis=True res=common_124.png 
+          Text 'Text_use' pos=(54, 26) size=(23, 23) vis=True  text='使用'
+      Panel 'Panel_shards_btn_0' pos=(-1353, 577) size=(392, 76) vis=True  
+        Button 'Button_compose' pos=(197, 36) size=(105, 52) vis=True res=common_124.png 
+          Text 'Text_compose' pos=(54, 26) size=(23, 23) vis=True  text='合成'
+      Panel 'Panel_details_btn' pos=(-1353, 1051) size=(392, 76) vis=True  
+        Button 'Button_details' pos=(195, 38) size=(105, 52) vis=True res=common_125.png 
+          Text 'Text_details' pos=(54, 26) size=(23, 23) vis=True  text='详情'
+      Panel 'Panel_treasure_btn' pos=(-1353, 344) size=(392, 76) vis=True  
+        Button 'Button_treasure' pos=(197, 36) size=(105, 52) vis=True res=common_124.png 
+          Text 'Text_treasure' pos=(54, 26) size=(41, 23) vis=True  text='宝具图鉴'
+===== UITipsRunes.csb
+Node 'Layer' pos=(0, 0) size=(720, 1280) vis=True  
+  Panel 'Panel_root' pos=(0, 0) size=(720, 1280) vis=True  
+    Panel 'Panel_touch' pos=(-177, -358) size=(1080, 1920) vis=True  
+    Panel 'Panel_aciton' pos=(360, 640) size=(720, 1280) vis=True  
+      Panel 'Panel_tips_show' pos=(354, 940) size=(454, 605) vis=True  
+        ImageView 'Image_Sure_Gg' pos=(230, 597) size=(432, 586) vis=True res=icon/TipsQuality/tipsquality_bg_1.png 
+        ImageView 'Image_show_pes' pos=(227, 525) size=(444, 170) vis=True res=icon/TipsQuality/tipsquality_1.png 
+        Panel 'Panel_item' pos=(40, 483) size=(110, 110) vis=True  
+        Text 'Text_runes_name' pos=(160, 557) size=(45, 31) vis=True  text='符文名称'
+        Text 'Text_runes_type' pos=(160, 505) size=(27, 29) vis=True  text='类型:'
+        Text 'Text_type_show' pos=(211, 505) size=(41, 29) vis=True  text='英雄符文'
+        ImageView 'Image_6' pos=(360, 582) size=(200, 73) vis=True res=common_122.png 
+        Text 'Text_runes_score' pos=(272, 588) size=(26, 23) vis=True  text='评分:'
+        Text 'Text_score' pos=(348, 578) size=(36, 23) vis=True  text='9999'
+        Panel 'ListView_show' pos=(27, 445) size=(400, 410) vis=True  
+      Panel 'Panel_basic' pos=(-890, 299) size=(400, 80) vis=True  
+        Text 'Text_basic_des' pos=(3, 74) size=(35, 22) vis=True  text='基础属性'
+        ListView 'ListView_basic' pos=(6, 44) size=(390, 40) vis=True res=common_123.png 
+      Panel 'Panel_runes_skill' pos=(-880, 181) size=(400, 140) vis=True  
+        Text 'Text_runes_des' pos=(3, 123) size=(35, 22) vis=True  text='符文技能'
+        Text 'Text_reson_1' pos=(77, 124) size=(62, 22) vis=True  text='(共鸣转换效果)'
+        ListView 'ListView_runes_skill' pos=(6, 103) size=(390, 120) vis=True  
+        Button 'Button_runes_show' pos=(337, 123) size=(120, 33) vis=True res=common_178.png 
+          Text 'Text_runes_show' pos=(60, 16) size=(32, 20) vis=True  text='技能预览'
+      Panel 'Panel_basic_att' pos=(-980, 333) size=(195, 40) vis=True  
+        ImageView 'Image_att_type' pos=(30, 20) size=(42, 48) vis=True res=icon/UIAttribute/attribute_2.png 
+        Text 'Text_basic_name' pos=(54, 19) size=(21, 20) vis=True  text='属性:'
+        Text 'Text_basic_num' pos=(190, 19) size=(35, 20) vis=True  text='9999'
+      Panel 'Panel_skill_att' pos=(-988, 676) size=(390, 110) vis=True res=common_123.png 
+        ImageView 'Image_skill_bg' pos=(49, 59) size=(80, 80) vis=True res=quality_bg_0.png 
+        ImageView 'Image_skill' pos=(49, 59) size=(72, 72) vis=True res=icon/Skill/skill_10001.png 
+        Text 'Text_runeskill_name' pos=(94, 88) size=(35, 22) vis=True  text='技能名称'
+        Text 'Text_runeskill_des' pos=(94, 76) size=(290, 70) vis=True  text='99%'
+      Panel 'Panel_puton_btn' pos=(-989, 387) size=(400, 138) vis=True  
+        Button 'Button_puton' pos=(306, 30) size=(105, 52) vis=True res=common_124.png 
+          Text 'Text_puton' pos=(54, 26) size=(23, 23) vis=True  text='穿戴'
+        Button 'Button_resolve' pos=(97, 30) size=(105, 52) vis=True res=common_125.png 
+          Text 'Text_resolve' pos=(54, 26) size=(23, 23) vis=True  text='分解'
+        Button 'Button_recast' pos=(306, 98) size=(105, 52) vis=True res=common_124.png 
+          Text 'Text_recast' pos=(54, 26) size=(23, 23) vis=True  text='重铸'
+        Button 'Button_hardening' pos=(97, 98) size=(105, 52) vis=True res=common_124.png 
+          Text 'Text_hardening' pos=(54, 26) size=(23, 23) vis=True  text='淬炼'
+        Button 'Button_compose' pos=(97, 98) size=(105, 52) vis=True res=common_124.png 
+          Text 'Text_compose' pos=(54, 26) size=(23, 23) vis=True  text='合成'
+      Panel 'Panel_unloads_btn' pos=(-989, 707) size=(400, 138) vis=True  
+        Button 'Button_change' pos=(306, 30) size=(105, 52) vis=True res=common_124.png 
+          Text 'Text_change' pos=(54, 26) size=(23, 23) vis=True  text='替换'
+        Button 'Button_unloads' pos=(97, 30) size=(105, 52) vis=True res=common_125.png 
+          Text 'Text_unloads' pos=(54, 26) size=(23, 23) vis=True  text='卸下'
+        Button 'Button_recast' pos=(306, 98) size=(105, 52) vis=True res=common_124.png 
+          Text 'Text_recast' pos=(54, 26) size=(23, 23) vis=True  text='重铸'
+        Button 'Button_hardening' pos=(97, 98) size=(105, 52) vis=True res=common_124.png 
+          Text 'Text_hardening' pos=(54, 26) size=(23, 23) vis=True  text='淬炼'
+        Button 'Button_compose' pos=(98, 98) size=(105, 52) vis=True res=common_124.png 
+          Text 'Text_compose' pos=(54, 26) size=(23, 23) vis=True  text='合成'
+      Panel 'Panel_basic_att_add' pos=(-962, 324) size=(390, 30) vis=True  
+        Text 'Text_basic_add' pos=(195, 15) size=(102, 25) vis=True  text='额外新增一条百分比属性'
+      Panel 'Panel_unloads_btn_1' pos=(-1454, 569) size=(400, 62) vis=True  
+        Button 'Button_hardening' pos=(202, 30) size=(105, 52) vis=True res=common_124.png 
+          Text 'Text_hardening' pos=(54, 26) size=(23, 23) vis=True  text='淬炼'
+        Button 'Button_change' pos=(316, 30) size=(105, 52) vis=True res=common_124.png 
+          Text 'Text_change' pos=(54, 26) size=(23, 23) vis=True  text='替换'
+        Button 'Button_unloads' pos=(87, 30) size=(105, 52) vis=True res=common_125.png 
+          Text 'Text_unloads' pos=(54, 26) size=(23, 23) vis=True  text='卸下'
+        Button 'Button_recast' pos=(202, 30) size=(105, 52) vis=True res=common_124.png 
+          Text 'Text_recast' pos=(54, 26) size=(23, 23) vis=True  text='重铸'
+      Panel 'Panel_unloads_btn_2' pos=(-1454, 486) size=(400, 62) vis=True  
+        Button 'Button_hardening' pos=(87, 30) size=(105, 52) vis=True res=common_124.png 
+          Text 'Text_hardening' pos=(54, 26) size=(23, 23) vis=True  text='淬炼'
+        Button 'Button_puton' pos=(316, 30) size=(105, 52) vis=True res=common_124.png 
+          Text 'Text_change' pos=(54, 26) size=(23, 23) vis=True  text='穿戴'
+        Button 'Button_resolve' pos=(87, 30) size=(105, 52) vis=True res=common_125.png 
+          Text 'Text_unloads' pos=(54, 26) size=(23, 23) vis=True  text='分解'
+        Button 'Button_recast' pos=(201, 30) size=(105, 52) vis=True res=common_124.png 
+          Text 'Text_recast' pos=(54, 26) size=(23, 23) vis=True  text='重铸'
+      Panel 'Panel_hero_own_add' pos=(-896, 4) size=(390, 30) vis=True  
+        Text 'Text_hero_own' pos=(195, 15) size=(102, 25) vis=True  text='额外新增一条百分比属性'
+      Panel 'Panel_reson' pos=(-859, -72) size=(400, 80) vis=True  
+        Text 'Text_reson' pos=(200, 38) size=(93, 25) vis=True  text='共鸣养成无法进行操作'
+===== UIShopCentre.csb
+Node 'Layer' pos=(0, 0) size=(720, 1280) vis=True  
+  ImageView 'Image_base1' pos=(360, 640) size=(1080, 1920) vis=True res=images/shop_bg.png 
+  Panel 'Panel_root' pos=(0, 0) size=(720, 1280) vis=True  
+    Panel 'Panel_touch' pos=(-180, -320) size=(1080, 1920) vis=True  
+    ImageView 'Image_base2' pos=(360, 646) size=(711, 1015) vis=True res=common_bg/common_bg_21.png 
+      ImageView 'Image_title' pos=(-6, 1015) size=(342, 98) vis=True res=ui_shopcentre_1.png 
+    ImageView 'Image_18' pos=(363, 653) size=(707, 754) vis=True res=common_bg/common_bg_20.png 
+    ImageView 'Image_4' pos=(357, 1054) size=(671, 93) vis=True res=ui_shopcentre_2.png 
+    ListView 'ListView_wide' pos=(60, 1018) size=(586, 74) vis=True  
+      Button 'Button_type_1' pos=(68, 37) size=(135, 66) vis=True res=common_104.png 
+        Text 'Text_name' pos=(68, 33) size=(27, 25) vis=True  text='道具'
+      Button 'Button_type_2' pos=(210, 37) size=(135, 66) vis=True res=common_104.png 
+        Text 'Text_name' pos=(68, 33) size=(27, 25) vis=True  text='英雄'
+      Button 'Button_type_3' pos=(354, 37) size=(135, 66) vis=True res=common_104.png 
+        Text 'Text_name' pos=(68, 33) size=(45, 25) vis=True  text='Point'
+      Button 'Button_type_4' pos=(496, 37) size=(135, 66) vis=True res=common_104.png 
+        Text 'Text_name' pos=(68, 33) size=(27, 25) vis=True  text='技能'
+      Button 'Button_type_5' pos=(640, 37) size=(135, 66) vis=True res=common_104.png 
+        Text 'Text_name' pos=(68, 33) size=(27, 25) vis=True  text='皮肤'
+    ListView 'ListView_shop' pos=(48, 279) size=(628, 693) vis=True  
+    ListView 'ListView_shop_integral' pos=(48, 279) size=(628, 628) vis=True  
+    Panel 'Panel_integral' pos=(109, 910) size=(500, 64) vis=True  
+      ImageView 'Image_btn_1' pos=(61, 32) size=(93, 50) vis=True res=ui_shopcentre_4.png 
+        Text 'Text_btn' pos=(46, 25) size=(19, 17) vis=True  text='异度'
+      ImageView 'Image_btn_2' pos=(157, 32) size=(93, 50) vis=True res=ui_shopcentre_4.png 
+        Text 'Text_btn' pos=(46, 25) size=(19, 17) vis=True  text='格斗'
+      ImageView 'Image_btn_3' pos=(252, 32) size=(93, 50) vis=True res=ui_shopcentre_4.png 
+        Text 'Text_btn' pos=(46, 25) size=(19, 17) vis=True  text='公会'
+      ImageView 'Image_btn_4' pos=(348, 32) size=(93, 50) vis=True res=ui_shopcentre_4.png 
+        Text 'Text_btn' pos=(46, 25) size=(19, 17) vis=True  text='寻宝'
+      ImageView 'Image_btn_5' pos=(443, 32) size=(93, 50) vis=True res=ui_shopcentre_4.png 
+        Text 'Text_btn' pos=(46, 25) size=(19, 17) vis=True  text='段位'
+    Panel 'Panel_skin' pos=(109, 910) size=(500, 64) vis=False  
+      ImageView 'Image_skin_btn_1' pos=(61, 32) size=(93, 50) vis=True res=ui_shopcentre_4.png 
+        Text 'Text_skin_btn' pos=(46, 25) size=(23, 21) vis=True  text='科学'
+      ImageView 'Image_skin_btn_2' pos=(157, 32) size=(93, 50) vis=True res=ui_shopcentre_4.png 
+        Text 'Text_skin_btn' pos=(46, 25) size=(23, 21) vis=True  text='魔法'
+      ImageView 'Image_skin_btn_3' pos=(252, 32) size=(93, 50) vis=True res=ui_shopcentre_4.png 
+        Text 'Text_skin_btn' pos=(46, 25) size=(23, 21) vis=True  text='格斗'
+      ImageView 'Image_skin_btn_4' pos=(348, 32) size=(93, 50) vis=True res=ui_shopcentre_4.png 
+        Text 'Text_skin_btn' pos=(46, 25) size=(23, 21) vis=True  text='神明'
+      ImageView 'Image_skin_btn_5' pos=(443, 32) size=(93, 50) vis=True res=ui_shopcentre_4.png 
+        Text 'Text_skin_btn' pos=(46, 25) size=(23, 21) vis=True  text='恶魔'
+    Panel 'Panel_layers' pos=(982, 698) size=(628, 250) vis=True  
+      ImageView 'Image_9' pos=(312, 113) size=(619, 101) vis=True res=common_bg/common_bg_22.png 
+      Panel 'Panel_shop_item_1' pos=(126, 127) size=(180, 250) vis=True  
+        Panel 'Panel_item' pos=(37, 129) size=(110, 110) vis=True  
+        ImageView 'Image_infor' pos=(90, 44) size=(173, 79) vis=True res=common_101.png 
+          Panel 'Panel_5' pos=(21, 44) size=(140, 30) vis=True  
+            Text 'Text_item_name' pos=(69, 16) size=(0, 0) vis=True  
+          ImageView 'Image_item_icon' pos=(26, 26) size=(40, 40) vis=True res=icon/Item/item_8001.png 
+          Text 'Text_cost_num' pos=(101, 26) size=(0, 0) vis=True  
+        ImageView 'Image_soldout' pos=(92, 184) size=(110, 110) vis=True res=common_38.png 
+          ImageView 'Image_soldout1' pos=(55, 55) size=(108, 95) vis=True res=common_117.png 
+        ImageView 'Image_grasp' pos=(71, 212) size=(67, 55) vis=True res=common_118.png 
+        ImageView 'Image_exclusive' pos=(143, 204) size=(36, 82) vis=True res=common_341.png 
+        ImageView 'Image_off' pos=(32, 136) size=(70, 58) vis=True res=common_105.png 
+          Text 'Text_off' pos=(35, 41) size=(0, 0) vis=True  
+        Text 'Text_purchase' pos=(74, 112) size=(41, 26) vis=True  text='9999'
+      Panel 'Panel_shop_item_2' pos=(313, 127) size=(180, 250) vis=True  
+        Panel 'Panel_item' pos=(37, 129) size=(110, 110) vis=True  
+        ImageView 'Image_infor' pos=(90, 44) size=(173, 79) vis=True res=common_101.png 
+          Panel 'Panel_6' pos=(21, 44) size=(140, 30) vis=True  
+            Text 'Text_item_name' pos=(69, 16) size=(0, 0) vis=True  
+          ImageView 'Image_item_icon' pos=(26, 26) size=(40, 40) vis=True res=icon/Item/item_8001.png 
+          Text 'Text_cost_num' pos=(101, 26) size=(0, 0) vis=True  
+        ImageView 'Image_soldout' pos=(92, 184) size=(110, 110) vis=True res=common_38.png 
+          ImageView 'Image_soldout1' pos=(55, 55) size=(108, 95) vis=True res=common_117.png 
+        ImageView 'Image_grasp' pos=(71, 212) size=(67, 55) vis=True res=common_118.png 
+        ImageView 'Image_exclusive' pos=(143, 204) size=(36, 82) vis=True res=common_341.png 
+        ImageView 'Image_off' pos=(32, 136) size=(70, 58) vis=True res=common_105.png 
+          Text 'Text_off' pos=(35, 41) size=(0, 0) vis=True  
+        Text 'Text_purchase' pos=(93, 112) size=(0, 0) vis=True  
+      Panel 'Panel_shop_item_3' pos=(496, 127) size=(180, 250) vis=True  
+        Panel 'Panel_item' pos=(37, 129) size=(110, 110) vis=True  
+        ImageView 'Image_infor' pos=(90, 44) size=(173, 79) vis=True res=common_101.png 
+          Panel 'Panel_7' pos=(21, 44) size=(140, 30) vis=True  
+            Text 'Text_item_name' pos=(69, 16) size=(0, 0) vis=True  
+          ImageView 'Image_item_icon' pos=(26, 26) size=(40, 40) vis=True res=icon/Item/item_8001.png 
+          Text 'Text_cost_num' pos=(101, 26) size=(0, 0) vis=True  
+        ImageView 'Image_soldout' pos=(92, 184) size=(110, 110) vis=True res=common_38.png 
+          ImageView 'Image_soldout1' pos=(55, 55) size=(108, 95) vis=True res=common_117.png 
+        ImageView 'Image_grasp' pos=(71, 212) size=(67, 55) vis=True res=common_118.png 
+        ImageView 'Image_exclusive' pos=(143, 204) size=(36, 82) vis=True res=common_341.png 
+        ImageView 'Image_off' pos=(32, 136) size=(70, 58) vis=True res=common_105.png 
+          Text 'Text_off' pos=(35, 41) size=(0, 0) vis=True  
+        Text 'Text_purchase' pos=(114, 112) size=(50, 26) vis=True  text='99999'
+    Panel 'Panel_skill_show' pos=(12, 145) size=(688, 128) vis=True  
+      Text 'Text_refresh' pos=(20, 82) size=(142, 25) vis=True  text='Lượt đã làm mới: '
+      Text 'Text_refresh_times' pos=(170, 82) size=(65, 25) vis=True  text='%s/%s'
+      Text 'Text_refresh_free' pos=(20, 111) size=(43, 25) vis=True  text='免费刷新:'
+      Text 'Text_refresh_free_time' pos=(175, 111) size=(78, 25) vis=True  text='00:00:00'
+      ImageView 'Image_cost_coin_1_bg' pos=(496, 67) size=(150, 36) vis=True res=common_320.png 
+        ImageView 'Image_cost_coin_1' pos=(7, 18) size=(60, 60) vis=True res=icon/Item/item_8002.png 
+        Text 'Text_cost_coin_1' pos=(85, 17) size=(55, 29) vis=True  text='99999'
+      ImageView 'Image_cost_coin_2_bg' pos=(1080, 106) size=(150, 36) vis=True res=common_320.png 
+        ImageView 'Image_cost_coin_2' pos=(7, 18) size=(60, 60) vis=True res=icon/Item/item_8002.png 
+        Text 'Text_cost_coin_2' pos=(85, 17) size=(55, 29) vis=True  text='99999'
+    Panel 'Panel_item_show' pos=(12, 145) size=(688, 128) vis=True  
+      ImageView 'Image_cost_coin_bg' pos=(496, 67) size=(150, 36) vis=True res=common_320.png 
+        ImageView 'Image_cost_coin' pos=(7, 18) size=(60, 60) vis=True res=icon/Item/item_8002.png 
+        Text 'Text_cost_coin' pos=(85, 17) size=(55, 29) vis=True  text='99999'
+      Text 'Text_time' pos=(169, 111) size=(78, 25) vis=True  text='00:00:00'
+    Panel 'Panel_hero_show' pos=(12, 145) size=(688, 128) vis=True  
+      Button 'Button_reset' pos=(347, 71) size=(190, 68) vis=True res=common_10.png 
+        ImageView 'Image_reset_coin' pos=(30, 37) size=(40, 40) vis=True res=icon/Item/item_8002.png 
+        Text 'Text_reset_cost' pos=(76, 37) size=(36, 23) vis=True  text='5000'
+        Text 'Text_reset' pos=(128, 37) size=(23, 23) vis=True  text='重置'
+      ImageView 'Image_cost_coin_bg' pos=(496, 67) size=(150, 36) vis=True res=common_320.png 
+        ImageView 'Image_cost_coin' pos=(7, 18) size=(60, 60) vis=True res=icon/Item/item_8002.png 
+        Text 'Text_cost_coin' pos=(85, 17) size=(55, 29) vis=True  text='99999'
+      Button 'Button_account' pos=(191, 72) size=(60, 60) vis=False res=common_64.png 
+      Text 'Text_des10' pos=(22, 115) size=(115, 22) vis=True  text='当所有商品买完后将会自动刷新'
+    Panel 'Panel_skin_show' pos=(12, 145) size=(688, 128) vis=True  
+      Button 'Button_skin_shop' pos=(1536, 78) size=(162, 68) vis=False res=common_10.png 
+        Text 'Text_skin_shop' pos=(81, 36) size=(49, 27) vis=True  text='时装商店'
+      ImageView 'Image_cost_coin_bg' pos=(496, 67) size=(150, 36) vis=True res=common_320.png 
+        ImageView 'Image_cost_coin' pos=(7, 18) size=(60, 60) vis=True res=icon/Item/item_8002.png 
+        Text 'Text_cost_coin' pos=(85, 17) size=(55, 29) vis=True  text='99999'
+    Button 'Button_refresh_free' pos=(359, 216) size=(190, 68) vis=True res=common_10.png 
+      Text 'Text_refresh_free' pos=(95, 37) size=(73, 23) vis=True  text='免费刷新(5/5)'
+    Button 'Button_refresh' pos=(359, 216) size=(190, 68) vis=True res=common_10.png 
+      ImageView 'Image_coin' pos=(30, 37) size=(40, 40) vis=True res=icon/Item/item_8002.png 
+      Text 'Text_refresh_cost' pos=(68, 37) size=(20, 23) vis=True  text='20'
+      Text 'Text_refresh' pos=(128, 37) size=(23, 23) vis=True  text='刷新'
+    Button 'Button_back' pos=(84, 186) size=(124, 66) vis=True res=common_60.png 

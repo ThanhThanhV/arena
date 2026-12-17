@@ -1,0 +1,276 @@
+===== UIMyHeroGift.csb
+Node 'Layer' pos=(0, 0) size=(720, 1280) vis=True  
+  Panel 'Panel_root' pos=(0, 0) size=(720, 1280) vis=True  
+    Panel 'Panel_touch' pos=(-180, -360) size=(1080, 1920) vis=True  
+    Panel 'Panel_action' pos=(0, -30) size=(720, 1280) vis=True  
+      ImageView 'Image_mail_bg' pos=(360, 1055) size=(668, 879) vis=True res=common_bg/common_bg_4.png 
+        ImageView 'Image_2' pos=(678, 848) size=(681, 827) vis=True res=common_73.png 
+        ImageView 'Image_7' pos=(169, 857) size=(366, 58) vis=True res=common_bg/common_bg_19.png 
+        ImageView 'Image_5' pos=(38, 877) size=(246, 72) vis=True res=icon/UITitle/title_10.png 
+      ImageView 'Image_8' pos=(46, 874) size=(630, 124) vis=True res=common_113.png 
+      ImageView 'Image_8_0' pos=(46, 868) size=(630, 508) vis=True res=common_113.png 
+      ListView 'ListView_1' pos=(60, 365) size=(600, 498) vis=True  
+      ImageView 'Image_skill_bg' pos=(126, 935) size=(110, 110) vis=True res=quality_bg_0.png 
+      ImageView 'Image_skill' pos=(126, 935) size=(100, 100) vis=True res=icon/Skill/skill_10001.png 
+      Text 'Text_describe' pos=(194, 934) size=(466, 53) vis=True  text='描述描述描述描述描述描述描述描述描述'
+      Text 'Text_skill_name_select' pos=(194, 958) size=(47, 30) vis=True  text='初级暴击'
+      Button 'Button_learn' pos=(590, 286) size=(162, 68) vis=True res=common_10.png 
+        Text 'Text_learn' pos=(81, 36) size=(27, 27) vis=True  text='领悟'
+      Text 'Text_cost' pos=(33, 289) size=(90, 90) vis=True  text='消耗:'
+      ListView 'ListView_item' pos=(106, 215) size=(380, 145) vis=True  
+      Panel 'Panel_shards' pos=(-305, 223) size=(110, 130) vis=True  
+        Panel 'Panel_item' pos=(10, 37) size=(110, 110) vis=True  
+        Text 'Text_item_name' pos=(55, 15) size=(110, 45) vis=True  text='道具名称'
+      ImageView 'Image_6' pos=(360, 148) size=(450, 48) vis=True res=common_102.png 
+      Panel 'Panel_skill' pos=(-425, 579) size=(146, 170) vis=True  
+        ImageView 'Image_bg' pos=(71, 106) size=(110, 110) vis=True res=quality_bg_0.png 
+        ImageView 'Image_skill' pos=(71, 106) size=(100, 100) vis=True res=icon/Skill/skill_10001.png 
+        ImageView 'Image_special_lv' pos=(47, 135) size=(67, 55) vis=True res=common_131.png 
+        ImageView 'Image_rare' pos=(73, 27) size=(140, 42) vis=True res=common_229.png 
+        Text 'Text_item_name' pos=(73, 28) size=(35, 22) vis=True  text='技能名字'
+        ImageView 'Image_type_skill' pos=(102, 76) size=(40, 40) vis=True res=common_28.png 
+===== UIMyHeroSkillUp.csb
+Node 'Layer' pos=(0, 0) size=(720, 1280) vis=True  
+  Panel 'Panel_root' pos=(0, 0) size=(720, 1280) vis=True  
+    Panel 'Panel_touch' pos=(-180, -360) size=(1080, 1920) vis=True  
+    Panel 'Panel_action' pos=(0, -30) size=(720, 1280) vis=True  
+      ImageView 'Image_mail_bg' pos=(360, 1015) size=(668, 685) vis=True res=common_bg/common_bg_4.png 
+        ImageView 'Image_2' pos=(678, 655) size=(681, 548) vis=True res=common_73.png 
+        ImageView 'Image_7' pos=(170, 668) size=(366, 58) vis=True res=common_bg/common_bg_19.png 
+        ImageView 'Image_5' pos=(40, 687) size=(246, 72) vis=True res=icon/UITitle/title_54.png 
+      ImageView 'Image_29' pos=(47, 485) size=(625, 462) vis=True res=common_113.png 
+      ImageView 'Image_1_0' pos=(56, 921) size=(612, 34) vis=True res=common_161.png 
+      Panel 'Panel_now_skill' pos=(53, 779) size=(614, 107) vis=True  
+        ImageView 'Image_8' pos=(306, 54) size=(600, 120) vis=True res=common_115.png 
+        ImageView 'Image_skill_bg' pos=(62, 54) size=(80, 80) vis=True res=quality_bg_0.png 
+        ImageView 'Image_skill' pos=(62, 54) size=(74, 74) vis=True res=icon/Skill/skill_10001.png 
+        Text 'Text_describe' pos=(113, 66) size=(476, 59) vis=True  text='描述描述描述描述描述描述描述描述描述'
+        Text 'Text_skill_name_select' pos=(113, 82) size=(43, 27) vis=True  text='初级暴击'
+      Panel 'Panel_full_skill' pos=(53, 652) size=(614, 112) vis=True  
+        ImageView 'Image_8_0' pos=(307, 54) size=(600, 120) vis=True res=common_115.png 
+        Text 'Text_skill_full' pos=(306, 54) size=(36, 23) vis=True  text='已满级'
+      Panel 'Panel_next_skill' pos=(53, 652) size=(614, 107) vis=True  
+        ImageView 'Image_8' pos=(306, 54) size=(598, 120) vis=True res=common_115.png 
+        ImageView 'Image_skill_bg' pos=(62, 54) size=(80, 80) vis=True res=quality_bg_0.png 
+        ImageView 'Image_skill' pos=(62, 54) size=(74, 74) vis=True res=icon/Skill/skill_10001.png 
+        Text 'Text_describe' pos=(113, 66) size=(476, 59) vis=True  text='描述描述描述描述描述描述描述描述描述'
+        Text 'Text_skill_name_select' pos=(113, 82) size=(43, 27) vis=True  text='初级暴击'
+      ImageView 'Image_1' pos=(56, 616) size=(612, 34) vis=True res=common_161.png 
+      Text 'Text_cost' pos=(78, 614) size=(39, 25) vis=True  text='升级消耗'
+      Text 'Text_cost_0' pos=(78, 921) size=(39, 25) vis=True  text='技能升级'
+      ListView 'ListView_cost' pos=(95, 496) size=(544, 96) vis=True  
+      Panel 'Panel_shards' pos=(-491, 491) size=(236, 96) vis=True  
+        Panel 'Panel_item' pos=(8, 4) size=(110, 110) vis=True  
+        Panel 'Panel_1' pos=(107, 63) size=(110, 30) vis=True  
+          Text 'Text_item_name' pos=(5, 15) size=(37, 26) vis=True  text='道具名称'
+        Text 'Text_item_num' pos=(107, 28) size=(67, 26) vis=True  text='999/999'
+      ImageView 'Image_6' pos=(360, 309) size=(450, 48) vis=True res=common_102.png 
+      Button 'Button_Close' pos=(196, 399) size=(162, 68) vis=True res=common_10.png 
+        Text 'Text_close' pos=(81, 36) size=(49, 27) vis=True  text='遗忘技能'
+      Button 'Button_Sure' pos=(522, 399) size=(162, 68) vis=True res=common_9.png 
+        Text 'Text_sure' pos=(81, 36) size=(27, 27) vis=True  text='升级'
+      Text 'Text_no_item' pos=(359, 540) size=(14, 23) vis=True  text='无'
+===== UIMyHeroRune.csb
+Node 'Layer' pos=(0, 0) size=(720, 1280) vis=True  
+  Panel 'Panel_root' pos=(0, 0) size=(720, 1280) vis=True  
+    Panel 'Panel_touch' pos=(-180, -360) size=(1080, 1920) vis=True  
+    Panel 'Panel_action' pos=(0, -30) size=(720, 1280) vis=True  
+      ImageView 'Image_show_bg' pos=(360, 1122) size=(668, 952) vis=True res=common_bg/common_bg_4.png 
+        ImageView 'Image_2' pos=(678, 104) size=(681, 818) vis=True res=common_73.png 
+        Panel 'Panel_line' pos=(12, 126) size=(645, 785) vis=True  
+          ImageView 'Image_4' pos=(1, 331) size=(2, 1000) vis=True res=common_126.png 
+          ImageView 'Image_4_0' pos=(644, 331) size=(2, 1000) vis=True res=common_126.png 
+          ImageView 'Image_4_1' pos=(313, 1) size=(2, 1000) vis=True res=common_126.png 
+        ImageView 'Image_7' pos=(170, 929) size=(366, 58) vis=True res=common_bg/common_bg_19.png 
+        ImageView 'Image_title' pos=(40, 946) size=(246, 72) vis=True res=icon/UITitle/title_6.png 
+      Text 'Text_describe' pos=(48, 1071) size=(622, 48) vis=True  text='穿戴符文后英雄可获得符文携带的被动技能'
+      ImageView 'Image_shadow' pos=(360, 313) size=(624, 710) vis=True res=common_113.png 
+      ListView 'ListView_rune' pos=(53, 325) size=(616, 690) vis=True  
+      Button 'Button_more' pos=(360, 239) size=(162, 68) vis=True res=common_9.png 
+        Text 'Text_more' pos=(81, 36) size=(49, 27) vis=True  text='获取更多'
+      Panel 'Panel_rune_skill' pos=(1135, 596) size=(175, 30) vis=True  
+        Text 'Text_rune_skill' pos=(5, 15) size=(66, 25) vis=True  text='【符文技能】'
+      Panel 'Panel_rune' pos=(968, 589) size=(616, 130) vis=True  
+        ImageView 'Image_71' pos=(5, 66) size=(604, 122) vis=True res=common_115.png 
+        Panel 'panel_att' pos=(167, 217) size=(175, 36) vis=True  
+          ImageView 'Image_attribute' pos=(29, 20) size=(42, 48) vis=True res=icon/UIAttribute/attribute_2.png 
+          Text 'Text_attribute' pos=(48, 18) size=(52, 25) vis=True  text='生命:%s'
+        ListView 'ListView_att' pos=(120, 113) size=(350, 59) vis=True  
+        Panel 'Panel_rune_item' pos=(20, 21) size=(110, 110) vis=True  
+        ListView 'ListView_rune_skill' pos=(120, 17) size=(350, 30) vis=True  
+        Button 'Button_choose' pos=(531, 64) size=(109, 110) vis=True res=common_137.png 
+          ImageView 'Image_72' pos=(55, 55) size=(116, 116) vis=True res=common_5.png 
+          Text 'Text_choose' pos=(55, 22) size=(23, 23) vis=True  text='选择'
+      Panel 'Panel_top_rune' pos=(968, 261) size=(616, 130) vis=True  
+        ImageView 'Image_71' pos=(5, 66) size=(604, 122) vis=True res=common_115.png 
+        Panel 'panel_att' pos=(166, 187) size=(175, 30) vis=True  
+          ImageView 'Image_attribute' pos=(29, 15) size=(42, 48) vis=True res=icon/UIAttribute/attribute_2.png 
+          Text 'Text_attribute' pos=(48, 15) size=(52, 25) vis=True  text='生命:%s'
+        ListView 'ListView_att' pos=(120, 52) size=(350, 60) vis=True  
+        Panel 'Panel_rune_item' pos=(20, 21) size=(110, 110) vis=True  
+        ListView 'ListView_rune_skill' pos=(120, 15) size=(350, 30) vis=True  
+        Button 'Button_choose' pos=(531, 64) size=(109, 110) vis=True res=common_137.png 
+          ImageView 'Image_72' pos=(55, 55) size=(116, 116) vis=True res=common_5.png 
+          Text 'Text_choose' pos=(55, 22) size=(23, 23) vis=True  text='选择'
+      ImageView 'Image_9' pos=(360, 144) size=(450, 48) vis=True res=common_102.png 
+===== UIEquipRuneSelect.csb
+Node 'Layer' pos=(0, 0) size=(720, 1280) vis=True  
+  Panel 'Panel_root' pos=(0, 0) size=(720, 1280) vis=True  
+    Panel 'Panel_touch' pos=(-180, -320) size=(1080, 1920) vis=True  
+    Panel 'Panel_action' pos=(0, 0) size=(720, 1280) vis=True  
+      ImageView 'Image_show_bg' pos=(360, 923) size=(668, 567) vis=True res=common_bg/common_bg_4.png 
+        ImageView 'Image_2' pos=(678, 537) size=(681, 440) vis=True res=common_73.png 
+        Panel 'Panel_line' pos=(12, 119) size=(645, 407) vis=True  
+          ImageView 'Image_4' pos=(1, 0) size=(2, 1000) vis=True res=common_126.png 
+          ImageView 'Image_4_0' pos=(644, 29) size=(2, 1000) vis=True res=common_126.png 
+          ImageView 'Image_4_1' pos=(313, 1) size=(2, 1000) vis=True res=common_126.png 
+        ImageView 'Image_7' pos=(172, 544) size=(366, 58) vis=True res=common_bg/common_bg_19.png 
+        ImageView 'Image_18' pos=(46, 561) size=(246, 72) vis=True res=icon/UITitle/title_6.png 
+      ImageView 'Image_reward_bg' pos=(360, 860) size=(630, 376) vis=True res=common_113.png 
+      ListView 'ListView_goods' pos=(54, 501) size=(612, 350) vis=True  
+      ImageView 'Image_11' pos=(360, 333) size=(450, 48) vis=True res=common_102.png 
+      Button 'Button_get' pos=(360, 423) size=(162, 68) vis=True res=common_9.png 
+        Text 'Text_get' pos=(81, 36) size=(27, 27) vis=True  text='确定'
+      Text 'Text_47' pos=(622, 425) size=(79, 29) vis=True  text='(已选择:3/5)'
+      ImageView 'Image_no_list' pos=(362, 680) size=(594, 130) vis=True res=common_bg/common_bg_24.png 
+        Text 'Text_no_list_des' pos=(297, 65) size=(133, 27) vis=True  text='暂时没有可合成的符文'
+    Panel 'Panel_item_rune' pos=(-483, 608) size=(126, 126) vis=True  
+      Panel 'Panel_item' pos=(9, 7) size=(110, 110) vis=True  
+      ImageView 'Image_select_rune_bg' pos=(104, 101) size=(50, 50) vis=True res=common_43.png 
+        ImageView 'CheckBox_rune' pos=(25, 25) size=(50, 50) vis=True res=common_42.png 
+===== UIEquipRune.csb
+Node 'Layer' pos=(0, 0) size=(720, 1280) vis=True  
+  ImageView 'Image_big_bg' pos=(360, 640) size=(1080, 1920) vis=True res=images/UIEquipRune/equiprune_bg_1.png 
+  Panel 'Panel_root1' pos=(360, 640) size=(720, 1280) vis=True  
+    ImageView 'Image_kuang' pos=(360, 793) size=(640, 466) vis=True res=ui_equiprune_9.png 
+    Button 'Button_ques' pos=(670, 1142) size=(60, 60) vis=True res=common_64.png 
+    Button 'Button_look' pos=(670, 1078) size=(60, 60) vis=True res=common_290.png 
+      Text 'Text_look' pos=(31, 3) size=(85, 32) vis=True  text='技能预览'
+    ImageView 'Image_energy_bg' pos=(360, 978) size=(204, 99) vis=True res=ui_equiprune_6.png 
+    LoadingBar 'LoadingBar_energy' pos=(358, 967) size=(140, 39) vis=True res=ui_equiprune_5.png 
+    ImageView 'Image_gun_1' pos=(334, 967) size=(8, 45) vis=True res=ui_equiprune_4.png 
+    ImageView 'Image_gun_2' pos=(382, 967) size=(8, 45) vis=True res=ui_equiprune_4.png 
+    ImageView 'Image_rune_1' pos=(163, 846) size=(122, 123) vis=True res=ui_equiprune_1.png 
+      Button 'Button_bg' pos=(61, 63) size=(110, 110) vis=True res=quality_bg_0.png 
+      ImageView 'Image_add' pos=(61, 63) size=(116, 116) vis=True res=common_5.png 
+      Panel 'Panel_rune' pos=(6, 8) size=(110, 110) vis=True  
+    ImageView 'Image_rune_2' pos=(547, 846) size=(122, 123) vis=True res=ui_equiprune_1.png 
+      Button 'Button_bg' pos=(61, 63) size=(110, 110) vis=True res=quality_bg_0.png 
+      ImageView 'Image_add' pos=(61, 63) size=(116, 116) vis=True res=common_5.png 
+      Panel 'Panel_rune' pos=(6, 8) size=(110, 110) vis=True  
+    ImageView 'Image_go' pos=(360, 846) size=(47, 44) vis=True res=common_79.png 
+    ImageView 'Image_bg' pos=(360, 633) size=(564, 278) vis=True res=ui_equiprune_8.png 
+      ImageView 'Image_no_1' pos=(90, 220) size=(42, 40) vis=True res=common_367.png 
+        ImageView 'Image_yes' pos=(21, 20) size=(42, 40) vis=True res=common_368.png 
+      ImageView 'Image_bg_1' pos=(334, 220) size=(400, 52) vis=True res=ui_equiprune_3.png 
+        Text 'Text_tips_1' pos=(14, 26) size=(168, 37) vis=True  text='固定属性+100%'
+      ImageView 'Image_no_2' pos=(90, 142) size=(42, 40) vis=True res=common_367.png 
+        ImageView 'Image_yes' pos=(21, 20) size=(42, 40) vis=True res=common_368.png 
+      ImageView 'Image_bg_2' pos=(334, 142) size=(400, 52) vis=True res=ui_equiprune_3.png 
+        Text 'Text_tips_2' pos=(14, 26) size=(221, 37) vis=True  text='新增一条百分比属性'
+      ImageView 'Image_no_3' pos=(90, 64) size=(42, 40) vis=True res=common_367.png 
+        ImageView 'Image_yes' pos=(21, 20) size=(42, 40) vis=True res=common_368.png 
+      ImageView 'Image_bg_3' pos=(334, 64) size=(400, 52) vis=True res=ui_equiprune_3.png 
+        Text 'Text_tips_3' pos=(14, 26) size=(267, 37) vis=True  text='当前印记全部技能等级+1'
+    ImageView 'Image_hand_1' pos=(74, 648) size=(122, 172) vis=True res=ui_equiprune_7.png 
+    ImageView 'Image_hand_2' pos=(645, 647) size=(122, 172) vis=True res=ui_equiprune_7.png 
+    ImageView 'Image_item_bg_1' pos=(156, 382) size=(200, 59) vis=True res=ui_equiprune_2.png 
+      ImageView 'Image_item' pos=(36, 29) size=(96, 96) vis=True res=icon/Item/item_1013.png 
+      Text 'Text_num' pos=(81, 29) size=(40, 37) vis=True  text='2/2'
+    ImageView 'Image_item_bg_2' pos=(564, 382) size=(200, 59) vis=True res=ui_equiprune_2.png 
+      ImageView 'Image_item' pos=(36, 29) size=(96, 96) vis=True res=icon/Item/item_1013.png 
+      Text 'Text_num' pos=(81, 29) size=(40, 37) vis=True  text='2/2'
+    Button 'Button_wash' pos=(360, 268) size=(228, 92) vis=True res=common_12.png 
+      Text 'Text_wash' pos=(114, 50) size=(70, 46) vis=True  text='淬炼'
+    Button 'Button_back' pos=(75, 181) size=(124, 66) vis=True res=common_60.png 
+===== UIRuneRecast.csb
+Node 'Layer' pos=(0, 0) size=(720, 1280) vis=True  
+  Panel 'Panel_root' pos=(0, 0) size=(720, 1280) vis=True  
+    Panel 'Panel_touch' pos=(-180, -320) size=(1080, 1920) vis=True  
+    Panel 'Panel_action' pos=(0, 0) size=(720, 1280) vis=True  
+      ImageView 'Image_show_bg' pos=(360, 1117) size=(668, 987) vis=True res=common_bg/common_bg_4.png 
+        ImageView 'Image_2' pos=(678, 956) size=(681, 740) vis=True res=common_73.png 
+        Panel 'Panel_line' pos=(12, 239) size=(645, 706) vis=True  
+          ImageView 'Image_4' pos=(1, 318) size=(2, 1000) vis=True res=common_126.png 
+          ImageView 'Image_4_0' pos=(644, 318) size=(2, 1000) vis=True res=common_126.png 
+          ImageView 'Image_4_1' pos=(313, 1) size=(2, 1000) vis=True res=common_126.png 
+        ImageView 'Image_7' pos=(168, 965) size=(366, 58) vis=True res=common_bg/common_bg_19.png 
+        ImageView 'Image_8' pos=(178, 983) size=(246, 72) vis=True res=icon/UITitle/title_22.png 
+      ImageView 'Image_rune_bg' pos=(366, 948) size=(590, 190) vis=True res=common_bg/common_bg_32.png 
+      Panel 'Panel_rune_item' pos=(306, 897) size=(110, 110) vis=True  
+      ImageView 'Image_rune_name_bg' pos=(362, 869) size=(170, 45) vis=True res=common_136.png 
+      Text 'Text_rune_name' pos=(362, 867) size=(41, 29) vis=True  text='符文名字'
+      Panel 'Panel_rune_before' pos=(43, 833) size=(296, 450) vis=True  
+        ImageView 'Image_rune_before_bg' pos=(6, 449) size=(292, 441) vis=True res=common_128.png 
+        ImageView 'Image_title_before_bg' pos=(6, 433) size=(330, 33) vis=True res=common_bg/common_bg_29.png 
+          Text 'Text_title_base' pos=(8, 16) size=(39, 25) vis=True  text='基础属性'
+        ListView 'ListView_rune_base_before' pos=(9, 283) size=(282, 130) vis=True  
+        ListView 'ListView_rune_skill_before' pos=(8, 16) size=(282, 220) vis=True  
+        ImageView 'Image_title_skill' pos=(6, 263) size=(330, 33) vis=True res=common_bg/common_bg_29.png 
+          Text 'Text_title_skill' pos=(8, 16) size=(39, 25) vis=True  text='符文技能'
+      ImageView 'Image_arrow' pos=(363, 625) size=(29, 53) vis=True res=common_130.png 
+      Panel 'Panel_rune_after' pos=(379, 383) size=(295, 450) vis=True  
+        ImageView 'Image_rune_after_bg' pos=(3, 449) size=(292, 441) vis=True res=common_128.png 
+        ImageView 'Image_title_after_bg' pos=(3, 433) size=(330, 33) vis=True res=common_bg/common_bg_29.png 
+          Text 'Text_title_base' pos=(8, 16) size=(39, 25) vis=True  text='基础属性'
+        ListView 'ListView_rune_base_after' pos=(5, 283) size=(282, 130) vis=True  
+        ListView 'ListView_rune_skill_after' pos=(5, 17) size=(282, 220) vis=True  
+        ImageView 'Image_title_skill_after' pos=(3, 263) size=(330, 33) vis=True res=common_bg/common_bg_29.png 
+          Text 'Text_title_skill_after' pos=(8, 16) size=(39, 25) vis=True  text='符文技能'
+      Panel 'Panel_random_base' pos=(1005, 849) size=(282, 43) vis=True  
+        Text 'Text_random_base_des' pos=(10, 22) size=(39, 25) vis=True  text='随机属性'
+      Panel 'Panel_base' pos=(1010, 766) size=(282, 43) vis=True  
+        ImageView 'Image_base_type' pos=(27, 22) size=(36, 40) vis=True res=icon/UIAttribute/attribute_2.png 
+        Text 'Text_base_type' pos=(65, 22) size=(52, 25) vis=True  text='属性:%s'
+      Panel 'Panel_skill' pos=(1010, 617) size=(282, 100) vis=True  
+        ImageView 'Image_skill_icon_bg' pos=(44, 48) size=(76, 76) vis=True res=quality_bg_0.png 
+        ImageView 'Image_skill_icon' pos=(44, 48) size=(68, 68) vis=True res=icon/Skill/skill_10001.png 
+        Text 'Text_skill_name' pos=(86, 85) size=(35, 22) vis=True  text='技能名称'
+        ListView 'ListView_text' pos=(86, 1) size=(192, 72) vis=True  
+          Text 'Text_skill_att_des' pos=(0, 145) size=(192, 145) vis=True  text='随机属性'
+      Panel 'Panel_random_skill' pos=(1010, 497) size=(282, 100) vis=True  
+        ImageView 'Image_98' pos=(44, 47) size=(76, 76) vis=True res=quality_bg_0.png 
+        ImageView 'Image_100' pos=(43, 46) size=(76, 76) vis=True res=common_129.png 
+        Text 'Text_random_skill_des' pos=(103, 55) size=(39, 25) vis=True  text='随机属性'
+      Button 'Button_save' pos=(551, 224) size=(162, 68) vis=True res=common_10.png 
+        Text 'Text_save' pos=(81, 36) size=(27, 27) vis=True  text='保存'
+      Button 'Button_recast' pos=(198, 224) size=(162, 68) vis=True res=common_9.png 
+        Text 'Text_recast' pos=(81, 36) size=(27, 27) vis=True  text='重铸'
+      Button 'Button_recast_start' pos=(375, 224) size=(162, 68) vis=True res=common_10.png 
+        Text 'Text_recast_start' pos=(81, 36) size=(27, 27) vis=True  text='重铸'
+      Button 'Button_up' pos=(198, 224) size=(162, 68) vis=True res=common_9.png 
+        Text 'Text_up' pos=(81, 36) size=(49, 27) vis=True  text='必出稀有'
+      Panel 'Panel_recast_cost_1' pos=(106, 292) size=(534, 45) vis=True  
+        ImageView 'Image_146' pos=(107, 21) size=(200, 45) vis=True res=common_320.png 
+        Text 'Text_coin_num_1' pos=(114, 21) size=(102, 25) vis=True  text='99999/9999'
+        ImageView 'Image_coin_icon_1' pos=(13, 22) size=(60, 60) vis=True res=icon/Item/item_8005.png 
+        ImageView 'Image_146_0' pos=(416, 21) size=(200, 45) vis=True res=common_320.png 
+        Text 'Text_coin_num_2' pos=(423, 21) size=(102, 25) vis=True  text='99999/9999'
+        ImageView 'Image_coin_icon_2' pos=(322, 22) size=(60, 60) vis=True res=icon/Item/item_8005.png 
+      Panel 'Panel_recast_cost_2' pos=(106, 292) size=(534, 45) vis=True  
+        ImageView 'Image_146' pos=(60, 21) size=(180, 45) vis=True res=common_320.png 
+        Text 'Text_coin_luck_num_1' pos=(68, 21) size=(102, 25) vis=True  text='99999/9999'
+        ImageView 'Image_coin_luck_icon_1' pos=(-25, 22) size=(60, 60) vis=True res=icon/Item/item_8005.png 
+        ImageView 'Image_146_0' pos=(264, 21) size=(180, 45) vis=True res=common_320.png 
+        Text 'Text_coin_luck_num_2' pos=(272, 21) size=(102, 25) vis=True  text='99999/9999'
+        ImageView 'Image_coin_luck_icon_2' pos=(178, 22) size=(60, 60) vis=True res=icon/Item/item_8005.png 
+        ImageView 'Image_146_0_0' pos=(469, 21) size=(180, 45) vis=True res=common_320.png 
+        Text 'Text_coin_luck_num_3' pos=(477, 21) size=(102, 25) vis=True  text='99999/9999'
+        ImageView 'Image_coin_luck_icon_3' pos=(384, 22) size=(60, 60) vis=True res=icon/Item/item_8005.png 
+      Panel 'Panel_luck' pos=(275, 153) size=(193, 46) vis=True  
+        CheckBox 'CheckBox_luck' pos=(30, 21) size=(50, 50) vis=True res=common_43.png 
+        Text 'Text_luck_des' pos=(54, 21) size=(146, 29) vis=True  text='Đúc Lại May Mắn'
+        Button 'Button_luck_des' pos=(223, 23) size=(60, 60) vis=True res=common_64.png 
+      ImageView 'Image_luck' pos=(373, 276) size=(529, 24) vis=True res=common_140.png 
+        LoadingBar 'LoadingBar_luck' pos=(264, 12) size=(519, 18) vis=True res=common_141.png 
+        Text 'Text_luck_num' pos=(258, 11) size=(49, 26) vis=True  text='99/99'
+      Text 'Text_before_word' pos=(163, 863) size=(32, 23) vis=True  text='重铸前'
+      Text 'Text_after_word' pos=(554, 863) size=(32, 23) vis=True  text='重铸后'
+      Button 'Button_tips' pos=(652, 1045) size=(60, 60) vis=True res=common_64.png 
+      ImageView 'Image_close' pos=(362, 115) size=(450, 48) vis=True res=common_102.png 
+      Panel 'Panel_rare' pos=(61, 332) size=(600, 40) vis=True  
+        Text 'Text_rare_des' pos=(375, 14) size=(123, 22) vis=True  text='再重铸%s次必定出现稀有技能'
+        Text 'Text_rare_go' pos=(378, 14) size=(35, 22) vis=True  text='查看技能'
+      Panel 'Panel_rare_up' pos=(61, 332) size=(600, 40) vis=True  
+        Text 'Text_rare_up_des' pos=(524, 14) size=(207, 22) vis=True  text='强力和稀有技能up，再重铸%s次必定出现稀有技能'
+        Text 'Text_rare_up_go' pos=(526, 14) size=(35, 22) vis=True  text='查看技能'

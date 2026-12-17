@@ -1,0 +1,541 @@
+[
+{
+"chip": 1000901,
+"name": "Nhanh Nhẹn",
+"excl": false,
+"lv": [
+"Tốc độ tăng thêm 3% +10",
+"Tốc độ tăng thêm 9% +20",
+"Tốc độ tăng thêm 15% +30",
+"Tốc độ tăng thêm 21% +40"
+]
+},
+{
+"chip": 1000902,
+"name": "Vật Liên",
+"excl": false,
+"lv": [
+"Vật công có 20% phát động liên kích, hiệu quả sát thương, khống chế, hồi phục... giảm 50%",
+"Vật công có 30% phát động liên kích, hiệu quả sát thương, khống chế, hồi phục... giảm 50%",
+"Vật công có 40% phát động liên kích, hiệu quả sát thương, khống chế, hồi phục... giảm 50%",
+"Vật công có 50% phát động liên kích, hiệu quả sát thương, khống chế, hồi phục... giảm 50%"
+]
+},
+{
+"chip": 1000903,
+"name": "Pháp Liên",
+"excl": false,
+"lv": [
+"Pháp Công có 20% kích hoạt liên kích, hiệu quả sát thương, khống chế, hồi phục... giảm 50%",
+"Pháp Công có 30% kích hoạt liên kích, hiệu quả sát thương, khống chế, hồi phục... giảm 50%",
+"Pháp Công có 40% kích hoạt liên kích, hiệu quả sát thương, khống chế, hồi phục giảm 50%",
+"Pháp Công có 50% kích hoạt liên kích, hiệu quả sát thương, khống chế, hồi phục... giảm 50%"
+]
+},
+{
+"chip": 1000904,
+"name": "Miễn S.Thương",
+"excl": false,
+"lv": [
+"Bắt đầu chiến đấu, miễn S.Thương tăng 10%, duy trì 4 lượt, không thể thanh tẩy",
+"Bắt đầu chiến đấu, miễn S.Thương tăng 15%, duy trì 4 lượt, không thể thanh tẩy",
+"Bắt đầu chiến đấu, miễn S.Thương tăng 20%, duy trì 4 lượt, không thể thanh tẩy",
+"Bắt đầu chiến đấu, miễn S.Thương tăng 25%, duy trì 4 lượt, không thể thanh tẩy"
+]
+},
+{
+"chip": 1000905,
+"name": "Hấp Thu",
+"excl": false,
+"lv": [
+"Khi dùng Vật Công, hấp thu 20% sát thương hồi cho bản thân",
+"Khi dùng Vật Công, hấp thu 25% sát thương hồi cho bản thân",
+"Khi dùng Vật Công, hấp thu 30% sát thương hồi cho bản thân",
+"Khi dùng Vật Công, hấp thu 35% sát thương hồi cho bản thân"
+]
+},
+{
+"chip": 1000906,
+"name": "Thần Thể",
+"excl": false,
+"lv": [
+"Khi bị đơn vị Cuồng Bạo/Vật Liên/Pháp Liên tấn công, chịu S.Thương giảm 6%",
+"Khi bị đơn vị Cuồng Bạo/Vật Liên/Pháp Liên tấn công, chịu S.Thương giảm 11%",
+"Khi bị đơn vị Cuồng Bạo/Vật Liên/Pháp Liên tấn công, chịu S.Thương giảm 16%",
+"Khi bị đơn vị Cuồng Bạo/Vật Liên/Pháp Liên tấn công, chịu S.Thương giảm 21%"
+]
+},
+{
+"chip": 1000907,
+"name": "Né",
+"excl": false,
+"lv": [
+"Tỉ lệ né tăng 6%, khi bị đơn vị Thần Lực/Ma Lực tấn công, chịu S.Thương giảm 5%",
+"Tỉ lệ né tăng 10%, khi bị đơn vị Thần Lực/Ma Lực tấn công, chịu S.Thương giảm 10%",
+"Tỉ lệ né tăng 14%, khi bị đơn vị Thần Lực/Ma Lực tấn công, chịu S.Thương giảm 15%",
+"Tỉ lệ né tăng 18%, khi bị đơn vị Thần Lực/Ma Lực tấn công, chịu S.Thương giảm 20%"
+]
+},
+{
+"chip": 1000908,
+"name": "Khống Chế",
+"excl": false,
+"lv": [
+"Khống chế tăng 3%",
+"Khống chế tăng 9%",
+"Khống chế tăng 15%",
+"Khống chế tăng 21%"
+]
+},
+{
+"chip": 1000909,
+"name": "Đâm Xuyên",
+"excl": false,
+"lv": [
+"Hiệu quả sát thương bỏ qua 10% phòng thủ của mục tiêu",
+"Hiệu quả sát thương bỏ qua 20% phòng thủ của mục tiêu",
+"Hiệu quả sát thương bỏ qua 30% phòng thủ của mục tiêu",
+"Hiệu quả sát thương bỏ qua 40% phòng thủ của mục tiêu"
+]
+},
+{
+"chip": 1000910,
+"name": "Tịnh Hóa",
+"excl": false,
+"lv": [
+"Khi bắt đầu lượt, có 30% tỉ lệ tịnh hóa mọi trạng thái debuff của bản thân",
+"Khi bắt đầu lượt, có 45% tỉ lệ tịnh hóa mọi trạng thái debuff của bản thân",
+"Khi bắt đầu lượt, có 60% tỉ lệ tịnh hóa mọi trạng thái debuff của bản thân",
+"Khi bắt đầu lượt, có 75% tỉ lệ tịnh hóa mọi trạng thái debuff của bản thân"
+]
+},
+{
+"chip": 1000911,
+"name": "Thần Hộ",
+"excl": false,
+"lv": [
+"Khi tử vong có 8% tỉ lệ hồi sinh, giữ lại 30% HP",
+"Khi tử vong có 12% tỉ lệ hồi sinh, giữ lại 40% HP",
+"Khi tử vong có 16% tỉ lệ hồi sinh, giữ lại 50% HP",
+"Khi tử vong có 20% tỉ lệ hồi sinh, giữ lại 60% HP"
+]
+},
+{
+"chip": 1000912,
+"name": "Khiên",
+"excl": true,
+"lv": [
+"Khi bắt đầu đấu, dùng 4% HP của bản thân thêm khiên cho toàn đội, duy trì 2 lượt, không thể cộng dồn",
+"Khi bắt đầu đấu, dùng 8% HP của bản thân thêm khiên cho toàn đội, duy trì 2 lượt, không thể cộng dồn",
+"Khi bắt đầu đấu, dùng 12% HP của bản thân thêm khiên cho toàn đội, duy trì 2 lượt, không thể cộng dồn",
+"Khi bắt đầu đấu, dùng 16% HP của bản thân thêm khiên cho toàn đội, duy trì 2 lượt, không thể cộng dồn"
+]
+},
+{
+"chip": 1000913,
+"name": "Hộ Mệnh",
+"excl": false,
+"lv": [
+"Khi tử vong có 12% tỉ lệ hồi sinh, giữ lại ít HP",
+"Khi tử vong có 36% tỉ lệ hồi sinh, giữ lại ít HP",
+"Khi tử vong có 60% tỉ lệ hồi sinh, giữ lại ít HP",
+"Khi tử vong có 84% tỉ lệ hồi sinh, giữ lại ít HP"
+]
+},
+{
+"chip": 1000914,
+"name": "Tham Lam",
+"excl": true,
+"lv": [
+"Khi dùng Pháp Công, hấp thu 10% sát thương cho bản thân",
+"Khi dùng Pháp Công, hấp thu 15% sát thương cho bản thân",
+"Khi dùng Pháp Công, hấp thu 20% sát thương cho bản thân",
+"Khi dùng Pháp Công, hấp thu 25% sát thương cho bản thân"
+]
+},
+{
+"chip": 1000915,
+"name": "Ma Miễn",
+"excl": false,
+"lv": [
+"S.Thương ma pháp phải chịu giảm 5%",
+"S.Thương ma pháp phải chịu giảm 10%",
+"S.Thương ma pháp phải chịu giảm 15%",
+"S.Thương ma pháp phải chịu giảm 20%"
+]
+},
+{
+"chip": 1000916,
+"name": "Thiết Giáp",
+"excl": false,
+"lv": [
+"S.Thương vật lý phải chịu giảm 5%",
+"S.Thương vật lý phải chịu giảm 10%",
+"S.Thương vật lý phải chịu giảm 15%",
+"S.Thương vật lý phải chịu giảm 20%"
+]
+},
+{
+"chip": 1000917,
+"name": "Anh Dũng",
+"excl": false,
+"lv": [
+"Khi bắt đầu đấu, S.Thương vật lý tăng 10%, duy trì 2 lượt, không thể thanh tẩy",
+"Khi bắt đầu đấu, S.Thương vật lý tăng 15%, duy trì 2 lượt, không thể thanh tẩy",
+"Khi bắt đầu đấu, S.Thương vật lý tăng 20%, duy trì 2 lượt, không thể thanh tẩy",
+"Khi bắt đầu đấu, S.Thương vật lý tăng 25%, duy trì 2 lượt, không thể thanh tẩy"
+]
+},
+{
+"chip": 1000918,
+"name": "Ma Lực",
+"excl": true,
+"lv": [
+"ST ma pháp tăng 5%, tấn công cơ bản tăng 60",
+"ST ma pháp tăng 10%, tấn công cơ bản tăng 180",
+"ST ma pháp tăng 15%, tấn công cơ bản tăng 300",
+"ST ma pháp tăng 20%, tấn công cơ bản tăng 420"
+]
+},
+{
+"chip": 1000919,
+"name": "Bạo Nộ",
+"excl": false,
+"lv": [
+"Bạo thương tăng 10%",
+"Bạo thương tăng 20%",
+"Bạo thương tăng 30%",
+"Bạo thương tăng 40%"
+]
+},
+{
+"chip": 1000920,
+"name": "Thần Xá",
+"excl": false,
+"lv": [
+"Tấn công trong chiến đấu tăng 1%; một lần chịu sát thương quá 40%, 20% miễn giảm 30%",
+"Tấn công trong chiến đấu tăng 2%; một lần chịu sát thương quá 40%, 25% miễn giảm 40%",
+"Tấn công trong chiến đấu tăng 3%; một lần chịu sát thương quá 40%, 30% miễn giảm 50%",
+"Tấn công trong chiến đấu tăng 4%; một lần chịu sát thương quá 40%, 35% miễn giảm 50%"
+]
+},
+{
+"chip": 1000921,
+"name": "Cuồng Bạo",
+"excl": false,
+"lv": [
+"Tỉ lệ bạo kích tăng 5%",
+"Tỉ lệ bạo kích tăng 11%",
+"Tỉ lệ bạo kích tăng 17%",
+"Tỉ lệ bạo kích tăng 23%"
+]
+},
+{
+"chip": 1000922,
+"name": "Chuyên Chú",
+"excl": false,
+"lv": [
+"Khi bắt đầu đấu, ST ma pháp tăng 10%, duy trì 2 lượt, không thể thanh tẩy",
+"Khi bắt đầu đấu, ST ma pháp tăng 15%, duy trì 2 lượt, không thể thanh tẩy",
+"Khi bắt đầu đấu, ST ma pháp tăng 20%, duy trì 2 lượt, không thể thanh tẩy",
+"Khi bắt đầu đấu, ST ma pháp tăng 25%, duy trì 2 lượt, không thể thanh tẩy"
+]
+},
+{
+"chip": 1000923,
+"name": "Chấn Động",
+"excl": false,
+"lv": [
+"Khi gây ra ST ma pháp, ST cuối ở 90%",
+"Khi gây ra ST ma pháp, ST cuối ở 95%",
+"Khi gây ra ST ma pháp, ST cuối ở 100%",
+"Khi gây ra ST ma pháp, ST cuối ở 110%"
+]
+},
+{
+"chip": 1000924,
+"name": "Thần Lực",
+"excl": true,
+"lv": [
+"ST vật lý tăng 5%, tấn công cơ bản tăng 60",
+"ST vật lý tăng 10%, tấn công cơ bản tăng 180",
+"ST vật lý tăng 15%, tấn công cơ bản tăng 300",
+"ST vật lý tăng 20%, tấn công cơ bản tăng 420"
+]
+},
+{
+"chip": 1000925,
+"name": "Sức Sống",
+"excl": false,
+"lv": [
+"Trị liệu và được trị liệu tăng 5%",
+"Trị liệu và được trị liệu tăng 10%",
+"Trị liệu và được trị liệu tăng 15%",
+"Trị liệu và được trị liệu tăng 20%"
+]
+},
+{
+"chip": 1000926,
+"name": "Thánh Linh",
+"excl": false,
+"lv": [
+"Sau khi tử vong hóa thành linh hồn, có 5% tỉ lệ hồi sinh với 15% HP ở lượt sau. Mỗi lượt thêm 5%, 5 lượt chắc chắn hồi sinh, hiệu quả 1 lần",
+"Sau khi tử vong hóa thành linh hồn, có 10% tỉ lệ hồi sinh với 20% HP ở lượt sau. Mỗi lượt thêm 5%, 5 lượt chắc chắn hồi sinh, hiệu quả 1 lần",
+"Sau khi tử vong hóa thành linh hồn, có 15% tỉ lệ hồi sinh với 25% HP ở lượt sau. Mỗi lượt thêm 5%, 5 lượt chắc chắn hồi sinh, hiệu quả 1 lần",
+"Sau khi tử vong hóa thành linh hồn, có 18% tỉ lệ hồi sinh với 30% HP ở lượt sau. Mỗi lượt thêm 5%, 5 lượt chắc chắn hồi sinh, hiệu quả 1 lần"
+]
+},
+{
+"chip": 1000927,
+"name": "Xua Hồn",
+"excl": false,
+"lv": [
+"Tăng 10% S.Thương lên đơn vị mang theo Thánh Linh, khi tiêu diệt sẽ cấm Thánh Linh",
+"Tăng 20% S.Thương lên đơn vị mang theo Thánh Linh, khi tiêu diệt sẽ cấm Thánh Linh",
+"Tăng 30% S.Thương lên đơn vị mang theo Thánh Linh, khi tiêu diệt sẽ cấm Thánh Linh",
+"Tăng 36% S.Thương lên đơn vị mang theo Thánh Linh, khi tiêu diệt sẽ cấm Thánh Linh, tăng 6% Công"
+]
+},
+{
+"chip": 1000928,
+"name": "Phản Thương",
+"excl": false,
+"lv": [
+"Khi chịu S.Thương, có 20% tỉ lệ bắn lại 30% S.Thương",
+"Khi chịu S.Thương, có 30% tỉ lệ bắn lại 35% S.Thương",
+"Khi chịu S.Thương, có 40% tỉ lệ bắn lại 40% S.Thương",
+"Khi chịu S.Thương, có 50% tỉ lệ bắn lại 50% S.Thương"
+]
+},
+{
+"chip": 1000929,
+"name": "Thanh Tâm",
+"excl": false,
+"lv": [
+"Khi dùng kỹ năng chủ động trị liệu/hồi sinh, có 20% tỉ lệ xóa toàn bộ trạng thái debuff cho 1 đồng đội",
+"Khi dùng kỹ năng chủ động trị liệu/hồi sinh, có 30% tỉ lệ xóa toàn bộ trạng thái debuff cho 1 đồng đội",
+"Khi dùng kỹ năng chủ động trị liệu/hồi sinh, có 40% tỉ lệ xóa toàn bộ trạng thái debuff cho 1 đồng đội",
+"Khi dùng kỹ năng chủ động trị liệu/hồi sinh, có 50% tỉ lệ xóa toàn bộ trạng thái debuff cho 1 đồng đội"
+]
+},
+{
+"chip": 1000930,
+"name": "Kháng Khống Chế",
+"excl": false,
+"lv": [
+"Kháng khống tăng 4%, giảm xác suất bị khống chế",
+"Kháng khống tăng 12%, giảm xác suất bị khống chế",
+"Kháng khống tăng 20%, giảm xác suất bị khống chế",
+"Kháng khống tăng 28%, giảm xác suất bị khống chế"
+]
+},
+{
+"chip": 1000931,
+"name": "Tái Sinh",
+"excl": false,
+"lv": [
+"Bắt đầu lượt hồi 2% HP cho bản thân",
+"Bắt đầu lượt hồi 4% HP cho bản thân",
+"Bắt đầu lượt hồi 6% HP cho bản thân",
+"Bắt đầu lượt hồi 8% HP cho bản thân"
+]
+},
+{
+"chip": 1000932,
+"name": "Chiến Ý",
+"excl": false,
+"lv": [
+"HP cứ giảm 1%, sát thương tăng 0.1%",
+"HP cứ giảm 1%, sát thương tăng 0.2%",
+"HP cứ giảm 1%, sát thương tăng 0.3%",
+"HP cứ giảm 1%, sát thương tăng 3.5%"
+]
+},
+{
+"chip": 1000933,
+"name": "Truy Kích",
+"excl": false,
+"lv": [
+"Khi vật công kích sát mục tiêu, 60% kèm công bằng 100% sát thương vật lý cho mục tiêu HP thấp nhất phe địch",
+"Khi vật công kích sát mục tiêu, 80% kèm công bằng 100% sát thương vật lý cho mục tiêu HP thấp nhất phe địch",
+"Khi vật công kích sát mục tiêu, 100% kèm công bằng 100% sát thương vật lý cho mục tiêu HP thấp nhất phe địch",
+"Khi vật công kích sát mục tiêu, 100% kèm công bằng 120% sát thương vật lý cho mục tiêu HP thấp nhất phe địch"
+]
+},
+{
+"chip": 1000934,
+"name": "Bạo Truy",
+"excl": false,
+"lv": [
+"Khi vật công bạo kích, 40% kèm công bằng 100% sát thương vật lý cho mục tiêu HP thấp nhất phe địch",
+"Khi vật công bạo kích, 60% kèm công bằng 100% sát thương vật lý cho mục tiêu HP thấp nhất phe địch",
+"Khi vật công bạo kích, 80% kèm công bằng 100% sát thương vật lý cho mục tiêu HP thấp nhất phe địch",
+"Khi vật công bạo kích, 100% kèm công bằng 100% sát thương vật lý cho mục tiêu HP thấp nhất phe địch"
+]
+},
+{
+"chip": 1000935,
+"name": "Kháng Bạo",
+"excl": false,
+"lv": [
+"Kháng bạo tăng 6%, giảm xác suất bị bạo kích",
+"Kháng bạo tăng 12%, giảm xác suất bị bạo kích",
+"Kháng bạo tăng 18%, giảm xác suất bị bạo kích",
+"Kháng bạo tăng 24%, giảm xác suất bị bạo kích"
+]
+},
+{
+"chip": 1000936,
+"name": "Trấn Áp",
+"excl": false,
+"lv": [
+"Tăng 15% sát thương lên mục tiêu sự sống/tái sinh",
+"Tăng 20% sát thương lên mục tiêu sự sống/tái sinh",
+"Tăng 25% sát thương lên mục tiêu sự sống/tái sinh",
+"Tăng 30% sát thương lên mục tiêu sự sống/tái sinh"
+]
+},
+{
+"chip": 1000937,
+"name": "Tinh Chuẩn",
+"excl": false,
+"lv": [
+"Chính xác tăng 6%, sát thương tăng 5% lên mục tiêu né/nhanh nhẹn",
+"Chính xác tăng 10%, sát thương tăng 10% lên mục tiêu né/nhanh nhẹn",
+"Chính xác tăng 14%, sát thương tăng 15% lên mục tiêu né/nhanh nhẹn",
+"Chính xác tăng 18%, sát thương tăng 20% lên mục tiêu né/nhanh nhẹn"
+]
+},
+{
+"chip": 1000938,
+"name": "Khiêu Khích",
+"excl": false,
+"lv": [
+"Khi tấn công có 4% tỉ lệ khiêu khích mục tiêu",
+"Khi tấn công có 8% tỉ lệ khiêu khích mục tiêu",
+"Khi tấn công có 12% tỉ lệ khiêu khích mục tiêu",
+"Khi tấn công có 16% tỉ lệ khiêu khích mục tiêu"
+]
+},
+{
+"chip": 1000939,
+"name": "Kiên Cường",
+"excl": false,
+"lv": [
+"Tăng 2% HP, miễn giảm 9% S.Thương debuff",
+"Tăng 4% HP, miễn giảm 13% S.Thương debuff",
+"Tăng 6% HP, miễn giảm 17% S.Thương debuff",
+"Tăng 8% HP, miễn giảm 20% S.Thương debuff"
+]
+},
+{
+"chip": 1000940,
+"name": "Chậm Chạp",
+"excl": false,
+"lv": [
+"HP trong chiến đấu tăng 3%, tốc độ giảm 10%",
+"HP trong chiến đấu tăng 7%, tốc độ giảm 10%",
+"HP trong chiến đấu tăng 11%, tốc độ giảm 10%",
+"HP trong chiến đấu tăng 15%, tốc độ giảm 10%"
+]
+},
+{
+"chip": 1000941,
+"name": "Hồi Âm",
+"excl": false,
+"lv": [
+"Sau khi hồi sinh né tăng 5%, duy trì 2 lượt",
+"Sau khi hồi sinh né tăng 15%, duy trì 2 lượt",
+"Sau khi hồi sinh né tăng 25%, duy trì 2 lượt",
+"Sau khi hồi sinh né tăng 35%, duy trì 2 lượt"
+]
+},
+{
+"chip": 1000942,
+"name": "Giáng Lâm",
+"excl": false,
+"lv": [
+"Sau khi hồi sinh tấn công tăng 10%, duy trì 2 lượt",
+"Sau khi hồi sinh tấn công tăng 20%, duy trì 2 lượt",
+"Sau khi hồi sinh tấn công tăng 30%, duy trì 2 lượt",
+"Sau khi hồi sinh tấn công tăng 40%, duy trì 2 lượt"
+]
+},
+{
+"chip": 1000943,
+"name": "Giáng Trị",
+"excl": false,
+"lv": [
+"Khi tấn công có 10% tỉ lệ giảm trị liệu 4%, duy trì 3 lượt",
+"Khi tấn công có 20% tỉ lệ giảm trị liệu 12%, duy trì 3 lượt",
+"Khi tấn công có 30% tỉ lệ giảm trị liệu 20%, duy trì 3 lượt",
+"Khi tấn công có 40% tỉ lệ giảm trị liệu 28%, duy trì 3 lượt"
+]
+},
+{
+"chip": 1000944,
+"name": "Thanh Tẩy",
+"excl": false,
+"lv": [
+"Khi tấn công, có 10% thanh tẩy hiệu quả buff của mục tiêu, tối đa thanh tẩy 5 cái",
+"Khi tấn công, có 20% thanh tẩy hiệu quả buff của mục tiêu, tối đa thanh tẩy 5 cái",
+"Khi tấn công, có 30% thanh tẩy hiệu quả buff của mục tiêu, tối đa thanh tẩy 5 cái",
+"Khi tấn công, có 40% thanh tẩy hiệu quả buff của mục tiêu, tối đa thanh tẩy 5 cái"
+]
+},
+{
+"chip": 1000945,
+"name": "Vinh Quang",
+"excl": false,
+"lv": [
+"Khi tử vong có 30% tỉ lệ tăng 15% tấn công cho toàn bộ đồng đội, duy trì 3 lượt",
+"Khi tử vong có 40% tỉ lệ tăng 20% tấn công cho toàn bộ đồng đội, duy trì 3 lượt",
+"Khi tử vong có 50% tỉ lệ tăng 30% tấn công cho toàn bộ đồng đội, duy trì 3 lượt",
+"Khi tử vong có 60% tỉ lệ tăng 30% tấn công cho toàn bộ đồng đội, duy trì 3 lượt"
+]
+},
+{
+"chip": 1000946,
+"name": "Diệt Hồn",
+"excl": false,
+"lv": [
+"Khi tấn công có 10% tỉ lệ mục tiêu không thể hồi sinh trong 2 lượt, gây 5% S.Thương lên mục tiêu Thần Hộ/Hộ Mệnh",
+"Khi tấn công có 20% tỉ lệ mục tiêu không thể hồi sinh trong 2 lượt, gây 10% S.Thương lên mục tiêu Thần Hộ/Hộ Mệnh",
+"Khi tấn công có 30% tỉ lệ mục tiêu không thể hồi sinh trong 2 lượt, gây 15% S.Thương lên mục tiêu Thần Hộ/Hộ Mệnh",
+"Khi tấn công có 40% tỉ lệ mục tiêu không thể hồi sinh trong 2 lượt, gây 21% S.Thương lên mục tiêu Thần Hộ/Hộ Mệnh"
+]
+},
+{
+"chip": 1000947,
+"name": "Xung Kích",
+"excl": false,
+"lv": [
+"Khi S.Thương vượt quá giới hạn 30% HP của mục tiêu, có 20% tỉ lệ gây choáng 2 lượt",
+"Khi S.Thương vượt quá giới hạn 28% HP của mục tiêu, có 30% tỉ lệ gây choáng 2 lượt",
+"Khi S.Thương vượt quá giới hạn 26% HP của mục tiêu, có 40% tỉ lệ gây choáng 2 lượt",
+"Khi S.Thương vượt quá giới hạn 24% HP của mục tiêu, có 50% tỉ lệ gây choáng 2 lượt"
+]
+},
+{
+"chip": 1000948,
+"name": "Giảm Tốc",
+"excl": false,
+"lv": [
+"Khi tấn công, 20% khiến mục tiêu giảm tốc 10%, duy trì 2 lượt",
+"Khi tấn công, 30% khiến mục tiêu giảm tốc 10%, duy trì 2 lượt",
+"Khi tấn công, 40% khiến mục tiêu giảm tốc 10%, duy trì 2 lượt",
+"Khi tấn công, 50% khiến mục tiêu giảm tốc 10%, duy trì 2 lượt"
+]
+},
+{
+"chip": 1000949,
+"name": "Dị Phòng",
+"excl": false,
+"lv": [
+"Phòng ST khác thường tăng 200",
+"Phòng ST khác thường tăng 400",
+"Phòng ST khác thường tăng 600",
+"Phòng ST khác thường tăng 800"
+]
+}
+]

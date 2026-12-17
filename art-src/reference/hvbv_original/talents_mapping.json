@@ -1,0 +1,338 @@
+[
+{
+"code": "SWIFT_WIND",
+"chip": 1000901,
+"name": "Nhanh Nhẹn",
+"dec": 2400,
+"price": 3000
+},
+{
+"code": "ULT_RECAST",
+"chip": 1000902,
+"name": "Liên Phát",
+"dec": 2400,
+"price": 3000
+},
+{
+"code": "START_GUARD",
+"chip": 1000904,
+"name": "Miễn S.Thương",
+"dec": 2200,
+"price": 2750
+},
+{
+"code": "LIFE_STEAL",
+"chip": 1000905,
+"name": "Hấp Thu",
+"dec": 2200,
+"price": 2750
+},
+{
+"code": "DIVINE_BODY",
+"chip": 1000906,
+"name": "Thần Thể",
+"dec": 2200,
+"price": 2500
+},
+{
+"code": "PHANTOM_STEP",
+"chip": 1000907,
+"name": "Né",
+"dec": 2200,
+"price": 2750
+},
+{
+"code": "CONTROL_HIT",
+"chip": 1000908,
+"name": "Khống Chế",
+"dec": 2200,
+"price": 2750
+},
+{
+"code": "ARMOR_PIERCE",
+"chip": 1000909,
+"name": "Đâm Xuyên",
+"dec": 2200,
+"price": 2750
+},
+{
+"code": "PURIFY_MIND",
+"chip": 1000910,
+"name": "Tịnh Hóa",
+"dec": 2200,
+"price": 2750
+},
+{
+"code": "RESURRECTION",
+"chip": 1000911,
+"name": "Thần Hộ",
+"dec": 2200,
+"price": 2750
+},
+{
+"code": "AEGIS_WARD",
+"chip": 1000912,
+"name": "Khiên",
+"dec": 2200,
+"price": 2750
+},
+{
+"code": "GUARDIAN_LIFE",
+"chip": 1000913,
+"name": "Hộ Mệnh",
+"dec": 2200,
+"price": 2750
+},
+{
+"code": "GREED",
+"chip": 1000914,
+"name": "Tham Lam",
+"dec": 2200,
+"price": 2750
+},
+{
+"code": "MAGIC_WARD",
+"chip": 1000915,
+"name": "Ma Miễn",
+"dec": 2200,
+"price": 2500
+},
+{
+"code": "IRON_WALL",
+"chip": 1000916,
+"name": "Thiết Giáp",
+"dec": 2200,
+"price": 2750
+},
+{
+"code": "VALOR",
+"chip": 1000917,
+"name": "Anh Dũng",
+"dec": 2200,
+"price": 2750
+},
+{
+"code": "ARCANE_POWER",
+"chip": 1000918,
+"name": "Ma Lực",
+"dec": 2200,
+"price": 2750
+},
+{
+"code": "BRUTAL_CRIT",
+"chip": 1000919,
+"name": "Bạo Nộ",
+"dec": 2200,
+"price": 2750
+},
+{
+"code": "DIVINE_PARDON",
+"chip": 1000920,
+"name": "Thần Xá",
+"dec": 2200,
+"price": 2750
+},
+{
+"code": "FURY_CRIT",
+"chip": 1000921,
+"name": "Cuồng Bạo",
+"dec": 2200,
+"price": 2750
+},
+{
+"code": "SOUL_FOCUS",
+"chip": 1000922,
+"name": "Chuyên Chú",
+"dec": 2000,
+"price": 2750
+},
+{
+"code": "SHOCKWAVE",
+"chip": 1000923,
+"name": "Chấn Động",
+"dec": 2000,
+"price": 0
+},
+{
+"code": "DAMAGE_AMP",
+"chip": 1000924,
+"name": "Thần Lực",
+"dec": 2000,
+"price": 2750
+},
+{
+"code": "SACRED_MEND",
+"chip": 1000925,
+"name": "Sức Sống",
+"dec": 2000,
+"price": 2500
+},
+{
+"code": "HOLY_SPIRIT",
+"chip": 1000926,
+"name": "Thánh Linh",
+"dec": 2000,
+"price": 0
+},
+{
+"code": "SOUL_BANISH",
+"chip": 1000927,
+"name": "Xua Hồn",
+"dec": 2000,
+"price": 0
+},
+{
+"code": "THORNS_REFLECT",
+"chip": 1000928,
+"name": "Phản Thương",
+"dec": 2000,
+"price": 2500
+},
+{
+"code": "CLEAR_HEART",
+"chip": 1000929,
+"name": "Thanh Tâm",
+"dec": 2000,
+"price": 2500
+},
+{
+"code": "IRON_WILL",
+"chip": 1000930,
+"name": "Kháng Khống Chế",
+"dec": 2000,
+"price": 2500
+},
+{
+"code": "REGENERATION",
+"chip": 1000931,
+"name": "Tái Sinh",
+"dec": 2000,
+"price": 2500
+},
+{
+"code": "BATTLE_WILL",
+"chip": 1000932,
+"name": "Chiến Ý",
+"dec": 2000,
+"price": 0
+},
+{
+"code": "COMBO_STRIKE",
+"chip": 1000933,
+"name": "Truy Kích",
+"dec": 2000,
+"price": 2500
+},
+{
+"code": "CRIT_PURSUIT",
+"chip": 1000934,
+"name": "Bạo Truy",
+"dec": 2000,
+"price": 2500
+},
+{
+"code": "CRIT_WARD",
+"chip": 1000935,
+"name": "Kháng Bạo",
+"dec": 2000,
+"price": 2500
+},
+{
+"code": "SUPPRESS",
+"chip": 1000936,
+"name": "Trấn Áp",
+"dec": 2000,
+"price": 2500
+},
+{
+"code": "EAGLE_EYE",
+"chip": 1000937,
+"name": "Tinh Chuẩn",
+"dec": 2000,
+"price": 2500
+},
+{
+"code": "PROVOKE",
+"chip": 1000938,
+"name": "Khiêu Khích",
+"dec": 2000,
+"price": 2500
+},
+{
+"code": "TENACITY",
+"chip": 1000939,
+"name": "Kiên Cường",
+"dec": 1800,
+"price": 0
+},
+{
+"code": "SLUGGISH",
+"chip": 1000940,
+"name": "Chậm Chạp",
+"dec": 1800,
+"price": 2000
+},
+{
+"code": "ECHO_DODGE",
+"chip": 1000941,
+"name": "Hồi Âm",
+"dec": 1800,
+"price": 2000
+},
+{
+"code": "DESCEND",
+"chip": 1000942,
+"name": "Giáng Lâm",
+"dec": 1800,
+"price": 2000
+},
+{
+"code": "HEAL_CURSE",
+"chip": 1000943,
+"name": "Giáng Trị",
+"dec": 1800,
+"price": 2000
+},
+{
+"code": "DISPEL_STRIKE",
+"chip": 1000944,
+"name": "Thanh Tẩy",
+"dec": 1800,
+"price": 2000
+},
+{
+"code": "GLORY",
+"chip": 1000945,
+"name": "Vinh Quang",
+"dec": 1800,
+"price": 2000
+},
+{
+"code": "SOUL_SEVER",
+"chip": 1000946,
+"name": "Diệt Hồn",
+"dec": 1800,
+"price": 2000
+},
+{
+"code": "SHOCK_STUN",
+"chip": 1000947,
+"name": "Xung Kích",
+"dec": 1800,
+"price": 2000
+},
+{
+"code": "SLOW_STRIKE",
+"chip": 1000948,
+"name": "Giảm Tốc",
+"dec": 1800,
+"price": 2000
+},
+{
+"code": "ODD_GUARD",
+"chip": 1000949,
+"name": "Dị Phòng",
+"dec": 1800,
+"price": 2000
+}
+]
