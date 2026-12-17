@@ -24,10 +24,27 @@ html, body { margin: 0; height: 100%; background: #07080f; overflow: hidden; fon
 }
 .cl-msg[hidden] { display: none; }
 .cl-lock-tag { color: #ffd36b !important; }
-#toastContainer { position: fixed; left: 50%; top: 18%; transform: translateX(-50%); z-index: 3000; pointer-events: none; }
-#toastContainer .toast {
-    background: rgba(20, 16, 34, .92); color: #fff; padding: 10px 18px; border-radius: 10px; font-size: 14px;
-    border: 1px solid #7a6bd8; box-shadow: 0 6px 18px rgba(0, 0, 0, .5); max-width: 80vw; text-align: center;
+@keyframes hvuTipIn {
+    0% { opacity: 0; transform: translateY(8px) scale(.92); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
 }
-#toastContainer .toast.error { border-color: #e05555; }
+/* Đồng bộ UITips.csb gốc (common_bg_common_bg_3.png 528×51 + chữ viền đen) */
+#toastContainer {
+    position: fixed; left: 50%; top: 18%; transform: translateX(-50%);
+    z-index: 9500; pointer-events: none; width: min(528px, 90vw);
+    display: flex; justify-content: center;
+}
+#toastContainer .toast {
+    min-width: min(360px, 84vw); max-width: min(528px, 90vw); min-height: 46px;
+    box-sizing: border-box; padding: 10px 28px;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    background: url('/assets/hvbv-pack/ui/tex/common_bg_common_bg_3.png') center / 100% 100% no-repeat;
+    color: #fff6d6; font: 700 15px/1.3 'HVBV-UTM', system-ui, sans-serif;
+    text-shadow: -1.5px 0 #1f0e04, 1.5px 0 #1f0e04, 0 -1.5px #1f0e04, 0 1.5px #1f0e04;
+    animation: hvuTipIn .16s ease-out both;
+}
+#toastContainer .toast.error {
+    color: #ff9c92;
+    filter: drop-shadow(0 2px 8px rgba(160, 20, 20, .55));
+}
 #inventoryModal .hv-bag-sheet { position: absolute; inset: 0; }

@@ -1,7 +1,7 @@
 // Classic — Triệu Hồi 97 tướng gốc (UICall + UIObtain).
 // Bám trực tiếp TAB_WildCatch / TAB_Drop / TAB_WildCatchLv / TAB_WildCatchLucky qua /api/original-heroes/summon/**.
 
-import { openHvbvScreen, uiTex } from '../engine/csb-ui.js';
+import { itemCell, mountItem, openHvbvScreen, uiTex } from '../engine/csb-ui.js';
 import { packIcon } from '../engine/icon-pack.js';
 import { GameApi } from '../core/api.js';
 import { openComicConfirmModal } from '../core/confirm.js';
@@ -177,9 +177,77 @@ export async function openSummon() {
         };
     }
 
-    ui.click('Button_mark', () => {
-        showToast('Cao cấp: 5★ 10% (10 lượt chắc chắn 5★, 140 lượt chắc chắn 5★ hiếm) · Thường: 1–5★ · Tình bạn: 2–5★ · 1000 điểm đổi 5★.');
-    });
+    async function openSummonRateTips() {
+        const uiTips = await openHvbvScreen('UICallShowTips');
+        ['ListView_1', 'Panel_hero_0', 'Panel_title', 'Panel_hero_show'].forEach(n => uiTips.hide(n));
+        const list = uiTips.el('ListView_hero');
+        if (list) {
+            list.innerHTML = '';
+            list.style.flexDirection = 'column';
+            list.style.flexWrap = 'nowrap';
+            list.style.gap = '10px';
+            list.style.padding = '8px 4px 14px';
+
+            const groups = selectedBanner === 'NORMAL'
+                ? [
+                    { title: 'Anh Hùng 5★ (Tỷ lệ rơi: 1.5%)', star: 5, rate: '1.5%' },
+                    { title: 'Anh Hùng 4★ (Tỷ lệ rơi: 18.5%)', star: 4, rate: '18.5%' },
+                    { title: 'Anh Hùng 3★ (Tỷ lệ rơi: 80.0%)', star: 3, rate: '80%' },
+                ]
+                : selectedBanner === 'FRIENDSHIP'
+                    ? [
+                        { title: 'Anh Hùng 5★ (Tỷ lệ rơi: 2.0%)', star: 5, rate: '2.0%' },
+                        { title: 'Anh Hùng 4★ (Tỷ lệ rơi: 28.0%)', star: 4, rate: '28%' },
+                        { title: 'Anh Hùng 3★ (Tỷ lệ rơi: 70.0%)', star: 3, rate: '70%' },
+                    ]
+                    : [
+                        { title: 'Anh Hùng 5★ (Tỷ lệ rơi: 10.0% • 10 lượt chắc chắn 5★)', star: 5, rate: '10%' },
+                        { title: 'Anh Hùng 4★ (Tỷ lệ rơi: 35.0%)', star: 4, rate: '35%' },
+                        { title: 'Anh Hùng 3★ (Tỷ lệ rơi: 55.0%)', star: 3, rate: '55%' },
+                    ];
+
+            let playable = [];
+            try {
+                const col = await GameApi.getOriginalHeroCollection();
+                playable = (col?.heroes || []).map(e => e.source).filter(s => s && s.playable === true);
+            } catch { /* ignore */ }
+
+            groups.forEach((g) => {
+                const head = document.createElement('div');
+                head.className = 'hvu';
+                head.style.cssText = 'position:relative;width:454px;padding:6px 10px;border-radius:6px;'
+                    + "background:rgba(120,86,42,.15);color:#4b3556;font:700 18px/1.25 'HVBV-UTM',sans-serif;text-shadow:none;";
+                head.textContent = g.title;
+                list.appendChild(head);
+
+                const grid = document.createElement('div');
+                grid.className = 'hvu';
+                grid.style.cssText = 'position:relative;width:454px;display:flex;flex-wrap:wrap;gap:6px 4px;padding:2px 0 6px;';
+                const heroes = playable.filter(h => Number(h.initialStar || 5) === g.star).slice(0, 12);
+                heroes.forEach((h) => {
+                    const card = document.createElement('div');
+                    card.style.cssText = 'width:108px;display:flex;flex-direction:column;align-items:center;';
+                    const box = document.createElement('div');
+                    box.style.cssText = 'position:relative;width:96px;height:96px;';
+                    mountItem(box, itemCell({
+                        icon: `/classic-game/res/icon/HeroHead/herohead_${h.modelId}.png`,
+                        quality: g.star >= 5 ? 5 : g.star === 4 ? 4 : 3,
+                        stars: g.star,
+                    }));
+                    const nm = document.createElement('div');
+                    nm.style.cssText = 'width:106px;height:22px;margin-top:2px;text-align:center;color:#3b3b46;'
+                        + "font:700 14px/22px 'HVBV-UTM',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:none;";
+                    nm.textContent = h.originalName || h.name || `#${h.id}`;
+                    card.append(box, nm);
+                    grid.appendChild(card);
+                });
+                if (heroes.length) list.appendChild(grid);
+            });
+        }
+        uiTips.click('Image_2', () => uiTips.close());
+    }
+
+    ui.click('Button_mark', () => openSummonRateTips());
 
     BANNERS.forEach(b => {
         ui.text(b.text, b.label);

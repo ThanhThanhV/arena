@@ -6,7 +6,7 @@ import { GameApi } from '../core/api.js';
 import { renderEquipIcon, renderItemIcon, renderRelicIcon, renderSigilIcon, renderTalentIcon } from '../engine/icons.js';
 import { growKeepTop, hasHvbvUi, itemCell, mountHvbvScreen, mountItem, openHvbvScreen, stackPanel, uiTex } from '../engine/csb-ui.js';
 import { fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
-import { openComicConfirmModal } from '../core/confirm.js';
+import { openComicConfirmModal, openShopBuyModal } from '../core/confirm.js';
 import { openHvbvRuneCompose, openHvbvRuneList, openHvbvRuneRecast, sigilQuality } from './sigil.js';
 import { openItemTips, useHeroShards } from './itemtips.js';
 import { heroHeadUrl } from './heroes.js';
@@ -151,20 +151,46 @@ export async function renderHvbvBag(hooks) {
             const slotType = ITEM_TYPE_SLOT[eq.itemType] || 'WEAPON';
             const q = Math.max(1, Math.min(6, Number(eq.quality || 2)));
             const eqIconId = Number(eq.icon || eq.configId || 0);
+            const iconUrl = eqIconId ? `/classic-game/res/icon/Item/item_${eqIconId}.png` : '';
             addCell(itemCell({
-                icon: eqIconId ? `/classic-game/res/icon/Item/item_${eqIconId}.png` : undefined,
-                iconHtml: eqIconId ? undefined : renderEquipIcon(slotType, 'VALOR', Q_GRADE(q), 100),
+                icon: iconUrl || undefined,
+                iconHtml: iconUrl ? undefined : renderEquipIcon(slotType, 'VALOR', Q_GRADE(q), 100),
                 quality: q,
                 lv: eq.enhanceLevel > 0 ? `+${eq.enhanceLevel}` : ''
             }),
-                () => showToast(`${eq.name}${eq.enhanceLevel > 0 ? ` +${eq.enhanceLevel}` : ''} — mặc trong Anh Hùng › Trang bị`), eq.name);
+                () => openHvbvEquipTips({
+                    name: `${eq.name}${eq.enhanceLevel > 0 ? ` +${eq.enhanceLevel}` : ''}`,
+                    typeLabel: eq.slotName || (slotType === 'WEAPON' ? 'Vũ Khí' : slotType === 'ARMOR' ? 'Giáp' : slotType === 'BOOTS' ? 'Giày' : 'Phụ Kiện'),
+                    quality: q,
+                    score: eq.score || eq.combatPower || (q * 250 + (eq.enhanceLevel || 0) * 80),
+                    icon: iconUrl,
+                    iconHtml: iconUrl ? '' : renderEquipIcon(slotType, 'VALOR', Q_GRADE(q), 100),
+                    lv: eq.enhanceLevel > 0 ? `+${eq.enhanceLevel}` : '',
+                    attrs: eq.stats || eq.attributes || [],
+                    desc: eq.describe || 'Trang bị cho Anh Hùng tại màn Anh Hùng › Trang bị để tăng mạnh chỉ số chiến đấu.',
+                }), eq.name);
             count += 1;
         });
         (state.data?.equipments || []).filter(eq => !eq.equippedHeroId)
             .sort((a, b) => (EQUIP_QUALITY[b.grade] || 0) - (EQUIP_QUALITY[a.grade] || 0) || (b.enhanceLevel - a.enhanceLevel))
             .forEach(eq => {
-                addCell(itemCell({ iconHtml: renderEquipIcon(eq.slotType, eq.setType, eq.grade, 100), quality: EQUIP_QUALITY[eq.grade] || 0, lv: eq.enhanceLevel > 0 ? `+${eq.enhanceLevel}` : '' }),
-                    () => showToast(`${eq.setName} • ${eq.slotName} [${eq.gradeName}] +${eq.enhanceLevel} — mặc ở màn Anh Hùng › Trang bị`), `${eq.slotName} [${eq.gradeName}] +${eq.enhanceLevel}`);
+                const q = EQUIP_QUALITY[eq.grade] || 1;
+                const attrs = [];
+                if (eq.atkBonus) attrs.push({ name: 'Công kích', val: `+${fmtCompact(eq.atkBonus)}` });
+                if (eq.hpBonus) attrs.push({ name: 'Sinh mệnh', val: `+${fmtCompact(eq.hpBonus)}` });
+                if (eq.defBonus) attrs.push({ name: 'Phòng thủ', val: `+${fmtCompact(eq.defBonus)}` });
+                if (eq.spdBonus) attrs.push({ name: 'Tốc độ', val: `+${fmtCompact(eq.spdBonus)}` });
+                addCell(itemCell({ iconHtml: renderEquipIcon(eq.slotType, eq.setType, eq.grade, 100), quality: q, lv: eq.enhanceLevel > 0 ? `+${eq.enhanceLevel}` : '' }),
+                    () => openHvbvEquipTips({
+                        name: `${eq.setName} • ${eq.slotName}${eq.enhanceLevel > 0 ? ` +${eq.enhanceLevel}` : ''}`,
+                        typeLabel: `${eq.slotName} [${eq.gradeName}]`,
+                        quality: q,
+                        score: Math.round((eq.atkBonus || 0) * 4 + (eq.hpBonus || 0) * 0.5 + (eq.defBonus || 0) * 5 + (eq.spdBonus || 0) * 10),
+                        iconHtml: renderEquipIcon(eq.slotType, eq.setType, eq.grade, 100),
+                        lv: eq.enhanceLevel > 0 ? `+${eq.enhanceLevel}` : '',
+                        attrs,
+                        desc: 'Trang bị cho Anh Hùng tại màn Anh Hùng › Trang bị hoặc hợp thành phẩm cao hơn ở lò Đúc.',
+                    }), `${eq.slotName} [${eq.gradeName}] +${eq.enhanceLevel}`);
                 count += 1;
             });
     } else if (tab === 'relics') {
@@ -251,6 +277,62 @@ export async function renderHvbvBag(hooks) {
 export function removeHvbvBag() {
     const sheet = document.querySelector('#inventoryModal .hv-bag-sheet');
     if (sheet && sheet.__hvbvUi) sheet.__hvbvUi.remove();
+}
+
+// ------------------------------------------------------------------ popup Chi tiết Trang bị gốc (UITipsEquip.json)
+async function openHvbvEquipTips(eq) {
+    const ui = await openHvbvScreen('UITipsEquip');
+    const q = Math.max(1, Math.min(6, Number(eq.quality || 2)));
+    mountItem(ui.el('Panel_item'), itemCell({
+        icon: eq.icon || '',
+        iconHtml: eq.icon ? '' : (eq.iconHtml || ''),
+        quality: q,
+        lv: eq.lv || '',
+    }));
+    const nm = ui.text('Text_equip_name', eq.name || 'Trang bị');
+    if (nm) {
+        nm.style.width = '265px';
+        nm.style.whiteSpace = 'nowrap';
+        nm.style.overflow = 'hidden';
+        nm.style.textOverflow = 'ellipsis';
+        nm.style.color = QUALITY_TEXT[q] || '#fff';
+    }
+    ui.text('Text_equip_type', 'Loại:');
+    const tp = ui.text('Text_type_show', eq.typeLabel || 'Trang bị');
+    if (tp) { tp.style.left = '204px'; tp.style.width = '208px'; tp.style.whiteSpace = 'nowrap'; tp.style.overflow = 'hidden'; tp.style.textOverflow = 'ellipsis'; }
+    ui.text('Text_equip_score', 'Điểm:');
+    const sc = ui.text('Text_score', eq.score ? fmtCompact(eq.score) : '—');
+    if (sc) { sc.style.width = '90px'; sc.style.bottom = '584px'; sc.style.left = '344px'; }
+
+    // Ẩn toàn bộ template phụ ngoài khung của UITipsEquip
+    ['Panel_basic', 'Panel_suits', 'Text_account', 'Panel_put_btn', 'Panel_basic_att',
+        'Panel_suits_att', 'Panel_change_btn', 'Panel_soul', 'Panel_reson'].forEach(n => ui.hide(n));
+
+    const list = ui.el('ListView_2');
+    if (list) {
+        list.innerHTML = '';
+        list.style.flexDirection = 'column';
+        list.style.flexWrap = 'nowrap';
+        list.style.gap = '10px';
+        list.style.padding = '8px 6px 12px';
+
+        if (Array.isArray(eq.attrs) && eq.attrs.length) {
+            const box = document.createElement('div');
+            box.className = 'hvu';
+            box.style.cssText = 'position:relative;width:388px;padding:10px 12px;border-radius:8px;background:rgba(120,86,42,.12);';
+            box.innerHTML = `<div style="font:700 19px HVBV-UTM,sans-serif;color:#5e4324;margin-bottom:6px;text-shadow:none">Thuộc tính cơ bản</div>`
+                + eq.attrs.map(a => `<div style="display:flex;justify-content:space-between;font:700 18px/1.4 HVBV-UTM,sans-serif;color:#2b2b34;text-shadow:none"><span>${a.name || a.label || ''}</span><span style="color:#1b7a1e">${a.val || a.value || ''}</span></div>`).join('');
+            list.appendChild(box);
+        }
+
+        const descEl = document.createElement('div');
+        descEl.className = 'hvu';
+        descEl.style.cssText = 'position:relative;width:388px;padding:10px 12px;border-radius:8px;background:rgba(120,86,42,.09);'
+            + "font:700 18px/1.4 'HVBV-UTM',sans-serif;color:#52463a;white-space:pre-wrap;text-shadow:none;";
+        descEl.textContent = eq.desc || 'Trang bị cho Anh Hùng tại màn Anh Hùng › Trang bị.';
+        list.appendChild(descEl);
+    }
+    return ui;
 }
 
 // ------------------------------------------------------------------ popup Vật phẩm gốc (GĐ 6.0d item_pb — dựng chuẩn stackPanel UITipsItem)
@@ -666,22 +748,26 @@ export async function openHvbvSkillShop(onClose) {
                 cell.style.cursor = 'pointer';
                 cell.onclick = async (ev) => {
                     ev.stopPropagation();
-                    const ok = await openComicConfirmModal({
-                        ribbonPrefix: 'Mua', ribbonAccent: 'Kỹ năng', sectionTitle: 'Tiệm Kỹ Năng',
-                        avatarHtml: `<div style="width:56px;height:56px">${renderTalentIcon(t.code, 1, 56)}</div>`,
-                        title: `${t.name} I ×1`,
-                        desc: byShard ? `Giá: ${fmtCompact(price)} Mảnh Ấn Ký (đang có ${fmtCompact(p.sigilShards || 0)})`
-                            : `Giá: ${price} Tinh Hoa + ${fmtCompact(t.learnGoldCost || 0)} Vàng`,
-                        sub: (t.gradeDescriptions || [])[0] || '',
-                        confirmLabel: 'Mua', confirmTone: 'yellow'
+                    const qty = await openShopBuyModal({
+                        itemCellOpts: {
+                            iconHtml: renderTalentIcon(t.code, 1, 100),
+                            quality: talentQuality(1),
+                        },
+                        name: `${t.name} I`,
+                        currencyIcon: byShard ? shardSrc : essSrc,
+                        currencyName: byShard ? 'Mảnh Ấn Ký' : 'Tinh Hoa',
+                        unitPrice: price,
+                        balance: byShard ? (p.sigilShards || 0) : (p.talentEssence || 0),
+                        maxQty: 10,
+                        confirmLabel: 'Mua',
                     });
-                    if (!ok) return;
+                    if (!qty) return;
                     withActionLock(async () => {
                         try {
-                            await GameApi.craftTalentItems(t.code, 1, mode);
-                            showToast(`Đã mua [${t.name} I] — xem trong Túi › Đạo Cụ.`);
+                            await GameApi.craftTalentItems(t.code, qty, mode);
+                            showToast(`Đã mua [${t.name} I ×${qty}] — xem trong Túi › Đạo Cụ.`);
                             await refreshState();
-                rerenderBag();
+                            rerenderBag();
                             draw();
                         } catch (e) { showToast(e.message, true); }
                     });

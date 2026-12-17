@@ -1,11 +1,11 @@
 // Classic — popup vật phẩm trong Túi (UITipsItem gốc): tên, số lượng, tác dụng, mô tả, nút Dùng.
-// Vật phẩm cần chọn (tướng / bộ trang bị / loại Ấn Ký / bộ Bảo Khí / tướng 5★) hỏi qua hộp chọn trước khi mở.
+// Vật phẩm cần chọn (tướng / bộ trang bị / loại Ấn Ký / bộ Bảo Khí / tướng 5★) dùng hộp chọn CSB gốc UITipsSelect.
 // Mảnh tướng: ghép tướng khi đủ 50 mảnh.
 
-import { itemCell, mountItem, openHvbvScreen, stackPanel } from '../engine/csb-ui.js';
+import { itemCell, mountItem, openHvbvScreen, stackPanel, uiTex } from '../engine/csb-ui.js';
 import { renderItemIcon } from '../engine/icons.js';
 import { GameApi } from '../core/api.js';
-import { escapeHtml, fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
+import { fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
 import { originalName } from '../core/hero-map.js';
 import { heroHeadUrl } from './heroes.js';
 
@@ -13,51 +13,129 @@ const EQUIP_SETS = [['VALOR', 'Bộ Chiến Thần'], ['GUARDIAN', 'Bộ Thiết
 const SIGIL_TYPES = [['LIFE', 'Ấn Sinh Mệnh'], ['ATTACK', 'Ấn Công Kích'], ['SPEED', 'Ấn Tốc Độ'], ['CRIT', 'Ấn Bạo Kích'], ['GUARD', 'Ấn Thủ Hộ'], ['CONTROL', 'Ấn Khống Chế']];
 const RELIC_SETS = [['CRIMSON_FLAME', 'Liệt Diễm Bá Vương'], ['VOID_AEGIS', 'Bất Diệt Thánh Thuẫn'], ['STORM_TEMPEST', 'Cuồng Phong Cực Tốc'], ['CELESTIAL_GRACE', 'Thiên Giới Thánh Quang']];
 
-// ------------------------------------------------------------------ hộp chọn đơn giản (cùng kiểu hộp xác nhận)
-const CSS = `
-.ch-ov{position:fixed;inset:0;z-index:2100;background:rgba(0,0,0,.62);display:grid;place-items:center}
-.ch-box{width:min(520px,94vw);max-height:86vh;display:flex;flex-direction:column;background:linear-gradient(#fff8e6,#f3dfb4);border:3px solid #8a5a24;border-radius:14px;overflow:hidden;color:#4a2c10;font-family:'HVBV-UTM',system-ui,sans-serif}
-.ch-head{background:linear-gradient(#c8852e,#9b5d1c);color:#fff;font-weight:800;padding:10px 14px;text-align:center;font-size:18px}
-.ch-bar{padding:8px 10px 0;display:flex;flex-direction:column;gap:6px}
-.ch-search{width:100%;box-sizing:border-box;padding:7px 10px;border:2px solid #b98a4a;border-radius:9px;background:#fffdf5;font-size:14px;color:#3d220a}
-.ch-chips{display:flex;flex-wrap:wrap;gap:5px}
-.ch-chip{border:1.5px solid #9d7137;border-radius:999px;padding:4px 9px;background:#fff8e6;color:#5a3714;font-size:12px;font-weight:800;cursor:pointer}
-.ch-chip.on{background:#c8852e;color:#fff;border-color:#7a440d}
-.ch-list{overflow:auto;padding:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(106px,1fr));gap:8px}
-.ch-opt{border:2px solid #b98a4a;border-radius:10px;background:#fffdf5;padding:7px 5px;cursor:pointer;text-align:center;font-weight:700;font-size:13px}
-.ch-opt:hover{background:#ffe9b0}
-.ch-opt img{width:64px;height:64px;object-fit:cover;border-radius:8px;display:block;margin:0 auto 4px}
-.ch-opt small{display:block;font-weight:600;color:#7a5a36;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ch-foot{padding:8px;text-align:center}.ch-foot button{padding:8px 22px;border-radius:9px;border:2px solid #6b3f12;background:#e9dcc3;font-weight:800;cursor:pointer}`;
-
 const ORIGINAL_RACES = [
     [0, 'Tất cả'], [1, 'Khoa Học'], [2, 'Ma Pháp'], [3, 'Chiến Đấu'], [4, 'Thần Minh'], [5, 'Ác Ma'], [7, 'Hỗn Loạn'],
 ];
 
-function openOriginalHeroChoice(title, heroes) {
-    if (!document.getElementById('ch-css')) {
-        const st = document.createElement('style');
-        st.id = 'ch-css';
-        st.textContent = CSS;
-        document.head.appendChild(st);
+function styleSelectSureBtn(ui, label = 'Nhận') {
+    const btn = ui.el('Button_Sure');
+    const txt = btn?.querySelector('[data-n="Text_sure"]');
+    if (txt) {
+        txt.textContent = label;
+        txt.style.left = '8px';
+        txt.style.bottom = '0px';
+        txt.style.width = '146px';
+        txt.style.height = '68px';
+        txt.style.justifyContent = 'center';
+        txt.style.alignItems = 'center';
+        txt.style.whiteSpace = 'nowrap';
+        txt.style.fontSize = '25px';
     }
-    return new Promise(resolve => {
-        const ov = document.createElement('div');
-        ov.className = 'ch-ov';
-        ov.innerHTML = `<div class="ch-box">
-            <div class="ch-head">${escapeHtml(title)} (${heroes.length} Anh Hùng gốc)</div>
-            <div class="ch-bar">
-                <input class="ch-search" type="search" placeholder="Tìm tên tướng (VD: Tohka, Gilgamesh, Mikasa, Saitama, Rimuru…)">
-                <div class="ch-chips">${ORIGINAL_RACES.map(([r, lbl]) => `<button type="button" class="ch-chip ${r === 0 ? 'on' : ''}" data-race="${r}">${lbl}</button>`).join('')}</div>
-            </div>
-            <div class="ch-list"></div>
-            <div class="ch-foot"><button type="button" data-cancel>Huỷ</button></div>
-        </div>`;
-        const list = ov.querySelector('.ch-list');
-        const search = ov.querySelector('.ch-search');
+    return btn;
+}
+
+function buildSelectCard(opt, isSelected, onPick) {
+    const card = document.createElement('div');
+    card.className = 'hvu hvu-clickable';
+    card.style.cssText = 'position:relative;width:124px;height:146px;display:flex;flex-direction:column;align-items:center;'
+        + `padding:4px 2px;border-radius:10px;border:2px solid ${isSelected ? '#e89012' : 'transparent'};`
+        + `background:${isSelected ? 'rgba(255,214,102,.32)' : 'transparent'};`;
+    const slot = document.createElement('div');
+    slot.style.cssText = 'position:relative;width:104px;height:104px;';
+    mountItem(slot, itemCell({
+        icon: opt.img || '',
+        quality: opt.quality ?? 4,
+        stars: opt.stars || 0,
+        count: opt.badge || '',
+    }));
+    if (isSelected) {
+        const tick = document.createElement('div');
+        tick.style.cssText = `position:absolute;right:2px;top:2px;width:30px;height:30px;background:url('${uiTex('common_233.png')}') center/contain no-repeat;pointer-events:none;`;
+        slot.appendChild(tick);
+    }
+    const nameEl = document.createElement('div');
+    nameEl.style.cssText = 'width:120px;margin-top:4px;text-align:center;color:#3d2410;'
+        + "font:700 17px/1.15 'HVBV-UTM',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:none;";
+    nameEl.textContent = opt.label || '';
+    card.append(slot, nameEl);
+    card.onclick = (ev) => { ev.stopPropagation(); onPick(); };
+    return card;
+}
+
+/** Hộp chọn Anh Hùng gốc trên bố cục CSB UITipsSelect gốc (có lọc hệ & tìm tên). */
+async function openOriginalHeroChoice(title, heroes) {
+    const ui = await openHvbvScreen('UITipsSelect', { touchClose: false });
+    return new Promise((resolve) => {
+        let settled = false;
+        const done = (v) => { if (settled) return; settled = true; ui.close(); resolve(v); };
+
+        ui.hide('Panel_more');
+        ui.hide('Panel_item');
+        ui.show('Panel_one');
+
+        const des = ui.el('Text_reward_des');
+        if (des) {
+            des.textContent = `${title} (${heroes.length} Anh Hùng gốc)`;
+            des.style.left = '66px';
+            des.style.width = '588px';
+            des.style.justifyContent = 'center';
+            des.style.textAlign = 'center';
+            des.style.whiteSpace = 'nowrap';
+            des.style.overflow = 'hidden';
+            des.style.textOverflow = 'ellipsis';
+            des.style.color = '#4a2c10';
+            des.style.textShadow = 'none';
+        }
+
+        const list = ui.el('ListView_reward_goods');
         let raceFilter = 0;
         let query = '';
+        let selectedId = null;
+
+        // Thanh lọc hệ + tìm tên gọn gàng ngay phía trên danh sách trong Panel_one
+        const panelOne = ui.el('Panel_one');
+        const filterBar = document.createElement('div');
+        filterBar.className = 'hvu';
+        filterBar.style.cssText = 'left:72px;bottom:760px;width:576px;height:66px;display:flex;flex-direction:column;gap:4px;pointer-events:auto;';
+        const search = document.createElement('input');
+        search.type = 'search';
+        search.placeholder = 'Tìm tên Anh Hùng (Tohka, Gilgamesh, Mikasa...)';
+        search.style.cssText = 'width:100%;height:30px;box-sizing:border-box;padding:0 12px;border:2px solid #9d6f36;border-radius:8px;'
+            + "background:#fffdf6;color:#3d220a;font:700 16px 'HVBV-UTM',system-ui,sans-serif;outline:none;";
+        const chipRow = document.createElement('div');
+        chipRow.style.cssText = 'display:flex;gap:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;';
+        filterBar.append(search, chipRow);
+        if (panelOne) panelOne.appendChild(filterBar);
+
+        if (list) {
+            list.style.left = '72px';
+            list.style.bottom = '496px';
+            list.style.width = '576px';
+            list.style.height = '258px';
+            list.style.gap = '6px 12px';
+            list.style.padding = '6px 8px';
+            list.style.justifyContent = 'flex-start';
+        }
+
+        const sureBtn = styleSelectSureBtn(ui, 'Nhận');
+
+        const drawChips = () => {
+            chipRow.innerHTML = '';
+            ORIGINAL_RACES.forEach(([r, lbl]) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                const on = raceFilter === r;
+                b.textContent = lbl;
+                b.style.cssText = `flex:none;padding:3px 10px;border-radius:999px;border:1.5px solid ${on ? '#7a440d' : '#a87d45'};`
+                    + `background:${on ? '#c87e22' : '#fff7e2'};color:${on ? '#fff' : '#4a2c10'};`
+                    + "font:700 14px 'HVBV-UTM',system-ui,sans-serif;cursor:pointer;";
+                b.onclick = () => { raceFilter = r; drawChips(); draw(); };
+                chipRow.appendChild(b);
+            });
+        };
+
         const draw = () => {
+            if (!list) return;
             list.innerHTML = '';
             const q = query.trim().toLowerCase();
             const filtered = heroes.filter(h => {
@@ -65,57 +143,97 @@ function openOriginalHeroChoice(title, heroes) {
                 if (q && !h.displayName.toLowerCase().includes(q) && !(h.name || '').toLowerCase().includes(q)) return false;
                 return true;
             });
-            filtered.forEach(h => {
-                const b = document.createElement('div');
-                b.className = 'ch-opt';
-                b.innerHTML = `<img src="/classic-game/res/icon/HeroHead/herohead_${escapeHtml(h.modelId)}.png" alt="">${escapeHtml(h.displayName)}<small>${'★'.repeat(Math.min(5, h.initialStar || 5))} • ${escapeHtml(h.raceName || '')}</small>`;
-                b.onclick = () => { ov.remove(); resolve(String(h.id)); };
-                list.appendChild(b);
+            filtered.forEach((h) => {
+                const sid = String(h.id);
+                const card = buildSelectCard({
+                    img: `/classic-game/res/icon/HeroHead/herohead_${h.modelId}.png`,
+                    label: h.displayName,
+                    quality: Math.min(6, Math.max(3, Number(h.quality || h.initialStar || 5))),
+                    stars: Math.min(5, h.initialStar || 5),
+                }, selectedId === sid, () => {
+                    selectedId = sid;
+                    draw();
+                });
+                list.appendChild(card);
             });
             if (!filtered.length) {
-                list.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:24px;color:#7a5a36">Không tìm thấy anh hùng phù hợp</div>';
+                const empty = document.createElement('div');
+                empty.style.cssText = 'width:100%;text-align:center;padding:40px 0;color:#7a5a36;font:700 20px HVBV-UTM,sans-serif;';
+                empty.textContent = 'Không tìm thấy Anh Hùng phù hợp';
+                list.appendChild(empty);
             }
+            if (sureBtn) sureBtn.classList.toggle('hvu-disabled', !selectedId);
         };
+
         search.oninput = () => { query = search.value; draw(); };
-        ov.querySelectorAll('.ch-chip').forEach(btn => {
-            btn.onclick = () => {
-                raceFilter = Number(btn.dataset.race);
-                ov.querySelectorAll('.ch-chip').forEach(x => x.classList.toggle('on', x === btn));
-                draw();
-            };
+        ui.click(sureBtn, () => {
+            if (!selectedId) { showToast('Hãy chọn 1 Anh Hùng trước khi nhận.', true); return; }
+            done(selectedId);
         });
-        const done = () => { ov.remove(); resolve(null); };
-        ov.querySelector('[data-cancel]').onclick = done;
-        ov.onclick = (e) => { if (e.target === ov) done(); };
-        document.body.appendChild(ov);
+        ui.click('Panel_touch', () => done(null));
+        ui.click('Image_11', () => done(null));
+        drawChips();
         draw();
     });
 }
 
-function openChoice(title, options) {
-    if (!document.getElementById('ch-css')) {
-        const st = document.createElement('style');
-        st.id = 'ch-css';
-        st.textContent = CSS;
-        document.head.appendChild(st);
-    }
-    return new Promise(resolve => {
-        const ov = document.createElement('div');
-        ov.className = 'ch-ov';
-        ov.innerHTML = `<div class="ch-box"><div class="ch-head">${escapeHtml(title)}</div><div class="ch-list"></div>`
-            + '<div class="ch-foot"><button type="button">Huỷ</button></div></div>';
-        const list = ov.querySelector('.ch-list');
-        options.forEach(o => {
-            const b = document.createElement('div');
-            b.className = 'ch-opt';
-            b.innerHTML = `${o.img ? `<img src="${o.img}" alt="">` : ''}${escapeHtml(o.label)}${o.sub ? `<small>${escapeHtml(o.sub)}</small>` : ''}`;
-            b.onclick = () => { ov.remove(); resolve(o.value); };
-            list.appendChild(b);
+/** Hộp chọn vật phẩm / bộ trang bị trên bố cục CSB UITipsSelect gốc. */
+async function openChoice(title, options) {
+    const ui = await openHvbvScreen('UITipsSelect', { touchClose: false });
+    return new Promise((resolve) => {
+        let settled = false;
+        const done = (v) => { if (settled) return; settled = true; ui.close(); resolve(v); };
+
+        ui.hide('Panel_more');
+        ui.hide('Panel_item');
+        ui.show('Panel_one');
+
+        const des = ui.el('Text_reward_des');
+        if (des) {
+            des.textContent = `${title} — Chọn 1 phần thưởng`;
+            des.style.left = '66px';
+            des.style.width = '588px';
+            des.style.justifyContent = 'center';
+            des.style.textAlign = 'center';
+            des.style.color = '#4a2c10';
+            des.style.textShadow = 'none';
+        }
+
+        const list = ui.el('ListView_reward_goods');
+        if (list) {
+            list.style.gap = '8px 14px';
+            list.style.padding = '10px 8px';
+            list.style.justifyContent = 'center';
+        }
+
+        let selectedValue = options.length === 1 ? options[0].value : null;
+        const sureBtn = styleSelectSureBtn(ui, 'Nhận');
+
+        const draw = () => {
+            if (!list) return;
+            list.innerHTML = '';
+            options.forEach((o) => {
+                const card = buildSelectCard({
+                    img: o.img || '',
+                    label: o.label,
+                    quality: 4,
+                    badge: o.sub || '',
+                }, selectedValue === o.value, () => {
+                    selectedValue = o.value;
+                    draw();
+                });
+                list.appendChild(card);
+            });
+            if (sureBtn) sureBtn.classList.toggle('hvu-disabled', selectedValue == null);
+        };
+
+        ui.click(sureBtn, () => {
+            if (selectedValue == null) { showToast('Hãy chọn 1 mục trước khi nhận.', true); return; }
+            done(selectedValue);
         });
-        const done = () => { ov.remove(); resolve(null); };
-        ov.querySelector('.ch-foot button').onclick = done;
-        ov.onclick = (e) => { if (e.target === ov) done(); };
-        document.body.appendChild(ov);
+        ui.click('Panel_touch', () => done(null));
+        ui.click('Image_11', () => done(null));
+        draw();
     });
 }
 

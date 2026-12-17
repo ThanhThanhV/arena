@@ -5,7 +5,7 @@ import { openHvbvScreen, uiTex } from '../engine/csb-ui.js';
 import { packIcon } from '../engine/icon-pack.js';
 import { GameApi } from '../core/api.js';
 import { escapeHtml, fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
-import { openComicConfirmModal } from '../core/confirm.js';
+import { openComicConfirmModal, openRuleModal } from '../core/confirm.js';
 import { playBattle } from './battle.js';
 import { heroHeadUrl } from './heroes.js';
 
@@ -242,11 +242,14 @@ export async function openArena() {
     }));
     ui.click('Button_challengerecord', () => {
         const h = ov?.history || [];
-        openComicConfirmModal({
+        openRuleModal({
             title: 'Lịch sử khiêu chiến',
-            desc: h.length ? h.slice(0, 10).map(x => `${x.victory ? 'Thắng' : 'Thua'} ${escapeHtml(x.opponentName)} (${x.ratingDelta >= 0 ? '+' : ''}${x.ratingDelta})`).join(' • ') : 'Chưa có trận nào.',
-            confirmLabel: 'Đóng',
-            hideCancel: true,
+            sections: [{
+                heading: 'Lịch sử 10 trận gần nhất',
+                lines: h.length
+                    ? h.slice(0, 10).map((x, idx) => `${idx + 1}. ${x.victory ? 'Thắng' : 'Thua'} ${x.opponentName} (${x.ratingDelta >= 0 ? '+' : ''}${x.ratingDelta} điểm)`)
+                    : ['Chưa có trận khiêu chiến nào trong mùa này.'],
+            }],
         });
     });
     ui.click('Button_sportinggoods', () => openArenaShop());
