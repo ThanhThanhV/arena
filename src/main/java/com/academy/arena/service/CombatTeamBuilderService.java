@@ -291,7 +291,11 @@ public class CombatTeamBuilderService {
                             .findFirst()
                             .orElse(null));
             if (defaultHero == null) {
-                throw new IllegalArgumentException("Chưa bày trận");
+                // API đọc hồ sơ/đội hình vẫn cần hoạt động khi người chơi chưa có tướng gốc.
+                // Các luồng thực sự bắt đầu trận sẽ từ chối đội hình rỗng ở OriginalMonsterBattleService.
+                return new TeamBuild(List.of(),
+                        new FactionAuraDto("Đội hình gốc", "Chưa bày trận.", 0.0, 0.0, 0.0),
+                        null, null, 0L);
             }
             FormationSlot defaultSlot = new FormationSlot();
             defaultSlot.setPlayerId(profile.getId());

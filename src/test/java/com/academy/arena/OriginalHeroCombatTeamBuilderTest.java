@@ -63,10 +63,10 @@ class OriginalHeroCombatTeamBuilderTest {
                 mock(OriginalHeroCombatProfileService.class)
         );
 
-        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
-                () -> builder.buildActiveFormationTeam(player));
+        CombatTeamBuilderService.TeamBuild team = builder.buildActiveFormationTeam(player);
 
-        assertEquals("Chưa bày trận", error.getMessage());
+        assertTrue(team.units().isEmpty(), "An empty canonical roster must not be replaced by prototype heroes.");
+        assertEquals(0L, team.totalPower());
         verify(prototypeCatalog, never()).getHero(anyString());
         verify(legacyHeroes, never()).findByPlayerIdOrderByIdAsc(8L);
     }

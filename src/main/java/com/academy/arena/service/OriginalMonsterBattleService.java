@@ -45,6 +45,9 @@ public class OriginalMonsterBattleService {
                                  LongFunction<OriginalHeroSkillLevel> skills, int stageNumber, String stageCode,
                                  String title, int fightGround, boolean bossShow, long seed) {
         CombatTeamBuilderService.TeamBuild team = teamBuilder.buildActiveFormationTeam(p);
+        if (team.units().isEmpty()) {
+            throw new IllegalArgumentException("Chưa bày trận");
+        }
         List<CombatUnit> enemies = new ArrayList<>();
         List<Faction> factions = new ArrayList<>();
         for (MonsterSpawn s : spawns) {
