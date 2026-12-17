@@ -581,3 +581,14 @@ Branch: `v2-classic`
 - `summon.js` đã dùng các panel sao gốc `Panel_star_1..5`, không thay đổi ở lượt này.
 - Thêm helper `originalStarBadge` dùng `setOriginalStars` và texture APK (1–5★ vàng, 6–9★ tím, 10★+ đỏ / số cấp) để các thẻ compact dùng chung một cách hiển thị.
 - Thay badge chữ ở bốn màn trên bằng sprite sao gốc; chưa tuyên bố hoàn tất trước khi kiểm tra JS syntax/CI và đối chiếu runtime.
+
+
+## 2026-12-17 — A12 Thức Tỉnh phần còn sót · Agent: ChatGPT
+
+- Đối chiếu Lua gốc:
+  - `UIMyHeroUp.initDatas` thêm ô `_type=2`; `showItemSourceFrom` gọi `UIGetAway` với `addData.configid`. Popup gốc lại đọc `TAB_Item.u_SourceID`, vì vậy cần xác minh ánh xạ hero/item và bảng nguồn trước khi port; chưa được dùng thẳng ID bản thể nếu không có bằng chứng.
+  - `UIResearch.addBackID` từ chối `lock == 1` bằng thông báo gốc 1724; `fastput` cũng chỉ tự chọn `lock == 0`.
+  - `UIHeroUploadSelect` không kiểm tra `lock`; `UIResonanceSelect` chỉ khóa tướng đã nằm trong ô Cộng Hưởng. Không thêm chặn trái với Lua.
+- Sửa BE `dismantleHero`, `previewBatchDismantle`, `batchDismantle` để từ chối hero locked; thêm test bao phủ cả ba đường.
+- Thêm `locked` vào `OwnedInstanceDto`; FE Nghiên Cứu hiển thị nhãn Đã khóa, không cho chọn và loại khỏi Chọn nhanh.
+- PR #4: https://github.com/ThanhThanhV/arena/pull/4. CI workflow run 50022439557 đang chạy tại thời điểm cập nhật; chưa merge, chưa đánh dấu A12 hoàn thành.
