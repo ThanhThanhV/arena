@@ -63,7 +63,7 @@ class OriginalHeroAssetMappingTest {
 
             if (hero.path("modelAvailable").asBoolean()) {
                 defaultSpineCount++;
-                assertSpineFiles(model, heroId);
+                assertSpineFiles(apkAssetRoot, model, heroId);
             }
 
             if (hero.path("headAvailable").asBoolean()) {
@@ -89,7 +89,7 @@ class OriginalHeroAssetMappingTest {
                     String variantId = variant.path("id").asText();
                     assertFalse(variantId.isBlank(),
                             "Available model variant has no ID for hero " + heroId);
-                    assertSpineFiles("sanim_" + variantId, heroId);
+                    assertSpineFiles(apkAssetRoot, "sanim_" + variantId, heroId);
                 }
             }
         }
