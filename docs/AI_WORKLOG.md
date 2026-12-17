@@ -26,6 +26,16 @@ Branch: `v2-classic`
 - **Giới hạn:** CI chạy Maven, không chạy JavaScript syntax/browser. Đã rà luồng FE–BE từ source; chưa test trình duyệt thực tế. Cung Hades API dùng chung battle service nên được bảo vệ bởi guard 400; repository hiện chưa có màn Hades trong `classic/screens` để nối luồng mở `UILine`.
 - **Trạng thái:** A2 hoàn thành phần code và CI; không tuyên bố runtime đã test.
 
+## 2026-12-17 — A4 Rà soát marker đầu tướng UIMap
+
+Branch: `v2-classic`
+
+- **Root cause:** `map.js` lấy đội trưởng từ `state.data.heroes[].deployedInFormation`, tức roster prototype cũ. Sau chuyển đội hình sang canonical original heroes, state này không đánh dấu tướng APK; URL ảnh trở thành rỗng nên nền marker chỉ còn màu đen.
+- **Contract đúng:** `GameApi.getOriginalHeroCollection()` trả `heroes[].instances[]` có `instanceId` và `selectedModelId`; `GameApi.getOriginalHeroFormation()` trả `slots[].originalHeroInstanceId`. `heroHeadUrl()` từ `heroes.js` tạo URL `HeroHead/herohead_<modelId>.png`.
+- **Assets:** `herohead_0.png` là ảnh fallback có sẵn; `herohead_125161.png` là ảnh Angewomon có sẵn.
+- **Hướng sửa:** bỏ phụ thuộc `state.data.heroes`; tải collection trước formation, resolve canonical slot đầu tiên sang instance + modelId, dùng ảnh head; lỗi API/đội hình rỗng thì fallback ảnh mặc định thay vì URL rỗng.
+- **Trạng thái:** patch đang triển khai, chưa commit/CI.
+
 ## 2026-12-17 — A3 Rà soát chênh lệch lực chiến UIHook / VS
 
 Branch: `v2-classic`

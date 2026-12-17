@@ -2,7 +2,7 @@
 // danh sách ải của chương (ô Panel_now gốc), chi tiết ải (UIMapDes) → khiêu chiến.
 
 import { openHvbvScreen } from '../engine/csb-ui.js';
-import { showToast, state } from '../core/state.js';
+import { showToast } from '../core/state.js';
 import { GameApi } from '../core/api.js';
 import { loadChapter, originalItemCell } from './hook.js';
 import { heroHeadUrl } from './heroes.js';
@@ -64,12 +64,39 @@ export async function openMap(opts = {}) {
         box.onclick = (ev) => { ev.stopPropagation(); if (ch.unlocked) { current = ch.no; draw(); } };
     }
 
-    // đầu tướng đội trưởng đánh dấu chương hiện tại
+    // Marker dùng tướng canonical trong đội hình APK, không đọc roster prototype state.data.heroes.
+    // GET collection trước để tutorial reward 12516 được cấp; GET formation sau để lấy slot đội trưởng.
+    let markerHeadUrl = heroHeadUrl({ modelId: 0 });
+    try {
+        const collection = await GameApi.getOriginalHeroCollection();
+        const formation = await GameApi.getOriginalHeroFormation();
+        const captainSlot = (formation?.slots || [])
+            .filter(slot => slot.originalHeroInstanceId != null)
+            .sort((a, b) => a.slotIndex - b.slotIndex)[0];
+        if (captainSlot) {
+            const instanceId = Number(captainSlot.originalHeroInstanceId);
+            const owner = (collection.heroes || []).find(entry => entry.owned
+                && entry.source?.playable === true
+                && (entry.instances || []).some(instance =>
+                    Number(instance.instanceId ?? instance.id) === instanceId));
+            const instance = owner?.instances?.find(item =>
+                Number(item.instanceId ?? item.id) === instanceId);
+            if (owner && instance) {
+                markerHeadUrl = heroHeadUrl({
+                    ...owner.source,
+                    modelId: instance.selectedModelId || owner.source.modelId,
+                });
+            }
+        }
+    } catch {
+        // Giữ ảnh đầu mặc định; lỗi tải roster không được làm hỏng bản đồ chương.
+    }
+
+    // Đầu tướng đội trưởng đánh dấu chương hiện tại; herohead_0 là fallback có sẵn trong APK.
     const marker = document.createElement('div');
     marker.className = 'hvu';
-    const lead = (state.data?.heroes || []).find(h => h.deployedInFormation);
     marker.style.cssText = `width:84px;height:84px;border-radius:50%;border:3px solid #ffe873;box-shadow:0 0 12px #ffcf3a;`
-        + `background:#222 url('${lead ? heroHeadUrl(lead) : ''}') center/cover;transition:left .4s,bottom .4s;animation:mpBob 1.2s ease-in-out infinite alternate`;
+        + `background:#222 url('${markerHeadUrl}') center/cover;transition:left .4s,bottom .4s;animation:mpBob 1.2s ease-in-out infinite alternate`;
     const st = document.createElement('style');
     st.textContent = '@keyframes mpBob{from{translate:0 0}to{translate:0 -10px}}';
     marker.appendChild(st);

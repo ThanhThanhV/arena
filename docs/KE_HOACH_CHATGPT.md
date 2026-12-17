@@ -69,7 +69,7 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
 | A1 | Phó bản ngày: bấm Khiêu chiến không hiện trận, nút bị xám — 🟡 ĐẠT RÀ SOÁT LOGIC FE–BE; runtime chưa kiểm tra | FE | P0 | S | — | [ ] |
 | A2 | Đội hình canonical trống không fallback prototype; tướng 12516 tự lên đội hình — 🟢 CODE REVIEW + CI PASS (runtime chưa kiểm tra) | BE+FE | P0 | M | — | [x] |
 | A3 | Thống nhất lực chiến UIHook / VS theo `MonsterFightValue` từ APK — 🟢 CODE REVIEW + CI PASS (browser chưa kiểm tra) | BE+FE | P1 | S | — | [x] |
-| A4 | Marker đầu tướng trên bản đồ (`UIMap`) bị đen | FE | P2 | S | — | [ ] |
+| A4 | Marker đầu tướng UIMap dùng ảnh đầu tướng gốc; fallback `herohead_0` | FE | P2 | S | — | [ ] |
 | A5 | 6 lỗi UI còn mở trong `BUG_AUDIT_CLASSIC.md` (UI-1…UI-6) | FE | P1/P2 | M | — | [ ] |
 | A6 | API thiếu tham số trả 500 thay vì 400 | BE | P2 | S | — | [ ] |
 | A7 | Kiểm tra lại Thức Tỉnh sau khi sửa nguyên liệu + phôi đang ra trận *(Claude đã làm phần logic 2026-12-17, còn kiểm tra trên trình duyệt)* | BE+FE | P1 | S | — | [ ] |
@@ -188,6 +188,12 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
 - **Gốc:** `src/app/map/*.lua` (ảnh đầu dùng `herohead_<Icon>` của tướng đội trưởng hoặc tướng mặc định).
 - **Nghiệm thu:** Marker hiện đúng ảnh đầu tướng, không lỗi 404.
 
+### A4 — Marker đầu tướng trên bản đồ bị đen (P2) — 🟡 ĐANG LÀM
+- **Root cause:** `map.js` tìm đội trưởng trong `state.data.heroes` (roster prototype); sau khi đội hình chuyển sang canonical APK, trường `deployedInFormation` không phản ánh tướng gốc nên `lead` là `undefined`. CSS đặt `background:url('')`, tạo marker đen.
+- **Đối chiếu:** `heroes.js` đã có `heroHeadUrl()` dùng `/classic-game/res/icon/HeroHead/herohead_<modelId>.png`; asset mặc định `herohead_0.png` và asset Angewomon `herohead_125161.png` có trong repo. `line.js` xác nhận contract collection có `heroes[].instances[].instanceId/selectedModelId`, formation có `slots[].originalHeroInstanceId`.
+- **Sửa đang triển khai:** map tải collection trước formation; tìm instance ở slot canonical đầu tiên, dùng selectedModelId/modelId để lấy herohead; fallback `herohead_0.png` nếu chưa có tướng hoặc request lỗi.
+- **Trạng thái:** source audit xong; patch FE đã chuẩn bị, chờ CI/review.
+ 
 ### A5 — 6 lỗi UI còn mở trong `docs/BUG_AUDIT_CLASSIC.md` (P1/P2)
 Tất cả nằm trong `screens/misc.js` (riêng UI-6 ở `main.js`). Chi tiết từng lỗi xem file audit.
 - **UI-1:** Phúc Lợi → tab Quà VIP trống. Làm cùng C4, hoặc tối thiểu hiển thị danh sách quà VIP 0..N.
