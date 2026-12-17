@@ -43,7 +43,7 @@
 - Working tree đang có **nhiều thay đổi chưa commit của agent khác** (Claude, Gemini).
   - Không `git checkout`/`reset`/`stash`.
   - Không ghi đè file người khác vừa sửa: sửa tại chỗ, tối thiểu.
-- **Git (ChatGPT web có kết nối GitHub):** mỗi task 1 branch `gpt/<mã-task>-<tên-ngắn>` từ `v2-classic` mới nhất, commit `[gpt] <mã-task>: ...`, mở PR vào `v2-classic`. Không push thẳng `v2-classic`, không bao giờ đụng `master`, không force-push. Chi tiết: `docs/chatgpt-skills/07-skill-kiem-tra-ban-giao.md`.
+- **Git (ChatGPT web có kết nối GitHub):** theo chỉ đạo mới của chủ dự án, làm việc trực tiếp trên `v2-classic`; không tạo thêm nhánh task/PR riêng. Commit `[gpt] <mã-task>: ...`; không force-push, không sửa `master`. Các nhánh/PR cũ phải được rà soát và tích hợp có chọn lọc, không merge mù khi có conflict hoặc khác biệt lớn. Chi tiết: `docs/chatgpt-skills/07-skill-kiem-tra-ban-giao.md`.
 - **APK gốc trong repo:** `src/main/java/com/academy/arena/game/assets/src/` (client `app/`, bảng `data/`, giao thức `*_pb.lua`, báo cáo trận `report_*`). Chỉ đọc, không sửa.
 - **Không commit tài sản APK gốc** (ảnh, csb, spine, `src/main/java/com/academy/arena/game/`) — đây là tài sản bản quyền, chỉ dùng local.
 - Khi đổi file JS có tham số `?v=` trong `templates/index.html` hoặc import thì tăng version.
@@ -76,9 +76,9 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
 | A8 | 2 test phụ thuộc thư mục APK → bỏ qua khi thiếu — 🟢 CODE + MAVEN TEST + JS SYNTAX + CI PASS; PR #1 đã squash-merge vào v2-classic | Test | P1 | S | — | [x] |
 | A9 | Quét chữ Trung trên toàn bộ Classic FE — 🟢 ĐÃ QUÉT 39 JS/HTML + index.html; không còn chuỗi Trung hiển thị, các match còn lại chỉ là regex dọn text gốc/comment | FE | P2 | S | — | [x] |
 | A10 | Quét UI nốt các màn chưa kiểm (ghi lỗi mới vào BUG_AUDIT) | QA | P1 | M | A1–A9 | [ ] |
-| A11 | Hiển thị sao/ô tướng theo gốc ở các màn còn lại (Bày trận, Triệu hồi `UIObtain`, Cộng Hưởng, Điện Anh Linh…) — 🟡 ĐANG LÀM: chuẩn hóa star badge theo sprite APK trên Bày trận, Triệu hồi phe, Cộng Hưởng, Điện Anh Linh | FE | P2 | S | — | [ ] |
-| A12 | Thức Tỉnh — phần còn sót: ô "+" nguồn nhận tướng (`UIGetAway`), khóa tướng ở các luồng tiêu hao khác — 🟡 ĐANG LÀM: khóa FE/BE + test đã có; mapping nguồn 97 tướng đã trích xuất, popup + route 6/7/148 đã nối; CI run 50051210501 PASS; 165 còn chờ màn Viễn Chinh Classic | BE+FE | P2 | S | — | [ ] |
-| A13 | `Button_soul` đang bị dùng làm "Giải tán" — gốc là **Đúc Hồn**; chuyển Giải tán/Điều trả về đúng chỗ gốc | FE | P1 | S | — | [ ] |
+| A11 | Hiển thị sao/ô tướng theo gốc ở các màn còn lại (Bày trận, Triệu hồi `UIObtain`, Cộng Hưởng, Điện Anh Linh…) — 🟢 FE SOURCE REVIEW PASS: Bày trận/Cộng Hưởng/Điện Anh Linh/Triệu hồi phe dùng `originalStarBadge`; `UIObtain` dùng đúng `Panel_star_1..5` từ CSB gốc; Đấu Trường/Tháp không có dữ liệu sao tướng để render | FE | P2 | S | — | [x] |
+| A12 | Thức Tỉnh — phần còn sót: ô "+" nguồn nhận tướng (`UIGetAway`), khóa tướng ở các luồng tiêu hao khác — 🟡 ĐÃ TÍCH HỢP CHỌN LỌC VÀO v2-classic: catalog 97 tướng, popup + route 6/7/148, guard khóa + contract/test đã có; source 165/UIExpedList còn thiếu; chờ CI nhánh đích | BE+FE | P2 | S | — | [ ] |
+| A13 | `Button_soul` đang bị dùng làm "Giải tán" — gốc là **Đúc Hồn**; chuyển Giải tán/Điều trả về đúng chỗ gốc — 🟡 ĐANG LÀM: PR #5 đã squash-merge vào v2-classic (merge a05b03c), CI run 750 PASS; BE Phụ Linh persistence/API/combat và FE popup/layout vẫn chưa triển khai | FE | P1 | S | — | [ ] |
 | **Đợt B — FE còn thiếu cho BE đã có / màn còn HTML tự dựng** |||||||
 | B1 | Cung Hades (Purgatory) — dựng FE từ `UITowerPurgatory` | FE | P1 | M | — | [ ] |
 | B2 | Đồ Giám (Codex) đang là HTML tự dựng → CSB gốc `UIHandbook` | FE | P2 | M | — | [ ] |
@@ -412,32 +412,37 @@ Làm xong:
 
 ## Phần 4 — Bổ sung sau rà soát 2026-12-17 (Claude)
 
-### A11 — Hiển thị sao / ô tướng theo gốc ở các màn còn lại (P2) — 🟡 ĐANG LÀM
+### A11 — Hiển thị sao / ô tướng theo gốc ở các màn còn lại (P2) — 🟢 HOÀN THÀNH SOURCE REVIEW
 - Gốc dùng chung `g_setStar` (utils/help.lua) và ô tướng `ItemHero`:
   - 1–5★ = sao vàng.
   - 6–9★ = sao tím (`star_2.png`).
   - 10★ = sao đỏ không số; 11–12★ = sao đỏ + số 1/2; 13–17★ = sao đỏ + "3".
   - 18–22★ = `common_395`; 23★+ = `common_398`.
 - Đã có sẵn trong `engine/csb-ui.js`: `setOriginalStars(normalEl, highEl, n)` và `heroItemCell(await loadLayout('ItemHero'), {...})`. Đã áp cho màn tướng, tab Thức Tỉnh, popup chọn phôi, popup chúc mừng.
-- **Còn phải áp:** `line.js` (đang ghi `${h.stars}★`), `summon.js` (`UIObtain`), `resonance.js`, `hero-upload.js`, thẻ tướng ở Đấu Trường/Tháp nếu có.
+- **Đã đối chiếu trên `v2-classic`:** `line.js`, `resonance.js`, `hero-upload.js`, `faction-summon.js` đều dùng `originalStarBadge` từ `csb-ui.js`; `summon.js` giữ các `Panel_star_1..5` của CSB và bật đúng panel theo `pull.stars` (khớp `UIObtain.lua` gốc, chỉ hiển thị sao 1–5). Đấu Trường chỉ có `heroAssetKeys`/`heroNames`, Tháp hiển thị quái `TAB_Monster`, không có trường sao tướng để gắn badge; không tự suy diễn thêm.
 
-### A12 — Thức Tỉnh còn sót (P2) — 🟡 ĐANG LÀM
-- Ô "+" cuối danh sách `UIMyHeroUp` (`_type = 2`) đã được thêm vào picker Thức Tỉnh và mở popup nguồn nhận theo mapping trích xuất từ `TAB_Item.u_SourceID` / `TAB_Source`; không suy diễn source ID từ ID bản thể.
-- Đã thêm `original-hero-getaway.json`: mapping 97 hero catalog entries; 96 có item row và source mapping, ID 52512 không có `TAB_Item` row (cần giữ trạng thái không có nguồn, không tự bịa). Các source thực tế tìm được: 6 (Triệu Hồi), 7 (Triệu Hồi Hệ), 148 (Tiệm hệ), 165 (Viễn Chinh Bụi Sao).
-- Popup đã nối source 6 → Triệu Hồi, 7 → tab Triệu Hồi Hệ, 148 → tab Tiệm hệ. Source 165 được hiển thị nhưng chưa thể điều hướng vì màn `UIExpedList` chưa có màn Classic tương ứng; popup báo rõ thay vì mở nhầm màn.
-- Đối chiếu khóa với Lua gốc:
-  - Thức Tỉnh: tướng khóa không được làm phôi (BE đã chặn).
-  - Nghiên Cứu / Điều Trả: tướng khóa vẫn hiện trong danh sách nhưng không chọn được; Chọn nhanh cũng loại tướng khóa.
-  - Điện Anh Linh (`UIHeroUploadSelect`): không kiểm tra `lock`; chỉ chặn tướng đang nằm trong đội hình / prophet theo `UISureAgainUnloads`. Không tự thêm hạn chế khóa.
-  - Cộng Hưởng (`UIResonanceSelect`): chỉ khóa tướng đã ở ô Cộng Hưởng; không kiểm tra `hero.lock`. Không tự thêm hạn chế khóa.
-- Đã sửa BE Điều Trả đơn, preview hàng loạt và Điều Trả hàng loạt để từ chối tướng khóa (TAB_Describe 1724); DTO sở hữu tướng trả thêm `locked`; FE giữ tướng khóa trong danh sách nhưng chặn chọn và Chọn nhanh.
-- Regression test mới: khóa tướng rồi gọi Điều Trả đơn / preview batch / batch dismantle đều phải bị từ chối.
-- CI run 50051210501 trên commit 3987fa50 PASS (Maven tests + Classic JS syntax). Một run trung gian lỗi test không liên quan A12 `OriginalShopExtrasServiceTest`; run HEAD mới nhất đã PASS. PR #4: https://github.com/ThanhThanhV/arena/pull/4. Chưa merge; chỉ chuyển [x] sau CI PASS và xử lý nguồn 165.
+### A12 — Thức Tỉnh còn sót (P2) — 🟡 ĐÃ TÍCH HỢP CHỌN LỌC · còn thiếu source 165
 
-### A13 — `Button_soul` dùng sai chức năng (P1)
-- `heroes.js` đang gán `Button_soul` = "Giải tán" (điều trả tướng).
-- Trong gốc, `Button_soul` = **Đúc Hồn** (铸魂): hiện khi tướng ≥10★ và có đủ 4 kỹ năng cố định — xem `UIMyHero.showEquip`.
-- Điều trả/giải tán trong gốc nằm ở túi tướng (`UIMyHeroBag`, `Panel_sacristy`). Chuyển về đúng chỗ, Đúc Hồn làm ở E7.
+- Đã đưa trực tiếp vào `v2-classic` các thay đổi an toàn từ PR #4, không merge mù do PR conflict với A13:
+  - Catalog `original-hero-getaway.json` chứa mapping nguồn lấy từ `TAB_Item.u_SourceID` / `TAB_Source` cho 97 hero catalog entries.
+  - Ô `+` cuối picker Thức Tỉnh gọi popup nguồn nhận; source 6 → Triệu Hồi, 7 → Triệu Hồi Hệ, 148 → Tiệm hệ.
+  - `openFactionSummon(initialTab)` nhận tab đích; source 165 hiện báo chưa tích hợp màn Viễn Chinh, không điều hướng sai.
+  - Đã giữ contract `CollectionDto` thực tế `heroes[].instances[]`, cờ `locked`, guard BE Điều Trả đơn/preview batch/batch và bộ lọc FE; các regression test tương ứng đã có trên nhánh đích.
+- Source 165 (Viễn Chinh Bụi Sao) vẫn chưa hoàn tất vì Classic chưa có `UIExpedList`; không đánh dấu A12 hoàn thành.
+- CI gốc của PR #4: run `50051210501` PASS. Sau khi tích hợp chọn lọc lên HEAD mới của `v2-classic`, phải chạy CI lại trước khi xác nhận.
+- PR #4 vẫn là PR conflict ở GitHub; phần thay đổi cần thiết đã được cherry-pick/tích hợp trực tiếp vào `v2-classic`. Không force merge, không cập nhật `master`.
+### A13 — `Button_soul` dùng sai chức năng (P1) — 🟡 ĐANG LÀM · guard/DTO/regression đã merge vào v2-classic; BE/FE Phụ Linh chưa triển khai
+- Trong gốc, `UIMyHero.showEquip` chỉ hiện `Button_soul` ở tab Trang Bị khi tướng đạt ≥10★ và có đủ 4 kỹ năng cố định; `showBaseinfo` ẩn nút. Bấm nút mở `UIEquipSoul` và truyền `heroData`.
+- `UIEquipSoul.lua` và `UIEquipSoul.csb` đều có trong repo. CSB gốc 720×1280, 107 node; layout có đủ 4 ô Phụ Linh, kỹ năng hiện tại/kế tiếp, chi phí, tăng cấp, tái đúc và chọn phôi. Không cần vẽ lại layout.
+- `csb-ui.js` đã có `openHvbvScreen/loadLayout`; tuy nhiên `/assets/hvbv-pack/ui/layouts/UIEquipSoul.json` và texture pack được exporter sinh ở thư mục local bị gitignore, chưa có trong runtime pack. Cần đưa `UIEquipSoul.csb` vào quy trình export pack và kiểm tra tất cả texture.
+- Lua gốc xác nhận luồng:
+  - Mở ô: chọn tướng cùng hệ, 5★ theo `TAB_ForgeOpen.u_Cost` hoặc Búp Bê ItemType 1023; gửi `MSG_HERO_OPEN_SOUL_REQ` với hero ID + vị trí + phôi.
+  - Tăng cấp: `TAB_ForgeLevel` có 4 vị trí × cấp 0..5; chi phí lấy từ hàng cấp hiện tại, điều kiện phẩm chất/sao lấy từ hàng kế tiếp; gửi `MSG_HERO_UPLEVEL_SOUL_REQ`.
+  - Tái đúc: dùng `u_Recast` của hàng cấp hiện tại, xác nhận rồi gửi `MSG_HERO_RESET_SOUL_REQ`.
+  - Thành công phải nạp lại dữ liệu tướng, cập nhật kỹ năng và vật phẩm; tướng cộng hưởng (`sunData`) bị chặn thao tác Phụ Linh theo Lua.
+- Khoảng trống BE: `OriginalHeroInstance` chưa lưu `soul_hole/fixed_skill`; `OriginalHeroLoadoutService` chỉ lưu 4 món trang bị, không có API mở ô/tăng cấp/tái đúc; `OriginalHeroCombatProfileService` hiện lấy level kỹ năng từ `TAB_ElevateStar.unlock`, chưa cộng cấp Phụ Linh. Không được chỉ làm UI giả hoặc tự ý tái dùng trường khác.
+- Điều trả phải tiếp tục nằm ở đúng luồng Research/túi tướng; giữ guard tướng khóa đã khôi phục trong PR #5.
+- **Nghiệm thu:** source FE/BE khớp bảng gốc; test mở ô/tăng cấp/tái đúc, tiêu hao/phần thưởng, combat profile phản ánh cấp kỹ năng; export layout/texture và kiểm tra runtime.
 
 ### C10 — Thiên Phú / Ấn Ký / Bảo Khí (P1)
 - Ba tab này đang dùng vật phẩm của hệ prototype (`TalentItemInstance`, `SigilInstance`, `RelicInstance`) gắn thêm cột tướng gốc.
