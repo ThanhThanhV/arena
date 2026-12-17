@@ -14,7 +14,6 @@ import { sigilQuality } from './sigil.js';
 import { talentQuality, talentSkillIconUrl } from './talent.js';
 import {
     openNativeFodderPicker,
-    openNativeHeroAcquisitionSources,
     openNativeStarUpResult,
     openNativeTalentCodex,
     openNativeTalentSkillUp,

@@ -394,7 +394,7 @@ export async function openNativeHeroAcquisitionSources(originalHeroId) {
     close.textContent = 'Đóng';
     const title = document.createElement('h2');
     title.className = 'hvu-source-title';
-    title.textContent = 'Nguồn nhận Anh Hùng';
+    title.textContent = `Nguồn nhận ${hero.name || hero.originalName || 'Anh Hùng'}`;
     const desc = document.createElement('div');
     desc.textContent = 'Các nguồn được trích xuất từ TAB_Item.u_SourceID và TAB_Source của bản gốc.';
     const list = document.createElement('div');
