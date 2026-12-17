@@ -1,3 +1,12 @@
+## 2026-12-17 — A1 Phó bản ngày: đã xử lý code, chờ kiểm thử runtime
+
+Branch: `v2-classic`
+
+- **Đã xử lý:** `static/classic/screens/adventure.js` — sửa khóa luồng đánh lại (replay), tránh trạng thái `busy` cũ chặn lượt đánh mới hoặc `finally` của lượt cũ ghi đè trạng thái lượt mới; bổ sung kiểm tra cấu trúc dữ liệu trận trước khi mở battle.
+- **CI:** GitHub Actions #691 PASS; bước `Run Maven tests` thành công.
+- **Chưa kiểm thử runtime:** chưa xác nhận trực tiếp trên trình duyệt rằng nút Khiêu chiến mở trận đúng, nút hết bị xám sai trạng thái và luồng đánh lại hoạt động.
+- **Trạng thái:** ĐÃ XỬ LÝ CODE / CHƯA TEST THỰC TẾ — A1 vẫn mở, không đánh dấu hoàn thành và chưa chuyển sang A2. Tiếp tục truy nguyên lỗi mở trận ban đầu và kiểm thử sau khi có môi trường runtime.
+
 # AI Work Log — Academy Arena
 
 ## 2026-12-16 — GĐ 6.0: Rà soát BE so với game gốc + Nền tảng vật phẩm gốc + Chinh chiến gốc (`chapter_pb`)
