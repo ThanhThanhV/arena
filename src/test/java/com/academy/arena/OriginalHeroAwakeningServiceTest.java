@@ -236,4 +236,19 @@ class OriginalHeroAwakeningServiceTest {
                 .noneMatch(x -> resonating.getId().equals(x.getOriginalHeroInstanceId()));
     }
 
+    @Test
+    void lockedHeroCannotBeDismantledIndividuallyOrInBatch() {
+        OriginalHeroInstance locked = spawn(43501L, 5, 1);
+        locked.setLocked(true);
+        heroRepo.saveAndFlush(locked);
+        spawn(43503L, 5, 1);
+
+        assertThatThrownBy(() -> awakeningService.dismantleHero(locked.getId()))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("khóa");
+        assertThatThrownBy(() -> awakeningService.previewBatchDismantle(List.of(locked.getId())))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("khóa");
+        assertThatThrownBy(() -> awakeningService.batchDismantle(List.of(locked.getId())))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("khóa");
+        assertThat(heroRepo.findById(locked.getId())).isPresent();
+    }
 }

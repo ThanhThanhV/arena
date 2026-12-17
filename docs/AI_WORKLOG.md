@@ -1,3 +1,13 @@
+## 2026-12-17 — A12 Thức Tỉnh còn sót: contract Nghiên Cứu + bảo vệ tướng khóa · Agent: ChatGPT
+
+- Phát hiện contract lệch tại `research.js`: FE đọc `col.ownedInstances` và `heroes[].id`, trong khi `OriginalHeroCollectionService.CollectionDto` trả `heroes[] { originalHeroId, source, instances[] }`. Đã sửa FE flatten đúng `heroes[].instances`, lấy metadata từ `source`.
+- Bổ sung `locked` vào `OwnedInstanceDto` để FE nhận trạng thái khóa từ bản thể sở hữu.
+- Đối chiếu APK `UIResearch.lua`: `fastput` chỉ thêm tướng `lock == 0`; `addBackID` từ chối `lock == 1` và hiện tip 1724. FE Nghiên Cứu đã lọc tướng khóa khỏi Điều Trả thủ công, Chọn nhanh và Điều Trả nhanh.
+- BE `OriginalHeroAwakeningService`: thêm kiểm tra khóa cho Điều Trả đơn, preview Điều Trả hàng loạt và Điều Trả hàng loạt; thêm test hồi quy cho cả ba luồng.
+- **Chưa làm ô nguồn nhận `UIGetAway`:** client gốc dùng `TAB_Item.u_SourceID` + `TAB_Source`; repo có Lua gốc nhưng FE catalog `original-items.json` hiện chưa xuất `u_SourceID`, chưa có JSON `TAB_Source`. Không dựng danh sách nguồn giả.
+- **Chưa chạy Maven/JS locally** theo giới hạn môi trường; chờ CI sau commit để xác minh.
+- **Cộng Hưởng:** client `UIResonance.lua` không kiểm tra cờ `hero.lock` ở luồng gán ô; không thêm chặn trái luật gốc.
+
 ## 2026-12-17 — A11 Hiển thị sao/ô tướng theo gốc · Agent: ChatGPT
 
 - Đối chiếu helper `setOriginalStars` / `originalStarBadge` trong `engine/csb-ui.js` với quy tắc `g_setStar` ghi trong skill và client APK.

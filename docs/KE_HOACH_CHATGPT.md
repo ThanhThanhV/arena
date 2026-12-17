@@ -77,7 +77,7 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
 | A9 | Quét chữ Trung trên toàn bộ Classic FE — 🟢 ĐÃ QUÉT 39 JS/HTML + index.html; không còn chuỗi Trung hiển thị, các match còn lại chỉ là regex dọn text gốc/comment | FE | P2 | S | — | [x] |
 | A10 | Quét UI nốt các màn chưa kiểm (ghi lỗi mới vào BUG_AUDIT) | QA | P1 | M | A1–A9 | [ ] |
 | A11 | Hiển thị sao/ô tướng theo gốc ở các màn còn lại (Bày trận, Triệu hồi `UIObtain`, Cộng Hưởng, Điện Anh Linh…) — 🟢 FE SOURCE REVIEW PASS: Bày trận/Cộng Hưởng/Điện Anh Linh/Triệu hồi phe dùng `originalStarBadge`; `UIObtain` dùng đúng `Panel_star_1..5` từ CSB gốc; Đấu Trường/Tháp không có dữ liệu sao tướng để render | FE | P2 | S | — | [x] |
-| A12 | Thức Tỉnh — phần còn sót: ô "+" nguồn nhận tướng (`UIGetAway`), khóa tướng ở các luồng tiêu hao khác | BE+FE | P2 | S | — | [ ] |
+| A12 | Thức Tỉnh — phần còn sót: ô "+" nguồn nhận tướng (`UIGetAway`), khóa tướng ở các luồng tiêu hao khác — 🟡 ĐANG LÀM: sửa contract CollectionDto/FE Nghiên Cứu, chặn Điều Trả tướng khóa ở BE + lọc FE; ô nguồn nhận còn chờ export `TAB_Item.u_SourceID` + `TAB_Source` | BE+FE | P2 | S | — | [ ] |
 | A13 | `Button_soul` đang bị dùng làm "Giải tán" — gốc là **Đúc Hồn**; chuyển Giải tán/Điều trả về đúng chỗ gốc | FE | P1 | S | — | [ ] |
 | **Đợt B — FE còn thiếu cho BE đã có / màn còn HTML tự dựng** |||||||
 | B1 | Cung Hades (Purgatory) — dựng FE từ `UITowerPurgatory` | FE | P1 | M | — | [ ] |
@@ -421,9 +421,9 @@ Làm xong:
 - Đã có sẵn trong `engine/csb-ui.js`: `setOriginalStars(normalEl, highEl, n)` và `heroItemCell(await loadLayout('ItemHero'), {...})`. Đã áp cho màn tướng, tab Thức Tỉnh, popup chọn phôi, popup chúc mừng.
 - **Đã đối chiếu trên `v2-classic`:** `line.js`, `resonance.js`, `hero-upload.js`, `faction-summon.js` đều dùng `originalStarBadge` từ `csb-ui.js`; `summon.js` giữ các `Panel_star_1..5` của CSB và bật đúng panel theo `pull.stars` (khớp `UIObtain.lua` gốc, chỉ hiển thị sao 1–5). Đấu Trường chỉ có `heroAssetKeys`/`heroNames`, Tháp hiển thị quái `TAB_Monster`, không có trường sao tướng để gắn badge; không tự suy diễn thêm.
 
-### A12 — Thức Tỉnh còn sót (P2)
-- Ô "+" cuối danh sách `UIMyHeroUp` (`_type = 2`) mở `UIGetAway` (nguồn nhận tướng) — chưa có.
-- Khóa tướng (`hero_locked`) mới chặn ở Thức Tỉnh. Kiểm tra bản gốc xem các luồng khác (Giải tán / Điều trả, Điện Anh Linh, Nghiên Cứu, Cộng Hưởng) có chặn tướng khóa không; chặn giống gốc.
+### A12 — Thức Tỉnh còn sót (P2) — 🟡 ĐANG LÀM
+- Ô "+" cuối danh sách `UIMyHeroUp` (`_type = 2`) mở `UIGetAway` (nguồn nhận tướng) — chưa có. `UIGetAway` đọc `TAB_Item.u_SourceID` và `TAB_Source`; hai bảng này chưa được xuất thành JSON FE đầy đủ, cần bổ sung dữ liệu nguồn trước khi dựng UI, không thay bằng nguồn suy đoán.
+- Đã xác nhận client `UIResearch.lua`: tự chọn Điều Trả lọc `lock == 0` (fastput), chọn thủ công từ chối `lock == 1` với tip 1724. BE cần enforce cả preview, Điều Trả đơn và hàng loạt; FE Nghiên Cứu phải lọc theo cờ khóa. Cộng Hưởng không thấy client chặn `hero.lock` khi gán ô; không tự thêm luật.
 
 ### A13 — `Button_soul` dùng sai chức năng (P1)
 - `heroes.js` đang gán `Button_soul` = "Giải tán" (điều trả tướng).
