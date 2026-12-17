@@ -97,7 +97,6 @@ let originalCatalogPromise = null;
 let originalCodex = null;
 let originalDetail = null;
 let originalFormation = null;
-let formationScreen = null;
 
 async function loadOriginalHeroCatalog(force = false) {
     if (force) {
@@ -202,6 +201,20 @@ export async function openHeroBag() {
         const diamTxt = ui.el('Text_diamond_num');
         if (diamTxt) { diamTxt.style.left = '12px'; diamTxt.style.width = '220px'; diamTxt.style.justifyContent = 'center'; diamTxt.style.fontSize = '20px'; }
         ui.show('Button_form');
+        // Căn lại dải 7 hệ + Bày trận trong nền 690px: icon chọn hệ có halo 70px,
+        // nút Bày trận gốc rộng 136px sát mép phải nên dễ chạm/hiển thị tràn ở viewport hẹp.
+        const typeCenters = [90, 160, 230, 300, 370, 440, 510];
+        Object.keys(RACE_BTN).forEach((name, index) => {
+            const button = ui.el(name);
+            if (button) button.style.left = `${typeCenters[index] - 30}px`;
+        });
+        const formButton = ui.el('Button_form');
+        if (formButton) {
+            formButton.style.left = '560px';
+            formButton.style.width = '120px';
+            formButton.style.height = '64px';
+            formButton.style.bottom = '11.8px';
+        }
         // Bày trận phải dùng cùng một màn UILine từ cả tab Anh Hùng và Thư Viện.
         ui.click('Button_form', () => {
             openLine({
@@ -430,126 +443,9 @@ async function openOriginalFormationSelector(selectedPattern, playerLevel, onCho
     picker.click('Panel_touch', () => picker.close());
 }
 
-async function openOriginalFormation() {
-    if (formationScreen) formationScreen.close();
-    const owned = (originalHeroes || []).filter(hero => hero.playable === true && hero.owned)
-        .flatMap(hero => (hero.instances || []).map(instance => ({ hero, instanceId: instance.instanceId })));
-    if (!owned.length) {
-        showToast('Chưa có tướng gốc sở hữu. Hãy nhận phần thưởng hướng dẫn đầu tiên.', true);
-        return;
-    }
+// Chỉ dùng một implementation Bày trận (screens/line.js). Không giữ popup UILine
+// HTML tự dựng cũ để tránh hai tab/đường gọi mở ra hai trải nghiệm khác nhau.
 
-    const ui = await openHvbvScreen('UILine', { touchClose: false });
-    formationScreen = ui;
-    const formation = await GameApi.getOriginalHeroFormation();
-    let pattern = formation.pattern || 'APK_RING_WIND';
-    let activeFormation = ORIGINAL_APK_FORMATIONS.find(item => item.id === pattern) || ORIGINAL_APK_FORMATIONS[0];
-    pattern = activeFormation.id;
-    const slots = Array(5).fill(null);
-    (formation.slots || []).forEach(slot => {
-        if (slot.slotIndex >= 0 && slot.slotIndex < slots.length) slots[slot.slotIndex] = slot.originalHeroInstanceId || null;
-    });
-    let activeSlot = slots.findIndex(value => value == null);
-    if (activeSlot < 0) activeSlot = 0;
-    let activeCells = activeFormation.cells;
-
-    ['Button_skip', 'Button_buff', 'Button_battle', 'Button_one', 'Button_more',
-        'Panel_sort', 'Panel_change', 'Panel_enemy_support_duel'].forEach(name => ui.hide(name));
-    ui.show('Button_formation');
-    ui.click('Button_formation', () => openOriginalFormationSelector(pattern, formation.playerLevel || 1, selected => {
-        activeFormation = selected;
-        pattern = selected.id;
-        activeCells = selected.cells;
-        ui.text('Text_formation', selected.name);
-        setBg(ui.el('Image_formation'), uiTex(`ui_linearray_${selected.icon}.png`));
-        setBg(ui.el('Image_formation_1'), uiTex(`ui_linearray_${selected.icon}.png`));
-        setBg(ui.el('Button_formation'), uiTex(`ui_lineshow_${selected.background}.png`));
-        renderSlots();
-    }));
-    ui.text('Text_challenge', 'Lưu đội hình');
-    ui.show('Button_challenge');
-    ui.click('Button_back', () => { ui.close(); if (formationScreen === ui) formationScreen = null; });
-
-    const list = ui.el('ListView_hero');
-    if (!list) throw new Error('Bố cục UILine gốc thiếu ListView_hero');
-    list.innerHTML = '';
-    list.style.display = 'flex';
-    list.style.flexWrap = 'wrap';
-    list.style.alignContent = 'flex-start';
-    list.style.gap = '8px';
-
-    const renderSlots = () => {
-        for (let cell = 0; cell < 9; cell++) {
-            const panel = ui.el(`Panel_hero_${cell + 1}`);
-            if (!panel) continue;
-            const slotIndex = activeCells.indexOf(cell);
-            panel.style.opacity = slotIndex < 0 ? '.28' : '1';
-            panel.style.outline = slotIndex === activeSlot ? '3px solid #ffe873' : '';
-            panel.style.cursor = slotIndex < 0 ? 'default' : 'pointer';
-            let layer = panel.querySelector(':scope > .original-formation-hero');
-            if (!layer) {
-                layer = document.createElement('div');
-                layer.className = 'original-formation-hero';
-                layer.style.cssText = 'position:absolute;inset:4px;background-size:contain;background-position:center;background-repeat:no-repeat;pointer-events:none;display:flex;align-items:end;justify-content:center;';
-                panel.appendChild(layer);
-            }
-            const instanceId = slotIndex >= 0 ? slots[slotIndex] : null;
-            const entry = owned.find(item => item.instanceId === instanceId);
-            layer.style.backgroundImage = entry ? `url('${heroHeadUrl(entry.hero)}')` : 'none';
-            layer.textContent = entry ? '' : (slotIndex >= 0 ? '＋' : '');
-            layer.style.color = '#ffe873';
-            panel.onclick = () => { if (slotIndex >= 0) { activeSlot = slotIndex; renderSlots(); } };
-            panel.title = slotIndex < 0 ? 'Ô không thuộc trận pháp này' : entry ? entry.hero.name : `Chọn tướng cho vị trí ${slotIndex + 1}`;
-        }
-    };
-    const renderOwned = () => {
-        list.innerHTML = '';
-        owned.forEach(({ hero, instanceId }) => {
-            const card = document.createElement('button');
-            card.type = 'button';
-            card.className = 'hvu';
-            card.style.cssText = 'position:relative!important;left:auto!important;bottom:auto!important;width:108px;height:132px;flex:0 0 108px;border:1px solid #b78c42;border-radius:6px;background:linear-gradient(180deg,#40301d,#171018);color:#fff;cursor:pointer;padding:4px;font-family:inherit;';
-            const icon = document.createElement('div');
-            icon.style.cssText = `height:88px;background:url('${heroHeadUrl(hero)}') center/contain no-repeat;`;
-            const label = document.createElement('div');
-            label.textContent = hero.originalName || hero.name || `#${hero.id}`;
-            label.style.cssText = 'font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
-            card.append(icon, label);
-            card.title = `${label.textContent} • instance #${instanceId}`;
-            card.onclick = () => {
-                slots[activeSlot] = instanceId;
-                activeSlot = (activeSlot + 1) % 5;
-                renderSlots();
-            };
-            list.appendChild(card);
-        });
-    };
-    const save = async () => {
-        if (!slots.some(value => value != null)) {
-            showToast('Đội hình phải có ít nhất một tướng.', true);
-            return;
-        }
-        try {
-            const saved = await GameApi.updateOriginalHeroFormation({
-                pattern,
-                slots: slots.map((originalHeroInstanceId, slotIndex) => ({ slotIndex, originalHeroInstanceId }))
-            });
-            originalFormation = saved;
-            originalCatalogPromise = null;
-            originalHeroes = null;
-            await loadOriginalHeroCatalog();
-            renderBag();
-            showToast('Đã lưu đội hình tướng gốc.');
-            ui.close();
-            if (formationScreen === ui) formationScreen = null;
-        } catch (error) {
-            showToast(error.message || 'Không lưu được đội hình', true);
-        }
-    };
-    ui.click('Button_challenge', save);
-    renderSlots();
-    renderOwned();
-}
 
 function originalHeroCell(ui, h, isLibrary = false) {
     // Dùng đúng Panel_heroitem được dựng từ CSB UIMyHeroBag; không tự tạo card HTML/CSS.
