@@ -44,6 +44,7 @@ class OriginalShopExtrasServiceTest {
         player.setGold(10_000_000L);
         player.setGems(50_000L);
         player.setSoulCoins(50_000L);
+        player.setHeroExp(100_000L); // Shop fixture's first selected good costs 50,000 EXP Anh Hùng.
         playerRepo.save(player);
 
         // 1. Cửa hàng Tiệm Tinh Linh (shopId=1): lấy hàng, mua 1 món, rồi làm mới
