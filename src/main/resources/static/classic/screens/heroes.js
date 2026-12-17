@@ -11,7 +11,6 @@ import { findHero, fmtCompact, refreshState, showToast, state, withActionLock } 
 import { openHvbvLearnTalent, openHvbvTalentSkillUp, talentSkillIconUrl, talentQuality } from './talent.js';
 import { openHvbvRuneList, sigilQuality } from './sigil.js';
 import { openHvbvRuneTips } from './bag.js';
-import { openOriginalCodex } from './original-codex-skin.js';
 import { bindOriginalHeroLock, clearOriginalCanonicalTab, renderOriginalCanonicalTab } from './original-hero-tabs.js';
 import { openNativeAdvancePopup, openNativeRebirthPopup, openNativeSkillTips, openNativeSkinPopup } from './original-hero-popups.js';
 import { openComicConfirmModal } from '../core/confirm.js';
