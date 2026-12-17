@@ -84,6 +84,7 @@ public class CombatUnit {
 
     private final long maxHp;
     private long currentHp;
+    private final long combatPower;
     private final long baseAtk;
     private final long baseDef;
     private final int spd;
@@ -173,6 +174,7 @@ public class CombatUnit {
         this.boss = boss;
         this.maxHp = stats.hp();
         this.currentHp = stats.hp();
+        this.combatPower = stats.combatPower();
         this.baseAtk = stats.atk();
         this.baseDef = stats.def();
         this.spd = stats.spd();
@@ -749,6 +751,7 @@ public class CombatUnit {
                 boss,
                 maxHp,
                 currentHp,
+                combatPower,
                 baseAtk,
                 baseDef,
                 spd,

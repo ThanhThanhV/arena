@@ -64,6 +64,8 @@ class OriginalCampaignApiIntegrationTest {
         assertEquals(10011, l1.monsters().get(0).monsterId());
         assertEquals(2, l1.monsters().get(0).position());
         assertEquals(616L, campaign.monster(10011).attributes().get(2));
+        assertEquals(806L, campaign.monster(10011).fightValue(),
+                "TAB_Monster.MonsterFightValue is the battlepower used by the original VS screen.");
         assertEquals(12, campaign.vip().hangUpHours().get(0));
         assertEquals(1, campaign.vip().fastFreeBase().get(0));
         assertEquals(50, campaign.vip().fastFightPrice().get(0));
@@ -110,6 +112,8 @@ class OriginalCampaignApiIntegrationTest {
         assertEquals(600, st.get("maxLevelId").asInt());
         assertEquals(1, st.get("nextLevel").get("id").asInt());
         assertEquals("Tokyo 1", st.get("nextLevel").get("name").asText());
+        assertEquals(806L, st.get("nextLevel").get("fightValue").asLong(),
+                "UIHook must display the sum of source MonsterFightValue.");
         assertEquals(43200, st.get("hangup").get("maxSeconds").asLong());
         assertEquals(1, st.get("fast").get("freeLeft").asInt());
         assertEquals(0, st.get("fast").get("nextCost").asLong());
@@ -127,6 +131,17 @@ class OriginalCampaignApiIntegrationTest {
                     "Tướng hướng dẫn 12516 Angewomon phải là đơn vị người chơi trong trận đầu.");
             assertTrue(r.get("battle").get("initialUnits").findValues("assetKey").stream()
                     .anyMatch(n -> n.asText().equals("sanim_525101")), "quái Kuroki Gai dùng RoleShapesID gốc");
+            JsonNode enemyUnit = null;
+            for (JsonNode unit : r.get("battle").get("initialUnits")) {
+                if ("sanim_525101".equals(unit.path("assetKey").asText())) {
+                    enemyUnit = unit;
+                    break;
+                }
+            }
+            assertNotNull(enemyUnit, "Battle report must include the source monster.");
+            assertEquals(st.get("nextLevel").get("fightValue").asLong(),
+                    enemyUnit.path("combatPower").asLong(),
+                    "UIHook and VS must use the same source MonsterFightValue.");
             won = r.get("victory").asBoolean();
             if (won) {
                 assertEquals(1, r.get("levelId").asInt());

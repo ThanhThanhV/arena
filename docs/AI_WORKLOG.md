@@ -26,6 +26,20 @@ Branch: `v2-classic`
 - **Giới hạn:** CI chạy Maven, không chạy JavaScript syntax/browser. Đã rà luồng FE–BE từ source; chưa test trình duyệt thực tế. Cung Hades API dùng chung battle service nên được bảo vệ bởi guard 400; repository hiện chưa có màn Hades trong `classic/screens` để nối luồng mở `UILine`.
 - **Trạng thái:** A2 hoàn thành phần code và CI; không tuyên bố runtime đã test.
 
+## 2026-12-17 — A3 Rà soát chênh lệch lực chiến UIHook / VS
+
+Branch: `v2-classic`
+
+- **Đối chiếu source APK:**
+  - `TAB_Monster_1.lua` row 10011 (Kuroki Gai) có `MonsterFightValue=806`; các thuộc tính gốc gồm HP 616, ATK 430, DEF 43.
+  - `UIFight.lua:618-653` tính lực chiến mỗi bên bằng tổng `warriorinfo.battlepower`; không tự suy ra từ HP/ATK/DEF.
+  - `OriginalCampaignService.levelDto()` đang cộng `Monster.fightValue` từ catalog APK cho trường `nextLevel.fightValue` mà UIHook hiển thị.
+  - `OriginalMonsterBattleService.monsterUnit()` đã gán `m.fightValue()` vào `HeroStatsDto.combatPower`, nhưng `CombatUnit.toSnapshot()` bỏ trường này; `battle.js` tự tính xấp xỉ `ATK*5 + DEF*3 + HP/2`. Đây là nguyên nhân hai màn dùng hai nguồn khác nhau.
+- **Sửa đang triển khai:** truyền `combatPower` từ `HeroStatsDto` vào `BattleUnitSnapshotDto`; VS cộng trường này giống `UIFight.drawMessage()`, chỉ giữ công thức cũ làm fallback cho report lịch sử thiếu trường.
+- **Test đang bổ sung:** assert raw `MonsterFightValue=806`, UIHook API `fightValue=806`, và enemy unit trong battle report cũng có `combatPower=806`.
+- **Lưu ý:** con số 446/600 trong mô tả cũ không khớp row 10011 hiện tại trên branch; kiểm tra source APK xác định row này là 806. Phạm vi sửa là thống nhất contract theo source, không hardcode 446 hoặc 600.
+- **Trạng thái:** source audit xong; patch chưa commit/CI.
+
 ## 2026-12-17 — A1 Phó bản ngày: đã xử lý code, review logic FE–BE đạt; runtime chưa kiểm tra
 
 Branch: `v2-classic`

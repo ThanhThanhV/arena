@@ -18,6 +18,7 @@ public record BattleUnitSnapshotDto(
         boolean boss,
         long maxHp,
         long currentHp,
+        long combatPower,
         long atk,
         long def,
         int spd,

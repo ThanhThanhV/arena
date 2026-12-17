@@ -224,9 +224,12 @@ export async function playBattle(report, opts) {
         };
         (field || root).appendChild(muteBtn);
         ['Text_skip', 'Text_buff'].forEach(n => { const e = ui.el(n); if (e) ui.text(e, n === 'Text_skip' ? 'Bỏ qua' : 'Xem'); });
-        // thanh trên: tên hai bên + lực chiến (ước lượng từ chỉ số khi vào trận)
+        // APK UIFight.drawMessage cộng warriorinfo.battlepower; backend giữ combatPower từ nguồn TAB_*
+        // (đặc biệt TAB_Monster.MonsterFightValue). Chỉ fallback cho report cũ chưa có trường này.
         const power = (side) => report.initialUnits.filter(u => u.playerSide === side)
-            .reduce((a, u) => a + u.atk * 5 + u.def * 3 + Math.round(u.maxHp / 2), 0);
+            .reduce((total, unit) => total + (unit.combatPower != null
+                ? Number(unit.combatPower)
+                : unit.atk * 5 + unit.def * 3 + Math.round(unit.maxHp / 2)), 0);
         ui.text('Text_myname', opts.playerName || 'Bạn');
         ui.text('Text_foename', opts.enemyName || report.stageTitle || 'Đối thủ');
         const fn = ui.all('Text_fight_num');
