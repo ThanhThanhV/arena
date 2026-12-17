@@ -505,3 +505,15 @@ Branch: `v2-classic`
 - Đã rà lại luồng Bày trận: lưu đội hình xong mới gọi `onBattle`; callback mở API challenge; response battle được kiểm tra `initialUnits` và `events` trước khi gọi `playBattle`. Đóng trận sẽ refresh state + danh sách phó bản; đánh lại mở request challenge mới và dùng `dungeonRun` tránh `finally` của trận cũ ghi đè khóa trận mới.
 - CI Maven đã PASS ở workflow run `49960730191`; workflow này không chạy JS syntax/browser. Không có quyền thực thi browser/server trong môi trường GitHub connector nên không tuyên bố đã kiểm tra runtime.
 - A1 vẫn mở, chưa xác nhận được nút xám trên tài khoản thực tế và chưa nghiệm thu thắng/thua, đóng trận, đánh lại. Không chuyển A2.
+
+
+## 2026-12-17 — A5 UI-1…UI-6 · Rà soát source + CI · Agent: ChatGPT
+
+- Đối chiếu lại toàn bộ 6 lỗi với source hiện tại:
+  - UI-1/2: contract Quà VIP dùng đúng `WelfareOverviewDto.vipTiers/giftSummary/unlocked/giftClaimed`; icon online chuẩn hóa ID và route model 444031/144061 qua `HeroHead`.
+  - UI-3: tiêu đề thư, dòng đính kèm và người gửi có giới hạn kích thước, ellipsis, màu chữ tương phản; dòng đính kèm không còn bị co về nhãn mặc định.
+  - UI-4: thông tin sản lượng có nền sáng/chữ nâu đậm, chiều rộng cố định; số lượt còn lại có giới hạn và ellipsis.
+  - UI-5: danh sách phúc lợi được bố trí ngang; ẩn bubble mặc định khi đã hiển thị nhãn trạng thái; các tab dùng nhãn màu nâu đậm trên nút.
+  - UI-6: icon cạnh phải đã ẩn nhãn DOM trùng chữ có sẵn trong texture; nút Ra Trận ép dùng texture `ui_mainhome_8.png` và bỏ filter làm xám.
+- **CI:** workflow run `49991560253`, commit `87eab965a1b7e53b3d94896c9715db1ae83e39ac`, job `test` PASS. Workflow đã chạy Maven test và JS syntax check theo CI hiện tại.
+- **Giới hạn:** chưa có browser screenshot/runtime nên không tuyên bố bố cục hiển thị thực tế đã hoàn hảo. A5 giữ trạng thái mở để người dùng xác nhận trực quan; source review + CI đạt nên tiếp tục A6.

@@ -23,7 +23,7 @@
 
 | Chức năng | Màn gốc | Trạng thái | Ghi chú | Task |
 |---|---|---|---|---|
-| Thành Chính | `UICity` | ✅ | Kéo ngang, nút công trình theo `TAB_OpenShow` | A5 (UI-6) |
+| Thành Chính | `UICity` | 🟡 | Kéo ngang, nút công trình theo `TAB_OpenShow`; ẩn chữ DOM trùng texture, khôi phục texture Ra Trận | A5 (UI-6, browser chưa xác nhận) |
 | Anh Hùng | `UIMyHeroBag` / `UIMyHero` | 🟡 | Xem mục 4 | A7, A11–A13, C10, E1, E7 |
 | Túi | `UIBag` | 🟡 | Túi gốc có (dùng/bán/ghép); còn lẫn đồ prototype | B4 |
 | Ra Trận | `UIHook` | 🟡 | Ải / treo máy / Tốc chiến / bản đồ / rương chương theo gốc; còn mục 6 | A1–A4 |
