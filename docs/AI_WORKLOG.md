@@ -1,3 +1,17 @@
+## 2026-12-17 — A13: audit sâu UIEquipSoul và xác nhận CI · Agent: ChatGPT
+
+- CI PR #5 PASS: workflow run `50059581256`; job `test` gồm `Run Maven tests` và `Check Classic JavaScript syntax`, cả hai đều success.
+- Xác minh trực tiếp source: `UIEquipSoul.lua` + binary `UIEquipSoul.csb` tồn tại trên `v2-classic`. CSB SHA `9cd542ef21a7a11282bed0da1edde153cbd56b0d`, 41,724 bytes; parse được 107 node, design 720×1280. Trước đó báo "thiếu CSB" là không chính xác; phần thiếu là layout JSON/texture pack local runtime bị gitignore.
+- `csb-ui.js` hỗ trợ `openHvbvScreen('UIEquipSoul')` qua `loadLayout`, nhưng chưa có layout export trong `/assets/hvbv-pack/ui/layouts/` và chưa có binding Classic cho nút Đúc Hồn.
+- Đối chiếu Lua:
+  - Nút chỉ hiện trong tab Trang Bị, khi ≥10★ và đủ 4 fixed skills; tab thông tin cơ bản ẩn nút.
+  - Mở ô dùng `TAB_ForgeOpen`, phôi cùng hệ 5★ hoặc Búp Bê ItemType 1023.
+  - Tăng cấp dùng `TAB_ForgeLevel` Level 0..5; chi phí theo level hiện tại, yêu cầu phẩm chất/sao theo level kế tiếp.
+  - Tái đúc dùng `u_Recast` theo level hiện tại.
+  - Các request gốc: `MSG_HERO_OPEN_SOUL_REQ`, `MSG_HERO_UPLEVEL_SOUL_REQ`, `MSG_HERO_RESET_SOUL_REQ`; thành công refresh HeroCache và skill.
+- Khoảng trống BE: `OriginalHeroInstance` chưa có dữ liệu soul slot/fixed skill; `OriginalHeroLoadoutService` không có API Phụ Linh; `OriginalHeroCombatProfileService` chưa cộng skill level từ soul. Cần thiết kế persistence/service/API và test trước khi bật UI.
+- **Trạng thái:** A13 vẫn mở. PR #5 CI pass nhưng chưa merge; phần Đúc Hồn chưa triển khai end-to-end, chưa runtime-test.
+
 ## 2026-12-17 — A13: khôi phục đúng contract CollectionDto cho Nghiên Cứu · Agent: ChatGPT
 
 - Phát hiện commit A13 cũng làm lệch mapping FE: `research.js` đọc `col.ownedInstances` và `heroes[].id`, trong khi `OriginalHeroCollectionService.CollectionDto` trả `heroes[] { originalHeroId, source, owned, instances[] }`.
