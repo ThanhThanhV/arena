@@ -80,7 +80,7 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
 | A12 | Thức Tỉnh — phần còn sót: ô "+" nguồn nhận tướng (`UIGetAway`), khóa tướng ở các luồng tiêu hao khác — 🟡 PR #4 đã merge vào v2-classic (merge `3dbc803`); catalog 97 tướng, popup + route 6/7/148, guard khóa + contract/test đã có; source 165/UIExpedList còn thiếu, chưa nghiệm thu toàn bộ | BE+FE | P2 | S | — | [ ] |
 | A13 | `Button_soul` đang bị dùng làm "Giải tán" — gốc là **Đúc Hồn**; chuyển Giải tán/Điều trả về đúng chỗ gốc — 🟡 ĐANG LÀM: PR #5 đã squash-merge vào v2-classic (merge a05b03c), CI run 750 PASS; BE Phụ Linh persistence/API/combat và FE popup/layout vẫn chưa triển khai | FE | P1 | S | — | [ ] |
 | PERF-1 | Thử cache `/api/original-heroes/collection` theo player + revision `@Version`; đo trước/sau và rà soát stale data — 🟡 ĐANG LÀM: đã thêm Caffeine cache 10s + revision fingerprint; chờ Maven/CI xác minh | BE | P1 | M | — | [ ] |
-| UI-7 | Túi Anh Hùng/Thư Viện: icon Kim Cương bị cộng dồn khi đổi tab — 🟡 ĐANG LÀM: chuẩn hóa text node của CSB, giữ icon con và loại text node trùng; chờ CI/runtime | FE | P2 | S | — | [ ] |
+| UI-7 | Túi Anh Hùng/Thư Viện: icon Kim Cương bị cộng dồn khi đổi tab — 🔴 CHƯA XÁC ĐỊNH NGUYÊN NHÂN: bỏ sửa helper chung; cập nhật trực tiếp Text_diamond_num bằng textContent; CI commit trước FAIL Maven, cần kiểm tra lại và xác minh runtime | FE | P2 | S | — | [ ] |
 | **Đợt B — FE còn thiếu cho BE đã có / màn còn HTML tự dựng** |||||||
 | B1 | Cung Hades (Purgatory) — dựng FE từ `UITowerPurgatory` | FE | P1 | M | — | [ ] |
 | B2 | Đồ Giám (Codex) đang là HTML tự dựng → CSB gốc `UIHandbook` | FE | P2 | M | — | [ ] |
@@ -596,8 +596,9 @@ Chủ dự án duyệt bảng này rồi mới code.
 - Tiêu chí nghiệm thu: test cache hit, test revision thay đổi làm miss, Maven/CI xanh, đo p50/p95 trước-sau trên cùng môi trường. Không tuyên bố đạt vài ms nếu chưa benchmark runtime.
 
 
-### UI-7 — Không cộng dồn icon Kim Cương khi đổi tab Túi Anh Hùng/Thư Viện · 🟡 ĐANG LÀM
+### UI-7 — Không cộng dồn icon Kim Cương khi đổi tab Túi Anh Hùng/Thư Viện · 🔴 CHƯA XÁC ĐỊNH NGUYÊN NHÂN
 
-- Rà soát `renderBag()`: danh sách card được dựng lại khi đổi tab; phần summary dùng `wrapUi.text('Text_diamond_num', ...)`.
-- Sửa `wrapUi.text()` theo hướng idempotent: mỗi lần cập nhật chỉ giữ đúng một text node trực tiếp, xóa text node trực tiếp thừa nhưng bảo toàn các node con của CSB (icon hình ảnh).
-- Chờ CI kiểm tra cú pháp JS và kiểm tra runtime chuyển Anh Hùng ↔ Thư Viện nhiều lần; chỉ hoàn tất khi xác nhận icon không nhân bản.
+- Layout nguồn `UIMyHeroBag.json` xác nhận `Text_diamond_num` là Text node độc lập, không có icon con; các `Image_diamond` còn lại thuộc `Panel_sacristy` / `Panel_help` và đã được ẩn.
+- Bản sửa helper `wrapUi.text()` không đủ căn cứ và CI commit `0ef221f` FAIL tại Maven tests; đã bỏ thay đổi helper đó.
+- Chuyển riêng summary Túi/Thư Viện sang gán `textContent` trực tiếp để luôn thay thế toàn bộ nội dung cũ, không nối thêm node.
+- Vẫn cần xác định đúng node hình ảnh đang nhân bản và kiểm tra runtime chuyển tab; chưa đánh dấu hoàn thành.
