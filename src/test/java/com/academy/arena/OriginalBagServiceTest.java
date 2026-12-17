@@ -33,6 +33,11 @@ class OriginalBagServiceTest {
     @Test
     void opensDropChestOpensSelectorBoxComposesHeroShardsAndSells() {
         PlayerProfile player = bootstrapService.getOrCreateDefaultPlayer();
+        // Isolate this scenario from any earlier test that reused the default guest profile.
+        heroRepo.deleteAll(heroRepo.findByPlayerIdOrderByIdAsc(player.getId()).stream()
+                .filter(hero -> hero.getOriginalHeroId() == 11512L).toList());
+        long existingShards = rewardService.stackCount(player.getId(), 1611512);
+        if (existingShards > 0) rewardService.addStack(player.getId(), 1611512, -existingShards);
         long heroCountBefore = heroRepo.findByPlayerIdOrderByIdAsc(player.getId()).size();
 
         // 1. Cấp vào túi gốc: rương dropId (3024 Hộp Anh Hùng Khoa Học -> dropId 6001),

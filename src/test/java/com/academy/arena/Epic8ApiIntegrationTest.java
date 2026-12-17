@@ -2,6 +2,7 @@ package com.academy.arena;
 
 import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.repository.PlayerProfileRepository;
+import com.academy.arena.service.OriginalHeroStatCalculatorService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
@@ -43,7 +44,9 @@ class Epic8ApiIntegrationTest {
                 .andExpect(status().isOk())
                 .andReturn();
         JsonNode stateJson = objectMapper.readTree(stateRes.getResponse().getContentAsString());
-        mockMvc.perform(get("/api/original-heroes/collection").session(session)).andExpect(status().isOk());
+        MvcResult collectionRes = mockMvc.perform(get("/api/original-heroes/collection").session(session))
+                .andExpect(status().isOk()).andReturn();
+        JsonNode originalCollection = objectMapper.readTree(collectionRes.getResponse().getContentAsString());
         mockMvc.perform(get("/api/original-heroes/formation").session(session)).andExpect(status().isOk());
         long playerId = stateJson.get("profile").get("id").asLong();
 
@@ -64,6 +67,14 @@ class Epic8ApiIntegrationTest {
         for (JsonNode h : stateJson.get("heroes")) {
             if (h.get("id").asLong() == deployedHeroId) {
                 deployedRole = h.get("role").asText();
+                break;
+            }
+        }
+        // Guild Tech must upgrade the actual canonical starter hero role, not a prototype role.
+        for (JsonNode entry : originalCollection.get("heroes")) {
+            if (entry.get("originalHeroId").asLong() == 12516L) {
+                deployedRole = OriginalHeroStatCalculatorService
+                        .mapHeroTypeToRole(entry.get("source").path("type").asInt()).name();
                 break;
             }
         }
