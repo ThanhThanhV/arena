@@ -33,11 +33,24 @@ async function fetchOwnedWithCatalog() {
         GameApi.getOriginalFormation().catch(() => ({ slots: [] })),
     ]);
     const deployed = new Set((form?.slots || []).map(s => s.originalHeroInstanceId).filter(Boolean));
-    const catById = new Map((col?.heroes || []).map(h => [Number(h.id), h]));
-    const owned = (col?.ownedInstances || []).map(inst => {
+    const entries = col?.heroes || [];
+    const catById = new Map(entries.map(entry => [
+        Number(entry.originalHeroId ?? entry.id),
+        entry.source || entry,
+    ]));
+    // CollectionDto stores owned instances under each hero entry (EntryDto.instances),
+    // not in a top-level ownedInstances array.
+    const ownedInstances = col?.ownedInstances || entries.flatMap(entry =>
+        (entry.instances || []).map(inst => ({
+            ...inst,
+            originalHeroId: entry.originalHeroId ?? entry.id,
+        }))
+    );
+    const owned = ownedInstances.map(inst => {
         const meta = catById.get(Number(inst.originalHeroId)) || {};
         return {
             ...inst,
+            breakthrough: Number(inst.breakthroughLevel ?? inst.breakthrough ?? 0),
             name: meta.originalName || meta.name || `Anh Hùng #${inst.originalHeroId}`,
             race: Number(meta.race || 1),
             modelId: inst.selectedModelId || meta.modelId || String(inst.originalHeroId),
