@@ -723,3 +723,10 @@ Branch: `v2-classic`
 - Đối chiếu `UILine.json`: khung thiết kế 720×1280; `Panel_line` rộng 720px, nhưng `ListView_hero` khai báo rộng 780px và bắt đầu tại x=48 nên vượt mép phải. Đã khóa `Panel_line` ở 720px, `overflow:hidden`; danh sách giới hạn 640px / max-width calc(100% - 96px), box-sizing border-box, không cuộn ngang và cuộn dọc khi cần.
 - File sửa: `static/classic/screens/heroes.js`, `static/classic/screens/line.js`. Không sửa layout gốc hay logic lưu đội hình.
 - CI và browser runtime chưa được xác nhận tại thời điểm ghi log. Cần kiểm tra cả hai tab, hàng lọc 7 hệ, nút chọn trận pháp, danh sách tướng, lưu đội hình và không tràn ngang trước khi đóng UI-8.
+
+## 2026-12-17 — UI-8: sửa lại đúng dải hệ + Bày trận sau phản hồi chưa được · Agent: ChatGPT
+
+- Người dùng xác nhận bản sửa UI-8 trước chưa khắc phục. Rà soát lại source cho thấy vùng người dùng mô tả là dải filter trong `UIMyHeroBag` (7 nút `Button_type_1..7` + `Button_form`), không phải danh sách `ListView_hero` trong `UILine`. Đã gỡ thay đổi `overflow:hidden`/giới hạn width đặt nhầm trên `Panel_line` và danh sách trong `line.js`.
+- Layout `UIMyHeroBag.json`: nền `Image_type_bg` rộng 690px; nút Bày trận 136×72 ở tâm x=636, mép phải gần sát giới hạn nền; mỗi nút hệ 60px nhưng halo chọn 70px. Đã căn lại filter theo thứ tự gốc Tất cả → hệ 1 → 2 → 3 → 4 → 5 → 7 với tâm 90/160/230/300/370/440/510; thu nút Bày trận thành 120×64 ở tâm x=620 để có khoảng cách và lề phải.
+- Loại bỏ implementation Bày trận cũ `openOriginalFormation()` cùng picker HTML riêng khỏi `heroes.js`; cả hai tab đều mở `openLine()` duy nhất. Điều này loại bỏ hai cách dựng màn khác nhau trong module.
+- File: `classic/screens/heroes.js`, `classic/screens/line.js`. Đã cập nhật `KE_HOACH_CHATGPT.md`. Chưa có browser runtime; cần CI JS syntax và xác nhận thực tế trên hai tab trước khi đóng UI-8.
