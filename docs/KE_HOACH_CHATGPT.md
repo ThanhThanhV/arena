@@ -76,7 +76,7 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
 | A8 | 2 test phụ thuộc thư mục APK → bỏ qua khi thiếu — 🟢 CODE + MAVEN TEST + JS SYNTAX + CI PASS; PR #1 đã squash-merge vào v2-classic | Test | P1 | S | — | [x] |
 | A9 | Quét chữ Trung trên toàn bộ Classic FE — 🟢 ĐÃ QUÉT 39 JS/HTML + index.html; không còn chuỗi Trung hiển thị, các match còn lại chỉ là regex dọn text gốc/comment | FE | P2 | S | — | [x] |
 | A10 | Quét UI nốt các màn chưa kiểm (ghi lỗi mới vào BUG_AUDIT) | QA | P1 | M | A1–A9 | [ ] |
-| A11 | Hiển thị sao/ô tướng theo gốc ở các màn còn lại (Bày trận, Triệu hồi `UIObtain`, Cộng Hưởng, Điện Anh Linh…) — 🟡 ĐANG LÀM: chuẩn hóa star badge theo sprite APK trên Bày trận, Triệu hồi phe, Cộng Hưởng, Điện Anh Linh | FE | P2 | S | — | [ ] |
+| A11 | Hiển thị sao/ô tướng theo gốc ở các màn còn lại (Bày trận, Triệu hồi `UIObtain`, Cộng Hưởng, Điện Anh Linh…) — 🟢 FE SOURCE REVIEW PASS: Bày trận/Cộng Hưởng/Điện Anh Linh/Triệu hồi phe dùng `originalStarBadge`; `UIObtain` dùng đúng `Panel_star_1..5` từ CSB gốc; Đấu Trường/Tháp không có dữ liệu sao tướng để render | FE | P2 | S | — | [x] |
 | A12 | Thức Tỉnh — phần còn sót: ô "+" nguồn nhận tướng (`UIGetAway`), khóa tướng ở các luồng tiêu hao khác | BE+FE | P2 | S | — | [ ] |
 | A13 | `Button_soul` đang bị dùng làm "Giải tán" — gốc là **Đúc Hồn**; chuyển Giải tán/Điều trả về đúng chỗ gốc | FE | P1 | S | — | [ ] |
 | **Đợt B — FE còn thiếu cho BE đã có / màn còn HTML tự dựng** |||||||
@@ -412,14 +412,14 @@ Làm xong:
 
 ## Phần 4 — Bổ sung sau rà soát 2026-12-17 (Claude)
 
-### A11 — Hiển thị sao / ô tướng theo gốc ở các màn còn lại (P2) — 🟡 ĐANG LÀM
+### A11 — Hiển thị sao / ô tướng theo gốc ở các màn còn lại (P2) — 🟢 HOÀN THÀNH SOURCE REVIEW
 - Gốc dùng chung `g_setStar` (utils/help.lua) và ô tướng `ItemHero`:
   - 1–5★ = sao vàng.
   - 6–9★ = sao tím (`star_2.png`).
   - 10★ = sao đỏ không số; 11–12★ = sao đỏ + số 1/2; 13–17★ = sao đỏ + "3".
   - 18–22★ = `common_395`; 23★+ = `common_398`.
 - Đã có sẵn trong `engine/csb-ui.js`: `setOriginalStars(normalEl, highEl, n)` và `heroItemCell(await loadLayout('ItemHero'), {...})`. Đã áp cho màn tướng, tab Thức Tỉnh, popup chọn phôi, popup chúc mừng.
-- **Còn phải áp:** `line.js` (đang ghi `${h.stars}★`), `summon.js` (`UIObtain`), `resonance.js`, `hero-upload.js`, thẻ tướng ở Đấu Trường/Tháp nếu có.
+- **Đã đối chiếu trên `v2-classic`:** `line.js`, `resonance.js`, `hero-upload.js`, `faction-summon.js` đều dùng `originalStarBadge` từ `csb-ui.js`; `summon.js` giữ các `Panel_star_1..5` của CSB và bật đúng panel theo `pull.stars` (khớp `UIObtain.lua` gốc, chỉ hiển thị sao 1–5). Đấu Trường chỉ có `heroAssetKeys`/`heroNames`, Tháp hiển thị quái `TAB_Monster`, không có trường sao tướng để gắn badge; không tự suy diễn thêm.
 
 ### A12 — Thức Tỉnh còn sót (P2)
 - Ô "+" cuối danh sách `UIMyHeroUp` (`_type = 2`) mở `UIGetAway` (nguồn nhận tướng) — chưa có.

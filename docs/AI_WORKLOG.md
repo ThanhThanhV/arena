@@ -1,3 +1,14 @@
+## 2026-12-17 — A11 Hiển thị sao/ô tướng theo gốc · Agent: ChatGPT
+
+- Đối chiếu helper `setOriginalStars` / `originalStarBadge` trong `engine/csb-ui.js` với quy tắc `g_setStar` ghi trong skill và client APK.
+- FE hiện tại:
+  - `line.js`, `resonance.js`, `hero-upload.js`, `faction-summon.js`: dùng `originalStarBadge`, lấy sao từ dữ liệu instance/DTO tương ứng.
+  - `summon.js` (`UIObtain`): giữ panel sao gốc `Panel_star_1..5`, bật đúng panel theo `pull.stars`; xác nhận `UIObtain.lua` gốc cũng chọn `Panel_star_<star>`.
+  - `arena.js`: dữ liệu đối thủ chỉ có `heroAssetKeys` / `heroNames`, không có sao; `tower.js` hiển thị quái từ `TAB_Monster`, không phải thẻ tướng. Không tự thêm sao giả.
+- **Kết luận:** A11 hoàn thành theo tiêu chí đối chiếu logic/source FE–APK; không cần sửa code thêm ở các màn này.
+- **CI:** run `50017248794` đỏ do `OriginalBagServiceTest.opensDropChestOpensSelectorBoxComposesHeroShardsAndSells` fail tại assertion tồn kho mảnh sau ghép (line 66). Diff A11 chỉ gồm tài liệu + `csb-ui.js` + các màn FE; không chạm BE/túi đồ. Không tuyên bố CI pass; lỗi này được tách riêng để điều tra, không dùng làm lý do sửa sai A11.
+- **Không chạy browser visual/runtime** trong lượt source review này.
+
 ## 2026-12-17 — A9 Quét sót chữ Trung trong Classic FE · Agent: ChatGPT
 
 - Quét toàn bộ 39 file JavaScript/HTML trong `src/main/resources/static/classic/` và `src/main/resources/templates/index.html`.
