@@ -10,6 +10,8 @@ import { heroItemCell, itemCell, loadLayout, mountItem, openHvbvScreen, qualityF
 import { renderRelicIcon, renderTalentIcon } from '../engine/icons.js';
 import { packIcon } from '../engine/icon-pack.js';
 import { talentQuality, talentSkillIconUrl } from './talent.js';
+import { openSummon } from './summon.js';
+import { openFactionSummon } from './faction-summon.js';
 
 const ICON = '/classic-game/res/icon/';
 // UIMyHero.raceImgs gốc: 1..5 hệ, 6 = bất kỳ, 7 = Hỗn Loạn
@@ -37,6 +39,16 @@ const POPUP_CSS = `
 .hvu-overlay[data-screen="UIMyHeroGift"] .hvu,
 .hvu-overlay[data-screen="UIMyHeroRune"] .hvu,
 .hvu-overlay[data-screen="UIMyHeroEquip"] .hvu { pointer-events: none; }
+.hvu-source-overlay { position: fixed; inset: 0; z-index: 12000; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(0,0,0,.78); }
+.hvu-source-panel { width: min(760px, 96vw); max-height: min(760px, 90vh); overflow: auto; padding: 24px; border: 2px solid #c59a50; border-radius: 12px; background: linear-gradient(145deg,#34251b,#17100d); color: #f7e5bd; box-shadow: 0 18px 60px #000b; }
+.hvu-source-title { margin: 0 0 8px; font-size: 24px; font-weight: 800; }
+.hvu-source-list { display: grid; gap: 10px; margin-top: 18px; }
+.hvu-source-row { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px; text-align: left; color: inherit; border: 1px solid #80643d; border-radius: 8px; background: #493523; cursor: pointer; }
+.hvu-source-row:disabled { opacity: .55; cursor: default; }
+.hvu-source-row img { width: 52px; height: 52px; object-fit: contain; }
+.hvu-source-row strong { display: block; font-size: 17px; }
+.hvu-source-row small { display: block; margin-top: 4px; color: #d5bd92; }
+.hvu-source-close { float: right; padding: 6px 14px; color: #fff0c8; border: 1px solid #ad8a50; border-radius: 6px; background: #654323; cursor: pointer; }
 .hvu-overlay [data-n="Panel_touch"],
 .hvu-overlay .hvu-btn,
 .hvu-overlay .hvu-list,
@@ -269,10 +281,9 @@ export async function openNativeFodderPicker(req, eligible, pickedSet, onConfirm
         if (!eligible.length) {
             const empty = document.createElement('div');
             empty.className = 'hvu hvu-text';
-            empty.style.cssText = 'position:relative;width:100%;height:160px;justify-content:center;font-size:22px;color:#7a6242';
+            empty.style.cssText = 'position:relative;width:100%;height:100px;justify-content:center;font-size:22px;color:#7a6242';
             empty.textContent = 'Chưa có Anh Hùng phù hợp';
             list.appendChild(empty);
-            return;
         }
         eligible.forEach(c => {
             const row = tpl.cloneNode(true);
@@ -303,6 +314,29 @@ export async function openNativeFodderPicker(req, eligible, pickedSet, onConfirm
             row.onclick = (ev) => { ev.stopPropagation(); onTap(c); };
             list.appendChild(row);
         });
+
+        // UIMyHeroUp._type=2: ô dấu cộng cuối danh sách mở UIGetAway theo configid của bản thể.
+        const sourceRow = tpl.cloneNode(true);
+        sourceRow.classList.remove('hvu-hide');
+        sourceRow.style.position = 'relative';
+        sourceRow.style.left = ''; sourceRow.style.bottom = '';
+        const sourceBg = sourceRow.querySelector('[data-n="Image_addbg"]');
+        if (sourceBg) sourceBg.classList.remove('hvu-hide');
+        const sourceName = sourceRow.querySelector('[data-n="Text_heroname"]');
+        if (sourceName) sourceName.textContent = 'Nguồn nhận';
+        const sourceButton = sourceRow.querySelector('[data-n="Button_add"]');
+        if (sourceButton) {
+            sourceButton.classList.remove('hvu-hide');
+            sourceButton.addEventListener('click', event => {
+                event.stopPropagation();
+                openNativeHeroAcquisitionSources(opts.sourceHeroId || req.targetValue);
+            });
+        }
+        sourceRow.onclick = event => {
+            event.stopPropagation();
+            openNativeHeroAcquisitionSources(opts.sourceHeroId || req.targetValue);
+        };
+        list.appendChild(sourceRow);
     };
 
     // oneKeyCall: giữ lại 3 tướng cùng tên (TAB_GlobleValue 10129), bỏ qua tướng ra trận / cộng hưởng / khóa
@@ -328,6 +362,73 @@ export async function openNativeFodderPicker(req, eligible, pickedSet, onConfirm
     });
 
     redraw();
+}
+
+// UIGetAway: nguồn nhận vật phẩm lấy nguyên mapping u_SourceID từ TAB_Item/TAB_Source.
+export async function openNativeHeroAcquisitionSources(originalHeroId) {
+    let catalog;
+    try {
+        const response = await fetch('/classic/data/original-hero-getaway.json', { credentials: 'same-origin' });
+        if (!response.ok) throw new Error(`Không tải được dữ liệu nguồn nhận tướng (${response.status})`);
+        catalog = await response.json();
+    } catch (error) {
+        showToast(error.message || 'Không tải được nguồn nhận tướng', true);
+        return;
+    }
+    const hero = (catalog.heroes || []).find(row => Number(row.originalHeroId) === Number(originalHeroId));
+    const sources = new Map((catalog.sources || []).map(row => [Number(row.id), row]));
+    const entries = (hero?.sourceIds || []).map(id => sources.get(Number(id))).filter(Boolean);
+    if (!entries.length) {
+        showToast('Anh Hùng này chưa có dữ liệu nguồn nhận trong TAB_Item', true);
+        return;
+    }
+
+    ensurePopupCss();
+    const overlay = document.createElement('div');
+    overlay.className = 'hvu-source-overlay';
+    const panel = document.createElement('section');
+    panel.className = 'hvu-source-panel';
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'hvu-source-close';
+    close.textContent = 'Đóng';
+    const title = document.createElement('h2');
+    title.className = 'hvu-source-title';
+    title.textContent = `Nguồn nhận ${hero.name || hero.originalName || 'Anh Hùng'}`;
+    const desc = document.createElement('div');
+    desc.textContent = 'Các nguồn được trích xuất từ TAB_Item.u_SourceID và TAB_Source của bản gốc.';
+    const list = document.createElement('div');
+    list.className = 'hvu-source-list';
+    const dismiss = () => overlay.remove();
+    close.addEventListener('click', dismiss);
+    overlay.addEventListener('click', event => { if (event.target === overlay) dismiss(); });
+    panel.append(close, title, desc, list);
+    overlay.appendChild(panel);
+    document.body.appendChild(overlay);
+
+    entries.forEach(source => {
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'hvu-source-row';
+        const icon = document.createElement('img');
+        icon.src = `${ICON}UIOpenSystem/open_system_icon_${source.icon}.png`;
+        icon.alt = '';
+        const copy = document.createElement('span');
+        const name = document.createElement('strong');
+        name.textContent = source.name;
+        const detail = document.createElement('small');
+        detail.textContent = source.description;
+        copy.append(name, detail);
+        row.append(icon, copy);
+        row.addEventListener('click', async () => {
+            dismiss();
+            if (Number(source.id) === 6) await openSummon();
+            else if (Number(source.id) === 7) await openFactionSummon('call');
+            else if (Number(source.id) === 148) await openFactionSummon('exchange');
+            else showToast('Nguồn Viễn Chinh Bụi Sao đã có dữ liệu gốc nhưng màn Classic chưa được tích hợp.', true);
+        });
+        list.appendChild(row);
+    });
 }
 
 // =====================================================================
