@@ -107,10 +107,9 @@ async function openPatternPicker(selectedCode, playerLevel, onChoose) {
  * @param {{onSaved?:Function}} opts
  */
 export async function openLine(opts = {}) {
-    const [collection, savedFormation] = await Promise.all([
-        GameApi.getOriginalHeroCollection(),
-        GameApi.getOriginalHeroFormation(),
-    ]);
+    // Collection có thể cấp phần thưởng hướng dẫn 12516; chỉ tải đội hình sau khi đã hoàn tất bước này.
+    const collection = await GameApi.getOriginalHeroCollection();
+    const savedFormation = await GameApi.getOriginalHeroFormation();
     const playerLevel = Number(savedFormation?.playerLevel || 1);
 
     const ownedHeroes = (collection.heroes || [])
@@ -147,6 +146,11 @@ export async function openLine(opts = {}) {
             seen.add(id);
         }
     });
+    if (!slots.some(Boolean)) {
+        const tutorialHero = ownedHeroes.find(hero => hero.originalHeroId === 12516)
+            || ownedHeroes[0];
+        if (tutorialHero) slots[2] = tutorialHero.id;
+    }
 
     let filter = null;
     let selectedSlotForSwap = null;

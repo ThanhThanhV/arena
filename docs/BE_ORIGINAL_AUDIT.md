@@ -23,7 +23,7 @@
 | **Tháp / Phó bản / Boss** | `tower` (`TAB_ClimbTower` 6.500, `TAB_PurgatoryTower`), `instance` (`TAB_Instance`), `boss` (`TAB_BossLevel`) | ✅ Tháp Vô Tận (Type 1) + Phó bản ngày theo bảng gốc. Cung Hades xong (đợt 3). Còn thiếu: tháp hệ (Type 2–6 / `racetower`), Boss thế giới | 50% |
 | **Đấu trường** | `arena` (`TAB_ArenaMonster`/`ArenaRankAward`/`ArenaAwardEveryday`) | 🟡 `ArenaService` prototype | 0% |
 | **Cửa hàng / Thư / Bạn / Guild** | `shop` (`TAB_Shop`/`TAB_Goods` 2.157), `mail`, `nfriend`, `faction` | 🟡 Có BE prototype | 0% |
-| **Tướng** | `hero`, `lineup`, `skin`, `prophet`, `favour`, `exclusive` | ✅ Phần lớn (GĐ 2–4) | ~85% |
+| **Tướng** | `hero`, `lineup`, `skin`, `prophet`, `favour`, `exclusive` | 🟡 Phần lớn (GĐ 2–4); A2 đang chuẩn hóa đội hình: tự xếp tướng hướng dẫn 12516 vào slot giữa, không fallback prototype khi đội hình canonical trống | ~85% |
 | **Chế độ mở rộng** | `adventure`, `treasure`, `hallow`, `totem`, `card`, `orbment`, `resonate`, `stand`, `expedition`, `maze`… | ⬜ / 🟡 | 0–20% |
 
 ## 2. Bảng đối chiếu 90 module

@@ -1,4 +1,18 @@
-## 2026-12-17 — A1 Phó bản ngày: đã xử lý code, chờ kiểm thử runtime
+## 2026-12-17 — A2 Đội hình canonical: tự xếp tướng hướng dẫn, chặn fallback prototype · Agent: ChatGPT
+
+Branch: `v2-classic`
+
+- **Đã xác định và sửa trong source:**
+  - `OriginalHeroFormationService.getFormation()`: khi đội hình canonical trống và đã sở hữu tướng gốc, ưu tiên instance 12516; nếu không có thì chọn instance tướng gốc đầu tiên. Tạo đủ 5 slot canonical, đặt tướng mặc định vào slot giữa (slotIndex 2), xóa toàn bộ `heroInstanceId` prototype và dùng trận pháp APK #1.
+  - `CombatTeamBuilderService.buildActiveFormationTeam()`: khi bridge canonical hoạt động, không còn fallback sang đội hình prototype. Nếu có tướng gốc nhưng đội hình chưa lưu thì build đội hình canonical mặc định trong lần chiến đấu; nếu không sở hữu tướng gốc thì ném `IllegalArgumentException("Chưa bày trận")` (HTTP 400 qua `ApiExceptionHandler`).
+  - `line.js`: tải collection trước formation để bảo đảm phần thưởng hướng dẫn 12516 được cấp trước khi đọc đội hình; có fallback hiển thị về slot giữa nếu response đội hình cũ còn trống.
+  - `hook.js`: khi API khiêu chiến trả lỗi `Chưa bày trận`, hiện toast và mở `UILine`; người chơi xác nhận đội hình thì tự tiếp tục khiêu chiến.
+- **Test đã bổ sung/cập nhật:**
+  - `OriginalHeroFormationServiceTest`: kiểm tra tự xếp 12516 vào slot giữa, xóa tham chiếu prototype và chọn tướng gốc đầu tiên khi không sở hữu 12516.
+  - `OriginalHeroCombatTeamBuilderTest`: đổi case chiến đấu sang đội hình canonical rỗng để kiểm tra tự chọn 12516; thêm case không sở hữu tướng gốc phải từ chối và không đọc prototype catalog.
+- **Kiểm tra:** chưa chạy Maven/Node từ phiên GitHub; cần CI sau commit xác nhận. Chưa đánh dấu hoàn thành A2.
+
+## 2026-12-17 — A1 Phó bản ngày: đã xử lý code, review logic FE–BE đạt; runtime chưa kiểm tra
 
 Branch: `v2-classic`
 
@@ -8,7 +22,8 @@ Branch: `v2-classic`
   - Đối chiếu Lua: `UIAdventureDaily.lua:394-433` mở `UILine` với `instancetype/difficulty/FightGround`; `UILine.lua:675-677, 755-758, 11067-11071` nhận context và gửi `MSG_INSTANCE_CHALLENGE_REQ` khi bắt đầu.
 - **CI:** GitHub Actions #691 PASS cho commit trước đó; thay đổi mới cần CI chạy lại.
 - **Chưa kiểm thử runtime:** chưa xác nhận trực tiếp trên trình duyệt rằng luồng Phó Bản → UILine → trận đánh, khóa nút và đánh lại hoạt động.
-- **Trạng thái:** ĐÃ XỬ LÝ CODE / CHƯA TEST THỰC TẾ — A1 vẫn mở, không đánh dấu hoàn thành và chưa chuyển sang A2.
+- **Review logic:** Đã đối chiếu contract FE–BE; điều kiện enable, dữ liệu trận và xử lý battle khớp nhau. Theo tiêu chí chủ dự án, review source đạt để tiếp tục task kế tiếp.
+- **Trạng thái:** A1 đạt code review logic; runtime chưa kiểm tra và task vẫn mở, không tuyên bố đã test trình duyệt.
 
 # AI Work Log — Academy Arena
 

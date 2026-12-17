@@ -269,6 +269,37 @@ public class CombatTeamBuilderService {
             }
             return buildOriginalHeroFormationTeam(profile, slots);
         }
+
+        // Khi bridge canonical được cấu hình, tuyệt đối không fallback sang đội hình prototype.
+        if (originalHeroRepo != null) {
+            if (originalHeroCatalog == null || originalCombatProfiles == null) {
+                throw new IllegalStateException("Original hero combat bridge is not configured.");
+            }
+            List<OriginalHeroInstance> owned = originalHeroRepo.findByPlayerIdOrderByIdAsc(profile.getId());
+            OriginalHeroInstance defaultHero = owned.stream()
+                    .filter(instance -> {
+                        var source = originalHeroCatalog.getHero(instance.getOriginalHeroId());
+                        return source != null && source.path("playable").asBoolean(false);
+                    })
+                    .filter(instance -> instance.getOriginalHeroId() == 12516L)
+                    .findFirst()
+                    .orElseGet(() -> owned.stream()
+                            .filter(instance -> {
+                                var source = originalHeroCatalog.getHero(instance.getOriginalHeroId());
+                                return source != null && source.path("playable").asBoolean(false);
+                            })
+                            .findFirst()
+                            .orElse(null));
+            if (defaultHero == null) {
+                throw new IllegalArgumentException("Chưa bày trận");
+            }
+            FormationSlot defaultSlot = new FormationSlot();
+            defaultSlot.setPlayerId(profile.getId());
+            defaultSlot.setSlotIndex(2);
+            defaultSlot.setOriginalHeroInstanceId(defaultHero.getId());
+            return buildOriginalHeroFormationTeam(profile, List.of(defaultSlot));
+        }
+
         List<Long> slotHeroIds = slots.stream().map(FormationSlot::getHeroInstanceId).toList();
         return buildTeamFromSlotHeroIds(
                 profile,
@@ -285,6 +316,10 @@ public class CombatTeamBuilderService {
     private TeamBuild buildOriginalHeroFormationTeam(PlayerProfile profile, List<FormationSlot> slots) {
         if (originalHeroRepo == null || originalHeroCatalog == null || originalCombatProfiles == null) {
             throw new IllegalStateException("Original hero combat bridge is not configured.");
+        }
+        FormationPattern formationPattern = profile.getFormationPattern();
+        if (formationPattern == null || !formationPattern.isOriginalApkArrangement()) {
+            formationPattern = FormationPattern.APK_RING_WIND;
         }
         Map<Long, OriginalHeroInstance> owned = originalHeroRepo.findByPlayerIdOrderByIdAsc(profile.getId())
                 .stream().collect(Collectors.toMap(OriginalHeroInstance::getId, instance -> instance));
@@ -343,7 +378,7 @@ public class CombatTeamBuilderService {
         for (DeployedOriginal d : deployed) {
             var profileData = d.profileData();
             var base = profileData.base();
-            int gridCell = profile.getFormationPattern().getGridCellForSlot(d.slotIndex());
+            int gridCell = formationPattern.getGridCellForSlot(d.slotIndex());
             List<OriginalEquipmentInstance> eqs = origEqByHero.getOrDefault(d.instance().getId(), List.of());
             List<TalentItemInstance> heroTalents = origTalentsByHero.getOrDefault(d.instance().getId(), List.of());
             List<SigilInstance> heroSigils = origSigilsByHero.getOrDefault(d.instance().getId(), List.of());
@@ -354,7 +389,7 @@ public class CombatTeamBuilderService {
                 stats = originalStatCalc.computeFullCombatStats(
                         profileData, eqs, heroTalents, heroSigils, heroRelics,
                         techLevels.getOrDefault(d.role(), 0),
-                        duelDiskAura, artifactSpec, gridCell, profile.getFormationPattern(), aura);
+                        duelDiskAura, artifactSpec, gridCell, formationPattern, aura);
             } else {
                 Map<Integer, Long> attributes = base.initialAttributes();
                 long hp = Math.max(1L, attributes.getOrDefault(2, base.racialLife() / 10000L));

@@ -43,9 +43,43 @@ public class OriginalHeroFormationService {
         PlayerProfile player = bootstrapService.getOrCreateDefaultPlayer();
         List<FormationSlot> slots = slotRepository.findByPlayerIdOrderBySlotIndexAsc(player.getId());
         boolean hasOriginalHero = slots.stream().anyMatch(slot -> slot.getOriginalHeroInstanceId() != null);
+        if (!hasOriginalHero) {
+            List<OriginalHeroInstance> ownedHeroes =
+                    heroRepository.findByPlayerIdOrderByIdAsc(player.getId());
+            if (!ownedHeroes.isEmpty()) {
+                // QUY ƯỚC dự án: tự đưa tướng hướng dẫn vào vị trí giữa của đội hình 5 ô.
+                OriginalHeroInstance defaultHero = ownedHeroes.stream()
+                        .filter(hero -> hero.getOriginalHeroId() == 12516L)
+                        .findFirst()
+                        .orElse(ownedHeroes.getFirst());
+                Map<Integer, FormationSlot> existingByIndex = new HashMap<>();
+                for (FormationSlot slot : slots) existingByIndex.put(slot.getSlotIndex(), slot);
+                List<FormationSlot> initialized = new ArrayList<>(FormationPattern.MAX_TEAM_SIZE);
+                for (int index = 0; index < FormationPattern.MAX_TEAM_SIZE; index++) {
+                    FormationSlot slot = existingByIndex.get(index);
+                    if (slot == null) {
+                        slot = new FormationSlot();
+                        slot.setPlayerId(player.getId());
+                        slot.setSlotIndex(index);
+                    }
+                    slot.setHeroInstanceId(null);
+                    slot.setOriginalHeroInstanceId(index == 2 ? defaultHero.getId() : null);
+                    initialized.add(slotRepository.save(slot));
+                }
+                slots = initialized;
+                hasOriginalHero = true;
+            }
+        } else if (slots.stream().anyMatch(slot -> slot.getHeroInstanceId() != null)) {
+            // Dọn tham chiếu prototype còn sót trên các slot đã chuyển sang tướng gốc.
+            for (FormationSlot slot : slots) {
+                if (slot.getHeroInstanceId() != null) {
+                    slot.setHeroInstanceId(null);
+                    slotRepository.save(slot);
+                }
+            }
+        }
         if (hasOriginalHero && (player.getFormationPattern() == null
                 || !player.getFormationPattern().isOriginalApkArrangement())) {
-            // Chuyển đội hình tướng gốc đã lưu từ layout prototype cũ sang trận pháp APK #1.
             player.setFormationPattern(FormationPattern.APK_RING_WIND);
             playerRepository.save(player);
         }

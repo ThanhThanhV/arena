@@ -233,6 +233,11 @@ async function challenge() {
     try {
         res = await GameApi.challengeLevel(n.id);
     } catch (e) {
+        if ((e.message || '').includes('Chưa bày trận')) {
+            showToast('Hãy xếp tướng gốc vào đội hình trước khi khiêu chiến.', true);
+            await openLine({ onBattle: () => challenge() });
+            return;
+        }
         showToast(e.message || 'Không khiêu chiến được', true);
         return;
     }

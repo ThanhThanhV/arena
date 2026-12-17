@@ -66,8 +66,8 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
 | ID | Hạng mục | Loại | Ưu tiên | Cỡ | Phụ thuộc | Xong |
 |---|---|---|---|---|---|---|
 | **Đợt A — Fix bug đang mở** |||||||
-| A1 | Phó bản ngày: bấm Khiêu chiến không hiện trận, nút bị xám — ⏸️ CHỜ KIỂM TRA RUNTIME (CI PASS; rà soát source xác nhận contract và điều kiện enable, chưa có browser/live response) | FE | P0 | S | — | [ ] |
-| A2 | Đội hình gốc trống thì lấy tướng prototype; tướng hướng dẫn 12516 không tự lên đội hình | BE+FE | P0 | M | — | [ ] |
+| A1 | Phó bản ngày: bấm Khiêu chiến không hiện trận, nút bị xám — 🟡 ĐẠT RÀ SOÁT LOGIC FE–BE; runtime chưa kiểm tra | FE | P0 | S | — | [ ] |
+| A2 | Đội hình canonical trống không được fallback prototype; tướng hướng dẫn 12516 tự lên đội hình — 🟡 ĐANG LÀM | BE+FE | P0 | M | — | [ ] |
 | A3 | Lực chiến quái lệch: UIHook 446 vs màn VS 600 | BE+FE | P1 | S | — | [ ] |
 | A4 | Marker đầu tướng trên bản đồ (`UIMap`) bị đen | FE | P2 | S | — | [ ] |
 | A5 | 6 lỗi UI còn mở trong `BUG_AUDIT_CLASSIC.md` (UI-1…UI-6) | FE | P1/P2 | M | — | [ ] |
@@ -141,8 +141,8 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
 
 ## Phần 2 — Chi tiết từng task
 
-### A1 — Phó bản ngày: không hiện trận sau khi Khiêu chiến (P0) — ⏸️ CHỜ KIỂM TRA RUNTIME
-> Trạng thái cập nhật 2026-12-17: CI Maven PASS (run `49960730191`). Rà soát source xác nhận API trả `InstanceTypeDto` với `freeLeft`, `buyLeft`, `maxDifficulty`, `levels`; độ khó đầu tiên được mở khi `maxDifficulty=0`. FE chỉ khóa nút khi `busy` hoặc `freeLeft + buyLeft <= 0`, nên với tài khoản mới còn lượt, điều kiện dữ liệu phải cho phép bấm. Chưa có browser/runtime và response GET thực tế để xác định vì sao nút đang xám trên tài khoản của chủ dự án. Chưa nghiệm thu mở trận/đóng trận/đánh lại; không chuyển sang A2.
+### A1 — Phó bản ngày: không hiện trận sau khi Khiêu chiến (P0) — 🟡 ĐẠT RÀ SOÁT LOGIC FE–BE
+> Trạng thái cập nhật 2026-12-17: CI Maven PASS (run `49960730191`). Đã đối chiếu contract API, điều kiện enable, dữ liệu trận và luồng gọi battle giữa FE–BE; logic source khớp nhau. Theo tiêu chí chủ dự án chốt, review logic được xem là đạt và tiếp tục task kế tiếp. Chưa có browser/runtime hoặc response GET thực tế nên không tuyên bố runtime đã kiểm tra; A1 vẫn chưa đánh dấu [x] chờ kiểm thử trực tiếp khi có môi trường.
 - **Hiện trạng:** Ở `UIAdventureDaily`, bấm Khiêu chiến thì `POST /api/original/instances/{type}/challenge/{difficulty}` trả 200, nhưng không chuyển sang màn đánh. Nút Khiêu chiến bị xám luôn.
 - **File:** `static/classic/screens/adventure.js` (hàm `fightDungeon`/xử lý challenge), `static/classic/screens/battle.js`.
   - Tham khảo cách `tower.js` và `hook.js` gọi màn đánh với kết quả trận (`report`) từ `OriginalMonsterBattleService`.
@@ -157,10 +157,10 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
   - Càn quét hoạt động.
   - Console không có lỗi.
 
-### A2 — Đội hình gốc trống / tướng hướng dẫn không tự lên đội hình (P0)
+### A2 — Đội hình canonical trống không được fallback prototype; tướng hướng dẫn tự lên đội hình (P0) — 🟡 ĐANG LÀM
 - **Hiện trạng:**
-  1. Đội hình tướng gốc trống thì `CombatTeamBuilderService` lấy tướng prototype (`SCI_AEGIS`…) để đánh.
-  2. Sau triệu hồi hướng dẫn (`POST /api/original-heroes/tutorial-first-summon` → tướng 12516 Angewomon), tướng không tự lên đội hình.
+  1. Đội hình canonical trống nhưng `CombatTeamBuilderService` đang fallback sang tướng prototype (`SCI_AEGIS`…).
+  2. Phần thưởng hướng dẫn 12516 Angewomon được cấp qua collection nhưng chưa tự ghi vào đội hình canonical.
 - **File:**
   - `CombatTeamBuilderService`, `OriginalHeroFormationService`, `OriginalHeroAcquisitionService`, `PlayerBootstrapService`, `GameStateService`.
   - FE: `screens/hook.js`, `screens/line.js`.

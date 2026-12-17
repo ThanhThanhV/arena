@@ -29,7 +29,9 @@ class OriginalHeroFormationServiceTest {
         var slots = mock(FormationSlotRepository.class);
         var player = player(77L);
         when(bootstrap.getOrCreateDefaultPlayer()).thenReturn(player);
+        when(heroes.findByPlayerIdOrderByIdAsc(77L)).thenReturn(List.of(hero(125L, 12516L)));
         when(slots.findByPlayerIdOrderBySlotIndexAsc(77L)).thenReturn(List.of());
+        when(slots.save(any(FormationSlot.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         var service = new OriginalHeroFormationService(bootstrap, players, heroes, slots);
         var result = service.getFormation();
@@ -38,6 +40,30 @@ class OriginalHeroFormationServiceTest {
         assertEquals(1, result.playerLevel());
         assertEquals(List.of(1, 3, 5, 6, 8),
                 result.slots().stream().map(OriginalHeroFormationService.SlotDto::gridCell).toList());
+        assertEquals(125L, result.slots().get(2).originalHeroInstanceId(),
+                "Tutorial hero 12516 must be assigned to the middle formation slot.");
+        assertEquals(5, result.slots().size());
+        verify(slots, times(5)).save(argThat(slot -> slot.getHeroInstanceId() == null));
+    }
+
+    @Test
+    void usesFirstOwnedOriginalHeroWhenTutorialHeroIsNotOwned() {
+        var bootstrap = mock(PlayerBootstrapService.class);
+        var players = mock(PlayerProfileRepository.class);
+        var heroes = mock(OriginalHeroInstanceRepository.class);
+        var slots = mock(FormationSlotRepository.class);
+        var player = player(77L);
+        when(bootstrap.getOrCreateDefaultPlayer()).thenReturn(player);
+        when(heroes.findByPlayerIdOrderByIdAsc(77L)).thenReturn(List.of(
+                hero(101L, 41514L), hero(102L, 12517L)));
+        when(slots.findByPlayerIdOrderBySlotIndexAsc(77L)).thenReturn(List.of());
+        when(slots.save(any(FormationSlot.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        var result = new OriginalHeroFormationService(bootstrap, players, heroes, slots).getFormation();
+
+        assertEquals(101L, result.slots().get(2).originalHeroInstanceId());
+        assertTrue(result.slots().stream().filter(slot -> slot.slotIndex() != 2)
+                .allMatch(slot -> slot.originalHeroInstanceId() == null));
     }
 
     @Test

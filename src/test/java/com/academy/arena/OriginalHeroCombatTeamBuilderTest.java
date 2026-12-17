@@ -37,6 +37,41 @@ import static org.mockito.Mockito.*;
 class OriginalHeroCombatTeamBuilderTest {
 
     @Test
+    void refusesPrototypeFallbackWhenNoOriginalHeroIsOwned() {
+        HeroInstanceRepository legacyHeroes = mock(HeroInstanceRepository.class);
+        FormationSlotRepository slots = mock(FormationSlotRepository.class);
+        OriginalHeroInstanceRepository originalHeroes = mock(OriginalHeroInstanceRepository.class);
+        GameCatalog prototypeCatalog = mock(GameCatalog.class);
+        PlayerProfile player = new PlayerProfile();
+        player.setId(8L);
+        player.setFormationPattern(FormationPattern.BALANCED);
+        when(slots.findByPlayerIdOrderBySlotIndexAsc(8L)).thenReturn(List.of());
+        when(originalHeroes.findByPlayerIdOrderByIdAsc(8L)).thenReturn(List.of());
+
+        CombatTeamBuilderService builder = new CombatTeamBuilderService(
+                legacyHeroes, slots,
+                mock(EquipmentInstanceRepository.class),
+                mock(GuildTechRepository.class),
+                mock(TalentItemRepository.class),
+                mock(SigilRepository.class),
+                mock(RelicRepository.class),
+                mock(ArtifactService.class),
+                mock(DuelDiskService.class),
+                prototypeCatalog,
+                mock(StatCalculatorService.class),
+                originalHeroes, mock(OriginalHeroCatalog.class),
+                mock(OriginalHeroCombatProfileService.class)
+        );
+
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> builder.buildActiveFormationTeam(player));
+
+        assertEquals("Chưa bày trận", error.getMessage());
+        verify(prototypeCatalog, never()).getHero(anyString());
+        verify(legacyHeroes, never()).findByPlayerIdOrderByIdAsc(8L);
+    }
+
+    @Test
     void buildsCampaignTeamFromOwnedOriginalHeroWithoutLoadingPrototypeTemplate() {
         HeroInstanceRepository legacyHeroes = mock(HeroInstanceRepository.class);
         FormationSlotRepository slots = mock(FormationSlotRepository.class);
@@ -55,12 +90,7 @@ class OriginalHeroCombatTeamBuilderTest {
         instance.setPlayerId(7L);
         instance.setOriginalHeroId(12516L);
 
-        FormationSlot slot = new FormationSlot();
-        slot.setPlayerId(7L);
-        slot.setSlotIndex(0);
-        slot.setOriginalHeroInstanceId(71L);
-
-        when(slots.findByPlayerIdOrderBySlotIndexAsc(7L)).thenReturn(List.of(slot));
+        when(slots.findByPlayerIdOrderBySlotIndexAsc(7L)).thenReturn(List.of());
         when(originalHeroes.findByPlayerIdOrderByIdAsc(7L)).thenReturn(List.of(instance));
 
         OriginalHeroBaseProfile base = new OriginalHeroBaseProfile(
