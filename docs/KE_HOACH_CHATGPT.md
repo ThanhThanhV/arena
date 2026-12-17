@@ -3,7 +3,7 @@
 > Danh sách đầy đủ chức năng gốc ↔ trạng thái hiện tại: **`docs/TONG_HOP_CHUC_NANG_HVBV.md`**.
 > Lập ngày 2026-12-17 (Claude), dựa trên rà soát code hiện tại trên working tree, `docs/BE_ORIGINAL_AUDIT.md`, `docs/BUG_AUDIT_CLASSIC.md`, `docs/CLASSIC_ROADMAP.md`, `docs/AI_WORKLOG.md` và client gốc (Lua) của Học Viện Bá Vương.
 > **Bộ skill cho ChatGPT:** `docs/chatgpt-skills/` (đọc `00-HUONG-DAN-SU-DUNG.md`).
-> Cách dùng: mỗi lần giao 1 task (ví dụ `A1`), dán **Phần 0 (Quy tắc chung)** + nguyên mục task đó cho ChatGPT. Làm xong task nào thì đánh dấu `[x]` ở bảng Phần 1 và ghi 1 dòng vào `docs/AI_WORKLOG.md`.
+> Cách dùng: mỗi lần giao 1 task (ví dụ `A1`), dán **Phần 0 (Quy tắc chung)** + nguyên mục task đó cho ChatGPT. Mỗi lần bắt đầu/tiếp tục/đổi trạng thái task, phải cập nhật đồng thời trạng thái ngay cạnh tên task trong bảng Phần 1 và ngay trên tiêu đề chi tiết task ở Phần 2 (ví dụ `🟡 ĐANG LÀM`, `⏸️ CHỜ KIỂM TRA`, `✅ HOÀN THÀNH`, `🔴 BỊ CHẶN`); ghi diễn biến và bằng chứng vào `docs/AI_WORKLOG.md`. Chỉ đánh dấu `[x]` khi đủ nghiệm thu, gồm kiểm tra runtime nếu task yêu cầu.
 
 ---
 
@@ -66,7 +66,7 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
 | ID | Hạng mục | Loại | Ưu tiên | Cỡ | Phụ thuộc | Xong |
 |---|---|---|---|---|---|---|
 | **Đợt A — Fix bug đang mở** |||||||
-| A1 | Phó bản ngày: bấm Khiêu chiến không hiện trận, nút bị xám | FE | P0 | S | — | [ ] |
+| A1 | Phó bản ngày: bấm Khiêu chiến không hiện trận, nút bị xám — 🟡 ĐANG LÀM (CI PASS; runtime/browser chưa kiểm tra) | FE | P0 | S | — | [ ] |
 | A2 | Đội hình gốc trống thì lấy tướng prototype; tướng hướng dẫn 12516 không tự lên đội hình | BE+FE | P0 | M | — | [ ] |
 | A3 | Lực chiến quái lệch: UIHook 446 vs màn VS 600 | BE+FE | P1 | S | — | [ ] |
 | A4 | Marker đầu tướng trên bản đồ (`UIMap`) bị đen | FE | P2 | S | — | [ ] |
@@ -141,7 +141,8 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
 
 ## Phần 2 — Chi tiết từng task
 
-### A1 — Phó bản ngày: không hiện trận sau khi Khiêu chiến (P0)
+### A1 — Phó bản ngày: không hiện trận sau khi Khiêu chiến (P0) — 🟡 ĐANG LÀM
+> Trạng thái cập nhật 2026-12-17: CI Maven PASS (run `49960730191`); chưa xác minh JavaScript/browser runtime, đóng trận và thử lại, cũng chưa xác minh nguyên nhân nút xám theo số lượt thực tế. Không chuyển sang A2 cho đến khi hoàn tất các kiểm tra này.
 - **Hiện trạng:** Ở `UIAdventureDaily`, bấm Khiêu chiến thì `POST /api/original/instances/{type}/challenge/{difficulty}` trả 200, nhưng không chuyển sang màn đánh. Nút Khiêu chiến bị xám luôn.
 - **File:** `static/classic/screens/adventure.js` (hàm `fightDungeon`/xử lý challenge), `static/classic/screens/battle.js`.
   - Tham khảo cách `tower.js` và `hook.js` gọi màn đánh với kết quả trận (`report`) từ `OriginalMonsterBattleService`.
