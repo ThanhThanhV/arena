@@ -78,7 +78,7 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
 | A10 | Quét UI nốt các màn chưa kiểm (ghi lỗi mới vào BUG_AUDIT) | QA | P1 | M | A1–A9 | [ ] |
 | A11 | Hiển thị sao/ô tướng theo gốc ở các màn còn lại (Bày trận, Triệu hồi `UIObtain`, Cộng Hưởng, Điện Anh Linh…) — 🟢 FE SOURCE REVIEW PASS: Bày trận/Cộng Hưởng/Điện Anh Linh/Triệu hồi phe dùng `originalStarBadge`; `UIObtain` dùng đúng `Panel_star_1..5` từ CSB gốc; Đấu Trường/Tháp không có dữ liệu sao tướng để render | FE | P2 | S | — | [x] |
 | A12 | Thức Tỉnh — phần còn sót: ô "+" nguồn nhận tướng (`UIGetAway`), khóa tướng ở các luồng tiêu hao khác — 🟡 ĐANG LÀM: contract CollectionDto + khóa Điều Trả đã sửa, CI PASS; còn dựng `UIGetAway` theo CSB gốc (layout JSON chưa export) | BE+FE | P2 | S | — | [ ] |
-| A13 | `Button_soul` đang bị dùng làm "Giải tán" — gốc là **Đúc Hồn**; chuyển Giải tán/Điều trả về đúng chỗ gốc — 🟡 ĐANG LÀM: tách đúng nút; khôi phục guard tướng khóa + contract CollectionDto + regression test; CSB gốc đã có (107 node); còn export JSON/texture pack + FE popup + BE Phụ Linh | FE | P1 | S | — | [ ] |
+| A13 | `Button_soul` đang bị dùng làm "Giải tán" — gốc là **Đúc Hồn**; chuyển Giải tán/Điều trả về đúng chỗ gốc — 🟡 ĐANG LÀM: source audit UIEquipSoul hoàn tất; PR #5 guard/DTO/regression đã push, CI run 748 PASS, run 749 đang chạy; chưa triển khai BE persistence/API/combat và FE popup; CSB gốc 107 node, còn export JSON/texture | FE | P1 | S | — | [ ] |
 | **Đợt B — FE còn thiếu cho BE đã có / màn còn HTML tự dựng** |||||||
 | B1 | Cung Hades (Purgatory) — dựng FE từ `UITowerPurgatory` | FE | P1 | M | — | [ ] |
 | B2 | Đồ Giám (Codex) đang là HTML tự dựng → CSB gốc `UIHandbook` | FE | P2 | M | — | [ ] |
@@ -426,7 +426,7 @@ Làm xong:
 - Đã xác nhận client `UIResearch.lua`: tự chọn Điều Trả lọc `lock == 0` (fastput), chọn thủ công từ chối `lock == 1` với tip 1724. Đã enforce ở BE (preview, Điều Trả đơn, hàng loạt) và lọc FE. Cộng Hưởng không thấy client chặn `hero.lock` khi gán ô; không tự thêm luật.
 - **CI A12:** run `50055308215` PASS — Maven 220 tests, 0 failures, 0 errors, 2 skipped; Classic JavaScript syntax PASS.
 
-### A13 — `Button_soul` dùng sai chức năng (P1) — 🟡 ĐANG LÀM
+### A13 — `Button_soul` dùng sai chức năng (P1) — 🟡 ĐANG LÀM · source audit xong; BE/FE Phụ Linh chưa triển khai
 - Trong gốc, `UIMyHero.showEquip` chỉ hiện `Button_soul` ở tab Trang Bị khi tướng đạt ≥10★ và có đủ 4 kỹ năng cố định; `showBaseinfo` ẩn nút. Bấm nút mở `UIEquipSoul` và truyền `heroData`.
 - `UIEquipSoul.lua` và `UIEquipSoul.csb` đều có trong repo. CSB gốc 720×1280, 107 node; layout có đủ 4 ô Phụ Linh, kỹ năng hiện tại/kế tiếp, chi phí, tăng cấp, tái đúc và chọn phôi. Không cần vẽ lại layout.
 - `csb-ui.js` đã có `openHvbvScreen/loadLayout`; tuy nhiên `/assets/hvbv-pack/ui/layouts/UIEquipSoul.json` và texture pack được exporter sinh ở thư mục local bị gitignore, chưa có trong runtime pack. Cần đưa `UIEquipSoul.csb` vào quy trình export pack và kiểm tra tất cả texture.
