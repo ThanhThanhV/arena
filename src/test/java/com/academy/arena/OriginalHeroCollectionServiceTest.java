@@ -38,7 +38,7 @@ class OriginalHeroCollectionServiceTest {
         starter.setStars(5);
         starter.setShards(0);
         when(repository.getCollectionRevision(77L))
-                .thenReturn(new Object[]{0L, 0L, 0L}, new Object[]{1L, 0L, 902L});
+                .thenReturn(List.<Object[]>of(new Object[]{0L, 0L, 0L}), List.<Object[]>of(new Object[]{1L, 0L, 902L}));
         when(repository.findByPlayerIdOrderByIdAsc(77L)).thenReturn(List.of(starter));
 
         var service = new OriginalHeroCollectionService(catalog, bootstrap, repository, acquisition);
@@ -72,7 +72,7 @@ class OriginalHeroCollectionServiceTest {
         tohka.setStars(5);
         tohka.setShards(0);
         when(repository.getCollectionRevision(77L))
-                .thenReturn(new Object[]{1L, 0L, 901L}, new Object[]{1L, 0L, 901L});
+                .thenReturn(List.<Object[]>of(new Object[]{1L, 0L, 901L}), List.<Object[]>of(new Object[]{1L, 0L, 901L}));
         when(repository.findByPlayerIdOrderByIdAsc(77L)).thenReturn(List.of(tohka));
 
         var service = new OriginalHeroCollectionService(catalog, bootstrap, repository, acquisition);
@@ -116,7 +116,7 @@ class OriginalHeroCollectionServiceTest {
         tohka.setStars(5);
         tohka.setShards(0);
         when(repository.getCollectionRevision(88L))
-                .thenReturn(new Object[]{1L, 1L, 901L}, new Object[]{1L, 2L, 901L});
+                .thenReturn(List.<Object[]>of(new Object[]{1L, 1L, 901L}), List.<Object[]>of(new Object[]{1L, 2L, 901L}));
         when(repository.findByPlayerIdOrderByIdAsc(88L)).thenReturn(List.of(tohka));
 
         var service = new OriginalHeroCollectionService(catalog, bootstrap, repository, acquisition);
