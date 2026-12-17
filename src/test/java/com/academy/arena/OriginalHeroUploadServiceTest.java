@@ -103,4 +103,17 @@ class OriginalHeroUploadServiceTest {
         assertTrue(heroRepo.findById(d1.getId()).isEmpty());
         assertTrue(heroRepo.findById(d2.getId()).isEmpty());
     }
+
+    @Test
+    void lockedHeroCannotBeUploadedToHeroUploadHall() {
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayer();
+        addHero(p.getId(), 12516L, 5, 1);
+        OriginalHeroInstance locked = addHero(p.getId(), 11512L, 5, 1);
+        locked.setLocked(true);
+        heroRepo.save(locked);
+
+        assertThrows(IllegalStateException.class, () -> uploadService.uploadHeroes(List.of(locked.getId())));
+        assertTrue(heroRepo.findById(locked.getId()).isPresent());
+        assertTrue(uploadService.getOverview().eligible().stream().noneMatch(e -> e.instanceId() == locked.getId()));
+    }
 }

@@ -116,7 +116,11 @@ async function openAchievementsPopup(overview, onClaimed) {
 async function openSelectUploadPopup(overview, onUploaded) {
     const ui = await openHvbvScreen('UIHeroUploadSelect');
     ui.hide('Panel_item_hero');
-    ui.text('Text_tips', 'Chọn Anh Hùng từ 5★ trở lên (chưa ra trận) để tải lên Điện Anh Linh');
+    const tipsEl = ui.text('Text_tips', 'Chọn Anh Hùng từ 5★ trở lên (chưa ra trận) để tải lên Điện Anh Linh');
+    if (tipsEl) {
+        const curBottom = parseFloat(tipsEl.style.bottom || '0');
+        if (curBottom > 0) tipsEl.style.bottom = `${curBottom - 10}px`;
+    }
     ui.text('Text_upload', 'Xác nhận tải lên');
     ui.text('Text_no_list_des', 'Chưa có Anh Hùng dự bị 5★+ nào khả dụng');
 
@@ -186,6 +190,7 @@ async function openSelectUploadPopup(overview, onUploaded) {
                 const res = await GameApi.uploadHeroSouls(ids);
                 ui.close();
                 showToast(res.message || 'Đã tải lên Điện Anh Linh!');
+                document.dispatchEvent(new Event('classic:original-heroes-changed'));
                 await refreshState();
                 await onUploaded();
             } catch (e) {
@@ -231,14 +236,15 @@ export async function openHeroUpload() {
                     ? `Anh Linh Chi Lễ Lv.${overview.currentTierId} (Đã nhận)`
                     : `Anh Linh Chi Lễ Lv.${overview.currentTierId} • Nhận!`;
             }
-            if (giftLock) giftLock.classList.add('hvu-hide');
+            // Image_upload_gift_lock dùng texture common_72.png ("Đã nhận") → chỉ hiện khi đã nhận quà ngày
+            if (giftLock) giftLock.classList.toggle('hvu-hide', !overview.dailyGiftClaimedToday);
         } else {
             if (giftBtn) giftBtn.classList.add('hvu-hide');
             if (giftTxt) {
                 giftTxt.classList.remove('hvu-hide');
                 giftTxt.textContent = 'Tải tướng để mở quà ngày';
             }
-            if (giftLock) giftLock.classList.remove('hvu-hide');
+            if (giftLock) giftLock.classList.add('hvu-hide');
         }
 
         // Hiển thị đội hình Anh Linh đang lưu trú trên Panel_hero_ground
@@ -307,6 +313,7 @@ export async function openHeroUpload() {
             try {
                 const res = await GameApi.rebornHeroSoul(cur.index);
                 showToast(res.message || `${cur.name} đã Giáng Thế!`);
+                document.dispatchEvent(new Event('classic:original-heroes-changed'));
                 await refreshState();
                 await loadAndRender();
             } catch (e) { showToast(e.message || 'Không thể Giáng Thế', true); }

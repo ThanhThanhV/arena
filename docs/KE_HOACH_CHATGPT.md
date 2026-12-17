@@ -75,7 +75,7 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
 | A7 | Thức Tỉnh: đối chiếu FE/BE nguyên liệu, phôi ra trận/Cộng Hưởng — 🟢 FE/BE SOURCE REVIEW + BE REGRESSION TEST + CI PASS | BE+FE | P1 | S | — | [x] |
 | A8 | 2 test phụ thuộc thư mục APK → bỏ qua khi thiếu — 🟢 CODE + MAVEN TEST + JS SYNTAX + CI PASS; PR #1 đã squash-merge vào v2-classic | Test | P1 | S | — | [x] |
 | A9 | Quét chữ Trung trên toàn bộ Classic FE — 🟢 ĐÃ QUÉT 39 JS/HTML + index.html; không còn chuỗi Trung hiển thị, các match còn lại chỉ là regex dọn text gốc/comment | FE | P2 | S | — | [x] |
-| A10 | Quét UI nốt các màn chưa kiểm (ghi lỗi mới vào BUG_AUDIT) | QA | P1 | M | A1–A9 | [ ] |
+| A10 | Quét UI nốt các màn chưa kiểm (ghi lỗi mới vào BUG_AUDIT) — 🟡 Đợt 1 xong (quét & sửa dứt điểm 10 màn Thành Chính: `UILucky`, `UIShopCentre`, `UIShop`, `UIBackOff`, `UIRank`, `UIResonance`, `UIResearch`, `UIHeroUpload`, `UIFriend`, `UIEquip` + 4 lỗi BE; 10/10 PASS live, 230/230 test xanh); còn Đợt 2 (`Anh Hùng 5 tab`, `Bày trận`, `Đi ải`, `Đấu Trường`, `Bang Hội`, `Túi`, `Triệu hồi`) | QA | P1 | M | A1–A9 | [ ] |
 | A11 | Hiển thị sao/ô tướng theo gốc ở các màn còn lại (Bày trận, Triệu hồi `UIObtain`, Cộng Hưởng, Điện Anh Linh…) — 🟢 FE SOURCE REVIEW PASS: Bày trận/Cộng Hưởng/Điện Anh Linh/Triệu hồi phe dùng `originalStarBadge`; `UIObtain` dùng đúng `Panel_star_1..5` từ CSB gốc; Đấu Trường/Tháp không có dữ liệu sao tướng để render | FE | P2 | S | — | [x] |
 | A12 | Thức Tỉnh — phần còn sót: ô "+" nguồn nhận tướng (`UIGetAway`), khóa tướng ở các luồng tiêu hao khác — 🟡 PR #4 đã merge vào v2-classic (merge `3dbc803`); catalog 97 tướng, popup + route 6/7/148, guard khóa + contract/test đã có; source 165/UIExpedList còn thiếu, chưa nghiệm thu toàn bộ | BE+FE | P2 | S | — | [ ] |
 | A13 | `Button_soul` đang bị dùng làm "Giải tán" — gốc là **Đúc Hồn**; chuyển Giải tán/Điều trả về đúng chỗ gốc — 🟡 ĐANG LÀM: PR #5 đã squash-merge vào v2-classic (merge a05b03c), CI run 750 PASS; BE Phụ Linh persistence/API/combat và FE popup/layout vẫn chưa triển khai | FE | P1 | S | — | [ ] |
@@ -89,7 +89,7 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
 | B4 | Túi đồ: tách hẳn đồ prototype khỏi túi gốc | BE+FE | P1 | S | D1 | [ ] |
 | **Đợt C — Thay BE prototype bằng logic gốc** |||||||
 | C1 | Đấu Trường gốc (`arena_pb`) | BE+FE | P1 | L | A2 | [ ] |
-| C2 | Săn Boss gốc (`boss_pb`, tab Boss trong Mạo Hiểm) | BE+FE | P1 | M | — | [ ] |
+| C2 | Săn Boss gốc (`boss_pb`, tab Boss trong Mạo Hiểm) — ✅ HOÀN THÀNH (xuất `original-boss.json` 6 bậc Kurumi `56001..56006`, 11 mốc `TAB_BossLevelReward`, 25 drop `30001..30012`/`30101..30113` vào `original-drops.json`; BE `OriginalBossService` + `/api/original/boss/**`; FE tab Boss trong `adventure.js`; `mvn -B test` 229/229 + kiểm thử live HTTP PASS) | BE+FE | P1 | M | — | [x] |
 | C3 | Thư gốc (`mail_pb`, `TAB_Mail`) — ✅ HOÀN THÀNH (xuất `original-mail.json` 114 mẫu + giới hạn 40 thư / 30 ngày, BE `OriginalMailService` + `/api/original/mail/**` trao đính kèm qua `OriginalRewardService`, FE `UIMail` + `UIMailReward` CSB gốc, kiểm thử tích hợp 225/225 + kiểm thử trình duyệt live PASS 100%) | BE+FE | P1 | S | — | [x] |
 | C4 | Phúc Lợi: Quà VIP theo `TAB_Vip`/`VipPrivilege`/`VipShow` — ✅ HOÀN THÀNH (xuất `original-vip.json` 22 mốc VIP 0–21 + ngưỡng SVIP 18, BE `OriginalVipService` + `/api/original/vip/**` trao quà `TAB_Item` qua `OriginalRewardService`, FE tab Quà VIP trong `misc.js` + `confirm.js`, `mvn -B test` 227/227 + kiểm thử trình duyệt live PASS 100%) | BE+FE | P1 | S | A5 | [x] |
 | C5 | Tháp Hệ gốc (`UITowerRace`, `TAB_RaceTowerOpen` + `TAB_Tower`) | BE+FE | P1 | M | — | [ ] |
@@ -235,7 +235,8 @@ Tất cả nằm trong `screens/misc.js` (riêng UI-6 ở `main.js`). Chi tiết
 - **Làm:** Quét `static/classic/**/*.js` và các layout JSON đang dùng để tìm ký tự CJK (regex `[\u4e00-\u9fff]`). Với mỗi text node còn hiện ra màn hình: dịch sang tiếng Việt hoặc ẩn. Đã biết: `资质:%s`.
 - **Nghiệm thu:** Mở 20 màn chính không thấy chữ Trung nào.
 
-### A10 — Quét UI nốt các màn chưa kiểm (P1)
+### A10 — Quét UI nốt các màn chưa kiểm (P1) — 🟡 ĐÃ XONG ĐỢT 1 (10/10 màn Thành Chính + 4 lỗi BE PASS)
+> Trạng thái cập nhật 2026-12-17 (Gemini): Đã quét live 10 màn Thành Chính (`UIRank`, `UIFriend`, `UIShopCentre`, `UIShop`, `UIResonance`, `UIResearch`, `UIBackOff`, `UIHeroUpload`, `UIEquip`, `UILucky`) + rà soát tĩnh FE–BE; phát hiện và sửa dứt điểm 4 lỗi BE (`BE-2..BE-5`) + 8 màn UI lỗi (chi tiết trong `docs/BUG_AUDIT_CLASSIC.md` Đợt 3). Kiểm thử lại **10/10 màn PASS live** (0 lỗi console, 0 lỗi HTTP 4xx/5xx/404, 0 chữ Trung) và **230/230 `mvn -B test` xanh**. Còn lại Đợt 2: `Anh Hùng (5 tab)`, `Bày trận`, `Đi ải`, `Đấu Trường`, `Bang Hội`, `Túi`, `Triệu hồi`.
 - Các màn chưa quét:
   - Xếp hạng, Bạn bè, Cửa Hàng (`UIShopCentre`), Tháp Cộng Hưởng (`resonance.js`), Nghiên Cứu (`research.js`), Điện Anh Linh (`hero-upload.js`), Xuyên Không.
   - Anh Hùng (5 tab), Bày trận, Đi ải, Tháp, Đấu Trường, Bang Hội, Túi, Triệu hồi.
@@ -296,10 +297,11 @@ Tất cả nằm trong `screens/misc.js` (riêng UI-6 ở `main.js`). Chi tiết
   4. Nối `arena.js` sang API mới.
 - **Nghiệm thu:** Test tích hợp (khiêu chiến thắng thì lên hạng, nhận thưởng lên hạng đúng bảng). Thử trên trình duyệt.
 
-### C2 — Săn Boss gốc (P1)
-- **Hiện trạng:** Tab Boss trong `adventure.js` vẫn gọi `/api/pve/boss/**` prototype.
-- **Gốc:** `boss_pb` (`BOSS_CHALLENGE`), `TAB_BossLevel`, `TAB_BossLevelReward`. Client: tìm trong `src/app/adventure/` và `src/app/mythboss/`.
-- **Làm:** Viết `/api/original/boss/**` (dùng chung `OriginalMonsterBattleService`), mốc sát thương, thưởng, lượt. Nối lại FE.
+### C2 — Săn Boss gốc (P1) — ✅ HOÀN THÀNH
+> Trạng thái cập nhật 2026-12-17 (Gemini): Đã xuất `static/classic/data/original-boss.json` (6 bậc `TAB_BossLevel` Kurumi `56001..56006`, 11 mốc `TAB_BossLevelReward` `2.000..230.000` ST, lượt miễn phí `TAB_Vip[10051]=2`, lượt mua `TAB_Vip[10052]=2`, giá mua `TAB_PurchaseTimes[12]=[100,200]` KC, khung giờ `TAB_GlobleValue[10079]=8..[10080]=22`) và bổ sung đủ 25 DropID Boss (`30001..30012`, `30101..30113`) vào `original-drops.json` (0 missing). Đã tạo `OriginalBossCatalog`, `OriginalBossState` (bảng mới `original_boss_states`), `OriginalBossStateRepository`, `OriginalBossDtos`, `OriginalBossService` (dùng `OriginalMonsterBattleService` có guard 400 `"Chưa bày trận"`, trao `EveryReward=30010` và 11 mốc qua `OriginalRewardService`), `OriginalBossApiController` (`/api/original/boss/**`) và gắn dọn Guest trong `GuestCleanupService`. Đã nối FE `core/api.js` + `screens/adventure.js` (thay hoàn toàn `/api/pve/boss/**` prototype, mở `UILine` trước trận, hiển thị chân dung Kurumi `herohead_425091.png`, thưởng mỗi lượt & 11 mốc bằng `itemCell`, nút mua lượt khi hết lượt miễn phí), tăng cache-buster `main.js?v=c20`. Kiểm thử: `node --check` 39/39 JS xanh, `OriginalBossApiIntegrationTest` 2/2 + toàn bộ `mvn -B test` **229/229 xanh** (0 fail, 0 error), kiểm thử live HTTP trên `http://localhost:8080/` PASS toàn luồng (GET overview, guard 400, challenge Kurumi, buy 100 KC, static assets 200). Ghi rõ QUY ƯỚC Q11 trong `docs/BE_ORIGINAL_AUDIT.md`.
+- **Hiện trạng:** Đã thay tab Boss trong `adventure.js` sang `/api/original/boss/**`.
+- **Gốc:** `boss_pb` (`BOSS_CHALLENGE`), `TAB_BossLevel`, `TAB_BossLevelReward`, `TAB_Vip[10051/10052]`, `TAB_PurchaseTimes[12]`.
+- **Làm:** Đã hoàn thành BE `/api/original/boss/**`, test tích hợp và nối FE `adventure.js`.
 
 ### C3 — Thư gốc (P1) — ✅ HOÀN THÀNH
 > Trạng thái cập nhật 2026-12-17 (Gemini): Đã xuất `original-mail.json` (114 mẫu `TAB_Mail`, `TAB_GlobleValue[60]=40`, `TAB_GlobleValue[61]=30`) qua `art-src/tools/hvbv_original_tables.py` và xuất bố cục `UIMailReward.json`. Đã triển khai `OriginalMailCatalog`, `OriginalMailMessage` (bảng mới `original_mail_messages` hỗ trợ soft-delete tránh tái cấp thư khởi đầu), `OriginalMailService` và `/api/original/mail/**` (`GET`, `/{id}/read`, `/{id}/claim`, `/claim-all`, `/delete`), trao đính kèm qua `OriginalRewardService`, gắn dọn Guest trong `GuestCleanupService` và gửi thư `TAB_Mail[1]` khi gia nhập/lập Guild trong `GuildService`. Đã nối FE `UIMail` + popup `UIMailReward` trong `screens/misc.js` (nút `Xóa đã đọc`, `Nhận hết`, hiển thị icon `TAB_Item`, định dạng hạn dùng theo `UIMail.lua`, dọn chữ Trung chỉ trên node lá để giữ nhãn `Nhận`/`Xóa`). Kiểm thử: `OriginalMailApiIntegrationTest` + toàn bộ `mvn -B test` **225/225 xanh**, kiểm thử trình duyệt live trên `http://localhost:8080/` PASS 100% (0 lỗi console, 0 lỗi mạng, 0 chữ Trung).

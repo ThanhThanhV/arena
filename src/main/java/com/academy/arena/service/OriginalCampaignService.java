@@ -107,10 +107,16 @@ public class OriginalCampaignService {
     private final StatCalculatorService statCalc;
     private final OriginalMonsterBattleService monsterBattle;
     private OriginalMissionService missionService;
+    private OriginalVipService vipService;
 
     @Autowired(required = false)
     public void setMissionService(OriginalMissionService missionService) {
         this.missionService = missionService;
+    }
+
+    @Autowired(required = false)
+    public void setVipService(OriginalVipService vipService) {
+        this.vipService = vipService;
     }
 
     public OriginalCampaignService(PlayerBootstrapService bootstrap,
@@ -164,9 +170,9 @@ public class OriginalCampaignService {
         return st;
     }
 
-    /** VIP gốc chưa có hệ nạp → VIP0 (QUY ƯỚC: chưa có cổng thanh toán). */
+    /** Đọc cấp VIP gốc thật từ TAB_VipPrivilege (mặc định 0 khi chưa có EXP VIP). */
     private int vipLevel(PlayerProfile p) {
-        return 0;
+        return vipService == null || p == null ? 0 : vipService.getCurrentVipLevel(p.getId());
     }
 
     private long maxHangupSeconds(int vip) {

@@ -1,5 +1,26 @@
 # Báo Cáo Kiểm Thử E2E & Danh Sách Lỗi Tồn Đọng (`v2-classic`)
 
+## Đợt kiểm thử 3 (`2026-12-17` — A10 Đợt 1: Quét 10 màn Thành Chính + Rà soát BE)
+
+- **Backend (4 lỗi phát hiện khi rà soát code & hợp đồng FE–BE — ✅ Đã sửa & kiểm thử 230/230 xanh):**
+  - [x] **BE-2 (P1) · Đặc quyền VIP gốc chưa nối sang Chinh chiến & Phó bản ngày**: `OriginalCampaignService.vipLevel()` và `OriginalPveService` trước đó cố định VIP 0. Đã nối `OriginalVipService.getCurrentVipLevel()` & `getInstanceBuyLimit()` để VIP 1+ tăng thật giới hạn treo máy (`14h+`) và lượt mua Phó bản ngày (`TAB_Vip` 10032). (Regression test trong `OriginalVipApiIntegrationTest`.)
+  - [x] **BE-3 (P1) · `OriginalHeroUploadService` thiếu guard khóa tướng & dọn `ResonanceSlot`**: Đã chặn tải tướng đang khóa (`hero.isLocked()`) lên Điện Anh Linh, loại tướng khóa khỏi danh sách `eligible`, và tự xóa `ResonanceSlot` nếu tướng đang Cộng Hưởng. (Regression test trong `OriginalHeroUploadServiceTest`.)
+  - [x] **BE-4 (P2) · `ResonanceService.getOverview()` ghi đồng bộ không khóa `PlayerProfile`**: Đã dùng `playerRepo.findByIdForUpdate(...)` tránh xung đột 409 khi gọi song song.
+  - [x] **BE-5 (P0) · `OriginalShopExtrasService.getShop()` đụng khóa lạc quan khi gọi song song `shopId=1` & `shopId=3`**: Đã khóa `PlayerProfile` trong `getShop()` và gọi tuần tự trên `misc.js`, hết tình trạng tab `Tinh Linh` nhận `null` và trống trơn.
+- **Trình duyệt live (`http://localhost:8080/` — Quét 10 màn Thành Chính chưa kiểm, sửa & kiểm thử lại 10/10 PASS, 0 lỗi console, 0 lỗi 4xx/5xx/404, 0 chữ Trung):**
+  - [x] **A10-1 (P0) · `UILucky` (Tầm Bảo)**: Ẩn lớp trắng mờ `Panel_probability` đè kín vòng quay & che nút `Lịch sử`, chỉnh khoảng cách nhãn `1 Vé`/`10 Vé`, bỏ nút `Đóng` trùng trên modal lịch sử. (`screens/treasure.js`)
+  - [x] **A10-2 (P0/P1) · `UIShopCentre` (Cửa Hàng)**: Sửa dọn CJK chỉ ở node lá (hết mất chữ 4 tab & nút `Làm mới`), ẩn `Panel_skill_show`/`Panel_item_show` (hết `"Lượt đã làm mới:"` & `"99999"`), co gọn 4 tab vừa khung (`Bang Hội` không tràn mép phải), đổi 11 icon mảnh/thẻ tướng trên tab `Anh Hùng` sang `HeroHead/herohead_*.png` (hết 11 lỗi 404). (`screens/misc.js`)
+  - [x] **A10-3 (P0/P1) · `UIBackOff` (Xuyên Không) & `UICity`**: Đưa `Button_back` từ `left: 3051px` ngoài bản đồ về vùng kéo được (`left: 1120px`), giữ `Máy Dẫn Lực` trên 1 dòng; dịch 5 chuỗi Trung bên trong `UIBackOff` (`Tái Sinh`, `Đổi Hệ`, `Xuyên Không`, `Bản Thể`, `Mảnh Ngẫu Nhiên`) và thay `"456789"` bằng số dư Kim Cương thật. (`main.js`, `screens/research.js`)
+  - [x] **A10-4 (P1) · `UIRank` & `UIRankShow` (Xếp Hạng)**: Hiện trạng thái `"Đang tải bảng xếp hạng..."` ngay khi mở (hết flash chữ Trung `本服前5名达成玩家`), thêm ellipsis gọn trong khung thẻ và đưa `"Hạng bạn: #... ›"` lên góc trên phải tách khỏi chỉ số phía dưới. (`screens/rank.js`)
+  - [x] **A10-5 (P1/P2) · `UIResonance` & `UIResonanceSelectHero` (Tháp Cộng Hưởng)**: Thay `等级:LV%s` thành `Cấp: Lv.N`, chỉnh tab `Cấp Cộng Hưởng` không cắt chữ, thu gọn nhãn trụ tránh đè `Trụ #3`, tăng tương phản dòng mô tả, ẩn đúng `Image_2` mang texture `title_12` (`"Chọn tiêu hao"`) để hiện rõ `"Chọn Tướng Cộng Hưởng"`, căn giữa nút `"Đồng Bộ"`. (`screens/resonance.js`)
+  - [x] **A10-6 (P1) · `UIResearch` (Nghiên Cứu — Thức Tỉnh)**: Dọn sạch `英雄名字`/`英雄名字七个字`, hiển thị chân dung tướng đang chọn trên bệ đá trung tâm `Panel_hero_show`, bỏ lặp `(5★) (5★)`, thêm ellipsis tránh đè nút `?`. (`screens/research.js`)
+  - [x] **A10-7 (P2) · `UIShop` (Tiệm)**: Thêm ellipsis cho tên vật phẩm hàng 1 và tăng tương phản/đẩy `"Đã làm mới: 0/100"` xuống dưới tránh chạm nhãn `-30%`. (`screens/misc.js`)
+  - [x] **A10-8 (P2) · `UIHeroUpload` (Điện Anh Linh)**: Chỉ hiện dấu `Đã nhận` (`Image_upload_gift_lock`) khi thực sự đã nhận quà ngày (ẩn khi `0/10`), đẩy dòng phụ trong modal `Tải Anh Hùng` tách khỏi banner. (`screens/hero-upload.js`)
+  - [x] **UIFriend (Bạn bè)** & **UIEquip (Đúc)**: PASS ngay lượt quét đầu (0 lỗi console, 0 lỗi mạng, 0 chữ Trung).
+  - *Còn lại (A10 Đợt 2):* Quét live nốt các màn `Anh Hùng (5 tab)`, `Bày trận`, `Đi ải`, `Đấu Trường`, `Bang Hội`, `Túi`, `Triệu hồi`.
+
+---
+
 ## Đợt kiểm thử 2 (`2026-12-16` — Sau GĐ 6.0c/d/f & GĐ 6.1 đợt 1–2)
 
 - **Backend (`mvn -B test`):** **205/208 xanh**, phát hiện **3 lỗi test** do bật tạm 1 tỉ tài nguyên trên `academy.starter.test-mode=true`:

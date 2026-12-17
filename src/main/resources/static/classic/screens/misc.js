@@ -556,7 +556,17 @@ export async function openShop() {
         const html = icon || `<div style="font-size:64px;line-height:100px;text-align:center">${escapeHtml(o.icon || '🎁')}</div>`;
         mountItem(q('Panel_item'), itemCell({ iconHtml: html, quality: o.discountPct > 0 ? 5 : 4 }));
         const nm = slot.querySelector('[data-n="Text_item_name"]');
-        if (nm) { nm.textContent = o.name; nm.style.fontSize = '18px'; nm.style.whiteSpace = 'nowrap'; }
+        if (nm) {
+            nm.textContent = o.name;
+            nm.style.display = 'block';
+            nm.style.width = '166px';
+            nm.style.maxWidth = '166px';
+            nm.style.fontSize = '16px';
+            nm.style.whiteSpace = 'nowrap';
+            nm.style.overflow = 'hidden';
+            nm.style.textOverflow = 'ellipsis';
+            nm.style.textAlign = 'center';
+        }
         const ci = q('Image_item_icon');
         if (ci) { ci.style.backgroundImage = ''; ci.innerHTML = packIcon(emojiIconKey(o.currencyIcon) || CUR_KEY[o.currency] || 'cur:GOLD', 40) || ''; }
         const cost = q('Text_cost_num'); if (cost) { cost.textContent = fmtCompact(o.price); cost.style.fontSize = '22px'; }
@@ -613,7 +623,10 @@ export async function openShop() {
         ui.text('Text_refresh', 'Làm mới');
         ui.text('Text_refresh_cost', fmt(shop.paidRefreshGems));
         const coin = ui.el('Image_coin'); if (coin) { coin.style.backgroundImage = ''; coin.innerHTML = packIcon('cur:GEMS', 40) || ''; }
-        ui.text('Text_refresh_times', `${shop.refreshesUsedToday}/${shop.maxDailyRefreshes}`);
+        const r0 = ui.el('Text_refresh_0');
+        if (r0) { r0.style.bottom = '238px'; r0.style.left = '80px'; r0.style.color = '#ffe9a6'; r0.style.textShadow = '0 1px 3px #000'; }
+        const rt = ui.el('Text_refresh_times');
+        if (rt) { rt.textContent = `${shop.refreshesUsedToday}/${shop.maxDailyRefreshes}`; rt.style.bottom = '238px'; rt.style.left = '196px'; rt.style.color = '#ffe9a6'; rt.style.textShadow = '0 1px 3px #000'; }
         tick();
     }
 
@@ -1060,11 +1073,11 @@ export async function openShopCentre() {
     const ui = await openHvbvScreen('UIShopCentre', { touchClose: false });
     ui.all('Button_back').forEach(b => ui.click(b, () => ui.close()));
     ['ListView_wide', 'ListView_shop', 'Panel_skin', 'Panel_hero_show', 'Panel_skin_show', 'Panel_prop_show',
-        'Image_btn_5', 'Image_btn_6', 'Image_cost_coin_2_bg',
+        'Panel_skill_show', 'Panel_item_show', 'Image_btn_5', 'Image_btn_6', 'Image_cost_coin_2_bg',
         'Button_refresh_free', 'Text_refresh_time', 'Text_time', 'Text_des10', 'Panel_layers']
         .forEach(n => ui.all(n).forEach(e => ui.hide(e)));
     ui.root.querySelectorAll('.hvu-text').forEach(el => {
-        if (/[\u4e00-\u9fff]|%s/.test(el.textContent || '')) el.textContent = '';
+        if (!el.children.length && /[\u4e00-\u9fff]|%s/.test(el.textContent || '')) el.textContent = '';
     });
 
     let tab = 'spirit'; // 'spirit' (TAB_Shop #1) | 'hero' (TAB_Shop #3) | 'arena' | 'guild'
@@ -1074,9 +1087,9 @@ export async function openShopCentre() {
     let guildData = null;
 
     async function load() {
-        const [sp, hr, a, g] = await Promise.all([
-            GameApi.getOriginalShop(1).catch(() => null),
-            GameApi.getOriginalShop(3).catch(() => null),
+        const sp = await GameApi.getOriginalShop(1).catch(() => null);
+        const hr = await GameApi.getOriginalShop(3).catch(() => null);
+        const [a, g] = await Promise.all([
             GameApi.getArenaOverview().catch(() => null),
             GameApi.getGuildOverview().catch(() => null),
         ]);
@@ -1098,20 +1111,20 @@ export async function openShopCentre() {
             const b = ui.el(n);
             if (!b) return;
             b.classList.remove('hvu-hide');
-            b.style.width = '156px';
-            b.style.left = `${34 + idx * 164}px`;
+            b.style.width = '144px';
+            b.style.left = `${4 + idx * 150}px`;
             b.style.backgroundImage = `url('${uiTex(key === tab ? 'ui_shopcentre_4.png' : 'ui_shopcentre_5.png')}')`;
             b.style.cursor = 'pointer';
             b.classList.add('hvu-clickable');
             const t = b.querySelector('[data-n="Text_btn"]');
             if (t) {
                 t.textContent = label;
-                t.style.width = '156px';
+                t.style.width = '144px';
                 t.style.left = '0px';
                 t.style.justifyContent = 'center';
                 t.style.color = key === tab ? '#ffe873' : '#f2e8cf';
                 t.style.textShadow = '0 1px 3px #000';
-                t.style.fontSize = '18px';
+                t.style.fontSize = '17px';
             }
             b.onclick = (ev) => { ev.stopPropagation(); tab = key; draw(); };
         });
@@ -1122,7 +1135,16 @@ export async function openShopCentre() {
             const canRef = Boolean(origView && origView.canRefresh);
             refBtn.classList.toggle('hvu-hide', !canRef);
             if (canRef) {
-                refBtn.querySelectorAll('.hvu-text').forEach(x => { x.textContent = `Làm mới (${origView.refreshCostAmount}💎)`; x.style.fontSize = '17px'; });
+                const costEl = refBtn.querySelector('[data-n="Text_refresh_cost"]');
+                if (costEl) costEl.classList.add('hvu-hide');
+                const txtEl = refBtn.querySelector('[data-n="Text_refresh"]');
+                if (txtEl) {
+                    txtEl.textContent = `Làm mới (${origView.refreshCostAmount}💎)`;
+                    txtEl.style.left = '0px';
+                    txtEl.style.width = '190px';
+                    txtEl.style.justifyContent = 'center';
+                    txtEl.style.fontSize = '17px';
+                }
                 ui.click(refBtn, () => withActionLock(async () => {
                     try {
                         const updated = await GameApi.refreshOriginalShop(origView.shopId);
@@ -1179,7 +1201,11 @@ export async function openShopCentre() {
                     ['Image_grasp', 'Image_exclusive', 'Image_off', 'Text_purchase'].forEach(x => { const e = q(x); if (e) e.classList.add('hvu-hide'); });
                     const sold = q('Image_soldout');
                     if (sold) sold.classList.toggle('hvu-hide', !g.soldOut);
-                    const iconUrl = `/classic-game/res/icon/Item/item_${g.icon || g.itemId}.png`;
+                    const iconId = Number(g.icon || g.itemId || 0);
+                    const isHeroIcon = Number(g.itemId || 0) >= 1600000 || (iconId >= 100000 && iconId <= 999999);
+                    const iconUrl = isHeroIcon
+                        ? heroHeadUrl(iconId)
+                        : `/classic-game/res/icon/Item/item_${iconId}.png`;
                     mountItem(q('Panel_item'), itemCell({ icon: iconUrl, quality: Math.max(2, Math.min(6, g.quality || 3)), count: g.num }));
                     const nm = q('Text_item_name');
                     if (nm) { nm.textContent = g.itemName; nm.style.fontSize = '16px'; nm.style.color = '#fff'; nm.style.justifyContent = 'center'; }

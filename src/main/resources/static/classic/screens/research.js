@@ -30,7 +30,7 @@ function makeHeroMiniCard(h, { selected = false, badge = '', onClick } = {}) {
 async function fetchOwnedWithCatalog() {
     const [col, form] = await Promise.all([
         GameApi.getOriginalHeroCollection(),
-        GameApi.getOriginalFormation().catch(() => ({ slots: [] })),
+        GameApi.getOriginalHeroFormation().catch(() => ({ slots: [] })),
     ]);
     const deployed = new Set((form?.slots || []).map(s => s.originalHeroInstanceId).filter(Boolean));
     // OriginalHeroCollectionService.CollectionDto:
@@ -80,6 +80,10 @@ export async function openResearch(initialTab = 1) {
     const ui = await openHvbvScreen('UIResearch', { touchClose: false });
     ui.all('Button_back').forEach(b => ui.click(b, () => ui.close()));
     ['Panel_hero_item', 'Panel_hero_back'].forEach(n => ui.hide(n));
+    // Dọn toàn bộ chuỗi mẫu tiếng Trung trong các ô phôi/tên tướng trước khi nạp dữ liệu
+    ui.root.querySelectorAll('.hvu-text').forEach(el => {
+        if (!el.children.length && /[\u4e00-\u9fff]|%s/.test(el.textContent || '')) el.textContent = '';
+    });
 
     ui.text('Text_awake', 'Thức Tỉnh');
     ui.text('Text_sendback', 'Điều Trả');
@@ -143,31 +147,84 @@ export async function openResearch(initialTab = 1) {
 
         const cur = owned.find(h => h.instanceId === selectedAwakenId);
         if (!cur) {
+            ui.all('Text_heroname').forEach(el => { el.textContent = ''; });
             ui.text('Text_heroname', 'Chưa có Anh Hùng');
+            [1, 2, 3].forEach(i => ui.hide(`Panel_hero_material_${i}`));
             return;
         }
-        ui.all('Text_heroname').forEach((el, idx) => {
-            if (idx === 0 || el.closest('[data-n="Panel_hero_show"]')) el.textContent = cur.name;
-        });
+        const titleName = ui.root.querySelector('[data-n="Image_title"] [data-n="Text_heroname"]');
+        if (titleName) titleName.textContent = cur.name;
+        const head = cur.selectedModelId || cur.modelId || cur.originalHeroId;
+        const heroShow = ui.el('Panel_hero_show');
+        if (heroShow) {
+            heroShow.innerHTML = '';
+            const ped = document.createElement('div');
+            ped.style.cssText = `position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:172px;height:172px;border-radius:20px;`
+                + `border:3px solid #ffe066;box-shadow:0 8px 24px rgba(0,0,0,.65),0 0 18px rgba(255,215,96,.45);`
+                + `background:#120d22 url('${HEAD}${head}.png') center/cover no-repeat`;
+            heroShow.appendChild(ped);
+        }
+        const mainPanel = ui.el('Panel_hero_main');
+        if (mainPanel) {
+            const mn = mainPanel.querySelector('[data-n="Text_heroname"]');
+            if (mn) { mn.textContent = cur.name; mn.style.fontSize = '15px'; }
+            let av = mainPanel.querySelector('.cl-res-main-av');
+            if (!av) {
+                av = document.createElement('div');
+                av.className = 'cl-res-main-av';
+                av.style.cssText = 'position:absolute;left:50%;top:12px;transform:translateX(-50%);width:86px;height:86px;border-radius:12px;border:2px solid #ffe066;box-shadow:0 4px 12px rgba(0,0,0,.55)';
+                mainPanel.appendChild(av);
+            }
+            av.style.background = `#120d22 url('${HEAD}${head}.png') center/cover no-repeat`;
+        }
         ui.text('Text_star_lv', String(cur.stars));
         ui.text('Text_hero_lv', `Cấp: ${cur.level}`);
 
         try {
             awakenPreview = await GameApi.getOriginalAwakenPreview(cur.instanceId);
-            const prog = await GameApi.getOriginalHeroProgression(cur.instanceId).catch(() => null);
+            const prog = await GameApi.getOriginalHeroInstanceProgression(cur.instanceId).catch(() => null);
             const st = prog?.computedStats;
             if (st) {
-                ui.text('Text_cul_attacknumber', fmtCompact(st.attack || 0));
-                ui.text('Text_lifenumber', fmtCompact(st.maxHp || 0));
-                ui.text('Text_defensenumber', fmtCompact(st.defense || 0));
-                ui.text('Text_speednumber', fmtCompact(st.speed || 0));
+                ui.text('Text_cul_attacknumber', fmtCompact(st.atk ?? st.attack ?? 0));
+                ui.text('Text_lifenumber', fmtCompact(st.hp ?? st.maxHp ?? 0));
+                ui.text('Text_defensenumber', fmtCompact(st.def ?? st.defense ?? 0));
+                ui.text('Text_speednumber', fmtCompact(st.spd ?? st.speed ?? 0));
             }
+            const reqs = awakenPreview?.requirements || [];
+            [1, 2, 3].forEach((slotIdx, i) => {
+                const mp = ui.el(`Panel_hero_material_${slotIdx}`);
+                if (!mp) return;
+                const req = reqs[i];
+                mp.classList.toggle('hvu-hide', !req);
+                const mn = mp.querySelector('[data-n="Text_heroname"]');
+                if (mn) {
+                    const lbl = req ? (String(req.label || '').includes('★') ? req.label : `${req.label} (${req.requiredStars}★)`) : '';
+                    mn.textContent = req ? `${req.count}× ${lbl}` : '';
+                    mn.style.fontSize = '13px';
+                    mn.style.display = 'block';
+                    mn.style.width = '120px';
+                    mn.style.whiteSpace = 'nowrap';
+                    mn.style.overflow = 'hidden';
+                    mn.style.textOverflow = 'ellipsis';
+                    mn.style.textAlign = 'center';
+                }
+            });
             const reqText = awakenPreview?.canAwakenFurther
-                ? `Lên ${awakenPreview.nextStars}★: ${(awakenPreview.requirements || []).map(r => `${r.count}× ${r.label} (${r.requiredStars}★)`).join(' + ')}`
+                ? `Lên ${awakenPreview.nextStars}★: ${reqs.map(r => `${r.count}× ${String(r.label || '').includes('★') ? r.label : `${r.label} (${r.requiredStars}★)`}`).join(' + ')}`
                 : 'Đã đạt mốc Thức Tỉnh tối đa (13★)';
-            ui.text('Text_des_2', reqText);
+            const des2 = ui.el('Text_des_2');
+            if (des2) {
+                des2.textContent = reqText;
+                des2.style.display = 'block';
+                des2.style.width = '480px';
+                des2.style.maxWidth = '480px';
+                des2.style.whiteSpace = 'nowrap';
+                des2.style.overflow = 'hidden';
+                des2.style.textOverflow = 'ellipsis';
+            }
         } catch (e) {
             awakenPreview = null;
+            [1, 2, 3].forEach(i => ui.hide(`Panel_hero_material_${i}`));
             ui.text('Text_des_2', e.message || 'Không tải được thông tin Thức Tỉnh');
         }
     }
@@ -315,6 +372,15 @@ export async function openBackOff() {
     ui.show('Panel_cont_conver', false);
     ui.show('Panel_space_time_return', false);
 
+    ui.root.querySelectorAll('.hvu-text').forEach(el => {
+        if (!el.children.length && /[\u4e00-\u9fff]|456789/.test(el.textContent || '')) el.textContent = '';
+    });
+    ui.text('Text_hero_return', 'Tái Sinh');
+    ui.text('Text_cont_conver', 'Đổi Hệ');
+    ui.text('Text_space_time_return', 'Xuyên Không');
+    ui.text('Text_noumenon', 'Bản Thể');
+    ui.text('Text_random', 'Mảnh Ngẫu Nhiên');
+    ui.text('Text_num', fmtCompact(state.data?.profile?.gems || 0));
     ui.text('Text_tip', 'Tái Sinh đưa Anh Hùng về Cấp 1 (Bậc 0) và hoàn trả 100% Vàng, EXP, Đá Tiến Bậc đã đầu tư.');
     ui.text('Text_preview', 'Chọn Anh Hùng cần Tái Sinh');
     ui.text('Text_choice', 'Tướng đã nâng cấp');
@@ -373,6 +439,7 @@ export async function openBackOff() {
             try {
                 const res = await GameApi.resetOriginalHero(cur.instanceId);
                 showToast(res.message || `Đã tái sinh ${cur.name}!`);
+                document.dispatchEvent(new Event('classic:original-heroes-changed'));
                 await refreshState();
                 await render();
             } catch (e) {

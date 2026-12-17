@@ -81,10 +81,20 @@ public class OriginalPveService {
     private final OriginalMonsterBattleService battles;
     private final ObjectMapper mapper;
     private OriginalMissionService missionService;
+    private OriginalVipService vipService;
 
     @Autowired(required = false)
     public void setMissionService(OriginalMissionService missionService) {
         this.missionService = missionService;
+    }
+
+    @Autowired(required = false)
+    public void setVipService(OriginalVipService vipService) {
+        this.vipService = vipService;
+    }
+
+    private int instanceBuyLimit(Long playerId) {
+        return vipService != null ? vipService.getInstanceBuyLimit(playerId) : pve.vip0().instanceBuy();
     }
 
     public OriginalPveService(PlayerBootstrapService bootstrap, PlayerProfileRepository playerRepo,
@@ -284,18 +294,19 @@ public class OriginalPveService {
         stateRepo.save(st);
         Map<Integer, int[]> inst = readInstances(st);
         List<InstanceTypeDto> out = new ArrayList<>();
-        for (int type : pve.instanceTypes()) out.add(instanceDto(type, inst.getOrDefault(type, new int[3])));
+        for (int type : pve.instanceTypes()) out.add(instanceDto(p.getId(), type, inst.getOrDefault(type, new int[3])));
         return out;
     }
 
-    private InstanceTypeDto instanceDto(int type, int[] s) {
+    private InstanceTypeDto instanceDto(Long playerId, int type, int[] s) {
         var v = pve.vip0();
+        int buyLimit = instanceBuyLimit(playerId);
         List<Instance> levels = pve.instances(type);
         List<InstanceLevelDto> lv = levels.stream().map(i -> new InstanceLevelDto(i.id(), i.name(), i.difficulty(),
                 i.difficultyIcon(), i.fightValueRecommend(), i.difficulty() <= s[0], i.difficulty() <= s[0] + 1,
                 monsters(i.monsters()), itemDtos(drops.preview(i.resDrop())))).toList();
         int freeLeft = Math.max(0, v.instanceFree() - s[1]);
-        int buyLeft = Math.max(0, v.instanceBuy() - s[2]);
+        int buyLeft = Math.max(0, buyLimit - s[2]);
         long cost = freeLeft > 0 ? 0 : buyLeft > 0 ? price(pve.instancePrice(type), s[2]) : -1;
         return new InstanceTypeDto(type, levels.isEmpty() ? "" : levels.get(0).typeName(), s[0], freeLeft, buyLeft, cost, lv);
     }
@@ -303,11 +314,12 @@ public class OriginalPveService {
     /** Trừ 1 lượt (miễn phí trước, sau đó mua); trả về giá KC đã trả. */
     private long useInstanceCount(PlayerProfile p, int type, int[] s) {
         var v = pve.vip0();
+        int buyLimit = instanceBuyLimit(p.getId());
         if (s[1] < v.instanceFree()) {
             s[1]++;
             return 0;
         }
-        if (s[2] < v.instanceBuy()) {
+        if (s[2] < buyLimit) {
             long cost = price(pve.instancePrice(type), s[2]);
             if (p.getGems() < cost) throw new IllegalStateException("Không đủ Kim Cương (cần " + cost + ").");
             p.setGems(p.getGems() - cost);
@@ -317,9 +329,10 @@ public class OriginalPveService {
         throw new IllegalStateException("Đã hết lượt Phó bản này hôm nay.");
     }
 
-    private void requireCount(int type, int[] s) {
+    private void requireCount(Long playerId, int type, int[] s) {
         var v = pve.vip0();
-        if (s[1] >= v.instanceFree() && s[2] >= v.instanceBuy()) throw new IllegalStateException("Đã hết lượt Phó bản này hôm nay.");
+        int buyLimit = instanceBuyLimit(playerId);
+        if (s[1] >= v.instanceFree() && s[2] >= buyLimit) throw new IllegalStateException("Đã hết lượt Phó bản này hôm nay.");
     }
 
     /** MSG_INSTANCE_CHALLENGE_REQ(instancetype, difficulty). */
@@ -332,7 +345,7 @@ public class OriginalPveService {
         Instance lv = pve.instances(type).stream().filter(i -> i.difficulty() == difficulty).findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Không có Phó bản loại " + type + " độ khó " + difficulty));
         if (difficulty > s[0] + 1) throw new IllegalStateException("Cần vượt độ khó trước.");
-        requireCount(type, s);
+        requireCount(p.getId(), type, s);
         long seed = System.nanoTime() ^ lv.id();
         BattleReportDto sim = battles.fight(p, lv.monsters(), pve::monster, pve::skill, lv.id(), "I" + lv.id(),
                 lv.typeName() + " • " + lv.name(), lv.fightGround(), false, seed);

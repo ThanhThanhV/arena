@@ -174,14 +174,14 @@ export async function openTreasure() {
     activeUi = ui;
     lastHits = [];
 
-    ['Panel_effect_box', 'Button_shop', 'Image_get_tips', 'Text_records', 'ListView_get_tips', 'Panel_item_show'].forEach(n => ui.all(n).forEach(e => ui.hide(e)));
+    ['Panel_probability', 'Panel_effect_box', 'Button_shop', 'Image_get_tips', 'Text_records', 'ListView_get_tips', 'Panel_item_show'].forEach(n => ui.all(n).forEach(e => ui.hide(e)));
     ui.text('Text_ordinary', 'Vòng Thường');
     ui.text('Text_advanced', 'Vòng Cao Cấp');
     ui.text('Text_look_more', 'Lịch sử');
     const oneT = ui.el('Text_one'); if (oneT) oneT.style.bottom = '42px';
-    const oneN = ui.el('Text_one_num'); if (oneN) oneN.style.bottom = '12px';
+    const oneN = ui.el('Text_one_num'); if (oneN) { oneN.style.bottom = '12px'; oneN.style.left = '96px'; }
     const tenT = ui.el('Text_ten'); if (tenT) tenT.style.bottom = '42px';
-    const tenN = ui.el('Text_ten_num'); if (tenN) tenN.style.bottom = '12px';
+    const tenN = ui.el('Text_ten_num'); if (tenN) { tenN.style.bottom = '12px'; tenN.style.left = '96px'; }
 
     ui.click('Button_ordinary', () => { mode = 'normal'; lastHits = []; renderLucky(); });
     ui.click('Button_high', () => { mode = 'premium'; lastHits = []; renderLucky(); });
@@ -194,7 +194,7 @@ export async function openTreasure() {
             ribbonPrefix: 'Lịch sử', ribbonAccent: 'Tầm Bảo',
             title: 'Các lượt quay gần đây',
             desc: hist.length ? hist.join(' • ') : 'Chưa có lượt Tầm Bảo nào.',
-            confirmLabel: 'Đóng', cancelLabel: 'Đóng',
+            confirmLabel: 'Đóng', hideCancel: true,
         });
     });
     ui.click('Button_tips', () => showToast('Mỗi lượt Tầm Bảo tăng điểm May Mắn để mở rương thưởng ở thanh trên.'));

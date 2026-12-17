@@ -134,5 +134,13 @@ class OriginalVipApiIntegrationTest {
         assertEquals(gemsBeforeVip1 - 238L, after1.getGems());
         assertEquals(goldBeforeVip1 + 200_000L, after1.getGold());
         assertEquals(premiumBeforeVip1 + 2, after1.getSummonTickets());
+
+        // 5. Đặc quyền VIP 1 áp dụng thật sang Chinh chiến (treo máy 14h) và Phó bản ngày (+1 lượt mua)
+        JsonNode chapter = getJson(session, "/api/original/chapter");
+        assertEquals(1, chapter.path("vipLevel").asInt());
+        assertEquals(14 * 3600L, chapter.path("hangup").path("maxSeconds").asLong());
+        JsonNode instances = getJson(session, "/api/original/instances");
+        assertTrue(instances.isArray() && instances.size() > 0);
+        assertEquals(1, instances.get(0).path("buyLeft").asInt());
     }
 }

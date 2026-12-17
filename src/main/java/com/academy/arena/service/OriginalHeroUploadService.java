@@ -65,6 +65,12 @@ public class OriginalHeroUploadService {
     private final OriginalHeroLoadoutService loadoutService;
     private final ObjectMapper mapper;
     private final Random random = new Random();
+    private com.academy.arena.repository.ResonanceSlotRepository resonanceSlotRepo;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setResonanceSlotRepo(com.academy.arena.repository.ResonanceSlotRepository resonanceSlotRepo) {
+        this.resonanceSlotRepo = resonanceSlotRepo;
+    }
 
     public OriginalHeroUploadService(
             PlayerBootstrapService bootstrapService,
@@ -129,6 +135,9 @@ public class OriginalHeroUploadService {
         for (Long id : uniqueIds) {
             OriginalHeroInstance h = heroRepo.findByIdAndPlayerId(id, p.getId())
                     .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tướng #" + id));
+            if (h.isLocked()) {
+                throw new IllegalStateException("Anh hùng đã bị khóa, vui lòng mở khóa trước khi tải lên Điện Anh Linh.");
+            }
             if (deployed.contains(h.getId())) {
                 throw new IllegalStateException("Hãy gỡ tướng khỏi đội hình trước khi tải lên Điện Anh Linh.");
             }
@@ -150,6 +159,10 @@ public class OriginalHeroUploadService {
                 }
             }
             loadoutService.unequipEverythingFromHero(p.getId(), h.getId());
+            if (resonanceSlotRepo != null) {
+                resonanceSlotRepo.findByPlayerIdAndOriginalHeroInstanceId(p.getId(), h.getId())
+                        .ifPresent(resonanceSlotRepo::delete);
+            }
             heroRepo.delete(h);
         }
 
@@ -298,7 +311,7 @@ public class OriginalHeroUploadService {
         List<EligibleHeroDto> eligibleDtos = new ArrayList<>();
         if (owned.size() > 1) {
             for (OriginalHeroInstance h : owned) {
-                if (deployed.contains(h.getId()) || h.getStars() < catalog.minStar()) continue;
+                if (h.isLocked() || deployed.contains(h.getId()) || h.getStars() < catalog.minStar()) continue;
                 JsonNode hNode = heroCatalog.contains(h.getOriginalHeroId()) ? heroCatalog.getHero(h.getOriginalHeroId()) : null;
                 String name = heroNameOf(h.getOriginalHeroId());
                 int race = hNode != null ? hNode.path("race").asInt(1) : 1;

@@ -31,6 +31,18 @@ function renderMiniHeroCard(hero, levelText, highlight = false) {
 async function openSelectHeroPopup(candidates, resonanceLevel, onPick) {
     const pop = await openHvbvScreen('UIResonanceSelectHero', { touchClose: false });
     pop.hide('Panel_shards');
+    // Ẩn đúng ảnh tiêu đề "Chọn tiêu hao" (icon_uititle_title_12.png — có 2 node cùng tên Image_2) và thay bằng nhãn Việt chuẩn
+    pop.all('Image_2').forEach(el => {
+        if ((el.style.backgroundImage || '').includes('title_12')) el.classList.add('hvu-hide');
+    });
+    const bgBox = pop.el('Image_show_bg');
+    if (bgBox) {
+        const hdr = document.createElement('div');
+        hdr.className = 'hvu hvu-text';
+        hdr.style.cssText = 'left:154px;bottom:496px;width:360px;height:44px;justify-content:center;font-size:24px;color:#fff7d6;text-shadow:0 2px 4px #000';
+        hdr.textContent = 'Chọn Tướng Cộng Hưởng';
+        bgBox.appendChild(hdr);
+    }
     let picked = null;
 
     pop.text('Text_select_num', 'Đã chọn: 0/1');
@@ -40,7 +52,13 @@ async function openSelectHeroPopup(candidates, resonanceLevel, onPick) {
         des.style.fontSize = '19px';
     }
     const chooseTxt = pop.el('Text_choose');
-    if (chooseTxt) { chooseTxt.textContent = 'Đồng Bộ'; chooseTxt.style.fontSize = '24px'; chooseTxt.style.width = '140px'; }
+    if (chooseTxt) {
+        chooseTxt.textContent = 'Đồng Bộ';
+        chooseTxt.style.fontSize = '22px';
+        chooseTxt.style.left = '0px';
+        chooseTxt.style.width = '162px';
+        chooseTxt.style.justifyContent = 'center';
+    }
 
     const list = pop.el('ListView_hero');
     if (list) {
@@ -105,11 +123,28 @@ export async function openResonance() {
         'Panel_hero_show_1', 'Panel_hero_show_2', 'Panel_hero_show_3',
         'Panel_hero_show_4', 'Panel_hero_show_5', 'Panel_hero_show_6', 'Image_2']
         .forEach(n => ui.all(n).forEach(e => ui.hide(e)));
+    ui.text('Text_28', 'Cấp: Lv.1');
 
     const lvTabTxt = ui.el('Text_level');
-    if (lvTabTxt) { lvTabTxt.textContent = 'Cấp Cộng Hưởng'; lvTabTxt.style.fontSize = '19px'; lvTabTxt.style.width = '156px'; }
+    if (lvTabTxt) {
+        lvTabTxt.textContent = 'Cấp Cộng Hưởng';
+        lvTabTxt.style.fontSize = '15px';
+        lvTabTxt.style.left = '0px';
+        lvTabTxt.style.width = '140px';
+        lvTabTxt.style.justifyContent = 'center';
+        lvTabTxt.style.color = '#fff8e0';
+        lvTabTxt.style.textShadow = '0 1px 3px #000';
+    }
     const eqTabTxt = ui.el('Text_equip');
-    if (eqTabTxt) { eqTabTxt.textContent = 'Quy Tắc'; eqTabTxt.style.fontSize = '19px'; eqTabTxt.style.width = '156px'; }
+    if (eqTabTxt) {
+        eqTabTxt.textContent = 'Quy Tắc';
+        eqTabTxt.style.fontSize = '16px';
+        eqTabTxt.style.left = '0px';
+        eqTabTxt.style.width = '140px';
+        eqTabTxt.style.justifyContent = 'center';
+        eqTabTxt.style.color = '#fff8e0';
+        eqTabTxt.style.textShadow = '0 1px 3px #000';
+    }
     ui.click('Button_level', () => render());
     ui.click('Button_equip', () => showToast('6 tướng cấp cao nhất tự động làm Trụ Cộng Hưởng. Tướng đặt vào ô sẽ đồng bộ theo cấp thấp nhất trong 6 trụ!'));
     ui.click('Button_instr', () => showToast('Tháp Cộng Hưởng: 6 trụ cao nhất quyết định cấp đồng bộ. Mở thêm ô bằng 500 Kim Cương (tối đa 12 ô).'));
@@ -126,11 +161,19 @@ export async function openResonance() {
 
     function render() {
         if (!data) return;
+        const t28 = ui.el('Text_28');
+        if (t28) {
+            t28.textContent = `Cấp: Lv.${data.resonanceLevel}`;
+            t28.style.color = '#fff8e0';
+            t28.style.textShadow = '0 1px 3px #000';
+        }
         const t29 = ui.el('Text_29');
         if (t29) {
-            t29.textContent = `Cấp Cộng Hưởng: Lv.${data.resonanceLevel} (từ ${data.pillarCount}/6 trụ cao nhất)`;
-            t29.style.fontSize = '21px';
-            t29.style.color = '#ffe873';
+            t29.textContent = `Cấp Cộng Hưởng: Lv.${data.resonanceLevel} (${data.pillarCount}/6 trụ cao nhất)`;
+            t29.style.fontSize = '17px';
+            t29.style.color = '#5b310e';
+            t29.style.textShadow = 'none';
+            t29.style.whiteSpace = 'nowrap';
         }
         const diam = ui.el('Text_diamond_num');
         if (diam) {
@@ -163,9 +206,15 @@ export async function openResonance() {
                 }
             }
             if (lvTxt) {
-                lvTxt.textContent = h ? `${h.name.slice(0, 10)} • Lv.${h.level}` : `Trụ #${i}`;
-                lvTxt.style.fontSize = '15px';
-                lvTxt.style.width = '136px';
+                lvTxt.textContent = h ? `${h.name} • Lv.${h.level}` : `Trụ #${i}`;
+                lvTxt.style.display = 'block';
+                lvTxt.style.fontSize = '13px';
+                lvTxt.style.width = '94px';
+                lvTxt.style.maxWidth = '94px';
+                lvTxt.style.whiteSpace = 'nowrap';
+                lvTxt.style.overflow = 'hidden';
+                lvTxt.style.textOverflow = 'ellipsis';
+                lvTxt.style.textAlign = 'center';
             }
         }
 
@@ -177,7 +226,7 @@ export async function openResonance() {
         list.style.flexWrap = 'wrap';
         list.style.alignContent = 'flex-start';
         list.style.gap = '14px';
-        list.style.padding = '8px 6px';
+        list.style.padding = '8px 6px 52px';
 
         const slots = data.slots || [];
         slots.forEach(s => {
@@ -210,6 +259,7 @@ export async function openResonance() {
                         try {
                             data = await GameApi.removeResonanceSlot(s.slotIndex);
                             render();
+                            document.dispatchEvent(new Event('classic:original-heroes-changed'));
                             await refreshState();
                             showToast(data.message || 'Đã tháo tướng khỏi ô Cộng Hưởng');
                         } catch (err) {
@@ -227,6 +277,7 @@ export async function openResonance() {
                             try {
                                 data = await GameApi.assignResonanceSlot(s.slotIndex, picked.instanceId);
                                 render();
+                                document.dispatchEvent(new Event('classic:original-heroes-changed'));
                                 await refreshState();
                                 showToast(data.message || `Đã đồng bộ ${picked.name}!`);
                             } catch (err) {

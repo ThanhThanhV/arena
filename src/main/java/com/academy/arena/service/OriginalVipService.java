@@ -67,6 +67,19 @@ public class OriginalVipService {
         this.rewardService = rewardService;
     }
 
+    /** Cấp VIP gốc hiện tại của người chơi (0..21) theo TAB_VipPrivilege.VipExp. */
+    @Transactional(readOnly = true)
+    public int getCurrentVipLevel(Long playerId) {
+        return vipCatalog.vipLevelForExp(readVipExp(playerId));
+    }
+
+    /** Lượt mua thêm Phó bản ngày theo TAB_Vip VIPType 10032. */
+    @Transactional(readOnly = true)
+    public int getInstanceBuyLimit(Long playerId) {
+        VipTier tier = vipCatalog.get(getCurrentVipLevel(playerId));
+        return tier == null ? 0 : tier.instanceBuy();
+    }
+
     /** MSG_RECHARGE_VIPGIFT_RESP */
     @Transactional
     public VipOverviewDto getOverview() {

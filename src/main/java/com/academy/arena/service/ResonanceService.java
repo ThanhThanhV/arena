@@ -66,7 +66,9 @@ public class ResonanceService {
 
     @Transactional
     public ResonanceOverviewDto getOverview() {
-        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile player = playerRepo.findByIdForUpdate(
+                        bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         return buildAndSync(player, null);
     }
 

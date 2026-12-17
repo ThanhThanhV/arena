@@ -101,7 +101,9 @@ public class OriginalShopExtrasService {
 
     @Transactional
     public OriginalShopViewDto getShop(int shopId) {
-        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile player = playerRepo.findByIdForUpdate(
+                        bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         ShopDef shop = requireShop(shopId);
         OriginalShopExtrasState st = getOrResetState(player.getId());
         List<GoodsDef> stock = ensureShopStock(shop, st, false);
