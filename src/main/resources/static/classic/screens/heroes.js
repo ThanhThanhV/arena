@@ -359,11 +359,15 @@ function renderBag() {
     if (isLibrary) {
         const unlockedCount = originalCodex?.unlockedCount ?? ownedTotal;
         const claimable = originalCodex?.claimableGems ?? 0;
-        ui.text('Text_diamond_num', `Thư viện ${unlockedCount}/${playableHeroes.length}` + (claimable > 0 ? ` • +${claimable}💎` : ''));
+        const bagSummary = ui.el('Text_diamond_num');
+        if (bagSummary) bagSummary.textContent = `Thư viện ${unlockedCount}/${playableHeroes.length}` + (claimable > 0 ? ` • +${claimable}💎` : '');
     } else {
-        ui.text('Text_diamond_num', bag.filter === 6
-            ? `Túi: ${allOwnedInstances.length}/500`
-            : `Túi: ${heroes.length}/${allOwnedInstances.length}`);
+        const bagSummary = ui.el('Text_diamond_num');
+        if (bagSummary) {
+            bagSummary.textContent = bag.filter === 6
+                ? `Túi: ${allOwnedInstances.length}/500`
+                : `Túi: ${heroes.length}/${allOwnedInstances.length}`;
+        }
     }
 }
 
