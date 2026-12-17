@@ -385,3 +385,11 @@ Branch: `v2-classic`
 - Phát hiện callback `onReplay` gọi `fightDungeon` trong khi biến `busy` của trận cũ vẫn bật, khiến trận đánh lại bị chặn. Thêm mã phiên `dungeonRun` để mở khóa đúng thời điểm và tránh `finally` của trận cũ ghi đè trạng thái trận mới.
 - A1 vẫn **chưa hoàn thành**: cần kiểm tra luồng mở trận trên trình duyệt và xác nhận nút khiêu chiến được mở lại sau khi đóng trận / sau lỗi. Chưa đánh dấu [x] trong kế hoạch.
 - Kiểm tra runtime/Maven chưa thực hiện được qua kết nối GitHub; không tuyên bố đã chạy.
+
+
+### A1 update — restore original lineup-to-battle entry flow
+- The original APK flow opens `UILine` from the daily dungeon screen, then sends the challenge request after lineup confirmation. Classic now follows that order: `adventure.js` opens `openLine({ onBattle })`; `line.js` saves the selected original formation, closes the lineup screen, then invokes the battle callback.
+- The lineup confirmation button displays `Khiêu chiến` only for this dungeon-entry path; normal formation editing still displays `Lưu`.
+- CI for commit `0c4e9fb08356a9941aa90782e9ef99b3328f58b8` passed: workflow run `49960730191`, job `test`, step `Run Maven tests` successful.
+- This CI workflow runs Maven tests only; it does not run JavaScript syntax checks or browser/runtime tests. Those remain unverified. A1 remains open and must not be marked complete or followed by A2 until the actual dungeon-entry, battle-close and retry paths are verified.
+- The grey challenge button remains explicitly gated by `busy || (freeLeft + buyLeft <= 0)`; without the live account's `GET /api/original/instances` response, we cannot determine whether it is correctly disabled for exhausted attempts or incorrectly stuck in the busy state.
