@@ -674,3 +674,11 @@ Branch: `v2-classic`
 - Source 165 (Viễn Chinh Bụi Sao) remains explicitly incomplete because Classic `UIExpedList` is not integrated. The popup reports this limitation instead of navigating to a wrong screen.
 - A12 remains 🟡, not complete. PR #4's earlier CI run `50051210501` passed, but CI must be rerun on the new `v2-classic` HEAD before claiming this integration is verified.
 - No changes made to `master`.
+
+
+## 2026-12-17 — A12 PR #4 conflict resolved and merged · Agent: ChatGPT
+
+- Resolved the stale A12 topic branch against the current A13-compatible `v2-classic` versions of `OriginalHeroAwakeningService`, `research.js`, regression tests, and task documentation. Confirmed the A12 catalog, acquisition popup, summon routes, collection DTO and lock guard behavior were already present on the target branch.
+- GitHub PR #4 (`gpt/A12-awakening-locks` → `v2-classic`) was successfully merged after reconciliation. Merge commit: `3dbc803fbcc0caacd6a6ede8d8a7ed4ec5fa5894`.
+- The merge preserves the existing target tree; no A13 changes were reverted. `master` was not touched.
+- A12 remains 🟡, not complete: source 165 / Classic `UIExpedList` is still not implemented. CI status for the merge commit must be checked before declaring this merge verified.
