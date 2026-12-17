@@ -73,7 +73,11 @@ public class OriginalHeroCollectionService {
     }
 
     private CollectionRevision readRevision(Long playerId) {
-        Object[] row = heroRepository.getCollectionRevision(playerId);
+        List<Object[]> rows = heroRepository.getCollectionRevision(playerId);
+        if (rows.isEmpty()) {
+            throw new IllegalStateException("Collection revision query returned no rows for player " + playerId);
+        }
+        Object[] row = rows.getFirst();
         return new CollectionRevision(
                 ((Number) row[0]).longValue(),
                 ((Number) row[1]).longValue(),
