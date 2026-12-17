@@ -77,7 +77,7 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
 | A9 | Quét chữ Trung trên toàn bộ Classic FE — 🟢 ĐÃ QUÉT 39 JS/HTML + index.html; không còn chuỗi Trung hiển thị, các match còn lại chỉ là regex dọn text gốc/comment | FE | P2 | S | — | [x] |
 | A10 | Quét UI nốt các màn chưa kiểm (ghi lỗi mới vào BUG_AUDIT) | QA | P1 | M | A1–A9 | [ ] |
 | A11 | Hiển thị sao/ô tướng theo gốc ở các màn còn lại (Bày trận, Triệu hồi `UIObtain`, Cộng Hưởng, Điện Anh Linh…) — 🟢 FE SOURCE REVIEW PASS: Bày trận/Cộng Hưởng/Điện Anh Linh/Triệu hồi phe dùng `originalStarBadge`; `UIObtain` dùng đúng `Panel_star_1..5` từ CSB gốc; Đấu Trường/Tháp không có dữ liệu sao tướng để render | FE | P2 | S | — | [x] |
-| A12 | Thức Tỉnh — phần còn sót: ô "+" nguồn nhận tướng (`UIGetAway`), khóa tướng ở các luồng tiêu hao khác — 🟡 ĐÃ TÍCH HỢP CHỌN LỌC VÀO v2-classic: catalog 97 tướng, popup + route 6/7/148, guard khóa + contract/test đã có; source 165/UIExpedList còn thiếu; chờ CI nhánh đích | BE+FE | P2 | S | — | [ ] |
+| A12 | Thức Tỉnh — phần còn sót: ô "+" nguồn nhận tướng (`UIGetAway`), khóa tướng ở các luồng tiêu hao khác — 🟡 PR #4 đã merge vào v2-classic (merge `3dbc803`); catalog 97 tướng, popup + route 6/7/148, guard khóa + contract/test đã có; source 165/UIExpedList còn thiếu, chưa nghiệm thu toàn bộ | BE+FE | P2 | S | — | [ ] |
 | A13 | `Button_soul` đang bị dùng làm "Giải tán" — gốc là **Đúc Hồn**; chuyển Giải tán/Điều trả về đúng chỗ gốc — 🟡 ĐANG LÀM: PR #5 đã squash-merge vào v2-classic (merge a05b03c), CI run 750 PASS; BE Phụ Linh persistence/API/combat và FE popup/layout vẫn chưa triển khai | FE | P1 | S | — | [ ] |
 | **Đợt B — FE còn thiếu cho BE đã có / màn còn HTML tự dựng** |||||||
 | B1 | Cung Hades (Purgatory) — dựng FE từ `UITowerPurgatory` | FE | P1 | M | — | [ ] |
@@ -421,7 +421,7 @@ Làm xong:
 - Đã có sẵn trong `engine/csb-ui.js`: `setOriginalStars(normalEl, highEl, n)` và `heroItemCell(await loadLayout('ItemHero'), {...})`. Đã áp cho màn tướng, tab Thức Tỉnh, popup chọn phôi, popup chúc mừng.
 - **Đã đối chiếu trên `v2-classic`:** `line.js`, `resonance.js`, `hero-upload.js`, `faction-summon.js` đều dùng `originalStarBadge` từ `csb-ui.js`; `summon.js` giữ các `Panel_star_1..5` của CSB và bật đúng panel theo `pull.stars` (khớp `UIObtain.lua` gốc, chỉ hiển thị sao 1–5). Đấu Trường chỉ có `heroAssetKeys`/`heroNames`, Tháp hiển thị quái `TAB_Monster`, không có trường sao tướng để gắn badge; không tự suy diễn thêm.
 
-### A12 — Thức Tỉnh còn sót (P2) — 🟡 ĐÃ TÍCH HỢP CHỌN LỌC · còn thiếu source 165
+### A12 — Thức Tỉnh còn sót (P2) — 🟡 PR #4 ĐÃ MERGE · còn thiếu source 165
 
 - Đã đưa trực tiếp vào `v2-classic` các thay đổi an toàn từ PR #4, không merge mù do PR conflict với A13:
   - Catalog `original-hero-getaway.json` chứa mapping nguồn lấy từ `TAB_Item.u_SourceID` / `TAB_Source` cho 97 hero catalog entries.
@@ -430,7 +430,7 @@ Làm xong:
   - Đã giữ contract `CollectionDto` thực tế `heroes[].instances[]`, cờ `locked`, guard BE Điều Trả đơn/preview batch/batch và bộ lọc FE; các regression test tương ứng đã có trên nhánh đích.
 - Source 165 (Viễn Chinh Bụi Sao) vẫn chưa hoàn tất vì Classic chưa có `UIExpedList`; không đánh dấu A12 hoàn thành.
 - CI gốc của PR #4: run `50051210501` PASS. Sau khi tích hợp chọn lọc lên HEAD mới của `v2-classic`, phải chạy CI lại trước khi xác nhận.
-- PR #4 vẫn là PR conflict ở GitHub; phần thay đổi cần thiết đã được cherry-pick/tích hợp trực tiếp vào `v2-classic`. Không force merge, không cập nhật `master`.
+- PR #4 (`gpt/A12-awakening-locks`) đã được resolve conflict và merge thành công vào `v2-classic`; merge commit `3dbc803fbcc0caacd6a6ede8d8a7ed4ec5fa5894`. Cây code sau merge giữ nguyên các bản file đã đối chiếu, không làm mất A13. Không cập nhật `master`.
 ### A13 — `Button_soul` dùng sai chức năng (P1) — 🟡 ĐANG LÀM · guard/DTO/regression đã merge vào v2-classic; BE/FE Phụ Linh chưa triển khai
 - Trong gốc, `UIMyHero.showEquip` chỉ hiện `Button_soul` ở tab Trang Bị khi tướng đạt ≥10★ và có đủ 4 kỹ năng cố định; `showBaseinfo` ẩn nút. Bấm nút mở `UIEquipSoul` và truyền `heroData`.
 - `UIEquipSoul.lua` và `UIEquipSoul.csb` đều có trong repo. CSB gốc 720×1280, 107 node; layout có đủ 4 ô Phụ Linh, kỹ năng hiện tại/kế tiếp, chi phí, tăng cấp, tái đúc và chọn phôi. Không cần vẽ lại layout.
