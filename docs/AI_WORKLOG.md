@@ -1,3 +1,12 @@
+## 2026-12-17 — Đồng bộ nhánh làm việc và tích hợp PR A13 · Agent: ChatGPT
+
+- Theo chỉ đạo của chủ dự án, v2-classic là nhánh làm việc/đích duy nhất từ nay; không tạo thêm nhánh task hoặc PR riêng, không force-push và không sửa master.
+- PR #5 (gpt/A13-lock-guard-regression) đã squash-merge thành công vào v2-classic; merge commit a05b03c8925eefd8905db3658800ad5c0c5e7338. CI trước merge: run 750 PASS. CI sau merge: run 751 đang chạy tại thời điểm ghi nhận.
+- PR #4 (gpt/A12-awakening-locks) chưa merge được: GitHub API trả 405 do merge conflicts sau khi A13 được đưa vào nhánh đích. Không force merge/ghi đè; A12 cần tích hợp chọn lọc, sau đó chạy lại CI.
+- Rà soát nhánh khác: A7-A8 có khác biệt tài liệu; A8-optional có thay đổi test; A11 có thay đổi code ở CSB UI/triệu hồi/bày trận/cộng hưởng; các phần này chưa được nhập và cần kiểm tra patch + xung đột trước khi tích hợp. master lệch rất lớn (90 commit ahead, 649 behind) và không thuộc phạm vi merge tự động.
+- Trạng thái nghiệm thu: A13 vẫn 🟡, vì merge mới chỉ đưa guard/DTO/regression vào nhánh đích; Phụ Linh (persistence/API/combat/FE popup/layout) chưa làm. A12 bị chặn ở bước merge do conflict và còn thiếu tuyến source 165/UIExpedList.
+- Không tuyên bố toàn bộ nhánh riêng đã được hợp nhất; chỉ PR #5 đã merge. Các nhánh cũ sẽ được xử lý theo từng diff sau khi xác minh không làm mất thay đổi trên v2-classic.
+
 ## 2026-12-17 — A13 · cập nhật trạng thái task sau lượt rà soát
 
 - **Bảng Phần 1:** A13 vẫn 🟡 ĐANG LÀM; ghi rõ source audit UIEquipSoul đã xong nhưng BE persistence/API/combat và FE popup chưa triển khai. Không đánh dấu hoàn thành.
