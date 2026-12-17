@@ -43,6 +43,8 @@ class Epic8ApiIntegrationTest {
                 .andExpect(status().isOk())
                 .andReturn();
         JsonNode stateJson = objectMapper.readTree(stateRes.getResponse().getContentAsString());
+        mockMvc.perform(get("/api/original-heroes/collection").session(session)).andExpect(status().isOk());
+        mockMvc.perform(get("/api/original-heroes/formation").session(session)).andExpect(status().isOk());
         long playerId = stateJson.get("profile").get("id").asLong();
 
         PlayerProfile profile = playerRepo.findById(playerId).orElseThrow();

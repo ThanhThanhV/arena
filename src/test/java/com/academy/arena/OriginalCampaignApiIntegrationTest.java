@@ -39,6 +39,11 @@ class OriginalCampaignApiIntegrationTest {
     @Autowired
     private OriginalDropService drops;
 
+    private void ensureTutorialLineup(MockHttpSession session) throws Exception {
+        getJson(session, "/api/original-heroes/collection");
+        getJson(session, "/api/original-heroes/formation");
+    }
+
     private JsonNode getJson(MockHttpSession s, String url) throws Exception {
         return objectMapper.readTree(mockMvc.perform(get(url).session(s)).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString());
@@ -85,9 +90,21 @@ class OriginalCampaignApiIntegrationTest {
     }
 
     @Test
+    void challengeRejectsAnEmptyCanonicalLineup() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        getJson(session, "/api/state");
+        getJson(session, "/api/original/chapter");
+        mockMvc.perform(post("/api/original/chapter/challenge/1").session(session).with(csrf()))
+                .andExpect(status().isBadRequest())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.message")
+                        .value("Chưa bày trận"));
+    }
+
+    @Test
     void stateChallengeHangupFastAndStageClear() throws Exception {
         MockHttpSession s = new MockHttpSession();
         getJson(s, "/api/state");
+        ensureTutorialLineup(s);
         JsonNode st = getJson(s, "/api/original/chapter");
         assertEquals(0, st.get("levelId").asInt());
         assertEquals(600, st.get("maxLevelId").asInt());

@@ -34,6 +34,8 @@ class Epic7ApiIntegrationTest {
                 .andExpect(status().isOk())
                 .andReturn();
         JsonNode stateJson = objectMapper.readTree(stateRes.getResponse().getContentAsString());
+        mockMvc.perform(get("/api/original-heroes/collection").session(session)).andExpect(status().isOk());
+        mockMvc.perform(get("/api/original-heroes/formation").session(session)).andExpect(status().isOk());
         long heroId = stateJson.get("heroes").get(0).get("id").asLong();
 
         // 1. PvE Overview

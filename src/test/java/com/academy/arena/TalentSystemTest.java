@@ -744,6 +744,10 @@ class TalentSystemTest {
     void duelDiskLevelUpBreakthroughRotateAppraiseAndMonsterUpgradeWorkflow() throws Exception {
         MockHttpSession session = new MockHttpSession();
         mockMvc.perform(get("/api/state").session(session))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/original-heroes/collection").session(session)).andExpect(status().isOk());
+        mockMvc.perform(get("/api/original-heroes/formation").session(session)).andExpect(status().isOk());
+        mockMvc.perform(get("/api/state").session(session))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.duelDisk.level").value(30))
                 .andExpect(jsonPath("$.duelDisk.tier").value(2))

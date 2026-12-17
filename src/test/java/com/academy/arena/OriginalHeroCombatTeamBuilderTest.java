@@ -150,7 +150,7 @@ class OriginalHeroCombatTeamBuilderTest {
                 team.units(), List.of(enemy), team.aura(), noAura, 123L
         );
         assertTrue(report.events().stream().anyMatch(event ->
-                event.type() == BattleEventType.BASIC_ATTACK && "P_0".equals(event.actorUnitId())),
+                event.type() == BattleEventType.BASIC_ATTACK && "P_2".equals(event.actorUnitId())),
                 "Canonical original hero must execute a basic attack in the combat engine.");
     }
 }

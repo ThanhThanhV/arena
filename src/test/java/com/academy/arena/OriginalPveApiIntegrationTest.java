@@ -38,6 +38,11 @@ class OriginalPveApiIntegrationTest {
                 .andReturn().getResponse().getContentAsString());
     }
 
+    private void ensureTutorialLineup(MockHttpSession session) throws Exception {
+        getJson(session, "/api/original-heroes/collection");
+        getJson(session, "/api/original-heroes/formation");
+    }
+
     @Test
     void catalogMatchesOriginalTables() {
         assertEquals(1500, pve.maxFloor());
@@ -54,9 +59,28 @@ class OriginalPveApiIntegrationTest {
     }
 
     @Test
+    void pveBattleModesRejectAnEmptyCanonicalLineup() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        long playerId = getJson(session, "/api/state").get("profile").get("id").asLong();
+        getJson(session, "/api/original/tower");
+        mockMvc.perform(post("/api/original/tower/challenge").session(session).with(csrf()))
+                .andExpect(status().isBadRequest())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.message")
+                        .value("Chưa bày trận"));
+        mockMvc.perform(post("/api/original/instances/1/challenge/1").session(session).with(csrf()))
+                .andExpect(status().isBadRequest());
+        OriginalPveState state = stateRepo.findByPlayerId(playerId).orElseThrow();
+        state.setTowerFloor(400);
+        stateRepo.save(state);
+        mockMvc.perform(post("/api/original/purgatory/challenge/1").session(session).with(csrf()))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void towerSweepAndInstanceFlow() throws Exception {
         MockHttpSession s = new MockHttpSession();
         long playerId = getJson(s, "/api/state").get("profile").get("id").asLong();
+        ensureTutorialLineup(s);
         JsonNode t = getJson(s, "/api/original/tower");
         assertEquals(0, t.get("floor").asInt());
         assertEquals(2, t.get("freeSweepLeft").asInt());
@@ -93,6 +117,7 @@ class OriginalPveApiIntegrationTest {
     void purgatoryGateStarsSweepAndBuy() throws Exception {
         MockHttpSession s = new MockHttpSession();
         long playerId = getJson(s, "/api/state").get("profile").get("id").asLong();
+        ensureTutorialLineup(s);
         JsonNode pg = getJson(s, "/api/original/purgatory");
         assertFalse(pg.get("open").asBoolean());
         assertEquals(400, pg.get("openTowerFloor").asInt());
