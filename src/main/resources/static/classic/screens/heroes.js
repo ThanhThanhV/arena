@@ -26,14 +26,7 @@ const FACTION_RACE = { SCIENCE: 'common_33.png', MAGIC: 'common_34.png', COMBAT:
 // Trong UIMyHeroBag.csb: Button_type_4 = Thần Minh/Quang (common_36, HeroRace=4), Button_type_5 = Ác Ma/Ám (common_37, HeroRace=5), Button_type_6 = Tất cả (common_32), Button_type_7 = Hỗn Loạn (common_382)
 const RACE_BTN = { Button_type_1: 1, Button_type_2: 2, Button_type_3: 3, Button_type_4: 4, Button_type_5: 5, Button_type_6: 6, Button_type_7: 7 };
 const RACE_ICONS = { 1: 'common_33.png', 2: 'common_34.png', 3: 'common_35.png', 4: 'common_36.png', 5: 'common_37.png', 6: 'common_32.png', 7: 'common_382.png' };
-const ORIGINAL_APK_FORMATIONS = [
-    { id: 'APK_RING_WIND', sourceId: 1, name: 'Nhẫn Phong', needLevel: 0, icon: 1, background: 7, cells: [1, 3, 5, 6, 8] },
-    { id: 'APK_LINH_DU', sourceId: 2, name: 'Linh Du', needLevel: 20, icon: 2, background: 8, cells: [0, 2, 3, 5, 7] },
-    { id: 'APK_LUU_TINH', sourceId: 3, name: 'Lưu Tinh', needLevel: 30, icon: 3, background: 9, cells: [0, 1, 2, 4, 7] },
-    { id: 'APK_GAI', sourceId: 4, name: 'Gai', needLevel: 40, icon: 4, background: 10, cells: [1, 4, 6, 7, 8] },
-    { id: 'APK_THAN_DAO', sourceId: 5, name: 'Thần Đạo', needLevel: 50, icon: 5, background: 11, cells: [0, 2, 4, 6, 8] },
-    { id: 'APK_THIEN_KHAI', sourceId: 6, name: 'Thiên Khải', needLevel: 60, icon: 6, background: 12, cells: [1, 3, 4, 5, 7] }
-];
+
 const TABS = [
     { btn: 'Button_cultrue', key: 'culture' },
     { btn: 'Button_equip', key: 'equip' },
@@ -96,7 +89,6 @@ let originalHeroes = null;
 let originalCatalogPromise = null;
 let originalCodex = null;
 let originalDetail = null;
-let originalFormation = null;
 
 async function loadOriginalHeroCatalog(force = false) {
     if (force) {
@@ -109,7 +101,6 @@ async function loadOriginalHeroCatalog(force = false) {
             GameApi.getOriginalHeroCollection(),
             GameApi.getOriginalHeroFormation()
         ]).then(([data, formation]) => {
-            originalFormation = formation;
             const deployedIds = new Set((formation.slots || []).map(slot => Number(slot.originalHeroInstanceId)).filter(Number.isSafeInteger));
                 if (!Array.isArray(data.heroes) || data.totalHeroes !== 97) throw new Error('Danh sách sở hữu tướng gốc không hợp lệ');
                 // Collection API trả về nguồn catalog + trạng thái sở hữu theo originalHeroId.
@@ -382,73 +373,6 @@ function renderBag() {
         }
     }
 }
-
-async function openOriginalFormationSelector(selectedPattern, playerLevel, onChoose) {
-    const picker = await openHvbvScreen('UILineArray', { touchClose: false });
-    const list = picker.el('ListView_array');
-    if (!list) {
-        picker.close();
-        throw new Error('Bố cục UILineArray gốc thiếu ListView_array');
-    }
-    picker.hide('Panel_array');
-    list.innerHTML = '';
-    list.style.display = 'flex';
-    list.style.flexDirection = 'column';
-    list.style.gap = '8px';
-    let selected = ORIGINAL_APK_FORMATIONS.find(item => item.id === selectedPattern) || ORIGINAL_APK_FORMATIONS[0];
-    const refreshSelection = () => {
-        list.querySelectorAll('[data-original-formation]').forEach(node => {
-            const active = node.dataset.originalFormation === selected.id;
-            const select = node.querySelector('[data-n="Image_select"]');
-            const current = node.querySelector('[data-n="Image_now_select"]');
-            if (select) select.classList.toggle('hvu-hide', !active);
-            if (current) current.classList.toggle('hvu-hide', !active);
-        });
-    };
-    ORIGINAL_APK_FORMATIONS.forEach(item => {
-        const row = picker.clone('Panel_array');
-        if (!row) return;
-        row.root.classList.remove('hvu-hide');
-        row.root.dataset.originalFormation = item.id;
-        row.root.style.position = 'relative';
-        row.root.style.left = 'auto';
-        row.root.style.right = 'auto';
-        row.root.style.top = 'auto';
-        row.root.style.bottom = 'auto';
-        row.root.style.flex = '0 0 auto';
-        row.root.style.width = '100%';
-        row.root.style.cursor = 'pointer';
-        setBg(row.el('Image_array_show'), uiTex(`ui_linearray_${item.icon}.png`));
-        setBg(row.el('Image_array_bg'), uiTex(`ui_linearray_${item.background}.png`));
-        row.text('Text_line_name', item.name);
-        row.show('Image_select', item.id === selected.id);
-        row.show('Image_now_select', item.id === selected.id);
-        row.show('Image_lock', playerLevel < item.needLevel);
-        row.text('Text_lock', item.needLevel > 0 ? `Mở ở cấp ${item.needLevel}` : '');
-        row.root.title = item.needLevel > 0 ? `${item.name} • mở ở cấp ${item.needLevel}` : item.name;
-        row.root.onclick = () => {
-            if (playerLevel < item.needLevel) {
-                showToast(`Trận pháp ${item.name} mở ở cấp ${item.needLevel}.`, true);
-                return;
-            }
-            selected = item;
-            refreshSelection();
-        };
-        list.appendChild(row.root);
-    });
-    picker.click('Button_Sure', () => {
-        if (playerLevel < selected.needLevel) {
-            showToast(`Trận pháp ${selected.name} mở ở cấp ${selected.needLevel}.`, true);
-            return;
-        }
-        picker.close();
-        onChoose(selected);
-    });
-    picker.click('Panel_touch', () => picker.close());
-}
-
-// Chỉ dùng một implementation Bày trận (screens/line.js). Không giữ popup UILine
-// HTML tự dựng cũ để tránh hai tab/đường gọi mở ra hai trải nghiệm khác nhau.
 
 
 function originalHeroCell(ui, h, isLibrary = false) {
