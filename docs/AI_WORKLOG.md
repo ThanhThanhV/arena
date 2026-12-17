@@ -1,3 +1,20 @@
+## 2026-12-17 — A7 Thức Tỉnh · đối chiếu FE/BE + bổ sung kiểm tra Cộng Hưởng · Agent: ChatGPT
+
+- Đối chiếu FE `original-hero-tabs.js` với BE `OriginalHeroAwakeningService` và API:
+  - FE gọi đúng `GET /api/original-hero-progression/instances/{id}/awaken-preview` và `POST .../{id}/awaken` qua `GameApi`; request gửi `fodderInstanceIds` + `fodderItemIds`, khớp `AwakenRequestDto`.
+  - Vật liệu: FE kiểm tra Đá Tiến Bậc `1001` và vật phẩm `1032`; BE đọc đúng `u_Consume2`, trừ đúng kho vật phẩm; test hiện có xác nhận chi phí 11★→12★ và gate `u_NeedStar`.
+  - Phôi: FE auto-fill bỏ tướng khóa/đang ra trận/Cộng Hưởng; popup vẫn cho chọn phôi đang ra trận/Cộng Hưởng sau hộp thoại xác nhận gỡ; BE xác minh sở hữu, khóa, khớp đúng `TAB_ElevateStar.u_Consume1`, rồi gỡ khỏi đội hình/Cộng Hưởng, tháo loadout, hoàn tài nguyên đầu tư và tiêu hao phôi trong cùng transaction.
+- Bổ sung test `resonanceFodderIsConfirmedInPreviewAndRemovedWhenConsumed`: preview đánh dấu `inResonance`, xác nhận service xóa tham chiếu ô Cộng Hưởng và tiêu hao đúng phôi.
+- Test đã có trước đó xác nhận vật phẩm 1032, gate sao, phôi đang ra trận được gỡ khỏi formation, phôi khóa bị từ chối.
+- **Giới hạn:** chưa có browser/server runtime trong môi trường connector; không tuyên bố đã xác nhận hộp thoại/giao diện thực tế. A7 tiếp tục mở đến khi kiểm tra browser. CI cho test mới đang chờ.
+
+## 2026-12-17 — A8 APK-dependent tests · CI PASS + merged · Agent: ChatGPT
+
+- Hai test lấy APK directory từ system property `academy.classic.game-dir` hoặc environment variable `ACADEMY_CLASSIC_GAME_DIR`; chỉ skip phần kiểm tra raw APK asset khi không cấu hình/không có file. Catalog assertions không phụ thuộc APK vẫn chạy.
+- CI workflow run `49999843213`: Maven tests PASS, JS syntax PASS, toàn bộ workflow SUCCESS.
+- PR #1 squash-merged vào `v2-classic`; merge commit `46a16595311e00f2f8d4e8961044fee6b2949c63`.
+- **Trạng thái:** A8 hoàn thành.
+
 ## 2026-12-17 — A8 làm test APK độc lập môi trường CI · Agent: ChatGPT
 
 Branch: `gpt/A8-apk-tests-optional`

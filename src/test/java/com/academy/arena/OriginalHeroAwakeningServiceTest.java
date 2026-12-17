@@ -2,12 +2,14 @@ package com.academy.arena;
 
 import com.academy.arena.domain.entity.FormationSlot;
 import com.academy.arena.domain.entity.OriginalHeroInstance;
+import com.academy.arena.domain.entity.ResonanceSlot;
 import com.academy.arena.repository.FormationSlotRepository;
 import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.dto.OriginalHeroAwakeningDtos.AwakenPreviewDto;
 import com.academy.arena.dto.OriginalHeroAwakeningDtos.AwakenResultDto;
 import com.academy.arena.dto.OriginalHeroAwakeningDtos.ResetOrDismantleResultDto;
 import com.academy.arena.repository.OriginalHeroInstanceRepository;
+import com.academy.arena.repository.ResonanceSlotRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
 import com.academy.arena.service.OriginalHeroAwakeningService;
 import com.academy.arena.service.OriginalHeroInstanceProgressionService;
@@ -35,6 +37,7 @@ class OriginalHeroAwakeningServiceTest {
     @Autowired private FormationSlotRepository slotRepo;
     @Autowired private PlayerProfileRepository playerRepo;
     @Autowired private OriginalHeroInstanceRepository heroRepo;
+    @Autowired private ResonanceSlotRepository resonanceRepo;
 
     private PlayerProfile player;
 
