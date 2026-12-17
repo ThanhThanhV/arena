@@ -1,3 +1,47 @@
+## 2026-12-17 — Kiểm thử trình duyệt live & sửa dứt điểm A1, A5 (UI-1..UI-6), UI-7, UI-8 + B1 · Agent: Gemini
+
+- **Kiểm thử trình duyệt live đợt 1 (`http://localhost:8080/`):**
+  - Xác nhận **UI-2, UI-7, UI-8, B1 (`UITowerChoice` + `UITower` + trạng thái khóa Cung Hades)** đạt với **0 lỗi console / 0 lỗi 404**.
+  - Phát hiện 6 lỗi thực tế khi chạy trình duyệt:
+    1. **A1 (P0):** `.hvu-overlay` (`z-index: 1320`) của `UIAdventureDaily` che kín màn trận `.cb-root` (`z-index: 30`) và `UILose`/`UIWin`; dải 7 tab đầu `ListView_40` đè lên banner `"PB Ngày"` và cắt `"Ấn Ký"`.
+    2. **UI-1 (`Quà VIP`):** `misc.js` đọc `v.vipLevel` trong khi `WelfareOverviewDto.VipTierDto` dùng trường `level` → toàn bộ 6 thẻ hiện `"Vundefined"`.
+    3. **UI-3 (`UIMail`):** `.hvu-text` có `display: flex` nên `text-overflow: ellipsis` không kích hoạt, cắt cụt chữ giữa từ (`"2 Lện"`).
+    4. **UI-4 (`UIGold`):** `Text_residuals` ép `left: 12px` lệch khỏi tâm 3 ruy-băng gốc (`139.5`, `119.5`, `97.5`) khiến chữ nhô mép trái.
+    5. **UI-6 (`UICity`):** nút `Ra Trận` (`ui_mainhome_8.png`) thiếu hiệu ứng trung tâm nên trông như nền thoi xám.
+    6. **`UITower`:** `Text_settle_num` (`left: 280px`) chồng chữ `"Càn quét miễn phí:"`.
+- **Đã sửa:**
+  - `screens/battle.js`: nâng `.cb-root` lên `z-index: 1400`, tự ẩn tạm và khôi phục mọi `.hvu-overlay` nền khi đánh (cả khi có ngoại lệ).
+  - `screens/purgatory.js`: đặt `zIndex = '1500'` cho `UITowerPurWin`.
+  - `screens/adventure.js`: bố trí lại `ListView_40` (7 tab rộng 86px trong khung 648px dưới banner `"PB Ngày"`).
+  - `screens/misc.js`: sửa `v.level ?? v.vipLevel`, căn lại `Panel_item` + `Text_6` tab VIP, thêm `display: block` cho `Text_mail_title`/`Text_mail_time`, căn tâm 3 ruy-băng `UIGold`, dọn text Trung trong template ẩn.
+  - `main.js`: thêm biểu tượng `⚔` rực sáng vào `Panel_fight_effect` nút `Ra Trận`.
+  - `screens/tower.js`: dời `Text_settle_num` sang `332px`.
+  - `templates/index.html`: tăng cache-buster lên `main.js?v=c16`.
+- **Kiểm thử lại lần 2 (`http://localhost:8080/`, `main.js?v=c16`):**
+  - Toàn bộ **6/6 mục sửa PASS** (**0 lỗi console**, **0 request HTTP ≥ 400**).
+  - Đánh dấu `[x]` hoàn thành cho **A1, A5 (UI-1..UI-6), UI-7, UI-8** trong `KE_HOACH_CHATGPT.md` và `BUG_AUDIT_CLASSIC.md`.
+  - Giữ **B1** ở trạng thái `🟡` (đã xác nhận live `UITowerChoice`, `UITower`, trạng thái khóa Cung Hades; còn kiểm thử luồng mở khóa khi Tháp ≥ 400).
+- **Kiểm tra kỹ thuật:** `node --input-type=module --check` **39/39 file Classic JS = 0 lỗi**; `mvn -B process-resources` xanh (1.415 tài nguyên). Chưa commit.
+
+## 2026-12-17 — B1 Cung Hades (Purgatory) FE + Chọn Tháp (`UITowerChoice`) · Agent: Gemini
+
+- **Đồng bộ nhánh `v2-classic`:** kéo fast-forward 9 commit mới từ `origin/v2-classic` (`90714e15..645391e7`, các bản sửa UI-8 của ChatGPT); chạy baseline `mvn -B test` = **222/222 xanh** (0 fail, 0 error, 0 skip).
+- **Xuất CSB gốc từ APK (`art-src/tools/csb_export.py`):** xuất 6 bố cục `UITowerChoice.json`, `UITowerPurgatory.json`, `UITowerPurMass.json`, `UITowerPurTarget.json`, `UITowerPurStar.json`, `UITowerPurWin.json` cùng 116 texture vào `static/assets/hvbv-pack/ui/` (gitignored) và đồng bộ 1.415 tài nguyên vào `target/classes`.
+- **Triển khai FE B1:**
+  - Tạo `src/main/resources/static/classic/screens/purgatory.js`:
+    - `openTowerChoice()` (`UITowerChoice`): chọn giữa **Tháp Vô Tận** và **Cung Hades** (hiển thị khóa `"Tháp Vô Tận 400 tầng mở"` khi chưa đủ tầng, hiện tiến độ tầng/tổng sao khi mở).
+    - `openPurgatory()` (`UITowerPurgatory`): danh sách tầng ngược theo gốc, 3 sao từng tầng, nút Khiêu chiến / Đánh lại / Càn quét / Càn quét bằng KC, mua lượt (`Button_add`), chấm đỏ báo mốc sao có thể nhận, guard `Chưa bày trận` → `openLine()`.
+    - `openPurLayerDetail()` (`UITowerPurMass`): chi tiết lực chiến đề xuất, 3 điều kiện sao, thưởng lần đầu/càn quét, nút Khiêu chiến / Càn quét.
+    - `openPurTargetModal()` (`UITowerPurTarget`): 2 tab Hành Trình (Type 1) & Vương Giả (Type 2 từ 375 sao), nhận thưởng mốc sao (`claimOriginalPurgatoryStar`).
+    - `openPurStarFilter()` (`UITowerPurStar`): lọc tầng 1 sao / 2 sao đã qua để đánh lại đủ 3 sao.
+    - `openPurWinModal()` (`UITowerPurWin`): màn thắng riêng hiển thị trạng thái 3 điều kiện sao + vật phẩm nhận được.
+  - Cập nhật `screens/battle.js` (thêm hook `opts.customWin`), `screens/tower.js` (hỗ trợ `opts.onClose`), `main.js` (nối `openTowerScreen` → `openTowerChoice` và đóng `purgatory`/`towerChoice` khi chuyển màn), `templates/index.html` (`main.js?v=c15`).
+- **Kiểm tra:**
+  - `node --input-type=module --check` toàn bộ 39 file JS Classic: **0 lỗi**.
+  - Quét CJK trong `purgatory.js`: **0 chữ Trung**.
+  - `mvn -B process-resources test -Dtest=OriginalPveApiIntegrationTest`: **4/4 xanh**; baseline `mvn -B test`: **222/222 xanh**.
+- **Chưa làm / bước tiếp theo:** chưa khởi động server `http://localhost:8080/` để kiểm thử trực quan trên trình duyệt nên giữ B1 ở trạng thái `🟡` `[ ]`; có thể tiếp tục chạy live test cho B1 (+ A1/A5/UI-8) hoặc triển khai tiếp **B3 (gắn sự kiện nhiệm vụ gốc)** / **A13 (Đúc Hồn)**.
+
 ## 2026-12-17 — Đồng bộ nhánh làm việc và tích hợp PR A13 · Agent: ChatGPT
 
 - Theo chỉ đạo của chủ dự án, v2-classic là nhánh làm việc/đích duy nhất từ nay; không tạo thêm nhánh task hoặc PR riêng, không force-push và không sửa master.

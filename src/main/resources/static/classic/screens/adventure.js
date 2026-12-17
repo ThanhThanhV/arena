@@ -34,9 +34,14 @@ function renderAdventure() {
     if (tabList && tabTpl) {
         tabList.innerHTML = '';
         tabList.style.flexWrap = 'nowrap';
-        tabList.style.gap = '8px';
-        tabList.style.left = '136px';
-        tabList.style.width = '550px';
+        tabList.style.alignItems = 'center';
+        tabList.style.gap = '6px';
+        tabList.style.left = '36px';
+        tabList.style.bottom = '976px';
+        tabList.style.width = '648px';
+        tabList.style.height = '112px';
+        tabList.style.overflowX = 'auto';
+        tabList.style.overflowY = 'hidden';
         tabList.style.justifyContent = 'flex-start';
         tabs.forEach((t) => {
             const c = tabTpl.cloneNode(true);
@@ -45,22 +50,28 @@ function renderAdventure() {
             c.style.position = 'relative';
             c.style.left = '';
             c.style.bottom = '';
-            c.style.width = '112px';
-            c.style.height = '130px';
+            c.style.width = '86px';
+            c.style.height = '106px';
+            c.style.flex = '0 0 86px';
             const sel = t.key === activeKey;
             const eff = c.querySelector('[data-n="Panel_select_effect"]');
             if (eff) eff.classList.toggle('hvu-hide', !sel);
             const btn = c.querySelector('[data-n="Button_crossing"]');
             if (btn) {
-                btn.style.filter = sel ? 'brightness(1.22) drop-shadow(0 0 8px #ffd36b)' : 'brightness(.8)';
-                btn.innerHTML = `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:36px">${t.icon}</div>`;
+                btn.style.left = '9px';
+                btn.style.bottom = '30px';
+                btn.style.width = '68px';
+                btn.style.height = '68px';
+                btn.style.transform = 'none';
+                btn.style.filter = sel ? 'brightness(1.22) drop-shadow(0 0 8px #ffd36b)' : 'brightness(.82)';
+                btn.innerHTML = `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px">${t.icon}</div>`;
                 btn.onclick = (ev) => { ev.stopPropagation(); activeKey = t.key; renderAdventure(); };
             }
             let lbl = c.querySelector('.adv-tab-lbl');
             if (!lbl) {
                 lbl = document.createElement('div');
                 lbl.className = 'hvu hvu-text adv-tab-lbl';
-                lbl.style.cssText = 'left:0;bottom:22px;width:112px;height:28px;justify-content:center;font-size:16px;color:#fff;text-shadow:0 1px 3px #000';
+                lbl.style.cssText = 'left:0;bottom:2px;width:86px;height:24px;justify-content:center;font-size:14px;color:#fff;text-shadow:0 1px 3px #000';
                 c.appendChild(lbl);
             }
             lbl.textContent = t.label;

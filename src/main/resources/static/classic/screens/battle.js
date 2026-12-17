@@ -65,7 +65,7 @@ function playSfx(kind) {
 }
 
 const CSS = `
-.cb-root{position:absolute;inset:0;z-index:30;background:#000}
+.cb-root{position:absolute;inset:0;z-index:1400;background:#000}
 .cb-hud-hp{position:absolute;width:86px;height:9px;margin-left:-43px;background:rgba(0,0,0,.65);border:1px solid #000;border-radius:3px;overflow:hidden;pointer-events:none}
 .cb-hud-hp i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#7dff6a,#2fae1e);transition:width .25s}
 .cb-hud-hp.enemy i{background:linear-gradient(#ff7a6a,#c3261c)}
@@ -130,6 +130,23 @@ export async function playBattle(report, opts) {
     ensureCss();
     const root = document.createElement('div');
     root.className = 'cb-root';
+    // Ẩn tạm các overlay CSB (.hvu-overlay z-index 1320) đang mở phía dưới (UIAdventureDaily, UITower, UITowerPurgatory...)
+    // để màn chiến đấu và UIWin/UILose không bị che khuất hoặc chặn thao tác.
+    const hiddenOverlays = [...document.querySelectorAll('.hvu-overlay')].map((ov) => ({
+        el: ov,
+        vis: ov.style.visibility,
+        pe: ov.style.pointerEvents,
+    }));
+    const restoreOverlays = () => {
+        hiddenOverlays.forEach(({ el, vis, pe }) => {
+            el.style.visibility = vis;
+            el.style.pointerEvents = pe;
+        });
+    };
+    hiddenOverlays.forEach(({ el }) => {
+        el.style.visibility = 'hidden';
+        el.style.pointerEvents = 'none';
+    });
     opts.host.appendChild(root);
 
     let ui = null;
@@ -183,6 +200,7 @@ export async function playBattle(report, opts) {
         stage = new SpineStage(canvas);
     } catch (e) {
         root.remove();
+        restoreOverlays();
         throw e;
     }
 
@@ -193,6 +211,7 @@ export async function playBattle(report, opts) {
         closed = true;
         stage.dispose();
         root.remove();
+        restoreOverlays();
         if (typeof opts.onClose === 'function') opts.onClose();
     };
     if (ui) {
@@ -1070,6 +1089,10 @@ export async function playBattle(report, opts) {
         // Ẩn toàn bộ HUD trận đánh (5/15, Bỏ qua...) để không bị lọt phía sau UIWin/UILose
         if (ui?.root) ui.root.style.display = 'none';
         overlay.style.display = 'none';
+        if (report.victory && typeof opts.customWin === 'function') {
+            await opts.customWin(close);
+            return;
+        }
         const end = document.createElement('div');
         end.className = 'cb-end';
         root.appendChild(end);

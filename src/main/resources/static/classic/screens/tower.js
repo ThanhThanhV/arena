@@ -13,6 +13,7 @@ import { openStageClearBox } from './stage-clear-box.js';
 let activeUi = null;
 let overview = null;
 let busy = false;
+let towerOnClose = null;
 
 const fmt = (v) => Number(v || 0).toLocaleString('vi-VN');
 const HEAD = '/classic-game/res/icon/HeroHead/herohead_';
@@ -26,7 +27,7 @@ function renderTower() {
     ui.text('Text_settle', t && t.freeSweepLeft > 0 ? 'Càn quét miễn phí:' : 'Lượt mua càn quét:');
     ui.text('Text_settle_num', t ? (t.freeSweepLeft > 0 ? String(t.freeSweepLeft) : `${t.buySweepLeft}`) : '');
     const sNum = ui.el('Text_settle_num');
-    if (sNum) sNum.style.left = '280px';
+    if (sNum) sNum.style.left = '332px';
 
     let banner = ui.root.querySelector('.cl-tower-power');
     if (!banner) {
@@ -190,8 +191,9 @@ async function startBattle() {
     }
 }
 
-export async function openTower() {
+export async function openTower(opts = {}) {
     closeTower();
+    towerOnClose = typeof opts.onClose === 'function' ? opts.onClose : null;
     const ui = await openHvbvScreen('UITower', { touchClose: false });
     activeUi = ui;
 
@@ -226,5 +228,8 @@ export function closeTower() {
     if (activeUi) {
         activeUi.close();
         activeUi = null;
+        const cb = towerOnClose;
+        towerOnClose = null;
+        if (cb) cb();
     }
 }

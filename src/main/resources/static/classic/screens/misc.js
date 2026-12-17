@@ -204,6 +204,7 @@ export async function openMail() {
     ui.text('Text_mail_draw', 'Nhận hết');
     ui.text('Text_mail_prompt', 'Chưa có thư');
     const tpl = ui.el('Panel_mail_item');
+    if (tpl) tpl.querySelectorAll('.hvu-text').forEach(el => { if (/已读/.test(el.textContent || '')) el.textContent = 'Đã đọc'; });
     let box = null;
 
     async function load() {
@@ -237,12 +238,13 @@ export async function openMail() {
             const t = r('Text_mail_title');
             if (t) {
                 t.textContent = m.title;
+                t.style.display = 'block';
                 t.style.left = '72px';
-                t.style.width = '340px';
-                t.style.maxWidth = '340px';
-                t.style.height = '30px';
+                t.style.width = '352px';
+                t.style.maxWidth = '352px';
+                t.style.height = '28px';
                 t.style.fontSize = '16px';
-                t.style.lineHeight = '1.15';
+                t.style.lineHeight = '28px';
                 t.style.whiteSpace = 'nowrap';
                 t.style.color = '#4a280a';
                 t.style.textShadow = 'none';
@@ -252,14 +254,15 @@ export async function openMail() {
             const tm = r('Text_mail_time');
             if (tm) {
                 tm.textContent = m.attachmentLabel ? `Đính kèm: ${m.attachmentLabel}` : 'Thư thông báo';
+                tm.style.display = 'block';
                 tm.style.color = '#7a4414';
                 tm.style.textShadow = 'none';
                 tm.style.left = '72px';
-                tm.style.width = '340px';
-                tm.style.maxWidth = '340px';
-                tm.style.height = '26px';
+                tm.style.width = '352px';
+                tm.style.maxWidth = '352px';
+                tm.style.height = '24px';
                 tm.style.fontSize = '13px';
-                tm.style.lineHeight = '1.15';
+                tm.style.lineHeight = '24px';
                 tm.style.whiteSpace = 'nowrap';
                 tm.style.overflow = 'hidden';
                 tm.style.textOverflow = 'ellipsis';
@@ -445,6 +448,7 @@ export async function openWelfare() {
     const ui = await openHvbvScreen('UIWelfareTitleSign', { touchClose: false });
     ['Text_residuals', 'Button_tips'].forEach(n => ui.hide(n));
     const tpl = ui.el('Panel_item_show');
+    if (tpl) tpl.querySelectorAll('.hvu-text').forEach(el => { if (/[\u4e00-\u9fff]/.test(el.textContent || '')) el.textContent = ''; });
     // nút quay lại (màn gốc nằm trong UIWelfareTitle) + Giftcode
     const mkBtn = (tex, x, y, w, h, label, fn) => {
         const b = document.createElement('div');
@@ -576,38 +580,50 @@ export async function openWelfare() {
                 c.classList.remove('hvu-hide');
                 c.classList.add('hvu-clickable');
                 const q = (n) => c.querySelector(`[data-n="${n}"]`);
+                const lv = Number(v.level ?? v.vipLevel ?? 0);
                 const claimable = Boolean(v.unlocked && !v.giftClaimed);
-                mountItem(q('Panel_item'), itemCell({ iconHtml: packIcon('cur:GEMS', 96) || '👑', quality: v.vipLevel >= 5 ? 5 : 4, count: `V${v.vipLevel}` }));
+                const itemHost = q('Panel_item');
+                if (itemHost) {
+                    itemHost.style.bottom = '46px';
+                    mountItem(itemHost, itemCell({ iconHtml: packIcon('cur:GEMS', 96) || '👑', quality: lv >= 5 ? 5 : 4, count: `VIP ${lv}`, size: 96 }));
+                }
                 const t6 = q('Text_6');
                 if (t6) {
                     t6.textContent = v.giftSummary || 'Phần thưởng VIP';
                     t6.classList.remove('hvu-hide');
                     t6.style.left = '2px';
-                    t6.style.bottom = '2px';
+                    t6.style.bottom = '0px';
                     t6.style.width = '120px';
                     t6.style.height = '42px';
-                    t6.style.fontSize = '10px';
-                    t6.style.lineHeight = '1.1';
+                    t6.style.fontSize = '11px';
+                    t6.style.lineHeight = '1.15';
                     t6.style.whiteSpace = 'normal';
+                    t6.style.overflow = 'hidden';
                     t6.style.textAlign = 'center';
                     t6.style.justifyContent = 'center';
+                    t6.style.alignItems = 'center';
                     t6.style.color = '#5b310e';
                     t6.style.textShadow = 'none';
                 }
-                const now = q('Image_nowday'); if (now) now.classList.toggle('hvu-hide', !claimable);
+                const now = q('Image_nowday');
+                if (now) {
+                    now.classList.toggle('hvu-hide', !claimable);
+                    const bubble = now.querySelector('[data-n="Image_now"]');
+                    if (bubble) bubble.classList.add('hvu-hide');
+                }
                 const nt = q('Text_nowdays'); if (nt) nt.textContent = 'Nhận ngay';
                 const got = q('Image_gets'); if (got) got.classList.toggle('hvu-hide', !v.giftClaimed);
                 const re = q('Image_reclaim'); if (re) re.classList.add('hvu-hide');
-                c.title = `Quà VIP ${v.vipLevel}: ${v.giftSummary || ''}`;
+                c.title = `Quà VIP ${lv}: ${v.giftSummary || ''}`;
                 c.style.pointerEvents = 'auto';
                 c.style.cursor = claimable ? 'pointer' : 'default';
                 c.onclick = (ev) => {
                     ev.stopPropagation();
-                    if (!claimable) { showToast(`Quà VIP ${v.vipLevel}: ${v.giftSummary || ''}${v.giftClaimed ? ' (đã nhận)' : ' (chưa đạt cấp VIP)'}`); return; }
+                    if (!claimable) { showToast(`Quà VIP ${lv}: ${v.giftSummary || ''}${v.giftClaimed ? ' (đã nhận)' : ' (chưa đạt cấp VIP)'}`); return; }
                     withActionLock(async () => {
                         try {
-                            const r = await GameApi.claimVipGift(v.vipLevel);
-                            showToast(r?.message || `Đã nhận quà VIP ${v.vipLevel}!`);
+                            const r = await GameApi.claimVipGift(lv);
+                            showToast(r?.message || `Đã nhận quà VIP ${lv}!`);
                             await refreshState();
                             await load();
                         } catch (e) { showToast(e.message || 'Không nhận được quà VIP', true); }
@@ -729,17 +745,20 @@ export async function openGoldBuy() {
             if (coin) { coin.textContent = fmtCompact(t.goldReward); coin.style.fontSize = '22px'; }
             const res = q('Text_residuals');
             if (res) {
-                res.textContent = `Còn lại: ${t.remainingToday}/${t.dailyLimit}`;
-                res.style.left = '12px';
-                res.style.width = '176px';
-                res.style.maxWidth = '176px';
-                res.style.fontSize = '13px';
+                const centers = [139.5, 119.5, 97.5];
+                const w = 112;
+                res.textContent = `Còn: ${t.remainingToday}/${t.dailyLimit}`;
+                res.style.left = `${(centers[idx] ?? 120) - w / 2}px`;
+                res.style.width = `${w}px`;
+                res.style.maxWidth = `${w}px`;
+                res.style.fontSize = '15px';
                 res.style.lineHeight = '1';
                 res.style.whiteSpace = 'nowrap';
                 res.style.overflow = 'hidden';
                 res.style.textOverflow = 'ellipsis';
                 res.style.justifyContent = 'center';
                 res.style.color = '#5b310e';
+                res.style.fontWeight = '800';
                 res.style.textShadow = 'none';
             }
 

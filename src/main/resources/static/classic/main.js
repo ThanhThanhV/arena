@@ -15,7 +15,8 @@ import { openGoldBuy, openMail, openShop, openShopCentre, openTasks, openWelfare
 import { openArena } from './screens/arena.js';
 import { openFriends } from './screens/friends.js';
 import { openRank } from './screens/rank.js';
-import { closeTower, openTower } from './screens/tower.js';
+import { closeTower } from './screens/tower.js';
+import { closePurgatory, closeTowerChoice, openTowerChoice } from './screens/purgatory.js';
 import { closeMagic, openMagic } from './screens/magic.js';
 import { closeAdventure, openAdventure } from './screens/adventure.js';
 import { closeTreasure, openTreasure } from './screens/treasure.js';
@@ -77,6 +78,8 @@ async function openBag() {
     closeHook();
     closeHeroBag();
     closeTower();
+    closePurgatory();
+    closeTowerChoice();
     closeMagic();
     closeAdventure();
     closeTreasure(); closeFactionSummon(); closeGuild();
@@ -91,6 +94,8 @@ async function openBattle() {
     bagModal.style.display = 'none';
     closeHeroBag();
     closeTower();
+    closePurgatory();
+    closeTowerChoice();
     closeMagic();
     closeAdventure(); closeTreasure(); closeFactionSummon(); closeGuild();
     try {
@@ -108,6 +113,8 @@ async function openHeroes() {
     bagModal.style.display = 'none';
     closeHook();
     closeTower();
+    closePurgatory();
+    closeTowerChoice();
     closeMagic();
     closeAdventure(); closeTreasure(); closeFactionSummon(); closeGuild();
     try {
@@ -121,22 +128,22 @@ async function openHeroes() {
 
 async function openTowerScreen() {
     bagModal.style.display = 'none';
-    closeHook(); closeHeroBag(); closeMagic(); closeAdventure(); closeTreasure(); closeFactionSummon(); closeGuild();
+    closeHook(); closeHeroBag(); closeTower(); closePurgatory(); closeTowerChoice(); closeMagic(); closeAdventure(); closeTreasure(); closeFactionSummon(); closeGuild();
     setCityMode(true);
-    try { await refreshState(); await openTower(); }
-    catch (e) { showToast('Không mở được Tháp Vô Tận: ' + e.message, true); }
+    try { await refreshState(); await openTowerChoice(); }
+    catch (e) { showToast('Không mở được Chọn Tháp: ' + e.message, true); }
 }
 
 async function openAdventureScreen() {
     bagModal.style.display = 'none';
-    closeHook(); closeHeroBag(); closeTower(); closeMagic(); closeTreasure(); closeFactionSummon(); closeGuild();
+    closeHook(); closeHeroBag(); closeTower(); closePurgatory(); closeTowerChoice(); closeMagic(); closeTreasure(); closeFactionSummon(); closeGuild();
     setCityMode(true);
     try { await refreshState(); await openAdventure(); }
     catch (e) { showToast('Không mở được Mạo Hiểm: ' + e.message, true); }
 }
 async function openTreasureScreen() {
     bagModal.style.display = 'none';
-    closeHook(); closeHeroBag(); closeTower(); closeMagic(); closeAdventure(); closeFactionSummon(); closeGuild();
+    closeHook(); closeHeroBag(); closeTower(); closePurgatory(); closeTowerChoice(); closeMagic(); closeAdventure(); closeFactionSummon(); closeGuild();
     setCityMode(true);
     try { await refreshState(); await openTreasure(); }
     catch (e) { showToast('Không mở được Tầm Bảo: ' + e.message, true); }
@@ -144,14 +151,14 @@ async function openTreasureScreen() {
 
 async function openFactionSummonScreen() {
     bagModal.style.display = 'none';
-    closeHook(); closeHeroBag(); closeTower(); closeMagic(); closeAdventure(); closeTreasure(); closeGuild();
+    closeHook(); closeHeroBag(); closeTower(); closePurgatory(); closeTowerChoice(); closeMagic(); closeAdventure(); closeTreasure(); closeGuild();
     setCityMode(true);
     try { await openFactionSummon(); }
     catch (e) { showToast('Không mở được Triệu Hồi Hệ: ' + e.message, true); }
 }
 async function openMagicScreen() {
     bagModal.style.display = 'none';
-    closeHook(); closeHeroBag(); closeTower(); closeAdventure(); closeTreasure(); closeFactionSummon(); closeGuild();
+    closeHook(); closeHeroBag(); closeTower(); closePurgatory(); closeTowerChoice(); closeAdventure(); closeTreasure(); closeFactionSummon(); closeGuild();
     setCityMode(true);
     try { await refreshState(); await openMagic(); }
     catch (e) { showToast('Không mở được Thần Khí: ' + e.message, true); }
@@ -161,6 +168,8 @@ function closeOverlays() {
     closeHook();
     closeHeroBag();
     closeTower();
+    closePurgatory();
+    closeTowerChoice();
     closeMagic();
     closeAdventure();
     closeTreasure(); closeFactionSummon(); closeGuild();
@@ -170,7 +179,7 @@ function closeOverlays() {
 
 async function openGuildScreen() {
     bagModal.style.display = 'none';
-    closeHook(); closeHeroBag(); closeTower(); closeMagic(); closeAdventure(); closeTreasure(); closeFactionSummon(); closeGuild();
+    closeHook(); closeHeroBag(); closeTower(); closePurgatory(); closeTowerChoice(); closeMagic(); closeAdventure(); closeTreasure(); closeFactionSummon(); closeGuild();
     setCityMode(true);
     try { await refreshState(); await openGuild(); }
     catch (e) { showToast('Không mở được Bang Hội: ' + e.message, true); }
@@ -382,6 +391,18 @@ function renderTitle() {
             fightBtn.style.backgroundImage = `url('${uiTex('ui_mainhome_8.png')}')`;
             fightBtn.style.backgroundPosition = 'center';
             fightBtn.style.backgroundSize = '100% 100%';
+            // Thêm biểu tượng kiếm rực sáng vào Panel_fight_effect (bản gốc chạy hiệu ứng Spine tại node này trên nền thoi xám ui_mainhome_8)
+            const fxSlot = fightBtn.querySelector('[data-n="Panel_fight_effect"]');
+            if (fxSlot && !fxSlot.querySelector('.cl-fight-emblem')) {
+                const em = document.createElement('div');
+                em.className = 'cl-fight-emblem';
+                em.style.cssText = 'position:absolute;left:18px;bottom:-32px;width:70px;height:70px;border-radius:50%;'
+                    + 'display:flex;align-items:center;justify-content:center;font-size:38px;color:#fff7c2;'
+                    + 'background:radial-gradient(circle,#ff9d2e 0%,#d9381e 65%,rgba(140,20,10,0) 100%);'
+                    + 'text-shadow:0 2px 6px #450a0a;pointer-events:none';
+                em.textContent = '⚔';
+                fxSlot.appendChild(em);
+            }
             fightBtn.querySelectorAll('[data-n*="red"],[data-n*="point"],[data-n*="icon"]').forEach(n => {
                 if (n !== fightBtn) n.classList.add('hvu-hide');
             });

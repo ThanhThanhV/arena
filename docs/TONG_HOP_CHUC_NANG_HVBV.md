@@ -42,7 +42,7 @@
 | Triệu Hồi Hệ | `UIHighCall` | 18 | ✅ | `TAB_ProphetCrystal`/`Exchange` | — |
 | Nghiên Cứu | `UIResearchChoice` / `UIResearch` | 6 | 🟡 | Có FE, dùng API Thức Tỉnh/Giải tán; chưa đối chiếu đủ `UIResearch.lua` | G2 |
 | Võ Đạo | `UISeverFightMain` (`martial/`) | 55 | ⬜ / ➖ | Đấu liên server — cân nhắc bản đấu với bot | G3 |
-| Tháp Vô Tận | `UITower` → `UITowerChoice` | 15 | 🟡 | Tháp Vô Tận gốc ✅; Tháp Hệ prototype; Cung Hades chỉ có BE | B1, C5 |
+| Tháp Vô Tận | `UITower` → `UITowerChoice` | 15 | 🟡 | Tháp Vô Tận gốc ✅; Cung Hades BE+FE CSB đã dựng (chờ kiểm runtime); Tháp Hệ prototype | B1, C5 |
 | Đảo Di Tích | `UIIsland` (Mê cung, Duel Kingdom… `island/` 53 màn) | 80–90 | ⬜ | | G4 |
 | Đúc | `UIEquip` | 1 | ✅/🟡 | Chế tạo 69 trang bị ✅; thiếu Ghép / Nung chảy (`UIEquipSynthesizes`, `UIEquipSmelReward`), Lịch sử (`UIEquipRecord`) | G12 |
 | Tiếp Ứng | `UISupport` (`support/` 21 màn) | 45 | ⬜ | Hệ thống hỗ trợ / tinh linh, hảo cảm | G5 |

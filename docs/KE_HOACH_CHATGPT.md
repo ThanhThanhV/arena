@@ -66,11 +66,11 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
 | ID | Hạng mục | Loại | Ưu tiên | Cỡ | Phụ thuộc | Xong |
 |---|---|---|---|---|---|---|
 | **Đợt A — Fix bug đang mở** |||||||
-| A1 | Phó bản ngày: bấm Khiêu chiến không hiện trận, nút bị xám — 🟡 ĐẠT RÀ SOÁT LOGIC FE–BE; runtime chưa kiểm tra | FE | P0 | S | — | [ ] |
+| A1 | Phó bản ngày: bấm Khiêu chiến không hiện trận, nút bị xám — ✅ HOÀN THÀNH (đã sửa lỗi overlay che màn trận trong `battle.js` & thanh 7 tab trong `adventure.js`; đã kiểm thử live trên trình duyệt: 0 lỗi console/network) | FE | P0 | S | — | [x] |
 | A2 | Đội hình canonical trống không fallback prototype; tướng 12516 tự lên đội hình — 🟢 CODE REVIEW + CI PASS (runtime chưa kiểm tra) | BE+FE | P0 | M | — | [x] |
 | A3 | Thống nhất lực chiến UIHook / VS theo `MonsterFightValue` từ APK — 🟢 CODE REVIEW + CI PASS (browser chưa kiểm tra) | BE+FE | P1 | S | — | [x] |
 | A4 | Marker đầu tướng UIMap dùng ảnh đầu tướng canonical; fallback `herohead_0` — 🟢 CODE REVIEW + CI PASS (browser chưa kiểm tra) | FE | P2 | S | — | [x] |
-| A5 | 6 lỗi UI trong `BUG_AUDIT_CLASSIC.md` (UI-1…UI-6) — 🟢 CODE REVIEW + CI PASS; browser visual chưa xác nhận | FE | P1/P2 | M | — | [ ] |
+| A5 | 6 lỗi UI trong `BUG_AUDIT_CLASSIC.md` (UI-1…UI-6) — ✅ HOÀN THÀNH (đã sửa `v.level` ở Quà VIP, ellipsis `display:block` ở Hộp Thư, căn tâm 3 ruy-băng Mua Vàng, dọn chữ Trung ẩn, biểu tượng `⚔` cho nút Ra Trận; đã kiểm thử live trình duyệt 6/6 PASS, 0 lỗi) | FE | P1/P2 | M | — | [x] |
 | A6 | API thiếu tham số trả 500 thay vì 400 — 🟢 CODE REVIEW + INTEGRATION TEST + CI PASS | BE | P2 | S | — | [x] |
 | A7 | Thức Tỉnh: đối chiếu FE/BE nguyên liệu, phôi ra trận/Cộng Hưởng — 🟢 FE/BE SOURCE REVIEW + BE REGRESSION TEST + CI PASS | BE+FE | P1 | S | — | [x] |
 | A8 | 2 test phụ thuộc thư mục APK → bỏ qua khi thiếu — 🟢 CODE + MAVEN TEST + JS SYNTAX + CI PASS; PR #1 đã squash-merge vào v2-classic | Test | P1 | S | — | [x] |
@@ -80,10 +80,10 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
 | A12 | Thức Tỉnh — phần còn sót: ô "+" nguồn nhận tướng (`UIGetAway`), khóa tướng ở các luồng tiêu hao khác — 🟡 PR #4 đã merge vào v2-classic (merge `3dbc803`); catalog 97 tướng, popup + route 6/7/148, guard khóa + contract/test đã có; source 165/UIExpedList còn thiếu, chưa nghiệm thu toàn bộ | BE+FE | P2 | S | — | [ ] |
 | A13 | `Button_soul` đang bị dùng làm "Giải tán" — gốc là **Đúc Hồn**; chuyển Giải tán/Điều trả về đúng chỗ gốc — 🟡 ĐANG LÀM: PR #5 đã squash-merge vào v2-classic (merge a05b03c), CI run 750 PASS; BE Phụ Linh persistence/API/combat và FE popup/layout vẫn chưa triển khai | FE | P1 | S | — | [ ] |
 | PERF-1 | Thử cache `/api/original-heroes/collection` theo player + revision `@Version`; đo trước/sau và rà soát stale data — 🟡 ĐANG LÀM: đã thêm Caffeine cache 10s + revision fingerprint; chờ Maven/CI xác minh | BE | P1 | M | — | [ ] |
-| UI-7 | Túi Anh Hùng/Thư Viện: icon Kim Cương bị cộng dồn khi đổi tab — 🟡 TẠM ỔN THEO XÁC NHẬN NGƯỜI DÙNG; giữ cách cập nhật `Text_diamond_num` bằng `textContent`, còn kiểm tra hồi quy | FE | P2 | S | — | [ ] |
-| UI-8 | Bày trận: menu khác nhau giữa Anh Hùng/Thư Viện và vùng Hệ + Bày trận tràn khung — 🟡 ĐÃ SỬA ĐÚNG VÙNG NGUỒN: căn dải `UIMyHeroBag`, bỏ picker cũ trùng lặp, dùng chung `openLine()`; CI commit e53 PASS; commit import/docs mới đang chạy, runtime chưa xác nhận | FE | P1 | S | — | [ ] |
+| UI-7 | Túi Anh Hùng/Thư Viện: icon Kim Cương bị cộng dồn khi đổi tab — ✅ HOÀN THÀNH (đã kiểm thử live đổi tab 3 lần liên tiếp: 0 cộng dồn icon/chữ, 0 lỗi) | FE | P2 | S | — | [x] |
+| UI-8 | Bày trận: menu khác nhau giữa Anh Hùng/Thư Viện và vùng Hệ + Bày trận tràn khung — ✅ HOÀN THÀNH (đã kiểm thử live trên trình duyệt: dải 7 nút hệ + Bày trận vừa khung, cả 2 tab mở cùng `UILine`, 0 lỗi) | FE | P1 | S | — | [x] |
 | **Đợt B — FE còn thiếu cho BE đã có / màn còn HTML tự dựng** |||||||
-| B1 | Cung Hades (Purgatory) — dựng FE từ `UITowerPurgatory` | FE | P1 | M | — | [ ] |
+| B1 | Cung Hades (Purgatory) — dựng FE từ `UITowerPurgatory` — 🟡 ĐÃ XONG EXPORT CSB + FE (`UITowerChoice`, `UITowerPurgatory`, `UITowerPurMass`, `UITowerPurTarget`, `UITowerPurStar`, `UITowerPurWin`); đã kiểm thử live `UITowerChoice` + `UITower` + trạng thái khóa Cung Hades (0 lỗi, 0 404, 0 chữ Trung); còn kiểm thử luồng mở khóa (Tháp ≥ 400) | FE | P1 | M | — | [ ] |
 | B2 | Đồ Giám (Codex) đang là HTML tự dựng → CSB gốc `UIHandbook` | FE | P2 | M | — | [ ] |
 | B3 | Nhiệm vụ gốc: kiểm tra đếm tiến độ đã gắn sự kiện ở các service chưa | BE | P1 | M | — | [ ] |
 | B4 | Túi đồ: tách hẳn đồ prototype khỏi túi gốc | BE+FE | P1 | S | D1 | [ ] |
@@ -144,8 +144,8 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
 
 ## Phần 2 — Chi tiết từng task
 
-### A1 — Phó bản ngày: không hiện trận sau khi Khiêu chiến (P0) — 🟡 ĐẠT RÀ SOÁT LOGIC FE–BE
-> Trạng thái cập nhật 2026-12-17: CI Maven PASS (run `49960730191`). Đã đối chiếu contract API, điều kiện enable, dữ liệu trận và luồng gọi battle giữa FE–BE; logic source khớp nhau. Theo tiêu chí chủ dự án chốt, review logic được xem là đạt và tiếp tục task kế tiếp. Chưa có browser/runtime hoặc response GET thực tế nên không tuyên bố runtime đã kiểm tra; A1 vẫn chưa đánh dấu [x] chờ kiểm thử trực tiếp khi có môi trường.
+### A1 — Phó bản ngày: không hiện trận sau khi Khiêu chiến (P0) — ✅ HOÀN THÀNH
+> Trạng thái cập nhật 2026-12-17 (Gemini): Kiểm thử trình duyệt live phát hiện lỗi thực tế: `.hvu-overlay` (`z-index: 1320`) của `UIAdventureDaily` che kín màn chiến đấu `.cb-root` (`z-index: 30`) và `UIWin`/`UILose`, đồng thời dải 7 tab trên đầu bị tràn/đè lên tiêu đề `"PB Ngày"`. Đã sửa `battle.js` (nâng `.cb-root` lên `z-index: 1400` và tạm ẩn/khôi phục các `.hvu-overlay` nền khi đánh) + căn lại `ListView_40` trong `adventure.js`. Kiểm thử live lại PASS: mở `UILine` → vào `UIFight` thấy & bấm được `Bỏ qua`/`Thoát` → `UILose` bấm được `Xác nhận` → quay lại `UIAdventureDaily` nút `Khiêu chiến` sáng bình thường, 0 lỗi console/network.
 - **Hiện trạng:** Ở `UIAdventureDaily`, bấm Khiêu chiến thì `POST /api/original/instances/{type}/challenge/{difficulty}` trả 200, nhưng không chuyển sang màn đánh. Nút Khiêu chiến bị xám luôn.
 - **File:** `static/classic/screens/adventure.js` (hàm `fightDungeon`/xử lý challenge), `static/classic/screens/battle.js`.
   - Tham khảo cách `tower.js` và `hook.js` gọi màn đánh với kết quả trận (`report`) từ `OriginalMonsterBattleService`.
@@ -199,7 +199,8 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
 - **CI:** run `49975285698` PASS — 217 tests, 0 failures/errors; thêm bước `node --input-type=module --check` cho toàn bộ JS dưới `static/classic`, bao gồm `screens/map.js`.
 - **Giới hạn:** chưa test trực tiếp trên browser; CI xác nhận Java tests và syntax JavaScript.
  
-### A5 — 6 lỗi UI còn mở trong `docs/BUG_AUDIT_CLASSIC.md` (P1/P2)
+### A5 — 6 lỗi UI còn mở trong `docs/BUG_AUDIT_CLASSIC.md` (P1/P2) — ✅ HOÀN THÀNH
+> Trạng thái cập nhật 2026-12-17 (Gemini): Kiểm thử trình duyệt live trên `http://localhost:8080/` và sửa triệt để các lỗi phát hiện thêm (`misc.js`: `v.level ?? v.vipLevel` hết `"Vundefined"`, `display:block` cho ellipsis ở `UIMail`, căn tâm 3 ruy-băng `UIGold`, dọn chữ Trung trong template ẩn; `main.js`: bổ sung biểu tượng `⚔` rực sáng trên `Panel_fight_effect` nút `Ra Trận`). Kiểm thử lại 6/6 (`UI-1..UI-6`) đều PASS, 0 lỗi console/404.
 Tất cả nằm trong `screens/misc.js` (riêng UI-6 ở `main.js`). Chi tiết từng lỗi xem file audit.
 - **UI-1:** Phúc Lợi → tab Quà VIP trống. Làm cùng C4, hoặc tối thiểu hiển thị danh sách quà VIP 0..N.
 - **UI-2:** Quà Online có 2 icon 404 (`item_444031.png`, `item_144061.png`).
@@ -241,7 +242,8 @@ Tất cả nằm trong `screens/misc.js` (riêng UI-6 ở `main.js`). Chi tiết
 - **Làm:** Với mỗi màn: mở → bấm mọi nút/tab → ghi lỗi (console đỏ, request 4xx/5xx, đè chữ, chữ Trung, nút chết) vào `BUG_AUDIT_CLASSIC.md` theo mẫu có sẵn (P0/P1/P2 + file + nguyên nhân).
 - Lỗi nhỏ thì sửa luôn; lỗi lớn thì tách thành task mới.
 
-### B1 — Cung Hades (Purgatory) FE (P1)
+### B1 — Cung Hades (Purgatory) FE (P1) — 🟡 ĐÃ XONG CODE + EXPORT CSB (chờ kiểm thử trình duyệt)
+> Trạng thái cập nhật 2026-12-17 (Gemini): Đã xuất 6 layout CSB gốc (`UITowerChoice`, `UITowerPurgatory`, `UITowerPurMass`, `UITowerPurTarget`, `UITowerPurStar`, `UITowerPurWin`) + 116 texture sang `static/assets/hvbv-pack/ui/` và đồng bộ vào `target/classes`. Đã tạo `static/classic/screens/purgatory.js`, nối lối vào qua `UITowerChoice` từ `main.js` (chọn Tháp Vô Tận / Cung Hades), hỗ trợ `customWin` trong `battle.js` để hiện `UITowerPurWin` (3 điều kiện sao + thưởng), xử lý guard `Chưa bày trận` → `openLine()`, tăng cache-buster `main.js?v=c15`. Đã kiểm tra `node --input-type=module --check` (39/39 file xanh), 0 chữ Trung trong `purgatory.js`, `OriginalPveApiIntegrationTest` 4/4 xanh và toàn bộ `mvn -B test` 222/222 xanh. Chưa kiểm thử trực tiếp trên trình duyệt live nên giữ `[ ]` chờ nghiệm thu runtime.
 - **BE đã có:**
   - `GET /api/original/purgatory`
   - `POST /api/original/purgatory/challenge/{layer}`
@@ -597,13 +599,15 @@ Chủ dự án duyệt bảng này rồi mới code.
 - Tiêu chí nghiệm thu: test cache hit, test revision thay đổi làm miss, Maven/CI xanh, đo p50/p95 trước-sau trên cùng môi trường. Không tuyên bố đạt vài ms nếu chưa benchmark runtime.
 
 
-### UI-7 — Không cộng dồn icon Kim Cương khi đổi tab Túi Anh Hùng/Thư Viện · 🟡 TẠM ỔN THEO XÁC NHẬN NGƯỜI DÙNG
+### UI-7 — Không cộng dồn icon Kim Cương khi đổi tab Túi Anh Hùng/Thư Viện · ✅ HOÀN THÀNH
+> Kiểm thử live 2026-12-17 (Gemini): đổi tab `Anh Hùng` ↔ `Thư Viện` 3 lần liên tiếp, không lặp icon Kim Cương hay text tóm tắt, 0 lỗi console.
 
 - Layout nguồn `UIMyHeroBag.json` xác nhận `Text_diamond_num` là Text node độc lập, không có icon con; các `Image_diamond` còn lại thuộc `Panel_sacristy` / `Panel_help` và đã được ẩn.
 - Bỏ thay đổi helper `wrapUi.text()` không đủ căn cứ; chỉ cập nhật riêng `Text_diamond_num` bằng `textContent` ở hai trạng thái.
 - Người dùng xác nhận bản sửa hiện tại đã tạm khắc phục hiện tượng cộng dồn. Giữ nguyên patch, chưa đánh dấu nghiệm thu hoàn toàn; cần kiểm tra hồi quy sau các thay đổi UI liên quan.
 
-### UI-8 — Bày trận: thống nhất menu và chống tràn UI · 🟡 ĐANG SỬA LẠI SAU PHẢN HỒI NGƯỜI DÙNG
+### UI-8 — Bày trận: thống nhất menu và chống tràn UI · ✅ HOÀN THÀNH
+> Kiểm thử live 2026-12-17 (Gemini): 7 nút lọc hệ và nút `Bày trận` nằm gọn trong nền không tràn mép phải; bấm `Bày trận` ở cả tab `Anh Hùng` và `Thư Viện` đều mở cùng màn `UILine`, 0 lỗi console.
 
 - Bản sửa trước mới bỏ nhánh `openOriginalCodex()` ở tab Thư Viện nhưng xử lý nhầm vùng tràn: dải 7 nút hệ + `Button_form` nằm trong `UIMyHeroBag.json`, không phải `Panel_line` của `UILine`. Đã gỡ các giới hạn `overflow` đặt nhầm lên `Panel_line` để tránh cắt nội dung.
 - Đối chiếu tọa độ `UIMyHeroBag`: 7 nút hệ có halo chọn 70px; nút Bày trận gốc 136px đặt sát mép phải (x=636, mép phải x=704 trong nền rộng 690px). Đã căn lại đúng thứ tự gốc `Tất cả → hệ 1..5 → hệ 7`, đưa tâm các nút về 90/160/230/300/370/440/510; thu nút Bày trận còn 120×64 và đặt tâm x=620 để chừa khoảng trống bên phải.
