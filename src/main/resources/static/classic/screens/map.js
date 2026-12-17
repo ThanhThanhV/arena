@@ -66,7 +66,7 @@ export async function openMap(opts = {}) {
 
     // Marker dùng tướng canonical trong đội hình APK, không đọc roster prototype state.data.heroes.
     // GET collection trước để tutorial reward 12516 được cấp; GET formation sau để lấy slot đội trưởng.
-    let markerHeadUrl = heroHeadUrl({ modelId: 0 });
+    let markerHeadUrl = '/classic-game/res/icon/HeroHead/herohead_0.png';
     try {
         const collection = await GameApi.getOriginalHeroCollection();
         const formation = await GameApi.getOriginalHeroFormation();
