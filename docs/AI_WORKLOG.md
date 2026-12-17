@@ -716,3 +716,10 @@ Branch: `v2-classic`
 - Kết luận: giả thuyết trước về text node/icon con không được layout xác nhận. Đã gỡ thay đổi chung ở `wrapUi.text()`; thay vào đó cập nhật riêng `Text_diamond_num` bằng `textContent` ở cả hai tab để tránh nối nội dung.
 - CI của commit `0ef221f` thất bại tại bước Maven tests; bước JS syntax bị skip. Chưa có log chi tiết nguyên nhân Maven và chưa có browser runtime, do đó UI-7 vẫn mở và chưa khẳng định đã sửa hết.
 - PERF-1 source hiện đã khai báo Caffeine trong `pom.xml`; repository trả `List<Object[]>` và service đọc hàng đầu tiên trước khi cast từng cột sang `Number`. Cần đối chiếu lỗi ClassCastException với đúng build đang chạy để chắc chắn máy local đã cập nhật branch/dependency.
+
+## 2026-12-17 — UI-8: thống nhất menu Bày trận và sửa tràn khung · Agent: ChatGPT
+
+- Xác định nguyên nhân hai tab mở khác nhau tại `screens/heroes.js`: handler `Button_form` gọi `openLine()` ở tab Anh Hùng nhưng gọi `openOriginalCodex()` ở tab Thư Viện. Đã bỏ điều kiện theo tab; cả hai tab đều đi qua cùng `openLine()`.
+- Đối chiếu `UILine.json`: khung thiết kế 720×1280; `Panel_line` rộng 720px, nhưng `ListView_hero` khai báo rộng 780px và bắt đầu tại x=48 nên vượt mép phải. Đã khóa `Panel_line` ở 720px, `overflow:hidden`; danh sách giới hạn 640px / max-width calc(100% - 96px), box-sizing border-box, không cuộn ngang và cuộn dọc khi cần.
+- File sửa: `static/classic/screens/heroes.js`, `static/classic/screens/line.js`. Không sửa layout gốc hay logic lưu đội hình.
+- CI và browser runtime chưa được xác nhận tại thời điểm ghi log. Cần kiểm tra cả hai tab, hàng lọc 7 hệ, nút chọn trận pháp, danh sách tướng, lưu đội hình và không tràn ngang trước khi đóng UI-8.
