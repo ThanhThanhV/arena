@@ -146,6 +146,9 @@ public class OriginalHeroFactionSummonService {
                 .orElseThrow();
         OriginalHeroInstance inst = instanceRepo.findByIdAndPlayerId(instanceId, p.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy bản thể tướng gốc."));
+        if (inst.isLocked()) {
+            throw new IllegalStateException("Anh hùng đã bị khóa, vui lòng mở khóa trước khi chuyển đổi.");
+        }
 
         boolean deployed = slotRepo.findByPlayerIdOrderBySlotIndexAsc(p.getId()).stream()
                 .anyMatch(s -> Objects.equals(s.getOriginalHeroInstanceId(), inst.getId()));
@@ -187,6 +190,7 @@ public class OriginalHeroFactionSummonService {
         String oldName = displayName(currentHero);
         boolean isNew = !instanceRepo.existsByPlayerIdAndOriginalHeroId(p.getId(), nextHeroId);
         inst.setOriginalHeroId(nextHeroId);
+        inst.setSelectedModelId(null);
         instanceRepo.save(inst);
         playerRepo.save(p);
 

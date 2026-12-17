@@ -17,7 +17,21 @@
   - [x] **A10-7 (P2) · `UIShop` (Tiệm)**: Thêm ellipsis cho tên vật phẩm hàng 1 và tăng tương phản/đẩy `"Đã làm mới: 0/100"` xuống dưới tránh chạm nhãn `-30%`. (`screens/misc.js`)
   - [x] **A10-8 (P2) · `UIHeroUpload` (Điện Anh Linh)**: Chỉ hiện dấu `Đã nhận` (`Image_upload_gift_lock`) khi thực sự đã nhận quà ngày (ẩn khi `0/10`), đẩy dòng phụ trong modal `Tải Anh Hùng` tách khỏi banner. (`screens/hero-upload.js`)
   - [x] **UIFriend (Bạn bè)** & **UIEquip (Đúc)**: PASS ngay lượt quét đầu (0 lỗi console, 0 lỗi mạng, 0 chữ Trung).
-  - *Còn lại (A10 Đợt 2):* Quét live nốt các màn `Anh Hùng (5 tab)`, `Bày trận`, `Đi ải`, `Đấu Trường`, `Bang Hội`, `Túi`, `Triệu hồi`.
+
+## Đợt kiểm thử 4 (`2026-12-17` — A10 Đợt 2: Quét nốt 9 màn còn lại & Đóng A10)
+
+- **Backend (2 lỗi phát hiện khi rà soát service Đợt 2 — ✅ Đã sửa & kiểm thử 10/10 xanh):**
+  - [x] **BE-6 (P1) · `OriginalHeroFactionSummonService.transmute()` thiếu guard khóa tướng & sót `selectedModelId`**: Đã chặn chuyển đổi tướng đang khóa (`inst.isLocked()`) và reset `inst.setSelectedModelId(null)` khi đổi sang `originalHeroId` mới.
+  - [x] **BE-7 (P2) · `OriginalHeroFormationService.getFormation()` ghi DB không khóa `PlayerProfile`**: Đã khóa `playerRepository.findByIdForUpdate(...).orElse(bootstrapped)` tránh race condition 409 khi gọi song song lần đầu.
+- **Trình duyệt live (`http://localhost:8080/` — Quét nốt 9 màn còn lại; sửa dứt điểm P0/P1/P2 và kiểm thử lại: 0 lỗi console, 0 lỗi HTTP 4xx/5xx/404, 0 chữ Trung):**
+  - [x] **A10-9 (P0) · `UIArena` (Đấu Trường)**: Sửa `Uncaught ReferenceError: lead is not defined` tại `arena.js:281` làm trắng bảng `Thưởng ngày`; tách `"Hạng của tôi:"`/`"Hạng hiện tại:"` khỏi số hạng `"6"`; căn giữa nút `"Nhận"`; tăng tương phản `"Còn lại mùa: ..."` trên nền kem; bỏ nút `"Đóng"` trùng trên modal `Lịch sử`. (`screens/arena.js`)
+  - [x] **A10-10 (P1) · `UIMyHeroAttribute` (Thuộc tính tướng)**: Sửa 1 lỗi HTTP 404 `/res/icon_uiattribute_attribute_107.png` (dùng icon `108` có sẵn trong gói APK cho `Khống chế`) và tăng tương phản chỉ số. (`screens/original-hero-popups.js`)
+  - [x] **A10-11 (P1) · `UICall` (Triệu Hồi)**: Thu gọn `Text_1` vừa khung không tràn hai mép và rút gọn bộ đếm rương điểm `fmtCompact` (`1B/1.000`). (`screens/summon.js`)
+  - [x] **A10-12 (P1) · `UIHighCall` (Triệu Hồi Hệ)**: Rút gọn thanh tài nguyên `fmtCompact` hết tràn hai mép, căn giữa `"Triệu Hồi ×10"` trong nút lục giác, ẩn placeholder `"100"` (`Text_change_hero_0`) và `"99"` (`Text_lv`) trên tab `Chuyển Đổi`. (`screens/faction-summon.js`)
+  - [x] **A10-13 (P2) · `UIBag` (Túi Đồ)**: Dùng `fmtCompact` cho số lượng vật phẩm lớn (`1B`) trong tab `Đạo Cụ` để không đè/tràn ô. (`screens/bag.js`)
+  - [x] **A10-14 (P2) · `UIHook` (Đi ải) & `UIMap` (A4)**: Đẩy `"Rương Treo Máy"` lên khỏi đồng hồ `00:00:00` và giữ `"Đã qua ... • Bản đồ ›"` trên 1 dòng; xác nhận `UIMap` (A4) hiển thị đúng ảnh đầu tướng (không đen). (`screens/hook.js`)
+  - [x] **`UILine` / `UILineArray` (Bày trận)**: PASS sạch ngay lượt đầu (0 lỗi console, 0 404, 0 chữ Trung).
+  - *Ghi chú P2 nhẹ để làm dần khi thay BE gốc (`C1`, `C6`, `C9`, `B4`):* `UIGuild` / `UIMagic` / `UIBag` nút phụ không có khung ảnh nền, `UIMyHero` tab `Giải phóng` 2 dòng khít, `UIArena` danh sách mốc thưởng ngày (sẽ thay hoàn toàn khi làm `C1` Đấu Trường gốc).
 
 ---
 

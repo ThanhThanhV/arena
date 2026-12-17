@@ -16,7 +16,13 @@ const hms = (sec) => {
     const hh = [Math.floor((s % 86400) / 3600), Math.floor((s % 3600) / 60), s % 60].map(v => String(v).padStart(2, '0')).join(':');
     return d ? `${d} ngày ${hh}` : hh;
 };
-const headOf = (assetKey) => heroHeadUrl({ templateCode: String(assetKey || '').toUpperCase() });
+const headOf = (assetKey) => {
+    const raw = String(assetKey || '').trim();
+    if (/^sanim_(\d+)/i.test(raw)) return `/classic-game/res/icon/HeroHead/herohead_${raw.match(/^sanim_(\d+)/i)[1]}.png`;
+    if (/^herohead_(\d+)/i.test(raw)) return `/classic-game/res/icon/HeroHead/${raw}.png`;
+    if (/^\d+$/.test(raw)) return `/classic-game/res/icon/HeroHead/herohead_${raw}.png`;
+    return heroHeadUrl({ templateCode: raw.toUpperCase() });
+};
 
 function head(box, url, lv) {
     if (!box) return;
@@ -119,7 +125,9 @@ export async function openArena() {
                 const nm = r('Text_name');
                 if (nm) {
                     nm.textContent = `${o.name}${o.title ? ' • ' + o.title : ''}`;
+                    nm.style.display = 'block';
                     nm.style.maxWidth = '290px';
+                    nm.style.whiteSpace = 'nowrap';
                     nm.style.overflow = 'hidden';
                     nm.style.textOverflow = 'ellipsis';
                     nm.style.color = '#4a280a';
@@ -210,7 +218,7 @@ export async function openArena() {
             title: 'Lịch sử khiêu chiến',
             desc: h.length ? h.slice(0, 10).map(x => `${x.victory ? 'Thắng' : 'Thua'} ${escapeHtml(x.opponentName)} (${x.ratingDelta >= 0 ? '+' : ''}${x.ratingDelta})`).join(' • ') : 'Chưa có trận nào.',
             confirmLabel: 'Đóng',
-            cancelLabel: 'Đóng',
+            hideCancel: true,
         });
     });
     ui.click('Button_sportinggoods', () => openArenaShop());
@@ -243,15 +251,26 @@ export async function openArena() {
                 const top = p.rank <= 3;
                 const ri = r('Image_rank_player'); if (ri) { ri.classList.toggle('hvu-hide', !top); if (top) ri.style.backgroundImage = `url('${uiTex(`number_${p.rank}.png`)}')`; }
                 const rt = r('Text_rank_player'); if (rt) { rt.classList.toggle('hvu-hide', top); rt.textContent = String(p.rank); }
-                const nm = r('Text_other_name'); if (nm) { nm.textContent = p.name; nm.style.color = p.isPlayer ? '#ffe873' : ''; }
-                const pw = r('Text_other_power'); if (pw) pw.textContent = fmtCompact(p.combatPower);
-                const sg = r('Text_segment'); if (sg) sg.textContent = 'Điểm:';
-                const sn = r('Text_segment_num'); if (sn) sn.textContent = fmt(p.rating);
+                const hb = r('Image_head_bg') || r('Image_head');
+                if (hb) head(hb, headOf((p.heroAssetKeys || [])[0] || p.avatarHeroCode));
+                const nm = r('Text_other_name');
+                if (nm) {
+                    nm.textContent = p.name;
+                    nm.style.display = 'block';
+                    nm.style.maxWidth = '240px';
+                    nm.style.overflow = 'hidden';
+                    nm.style.textOverflow = 'ellipsis';
+                    nm.style.color = p.isPlayer ? '#b45309' : '#4a280a';
+                    nm.style.textShadow = 'none';
+                }
+                const pw = r('Text_other_power');
+                if (pw) { pw.textContent = fmtCompact(p.combatPower); pw.style.color = '#4a280a'; pw.style.textShadow = 'none'; }
+                const sg = r('Text_segment'); if (sg) { sg.textContent = 'Điểm:'; sg.style.color = '#6e3a10'; sg.style.textShadow = 'none'; }
+                const sn = r('Text_segment_num'); if (sn) { sn.textContent = fmt(p.rating); sn.style.color = '#8a3b00'; sn.style.textShadow = 'none'; }
                 const lk = r('Button_likeit'); if (lk) lk.classList.add('hvu-hide');
                 list.appendChild(row);
             });
         }
-        const lead = (state.data?.heroes || []).find(h => h.deployedInFormation);
         ui.text('Text_my_name', state.data?.profile?.username || '');
         ui.text('Text_my_power', fmtCompact(ov.defensePower));
         ui.text('Text_mysegment_max', 'Điểm:');
@@ -259,7 +278,8 @@ export async function openArena() {
         ui.text('Text_my_rank_player', String(ov.playerRank));
         ui.hide('Image_my_rank_player');
         ui.hide('Button_my_likeit');
-        head(ui.el('Panel_player_my')?.querySelector('[data-n="Image_head_bg"]'), lead ? heroHeadUrl(lead) : '', state.data?.profile?.playerLevel);
+        const myLead = (state.data?.heroes || []).find(h => h.deployedInFormation) || (state.data?.heroes || [])[0];
+        head(ui.el('Panel_player_my')?.querySelector('[data-n="Image_head_bg"]'), myLead ? heroHeadUrl(myLead) : '', state.data?.profile?.playerLevel);
     }
 
     // ------------------------------------------------ Thưởng ngày
@@ -272,7 +292,7 @@ export async function openArena() {
         ui.text('Text_keep', ov.dailyRewardClaimed ? 'Hôm nay đã nhận' : 'Thưởng hôm nay:');
         const nr = ui.text('Text_no_reward', `${fmt(ov.dailyRewardCoins)} xu • ${fmt(ov.dailyRewardGems)} kim cương`);
         if (nr) { nr.style.fontSize = '24px'; nr.style.color = '#7a3d00'; nr.style.textShadow = 'none'; }
-        const mr = ui.el('Text_myreward_rank'); if (mr) { mr.style.color = '#c0392b'; mr.style.fontSize = '26px'; }
+        const mr = ui.el('Text_myreward_rank'); if (mr) { mr.style.color = '#c0392b'; mr.style.fontSize = '26px'; mr.style.left = '218px'; }
         ui.text('Text_notice', `Thắng ${ov.wins} • Thua ${ov.losses} • Điểm cao nhất ${fmt(ov.peakRating)}`);
         const panel = ui.el('Panel_arena_3');
         let btn = panel && panel.querySelector('.ar-claim');
@@ -282,7 +302,7 @@ export async function openArena() {
             btn.style.cssText = `left:270px;bottom:440px;width:180px;height:68px;background:url('${uiTex('common_9.png')}') center/100% 100% no-repeat`;
             const t = document.createElement('div');
             t.className = 'hvu hvu-text';
-            t.style.cssText = 'left:0;bottom:0;width:180px;height:68px;justify-content:center;font-size:26px;color:#fff;text-shadow:0 0 3px #000';
+            t.style.cssText = 'left:0;bottom:0;width:180px;height:68px;display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff;text-shadow:0 0 3px #000';
             btn.appendChild(t);
             panel.appendChild(btn);
         }
@@ -315,11 +335,11 @@ export async function openArena() {
         ui.text('Text_des_3', 'Phần thưởng kết mùa');
         const p4 = ui.el('Panel_arena_4');
         const rt = p4?.querySelector('[data-n="Text_remaintime"]');
-        if (rt) { rt.style.left = '340px'; rt.style.width = '330px'; rt.style.fontSize = '19px'; rt.style.color = '#ffe873'; }
+        if (rt) { rt.style.left = '340px'; rt.style.width = '330px'; rt.style.fontSize = '19px'; rt.style.color = '#7a3d00'; rt.style.textShadow = 'none'; }
         ui.text('Text_rank_reward_1', 'Hạng hiện tại:');
         ui.text('Text_keep_1', 'Giữ hạng cuối mùa nhận:');
         const myRankEl = p4?.querySelector('[data-n="Text_myreward_rank"]');
-        if (myRankEl) { myRankEl.textContent = String(ov.playerRank); myRankEl.style.color = '#c0392b'; myRankEl.style.fontSize = '26px'; }
+        if (myRankEl) { myRankEl.textContent = String(ov.playerRank); myRankEl.style.color = '#c0392b'; myRankEl.style.fontSize = '26px'; myRankEl.style.left = '218px'; }
         const myTier = SEASON_TIERS.find(t => ov.playerRank >= t.min && ov.playerRank <= t.max) || SEASON_TIERS[SEASON_TIERS.length - 1];
         const noRew = p4?.querySelector('[data-n="Text_no_reward_1"]');
         if (noRew) {

@@ -929,3 +929,67 @@ export async function openNativeSkinPopup(instanceId, onEquipped) {
 
     redraw();
 }
+
+// =====================================================================
+// 12. UIMyHeroAttribute — Popup Thuộc tính chi tiết gốc (Button_culture_mark)
+// =====================================================================
+export async function openNativeAttributePopup(hero, progression, sourceData) {
+    ensurePopupCss();
+    const ui = await openHvbvScreen('UIMyHeroAttribute');
+    const cs = progression?.computedStats || {};
+    const attrs = progression?.attributes || {};
+    const initAttrs = new Map(
+        (sourceData?.source?.u_InitialAttribute || [])
+            .filter(p => Array.isArray(p) && p.length >= 2)
+            .map(p => [Number(p[0]), Number(p[1])])
+    );
+    const pct = (v) => `${(Number(v || 0) * 100).toFixed(1).replace(/\.0$/, '')}%`;
+    const num = (v) => v == null ? '0' : fmt(Math.round(Number(v)));
+
+    const fillRow = (panelName, iconId, label, val) => {
+        const row = ui.el(panelName);
+        if (!row) return;
+        row.classList.remove('hvu-hide');
+        const ic = row.querySelector('[data-n="Image_att_icon"]');
+        if (ic) setBg(ic, uiTex(`icon_uiattribute_attribute_${iconId}.png`));
+        const nm = row.querySelector('[data-n="Text_att_name"]') || row.querySelector('[data-n^="Panel_att_name"]');
+        if (nm) {
+            nm.textContent = label;
+            nm.style.color = '#fff4d6';
+            nm.style.fontSize = '18px';
+        }
+        const vl = row.querySelector('[data-n="Text_att_num"]');
+        if (vl) {
+            vl.textContent = val;
+            vl.style.color = '#fff4c2';
+            vl.style.textShadow = '0 1px 3px #000';
+            vl.style.fontSize = '18px';
+        }
+    };
+
+    // Ẩn toàn bộ dòng mẫu trước khi điền số liệu thật
+    ui.root.querySelectorAll('[data-n^="Panel_att_"],[data-n^="Panel_addon_"]').forEach(el => el.classList.add('hvu-hide'));
+    ['Text_addon_0', 'Text_addon', 'Image_2_0', 'Image_2_2', 'Image_28'].forEach(n => ui.hide(n));
+
+    const hp = cs.hp ?? attrs['HP'] ?? initAttrs.get(2) ?? 0;
+    const atk = cs.atk ?? attrs['Công'] ?? initAttrs.get(3) ?? 0;
+    const def = cs.def ?? attrs['Thủ'] ?? initAttrs.get(4) ?? 0;
+    const spd = cs.spd ?? attrs['Tốc Độ'] ?? initAttrs.get(5) ?? 0;
+
+    fillRow('Panel_att_18', 2, 'HP', num(hp));
+    fillRow('Panel_att_19', 3, 'Công', num(atk));
+    fillRow('Panel_att_20', 4, 'Thủ', num(def));
+    fillRow('Panel_att_21', 5, 'Tốc Độ', num(spd));
+
+    fillRow('Panel_att_102', 102, 'Bạo kích', pct(cs.critRate));
+    fillRow('Panel_att_103', 103, 'Kháng bạo', pct(cs.critResist));
+    fillRow('Panel_att_106', 106, 'ST Bạo kích', pct(cs.critDamage ?? 1.5));
+    fillRow('Panel_att_105', 105, 'Chính xác', pct(cs.accuracy ?? 1.0));
+    fillRow('Panel_att_107', 108, 'Khống chế', pct(cs.controlRate));
+    fillRow('Panel_att_108', 108, 'Kháng KC', pct(cs.controlResist));
+    fillRow('Panel_att_109', 109, 'Tăng ST', pct(cs.damageBonus));
+    fillRow('Panel_att_110', 110, 'Miễn thương', pct(cs.damageReduction));
+    fillRow('Panel_att_111', 111, 'Hiệu ứng trị liệu', pct(cs.healingBonus));
+
+    ui.click('Button_explain', () => showToast(`${hero?.originalName || hero?.name || 'Anh Hùng'}: Thuộc tính tổng hợp từ cấp, sao, trang bị, ấn ký, thiên phú và bảo khí.`));
+}

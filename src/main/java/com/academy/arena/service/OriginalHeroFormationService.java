@@ -40,7 +40,8 @@ public class OriginalHeroFormationService {
 
     @Transactional
     public FormationDto getFormation() {
-        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile bootstrapped = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile player = playerRepository.findByIdForUpdate(bootstrapped.getId()).orElse(bootstrapped);
         List<FormationSlot> slots = slotRepository.findByPlayerIdOrderBySlotIndexAsc(player.getId());
         boolean hasOriginalHero = slots.stream().anyMatch(slot -> slot.getOriginalHeroInstanceId() != null);
         if (!hasOriginalHero) {

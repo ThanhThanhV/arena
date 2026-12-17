@@ -19,6 +19,15 @@ const ROMAN = ['', 'I', 'II', 'III', 'IV'];
 const EQUIP_QUALITY = { GREEN: 1, BLUE: 2, PURPLE: 3, RED: 5, GOLD: 6 };
 const RELIC_QUALITY = { COMMON: 1, RARE: 2, EPIC: 3, LEGENDARY: 5, PERFECT: 6 };
 const QUALITY_TEXT = ['#ffffff', '#4ade80', '#38bdf8', '#c084fc', '#fb923c', '#f87171', '#facc15'];
+// Khớp G_ItemAll:icon trong APK: thẻ tướng / mảnh tướng (ItemType 5001/5002 hoặc icon ≥ 100000) dùng HeroHead/herohead_<icon>.png
+function originalItemIconUrl(it) {
+    const iconId = Number(it?.icon || it?.itemId || 0);
+    const type = Number(it?.itemType || 0);
+    if (type === 5001 || type === 5002 || iconId >= 100000) {
+        return `/classic-game/res/icon/HeroHead/herohead_${iconId}.png`;
+    }
+    return `/classic-game/res/icon/Item/item_${iconId}.png`;
+}
 // Tab túi gốc: 6 tab vừa khít thanh ListView_wide (Đạo Cụ, Trang Bị, Mảnh, Ấn Ký, Thiên Phú, Bảo Khí)
 const BAG_TABS = [
     { btn: 'Button_type_2', tab: 'items', label: 'Đạo Cụ' },
@@ -118,14 +127,14 @@ export async function renderHvbvBag(hooks) {
     let count = 0;
     if (tab === 'items') {
         (state.inventoryData?.items || []).forEach(it => {
-            addCell(itemCell({ iconHtml: renderItemIcon(it.code, 100), quality: 4, count: it.quantity }),
+            addCell(itemCell({ iconHtml: renderItemIcon(it.code, 100), quality: 4, count: fmtCompact(it.quantity) }),
                 () => openItemTips(it, rerenderBag), `${it.name} ×${it.quantity}`);
             count += 1;
         });
         (originalBag.items || []).forEach(it => {
             const q = Math.max(1, Math.min(6, Number(it.quality || 2)));
-            const iconUrl = `/classic-game/res/icon/Item/item_${it.icon || it.itemId}.png`;
-            addCell(itemCell({ icon: iconUrl, quality: q, count: it.count }),
+            const iconUrl = originalItemIconUrl(it);
+            addCell(itemCell({ icon: iconUrl, quality: q, count: fmtCompact(it.count) }),
                 () => openOriginalBagItemTips(it, rerenderBag), `${it.name} ×${it.count}`);
             count += 1;
         });
@@ -141,7 +150,13 @@ export async function renderHvbvBag(hooks) {
         (originalBag.equipments || []).forEach(eq => {
             const slotType = ITEM_TYPE_SLOT[eq.itemType] || 'WEAPON';
             const q = Math.max(1, Math.min(6, Number(eq.quality || 2)));
-            addCell(itemCell({ iconHtml: renderEquipIcon(slotType, 'VALOR', Q_GRADE(q), 100), quality: q, lv: eq.enhanceLevel > 0 ? `+${eq.enhanceLevel}` : '' }),
+            const eqIconId = Number(eq.icon || eq.configId || 0);
+            addCell(itemCell({
+                icon: eqIconId ? `/classic-game/res/icon/Item/item_${eqIconId}.png` : undefined,
+                iconHtml: eqIconId ? undefined : renderEquipIcon(slotType, 'VALOR', Q_GRADE(q), 100),
+                quality: q,
+                lv: eq.enhanceLevel > 0 ? `+${eq.enhanceLevel}` : ''
+            }),
                 () => showToast(`${eq.name}${eq.enhanceLevel > 0 ? ` +${eq.enhanceLevel}` : ''} — mặc trong Anh Hùng › Trang bị`), eq.name);
             count += 1;
         });
@@ -172,7 +187,7 @@ export async function renderHvbvBag(hooks) {
         (originalBag.shards || []).forEach(s => {
             const req = Math.max(1, Number(s.shardRequired || 50));
             const cell = ui.clone('Panel_shards');
-            const iconUrl = `/classic-game/res/icon/Item/item_${s.icon || s.itemId}.png`;
+            const iconUrl = originalItemIconUrl(s);
             const ic = itemCell({ icon: iconUrl, quality: s.count >= req ? 5 : Math.max(2, s.quality || 3) });
             mountItem(cell.el('Panel_heroitem'), ic);
             cell.bar('LoadingBar_num', Math.min(100, (s.count / req) * 100));
@@ -238,33 +253,42 @@ export function removeHvbvBag() {
     if (sheet && sheet.__hvbvUi) sheet.__hvbvUi.remove();
 }
 
-// ------------------------------------------------------------------ popup Vật phẩm gốc (GĐ 6.0d item_pb)
+// ------------------------------------------------------------------ popup Vật phẩm gốc (GĐ 6.0d item_pb — dựng chuẩn stackPanel UITipsItem)
 async function openOriginalBagItemTips(it, onChanged) {
     const ui = await openHvbvScreen('UITipsItem');
     const q = Math.max(1, Math.min(6, Number(it.quality || 2)));
-    const iconUrl = `/classic-game/res/icon/Item/item_${it.icon || it.itemId}.png`;
+    const iconUrl = originalItemIconUrl(it);
     mountItem(ui.el('Panel_item_show'), itemCell({ icon: iconUrl, quality: q, count: it.count }));
     const nm = ui.text('Text_item_name', it.name);
     if (nm) nm.style.color = QUALITY_TEXT[q] || '#fff';
-    ui.text('Text_item_type', it.typeDesc || `Vật phẩm #${it.itemId}`);
-    ui.text('Text_have_num', `Đang có: ${fmtCompact(it.count)}`);
+    ui.hide('Panel_shards_type');
+    ui.text('Text_num_title', 'Đang có:');
+    ui.text('Text_num', fmtCompact(it.count));
 
-    const list = ui.el('ListView_des');
-    if (list) {
-        list.innerHTML = '';
-        if (it.describe) list.appendChild(accountBlock(ui, it.describe));
-        if (it.sellPrice > 0) list.appendChild(accountBlock(ui, `Giá bán: ${fmtCompact(it.sellPrice)} Vàng / cái`, '#ffe873'));
+    const items = [];
+    const fn = ui.clone('Panel_function');
+    if (fn) {
+        const fd = fn.text('Text_basic_des', 'Loại:');
+        const fv = fn.text('Text_basic_des_0', it.typeDesc || `Vật phẩm #${it.itemId}`);
+        if (fd) fd.style.fontSize = '20px';
+        if (fv) { fv.style.left = '82px'; fv.style.fontSize = '20px'; }
+        fn.hide('Panel_item_type');
+        items.push(fn.root);
     }
+    if (it.describe) items.push(accountBlock(ui, it.describe));
+    if (it.sellPrice > 0) items.push(accountBlock(ui, `Giá bán: ${fmtCompact(it.sellPrice)} Vàng / cái`, '#8a4b00'));
 
     let chosenIdx = it.selectorBox && (it.giftChoices || []).length ? 0 : null;
-    if (it.selectorBox && (it.giftChoices || []).length && list) {
-        const picker = document.createElement('div');
-        picker.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;padding:6px 4px;pointer-events:auto';
+    if (it.selectorBox && (it.giftChoices || []).length) {
+        const wrap = document.createElement('div');
+        wrap.className = 'hvu';
+        wrap.style.cssText = 'position:relative;width:440px;display:flex;flex-wrap:wrap;gap:6px;padding:6px 4px;pointer-events:auto';
         const refresh = () => {
-            picker.querySelectorAll('[data-choice]').forEach(el => {
+            wrap.querySelectorAll('[data-choice]').forEach(el => {
                 const active = Number(el.dataset.choice) === chosenIdx;
-                el.style.borderColor = active ? '#f59e0b' : 'rgba(255,255,255,.25)';
-                el.style.background = active ? 'rgba(245,158,11,.28)' : 'rgba(15,23,42,.6)';
+                el.style.borderColor = active ? '#f59e0b' : 'rgba(130,86,32,.45)';
+                el.style.background = active ? 'rgba(245,158,11,.28)' : 'rgba(60,36,12,.14)';
+                el.style.color = active ? '#7c2d12' : '#4a280a';
             });
         };
         it.giftChoices.forEach(c => {
@@ -272,46 +296,56 @@ async function openOriginalBagItemTips(it, onChanged) {
             chip.type = 'button';
             chip.dataset.choice = String(c.index);
             chip.className = 'hvu-clickable';
-            chip.style.cssText = 'padding:5px 10px;border-radius:8px;border:2px solid rgba(255,255,255,.25);color:#fff;font:700 15px HVBV-UTM,sans-serif;cursor:pointer';
+            chip.style.cssText = 'padding:5px 10px;border-radius:8px;border:2px solid rgba(130,86,32,.45);font:700 15px HVBV-UTM,sans-serif;cursor:pointer';
             chip.textContent = `${c.name} ×${c.count}`;
             chip.onclick = (ev) => { ev.stopPropagation(); chosenIdx = c.index; refresh(); };
-            picker.appendChild(chip);
+            wrap.appendChild(chip);
         });
         refresh();
-        list.appendChild(picker);
+        const rows = Math.max(1, Math.ceil(it.giftChoices.length / 2));
+        wrap.style.height = `${Math.min(200, rows * 40 + 16)}px`;
+        wrap.style.overflowY = 'auto';
+        items.push(wrap);
     }
 
-    const btnUse = ui.el('Button_use');
-    const btnSell = ui.el('Button_sell');
-    if (btnUse) {
-        ui.show(btnUse, Boolean(it.usable));
-        const t = btnUse.querySelector('[data-n^="Text_"]');
-        if (t) t.textContent = it.selectorBox ? 'Chọn nhận' : 'Mở rương';
-        ui.click(btnUse, () => withActionLock(async () => {
-            try {
-                const res = await GameApi.useOriginalBagItem(it.itemId, 1, chosenIdx);
-                const got = (res.award || []).map(a => `${a.name} ×${a.count}`).join(', ');
-                showToast(got ? `${res.message} Nhận: ${got}` : res.message);
-                ui.close();
-                await refreshState();
-                if (onChanged) onChanged();
-            } catch (err) { showToast(err.message || 'Không sử dụng được vật phẩm', true); }
-        }));
+    const canUse = Boolean(it.usable);
+    const canSell = Number(it.sellPrice || 0) > 0;
+    if (canUse || canSell) {
+        const btns = ui.clone('Panel_change_btn_1');
+        if (btns) {
+            btns.show('Button_use', canUse);
+            btns.show('Button_sell', canSell);
+            btns.text('Text_use', it.selectorBox ? 'Chọn nhận' : 'Mở rương');
+            btns.text('Text_sell', 'Bán ×1');
+            if (canUse) {
+                btns.click('Button_use', () => withActionLock(async () => {
+                    try {
+                        const res = await GameApi.useOriginalBagItem(it.itemId, 1, chosenIdx);
+                        const got = (res.award || []).map(a => `${a.name} ×${a.count}`).join(', ');
+                        showToast(got ? `${res.message} Nhận: ${got}` : res.message);
+                        ui.close();
+                        document.dispatchEvent(new Event('classic:original-heroes-changed'));
+                        await refreshState();
+                        if (onChanged) onChanged();
+                    } catch (err) { showToast(err.message || 'Không sử dụng được vật phẩm', true); }
+                }));
+            }
+            if (canSell) {
+                btns.click('Button_sell', () => withActionLock(async () => {
+                    try {
+                        const res = await GameApi.sellOriginalBagItem(it.itemId, 1);
+                        showToast(res.message);
+                        ui.close();
+                        await refreshState();
+                        if (onChanged) onChanged();
+                    } catch (err) { showToast(err.message || 'Không bán được vật phẩm', true); }
+                }));
+            }
+            items.push(btns.root);
+        }
     }
-    if (btnSell) {
-        ui.show(btnSell, it.sellPrice > 0);
-        const t = btnSell.querySelector('[data-n^="Text_"]');
-        if (t) t.textContent = 'Bán ×1';
-        ui.click(btnSell, () => withActionLock(async () => {
-            try {
-                const res = await GameApi.sellOriginalBagItem(it.itemId, 1);
-                showToast(res.message);
-                ui.close();
-                await refreshState();
-                if (onChanged) onChanged();
-            } catch (err) { showToast(err.message || 'Không bán được vật phẩm', true); }
-        }));
-    }
+
+    stackPanel({ panel: ui.el('Panel_tips_show'), bg: ui.el('Image_Sure_Gg'), list: ui.el('ListView_1'), items, padBottom: 18 });
 }
 
 async function openOriginalShardCompose(s, onChanged) {
@@ -335,6 +369,7 @@ async function openOriginalShardCompose(s, onChanged) {
             const res = await GameApi.composeOriginalHeroShards(s.itemId, 1);
             const got = (res.award || []).map(a => a.name).join(', ');
             showToast(got ? `Ghép thành công: ${got}!` : res.message);
+            document.dispatchEvent(new Event('classic:original-heroes-changed'));
             await refreshState();
             if (onChanged) onChanged();
         } catch (err) { showToast(err.message || 'Không ghép được mảnh anh hùng', true); }
@@ -443,7 +478,7 @@ export async function openHvbvRuneTips(sigilId, ctx = {}) {
     if (nm) nm.style.color = QUALITY_TEXT[q];
     ui.text('Text_runes_type', 'Loại:');
     ui.text('Text_type_show', 'Ấn Ký');
-    ['Image_6', 'Text_runes_score', 'Text_score'].forEach(n => ui.hide(n));
+    ['Image_6', 'Text_runes_score', 'Text_score', 'Panel_basic_att_add', 'Panel_hero_own_add'].forEach(n => ui.all(n).forEach(e => ui.hide(e)));
 
     const items = [];
     // thuộc tính cơ bản

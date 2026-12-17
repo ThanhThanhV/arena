@@ -54,11 +54,11 @@ function renderHighCall() {
     if (!resBar) {
         resBar = document.createElement('div');
         resBar.className = 'hvu hvu-text cl-hc-res';
-        resBar.style.cssText = 'left:70px;bottom:1022px;width:580px;height:36px;justify-content:center;border-radius:16px;'
-            + 'background:rgba(14,10,28,.82);border:1px solid #d4af5a;font-size:18px;color:#ffe9a6;z-index:12';
+        resBar.style.cssText = 'left:40px;bottom:1022px;width:640px;height:36px;justify-content:center;border-radius:16px;'
+            + 'background:rgba(14,10,28,.82);border:1px solid #d4af5a;font-size:16px;color:#ffe9a6;z-index:12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
         ui.root.appendChild(resBar);
     }
-    resBar.textContent = `Bảo Thạch: ${fmt(data.magicCrystals)} • Lệnh Xuyên Không: ${fmt(data.transmuteOrders)} • Thẻ Anh Hùng: ${fmt(data.heroCards)}`;
+    resBar.textContent = `Bảo Thạch: ${fmtCompact(data.magicCrystals)} • Lệnh Xuyên Không: ${fmtCompact(data.transmuteOrders)} • Thẻ Anh Hùng: ${fmtCompact(data.heroCards)}`;
 
     if (tab === 'call') renderCallTab(ui);
     else if (tab === 'change') renderChangeTab(ui);
@@ -156,7 +156,7 @@ function renderCallTab(ui) {
         tenBtn.style.cssText = `left:380px;bottom:185px;width:238px;height:92px;background:url('${uiTex('common_318.png')}') center/100% 100% no-repeat;z-index:8`;
         const lbl = document.createElement('div');
         lbl.className = 'hvu hvu-text';
-        lbl.style.cssText = 'left:0;bottom:0;width:238px;height:92px;justify-content:center;font-size:23px;color:#ffe873;text-shadow:0 2px 3px #000';
+        lbl.style.cssText = 'left:0;bottom:0;width:238px;height:92px;display:flex;align-items:center;justify-content:center;font-size:23px;color:#ffe873;text-shadow:0 2px 3px #000';
         lbl.textContent = 'Triệu Hồi ×10';
         tenBtn.appendChild(lbl);
         host.appendChild(tenBtn);
@@ -212,6 +212,9 @@ function renderChangeTab(ui) {
     if (heroNames[0]) heroNames[0].textContent = selected ? selected.name : 'Chưa chọn';
     const resultHero = lastPulls[0] || null;
     if (heroNames[1]) heroNames[1].textContent = resultHero ? (resultHero.originalName || resultHero.name) : 'Kết quả mới';
+    const lvNodes = ui.el('Panel_change')?.querySelectorAll('[data-n="Text_lv"]') || [];
+    if (lvNodes[0]) lvNodes[0].textContent = selected ? `Lv.${selected.level}` : '';
+    if (lvNodes[1]) lvNodes[1].textContent = resultHero ? `Lv.${selected?.level || 1}` : '';
     const models = ui.all('Panel_hero_model');
     const leftModel = models[0];
     const rightModel = models[1];
@@ -233,11 +236,14 @@ function renderChangeTab(ui) {
     if (chBtn) {
         const cost = selected?.costOrders || 20;
         chBtn.classList.toggle('hvu-disabled', busy || !selected || data.transmuteOrders < cost);
+        const placeholderCost = chBtn.querySelector('[data-n="Text_change_hero_0"]');
+        if (placeholderCost) placeholderCost.classList.add('hvu-hide');
         const origCh = chBtn.querySelector('[data-n="Text_change_hero"]');
         if (origCh) {
             origCh.textContent = selected ? `Chuyển Đổi (${cost})` : 'Chọn tướng 4–5★';
             origCh.style.left = '0px'; origCh.style.bottom = '0px';
             origCh.style.width = '192px'; origCh.style.height = '68px';
+            origCh.style.display = 'flex'; origCh.style.alignItems = 'center';
             origCh.style.justifyContent = 'center'; origCh.style.fontSize = '19px';
         }
         ui.click(chBtn, () => {

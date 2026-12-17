@@ -252,10 +252,20 @@ export async function openSummon() {
             ui.text('Text_first_hero_star', '5★');
             ui.text('Text_first_reward_des_2', `(Hiếm: ${st.ssPityCounter}/${st.ssPityThreshold})`);
         }
-        ui.text('Text_1', `${cur.desc} · Sở hữu ${collectionCount.owned}/${collectionCount.total} tướng gốc`);
+        const descEl = ui.text('Text_1', `${cur.desc} · Sở hữu ${collectionCount.owned}/${collectionCount.total} tướng gốc`);
+        if (descEl) {
+            descEl.style.left = '24px';
+            descEl.style.width = '672px';
+            descEl.style.maxWidth = '672px';
+            descEl.style.fontSize = '14px';
+            descEl.style.whiteSpace = 'normal';
+            descEl.style.lineHeight = '1.3';
+            descEl.style.textAlign = 'center';
+            descEl.style.justifyContent = 'center';
+        }
 
         // Rương điểm triệu hồi (TAB_WildCatchLucky: 1000 điểm → DropID 2053)
-        ui.text('Text_rate', `${st.summonPoints}/${st.luckyGoal}`);
+        ui.text('Text_rate', `${fmtCompact(st.summonPoints)}/${fmtCompact(st.luckyGoal)}`);
         const boxBtn = ui.el('Button_box');
         if (boxBtn) {
             boxBtn.style.filter = st.canRedeemLucky ? 'brightness(1.22) drop-shadow(0 0 12px #ffd84d)' : '';
