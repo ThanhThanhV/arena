@@ -1,5 +1,5 @@
 // Classic — Triệu Hồi Hệ (UIHighCall CSB gốc): Triệu Hồi 4 nhóm hệ, Chuyển Đổi tướng & Tiệm Hệ 64 tướng 5★.
-import { itemCell, mountItem, openHvbvScreen, uiTex } from '../engine/csb-ui.js';
+import { itemCell, mountItem, openHvbvScreen, originalStarBadge, uiTex } from '../engine/csb-ui.js';
 import { GameApi } from '../core/api.js';
 import { openComicConfirmModal } from '../core/confirm.js';
 import { fmtCompact, refreshState, showToast, withActionLock } from '../core/state.js';
@@ -119,8 +119,11 @@ function renderCallTab(ui) {
         lastPulls.forEach((p) => {
             const box = document.createElement('div');
             box.style.cssText = 'position:relative;width:110px;text-align:center';
-            const c = itemCell({ icon: headUrl(p.modelId), quality: p.stars >= 5 ? 5 : 4, count: `${p.stars}★` });
+            const c = itemCell({ icon: headUrl(p.modelId), quality: p.stars >= 5 ? 5 : 4 });
             c.style.position = 'relative'; c.style.left = ''; c.style.top = '';
+            const stars = originalStarBadge(p.stars, { width: 72, height: 17 });
+            stars.style.left = '14px'; stars.style.bottom = '1px';
+            c.appendChild(stars);
             const nm = document.createElement('div');
             nm.style.cssText = 'font:700 14px HVBV-UTM,sans-serif;color:#fff;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
             nm.textContent = p.originalName || p.name || `#${p.originalHeroId}`;
@@ -190,7 +193,10 @@ function renderChangeTab(ui) {
             const w = document.createElement('div');
             w.className = 'hvu hvu-clickable';
             w.style.cssText = 'position:relative;width:110px;height:110px;flex:0 0 110px;cursor:pointer';
-            const c = itemCell({ icon: headUrl(h.modelId), quality: h.stars >= 5 ? 5 : 4, lv: h.level, count: `${h.stars}★` });
+            const c = itemCell({ icon: headUrl(h.modelId), quality: h.stars >= 5 ? 5 : 4, lv: h.level });
+            const stars = originalStarBadge(h.stars, { width: 72, height: 17 });
+            stars.style.left = '14px'; stars.style.bottom = '1px';
+            c.appendChild(stars);
             if (selected && Number(h.instanceId) === Number(selected.instanceId)) {
                 c.style.outline = '3px solid #ffe873';
             }

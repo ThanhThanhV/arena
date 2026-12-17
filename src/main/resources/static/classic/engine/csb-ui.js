@@ -112,6 +112,37 @@ export function uiTex(file) {
     return `${UI_BASE}tex/${file}`;
 }
 
+/** Render canonical APK star artwork for compact hero cards (1–9★, 10★+ variants). */
+export function originalStarBadge(nowStar, options = {}) {
+    const width = Math.max(24, Number(options.width) || 80);
+    const height = Math.max(12, Number(options.height) || 18);
+    const root = document.createElement('div');
+    root.className = 'hvu-original-star-badge';
+    root.style.cssText = `position:absolute;width:${width}px;height:${height}px;pointer-events:none;z-index:5`;
+
+    const normal = document.createElement('div');
+    normal.style.cssText = `position:absolute;inset:0;width:${width}px;height:${height}px`;
+    for (let i = 1; i <= 5; i++) {
+        const star = document.createElement('div');
+        star.dataset.n = 'Image_star';
+        star.style.cssText = `position:absolute;top:0;width:${height}px;height:${height}px;background-size:contain;background-position:center;background-repeat:no-repeat`;
+        normal.appendChild(star);
+    }
+
+    const high = document.createElement('div');
+    high.style.cssText = `position:absolute;inset:0;width:${width}px;height:${height}px`;
+    const image = document.createElement('div');
+    image.dataset.n = 'Image_star';
+    image.style.cssText = `position:absolute;left:calc(50% - ${height / 2}px);top:0;width:${height}px;height:${height}px;background-size:contain;background-position:center;background-repeat:no-repeat`;
+    const label = document.createElement('div');
+    label.dataset.n = 'Text_star_lv';
+    label.style.cssText = `position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font:900 ${Math.max(10, height * .62)}px/1 HVBV-UTM,sans-serif;text-shadow:0 1px 2px #000`;
+    high.append(image, label);
+    root.append(normal, high);
+    setOriginalStars(normal, high, nowStar);
+    return root;
+}
+
 export function qualityFrame(q) {
     return uiTex(`quality_bg_${Math.max(0, Math.min(6, q | 0))}.png`);
 }

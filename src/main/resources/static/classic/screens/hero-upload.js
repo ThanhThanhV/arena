@@ -1,6 +1,7 @@
 // Classic — Điện Anh Linh (UIHeroUpload + UIHeroUploadSelect + UIHeroUploadAchivement CSB gốc)
 // Dữ liệu canonical từ TAB_HeroSoul (39 tướng), TAB_HeroSoulReward (17 mốc) và TAB_Drop (58001–58017).
 import { itemCell, openHvbvScreen } from '../engine/csb-ui.js';
+import { originalStarBadge } from '../engine/csb-ui.js';
 import { GameApi } from '../core/api.js';
 import { fmtCompact, refreshState, showToast, withActionLock } from '../core/state.js';
 import { openComicConfirmModal } from '../core/confirm.js';
@@ -148,11 +149,14 @@ async function openSelectUploadPopup(overview, onUploaded) {
                 + `border:2px solid ${isSel ? '#ffe066' : 'rgba(216,184,116,.55)'};`
                 + `display:flex;flex-direction:column;align-items:center;padding:6px 4px;box-sizing:border-box;gap:4px`;
             card.innerHTML = `<div style="position:relative;width:82px;height:82px;border-radius:10px;overflow:hidden;background:#120d22 url('${HEAD}${h.headIcon || h.heroId}.png') center/cover no-repeat">`
-                + `<span style="position:absolute;left:3px;top:2px;padding:1px 5px;border-radius:6px;background:rgba(0,0,0,.78);color:#ffe873;font:800 13px system-ui">${h.stars}★</span>`
-                + `${isSel ? '<span style="position:absolute;right:2px;top:2px;width:22px;height:22px;border-radius:50%;background:#22c55e;color:#fff;font:900 15px system-ui;display:flex;align-items:center;justify-content:center">✓</span>' : ''}`
+                 + `${isSel ? '<span style="position:absolute;right:2px;top:2px;width:22px;height:22px;border-radius:50%;background:#22c55e;color:#fff;font:900 15px system-ui;display:flex;align-items:center;justify-content:center">✓</span>' : ''}`
                 + `</div>`
                 + `<div style="width:100%;text-align:center;color:#fff;font:700 13px system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${h.name}</div>`
                 + `<div style="font:800 12px system-ui;color:#fde68a">+${h.score} điểm</div>`;
+            const portrait = card.firstElementChild;
+            const stars = originalStarBadge(h.stars, { width: 70, height: 17 });
+            stars.style.left = '6px'; stars.style.bottom = '2px';
+            portrait?.appendChild(stars);
             card.onclick = (ev) => {
                 ev.stopPropagation();
                 if (selected.has(h.instanceId)) selected.delete(h.instanceId);
@@ -267,9 +271,13 @@ export async function openHeroUpload() {
                         + `border:2px solid ${isSel ? '#ffe066' : 'rgba(216,184,116,.6)'};`
                         + `display:flex;flex-direction:column;align-items:center;padding:6px 4px;box-sizing:border-box;gap:4px`;
                     card.innerHTML = `<div style="position:relative;width:80px;height:80px;border-radius:10px;overflow:hidden;background:#120d22 url('${HEAD}${s.headIcon || s.heroId}.png') center/cover no-repeat">`
-                        + `<span style="position:absolute;left:3px;top:2px;padding:1px 5px;border-radius:6px;background:rgba(0,0,0,.78);color:#ffe873;font:800 13px system-ui">${s.stars}★</span></div>`
+                        </div>`
                         + `<div style="width:100%;text-align:center;color:#fff;font:700 13px system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.name}</div>`
                         + `<div style="font:800 12px system-ui;color:#a7f3d0">+${s.score} điểm</div>`;
+                    const portrait = card.firstElementChild;
+                    const stars = originalStarBadge(s.stars, { width: 70, height: 17 });
+                    stars.style.left = '5px'; stars.style.bottom = '2px';
+                    portrait?.appendChild(stars);
                     card.onclick = (ev) => {
                         ev.stopPropagation();
                         selectedUploadedIdx = idx;
