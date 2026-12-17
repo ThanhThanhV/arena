@@ -1,3 +1,11 @@
+## 2026-12-17 — A12 CI và dữ liệu nguồn UIGetAway · Agent: ChatGPT
+
+- CI run `50055308215` trên commit `0a5509f04795955e4e11f9d9ad70f16d11f2fc0e`: **PASS**. Maven: 220 tests, 0 failures, 0 errors, 2 skipped; bước kiểm tra cú pháp Classic JavaScript: PASS.
+- CI run A11 `50055193900`: PASS.
+- Phần contract Nghiên Cứu + khóa Điều Trả đã merge vào `v2-classic`; test mới bảo vệ Điều Trả đơn, preview batch và batch action.
+- Đã đọc `TAB_Item_1.lua` / `TAB_Source_1.lua`: 96/97 ID trong `hero-catalog.json` có item hero và source mapping. Source ID thực tế cho roster: 6, 7, 148, 165; source 19 được thêm theo điều kiện star trong `UIGetAway.lua`. ID 52512 không có item row.
+- `UIGetAway.csb` có trong APK source nhưng `hvbv-pack/ui/layouts/UIGetAway.json` chưa tồn tại; `openHvbvScreen` chỉ dựng từ layout JSON nên chưa thể mở đúng màn gốc. Không dùng HTML tự dựng để giả giao diện gốc.
+- **A12 còn mở:** export layout UIGetAway từ CSB, sau đó nối nút `+` trong luồng chọn phôi và kiểm tra route 6/7/148/165/19 theo chức năng Classic tương ứng.
 ## 2026-12-17 — A12 Thức Tỉnh còn sót: contract Nghiên Cứu + bảo vệ tướng khóa · Agent: ChatGPT
 
 - Phát hiện contract lệch tại `research.js`: FE đọc `col.ownedInstances` và `heroes[].id`, trong khi `OriginalHeroCollectionService.CollectionDto` trả `heroes[] { originalHeroId, source, instances[] }`. Đã sửa FE flatten đúng `heroes[].instances`, lấy metadata từ `source`.
