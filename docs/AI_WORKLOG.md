@@ -730,3 +730,9 @@ Branch: `v2-classic`
 - Layout `UIMyHeroBag.json`: nền `Image_type_bg` rộng 690px; nút Bày trận 136×72 ở tâm x=636, mép phải gần sát giới hạn nền; mỗi nút hệ 60px nhưng halo chọn 70px. Đã căn lại filter theo thứ tự gốc Tất cả → hệ 1 → 2 → 3 → 4 → 5 → 7 với tâm 90/160/230/300/370/440/510; thu nút Bày trận thành 120×64 ở tâm x=620 để có khoảng cách và lề phải.
 - Loại bỏ implementation Bày trận cũ `openOriginalFormation()` cùng picker HTML riêng khỏi `heroes.js`; cả hai tab đều mở `openLine()` duy nhất. Điều này loại bỏ hai cách dựng màn khác nhau trong module.
 - File: `classic/screens/heroes.js`, `classic/screens/line.js`. Đã cập nhật `KE_HOACH_CHATGPT.md`. Chưa có browser runtime; cần CI JS syntax và xác nhận thực tế trên hai tab trước khi đóng UI-8.
+
+## 2026-12-17 — UI-8: kết quả CI sau khi sửa đúng vùng · Agent: ChatGPT
+
+- CI run `50074326972` trên commit `e53d570` PASS cả Maven tests và kiểm tra cú pháp JavaScript.
+- Một run trước đó `50074264677` FAIL do `OriginalShopExtrasServiceTest.buysFromOriginalShopRefreshesBuysGoldAndClaimsOnlineReward` ném `Không đủ EXP Anh Hùng (cần 100000)`; không liên quan các file UI. Run sau đó đã PASS.
+- Commit sau cùng chỉ bỏ import `openOriginalCodex` không còn dùng và cập nhật docs; workflow mới nhất còn chạy tại thời điểm ghi nhận. Không có browser runtime trong GitHub CI nên UI-8 vẫn chưa nghiệm thu trực quan.
