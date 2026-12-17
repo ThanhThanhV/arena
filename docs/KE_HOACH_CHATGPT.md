@@ -81,7 +81,7 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
 | A13 | `Button_soul` đang bị dùng làm "Giải tán" — gốc là **Đúc Hồn**; chuyển Giải tán/Điều trả về đúng chỗ gốc — 🟡 ĐANG LÀM: PR #5 đã squash-merge vào v2-classic (merge a05b03c), CI run 750 PASS; BE Phụ Linh persistence/API/combat và FE popup/layout vẫn chưa triển khai | FE | P1 | S | — | [ ] |
 | PERF-1 | Thử cache `/api/original-heroes/collection` theo player + revision `@Version`; đo trước/sau và rà soát stale data — 🟡 ĐANG LÀM: đã thêm Caffeine cache 10s + revision fingerprint; chờ Maven/CI xác minh | BE | P1 | M | — | [ ] |
 | UI-7 | Túi Anh Hùng/Thư Viện: icon Kim Cương bị cộng dồn khi đổi tab — 🟡 TẠM ỔN THEO XÁC NHẬN NGƯỜI DÙNG; giữ cách cập nhật `Text_diamond_num` bằng `textContent`, còn kiểm tra hồi quy | FE | P2 | S | — | [ ] |
-| UI-8 | Bày trận: menu khác nhau giữa Anh Hùng/Thư Viện và vùng Hệ + Bày trận tràn khung — 🟡 ĐÃ SỬA SOURCE: dùng chung `openLine()`; khóa `Panel_line`/`ListView_hero` trong khung 720px; chờ CI + runtime | FE | P1 | S | — | [ ] |
+| UI-8 | Bày trận: menu khác nhau giữa Anh Hùng/Thư Viện và vùng Hệ + Bày trận tràn khung — 🟡 ĐANG SỬA LẠI SAU PHẢN HỒI: căn đúng dải `UIMyHeroBag` (7 hệ + nút Bày trận), bỏ picker cũ trùng lặp; dùng chung `openLine()`; chờ CI + runtime | FE | P1 | S | — | [ ] |
 | **Đợt B — FE còn thiếu cho BE đã có / màn còn HTML tự dựng** |||||||
 | B1 | Cung Hades (Purgatory) — dựng FE từ `UITowerPurgatory` | FE | P1 | M | — | [ ] |
 | B2 | Đồ Giám (Codex) đang là HTML tự dựng → CSB gốc `UIHandbook` | FE | P2 | M | — | [ ] |
@@ -603,8 +603,9 @@ Chủ dự án duyệt bảng này rồi mới code.
 - Bỏ thay đổi helper `wrapUi.text()` không đủ căn cứ; chỉ cập nhật riêng `Text_diamond_num` bằng `textContent` ở hai trạng thái.
 - Người dùng xác nhận bản sửa hiện tại đã tạm khắc phục hiện tượng cộng dồn. Giữ nguyên patch, chưa đánh dấu nghiệm thu hoàn toàn; cần kiểm tra hồi quy sau các thay đổi UI liên quan.
 
-### UI-8 — Bày trận: thống nhất menu và chống tràn UI · 🟡 ĐÃ SỬA SOURCE, CHỜ CI/RUNTIME
+### UI-8 — Bày trận: thống nhất menu và chống tràn UI · 🟡 ĐANG SỬA LẠI SAU PHẢN HỒI NGƯỜI DÙNG
 
-- Nguyên nhân menu khác nhau: `heroes.js` gắn `Button_form` theo tab; tab Anh Hùng gọi `openLine()`, tab Thư Viện lại gọi `openOriginalCodex()`. Đã bỏ nhánh theo tab để cả hai đều mở cùng `openLine()`.
-- Layout `UILine.json` có `Panel_line` 720px nhưng `ListView_hero` gốc rộng 780px. Đã giới hạn `Panel_line` đúng 720px, ẩn tràn và đặt `ListView_hero` trong vùng an toàn 640px (từ x=48), bật cuộn dọc và chặn cuộn ngang.
-- Chưa có browser runtime trong lượt này; cần CI JS syntax và kiểm tra trực quan cả hai tab, các nút lọc hệ, nút chọn trận pháp, danh sách tướng và thao tác lưu đội hình.
+- Bản sửa trước mới bỏ nhánh `openOriginalCodex()` ở tab Thư Viện nhưng xử lý nhầm vùng tràn: dải 7 nút hệ + `Button_form` nằm trong `UIMyHeroBag.json`, không phải `Panel_line` của `UILine`. Đã gỡ các giới hạn `overflow` đặt nhầm lên `Panel_line` để tránh cắt nội dung.
+- Đối chiếu tọa độ `UIMyHeroBag`: 7 nút hệ có halo chọn 70px; nút Bày trận gốc 136px đặt sát mép phải (x=636, mép phải x=704 trong nền rộng 690px). Đã căn lại đúng thứ tự gốc `Tất cả → hệ 1..5 → hệ 7`, đưa tâm các nút về 90/160/230/300/370/440/510; thu nút Bày trận còn 120×64 và đặt tâm x=620 để chừa khoảng trống bên phải.
+- Đã bỏ implementation `openOriginalFormation` và picker HTML cũ không còn dùng trong `heroes.js`; cả tab Anh Hùng và Thư Viện chỉ gọi `openLine()` trong `screens/line.js`.
+- Người dùng phản hồi bản trước chưa được; bản hiện tại mới sửa theo đúng tọa độ nguồn. Chưa xác nhận browser runtime; cần kiểm tra trực quan thanh hệ + Bày trận ở tab Anh Hùng và Thư Viện, đồng thời xác nhận hai tab mở cùng `UILine`.
