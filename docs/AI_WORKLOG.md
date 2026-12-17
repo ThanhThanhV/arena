@@ -393,3 +393,12 @@ Branch: `v2-classic`
 - CI for commit `0c4e9fb08356a9941aa90782e9ef99b3328f58b8` passed: workflow run `49960730191`, job `test`, step `Run Maven tests` successful.
 - This CI workflow runs Maven tests only; it does not run JavaScript syntax checks or browser/runtime tests. Those remain unverified. A1 remains open and must not be marked complete or followed by A2 until the actual dungeon-entry, battle-close and retry paths are verified.
 - The grey challenge button remains explicitly gated by `busy || (freeLeft + buyLeft <= 0)`; without the live account's `GET /api/original/instances` response, we cannot determine whether it is correctly disabled for exhausted attempts or incorrectly stuck in the busy state.
+
+
+## 2026-12-17 — A1 Phó bản ngày · Agent: ChatGPT
+
+- Rà soát lại toàn bộ contract FE/BE trên `v2-classic`: `GET /api/original/instances` trả `InstanceTypeDto` gồm `maxDifficulty`, `freeLeft`, `buyLeft`, `levels`; `POST challenge` trả `BattleResultDto` với `battle`, `victory`, `award`, `floor`.
+- Backend mở độ khó đầu tiên khi `maxDifficulty=0`; FE chỉ disable nút khi `busy` hoặc tổng lượt còn lại `freeLeft + buyLeft <= 0`. Vì vậy code hiện tại không chứng minh được nguyên nhân nút xám nếu tài khoản vẫn còn lượt; cần response GET thực tế để phân biệt hết lượt với trạng thái `busy` bị kẹt.
+- Đã rà lại luồng Bày trận: lưu đội hình xong mới gọi `onBattle`; callback mở API challenge; response battle được kiểm tra `initialUnits` và `events` trước khi gọi `playBattle`. Đóng trận sẽ refresh state + danh sách phó bản; đánh lại mở request challenge mới và dùng `dungeonRun` tránh `finally` của trận cũ ghi đè khóa trận mới.
+- CI Maven đã PASS ở workflow run `49960730191`; workflow này không chạy JS syntax/browser. Không có quyền thực thi browser/server trong môi trường GitHub connector nên không tuyên bố đã kiểm tra runtime.
+- A1 vẫn mở, chưa xác nhận được nút xám trên tài khoản thực tế và chưa nghiệm thu thắng/thua, đóng trận, đánh lại. Không chuyển A2.
