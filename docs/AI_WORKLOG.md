@@ -6,7 +6,8 @@
   - Phôi: FE auto-fill bỏ tướng khóa/đang ra trận/Cộng Hưởng; popup vẫn cho chọn phôi đang ra trận/Cộng Hưởng sau hộp thoại xác nhận gỡ; BE xác minh sở hữu, khóa, khớp đúng `TAB_ElevateStar.u_Consume1`, rồi gỡ khỏi đội hình/Cộng Hưởng, tháo loadout, hoàn tài nguyên đầu tư và tiêu hao phôi trong cùng transaction.
 - Bổ sung test `resonanceFodderIsConfirmedInPreviewAndRemovedWhenConsumed`: preview đánh dấu `inResonance`, xác nhận service xóa tham chiếu ô Cộng Hưởng và tiêu hao đúng phôi.
 - Test đã có trước đó xác nhận vật phẩm 1032, gate sao, phôi đang ra trận được gỡ khỏi formation, phôi khóa bị từ chối.
-- **Giới hạn:** chưa có browser/server runtime trong môi trường connector; không tuyên bố đã xác nhận hộp thoại/giao diện thực tế. A7 tiếp tục mở đến khi kiểm tra browser. CI cho test mới đang chờ.
+- **CI:** workflow run `50006257351`, commit `dc3f879756e74ca260e596366c7659a9fd1467c7`, Maven tests PASS và Classic JavaScript syntax PASS.
+- **Phạm vi nghiệm thu theo yêu cầu:** chỉ đối chiếu logic FE/BE và kiểm thử BE; không yêu cầu browser visual/runtime. A7 hoàn thành.
 
 ## 2026-12-17 — A8 APK-dependent tests · CI PASS + merged · Agent: ChatGPT
 
