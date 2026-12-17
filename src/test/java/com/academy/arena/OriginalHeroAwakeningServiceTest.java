@@ -205,4 +205,35 @@ class OriginalHeroAwakeningServiceTest {
         assertThat(slotRepo.findByPlayerIdOrderBySlotIndexAsc(player.getId()))
                 .noneMatch(s -> a.getId().equals(s.getOriginalHeroInstanceId()));
     }
+
+    @Test
+    void resonanceFodderIsConfirmedInPreviewAndRemovedWhenConsumed() {
+        // Tohka 41514 6★→7★ cần 4 tướng hệ Thần Minh 5★; phôi Cộng Hưởng phải được gỡ trước khi tiêu hao.
+        OriginalHeroInstance target = spawn(41514L, 6, 1);
+        OriginalHeroInstance resonating = spawn(43501L, 5, 40);
+        OriginalHeroInstance b = spawn(43503L, 5, 1);
+        OriginalHeroInstance c = spawn(44506L, 5, 1);
+        OriginalHeroInstance d = spawn(44403L, 5, 1);
+
+        ResonanceSlot resonance = new ResonanceSlot();
+        resonance.setPlayerId(player.getId());
+        resonance.setSlotIndex(0);
+        resonance.setOriginalHeroInstanceId(resonating.getId());
+        resonance.setSavedBaseLevel(10);
+        resonance.setSavedBaseBreakthrough(1);
+        resonanceRepo.saveAndFlush(resonance);
+
+        AwakenPreviewDto preview = awakeningService.getAwakenPreview(target.getId());
+        assertThat(preview.candidates())
+                .anyMatch(x -> x.instanceId() == resonating.getId() && x.inResonance());
+
+        AwakenResultDto result = awakeningService.awaken(target.getId(),
+                List.of(resonating.getId(), b.getId(), c.getId(), d.getId()), List.of());
+
+        assertThat(result.newStars()).isEqualTo(7);
+        assertThat(heroRepo.findById(resonating.getId())).isEmpty();
+        assertThat(resonanceRepo.findByPlayerIdOrderBySlotIndexAsc(player.getId()))
+                .noneMatch(x -> resonating.getId().equals(x.getOriginalHeroInstanceId()));
+    }
+
 }
