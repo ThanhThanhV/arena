@@ -2,6 +2,7 @@ package com.academy.arena;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
 import java.io.InputStream;
@@ -14,8 +15,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class OriginalHeroAssetMappingTest {
 
-    private static final Path APK_ASSET_ROOT = Path.of(
-            "src/main/java/com/academy/arena/game/assets/res");
+    private static Path configuredApkRoot() {
+        String configured = System.getProperty("academy.classic.game-dir");
+        if (configured == null || configured.isBlank()) {
+            configured = System.getenv("ACADEMY_CLASSIC_GAME_DIR");
+        }
+        return configured == null || configured.isBlank() ? null : Path.of(configured);
+    }
 
     @Test
     void everyCanonicalHeroAndAvailableSkinMapsToTrackedApkAssets() throws Exception {
@@ -32,7 +38,10 @@ class OriginalHeroAssetMappingTest {
         JsonNode heroes = catalog.path("heroes");
         assertTrue(heroes.isArray());
         assertEquals(97, heroes.size());
-        assertTrue(Files.isDirectory(APK_ASSET_ROOT), "Tracked APK asset directory must exist");
+        Path apkRoot = configuredApkRoot();
+        Assumptions.assumeTrue(apkRoot != null && Files.isDirectory(apkRoot.resolve("res")),
+                "Set academy.classic.game-dir or ACADEMY_CLASSIC_GAME_DIR to the extracted APK assets directory.");
+        Path apkAssetRoot = apkRoot.resolve("res");
 
         Set<Long> heroIds = new HashSet<>();
         int defaultSpineCount = 0;
@@ -54,19 +63,19 @@ class OriginalHeroAssetMappingTest {
 
             if (hero.path("modelAvailable").asBoolean()) {
                 defaultSpineCount++;
-                assertSpineFiles(model, heroId);
+                assertSpineFiles(apkAssetRoot, model, heroId);
             }
 
             if (hero.path("headAvailable").asBoolean()) {
                 headCount++;
-                assertTrue(Files.isRegularFile(APK_ASSET_ROOT.resolve(
+                assertTrue(Files.isRegularFile(apkAssetRoot.resolve(
                                 "icon/HeroHead/herohead_" + modelId + ".png")),
                         "Missing head portrait for hero " + heroId + " / model " + modelId);
             }
 
             if (hero.path("drawAvailable").asBoolean()) {
                 drawCount++;
-                assertTrue(Files.isRegularFile(APK_ASSET_ROOT.resolve(
+                assertTrue(Files.isRegularFile(apkAssetRoot.resolve(
                                 "icon/HeroDraw/herodraw_" + modelId + ".png")),
                         "Missing draw portrait for hero " + heroId + " / model " + modelId);
             }
@@ -80,7 +89,7 @@ class OriginalHeroAssetMappingTest {
                     String variantId = variant.path("id").asText();
                     assertFalse(variantId.isBlank(),
                             "Available model variant has no ID for hero " + heroId);
-                    assertSpineFiles("sanim_" + variantId, heroId);
+                    assertSpineFiles(apkAssetRoot, "sanim_" + variantId, heroId);
                 }
             }
         }
@@ -116,8 +125,8 @@ class OriginalHeroAssetMappingTest {
         return null;
     }
 
-    private static void assertSpineFiles(String model, long originalHeroId) {
-        Path spineRoot = APK_ASSET_ROOT.resolve("sanim");
+    private static void assertSpineFiles(Path apkAssetRoot, String model, long originalHeroId) {
+        Path spineRoot = apkAssetRoot.resolve("sanim");
         for (String extension : new String[]{"json", "atlas", "png"}) {
             assertTrue(Files.isRegularFile(spineRoot.resolve(model + "." + extension)),
                     "Missing Spine " + extension + " for hero " + originalHeroId
