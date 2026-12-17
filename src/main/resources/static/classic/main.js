@@ -242,6 +242,7 @@ function addSideButton(label, iconFile, y, fn) {
     }
     const b = document.createElement('div');
     b.className = 'hvu hvu-btn';
+    b.title = label;
     b.style.cssText = `left:634px;bottom:${y}px;width:72px;height:72px;background:url('${uiTex('icon_uimain_circle_bg.png')}') center/100% 100% no-repeat;`;
     const ic = document.createElement('div');
     ic.className = 'hvu';
@@ -258,6 +259,8 @@ function addSideButton(label, iconFile, y, fn) {
         + 'background:rgba(16,12,26,.82);border:1px solid rgba(255,214,120,.45);border-radius:10px;'
         + 'text-shadow:-1px 0 #2a1200,1px 0 #2a1200,0 -1px #2a1200,0 1px #2a1200';
     t.textContent = label;
+    // Icon common_237..241 đã có chữ in sẵn trong texture; tránh vẽ nhãn DOM chồng lên ảnh.
+    if (iconFile) t.style.display = 'none';
     b.append(ic, t);
     b.onclick = (ev) => { ev.stopPropagation(); fn(); };
     sideBtnsWrap.appendChild(b);

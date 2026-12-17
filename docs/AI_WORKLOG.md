@@ -47,6 +47,22 @@ Branch: `v2-classic`
 - **Giới hạn:** chưa kiểm tra marker bằng browser thực tế.
 - **Trạng thái:** A4 hoàn thành code review + CI.
 
+## 2026-12-17 — A5 sửa các lỗi UI Phúc lợi, Thư, Mua Vàng và thanh cạnh phải · Agent: ChatGPT
+
+Branch: `v2-classic`
+
+- **Đã sửa trong source FE:**
+  - `misc.js`: icon thưởng Online có model ID `444031` và `144061` dùng thư mục `HeroHead/herohead_*.png`, không còn truy cập nhầm `Item/item_*.png`.
+  - `UIWelfareTitleSign`: bật/chuẩn hóa vùng danh sách theo chiều ngang; ẩn nhãn `Text_6` khi banner trạng thái hiện để tránh hai dòng chồng nhau ở Điểm danh, Quà VIP và Quà Online.
+  - `UIMail`: giới hạn chiều rộng, font và ellipsis cho tiêu đề, đính kèm, người gửi; bố trí lại người gửi để không tràn khỏi thẻ.
+  - `UIGold`: chuyển dòng sản lượng sang màu nâu đậm, rút chiều rộng tránh nút trợ giúp; thu nhỏ và căn giữa nhãn lượt còn lại.
+  - `main.js`: các nút cạnh phải đã có chữ trong texture chỉ giữ tooltip, ẩn nhãn DOM trùng lặp.
+- **Còn cần xử lý/kiểm chứng:**
+  - UI-1: kiểm tra trực tiếp tab Quà VIP; backend hiện trả 6 tier VIP (1–6), FE đã ép danh sách hiển thị nhưng chưa có browser test.
+  - UI-6: nút Ra Trận vẫn cần kiểm tra texture nền thực tế; chưa thay asset khi chưa xác minh texture gốc.
+  - CI hiện tại chỉ chạy Maven; cần chạy syntax check JS/browser để nghiệm thu phần FE.
+- **Trạng thái:** A5 đang làm, chưa đánh dấu hoàn thành.
+
 ## 2026-12-17 — A3 Rà soát chênh lệch lực chiến UIHook / VS
 
 Branch: `v2-classic`
