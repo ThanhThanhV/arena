@@ -62,8 +62,10 @@ class OriginalBagServiceTest {
         assertEquals(1, boxRes.award().size());
 
         // 4. Ghép 50 mảnh Mikasa (1611512) -> nhận đúng bản thể OriginalHeroInstance 11512
+        // (Rương ngẫu nhiên 3024 ở bước 2 đôi khi rơi thêm 50 mảnh 1611512, nên so theo tồn kho ngay trước khi ghép)
+        long shardsBeforeCompose = rewardService.stackCount(player.getId(), 1611512);
         BagActionResultDto shardRes = bagService.composeShard(1611512, 1);
-        assertEquals(0L, shardRes.remainingCount());
+        assertEquals(shardsBeforeCompose - 50L, shardRes.remainingCount());
         assertEquals(1, shardRes.award().size());
         assertEquals(11512, shardRes.award().get(0).itemId());
         assertTrue(heroRepo.findByPlayerIdOrderByIdAsc(player.getId()).size() > heroCountBefore);

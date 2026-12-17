@@ -29,6 +29,7 @@ import com.academy.arena.repository.OriginalHeroInstanceRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.springframework.http.HttpStatus;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -123,6 +124,13 @@ public class OriginalHeroAwakeningService {
             }
         }
         return out;
+    }
+
+    private OriginalMissionService missionService;
+
+    @Autowired(required = false)
+    public void setMissionService(OriginalMissionService missionService) {
+        this.missionService = missionService;
     }
 
     public OriginalHeroAwakeningService(
@@ -397,6 +405,9 @@ public class OriginalHeroAwakeningService {
         p.setBreakthroughStones(p.getBreakthroughStones() + total.breakthroughStonesRefunded());
         p.setSoulCoins(p.getSoulCoins() + total.soulCoinsRefunded());
         playerRepo.save(p);
+        if (missionService != null) {
+            missionService.recordProgress(p.getId(), OriginalMissionService.TYPE_DISMANTLE_HERO, 1);
+        }
 
         return new ResetOrDismantleResultDto(
                 instanceId, hero.getOriginalHeroId(), base.name(), "DISMANTLE", total,
@@ -474,6 +485,9 @@ public class OriginalHeroAwakeningService {
         p.setBreakthroughStones(p.getBreakthroughStones() + stones);
         p.setSoulCoins(p.getSoulCoins() + soul);
         playerRepo.save(p);
+        if (missionService != null && !targets.isEmpty()) {
+            missionService.recordProgress(p.getId(), OriginalMissionService.TYPE_DISMANTLE_HERO, targets.size());
+        }
         RefundSummaryDto total = new RefundSummaryDto(gold, exp, stones, soul);
         return new BatchDismantleResultDto(
                 targets.size(), total,

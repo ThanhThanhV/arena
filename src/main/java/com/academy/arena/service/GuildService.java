@@ -24,6 +24,7 @@ import com.academy.arena.repository.GuildMemberRepository;
 import com.academy.arena.repository.GuildRepository;
 import com.academy.arena.repository.GuildTechRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -84,6 +85,13 @@ public class GuildService {
     private final CombatEngineService combatEngine;
     private final CombatTeamBuilderService teamBuilder;
     private final QuestService questService;
+
+    private OriginalMissionService missionService;
+
+    @Autowired(required = false)
+    public void setMissionService(OriginalMissionService missionService) {
+        this.missionService = missionService;
+    }
 
     public GuildService(PlayerBootstrapService bootstrapService,
                         PlayerProfileRepository playerRepo,
@@ -310,6 +318,9 @@ public class GuildService {
         addGuildExp(guild, expGain);
         guildRepo.save(guild);
         questService.recordGuildAction(profile.getId(), false);
+        if (missionService != null) {
+            missionService.recordProgress(profile.getId(), OriginalMissionService.TYPE_GUILD_BUILD, 1);
+        }
 
         return new ShopBuyResultDto(
                 "Điểm danh Bang thành công! +" + coinsGain + " Xu Bang, +" + expGain + " EXP Bang.",
@@ -360,6 +371,9 @@ public class GuildService {
         addGuildExp(guild, expGain);
         guildRepo.save(guild);
         questService.recordGuildAction(profile.getId(), false);
+        if (missionService != null) {
+            missionService.recordProgress(profile.getId(), OriginalMissionService.TYPE_GUILD_BUILD, 1);
+        }
 
         return new ShopBuyResultDto(
                 "Cống hiến thành công! +" + coinsGain + " Xu Bang, +" + expGain + " EXP Bang.",
@@ -449,6 +463,12 @@ public class GuildService {
         }
         playerRepo.save(profile);
         questService.recordGuildAction(profile.getId(), true);
+        if (missionService != null) {
+            missionService.recordProgress(profile.getId(), OriginalMissionService.TYPE_GUILD_BOSS, 1);
+            if (defeated) {
+                missionService.recordProgress(profile.getId(), OriginalMissionService.TYPE_GUILD_BOSS_KILL, 1);
+            }
+        }
 
         String note = defeated
                 ? "💥 HẠ GỤC BOSS BANG! +150 Xu Bang thưởng kết liễu & +150 💎!"

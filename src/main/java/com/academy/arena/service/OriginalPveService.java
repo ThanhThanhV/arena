@@ -18,6 +18,7 @@ import com.academy.arena.service.OriginalRewardService.GrantedItem;
 import com.academy.arena.util.GameTime;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -79,6 +80,12 @@ public class OriginalPveService {
     private final OriginalRewardService rewards;
     private final OriginalMonsterBattleService battles;
     private final ObjectMapper mapper;
+    private OriginalMissionService missionService;
+
+    @Autowired(required = false)
+    public void setMissionService(OriginalMissionService missionService) {
+        this.missionService = missionService;
+    }
 
     public OriginalPveService(PlayerBootstrapService bootstrap, PlayerProfileRepository playerRepo,
                               OriginalPveStateRepository stateRepo, OriginalPveCatalog pve,
@@ -216,6 +223,9 @@ public class OriginalPveService {
             st.setTowerFloor(target);
             award = rewards.grant(p, drops.roll(t.firstDrop(), new Random(seed))).items();
             playerRepo.save(p);
+            if (missionService != null) {
+                missionService.recordProgress(p.getId(), OriginalMissionService.TYPE_TOWER, 1);
+            }
         }
         stateRepo.save(st);
         return new BattleResultDto(sim, sim.victory(), award, st.getTowerFloor());
@@ -243,6 +253,9 @@ public class OriginalPveService {
         List<GrantedItem> award = rewards.grant(p, drops.roll(t.resDrop(), new Random(System.nanoTime()))).items();
         playerRepo.save(p);
         stateRepo.save(st);
+        if (missionService != null) {
+            missionService.recordProgress(p.getId(), OriginalMissionService.TYPE_TOWER, 1);
+        }
         return new AwardDto(award, cost);
     }
 
@@ -329,6 +342,12 @@ public class OriginalPveService {
             s[0] = Math.max(s[0], difficulty);
             award = rewards.grant(p, drops.roll(lv.resDrop(), new Random(seed))).items();
             playerRepo.save(p);
+            if (missionService != null) {
+                missionService.recordProgress(p.getId(), OriginalMissionService.TYPE_DAILY_INSTANCE, 1);
+                if (type == 1) {
+                    missionService.recordProgress(p.getId(), OriginalMissionService.TYPE_GOLD_INSTANCE, 1);
+                }
+            }
         }
         writeInstances(st, inst);
         stateRepo.save(st);
@@ -345,6 +364,8 @@ public class OriginalPveService {
         long cost = 0;
         List<Integer> types = all ? pve.instanceTypes() : List.of(type);
         Random rng = new Random(System.nanoTime());
+        int totalSweeps = 0;
+        int goldSweeps = 0;
         for (int t : types) {
             int[] s = inst.computeIfAbsent(t, k -> new int[3]);
             if (s[0] <= 0) {
@@ -358,6 +379,8 @@ public class OriginalPveService {
                 int diff = s[0];
                 Instance lv = pve.instances(t).stream().filter(x -> x.difficulty() == diff).findFirst().orElseThrow();
                 loot = OriginalDropService.merge(loot, drops.roll(lv.resDrop(), rng));
+                totalSweeps++;
+                if (t == 1) goldSweeps++;
             }
         }
         if (loot.isEmpty()) throw new IllegalStateException("Không có Phó bản nào để càn quét.");
@@ -365,6 +388,12 @@ public class OriginalPveService {
         writeInstances(st, inst);
         playerRepo.save(p);
         stateRepo.save(st);
+        if (missionService != null && totalSweeps > 0) {
+            missionService.recordProgress(p.getId(), OriginalMissionService.TYPE_DAILY_INSTANCE, totalSweeps);
+            if (goldSweeps > 0) {
+                missionService.recordProgress(p.getId(), OriginalMissionService.TYPE_GOLD_INSTANCE, goldSweeps);
+            }
+        }
         return new AwardDto(award, cost);
     }
 

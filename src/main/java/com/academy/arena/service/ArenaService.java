@@ -25,6 +25,7 @@ import com.academy.arena.repository.FormationSlotRepository;
 import com.academy.arena.repository.HeroInstanceRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
 import com.academy.arena.repository.UserAccountRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -149,6 +150,13 @@ public class ArenaService {
     private final CombatEngineService combatEngine;
     private final CombatTeamBuilderService teamBuilder;
     private final QuestService questService;
+
+    private OriginalMissionService missionService;
+
+    @Autowired(required = false)
+    public void setMissionService(OriginalMissionService missionService) {
+        this.missionService = missionService;
+    }
 
     public ArenaService(PlayerBootstrapService bootstrapService,
                         PlayerProfileRepository playerRepo,
@@ -450,6 +458,9 @@ public class ArenaService {
         profile.setGold(profile.getGold() + goldGain);
         playerRepo.save(profile);
         questService.recordBattle(profile.getId(), sim.victory(), true, false);
+        if (missionService != null) {
+            missionService.recordProgress(profile.getId(), OriginalMissionService.TYPE_ARENA_BATTLE, 1);
+        }
 
         String note = "🏆 +" + coinsGained + " Xu Đấu Trường (" + (actualDelta >= 0 ? "+" : "") + actualDelta + " Điểm Rank)";
         RewardBundleDto rewards = new RewardBundleDto(goldGain, 0L, 0L, 0L, 0, false, null, note);

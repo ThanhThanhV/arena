@@ -26,6 +26,7 @@ import com.academy.arena.repository.PlayerProfileRepository;
 import com.academy.arena.service.OriginalDropService.ItemStack;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -66,6 +67,12 @@ public class OriginalShopExtrasService {
     private final OriginalCampaignCatalog campaignCatalog;
     private final OriginalDropCatalog dropCatalog;
     private final ObjectMapper mapper;
+    private OriginalMissionService missionService;
+
+    @Autowired(required = false)
+    public void setMissionService(OriginalMissionService missionService) {
+        this.missionService = missionService;
+    }
 
     public OriginalShopExtrasService(
             PlayerBootstrapService bootstrapService,
@@ -130,6 +137,9 @@ public class OriginalShopExtrasService {
         List<GoodsDef> stock = ensureShopStock(shop, st, true);
         playerRepo.save(player);
         stateRepo.save(st);
+        if (missionService != null) {
+            missionService.recordProgress(player.getId(), OriginalMissionService.TYPE_SHOP_REFRESH, 1);
+        }
         return buildShopView(player, shop, st, stock);
     }
 

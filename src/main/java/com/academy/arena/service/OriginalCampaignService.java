@@ -24,6 +24,7 @@ import com.academy.arena.service.OriginalDropService.ItemStack;
 import com.academy.arena.service.OriginalRewardService.GrantResult;
 import com.academy.arena.service.OriginalRewardService.GrantedItem;
 import com.academy.arena.util.GameTime;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -105,6 +106,12 @@ public class OriginalCampaignService {
     private final OriginalHeroSkillAdapter skillAdapter;
     private final StatCalculatorService statCalc;
     private final OriginalMonsterBattleService monsterBattle;
+    private OriginalMissionService missionService;
+
+    @Autowired(required = false)
+    public void setMissionService(OriginalMissionService missionService) {
+        this.missionService = missionService;
+    }
 
     public OriginalCampaignService(PlayerBootstrapService bootstrap,
                                    PlayerProfileRepository playerRepo,
@@ -399,6 +406,9 @@ public class OriginalCampaignService {
         GrantResult g = rewards.grant(p, loot);
         stateRepo.save(st);
         playerRepo.save(p);
+        if (missionService != null) {
+            missionService.recordProgress(p.getId(), OriginalMissionService.TYPE_FAST_FIGHT, 1);
+        }
         return new AwardResultDto(g.items(), minutes * 60L, cost, lvBefore, p.getPlayerLevel());
     }
 

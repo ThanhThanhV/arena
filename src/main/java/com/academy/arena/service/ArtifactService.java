@@ -7,6 +7,7 @@ import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.dto.ArtifactDto;
 import com.academy.arena.repository.ArtifactInstanceRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +25,12 @@ public class ArtifactService {
     private final PlayerProfileRepository playerRepo;
     private final ArtifactInstanceRepository artifactRepo;
     private final GameCatalog catalog;
+    private OriginalMissionService missionService;
+
+    @Autowired(required = false)
+    public void setMissionService(OriginalMissionService missionService) {
+        this.missionService = missionService;
+    }
 
     public ArtifactService(PlayerBootstrapService bootstrapService,
                            PlayerProfileRepository playerRepo,
@@ -54,6 +61,9 @@ public class ArtifactService {
         inst.setArtifactCode(code);
         inst.setLevel(1);
         inst = artifactRepo.save(inst);
+        if (missionService != null) {
+            missionService.recordProgress(profile.getId(), OriginalMissionService.TYPE_ARTIFACT_UNLOCK, 1);
+        }
         return toDto(def, inst, profile);
     }
 
@@ -66,6 +76,9 @@ public class ArtifactService {
                 .orElseThrow(() -> new IllegalStateException("Bạn cần mở khóa Thần Khí " + def.name() + " trước."));
         profile.setEquippedArtifactCode(code);
         playerRepo.save(profile);
+        if (missionService != null) {
+            missionService.recordProgress(profile.getId(), OriginalMissionService.TYPE_ARTIFACT_EQUIP, 1);
+        }
         return toDto(def, inst, profile);
     }
 
@@ -93,6 +106,9 @@ public class ArtifactService {
 
         inst.setLevel(inst.getLevel() + 1);
         inst = artifactRepo.save(inst);
+        if (missionService != null) {
+            missionService.recordProgress(profile.getId(), OriginalMissionService.TYPE_ARTIFACT_UNLOCK, 1);
+        }
         return toDto(def, inst, profile);
     }
 

@@ -85,7 +85,7 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
 | **Đợt B — FE còn thiếu cho BE đã có / màn còn HTML tự dựng** |||||||
 | B1 | Cung Hades (Purgatory) — dựng FE từ `UITowerPurgatory` — 🟡 ĐÃ XONG EXPORT CSB + FE (`UITowerChoice`, `UITowerPurgatory`, `UITowerPurMass`, `UITowerPurTarget`, `UITowerPurStar`, `UITowerPurWin`); đã kiểm thử live `UITowerChoice` + `UITower` + trạng thái khóa Cung Hades (0 lỗi, 0 404, 0 chữ Trung); còn kiểm thử luồng mở khóa (Tháp ≥ 400) | FE | P1 | M | — | [ ] |
 | B2 | Đồ Giám (Codex) đang là HTML tự dựng → CSB gốc `UIHandbook` | FE | P2 | M | — | [ ] |
-| B3 | Nhiệm vụ gốc: kiểm tra đếm tiến độ đã gắn sự kiện ở các service chưa | BE | P1 | M | — | [ ] |
+| B3 | Nhiệm vụ gốc: kiểm tra đếm tiến độ đã gắn sự kiện ở các service chưa — ✅ HOÀN THÀNH (thêm `lifetime_counters_json`, nối `OriginalPveState`/teamPower/WelfareState, gắn sự kiện trên 14 service BE; `OriginalMissionServiceTest` + toàn bộ `mvn -B test` 223/223 xanh) | BE | P1 | M | — | [x] |
 | B4 | Túi đồ: tách hẳn đồ prototype khỏi túi gốc | BE+FE | P1 | S | D1 | [ ] |
 | **Đợt C — Thay BE prototype bằng logic gốc** |||||||
 | C1 | Đấu Trường gốc (`arena_pb`) | BE+FE | P1 | L | A2 | [ ] |
@@ -266,7 +266,8 @@ Tất cả nằm trong `screens/misc.js` (riêng UI-6 ở `main.js`). Chi tiết
 - **Gốc:** `src/app/handbook/UIHandbook.lua`, `UIHandbookStory.lua`, `TAB_HandBook`.
 - **Làm:** Xuất CSB, dựng lại bằng layout gốc. Giữ nguyên API `/api/original-heroes/codex/**`.
 
-### B3 — Nhiệm vụ gốc: gắn sự kiện tiến độ (P1)
+### B3 — Nhiệm vụ gốc: gắn sự kiện tiến độ (P1) — ✅ HOÀN THÀNH
+> Trạng thái cập nhật 2026-12-17 (Gemini): Đã rà toàn bộ `Type` của `TAB_DailyMission` (13), `TAB_Achievement` (31 type / 356 dòng), `TAB_MainTask` (25 type / 57 dòng); bổ sung cột `lifetime_counters_json` cho `OriginalMissionState` (reset ngày theo `GameTime.today()` không làm mất tích lũy Thành tựu/Chính tuyến), sửa đọc `OriginalPveState.towerFloor` + `teamPower` + `WelfareState.loginDaysClaimed` + đếm trang bị đang mặc/tướng ra trận, gắn `recordProgress(...)` trên 14 service (`OriginalCampaignService`, `OriginalPveService`, `OriginalHeroSummonService`, `OriginalHeroFactionSummonService`, `OriginalHeroInstanceProgressionService`, `OriginalHeroAwakeningService`, `OriginalHeroLoadoutService`, `OriginalShopExtrasService`, `ArenaService`, `GuildService`, `BountyService`, `TreasureHuntService`, `SocialService`, `SigilService`, `ArtifactService` + tự ghi type 78 khi nhận Thành tựu). Các Type thuộc chế độ chưa triển khai (`8, 28, 29, 40, 60, 62, 65, 66, 72, 96–99`) đã ghi rõ trong `BE_ORIGINAL_AUDIT.md`. Đã bổ sung test tích hợp trong `OriginalMissionServiceTest` (đánh ải 1 → nhận thưởng đúng `Dropid`, tốc chiến, chế tạo trang bị, làm mới tiệm, triệu hồi cao cấp, càn quét tháp, kiểm tra reset ngày giữ nguyên lifetime) và chạy trọn bộ `mvn -B test`: **223/223 xanh**.
 - **BE đã có:** `OriginalMissionService` + `/api/original/missions/**` (daily, daily-active, achievements, main-tasks); FE trong `misc.js`.
 - **Cần kiểm tra:** Tiến độ từng loại nhiệm vụ (`TAB_DailyMission.Type`/`TAB_Achievement.Type`/`TAB_MainTask`) đã tăng khi người chơi làm hành động chưa?
   - Các hành động: đăng nhập, đánh ải, treo máy, Tốc chiến, triệu hồi, nâng cấp/đột phá/thức tỉnh tướng, tháp, phó bản, đấu trường, mua vàng, cửa hàng…

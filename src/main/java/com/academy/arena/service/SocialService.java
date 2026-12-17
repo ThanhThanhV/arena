@@ -18,6 +18,7 @@ import com.academy.arena.repository.GuildMemberRepository;
 import com.academy.arena.repository.GuildRepository;
 import com.academy.arena.repository.HeroInstanceRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -190,6 +191,13 @@ public class SocialService {
         return overview(me);
     }
 
+    private OriginalMissionService missionService;
+
+    @Autowired(required = false)
+    public void setMissionService(OriginalMissionService missionService) {
+        this.missionService = missionService;
+    }
+
     /** Tặng quà cho 1 bạn (friendId) hoặc tất cả bạn (friendId = null). Mỗi bạn 1 lần/ngày. */
     @Transactional
     public FriendsOverviewDto sendGift(Long friendId) {
@@ -211,6 +219,9 @@ public class SocialService {
         }
         if (sent == 0) {
             throw new IllegalStateException(friendId == null ? "Hôm nay bạn đã tặng quà cho tất cả bạn bè." : "Hôm nay đã tặng quà cho bạn này rồi.");
+        }
+        if (missionService != null) {
+            missionService.recordProgress(me.getId(), OriginalMissionService.TYPE_FRIEND_GIFT, sent);
         }
         return overview(me);
     }

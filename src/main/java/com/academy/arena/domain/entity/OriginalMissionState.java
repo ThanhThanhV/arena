@@ -1,5 +1,6 @@
 package com.academy.arena.domain.entity;
 
+import com.academy.arena.util.GameTime;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -30,6 +31,9 @@ public class OriginalMissionState {
     @Column(name = "daily_counters_json", length = 1000)
     private String dailyCountersJson;
 
+    @Column(name = "lifetime_counters_json", length = 2000)
+    private String lifetimeCountersJson;
+
     @Column(name = "daily_claimed_ids", length = 300)
     private String dailyClaimedIds;
 
@@ -47,7 +51,7 @@ public class OriginalMissionState {
 
     public OriginalMissionState(Long playerId) {
         this.playerId = playerId;
-        this.dailyResetDate = LocalDate.now();
+        this.dailyResetDate = GameTime.today();
     }
 
     public Long getId() { return id; }
@@ -60,6 +64,8 @@ public class OriginalMissionState {
     public void setDailyEnliven(int dailyEnliven) { this.dailyEnliven = dailyEnliven; }
     public String getDailyCountersJson() { return dailyCountersJson; }
     public void setDailyCountersJson(String dailyCountersJson) { this.dailyCountersJson = dailyCountersJson; }
+    public String getLifetimeCountersJson() { return lifetimeCountersJson; }
+    public void setLifetimeCountersJson(String lifetimeCountersJson) { this.lifetimeCountersJson = lifetimeCountersJson; }
     public String getDailyClaimedIds() { return dailyClaimedIds; }
     public void setDailyClaimedIds(String dailyClaimedIds) { this.dailyClaimedIds = dailyClaimedIds; }
     public String getDailyActiveClaimedIds() { return dailyActiveClaimedIds; }

@@ -27,6 +27,7 @@ import com.academy.arena.repository.RelicRepository;
 import com.academy.arena.repository.SigilRepository;
 import com.academy.arena.repository.TalentItemRepository;
 import org.springframework.http.HttpStatus;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -81,6 +82,13 @@ public class OriginalHeroLoadoutService {
         this.relicRepo = relicRepo;
     }
 
+    private OriginalMissionService missionService;
+
+    @Autowired(required = false)
+    public void setMissionService(OriginalMissionService missionService) {
+        this.missionService = missionService;
+    }
+
     // ------------------------------------------------------------------ Kho trang bị canonical (TAB_Item)
 
     @Transactional
@@ -108,6 +116,9 @@ public class OriginalHeroLoadoutService {
         inst.setConfigId(configId);
         inst.setEnhanceLevel(0);
         inst = equipRepo.save(inst);
+        if (missionService != null) {
+            missionService.recordProgress(p.getId(), OriginalMissionService.TYPE_CRAFT_EQUIP, 1);
+        }
         return toEquipDto(inst);
     }
 

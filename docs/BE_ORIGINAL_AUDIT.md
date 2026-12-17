@@ -19,7 +19,7 @@
 |---|---|---|---:|
 | **Nền tảng vật phẩm** | `item` (USE/SELL/COMPOSE), `box`, `TAB_Item`/`TAB_Drop` | ✅ Có catalog `TAB_Item` 2.102 dòng, bộ tung `TAB_Drop`, trao quà theo ID gốc, túi đồ gốc, EXP/cấp nhân vật theo `TAB_RoleExp`. Còn thiếu: dùng/bán/ghép trên túi gốc | 60% |
 | **Chinh chiến** | `chapter`, `TAB_Level`/`TAB_Chapter`/`TAB_StageClear`/`TAB_LevelPrice` | ✅ 600 ải + quái `TAB_Monster`, khiêu chiến, treo máy, Tốc chiến, quà vượt ải, thưởng chương, chọn chương treo; client `UIHook`/`UIMap` đã nối | 90% |
-| **Nhiệm vụ** | `mission` (`TAB_DailyMission`/`DailyActive`/`Achievement`/`MainTask`/`MainQuest`) | 🟡 Đã trích bảng (`original-missions.json`). `QuestService` vẫn là prototype | 10% |
+| **Nhiệm vụ** | `mission` (`TAB_DailyMission`/`DailyActive`/`Achievement`/`MainTask`/`MainQuest`) | ✅ `OriginalMissionService` + `/api/original/missions/**` đã gắn sự kiện tiến độ (daily + lifetime) trên 14 service; đã nối FE `UIDaily` (`misc.js`). Còn thiếu: `MainQuest` (C13) và các `Type` thuộc chế độ G1/G4 chưa mở | 85% |
 | **Tháp / Phó bản / Boss** | `tower` (`TAB_ClimbTower` 6.500, `TAB_PurgatoryTower`), `instance` (`TAB_Instance`), `boss` (`TAB_BossLevel`) | ✅ Tháp Vô Tận (Type 1) + Phó bản ngày theo bảng gốc. Cung Hades xong (đợt 3). Còn thiếu: tháp hệ (Type 2–6 / `racetower`), Boss thế giới | 50% |
 | **Đấu trường** | `arena` (`TAB_ArenaMonster`/`ArenaRankAward`/`ArenaAwardEveryday`) | 🟡 `ArenaService` prototype | 0% |
 | **Cửa hàng / Thư / Bạn / Guild** | `shop` (`TAB_Shop`/`TAB_Goods` 2.157), `mail`, `nfriend`, `faction` | 🟡 Có BE prototype | 0% |
@@ -33,7 +33,7 @@
 | `chapter` | 10 | CHAPTER_CHALLENGE, FAST, SET_HANGGUP, HANGUP_AWARD, EXTRAWARD | Level, Chapter, StageClear, LevelPrice, Monster, Vip(30000/10011/10012), PurchaseTimes | `/api/original/chapter/**` (mới) | ✅ |
 | `box` | 1 | BOX_AWARD (rương treo máy) | Level.HangUpReward/2 | `/api/original/chapter/hangup/claim` | ✅ |
 | `item` | 50 | ITEM_USE, SELL, COMPOSE, LEVEL/STAR, RUNE… | Item, Drop, ItemCompose | `InventoryService` prototype + túi gốc mới `/api/original/chapter/bag` | 🟡 |
-| `mission` | 9 | GET_LIST, GET_REWARD, DAY_ENLIVEN, GET_MAINQUEST_REWARD | DailyMission, DailyActive, Achievement, MainTask, MainQuest | `QuestService` prototype | 🟡 (đã có data) |
+| `mission` | 9 | GET_LIST, GET_REWARD, DAY_ENLIVEN, GET_MAINQUEST_REWARD | DailyMission, DailyActive, Achievement, MainTask, MainQuest | `/api/original/missions/**` (`OriginalMissionService`: đã gắn sự kiện daily + lifetime trên 14 service; các Type chế độ chưa mở `8, 28, 29, 40, 60, 62, 65, 66, 72, 96–99` giữ chờ G1/G4) | ✅ |
 | `player` | 84 | ENTER, BUY_GOLD, SIGNIN, ONLINE_AWARD, GETREWARD(planlist), OPEN_FUN… | RoleExp, Gold, SigninReward, Vip | `PlayerExtrasService`/`WelfareService` prototype; cấp/EXP theo RoleExp (mới) | 🟡 |
 | `hero` | 102 | UP_LV, BREAK, UP_STAR, RUNE, EQUIPMENT, AWAKEN… | Hero, HeroExp, BreakThrough, ElevateStar, StarModel | `/api/original-hero-progression/**`, `/api/original-heroes/loadout/**` | ✅ |
 | `lineup` | 7 | LINEUP_SAVE / GET_BY_TYPE | Arrangment, ArrangmentAtt | `/api/original-heroes/formation` | ✅ |

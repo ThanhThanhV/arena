@@ -1,3 +1,16 @@
+## 2026-12-17 — B3 Nhiệm vụ gốc: gắn sự kiện tiến độ trên toàn bộ service BE · Agent: Gemini
+
+- **Rà soát & khắc phục nền tảng `OriginalMissionState` / `OriginalMissionService`:**
+  - Trước đây chưa có service nào gọi `OriginalMissionService.recordDailyProgress(...)`; Thành tựu/Chính tuyến dùng chung counter ngày nên bị mất khi qua ngày mới, và `towerFloor` đọc nhầm bảng prototype `PveProgress` thay vì `OriginalPveState`.
+  - Thêm cột `lifetime_counters_json` (`ddl-auto=update` an toàn) cho `OriginalMissionState`; chuẩn hóa reset theo `GameTime.today()`; `recordProgress(playerId, type, delta)` ghi đồng thời cả daily và lifetime.
+  - Bổ sung đọc live `OriginalPveState.towerFloor` (type 46), `CombatTeamBuilderService.totalPower` qua `ObjectProvider` tránh vòng phụ thuộc (type 27), `WelfareState.loginDaysClaimed` (type 81), số trang bị đang mặc (type 83), số tướng ra trận (type 89), số bạn bè (type 80), số Thần Khí đã mở (type 76), sửa điều kiện sao MainTask type 18, tự ghi type 78 khi nhận thưởng Thành tựu.
+- **Gắn hook sự kiện (setter `@Autowired(required = false)`, không phá constructor unit test cũ):**
+  - `OriginalCampaignService` (4: Tốc chiến), `OriginalPveService` (5: Tháp, 10: PB Ngày, 82: PB Vàng), `OriginalHeroSummonService` (2: Triệu hồi, 67: Triệu hồi cao cấp), `OriginalHeroFactionSummonService` (23: Triệu hồi hệ), `OriginalHeroInstanceProgressionService` (75: Tiến bậc), `OriginalHeroAwakeningService` (25: Điều trả đơn & hàng loạt), `OriginalHeroLoadoutService` (21: Ghép trang bị), `OriginalShopExtrasService` (58: Làm mới Tiệm), `ArenaService` (3: Đấu Trường), `GuildService` (7: Điểm danh/Cống hiến, 6/26: Boss Bang), `BountyService` (9/24: Lịch Luyện), `TreasureHuntService` (79: Tầm Bảo), `SocialService` (12: Tặng quà bạn bè), `SigilService` (22: Hợp thành/Đúc Ấn Ký), `ArtifactService` (76/77: Mở/Trang bị Thần Khí).
+  - Các Type thuộc chế độ G1/G4 chưa xây (`8, 28, 29, 40, 60, 62, 65, 66, 72, 96–99`) đã ghi rõ trong `docs/BE_ORIGINAL_AUDIT.md`.
+- **Sửa test flaky phát hiện cùng lượt:** `OriginalBagServiceTest:66` (rương 3024 ngẫu nhiên đôi khi rơi thêm 50 mảnh 1611512) → so theo `shardsBeforeCompose - 50`.
+- **Kiểm tra:** bổ sung `OriginalMissionServiceTest.gameplayActionsAdvanceOriginalMissionsAndLifetimeSurvivesDailyReset()` (kiểm chứng đánh ải 1 → nhận thưởng đúng `Dropid`, tốc chiến, chế tạo trang bị, làm mới tiệm, triệu hồi cao cấp, càn quét tháp, reset ngày giữ lifetime). Chạy trọn bộ `mvn -B test`: **223/223 xanh (0 fail, 0 error, 0 skip)**.
+- **Lưu ý:** Chưa commit phần B3; nếu đang chạy server local thì cần restart Spring Boot để nạp class Java mới (và Hibernate `ddl-auto=update` tự thêm cột `lifetime_counters_json`).
+
 ## 2026-12-17 — Kiểm thử trình duyệt live & sửa dứt điểm A1, A5 (UI-1..UI-6), UI-7, UI-8 + B1 · Agent: Gemini
 
 - **Kiểm thử trình duyệt live đợt 1 (`http://localhost:8080/`):**

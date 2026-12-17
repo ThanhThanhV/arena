@@ -24,6 +24,7 @@ import com.academy.arena.repository.SigilRepository;
 import com.academy.arena.repository.TalentItemRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -48,6 +49,12 @@ public class OriginalHeroInstanceProgressionService {
     private final TalentItemRepository talentRepository;
     private final RelicRepository relicRepository;
     private final GuildTechRepository guildTechRepository;
+    private OriginalMissionService missionService;
+
+    @Autowired(required = false)
+    public void setMissionService(OriginalMissionService missionService) {
+        this.missionService = missionService;
+    }
 
     public OriginalHeroInstanceProgressionService(
             PlayerBootstrapService bootstrapService,
@@ -133,6 +140,9 @@ public class OriginalHeroInstanceProgressionService {
         }
         playerRepository.save(player);
         heroRepository.save(instance);
+        if (missionService != null) {
+            missionService.recordProgress(player.getId(), OriginalMissionService.TYPE_BREAKTHROUGH, 1);
+        }
         return getProgression(heroInstanceId);
     }
 
@@ -203,6 +213,9 @@ public class OriginalHeroInstanceProgressionService {
         instance.setBreakthrough(currentBreakthroughLevel + 1);
         playerRepository.save(player);
         heroRepository.save(instance);
+        if (missionService != null) {
+            missionService.recordProgress(player.getId(), OriginalMissionService.TYPE_BREAKTHROUGH, 1);
+        }
         return getProgression(heroInstanceId);
     }
 

@@ -19,6 +19,7 @@ import com.academy.arena.repository.FormationSlotRepository;
 import com.academy.arena.repository.OriginalHeroInstanceRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
 import com.fasterxml.jackson.databind.JsonNode;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -53,6 +54,12 @@ public class OriginalHeroFactionSummonService {
     private final OriginalHeroCatalog heroCatalog;
     private final OriginalFactionSummonCatalog factionCatalog;
     private final QuestService questService;
+    private OriginalMissionService missionService;
+
+    @Autowired(required = false)
+    public void setMissionService(OriginalMissionService missionService) {
+        this.missionService = missionService;
+    }
 
     public OriginalHeroFactionSummonService(
             PlayerBootstrapService bootstrapService,
@@ -119,6 +126,9 @@ public class OriginalHeroFactionSummonService {
 
         playerRepo.save(p);
         questService.recordSummon(p.getId(), count);
+        if (missionService != null) {
+            missionService.recordProgress(p.getId(), OriginalMissionService.TYPE_FACTION_SUMMON, count);
+        }
 
         String title = crystal.id() >= 1 && crystal.id() < CRYSTAL_NAMES.length
                 ? CRYSTAL_NAMES[crystal.id()]

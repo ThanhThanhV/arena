@@ -7,6 +7,7 @@ import com.academy.arena.dto.Epic13Dtos.TreasureSpinResultDto;
 import com.academy.arena.dto.Epic13Dtos.TreasureStateDto;
 import com.academy.arena.dto.Epic13Dtos.WheelSlotDto;
 import com.academy.arena.repository.PlayerProfileRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -164,7 +165,17 @@ public class TreasureHuntService {
         }
         p.setTreasureLuck(Math.min(LUCK_MAX, p.getTreasureLuck() + count * (premium ? LUCK_PREMIUM : LUCK_NORMAL)));
         p = playerRepo.save(p);
+        if (missionService != null) {
+            missionService.recordProgress(p.getId(), OriginalMissionService.TYPE_TREASURE_SPIN, count);
+        }
         return new TreasureSpinResultDto(hits, labels, toDto(p));
+    }
+
+    private OriginalMissionService missionService;
+
+    @Autowired(required = false)
+    public void setMissionService(OriginalMissionService missionService) {
+        this.missionService = missionService;
     }
 
     @Transactional

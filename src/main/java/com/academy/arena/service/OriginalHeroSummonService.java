@@ -12,6 +12,7 @@ import com.academy.arena.repository.OriginalHeroInstanceRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
 import com.academy.arena.util.GameTime;
 import com.fasterxml.jackson.databind.JsonNode;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -56,6 +57,12 @@ public class OriginalHeroSummonService {
     private final OriginalHeroSummonCatalog summonCatalog;
     private final OriginalHeroCatalog heroCatalog;
     private final QuestService questService;
+    private OriginalMissionService missionService;
+
+    @Autowired(required = false)
+    public void setMissionService(OriginalMissionService missionService) {
+        this.missionService = missionService;
+    }
     private final Set<Long> rareFiveStarHeroIds;
     private final int luckyGoal;
     private final long luckyDropId;
@@ -184,6 +191,12 @@ public class OriginalHeroSummonService {
         }
         playerRepo.save(profile);
         questService.recordSummon(profile.getId(), count);
+        if (missionService != null) {
+            missionService.recordProgress(profile.getId(), OriginalMissionService.TYPE_SUMMON, count);
+            if (targetBanner == SummonBanner.PREMIUM) {
+                missionService.recordProgress(profile.getId(), OriginalMissionService.TYPE_PREMIUM_SUMMON, count);
+            }
+        }
 
         return new OriginalSummonResultDto(
                 targetBanner.name(),

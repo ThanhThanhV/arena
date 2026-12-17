@@ -14,6 +14,7 @@ import com.academy.arena.dto.SigilDto;
 import com.academy.arena.repository.HeroInstanceRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
 import com.academy.arena.repository.SigilRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,6 +40,13 @@ public class SigilService {
     private final SigilRepository sigilRepo;
     private final HeroService heroService;
     private final QuestService questService;
+
+    private OriginalMissionService missionService;
+
+    @Autowired(required = false)
+    public void setMissionService(OriginalMissionService missionService) {
+        this.missionService = missionService;
+    }
 
     public SigilService(PlayerBootstrapService bootstrapService,
                         PlayerProfileRepository playerRepo,
@@ -523,6 +531,9 @@ public class SigilService {
         playerRepo.save(profile);
         target = sigilRepo.save(target);
         questService.recordHeroUpgrade(profile.getId());
+        if (missionService != null) {
+            missionService.recordProgress(profile.getId(), OriginalMissionService.TYPE_CRAFT_SIGIL, 1);
+        }
 
         List<SigilInstance> all = sigilRepo.findByPlayerIdOrderByIdAsc(profile.getId());
         SigilDto dto = toDto(target, profile.getGold(), countUnequippedByTypeAndGrade(all));
@@ -589,6 +600,9 @@ public class SigilService {
         s.setGrade(safeGrade);
         rollSkillsForGrade(s, safeGrade);
         s = sigilRepo.save(s);
+        if (missionService != null) {
+            missionService.recordProgress(profile.getId(), OriginalMissionService.TYPE_CRAFT_SIGIL, 1);
+        }
 
         List<SigilInstance> all = sigilRepo.findByPlayerIdOrderByIdAsc(profile.getId());
         SigilDto dto = toDto(s, profile.getGold(), countUnequippedByTypeAndGrade(all));

@@ -10,6 +10,7 @@ import com.academy.arena.dto.Epic13Dtos.BountyBoardDto;
 import com.academy.arena.dto.Epic13Dtos.BountyQuestDto;
 import com.academy.arena.repository.HeroInstanceRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -104,6 +105,13 @@ public class BountyService {
         return toDto(out);
     }
 
+    private OriginalMissionService missionService;
+
+    @Autowired(required = false)
+    public void setMissionService(OriginalMissionService missionService) {
+        this.missionService = missionService;
+    }
+
     @Transactional
     public BountyBoardDto dispatch(int questId, List<Long> heroIds, boolean quick) {
         PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
@@ -122,6 +130,12 @@ public class BountyService {
         q.heroIds = new ArrayList<>(chosen);
         q.startEpoch = Instant.now().getEpochSecond();
         save(p, qs);
+        if (missionService != null) {
+            missionService.recordProgress(p.getId(), OriginalMissionService.TYPE_RISKS, 1);
+            if (q.stars >= 5) {
+                missionService.recordProgress(p.getId(), OriginalMissionService.TYPE_RISKS_ORANGE, 1);
+            }
+        }
         return toDto(qs);
     }
 
