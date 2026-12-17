@@ -365,3 +365,11 @@ Branch: `v2-classic`
 - Added `OriginalHeroCombatTeamBuilderTest`: canonical formation slot → owned original instance → source-backed combat profile → combat unit. The test asserts source identity/name/Spine key and initial APK attributes, verifies the prototype `GameCatalog` is not queried, and runs the unit through `CombatEngineService` to assert a real `BASIC_ATTACK` event.
 - CI passed for the smoke-test commit `411723b` (run `49763356708`).
 - The formation screen, tutorial first-summon, idle preview and battle replay frontend wiring also passed CI individually. The docs/migration update passed CI on commit `aa5ad32` (run `49763526007`).
+
+## 2026-12-17 — A1 Phó bản ngày: sửa khóa luồng đánh lại (đang thực hiện)
+
+- Đối chiếu `POST /api/original/instances/{type}/challenge/{difficulty}`: backend trả `BattleResultDto` gồm `battle`, `victory`, `award`, `floor`; test tích hợp hiện xác nhận `battle.events` có dữ liệu. Chưa có căn cứ để đổi contract API.
+- Trong `adventure.js`, xác thực cấu trúc battle report trước khi mở màn để tránh lỗi sâu trong `playBattle` khi response thiếu `initialUnits` hoặc `events`.
+- Phát hiện callback `onReplay` gọi `fightDungeon` trong khi biến `busy` của trận cũ vẫn bật, khiến trận đánh lại bị chặn. Thêm mã phiên `dungeonRun` để mở khóa đúng thời điểm và tránh `finally` của trận cũ ghi đè trạng thái trận mới.
+- A1 vẫn **chưa hoàn thành**: cần kiểm tra luồng mở trận trên trình duyệt và xác nhận nút khiêu chiến được mở lại sau khi đóng trận / sau lỗi. Chưa đánh dấu [x] trong kế hoạch.
+- Kiểm tra runtime/Maven chưa thực hiện được qua kết nối GitHub; không tuyên bố đã chạy.

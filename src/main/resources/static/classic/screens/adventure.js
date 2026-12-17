@@ -13,6 +13,7 @@ const ITEM_ICON = '/classic-game/res/icon/Item/item_';
 const INSTANCE_ICON = { 1: '🪙', 2: '📘', 3: '🦸', 4: '🔮', 5: '💠', 6: '🎁' };
 const awardText = (award) => (award || []).slice(0, 6).map(a => `${a.name} ×${fmt(a.count)}`).join(' • ') || 'không có vật phẩm';
 let busy = false;
+let dungeonRun = 0;
 
 const fmt = (v) => Number(v || 0).toLocaleString('vi-VN');
 
@@ -264,10 +265,15 @@ async function loadOverview() {
 async function fightDungeon(type, tier) {
     if (busy) return;
     busy = true;
+    const runId = ++dungeonRun;
     renderAdventure();
     try {
         const res = await GameApi.challengeOriginalInstance(type, tier);
-        const report = { ...res.battle, originalAward: res.award };
+        const battle = res?.battle;
+        if (!battle || !Array.isArray(battle.initialUnits) || !Array.isArray(battle.events)) {
+            throw new Error('Dữ liệu trận Phó bản không hợp lệ, không thể mở màn chiến đấu.');
+        }
+        const report = { ...battle, originalAward: res.award };
         await playBattle(report, {
             host: document.getElementById('classicRoot'),
             title: report.stageTitle || 'Phó Bản Ngày',
@@ -279,14 +285,21 @@ async function fightDungeon(type, tier) {
             },
             onReplay: async () => {
                 await refreshState();
+                // playBattle gọi callback trước khi promise của trận cũ kết thúc.
+                // Mở khóa trước khi khởi chạy trận mới; runId ngăn finally của trận cũ
+                // ghi đè trạng thái busy của trận vừa được mở.
+                if (runId !== dungeonRun) return;
+                busy = false;
                 await fightDungeon(type, tier);
             },
         });
     } catch (e) {
         showToast(e.message || 'Không thể vào phó bản', true);
     } finally {
-        busy = false;
-        renderAdventure();
+        if (runId === dungeonRun) {
+            busy = false;
+            renderAdventure();
+        }
     }
 }
 
