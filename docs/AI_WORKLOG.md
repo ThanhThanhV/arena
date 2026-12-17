@@ -1,3 +1,86 @@
+## 2026-12-17 — Đồng bộ nhánh làm việc và tích hợp PR A13 · Agent: ChatGPT
+
+- Theo chỉ đạo của chủ dự án, v2-classic là nhánh làm việc/đích duy nhất từ nay; không tạo thêm nhánh task hoặc PR riêng, không force-push và không sửa master.
+- PR #5 (gpt/A13-lock-guard-regression) đã squash-merge thành công vào v2-classic; merge commit a05b03c8925eefd8905db3658800ad5c0c5e7338. CI trước merge: run 750 PASS. CI sau merge: run 751 đang chạy tại thời điểm ghi nhận.
+- PR #4 (gpt/A12-awakening-locks) chưa merge được: GitHub API trả 405 do merge conflicts sau khi A13 được đưa vào nhánh đích. Không force merge/ghi đè; A12 cần tích hợp chọn lọc, sau đó chạy lại CI.
+- Rà soát nhánh khác: A7-A8 có khác biệt tài liệu; A8-optional có thay đổi test; A11 có thay đổi code ở CSB UI/triệu hồi/bày trận/cộng hưởng; các phần này chưa được nhập và cần kiểm tra patch + xung đột trước khi tích hợp. master lệch rất lớn (90 commit ahead, 649 behind) và không thuộc phạm vi merge tự động.
+- Trạng thái nghiệm thu: A13 vẫn 🟡, vì merge mới chỉ đưa guard/DTO/regression vào nhánh đích; Phụ Linh (persistence/API/combat/FE popup/layout) chưa làm. A12 bị chặn ở bước merge do conflict và còn thiếu tuyến source 165/UIExpedList.
+- Không tuyên bố toàn bộ nhánh riêng đã được hợp nhất; chỉ PR #5 đã merge. Các nhánh cũ sẽ được xử lý theo từng diff sau khi xác minh không làm mất thay đổi trên v2-classic.
+
+## 2026-12-17 — A13 · cập nhật trạng thái task sau lượt rà soát
+
+- **Bảng Phần 1:** A13 vẫn 🟡 ĐANG LÀM; ghi rõ source audit UIEquipSoul đã xong nhưng BE persistence/API/combat và FE popup chưa triển khai. Không đánh dấu hoàn thành.
+- **Chi tiết Phần 2:** cập nhật heading cùng trạng thái để hai vị trí trong kế hoạch nhất quán.
+- **Đã có:** PR #5 chứa guard tướng khóa, DTO `locked`, contract `heroes[].instances[]`, regression tests. CI run 748 PASS (Maven + JS syntax). CI run 749 (commit `5e6f2fcc8e73cb0b24dae3724bdd5e5453387a1b`) đang chạy tại thời điểm ghi nhận.
+- **Source audit:** `UIEquipSoul.lua` + `UIEquipSoul.csb` gốc có trong repo; CSB 107 node, 720×1280. Đã xác định các message và bảng `TAB_ForgeOpen`/`TAB_ForgeLevel`/luồng tái đúc.
+- **Chưa làm/chưa test:** chưa thêm persistence `soul_hole/fixed_skill`, API mở ô/tăng cấp/tái đúc, combat skill-level integration, layout JSON/texture export, FE popup hoặc browser runtime test.
+- **Quyết định:** giữ A13 mở; không bật nút Đúc Hồn và không merge PR cho tới khi luồng hoàn chỉnh, có regression test và kiểm tra runtime phù hợp.
+- **Quy trình từ lượt sau:** mọi lần bắt đầu/tiếp tục/chuyển trạng thái task đều cập nhật bảng Phần 1, heading Phần 2 và AI_WORKLOG trong cùng lượt.
+
+## 2026-12-17 — A13: audit sâu UIEquipSoul và xác nhận CI · Agent: ChatGPT
+
+- CI PR #5 PASS: workflow run `50059581256`; job `test` gồm `Run Maven tests` và `Check Classic JavaScript syntax`, cả hai đều success.
+- Xác minh trực tiếp source: `UIEquipSoul.lua` + binary `UIEquipSoul.csb` tồn tại trên `v2-classic`. CSB SHA `9cd542ef21a7a11282bed0da1edde153cbd56b0d`, 41,724 bytes; parse được 107 node, design 720×1280. Trước đó báo "thiếu CSB" là không chính xác; phần thiếu là layout JSON/texture pack local runtime bị gitignore.
+- `csb-ui.js` hỗ trợ `openHvbvScreen('UIEquipSoul')` qua `loadLayout`, nhưng chưa có layout export trong `/assets/hvbv-pack/ui/layouts/` và chưa có binding Classic cho nút Đúc Hồn.
+- Đối chiếu Lua:
+  - Nút chỉ hiện trong tab Trang Bị, khi ≥10★ và đủ 4 fixed skills; tab thông tin cơ bản ẩn nút.
+  - Mở ô dùng `TAB_ForgeOpen`, phôi cùng hệ 5★ hoặc Búp Bê ItemType 1023.
+  - Tăng cấp dùng `TAB_ForgeLevel` Level 0..5; chi phí theo level hiện tại, yêu cầu phẩm chất/sao theo level kế tiếp.
+  - Tái đúc dùng `u_Recast` theo level hiện tại.
+  - Các request gốc: `MSG_HERO_OPEN_SOUL_REQ`, `MSG_HERO_UPLEVEL_SOUL_REQ`, `MSG_HERO_RESET_SOUL_REQ`; thành công refresh HeroCache và skill.
+- Khoảng trống BE: `OriginalHeroInstance` chưa có dữ liệu soul slot/fixed skill; `OriginalHeroLoadoutService` không có API Phụ Linh; `OriginalHeroCombatProfileService` chưa cộng skill level từ soul. Cần thiết kế persistence/service/API và test trước khi bật UI.
+- **Trạng thái:** A13 vẫn mở. PR #5 CI pass nhưng chưa merge; phần Đúc Hồn chưa triển khai end-to-end, chưa runtime-test.
+
+## 2026-12-17 — A13: khôi phục đúng contract CollectionDto cho Nghiên Cứu · Agent: ChatGPT
+
+- Phát hiện commit A13 cũng làm lệch mapping FE: `research.js` đọc `col.ownedInstances` và `heroes[].id`, trong khi `OriginalHeroCollectionService.CollectionDto` trả `heroes[] { originalHeroId, source, owned, instances[] }`.
+- Đã khôi phục flatten từ `heroes[].instances[]`, lấy metadata qua `entry.source`, giữ `locked` từ `OwnedInstanceDto` và giữ bộ lọc khóa ở cả ba thao tác Điều Trả.
+- Không thay đổi contract BE hiện hữu; mapping FE bám đúng DTO thực tế.
+
+## 2026-12-17 — A13 regression fix: giữ bảo vệ tướng khóa khi Điều Trả · Agent: ChatGPT
+
+- Rà commit `85e7d88` phát hiện A13 đã vô tình bỏ guard `locked` ở Điều Trả đơn, preview batch và batch; FE Nghiên Cứu cũng cho phép chọn tướng khóa. Điều này trái với `UIResearch.lua` gốc: `fastput` chỉ chọn `lock == 0`, `addBackID` từ chối `lock == 1`.
+- Khôi phục kiểm tra khóa ở cả ba nhánh BE; trả lại trường `locked` trong `OwnedInstanceDto`; FE lọc tướng khóa khỏi danh sách, Chọn nhanh và Điều Trả nhanh.
+- Bổ sung regression test xác nhận tướng khóa bị từ chối ở Điều Trả đơn, preview batch và batch, đồng thời bản thể vẫn còn trong kho.
+- Giữ nguyên phần sửa chính A13: `Button_soul` không còn gọi API phá hủy; Điều Trả đi qua `UIResearch`; nút Đúc Hồn vẫn ẩn cho tới khi tích hợp được `UIEquipSoul` gốc.
+- **Trạng thái:** patch chờ CI; UIEquipSoul chưa export/kiểm thử runtime nên A13 vẫn mở.
+
+## 2026-12-17 — A13: tách Đúc Hồn khỏi Điều Trả · Agent: ChatGPT
+
+- Đối chiếu `UIMyHero.lua`: `Button_soul` gọi `openSoul()` → `UIEquipSoul`; chỉ hiện khi `heroData.star >= 10` và có đủ 4 `fixed_skill`. Text gốc trên layout là `铸魂` (Đúc Hồn), icon `common_339.png`.
+- FE `heroes.js` trước đó gán `Button_soul` thành "Giải tán" và gọi `dismantleOriginalHero`, sai chức năng và có thể xóa tướng từ nút Đúc Hồn.
+- Đã gỡ callback phá hủy; đổi nhãn về "Đúc Hồn" và ẩn nút vì `UIEquipSoul` chưa có layout JSON/FE tương ứng. `Button_rebirth` vẫn giữ luồng Tái Sinh.
+- Điều Trả đã có đúng màn `UIResearchChoice` → `UIResearch` tab Điều Trả; chọn 1 tướng vẫn có thể gửi batch với một ID.
+- **A13 còn mở:** export/khôi phục UIEquipSoul gốc, xác định API/logic Đúc Hồn, rồi bật nút đúng điều kiện 10★ + 4 kỹ năng cố định. Không tự thay bằng UI giả.
+## 2026-12-17 — A12 CI và dữ liệu nguồn UIGetAway · Agent: ChatGPT
+
+- CI run `50055308215` trên commit `0a5509f04795955e4e11f9d9ad70f16d11f2fc0e`: **PASS**. Maven: 220 tests, 0 failures, 0 errors, 2 skipped; bước kiểm tra cú pháp Classic JavaScript: PASS.
+- CI run A11 `50055193900`: PASS.
+- Phần contract Nghiên Cứu + khóa Điều Trả đã merge vào `v2-classic`; test mới bảo vệ Điều Trả đơn, preview batch và batch action.
+- Đã đọc `TAB_Item_1.lua` / `TAB_Source_1.lua`: 96/97 ID trong `hero-catalog.json` có item hero và source mapping. Source ID thực tế cho roster: 6, 7, 148, 165; source 19 được thêm theo điều kiện star trong `UIGetAway.lua`. ID 52512 không có item row.
+- `UIGetAway.csb` có trong APK source nhưng `hvbv-pack/ui/layouts/UIGetAway.json` chưa tồn tại; `openHvbvScreen` chỉ dựng từ layout JSON nên chưa thể mở đúng màn gốc. Không dùng HTML tự dựng để giả giao diện gốc.
+- **A12 còn mở:** export layout UIGetAway từ CSB, sau đó nối nút `+` trong luồng chọn phôi và kiểm tra route 6/7/148/165/19 theo chức năng Classic tương ứng.
+## 2026-12-17 — A12 Thức Tỉnh còn sót: contract Nghiên Cứu + bảo vệ tướng khóa · Agent: ChatGPT
+
+- Phát hiện contract lệch tại `research.js`: FE đọc `col.ownedInstances` và `heroes[].id`, trong khi `OriginalHeroCollectionService.CollectionDto` trả `heroes[] { originalHeroId, source, instances[] }`. Đã sửa FE flatten đúng `heroes[].instances`, lấy metadata từ `source`.
+- Bổ sung `locked` vào `OwnedInstanceDto` để FE nhận trạng thái khóa từ bản thể sở hữu.
+- Đối chiếu APK `UIResearch.lua`: `fastput` chỉ thêm tướng `lock == 0`; `addBackID` từ chối `lock == 1` và hiện tip 1724. FE Nghiên Cứu đã lọc tướng khóa khỏi Điều Trả thủ công, Chọn nhanh và Điều Trả nhanh.
+- BE `OriginalHeroAwakeningService`: thêm kiểm tra khóa cho Điều Trả đơn, preview Điều Trả hàng loạt và Điều Trả hàng loạt; thêm test hồi quy cho cả ba luồng.
+- **Chưa làm ô nguồn nhận `UIGetAway`:** client gốc dùng `TAB_Item.u_SourceID` + `TAB_Source`; repo có Lua gốc nhưng FE catalog `original-items.json` hiện chưa xuất `u_SourceID`, chưa có JSON `TAB_Source`. Không dựng danh sách nguồn giả.
+- **Chưa chạy Maven/JS locally** theo giới hạn môi trường; chờ CI sau commit để xác minh.
+- **Cộng Hưởng:** client `UIResonance.lua` không kiểm tra cờ `hero.lock` ở luồng gán ô; không thêm chặn trái luật gốc.
+
+## 2026-12-17 — A11 Hiển thị sao/ô tướng theo gốc · Agent: ChatGPT
+
+- Đối chiếu helper `setOriginalStars` / `originalStarBadge` trong `engine/csb-ui.js` với quy tắc `g_setStar` ghi trong skill và client APK.
+- FE hiện tại:
+  - `line.js`, `resonance.js`, `hero-upload.js`, `faction-summon.js`: dùng `originalStarBadge`, lấy sao từ dữ liệu instance/DTO tương ứng.
+  - `summon.js` (`UIObtain`): giữ panel sao gốc `Panel_star_1..5`, bật đúng panel theo `pull.stars`; xác nhận `UIObtain.lua` gốc cũng chọn `Panel_star_<star>`.
+  - `arena.js`: dữ liệu đối thủ chỉ có `heroAssetKeys` / `heroNames`, không có sao; `tower.js` hiển thị quái từ `TAB_Monster`, không phải thẻ tướng. Không tự thêm sao giả.
+- **Kết luận:** A11 hoàn thành theo tiêu chí đối chiếu logic/source FE–APK; không cần sửa code thêm ở các màn này.
+- **CI:** run `50017248794` đỏ do `OriginalBagServiceTest.opensDropChestOpensSelectorBoxComposesHeroShardsAndSells` fail tại assertion tồn kho mảnh sau ghép (line 66). Diff A11 chỉ gồm tài liệu + `csb-ui.js` + các màn FE; không chạm BE/túi đồ. Không tuyên bố CI pass; lỗi này được tách riêng để điều tra, không dùng làm lý do sửa sai A11.
+- **Không chạy browser visual/runtime** trong lượt source review này.
+
 ## 2026-12-17 — A9 Quét sót chữ Trung trong Classic FE · Agent: ChatGPT
 
 - Quét toàn bộ 39 file JavaScript/HTML trong `src/main/resources/static/classic/` và `src/main/resources/templates/index.html`.
@@ -583,30 +666,19 @@ Branch: `v2-classic`
 - Thay badge chữ ở bốn màn trên bằng sprite sao gốc; chưa tuyên bố hoàn tất trước khi kiểm tra JS syntax/CI và đối chiếu runtime.
 
 
-## 2026-12-17 — A12 Thức Tỉnh phần còn sót · Agent: ChatGPT
+## 2026-12-17 — A12 selective integration into v2-classic · Agent: ChatGPT
 
-- Đối chiếu Lua gốc:
-  - `UIMyHeroUp.initDatas` thêm ô `_type=2`; `showItemSourceFrom` gọi `UIGetAway` với `addData.configid`. Popup gốc lại đọc `TAB_Item.u_SourceID`, vì vậy cần xác minh ánh xạ hero/item và bảng nguồn trước khi port; chưa được dùng thẳng ID bản thể nếu không có bằng chứng.
-  - `UIResearch.addBackID` từ chối `lock == 1` bằng thông báo gốc 1724; `fastput` cũng chỉ tự chọn `lock == 0`.
-  - `UIHeroUploadSelect` không kiểm tra `lock`; `UIResonanceSelect` chỉ khóa tướng đã nằm trong ô Cộng Hưởng. Không thêm chặn trái với Lua.
-- Sửa BE `dismantleHero`, `previewBatchDismantle`, `batchDismantle` để từ chối hero locked; thêm test bao phủ cả ba đường.
-- Thêm `locked` vào `OwnedInstanceDto`; FE Nghiên Cứu hiển thị nhãn Đã khóa, không cho chọn và loại khỏi Chọn nhanh.
-- PR #4: https://github.com/ThanhThanhV/arena/pull/4. CI workflow run 50022439557 đang chạy tại thời điểm cập nhật; chưa merge, chưa đánh dấu A12 hoàn thành.
-
-
-- Phát hiện thêm mismatch contract trong FE `research.js`: BE `CollectionDto` trả bản thể trong `heroes[].instances[]` và metadata trong `EntryDto.source`, trong khi FE cũ đọc `ownedInstances` top-level / `hero.id`. Đã sửa flatten đúng cấu trúc để danh sách Điều Trả thực sự nhận được cờ `locked` và metadata gốc.
-- Tinh chỉnh regression test batch: tạo thêm một tướng không khóa để test vượt qua guard “phải giữ lại ít nhất 1 tướng” và xác nhận đúng guard khóa.
+- PR #4 could not be merged normally because it conflicts with changes already integrated by A13. Did not force-merge or overwrite the target branch.
+- Integrated the A12 source-backed changes directly into `v2-classic`: `original-hero-getaway.json` (97 hero entries), the `UIGetAway`-style acquisition popup, source routes 6/7/148, and the optional initial tab in faction summon.
+- Verified the target branch already contains the A13-compatible locked-hero guards, `OwnedInstanceDto.locked`, the actual `heroes[].instances[]` collection mapping, and their regression coverage; preserved those newer fixes rather than replacing files with the older PR snapshot.
+- Source 165 (Viễn Chinh Bụi Sao) remains explicitly incomplete because Classic `UIExpedList` is not integrated. The popup reports this limitation instead of navigating to a wrong screen.
+- A12 remains 🟡, not complete. PR #4's earlier CI run `50051210501` passed, but CI must be rerun on the new `v2-classic` HEAD before claiming this integration is verified.
+- No changes made to `master`.
 
 
-- **CI lần code cuối:** workflow run `50022686175` trên commit `fe1ca1e8bdd3d1598f2d6bfa6eeed067cccbd7b8` PASS toàn bộ Maven tests và Classic JavaScript syntax. Lần chạy trước đó bắt được lỗi trong chính regression test (batch guard giữ tối thiểu 1 tướng chạy trước guard lock); đã bổ sung một tướng không khóa vào fixture và run sau PASS.
-- Sau khi cập nhật docs, run `50022711913` trên HEAD mới gặp một lỗi test khác không liên quan A12: `OriginalBagServiceTest.opensDropChestOpensSelectorBoxComposesHeroShardsAndSells` kỳ vọng 0 nhưng nhận 50. Đã yêu cầu rerun failed job; không coi run này là PASS cho tới khi rerun hoàn tất.
-- **Phần ô `+` đang truy xuất tiếp:** xác minh trực tiếp `TAB_Item[12516]` có `u_SourceID={6,7,148}`; `TAB_Source[6]` = Triệu Hồi, `[7]` = Triệu Hồi Hệ, `[148]` = Triệu Hồi Hệ – Tiệm hệ. Tướng Saber còn có nguồn 165 (Viễn Chinh Bụi Sao). File `original-items.json` hiện không chứa `u_SourceID`, nên phải đưa mapping nguồn từ Lua vào data contract thay vì suy ra từ catalog hiện tại.
+## 2026-12-17 — A12 conflict resolution and branch reconciliation
 
-
-- **A12 tiếp tục:** workflow run `50022711913` attempt 2 hoàn tất `success`; xác nhận lỗi test ở attempt trước đã hết.
-- Trích xuất tự động từ `TAB_Item_1.lua`, `TAB_Item_2.lua`, `TAB_Source_1.lua`: 97 hero IDs trong catalog; 96 có item row, 1 ID (52512) không có row; source IDs duy nhất là 6, 7, 148, 165. Đã tạo `static/classic/data/original-hero-getaway.json` với SHA nguồn Lua, itemId, sourceIds và metadata nguồn.
-- Đã thêm ô `_type=2` ở cuối picker Thức Tỉnh; popup đọc mapping JSON và nối source 6 sang Triệu Hồi, 7 sang Triệu Hồi Hệ, 148 sang Tiệm hệ. Đã mở API nội bộ `openFactionSummon(initialTab)` để vào đúng tab call/exchange. Source 165 vẫn chưa có màn Classic tương ứng nên hiện thông báo rõ, không điều hướng sai.
-- Chờ CI của commit popup mới; chưa coi A12 hoàn tất và chưa merge PR #4.
-
-- **CI xác nhận phần A12 hiện tại:** run `50051210501` trên commit `3987fa50f996c243115989805c0ca1295d361bc6` hoàn tất `success`; job `test` PASS (Maven tests + Classic JavaScript syntax). Run trung gian `50051119136` lỗi `OriginalShopExtrasServiceTest` do thiếu EXP Anh Hùng trong fixture, không liên quan A12; run mới nhất đã PASS.
-- PR #4 đã cập nhật mô tả đầy đủ phạm vi khóa tướng, mapping nguồn, các route đã nối và giới hạn source 165.
+- Reconciled the A12 topic branch against the current `v2-classic` implementation after the original PR conflicted with A13 changes.
+- The current `v2-classic` versions of the awakening guard, Research collection mapping, and regression tests are authoritative; they preserve A13 fixes and include the A12 locked-hero behavior.
+- The source catalog, acquisition popup, summon routing, and collection DTO changes are already present in `v2-classic`. Source 165 / `UIExpedList` remains a tracked follow-up and is not claimed complete.
+- This reconciliation intentionally keeps the existing `v2-classic` tree; no files are reverted and `master` is untouched.
