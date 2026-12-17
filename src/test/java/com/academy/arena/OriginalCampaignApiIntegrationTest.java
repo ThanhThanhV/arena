@@ -123,6 +123,9 @@ class OriginalCampaignApiIntegrationTest {
             JsonNode r = postJson(s, "/api/original/chapter/challenge/1");
             assertNotNull(r.get("battle").get("events"));
             assertTrue(r.get("battle").get("initialUnits").findValues("assetKey").stream()
+                    .anyMatch(n -> n.asText().equals("sanim_125161")),
+                    "Tướng hướng dẫn 12516 Angewomon phải là đơn vị người chơi trong trận đầu.");
+            assertTrue(r.get("battle").get("initialUnits").findValues("assetKey").stream()
                     .anyMatch(n -> n.asText().equals("sanim_525101")), "quái Kuroki Gai dùng RoleShapesID gốc");
             won = r.get("victory").asBoolean();
             if (won) {
