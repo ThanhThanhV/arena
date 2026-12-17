@@ -33,17 +33,22 @@ async function fetchOwnedWithCatalog() {
         GameApi.getOriginalFormation().catch(() => ({ slots: [] })),
     ]);
     const deployed = new Set((form?.slots || []).map(s => s.originalHeroInstanceId).filter(Boolean));
-    const catById = new Map((col?.heroes || []).map(h => [Number(h.id), h]));
-    const owned = (col?.ownedInstances || []).map(inst => {
-        const meta = catById.get(Number(inst.originalHeroId)) || {};
-        return {
+    // OriginalHeroCollectionService.CollectionDto:
+    // heroes[] = { originalHeroId, source, owned, instances[] }.
+    const entries = col?.heroes || [];
+    const catById = new Map(entries.map(entry => [Number(entry.originalHeroId), entry.source || {}]));
+    const owned = entries.flatMap(entry => {
+        const originalHeroId = Number(entry.originalHeroId);
+        const meta = catById.get(originalHeroId) || {};
+        return (entry.instances || []).map(inst => ({
             ...inst,
+            originalHeroId,
             locked: !!inst.locked,
-            name: meta.originalName || meta.name || `Anh Hùng #${inst.originalHeroId}`,
+            name: meta.originalName || meta.name || `Anh Hùng #${originalHeroId}`,
             race: Number(meta.race || 1),
-            modelId: inst.selectedModelId || meta.modelId || String(inst.originalHeroId),
+            modelId: inst.selectedModelId || meta.modelId || String(originalHeroId),
             deployed: deployed.has(inst.instanceId),
-        };
+        }));
     });
     return { owned, deployed };
 }
