@@ -358,11 +358,11 @@ async function runAction(fn, fallbackMsg) {
     }
 }
 
-export async function openFactionSummon() {
+export async function openFactionSummon(initialTab = 'call') {
     closeFactionSummon();
     const ui = await openHvbvScreen('UIHighCall', { touchClose: false });
     activeUi = ui;
-    tab = 'call';
+    tab = ['call', 'change', 'exchange'].includes(initialTab) ? initialTab : 'call';
     lastPulls = [];
 
     ['Panel_two_btn', 'Button_gift', 'Button_gift_1', 'Button_shop', 'Button_item', 'Panel_hero_item_show', 'Panel_hero', 'Image_banner',
