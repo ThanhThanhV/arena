@@ -190,7 +190,9 @@ export async function openResearch(initialTab = 1) {
         candidates.forEach(h => {
             list.appendChild(makeHeroMiniCard(h, {
                 selected: selectedSendIds.has(h.instanceId),
+                badge: h.locked ? 'Đã khóa' : '',
                 onClick: () => {
+                    if (h.locked) { showToast('Anh Hùng này đã khóa', true); return; }
                     if (selectedSendIds.has(h.instanceId)) selectedSendIds.delete(h.instanceId);
                     else if (selectedSendIds.size < 20) selectedSendIds.add(h.instanceId);
                     else showToast('Mỗi lần chọn tối đa 20 tướng.', true);
@@ -249,7 +251,7 @@ export async function openResearch(initialTab = 1) {
 
     ui.click('Button_put', () => {
         selectedSendIds.clear();
-        const eligible = owned.filter(h => !h.deployed && h.level <= 1 && h.stars <= 5);
+        const eligible = owned.filter(h => !h.locked && !h.deployed && h.level <= 1 && h.stars <= 5);
         const limit = Math.min(20, Math.max(0, owned.length - 1), eligible.length);
         for (let i = 0; i < limit; i++) selectedSendIds.add(eligible[i].instanceId);
         if (!selectedSendIds.size) showToast('Không có tướng dự bị cấp 1 (≤5★) để chọn nhanh.');
@@ -289,7 +291,7 @@ export async function openResearch(initialTab = 1) {
 
     ui.click('Button_send', () => doBatchSend([...selectedSendIds]));
     ui.click('Button_fastput', () => {
-        const ids = owned.filter(h => !h.deployed && h.level <= 1 && h.stars <= 5)
+        const ids = owned.filter(h => !h.locked && !h.deployed && h.level <= 1 && h.stars <= 5)
             .slice(0, Math.min(20, Math.max(0, owned.length - 1)))
             .map(h => h.instanceId);
         doBatchSend(ids);
