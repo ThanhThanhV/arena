@@ -412,7 +412,7 @@ Làm xong:
 
 ## Phần 4 — Bổ sung sau rà soát 2026-12-17 (Claude)
 
-### A11 — Hiển thị sao / ô tướng theo gốc ở các màn còn lại (P2)
+### A11 — Hiển thị sao / ô tướng theo gốc ở các màn còn lại (P2) — 🟡 ĐANG LÀM
 - Gốc dùng chung `g_setStar` (utils/help.lua) và ô tướng `ItemHero`:
   - 1–5★ = sao vàng.
   - 6–9★ = sao tím (`star_2.png`).
