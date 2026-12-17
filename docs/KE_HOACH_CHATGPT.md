@@ -78,7 +78,7 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
 | A10 | Quét UI nốt các màn chưa kiểm (ghi lỗi mới vào BUG_AUDIT) | QA | P1 | M | A1–A9 | [ ] |
 | A11 | Hiển thị sao/ô tướng theo gốc ở các màn còn lại (Bày trận, Triệu hồi `UIObtain`, Cộng Hưởng, Điện Anh Linh…) — 🟢 FE SOURCE REVIEW PASS: Bày trận/Cộng Hưởng/Điện Anh Linh/Triệu hồi phe dùng `originalStarBadge`; `UIObtain` dùng đúng `Panel_star_1..5` từ CSB gốc; Đấu Trường/Tháp không có dữ liệu sao tướng để render | FE | P2 | S | — | [x] |
 | A12 | Thức Tỉnh — phần còn sót: ô "+" nguồn nhận tướng (`UIGetAway`), khóa tướng ở các luồng tiêu hao khác — 🟡 ĐANG LÀM: contract CollectionDto + khóa Điều Trả đã sửa, CI PASS; còn dựng `UIGetAway` theo CSB gốc (layout JSON chưa export) | BE+FE | P2 | S | — | [ ] |
-| A13 | `Button_soul` đang bị dùng làm "Giải tán" — gốc là **Đúc Hồn**; chuyển Giải tán/Điều trả về đúng chỗ gốc — 🟡 ĐANG LÀM: bỏ binding phá hủy sai; ẩn nút Đúc Hồn đến khi UIEquipSoul được export; Điều Trả dùng UIResearch | FE | P1 | S | — | [ ] |
+| A13 | `Button_soul` đang bị dùng làm "Giải tán" — gốc là **Đúc Hồn**; chuyển Giải tán/Điều trả về đúng chỗ gốc — 🟡 ĐANG LÀM: source audit UIEquipSoul hoàn tất; PR #5 guard/DTO/regression đã push, CI run 748 PASS, run 749 đang chạy; chưa triển khai BE persistence/API/combat và FE popup; CSB gốc 107 node, còn export JSON/texture | FE | P1 | S | — | [ ] |
 | **Đợt B — FE còn thiếu cho BE đã có / màn còn HTML tự dựng** |||||||
 | B1 | Cung Hades (Purgatory) — dựng FE từ `UITowerPurgatory` | FE | P1 | M | — | [ ] |
 | B2 | Đồ Giám (Codex) đang là HTML tự dựng → CSB gốc `UIHandbook` | FE | P2 | M | — | [ ] |
@@ -426,10 +426,18 @@ Làm xong:
 - Đã xác nhận client `UIResearch.lua`: tự chọn Điều Trả lọc `lock == 0` (fastput), chọn thủ công từ chối `lock == 1` với tip 1724. Đã enforce ở BE (preview, Điều Trả đơn, hàng loạt) và lọc FE. Cộng Hưởng không thấy client chặn `hero.lock` khi gán ô; không tự thêm luật.
 - **CI A12:** run `50055308215` PASS — Maven 220 tests, 0 failures, 0 errors, 2 skipped; Classic JavaScript syntax PASS.
 
-### A13 — `Button_soul` dùng sai chức năng (P1)
-- `heroes.js` đang gán `Button_soul` = "Giải tán" (điều trả tướng).
-- Trong gốc, `Button_soul` = **Đúc Hồn** (铸魂): hiện khi tướng ≥10★ và có đủ 4 kỹ năng cố định — xem `UIMyHero.showEquip`.
-- Điều trả/giải tán trong gốc nằm ở túi tướng (`UIMyHeroBag`, `Panel_sacristy`). Chuyển về đúng chỗ, Đúc Hồn làm ở E7.
+### A13 — `Button_soul` dùng sai chức năng (P1) — 🟡 ĐANG LÀM · source audit xong; BE/FE Phụ Linh chưa triển khai
+- Trong gốc, `UIMyHero.showEquip` chỉ hiện `Button_soul` ở tab Trang Bị khi tướng đạt ≥10★ và có đủ 4 kỹ năng cố định; `showBaseinfo` ẩn nút. Bấm nút mở `UIEquipSoul` và truyền `heroData`.
+- `UIEquipSoul.lua` và `UIEquipSoul.csb` đều có trong repo. CSB gốc 720×1280, 107 node; layout có đủ 4 ô Phụ Linh, kỹ năng hiện tại/kế tiếp, chi phí, tăng cấp, tái đúc và chọn phôi. Không cần vẽ lại layout.
+- `csb-ui.js` đã có `openHvbvScreen/loadLayout`; tuy nhiên `/assets/hvbv-pack/ui/layouts/UIEquipSoul.json` và texture pack được exporter sinh ở thư mục local bị gitignore, chưa có trong runtime pack. Cần đưa `UIEquipSoul.csb` vào quy trình export pack và kiểm tra tất cả texture.
+- Lua gốc xác nhận luồng:
+  - Mở ô: chọn tướng cùng hệ, 5★ theo `TAB_ForgeOpen.u_Cost` hoặc Búp Bê ItemType 1023; gửi `MSG_HERO_OPEN_SOUL_REQ` với hero ID + vị trí + phôi.
+  - Tăng cấp: `TAB_ForgeLevel` có 4 vị trí × cấp 0..5; chi phí lấy từ hàng cấp hiện tại, điều kiện phẩm chất/sao lấy từ hàng kế tiếp; gửi `MSG_HERO_UPLEVEL_SOUL_REQ`.
+  - Tái đúc: dùng `u_Recast` của hàng cấp hiện tại, xác nhận rồi gửi `MSG_HERO_RESET_SOUL_REQ`.
+  - Thành công phải nạp lại dữ liệu tướng, cập nhật kỹ năng và vật phẩm; tướng cộng hưởng (`sunData`) bị chặn thao tác Phụ Linh theo Lua.
+- Khoảng trống BE: `OriginalHeroInstance` chưa lưu `soul_hole/fixed_skill`; `OriginalHeroLoadoutService` chỉ lưu 4 món trang bị, không có API mở ô/tăng cấp/tái đúc; `OriginalHeroCombatProfileService` hiện lấy level kỹ năng từ `TAB_ElevateStar.unlock`, chưa cộng cấp Phụ Linh. Không được chỉ làm UI giả hoặc tự ý tái dùng trường khác.
+- Điều trả phải tiếp tục nằm ở đúng luồng Research/túi tướng; giữ guard tướng khóa đã khôi phục trong PR #5.
+- **Nghiệm thu:** source FE/BE khớp bảng gốc; test mở ô/tăng cấp/tái đúc, tiêu hao/phần thưởng, combat profile phản ánh cấp kỹ năng; export layout/texture và kiểm tra runtime.
 
 ### C10 — Thiên Phú / Ấn Ký / Bảo Khí (P1)
 - Ba tab này đang dùng vật phẩm của hệ prototype (`TalentItemInstance`, `SigilInstance`, `RelicInstance`) gắn thêm cột tướng gốc.

@@ -1,3 +1,41 @@
+## 2026-12-17 — A13 · cập nhật trạng thái task sau lượt rà soát
+
+- **Bảng Phần 1:** A13 vẫn 🟡 ĐANG LÀM; ghi rõ source audit UIEquipSoul đã xong nhưng BE persistence/API/combat và FE popup chưa triển khai. Không đánh dấu hoàn thành.
+- **Chi tiết Phần 2:** cập nhật heading cùng trạng thái để hai vị trí trong kế hoạch nhất quán.
+- **Đã có:** PR #5 chứa guard tướng khóa, DTO `locked`, contract `heroes[].instances[]`, regression tests. CI run 748 PASS (Maven + JS syntax). CI run 749 (commit `5e6f2fcc8e73cb0b24dae3724bdd5e5453387a1b`) đang chạy tại thời điểm ghi nhận.
+- **Source audit:** `UIEquipSoul.lua` + `UIEquipSoul.csb` gốc có trong repo; CSB 107 node, 720×1280. Đã xác định các message và bảng `TAB_ForgeOpen`/`TAB_ForgeLevel`/luồng tái đúc.
+- **Chưa làm/chưa test:** chưa thêm persistence `soul_hole/fixed_skill`, API mở ô/tăng cấp/tái đúc, combat skill-level integration, layout JSON/texture export, FE popup hoặc browser runtime test.
+- **Quyết định:** giữ A13 mở; không bật nút Đúc Hồn và không merge PR cho tới khi luồng hoàn chỉnh, có regression test và kiểm tra runtime phù hợp.
+- **Quy trình từ lượt sau:** mọi lần bắt đầu/tiếp tục/chuyển trạng thái task đều cập nhật bảng Phần 1, heading Phần 2 và AI_WORKLOG trong cùng lượt.
+
+## 2026-12-17 — A13: audit sâu UIEquipSoul và xác nhận CI · Agent: ChatGPT
+
+- CI PR #5 PASS: workflow run `50059581256`; job `test` gồm `Run Maven tests` và `Check Classic JavaScript syntax`, cả hai đều success.
+- Xác minh trực tiếp source: `UIEquipSoul.lua` + binary `UIEquipSoul.csb` tồn tại trên `v2-classic`. CSB SHA `9cd542ef21a7a11282bed0da1edde153cbd56b0d`, 41,724 bytes; parse được 107 node, design 720×1280. Trước đó báo "thiếu CSB" là không chính xác; phần thiếu là layout JSON/texture pack local runtime bị gitignore.
+- `csb-ui.js` hỗ trợ `openHvbvScreen('UIEquipSoul')` qua `loadLayout`, nhưng chưa có layout export trong `/assets/hvbv-pack/ui/layouts/` và chưa có binding Classic cho nút Đúc Hồn.
+- Đối chiếu Lua:
+  - Nút chỉ hiện trong tab Trang Bị, khi ≥10★ và đủ 4 fixed skills; tab thông tin cơ bản ẩn nút.
+  - Mở ô dùng `TAB_ForgeOpen`, phôi cùng hệ 5★ hoặc Búp Bê ItemType 1023.
+  - Tăng cấp dùng `TAB_ForgeLevel` Level 0..5; chi phí theo level hiện tại, yêu cầu phẩm chất/sao theo level kế tiếp.
+  - Tái đúc dùng `u_Recast` theo level hiện tại.
+  - Các request gốc: `MSG_HERO_OPEN_SOUL_REQ`, `MSG_HERO_UPLEVEL_SOUL_REQ`, `MSG_HERO_RESET_SOUL_REQ`; thành công refresh HeroCache và skill.
+- Khoảng trống BE: `OriginalHeroInstance` chưa có dữ liệu soul slot/fixed skill; `OriginalHeroLoadoutService` không có API Phụ Linh; `OriginalHeroCombatProfileService` chưa cộng skill level từ soul. Cần thiết kế persistence/service/API và test trước khi bật UI.
+- **Trạng thái:** A13 vẫn mở. PR #5 CI pass nhưng chưa merge; phần Đúc Hồn chưa triển khai end-to-end, chưa runtime-test.
+
+## 2026-12-17 — A13: khôi phục đúng contract CollectionDto cho Nghiên Cứu · Agent: ChatGPT
+
+- Phát hiện commit A13 cũng làm lệch mapping FE: `research.js` đọc `col.ownedInstances` và `heroes[].id`, trong khi `OriginalHeroCollectionService.CollectionDto` trả `heroes[] { originalHeroId, source, owned, instances[] }`.
+- Đã khôi phục flatten từ `heroes[].instances[]`, lấy metadata qua `entry.source`, giữ `locked` từ `OwnedInstanceDto` và giữ bộ lọc khóa ở cả ba thao tác Điều Trả.
+- Không thay đổi contract BE hiện hữu; mapping FE bám đúng DTO thực tế.
+
+## 2026-12-17 — A13 regression fix: giữ bảo vệ tướng khóa khi Điều Trả · Agent: ChatGPT
+
+- Rà commit `85e7d88` phát hiện A13 đã vô tình bỏ guard `locked` ở Điều Trả đơn, preview batch và batch; FE Nghiên Cứu cũng cho phép chọn tướng khóa. Điều này trái với `UIResearch.lua` gốc: `fastput` chỉ chọn `lock == 0`, `addBackID` từ chối `lock == 1`.
+- Khôi phục kiểm tra khóa ở cả ba nhánh BE; trả lại trường `locked` trong `OwnedInstanceDto`; FE lọc tướng khóa khỏi danh sách, Chọn nhanh và Điều Trả nhanh.
+- Bổ sung regression test xác nhận tướng khóa bị từ chối ở Điều Trả đơn, preview batch và batch, đồng thời bản thể vẫn còn trong kho.
+- Giữ nguyên phần sửa chính A13: `Button_soul` không còn gọi API phá hủy; Điều Trả đi qua `UIResearch`; nút Đúc Hồn vẫn ẩn cho tới khi tích hợp được `UIEquipSoul` gốc.
+- **Trạng thái:** patch chờ CI; UIEquipSoul chưa export/kiểm thử runtime nên A13 vẫn mở.
+
 ## 2026-12-17 — A13: tách Đúc Hồn khỏi Điều Trả · Agent: ChatGPT
 
 - Đối chiếu `UIMyHero.lua`: `Button_soul` gọi `openSoul()` → `UIEquipSoul`; chỉ hiện khi `heroData.star >= 10` và có đủ 4 `fixed_skill`. Text gốc trên layout là `铸魂` (Đúc Hồn), icon `common_339.png`.
