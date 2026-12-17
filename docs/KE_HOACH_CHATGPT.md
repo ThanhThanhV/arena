@@ -213,25 +213,12 @@ Tất cả nằm trong `screens/misc.js` (riêng UI-6 ở `main.js`). Chi tiết
 - **Làm:** Bắt `MissingServletRequestParameterException`, `MethodArgumentTypeMismatchException`, `HttpMessageNotReadableException` → trả 400 với thông báo tiếng Việt.
 - **Nghiệm thu:** Thêm test, ví dụ gọi endpoint chế tạo trang bị (`/api/original-heroes/loadout/equipment/craft`) thiếu tham số → 400.
 
-### A7 — Thức Tỉnh: kiểm tra lại sau khi sửa nguyên liệu (P1)
-- **Bối cảnh:** Ngày 2026-12-17 Claude đã sửa `OriginalHeroAwakeningService` và tab Thức Tỉnh (`original-hero-tabs.js`, `original-hero-popups.js`). Chi tiết xem `docs/BE_ORIGINAL_AUDIT.md` mục 3d:
-  - Vật phẩm 1032 trừ trong túi gốc.
-  - Thêm Búp Bê thay phôi (`fodderItemIds`).
-  - Khớp đúng mã tướng.
-  - Thêm điều kiện số tướng sao cao `u_NeedStar` khi lên 10★–13★.
-- **Làm:**
-  1. Kiểm tra trên trình duyệt:
-     - 5★→6★ (3 ô phôi).
-     - 8★→9★.
-     - 11★→12★ (4 ô: 3 phôi + ô vật phẩm 1032).
-     - Chọn Búp Bê trong popup chọn phôi.
-     - Thông báo khi chưa đủ điều kiện số tướng sao cao.
-  2. **Phôi đang ra trận:** bản gốc cho chọn, rồi hỏi xác nhận gỡ khỏi đội hình (`UISureAgainUnloads`). Hiện BE đang cấm. Làm như gốc:
-     - Preview trả cả tướng đang ra trận, kèm cờ `deployed`.
-     - FE hỏi xác nhận.
-     - BE gỡ tướng khỏi `formation_slots` rồi mới tiêu hao.
-  3. Gốc tự điền phôi (`drawStar`): Bản Thể / tướng chỉ định, và tướng cùng hệ 3★ chưa khóa. Làm nút "Chọn nhanh" theo đúng quy tắc này.
-- **Nghiệm thu:** `OriginalHeroAwakeningServiceTest` xanh (đang 4/4). Thêm test cho phôi đang ra trận.
+### A7 — Thức Tỉnh: đối chiếu FE/BE nguyên liệu, phôi ra trận/Cộng Hưởng — 🟢 FE/BE SOURCE REVIEW + REGRESSION TEST + CI PASS
+- **Phạm vi:** đối chiếu `TAB_ElevateStar`, vật phẩm 1032, Búp Bê `ItemType=1023`, điều kiện `u_NeedStar`, phôi đang ra trận và phôi Cộng Hưởng.
+- **FE:** `original-hero-tabs.js` chỉ tự chọn phôi hợp lệ; popup `original-hero-popups.js` vẫn hiển thị phôi đang ra trận/Cộng Hưởng và yêu cầu xác nhận gỡ trước khi chọn. Tướng khóa không được chọn.
+- **BE:** preview trả `deployed` / `inResonance`; thao tác thức tỉnh kiểm tra lại quyền sở hữu, khóa và điều kiện khớp phôi, sau đó gỡ khỏi `formation_slots` / `resonance_slots` trước khi tiêu hao.
+- **Regression:** `OriginalHeroAwakeningServiceTest` bao phủ Búp Bê không thay Bản Thể, vật phẩm 1032, `u_NeedStar`, phôi ra trận, phôi khóa và phôi Cộng Hưởng; xác nhận slot được gỡ sau khi tiêu hao.
+- **Giới hạn nghiệm thu:** source FE/BE và BE regression test đạt; chưa có browser runtime/screenshot để xác nhận popup trực quan. Không tuyên bố đã kiểm tra trên trình duyệt.
 
 ### A8 — Test phụ thuộc thư mục APK (P1) — 🟡 ĐANG LÀM
 - **File:** `src/test/java/.../OriginalHeroAssetMappingTest.java`, `OriginalHeroAcquisitionCatalogTest.java`.
