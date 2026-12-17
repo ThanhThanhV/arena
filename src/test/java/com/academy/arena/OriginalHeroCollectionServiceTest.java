@@ -37,7 +37,9 @@ class OriginalHeroCollectionServiceTest {
         starter.setBreakthrough(0);
         starter.setStars(5);
         starter.setShards(0);
-        when(repository.findByPlayerIdOrderByIdAsc(77L)).thenReturn(List.of(), List.of(starter));
+        when(repository.getCollectionRevision(77L))
+                .thenReturn(new Object[]{0L, 0L, 0L}, new Object[]{1L, 0L, 902L});
+        when(repository.findByPlayerIdOrderByIdAsc(77L)).thenReturn(List.of(starter));
 
         var service = new OriginalHeroCollectionService(catalog, bootstrap, repository, acquisition);
         var collection = service.getCollection();
@@ -69,11 +71,16 @@ class OriginalHeroCollectionServiceTest {
         tohka.setBreakthrough(0);
         tohka.setStars(5);
         tohka.setShards(0);
+        when(repository.getCollectionRevision(77L))
+                .thenReturn(new Object[]{1L, 0L, 901L}, new Object[]{1L, 0L, 901L});
         when(repository.findByPlayerIdOrderByIdAsc(77L)).thenReturn(List.of(tohka));
 
         var service = new OriginalHeroCollectionService(catalog, bootstrap, repository, acquisition);
         var collection = service.getCollection();
+        var cachedCollection = service.getCollection();
 
+        assertSame(collection, cachedCollection);
+        verify(repository, times(1)).findByPlayerIdOrderByIdAsc(77L);
         assertEquals(3, collection.schemaVersion());
         assertEquals(97, collection.totalHeroes());
         assertEquals(1, collection.ownedHeroes());
@@ -87,5 +94,36 @@ class OriginalHeroCollectionServiceTest {
         String json = mapper.writeValueAsString(collection);
         assertFalse(json.contains("LEGACY_"));
         assertFalse(json.contains("\"templateCode\""));
+    }
+
+    @Test
+    void rebuildsCollectionWhenEntityVersionFingerprintChanges() throws Exception {
+        var mapper = new ObjectMapper();
+        var catalog = new OriginalHeroCatalog(mapper, new DefaultResourceLoader());
+        var bootstrap = mock(PlayerBootstrapService.class);
+        var repository = mock(OriginalHeroInstanceRepository.class);
+        var acquisition = mock(OriginalHeroAcquisitionService.class);
+        var player = new PlayerProfile();
+        player.setId(88L);
+        when(bootstrap.getOrCreateDefaultPlayer()).thenReturn(player);
+
+        var tohka = new OriginalHeroInstance();
+        tohka.setId(901L);
+        tohka.setPlayerId(88L);
+        tohka.setOriginalHeroId(41514L);
+        tohka.setLevel(1);
+        tohka.setBreakthrough(0);
+        tohka.setStars(5);
+        tohka.setShards(0);
+        when(repository.getCollectionRevision(88L))
+                .thenReturn(new Object[]{1L, 1L, 901L}, new Object[]{1L, 2L, 901L});
+        when(repository.findByPlayerIdOrderByIdAsc(88L)).thenReturn(List.of(tohka));
+
+        var service = new OriginalHeroCollectionService(catalog, bootstrap, repository, acquisition);
+        var first = service.getCollection();
+        var second = service.getCollection();
+
+        assertNotSame(first, second);
+        verify(repository, times(2)).findByPlayerIdOrderByIdAsc(88L);
     }
 }

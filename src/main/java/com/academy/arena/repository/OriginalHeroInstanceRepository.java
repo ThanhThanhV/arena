@@ -2,6 +2,8 @@ package com.academy.arena.repository;
 
 import com.academy.arena.domain.entity.OriginalHeroInstance;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
@@ -13,4 +15,12 @@ public interface OriginalHeroInstanceRepository extends JpaRepository<OriginalHe
     boolean existsByPlayerIdAndOriginalHeroId(Long playerId, Long originalHeroId);
     long countByPlayerId(Long playerId);
     void deleteByPlayerId(Long playerId);
+
+    /**
+     * Revision fingerprint for the player's canonical collection.
+     * @Version changes on every managed entity update; count/max id also detect inserts/deletes.
+     */
+    @Query("select count(h), coalesce(sum(h.version), 0), coalesce(max(h.id), 0) "
+            + "from OriginalHeroInstance h where h.playerId = :playerId")
+    Object[] getCollectionRevision(@Param("playerId") Long playerId);
 }

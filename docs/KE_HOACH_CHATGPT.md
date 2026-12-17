@@ -79,6 +79,7 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
 | A11 | Hiển thị sao/ô tướng theo gốc ở các màn còn lại (Bày trận, Triệu hồi `UIObtain`, Cộng Hưởng, Điện Anh Linh…) — 🟢 FE SOURCE REVIEW PASS: Bày trận/Cộng Hưởng/Điện Anh Linh/Triệu hồi phe dùng `originalStarBadge`; `UIObtain` dùng đúng `Panel_star_1..5` từ CSB gốc; Đấu Trường/Tháp không có dữ liệu sao tướng để render | FE | P2 | S | — | [x] |
 | A12 | Thức Tỉnh — phần còn sót: ô "+" nguồn nhận tướng (`UIGetAway`), khóa tướng ở các luồng tiêu hao khác — 🟡 PR #4 đã merge vào v2-classic (merge `3dbc803`); catalog 97 tướng, popup + route 6/7/148, guard khóa + contract/test đã có; source 165/UIExpedList còn thiếu, chưa nghiệm thu toàn bộ | BE+FE | P2 | S | — | [ ] |
 | A13 | `Button_soul` đang bị dùng làm "Giải tán" — gốc là **Đúc Hồn**; chuyển Giải tán/Điều trả về đúng chỗ gốc — 🟡 ĐANG LÀM: PR #5 đã squash-merge vào v2-classic (merge a05b03c), CI run 750 PASS; BE Phụ Linh persistence/API/combat và FE popup/layout vẫn chưa triển khai | FE | P1 | S | — | [ ] |
+| PERF-1 | Thử cache `/api/original-heroes/collection` theo player + revision `@Version`; đo trước/sau và rà soát stale data — 🟡 ĐANG LÀM: đã thêm Caffeine cache 10s + revision fingerprint; chờ Maven/CI xác minh | BE | P1 | M | — | [ ] |
 | **Đợt B — FE còn thiếu cho BE đã có / màn còn HTML tự dựng** |||||||
 | B1 | Cung Hades (Purgatory) — dựng FE từ `UITowerPurgatory` | FE | P1 | M | — | [ ] |
 | B2 | Đồ Giám (Codex) đang là HTML tự dựng → CSB gốc `UIHandbook` | FE | P2 | M | — | [ ] |
@@ -581,3 +582,14 @@ Chủ dự án duyệt bảng này rồi mới code.
 - [ ] `mvn -B test` xanh (trừ 2 test APK nếu chưa làm A8); `node --input-type=module --check` cho file JS đã sửa.
 - [ ] Thử trên `http://localhost:8080`: luồng chính chạy, Console không lỗi đỏ, không request 4xx/5xx ngoài ý muốn.
 - [ ] Cập nhật trạng thái trong `docs/TONG_HOP_CHUC_NANG_HVBV.md` và bảng Phần 1, ghi `docs/AI_WORKLOG.md`.
+
+
+## Đợt D — Hiệu năng API
+
+### PERF-1 — Cache bộ sưu tập tướng gốc · 🟡 ĐANG LÀM
+
+- Phạm vi thử nghiệm chỉ là `GET /api/original-heroes/collection`; chưa cache toàn bộ `/api/state`.
+- Cache trong tiến trình bằng Caffeine, key gồm player ID + count + tổng `@Version` + max ID của `OriginalHeroInstance`; TTL 10 giây, tối đa 1.000 entry.
+- Revision fingerprint được truy vấn mỗi request để phát hiện insert/update/delete mà không phải liệt kê thủ công mọi service mutation. Thưởng tutorial lần đầu vẫn được kiểm tra/cấp trước khi tra cache.
+- Chưa có Redis trong cấu hình hiện tại; không thêm phụ thuộc hạ tầng Redis.
+- Tiêu chí nghiệm thu: test cache hit, test revision thay đổi làm miss, Maven/CI xanh, đo p50/p95 trước-sau trên cùng môi trường. Không tuyên bố đạt vài ms nếu chưa benchmark runtime.

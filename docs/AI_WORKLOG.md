@@ -682,3 +682,13 @@ Branch: `v2-classic`
 - GitHub PR #4 (`gpt/A12-awakening-locks` → `v2-classic`) was successfully merged after reconciliation. Merge commit: `3dbc803fbcc0caacd6a6ede8d8a7ed4ec5fa5894`.
 - The merge preserves the existing target tree; no A13 changes were reverted. `master` was not touched.
 - A12 remains 🟡, not complete: source 165 / Classic `UIExpedList` is still not implemented. CI status for the merge commit must be checked before declaring this merge verified.
+
+
+## 2026-12-17 — PERF-1 thử cache API bộ sưu tập tướng gốc · Agent: ChatGPT
+
+- Kiểm tra `v2-classic`: Arena chưa khai báo Redis, Spring Cache hay Caffeine; không tự giả định Redis đang chạy.
+- `OriginalHeroInstance` đã có JPA `@Version`. Dùng Caffeine cache trong tiến trình, khóa theo player ID và fingerprint gồm `count + sum(version) + max(id)`. Insert/update/delete canonical instance sẽ làm fingerprint đổi (cập nhật managed entity làm tăng version); TTL 10 giây và giới hạn 1.000 entry để dọn cache cũ.
+- Giữ nguyên bootstrap và kiểm tra/cấp tutorial first-summon trước khi đọc cache; không để cache bỏ qua side effect tài khoản mới.
+- Cache chỉ bỏ qua truy vấn danh sách instance và mapping 97 entry khi revision không đổi. Mỗi request vẫn chạy bootstrap và một truy vấn aggregate revision; do đó đây là thử nghiệm giảm DB hydration/mapping, chưa phải cam kết độ trễ vài ms.
+- Đã thêm unit regression test cho cache hit. Cần bổ sung/kiểm chứng cache miss khi revision đổi và chạy Maven/CI trước khi đánh giá hiệu năng.
+- PERF-1 vẫn 🟡; chưa có benchmark p50/p95 và chưa sửa `/api/state`. Không thay đổi `master`.
