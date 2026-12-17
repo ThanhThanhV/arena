@@ -587,7 +587,7 @@ Chủ dự án duyệt bảng này rồi mới code.
 
 ## Đợt D — Hiệu năng API
 
-### PERF-1 — Cache bộ sưu tập tướng gốc · 🟡 ĐANG LÀM
+### PERF-1 — Cache bộ sưu tập tướng gốc · 🟡 ĐANG LÀM: đã sửa kiểu trả về revision query từ `Object[]` sang `List<Object[]>` để tránh lỗi cast mảng thành Number; đã cập nhật regression fixtures; chờ CI/test runtime
 
 - Phạm vi thử nghiệm chỉ là `GET /api/original-heroes/collection`; chưa cache toàn bộ `/api/state`.
 - Cache trong tiến trình bằng Caffeine, key gồm player ID + count + tổng `@Version` + max ID của `OriginalHeroInstance`; TTL 10 giây, tối đa 1.000 entry.
