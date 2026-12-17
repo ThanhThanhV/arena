@@ -517,3 +517,11 @@ Branch: `v2-classic`
   - UI-6: icon cạnh phải đã ẩn nhãn DOM trùng chữ có sẵn trong texture; nút Ra Trận ép dùng texture `ui_mainhome_8.png` và bỏ filter làm xám.
 - **CI:** workflow run `49991560253`, commit `87eab965a1b7e53b3d94896c9715db1ae83e39ac`, job `test` PASS. Workflow đã chạy Maven test và JS syntax check theo CI hiện tại.
 - **Giới hạn:** chưa có browser screenshot/runtime nên không tuyên bố bố cục hiển thị thực tế đã hoàn hảo. A5 giữ trạng thái mở để người dùng xác nhận trực quan; source review + CI đạt nên tiếp tục A6.
+
+## 2026-12-17 — A6 API thiếu tham số trả 500 · Agent: ChatGPT
+
+- **Nguyên nhân:** `ApiExceptionHandler` đã map JSON lỗi sai định dạng và type mismatch về HTTP 400, nhưng thiếu handler cho `MissingServletRequestParameterException`. Exception này có thể rơi vào handler tổng quát `Exception` và bị đổi thành HTTP 500.
+- **Endpoint kiểm chứng:** `POST /api/original-heroes/loadout/equipment/craft` yêu cầu query param `configId`; thiếu param sẽ phát sinh lỗi binding trước khi vào controller/service.
+- **Thay đổi dự kiến:** thêm handler riêng trả HTTP 400 và thông báo tên tham số thiếu; không đổi xử lý lỗi hệ thống thật.
+- **Test:** thêm MockMvc integration test gọi endpoint trên mà không truyền `configId`, xác nhận HTTP 400 và JSON `message` báo thiếu `configId`.
+- **Trạng thái:** đang triển khai; chờ CI xác nhận.

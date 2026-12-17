@@ -71,7 +71,7 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
 | A3 | Thống nhất lực chiến UIHook / VS theo `MonsterFightValue` từ APK — 🟢 CODE REVIEW + CI PASS (browser chưa kiểm tra) | BE+FE | P1 | S | — | [x] |
 | A4 | Marker đầu tướng UIMap dùng ảnh đầu tướng canonical; fallback `herohead_0` — 🟢 CODE REVIEW + CI PASS (browser chưa kiểm tra) | FE | P2 | S | — | [x] |
 | A5 | 6 lỗi UI trong `BUG_AUDIT_CLASSIC.md` (UI-1…UI-6) — 🟢 CODE REVIEW + CI PASS; browser visual chưa xác nhận | FE | P1/P2 | M | — | [ ] |
-| A6 | API thiếu tham số trả 500 thay vì 400 | BE | P2 | S | — | [ ] |
+| A6 | API thiếu tham số trả 500 thay vì 400 — 🟡 ĐANG SỬA: bắt riêng MissingServletRequestParameterException + integration test | BE | P2 | S | — | [ ] |
 | A7 | Kiểm tra lại Thức Tỉnh sau khi sửa nguyên liệu + phôi đang ra trận *(Claude đã làm phần logic 2026-12-17, còn kiểm tra trên trình duyệt)* | BE+FE | P1 | S | — | [ ] |
 | A8 | 2 test phụ thuộc thư mục APK → bỏ qua khi thiếu | Test | P1 | S | — | [ ] |
 | A9 | Sót chữ Trung (`资质:%s` …) — quét toàn bộ | FE | P2 | S | — | [ ] |
