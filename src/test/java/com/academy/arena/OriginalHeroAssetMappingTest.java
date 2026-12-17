@@ -68,14 +68,14 @@ class OriginalHeroAssetMappingTest {
 
             if (hero.path("headAvailable").asBoolean()) {
                 headCount++;
-                assertTrue(Files.isRegularFile(APK_ASSET_ROOT.resolve(
+                assertTrue(Files.isRegularFile(apkAssetRoot.resolve(
                                 "icon/HeroHead/herohead_" + modelId + ".png")),
                         "Missing head portrait for hero " + heroId + " / model " + modelId);
             }
 
             if (hero.path("drawAvailable").asBoolean()) {
                 drawCount++;
-                assertTrue(Files.isRegularFile(APK_ASSET_ROOT.resolve(
+                assertTrue(Files.isRegularFile(apkAssetRoot.resolve(
                                 "icon/HeroDraw/herodraw_" + modelId + ".png")),
                         "Missing draw portrait for hero " + heroId + " / model " + modelId);
             }
@@ -125,8 +125,8 @@ class OriginalHeroAssetMappingTest {
         return null;
     }
 
-    private static void assertSpineFiles(String model, long originalHeroId) {
-        Path spineRoot = APK_ASSET_ROOT.resolve("sanim");
+    private static void assertSpineFiles(Path apkAssetRoot, String model, long originalHeroId) {
+        Path spineRoot = apkAssetRoot.resolve("sanim");
         for (String extension : new String[]{"json", "atlas", "png"}) {
             assertTrue(Files.isRegularFile(spineRoot.resolve(model + "." + extension)),
                     "Missing Spine " + extension + " for hero " + originalHeroId
