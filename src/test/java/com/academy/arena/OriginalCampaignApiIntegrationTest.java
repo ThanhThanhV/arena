@@ -38,6 +38,8 @@ class OriginalCampaignApiIntegrationTest {
     private OriginalCampaignCatalog campaign;
     @Autowired
     private OriginalDropService drops;
+    @Autowired
+    private com.academy.arena.service.OriginalMonsterBattleService monsterBattle;
 
     private void ensureTutorialLineup(MockHttpSession session) throws Exception {
         getJson(session, "/api/original-heroes/collection");
@@ -89,6 +91,21 @@ class OriginalCampaignApiIntegrationTest {
         // phần treo máy theo phút: 110001 vàng 200/phút
         var perMin = drops.rollPerMinute(110001, 120, new Random(3));
         assertTrue(perMin.stream().anyMatch(s -> s.itemId() == 8001 && s.count() == 200L * 120));
+    }
+
+    @Test
+    void uiHookAndVsPowerMatchAcrossFirstFiveStages() {
+        for (var level : campaign.levelsOfChapter(1).stream().limit(5).toList()) {
+            long uiHookPower = level.monsters().stream()
+                    .mapToLong(spawn -> campaign.monster(spawn.monsterId()).fightValue()).sum();
+            long vsPower = level.monsters().stream()
+                    .mapToLong(spawn -> monsterBattle.monsterUnit(
+                            campaign.monster(spawn.monsterId()), spawn.position(), false, campaign::skill)
+                            .toSnapshot().combatPower())
+                    .sum();
+            assertEquals(uiHookPower, vsPower,
+                    "UIHook and VS power must match source MonsterFightValue at level " + level.id());
+        }
     }
 
     @Test
