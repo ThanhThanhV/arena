@@ -263,8 +263,21 @@ public class OriginalMissionService {
         playerRepo.save(player);
         stateRepo.save(st);
 
+        // QUY ƯỚC Q9: Rương năng động mốc 100 điểm tặng thêm 30 EXP VIP để người chơi bản offline có thể thăng cấp VIP
+        String vipBonus = "";
+        if (chest.enliven() >= 100 && welfareRepo != null) {
+            WelfareState ws = welfareRepo.findByPlayerId(player.getId()).orElseGet(() -> {
+                WelfareState created = new WelfareState();
+                created.setPlayerId(player.getId());
+                return created;
+            });
+            ws.setVipExp(ws.getVipExp() + 30L);
+            welfareRepo.save(ws);
+            vipBonus = " (+30 EXP VIP)";
+        }
+
         return new MissionClaimResultDto("dailyActive", chestId, st.getDailyEnliven(), granted.items(),
-                "Đã mở rương sôi nổi mốc " + chest.enliven() + "!");
+                "Đã mở rương sôi nổi mốc " + chest.enliven() + "!" + vipBonus);
     }
 
     @Transactional

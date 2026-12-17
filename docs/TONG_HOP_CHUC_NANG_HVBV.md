@@ -135,8 +135,8 @@
 
 | Chức năng | Màn gốc | Trạng thái | Task |
 |---|---|---|---|
-| Phúc lợi: điểm danh, quà online, Giftcode | `UIWelfareTitle*` | 🟡 (quà online gốc ✅; điểm danh prototype) | A5, C4 |
-| Quà VIP | `UIWelfareTitle` / `TAB_Vip` | 🟡 trống | C4 |
+| Phúc lợi: điểm danh, quà online, Giftcode | `UIWelfareTitle*` | 🟡 (quà online gốc ✅, quà VIP gốc ✅; điểm danh prototype) | A5 ✅, C4 ✅ |
+| Quà VIP | `UIWelfareTitle` / `TAB_Vip` / `TAB_VipPrivilege` | ✅ BE gốc `OriginalVipService` (22 mốc VIP 0–21, SVIP=18) + FE tab Quà VIP (kiểm thử live PASS) | C4 ✅ |
 | Quà 8 ngày / 7 ngày | `UIActivityEight` / `UISevenDays` | ⬜ | C11 |
 | Sự kiện (≈600 dòng `TAB_ActivityDescribe`) | `UIActivityTitle`, `activity/` 146 màn | ⬜ | C11 |
 | Mua vàng | `UIGold` | ✅ | A5 (UI-4) |

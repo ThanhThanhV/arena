@@ -13,7 +13,7 @@ const CSS = `
 .cc-body{padding:16px 18px;display:flex;gap:12px;align-items:flex-start}
 .cc-av{flex:none;width:56px;height:56px;display:grid;place-items:center}
 .cc-t{font-weight:800;font-size:17px;margin-bottom:5px;color:#3d1d06}
-.cc-d{font-size:14.5px;line-height:1.45}
+.cc-d{font-size:14.5px;line-height:1.45;white-space:pre-line}
 .cc-s{font-size:13px;color:#7a5a36;margin-top:6px}
 .cc-input{width:100%;box-sizing:border-box;margin-top:10px;padding:10px 12px;border:2px solid #8a5a24;border-radius:8px;
   background:#fffdf6;color:#3d1d06;font:700 16px 'HVBV-UTM',system-ui,sans-serif;outline:none}
@@ -52,11 +52,12 @@ export function openComicConfirmModal(o = {}) {
                 </div>
             </div>
             <div class="cc-btns">
-                <button type="button" class="cc-no">${escapeHtml(o.cancelLabel || 'Hủy')}</button>
+                ${o.hideCancel ? '' : `<button type="button" class="cc-no">${escapeHtml(o.cancelLabel || 'Hủy')}</button>`}
                 <button type="button" class="${yesCls}">${escapeHtml(o.confirmLabel || 'Đồng ý')}</button>
             </div></div>`;
         const done = (v) => { ov.remove(); resolve(v); };
-        ov.querySelector('.cc-no').onclick = () => done(false);
+        const noBtn = ov.querySelector('.cc-no');
+        if (noBtn) noBtn.onclick = () => done(false);
         ov.querySelector(`.${yesCls}`).onclick = () => done(true);
         ov.addEventListener('click', (e) => { if (e.target === ov) done(false); });
         document.body.appendChild(ov);

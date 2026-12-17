@@ -91,7 +91,7 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
 | C1 | Đấu Trường gốc (`arena_pb`) | BE+FE | P1 | L | A2 | [ ] |
 | C2 | Săn Boss gốc (`boss_pb`, tab Boss trong Mạo Hiểm) | BE+FE | P1 | M | — | [ ] |
 | C3 | Thư gốc (`mail_pb`, `TAB_Mail`) — ✅ HOÀN THÀNH (xuất `original-mail.json` 114 mẫu + giới hạn 40 thư / 30 ngày, BE `OriginalMailService` + `/api/original/mail/**` trao đính kèm qua `OriginalRewardService`, FE `UIMail` + `UIMailReward` CSB gốc, kiểm thử tích hợp 225/225 + kiểm thử trình duyệt live PASS 100%) | BE+FE | P1 | S | — | [x] |
-| C4 | Phúc Lợi: Quà VIP theo `TAB_Vip`/`VipPrivilege`/`VipShow` | BE+FE | P1 | S | A5 | [ ] |
+| C4 | Phúc Lợi: Quà VIP theo `TAB_Vip`/`VipPrivilege`/`VipShow` — ✅ HOÀN THÀNH (xuất `original-vip.json` 22 mốc VIP 0–21 + ngưỡng SVIP 18, BE `OriginalVipService` + `/api/original/vip/**` trao quà `TAB_Item` qua `OriginalRewardService`, FE tab Quà VIP trong `misc.js` + `confirm.js`, `mvn -B test` 227/227 + kiểm thử trình duyệt live PASS 100%) | BE+FE | P1 | S | A5 | [x] |
 | C5 | Tháp Hệ gốc (`UITowerRace`, `TAB_RaceTowerOpen` + `TAB_Tower`) | BE+FE | P1 | M | — | [ ] |
 | C6 | Thần Khí gốc (`artifact_pb`, `TAB_Artifact*`) | BE+FE | P2 | L | — | [ ] |
 | C7 | Tầm Bảo gốc (`treasure_pb`, `TAB_Treasure*`) | BE+FE | P2 | L | — | [ ] |
@@ -310,7 +310,8 @@ Tất cả nằm trong `screens/misc.js` (riêng UI-6 ở `main.js`). Chi tiết
   - Gửi thư khi nào (server gốc) → ghi QUY ƯỚC.
   - Sửa luôn lỗi UI-3.
 
-### C4 — Phúc Lợi: Quà VIP gốc (P1)
+### C4 — Phúc Lợi: Quà VIP gốc (P1) — ✅ HOÀN THÀNH
+> Trạng thái cập nhật 2026-12-17 (Gemini): Đã xuất `original-vip.json` (22 mốc `TAB_VipPrivilege` VIP 0–21, đặc quyền `TAB_Vip`, biểu ngữ `TAB_VipShow`, ngưỡng `TAB_GlobleValue[10393]=18` hiển thị `SVIP 1..3`) qua `art-src/tools/hvbv_original_tables.py`. Đã triển khai `OriginalVipCatalog`, `OriginalVipState` (bảng mới `original_vip_states`), `OriginalVipService`, `/api/original/vip/**` (`GET`, `POST /claim/{vipLevel}`), gắn dọn Guest trong `GuestCleanupService`, gắn thưởng +30 EXP VIP cho rương năng động ngày 100 điểm trong `OriginalMissionService` (ghi rõ QUY ƯỚC Q9/Q10 trong `docs/BE_ORIGINAL_AUDIT.md`). Đã nối tab Quà VIP trong `screens/misc.js` + `core/confirm.js` (hiển thị icon `TAB_Item`, nhãn 2 dòng tương phản cao, dấu `Đã nhận` căn đúng ô vật phẩm, modal đặc quyền `TAB_Vip` có 1 nút `Đóng` khi khóa/đã nhận). Kiểm thử: `OriginalVipApiIntegrationTest` + toàn bộ `mvn -B test` **227/227 xanh**; kiểm thử trình duyệt live `http://localhost:8080/` PASS 100% (0 lỗi console, 0 lỗi mạng, 0 chữ Trung).
 - **Gốc:** `TAB_Vip`, `TAB_VipPrivilege`, `TAB_VipShow`, `recharge_pb` (`VIPGIFT`).
 - **Lưu ý:**
   - Không có nạp thật: VIP lên bằng EXP VIP từ đâu thì ghi QUY ƯỚC. Mặc định VIP 0.

@@ -670,14 +670,17 @@ export async function openWelfare() {
 
     let lastW = null;
     let lastOnline = null;
+    let lastVip = null;
     async function load() {
         try {
-            const [w, on] = await Promise.all([
+            const [w, on, vip] = await Promise.all([
                 GameApi.getWelfareOverview(),
                 GameApi.getOriginalOnline().catch(() => null),
+                GameApi.getOriginalVip().catch(() => null),
             ]);
             lastW = w;
             lastOnline = on;
+            lastVip = vip;
             renderWelfare();
         } catch (e) {
             showToast(e.message || 'Không tải được Phúc lợi', true);
@@ -687,6 +690,17 @@ export async function openWelfare() {
     function renderWelfare() {
         const w = lastW;
         if (!w) return;
+        const vipCur = lastVip || {
+            vipLevel: w.vipLevel || 0,
+            displayLabel: `VIP ${w.vipLevel || 0}`,
+            vipExp: w.vipExp || 0,
+            nextVipExp: w.nextVipExp || 60,
+            hangUpHours: 12,
+            hangUpPlayerExpBonusPct: Math.round((w.afkBonusPct || 0) * 100),
+            hangUpHeroExpBonusPct: 0,
+            instanceBuyLimit: 0,
+            tiers: [],
+        };
         btnSign.style.filter = wTab === 'sign' ? 'brightness(1.22) drop-shadow(0 0 8px #ffd36b)' : 'brightness(.8)';
         btnOnline.style.filter = wTab === 'online' ? 'brightness(1.22) drop-shadow(0 0 8px #ffd36b)' : 'brightness(.8)';
         btnVip.style.filter = wTab === 'vip' ? 'brightness(1.22) drop-shadow(0 0 8px #ffd36b)' : 'brightness(.8)';
@@ -694,8 +708,8 @@ export async function openWelfare() {
             ? `Điểm danh tân thủ • đã nhận ${w.loginDaysClaimed}/${(w.newbieDays || []).length} ngày`
             : wTab === 'online'
                 ? `Quà Online gốc • Đã trực tuyến: ${hms(lastOnline?.onlineSeconds || 0)}`
-                : `Quà đặc quyền VIP ${w.vipLevel} • EXP ${fmt(w.vipExp)}/${fmt(w.nextVipExp)}`)
-            + `<div style="font:600 19px HVBV-UTM,sans-serif;margin-top:4px;color:#ffe9a6">VIP ${w.vipLevel} • Treo máy +${Math.round((w.afkBonusPct || 0) * 100)}%</div>`;
+                : `Quà đặc quyền ${vipCur.displayLabel} • EXP ${fmt(vipCur.vipExp)}/${fmt(vipCur.nextVipExp)}`)
+            + `<div style="font:600 18px HVBV-UTM,sans-serif;margin-top:4px;color:#ffe9a6">${vipCur.displayLabel} • Treo máy ${vipCur.hangUpHours}h (+${vipCur.hangUpPlayerExpBonusPct}% EXP) • +${vipCur.instanceBuyLimit} mua PB</div>`;
         const list = ui.el('ListView_days');
         if (!list || !tpl) return;
         ui.show(list);
@@ -763,55 +777,104 @@ export async function openWelfare() {
         }
 
         if (wTab === 'vip') {
-            (w.vipTiers || []).forEach(v => {
+            (vipCur.tiers || []).forEach(v => {
                 const c = tpl.cloneNode(true);
                 c.classList.remove('hvu-hide');
                 c.classList.add('hvu-clickable');
                 const q = (n) => c.querySelector(`[data-n="${n}"]`);
-                const lv = Number(v.level ?? v.vipLevel ?? 0);
-                const claimable = Boolean(v.unlocked && !v.giftClaimed);
+                const lv = Number(v.vip ?? 0);
+                const firstReward = (v.rewards || [])[0];
+                const claimable = Boolean(v.unlocked && !v.claimed);
                 const itemHost = q('Panel_item');
                 if (itemHost) {
                     itemHost.style.bottom = '46px';
-                    mountItem(itemHost, itemCell({ iconHtml: packIcon('cur:GEMS', 96) || '👑', quality: lv >= 5 ? 5 : 4, count: `VIP ${lv}`, size: 96 }));
+                    mountItem(itemHost, itemCell({
+                        icon: firstReward ? mailAttachmentIcon(firstReward) : '/classic-game/res/icon/Item/item_8002.png',
+                        quality: Math.max(3, Math.min(6, firstReward?.quality || (lv >= 5 ? 5 : 4))),
+                        count: v.displayLabel || `VIP ${lv}`,
+                        size: 96,
+                    }));
                 }
                 const t6 = q('Text_6');
                 if (t6) {
-                    t6.textContent = v.giftSummary || 'Phần thưởng VIP';
+                    const priceText = v.costAmount > 0 ? `${fmt(v.costAmount)} KC` : 'Miễn phí';
+                    t6.textContent = v.title ? `${v.title}\n${priceText}` : priceText;
                     t6.classList.remove('hvu-hide');
-                    t6.style.left = '2px';
+                    t6.style.left = '0px';
                     t6.style.bottom = '0px';
-                    t6.style.width = '120px';
+                    t6.style.width = '124px';
                     t6.style.height = '42px';
-                    t6.style.fontSize = '11px';
-                    t6.style.lineHeight = '1.15';
-                    t6.style.whiteSpace = 'normal';
+                    t6.style.fontSize = '12px';
+                    t6.style.lineHeight = '1.2';
+                    t6.style.whiteSpace = 'pre-line';
                     t6.style.overflow = 'hidden';
                     t6.style.textAlign = 'center';
                     t6.style.justifyContent = 'center';
                     t6.style.alignItems = 'center';
-                    t6.style.color = '#5b310e';
-                    t6.style.textShadow = 'none';
+                    t6.style.color = '#fff3d1';
+                    t6.style.textShadow = '0 1px 3px #000';
                 }
                 const now = q('Image_nowday');
                 if (now) {
                     now.classList.toggle('hvu-hide', !claimable);
+                    now.style.left = '18px';
+                    now.style.bottom = '128px';
+                    now.style.width = '88px';
+                    now.style.height = '40px';
                     const bubble = now.querySelector('[data-n="Image_now"]');
                     if (bubble) bubble.classList.add('hvu-hide');
                 }
-                const nt = q('Text_nowdays'); if (nt) nt.textContent = 'Nhận ngay';
-                const got = q('Image_gets'); if (got) got.classList.toggle('hvu-hide', !v.giftClaimed);
+                const nt = q('Text_nowdays');
+                if (nt) {
+                    nt.textContent = v.costAmount > 0 ? 'Mua gói' : 'Nhận ngay';
+                    nt.style.left = '2px';
+                    nt.style.bottom = '7px';
+                    nt.style.width = '84px';
+                    nt.style.height = '24px';
+                    nt.style.fontSize = '13px';
+                    nt.style.color = '#5b310e';
+                    nt.style.textShadow = 'none';
+                }
+                const got = q('Image_gets');
+                if (got) {
+                    got.classList.toggle('hvu-hide', !v.claimed);
+                    got.style.bottom = '46px';
+                }
                 const re = q('Image_reclaim'); if (re) re.classList.add('hvu-hide');
-                c.title = `Quà VIP ${lv}: ${v.giftSummary || ''}`;
+                c.title = `${v.displayLabel}${v.title ? ` (${v.title})` : ''}: ${v.rewardSummary || ''}`;
                 c.style.pointerEvents = 'auto';
-                c.style.cursor = claimable ? 'pointer' : 'default';
+                c.style.cursor = 'pointer';
                 c.onclick = (ev) => {
                     ev.stopPropagation();
-                    if (!claimable) { showToast(`Quà VIP ${lv}: ${v.giftSummary || ''}${v.giftClaimed ? ' (đã nhận)' : ' (chưa đạt cấp VIP)'}`); return; }
+                    const privLines = (v.privileges || []).slice(0, 4).map(p => `• ${p.text}`).join('\n');
+                    const descParts = [
+                        `Phần thưởng: ${v.rewardSummary || 'Quà VIP'}`,
+                        `Treo máy tối đa ${v.hangUpHours}h (+${v.hangUpPlayerExpBonusPct}% EXP người chơi, +${v.hangUpHeroExpBonusPct}% EXP anh hùng)`,
+                        privLines,
+                    ].filter(Boolean).join('\n');
+                    const priceSub = v.claimed
+                        ? 'Trạng thái: Đã nhận gói quà này'
+                        : !v.unlocked
+                            ? `Cần ${fmt(v.requiredExp)} EXP VIP để mở khóa (hiện có ${fmt(vipCur.vipExp)})`
+                            : v.costAmount > 0
+                                ? `Giá ưu đãi: ${fmt(v.costAmount)} Kim Cương (giá gốc ${fmt(v.originalCost)} KC)`
+                                : 'Miễn phí nhận ngay!';
                     withActionLock(async () => {
+                        const ok = await openComicConfirmModal({
+                            ribbonPrefix: v.displayLabel || `VIP ${lv}`,
+                            ribbonAccent: v.title || 'Đặc quyền VIP',
+                            title: `Gói quà ${v.displayLabel}${v.title ? ` — ${v.title}` : ''}`,
+                            desc: descParts,
+                            sub: priceSub,
+                            confirmLabel: claimable ? (v.costAmount > 0 ? `Mua ${fmt(v.costAmount)} KC` : 'Nhận miễn phí') : 'Đóng',
+                            cancelLabel: 'Để sau',
+                            hideCancel: !claimable,
+                        });
+                        if (!ok || !claimable) return;
                         try {
-                            const r = await GameApi.claimVipGift(lv);
-                            showToast(r?.message || `Đã nhận quà VIP ${lv}!`);
+                            const r = await GameApi.claimOriginalVipGift(lv);
+                            showToast(r?.message || `Đã nhận quà ${v.displayLabel}!`);
+                            if (r?.overview) lastVip = r.overview;
                             await refreshState();
                             await load();
                         } catch (e) { showToast(e.message || 'Không nhận được quà VIP', true); }

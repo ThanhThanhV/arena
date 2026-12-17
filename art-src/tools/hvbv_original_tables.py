@@ -301,9 +301,81 @@ def main(datadir, outdir):
         'mails': mail_rows,
     }
 
+    # ---------------- vip (TAB_VipPrivilege + TAB_Vip + TAB_VipShow + TAB_GlobleValue[10393])
+    import re as _re
+    def clean_vip_text(s):
+        if not s:
+            return ''
+        s = _re.sub(r'#C\([^)]*\)', '', s)
+        s = _re.sub(r'<color=[^>]*>|</color>', '', s)
+        s = s.replace(' n n', ' ').replace('\n', ' ')
+        return _re.sub(r'\s+', ' ', s).strip()
+
+    _, vip_priv = rows(datadir, 'TAB_VipPrivilege')
+    _, vip_show = rows(datadir, 'TAB_VipShow')
+    vip_numeric = {}
+    vip_rules = {}
+    for k in sorted(vip):
+        d = vip[k]
+        if d['Type'] == 1:
+            lv = int(d['param'])
+            vt = int(d['VIPType'])
+            val = int(d['u_Configure'][0]) if d['u_Configure'] else 0
+            vip_numeric.setdefault(lv, {})[vt] = val
+            desc = clean_vip_text(d['s_Description'])
+            if desc:
+                vip_rules.setdefault(lv, []).append({
+                    'text': desc,
+                    'isNew': int(d['New']) == 1,
+                    'isUp': int(d['ValueUp']) == 1,
+                    'top': int(d['Top']),
+                    'order': k,
+                })
+    vip_tiers = []
+    for k in sorted(vip_priv):
+        d = vip_priv[k]
+        lv = int(d['Vip'])
+        cost = d['u_WeekGiftsCost'] or []
+        nums = vip_numeric.get(lv, {})
+        rules = sorted(vip_rules.get(lv, []), key=lambda x: (-x['top'], x['order']))
+        vip_tiers.append({
+            'vip': lv,
+            'vipExp': int(d['VipExp']),
+            'giftsId': int(d['Gifts']),
+            'weekGiftsId': int(d['WeekGifts']),
+            'costItemId': int(cost[0]) if len(cost) >= 1 else 8002,
+            'costAmount': int(cost[1]) if len(cost) >= 2 else 0,
+            'originalCost': int(cost[2]) if len(cost) >= 3 else 0,
+            'title': d['s_title'] or '',
+            'maxShowVip': int(d['MaxShowVip']),
+            'hangUpHours': nums.get(30000, 12),
+            'hangUpPlayerExpBonusPct': nums.get(30011, 0),
+            'hangUpHeroExpBonusPct': nums.get(30012, 0),
+            'fastFightBuy': nums.get(10012, 3),
+            'towerSweepBuy': nums.get(10022, 3),
+            'instanceBuy': nums.get(10032, 0),
+            'privileges': [{'text': r['text'], 'isNew': r['isNew'], 'isUp': r['isUp']} for r in rules],
+        })
+    vip_shows = [{
+        'id': k,
+        'roleLv': int(d['RoleLv']),
+        'minVip': int(d['u_RoleVip'][0]) if d['u_RoleVip'] and len(d['u_RoleVip']) >= 1 else 0,
+        'maxVip': int(d['u_RoleVip'][1]) if d['u_RoleVip'] and len(d['u_RoleVip']) >= 2 else 0,
+        'show': int(d['Show']),
+        'description': clean_vip_text(d['s_Des']),
+    } for k, d in sorted(vip_show.items())]
+    vip_json = {
+        'schemaVersion': 1,
+        'sourceFiles': src('TAB_VipPrivilege', 'TAB_Vip', 'TAB_VipShow', 'TAB_GlobleValue'),
+        'svipThreshold': int(globle[10393]['Value']) if 10393 in globle else 18,
+        'tiers': vip_tiers,
+        'shows': vip_shows,
+    }
+
     os.makedirs(outdir, exist_ok=True)
     for name, obj in (('original-pve.json', pve), ('original-campaign.json', campaign), ('original-missions.json', missions),
-                      ('original-drops.json', drops_json), ('original-items.json', items_json), ('original-mail.json', mail_json)):
+                      ('original-drops.json', drops_json), ('original-items.json', items_json),
+                      ('original-mail.json', mail_json), ('original-vip.json', vip_json)):
         with open(os.path.join(outdir, name), 'w', encoding='utf-8') as f:
             json.dump(obj, f, ensure_ascii=False, separators=(',', ':'))
         print(name, os.path.getsize(os.path.join(outdir, name)))

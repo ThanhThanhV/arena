@@ -53,7 +53,7 @@
 | `dueldisk` | 3 | (UPDATE) | Dueldisk* | `DuelDiskService` | 🟡 |
 | `treasure` | 31 | TREASURE_CHALLENGE, LUCKDRAW, WASH… | Treasure* | `TreasureHuntService` (Tầm Bảo prototype) | 🟡 |
 | `adventure` | 8 | ADVENTURE_START/AWARD/SPEEDUP | Adventure, AdventureMission, AdventureType | `BountyService` prototype | 🟡 |
-| `recharge` | 17 | RECHARGE_BUY, VIPGIFT, LVGIFT | Recharge, Vip, VipPrivilege | `WelfareService` VIP / `BattlePassService` | ➖ (không nạp thật) / 🟡 quà VIP |
+| `recharge` | 17 | RECHARGE_BUY, VIPGIFT, GETVIPGIFT, LVGIFT | Recharge, Vip (451), VipPrivilege (22), VipShow (25), GlobleValue[10393]=18 | `/api/original/vip/**` (`OriginalVipService` + `OriginalVipCatalog`, FE tab Quà VIP `misc.js`) | ➖ (không nạp thật) / ✅ quà VIP |
 | `activity` | 124 | Sự kiện: 7 ngày, quay, đầu tư, CDK… | Activity* | Giftcode `/api/welfare/giftcode/redeem` | 🟡 |
 | `hallow` | 15 | Thánh vật: LEVEL/ADV/STRENG/MISSION | Hallows*, HallowStrengthen | — | ⬜ |
 | `totem` | 11 | TOTEM_LEVEL/GRADE/ATTACH | Totem* | — | ⬜ |
@@ -146,6 +146,8 @@
 | Q5 | Ánh xạ ID vật phẩm gốc → cột `PlayerProfile` (bảng 3.1) | Hồ sơ prototype đã có các cột này |
 | Q7 | Cấp 3 thư khởi đầu 1 lần duy nhất cho mỗi người chơi (`seed_key` + soft-delete): `TAB_Mail[9999]` (300 KC `8002`, 50.000 Vàng `8001`, 2 Vé Cao Cấp `1003`), `TAB_Mail[28]` (200 Đá Tiến Bậc `1001`, 50.000 EXP Anh Hùng `8005`), và 1 thư thông báo chữ thuần (`configId=0`) | Server gốc gửi thư sự kiện/tân thủ phía server, APK không chứa lịch phát |
 | Q8 | Khi nhận thư mới làm vượt quá `TAB_GlobleValue[60]` (40 thư), tự động dọn thư đã đọc + đã nhận cũ nhất trước; nếu vẫn đầy thì dọn thư cũ nhất | APK chỉ ghi giới hạn 40 thư, không ghi thuật toán dọn phía server |
+| Q9 | Bản offline không nạp tiền thật: mặc định VIP 0; EXP VIP đọc chung từ `WelfareState.vipExp` (tích từ Điểm danh 7 ngày, Giftcode và +30 EXP VIP/ngày khi mở rương năng động 100 điểm trong `OriginalMissionService`) | Server gốc tăng EXP VIP khi nạp tiền; cần đường cày EXP VIP minh bạch cho bản offline |
+| Q10 | Vật phẩm trong gói quà VIP 0–21 (server gốc gửi qua `MSG_RECHARGE_VIPGIFT_RESP.award[]`, không nằm trong APK) dùng vật phẩm thật `TAB_Item` khớp `s_title` từng mốc và trao qua `OriginalRewardService`; giá Kim Cương lấy nguyên từ `TAB_VipPrivilege.u_WeekGiftsCost` (VIP 0 = 0 KC miễn phí) | Client APK chỉ có ID gói `Gifts`/`WeekGifts` và giá KC `u_WeekGiftsCost`, không chứa danh sách vật phẩm bên trong gói |
 
 ### 3.4 Kiểm thử
 - `OriginalCampaignApiIntegrationTest` (3 test) kiểm tra:

@@ -156,6 +156,7 @@ public class GuestCleanupService {
     private com.academy.arena.repository.OriginalPveStateRepository originalPveStateRepo;
     private com.academy.arena.repository.OriginalHeroUploadStateRepository originalHeroUploadRepo;
     private com.academy.arena.repository.OriginalMailMessageRepository originalMailRepo;
+    private com.academy.arena.repository.OriginalVipStateRepository originalVipRepo;
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     public void setOriginalPveRepo(com.academy.arena.repository.OriginalPveStateRepository pve) {
@@ -170,6 +171,11 @@ public class GuestCleanupService {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     public void setOriginalMailRepo(com.academy.arena.repository.OriginalMailMessageRepository mailRepo) {
         this.originalMailRepo = mailRepo;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setOriginalVipRepo(com.academy.arena.repository.OriginalVipStateRepository vipRepo) {
+        this.originalVipRepo = vipRepo;
     }
 
     /**
@@ -260,6 +266,7 @@ public class GuestCleanupService {
         if (originalPveStateRepo != null) originalPveStateRepo.deleteByPlayerId(playerId);
         if (originalHeroUploadRepo != null) originalHeroUploadRepo.deleteByPlayerId(playerId);
         if (originalMailRepo != null) originalMailRepo.deleteByPlayerId(playerId);
+        if (originalVipRepo != null) originalVipRepo.deleteByPlayerId(playerId);
         playerRepo.delete(profile);
         return true;
     }

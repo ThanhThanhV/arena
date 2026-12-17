@@ -170,6 +170,9 @@ export const GameApi = {
         method: 'POST',
         body: JSON.stringify({ mailIds: mailIds && mailIds.length ? mailIds : null }),
     }),
+    // C4: Quà VIP & Đặc quyền VIP gốc (TAB_VipPrivilege / TAB_Vip / TAB_VipShow / recharge_pb)
+    getOriginalVip: () => requestJson('/api/original/vip'),
+    claimOriginalVipGift: (vipLevel) => requestJson(`/api/original/vip/claim/${vipLevel}`, { method: 'POST' }),
     // GĐ 3.5–3.8: Kho đồ canonical, Trang bị/Rune/Thiên Phú/Bảo Khí & Thức Tỉnh/Tái Sinh/Điều Trả
     getOriginalHeroLoadout: (instanceId) => requestJson(`/api/original-heroes/loadout/${instanceId}`),
     getOriginalEquipmentCatalogForSlot: (originalHeroId, slotIndex) =>
