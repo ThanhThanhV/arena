@@ -320,8 +320,6 @@ export async function openLine(opts = {}) {
                 starBadge.style.left = '14px';
                 starBadge.style.bottom = '1px';
                 w.appendChild(starBadge);
-                /*
-                */
                 c.style.left = '0px';
                 c.style.top = '0px';
                 w.appendChild(c);

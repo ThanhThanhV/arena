@@ -271,7 +271,7 @@ export async function openHeroUpload() {
                         + `border:2px solid ${isSel ? '#ffe066' : 'rgba(216,184,116,.6)'};`
                         + `display:flex;flex-direction:column;align-items:center;padding:6px 4px;box-sizing:border-box;gap:4px`;
                     card.innerHTML = `<div style="position:relative;width:80px;height:80px;border-radius:10px;overflow:hidden;background:#120d22 url('${HEAD}${s.headIcon || s.heroId}.png') center/cover no-repeat">`
-                        </div>`
+                        + `</div>`
                         + `<div style="width:100%;text-align:center;color:#fff;font:700 13px system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.name}</div>`
                         + `<div style="font:800 12px system-ui;color:#a7f3d0">+${s.score} điểm</div>`;
                     const portrait = card.firstElementChild;
