@@ -77,7 +77,7 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
 | A9 | Quét chữ Trung trên toàn bộ Classic FE — 🟢 ĐÃ QUÉT 39 JS/HTML + index.html; không còn chuỗi Trung hiển thị, các match còn lại chỉ là regex dọn text gốc/comment | FE | P2 | S | — | [x] |
 | A10 | Quét UI nốt các màn chưa kiểm (ghi lỗi mới vào BUG_AUDIT) | QA | P1 | M | A1–A9 | [ ] |
 | A11 | Hiển thị sao/ô tướng theo gốc ở các màn còn lại (Bày trận, Triệu hồi `UIObtain`, Cộng Hưởng, Điện Anh Linh…) — 🟡 ĐANG LÀM: chuẩn hóa star badge theo sprite APK trên Bày trận, Triệu hồi phe, Cộng Hưởng, Điện Anh Linh | FE | P2 | S | — | [ ] |
-| A12 | Thức Tỉnh — phần còn sót: ô "+" nguồn nhận tướng (`UIGetAway`), khóa tướng ở các luồng tiêu hao khác — 🟡 ĐANG LÀM: Điều Trả đã có guard FE/BE + regression test; chờ CI, còn ô "+" | BE+FE | P2 | S | — | [ ] |
+| A12 | Thức Tỉnh — phần còn sót: ô "+" nguồn nhận tướng (`UIGetAway`), khóa tướng ở các luồng tiêu hao khác — 🟡 ĐANG LÀM: khóa FE/BE + test đã có; mapping nguồn 97 tướng đã trích xuất, popup + route 6/7/148 đã nối; 165 còn chờ màn Viễn Chinh Classic | BE+FE | P2 | S | — | [ ] |
 | A13 | `Button_soul` đang bị dùng làm "Giải tán" — gốc là **Đúc Hồn**; chuyển Giải tán/Điều trả về đúng chỗ gốc | FE | P1 | S | — | [ ] |
 | **Đợt B — FE còn thiếu cho BE đã có / màn còn HTML tự dựng** |||||||
 | B1 | Cung Hades (Purgatory) — dựng FE từ `UITowerPurgatory` | FE | P1 | M | — | [ ] |
@@ -422,7 +422,9 @@ Làm xong:
 - **Còn phải áp:** `line.js` (đang ghi `${h.stars}★`), `summon.js` (`UIObtain`), `resonance.js`, `hero-upload.js`, thẻ tướng ở Đấu Trường/Tháp nếu có.
 
 ### A12 — Thức Tỉnh còn sót (P2) — 🟡 ĐANG LÀM
-- Ô "+" cuối danh sách `UIMyHeroUp` (`_type = 2`) mở `UIGetAway` (nguồn nhận tướng) — chưa triển khai; cần đối chiếu ID item/source từ dữ liệu APK, không suy diễn bằng ID bản thể.
+- Ô "+" cuối danh sách `UIMyHeroUp` (`_type = 2`) đã được thêm vào picker Thức Tỉnh và mở popup nguồn nhận theo mapping trích xuất từ `TAB_Item.u_SourceID` / `TAB_Source`; không suy diễn source ID từ ID bản thể.
+- Đã thêm `original-hero-getaway.json`: mapping 97 hero catalog entries; 96 có item row và source mapping, ID 52512 không có `TAB_Item` row (cần giữ trạng thái không có nguồn, không tự bịa). Các source thực tế tìm được: 6 (Triệu Hồi), 7 (Triệu Hồi Hệ), 148 (Tiệm hệ), 165 (Viễn Chinh Bụi Sao).
+- Popup đã nối source 6 → Triệu Hồi, 7 → tab Triệu Hồi Hệ, 148 → tab Tiệm hệ. Source 165 được hiển thị nhưng chưa thể điều hướng vì màn `UIExpedList` chưa có màn Classic tương ứng; popup báo rõ thay vì mở nhầm màn.
 - Đối chiếu khóa với Lua gốc:
   - Thức Tỉnh: tướng khóa không được làm phôi (BE đã chặn).
   - Nghiên Cứu / Điều Trả: tướng khóa vẫn hiện trong danh sách nhưng không chọn được; Chọn nhanh cũng loại tướng khóa.
@@ -430,7 +432,7 @@ Làm xong:
   - Cộng Hưởng (`UIResonanceSelect`): chỉ khóa tướng đã ở ô Cộng Hưởng; không kiểm tra `hero.lock`. Không tự thêm hạn chế khóa.
 - Đã sửa BE Điều Trả đơn, preview hàng loạt và Điều Trả hàng loạt để từ chối tướng khóa (TAB_Describe 1724); DTO sở hữu tướng trả thêm `locked`; FE giữ tướng khóa trong danh sách nhưng chặn chọn và Chọn nhanh.
 - Regression test mới: khóa tướng rồi gọi Điều Trả đơn / preview batch / batch dismantle đều phải bị từ chối.
-- PR #4: https://github.com/ThanhThanhV/arena/pull/4. Chưa merge; chỉ chuyển [x] sau CI PASS và hoàn tất ô "+" nguồn nhận tướng.
+- CI docs/code trước đó run 50022711913 attempt 2 đã PASS. Sau phần popup + mapping mới, cần chờ CI mới kiểm tra syntax/test. PR #4: https://github.com/ThanhThanhV/arena/pull/4. Chưa merge; chỉ chuyển [x] sau CI PASS và xử lý nguồn 165.
 
 ### A13 — `Button_soul` dùng sai chức năng (P1)
 - `heroes.js` đang gán `Button_soul` = "Giải tán" (điều trả tướng).
