@@ -22,7 +22,7 @@
 | **Nhiệm vụ** | `mission` (`TAB_DailyMission`/`DailyActive`/`Achievement`/`MainTask`/`MainQuest`) | ✅ `OriginalMissionService` + `/api/original/missions/**` đã gắn sự kiện tiến độ (daily + lifetime) trên 14 service; đã nối FE `UIDaily` (`misc.js`). Còn thiếu: `MainQuest` (C13) và các `Type` thuộc chế độ G1/G4 chưa mở | 85% |
 | **Tháp / Phó bản / Boss** | `tower` (`TAB_ClimbTower` 6.500, `TAB_PurgatoryTower`), `instance` (`TAB_Instance`), `boss` (`TAB_BossLevel`) | ✅ Tháp Vô Tận (Type 1) + Phó bản ngày theo bảng gốc. Cung Hades xong (đợt 3). Còn thiếu: tháp hệ (Type 2–6 / `racetower`), Boss thế giới | 50% |
 | **Đấu trường** | `arena` (`TAB_ArenaMonster`/`ArenaRankAward`/`ArenaAwardEveryday`) | 🟡 `ArenaService` prototype | 0% |
-| **Cửa hàng / Thư / Bạn / Guild** | `shop` (`TAB_Shop`/`TAB_Goods` 2.157), `mail`, `nfriend`, `faction` | 🟡 Có BE prototype | 0% |
+| **Cửa hàng / Thư / Bạn / Guild** | `shop` (`TAB_Shop`/`TAB_Goods` 2.157), `mail` (`TAB_Mail` 114), `nfriend`, `faction` | ✅ Cửa hàng gốc (`OriginalShopExtrasService`) + Thư gốc (`OriginalMailService` / `/api/original/mail/**`); Bạn bè / Guild còn prototype | 50% |
 | **Tướng** | `hero`, `lineup`, `skin`, `prophet`, `favour`, `exclusive` | 🟡 Phần lớn (GĐ 2–4); A2 đang chuẩn hóa đội hình: tự xếp tướng hướng dẫn 12516 vào slot giữa, không fallback prototype khi đội hình canonical trống | ~85% |
 | **Chế độ mở rộng** | `adventure`, `treasure`, `hallow`, `totem`, `card`, `orbment`, `resonate`, `stand`, `expedition`, `maze`… | ⬜ / 🟡 | 0–20% |
 
@@ -44,7 +44,7 @@
 | `boss` | 5 | BOSS_CHALLENGE / PLAY_BACK | BossLevel, BossLevelReward | `/api/pve/boss/**` prototype | 🟡 |
 | `arena` | 34 | RANK_CHALLENGE, RANK_REWARD, PRAISE, CHAMP_* | ArenaMonster, ArenaRandom, ArenaRankAward, ArenaAwardEveryday, ArenaUpAward | `ArenaService` prototype | 🟡 |
 | `shop` | 10 | BUY_GOODS, RENOVATE, SIMPLE_BUY | Shop, Goods, GoodsLimit | `ShopService` prototype | 🟡 |
-| `mail` | 8 | MAIL_LOAD/READ/DELETE | Mail | `PlayerExtrasService` mail prototype | 🟡 |
+| `mail` | 8 | MAIL_LOAD/READ/ALL_READ/DELETE | Mail (114), GlobleValue (60=40 thư, 61=30 ngày) | `/api/original/mail/**` (`OriginalMailService` + `OriginalMailCatalog`, FE `UIMail`/`UIMailReward`) | ✅ |
 | `nfriend` | 29 | APPLY, FIND, PRESENT… | — | `SocialService` | 🟡 |
 | `chat` | 7 | CHAT_CHANNEL | — | `ChatService` | 🟡 |
 | `faction` | 82 | Guild: CREATE/BUILD/DONE/BOSS/SKILL… | Guild*, GuildBoss*, GuildSkill | `GuildService` prototype | 🟡 |
@@ -144,6 +144,8 @@
 | Q3 | Khi nhận rương treo máy, mốc thời gian đặt lại về "bây giờ"; phần lẻ dưới 1 phút bị bỏ | Client đặt `boxaward_time = now` |
 | Q4 | Treo máy tính theo tốc độ của ải `levelid` hiện tại tại lúc nhận | Client `UIHookReward` đọc `TAB_Level[levelid].HangUpReward` |
 | Q5 | Ánh xạ ID vật phẩm gốc → cột `PlayerProfile` (bảng 3.1) | Hồ sơ prototype đã có các cột này |
+| Q7 | Cấp 3 thư khởi đầu 1 lần duy nhất cho mỗi người chơi (`seed_key` + soft-delete): `TAB_Mail[9999]` (300 KC `8002`, 50.000 Vàng `8001`, 2 Vé Cao Cấp `1003`), `TAB_Mail[28]` (200 Đá Tiến Bậc `1001`, 50.000 EXP Anh Hùng `8005`), và 1 thư thông báo chữ thuần (`configId=0`) | Server gốc gửi thư sự kiện/tân thủ phía server, APK không chứa lịch phát |
+| Q8 | Khi nhận thư mới làm vượt quá `TAB_GlobleValue[60]` (40 thư), tự động dọn thư đã đọc + đã nhận cũ nhất trước; nếu vẫn đầy thì dọn thư cũ nhất | APK chỉ ghi giới hạn 40 thư, không ghi thuật toán dọn phía server |
 
 ### 3.4 Kiểm thử
 - `OriginalCampaignApiIntegrationTest` (3 test) kiểm tra:

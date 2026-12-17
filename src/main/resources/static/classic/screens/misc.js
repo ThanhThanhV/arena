@@ -196,20 +196,50 @@ export async function openTasks() {
     return ui;
 }
 
-// ------------------------------------------------------------------ Thư (UIMail)
+// ------------------------------------------------------------------ Thư gốc (UIMail + UIMailReward — mail_pb / TAB_Mail)
+function mailAttachmentIcon(a) {
+    if (!a) return '/classic-game/res/icon/Item/item_8001.png';
+    if (a.itemType === 5001 || a.itemType === 6001) {
+        return heroHeadUrl(a.icon || a.itemId);
+    }
+    return `/classic-game/res/icon/Item/item_${a.icon || a.itemId}.png`;
+}
+
+function formatMailTimeLabel(m, maxDays = 30) {
+    const nowSec = Math.floor(Date.now() / 1000);
+    const createdSec = Number(m?.createTimeEpochSec || nowSec);
+    const passDays = Math.max(0, Math.floor((nowSec - createdSec) / 86400));
+    const leaveDays = Number.isFinite(Number(m?.daysRemaining)) ? Number(m.daysRemaining) : Math.max(0, maxDays - passDays);
+    // Khớp UIMail.lua:formatMailDay — TAB_Describe 842..845
+    if (leaveDays <= 3) {
+        return {
+            text: leaveDays > 0 ? `${leaveDays} ngày sau hết hạn` : 'Hôm nay hết hạn',
+            urgent: true,
+        };
+    }
+    if (passDays === 0) return { text: 'Hôm nay', urgent: false };
+    if (passDays <= 3) return { text: `${passDays} ngày trước`, urgent: false };
+    const d = new Date(createdSec * 1000);
+    return {
+        text: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`,
+        urgent: false,
+    };
+}
+
 export async function openMail() {
     const ui = await openHvbvScreen('UIMail', { touchClose: false });
     ui.all('Button_back').forEach(b => ui.click(b, () => ui.close()));
-    ui.hide('Button_mail_del');
+    ui.show('Button_mail_del', true);
+    ui.text('Text_mail_del', 'Xóa đã đọc');
     ui.text('Text_mail_draw', 'Nhận hết');
     ui.text('Text_mail_prompt', 'Chưa có thư');
     const tpl = ui.el('Panel_mail_item');
-    if (tpl) tpl.querySelectorAll('.hvu-text').forEach(el => { if (/已读/.test(el.textContent || '')) el.textContent = 'Đã đọc'; });
+    if (tpl) tpl.querySelectorAll('.hvu-text').forEach(el => { if (/[\u4e00-\u9fff]/.test(el.textContent || '')) el.textContent = 'Đã đọc'; });
     let box = null;
 
     async function load() {
         try {
-            box = await GameApi.getMail();
+            box = await GameApi.getOriginalMail();
             draw();
         } catch (e) {
             showToast(e.message || 'Không tải được hộp thư', true);
@@ -218,10 +248,21 @@ export async function openMail() {
 
     function draw() {
         const mails = box?.mails || [];
+        const maxCount = Number(box?.maxCount || 40);
+        const expireDays = Number(box?.expireDays || 30);
         ui.show('Panel_have_mail', mails.length > 0);
         ui.show('Panel_no_mail', mails.length === 0);
         const num = ui.el('Text_mail_num');
-        if (num) { num.textContent = `${mails.length} thư • ${box?.unread || 0} chưa đọc`; num.style.left = '420px'; num.style.bottom = '1052px'; num.style.width = '240px'; num.style.justifyContent = 'flex-end'; num.style.fontSize = '20px'; num.style.color = '#7a3d00'; num.style.textShadow = 'none'; }
+        if (num) {
+            num.textContent = `${mails.length}/${maxCount} • ${box?.unreadCount || 0} chưa đọc`;
+            num.style.left = '396px';
+            num.style.bottom = '1052px';
+            num.style.width = '264px';
+            num.style.justifyContent = 'flex-end';
+            num.style.fontSize = '19px';
+            num.style.color = '#7a3d00';
+            num.style.textShadow = 'none';
+        }
         const list = ui.el('ListView_mail');
         if (!list || !tpl) return;
         list.style.gap = '6px';
@@ -252,10 +293,14 @@ export async function openMail() {
                 t.style.textOverflow = 'ellipsis';
             }
             const tm = r('Text_mail_time');
+            const timeInfo = formatMailTimeLabel(m, expireDays);
             if (tm) {
-                tm.textContent = m.attachmentLabel ? `Đính kèm: ${m.attachmentLabel}` : 'Thư thông báo';
+                const sub = m.hasAttachment && m.attachmentSummary
+                    ? `${timeInfo.text} • ${m.attachmentSummary}`
+                    : `${timeInfo.text} • Thư thông báo`;
+                tm.textContent = sub;
                 tm.style.display = 'block';
-                tm.style.color = '#7a4414';
+                tm.style.color = timeInfo.urgent ? '#d84b83' : '#7a4414';
                 tm.style.textShadow = 'none';
                 tm.style.left = '72px';
                 tm.style.width = '352px';
@@ -269,11 +314,11 @@ export async function openMail() {
             }
             const fr = r('Text_mail_from');
             if (fr) {
-                fr.textContent = m.sender || 'Học Viện';
+                fr.textContent = m.sender || 'Hệ thống';
                 fr.style.bottom = '30px';
-                fr.style.left = '430px';
-                fr.style.width = '165px';
-                fr.style.maxWidth = '165px';
+                fr.style.left = '412px';
+                fr.style.width = '112px';
+                fr.style.maxWidth = '112px';
                 fr.style.fontSize = '13px';
                 fr.style.whiteSpace = 'nowrap';
                 fr.style.overflow = 'hidden';
@@ -282,45 +327,188 @@ export async function openMail() {
                 fr.style.color = '#5c3310';
                 fr.style.textShadow = 'none';
             }
-            const rd = r('Image_mail_read_icon'); if (rd) rd.classList.toggle('hvu-hide', !m.read);
-            const txr = r('Text_read'); if (txr) { txr.textContent = m.claimed || !m.attachmentLabel ? 'Đã đọc' : 'Chưa nhận'; txr.style.color = '#6e3a10'; txr.style.textShadow = 'none'; }
-            row.querySelectorAll('.hvu-text').forEach(el => { if (/已读/.test(el.textContent || '')) el.textContent = 'Đã đọc'; });
-            const it = r('Image_mail_have_item'); if (it) it.classList.toggle('hvu-hide', !m.attachmentLabel || m.claimed);
-            row.onclick = (ev) => { ev.stopPropagation(); openOne(m); };
+            const rd = r('Image_mail_read_icon'); if (rd) rd.classList.toggle('hvu-hide', !m.readed);
+            const txr = r('Text_read');
+            if (txr) {
+                txr.textContent = m.hasAttachment && m.claimed ? 'Đã nhận' : (m.readed ? 'Đã đọc' : 'Chưa nhận');
+                txr.style.color = '#6e3a10';
+                txr.style.textShadow = 'none';
+            }
+            row.querySelectorAll('.hvu-text').forEach(el => { if (/[\u4e00-\u9fff]/.test(el.textContent || '')) el.textContent = 'Đã đọc'; });
+            const it = r('Image_mail_have_item'); if (it) it.classList.toggle('hvu-hide', !m.hasAttachment || m.claimed);
+            row.onclick = (ev) => { ev.stopPropagation(); openMailDetail(m); };
             list.appendChild(row);
         });
     }
 
-    async function openOne(m) {
-        if (!m.read) { try { await GameApi.readMail(m.id); } catch { /* bỏ qua */ } }
-        const canClaim = !!m.attachmentLabel && !m.claimed;
-        const ok = await openComicConfirmModal({
-            ribbonPrefix: 'Thư',
-            ribbonAccent: m.sender || 'Học Viện',
-            title: m.title,
-            desc: m.body,
-            sub: m.attachmentLabel ? `Đính kèm: ${m.attachmentLabel}${m.claimed ? ' (đã nhận)' : ''}` : '',
-            confirmLabel: canClaim ? 'Nhận' : 'Đóng',
-            cancelLabel: 'Đóng',
-        });
-        if (ok && canClaim) {
+    async function openMailDetail(m) {
+        // Khớp UIMailReward.lua: thư không có đính kèm tự gửi MSG_MAIL_READ_REQ ngay khi mở
+        if (!m.hasAttachment && !m.readed) {
             try {
-                await GameApi.claimMail(m.id);
-                showToast(`Đã nhận: ${m.attachmentLabel}`);
-                await refreshState();
-            } catch (e) { showToast(e.message || 'Không nhận được', true); }
+                const res = await GameApi.readOriginalMail(m.id);
+                if (res?.mailbox) {
+                    box = res.mailbox;
+                    const updated = (box.mails || []).find(x => x.id === m.id);
+                    if (updated) m = updated;
+                    draw();
+                }
+            } catch { /* bỏ qua */ }
         }
-        await load();
+
+        const dlg = await openHvbvScreen('UIMailReward', { touchClose: true });
+        dlg.overlay.style.zIndex = '1360';
+        dlg.root.querySelectorAll('.hvu-text').forEach(el => {
+            if (!el.children.length && /[\u4e00-\u9fff]/.test(el.textContent || '')) el.textContent = '';
+        });
+        dlg.hide('Panel_item');
+        dlg.hide('Text_sent');
+        dlg.hide('Text_sent_name');
+
+        const titleEl = dlg.el('Text_title_des');
+        if (titleEl) {
+            titleEl.textContent = m.title || 'Thư hệ thống';
+            titleEl.style.display = 'block';
+            titleEl.style.left = '150px';
+            titleEl.style.width = '490px';
+            titleEl.style.maxWidth = '490px';
+            titleEl.style.fontSize = '22px';
+            titleEl.style.color = '#4a280a';
+            titleEl.style.textShadow = 'none';
+            titleEl.style.whiteSpace = 'nowrap';
+            titleEl.style.overflow = 'hidden';
+            titleEl.style.textOverflow = 'ellipsis';
+        }
+
+        const timeEl = dlg.el('Text_mail_time');
+        const tInfo = formatMailTimeLabel(m, Number(box?.expireDays || 30));
+        if (timeEl) {
+            timeEl.textContent = `Người gửi: ${m.sender || 'Hệ thống'} • ${tInfo.text}`;
+            timeEl.style.display = 'block';
+            timeEl.style.left = '150px';
+            timeEl.style.bottom = '756px';
+            timeEl.style.width = '490px';
+            timeEl.style.height = '24px';
+            timeEl.style.fontSize = '15px';
+            timeEl.style.color = tInfo.urgent ? '#d84b83' : '#7a4414';
+            timeEl.style.textShadow = 'none';
+        }
+
+        const contentEl = dlg.el('Text_content');
+        if (contentEl) {
+            contentEl.textContent = m.content || '';
+            contentEl.style.display = 'block';
+            contentEl.style.left = '76px';
+            contentEl.style.bottom = '618px';
+            contentEl.style.width = '568px';
+            contentEl.style.height = '126px';
+            contentEl.style.fontSize = '18px';
+            contentEl.style.lineHeight = '1.45';
+            contentEl.style.color = '#4a280a';
+            contentEl.style.textShadow = 'none';
+            contentEl.style.whiteSpace = 'pre-wrap';
+            contentEl.style.overflowY = 'auto';
+        }
+
+        const canClaim = m.hasAttachment && !m.claimed;
+        dlg.show('Image_is_read', Boolean(m.readed && !canClaim));
+        dlg.show('Image_no_open', Boolean(!m.readed || canClaim));
+
+        const rewardPanel = dlg.el('Panel_reward_mall');
+        const rewardList = dlg.el('ListView_mail_reward');
+        const rewardDes = dlg.el('Text_reward_des');
+        if (rewardDes) {
+            rewardDes.textContent = m.hasAttachment ? (m.claimed ? 'Đính kèm (đã nhận)' : 'Đính kèm') : '';
+            rewardDes.style.color = '#7a3d00';
+            rewardDes.style.textShadow = 'none';
+            rewardDes.style.width = '240px';
+            rewardDes.style.left = '176px';
+            rewardDes.style.justifyContent = 'center';
+        }
+        if (rewardPanel) rewardPanel.classList.toggle('hvu-hide', !m.hasAttachment);
+        if (rewardList) {
+            rewardList.innerHTML = '';
+            rewardList.style.display = 'flex';
+            rewardList.style.flexDirection = 'row';
+            rewardList.style.alignItems = 'center';
+            rewardList.style.justifyContent = (m.attachments || []).length <= 4 ? 'center' : 'flex-start';
+            rewardList.style.gap = '14px';
+            rewardList.style.overflowX = 'auto';
+            (m.attachments || []).forEach(a => {
+                const holder = document.createElement('div');
+                holder.style.cssText = 'position:relative;width:104px;height:104px;flex:0 0 auto;cursor:pointer';
+                holder.title = `${a.name} ×${fmt(a.count)}`;
+                mountItem(holder, itemCell({
+                    icon: mailAttachmentIcon(a),
+                    quality: Math.max(2, Math.min(6, a.quality || 3)),
+                    count: a.count,
+                }));
+                if (m.claimed) {
+                    const mark = document.createElement('div');
+                    mark.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;'
+                        + 'background:rgba(0,0,0,.45);color:#ffe873;font-size:16px;font-weight:800;border-radius:10px';
+                    mark.textContent = 'Đã nhận';
+                    holder.appendChild(mark);
+                }
+                holder.onclick = (ev) => {
+                    ev.stopPropagation();
+                    showToast(`${a.name} ×${fmt(a.count)}`);
+                };
+                rewardList.appendChild(holder);
+            });
+        }
+
+        const btnClaim = dlg.el('Button_sure_get');
+        const btnDel = dlg.el('Button_back');
+        if (btnClaim) {
+            dlg.text('Text_sure_get', canClaim ? 'Nhận' : 'Đã nhận');
+            btnClaim.style.left = '279px';
+            btnClaim.classList.toggle('hvu-hide', !canClaim);
+            dlg.click(btnClaim, () => withActionLock(async () => {
+                try {
+                    const res = await GameApi.readOriginalMail(m.id);
+                    showToast(res?.message || 'Đã nhận thưởng đính kèm!');
+                    if (res?.mailbox) box = res.mailbox;
+                    dlg.close();
+                    await refreshState();
+                    draw();
+                } catch (e) { showToast(e.message || 'Không nhận được', true); }
+            }));
+        }
+        if (btnDel) {
+            dlg.text('Text_back', 'Xóa');
+            btnDel.style.left = '279px';
+            btnDel.classList.toggle('hvu-hide', canClaim);
+            dlg.click(btnDel, () => withActionLock(async () => {
+                try {
+                    const res = await GameApi.deleteOriginalMail([m.id]);
+                    showToast(res?.message || 'Xóa thành công');
+                    if (res?.mailbox) box = res.mailbox;
+                    dlg.close();
+                    draw();
+                } catch (e) { showToast(e.message || 'Không xóa được', true); }
+            }));
+        }
     }
 
     ui.click('Button_mail_draw', () => withActionLock(async () => {
         try {
-            await GameApi.claimAllMail();
-            showToast('Đã nhận toàn bộ đính kèm');
+            const res = await GameApi.claimAllOriginalMail();
+            showToast(res?.message || 'Đã nhận toàn bộ đính kèm');
+            if (res?.mailbox) box = res.mailbox;
             await refreshState();
-            await load();
+            draw();
         } catch (e) { showToast(e.message || 'Không nhận được', true); }
     }));
+
+    ui.click('Button_mail_del', () => withActionLock(async () => {
+        try {
+            const res = await GameApi.deleteOriginalMail(null);
+            showToast(res?.message || 'Xóa thành công');
+            if (res?.mailbox) box = res.mailbox;
+            draw();
+        } catch (e) { showToast(e.message || 'Không xóa được thư đã đọc', true); }
+    }));
+
     await load();
     return ui;
 }

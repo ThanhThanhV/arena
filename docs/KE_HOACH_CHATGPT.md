@@ -90,7 +90,7 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
 | **Đợt C — Thay BE prototype bằng logic gốc** |||||||
 | C1 | Đấu Trường gốc (`arena_pb`) | BE+FE | P1 | L | A2 | [ ] |
 | C2 | Săn Boss gốc (`boss_pb`, tab Boss trong Mạo Hiểm) | BE+FE | P1 | M | — | [ ] |
-| C3 | Thư gốc (`mail_pb`, `TAB_Mail`) | BE+FE | P1 | S | — | [ ] |
+| C3 | Thư gốc (`mail_pb`, `TAB_Mail`) — ✅ HOÀN THÀNH (xuất `original-mail.json` 114 mẫu + giới hạn 40 thư / 30 ngày, BE `OriginalMailService` + `/api/original/mail/**` trao đính kèm qua `OriginalRewardService`, FE `UIMail` + `UIMailReward` CSB gốc, kiểm thử tích hợp 225/225 + kiểm thử trình duyệt live PASS 100%) | BE+FE | P1 | S | — | [x] |
 | C4 | Phúc Lợi: Quà VIP theo `TAB_Vip`/`VipPrivilege`/`VipShow` | BE+FE | P1 | S | A5 | [ ] |
 | C5 | Tháp Hệ gốc (`UITowerRace`, `TAB_RaceTowerOpen` + `TAB_Tower`) | BE+FE | P1 | M | — | [ ] |
 | C6 | Thần Khí gốc (`artifact_pb`, `TAB_Artifact*`) | BE+FE | P2 | L | — | [ ] |
@@ -301,7 +301,8 @@ Tất cả nằm trong `screens/misc.js` (riêng UI-6 ở `main.js`). Chi tiết
 - **Gốc:** `boss_pb` (`BOSS_CHALLENGE`), `TAB_BossLevel`, `TAB_BossLevelReward`. Client: tìm trong `src/app/adventure/` và `src/app/mythboss/`.
 - **Làm:** Viết `/api/original/boss/**` (dùng chung `OriginalMonsterBattleService`), mốc sát thương, thưởng, lượt. Nối lại FE.
 
-### C3 — Thư gốc (P1)
+### C3 — Thư gốc (P1) — ✅ HOÀN THÀNH
+> Trạng thái cập nhật 2026-12-17 (Gemini): Đã xuất `original-mail.json` (114 mẫu `TAB_Mail`, `TAB_GlobleValue[60]=40`, `TAB_GlobleValue[61]=30`) qua `art-src/tools/hvbv_original_tables.py` và xuất bố cục `UIMailReward.json`. Đã triển khai `OriginalMailCatalog`, `OriginalMailMessage` (bảng mới `original_mail_messages` hỗ trợ soft-delete tránh tái cấp thư khởi đầu), `OriginalMailService` và `/api/original/mail/**` (`GET`, `/{id}/read`, `/{id}/claim`, `/claim-all`, `/delete`), trao đính kèm qua `OriginalRewardService`, gắn dọn Guest trong `GuestCleanupService` và gửi thư `TAB_Mail[1]` khi gia nhập/lập Guild trong `GuildService`. Đã nối FE `UIMail` + popup `UIMailReward` trong `screens/misc.js` (nút `Xóa đã đọc`, `Nhận hết`, hiển thị icon `TAB_Item`, định dạng hạn dùng theo `UIMail.lua`, dọn chữ Trung chỉ trên node lá để giữ nhãn `Nhận`/`Xóa`). Kiểm thử: `OriginalMailApiIntegrationTest` + toàn bộ `mvn -B test` **225/225 xanh**, kiểm thử trình duyệt live trên `http://localhost:8080/` PASS 100% (0 lỗi console, 0 lỗi mạng, 0 chữ Trung).
 - **Gốc:** `TAB_Mail`, `mail_pb` (`MAIL_LOAD/READ/DELETE`), `src/app/email/UIMail.lua`, `UIMailReward.lua`.
 - **Làm:**
   - Thư hệ thống theo `TAB_Mail`; đính kèm trao qua `OriginalRewardService`.

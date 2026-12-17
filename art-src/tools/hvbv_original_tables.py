@@ -283,9 +283,27 @@ def main(datadir, outdir):
     }
     items_json = {'schemaVersion': 1, 'sourceFiles': src('TAB_Item'), 'items': item_rows}
 
+    # ---------------- mail (TAB_Mail + TAB_GlobleValue 60/61)
+    _, mail_tab = rows(datadir, 'TAB_Mail')
+    mail_rows = [{
+        'id': k,
+        'title': d['s_Title'],
+        'content': d['s_Content'],
+        'from': d['s_From'],
+        'excel': [x for x in (d['u_Excel'] or []) if isinstance(x, str)],
+        'field': [x for x in (d['u_Field'] or []) if isinstance(x, str)],
+    } for k, d in sorted(mail_tab.items())]
+    mail_json = {
+        'schemaVersion': 1,
+        'sourceFiles': src('TAB_Mail', 'TAB_GlobleValue'),
+        'maxMailCount': int(globle[60]['Value']),
+        'expireDays': int(globle[61]['Value']),
+        'mails': mail_rows,
+    }
+
     os.makedirs(outdir, exist_ok=True)
     for name, obj in (('original-pve.json', pve), ('original-campaign.json', campaign), ('original-missions.json', missions),
-                      ('original-drops.json', drops_json), ('original-items.json', items_json)):
+                      ('original-drops.json', drops_json), ('original-items.json', items_json), ('original-mail.json', mail_json)):
         with open(os.path.join(outdir, name), 'w', encoding='utf-8') as f:
             json.dump(obj, f, ensure_ascii=False, separators=(',', ':'))
         print(name, os.path.getsize(os.path.join(outdir, name)))

@@ -23,7 +23,7 @@
 
 | Chức năng | Màn gốc | Trạng thái | Ghi chú | Task |
 |---|---|---|---|---|
-| Thành Chính | `UICity` | 🟡 | Kéo ngang, nút công trình theo `TAB_OpenShow`; ẩn chữ DOM trùng texture, khôi phục texture Ra Trận | A5 (UI-6, browser chưa xác nhận) |
+| Thành Chính | `UICity` | ✅ | Kéo ngang, nút công trình theo `TAB_OpenShow`; đã ẩn chữ DOM trùng texture, bổ sung hiệu ứng nút Ra Trận (kiểm thử live PASS) | A5 (UI-6 ✅) |
 | Anh Hùng | `UIMyHeroBag` / `UIMyHero` | 🟡 | Xem mục 4 | A7, A11–A13, C10, E1, E7 |
 | Túi | `UIBag` | 🟡 | Túi gốc có (dùng/bán/ghép); còn lẫn đồ prototype | B4 |
 | Ra Trận | `UIHook` | 🟡 | Ải / treo máy / Tốc chiến / bản đồ / rương chương theo gốc; còn mục 6 | A1–A4 |
@@ -52,16 +52,16 @@
 | Điện Anh Linh | `UIHeroUpload` | 110 | 🟡 | Có BE + FE (Gemini); số ô đang là QUY ƯỚC VIP0 | G6 |
 | Máy Dẫn Lực | `UIForceMain` (`force/` 26 màn, giao thức `orbment_pb`, `TAB_Orbment*`) | 80 | ⬜ | | E5 |
 | Xếp hạng | `UIRank` | 13 | 🟡 | BE `RankService` riêng | C12 |
-| Thư | `UIMail` | 6 | 🟡 | BE prototype; lỗi cắt chữ | C3, A5 |
+| Thư | `UIMail` / `UIMailReward` | 6 | ✅ | BE gốc `OriginalMailService` (`TAB_Mail` 114, `TAB_GlobleValue` 60/61, trao quà `OriginalRewardService`) + FE `UIMail`/`UIMailReward` CSB gốc (kiểm thử live PASS) | C3 ✅, A5 ✅ |
 | Bạn bè | `UIFriend` | 6 | 🟡 | BE prototype | C12 |
 | Video (phát lại) | `UIVideo` | 20 | ⬜ | Lưu & xem lại báo cáo trận | G7 |
-| Nhiệm vụ ngày | `UIDaily` | 6 | ✅/🟡 | `OriginalMissionService` (Gemini); cần gắn đếm tiến độ | B3 |
+| Nhiệm vụ ngày | `UIDaily` | 6 | ✅ | `OriginalMissionService` đã gắn sự kiện tiến độ (daily + lifetime) trên 14 service BE (223/223 test xanh) | B3 ✅ |
 
 ## 3. Mạo Hiểm (`TAB_Adventure`)
 
 | Chế độ | Màn gốc | Mở ở cấp | Trạng thái | Task |
 |---|---|---|---|---|
-| Phó bản ngày | `UIAdventureDaily` | 15 | ✅ BE / 🟡 FE (chưa hiện trận) | A1 |
+| Phó bản ngày | `UIAdventureDaily` | 15 | ✅ | BE gốc + FE CSB gốc đã sửa lỗi overlay & thanh 7 tab (kiểm thử live PASS) | A1 ✅ |
 | Khiêu Chiến Giới Hạn | `UIAdventureTrial*` | 25 | ⬜ | G1 |
 | Xâm Lược Xeno | `UIChampion*` | 30 | ⬜ | G1 |
 | Thánh Điện Dũng Sĩ | `UITemple*` | 35 | ⬜ | G1 |

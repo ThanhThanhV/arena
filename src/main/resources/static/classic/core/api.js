@@ -162,6 +162,14 @@ export const GameApi = {
     buyOriginalGold: (tierId) => requestJson(`/api/original/gold/buy/${tierId}`, { method: 'POST' }),
     getOriginalOnline: () => requestJson('/api/original/online'),
     claimOriginalOnline: (id) => requestJson(`/api/original/online/${id}/claim`, { method: 'POST' }),
+    // C3: Hộp Thư gốc (mail_pb: MSG_MAIL_LOAD / READ / ALL_READ / DELETE, TAB_Mail)
+    getOriginalMail: () => requestJson('/api/original/mail'),
+    readOriginalMail: (id) => requestJson(`/api/original/mail/${id}/read`, { method: 'POST' }),
+    claimAllOriginalMail: () => requestJson('/api/original/mail/claim-all', { method: 'POST' }),
+    deleteOriginalMail: (mailIds = null) => requestJson('/api/original/mail/delete', {
+        method: 'POST',
+        body: JSON.stringify({ mailIds: mailIds && mailIds.length ? mailIds : null }),
+    }),
     // GĐ 3.5–3.8: Kho đồ canonical, Trang bị/Rune/Thiên Phú/Bảo Khí & Thức Tỉnh/Tái Sinh/Điều Trả
     getOriginalHeroLoadout: (instanceId) => requestJson(`/api/original-heroes/loadout/${instanceId}`),
     getOriginalEquipmentCatalogForSlot: (originalHeroId, slotIndex) =>

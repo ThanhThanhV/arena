@@ -87,10 +87,16 @@ public class GuildService {
     private final QuestService questService;
 
     private OriginalMissionService missionService;
+    private OriginalMailService mailService;
 
     @Autowired(required = false)
     public void setMissionService(OriginalMissionService missionService) {
         this.missionService = missionService;
+    }
+
+    @Autowired(required = false)
+    public void setMailService(OriginalMailService mailService) {
+        this.mailService = mailService;
     }
 
     public GuildService(PlayerBootstrapService bootstrapService,
@@ -232,6 +238,9 @@ public class GuildService {
         member.setGuildId(guild.getId());
         member.setRoleTitle("Hội Trưởng");
         memberRepo.save(member);
+        if (mailService != null) {
+            mailService.sendSystemMail(profile.getId(), 1, List.of(guild.getName()), List.of());
+        }
 
         return getOverview();
     }
@@ -258,6 +267,9 @@ public class GuildService {
         member.setGuildId(guild.getId());
         member.setRoleTitle("Thành Viên");
         memberRepo.save(member);
+        if (mailService != null) {
+            mailService.sendSystemMail(profile.getId(), 1, List.of(guild.getName()), List.of());
+        }
 
         return getOverview();
     }
