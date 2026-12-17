@@ -1,7 +1,6 @@
 // Classic — Điện Anh Linh (UIHeroUpload + UIHeroUploadSelect + UIHeroUploadAchivement CSB gốc)
 // Dữ liệu canonical từ TAB_HeroSoul (39 tướng), TAB_HeroSoulReward (17 mốc) và TAB_Drop (58001–58017).
-import { itemCell, openHvbvScreen } from '../engine/csb-ui.js';
-import { originalStarBadge } from '../engine/csb-ui.js';
+import { itemCell, openHvbvScreen, originalStarBadge } from '../engine/csb-ui.js';
 import { GameApi } from '../core/api.js';
 import { fmtCompact, refreshState, showToast, withActionLock } from '../core/state.js';
 import { openComicConfirmModal } from '../core/confirm.js';
