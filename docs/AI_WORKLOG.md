@@ -664,3 +664,13 @@ Branch: `v2-classic`
 - `summon.js` đã dùng các panel sao gốc `Panel_star_1..5`, không thay đổi ở lượt này.
 - Thêm helper `originalStarBadge` dùng `setOriginalStars` và texture APK (1–5★ vàng, 6–9★ tím, 10★+ đỏ / số cấp) để các thẻ compact dùng chung một cách hiển thị.
 - Thay badge chữ ở bốn màn trên bằng sprite sao gốc; chưa tuyên bố hoàn tất trước khi kiểm tra JS syntax/CI và đối chiếu runtime.
+
+
+## 2026-12-17 — A12 selective integration into v2-classic · Agent: ChatGPT
+
+- PR #4 could not be merged normally because it conflicts with changes already integrated by A13. Did not force-merge or overwrite the target branch.
+- Integrated the A12 source-backed changes directly into `v2-classic`: `original-hero-getaway.json` (97 hero entries), the `UIGetAway`-style acquisition popup, source routes 6/7/148, and the optional initial tab in faction summon.
+- Verified the target branch already contains the A13-compatible locked-hero guards, `OwnedInstanceDto.locked`, the actual `heroes[].instances[]` collection mapping, and their regression coverage; preserved those newer fixes rather than replacing files with the older PR snapshot.
+- Source 165 (Viễn Chinh Bụi Sao) remains explicitly incomplete because Classic `UIExpedList` is not integrated. The popup reports this limitation instead of navigating to a wrong screen.
+- A12 remains 🟡, not complete. PR #4's earlier CI run `50051210501` passed, but CI must be rerun on the new `v2-classic` HEAD before claiming this integration is verified.
+- No changes made to `master`.
