@@ -44,6 +44,7 @@ async function fetchOwnedWithCatalog() {
             ...inst,
             originalHeroId,
             locked: !!inst.locked,
+            breakthrough: Number(inst.breakthroughLevel ?? inst.breakthrough ?? 0),
             name: meta.originalName || meta.name || `Anh Hùng #${originalHeroId}`,
             race: Number(meta.race || 1),
             modelId: inst.selectedModelId || meta.modelId || String(originalHeroId),
