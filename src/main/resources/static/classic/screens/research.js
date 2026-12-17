@@ -38,6 +38,7 @@ async function fetchOwnedWithCatalog() {
         const meta = catById.get(Number(inst.originalHeroId)) || {};
         return {
             ...inst,
+            locked: !!inst.locked,
             name: meta.originalName || meta.name || `Anh Hùng #${inst.originalHeroId}`,
             race: Number(meta.race || 1),
             modelId: inst.selectedModelId || meta.modelId || String(inst.originalHeroId),
@@ -168,7 +169,7 @@ export async function openResearch(initialTab = 1) {
     function renderSendBackTab() {
         const list = ui.el('ListView_back_hero');
         if (!list) return;
-        const candidates = owned.filter(h => !h.deployed && (!raceFilter || h.race === raceFilter));
+        const candidates = owned.filter(h => !h.locked && !h.deployed && (!raceFilter || h.race === raceFilter));
         ui.text('Text_send_hero', `Có thể điều trả: ${candidates.length}`);
         ui.text('Text_hero_num_now', `Đã chọn: ${selectedSendIds.size}/20`);
 
@@ -249,7 +250,7 @@ export async function openResearch(initialTab = 1) {
 
     ui.click('Button_put', () => {
         selectedSendIds.clear();
-        const eligible = owned.filter(h => !h.deployed && h.level <= 1 && h.stars <= 5);
+        const eligible = owned.filter(h => !h.locked && !h.deployed && h.level <= 1 && h.stars <= 5);
         const limit = Math.min(20, Math.max(0, owned.length - 1), eligible.length);
         for (let i = 0; i < limit; i++) selectedSendIds.add(eligible[i].instanceId);
         if (!selectedSendIds.size) showToast('Không có tướng dự bị cấp 1 (≤5★) để chọn nhanh.');
@@ -289,7 +290,7 @@ export async function openResearch(initialTab = 1) {
 
     ui.click('Button_send', () => doBatchSend([...selectedSendIds]));
     ui.click('Button_fastput', () => {
-        const ids = owned.filter(h => !h.deployed && h.level <= 1 && h.stars <= 5)
+        const ids = owned.filter(h => !h.locked && !h.deployed && h.level <= 1 && h.stars <= 5)
             .slice(0, Math.min(20, Math.max(0, owned.length - 1)))
             .map(h => h.instanceId);
         doBatchSend(ids);
