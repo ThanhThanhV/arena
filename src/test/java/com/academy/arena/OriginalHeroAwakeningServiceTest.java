@@ -207,6 +207,20 @@ class OriginalHeroAwakeningServiceTest {
     }
 
     @Test
+    void lockedHeroesCannotBeDismantledOrIncludedInBatchPreview() {
+        OriginalHeroInstance locked = spawn(12516L, 5, 1);
+        awakeningService.setLocked(locked.getId(), true);
+
+        assertThatThrownBy(() -> awakeningService.dismantleHero(locked.getId()))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("khóa");
+        assertThatThrownBy(() -> awakeningService.previewBatchDismantle(List.of(locked.getId())))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("khóa");
+        assertThatThrownBy(() -> awakeningService.batchDismantle(List.of(locked.getId())))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("khóa");
+        assertThat(heroRepo.findById(locked.getId())).isPresent();
+    }
+
+    @Test
     void resonanceFodderIsConfirmedInPreviewAndRemovedWhenConsumed() {
         // Tohka 41514 6★→7★ cần 4 tướng hệ Thần Minh 5★; phôi Cộng Hưởng phải được gỡ trước khi tiêu hao.
         OriginalHeroInstance target = spawn(41514L, 6, 1);
