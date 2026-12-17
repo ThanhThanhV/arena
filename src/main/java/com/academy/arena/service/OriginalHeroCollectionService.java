@@ -68,7 +68,8 @@ public class OriginalHeroCollectionService {
             int level,
             int stars,
             int breakthroughLevel,
-            String selectedModelId
+            String selectedModelId,
+            boolean locked
     ) {
         static OwnedInstanceDto from(OriginalHeroInstance hero) {
             return new OwnedInstanceDto(
@@ -76,7 +77,8 @@ public class OriginalHeroCollectionService {
                     hero.getLevel(),
                     hero.getStars(),
                     hero.getBreakthrough(),
-                    hero.getSelectedModelId()
+                    hero.getSelectedModelId(),
+                    hero.isLocked()
             );
         }
     }
