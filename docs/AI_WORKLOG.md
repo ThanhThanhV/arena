@@ -1,3 +1,21 @@
+## 2026-12-17 — A8 làm test APK độc lập môi trường CI · Agent: ChatGPT
+
+Branch: `gpt/A8-apk-tests-optional`
+
+- **Hiện trạng xác nhận:** `OriginalHeroAssetMappingTest` đang hard-code `src/main/java/com/academy/arena/game/assets/res`; `OriginalHeroAcquisitionCatalogTest` đang hard-code đường dẫn `src/main/java/com/academy/arena/game/assets/src/data/TAB_GuideTask_1.lua`. Cả hai khiến test phụ thuộc APK được commit trong repository.
+- **Thay đổi:** hai test lấy thư mục APK từ system property `academy.classic.game-dir`, fallback sang environment variable `ACADEMY_CLASSIC_GAME_DIR`. Nếu không cấu hình hoặc thiếu file APK thì dùng JUnit `Assumptions.assumeTrue` để skip đúng phần kiểm tra cần APK; các test catalog không phụ thuộc APK vẫn chạy.
+- **Kiểm tra:** thay đổi đang chờ CI trên branch/PR; chưa tuyên bố test đã pass.
+- **Phạm vi:** không sửa hoặc thêm tài sản APK; chỉ thay đổi test và cập nhật kế hoạch/worklog.
+
+## 2026-12-17 — A6 API thiếu tham số trả 500 · Agent: ChatGPT
+
+Branch: `v2-classic`
+
+- Thêm handler riêng cho `MissingServletRequestParameterException`, trả HTTP 400 với tên tham số thiếu; không thay đổi handler lỗi hệ thống.
+- Thêm `ApiExceptionHandlerIntegrationTest`: gọi `POST /api/original-heroes/loadout/equipment/craft` thiếu `configId`, assert HTTP 400 và JSON `status=400`, message `Thiếu tham số bắt buộc: configId.`.
+- CI workflow run `49997810428` trên commit `e63775c8925b627aab5ecc023ddb266b734cfcc7` **PASS**.
+- **Trạng thái:** A6 hoàn thành ở mức code, integration test và CI. Không có yêu cầu browser runtime.
+
 ## 2026-12-17 — A5 UI-1…UI-6 · Agent: ChatGPT
 
 Branch: `v2-classic`

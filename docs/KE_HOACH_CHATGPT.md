@@ -71,9 +71,9 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
 | A3 | Thống nhất lực chiến UIHook / VS theo `MonsterFightValue` từ APK — 🟢 CODE REVIEW + CI PASS (browser chưa kiểm tra) | BE+FE | P1 | S | — | [x] |
 | A4 | Marker đầu tướng UIMap dùng ảnh đầu tướng canonical; fallback `herohead_0` — 🟢 CODE REVIEW + CI PASS (browser chưa kiểm tra) | FE | P2 | S | — | [x] |
 | A5 | 6 lỗi UI trong `BUG_AUDIT_CLASSIC.md` (UI-1…UI-6) — 🟢 CODE REVIEW + CI PASS; browser visual chưa xác nhận | FE | P1/P2 | M | — | [ ] |
-| A6 | API thiếu tham số trả 500 thay vì 400 — 🟡 ĐANG SỬA: bắt riêng MissingServletRequestParameterException + integration test | BE | P2 | S | — | [ ] |
+| A6 | API thiếu tham số trả 500 thay vì 400 — 🟢 CODE REVIEW + INTEGRATION TEST + CI PASS | BE | P2 | S | — | [x] |
 | A7 | Kiểm tra lại Thức Tỉnh sau khi sửa nguyên liệu + phôi đang ra trận *(Claude đã làm phần logic 2026-12-17, còn kiểm tra trên trình duyệt)* | BE+FE | P1 | S | — | [ ] |
-| A8 | 2 test phụ thuộc thư mục APK → bỏ qua khi thiếu | Test | P1 | S | — | [ ] |
+| A8 | 2 test phụ thuộc thư mục APK → bỏ qua khi thiếu — 🟡 ĐANG LÀM: đọc game-dir từ system property/env, skip có điều kiện | Test | P1 | S | — | [ ] |
 | A9 | Sót chữ Trung (`资质:%s` …) — quét toàn bộ | FE | P2 | S | — | [ ] |
 | A10 | Quét UI nốt các màn chưa kiểm (ghi lỗi mới vào BUG_AUDIT) | QA | P1 | M | A1–A9 | [ ] |
 | A11 | Hiển thị sao/ô tướng theo gốc ở các màn còn lại (Bày trận, Triệu hồi `UIObtain`, Cộng Hưởng, Điện Anh Linh…) | FE | P2 | S | — | [ ] |
@@ -208,7 +208,7 @@ Tất cả nằm trong `screens/misc.js` (riêng UI-6 ở `main.js`). Chi tiết
 - **UI-6:** `UICity` nhãn icon cạnh phải trùng chữ in sẵn trong ảnh; nút "Ra Trận" có nền xám.
 - **Nghiệm thu:** Chụp màn hình trước/sau từng lỗi. Đánh `[x]` trong `BUG_AUDIT_CLASSIC.md`.
 
-### A6 — Thiếu tham số request trả 500 (P2)
+### A6 — Thiếu tham số request trả 500 (P2) — 🟢 CODE REVIEW + INTEGRATION TEST + CI PASS
 - **File:** `controller/ApiExceptionHandler.java`.
 - **Làm:** Bắt `MissingServletRequestParameterException`, `MethodArgumentTypeMismatchException`, `HttpMessageNotReadableException` → trả 400 với thông báo tiếng Việt.
 - **Nghiệm thu:** Thêm test, ví dụ gọi endpoint chế tạo trang bị (`/api/original-heroes/loadout/equipment/craft`) thiếu tham số → 400.
@@ -233,7 +233,7 @@ Tất cả nằm trong `screens/misc.js` (riêng UI-6 ở `main.js`). Chi tiết
   3. Gốc tự điền phôi (`drawStar`): Bản Thể / tướng chỉ định, và tướng cùng hệ 3★ chưa khóa. Làm nút "Chọn nhanh" theo đúng quy tắc này.
 - **Nghiệm thu:** `OriginalHeroAwakeningServiceTest` xanh (đang 4/4). Thêm test cho phôi đang ra trận.
 
-### A8 — Test phụ thuộc thư mục APK (P1)
+### A8 — Test phụ thuộc thư mục APK (P1) — 🟡 ĐANG LÀM
 - **File:** `src/test/java/.../OriginalHeroAssetMappingTest.java`, `OriginalHeroAcquisitionCatalogTest.java`.
 - **Làm:**
   - Đọc từ `academy.classic.game-dir` / biến môi trường `ACADEMY_CLASSIC_GAME_DIR` thay vì `src/main/java/.../game`.

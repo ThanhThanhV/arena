@@ -4,6 +4,7 @@ import com.academy.arena.domain.catalog.OriginalHeroAcquisitionCatalog;
 import com.academy.arena.domain.catalog.OriginalHeroCatalog;
 import com.academy.arena.domain.catalog.OriginalHeroSummonCatalog;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.DefaultResourceLoader;
 
@@ -63,9 +64,16 @@ class OriginalHeroAcquisitionCatalogTest {
 
     @Test
     void acquisitionRecordMatchesTheActualGuideTaskRewardNotJustItsUiAction() throws IOException {
-        String source = Files.readString(Path.of(
-                "src/main/java/com/academy/arena/game/assets/src/data/TAB_GuideTask_1.lua"
-        ));
+        String configured = System.getProperty("academy.classic.game-dir");
+        if (configured == null || configured.isBlank()) {
+            configured = System.getenv("ACADEMY_CLASSIC_GAME_DIR");
+        }
+        Assumptions.assumeTrue(configured != null && !configured.isBlank(),
+                "Set academy.classic.game-dir or ACADEMY_CLASSIC_GAME_DIR to the extracted APK assets directory.");
+        Path sourceFile = Path.of(configured).resolve("src/data/TAB_GuideTask_1.lua");
+        Assumptions.assumeTrue(Files.isRegularFile(sourceFile),
+                "The extracted APK guide-task source is not available: " + sourceFile);
+        String source = Files.readString(sourceFile);
 
         // TAB_GuideTask[5003]: next task 5004, action Button_call_one, fixed reward {{12516}}.
         assertTrue(source.contains(
