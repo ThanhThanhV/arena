@@ -40,6 +40,16 @@ Branch: `v2-classic`
 - **Lưu ý:** con số 446/600 trong mô tả cũ không khớp row 10011 hiện tại trên branch; kiểm tra source APK xác định row này là 806. Phạm vi sửa là thống nhất contract theo source, không hardcode 446 hoặc 600.
 - **Trạng thái:** source audit xong; patch chưa commit/CI.
 
+### A3 — Kết quả triển khai và nghiệm thu (2026-12-17)
+
+- **Root cause đã xác nhận:** `OriginalCampaignService.levelDto()` cộng `Monster.fightValue` từ TAB_Monster cho UIHook; `OriginalMonsterBattleService.monsterUnit()` gán chính trường này vào `HeroStatsDto.combatPower`; nhưng `CombatUnit.toSnapshot()` bỏ mất `combatPower`, khiến `battle.js` tính lại theo ước lượng `ATK*5 + DEF*3 + HP/2`.
+- **Đối chiếu APK:** `TAB_Monster_1.lua` row 10011 (Kuroki Gai) có `MonsterFightValue=806`; `UIFight.lua:618-653` cộng `warriorinfo.battlepower` ở cả hai đội. Mô tả cũ 446/600 không khớp row 10011 hiện tại; không hardcode hai số cũ.
+- **Sửa:** thêm `combatPower` vào `BattleUnitSnapshotDto`; `CombatUnit` giữ và serialize `HeroStatsDto.combatPower`; `battle.js` cộng trường nguồn này cho hai bên, chỉ fallback công thức cũ khi payload lịch sử không có trường.
+- **Test:** `OriginalCampaignApiIntegrationTest.uiHookAndVsPowerMatchAcrossFirstFiveStages()` so sánh tổng power source và power unit từ snapshot cho 5 level; test battle API còn xác nhận enemy Kuroki Gai có combatPower bằng `nextLevel.fightValue`.
+- **CI:** GitHub Actions run `49974173416`, commit `8f95bb455010180bbd80a02f0f7e51f0697d2d6a`, **PASS** — 217 tests, 0 failures, 0 errors.
+- **Giới hạn:** chưa chạy browser/runtime; FE đã được rà source, backend contract có integration test.
+- **Trạng thái:** A3 hoàn thành phần code review và CI.
+
 ## 2026-12-17 — A1 Phó bản ngày: đã xử lý code, review logic FE–BE đạt; runtime chưa kiểm tra
 
 Branch: `v2-classic`

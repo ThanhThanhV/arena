@@ -68,7 +68,7 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
 | **Đợt A — Fix bug đang mở** |||||||
 | A1 | Phó bản ngày: bấm Khiêu chiến không hiện trận, nút bị xám — 🟡 ĐẠT RÀ SOÁT LOGIC FE–BE; runtime chưa kiểm tra | FE | P0 | S | — | [ ] |
 | A2 | Đội hình canonical trống không fallback prototype; tướng 12516 tự lên đội hình — 🟢 CODE REVIEW + CI PASS (runtime chưa kiểm tra) | BE+FE | P0 | M | — | [x] |
-| A3 | Lực chiến quái lệch: UIHook 446 vs màn VS 600 | BE+FE | P1 | S | — | [ ] |
+| A3 | Thống nhất lực chiến UIHook / VS theo `MonsterFightValue` từ APK — 🟢 CODE REVIEW + CI PASS (browser chưa kiểm tra) | BE+FE | P1 | S | — | [x] |
 | A4 | Marker đầu tướng trên bản đồ (`UIMap`) bị đen | FE | P2 | S | — | [ ] |
 | A5 | 6 lỗi UI còn mở trong `BUG_AUDIT_CLASSIC.md` (UI-1…UI-6) | FE | P1/P2 | M | — | [ ] |
 | A6 | API thiếu tham số trả 500 thay vì 400 | BE | P2 | S | — | [ ] |
@@ -176,12 +176,12 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
   - FE `hook.js`/`tower.js` mở `UILine` khi nhận `Chưa bày trận`; `line.js` lưu canonical formation trước khi gọi callback vào trận. `adventure.js` mở `UILine` trước challenge Phó bản.
 - **CI:** run `49972022312` PASS — 216 tests, 0 failures/errors. Maven CI không chạy browser/JS runtime; theo tiêu chí review source FE–BE đã chốt, A2 được nghiệm thu phần code. Cung Hades API dùng chung `OriginalMonsterBattleService` nên được guard 400; hiện chưa có màn Hades trong danh sách `classic/screens` để nối callback FE.
 
-### A3 — Lực chiến quái lệch giữa UIHook và màn VS (P1)
-- **Hiện trạng:** Ải Tokyo 1: nhãn lực chiến quái trên `UIHook` là 446, màn VS trước trận là 600.
-- **File:** `OriginalCampaignService` (trường lực chiến quái của ải kế tiếp), `OriginalMonsterBattleService`, `screens/hook.js`, `screens/battle.js`.
-- **Gốc:** `src/app/hook/UIHook.lua` và màn VS (`src/app/fight/`) — xem mỗi nơi lấy số từ đâu (cột lực chiến trong `TAB_Level` hay tính từ `TAB_Monster`).
-- **Làm:** Thống nhất một công thức đúng bản gốc, dùng chung cho cả 2 nơi.
-- **Nghiệm thu:** Hai màn hiển thị cùng một con số cho 5 ải bất kỳ. Thêm assert vào `OriginalCampaignApiIntegrationTest`.
+### A3 — Thống nhất lực chiến UIHook / VS theo nguồn APK (P1) — 🟢 CODE REVIEW + CI PASS
+- **Gốc:** `TAB_Monster_1.lua` row 10011 (Kuroki Gai) có `MonsterFightValue=806`; `UIFight.lua:618-653` cộng `warriorinfo.battlepower` của từng đơn vị, không tự tính lại từ HP/ATK/DEF.
+- **Nguyên nhân:** UIHook dùng tổng `Monster.fightValue`; VS (`battle.js`) tự ước lượng `ATK*5 + DEF*3 + HP/2`, dù backend đã có `HeroStatsDto.combatPower` lấy từ `MonsterFightValue` nhưng chưa đưa vào snapshot.
+- **Sửa:** `CombatUnit.toSnapshot()` truyền `combatPower` sang `BattleUnitSnapshotDto`; `battle.js` cộng `combatPower` cho hai bên, chỉ fallback công thức cũ với report cũ không có field.
+- **Nghiệm thu:** Integration test so sánh UIHook power và VS power trên 5 level đầu của chương 1; API battle kiểm tra Kuroki Gai có `combatPower=806` bằng `nextLevel.fightValue`.
+- **CI:** run `49974173416` PASS — 217 tests, 0 failures/errors. Chưa test trình duyệt thực tế; CI chỉ chạy Maven và phần FE đã được rà logic source.
 
 ### A4 — Marker đầu tướng trên bản đồ bị đen (P2)
 - **File:** `screens/map.js`.
