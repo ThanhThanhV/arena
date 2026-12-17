@@ -1,3 +1,16 @@
+## 2026-12-17 — A5 UI-1…UI-6 · Agent: ChatGPT
+
+Branch: `v2-classic`
+
+- **UI-1 — Quà VIP trống:** xác nhận lỗi contract FE–BE. `WelfareOverviewDto` trả `vipTiers` với `giftSummary`, `unlocked`, `giftClaimed`; FE cũ đọc nhầm `vipGifts`, `rewardSummary`, `claimable`, `claimed`. Đã sửa mapping theo DTO thật và điều kiện nhận `unlocked && !giftClaimed`.
+- **UI-2 — Icon Quà Online 404:** chuẩn hóa giá trị `icon/itemId` về ID số trước khi dựng URL; model `444031` và `144061` dùng `HeroHead/herohead_<modelId>.png` (hai file tồn tại trong APK), vật phẩm thường dùng `Item/item_<id>.png`.
+- **UI-3 — Hộp Thư:** giới hạn chiều rộng/chiều cao tiêu đề, dòng đính kèm và người gửi; giữ vùng người gửi riêng bên phải, ellipsis tránh tràn thẻ.
+- **UI-4 — Mua Vàng:** làm nổi bật dòng sản lượng bằng nền sáng + chữ nâu đậm; nhãn lượt còn lại chiếm vùng nội bộ 176px và cắt gọn thay vì tràn mép.
+- **UI-5 — Phúc lợi:** thu nhỏ badge nhận ngay, ẩn ảnh bubble trang trí gây đè lên thẻ; nhãn tab dùng màu nâu đậm, canh giữa, giảm cỡ chữ.
+- **UI-6 — Thành Chính/thanh dưới:** icon cạnh phải đã ẩn nhãn DOM trùng chữ Việt in sẵn trong texture; giữ nhãn trợ năng. Nút Ra Trận được ép dùng texture gốc `ui_mainhome_8.png`, không để filter/opacity làm nền xám mờ.
+- **Kiểm tra source:** đối chiếu DTO VIP, asset HeroHead và node layout CSB. Chưa chạy Node/browser trong phiên GitHub; không tuyên bố visual runtime đã đạt. Các mục UI vẫn chờ chủ dự án xác nhận.
+- **Giới hạn:** chưa tìm thấy node `Button_soul` trong layout `UIMainHome.json`; không đổi mapping nút khi chưa xác định node gốc để tránh sai chức năng.
+
 ## 2026-12-17 — A2 Đội hình canonical: tự xếp tướng hướng dẫn, chặn fallback prototype · Agent: ChatGPT
 
 Branch: `v2-classic`

@@ -238,8 +238,11 @@ export async function openMail() {
             if (t) {
                 t.textContent = m.title;
                 t.style.left = '72px';
-                t.style.width = '350px';
-                t.style.fontSize = '17px';
+                t.style.width = '340px';
+                t.style.maxWidth = '340px';
+                t.style.height = '30px';
+                t.style.fontSize = '16px';
+                t.style.lineHeight = '1.15';
                 t.style.whiteSpace = 'nowrap';
                 t.style.color = '#4a280a';
                 t.style.textShadow = 'none';
@@ -253,7 +256,10 @@ export async function openMail() {
                 tm.style.textShadow = 'none';
                 tm.style.left = '72px';
                 tm.style.width = '340px';
-                tm.style.fontSize = '14px';
+                tm.style.maxWidth = '340px';
+                tm.style.height = '26px';
+                tm.style.fontSize = '13px';
+                tm.style.lineHeight = '1.15';
                 tm.style.whiteSpace = 'nowrap';
                 tm.style.overflow = 'hidden';
                 tm.style.textOverflow = 'ellipsis';
@@ -263,8 +269,9 @@ export async function openMail() {
                 fr.textContent = m.sender || 'Học Viện';
                 fr.style.bottom = '30px';
                 fr.style.left = '430px';
-                fr.style.width = '185px';
-                fr.style.fontSize = '14px';
+                fr.style.width = '165px';
+                fr.style.maxWidth = '165px';
+                fr.style.fontSize = '13px';
                 fr.style.whiteSpace = 'nowrap';
                 fr.style.overflow = 'hidden';
                 fr.style.textOverflow = 'ellipsis';
@@ -516,16 +523,31 @@ export async function openWelfare() {
                 c.classList.remove('hvu-hide');
                 c.classList.add('hvu-clickable');
                 const q = (n) => c.querySelector(`[data-n="${n}"]`);
-                const iconId = String(m.icon || m.itemId);
+                // API có thể trả icon dạng số, "item_123.png" hoặc model đầu tướng.
+                // Chuẩn hóa về ID số trước khi chọn thư mục tài nguyên.
+                const rawIcon = String(m.icon ?? m.itemId ?? '');
+                const iconId = rawIcon.match(/(\d{4,})/)?.[1] || '';
                 const iconUrl = HERO_REWARD_MODELS.has(iconId)
                     ? heroHeadUrl({ modelId: iconId })
-                    : `/classic-game/res/icon/Item/item_${iconId}.png`;
+                    : iconId
+                        ? `/classic-game/res/icon/Item/item_${iconId}.png`
+                        : '';
                 mountItem(q('Panel_item'), itemCell({ icon: iconUrl, quality: Math.max(2, Math.min(6, m.quality || 3)), count: m.count }));
                 const mins = m.secondsRequired < 60 ? `${m.secondsRequired}s` : `${Math.round(m.secondsRequired / 60)} phút`;
                 const t6 = q('Text_6');
                 if (t6) { t6.textContent = mins; t6.classList.toggle('hvu-hide', !!m.claimable); }
-                const now = q('Image_nowday'); if (now) now.classList.toggle('hvu-hide', !m.claimable);
-                const nt = q('Text_nowdays'); if (nt) nt.textContent = 'Nhận ngay';
+                const now = q('Image_nowday');
+                if (now) {
+                    now.classList.toggle('hvu-hide', !m.claimable);
+                    now.style.left = '18px';
+                    now.style.bottom = '128px';
+                    now.style.width = '88px';
+                    now.style.height = '40px';
+                    const bubble = now.querySelector('[data-n="Image_now"]');
+                    if (bubble) bubble.classList.add('hvu-hide');
+                }
+                const nt = q('Text_nowdays');
+                if (nt) { nt.textContent = 'Nhận ngay'; nt.style.left = '2px'; nt.style.bottom = '7px'; nt.style.width = '84px'; nt.style.height = '24px'; nt.style.fontSize = '13px'; nt.style.color = '#5b310e'; nt.style.textShadow = 'none'; }
                 const got = q('Image_gets'); if (got) got.classList.toggle('hvu-hide', !m.claimed);
                 const re = q('Image_reclaim'); if (re) re.classList.add('hvu-hide');
                 c.title = `Online ${mins}: ${m.itemName} ×${fmt(m.count)}`;
@@ -549,15 +571,16 @@ export async function openWelfare() {
         }
 
         if (wTab === 'vip') {
-            (w.vipGifts || []).forEach(v => {
+            (w.vipTiers || []).forEach(v => {
                 const c = tpl.cloneNode(true);
                 c.classList.remove('hvu-hide');
                 c.classList.add('hvu-clickable');
                 const q = (n) => c.querySelector(`[data-n="${n}"]`);
+                const claimable = Boolean(v.unlocked && !v.giftClaimed);
                 mountItem(q('Panel_item'), itemCell({ iconHtml: packIcon('cur:GEMS', 96) || '👑', quality: v.vipLevel >= 5 ? 5 : 4, count: `V${v.vipLevel}` }));
                 const t6 = q('Text_6');
                 if (t6) {
-                    t6.textContent = v.rewardSummary || 'Phần thưởng VIP';
+                    t6.textContent = v.giftSummary || 'Phần thưởng VIP';
                     t6.classList.remove('hvu-hide');
                     t6.style.left = '2px';
                     t6.style.bottom = '2px';
@@ -571,16 +594,16 @@ export async function openWelfare() {
                     t6.style.color = '#5b310e';
                     t6.style.textShadow = 'none';
                 }
-                const now = q('Image_nowday'); if (now) now.classList.toggle('hvu-hide', !v.claimable);
-                const nt = q('Text_nowdays'); if (nt) nt.textContent = `VIP ${v.vipLevel}`;
-                const got = q('Image_gets'); if (got) got.classList.toggle('hvu-hide', !v.claimed);
+                const now = q('Image_nowday'); if (now) now.classList.toggle('hvu-hide', !claimable);
+                const nt = q('Text_nowdays'); if (nt) nt.textContent = 'Nhận ngay';
+                const got = q('Image_gets'); if (got) got.classList.toggle('hvu-hide', !v.giftClaimed);
                 const re = q('Image_reclaim'); if (re) re.classList.add('hvu-hide');
-                c.title = `Quà VIP ${v.vipLevel}: ${v.rewardSummary || ''}`;
+                c.title = `Quà VIP ${v.vipLevel}: ${v.giftSummary || ''}`;
                 c.style.pointerEvents = 'auto';
-                c.style.cursor = v.claimable ? 'pointer' : 'default';
+                c.style.cursor = claimable ? 'pointer' : 'default';
                 c.onclick = (ev) => {
                     ev.stopPropagation();
-                    if (!v.claimable) { showToast(`Quà VIP ${v.vipLevel}: ${v.rewardSummary || ''}${v.claimed ? ' (đã nhận)' : ' (chưa đạt cấp VIP)'}`); return; }
+                    if (!claimable) { showToast(`Quà VIP ${v.vipLevel}: ${v.giftSummary || ''}${v.giftClaimed ? ' (đã nhận)' : ' (chưa đạt cấp VIP)'}`); return; }
                     withActionLock(async () => {
                         try {
                             const r = await GameApi.claimVipGift(v.vipLevel);
@@ -605,8 +628,18 @@ export async function openWelfare() {
             mountItem(q('Panel_item'), itemCell({ iconHtml: html, quality: d.day >= 7 ? 5 : 4 }));
             const t6 = q('Text_6');
             if (t6) { t6.textContent = `Ngày ${d.day}`; t6.classList.toggle('hvu-hide', !!d.claimableNow); }
-            const now = q('Image_nowday'); if (now) now.classList.toggle('hvu-hide', !d.claimableNow);
-            const nt = q('Text_nowdays'); if (nt) nt.textContent = `Ngày ${d.day}`;
+            const now = q('Image_nowday');
+            if (now) {
+                now.classList.toggle('hvu-hide', !d.claimableNow);
+                now.style.left = '18px';
+                now.style.bottom = '128px';
+                now.style.width = '88px';
+                now.style.height = '40px';
+                const bubble = now.querySelector('[data-n="Image_now"]');
+                if (bubble) bubble.classList.add('hvu-hide');
+            }
+            const nt = q('Text_nowdays');
+            if (nt) { nt.textContent = 'Nhận ngay'; nt.style.left = '2px'; nt.style.bottom = '7px'; nt.style.width = '84px'; nt.style.height = '24px'; nt.style.fontSize = '13px'; nt.style.color = '#5b310e'; nt.style.textShadow = 'none'; }
             const got = q('Image_gets'); if (got) got.classList.toggle('hvu-hide', !d.claimed);
             const re = q('Image_reclaim'); if (re) re.classList.add('hvu-hide');
             c.title = `${d.title}: ${d.rewardSummary}`;
@@ -671,15 +704,21 @@ export async function openGoldBuy() {
         const rt = ui.el('Text_refresh_time');
         if (rt) {
             rt.textContent = `Sản lượng: ${fmt(data.goldPerMinute)} Vàng/phút • Đang có: ${fmtCompact(data.playerGold)}`;
-            rt.style.left = '58px';
-            rt.style.width = '330px';
-            rt.style.height = '30px';
-            rt.style.fontSize = '15px';
+            rt.style.left = '44px';
+            rt.style.width = '350px';
+            rt.style.maxWidth = '350px';
+            rt.style.height = '34px';
+            rt.style.padding = '0 8px';
+            rt.style.boxSizing = 'border-box';
+            rt.style.borderRadius = '8px';
+            rt.style.background = 'rgba(255,245,220,.94)';
+            rt.style.fontSize = '14px';
             rt.style.whiteSpace = 'nowrap';
             rt.style.overflow = 'hidden';
             rt.style.textOverflow = 'ellipsis';
             rt.style.justifyContent = 'flex-start';
-            rt.style.color = '#5b310e';
+            rt.style.color = '#43240d';
+            rt.style.fontWeight = '800';
             rt.style.textShadow = 'none';
         }
         (data.tiers || []).slice(0, 3).forEach((t, idx) => {
@@ -691,10 +730,14 @@ export async function openGoldBuy() {
             const res = q('Text_residuals');
             if (res) {
                 res.textContent = `Còn lại: ${t.remainingToday}/${t.dailyLimit}`;
-                res.style.left = '76px';
-                res.style.width = '112px';
-                res.style.fontSize = '14px';
+                res.style.left = '12px';
+                res.style.width = '176px';
+                res.style.maxWidth = '176px';
+                res.style.fontSize = '13px';
+                res.style.lineHeight = '1';
                 res.style.whiteSpace = 'nowrap';
+                res.style.overflow = 'hidden';
+                res.style.textOverflow = 'ellipsis';
                 res.style.justifyContent = 'center';
                 res.style.color = '#5b310e';
                 res.style.textShadow = 'none';

@@ -259,8 +259,14 @@ function addSideButton(label, iconFile, y, fn) {
         + 'background:rgba(16,12,26,.82);border:1px solid rgba(255,214,120,.45);border-radius:10px;'
         + 'text-shadow:-1px 0 #2a1200,1px 0 #2a1200,0 -1px #2a1200,0 1px #2a1200';
     t.textContent = label;
-    // Icon common_237..241 đã có chữ in sẵn trong texture; tránh vẽ nhãn DOM chồng lên ảnh.
-    if (iconFile) t.style.display = 'none';
+    // Icon common_237..241 đã có chữ Việt in sẵn; không vẽ nhãn DOM trùng lên ảnh.
+    if (iconFile) {
+        t.style.display = 'none';
+        b.setAttribute('aria-label', label);
+    } else {
+        t.style.fontSize = '15px';
+        t.style.background = 'rgba(16,12,26,.92)';
+    }
     b.append(ic, t);
     b.onclick = (ev) => { ev.stopPropagation(); fn(); };
     sideBtnsWrap.appendChild(b);
@@ -371,6 +377,11 @@ function renderTitle() {
     if (hudUi) {
         const fightBtn = hudUi.el('Button_btn_func9');
         if (fightBtn) {
+            fightBtn.style.opacity = '1';
+            fightBtn.style.filter = 'none';
+            fightBtn.style.backgroundImage = `url('${uiTex('ui_mainhome_8.png')}')`;
+            fightBtn.style.backgroundPosition = 'center';
+            fightBtn.style.backgroundSize = '100% 100%';
             fightBtn.querySelectorAll('[data-n*="red"],[data-n*="point"],[data-n*="icon"]').forEach(n => {
                 if (n !== fightBtn) n.classList.add('hvu-hide');
             });
