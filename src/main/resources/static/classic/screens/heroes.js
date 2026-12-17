@@ -202,13 +202,8 @@ export async function openHeroBag() {
         const diamTxt = ui.el('Text_diamond_num');
         if (diamTxt) { diamTxt.style.left = '12px'; diamTxt.style.width = '220px'; diamTxt.style.justifyContent = 'center'; diamTxt.style.fontSize = '20px'; }
         ui.show('Button_form');
+        // Bày trận phải dùng cùng một màn UILine từ cả tab Anh Hùng và Thư Viện.
         ui.click('Button_form', () => {
-            if (bag.page === 'library') {
-                openOriginalCodex().then(() => {
-                    GameApi.getOriginalHeroCodex().then(c => { originalCodex = c; if (bag.page === 'library') renderBag(); }).catch(() => {});
-                }).catch(error => showToast(error.message || 'Không mở được Thư Viện', true));
-                return;
-            }
             openLine({
                 onSaved: async () => {
                     originalHeroes = null;
