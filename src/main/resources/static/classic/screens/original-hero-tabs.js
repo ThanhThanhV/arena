@@ -14,6 +14,7 @@ import { sigilQuality } from './sigil.js';
 import { talentQuality, talentSkillIconUrl } from './talent.js';
 import {
     openNativeFodderPicker,
+    openNativeHeroAcquisitionSources,
     openNativeStarUpResult,
     openNativeTalentCodex,
     openNativeTalentSkillUp,
@@ -827,6 +828,7 @@ async function renderNativeStarTab(ui, instanceId, hero, progression, onHeroChan
                 const dolls = dollEntries(req).filter(c => !usedOther.has(c.instanceId));
                 openNativeFodderPicker(req, [...dolls, ...heroes], picked, () => apply(), {
                     allCandidates: preview.candidates || [],
+                    sourceHeroId: req.matchKind === 'SPECIFIC_HERO' ? req.targetValue : (hero.originalHeroId || hero.id),
                 });
             };
         }
