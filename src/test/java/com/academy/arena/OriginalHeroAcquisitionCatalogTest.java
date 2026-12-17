@@ -62,6 +62,50 @@ class OriginalHeroAcquisitionCatalogTest {
         assertEquals("npc", nonPlayable.get(1).path("kind").asText());
     }
 
+
+    @Test
+    void exportsExactUiGetAwaySourcesFromOriginalItemAndSourceTables() throws IOException {
+        var mapper = new ObjectMapper();
+        var resource = new DefaultResourceLoader().getResource(
+                "classpath:static/classic/data/original-hero-getaway.json");
+        var data = mapper.readTree(resource.getInputStream());
+
+        assertEquals(97, data.path("heroCount").asInt());
+        assertEquals(4, data.path("sources").size());
+
+        var heroes = data.path("heroes");
+        var angewomon = findHeroSource(heroes, 12516);
+        assertEquals(java.util.List.of(6, 7, 148), readSourceIds(angewomon));
+        assertEquals(12516, angewomon.path("itemId").asInt());
+
+        var saber = findHeroSource(heroes, 43503);
+        assertEquals(java.util.List.of(6, 7, 148, 165), readSourceIds(saber));
+
+        var guildBoss = findHeroSource(heroes, 52512);
+        assertTrue(guildBoss.path("itemId").isNull());
+        assertTrue(readSourceIds(guildBoss).isEmpty());
+
+        assertEquals(java.util.Set.of(6, 7, 148, 165), java.util.stream.StreamSupport
+                .stream(data.path("sources").spliterator(), false)
+                .map(row -> row.path("id").asInt())
+                .collect(java.util.stream.Collectors.toSet()));
+    }
+
+    private static com.fasterxml.jackson.databind.JsonNode findHeroSource(
+            com.fasterxml.jackson.databind.JsonNode heroes, long heroId) {
+        for (var hero : heroes) {
+            if (hero.path("originalHeroId").asLong() == heroId) return hero;
+        }
+        fail("Missing source mapping for hero " + heroId);
+        return com.fasterxml.jackson.databind.node.MissingNode.getInstance();
+    }
+
+    private static java.util.List<Integer> readSourceIds(com.fasterxml.jackson.databind.JsonNode hero) {
+        var ids = new java.util.ArrayList<Integer>();
+        hero.path("sourceIds").forEach(value -> ids.add(value.asInt()));
+        return ids;
+    }
+
     @Test
     void acquisitionRecordMatchesTheActualGuideTaskRewardNotJustItsUiAction() throws IOException {
         String configured = System.getProperty("academy.classic.game-dir");
