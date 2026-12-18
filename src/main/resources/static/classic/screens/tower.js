@@ -1,7 +1,7 @@
 // Classic — Tháp Vô Tận (UITower CSB gốc) theo tower_pb gốc: TAB_ClimbTower Type 1 (1.500 tầng, quái TAB_Monster),
 // khiêu chiến tầng tower_process+1 (FirstDrop), càn quét tầng cao nhất (ResDrop, lượt TAB_Vip 10021/10022),
 // thưởng mốc TAB_StageClear Type 2 — API /api/original/tower/**.
-import { openHvbvScreen } from '../engine/csb-ui.js';
+import { openHvbvScreen, uiTex } from '../engine/csb-ui.js';
 import { GameApi } from '../core/api.js';
 import { fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
 import { openComicConfirmModal } from '../core/confirm.js';
@@ -13,10 +13,12 @@ import { openStageClearBox } from './stage-clear-box.js';
 let activeUi = null;
 let overview = null;
 let busy = false;
+let towerRun = 0;
 let towerOnClose = null;
 
 const fmt = (v) => Number(v || 0).toLocaleString('vi-VN');
 const HEAD = '/classic-game/res/icon/HeroHead/herohead_';
+const RACE_ICONS = { 1: 'common_33.png', 2: 'common_34.png', 3: 'common_35.png', 4: 'common_36.png', 5: 'common_37.png', 7: 'common_382.png' };
 const awardText = (award) => (award || []).slice(0, 6).map(a => `${a.name} ×${fmt(a.count)}`).join(' • ') || 'không có vật phẩm';
 
 function renderTower() {
@@ -33,13 +35,13 @@ function renderTower() {
     if (!banner) {
         banner = document.createElement('div');
         banner.className = 'hvu hvu-text cl-tower-power';
-        banner.style.cssText = 'left:120px;bottom:1068px;width:480px;height:36px;justify-content:center;border-radius:16px;'
-            + 'background:rgba(14,10,28,.78);border:1px solid #d4af5a;font-size:19px;color:#ffe9a6;text-shadow:0 1px 3px #000;z-index:10';
+        banner.style.cssText = 'left:48px;bottom:1078px;width:624px;height:32px;justify-content:center;border-radius:16px;'
+            + 'background:rgba(14,10,28,.92);border:1px solid #d4af5a;font-size:15.5px;color:#ffe9a6;text-shadow:0 1px 3px #000;z-index:25';
         ui.root.appendChild(banner);
     }
     const cur = (t?.floors || []).find(f => f.current);
     const power = Number(state.data?.totalTeamPower || 0);
-    banner.textContent = `Đỉnh tháp: tầng ${highest}/${fmt(t?.maxFloor || 0)} • Đề xuất: ${fmtCompact(cur?.fightValueRecommend || 0)}`;
+    banner.textContent = `Tầng ${highest}/${fmt(t?.maxFloor || 0)} • LC: ${fmtCompact(power)} / Đề xuất: ${fmtCompact(cur?.fightValueRecommend || 0)}`;
     banner.style.color = cur && power < cur.fightValueRecommend ? '#ff9f8e' : '#a8ff9f';
 
     const list = ui.el('ListView_tower');
@@ -85,6 +87,9 @@ function renderTower() {
         }
         const msgBtn = q('Button_message');
         if (msgBtn) {
+            msgBtn.style.left = '632px';
+            msgBtn.style.bottom = '196px';
+            msgBtn.style.zIndex = '12';
             const mt = msgBtn.querySelector('[data-n="Text_message"]');
             if (mt) mt.textContent = 'Chi tiết';
             msgBtn.onclick = (ev) => {
@@ -98,17 +103,23 @@ function renderTower() {
             hList.innerHTML = '';
             hList.style.justifyContent = 'center';
             hList.style.alignItems = 'flex-end';
-            hList.style.gap = '18px';
+            hList.style.gap = '10px';
             (f.monsters || []).forEach(m => {
                 const hc = heroTpl.cloneNode(true);
                 hc.classList.remove('hvu-hide');
                 hc.style.position = 'relative';
                 hc.style.left = '';
                 hc.style.bottom = '';
-                hc.style.width = '110px';
+                hc.style.width = '102px';
                 hc.style.height = '180px';
+                const lineImg = hc.querySelector('[data-n="Image_line"]');
+                if (lineImg) lineImg.classList.add('hvu-hide');
                 const tp = hc.querySelector('[data-n="Image_type"]');
-                if (tp) tp.classList.add('hvu-hide');
+                if (tp) {
+                    const rTex = RACE_ICONS[Number(m.race || 0)];
+                    tp.classList.toggle('hvu-hide', !rTex);
+                    if (rTex) tp.style.backgroundImage = `url('${uiTex(rTex)}')`;
+                }
                 const lv = hc.querySelector('[data-n="Text_hero_lv"]');
                 if (lv) lv.textContent = `Lv.${m.level}`;
                 const hold = hc.querySelector('[data-n="Panel_hero_hold"]');
@@ -159,6 +170,7 @@ async function loadOverview() {
 async function startBattle() {
     if (busy || !activeUi) return;
     busy = true;
+    const runId = ++towerRun;
     renderTower();
     try {
         const res = await GameApi.challengeOriginalTower();
@@ -174,20 +186,24 @@ async function startBattle() {
             },
             onReplay: async () => {
                 await refreshState();
+                if (runId !== towerRun) return;
+                busy = false;
                 await startBattle();
             },
         });
     } catch (e) {
         if ((e.message || '').includes('Chưa bày trận')) {
-            busy = false;
+            if (runId === towerRun) busy = false;
             showToast('Hãy xếp tướng gốc vào đội hình trước khi khiêu chiến.', true);
             await openLine({ onBattle: () => startBattle() });
             return;
         }
         showToast(e.message || 'Không thể khiêu chiến Tháp Vô Tận', true);
     } finally {
-        busy = false;
-        renderTower();
+        if (runId === towerRun) {
+            busy = false;
+            renderTower();
+        }
     }
 }
 

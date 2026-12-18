@@ -7,6 +7,7 @@ import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -147,6 +148,23 @@ public class OriginalHeroSourceCatalog {
         }
         throw new IllegalArgumentException("Unknown original skill group/level: "
                 + originalHeroId + "/" + groupId + "/" + level);
+    }
+
+    /** Trả về toàn bộ các cấp (từ TAB_Skill) của 1 nhóm kỹ năng tướng gốc, xếp tăng dần theo Level. */
+    public List<OriginalHeroSkillLevel> getSkillLevels(long originalHeroId, long groupId) {
+        JsonNode hero = getHero(originalHeroId);
+        List<OriginalHeroSkillLevel> out = new ArrayList<>();
+        for (JsonNode group : hero.path("skills")) {
+            if (group.path("groupId").asLong(-1) != groupId) continue;
+            for (JsonNode row : group.path("levels")) {
+                JsonNode values = row.path("values");
+                if (values.size() == 23) {
+                    out.add(OriginalHeroSkillLevel.from(values));
+                }
+            }
+            break;
+        }
+        return List.copyOf(out);
     }
 
     public int size() {

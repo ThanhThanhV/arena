@@ -1,5 +1,7 @@
 package com.academy.arena.service;
 
+import com.academy.arena.domain.catalog.OriginalEquipmentCatalog;
+import com.academy.arena.domain.catalog.OriginalForgeCatalog;
 import com.academy.arena.domain.catalog.OriginalHeroBaseProfile;
 import com.academy.arena.domain.catalog.OriginalHeroBreakthrough;
 import com.academy.arena.domain.catalog.OriginalHeroCatalog;
@@ -8,10 +10,13 @@ import com.academy.arena.domain.catalog.OriginalHeroSkillLevel;
 import com.academy.arena.domain.catalog.OriginalHeroSourceCatalog;
 import com.academy.arena.domain.catalog.OriginalHeroStarModel;
 import com.academy.arena.domain.catalog.OriginalHeroStarProgression;
+import com.academy.arena.domain.entity.OriginalEquipmentInstance;
 import com.academy.arena.domain.entity.OriginalHeroInstance;
 import com.academy.arena.domain.entity.PlayerProfile;
+import com.academy.arena.repository.OriginalEquipmentInstanceRepository;
 import com.academy.arena.repository.OriginalHeroInstanceRepository;
 import com.fasterxml.jackson.databind.JsonNode;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,6 +37,19 @@ public class OriginalHeroCombatProfileService {
     private final OriginalHeroProgressionCatalog progressionCatalog;
     private final PlayerBootstrapService bootstrapService;
     private final OriginalHeroInstanceRepository instanceRepository;
+    private OriginalEquipmentInstanceRepository equipRepository;
+    private OriginalEquipmentCatalog equipmentCatalog;
+    private OriginalForgeCatalog forgeCatalog;
+
+    @Autowired(required = false)
+    public void setSoulDependencies(
+            OriginalEquipmentInstanceRepository equipRepository,
+            OriginalEquipmentCatalog equipmentCatalog,
+            OriginalForgeCatalog forgeCatalog) {
+        this.equipRepository = equipRepository;
+        this.equipmentCatalog = equipmentCatalog;
+        this.forgeCatalog = forgeCatalog;
+    }
 
     public OriginalHeroCombatProfileService(
             OriginalHeroCatalog heroCatalog,
@@ -61,6 +79,15 @@ public class OriginalHeroCombatProfileService {
         return build(originalHeroId, 1, hero.path("initialStar").asInt(1), 0, null);
     }
 
+    /** Dựng hồ sơ chiến đấu tổng hợp cho đối thủ robot Đấu Trường gốc (C1) dùng 100% tướng APK. */
+    public CombatProfileDto buildSyntheticProfile(long originalHeroId, int level, int stars, int breakthrough) {
+        JsonNode hero = heroCatalog.getHero(originalHeroId);
+        int st = stars > 0 ? stars : hero.path("initialStar").asInt(5);
+        int lv = Math.max(1, level);
+        int bt = Math.max(0, breakthrough);
+        return build(originalHeroId, lv, st, bt, null, 0);
+    }
+
     @Transactional
     public CombatProfileDto getOwnedProfile(long heroInstanceId) {
         PlayerProfile player = bootstrapService.getOrCreateDefaultPlayer();
@@ -80,16 +107,44 @@ public class OriginalHeroCombatProfileService {
         int stars = instance.getStars() > 0 ? instance.getStars() : canonical.path("initialStar").asInt(1);
         int level = Math.max(1, instance.getLevel());
         int breakthrough = Math.max(0, instance.getBreakthrough());
-        return build(instance.getOriginalHeroId(), level, stars, breakthrough, instance.getId(), instance.getLiberationFireMask());
+        int[] soulHoles = instance.parseSoulHoles();
+        Map<Integer, OriginalEquipmentCatalog.EquipmentItem> equippedBySlot = Map.of();
+        if (equipRepository != null && equipmentCatalog != null && hasAnyOpenedSoul(soulHoles)) {
+            Map<Integer, OriginalEquipmentCatalog.EquipmentItem> bySlot = new LinkedHashMap<>();
+            for (OriginalEquipmentInstance eq : equipRepository
+                    .findByPlayerIdAndEquippedOriginalHeroInstanceIdOrderByEquippedSlotIndexAsc(playerId, instance.getId())) {
+                OriginalEquipmentCatalog.EquipmentItem def = equipmentCatalog.get(eq.getConfigId());
+                int pos = def.itemType() - 4000; // 4001..4004 -> 1..4
+                if (pos >= 1 && pos <= 4) bySlot.put(pos, def);
+            }
+            equippedBySlot = bySlot;
+        }
+        return build(instance.getOriginalHeroId(), level, stars, breakthrough, instance.getId(),
+                instance.getLiberationFireMask(), soulHoles, equippedBySlot);
+    }
+
+    private static boolean hasAnyOpenedSoul(int[] soulHoles) {
+        if (soulHoles == null) return false;
+        for (int s : soulHoles) {
+            if (s >= 0) return true;
+        }
+        return false;
     }
 
     private CombatProfileDto build(
             long originalHeroId, int level, int stars, int breakthroughLevel, Long instanceId) {
-        return build(originalHeroId, level, stars, breakthroughLevel, instanceId, 0);
+        return build(originalHeroId, level, stars, breakthroughLevel, instanceId, 0, null, Map.of());
     }
 
     private CombatProfileDto build(
             long originalHeroId, int level, int stars, int breakthroughLevel, Long instanceId, int liberationFireMask) {
+        return build(originalHeroId, level, stars, breakthroughLevel, instanceId, liberationFireMask, null, Map.of());
+    }
+
+    private CombatProfileDto build(
+            long originalHeroId, int level, int stars, int breakthroughLevel, Long instanceId,
+            int liberationFireMask, int[] soulHoles,
+            Map<Integer, OriginalEquipmentCatalog.EquipmentItem> equippedBySlot) {
         OriginalHeroBaseProfile base = sourceCatalog.getBaseProfile(originalHeroId);
         OriginalHeroStarModel starModel = progressionCatalog.getStarModel(originalHeroId, stars);
         OriginalHeroStarProgression starProgression =
@@ -104,6 +159,26 @@ public class OriginalHeroCombatProfileService {
         OriginalHeroSkillLevel normalAttack =
                 sourceCatalog.getSkillLevel(originalHeroId, base.normalAttackGroupId(), 1);
         Map<Long, Integer> unlockedLevels = resolveUnlockedSkillLevels(base, starProgression);
+        // A13 — Cộng cấp Phụ Linh (TAB_ForgeLevel) vào 4 kỹ năng cố định khi trang bị đang mặc đạt EffQuality/EffStar
+        if (soulHoles != null && forgeCatalog != null) {
+            for (int pos = 1; pos <= Math.min(4, base.skillGroupIds().size()); pos++) {
+                int soulLv = soulHoles[pos - 1];
+                if (soulLv <= 0) continue;
+                OriginalEquipmentCatalog.EquipmentItem eq = equippedBySlot.get(pos);
+                OriginalForgeCatalog.ForgeLevelRule rule = forgeCatalog.findLevelRule(pos, soulLv);
+                if (eq == null || rule == null) continue;
+                boolean meetsEquip = eq.quality() > rule.effQuality()
+                        || (eq.quality() == rule.effQuality() && eq.star() >= rule.effStar());
+                if (!meetsEquip) continue;
+                long groupId = base.skillGroupIds().get(pos - 1);
+                Integer baseLv = unlockedLevels.get(groupId);
+                if (baseLv == null || baseLv <= 0) continue;
+                List<OriginalHeroSkillLevel> allLevels = sourceCatalog.getSkillLevels(originalHeroId, groupId);
+                int maxLv = allLevels.isEmpty() ? baseLv : allLevels.get(allLevels.size() - 1).level();
+                int targetLv = Math.min(maxLv, baseLv + rule.skillUp());
+                unlockedLevels.put(groupId, targetLv);
+            }
+        }
         List<SkillSlotDto> skillSlots = new ArrayList<>(base.skillGroupIds().size());
         for (int i = 0; i < base.skillGroupIds().size(); i++) {
             long groupId = base.skillGroupIds().get(i);
@@ -115,10 +190,13 @@ public class OriginalHeroCombatProfileService {
                     skillLevel == null ? 0 : skillLevel, skillLevel != null, skill));
         }
 
+        List<Integer> holeList = soulHoles == null
+                ? List.of(-1, -1, -1, -1)
+                : List.of(soulHoles[0], soulHoles[1], soulHoles[2], soulHoles[3]);
         return new CombatProfileDto(
                 instanceId, originalHeroId, level, maxLevel, stars, breakthroughLevel,
                 base, starModel, starProgression, breakthrough, normalAttack,
-                Map.copyOf(unlockedLevels), List.copyOf(skillSlots), liberationFireMask);
+                Map.copyOf(unlockedLevels), List.copyOf(skillSlots), liberationFireMask, holeList);
     }
 
     private Map<Long, Integer> resolveUnlockedSkillLevels(
@@ -159,7 +237,8 @@ public class OriginalHeroCombatProfileService {
             OriginalHeroSkillLevel normalAttack,
             Map<Long, Integer> unlockedSkillLevels,
             List<SkillSlotDto> skills,
-            int liberationFireMask
+            int liberationFireMask,
+            List<Integer> soulHoles
     ) {
         public CombatProfileDto(
                 Long heroInstanceId,
@@ -177,7 +256,27 @@ public class OriginalHeroCombatProfileService {
                 List<SkillSlotDto> skills) {
             this(heroInstanceId, originalHeroId, level, maxLevel, stars, breakthrough,
                     base, starModel, starProgression, breakthroughData, normalAttack,
-                    unlockedSkillLevels, skills, 0);
+                    unlockedSkillLevels, skills, 0, List.of(-1, -1, -1, -1));
+        }
+
+        public CombatProfileDto(
+                Long heroInstanceId,
+                long originalHeroId,
+                int level,
+                int maxLevel,
+                int stars,
+                int breakthrough,
+                OriginalHeroBaseProfile base,
+                OriginalHeroStarModel starModel,
+                OriginalHeroStarProgression starProgression,
+                OriginalHeroBreakthrough breakthroughData,
+                OriginalHeroSkillLevel normalAttack,
+                Map<Long, Integer> unlockedSkillLevels,
+                List<SkillSlotDto> skills,
+                int liberationFireMask) {
+            this(heroInstanceId, originalHeroId, level, maxLevel, stars, breakthrough,
+                    base, starModel, starProgression, breakthroughData, normalAttack,
+                    unlockedSkillLevels, skills, liberationFireMask, List.of(-1, -1, -1, -1));
         }
     }
 }

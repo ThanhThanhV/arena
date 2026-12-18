@@ -66,8 +66,9 @@ async function openSelectHeroPopup(candidates, resonanceLevel, onPick) {
         list.style.display = 'flex';
         list.style.flexWrap = 'wrap';
         list.style.alignContent = 'flex-start';
-        list.style.gap = '12px';
-        list.style.padding = '8px';
+        list.style.gap = '8px 10px';
+        list.style.padding = '4px 6px 14px';
+        list.style.overflowY = 'auto';
         if (!candidates.length) {
             const empty = document.createElement('div');
             empty.style.cssText = 'width:100%;padding:48px 16px;text-align:center;color:#5c3a18;font:700 20px/1.4 HVBV-UTM,sans-serif';
@@ -79,17 +80,23 @@ async function openSelectHeroPopup(candidates, resonanceLevel, onPick) {
                 list.querySelectorAll('[data-res-cand]').forEach(n => {
                     const active = picked && Number(n.dataset.resCand) === picked.instanceId;
                     n.style.outline = active ? '3px solid #f59e0b' : 'none';
-                    n.style.transform = active ? 'scale(1.05)' : '';
+                    n.style.transform = active ? 'scale(1.04)' : '';
                 });
             };
             candidates.forEach(c => {
                 const wrap = document.createElement('div');
                 wrap.dataset.resCand = String(c.instanceId);
                 wrap.className = 'hvu-clickable';
-                wrap.style.cssText = 'position:relative;width:102px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;border-radius:10px;padding:2px';
-                wrap.appendChild(renderMiniHeroCard(c, `Lv.${c.level}`, false));
+                wrap.style.cssText = 'position:relative;width:96px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;border-radius:10px;padding:2px';
+                const cardBox = document.createElement('div');
+                cardBox.style.cssText = 'position:relative;width:86px;height:86px;overflow:hidden;border-radius:9px';
+                const mini = renderMiniHeroCard(c, `Lv.${c.level}`, false);
+                mini.style.transform = 'scale(0.86)';
+                mini.style.transformOrigin = 'top left';
+                cardBox.appendChild(mini);
+                wrap.appendChild(cardBox);
                 const nm = document.createElement('div');
-                nm.style.cssText = 'width:100px;text-align:center;color:#3d220a;font:700 14px/1.2 HVBV-UTM,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+                nm.style.cssText = 'width:94px;text-align:center;color:#3d220a;font:700 13px/1.2 HVBV-UTM,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
                 nm.textContent = c.name;
                 wrap.appendChild(nm);
                 wrap.onclick = (ev) => {
@@ -125,30 +132,43 @@ export async function openResonance() {
         .forEach(n => ui.all(n).forEach(e => ui.hide(e)));
     ui.text('Text_28', 'Cấp: Lv.1');
 
+    const btnLv = ui.el('Button_level');
+    const btnEq = ui.el('Button_equip');
     const lvTabTxt = ui.el('Text_level');
     if (lvTabTxt) {
         lvTabTxt.textContent = 'Cấp Cộng Hưởng';
-        lvTabTxt.style.fontSize = '15px';
-        lvTabTxt.style.left = '0px';
-        lvTabTxt.style.width = '140px';
+        lvTabTxt.style.fontSize = '16px';
+        lvTabTxt.style.left = '24px';
+        lvTabTxt.style.width = '156px';
         lvTabTxt.style.justifyContent = 'center';
-        lvTabTxt.style.color = '#fff8e0';
-        lvTabTxt.style.textShadow = '0 1px 3px #000';
+        lvTabTxt.style.color = '#ffe873';
+        lvTabTxt.style.fontWeight = '900';
+        lvTabTxt.style.textShadow = '-1.5px 0 #1f0e04,1.5px 0 #1f0e04,0 -1.5px #1f0e04,0 1.5px #1f0e04';
     }
     const eqTabTxt = ui.el('Text_equip');
     if (eqTabTxt) {
         eqTabTxt.textContent = 'Quy Tắc';
         eqTabTxt.style.fontSize = '16px';
-        eqTabTxt.style.left = '0px';
-        eqTabTxt.style.width = '140px';
+        eqTabTxt.style.left = '14px';
+        eqTabTxt.style.width = '156px';
         eqTabTxt.style.justifyContent = 'center';
-        eqTabTxt.style.color = '#fff8e0';
-        eqTabTxt.style.textShadow = '0 1px 3px #000';
+        eqTabTxt.style.color = '#f8f0dc';
+        eqTabTxt.style.fontWeight = '800';
+        eqTabTxt.style.textShadow = '-1.5px 0 #1f0e04,1.5px 0 #1f0e04,0 -1.5px #1f0e04,0 1.5px #1f0e04';
     }
+    if (btnLv) btnLv.style.filter = 'brightness(1.22) drop-shadow(0 0 8px rgba(255,216,102,.65))';
+    if (btnEq) btnEq.style.filter = 'brightness(.82)';
     ui.click('Button_level', () => render());
     ui.click('Button_equip', () => showToast('6 tướng cấp cao nhất tự động làm Trụ Cộng Hưởng. Tướng đặt vào ô sẽ đồng bộ theo cấp thấp nhất trong 6 trụ!'));
     ui.click('Button_instr', () => showToast('Tháp Cộng Hưởng: 6 trụ cao nhất quyết định cấp đồng bộ. Mở thêm ô bằng 500 Kim Cương (tối đa 12 ô).'));
-    ui.all('Button_back').forEach(b => ui.click(b, () => ui.close()));
+    ui.all('Button_back').forEach(b => {
+        b.style.left = '18px';
+        b.style.bottom = '112px';
+        b.style.width = '106px';
+        b.style.height = '54px';
+        b.style.zIndex = '25';
+        ui.click(b, () => ui.close());
+    });
 
     async function load(fn) {
         try {
@@ -169,9 +189,11 @@ export async function openResonance() {
         }
         const t29 = ui.el('Text_29');
         if (t29) {
-            t29.textContent = `Cấp Cộng Hưởng: Lv.${data.resonanceLevel} (${data.pillarCount}/6 trụ cao nhất)`;
-            t29.style.fontSize = '17px';
-            t29.style.color = '#5b310e';
+            t29.textContent = `Cấp Cộng Hưởng: Lv.${data.resonanceLevel} (${data.pillarCount}/6 trụ)`;
+            t29.style.left = '26px';
+            t29.style.fontSize = '16px';
+            t29.style.fontWeight = '800';
+            t29.style.color = '#3b1c04';
             t29.style.textShadow = 'none';
             t29.style.whiteSpace = 'nowrap';
         }
@@ -206,8 +228,9 @@ export async function openResonance() {
                 }
             }
             if (lvTxt) {
-                lvTxt.textContent = h ? `${h.name} • Lv.${h.level}` : `Trụ #${i}`;
+                lvTxt.textContent = h ? `${h.name} Lv.${h.level}` : `Trụ #${i}`;
                 lvTxt.style.display = 'block';
+                lvTxt.style.left = '13px';
                 lvTxt.style.fontSize = '13px';
                 lvTxt.style.width = '94px';
                 lvTxt.style.maxWidth = '94px';
@@ -225,8 +248,9 @@ export async function openResonance() {
         list.style.display = 'flex';
         list.style.flexWrap = 'wrap';
         list.style.alignContent = 'flex-start';
-        list.style.gap = '14px';
-        list.style.padding = '8px 6px 52px';
+        list.style.gap = '10px';
+        list.style.padding = '6px 8px 16px';
+        list.style.overflowY = 'auto';
 
         const slots = data.slots || [];
         slots.forEach(s => {
@@ -234,11 +258,13 @@ export async function openResonance() {
             if (!s.unlocked && s.slotIndex > data.unlockedSlots) return;
             const cell = document.createElement('div');
             cell.className = 'hvu-clickable';
-            cell.style.cssText = `position:relative;width:104px;height:104px;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;background:url('${uiTex('quality_bg_0.png')}') center/100% 100% no-repeat`;
+            cell.style.cssText = `position:relative;width:90px;height:90px;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:hidden;background:url('${uiTex('quality_bg_0.png')}') center/100% 100% no-repeat`;
             if (s.instanceId) {
-                cell.appendChild(renderMiniHeroCard({
+                const mini = renderMiniHeroCard({
                     modelId: s.modelId, race: s.race, stars: s.stars
-                }, `Lv.${s.effectiveLevel}`, true));
+                }, `Lv.${s.effectiveLevel}`, true);
+                mini.style.transform = 'scale(0.9)';
+                cell.appendChild(mini);
                 const badge = document.createElement('div');
                 badge.style.cssText = 'position:absolute;left:4px;bottom:4px;padding:1px 5px;border-radius:5px;background:rgba(14,116,144,.9);color:#e0f2fe;font:800 11px/1.15 HVBV-UTM,sans-serif';
                 badge.textContent = 'Cộng hưởng';

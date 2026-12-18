@@ -1,5 +1,6 @@
 package com.academy.arena.service;
 
+import com.academy.arena.domain.catalog.OriginalC10Catalog;
 import com.academy.arena.domain.entity.HeroInstance;
 import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.domain.entity.SigilInstance;
@@ -42,10 +43,16 @@ public class SigilService {
     private final QuestService questService;
 
     private OriginalMissionService missionService;
+    private OriginalRewardService rewardService;
 
     @Autowired(required = false)
     public void setMissionService(OriginalMissionService missionService) {
         this.missionService = missionService;
+    }
+
+    @Autowired(required = false)
+    public void setRewardService(OriginalRewardService rewardService) {
+        this.rewardService = rewardService;
     }
 
     public SigilService(PlayerBootstrapService bootstrapService,
@@ -146,11 +153,17 @@ public class SigilService {
     public record SigilKey(SigilType sigilType, SigilGrade grade) {
     }
 
+    public static boolean isUnequipped(SigilInstance s) {
+        return s != null
+                && s.getEquippedHeroId() == null
+                && s.getEquippedOriginalHeroInstanceId() == null;
+    }
+
     public static Map<SigilKey, Integer> countUnequippedByTypeAndGrade(List<SigilInstance> allSigils) {
         Map<SigilKey, Integer> counts = new HashMap<>();
         if (allSigils != null) {
             for (SigilInstance s : allSigils) {
-                if (s.getEquippedHeroId() == null) {
+                if (isUnequipped(s)) {
                     counts.merge(new SigilKey(s.getSigilType(), s.getGrade()), 1, Integer::sum);
                 }
             }
@@ -162,7 +175,7 @@ public class SigilService {
         SigilGrade g = s.getGrade();
         SigilGrade next = g.nextGrade();
         int sameKeyBag = unequippedByKey.getOrDefault(new SigilKey(s.getSigilType(), g), 0);
-        int availFodder = s.getEquippedHeroId() == null ? Math.max(0, sameKeyBag - 1) : sameKeyBag;
+        int availFodder = isUnequipped(s) ? Math.max(0, sameKeyBag - 1) : sameKeyBag;
         boolean canSynth = next != null && availFodder >= SYNTHESIZE_REQUIRED_FODDER && playerGold >= g.getSynthesizeGoldCost();
 
         TalentCode s1 = s.getSkill1Code();
@@ -229,6 +242,7 @@ public class SigilService {
                 s2g != null ? TalentCode.gradeColor(s2g) : null,
                 s2 != null && s2g != null ? s2.getDescription(s2g) : null,
                 s.getEquippedHeroId(),
+                s.getEquippedOriginalHeroInstanceId(),
                 s.getEquippedSlotIndex(),
                 availFodder,
                 SYNTHESIZE_REQUIRED_FODDER,
@@ -321,7 +335,8 @@ public class SigilService {
         SigilInstance sigil = sigilRepo.findByIdAndPlayerId(sigilId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy Ấn Ký #" + sigilId));
 
-        if (sigil.getEquippedHeroId() != null && !sigil.getEquippedHeroId().equals(heroId)) {
+        if (sigil.getEquippedOriginalHeroInstanceId() != null
+                || (sigil.getEquippedHeroId() != null && !sigil.getEquippedHeroId().equals(heroId))) {
             throw new IllegalStateException("Ấn Ký này đang được trang bị trên tướng khác. Hãy tháo ra trước!");
         }
 
@@ -391,6 +406,7 @@ public class SigilService {
 
         profile.setGold(profile.getGold() - goldCost);
         profile.setSigilShards(profile.getSigilShards() - shardCost);
+        if (rewardService != null) rewardService.syncSigilShardsStack(profile.getId(), profile.getSigilShards());
 
         int nextPity = sigil.getReforgePity() + (lucky ? 2 : 1);
         boolean guaranteedRare = nextPity >= REFORGE_PITY_MAX;
@@ -497,7 +513,7 @@ public class SigilService {
         List<SigilInstance> fodders = sigilRepo
                 .findByPlayerIdAndSigilTypeAndGradeAndEquippedHeroIdIsNullOrderByIdAsc(profile.getId(), curType, curGrade)
                 .stream()
-                .filter(s -> !s.getId().equals(targetId))
+                .filter(s -> isUnequipped(s) && !s.getId().equals(targetId))
                 .limit(SYNTHESIZE_REQUIRED_FODDER)
                 .toList();
 
@@ -509,6 +525,7 @@ public class SigilService {
         sigilRepo.deleteAll(fodders);
         profile.setGold(profile.getGold() - goldCost);
         target.setGrade(nextGrade);
+        target.setOriginalItemId(OriginalC10Catalog.runeItemIdForGrade(nextGrade));
         target.clearPendingReforge();
         // Preserve skill 1 (upgrading its grade if below nextGrade's min) and roll skill 2 if unlocked
         target.setSkill1Grade(Math.max(target.getSkill1Grade(), nextGrade.getMinSkillGrade()));
@@ -553,7 +570,7 @@ public class SigilService {
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         SigilInstance sigil = sigilRepo.findByIdAndPlayerId(sigilId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy Ấn Ký #" + sigilId));
-        if (sigil.getEquippedHeroId() != null) {
+        if (!isUnequipped(sigil)) {
             throw new IllegalStateException("Ấn Ký [" + sigil.getSigilType().getDisplayName()
                     + "] đang gắn trên tướng — hãy gỡ ra túi trước khi tách.");
         }
@@ -561,6 +578,7 @@ public class SigilService {
         String label = sigil.getSigilType().getDisplayName() + " - " + sigil.getGrade().getDisplayName();
         sigilRepo.delete(sigil);
         profile.setSigilShards(profile.getSigilShards() + gained);
+        if (rewardService != null) rewardService.syncSigilShardsStack(profile.getId(), profile.getSigilShards());
         playerRepo.save(profile);
         return new SigilShardDecomposeResultDto(
                 "Đã tách [" + label + "] → +" + gained + " Mảnh Ấn Ký.",

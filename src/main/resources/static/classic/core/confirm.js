@@ -6,7 +6,7 @@
 // - openRewardModal       → UIReward.json / UILuckyReward.json (popup nhận thưởng gốc)
 
 import { itemCell, mountItem, openHvbvScreen, uiTex } from '../engine/csb-ui.js';
-import { escapeHtml } from './state.js';
+import { escapeHtml, showToast } from './state.js';
 
 const fmt = (n) => Number(n || 0).toLocaleString('vi-VN');
 
@@ -194,13 +194,37 @@ export async function openRuleModal({ title = '', sections = [] } = {}) {
     if (titleTpl) titleTpl.classList.add('hvu-hide');
     if (explainTpl) explainTpl.classList.add('hvu-hide');
 
+    // Thay tiêu đề ảnh mặc định "Hướng dẫn" (Image_title) bằng tiêu đề thực khi có truyền title
+    const cleanTitle = String(title || '').trim();
+    if (cleanTitle && cleanTitle.toLowerCase() !== 'hướng dẫn') {
+        ui.hide('Image_title');
+        const ribbon = ui.el('Image_7');
+        if (ribbon) {
+            let hdr = ribbon.querySelector('.cl-rule-hdr');
+            if (!hdr) {
+                hdr = document.createElement('div');
+                hdr.className = 'hvu hvu-text cl-rule-hdr';
+                hdr.style.cssText = 'left:12px;bottom:0;width:342px;height:58px;justify-content:center;align-items:center;'
+                    + 'font:900 22px HVBV-UTM,sans-serif;color:#fff7d6;text-shadow:-1.5px 0 #3a1904,1.5px 0 #3a1904,0 -1.5px #3a1904,0 1.5px #3a1904;'
+                    + 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+                ribbon.appendChild(hdr);
+            }
+            hdr.textContent = cleanTitle;
+        }
+    }
+
     const list = ui.el('ListView_explain');
     if (list) {
         list.innerHTML = '';
+        list.style.display = 'flex';
         list.style.flexDirection = 'column';
         list.style.flexWrap = 'nowrap';
-        list.style.gap = '10px';
-        list.style.padding = '8px 4px 16px';
+        list.style.gap = '6px';
+        list.style.padding = '6px 4px 18px';
+        list.style.overflowY = 'auto';
+        list.style.overflowX = 'hidden';
+        list.style.pointerEvents = 'auto';
+        list.style.boxSizing = 'border-box';
 
         const listSections = sections.length
             ? sections
@@ -214,18 +238,27 @@ export async function openRuleModal({ title = '', sections = [] } = {}) {
                 head.style.left = '0px';
                 head.style.bottom = '0px';
                 head.style.width = '474px';
-                head.style.height = '48px';
+                head.style.height = '44px';
+                head.style.flex = '0 0 auto';
+                const imgBg = head.querySelector('[data-n="Image_1"]');
+                if (imgBg) {
+                    const s9 = imgBg.querySelector('.hvu-s9');
+                    if (s9) s9.remove();
+                    imgBg.style.height = '44px';
+                    imgBg.style.bottom = '0px';
+                    imgBg.style.background = `url('${uiTex('common_107.png')}') center/100% 100% no-repeat`;
+                }
                 const t = head.querySelector('[data-n="Text_title"]');
                 if (t) {
                     t.textContent = sec.heading;
                     t.style.left = '16px';
                     t.style.bottom = '0px';
                     t.style.width = '442px';
-                    t.style.height = '48px';
+                    t.style.height = '44px';
                     t.style.justifyContent = 'center';
                     t.style.alignItems = 'center';
                     t.style.color = '#3a2c44';
-                    t.style.fontSize = '23px';
+                    t.style.fontSize = '22px';
                     t.style.textShadow = 'none';
                 }
                 list.appendChild(head);
@@ -234,13 +267,15 @@ export async function openRuleModal({ title = '', sections = [] } = {}) {
                 if (!line) return;
                 const row = document.createElement('div');
                 row.className = 'hvu';
-                row.style.cssText = 'position:relative;width:474px;padding:6px 12px;color:#333e5f;'
-                    + "font:700 20px/1.42 'HVBV-UTM',system-ui,sans-serif;white-space:pre-wrap;word-break:break-word;text-shadow:none;";
+                row.style.cssText = 'position:relative;flex:0 0 auto;width:470px;box-sizing:border-box;padding:4px 10px;color:#333e5f;'
+                    + "font:700 17.5px/1.38 'HVBV-UTM',system-ui,sans-serif;white-space:pre-wrap;word-break:break-word;text-shadow:none;";
                 row.textContent = String(line);
                 list.appendChild(row);
             });
         });
     }
+    const closeHint = ui.el('Image_2');
+    if (closeHint) closeHint.style.bottom = '252px';
     return ui;
 }
 
@@ -258,15 +293,19 @@ export async function openShopBuyModal(o = {}) {
             resolve(v);
         };
 
-        const unitPrice = Math.max(0, Number(o.unitPrice || 0));
+        const unitPrice = Math.max(0, Number(o.unitPrice ?? o.price ?? 0));
         const balance = o.balance == null ? null : Math.max(0, Number(o.balance || 0));
-        const maxLimit = Math.max(1, Number(o.maxQty || 1));
+        const minLimit = Math.max(0, Number(o.minQty ?? 1));
+        const maxLimit = Math.max(minLimit, Number(o.maxQty ?? 1));
+        const span = Math.max(0, maxLimit - minLimit);
         const affordableMax = (balance != null && unitPrice > 0)
-            ? Math.max(1, Math.min(maxLimit, Math.floor(balance / unitPrice)))
+            ? Math.max(minLimit, Math.min(maxLimit, Math.floor(balance / unitPrice)))
             : maxLimit;
-        let qty = Math.max(1, Math.min(maxLimit, Number(o.initialQty || 1)));
+        const defaultStart = o.initialQty ?? o.defaultQty ?? Math.max(1, minLimit);
+        let qty = Math.max(minLimit, Math.min(maxLimit, Math.trunc(Number(defaultStart) || 0)));
 
-        const cell = itemCell(o.itemCellOpts || { quality: 3 });
+        const cellOpts = o.itemCellOpts || (o.icon ? { icon: o.icon, quality: o.quality ?? 3 } : { quality: o.quality ?? 3 });
+        const cell = itemCell(cellOpts);
         mountItem(ui.el('Panel_item'), cell);
 
         const nm = ui.el('Text_item_name');
@@ -306,11 +345,32 @@ export async function openShopBuyModal(o = {}) {
             buyDes.style.textShadow = 'none';
         }
         const buyNum = ui.el('Text_buy_num');
+        let qtyInput = null;
         if (buyNum) {
             buyNum.style.left = '296px';
-            widenText(buyNum, 200, 'left');
+            widenText(buyNum, 220, 'left');
             buyNum.style.color = '#2b8a1e';
             buyNum.style.textShadow = 'none';
+            if (span > 0) {
+                buyNum.textContent = '';
+                buyNum.style.pointerEvents = 'auto';
+                buyNum.style.display = 'flex';
+                buyNum.style.alignItems = 'center';
+                buyNum.style.gap = '4px';
+                qtyInput = document.createElement('input');
+                qtyInput.type = 'text';
+                qtyInput.inputMode = 'numeric';
+                qtyInput.setAttribute('aria-label', 'Số lượng mua');
+                qtyInput.maxLength = String(maxLimit).length;
+                qtyInput.value = String(qty);
+                qtyInput.style.cssText = 'width:58px;height:30px;padding:0 6px;box-sizing:border-box;text-align:center;'
+                    + 'border:1.5px solid #b58d58;border-radius:6px;background:rgba(255,250,236,0.92);color:#1f7a18;'
+                    + "font:800 21px 'HVBV-UTM',system-ui,sans-serif;outline:none;pointer-events:auto;";
+                const maxLbl = document.createElement('span');
+                maxLbl.textContent = `/${maxLimit}`;
+                maxLbl.style.cssText = 'color:#5c4630;font:700 20px "HVBV-UTM",system-ui,sans-serif;';
+                buyNum.append(qtyInput, maxLbl);
+            }
         }
         const totDes = ui.el('Text_total');
         if (totDes) {
@@ -326,46 +386,157 @@ export async function openShopBuyModal(o = {}) {
             totNum.style.textShadow = 'none';
         }
 
-        fitBtnText(ui.el('Button_Sure'), 'Text_sure', o.confirmLabel || 'Mua');
+        const sureBtn = ui.el('Button_Sure');
+        fitBtnText(sureBtn, 'Text_sure', o.confirmLabel || 'Mua');
         fitBtnText(ui.el('Button_Close'), 'Text_close', o.cancelLabel || 'Hủy');
 
         const minusBtn = ui.el('Button_minus');
         const addBtn = ui.el('Button_add');
         const maxBtn = ui.el('Button_max');
         const thumb = ui.el('Button_slippage');
+        const track = ui.el('Panel_slippage');
 
-        const sync = () => {
-            if (buyNum) buyNum.textContent = maxLimit > 1 ? `${qty}/${maxLimit}` : String(qty);
+        let holdDelay = null;
+        let holdInterval = null;
+        const stopHold = () => {
+            if (holdDelay) { clearTimeout(holdDelay); holdDelay = null; }
+            if (holdInterval) { clearInterval(holdInterval); holdInterval = null; }
+        };
+        const finish = (v) => {
+            stopHold();
+            done(v);
+        };
+
+        const sync = (fromInput = false) => {
+            if (qtyInput && !fromInput) {
+                qtyInput.value = String(qty);
+            } else if (!qtyInput && buyNum) {
+                buyNum.textContent = span > 0 ? `${qty}/${maxLimit}` : String(qty);
+            }
             const total = qty * unitPrice;
             const lack = balance != null && total > balance;
             if (totNum) {
                 const curSuffix = o.currencyName ? ` ${o.currencyName}` : '';
                 totNum.textContent = `${fmt(total)}${curSuffix}`;
-                totNum.style.color = lack ? '#c62828' : '#1b7a1e';
+                totNum.style.color = lack ? '#c62828' : (qty <= 0 ? '#7a6a58' : '#1b7a1e');
             }
-            const pct = maxLimit <= 1 ? 100 : Math.round(((qty - 1) / (maxLimit - 1)) * 100);
+            const pct = span <= 0 ? 100 : Math.round(((qty - minLimit) / span) * 100);
             ui.bar('LoadingBar_slippage', pct);
             if (thumb) thumb.style.left = `${Math.round(192 + (pct / 100) * 212)}px`;
-            if (minusBtn) minusBtn.classList.toggle('hvu-disabled', qty <= 1);
+            if (minusBtn) minusBtn.classList.toggle('hvu-disabled', qty <= minLimit);
             if (addBtn) addBtn.classList.toggle('hvu-disabled', qty >= maxLimit);
-            if (maxBtn) maxBtn.classList.toggle('hvu-disabled', maxLimit <= 1);
+            if (maxBtn) maxBtn.classList.toggle('hvu-disabled', span <= 0);
+            if (sureBtn) sureBtn.classList.toggle('hvu-disabled', qty <= 0 || lack);
         };
 
-        ui.click(minusBtn, () => { if (qty > 1) { qty--; sync(); } });
-        ui.click(addBtn, () => { if (qty < maxLimit) { qty++; sync(); } });
-        ui.click(maxBtn, () => { if (maxLimit > 1) { qty = affordableMax; sync(); } });
-        ui.click('Panel_slippage', (ev) => {
-            if (maxLimit <= 1) return;
-            const rect = ev.currentTarget.getBoundingClientRect();
-            const ratio = Math.max(0, Math.min(1, (ev.clientX - rect.left) / Math.max(1, rect.width)));
-            qty = Math.max(1, Math.min(maxLimit, 1 + Math.round(ratio * (maxLimit - 1))));
-            sync();
+        const setQty = (next, fromInput = false) => {
+            const clamped = Math.max(minLimit, Math.min(maxLimit, Math.trunc(Number(next) || 0)));
+            if (clamped !== qty || !fromInput) {
+                qty = clamped;
+                sync(fromInput);
+            }
+        };
+
+        const bindStepBtn = (btn, delta) => {
+            if (!btn) return;
+            const step = () => {
+                const next = qty + delta;
+                if (next < minLimit || next > maxLimit) { stopHold(); return; }
+                setQty(next);
+            };
+            btn.addEventListener('pointerdown', (ev) => {
+                if (ev.button !== 0 && ev.pointerType === 'mouse') return;
+                ev.preventDefault();
+                stopHold();
+                step();
+                holdDelay = setTimeout(() => {
+                    holdInterval = setInterval(step, 55);
+                }, 320);
+            });
+            ['pointerup', 'pointerleave', 'pointercancel'].forEach((t) => btn.addEventListener(t, stopHold));
+        };
+        bindStepBtn(minusBtn, -1);
+        bindStepBtn(addBtn, +1);
+
+        ui.click(maxBtn, () => {
+            if (span > 0) setQty(affordableMax);
         });
 
-        ui.click('Button_Sure', () => done(qty));
-        ui.click('Button_Close', () => done(null));
-        ui.click('Panel_touch', () => done(null));
-        ui.click('Image_28', () => done(null));
+        const applySliderClientX = (clientX) => {
+            if (span <= 0 || !track) return;
+            const rect = track.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+            setQty(minLimit + Math.round(ratio * span));
+        };
+        const bindSliderDrag = (el) => {
+            if (!el) return;
+            el.style.touchAction = 'none';
+            el.addEventListener('pointerdown', (ev) => {
+                if (span <= 0) return;
+                ev.preventDefault();
+                try { el.setPointerCapture(ev.pointerId); } catch (_) {}
+                applySliderClientX(ev.clientX);
+                const onMove = (mEv) => applySliderClientX(mEv.clientX);
+                const onUp = () => {
+                    el.removeEventListener('pointermove', onMove);
+                    el.removeEventListener('pointerup', onUp);
+                    el.removeEventListener('pointercancel', onUp);
+                };
+                el.addEventListener('pointermove', onMove);
+                el.addEventListener('pointerup', onUp);
+                el.addEventListener('pointercancel', onUp);
+            });
+        };
+        bindSliderDrag(track);
+        bindSliderDrag(thumb);
+
+        if (qtyInput) {
+            qtyInput.addEventListener('focus', () => qtyInput.select());
+            qtyInput.addEventListener('input', () => {
+                const digits = qtyInput.value.replace(/\D+/g, '');
+                if (digits !== qtyInput.value) qtyInput.value = digits;
+                if (digits === '') {
+                    qty = minLimit;
+                    sync(true);
+                    return;
+                }
+                const parsed = Math.max(minLimit, Math.min(maxLimit, parseInt(digits, 10)));
+                if (String(parsed) !== digits) qtyInput.value = String(parsed);
+                setQty(parsed, true);
+            });
+            qtyInput.addEventListener('blur', () => {
+                const parsed = qtyInput.value === '' ? minLimit : parseInt(qtyInput.value, 10);
+                setQty(Number.isFinite(parsed) ? parsed : minLimit, false);
+            });
+            qtyInput.addEventListener('keydown', (ev) => {
+                if (ev.key === 'Enter') {
+                    qtyInput.blur();
+                    sureBtn?.click();
+                } else if (ev.key === 'Escape') {
+                    finish(null);
+                }
+            });
+        }
+
+        ui.click(sureBtn, async () => {
+            const total = qty * unitPrice;
+            if (qty <= 0) {
+                showToast('Vui lòng chọn số lượng từ 1 trở lên.', true);
+                return;
+            }
+            if (balance != null && total > balance) {
+                showToast(`Không đủ ${o.currencyName || 'tài nguyên'} (cần ${fmt(total)}, đang có ${fmt(balance)}).`, true);
+                return;
+            }
+            const chosen = qty;
+            finish(chosen);
+            if (typeof o.onBuy === 'function') {
+                await o.onBuy(chosen);
+            }
+        });
+        ui.click('Button_Close', () => finish(null));
+        ui.click('Panel_touch', () => finish(null));
+        ui.click('Image_28', () => finish(null));
         sync();
     });
 }

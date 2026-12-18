@@ -119,6 +119,32 @@ public class AuthService {
         return new AuthStatusDto(false, null, guestProfile.getUsername(), guestProfile.getId(), true);
     }
 
+    @Transactional
+    public AuthStatusDto changePassword(String currentPassword, String newPassword) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated() || !(auth.getPrincipal() instanceof AccountPrincipal principal)) {
+            throw new IllegalStateException("Bạn đang dùng tài khoản Khách. Hãy đăng ký tài khoản trước khi đổi mật khẩu.");
+        }
+        if (currentPassword == null || currentPassword.isEmpty()) {
+            throw new IllegalArgumentException("Vui lòng nhập mật khẩu hiện tại.");
+        }
+        if (newPassword == null || newPassword.length() < 6 || newPassword.length() > 72) {
+            throw new IllegalArgumentException("Mật khẩu mới phải từ 6 đến 72 ký tự.");
+        }
+        if (newPassword.getBytes(StandardCharsets.UTF_8).length > MAX_BCRYPT_PASSWORD_BYTES) {
+            throw new IllegalArgumentException("Mật khẩu không được vượt quá 72 byte UTF-8.");
+        }
+        UserAccount account = accountRepo.findById(principal.accountId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy tài khoản."));
+        if (!passwordEncoder.matches(currentPassword, account.getPasswordHash())) {
+            throw new IllegalArgumentException("Mật khẩu hiện tại không chính xác.");
+        }
+        account.setPasswordHash(passwordEncoder.encode(newPassword));
+        accountRepo.save(account);
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        return new AuthStatusDto(true, account.getUsername(), profile.getUsername(), profile.getId(), false);
+    }
+
     private void persistSessionAuth(UserAccount account, HttpServletRequest request, HttpServletResponse response) {
         HttpSession session = request.getSession(true);
         session.removeAttribute(PlayerBootstrapService.GUEST_PLAYER_ID_ATTR);

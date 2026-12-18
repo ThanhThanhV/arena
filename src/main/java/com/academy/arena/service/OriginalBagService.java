@@ -83,6 +83,8 @@ public class OriginalBagService {
             if (st.getCount() <= 0 || st.getItemId() == OriginalRewardService.PLAYER_EXP) continue;
             OriginalItemCatalog.Item def = itemCatalog.get(st.getItemId());
             if (def == null) continue;
+            // C10 + E4: Ấn Ký (7001), Chip Thiên Phú (9001), Bảo Khí (10001), Thẻ Quyết Đấu Duel Disk (12001) hiển thị tại các tab chuyên biệt của UIBag
+            if (def.itemType() == 7001 || def.itemType() == 9001 || def.itemType() == 10001 || def.itemType() == 12001) continue;
             BagItemDto dto = toDto(def, st.getCount());
             if (dto.composableShard()) {
                 shards.add(dto);

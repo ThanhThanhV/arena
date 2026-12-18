@@ -42,9 +42,18 @@ public final class OriginalHeroLoadoutDtos {
             String grade,
             String gradeName,
             String skill1Code,
+            String skill1Name,
             int skill1Grade,
+            String skill1Desc,
             String skill2Code,
-            Integer skill2Grade
+            String skill2Name,
+            Integer skill2Grade,
+            String skill2Desc,
+            List<SigilDto.StatLineDto> statLines,
+            int originalItemId,
+            int refineLevel,
+            boolean canRefine,
+            String refineSummary
     ) {
     }
 
@@ -65,7 +74,8 @@ public final class OriginalHeroLoadoutDtos {
             Long equippedItemId,
             String talentCode,
             String talentName,
-            int grade
+            int grade,
+            String description
     ) {
     }
 
@@ -73,7 +83,8 @@ public final class OriginalHeroLoadoutDtos {
             long id,
             String talentCode,
             String talentName,
-            int grade
+            int grade,
+            String description
     ) {
     }
 
@@ -86,7 +97,87 @@ public final class OriginalHeroLoadoutDtos {
             String grade,
             String gradeName,
             int stars,
-            int enhanceLevel
+            int enhanceLevel,
+            Integer originalConfigId,
+            int originalIconId,
+            String originalName,
+            String originalSetName,
+            String originalSlotName,
+            String baseStatText,
+            Integer subStatType,
+            Integer subStatValue,
+            String subStatText
+    ) {
+    }
+
+    public record RuneRefineResultDto(
+            String message,
+            RuneItemBriefDto rune,
+            long gemsRemaining
+    ) {
+    }
+
+    public record RelicWashResultDto(
+            String message,
+            RelicBriefDto relic,
+            long gemsRemaining
+    ) {
+    }
+
+    public record C10CatalogSummaryDto(
+            int learnSkillCount,
+            int runeRefineTiers,
+            int treasureCount,
+            int treasureSetCount,
+            int normalWashGemCost,
+            int highWashGemCost,
+            List<String> treasureSetNames
+    ) {
+    }
+
+    public record EquipCompRecipeDto(
+            int targetConfigId,
+            String targetName,
+            int targetQuality,
+            int targetStar,
+            int targetIcon,
+            int itemType,
+            int needConfigId,
+            String needName,
+            int needNum,
+            long goldCost,
+            int ownedFodder,
+            int maxSynthesizable,
+            int recipeType,
+            int needQuality,
+            int needStar,
+            int needIcon
+    ) {
+    }
+
+    public record EquipSuiteBonusDto(
+            int pieceCount,
+            int quality,
+            int star,
+            int attrId,
+            int valueBps,
+            String label
+    ) {
+    }
+
+    public record EquipSynthesizeResultDto(
+            String message,
+            int synthesizedCount,
+            long goldSpent,
+            List<OriginalEquipmentItemDto> created
+    ) {
+    }
+
+    public record EquipSmeltResultDto(
+            String message,
+            int smeltedCount,
+            long goldGained,
+            long forgePointsGained
     ) {
     }
 
@@ -103,7 +194,8 @@ public final class OriginalHeroLoadoutDtos {
             List<TalentBagBriefDto> availableTalents,
             List<RelicBriefDto> equippedRelics,
             List<RelicBriefDto> availableRelics,
-            List<String> activeRelicSetBonuses
+            List<String> activeRelicSetBonuses,
+            List<EquipSuiteBonusDto> equipSuiteBonuses
     ) {
     }
 }

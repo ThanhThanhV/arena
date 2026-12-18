@@ -227,13 +227,22 @@ public class OriginalHeroAwakeningService {
 
     @Transactional
     public AwakenResultDto awaken(long instanceId, List<Long> fodderIds, List<Integer> fodderItemIds) {
+        return awakenWithinCap(instanceId, fodderIds, fodderItemIds, 13);
+    }
+
+    /**
+     * Dùng chung toàn bộ logic kiểm tra phôi / Búp Bê / khóa tướng / cộng hưởng / hoàn tài nguyên phôi
+     * cho cả Thức Tỉnh (maxStarCap=13) và Giải Phóng E1 (maxStarCap=23, bước Hồn Hỏa 13→17★ và 18→22★).
+     */
+    @Transactional
+    public AwakenResultDto awakenWithinCap(long instanceId, List<Long> fodderIds, List<Integer> fodderItemIds, int maxStarCap) {
         PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
         OriginalHeroInstance target = ownHeroOr404(p.getId(), instanceId);
         OriginalHeroBaseProfile targetBase = sourceCatalog.getBaseProfile(target.getOriginalHeroId());
         int curStars = target.getStars();
 
         OriginalHeroStarProgression curRow = progressionCatalog.getStarProgression(target.getOriginalHeroId(), curStars);
-        OriginalHeroStarProgression nextRow = findStarProgressionOrNull(target.getOriginalHeroId(), curStars + 1);
+        OriginalHeroStarProgression nextRow = findStarProgressionOrNull(target.getOriginalHeroId(), curStars + 1, maxStarCap);
         List<FodderRequirementDto> reqs = parseConsume1(curRow.consume1(), targetBase);
         if (nextRow == null || reqs.isEmpty()) {
             throw new IllegalStateException("Tướng đã đạt giới hạn thức tỉnh cao nhất (" + curStars + "★).");
@@ -662,7 +671,11 @@ public class OriginalHeroAwakeningService {
     }
 
     private OriginalHeroStarProgression findStarProgressionOrNull(long heroId, int starLevel) {
-        if (starLevel > 13) return null;
+        return findStarProgressionOrNull(heroId, starLevel, 13);
+    }
+
+    private OriginalHeroStarProgression findStarProgressionOrNull(long heroId, int starLevel, int maxStarCap) {
+        if (starLevel > maxStarCap) return null;
         try {
             return progressionCatalog.getStarProgression(heroId, starLevel);
         } catch (IllegalArgumentException ex) {

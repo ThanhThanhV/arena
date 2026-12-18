@@ -165,4 +165,52 @@ class Group3SocialApiIntegrationTest {
         assertFalse(guild.get("guildAvailable").asBoolean());
         assertFalse(getJson(b, "/api/guild/members").get("inGuild").asBoolean());
     }
+
+    @Test
+    void sparRecordsReplayAndSupportsShareToWorldChat() throws Exception {
+        MockHttpSession a = new MockHttpSession();
+        MockHttpSession b = new MockHttpSession();
+        long idA = getJson(a, "/api/state").get("profile").get("id").asLong();
+        long idB = getJson(b, "/api/state").get("profile").get("id").asLong();
+        // Đảm bảo cả 2 đều có đội hình
+        getJson(a, "/api/original-heroes/collection");
+        getJson(a, "/api/original-heroes/formation");
+        getJson(b, "/api/original-heroes/collection");
+        getJson(b, "/api/original-heroes/formation");
+
+        // Không được tự so tài với chính mình
+        mockMvc.perform(post("/api/friends/" + idA + "/spar").session(a).with(csrf()))
+                .andExpect(status().isBadRequest());
+
+        // So tài thật giữa A và B
+        JsonNode report = postJson(a, "/api/friends/" + idB + "/spar");
+        assertEquals("SPAR", report.get("stageCode").asText());
+        assertEquals("fightground_1", report.get("backgroundKey").asText());
+        assertTrue(report.get("initialUnits").size() >= 2);
+
+        // Trận So Tài phải xuất hiện ngay trong Xem Lại (tab SPAR + Ghi chép cá nhân)
+        JsonNode sparFeed = getJson(a, "/api/original/videos?tab=SPAR");
+        assertTrue(sparFeed.get("videos").size() >= 1);
+        JsonNode first = sparFeed.get("videos").get(0);
+        assertEquals("SPAR", first.get("category").asText());
+        long videoId = first.get("id").asLong();
+
+        // Chia sẻ video So Tài lên Kênh Thế Giới -> tạo tin nhắn [REPLAY:<videoId>]
+        JsonNode shared = objectMapper.readTree(mockMvc.perform(post("/api/original/videos/" + videoId + "/share")
+                        .session(a).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"channel\":\"WORLD\"}"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertTrue(shared.get("video").get("sharesCount").asInt() >= 1);
+
+        JsonNode worldChat = getJson(b, "/api/chat?channel=WORLD");
+        boolean foundReplayTag = false;
+        for (JsonNode m : worldChat.get("messages")) {
+            if (m.get("content").asText().contains("[REPLAY:" + videoId + "]")) {
+                foundReplayTag = true;
+                break;
+            }
+        }
+        assertTrue(foundReplayTag, "Chia sẻ video phải đăng thẻ [REPLAY:<id>] lên Kênh Thế Giới");
+    }
 }

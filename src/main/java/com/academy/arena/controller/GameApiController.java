@@ -106,6 +106,12 @@ public class GameApiController {
         return gameStateService.getFullState();
     }
 
+    /** Bản nhẹ chỉ trả thông tin tài nguyên & cấp độ cho thanh tiêu đề (tránh quét 15 bảng của /api/state). */
+    @GetMapping("/state/summary")
+    public com.academy.arena.dto.PlayerProfileDto getStateSummary() {
+        return gameStateService.getSummaryProfile();
+    }
+
     @PostMapping("/afk/claim")
     public AfkClaimResultDto claimAfk() {
         return afkService.claimAfkRewards();

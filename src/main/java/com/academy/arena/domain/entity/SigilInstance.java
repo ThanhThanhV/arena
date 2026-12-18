@@ -75,6 +75,12 @@ public class SigilInstance {
     @Column(name = "pending_skill2_grade")
     private Integer pendingSkill2Grade;
 
+    @Column(name = "original_item_id")
+    private Integer originalItemId;
+
+    @Column(name = "refine_level")
+    private Integer refineLevel = 0;
+
     public SigilInstance() {
     }
 
@@ -224,5 +230,21 @@ public class SigilInstance {
         this.pendingSkill1Grade = null;
         this.pendingSkill2Code = null;
         this.pendingSkill2Grade = null;
+    }
+
+    public Integer getOriginalItemId() {
+        return originalItemId;
+    }
+
+    public void setOriginalItemId(Integer originalItemId) {
+        this.originalItemId = originalItemId;
+    }
+
+    public int getRefineLevel() {
+        return refineLevel == null ? 0 : refineLevel;
+    }
+
+    public void setRefineLevel(Integer refineLevel) {
+        this.refineLevel = refineLevel == null ? 0 : refineLevel;
     }
 }

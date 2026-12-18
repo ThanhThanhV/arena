@@ -1,5 +1,7 @@
 package com.academy.arena.service;
 
+import com.academy.arena.domain.catalog.OriginalC10Catalog;
+import com.academy.arena.domain.catalog.OriginalEquipCompCatalog;
 import com.academy.arena.domain.catalog.OriginalEquipmentCatalog;
 import com.academy.arena.domain.catalog.OriginalEquipmentCatalog.EquipmentItem;
 import com.academy.arena.domain.catalog.OriginalHeroBaseProfile;
@@ -12,11 +14,20 @@ import com.academy.arena.domain.entity.SigilInstance;
 import com.academy.arena.domain.entity.TalentItemInstance;
 import com.academy.arena.domain.enums.RelicSetType;
 import com.academy.arena.domain.enums.RelicSlotType;
+import com.academy.arena.domain.enums.SigilGrade;
+import com.academy.arena.domain.enums.TalentCode;
+import com.academy.arena.dto.OriginalHeroLoadoutDtos.C10CatalogSummaryDto;
+import com.academy.arena.dto.OriginalHeroLoadoutDtos.EquipCompRecipeDto;
+import com.academy.arena.dto.OriginalHeroLoadoutDtos.EquipSmeltResultDto;
+import com.academy.arena.dto.OriginalHeroLoadoutDtos.EquipSuiteBonusDto;
+import com.academy.arena.dto.OriginalHeroLoadoutDtos.EquipSynthesizeResultDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.EquipmentSlotStateDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.OriginalEquipmentItemDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.OriginalHeroLoadoutDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.RelicBriefDto;
+import com.academy.arena.dto.OriginalHeroLoadoutDtos.RelicWashResultDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.RuneItemBriefDto;
+import com.academy.arena.dto.OriginalHeroLoadoutDtos.RuneRefineResultDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.RuneSlotStateDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.TalentBagBriefDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.TalentSlotStateDto;
@@ -83,10 +94,28 @@ public class OriginalHeroLoadoutService {
     }
 
     private OriginalMissionService missionService;
+    private OriginalC10Catalog c10Catalog;
+    private OriginalEquipCompCatalog equipCompCatalog;
+    private OriginalRewardService rewardService;
 
     @Autowired(required = false)
     public void setMissionService(OriginalMissionService missionService) {
         this.missionService = missionService;
+    }
+
+    @Autowired(required = false)
+    public void setC10Catalog(OriginalC10Catalog c10Catalog) {
+        this.c10Catalog = c10Catalog;
+    }
+
+    @Autowired(required = false)
+    public void setEquipCompCatalog(OriginalEquipCompCatalog equipCompCatalog) {
+        this.equipCompCatalog = equipCompCatalog;
+    }
+
+    @Autowired(required = false)
+    public void setRewardService(OriginalRewardService rewardService) {
+        this.rewardService = rewardService;
     }
 
     // ------------------------------------------------------------------ Kho trang bị canonical (TAB_Item)
@@ -318,7 +347,7 @@ public class OriginalHeroLoadoutService {
         List<TalentItemInstance> equipped = talentRepo
                 .findByPlayerIdAndEquippedOriginalHeroInstanceIdOrderByEquippedSlotIndexAsc(p.getId(), hero.getId());
         for (TalentItemInstance ex : equipped) {
-            if (!Objects.equals(ex.getEquippedSlotIndex(), slotIndex) && ex.getTalentCode() == item.getTalentCode()) {
+            if (!ex.getId().equals(item.getId()) && !Objects.equals(ex.getEquippedSlotIndex(), slotIndex) && ex.getTalentCode() == item.getTalentCode()) {
                 throw new IllegalStateException("Tướng đã trang bị Thiên Phú [" + item.getTalentCode().getDisplayName() + "] ở ô khác.");
             }
         }
@@ -444,6 +473,282 @@ public class OriginalHeroLoadoutService {
         }
     }
 
+    // ------------------------------------------------------------------ C10: Tinh luyện Ấn Ký (TAB_RuneRefine) & Tẩy luyện Bảo Khí (TAB_TreasureRandomAtt)
+
+    public C10CatalogSummaryDto getC10CatalogSummary() {
+        if (c10Catalog == null) {
+            return new C10CatalogSummaryDto(0, 0, 0, 0, 50, 200, List.of());
+        }
+        return new C10CatalogSummaryDto(
+                c10Catalog.getLearnSkills().size(),
+                c10Catalog.getAllRuneRefines().size(),
+                c10Catalog.getTreasureCount(),
+                c10Catalog.getTreasureSets().size(),
+                c10Catalog.getNormalWashGemCost(),
+                c10Catalog.getHighWashGemCost(),
+                c10Catalog.getTreasureSets().stream().map(OriginalC10Catalog.TreasureSetDef::name).toList()
+        );
+    }
+
+    /**
+     * C10 — Tinh Luyện Ấn Ký Đỏ/Vàng theo TAB_RuneRefine (Lv.1..3):
+     * - Dùng Đá Tinh Luyện (1057) & Tinh Thạch (1056) nếu đủ trong túi gốc, ngược lại cho phép bù bằng Kim Cương (200/400/600 KC).
+     * - Lv.1: +47.756 HP, +4.746 Công, +708 Thủ, +102 Tốc; Lv.2: +5% HP, +3% Công, +5% Thủ, +5% ST Bạo; Lv.3: nâng cấp kỹ năng Ấn Ký +1 bậc (tối đa IV).
+     */
+    @Transactional
+    public RuneRefineResultDto refineRune(long sigilId) {
+        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        SigilInstance sg = sigilRepo.findByIdAndPlayerId(sigilId, p.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy Ấn Ký."));
+        if (sg.getGrade() != SigilGrade.RED && sg.getGrade() != SigilGrade.GOLD) {
+            throw new IllegalStateException("Chỉ Ấn Ký phẩm Đỏ hoặc Vàng mới có thể Tinh Luyện (TAB_RuneRefine).");
+        }
+        int curLv = sg.getRefineLevel();
+        if (curLv >= 3) {
+            throw new IllegalStateException("Ấn Ký đã đạt Tinh Luyện tối đa (+3).");
+        }
+        int nextLv = curLv + 1;
+        boolean paidByItems = false;
+        if (c10Catalog != null && rewardService != null) {
+            var def = c10Catalog.getRuneRefine(nextLv);
+            if (def != null && !def.cost().isEmpty()) {
+                boolean hasAll = true;
+                for (int[] c : def.cost()) {
+                    if (c.length >= 2 && rewardService.stackCount(p.getId(), c[0]) < c[1]) {
+                        hasAll = false;
+                        break;
+                    }
+                }
+                if (hasAll) {
+                    for (int[] c : def.cost()) {
+                        if (c.length >= 2) rewardService.addStack(p.getId(), c[0], -c[1]);
+                    }
+                    paidByItems = true;
+                }
+            }
+        }
+        if (!paidByItems) {
+            long gemCost = nextLv * 200L;
+            if (p.getGems() < gemCost) {
+                throw new IllegalStateException("Cần Đá Tinh Luyện Ấn Ký hoặc " + gemCost + " Kim Cương để Tinh Luyện +" + nextLv + ".");
+            }
+            p.setGems(p.getGems() - gemCost);
+            playerRepo.save(p);
+        }
+
+        sg.setRefineLevel(nextLv);
+        if (nextLv == 3) {
+            sg.setSkill1Grade(Math.min(TalentCode.MAX_GRADE, sg.getSkill1Grade() + 1));
+            if (sg.getSkill2Code() != null && sg.getSkill2Grade() != null) {
+                sg.setSkill2Grade(Math.min(TalentCode.MAX_GRADE, sg.getSkill2Grade() + 1));
+            }
+        }
+        sg = sigilRepo.save(sg);
+        String msg = nextLv == 3
+                ? "Tinh Luyện Ấn Ký lên +3 thành công! Kỹ năng Ấn Ký tăng +1 bậc!"
+                : "Tinh Luyện Ấn Ký lên +" + nextLv + " thành công!";
+        return new RuneRefineResultDto(msg, toRuneBrief(sg), p.getGems());
+    }
+
+    /**
+     * C10 — Tẩy Luyện Bảo Khí theo TAB_TreasureRule.u_WashCost (50 KC thường / 200 KC cao cấp)
+     * và roll thuộc tính phụ ngẫu nhiên theo TAB_TreasureRandomAtt.
+     */
+    @Transactional
+    public RelicWashResultDto washRelic(long relicId, boolean highMode) {
+        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        RelicInstance rl = relicRepo.findByIdAndPlayerId(relicId, p.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy Bảo Khí."));
+        int gemCost = c10Catalog != null
+                ? (highMode ? c10Catalog.getHighWashGemCost() : c10Catalog.getNormalWashGemCost())
+                : (highMode ? 200 : 50);
+        if (p.getGems() < gemCost) {
+            throw new IllegalStateException("Cần " + gemCost + " Kim Cương để Tẩy Luyện Bảo Khí.");
+        }
+        p.setGems(p.getGems() - gemCost);
+        playerRepo.save(p);
+
+        int[] rolled = c10Catalog != null
+                ? c10Catalog.rollTreasureSubStat(rl.getGrade(), highMode, java.util.concurrent.ThreadLocalRandom.current())
+                : new int[]{7, highMode ? 280 : 180};
+        rl.setSubStatType(rolled[0]);
+        rl.setSubStatValue(rolled[1]);
+        rl = relicRepo.save(rl);
+        String subTxt = OriginalC10Catalog.formatAttribute(rolled[0], rolled[1]);
+        return new RelicWashResultDto(
+                "Tẩy Luyện thành công! Thuộc tính mới: " + subTxt,
+                toRelicBrief(rl),
+                p.getGems()
+        );
+    }
+
+    // ------------------------------------------------------------------ G12: Ghép trang bị 3→1 (TAB_EquipComp) & Nung chảy trang bị thừa
+
+    @Transactional(readOnly = true)
+    public List<EquipCompRecipeDto> getEquipCompRecipes() {
+        if (equipCompCatalog == null) return List.of();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayer();
+        Map<Integer, Integer> unequippedByConfig = new java.util.HashMap<>();
+        for (OriginalEquipmentInstance eq : equipRepo.findByPlayerIdOrderByIdAsc(p.getId())) {
+            if (eq.getEquippedOriginalHeroInstanceId() == null) {
+                unequippedByConfig.merge(eq.getConfigId(), 1, Integer::sum);
+            }
+        }
+        List<EquipCompRecipeDto> out = new ArrayList<>();
+        for (var r : equipCompCatalog.getAll()) {
+            EquipmentItem targetDef = equipmentCatalog.get(r.targetConfigId());
+            if (targetDef == null) continue;
+            EquipmentItem needDef = equipmentCatalog.get(r.needConfigId());
+            int owned = unequippedByConfig.getOrDefault(r.needConfigId(), 0);
+            int maxByMat = r.needNum() > 0 ? owned / r.needNum() : 0;
+            int maxByGold = r.goldCost() > 0 ? (int) Math.min(999, p.getGold() / r.goldCost()) : maxByMat;
+            out.add(new EquipCompRecipeDto(
+                    r.targetConfigId(), targetDef.name(), targetDef.quality(), targetDef.star(),
+                    targetDef.icon(), targetDef.itemType(),
+                    r.needConfigId(), needDef != null ? needDef.name() : r.needName(), r.needNum(), r.goldCost(),
+                    owned, Math.min(maxByMat, maxByGold),
+                    r.type(),
+                    needDef != null ? needDef.quality() : Math.max(0, targetDef.quality() - 1),
+                    needDef != null ? needDef.star() : 1,
+                    needDef != null ? needDef.icon() : r.needConfigId()
+            ));
+        }
+        return out;
+    }
+
+    @Transactional
+    public EquipSynthesizeResultDto synthesizeEquipment(int targetConfigId, int requestedTimes) {
+        if (equipCompCatalog == null) {
+            throw new IllegalStateException("Catalog ghép trang bị chưa sẵn sàng.");
+        }
+        var recipe = equipCompCatalog.getByTarget(targetConfigId);
+        if (recipe == null) {
+            throw new IllegalArgumentException("Trang bị #" + targetConfigId + " không có công thức ghép TAB_EquipComp.");
+        }
+        int times = Math.max(1, Math.min(50, requestedTimes));
+        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        List<OriginalEquipmentInstance> fodders = equipRepo.findByPlayerIdOrderByIdAsc(p.getId()).stream()
+                .filter(e -> e.getEquippedOriginalHeroInstanceId() == null && e.getConfigId() == recipe.needConfigId())
+                .sorted(Comparator.comparingInt(OriginalEquipmentInstance::getEnhanceLevel).thenComparingLong(OriginalEquipmentInstance::getId))
+                .toList();
+        int needTotal = recipe.needNum() * times;
+        if (fodders.size() < needTotal) {
+            throw new IllegalStateException("Cần " + needTotal + "× " + recipe.needName() + " (hiện có " + fodders.size() + ").");
+        }
+        long goldNeed = recipe.goldCost() * times;
+        if (p.getGold() < goldNeed) {
+            throw new IllegalStateException("Không đủ Vàng để ghép (cần " + goldNeed + " Vàng).");
+        }
+        p.setGold(p.getGold() - goldNeed);
+        playerRepo.save(p);
+        equipRepo.deleteAll(fodders.subList(0, needTotal));
+
+        List<OriginalEquipmentItemDto> created = new ArrayList<>();
+        for (int i = 0; i < times; i++) {
+            OriginalEquipmentInstance inst = new OriginalEquipmentInstance();
+            inst.setPlayerId(p.getId());
+            inst.setConfigId(recipe.targetConfigId());
+            inst.setEnhanceLevel(0);
+            created.add(toEquipDto(equipRepo.save(inst)));
+        }
+        if (missionService != null) {
+            missionService.recordProgress(p.getId(), OriginalMissionService.TYPE_CRAFT_EQUIP, times);
+        }
+        return new EquipSynthesizeResultDto(
+                "Ghép thành công " + times + "× " + recipe.targetName() + "!",
+                times, goldNeed, created
+        );
+    }
+
+    @Transactional
+    public EquipSynthesizeResultDto synthesizeAllEquipments() {
+        if (equipCompCatalog == null) {
+            throw new IllegalStateException("Catalog ghép trang bị chưa sẵn sàng.");
+        }
+        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        int totalCreated = 0;
+        long totalGold = 0L;
+        List<OriginalEquipmentItemDto> created = new ArrayList<>();
+        // Lặp ghép tầng từ thấp lên cao (tối đa 10 vòng tránh vòng lặp vô hạn)
+        for (int pass = 0; pass < 10; pass++) {
+            boolean didAny = false;
+            List<OriginalEquipmentInstance> all = equipRepo.findByPlayerIdOrderByIdAsc(p.getId());
+            Map<Integer, List<OriginalEquipmentInstance>> byCfg = new java.util.HashMap<>();
+            for (OriginalEquipmentInstance eq : all) {
+                if (eq.getEquippedOriginalHeroInstanceId() == null) {
+                    byCfg.computeIfAbsent(eq.getConfigId(), k -> new ArrayList<>()).add(eq);
+                }
+            }
+            for (var r : equipCompCatalog.getAll()) {
+                List<OriginalEquipmentInstance> pool = byCfg.getOrDefault(r.needConfigId(), List.of());
+                if (r.needNum() <= 0 || pool.size() < r.needNum()) continue;
+                int canMake = pool.size() / r.needNum();
+                if (r.goldCost() > 0) {
+                    canMake = (int) Math.min(canMake, p.getGold() / r.goldCost());
+                }
+                if (canMake <= 0) continue;
+                long cost = r.goldCost() * canMake;
+                p.setGold(p.getGold() - cost);
+                totalGold += cost;
+                int consume = canMake * r.needNum();
+                List<OriginalEquipmentInstance> toDel = new ArrayList<>(pool.subList(0, consume));
+                equipRepo.deleteAll(toDel);
+                for (int i = 0; i < canMake; i++) {
+                    OriginalEquipmentInstance inst = new OriginalEquipmentInstance();
+                    inst.setPlayerId(p.getId());
+                    inst.setConfigId(r.targetConfigId());
+                    inst.setEnhanceLevel(0);
+                    created.add(toEquipDto(equipRepo.save(inst)));
+                    totalCreated++;
+                }
+                didAny = true;
+                break; // reload pool cleanly after cascade step
+            }
+            if (!didAny) break;
+        }
+        if (totalCreated == 0) {
+            throw new IllegalStateException("Chưa đủ bộ 3 trang bị cùng bậc để ghép nhanh.");
+        }
+        playerRepo.save(p);
+        if (missionService != null) {
+            missionService.recordProgress(p.getId(), OriginalMissionService.TYPE_CRAFT_EQUIP, totalCreated);
+        }
+        return new EquipSynthesizeResultDto(
+                "Ghép nhanh thành công " + totalCreated + " trang bị bậc cao!",
+                totalCreated, totalGold, created
+        );
+    }
+
+    @Transactional
+    public EquipSmeltResultDto smeltLowEquipments(int maxQuality) {
+        int safeMaxQ = Math.max(0, Math.min(4, maxQuality));
+        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        List<OriginalEquipmentInstance> targets = new ArrayList<>();
+        long goldGain = 0L;
+        long forgePoints = 0L;
+        for (OriginalEquipmentInstance eq : equipRepo.findByPlayerIdOrderByIdAsc(p.getId())) {
+            if (eq.getEquippedOriginalHeroInstanceId() != null) continue;
+            EquipmentItem def = equipmentCatalog.get(eq.getConfigId());
+            if (def == null || def.quality() > safeMaxQ) continue;
+            targets.add(eq);
+            goldGain += Math.max(200L, def.sellPrice());
+            forgePoints += Math.max(5L, (long) (def.quality() + 1) * 10L);
+        }
+        if (targets.isEmpty()) {
+            throw new IllegalStateException("Không có trang bị thừa (phẩm ≤ " + safeMaxQ + ") để nung chảy.");
+        }
+        equipRepo.deleteAll(targets);
+        p.setGold(p.getGold() + goldGain);
+        playerRepo.save(p);
+        if (rewardService != null && forgePoints > 0) {
+            rewardService.addStack(p.getId(), 8021, forgePoints); // 8021 = Điểm Đúc
+        }
+        return new EquipSmeltResultDto(
+                "Đã nung chảy " + targets.size() + " trang bị → +" + goldGain + " Vàng & +" + forgePoints + " Điểm Đúc!",
+                targets.size(), goldGain, forgePoints
+        );
+    }
+
     // ------------------------------------------------------------------ helpers
 
     private OriginalHeroLoadoutDto buildLoadout(long playerId, OriginalHeroInstance hero) {
@@ -493,12 +798,15 @@ public class OriginalHeroLoadoutService {
                     eq == null ? null : eq.getId(),
                     eq == null ? null : eq.getTalentCode().name(),
                     eq == null ? null : eq.getTalentCode().getDisplayName(),
-                    eq == null ? 0 : eq.getGrade()
+                    eq == null ? 0 : eq.getGrade(),
+                    eq == null ? null : eq.getTalentCode().getDescription(eq.getGrade())
             ));
         }
         List<TalentBagBriefDto> availTalents = allTalents.stream()
                 .filter(t -> t.getEquippedHeroId() == null && t.getEquippedOriginalHeroInstanceId() == null)
-                .map(t -> new TalentBagBriefDto(t.getId(), t.getTalentCode().name(), t.getTalentCode().getDisplayName(), t.getGrade()))
+                .map(t -> new TalentBagBriefDto(
+                        t.getId(), t.getTalentCode().name(), t.getTalentCode().getDisplayName(),
+                        t.getGrade(), t.getTalentCode().getDescription(t.getGrade())))
                 .toList();
 
         List<RelicInstance> allRelics = relicRepo.findByPlayerIdOrderByIdAsc(playerId);
@@ -519,6 +827,25 @@ public class OriginalHeroLoadoutService {
             if (e.getValue() >= 4) setBonuses.add(e.getKey().getDisplayName() + " (4 món): " + e.getKey().getFourPieceDesc());
         }
 
+        List<EquipmentItem> wornEquipDefs = new ArrayList<>();
+        for (EquipmentSlotStateDto sl : equipSlots) {
+            if (sl.equipped() != null) {
+                wornEquipDefs.add(equipmentCatalog.get(sl.equipped().configId()));
+            }
+        }
+        List<EquipSuiteBonusDto> equipSuiteBonuses = OriginalEquipmentCatalog.computeActiveSuiteLines(wornEquipDefs)
+                .stream()
+                .map(l -> {
+                    String statNm = l.attrId() == 11 ? "Công" : "HP";
+                    String pctStr = (l.valueBps() % 100 == 0)
+                            ? (l.valueBps() / 100) + "%"
+                            : String.format(java.util.Locale.US, "%.1f%%", l.valueBps() / 100.0);
+                    String lbl = "Bộ " + OriginalEquipmentCatalog.qualityTierName(l.quality()) + " " + l.star() + "★ ("
+                            + l.pieceCount() + " món): +" + pctStr + " " + statNm;
+                    return new EquipSuiteBonusDto(l.pieceCount(), l.quality(), l.star(), l.attrId(), l.valueBps(), lbl);
+                })
+                .toList();
+
         return new OriginalHeroLoadoutDto(
                 hero.getId(),
                 hero.getOriginalHeroId(),
@@ -532,7 +859,8 @@ public class OriginalHeroLoadoutService {
                 availTalents,
                 eqRelics.stream().map(this::toRelicBrief).toList(),
                 availRelics,
-                setBonuses
+                setBonuses,
+                equipSuiteBonuses
         );
     }
 
@@ -547,20 +875,57 @@ public class OriginalHeroLoadoutService {
     }
 
     private RuneItemBriefDto toRuneBrief(SigilInstance sg) {
+        var s1 = sg.getSkill1Code();
+        var s2 = sg.getSkill2Code();
+        int g1 = sg.getSkill1Grade();
+        Integer g2 = sg.getSkill2Grade();
+        int itemId = sg.getOriginalItemId() != null
+                ? sg.getOriginalItemId()
+                : OriginalC10Catalog.runeItemIdForGrade(sg.getGrade());
+        int refLv = sg.getRefineLevel();
+        boolean canRef = (sg.getGrade() == SigilGrade.RED || sg.getGrade() == SigilGrade.GOLD) && refLv < 3;
+        String refSum = switch (refLv) {
+            case 1 -> "Tinh luyện +1: +47.756 HP • +4.746 Công • +708 Thủ • +102 Tốc";
+            case 2 -> "Tinh luyện +2: +47.756 HP, +5% HP • +4.746 Công, +3% Công • +5% Thủ • +5% ST Bạo";
+            case 3 -> "Tinh luyện +3 (Tối đa): Toàn bộ chỉ số + kỹ năng Ấn Ký +1 bậc";
+            default -> (sg.getGrade() == SigilGrade.RED || sg.getGrade() == SigilGrade.GOLD)
+                    ? "Có thể Tinh Luyện (TAB_RuneRefine +1..+3)"
+                    : "Tinh Luyện mở từ Ấn Ký Đỏ trở lên";
+        };
         return new RuneItemBriefDto(
                 sg.getId(), sg.getSigilType().name(), sg.getSigilType().getDisplayName(),
                 sg.getGrade().name(), sg.getGrade().getDisplayName(),
-                sg.getSkill1Code().name(), sg.getSkill1Grade(),
-                sg.getSkill2Code() == null ? null : sg.getSkill2Code().name(), sg.getSkill2Grade()
+                s1.name(), s1.getDisplayName(), g1, s1.getDescription(g1),
+                s2 == null ? null : s2.name(), s2 == null ? null : s2.getDisplayName(),
+                g2, (s2 != null && g2 != null) ? s2.getDescription(g2) : null,
+                SigilService.buildStatLines(sg.getSigilType(), sg.getGrade()),
+                itemId, refLv, canRef, refSum
         );
     }
 
     private RelicBriefDto toRelicBrief(RelicInstance r) {
+        OriginalC10Catalog.TreasureDef td = c10Catalog != null
+                ? c10Catalog.resolveTreasure(r.getSetType(), r.getSlotType(), r.getGrade(), r.getStars(), r.getOriginalConfigId())
+                : null;
+        int iconId = td != null ? td.icon()
+                : (100000 + OriginalC10Catalog.mapSetTypeToApkSet(r.getSetType()) * 1000 + 110 + OriginalC10Catalog.mapSlotTypeToApkPosition(r.getSlotType()));
+        String origName = td != null ? td.name() : (r.getSlotType().getDisplayName() + " " + r.getSetType().getDisplayName());
+        String origSet = td != null ? td.setName() : r.getSetType().getDisplayName();
+        String origSlot = td != null ? td.positionName() : r.getSlotType().getDisplayName();
+        String baseStat = td != null && td.baseAttValue() > 0
+                ? OriginalC10Catalog.formatAttribute(td.baseAttType(), td.baseAttValue())
+                : RelicService.describeRelicStats(r);
+        String subTxt = (r.getSubStatType() != null && r.getSubStatValue() != null && r.getSubStatValue() > 0)
+                ? OriginalC10Catalog.formatAttribute(r.getSubStatType(), r.getSubStatValue())
+                : null;
         return new RelicBriefDto(
                 r.getId(), r.getSlotType().name(), r.getSlotType().getDisplayName(),
                 r.getSetType().name(), r.getSetType().getDisplayName(),
                 r.getGrade().name(), r.getGrade().getDisplayName(),
-                r.getStars(), r.getEnhanceLevel()
+                r.getStars(), r.getEnhanceLevel(),
+                td != null ? td.configId() : r.getOriginalConfigId(),
+                iconId, origName, origSet, origSlot, baseStat,
+                r.getSubStatType(), r.getSubStatValue(), subTxt
         );
     }
 

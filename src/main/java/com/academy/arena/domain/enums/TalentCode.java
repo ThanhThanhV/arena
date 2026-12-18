@@ -679,10 +679,10 @@ public enum TalentCode {
             new double[]{0.0, 0.0, 0.0, 0.0},
             false, 1000946, 1800L, 2000L,
             List.of(
-                    "Khi tấn công có 10% tỉ lệ mục tiêu không thể hồi sinh trong 2 lượt, gây 5% S.Thương lên mục tiêu Thần Hộ/Hộ Mệnh",
-                    "Khi tấn công có 20% tỉ lệ mục tiêu không thể hồi sinh trong 2 lượt, gây 10% S.Thương lên mục tiêu Thần Hộ/Hộ Mệnh",
-                    "Khi tấn công có 30% tỉ lệ mục tiêu không thể hồi sinh trong 2 lượt, gây 15% S.Thương lên mục tiêu Thần Hộ/Hộ Mệnh",
-                    "Khi tấn công có 40% tỉ lệ mục tiêu không thể hồi sinh trong 2 lượt, gây 21% S.Thương lên mục tiêu Thần Hộ/Hộ Mệnh"
+                    "Khi tấn công có 10% tỉ lệ mục tiêu không thể hồi sinh trong 2 lượt, tăng thêm 5% S.Thương lên mục tiêu Thần Hộ/Hộ Mệnh",
+                    "Khi tấn công có 20% tỉ lệ mục tiêu không thể hồi sinh trong 2 lượt, tăng thêm 10% S.Thương lên mục tiêu Thần Hộ/Hộ Mệnh",
+                    "Khi tấn công có 30% tỉ lệ mục tiêu không thể hồi sinh trong 2 lượt, tăng thêm 15% S.Thương lên mục tiêu Thần Hộ/Hộ Mệnh",
+                    "Khi tấn công có 40% tỉ lệ mục tiêu không thể hồi sinh trong 2 lượt, tăng thêm 21% S.Thương lên mục tiêu Thần Hộ/Hộ Mệnh"
             )
     ),
     // Chip gốc 1000947

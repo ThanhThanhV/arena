@@ -23,7 +23,7 @@ import com.academy.arena.repository.RelicRepository;
 import com.academy.arena.repository.SigilRepository;
 import com.academy.arena.repository.TalentItemRepository;
 import com.fasterxml.jackson.databind.JsonNode;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -50,10 +50,38 @@ public class OriginalHeroInstanceProgressionService {
     private final RelicRepository relicRepository;
     private final GuildTechRepository guildTechRepository;
     private OriginalMissionService missionService;
+    private ObjectProvider<StatCalculatorService> statCalcProvider;
+    private ObjectProvider<OriginalHeroExpansionService> expansionServiceProvider;
+    private ObjectProvider<OriginalHallowsService> hallowsServiceProvider;
+    private ObjectProvider<OriginalSupportService> supportServiceProvider;
+    private ObjectProvider<OriginalArtifactService> artifactServiceProvider;
+    private ObjectProvider<OriginalDuelDiskService> duelDiskServiceProvider;
+    private ObjectProvider<OriginalGuildService> guildServiceProvider;
+    private ObjectProvider<OriginalFavorService> favorServiceProvider;
 
     @Autowired(required = false)
     public void setMissionService(OriginalMissionService missionService) {
         this.missionService = missionService;
+    }
+
+    @Autowired(required = false)
+    public void setProgressionBonusProviders(
+            ObjectProvider<StatCalculatorService> statCalcProvider,
+            ObjectProvider<OriginalHeroExpansionService> expansionServiceProvider,
+            ObjectProvider<OriginalHallowsService> hallowsServiceProvider,
+            ObjectProvider<OriginalSupportService> supportServiceProvider,
+            ObjectProvider<OriginalArtifactService> artifactServiceProvider,
+            ObjectProvider<OriginalDuelDiskService> duelDiskServiceProvider,
+            ObjectProvider<OriginalGuildService> guildServiceProvider,
+            ObjectProvider<OriginalFavorService> favorServiceProvider) {
+        this.statCalcProvider = statCalcProvider;
+        this.expansionServiceProvider = expansionServiceProvider;
+        this.hallowsServiceProvider = hallowsServiceProvider;
+        this.supportServiceProvider = supportServiceProvider;
+        this.artifactServiceProvider = artifactServiceProvider;
+        this.duelDiskServiceProvider = duelDiskServiceProvider;
+        this.guildServiceProvider = guildServiceProvider;
+        this.favorServiceProvider = favorServiceProvider;
     }
 
     public OriginalHeroInstanceProgressionService(
@@ -116,10 +144,12 @@ public class OriginalHeroInstanceProgressionService {
 
         OriginalHeroStarModel currentStarModel = progressionCatalog.getStarModel(
                 instance.getOriginalHeroId(), instance.getStars());
+        OriginalHeroStarProgression currentStarProgression = progressionCatalog.getStarProgression(
+                instance.getOriginalHeroId(), instance.getStars());
         OriginalHeroBreakthrough currentBreakthrough = progressionCatalog.getBreakthrough(
                 instance.getOriginalHeroId(), instance.getBreakthrough());
-        // UIMyHero.lua: maxLv = min(starMd.Level, breakMd.MaxLevel), nâng trần lên 340 khi Giải Phóng (13★+ Hồn Hỏa / 14★ / 15★).
-        int maxLevel = resolveEffectiveMaxLevel(instance, currentStarModel, currentBreakthrough);
+        // UIMyHero.lua: maxLv = min(starMd.Level, breakMd.MaxLevel), nâng trần lên 340/360/390 theo TAB_ElevateStar khi Giải Phóng (13★..23★).
+        int maxLevel = resolveEffectiveMaxLevel(instance, currentStarModel, currentStarProgression, currentBreakthrough);
         int upgraded = 0;
         for (int i = 0; i < times && instance.getLevel() < maxLevel; i++) {
             OriginalHeroProgressionCatalog.HeroLevelCost cost =
@@ -243,7 +273,7 @@ public class OriginalHeroInstanceProgressionService {
                 progressionCatalog.getStarProgression(originalHeroId, stars);
         OriginalHeroBreakthrough breakthrough =
                 progressionCatalog.getBreakthrough(originalHeroId, breakthroughLevel);
-        int maxLevel = resolveEffectiveMaxLevel(instance, starModel, breakthrough);
+        int maxLevel = resolveEffectiveMaxLevel(instance, starModel, starProgression, breakthrough);
 
         Map<String, Long> attributes = new LinkedHashMap<>();
         for (var attribute : starModel.attributes().entrySet()) {
@@ -251,8 +281,13 @@ public class OriginalHeroInstanceProgressionService {
             if (!name.isBlank()) attributes.put(name, attribute.getValue());
         }
 
-        Map<Long, Integer> skillLevels = resolveSkillLevels(originalHeroId, starProgression);
-        HeroStatsDto computedStats = computeInstanceStats(player.getId(), instance);
+        OriginalHeroCombatProfileService.CombatProfileDto combatProfile = combatProfileService != null
+                ? combatProfileService.getOwnedProfile(instance.getId(), player.getId())
+                : null;
+        Map<Long, Integer> skillLevels = combatProfile != null
+                ? combatProfile.unlockedSkillLevels()
+                : resolveSkillLevels(originalHeroId, starProgression);
+        HeroStatsDto computedStats = computeInstanceStats(player.getId(), instance, combatProfile);
         return new InstanceProgressionDto(
                 instance.getId(), originalHeroId, level, maxLevel, breakthroughLevel, stars, instance.getShards(),
                 Map.copyOf(attributes), Map.copyOf(skillLevels), starModel, starProgression, breakthrough,
@@ -264,22 +299,26 @@ public class OriginalHeroInstanceProgressionService {
     private static int resolveEffectiveMaxLevel(
             OriginalHeroInstance instance,
             OriginalHeroStarModel starModel,
+            OriginalHeroStarProgression starProgression,
             OriginalHeroBreakthrough breakthrough) {
         int baseMax = Math.min(starModel.maxLevel(), breakthrough.maxLevel());
         if (instance.getStars() >= 14
                 || (instance.getStars() == 13 && (instance.getLiberationFireMask() & 0b1111) != 0)) {
             if (instance.getBreakthrough() >= 6) {
-                return Math.max(baseMax, 340);
+                int elevatedMax = Math.max(starModel.maxLevel(), starProgression != null ? starProgression.maxLevel() : 340);
+                return Math.max(baseMax, Math.max(340, elevatedMax));
             }
         }
         return baseMax;
     }
 
-    private HeroStatsDto computeInstanceStats(Long playerId, OriginalHeroInstance instance) {
-        if (combatProfileService == null || statCalculatorService == null) {
+    private HeroStatsDto computeInstanceStats(
+            Long playerId,
+            OriginalHeroInstance instance,
+            OriginalHeroCombatProfileService.CombatProfileDto combatProfile) {
+        if (combatProfile == null || statCalculatorService == null) {
             return null;
         }
-        var combatProfile = combatProfileService.getOwnedProfile(instance.getId(), playerId);
         List<OriginalEquipmentInstance> eqs = equipRepository != null
                 ? equipRepository.findByPlayerIdAndEquippedOriginalHeroInstanceIdOrderByEquippedSlotIndexAsc(playerId, instance.getId())
                 : List.of();
@@ -302,7 +341,56 @@ public class OriginalHeroInstanceProgressionService {
                 }
             }
         }
-        return statCalculatorService.computeHeroStats(combatProfile, eqs, talents, sigils, relics, techLv);
+        HeroStatsDto stats = statCalculatorService.computeHeroStats(combatProfile, eqs, talents, sigils, relics, techLv);
+        boolean isMagicHero = role == HeroRole.CONTROL || role == HeroRole.SUPPORT;
+        // Cộng đồng bộ toàn bộ nguồn thưởng chỉ số đang có tác dụng khi ra trận (trừ Trận Pháp & Hào Quang Đội Hình)
+        StatCalculatorService statCalc = statCalcProvider != null ? statCalcProvider.getIfAvailable() : null;
+        if (statCalc != null) {
+            OriginalDuelDiskService duelDiskSvc = duelDiskServiceProvider != null ? duelDiskServiceProvider.getIfAvailable() : null;
+            if (duelDiskSvc != null) {
+                var aura = duelDiskSvc.computeTeamAura(playerId);
+                if (aura != null) stats = statCalc.applyDuelDiskAura(stats, aura);
+            }
+            OriginalGuildService guildSvc = guildServiceProvider != null ? guildServiceProvider.getIfAvailable() : null;
+            if (guildSvc != null) {
+                var aura = guildSvc.computeActiveAura(playerId);
+                if (aura != null) stats = statCalc.applyDuelDiskAura(stats, aura);
+            }
+        }
+        OriginalFavorService favorSvc = favorServiceProvider != null ? favorServiceProvider.getIfAvailable() : null;
+        if (favorSvc != null) {
+            Map<Integer, Long> favMap = favorSvc.computeFavorAttrMap(playerId);
+            if (!favMap.isEmpty()) stats = statCalculatorService.applyOriginalAttrMap(stats, favMap, isMagicHero);
+        }
+        OriginalSupportService supportSvc = supportServiceProvider != null ? supportServiceProvider.getIfAvailable() : null;
+        if (supportSvc != null) {
+            Map<Integer, Long> supMap = supportSvc.computeTeamAttrMap(playerId);
+            if (!supMap.isEmpty()) stats = statCalculatorService.applyOriginalAttrMap(stats, supMap, isMagicHero);
+        }
+        OriginalArtifactService artSvc = artifactServiceProvider != null ? artifactServiceProvider.getIfAvailable() : null;
+        if (artSvc != null) {
+            Map<Integer, Long> artMap = artSvc.computeTeamAttrMap(playerId);
+            if (!artMap.isEmpty()) stats = statCalculatorService.applyOriginalAttrMap(stats, artMap, isMagicHero);
+        }
+        OriginalHallowsService hallowsSvc = hallowsServiceProvider != null ? hallowsServiceProvider.getIfAvailable() : null;
+        if (hallowsSvc != null && combatProfile.base().race() > 0) {
+            var hb = hallowsSvc.computeBonusForHeroRace(playerId, combatProfile.base().race());
+            if (hb != null && !hb.isEmpty()) {
+                Map<Integer, Long> hallowsMap = new LinkedHashMap<>();
+                if (hb.flatHp() != 0) hallowsMap.put(6, hb.flatHp());
+                if (hb.flatAtk() != 0) hallowsMap.put(7, hb.flatAtk());
+                if (hb.flatSpd() != 0) hallowsMap.put(9, (long) hb.flatSpd());
+                if (hb.hpPct() != 0) hallowsMap.put(10, Math.round(hb.hpPct() * 10_000.0));
+                if (hb.atkPct() != 0) hallowsMap.put(11, Math.round(hb.atkPct() * 10_000.0));
+                stats = statCalculatorService.applyOriginalAttrMap(stats, hallowsMap, isMagicHero);
+            }
+        }
+        OriginalHeroExpansionService expSvc = expansionServiceProvider != null ? expansionServiceProvider.getIfAvailable() : null;
+        if (expSvc != null) {
+            Map<Integer, Long> expMap = expSvc.computeHeroAttrMap(instance.getId());
+            if (!expMap.isEmpty()) stats = statCalculatorService.applyOriginalAttrMap(stats, expMap, isMagicHero);
+        }
+        return stats;
     }
 
     /**

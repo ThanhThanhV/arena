@@ -189,7 +189,7 @@ class AwakeningSystemTest {
         deployedMain.setTemplateCode("SCI_AEGIS");
         deployedMain.setLevel(5);
         deployedMain.setTier(1);
-        deployedMain.setStars(3);
+        deployedMain.setStars(6);
         deployedMain.setShards(0);
         deployedMain = heroRepo.save(deployedMain);
         List<FormationSlot> slots = slotRepo.findByPlayerIdOrderBySlotIndexAsc(playerId);

@@ -54,6 +54,8 @@ class OriginalMissionServiceTest {
     @Autowired
     private OriginalHeroLoadoutService loadoutService;
     @Autowired
+    private com.academy.arena.repository.OriginalHeroInstanceRepository originalHeroRepo;
+    @Autowired
     private OriginalHeroSummonService summonService;
     @Autowired
     private OriginalShopExtrasService shopExtrasService;
@@ -123,9 +125,15 @@ class OriginalMissionServiceTest {
         player.setSummonTickets(20);
         playerRepo.save(player);
 
-        // Đảm bảo có đội hình canonical (Angewomon) để đánh ải 1
+        // Đảm bảo có đội hình canonical (Angewomon) đủ cấp thắng chắc ải 1 (không phụ thuộc RNG bạo kích khi không có aura Duel Disk legacy)
         collectionService.getCollection();
         formationService.getFormation();
+        originalHeroRepo.findByPlayerIdOrderByIdAsc(player.getId()).forEach(h -> {
+            if (h.getLevel() < 15) {
+                h.setLevel(15);
+                originalHeroRepo.save(h);
+            }
+        });
 
         // 1. Đánh ải 1 chính tuyến -> nhiệm vụ chính tuyến #1 (type=68: Vượt ải 1) hoàn thành & nhận thưởng đúng Dropid
         var stageRes = campaignService.challenge(1);

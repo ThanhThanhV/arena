@@ -123,5 +123,17 @@ class OriginalHeroFactionSummonServiceTest {
         OriginalFactionSummonResultDto chaos = factionService.buyShopHero(63501L);
         assertThat(chaos.pulls().get(0).originalHeroId()).isEqualTo(63501L);
         assertThat(chaos.state().heroCards()).isEqualTo(200);
+
+        // Mua nhiều bản sao cùng lúc (1..99): Mikasa 11512 giá 60 × 3 = 180 Thẻ Anh Hùng
+        OriginalFactionSummonResultDto bulk = factionService.buyShopHero(11512L, 3);
+        assertThat(bulk.pulls()).hasSize(3);
+        assertThat(bulk.pulls()).allSatisfy(p -> assertThat(p.originalHeroId()).isEqualTo(11512L));
+        assertThat(bulk.state().heroCards()).isEqualTo(20);
+
+        // Số lượng ngoài khoảng 1..99 bị từ chối
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> factionService.buyShopHero(11512L, 0))
+                .isInstanceOf(IllegalArgumentException.class);
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> factionService.buyShopHero(11512L, 100))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 }

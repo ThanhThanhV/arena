@@ -42,6 +42,7 @@ import java.util.stream.Collectors;
 public class GuildService {
 
     public static final long CREATE_GUILD_GOLD_COST = 3000L;
+    public static final long RENAME_GUILD_GEM_COST = 200L;
     public static final int MAX_GUILD_LEVEL = 20;
     public static final int MAX_GUILD_MEMBERS = 30;
     public static final int DAILY_DONATE_LIMIT = 3;
@@ -88,6 +89,7 @@ public class GuildService {
 
     private OriginalMissionService missionService;
     private OriginalMailService mailService;
+    private OriginalGuildService originalGuildService;
 
     @Autowired(required = false)
     public void setMissionService(OriginalMissionService missionService) {
@@ -97,6 +99,11 @@ public class GuildService {
     @Autowired(required = false)
     public void setMailService(OriginalMailService mailService) {
         this.mailService = mailService;
+    }
+
+    @Autowired(required = false)
+    public void setOriginalGuildService(@org.springframework.context.annotation.Lazy OriginalGuildService originalGuildService) {
+        this.originalGuildService = originalGuildService;
     }
 
     public GuildService(PlayerBootstrapService bootstrapService,
@@ -427,7 +434,8 @@ public class GuildService {
                 bossAura,
                 System.nanoTime() ^ ((long) stage * 313L),
                 playerTeam.artifactSpec(),
-                playerTeam.duelDiskSpec()
+                playerTeam.duelDiskSpec(),
+                playerTeam.supportSpec()
         );
 
         long rawDamage = 0L;
@@ -529,7 +537,83 @@ public class GuildService {
 
         tech.setLevel(tech.getLevel() + 1);
         techRepo.save(tech);
+        if (originalGuildService != null) {
+            originalGuildService.recordActiveProgress(profile.getId(), 2, 1);
+        }
 
+        return getOverview();
+    }
+
+    @Transactional
+    public GuildOverviewDto updateNotice(String notice) {
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        GuildMember member = getOrCreateMember(profile.getId());
+        Guild guild = requirePlayerGuildForUpdate(member);
+        if (!"Hội Trưởng".equals(member.getRoleTitle()) && !"Phó Hội Trưởng".equals(member.getRoleTitle())) {
+            throw new IllegalStateException("Chỉ Hội Trưởng hoặc Phó Hội Trưởng mới được sửa thông báo Bang.");
+        }
+        String trimmed = notice == null ? "" : notice.trim();
+        if (trimmed.isEmpty()) {
+            throw new IllegalArgumentException("Thông báo Bang Hội không được để trống.");
+        }
+        guild.setNotice(truncateCodePoints(trimmed, 180));
+        guildRepo.save(guild);
+        return getOverview();
+    }
+
+    @Transactional
+    public GuildOverviewDto renameGuild(String newName) {
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        GuildMember member = getOrCreateMember(profile.getId());
+        Guild guild = requirePlayerGuildForUpdate(member);
+        if (!"Hội Trưởng".equals(member.getRoleTitle())) {
+            throw new IllegalStateException("Chỉ Hội Trưởng mới được đổi tên Bang Hội.");
+        }
+        String trimmed = newName == null ? "" : newName.trim();
+        if (trimmed.length() < 2 || trimmed.length() > 30) {
+            throw new IllegalArgumentException("Tên Bang Hội phải từ 2 đến 30 ký tự.");
+        }
+        if (trimmed.equalsIgnoreCase(guild.getName())) {
+            throw new IllegalArgumentException("Tên Bang Hội mới phải khác tên hiện tại.");
+        }
+        if (guildRepo.findByNameIgnoreCase(trimmed).isPresent()) {
+            throw new IllegalStateException("Tên Bang Hội \"" + trimmed + "\" đã tồn tại.");
+        }
+        if (profile.getGems() < RENAME_GUILD_GEM_COST) {
+            throw new IllegalStateException("Cần " + RENAME_GUILD_GEM_COST + " Kim Cương để đổi tên Bang Hội.");
+        }
+        profile.setGems(profile.getGems() - RENAME_GUILD_GEM_COST);
+        playerRepo.save(profile);
+        guild.setName(trimmed);
+        guildRepo.save(guild);
+        return getOverview();
+    }
+
+    @Transactional
+    public GuildOverviewDto resetTech() {
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        GuildMember member = getOrCreateMember(profile.getId());
+        requirePlayerGuild(member);
+        List<GuildTech> list = techRepo.findByPlayerId(profile.getId());
+        long refund = 0L;
+        for (GuildTech tech : list) {
+            int lv = Math.max(0, tech.getLevel());
+            for (int i = 0; i < lv; i++) {
+                refund += getTechUpgradeCost(i);
+            }
+            if (lv > 0) {
+                tech.setLevel(0);
+                techRepo.save(tech);
+            }
+        }
+        if (refund <= 0L) {
+            throw new IllegalStateException("Chưa có cấp kỹ năng Bang nào để đặt lại.");
+        }
+        member.setGuildCoins(member.getGuildCoins() + refund);
+        memberRepo.save(member);
         return getOverview();
     }
 
@@ -568,6 +652,9 @@ public class GuildService {
             inventoryService.addItem(profile.getId(), offer.itemCode(), offer.itemQty());
         }
         questService.recordShopBuy(profile.getId());
+        if (originalGuildService != null) {
+            originalGuildService.recordActiveProgress(profile.getId(), 4, 1);
+        }
 
         return new ShopBuyResultDto("Đã đổi thành công: " + offer.name(), offer.code());
     }

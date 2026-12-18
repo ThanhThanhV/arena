@@ -2,6 +2,8 @@
 import { openHvbvScreen } from '../engine/csb-ui.js';
 import { GameApi } from '../core/api.js';
 import { fmtCompact, showToast } from '../core/state.js';
+import { openSpaceProfile } from './account.js';
+import { runSparWithPlayer } from './friends.js';
 
 const RANK_COLORS = { 1: '#ffd447', 2: '#d9e7f5', 3: '#f2a467' };
 
@@ -81,8 +83,26 @@ export async function openRankDetail(type, fallbackTitle = 'Bảng Xếp Hạng'
                 setElText(row, 'Text_player_name', entry.mine ? `${entry.name} (Bạn)` : entry.name);
                 const sub = setElText(row, 'Text_times', `${entry.scoreLabel}${entry.subtitle ? ' • ' + entry.subtitle : ''}`);
                 if (sub) {
-                    sub.style.fontSize = '18px';
+                    sub.style.display = 'block';
+                    sub.style.width = '288px';
+                    sub.style.maxWidth = '288px';
+                    sub.style.whiteSpace = 'nowrap';
+                    sub.style.overflow = 'hidden';
+                    sub.style.textOverflow = 'ellipsis';
+                    sub.style.fontSize = '13.5px';
                     sub.style.color = '#6e3a10';
+                }
+                if (type !== 'GUILD' && entry.entityId && !entry.mine) {
+                    row.style.cursor = 'pointer';
+                    row.style.pointerEvents = 'auto';
+                    row.title = `Xem hồ sơ & So tài với ${entry.name}`;
+                    row.onclick = (ev) => {
+                        ev.stopPropagation();
+                        openSpaceProfile({
+                            playerId: entry.entityId,
+                            onSpar: (card) => runSparWithPlayer(card || entry.entityId, card?.username || entry.name),
+                        });
+                    };
                 }
                 list.appendChild(row);
             });
@@ -163,20 +183,34 @@ export async function openRank() {
                     showEl(card, 'Button_box', false);
 
                     renderAvatarBadge(card.querySelector('[data-n="Image_head"]'), top1?.name || board.title, top1?.level || 0, top1?.avatarKey);
-                    const nameEl = setElText(card, 'Text_player_name', `${board.title} — #1 ${top1 ? top1.name : 'Chưa có'}`);
+                    // Phủ thẻ tiêu đề riêng của từng bảng che trọn phần chữ nền "Xếp Hạng Lực Chiến" trên ui_rank_1.png
+                    const ribbon = document.createElement('div');
+                    ribbon.className = 'hvu hvu-text';
+                    ribbon.style.cssText = 'left:12px;bottom:10px;width:348px;height:148px;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 18px;gap:6px;'
+                        + 'background:linear-gradient(110deg,#5a1e0a 0%,#8f350d 84%,rgba(143,53,13,0) 100%);border-radius:12px;'
+                        + 'z-index:4';
+                    ribbon.innerHTML = `<div style="font:900 24px/1.15 HVBV-UTM,sans-serif;color:#ffe996;text-shadow:0 2px 4px #000">${board.title || 'Bảng Xếp Hạng'}</div>`
+                        + `<div style="font:700 15px/1.2 HVBV-UTM,sans-serif;color:#f5dfc0;text-shadow:0 1px 2px #000">Chạm để xem Top 50</div>`;
+                    card.appendChild(ribbon);
+
+                    const nameEl = setElText(card, 'Text_player_name', `#1 ${top1 ? top1.name : 'Chưa có'}`);
                     if (nameEl) {
                         nameEl.style.display = 'block';
-                        nameEl.style.width = '250px';
-                        nameEl.style.maxWidth = '250px';
+                        nameEl.style.left = '432px';
+                        nameEl.style.width = '216px';
+                        nameEl.style.maxWidth = '216px';
                         nameEl.style.whiteSpace = 'nowrap';
                         nameEl.style.overflow = 'hidden';
                         nameEl.style.textOverflow = 'ellipsis';
                     }
 
                     if (board.type === 'POWER') {
-                        setElText(card, 'Text_fight', top1 ? fmtCompact(top1.score) : '0');
+                        const fEl = setElText(card, 'Text_fight', top1 ? fmtCompact(top1.score) : '0');
+                        if (fEl) { fEl.style.left = '74px'; fEl.style.width = '126px'; }
                     } else if (board.type === 'GUILD') {
-                        setElText(card, 'Text_fight_total', top1 ? top1.scoreLabel : 'Chưa có Bang');
+                        showEl(card, 'Image_fight_total', false);
+                        const ftEl = setElText(card, 'Text_fight_total', top1 ? top1.scoreLabel : 'Chưa có Bang');
+                        if (ftEl) { ftEl.style.left = '8px'; ftEl.style.width = '204px'; ftEl.style.fontSize = '17px'; }
                     } else if (board.type === 'ARENA') {
                         setElText(card, 'Text_arena_num', top1 ? top1.scoreLabel : '0 điểm');
                     } else if (board.type === 'CAMPAIGN') {

@@ -66,11 +66,28 @@ pc = {h: i for i, h in enumerate(ph)}
 sh, skin_rows = load_tab('Skin')
 sc_map = {h: i for i, h in enumerate(sh)} if sh else {}
 
-have = {f[len('seffect_'):-len('.json')] for f in os.listdir(SEFFECT) if f.startswith('seffect_') and f.endswith('.json')}
+have = {}
+for f in os.listdir(SEFFECT):
+    if f.startswith('seffect_') and f.endswith('.json'):
+        sid = f[len('seffect_'):-len('.json')]
+        try:
+            d = json.load(open(os.path.join(SEFFECT, f), encoding='utf-8'))
+            have[sid] = set((d.get('animations') or {}).keys())
+        except Exception:
+            have[sid] = set()
 
 
 def ok(e):
     return isinstance(e, list) and len(e) >= 3 and str(e[0]) in have
+
+
+def fix_anim_entry(e):
+    """Chuẩn hóa [seffectId, z, animIdx]: nếu animation_<idx> không có trong seffect JSON thì rơi về 0."""
+    sid, z, idx = int(e[0]), int(e[1]), int(e[2])
+    anims = have.get(str(sid), set())
+    if anims and f'animation_{idx}' not in anims and 'animation_0' in anims:
+        idx = 0
+    return [sid, z, idx]
 
 
 def entry(pid):
@@ -78,10 +95,10 @@ def entry(pid):
     if not r:
         return None
     g = lambda k: r[pc[k]] if k in pc else 0
-    start = [e[:3] for e in (g('u_StartEffect') or []) if ok(e)]
-    aux = [e[:3] for e in (g('u_AuxiliaryEffect') or []) if ok(e)]
+    start = [fix_anim_entry(e) for e in (g('u_StartEffect') or []) if ok(e)]
+    aux = [fix_anim_entry(e) for e in (g('u_AuxiliaryEffect') or []) if ok(e)]
     hit = g('u_HitEffect')
-    scene = [e[:3] for e in (g('u_SceneEffectId') or []) if ok(e)]
+    scene = [fix_anim_entry(e) for e in (g('u_SceneEffectId') or []) if ok(e)]
     orb_id = g('OrbEffect') or 0
     if orb_id and str(orb_id) not in have:
         orb_id = 0
@@ -89,7 +106,7 @@ def entry(pid):
         'pid': pid,
         'act': g('ActionType'),
         'st': g('StartEffectType'), 'so': g('StartEffectOffset'), 'start': start,
-        'ht': g('HitEffectType'), 'hit': hit[:3] if ok(hit) else None,
+        'ht': g('HitEffectType'), 'hit': fix_anim_entry(hit) if ok(hit) else None,
         'at': g('AuxiliaryEffectType'), 'aux': aux,
         'sxa': g('isScaleXAuto'),
         'move': g('WhetherMove'), 'off': g('SkillOffset'),
@@ -100,8 +117,103 @@ def entry(pid):
     }
 
 
-def resolve_perfor_id(hero_id, skill_obj, fallback_suffix):
+def load_animation_anchors():
+    """Đọc src/animation_config.lua (head/body/foot trong holdon và điểm faqi của từng động tác) theo chuẩn Hero.lua."""
+    cfg_path = os.path.join(GAME, 'src', 'animation_config.lua')
+    if not os.path.exists(cfg_path):
+        return {}
+    text = open(cfg_path, encoding='utf-8', errors='replace').read()
+    m = re.search(r'local\s+animation_config\s*=\s*(\{.*\})\s*return', text, re.S)
+    if not m:
+        return {}
+    body = m.group(1)
+
+    # Trích từng khối model: [525171]={...} hoặc ["435031_1"]={...} bằng đếm ngoặc nhọn chuẩn
+    def split_top_entries(s):
+        res = []
+        i, n = 1, len(s) - 1
+        while i < n:
+            while i < n and s[i] in ' \t\r\n,':
+                i += 1
+            if i >= n:
+                break
+            km = re.match(r'\[\s*(?:"([^"]+)"|(\d+))\s*\]\s*=\s*\{', s[i:])
+            if not km:
+                i += 1
+                continue
+            key = km.group(1) or km.group(2)
+            start = i + km.end() - 1
+            depth = 0
+            j = start
+            in_str = False
+            while j < n:
+                ch = s[j]
+                if ch == '"' and (j == 0 or s[j - 1] != '\\'):
+                    in_str = not in_str
+                elif not in_str:
+                    if ch == '{':
+                        depth += 1
+                    elif ch == '}':
+                        depth -= 1
+                        if depth == 0:
+                            j += 1
+                            break
+                j += 1
+            res.append((key, s[start:j]))
+            i = j
+        return res
+
+    anchors = {}
+    for model_key, mblock in split_top_entries(body):
+        info = {}
+        faqi_map = {}
+        for anim_name, ablock in split_top_entries(mblock):
+            pts = []
+            for _, pblock in split_top_entries(ablock):
+                ev_m = re.search(r'\["eventName"\]\s*=\s*"([^"]*)"', pblock)
+                xm = re.search(r'\["x"\]\s*=\s*(-?\d+(?:\.\d+)?)', pblock)
+                ym = re.search(r'\["y"\]\s*=\s*(-?\d+(?:\.\d+)?)', pblock)
+                if ev_m and xm and ym:
+                    pts.append((ev_m.group(1), round(float(xm.group(1)), 1), round(float(ym.group(1)), 1)))
+            if anim_name == 'holdon':
+                for ev_name, px, py in pts:
+                    if ev_name in ('head', 'body', 'foot'):
+                        info[ev_name] = [px, py]
+            else:
+                for ev_name, px, py in pts:
+                    if any(k in ev_name for k in ('faqi', 'chufa', 'qishou')):
+                        # Giữ cả mốc [0, 0] để không rơi nhầm sang faqi của động tác khác (vd: Yhwach 61503 skill vs att)
+                        faqi_map[anim_name] = [px, py]
+                        break
+        if faqi_map:
+            info['faqi'] = faqi_map
+        if info:
+            anchors[str(model_key)] = info
+    return anchors
+
+
+def has_visual_vfx(pid):
+    r = perf.get(pid)
+    if not r:
+        return False
+    g = lambda k: r[pc[k]] if k in pc else 0
+    if any(ok(e) for e in (g('u_StartEffect') or [])):
+        return True
+    if ok(g('u_HitEffect')):
+        return True
+    if any(ok(e) for e in (g('u_AuxiliaryEffect') or [])):
+        return True
+    if any(ok(e) for e in (g('u_SceneEffectId') or [])):
+        return True
+    orb_id = g('OrbEffect') or 0
+    return bool(orb_id and str(orb_id) in have)
+
+
+def resolve_perfor_ids(hero_id, skill_obj, fallback_suffix):
+    """Trả về danh sách PerforID theo thứ tự thi triển của kỹ năng (hỗ trợ chiêu đa giai đoạn như Kirito/Asta/Orihime/Sesshomaru/Dạ Ma Nữ
+    và ưu tiên PerforID có VFX thật thay vì bản ghi rỗng như 33508115 -> 33508110)."""
     fallback = hero_id * 1000 + fallback_suffix
+    pids = []
     if skill_obj and skill_obj.get('levels'):
         lv1 = skill_obj['levels'][0].get('values', [])
         script = str(lv1[12] if len(lv1) > 12 else '')
@@ -112,12 +224,42 @@ def resolve_perfor_id(hero_id, skill_obj, fallback_suffix):
             pid = int(er[ec['PerforID']])
             if pid in (1001, 1002):
                 # Hero.lua L1051: PerforID 1001/1002 ưu tiên heroId*1000+10 nếu có
-                if fallback in perf:
-                    return fallback
-                return pid
-            if pid > 0 and pid in perf:
-                return pid
-    return fallback if fallback in perf else None
+                resolved = fallback if fallback in perf else pid
+            elif pid > 0 and pid in perf:
+                resolved = pid
+            else:
+                continue
+            if resolved not in pids:
+                pids.append(resolved)
+    if len(pids) > 1:
+        vis_pids = [p for p in pids if has_visual_vfx(p)]
+        if vis_pids:
+            return vis_pids
+    if pids:
+        return pids
+    return [fallback] if fallback in perf else []
+
+
+def resolve_perfor_id(hero_id, skill_obj, fallback_suffix):
+    ids = resolve_perfor_ids(hero_id, skill_obj, fallback_suffix)
+    return ids[0] if ids else None
+
+
+def entry_chain(pids):
+    if not pids:
+        return None
+    primary = entry(pids[0])
+    if not primary:
+        return None
+    if len(pids) > 1:
+        extra_stages = []
+        for spid in pids[1:]:
+            se = entry(spid)
+            if se:
+                extra_stages.append(se)
+        if extra_stages:
+            primary['stages'] = extra_stages
+    return primary
 
 
 source_by_id = {}
@@ -151,16 +293,29 @@ for h in heroes:
     kn1_sk = active_sks[0][3] if len(active_sks) >= 1 else None
     kn3_sk = active_sks[1][3] if len(active_sks) >= 2 else None
 
-    # Ngoại lệ bản gốc (vd: Gojo Satoru 52517): toàn bộ 4 chiêu đều Type=3 nhưng có đủ EffectPerfor 110 (Phản Chuyển-Hách), 310 (Lục Nhãn truy kích) và 410 (Triển khai Khoảng Trống Vô Tận ActionType=4 BigMove=1).
+    # Ngoại lệ bản gốc:
+    # - Gojo Satoru (52517): toàn bộ 4 chiêu đều Type=3 nhưng có đủ EffectPerfor 110, 310 (truy kích), 410 (Khoảng Trống Vô Tận BigMove=1).
+    # - Một số tướng 1 chiêu chủ động có PerforID phụ (33508 -> 33508115, 43517 Asuka -> 43517050); nếu chỉ có 1 chiêu chủ động thì ult kế thừa skill để không bị rỗng VFX.
     ult_fallback = 410 if (not active_sks and (hid * 1000 + 410) in perf) else 310
+    att_pids = resolve_perfor_ids(hid, normal_sk, 10) or [1001]
+    skill_pids = resolve_perfor_ids(hid, kn1_sk, 110) or att_pids
+    ult_pids = resolve_perfor_ids(hid, kn3_sk, ult_fallback)
+    if not ult_pids:
+        for alt_suffix in (210, 410, 50, 115):
+            cand = hid * 1000 + alt_suffix
+            if cand in perf and has_visual_vfx(cand):
+                ult_pids = [cand]
+                break
+    if not ult_pids:
+        ult_pids = skill_pids
     pid_map = {
-        'att': resolve_perfor_id(hid, normal_sk, 10),
-        'skill': resolve_perfor_id(hid, kn1_sk, 110),
-        'ult': resolve_perfor_id(hid, kn3_sk, ult_fallback),
+        'att': att_pids,
+        'skill': skill_pids,
+        'ult': ult_pids,
     }
     if not active_sks and (hid * 1000 + 410) in perf and (hid * 1000 + 310) in perf:
-        pid_map['chase'] = hid * 1000 + 310
-    e = {k: entry(pid) for k, pid in pid_map.items() if pid}
+        pid_map['chase'] = [hid * 1000 + 310]
+    e = {k: entry_chain(pids) for k, pids in pid_map.items() if pids}
     e = {k: v for k, v in e.items() if v}
     if e:
         out[str(hid)] = e
@@ -169,7 +324,7 @@ for h in heroes:
             if v.get('aux'):
                 aux_exported += 1
 
-    # Xuất bản ghi riêng cho skin theo TAB_Skin.u_EffectPerforID (khóa = modelId, vd: "425021_1")
+    # Xuất bản ghi riêng cho skin theo TAB_Skin.u_EffectPerforID (khóa = modelId, vd: "425021_1"), ánh xạ cả các stage phụ
     if sc_map:
         for sid, srow in skin_rows.items():
             if int(srow[sc_map.get('HeroId', -1)]) != hid:
@@ -182,11 +337,11 @@ for h in heroes:
             if not remaps:
                 continue
             se = {}
-            for k, orig_pid in pid_map.items():
-                if not orig_pid:
+            for k, orig_pids in pid_map.items():
+                if not orig_pids:
                     continue
-                new_pid = remaps.get(orig_pid, orig_pid)
-                ent = entry(new_pid)
+                new_pids = [remaps.get(p, p) for p in orig_pids]
+                ent = entry_chain(new_pids)
                 if ent:
                     se[k] = ent
             if se:
@@ -221,7 +376,10 @@ if 52517 in {int(h['id']) for h in heroes}:
                 f'and seffect={effect_id}; got {entry_data}'
             )
 
+anchors = load_animation_anchors()
+out['anchors'] = anchors
+
 os.makedirs(os.path.join(PACK, 'classic'), exist_ok=True)
 path = os.path.join(PACK, 'classic', 'effects.json')
 json.dump(out, open(path, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-print(f"{path}: {hero_exported} tướng + {len(skin_keys)} skin, {aux_exported} chiêu có AuxiliaryEffect")
+print(f"{path}: {hero_exported} tướng + {len(skin_keys)} skin, {aux_exported} chiêu có AuxiliaryEffect, {len(anchors)} model anchors")

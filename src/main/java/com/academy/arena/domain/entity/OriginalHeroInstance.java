@@ -54,6 +54,10 @@ public class OriginalHeroInstance {
     @Column(name = "hero_locked", nullable = false, columnDefinition = "bit default 0")
     private boolean locked;
 
+    /** A13 — Phụ Linh / Đúc Hồn (UIEquipSoul): 4 vị trí trang bị [-1..5], -1 = chưa mở, 0 = đã mở cấp 0, 1..5 = cấp Phụ Linh. */
+    @Column(name = "soul_holes_json", length = 64)
+    private String soulHolesJson;
+
     public OriginalHeroInstance() {
     }
 
@@ -77,4 +81,35 @@ public class OriginalHeroInstance {
     public void setLiberationFireMask(int liberationFireMask) { this.liberationFireMask = liberationFireMask; }
     public boolean isLocked() { return locked; }
     public void setLocked(boolean locked) { this.locked = locked; }
+    public String getSoulHolesJson() { return soulHolesJson; }
+    public void setSoulHolesJson(String soulHolesJson) { this.soulHolesJson = soulHolesJson; }
+
+    /** Trả về mảng 4 cấp Phụ Linh [-1..5] tương ứng 4 ô trang bị (mặc định [-1,-1,-1,-1]). */
+    public int[] parseSoulHoles() {
+        int[] out = new int[]{-1, -1, -1, -1};
+        if (soulHolesJson == null || soulHolesJson.isBlank()) {
+            return out;
+        }
+        String cleaned = soulHolesJson.replace("[", "").replace("]", "").trim();
+        if (cleaned.isEmpty()) return out;
+        String[] parts = cleaned.split(",");
+        for (int i = 0; i < Math.min(4, parts.length); i++) {
+            try {
+                int v = Integer.parseInt(parts[i].trim());
+                out[i] = Math.max(-1, Math.min(5, v));
+            } catch (NumberFormatException ignored) { }
+        }
+        return out;
+    }
+
+    /** Lưu mảng 4 cấp Phụ Linh [-1..5] về chuỗi JSON gọn. */
+    public void writeSoulHoles(int[] holes) {
+        int[] safe = new int[]{-1, -1, -1, -1};
+        if (holes != null) {
+            for (int i = 0; i < Math.min(4, holes.length); i++) {
+                safe[i] = Math.max(-1, Math.min(5, holes[i]));
+            }
+        }
+        this.soulHolesJson = "[" + safe[0] + "," + safe[1] + "," + safe[2] + "," + safe[3] + "]";
+    }
 }

@@ -1,20 +1,32 @@
 package com.academy.arena.service;
 
 import com.academy.arena.domain.catalog.OriginalHeroBaseProfile;
+import com.academy.arena.domain.catalog.OriginalHeroCatalog;
 import com.academy.arena.domain.catalog.OriginalHeroLiberationCatalog;
+import com.academy.arena.domain.catalog.OriginalHeroProgressionCatalog;
 import com.academy.arena.domain.catalog.OriginalHeroSourceCatalog;
+import com.academy.arena.domain.catalog.OriginalHeroStarProgression;
 import com.academy.arena.domain.entity.OriginalHeroInstance;
 import com.academy.arena.domain.entity.PlayerProfile;
+import com.academy.arena.dto.OriginalHeroAwakeningDtos.AwakenPreviewDto;
+import com.academy.arena.dto.OriginalHeroAwakeningDtos.FodderRequirementDto;
 import com.academy.arena.dto.OriginalHeroLiberationDtos.LiberationFireNodeDto;
 import com.academy.arena.dto.OriginalHeroLiberationDtos.LiberationStatusDto;
+import com.academy.arena.dto.OriginalHeroLiberationDtos.NextStarActionResultDto;
+import com.academy.arena.dto.OriginalHeroLiberationDtos.NextStarStatusDto;
+import com.academy.arena.dto.OriginalHeroLiberationDtos.NextStarStepDto;
+import com.academy.arena.dto.OriginalHeroLiberationDtos.StatSnapshotDto;
 import com.academy.arena.repository.OriginalHeroInstanceRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
+import com.fasterxml.jackson.databind.JsonNode;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -43,6 +55,21 @@ public class OriginalHeroLiberationService {
     private final OriginalHeroSourceCatalog sourceCatalog;
     private final OriginalHeroLiberationCatalog liberationCatalog;
     private final OriginalHeroInstanceProgressionService progressionService;
+
+    private OriginalHeroProgressionCatalog progressionCatalog;
+    private OriginalHeroCatalog heroCatalog;
+    private OriginalHeroAwakeningService awakeningService;
+
+    @Autowired(required = false)
+    public void setNextStarDeps(
+            OriginalHeroProgressionCatalog progressionCatalog,
+            OriginalHeroCatalog heroCatalog,
+            OriginalHeroAwakeningService awakeningService
+    ) {
+        this.progressionCatalog = progressionCatalog;
+        this.heroCatalog = heroCatalog;
+        this.awakeningService = awakeningService;
+    }
 
     public OriginalHeroLiberationService(
             PlayerBootstrapService bootstrapService,
@@ -217,6 +244,278 @@ public class OriginalHeroLiberationService {
         if (stars >= 15) return "Thánh Nhật";
         if (stars == 14) return "Linh Nguyệt";
         if (stars == 13) return "Phàm Đỉnh";
+        return stars + "★";
+    }
+
+    // =====================================================================
+    // E1: Giải Phóng chuẩn APK (TAB_ElevateStar 13★ → 23★)
+    // - Giai đoạn 1 (13★..17★ → 18★ Linh Nguyệt): 4 bước Hồn Hỏa 13→14→15→16→17 + Đột phá 17→18★ (MaxLv 360)
+    // - Giai đoạn 2 (18★..22★ → 23★ Thánh Nhật):  4 bước Hồn Hỏa 18→19→20→21→22 + Đột phá 22→23★ (MaxLv 390)
+    // =====================================================================
+
+    private static final int GLOBLE_RESONANCE_STAGE1 = 360; // TAB_GlobleValue[10386]
+    private static final int GLOBLE_RESONANCE_STAGE2 = 390; // TAB_GlobleValue[10387]
+
+    @Transactional
+    public NextStarStatusDto getNextStarStatus(long heroInstanceId) {
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayer();
+        OriginalHeroInstance hero = ownHeroOr404(player.getId(), heroInstanceId);
+        return buildNextStarStatus(player, hero, null);
+    }
+
+    @Transactional
+    public NextStarActionResultDto advanceNextStarStep(long heroInstanceId, List<Long> fodderIds, List<Integer> fodderItemIds) {
+        PlayerProfile player = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        OriginalHeroInstance hero = ownHeroOr404(player.getId(), heroInstanceId);
+        int stars = hero.getStars();
+        int maxStars = progressionCatalog != null ? progressionCatalog.getMaxStar(hero.getOriginalHeroId()) : 23;
+
+        if (stars < 13) {
+            throw new IllegalStateException("Tướng cần đạt tối thiểu 13★ mới mở Giải Phóng.");
+        }
+        if (maxStars < 14) {
+            throw new IllegalStateException("Tướng này không có nhánh Giải Phóng 13★+.");
+        }
+        if (stars >= maxStars) {
+            throw new IllegalStateException("Tướng đã đạt cảnh giới Giải Phóng tối đa (" + maxStars + "★).");
+        }
+        if (stars == 17 || stars == 22) {
+            throw new IllegalStateException("Đã thắp đủ 4 Hồn Hỏa — hãy nhấn nút Giải Phóng để đột phá cảnh giới kế tiếp!");
+        }
+        if (awakeningService == null) {
+            throw new IllegalStateException("Dịch vụ Thức Tỉnh chưa sẵn sàng.");
+        }
+
+        StatSnapshotDto before = snapshotStats(hero);
+        awakeningService.awakenWithinCap(heroInstanceId, fodderIds, fodderItemIds, maxStars);
+        OriginalHeroInstance updated = ownHeroOr404(player.getId(), heroInstanceId);
+        StatSnapshotDto after = snapshotStats(updated);
+
+        int lit = updated.getStars() <= 17 ? (updated.getStars() - 13) : (updated.getStars() - 18);
+        String msg = "Đã thắp sáng Hồn Hỏa " + Math.max(1, Math.min(4, lit)) + "/4 — nâng lên " + updated.getStars() + "★!";
+        return new NextStarActionResultDto(
+                msg, false, before, after, List.of(), buildNextStarStatus(player, updated, msg)
+        );
+    }
+
+    @Transactional
+    public NextStarActionResultDto breakthroughNextStar(long heroInstanceId) {
+        PlayerProfile player = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        OriginalHeroInstance hero = ownHeroOr404(player.getId(), heroInstanceId);
+        int stars = hero.getStars();
+        int maxStars = progressionCatalog != null ? progressionCatalog.getMaxStar(hero.getOriginalHeroId()) : 23;
+
+        if (stars != 17 && stars != 22) {
+            throw new IllegalStateException("Cần thắp sáng đủ 4/4 Hồn Hỏa (đạt 17★ hoặc 22★) mới có thể Đột Phá Giải Phóng.");
+        }
+        if (stars + 1 > maxStars) {
+            throw new IllegalStateException("Tướng đã đạt giới hạn sao tối đa (" + maxStars + "★).");
+        }
+
+        StatSnapshotDto before = snapshotStats(hero);
+        int targetStars = stars + 1;
+        hero.setStars(targetStars);
+        hero.setLiberationFireMask(0);
+        heroRepo.save(hero);
+
+        StatSnapshotDto after = snapshotStats(hero);
+        List<Integer> runes = extractRunes(hero.getOriginalHeroId(), targetStars);
+        OriginalHeroBaseProfile base = sourceCatalog.getBaseProfile(hero.getOriginalHeroId());
+        String msg = "Giải Phóng thành công! " + base.name() + " đột phá lên " + targetStars + "★ (" + nextRealmName(targetStars) + ")!";
+        return new NextStarActionResultDto(
+                msg, true, before, after, runes, buildNextStarStatus(player, hero, msg)
+        );
+    }
+
+    private NextStarStatusDto buildNextStarStatus(PlayerProfile player, OriginalHeroInstance hero, String customMessage) {
+        OriginalHeroBaseProfile base = sourceCatalog.getBaseProfile(hero.getOriginalHeroId());
+        String modelId = hero.getSelectedModelId();
+        if ((modelId == null || modelId.isBlank()) && heroCatalog != null) {
+            JsonNode j = heroCatalog.getHero(hero.getOriginalHeroId());
+            if (j != null) modelId = j.path("modelId").asText("");
+        }
+
+        int stars = hero.getStars();
+        int maxStars = progressionCatalog != null ? progressionCatalog.getMaxStar(hero.getOriginalHeroId()) : 23;
+        boolean eligible = stars >= 13 && maxStars >= 14;
+        boolean maxed = stars >= maxStars && maxStars >= 14;
+        int stage = stars >= 23 ? 3 : (stars >= 18 ? 2 : 1);
+        int litCount = !eligible ? 0 : (maxed ? 4 : (stars <= 17 ? (stars - 13) : (stars - 18)));
+        boolean readyToLiberate = eligible && !maxed && (stars == 17 || stars == 22);
+
+        // Cấp Cộng Hưởng tham chiếu (mức cao nhất thứ 6 trong đội hình gốc, chuẩn TAB_GlobleValue 10386/10387)
+        int resLv = computeResonanceLevel(player.getId());
+        int reqResLv = stage == 1 ? GLOBLE_RESONANCE_STAGE1 : GLOBLE_RESONANCE_STAGE2;
+        // QUY ƯỚC Q22: Hiển thị mốc Cộng Hưởng gốc 360/390 để tham chiếu, không khóa cứng tiến trình chơi đơn khi tướng đã đạt 13★+
+        boolean resGateMet = true;
+
+        int baseStageStar = stage == 1 ? 13 : 18;
+        List<NextStarStepDto> steps = new ArrayList<>(4);
+        if (progressionCatalog != null && maxStars >= 14) {
+            for (int i = 0; i < 4; i++) {
+                int fromSt = baseStageStar + i;
+                int toSt = fromSt + 1;
+                if (toSt > maxStars) break;
+                OriginalHeroStarProgression row = progressionCatalog.getStarProgression(hero.getOriginalHeroId(), fromSt);
+                boolean unlocked = maxed || (eligible && stars > fromSt);
+                boolean current = eligible && !maxed && stars == fromSt;
+                steps.add(new NextStarStepDto(
+                        i + 1,
+                        fromSt,
+                        toSt,
+                        FIRE_NAMES[i],
+                        row.explanation() == null ? "" : row.explanation().replace("\\n", "\n"),
+                        row.maxLevel(),
+                        unlocked,
+                        current,
+                        extractConsume2Item(row.consume2(), 1001),
+                        extractConsume2Item(row.consume2(), 1032),
+                        parseSimpleConsume1(row.consume1(), base)
+                ));
+            }
+        }
+
+        AwakenPreviewDto preview = null;
+        if (eligible && !maxed && !readyToLiberate && awakeningService != null) {
+            preview = awakeningService.getAwakenPreview(hero.getId());
+        }
+
+        StatSnapshotDto snap = snapshotStats(hero);
+        List<Integer> unlockedRunes = extractRunes(hero.getOriginalHeroId(), stars);
+
+        String msg;
+        if (customMessage != null && !customMessage.isBlank()) {
+            msg = customMessage;
+        } else if (!eligible) {
+            msg = maxStars < 14
+                    ? "Anh hùng này không hỗ trợ Giải Phóng 13★+."
+                    : "Yêu cầu anh hùng đạt 13★ để mở khóa Giải Phóng (13★ → 23★).";
+        } else if (maxed) {
+            msg = "Đã đạt cảnh giới Giải Phóng tối cao: " + stars + "★ Thánh Nhật (Trần cấp " + snap.maxLevel() + ").";
+        } else if (readyToLiberate) {
+            int nextSt = stars + 1;
+            msg = "Đã thắp đủ 4/4 Hồn Hỏa — nhấn Giải Phóng để đột phá lên " + nextSt + "★ " + nextRealmName(nextSt) + "!";
+        } else {
+            msg = "Giai đoạn " + stage + " (" + nextRealmName(stars) + ") • Hồn Hỏa " + litCount + "/4 • Bấm Hồn Hỏa tiếp theo để mở khóa.";
+        }
+
+        return new NextStarStatusDto(
+                hero.getId(),
+                hero.getOriginalHeroId(),
+                base.name(),
+                modelId == null ? "" : modelId,
+                base.race(),
+                eligible,
+                maxed,
+                stars,
+                maxStars,
+                stage,
+                nextRealmName(stars),
+                maxed ? nextRealmName(23) : (stage == 1 ? "Linh Nguyệt (18★)" : "Thánh Nhật (23★)"),
+                litCount,
+                readyToLiberate,
+                snap.maxLevel(),
+                resLv,
+                reqResLv,
+                resGateMet,
+                unlockedRunes,
+                snap,
+                List.copyOf(steps),
+                preview,
+                msg
+        );
+    }
+
+    private StatSnapshotDto snapshotStats(OriginalHeroInstance hero) {
+        var prog = progressionService.getProgression(hero.getId());
+        var cs = prog.computedStats();
+        return new StatSnapshotDto(
+                hero.getStars(),
+                prog.maxLevel(),
+                cs != null ? cs.hp() : 0L,
+                cs != null ? cs.atk() : 0L,
+                cs != null ? cs.def() : 0L,
+                cs != null ? cs.spd() : 0L,
+                cs != null ? cs.combatPower() : 0L
+        );
+    }
+
+    private int computeResonanceLevel(Long playerId) {
+        List<Integer> topLevels = heroRepo.findByPlayerIdOrderByIdAsc(playerId).stream()
+                .map(OriginalHeroInstance::getLevel)
+                .sorted(Comparator.reverseOrder())
+                .limit(6)
+                .toList();
+        return topLevels.size() >= 6 ? topLevels.get(5) : (topLevels.isEmpty() ? 1 : topLevels.get(topLevels.size() - 1));
+    }
+
+    private List<Integer> extractRunes(long originalHeroId, int stars) {
+        List<Integer> out = new ArrayList<>();
+        if (progressionCatalog == null) return out;
+        try {
+            OriginalHeroStarProgression row = progressionCatalog.getStarProgression(originalHeroId, stars);
+            JsonNode r = row.runes();
+            if (r != null && r.isArray()) {
+                for (JsonNode x : r) {
+                    int v = x.asInt(0);
+                    if (v > 0) out.add(v);
+                }
+            }
+        } catch (IllegalArgumentException ignored) { }
+        return out;
+    }
+
+    private static long extractConsume2Item(JsonNode consume2, int itemId) {
+        if (consume2 == null || !consume2.isArray()) return 0L;
+        for (JsonNode entry : consume2) {
+            if (entry.isArray() && entry.size() >= 2 && entry.get(0).asInt(-1) == itemId) {
+                return entry.get(1).asLong(0L);
+            }
+        }
+        return 0L;
+    }
+
+    private static List<FodderRequirementDto> parseSimpleConsume1(JsonNode consume1, OriginalHeroBaseProfile base) {
+        List<FodderRequirementDto> out = new ArrayList<>();
+        if (consume1 == null || !consume1.isArray()) return out;
+        for (JsonNode entry : consume1) {
+            if (!entry.isArray() || entry.size() < 3) continue;
+            int code = entry.get(0).asInt();
+            int reqStar = entry.get(1).asInt();
+            int count = entry.get(2).asInt();
+            int quality = entry.size() >= 4 ? entry.get(3).asInt(5) : 5;
+            if (reqStar <= 0 || count <= 0) continue;
+            String kind;
+            long targetVal;
+            String label;
+            if (code == 0) {
+                kind = "SELF";
+                targetVal = base.originalHeroId();
+                label = count + "× " + base.name() + " " + reqStar + "★";
+            } else if (code == -1) {
+                kind = "ANY_RACE";
+                targetVal = 0L;
+                label = count + "× Bất kỳ " + reqStar + "★";
+            } else if (code >= 1 && code <= 7) {
+                kind = "SAME_RACE";
+                targetVal = code;
+                label = count + "× Cùng hệ " + reqStar + "★";
+            } else {
+                kind = "SPECIFIC_HERO";
+                targetVal = code;
+                label = count + "× Tướng #" + code + " " + reqStar + "★";
+            }
+            out.add(new FodderRequirementDto(kind, targetVal, label, reqStar, count, quality, ""));
+        }
+        return out;
+    }
+
+    public static String nextRealmName(int stars) {
+        if (stars >= 23) return "Thánh Nhật";
+        if (stars >= 18) return "Linh Nguyệt";
+        if (stars >= 13) return "Phàm Đỉnh";
         return stars + "★";
     }
 }

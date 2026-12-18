@@ -70,6 +70,12 @@ public class PveModeService {
     private final CombatEngineService combatEngine;
     private final CombatTeamBuilderService teamBuilder;
     private final QuestService questService;
+    private DuelDiskService legacyDuelDiskService;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setLegacyDuelDiskService(DuelDiskService legacyDuelDiskService) {
+        this.legacyDuelDiskService = legacyDuelDiskService;
+    }
 
     public PveModeService(PlayerBootstrapService bootstrapService,
                           PlayerProfileRepository playerRepo,
@@ -395,6 +401,10 @@ public class PveModeService {
         HeroStatsDto bossStats = new HeroStatsDto(WORLD_BOSS_HP, 520, 260, 108, 0.12, 35000);
         CombatUnit bossUnit = new CombatUnit("E_1", false, 1, bossTpl, 30, 6, true, bossStats);
 
+        CombatEngineService.DuelDiskCombatSpec diskSpec = playerTeam.duelDiskSpec();
+        if (diskSpec == null && legacyDuelDiskService != null) {
+            diskSpec = legacyDuelDiskService.buildCombatSpec(profile, playerTeam.units());
+        }
         FactionAuraDto noneAura = new FactionAuraDto("Ác Ma Đế Vương", "Boss Học Viện", 0, 0, 0);
         BattleReportDto sim = combatEngine.simulate(
                 99,
@@ -407,7 +417,7 @@ public class PveModeService {
                 noneAura,
                 System.nanoTime() ^ 777L,
                 playerTeam.artifactSpec(),
-                playerTeam.duelDiskSpec()
+                diskSpec
         );
 
         long totalDamage = 0L;

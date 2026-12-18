@@ -1,7 +1,9 @@
 // Classic — Bạn bè (UIFriend + UIFriendFind). Dựng hoàn toàn trên bố cục CSB gốc, nối /api/friends.
 import { openHvbvScreen } from '../engine/csb-ui.js';
 import { GameApi } from '../core/api.js';
-import { fmtCompact, refreshState, showToast, withActionLock } from '../core/state.js';
+import { fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
+import { playBattle } from './battle.js';
+import { openSpaceProfile } from './account.js';
 
 const TAB_LABELS = ['Bạn bè', 'Nhận quà', 'Lời mời', 'Đã gửi'];
 
@@ -27,24 +29,64 @@ function showRowNode(row, name, visible) {
     return el;
 }
 
-function applyAvatar(row, player) {
+function resolveAvatarUrl(code) {
+    const raw = String(code || '').trim();
+    if (!raw) return '/classic-game/res/icon/HeroHead/herohead_0.png';
+    if (raw.startsWith('sanim_')) return `/classic-game/res/icon/HeroHead/herohead_${raw.slice(6)}.png`;
+    if (raw.startsWith('herohead_')) return `/classic-game/res/icon/HeroHead/${raw}.png`;
+    if (/^\d+$/.test(raw)) return `/classic-game/res/icon/HeroHead/herohead_${raw}.png`;
+    return '/classic-game/res/icon/HeroHead/herohead_0.png';
+}
+
+function applyAvatar(row, player, onClick = null) {
     const head = row.querySelector('[data-n="Image_head"]');
     if (!head) return;
+    const oldBadge = head.querySelector('.cl-friend-initial');
+    if (oldBadge) oldBadge.remove();
+    head.style.backgroundImage = `url('${resolveAvatarUrl(player?.avatarKey || player?.avatarHeroCode)}')`;
     head.style.backgroundSize = 'cover';
     head.style.backgroundPosition = 'center';
     head.style.borderRadius = '10px';
-    const initial = String(player?.username || '?').trim().charAt(0).toUpperCase() || '?';
-    if (!head.querySelector('.cl-friend-initial')) {
-        const badge = document.createElement('div');
-        badge.className = 'cl-friend-initial';
-        badge.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;'
-            + 'font:900 32px HVBV-UTM,sans-serif;color:#fff7d6;text-shadow:0 2px 6px #000;'
-            + 'background:radial-gradient(circle at 35% 30%,rgba(116,84,186,.92),rgba(28,36,68,.95));border-radius:10px';
-        badge.textContent = initial;
-        head.appendChild(badge);
-    } else {
-        head.querySelector('.cl-friend-initial').textContent = initial;
+    if (typeof onClick === 'function') {
+        head.style.pointerEvents = 'auto';
+        head.style.cursor = 'pointer';
+        head.onclick = (ev) => { ev.stopPropagation(); onClick(player); };
     }
+}
+
+export async function runSparWithPlayer(target, fallbackName = null) {
+    const pid = (typeof target === 'object' && target !== null)
+        ? Number(target.playerId ?? target.id ?? target.entityId ?? 0)
+        : Number(target || 0);
+    const uname = (typeof target === 'object' && target !== null)
+        ? (target.username || target.name || fallbackName || `Người chơi #${pid}`)
+        : (fallbackName || `Người chơi #${pid}`);
+    if (!pid || pid <= 0) {
+        showToast('Không xác định được đối thủ để so tài.', true);
+        return;
+    }
+    await withActionLock(async () => {
+        try {
+            const report = await GameApi.friendSpar(pid);
+            await playBattle(report, {
+                host: document.getElementById('classicRoot'),
+                title: `So tài • ${uname}`,
+                playerName: state.data?.profile?.username || 'Bạn',
+                enemyName: uname,
+                nextLabel: 'So tài lại',
+                onReplay: () => runSparWithPlayer(pid, uname),
+                onClose: () => showToast(report.victory
+                    ? `Thắng so tài trước ${uname}! (Đã lưu vào Xem Lại)`
+                    : `Thua so tài trước ${uname}. (Đã lưu vào Xem Lại)`),
+            });
+        } catch (e) {
+            showToast(e.message || 'Không thể so tài với người chơi này.', true);
+        }
+    });
+}
+
+async function runSparBattle(p) {
+    return runSparWithPlayer(p);
 }
 
 export async function openFriendFind(onChanged) {
@@ -89,13 +131,36 @@ export async function openFriendFind(onChanged) {
             items.forEach(p => {
                 const row = tpl.cloneNode(true);
                 row.classList.remove('hvu-hide');
-                applyAvatar(row, p);
-                setRowText(row, 'Text_level', String(p.level || 1));
+                applyAvatar(row, p, () => openSpaceProfile({
+                playerId: p.playerId,
+                onSpar: () => runSparBattle(p),
+            }));
+                const lvEl = setRowText(row, 'Text_level', `Lv.${p.level || 1}`);
+                if (lvEl) {
+                    lvEl.style.left = 'auto';
+                    lvEl.style.right = '2px';
+                    lvEl.style.bottom = '2px';
+                    lvEl.style.width = 'auto';
+                    lvEl.style.height = '20px';
+                    lvEl.style.padding = '0 5px';
+                    lvEl.style.borderRadius = '5px';
+                    lvEl.style.background = 'rgba(12,16,30,.82)';
+                    lvEl.style.color = '#ffe873';
+                    lvEl.style.fontSize = '13px';
+                    lvEl.style.zIndex = '4';
+                }
                 setRowText(row, 'Text_name', `${p.username} (#${p.playerId})`);
                 const pwEl = setRowText(row, 'Text_power', fmtCompact(p.power));
-                if (pwEl) pwEl.style.paddingLeft = '22px';
+                if (pwEl) { pwEl.style.paddingLeft = '10px'; pwEl.style.fontSize = '16px'; }
                 const tm = setRowText(row, 'Text_time', p.lastSeen || (p.online ? 'Trực tuyến' : 'Ngoại tuyến'));
-                if (tm) tm.style.color = p.online ? '#14cb5d' : '#a09585';
+                if (tm) {
+                    tm.style.left = '272px';
+                    tm.style.width = '114px';
+                    tm.style.justifyContent = 'flex-end';
+                    tm.style.textAlign = 'right';
+                    tm.style.fontSize = '14px';
+                    tm.style.color = p.online ? '#14cb5d' : '#a09585';
+                }
 
                 const addBtn = row.querySelector('[data-n="Button_add_friend"]');
                 const addTxt = row.querySelector('[data-n="Text_add_friend"]');
@@ -255,7 +320,12 @@ export async function openFriends() {
 
         ui.text('Text_friend_num', `Bạn bè: ${friends.length}/${data.maxFriends || 30}`);
         ui.text('Text_cost_coin', fmtCompact(data.friendshipPoints || 0));
-        ui.text('Text_gift_num', `Quà chờ: ${gifts.length} (${data.giftsClaimedToday || 0}/${data.dailyGiftClaimLimit || 20})`);
+        const giftNumEl = ui.text('Text_gift_num', `Quà chờ: ${gifts.length} (${data.giftsClaimedToday || 0}/${data.dailyGiftClaimLimit || 20})`);
+        if (giftNumEl) {
+            giftNumEl.style.fontSize = '17px';
+            giftNumEl.style.maxWidth = '230px';
+            giftNumEl.style.whiteSpace = 'nowrap';
+        }
         ui.text('Text_friendly_coin', fmtCompact(data.friendshipPoints || 0));
         ui.text('Text_apply_num', `Lời mời: ${incoming.length}`);
         ui.text('Text_blacklist_num', `Đã gửi: ${outgoing.length}`);
@@ -277,7 +347,10 @@ export async function openFriends() {
         cur.items.forEach(p => {
             const row = tpl.cloneNode(true);
             row.classList.remove('hvu-hide');
-            applyAvatar(row, p);
+            applyAvatar(row, p, () => openSpaceProfile({
+                playerId: p.playerId,
+                onSpar: () => runSparBattle(p),
+            }));
             setRowText(row, 'Text_level', String(p.level || 1));
             setRowText(row, 'Text_name', p.username);
             const pwEl = setRowText(row, 'Text_power', fmtCompact(p.power));
@@ -305,6 +378,16 @@ export async function openFriends() {
                         });
                     };
                 } else {
+                    const sparBtn = showRowNode(row, 'Button_friendly', true);
+                    if (sparBtn) {
+                        const st = sparBtn.querySelector('[data-n^="Text_"]');
+                        if (st) st.textContent = 'So tài';
+                        sparBtn.title = `So tài giao hữu với ${p.username}`;
+                        sparBtn.onclick = (ev) => {
+                            ev.stopPropagation();
+                            runSparBattle(p);
+                        };
+                    }
                     const heartBtn = showRowNode(row, 'Button_heart', true);
                     if (heartBtn) {
                         heartBtn.classList.toggle('hvu-disabled', !!p.giftSentToday);
@@ -328,8 +411,8 @@ export async function openFriends() {
                     ev.stopPropagation();
                     withActionLock(async () => {
                         try {
-                            data = await GameApi.friendClaimGifts();
-                            showToast(`Đã nhận quà tình bạn (+${data.giftPointsEach || 5} điểm)`);
+                            data = await GameApi.friendClaimGiftFrom(p.playerId);
+                            showToast(`Đã nhận quà từ ${p.username} (+${data.giftPointsEach || 5} điểm)`);
                             await refreshState();
                             render();
                         } catch (e) { showToast(e.message || 'Không nhận được quà', true); }

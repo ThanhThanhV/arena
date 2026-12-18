@@ -535,12 +535,14 @@ public class StatCalculatorService {
                 effectResist = Math.min(0.80, effectResist + 0.005 * lv);
             }
         }
+        long preservedExtra = Math.max(0L, stats.combatPower()
+                - computeCombatPower(stats.hp(), stats.atk(), stats.def(), stats.spd(), stats.critRate()));
         long hp = Math.min(MAX_SAFE_STAT, Math.max(1L, Math.round(stats.hp() * hpMult)));
         long atk = Math.min(MAX_SAFE_STAT, Math.max(1L, Math.round(stats.atk() * atkMult)));
         long def = Math.min(MAX_SAFE_STAT, Math.max(0L, Math.round(stats.def() * defMult)));
         int spd = stats.spd() + spdFlat;
         double crit = Math.min(0.95, stats.critRate() + critFlat);
-        long power = computeCombatPower(hp, atk, def, spd, crit);
+        long power = Math.min(MAX_SAFE_STAT, computeCombatPower(hp, atk, def, spd, crit) + preservedExtra);
         return new HeroStatsDto(
                 hp, atk, def, spd, crit,
                 critResist, critDamage, stats.accuracy(), stats.dodge(), armorPierce,
@@ -565,11 +567,13 @@ public class StatCalculatorService {
         if (sigils != null) {
             for (SigilInstance s : sigils) {
                 if (s == null) continue;
+                // C10 TAB_RuneRefine Lv.3: nâng cấp kỹ năng trên Ấn Ký thêm +1 bậc (tối đa MAX_GRADE)
+                int refineBonus = s.getRefineLevel() >= 3 ? 1 : 0;
                 if (s.getSkill1Code() != null) {
-                    bestByCode.merge(s.getSkill1Code(), Math.max(1, Math.min(TalentCode.MAX_GRADE, s.getSkill1Grade())), Math::max);
+                    bestByCode.merge(s.getSkill1Code(), Math.max(1, Math.min(TalentCode.MAX_GRADE, s.getSkill1Grade() + refineBonus)), Math::max);
                 }
                 if (s.getSkill2Code() != null && s.getSkill2Grade() != null) {
-                    bestByCode.merge(s.getSkill2Code(), Math.max(1, Math.min(TalentCode.MAX_GRADE, s.getSkill2Grade())), Math::max);
+                    bestByCode.merge(s.getSkill2Code(), Math.max(1, Math.min(TalentCode.MAX_GRADE, s.getSkill2Grade() + refineBonus)), Math::max);
                 }
             }
         }
@@ -680,7 +684,9 @@ public class StatCalculatorService {
         long def = Math.min(MAX_SAFE_STAT, Math.max(0L, Math.round(stats.def() * defMult)));
         int spd = (int) Math.max(1L, Math.round(stats.spd() * Math.max(0.3, spdMult)) + spdFlat);
         double crit = Math.min(0.95, stats.critRate() + critFlat);
-        long power = Math.min(MAX_SAFE_STAT, computeCombatPower(hp, atk, def, spd, crit) + extraPower);
+        long baseBefore = computeCombatPower(stats.hp(), stats.atk(), stats.def(), stats.spd(), stats.critRate());
+        long preservedExtra = Math.max(0L, stats.combatPower() - baseBefore);
+        long power = Math.min(MAX_SAFE_STAT, computeCombatPower(hp, atk, def, spd, crit) + preservedExtra + extraPower);
         return new HeroStatsDto(
                 hp, atk, def, spd, crit,
                 critResist, critDamage, accuracy, dodge, armorPierce,
@@ -897,20 +903,16 @@ public class StatCalculatorService {
         return new InvestmentRefund(gold, exp, stones);
     }
 
-    // Hào Quang Hệ theo bản gốc Học Viện Bá Vương: mỗi hệ có từ đủ số tướng sẽ cộng buff cho CẢ ĐỘI, các hệ cộng dồn.
-    //  - Khoa Học / Ma Pháp / Chiến Đấu: tính từ 2 tướng. (HP%, Công%) theo số tướng 2..5.
-    //  - Ác Ma / Thần Minh: tính từ 1 tướng. Bản gốc chỉ công bố mốc 1 (HP+6%, Công+4%) và 5 (HP+30%, Công+20%);
-    //    mốc 2..4 nội suy tuyến tính (+6% HP, +4% Công mỗi tướng) — chỉnh lại khi có số liệu chính xác.
-    //  - Hòa Hợp: đủ 5 hệ khác nhau → HP+17%, Công+12%, và buff Ác Ma/Thần Minh không kích hoạt.
-    //  - Bản gốc còn cộng +3% một chỉ số riêng khi đủ 5 tướng cùng hệ. Bản demo (tự đặt): Khoa Học → Tốc, Ma Pháp / Ác Ma → Công,
-    //    Chiến Đấu / Thần Minh → HP, Hỗn Loạn → Tốc. Chỉnh lại khi có số liệu bản gốc.
-    //  - Hỗn Loạn (hệ 6, ngoài vòng khắc chế): buff riêng 2..5 tướng; mốc 5 = HP+35%, Công+25% theo bản gốc, mốc 2..4 tự đặt.
-    //    Không tính vào Hòa Hợp (Hòa Hợp = đủ 5 hệ chính).
+    // Hào Quang Hệ chuẩn 100% TAB_ArrangmentAtt.lua gốc Học Viện Bá Vương:
+    //  - Khoa Học(1) / Ma Pháp(2) / Chiến Đấu(3): từ 2 tướng (7/5, 11/8, 16/12, 22/16 + mốc 5 cộng thêm chỉ số riêng 3%).
+    //  - Thần Minh(4) / Ác Ma(5): từ 1 tướng (6/4, 10/7, 15/11, 22/15, 30/20 + mốc 5 cộng thêm 3%).
+    //  - Hòa Hợp (Group 6, Priority 2): đủ 5 hệ chính (1..5) → HP+17%, Công+12% (ghi đè buff Thần/Ma).
+    //  - Hỗn Loạn(7): từ 1 tướng (9/6, 17/11, 23/16, 29/21, 36/26 + Kháng khống chế 2%..5%). Không tính vào Hòa Hợp.
     private static final double[][] TRIAD_AURA = { {0, 0}, {0, 0}, {0.07, 0.05}, {0.11, 0.08}, {0.16, 0.12}, {0.22, 0.16} };
-    private static final double[][] DUAL_AURA = { {0, 0}, {0.06, 0.04}, {0.12, 0.08}, {0.18, 0.12}, {0.24, 0.16}, {0.30, 0.20} };
+    private static final double[][] DUAL_AURA = { {0, 0}, {0.06, 0.04}, {0.10, 0.07}, {0.15, 0.11}, {0.22, 0.15}, {0.30, 0.20} };
     private static final double HARMONY_HP = 0.17;
     private static final double HARMONY_ATK = 0.12;
-    private static final double[][] CHAOS_AURA = { {0, 0}, {0, 0}, {0.08, 0.06}, {0.14, 0.10}, {0.22, 0.16}, {0.35, 0.25} };
+    private static final double[][] CHAOS_AURA = { {0, 0}, {0.09, 0.06}, {0.17, 0.11}, {0.23, 0.16}, {0.29, 0.21}, {0.36, 0.26} };
     private static final double FULL_FACTION_BONUS = 0.03;
 
     public FactionAuraDto computeFactionAura(Collection<Faction> factions) {

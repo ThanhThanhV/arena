@@ -47,6 +47,15 @@ public class RelicInstance {
     @Column(name = "equipped_original_hero_instance_id")
     private Long equippedOriginalHeroInstanceId;
 
+    @Column(name = "original_config_id")
+    private Integer originalConfigId;
+
+    @Column(name = "sub_stat_type")
+    private Integer subStatType;
+
+    @Column(name = "sub_stat_value")
+    private Integer subStatValue;
+
     public RelicInstance() {
     }
 
@@ -120,5 +129,29 @@ public class RelicInstance {
 
     public void setEquippedOriginalHeroInstanceId(Long equippedOriginalHeroInstanceId) {
         this.equippedOriginalHeroInstanceId = equippedOriginalHeroInstanceId;
+    }
+
+    public Integer getOriginalConfigId() {
+        return originalConfigId;
+    }
+
+    public void setOriginalConfigId(Integer originalConfigId) {
+        this.originalConfigId = originalConfigId;
+    }
+
+    public Integer getSubStatType() {
+        return subStatType;
+    }
+
+    public void setSubStatType(Integer subStatType) {
+        this.subStatType = subStatType;
+    }
+
+    public Integer getSubStatValue() {
+        return subStatValue;
+    }
+
+    public void setSubStatValue(Integer subStatValue) {
+        this.subStatValue = subStatValue;
     }
 }

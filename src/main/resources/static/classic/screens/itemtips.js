@@ -6,7 +6,6 @@ import { itemCell, mountItem, openHvbvScreen, stackPanel, uiTex } from '../engin
 import { renderItemIcon } from '../engine/icons.js';
 import { GameApi } from '../core/api.js';
 import { fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
-import { originalName } from '../core/hero-map.js';
 import { heroHeadUrl } from './heroes.js';
 
 const EQUIP_SETS = [['VALOR', 'Bộ Chiến Thần'], ['GUARDIAN', 'Bộ Thiết Vệ'], ['TEMPEST', 'Bộ Cuồng Phong'], ['ARCANE', 'Bộ Huyền Bí']];
@@ -259,8 +258,8 @@ async function askSelection(it) {
     if (kind === 'HERO_5STAR_TEMPLATE') {
         const list = state.inventoryData?.fiveStarHeroes || [];
         const code = await openChoice(it.name, list.map(h => ({
-            value: h.templateCode, label: originalName(h.templateCode, h.role, h.name), sub: h.factionName,
-            img: heroHeadUrl({ templateCode: h.templateCode, role: h.role }),
+            value: h.templateCode, label: h.originalName || h.name || h.templateCode, sub: h.factionName,
+            img: heroHeadUrl({ modelId: h.modelId, role: h.role }),
         })));
         return code == null ? null : { choiceCode: code };
     }

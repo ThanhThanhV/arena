@@ -13,7 +13,90 @@ const ROMAN = ['', 'I', 'II', 'III', 'IV'];
 const SIGIL_QUALITY = { GREEN: 1, BLUE: 2, PURPLE: 3, RED: 5, GOLD: 6 };
 const TALENT_QUALITY = [0, 1, 3, 4, 5];
 // nhãn chỉ số Ấn Ký → icon thuộc tính gốc (TAB_Attribute.Icon)
-const ATTR_ICON = { 'HP': 2, 'Công': 3, 'Thủ': 4, 'Tốc Độ': 5, 'Bạo kích': 102, 'ST Bạo': 106, 'Miễn Thương': 111, 'CX Hiệu ứng': 108, 'Kháng H.Ứng': 109 };
+const ATTR_ICON = { 'HP': 2, 'Công': 3, 'Thủ': 4, 'Tốc Độ': 5, 'Bạo kích': 102, 'ST Bạo': 106, 'Miễn Thương': 110, 'CX Hiệu ứng': 108, 'Kháng H.Ứng': 109 };
+
+const SIGIL_CRAFT_TYPES = [
+    { type: 'LIFE', name: 'Ấn Sinh Mệnh', desc: 'HP% + HP cố định' },
+    { type: 'ATTACK', name: 'Ấn Công Kích', desc: 'Công% + Công cố định' },
+    { type: 'SPEED', name: 'Ấn Tốc Độ', desc: 'Tốc Độ + HP%' },
+    { type: 'CRIT', name: 'Ấn Bạo Kích', desc: 'Bạo kích + ST Bạo' },
+    { type: 'GUARD', name: 'Ấn Thủ Hộ', desc: 'Thủ% + Miễn Thương' },
+    { type: 'CONTROL', name: 'Ấn Khống Chế', desc: 'CX Hiệu ứng + Kháng H.Ứng' },
+];
+
+export async function openHvbvSigilCraft(onDone) {
+    const ui = await openHvbvScreen('UIRule', { touchClose: true });
+    ui.hide('Panel_title');
+    ui.hide('Panel_explain');
+    const list = ui.el('ListView_explain');
+    if (!list) return ui;
+    let grade = 'PURPLE';
+    const grades = [
+        { code: 'GREEN', label: 'Lục (5K Vàng • 25 TH)', color: '#16a34a' },
+        { code: 'BLUE', label: 'Lam (15K Vàng • 60 TH)', color: '#2563eb' },
+        { code: 'PURPLE', label: 'Tím (40K Vàng • 150 TH)', color: '#7c3aed' },
+    ];
+
+    const render = () => {
+        list.innerHTML = '';
+        list.style.display = 'flex';
+        list.style.flexDirection = 'column';
+        list.style.flexWrap = 'nowrap';
+        list.style.gap = '10px';
+        list.style.padding = '8px 6px 16px';
+        list.style.overflowY = 'auto';
+
+        const hdr = document.createElement('div');
+        hdr.style.cssText = 'text-align:center;padding:8px 12px;border-radius:10px;background:linear-gradient(90deg,#e9d3a8,#f5e6c8,#e9d3a8);color:#5a2804;font:900 22px HVBV-UTM,sans-serif;flex:0 0 auto';
+        hdr.textContent = 'Đúc Ấn Ký';
+        list.appendChild(hdr);
+
+        const gradeBar = document.createElement('div');
+        gradeBar.style.cssText = 'display:flex;gap:8px;justify-content:center;flex-wrap:wrap;pointer-events:auto';
+        grades.forEach(g => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            const act = grade === g.code;
+            b.style.cssText = `padding:8px 12px;border-radius:8px;border:2px solid ${act ? '#ffe873' : '#bfa88a'};`
+                + `background:${act ? g.color : '#efe3ce'};color:${act ? '#fff' : '#4a3117'};font:700 15px system-ui;cursor:pointer`;
+            b.textContent = g.label;
+            b.onclick = () => { grade = g.code; render(); };
+            gradeBar.appendChild(b);
+        });
+        list.appendChild(gradeBar);
+
+        SIGIL_CRAFT_TYPES.forEach(t => {
+            const row = document.createElement('div');
+            row.style.cssText = 'display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:10px;'
+                + 'background:#f7efe0;border:2px solid #cfb898;pointer-events:auto';
+            const slot = document.createElement('div');
+            slot.style.cssText = 'position:relative;width:78px;height:78px;flex:0 0 78px';
+            mountItem(slot, itemCell({ iconHtml: renderSigilIcon(t.type, grade, 78), quality: sigilQuality(grade), size: 78 }));
+            const info = document.createElement('div');
+            info.style.cssText = 'flex:1;min-width:0';
+            info.innerHTML = `<div style="font:800 19px system-ui;color:#5a2804">${t.name}</div>`
+                + `<div style="font:600 15px system-ui;color:#6b553f;margin-top:2px">${t.desc} + 1–2 Kỹ năng Thiên Phú ngẫu nhiên</div>`;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.style.cssText = 'padding:8px 16px;border-radius:8px;border:none;background:#d97706;color:#fff;font:700 16px system-ui;cursor:pointer';
+            btn.textContent = 'Đúc';
+            btn.onclick = () => withActionLock(async () => {
+                try {
+                    const res = await GameApi.craftSigil(t.type, grade);
+                    await refreshState();
+                    showToast(res?.message || `Đúc thành công ${t.name}!`);
+                    if (typeof onDone === 'function') await onDone();
+                } catch (e) {
+                    showToast(e.message || 'Không thể đúc Ấn Ký.', true);
+                }
+            });
+            row.append(slot, info, btn);
+            list.appendChild(row);
+        });
+    };
+    render();
+    return ui;
+}
 
 export function sigilQuality(grade) {
     return SIGIL_QUALITY[grade] ?? 0;
@@ -123,7 +206,7 @@ export async function openHvbvRuneList(hero, slotIndex, opts = {}) {
             top.root.querySelector('[data-n="Image_71"]').style.filter = 'hue-rotate(-20deg) saturate(1.4)';
             top.click('Button_choose', () => withActionLock(async () => {
                 try {
-                    await GameApi.unequipSigil(h.id, slotIndex);
+                    await GameApi.unequipOriginalRune(h.id, slotIndex);
                     showToast(`Đã tháo [${slot.sigil.typeName}] trả về Túi Đồ!`);
                     await refreshState();
                     draw();
@@ -132,7 +215,7 @@ export async function openHvbvRuneList(hero, slotIndex, opts = {}) {
             top.click(top.el('Panel_rune_item'), () => { if (typeof opts.onOpenDetail === 'function') { ui.close(); opts.onOpenDetail(slot.sigil.id); } });
             list.appendChild(top.root);
         }
-        const bag = (state.data?.sigils || []).filter(sg => !sg.equippedHeroId)
+        const bag = (state.data?.sigils || []).filter(sg => !sg.equippedHeroId && !sg.equippedOriginalHeroInstanceId)
             .sort((a, b) => (b.gradeTier - a.gradeTier) || (a.id - b.id));
         bag.forEach(sg => {
             const row = ui.clone('Panel_rune');
@@ -140,7 +223,7 @@ export async function openHvbvRuneList(hero, slotIndex, opts = {}) {
             row.text('Text_choose', 'Chọn');
             row.click('Button_choose', () => withActionLock(async () => {
                 try {
-                    await GameApi.equipSigil(h.id, slotIndex, sg.id);
+                    await GameApi.equipOriginalRune(h.id, slotIndex, sg.id);
                     ui.close();
                     showToast(`Đã mặc [${sg.typeName} - ${sg.gradeName}] cho ${h.name}!`);
                     await refreshState();
@@ -166,7 +249,7 @@ export async function openHvbvRuneSelect(preselectedIds, onConfirm) {
     const MAX = 3;
     ui.text('Text_get', 'Xác Nhận');
     ui.text('Text_no_list_des', 'Tạm thời không có Ấn Ký có thể hợp thành');
-    const all = (state.data?.sigils || []).filter(sg => !sg.equippedHeroId && sg.grade !== 'GOLD')
+    const all = (state.data?.sigils || []).filter(sg => !sg.equippedHeroId && !sg.equippedOriginalHeroInstanceId && sg.grade !== 'GOLD')
         .sort((a, b) => (a.gradeTier - b.gradeTier) || String(a.sigilType).localeCompare(String(b.sigilType)) || (a.id - b.id));
     const selected = new Set((preselectedIds || []).filter(id => all.some(s => s.id === id)));
     ui.show('Image_no_list', all.length === 0);
@@ -227,7 +310,7 @@ export async function openHvbvRuneCompose(initialSigilId = null) {
     ui.click('Button_account', () => showToast('Đặt 3 Ấn Ký cùng loại, cùng phẩm chất → nhận 1 Ấn Ký phẩm cao hơn (giữ kỹ năng 1, có thể mở thêm kỹ năng 2). Tỉ lệ thành công 100%.'));
 
     let selIds = [];
-    const bag = () => (state.data?.sigils || []).filter(sg => !sg.equippedHeroId);
+    const bag = () => (state.data?.sigils || []).filter(sg => !sg.equippedHeroId && !sg.equippedOriginalHeroInstanceId);
     const autoFill = (targetId) => {
         const t = bag().find(s => s.id === targetId);
         if (!t) return [];

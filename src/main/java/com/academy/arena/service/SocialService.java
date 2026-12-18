@@ -3,11 +3,15 @@ package com.academy.arena.service;
 import com.academy.arena.util.GameTime;
 
 import com.academy.arena.domain.catalog.GameCatalog;
+import com.academy.arena.domain.catalog.OriginalHeroCatalog;
 import com.academy.arena.domain.entity.Friendship;
 import com.academy.arena.domain.entity.Guild;
 import com.academy.arena.domain.entity.GuildMember;
 import com.academy.arena.domain.entity.HeroInstance;
+import com.academy.arena.domain.entity.OriginalHeroInstance;
 import com.academy.arena.domain.entity.PlayerProfile;
+import com.academy.arena.dto.BattleReportDto;
+import com.academy.arena.dto.FactionAuraDto;
 import com.academy.arena.dto.SocialDtos.FriendSearchDto;
 import com.academy.arena.dto.SocialDtos.FriendsOverviewDto;
 import com.academy.arena.dto.SocialDtos.GuildMemberDto;
@@ -17,6 +21,7 @@ import com.academy.arena.repository.FriendshipRepository;
 import com.academy.arena.repository.GuildMemberRepository;
 import com.academy.arena.repository.GuildRepository;
 import com.academy.arena.repository.HeroInstanceRepository;
+import com.academy.arena.repository.OriginalHeroInstanceRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -56,6 +61,26 @@ public class SocialService {
     private final PlayerExtrasService extras;
     private final GuildMemberRepository guildMemberRepo;
     private final GuildRepository guildRepo;
+    private OriginalHeroInstanceRepository originalHeroRepo;
+    private OriginalHeroCatalog originalHeroCatalog;
+    private CombatEngineService combatEngine;
+    private StatCalculatorService statCalc;
+    private OriginalVideoService videoService;
+
+    @Autowired(required = false)
+    public void setCombatEngine(CombatEngineService combatEngine) {
+        this.combatEngine = combatEngine;
+    }
+
+    @Autowired(required = false)
+    public void setStatCalc(StatCalculatorService statCalc) {
+        this.statCalc = statCalc;
+    }
+
+    @Autowired(required = false)
+    public void setVideoService(OriginalVideoService videoService) {
+        this.videoService = videoService;
+    }
 
     public SocialService(PlayerBootstrapService bootstrapService,
                          PlayerProfileRepository playerRepo,
@@ -75,6 +100,16 @@ public class SocialService {
         this.extras = extras;
         this.guildMemberRepo = guildMemberRepo;
         this.guildRepo = guildRepo;
+    }
+
+    @Autowired(required = false)
+    public void setOriginalHeroRepo(OriginalHeroInstanceRepository originalHeroRepo) {
+        this.originalHeroRepo = originalHeroRepo;
+    }
+
+    @Autowired(required = false)
+    public void setOriginalHeroCatalog(OriginalHeroCatalog originalHeroCatalog) {
+        this.originalHeroCatalog = originalHeroCatalog;
     }
 
     // ---------------------------------------------------------------- Bạn bè
@@ -226,6 +261,83 @@ public class SocialService {
         return overview(me);
     }
 
+    @Transactional
+    public FriendsOverviewDto claimGiftFrom(Long friendId) {
+        if (friendId == null) {
+            return claimGifts();
+        }
+        PlayerProfile me = bootstrapService.getOrCreateDefaultPlayer();
+        me = playerRepo.findByIdForUpdate(me.getId()).orElseThrow();
+        resetGiftCounter(me);
+        int room = DAILY_GIFT_CLAIM_LIMIT - me.getFriendGiftClaims();
+        if (room <= 0) {
+            throw new IllegalStateException("Hôm nay đã nhận đủ " + DAILY_GIFT_CLAIM_LIMIT + " quà tình bạn.");
+        }
+        Friendship waiting = friendRepo.findByPlayerIdAndFriendId(friendId, me.getId())
+                .filter(f -> Friendship.ACCEPTED.equals(f.getStatus()) && f.isGiftUnclaimed())
+                .orElseThrow(() -> new IllegalStateException("Không có quà tình bạn nào từ người chơi này."));
+        waiting.setGiftUnclaimed(false);
+        friendRepo.save(waiting);
+        me.setFriendGiftClaims(me.getFriendGiftClaims() + 1);
+        me.setFriendshipPoints(me.getFriendshipPoints() + GIFT_POINTS);
+        playerRepo.save(me);
+        return overview(me);
+    }
+
+    /** So tài giao hữu (0 tốn vé, không đổi điểm Đấu Trường) với bạn bè hoặc người chơi bất kỳ. */
+    @Transactional
+    public BattleReportDto sparWithPlayer(Long targetId) {
+        if (combatEngine == null || statCalc == null) {
+            throw new IllegalStateException("Hệ thống chiến đấu chưa sẵn sàng.");
+        }
+        PlayerProfile me = bootstrapService.getOrCreateDefaultPlayer();
+        if (targetId == null || targetId.equals(me.getId())) {
+            throw new IllegalArgumentException("Không thể tự so tài với chính mình.");
+        }
+        PlayerProfile target = playerRepo.findById(targetId)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy người chơi #" + targetId));
+
+        CombatTeamBuilderService.TeamBuild atkTeam = teamBuilder.buildActiveFormationTeam(me);
+        if (atkTeam.units().isEmpty()) {
+            throw new IllegalStateException("Chưa bày trận");
+        }
+        List<CombatUnit> enemyUnits;
+        FactionAuraDto enemyAura;
+        CombatTeamBuilderService.TeamBuild defTeam = null;
+        try {
+            defTeam = teamBuilder.buildActiveFormationTeam(target);
+        } catch (RuntimeException ignored) {
+        }
+        if (defTeam != null && !defTeam.units().isEmpty()) {
+            enemyUnits = defTeam.units().stream().map(CombatUnit::asEnemyCopy).toList();
+            enemyAura = defTeam.aura();
+        } else {
+            // Nếu bạn chưa bày trận, dựng đội hình bóng chiếu tương đương để vẫn so tài được
+            enemyUnits = atkTeam.units().stream().map(CombatUnit::asEnemyCopy).toList();
+            enemyAura = atkTeam.aura();
+        }
+
+        long seed = System.nanoTime() ^ (me.getId() * 31L + target.getId());
+        BattleReportDto report = combatEngine.simulate(
+                900,
+                "SPAR",
+                "So tài vs " + target.getUsername(),
+                "fightground_1",
+                atkTeam.units(),
+                enemyUnits,
+                atkTeam.aura(),
+                enemyAura,
+                seed,
+                atkTeam.artifactSpec(),
+                atkTeam.duelDiskSpec(),
+                atkTeam.supportSpec()
+        );
+        if (videoService != null) {
+            videoService.recordBattle(me, "SPAR", "So tài vs " + target.getUsername(), target.getUsername(), report);
+        }
+        return report;
+    }
+
     /** Nhận toàn bộ quà tình bạn đang chờ (giới hạn {@value #DAILY_GIFT_CLAIM_LIMIT} quà/ngày). */
     @Transactional
     public FriendsOverviewDto claimGifts() {
@@ -370,6 +482,13 @@ public class SocialService {
                 me.getFriendGiftClaims(), DAILY_GIFT_CLAIM_LIMIT, me.getFriendshipPoints());
     }
 
+    PlayerBriefDto briefEmpty(PlayerProfile p) {
+        Instant last = p.getLastActiveAt();
+        boolean online = last != null && last.isAfter(Instant.now().minus(ONLINE_WINDOW));
+        return new PlayerBriefDto(p.getId(), p.getUsername(), p.getPlayerLevel(), 0L, extras.titleNameOf(p),
+                null, online, lastSeen(last, online), false, false, "NONE");
+    }
+
     PlayerBriefDto brief(PlayerProfile p, String relation, boolean giftSentToday, boolean giftWaiting) {
         long power;
         try {
@@ -377,16 +496,37 @@ public class SocialService {
         } catch (RuntimeException ex) {
             power = 0L;
         }
-        String avatar = heroRepo.findByPlayerIdOrderByIdAsc(p.getId()).stream()
-                .max(Comparator.comparingInt(HeroInstance::getStars).thenComparingInt(HeroInstance::getLevel))
-                .map(h -> {
-                    try {
-                        return catalog.getHero(h.getTemplateCode()).assetKey();
-                    } catch (RuntimeException ex) {
-                        return null;
-                    }
-                })
-                .orElse(null);
+        String avatar = null;
+        if (originalHeroRepo != null) {
+            avatar = originalHeroRepo.findByPlayerIdOrderByIdAsc(p.getId()).stream()
+                    .max(Comparator.comparingInt(OriginalHeroInstance::getStars)
+                            .thenComparingInt(OriginalHeroInstance::getLevel))
+                    .map(h -> {
+                        if (h.getSelectedModelId() != null && !h.getSelectedModelId().isBlank()) {
+                            return "herohead_" + h.getSelectedModelId();
+                        }
+                        if (originalHeroCatalog != null) {
+                            try {
+                                String mid = originalHeroCatalog.getHero(h.getOriginalHeroId()).path("modelId").asText("");
+                                if (!mid.isBlank()) return "herohead_" + mid;
+                            } catch (RuntimeException ignored) { }
+                        }
+                        return "herohead_" + h.getOriginalHeroId() + "1";
+                    })
+                    .orElse(null);
+        }
+        if (avatar == null) {
+            avatar = heroRepo.findByPlayerIdOrderByIdAsc(p.getId()).stream()
+                    .max(Comparator.comparingInt(HeroInstance::getStars).thenComparingInt(HeroInstance::getLevel))
+                    .map(h -> {
+                        try {
+                            return catalog.getHero(h.getTemplateCode()).assetKey();
+                        } catch (RuntimeException ex) {
+                            return null;
+                        }
+                    })
+                    .orElse(null);
+        }
         Instant last = p.getLastActiveAt();
         boolean online = last != null && last.isAfter(Instant.now().minus(ONLINE_WINDOW));
         return new PlayerBriefDto(p.getId(), p.getUsername(), p.getPlayerLevel(), power, extras.titleNameOf(p),

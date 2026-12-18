@@ -4493,7 +4493,7 @@
     {
      "id": 435131,
      "name": "Excalibur",
-     "description": "对敌方全体单位造成90%的伤害，并有30%的概率附加20%的【破甲】，持续2回合",
+     "description": "Gây cho toàn thể kẻ địch sát thương bằng 90% Công, có 30% tỉ lệ kèm 20% 【Phá giáp】, duy trì 2 lượt",
      "icon": 4351311,
      "iconAvailable": true,
      "groupId": 435131
@@ -4509,7 +4509,7 @@
     {
      "id": 435133,
      "name": "Invisible Air",
-     "description": "恢复自身生命上限14%的生命，且为自己添加一个恢复2次的【回春】效果。回合开始时，恢复自身生命上限10%的生命",
+     "description": "Hồi cho bản thân 14% HP tối đa, đồng thời tự cộng hiệu quả 【Hồi xuân】 2 lần. Đầu mỗi lượt hồi 10% HP tối đa",
      "icon": 4351331,
      "iconAvailable": true,
      "groupId": 435133
@@ -4517,7 +4517,7 @@
     {
      "id": 435134,
      "name": "Thi Triển Ma Lực",
-     "description": "回合开始时，选择我方优先后排生命最低的1个单位，若其生命值低于50%，则为其添加【绝对援护】效果，持续1回合",
+     "description": "Đầu lượt chọn 1 đồng minh (ưu tiên hàng sau) có HP thấp nhất; nếu HP dưới 50%, cộng hiệu quả 【Tuyệt Đối Viện Hộ】, duy trì 1 lượt",
      "icon": 4351341,
      "iconAvailable": true,
      "groupId": 435134

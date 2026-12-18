@@ -105,15 +105,25 @@ public class OriginalHeroProgressionCatalog {
         if (hero == null) {
             throw new IllegalArgumentException("Unknown original hero ID: " + originalHeroId);
         }
-        int lookupStar = (starLevel == 14 || starLevel == 15) ? 13 : starLevel;
         for (JsonNode row : hero.path("starProgression")) {
             JsonNode values = row.path("values");
-            if (values.size() == 16 && values.get(1).asInt(-1) == lookupStar) {
+            if (values.size() == 16 && values.get(1).asInt(-1) == starLevel) {
                 return OriginalHeroStarProgression.from(originalHeroId, values);
             }
         }
         throw new IllegalArgumentException("No original star progression for hero "
                 + originalHeroId + " at star " + starLevel);
+    }
+
+    public int getMaxStar(long originalHeroId) {
+        JsonNode hero = heroesById.get(originalHeroId);
+        if (hero == null) return 13;
+        int max = 1;
+        for (JsonNode row : hero.path("starProgression")) {
+            JsonNode values = row.path("values");
+            if (values.size() == 16) max = Math.max(max, values.get(1).asInt(1));
+        }
+        return max;
     }
 
     public OriginalHeroBreakthrough getBreakthrough(long originalHeroId, int breakLevel) {
@@ -136,10 +146,9 @@ public class OriginalHeroProgressionCatalog {
         if (hero == null) {
             throw new IllegalArgumentException("Unknown original hero ID: " + originalHeroId);
         }
-        int lookupStar = (star == 14 || star == 15) ? 13 : star;
         for (JsonNode row : hero.path("starModels")) {
             JsonNode values = row.path("values");
-            if (values.size() > 9 && values.get(1).asInt(-1) == lookupStar) {
+            if (values.size() > 9 && values.get(1).asInt(-1) == star) {
                 Map<Integer, Long> attributes = new LinkedHashMap<>();
                 for (JsonNode attribute : values.get(9)) {
                     if (attribute.isArray() && attribute.size() >= 2) {

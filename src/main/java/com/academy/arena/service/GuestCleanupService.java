@@ -157,6 +157,44 @@ public class GuestCleanupService {
     private com.academy.arena.repository.OriginalHeroUploadStateRepository originalHeroUploadRepo;
     private com.academy.arena.repository.OriginalMailMessageRepository originalMailRepo;
     private com.academy.arena.repository.OriginalVipStateRepository originalVipRepo;
+    private com.academy.arena.repository.OriginalBossStateRepository originalBossRepo;
+    private com.academy.arena.repository.OriginalRaceTowerStateRepository originalRaceTowerRepo;
+    private com.academy.arena.repository.OriginalDuelDiskStateRepository originalDuelDiskRepo;
+    private com.academy.arena.repository.OriginalSupportStateRepository originalSupportRepo;
+    private com.academy.arena.repository.OriginalArtifactStateRepository originalArtifactRepo;
+    private com.academy.arena.repository.OriginalRisksStateRepository originalRisksRepo;
+    private com.academy.arena.repository.OriginalLuckyStateRepository originalLuckyRepo;
+    private com.academy.arena.repository.OriginalHallowsStateRepository originalHallowsRepo;
+    private com.academy.arena.repository.OriginalArenaStateRepository originalArenaRepo;
+    private com.academy.arena.repository.OriginalGuildPlayerStateRepository originalGuildPlayerRepo;
+    private com.academy.arena.repository.OriginalActivityStateRepository originalActivityRepo;
+    private com.academy.arena.repository.OriginalFavorStateRepository originalFavorRepo;
+    private com.academy.arena.repository.OriginalHeroExpansionStateRepository originalHeroExpansionRepo;
+    private com.academy.arena.repository.OriginalBattleVideoRepository originalBattleVideoRepo;
+    private com.academy.arena.repository.OriginalVideoUserStateRepository originalVideoUserStateRepo;
+    private com.academy.arena.repository.ChatMessageRepository chatMessageRepo;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setChatMessageRepo(com.academy.arena.repository.ChatMessageRepository chatMessageRepo) {
+        this.chatMessageRepo = chatMessageRepo;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setOriginalVideoRepos(com.academy.arena.repository.OriginalBattleVideoRepository videoRepo,
+                                      com.academy.arena.repository.OriginalVideoUserStateRepository userStateRepo) {
+        this.originalBattleVideoRepo = videoRepo;
+        this.originalVideoUserStateRepo = userStateRepo;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setOriginalHeroExpansionRepo(com.academy.arena.repository.OriginalHeroExpansionStateRepository repo) {
+        this.originalHeroExpansionRepo = repo;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setOriginalFavorRepo(com.academy.arena.repository.OriginalFavorStateRepository favorRepo) {
+        this.originalFavorRepo = favorRepo;
+    }
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     public void setOriginalPveRepo(com.academy.arena.repository.OriginalPveStateRepository pve) {
@@ -176,6 +214,61 @@ public class GuestCleanupService {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     public void setOriginalVipRepo(com.academy.arena.repository.OriginalVipStateRepository vipRepo) {
         this.originalVipRepo = vipRepo;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setOriginalBossRepo(com.academy.arena.repository.OriginalBossStateRepository bossRepo) {
+        this.originalBossRepo = bossRepo;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setOriginalRaceTowerRepo(com.academy.arena.repository.OriginalRaceTowerStateRepository raceTowerRepo) {
+        this.originalRaceTowerRepo = raceTowerRepo;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setOriginalArtifactRepo(com.academy.arena.repository.OriginalArtifactStateRepository artifactRepo) {
+        this.originalArtifactRepo = artifactRepo;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setOriginalSupportRepo(com.academy.arena.repository.OriginalSupportStateRepository supportRepo) {
+        this.originalSupportRepo = supportRepo;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setOriginalDuelDiskRepo(com.academy.arena.repository.OriginalDuelDiskStateRepository duelDiskRepo) {
+        this.originalDuelDiskRepo = duelDiskRepo;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setOriginalRisksRepo(com.academy.arena.repository.OriginalRisksStateRepository risksRepo) {
+        this.originalRisksRepo = risksRepo;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setOriginalLuckyRepo(com.academy.arena.repository.OriginalLuckyStateRepository luckyRepo) {
+        this.originalLuckyRepo = luckyRepo;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setOriginalHallowsRepo(com.academy.arena.repository.OriginalHallowsStateRepository hallowsRepo) {
+        this.originalHallowsRepo = hallowsRepo;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setOriginalArenaRepo(com.academy.arena.repository.OriginalArenaStateRepository arenaRepo) {
+        this.originalArenaRepo = arenaRepo;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setOriginalGuildPlayerRepo(com.academy.arena.repository.OriginalGuildPlayerStateRepository guildPlayerRepo) {
+        this.originalGuildPlayerRepo = guildPlayerRepo;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setOriginalActivityRepo(com.academy.arena.repository.OriginalActivityStateRepository activityRepo) {
+        this.originalActivityRepo = activityRepo;
     }
 
     /**
@@ -267,6 +360,22 @@ public class GuestCleanupService {
         if (originalHeroUploadRepo != null) originalHeroUploadRepo.deleteByPlayerId(playerId);
         if (originalMailRepo != null) originalMailRepo.deleteByPlayerId(playerId);
         if (originalVipRepo != null) originalVipRepo.deleteByPlayerId(playerId);
+        if (originalBossRepo != null) originalBossRepo.deleteByPlayerId(playerId);
+        if (originalRaceTowerRepo != null) originalRaceTowerRepo.deleteByPlayerId(playerId);
+        if (originalDuelDiskRepo != null) originalDuelDiskRepo.deleteByPlayerId(playerId);
+        if (originalSupportRepo != null) originalSupportRepo.deleteByPlayerId(playerId);
+        if (originalArtifactRepo != null) originalArtifactRepo.deleteByPlayerId(playerId);
+        if (originalRisksRepo != null) originalRisksRepo.deleteByPlayerId(playerId);
+        if (originalLuckyRepo != null) originalLuckyRepo.deleteByPlayerId(playerId);
+        if (originalHallowsRepo != null) originalHallowsRepo.deleteByPlayerId(playerId);
+        if (originalArenaRepo != null) originalArenaRepo.deleteByPlayerId(playerId);
+        if (originalGuildPlayerRepo != null) originalGuildPlayerRepo.deleteByPlayerId(playerId);
+        if (originalActivityRepo != null) originalActivityRepo.deleteByPlayerId(playerId);
+        if (originalFavorRepo != null) originalFavorRepo.deleteByPlayerId(playerId);
+        if (originalHeroExpansionRepo != null) originalHeroExpansionRepo.deleteByPlayerId(playerId);
+        if (originalBattleVideoRepo != null) originalBattleVideoRepo.deleteByOwnerPlayerId(playerId);
+        if (originalVideoUserStateRepo != null) originalVideoUserStateRepo.deleteByPlayerId(playerId);
+        if (chatMessageRepo != null) chatMessageRepo.deleteBySenderId(playerId);
         playerRepo.delete(profile);
         return true;
     }

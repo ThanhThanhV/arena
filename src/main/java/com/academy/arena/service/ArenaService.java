@@ -331,8 +331,8 @@ public class ArenaService {
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         ArenaProfile arena = getOrCreateArenaProfile(profile.getId());
 
-        if (slotHeroIds == null || slotHeroIds.size() > FormationPattern.MAX_TEAM_SIZE) {
-            throw new IllegalArgumentException("Đội hình phòng thủ tối đa " + FormationPattern.MAX_TEAM_SIZE + " vị trí.");
+        if (slotHeroIds == null || slotHeroIds.size() > 9) {
+            throw new IllegalArgumentException("Đội hình phòng thủ tối đa 9 ô (và tối đa " + FormationPattern.MAX_TEAM_SIZE + " anh hùng).");
         }
 
         Set<Long> ownedIds = new HashSet<>();
@@ -342,19 +342,41 @@ public class ArenaService {
         Set<Long> seen = new HashSet<>();
         List<String> normalized = new ArrayList<>(FormationPattern.MAX_TEAM_SIZE);
         int count = 0;
-        for (int i = 0; i < FormationPattern.MAX_TEAM_SIZE; i++) {
-            Long id = i < slotHeroIds.size() ? slotHeroIds.get(i) : null;
-            if (id != null && id > 0) {
-                if (!ownedIds.contains(id)) {
-                    throw new IllegalArgumentException("Không tìm thấy anh hùng #" + id);
+        boolean compactMode = slotHeroIds.size() > FormationPattern.MAX_TEAM_SIZE;
+        if (compactMode) {
+            for (Long id : slotHeroIds) {
+                if (id != null && id > 0) {
+                    if (!ownedIds.contains(id)) {
+                        throw new IllegalArgumentException("Không tìm thấy anh hùng #" + id);
+                    }
+                    if (!seen.add(id)) {
+                        throw new IllegalArgumentException("Mỗi anh hùng chỉ được xếp vào 1 ô phòng thủ.");
+                    }
+                    if (count >= FormationPattern.MAX_TEAM_SIZE) {
+                        throw new IllegalArgumentException("Đội hình phòng thủ tối đa " + FormationPattern.MAX_TEAM_SIZE + " anh hùng.");
+                    }
+                    normalized.add(String.valueOf(id));
+                    count++;
                 }
-                if (!seen.add(id)) {
-                    throw new IllegalArgumentException("Mỗi anh hùng chỉ được xếp vào 1 ô phòng thủ.");
-                }
-                normalized.add(String.valueOf(id));
-                count++;
-            } else {
+            }
+            while (normalized.size() < FormationPattern.MAX_TEAM_SIZE) {
                 normalized.add("-1");
+            }
+        } else {
+            for (int i = 0; i < FormationPattern.MAX_TEAM_SIZE; i++) {
+                Long id = i < slotHeroIds.size() ? slotHeroIds.get(i) : null;
+                if (id != null && id > 0) {
+                    if (!ownedIds.contains(id)) {
+                        throw new IllegalArgumentException("Không tìm thấy anh hùng #" + id);
+                    }
+                    if (!seen.add(id)) {
+                        throw new IllegalArgumentException("Mỗi anh hùng chỉ được xếp vào 1 ô phòng thủ.");
+                    }
+                    normalized.add(String.valueOf(id));
+                    count++;
+                } else {
+                    normalized.add("-1");
+                }
             }
         }
         if (count == 0) {
@@ -583,10 +605,15 @@ public class ArenaService {
         }
         Map<Long, PlayerProfile> profiles = playerRepo.findAllById(near.stream().map(ArenaProfile::getPlayerId).toList())
                 .stream().collect(Collectors.toMap(PlayerProfile::getId, Function.identity()));
+        Set<String> seenNames = new HashSet<>();
         List<RealOpponent> valid = new ArrayList<>();
         for (ArenaProfile a : near) {
             PlayerProfile p = profiles.get(a.getPlayerId());
             if (p == null) {
+                continue;
+            }
+            String nameKey = p.getUsername() == null ? "" : p.getUsername().trim().toLowerCase();
+            if (!nameKey.isEmpty() && !seenNames.add(nameKey)) {
                 continue;
             }
             resolveDefenseTeam(p, a, false)
@@ -716,6 +743,24 @@ public class ArenaService {
 
     private java.util.Optional<CombatTeamBuilderService.TeamBuild> resolveDefenseTeam(
             PlayerProfile target, ArenaProfile targetArena, boolean playerSide) {
+        // Ưu tiên đội phòng thủ đã lưu (hỗ trợ tướng gốc canonical) trước khi fallback đội hình chính
+        List<Long> savedSlots = resolveDefenseSlotHeroIds(target.getId(), targetArena);
+        if (savedSlots.stream().anyMatch(id -> id != null && id > 0)) {
+            try {
+                CombatTeamBuilderService.TeamBuild savedOrig = teamBuilder.buildOriginalTeamForSlotIds(target, savedSlots);
+                if (!savedOrig.units().isEmpty()) {
+                    if (playerSide) {
+                        return java.util.Optional.of(savedOrig);
+                    }
+                    List<CombatUnit> enemyUnits = savedOrig.units().stream()
+                            .map(CombatUnit::asEnemyCopy)
+                            .toList();
+                    return java.util.Optional.of(new CombatTeamBuilderService.TeamBuild(
+                            enemyUnits, savedOrig.aura(), savedOrig.artifactSpec(), null, savedOrig.totalPower()));
+                }
+            } catch (RuntimeException ignored) {
+            }
+        }
         try {
             CombatTeamBuilderService.TeamBuild canonical = teamBuilder.buildActiveFormationTeam(target);
             if (!canonical.units().isEmpty()) {
@@ -731,10 +776,9 @@ public class ArenaService {
         } catch (RuntimeException ignored) {
         }
         try {
-            List<Long> slots = resolveDefenseSlotHeroIds(target.getId(), targetArena);
             CombatTeamBuilderService.TeamBuild legacy = playerSide
-                    ? teamBuilder.buildTeamFromSlotHeroIds(target, slots, "")
-                    : teamBuilder.buildEnemyTeamFromSlotHeroIds(target, slots, "");
+                    ? teamBuilder.buildTeamFromSlotHeroIds(target, savedSlots, "")
+                    : teamBuilder.buildEnemyTeamFromSlotHeroIds(target, savedSlots, "");
             return legacy.units().isEmpty() ? java.util.Optional.empty() : java.util.Optional.of(legacy);
         } catch (RuntimeException ignored) {
             return java.util.Optional.empty();

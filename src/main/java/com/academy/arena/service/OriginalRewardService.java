@@ -1,5 +1,6 @@
 package com.academy.arena.service;
 
+import com.academy.arena.domain.catalog.OriginalC10Catalog;
 import com.academy.arena.domain.catalog.OriginalCampaignCatalog;
 import com.academy.arena.domain.catalog.OriginalEquipmentCatalog;
 import com.academy.arena.domain.catalog.OriginalHeroCatalog;
@@ -8,15 +9,26 @@ import com.academy.arena.domain.entity.OriginalEquipmentInstance;
 import com.academy.arena.domain.entity.OriginalHeroInstance;
 import com.academy.arena.domain.entity.OriginalItemStack;
 import com.academy.arena.domain.entity.PlayerProfile;
+import com.academy.arena.domain.entity.RelicInstance;
+import com.academy.arena.domain.entity.SigilInstance;
+import com.academy.arena.domain.entity.TalentItemInstance;
+import com.academy.arena.domain.enums.SigilGrade;
+import com.academy.arena.domain.enums.SigilType;
+import com.academy.arena.domain.enums.TalentCode;
 import com.academy.arena.repository.OriginalEquipmentInstanceRepository;
 import com.academy.arena.repository.OriginalHeroInstanceRepository;
 import com.academy.arena.repository.OriginalItemStackRepository;
+import com.academy.arena.repository.RelicRepository;
+import com.academy.arena.repository.SigilRepository;
+import com.academy.arena.repository.TalentItemRepository;
 import com.academy.arena.service.OriginalDropService.ItemStack;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Trao vật phẩm theo đúng TAB_Item.id gốc.
@@ -38,6 +50,11 @@ public class OriginalRewardService {
     public static final int BREAK_STONE = 1001;
     public static final int NORMAL_TICKET = 1002;
     public static final int PREMIUM_TICKET = 1003;
+    public static final int SIGIL_SHARD = 8028;
+
+    public static final int TYPE_RUNE = 7001;
+    public static final int TYPE_TALENT_CHIP = 9001;
+    public static final int TYPE_TREASURE = 10001;
 
     public record GrantedItem(int itemId, String name, int quality, long icon, long count, String target, Long instanceId) { }
 
@@ -50,6 +67,23 @@ public class OriginalRewardService {
     private final OriginalItemStackRepository stackRepo;
     private final OriginalHeroInstanceRepository heroRepo;
     private final OriginalEquipmentInstanceRepository equipRepo;
+
+    private SigilRepository sigilRepo;
+    private TalentItemRepository talentRepo;
+    private RelicRepository relicRepo;
+    private OriginalC10Catalog c10Catalog;
+
+    @Autowired(required = false)
+    public void setSigilRepo(SigilRepository sigilRepo) { this.sigilRepo = sigilRepo; }
+
+    @Autowired(required = false)
+    public void setTalentRepo(TalentItemRepository talentRepo) { this.talentRepo = talentRepo; }
+
+    @Autowired(required = false)
+    public void setRelicRepo(RelicRepository relicRepo) { this.relicRepo = relicRepo; }
+
+    @Autowired(required = false)
+    public void setC10Catalog(OriginalC10Catalog c10Catalog) { this.c10Catalog = c10Catalog; }
 
     public OriginalRewardService(OriginalItemCatalog items,
                                  OriginalCampaignCatalog campaign,
@@ -93,6 +127,11 @@ public class OriginalRewardService {
             case PREMIUM_TICKET -> { p.setSummonTickets(clampInt((long) p.getSummonTickets() + count)); return List.of(new GrantedItem(itemId, name, q, icon, count, "summonTickets", null)); }
             case SUMMON_POINT -> { p.setSummonPoints(clampInt((long) p.getSummonPoints() + count)); return List.of(new GrantedItem(itemId, name, q, icon, count, "summonPoints", null)); }
             case PLAYER_EXP -> { addPlayerExp(p, count); return List.of(new GrantedItem(itemId, name, q, icon, count, "playerExp", null)); }
+            case SIGIL_SHARD -> {
+                p.setSigilShards(p.getSigilShards() + count);
+                syncSigilShardsStack(p.getId(), p.getSigilShards());
+                return List.of(new GrantedItem(itemId, name, q, icon, count, "sigilShards", null));
+            }
             default -> { }
         }
         if (it != null && it.itemType() == OriginalItemCatalog.TYPE_HERO && it.heroId() > 0 && heroCatalog.contains(it.heroId())
@@ -122,8 +161,95 @@ public class OriginalRewardService {
             }
             return eq;
         }
+        // C10: Ấn Ký gốc (ItemType 7001: 1401101..1401106) -> bản thể SigilInstance thật
+        if (it != null && it.itemType() == TYPE_RUNE && sigilRepo != null) {
+            List<GrantedItem> runes = new ArrayList<>();
+            SigilGrade grade = OriginalC10Catalog.sigilGradeForItemId(itemId);
+            SigilType[] types = SigilType.values();
+            TalentCode[] pool = TalentCode.sigilPool();
+            ThreadLocalRandom rng = ThreadLocalRandom.current();
+            for (long i = 0; i < Math.min(count, 50); i++) {
+                SigilInstance sg = new SigilInstance();
+                sg.setPlayerId(p.getId());
+                sg.setSigilType(types[rng.nextInt(types.length)]);
+                sg.setGrade(grade);
+                sg.setOriginalItemId(itemId);
+                sg.setRefineLevel(0);
+                TalentCode sk1 = pool[rng.nextInt(pool.length)];
+                sg.setSkill1Code(sk1);
+                sg.setSkill1Grade(rng.nextInt(grade.getMinSkillGrade(), grade.getMaxSkillGrade() + 1));
+                if (grade.getSkillSlots() >= 2) {
+                    TalentCode sk2 = pool[rng.nextInt(pool.length)];
+                    if (sk2 == sk1) sk2 = TalentCode.nextInSigilPool(sk1);
+                    sg.setSkill2Code(sk2);
+                    sg.setSkill2Grade(rng.nextInt(grade.getMinSkillGrade(), grade.getMaxSkillGrade() + 1));
+                }
+                sg = sigilRepo.save(sg);
+                runes.add(new GrantedItem(itemId, name, q, icon, 1, "sigil", sg.getId()));
+            }
+            return runes;
+        }
+        // C10: Chip Kỹ Năng gốc (ItemType 9001: 1000901..1000949) -> bản thể TalentItemInstance thật
+        if (it != null && it.itemType() == TYPE_TALENT_CHIP && talentRepo != null) {
+            TalentCode code = resolveTalentCodeByChipId(itemId);
+            if (code != null) {
+                List<GrantedItem> talents = new ArrayList<>();
+                for (long i = 0; i < Math.min(count, 50); i++) {
+                    TalentItemInstance ti = new TalentItemInstance();
+                    ti.setPlayerId(p.getId());
+                    ti.setTalentCode(code);
+                    ti.setGrade(1);
+                    ti = talentRepo.save(ti);
+                    talents.add(new GrantedItem(itemId, name, q, icon, 1, "talent", ti.getId()));
+                }
+                return talents;
+            }
+        }
+        // C10: Bảo Khí gốc (ItemType 10001: 101111..112xxx) -> bản thể RelicInstance thật mang originalConfigId
+        if (it != null && it.itemType() == TYPE_TREASURE && relicRepo != null && c10Catalog != null) {
+            OriginalC10Catalog.TreasureDef td = c10Catalog.getTreasure(itemId);
+            if (td != null) {
+                List<GrantedItem> relics = new ArrayList<>();
+                ThreadLocalRandom rng = ThreadLocalRandom.current();
+                for (long i = 0; i < Math.min(count, 50); i++) {
+                    RelicInstance rl = new RelicInstance();
+                    rl.setPlayerId(p.getId());
+                    rl.setOriginalConfigId(td.configId());
+                    rl.setSlotType(OriginalC10Catalog.mapApkPositionToSlotType(td.position()));
+                    rl.setSetType(OriginalC10Catalog.mapApkSetToRelicSet(td.setType()));
+                    rl.setGrade(OriginalC10Catalog.mapApkGradeToRelicGrade(td.grade(), td.quality()));
+                    rl.setStars(Math.max(1, Math.min(rl.getGrade().getMaxStars(), td.star())));
+                    rl.setEnhanceLevel(0);
+                    if (td.grade() >= 2) {
+                        int[] sub = c10Catalog.rollTreasureSubStat(rl.getGrade(), td.grade() >= 3, rng);
+                        rl.setSubStatType(sub[0]);
+                        rl.setSubStatValue(sub[1]);
+                    }
+                    rl = relicRepo.save(rl);
+                    relics.add(new GrantedItem(itemId, name, q, icon, 1, "relic", rl.getId()));
+                }
+                return relics;
+            }
+        }
         addStack(p.getId(), itemId, count);
         return List.of(new GrantedItem(itemId, name, q, icon, count, "bag", null));
+    }
+
+    private static TalentCode resolveTalentCodeByChipId(int chipId) {
+        if (chipId == 1000903) return TalentCode.ULT_RECAST; // Pháp Liên gộp vào Liên Phát
+        for (TalentCode c : TalentCode.values()) {
+            if (c.getOriginalChipId() == chipId) return c;
+        }
+        return null;
+    }
+
+    /** Đồng bộ số dư Mảnh Ấn Ký (8028) giữa PlayerProfile.sigilShards và túi gốc original_item_stacks. */
+    public void syncSigilShardsStack(Long playerId, long totalShards) {
+        if (playerId == null) return;
+        OriginalItemStack st = stackRepo.findByPlayerIdAndItemId(playerId, SIGIL_SHARD)
+                .orElseGet(() -> new OriginalItemStack(playerId, SIGIL_SHARD, 0));
+        st.setCount(Math.max(0L, totalShards));
+        stackRepo.save(st);
     }
 
     private static int clampInt(long v) {

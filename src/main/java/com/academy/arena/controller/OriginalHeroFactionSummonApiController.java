@@ -38,8 +38,30 @@ public class OriginalHeroFactionSummonApiController {
         return service.transmute(instanceId);
     }
 
+    @PostMapping("/transmute/{instanceId}/roll")
+    public OriginalFactionSummonResultDto rollTransmute(@PathVariable long instanceId) {
+        return service.rollTransmute(instanceId);
+    }
+
+    @PostMapping("/transmute/save")
+    public OriginalFactionSummonResultDto saveTransmute() {
+        return service.saveTransmute();
+    }
+
+    @PostMapping("/transmute/cancel")
+    public OriginalFactionSummonResultDto cancelTransmute() {
+        return service.cancelTransmute();
+    }
+
+    @PostMapping("/card-summon")
+    public OriginalFactionSummonResultDto cardSummon(@RequestParam(defaultValue = "1") int cardId) {
+        return service.cardSummon(cardId);
+    }
+
     @PostMapping("/shop/{originalHeroId}")
-    public OriginalFactionSummonResultDto buyShop(@PathVariable long originalHeroId) {
-        return service.buyShopHero(originalHeroId);
+    public OriginalFactionSummonResultDto buyShop(
+            @PathVariable long originalHeroId,
+            @RequestParam(defaultValue = "1") int count) {
+        return service.buyShopHero(originalHeroId, count);
     }
 }

@@ -105,4 +105,78 @@ class OriginalHeroLiberationServiceTest {
         assertEquals(14, progAfter.currentStars());
         assertEquals(340, progAfter.maxLevel());
     }
+
+    @Test
+    void authentic13To23StarProgressionWorksEndToEnd() {
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayer();
+        player.setBreakthroughStones(500_000L);
+        playerRepo.save(player);
+
+        // Cấp Tinh Hoa Anh Linh (1032) vào túi gốc + 6 tướng phôi cho chuỗi 13★ → 18★
+        // (13→14: 1×6★ bản thể 11512; 14→15: 1×9★ bất kỳ; 15→16: 1×9★ bất kỳ; 16→17: 1×9★ hệ 1; 17→18: đột phá miễn phí)
+        OriginalHeroInstance main = spawnHero(player.getId(), 11512L, 13, 300, 6);
+        OriginalHeroInstance self6 = spawnHero(player.getId(), 11512L, 6, 1, 0);
+        OriginalHeroInstance any9a = spawnHero(player.getId(), 24511L, 9, 1, 0);
+        OriginalHeroInstance any9b = spawnHero(player.getId(), 31514L, 9, 1, 0);
+        OriginalHeroInstance race9 = spawnHero(player.getId(), 11512L, 9, 1, 0);
+
+        // Cấp vật phẩm 1032 (50 viên) trực tiếp qua OriginalRewardService
+        rewardService.addStack(player.getId(), 1032, 100);
+
+        var st13 = liberationService.getNextStarStatus(main.getId());
+        assertTrue(st13.eligible());
+        assertEquals(13, st13.currentStars());
+        assertEquals(23, st13.maxStars());
+        assertEquals(1, st13.stage());
+        assertEquals(0, st13.litCount());
+        assertEquals(4, st13.steps().size());
+        assertNotNull(st13.nextStepPreview());
+
+        // 13→14→15→16→17 (4 Hồn Hỏa chuẩn TAB_ElevateStar)
+        var r14 = liberationService.advanceNextStarStep(main.getId(), java.util.List.of(self6.getId()), java.util.List.of());
+        assertEquals(14, r14.afterStats().stars());
+        assertEquals(1, r14.status().litCount());
+
+        var r15 = liberationService.advanceNextStarStep(main.getId(), java.util.List.of(any9a.getId()), java.util.List.of());
+        assertEquals(15, r15.afterStats().stars());
+
+        var r16 = liberationService.advanceNextStarStep(main.getId(), java.util.List.of(any9b.getId()), java.util.List.of());
+        assertEquals(16, r16.afterStats().stars());
+
+        var r17 = liberationService.advanceNextStarStep(main.getId(), java.util.List.of(race9.getId()), java.util.List.of());
+        assertEquals(17, r17.afterStats().stars());
+        assertTrue(r17.status().readyToLiberate());
+
+        // 17→18★ Linh Nguyệt (MaxLv 360 + mở khóa u_Rune [30111, 30311])
+        var bt18 = liberationService.breakthroughNextStar(main.getId());
+        assertTrue(bt18.isBreakthrough());
+        assertEquals(18, bt18.afterStats().stars());
+        assertEquals(360, bt18.afterStats().maxLevel());
+        assertEquals(2, bt18.newlyUnlockedRunes().size());
+        assertEquals(2, bt18.status().stage());
+        assertEquals(0, bt18.status().litCount());
+
+        // Kiểm chứng đột phá 22→23★ Thánh Nhật (MaxLv 390 + nâng u_Rune [30112, 30312])
+        OriginalHeroInstance m22 = heroRepo.findById(main.getId()).orElseThrow();
+        m22.setStars(22);
+        heroRepo.save(m22);
+        var bt23 = liberationService.breakthroughNextStar(main.getId());
+        assertEquals(23, bt23.afterStats().stars());
+        assertEquals(390, bt23.afterStats().maxLevel());
+        assertTrue(bt23.status().maxed());
+    }
+
+    @Autowired
+    private com.academy.arena.service.OriginalRewardService rewardService;
+
+    private OriginalHeroInstance spawnHero(long playerId, long originalHeroId, int stars, int level, int brk) {
+        OriginalHeroInstance h = new OriginalHeroInstance();
+        h.setPlayerId(playerId);
+        h.setOriginalHeroId(originalHeroId);
+        h.setStars(stars);
+        h.setLevel(level);
+        h.setBreakthrough(brk);
+        h.setShards(0);
+        return heroRepo.save(h);
+    }
 }

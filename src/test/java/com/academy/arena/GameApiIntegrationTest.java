@@ -63,6 +63,14 @@ class GameApiIntegrationTest {
                 .andExpect(jsonPath("$.artifacts", hasSize(3)))
                 .andReturn();
 
+        // 2b. Bản gọn chỉ trả tài nguyên & cấp độ cho thanh tiêu đề
+        mockMvc.perform(get("/api/state/summary").session(session))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username").value("Học Viên #01"))
+                .andExpect(jsonPath("$.playerLevel").isNumber())
+                .andExpect(jsonPath("$.gold").isNumber())
+                .andExpect(jsonPath("$.gems").isNumber());
+
         JsonNode stateJson = objectMapper.readTree(stateRes.getResponse().getContentAsString());
         long playerId = stateJson.get("profile").get("id").asLong();
         HeroInstance seededFirst = new HeroInstance();

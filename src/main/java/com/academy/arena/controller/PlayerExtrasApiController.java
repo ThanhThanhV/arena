@@ -9,6 +9,7 @@ import com.academy.arena.service.PlayerExtrasService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -81,5 +82,18 @@ public class PlayerExtrasApiController {
     @PostMapping("/profile-card/title/{code}")
     public ProfileCardDto setTitle(@PathVariable String code) {
         return extras.setTitle(code);
+    }
+
+    public record RenameRequest(String newName) { }
+    public record AvatarRequest(String modelId) { }
+
+    @PostMapping("/profile-card/rename")
+    public ProfileCardDto renamePlayer(@RequestBody RenameRequest req) {
+        return extras.renamePlayer(req == null ? null : req.newName());
+    }
+
+    @PostMapping("/profile-card/avatar")
+    public ProfileCardDto setAvatar(@RequestBody AvatarRequest req) {
+        return extras.setAvatar(req == null ? null : req.modelId());
     }
 }

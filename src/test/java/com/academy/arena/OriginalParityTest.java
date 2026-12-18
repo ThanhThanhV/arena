@@ -80,16 +80,25 @@ class OriginalParityTest {
     }
 
     @Test
-    void chaosIsOutsideCounterCycleAndHasOwnAura() {
+    void chaosCountersAndAuraFollowOriginalApkTables() {
+        // TAB_RaceRestraint.lua: Hỗn Loạn khắc 3 hệ thường (+25% ST, +20% CX), khắc Thần/Ma (+15% ST, +12% CX), không bị ai khắc
         for (Faction f : Faction.values()) {
-            assertFalse(CHAOS.counters(f));
-            assertFalse(f.counters(CHAOS));
+            assertFalse(f.counters(CHAOS), f + " không được khắc Hỗn Loạn");
         }
-        // 5 Hỗn Loạn: HP+35%, Công+25% (bản gốc) + Tốc +3%
+        assertEquals(0.25, CHAOS.counterDamageBonus(SCIENCE), 1e-9);
+        assertEquals(0.20, CHAOS.counterAccuracyBonus(MAGIC), 1e-9);
+        assertEquals(0.15, CHAOS.counterDamageBonus(DIVINE), 1e-9);
+        assertEquals(0.12, CHAOS.counterAccuracyBonus(DEMON), 1e-9);
+        assertEquals(0.15, DIVINE.counterDamageBonus(SCIENCE), 1e-9);
+        assertEquals(0.15, DEMON.counterDamageBonus(COMBAT), 1e-9);
+
+        // TAB_ArrangmentAtt.lua: Hỗn Loạn kích hoạt từ 1 tướng (9%/6%), mốc 5 = HP+36%, Công+26% (+3% Tốc)
+        FactionAuraDto one = stats.computeFactionAura(List.of(CHAOS));
+        assertEquals(0.09, one.hpBonusPct(), 1e-9);
+        assertEquals(0.06, one.atkBonusPct(), 1e-9);
         FactionAuraDto five = stats.computeFactionAura(List.of(CHAOS, CHAOS, CHAOS, CHAOS, CHAOS));
-        // assertAura() bắt buộc Tốc = 0 nên không dùng được ở đây (Hỗn Loạn đủ 5 có thêm +3% Tốc)
-        assertEquals(0.35, five.hpBonusPct(), 1e-9, "HP% của " + five.name());
-        assertEquals(0.25, five.atkBonusPct(), 1e-9, "Công% của " + five.name());
+        assertEquals(0.36, five.hpBonusPct(), 1e-9, "HP% của " + five.name());
+        assertEquals(0.26, five.atkBonusPct(), 1e-9, "Công% của " + five.name());
         assertEquals(0.03, five.spdBonusPct(), 1e-9);
         // Hỗn Loạn không tính vào Hòa Hợp: 4 hệ chính + 1 Hỗn Loạn ≠ Hòa Hợp
         assertNotEquals("Hòa Hợp", stats.computeFactionAura(List.of(SCIENCE, MAGIC, COMBAT, DEMON, CHAOS)).name());

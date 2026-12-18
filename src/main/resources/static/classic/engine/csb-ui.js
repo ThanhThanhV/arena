@@ -2,22 +2,51 @@
 // Không có gói → hasHvbvUi() = false và game dùng giao diện cũ.
 // Toạ độ giữ nguyên đơn vị gốc (khung 720×1280, gốc toạ độ dưới-trái như Cocos); cả màn được co theo .phone-shell.
 
+import { playButtonClick, playRewardSfx } from './audio.js';
+
 const UI_BASE = '/assets/hvbv-pack/ui/';
+const REWARD_SCREENS = new Set([
+    'UIReward', 'UILuckyReward', 'UIHookReward', 'UIMailReward',
+    'UIChapterRewardBox', 'UIMyHeroAdvanceSuccess', 'UIResearchReward',
+]);
 const DESIGN_W = 720;
 const DESIGN_H = 1280;
 const layoutCache = new Map();
 let UI_OK = false;
+let bmFonts = {};
+
+async function fetchWithTimeout(url, timeoutMs = 12000) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+        return await fetch(url, { signal: ctrl.signal });
+    } finally {
+        clearTimeout(timer);
+    }
+}
 
 try {
     let off = false;
     try { off = localStorage.getItem('hvbvPackOff') === '1'; } catch { /* storage bị chặn */ }
     if (!off) {
-        const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 1500);
-        const res = await fetch(`${UI_BASE}layouts/UIMyHeroGift.json`, { signal: ctrl.signal, cache: 'no-cache' });
-        clearTimeout(timer);
-        UI_OK = res.ok && (res.headers.get('content-type') || '').includes('json');
+        let res = null;
+        let bmRes = null;
+        for (let attempt = 0; attempt < 2; attempt++) {
+            try {
+                [res, bmRes] = await Promise.all([
+                    fetchWithTimeout(`${UI_BASE}layouts/UIMyHeroGift.json`, 12000),
+                    fetchWithTimeout(`${UI_BASE}fnt/bmfonts.json`, 12000).catch(() => null),
+                ]);
+                if (res && res.ok) break;
+            } catch {
+                if (attempt === 1) throw new Error('Timeout tải gói giao diện gốc');
+            }
+        }
+        UI_OK = Boolean(res && res.ok && (res.headers.get('content-type') || '').includes('json'));
         if (UI_OK) layoutCache.set('UIMyHeroGift', await res.json());
+        if (bmRes && bmRes.ok && (bmRes.headers.get('content-type') || '').includes('json')) {
+            bmFonts = await bmRes.json();
+        }
     }
 } catch {
     UI_OK = false;
@@ -31,6 +60,8 @@ export function hasHvbvUi() {
 const CSS = `
 @font-face{font-family:'HVBV-UTM';src:url('${UI_BASE}fonts/fangzheng.ttf') format('truetype');font-display:block}
 @font-face{font-family:'HVBV-Cafeta';src:url('${UI_BASE}fonts/kuhei.ttf') format('truetype');font-display:block}
+@keyframes hvuPopIn{0%{opacity:0;transform:scale(.9)}70%{opacity:1;transform:scale(1.015)}100%{opacity:1;transform:scale(1)}}
+.hvu-pop-in{transform-origin:50% 50%;animation:hvuPopIn .18s ease-out both}
 .hvu-overlay{position:fixed;z-index:1320;overflow:clip;touch-action:manipulation}
 .hvu-stage{position:absolute;left:0;top:0;width:${DESIGN_W}px;height:${DESIGN_H}px;transform-origin:0 0}
 .hvu{position:absolute;box-sizing:border-box;background-repeat:no-repeat;background-size:100% 100%;font-family:'HVBV-UTM',system-ui,sans-serif;color:#fff;line-height:1.15;pointer-events:none}
@@ -38,19 +69,24 @@ const CSS = `
 .hvu-btn,.hvu-clickable{cursor:pointer;transition:transform .08s,filter .08s;pointer-events:auto}
 .hvu-btn:active,.hvu-clickable:active{filter:brightness(.88)}
 .hvu-btn.hvu-disabled{filter:grayscale(1) brightness(.85);cursor:default}
-.hvu-text{display:flex;white-space:nowrap;pointer-events:none}
+.hvu-text{display:flex;white-space:pre;pointer-events:none}
 .hvu-btn,.hvu-btn.hvu-text,.hvu-clickable,.hvu-list,.hvu-list > .hvu,.hvu-item,[data-n="Panel_touch"],.hvu input,.hvu textarea,.hvu select,.hvu button{pointer-events:auto}
-.hvu-text.hvu-wrap{white-space:normal;word-break:break-word}
+.hvu-text.hvu-wrap{white-space:pre-wrap;word-break:break-word}
+.hvu-bmfont{display:inline-flex;align-items:center;line-height:1}
+.hvu-bmg{display:inline-block;flex:0 0 auto;background-repeat:no-repeat;pointer-events:none}
+.hvu-bmg-sep{display:inline-flex;align-items:flex-end;justify-content:center;flex:0 0 auto;font-family:'HVBV-Cafeta','HVBV-UTM',sans-serif;font-weight:900;color:#ffe66d;text-shadow:-1px 0 #3a1804,1px 0 #3a1804,0 -1px #3a1804,0 1px #3a1804;pointer-events:none}
 .hvu-list{overflow-x:hidden;overflow-y:auto;scrollbar-width:none;display:flex;flex-wrap:wrap;align-content:flex-start}
+.hvu-list[style*="flex-direction: column"],.hvu-list[style*="flex-direction:column"]{flex-wrap:nowrap !important}
 .hvu-list::-webkit-scrollbar{display:none}
 .hvu-list > .hvu{position:relative !important;left:auto !important;bottom:auto !important;flex-shrink:0}
-.hvu-item{position:absolute;width:110px;height:110px}
-.hvu-item > .hvu-item-bg,.hvu-item > .hvu-item-ic{position:absolute;background-size:100% 100%}
-.hvu-item > .hvu-item-bg{inset:0}
-.hvu-item > .hvu-item-ic{left:5px;top:5px;right:5px;bottom:5px}
-.hvu-item > .hvu-item-num{position:absolute;right:6px;bottom:2px;font-family:'HVBV-UTM',sans-serif;font-size:22px;color:#fff;
+.hvu-item{position:absolute;width:110px;height:110px;box-sizing:border-box;flex-shrink:0}
+.hvu-item-inner{position:relative;width:110px;height:110px;transform-origin:0 0}
+.hvu-item-bg,.hvu-item-ic{position:absolute;background-size:100% 100%}
+.hvu-item-bg{inset:0}
+.hvu-item-ic{left:5px;top:5px;right:5px;bottom:5px}
+.hvu-item-num{position:absolute;right:6px;bottom:2px;font-family:'HVBV-UTM',sans-serif;font-size:22px;color:#fff;
   text-shadow:-2px 0 #000,2px 0 #000,0 -2px #000,0 2px #000,-1px -1px #000,1px 1px #000}
-.hvu-item > .hvu-item-lv{position:absolute;left:4px;top:2px;font-family:'HVBV-UTM',sans-serif;font-size:24px;color:#fff;
+.hvu-item-lv{position:absolute;left:4px;top:2px;font-family:'HVBV-UTM',sans-serif;font-size:24px;color:#fff;
   text-shadow:-2px 0 #000,2px 0 #000,0 -2px #000,0 2px #000}
 `;
 let cssDone = false;
@@ -78,13 +114,16 @@ export function setOriginalStars(normalEl, highEl, nowStar, center = true) {
         if (normalEl) {
             const stars = [...normalEl.children].filter(c => /^Image_star(_\d+)?$/.test(c.dataset.n || ''));
             const pw = parseFloat(normalEl.style.width) || normalEl.offsetWidth || 150;
+            const sw = parseFloat(stars[0]?.style.width) || 24;
+            const step = Math.min(pw / 5, Math.max(12, (pw - sw) / 4));
+            const totalW = sw + (k - 1) * step;
+            const startX = (pw - totalW) / 2;
             stars.forEach((el, idx) => {
                 const i = idx + 1;
                 el.style.backgroundImage = `url('${tex}')`;
                 el.classList.toggle('hvu-hide', i > k);
                 if (center && k > 0) {
-                    const index = (5 - k) / 2 + i;
-                    el.style.left = `${(index - 1) * (pw / 5)}px`;
+                    el.style.left = `${startX + (i - 1) * step}px`;
                 }
             });
             normalEl.classList.remove('hvu-hide');
@@ -148,13 +187,72 @@ export function qualityFrame(q) {
 }
 
 // ---------------------------------------------------------------- layout → DOM
+const layoutInFlight = new Map();
 export async function loadLayout(name) {
     if (layoutCache.has(name)) return layoutCache.get(name);
-    const res = await fetch(`${UI_BASE}layouts/${name}.json`, { cache: 'no-cache' });
-    if (!res.ok) throw new Error(`Thiếu bố cục ${name}`);
-    const js = await res.json();
-    layoutCache.set(name, js);
-    return js;
+    if (layoutInFlight.has(name)) return layoutInFlight.get(name);
+    const p = (async () => {
+        let lastErr = null;
+        for (let attempt = 0; attempt < 2; attempt++) {
+            try {
+                const res = await fetchWithTimeout(`${UI_BASE}layouts/${name}.json`, 12000);
+                if (!res.ok) throw new Error(`Thiếu bố cục ${name} (HTTP ${res.status})`);
+                const js = await res.json();
+                layoutCache.set(name, js);
+                return js;
+            } catch (err) {
+                lastErr = err;
+            }
+        }
+        throw lastErr || new Error(`Không tải được bố cục ${name}`);
+    })().finally(() => { layoutInFlight.delete(name); });
+    layoutInFlight.set(name, p);
+    return p;
+}
+
+/** Làm sạch chữ mẫu tiếng Trung / %s / #C(#HEX) trong node mặc định của bố cục CSB. */
+const CSB_CJK_RE = /[\u4e00-\u9fff]/;
+const CSB_COLOR_TAG_RE = /#C\((#[0-9a-fA-F]{6})\)/g;
+
+function sanitizeCsbDefaultText(raw) {
+    const s = String(raw ?? '');
+    if (!s) return '';
+    if (CSB_CJK_RE.test(s) || /^Text Label$/i.test(s.trim()) || s.includes('%s')) return '';
+    if (s.includes('#C(')) return s.replace(CSB_COLOR_TAG_RE, '').trim();
+    return s;
+}
+
+function setNodeRichText(el, rawValue) {
+    const str = String(rawValue ?? '');
+    if (str.includes('#C(')) {
+        const parts = str.split(CSB_COLOR_TAG_RE);
+        const keepChildren = [...el.children].filter(c => !c.classList.contains('hvu-rt'));
+        el.textContent = '';
+        keepChildren.forEach(c => el.appendChild(c));
+        const wrap = document.createElement('span');
+        wrap.className = 'hvu-rt';
+        wrap.style.cssText = 'display:inline;pointer-events:none';
+        let curColor = '';
+        for (let i = 0; i < parts.length; i++) {
+            if (i % 2 === 1) { curColor = parts[i]; continue; }
+            if (!parts[i]) continue;
+            if (curColor) {
+                const sp = document.createElement('span');
+                sp.style.color = curColor;
+                sp.textContent = parts[i];
+                wrap.appendChild(sp);
+            } else {
+                wrap.appendChild(document.createTextNode(parts[i]));
+            }
+        }
+        el.appendChild(wrap);
+        return;
+    }
+    el.querySelectorAll(':scope > .hvu-rt').forEach(r => r.remove());
+    const tn = [...el.childNodes].find(n => n.nodeType === 3);
+    if (tn) tn.nodeValue = str;
+    else if (el.children.length) el.insertBefore(document.createTextNode(str), el.firstChild);
+    else el.textContent = str;
 }
 
 function outlineShadow(color, size) {
@@ -166,6 +264,82 @@ function outlineShadow(color, size) {
         }
     }
     return parts.join(',');
+}
+
+/** Dựng chữ số bằng đúng sprite atlas .fnt gốc của HVBV (fightshow / fightup_1 / vipshow / wujing / hundun). */
+function renderBmFont(el, value) {
+    const str = String(value ?? '');
+    const key = el.dataset.fnt;
+    const font = key ? bmFonts[key] : null;
+    if (!font || !font.chars || !str) {
+        el.textContent = str;
+        return;
+    }
+    let hasGlyph = false;
+    let allSupported = true;
+    for (const ch of str) {
+        if (font.chars[ch]) {
+            hasGlyph = true;
+        } else if (ch === '.' || ch === ',' || ch === ' ') {
+            // Cho phép dấu phân tách hàng nghìn / khoảng trắng nhỏ giữa các chữ số
+        } else {
+            allSupported = false;
+            break;
+        }
+    }
+    if (!hasGlyph || !allSupported) {
+        // Fallback giữ đúng cỡ chữ và sắc vàng viền đậm của font bitmap gốc (vd "15,9K", "Boss 2", "—")
+        el.textContent = str;
+        const h = Math.max(20, Math.round((font.lh || 32) * 0.85));
+        el.style.fontSize = `${h}px`;
+        el.style.fontFamily = "'HVBV-Cafeta','HVBV-UTM',sans-serif";
+        el.style.fontWeight = '900';
+        el.style.color = key === 'vipshow' ? '#ffe066' : '#fff08a';
+        el.style.textShadow = outlineShadow('#3b1804', 2);
+        return;
+    }
+    const url = `${UI_BASE}fnt/${font.img}`;
+    const lh = font.lh || 32;
+    el.innerHTML = '';
+    for (const ch of str) {
+        const g = font.chars[ch];
+        if (g) {
+            const [gx, gy, gw, gh, xoff, yoff, xadv] = g;
+            const sp = document.createElement('span');
+            sp.className = 'hvu-bmg';
+            sp.style.width = `${gw}px`;
+            sp.style.height = `${gh}px`;
+            sp.style.backgroundImage = `url('${url}')`;
+            sp.style.backgroundPosition = `-${gx}px -${gy}px`;
+            if (xoff) sp.style.marginLeft = `${xoff}px`;
+            const mr = Math.max(0, xadv - gw - xoff);
+            if (mr) sp.style.marginRight = `${mr}px`;
+            if (yoff) sp.style.marginTop = `${yoff}px`;
+            el.appendChild(sp);
+        } else if (ch === ' ') {
+            const sp = document.createElement('span');
+            sp.style.cssText = `display:inline-block;width:${Math.max(6, Math.round(lh * 0.22))}px;height:1px;flex:0 0 auto`;
+            el.appendChild(sp);
+        } else {
+            const sp = document.createElement('span');
+            sp.className = 'hvu-bmg-sep';
+            const sepW = Math.max(6, Math.round(lh * 0.24));
+            sp.style.width = `${sepW}px`;
+            sp.style.height = `${Math.round(lh * 0.72)}px`;
+            sp.style.fontSize = `${Math.max(16, Math.round(lh * 0.68))}px`;
+            sp.textContent = ch;
+            el.appendChild(sp);
+        }
+    }
+}
+
+/** Bỏ qua màu nền mặc định kiểu khung giữ chỗ trong trình soạn thảo Cocos Studio (xanh dương nhạt 150,200,255 hoặc lớp trắng mờ trên Panel_root1). */
+function isCocosDebugBg(bg, nodeName) {
+    if (!bg) return true;
+    const s = String(bg).replace(/\s+/g, '').toLowerCase();
+    if (s.startsWith('rgba(150,200,255,')) return true;
+    if (nodeName === 'Panel_root1' && s.startsWith('rgba(255,255,255,')) return true;
+    return false;
 }
 
 function buildNode(n) {
@@ -190,18 +364,26 @@ function buildNode(n) {
         el.style.transform = tf.join(' ');
         el.style.transformOrigin = `${ax * 100}% ${(1 - ay) * 100}%`;
     }
+    if (n.n === 'Panel_line') el.style.overflow = 'hidden';
     if (n.v === false) el.classList.add('hvu-hide');
     if (n.a != null && n.a !== 255) el.style.opacity = String(n.a / 255);
-    if (n.bg) el.style.backgroundColor = n.bg;
+    if (n.bg && !isCocosDebugBg(n.bg, n.n)) el.style.backgroundColor = n.bg;
     if (n.img && n.c !== 'CheckBox' && n.c !== 'LoadingBar') {
         if (n.s9) {
-            // nền 9 phần đặt ở lớp riêng để viền không làm lệch toạ độ phần tử con
-            const [t, r, b, l] = n.s9;
-            const bgl = document.createElement('div');
-            bgl.className = 'hvu-s9';
-            bgl.style.cssText = `position:absolute;inset:0;box-sizing:border-box;pointer-events:none;border-style:solid;`
-                + `border-width:${t}px ${r}px ${b}px ${l}px;border-image:url('${uiTex(n.img)}') ${t} ${r} ${b} ${l} fill stretch`;
-            el.appendChild(bgl);
+            // nền 9 phần đặt ở lớp riêng để viền không làm lệch toạ độ phần tử con;
+            // nếu chiều ngang/dọc khớp nguyên kích thước ảnh gốc (≤4px), bỏ cắt trục đó để tránh vạch seam 1px do subpixel border-image
+            let [t, r, b, l] = n.s9;
+            if (n.iw && Math.abs(w - n.iw) <= 4) { l = 0; r = 0; }
+            if (n.ih && Math.abs(h - n.ih) <= 4) { t = 0; b = 0; }
+            if (t || r || b || l) {
+                const bgl = document.createElement('div');
+                bgl.className = 'hvu-s9';
+                bgl.style.cssText = `position:absolute;inset:0;box-sizing:border-box;pointer-events:none;border-style:solid;`
+                    + `border-width:${t}px ${r}px ${b}px ${l}px;border-image:url('${uiTex(n.img)}') ${t} ${r} ${b} ${l} fill stretch`;
+                el.appendChild(bgl);
+            } else {
+                el.style.backgroundImage = `url('${uiTex(n.img)}')`;
+            }
         } else {
             el.style.backgroundImage = `url('${uiTex(n.img)}')`;
         }
@@ -227,7 +409,10 @@ function buildNode(n) {
     if (n.t != null) {
         el.classList.add('hvu-text');
         if (n.wrap) el.classList.add('hvu-wrap');
-        el.textContent = n.t;
+        if (n.c === 'TextBMFont' && n.fnt) {
+            el.dataset.fnt = n.fnt;
+            el.classList.add('hvu-bmfont');
+        }
         el.style.fontSize = `${n.fs || 20}px`;
         if (n.ff === 'k') el.style.fontFamily = "'HVBV-Cafeta','HVBV-UTM',sans-serif";
         if (n.col) el.style.color = n.col;
@@ -240,6 +425,11 @@ function buildNode(n) {
         if (!n.wrap) {
             // Text tự co giãn trong Cocos: giữ điểm neo, cho chữ tràn đều ra hai phía
             el.style.overflow = 'visible';
+        }
+        if (el.dataset.fnt) renderBmFont(el, sanitizeCsbDefaultText(n.t));
+        else if (n.t !== '') {
+            const cleanDefault = sanitizeCsbDefaultText(n.t);
+            if (cleanDefault) setNodeRichText(el, cleanDefault);
         }
     }
     (n.ch || []).forEach(c => el.appendChild(buildNode(c)));
@@ -269,17 +459,17 @@ export function wrapUi(root) {
         text(name, value) {
             const e = typeof name === 'string' ? api.el(name) : name;
             if (!e) return e;
-            // Giữ phần tử con (vd icon nằm trong Text như Image_success_cost_num): chỉ thay nút chữ trực tiếp
-            const tn = [...e.childNodes].find(n => n.nodeType === 3);
-            if (tn) tn.nodeValue = value;
-            else if (e.children.length) e.insertBefore(document.createTextNode(value), e.firstChild);
-            else e.textContent = value;
+            if (e.dataset.fnt) {
+                renderBmFont(e, value);
+                return e;
+            }
+            setNodeRichText(e, value);
             return e;
         },
         show(name, on = true) { const e = typeof name === 'string' ? api.el(name) : name; if (e) e.classList.toggle('hvu-hide', !on); return e; },
         hide(name) { return api.show(name, false); },
         img(name, url) { const e = typeof name === 'string' ? api.el(name) : name; if (e) { e.style.backgroundImage = url ? `url('${url}')` : 'none'; const s9 = e.querySelector(':scope > .hvu-s9'); if (s9) s9.remove(); } return e; },
-        click(name, fn) { const e = typeof name === 'string' ? api.el(name) : name; if (e) { e.classList.add('hvu-clickable'); e.onclick = (ev) => { ev.stopPropagation(); if (!e.classList.contains('hvu-disabled')) fn(ev); }; } return e; },
+        click(name, fn) { const e = typeof name === 'string' ? api.el(name) : name; if (e) { e.classList.add('hvu-clickable'); e.onclick = (ev) => { ev.stopPropagation(); if (!e.classList.contains('hvu-disabled')) { playButtonClick(); fn(ev); } }; } return e; },
         enable(name, on = true) { const e = typeof name === 'string' ? api.el(name) : name; if (e) e.classList.toggle('hvu-disabled', !on); return e; },
         /** Nhân bản ô mẫu (thường nằm ngoài màn hình) để dùng trong ListView. */
         clone(name) { const t = api.el(name); return t ? wrapUi(clonePlain(t)) : null; },
@@ -324,12 +514,16 @@ function revealActions(root) {
  * @param {string} name  tên bố cục (vd 'UIMyHeroGift')
  * @param {{onClose?:Function, touchClose?:boolean}} opts
  */
+let nextOverlayZ = 1320;
+
 export async function openHvbvScreen(name, opts = {}) {
     ensureCss();
     const layout = await loadLayout(name);
     const ov = document.createElement('div');
     ov.className = 'hvu-overlay';
     ov.dataset.screen = name;
+    nextOverlayZ = Math.max(nextOverlayZ + 2, 1322);
+    ov.style.zIndex = String(opts.zIndex || nextOverlayZ);
     const stage = document.createElement('div');
     stage.className = 'hvu-stage';
     const root = buildNode(layout);
@@ -345,32 +539,75 @@ export async function openHvbvScreen(name, opts = {}) {
     window.addEventListener('resize', onResize);
     const ui = wrapUi(root);
     revealActions(root);
+    ui.name = name;
     ui.overlay = ov;
     ui.close = () => {
         window.removeEventListener('resize', onResize);
         ov.remove();
         const i = openScreens.indexOf(ui);
         if (i >= 0) openScreens.splice(i, 1);
+        if (openScreens.length === 0) {
+            nextOverlayZ = 1320;
+            document.dispatchEvent(new Event('classic:all-overlays-closed'));
+        }
         if (typeof opts.onClose === 'function') opts.onClose();
     };
     // Panel_touch = nền mờ của popup gốc; chạm vào để đóng ("Nhấp vào chỗ trống để đóng")
     const touch = ui.el('Panel_touch');
-    if (touch) touch.style.backgroundColor = touch.style.backgroundColor || 'rgba(0,0,0,0.7)';
+    if (touch) {
+        touch.style.backgroundColor = touch.style.backgroundColor || 'rgba(0,0,0,0.7)';
+        const act = ui.el('Panel_action') || ui.el('Panel_aciton');
+        if (act && opts.animate !== false) act.classList.add('hvu-pop-in');
+    }
+    ui.touchClose = opts.touchClose !== false;
     if (opts.touchClose !== false) {
-        // Panel_root / Panel_action phủ kín màn nằm trên Panel_touch → chạm trúng lớp phủ kín bất kỳ (≥ 700×1200) = chạm chỗ trống
+        // Panel_root / Panel_action phủ kín màn nằm trên Panel_touch → chạm trúng lớp phủ kín bất kỳ (≥ 700×1200) hoặc Panel_touch = chạm chỗ trống
         ov.addEventListener('click', (ev) => {
             const t = ev.target;
-            const full = t === ov || t === stage || (t.classList && t.classList.contains('hvu')
-                && parseFloat(t.style.width) >= 700 && parseFloat(t.style.height) >= 1200 && !t.style.backgroundImage);
+            const bgImg = t?.style?.backgroundImage || '';
+            const noBgImg = !bgImg || bgImg === 'none' || bgImg === 'initial';
+            const isTouchBackdrop = t?.dataset?.n === 'Panel_touch';
+            const full = t === ov || t === stage || isTouchBackdrop || (t.classList && t.classList.contains('hvu')
+                && parseFloat(t.style.width) >= 700 && parseFloat(t.style.height) >= 1200 && noBgImg);
             if (full) ui.close();
         });
     }
+    if (!window.__hvbvEscBound) {
+        window.__hvbvEscBound = true;
+        window.addEventListener('keydown', (ev) => {
+            if (ev.key !== 'Escape' || !openScreens.length) return;
+            const top = openScreens[openScreens.length - 1];
+            if (top && top.touchClose !== false) {
+                ev.preventDefault();
+                top.close();
+            }
+        });
+    }
     openScreens.push(ui);
+    if (REWARD_SCREENS.has(name)) playRewardSfx();
     return ui;
 }
 
 export function closeAllHvbvScreens() {
     [...openScreens].forEach(s => s.close());
+}
+
+/** Kiểm tra xem có popup CSB nào đang mở (hoặc khớp 1 trong các tên `names`) hay không. */
+export function hasOpenHvbvScreen(names = null) {
+    if (!openScreens.length) return false;
+    if (!names) return true;
+    const set = Array.isArray(names) ? new Set(names) : new Set([String(names)]);
+    return openScreens.some(s => set.has(s.name || s.overlay?.dataset?.screen));
+}
+
+export function getOpenHvbvScreenNames() {
+    return openScreens.map(s => s.name || s.overlay?.dataset?.screen).filter(Boolean);
+}
+
+/** Nạp trước JSON bố cục CSB vào bộ nhớ đệm khi trình duyệt rảnh để mở màn tức thì. */
+export function preloadHvbvLayouts(names = []) {
+    if (!UI_OK || !Array.isArray(names)) return Promise.resolve();
+    return Promise.allSettled(names.map(n => loadLayout(n)));
 }
 
 // ---------------------------------------------------------------- dựng màn bên trong một khung có sẵn
@@ -480,14 +717,21 @@ export function itemCell(o = {}) {
     const el = document.createElement('div');
     el.className = 'hvu-item';
     const size = o.size || 110;
+    let host = el;
     if (size !== 110) {
-        el.style.transform = `scale(${size / 110})`;
-        el.style.transformOrigin = '0 0';
+        // Co khung ngoài về đúng size×size để flexbox ListView không tạo khoảng trống ảo 32px
+        el.style.width = `${size}px`;
+        el.style.height = `${size}px`;
+        const inner = document.createElement('div');
+        inner.className = 'hvu-item-inner';
+        inner.style.transform = `scale(${size / 110})`;
+        el.appendChild(inner);
+        host = inner;
     }
     const bg = document.createElement('div');
     bg.className = 'hvu-item-bg';
     bg.style.backgroundImage = `url('${qualityFrame(o.quality ?? 0)}')`;
-    el.appendChild(bg);
+    host.appendChild(bg);
     const ic = document.createElement('div');
     ic.className = 'hvu-item-ic';
     if (o.icon) ic.style.backgroundImage = `url('${o.icon}')`;
@@ -495,18 +739,18 @@ export function itemCell(o = {}) {
         ic.innerHTML = o.iconHtml;
         ic.querySelectorAll('img,svg').forEach(x => { x.style.width = '100%'; x.style.height = '100%'; x.removeAttribute('width'); x.removeAttribute('height'); });
     }
-    el.appendChild(ic);
+    host.appendChild(ic);
     if (o.count != null && o.count !== '') {
         const num = document.createElement('div');
         num.className = 'hvu-item-num';
         num.textContent = String(o.count);
-        el.appendChild(num);
+        host.appendChild(num);
     }
     if (o.lv != null && o.lv !== '') {
         const lv = document.createElement('div');
         lv.className = 'hvu-item-lv';
         lv.textContent = String(o.lv);
-        el.appendChild(lv);
+        host.appendChild(lv);
     }
     return el;
 }
@@ -520,14 +764,21 @@ export function heroItemCell(layout, o = {}) {
     ensureCss();
     const el = document.createElement('div');
     el.className = 'hvu-item';
-    el.style.width = '110px';
-    el.style.height = '110px';
     const size = o.size || 110;
-    if (size !== 110) { el.style.transform = `scale(${size / 110})`; el.style.transformOrigin = '0 0'; }
+    el.style.width = `${size}px`;
+    el.style.height = `${size}px`;
+    let host = el;
+    if (size !== 110) {
+        const inner = document.createElement('div');
+        inner.className = 'hvu-item-inner';
+        inner.style.transform = `scale(${size / 110})`;
+        el.appendChild(inner);
+        host = inner;
+    }
     const rootNode = (layout?.ch || []).find(c => c.n === 'Panel_root') || layout;
     const root = buildNode(rootNode);
     root.style.left = '0px'; root.style.bottom = '0px';
-    el.appendChild(root);
+    host.appendChild(root);
     const q = (n) => root.querySelector(`[data-n="${n}"]`);
     const hide = (n, on = true) => q(n)?.classList.toggle('hvu-hide', on);
     const bg = q('Image_bg'); if (bg) bg.style.backgroundImage = `url('${qualityFrame(o.quality ?? 1)}')`;

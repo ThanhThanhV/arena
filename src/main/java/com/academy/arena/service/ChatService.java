@@ -100,6 +100,30 @@ public class ChatService {
         return buildFeed(me, ch, afterId == null ? 0L : afterId);
     }
 
+    /** Chia sẻ thẻ phát lại trận đấu ([REPLAY:<videoId>]) lên kênh Thế giới hoặc Bang hội (UIVideoShareTips.lua). */
+    @Transactional
+    public String postReplayShare(PlayerProfile me, String channel, String content) {
+        if (me == null || me.getId() == null) {
+            throw new IllegalStateException("Không tìm thấy hồ sơ người chơi.");
+        }
+        String ch = normalize(channel);
+        Long guildId = null;
+        if (GUILD.equals(ch)) {
+            Guild g = currentGuild(me);
+            if (g == null) {
+                throw new IllegalStateException("Bạn chưa vào Bang hội nào để chia sẻ kênh Bang.");
+            }
+            guildId = g.getId();
+        }
+        String trimmed = content == null ? "" : content.trim();
+        if (trimmed.length() > 240) {
+            trimmed = trimmed.substring(0, 240);
+        }
+        chatRepo.save(new ChatMessage(ch, guildId, me.getId(), me.getUsername(), me.getPlayerLevel(),
+                extras.titleNameOf(me), trimmed));
+        return ch;
+    }
+
     @Scheduled(
             fixedDelayString = "${academy.chat.cleanup-interval-ms:3600000}",
             initialDelayString = "${academy.chat.cleanup-initial-delay-ms:60000}"

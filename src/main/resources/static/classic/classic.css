@@ -11,13 +11,95 @@ html, body { margin: 0; height: 100%; background: #07080f; overflow: hidden; fon
 }
 .cl-layer { position: absolute; inset: 0; }
 /* Lớp HUD phủ kín khung: chỉ nút nhận chạm để không chặn Thành Chính bên dưới */
-.cl-hud, .cl-hud .hvu { pointer-events: none; }
-.cl-hud .hvu-btn { pointer-events: auto; }
+.cl-hud, .cl-hud .hvu-stage, .cl-hud .hvu { pointer-events: none; }
+.cl-hud .hvu-btn, .cl-hud .hvu-clickable { pointer-events: auto; }
 #clCity { z-index: 1; }
 #clCity .hvu { pointer-events: none; }
 #clCity .hvu-btn { pointer-events: auto; }
+#clCityAct { z-index: 4; }
 #inventoryModal { z-index: 5; background: rgba(0, 0, 0, .35); }
-#clHud, #clTitle { z-index: 8; }
+#clHud { z-index: 8; }
+#clTitle { z-index: 9; }
+/* Sub-menu Thành Chính (UICity.lua: Button_keep + Panel_sys_1 / ListView_sys_1) */
+#clCity [data-n="Button_keep"] { z-index: 6; }
+#clCity [data-n="Button_keep"] [data-n="Image_keep"] { transition: transform .2s ease; }
+#clCity [data-n="Panel_sys_1"] { z-index: 5; overflow: hidden !important; pointer-events: none !important; }
+#clCity [data-n="ListView_sys_1"] {
+    display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important;
+    align-items: center; gap: 6px; overflow: visible !important;
+    transition: transform .22s cubic-bezier(.22, .61, .36, 1), opacity .18s ease;
+    pointer-events: none !important;
+}
+#clCity [data-n="ListView_sys_1"].cl-sys-closed {
+    transform: translateX(-420px);
+    opacity: 0;
+}
+#clCity [data-n="ListView_sys_1"] .cl-sys-btn {
+    position: relative !important; left: auto !important; bottom: auto !important;
+    width: 80px; height: 80px; flex: 0 0 80px;
+    pointer-events: auto !important; cursor: pointer;
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .45));
+    transition: transform .12s ease, filter .12s ease;
+}
+#clCity [data-n="ListView_sys_1"].cl-sys-closed .cl-sys-btn { pointer-events: none !important; }
+#clCity [data-n="ListView_sys_1"] .cl-sys-btn:hover { transform: scale(1.06); }
+#clCity [data-n="ListView_sys_1"] .cl-sys-btn:active { transform: scale(.94); }
+/* Thanh hoạt động góc trên phải Thành Chính (UICityActivity.lua) */
+#clCityAct [data-n="ListView_activity"] {
+    display: flex !important; flex-direction: row-reverse !important; flex-wrap: nowrap !important;
+    align-items: center; gap: 10px; overflow: visible !important;
+    transition: transform .22s cubic-bezier(.22, .61, .36, 1), opacity .18s ease;
+    pointer-events: none !important;
+}
+#clCityAct [data-n="ListView_activity"].cl-act-closed {
+    transform: translateX(340px);
+    opacity: 0;
+}
+#clCityAct [data-n="ListView_recharge"] {
+    display: flex !important; flex-direction: column !important; align-items: center; gap: 8px;
+    overflow: visible !important; pointer-events: none !important;
+}
+#clCityAct .cl-act-item {
+    position: relative !important; left: auto !important; bottom: auto !important;
+    width: 90px; height: 90px; flex: 0 0 90px;
+    pointer-events: auto !important; cursor: pointer;
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .42));
+    transition: transform .12s ease;
+}
+#clCityAct [data-n="ListView_activity"].cl-act-closed .cl-act-item { pointer-events: none !important; }
+#clCityAct .cl-act-item:hover { transform: scale(1.06); }
+#clCityAct .cl-act-item:active { transform: scale(.94); }
+/* Biểu tượng song kiếm gốc (uieffect_95.png) trên nút Ra Trận */
+@keyframes clSwordGlow {
+    0%, 100% { transform: scale(.96); opacity: .82; }
+    50% { transform: scale(1.08); opacity: 1; }
+}
+.cl-fight-emblem {
+    position: absolute; left: -13px; bottom: -44px; width: 132px; height: 132px;
+    pointer-events: none; overflow: visible;
+}
+.cl-fight-glow {
+    position: absolute; left: 4px; top: 4px; width: 125px; height: 123px;
+    background: url('/classic-game/res/uieffect/uieffect_95.png') -265px -127px no-repeat;
+    animation: clSwordGlow 2s ease-in-out infinite;
+    pointer-events: none;
+}
+.cl-fight-sword-1 {
+    position: absolute; left: -12px; top: 29px; width: 157px; height: 74px;
+    background: url('/classic-game/res/uieffect/uieffect_95.png') -392px -176px no-repeat;
+    transform-origin: 50% 50%;
+    transform: scale(.58) rotate(42deg);
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .6));
+    pointer-events: none;
+}
+.cl-fight-sword-2 {
+    position: absolute; left: -12px; top: 40px; width: 157px; height: 52px;
+    background: url('/classic-game/res/uieffect/uieffect_95.png') -551px -198px no-repeat;
+    transform-origin: 50% 50%;
+    transform: scale(.58) scaleX(-1) rotate(42deg);
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .6));
+    pointer-events: none;
+}
 .cl-msg {
     position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; text-align: center;
     padding: 24px; color: #cfd3ef; background: rgba(7, 8, 15, .82); font-size: 15px; line-height: 1.5;

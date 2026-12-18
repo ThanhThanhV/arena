@@ -9,8 +9,10 @@ import com.academy.arena.dto.HeroStatsDto;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public class CombatUnit {
 
@@ -19,16 +21,22 @@ public class CombatUnit {
         private double value;
         private int stacks = 1;
         private boolean skipNextTick = false;
+        private CombatUnit sourceUnit;
 
         public ActiveStatus(int remainingTurns, double value) {
-            this(remainingTurns, value, false);
+            this(remainingTurns, value, false, null);
         }
 
         public ActiveStatus(int remainingTurns, double value, boolean skipNextTick) {
+            this(remainingTurns, value, skipNextTick, null);
+        }
+
+        public ActiveStatus(int remainingTurns, double value, boolean skipNextTick, CombatUnit sourceUnit) {
             this.remainingTurns = remainingTurns;
             this.value = value;
             this.stacks = 1;
             this.skipNextTick = skipNextTick;
+            this.sourceUnit = sourceUnit;
         }
 
         public boolean consumeSkipNextTick() {
@@ -37,6 +45,20 @@ public class CombatUnit {
                 return true;
             }
             return false;
+        }
+
+        public void markSkipNextTick() {
+            this.skipNextTick = true;
+        }
+
+        public CombatUnit getSourceUnit() {
+            return sourceUnit;
+        }
+
+        public void setSourceUnit(CombatUnit sourceUnit) {
+            if (sourceUnit != null) {
+                this.sourceUnit = sourceUnit;
+            }
         }
 
         public int getRemainingTurns() {
@@ -116,6 +138,8 @@ public class CombatUnit {
     private final boolean magicDamage;
     /** Hiệu ứng thiên phú có thời hạn, không thể thanh tẩy / xóa (Miễn S.Thương, Anh Dũng, Chuyên Chú, Hồi Âm, Giáng Lâm). */
     private final Map<TalentCode, Integer> talentAuras = new EnumMap<>(TalentCode.class);
+    private final Set<TalentCode> talentAurasSkipNextTick = EnumSet.noneOf(TalentCode.class);
+    private double passiveCounterChance = 0.50;
     private boolean guardianLifeUsed = false;
     private boolean holySpiritUsed = false;
     private boolean soulPending = false;
@@ -230,8 +254,14 @@ public class CombatUnit {
         double upMult = atkUp != null ? (1.0 + atkUp.getValue()) : 1.0;
         double downMult = atkDown != null ? Math.max(0.3, 1.0 - atkDown.getValue()) : 1.0;
         double auraMult = 1.0 + talentAuraValue(TalentCode.DESCEND);
+        double base = baseAtk;
+        if (!talentsAppliedToStats) {
+            double pctTalent = talentPrimary(TalentCode.DIVINE_PARDON) + talentSecondary(TalentCode.SOUL_BANISH);
+            long flatTalent = Math.round(talentSecondary(TalentCode.DAMAGE_AMP) + talentSecondary(TalentCode.ARCANE_POWER));
+            base = base * (1.0 + pctTalent) + flatTalent;
+        }
         double mult = upMult * downMult * (1.0 + permanentAtkBonusPct + sixEyesAtkBonusTotal) * auraMult;
-        return Math.round(baseAtk * mult);
+        return Math.round(base * mult);
     }
 
     public long getEffectiveDef() {
@@ -404,9 +434,24 @@ public class CombatUnit {
 
     // ---- Hiệu ứng thiên phú có thời hạn (không thể thanh tẩy) ----
     public void startTalentAura(TalentCode code, int turns) {
+        startTalentAura(code, turns, false);
+    }
+
+    public void startTalentAura(TalentCode code, int turns, boolean skipNextTick) {
         if (getTalentGrade(code) > 0 && turns > 0) {
             talentAuras.put(code, turns);
+            if (skipNextTick) {
+                talentAurasSkipNextTick.add(code);
+            }
         }
+    }
+
+    public double getPassiveCounterChance() {
+        return passiveCounterChance;
+    }
+
+    public void setPassiveCounterChance(double passiveCounterChance) {
+        this.passiveCounterChance = Math.max(0.05, Math.min(1.0, passiveCounterChance));
     }
 
     public boolean hasTalentAura(TalentCode code) {
@@ -595,6 +640,12 @@ public class CombatUnit {
         return statuses.keySet().stream().anyMatch(t -> !t.isBuff());
     }
 
+    private long lastHpDamageDealt = 0L;
+
+    public long getLastHpDamageDealt() {
+        return lastHpDamageDealt;
+    }
+
     public long applyDamage(long rawDamage) {
         long remaining = Math.max(1L, rawDamage);
         if (shield > 0L) {
@@ -607,6 +658,7 @@ public class CombatUnit {
         }
         long hpLoss = Math.min(currentHp, remaining);
         currentHp -= hpLoss;
+        this.lastHpDamageDealt = hpLoss;
         return Math.max(1L, rawDamage);
     }
 
@@ -629,15 +681,36 @@ public class CombatUnit {
     }
 
     public void applyShield(long amount, int duration, boolean skipNextTick) {
+        if (amount <= 0L) {
+            return;
+        }
         this.shield = Math.max(this.shield, amount);
-        statuses.put(StatusEffectType.SHIELD, new ActiveStatus(duration, amount, skipNextTick));
+        ActiveStatus existing = statuses.get(StatusEffectType.SHIELD);
+        if (existing != null) {
+            existing.setRemainingTurns(Math.max(existing.getRemainingTurns(), duration));
+            existing.setValue(this.shield);
+            if (skipNextTick) {
+                existing.markSkipNextTick();
+            }
+        } else {
+            statuses.put(StatusEffectType.SHIELD, new ActiveStatus(duration, this.shield, skipNextTick));
+        }
     }
 
     public boolean applyStatus(StatusEffectType type, int duration, double value) {
-        return applyStatus(type, duration, value, false);
+        return applyStatus(type, duration, value, false, null);
+    }
+
+    /** Áp dụng buff nhưng không ghi đè giá trị yếu hơn lên buff cùng loại đang tồn tại (VD: Vinh Quang). */
+    public boolean applyStatusKeepStronger(StatusEffectType type, int duration, double value) {
+        return applyStatus(type, duration, value, false, null);
     }
 
     public boolean applyStatus(StatusEffectType type, int duration, double value, boolean skipNextTick) {
+        return applyStatus(type, duration, value, skipNextTick, null);
+    }
+
+    public boolean applyStatus(StatusEffectType type, int duration, double value, boolean skipNextTick, CombatUnit sourceUnit) {
         if (type == null) {
             return false;
         }
@@ -648,16 +721,32 @@ public class CombatUnit {
             applyShield(Math.round(value), duration, skipNextTick);
             return true;
         }
+        ActiveStatus cur = statuses.get(type);
         if (type.isDamageOverTime()) {
-            ActiveStatus cur = statuses.get(type);
             if (cur != null) {
                 cur.setStacks(cur.getStacks() + 1);
                 cur.setRemainingTurns(Math.max(cur.getRemainingTurns(), duration));
-                cur.setValue(Math.max(cur.getValue(), value));
+                if (value >= cur.getValue()) {
+                    cur.setValue(value);
+                    cur.setSourceUnit(sourceUnit);
+                } else if (cur.getSourceUnit() == null) {
+                    cur.setSourceUnit(sourceUnit);
+                }
                 return true;
             }
+            statuses.put(type, new ActiveStatus(duration, value, skipNextTick, sourceUnit));
+            return true;
         }
-        statuses.put(type, new ActiveStatus(duration, value, skipNextTick));
+        if (cur != null) {
+            // Không hạ cấp giá trị mạnh hơn hoặc rút ngắn thời gian của buff/debuff đang tồn tại
+            cur.setRemainingTurns(Math.max(cur.getRemainingTurns(), duration));
+            cur.setValue(Math.max(cur.getValue(), value));
+            if (skipNextTick) {
+                cur.markSkipNextTick();
+            }
+            return true;
+        }
+        statuses.put(type, new ActiveStatus(duration, value, skipNextTick, sourceUnit));
         return true;
     }
 
@@ -705,6 +794,19 @@ public class CombatUnit {
         return statuses.containsKey(type);
     }
 
+    public boolean removeStatus(StatusEffectType type) {
+        if (type == null) return false;
+        ActiveStatus removed = statuses.remove(type);
+        if (removed != null && type == StatusEffectType.SHIELD) {
+            this.shield = 0L;
+        }
+        return removed != null;
+    }
+
+    public int countDebuffs() {
+        return (int) statuses.keySet().stream().filter(t -> !t.isBuff()).count();
+    }
+
     public ActiveStatus getStatus(StatusEffectType type) {
         return statuses.get(type);
     }
@@ -728,7 +830,7 @@ public class CombatUnit {
                 shield = 0;
             }
         }
-        talentAuras.replaceAll((k, v) -> v - 1);
+        talentAuras.replaceAll((k, v) -> talentAurasSkipNextTick.remove(k) ? v : (v - 1));
         talentAuras.values().removeIf(v -> v <= 0);
     }
 
@@ -844,6 +946,10 @@ public class CombatUnit {
         return shield;
     }
 
+    public long getCombatPower() {
+        return combatPower;
+    }
+
     /** Tạo bản sao đơn vị đứng phía địch (id {@code E_<slot>}, giữ nguyên toàn bộ chỉ số & kỹ năng). */
     public CombatUnit asEnemyCopy() {
         HeroStatsDto stats = new HeroStatsDto(
@@ -858,6 +964,7 @@ public class CombatUnit {
                 stats, talents, talentsAppliedToStats, magicDamage
         );
         copy.setGojoKit(gojoKit);
+        copy.setPassiveCounterChance(passiveCounterChance);
         return copy;
     }
 }

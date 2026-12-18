@@ -81,6 +81,12 @@ public class OriginalPveService {
     private final OriginalMonsterBattleService battles;
     private final ObjectMapper mapper;
     private OriginalMissionService missionService;
+    private OriginalVideoService videoService;
+
+    @Autowired(required = false)
+    public void setVideoService(OriginalVideoService videoService) {
+        this.videoService = videoService;
+    }
     private OriginalVipService vipService;
 
     @Autowired(required = false)
@@ -238,6 +244,9 @@ public class OriginalPveService {
             }
         }
         stateRepo.save(st);
+        if (videoService != null) {
+            videoService.recordBattle(p, "TOWER", "Tháp Vô Tận • " + t.name(), t.name(), sim);
+        }
         return new BattleResultDto(sim, sim.victory(), award, st.getTowerFloor());
     }
 

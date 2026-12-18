@@ -1,83 +1,86 @@
-# AGENTS.md — Học Viện Chiến Đấu (Academy Arena)
+# AGENTS.md — Học Viện Chiến Đấu (Academy Arena — `v2-classic`)
 
-> Hướng dẫn chung cho mọi AI agent (Claude, Gemini, ...) làm việc trên repo này. `CLAUDE.md` và `GEMINI.md` trỏ về file này.
+> Hướng dẫn chung cho mọi AI agent (Claude, Gemini, ChatGPT, ...) làm việc trên repo này. `CLAUDE.md` và `GEMINI.md` trỏ về file này.
 
-Web game đấu tướng theo lượt + treo máy AFK, màn hình dọc. Giao diện và comment viết bằng **tiếng Việt**; hãy trả lời và viết text UI bằng tiếng Việt.
+Web game đấu tướng theo lượt + treo máy AFK màn hình dọc, tái hiện trung thực bản gốc **Học Viện Bá Vương (HVBV)** từ APK đã giải nén (`C:\Users\ADMIN\Downloads\game\assets`). Giao diện, tài liệu và câu trả lời đều bằng **tiếng Việt** (xưng "bạn").
 
-## Stack & cách chạy
-- Java 21, Spring Boot 3.4 (Web, Thymeleaf, Data JPA, Security), MySQL 8.4; frontend là JS thuần (ES modules) + HTML5 Canvas, **không có bước build/bundler**.
-- Chạy local: `.\run-local.ps1` (Windows; tự tìm JDK 21 tại `C:\Users\ADMIN\.jdks\ms-21.0.11` và Maven bundled của IntelliJ). DB đọc từ `DB_USERNAME` / `DB_PASSWORD`. Mở http://localhost:8080.
-- Test: `mvn test` (dùng H2 in-memory qua `src/test/resources/application.properties`, không cần MySQL). CI: `.github/workflows/ci.yml` chạy `mvn -B test`.
-- `spring.jpa.hibernate.ddl-auto=update` → **không đổi tên/xóa cột hoặc bảng** khi chưa có kế hoạch migrate dữ liệu người chơi.
-- `academy.starter.test-mode` mặc định là `false` (kinh tế cân bằng) trong `application.properties`; bật khi test local bằng biến môi trường `ACADEMY_STARTER_TEST_MODE=true` (trong `src/test/resources/application.properties` đã bật sẵn `true` cho bộ test).
+---
 
-## Backend — `src/main/java/com/academy/arena/`
-| Thư mục | Nội dung |
+## 1. Stack, môi trường & lệnh chạy
+- **Backend:** Java 21 (`C:\Users\ADMIN\.jdks\ms-21.0.11`), Spring Boot 3.4 (Web, Thymeleaf, Data JPA, Security), MySQL 8.4 khi chạy local / H2 in-memory khi chạy test.
+- **Frontend:** JS thuần (ES modules, **không có bước build/bundler**) nằm tại `src/main/resources/static/classic/`.
+- **Chạy local (Windows PowerShell 5.1):**
+  - `.\run-local.ps1` hoặc `mvn -B spring-boot:run "-Dspring-boot.run.arguments=--server.port=8080"`.
+  - Mở `http://localhost:8080/`.
+- **Chạy test:** `mvn -B test` (dùng H2 qua `src/test/resources/application.properties`, không cần MySQL). CI: `.github/workflows/ci.yml`.
+- **Kiểm tra cú pháp JS:** `node --input-type=module --check < file.js` (bắt buộc chế độ module).
+- **Database:** `spring.jpa.hibernate.ddl-auto=update` → **tuyệt đối không xóa hoặc đổi tên cột/bảng** khi chưa có migration. Khi mở rộng, chỉ thêm bảng hoặc cột nullable mới.
+- **Nhánh làm việc:** `v2-classic` (không chạm `master`).
+
+---
+
+## 2. Nguồn tham chiếu APK gốc & công cụ xuất dữ liệu
+- **APK giải nén (chỉ đọc, KHÔNG commit):** `C:\Users\ADMIN\Downloads\game\assets` (và bản sao nội bộ trong repo đã bị đánh dấu không commit).
+  - Client Lua: `src/app/<module>/UI*.lua` và cache dùng chung `src/app/cache/*.lua` (`LocalData.lua`, `HeroCache.lua`, `ItemCache.lua`).
+  - Bảng dữ liệu: `src/data/TAB_*.lua` (tên cột nằm ở dòng `TAB_X[-1]`).
+  - Giao thức gốc: `src/app/.../*_pb.lua` (tên REQ/ACK).
+- **Xuất bố cục CSB gốc → JSON + texture:**
+  - `uv run --with pillow art-src\tools\csb_export.py C:\Users\ADMIN\Downloads\game\assets src\main\resources\static\assets\hvbv-pack <TenMan>.csb`
+  - Đầu ra JSON tại `src/main/resources/static/assets/hvbv-pack/ui/layouts/<TenMan>.json`.
+- **Xuất bảng `TAB_*` → JSON:**
+  - Các script Python trong `art-src/tools/hvbv_*_export.py` / `hvbv_original_tables.py` đọc `TAB_*.lua` và xuất vào `src/main/resources/static/classic/data/original-*.json`, nạp ở BE qua các bean `Original*Catalog`.
+- **Không commit tài sản bản quyền APK** (`static/assets/hvbv-pack/**`, `static/classic-game/**`, `src/main/java/com/academy/arena/game/**`).
+
+---
+
+## 3. Quy tắc nghiệp vụ cốt lõi (Phần 0)
+1. **Logic & số liệu lấy 100% từ bảng gốc `TAB_*` + client Lua.**
+   - Mọi phần server gốc không nằm trong APK (chu kỳ, tỉ lệ bù offline, quy đổi nạp tiền sang Kim Cương…) phải ghi rõ thành mục **`QUY ƯỚC Qxx`** trong `docs/BE_ORIGINAL_AUDIT.md`.
+   - VIP mặc định = `0` cho mọi người chơi.
+2. **Trao & tiêu hao vật phẩm chuẩn `TAB_Item.id` qua `OriginalRewardService`:**
+   - Map sang cột `PlayerProfile`: `8001` Vàng (`gold`), `8002` Kim Cương (`gems`), `8005` EXP tướng (`heroExp`), `8006` Điểm Triệu Hồi (`summonPoints`), `1001` Đá Tiến Bậc (`breakthroughStones`), `1002`/`1003` Vé Triệu Hồi, `8004` EXP nhân vật (`TAB_RoleExp`), `8028` Mảnh Ấn Ký (đồng bộ 2 chiều `sigilShards` ↔ `original_item_stacks`).
+   - Thẻ tướng (`5001`) → `OriginalHeroInstance`; Trang bị (`4001..4004`) → `OriginalEquipmentInstance`; Ấn Ký (`7001`) → `SigilInstance`; Chip Thiên Phú (`9001`) → `TalentItemInstance`; Bảo Khí (`10001`) → `RelicInstance`; còn lại → `original_item_stacks`.
+3. **100% giao diện dùng bố cục CSB gốc:** `openHvbvScreen('UIxxx')` / `mountHvbvScreen(...)` trong `static/classic/engine/csb-ui.js`. Không để sót chữ Hán (`[\u4e00-\u9fff]`) hay thẻ màu thô `#C(`.
+4. **Hệ tướng canonical 100%:** Tân thủ & `/api/state` không dùng 19 tướng prototype; Classic FE không còn `core/hero-map.js` hay gọi `/api/heroes/**`.
+
+---
+
+## 4. Kiến trúc Backend (`src/main/java/com/academy/arena/`)
+| Gói | Nội dung chính |
 |---|---|
-| `controller/` | REST API. `GameApiController` (`/api/...`: state, AFK, tướng, thiên phú, ấn, bảo khí, duel disk, trang bị, thần khí, đội hình, gacha, chiến dịch, codex); `PveApiController` (`/api/pve`), `ArenaApiController` (`/api/arena`), `GuildApiController`, `InventoryApiController`, `ShopApiController`, `QuestApiController`, `WelfareApiController`, `AuthApiController`; `ApiExceptionHandler` chuẩn hóa lỗi |
-| `service/` | Logic game. Lớn nhất: `CombatEngineService` (mô phỏng trận phía server, trả về report cho canvas phát lại), `CombatUnit`, `StatCalculatorService` (tính chỉ số/lực chiến), `HeroService`, `CombatTeamBuilderService`, `PveModeService`, `ArenaService`, `GuildService`, `PlayerBootstrapService` (tạo tài khoản tân thủ) |
-| `domain/catalog/` | Dữ liệu tĩnh: `GameCatalog` (17 tướng, 15 ải, thần khí), `HeroTemplate`, `SkillDefinition`, `StageDefinition` |
-| `domain/entity/`, `repository/` | JPA entity + repository (player_profiles, hero_instances, formation_slots, ...) |
-| `domain/enums/` | Hệ (`Faction`), vai trò, độ hiếm, hiệu ứng trạng thái, loại vật phẩm, ... |
-| `dto/` | Request/response record |
-| `security/` | Spring Security + session, guest cleanup |
+| `config/` | `ClassicClientConfig` (ánh xạ `/classic/v*/**` → `classpath:/static/classic/**` để cache-bust đồng bộ toàn bộ ES modules; map `/classic-game/**` → thư mục APK cục bộ) |
+| `controller/` | REST API gốc (`/api/original/**`, `/api/original-heroes/**`, `/api/original-hero-progression/**`) cho Chiến dịch, Tháp, Tháp Hệ, Phó Bản Ngày, Cung Hades, Đấu Trường, Phái Cử, Tầm Bảo, Thần Khí, Bang Hội, Hoạt Động/Thợ Săn/Chiến Lệnh, Thánh Đường, Duel Disk, Tiếp Ứng, Nhiệm Vụ, Túi Đồ, Cửa Hàng, Thư, Giải Phóng 13–23★, Phụ Linh/Đúc Hồn, C10 Loadout; cùng `/api/state`, `/api/auth`, `/api/chat`, `/api/friends`, `/api/rank`, `/api/guild`, `/api/guide` |
+| `domain/catalog/` | Các `Original*Catalog` nạp dữ liệu JSON xuất từ APK (`OriginalHeroCatalog`, `OriginalHeroSourceCatalog`, `OriginalHeroProgressionCatalog`, `OriginalItemCatalog`, `OriginalEquipmentCatalog`, `OriginalC10Catalog`, `OriginalCampaignCatalog`, `OriginalPveCatalog`, `OriginalArenaCatalog`, `OriginalGuildCatalog`, `OriginalActivityCatalog`, `OriginalHallowsCatalog`, `OriginalDuelDiskCatalog`, `OriginalSupportCatalog`, ...) |
+| `service/` | `CombatEngineService`, `CombatTeamBuilderService`, `OriginalHeroStatCalculatorService`, `OriginalHeroInstanceProgressionService`, `OriginalHeroAwakeningService`, `OriginalHeroLiberationService`, `OriginalHeroLoadoutService`, `OriginalRewardService`, `OriginalDropService`, và các `Original*Service` tương ứng từng hệ thống |
+| `domain/entity/`, `repository/` | JPA entities & Spring Data repositories |
+| `security/` | Spring Security session + CSRF + `GuestCleanupService` |
 
-Test trong `src/test/java/com/academy/arena/` (CombatEngine, API tích hợp theo Epic 7/8/9, Awakening, Talent, edge cases). Khi sửa logic chiến đấu/kinh tế, thêm hoặc cập nhật test tương ứng.
+---
 
-## Frontend — `src/main/resources/`
-- `templates/index.html`: toàn bộ markup (một trang). Nạp CSS theo thứ tự và `js/app.js` (module).
-- **Cache-busting:** tham số `?v=hvbvNNN` trên các `<link>/<script>` trong `index.html` và trên import `../api.js?v=...`, `../battle-canvas.js?v=...`, ... Khi đổi một file có `?v=`, tăng số version ở **mọi** chỗ import file đó (cùng một chuỗi URL — nếu hai nơi import cùng file với `?v=` khác nhau, trình duyệt sẽ nạp hai bản module riêng biệt). Các file trong `js/app/` và `js/battle/` import nhau không có `?v=`; dev server đặt `no-cache` nên luôn được kiểm tra lại.
+## 5. Kiến trúc Frontend Classic (`src/main/resources/`)
+- **`templates/index.html`:** Nạp Spine WebGL runtime (`spine-webgl-3.5.51.js`) và entry module `<script type="module" src="/classic/v<N>/main.js"></script>`.
+  - **Cache-busting:** tăng số `v<N>` trong `templates/index.html` (ví dụ `v71` → `v72`) — `ClassicClientConfig` tự định tuyến mọi import tương đối trong `/classic/v<N>/**` giúp bust cache toàn bộ 52 ES modules cùng lúc mà không cần gắn `?v=` lẻ tẻ.
+- **`static/classic/core/`:**
+  - `api.js` (toàn bộ client REST + CSRF + dedup cache), `state.js` (trạng thái toàn cục, `refreshState`, `showToast`, `withActionLock`, `fmtCompact`), `confirm.js`, `guide.js`.
+- **`static/classic/engine/`:**
+  - `csb-ui.js` (trình dựng bố cục CSB gốc `openHvbvScreen`, `mountHvbvScreen`, `itemCell`, `setOriginalStars`, `uiTex`), `spine-stage.js` (WebGL Spine 3.5 stage), `audio.js` (WebAudio BGM/SFX/Voice), `icon-pack.js`, `icons.js`.
+- **`static/classic/screens/`:** 40 màn hình chuyên biệt (`heroes.js`, `original-hero-tabs.js`, `original-hero-popups.js`, `liberation-next.js`, `equip-soul.js`, `bag.js`, `battle.js`, `hook.js`, `line.js`, `tower.js`, `race-tower.js`, `purgatory.js`, `adventure.js`, `arena.js`, `guild.js`, `guild-original.js`, `activity.js`, `hallows.js`, `dueldisk.js`, `support.js`, `magic.js`, `treasure.js`, `risks.js`, `summon.js`, `faction-summon.js`, `research.js`, `resonance.js`, `hero-upload.js`, `forge.js`, `sigil.js`, `talent.js`, `friends.js`, `chat.js`, `rank.js`, `account.js`, `map.js`, `itemtips.js`, `stage-clear-box.js`, `original-codex-skin.js`, `misc.js`).
+- **`static/classic/data/`:** Các file `original-*.json` xuất từ bảng `TAB_*` của APK.
 
-### `static/js/app.js` + `static/js/app/*.js` (UI game)
-`app.js` là entry: `bindEvents()` (mọi event listener) và `boot()`. Các module khác:
-| File | Nội dung |
-|---|---|
-| `app/core.js` | `state` toàn cục, `assetLoader`, format số, `escapeHtml`, `showToast`, `withActionLock`, `refreshState` |
-| `app/shell.js` | `renderAll`, `switchTab`, badge thông báo, header, Sảnh chính, AFK tick |
-| `app/heroes.js` | Danh sách tướng, Đồ giám, Thần Khí |
-| `app/hero-skills.js` | Sao/lửa bậc, thuật ngữ hiệu ứng, popup chi tiết kỹ năng |
-| `app/hero-modal.js` | Modal chi tiết tướng & codex, canvas xem trước (`heroPreviewRenderer`) |
-| `app/duel-disk.js` | Duel Disk |
-| `app/formation.js` | `runAction`, màn Đội hình |
-| `app/awaken-lab.js`, `app/awaken-modals.js` | Phòng Thức Tỉnh và các modal tiêu hao / xác nhận comic |
-| `app/battle.js` | Gacha, chọn ải, HUD trận, `launchArenaReport` (`battleRenderer`), kết thúc trận |
-| `app/pve.js` | Tháp, Tháp Hệ, Phó bản, Săn Boss |
-| `app/pickers.js` | Popup chọn rương/tướng/set đỏ, tiện ích thiên phú |
-| `app/upgrade-modals.js` | Thiên phú, nâng cấp trang bị/thần khí, ghép nhanh |
-| `app/inventory.js`, `app/relics.js`, `app/bag-shop.js` | Túi đồ (trang bị, thiên phú, ấn), Bảo Khí, modal Túi đồ tổng & Cửa hàng |
-| `app/social.js`, `app/account.js` | PvP & Bang Hội; Nhiệm vụ, Phúc lợi/VIP/Giftcode, Tài khoản |
+---
 
-Quy tắc module: mỗi file `export { ... }` ở cuối các tên mà file khác dùng. Biến `let` chỉ được gán lại trong chính module khai báo nó (import là read-only) — cần thì thêm hàm setter hoặc đưa vào `state`. Không import ngược `app.js` từ `app/*`.
+## 6. Kiểm thử & nghiệm thu bắt buộc
+1. **Backend:** `mvn -B test` — phải đạt **0 Failures, 0 Errors** (gồm cả `FullGameE2ERegressionTest` hồi quy toàn luồng trên H2).
+2. **Frontend tĩnh:** `node --input-type=module --check < file.js` cho mọi file JS sửa; đảm bảo `target/classes` đồng bộ khi test live.
+3. **Trình duyệt live (`http://localhost:8080/`):**
+   - `0` lỗi Console / Page error, `0` HTTP `>= 400`, `0` ảnh vỡ (`naturalWidth === 0`), `0` chữ Hán (`[\u4e00-\u9fff]`), `0` thẻ `#C(`.
+   - Chụp và xem trực tiếp ảnh màn hình mọi màn/popup vừa sửa để kiểm tra chồng chữ/cắt biên trước khi báo xong.
 
-### Canvas trận đấu
-- `js/battle-canvas.js`: class `BattleCanvasRenderer` (constructor, camera, vòng lặp, `playReport`, `playHeroPreview`, `skipToEnd`). Cuối file gắn method từ các mixin vào prototype.
-- `js/battle/shared.js` (hằng số, profile hoạt ảnh, easing), `timeline.js` (`_update`, batch, đánh thường, nội tại), `ultimate.js` (`_scheduleUltimateBatch`: dàn cảnh tuyệt kỹ từng tướng — một method rất dài), `special-batches.js` (thần khí, duel disk, spawn VFX), `render-world.js` (vẽ nền/VFX/banner), `render-units.js` (vẽ tướng, thanh máu).
-- Method mới cho renderer: thêm vào mixin phù hợp (không cần đăng ký thêm). Mixin không được import `battle-canvas.js`.
-- Khác: `idle-animator.js`, `gilgamesh-live.js`, `tohka-live.js` (idle live2D), `item-icons.js` (icon SVG), `asset-loader.js`, `api.js` (gọi REST, CSRF cookie).
+---
 
-### CSS — `static/css/game-0N-*.css`
-Tách theo nhóm màn hình, **thứ tự nạp trong `index.html` là thứ tự cascade** (file sau ghi đè file trước). Style mới cho một màn hình nên đặt cuối file của màn hình đó; override toàn cục để ở `game-08-*`.
-
-### Ảnh
-Khóa ảnh trong `static/assets/assets-manifest.json`; thả file vào `assets/heroes|backgrounds|sprites|vfx|avatars/`. Thiếu ảnh thì canvas tự vẽ fallback.
-
-## Quy ước làm việc
-- Sau mỗi tính năng: cập nhật `BACKLOG.md` (đánh `[x]`, tiến độ, ngày cập nhật).
-- Thêm một tướng mới thường chạm: `GameCatalog` (+ skill), `assets-manifest.json` + ảnh, VFX/tuyệt kỹ trong `js/battle/ultimate.js`, `HERO_ANIM_PROFILES` trong `js/battle/shared.js`.
-- Khi tìm code UI: `grep -rn "tenHam" src/main/resources/static/js` thay vì đọc cả file.
-- Kiểm tra trước khi báo xong: `mvn test`; với UI, mở http://localhost:8080 và xem console không có lỗi.
-- Thay đổi frontend nên kiểm tra cả việc tách module: file nào bị import thì phải `export` tên đó.
-
-## Làm việc nhiều agent (Claude + Gemini + người)
-Repo này được nhiều AI agent cùng sửa. Không có kênh chat giữa các agent — **repo là kênh giao tiếp**:
-
-1. **Bắt đầu phiên:** đọc file này, 3–5 mục cuối của `docs/AI_WORKLOG.md`, rồi chạy `git status` và `git log --oneline -10` để thấy agent trước đã đổi gì và còn gì chưa commit.
-2. **Thay đổi chưa commit của người khác:** không ghi đè, không revert, không format lại. Nếu cần sửa cùng file, đọc bản hiện tại ngay trước khi sửa và chỉ sửa đúng đoạn cần.
-3. **Đang làm gì:** ghi một dòng `🚧 Đang làm` trong `docs/AI_WORKLOG.md` (agent, việc, file sẽ chạm) trước khi bắt đầu việc lớn; xóa/đổi thành mục hoàn thành khi xong.
-4. **Kết thúc phiên:** thêm một mục vào `docs/AI_WORKLOG.md` (mới nhất ở trên): đã làm gì, file chạm, kiểm tra gì (test/UI), việc dang dở & lưu ý cho agent sau. Cập nhật `BACKLOG.md` / `bugs.md` nếu liên quan.
-5. **Commit:** commit nhỏ, theo từng việc, message có tiền tố agent: `[claude] ...`, `[gemini] ...`. Chỉ commit khi người dùng đồng ý. Không commit file người khác đang sửa dở.
-6. **Hướng dẫn chung:** mọi quy ước dự án viết vào **file này (`AGENTS.md`)**. `CLAUDE.md` và `GEMINI.md` chỉ trỏ về đây — đừng thêm nội dung riêng vào hai file đó.
-7. **Xuống dòng:** `.gitattributes` chuẩn hóa LF trong repo; đừng đổi CRLF/LF hàng loạt (tạo diff rác che mất thay đổi thật).
-
-## Sản xuất hoạt ảnh nhân vật
-Theo `docs/animation/ANIMATION_PROTOCOL.md`: Claude = Animation Director/QC (spec, prompt, chấm ảnh), Gemini = Sprite Artist (sinh ảnh theo prompt đã duyệt, báo cáo kèm giới hạn/sai lệch), người dùng = duyệt 5 cổng. Ràng buộc kỹ thuật, thư mục `art-src/animation/<key>/` và danh sách TBD: `docs/animation/STEP0_PRODUCTION_SETUP.md`. Không đổi thiết kế nhân vật; không đưa ảnh chưa duyệt vào `static/assets/`.
+## 7. Phối hợp nhiều AI agent (Claude + Gemini + ChatGPT + người)
+1. **Đầu phiên:** đọc `AGENTS.md`, `git status`, `git log --oneline -10` và phần cuối `docs/AI_WORKLOG.md`.
+2. **Không ghi đè công việc song song:** không chạy `git add -A`, `git checkout`, `git reset`, `git stash`. Luôn đọc `templates/index.html` và cuối `core/api.js` ngay trước khi sửa.
+3. **Không tắt IntelliJ (`idea64.exe`):** khi cần restart cổng 8080, chỉ dừng đúng tiến trình `java.exe` chạy `AcademyArenaApplication`.
+4. **Cập nhật tài liệu:** sau mỗi hạng mục xong, cập nhật `docs/KE_HOACH_CHATGPT.md`, `docs/BE_ORIGINAL_AUDIT.md` (kèm `QUY ƯỚC` nếu có) và `docs/TONG_HOP_CHUC_NANG_HVBV.md`.
+5. **Commit:** chỉ commit khi người dùng yêu cầu; không commit file người khác đang sửa dở và không commit tài sản APK bị ignore.

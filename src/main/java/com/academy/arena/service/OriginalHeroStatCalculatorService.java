@@ -1,6 +1,7 @@
 package com.academy.arena.service;
 
 import com.academy.arena.domain.catalog.OriginalEquipmentCatalog;
+import com.academy.arena.domain.catalog.OriginalForgeCatalog;
 import com.academy.arena.domain.catalog.OriginalHeroBaseProfile;
 import com.academy.arena.domain.catalog.OriginalHeroBreakthrough;
 import com.academy.arena.domain.catalog.OriginalHeroLiberationCatalog;
@@ -47,6 +48,12 @@ public class OriginalHeroStatCalculatorService {
     private final OriginalEquipmentCatalog equipmentCatalog;
     private final StatCalculatorService statCalc;
     private final OriginalHeroLiberationCatalog liberationCatalog;
+    private OriginalForgeCatalog forgeCatalog;
+
+    @Autowired(required = false)
+    public void setForgeCatalog(OriginalForgeCatalog forgeCatalog) {
+        this.forgeCatalog = forgeCatalog;
+    }
 
     public OriginalHeroStatCalculatorService(
             OriginalHeroProgressionCatalog progressionCatalog,
@@ -198,7 +205,187 @@ public class OriginalHeroStatCalculatorService {
         }
         base = statCalc.applyTalentsAndSigils(base, talents, sigils);
         base = statCalc.applyRelics(base, relics);
+        base = applyC10Bonuses(base, sigils, relics);
         return base;
+    }
+
+    /**
+     * C10 — Cộng trực tiếp chỉ số Tinh Luyện Ấn Ký (TAB_RuneRefine Lv.1..3)
+     * và thuộc tính phụ Tẩy Luyện Bảo Khí (TAB_TreasureRandomAtt) vào HeroStatsDto & combatPower.
+     */
+    private HeroStatsDto applyC10Bonuses(HeroStatsDto s, List<SigilInstance> sigils, List<RelicInstance> relics) {
+        long hpAdd = 0L;
+        long atkAdd = 0L;
+        long defAdd = 0L;
+        int spdAdd = 0;
+        double hpPct = 0.0;
+        double atkPct = 0.0;
+        double defPct = 0.0;
+        double critRateAdd = 0.0;
+        double critResAdd = 0.0;
+        double critDmgAdd = 0.0;
+        double accAdd = 0.0;
+        double dodgeAdd = 0.0;
+        double dmgBonusAdd = 0.0;
+        double dmgRedAdd = 0.0;
+        double effHitAdd = 0.0;
+        double effResAdd = 0.0;
+        double healAdd = 0.0;
+
+        if (sigils != null) {
+            for (SigilInstance sg : sigils) {
+                int lv = sg == null ? 0 : sg.getRefineLevel();
+                if (lv >= 1) {
+                    hpAdd += 47_756L;
+                    atkAdd += 4_746L;
+                    defAdd += 708L;
+                    spdAdd += 102;
+                }
+                if (lv >= 2) {
+                    hpPct += 0.05;
+                    atkPct += 0.03;
+                    defPct += 0.05;
+                    dmgBonusAdd += 0.05; // TAB_RuneRefine Lv.2: [109, 500] = +5% Tăng sát thương
+                }
+            }
+        }
+        if (relics != null) {
+            for (RelicInstance rl : relics) {
+                if (rl == null || rl.getSubStatType() == null || rl.getSubStatValue() == null) continue;
+                int t = rl.getSubStatType();
+                int v = rl.getSubStatValue();
+                switch (t) {
+                    case 2, 6 -> hpAdd += v;
+                    case 3, 7 -> atkAdd += v;
+                    case 4, 8 -> defAdd += v;
+                    case 5, 9 -> spdAdd += v;
+                    case 10 -> hpPct += v / MULT_SCALE;
+                    case 11 -> atkPct += v / MULT_SCALE;
+                    case 12 -> defPct += v / MULT_SCALE;
+                    case 14, 15, 109 -> dmgBonusAdd += v / MULT_SCALE;
+                    case 16, 17, 110 -> dmgRedAdd += v / MULT_SCALE;
+                    case 102 -> critRateAdd += v / MULT_SCALE;
+                    case 103 -> critResAdd += v / MULT_SCALE;
+                    case 104 -> dodgeAdd += v / MULT_SCALE;
+                    case 105 -> accAdd += v / MULT_SCALE;
+                    case 106 -> critDmgAdd += v / MULT_SCALE;
+                    case 107 -> effHitAdd += v / MULT_SCALE;
+                    case 108 -> effResAdd += v / MULT_SCALE;
+                    case 111, 112 -> healAdd += v / MULT_SCALE;
+                    default -> { }
+                }
+            }
+        }
+        if (hpAdd == 0L && atkAdd == 0L && defAdd == 0L && spdAdd == 0
+                && hpPct == 0.0 && atkPct == 0.0 && defPct == 0.0
+                && critRateAdd == 0.0 && critResAdd == 0.0 && critDmgAdd == 0.0
+                && accAdd == 0.0 && dodgeAdd == 0.0
+                && dmgBonusAdd == 0.0 && dmgRedAdd == 0.0
+                && effHitAdd == 0.0 && effResAdd == 0.0 && healAdd == 0.0) {
+            return s;
+        }
+        long preservedExtra = Math.max(0L, s.combatPower()
+                - statCalc.computeCombatPower(s.hp(), s.atk(), s.def(), s.spd(), s.critRate()));
+        long newHp = Math.min(StatCalculatorService.MAX_SAFE_STAT, Math.max(1L, Math.round((s.hp() + hpAdd) * (1.0 + hpPct))));
+        long newAtk = Math.min(StatCalculatorService.MAX_SAFE_STAT, Math.max(1L, Math.round((s.atk() + atkAdd) * (1.0 + atkPct))));
+        long newDef = Math.min(StatCalculatorService.MAX_SAFE_STAT, Math.max(0L, Math.round((s.def() + defAdd) * (1.0 + defPct))));
+        int newSpd = Math.max(1, s.spd() + spdAdd);
+        double newCrit = Math.min(0.95, s.critRate() + critRateAdd);
+        long secondaryPower = Math.max(0L, Math.round(
+                (critResAdd + critDmgAdd + accAdd + dodgeAdd + dmgBonusAdd + dmgRedAdd + effHitAdd + effResAdd + healAdd) * 6000.0));
+        long newPower = Math.min(StatCalculatorService.MAX_SAFE_STAT,
+                statCalc.computeCombatPower(newHp, newAtk, newDef, newSpd, newCrit) + preservedExtra + secondaryPower);
+        return new HeroStatsDto(
+                newHp, newAtk, newDef, newSpd, newCrit,
+                Math.min(0.60, s.critResist() + critResAdd),
+                Math.min(3.50, s.critDamage() + critDmgAdd),
+                Math.min(1.80, s.accuracy() + accAdd),
+                Math.min(0.60, s.dodge() + dodgeAdd),
+                s.armorPierce(),
+                Math.min(1.20, s.damageBonus() + dmgBonusAdd),
+                Math.min(0.60, s.damageReduction() + dmgRedAdd),
+                Math.min(0.95, s.effectHit() + effHitAdd),
+                Math.min(0.85, s.effectResist() + effResAdd),
+                s.lifeSteal(),
+                Math.min(1.00, s.healBonus() + healAdd),
+                Math.max(s.combatPower(), newPower)
+        );
+    }
+
+    /**
+     * Cộng trọn bộ bản đồ thuộc tính chuẩn TAB_Attribute (phẳng + % + chỉ số phụ 102..126) vào HeroStatsDto.
+     * Dùng chung cho Thần Khí, Tiếp Ứng, Thánh Văn, 6 hệ thống mở rộng tướng (E7/E6/E5/E3) để không bỏ sót chỉ số nào.
+     */
+    public HeroStatsDto applyOriginalAttrMap(HeroStatsDto s, Map<Integer, Long> attrs, Boolean magicHero) {
+        if (s == null || attrs == null || attrs.isEmpty()) {
+            return s;
+        }
+        long hpAdd = attrs.getOrDefault(2, 0L) + attrs.getOrDefault(6, 0L)
+                + attrs.getOrDefault(18, 0L) + attrs.getOrDefault(22, 0L);
+        long atkAdd = attrs.getOrDefault(3, 0L) + attrs.getOrDefault(7, 0L)
+                + attrs.getOrDefault(19, 0L) + attrs.getOrDefault(23, 0L);
+        long defAdd = attrs.getOrDefault(4, 0L) + attrs.getOrDefault(8, 0L)
+                + attrs.getOrDefault(20, 0L) + attrs.getOrDefault(24, 0L);
+        int spdAdd = (int) (attrs.getOrDefault(5, 0L) + attrs.getOrDefault(9, 0L)
+                + attrs.getOrDefault(21, 0L) + attrs.getOrDefault(25, 0L));
+
+        double hpPct = attrs.getOrDefault(10, 0L) / MULT_SCALE;
+        double atkPct = attrs.getOrDefault(11, 0L) / MULT_SCALE;
+        double defPct = attrs.getOrDefault(12, 0L) / MULT_SCALE;
+        double spdPct = attrs.getOrDefault(13, 0L) / MULT_SCALE;
+
+        long physOrMagDmg = magicHero == null
+                ? Math.max(attrs.getOrDefault(14, 0L), attrs.getOrDefault(15, 0L))
+                : (magicHero ? attrs.getOrDefault(15, 0L) : attrs.getOrDefault(14, 0L));
+        long physOrMagRed = Math.max(attrs.getOrDefault(16, 0L), attrs.getOrDefault(17, 0L));
+
+        double critRateAdd = (attrs.getOrDefault(102, 0L) + attrs.getOrDefault(125, 0L)) / MULT_SCALE;
+        double critResAdd = (attrs.getOrDefault(103, 0L) + attrs.getOrDefault(120, 0L)
+                + attrs.getOrDefault(126, 0L)) / MULT_SCALE;
+        double dodgeAdd = attrs.getOrDefault(104, 0L) / MULT_SCALE;
+        double accAdd = attrs.getOrDefault(105, 0L) / MULT_SCALE;
+        double critDmgAdd = attrs.getOrDefault(106, 0L) / MULT_SCALE;
+        double effHitAdd = (attrs.getOrDefault(107, 0L) + attrs.getOrDefault(123, 0L)) / MULT_SCALE;
+        double effResAdd = (attrs.getOrDefault(108, 0L) + attrs.getOrDefault(124, 0L)) / MULT_SCALE;
+        double dmgBonusAdd = (attrs.getOrDefault(109, 0L) + attrs.getOrDefault(121, 0L) + physOrMagDmg) / MULT_SCALE;
+        double dmgRedAdd = (attrs.getOrDefault(110, 0L) + attrs.getOrDefault(122, 0L) + physOrMagRed) / MULT_SCALE;
+        double healAdd = (attrs.getOrDefault(111, 0L) + attrs.getOrDefault(112, 0L)) / MULT_SCALE;
+
+        if (hpAdd == 0L && atkAdd == 0L && defAdd == 0L && spdAdd == 0
+                && hpPct == 0.0 && atkPct == 0.0 && defPct == 0.0 && spdPct == 0.0
+                && critRateAdd == 0.0 && critResAdd == 0.0 && critDmgAdd == 0.0
+                && accAdd == 0.0 && dodgeAdd == 0.0
+                && dmgBonusAdd == 0.0 && dmgRedAdd == 0.0
+                && effHitAdd == 0.0 && effResAdd == 0.0 && healAdd == 0.0) {
+            return s;
+        }
+
+        long preservedExtra = Math.max(0L, s.combatPower()
+                - statCalc.computeCombatPower(s.hp(), s.atk(), s.def(), s.spd(), s.critRate()));
+        long newHp = Math.min(StatCalculatorService.MAX_SAFE_STAT, Math.max(1L, Math.round(s.hp() * (1.0 + hpPct)) + hpAdd));
+        long newAtk = Math.min(StatCalculatorService.MAX_SAFE_STAT, Math.max(1L, Math.round(s.atk() * (1.0 + atkPct)) + atkAdd));
+        long newDef = Math.min(StatCalculatorService.MAX_SAFE_STAT, Math.max(0L, Math.round(s.def() * (1.0 + defPct)) + defAdd));
+        int newSpd = (int) Math.max(1L, Math.round(s.spd() * (1.0 + spdPct)) + spdAdd);
+        double newCrit = Math.max(0.0, Math.min(0.95, s.critRate() + critRateAdd));
+        long secondaryPower = Math.max(0L, Math.round(
+                (critResAdd + critDmgAdd + accAdd + dodgeAdd + dmgBonusAdd + dmgRedAdd + effHitAdd + effResAdd + healAdd) * 6000.0));
+        long newPower = Math.min(StatCalculatorService.MAX_SAFE_STAT,
+                statCalc.computeCombatPower(newHp, newAtk, newDef, newSpd, newCrit) + preservedExtra + secondaryPower);
+        return new HeroStatsDto(
+                newHp, newAtk, newDef, newSpd, newCrit,
+                Math.max(0.0, Math.min(0.60, s.critResist() + critResAdd)),
+                Math.max(1.20, Math.min(3.50, s.critDamage() + critDmgAdd)),
+                Math.max(0.50, Math.min(1.80, s.accuracy() + accAdd)),
+                Math.max(0.0, Math.min(0.60, s.dodge() + dodgeAdd)),
+                s.armorPierce(),
+                Math.max(0.0, Math.min(1.20, s.damageBonus() + dmgBonusAdd)),
+                Math.max(0.0, Math.min(0.60, s.damageReduction() + dmgRedAdd)),
+                Math.max(0.0, Math.min(0.95, s.effectHit() + effHitAdd)),
+                Math.max(0.0, Math.min(0.85, s.effectResist() + effResAdd)),
+                s.lifeSteal(),
+                Math.max(0.0, Math.min(1.00, s.healBonus() + healAdd)),
+                Math.max(s.combatPower(), newPower)
+        );
     }
 
     /**
@@ -284,15 +471,20 @@ public class OriginalHeroStatCalculatorService {
             }
         }
 
-        // 2. Áp dụng trang bị canonical TAB_Item (4001..4004) + hệ số cường hóa 5%/cấp
+        // 2. Áp dụng trang bị canonical TAB_Item (4001..4004) + hệ số cường hóa 5%/cấp + Hiệu ứng bộ trang bị TAB_EquipSuite (2/3/4 món)
         if (equipments != null && !equipments.isEmpty() && equipmentCatalog != null) {
+            List<OriginalEquipmentCatalog.EquipmentItem> wornDefs = new java.util.ArrayList<>(equipments.size());
             for (OriginalEquipmentInstance eq : equipments) {
                 if (eq == null) continue;
                 OriginalEquipmentCatalog.EquipmentItem def = equipmentCatalog.get(eq.getConfigId());
+                wornDefs.add(def);
                 double enhanceScale = 1.0 + Math.max(0, eq.getEnhanceLevel()) * 0.05;
                 for (OriginalEquipmentCatalog.Attribute attr : def.attributes()) {
                     bonusAttr.merge(attr.attributeId(), attr.value() * enhanceScale, Double::sum);
                 }
+            }
+            for (OriginalEquipmentCatalog.ActiveSuiteLine suite : OriginalEquipmentCatalog.computeActiveSuiteLines(wornDefs)) {
+                bonusAttr.merge(suite.attrId(), (double) suite.valueBps(), Double::sum);
             }
         }
 
@@ -304,6 +496,18 @@ public class OriginalHeroStatCalculatorService {
             hpPct += libBonus.hpGrowthBonus();
             atkPct += libBonus.atkGrowthBonus();
             libBonus.flatAttributes().forEach((k, v) -> bonusAttr.merge(k, (double) v, Double::sum));
+        }
+
+        // 4. Áp dụng thuộc tính mở ô Phụ Linh (TAB_ForgeOpen.u_ClearAttr: +500 HP, +200 Công, +1% Công/HP mỗi ô đã mở)
+        if (forgeCatalog != null && profile.soulHoles() != null) {
+            for (int pos = 1; pos <= Math.min(4, profile.soulHoles().size()); pos++) {
+                Integer holeLv = profile.soulHoles().get(pos - 1);
+                if (holeLv == null || holeLv < 0) continue;
+                OriginalForgeCatalog.ForgeOpenRule openRule = forgeCatalog.getOpenRule(base.race(), pos);
+                for (int[] pair : openRule.clearAttrs()) {
+                    bonusAttr.merge(pair[0], (double) pair[1], Double::sum);
+                }
+            }
         }
 
         hpBase += bonusAttr.getOrDefault(2, 0.0) + bonusAttr.getOrDefault(6, 0.0) + bonusAttr.getOrDefault(18, 0.0);

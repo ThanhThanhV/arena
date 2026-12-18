@@ -40,6 +40,14 @@ export async function openMap(opts = {}) {
     // cuộn ngang bản đồ
     const sv = ui.el('ScrollView_map');
     if (sv) { sv.style.overflowX = 'auto'; sv.style.overflowY = 'hidden'; sv.style.display = 'block'; }
+    const box4 = ui.el('Panel_maps_now_4');
+    if (box4 && parseFloat(box4.style.left || '0') > 510) {
+        box4.style.left = '500px';
+    }
+    const box5 = ui.el('Panel_maps_now_5');
+    if (box5 && parseFloat(box5.style.left || '0') > 700) {
+        box5.style.left = '760px';
+    }
 
     for (let i = 1; i <= 8; i++) {
         const ch = chs[i - 1];
@@ -95,8 +103,8 @@ export async function openMap(opts = {}) {
     // Đầu tướng đội trưởng đánh dấu chương hiện tại; herohead_0 là fallback có sẵn trong APK.
     const marker = document.createElement('div');
     marker.className = 'hvu';
-    marker.style.cssText = `width:84px;height:84px;border-radius:50%;border:3px solid #ffe873;box-shadow:0 0 12px #ffcf3a;`
-        + `background:#222 url('${markerHeadUrl}') center/cover;transition:left .4s,bottom .4s;animation:mpBob 1.2s ease-in-out infinite alternate`;
+    marker.style.cssText = `width:66px;height:66px;border-radius:50%;border:3px solid #ffe873;box-shadow:0 0 12px #ffcf3a;`
+        + `background:#222 url('${markerHeadUrl}') center/cover;transition:left .4s,bottom .4s;animation:mpBob 1.2s ease-in-out infinite alternate;z-index:12;pointer-events:none`;
     const st = document.createElement('style');
     st.textContent = '@keyframes mpBob{from{translate:0 0}to{translate:0 -10px}}';
     marker.appendChild(st);
@@ -106,8 +114,8 @@ export async function openMap(opts = {}) {
     function draw() {
         const fly = ui.el(`Panel_fly_${current}`);
         if (fly) {
-            marker.style.left = `${parseFloat(fly.style.left) - 32}px`;
-            marker.style.bottom = `${parseFloat(fly.style.bottom) + 20}px`;
+            marker.style.left = `${parseFloat(fly.style.left) - 24}px`;
+            marker.style.bottom = `${parseFloat(fly.style.bottom) + 92}px`;
             if (sv) sv.scrollTo({ left: Math.max(0, parseFloat(fly.style.left) - 360), behavior: 'smooth' });
         }
         // danh sách ải của chương (TAB_Level theo ChapterId)

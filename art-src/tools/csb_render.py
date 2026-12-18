@@ -61,7 +61,7 @@ class FB:
 
 
 # WidgetOptions field indices (CSParseBinary.fbs)
-W_NAME, W_ROT, W_VISIBLE, W_ALPHA, W_POS, W_SCALE, W_ANCHOR, W_COLOR, W_SIZE, W_FLIPX, W_FLIPY = 0, 2, 4, 5, 7, 8, 9, 10, 11, 12, 13
+W_NAME, W_ROT, W_VISIBLE, W_ALPHA, W_TAG, W_POS, W_SCALE, W_ANCHOR, W_COLOR, W_SIZE, W_FLIPX, W_FLIPY = 0, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13
 
 
 def read_res(fb, t):
@@ -92,6 +92,7 @@ def parse_node(fb, t, depth=0):
             node['name'] = fb.string(w, W_NAME) or ''
             node['visible'] = bool(fb.scalar(w, W_VISIBLE, 'B', 1))
             node['alpha'] = fb.scalar(w, W_ALPHA, 'B', 255)
+            node['tag'] = fb.scalar(w, W_TAG, 'i', 0)
             node['pos'] = fb.struct_at(w, W_POS, 'ff') or (0.0, 0.0)
             node['scale'] = fb.struct_at(w, W_SCALE, 'ff') or (1.0, 1.0)
             node['anchor'] = fb.struct_at(w, W_ANCHOR, 'ff') or (0.0, 0.0)
@@ -124,11 +125,17 @@ def parse_node(fb, t, depth=0):
                 pass
         if cls in ('ImageView', 'Panel', 'Button'):
             try:
-                s9 = {'ImageView': (2, 3, 4), 'Panel': (9, 10, 11), 'Button': (None, None, None)}[cls]
+                s9 = {'ImageView': (2, 3, 4), 'Panel': (9, 10, 11), 'Button': (9, 10, 11)}[cls]
                 if s9[0] is not None:
                     node['capins'] = fb.struct_at(data, s9[0], 'ffff')
                     node['s9size'] = fb.struct_at(data, s9[1], 'ff')
                     node['s9'] = bool(fb.scalar(data, s9[2], 'B', 0))
+            except Exception:
+                pass
+        if cls == 'TextBMFont':
+            try:
+                fr = read_res(fb, fb.table(data, 1))
+                node['fnt'] = (fr or {}).get('path') or ''
             except Exception:
                 pass
         if cls == 'Text':

@@ -3,39 +3,37 @@
 // Ô Trang bị / Bảo Khí / Mảnh / Vật phẩm thường: chuyển lệnh bấm sang ô cũ (dựng ẩn bên dưới) để giữ nguyên hành vi.
 
 import { GameApi } from '../core/api.js';
-import { renderEquipIcon, renderItemIcon, renderRelicIcon, renderSigilIcon, renderTalentIcon } from '../engine/icons.js';
+import { renderEquipIcon, renderRelicIcon, renderSigilIcon, renderTalentIcon } from '../engine/icons.js';
 import { growKeepTop, hasHvbvUi, itemCell, mountHvbvScreen, mountItem, openHvbvScreen, stackPanel, uiTex } from '../engine/csb-ui.js';
 import { fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
 import { openComicConfirmModal, openShopBuyModal } from '../core/confirm.js';
 import { openHvbvRuneCompose, openHvbvRuneList, openHvbvRuneRecast, sigilQuality } from './sigil.js';
-import { openItemTips, useHeroShards } from './itemtips.js';
-import { heroHeadUrl } from './heroes.js';
-import { originalName } from '../core/hero-map.js';
 import { talentQuality } from './talent.js';
+import { cardCell, openBulkResolveDuelCardsPopup, openDuelCardTipsPopup } from './dueldisk.js';
 
 export { hasHvbvUi };
 
 const ROMAN = ['', 'I', 'II', 'III', 'IV'];
-const EQUIP_QUALITY = { GREEN: 1, BLUE: 2, PURPLE: 3, RED: 5, GOLD: 6 };
 const RELIC_QUALITY = { COMMON: 1, RARE: 2, EPIC: 3, LEGENDARY: 5, PERFECT: 6 };
 const QUALITY_TEXT = ['#ffffff', '#4ade80', '#38bdf8', '#c084fc', '#fb923c', '#f87171', '#facc15'];
-// Khớp G_ItemAll:icon trong APK: thẻ tướng / mảnh tướng (ItemType 5001/5002 hoặc icon ≥ 100000) dùng HeroHead/herohead_<icon>.png
+// Khớp G_ItemAll:icon trong APK: chỉ thẻ tướng / mảnh tướng (ItemType 5001/5002) dùng HeroHead/herohead_<icon>.png; các vật phẩm khác (kể cả icon 1402101..1710100) dùng Item/item_<icon>.png
 function originalItemIconUrl(it) {
     const iconId = Number(it?.icon || it?.itemId || 0);
     const type = Number(it?.itemType || 0);
-    if (type === 5001 || type === 5002 || iconId >= 100000) {
+    if (type === 5001 || type === 5002) {
         return `/classic-game/res/icon/HeroHead/herohead_${iconId}.png`;
     }
     return `/classic-game/res/icon/Item/item_${iconId}.png`;
 }
-// Tab túi gốc: 6 tab vừa khít thanh ListView_wide (Đạo Cụ, Trang Bị, Mảnh, Ấn Ký, Thiên Phú, Bảo Khí)
+// Tab túi gốc chuẩn UIBag.csb (7 tab đủ: Đạo Cụ, Trang Bị, Mảnh, Ấn Ký, Thiên Phú, Bảo Khí, Duel Disk/Thẻ)
 const BAG_TABS = [
     { btn: 'Button_type_2', tab: 'items', label: 'Đạo Cụ' },
     { btn: 'Button_type_1', tab: 'equipment', label: 'Trang Bị' },
     { btn: 'Button_type_3', tab: 'shards', label: 'Mảnh' },
     { btn: 'Button_type_4', tab: 'sigils', label: 'Ấn Ký' },
-    { btn: 'Button_type_6', tab: 'talents', label: 'Thiên Phú' },
+    { btn: 'Button_type_7', tab: 'talents', label: 'Thiên Phú' },
     { btn: 'Button_type_5', tab: 'relics', label: 'Bảo Khí' },
+    { btn: 'Button_type_6', tab: 'dueldisk', label: 'Duel Disk' },
 ];
 
 let bagHooks = null;
@@ -56,7 +54,7 @@ function chipCell(code, grade, count) {
 
 function talentGroups() {
     const m = new Map();
-    (state.data?.talentItems || []).filter(t => !t.equippedHeroId).forEach(t => {
+    (state.data?.talentItems || []).filter(t => !t.equippedHeroId && !t.equippedOriginalHeroInstanceId).forEach(t => {
         const k = `${t.talentCode}|${t.grade}`;
         if (!m.has(k)) m.set(k, { key: k, sample: t, items: [] });
         m.get(k).items.push(t);
@@ -77,26 +75,29 @@ export async function renderHvbvBag(hooks) {
     const ui = await mountHvbvScreen('UIBag', sheet, { y0: 128, y1: 1140 });
     const tab = state.inventoryTab || 'items';
 
-    ['Image_18add', 'Button_tre_get', 'Button_type_7', 'Image_arrows_1', 'Image_arrows_2'].forEach(n => ui.hide(n));
+    ['Image_18add', 'Button_tre_get', 'Image_arrows_1', 'Image_arrows_2'].forEach(n => ui.hide(n));
+    const tabW = 92;
     BAG_TABS.forEach(t => {
         const b = ui.el(t.btn);
         if (!b) return;
         b.classList.remove('hvu-hide');
-        b.style.width = '104px';
-        b.style.flex = '0 0 104px';
+        b.style.width = `${tabW}px`;
+        b.style.flex = `0 0 ${tabW}px`;
         const txt = b.querySelector('[data-n="Text_name"]');
         if (txt) {
             txt.textContent = t.label;
             txt.style.color = t.tab === tab ? '#ffe873' : '#ffffff';
-            txt.style.fontSize = '19px';
+            txt.style.fontSize = t.label.length >= 9 ? '15.5px' : '17px';
             txt.style.left = '0px';
-            txt.style.width = '104px';
+            txt.style.width = `${tabW}px`;
             txt.style.justifyContent = 'center';
         }
         b.style.backgroundImage = `url('${uiTex(t.tab === tab ? 'common_39.png' : 'common_40.png')}')`;
         ui.click(b, () => { if (state.inventoryTab !== t.tab) hooks.onSwitchTab(t.tab); });
     });
     const tabBar = ui.el('ListView_wide');
+    tabBar.style.left = '26px';
+    tabBar.style.width = '668px';
     tabBar.style.flexWrap = 'nowrap';
     tabBar.style.gap = '4px';
     tabBar.style.overflowX = 'hidden';
@@ -126,11 +127,7 @@ export async function renderHvbvBag(hooks) {
 
     let count = 0;
     if (tab === 'items') {
-        (state.inventoryData?.items || []).forEach(it => {
-            addCell(itemCell({ iconHtml: renderItemIcon(it.code, 100), quality: 4, count: fmtCompact(it.quantity) }),
-                () => openItemTips(it, rerenderBag), `${it.name} ×${it.quantity}`);
-            count += 1;
-        });
+        // B4: Đạo Cụ hiển thị 100% vật phẩm gốc từ /api/original/bag (tách hẳn đồ prototype /api/inventory)
         (originalBag.items || []).forEach(it => {
             const q = Math.max(1, Math.min(6, Number(it.quality || 2)));
             const iconUrl = originalItemIconUrl(it);
@@ -145,6 +142,7 @@ export async function renderHvbvBag(hooks) {
             count += 1;
         });
     } else if (tab === 'equipment') {
+        // B4: Trang Bị hiển thị 100% trang bị gốc (/api/original/bag.equipments), tách hẳn trang bị prototype
         const ITEM_TYPE_SLOT = { 4001: 'WEAPON', 4002: 'ACCESSORY', 4003: 'ARMOR', 4004: 'BOOTS' };
         const Q_GRADE = (q) => q >= 6 ? 'GOLD' : q >= 5 ? 'RED' : q >= 4 ? 'PURPLE' : q >= 3 ? 'BLUE' : 'GREEN';
         (originalBag.equipments || []).forEach(eq => {
@@ -171,45 +169,74 @@ export async function renderHvbvBag(hooks) {
                 }), eq.name);
             count += 1;
         });
-        (state.data?.equipments || []).filter(eq => !eq.equippedHeroId)
-            .sort((a, b) => (EQUIP_QUALITY[b.grade] || 0) - (EQUIP_QUALITY[a.grade] || 0) || (b.enhanceLevel - a.enhanceLevel))
-            .forEach(eq => {
-                const q = EQUIP_QUALITY[eq.grade] || 1;
-                const attrs = [];
-                if (eq.atkBonus) attrs.push({ name: 'Công kích', val: `+${fmtCompact(eq.atkBonus)}` });
-                if (eq.hpBonus) attrs.push({ name: 'Sinh mệnh', val: `+${fmtCompact(eq.hpBonus)}` });
-                if (eq.defBonus) attrs.push({ name: 'Phòng thủ', val: `+${fmtCompact(eq.defBonus)}` });
-                if (eq.spdBonus) attrs.push({ name: 'Tốc độ', val: `+${fmtCompact(eq.spdBonus)}` });
-                addCell(itemCell({ iconHtml: renderEquipIcon(eq.slotType, eq.setType, eq.grade, 100), quality: q, lv: eq.enhanceLevel > 0 ? `+${eq.enhanceLevel}` : '' }),
-                    () => openHvbvEquipTips({
-                        name: `${eq.setName} • ${eq.slotName}${eq.enhanceLevel > 0 ? ` +${eq.enhanceLevel}` : ''}`,
-                        typeLabel: `${eq.slotName} [${eq.gradeName}]`,
-                        quality: q,
-                        score: Math.round((eq.atkBonus || 0) * 4 + (eq.hpBonus || 0) * 0.5 + (eq.defBonus || 0) * 5 + (eq.spdBonus || 0) * 10),
-                        iconHtml: renderEquipIcon(eq.slotType, eq.setType, eq.grade, 100),
-                        lv: eq.enhanceLevel > 0 ? `+${eq.enhanceLevel}` : '',
-                        attrs,
-                        desc: 'Trang bị cho Anh Hùng tại màn Anh Hùng › Trang bị hoặc hợp thành phẩm cao hơn ở lò Đúc.',
-                    }), `${eq.slotName} [${eq.gradeName}] +${eq.enhanceLevel}`);
-                count += 1;
-            });
     } else if (tab === 'relics') {
-        (state.data?.relics || []).filter(r => !r.equippedHeroId)
+        const RELIC_SET_APK = { CRIMSON_FLAME: 102, VOID_AEGIS: 101, STORM_TEMPEST: 110, CELESTIAL_GRACE: 108 };
+        const RELIC_SLOT_APK = { CHALICE: 1, TOME: 2, CROWN: 3, PENDANT: 4 };
+        (state.data?.relics || []).filter(r => !r.equippedHeroId && !r.equippedOriginalHeroInstanceId)
             .sort((a, b) => (RELIC_QUALITY[b.grade] || 0) - (RELIC_QUALITY[a.grade] || 0) || (b.stars - a.stars))
             .forEach(r => {
-                addCell(itemCell({ iconHtml: renderRelicIcon(r.slotType, r.setType, r.grade, 100), quality: RELIC_QUALITY[r.grade] || 0, lv: r.enhanceLevel > 0 ? `+${r.enhanceLevel}` : '', count: '★'.repeat(r.stars || 1) }),
-                    () => showToast(`${r.setName || ''} • ${r.slotName || ''} [${r.gradeName || ''}] ${r.stars || 1}★ — ${r.statSummary || ''}`), `${r.slotName || ''} [${r.gradeName || ''}]`);
+                const apkIconId = (RELIC_SET_APK[r.setType] || 101) * 1000 + 110 + (RELIC_SLOT_APK[r.slotType] || 1);
+                const iconUrl = `/classic-game/res/icon/Item/item_${apkIconId}.png`;
+                addCell(itemCell({ icon: iconUrl, quality: RELIC_QUALITY[r.grade] || 0, lv: r.enhanceLevel > 0 ? `+${r.enhanceLevel}` : '', count: '★'.repeat(r.stars || 1) }),
+                    () => openHvbvEquipTips({
+                        name: `${r.slotName || 'Bảo Khí'} • ${r.setName || ''}${r.enhanceLevel > 0 ? ` +${r.enhanceLevel}` : ''}`,
+                        typeLabel: `Bảo Khí (${r.gradeName || ''})`,
+                        quality: RELIC_QUALITY[r.grade] || 2,
+                        score: r.powerScore || 0,
+                        icon: iconUrl,
+                        lv: r.enhanceLevel > 0 ? `+${r.enhanceLevel}` : '',
+                        attrs: r.statSummary ? [{ name: 'Thuộc tính', val: r.statSummary }] : [],
+                        desc: 'Trang bị cho Anh Hùng tại màn Anh Hùng › Bảo Khí để kích hoạt bộ 2/4 món và Tẩy luyện thuộc tính phụ.',
+                    }), `${r.slotName || ''} [${r.gradeName || ''}]`);
                 count += 1;
             });
     } else if (tab === 'sigils') {
-        (state.data?.sigils || []).filter(sg => !sg.equippedHeroId)
+        const RUNE_ICON_ID = { GREEN: 1401102, BLUE: 1401103, PURPLE: 1401104, RED: 1401105, GOLD: 1401106 };
+        (state.data?.sigils || []).filter(sg => !sg.equippedHeroId && !sg.equippedOriginalHeroInstanceId)
             .sort((a, b) => (b.gradeTier - a.gradeTier) || (a.id - b.id))
             .forEach(sg => {
-                addCell(itemCell({ iconHtml: renderSigilIcon(sg.sigilType, sg.grade, 100), quality: sigilQuality(sg.grade) }),
+                const iconUrl = `/classic-game/res/icon/Item/item_${RUNE_ICON_ID[sg.grade] || 1401102}.png`;
+                addCell(itemCell({ icon: iconUrl, quality: sigilQuality(sg.grade) }),
                     () => openHvbvRuneTips(sg.id), `${sg.typeName} (${sg.gradeName})`);
                 count += 1;
             });
+    } else if (tab === 'dueldisk') {
+        // Tab riêng Thẻ Quyết Đấu Duel Disk (chuẩn UIBag.lua page 5: bấm mở UITipsDuelCard -> Dưỡng / Phân tách / Khảm)
+        let duelData = null;
+        try { duelData = await GameApi.getOriginalDuelDisk(); } catch { duelData = null; }
+        const duelCards = duelData?.ownedCards || [];
+        duelCards.forEach(c => {
+            const cell = cardCell(c, 110, { showCount: true });
+            if (c.equippedHole > 0) {
+                const tag = document.createElement('div');
+                tag.className = 'hvu hvu-text';
+                tag.style.cssText = 'left:4px;top:4px;padding:1px 6px;border-radius:5px;background:rgba(21,128,61,.92);color:#fff;font-size:12px;font-weight:800;z-index:6;text-shadow:0 1px 2px #000';
+                tag.textContent = `Ô ${c.equippedHole}`;
+                cell.appendChild(tag);
+            }
+            const canUp = (c.canStarUp && (c.starCost || []).every(cost => {
+                const avail = cost.itemId === c.itemId ? Math.max(0, Number(cost.owned || 0) - 1) : Number(cost.owned || 0);
+                return avail >= Number(cost.required || 0);
+            })) || (c.canEvolve && (c.evoCost || []).every(cost => {
+                const avail = cost.itemId === c.itemId ? Math.max(0, Number(cost.owned || 0) - 1) : Number(cost.owned || 0);
+                return avail >= Number(cost.required || 0);
+            }));
+            if (canUp) {
+                const upDot = document.createElement('div');
+                upDot.className = 'hvu hvu-text';
+                upDot.style.cssText = 'right:4px;top:4px;width:22px;height:22px;border-radius:50%;justify-content:center;align-items:center;background:#16a34a;border:2px solid #fff;color:#ffe873;font-size:13px;font-weight:900;z-index:7';
+                upDot.textContent = '▲';
+                cell.appendChild(upDot);
+            }
+            addCell(cell, () => openDuelCardTipsPopup(c, {
+                holeIndex: c.equippedHole || 0,
+                onChanged: rerenderBag,
+                onGoDuelDisk: () => hooks.openDuelDisk?.(),
+            }), `${c.name} (${c.star}★${c.evoLevel > 0 ? ` +${c.evoLevel}` : ''}) ×${c.ownedCount}`);
+            count += 1;
+        });
     } else if (tab === 'shards') {
+        // B4: Mảnh hiển thị 100% mảnh tướng gốc từ /api/original/bag.shards (tách hẳn mảnh 19 tướng prototype)
         (originalBag.shards || []).forEach(s => {
             const req = Math.max(1, Number(s.shardRequired || 50));
             const cell = ui.clone('Panel_shards');
@@ -224,19 +251,6 @@ export async function renderHvbvBag(hooks) {
                 openOriginalShardCompose(s, rerenderBag);
             };
             cell.root.title = `${s.name}: ${s.count}/${req}`;
-            grid.appendChild(cell.root);
-            count += 1;
-        });
-        (state.inventoryData?.heroShards || []).filter(s => s.shards > 0).forEach(s => {
-            const cell = ui.clone('Panel_shards');
-            const ic = itemCell({ icon: heroHeadUrl({ templateCode: s.templateCode }), quality: s.shards >= 50 ? 5 : 3 });
-            mountItem(cell.el('Panel_heroitem'), ic);
-            cell.bar('LoadingBar_num', Math.min(100, (s.shards / 50) * 100));
-            cell.text('Text_heroshards_num', `${s.shards}/50`);
-            cell.root.style.cursor = 'pointer';
-            const nm = originalName(s.templateCode, null, s.name);
-            cell.root.onclick = (ev) => { ev.stopPropagation(); useHeroShards({ ...s, name: nm }, rerenderBag); };
-            cell.root.title = `${nm}: ${s.shards}/50`;
             grid.appendChild(cell.root);
             count += 1;
         });
@@ -258,15 +272,23 @@ export async function renderHvbvBag(hooks) {
         if (!label) { ui.hide(b); return; }
         ui.show(b);
         const t = b.querySelector('[data-n^="Text_"]');
-        if (t) t.textContent = label;
+        if (t) {
+            t.textContent = label;
+            t.style.left = '8px';
+            t.style.width = '184px';
+            t.style.justifyContent = 'center';
+        }
         ui.click(b, fn);
     };
-    if (tab === 'items') {
+    if (tab === 'talents') {
         setBtn(left, 'Ghép Nhanh', () => hooks.openQuickMerge());
         setBtn(right, 'Tiệm Kỹ Năng', () => hooks.openSkillShop());
     } else if (tab === 'sigils') {
         setBtn(left, 'Đúc Ấn Ký', () => hooks.openCraftSigil());
         setBtn(right, 'Hợp Thành', () => openHvbvRuneCompose());
+    } else if (tab === 'dueldisk') {
+        setBtn(left, 'Phân tách nhanh', () => openBulkResolveDuelCardsPopup(rerenderBag));
+        setBtn(right, 'Nâng cấp Disk', () => hooks.openDuelDisk?.());
     } else {
         setBtn(left, null);
         setBtn(right, null);
@@ -291,7 +313,8 @@ async function openHvbvEquipTips(eq) {
     }));
     const nm = ui.text('Text_equip_name', eq.name || 'Trang bị');
     if (nm) {
-        nm.style.width = '265px';
+        nm.style.width = '210px';
+        nm.style.fontSize = '21px';
         nm.style.whiteSpace = 'nowrap';
         nm.style.overflow = 'hidden';
         nm.style.textOverflow = 'ellipsis';
@@ -337,10 +360,15 @@ async function openHvbvEquipTips(eq) {
 
 // ------------------------------------------------------------------ popup Vật phẩm gốc (GĐ 6.0d item_pb — dựng chuẩn stackPanel UITipsItem)
 async function openOriginalBagItemTips(it, onChanged) {
-    const ui = await openHvbvScreen('UITipsItem');
+    const ui = await openHvbvScreen('UITipsItem', { touchClose: true });
+    const pt = ui.el('Panel_touch');
+    if (pt) pt.style.backgroundColor = 'rgba(8, 6, 18, 0.78)';
+    ui.click('Panel_touch', () => ui.close());
+    const bgCard = ui.el('Image_Sure_Gg') || ui.el('Image_bg');
+    if (bgCard) bgCard.style.backgroundColor = '#f4ead2';
     const q = Math.max(1, Math.min(6, Number(it.quality || 2)));
     const iconUrl = originalItemIconUrl(it);
-    mountItem(ui.el('Panel_item_show'), itemCell({ icon: iconUrl, quality: q, count: it.count }));
+    mountItem(ui.el('Panel_item_show'), itemCell({ icon: iconUrl, quality: q, count: fmtCompact(it.count) }));
     const nm = ui.text('Text_item_name', it.name);
     if (nm) nm.style.color = QUALITY_TEXT[q] || '#fff';
     ui.hide('Panel_shards_type');
@@ -543,7 +571,7 @@ function decomposePreview(t) {
 
 // ------------------------------------------------------------------ popup Ấn Ký (UITipsRunes)
 const SIGIL_SHARDS = { GREEN: 300, BLUE: 1500, PURPLE: 7500, RED: 50000, GOLD: 50000 };
-const ATTR_ICON = { 'HP': 2, 'Công': 3, 'Thủ': 4, 'Tốc Độ': 5, 'Bạo kích': 102, 'ST Bạo': 106, 'Miễn Thương': 111, 'CX Hiệu ứng': 108, 'Kháng H.Ứng': 109 };
+const ATTR_ICON = { 'HP': 2, 'Công': 3, 'Thủ': 4, 'Tốc Độ': 5, 'Bạo kích': 102, 'ST Bạo': 106, 'Miễn Thương': 110, 'CX Hiệu ứng': 108, 'Kháng H.Ứng': 109 };
 
 /**
  * @param {number} sigilId
@@ -624,7 +652,7 @@ export async function openHvbvRuneTips(sigilId, ctx = {}) {
         bp.click('Button_change', () => { ui.close(); openHvbvRuneList(ctx.hero, ctx.slotIndex, {}); });
         bp.click('Button_unloads', () => withActionLock(async () => {
             try {
-                await GameApi.unequipSigil(ctx.hero.id, ctx.slotIndex);
+                await GameApi.unequipOriginalRune(ctx.hero.id, ctx.slotIndex);
                 ui.close();
                 showToast(`Đã gỡ [${sg.typeName}] trả về Túi Đồ!`);
                 await refreshState();

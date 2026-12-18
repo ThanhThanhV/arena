@@ -86,11 +86,17 @@ public class RelicService {
     public record RelicKey(RelicSlotType slotType, RelicSetType setType, RelicGrade grade) {
     }
 
+    public static boolean isUnequipped(RelicInstance r) {
+        return r != null
+                && r.getEquippedHeroId() == null
+                && r.getEquippedOriginalHeroInstanceId() == null;
+    }
+
     public static Map<RelicKey, Integer> countUnequippedByKey(List<RelicInstance> all) {
         Map<RelicKey, Integer> map = new HashMap<>();
         if (all != null) {
             for (RelicInstance r : all) {
-                if (r.getEquippedHeroId() == null) {
+                if (isUnequipped(r)) {
                     map.merge(new RelicKey(r.getSlotType(), r.getSetType(), r.getGrade()), 1, Integer::sum);
                 }
             }
@@ -134,7 +140,7 @@ public class RelicService {
         boolean canEnhance = r.getEnhanceLevel() < MAX_ENHANCE_LEVEL && playerGold >= enhCost;
         long starCost = getStarUpGoldCost(g, r.getStars());
         int totalSameKey = unequippedByKey.getOrDefault(new RelicKey(r.getSlotType(), r.getSetType(), g), 0);
-        int fodders = r.getEquippedHeroId() == null ? Math.max(0, totalSameKey - 1) : totalSameKey;
+        int fodders = isUnequipped(r) ? Math.max(0, totalSameKey - 1) : totalSameKey;
         boolean canStarUp = r.getStars() < g.getMaxStars() && fodders >= 1 && playerGold >= starCost;
 
         return new RelicDto(
@@ -332,7 +338,7 @@ public class RelicService {
                 .findByPlayerIdAndSlotTypeAndSetTypeAndGradeAndEquippedHeroIdIsNullOrderByIdAsc(
                         profile.getId(), relic.getSlotType(), relic.getSetType(), relic.getGrade())
                 .stream()
-                .filter(r -> !r.getId().equals(targetId))
+                .filter(r -> !r.getId().equals(targetId) && r.getEquippedOriginalHeroInstanceId() == null)
                 .sorted(Comparator.comparingInt(RelicInstance::getStars).thenComparingInt(RelicInstance::getEnhanceLevel))
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException(

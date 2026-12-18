@@ -45,8 +45,15 @@ public class OriginalMonsterBattleService {
                                  LongFunction<OriginalHeroSkillLevel> skills, int stageNumber, String stageCode,
                                  String title, int fightGround, boolean bossShow, long seed) {
         CombatTeamBuilderService.TeamBuild team = teamBuilder.buildActiveFormationTeam(p);
-        if (team.units().isEmpty()) {
-            throw new IllegalArgumentException("Chưa bày trận");
+        return fightWithTeam(team, "Chưa bày trận", spawns, monsters, skills, stageNumber, stageCode, title, fightGround, bossShow, seed);
+    }
+
+    public BattleReportDto fightWithTeam(CombatTeamBuilderService.TeamBuild team, String emptyTeamMessage,
+                                         List<MonsterSpawn> spawns, LongFunction<Monster> monsters,
+                                         LongFunction<OriginalHeroSkillLevel> skills, int stageNumber, String stageCode,
+                                         String title, int fightGround, boolean bossShow, long seed) {
+        if (team == null || team.units().isEmpty()) {
+            throw new IllegalArgumentException(emptyTeamMessage != null ? emptyTeamMessage : "Chưa bày trận");
         }
         List<CombatUnit> enemies = new ArrayList<>();
         List<Faction> factions = new ArrayList<>();
@@ -62,7 +69,7 @@ public class OriginalMonsterBattleService {
         }
         if (enemies.isEmpty()) throw new IllegalStateException(title + " không có quái trong bảng gốc.");
         return combatEngine.simulate(stageNumber, stageCode, title, "fightground_" + fightGround,
-                team.units(), enemies, team.aura(), enemyAura, seed, team.artifactSpec(), team.duelDiskSpec());
+                team.units(), enemies, team.aura(), enemyAura, seed, team.artifactSpec(), team.duelDiskSpec(), team.supportSpec());
     }
 
     /** Quái TAB_Monster → đơn vị chiến đấu: chỉ số u_InitialAttribute là chỉ số cuối (2 HP, 3 Công, 4 Thủ, 5 Tốc, 102.. mở rộng). */

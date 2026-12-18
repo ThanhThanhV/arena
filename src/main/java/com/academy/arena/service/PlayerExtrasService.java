@@ -364,6 +364,47 @@ public class PlayerExtrasService {
         return TITLES.stream().filter(t -> t.code().equals(code)).map(Title::name).findFirst().orElse("Tân Binh");
     }
 
+    public static final long RENAME_GEM_COST = 200L;
+
+    @Transactional
+    public ProfileCardDto renamePlayer(String newName) {
+        String clean = newName == null ? "" : newName.trim();
+        if (clean.length() < 2 || clean.length() > 20) {
+            throw new IllegalArgumentException("Tên nhân vật phải dài từ 2 đến 20 ký tự.");
+        }
+        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        if (clean.equals(p.getUsername())) {
+            return cardDto(p);
+        }
+        long cost = p.getRenameCount() == 0 ? 0L : RENAME_GEM_COST;
+        if (cost > 0 && p.getGems() < cost) {
+            throw new IllegalStateException("Cần " + cost + " Kim Cương để đổi tên nhân vật.");
+        }
+        if (cost > 0) {
+            p.setGems(p.getGems() - cost);
+        }
+        p.setUsername(clean);
+        p.setRenameCount(p.getRenameCount() + 1);
+        return cardDto(playerRepo.save(p));
+    }
+
+    @Transactional
+    public ProfileCardDto setAvatar(String modelId) {
+        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        String clean = modelId == null ? "" : modelId.trim();
+        if (clean.isEmpty() || "0".equals(clean)) {
+            p.setAvatarModelId(null);
+            return cardDto(playerRepo.save(p));
+        }
+        if (!clean.matches("^[0-9]{3,10}$")) {
+            throw new IllegalArgumentException("Mã ảnh đại diện không hợp lệ.");
+        }
+        p.setAvatarModelId(clean);
+        return cardDto(playerRepo.save(p));
+    }
+
     @Transactional
     public ProfileCardDto setTitle(String code) {
         PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
@@ -414,8 +455,17 @@ public class PlayerExtrasService {
                     })
                     .toList();
         }
+        long nextRenameCost = p.getRenameCount() == 0 ? 0L : RENAME_GEM_COST;
+        String avatarModel = p.getAvatarModelId();
+        if ((avatarModel == null || avatarModel.isBlank()) && !showcase.isEmpty()) {
+            String ak = showcase.get(0).assetKey();
+            if (ak != null && ak.startsWith("sanim_")) {
+                avatarModel = ak.substring("sanim_".length());
+            }
+        }
         return new ProfileCardDto(p.getId(), p.getUsername(), p.getPlayerLevel(), welfareService.getVipPerks(p.getId()).vipLevel(),
-                code, titleName, p.getHighestClearedStage(), guildName == null ? "Không" : guildName, titles, showcase);
+                code, titleName, p.getHighestClearedStage(), guildName == null ? "Không" : guildName, titles, showcase,
+                p.getRenameCount(), nextRenameCost, avatarModel);
     }
 
     private static Set<String> split(String raw) {

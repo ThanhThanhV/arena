@@ -22,11 +22,45 @@ public record SkillDefinition(
         boolean dispelsEnemies,
         boolean grantsTeamBuff,
         int hitCount,
-        double healMaxHpPct
+        double healMaxHpPct,
+        boolean splitsDamageAcrossTargets,
+        boolean revivesAlly,
+        boolean shieldScalesWithHp,
+        double skillLifeStealPct,
+        boolean healSelfOnly
 ) {
     public SkillDefinition {
         hitCount = Math.max(1, hitCount);
         healMaxHpPct = Math.max(0.0, healMaxHpPct);
+        skillLifeStealPct = Math.max(0.0, Math.min(1.0, skillLifeStealPct));
+    }
+
+    public SkillDefinition(
+            String name,
+            String description,
+            SkillTargetType targetType,
+            double multiplier,
+            double healMultiplier,
+            StatusEffectType effectType,
+            double effectChance,
+            int effectDuration,
+            double effectPower,
+            boolean grantsTeamShield,
+            double teamShieldMult,
+            double selfShieldMult,
+            int firstCastRound,
+            int cooldown,
+            boolean cleansesAllies,
+            boolean dispelsEnemies,
+            boolean grantsTeamBuff,
+            int hitCount,
+            double healMaxHpPct
+    ) {
+        this(name, description, targetType, multiplier, healMultiplier,
+                effectType, effectChance, effectDuration, effectPower,
+                grantsTeamShield, teamShieldMult, selfShieldMult,
+                firstCastRound, cooldown, cleansesAllies, dispelsEnemies, grantsTeamBuff, hitCount, healMaxHpPct,
+                false, false, false, 0.0, false);
     }
 
     public SkillDefinition(
@@ -170,7 +204,8 @@ public record SkillDefinition(
                 name, description, targetType, multiplier, healMultiplier,
                 effectType, effectChance, effectDuration, effectPower,
                 grantsTeamShield, teamShieldMult, selfShieldMult,
-                firstCastRound, cooldown, cleansesAllies, dispelsEnemies, grantsTeamBuff, Math.max(1, hits), healMaxHpPct
+                firstCastRound, cooldown, cleansesAllies, dispelsEnemies, grantsTeamBuff, Math.max(1, hits), healMaxHpPct,
+                splitsDamageAcrossTargets, revivesAlly, shieldScalesWithHp, skillLifeStealPct, healSelfOnly
         );
     }
 
@@ -179,7 +214,8 @@ public record SkillDefinition(
                 name, description, targetType, multiplier, healMultiplier,
                 effectType, effectChance, effectDuration, effectPower,
                 grantsTeamShield, teamShieldMult, selfShieldMult,
-                firstCastRound, cooldown, cleansesAllies, dispelsEnemies, grantsTeamBuff, hitCount, Math.max(0.0, pct)
+                firstCastRound, cooldown, cleansesAllies, dispelsEnemies, grantsTeamBuff, hitCount, Math.max(0.0, pct),
+                splitsDamageAcrossTargets, revivesAlly, shieldScalesWithHp, skillLifeStealPct, healSelfOnly
         );
     }
 }

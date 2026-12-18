@@ -49,6 +49,9 @@ class TalentSystemTest {
     private HeroInstanceRepository heroRepo;
 
     @Autowired
+    private com.academy.arena.repository.OriginalHeroInstanceRepository originalHeroRepo;
+
+    @Autowired
     private PlayerProfileRepository playerRepo;
 
     @Autowired
@@ -809,6 +812,14 @@ class TalentSystemTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.duelDisk.tier").value(3))
                 .andExpect(jsonPath("$.duelDisk.inheritancePct").value(20));
+
+        // Đưa tướng gốc trong đội hình lên Lv.80 để luôn sống qua hiệp 4 (vì đội hình gốc không còn cộng chỉ số ảo từ Duel Disk legacy)
+        originalHeroRepo.findAll().forEach(h -> {
+            if (h.getLevel() < 80) {
+                h.setLevel(80);
+                originalHeroRepo.save(h);
+            }
+        });
 
         // 6. Battle World Boss (guaranteed multi-round fight) -> verify DUEL_DISK_SKILL fires in battle report & rotates monsters!
         MvcResult bossRes = mockMvc.perform(post("/api/pve/boss/battle").with(csrf()).session(session))

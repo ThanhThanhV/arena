@@ -30,7 +30,13 @@ public final class Epic13BDtos {
 
     public record ProfileCardDto(Long id, String username, int level, int vipLevel, String titleCode, String titleName,
                                  int highestClearedStage, String guildName, List<TitleDto> titles,
-                                 List<HeroShowcaseDto> showcase) {
+                                 List<HeroShowcaseDto> showcase, int renameCount, long nextRenameGemCost,
+                                 String avatarModelId) {
+        public ProfileCardDto(Long id, String username, int level, int vipLevel, String titleCode, String titleName,
+                              int highestClearedStage, String guildName, List<TitleDto> titles,
+                              List<HeroShowcaseDto> showcase) {
+            this(id, username, level, vipLevel, titleCode, titleName, highestClearedStage, guildName, titles, showcase, 0, 0L, null);
+        }
     }
 
     public record HeroShowcaseDto(String name, String assetKey, int level, int stars) {

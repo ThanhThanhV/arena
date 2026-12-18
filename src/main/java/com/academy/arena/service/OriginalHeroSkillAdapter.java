@@ -3,6 +3,7 @@ package com.academy.arena.service;
 import com.academy.arena.domain.catalog.OriginalBufferCatalog;
 import com.academy.arena.domain.catalog.OriginalHeroSkillLevel;
 import com.academy.arena.domain.catalog.SkillDefinition;
+import com.academy.arena.domain.enums.CombatPassiveType;
 import com.academy.arena.domain.enums.SkillTargetType;
 import com.academy.arena.domain.enums.StatusEffectType;
 import org.springframework.stereotype.Service;
@@ -45,6 +46,12 @@ public class OriginalHeroSkillAdapter {
     private static final Pattern SHIELD_PCT_PATTERN = Pattern.compile(
             "khiên[^.;]{0,55}?(\\d+(?:[.,]\\d+)?)\\s*%",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+    private static final Pattern SKILL_LIFESTEAL_PATTERN = Pattern.compile(
+            "(?:hồi(?:\\s*phục)?[^.;]{0,35}?(\\d+(?:[.,]\\d+)?)\\s*%[^.;]{0,20}?(?:sát\\s*thương|s\\.thương|st)|dựa\\s*vào\\s*(\\d+(?:[.,]\\d+)?)\\s*%[^.;]{0,20}?(?:sát\\s*thương|s\\.thương|st)[^.;]{0,25}?hồi)",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+    private static final Pattern COUNTER_CHANCE_PATTERN = Pattern.compile(
+            "(\\d+(?:[.,]\\d+)?)\\s*%\\s*(?:tỉ\\s*lệ|tỷ\\s*lệ)?\\s*phản\\s*(?:kích|công)",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
     private static final Pattern CHANCE_PCT_PATTERN = Pattern.compile(
             "(\\d+(?:[.,]\\d+)?)\\s*%\\s*(?:tỉ\\s*lệ|tỷ\\s*lệ|xác\\s*suất|kèm|gây)",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
@@ -59,8 +66,25 @@ public class OriginalHeroSkillAdapter {
             SkillDefinition ultimateSkill,
             String passiveName,
             String passiveDesc,
-            boolean magicDamage
-    ) { }
+            boolean magicDamage,
+            CombatPassiveType combatPassiveType,
+            String passive2Name,
+            String passive2Desc,
+            double passive2Value,
+            double passiveCounterChance
+    ) {
+        public CompiledKit(
+                String normalAttackName,
+                SkillDefinition activeSkill1,
+                SkillDefinition ultimateSkill,
+                String passiveName,
+                String passiveDesc,
+                boolean magicDamage
+        ) {
+            this(normalAttackName, activeSkill1, ultimateSkill, passiveName, passiveDesc, magicDamage,
+                    null, "", "", 0.0, 0.50);
+        }
+    }
 
     private final OriginalBufferCatalog bufferCatalog;
 
@@ -109,7 +133,112 @@ public class OriginalHeroSkillAdapter {
                 .reduce((a, b) -> a + " | " + b)
                 .orElse("");
 
-        return new CompiledKit(normalName, skill1, skill2, passiveName, passiveDesc, isMagic);
+        CompiledPassive cp = (profile.originalHeroId() == 52517L)
+                ? CompiledPassive.NONE
+                : compileCombatPassive(passiveSkills);
+
+        return new CompiledKit(normalName, skill1, skill2, passiveName, passiveDesc, isMagic,
+                cp.type(), cp.name(), cp.desc(), cp.value(), cp.counterChance());
+    }
+
+    private record CompiledPassive(CombatPassiveType type, String name, String desc, double value, double counterChance) {
+        static final CompiledPassive NONE = new CompiledPassive(null, "", "", 0.0, 0.50);
+    }
+
+    /** Biên dịch kỹ năng bị động chiến đấu (TAB_Skill type=3 có script kích hoạt) cho 95 tướng canonical. */
+    private static CompiledPassive compileCombatPassive(List<OriginalHeroSkillLevel> passives) {
+        if (passives == null || passives.isEmpty()) {
+            return CompiledPassive.NONE;
+        }
+        for (OriginalHeroSkillLevel sk : passives) {
+            String desc = sk.description() == null ? "" : sk.description();
+            String lower = desc.toLowerCase(Locale.ROOT);
+            String name = (sk.name() == null || sk.name().isBlank()) ? "Nội tại" : sk.name();
+
+            // 1. Phản kích khi bị tấn công (Jotaro, Saber, Titania...)
+            if ((lower.contains("bị tấn công") || lower.contains("chịu tấn công"))
+                    && (lower.contains("phản kích") || lower.contains("phản công"))) {
+                double chance = 0.50;
+                Matcher cm = COUNTER_CHANCE_PATTERN.matcher(desc);
+                if (cm.find()) {
+                    double p = parsePct(cm.group(1));
+                    if (p >= 0.15 && p <= 1.0) chance = p;
+                }
+                double dmgMult = 0.80;
+                Matcher dm = DAMAGE_PCT_PATTERN.matcher(desc);
+                if (dm.find()) {
+                    String g = dm.group(1) != null ? dm.group(1) : dm.group(2);
+                    double v = parsePct(g);
+                    if (v >= 0.30 && v <= 2.0) dmgMult = v;
+                } else {
+                    Matcher atkM = Pattern.compile("bằng\\s*(\\d+(?:[.,]\\d+)?)\\s*%\\s*(?:lực\\s*công|tấn\\s*công|công)",
+                            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE).matcher(desc);
+                    if (atkM.find()) {
+                        double v = parsePct(atkM.group(1));
+                        if (v >= 0.30 && v <= 2.0) dmgMult = v;
+                    }
+                }
+                return new CompiledPassive(CombatPassiveType.COUNTER_ATTACK, name, desc, dmgMult, chance);
+            }
+
+            // 2. Tạo Khiên đầu lượt (Valkyrie...)
+            if (lower.contains("bắt đầu mỗi lượt") && lower.contains("khiên")) {
+                double shieldVal = 0.12;
+                Matcher sm = SHIELD_PCT_PATTERN.matcher(desc);
+                if (sm.find()) {
+                    double v = parsePct(sm.group(1));
+                    if (v >= 0.05 && v <= 0.35) shieldVal = v;
+                }
+                boolean teamShield = lower.contains("phe ta") || lower.contains("đồng đội") || lower.contains("đơn vị hp thấp nhất");
+                return new CompiledPassive(
+                        teamShield ? CombatPassiveType.START_ROUND_TEAM_SHIELD : CombatPassiveType.START_ROUND_SELF_SHIELD,
+                        name, desc, shieldVal, 0.50);
+            }
+
+            // 3. Tăng sát thương lên mục tiêu đang có debuff (Asuna, Kakashi, Killua, Asta...)
+            if ((lower.contains("mất hp") || lower.contains("choáng") || lower.contains("thiêu đốt")
+                    || lower.contains("trúng độc") || lower.contains("debuff") || lower.contains("trạng thái xấu"))
+                    && (lower.contains("sát thương") || lower.contains("s.thương")) && lower.contains("tăng")) {
+                double bonus = 0.15;
+                Matcher bm = Pattern.compile("tăng\\s*(\\d+(?:[.,]\\d+)?)\\s*%").matcher(desc);
+                if (bm.find()) {
+                    double v = parsePct(bm.group(1));
+                    if (v >= 0.03 && v <= 0.50) bonus = v;
+                }
+                return new CompiledPassive(CombatPassiveType.BONUS_VS_DEBUFFED, name, desc, bonus, 0.50);
+            }
+
+            // 4. Kết liễu / tăng ST lên mục tiêu thấp máu (Marisa, Kenshiro, Beerus...)
+            if ((lower.contains("hp thấp hơn 50%") || lower.contains("đánh bại đối thủ") || lower.contains("kích sát"))
+                    && (lower.contains("sát thương") || lower.contains("hồi phục hp"))) {
+                double bonus = 0.15;
+                Matcher bm = Pattern.compile("tăng\\s*(\\d+(?:[.,]\\d+)?)\\s*%").matcher(desc);
+                if (bm.find()) {
+                    double v = parsePct(bm.group(1));
+                    if (v >= 0.05 && v <= 0.45) bonus = v;
+                }
+                return new CompiledPassive(CombatPassiveType.EXECUTE_FINISHER, name, desc, bonus, 0.50);
+            }
+
+            // 5. Tích tầng tăng Công sau khi ra tay (Ichigo, Mikasa, Ayanami Rei...)
+            if ((lower.contains("ra tay") || lower.contains("mỗi lần tấn công") || lower.contains("mỗi khi bị tấn công"))
+                    && (lower.contains("tăng") && (lower.contains("lực công") || lower.contains("tấn công")))) {
+                double perStack = 0.05;
+                Matcher bm = Pattern.compile("tăng\\s*(\\d+(?:[.,]\\d+)?)\\s*%").matcher(desc);
+                if (bm.find()) {
+                    double v = parsePct(bm.group(1));
+                    if (v >= 0.01 && v <= 0.15) perStack = v;
+                }
+                return new CompiledPassive(CombatPassiveType.RAMPING_ATK_ON_CAST, name, desc, perStack, 0.50);
+            }
+
+            // 6. Hồi HP đồng đội (Tsunade...)
+            if ((lower.contains("hồi hp cho toàn thể phe ta") || lower.contains("hồi phục hp") && lower.contains("phe ta"))
+                    && !lower.contains("tử vong")) {
+                return new CompiledPassive(CombatPassiveType.POST_SKILL_HEAL_LOWEST, name, desc, 0.35, 0.50);
+            }
+        }
+        return CompiledPassive.NONE;
     }
 
     /**
@@ -180,11 +309,15 @@ public class OriginalHeroSkillAdapter {
         // 1. Sát thương & số hit
         double multiplier = 0.0;
         int hitCount = 1;
+        boolean splitsDamage = skill.hurtType() > 0
+                && (lower.contains("phân chia") || lower.contains("chia đều")
+                || (lower.contains("tổng s.thương") && (lower.contains("tất cả đơn vị") || lower.contains("toàn thể"))));
         if (skill.hurtType() > 0) {
             Matcher multi = MULTI_HIT_PATTERN.matcher(desc);
             if (multi.find()) {
                 hitCount = Math.max(1, Math.min(8, Integer.parseInt(multi.group(1))));
-                multiplier = parsePct(multi.group(2));
+                // Tổng hệ số sát thương = số đòn * % mỗi đòn (VD: Mikasa 3 lần 106% = 318% chia 3 hit)
+                multiplier = parsePct(multi.group(2)) * hitCount;
             } else {
                 Matcher dmg = DAMAGE_PCT_PATTERN.matcher(desc);
                 if (dmg.find()) {
@@ -200,14 +333,24 @@ public class OriginalHeroSkillAdapter {
             if (multiplier <= 0.0) {
                 multiplier = 1.25 + Math.max(0, skill.level() - 1) * 0.15;
             }
-            // Giữ biên độ hợp lý tránh số mô tả phụ (ví dụ 1000% hoặc 5% bonus nhỏ) phá vỡ engine
-            multiplier = Math.max(0.45, Math.min(4.50, multiplier));
+            double maxCap = splitsDamage ? 6.50 : 4.50;
+            multiplier = Math.max(0.30, Math.min(maxCap, multiplier));
         }
 
-        // 2. Hồi máu (theo Công hoặc theo % HP tối đa)
+        // 2. Hồi máu (theo Công, theo % HP tối đa, hoặc hút máu % sát thương) & Hồi sinh đồng đội
         double healMultiplier = 0.0;
         double healMaxHpPct = 0.0;
+        double skillLifeStealPct = 0.0;
+        boolean healSelfOnly = lower.contains("hồi cho bản thân") || lower.contains("hồi hp cho bản thân");
+        boolean revivesAlly = skill.hurtType() == 0
+                && lower.contains("hồi sinh")
+                && !lower.contains("cấm hồi sinh");
         if (lower.contains("hồi") && (lower.contains("hp") || lower.contains("máu") || lower.contains("sinh lực") || lower.contains("trị liệu"))) {
+            Matcher lsM = SKILL_LIFESTEAL_PATTERN.matcher(desc);
+            if (skill.hurtType() > 0 && lsM.find()) {
+                String g = lsM.group(1) != null ? lsM.group(1) : lsM.group(2);
+                skillLifeStealPct = Math.max(0.05, Math.min(0.80, parsePct(g)));
+            }
             Matcher maxHpM = HEAL_MAX_HP_PATTERN.matcher(desc);
             if (maxHpM.find()) {
                 healMaxHpPct = Math.min(0.80, parsePct(maxHpM.group(1)));
@@ -259,11 +402,16 @@ public class OriginalHeroSkillAdapter {
         boolean grantsTeamShield = false;
         double teamShieldMult = 0.0;
         double selfShieldMult = 0.0;
+        boolean shieldScalesWithHp = false;
         if (hasShieldBuffer || lower.contains("khiên")) {
-            double shieldMult = 1.00;
+            shieldScalesWithHp = lower.contains("khiên") && (lower.contains("hp tối đa") || lower.contains("giới hạn hp") || lower.contains("sinh lực"));
+            double shieldMult = shieldScalesWithHp ? 0.15 : 1.00;
             Matcher shM = SHIELD_PCT_PATTERN.matcher(desc);
             if (shM.find()) {
-                shieldMult = Math.max(0.40, Math.min(2.50, parsePct(shM.group(1))));
+                double parsed = parsePct(shM.group(1));
+                shieldMult = shieldScalesWithHp
+                        ? Math.max(0.05, Math.min(0.80, parsed))
+                        : Math.max(0.40, Math.min(2.50, parsed));
             }
             if (isAllyTarget(targetType) && targetType != SkillTargetType.HIGHEST_ATK_ALLY) {
                 grantsTeamShield = true;
@@ -273,10 +421,16 @@ public class OriginalHeroSkillAdapter {
             }
         }
 
-        boolean cleansesAllies = lower.contains("thanh tẩy")
-                || lower.contains("xóa hiệu quả bất lợi")
-                || lower.contains("xóa debuff")
-                || lower.contains("giải trừ hiệu quả bất lợi");
+        // Loại bỏ cụm "không thể thanh tẩy" / "không bị thanh tẩy" trước khi nhận diện kỹ năng thanh tẩy đồng đội
+        String cleanDesc = lower
+                .replace("không thể thanh tẩy", "")
+                .replace("ko thể thanh tẩy", "")
+                .replace("không bị thanh tẩy", "")
+                .replace("có thể thanh tẩy", "");
+        boolean cleansesAllies = cleanDesc.contains("thanh tẩy")
+                || cleanDesc.contains("xóa hiệu quả bất lợi")
+                || cleanDesc.contains("xóa debuff")
+                || cleanDesc.contains("giải trừ hiệu quả bất lợi");
         boolean dispelsEnemies = lower.contains("xua tan")
                 || lower.contains("xóa buff")
                 || lower.contains("xóa hiệu quả có lợi")
@@ -306,7 +460,12 @@ public class OriginalHeroSkillAdapter {
                 dispelsEnemies,
                 grantsTeamBuff,
                 hitCount,
-                healMaxHpPct
+                healMaxHpPct,
+                splitsDamage,
+                revivesAlly,
+                shieldScalesWithHp,
+                skillLifeStealPct,
+                healSelfOnly
         );
     }
 

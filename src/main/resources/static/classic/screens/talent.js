@@ -184,7 +184,7 @@ export async function openHvbvLearnTalent(hero, slotIndex) {
             if (!sel.own) { showToast(`Chưa có vật phẩm [${sel.t.name}] trong túi — đổi ở Tiệm Thiên Phú.`, true); return; }
             withActionLock(async () => {
                 try {
-                    await GameApi.equipTalent(h.id, slotIndex, sel.own.best.id);
+                    await GameApi.equipOriginalTalent(h.id, slotIndex, sel.own.best.id);
                     ui.close();
                     showToast(`Lĩnh hội [${sel.t.name} ${ROMAN[g]}] cho ${h.name}!`);
                     await refreshState();
@@ -303,7 +303,7 @@ export async function openHvbvTalentSkillUp(hero, slot, helpers = {}) {
             if (!ok) return;
             withActionLock(async () => {
                 try {
-                    await GameApi.unequipTalent(h.id, s.slotIndex);
+                    await GameApi.unequipOriginalTalent(h.id, s.slotIndex);
                     ui.close();
                     showToast(`Đã quên [${s.name}] — vật phẩm trả về Túi Đồ.`);
                     await refreshState();

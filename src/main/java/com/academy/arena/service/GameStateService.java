@@ -117,6 +117,36 @@ public class GameStateService {
     }
 
     @Transactional
+    public PlayerProfileDto getSummaryProfile() {
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        int quickUsed = GameTime.today().equals(profile.getQuickBattleResetDate())
+                ? profile.getQuickBattleUsedToday() : 0;
+        WelfareService.VipPerks vip = welfareService.getVipPerks(profile.getId());
+        return new PlayerProfileDto(
+                profile.getId(),
+                profile.getUsername(),
+                profile.getPlayerLevel(),
+                profile.getGold(),
+                profile.getHeroExp(),
+                profile.getBreakthroughStones(),
+                profile.getGems(),
+                profile.getSummonTickets(),
+                profile.getHighestClearedStage(),
+                profile.getFormationPattern(),
+                profile.getPityCounter(),
+                quickUsed,
+                AfkService.MAX_DAILY_QUICK_BATTLES + vip.extraQuickBattles(),
+                profile.getSoulCoins(),
+                profile.getTalentEssence(),
+                profile.getSigilShards(),
+                profile.getEquippedArtifactCode(),
+                vip.vipLevel(),
+                vip.vipExp(),
+                SummonService.MAX_HERO_SLOTS
+        );
+    }
+
+    @Transactional
     public GameStateDto getFullState() {
         PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
         int quickUsed = GameTime.today().equals(profile.getQuickBattleResetDate())

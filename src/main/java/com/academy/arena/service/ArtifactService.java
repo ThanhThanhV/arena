@@ -106,9 +106,6 @@ public class ArtifactService {
 
         inst.setLevel(inst.getLevel() + 1);
         inst = artifactRepo.save(inst);
-        if (missionService != null) {
-            missionService.recordProgress(profile.getId(), OriginalMissionService.TYPE_ARTIFACT_UNLOCK, 1);
-        }
         return toDto(def, inst, profile);
     }
 

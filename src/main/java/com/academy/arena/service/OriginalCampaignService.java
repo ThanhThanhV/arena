@@ -107,6 +107,12 @@ public class OriginalCampaignService {
     private final StatCalculatorService statCalc;
     private final OriginalMonsterBattleService monsterBattle;
     private OriginalMissionService missionService;
+    private OriginalVideoService videoService;
+
+    @Autowired(required = false)
+    public void setVideoService(OriginalVideoService videoService) {
+        this.videoService = videoService;
+    }
     private OriginalVipService vipService;
 
     @Autowired(required = false)
@@ -332,6 +338,9 @@ public class OriginalCampaignService {
         BattleReportDto report = new BattleReportDto(sim.stageNumber(), sim.stageCode(), sim.stageTitle(),
                 sim.backgroundKey(), sim.victory(), sim.totalRounds(), sim.playerAura(), sim.enemyAura(),
                 sim.initialUnits(), sim.events(), bundle(award, sim.victory()));
+        if (videoService != null) {
+            videoService.recordBattle(p, "CAMPAIGN", level.name(), level.stageName(), report);
+        }
         return new ChallengeResultDto(report, sim.victory(), st.getLevelId(), level.openLevel(), award, lvBefore,
                 p.getPlayerLevel());
     }

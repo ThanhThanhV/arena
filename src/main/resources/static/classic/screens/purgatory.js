@@ -8,6 +8,7 @@ import { playBattle } from './battle.js';
 import { openLine } from './line.js';
 import { openRankDetail } from './rank.js';
 import { openTower } from './tower.js';
+import { openRaceTower } from './race-tower.js';
 import { openShopCentre } from './misc.js';
 
 const HEAD = '/classic-game/res/icon/HeroHead/herohead_';
@@ -61,8 +62,10 @@ function makeItemWrap(it, size = 90) {
 // ============================================================================
 // 1. Màn Chọn Tháp (UITowerChoice): Tháp Vô Tận + Cung Hades
 // ============================================================================
+let choiceRenderSeq = 0;
 async function renderTowerChoice() {
     if (!choiceUi) return;
+    const seq = ++choiceRenderSeq;
     const ui = choiceUi;
     const list = ui.el('ListView_Tran');
     const tpl = ui.el('Panel_Tran');
@@ -70,15 +73,19 @@ async function renderTowerChoice() {
 
     let towerData = null;
     let purData = null;
+    let raceTowers = [];
     try {
-        [towerData, purData] = await Promise.all([
-            GameApi.getOriginalTower(),
-            GameApi.getOriginalPurgatory(),
+        // Gọi getOriginalTower() trước để khởi tạo bản ghi OriginalPveState, tránh xung đột lạc quan HTTP 409 với getOriginalPurgatory()
+        towerData = await GameApi.getOriginalTower();
+        [purData, raceTowers] = await Promise.all([
+            GameApi.getOriginalPurgatory().catch(() => ({ open: false, openTowerFloor: 400, layer: 0, maxLayer: 600, totalStars: 0 })),
+            GameApi.getOriginalRaceTowers().catch(() => []),
         ]);
     } catch (e) {
         showToast(e.message || 'Không tải được dữ liệu Tháp', true);
         return;
     }
+    if (seq !== choiceRenderSeq || choiceUi !== ui) return;
 
     const entries = [
         {
@@ -150,16 +157,18 @@ async function renderTowerChoice() {
             openLv.classList.toggle('hvu-hide', entry.unlocked);
             openLv.textContent = entry.openText;
             openLv.style.left = '24px';
+            openLv.style.bottom = '18px';
             openLv.style.width = '628px';
             openLv.style.justifyContent = 'center';
-            openLv.style.fontSize = '24px';
+            openLv.style.fontSize = '22px';
             openLv.style.color = '#ffe58f';
             openLv.style.textShadow = '0 2px 4px #000';
         }
 
-        // Nhãn tiến độ gọn góc trên phải của thẻ
+        // Xóa badge cũ (nếu có) trước khi gắn nhãn tiến độ gọn góc trên phải của thẻ
+        card.querySelectorAll('.cl-tc-badge').forEach((el) => el.remove());
         const badge = document.createElement('div');
-        badge.className = 'hvu hvu-text';
+        badge.className = 'hvu hvu-text cl-tc-badge';
         badge.style.cssText = 'right:26px;top:18px;padding:4px 14px;height:32px;border-radius:14px;'
             + 'background:rgba(16,12,28,.82);border:1px solid rgba(255,214,120,.65);'
             + 'font-size:18px;font-weight:700;color:#ffe9a6;text-shadow:0 1px 2px #000;z-index:4';
@@ -179,6 +188,69 @@ async function renderTowerChoice() {
 
         list.appendChild(card);
     });
+
+    // Tháp Hệ gốc (Panel_Race — 5 tháp Khoa Học / Ma Pháp / Chiến Đấu / Thần Minh / Ác Ma)
+    const raceTpl = ui.el('Panel_Race');
+    if (raceTpl && Array.isArray(raceTowers) && raceTowers.length > 0) {
+        const racePanel = raceTpl.cloneNode(true);
+        racePanel.classList.remove('hvu-hide');
+        racePanel.style.position = 'relative';
+        racePanel.style.left = '';
+        racePanel.style.bottom = '';
+        racePanel.style.flex = '0 0 570px';
+
+        const byRace = new Map(raceTowers.map((rt) => [Number(rt.raceType), rt]));
+        for (let idx = 1; idx <= 5; idx++) {
+            const raceType = idx + 1; // Image_race_1..5 -> RaceType 2..6
+            const img = racePanel.querySelector(`[data-n="Image_race_${idx}"]`);
+            if (!img) continue;
+            const rt = byRace.get(raceType);
+            const lvEl = img.querySelector('[data-n="Text_lv"]');
+            const timeEl = img.querySelector('[data-n="Text_time"]');
+            const unlocked = Boolean(rt?.unlocked);
+
+            if (lvEl) {
+                lvEl.textContent = rt ? `Ải ${fmt(rt.floor)}` : 'Ải 0';
+                lvEl.style.width = '180px';
+                lvEl.style.justifyContent = 'center';
+            }
+            if (timeEl) {
+                const cleanDesc = (rt?.openDesc || '').replace(/#C\([^)]*\)/g, '').trim();
+                timeEl.textContent = unlocked
+                    ? (cleanDesc || 'Đang mở')
+                    : `Lv.${rt?.openLevel || 140} mở`;
+                timeEl.style.width = '180px';
+                timeEl.style.justifyContent = 'center';
+                timeEl.style.fontSize = '18px';
+                timeEl.style.color = unlocked ? '#a7f3d0' : '#fde68a';
+                timeEl.style.textShadow = '0 1px 3px #000';
+            }
+            img.style.filter = unlocked ? '' : 'grayscale(.65) brightness(.8)';
+            img.classList.add('hvu-clickable');
+            img.title = rt ? `${rt.name} — Tầng ${rt.floor}/${rt.maxFloor}` : '';
+
+            // Chấm đỏ nếu có mốc thưởng nhận được
+            if (rt && rt.claimableStageClearCount > 0) {
+                const dot = document.createElement('div');
+                dot.className = 'hvu hvu-text';
+                dot.style.cssText = 'right:18px;top:16px;min-width:26px;height:26px;padding:0 6px;border-radius:13px;'
+                    + 'justify-content:center;background:#e11d48;border:2px solid #fff;font-size:15px;font-weight:800;color:#fff;z-index:8';
+                dot.textContent = String(rt.claimableStageClearCount);
+                img.appendChild(dot);
+            }
+
+            img.onclick = (ev) => {
+                ev.stopPropagation();
+                if (!rt) return;
+                if (!unlocked) {
+                    showToast(`${rt.name} mở khi đạt cấp ${rt.openLevel}.`, true);
+                    return;
+                }
+                openRaceTower(rt.raceType, { onClose: () => renderTowerChoice() });
+            };
+        }
+        list.appendChild(racePanel);
+    }
 }
 
 export async function openTowerChoice() {

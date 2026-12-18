@@ -51,4 +51,14 @@ public class AuthApiController {
     public AuthStatusDto logout(HttpServletRequest request, HttpServletResponse response) {
         return authService.logout(request, response);
     }
+
+    public record ChangePasswordRequest(String currentPassword, String newPassword) { }
+
+    @PostMapping("/change-password")
+    public AuthStatusDto changePassword(@RequestBody ChangePasswordRequest req) {
+        if (req == null) {
+            throw new IllegalArgumentException("Thiếu thông tin đổi mật khẩu.");
+        }
+        return authService.changePassword(req.currentPassword(), req.newPassword());
+    }
 }

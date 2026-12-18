@@ -100,6 +100,74 @@ public class OriginalEquipmentCatalog {
 
     public record Attribute(int attributeId, int value) { }
 
+    /** Một bậc hiệu ứng bộ trang bị chuẩn TAB_EquipSuite_1.lua (2 món +HP%, 3 món +Công%, 4 món +HP%). */
+    public record SuiteTier(int quality, int star, int twoPieceHpBps, int threePieceAtkBps, int fourPieceHpBps) { }
+
+    /** Một mốc bộ trang bị đang được kích hoạt trên tướng (chuẩn UITipsEquip.lua:422-526). */
+    public record ActiveSuiteLine(int pieceCount, int quality, int star, int attrId, int valueBps) { }
+
+    private static final List<SuiteTier> EQUIP_SUITES = List.of(
+            new SuiteTier(3, 3, 200, 300, 100),
+            new SuiteTier(4, 1, 400, 500, 200),
+            new SuiteTier(4, 2, 500, 700, 400),
+            new SuiteTier(4, 3, 700, 900, 400),
+            new SuiteTier(4, 4, 800, 1100, 500),
+            new SuiteTier(5, 1, 1000, 1300, 500),
+            new SuiteTier(5, 2, 1100, 1500, 600),
+            new SuiteTier(5, 3, 1200, 1700, 700),
+            new SuiteTier(5, 4, 1400, 1900, 700),
+            new SuiteTier(5, 5, 1500, 2000, 800),
+            new SuiteTier(6, 6, 1600, 2100, 800)
+    );
+
+    public static SuiteTier suiteTierFor(int quality, int star) {
+        if (quality >= 6) return EQUIP_SUITES.get(EQUIP_SUITES.size() - 1);
+        for (SuiteTier st : EQUIP_SUITES) {
+            if (st.quality() == quality && st.star() == star) return st;
+        }
+        return null;
+    }
+
+    /**
+     * Tính các mốc hiệu ứng bộ trang bị 2/3/4 món đang kích hoạt chuẩn APK (TAB_EquipSuite + UITipsEquip.lua:422-526):
+     * lọc trang bị đủ chuẩn bộ (Quality >= 4 hoặc Quality == 3 && Star >= 3), sắp xếp giảm dần theo (Quality, Star),
+     * mốc (i+1) món dùng đúng chỉ số bộ của trang bị đứng thứ (i+1) (nút thắt cao nhất của cụm i+1 món).
+     */
+    public static List<ActiveSuiteLine> computeActiveSuiteLines(List<EquipmentItem> equippedItems) {
+        if (equippedItems == null || equippedItems.size() < 2) return List.of();
+        List<EquipmentItem> eligible = equippedItems.stream()
+                .filter(it -> it != null && (it.quality() >= 4 || (it.quality() == 3 && it.star() >= 3)))
+                .sorted(java.util.Comparator.comparingInt(EquipmentItem::quality).reversed()
+                        .thenComparing(java.util.Comparator.comparingInt(EquipmentItem::star).reversed()))
+                .toList();
+        if (eligible.size() < 2) return List.of();
+        List<ActiveSuiteLine> lines = new ArrayList<>(3);
+        for (int i = 1; i <= 3 && i < eligible.size(); i++) {
+            EquipmentItem bottleneck = eligible.get(i);
+            SuiteTier tier = suiteTierFor(bottleneck.quality(), bottleneck.star());
+            if (tier == null) continue;
+            int pieceCount = i + 1;
+            int attrId = (pieceCount == 3) ? 11 : 10; // 2 & 4 món: HP% (10), 3 món: Công% (11)
+            int val = switch (pieceCount) {
+                case 2 -> tier.twoPieceHpBps();
+                case 3 -> tier.threePieceAtkBps();
+                default -> tier.fourPieceHpBps();
+            };
+            lines.add(new ActiveSuiteLine(pieceCount, bottleneck.quality(), bottleneck.star(), attrId, val));
+        }
+        return List.copyOf(lines);
+    }
+
+    public static String qualityTierName(int quality) {
+        return switch (quality) {
+            case 3 -> "Tím";
+            case 4 -> "Cam";
+            case 5 -> "Đỏ";
+            case 6 -> "Vàng";
+            default -> "Phẩm " + quality;
+        };
+    }
+
     public record EquipmentItem(int configId, String name, int quality, int star, int itemType,
                                 int buttonType, int sequence, int icon, int sellPrice,
                                 List<Attribute> attributes) {

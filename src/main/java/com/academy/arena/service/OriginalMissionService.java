@@ -112,6 +112,12 @@ public class OriginalMissionService {
     private ArtifactInstanceRepository artifactRepo;
     private WelfareStateRepository welfareRepo;
     private ObjectProvider<CombatTeamBuilderService> teamBuilderProvider;
+    private OriginalActivityService originalActivityService;
+
+    @Autowired(required = false)
+    public void setOriginalActivityService(@org.springframework.context.annotation.Lazy OriginalActivityService originalActivityService) {
+        this.originalActivityService = originalActivityService;
+    }
 
     public OriginalMissionService(
             PlayerBootstrapService bootstrapService,
@@ -262,6 +268,9 @@ public class OriginalMissionService {
         st.setDailyActiveClaimedIds(joinCsvInts(claimed));
         playerRepo.save(player);
         stateRepo.save(st);
+        if (originalActivityService != null) {
+            originalActivityService.addWarPassExp(player.getId(), 50);
+        }
 
         // QUY ƯỚC Q9: Rương năng động mốc 100 điểm tặng thêm 30 EXP VIP để người chơi bản offline có thể thăng cấp VIP
         String vipBonus = "";

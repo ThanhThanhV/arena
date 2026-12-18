@@ -4,17 +4,44 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title th:text="${appTitle}">Học Viện Bá Vương</title>
-<link rel="stylesheet" href="/classic/classic.css?v=c1">
+<link rel="stylesheet" href="/classic/v119/classic.css">
 </head>
 <body>
 <div class="phone-shell" id="classicRoot">
   <div class="cl-layer" id="clCity"></div>
+  <div class="cl-layer cl-hud" id="clCityAct"></div>
   <div class="cl-layer" id="inventoryModal" style="display:none"><div class="hv-bag-sheet"></div></div>
   <div class="cl-layer cl-hud" id="clTitle"></div>
   <div class="cl-layer cl-hud" id="clHud"></div>
   <div id="clMsg" class="cl-msg">Đang tải…</div>
 </div>
-<script src="/assets/hvbv-pack/vendor/spine-webgl-3.5.51.js"></script>
-<script type="module" src="/classic/main.js?v=c16"></script>
+<script data-cfasync="false">
+(function () {
+  var el = document.getElementById('clMsg');
+  function showBootErr(msg) {
+    if (!el || el.hidden) return;
+    el.innerHTML = '<div>' + String(msg || 'Lỗi tải trang').replace(/</g, '&lt;')
+      + '<br><button type="button" onclick="location.reload()" style="margin-top:12px;padding:8px 18px;border-radius:8px;border:1px solid #ffd36b;background:#c96c0a;color:#fff;font-weight:700;cursor:pointer">Tải lại</button></div>';
+  }
+  window.addEventListener('error', function (ev) {
+    if (!window.__hvbvBootStarted && el && !el.hidden) {
+      showBootErr('Lỗi nạp script: ' + (ev.message || (ev.target && ev.target.src) || 'không xác định'));
+    }
+  }, true);
+  window.addEventListener('unhandledrejection', function (ev) {
+    if (!window.__hvbvBootStarted && el && !el.hidden) {
+      var r = ev.reason;
+      showBootErr('Lỗi khởi động: ' + ((r && r.message) || r || 'không xác định'));
+    }
+  });
+  setTimeout(function () {
+    if (!window.__hvbvBootStarted && el && !el.hidden) {
+      showBootErr('Tải quá chậm qua mạng/Cloudflare (module chưa khởi chạy). Hãy kiểm tra kết nối hoặc tắt Rocket Loader trên Cloudflare rồi thử lại.');
+    }
+  }, 15000);
+})();
+</script>
+<script data-cfasync="false" src="/assets/hvbv-pack/vendor/spine-webgl-3.5.51.js"></script>
+<script data-cfasync="false" type="module" src="/classic/v119/main.js"></script>
 </body>
 </html>

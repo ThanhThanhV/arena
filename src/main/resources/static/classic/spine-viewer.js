@@ -25,7 +25,7 @@ const renderer = new spine.webgl.SkeletonRenderer(gl);
 const mvp = new spine.webgl.Matrix4();
 const assets = new spine.webgl.AssetManager(gl);
 
-const cur = { hero: null, model: null, skeleton: null, state: null, bounds: null, anim: null, speed: 1, pma: false }; // texture gốc KHÔNG nhân sẵn alpha (bật sẽ viền xanh)
+const cur = { hero: null, model: null, skeleton: null, state: null, bounds: null, anim: null, speed: 1, pma: false, lastEntry: null }; // texture gốc KHÔNG nhân sẵn alpha (bật sẽ viền xanh)
 let heroes = [];
 let last = performance.now();
 
@@ -138,11 +138,15 @@ async function showModel(hero, model) {
         const skeleton = new spine.Skeleton(data);
         cur.bounds = computeBounds(skeleton, data);
         cur.state = new spine.AnimationState(new spine.AnimationStateData(data));
-        cur.state.data.defaultMix = 0.15;
+        cur.state.data.defaultMix = 0;
         cur.skeleton = skeleton;
+        cur.lastEntry = null;
         const names = data.animations.map(a => a.name);
         cur.anim = names.includes('holdon') ? 'holdon' : (names[0] || null);
-        if (cur.anim) cur.state.setAnimation(0, cur.anim, true);
+        if (cur.anim) {
+            skeleton.setToSetupPose();
+            cur.lastEntry = cur.state.setAnimation(0, cur.anim, true);
+        }
         setMsg('');
         renderBar();
     } catch (e) {
@@ -232,6 +236,11 @@ function frame(now) {
     const sk = cur.skeleton;
     if (sk) {
         cur.state.update(dt * cur.speed);
+        const tr = cur.state.tracks[0];
+        if (tr && tr !== cur.lastEntry) {
+            cur.lastEntry = tr;
+            sk.setToSetupPose();
+        }
         cur.state.apply(sk);
         sk.updateWorldTransform();
         const b = cur.bounds;

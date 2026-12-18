@@ -14,6 +14,7 @@ import com.academy.arena.dto.TalentMergeResultDto;
 import com.academy.arena.repository.HeroInstanceRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
 import com.academy.arena.repository.TalentItemRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -57,6 +58,12 @@ public class TalentService {
     private final TalentItemRepository talentItemRepo;
     private final HeroService heroService;
     private final QuestService questService;
+    private OriginalRewardService rewardService;
+
+    @Autowired(required = false)
+    public void setRewardService(OriginalRewardService rewardService) {
+        this.rewardService = rewardService;
+    }
 
     public TalentService(PlayerBootstrapService bootstrapService,
                          PlayerProfileRepository playerRepo,
@@ -99,11 +106,17 @@ public class TalentService {
         return MERGE_GOLD_COSTS[currentGrade];
     }
 
+    public static boolean isUnequipped(TalentItemInstance item) {
+        return item != null
+                && item.getEquippedHeroId() == null
+                && item.getEquippedOriginalHeroInstanceId() == null;
+    }
+
     public static Map<TalentKey, Integer> countUnequippedByCodeAndGrade(List<TalentItemInstance> allItems) {
         Map<TalentKey, Integer> counts = new HashMap<>();
         if (allItems != null) {
             for (TalentItemInstance item : allItems) {
-                if (item.getEquippedHeroId() == null) {
+                if (isUnequipped(item)) {
                     counts.merge(new TalentKey(item.getTalentCode(), item.getGrade()), 1, Integer::sum);
                 }
             }
@@ -117,7 +130,7 @@ public class TalentService {
         TalentCode code = item.getTalentCode();
         int grade = Math.max(1, Math.min(TalentCode.MAX_GRADE, item.getGrade()));
         int unequippedOfSame = unequippedCounts.getOrDefault(new TalentKey(code, grade), 0);
-        int availableFodder = item.getEquippedHeroId() == null
+        int availableFodder = isUnequipped(item)
                 ? Math.max(0, unequippedOfSame - 1)
                 : unequippedOfSame;
         long mergeGold = getMergeGoldCost(grade);
@@ -141,6 +154,7 @@ public class TalentService {
                 code.getDescription(grade),
                 nextDesc,
                 item.getEquippedHeroId(),
+                item.getEquippedOriginalHeroInstanceId(),
                 item.getEquippedSlotIndex(),
                 availableFodder,
                 MERGE_REQUIRED_FODDER,
@@ -233,7 +247,8 @@ public class TalentService {
         TalentItemInstance item = talentItemRepo.findByIdAndPlayerId(talentItemId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy vật phẩm Thiên Phú #" + talentItemId));
 
-        if (item.getEquippedHeroId() != null && !item.getEquippedHeroId().equals(heroId)) {
+        if (item.getEquippedOriginalHeroInstanceId() != null
+                || (item.getEquippedHeroId() != null && !item.getEquippedHeroId().equals(heroId))) {
             throw new IllegalStateException("Vật phẩm Thiên Phú này đang được trang bị trên tướng khác. Hãy tháo ra trước!");
         }
 
@@ -312,7 +327,7 @@ public class TalentService {
                 .findByPlayerIdAndTalentCodeAndGradeAndEquippedHeroIdIsNullOrderByIdAsc(
                         profile.getId(), target.getTalentCode(), grade)
                 .stream()
-                .filter(i -> !i.getId().equals(targetId))
+                .filter(i -> isUnequipped(i) && !i.getId().equals(targetId))
                 .limit(MERGE_REQUIRED_FODDER)
                 .toList();
 
@@ -360,7 +375,7 @@ public class TalentService {
         final TalentCode targetCode = target.getTalentCode();
         List<TalentItemInstance> sameCodeUnequipped = talentItemRepo.findByPlayerIdOrderByIdAsc(profile.getId())
                 .stream()
-                .filter(i -> i.getEquippedHeroId() == null
+                .filter(i -> isUnequipped(i)
                         && i.getTalentCode() == targetCode
                         && !i.getId().equals(targetId))
                 .toList();
@@ -494,8 +509,11 @@ public class TalentService {
                 if (category != null && code.getCategory() != category) {
                     continue;
                 }
-                List<TalentItemInstance> pool = new ArrayList<>(talentItemRepo
-                        .findByPlayerIdAndTalentCodeAndGradeAndEquippedHeroIdIsNullOrderByIdAsc(profile.getId(), code, grade));
+                List<TalentItemInstance> pool = talentItemRepo
+                        .findByPlayerIdAndTalentCodeAndGradeAndEquippedHeroIdIsNullOrderByIdAsc(profile.getId(), code, grade)
+                        .stream()
+                        .filter(TalentService::isUnequipped)
+                        .toList();
                 int idx = 0;
                 while (idx + MERGE_REQUIRED_TOTAL <= pool.size() && profile.getGold() >= goldCost) {
                     TalentItemInstance keep = pool.get(idx);
@@ -559,6 +577,7 @@ public class TalentService {
                 throw new IllegalStateException("Cần " + totalShards + " Mảnh Ấn Ký để đổi x" + qty + " [" + talentCode.getDisplayName() + "].");
             }
             profile.setSigilShards(profile.getSigilShards() - totalShards);
+            if (rewardService != null) rewardService.syncSigilShardsStack(profile.getId(), profile.getSigilShards());
         } else {
             long totalGold = CRAFT_GOLD_COST * qty;
             long totalEssence = CRAFT_ESSENCE_COST * qty;
@@ -599,7 +618,7 @@ public class TalentService {
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
         TalentItemInstance picked = talentItemRepo.findByIdAndPlayerId(itemId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy vật phẩm Thiên Phú #" + itemId));
-        if (picked.getEquippedHeroId() != null) {
+        if (!isUnequipped(picked)) {
             throw new IllegalStateException("Thiên Phú [" + picked.getTalentCode().getDisplayName()
                     + "] đang gắn trên tướng — hãy gỡ ra túi trước khi tách.");
         }
@@ -611,7 +630,7 @@ public class TalentService {
         talentItemRepo.findByPlayerIdAndTalentCodeAndGradeAndEquippedHeroIdIsNullOrderByIdAsc(
                         profile.getId(), picked.getTalentCode(), picked.getGrade())
                 .stream()
-                .filter(i -> !i.getId().equals(pickedId))
+                .filter(i -> isUnequipped(i) && !i.getId().equals(pickedId))
                 .limit(qty - 1L)
                 .forEach(pool::add);
 
@@ -619,6 +638,7 @@ public class TalentService {
         long gained = getDecomposeShards(picked.getTalentCode(), grade) * pool.size();
         talentItemRepo.deleteAll(pool);
         profile.setSigilShards(profile.getSigilShards() + gained);
+        if (rewardService != null) rewardService.syncSigilShardsStack(profile.getId(), profile.getSigilShards());
         playerRepo.save(profile);
 
         return new SigilShardDecomposeResultDto(

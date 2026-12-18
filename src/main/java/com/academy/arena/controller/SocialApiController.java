@@ -1,5 +1,6 @@
 package com.academy.arena.controller;
 
+import com.academy.arena.dto.BattleReportDto;
 import com.academy.arena.dto.SocialDtos.ChatFeedDto;
 import com.academy.arena.dto.SocialDtos.ChatSendRequest;
 import com.academy.arena.dto.SocialDtos.FriendSearchDto;
@@ -71,6 +72,16 @@ public class SocialApiController {
     @PostMapping("/friends/gifts/claim")
     public FriendsOverviewDto claimGifts() {
         return social.claimGifts();
+    }
+
+    @PostMapping("/friends/{playerId}/gifts/claim")
+    public FriendsOverviewDto claimGiftFrom(@PathVariable Long playerId) {
+        return social.claimGiftFrom(playerId);
+    }
+
+    @PostMapping("/friends/{playerId}/spar")
+    public BattleReportDto spar(@PathVariable Long playerId) {
+        return social.sparWithPlayer(playerId);
     }
 
     @GetMapping("/guild/members")

@@ -3,13 +3,16 @@ import { itemCell, openHvbvScreen } from '../engine/csb-ui.js';
 import { fmtCompact, refreshState, showToast, withActionLock } from '../core/state.js';
 
 const ITEM_ICON = '/classic-game/res/icon/Item/item_';
+const HEAD_ICON = '/classic-game/res/icon/HeroHead/herohead_';
 const fmt = (n) => Number(n || 0).toLocaleString('vi-VN');
 
 function makeRewardCell(it) {
     const wrap = document.createElement('div');
     wrap.style.cssText = 'position:relative;width:94px;height:94px;flex:0 0 94px';
+    const iconId = Number(it.icon ?? it.itemId ?? 8001);
+    const isHeroHead = iconId >= 100000 && iconId <= 999999;
     const cell = itemCell({
-        icon: `${ITEM_ICON}${it.icon ?? it.itemId}.png`,
+        icon: isHeroHead ? `${HEAD_ICON}${iconId}.png` : `${ITEM_ICON}${iconId}.png`,
         quality: it.quality ?? 0,
         count: fmtCompact(it.count ?? 0),
         size: 92,

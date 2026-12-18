@@ -148,6 +148,13 @@ public class PlayerProfile {
     @Column(nullable = false, columnDefinition = "int default 0")
     private int heroCards;
 
+    /** Triệu Hồi Hệ (UIHighCall.lua): ứng viên Chuyển Đổi đang chờ Lưu / Hủy. */
+    @Column
+    private Long pendingProphetInstanceId;
+
+    @Column
+    private Long pendingProphetHeroId;
+
     @Column(length = 2400)
     private String bountyBoard;
 
@@ -208,6 +215,18 @@ public class PlayerProfile {
 
     @Column(nullable = false, columnDefinition = "int default 0")
     private int passBattleXpToday;
+
+    @Column(name = "rename_count")
+    private Integer renameCount = 0;
+
+    @Column(name = "avatar_model_id", length = 32)
+    private String avatarModelId;
+
+    @Column(name = "guide_enabled")
+    private Boolean guideEnabled = Boolean.TRUE;
+
+    @Column(name = "completed_guides_csv", length = 2000)
+    private String completedGuidesCsv;
 
     @Version
     @Column(nullable = false, columnDefinition = "bigint default 0")
@@ -667,6 +686,54 @@ public class PlayerProfile {
 
     public void setResonanceExtraSlots(int resonanceExtraSlots) {
         this.resonanceExtraSlots = Math.max(0, resonanceExtraSlots);
+    }
+
+    public Long getPendingProphetInstanceId() {
+        return pendingProphetInstanceId;
+    }
+
+    public void setPendingProphetInstanceId(Long pendingProphetInstanceId) {
+        this.pendingProphetInstanceId = pendingProphetInstanceId;
+    }
+
+    public Long getPendingProphetHeroId() {
+        return pendingProphetHeroId;
+    }
+
+    public void setPendingProphetHeroId(Long pendingProphetHeroId) {
+        this.pendingProphetHeroId = pendingProphetHeroId;
+    }
+
+    public int getRenameCount() {
+        return renameCount == null ? 0 : renameCount;
+    }
+
+    public void setRenameCount(int renameCount) {
+        this.renameCount = Math.max(0, renameCount);
+    }
+
+    public String getAvatarModelId() {
+        return avatarModelId;
+    }
+
+    public void setAvatarModelId(String avatarModelId) {
+        this.avatarModelId = avatarModelId;
+    }
+
+    public boolean isGuideEnabled() {
+        return guideEnabled == null || guideEnabled;
+    }
+
+    public void setGuideEnabled(boolean guideEnabled) {
+        this.guideEnabled = guideEnabled;
+    }
+
+    public String getCompletedGuidesCsv() {
+        return completedGuidesCsv;
+    }
+
+    public void setCompletedGuidesCsv(String completedGuidesCsv) {
+        this.completedGuidesCsv = completedGuidesCsv;
     }
 
     public long getVersion() {

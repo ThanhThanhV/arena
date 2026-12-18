@@ -2,10 +2,29 @@
 import { itemCell, mountItem, openHvbvScreen, uiTex } from '../engine/csb-ui.js';
 import { emojiIconKey, packIcon } from '../engine/icon-pack.js';
 import { GameApi } from '../core/api.js';
-import { openComicConfirmModal } from '../core/confirm.js';
+import { openClassicInputModal, openComicConfirmModal, openShopBuyModal } from '../core/confirm.js';
 import { fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
+import { openSpaceProfile } from './account.js';
 import { playBattle } from './battle.js';
+import { runSparWithPlayer } from './friends.js';
 import { openRankDetail } from './rank.js';
+import {
+    openGuildActive,
+    openGuildCopies,
+    openGuildLog,
+    openGuildRed,
+    openGuildWorldBoss
+} from './guild-original.js';
+
+const GUILD_BOSS_HEADS = ['herohead_525171', 'herohead_645021', 'herohead_415141', 'herohead_225161', 'herohead_125161'];
+
+function resolvePlayerAvatarUrl(p) {
+    const raw = String(p?.avatarKey || p?.avatarHeroCode || '').trim();
+    if (!raw) return '/classic-game/res/icon/HeroHead/herohead_115121.png';
+    if (raw.startsWith('herohead_')) return `/classic-game/res/icon/HeroHead/${raw}.png`;
+    if (/^\d+$/.test(raw)) return `/classic-game/res/icon/HeroHead/herohead_${raw}.png`;
+    return '/classic-game/res/icon/HeroHead/herohead_115121.png';
+}
 
 const fmt = (v) => Number(v || 0).toLocaleString('vi-VN');
 let activeUi = null;
@@ -38,10 +57,10 @@ function mountInput(host, placeholder, maxLength = 40) {
 
 function tabHighlight(btn, active) {
     if (!btn) return;
-    btn.style.filter = active ? 'brightness(1.18) drop-shadow(0 0 6px #ffd36b)' : 'brightness(.82)';
+    btn.style.filter = active ? 'brightness(1.18) drop-shadow(0 0 6px #ffd36b)' : 'brightness(.94)';
     const lbl = btn.querySelector('[data-n="Text_name"], [data-n="text_name"]');
     if (lbl) {
-        lbl.style.color = active ? '#ffe873' : '#f2e2b0';
+        lbl.style.color = active ? '#ffe873' : '#fff4d6';
         lbl.style.textShadow = '0 1px 3px #000';
     }
 }
@@ -111,20 +130,40 @@ async function openGuildCreate(initialOverview) {
         guilds.forEach(g => {
             const row = tpl.cloneNode(true);
             row.classList.remove('hvu-hide');
-            const dark = (el, maxW = null) => {
+            const dark = (el, widthPx = null) => {
                 if (!el) return;
                 el.style.color = '#4a280a';
                 el.style.textShadow = 'none';
-                if (maxW) { el.style.maxWidth = maxW; el.style.overflow = 'hidden'; el.style.textOverflow = 'ellipsis'; }
+                if (widthPx) {
+                    el.style.display = 'block';
+                    el.style.width = widthPx;
+                    el.style.maxWidth = widthPx;
+                    el.style.whiteSpace = 'nowrap';
+                    el.style.overflow = 'hidden';
+                    el.style.textOverflow = 'ellipsis';
+                }
             };
-            dark(setTxt(row, 'Text_guild_name', `${g.bannerIcon || ''} ${g.name} (Lv.${g.level})`), '260px');
+            dark(setTxt(row, 'Text_guild_name', `${g.bannerIcon || ''} ${g.name}`), '215px');
+            const imgPwr = row.querySelector('[data-n="Image_power"]');
+            if (imgPwr) { imgPwr.style.left = '254px'; imgPwr.style.backgroundImage = 'none'; }
             const pwr = setTxt(row, 'BitmapFontLabel_power', `Boss ${g.bossStage}`);
-            dark(pwr);
-            if (pwr) pwr.style.left = '430px';
-            dark(setTxt(row, 'Text_lv_need', `Cấp Bang: ${g.level}`));
-            dark(setTxt(row, 'Text_power_need', g.notice || 'Chào mừng thành viên mới!'), '330px');
-            dark(setTxt(row, 'Text_master', `EXP: ${fmtCompact(g.exp)}`));
-            dark(setTxt(row, 'Text_member', `Thành viên: ${g.memberCount}/${g.maxMembers}`));
+            dark(pwr, '150px');
+            if (pwr) {
+                pwr.style.left = '0px';
+                pwr.style.bottom = '0px';
+                pwr.style.transform = 'none';
+                pwr.style.fontSize = '20px';
+                pwr.style.fontWeight = '900';
+                pwr.style.color = '#a33d08';
+            }
+            const lvNeed = setTxt(row, 'Text_lv_need', `Cấp Bang: ${g.level}`);
+            dark(lvNeed, '190px');
+            if (lvNeed) lvNeed.style.left = '254px';
+            const pwrNeed = setTxt(row, 'Text_power_need', g.notice || 'Chào mừng thành viên mới!');
+            dark(pwrNeed, '250px');
+            if (pwrNeed) pwrNeed.style.left = '254px';
+            dark(setTxt(row, 'Text_master', `EXP: ${fmtCompact(g.exp)}`), '190px');
+            dark(setTxt(row, 'Text_member', `Thành viên: ${g.memberCount}/${g.maxMembers}`), '195px');
             toggleEl(row, 'Text_member_num', false);
             toggleEl(row, 'Button_remove', false);
             const joinBtn = toggleEl(row, 'Button_accept_apply', true);
@@ -191,7 +230,10 @@ async function openGuildCreate(initialOverview) {
     const backBtn = document.createElement('div');
     backBtn.className = 'hvu hvu-btn';
     backBtn.style.cssText = `left:26px;bottom:132px;width:124px;height:66px;background:url('${uiTex('common_60.png')}') center/100% 100% no-repeat;z-index:20`;
-    backBtn.onclick = () => closeGuild();
+    backBtn.onclick = () => {
+        closeGuild();
+        document.dispatchEvent(new CustomEvent('classic:return-city'));
+    };
     ui.root.appendChild(backBtn);
 
     drawTabs();
@@ -213,12 +255,60 @@ async function openGuildHall(initialOverview) {
     ui.text('Text_chairman_des', 'Vai trò:');
     ui.text('Text_shop', 'Tiệm Bang');
     ui.text('Text_rank', 'Xếp hạng');
-    ['Button_change_manifesto', 'Button_change_guild_name', 'Button_treasury', 'Button_journal'].forEach(n => ui.hide(n));
+    ['Button_treasury', 'Text_war_time', 'Text_time'].forEach(n => ui.all(n).forEach(e => ui.hide(e)));
+    // Bố trí 3 nút đáy (Tiệm Bang, Nhật ký, Xếp hạng) gọn gàng trong khung kem, không đè nút Quay lại góc trái
+    const layoutBottomBtn = (name, leftPx, label) => {
+        const b = ui.el(name);
+        if (!b) return;
+        b.classList.remove('hvu-hide');
+        b.style.left = `${leftPx}px`;
+        b.style.width = '152px';
+        const tx = b.querySelector('.hvu-text');
+        if (tx) {
+            tx.textContent = label;
+            tx.style.left = '0px';
+            tx.style.width = '152px';
+            tx.style.justifyContent = 'center';
+        }
+    };
+    layoutBottomBtn('Button_shop', 168, 'Tiệm Bang');
+    layoutBottomBtn('Button_journal', 336, 'Nhật ký');
+    layoutBottomBtn('Button_rank', 504, 'Xếp hạng');
+    ui.root.querySelectorAll('.hvu-text').forEach(el => {
+        if (/#C\(|%s/.test(el.textContent || '')) el.textContent = '';
+    });
+    const shiftVal = (name, dx) => {
+        const el = ui.el(name);
+        if (el) {
+            const cur = parseFloat(el.style.left || '0') || 0;
+            el.style.left = `${cur + dx}px`;
+            el.style.whiteSpace = 'nowrap';
+        }
+    };
+    shiftVal('Text_main_name', 38);
+    shiftVal('Text_guild_lv', 78);
+    shiftVal('Text_main_man_num', 34);
+    shiftVal('Text_main_act_num', 76);
+    shiftVal('Text_chairman_name', 26);
+
+    const backHall = document.createElement('div');
+    backHall.className = 'hvu hvu-btn';
+    backHall.dataset.n = 'Button_guild_back';
+    backHall.style.cssText = `left:26px;bottom:132px;width:124px;height:66px;background:url('${uiTex('common_60.png')}') center/100% 100% no-repeat;z-index:20`;
+    backHall.onclick = () => {
+        closeGuild();
+        document.dispatchEvent(new CustomEvent('classic:return-city'));
+    };
+    ui.root.appendChild(backHall);
 
     function renderHall() {
         const g = ov.currentGuild;
         const m = ov.memberStatus;
         if (!g || !m) return;
+        const isLeader = m.roleTitle === 'Hội Trưởng';
+        const canEditNotice = isLeader || m.roleTitle === 'Phó Hội Trưởng';
+        ui.show('Button_change_manifesto', canEditNotice);
+        ui.show('Button_change_guild_name', isLeader);
         ui.text('Text_main_name', g.name);
         ui.text('Text_guild_lv', `Lv.${g.level}`);
         ui.text('Text_main_man_num', `${g.memberCount}/${g.maxMembers}`);
@@ -238,16 +328,58 @@ async function openGuildHall(initialOverview) {
         return ov;
     }
 
+    ui.click('Button_change_manifesto', async () => {
+        const val = await openClassicInputModal({
+            title: 'Sửa thông báo Bang Hội',
+            desc: 'Nhập thông báo hiển thị cho toàn bộ thành viên Bang (tối đa 180 ký tự).',
+            inputLabel: 'Nội dung:',
+            placeholder: ov.currentGuild?.notice || 'Nhập thông báo Bang...',
+            initialValue: ov.currentGuild?.notice || '',
+            maxLength: 180,
+            confirmLabel: 'Lưu'
+        });
+        if (!val || !val.trim()) return;
+        await withActionLock(async () => {
+            try {
+                ov = await GameApi.updateGuildNotice(val.trim());
+                renderHall();
+                showToast('Đã cập nhật thông báo Bang Hội!');
+            } catch (e) { showToast(e.message || 'Không thể sửa thông báo', true); }
+        });
+    });
+
+    ui.click('Button_change_guild_name', async () => {
+        const val = await openClassicInputModal({
+            title: 'Đổi tên Bang Hội',
+            desc: 'Tốn 200 Kim Cương • Từ 2 đến 30 ký tự.',
+            inputLabel: 'Tên mới:',
+            placeholder: ov.currentGuild?.name || 'Nhập tên Bang mới...',
+            initialValue: ov.currentGuild?.name || '',
+            maxLength: 30,
+            confirmLabel: 'Đổi tên'
+        });
+        if (!val || !val.trim()) return;
+        await withActionLock(async () => {
+            try {
+                ov = await GameApi.renameGuild(val.trim());
+                await refreshState();
+                renderHall();
+                showToast('Đã đổi tên Bang Hội thành công!');
+            } catch (e) { showToast(e.message || 'Không thể đổi tên Bang', true); }
+        });
+    });
+
     ui.click('Button_hall', () => openGuildMain(ov, syncOverview));
     ui.click('Button_donate', () => openGuildBuild(ov, syncOverview));
-    ui.click('Button_boss', () => openGuildBoss(ov, syncOverview));
-    ui.click('Button_copy', () => openGuildBoss(ov, syncOverview));
+    ui.click('Button_copy', () => openGuildCopies(syncOverview));
+    ui.click('Button_secret', () => openGuildWorldBoss(syncOverview));
+    ui.click('Button_active', () => openGuildActive(syncOverview));
+    ui.click('Button_red', () => openGuildRed(syncOverview));
+    ui.click('Button_journal', () => openGuildLog());
     ui.click('Button_skill', () => openGuildSkill(ov, syncOverview));
     ui.click('Button_shop', () => openGuildShop(ov, syncOverview));
     ui.click('Button_rank', () => openRankDetail('GUILD', 'Bảng Bang Hội'));
-    ['Button_war', 'Button_red', 'Button_secret', 'Button_active'].forEach(n => {
-        ui.click(n, () => showToast('Tính năng Bang Hội này sẽ mở ở giai đoạn mở rộng.'));
-    });
+    ui.click('Button_war', () => openRankDetail('GUILD', 'Bảng Bang Hội'));
 
     renderHall();
     return ui;
@@ -269,13 +401,46 @@ async function openGuildMain(ov, syncOverview) {
     try {
         const res = await GameApi.getGuildMembers();
         const members = res?.members || [];
-        ui.text('Text_hall_main_man', `Thành viên: ${ov.currentGuild.memberCount}/${ov.currentGuild.maxMembers}`);
+        const manEl = ui.text('Text_hall_main_man', `Số người: ${ov.currentGuild.memberCount}/${ov.currentGuild.maxMembers}`);
+        if (manEl) {
+            manEl.style.left = '430px';
+            manEl.style.width = '230px';
+            manEl.style.justifyContent = 'flex-end';
+            manEl.style.whiteSpace = 'nowrap';
+        }
         if (list && tpl) {
             list.innerHTML = '';
+            list.style.display = 'flex';
+            list.style.flexDirection = 'column';
+            list.style.flexWrap = 'nowrap';
+            list.style.overflowY = 'auto';
             members.forEach(mem => {
                 const row = tpl.cloneNode(true);
                 row.classList.remove('hvu-hide');
+                row.style.position = 'relative';
+                row.style.left = '0px';
+                row.style.bottom = '0px';
+                row.style.flex = '0 0 auto';
                 const p = mem.player || {};
+                const hd = row.querySelector('[data-n="Image_item_head"]') || row.querySelector('[data-n="Image_head"]');
+                if (hd) {
+                    const avUrl = resolvePlayerAvatarUrl(p);
+                    hd.style.backgroundImage = `url('${avUrl}')`;
+                    hd.style.backgroundSize = 'cover';
+                    hd.style.backgroundPosition = 'center';
+                    hd.style.borderRadius = '10px';
+                    hd.style.cursor = 'pointer';
+                    hd.style.pointerEvents = 'auto';
+                    hd.onclick = (ev) => {
+                        ev.stopPropagation();
+                        openSpaceProfile({
+                            playerId: p.playerId,
+                            onSpar: !mem.me && p.playerId
+                                ? (card) => runSparWithPlayer(card || p.playerId, card?.username || p.username)
+                                : null
+                        });
+                    };
+                }
                 toggleEl(row, 'Image_myselect', !!mem.me);
                 toggleEl(row, 'Button_func', false);
                 setTxt(row, 'Text_name', mem.me ? `${p.username} (Bạn)` : (p.username || 'Thành viên'));
@@ -291,6 +456,15 @@ async function openGuildMain(ov, syncOverview) {
                 setTxt(row, 'Text_time_zuzhang', p.lastSeen || (p.online ? 'Trực tuyến' : 'Ngoại tuyến'));
                 list.appendChild(row);
             });
+            const npcRemain = Math.max(0, Number(ov.currentGuild?.memberCount || 0) - members.length);
+            if (npcRemain > 0) {
+                const note = document.createElement('div');
+                note.className = 'hvu hvu-text';
+                note.style.cssText = 'position:relative;width:100%;height:56px;justify-content:center;align-items:center;'
+                    + 'border-radius:10px;background:rgba(120,76,28,.12);font-size:17px;color:#6e3a10;text-shadow:none';
+                note.textContent = `+ ${npcRemain} thành viên NPC trực thuộc Bang Hội`;
+                list.appendChild(note);
+            }
         }
     } catch (e) {
         showToast(e.message || 'Không tải được danh sách thành viên', true);
@@ -316,76 +490,69 @@ async function openGuildMain(ov, syncOverview) {
     return ui;
 }
 
-// ------------------------------------------------------------------ Popup Điểm danh & Cống hiến (UIGuildBuild)
+// ------------------------------------------------------------------ Popup Xây dựng Bang 3 bậc gốc (UIGuildBuild / TAB_GuildBuild)
 async function openGuildBuild(initialOv, syncOverview) {
     let ov = initialOv;
+    let orig = await GameApi.getOriginalGuild().catch(() => null);
     const ui = await openHvbvScreen('UIGuildBuild', { touchClose: true });
     ui.hide('Panel_box_reward');
-    ui.click('Button_help', () => showToast('Điểm danh và cống hiến mỗi ngày để nhận Xu Bang & tăng cấp Bang Hội.'));
+    ui.click('Button_help', () => showToast('Xây dựng Bang Hội mỗi ngày (3 bậc gốc) để nhận Xu Bang, EXP Bang & điểm Sôi Nổi.'));
 
     function draw() {
         const g = ov.currentGuild;
-        const m = ov.memberStatus;
+        const used = orig?.buildUsedToday ? 1 : 0;
+        const limit = 1;
         ui.text('Text_lev', 'Cấp Bang:');
-        ui.text('Text_lev_num', `Lv.${g.level}`);
-        ui.text('Text_lev_0', 'Xu Bang:');
-        ui.text('Text_lev_num_0', fmt(ov.guildCoins));
-        ui.text('Text_totle_des', 'Cống hiến:');
-        ui.text('Text_totle_num', fmt(m.totalContribution));
-        ui.text('Text_rest', `Lượt cống hiến hôm nay: ${m.donationsUsedToday}/${m.dailyDonateLimit}`);
+        ui.text('Text_lev_num', `Lv.${orig?.guildLevel || g.level}`);
+        ui.text('Text_lev_0', 'Cống hiến:');
+        ui.text('Text_lev_num_0', fmt(orig?.contributionOwned ?? ov.guildCoins));
+        ui.text('Text_totle_des', 'EXP Bang:');
+        ui.text('Text_totle_num', `${fmtCompact(orig?.guildExp ?? g.exp)}/${fmtCompact(orig?.guildNextExp ?? g.nextLevelExp)}`);
+        ui.text('Text_rest', `Lượt xây dựng hôm nay: ${used}/${limit}`);
+        const curExp = orig?.guildExp ?? g.exp;
+        const nextExp = Math.max(1, orig?.guildNextExp ?? g.nextLevelExp);
         const bar = ui.el('LoadingBar_exp')?.querySelector('.hvu-bar');
-        if (bar) bar.style.width = `${Math.min(100, (g.exp / Math.max(1, g.nextLevelExp)) * 100)}%`;
+        if (bar) bar.style.width = `${Math.min(100, (curExp / nextExp) * 100)}%`;
 
-        const cards = [
-            {
-                panel: 'Panel_build_1',
-                title: 'Điểm danh Bang',
-                gain1: '+60 Xu',
-                gain2: '+EXP Bang',
-                cost: 'Miễn phí',
-                done: m.checkedInToday,
-                action: () => GameApi.guildCheckIn()
-            },
-            {
-                panel: 'Panel_build_2',
-                title: 'Cống hiến Vàng',
-                gain1: '+Xu Bang',
-                gain2: '+EXP Bang',
-                cost: `${fmtCompact(m.goldDonateCost)} Vàng`,
-                done: m.donationsUsedToday >= m.dailyDonateLimit,
-                action: () => GameApi.guildDonate('GOLD')
-            },
-            {
-                panel: 'Panel_build_3',
-                title: 'Cống hiến Kim Cương',
-                gain1: '+Nhiều Xu',
-                gain2: '+EXP Bang',
-                cost: `${fmtCompact(m.gemDonateCost)} KC`,
-                done: m.donationsUsedToday >= m.dailyDonateLimit,
-                action: () => GameApi.guildDonate('GEMS')
-            }
+        const tiers = (orig?.builds && orig.builds.length) ? orig.builds : [
+            { id: 1, description: 'Cống hiến thường', costItemId: 8001, costAmount: 20000, contributionGain: 100, guildExpGain: 50, usedToday: false },
+            { id: 2, description: 'Cống hiến sơ cấp', costItemId: 8002, costAmount: 100, contributionGain: 200, guildExpGain: 100, usedToday: false },
+            { id: 3, description: 'Cống hiến cao cấp', costItemId: 8002, costAmount: 300, contributionGain: 500, guildExpGain: 300, usedToday: false }
         ];
+        const done = !!orig?.buildUsedToday;
 
-        cards.forEach(c => {
-            const p = ui.el(c.panel);
+        tiers.slice(0, 3).forEach((t, idx) => {
+            const p = ui.el(`Panel_build_${idx + 1}`);
             if (!p) return;
-            setTxt(p, 'Text_build_name', c.title);
-            setTxt(p, 'Text_get_num_1', c.gain1);
-            setTxt(p, 'Text_get_num_2', c.gain2);
-            setTxt(p, 'Text_cost_num', c.cost);
-            const btn = toggleEl(p, 'Button_sure', !c.done);
-            toggleEl(p, 'Image_reward_over', c.done);
-            setTxt(p, 'Text_sure', 'Thực hiện');
-            if (btn && !c.done) {
+            const isGold = Number(t.costItemId) === 8001;
+            const title = t.description || `Xây dựng bậc ${t.id}`;
+            setTxt(p, 'Text_build_name', title);
+            setTxt(p, 'Text_get_num_1', `+${fmt(t.contributionGain)} Cống hiến`);
+            setTxt(p, 'Text_get_num_2', `+${fmt(t.guildExpGain)} EXP Bang`);
+            setTxt(p, 'Text_cost_num', `${fmtCompact(t.costAmount)} ${isGold ? 'Vàng' : 'KC'}`);
+            const costIcon = p.querySelector('[data-n="Image_cost"]');
+            if (costIcon) {
+                costIcon.classList.remove('hvu-hide');
+                costIcon.style.backgroundImage = `url('/classic-game/res/icon/Item/item_${t.costItemId}.png')`;
+            }
+            const btn = toggleEl(p, 'Button_sure', !done);
+            toggleEl(p, 'Image_reward_over', done);
+            setTxt(p, 'Text_sure', done ? 'Đã xong' : 'Xây dựng');
+            if (btn) {
+                btn.querySelectorAll('.hvu-text').forEach(tx => { tx.textContent = done ? 'Đã xong' : 'Xây dựng'; });
+            }
+            if (btn && !done) {
                 btn.onclick = (ev) => {
                     ev.stopPropagation();
                     withActionLock(async () => {
                         try {
-                            const res = await c.action();
-                            showToast(res?.message || `${c.title} thành công!`);
+                            const res = await GameApi.buildOriginalGuild(t.id);
+                            orig = res.overview || await GameApi.getOriginalGuild();
+                            showToast(res?.message || `${title} thành công!`);
                             const next = await syncOverview();
-                            if (next) { ov = next; draw(); }
-                        } catch (e) { showToast(e.message || 'Thao tác thất bại', true); }
+                            if (next) ov = next;
+                            draw();
+                        } catch (e) { showToast(e.message || 'Xây dựng Bang thất bại', true); }
                     });
                 };
             }
@@ -409,29 +576,105 @@ async function openGuildBoss(initialOv, syncOverview) {
     ui.text('Text_tips_1', 'Cấp Boss hiện tại:');
     ui.text('Text_fight', 'Khiêu chiến');
     ui.text('Text_last_tips', 'Lượt đánh còn:');
-    ui.text('Text_reward', 'Thông tin Boss');
-    ui.text('Text_skill', 'Phần thưởng');
+    ui.text('Text_reward', 'Thưởng sự kiện');
+    ui.text('Text_skill', 'Kỹ năng Boss');
+    let bossTab = 'reward';
+    let bossHeroUrls = [];
+    ui.click('Button_reward', () => { bossTab = 'reward'; draw(); });
+    ui.click('Button_skill', () => { bossTab = 'skill'; draw(); });
+
+    Promise.all([
+        GameApi.getOriginalHeroCollection().catch(() => null),
+        GameApi.getOriginalHeroFormation().catch(() => null),
+    ]).then(([col, form]) => {
+        const byInst = new Map();
+        for (const entry of (col?.heroes || [])) {
+            const defModel = entry?.source?.modelId || null;
+            for (const inst of (entry?.instances || [])) {
+                const mid = inst?.selectedModelId || defModel;
+                if (mid) byInst.set(Number(inst.instanceId ?? inst.id), `/classic-game/res/icon/HeroHead/herohead_${mid}.png`);
+            }
+        }
+        bossHeroUrls = (form?.slots || [])
+            .map(s => byInst.get(Number(s?.originalHeroInstanceId)))
+            .filter(Boolean);
+        draw();
+    });
 
     function draw() {
         const g = ov.currentGuild;
         const m = ov.memberStatus;
         const left = Math.max(0, (m.dailyBossLimit || 0) - (m.bossAttemptsUsedToday || 0));
         const pct = Math.min(100, (g.bossCurrentHp / Math.max(1, g.bossMaxHp)) * 100);
-        const bar = ui.el('LoadingBar_blood_1')?.querySelector('.hvu-bar');
-        if (bar) bar.style.width = `${pct}%`;
-        ui.text('Text_blood_num', `${fmtCompact(g.bossCurrentHp)} / ${fmtCompact(g.bossMaxHp)}`);
-        ui.text('Text_all_num', `Boss Lv.${g.bossStage}`);
+        const bar = ui.el('LoadingBar_blood_1');
+        if (bar) ui.bar(bar, pct);
+        const bNum = ui.text('Text_blood_num', `${fmtCompact(g.bossCurrentHp)} / ${fmtCompact(g.bossMaxHp)}`);
+        if (bNum) {
+            bNum.style.left = '200px';
+            bNum.style.width = '320px';
+            bNum.style.bottom = '15px';
+            bNum.style.justifyContent = 'center';
+            bNum.style.fontSize = '18px';
+            bNum.style.color = '#fff';
+            bNum.style.zIndex = '10';
+        }
+        const tips1 = ui.text('Text_tips_1', `Boss Bang Hội • Cấp ${g.bossStage}`);
+        if (tips1) {
+            tips1.style.left = '227px';
+            tips1.style.width = '266px';
+            tips1.style.bottom = '44px';
+            tips1.style.justifyContent = 'center';
+            tips1.style.fontSize = '20px';
+            tips1.style.color = '#ffe873';
+            tips1.style.textShadow = '0 1px 3px #000';
+            tips1.style.zIndex = '10';
+        }
+        ui.hide('Text_all_num');
         ui.text('Text_last_num', `${left}/${m.dailyBossLimit}`);
 
-        const infoList = ui.el('ListView_reward');
-        if (infoList) {
-            infoList.innerHTML = '';
+        // Hiển thị Boss + đội hình xuất chiến hiện tại trên Panel_heros
+        const bossSlot = ui.el('Panel_hero_boss');
+        if (bossSlot) {
+            const bossHead = GUILD_BOSS_HEADS[(Math.max(1, g.bossStage || 1) - 1) % GUILD_BOSS_HEADS.length];
+            bossSlot.innerHTML = `<div style="position:relative;width:132px;height:132px;margin:-16px 0 0 -16px;border-radius:16px;border:3px solid #ff5a36;box-shadow:0 0 22px rgba(255,70,40,.65);background:url('/classic-game/res/icon/HeroHead/${bossHead}.png') center/cover no-repeat">
+                <div style="position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);padding:2px 10px;border-radius:10px;background:#8e170b;border:1px solid #ffd57a;color:#ffe694;font:800 16px HVBV-UTM,sans-serif;white-space:nowrap">BOSS Lv.${g.bossStage}</div>
+            </div>`;
+        }
+        for (let i = 1; i <= 7; i++) {
+            const slotEl = ui.el(`Panel_hero_${i}`);
+            if (!slotEl) continue;
+            const curLeft = parseFloat(slotEl.style.left || '0');
+            if (curLeft < 16) slotEl.style.left = '16px';
+            const url = bossHeroUrls[i - 1] || null;
+            if (url) {
+                slotEl.innerHTML = `<div style="width:84px;height:84px;margin:8px;border-radius:12px;border:2px solid #ffd87a;background:url('${url}') center/cover no-repeat;box-shadow:0 3px 10px rgba(0,0,0,.55)"></div>`;
+            } else {
+                slotEl.innerHTML = '';
+            }
+        }
+
+        tabHighlight(ui.el('Button_reward'), bossTab === 'reward');
+        tabHighlight(ui.el('Button_skill'), bossTab === 'skill');
+        ui.show('ListView_reward', bossTab === 'reward');
+        ui.show('ListView_skill', bossTab === 'skill');
+
+        const rewardList = ui.el('ListView_reward');
+        if (rewardList) {
+            rewardList.innerHTML = '';
             const box = document.createElement('div');
             box.className = 'hvu hvu-text hvu-wrap';
-            box.style.cssText = 'position:relative;display:block;width:620px;padding:10px;font-size:20px;color:#fff2cf;line-height:1.45';
-            box.textContent = `Boss Bang Cấp ${g.bossStage} • HP còn ${fmt(g.bossCurrentHp)}/${fmt(g.bossMaxHp)}. `
-                + `Còn ${left} lượt đánh hôm nay. Hạ gục Boss sẽ tăng cấp Boss và thưởng thêm Xu Bang.`;
-            infoList.appendChild(box);
+            box.style.cssText = 'position:relative;display:block;width:620px;padding:10px;font-size:20px;font-weight:700;color:#4a2408;text-shadow:none;line-height:1.45';
+            box.textContent = `Phần thưởng Boss Cấp ${g.bossStage}: Mỗi lượt đánh thưởng Xu Bang theo sát thương + Vàng. Hạ gục Boss tăng cấp Boss lên Cấp ${(g.bossStage || 1) + 1} và thưởng lớn Xu Bang cho thành viên kết liễu!`;
+            rewardList.appendChild(box);
+        }
+        const skillList = ui.el('ListView_skill');
+        if (skillList) {
+            skillList.innerHTML = '';
+            const box = document.createElement('div');
+            box.className = 'hvu hvu-text hvu-wrap';
+            box.style.cssText = 'position:relative;display:block;width:620px;padding:10px;font-size:20px;font-weight:700;color:#4a2408;text-shadow:none;line-height:1.45';
+            box.textContent = `Boss Bang Cấp ${g.bossStage} • HP: ${fmt(g.bossCurrentHp)} / ${fmt(g.bossMaxHp)} • Kỹ năng: Hắc Ám Trùng Kích (sát thương toàn đội & phá giáp), Cuồng Nộ Thủ Lĩnh (tăng Công theo hiệp). Còn ${left}/${m.dailyBossLimit} lượt đánh hôm nay.`;
+            skillList.appendChild(box);
         }
 
         const fightBtn = ui.el('Button_fight');
@@ -470,8 +713,35 @@ async function openGuildSkill(initialOv, syncOverview) {
     const ui = await openHvbvScreen('UIGuildSkill', { touchClose: false });
     ui.all('Button_back').forEach(b => ui.click(b, () => ui.close()));
     ui.hide('Panel_pvp');
-    ui.hide('Button_reset');
+    ui.show('Button_reset', true);
+    ui.text('Text_reset', 'Đặt lại');
+    ui.click('Button_reset', async () => {
+        const totalLv = (ov.techs || []).reduce((acc, t) => acc + Number(t.level || 0), 0);
+        if (totalLv <= 0) {
+            showToast('Chưa có cấp kỹ năng Bang nào để đặt lại.', true);
+            return;
+        }
+        const ok = await openComicConfirmModal({
+            ribbonPrefix: 'Đặt lại',
+            ribbonAccent: 'Kỹ Năng Bang',
+            sectionTitle: 'Nghiên Cứu Bang Hội',
+            title: 'Đặt lại toàn bộ kỹ năng Bang?',
+            desc: 'Tất cả nhánh nghiên cứu sẽ về cấp 0 và hoàn trả 100% Xu Bang đã tiêu.',
+            confirmLabel: 'Đặt lại',
+            confirmTone: 'red'
+        });
+        if (!ok) return;
+        await withActionLock(async () => {
+            try {
+                await GameApi.resetGuildTech();
+                showToast('Đã đặt lại kỹ năng Bang và hoàn trả 100% Xu Bang!');
+                const next = await syncOverview();
+                if (next) { ov = next; draw(); }
+            } catch (e) { showToast(e.message || 'Không thể đặt lại kỹ năng Bang', true); }
+        });
+    });
     ui.hide('Panel_att');
+    ui.all('Text_att_num_add').forEach(el => ui.hide(el));
     ui.click('Button_account', () => showToast('Nghiên cứu Bang Hội cộng vĩnh viễn chỉ số cho toàn bộ tướng cùng vai trò.'));
 
     const techs = () => ov.techs || [];
@@ -501,16 +771,29 @@ async function openGuildSkill(initialOv, syncOverview) {
             toggleEl(node, 'Image_select', s === 1);
         }
 
-        ui.text('Text_grade', `${cur.roleName} • Cấp ${cur.level}/${cur.maxLevel}`);
-        ui.text('Text_now_att', cur.bonusSummary || 'Thuộc tính');
-        ui.text('Text_now_att_num', `Lv.${cur.level}`);
+        const gradeEl = ui.text('Text_grade', `${cur.roleName} • Cấp ${cur.level}/${cur.maxLevel}`);
+        if (gradeEl) {
+            gradeEl.style.bottom = '488px';
+            gradeEl.style.color = '#ffe873';
+            gradeEl.style.textShadow = '0 1px 3px #000';
+            gradeEl.style.zIndex = '10';
+        }
+        ui.hide('Text_now_att');
+        ui.hide('Text_now_att_num');
+        ['Image_devotion', 'Image_coin'].forEach(n => {
+            const ic = ui.el(n);
+            if (ic) {
+                ic.style.backgroundImage = `url('/classic-game/res/icon/Item/item_8007.png')`;
+                ic.style.backgroundSize = 'contain';
+            }
+        });
 
         const attList = ui.el('ListView_att');
         if (attList) {
             attList.innerHTML = '';
             const info = document.createElement('div');
             info.className = 'hvu hvu-text hvu-wrap';
-            info.style.cssText = 'position:relative;display:block;width:620px;padding:12px;font-size:21px;color:#fff3d0;line-height:1.4';
+            info.style.cssText = 'position:relative;display:block;width:620px;padding:12px;font-size:21px;font-weight:700;color:#4a2408;text-shadow:none;line-height:1.4';
             info.textContent = `${cur.icon || ''} ${cur.roleName} (Cấp ${cur.level}/${cur.maxLevel}): ${cur.bonusSummary || 'Tăng chỉ số chiến đấu cho vai trò này.'}`;
             attList.appendChild(info);
         }
@@ -550,16 +833,27 @@ async function openGuildShop(initialOv, syncOverview) {
     let ov = initialOv;
     const ui = await openHvbvScreen('UIShopCentre', { touchClose: false });
     ui.all('Button_back').forEach(b => ui.click(b, () => ui.close()));
-    ['Image_btn_2', 'Image_btn_3', 'Image_btn_4', 'Image_btn_5', 'Image_btn_6', 'Image_cost_coin_2_bg', 'Button_refresh', 'Text_refresh_time']
+    ['ListView_wide', 'ListView_shop', 'Panel_skin', 'Panel_hero_show', 'Panel_skin_show', 'Panel_prop_show',
+        'Panel_skill_show', 'Panel_item_show', 'Image_btn_2', 'Image_btn_3', 'Image_btn_4', 'Image_btn_5', 'Image_btn_6',
+        'Image_cost_coin_2_bg', 'Button_refresh', 'Button_refresh_free', 'Text_refresh_time', 'Text_time', 'Text_des10', 'Panel_layers']
         .forEach(n => ui.all(n).forEach(e => ui.hide(e)));
-    ui.hide('Panel_layers');
+    const coin1 = ui.el('Image_cost_coin_1');
+    if (coin1) { coin1.style.backgroundImage = `url('/classic-game/res/icon/Item/item_8007.png')`; coin1.style.backgroundSize = 'contain'; }
 
     const tab1 = ui.el('Image_btn_1');
     if (tab1) {
+        tab1.style.width = '164px';
+        tab1.style.left = '12px';
         tab1.style.backgroundImage = `url('${uiTex('ui_shopcentre_4.png')}')`;
         const lbl = tab1.querySelector('[data-n="Text_btn"]');
-        if (lbl) { lbl.textContent = 'Tiệm Bang'; lbl.style.color = '#3b2200'; }
+        if (lbl) { lbl.textContent = 'Tiệm Bang'; lbl.style.left = '0px'; lbl.style.width = '164px'; lbl.style.justifyContent = 'center'; lbl.style.color = '#3b2200'; lbl.style.fontWeight = '900'; }
     }
+    const shopBannerTitle = document.createElement('div');
+    shopBannerTitle.className = 'hvu hvu-text';
+    shopBannerTitle.style.cssText = 'left:48px;bottom:1098px;width:624px;height:46px;justify-content:center;align-items:center;'
+        + 'font:900 26px HVBV-UTM,sans-serif;color:#5b2c06;text-shadow:0 1px 0 rgba(255,255,255,.7);pointer-events:none;z-index:10';
+    shopBannerTitle.textContent = 'TIỆM BANG HỘI • ĐỔI VẬT PHẨM BẰNG XU BANG';
+    ui.root.appendChild(shopBannerTitle);
 
     function draw() {
         ui.text('Text_cost_coin_1', `${fmtCompact(ov.guildCoins)} Xu`);
@@ -577,15 +871,36 @@ async function openGuildShop(initialOv, syncOverview) {
                 if (!o) { row.hide(cell); return; }
                 ['Image_grasp', 'Image_exclusive', 'Image_off', 'Text_purchase'].forEach(x => toggleEl(cell, x, false));
                 toggleEl(cell, 'Image_soldout', !!o.purchased);
+                const GUILD_OFFER_ICONS = {
+                    GUILD_SHARD_CHEST: '/classic-game/res/icon/Item/item_1006.png',
+                    GUILD_GEAR_CHEST: '/classic-game/res/icon/Item/item_1003.png',
+                    GUILD_STONES_150: '/classic-game/res/icon/Item/item_8003.png',
+                    GUILD_TICKET_2: '/classic-game/res/icon/Item/item_1001.png',
+                };
+                const directIcon = GUILD_OFFER_ICONS[o.code] || null;
                 const key = emojiIconKey(o.icon);
-                const imgSrc = key ? packIcon(key) : null;
-                mountItem(cell.querySelector('[data-n="Panel_item"]'), itemCell({
-                    img: imgSrc,
-                    iconHtml: imgSrc ? null : `<div style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:44px">${o.icon || '🎁'}</div>`,
-                    quality: 4
-                }));
+                const imgHtml = directIcon ? null : (key ? packIcon(key, 88) : null);
+                const cellOpts = directIcon
+                    ? { icon: directIcon, quality: 4 }
+                    : { iconHtml: imgHtml || packIcon('item:HERO_BOX', 88) || '', quality: 4 };
+                mountItem(cell.querySelector('[data-n="Panel_item"]'), itemCell(cellOpts));
                 const nm = setTxt(cell, 'Text_item_name', o.name);
-                if (nm) { nm.style.fontSize = '18px'; nm.style.color = '#fff'; nm.style.justifyContent = 'center'; }
+                if (nm) {
+                    nm.style.display = 'block';
+                    nm.style.width = '164px';
+                    nm.style.maxWidth = '164px';
+                    nm.style.whiteSpace = 'nowrap';
+                    nm.style.overflow = 'hidden';
+                    nm.style.textOverflow = 'ellipsis';
+                    nm.style.textAlign = 'center';
+                    nm.style.fontSize = '16px';
+                    nm.style.color = '#fff';
+                }
+                const priceIconEl = cell.querySelector('[data-n="Image_item_icon"]') || cell.querySelector('[data-n="Image_cost_coin"]');
+                if (priceIconEl) {
+                    priceIconEl.style.backgroundImage = `url('/classic-game/res/icon/Item/item_8007.png')`;
+                    priceIconEl.style.backgroundSize = 'contain';
+                }
                 const cost = setTxt(cell, 'Text_cost_num', `${fmtCompact(o.price)} Xu`);
                 if (cost) cost.style.color = ov.guildCoins >= o.price ? '#fff' : '#ff6b6b';
 
@@ -594,14 +909,17 @@ async function openGuildShop(initialOv, syncOverview) {
                     ev.stopPropagation();
                     if (o.purchased) { showToast('Món này đã đổi hôm nay.'); return; }
                     if (ov.guildCoins < o.price) { showToast('Không đủ Xu Bang Hội.', true); return; }
-                    const ok = await openComicConfirmModal({
-                        ribbonPrefix: 'Đổi', ribbonAccent: 'Tiệm Bang', sectionTitle: ov.currentGuild?.name || 'Bang Hội',
-                        title: o.name,
-                        desc: `Giá: ${fmt(o.price)} Xu Bang (đang có ${fmt(ov.guildCoins)} Xu)`,
-                        sub: o.description || '',
-                        confirmLabel: 'Đổi ngay', confirmTone: 'yellow'
+                    const qty = await openShopBuyModal({
+                        itemCellOpts: cellOpts,
+                        name: o.name,
+                        currencyIcon: '/classic-game/res/icon/Item/item_8007.png',
+                        currencyName: 'Xu Bang',
+                        unitPrice: o.price,
+                        balance: ov.guildCoins,
+                        maxQty: 1,
+                        confirmLabel: 'Đổi ngay',
                     });
-                    if (!ok) return;
+                    if (!qty) return;
                     withActionLock(async () => {
                         try {
                             const r = await GameApi.buyGuildShopOffer(o.code);

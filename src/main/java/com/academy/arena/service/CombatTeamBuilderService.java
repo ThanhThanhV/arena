@@ -38,8 +38,11 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -50,8 +53,18 @@ public class CombatTeamBuilderService {
             FactionAuraDto aura,
             CombatEngineService.ArtifactCombatSpec artifactSpec,
             CombatEngineService.DuelDiskCombatSpec duelDiskSpec,
-            long totalPower
+            long totalPower,
+            CombatEngineService.SupportCombatSpec supportSpec
     ) {
+        public TeamBuild(
+                List<CombatUnit> units,
+                FactionAuraDto aura,
+                CombatEngineService.ArtifactCombatSpec artifactSpec,
+                CombatEngineService.DuelDiskCombatSpec duelDiskSpec,
+                long totalPower
+        ) {
+            this(units, aura, artifactSpec, duelDiskSpec, totalPower, null);
+        }
     }
 
     private final HeroInstanceRepository heroRepo;
@@ -71,6 +84,42 @@ public class CombatTeamBuilderService {
     private final OriginalEquipmentInstanceRepository originalEquipRepo;
     private final OriginalHeroStatCalculatorService originalStatCalc;
     private final OriginalHeroSkillAdapter originalSkillAdapter;
+    private OriginalArtifactService originalArtifactService;
+    private OriginalGuildService originalGuildService;
+    private OriginalFavorService originalFavorService;
+    private OriginalHeroExpansionService originalHeroExpansionService;
+
+    @Autowired(required = false)
+    public void setOriginalHeroExpansionService(@org.springframework.context.annotation.Lazy OriginalHeroExpansionService originalHeroExpansionService) {
+        this.originalHeroExpansionService = originalHeroExpansionService;
+    }
+
+    @Autowired(required = false)
+    public void setOriginalArtifactService(OriginalArtifactService originalArtifactService) {
+        this.originalArtifactService = originalArtifactService;
+    }
+
+    @Autowired(required = false)
+    public void setOriginalGuildService(@org.springframework.context.annotation.Lazy OriginalGuildService originalGuildService) {
+        this.originalGuildService = originalGuildService;
+    }
+
+    @Autowired(required = false)
+    public void setOriginalFavorService(@org.springframework.context.annotation.Lazy OriginalFavorService originalFavorService) {
+        this.originalFavorService = originalFavorService;
+    }
+
+    private static DuelDiskService.DuelDiskFlatAura mergeFlatAura(DuelDiskService.DuelDiskFlatAura a, DuelDiskService.DuelDiskFlatAura b) {
+        if (a == null) return b;
+        if (b == null) return a;
+        return new DuelDiskService.DuelDiskFlatAura(
+                a.hp() + b.hp(),
+                a.atk() + b.atk(),
+                a.def() + b.def(),
+                a.spd() + b.spd(),
+                a.extraPower() + b.extraPower()
+        );
+    }
 
     public CombatTeamBuilderService(HeroInstanceRepository heroRepo,
                                     FormationSlotRepository slotRepo,
@@ -313,10 +362,109 @@ public class CombatTeamBuilderService {
     }
 
     /**
+     * C5 — Xây dựng đội hình Tháp Hệ gốc (UILine.lua:6002): chỉ cho phép tướng gốc thuộc đúng {@code requiredHeroRace}
+     * (1=Khoa Học, 2=Ma Pháp, 3=Chiến Đấu, 4=Thần Minh, 5=Ác Ma) hoặc {@code 7} (Hỗn Loạn).
+     * Ưu tiên các tướng hợp lệ đang có trong đội hình chính, sau đó bổ sung tướng mạnh nhất còn lại tới tối đa 5 tướng.
+     */
+    public TeamBuild buildOriginalRaceTeam(PlayerProfile profile, int requiredHeroRace) {
+        if (originalHeroRepo == null || originalHeroCatalog == null || originalCombatProfiles == null) {
+            throw new IllegalStateException("Original hero combat bridge is not configured.");
+        }
+        List<OriginalHeroInstance> owned = originalHeroRepo.findByPlayerIdOrderByIdAsc(profile.getId());
+        Map<Long, OriginalHeroInstance> eligibleById = new HashMap<>();
+        List<OriginalHeroInstance> eligible = new ArrayList<>();
+        for (OriginalHeroInstance inst : owned) {
+            var source = originalHeroCatalog.getHero(inst.getOriginalHeroId());
+            if (source == null || !source.path("playable").asBoolean(false)) continue;
+            int race = source.path("race").asInt(0);
+            if (race == requiredHeroRace || race == 7) {
+                eligible.add(inst);
+                eligibleById.put(inst.getId(), inst);
+            }
+        }
+        if (eligible.isEmpty()) {
+            return new TeamBuild(List.of(),
+                    new FactionAuraDto("Tháp Hệ", "Chưa có anh hùng hệ phù hợp.", 0.0, 0.0, 0.0),
+                    null, null, 0L);
+        }
+        List<OriginalHeroInstance> picked = new ArrayList<>(5);
+        List<FormationSlot> activeSlots = slotRepo.findByPlayerIdOrderBySlotIndexAsc(profile.getId());
+        for (FormationSlot s : activeSlots) {
+            if (picked.size() >= 5) break;
+            Long oid = s.getOriginalHeroInstanceId();
+            if (oid != null && eligibleById.containsKey(oid)) {
+                OriginalHeroInstance inst = eligibleById.remove(oid);
+                if (inst != null) picked.add(inst);
+            }
+        }
+        eligible.stream()
+                .filter(inst -> eligibleById.containsKey(inst.getId()))
+                .sorted(Comparator.comparingInt(OriginalHeroInstance::getStars).reversed()
+                        .thenComparing(Comparator.comparingInt(OriginalHeroInstance::getLevel).reversed())
+                        .thenComparing(Comparator.comparingInt(OriginalHeroInstance::getBreakthrough).reversed())
+                        .thenComparingLong(OriginalHeroInstance::getId))
+                .limit(Math.max(0, 5 - picked.size()))
+                .forEach(picked::add);
+
+        List<FormationSlot> syntheticSlots = new ArrayList<>(picked.size());
+        for (int i = 0; i < picked.size(); i++) {
+            FormationSlot slot = new FormationSlot();
+            slot.setPlayerId(profile.getId());
+            slot.setSlotIndex(i);
+            slot.setOriginalHeroInstanceId(picked.get(i).getId());
+            syntheticSlots.add(slot);
+        }
+        return buildOriginalHeroFormationTeam(profile, syntheticSlots);
+    }
+
+    /** Xây dựng đội hình tướng gốc từ danh sách originalHeroInstanceId chỉ định (VD: đội phòng thủ Đấu Trường). */
+    public TeamBuild buildOriginalTeamForSlotIds(PlayerProfile profile, List<Long> slotHeroIds) {
+        if (profile == null || slotHeroIds == null || originalHeroRepo == null) {
+            return new TeamBuild(List.of(), null, null, null, 0L);
+        }
+        Set<Long> ownedOriginalIds = new HashSet<>();
+        originalHeroRepo.findByPlayerIdOrderByIdAsc(profile.getId()).forEach(h -> ownedOriginalIds.add(h.getId()));
+        List<FormationSlot> syntheticSlots = new ArrayList<>();
+        for (int i = 0; i < Math.min(FormationPattern.MAX_TEAM_SIZE, slotHeroIds.size()); i++) {
+            Long id = slotHeroIds.get(i);
+            if (id != null && id > 0 && ownedOriginalIds.contains(id)) {
+                FormationSlot slot = new FormationSlot();
+                slot.setPlayerId(profile.getId());
+                slot.setSlotIndex(i);
+                slot.setOriginalHeroInstanceId(id);
+                syntheticSlots.add(slot);
+            }
+        }
+        if (syntheticSlots.isEmpty()) {
+            return new TeamBuild(List.of(), null, null, null, 0L);
+        }
+        return buildOriginalHeroFormationTeam(profile, syntheticSlots);
+    }
+
+    /**
      * GĐ 4.5 + 4.6 + 4.7: Xây dựng đội hình chiến đấu chuẩn APK cho 97 tướng gốc.
      * Tính chỉ số thật từ TAB_Hero/TAB_BreakThrough/TAB_ElevateStar + nội tại + trang bị/ấn ký/thiên phú/bảo khí/Guild Tech/Duel Disk/Thần Khí,
      * biên dịch kỹ năng chủ động từ TAB_Skill + TAB_Buffer và áp dụng đầy đủ khắc chế & Hào Quang Hệ theo HeroRace (1..6).
      */
+    private OriginalDuelDiskService originalDuelDiskService;
+    private OriginalSupportService originalSupportService;
+    private OriginalHallowsService originalHallowsService;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setOriginalDuelDiskService(OriginalDuelDiskService originalDuelDiskService) {
+        this.originalDuelDiskService = originalDuelDiskService;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setOriginalSupportService(OriginalSupportService originalSupportService) {
+        this.originalSupportService = originalSupportService;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setOriginalHallowsService(OriginalHallowsService originalHallowsService) {
+        this.originalHallowsService = originalHallowsService;
+    }
+
     private TeamBuild buildOriginalHeroFormationTeam(PlayerProfile profile, List<FormationSlot> slots) {
         if (originalHeroRepo == null || originalHeroCatalog == null || originalCombatProfiles == null) {
             throw new IllegalStateException("Original hero combat bridge is not configured.");
@@ -333,10 +481,35 @@ public class CombatTeamBuilderService {
         Map<Long, List<SigilInstance>> origSigilsByHero = loadOriginalSigilsByHero(profile.getId());
         Map<Long, List<RelicInstance>> origRelicsByHero = loadOriginalRelicsByHero(profile.getId());
         Map<HeroRole, Integer> techLevels = loadGuildTechLevels(profile.getId());
-        CombatEngineService.ArtifactCombatSpec artifactSpec = artifactService.getEquippedCombatSpec(profile);
-        DuelDiskService.DuelDiskFlatAura duelDiskAura = duelDiskService != null
-                ? duelDiskService.computeTeamAura(profile.getId())
+        CombatEngineService.ArtifactCombatSpec origArtSpec = originalArtifactService != null
+                ? originalArtifactService.getEquippedCombatSpec(profile.getId())
                 : null;
+        CombatEngineService.ArtifactCombatSpec artifactSpec = origArtSpec != null
+                ? origArtSpec
+                : artifactService.getEquippedCombatSpec(profile);
+        // Dùng duy nhất Duel Disk gốc khi có OriginalDuelDiskService; KHÔNG fallback sang prototype cũ tránh cộng chỉ số ảo.
+        DuelDiskService.DuelDiskFlatAura origDiskAura = originalDuelDiskService != null
+                ? originalDuelDiskService.computeTeamAura(profile.getId())
+                : null;
+        DuelDiskService.DuelDiskFlatAura duelDiskAura = originalDuelDiskService != null
+                ? origDiskAura
+                : (duelDiskService != null ? duelDiskService.computeTeamAura(profile.getId()) : null);
+        // Tiếp Ứng & Thần Khí gốc mang nhiều thuộc tính % và chỉ số phụ (10..12, 102..112) nên nạp trọn bộ Map<attrId, val>
+        Map<Integer, Long> supportAttrMap = originalSupportService != null
+                ? originalSupportService.computeTeamAttrMap(profile.getId())
+                : Map.of();
+        Map<Integer, Long> origArtAttrMap = originalArtifactService != null
+                ? originalArtifactService.computeTeamAttrMap(profile.getId())
+                : Map.of();
+        DuelDiskService.DuelDiskFlatAura guildActiveAura = originalGuildService != null
+                ? originalGuildService.computeActiveAura(profile.getId())
+                : null;
+        if (guildActiveAura != null) {
+            duelDiskAura = mergeFlatAura(duelDiskAura, guildActiveAura);
+        }
+        Map<Integer, Long> favorAttrMap = originalFavorService != null
+                ? originalFavorService.computeFavorAttrMap(profile.getId())
+                : Map.of();
 
         record DeployedOriginal(
                 int slotIndex,
@@ -388,12 +561,59 @@ public class CombatTeamBuilderService {
             List<SigilInstance> heroSigils = origSigilsByHero.getOrDefault(d.instance().getId(), List.of());
             List<RelicInstance> heroRelics = origRelicsByHero.getOrDefault(d.instance().getId(), List.of());
 
+            OriginalHeroSkillAdapter.CompiledKit kit = originalSkillAdapter != null
+                    ? originalSkillAdapter.compile(profileData)
+                    : new OriginalHeroSkillAdapter.CompiledKit(
+                            profileData.normalAttack() == null || profileData.normalAttack().name().isBlank()
+                                    ? "Đánh thường" : profileData.normalAttack().name(),
+                            OriginalHeroSkillAdapter.unavailableSkill(),
+                            OriginalHeroSkillAdapter.unavailableSkill(),
+                            "", "",
+                            d.role() == HeroRole.CONTROL || d.role() == HeroRole.SUPPORT);
+
             HeroStatsDto stats;
             if (originalStatCalc != null) {
-                stats = originalStatCalc.computeFullCombatStats(
+                stats = originalStatCalc.computeHeroStats(
                         profileData, eqs, heroTalents, heroSigils, heroRelics,
-                        techLevels.getOrDefault(d.role(), 0),
-                        duelDiskAura, artifactSpec, gridCell, formationPattern, aura);
+                        techLevels.getOrDefault(d.role(), 0));
+                if (duelDiskAura != null && statCalc != null) {
+                    stats = statCalc.applyDuelDiskAura(stats, duelDiskAura);
+                }
+                if (!supportAttrMap.isEmpty()) {
+                    stats = originalStatCalc.applyOriginalAttrMap(stats, supportAttrMap, kit.magicDamage());
+                }
+                if (!origArtAttrMap.isEmpty()) {
+                    stats = originalStatCalc.applyOriginalAttrMap(stats, origArtAttrMap, kit.magicDamage());
+                }
+                if (!favorAttrMap.isEmpty()) {
+                    stats = originalStatCalc.applyOriginalAttrMap(stats, favorAttrMap, kit.magicDamage());
+                }
+                // Cộng thuộc tính Thánh Văn theo hệ (E2 — TAB_HallowsLevel / Adv / Strengthen)
+                if (originalHallowsService != null && base.race() > 0) {
+                    var hb = originalHallowsService.computeBonusForHeroRace(profile.getId(), base.race());
+                    if (hb != null && !hb.isEmpty()) {
+                        Map<Integer, Long> hallowsMap = new LinkedHashMap<>();
+                        if (hb.flatHp() != 0) hallowsMap.put(6, hb.flatHp());
+                        if (hb.flatAtk() != 0) hallowsMap.put(7, hb.flatAtk());
+                        if (hb.flatSpd() != 0) hallowsMap.put(9, (long) hb.flatSpd());
+                        if (hb.hpPct() != 0) hallowsMap.put(10, Math.round(hb.hpPct() * 10_000.0));
+                        if (hb.atkPct() != 0) hallowsMap.put(11, Math.round(hb.atkPct() * 10_000.0));
+                        stats = originalStatCalc.applyOriginalAttrMap(stats, hallowsMap, kit.magicDamage());
+                    }
+                }
+                // Cộng trọn bộ 35 thuộc tính của 6 hệ thống mở rộng trên tướng (E7/E6/E5/E3)
+                if (originalHeroExpansionService != null) {
+                    Map<Integer, Long> expMap = originalHeroExpansionService.computeHeroAttrMap(d.instance().getId());
+                    if (!expMap.isEmpty()) {
+                        stats = originalStatCalc.applyOriginalAttrMap(stats, expMap, kit.magicDamage());
+                    }
+                }
+                if (artifactSpec != null && statCalc != null) {
+                    stats = statCalc.applyArtifactPassive(stats, artifactSpec.definition(), artifactSpec.level());
+                }
+                if (statCalc != null) {
+                    stats = statCalc.applyFormationAndAura(stats, gridCell, formationPattern, aura);
+                }
             } else {
                 Map<Integer, Long> attributes = base.initialAttributes();
                 long hp = Math.max(1L, attributes.getOrDefault(2, base.racialLife() / 10000L));
@@ -407,16 +627,6 @@ public class CombatTeamBuilderService {
                         0.0, critDamage, accuracy, 0.0, 0.0, 0.0, 0.0,
                         0.0, 0.0, 0.0, 0.0, power);
             }
-
-            OriginalHeroSkillAdapter.CompiledKit kit = originalSkillAdapter != null
-                    ? originalSkillAdapter.compile(profileData)
-                    : new OriginalHeroSkillAdapter.CompiledKit(
-                            profileData.normalAttack() == null || profileData.normalAttack().name().isBlank()
-                                    ? "Đánh thường" : profileData.normalAttack().name(),
-                            OriginalHeroSkillAdapter.unavailableSkill(),
-                            OriginalHeroSkillAdapter.unavailableSkill(),
-                            "", "",
-                            d.role() == HeroRole.CONTROL || d.role() == HeroRole.SUPPORT);
 
             String activeModelId = (d.instance().getSelectedModelId() != null && !d.instance().getSelectedModelId().isBlank())
                     ? d.instance().getSelectedModelId()
@@ -433,7 +643,7 @@ public class CombatTeamBuilderService {
                     kit.activeSkill1(), kit.ultimateSkill(),
                     kit.passiveName(), kit.passiveDesc(),
                     0.0, 0.0, 0.0, 0, 0.0,
-                    null, "", "", 0.0,
+                    kit.combatPassiveType(), kit.passive2Name(), kit.passive2Desc(), kit.passive2Value(),
                     "sanim_" + activeModelId, d.faction().getColorHex(), "#facc15");
 
             int tier = Math.max(1, profileData.breakthrough() + 1);
@@ -441,16 +651,21 @@ public class CombatTeamBuilderService {
             CombatUnit unit = new CombatUnit("P_" + gridCell, true, gridCell, originalCombatShell,
                     profileData.level(), tier, 1, false, stats,
                     toSkillMap(heroTalents, heroSigils), true, kit.magicDamage());
+            unit.setPassiveCounterChance(kit.passiveCounterChance());
             if (originalSkillAdapter != null) {
                 unit.setGojoKit(originalSkillAdapter.buildGojoKit(profileData));
             }
             units.add(unit);
             totalPower += stats.combatPower();
         }
-        CombatEngineService.DuelDiskCombatSpec duelDiskSpec = duelDiskService != null
-                ? duelDiskService.buildCombatSpec(profile, units)
+        // Dùng duy nhất Duel Disk gốc khi có OriginalDuelDiskService: chưa cài thẻ vào ô thì KHÔNG tự thi triển.
+        CombatEngineService.DuelDiskCombatSpec duelDiskSpec = originalDuelDiskService != null
+                ? originalDuelDiskService.buildCombatSpec(profile, units)
+                : (duelDiskService != null ? duelDiskService.buildCombatSpec(profile, units) : null);
+        CombatEngineService.SupportCombatSpec supportSpec = originalSupportService != null
+                ? originalSupportService.buildCombatSpec(profile.getId())
                 : null;
-        return new TeamBuild(units, aura, artifactSpec, duelDiskSpec, totalPower);
+        return new TeamBuild(units, aura, artifactSpec, duelDiskSpec, totalPower, supportSpec);
     }
 
     private Map<Long, List<OriginalEquipmentInstance>> loadOriginalEquipmentByHero(Long playerId) {
@@ -492,6 +707,48 @@ public class CombatTeamBuilderService {
             }
         }
         return byHero;
+    }
+
+    /** C1 — Dựng đội thủ Đấu Trường gốc (phe địch playerSide=false) từ danh sách ô tướng gốc hoặc đội hình chính. */
+    public TeamBuild buildOriginalDefenseEnemyTeam(PlayerProfile defender, FormationPattern patternOverride, List<Long> customSlotIds) {
+        if (originalHeroRepo == null || originalHeroCatalog == null || originalCombatProfiles == null) {
+            return null;
+        }
+        List<FormationSlot> defSlots = new ArrayList<>();
+        if (customSlotIds != null && !customSlotIds.isEmpty()) {
+            Map<Long, OriginalHeroInstance> owned = originalHeroRepo.findByPlayerIdOrderByIdAsc(defender.getId())
+                    .stream().collect(Collectors.toMap(OriginalHeroInstance::getId, h -> h));
+            for (int i = 0; i < Math.min(FormationPattern.MAX_TEAM_SIZE, customSlotIds.size()); i++) {
+                Long hid = customSlotIds.get(i);
+                if (hid != null && owned.containsKey(hid)) {
+                    FormationSlot fs = new FormationSlot();
+                    fs.setPlayerId(defender.getId());
+                    fs.setSlotIndex(i);
+                    fs.setOriginalHeroInstanceId(hid);
+                    defSlots.add(fs);
+                }
+            }
+        }
+        TeamBuild baseBuild;
+        if (!defSlots.isEmpty()) {
+            FormationPattern savedPattern = defender.getFormationPattern();
+            if (patternOverride != null) defender.setFormationPattern(patternOverride);
+            try {
+                baseBuild = buildOriginalHeroFormationTeam(defender, defSlots);
+            } finally {
+                if (patternOverride != null) defender.setFormationPattern(savedPattern);
+            }
+        } else {
+            baseBuild = buildActiveFormationTeam(defender);
+        }
+        if (baseBuild == null || baseBuild.units().isEmpty()) {
+            return null;
+        }
+        List<CombatUnit> enemyUnits = new ArrayList<>(baseBuild.units().size());
+        for (CombatUnit u : baseBuild.units()) {
+            enemyUnits.add(u.asEnemyCopy());
+        }
+        return new TeamBuild(enemyUnits, baseBuild.aura(), null, null, baseBuild.totalPower());
     }
 
     public TeamBuild buildTeamFromSlotHeroIds(PlayerProfile profile, List<Long> slotHeroIds, String emptyError) {
@@ -551,7 +808,9 @@ public class CombatTeamBuilderService {
                     statCalc.getSkillLevelForStars(d.hero().getStars()), false, effective, toSkillMap(heroTalents, heroSigils), true));
         }
         CombatEngineService.DuelDiskCombatSpec duelDiskSpec = playerSide ? duelDiskService.buildCombatSpec(profile, units) : null;
-        return new TeamBuild(units, aura, artifactSpec, duelDiskSpec, totalPower);
+        CombatEngineService.SupportCombatSpec supportSpec = (playerSide && originalSupportService != null)
+                ? originalSupportService.buildCombatSpec(profile.getId()) : null;
+        return new TeamBuild(units, aura, artifactSpec, duelDiskSpec, totalPower, supportSpec);
     }
 
     public TeamBuild buildMonoFactionTeam(PlayerProfile profile, Faction faction) {
@@ -604,6 +863,8 @@ public class CombatTeamBuilderService {
                     statCalc.getSkillLevelForStars(h.getStars()), false, effective, toSkillMap(heroTalents, heroSigils), true));
         }
         CombatEngineService.DuelDiskCombatSpec duelDiskSpec = duelDiskService.buildCombatSpec(profile, units);
-        return new TeamBuild(units, aura, artifactSpec, duelDiskSpec, totalPower);
+        CombatEngineService.SupportCombatSpec supportSpec = originalSupportService != null
+                ? originalSupportService.buildCombatSpec(profile.getId()) : null;
+        return new TeamBuild(units, aura, artifactSpec, duelDiskSpec, totalPower, supportSpec);
     }
 }

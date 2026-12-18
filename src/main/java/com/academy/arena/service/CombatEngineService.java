@@ -44,8 +44,20 @@ public class CombatEngineService {
             String name,
             String skillName,
             String colorHex,
-            int skillLevel
+            int skillLevel,
+            int originalCardId,
+            int originalCardType,
+            int originalCardQuality,
+            int slotIndex
     ) {
+        public DuelMonsterCombatSlot(DuelMonsterCode code, String name, String skillName, String colorHex, int skillLevel) {
+            this(code, name, skillName, colorHex, skillLevel, 0, 0, 0, -1);
+        }
+
+        public DuelMonsterCombatSlot(DuelMonsterCode code, String name, String skillName, String colorHex, int skillLevel,
+                                     int originalCardId, int originalCardType, int originalCardQuality) {
+            this(code, name, skillName, colorHex, skillLevel, originalCardId, originalCardType, originalCardQuality, -1);
+        }
     }
 
     public record DuelDiskCombatSpec(
@@ -55,6 +67,37 @@ public class CombatEngineService {
             long duelAtk,
             List<DuelMonsterCombatSlot> slots
     ) {
+    }
+
+    /** Đặc tả nhân vật Tiếp Ứng xuất chiến + Linh Sủng phối hợp (TAB_Hearten 101..110 + TAB_HeartenSprite + TAB_Rule[34]: kích hoạt từ hiệp 2, chu kỳ 4 hiệp). */
+    public record SupportCombatSpec(
+            int heartenId,
+            String name,
+            int icon,
+            String skillName,
+            int skillLv,
+            int spriteStar,
+            String spriteName
+    ) {
+        public SupportCombatSpec(int heartenId, String name, int icon, String skillName, int skillLv, int spriteStar) {
+            this(heartenId, name, icon, skillName, skillLv, spriteStar, defaultSpriteName(heartenId));
+        }
+
+        public static String defaultSpriteName(int heartenId) {
+            return switch (heartenId) {
+                case 101 -> "Puck";
+                case 102 -> "Bicorn";
+                case 103 -> "Ukogi";
+                case 104 -> "Leo";
+                case 105 -> "Salome";
+                case 106 -> "Nhẫn Phong";
+                case 107 -> "Cheese Kun";
+                case 108 -> "Chocobo";
+                case 109 -> "Thỏ";
+                case 110 -> "Tử Hồn Trùng";
+                default -> "Linh Sủng";
+            };
+        }
     }
 
     public BattleReportDto simulate(
@@ -101,6 +144,24 @@ public class CombatEngineService {
             ArtifactCombatSpec playerArtifact,
             DuelDiskCombatSpec playerDuelDisk
     ) {
+        return simulate(stageNumber, stageCode, stageTitle, backgroundKey,
+                playerUnits, enemyUnits, playerAura, enemyAura, seed, playerArtifact, playerDuelDisk, null);
+    }
+
+    public BattleReportDto simulate(
+            int stageNumber,
+            String stageCode,
+            String stageTitle,
+            String backgroundKey,
+            List<CombatUnit> playerUnits,
+            List<CombatUnit> enemyUnits,
+            FactionAuraDto playerAura,
+            FactionAuraDto enemyAura,
+            long seed,
+            ArtifactCombatSpec playerArtifact,
+            DuelDiskCombatSpec playerDuelDisk,
+            SupportCombatSpec playerSupport
+    ) {
         Random rng = new Random(seed);
         List<BattleUnitSnapshotDto> initialSnapshots = new ArrayList<>();
         playerUnits.forEach(u -> initialSnapshots.add(u.toSnapshot()));
@@ -137,14 +198,32 @@ public class CombatEngineService {
                 triggerGojoBattleStart(round, enemyUnits, playerUnits, events);
             }
 
-            // Start-of-round Duel Disk Monster rotation trigger (Học Viện Bá Vương: phát đầu mỗi hiệp, Slot 0 -> 1 -> 2 -> 3)
+            // Đầu hiệp kích hoạt Duel Disk theo đúng chu kỳ 4 ô TAB_DueldiskHole (u_SkillRound: 1/5/9/13, 2/6/10/14, 3/7/11/15, 4/8/12)
             if (playerDuelDisk != null && playerDuelDisk.slots() != null && !playerDuelDisk.slots().isEmpty()
                     && hasAlive(playerUnits) && hasAlive(enemyUnits)) {
-                DuelMonsterCombatSlot activeMon = playerDuelDisk.slots().get((round - 1) % playerDuelDisk.slots().size());
-                executeDuelDiskSkill(round, playerDuelDisk, activeMon, playerUnits, enemyUnits, rng, events);
+                boolean hasCanonicalSlotIndex = playerDuelDisk.slots().stream().anyMatch(s -> s.slotIndex() >= 0);
+                DuelMonsterCombatSlot activeMon = null;
+                if (hasCanonicalSlotIndex) {
+                    int roundSlot = (round - 1) % 4;
+                    activeMon = playerDuelDisk.slots().stream()
+                            .filter(s -> s.slotIndex() == roundSlot)
+                            .findFirst()
+                            .orElse(null);
+                } else {
+                    activeMon = playerDuelDisk.slots().get((round - 1) % playerDuelDisk.slots().size());
+                }
+                if (activeMon != null) {
+                    executeDuelDiskSkill(round, playerDuelDisk, activeMon, playerUnits, enemyUnits, rng, events);
+                }
             }
             if (!hasAlive(playerUnits) || !hasAlive(enemyUnits)) {
                 break;
+            }
+
+            // Kỹ năng Tiếp Ứng xuất chiến chuẩn TAB_Rule[34]: sau hiệp 1 (từ hiệp 2), cứ 4 hiệp thi triển 1 lần (hiệp 2, 6, 10, 14)
+            if (playerSupport != null && round >= 2 && (round - 2) % 4 == 0
+                    && hasAlive(playerUnits) && hasAlive(enemyUnits)) {
+                executeSupportSkill(round, playerSupport, playerUnits, enemyUnits, rng, events);
             }
 
             List<CombatUnit> turnOrder = new ArrayList<>();
@@ -176,9 +255,13 @@ public class CombatEngineService {
                     }
                     CombatUnit.ActiveStatus dot = actor.getStatus(dotType);
                     int stacks = Math.max(1, dot.getStacks());
-                    long dotDmg = Math.max(10L, Math.round(dot.getValue() * stacks
+                    double rawDot = dot.getValue() * stacks * actor.getDamageTakenMultiplier()
                             * (1.0 - actor.talentSecondary(TalentCode.TENACITY))
-                            - actor.talentPrimary(TalentCode.ODD_GUARD)));
+                            - actor.talentPrimary(TalentCode.ODD_GUARD);
+                    long dotDmg = Math.max(10L, Math.round(rawDot));
+                    if (dot.getSourceUnit() != null) {
+                        actor.setLastAttacker(dot.getSourceUnit());
+                    }
                     actor.applyDamage(dotDmg);
                     events.add(new BattleEventDto(
                             round, BattleEventType.DOT_TICK, actor.getUnitId(), actor.getUnitId(),
@@ -190,6 +273,9 @@ public class CombatEngineService {
                     ));
                     if (!actor.isAlive()) {
                         if (handleUnitDefeated(round, actor, rng, events)) {
+                            if (dot.getSourceUnit() != null) {
+                                maybeTriggerExecuteHeal(round, dot.getSourceUnit(), events);
+                            }
                             diedFromDot = true;
                             break;
                         }
@@ -230,7 +316,8 @@ public class CombatEngineService {
                     } else {
                         executeBasicAttack(round, actor, foes, rng, events, actor.getGojoKit().basicAfter10Mult());
                     }
-                } else if (actor.hasStatus(StatusEffectType.SILENCE)) {
+                } else if (actor.hasStatus(StatusEffectType.SILENCE)
+                        || (actor.hasStatus(StatusEffectType.PROVOKED) && provokerOf(actor, foes) != null)) {
                     executeBasicAttack(round, actor, foes, rng, events);
                 } else if (round >= skill2.firstCastRound() && actor.getSkill2Cd() == 0) {
                     executeActiveSkill(round, actor, skill2, true, allies, foes, rng, events);
@@ -254,9 +341,9 @@ public class CombatEngineService {
                 }
             }
 
-            // 4. End-of-round Artifact trigger
+            // 4. End-of-round Artifact trigger (chuẩn Weapon.lua: mỗi 3 hiệp 3, 6, 9, 12, 15)
             if (playerArtifact != null && hasAlive(playerUnits) && hasAlive(enemyUnits)
-                    && round % playerArtifact.definition().triggerEveryRounds() == 0) {
+                    && shouldTriggerArtifact(playerArtifact, round)) {
                 executeArtifactSkill(round, playerArtifact, playerUnits, enemyUnits, rng, events);
             }
 
@@ -265,10 +352,12 @@ public class CombatEngineService {
             }
         }
 
-        boolean victory = hasAlive(playerUnits) && !hasAlive(enemyUnits);
+        boolean playerAliveEnd = playerUnits.stream().anyMatch(CombatUnit::isAlive);
+        boolean enemyAliveEnd = enemyUnits.stream().anyMatch(CombatUnit::isAlive);
+        boolean victory = playerAliveEnd && !enemyAliveEnd;
         String endMsg = victory
                 ? "Chiến thắng! Đội hình bạn đã hạ gục toàn bộ kẻ địch."
-                : (hasAlive(enemyUnits) && hasAlive(playerUnits)
+                : (enemyAliveEnd && playerAliveEnd
                     ? "Hết 15 hiệp! Bên phòng thủ trụ vững."
                     : "Thất bại! Toàn bộ đội hình đã gục ngã.");
 
@@ -342,11 +431,30 @@ public class CombatEngineService {
         }
     }
 
+    // Bảng ST thực & Thiêu đốt cố định theo cấp kỹ năng Lv.1..16 của 5 Thần Khí gốc (TAB_Skill 600001..600005)
+    private static final long[] ORIGINAL_ARTIFACT_TRUE_DMG = {
+            1680L, 2190L, 3037L, 4567L, 7122L, 11048L, 16688L, 24386L,
+            34486L, 47333L, 63270L, 82642L, 105792L, 133066L, 164806L, 201358L
+    };
+    private static final long[] ORIGINAL_ARTIFACT_BURN_DOT = {
+            52L, 137L, 300L, 569L, 988L, 1609L, 2500L, 3737L,
+            5412L, 7625L, 10492L, 14137L, 18700L, 24329L, 31188L, 39449L
+    };
+
     private void executeArtifactSkill(int round, ArtifactCombatSpec spec,
                                       List<CombatUnit> allies, List<CombatUnit> foes,
                                       Random rng, List<BattleEventDto> events) {
         ArtifactDefinition def = spec.definition();
-        double lvScale = 1.0 + (Math.max(1, spec.level()) - 1) * 0.08;
+        boolean isOriginalArtifact = def.code() != null && def.code().startsWith("ORIG_ART_");
+        int origArtId = 0;
+        if (isOriginalArtifact) {
+            try {
+                origArtId = Integer.parseInt(def.code().substring("ORIG_ART_".length()));
+            } catch (NumberFormatException ignored) { }
+        }
+        String actorTag = isOriginalArtifact && origArtId > 0 ? ("ARTIFACT:" + origArtId) : null;
+        int slvIdx = Math.max(0, Math.min(ORIGINAL_ARTIFACT_TRUE_DMG.length - 1, Math.max(1, spec.level()) - 1));
+        double lvScale = isOriginalArtifact ? 1.0 : (1.0 + (Math.max(1, spec.level()) - 1) * 0.08);
         List<CombatUnit> aliveAllies = allies.stream().filter(CombatUnit::isAlive).toList();
         if (aliveAllies.isEmpty()) return;
 
@@ -356,15 +464,32 @@ public class CombatEngineService {
         for (CombatUnit target : targets) {
             if (!target.isAlive()) continue;
             if (def.damageMult() > 0.0) {
-                double raw = avgTeamAtk * def.damageMult() * lvScale;
-                double mitigation = 1000.0 / (1000.0 + Math.max(0L, target.getEffectiveDef()));
-                long dmg = Math.max(1L, Math.round(raw * mitigation * target.getDamageTakenMultiplier()));
+                long dmg;
+                if (isOriginalArtifact) {
+                    // Chuẩn TAB_Skill 600001..600005: gây ST thực cố định theo cấp kỹ năng (bỏ qua phòng thủ)
+                    dmg = ORIGINAL_ARTIFACT_TRUE_DMG[slvIdx];
+                } else {
+                    double raw = avgTeamAtk * def.damageMult() * lvScale;
+                    double mitigation = 1000.0 / (1000.0 + Math.max(0L, target.getEffectiveDef()));
+                    double drMult = target.getDirectDamageReductionMultiplier();
+                    dmg = Math.max(1L, Math.round(raw * mitigation * target.getDamageTakenMultiplier() * drMult));
+                }
                 target.applyDamage(dmg);
 
                 StatusEffectType applied = null;
                 boolean blockedByImmunity = false;
-                if (def.statusEffect() != null && target.isAlive() && rng.nextDouble() <= def.effectChance()) {
-                    double val = def.statusEffect().isDamageOverTime() ? avgTeamAtk * 0.35 * lvScale : 0.0;
+                double effChance = Math.max(0.05, Math.min(1.0, def.effectChance() - target.getEffectiveEffectResist() * 0.5));
+                if (def.statusEffect() != null && target.isAlive() && rng.nextDouble() <= effChance) {
+                    double val;
+                    if (isOriginalArtifact && origArtId == 1 && def.statusEffect() == StatusEffectType.BURN) {
+                        val = ORIGINAL_ARTIFACT_BURN_DOT[slvIdx];
+                    } else if (isOriginalArtifact && origArtId == 2 && def.statusEffect() == StatusEffectType.ATK_DOWN) {
+                        val = Math.min(0.40, 0.10 + slvIdx * 0.02);
+                    } else if (isOriginalArtifact && origArtId == 3 && def.statusEffect() == StatusEffectType.DEF_DOWN) {
+                        val = Math.min(0.20, 0.05 + slvIdx * 0.01);
+                    } else {
+                        val = def.statusEffect().isDamageOverTime() ? avgTeamAtk * 0.35 * lvScale : 0.20;
+                    }
                     if (target.applyStatus(def.statusEffect(), def.effectDuration(), val)) {
                         applied = def.statusEffect();
                     } else {
@@ -373,11 +498,12 @@ public class CombatEngineService {
                 }
 
                 events.add(new BattleEventDto(
-                        round, BattleEventType.ARTIFACT_SKILL, null, target.getUnitId(),
+                        round, BattleEventType.ARTIFACT_SKILL, actorTag, target.getUnitId(),
                         spec.name(), dmg, target.getShield(), target.getCurrentHp(),
                         target.getSkill1Cd(), target.getSkill2Cd(), false, false, applied,
                         target.activeStatusList(), List.of(),
-                        "🔱 Thần Khí [" + spec.name() + "] đánh " + target.getTemplate().name() + " gây " + dmg + " ST"
+                        "🔱 Thần Khí [" + spec.name() + "] đánh " + target.getTemplate().name() + " gây " + dmg
+                                + (isOriginalArtifact ? " ST thực" : " ST")
                                 + (applied != null ? " (+" + applied.getDisplayName() + ")" : "")
                                 + (blockedByImmunity ? " [Miễn Nhiễm!]" : "")
                 ));
@@ -387,16 +513,35 @@ public class CombatEngineService {
             } else if (def.healHpPct() > 0.0) {
                 long healAmt = Math.round(target.getMaxHp() * def.healHpPct() * lvScale);
                 long actualHeal = target.heal(healAmt);
-                if (def.shieldHpPct() > 0.0) {
+                boolean shielded = def.shieldHpPct() > 0.0;
+                if (shielded) {
                     long shieldAmt = Math.round(target.getMaxHp() * def.shieldHpPct() * lvScale);
                     target.applyShield(shieldAmt, def.effectDuration());
                 }
                 events.add(new BattleEventDto(
-                        round, BattleEventType.ARTIFACT_SKILL, null, target.getUnitId(),
+                        round, BattleEventType.ARTIFACT_SKILL, actorTag, target.getUnitId(),
                         spec.name(), actualHeal, target.getShield(), target.getCurrentHp(),
-                        target.getSkill1Cd(), target.getSkill2Cd(), false, false, StatusEffectType.SHIELD,
+                        target.getSkill1Cd(), target.getSkill2Cd(), false, false, shielded ? StatusEffectType.SHIELD : null,
                         target.activeStatusList(), List.of(),
-                        "🔱 Thần Khí [" + spec.name() + "] hồi " + actualHeal + " HP & tạo Khiên cho " + target.getTemplate().name()
+                        "🔱 Thần Khí [" + spec.name() + "] hồi " + actualHeal + " HP"
+                                + (shielded ? " & tạo Khiên" : "") + " cho " + target.getTemplate().name()
+                ));
+            }
+        }
+
+        // Chén Thánh (ORIG_ART_4): sau khi gây ST thực lên 2 địch, hồi thêm 5%..12.5% giới hạn HP cho 2 đồng minh HP thấp nhất
+        if (isOriginalArtifact && def.damageMult() > 0.0 && def.healHpPct() > 0.0) {
+            List<CombatUnit> lowest2 = resolveTargets(null, SkillTargetType.LOWEST_HP_ALLIES_2, allies, foes, rng);
+            for (CombatUnit ally : lowest2) {
+                if (!ally.isAlive()) continue;
+                long healAmt = Math.max(1L, Math.round(ally.getMaxHp() * def.healHpPct()));
+                long actualHeal = ally.heal(healAmt);
+                events.add(new BattleEventDto(
+                        round, BattleEventType.ARTIFACT_SKILL, actorTag, ally.getUnitId(),
+                        spec.name(), actualHeal, ally.getShield(), ally.getCurrentHp(),
+                        ally.getSkill1Cd(), ally.getSkill2Cd(), false, false, null,
+                        ally.activeStatusList(), List.of(),
+                        "🔱 Thần Khí [" + spec.name() + "] hồi " + actualHeal + " HP cho " + ally.getTemplate().name()
                 ));
             }
         }
@@ -405,7 +550,7 @@ public class CombatEngineService {
             for (CombatUnit ally : aliveAllies) {
                 ally.reduceCooldowns(def.cooldownReduction());
                 events.add(new BattleEventDto(
-                        round, BattleEventType.ARTIFACT_SKILL, null, ally.getUnitId(),
+                        round, BattleEventType.ARTIFACT_SKILL, actorTag, ally.getUnitId(),
                         spec.name(), def.cooldownReduction(), ally.getShield(), ally.getCurrentHp(),
                         ally.getSkill1Cd(), ally.getSkill2Cd(), false, false, null,
                         ally.activeStatusList(), List.of(),
@@ -423,10 +568,14 @@ public class CombatEngineService {
         List<CombatUnit> aliveFoes = foes.stream().filter(CombatUnit::isAlive).toList();
         if (aliveAllies.isEmpty() || aliveFoes.isEmpty()) return;
 
-        int lv = Math.max(1, Math.min(5, mon.skillLevel()));
+        int lv = Math.max(1, Math.min(10, mon.skillLevel()));
         double lvScale = 1.0 + (lv - 1) * 0.12;
         double teamAvgAtk = aliveAllies.stream().mapToLong(CombatUnit::getEffectiveAtk).average().orElse(300.0);
         double effectiveDuelAtk = Math.max(disk.duelAtk() * 0.55, teamAvgAtk * 0.65) * lvScale;
+        if (mon.originalCardType() > 0) {
+            executeOriginalDuelCardSkill(round, disk, effectiveDuelAtk, mon, aliveAllies, aliveFoes, rng, events);
+            return;
+        }
         String actorTag = "DUEL:" + mon.code().name();
         String label = mon.name() + " • " + mon.skillName();
 
@@ -539,9 +688,602 @@ public class CombatEngineService {
         }
     }
 
+    /** Thi triển kỹ năng của 19 dòng Thẻ Quyết Đấu gốc (TAB_DuelCard Type 11..40). */
+    private void executeOriginalDuelCardSkill(int round, DuelDiskCombatSpec disk, double duelAtk, DuelMonsterCombatSlot mon,
+                                              List<CombatUnit> aliveAllies, List<CombatUnit> aliveFoes,
+                                              Random rng, List<BattleEventDto> events) {
+        String actorTag = "DUEL_CARD:" + mon.originalCardId() + ":" + Math.max(2, mon.originalCardQuality()) + ":" + Math.max(0, mon.slotIndex());
+        String label = mon.name() + " • " + mon.skillName();
+        int q = Math.max(2, mon.originalCardQuality());
+        int lv = Math.max(1, mon.skillLevel());
+        double qScale = 1.0 + (q - 2) * 0.16;
+        double atk = duelAtk * qScale;
+        double teamAvgMaxHp = aliveAllies.stream().mapToLong(CombatUnit::getMaxHp).average().orElse(1000.0);
+        double duelHpPool = Math.max(disk.duelHp(), teamAvgMaxHp) * (1.0 + (lv - 1) * 0.08);
+
+        switch (mon.originalCardType()) {
+            case 11 -> { // Hắc Long Mắt Đỏ: 255% ST địch HP thấp nhất + choáng 1 lượt
+                CombatUnit t = aliveFoes.stream().min(Comparator.comparingLong(CombatUnit::getCurrentHp)).orElse(null);
+                if (t != null) {
+                    long dmg = computeDuelDamage(atk * 2.05, t);
+                    t.applyDamage(dmg);
+                    double stunChance = Math.min(0.40, 0.15 + (lv - 1) * 0.04);
+                    StatusEffectType st = t.isAlive() && rng.nextDouble() < stunChance && t.applyStatus(StatusEffectType.STUN, 1, 0)
+                            ? StatusEffectType.STUN : null;
+                    emitDuelEvent(round, actorTag, t, label, dmg, st,
+                            "🎴 Thẻ Quyết Đấu [" + label + "] đánh " + t.getTemplate().name() + " gây " + dmg + " ST", events);
+                    if (!t.isAlive()) handleUnitDefeated(round, t, rng, events);
+                }
+            }
+            case 12 -> { // Cự Nhân Máy Cổ Đại: 3 địch ngẫu nhiên 122% ST + Phá Giáp 2 lượt
+                for (CombatUnit t : pickRandomAlive(aliveFoes, 3, rng)) {
+                    if (!t.isAlive()) continue;
+                    long dmg = computeDuelDamage(atk * 1.22, t);
+                    t.applyDamage(dmg);
+                    double defDown = Math.min(0.25, 0.10 + (lv - 1) * 0.02);
+                    StatusEffectType st = t.isAlive() && t.applyStatus(StatusEffectType.DEF_DOWN, 2, defDown) ? StatusEffectType.DEF_DOWN : null;
+                    emitDuelEvent(round, actorTag, t, label, dmg, st,
+                            "🎴 Thẻ Quyết Đấu [" + label + "] phá giáp " + t.getTemplate().name() + " gây " + dmg + " ST", events);
+                    if (!t.isAlive()) handleUnitDefeated(round, t, rng, events);
+                }
+            }
+            case 13 -> { // Thần Rắn: địch HP thấp nhất 255% ST + giảm Công + Trúng Độc
+                CombatUnit t = aliveFoes.stream().min(Comparator.comparingLong(CombatUnit::getCurrentHp)).orElse(null);
+                if (t != null) {
+                    long dmg = computeDuelDamage(atk * 2.05, t);
+                    t.applyDamage(dmg);
+                    StatusEffectType st = null;
+                    if (t.isAlive()) {
+                        if (t.applyStatus(StatusEffectType.ATK_DOWN, 2, 0.10 + (lv - 1) * 0.015)) st = StatusEffectType.ATK_DOWN;
+                        if (rng.nextDouble() < Math.min(0.45, 0.15 + (lv - 1) * 0.04)
+                                && t.applyStatus(StatusEffectType.POISON, 2, atk * 0.28)) {
+                            st = StatusEffectType.POISON;
+                        }
+                    }
+                    emitDuelEvent(round, actorTag, t, label, dmg, st,
+                            "🎴 Thẻ Quyết Đấu [" + label + "] đầu độc " + t.getTemplate().name() + " gây " + dmg + " ST", events);
+                    if (!t.isAlive()) handleUnitDefeated(round, t, rng, events);
+                }
+            }
+            case 14 -> { // Silent Magician: hồi 10% HP tối đa Duel Disk cho 1 đồng minh HP thấp nhất (1.2x nếu <30% HP)
+                CombatUnit lowAlly = aliveAllies.stream()
+                        .min(Comparator.comparingDouble(u -> (double) u.getCurrentHp() / Math.max(1L, u.getMaxHp())))
+                        .orElse(null);
+                if (lowAlly != null) {
+                    double lowMult = lowAlly.getCurrentHp() * 100L < lowAlly.getMaxHp() * 30L ? 1.2 : 1.0;
+                    long rawHeal = Math.max(1L, Math.round(duelHpPool * (0.10 + (lv - 1) * 0.015) * lowMult));
+                    long actualHeal = lowAlly.heal(rawHeal);
+                    emitDuelEvent(round, actorTag, lowAlly, label, actualHeal, null,
+                            "🎴 Thẻ Quyết Đấu [" + label + "] hồi " + actualHeal + " HP cho " + lowAlly.getTemplate().name(), events);
+                }
+            }
+            case 15 -> { // Black Luster Soldier: tăng tỉ lệ bạo kích 2 lượt cho đồng minh Công cao nhất
+                CombatUnit topAlly = aliveAllies.stream()
+                        .max(Comparator.comparingLong(CombatUnit::getEffectiveAtk))
+                        .orElse(null);
+                if (topAlly != null) {
+                    double critBonus = Math.min(0.25, 0.08 + (lv - 1) * 0.02);
+                    topAlly.applyStatus(StatusEffectType.CRIT_UP, 2, critBonus);
+                    emitDuelEvent(round, actorTag, topAlly, label, 0L, StatusEffectType.CRIT_UP,
+                            "🎴 Thẻ Quyết Đấu [" + label + "] tăng Bạo Kích cho " + topAlly.getTemplate().name(), events);
+                }
+            }
+            case 21 -> { // Cyber End Dragon: địch HP thấp nhất 364% ST + hồi 100% lượng ST cho đồng minh HP thấp nhất
+                CombatUnit t = aliveFoes.stream().min(Comparator.comparingLong(CombatUnit::getCurrentHp)).orElse(null);
+                if (t != null) {
+                    long dmg = computeDuelDamage(atk * 2.40, t);
+                    t.applyDamage(dmg);
+                    emitDuelEvent(round, actorTag, t, label, dmg, null,
+                            "🎴 Thẻ Quyết Đấu [" + label + "] xuyên phá " + t.getTemplate().name() + " gây " + dmg + " ST", events);
+                    if (!t.isAlive()) handleUnitDefeated(round, t, rng, events);
+                    CombatUnit lowAlly = aliveAllies.stream()
+                            .min(Comparator.comparingDouble(u -> (double) u.getCurrentHp() / Math.max(1L, u.getMaxHp())))
+                            .orElse(null);
+                    if (lowAlly != null) {
+                        long heal = lowAlly.heal(dmg);
+                        emitDuelEvent(round, actorTag, lowAlly, label, heal, null,
+                                "🎴 Thẻ Quyết Đấu [" + label + "] hút máu hồi " + heal + " HP cho " + lowAlly.getTemplate().name(), events);
+                    }
+                }
+            }
+            case 22 -> { // Elemental HERO: 3 địch ngẫu nhiên 174% ST + Giảm Tốc 2 lượt + 25% Đóng Băng nếu đang giảm tốc
+                for (CombatUnit t : pickRandomAlive(aliveFoes, 3, rng)) {
+                    if (!t.isAlive()) continue;
+                    long dmg = computeDuelDamage(atk * 1.48, t);
+                    t.applyDamage(dmg);
+                    StatusEffectType st = null;
+                    if (t.isAlive()) {
+                        boolean wasSlowed = t.hasStatus(StatusEffectType.SPD_DOWN);
+                        if (t.applyStatus(StatusEffectType.SPD_DOWN, 2, 0.12 + (lv - 1) * 0.015)) {
+                            st = StatusEffectType.SPD_DOWN;
+                        }
+                        if ((wasSlowed || st == StatusEffectType.SPD_DOWN) && rng.nextDouble() < 0.25
+                                && t.applyStatus(StatusEffectType.FREEZE, 1, 0)) {
+                            st = StatusEffectType.FREEZE;
+                        }
+                    }
+                    emitDuelEvent(round, actorTag, t, label, dmg, st,
+                            "🎴 Thẻ Quyết Đấu [" + label + "] làm chậm " + t.getTemplate().name() + " gây " + dmg + " ST", events);
+                    if (!t.isAlive()) handleUnitDefeated(round, t, rng, events);
+                }
+            }
+            case 23 -> { // Người Hùng Vận Mệnh: 3 địch ngẫu nhiên 174% ST + Mất HP (1.2x nếu mục tiêu đang Mất HP)
+                for (CombatUnit t : pickRandomAlive(aliveFoes, 3, rng)) {
+                    if (!t.isAlive()) continue;
+                    double bleedBonus = t.hasStatus(StatusEffectType.BLEED) ? 1.2 : 1.0;
+                    long dmg = computeDuelDamage(atk * 1.48 * bleedBonus, t);
+                    t.applyDamage(dmg);
+                    StatusEffectType st = t.isAlive() && rng.nextDouble() < Math.min(0.65, 0.30 + (lv - 1) * 0.04)
+                            && t.applyStatus(StatusEffectType.BLEED, 2, atk * 0.30)
+                            ? StatusEffectType.BLEED : null;
+                    emitDuelEvent(round, actorTag, t, label, dmg, st,
+                            "🎴 Thẻ Quyết Đấu [" + label + "] gây xuất huyết " + t.getTemplate().name() + " (" + dmg + " ST)", events);
+                    if (!t.isAlive()) handleUnitDefeated(round, t, rng, events);
+                }
+            }
+            case 24 -> { // Nữ Hắc Ma Thuật Sư: hồi 6% HP tối đa Duel Disk cho 3 đồng minh HP thấp nhất (1.5x nếu <30% HP) + Tăng Thủ 2 lượt
+                List<CombatUnit> lowest3 = aliveAllies.stream()
+                        .sorted(Comparator.comparingDouble(u -> (double) u.getCurrentHp() / Math.max(1L, u.getMaxHp())))
+                        .limit(3).toList();
+                for (CombatUnit ally : lowest3) {
+                    double lowMult = ally.getCurrentHp() * 100L < ally.getMaxHp() * 30L ? 1.5 : 1.0;
+                    long rawHeal = Math.max(1L, Math.round(duelHpPool * (0.06 + (lv - 1) * 0.01) * lowMult));
+                    long actualHeal = ally.heal(rawHeal);
+                    ally.applyStatus(StatusEffectType.DEF_UP, 2, Math.min(0.25, 0.10 + (lv - 1) * 0.015));
+                    emitDuelEvent(round, actorTag, ally, label, actualHeal, StatusEffectType.DEF_UP,
+                            "🎴 Thẻ Quyết Đấu [" + label + "] hồi " + actualHeal + " HP & tăng thủ cho " + ally.getTemplate().name(), events);
+                }
+            }
+            case 31 -> { // Rồng Trắng Mắt Xanh: toàn địch 190% ST + Tăng Tốc toàn phe ta 2 lượt
+                for (CombatUnit t : aliveFoes) {
+                    if (!t.isAlive()) continue;
+                    long dmg = computeDuelDamage(atk * 1.45, t);
+                    t.applyDamage(dmg);
+                    emitDuelEvent(round, actorTag, t, label, dmg, null,
+                            "🎴 Thẻ Quyết Đấu [" + label + "] oanh kích " + t.getTemplate().name() + " gây " + dmg + " ST", events);
+                    if (!t.isAlive()) handleUnitDefeated(round, t, rng, events);
+                }
+                double spdBonus = Math.min(0.22, 0.08 + (lv - 1) * 0.015);
+                for (CombatUnit ally : aliveAllies) {
+                    ally.applyStatus(StatusEffectType.SPD_UP, 2, spdBonus);
+                    emitDuelEvent(round, actorTag, ally, label, 0L, StatusEffectType.SPD_UP,
+                            "🎴 Thẻ Quyết Đấu [" + label + "] tăng tốc cho " + ally.getTemplate().name(), events);
+                }
+            }
+            case 32 -> { // Đại Lính Thần Obelisk: toàn địch 190% ST, +5% ST mỗi debuff trên mục tiêu
+                for (CombatUnit t : aliveFoes) {
+                    if (!t.isAlive()) continue;
+                    int debuffs = t.countDebuffs();
+                    double debuffMult = 1.0 + Math.min(0.50, debuffs * 0.05);
+                    long dmg = computeDuelDamage(atk * 1.45 * debuffMult, t);
+                    t.applyDamage(dmg);
+                    StatusEffectType st = t.isAlive() && debuffs >= 3 && rng.nextDouble() < 0.25
+                            && t.applyStatus(StatusEffectType.STUN, 1, 0) ? StatusEffectType.STUN : null;
+                    emitDuelEvent(round, actorTag, t, label, dmg, st,
+                            "🎴 Thẻ Quyết Đấu [" + label + "] nghiền nát " + t.getTemplate().name() + " gây " + dmg + " ST", events);
+                    if (!t.isAlive()) handleUnitDefeated(round, t, rng, events);
+                }
+            }
+            case 33 -> { // Hắc Ma Thuật Sư: nguyền rủa 2 địch Công cao nhất (Giảm Công/Thiêu Đốt) + Tăng 15% Công cho đồng minh Công cao nhất
+                List<CombatUnit> topFoes = aliveFoes.stream()
+                        .sorted(Comparator.comparingLong(CombatUnit::getEffectiveAtk).reversed())
+                        .limit(2).toList();
+                for (CombatUnit t : topFoes) {
+                    if (!t.isAlive()) continue;
+                    t.applyStatus(StatusEffectType.ATK_DOWN, 2, Math.min(0.25, 0.10 + (lv - 1) * 0.015));
+                    StatusEffectType st = t.applyStatus(StatusEffectType.BURN, 2, atk * 0.28) ? StatusEffectType.BURN : StatusEffectType.ATK_DOWN;
+                    emitDuelEvent(round, actorTag, t, label, 0L, st,
+                            "🎴 Thẻ Quyết Đấu [" + label + "] nguyền rủa " + t.getTemplate().name(), events);
+                }
+                CombatUnit topAlly = aliveAllies.stream()
+                        .max(Comparator.comparingLong(CombatUnit::getEffectiveAtk))
+                        .orElse(null);
+                if (topAlly != null) {
+                    topAlly.applyStatus(StatusEffectType.ATK_UP, 2, Math.min(0.30, 0.15 + (lv - 1) * 0.015));
+                    emitDuelEvent(round, actorTag, topAlly, label, 0L, StatusEffectType.ATK_UP,
+                            "🎴 Thẻ Quyết Đấu [" + label + "] tăng Công cho " + topAlly.getTemplate().name(), events);
+                }
+            }
+            case 34 -> { // Exodia: 1-5 địch ngẫu nhiên ST ma pháp (càng ít mục tiêu càng mạnh) + tỉ lệ Choáng 1 lượt
+                int nTargets = 1 + rng.nextInt(Math.max(1, Math.min(5, aliveFoes.size())));
+                List<CombatUnit> picked = pickRandomAlive(aliveFoes, nTargets, rng);
+                double mult = switch (picked.size()) {
+                    case 1 -> 2.85;
+                    case 2 -> 2.05;
+                    case 3 -> 1.75;
+                    case 4 -> 1.55;
+                    default -> 1.42;
+                };
+                double stunChance = picked.size() == 1 ? 0.35 : (picked.size() == 2 ? 0.28 : 0.22);
+                for (CombatUnit t : picked) {
+                    if (!t.isAlive()) continue;
+                    long dmg = computeDuelDamage(atk * mult, t);
+                    t.applyDamage(dmg);
+                    StatusEffectType st = t.isAlive() && rng.nextDouble() < stunChance && t.applyStatus(StatusEffectType.STUN, 1, 0)
+                            ? StatusEffectType.STUN : null;
+                    emitDuelEvent(round, actorTag, t, label, dmg, st,
+                            "🎴 Thẻ Quyết Đấu [" + label + "] hủy diệt " + t.getTemplate().name() + " gây " + dmg + " ST", events);
+                    if (!t.isAlive()) handleUnitDefeated(round, t, rng, events);
+                }
+            }
+            case 35 -> { // Winged Kuriboh: hồi 6% HP tối đa Duel Disk toàn phe ta + Khiên bảo hộ lớn cho đồng minh <30% HP
+                for (CombatUnit ally : aliveAllies) {
+                    long rawHeal = Math.max(1L, Math.round(duelHpPool * (0.06 + (lv - 1) * 0.01)));
+                    long actualHeal = ally.heal(rawHeal);
+                    StatusEffectType st = null;
+                    if (ally.getCurrentHp() * 100L < ally.getMaxHp() * 35L) {
+                        long shieldAmt = Math.max(1L, Math.round(ally.getMaxHp() * (0.18 + (lv - 1) * 0.02)));
+                        ally.applyShield(shieldAmt, 2);
+                        st = StatusEffectType.SHIELD;
+                    }
+                    emitDuelEvent(round, actorTag, ally, label, actualHeal, st,
+                            "🎴 Thẻ Quyết Đấu [" + label + "] hồi " + actualHeal + " HP"
+                                    + (st != null ? " & Bảo hộ" : "") + " cho " + ally.getTemplate().name(), events);
+                }
+            }
+            case 36 -> { // Thiên Long Osiris: 50% giáng thiên lôi 1 địch (583% ST) hoặc 50% oanh kích toàn địch (229% ST)
+                if (rng.nextBoolean()) {
+                    CombatUnit t = aliveFoes.get(rng.nextInt(aliveFoes.size()));
+                    long dmg = computeDuelDamage(atk * 2.95, t);
+                    t.applyDamage(dmg);
+                    emitDuelEvent(round, actorTag, t, label, dmg, null,
+                            "🎴 Thẻ Quyết Đấu [" + label + "] giáng Thiên Lôi lên " + t.getTemplate().name() + " gây " + dmg + " ST", events);
+                    if (!t.isAlive()) handleUnitDefeated(round, t, rng, events);
+                } else {
+                    for (CombatUnit t : aliveFoes) {
+                        if (!t.isAlive()) continue;
+                        long dmg = computeDuelDamage(atk * 1.65, t);
+                        t.applyDamage(dmg);
+                        emitDuelEvent(round, actorTag, t, label, dmg, null,
+                                "🎴 Thẻ Quyết Đấu [" + label + "] giáng sấm sét lên " + t.getTemplate().name() + " gây " + dmg + " ST", events);
+                        if (!t.isAlive()) handleUnitDefeated(round, t, rng, events);
+                    }
+                }
+            }
+            case 37 -> { // Dực Thần Long Ra: hấp thu tốc độ toàn địch (Giảm Tốc) truyền cho toàn phe ta (Tăng Tốc) 2 lượt
+                double spdDelta = Math.min(0.24, 0.10 + (lv - 1) * 0.015);
+                for (CombatUnit t : aliveFoes) {
+                    if (!t.isAlive()) continue;
+                    StatusEffectType st = t.applyStatus(StatusEffectType.SPD_DOWN, 2, spdDelta) ? StatusEffectType.SPD_DOWN : null;
+                    emitDuelEvent(round, actorTag, t, label, 0L, st,
+                            "🎴 Thẻ Quyết Đấu [" + label + "] hấp thu tốc độ của " + t.getTemplate().name(), events);
+                }
+                for (CombatUnit ally : aliveAllies) {
+                    ally.applyStatus(StatusEffectType.SPD_UP, 2, spdDelta);
+                    emitDuelEvent(round, actorTag, ally, label, 0L, StatusEffectType.SPD_UP,
+                            "🎴 Thẻ Quyết Đấu [" + label + "] tăng tốc độ cho " + ally.getTemplate().name(), events);
+                }
+            }
+            case 38 -> { // Raviel: thanh tẩy toàn bộ debuff & hồi 12% HP tối đa Duel Disk cho 2 đồng minh HP thấp nhất
+                List<CombatUnit> lowest2 = aliveAllies.stream()
+                        .sorted(Comparator.comparingDouble(u -> (double) u.getCurrentHp() / Math.max(1L, u.getMaxHp())))
+                        .limit(2).toList();
+                for (CombatUnit ally : lowest2) {
+                    ally.cleanseDebuffs(10);
+                    long rawHeal = Math.max(1L, Math.round(duelHpPool * (0.12 + (lv - 1) * 0.015)));
+                    long actualHeal = ally.heal(rawHeal);
+                    emitDuelEvent(round, actorTag, ally, label, actualHeal, null,
+                            "🎴 Thẻ Quyết Đấu [" + label + "] thanh tẩy & hồi " + actualHeal + " HP cho " + ally.getTemplate().name(), events);
+                }
+            }
+            case 39 -> { // Hamon: toàn địch 190% ST + 60% triệt tiêu buff mục tiêu Công cao nhất
+                CombatUnit highestAtkFoe = aliveFoes.stream()
+                        .max(Comparator.comparingLong(CombatUnit::getEffectiveAtk))
+                        .orElse(null);
+                for (CombatUnit t : aliveFoes) {
+                    if (!t.isAlive()) continue;
+                    long dmg = computeDuelDamage(atk * 1.45, t);
+                    t.applyDamage(dmg);
+                    StatusEffectType st = null;
+                    if (t.isAlive() && t == highestAtkFoe && rng.nextDouble() < Math.min(0.90, 0.60 + (lv - 1) * 0.05)) {
+                        t.dispelBuffs(3);
+                        if (t.applyStatus(StatusEffectType.SILENCE, 1, 0)) st = StatusEffectType.SILENCE;
+                    }
+                    emitDuelEvent(round, actorTag, t, label, dmg, st,
+                            "🎴 Thẻ Quyết Đấu [" + label + "] giáng lôi phạt " + t.getTemplate().name() + " gây " + dmg + " ST", events);
+                    if (!t.isAlive()) handleUnitDefeated(round, t, rng, events);
+                }
+            }
+            case 40 -> { // Uria: 3 địch Công cao nhất 232% ST ma pháp + 70% Mất HP 2 lượt + Cấm Trị Liệu lên 1 mục tiêu
+                List<CombatUnit> topAtk = aliveFoes.stream()
+                        .sorted(Comparator.comparingLong(CombatUnit::getEffectiveAtk).reversed())
+                        .limit(3).toList();
+                CombatUnit healBlockTarget = topAtk.isEmpty() ? null : topAtk.get(rng.nextInt(topAtk.size()));
+                for (CombatUnit t : topAtk) {
+                    if (!t.isAlive()) continue;
+                    long dmg = computeDuelDamage(atk * 1.65, t);
+                    t.applyDamage(dmg);
+                    StatusEffectType st = null;
+                    if (t.isAlive()) {
+                        if (rng.nextDouble() < Math.min(0.95, 0.70 + (lv - 1) * 0.04)
+                                && t.applyStatus(StatusEffectType.BLEED, 2, atk * 0.30)) {
+                            st = StatusEffectType.BLEED;
+                        }
+                        if (t == healBlockTarget && t.applyStatus(StatusEffectType.HEAL_BLOCK, 1, 0)) {
+                            st = StatusEffectType.HEAL_BLOCK;
+                        }
+                    }
+                    emitDuelEvent(round, actorTag, t, label, dmg, st,
+                            "🎴 Thẻ Quyết Đấu [" + label + "] thiêu rụi " + t.getTemplate().name() + " gây " + dmg + " ST", events);
+                    if (!t.isAlive()) handleUnitDefeated(round, t, rng, events);
+                }
+            }
+            default -> {
+                for (CombatUnit t : pickRandomAlive(aliveFoes, 3, rng)) {
+                    if (!t.isAlive()) continue;
+                    long dmg = computeDuelDamage(atk * 1.35, t);
+                    t.applyDamage(dmg);
+                    StatusEffectType st = t.isAlive() && t.applyStatus(StatusEffectType.DEF_DOWN, 2, 0.18) ? StatusEffectType.DEF_DOWN : null;
+                    emitDuelEvent(round, actorTag, t, label, dmg, st,
+                            "🎴 Thẻ Quyết Đấu [" + label + "] tấn công " + t.getTemplate().name() + " gây " + dmg + " ST", events);
+                    if (!t.isAlive()) handleUnitDefeated(round, t, rng, events);
+                }
+            }
+        }
+    }
+
+    /**
+     * Thi triển kỹ năng Tiếp Ứng xuất chiến chuẩn TAB_Hearten (101..110) + TAB_Rule[34]:
+     * Kích hoạt từ hiệp 2, lặp lại mỗi 4 hiệp (hiệp 2, 6, 10, 14), duy trì 1 lượt.
+     */
+    private void executeSupportSkill(int round, SupportCombatSpec spec,
+                                     List<CombatUnit> allies, List<CombatUnit> foes,
+                                     Random rng, List<BattleEventDto> events) {
+        List<CombatUnit> aliveAllies = allies.stream().filter(CombatUnit::isAlive).toList();
+        List<CombatUnit> aliveFoes = foes.stream().filter(CombatUnit::isAlive).toList();
+        if (aliveAllies.isEmpty() || aliveFoes.isEmpty()) return;
+
+        String actorTag = "SUPPORT:" + spec.heartenId() + ":" + spec.icon();
+        String label = spec.name() + " • " + spec.skillName();
+        double t = Math.max(0, Math.min(10, spec.skillLv() - 1)) / 10.0;
+
+        switch (spec.heartenId()) {
+            case 101 -> { // Emilia (Frozen Bonds): +10%..+30% Thủ cho 3 đồng minh có tỉ lệ HP thấp nhất (1 lượt)
+                double val = 0.10 + 0.20 * t;
+                List<CombatUnit> picked = aliveAllies.stream()
+                        .sorted(Comparator.comparingDouble(u -> (double) u.getCurrentHp() / Math.max(1L, u.getMaxHp())))
+                        .limit(3).toList();
+                for (CombatUnit ally : picked) {
+                    ally.applyStatus(StatusEffectType.DEF_UP, 1, val);
+                    emitSupportEvent(round, BattleEventType.BUFF, actorTag, ally, label, 0L, StatusEffectType.DEF_UP,
+                            "💖 Tiếp Ứng [" + label + "] tăng +" + Math.round(val * 100) + "% Thủ cho " + ally.getTemplate().name(), events);
+                }
+            }
+            case 102 -> { // Albedo (Sức Mạnh Nazarick): +10%..+20% Công cho toàn bộ phe ta (1 lượt)
+                double val = 0.10 + 0.10 * t;
+                for (CombatUnit ally : aliveAllies) {
+                    ally.applyStatus(StatusEffectType.ATK_UP, 1, val);
+                    emitSupportEvent(round, BattleEventType.BUFF, actorTag, ally, label, 0L, StatusEffectType.ATK_UP,
+                            "💖 Tiếp Ứng [" + label + "] tăng +" + Math.round(val * 100) + "% Công cho " + ally.getTemplate().name(), events);
+                }
+            }
+            case 103 -> { // Kamado Nezuko (Huyết Quỷ Thuật-Bạo Huyết): giảm 10%..30% miễn ST (tăng ST nhận) 3 địch ngẫu nhiên
+                double val = 0.10 + 0.20 * t;
+                for (CombatUnit foe : pickRandomAlive(aliveFoes, 3, rng)) {
+                    foe.applyStatus(StatusEffectType.DEF_DOWN, 1, val);
+                    emitSupportEvent(round, BattleEventType.BUFF, actorTag, foe, label, 0L, StatusEffectType.DEF_DOWN,
+                            "💖 Tiếp Ứng [" + label + "] phá phòng thủ (-" + Math.round(val * 100) + "%) của " + foe.getTemplate().name(), events);
+                }
+            }
+            case 104 -> { // Roxy (Thủy Triều Phù Hộ): +10%..+30% Công cho 3 đồng minh Công cao nhất (1 lượt)
+                double val = 0.10 + 0.20 * t;
+                List<CombatUnit> picked = aliveAllies.stream()
+                        .sorted(Comparator.comparingLong(CombatUnit::getEffectiveAtk).reversed())
+                        .limit(3).toList();
+                for (CombatUnit ally : picked) {
+                    ally.applyStatus(StatusEffectType.ATK_UP, 1, val);
+                    emitSupportEvent(round, BattleEventType.BUFF, actorTag, ally, label, 0L, StatusEffectType.ATK_UP,
+                            "💖 Tiếp Ứng [" + label + "] tăng +" + Math.round(val * 100) + "% Công cho " + ally.getTemplate().name(), events);
+                }
+            }
+            case 105 -> { // Hancock (Ngọt ngào): giảm 5%..15% kháng bạo toàn thể phe địch (1 lượt — hiệu ứng seffect_700005 nổ lên toàn địch)
+                double val = 0.05 + 0.10 * t;
+                for (CombatUnit ally : aliveAllies) {
+                    ally.applyStatus(StatusEffectType.CRIT_UP, 1, val);
+                }
+                for (CombatUnit foe : aliveFoes) {
+                    foe.applyStatus(StatusEffectType.DEF_DOWN, 1, val);
+                    emitSupportEvent(round, BattleEventType.BUFF, actorTag, foe, label, 0L, StatusEffectType.DEF_DOWN,
+                            "💖 Tiếp Ứng [" + label + "] giảm -" + Math.round(val * 100) + "% Kháng Bạo của " + foe.getTemplate().name(), events);
+                }
+            }
+            case 106 -> { // Mai Shiranui (Siêu Tất Sát Nhẫn Phong): giảm 10%..20% Công toàn địch (1 lượt)
+                double val = 0.10 + 0.10 * t;
+                for (CombatUnit foe : aliveFoes) {
+                    foe.applyStatus(StatusEffectType.ATK_DOWN, 1, val);
+                    emitSupportEvent(round, BattleEventType.BUFF, actorTag, foe, label, 0L, StatusEffectType.ATK_DOWN,
+                            "💖 Tiếp Ứng [" + label + "] giảm -" + Math.round(val * 100) + "% Công của " + foe.getTemplate().name(), events);
+                }
+            }
+            case 107 -> { // C.C. (Code): Hộ Thuẫn 10%..20% HP tối đa cho 3 đồng minh Công cao nhất (1 lượt)
+                double pct = 0.10 + 0.10 * t;
+                List<CombatUnit> picked = aliveAllies.stream()
+                        .sorted(Comparator.comparingLong(CombatUnit::getEffectiveAtk).reversed())
+                        .limit(3).toList();
+                for (CombatUnit ally : picked) {
+                    long sh = Math.max(1L, Math.round(ally.getMaxHp() * pct));
+                    ally.applyShield(sh, 1);
+                    emitSupportEvent(round, BattleEventType.BUFF, actorTag, ally, label, sh, StatusEffectType.SHIELD,
+                            "💖 Tiếp Ứng [" + label + "] tạo Hộ Thuẫn " + sh + " cho " + ally.getTemplate().name(), events);
+                }
+            }
+            case 108 -> { // Đế Pháp (Lốc Dolphin): +10%..+20% Bạo Kích cho 3 đồng minh Bạo Kích cao nhất (1 lượt)
+                double val = 0.10 + 0.10 * t;
+                List<CombatUnit> picked = aliveAllies.stream()
+                        .sorted(Comparator.comparingDouble(CombatUnit::getEffectiveCritRate).reversed())
+                        .limit(3).toList();
+                for (CombatUnit ally : picked) {
+                    ally.applyStatus(StatusEffectType.CRIT_UP, 1, val);
+                    emitSupportEvent(round, BattleEventType.BUFF, actorTag, ally, label, 0L, StatusEffectType.CRIT_UP,
+                            "💖 Tiếp Ứng [" + label + "] tăng +" + Math.round(val * 100) + "% Bạo Kích cho " + ally.getTemplate().name(), events);
+                }
+            }
+            case 109 -> { // Hoshino Ai (Ánh sao lấp lánh): xóa Cấm Trị Liệu + hồi 8%..18% (+5%..10% tổng 13%..28%) HP tối đa cho 2 đồng minh HP thấp nhất
+                double pct = (0.08 + 0.10 * t) + (0.05 + 0.05 * t);
+                List<CombatUnit> picked = aliveAllies.stream()
+                        .sorted(Comparator.comparingDouble(u -> (double) u.getCurrentHp() / Math.max(1L, u.getMaxHp())))
+                        .limit(2).toList();
+                for (CombatUnit ally : picked) {
+                    ally.removeStatus(StatusEffectType.HEAL_BLOCK);
+                    long rawHeal = Math.max(1L, Math.round(ally.getMaxHp() * pct));
+                    long healed = ally.heal(rawHeal);
+                    emitSupportEvent(round, BattleEventType.HEAL, actorTag, ally, label, healed, null,
+                            "💖 Tiếp Ứng [" + label + "] xóa Cấm Hồi & hồi " + healed + " HP cho " + ally.getTemplate().name(), events);
+                }
+            }
+            case 110 -> { // Kikyo (Phá Ma Tiễn): tăng 30%..40% miễn giảm bạo thương / phòng hộ toàn phe ta (TAB_Effect[70001001..11])
+                double val = 0.30 + 0.10 * t;
+                for (CombatUnit ally : aliveAllies) {
+                    ally.applyStatus(StatusEffectType.DEF_UP, 1, val);
+                    emitSupportEvent(round, BattleEventType.BUFF, actorTag, ally, label, 0L, StatusEffectType.DEF_UP,
+                            "💖 Tiếp Ứng [" + label + "] tăng +" + Math.round(val * 100) + "% Miễn Giảm Bạo Thương cho " + ally.getTemplate().name(), events);
+                }
+            }
+            default -> {
+                double val = 0.10 + 0.10 * t;
+                for (CombatUnit ally : aliveAllies) {
+                    ally.applyStatus(StatusEffectType.ATK_UP, 1, val);
+                    emitSupportEvent(round, BattleEventType.BUFF, actorTag, ally, label, 0L, StatusEffectType.ATK_UP,
+                            "💖 Tiếp Ứng [" + label + "] cổ vũ " + ally.getTemplate().name(), events);
+                }
+            }
+        }
+
+        // Phối hợp Linh Sủng (TAB_HeartenSprite + TAB_Skill[70000011..70000103]): 1★=10%, 2★=20%, 3★=40%
+        if (spec.spriteStar() >= 1) {
+            executeSupportSpriteSkill(round, spec, aliveAllies, aliveFoes, rng, events);
+        }
+    }
+
+    /**
+     * Thi triển kỹ năng phối hợp của 10 Linh Sủng (TAB_HeartenSprite 101..110 / TAB_Skill[70000011..70000103]):
+     * Tỉ lệ phối hợp ra trận chuẩn APK: 1★ = 10%, 2★ = 20%, 3★ = 40%.
+     */
+    private void executeSupportSpriteSkill(int round, SupportCombatSpec spec,
+                                           List<CombatUnit> aliveAllies, List<CombatUnit> aliveFoes,
+                                           Random rng, List<BattleEventDto> events) {
+        if (aliveAllies.isEmpty() || aliveFoes.isEmpty()) return;
+        int star = Math.max(1, Math.min(3, spec.spriteStar()));
+        double procChance = switch (star) {
+            case 1 -> 0.10;
+            case 2 -> 0.20;
+            default -> 0.40;
+        };
+        if (rng.nextDouble() >= procChance) return;
+
+        String spriteName = (spec.spriteName() != null && !spec.spriteName().isBlank())
+                ? spec.spriteName()
+                : SupportCombatSpec.defaultSpriteName(spec.heartenId());
+        String actorTag = "SUPPORT_SPRITE:" + spec.heartenId() + ":" + spec.icon() + ":" + star;
+        String label = spriteName + " • Linh Sủng";
+
+        switch (spec.heartenId()) {
+            case 101 -> { // Puck: Mê hoặc (STUN) 1 kẻ địch ngẫu nhiên, 1 lượt
+                for (CombatUnit foe : pickRandomAlive(aliveFoes, 1, rng)) {
+                    foe.applyStatus(StatusEffectType.STUN, 1, 0.0);
+                    emitSupportEvent(round, BattleEventType.BUFF, actorTag, foe, label, 0L, StatusEffectType.STUN,
+                            "🐾 Linh Sủng [" + spriteName + "] mê hoặc " + foe.getTemplate().name() + " (1 lượt)!", events);
+                }
+            }
+            case 102 -> { // Bicorn: Giảm 15% Tốc Độ lên 2 kẻ địch ngẫu nhiên, 1 lượt
+                for (CombatUnit foe : pickRandomAlive(aliveFoes, 2, rng)) {
+                    foe.applyStatus(StatusEffectType.SPD_DOWN, 1, 0.15);
+                    emitSupportEvent(round, BattleEventType.BUFF, actorTag, foe, label, 0L, StatusEffectType.SPD_DOWN,
+                            "🐾 Linh Sủng [" + spriteName + "] giảm -15% Tốc Độ của " + foe.getTemplate().name() + "!", events);
+                }
+            }
+            case 103 -> { // Ukogi: 1 đồng minh ngẫu nhiên nhận Miễn Khống (IMMUNITY), 1 lượt
+                for (CombatUnit ally : pickRandomAlive(aliveAllies, 1, rng)) {
+                    ally.applyStatus(StatusEffectType.IMMUNITY, 1, 0.0);
+                    emitSupportEvent(round, BattleEventType.BUFF, actorTag, ally, label, 0L, StatusEffectType.IMMUNITY,
+                            "🐾 Linh Sủng [" + spriteName + "] ban Miễn Khống cho " + ally.getTemplate().name() + "!", events);
+                }
+            }
+            case 104 -> { // Leo: Gây Cấm Trị Liệu (HEAL_BLOCK) lên 2 kẻ địch ngẫu nhiên, 1 lượt
+                for (CombatUnit foe : pickRandomAlive(aliveFoes, 2, rng)) {
+                    foe.applyStatus(StatusEffectType.HEAL_BLOCK, 1, 0.0);
+                    emitSupportEvent(round, BattleEventType.BUFF, actorTag, foe, label, 0L, StatusEffectType.HEAL_BLOCK,
+                            "🐾 Linh Sủng [" + spriteName + "] gây Cấm Trị Liệu lên " + foe.getTemplate().name() + "!", events);
+                }
+            }
+            case 105 -> { // Salome: Thanh tẩy 1 hiệu quả debuff cho 2 đồng minh Công cao nhất phe ta
+                List<CombatUnit> picked = aliveAllies.stream()
+                        .sorted(Comparator.comparingLong(CombatUnit::getEffectiveAtk).reversed())
+                        .limit(2).toList();
+                for (CombatUnit ally : picked) {
+                    List<StatusEffectType> removed = ally.cleanseDebuffs(1);
+                    String detail = removed.isEmpty() ? "tinh lọc trạng thái" : ("thanh tẩy " + removed.get(0).getDisplayName());
+                    emitSupportEvent(round, BattleEventType.BUFF, actorTag, ally, label, 0L, StatusEffectType.IMMUNITY,
+                            "🐾 Linh Sủng [" + spriteName + "] " + detail + " cho " + ally.getTemplate().name() + "!", events);
+                }
+            }
+            case 106 -> { // Nhẫn Phong: Tăng 10% kháng bạo / phòng hộ cho 2 đồng minh HP thấp nhất phe ta, 1 lượt
+                List<CombatUnit> picked = aliveAllies.stream()
+                        .sorted(Comparator.comparingDouble(u -> (double) u.getCurrentHp() / Math.max(1L, u.getMaxHp())))
+                        .limit(2).toList();
+                for (CombatUnit ally : picked) {
+                    ally.applyStatus(StatusEffectType.DEF_UP, 1, 0.10);
+                    emitSupportEvent(round, BattleEventType.BUFF, actorTag, ally, label, 0L, StatusEffectType.DEF_UP,
+                            "🐾 Linh Sủng [" + spriteName + "] tăng +10% Kháng Bạo/Phòng Hộ cho " + ally.getTemplate().name() + "!", events);
+                }
+            }
+            case 107 -> { // Cheese Kun: Thanh tẩy 1 hiệu quả buff của 2 kẻ địch ngẫu nhiên
+                for (CombatUnit foe : pickRandomAlive(aliveFoes, 2, rng)) {
+                    List<StatusEffectType> dispelled = foe.dispelBuffs(1);
+                    String detail = dispelled.isEmpty() ? "áp chế hào quang" : ("xóa buff " + dispelled.get(0).getDisplayName());
+                    emitSupportEvent(round, BattleEventType.BUFF, actorTag, foe, label, 0L, StatusEffectType.DEF_DOWN,
+                            "🐾 Linh Sủng [" + spriteName + "] " + detail + " của " + foe.getTemplate().name() + "!", events);
+                }
+            }
+            case 108 -> { // Chocobo: Không Ngừng Mất HP (BLEED, 15% Công mục tiêu/lượt) lên 2 kẻ địch ngẫu nhiên, 2 lượt
+                for (CombatUnit foe : pickRandomAlive(aliveFoes, 2, rng)) {
+                    long bleedDmg = Math.max(1L, Math.round(foe.getEffectiveAtk() * 0.15));
+                    foe.applyStatus(StatusEffectType.BLEED, 2, bleedDmg);
+                    emitSupportEvent(round, BattleEventType.BUFF, actorTag, foe, label, 0L, StatusEffectType.BLEED,
+                            "🐾 Linh Sủng [" + spriteName + "] gây Chảy Máu (" + bleedDmg + "/lượt) lên " + foe.getTemplate().name() + "!", events);
+                }
+            }
+            case 109 -> { // Thỏ: Tăng 10% kháng bạo / phòng hộ cho 2 đồng minh Công cao nhất (★1: thấp nhất), 1 lượt
+                Comparator<CombatUnit> cmp = Comparator.comparingLong(CombatUnit::getEffectiveAtk);
+                if (star >= 2) cmp = cmp.reversed();
+                List<CombatUnit> picked = aliveAllies.stream().sorted(cmp).limit(2).toList();
+                for (CombatUnit ally : picked) {
+                    ally.applyStatus(StatusEffectType.DEF_UP, 1, 0.10);
+                    emitSupportEvent(round, BattleEventType.BUFF, actorTag, ally, label, 0L, StatusEffectType.DEF_UP,
+                            "🐾 Linh Sủng [" + spriteName + "] tăng +10% Kháng Bạo/Phòng Hộ cho " + ally.getTemplate().name() + "!", events);
+                }
+            }
+            case 110 -> { // Tử Hồn Trùng: 2 đồng minh ngẫu nhiên nhận 1 tầng triệt tiêu Debuff (IMMUNITY), 1 lượt
+                for (CombatUnit ally : pickRandomAlive(aliveAllies, 2, rng)) {
+                    ally.applyStatus(StatusEffectType.IMMUNITY, 1, 0.0);
+                    emitSupportEvent(round, BattleEventType.BUFF, actorTag, ally, label, 0L, StatusEffectType.IMMUNITY,
+                            "🐾 Linh Sủng [" + spriteName + "] ban 1 tầng Triệt Tiêu Debuff cho " + ally.getTemplate().name() + "!", events);
+                }
+            }
+            default -> {
+                for (CombatUnit ally : pickRandomAlive(aliveAllies, 1, rng)) {
+                    ally.applyStatus(StatusEffectType.DEF_UP, 1, 0.10);
+                    emitSupportEvent(round, BattleEventType.BUFF, actorTag, ally, label, 0L, StatusEffectType.DEF_UP,
+                            "🐾 Linh Sủng [" + spriteName + "] bảo vệ " + ally.getTemplate().name() + "!", events);
+                }
+            }
+        }
+    }
+
+    private void emitSupportEvent(int round, BattleEventType type, String actorTag, CombatUnit target, String skillLabel,
+                                  long amount, StatusEffectType appliedStatus, String msg, List<BattleEventDto> events) {
+        events.add(new BattleEventDto(
+                round, type, actorTag, target.getUnitId(),
+                skillLabel, amount, target.getShield(), target.getCurrentHp(),
+                target.getSkill1Cd(), target.getSkill2Cd(), false, false, appliedStatus,
+                target.activeStatusList(), List.of(), msg
+        ));
+    }
+
     private long computeDuelDamage(double raw, CombatUnit target) {
         double mitigation = 1000.0 / (1000.0 + Math.max(0L, target.getEffectiveDef()));
-        return Math.max(1L, Math.round(raw * mitigation * target.getDamageTakenMultiplier()));
+        return Math.max(1L, Math.round(raw * mitigation * target.getDamageTakenMultiplier()
+                * target.getDirectDamageReductionMultiplier()));
     }
 
     private List<CombatUnit> pickRandomAlive(List<CombatUnit> pool, int maxCount, Random rng) {
@@ -565,28 +1307,38 @@ public class CombatEngineService {
         executeBasicAttack(round, actor, foes, rng, events, 1.0);
     }
 
+    /** Kiểm tra Né Tránh (PHANTOM_STEP, ECHO_DODGE, CELESTIAL_GRACE) trừ Chính Xác (EAGLE_EYE + Khắc chế) cho mọi đòn đánh/kỹ năng. */
+    private boolean checkDodge(int round, CombatUnit actor, CombatUnit target, Random rng, List<BattleEventDto> events) {
+        if (target.getEffectiveDodge() <= 0.0) {
+            return false;
+        }
+        double counterAcc = actor.getTemplate().faction().counterAccuracyBonus(target.getTemplate().faction());
+        double dodgeChance = Math.max(0.0, Math.min(0.45, target.getEffectiveDodge() - (actor.getEffectiveAccuracy() - 1.0 + counterAcc)));
+        if (dodgeChance > 0.0 && rng.nextDouble() < dodgeChance) {
+            events.add(new BattleEventDto(
+                    round, BattleEventType.PASSIVE_TRIGGER, target.getUnitId(), target.getUnitId(),
+                    "Né tránh", 0L, target.getShield(), target.getCurrentHp(),
+                    actor.getSkill1Cd(), actor.getSkill2Cd(), false, false,
+                    null, target.activeStatusList(), actor.activeStatusList(),
+                    "💨 " + target.getTemplate().name() + " né tránh đòn đánh của " + actor.getTemplate().name() + "!"
+            ));
+            return true;
+        }
+        return false;
+    }
+
     private void executeBasicAttack(int round, CombatUnit actor, List<CombatUnit> foes,
                                     Random rng, List<BattleEventDto> events, double damageMultiplier) {
         CombatUnit target = selectSingleFront(actor, foes);
         if (target == null) {
             return;
         }
-        if (target.getEffectiveDodge() > 0.0) {
-            double counterAcc = actor.getTemplate().faction().counters(target.getTemplate().faction()) ? COUNTER_ACCURACY_BONUS : 0.0;
-            double dodgeChance = Math.max(0.0, Math.min(0.35, target.getEffectiveDodge() - (actor.getEffectiveAccuracy() - 1.0 + counterAcc)));
-            if (dodgeChance > 0.0 && rng.nextDouble() < dodgeChance) {
-                events.add(new BattleEventDto(
-                        round, BattleEventType.PASSIVE_TRIGGER, target.getUnitId(), target.getUnitId(),
-                        "Né tránh", 0L, target.getShield(), target.getCurrentHp(),
-                        actor.getSkill1Cd(), actor.getSkill2Cd(), false, false,
-                        null, target.activeStatusList(), actor.activeStatusList(),
-                        "💨 " + target.getTemplate().name() + " né tránh đòn đánh của " + actor.getTemplate().name() + "!"
-                ));
-                return;
-            }
+        if (checkDodge(round, actor, target, rng, events)) {
+            return;
         }
         DamageResult dmg = computeDamage(actor, target, damageMultiplier, false, rng);
         target.applyDamage(dmg.damage());
+        long hpDamage = target.getLastHpDamageDealt();
 
         events.add(new BattleEventDto(
                 round, BattleEventType.BASIC_ATTACK, actor.getUnitId(), target.getUnitId(),
@@ -598,6 +1350,8 @@ public class CombatEngineService {
                         + (dmg.crit() ? " [BẠO KÍCH!]" : "") + (dmg.counter() ? " [KHẮC CHẾ]" : "")
         ));
 
+        // Diệt Hồn phải roll TRƯỚC handleUnitDefeated để kịp cấm hồi sinh ngay cả khi đòn đánh kết liễu trực tiếp!
+        maybeTriggerSoulSever(round, actor, target, rng, events);
         boolean targetDied = false;
         if (!target.isAlive()) {
             targetDied = handleUnitDefeated(round, target, rng, events);
@@ -607,9 +1361,9 @@ public class CombatEngineService {
         } else {
             applyOnHitTalents(round, actor, target, dmg.damage(), rng, events);
         }
-        maybeTriggerLifeSteal(round, actor, dmg.damage(), events);
+        maybeTriggerLifeSteal(round, actor, hpDamage, events);
         if (actor.isAlive()) {
-            maybeTriggerThornsReflect(round, target, actor, dmg.damage(), rng, events);
+            maybeTriggerThornsReflect(round, target, actor, hpDamage, rng, events);
         }
         if (actor.isAlive() && !targetDied && target.isAlive()) {
             maybeTriggerCounterAttack(round, target, actor, rng, events);
@@ -654,6 +1408,39 @@ public class CombatEngineService {
         boolean anyCrit = false;
         boolean healedAny = false;
 
+        // Kỹ năng hồi sinh chủ động (Miku, Rem, Madara, Orihime): ưu tiên hồi sinh 1 đồng đội đã tử vong (chưa bị cấm hồi sinh)
+        if (isSupportSkill && skill.revivesAlly()) {
+            CombatUnit deadAlly = allies.stream()
+                    .filter(a -> !a.isAlive() && !a.isReviveBlocked(round) && !a.isSoulBanned())
+                    .findFirst()
+                    .orElse(null);
+            if (deadAlly != null) {
+                double reviveMult = skill.healMultiplier() > 0.0 ? skill.healMultiplier() : 1.0;
+                long reviveHp = Math.max(1L, Math.round(actor.getEffectiveAtk() * reviveMult
+                        * StatCalculatorService.getSkillLevelMultiplier(actor.getSkillLevel())
+                        * (1.0 + actor.getEffectiveHealBonus()) * effectScale));
+                long actualHp = deadAlly.revive(reviveHp);
+                healedAny = true;
+                events.add(new BattleEventDto(
+                        round, BattleEventType.HEAL, actor.getUnitId(), deadAlly.getUnitId(),
+                        skill.name(), actualHp, deadAlly.getShield(), deadAlly.getCurrentHp(),
+                        actor.getSkill1Cd(), actor.getSkill2Cd(), false, false, null,
+                        deadAlly.activeStatusList(), actor.activeStatusList(),
+                        "✨ " + actor.getTemplate().name() + castPrefix + skill.name() + "] hồi sinh "
+                                + deadAlly.getTemplate().name() + " với " + actualHp + " HP!"
+                ));
+                startAura(round, deadAlly, TalentCode.ECHO_DODGE, "🔔", "tăng " + pct(deadAlly.talentPrimary(TalentCode.ECHO_DODGE)) + " Né tránh", false, events);
+                startAura(round, deadAlly, TalentCode.DESCEND, "🌟", "tăng " + pct(deadAlly.talentPrimary(TalentCode.DESCEND)) + " Tấn công", false, events);
+                triggerGojoSixEyesChaseOnRevive(round, deadAlly, rng, events);
+                maybeTriggerClearHeart(round, actor, allies, rng, events);
+                triggerPostSkillPassives(round, actor, allies, events);
+                return;
+            }
+        }
+
+        long aliveTargetCount = targets.stream().filter(CombatUnit::isAlive).count();
+        boolean splitAcross = !isSupportSkill && skill.splitsDamageAcrossTargets() && aliveTargetCount > 1;
+
         for (CombatUnit target : targets) {
             if (!target.isAlive()) {
                 continue;
@@ -677,11 +1464,14 @@ public class CombatEngineService {
                 long actualHeal = healAmt > 0 ? target.heal(healAmt) : 0L;
                 StatusEffectType applied = null;
                 if (skill.effectType() != null && skill.effectType().isBuff()
-                        && rng.nextDouble() <= skill.effectChance()) {
+                        && !(skill.effectType() == StatusEffectType.SHIELD && skill.grantsTeamShield())
+                        && rng.nextDouble() <= skill.effectChance() * effectScale) {
                     double val = skill.effectType() == StatusEffectType.SHIELD
-                            ? actor.getEffectiveAtk() * skill.effectPower()
-                                    * StatCalculatorService.getSkillLevelMultiplier(actor.getSkillLevel())
-                            : skill.effectPower();
+                            ? (skill.shieldScalesWithHp()
+                                    ? actor.getMaxHp() * skill.effectPower() * effectScale
+                                    : actor.getEffectiveAtk() * skill.effectPower()
+                                            * StatCalculatorService.getSkillLevelMultiplier(actor.getSkillLevel()) * effectScale)
+                            : skill.effectPower() * effectScale;
                     boolean selfApplied = target.getUnitId().equals(actor.getUnitId());
                     target.applyStatus(skill.effectType(), skill.effectDuration(), val, selfApplied);
                     applied = skill.effectType();
@@ -701,11 +1491,18 @@ public class CombatEngineService {
                         supportDesc
                 ));
             } else {
+                if (checkDodge(round, actor, target, rng, events)) {
+                    continue;
+                }
                 boolean bonusCrit = skill.targetType() == SkillTargetType.LOWEST_HP_ENEMY;
                 double skillMult = skill.multiplier() * StatCalculatorService.getSkillLevelMultiplier(actor.getSkillLevel())
                         * effectScale;
+                if (splitAcross) {
+                    skillMult = Math.min(4.0, skillMult / aliveTargetCount);
+                }
                 DamageResult dmg = computeDamage(actor, target, skillMult, bonusCrit, rng);
                 target.applyDamage(dmg.damage());
+                long hpDamage = target.getLastHpDamageDealt();
 
                 List<StatusEffectType> dispelled = (skill.dispelsEnemies() && target.isAlive())
                         ? target.dispelBuffs(1)
@@ -713,15 +1510,17 @@ public class CombatEngineService {
 
                 StatusEffectType applied = null;
                 boolean blockedByImmunity = false;
-                double effectiveDebuffChance = Math.max(0.15, Math.min(1.0,
-                        skill.effectChance() + actor.getEffectiveEffectHit() - target.getEffectiveEffectResist()))
-                        * effectScale;
+                double effectiveDebuffChance = skill.effectChance() <= 0.0
+                        ? 0.0
+                        : Math.max(0.15, Math.min(1.0,
+                                skill.effectChance() + actor.getEffectiveEffectHit() - target.getEffectiveEffectResist()))
+                                * effectScale;
                 if (skill.effectType() != null && !skill.effectType().isBuff()
-                        && target.isAlive() && rng.nextDouble() <= effectiveDebuffChance) {
+                        && target.isAlive() && effectiveDebuffChance > 0.0 && rng.nextDouble() <= effectiveDebuffChance) {
                     double val = skill.effectType().isDamageOverTime()
-                            ? actor.getEffectiveAtk() * skill.effectPower()
+                            ? actor.getEffectiveAtk() * skill.effectPower() * effectScale
                             : skill.effectPower();
-                    if (target.applyStatus(skill.effectType(), skill.effectDuration(), val)) {
+                    if (target.applyStatus(skill.effectType(), skill.effectDuration(), val, false, actor)) {
                         applied = skill.effectType();
                     } else {
                         blockedByImmunity = true;
@@ -744,10 +1543,11 @@ public class CombatEngineService {
                         hitDamages
                 ));
 
-                totalDirectDamage += dmg.damage();
+                totalDirectDamage += hpDamage;
                 anyCrit |= dmg.crit();
                 lastDamagedTarget = target;
-                damagedTargets.add(new DamagedTarget(target, dmg.damage()));
+                damagedTargets.add(new DamagedTarget(target, hpDamage));
+                maybeTriggerSoulSever(round, actor, target, rng, events);
                 if (!target.isAlive()) {
                     if (handleUnitDefeated(round, target, rng, events)) {
                         killedCount++;
@@ -764,13 +1564,14 @@ public class CombatEngineService {
                 && skill.effectType().isBuff()
                 && skill.effectType() != StatusEffectType.SHIELD
                 && skill.effectType() != StatusEffectType.TAUNT
-                && rng.nextDouble() <= skill.effectChance()) {
+                && rng.nextDouble() <= skill.effectChance() * effectScale) {
             int buffDur = Math.max(1, skill.effectDuration());
+            double scaledBuffPower = skill.effectPower() * effectScale;
             if (skill.grantsTeamBuff()) {
                 for (CombatUnit ally : allies) {
                     if (ally.isAlive()) {
                         boolean selfApplied = ally.getUnitId().equals(actor.getUnitId());
-                        ally.applyStatus(skill.effectType(), buffDur, skill.effectPower(), selfApplied);
+                        ally.applyStatus(skill.effectType(), buffDur, scaledBuffPower, selfApplied);
                         events.add(new BattleEventDto(
                                 round, BattleEventType.BUFF, actor.getUnitId(), ally.getUnitId(),
                                 skill.name(), 0, ally.getShield(), ally.getCurrentHp(),
@@ -782,7 +1583,7 @@ public class CombatEngineService {
                     }
                 }
             } else {
-                actor.applyStatus(skill.effectType(), buffDur, skill.effectPower(), true);
+                actor.applyStatus(skill.effectType(), buffDur, scaledBuffPower, true);
                 events.add(new BattleEventDto(
                         round, BattleEventType.BUFF, actor.getUnitId(), actor.getUnitId(),
                         skill.name(), 0, actor.getShield(), actor.getCurrentHp(),
@@ -809,7 +1610,7 @@ public class CombatEngineService {
 
         // Self Taunt (Tanks attract single-target & lane-pierce attacks)
         if (actor.isAlive() && !isSupportSkill && skill.effectType() == StatusEffectType.TAUNT
-                && rng.nextDouble() <= skill.effectChance()) {
+                && rng.nextDouble() <= skill.effectChance() * effectScale) {
             int tauntDur = Math.max(1, skill.effectDuration());
             actor.applyStatus(StatusEffectType.TAUNT, tauntDur, 0.0, true);
             events.add(new BattleEventDto(
@@ -825,7 +1626,9 @@ public class CombatEngineService {
         if (actor.isAlive() && (skill.grantsTeamShield() || (!isSupportSkill && skill.effectType() == StatusEffectType.SHIELD))) {
             double shieldMult = skill.grantsTeamShield() ? skill.teamShieldMult() : skill.effectPower();
             int shieldDur = Math.max(2, skill.effectDuration());
-            long shieldVal = Math.round(actor.getEffectiveAtk() * shieldMult * effectScale);
+            long shieldVal = skill.shieldScalesWithHp()
+                    ? Math.max(1L, Math.round(actor.getMaxHp() * shieldMult * effectScale))
+                    : Math.max(1L, Math.round(actor.getEffectiveAtk() * shieldMult * effectScale));
             for (CombatUnit ally : allies) {
                 if (ally.isAlive()) {
                     boolean selfApplied = ally.getUnitId().equals(actor.getUnitId());
@@ -836,6 +1639,61 @@ public class CombatEngineService {
                             actor.getSkill1Cd(), actor.getSkill2Cd(), false, false,
                             StatusEffectType.SHIELD, ally.activeStatusList(), actor.activeStatusList(),
                             actor.getTemplate().name() + " tạo Khiên (" + shieldVal + ") cho " + ally.getTemplate().name()
+                    ));
+                }
+            }
+        }
+
+        // Kỹ năng lai vừa tấn công vừa hồi máu / hút máu / thanh tẩy (VD: 2B, Rei, Orihime...)
+        if (!isSupportSkill && actor.isAlive()) {
+            if (skill.skillLifeStealPct() > 0.0 && totalDirectDamage > 0L) {
+                long lsHeal = Math.max(1L, Math.round(totalDirectDamage * skill.skillLifeStealPct()));
+                long actual = actor.heal(lsHeal);
+                if (actual > 0L) {
+                    healedAny = true;
+                    events.add(new BattleEventDto(
+                            round, BattleEventType.HEAL, actor.getUnitId(), actor.getUnitId(),
+                            skill.name(), actual, actor.getShield(), actor.getCurrentHp(),
+                            actor.getSkill1Cd(), actor.getSkill2Cd(), false, false, null,
+                            actor.activeStatusList(), actor.activeStatusList(),
+                            "💚 [" + skill.name() + "] hút sát thương hồi " + actual + " HP cho " + actor.getTemplate().name()
+                    ));
+                }
+            }
+            if (skill.healMultiplier() > 0.0 || skill.healMaxHpPct() > 0.0) {
+                CombatUnit healTarget = skill.healSelfOnly()
+                        ? actor
+                        : allies.stream().filter(CombatUnit::isAlive)
+                                .min(Comparator.comparingDouble(a -> (double) a.getCurrentHp() / a.getMaxHp()))
+                                .orElse(actor);
+                if (healTarget != null && healTarget.isAlive()) {
+                    long hAmt = skill.healMaxHpPct() > 0.0
+                            ? Math.round(healTarget.getMaxHp() * skill.healMaxHpPct() * (1.0 + actor.getEffectiveHealBonus()) * effectScale)
+                            : Math.round(actor.getEffectiveAtk() * skill.healMultiplier()
+                                    * StatCalculatorService.getSkillLevelMultiplier(actor.getSkillLevel())
+                                    * (1.0 + actor.getEffectiveHealBonus()) * effectScale);
+                    long actual = hAmt > 0 ? healTarget.heal(hAmt) : 0L;
+                    if (actual > 0L) {
+                        healedAny = true;
+                        events.add(new BattleEventDto(
+                                round, BattleEventType.HEAL, actor.getUnitId(), healTarget.getUnitId(),
+                                skill.name(), actual, healTarget.getShield(), healTarget.getCurrentHp(),
+                                actor.getSkill1Cd(), actor.getSkill2Cd(), false, false, null,
+                                healTarget.activeStatusList(), actor.activeStatusList(),
+                                "💚 [" + skill.name() + "] hồi " + actual + " HP cho " + healTarget.getTemplate().name()
+                        ));
+                    }
+                }
+            }
+            if (skill.cleansesAllies()) {
+                List<StatusEffectType> removed = actor.cleanseDebuffs(isUltimate ? 2 : 1);
+                if (!removed.isEmpty()) {
+                    events.add(new BattleEventDto(
+                            round, BattleEventType.BUFF, actor.getUnitId(), actor.getUnitId(),
+                            skill.name(), 0L, actor.getShield(), actor.getCurrentHp(),
+                            actor.getSkill1Cd(), actor.getSkill2Cd(), false, false, null,
+                            actor.activeStatusList(), actor.activeStatusList(),
+                            "💧 [" + skill.name() + "] thanh tẩy " + removed.size() + " hiệu ứng xấu cho " + actor.getTemplate().name()
                     ));
                 }
             }
@@ -854,7 +1712,7 @@ public class CombatEngineService {
         for (int k = 0; k < killedCount; k++) {
             maybeTriggerExecuteHeal(round, actor, events);
         }
-        if (isSupportSkill && healedAny) {
+        if (healedAny) {
             maybeTriggerClearHeart(round, actor, allies, rng, events);
         }
         triggerPostSkillPassives(round, actor, allies, events);
@@ -896,11 +1754,15 @@ public class CombatEngineService {
                 || defender.hasStatus(StatusEffectType.FREEZE)) {
             return;
         }
-        if (rng.nextDouble() >= 0.50) {
+        if (rng.nextDouble() >= defender.getPassiveCounterChance()) {
+            return;
+        }
+        if (checkDodge(round, defender, attacker, rng, events)) {
             return;
         }
         DamageResult counterDmg = computeDamage(defender, attacker, defender.getTemplate().passive2Value(), false, rng);
         attacker.applyDamage(counterDmg.damage());
+        long hpDamage = attacker.getLastHpDamageDealt();
         events.add(new BattleEventDto(
                 round, BattleEventType.PASSIVE_TRIGGER, defender.getUnitId(), attacker.getUnitId(),
                 defender.getTemplate().passive2Name(), counterDmg.damage(), attacker.getShield(), attacker.getCurrentHp(),
@@ -909,8 +1771,17 @@ public class CombatEngineService {
                 "✨ " + defender.getTemplate().name() + " phản công [" + defender.getTemplate().passive2Name()
                         + "] đánh " + attacker.getTemplate().name() + " gây " + counterDmg.damage() + " ST"
         ));
+        maybeTriggerSoulSever(round, defender, attacker, rng, events);
+        maybeTriggerLifeSteal(round, defender, hpDamage, events);
+        if (defender.isAlive()) {
+            maybeTriggerThornsReflect(round, attacker, defender, hpDamage, rng, events);
+        }
         if (!attacker.isAlive()) {
-            handleUnitDefeated(round, attacker, rng, events);
+            if (handleUnitDefeated(round, attacker, rng, events, true)) {
+                maybeTriggerExecuteHeal(round, defender, events);
+            }
+        } else {
+            applyOnHitTalents(round, defender, attacker, counterDmg.damage(), rng, events);
         }
     }
 
@@ -1002,17 +1873,22 @@ public class CombatEngineService {
             double chance = n >= 5 ? 1.0 : u.talentPrimary(TalentCode.HOLY_SPIRIT) + 0.05 * (n - 1);
             if (rng.nextDouble() < chance) {
                 u.endSoul(true);
-                reviveUnit(round, u, TalentCode.HOLY_SPIRIT, u.talentSecondary(TalentCode.HOLY_SPIRIT), "👼", events);
+                reviveUnit(round, u, TalentCode.HOLY_SPIRIT, u.talentSecondary(TalentCode.HOLY_SPIRIT), "👼", rng, events);
             }
         }
     }
 
     private void startAura(int round, CombatUnit u, TalentCode code, String emoji, String what, List<BattleEventDto> events) {
+        startAura(round, u, code, emoji, what, false, events);
+    }
+
+    private void startAura(int round, CombatUnit u, TalentCode code, String emoji, String what,
+                           boolean skipNextTick, List<BattleEventDto> events) {
         if (!u.hasTalent(code)) {
             return;
         }
         int turns = (int) Math.round(u.talentSecondary(code));
-        u.startTalentAura(code, Math.max(1, turns));
+        u.startTalentAura(code, Math.max(1, turns), skipNextTick);
         talentEvent(round, u, u, code, 0L, null, events,
                 emoji + " Thiên Phú [" + code.getDisplayName() + "]: " + u.getTemplate().name() + " " + what
                         + " trong " + Math.max(1, turns) + " lượt");
@@ -1087,11 +1963,16 @@ public class CombatEngineService {
                                 + " hiệu ứng tốt của " + tn);
             }
         }
-        g = actor.getTalentGrade(TalentCode.SOUL_SEVER);
+    }
+
+    /** Diệt Hồn: roll cấm hồi sinh 2 lượt (gọi trước handleUnitDefeated để ăn cả đòn kết liễu trực tiếp). */
+    private void maybeTriggerSoulSever(int round, CombatUnit actor, CombatUnit target, Random rng, List<BattleEventDto> events) {
+        int g = actor.getTalentGrade(TalentCode.SOUL_SEVER);
         if (g > 0 && rng.nextDouble() < TalentCode.SOUL_SEVER.getPrimaryValue(g)) {
             target.blockRevive(round + 1);
             talentEvent(round, actor, target, TalentCode.SOUL_SEVER, 0L, null, events,
-                    "💀 Thiên Phú [" + TalentCode.SOUL_SEVER.getDisplayName() + "]: " + tn + " không thể hồi sinh trong 2 lượt");
+                    "💀 Thiên Phú [" + TalentCode.SOUL_SEVER.getDisplayName() + "]: " + target.getTemplate().name()
+                            + " không thể hồi sinh trong 2 lượt");
         }
     }
 
@@ -1118,7 +1999,8 @@ public class CombatEngineService {
         if (lsPct <= 0.0 || !actor.isAlive() || directDamage <= 0L) {
             return;
         }
-        long healAmt = Math.max(1L, Math.round(directDamage * lsPct * (1.0 + actor.getEffectiveHealBonus())));
+        // Không nhân thêm healBonus ở đây vì actor.heal() đã áp dụng incoming SACRED_MEND (tránh cộng kép 1.44x)
+        long healAmt = Math.max(1L, Math.round(directDamage * lsPct));
         long actualHeal = actor.heal(healAmt);
         if (actualHeal > 0L) {
             TalentCode src = actor.isMagicDamage() ? TalentCode.GREED : TalentCode.LIFE_STEAL;
@@ -1155,7 +2037,7 @@ public class CombatEngineService {
                         + " phản " + reflectDmg + " ST cho " + attacker.getTemplate().name()
         ));
         if (!attacker.isAlive()) {
-            handleUnitDefeated(round, attacker, rng, events);
+            handleUnitDefeated(round, attacker, rng, events, true);
         }
     }
 
@@ -1223,8 +2105,12 @@ public class CombatEngineService {
             return;
         }
         actor.addPursuit();
+        if (checkDodge(round, actor, target, rng, events)) {
+            return;
+        }
         DamageResult hit = computeDamage(actor, target, code.getSecondaryValue(grade), false, rng);
         target.applyDamage(hit.damage());
+        long hpDamage = target.getLastHpDamageDealt();
         events.add(new BattleEventDto(
                 round, BattleEventType.PASSIVE_TRIGGER, actor.getUnitId(), target.getUnitId(),
                 code.getDisplayName(), hit.damage(), target.getShield(), target.getCurrentHp(),
@@ -1234,13 +2120,19 @@ public class CombatEngineService {
                         + target.getTemplate().name() + " gây " + hit.damage() + " ST"
                         + (hit.crit() ? " [BẠO KÍCH!]" : "")
         ));
-        maybeTriggerLifeSteal(round, actor, hit.damage(), events);
+        maybeTriggerSoulSever(round, actor, target, rng, events);
+        maybeTriggerLifeSteal(round, actor, hpDamage, events);
+        if (actor.isAlive()) {
+            maybeTriggerThornsReflect(round, target, actor, hpDamage, rng, events);
+        }
         boolean died = false;
         if (!target.isAlive()) {
             died = handleUnitDefeated(round, target, rng, events);
             if (died) {
                 maybeTriggerExecuteHeal(round, actor, events);
             }
+        } else {
+            applyOnHitTalents(round, actor, target, hit.damage(), rng, events);
         }
         maybeTriggerPursuits(round, actor, died, hit.crit(), foes, rng, events);
     }
@@ -1250,6 +2142,11 @@ public class CombatEngineService {
      * Vinh Quang buff đồng đội. Diệt Hồn chặn mọi hồi sinh; Xua Hồn hạ gục thì cấm Thánh Linh.
      */
     private boolean handleUnitDefeated(int round, CombatUnit unit, Random rng, List<BattleEventDto> events) {
+        return handleUnitDefeated(round, unit, rng, events, false);
+    }
+
+    private boolean handleUnitDefeated(int round, CombatUnit unit, Random rng, List<BattleEventDto> events,
+                                       boolean diedDuringOwnTurn) {
         if (unit.isAlive()) {
             return false;
         }
@@ -1258,19 +2155,19 @@ public class CombatEngineService {
             int g = unit.getTalentGrade(TalentCode.RESURRECTION);
             if (g > 0 && !unit.isResurrectionUsed() && rng.nextDouble() < TalentCode.RESURRECTION.getPrimaryValue(g)) {
                 unit.markResurrectionUsed();
-                reviveUnit(round, unit, TalentCode.RESURRECTION, TalentCode.RESURRECTION.getSecondaryValue(g), "🔥", events);
+                reviveUnit(round, unit, TalentCode.RESURRECTION, TalentCode.RESURRECTION.getSecondaryValue(g), "🔥", diedDuringOwnTurn, rng, events);
                 return false;
             }
             g = unit.getTalentGrade(TalentCode.GUARDIAN_LIFE);
             if (g > 0 && !unit.isGuardianLifeUsed() && rng.nextDouble() < TalentCode.GUARDIAN_LIFE.getPrimaryValue(g)) {
                 unit.markGuardianLifeUsed();
-                reviveUnit(round, unit, TalentCode.GUARDIAN_LIFE, TalentCode.GUARDIAN_LIFE.getSecondaryValue(g), "🕯️", events);
+                reviveUnit(round, unit, TalentCode.GUARDIAN_LIFE, TalentCode.GUARDIAN_LIFE.getSecondaryValue(g), "🕯️", diedDuringOwnTurn, rng, events);
                 return false;
             }
         }
         events.add(deathEvent(round, unit));
         triggerGojoSixEyesOnEnemyDeath(round, unit, events);
-        if (unit.hasTalent(TalentCode.HOLY_SPIRIT) && !unit.isHolySpiritUsed() && !unit.isSoulBanned()) {
+        if (!blocked && unit.hasTalent(TalentCode.HOLY_SPIRIT) && !unit.isHolySpiritUsed() && !unit.isSoulBanned()) {
             CombatUnit killer = unit.getLastAttacker();
             if (killer != null && killer.hasTalent(TalentCode.SOUL_BANISH)) {
                 unit.banSoul();
@@ -1290,7 +2187,7 @@ public class CombatEngineService {
                 if (!ally.isAlive()) {
                     continue;
                 }
-                ally.applyStatus(StatusEffectType.ATK_UP, 3, v);
+                ally.applyStatusKeepStronger(StatusEffectType.ATK_UP, 3, v);
                 talentEvent(round, unit, ally, TalentCode.GLORY, Math.round(v * 100), StatusEffectType.ATK_UP, events,
                         "👑 Thiên Phú [" + TalentCode.GLORY.getDisplayName() + "] của " + unit.getTemplate().name()
                                 + ": " + ally.getTemplate().name() + " +" + pct(v) + " Tấn công 3 lượt");
@@ -1300,7 +2197,12 @@ public class CombatEngineService {
     }
 
     private void reviveUnit(int round, CombatUnit unit, TalentCode source, double hpPct, String emoji,
-                            List<BattleEventDto> events) {
+                            Random rng, List<BattleEventDto> events) {
+        reviveUnit(round, unit, source, hpPct, emoji, false, rng, events);
+    }
+
+    private void reviveUnit(int round, CombatUnit unit, TalentCode source, double hpPct, String emoji,
+                            boolean skipNextAuraTick, Random rng, List<BattleEventDto> events) {
         long revivedHp = unit.revive(Math.max(1L, Math.round(unit.getMaxHp() * hpPct)));
         events.add(new BattleEventDto(
                 round, BattleEventType.HEAL, unit.getUnitId(), unit.getUnitId(),
@@ -1310,9 +2212,9 @@ public class CombatEngineService {
                 emoji + " Thiên Phú [" + source.getDisplayName() + "]! " + unit.getTemplate().name()
                         + " hồi sinh với " + revivedHp + " HP!"
         ));
-        startAura(round, unit, TalentCode.ECHO_DODGE, "🔔", "tăng " + pct(unit.talentPrimary(TalentCode.ECHO_DODGE)) + " Né tránh", events);
-        startAura(round, unit, TalentCode.DESCEND, "🌟", "tăng " + pct(unit.talentPrimary(TalentCode.DESCEND)) + " Tấn công", events);
-        triggerGojoSixEyesChaseOnRevive(round, unit, events);
+        startAura(round, unit, TalentCode.ECHO_DODGE, "🔔", "tăng " + pct(unit.talentPrimary(TalentCode.ECHO_DODGE)) + " Né tránh", skipNextAuraTick, events);
+        startAura(round, unit, TalentCode.DESCEND, "🌟", "tăng " + pct(unit.talentPrimary(TalentCode.DESCEND)) + " Tấn công", skipNextAuraTick, events);
+        triggerGojoSixEyesChaseOnRevive(round, unit, rng, events);
     }
 
     /** Gojo Satoru — đầu trận: Triển khai {Khoảng Trống Vô Tận} (525174) + 5 tầng Miễn S.Thương {Lục Nhãn} (525173). */
@@ -1358,8 +2260,10 @@ public class CombatEngineService {
             CombatUnit.GojoKitSpec kit = gojo.getGojoKit();
             if (kit == null || !gojo.isAlive() || !actingEnemy.isAlive()) continue;
             if (gojo.hasStatus(StatusEffectType.STUN) || gojo.hasStatus(StatusEffectType.FREEZE)) continue;
+            if (checkDodge(round, gojo, actingEnemy, rng, events)) continue;
             DamageResult dmg = computeDamage(gojo, actingEnemy, kit.redCounterMult(), false, rng);
             actingEnemy.applyDamage(dmg.damage());
+            long hpDamage = actingEnemy.getLastHpDamageDealt();
             actingEnemy.setLastAttacker(gojo);
             events.add(new BattleEventDto(
                     round, BattleEventType.ACTIVE_SKILL, gojo.getUnitId(), actingEnemy.getUnitId(),
@@ -1370,10 +2274,17 @@ public class CombatEngineService {
                             + actingEnemy.getTemplate().name() + " gây " + dmg.damage() + " ST ma pháp"
                             + (dmg.crit() ? " [BẠO KÍCH!]" : "")
             ));
-            maybeTriggerLifeSteal(round, gojo, dmg.damage(), events);
+            maybeTriggerSoulSever(round, gojo, actingEnemy, rng, events);
+            maybeTriggerLifeSteal(round, gojo, hpDamage, events);
+            if (gojo.isAlive()) {
+                maybeTriggerThornsReflect(round, actingEnemy, gojo, hpDamage, rng, events);
+            }
             if (!actingEnemy.isAlive()) {
-                handleUnitDefeated(round, actingEnemy, rng, events);
-                break;
+                if (handleUnitDefeated(round, actingEnemy, rng, events)) {
+                    break;
+                }
+            } else {
+                applyOnHitTalents(round, gojo, actingEnemy, dmg.damage(), rng, events);
             }
         }
     }
@@ -1398,12 +2309,14 @@ public class CombatEngineService {
     }
 
     /** Gojo Satoru (525173 — Lục Nhãn): khi đơn thể địch hồi sinh, truy sát mục tiêu gây 10%–20% ST ma pháp. */
-    private void triggerGojoSixEyesChaseOnRevive(int round, CombatUnit revivedUnit, List<BattleEventDto> events) {
+    private void triggerGojoSixEyesChaseOnRevive(int round, CombatUnit revivedUnit, Random rng, List<BattleEventDto> events) {
         for (CombatUnit gojo : revivedUnit.getOpponents()) {
             CombatUnit.GojoKitSpec kit = gojo.getGojoKit();
             if (kit == null || !kit.sixEyesUnlocked() || !gojo.isAlive() || !revivedUnit.isAlive()) continue;
-            DamageResult dmg = computeDamage(gojo, revivedUnit, kit.sixEyesChaseMult(), false, new Random(round * 997L + revivedUnit.getSlotIndex()));
+            if (checkDodge(round, gojo, revivedUnit, rng, events)) continue;
+            DamageResult dmg = computeDamage(gojo, revivedUnit, kit.sixEyesChaseMult(), false, rng);
             revivedUnit.applyDamage(dmg.damage());
+            long hpDamage = revivedUnit.getLastHpDamageDealt();
             revivedUnit.setLastAttacker(gojo);
             events.add(new BattleEventDto(
                     round, BattleEventType.ACTIVE_SKILL, gojo.getUnitId(), revivedUnit.getUnitId(),
@@ -1413,6 +2326,12 @@ public class CombatEngineService {
                     "👁️ " + gojo.getTemplate().name() + " truy kích [Lục Nhãn] lên " + revivedUnit.getTemplate().name()
                             + " vừa hồi sinh, gây " + dmg.damage() + " ST ma pháp"
             ));
+            maybeTriggerLifeSteal(round, gojo, hpDamage, events);
+            if (!revivedUnit.isAlive()) {
+                if (handleUnitDefeated(round, revivedUnit, rng, events)) {
+                    break;
+                }
+            }
         }
     }
 
@@ -1440,7 +2359,8 @@ public class CombatEngineService {
                     .min(Comparator.comparingDouble(a -> (double) a.getCurrentHp() / a.getMaxHp()))
                     .orElse(null);
             if (lowestAlly != null) {
-                long healAmt = Math.max(1L, Math.round(actor.getEffectiveAtk() * actor.getTemplate().passive2Value()));
+                long healAmt = Math.max(1L, Math.round(actor.getEffectiveAtk() * actor.getTemplate().passive2Value()
+                        * (1.0 + actor.getEffectiveHealBonus())));
                 long actualHeal = lowestAlly.heal(healAmt);
                 if (actualHeal > 0) {
                     events.add(new BattleEventDto(
@@ -1531,10 +2451,11 @@ public class CombatEngineService {
         }
         double mitigation = 1000.0 / (1000.0 + def);
 
-        boolean counter = actor.getTemplate().faction().counters(target.getTemplate().faction());
-        double counterMult = counter ? COUNTER_DAMAGE_MULT : 1.0;
-        double critChance = Math.max(0.0, actor.getEffectiveCritRate() - target.getEffectiveCritResist())
-                + (extraCrit ? 0.15 : 0.0);
+        double counterDmgBonus = actor.getTemplate().faction().counterDamageBonus(target.getTemplate().faction());
+        boolean counter = counterDmgBonus > 0.0;
+        double counterMult = 1.0 + counterDmgBonus;
+        double critChance = Math.max(0.0,
+                actor.getEffectiveCritRate() + (extraCrit ? 0.15 : 0.0) - target.getEffectiveCritResist());
         boolean crit = rng.nextDouble() < Math.min(0.85, critChance);
         double critMult = crit ? actor.getEffectiveCritDamage() : 1.0;
         double dmgBonusMult = 1.0 + actor.getEffectiveDamageBonus();
@@ -1736,7 +2657,15 @@ public class CombatEngineService {
     }
 
     private boolean hasAlive(List<CombatUnit> units) {
-        return units.stream().anyMatch(CombatUnit::isAlive);
+        return units.stream().anyMatch(u -> u.isAlive() || u.isSoulPending());
+    }
+
+    private boolean shouldTriggerArtifact(ArtifactCombatSpec spec, int round) {
+        if (spec == null || spec.definition() == null) {
+            return false;
+        }
+        int interval = Math.max(1, spec.definition().triggerEveryRounds());
+        return round % interval == 0;
     }
 
     private BattleEventDto deathEvent(int round, CombatUnit unit) {
@@ -1756,8 +2685,9 @@ public class CombatEngineService {
             case BASIC_ATTACK, ACTIVE_SKILL, ULTIMATE, PASSIVE_TRIGGER ->
                     ev.actorUnitId() != null && ev.actorUnitId().startsWith("P_");
             case DOT_TICK, ARTIFACT_SKILL -> true;
-            // Duel Disk is a player-side combat source (actor tag is not a hero unit ID).
-            case DUEL_DISK_SKILL -> ev.actorUnitId() != null && ev.actorUnitId().startsWith("DUEL:");
+            // Duel Disk is a player-side combat source (actor tag is DUEL:... or DUEL_CARD:...).
+            case DUEL_DISK_SKILL -> ev.actorUnitId() != null
+                    && (ev.actorUnitId().startsWith("DUEL:") || ev.actorUnitId().startsWith("DUEL_CARD:"));
             default -> false;
         };
     }

@@ -119,7 +119,9 @@ async function openSelectUploadPopup(overview, onUploaded) {
     const tipsEl = ui.text('Text_tips', 'Chọn Anh Hùng từ 5★ trở lên (chưa ra trận) để tải lên Điện Anh Linh');
     if (tipsEl) {
         const curBottom = parseFloat(tipsEl.style.bottom || '0');
-        if (curBottom > 0) tipsEl.style.bottom = `${curBottom - 10}px`;
+        if (curBottom > 0) tipsEl.style.bottom = `${curBottom + 10}px`;
+        tipsEl.style.fontSize = '16px';
+        tipsEl.style.lineHeight = '1.2';
     }
     ui.text('Text_upload', 'Xác nhận tải lên');
     ui.text('Text_no_list_des', 'Chưa có Anh Hùng dự bị 5★+ nào khả dụng');
@@ -239,7 +241,10 @@ export async function openHeroUpload() {
             // Image_upload_gift_lock dùng texture common_72.png ("Đã nhận") → chỉ hiện khi đã nhận quà ngày
             if (giftLock) giftLock.classList.toggle('hvu-hide', !overview.dailyGiftClaimedToday);
         } else {
-            if (giftBtn) giftBtn.classList.add('hvu-hide');
+            if (giftBtn) {
+                giftBtn.classList.remove('hvu-hide');
+                giftBtn.style.filter = 'grayscale(.55) brightness(.88)';
+            }
             if (giftTxt) {
                 giftTxt.classList.remove('hvu-hide');
                 giftTxt.textContent = 'Tải tướng để mở quà ngày';

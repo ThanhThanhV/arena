@@ -1,7 +1,7 @@
 // Classic — trạng thái dùng chung, tiện ích định dạng, toast, khóa thao tác.
 // Dữ liệu lấy từ backend Spring (GET /api/state, /api/inventory); không dùng code giao diện cũ.
 
-import { GameApi } from './api.js';
+import { GameApi, getApiMutationSeq } from './api.js';
 
 export const state = {
     data: null,
@@ -73,12 +73,91 @@ export async function withActionLock(fn) {
     }
 }
 
-export async function refreshState() {
-    state.data = await GameApi.getState();
-    try {
-        state.inventoryData = await GameApi.getInventory();
-    } catch {
-        // túi đồ chỉ cần khi mở Túi
+let refreshStatePromise = null;
+let refreshHeaderPromise = null;
+let lastStateAt = 0;
+let lastStateMutationSeq = -1;
+let summarySupported = true;
+
+/**
+ * Cập nhật nhanh thanh tài nguyên & cấp độ (header) qua `/api/state/summary` (< 5ms).
+ * Nếu backend cũ chưa có `/api/state/summary` hoặc `state.data` chưa khởi tạo, tự fallback sang `refreshState()`.
+ */
+export async function refreshHeader(opts = {}) {
+    if (!state.data || !summarySupported) {
+        return refreshState(opts);
     }
-    document.dispatchEvent(new CustomEvent('classic:state'));
+    const seq = getApiMutationSeq();
+    if (!opts.force && Date.now() - lastStateAt < 600 && lastStateMutationSeq === seq) {
+        return state.data;
+    }
+    if (refreshHeaderPromise && !opts.force) {
+        return refreshHeaderPromise;
+    }
+    refreshHeaderPromise = GameApi.getStateSummary(opts.force ? { force: true } : undefined)
+        .then((profile) => {
+            if (profile && state.data) {
+                state.data.profile = profile;
+                lastStateAt = Date.now();
+                lastStateMutationSeq = getApiMutationSeq();
+                document.dispatchEvent(new CustomEvent('classic:state'));
+            }
+            return state.data;
+        })
+        .catch((err) => {
+            if (err?.status === 404) {
+                summarySupported = false;
+                return refreshState(opts);
+            }
+            return state.data;
+        })
+        .finally(() => {
+            refreshHeaderPromise = null;
+        });
+    return refreshHeaderPromise;
+}
+
+/**
+ * Làm mới trạng thái game từ backend (gộp các lời gọi trùng đang bay).
+ * Mặc định KHÔNG gọi `/api/inventory` để cắt 50% độ trễ trên mọi màn hình — chỉ nạp khi `includeInventory: true` (màn Túi).
+ */
+export async function refreshState(opts = {}) {
+    const includeInventory = Boolean(opts && opts.includeInventory);
+    const force = Boolean(opts && opts.force);
+    const seq = getApiMutationSeq();
+
+    if (!force && !includeInventory && state.data
+        && Date.now() - lastStateAt < 500 && lastStateMutationSeq === seq) {
+        return state.data;
+    }
+
+    if (refreshStatePromise && !force && !includeInventory) {
+        return refreshStatePromise;
+    }
+
+    const reqOpts = force ? { force: true } : undefined;
+    const task = (async () => {
+        if (includeInventory) {
+            const [st, inv] = await Promise.all([
+                GameApi.getState(reqOpts),
+                GameApi.getInventory(reqOpts).catch(() => state.inventoryData),
+            ]);
+            state.data = st;
+            state.inventoryData = inv;
+        } else {
+            state.data = await GameApi.getState(reqOpts);
+        }
+        lastStateAt = Date.now();
+        lastStateMutationSeq = getApiMutationSeq();
+        document.dispatchEvent(new CustomEvent('classic:state'));
+        return state.data;
+    })();
+
+    if (!includeInventory) {
+        refreshStatePromise = task.finally(() => {
+            if (refreshStatePromise === task) refreshStatePromise = null;
+        });
+        return refreshStatePromise;
+    }
+    return task;
 }
