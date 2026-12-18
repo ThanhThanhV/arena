@@ -1,0 +1,961 @@
+// Classic — Hệ thống Âm Thanh chuẩn bản gốc HVBV (AudioUtils.lua + TAB_Hero + TAB_EffectPerfor + TAB_HeartenVoice).
+// Quản lý 3 kênh độc lập: Nhạc nền (BGM), Hiệu ứng (UI + Skill/Combat SFX), Ngữ âm (Giọng Tướng + Tiếp Ứng).
+// Dùng WebAudio API (fetch + decodeAudioData + GainNode) cho cả BGM lẫn SFX/Voice để miễn nhiễm với header
+// "audio/ogg;charset=UTF-8" + nosniff và loại bỏ hoàn toàn ERR_ABORTED khi chuyển cảnh.
+
+import { openHvbvScreen } from './csb-ui.js';
+
+const SETTINGS_KEY = 'hvbv_audio_settings_v1';
+const LEGACY_MUTE_KEY = 'hvbv_battle_muted';
+const MANIFEST_URL = '/classic/data/original-audio-map.json';
+
+const DEFAULT_SETTINGS = {
+    music: true,
+    effect: true,
+    voice: true,
+    musicVolume: 0.70,
+    effectVolume: 0.90,
+    voiceVolume: 1.00,
+};
+
+function loadSettings() {
+    try {
+        const raw = localStorage.getItem(SETTINGS_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+            ...DEFAULT_SETTINGS,
+            ...(parsed && typeof parsed === 'object' ? parsed : {}),
+        };
+    } catch {
+        return { ...DEFAULT_SETTINGS };
+    }
+}
+
+let settings = loadSettings();
+let manifest = null;
+let manifestPromise = null;
+
+// WebAudio + Buffer Cache
+let audioCtx = null;
+let unlocked = false;
+const bufferCache = new Map();       // url -> Promise<AudioBuffer|null>
+const activeSfxNodes = new Set();    // active WebAudio BufferSource / HTMLAudio
+let activeVoiceHandle = null;        // kênh thoại tướng / tiếp ứng (1 thoại tại 1 thời điểm như AudioUtils.stopEffect)
+let activeSkillHandle = null;        // kênh StartSound kỹ năng (như g_fight_effect_play['StartSound_Channel'])
+
+// BGM state & stack (pick / afk / fight / login) — WebAudio BufferSource loop + GainNode + HTMLAudio fallback
+let bgmNode = null;                  // { type: 'webaudio', source, gain, key, url, duration } | { type: 'html', audio, key, url }
+const bgmHtmlPool = new Map();
+let currentBgmKey = null;
+let desiredBgmKey = null;
+let bgmSeq = 0;
+const bgmStack = [];
+
+// Debounce & telemetry cho kiểm thử tự động & chẩn đoán thực tế
+const lastPlayAt = new Map();
+const history = [];
+const MAX_HISTORY = 160;
+const loadErrors = [];
+const eventCounts = {};
+const recentEvents = [];
+let lastDecodeDur = 0;
+let lastPlayMode = 'none';
+let lastPlayErr = '';
+let sfxSuccessCount = 0;
+let canPlayOggResult = '';
+
+try {
+    if (typeof Audio !== 'undefined') {
+        canPlayOggResult = new Audio().canPlayType('audio/ogg; codecs="vorbis"') || '';
+    }
+} catch { /* bỏ qua */ }
+
+function isBgmActuallyPlaying() {
+    if (!bgmNode) return false;
+    if (bgmNode.type === 'webaudio') {
+        return Boolean(audioCtx && audioCtx.state === 'running' && !bgmNode.stopped);
+    }
+    return Boolean(bgmNode.audio && !bgmNode.audio.paused && !bgmNode.audio.error);
+}
+
+function syncAudioDomTelemetry() {
+    if (typeof document === 'undefined' || !document.documentElement) return;
+    const root = document.documentElement;
+    root.dataset.audioBgm = currentBgmKey || desiredBgmKey || '';
+    root.dataset.audioDesiredBgm = desiredBgmKey || '';
+    root.dataset.audioUnlocked = unlocked ? '1' : '0';
+    root.dataset.audioMuted = isMutedAll() ? '1' : '0';
+    root.dataset.audioErrors = String(loadErrors.length);
+    root.dataset.audioManifest = manifest?.stats?.totalFiles ? String(manifest.stats.totalFiles) : '0';
+    root.dataset.audioCounts = JSON.stringify(eventCounts);
+    root.dataset.audioRecent = recentEvents.slice(-12).join(',');
+    root.dataset.audioDiag = JSON.stringify({
+        ctxState: audioCtx?.state || 'uninitialized',
+        ctxTime: audioCtx ? Math.round(audioCtx.currentTime * 100) / 100 : 0,
+        bgmPlaying: isBgmActuallyPlaying(),
+        bgmMode: bgmNode?.type || 'none',
+        bgmDur: bgmNode?.duration ? Math.round(bgmNode.duration * 10) / 10 : 0,
+        sfxPlayed: sfxSuccessCount,
+        lastDecodeDur: Math.round(lastDecodeDur * 100) / 100,
+        lastPlayMode,
+        lastPlayErr,
+        canPlayOgg: canPlayOggResult,
+    });
+}
+
+function recordEvent(kind, id, extra = {}) {
+    history.push({ t: Date.now(), kind, id, ...extra });
+    if (history.length > MAX_HISTORY) history.splice(0, history.length - MAX_HISTORY);
+    eventCounts[kind] = (eventCounts[kind] || 0) + 1;
+    recentEvents.push(`${kind}:${id}`);
+    if (recentEvents.length > 24) recentEvents.splice(0, recentEvents.length - 24);
+    syncAudioDomTelemetry();
+}
+
+function saveSettings() {
+    try {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+        const allMuted = !settings.music && !settings.effect && !settings.voice;
+        localStorage.setItem(LEGACY_MUTE_KEY, allMuted ? '1' : '0');
+    } catch { /* bỏ qua nếu storage bị chặn */ }
+    document.dispatchEvent(new CustomEvent('classic:audio-settings', { detail: { ...settings } }));
+}
+
+function ensureAudioContext() {
+    if (typeof window === 'undefined') return null;
+    if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) {
+            try { audioCtx = new AC(); } catch (err) {
+                lastPlayErr = `AudioContext: ${err?.message || err}`;
+                audioCtx = null;
+            }
+        }
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().then(() => syncAudioDomTelemetry()).catch(err => {
+            lastPlayErr = `resume: ${err?.message || err}`;
+            syncAudioDomTelemetry();
+        });
+    }
+    return audioCtx;
+}
+
+async function ensureRunningAudioContext() {
+    const ctx = ensureAudioContext();
+    if (!ctx) return null;
+    if (ctx.state === 'suspended') {
+        try {
+            await ctx.resume();
+        } catch (err) {
+            lastPlayErr = `resumeAsync: ${err?.message || err}`;
+        }
+    }
+    syncAudioDomTelemetry();
+    return ctx.state === 'running' ? ctx : null;
+}
+
+export async function loadAudioManifest() {
+    if (manifest) return manifest;
+    if (!manifestPromise) {
+        manifestPromise = fetch(MANIFEST_URL, { cache: 'no-cache' })
+            .then(r => (r.ok ? r.json() : null))
+            .then(data => {
+                manifest = data || {
+                    bgm: {}, ui: {}, effect: {}, guide: {},
+                    heroVoices: {}, perforStartSounds: {}, heroSkillSounds: {}, supportVoices: {},
+                    stats: {},
+                };
+                syncAudioDomTelemetry();
+                return manifest;
+            })
+            .catch(() => {
+                manifest = {
+                    bgm: {}, ui: {}, effect: {}, guide: {},
+                    heroVoices: {}, perforStartSounds: {}, heroSkillSounds: {}, supportVoices: {},
+                    stats: {},
+                };
+                syncAudioDomTelemetry();
+                return manifest;
+            });
+    }
+    return manifestPromise;
+}
+
+// Bắt đầu nạp manifest ngay khi module được import
+loadAudioManifest();
+
+function decodeAudioUrl(url) {
+    if (!url) return Promise.resolve(null);
+    if (bufferCache.has(url)) return bufferCache.get(url);
+    const p = (async () => {
+        try {
+            const res = await fetch(url, { cache: 'force-cache' });
+            if (!res.ok) {
+                const msg = `HTTP ${res.status} ${url}`;
+                loadErrors.push({ url, status: res.status, t: Date.now() });
+                lastPlayErr = msg;
+                syncAudioDomTelemetry();
+                return null;
+            }
+            const arr = await res.arrayBuffer();
+            const ctx = ensureAudioContext();
+            if (!ctx) return null;
+            // Giới hạn bộ đệm tránh phình RAM (giữ tối đa 96 buffer, luôn giữ lại BGM)
+            if (bufferCache.size > 96) {
+                for (const oldKey of bufferCache.keys()) {
+                    if (oldKey !== url && !oldKey.includes('/bgm/')) {
+                        bufferCache.delete(oldKey);
+                        break;
+                    }
+                }
+            }
+            const decoded = await ctx.decodeAudioData(arr.slice(0));
+            if (decoded && decoded.duration > 0) {
+                lastDecodeDur = decoded.duration;
+            }
+            return decoded;
+        } catch (err) {
+            const msg = `decode(${url}): ${err?.message || err}`;
+            loadErrors.push({ url, error: msg, t: Date.now() });
+            lastPlayErr = msg;
+            bufferCache.delete(url);
+            syncAudioDomTelemetry();
+            return null;
+        }
+    })();
+    bufferCache.set(url, p);
+    return p;
+}
+
+function stopHandle(h) {
+    if (!h) return;
+    try {
+        if (h.type === 'webaudio') {
+            h.stopped = true;
+            h.source.onended = null;
+            h.source.stop(0);
+            h.source.disconnect();
+            h.gain.disconnect();
+        } else if (h.type === 'html') {
+            h.audio.pause();
+            h.audio.currentTime = 0;
+        }
+    } catch { /* bỏ qua */ }
+    activeSfxNodes.delete(h);
+}
+
+async function playUrl(url, { volume = 1, channel = 'sfx', playbackRate = 1 } = {}) {
+    if (!url) return null;
+    const clampedVol = Math.max(0, Math.min(1, Number(volume) || 0));
+    if (clampedVol <= 0.001) return null;
+
+    if (channel === 'voice' && activeVoiceHandle) {
+        stopHandle(activeVoiceHandle);
+        activeVoiceHandle = null;
+    } else if (channel === 'skill' && activeSkillHandle) {
+        stopHandle(activeSkillHandle);
+        activeSkillHandle = null;
+    }
+
+    // Ưu tiên WebAudio (chờ ctx.resume() hoàn tất thay vì bỏ qua trên cú click đầu tiên!)
+    const ctx = await ensureRunningAudioContext();
+    if (ctx) {
+        const buf = await decodeAudioUrl(url);
+        if (buf && ctx.state === 'running') {
+            try {
+                // Nếu có thoại/chiêu mới hơn vừa chiếm kênh trong lúc đang decode, bỏ bản cũ
+                if (channel === 'voice' && activeVoiceHandle) stopHandle(activeVoiceHandle);
+                if (channel === 'skill' && activeSkillHandle) stopHandle(activeSkillHandle);
+
+                const src = ctx.createBufferSource();
+                const gain = ctx.createGain();
+                src.buffer = buf;
+                src.playbackRate.value = Math.max(0.75, Math.min(1.35, playbackRate));
+                gain.gain.value = clampedVol;
+                src.connect(gain);
+                gain.connect(ctx.destination);
+                const handle = { type: 'webaudio', source: src, gain, channel, url, stopped: false };
+                activeSfxNodes.add(handle);
+                if (channel === 'voice') activeVoiceHandle = handle;
+                else if (channel === 'skill') activeSkillHandle = handle;
+                src.onended = () => {
+                    handle.stopped = true;
+                    activeSfxNodes.delete(handle);
+                    if (activeVoiceHandle === handle) activeVoiceHandle = null;
+                    if (activeSkillHandle === handle) activeSkillHandle = null;
+                };
+                src.start(0);
+                sfxSuccessCount += 1;
+                lastPlayMode = 'webaudio';
+                syncAudioDomTelemetry();
+                return handle;
+            } catch (err) {
+                lastPlayErr = `webaudioStart: ${err?.message || err}`;
+            }
+        }
+    }
+
+    // Fallback HTMLAudioElement (nếu WebAudio bị trình duyệt chặn/không khả dụng)
+    try {
+        const a = new Audio(url);
+        a.volume = clampedVol;
+        a.preload = 'auto';
+        const handle = { type: 'html', audio: a, channel, url };
+        activeSfxNodes.add(handle);
+        if (channel === 'voice') activeVoiceHandle = handle;
+        else if (channel === 'skill') activeSkillHandle = handle;
+        const cleanup = () => {
+            activeSfxNodes.delete(handle);
+            if (activeVoiceHandle === handle) activeVoiceHandle = null;
+            if (activeSkillHandle === handle) activeSkillHandle = null;
+        };
+        a.addEventListener('ended', cleanup, { once: true });
+        a.addEventListener('error', () => {
+            lastPlayErr = `htmlAudioErr(${url}): code=${a.error?.code || 'unknown'}`;
+            cleanup();
+            syncAudioDomTelemetry();
+        }, { once: true });
+        const playP = a.play();
+        if (playP && typeof playP.then === 'function') {
+            playP.then(() => {
+                sfxSuccessCount += 1;
+                lastPlayMode = 'html';
+                syncAudioDomTelemetry();
+            }).catch(err => {
+                lastPlayErr = `htmlPlay(${url}): ${err?.name || err?.message || err}`;
+                cleanup();
+                syncAudioDomTelemetry();
+            });
+        }
+        return handle;
+    } catch (err) {
+        lastPlayErr = `htmlInit: ${err?.message || err}`;
+        syncAudioDomTelemetry();
+        return null;
+    }
+}
+
+// ------------------------------------------------------------------ 1. NHẠC NỀN (BGM — WebAudio Loop + HTMLAudio Fallback)
+function stopActiveBgmNode() {
+    if (!bgmNode) return;
+    try {
+        if (bgmNode.type === 'webaudio') {
+            bgmNode.stopped = true;
+            bgmNode.source.onended = null;
+            bgmNode.source.stop(0);
+            bgmNode.source.disconnect();
+            bgmNode.gain.disconnect();
+        } else if (bgmNode.type === 'html') {
+            bgmNode.audio.pause();
+        }
+    } catch { /* bỏ qua */ }
+    bgmNode = null;
+}
+
+function updateActiveBgmVolume() {
+    if (!bgmNode) return;
+    const v = Math.max(0, Math.min(1, settings.musicVolume));
+    try {
+        if (bgmNode.type === 'webaudio' && bgmNode.gain && audioCtx) {
+            bgmNode.gain.gain.setTargetAtTime(v, audioCtx.currentTime, 0.04);
+        } else if (bgmNode.type === 'html' && bgmNode.audio) {
+            bgmNode.audio.volume = v;
+        }
+    } catch { /* bỏ qua */ }
+}
+
+async function startBgmTrack(name, seq) {
+    const m = await loadAudioManifest();
+    if (seq !== bgmSeq) return false;
+    const url = m?.bgm?.[name];
+    if (!url) return false;
+    if (!settings.music) {
+        desiredBgmKey = name;
+        stopActiveBgmNode();
+        syncAudioDomTelemetry();
+        return false;
+    }
+    if (bgmNode && bgmNode.key === name && isBgmActuallyPlaying()) {
+        updateActiveBgmVolume();
+        currentBgmKey = name;
+        syncAudioDomTelemetry();
+        return true;
+    }
+    // Tạm dừng bài cũ trước khi phát bài mới
+    stopActiveBgmNode();
+    currentBgmKey = name;
+    syncAudioDomTelemetry();
+
+    if (document.hidden) return false;
+
+    // Ưu tiên WebAudio BGM (miễn nhiễm với Content-Type audio/ogg;charset=UTF-8 & nosniff & ERR_ABORTED)
+    const ctx = await ensureRunningAudioContext();
+    if (seq !== bgmSeq || !settings.music || document.hidden) return false;
+    if (ctx) {
+        const buf = await decodeAudioUrl(url);
+        if (seq !== bgmSeq || !settings.music || document.hidden) return false;
+        if (buf && ctx.state === 'running') {
+            try {
+                stopActiveBgmNode();
+                const src = ctx.createBufferSource();
+                const gain = ctx.createGain();
+                src.buffer = buf;
+                src.loop = true;
+                gain.gain.value = Math.max(0, Math.min(1, settings.musicVolume));
+                src.connect(gain);
+                gain.connect(ctx.destination);
+                bgmNode = { type: 'webaudio', source: src, gain, key: name, url, duration: buf.duration, stopped: false };
+                src.start(0);
+                currentBgmKey = name;
+                lastPlayMode = 'webaudio';
+                syncAudioDomTelemetry();
+                return true;
+            } catch (err) {
+                lastPlayErr = `bgmWebAudio: ${err?.message || err}`;
+            }
+        }
+    }
+
+    // Fallback HTMLAudioElement nếu AudioContext chưa được mở khóa (sẽ tự bật lại bằng WebAudio ngay khi user chạm!)
+    try {
+        let a = bgmHtmlPool.get(name);
+        if (!a) {
+            a = new Audio(url);
+            a.loop = true;
+            a.preload = 'auto';
+            a.addEventListener('error', () => {
+                lastPlayErr = `bgmHtmlErr(${name}): code=${a.error?.code || 'unknown'}`;
+                syncAudioDomTelemetry();
+            });
+            bgmHtmlPool.set(name, a);
+        }
+        a.volume = Math.max(0, Math.min(1, settings.musicVolume));
+        bgmNode = { type: 'html', audio: a, key: name, url, duration: a.duration || 0 };
+        currentBgmKey = name;
+        const p = a.play();
+        if (p && typeof p.then === 'function') {
+            p.then(() => {
+                if (bgmNode && bgmNode.audio === a) bgmNode.duration = a.duration || 0;
+                lastPlayMode = 'html';
+                syncAudioDomTelemetry();
+            }).catch(err => {
+                lastPlayErr = `bgmHtmlPlay(${name}): ${err?.name || err?.message || err}`;
+                syncAudioDomTelemetry();
+            });
+        }
+        syncAudioDomTelemetry();
+        return true;
+    } catch (err) {
+        lastPlayErr = `bgmInit: ${err?.message || err}`;
+        syncAudioDomTelemetry();
+        return false;
+    }
+}
+
+export function playBgm(name) {
+    if (!name) return;
+    desiredBgmKey = name;
+    currentBgmKey = name;
+    const seq = ++bgmSeq;
+    recordEvent('bgm', name, { enabled: settings.music });
+    if (!settings.music) {
+        stopActiveBgmNode();
+        syncAudioDomTelemetry();
+        return;
+    }
+    if (bgmNode && bgmNode.key === name && isBgmActuallyPlaying()) {
+        updateActiveBgmVolume();
+        syncAudioDomTelemetry();
+        return;
+    }
+    startBgmTrack(name, seq);
+}
+
+/** Đẩy BGM tạm thời lên stack (vd vào trận 'fight') và khôi phục BGM trước đó khi thoát. */
+export function pushBgm(name) {
+    if (desiredBgmKey) bgmStack.push(desiredBgmKey);
+    playBgm(name);
+}
+
+export function popBgm(fallback = 'pick') {
+    const prev = bgmStack.pop() || fallback;
+    playBgm(prev);
+}
+
+export function stopBgm() {
+    stopActiveBgmNode();
+    syncAudioDomTelemetry();
+}
+
+// ------------------------------------------------------------------ 2. HIỆU ỨNG UI (res/music/ui/*.ogg)
+export function playUiSfx(key, { debounceMs = 0, volumeScale = 1 } = {}) {
+    if (!key) return;
+    const now = performance.now();
+    if (debounceMs > 0) {
+        const prev = lastPlayAt.get(`ui:${key}`) || 0;
+        if (now - prev < debounceMs) return;
+        lastPlayAt.set(`ui:${key}`, now);
+    }
+    recordEvent('ui_sfx', key, { enabled: settings.effect });
+    if (!settings.effect) return;
+    loadAudioManifest().then(m => {
+        const url = m?.ui?.[key];
+        if (!url) return;
+        playUrl(url, { volume: settings.effectVolume * volumeScale, channel: 'sfx' });
+    });
+}
+
+export function playButtonClick() {
+    playUiSfx('click', { debounceMs: 55, volumeScale: 0.78 });
+}
+
+export function playRewardSfx() {
+    playUiSfx('ui_getgoodsmall', { debounceMs: 120, volumeScale: 0.92 });
+}
+
+export function playLevelUpSfx(isBreakthrough = false) {
+    playUiSfx(isBreakthrough ? 'ui_herolevelup' : 'characterlvup', { debounceMs: 120, volumeScale: 0.95 });
+}
+
+export function playBattleResultSfx(victory) {
+    playUiSfx(victory ? 'win' : 'lose', { debounceMs: 250, volumeScale: 0.98 });
+}
+
+// ------------------------------------------------------------------ 3. ÂM THANH TƯỚNG & TIẾP ỨNG (Voice)
+function extractModelKey(heroOrId) {
+    if (!heroOrId) return '';
+    if (typeof heroOrId === 'string') {
+        const clean = heroOrId.replace(/^sanim_/, '');
+        return /^\d{5,6}(?:_\d+)?$/.test(clean) ? clean : '';
+    }
+    if (typeof heroOrId === 'object') {
+        const mid = heroOrId.selectedModelId || heroOrId.modelId || heroOrId.model || heroOrId.assetKey;
+        if (typeof mid === 'string') {
+            const clean = mid.replace(/^sanim_/, '');
+            if (/^\d{5,6}(?:_\d+)?$/.test(clean)) return clean;
+        }
+    }
+    return '';
+}
+
+function normalizeHeroId(heroOrId) {
+    if (heroOrId == null) return null;
+    if (typeof heroOrId === 'number' && Number.isFinite(heroOrId)) {
+        const s = String(Math.trunc(heroOrId));
+        return s.length === 6 ? s.slice(0, 5) : (/^\d{5}$/.test(s) ? s : null);
+    }
+    if (typeof heroOrId === 'string') {
+        const clean = heroOrId.replace(/^(?:sanim_|ORIGINAL_)/i, '').split('_')[0];
+        if (/^\d{5,6}$/.test(clean)) return clean.slice(0, 5);
+        const m = heroOrId.match(/\d{5,6}/);
+        return m ? m[0].slice(0, 5) : null;
+    }
+    if (typeof heroOrId === 'object') {
+        const raw = heroOrId.originalHeroId ?? heroOrId.heroId ?? heroOrId.id;
+        if (raw != null && /^\d{5,6}$/.test(String(raw))) return String(raw).slice(0, 5);
+        const tpl = heroOrId.templateCode;
+        if (typeof tpl === 'string') {
+            const tm = tpl.match(/\d{5,6}/);
+            if (tm) return tm[0].slice(0, 5);
+        }
+        const mid = heroOrId.selectedModelId || heroOrId.modelId || heroOrId.model || heroOrId.assetKey;
+        if (mid) {
+            const s = String(mid).replace(/^sanim_/, '').split('_')[0];
+            if (/^\d{5,6}$/.test(s)) return s.slice(0, 5);
+        }
+    }
+    return null;
+}
+
+export function playHeroVoice(heroOrId, { debounceMs = 150, volumeScale = 1 } = {}) {
+    const heroId = normalizeHeroId(heroOrId);
+    if (!heroId) return;
+    const now = performance.now();
+    if (debounceMs > 0) {
+        const prev = lastPlayAt.get(`hero_vo:${heroId}`) || 0;
+        if (now - prev < debounceMs) return;
+        lastPlayAt.set(`hero_vo:${heroId}`, now);
+    }
+    loadAudioManifest().then(m => {
+        const key = m?.heroVoices?.[heroId];
+        if (!key) return;
+        const url = m?.ui?.[key];
+        if (!url) return;
+        recordEvent('hero_voice', key, { heroId, enabled: settings.voice });
+        if (!settings.voice) return;
+        playUrl(url, { volume: settings.voiceVolume * volumeScale, channel: 'voice' });
+    });
+}
+
+export function playSupportVoice(heartenId, sceneType = 1, voiceIndex = null) {
+    const hid = String(Number(heartenId) || 0);
+    const st = String(Number(sceneType) || 1);
+    if (!hid || hid === '0') return;
+    loadAudioManifest().then(m => {
+        const group = m?.supportVoices?.[hid]?.[st] || m?.supportVoices?.[hid]?.['1'];
+        if (!Array.isArray(group) || !group.length) return;
+        const idx = voiceIndex == null
+            ? Math.floor(Math.random() * group.length)
+            : Math.abs(Number(voiceIndex)) % group.length;
+        const chosen = group[idx];
+        const url = chosen ? m?.ui?.[chosen.id] : null;
+        if (!url) return;
+        recordEvent('support_voice', chosen.id, { heartenId: hid, sceneType: st, enabled: settings.voice });
+        if (!settings.voice) return;
+        playUrl(url, { volume: settings.voiceVolume, channel: 'voice' });
+    });
+}
+
+export function stopVoice() {
+    if (activeVoiceHandle) {
+        stopHandle(activeVoiceHandle);
+        activeVoiceHandle = null;
+    }
+}
+
+export function stopCombatAudio() {
+    if (activeSkillHandle) {
+        stopHandle(activeSkillHandle);
+        activeSkillHandle = null;
+    }
+    stopVoice();
+}
+
+// ------------------------------------------------------------------ 4. ÂM THANH THI TRIỂN KỸ NĂNG & CHIẾN ĐẤU (chuẩn 100% Hero.lua:662-670,751-760)
+export function playSkillCastAudio({ heroId, modelId, templateCode, perforId, actionKind = 'ACTIVE_SKILL', isBigMove = false } = {}) {
+    const hid = normalizeHeroId(heroId || templateCode || modelId);
+    const perfAction = actionKind === 'ULTIMATE' ? 'ult'
+        : actionKind === 'BASIC_ATTACK' ? 'att'
+            : actionKind === 'CHASE' ? 'chase'
+                : 'skill';
+
+    loadAudioManifest().then(m => {
+        if (!m) return;
+        const pidKey = perforId ? String(perforId) : '';
+        const cleanModel = extractModelKey(modelId);
+
+        // Chuẩn Hero.lua:662-670: khi đã có PerforID cụ thể từ TAB_EffectPerfor thì CHỈ tra đúng StartSound của PerforID đó
+        // (tuyệt đối không fallback chéo từ ult sang skill, không lấy âm skin cho bản gốc, không trộn Stand *1111 vào tướng!).
+        let soundKey = null;
+        if (pidKey) {
+            soundKey = m.perforStartSounds?.[pidKey] || null;
+        } else {
+            soundKey = (cleanModel && m.heroSkillSounds?.[cleanModel]?.[perfAction])
+                || (hid && m.heroSkillSounds?.[hid]?.[perfAction])
+                || null;
+        }
+
+        if (soundKey && m.effect?.[soundKey]) {
+            recordEvent('skill_cast', soundKey, { heroId: hid, perforId: pidKey || null, actionKind, enabled: settings.effect });
+            if (settings.effect) {
+                playUrl(m.effect[soundKey], {
+                    volume: settings.effectVolume,
+                    channel: 'skill',
+                    playbackRate: 1,
+                });
+            }
+            // Không phát chồng thoại menu ui_<heroId>.ogg lên trên StartSound thật của APK (Hero.lua chỉ phát StartSound!).
+            return;
+        }
+
+        // Với 31 tướng đời đầu (Khoa Học 1xxxx / Ma Pháp 21-22xxx) vốn APK không đóng gói file StartSound_*.ogg,
+        // nếu chiêu là BigMove / có BigSound trong TAB_EffectPerfor và có giọng gốc ui_<heroId>.ogg thì phát thoại tướng khi cut-in.
+        const hasBigSoundMeta = pidKey && Number(m.perforMeta?.[pidKey]?.big || 0) > 0;
+        if ((isBigMove || hasBigSoundMeta) && hid && m.heroVoices?.[hid]) {
+            const voiceKey = m.heroVoices[hid];
+            const voiceUrl = m.ui?.[voiceKey];
+            if (voiceUrl) {
+                recordEvent('skill_voice', voiceKey, { heroId: hid, perforId: pidKey || null, actionKind, enabled: settings.voice });
+                if (settings.voice) {
+                    playUrl(voiceUrl, { volume: settings.voiceVolume * 0.94, channel: 'voice' });
+                }
+            }
+        }
+    });
+}
+
+export function preloadBattleAudio(units = [], fx = null) {
+    loadAudioManifest().then(m => {
+        if (!m) return;
+        const urls = new Set();
+        if (m.bgm?.fight) urls.add(m.bgm.fight);
+        if (m.ui?.win) urls.add(m.ui.win);
+        if (m.ui?.lose) urls.add(m.ui.lose);
+        for (const u of units) {
+            const hid = normalizeHeroId(u);
+            const mk = extractModelKey(u);
+            const vKey = hid ? m.heroVoices?.[hid] : null;
+            if (vKey && m.ui?.[vKey]) urls.add(m.ui[vKey]);
+            // Nạp sẵn toàn bộ StartSound_*.ogg đúng theo từng PerforID của tướng/skin để độ trễ = 0ms khi ra chiêu!
+            const perfObj = (fx && mk && fx[mk]) || (fx && hid && fx[hid]) || null;
+            if (perfObj && typeof perfObj === 'object') {
+                Object.values(perfObj).forEach(pf => {
+                    const sk = pf?.pid ? m.perforStartSounds?.[String(pf.pid)] : null;
+                    if (sk && m.effect?.[sk]) urls.add(m.effect[sk]);
+                });
+            }
+            const skMap = (mk && m.heroSkillSounds?.[mk]) || (hid && m.heroSkillSounds?.[hid]) || null;
+            if (skMap) {
+                Object.values(skMap).forEach(k => { if (m.effect?.[k]) urls.add(m.effect[k]); });
+            }
+        }
+        [...urls].slice(0, 64).forEach(url => { decodeAudioUrl(url).catch(() => {}); });
+    });
+}
+
+// Giữ export tương thích ngược — tắt hẳn tiếng bíp oscillator 8-bit giả vốn không tồn tại trong APK gốc.
+export function playBattleSynthSfx(_kind) {
+    return;
+}
+
+// ------------------------------------------------------------------ 5. CÀI ĐẶT ÂM THANH & BẬT/TẮT
+export function getAudioSettings() {
+    return { ...settings };
+}
+
+export function isMutedAll() {
+    return !settings.music && !settings.effect && !settings.voice;
+}
+
+export function setAudioSettings(patch = {}) {
+    const prevMusic = settings.music;
+    settings = {
+        ...settings,
+        ...(typeof patch.music === 'boolean' ? { music: patch.music } : {}),
+        ...(typeof patch.effect === 'boolean' ? { effect: patch.effect } : {}),
+        ...(typeof patch.voice === 'boolean' ? { voice: patch.voice } : {}),
+        ...(typeof patch.musicVolume === 'number' ? { musicVolume: Math.max(0, Math.min(1, patch.musicVolume)) } : {}),
+        ...(typeof patch.effectVolume === 'number' ? { effectVolume: Math.max(0, Math.min(1, patch.effectVolume)) } : {}),
+        ...(typeof patch.voiceVolume === 'number' ? { voiceVolume: Math.max(0, Math.min(1, patch.voiceVolume)) } : {}),
+    };
+    saveSettings();
+
+    if (!settings.music) {
+        stopActiveBgmNode();
+    } else {
+        updateActiveBgmVolume();
+        if (!prevMusic || !isBgmActuallyPlaying()) {
+            if (desiredBgmKey) startBgmTrack(desiredBgmKey, ++bgmSeq);
+        }
+    }
+    if (!settings.effect) {
+        [...activeSfxNodes].forEach(h => { if (h.channel !== 'voice') stopHandle(h); });
+    }
+    if (!settings.voice) {
+        stopVoice();
+    }
+    syncAudioDomTelemetry();
+    return getAudioSettings();
+}
+
+export function toggleMuteAll() {
+    const next = isMutedAll();
+    return setAudioSettings({ music: next, effect: next, voice: next });
+}
+
+export async function openAudioSettings() {
+    const ui = await openHvbvScreen('UISpaceSetUp');
+    [
+        'Panel_line', 'Image_4', 'Image_4_0', 'Image_4_1',
+        'CheckBox_fit', 'CheckBox_quality', 'Button_bug', 'Button_code',
+        'Image_26', 'Text_server', 'Text_server_des', 'Image_9',
+        'Button_switching', 'Button_quit', 'Button_community',
+        'Button_language', 'Button_binding', 'Button_faq',
+        'Text_speedup', 'Image_speedup',
+        'Panel_speed_button_1', 'Panel_speed_button_4', 'Panel_speed_button_12',
+        'Image_speedgo1', 'Image_speedgo4', 'Image_speedgo12', 'Panel_goods',
+    ].forEach(n => ui.all(n).forEach(el => ui.hide(el)));
+
+    ui.text('Text_sound_des', 'Cài đặt âm thanh');
+    ui.text('Text_music', 'Nhạc nền');
+    ui.text('Text_soundeffect', 'Hiệu ứng');
+    ui.text('Text_sound', 'Ngữ âm');
+
+    const syncChecks = () => {
+        const st = getAudioSettings();
+        ui.check('CheckBox_music', st.music);
+        ui.check('CheckBox_soundeffect', st.effect);
+        ui.check('CheckBox_sound', st.voice);
+    };
+    syncChecks();
+
+    ui.click('CheckBox_music', () => {
+        setAudioSettings({ music: !getAudioSettings().music });
+        syncChecks();
+    });
+    ui.click('CheckBox_soundeffect', () => {
+        setAudioSettings({ effect: !getAudioSettings().effect });
+        syncChecks();
+    });
+    ui.click('CheckBox_sound', () => {
+        const next = !getAudioSettings().voice;
+        setAudioSettings({ voice: next });
+        syncChecks();
+        if (next) playHeroVoice(12516, { debounceMs: 0 });
+    });
+
+    const panelAction = ui.el('Panel_action');
+    if (panelAction) {
+        const box = document.createElement('div');
+        box.className = 'hvu';
+        box.style.cssText = 'left:74px;bottom:410px;width:572px;padding:18px 20px;border-radius:14px;'
+            + 'background:rgba(92,68,42,.10);border:2px solid rgba(112,86,58,.32);'
+            + 'display:flex;flex-direction:column;gap:14px;pointer-events:auto;color:#3d2b1f;text-shadow:none;';
+
+        const makeSlider = (label, key) => {
+            const row = document.createElement('div');
+            row.style.cssText = 'display:flex;align-items:center;gap:12px;font:700 19px/1.2 HVBV-UTM,sans-serif;';
+            const lb = document.createElement('span');
+            lb.style.cssText = 'width:196px;flex:0 0 auto;white-space:nowrap;color:#4a2f1d;';
+            lb.textContent = label;
+            const input = document.createElement('input');
+            input.type = 'range';
+            input.min = '0';
+            input.max = '100';
+            input.value = String(Math.round((getAudioSettings()[key] || 0) * 100));
+            input.style.cssText = 'flex:1;height:10px;accent-color:#d97706;cursor:pointer;';
+            const val = document.createElement('span');
+            val.style.cssText = 'width:54px;text-align:right;color:#7c2d12;font-weight:800;white-space:nowrap;';
+            val.textContent = `${input.value}%`;
+            input.oninput = () => {
+                val.textContent = `${input.value}%`;
+                setAudioSettings({ [key]: Number(input.value) / 100 });
+            };
+            row.append(lb, input, val);
+            return row;
+        };
+
+        box.append(
+            makeSlider('Âm lượng nhạc nền', 'musicVolume'),
+            makeSlider('Âm lượng hiệu ứng', 'effectVolume'),
+            makeSlider('Âm lượng ngữ âm', 'voiceVolume'),
+        );
+
+        const testRow = document.createElement('div');
+        testRow.style.cssText = 'display:flex;gap:10px;justify-content:center;margin-top:8px;';
+        const mkBtn = (txt, fn) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = txt;
+            b.style.cssText = 'padding:9px 14px;border-radius:10px;border:2px solid #9a5b13;'
+                + 'background:linear-gradient(#ffe680,#f2a922);color:#4a2204;font:800 18px HVBV-UTM,sans-serif;cursor:pointer;white-space:nowrap;';
+            b.onclick = (ev) => { ev.stopPropagation(); fn(); };
+            return b;
+        };
+        testRow.append(
+            mkBtn('Thử hiệu ứng', () => playRewardSfx()),
+            mkBtn('Thử thoại tướng', () => playHeroVoice(12516, { debounceMs: 0 })),
+            mkBtn('Thử chiêu thức', () => playSkillCastAudio({ heroId: 31517, actionKind: 'ULTIMATE', isBigMove: true })),
+        );
+        box.appendChild(testRow);
+
+        const hint = document.createElement('div');
+        hint.style.cssText = 'text-align:center;font:600 16px HVBV-UTM,sans-serif;color:#6b5344;margin-top:4px;';
+        hint.textContent = 'Nhấp ra ngoài để đóng cài đặt âm thanh';
+        box.appendChild(hint);
+
+        panelAction.appendChild(box);
+    }
+    return ui;
+}
+
+// ------------------------------------------------------------------ 6. TỰ ĐỘNG MỞ KHÓA AUTOPLAY & VISIBILITY
+function handleUserGesture() {
+    unlocked = true;
+    const ctx = ensureAudioContext();
+    if (ctx && ctx.state === 'suspended') {
+        ctx.resume().then(() => {
+            if (settings.music && desiredBgmKey && (!isBgmActuallyPlaying() || bgmNode?.key !== desiredBgmKey || bgmNode?.type !== 'webaudio')) {
+                startBgmTrack(desiredBgmKey, ++bgmSeq);
+            }
+            syncAudioDomTelemetry();
+        }).catch(() => {});
+    } else if (settings.music && desiredBgmKey && (!isBgmActuallyPlaying() || bgmNode?.key !== desiredBgmKey)) {
+        startBgmTrack(desiredBgmKey, ++bgmSeq);
+    }
+    syncAudioDomTelemetry();
+}
+
+if (typeof window !== 'undefined') {
+    ['pointerdown', 'pointerup', 'click', 'keydown', 'touchstart'].forEach(evName => {
+        window.addEventListener(evName, handleUserGesture, { passive: true, capture: true });
+    });
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            if (audioCtx && audioCtx.state === 'running') {
+                audioCtx.suspend().catch(() => {});
+            } else if (bgmNode?.type === 'html' && bgmNode.audio) {
+                try { bgmNode.audio.pause(); } catch { /* ignore */ }
+            }
+        } else if (unlocked) {
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+            if (settings.music && desiredBgmKey && !isBgmActuallyPlaying()) {
+                startBgmTrack(desiredBgmKey, ++bgmSeq);
+            }
+        }
+        syncAudioDomTelemetry();
+    });
+
+    window.__hvbvAudio = {
+        getState: () => ({
+            unlocked,
+            audioCtxState: audioCtx?.state || 'uninitialized',
+            audioCtxTime: audioCtx?.currentTime || 0,
+            settings: getAudioSettings(),
+            currentBgmKey,
+            desiredBgmKey,
+            bgmPlaying: isBgmActuallyPlaying(),
+            bgmMode: bgmNode?.type || 'none',
+            bgmDuration: bgmNode?.duration || 0,
+            bgmStack: [...bgmStack],
+            cachedBuffers: bufferCache.size,
+            activeSfxCount: activeSfxNodes.size,
+            sfxSuccessCount,
+            lastDecodeDur,
+            lastPlayMode,
+            lastPlayErr,
+            loadErrors: [...loadErrors],
+            manifestLoaded: !!manifest,
+            manifestStats: manifest?.stats || null,
+        }),
+        getHistory: () => [...history],
+        clearHistory: () => { history.length = 0; },
+        openSettings: () => openAudioSettings(),
+        playBgm,
+        playUiSfx,
+        playHeroVoice,
+        playSupportVoice,
+        playSkillCastAudio,
+        setAudioSettings,
+        toggleMuteAll,
+    };
+}
+
+export const AudioEngine = {
+    loadAudioManifest,
+    playBgm,
+    pushBgm,
+    popBgm,
+    stopBgm,
+    playUiSfx,
+    playButtonClick,
+    playRewardSfx,
+    playLevelUpSfx,
+    playBattleResultSfx,
+    playHeroVoice,
+    playSupportVoice,
+    playSkillCastAudio,
+    playBattleSynthSfx,
+    preloadBattleAudio,
+    stopVoice,
+    stopCombatAudio,
+    getAudioSettings,
+    setAudioSettings,
+    isMutedAll,
+    toggleMuteAll,
+    openAudioSettings,
+};

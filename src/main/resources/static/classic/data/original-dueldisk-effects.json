@@ -1,0 +1,6496 @@
+{
+  "schemaVersion": 1,
+  "source": "TAB_EffectPerfor_1.lua + TAB_DuelCard_1.lua",
+  "byCardId": {
+    "1110": {
+      "perforId": 1211110,
+      "cardId": 1110,
+      "type": 11,
+      "quality": 2,
+      "star": 1,
+      "icon": 1710100,
+      "name": "Hắc Long Mắt Đỏ",
+      "features": "Gây choáng",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 7,
+      "bigSound": 0
+    },
+    "1120": {
+      "perforId": 1211120,
+      "cardId": 1120,
+      "type": 11,
+      "quality": 2,
+      "star": 2,
+      "icon": 1710100,
+      "name": "Hắc Long Mắt Đỏ",
+      "features": "Gây choáng",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 7,
+      "bigSound": 0
+    },
+    "1130": {
+      "perforId": 1211130,
+      "cardId": 1130,
+      "type": 11,
+      "quality": 2,
+      "star": 3,
+      "icon": 1710100,
+      "name": "Hắc Long Mắt Đỏ",
+      "features": "Gây choáng",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 7,
+      "bigSound": 0
+    },
+    "1140": {
+      "perforId": 1211140,
+      "cardId": 1140,
+      "type": 11,
+      "quality": 2,
+      "star": 4,
+      "icon": 1710100,
+      "name": "Hắc Long Mắt Đỏ",
+      "features": "Gây choáng",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 7,
+      "bigSound": 0
+    },
+    "1150": {
+      "perforId": 1211150,
+      "cardId": 1150,
+      "type": 11,
+      "quality": 2,
+      "star": 5,
+      "icon": 1710100,
+      "name": "Hắc Long Mắt Đỏ",
+      "features": "Gây choáng",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 7,
+      "bigSound": 0
+    },
+    "1210": {
+      "perforId": 1212110,
+      "cardId": 1210,
+      "type": 12,
+      "quality": 2,
+      "star": 1,
+      "icon": 1710200,
+      "name": "Cự Nhân Máy Cổ Đại",
+      "features": "Phá giáp",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        524031,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 13,
+      "bigSound": 0
+    },
+    "1220": {
+      "perforId": 1212120,
+      "cardId": 1220,
+      "type": 12,
+      "quality": 2,
+      "star": 2,
+      "icon": 1710200,
+      "name": "Cự Nhân Máy Cổ Đại",
+      "features": "Phá giáp",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        524031,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 13,
+      "bigSound": 0
+    },
+    "1230": {
+      "perforId": 1212130,
+      "cardId": 1230,
+      "type": 12,
+      "quality": 2,
+      "star": 3,
+      "icon": 1710200,
+      "name": "Cự Nhân Máy Cổ Đại",
+      "features": "Phá giáp",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        524031,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 13,
+      "bigSound": 0
+    },
+    "1240": {
+      "perforId": 1212140,
+      "cardId": 1240,
+      "type": 12,
+      "quality": 2,
+      "star": 4,
+      "icon": 1710200,
+      "name": "Cự Nhân Máy Cổ Đại",
+      "features": "Phá giáp",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        524031,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 13,
+      "bigSound": 0
+    },
+    "1250": {
+      "perforId": 1212150,
+      "cardId": 1250,
+      "type": 12,
+      "quality": 2,
+      "star": 5,
+      "icon": 1710200,
+      "name": "Cự Nhân Máy Cổ Đại",
+      "features": "Phá giáp",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        524031,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 13,
+      "bigSound": 0
+    },
+    "1310": {
+      "perforId": 1213110,
+      "cardId": 1310,
+      "type": 13,
+      "quality": 2,
+      "star": 1,
+      "icon": 1710300,
+      "name": "Thần Rắn-Vennominaga the Deity",
+      "features": "Trúng độc",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        3
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 5,
+      "bigSound": 0
+    },
+    "1320": {
+      "perforId": 1213120,
+      "cardId": 1320,
+      "type": 13,
+      "quality": 2,
+      "star": 2,
+      "icon": 1710300,
+      "name": "Thần Rắn-Vennominaga the Deity",
+      "features": "Trúng độc",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        3
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 5,
+      "bigSound": 0
+    },
+    "1330": {
+      "perforId": 1213130,
+      "cardId": 1330,
+      "type": 13,
+      "quality": 2,
+      "star": 3,
+      "icon": 1710300,
+      "name": "Thần Rắn-Vennominaga the Deity",
+      "features": "Trúng độc",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        3
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 5,
+      "bigSound": 0
+    },
+    "1340": {
+      "perforId": 1213140,
+      "cardId": 1340,
+      "type": 13,
+      "quality": 2,
+      "star": 4,
+      "icon": 1710300,
+      "name": "Thần Rắn-Vennominaga the Deity",
+      "features": "Trúng độc",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        3
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 5,
+      "bigSound": 0
+    },
+    "1350": {
+      "perforId": 1213150,
+      "cardId": 1350,
+      "type": 13,
+      "quality": 2,
+      "star": 5,
+      "icon": 1710300,
+      "name": "Thần Rắn-Vennominaga the Deity",
+      "features": "Trúng độc",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        3
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 5,
+      "bigSound": 0
+    },
+    "1410": {
+      "perforId": 1214110,
+      "cardId": 1410,
+      "type": 14,
+      "quality": 2,
+      "star": 1,
+      "icon": 1710400,
+      "name": "Silent Magician",
+      "features": "Hồi phục",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        14510110111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 12,
+      "bigSound": 0
+    },
+    "1420": {
+      "perforId": 1214120,
+      "cardId": 1420,
+      "type": 14,
+      "quality": 2,
+      "star": 2,
+      "icon": 1710400,
+      "name": "Silent Magician",
+      "features": "Hồi phục",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        14510110111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 12,
+      "bigSound": 0
+    },
+    "1430": {
+      "perforId": 1214130,
+      "cardId": 1430,
+      "type": 14,
+      "quality": 2,
+      "star": 3,
+      "icon": 1710400,
+      "name": "Silent Magician",
+      "features": "Hồi phục",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        14510110111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 12,
+      "bigSound": 0
+    },
+    "1440": {
+      "perforId": 1214140,
+      "cardId": 1440,
+      "type": 14,
+      "quality": 2,
+      "star": 4,
+      "icon": 1710400,
+      "name": "Silent Magician",
+      "features": "Hồi phục",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        14510110111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 12,
+      "bigSound": 0
+    },
+    "1450": {
+      "perforId": 1214150,
+      "cardId": 1450,
+      "type": 14,
+      "quality": 2,
+      "star": 5,
+      "icon": 1710400,
+      "name": "Silent Magician",
+      "features": "Hồi phục",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        14510110111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 12,
+      "bigSound": 0
+    },
+    "1510": {
+      "perforId": 1215110,
+      "cardId": 1510,
+      "type": 15,
+      "quality": 2,
+      "star": 1,
+      "icon": 1710500,
+      "name": "Black Luster Soldier",
+      "features": "Bạo Kích",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        14406110111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 14,
+      "bigSound": 0
+    },
+    "1520": {
+      "perforId": 1215120,
+      "cardId": 1520,
+      "type": 15,
+      "quality": 2,
+      "star": 2,
+      "icon": 1710500,
+      "name": "Black Luster Soldier",
+      "features": "Bạo Kích",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        14406110111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 14,
+      "bigSound": 0
+    },
+    "1530": {
+      "perforId": 1215130,
+      "cardId": 1530,
+      "type": 15,
+      "quality": 2,
+      "star": 3,
+      "icon": 1710500,
+      "name": "Black Luster Soldier",
+      "features": "Bạo Kích",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        14406110111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 14,
+      "bigSound": 0
+    },
+    "1540": {
+      "perforId": 1215140,
+      "cardId": 1540,
+      "type": 15,
+      "quality": 2,
+      "star": 4,
+      "icon": 1710500,
+      "name": "Black Luster Soldier",
+      "features": "Bạo Kích",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        14406110111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 14,
+      "bigSound": 0
+    },
+    "1550": {
+      "perforId": 1215150,
+      "cardId": 1550,
+      "type": 15,
+      "quality": 2,
+      "star": 5,
+      "icon": 1710500,
+      "name": "Black Luster Soldier",
+      "features": "Bạo Kích",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        14406110111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 14,
+      "bigSound": 0
+    },
+    "2110": {
+      "perforId": 1221110,
+      "cardId": 2110,
+      "type": 21,
+      "quality": 3,
+      "star": 1,
+      "icon": 1720100,
+      "name": "Cyber End Dragon",
+      "features": "Hút HP",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        22407110111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 4,
+      "bigSound": 0
+    },
+    "2120": {
+      "perforId": 1221120,
+      "cardId": 2120,
+      "type": 21,
+      "quality": 3,
+      "star": 2,
+      "icon": 1720100,
+      "name": "Cyber End Dragon",
+      "features": "Hút HP",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        22407110111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 4,
+      "bigSound": 0
+    },
+    "2130": {
+      "perforId": 1221130,
+      "cardId": 2130,
+      "type": 21,
+      "quality": 3,
+      "star": 3,
+      "icon": 1720100,
+      "name": "Cyber End Dragon",
+      "features": "Hút HP",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        22407110111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 4,
+      "bigSound": 0
+    },
+    "2140": {
+      "perforId": 1221140,
+      "cardId": 2140,
+      "type": 21,
+      "quality": 3,
+      "star": 4,
+      "icon": 1720100,
+      "name": "Cyber End Dragon",
+      "features": "Hút HP",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        22407110111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 4,
+      "bigSound": 0
+    },
+    "2150": {
+      "perforId": 1221150,
+      "cardId": 2150,
+      "type": 21,
+      "quality": 3,
+      "star": 5,
+      "icon": 1720100,
+      "name": "Cyber End Dragon",
+      "features": "Hút HP",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        22407110111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 4,
+      "bigSound": 0
+    },
+    "2210": {
+      "perforId": 1222110,
+      "cardId": 2210,
+      "type": 22,
+      "quality": 3,
+      "star": 1,
+      "icon": 1720200,
+      "name": "Elemental HERO",
+      "features": "Giảm tốc giam cầm",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 8,
+      "bigSound": 0
+    },
+    "2220": {
+      "perforId": 1222120,
+      "cardId": 2220,
+      "type": 22,
+      "quality": 3,
+      "star": 2,
+      "icon": 1720200,
+      "name": "Elemental HERO",
+      "features": "Giảm tốc giam cầm",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 8,
+      "bigSound": 0
+    },
+    "2230": {
+      "perforId": 1222130,
+      "cardId": 2230,
+      "type": 22,
+      "quality": 3,
+      "star": 3,
+      "icon": 1720200,
+      "name": "Elemental HERO",
+      "features": "Giảm tốc giam cầm",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 8,
+      "bigSound": 0
+    },
+    "2240": {
+      "perforId": 1222140,
+      "cardId": 2240,
+      "type": 22,
+      "quality": 3,
+      "star": 4,
+      "icon": 1720200,
+      "name": "Elemental HERO",
+      "features": "Giảm tốc giam cầm",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 8,
+      "bigSound": 0
+    },
+    "2250": {
+      "perforId": 1222150,
+      "cardId": 2250,
+      "type": 22,
+      "quality": 3,
+      "star": 5,
+      "icon": 1720200,
+      "name": "Elemental HERO",
+      "features": "Giảm tốc giam cầm",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 8,
+      "bigSound": 0
+    },
+    "2310": {
+      "perforId": 1223110,
+      "cardId": 2310,
+      "type": 23,
+      "quality": 3,
+      "star": 1,
+      "icon": 1720300,
+      "name": "Người Hùng Vận Mệnh",
+      "features": "Mất HP",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 7,
+      "bigSound": 0
+    },
+    "2320": {
+      "perforId": 1223120,
+      "cardId": 2320,
+      "type": 23,
+      "quality": 3,
+      "star": 2,
+      "icon": 1720300,
+      "name": "Người Hùng Vận Mệnh",
+      "features": "Mất HP",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 7,
+      "bigSound": 0
+    },
+    "2330": {
+      "perforId": 1223130,
+      "cardId": 2330,
+      "type": 23,
+      "quality": 3,
+      "star": 3,
+      "icon": 1720300,
+      "name": "Người Hùng Vận Mệnh",
+      "features": "Mất HP",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 7,
+      "bigSound": 0
+    },
+    "2340": {
+      "perforId": 1223140,
+      "cardId": 2340,
+      "type": 23,
+      "quality": 3,
+      "star": 4,
+      "icon": 1720300,
+      "name": "Người Hùng Vận Mệnh",
+      "features": "Mất HP",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 7,
+      "bigSound": 0
+    },
+    "2350": {
+      "perforId": 1223150,
+      "cardId": 2350,
+      "type": 23,
+      "quality": 3,
+      "star": 5,
+      "icon": 1720300,
+      "name": "Người Hùng Vận Mệnh",
+      "features": "Mất HP",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 7,
+      "bigSound": 0
+    },
+    "2410": {
+      "perforId": 1224110,
+      "cardId": 2410,
+      "type": 24,
+      "quality": 3,
+      "star": 1,
+      "icon": 1720400,
+      "name": "Nữ Hắc Ma Thuật Sư",
+      "features": "Hồi phục miễn S.Thương",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        24510110111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 12,
+      "bigSound": 0
+    },
+    "2420": {
+      "perforId": 1224120,
+      "cardId": 2420,
+      "type": 24,
+      "quality": 3,
+      "star": 2,
+      "icon": 1720400,
+      "name": "Nữ Hắc Ma Thuật Sư",
+      "features": "Hồi phục miễn S.Thương",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        24510110111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 12,
+      "bigSound": 0
+    },
+    "2430": {
+      "perforId": 1224130,
+      "cardId": 2430,
+      "type": 24,
+      "quality": 3,
+      "star": 3,
+      "icon": 1720400,
+      "name": "Nữ Hắc Ma Thuật Sư",
+      "features": "Hồi phục miễn S.Thương",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        24510110111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 12,
+      "bigSound": 0
+    },
+    "2440": {
+      "perforId": 1224140,
+      "cardId": 2440,
+      "type": 24,
+      "quality": 3,
+      "star": 4,
+      "icon": 1720400,
+      "name": "Nữ Hắc Ma Thuật Sư",
+      "features": "Hồi phục miễn S.Thương",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        24510110111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 12,
+      "bigSound": 0
+    },
+    "2450": {
+      "perforId": 1224150,
+      "cardId": 2450,
+      "type": 24,
+      "quality": 3,
+      "star": 5,
+      "icon": 1720400,
+      "name": "Nữ Hắc Ma Thuật Sư",
+      "features": "Hồi phục miễn S.Thương",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        24510110111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 12,
+      "bigSound": 0
+    },
+    "3110": {
+      "perforId": 1231110,
+      "cardId": 3110,
+      "type": 31,
+      "quality": 4,
+      "star": 1,
+      "icon": 1730100,
+      "name": "Rồng Trắng Mắt Xanh",
+      "features": "Tăng tốc",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        2
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 13,
+      "bigSound": 0
+    },
+    "3120": {
+      "perforId": 1231120,
+      "cardId": 3120,
+      "type": 31,
+      "quality": 4,
+      "star": 2,
+      "icon": 1730100,
+      "name": "Rồng Trắng Mắt Xanh",
+      "features": "Tăng tốc",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        2
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 13,
+      "bigSound": 0
+    },
+    "3130": {
+      "perforId": 1231130,
+      "cardId": 3130,
+      "type": 31,
+      "quality": 4,
+      "star": 3,
+      "icon": 1730100,
+      "name": "Rồng Trắng Mắt Xanh",
+      "features": "Tăng tốc",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        2
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 13,
+      "bigSound": 0
+    },
+    "3140": {
+      "perforId": 1231140,
+      "cardId": 3140,
+      "type": 31,
+      "quality": 4,
+      "star": 4,
+      "icon": 1730100,
+      "name": "Rồng Trắng Mắt Xanh",
+      "features": "Tăng tốc",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        2
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 13,
+      "bigSound": 0
+    },
+    "3150": {
+      "perforId": 1231150,
+      "cardId": 3150,
+      "type": 31,
+      "quality": 4,
+      "star": 5,
+      "icon": 1730100,
+      "name": "Rồng Trắng Mắt Xanh",
+      "features": "Tăng tốc",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        2
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 13,
+      "bigSound": 0
+    },
+    "3151": {
+      "perforId": 1231160,
+      "cardId": 3151,
+      "type": 31,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730100,
+      "name": "Rồng Trắng Mắt Xanh",
+      "features": "Tăng tốc",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          0
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1231160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": null,
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 13,
+      "bigSound": 0
+    },
+    "3152": {
+      "perforId": 1231170,
+      "cardId": 3152,
+      "type": 31,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730100,
+      "name": "Rồng Trắng Mắt Xanh",
+      "features": "Tăng tốc",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          0
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1231160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": null,
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 13,
+      "bigSound": 0
+    },
+    "3153": {
+      "perforId": 1231180,
+      "cardId": 3153,
+      "type": 31,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730100,
+      "name": "Rồng Trắng Mắt Xanh",
+      "features": "Tăng tốc",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          0
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1231160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": null,
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 13,
+      "bigSound": 0
+    },
+    "3154": {
+      "perforId": 1231190,
+      "cardId": 3154,
+      "type": 31,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730100,
+      "name": "Rồng Trắng Mắt Xanh",
+      "features": "Tăng tốc",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          0
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1231160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": null,
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 13,
+      "bigSound": 0
+    },
+    "3155": {
+      "perforId": 1231200,
+      "cardId": 3155,
+      "type": 31,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730100,
+      "name": "Rồng Trắng Mắt Xanh",
+      "features": "Tăng tốc",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          0
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1231160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": null,
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 13,
+      "bigSound": 0
+    },
+    "3210": {
+      "perforId": 1232110,
+      "cardId": 3210,
+      "type": 32,
+      "quality": 4,
+      "star": 1,
+      "icon": 1730200,
+      "name": "Đại Lính Thần Obelisk",
+      "features": "Choáng",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        42402120111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3220": {
+      "perforId": 1232120,
+      "cardId": 3220,
+      "type": 32,
+      "quality": 4,
+      "star": 2,
+      "icon": 1730200,
+      "name": "Đại Lính Thần Obelisk",
+      "features": "Choáng",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        42402120111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3230": {
+      "perforId": 1232130,
+      "cardId": 3230,
+      "type": 32,
+      "quality": 4,
+      "star": 3,
+      "icon": 1730200,
+      "name": "Đại Lính Thần Obelisk",
+      "features": "Choáng",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        42402120111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3240": {
+      "perforId": 1232140,
+      "cardId": 3240,
+      "type": 32,
+      "quality": 4,
+      "star": 4,
+      "icon": 1730200,
+      "name": "Đại Lính Thần Obelisk",
+      "features": "Choáng",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        42402120111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3250": {
+      "perforId": 1232150,
+      "cardId": 3250,
+      "type": 32,
+      "quality": 4,
+      "star": 5,
+      "icon": 1730200,
+      "name": "Đại Lính Thần Obelisk",
+      "features": "Choáng",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        42402120111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3251": {
+      "perforId": 1232160,
+      "cardId": 3251,
+      "type": 32,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730200,
+      "name": "Đại Lính Thần Obelisk",
+      "features": "Choáng",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          1
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1232160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": null,
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3252": {
+      "perforId": 1232170,
+      "cardId": 3252,
+      "type": 32,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730200,
+      "name": "Đại Lính Thần Obelisk",
+      "features": "Choáng",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          1
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1232160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": null,
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3253": {
+      "perforId": 1232180,
+      "cardId": 3253,
+      "type": 32,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730200,
+      "name": "Đại Lính Thần Obelisk",
+      "features": "Choáng",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          1
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1232160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": null,
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3254": {
+      "perforId": 1232190,
+      "cardId": 3254,
+      "type": 32,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730200,
+      "name": "Đại Lính Thần Obelisk",
+      "features": "Choáng",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          1
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1232160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": null,
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3255": {
+      "perforId": 1232200,
+      "cardId": 3255,
+      "type": 32,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730200,
+      "name": "Đại Lính Thần Obelisk",
+      "features": "Choáng",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          1
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1232160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": null,
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3310": {
+      "perforId": 1233110,
+      "cardId": 3310,
+      "type": 33,
+      "quality": 4,
+      "star": 1,
+      "icon": 1730300,
+      "name": "Hắc Ma Thuật Sư",
+      "features": "Lời Nguyền Tăng S.Thương",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        54506110111,
+        5,
+        3
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 5,
+      "bigSound": 0
+    },
+    "3320": {
+      "perforId": 1233120,
+      "cardId": 3320,
+      "type": 33,
+      "quality": 4,
+      "star": 2,
+      "icon": 1730300,
+      "name": "Hắc Ma Thuật Sư",
+      "features": "Lời Nguyền Tăng S.Thương",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        54506110111,
+        5,
+        3
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 5,
+      "bigSound": 0
+    },
+    "3330": {
+      "perforId": 1233130,
+      "cardId": 3330,
+      "type": 33,
+      "quality": 4,
+      "star": 3,
+      "icon": 1730300,
+      "name": "Hắc Ma Thuật Sư",
+      "features": "Lời Nguyền Tăng S.Thương",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        54506110111,
+        5,
+        3
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 5,
+      "bigSound": 0
+    },
+    "3340": {
+      "perforId": 1233140,
+      "cardId": 3340,
+      "type": 33,
+      "quality": 4,
+      "star": 4,
+      "icon": 1730300,
+      "name": "Hắc Ma Thuật Sư",
+      "features": "Lời Nguyền Tăng S.Thương",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        54506110111,
+        5,
+        3
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 5,
+      "bigSound": 0
+    },
+    "3350": {
+      "perforId": 1233150,
+      "cardId": 3350,
+      "type": 33,
+      "quality": 4,
+      "star": 5,
+      "icon": 1730300,
+      "name": "Hắc Ma Thuật Sư",
+      "features": "Lời Nguyền Tăng S.Thương",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        54506110111,
+        5,
+        3
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 5,
+      "bigSound": 0
+    },
+    "3351": {
+      "perforId": 1233160,
+      "cardId": 3351,
+      "type": 33,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730300,
+      "name": "Hắc Ma Thuật Sư",
+      "features": "Lời Nguyền Tăng S.Thương",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          2
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1233160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        1233161,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 5,
+      "bigSound": 0
+    },
+    "3352": {
+      "perforId": 1233170,
+      "cardId": 3352,
+      "type": 33,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730300,
+      "name": "Hắc Ma Thuật Sư",
+      "features": "Lời Nguyền Tăng S.Thương",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          2
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1233160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        1233161,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 5,
+      "bigSound": 0
+    },
+    "3353": {
+      "perforId": 1233180,
+      "cardId": 3353,
+      "type": 33,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730300,
+      "name": "Hắc Ma Thuật Sư",
+      "features": "Lời Nguyền Tăng S.Thương",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          2
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1233160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        1233161,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 5,
+      "bigSound": 0
+    },
+    "3354": {
+      "perforId": 1233190,
+      "cardId": 3354,
+      "type": 33,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730300,
+      "name": "Hắc Ma Thuật Sư",
+      "features": "Lời Nguyền Tăng S.Thương",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          2
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1233160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        1233161,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 5,
+      "bigSound": 0
+    },
+    "3355": {
+      "perforId": 1233200,
+      "cardId": 3355,
+      "type": 33,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730300,
+      "name": "Hắc Ma Thuật Sư",
+      "features": "Lời Nguyền Tăng S.Thương",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          2
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1233160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        1233161,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 5,
+      "bigSound": 0
+    },
+    "3410": {
+      "perforId": 1234110,
+      "cardId": 3410,
+      "type": 34,
+      "quality": 4,
+      "star": 1,
+      "icon": 1730400,
+      "name": "Exodia",
+      "features": "Tấn công nhóm gây choáng",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        14406110111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3420": {
+      "perforId": 1234120,
+      "cardId": 3420,
+      "type": 34,
+      "quality": 4,
+      "star": 2,
+      "icon": 1730400,
+      "name": "Exodia",
+      "features": "Tấn công nhóm gây choáng",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        14406110111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3430": {
+      "perforId": 1234130,
+      "cardId": 3430,
+      "type": 34,
+      "quality": 4,
+      "star": 3,
+      "icon": 1730400,
+      "name": "Exodia",
+      "features": "Tấn công nhóm gây choáng",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        14406110111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3440": {
+      "perforId": 1234140,
+      "cardId": 3440,
+      "type": 34,
+      "quality": 4,
+      "star": 4,
+      "icon": 1730400,
+      "name": "Exodia",
+      "features": "Tấn công nhóm gây choáng",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        14406110111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3450": {
+      "perforId": 1234150,
+      "cardId": 3450,
+      "type": 34,
+      "quality": 4,
+      "star": 5,
+      "icon": 1730400,
+      "name": "Exodia",
+      "features": "Tấn công nhóm gây choáng",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        14406110111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3451": {
+      "perforId": 1234160,
+      "cardId": 3451,
+      "type": 34,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730400,
+      "name": "Exodia",
+      "features": "Tấn công nhóm gây choáng",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          3
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1234160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        1234161,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3452": {
+      "perforId": 1234170,
+      "cardId": 3452,
+      "type": 34,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730400,
+      "name": "Exodia",
+      "features": "Tấn công nhóm gây choáng",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          3
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1234160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        1234161,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3453": {
+      "perforId": 1234180,
+      "cardId": 3453,
+      "type": 34,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730400,
+      "name": "Exodia",
+      "features": "Tấn công nhóm gây choáng",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          3
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1234160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        1234161,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3454": {
+      "perforId": 1234190,
+      "cardId": 3454,
+      "type": 34,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730400,
+      "name": "Exodia",
+      "features": "Tấn công nhóm gây choáng",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          3
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1234160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        1234161,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3455": {
+      "perforId": 1234200,
+      "cardId": 3455,
+      "type": 34,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730400,
+      "name": "Exodia",
+      "features": "Tấn công nhóm gây choáng",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          3
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1234160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        1234161,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3510": {
+      "perforId": 1235110,
+      "cardId": 3510,
+      "type": 35,
+      "quality": 4,
+      "star": 1,
+      "icon": 1730500,
+      "name": "Winged Kuriboh",
+      "features": "Phục hồi miễn tử",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        44508120111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 12,
+      "bigSound": 0
+    },
+    "3520": {
+      "perforId": 1235120,
+      "cardId": 3520,
+      "type": 35,
+      "quality": 4,
+      "star": 2,
+      "icon": 1730500,
+      "name": "Winged Kuriboh",
+      "features": "Phục hồi miễn tử",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        44508120111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 12,
+      "bigSound": 0
+    },
+    "3530": {
+      "perforId": 1235130,
+      "cardId": 3530,
+      "type": 35,
+      "quality": 4,
+      "star": 3,
+      "icon": 1730500,
+      "name": "Winged Kuriboh",
+      "features": "Phục hồi miễn tử",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        44508120111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 12,
+      "bigSound": 0
+    },
+    "3540": {
+      "perforId": 1235140,
+      "cardId": 3540,
+      "type": 35,
+      "quality": 4,
+      "star": 4,
+      "icon": 1730500,
+      "name": "Winged Kuriboh",
+      "features": "Phục hồi miễn tử",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        44508120111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 12,
+      "bigSound": 0
+    },
+    "3550": {
+      "perforId": 1235150,
+      "cardId": 3550,
+      "type": 35,
+      "quality": 4,
+      "star": 5,
+      "icon": 1730500,
+      "name": "Winged Kuriboh",
+      "features": "Phục hồi miễn tử",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        44508120111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 12,
+      "bigSound": 0
+    },
+    "3551": {
+      "perforId": 1235160,
+      "cardId": 3551,
+      "type": 35,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730500,
+      "name": "Winged Kuriboh",
+      "features": "Phục hồi miễn tử",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          4
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1235160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        44508320111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 12,
+      "bigSound": 0
+    },
+    "3552": {
+      "perforId": 1235170,
+      "cardId": 3552,
+      "type": 35,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730500,
+      "name": "Winged Kuriboh",
+      "features": "Phục hồi miễn tử",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          4
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1235160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        44508320111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 12,
+      "bigSound": 0
+    },
+    "3553": {
+      "perforId": 1235180,
+      "cardId": 3553,
+      "type": 35,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730500,
+      "name": "Winged Kuriboh",
+      "features": "Phục hồi miễn tử",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          4
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1235160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        44508320111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 12,
+      "bigSound": 0
+    },
+    "3554": {
+      "perforId": 1235190,
+      "cardId": 3554,
+      "type": 35,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730500,
+      "name": "Winged Kuriboh",
+      "features": "Phục hồi miễn tử",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          4
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1235160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        44508320111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 12,
+      "bigSound": 0
+    },
+    "3555": {
+      "perforId": 1235200,
+      "cardId": 3555,
+      "type": 35,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730500,
+      "name": "Winged Kuriboh",
+      "features": "Phục hồi miễn tử",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          4
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1235160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        44508320111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 12,
+      "bigSound": 0
+    },
+    "3610": {
+      "perforId": 1236111,
+      "cardId": 3610,
+      "type": 36,
+      "quality": 4,
+      "star": 1,
+      "icon": 1730600,
+      "name": "Thiên Long Osiris",
+      "features": "Sát thương",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3620": {
+      "perforId": 1236121,
+      "cardId": 3620,
+      "type": 36,
+      "quality": 4,
+      "star": 2,
+      "icon": 1730600,
+      "name": "Thiên Long Osiris",
+      "features": "Sát thương",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3630": {
+      "perforId": 1236131,
+      "cardId": 3630,
+      "type": 36,
+      "quality": 4,
+      "star": 3,
+      "icon": 1730600,
+      "name": "Thiên Long Osiris",
+      "features": "Sát thương",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3640": {
+      "perforId": 1236141,
+      "cardId": 3640,
+      "type": 36,
+      "quality": 4,
+      "star": 4,
+      "icon": 1730600,
+      "name": "Thiên Long Osiris",
+      "features": "Sát thương",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3650": {
+      "perforId": 1236151,
+      "cardId": 3650,
+      "type": 36,
+      "quality": 4,
+      "star": 5,
+      "icon": 1730600,
+      "name": "Thiên Long Osiris",
+      "features": "Sát thương",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3651": {
+      "perforId": 1236161,
+      "cardId": 3651,
+      "type": 36,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730600,
+      "name": "Thiên Long Osiris",
+      "features": "Sát thương",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          5
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1236160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": null,
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3652": {
+      "perforId": 1236171,
+      "cardId": 3652,
+      "type": 36,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730600,
+      "name": "Thiên Long Osiris",
+      "features": "Sát thương",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          5
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1236160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": null,
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3653": {
+      "perforId": 1236181,
+      "cardId": 3653,
+      "type": 36,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730600,
+      "name": "Thiên Long Osiris",
+      "features": "Sát thương",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          5
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1236160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": null,
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3654": {
+      "perforId": 1236191,
+      "cardId": 3654,
+      "type": 36,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730600,
+      "name": "Thiên Long Osiris",
+      "features": "Sát thương",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          5
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1236160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": null,
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3655": {
+      "perforId": 1236201,
+      "cardId": 3655,
+      "type": 36,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730600,
+      "name": "Thiên Long Osiris",
+      "features": "Sát thương",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          5
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1236160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": null,
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3710": {
+      "perforId": 1237110,
+      "cardId": 3710,
+      "type": 37,
+      "quality": 4,
+      "star": 1,
+      "icon": 1730700,
+      "name": "Dực Thần Long Ra",
+      "features": "Chiếm giữ tốc độ",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        42502100111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 14,
+      "bigSound": 0
+    },
+    "3720": {
+      "perforId": 1237120,
+      "cardId": 3720,
+      "type": 37,
+      "quality": 4,
+      "star": 2,
+      "icon": 1730700,
+      "name": "Dực Thần Long Ra",
+      "features": "Chiếm giữ tốc độ",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        42502100111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 14,
+      "bigSound": 0
+    },
+    "3730": {
+      "perforId": 1237130,
+      "cardId": 3730,
+      "type": 37,
+      "quality": 4,
+      "star": 3,
+      "icon": 1730700,
+      "name": "Dực Thần Long Ra",
+      "features": "Chiếm giữ tốc độ",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        42502100111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 14,
+      "bigSound": 0
+    },
+    "3740": {
+      "perforId": 1237140,
+      "cardId": 3740,
+      "type": 37,
+      "quality": 4,
+      "star": 4,
+      "icon": 1730700,
+      "name": "Dực Thần Long Ra",
+      "features": "Chiếm giữ tốc độ",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        42502100111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 14,
+      "bigSound": 0
+    },
+    "3750": {
+      "perforId": 1237150,
+      "cardId": 3750,
+      "type": 37,
+      "quality": 4,
+      "star": 5,
+      "icon": 1730700,
+      "name": "Dực Thần Long Ra",
+      "features": "Chiếm giữ tốc độ",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        42502100111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 14,
+      "bigSound": 0
+    },
+    "3751": {
+      "perforId": 1237160,
+      "cardId": 3751,
+      "type": 37,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730700,
+      "name": "Dực Thần Long Ra",
+      "features": "Chiếm giữ tốc độ",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          6
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1237160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        1237161,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 14,
+      "bigSound": 0
+    },
+    "3752": {
+      "perforId": 1237170,
+      "cardId": 3752,
+      "type": 37,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730700,
+      "name": "Dực Thần Long Ra",
+      "features": "Chiếm giữ tốc độ",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          6
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1237160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        1237161,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 14,
+      "bigSound": 0
+    },
+    "3753": {
+      "perforId": 1237180,
+      "cardId": 3753,
+      "type": 37,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730700,
+      "name": "Dực Thần Long Ra",
+      "features": "Chiếm giữ tốc độ",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          6
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1237160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        1237161,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 14,
+      "bigSound": 0
+    },
+    "3754": {
+      "perforId": 1237190,
+      "cardId": 3754,
+      "type": 37,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730700,
+      "name": "Dực Thần Long Ra",
+      "features": "Chiếm giữ tốc độ",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          6
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1237160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        1237161,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 14,
+      "bigSound": 0
+    },
+    "3755": {
+      "perforId": 1237200,
+      "cardId": 3755,
+      "type": 37,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730700,
+      "name": "Dực Thần Long Ra",
+      "features": "Chiếm giữ tốc độ",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          6
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1237160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        1237161,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 14,
+      "bigSound": 0
+    },
+    "3810": {
+      "perforId": 1238110,
+      "cardId": 3810,
+      "type": 38,
+      "quality": 4,
+      "star": 1,
+      "icon": 1730800,
+      "name": "Raviel",
+      "features": "Thanh tẩy Debuff",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        44508120111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 12,
+      "bigSound": 0
+    },
+    "3820": {
+      "perforId": 1238120,
+      "cardId": 3820,
+      "type": 38,
+      "quality": 4,
+      "star": 2,
+      "icon": 1730800,
+      "name": "Raviel",
+      "features": "Thanh tẩy Debuff",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        44508120111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 12,
+      "bigSound": 0
+    },
+    "3830": {
+      "perforId": 1238130,
+      "cardId": 3830,
+      "type": 38,
+      "quality": 4,
+      "star": 3,
+      "icon": 1730800,
+      "name": "Raviel",
+      "features": "Thanh tẩy Debuff",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        44508120111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 12,
+      "bigSound": 0
+    },
+    "3840": {
+      "perforId": 1238140,
+      "cardId": 3840,
+      "type": 38,
+      "quality": 4,
+      "star": 4,
+      "icon": 1730800,
+      "name": "Raviel",
+      "features": "Thanh tẩy Debuff",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        44508120111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 12,
+      "bigSound": 0
+    },
+    "3850": {
+      "perforId": 1238150,
+      "cardId": 3850,
+      "type": 38,
+      "quality": 4,
+      "star": 5,
+      "icon": 1730800,
+      "name": "Raviel",
+      "features": "Thanh tẩy Debuff",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        44508120111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 12,
+      "bigSound": 0
+    },
+    "3851": {
+      "perforId": 1238160,
+      "cardId": 3851,
+      "type": 38,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730800,
+      "name": "Raviel",
+      "features": "Thanh tẩy Debuff",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          7
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1238160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        54514110111,
+        5,
+        3
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 12,
+      "bigSound": 0
+    },
+    "3852": {
+      "perforId": 1238170,
+      "cardId": 3852,
+      "type": 38,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730800,
+      "name": "Raviel",
+      "features": "Thanh tẩy Debuff",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          7
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1238160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        54514110111,
+        5,
+        3
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 12,
+      "bigSound": 0
+    },
+    "3853": {
+      "perforId": 1238180,
+      "cardId": 3853,
+      "type": 38,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730800,
+      "name": "Raviel",
+      "features": "Thanh tẩy Debuff",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          7
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1238160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        54514110111,
+        5,
+        3
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 12,
+      "bigSound": 0
+    },
+    "3854": {
+      "perforId": 1238190,
+      "cardId": 3854,
+      "type": 38,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730800,
+      "name": "Raviel",
+      "features": "Thanh tẩy Debuff",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          7
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1238160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        54514110111,
+        5,
+        3
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 12,
+      "bigSound": 0
+    },
+    "3855": {
+      "perforId": 1238200,
+      "cardId": 3855,
+      "type": 38,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730800,
+      "name": "Raviel",
+      "features": "Thanh tẩy Debuff",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          7
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1238160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        54514110111,
+        5,
+        3
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 12,
+      "bigSound": 0
+    },
+    "3910": {
+      "perforId": 1239110,
+      "cardId": 3910,
+      "type": 39,
+      "quality": 4,
+      "star": 1,
+      "icon": 1730900,
+      "name": "Hamon",
+      "features": "Triệt tiêu Debuff",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        42402120111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3920": {
+      "perforId": 1239120,
+      "cardId": 3920,
+      "type": 39,
+      "quality": 4,
+      "star": 2,
+      "icon": 1730900,
+      "name": "Hamon",
+      "features": "Triệt tiêu Debuff",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        42402120111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3930": {
+      "perforId": 1239130,
+      "cardId": 3930,
+      "type": 39,
+      "quality": 4,
+      "star": 3,
+      "icon": 1730900,
+      "name": "Hamon",
+      "features": "Triệt tiêu Debuff",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        42402120111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3940": {
+      "perforId": 1239140,
+      "cardId": 3940,
+      "type": 39,
+      "quality": 4,
+      "star": 4,
+      "icon": 1730900,
+      "name": "Hamon",
+      "features": "Triệt tiêu Debuff",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        42402120111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3950": {
+      "perforId": 1239150,
+      "cardId": 3950,
+      "type": 39,
+      "quality": 4,
+      "star": 5,
+      "icon": 1730900,
+      "name": "Hamon",
+      "features": "Triệt tiêu Debuff",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        42402120111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3951": {
+      "perforId": 1239160,
+      "cardId": 3951,
+      "type": 39,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730900,
+      "name": "Hamon",
+      "features": "Triệt tiêu Debuff",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          8
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1239160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        1239161,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3952": {
+      "perforId": 1239170,
+      "cardId": 3952,
+      "type": 39,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730900,
+      "name": "Hamon",
+      "features": "Triệt tiêu Debuff",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          8
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1239160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        1239161,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3953": {
+      "perforId": 1239180,
+      "cardId": 3953,
+      "type": 39,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730900,
+      "name": "Hamon",
+      "features": "Triệt tiêu Debuff",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          8
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1239160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        1239161,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3954": {
+      "perforId": 1239190,
+      "cardId": 3954,
+      "type": 39,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730900,
+      "name": "Hamon",
+      "features": "Triệt tiêu Debuff",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          8
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1239160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        1239161,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "3955": {
+      "perforId": 1239200,
+      "cardId": 3955,
+      "type": 39,
+      "quality": 5,
+      "star": 5,
+      "icon": 1730900,
+      "name": "Hamon",
+      "features": "Triệt tiêu Debuff",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          8
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1239160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        1239161,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "4010": {
+      "perforId": 1240110,
+      "cardId": 4010,
+      "type": 40,
+      "quality": 4,
+      "star": 1,
+      "icon": 1731000,
+      "name": "Uria",
+      "features": "Mất HP cấm trị liệu",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 13,
+      "bigSound": 0
+    },
+    "4020": {
+      "perforId": 1240120,
+      "cardId": 4020,
+      "type": 40,
+      "quality": 4,
+      "star": 2,
+      "icon": 1731000,
+      "name": "Uria",
+      "features": "Mất HP cấm trị liệu",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 13,
+      "bigSound": 0
+    },
+    "4030": {
+      "perforId": 1240130,
+      "cardId": 4030,
+      "type": 40,
+      "quality": 4,
+      "star": 3,
+      "icon": 1731000,
+      "name": "Uria",
+      "features": "Mất HP cấm trị liệu",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 13,
+      "bigSound": 0
+    },
+    "4040": {
+      "perforId": 1240140,
+      "cardId": 4040,
+      "type": 40,
+      "quality": 4,
+      "star": 4,
+      "icon": 1731000,
+      "name": "Uria",
+      "features": "Mất HP cấm trị liệu",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 13,
+      "bigSound": 0
+    },
+    "4050": {
+      "perforId": 1240150,
+      "cardId": 4050,
+      "type": 40,
+      "quality": 4,
+      "star": 5,
+      "icon": 1731000,
+      "name": "Uria",
+      "features": "Mất HP cấm trị liệu",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 13,
+      "bigSound": 0
+    },
+    "4051": {
+      "perforId": 1240160,
+      "cardId": 4051,
+      "type": 40,
+      "quality": 5,
+      "star": 5,
+      "icon": 1731000,
+      "name": "Uria",
+      "features": "Mất HP cấm trị liệu",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          9
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1240160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": null,
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 13,
+      "bigSound": 0
+    },
+    "4052": {
+      "perforId": 1240170,
+      "cardId": 4052,
+      "type": 40,
+      "quality": 5,
+      "star": 5,
+      "icon": 1731000,
+      "name": "Uria",
+      "features": "Mất HP cấm trị liệu",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          9
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1240160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": null,
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 13,
+      "bigSound": 0
+    },
+    "4053": {
+      "perforId": 1240180,
+      "cardId": 4053,
+      "type": 40,
+      "quality": 5,
+      "star": 5,
+      "icon": 1731000,
+      "name": "Uria",
+      "features": "Mất HP cấm trị liệu",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          9
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1240160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": null,
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 13,
+      "bigSound": 0
+    },
+    "4054": {
+      "perforId": 1240190,
+      "cardId": 4054,
+      "type": 40,
+      "quality": 5,
+      "star": 5,
+      "icon": 1731000,
+      "name": "Uria",
+      "features": "Mất HP cấm trị liệu",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          9
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1240160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": null,
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 13,
+      "bigSound": 0
+    },
+    "4055": {
+      "perforId": 1240200,
+      "cardId": 4055,
+      "type": 40,
+      "quality": 5,
+      "star": 5,
+      "icon": 1731000,
+      "name": "Uria",
+      "features": "Mất HP cấm trị liệu",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211111,
+          5,
+          9
+        ],
+        [
+          1211111,
+          -5,
+          10
+        ],
+        [
+          1240160,
+          5,
+          0
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": null,
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 13,
+      "bigSound": 0
+    }
+  },
+  "byCardType": {
+    "11": {
+      "perforId": 1211110,
+      "cardId": 1110,
+      "type": 11,
+      "quality": 2,
+      "star": 1,
+      "icon": 1710100,
+      "name": "Hắc Long Mắt Đỏ",
+      "features": "Gây choáng",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 7,
+      "bigSound": 0
+    },
+    "12": {
+      "perforId": 1212110,
+      "cardId": 1210,
+      "type": 12,
+      "quality": 2,
+      "star": 1,
+      "icon": 1710200,
+      "name": "Cự Nhân Máy Cổ Đại",
+      "features": "Phá giáp",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        524031,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 13,
+      "bigSound": 0
+    },
+    "13": {
+      "perforId": 1213110,
+      "cardId": 1310,
+      "type": 13,
+      "quality": 2,
+      "star": 1,
+      "icon": 1710300,
+      "name": "Thần Rắn-Vennominaga the Deity",
+      "features": "Trúng độc",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        3
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 5,
+      "bigSound": 0
+    },
+    "14": {
+      "perforId": 1214110,
+      "cardId": 1410,
+      "type": 14,
+      "quality": 2,
+      "star": 1,
+      "icon": 1710400,
+      "name": "Silent Magician",
+      "features": "Hồi phục",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        14510110111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 12,
+      "bigSound": 0
+    },
+    "15": {
+      "perforId": 1215110,
+      "cardId": 1510,
+      "type": 15,
+      "quality": 2,
+      "star": 1,
+      "icon": 1710500,
+      "name": "Black Luster Soldier",
+      "features": "Bạo Kích",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        14406110111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 14,
+      "bigSound": 0
+    },
+    "21": {
+      "perforId": 1221110,
+      "cardId": 2110,
+      "type": 21,
+      "quality": 3,
+      "star": 1,
+      "icon": 1720100,
+      "name": "Cyber End Dragon",
+      "features": "Hút HP",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        22407110111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 4,
+      "bigSound": 0
+    },
+    "22": {
+      "perforId": 1222110,
+      "cardId": 2210,
+      "type": 22,
+      "quality": 3,
+      "star": 1,
+      "icon": 1720200,
+      "name": "Elemental HERO",
+      "features": "Giảm tốc giam cầm",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 8,
+      "bigSound": 0
+    },
+    "23": {
+      "perforId": 1223110,
+      "cardId": 2310,
+      "type": 23,
+      "quality": 3,
+      "star": 1,
+      "icon": 1720300,
+      "name": "Người Hùng Vận Mệnh",
+      "features": "Mất HP",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 7,
+      "bigSound": 0
+    },
+    "24": {
+      "perforId": 1224110,
+      "cardId": 2410,
+      "type": 24,
+      "quality": 3,
+      "star": 1,
+      "icon": 1720400,
+      "name": "Nữ Hắc Ma Thuật Sư",
+      "features": "Hồi phục miễn S.Thương",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        24510110111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 12,
+      "bigSound": 0
+    },
+    "31": {
+      "perforId": 1231110,
+      "cardId": 3110,
+      "type": 31,
+      "quality": 4,
+      "star": 1,
+      "icon": 1730100,
+      "name": "Rồng Trắng Mắt Xanh",
+      "features": "Tăng tốc",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        2
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 13,
+      "bigSound": 0
+    },
+    "32": {
+      "perforId": 1232110,
+      "cardId": 3210,
+      "type": 32,
+      "quality": 4,
+      "star": 1,
+      "icon": 1730200,
+      "name": "Đại Lính Thần Obelisk",
+      "features": "Choáng",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        42402120111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "33": {
+      "perforId": 1233110,
+      "cardId": 3310,
+      "type": 33,
+      "quality": 4,
+      "star": 1,
+      "icon": 1730300,
+      "name": "Hắc Ma Thuật Sư",
+      "features": "Lời Nguyền Tăng S.Thương",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        54506110111,
+        5,
+        3
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 5,
+      "bigSound": 0
+    },
+    "34": {
+      "perforId": 1234110,
+      "cardId": 3410,
+      "type": 34,
+      "quality": 4,
+      "star": 1,
+      "icon": 1730400,
+      "name": "Exodia",
+      "features": "Tấn công nhóm gây choáng",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        14406110111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "35": {
+      "perforId": 1235110,
+      "cardId": 3510,
+      "type": 35,
+      "quality": 4,
+      "star": 1,
+      "icon": 1730500,
+      "name": "Winged Kuriboh",
+      "features": "Phục hồi miễn tử",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        44508120111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 12,
+      "bigSound": 0
+    },
+    "36": {
+      "perforId": 1236110,
+      "cardId": 3610,
+      "type": 36,
+      "quality": 4,
+      "star": 1,
+      "icon": 1730600,
+      "name": "Thiên Long Osiris",
+      "features": "Sát thương",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        2
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 7,
+      "bigSound": 0
+    },
+    "37": {
+      "perforId": 1237110,
+      "cardId": 3710,
+      "type": 37,
+      "quality": 4,
+      "star": 1,
+      "icon": 1730700,
+      "name": "Dực Thần Long Ra",
+      "features": "Chiếm giữ tốc độ",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        42502100111,
+        5,
+        0
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 14,
+      "bigSound": 0
+    },
+    "38": {
+      "perforId": 1238110,
+      "cardId": 3810,
+      "type": 38,
+      "quality": 4,
+      "star": 1,
+      "icon": 1730800,
+      "name": "Raviel",
+      "features": "Thanh tẩy Debuff",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          0
+        ]
+      ],
+      "hitType": 2,
+      "hitEffect": [
+        44508120111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          2
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 12,
+      "bigSound": 0
+    },
+    "39": {
+      "perforId": 1239110,
+      "cardId": 3910,
+      "type": 39,
+      "quality": 4,
+      "star": 1,
+      "icon": 1730900,
+      "name": "Hamon",
+      "features": "Triệt tiêu Debuff",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        42402120111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 15,
+      "bigSound": 0
+    },
+    "40": {
+      "perforId": 1240110,
+      "cardId": 4010,
+      "type": 40,
+      "quality": 4,
+      "star": 1,
+      "icon": 1731000,
+      "name": "Uria",
+      "features": "Mất HP cấm trị liệu",
+      "dark": 1,
+      "bigMove": 0,
+      "startEffects": [
+        [
+          1211110,
+          5,
+          1
+        ]
+      ],
+      "hitType": 1,
+      "hitEffect": [
+        100110111,
+        5,
+        1
+      ],
+      "auxType": 3,
+      "auxEffects": [
+        [
+          1211110,
+          5,
+          3
+        ]
+      ],
+      "startSound": 1211110,
+      "orbSound": 0,
+      "hitSound": 13,
+      "bigSound": 0
+    }
+  }
+}

@@ -1,0 +1,380 @@
+{
+  "schemaVersion": 1,
+  "sourceFiles": [
+    "TAB_Turntable",
+    "TAB_Turnbox"
+  ],
+  "turnboxes": [
+    {
+      "type": 1,
+      "spins": [
+        {
+          "times": 1,
+          "itemId": 1004,
+          "cost": 1
+        },
+        {
+          "times": 15,
+          "itemId": 1004,
+          "cost": 12
+        }
+      ],
+      "pointPerSpin": 10,
+      "milestones": [
+        {
+          "points": 100,
+          "dropId": 13001
+        },
+        {
+          "points": 300,
+          "dropId": 13002
+        },
+        {
+          "points": 500,
+          "dropId": 13003
+        },
+        {
+          "points": 700,
+          "dropId": 13004
+        },
+        {
+          "points": 1000,
+          "dropId": 13005
+        }
+      ],
+      "luckyShopBonus": {
+        "itemId": 8017,
+        "count": 10
+      },
+      "probabilityText": "Mảnh Thần Minh 4 sao|0.26%|Mảnh Ác Ma 4 sao|0.26%|Mảnh Ngẫu Nhiên 4 sao|1.56%|Mảnh Ngẫu Nhiên 5 sao|0.02%|Angewomon|0.02%|Krato|0.02%|Titania|0.02%|Vàng|27.3%|EXP|27%|Vé Triệu Hồi Thường|5.5%|Mảnh Thần Khí|6.1%|Lệnh Xuyên Không|4.7%|Ấn Ký I|3.62%|Mảnh Ấn Ký|11.18%|Giày Chính Nghĩa|2.23%|Mũ Chính Nghĩa|2.23%|Đao Chính Nghĩa|2.23%|Áo Choàng Chính Nghĩa|2.23%|Kiếm Kỵ Sĩ|0.83%|Áo Choàng Kỵ Sĩ|0.83%|Mũ Kỵ Sĩ|0.83%|Giày Kỵ Sĩ|0.83%|Kiếm Hợp Kim|0.16%",
+      "refreshCooldownSeconds": 10800,
+      "paidRefreshGemCost": 50
+    },
+    {
+      "type": 2,
+      "spins": [
+        {
+          "times": 1,
+          "itemId": 1005,
+          "cost": 1
+        },
+        {
+          "times": 10,
+          "itemId": 1005,
+          "cost": 10
+        }
+      ],
+      "pointPerSpin": 10,
+      "milestones": [
+        {
+          "points": 100,
+          "dropId": 13101
+        },
+        {
+          "points": 300,
+          "dropId": 13102
+        },
+        {
+          "points": 500,
+          "dropId": 13103
+        },
+        {
+          "points": 700,
+          "dropId": 13104
+        },
+        {
+          "points": 1000,
+          "dropId": 13105
+        }
+      ],
+      "luckyShopBonus": {
+        "itemId": 8017,
+        "count": 10
+      },
+      "probabilityText": "Mảnh Thần Minh 4 sao|3.7%|Mảnh Ác Ma 4 sao|3.7%|Mảnh Thần Minh 5 sao|0.25%|Mảnh Ác Ma 5 sao|0.25%|Mảnh Ngẫu Nhiên 5 sao|1%|Diavolo|0.55%|Illya|0.55%|Saitama|0.28%|Tsunade|0.28%|Shana|0.28%|Akemi Homura|0.18%|Kaname Madoka|0.19%|Vàng|27%|Đá Thần Ấn|3.96%|Nguồn Cội Thần Kỹ|13.24%|Bảo Thạch Ma Lực|8.1%|Ấn Ký II|27%|Quyền Trượng Tử Kim|0.82%|Áo Choàng Tử Kim|0.82%|Mũ Tử Kim|0.82%|Giày Tử Kim|0.82%|Sách Ma Thuật Tân Nhật|0.22%|Đao Ám Dạ|1.59%|Giày Ám Dạ|1.59%|Áo Choàng Ám Dạ|1.59%|Băng Đô Đỏ|0.61%|Áo Choàng Đỏ|0.62%",
+      "refreshCooldownSeconds": 10800,
+      "paidRefreshGemCost": 50
+    }
+  ],
+  "slots": [
+    {
+      "id": 1,
+      "type": 1,
+      "slot": 1,
+      "rewardType": 1,
+      "groups": [
+        {
+          "minLv": 1,
+          "maxLv": 29,
+          "dropId": 11101
+        },
+        {
+          "minLv": 30,
+          "maxLv": 49,
+          "dropId": 11102
+        },
+        {
+          "minLv": 50,
+          "maxLv": 201,
+          "dropId": 11103
+        }
+      ],
+      "weight": 110
+    },
+    {
+      "id": 2,
+      "type": 1,
+      "slot": 2,
+      "rewardType": 2,
+      "groups": [
+        {
+          "minLv": 1,
+          "maxLv": 201,
+          "dropId": 11201
+        }
+      ],
+      "weight": 1020
+    },
+    {
+      "id": 3,
+      "type": 1,
+      "slot": 3,
+      "rewardType": 1,
+      "groups": [
+        {
+          "minLv": 1,
+          "maxLv": 29,
+          "dropId": 11301
+        },
+        {
+          "minLv": 30,
+          "maxLv": 49,
+          "dropId": 11302
+        },
+        {
+          "minLv": 50,
+          "maxLv": 201,
+          "dropId": 11303
+        }
+      ],
+      "weight": 570
+    },
+    {
+      "id": 4,
+      "type": 1,
+      "slot": 4,
+      "rewardType": 2,
+      "groups": [
+        {
+          "minLv": 1,
+          "maxLv": 201,
+          "dropId": 11401
+        }
+      ],
+      "weight": 2730
+    },
+    {
+      "id": 5,
+      "type": 1,
+      "slot": 5,
+      "rewardType": 1,
+      "groups": [
+        {
+          "minLv": 1,
+          "maxLv": 29,
+          "dropId": 11501
+        },
+        {
+          "minLv": 30,
+          "maxLv": 49,
+          "dropId": 11502
+        },
+        {
+          "minLv": 50,
+          "maxLv": 201,
+          "dropId": 11503
+        }
+      ],
+      "weight": 350
+    },
+    {
+      "id": 6,
+      "type": 1,
+      "slot": 6,
+      "rewardType": 2,
+      "groups": [
+        {
+          "minLv": 1,
+          "maxLv": 201,
+          "dropId": 11601
+        }
+      ],
+      "weight": 2700
+    },
+    {
+      "id": 7,
+      "type": 1,
+      "slot": 7,
+      "rewardType": 1,
+      "groups": [
+        {
+          "minLv": 1,
+          "maxLv": 29,
+          "dropId": 11701
+        },
+        {
+          "minLv": 30,
+          "maxLv": 49,
+          "dropId": 11702
+        },
+        {
+          "minLv": 50,
+          "maxLv": 201,
+          "dropId": 11703
+        }
+      ],
+      "weight": 1000
+    },
+    {
+      "id": 8,
+      "type": 1,
+      "slot": 8,
+      "rewardType": 2,
+      "groups": [
+        {
+          "minLv": 1,
+          "maxLv": 201,
+          "dropId": 11801
+        }
+      ],
+      "weight": 1520
+    },
+    {
+      "id": 9,
+      "type": 2,
+      "slot": 1,
+      "rewardType": 1,
+      "groups": [
+        {
+          "minLv": 1,
+          "maxLv": 49,
+          "dropId": 12101
+        },
+        {
+          "minLv": 50,
+          "maxLv": 201,
+          "dropId": 12102
+        }
+      ],
+      "weight": 200
+    },
+    {
+      "id": 10,
+      "type": 2,
+      "slot": 2,
+      "rewardType": 2,
+      "groups": [
+        {
+          "minLv": 1,
+          "maxLv": 201,
+          "dropId": 12201
+        }
+      ],
+      "weight": 1720
+    },
+    {
+      "id": 11,
+      "type": 2,
+      "slot": 3,
+      "rewardType": 1,
+      "groups": [
+        {
+          "minLv": 1,
+          "maxLv": 201,
+          "dropId": 12301
+        }
+      ],
+      "weight": 350
+    },
+    {
+      "id": 12,
+      "type": 2,
+      "slot": 4,
+      "rewardType": 2,
+      "groups": [
+        {
+          "minLv": 1,
+          "maxLv": 201,
+          "dropId": 12401
+        }
+      ],
+      "weight": 2700
+    },
+    {
+      "id": 13,
+      "type": 2,
+      "slot": 5,
+      "rewardType": 1,
+      "groups": [
+        {
+          "minLv": 1,
+          "maxLv": 201,
+          "dropId": 12501
+        }
+      ],
+      "weight": 600
+    },
+    {
+      "id": 14,
+      "type": 2,
+      "slot": 6,
+      "rewardType": 2,
+      "groups": [
+        {
+          "minLv": 1,
+          "maxLv": 49,
+          "dropId": 12601
+        },
+        {
+          "minLv": 50,
+          "maxLv": 201,
+          "dropId": 12602
+        }
+      ],
+      "weight": 2700
+    },
+    {
+      "id": 15,
+      "type": 2,
+      "slot": 7,
+      "rewardType": 1,
+      "groups": [
+        {
+          "minLv": 1,
+          "maxLv": 49,
+          "dropId": 12701
+        },
+        {
+          "minLv": 50,
+          "maxLv": 201,
+          "dropId": 12702
+        }
+      ],
+      "weight": 920
+    },
+    {
+      "id": 16,
+      "type": 2,
+      "slot": 8,
+      "rewardType": 2,
+      "groups": [
+        {
+          "minLv": 1,
+          "maxLv": 201,
+          "dropId": 12801
+        }
+      ],
+      "weight": 810
+    }
+  ]
+}

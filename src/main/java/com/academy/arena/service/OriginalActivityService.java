@@ -1,0 +1,702 @@
+package com.academy.arena.service;
+
+import com.academy.arena.domain.catalog.OriginalActivityCatalog;
+import com.academy.arena.domain.catalog.OriginalActivityCatalog.EightDayDef;
+import com.academy.arena.domain.catalog.OriginalActivityCatalog.HunterMissionDef;
+import com.academy.arena.domain.catalog.OriginalActivityCatalog.HunterTierDef;
+import com.academy.arena.domain.catalog.OriginalActivityCatalog.ItemEntry;
+import com.academy.arena.domain.catalog.OriginalActivityCatalog.WarPassConfig;
+import com.academy.arena.domain.catalog.OriginalActivityCatalog.WarPassTierDef;
+import com.academy.arena.domain.catalog.OriginalHeroCatalog;
+import com.academy.arena.domain.catalog.OriginalItemCatalog;
+import com.academy.arena.domain.entity.FormationSlot;
+import com.academy.arena.domain.entity.OriginalActivityState;
+import com.academy.arena.domain.entity.OriginalArtifactState;
+import com.academy.arena.domain.entity.OriginalCampaignState;
+import com.academy.arena.domain.entity.OriginalHeroInstance;
+import com.academy.arena.domain.entity.OriginalMissionState;
+import com.academy.arena.domain.entity.OriginalPveState;
+import com.academy.arena.domain.entity.PlayerProfile;
+import com.academy.arena.dto.OriginalActivityDtos.*;
+import com.academy.arena.repository.FormationSlotRepository;
+import com.academy.arena.repository.FriendshipRepository;
+import com.academy.arena.repository.OriginalActivityStateRepository;
+import com.academy.arena.repository.OriginalArtifactStateRepository;
+import com.academy.arena.repository.OriginalCampaignStateRepository;
+import com.academy.arena.repository.OriginalHeroInstanceRepository;
+import com.academy.arena.repository.OriginalMissionStateRepository;
+import com.academy.arena.repository.OriginalPveStateRepository;
+import com.academy.arena.repository.PlayerProfileRepository;
+import com.academy.arena.service.OriginalDropService.ItemStack;
+import com.academy.arena.service.OriginalRewardService.GrantResult;
+import com.academy.arena.service.OriginalRewardService.GrantedItem;
+import com.academy.arena.util.GameTime;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.security.SecureRandom;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+
+/**
+ * Service Hoạt Động & Huy Hiệu Thợ Săn gốc (C13 + C11):
+ * - Huy Hiệu Thợ Săn: TAB_MainQuest (32 cấp) + TAB_MainQuestAdv (125 nhiệm vụ) + Drop 29201..29209
+ * - Quà Đăng Nhập 8 Ngày: TAB_ActivityEightdays (Ngày 2 Asuna 5★, Ngày 8 Rem 5★)
+ * - Chiến Lệnh gốc: UIActivityFund (30 bậc Thường + Cao Cấp, mở bằng Kim Cương)
+ */
+@Service
+public class OriginalActivityService {
+
+    private final OriginalActivityCatalog catalog;
+    private final OriginalActivityStateRepository stateRepo;
+    private final PlayerBootstrapService bootstrapService;
+    private final PlayerProfileRepository playerRepo;
+    private final OriginalDropService dropService;
+    private final OriginalRewardService rewardService;
+    private final OriginalItemCatalog itemCatalog;
+    private final OriginalHeroCatalog heroCatalog;
+    private final OriginalHeroInstanceRepository heroRepo;
+    private final FormationSlotRepository formationRepo;
+    private final OriginalCampaignStateRepository campaignRepo;
+    private final OriginalPveStateRepository pveRepo;
+    private final OriginalMissionStateRepository missionRepo;
+    private final OriginalArtifactStateRepository artifactRepo;
+    private final FriendshipRepository friendshipRepo;
+    private final ObjectMapper mapper;
+    private final Random rng = new SecureRandom();
+
+    public OriginalActivityService(
+            OriginalActivityCatalog catalog,
+            OriginalActivityStateRepository stateRepo,
+            PlayerBootstrapService bootstrapService,
+            PlayerProfileRepository playerRepo,
+            OriginalDropService dropService,
+            OriginalRewardService rewardService,
+            OriginalItemCatalog itemCatalog,
+            OriginalHeroCatalog heroCatalog,
+            OriginalHeroInstanceRepository heroRepo,
+            FormationSlotRepository formationRepo,
+            OriginalCampaignStateRepository campaignRepo,
+            OriginalPveStateRepository pveRepo,
+            OriginalMissionStateRepository missionRepo,
+            OriginalArtifactStateRepository artifactRepo,
+            FriendshipRepository friendshipRepo,
+            ObjectMapper mapper
+    ) {
+        this.catalog = catalog;
+        this.stateRepo = stateRepo;
+        this.bootstrapService = bootstrapService;
+        this.playerRepo = playerRepo;
+        this.dropService = dropService;
+        this.rewardService = rewardService;
+        this.itemCatalog = itemCatalog;
+        this.heroCatalog = heroCatalog;
+        this.heroRepo = heroRepo;
+        this.formationRepo = formationRepo;
+        this.campaignRepo = campaignRepo;
+        this.pveRepo = pveRepo;
+        this.missionRepo = missionRepo;
+        this.artifactRepo = artifactRepo;
+        this.friendshipRepo = friendshipRepo;
+        this.mapper = mapper;
+    }
+
+    @Transactional
+    public OriginalActivityOverviewDto getOverview() {
+        PlayerProfile me = bootstrapService.getOrCreateDefaultPlayer();
+        OriginalActivityState st = loadOrCreateState(me.getId());
+        return buildOverview(me, st);
+    }
+
+    @Transactional
+    public ActivityActionResultDto claimHunterMission(int missionId) {
+        PlayerProfile me = lockMe();
+        OriginalActivityState st = loadOrCreateState(me.getId());
+
+        HunterTierDef tier = catalog.hunterTier(st.getHunterLevel());
+        if (tier == null || !tier.missionIds().contains(missionId)) {
+            throw new IllegalArgumentException("Nhiệm vụ #" + missionId + " không thuộc bậc Huy Hiệu Thợ Săn hiện tại.");
+        }
+        HunterMissionDef mission = catalog.hunterMission(missionId);
+        if (mission == null) {
+            throw new IllegalArgumentException("Không tìm thấy nhiệm vụ Thợ Săn #" + missionId);
+        }
+
+        Set<Integer> claimed = parseIntSet(st.getClaimedHunterMissionsJson());
+        if (claimed.contains(missionId)) {
+            throw new IllegalStateException("Bạn đã nhận thưởng nhiệm vụ này rồi.");
+        }
+
+        ProgressSnapshot snap = captureProgress(me.getId());
+        int progress = computeMissionProgress(mission, snap);
+        if (progress < mission.target()) {
+            throw new IllegalStateException("Chưa hoàn thành nhiệm vụ (" + progress + "/" + mission.target() + ").");
+        }
+
+        claimed.add(missionId);
+        st.setClaimedHunterMissionsJson(writeIntSet(claimed));
+        st.setWarPassExp(st.getWarPassExp() + 50);
+
+        List<ItemStack> stacks = dropService.roll(mission.dropId(), rng);
+        if (stacks.isEmpty()) stacks = dropService.preview(mission.dropId());
+        GrantResult grant = rewardService.grant(me, stacks);
+
+        playerRepo.save(me);
+        stateRepo.save(st);
+
+        return new ActivityActionResultDto(
+                "Đã nhận thưởng nhiệm vụ Thợ Săn (+50 EXP Chiến Lệnh)!",
+                toGrantedRewardDtos(grant.items()),
+                null,
+                buildOverview(me, st)
+        );
+    }
+
+    @Transactional
+    public ActivityActionResultDto levelUpHunter() {
+        PlayerProfile me = lockMe();
+        OriginalActivityState st = loadOrCreateState(me.getId());
+
+        int maxLv = catalog.maxHunterLevel();
+        if (st.getHunterLevel() >= maxLv) {
+            throw new IllegalStateException("Bạn đã tốt nghiệp Huy Hiệu Thợ Săn cấp tối đa.");
+        }
+        HunterTierDef tier = catalog.hunterTier(st.getHunterLevel());
+        if (tier == null) {
+            throw new IllegalStateException("Không tìm thấy dữ liệu bậc Huy Hiệu #" + st.getHunterLevel());
+        }
+
+        Set<Integer> claimed = parseIntSet(st.getClaimedHunterMissionsJson());
+        for (int mid : tier.missionIds()) {
+            if (!claimed.contains(mid)) {
+                throw new IllegalStateException("Cần hoàn thành và nhận thưởng toàn bộ nhiệm vụ của bậc hiện tại trước khi tăng cấp.");
+            }
+        }
+
+        List<ItemStack> lvRewards = new ArrayList<>();
+        if (tier.rewardItemId() > 0 && tier.rewardCount() > 0) {
+            lvRewards.add(new ItemStack(tier.rewardItemId(), tier.rewardCount()));
+        }
+        GrantResult grant = lvRewards.isEmpty()
+                ? new GrantResult(List.of(), 0, 0)
+                : rewardService.grant(me, lvRewards);
+
+        st.setHunterLevel(Math.min(maxLv, st.getHunterLevel() + 1));
+        st.setWarPassExp(st.getWarPassExp() + 100);
+
+        playerRepo.save(me);
+        stateRepo.save(st);
+
+        HunterTierDef nextTier = catalog.hunterTier(st.getHunterLevel());
+        String nextTitle = nextTier != null ? nextTier.title() : ("Cấp " + st.getHunterLevel());
+        return new ActivityActionResultDto(
+                "Thăng cấp Huy Hiệu Thợ Săn lên [" + nextTitle + "] (+100 EXP Chiến Lệnh)!",
+                toGrantedRewardDtos(grant.items()),
+                null,
+                buildOverview(me, st)
+        );
+    }
+
+    @Transactional
+    public ActivityActionResultDto claimEightDay(int day) {
+        PlayerProfile me = lockMe();
+        OriginalActivityState st = loadOrCreateState(me.getId());
+
+        EightDayDef def = catalog.eightDay(day);
+        if (def == null) {
+            throw new IllegalArgumentException("Mốc Quà 8 Ngày không hợp lệ: " + day);
+        }
+        int daysUnlocked = computeDaysUnlocked(st);
+        if (day > daysUnlocked) {
+            throw new IllegalStateException("Cần đăng nhập ngày " + day + " để mở khóa quà này (hiện ngày " + daysUnlocked + ").");
+        }
+        Set<Integer> claimed = parseIntSet(st.getClaimedEightDaysJson());
+        if (claimed.contains(day)) {
+            throw new IllegalStateException("Bạn đã nhận Quà Ngày " + day + " rồi.");
+        }
+
+        claimed.add(day);
+        st.setClaimedEightDaysJson(writeIntSet(claimed));
+        st.setWarPassExp(st.getWarPassExp() + 100);
+
+        List<ItemStack> stacks = toItemStacks(def.rewards());
+        GrantResult grant = stacks.isEmpty()
+                ? new GrantResult(List.of(), 0, 0)
+                : rewardService.grant(me, stacks);
+
+        String grantedHeroName = null;
+        if (def.heroId() > 0) {
+            OriginalHeroInstance inst = new OriginalHeroInstance();
+            inst.setPlayerId(me.getId());
+            inst.setOriginalHeroId(def.heroId());
+            inst.setLevel(1);
+            inst.setStars(5);
+            inst.setBreakthrough(0);
+            heroRepo.save(inst);
+            grantedHeroName = resolveHeroName(def.heroId());
+        }
+
+        playerRepo.save(me);
+        stateRepo.save(st);
+
+        String msg = grantedHeroName != null
+                ? "Đã nhận Quà Ngày " + day + " — nhận tướng 5★ [" + grantedHeroName + "]!"
+                : "Đã nhận Quà Ngày " + day + " thành công!";
+        return new ActivityActionResultDto(msg, toGrantedRewardDtos(grant.items()), grantedHeroName, buildOverview(me, st));
+    }
+
+    @Transactional
+    public ActivityActionResultDto unlockWarPassElite() {
+        PlayerProfile me = lockMe();
+        OriginalActivityState st = loadOrCreateState(me.getId());
+        if (st.isWarPassEliteUnlocked()) {
+            throw new IllegalStateException("Chiến Lệnh Cao Cấp đã được kích hoạt rồi.");
+        }
+        int cost = catalog.warPass().eliteUnlockGemCost();
+        if (me.getGems() < cost) {
+            throw new IllegalStateException("Không đủ Kim Cương để mở Chiến Lệnh Cao Cấp (cần " + cost + " KC).");
+        }
+        me.setGems(me.getGems() - cost);
+        st.setWarPassEliteUnlocked(true);
+        // Kích hoạt Chiến Lệnh Cao Cấp tặng kèm +200 EXP (+2 bậc)
+        st.setWarPassExp(st.getWarPassExp() + 200);
+
+        playerRepo.save(me);
+        stateRepo.save(st);
+
+        return new ActivityActionResultDto(
+                "Đã kích hoạt Chiến Lệnh Cao Cấp (+200 EXP Chiến Lệnh)!",
+                List.of(),
+                null,
+                buildOverview(me, st)
+        );
+    }
+
+    @Transactional
+    public ActivityActionResultDto buyWarPassLevel() {
+        PlayerProfile me = lockMe();
+        OriginalActivityState st = loadOrCreateState(me.getId());
+        WarPassConfig cfg = catalog.warPass();
+        int maxExp = cfg.tiers().size() * cfg.expPerLevel();
+        if (st.getWarPassExp() >= maxExp) {
+            throw new IllegalStateException("Chiến Lệnh đã đạt bậc tối đa.");
+        }
+        int cost = cfg.buyLevelGemCost();
+        if (me.getGems() < cost) {
+            throw new IllegalStateException("Không đủ Kim Cương để mua bậc Chiến Lệnh (cần " + cost + " KC).");
+        }
+        me.setGems(me.getGems() - cost);
+        st.setWarPassExp(Math.min(maxExp, st.getWarPassExp() + cfg.expPerLevel()));
+
+        playerRepo.save(me);
+        stateRepo.save(st);
+
+        return new ActivityActionResultDto(
+                "Đã mua +1 bậc Chiến Lệnh!",
+                List.of(),
+                null,
+                buildOverview(me, st)
+        );
+    }
+
+    @Transactional
+    public ActivityActionResultDto claimWarPassTier(int level, String track) {
+        PlayerProfile me = lockMe();
+        OriginalActivityState st = loadOrCreateState(me.getId());
+        WarPassConfig cfg = catalog.warPass();
+        WarPassTierDef tier = cfg.tiers().stream().filter(t -> t.level() == level).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Bậc Chiến Lệnh không hợp lệ: " + level));
+
+        int curLv = computeWarPassLevel(st, cfg);
+        if (curLv < level) {
+            throw new IllegalStateException("Chưa đạt bậc Chiến Lệnh " + level + " (hiện Lv." + curLv + ").");
+        }
+
+        boolean elite = "elite".equalsIgnoreCase(track);
+        List<ItemStack> stacks;
+        if (elite) {
+            if (!st.isWarPassEliteUnlocked()) {
+                throw new IllegalStateException("Cần mở khóa Chiến Lệnh Cao Cấp trước.");
+            }
+            Set<Integer> claimed = parseIntSet(st.getClaimedWarPassEliteJson());
+            if (claimed.contains(level)) {
+                throw new IllegalStateException("Đã nhận thưởng Chiến Lệnh Cao Cấp bậc " + level + " rồi.");
+            }
+            claimed.add(level);
+            st.setClaimedWarPassEliteJson(writeIntSet(claimed));
+            stacks = toItemStacks(tier.eliteRewards());
+        } else {
+            Set<Integer> claimed = parseIntSet(st.getClaimedWarPassFreeJson());
+            if (claimed.contains(level)) {
+                throw new IllegalStateException("Đã nhận thưởng Chiến Lệnh Thường bậc " + level + " rồi.");
+            }
+            claimed.add(level);
+            st.setClaimedWarPassFreeJson(writeIntSet(claimed));
+            stacks = toItemStacks(tier.freeRewards());
+        }
+
+        GrantResult grant = rewardService.grant(me, stacks);
+        playerRepo.save(me);
+        stateRepo.save(st);
+
+        return new ActivityActionResultDto(
+                "Đã nhận thưởng Chiến Lệnh " + (elite ? "Cao Cấp" : "Thường") + " bậc " + level + "!",
+                toGrantedRewardDtos(grant.items()),
+                null,
+                buildOverview(me, st)
+        );
+    }
+
+    @Transactional
+    public ActivityActionResultDto claimAllWarPass() {
+        PlayerProfile me = lockMe();
+        OriginalActivityState st = loadOrCreateState(me.getId());
+        WarPassConfig cfg = catalog.warPass();
+        int curLv = computeWarPassLevel(st, cfg);
+
+        Set<Integer> freeClaimed = parseIntSet(st.getClaimedWarPassFreeJson());
+        Set<Integer> eliteClaimed = parseIntSet(st.getClaimedWarPassEliteJson());
+        List<ItemStack> allStacks = new ArrayList<>();
+        int count = 0;
+
+        for (WarPassTierDef t : cfg.tiers()) {
+            if (t.level() > curLv) break;
+            if (!freeClaimed.contains(t.level())) {
+                freeClaimed.add(t.level());
+                allStacks.addAll(toItemStacks(t.freeRewards()));
+                count++;
+            }
+            if (st.isWarPassEliteUnlocked() && !eliteClaimed.contains(t.level())) {
+                eliteClaimed.add(t.level());
+                allStacks.addAll(toItemStacks(t.eliteRewards()));
+                count++;
+            }
+        }
+        if (count == 0) {
+            throw new IllegalStateException("Hiện chưa có thưởng Chiến Lệnh nào có thể nhận.");
+        }
+
+        st.setClaimedWarPassFreeJson(writeIntSet(freeClaimed));
+        st.setClaimedWarPassEliteJson(writeIntSet(eliteClaimed));
+        GrantResult grant = rewardService.grant(me, allStacks);
+        playerRepo.save(me);
+        stateRepo.save(st);
+
+        return new ActivityActionResultDto(
+                "Đã nhận nhanh " + count + " phần thưởng Chiến Lệnh!",
+                toGrantedRewardDtos(grant.items()),
+                null,
+                buildOverview(me, st)
+        );
+    }
+
+    /** Hook cho OriginalMissionService cộng thêm EXP Chiến Lệnh khi người chơi nhận thưởng hằng ngày. */
+    public void addWarPassExp(Long playerId, int exp) {
+        if (playerId == null || exp <= 0) return;
+        OriginalActivityState st = loadOrCreateState(playerId);
+        int maxExp = catalog.warPass().tiers().size() * catalog.warPass().expPerLevel();
+        st.setWarPassExp(Math.min(maxExp, st.getWarPassExp() + exp));
+        stateRepo.save(st);
+    }
+
+    // ------------------------------------------------------------------ Overview Builder
+
+    private OriginalActivityOverviewDto buildOverview(PlayerProfile me, OriginalActivityState st) {
+        ProgressSnapshot snap = captureProgress(me.getId());
+
+        // 1. Hunter License (TAB_MainQuest 1..32 + TAB_MainQuestAdv)
+        int lv = Math.max(1, Math.min(catalog.maxHunterLevel(), st.getHunterLevel()));
+        HunterTierDef curTier = catalog.hunterTier(lv);
+        Set<Integer> claimedMissions = parseIntSet(st.getClaimedHunterMissionsJson());
+        List<HunterMissionDto> curMissions = new ArrayList<>();
+        int completedCount = 0;
+        int claimableHunter = 0;
+        boolean allClaimed = curTier != null && !curTier.missionIds().isEmpty();
+
+        if (curTier != null) {
+            for (int mid : curTier.missionIds()) {
+                HunterMissionDef def = catalog.hunterMission(mid);
+                if (def == null) continue;
+                int prog = Math.min(def.target(), computeMissionProgress(def, snap));
+                boolean comp = prog >= def.target();
+                boolean cl = claimedMissions.contains(mid);
+                if (cl) completedCount++;
+                else allClaimed = false;
+                if (comp && !cl) claimableHunter++;
+                curMissions.add(new HunterMissionDto(
+                        def.id(), def.type(), def.name(), prog, def.target(),
+                        def.jumpId(), comp, cl, toRewardDtos(dropService.preview(def.dropId()))
+                ));
+            }
+        }
+        boolean graduated = lv >= catalog.maxHunterLevel();
+        boolean canLevelUp = !graduated && allClaimed;
+        if (canLevelUp) claimableHunter++;
+
+        int badgeStage = lv < 11 ? 1 : (lv < 21 ? 2 : (lv <= 30 ? 3 : 4));
+        List<RewardItemDto> curLvRewards = (curTier != null && curTier.rewardItemId() > 0 && curTier.rewardCount() > 0)
+                ? toRewardDtos(List.of(new ItemStack(curTier.rewardItemId(), curTier.rewardCount())))
+                : List.of();
+
+        List<HunterTierPreviewDto> tierPreviews = new ArrayList<>();
+        for (HunterTierDef t : catalog.hunterTiers()) {
+            if (t.id() >= catalog.maxHunterLevel()) continue;
+            List<RewardItemDto> trw = (t.rewardItemId() > 0 && t.rewardCount() > 0)
+                    ? toRewardDtos(List.of(new ItemStack(t.rewardItemId(), t.rewardCount())))
+                    : List.of();
+            tierPreviews.add(new HunterTierPreviewDto(
+                    t.id(), t.title(), t.desc(), t.id() < lv, t.id() == lv, trw
+            ));
+        }
+
+        HunterOverviewDto hunterDto = new HunterOverviewDto(
+                lv, catalog.maxHunterLevel(),
+                curTier != null ? curTier.title() : "Tốt nghiệp",
+                curTier != null ? curTier.desc() : "Chúc mừng tốt nghiệp",
+                badgeStage, graduated, completedCount, curMissions.size(),
+                canLevelUp, curLvRewards, curMissions, tierPreviews
+        );
+
+        // 2. 8-Day Login (TAB_ActivityEightdays)
+        int daysUnlocked = computeDaysUnlocked(st);
+        Set<Integer> claimedDays = parseIntSet(st.getClaimedEightDaysJson());
+        List<EightDayEntryDto> dayDtos = new ArrayList<>();
+        int eightClaimable = 0;
+        for (EightDayDef d : catalog.eightDays()) {
+            boolean unlocked = d.day() <= daysUnlocked;
+            boolean cl = claimedDays.contains(d.day());
+            boolean can = unlocked && !cl;
+            if (can) eightClaimable++;
+            dayDtos.add(new EightDayEntryDto(
+                    d.day(), d.title(), d.highlight(),
+                    d.heroId(), d.heroId() > 0 ? resolveHeroName(d.heroId()) : "",
+                    d.heroHead(), unlocked, cl, can,
+                    toRewardDtos(toItemStacks(d.rewards()))
+            ));
+        }
+        EightDaysOverviewDto eightDto = new EightDaysOverviewDto(
+                daysUnlocked, claimedDays.size(), eightClaimable, dayDtos
+        );
+
+        // 3. War Pass (UIActivityFund — 30 tiers)
+        WarPassConfig cfg = catalog.warPass();
+        int wpLv = computeWarPassLevel(st, cfg);
+        Set<Integer> freeClaimed = parseIntSet(st.getClaimedWarPassFreeJson());
+        Set<Integer> eliteClaimed = parseIntSet(st.getClaimedWarPassEliteJson());
+        List<WarPassTierDto> wpDtos = new ArrayList<>();
+        int wpClaimable = 0;
+        for (WarPassTierDef t : cfg.tiers()) {
+            boolean reached = wpLv >= t.level();
+            boolean fCl = freeClaimed.contains(t.level());
+            boolean eCl = eliteClaimed.contains(t.level());
+            boolean canF = reached && !fCl;
+            boolean canE = reached && st.isWarPassEliteUnlocked() && !eCl;
+            if (canF) wpClaimable++;
+            if (canE) wpClaimable++;
+            wpDtos.add(new WarPassTierDto(
+                    t.level(), t.needExp(), reached, fCl, eCl, canF, canE,
+                    toRewardDtos(toItemStacks(t.freeRewards())),
+                    toRewardDtos(toItemStacks(t.eliteRewards()))
+            ));
+        }
+        WarPassOverviewDto wpDto = new WarPassOverviewDto(
+                wpLv, cfg.tiers().size(), st.getWarPassExp(), cfg.expPerLevel(),
+                st.isWarPassEliteUnlocked(), cfg.eliteUnlockGemCost(), cfg.buyLevelGemCost(),
+                wpClaimable, wpDtos
+        );
+
+        return new OriginalActivityOverviewDto(hunterDto, eightDto, wpDto, claimableHunter + eightClaimable + wpClaimable);
+    }
+
+    // ------------------------------------------------------------------ Live Progress Evaluation
+
+    private record ProgressSnapshot(
+            int campaignLevel,
+            int towerFloor,
+            int purLayer,
+            int dailyEnliven,
+            long friendCount,
+            int maxArtifactSkillLv,
+            List<OriginalHeroInstance> heroes,
+            List<OriginalHeroInstance> deployedHeroes,
+            Map<Integer, Long> lifetimeCounters
+    ) { }
+
+    private ProgressSnapshot captureProgress(Long playerId) {
+        int campaignLv = campaignRepo.findByPlayerId(playerId).map(OriginalCampaignState::getLevelId).orElse(0);
+        OriginalPveState pve = pveRepo.findByPlayerId(playerId).orElse(null);
+        int towerFloor = pve != null ? pve.getTowerFloor() : 0;
+        int purLayer = pve != null ? pve.getPurLayer() : 0;
+
+        OriginalMissionState ms = missionRepo.findByPlayerId(playerId).orElse(null);
+        int dailyEnliven = ms != null ? ms.getDailyEnliven() : 0;
+        Map<Integer, Long> life = parseLongMap(ms != null ? ms.getLifetimeCountersJson() : null);
+
+        long friendCount = friendshipRepo.countByPlayerIdAndStatus(playerId, "ACCEPTED");
+        int maxArtSkill = parseMaxArtifactSkill(artifactRepo.findByPlayerId(playerId).orElse(null));
+
+        List<OriginalHeroInstance> heroes = heroRepo.findByPlayerIdOrderByIdAsc(playerId);
+        Map<Long, OriginalHeroInstance> heroById = new HashMap<>();
+        for (OriginalHeroInstance h : heroes) heroById.put(h.getId(), h);
+        List<OriginalHeroInstance> deployed = new ArrayList<>();
+        for (FormationSlot s : formationRepo.findByPlayerIdOrderBySlotIndexAsc(playerId)) {
+            if (s.getOriginalHeroInstanceId() != null) {
+                OriginalHeroInstance h = heroById.get(s.getOriginalHeroInstanceId());
+                if (h != null) deployed.add(h);
+            }
+        }
+
+        return new ProgressSnapshot(campaignLv, towerFloor, purLayer, dailyEnliven, friendCount, maxArtSkill, heroes, deployed, life);
+    }
+
+    private int computeMissionProgress(HunterMissionDef m, ProgressSnapshot s) {
+        return switch (m.type()) {
+            case 68 -> s.campaignLevel(); // Vượt ải chính N
+            case 46 -> s.towerFloor(); // Vượt Tháp Vô Tận tầng N
+            case 14 -> (int) s.heroes().stream().filter(h -> h.getLevel() >= m.param()).count(); // Có N anh hùng cấp param
+            case 18 -> (int) s.heroes().stream().filter(h -> h.getStars() >= m.param()).count(); // Có N anh hùng param★
+            case 89 -> (int) s.deployedHeroes().stream().filter(h -> h.getStars() >= m.param()).count(); // Ra trận N anh hùng param★
+            case 80 -> (int) s.friendCount(); // Thêm bạn
+            case 108 -> s.dailyEnliven(); // Sôi nổi ngày đạt 100
+            case 115 -> s.maxArtifactSkillLv(); // Kỹ năng Thần Khí đạt cấp N
+            case 4 -> (int) Math.min(Integer.MAX_VALUE, s.lifetimeCounters().getOrDefault(OriginalMissionService.TYPE_FAST_FIGHT, 0L));
+            case 9 -> (int) Math.min(Integer.MAX_VALUE, s.lifetimeCounters().getOrDefault(OriginalMissionService.TYPE_RISKS, 0L));
+            case 57 -> (int) Math.min(Integer.MAX_VALUE, s.lifetimeCounters().getOrDefault(57, 0L));
+            case 104 -> (int) Math.min(Integer.MAX_VALUE, s.lifetimeCounters().getOrDefault(104, 0L));
+            case 106 -> (int) Math.min(Integer.MAX_VALUE, s.lifetimeCounters().getOrDefault(57, 0L) * 100L);
+            case 107 -> (int) Math.min(Integer.MAX_VALUE, s.lifetimeCounters().getOrDefault(OriginalMissionService.TYPE_DAILY_INSTANCE, 0L));
+            case 114 -> (int) Math.min(Integer.MAX_VALUE, s.lifetimeCounters().getOrDefault(114, 0L) + s.lifetimeCounters().getOrDefault(OriginalMissionService.TYPE_GOLD_INSTANCE, 0L));
+            // Chế độ mở rộng G1 (Thánh Điện, Mê Cung, Giới Hạn, Thợ Săn x Thí Luyện, Viễn Chinh): quy đổi tương đương theo tiến độ PvE thật (QUY ƯỚC Q21)
+            case 28 -> s.towerFloor() > 0 || s.campaignLevel() >= 10 ? 1 : 0;
+            case 39 -> Math.max(s.purLayer(), s.towerFloor() / 10);
+            case 60 -> Math.max(s.towerFloor(), s.campaignLevel());
+            case 105 -> Math.max(s.campaignLevel(), s.towerFloor());
+            case 111 -> Math.max(1, s.campaignLevel() / 20);
+            default -> (int) Math.min(Integer.MAX_VALUE, s.lifetimeCounters().getOrDefault(m.type(), 0L));
+        };
+    }
+
+    // ------------------------------------------------------------------ Helpers
+
+    private PlayerProfile lockMe() {
+        Long id = bootstrapService.getOrCreateDefaultPlayer().getId();
+        return playerRepo.findByIdForUpdate(id)
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+    }
+
+    private OriginalActivityState loadOrCreateState(Long playerId) {
+        return stateRepo.findByPlayerId(playerId).orElseGet(() -> stateRepo.save(new OriginalActivityState(playerId)));
+    }
+
+    private int computeDaysUnlocked(OriginalActivityState st) {
+        LocalDate start = st.getEightDaysStartDate();
+        if (start == null) {
+            start = GameTime.today();
+            st.setEightDaysStartDate(start);
+        }
+        long diff = ChronoUnit.DAYS.between(start, GameTime.today());
+        return (int) Math.max(1L, Math.min(8L, diff + 1L));
+    }
+
+    private int computeWarPassLevel(OriginalActivityState st, WarPassConfig cfg) {
+        int per = Math.max(1, cfg.expPerLevel());
+        int lv = st.getWarPassExp() / per;
+        // Bậc 1 mở sẵn ngay khi người chơi có >= 100 EXP hoặc khởi đầu ở Lv.1 khi có hoạt động
+        return Math.min(cfg.tiers().size(), lv);
+    }
+
+    private String resolveHeroName(long originalHeroId) {
+        JsonNode node = heroCatalog.getHero(originalHeroId);
+        if (node == null) return "Anh Hùng #" + originalHeroId;
+        String name = node.path("originalName").asText("");
+        if (name.isBlank()) name = node.path("name").asText("");
+        return name.isBlank() ? ("Anh Hùng #" + originalHeroId) : name;
+    }
+
+    private List<ItemStack> toItemStacks(List<ItemEntry> entries) {
+        List<ItemStack> out = new ArrayList<>();
+        for (ItemEntry e : entries) out.add(new ItemStack(e.itemId(), e.count()));
+        return out;
+    }
+
+    private List<RewardItemDto> toGrantedRewardDtos(List<GrantedItem> items) {
+        List<RewardItemDto> out = new ArrayList<>();
+        if (items == null) return out;
+        for (GrantedItem g : items) {
+            out.add(new RewardItemDto(g.itemId(), g.name(), g.quality(), g.icon(), g.count()));
+        }
+        return out;
+    }
+
+    private List<RewardItemDto> toRewardDtos(List<ItemStack> stacks) {
+        List<RewardItemDto> out = new ArrayList<>();
+        if (stacks == null) return out;
+        for (ItemStack s : stacks) {
+            OriginalItemCatalog.Item def = itemCatalog.get(s.itemId());
+            String name = def != null ? def.name() : ("Vật phẩm #" + s.itemId());
+            int quality = def != null ? def.quality() : 3;
+            long icon = def != null && def.icon() > 0 ? def.icon() : s.itemId();
+            out.add(new RewardItemDto(s.itemId(), name, quality, icon, s.count()));
+        }
+        return out;
+    }
+
+    private int parseMaxArtifactSkill(OriginalArtifactState st) {
+        if (st == null || st.getArtifactsJson() == null || st.getArtifactsJson().isBlank()) return 1;
+        try {
+            JsonNode n = mapper.readTree(st.getArtifactsJson());
+            int max = 1;
+            if (n.isObject()) {
+                var it = n.elements();
+                while (it.hasNext()) {
+                    JsonNode v = it.next();
+                    max = Math.max(max, v.path("skillLv").asInt(1));
+                }
+            }
+            return max;
+        } catch (Exception ignored) {
+            return 1;
+        }
+    }
+
+    private Map<Integer, Long> parseLongMap(String json) {
+        if (json == null || json.isBlank()) return Map.of();
+        try {
+            Map<String, Long> raw = mapper.readValue(json, new TypeReference<>() { });
+            Map<Integer, Long> out = new HashMap<>();
+            for (var e : raw.entrySet()) {
+                try { out.put(Integer.parseInt(e.getKey()), e.getValue() == null ? 0L : e.getValue()); } catch (NumberFormatException ignored) { }
+            }
+            return out;
+        } catch (Exception ignored) {
+            return Map.of();
+        }
+    }
+
+    private Set<Integer> parseIntSet(String json) {
+        if (json == null || json.isBlank()) return new HashSet<>();
+        try {
+            return new HashSet<>(mapper.readValue(json, new TypeReference<List<Integer>>() { }));
+        } catch (Exception ignored) {
+            return new HashSet<>();
+        }
+    }
+
+    private String writeIntSet(Set<Integer> set) {
+        try {
+            return mapper.writeValueAsString(set.stream().sorted().toList());
+        } catch (Exception e) {
+            return "[]";
+        }
+    }
+}

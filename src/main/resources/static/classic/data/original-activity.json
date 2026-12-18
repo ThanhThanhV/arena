@@ -1,0 +1,2976 @@
+{
+  "hunterTiers": [
+    {
+      "id": 1,
+      "title": "Sơ Tâm Giả",
+      "desc": "Tặng Kim Cương",
+      "missionIds": [
+        10011,
+        10012,
+        10013,
+        10024
+      ],
+      "rewardItemId": 8002,
+      "rewardCount": 150,
+      "picId": 1,
+      "banId": 1,
+      "jump": 5200
+    },
+    {
+      "id": 2,
+      "title": "Test nhập môn 1",
+      "desc": "Tặng Vé Triệu Hồi Cao Cấp",
+      "missionIds": [
+        10021,
+        10022,
+        10033,
+        10015
+      ],
+      "rewardItemId": 1003,
+      "rewardCount": 1,
+      "picId": 2,
+      "banId": 2,
+      "jump": 0
+    },
+    {
+      "id": 3,
+      "title": "Test nhập môn 2",
+      "desc": "Tặng Đá Tiến Bậc",
+      "missionIds": [
+        10031,
+        10032,
+        10023,
+        10034
+      ],
+      "rewardItemId": 1001,
+      "rewardCount": 150,
+      "picId": 3,
+      "banId": 3,
+      "jump": 0
+    },
+    {
+      "id": 4,
+      "title": "Test nhập môn 3",
+      "desc": "Tặng Vé Triệu Hồi Cao Cấp",
+      "missionIds": [
+        10041,
+        10042,
+        10043,
+        10044
+      ],
+      "rewardItemId": 1003,
+      "rewardCount": 2,
+      "picId": 4,
+      "banId": 4,
+      "jump": 0
+    },
+    {
+      "id": 5,
+      "title": "Test nhập môn 4",
+      "desc": "Tặng Kim Cương",
+      "missionIds": [
+        10051,
+        10052,
+        10053,
+        10054
+      ],
+      "rewardItemId": 8002,
+      "rewardCount": 200,
+      "picId": 5,
+      "banId": 5,
+      "jump": 0
+    },
+    {
+      "id": 6,
+      "title": "Test nhập môn 5",
+      "desc": "Tặng Đá Tiến Bậc",
+      "missionIds": [
+        10061,
+        10093,
+        10064
+      ],
+      "rewardItemId": 1001,
+      "rewardCount": 300,
+      "picId": 6,
+      "banId": 6,
+      "jump": 0
+    },
+    {
+      "id": 7,
+      "title": "Test nhập môn 6",
+      "desc": "Tặng Vàng",
+      "missionIds": [
+        10071,
+        10072,
+        10073,
+        10074,
+        10075
+      ],
+      "rewardItemId": 8001,
+      "rewardCount": 1500000,
+      "picId": 7,
+      "banId": 7,
+      "jump": 0
+    },
+    {
+      "id": 8,
+      "title": "Test nhập môn 7",
+      "desc": "Tặng Mảnh Anh Hùng 5 Sao",
+      "missionIds": [
+        10081,
+        10083,
+        10084,
+        10085
+      ],
+      "rewardItemId": 1600056,
+      "rewardCount": 10,
+      "picId": 8,
+      "banId": 8,
+      "jump": 0
+    },
+    {
+      "id": 9,
+      "title": "Test nhập môn 8",
+      "desc": "Tặng Mảnh Anh Hùng 5 Sao",
+      "missionIds": [
+        10091,
+        10092,
+        10063,
+        10094
+      ],
+      "rewardItemId": 1600056,
+      "rewardCount": 15,
+      "picId": 9,
+      "banId": 9,
+      "jump": 0
+    },
+    {
+      "id": 10,
+      "title": "Test nhập môn 9",
+      "desc": "Tặng Mảnh Anh Hùng 5 Sao",
+      "missionIds": [
+        10101,
+        10102,
+        10103,
+        10104
+      ],
+      "rewardItemId": 1600056,
+      "rewardCount": 25,
+      "picId": 10,
+      "banId": 10,
+      "jump": 0
+    },
+    {
+      "id": 11,
+      "title": "Giấy Phép Thợ Săn 1 Sao",
+      "desc": "Tặng Vé Triệu Hồi Cao Cấp",
+      "missionIds": [
+        10111,
+        10112,
+        10113,
+        10114
+      ],
+      "rewardItemId": 1003,
+      "rewardCount": 3,
+      "picId": 11,
+      "banId": 11,
+      "jump": 0
+    },
+    {
+      "id": 12,
+      "title": "Khảo sát tăng sao 1",
+      "desc": "Tặng Kim Cương",
+      "missionIds": [
+        10121,
+        10122,
+        10123,
+        10124
+      ],
+      "rewardItemId": 8002,
+      "rewardCount": 500,
+      "picId": 12,
+      "banId": 12,
+      "jump": 0
+    },
+    {
+      "id": 13,
+      "title": "Khảo sát tăng sao 2",
+      "desc": "Tặng Đá Tiến Bậc",
+      "missionIds": [
+        10131,
+        10133,
+        10134
+      ],
+      "rewardItemId": 1001,
+      "rewardCount": 500,
+      "picId": 13,
+      "banId": 13,
+      "jump": 0
+    },
+    {
+      "id": 14,
+      "title": "Khảo sát tăng sao 3",
+      "desc": "Tặng Vàng",
+      "missionIds": [
+        10141,
+        10142,
+        10143,
+        10144
+      ],
+      "rewardItemId": 8001,
+      "rewardCount": 2500000,
+      "picId": 14,
+      "banId": 14,
+      "jump": 0
+    },
+    {
+      "id": 15,
+      "title": "Khảo sát tăng sao 4",
+      "desc": "Tặng Mảnh Asuna",
+      "missionIds": [
+        10151,
+        10152,
+        10153,
+        10154,
+        10155
+      ],
+      "rewardItemId": 1631514,
+      "rewardCount": 25,
+      "picId": 15,
+      "banId": 15,
+      "jump": 0
+    },
+    {
+      "id": 16,
+      "title": "Khảo sát tăng sao 5",
+      "desc": "Tặng Mảnh Asuna",
+      "missionIds": [
+        10161,
+        10162,
+        10163,
+        10164
+      ],
+      "rewardItemId": 1631514,
+      "rewardCount": 25,
+      "picId": 16,
+      "banId": 16,
+      "jump": 0
+    },
+    {
+      "id": 17,
+      "title": "Khảo sát tăng sao 6",
+      "desc": "Tặng Vé Triệu Hồi Cao Cấp",
+      "missionIds": [
+        10171,
+        10172,
+        10173,
+        10174
+      ],
+      "rewardItemId": 1003,
+      "rewardCount": 5,
+      "picId": 17,
+      "banId": 17,
+      "jump": 0
+    },
+    {
+      "id": 18,
+      "title": "Khảo sát tăng sao 7",
+      "desc": "Tặng Kim Cương",
+      "missionIds": [
+        10181,
+        10182,
+        10183,
+        10184
+      ],
+      "rewardItemId": 8002,
+      "rewardCount": 750,
+      "picId": 18,
+      "banId": 18,
+      "jump": 0
+    },
+    {
+      "id": 19,
+      "title": "Khảo sát tăng sao 8",
+      "desc": "Tặng Đá Tiến Bậc",
+      "missionIds": [
+        10191,
+        10192,
+        10193,
+        10194
+      ],
+      "rewardItemId": 1001,
+      "rewardCount": 750,
+      "picId": 19,
+      "banId": 19,
+      "jump": 0
+    },
+    {
+      "id": 20,
+      "title": "Khảo sát tăng sao 9",
+      "desc": "Tặng Vàng",
+      "missionIds": [
+        10201,
+        10202,
+        10203,
+        10204
+      ],
+      "rewardItemId": 8001,
+      "rewardCount": 4000000,
+      "picId": 20,
+      "banId": 20,
+      "jump": 0
+    },
+    {
+      "id": 21,
+      "title": "Giấy Phép Thợ Săn 2 Sao",
+      "desc": "Tặng Vé Tầm Bảo Cao Cấp",
+      "missionIds": [
+        10211,
+        10212,
+        10213,
+        10214
+      ],
+      "rewardItemId": 1005,
+      "rewardCount": 1,
+      "picId": 21,
+      "banId": 21,
+      "jump": 0
+    },
+    {
+      "id": 22,
+      "title": "Xác minh cống hiến 1",
+      "desc": "Tặng Bảo Thạch Ma Lực",
+      "missionIds": [
+        10221,
+        10222,
+        10223,
+        10224
+      ],
+      "rewardItemId": 1008,
+      "rewardCount": 1,
+      "picId": 22,
+      "banId": 22,
+      "jump": 0
+    },
+    {
+      "id": 23,
+      "title": "Xác minh cống hiến 2",
+      "desc": "Tặng Mảnh Asuna",
+      "missionIds": [
+        10231,
+        10232,
+        10233,
+        10234
+      ],
+      "rewardItemId": 1631514,
+      "rewardCount": 25,
+      "picId": 23,
+      "banId": 23,
+      "jump": 0
+    },
+    {
+      "id": 24,
+      "title": "Xác minh cống hiến 3",
+      "desc": "Tặng Mảnh Asuna",
+      "missionIds": [
+        10241,
+        10242,
+        10243,
+        10244
+      ],
+      "rewardItemId": 1631514,
+      "rewardCount": 25,
+      "picId": 24,
+      "banId": 24,
+      "jump": 0
+    },
+    {
+      "id": 25,
+      "title": "Xác minh cống hiến 4",
+      "desc": "Tặng Vé Triệu Hồi Cao Cấp",
+      "missionIds": [
+        10251,
+        10252,
+        10253,
+        10254
+      ],
+      "rewardItemId": 1003,
+      "rewardCount": 5,
+      "picId": 25,
+      "banId": 25,
+      "jump": 0
+    },
+    {
+      "id": 26,
+      "title": "Xác minh cống hiến 5",
+      "desc": "Tặng Kim Cương",
+      "missionIds": [
+        10261,
+        10262,
+        10263,
+        10264
+      ],
+      "rewardItemId": 8002,
+      "rewardCount": 750,
+      "picId": 26,
+      "banId": 26,
+      "jump": 0
+    },
+    {
+      "id": 27,
+      "title": "Xác minh cống hiến 6",
+      "desc": "Tặng Đá Tiến Bậc",
+      "missionIds": [
+        10271,
+        10272,
+        10273,
+        10274
+      ],
+      "rewardItemId": 1001,
+      "rewardCount": 750,
+      "picId": 27,
+      "banId": 27,
+      "jump": 0
+    },
+    {
+      "id": 28,
+      "title": "Xác minh cống hiến 7",
+      "desc": "Tặng Vàng",
+      "missionIds": [
+        10281,
+        10282,
+        10283,
+        10284
+      ],
+      "rewardItemId": 8001,
+      "rewardCount": 4000000,
+      "picId": 28,
+      "banId": 28,
+      "jump": 0
+    },
+    {
+      "id": 29,
+      "title": "Xác minh cống hiến 8",
+      "desc": "Tặng Vé Tầm Bảo Cao Cấp",
+      "missionIds": [
+        10291,
+        10292,
+        10293,
+        10294
+      ],
+      "rewardItemId": 1005,
+      "rewardCount": 1,
+      "picId": 29,
+      "banId": 29,
+      "jump": 0
+    },
+    {
+      "id": 30,
+      "title": "Xác minh cống hiến 9",
+      "desc": "Tặng Bảo Thạch Ma Lực",
+      "missionIds": [
+        10301,
+        10302,
+        10303,
+        10304
+      ],
+      "rewardItemId": 1008,
+      "rewardCount": 1,
+      "picId": 30,
+      "banId": 30,
+      "jump": 0
+    },
+    {
+      "id": 31,
+      "title": "Giấy Phép Thợ Săn 3 Sao",
+      "desc": "Tặng Mảnh Asuna",
+      "missionIds": [
+        10311,
+        10312,
+        10313,
+        10314
+      ],
+      "rewardItemId": 1631514,
+      "rewardCount": 50,
+      "picId": 31,
+      "banId": 31,
+      "jump": 0
+    },
+    {
+      "id": 32,
+      "title": "Tốt nghiệp",
+      "desc": "Chúc mừng tốt nghiệp",
+      "missionIds": [],
+      "rewardItemId": 0,
+      "rewardCount": 0,
+      "picId": 0,
+      "banId": 0,
+      "jump": 0
+    }
+  ],
+  "hunterMissions": [
+    {
+      "id": 10011,
+      "open": 23,
+      "type": 68,
+      "group": 1001,
+      "index": 1,
+      "name": "Vượt ải chính 76",
+      "param": 0,
+      "target": 76,
+      "dropId": 29201,
+      "jumpId": 1,
+      "compareType": 1,
+      "order": 1
+    },
+    {
+      "id": 10012,
+      "open": 23,
+      "type": 9,
+      "group": 1001,
+      "index": 2,
+      "name": "Nhận nhiệm vụ Lịch Luyện 3 lần",
+      "param": 0,
+      "target": 3,
+      "dropId": 29203,
+      "jumpId": 1,
+      "compareType": 1,
+      "order": 2
+    },
+    {
+      "id": 10013,
+      "open": 23,
+      "type": 80,
+      "group": 1001,
+      "index": 3,
+      "name": "Thêm 1 bạn",
+      "param": 0,
+      "target": 1,
+      "dropId": 29204,
+      "jumpId": 35,
+      "compareType": 1,
+      "order": 3
+    },
+    {
+      "id": 10014,
+      "open": 23,
+      "type": 104,
+      "group": 1001,
+      "index": 4,
+      "name": "Chat ở kênh Thế Giới 1 lần",
+      "param": 0,
+      "target": 1,
+      "dropId": 29205,
+      "jumpId": 74,
+      "compareType": 1,
+      "order": 4
+    },
+    {
+      "id": 10015,
+      "open": 23,
+      "type": 111,
+      "group": 1001,
+      "index": 5,
+      "name": "Viễn Chinh Bụi Sao-vượt 1 ải",
+      "param": 0,
+      "target": 1,
+      "dropId": 29206,
+      "jumpId": 165,
+      "compareType": 1,
+      "order": 5
+    },
+    {
+      "id": 10021,
+      "open": 23,
+      "type": 68,
+      "group": 1002,
+      "index": 1,
+      "name": "Vượt ải chính 82",
+      "param": 0,
+      "target": 82,
+      "dropId": 29205,
+      "jumpId": 1,
+      "compareType": 1,
+      "order": 1
+    },
+    {
+      "id": 10022,
+      "open": 23,
+      "type": 106,
+      "group": 1002,
+      "index": 2,
+      "name": "Tích lũy tốn ở Tiệm 150 Kim Cương",
+      "param": 0,
+      "target": 150,
+      "dropId": 29207,
+      "jumpId": 21,
+      "compareType": 1,
+      "order": 2
+    },
+    {
+      "id": 10023,
+      "open": 23,
+      "type": 105,
+      "group": 1002,
+      "index": 3,
+      "name": "Vượt ải Thợ Săn x Thí Luyện 18",
+      "param": 0,
+      "target": 18,
+      "dropId": 29206,
+      "jumpId": 257,
+      "compareType": 1,
+      "order": 3
+    },
+    {
+      "id": 10024,
+      "open": 23,
+      "type": 46,
+      "group": 1002,
+      "index": 4,
+      "name": "Vượt ải Tháp Vô Tận tầng 25",
+      "param": 0,
+      "target": 25,
+      "dropId": 29207,
+      "jumpId": 2,
+      "compareType": 1,
+      "order": 4
+    },
+    {
+      "id": 10031,
+      "open": 23,
+      "type": 68,
+      "group": 1003,
+      "index": 1,
+      "name": "Vượt ải chính 88",
+      "param": 0,
+      "target": 88,
+      "dropId": 29205,
+      "jumpId": 1,
+      "compareType": 1,
+      "order": 1
+    },
+    {
+      "id": 10032,
+      "open": 23,
+      "type": 89,
+      "group": 1003,
+      "index": 2,
+      "name": "Chiến đấu chính-ra trận 5 anh hùng 5 sao",
+      "param": 5,
+      "target": 5,
+      "dropId": 29208,
+      "jumpId": 16,
+      "compareType": 1,
+      "order": 2
+    },
+    {
+      "id": 10033,
+      "open": 23,
+      "type": 107,
+      "group": 1003,
+      "index": 3,
+      "name": "Khiêu chiến phụ bản EXP 2 lần",
+      "param": 0,
+      "target": 2,
+      "dropId": 29207,
+      "jumpId": 47,
+      "compareType": 1,
+      "order": 3
+    },
+    {
+      "id": 10034,
+      "open": 23,
+      "type": 106,
+      "group": 1003,
+      "index": 4,
+      "name": "Tích lũy tốn ở Tiệm 500 Kim Cương",
+      "param": 0,
+      "target": 500,
+      "dropId": 29202,
+      "jumpId": 21,
+      "compareType": 1,
+      "order": 4
+    },
+    {
+      "id": 10041,
+      "open": 23,
+      "type": 68,
+      "group": 1004,
+      "index": 1,
+      "name": "Vượt ải chính 94",
+      "param": 0,
+      "target": 94,
+      "dropId": 29205,
+      "jumpId": 1,
+      "compareType": 1,
+      "order": 1
+    },
+    {
+      "id": 10042,
+      "open": 23,
+      "type": 105,
+      "group": 1004,
+      "index": 2,
+      "name": "Vượt ải Thợ Săn x Thí Luyện 25",
+      "param": 0,
+      "target": 25,
+      "dropId": 29207,
+      "jumpId": 257,
+      "compareType": 1,
+      "order": 2
+    },
+    {
+      "id": 10043,
+      "open": 23,
+      "type": 60,
+      "group": 1004,
+      "index": 3,
+      "name": "Tham gia Khiêu Chiến Giới Hạn-1 lần",
+      "param": 0,
+      "target": 1,
+      "dropId": 29208,
+      "jumpId": 22,
+      "compareType": 1,
+      "order": 3
+    },
+    {
+      "id": 10044,
+      "open": 23,
+      "type": 108,
+      "group": 1004,
+      "index": 4,
+      "name": "Sôi nổi ngày đạt 100",
+      "param": 0,
+      "target": 100,
+      "dropId": 29206,
+      "jumpId": 37,
+      "compareType": 1,
+      "order": 4
+    },
+    {
+      "id": 10051,
+      "open": 23,
+      "type": 68,
+      "group": 1005,
+      "index": 1,
+      "name": "Ải chính-vượt ải 100",
+      "param": 0,
+      "target": 100,
+      "dropId": 29205,
+      "jumpId": 1,
+      "compareType": 1,
+      "order": 1
+    },
+    {
+      "id": 10052,
+      "open": 23,
+      "type": 46,
+      "group": 1005,
+      "index": 2,
+      "name": "Vượt ải Tháp Vô Tận tầng 35",
+      "param": 0,
+      "target": 35,
+      "dropId": 29206,
+      "jumpId": 2,
+      "compareType": 1,
+      "order": 2
+    },
+    {
+      "id": 10053,
+      "open": 23,
+      "type": 14,
+      "group": 1005,
+      "index": 3,
+      "name": "Có 3 anh hùng cấp 60 bất kỳ",
+      "param": 60,
+      "target": 3,
+      "dropId": 29202,
+      "jumpId": 16,
+      "compareType": 1,
+      "order": 3
+    },
+    {
+      "id": 10054,
+      "open": 23,
+      "type": 57,
+      "group": 1005,
+      "index": 4,
+      "name": "Mua vật phẩm ở Tiệm 10 lần",
+      "param": 0,
+      "target": 10,
+      "dropId": 29208,
+      "jumpId": 21,
+      "compareType": 1,
+      "order": 4
+    },
+    {
+      "id": 10061,
+      "open": 23,
+      "type": 68,
+      "group": 1006,
+      "index": 1,
+      "name": "Vượt ải chính 106",
+      "param": 0,
+      "target": 106,
+      "dropId": 29205,
+      "jumpId": 1,
+      "compareType": 1,
+      "order": 1
+    },
+    {
+      "id": 10063,
+      "open": 23,
+      "type": 115,
+      "group": 1006,
+      "index": 3,
+      "name": "Kỹ năng Thần Khí đạt cấp 2",
+      "param": 0,
+      "target": 2,
+      "dropId": 29209,
+      "jumpId": 12,
+      "compareType": 1,
+      "order": 3
+    },
+    {
+      "id": 10064,
+      "open": 23,
+      "type": 114,
+      "group": 1006,
+      "index": 4,
+      "name": "Đổi Vàng 10 lần",
+      "param": 0,
+      "target": 10,
+      "dropId": 29202,
+      "jumpId": 18,
+      "compareType": 1,
+      "order": 4
+    },
+    {
+      "id": 10071,
+      "open": 23,
+      "type": 68,
+      "group": 1007,
+      "index": 1,
+      "name": "Vượt ải chính 112",
+      "param": 0,
+      "target": 112,
+      "dropId": 29205,
+      "jumpId": 1,
+      "compareType": 1,
+      "order": 1
+    },
+    {
+      "id": 10072,
+      "open": 23,
+      "type": 111,
+      "group": 1007,
+      "index": 2,
+      "name": "Viễn Chinh Bụi Sao-vượt 2 ải",
+      "param": 0,
+      "target": 2,
+      "dropId": 29209,
+      "jumpId": 165,
+      "compareType": 1,
+      "order": 2
+    },
+    {
+      "id": 10073,
+      "open": 23,
+      "type": 14,
+      "group": 1007,
+      "index": 3,
+      "name": "Có 3 anh hùng cấp 80 bất kỳ",
+      "param": 80,
+      "target": 3,
+      "dropId": 29202,
+      "jumpId": 16,
+      "compareType": 1,
+      "order": 3
+    },
+    {
+      "id": 10074,
+      "open": 23,
+      "type": 60,
+      "group": 1007,
+      "index": 4,
+      "name": "Khiêu Chiến Giới Hạn-vượt ải 30",
+      "param": 0,
+      "target": 30,
+      "dropId": 29206,
+      "jumpId": 22,
+      "compareType": 1,
+      "order": 4
+    },
+    {
+      "id": 10075,
+      "open": 23,
+      "type": 46,
+      "group": 1007,
+      "index": 5,
+      "name": "Vượt ải Tháp Vô Tận tầng 60",
+      "param": 0,
+      "target": 60,
+      "dropId": 29206,
+      "jumpId": 2,
+      "compareType": 1,
+      "order": 5
+    },
+    {
+      "id": 10081,
+      "open": 23,
+      "type": 68,
+      "group": 1008,
+      "index": 1,
+      "name": "Vượt ải chính 118",
+      "param": 0,
+      "target": 118,
+      "dropId": 29205,
+      "jumpId": 1,
+      "compareType": 1,
+      "order": 1
+    },
+    {
+      "id": 10083,
+      "open": 23,
+      "type": 4,
+      "group": 1008,
+      "index": 3,
+      "name": "Tốc chiến 10 lần",
+      "param": 0,
+      "target": 10,
+      "dropId": 29202,
+      "jumpId": 1,
+      "compareType": 1,
+      "order": 3
+    },
+    {
+      "id": 10084,
+      "open": 23,
+      "type": 28,
+      "group": 1008,
+      "index": 4,
+      "name": "Khiêu chiến 1 lần Thánh Điện Dũng Sĩ",
+      "param": 0,
+      "target": 1,
+      "dropId": 29209,
+      "jumpId": 51,
+      "compareType": 1,
+      "order": 4
+    },
+    {
+      "id": 10085,
+      "open": 23,
+      "type": 105,
+      "group": 1008,
+      "index": 5,
+      "name": "Thợ Săn x Thí Luyện-vượt ải 30",
+      "param": 0,
+      "target": 30,
+      "dropId": 29202,
+      "jumpId": 257,
+      "compareType": 1,
+      "order": 5
+    },
+    {
+      "id": 10091,
+      "open": 23,
+      "type": 68,
+      "group": 1009,
+      "index": 1,
+      "name": "Vượt ải chính 124",
+      "param": 0,
+      "target": 124,
+      "dropId": 29205,
+      "jumpId": 1,
+      "compareType": 1,
+      "order": 1
+    },
+    {
+      "id": 10092,
+      "open": 23,
+      "type": 60,
+      "group": 1009,
+      "index": 2,
+      "name": "Khiêu Chiến Giới Hạn-vượt ải 50",
+      "param": 0,
+      "target": 50,
+      "dropId": 29203,
+      "jumpId": 22,
+      "compareType": 1,
+      "order": 2
+    },
+    {
+      "id": 10093,
+      "open": 23,
+      "type": 46,
+      "group": 1009,
+      "index": 3,
+      "name": "Vượt ải Tháp Vô Tận tầng 45",
+      "param": 0,
+      "target": 45,
+      "dropId": 29202,
+      "jumpId": 2,
+      "compareType": 1,
+      "order": 3
+    },
+    {
+      "id": 10094,
+      "open": 23,
+      "type": 18,
+      "group": 1009,
+      "index": 4,
+      "name": "Có 1 anh hùng 6 sao bất kỳ",
+      "param": 6,
+      "target": 1,
+      "dropId": 29206,
+      "jumpId": 16,
+      "compareType": 1,
+      "order": 4
+    },
+    {
+      "id": 10101,
+      "open": 23,
+      "type": 68,
+      "group": 1010,
+      "index": 1,
+      "name": "Ải chính-vượt ải 130",
+      "param": 0,
+      "target": 130,
+      "dropId": 29205,
+      "jumpId": 1,
+      "compareType": 1,
+      "order": 1
+    },
+    {
+      "id": 10102,
+      "open": 23,
+      "type": 39,
+      "group": 1010,
+      "index": 2,
+      "name": "Vượt 1 tầng Mê Cung Ảo Cảnh",
+      "param": 0,
+      "target": 1,
+      "dropId": 29208,
+      "jumpId": 13,
+      "compareType": 1,
+      "order": 2
+    },
+    {
+      "id": 10103,
+      "open": 23,
+      "type": 105,
+      "group": 1010,
+      "index": 3,
+      "name": "Thợ Săn x Thí Luyện- vượt ải 50",
+      "param": 0,
+      "target": 50,
+      "dropId": 29206,
+      "jumpId": 257,
+      "compareType": 1,
+      "order": 3
+    },
+    {
+      "id": 10104,
+      "open": 23,
+      "type": 18,
+      "group": 1010,
+      "index": 4,
+      "name": "Có 2 anh hùng 6 sao bất kỳ",
+      "param": 6,
+      "target": 2,
+      "dropId": 29207,
+      "jumpId": 16,
+      "compareType": 1,
+      "order": 4
+    },
+    {
+      "id": 10111,
+      "open": 23,
+      "type": 68,
+      "group": 1011,
+      "index": 1,
+      "name": "Vượt ải chính 136",
+      "param": 0,
+      "target": 136,
+      "dropId": 29205,
+      "jumpId": 1,
+      "compareType": 1,
+      "order": 1
+    },
+    {
+      "id": 10112,
+      "open": 23,
+      "type": 14,
+      "group": 1011,
+      "index": 2,
+      "name": "Có 3 anh hùng cấp 100 bất kỳ",
+      "param": 100,
+      "target": 3,
+      "dropId": 29209,
+      "jumpId": 16,
+      "compareType": 1,
+      "order": 2
+    },
+    {
+      "id": 10113,
+      "open": 23,
+      "type": 46,
+      "group": 1011,
+      "index": 3,
+      "name": "Vượt ải Tháp Vô Tận tầng 75",
+      "param": 0,
+      "target": 75,
+      "dropId": 29204,
+      "jumpId": 2,
+      "compareType": 1,
+      "order": 3
+    },
+    {
+      "id": 10114,
+      "open": 23,
+      "type": 60,
+      "group": 1011,
+      "index": 4,
+      "name": "Vượt ải Khiêu Chiến Giới Hạn 75",
+      "param": 0,
+      "target": 75,
+      "dropId": 29208,
+      "jumpId": 22,
+      "compareType": 1,
+      "order": 4
+    },
+    {
+      "id": 10121,
+      "open": 23,
+      "type": 68,
+      "group": 1012,
+      "index": 1,
+      "name": "Vượt ải chính 142",
+      "param": 0,
+      "target": 142,
+      "dropId": 29205,
+      "jumpId": 1,
+      "compareType": 1,
+      "order": 1
+    },
+    {
+      "id": 10122,
+      "open": 23,
+      "type": 105,
+      "group": 1012,
+      "index": 2,
+      "name": "Thợ Săn x Thí Luyện- vượt ải 70",
+      "param": 0,
+      "target": 70,
+      "dropId": 29202,
+      "jumpId": 257,
+      "compareType": 1,
+      "order": 2
+    },
+    {
+      "id": 10123,
+      "open": 23,
+      "type": 39,
+      "group": 1012,
+      "index": 3,
+      "name": "Mê Cung Ảo Cảnh đạt tầng 5",
+      "param": 0,
+      "target": 5,
+      "dropId": 29203,
+      "jumpId": 13,
+      "compareType": 1,
+      "order": 3
+    },
+    {
+      "id": 10124,
+      "open": 23,
+      "type": 18,
+      "group": 1012,
+      "index": 4,
+      "name": "Có 3 anh hùng 6 sao bất kỳ",
+      "param": 6,
+      "target": 3,
+      "dropId": 29207,
+      "jumpId": 16,
+      "compareType": 1,
+      "order": 4
+    },
+    {
+      "id": 10131,
+      "open": 23,
+      "type": 68,
+      "group": 1013,
+      "index": 1,
+      "name": "Vượt ải chính 148",
+      "param": 0,
+      "target": 148,
+      "dropId": 29205,
+      "jumpId": 1,
+      "compareType": 1,
+      "order": 1
+    },
+    {
+      "id": 10133,
+      "open": 23,
+      "type": 46,
+      "group": 1013,
+      "index": 3,
+      "name": "Tháp Vô Tận-vượt ải tầng 100",
+      "param": 0,
+      "target": 100,
+      "dropId": 29202,
+      "jumpId": 2,
+      "compareType": 1,
+      "order": 3
+    },
+    {
+      "id": 10134,
+      "open": 23,
+      "type": 111,
+      "group": 1013,
+      "index": 4,
+      "name": "Viễn Chinh Bụi Sao-vượt 3 ải",
+      "param": 0,
+      "target": 3,
+      "dropId": 29206,
+      "jumpId": 165,
+      "compareType": 1,
+      "order": 4
+    },
+    {
+      "id": 10141,
+      "open": 23,
+      "type": 68,
+      "group": 1014,
+      "index": 1,
+      "name": "Vượt ải chính 154",
+      "param": 0,
+      "target": 154,
+      "dropId": 29205,
+      "jumpId": 1,
+      "compareType": 1,
+      "order": 1
+    },
+    {
+      "id": 10142,
+      "open": 23,
+      "type": 39,
+      "group": 1014,
+      "index": 2,
+      "name": "Mê Cung Ảo Cảnh đạt tầng 7",
+      "param": 0,
+      "target": 7,
+      "dropId": 29209,
+      "jumpId": 13,
+      "compareType": 1,
+      "order": 2
+    },
+    {
+      "id": 10143,
+      "open": 23,
+      "type": 105,
+      "group": 1014,
+      "index": 3,
+      "name": "Vượt ải Thợ Săn x Thí Luyện 85",
+      "param": 0,
+      "target": 85,
+      "dropId": 29208,
+      "jumpId": 257,
+      "compareType": 1,
+      "order": 3
+    },
+    {
+      "id": 10144,
+      "open": 23,
+      "type": 18,
+      "group": 1014,
+      "index": 4,
+      "name": "Có 1 anh hùng 7 sao bất kỳ",
+      "param": 7,
+      "target": 1,
+      "dropId": 29208,
+      "jumpId": 16,
+      "compareType": 1,
+      "order": 4
+    },
+    {
+      "id": 10151,
+      "open": 23,
+      "type": 68,
+      "group": 1015,
+      "index": 1,
+      "name": "Ải chính-vượt ải 160",
+      "param": 0,
+      "target": 160,
+      "dropId": 29205,
+      "jumpId": 1,
+      "compareType": 1,
+      "order": 1
+    },
+    {
+      "id": 10152,
+      "open": 23,
+      "type": 14,
+      "group": 1015,
+      "index": 2,
+      "name": "Có 3 anh hùng cấp 145 bất kỳ",
+      "param": 145,
+      "target": 3,
+      "dropId": 29202,
+      "jumpId": 16,
+      "compareType": 1,
+      "order": 2
+    },
+    {
+      "id": 10153,
+      "open": 23,
+      "type": 18,
+      "group": 1015,
+      "index": 3,
+      "name": "Có 2 anh hùng 7 sao bất kỳ",
+      "param": 7,
+      "target": 2,
+      "dropId": 29203,
+      "jumpId": 16,
+      "compareType": 1,
+      "order": 3
+    },
+    {
+      "id": 10154,
+      "open": 23,
+      "type": 46,
+      "group": 1015,
+      "index": 4,
+      "name": "Vượt ải Tháp Vô Tận tầng 130",
+      "param": 0,
+      "target": 130,
+      "dropId": 29207,
+      "jumpId": 2,
+      "compareType": 1,
+      "order": 4
+    },
+    {
+      "id": 10155,
+      "open": 23,
+      "type": 60,
+      "group": 1015,
+      "index": 5,
+      "name": "Khiêu Chiến Giới Hạn-vượt ải 150",
+      "param": 0,
+      "target": 150,
+      "dropId": 29203,
+      "jumpId": 22,
+      "compareType": 1,
+      "order": 5
+    },
+    {
+      "id": 10161,
+      "open": 23,
+      "type": 68,
+      "group": 1016,
+      "index": 1,
+      "name": "Ải chính-vượt ải 165",
+      "param": 0,
+      "target": 165,
+      "dropId": 29205,
+      "jumpId": 1,
+      "compareType": 1,
+      "order": 1
+    },
+    {
+      "id": 10162,
+      "open": 23,
+      "type": 39,
+      "group": 1016,
+      "index": 2,
+      "name": "Mê Cung Ảo Cảnh đạt tầng 10",
+      "param": 0,
+      "target": 10,
+      "dropId": 29206,
+      "jumpId": 13,
+      "compareType": 1,
+      "order": 2
+    },
+    {
+      "id": 10163,
+      "open": 23,
+      "type": 105,
+      "group": 1016,
+      "index": 3,
+      "name": "Thợ Săn x Thí Luyện- vượt ải 100",
+      "param": 0,
+      "target": 100,
+      "dropId": 29207,
+      "jumpId": 257,
+      "compareType": 1,
+      "order": 3
+    },
+    {
+      "id": 10164,
+      "open": 23,
+      "type": 18,
+      "group": 1016,
+      "index": 4,
+      "name": "Có 3 anh hùng 7 sao bất kỳ",
+      "param": 7,
+      "target": 3,
+      "dropId": 29209,
+      "jumpId": 16,
+      "compareType": 1,
+      "order": 4
+    },
+    {
+      "id": 10171,
+      "open": 23,
+      "type": 68,
+      "group": 1017,
+      "index": 1,
+      "name": "Ải chính-vượt ải 170",
+      "param": 0,
+      "target": 170,
+      "dropId": 29205,
+      "jumpId": 1,
+      "compareType": 1,
+      "order": 1
+    },
+    {
+      "id": 10172,
+      "open": 23,
+      "type": 18,
+      "group": 1017,
+      "index": 2,
+      "name": "Có 1 anh hùng 8 sao bất kỳ",
+      "param": 8,
+      "target": 1,
+      "dropId": 29207,
+      "jumpId": 16,
+      "compareType": 1,
+      "order": 2
+    },
+    {
+      "id": 10173,
+      "open": 23,
+      "type": 46,
+      "group": 1017,
+      "index": 3,
+      "name": "Vượt ải Tháp Vô Tận tầng 170",
+      "param": 0,
+      "target": 170,
+      "dropId": 29204,
+      "jumpId": 2,
+      "compareType": 1,
+      "order": 3
+    },
+    {
+      "id": 10174,
+      "open": 23,
+      "type": 60,
+      "group": 1017,
+      "index": 4,
+      "name": "Khiêu Chiến Giới Hạn-vượt ải 200",
+      "param": 0,
+      "target": 200,
+      "dropId": 29209,
+      "jumpId": 22,
+      "compareType": 1,
+      "order": 4
+    },
+    {
+      "id": 10181,
+      "open": 23,
+      "type": 68,
+      "group": 1018,
+      "index": 1,
+      "name": "Ải chính-vượt ải 175",
+      "param": 0,
+      "target": 175,
+      "dropId": 29205,
+      "jumpId": 1,
+      "compareType": 1,
+      "order": 1
+    },
+    {
+      "id": 10182,
+      "open": 23,
+      "type": 39,
+      "group": 1018,
+      "index": 2,
+      "name": "Mê Cung Ảo Cảnh đạt tầng 15",
+      "param": 0,
+      "target": 15,
+      "dropId": 29209,
+      "jumpId": 13,
+      "compareType": 1,
+      "order": 2
+    },
+    {
+      "id": 10183,
+      "open": 23,
+      "type": 105,
+      "group": 1018,
+      "index": 3,
+      "name": "Thợ Săn x Thí Luyện- vượt ải 110",
+      "param": 0,
+      "target": 110,
+      "dropId": 29207,
+      "jumpId": 257,
+      "compareType": 1,
+      "order": 3
+    },
+    {
+      "id": 10184,
+      "open": 23,
+      "type": 111,
+      "group": 1018,
+      "index": 4,
+      "name": "Viễn Chinh Bụi Sao-vượt 4 ải",
+      "param": 0,
+      "target": 4,
+      "dropId": 29208,
+      "jumpId": 165,
+      "compareType": 1,
+      "order": 4
+    },
+    {
+      "id": 10191,
+      "open": 23,
+      "type": 68,
+      "group": 1019,
+      "index": 1,
+      "name": "Ải chính-vượt ải 180",
+      "param": 0,
+      "target": 180,
+      "dropId": 29205,
+      "jumpId": 1,
+      "compareType": 1,
+      "order": 1
+    },
+    {
+      "id": 10192,
+      "open": 23,
+      "type": 14,
+      "group": 1019,
+      "index": 2,
+      "name": "Có 3 anh hùng cấp 165 bất kỳ",
+      "param": 165,
+      "target": 3,
+      "dropId": 29203,
+      "jumpId": 16,
+      "compareType": 1,
+      "order": 2
+    },
+    {
+      "id": 10193,
+      "open": 23,
+      "type": 46,
+      "group": 1019,
+      "index": 3,
+      "name": "Vượt ải Tháp Vô Tận tầng 210",
+      "param": 0,
+      "target": 210,
+      "dropId": 29204,
+      "jumpId": 2,
+      "compareType": 1,
+      "order": 3
+    },
+    {
+      "id": 10194,
+      "open": 23,
+      "type": 60,
+      "group": 1019,
+      "index": 4,
+      "name": "Khiêu Chiến Giới Hạn-vượt ải 250",
+      "param": 0,
+      "target": 250,
+      "dropId": 29202,
+      "jumpId": 22,
+      "compareType": 1,
+      "order": 4
+    },
+    {
+      "id": 10201,
+      "open": 23,
+      "type": 68,
+      "group": 1020,
+      "index": 1,
+      "name": "Ải chính-vượt ải 190",
+      "param": 0,
+      "target": 190,
+      "dropId": 29205,
+      "jumpId": 1,
+      "compareType": 1,
+      "order": 1
+    },
+    {
+      "id": 10202,
+      "open": 23,
+      "type": 39,
+      "group": 1020,
+      "index": 2,
+      "name": "Mê Cung Ảo Cảnh đạt tầng 20",
+      "param": 0,
+      "target": 20,
+      "dropId": 29208,
+      "jumpId": 13,
+      "compareType": 1,
+      "order": 2
+    },
+    {
+      "id": 10203,
+      "open": 23,
+      "type": 105,
+      "group": 1020,
+      "index": 3,
+      "name": "Thợ Săn x Thí Luyện- vượt ải 120",
+      "param": 0,
+      "target": 120,
+      "dropId": 29209,
+      "jumpId": 257,
+      "compareType": 1,
+      "order": 3
+    },
+    {
+      "id": 10204,
+      "open": 23,
+      "type": 14,
+      "group": 1020,
+      "index": 4,
+      "name": "Có 1 anh hùng cấp 185 bất kỳ",
+      "param": 185,
+      "target": 1,
+      "dropId": 29204,
+      "jumpId": 16,
+      "compareType": 1,
+      "order": 4
+    },
+    {
+      "id": 10211,
+      "open": 23,
+      "type": 68,
+      "group": 1021,
+      "index": 1,
+      "name": "Ải chính-vượt ải 200",
+      "param": 0,
+      "target": 200,
+      "dropId": 29205,
+      "jumpId": 1,
+      "compareType": 1,
+      "order": 1
+    },
+    {
+      "id": 10212,
+      "open": 23,
+      "type": 18,
+      "group": 1021,
+      "index": 2,
+      "name": "Có 2 anh hùng 8 sao bất kỳ",
+      "param": 8,
+      "target": 2,
+      "dropId": 29202,
+      "jumpId": 16,
+      "compareType": 1,
+      "order": 2
+    },
+    {
+      "id": 10213,
+      "open": 23,
+      "type": 46,
+      "group": 1021,
+      "index": 3,
+      "name": "Tháp Vô Tận-vượt ải tầng 250",
+      "param": 0,
+      "target": 250,
+      "dropId": 29204,
+      "jumpId": 2,
+      "compareType": 1,
+      "order": 3
+    },
+    {
+      "id": 10214,
+      "open": 23,
+      "type": 60,
+      "group": 1021,
+      "index": 4,
+      "name": "Khiêu Chiến Giới Hạn-vượt ải 300",
+      "param": 0,
+      "target": 300,
+      "dropId": 29209,
+      "jumpId": 22,
+      "compareType": 1,
+      "order": 4
+    },
+    {
+      "id": 10221,
+      "open": 23,
+      "type": 68,
+      "group": 1022,
+      "index": 1,
+      "name": "Ải chính-vượt ải 210",
+      "param": 0,
+      "target": 210,
+      "dropId": 29205,
+      "jumpId": 1,
+      "compareType": 1,
+      "order": 1
+    },
+    {
+      "id": 10222,
+      "open": 23,
+      "type": 111,
+      "group": 1022,
+      "index": 2,
+      "name": "Viễn Chinh Bụi Sao-vượt 5 ải",
+      "param": 0,
+      "target": 5,
+      "dropId": 29202,
+      "jumpId": 165,
+      "compareType": 1,
+      "order": 2
+    },
+    {
+      "id": 10223,
+      "open": 23,
+      "type": 105,
+      "group": 1022,
+      "index": 3,
+      "name": "Thợ Săn x Thí Luyện-vượt ải 130",
+      "param": 0,
+      "target": 130,
+      "dropId": 29208,
+      "jumpId": 257,
+      "compareType": 1,
+      "order": 3
+    },
+    {
+      "id": 10224,
+      "open": 23,
+      "type": 39,
+      "group": 1022,
+      "index": 4,
+      "name": "Mê Cung Ảo Cảnh đạt tầng 25",
+      "param": 0,
+      "target": 25,
+      "dropId": 29207,
+      "jumpId": 13,
+      "compareType": 1,
+      "order": 4
+    },
+    {
+      "id": 10231,
+      "open": 23,
+      "type": 68,
+      "group": 1023,
+      "index": 1,
+      "name": "Ải chính-vượt ải 220",
+      "param": 0,
+      "target": 220,
+      "dropId": 29205,
+      "jumpId": 1,
+      "compareType": 1,
+      "order": 1
+    },
+    {
+      "id": 10232,
+      "open": 23,
+      "type": 18,
+      "group": 1023,
+      "index": 2,
+      "name": "Có 3 anh hùng 8 sao bất kỳ",
+      "param": 8,
+      "target": 3,
+      "dropId": 29209,
+      "jumpId": 16,
+      "compareType": 1,
+      "order": 2
+    },
+    {
+      "id": 10233,
+      "open": 23,
+      "type": 46,
+      "group": 1023,
+      "index": 3,
+      "name": "Tháp Vô Tận-vượt ải tầng 300",
+      "param": 0,
+      "target": 300,
+      "dropId": 29202,
+      "jumpId": 2,
+      "compareType": 1,
+      "order": 3
+    },
+    {
+      "id": 10234,
+      "open": 23,
+      "type": 60,
+      "group": 1023,
+      "index": 4,
+      "name": "Khiêu Chiến Giới Hạn-vượt ải 350",
+      "param": 0,
+      "target": 350,
+      "dropId": 29206,
+      "jumpId": 22,
+      "compareType": 1,
+      "order": 4
+    },
+    {
+      "id": 10241,
+      "open": 23,
+      "type": 68,
+      "group": 1024,
+      "index": 1,
+      "name": "Ải chính-vượt ải 230",
+      "param": 0,
+      "target": 230,
+      "dropId": 29205,
+      "jumpId": 1,
+      "compareType": 1,
+      "order": 1
+    },
+    {
+      "id": 10242,
+      "open": 23,
+      "type": 105,
+      "group": 1024,
+      "index": 2,
+      "name": "Thợ Săn x Thí Luyện- vượt ải 140",
+      "param": 0,
+      "target": 140,
+      "dropId": 29203,
+      "jumpId": 257,
+      "compareType": 1,
+      "order": 2
+    },
+    {
+      "id": 10243,
+      "open": 23,
+      "type": 39,
+      "group": 1024,
+      "index": 3,
+      "name": "Mê Cung Ảo Cảnh đạt tầng 30",
+      "param": 0,
+      "target": 30,
+      "dropId": 29207,
+      "jumpId": 13,
+      "compareType": 1,
+      "order": 3
+    },
+    {
+      "id": 10244,
+      "open": 23,
+      "type": 18,
+      "group": 1024,
+      "index": 4,
+      "name": "Có 1 anh hùng 9 sao bất kỳ",
+      "param": 9,
+      "target": 1,
+      "dropId": 29208,
+      "jumpId": 16,
+      "compareType": 1,
+      "order": 4
+    },
+    {
+      "id": 10251,
+      "open": 23,
+      "type": 68,
+      "group": 1025,
+      "index": 1,
+      "name": "Ải chính-vượt ải 240",
+      "param": 0,
+      "target": 240,
+      "dropId": 29205,
+      "jumpId": 1,
+      "compareType": 1,
+      "order": 1
+    },
+    {
+      "id": 10252,
+      "open": 23,
+      "type": 111,
+      "group": 1025,
+      "index": 2,
+      "name": "Viễn Chinh Bụi Sao-vượt 6 ải",
+      "param": 0,
+      "target": 6,
+      "dropId": 29203,
+      "jumpId": 165,
+      "compareType": 1,
+      "order": 2
+    },
+    {
+      "id": 10253,
+      "open": 23,
+      "type": 46,
+      "group": 1025,
+      "index": 3,
+      "name": "Tháp Vô Tận-vượt ải tầng 350",
+      "param": 0,
+      "target": 350,
+      "dropId": 29206,
+      "jumpId": 2,
+      "compareType": 1,
+      "order": 3
+    },
+    {
+      "id": 10254,
+      "open": 23,
+      "type": 60,
+      "group": 1025,
+      "index": 4,
+      "name": "Khiêu Chiến Giới Hạn-vượt ải 400",
+      "param": 0,
+      "target": 400,
+      "dropId": 29204,
+      "jumpId": 22,
+      "compareType": 1,
+      "order": 4
+    },
+    {
+      "id": 10261,
+      "open": 23,
+      "type": 68,
+      "group": 1026,
+      "index": 1,
+      "name": "Ải chính-vượt ải 250",
+      "param": 0,
+      "target": 250,
+      "dropId": 29205,
+      "jumpId": 1,
+      "compareType": 1,
+      "order": 1
+    },
+    {
+      "id": 10262,
+      "open": 23,
+      "type": 39,
+      "group": 1026,
+      "index": 2,
+      "name": "Mê Cung Ảo Cảnh đạt tầng 35",
+      "param": 0,
+      "target": 35,
+      "dropId": 29209,
+      "jumpId": 13,
+      "compareType": 1,
+      "order": 2
+    },
+    {
+      "id": 10263,
+      "open": 23,
+      "type": 105,
+      "group": 1026,
+      "index": 3,
+      "name": "Thợ Săn x Thí Luyện-vượt ải 150",
+      "param": 0,
+      "target": 150,
+      "dropId": 29203,
+      "jumpId": 257,
+      "compareType": 1,
+      "order": 3
+    },
+    {
+      "id": 10264,
+      "open": 23,
+      "type": 14,
+      "group": 1026,
+      "index": 4,
+      "name": "Có 3 anh hùng cấp 185 bất kỳ",
+      "param": 185,
+      "target": 3,
+      "dropId": 29206,
+      "jumpId": 16,
+      "compareType": 1,
+      "order": 4
+    },
+    {
+      "id": 10271,
+      "open": 23,
+      "type": 68,
+      "group": 1027,
+      "index": 1,
+      "name": "Ải chính-vượt ải 260",
+      "param": 0,
+      "target": 260,
+      "dropId": 29205,
+      "jumpId": 1,
+      "compareType": 1,
+      "order": 1
+    },
+    {
+      "id": 10272,
+      "open": 23,
+      "type": 18,
+      "group": 1027,
+      "index": 2,
+      "name": "Có 2 Anh Hùng 9 sao bất kỳ",
+      "param": 9,
+      "target": 2,
+      "dropId": 29206,
+      "jumpId": 16,
+      "compareType": 1,
+      "order": 2
+    },
+    {
+      "id": 10273,
+      "open": 23,
+      "type": 46,
+      "group": 1027,
+      "index": 3,
+      "name": "Tháp Vô Tận-vượt ải tầng 400",
+      "param": 0,
+      "target": 400,
+      "dropId": 29205,
+      "jumpId": 2,
+      "compareType": 1,
+      "order": 3
+    },
+    {
+      "id": 10274,
+      "open": 23,
+      "type": 60,
+      "group": 1027,
+      "index": 4,
+      "name": "Khiêu Chiến Giới Hạn-vượt ải 450",
+      "param": 0,
+      "target": 450,
+      "dropId": 29209,
+      "jumpId": 22,
+      "compareType": 1,
+      "order": 4
+    },
+    {
+      "id": 10281,
+      "open": 23,
+      "type": 68,
+      "group": 1028,
+      "index": 1,
+      "name": "Ải chính-vượt ải 270",
+      "param": 0,
+      "target": 270,
+      "dropId": 29205,
+      "jumpId": 1,
+      "compareType": 1,
+      "order": 1
+    },
+    {
+      "id": 10282,
+      "open": 23,
+      "type": 111,
+      "group": 1028,
+      "index": 2,
+      "name": "Viễn Chinh Bụi Sao-vượt 7 ải",
+      "param": 0,
+      "target": 7,
+      "dropId": 29202,
+      "jumpId": 165,
+      "compareType": 1,
+      "order": 2
+    },
+    {
+      "id": 10283,
+      "open": 23,
+      "type": 39,
+      "group": 1028,
+      "index": 3,
+      "name": "Mê Cung Ảo Cảnh đạt tầng 40",
+      "param": 0,
+      "target": 40,
+      "dropId": 29202,
+      "jumpId": 13,
+      "compareType": 1,
+      "order": 3
+    },
+    {
+      "id": 10284,
+      "open": 23,
+      "type": 105,
+      "group": 1028,
+      "index": 4,
+      "name": "Thợ Săn x Thí Luyện- vượt ải 160",
+      "param": 0,
+      "target": 160,
+      "dropId": 29208,
+      "jumpId": 257,
+      "compareType": 1,
+      "order": 4
+    },
+    {
+      "id": 10291,
+      "open": 23,
+      "type": 68,
+      "group": 1029,
+      "index": 1,
+      "name": "Ải chính-vượt ải 280",
+      "param": 0,
+      "target": 280,
+      "dropId": 29205,
+      "jumpId": 1,
+      "compareType": 1,
+      "order": 1
+    },
+    {
+      "id": 10292,
+      "open": 23,
+      "type": 18,
+      "group": 1029,
+      "index": 2,
+      "name": "Có 3 Anh Hùng 9 sao bất kỳ",
+      "param": 9,
+      "target": 3,
+      "dropId": 29209,
+      "jumpId": 16,
+      "compareType": 1,
+      "order": 2
+    },
+    {
+      "id": 10293,
+      "open": 23,
+      "type": 46,
+      "group": 1029,
+      "index": 3,
+      "name": "Tháp Vô Tận-vượt ải tầng 450",
+      "param": 0,
+      "target": 450,
+      "dropId": 29206,
+      "jumpId": 2,
+      "compareType": 1,
+      "order": 3
+    },
+    {
+      "id": 10294,
+      "open": 23,
+      "type": 60,
+      "group": 1029,
+      "index": 4,
+      "name": "Khiêu Chiến Giới Hạn-vượt ải 500",
+      "param": 0,
+      "target": 500,
+      "dropId": 29207,
+      "jumpId": 22,
+      "compareType": 1,
+      "order": 4
+    },
+    {
+      "id": 10301,
+      "open": 23,
+      "type": 68,
+      "group": 1030,
+      "index": 1,
+      "name": "Ải chính-vượt ải 290",
+      "param": 0,
+      "target": 290,
+      "dropId": 29205,
+      "jumpId": 1,
+      "compareType": 1,
+      "order": 1
+    },
+    {
+      "id": 10302,
+      "open": 23,
+      "type": 39,
+      "group": 1030,
+      "index": 2,
+      "name": "Mê Cung Ảo Cảnh đạt tầng 45",
+      "param": 0,
+      "target": 45,
+      "dropId": 29202,
+      "jumpId": 13,
+      "compareType": 1,
+      "order": 2
+    },
+    {
+      "id": 10303,
+      "open": 23,
+      "type": 105,
+      "group": 1030,
+      "index": 3,
+      "name": "Thợ Săn x Thí Luyện-vượt ải 170",
+      "param": 0,
+      "target": 170,
+      "dropId": 29205,
+      "jumpId": 257,
+      "compareType": 1,
+      "order": 3
+    },
+    {
+      "id": 10304,
+      "open": 23,
+      "type": 14,
+      "group": 1030,
+      "index": 4,
+      "name": "Có 3 anh hùng cấp 205 bất kỳ",
+      "param": 205,
+      "target": 3,
+      "dropId": 29208,
+      "jumpId": 16,
+      "compareType": 1,
+      "order": 4
+    },
+    {
+      "id": 10311,
+      "open": 23,
+      "type": 68,
+      "group": 1031,
+      "index": 1,
+      "name": "Ải chính-vượt ải 300",
+      "param": 0,
+      "target": 300,
+      "dropId": 29205,
+      "jumpId": 1,
+      "compareType": 1,
+      "order": 1
+    },
+    {
+      "id": 10312,
+      "open": 23,
+      "type": 111,
+      "group": 1031,
+      "index": 2,
+      "name": "Viễn Chinh Bụi Sao-vượt 8 ải",
+      "param": 0,
+      "target": 8,
+      "dropId": 29206,
+      "jumpId": 165,
+      "compareType": 1,
+      "order": 2
+    },
+    {
+      "id": 10313,
+      "open": 23,
+      "type": 46,
+      "group": 1031,
+      "index": 3,
+      "name": "Tháp Vô Tận-vượt ải tầng 500",
+      "param": 0,
+      "target": 500,
+      "dropId": 29202,
+      "jumpId": 2,
+      "compareType": 1,
+      "order": 3
+    },
+    {
+      "id": 10314,
+      "open": 23,
+      "type": 60,
+      "group": 1031,
+      "index": 4,
+      "name": "Khiêu Chiến Giới Hạn-vượt ải 600",
+      "param": 0,
+      "target": 600,
+      "dropId": 29209,
+      "jumpId": 22,
+      "compareType": 1,
+      "order": 4
+    }
+  ],
+  "eightDays": [
+    {
+      "day": 1,
+      "title": "Ngày 1",
+      "highlight": false,
+      "heroId": 0,
+      "heroHead": "",
+      "rewards": [
+        {
+          "itemId": 1003,
+          "count": 10
+        },
+        {
+          "itemId": 8002,
+          "count": 500
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "title": "Ngày 2 • Asuna 5★",
+      "highlight": true,
+      "heroId": 31514,
+      "heroHead": "activity_head_315141.png",
+      "rewards": [
+        {
+          "itemId": 1001,
+          "count": 500
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "title": "Ngày 3",
+      "highlight": false,
+      "heroId": 0,
+      "heroHead": "",
+      "rewards": [
+        {
+          "itemId": 8001,
+          "count": 500000
+        },
+        {
+          "itemId": 8005,
+          "count": 300000
+        }
+      ]
+    },
+    {
+      "day": 4,
+      "title": "Ngày 4",
+      "highlight": false,
+      "heroId": 0,
+      "heroHead": "",
+      "rewards": [
+        {
+          "itemId": 1003,
+          "count": 10
+        },
+        {
+          "itemId": 1004,
+          "count": 10
+        }
+      ]
+    },
+    {
+      "day": 5,
+      "title": "Ngày 5",
+      "highlight": false,
+      "heroId": 0,
+      "heroHead": "",
+      "rewards": [
+        {
+          "itemId": 1008,
+          "count": 5
+        },
+        {
+          "itemId": 8002,
+          "count": 800
+        }
+      ]
+    },
+    {
+      "day": 6,
+      "title": "Ngày 6",
+      "highlight": false,
+      "heroId": 0,
+      "heroHead": "",
+      "rewards": [
+        {
+          "itemId": 1005,
+          "count": 5
+        },
+        {
+          "itemId": 1001,
+          "count": 1000
+        }
+      ]
+    },
+    {
+      "day": 7,
+      "title": "Ngày 7",
+      "highlight": false,
+      "heroId": 0,
+      "heroHead": "",
+      "rewards": [
+        {
+          "itemId": 1003,
+          "count": 15
+        },
+        {
+          "itemId": 1600056,
+          "count": 50
+        }
+      ]
+    },
+    {
+      "day": 8,
+      "title": "Ngày 8 • Rem 5★",
+      "highlight": true,
+      "heroId": 24511,
+      "heroHead": "activity_head_245111.png",
+      "rewards": [
+        {
+          "itemId": 8002,
+          "count": 1500
+        }
+      ]
+    }
+  ],
+  "warPass": {
+    "eliteUnlockGemCost": 1280,
+    "buyLevelGemCost": 100,
+    "expPerLevel": 100,
+    "tiers": [
+      {
+        "level": 1,
+        "needExp": 100,
+        "freeRewards": [
+          {
+            "itemId": 8005,
+            "count": 88000
+          }
+        ],
+        "eliteRewards": [
+          {
+            "itemId": 8002,
+            "count": 160
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "needExp": 200,
+        "freeRewards": [
+          {
+            "itemId": 8001,
+            "count": 120000
+          }
+        ],
+        "eliteRewards": [
+          {
+            "itemId": 1003,
+            "count": 2
+          },
+          {
+            "itemId": 1001,
+            "count": 200
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "needExp": 300,
+        "freeRewards": [
+          {
+            "itemId": 8005,
+            "count": 104000
+          }
+        ],
+        "eliteRewards": [
+          {
+            "itemId": 8002,
+            "count": 180
+          }
+        ]
+      },
+      {
+        "level": 4,
+        "needExp": 400,
+        "freeRewards": [
+          {
+            "itemId": 8001,
+            "count": 140000
+          }
+        ],
+        "eliteRewards": [
+          {
+            "itemId": 1003,
+            "count": 2
+          },
+          {
+            "itemId": 1001,
+            "count": 200
+          }
+        ]
+      },
+      {
+        "level": 5,
+        "needExp": 500,
+        "freeRewards": [
+          {
+            "itemId": 1003,
+            "count": 3
+          },
+          {
+            "itemId": 1001,
+            "count": 300
+          }
+        ],
+        "eliteRewards": [
+          {
+            "itemId": 1005,
+            "count": 3
+          },
+          {
+            "itemId": 8002,
+            "count": 500
+          }
+        ]
+      },
+      {
+        "level": 6,
+        "needExp": 600,
+        "freeRewards": [
+          {
+            "itemId": 8001,
+            "count": 160000
+          }
+        ],
+        "eliteRewards": [
+          {
+            "itemId": 1003,
+            "count": 2
+          },
+          {
+            "itemId": 1001,
+            "count": 200
+          }
+        ]
+      },
+      {
+        "level": 7,
+        "needExp": 700,
+        "freeRewards": [
+          {
+            "itemId": 8005,
+            "count": 136000
+          }
+        ],
+        "eliteRewards": [
+          {
+            "itemId": 8002,
+            "count": 220
+          }
+        ]
+      },
+      {
+        "level": 8,
+        "needExp": 800,
+        "freeRewards": [
+          {
+            "itemId": 8001,
+            "count": 180000
+          }
+        ],
+        "eliteRewards": [
+          {
+            "itemId": 1003,
+            "count": 2
+          },
+          {
+            "itemId": 1001,
+            "count": 200
+          }
+        ]
+      },
+      {
+        "level": 9,
+        "needExp": 900,
+        "freeRewards": [
+          {
+            "itemId": 8005,
+            "count": 152000
+          }
+        ],
+        "eliteRewards": [
+          {
+            "itemId": 8002,
+            "count": 240
+          }
+        ]
+      },
+      {
+        "level": 10,
+        "needExp": 1000,
+        "freeRewards": [
+          {
+            "itemId": 1003,
+            "count": 5
+          },
+          {
+            "itemId": 8002,
+            "count": 300
+          }
+        ],
+        "eliteRewards": [
+          {
+            "itemId": 1600056,
+            "count": 50
+          },
+          {
+            "itemId": 1008,
+            "count": 3
+          }
+        ]
+      },
+      {
+        "level": 11,
+        "needExp": 1100,
+        "freeRewards": [
+          {
+            "itemId": 8005,
+            "count": 168000
+          }
+        ],
+        "eliteRewards": [
+          {
+            "itemId": 8002,
+            "count": 260
+          }
+        ]
+      },
+      {
+        "level": 12,
+        "needExp": 1200,
+        "freeRewards": [
+          {
+            "itemId": 8001,
+            "count": 220000
+          }
+        ],
+        "eliteRewards": [
+          {
+            "itemId": 1003,
+            "count": 2
+          },
+          {
+            "itemId": 1001,
+            "count": 200
+          }
+        ]
+      },
+      {
+        "level": 13,
+        "needExp": 1300,
+        "freeRewards": [
+          {
+            "itemId": 8005,
+            "count": 184000
+          }
+        ],
+        "eliteRewards": [
+          {
+            "itemId": 8002,
+            "count": 280
+          }
+        ]
+      },
+      {
+        "level": 14,
+        "needExp": 1400,
+        "freeRewards": [
+          {
+            "itemId": 8001,
+            "count": 240000
+          }
+        ],
+        "eliteRewards": [
+          {
+            "itemId": 1003,
+            "count": 2
+          },
+          {
+            "itemId": 1001,
+            "count": 200
+          }
+        ]
+      },
+      {
+        "level": 15,
+        "needExp": 1500,
+        "freeRewards": [
+          {
+            "itemId": 1003,
+            "count": 3
+          },
+          {
+            "itemId": 1001,
+            "count": 300
+          }
+        ],
+        "eliteRewards": [
+          {
+            "itemId": 1005,
+            "count": 3
+          },
+          {
+            "itemId": 8002,
+            "count": 500
+          }
+        ]
+      },
+      {
+        "level": 16,
+        "needExp": 1600,
+        "freeRewards": [
+          {
+            "itemId": 8001,
+            "count": 260000
+          }
+        ],
+        "eliteRewards": [
+          {
+            "itemId": 1003,
+            "count": 2
+          },
+          {
+            "itemId": 1001,
+            "count": 200
+          }
+        ]
+      },
+      {
+        "level": 17,
+        "needExp": 1700,
+        "freeRewards": [
+          {
+            "itemId": 8005,
+            "count": 216000
+          }
+        ],
+        "eliteRewards": [
+          {
+            "itemId": 8002,
+            "count": 320
+          }
+        ]
+      },
+      {
+        "level": 18,
+        "needExp": 1800,
+        "freeRewards": [
+          {
+            "itemId": 8001,
+            "count": 280000
+          }
+        ],
+        "eliteRewards": [
+          {
+            "itemId": 1003,
+            "count": 2
+          },
+          {
+            "itemId": 1001,
+            "count": 200
+          }
+        ]
+      },
+      {
+        "level": 19,
+        "needExp": 1900,
+        "freeRewards": [
+          {
+            "itemId": 8005,
+            "count": 232000
+          }
+        ],
+        "eliteRewards": [
+          {
+            "itemId": 8002,
+            "count": 340
+          }
+        ]
+      },
+      {
+        "level": 20,
+        "needExp": 2000,
+        "freeRewards": [
+          {
+            "itemId": 1003,
+            "count": 5
+          },
+          {
+            "itemId": 8002,
+            "count": 300
+          }
+        ],
+        "eliteRewards": [
+          {
+            "itemId": 1600056,
+            "count": 50
+          },
+          {
+            "itemId": 1008,
+            "count": 3
+          }
+        ]
+      },
+      {
+        "level": 21,
+        "needExp": 2100,
+        "freeRewards": [
+          {
+            "itemId": 8005,
+            "count": 248000
+          }
+        ],
+        "eliteRewards": [
+          {
+            "itemId": 8002,
+            "count": 360
+          }
+        ]
+      },
+      {
+        "level": 22,
+        "needExp": 2200,
+        "freeRewards": [
+          {
+            "itemId": 8001,
+            "count": 320000
+          }
+        ],
+        "eliteRewards": [
+          {
+            "itemId": 1003,
+            "count": 2
+          },
+          {
+            "itemId": 1001,
+            "count": 200
+          }
+        ]
+      },
+      {
+        "level": 23,
+        "needExp": 2300,
+        "freeRewards": [
+          {
+            "itemId": 8005,
+            "count": 264000
+          }
+        ],
+        "eliteRewards": [
+          {
+            "itemId": 8002,
+            "count": 380
+          }
+        ]
+      },
+      {
+        "level": 24,
+        "needExp": 2400,
+        "freeRewards": [
+          {
+            "itemId": 8001,
+            "count": 340000
+          }
+        ],
+        "eliteRewards": [
+          {
+            "itemId": 1003,
+            "count": 2
+          },
+          {
+            "itemId": 1001,
+            "count": 200
+          }
+        ]
+      },
+      {
+        "level": 25,
+        "needExp": 2500,
+        "freeRewards": [
+          {
+            "itemId": 1003,
+            "count": 3
+          },
+          {
+            "itemId": 1001,
+            "count": 300
+          }
+        ],
+        "eliteRewards": [
+          {
+            "itemId": 1005,
+            "count": 3
+          },
+          {
+            "itemId": 8002,
+            "count": 500
+          }
+        ]
+      },
+      {
+        "level": 26,
+        "needExp": 2600,
+        "freeRewards": [
+          {
+            "itemId": 8001,
+            "count": 360000
+          }
+        ],
+        "eliteRewards": [
+          {
+            "itemId": 1003,
+            "count": 2
+          },
+          {
+            "itemId": 1001,
+            "count": 200
+          }
+        ]
+      },
+      {
+        "level": 27,
+        "needExp": 2700,
+        "freeRewards": [
+          {
+            "itemId": 8005,
+            "count": 296000
+          }
+        ],
+        "eliteRewards": [
+          {
+            "itemId": 8002,
+            "count": 420
+          }
+        ]
+      },
+      {
+        "level": 28,
+        "needExp": 2800,
+        "freeRewards": [
+          {
+            "itemId": 8001,
+            "count": 380000
+          }
+        ],
+        "eliteRewards": [
+          {
+            "itemId": 1003,
+            "count": 2
+          },
+          {
+            "itemId": 1001,
+            "count": 200
+          }
+        ]
+      },
+      {
+        "level": 29,
+        "needExp": 2900,
+        "freeRewards": [
+          {
+            "itemId": 8005,
+            "count": 312000
+          }
+        ],
+        "eliteRewards": [
+          {
+            "itemId": 8002,
+            "count": 440
+          }
+        ]
+      },
+      {
+        "level": 30,
+        "needExp": 3000,
+        "freeRewards": [
+          {
+            "itemId": 1003,
+            "count": 5
+          },
+          {
+            "itemId": 8002,
+            "count": 300
+          }
+        ],
+        "eliteRewards": [
+          {
+            "itemId": 1600056,
+            "count": 50
+          },
+          {
+            "itemId": 1008,
+            "count": 3
+          }
+        ]
+      }
+    ]
+  }
+}

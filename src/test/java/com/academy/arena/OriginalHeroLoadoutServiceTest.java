@@ -233,6 +233,8 @@ class OriginalHeroLoadoutServiceTest {
 
     @Test
     void equipSuiteBonusesMatchApkBottleneckRulesAndRecipesExposeFullNeedMetadata() {
+        player.setGold(50_000_000L);
+        playerRepo.saveAndFlush(player);
         // Kiểm tra thuật toán bộ trang bị TAB_EquipSuite (UITipsEquip.lua:422-526):
         // Mặc 2 món Đỏ 5★ (1400116, 1400216) + 1 món Cam 4★ (1400311) + 1 món Cam 3★ (1400410)
         // -> Mốc 2 món: Đỏ 5★ (+15% HP = 1500), Mốc 3 món: Cam 4★ (+11% Công = 1100), Mốc 4 món: Cam 3★ (+4% HP = 400)
@@ -242,10 +244,7 @@ class OriginalHeroLoadoutServiceTest {
         var b = loadoutService.craftEquipment(1400410); // 4004 Cam 3★
 
         long hpBefore = progressionService.getProgression(tohka.getId()).computedStats().hp();
-        loadoutService.equipEquipment(tohka.getId(), 0, w.id());
-        loadoutService.equipEquipment(tohka.getId(), 1, h.id());
-        loadoutService.equipEquipment(tohka.getId(), 2, a.id());
-        var lo = loadoutService.equipEquipment(tohka.getId(), 3, b.id());
+        var lo = loadoutService.quickEquipEquipment(tohka.getId());
 
         assertThat(lo.equipSuiteBonuses()).hasSize(3);
         assertThat(lo.equipSuiteBonuses().get(0).pieceCount()).isEqualTo(2);

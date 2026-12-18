@@ -1,0 +1,3913 @@
+{
+  "version": 2,
+  "baseUrl": "/classic-game/res/music",
+  "stats": {
+    "totalFiles": 484,
+    "bgmCount": 4,
+    "uiCount": 258,
+    "effectCount": 192,
+    "guideCount": 30,
+    "heroVoiceCount": 84,
+    "perforStartSoundCount": 224,
+    "perforMetaCount": 589,
+    "heroSkillSoundHeroCount": 92,
+    "supportHeroineCount": 10
+  },
+  "bgm": {
+    "afk": "/classic-game/res/music/bgm/afk.ogg",
+    "fight": "/classic-game/res/music/bgm/fight.ogg",
+    "login": "/classic-game/res/music/bgm/login.ogg",
+    "pick": "/classic-game/res/music/bgm/pick.ogg"
+  },
+  "ui": {
+    "FirstFight1": "/classic-game/res/music/ui/FirstFight1.ogg",
+    "FirstFight10": "/classic-game/res/music/ui/FirstFight10.ogg",
+    "FirstFight11": "/classic-game/res/music/ui/FirstFight11.ogg",
+    "FirstFight11_1": "/classic-game/res/music/ui/FirstFight11_1.ogg",
+    "FirstFight12": "/classic-game/res/music/ui/FirstFight12.ogg",
+    "FirstFight13": "/classic-game/res/music/ui/FirstFight13.ogg",
+    "FirstFight14": "/classic-game/res/music/ui/FirstFight14.ogg",
+    "FirstFight15": "/classic-game/res/music/ui/FirstFight15.ogg",
+    "FirstFight16": "/classic-game/res/music/ui/FirstFight16.ogg",
+    "FirstFight16_1": "/classic-game/res/music/ui/FirstFight16_1.ogg",
+    "FirstFight17": "/classic-game/res/music/ui/FirstFight17.ogg",
+    "FirstFight18": "/classic-game/res/music/ui/FirstFight18.ogg",
+    "FirstFight19": "/classic-game/res/music/ui/FirstFight19.ogg",
+    "FirstFight2": "/classic-game/res/music/ui/FirstFight2.ogg",
+    "FirstFight20": "/classic-game/res/music/ui/FirstFight20.ogg",
+    "FirstFight21": "/classic-game/res/music/ui/FirstFight21.ogg",
+    "FirstFight22": "/classic-game/res/music/ui/FirstFight22.ogg",
+    "FirstFight23": "/classic-game/res/music/ui/FirstFight23.ogg",
+    "FirstFight24": "/classic-game/res/music/ui/FirstFight24.ogg",
+    "FirstFight25": "/classic-game/res/music/ui/FirstFight25.ogg",
+    "FirstFight26": "/classic-game/res/music/ui/FirstFight26.ogg",
+    "FirstFight27": "/classic-game/res/music/ui/FirstFight27.ogg",
+    "FirstFight28": "/classic-game/res/music/ui/FirstFight28.ogg",
+    "FirstFight29": "/classic-game/res/music/ui/FirstFight29.ogg",
+    "FirstFight3": "/classic-game/res/music/ui/FirstFight3.ogg",
+    "FirstFight30": "/classic-game/res/music/ui/FirstFight30.ogg",
+    "FirstFight31": "/classic-game/res/music/ui/FirstFight31.ogg",
+    "FirstFight31_1": "/classic-game/res/music/ui/FirstFight31_1.ogg",
+    "FirstFight4": "/classic-game/res/music/ui/FirstFight4.ogg",
+    "FirstFight5": "/classic-game/res/music/ui/FirstFight5.ogg",
+    "FirstFight5_1": "/classic-game/res/music/ui/FirstFight5_1.ogg",
+    "FirstFight6": "/classic-game/res/music/ui/FirstFight6.ogg",
+    "FirstFight6_1": "/classic-game/res/music/ui/FirstFight6_1.ogg",
+    "FirstFight7": "/classic-game/res/music/ui/FirstFight7.ogg",
+    "FirstFight8": "/classic-game/res/music/ui/FirstFight8.ogg",
+    "FirstFight9": "/classic-game/res/music/ui/FirstFight9.ogg",
+    "MainStory_114071": "/classic-game/res/music/ui/MainStory_114071.ogg",
+    "MainStory_114072": "/classic-game/res/music/ui/MainStory_114072.ogg",
+    "MainStory_115121": "/classic-game/res/music/ui/MainStory_115121.ogg",
+    "MainStory_115122": "/classic-game/res/music/ui/MainStory_115122.ogg",
+    "MainStory_115131": "/classic-game/res/music/ui/MainStory_115131.ogg",
+    "MainStory_115132": "/classic-game/res/music/ui/MainStory_115132.ogg",
+    "MainStory_215121": "/classic-game/res/music/ui/MainStory_215121.ogg",
+    "MainStory_215121_1": "/classic-game/res/music/ui/MainStory_215121_1.ogg",
+    "MainStory_215122": "/classic-game/res/music/ui/MainStory_215122.ogg",
+    "MainStory_215122_1": "/classic-game/res/music/ui/MainStory_215122_1.ogg",
+    "MainStory_225151": "/classic-game/res/music/ui/MainStory_225151.ogg",
+    "MainStory_225152": "/classic-game/res/music/ui/MainStory_225152.ogg",
+    "MainStory_315141": "/classic-game/res/music/ui/MainStory_315141.ogg",
+    "MainStory_315141_1": "/classic-game/res/music/ui/MainStory_315141_1.ogg",
+    "MainStory_315142": "/classic-game/res/music/ui/MainStory_315142.ogg",
+    "MainStory_315142_1": "/classic-game/res/music/ui/MainStory_315142_1.ogg",
+    "MainStory_52510": "/classic-game/res/music/ui/MainStory_52510.ogg",
+    "MainStory_525101": "/classic-game/res/music/ui/MainStory_525101.ogg",
+    "MainStory_535051": "/classic-game/res/music/ui/MainStory_535051.ogg",
+    "callcharacter": "/classic-game/res/music/ui/callcharacter.ogg",
+    "callfirst": "/classic-game/res/music/ui/callfirst.ogg",
+    "callsecond": "/classic-game/res/music/ui/callsecond.ogg",
+    "characterlvup": "/classic-game/res/music/ui/characterlvup.ogg",
+    "click": "/classic-game/res/music/ui/click.ogg",
+    "highcallcharacter": "/classic-game/res/music/ui/highcallcharacter.ogg",
+    "highfirst": "/classic-game/res/music/ui/highfirst.ogg",
+    "lose": "/classic-game/res/music/ui/lose.ogg",
+    "support": "/classic-game/res/music/ui/support.ogg",
+    "support_1_1": "/classic-game/res/music/ui/support_1_1.ogg",
+    "support_1_10": "/classic-game/res/music/ui/support_1_10.ogg",
+    "support_1_11": "/classic-game/res/music/ui/support_1_11.ogg",
+    "support_1_12": "/classic-game/res/music/ui/support_1_12.ogg",
+    "support_1_13": "/classic-game/res/music/ui/support_1_13.ogg",
+    "support_1_14": "/classic-game/res/music/ui/support_1_14.ogg",
+    "support_1_2": "/classic-game/res/music/ui/support_1_2.ogg",
+    "support_1_3": "/classic-game/res/music/ui/support_1_3.ogg",
+    "support_1_4": "/classic-game/res/music/ui/support_1_4.ogg",
+    "support_1_5": "/classic-game/res/music/ui/support_1_5.ogg",
+    "support_1_6": "/classic-game/res/music/ui/support_1_6.ogg",
+    "support_1_7": "/classic-game/res/music/ui/support_1_7.ogg",
+    "support_1_8": "/classic-game/res/music/ui/support_1_8.ogg",
+    "support_1_9": "/classic-game/res/music/ui/support_1_9.ogg",
+    "support_2_1": "/classic-game/res/music/ui/support_2_1.ogg",
+    "support_2_2": "/classic-game/res/music/ui/support_2_2.ogg",
+    "ui_11407": "/classic-game/res/music/ui/ui_11407.ogg",
+    "ui_11512": "/classic-game/res/music/ui/ui_11512.ogg",
+    "ui_11513": "/classic-game/res/music/ui/ui_11513.ogg",
+    "ui_11514": "/classic-game/res/music/ui/ui_11514.ogg",
+    "ui_12515": "/classic-game/res/music/ui/ui_12515.ogg",
+    "ui_12516": "/classic-game/res/music/ui/ui_12516.ogg",
+    "ui_13405": "/classic-game/res/music/ui/ui_13405.ogg",
+    "ui_13509": "/classic-game/res/music/ui/ui_13509.ogg",
+    "ui_14404": "/classic-game/res/music/ui/ui_14404.ogg",
+    "ui_14406": "/classic-game/res/music/ui/ui_14406.ogg",
+    "ui_14510": "/classic-game/res/music/ui/ui_14510.ogg",
+    "ui_14511": "/classic-game/res/music/ui/ui_14511.ogg",
+    "ui_21512": "/classic-game/res/music/ui/ui_21512.ogg",
+    "ui_22404": "/classic-game/res/music/ui/ui_22404.ogg",
+    "ui_22407": "/classic-game/res/music/ui/ui_22407.ogg",
+    "ui_22513": "/classic-game/res/music/ui/ui_22513.ogg",
+    "ui_22514": "/classic-game/res/music/ui/ui_22514.ogg",
+    "ui_22515": "/classic-game/res/music/ui/ui_22515.ogg",
+    "ui_22516": "/classic-game/res/music/ui/ui_22516.ogg",
+    "ui_23405": "/classic-game/res/music/ui/ui_23405.ogg",
+    "ui_23508": "/classic-game/res/music/ui/ui_23508.ogg",
+    "ui_23509": "/classic-game/res/music/ui/ui_23509.ogg",
+    "ui_24406": "/classic-game/res/music/ui/ui_24406.ogg",
+    "ui_24510": "/classic-game/res/music/ui/ui_24510.ogg",
+    "ui_24511": "/classic-game/res/music/ui/ui_24511.ogg",
+    "ui_31406": "/classic-game/res/music/ui/ui_31406.ogg",
+    "ui_31510": "/classic-game/res/music/ui/ui_31510.ogg",
+    "ui_31511": "/classic-game/res/music/ui/ui_31511.ogg",
+    "ui_31512": "/classic-game/res/music/ui/ui_31512.ogg",
+    "ui_31513": "/classic-game/res/music/ui/ui_31513.ogg",
+    "ui_31514": "/classic-game/res/music/ui/ui_31514.ogg",
+    "ui_31517": "/classic-game/res/music/ui/ui_31517.ogg",
+    "ui_32404": "/classic-game/res/music/ui/ui_32404.ogg",
+    "ui_32407": "/classic-game/res/music/ui/ui_32407.ogg",
+    "ui_32515": "/classic-game/res/music/ui/ui_32515.ogg",
+    "ui_32516": "/classic-game/res/music/ui/ui_32516.ogg",
+    "ui_33405": "/classic-game/res/music/ui/ui_33405.ogg",
+    "ui_33508": "/classic-game/res/music/ui/ui_33508.ogg",
+    "ui_34509": "/classic-game/res/music/ui/ui_34509.ogg",
+    "ui_41403": "/classic-game/res/music/ui/ui_41403.ogg",
+    "ui_41511": "/classic-game/res/music/ui/ui_41511.ogg",
+    "ui_41512": "/classic-game/res/music/ui/ui_41512.ogg",
+    "ui_41514": "/classic-game/res/music/ui/ui_41514.ogg",
+    "ui_41518": "/classic-game/res/music/ui/ui_41518.ogg",
+    "ui_42402": "/classic-game/res/music/ui/ui_42402.ogg",
+    "ui_42502": "/classic-game/res/music/ui/ui_42502.ogg",
+    "ui_42509": "/classic-game/res/music/ui/ui_42509.ogg",
+    "ui_42510": "/classic-game/res/music/ui/ui_42510.ogg",
+    "ui_42515": "/classic-game/res/music/ui/ui_42515.ogg",
+    "ui_43501": "/classic-game/res/music/ui/ui_43501.ogg",
+    "ui_43503": "/classic-game/res/music/ui/ui_43503.ogg",
+    "ui_43513": "/classic-game/res/music/ui/ui_43513.ogg",
+    "ui_43517": "/classic-game/res/music/ui/ui_43517.ogg",
+    "ui_44401": "/classic-game/res/music/ui/ui_44401.ogg",
+    "ui_44403": "/classic-game/res/music/ui/ui_44403.ogg",
+    "ui_44506": "/classic-game/res/music/ui/ui_44506.ogg",
+    "ui_44507": "/classic-game/res/music/ui/ui_44507.ogg",
+    "ui_44508": "/classic-game/res/music/ui/ui_44508.ogg",
+    "ui_44516": "/classic-game/res/music/ui/ui_44516.ogg",
+    "ui_51502": "/classic-game/res/music/ui/ui_51502.ogg",
+    "ui_51507": "/classic-game/res/music/ui/ui_51507.ogg",
+    "ui_51508": "/classic-game/res/music/ui/ui_51508.ogg",
+    "ui_51509": "/classic-game/res/music/ui/ui_51509.ogg",
+    "ui_51512": "/classic-game/res/music/ui/ui_51512.ogg",
+    "ui_51515": "/classic-game/res/music/ui/ui_51515.ogg",
+    "ui_51519": "/classic-game/res/music/ui/ui_51519.ogg",
+    "ui_52403": "/classic-game/res/music/ui/ui_52403.ogg",
+    "ui_52404": "/classic-game/res/music/ui/ui_52404.ogg",
+    "ui_52501": "/classic-game/res/music/ui/ui_52501.ogg",
+    "ui_52510": "/classic-game/res/music/ui/ui_52510.ogg",
+    "ui_52511": "/classic-game/res/music/ui/ui_52511.ogg",
+    "ui_52513": "/classic-game/res/music/ui/ui_52513.ogg",
+    "ui_52517": "/classic-game/res/music/ui/ui_52517.ogg",
+    "ui_53402": "/classic-game/res/music/ui/ui_53402.ogg",
+    "ui_53505": "/classic-game/res/music/ui/ui_53505.ogg",
+    "ui_53516": "/classic-game/res/music/ui/ui_53516.ogg",
+    "ui_54401": "/classic-game/res/music/ui/ui_54401.ogg",
+    "ui_54506": "/classic-game/res/music/ui/ui_54506.ogg",
+    "ui_54514": "/classic-game/res/music/ui/ui_54514.ogg",
+    "ui_54518": "/classic-game/res/music/ui/ui_54518.ogg",
+    "ui_61503": "/classic-game/res/music/ui/ui_61503.ogg",
+    "ui_62504": "/classic-game/res/music/ui/ui_62504.ogg",
+    "ui_63501": "/classic-game/res/music/ui/ui_63501.ogg",
+    "ui_64502": "/classic-game/res/music/ui/ui_64502.ogg",
+    "ui_getgoodsmall": "/classic-game/res/music/ui/ui_getgoodsmall.ogg",
+    "ui_herolevelup": "/classic-game/res/music/ui/ui_herolevelup.ogg",
+    "ui_invasion": "/classic-game/res/music/ui/ui_invasion.ogg",
+    "ui_support_1": "/classic-game/res/music/ui/ui_support_1.ogg",
+    "ui_support_10": "/classic-game/res/music/ui/ui_support_10.ogg",
+    "ui_support_11": "/classic-game/res/music/ui/ui_support_11.ogg",
+    "ui_support_12": "/classic-game/res/music/ui/ui_support_12.ogg",
+    "ui_support_13": "/classic-game/res/music/ui/ui_support_13.ogg",
+    "ui_support_14": "/classic-game/res/music/ui/ui_support_14.ogg",
+    "ui_support_15": "/classic-game/res/music/ui/ui_support_15.ogg",
+    "ui_support_16": "/classic-game/res/music/ui/ui_support_16.ogg",
+    "ui_support_2": "/classic-game/res/music/ui/ui_support_2.ogg",
+    "ui_support_21": "/classic-game/res/music/ui/ui_support_21.ogg",
+    "ui_support_22": "/classic-game/res/music/ui/ui_support_22.ogg",
+    "ui_support_23": "/classic-game/res/music/ui/ui_support_23.ogg",
+    "ui_support_24": "/classic-game/res/music/ui/ui_support_24.ogg",
+    "ui_support_25": "/classic-game/res/music/ui/ui_support_25.ogg",
+    "ui_support_26": "/classic-game/res/music/ui/ui_support_26.ogg",
+    "ui_support_27": "/classic-game/res/music/ui/ui_support_27.ogg",
+    "ui_support_28": "/classic-game/res/music/ui/ui_support_28.ogg",
+    "ui_support_29": "/classic-game/res/music/ui/ui_support_29.ogg",
+    "ui_support_3": "/classic-game/res/music/ui/ui_support_3.ogg",
+    "ui_support_30": "/classic-game/res/music/ui/ui_support_30.ogg",
+    "ui_support_31": "/classic-game/res/music/ui/ui_support_31.ogg",
+    "ui_support_32": "/classic-game/res/music/ui/ui_support_32.ogg",
+    "ui_support_33": "/classic-game/res/music/ui/ui_support_33.ogg",
+    "ui_support_34": "/classic-game/res/music/ui/ui_support_34.ogg",
+    "ui_support_35": "/classic-game/res/music/ui/ui_support_35.ogg",
+    "ui_support_36": "/classic-game/res/music/ui/ui_support_36.ogg",
+    "ui_support_37": "/classic-game/res/music/ui/ui_support_37.ogg",
+    "ui_support_38": "/classic-game/res/music/ui/ui_support_38.ogg",
+    "ui_support_39": "/classic-game/res/music/ui/ui_support_39.ogg",
+    "ui_support_4": "/classic-game/res/music/ui/ui_support_4.ogg",
+    "ui_support_40": "/classic-game/res/music/ui/ui_support_40.ogg",
+    "ui_support_41": "/classic-game/res/music/ui/ui_support_41.ogg",
+    "ui_support_42": "/classic-game/res/music/ui/ui_support_42.ogg",
+    "ui_support_43": "/classic-game/res/music/ui/ui_support_43.ogg",
+    "ui_support_44": "/classic-game/res/music/ui/ui_support_44.ogg",
+    "ui_support_45": "/classic-game/res/music/ui/ui_support_45.ogg",
+    "ui_support_46": "/classic-game/res/music/ui/ui_support_46.ogg",
+    "ui_support_47": "/classic-game/res/music/ui/ui_support_47.ogg",
+    "ui_support_48": "/classic-game/res/music/ui/ui_support_48.ogg",
+    "ui_support_49": "/classic-game/res/music/ui/ui_support_49.ogg",
+    "ui_support_5": "/classic-game/res/music/ui/ui_support_5.ogg",
+    "ui_support_50": "/classic-game/res/music/ui/ui_support_50.ogg",
+    "ui_support_51": "/classic-game/res/music/ui/ui_support_51.ogg",
+    "ui_support_52": "/classic-game/res/music/ui/ui_support_52.ogg",
+    "ui_support_53": "/classic-game/res/music/ui/ui_support_53.ogg",
+    "ui_support_54": "/classic-game/res/music/ui/ui_support_54.ogg",
+    "ui_support_55": "/classic-game/res/music/ui/ui_support_55.ogg",
+    "ui_support_56": "/classic-game/res/music/ui/ui_support_56.ogg",
+    "ui_support_57": "/classic-game/res/music/ui/ui_support_57.ogg",
+    "ui_support_58": "/classic-game/res/music/ui/ui_support_58.ogg",
+    "ui_support_59": "/classic-game/res/music/ui/ui_support_59.ogg",
+    "ui_support_6": "/classic-game/res/music/ui/ui_support_6.ogg",
+    "ui_support_60": "/classic-game/res/music/ui/ui_support_60.ogg",
+    "ui_support_61": "/classic-game/res/music/ui/ui_support_61.ogg",
+    "ui_support_62": "/classic-game/res/music/ui/ui_support_62.ogg",
+    "ui_support_63": "/classic-game/res/music/ui/ui_support_63.ogg",
+    "ui_support_64": "/classic-game/res/music/ui/ui_support_64.ogg",
+    "ui_support_65": "/classic-game/res/music/ui/ui_support_65.ogg",
+    "ui_support_66": "/classic-game/res/music/ui/ui_support_66.ogg",
+    "ui_support_67": "/classic-game/res/music/ui/ui_support_67.ogg",
+    "ui_support_68": "/classic-game/res/music/ui/ui_support_68.ogg",
+    "ui_support_69": "/classic-game/res/music/ui/ui_support_69.ogg",
+    "ui_support_7": "/classic-game/res/music/ui/ui_support_7.ogg",
+    "ui_support_70": "/classic-game/res/music/ui/ui_support_70.ogg",
+    "ui_support_71": "/classic-game/res/music/ui/ui_support_71.ogg",
+    "ui_support_72": "/classic-game/res/music/ui/ui_support_72.ogg",
+    "ui_support_73": "/classic-game/res/music/ui/ui_support_73.ogg",
+    "ui_support_74": "/classic-game/res/music/ui/ui_support_74.ogg",
+    "ui_support_75": "/classic-game/res/music/ui/ui_support_75.ogg",
+    "ui_support_76": "/classic-game/res/music/ui/ui_support_76.ogg",
+    "ui_support_77": "/classic-game/res/music/ui/ui_support_77.ogg",
+    "ui_support_78": "/classic-game/res/music/ui/ui_support_78.ogg",
+    "ui_support_79": "/classic-game/res/music/ui/ui_support_79.ogg",
+    "ui_support_8": "/classic-game/res/music/ui/ui_support_8.ogg",
+    "ui_support_80": "/classic-game/res/music/ui/ui_support_80.ogg",
+    "ui_support_81": "/classic-game/res/music/ui/ui_support_81.ogg",
+    "ui_support_82": "/classic-game/res/music/ui/ui_support_82.ogg",
+    "ui_support_83": "/classic-game/res/music/ui/ui_support_83.ogg",
+    "ui_support_84": "/classic-game/res/music/ui/ui_support_84.ogg",
+    "ui_support_85": "/classic-game/res/music/ui/ui_support_85.ogg",
+    "ui_support_86": "/classic-game/res/music/ui/ui_support_86.ogg",
+    "ui_support_87": "/classic-game/res/music/ui/ui_support_87.ogg",
+    "ui_support_88": "/classic-game/res/music/ui/ui_support_88.ogg",
+    "ui_support_89": "/classic-game/res/music/ui/ui_support_89.ogg",
+    "ui_support_9": "/classic-game/res/music/ui/ui_support_9.ogg",
+    "ui_support_90": "/classic-game/res/music/ui/ui_support_90.ogg",
+    "ui_tiger_extract": "/classic-game/res/music/ui/ui_tiger_extract.ogg",
+    "ui_tiger_jackpot": "/classic-game/res/music/ui/ui_tiger_jackpot.ogg",
+    "ui_tiger_roulette": "/classic-game/res/music/ui/ui_tiger_roulette.ogg",
+    "ui_tiger_times": "/classic-game/res/music/ui/ui_tiger_times.ogg",
+    "win": "/classic-game/res/music/ui/win.ogg"
+  },
+  "effect": {
+    "StartSound_115141111": "/classic-game/res/music/effect/StartSound_115141111.ogg",
+    "StartSound_23508310": "/classic-game/res/music/effect/StartSound_23508310.ogg",
+    "StartSound_23509110": "/classic-game/res/music/effect/StartSound_23509110.ogg",
+    "StartSound_235091111": "/classic-game/res/music/effect/StartSound_235091111.ogg",
+    "StartSound_23509310": "/classic-game/res/music/effect/StartSound_23509310.ogg",
+    "StartSound_24406110": "/classic-game/res/music/effect/StartSound_24406110.ogg",
+    "StartSound_24406310": "/classic-game/res/music/effect/StartSound_24406310.ogg",
+    "StartSound_24510110": "/classic-game/res/music/effect/StartSound_24510110.ogg",
+    "StartSound_24510310": "/classic-game/res/music/effect/StartSound_24510310.ogg",
+    "StartSound_24511110": "/classic-game/res/music/effect/StartSound_24511110.ogg",
+    "StartSound_24511310": "/classic-game/res/music/effect/StartSound_24511310.ogg",
+    "StartSound_31101110": "/classic-game/res/music/effect/StartSound_31101110.ogg",
+    "StartSound_31406310": "/classic-game/res/music/effect/StartSound_31406310.ogg",
+    "StartSound_31510110": "/classic-game/res/music/effect/StartSound_31510110.ogg",
+    "StartSound_31510310": "/classic-game/res/music/effect/StartSound_31510310.ogg",
+    "StartSound_31511110": "/classic-game/res/music/effect/StartSound_31511110.ogg",
+    "StartSound_31511310": "/classic-game/res/music/effect/StartSound_31511310.ogg",
+    "StartSound_31512110": "/classic-game/res/music/effect/StartSound_31512110.ogg",
+    "StartSound_31512310": "/classic-game/res/music/effect/StartSound_31512310.ogg",
+    "StartSound_31513110": "/classic-game/res/music/effect/StartSound_31513110.ogg",
+    "StartSound_31513310": "/classic-game/res/music/effect/StartSound_31513310.ogg",
+    "StartSound_31514110": "/classic-game/res/music/effect/StartSound_31514110.ogg",
+    "StartSound_31514310": "/classic-game/res/music/effect/StartSound_31514310.ogg",
+    "StartSound_31517110": "/classic-game/res/music/effect/StartSound_31517110.ogg",
+    "StartSound_31517310": "/classic-game/res/music/effect/StartSound_31517310.ogg",
+    "StartSound_31517311": "/classic-game/res/music/effect/StartSound_31517311.ogg",
+    "StartSound_32202110": "/classic-game/res/music/effect/StartSound_32202110.ogg",
+    "StartSound_32404110": "/classic-game/res/music/effect/StartSound_32404110.ogg",
+    "StartSound_32404310": "/classic-game/res/music/effect/StartSound_32404310.ogg",
+    "StartSound_32407310": "/classic-game/res/music/effect/StartSound_32407310.ogg",
+    "StartSound_32515310": "/classic-game/res/music/effect/StartSound_32515310.ogg",
+    "StartSound_32516110": "/classic-game/res/music/effect/StartSound_32516110.ogg",
+    "StartSound_32516310": "/classic-game/res/music/effect/StartSound_32516310.ogg",
+    "StartSound_33405110": "/classic-game/res/music/effect/StartSound_33405110.ogg",
+    "StartSound_33405310": "/classic-game/res/music/effect/StartSound_33405310.ogg",
+    "StartSound_33508110": "/classic-game/res/music/effect/StartSound_33508110.ogg",
+    "StartSound_33508115": "/classic-game/res/music/effect/StartSound_33508115.ogg",
+    "StartSound_34509110": "/classic-game/res/music/effect/StartSound_34509110.ogg",
+    "StartSound_34509310": "/classic-game/res/music/effect/StartSound_34509310.ogg",
+    "StartSound_41301110": "/classic-game/res/music/effect/StartSound_41301110.ogg",
+    "StartSound_41403110": "/classic-game/res/music/effect/StartSound_41403110.ogg",
+    "StartSound_41403310": "/classic-game/res/music/effect/StartSound_41403310.ogg",
+    "StartSound_41511110": "/classic-game/res/music/effect/StartSound_41511110.ogg",
+    "StartSound_41511310": "/classic-game/res/music/effect/StartSound_41511310.ogg",
+    "StartSound_41512110": "/classic-game/res/music/effect/StartSound_41512110.ogg",
+    "StartSound_415121111": "/classic-game/res/music/effect/StartSound_415121111.ogg",
+    "StartSound_41512310": "/classic-game/res/music/effect/StartSound_41512310.ogg",
+    "StartSound_41514010": "/classic-game/res/music/effect/StartSound_41514010.ogg",
+    "StartSound_41514020": "/classic-game/res/music/effect/StartSound_41514020.ogg",
+    "StartSound_41514110": "/classic-game/res/music/effect/StartSound_41514110.ogg",
+    "StartSound_41514120": "/classic-game/res/music/effect/StartSound_41514120.ogg",
+    "StartSound_41514310": "/classic-game/res/music/effect/StartSound_41514310.ogg",
+    "StartSound_41514320": "/classic-game/res/music/effect/StartSound_41514320.ogg",
+    "StartSound_41518010": "/classic-game/res/music/effect/StartSound_41518010.ogg",
+    "StartSound_41518110": "/classic-game/res/music/effect/StartSound_41518110.ogg",
+    "StartSound_41518310": "/classic-game/res/music/effect/StartSound_41518310.ogg",
+    "StartSound_42402110": "/classic-game/res/music/effect/StartSound_42402110.ogg",
+    "StartSound_42402310": "/classic-game/res/music/effect/StartSound_42402310.ogg",
+    "StartSound_42502110": "/classic-game/res/music/effect/StartSound_42502110.ogg",
+    "StartSound_425021111": "/classic-game/res/music/effect/StartSound_425021111.ogg",
+    "StartSound_42502310": "/classic-game/res/music/effect/StartSound_42502310.ogg",
+    "StartSound_42509110": "/classic-game/res/music/effect/StartSound_42509110.ogg",
+    "StartSound_42509120": "/classic-game/res/music/effect/StartSound_42509120.ogg",
+    "StartSound_42509310": "/classic-game/res/music/effect/StartSound_42509310.ogg",
+    "StartSound_42510110": "/classic-game/res/music/effect/StartSound_42510110.ogg",
+    "StartSound_42510310": "/classic-game/res/music/effect/StartSound_42510310.ogg",
+    "StartSound_42515010": "/classic-game/res/music/effect/StartSound_42515010.ogg",
+    "StartSound_42515020": "/classic-game/res/music/effect/StartSound_42515020.ogg",
+    "StartSound_42515110": "/classic-game/res/music/effect/StartSound_42515110.ogg",
+    "StartSound_42515120": "/classic-game/res/music/effect/StartSound_42515120.ogg",
+    "StartSound_42515310": "/classic-game/res/music/effect/StartSound_42515310.ogg",
+    "StartSound_42515320": "/classic-game/res/music/effect/StartSound_42515320.ogg",
+    "StartSound_42515420": "/classic-game/res/music/effect/StartSound_42515420.ogg",
+    "StartSound_43501110": "/classic-game/res/music/effect/StartSound_43501110.ogg",
+    "StartSound_43503110": "/classic-game/res/music/effect/StartSound_43503110.ogg",
+    "StartSound_43503210": "/classic-game/res/music/effect/StartSound_43503210.ogg",
+    "StartSound_43503310": "/classic-game/res/music/effect/StartSound_43503310.ogg",
+    "StartSound_43513110": "/classic-game/res/music/effect/StartSound_43513110.ogg",
+    "StartSound_435131111": "/classic-game/res/music/effect/StartSound_435131111.ogg",
+    "StartSound_43513310": "/classic-game/res/music/effect/StartSound_43513310.ogg",
+    "StartSound_43517010": "/classic-game/res/music/effect/StartSound_43517010.ogg",
+    "StartSound_43517110": "/classic-game/res/music/effect/StartSound_43517110.ogg",
+    "StartSound_43517310": "/classic-game/res/music/effect/StartSound_43517310.ogg",
+    "StartSound_44401110": "/classic-game/res/music/effect/StartSound_44401110.ogg",
+    "StartSound_44401310": "/classic-game/res/music/effect/StartSound_44401310.ogg",
+    "StartSound_44506110": "/classic-game/res/music/effect/StartSound_44506110.ogg",
+    "StartSound_445061111": "/classic-game/res/music/effect/StartSound_445061111.ogg",
+    "StartSound_44506210": "/classic-game/res/music/effect/StartSound_44506210.ogg",
+    "StartSound_44506230": "/classic-game/res/music/effect/StartSound_44506230.ogg",
+    "StartSound_44506310": "/classic-game/res/music/effect/StartSound_44506310.ogg",
+    "StartSound_44507110": "/classic-game/res/music/effect/StartSound_44507110.ogg",
+    "StartSound_44507310": "/classic-game/res/music/effect/StartSound_44507310.ogg",
+    "StartSound_44508110": "/classic-game/res/music/effect/StartSound_44508110.ogg",
+    "StartSound_44508310": "/classic-game/res/music/effect/StartSound_44508310.ogg",
+    "StartSound_44516010": "/classic-game/res/music/effect/StartSound_44516010.ogg",
+    "StartSound_44516110": "/classic-game/res/music/effect/StartSound_44516110.ogg",
+    "StartSound_44516310": "/classic-game/res/music/effect/StartSound_44516310.ogg",
+    "StartSound_44516311": "/classic-game/res/music/effect/StartSound_44516311.ogg",
+    "StartSound_51301110": "/classic-game/res/music/effect/StartSound_51301110.ogg",
+    "StartSound_51502110": "/classic-game/res/music/effect/StartSound_51502110.ogg",
+    "StartSound_51502310": "/classic-game/res/music/effect/StartSound_51502310.ogg",
+    "StartSound_51502510": "/classic-game/res/music/effect/StartSound_51502510.ogg",
+    "StartSound_51507110": "/classic-game/res/music/effect/StartSound_51507110.ogg",
+    "StartSound_51507310": "/classic-game/res/music/effect/StartSound_51507310.ogg",
+    "StartSound_51508110": "/classic-game/res/music/effect/StartSound_51508110.ogg",
+    "StartSound_51508310": "/classic-game/res/music/effect/StartSound_51508310.ogg",
+    "StartSound_51509030": "/classic-game/res/music/effect/StartSound_51509030.ogg",
+    "StartSound_51509110": "/classic-game/res/music/effect/StartSound_51509110.ogg",
+    "StartSound_51509111": "/classic-game/res/music/effect/StartSound_51509111.ogg",
+    "StartSound_515091111": "/classic-game/res/music/effect/StartSound_515091111.ogg",
+    "StartSound_51509130": "/classic-game/res/music/effect/StartSound_51509130.ogg",
+    "StartSound_51509310": "/classic-game/res/music/effect/StartSound_51509310.ogg",
+    "StartSound_51509311": "/classic-game/res/music/effect/StartSound_51509311.ogg",
+    "StartSound_51509315": "/classic-game/res/music/effect/StartSound_51509315.ogg",
+    "StartSound_51509320": "/classic-game/res/music/effect/StartSound_51509320.ogg",
+    "StartSound_51509330": "/classic-game/res/music/effect/StartSound_51509330.ogg",
+    "StartSound_51509335": "/classic-game/res/music/effect/StartSound_51509335.ogg",
+    "StartSound_51512110": "/classic-game/res/music/effect/StartSound_51512110.ogg",
+    "StartSound_51512310": "/classic-game/res/music/effect/StartSound_51512310.ogg",
+    "StartSound_51515020": "/classic-game/res/music/effect/StartSound_51515020.ogg",
+    "StartSound_51515110": "/classic-game/res/music/effect/StartSound_51515110.ogg",
+    "StartSound_515151111": "/classic-game/res/music/effect/StartSound_515151111.ogg",
+    "StartSound_51515120": "/classic-game/res/music/effect/StartSound_51515120.ogg",
+    "StartSound_51515130": "/classic-game/res/music/effect/StartSound_51515130.ogg",
+    "StartSound_51515140": "/classic-game/res/music/effect/StartSound_51515140.ogg",
+    "StartSound_51515320": "/classic-game/res/music/effect/StartSound_51515320.ogg",
+    "StartSound_51515420": "/classic-game/res/music/effect/StartSound_51515420.ogg",
+    "StartSound_51519010": "/classic-game/res/music/effect/StartSound_51519010.ogg",
+    "StartSound_51519110": "/classic-game/res/music/effect/StartSound_51519110.ogg",
+    "StartSound_51519210": "/classic-game/res/music/effect/StartSound_51519210.ogg",
+    "StartSound_51519310": "/classic-game/res/music/effect/StartSound_51519310.ogg",
+    "StartSound_51519510": "/classic-game/res/music/effect/StartSound_51519510.ogg",
+    "StartSound_51519610": "/classic-game/res/music/effect/StartSound_51519610.ogg",
+    "StartSound_51519710": "/classic-game/res/music/effect/StartSound_51519710.ogg",
+    "StartSound_52404110": "/classic-game/res/music/effect/StartSound_52404110.ogg",
+    "StartSound_52404310": "/classic-game/res/music/effect/StartSound_52404310.ogg",
+    "StartSound_52501110": "/classic-game/res/music/effect/StartSound_52501110.ogg",
+    "StartSound_52501310": "/classic-game/res/music/effect/StartSound_52501310.ogg",
+    "StartSound_52510110": "/classic-game/res/music/effect/StartSound_52510110.ogg",
+    "StartSound_52510310": "/classic-game/res/music/effect/StartSound_52510310.ogg",
+    "StartSound_52511110": "/classic-game/res/music/effect/StartSound_52511110.ogg",
+    "StartSound_52511310": "/classic-game/res/music/effect/StartSound_52511310.ogg",
+    "StartSound_52513110": "/classic-game/res/music/effect/StartSound_52513110.ogg",
+    "StartSound_525131111": "/classic-game/res/music/effect/StartSound_525131111.ogg",
+    "StartSound_52513310": "/classic-game/res/music/effect/StartSound_52513310.ogg",
+    "StartSound_52513510": "/classic-game/res/music/effect/StartSound_52513510.ogg",
+    "StartSound_52513710": "/classic-game/res/music/effect/StartSound_52513710.ogg",
+    "StartSound_52517010": "/classic-game/res/music/effect/StartSound_52517010.ogg",
+    "StartSound_52517110": "/classic-game/res/music/effect/StartSound_52517110.ogg",
+    "StartSound_52517310": "/classic-game/res/music/effect/StartSound_52517310.ogg",
+    "StartSound_52517410": "/classic-game/res/music/effect/StartSound_52517410.ogg",
+    "StartSound_53402110": "/classic-game/res/music/effect/StartSound_53402110.ogg",
+    "StartSound_53402310": "/classic-game/res/music/effect/StartSound_53402310.ogg",
+    "StartSound_53505110": "/classic-game/res/music/effect/StartSound_53505110.ogg",
+    "StartSound_53505310": "/classic-game/res/music/effect/StartSound_53505310.ogg",
+    "StartSound_53516010": "/classic-game/res/music/effect/StartSound_53516010.ogg",
+    "StartSound_53516020": "/classic-game/res/music/effect/StartSound_53516020.ogg",
+    "StartSound_53516110": "/classic-game/res/music/effect/StartSound_53516110.ogg",
+    "StartSound_53516120": "/classic-game/res/music/effect/StartSound_53516120.ogg",
+    "StartSound_53516310": "/classic-game/res/music/effect/StartSound_53516310.ogg",
+    "StartSound_53516320": "/classic-game/res/music/effect/StartSound_53516320.ogg",
+    "StartSound_54401110": "/classic-game/res/music/effect/StartSound_54401110.ogg",
+    "StartSound_54506110": "/classic-game/res/music/effect/StartSound_54506110.ogg",
+    "StartSound_54506120": "/classic-game/res/music/effect/StartSound_54506120.ogg",
+    "StartSound_54506310": "/classic-game/res/music/effect/StartSound_54506310.ogg",
+    "StartSound_54506315": "/classic-game/res/music/effect/StartSound_54506315.ogg",
+    "StartSound_54506320": "/classic-game/res/music/effect/StartSound_54506320.ogg",
+    "StartSound_54506325": "/classic-game/res/music/effect/StartSound_54506325.ogg",
+    "StartSound_54514030": "/classic-game/res/music/effect/StartSound_54514030.ogg",
+    "StartSound_54514110": "/classic-game/res/music/effect/StartSound_54514110.ogg",
+    "StartSound_54514130": "/classic-game/res/music/effect/StartSound_54514130.ogg",
+    "StartSound_54514310": "/classic-game/res/music/effect/StartSound_54514310.ogg",
+    "StartSound_54514330": "/classic-game/res/music/effect/StartSound_54514330.ogg",
+    "StartSound_54518010": "/classic-game/res/music/effect/StartSound_54518010.ogg",
+    "StartSound_54518110": "/classic-game/res/music/effect/StartSound_54518110.ogg",
+    "StartSound_54518310": "/classic-game/res/music/effect/StartSound_54518310.ogg",
+    "StartSound_61503010": "/classic-game/res/music/effect/StartSound_61503010.ogg",
+    "StartSound_61503110": "/classic-game/res/music/effect/StartSound_61503110.ogg",
+    "StartSound_61503310": "/classic-game/res/music/effect/StartSound_61503310.ogg",
+    "StartSound_62504010": "/classic-game/res/music/effect/StartSound_62504010.ogg",
+    "StartSound_62504110": "/classic-game/res/music/effect/StartSound_62504110.ogg",
+    "StartSound_62504310": "/classic-game/res/music/effect/StartSound_62504310.ogg",
+    "StartSound_62504415": "/classic-game/res/music/effect/StartSound_62504415.ogg",
+    "StartSound_62504510": "/classic-game/res/music/effect/StartSound_62504510.ogg",
+    "StartSound_63501020": "/classic-game/res/music/effect/StartSound_63501020.ogg",
+    "StartSound_63501110": "/classic-game/res/music/effect/StartSound_63501110.ogg",
+    "StartSound_63501120": "/classic-game/res/music/effect/StartSound_63501120.ogg",
+    "StartSound_63501310": "/classic-game/res/music/effect/StartSound_63501310.ogg",
+    "StartSound_63501320": "/classic-game/res/music/effect/StartSound_63501320.ogg",
+    "StartSound_64502010": "/classic-game/res/music/effect/StartSound_64502010.ogg",
+    "StartSound_64502110": "/classic-game/res/music/effect/StartSound_64502110.ogg",
+    "StartSound_64502310": "/classic-game/res/music/effect/StartSound_64502310.ogg"
+  },
+  "guide": {
+    "1": "/classic-game/res/music/guide/1.ogg",
+    "2": "/classic-game/res/music/guide/2.ogg",
+    "3": "/classic-game/res/music/guide/3.ogg",
+    "4": "/classic-game/res/music/guide/4.ogg",
+    "5": "/classic-game/res/music/guide/5.ogg",
+    "6": "/classic-game/res/music/guide/6.ogg",
+    "7": "/classic-game/res/music/guide/7.ogg",
+    "8": "/classic-game/res/music/guide/8.ogg",
+    "9": "/classic-game/res/music/guide/9.ogg",
+    "10": "/classic-game/res/music/guide/10.ogg",
+    "11": "/classic-game/res/music/guide/11.ogg",
+    "12": "/classic-game/res/music/guide/12.ogg",
+    "13": "/classic-game/res/music/guide/13.ogg",
+    "14": "/classic-game/res/music/guide/14.ogg",
+    "15": "/classic-game/res/music/guide/15.ogg",
+    "16": "/classic-game/res/music/guide/16.ogg",
+    "17": "/classic-game/res/music/guide/17.ogg",
+    "18": "/classic-game/res/music/guide/18.ogg",
+    "19": "/classic-game/res/music/guide/19.ogg",
+    "20": "/classic-game/res/music/guide/20.ogg",
+    "21": "/classic-game/res/music/guide/21.ogg",
+    "22": "/classic-game/res/music/guide/22.ogg",
+    "23": "/classic-game/res/music/guide/23.ogg",
+    "24": "/classic-game/res/music/guide/24.ogg",
+    "25": "/classic-game/res/music/guide/25.ogg",
+    "26": "/classic-game/res/music/guide/26.ogg",
+    "27": "/classic-game/res/music/guide/27.ogg",
+    "28": "/classic-game/res/music/guide/28.ogg",
+    "29": "/classic-game/res/music/guide/29.ogg",
+    "30": "/classic-game/res/music/guide/30.ogg"
+  },
+  "heroVoices": {
+    "11407": "ui_11407",
+    "11512": "ui_11512",
+    "11513": "ui_11513",
+    "11514": "ui_11514",
+    "12515": "ui_12515",
+    "12516": "ui_12516",
+    "13405": "ui_13405",
+    "13509": "ui_13509",
+    "14404": "ui_14404",
+    "14406": "ui_14406",
+    "14510": "ui_14510",
+    "14511": "ui_14511",
+    "21512": "ui_21512",
+    "22404": "ui_22404",
+    "22407": "ui_22407",
+    "22513": "ui_22513",
+    "22514": "ui_22514",
+    "22515": "ui_22515",
+    "22516": "ui_22516",
+    "23405": "ui_23405",
+    "23508": "ui_23508",
+    "23509": "ui_23509",
+    "24406": "ui_24406",
+    "24510": "ui_24510",
+    "24511": "ui_24511",
+    "31406": "ui_31406",
+    "31510": "ui_31510",
+    "31511": "ui_31511",
+    "31512": "ui_31512",
+    "31513": "ui_31513",
+    "31514": "ui_31514",
+    "31517": "ui_31517",
+    "32404": "ui_32404",
+    "32407": "ui_32407",
+    "32515": "ui_32515",
+    "32516": "ui_32516",
+    "33405": "ui_33405",
+    "33508": "ui_33508",
+    "34509": "ui_34509",
+    "41403": "ui_41403",
+    "41511": "ui_41511",
+    "41512": "ui_41512",
+    "41514": "ui_41514",
+    "41518": "ui_41518",
+    "42402": "ui_42402",
+    "42502": "ui_42502",
+    "42509": "ui_42509",
+    "42510": "ui_42510",
+    "42515": "ui_42515",
+    "43501": "ui_43501",
+    "43503": "ui_43503",
+    "43513": "ui_43513",
+    "43517": "ui_43517",
+    "44401": "ui_44401",
+    "44403": "ui_44403",
+    "44506": "ui_44506",
+    "44507": "ui_44507",
+    "44508": "ui_44508",
+    "44516": "ui_44516",
+    "51502": "ui_51502",
+    "51507": "ui_51507",
+    "51508": "ui_51508",
+    "51509": "ui_51509",
+    "51512": "ui_51512",
+    "51515": "ui_51515",
+    "51519": "ui_51519",
+    "52403": "ui_52403",
+    "52404": "ui_52404",
+    "52501": "ui_52501",
+    "52510": "ui_52510",
+    "52511": "ui_52511",
+    "52513": "ui_52513",
+    "52517": "ui_52517",
+    "53402": "ui_53402",
+    "53505": "ui_53505",
+    "53516": "ui_53516",
+    "54401": "ui_54401",
+    "54506": "ui_54506",
+    "54514": "ui_54514",
+    "54518": "ui_54518",
+    "61503": "ui_61503",
+    "62504": "ui_62504",
+    "63501": "ui_63501",
+    "64502": "ui_64502"
+  },
+  "perforStartSounds": {
+    "23508310": "StartSound_23508310",
+    "23509110": "StartSound_23509110",
+    "23509310": "StartSound_23509310",
+    "24406110": "StartSound_24406110",
+    "24406310": "StartSound_24406310",
+    "24510110": "StartSound_24510110",
+    "24510310": "StartSound_24510310",
+    "24511110": "StartSound_24511110",
+    "24511120": "StartSound_24511110",
+    "24511310": "StartSound_24511310",
+    "24511320": "StartSound_24511310",
+    "31101110": "StartSound_31101110",
+    "31406310": "StartSound_31406310",
+    "31510110": "StartSound_31510110",
+    "31510120": "StartSound_31510110",
+    "31510310": "StartSound_31510310",
+    "31510320": "StartSound_31510310",
+    "31511110": "StartSound_31511110",
+    "31511310": "StartSound_31511310",
+    "31512110": "StartSound_31512110",
+    "31512310": "StartSound_31512310",
+    "31513110": "StartSound_31513110",
+    "31513310": "StartSound_31513310",
+    "31514110": "StartSound_31514110",
+    "31514120": "StartSound_31514110",
+    "31514310": "StartSound_31514310",
+    "31514320": "StartSound_31514310",
+    "31517110": "StartSound_31517110",
+    "31517310": "StartSound_31517310",
+    "31517315": "StartSound_31517311",
+    "32202110": "StartSound_32202110",
+    "32404110": "StartSound_32404110",
+    "32404310": "StartSound_32404310",
+    "32407310": "StartSound_32407310",
+    "32515310": "StartSound_32515310",
+    "32516110": "StartSound_32516110",
+    "32516310": "StartSound_32516310",
+    "33405110": "StartSound_33405110",
+    "33405310": "StartSound_33405310",
+    "33508110": "StartSound_33508110",
+    "33508115": "StartSound_33508115",
+    "34509110": "StartSound_34509110",
+    "34509310": "StartSound_34509310",
+    "41301110": "StartSound_41301110",
+    "41403110": "StartSound_41403110",
+    "41403310": "StartSound_41403310",
+    "41511110": "StartSound_41511110",
+    "41511310": "StartSound_41511310",
+    "41512110": "StartSound_41512110",
+    "41512120": "StartSound_41512110",
+    "41512310": "StartSound_41512310",
+    "41512320": "StartSound_41512310",
+    "41514010": "StartSound_41514010",
+    "41514020": "StartSound_41514020",
+    "41514110": "StartSound_41514110",
+    "41514120": "StartSound_41514120",
+    "41514310": "StartSound_41514310",
+    "41514320": "StartSound_41514320",
+    "41518010": "StartSound_41518010",
+    "41518110": "StartSound_41518110",
+    "41518310": "StartSound_41518310",
+    "42402110": "StartSound_42402110",
+    "42402310": "StartSound_42402310",
+    "42502110": "StartSound_42502110",
+    "42502130": "StartSound_42502110",
+    "42502310": "StartSound_42502310",
+    "42502330": "StartSound_42502310",
+    "42509110": "StartSound_42509110",
+    "42509120": "StartSound_42509120",
+    "42509310": "StartSound_42509310",
+    "42509320": "StartSound_42509310",
+    "42510110": "StartSound_42510110",
+    "42510120": "StartSound_42510110",
+    "42510310": "StartSound_42510310",
+    "42510320": "StartSound_42510310",
+    "42515010": "StartSound_42515010",
+    "42515020": "StartSound_42515020",
+    "42515110": "StartSound_42515110",
+    "42515120": "StartSound_42515120",
+    "42515310": "StartSound_42515310",
+    "42515320": "StartSound_42515320",
+    "42515420": "StartSound_42515420",
+    "43501110": "StartSound_43501110",
+    "43503110": "StartSound_43503110",
+    "43503120": "StartSound_43503210",
+    "43503310": "StartSound_43503310",
+    "43513110": "StartSound_43513110",
+    "43513120": "StartSound_43513110",
+    "43513310": "StartSound_43513310",
+    "43513320": "StartSound_43513310",
+    "43517010": "StartSound_43517010",
+    "43517050": "StartSound_43517310",
+    "43517110": "StartSound_43517110",
+    "44401110": "StartSound_44401110",
+    "44401310": "StartSound_44401310",
+    "44506110": "StartSound_44506110",
+    "44506120": "StartSound_44506210",
+    "44506130": "StartSound_44506110",
+    "44506310": "StartSound_44506310",
+    "44506320": "StartSound_44506230",
+    "44506330": "StartSound_44506310",
+    "44507110": "StartSound_44507110",
+    "44507310": "StartSound_44507310",
+    "44508110": "StartSound_44508110",
+    "44508120": "StartSound_44508110",
+    "44508130": "StartSound_44508110",
+    "44508310": "StartSound_44508310",
+    "44508320": "StartSound_44508310",
+    "44508330": "StartSound_44508310",
+    "44516010": "StartSound_44516010",
+    "44516110": "StartSound_44516110",
+    "44516310": "StartSound_44516310",
+    "44516311": "StartSound_44516311",
+    "51301110": "StartSound_51301110",
+    "51502110": "StartSound_51502110",
+    "51502120": "StartSound_51502110",
+    "51502310": "StartSound_51502310",
+    "51502320": "StartSound_51502310",
+    "51502510": "StartSound_51502510",
+    "51502520": "StartSound_51502510",
+    "51507110": "StartSound_51507110",
+    "51507310": "StartSound_51507310",
+    "51508110": "StartSound_51508110",
+    "51508310": "StartSound_51508310",
+    "51509030": "StartSound_51509030",
+    "51509110": "StartSound_51509110",
+    "51509120": "StartSound_51509110",
+    "51509130": "StartSound_51509130",
+    "51509310": "StartSound_51509310",
+    "51509315": "StartSound_51509315",
+    "51509320": "StartSound_51509320",
+    "51509325": "StartSound_51509315",
+    "51509330": "StartSound_51509330",
+    "51509335": "StartSound_51509335",
+    "51512110": "StartSound_51512110",
+    "51512310": "StartSound_51512310",
+    "51515020": "StartSound_51515020",
+    "51515110": "StartSound_51515110",
+    "51515120": "StartSound_51515120",
+    "51515310": "StartSound_51515130",
+    "51515320": "StartSound_51515320",
+    "51515410": "StartSound_51515140",
+    "51515420": "StartSound_51515420",
+    "51519010": "StartSound_51519010",
+    "51519110": "StartSound_51519110",
+    "51519210": "StartSound_51519210",
+    "51519310": "StartSound_51519310",
+    "51519510": "StartSound_51519510",
+    "51519610": "StartSound_51519610",
+    "51519710": "StartSound_51519710",
+    "52404110": "StartSound_52404110",
+    "52404310": "StartSound_52404310",
+    "52501110": "StartSound_52501110",
+    "52501310": "StartSound_52501310",
+    "52510110": "StartSound_52510110",
+    "52510310": "StartSound_52510310",
+    "52511110": "StartSound_52511110",
+    "52511120": "StartSound_52511110",
+    "52511310": "StartSound_52511310",
+    "52511320": "StartSound_52511310",
+    "52513110": "StartSound_52513110",
+    "52513120": "StartSound_52513110",
+    "52513310": "StartSound_52513310",
+    "52513320": "StartSound_52513310",
+    "52513510": "StartSound_52513510",
+    "52513520": "StartSound_52513510",
+    "52513710": "StartSound_52513710",
+    "52513720": "StartSound_52513710",
+    "52517010": "StartSound_52517010",
+    "52517110": "StartSound_52517110",
+    "52517310": "StartSound_52517310",
+    "52517410": "StartSound_52517410",
+    "53402110": "StartSound_53402110",
+    "53402310": "StartSound_53402310",
+    "53505110": "StartSound_53505110",
+    "53505310": "StartSound_53505310",
+    "53516010": "StartSound_53516010",
+    "53516020": "StartSound_53516020",
+    "53516110": "StartSound_53516110",
+    "53516120": "StartSound_53516120",
+    "53516310": "StartSound_53516310",
+    "53516320": "StartSound_53516320",
+    "54401110": "StartSound_54401110",
+    "54506110": "StartSound_54506110",
+    "54506120": "StartSound_54506120",
+    "54506310": "StartSound_54506310",
+    "54506315": "StartSound_54506315",
+    "54506320": "StartSound_54506320",
+    "54506325": "StartSound_54506325",
+    "54514030": "StartSound_54514030",
+    "54514110": "StartSound_54514110",
+    "54514120": "StartSound_54514110",
+    "54514130": "StartSound_54514130",
+    "54514310": "StartSound_54514310",
+    "54514320": "StartSound_54514310",
+    "54514330": "StartSound_54514330",
+    "54518010": "StartSound_54518010",
+    "54518110": "StartSound_54518110",
+    "54518310": "StartSound_54518310",
+    "61503010": "StartSound_61503010",
+    "61503110": "StartSound_61503110",
+    "61503310": "StartSound_61503310",
+    "62504010": "StartSound_62504010",
+    "62504110": "StartSound_62504110",
+    "62504310": "StartSound_62504310",
+    "62504415": "StartSound_62504415",
+    "62504510": "StartSound_62504510",
+    "63501020": "StartSound_63501020",
+    "63501110": "StartSound_63501110",
+    "63501120": "StartSound_63501120",
+    "63501310": "StartSound_63501310",
+    "63501320": "StartSound_63501320",
+    "64502010": "StartSound_64502010",
+    "64502110": "StartSound_64502110",
+    "64502310": "StartSound_64502310",
+    "115141111": "StartSound_115141111",
+    "235091111": "StartSound_235091111",
+    "415121111": "StartSound_415121111",
+    "425021111": "StartSound_425021111",
+    "435131111": "StartSound_435131111",
+    "445061111": "StartSound_445061111",
+    "515091111": "StartSound_515091111",
+    "515151111": "StartSound_515151111",
+    "525131111": "StartSound_525131111"
+  },
+  "perforMeta": {
+    "60001": {
+      "start": 60001
+    },
+    "60002": {
+      "start": 60002
+    },
+    "60003": {
+      "start": 60003
+    },
+    "60004": {
+      "start": 60004
+    },
+    "60005": {
+      "start": 60005
+    },
+    "60006": {
+      "start": 60006
+    },
+    "60007": {
+      "start": 60007
+    },
+    "60008": {
+      "start": 60008,
+      "hit": 2
+    },
+    "60009": {
+      "start": 60009,
+      "hit": 2
+    },
+    "60010": {
+      "start": 60010,
+      "hit": 2
+    },
+    "60011": {
+      "start": 60011,
+      "hit": 2
+    },
+    "60012": {
+      "start": 60012,
+      "hit": 2,
+      "big": 60012
+    },
+    "60013": {
+      "start": 60013,
+      "hit": 2,
+      "big": 60013
+    },
+    "60014": {
+      "start": 60014,
+      "big": 60014
+    },
+    "70001": {
+      "start": 70001,
+      "hit": 12,
+      "big": 70001
+    },
+    "70002": {
+      "start": 70001,
+      "hit": 12,
+      "big": 70002
+    },
+    "70003": {
+      "start": 70001,
+      "hit": 12,
+      "big": 70003
+    },
+    "70004": {
+      "start": 70001,
+      "hit": 12,
+      "big": 70004
+    },
+    "70005": {
+      "start": 70001,
+      "hit": 12,
+      "big": 70005
+    },
+    "70006": {
+      "start": 70001,
+      "hit": 12,
+      "big": 70006
+    },
+    "70007": {
+      "start": 70001,
+      "hit": 70007,
+      "big": 70007
+    },
+    "70008": {
+      "start": 70001,
+      "hit": 12,
+      "big": 70008
+    },
+    "70009": {
+      "start": 70001,
+      "hit": 12,
+      "big": 70009
+    },
+    "70010": {
+      "start": 70001,
+      "hit": 12,
+      "big": 70010
+    },
+    "1211110": {
+      "start": 1211110,
+      "hit": 7
+    },
+    "1211120": {
+      "start": 1211110,
+      "hit": 7
+    },
+    "1211130": {
+      "start": 1211110,
+      "hit": 7
+    },
+    "1211140": {
+      "start": 1211110,
+      "hit": 7
+    },
+    "1211150": {
+      "start": 1211110,
+      "hit": 7
+    },
+    "1212110": {
+      "start": 1211110,
+      "hit": 13
+    },
+    "1212120": {
+      "start": 1211110,
+      "hit": 13
+    },
+    "1212130": {
+      "start": 1211110,
+      "hit": 13
+    },
+    "1212140": {
+      "start": 1211110,
+      "hit": 13
+    },
+    "1212150": {
+      "start": 1211110,
+      "hit": 13
+    },
+    "1213110": {
+      "start": 1211110,
+      "hit": 5
+    },
+    "1213120": {
+      "start": 1211110,
+      "hit": 5
+    },
+    "1213130": {
+      "start": 1211110,
+      "hit": 5
+    },
+    "1213140": {
+      "start": 1211110,
+      "hit": 5
+    },
+    "1213150": {
+      "start": 1211110,
+      "hit": 5
+    },
+    "1214110": {
+      "start": 1211110,
+      "hit": 12
+    },
+    "1214120": {
+      "start": 1211110,
+      "hit": 12
+    },
+    "1214130": {
+      "start": 1211110,
+      "hit": 12
+    },
+    "1214140": {
+      "start": 1211110,
+      "hit": 12
+    },
+    "1214150": {
+      "start": 1211110,
+      "hit": 12
+    },
+    "1215110": {
+      "start": 1211110,
+      "hit": 14
+    },
+    "1215120": {
+      "start": 1211110,
+      "hit": 14
+    },
+    "1215130": {
+      "start": 1211110,
+      "hit": 14
+    },
+    "1215140": {
+      "start": 1211110,
+      "hit": 14
+    },
+    "1215150": {
+      "start": 1211110,
+      "hit": 14
+    },
+    "1221110": {
+      "start": 1211110,
+      "hit": 4
+    },
+    "1221120": {
+      "start": 1211110,
+      "hit": 4
+    },
+    "1221130": {
+      "start": 1211110,
+      "hit": 4
+    },
+    "1221140": {
+      "start": 1211110,
+      "hit": 4
+    },
+    "1221150": {
+      "start": 1211110,
+      "hit": 4
+    },
+    "1222110": {
+      "start": 1211110,
+      "hit": 8
+    },
+    "1222120": {
+      "start": 1211110,
+      "hit": 8
+    },
+    "1222130": {
+      "start": 1211110,
+      "hit": 8
+    },
+    "1222140": {
+      "start": 1211110,
+      "hit": 8
+    },
+    "1222150": {
+      "start": 1211110,
+      "hit": 8
+    },
+    "1223110": {
+      "start": 1211110,
+      "hit": 7
+    },
+    "1223120": {
+      "start": 1211110,
+      "hit": 7
+    },
+    "1223130": {
+      "start": 1211110,
+      "hit": 7
+    },
+    "1223140": {
+      "start": 1211110,
+      "hit": 7
+    },
+    "1223150": {
+      "start": 1211110,
+      "hit": 7
+    },
+    "1224110": {
+      "start": 1211110,
+      "hit": 12
+    },
+    "1224120": {
+      "start": 1211110,
+      "hit": 12
+    },
+    "1224130": {
+      "start": 1211110,
+      "hit": 12
+    },
+    "1224140": {
+      "start": 1211110,
+      "hit": 12
+    },
+    "1224150": {
+      "start": 1211110,
+      "hit": 12
+    },
+    "1231110": {
+      "start": 1211110,
+      "hit": 13
+    },
+    "1231120": {
+      "start": 1211110,
+      "hit": 13
+    },
+    "1231130": {
+      "start": 1211110,
+      "hit": 13
+    },
+    "1231140": {
+      "start": 1211110,
+      "hit": 13
+    },
+    "1231150": {
+      "start": 1211110,
+      "hit": 13
+    },
+    "1231160": {
+      "start": 1211110,
+      "hit": 13
+    },
+    "1231170": {
+      "start": 1211110,
+      "hit": 13
+    },
+    "1231180": {
+      "start": 1211110,
+      "hit": 13
+    },
+    "1231190": {
+      "start": 1211110,
+      "hit": 13
+    },
+    "1231200": {
+      "start": 1211110,
+      "hit": 13
+    },
+    "1232110": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1232120": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1232130": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1232140": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1232150": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1232160": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1232170": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1232180": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1232190": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1232200": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1233110": {
+      "start": 1211110,
+      "hit": 5
+    },
+    "1233120": {
+      "start": 1211110,
+      "hit": 5
+    },
+    "1233130": {
+      "start": 1211110,
+      "hit": 5
+    },
+    "1233140": {
+      "start": 1211110,
+      "hit": 5
+    },
+    "1233150": {
+      "start": 1211110,
+      "hit": 5
+    },
+    "1233160": {
+      "start": 1211110,
+      "hit": 5
+    },
+    "1233170": {
+      "start": 1211110,
+      "hit": 5
+    },
+    "1233180": {
+      "start": 1211110,
+      "hit": 5
+    },
+    "1233190": {
+      "start": 1211110,
+      "hit": 5
+    },
+    "1233200": {
+      "start": 1211110,
+      "hit": 5
+    },
+    "1234110": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1234120": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1234130": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1234140": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1234150": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1234160": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1234170": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1234180": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1234190": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1234200": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1235110": {
+      "start": 1211110,
+      "hit": 12
+    },
+    "1235120": {
+      "start": 1211110,
+      "hit": 12
+    },
+    "1235130": {
+      "start": 1211110,
+      "hit": 12
+    },
+    "1235140": {
+      "start": 1211110,
+      "hit": 12
+    },
+    "1235150": {
+      "start": 1211110,
+      "hit": 12
+    },
+    "1235160": {
+      "start": 1211110,
+      "hit": 12
+    },
+    "1235170": {
+      "start": 1211110,
+      "hit": 12
+    },
+    "1235180": {
+      "start": 1211110,
+      "hit": 12
+    },
+    "1235190": {
+      "start": 1211110,
+      "hit": 12
+    },
+    "1235200": {
+      "start": 1211110,
+      "hit": 12
+    },
+    "1236110": {
+      "start": 1211110,
+      "hit": 7
+    },
+    "1236111": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1236120": {
+      "start": 1211110,
+      "hit": 7
+    },
+    "1236121": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1236130": {
+      "start": 1211110,
+      "hit": 7
+    },
+    "1236131": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1236140": {
+      "start": 1211110,
+      "hit": 7
+    },
+    "1236141": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1236150": {
+      "start": 1211110,
+      "hit": 7
+    },
+    "1236151": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1236160": {
+      "start": 1211110,
+      "hit": 7
+    },
+    "1236161": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1236170": {
+      "start": 1211110,
+      "hit": 7
+    },
+    "1236171": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1236180": {
+      "start": 1211110,
+      "hit": 7
+    },
+    "1236181": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1236190": {
+      "start": 1211110,
+      "hit": 7
+    },
+    "1236191": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1236200": {
+      "start": 1211110,
+      "hit": 7
+    },
+    "1236201": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1237110": {
+      "start": 1211110,
+      "hit": 14
+    },
+    "1237120": {
+      "start": 1211110,
+      "hit": 14
+    },
+    "1237130": {
+      "start": 1211110,
+      "hit": 14
+    },
+    "1237140": {
+      "start": 1211110,
+      "hit": 14
+    },
+    "1237150": {
+      "start": 1211110,
+      "hit": 14
+    },
+    "1237160": {
+      "start": 1211110,
+      "hit": 14
+    },
+    "1237170": {
+      "start": 1211110,
+      "hit": 14
+    },
+    "1237180": {
+      "start": 1211110,
+      "hit": 14
+    },
+    "1237190": {
+      "start": 1211110,
+      "hit": 14
+    },
+    "1237200": {
+      "start": 1211110,
+      "hit": 14
+    },
+    "1238110": {
+      "start": 1211110,
+      "hit": 12
+    },
+    "1238120": {
+      "start": 1211110,
+      "hit": 12
+    },
+    "1238130": {
+      "start": 1211110,
+      "hit": 12
+    },
+    "1238140": {
+      "start": 1211110,
+      "hit": 12
+    },
+    "1238150": {
+      "start": 1211110,
+      "hit": 12
+    },
+    "1238160": {
+      "start": 1211110,
+      "hit": 12
+    },
+    "1238170": {
+      "start": 1211110,
+      "hit": 12
+    },
+    "1238180": {
+      "start": 1211110,
+      "hit": 12
+    },
+    "1238190": {
+      "start": 1211110,
+      "hit": 12
+    },
+    "1238200": {
+      "start": 1211110,
+      "hit": 12
+    },
+    "1239110": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1239120": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1239130": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1239140": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1239150": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1239160": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1239170": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1239180": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1239190": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1239200": {
+      "start": 1211110,
+      "hit": 15
+    },
+    "1240110": {
+      "start": 1211110,
+      "hit": 13
+    },
+    "1240120": {
+      "start": 1211110,
+      "hit": 13
+    },
+    "1240130": {
+      "start": 1211110,
+      "hit": 13
+    },
+    "1240140": {
+      "start": 1211110,
+      "hit": 13
+    },
+    "1240150": {
+      "start": 1211110,
+      "hit": 13
+    },
+    "1240160": {
+      "start": 1211110,
+      "hit": 13
+    },
+    "1240170": {
+      "start": 1211110,
+      "hit": 13
+    },
+    "1240180": {
+      "start": 1211110,
+      "hit": 13
+    },
+    "1240190": {
+      "start": 1211110,
+      "hit": 13
+    },
+    "1240200": {
+      "start": 1211110,
+      "hit": 13
+    },
+    "11202010": {
+      "hit": 2
+    },
+    "11202110": {
+      "start": 11202110
+    },
+    "11407010": {
+      "hit": 1
+    },
+    "11407110": {
+      "hit": 1
+    },
+    "11407310": {
+      "start": 11407310,
+      "big": 114071
+    },
+    "11512010": {
+      "hit": 1
+    },
+    "11512020": {
+      "hit": 1
+    },
+    "11512110": {
+      "start": 11512110,
+      "hit": 5
+    },
+    "11512120": {
+      "start": 11512110,
+      "hit": 5
+    },
+    "11512310": {
+      "start": 11512310,
+      "hit": 2,
+      "big": 115121
+    },
+    "11512311": {
+      "hit": 3
+    },
+    "11512312": {
+      "hit": 2
+    },
+    "11512320": {
+      "start": 11512310,
+      "hit": 2,
+      "big": 115121
+    },
+    "11512321": {
+      "hit": 3
+    },
+    "11512322": {
+      "hit": 2
+    },
+    "11513010": {
+      "hit": 2
+    },
+    "11513110": {
+      "start": 11513110
+    },
+    "11513310": {
+      "start": 11513310,
+      "big": 115131
+    },
+    "11514010": {
+      "hit": 10
+    },
+    "11514020": {
+      "hit": 10
+    },
+    "11514110": {
+      "start": 11514110
+    },
+    "11514120": {
+      "hit": 11
+    },
+    "11514310": {
+      "start": 11514310,
+      "big": 115141
+    },
+    "11514320": {
+      "start": 11514310,
+      "big": 115141
+    },
+    "12515010": {
+      "hit": 3
+    },
+    "12515110": {
+      "start": 12515110
+    },
+    "12515310": {
+      "start": 12515310,
+      "big": 125151
+    },
+    "12516010": {
+      "hit": 6
+    },
+    "12516110": {
+      "start": 12516110
+    },
+    "12516310": {
+      "start": 12516310,
+      "big": 125161
+    },
+    "13101010": {
+      "hit": 11
+    },
+    "13101110": {
+      "hit": 11
+    },
+    "13303010": {
+      "hit": 10
+    },
+    "13303110": {
+      "start": 13303110,
+      "hit": 7
+    },
+    "13405010": {
+      "hit": 11
+    },
+    "13405110": {
+      "hit": 9
+    },
+    "13405310": {
+      "start": 13405310,
+      "big": 134051
+    },
+    "13509010": {
+      "hit": 1
+    },
+    "13509110": {
+      "start": 13509110,
+      "big": 135091
+    },
+    "13509310": {
+      "start": 13509310
+    },
+    "14404010": {
+      "hit": 4
+    },
+    "14404110": {
+      "hit": 12
+    },
+    "14404310": {
+      "start": 14404310,
+      "big": 144041
+    },
+    "14406010": {
+      "hit": 7
+    },
+    "14406110": {
+      "start": 14406110
+    },
+    "14406310": {
+      "start": 14406310,
+      "big": 144061
+    },
+    "14510010": {
+      "hit": 1
+    },
+    "14510110": {
+      "start": 14510110,
+      "hit": 12,
+      "big": 145101
+    },
+    "14510310": {
+      "start": 14510310,
+      "hit": 12
+    },
+    "14511010": {
+      "hit": 1
+    },
+    "14511020": {
+      "start": 14511020
+    },
+    "14511110": {
+      "start": 14511110,
+      "big": 145111
+    },
+    "14511120": {
+      "start": 14511120,
+      "big": 145111
+    },
+    "14511310": {
+      "start": 14511310,
+      "big": 145111
+    },
+    "14511320": {
+      "start": 14511320,
+      "big": 145111
+    },
+    "21202010": {
+      "hit": 1
+    },
+    "21202110": {
+      "start": 21202110
+    },
+    "21512010": {
+      "hit": 2
+    },
+    "21512020": {
+      "hit": 2
+    },
+    "21512110": {
+      "start": 21512110,
+      "hit": 2
+    },
+    "21512120": {
+      "start": 21512111
+    },
+    "21512310": {
+      "start": 21512310,
+      "big": 215121
+    },
+    "21512320": {
+      "start": 21512311,
+      "big": 215121
+    },
+    "22101010": {
+      "hit": 5
+    },
+    "22101110": {
+      "start": 22101110
+    },
+    "22304010": {
+      "hit": 2
+    },
+    "22304110": {
+      "start": 22304110
+    },
+    "22404010": {
+      "hit": 11
+    },
+    "22404110": {
+      "start": 22404110
+    },
+    "22404310": {
+      "start": 22404310,
+      "big": 224041
+    },
+    "22407010": {
+      "hit": 10
+    },
+    "22407110": {
+      "start": 22407110,
+      "big": 224071
+    },
+    "22513010": {
+      "hit": 2
+    },
+    "22513110": {
+      "start": 22513110
+    },
+    "22513310": {
+      "start": 22513310,
+      "big": 225131
+    },
+    "22514010": {
+      "hit": 6
+    },
+    "22514110": {
+      "start": 22514110
+    },
+    "22514310": {
+      "start": 22514310,
+      "big": 225141
+    },
+    "22515010": {
+      "hit": 2
+    },
+    "22515110": {
+      "start": 22515110
+    },
+    "22515310": {
+      "start": 22515310,
+      "big": 225151
+    },
+    "22516010": {
+      "hit": 3
+    },
+    "22516020": {
+      "hit": 3
+    },
+    "22516110": {
+      "start": 22516110,
+      "hit": 2
+    },
+    "22516120": {
+      "start": 22516110,
+      "hit": 2
+    },
+    "22516310": {
+      "start": 22516310,
+      "hit": 15,
+      "big": 225161
+    },
+    "22516320": {
+      "start": 22516310,
+      "hit": 15,
+      "big": 225161
+    },
+    "23405010": {
+      "hit": 10
+    },
+    "23405110": {
+      "start": 23405110
+    },
+    "23405310": {
+      "start": 23405310,
+      "big": 234051
+    },
+    "23508010": {
+      "hit": 1
+    },
+    "23508110": {
+      "start": 23508110
+    },
+    "23508310": {
+      "start": 23508310,
+      "hit": 12,
+      "big": 235081
+    },
+    "23509010": {
+      "hit": 11
+    },
+    "23509110": {
+      "start": 23509110
+    },
+    "23509310": {
+      "start": 23509310,
+      "big": 235091
+    },
+    "23509410": {
+      "hit": 11
+    },
+    "24406010": {
+      "hit": 4
+    },
+    "24406110": {
+      "start": 24406110
+    },
+    "24406310": {
+      "start": 24406310,
+      "big": 244061
+    },
+    "24510010": {
+      "hit": 4
+    },
+    "24510110": {
+      "start": 24510110
+    },
+    "24510310": {
+      "start": 24510310,
+      "big": 245101
+    },
+    "24511010": {
+      "hit": 3
+    },
+    "24511020": {
+      "hit": 3
+    },
+    "24511110": {
+      "start": 24511110,
+      "big": 245111
+    },
+    "24511120": {
+      "start": 24511110,
+      "big": 245111
+    },
+    "24511310": {
+      "start": 24511310,
+      "big": 245111
+    },
+    "24511320": {
+      "start": 24511310,
+      "big": 245111
+    },
+    "31101010": {
+      "hit": 11
+    },
+    "31101110": {
+      "start": 31101110
+    },
+    "31406010": {
+      "hit": 10
+    },
+    "31406110": {
+      "hit": 10
+    },
+    "31406310": {
+      "start": 31406310,
+      "big": 314061
+    },
+    "31510010": {
+      "hit": 2
+    },
+    "31510020": {
+      "hit": 2
+    },
+    "31510110": {
+      "start": 31510110
+    },
+    "31510120": {
+      "start": 31510110,
+      "hit": 2
+    },
+    "31510310": {
+      "start": 31510310,
+      "big": 315101
+    },
+    "31510320": {
+      "start": 31510310,
+      "hit": 4,
+      "big": 315101
+    },
+    "31511010": {
+      "hit": 11
+    },
+    "31511110": {
+      "start": 31511110
+    },
+    "31511310": {
+      "start": 31511310,
+      "big": 315111
+    },
+    "31512010": {
+      "hit": 2
+    },
+    "31512110": {
+      "start": 31512110,
+      "big": 315121
+    },
+    "31512310": {
+      "start": 31512310,
+      "big": 315121
+    },
+    "31513010": {
+      "hit": 2
+    },
+    "31513110": {
+      "start": 31513110
+    },
+    "31513310": {
+      "start": 31513310,
+      "big": 315131
+    },
+    "31514010": {
+      "hit": 2
+    },
+    "31514020": {
+      "hit": 2
+    },
+    "31514110": {
+      "start": 31514110
+    },
+    "31514120": {
+      "start": 31514110
+    },
+    "31514310": {
+      "start": 31514310,
+      "big": 315141
+    },
+    "31514320": {
+      "start": 31514310,
+      "big": 315141
+    },
+    "31517010": {
+      "hit": 31517010
+    },
+    "31517110": {
+      "start": 31517110,
+      "big": 315170
+    },
+    "31517310": {
+      "start": 31517310,
+      "big": 315171
+    },
+    "31517315": {
+      "start": 31517311,
+      "big": 315172
+    },
+    "32202010": {
+      "hit": 2
+    },
+    "32202110": {
+      "start": 32202110
+    },
+    "32404010": {
+      "hit": 10
+    },
+    "32404110": {
+      "start": 32404110
+    },
+    "32404310": {
+      "start": 32404310,
+      "big": 324041
+    },
+    "32407010": {
+      "hit": 11
+    },
+    "32407110": {
+      "hit": 10
+    },
+    "32407310": {
+      "start": 32407310,
+      "big": 324071
+    },
+    "32515010": {
+      "hit": 2
+    },
+    "32515110": {
+      "hit": 2
+    },
+    "32515310": {
+      "start": 32515310,
+      "big": 325151
+    },
+    "32516010": {
+      "hit": 2
+    },
+    "32516110": {
+      "start": 32516110
+    },
+    "32516310": {
+      "start": 32516310,
+      "big": 325161
+    },
+    "33303010": {
+      "hit": 1
+    },
+    "33303110": {
+      "hit": 1
+    },
+    "33405010": {
+      "hit": 11
+    },
+    "33405110": {
+      "start": 33405110,
+      "big": 334051
+    },
+    "33405310": {
+      "start": 33405310
+    },
+    "33508010": {
+      "hit": 11
+    },
+    "33508110": {
+      "start": 33508110,
+      "big": 335081
+    },
+    "33508115": {
+      "start": 33508115
+    },
+    "34509010": {
+      "hit": 11
+    },
+    "34509110": {
+      "start": 34509110
+    },
+    "34509310": {
+      "start": 34509310,
+      "big": 345091
+    },
+    "41301010": {
+      "hit": 11
+    },
+    "41301110": {
+      "start": 41301110
+    },
+    "41403010": {
+      "hit": 1
+    },
+    "41403110": {
+      "start": 41403110
+    },
+    "41403310": {
+      "start": 41403310,
+      "big": 414031
+    },
+    "41511010": {
+      "hit": 2
+    },
+    "41511110": {
+      "start": 41511110
+    },
+    "41511310": {
+      "start": 41511310,
+      "big": 415111
+    },
+    "41512010": {
+      "hit": 2
+    },
+    "41512020": {
+      "hit": 2
+    },
+    "41512110": {
+      "start": 41512110,
+      "big": 415122
+    },
+    "41512120": {
+      "start": 41512110,
+      "hit": 12,
+      "big": 415122
+    },
+    "41512310": {
+      "start": 41512310,
+      "big": 415121
+    },
+    "41512320": {
+      "start": 41512310,
+      "hit": 15,
+      "big": 415121
+    },
+    "41514010": {
+      "start": 41514010
+    },
+    "41514020": {
+      "start": 41514020,
+      "big": 41514020
+    },
+    "41514110": {
+      "start": 41514110,
+      "big": 415141
+    },
+    "41514120": {
+      "start": 41514120,
+      "hit": 41514120,
+      "big": 41514120
+    },
+    "41514310": {
+      "start": 41514310,
+      "big": 415143
+    },
+    "41514320": {
+      "start": 41514320,
+      "big": 41514320
+    },
+    "41518010": {
+      "start": 41518010,
+      "big": 41518010
+    },
+    "41518110": {
+      "start": 41518110,
+      "big": 41518110
+    },
+    "41518310": {
+      "start": 41518310,
+      "big": 41518310
+    },
+    "42402010": {
+      "hit": 6
+    },
+    "42402110": {
+      "start": 42402110
+    },
+    "42402310": {
+      "start": 42402310,
+      "big": 424021
+    },
+    "42502010": {
+      "hit": 6
+    },
+    "42502030": {
+      "hit": 6
+    },
+    "42502110": {
+      "start": 42502110
+    },
+    "42502130": {
+      "start": 42502110
+    },
+    "42502310": {
+      "start": 42502310,
+      "big": 425021
+    },
+    "42502330": {
+      "start": 42502310,
+      "big": 425021
+    },
+    "42509010": {
+      "hit": 9
+    },
+    "42509020": {
+      "hit": 9
+    },
+    "42509110": {
+      "start": 42509110
+    },
+    "42509120": {
+      "start": 42509120,
+      "hit": 9
+    },
+    "42509310": {
+      "start": 42509310,
+      "big": 425091
+    },
+    "42509320": {
+      "start": 42509310,
+      "hit": 15,
+      "big": 425091
+    },
+    "42510010": {
+      "hit": 10
+    },
+    "42510020": {
+      "hit": 2
+    },
+    "42510110": {
+      "start": 42510110
+    },
+    "42510120": {
+      "start": 42510110,
+      "hit": 3
+    },
+    "42510310": {
+      "start": 42510310,
+      "big": 425101
+    },
+    "42510320": {
+      "start": 42510310,
+      "hit": 15,
+      "big": 425101
+    },
+    "42515010": {
+      "start": 42515010,
+      "big": 425150
+    },
+    "42515020": {
+      "start": 42515020,
+      "big": 42515020
+    },
+    "42515110": {
+      "start": 42515110,
+      "big": 425151
+    },
+    "42515120": {
+      "start": 42515120,
+      "hit": 9,
+      "big": 42515120
+    },
+    "42515310": {
+      "start": 42515310,
+      "big": 425153
+    },
+    "42515320": {
+      "start": 42515320,
+      "big": 42515320
+    },
+    "42515410": {
+      "start": 42515410,
+      "big": 425154
+    },
+    "42515420": {
+      "start": 42515420,
+      "big": 42515420
+    },
+    "43501010": {
+      "hit": 1
+    },
+    "43501110": {
+      "start": 43501110,
+      "big": 435011
+    },
+    "43503010": {
+      "hit": 2
+    },
+    "43503020": {
+      "hit": 2
+    },
+    "43503110": {
+      "start": 43503110,
+      "big": 435031
+    },
+    "43503120": {
+      "start": 43503210,
+      "hit": 13,
+      "big": 435031
+    },
+    "43503310": {
+      "start": 43503310
+    },
+    "43503320": {
+      "hit": 4
+    },
+    "43513010": {
+      "hit": 8
+    },
+    "43513020": {
+      "hit": 8
+    },
+    "43513110": {
+      "start": 43513110,
+      "hit": 43513111,
+      "big": 435131
+    },
+    "43513120": {
+      "start": 43513110,
+      "hit": 43513111,
+      "big": 435131
+    },
+    "43513310": {
+      "start": 43513310,
+      "hit": 13,
+      "big": 435132
+    },
+    "43513320": {
+      "start": 43513310,
+      "hit": 13,
+      "big": 435132
+    },
+    "43517010": {
+      "start": 43517010,
+      "big": 43517010
+    },
+    "43517050": {
+      "start": 43517310,
+      "big": 43517310
+    },
+    "43517110": {
+      "start": 43517110,
+      "big": 43517110
+    },
+    "44401010": {
+      "hit": 4
+    },
+    "44401110": {
+      "start": 44401110,
+      "hit": 4
+    },
+    "44401310": {
+      "start": 44401310,
+      "big": 444011
+    },
+    "44403010": {
+      "hit": 6
+    },
+    "44403110": {
+      "hit": 12
+    },
+    "44403310": {
+      "hit": 12,
+      "big": 444031
+    },
+    "44506010": {
+      "hit": 4
+    },
+    "44506020": {
+      "hit": 4
+    },
+    "44506030": {
+      "hit": 4
+    },
+    "44506110": {
+      "start": 44506110,
+      "hit": 5
+    },
+    "44506120": {
+      "start": 44506210
+    },
+    "44506130": {
+      "start": 44506110,
+      "hit": 5
+    },
+    "44506310": {
+      "start": 44506310,
+      "hit": 5,
+      "big": 445061
+    },
+    "44506320": {
+      "start": 44506230,
+      "big": 445061
+    },
+    "44506330": {
+      "start": 44506310,
+      "hit": 5,
+      "big": 445061
+    },
+    "44507010": {
+      "hit": 3
+    },
+    "44507110": {
+      "start": 44507110
+    },
+    "44507310": {
+      "start": 44507310,
+      "big": 445071
+    },
+    "44508010": {
+      "hit": 6
+    },
+    "44508020": {
+      "hit": 6
+    },
+    "44508030": {
+      "hit": 6
+    },
+    "44508110": {
+      "start": 44508110,
+      "big": 445081
+    },
+    "44508120": {
+      "start": 44508110,
+      "big": 445081
+    },
+    "44508130": {
+      "start": 44508110,
+      "big": 445081
+    },
+    "44508310": {
+      "start": 44508310
+    },
+    "44508320": {
+      "start": 44508310
+    },
+    "44508330": {
+      "start": 44508310
+    },
+    "44516010": {
+      "start": 44516010,
+      "big": 44516010
+    },
+    "44516110": {
+      "start": 44516110,
+      "big": 44516110
+    },
+    "44516310": {
+      "start": 44516310,
+      "big": 44516310
+    },
+    "44516311": {
+      "start": 44516311,
+      "hit": 1,
+      "big": 44516311
+    },
+    "51301010": {
+      "hit": 1
+    },
+    "51301110": {
+      "start": 51301110
+    },
+    "51502010": {
+      "hit": 11
+    },
+    "51502020": {
+      "hit": 11
+    },
+    "51502110": {
+      "start": 51502110,
+      "hit": 7
+    },
+    "51502120": {
+      "start": 51502110,
+      "hit": 7
+    },
+    "51502310": {
+      "start": 51502310,
+      "hit": 11,
+      "big": 515021
+    },
+    "51502320": {
+      "start": 51502310,
+      "hit": 11,
+      "big": 515021
+    },
+    "51502510": {
+      "start": 51502510,
+      "hit": 7,
+      "big": 515022
+    },
+    "51502520": {
+      "start": 51502510,
+      "hit": 7,
+      "big": 515022
+    },
+    "51507010": {
+      "hit": 2
+    },
+    "51507110": {
+      "start": 51507110
+    },
+    "51507310": {
+      "start": 51507310,
+      "big": 515071
+    },
+    "51508010": {
+      "hit": 11
+    },
+    "51508110": {
+      "start": 51508110
+    },
+    "51508310": {
+      "start": 51508310,
+      "big": 515081
+    },
+    "51509010": {
+      "hit": 1
+    },
+    "51509020": {
+      "hit": 1
+    },
+    "51509030": {
+      "start": 51509030,
+      "big": 51509030
+    },
+    "51509110": {
+      "start": 51509110,
+      "hit": 11,
+      "big": 515091
+    },
+    "51509120": {
+      "start": 51509110,
+      "hit": 11,
+      "big": 515091
+    },
+    "51509130": {
+      "start": 51509130,
+      "big": 51509130
+    },
+    "51509310": {
+      "start": 51509310,
+      "big": 515092
+    },
+    "51509315": {
+      "start": 51509315,
+      "hit": 51509316
+    },
+    "51509320": {
+      "start": 51509320,
+      "big": 515092
+    },
+    "51509325": {
+      "start": 51509315,
+      "hit": 51509316
+    },
+    "51509330": {
+      "start": 51509330,
+      "big": 51509330
+    },
+    "51509335": {
+      "start": 51509335,
+      "big": 51509335
+    },
+    "51512010": {
+      "hit": 2
+    },
+    "51512110": {
+      "start": 51512110
+    },
+    "51512310": {
+      "start": 51512310,
+      "big": 515121
+    },
+    "51515010": {
+      "hit": 4,
+      "big": 515151
+    },
+    "51515020": {
+      "start": 51515020,
+      "hit": 9,
+      "big": 515151
+    },
+    "51515110": {
+      "start": 51515110,
+      "hit": 15,
+      "big": 515152
+    },
+    "51515120": {
+      "start": 51515120,
+      "big": 515152
+    },
+    "51515310": {
+      "start": 51515130,
+      "hit": 4,
+      "big": 515153
+    },
+    "51515320": {
+      "start": 51515320,
+      "hit": 15,
+      "big": 515153
+    },
+    "51515410": {
+      "start": 51515140,
+      "hit": 9,
+      "big": 515154
+    },
+    "51515420": {
+      "start": 51515420,
+      "hit": 13,
+      "big": 515154
+    },
+    "51519010": {
+      "start": 51519010,
+      "big": 51519010
+    },
+    "51519110": {
+      "start": 51519110,
+      "big": 51519110
+    },
+    "51519210": {
+      "start": 51519210,
+      "big": 51519210
+    },
+    "51519211": {
+      "big": 51519211
+    },
+    "51519310": {
+      "start": 51519310,
+      "big": 51519310
+    },
+    "51519510": {
+      "start": 51519510,
+      "big": 51519510
+    },
+    "51519511": {
+      "big": 51519511
+    },
+    "51519610": {
+      "start": 51519610,
+      "big": 51519610
+    },
+    "51519710": {
+      "start": 51519710,
+      "big": 51519710
+    },
+    "52403010": {
+      "hit": 1
+    },
+    "52403110": {
+      "hit": 6,
+      "big": 524031
+    },
+    "52404010": {
+      "hit": 3
+    },
+    "52404110": {
+      "start": 52404110
+    },
+    "52404310": {
+      "start": 52404310,
+      "big": 524041
+    },
+    "52501010": {
+      "hit": 2
+    },
+    "52501110": {
+      "start": 52501110
+    },
+    "52501310": {
+      "start": 52501310,
+      "big": 525011
+    },
+    "52510010": {
+      "hit": 3
+    },
+    "52510110": {
+      "start": 52510110,
+      "hit": 2
+    },
+    "52510310": {
+      "start": 52510310,
+      "hit": 11,
+      "big": 525103
+    },
+    "52511010": {
+      "hit": 4
+    },
+    "52511020": {
+      "hit": 4
+    },
+    "52511110": {
+      "start": 52511110
+    },
+    "52511120": {
+      "start": 52511110,
+      "hit": 13
+    },
+    "52511310": {
+      "start": 52511310,
+      "big": 525111
+    },
+    "52511320": {
+      "start": 52511310,
+      "hit": 15,
+      "big": 525111
+    },
+    "52513010": {
+      "hit": 4
+    },
+    "52513020": {
+      "hit": 4
+    },
+    "52513110": {
+      "start": 52513110
+    },
+    "52513120": {
+      "start": 52513110
+    },
+    "52513310": {
+      "start": 52513310,
+      "big": 525131
+    },
+    "52513320": {
+      "start": 52513310,
+      "big": 525131
+    },
+    "52513510": {
+      "start": 52513510,
+      "hit": 14
+    },
+    "52513520": {
+      "start": 52513510,
+      "hit": 14
+    },
+    "52513610": {
+      "hit": 4
+    },
+    "52513620": {
+      "hit": 4
+    },
+    "52513710": {
+      "start": 52513710,
+      "hit": 15,
+      "big": 525131
+    },
+    "52513720": {
+      "start": 52513710,
+      "hit": 15,
+      "big": 525131
+    },
+    "52517010": {
+      "start": 52517010,
+      "big": 525170
+    },
+    "52517110": {
+      "start": 52517110,
+      "big": 525171
+    },
+    "52517310": {
+      "start": 52517310,
+      "big": 525173
+    },
+    "52517410": {
+      "start": 52517410,
+      "big": 525174
+    },
+    "53402010": {
+      "hit": 4
+    },
+    "53402110": {
+      "start": 53402110
+    },
+    "53402310": {
+      "start": 53402310,
+      "big": 534021
+    },
+    "53505010": {
+      "hit": 2
+    },
+    "53505110": {
+      "start": 53505110
+    },
+    "53505310": {
+      "start": 53505310,
+      "big": 535051
+    },
+    "53516010": {
+      "start": 53516010,
+      "big": 535160
+    },
+    "53516020": {
+      "start": 53516020,
+      "big": 53516020
+    },
+    "53516110": {
+      "start": 53516110,
+      "big": 535161
+    },
+    "53516120": {
+      "start": 53516120,
+      "big": 53516120
+    },
+    "53516310": {
+      "start": 53516310,
+      "big": 535163
+    },
+    "53516320": {
+      "start": 53516320,
+      "big": 53516320
+    },
+    "54401010": {
+      "hit": 3
+    },
+    "54401110": {
+      "start": 54401110,
+      "big": 544011
+    },
+    "54506020": {
+      "hit": 9
+    },
+    "54506110": {
+      "start": 54506110
+    },
+    "54506120": {
+      "start": 54506120
+    },
+    "54506310": {
+      "start": 54506310,
+      "big": 545061
+    },
+    "54506315": {
+      "start": 54506315,
+      "big": 545061
+    },
+    "54506320": {
+      "start": 54506320
+    },
+    "54506325": {
+      "start": 54506325
+    },
+    "54514010": {
+      "hit": 1
+    },
+    "54514020": {
+      "hit": 4
+    },
+    "54514030": {
+      "start": 54514030
+    },
+    "54514110": {
+      "start": 54514110,
+      "big": 545141
+    },
+    "54514120": {
+      "start": 54514110,
+      "hit": 5,
+      "big": 545141
+    },
+    "54514130": {
+      "start": 54514130,
+      "big": 545142
+    },
+    "54514310": {
+      "start": 54514310,
+      "hit": 12,
+      "big": 545142
+    },
+    "54514320": {
+      "start": 54514310,
+      "hit": 12,
+      "big": 545142
+    },
+    "54514330": {
+      "start": 54514330,
+      "big": 545143
+    },
+    "54518010": {
+      "start": 54518010,
+      "big": 54518010
+    },
+    "54518110": {
+      "start": 54518110,
+      "big": 54518110
+    },
+    "54518310": {
+      "start": 54518310,
+      "big": 54518310
+    },
+    "61503010": {
+      "start": 61503010,
+      "big": 61503010
+    },
+    "61503110": {
+      "start": 61503110,
+      "big": 61503110
+    },
+    "61503310": {
+      "start": 61503310,
+      "big": 61503310
+    },
+    "61503315": {
+      "hit": 1
+    },
+    "62504010": {
+      "start": 62504010,
+      "big": 62504010
+    },
+    "62504110": {
+      "start": 62504110,
+      "big": 62504110
+    },
+    "62504310": {
+      "start": 62504310,
+      "hit": 62504310,
+      "big": 62504310
+    },
+    "62504415": {
+      "start": 62504415,
+      "big": 62504415
+    },
+    "62504510": {
+      "start": 62504510,
+      "big": 62504510
+    },
+    "63501010": {
+      "hit": 63501011
+    },
+    "63501020": {
+      "start": 63501020
+    },
+    "63501110": {
+      "start": 63501110,
+      "hit": 1
+    },
+    "63501120": {
+      "start": 63501120
+    },
+    "63501310": {
+      "start": 63501310,
+      "hit": 63501311,
+      "big": 635011
+    },
+    "63501320": {
+      "start": 63501320,
+      "hit": 63501320,
+      "big": 635011
+    },
+    "63501510": {
+      "hit": 12
+    },
+    "63501511": {
+      "hit": 12
+    },
+    "63501520": {
+      "hit": 12
+    },
+    "63501521": {
+      "hit": 12
+    },
+    "64502010": {
+      "start": 64502010,
+      "big": 645020
+    },
+    "64502110": {
+      "start": 64502110,
+      "big": 645021
+    },
+    "64502310": {
+      "start": 64502310,
+      "big": 645023
+    },
+    "64502410": {
+      "big": 645024
+    },
+    "115141111": {
+      "start": 115141111,
+      "big": 115141111
+    },
+    "235091111": {
+      "start": 235091111,
+      "big": 235091111
+    },
+    "415121111": {
+      "start": 415121111,
+      "big": 415121111
+    },
+    "425021111": {
+      "start": 425021111,
+      "big": 425021111
+    },
+    "435131111": {
+      "start": 435131111,
+      "big": 435131111
+    },
+    "445061111": {
+      "start": 445061111,
+      "big": 445061111
+    },
+    "515091111": {
+      "start": 515091111,
+      "big": 515091111
+    },
+    "515151111": {
+      "start": 515151111,
+      "big": 515151111
+    },
+    "525131111": {
+      "start": 525131111,
+      "big": 525131111
+    }
+  },
+  "heroSkillSounds": {
+    "23508": {
+      "ult": "StartSound_23508310"
+    },
+    "23509": {
+      "skill": "StartSound_23509110",
+      "ult": "StartSound_23509310"
+    },
+    "24406": {
+      "skill": "StartSound_24406110",
+      "ult": "StartSound_24406310"
+    },
+    "24510": {
+      "skill": "StartSound_24510110",
+      "ult": "StartSound_24510310"
+    },
+    "24511": {
+      "skill": "StartSound_24511110",
+      "ult": "StartSound_24511310"
+    },
+    "31101": {
+      "skill": "StartSound_31101110",
+      "ult": "StartSound_31101110"
+    },
+    "31406": {
+      "ult": "StartSound_31406310"
+    },
+    "31510": {
+      "skill": "StartSound_31510110",
+      "ult": "StartSound_31510310"
+    },
+    "31511": {
+      "skill": "StartSound_31511110",
+      "ult": "StartSound_31511310"
+    },
+    "31512": {
+      "skill": "StartSound_31512110",
+      "ult": "StartSound_31512310"
+    },
+    "31513": {
+      "skill": "StartSound_31513110",
+      "ult": "StartSound_31513310"
+    },
+    "31514": {
+      "skill": "StartSound_31514110",
+      "ult": "StartSound_31514310"
+    },
+    "31517": {
+      "skill": "StartSound_31517110",
+      "ult": "StartSound_31517310"
+    },
+    "32202": {
+      "skill": "StartSound_32202110",
+      "ult": "StartSound_32202110"
+    },
+    "32404": {
+      "skill": "StartSound_32404110",
+      "ult": "StartSound_32404310"
+    },
+    "32407": {
+      "ult": "StartSound_32407310"
+    },
+    "32515": {
+      "ult": "StartSound_32515310"
+    },
+    "32516": {
+      "skill": "StartSound_32516110",
+      "ult": "StartSound_32516310"
+    },
+    "33405": {
+      "skill": "StartSound_33405110",
+      "ult": "StartSound_33405310"
+    },
+    "33508": {
+      "skill": "StartSound_33508115",
+      "ult": "StartSound_33508115"
+    },
+    "34509": {
+      "skill": "StartSound_34509110",
+      "ult": "StartSound_34509310"
+    },
+    "41301": {
+      "skill": "StartSound_41301110",
+      "ult": "StartSound_41301110"
+    },
+    "41403": {
+      "skill": "StartSound_41403110",
+      "ult": "StartSound_41403310"
+    },
+    "41511": {
+      "skill": "StartSound_41511110",
+      "ult": "StartSound_41511310"
+    },
+    "41512": {
+      "skill": "StartSound_41512110",
+      "ult": "StartSound_41512310"
+    },
+    "41514": {
+      "att": "StartSound_41514010",
+      "skill": "StartSound_41514110",
+      "ult": "StartSound_41514310"
+    },
+    "41518": {
+      "att": "StartSound_41518010",
+      "skill": "StartSound_41518110",
+      "ult": "StartSound_41518310"
+    },
+    "42402": {
+      "skill": "StartSound_42402110",
+      "ult": "StartSound_42402310"
+    },
+    "42502": {
+      "skill": "StartSound_42502110",
+      "ult": "StartSound_42502310"
+    },
+    "42509": {
+      "skill": "StartSound_42509110",
+      "ult": "StartSound_42509310"
+    },
+    "42510": {
+      "skill": "StartSound_42510110",
+      "ult": "StartSound_42510310"
+    },
+    "42515": {
+      "att": "StartSound_42515010",
+      "skill": "StartSound_42515110",
+      "ult": "StartSound_42515310"
+    },
+    "43501": {
+      "skill": "StartSound_43501110",
+      "ult": "StartSound_43501110"
+    },
+    "43503": {
+      "skill": "StartSound_43503110",
+      "ult": "StartSound_43503310"
+    },
+    "43513": {
+      "skill": "StartSound_43513110",
+      "ult": "StartSound_43513310"
+    },
+    "43517": {
+      "att": "StartSound_43517010",
+      "skill": "StartSound_43517110",
+      "ult": "StartSound_43517310"
+    },
+    "44401": {
+      "skill": "StartSound_44401110",
+      "ult": "StartSound_44401310"
+    },
+    "44506": {
+      "skill": "StartSound_44506110",
+      "ult": "StartSound_44506310"
+    },
+    "44507": {
+      "skill": "StartSound_44507110",
+      "ult": "StartSound_44507310"
+    },
+    "44508": {
+      "skill": "StartSound_44508110",
+      "ult": "StartSound_44508310"
+    },
+    "44516": {
+      "att": "StartSound_44516010",
+      "skill": "StartSound_44516110",
+      "ult": "StartSound_44516310"
+    },
+    "51301": {
+      "skill": "StartSound_51301110",
+      "ult": "StartSound_51301110"
+    },
+    "51502": {
+      "skill": "StartSound_51502110",
+      "ult": "StartSound_51502310"
+    },
+    "51507": {
+      "skill": "StartSound_51507110",
+      "ult": "StartSound_51507310"
+    },
+    "51508": {
+      "skill": "StartSound_51508110",
+      "ult": "StartSound_51508310"
+    },
+    "51509": {
+      "skill": "StartSound_51509110",
+      "ult": "StartSound_51509310"
+    },
+    "51512": {
+      "skill": "StartSound_51512110",
+      "ult": "StartSound_51512310"
+    },
+    "51515": {
+      "skill": "StartSound_51515110",
+      "ult": "StartSound_51515130"
+    },
+    "51519": {
+      "att": "StartSound_51519010",
+      "skill": "StartSound_51519110",
+      "ult": "StartSound_51519310"
+    },
+    "52404": {
+      "skill": "StartSound_52404110",
+      "ult": "StartSound_52404310"
+    },
+    "52501": {
+      "skill": "StartSound_52501110",
+      "ult": "StartSound_52501310"
+    },
+    "52510": {
+      "skill": "StartSound_52510110",
+      "ult": "StartSound_52510310"
+    },
+    "52511": {
+      "skill": "StartSound_52511110",
+      "ult": "StartSound_52511310"
+    },
+    "52513": {
+      "skill": "StartSound_52513110",
+      "ult": "StartSound_52513310"
+    },
+    "52517": {
+      "att": "StartSound_52517010",
+      "skill": "StartSound_52517110",
+      "ult": "StartSound_52517410",
+      "chase": "StartSound_52517310"
+    },
+    "53402": {
+      "skill": "StartSound_53402110",
+      "ult": "StartSound_53402310"
+    },
+    "53505": {
+      "skill": "StartSound_53505110",
+      "ult": "StartSound_53505310"
+    },
+    "53516": {
+      "att": "StartSound_53516010",
+      "skill": "StartSound_53516110",
+      "ult": "StartSound_53516310"
+    },
+    "54401": {
+      "skill": "StartSound_54401110",
+      "ult": "StartSound_54401110"
+    },
+    "54506": {
+      "skill": "StartSound_54506110",
+      "ult": "StartSound_54506310"
+    },
+    "54514": {
+      "skill": "StartSound_54514110",
+      "ult": "StartSound_54514310"
+    },
+    "54518": {
+      "att": "StartSound_54518010",
+      "skill": "StartSound_54518110",
+      "ult": "StartSound_54518310"
+    },
+    "61503": {
+      "att": "StartSound_61503010",
+      "skill": "StartSound_61503110",
+      "ult": "StartSound_61503310"
+    },
+    "62504": {
+      "att": "StartSound_62504010",
+      "skill": "StartSound_62504110",
+      "ult": "StartSound_62504310"
+    },
+    "63501": {
+      "skill": "StartSound_63501110",
+      "ult": "StartSound_63501310"
+    },
+    "64502": {
+      "att": "StartSound_64502010",
+      "skill": "StartSound_64502110",
+      "ult": "StartSound_64502310"
+    },
+    "245111_1": {
+      "skill": "StartSound_24511110",
+      "ult": "StartSound_24511310"
+    },
+    "315101_1": {
+      "skill": "StartSound_31510110",
+      "ult": "StartSound_31510310"
+    },
+    "315141_1": {
+      "skill": "StartSound_31514110",
+      "ult": "StartSound_31514310"
+    },
+    "415121_1": {
+      "skill": "StartSound_41512110",
+      "ult": "StartSound_41512310"
+    },
+    "415141_1": {
+      "att": "StartSound_41514020",
+      "skill": "StartSound_41514120",
+      "ult": "StartSound_41514320"
+    },
+    "425021_2": {
+      "skill": "StartSound_42502110",
+      "ult": "StartSound_42502310"
+    },
+    "425091_1": {
+      "skill": "StartSound_42509120",
+      "ult": "StartSound_42509310"
+    },
+    "425101_1": {
+      "skill": "StartSound_42510110",
+      "ult": "StartSound_42510310"
+    },
+    "425151_1": {
+      "att": "StartSound_42515020",
+      "skill": "StartSound_42515120",
+      "ult": "StartSound_42515320"
+    },
+    "435031_1": {
+      "skill": "StartSound_43503210"
+    },
+    "435131_1": {
+      "skill": "StartSound_43513110",
+      "ult": "StartSound_43513310"
+    },
+    "445061_1": {
+      "skill": "StartSound_44506210",
+      "ult": "StartSound_44506230"
+    },
+    "445061_2": {
+      "skill": "StartSound_44506110",
+      "ult": "StartSound_44506310"
+    },
+    "445081_1": {
+      "skill": "StartSound_44508110",
+      "ult": "StartSound_44508310"
+    },
+    "445081_2": {
+      "skill": "StartSound_44508110",
+      "ult": "StartSound_44508310"
+    },
+    "515021_1": {
+      "skill": "StartSound_51502110",
+      "ult": "StartSound_51502310"
+    },
+    "515091_1": {
+      "skill": "StartSound_51509110",
+      "ult": "StartSound_51509320"
+    },
+    "515091_2": {
+      "att": "StartSound_51509030",
+      "skill": "StartSound_51509130",
+      "ult": "StartSound_51509330"
+    },
+    "515151_1": {
+      "att": "StartSound_51515020",
+      "skill": "StartSound_51515120",
+      "ult": "StartSound_51515320"
+    },
+    "525111_1": {
+      "skill": "StartSound_52511110",
+      "ult": "StartSound_52511310"
+    },
+    "525131_1": {
+      "skill": "StartSound_52513110",
+      "ult": "StartSound_52513310"
+    },
+    "535161_1": {
+      "att": "StartSound_53516020",
+      "skill": "StartSound_53516120",
+      "ult": "StartSound_53516320"
+    },
+    "545061_1": {
+      "skill": "StartSound_54506120",
+      "ult": "StartSound_54506320"
+    },
+    "545141_1": {
+      "skill": "StartSound_54514110",
+      "ult": "StartSound_54514310"
+    },
+    "545141_2": {
+      "att": "StartSound_54514030",
+      "skill": "StartSound_54514130",
+      "ult": "StartSound_54514330"
+    },
+    "635011_1": {
+      "att": "StartSound_63501020",
+      "skill": "StartSound_63501120",
+      "ult": "StartSound_63501320"
+    }
+  },
+  "supportVoices": {
+    "101": {
+      "1": [
+        {
+          "id": "ui_support_1",
+          "text": "Mong Tinh Linh-………Chúc phúc ngươi…-…"
+        },
+        {
+          "id": "ui_support_2",
+          "text": "Có chuyện gì thú vị à?"
+        },
+        {
+          "id": "ui_support_3",
+          "text": "Ngươi trông có vẻ rất vui"
+        },
+        {
+          "id": "ui_support_4",
+          "text": "Làm việc mệt không, nghỉ ngơi một chút đi."
+        },
+        {
+          "id": "ui_support_5",
+          "text": "Hả? Xảy ra chuyện gì rồi ư?"
+        },
+        {
+          "id": "ui_support_6",
+          "text": "Sao vậy"
+        },
+        {
+          "id": "ui_support_7",
+          "text": "Chào mừng trở về"
+        }
+      ],
+      "2": [
+        {
+          "id": "ui_support_8",
+          "text": "Cảm giác đúng là mạnh hơn rồi! Haha~"
+        },
+        {
+          "id": "ui_support_9",
+          "text": "Ừm, không thể không cố gắng hơn."
+        }
+      ],
+      "3": [
+        {
+          "id": "ui_support_10",
+          "text": "Cảm giác đúng là mạnh hơn rồi! Haha~"
+        },
+        {
+          "id": "ui_support_11",
+          "text": "Ừm, không thể không cố gắng hơn."
+        }
+      ],
+      "4": [
+        {
+          "id": "ui_support_12",
+          "text": "Được rồi, ở với ngươi một lúc vậy, nhưng không được đi đến những nơi xa lạ đấy."
+        },
+        {
+          "id": "ui_support_13",
+          "text": "Biết rồi biết rồi, ở với ngươi một lúc vậy"
+        }
+      ],
+      "5": [
+        {
+          "id": "ui_support_14",
+          "text": "Ôi? Ồ, cảm ơn ngươi."
+        },
+        {
+          "id": "ui_support_15",
+          "text": "Cảm ơn ngươi"
+        },
+        {
+          "id": "ui_support_16",
+          "text": "Cái đó… Ồ, không có chuyện gì."
+        }
+      ],
+      "6": [
+        {
+          "id": "ui_support_1",
+          "text": "Mong Tinh Linh-………Chúc phúc ngươi…-…"
+        }
+      ]
+    },
+    "102": {
+      "1": [
+        {
+          "id": "ui_support_21",
+          "text": "Quý An"
+        },
+        {
+          "id": "ui_support_22",
+          "text": "Ta có thể làm gì giúp ngươi"
+        },
+        {
+          "id": "ui_support_23",
+          "text": "Nigredo?? Ngươi chắc chắn sẽ bị dọa khi nhìn thấy dáng vẻ của cô ta"
+        }
+      ],
+      "2": [
+        {
+          "id": "ui_support_24",
+          "text": "Ainz ư? Thật nhàm chán"
+        }
+      ],
+      "3": [
+        {
+          "id": "ui_support_26",
+          "text": "Ta là người phục vụ cho vô thượng chí tôn"
+        }
+      ],
+      "4": [
+        {
+          "id": "ui_support_25",
+          "text": "Ainz đại nhân khi nào mới cho ta tư cách cưỡi Bicorn"
+        }
+      ],
+      "5": [
+        {
+          "id": "ui_support_25",
+          "text": "Ainz đại nhân khi nào mới cho ta tư cách cưỡi Bicorn"
+        }
+      ],
+      "6": [
+        {
+          "id": "ui_support_26",
+          "text": "Ta là người phục vụ cho vô thượng chí tôn"
+        }
+      ]
+    },
+    "103": {
+      "1": [
+        {
+          "id": "ui_support_27",
+          "text": "Ừm… Ừm (Anh trai… thật yên tâm)"
+        },
+        {
+          "id": "ui_support_28",
+          "text": "Ừ~ừ~(Vui vẻ)"
+        },
+        {
+          "id": "ui_support_29",
+          "text": "Đi đường cẩn thận"
+        }
+      ],
+      "2": [
+        {
+          "id": "ui_support_30",
+          "text": "Ừm ừm (mạnh hơn rồi)"
+        }
+      ],
+      "3": [
+        {
+          "id": "ui_support_31",
+          "text": "Nếu là anh trai thì chắc chắn không có vấn đề gì"
+        }
+      ],
+      "4": [
+        {
+          "id": "ui_support_32",
+          "text": "Ừm… Ừm (mạnh hơn rồi)"
+        }
+      ],
+      "5": [
+        {
+          "id": "ui_support_33",
+          "text": "So với cái đó thì vẫn nên để em trai em gái ăn nhiều một chút"
+        }
+      ],
+      "6": [
+        {
+          "id": "ui_support_34",
+          "text": "Ừ~ừ~(Vui vẻ)"
+        }
+      ]
+    },
+    "104": {
+      "1": [
+        {
+          "id": "ui_support_35",
+          "text": "Một ngày nào đó, sẽ có một thiếu niên cao lớn đầy khí thế, nhưng lại có nét ngây thơ vô tình cứu ta khỏi vực sâu mê cung..."
+        },
+        {
+          "id": "ui_support_36",
+          "text": "Nghe đây, đừng bao giờ đến gần tộc người có mái tóc màu xanh ngọc và trên đầu có vật giống như Bảo Thạch Đỏ."
+        },
+        {
+          "id": "ui_support_37",
+          "text": "Vậy ư? 10 năm sau nếu ngươi vẫn nghĩ như vậy, thì hãy nói lại cho ta nghe"
+        }
+      ],
+      "2": [
+        {
+          "id": "ui_support_38",
+          "text": "Cảm giác khoảng cách giữa chúng ta ngày càng gần hơn"
+        }
+      ],
+      "3": [
+        {
+          "id": "ui_support_39",
+          "text": "Lại trở nên mạnh hơn rồi, nỗ lực sẽ được đền đáp"
+        }
+      ],
+      "4": [
+        {
+          "id": "ui_support_40",
+          "text": "Ra ngoài chơi rất vui"
+        }
+      ],
+      "5": [
+        {
+          "id": "ui_support_41",
+          "text": "Cám ơn, hãy tặng vật này cho người bạn quan tâm"
+        }
+      ],
+      "6": [
+        {
+          "id": "ui_support_42",
+          "text": "Một ngày nào đó, sẽ có một thiếu niên cao lớn đầy khí thế, nhưng lại có nét ngây thơ vô tình cứu ta khỏi vực sâu mê cung..."
+        }
+      ]
+    },
+    "105": {
+      "1": [
+        {
+          "id": "ui_support_43",
+          "text": "Cuối cùng đến đón ta rồi sao, thật là kẻ thích hóng chuyện"
+        },
+        {
+          "id": "ui_support_44",
+          "text": "Nhìn thấy ta cũng không chút động lòng sao"
+        },
+        {
+          "id": "ui_support_45",
+          "text": "Ta thích người thành thật, nói ta nghe, ngươi muốn ta tha thứ cho ngươi không?"
+        }
+      ],
+      "2": [
+        {
+          "id": "ui_support_46",
+          "text": "Ngươi bây giờ không phải một mình, chẳng phải còn có vợ bên cạnh sao?"
+        }
+      ],
+      "3": [
+        {
+          "id": "ui_support_47",
+          "text": "Đây là Amazon-Lily của nước Chiến Binh, chỉ có cường giả mới tuyệt vời"
+        }
+      ],
+      "4": [
+        {
+          "id": "ui_support_48",
+          "text": "Nếu đây là mong ước của ngươi, ta sẽ cùng ngươi đi khắp chân trời góc biển"
+        }
+      ],
+      "5": [
+        {
+          "id": "ui_support_49",
+          "text": "Không không, không cần, ta hài lòng rồi"
+        }
+      ],
+      "6": [
+        {
+          "id": "ui_support_50",
+          "text": "Cuối cùng đến đón ta rồi sao, thật là kẻ thích hóng chuyện"
+        }
+      ]
+    },
+    "106": {
+      "1": [
+        {
+          "id": "ui_support_51",
+          "text": "Kỹ thuật khống chế ngọn lửa lại muốn thắng được đại tỷ vẫn còn sớm quá, cậu-nhóc-con"
+        },
+        {
+          "id": "ui_support_52",
+          "text": "Cần thêm Bất Tri Hỏa Lưu không?"
+        },
+        {
+          "id": "ui_support_53",
+          "text": "Ngươi từ lúc bắt đầu mặt đã đỏ bừng bừng rồi, sốt sao?"
+        }
+      ],
+      "2": [
+        {
+          "id": "ui_support_54",
+          "text": "Ta rất chờ đợi tuyên ngôn tình yêu ngọt ngào giữ lại hồi ức cho đời sau"
+        }
+      ],
+      "3": [
+        {
+          "id": "ui_support_55",
+          "text": "Ahahaha, là ta-thắng-rồi"
+        }
+      ],
+      "4": [
+        {
+          "id": "ui_support_56",
+          "text": "Giao thủ kết thúc! Được rồi, cùng đi uống một ly thôi"
+        }
+      ],
+      "5": [
+        {
+          "id": "ui_support_57",
+          "text": "Được rồi, ngươi nhanh nghĩ xem tuyên ngôn tình yêu cần nói gì nào"
+        }
+      ],
+      "6": [
+        {
+          "id": "ui_support_58",
+          "text": "Kỹ thuật khống chế ngọn lửa lại muốn thắng được đại tỷ vẫn còn sớm quá, cậu-nhóc-con"
+        }
+      ]
+    },
+    "107": {
+      "1": [
+        {
+          "id": "ui_support_59",
+          "text": "Người đó cho ta mặt sàn ngủ"
+        },
+        {
+          "id": "ui_support_60",
+          "text": "Tuy chỉ tiếp xúc gián tiếp, cũng có giá trị để thử"
+        },
+        {
+          "id": "ui_support_61",
+          "text": "Hay là nói vì tình cảm mà dao động"
+        }
+      ],
+      "2": [
+        {
+          "id": "ui_support_62",
+          "text": "Ngươi cuối cùng gọi ta rồi"
+        }
+      ],
+      "3": [
+        {
+          "id": "ui_support_63",
+          "text": "Ngươi mất mạng ta sẽ rất khốn đốn"
+        }
+      ],
+      "4": [
+        {
+          "id": "ui_support_64",
+          "text": "Cần thiết cho sinh tồn đó"
+        }
+      ],
+      "5": [
+        {
+          "id": "ui_support_65",
+          "text": "Ngươi đã không có quyền dao động và chấm dứt"
+        }
+      ],
+      "6": [
+        {
+          "id": "ui_support_66",
+          "text": "Người đó cho ta mặt sàn ngủ"
+        }
+      ]
+    },
+    "108": {
+      "1": [
+        {
+          "id": "ui_support_67",
+          "text": "Nói ta nghe câu chuyện sau khi ngươi rời thôn đi"
+        },
+        {
+          "id": "ui_support_68",
+          "text": "Á… ngươi có phải trở nên khác hơn một chút sao?"
+        },
+        {
+          "id": "ui_support_69",
+          "text": "Sao vậy"
+        }
+      ],
+      "2": [
+        {
+          "id": "ui_support_70",
+          "text": "Như vậy xem như một việc nhờ vả khác rồi"
+        }
+      ],
+      "3": [
+        {
+          "id": "ui_support_71",
+          "text": "Cảm tạ"
+        }
+      ],
+      "4": [
+        {
+          "id": "ui_support_72",
+          "text": "Hôm nay rất cảm ơn bạn, ngủ ngon nhé"
+        }
+      ],
+      "5": [
+        {
+          "id": "ui_support_73",
+          "text": "Ta cũng muốn nhờ ngươi"
+        }
+      ],
+      "6": [
+        {
+          "id": "ui_support_74",
+          "text": "Ngươi nhìn thấy cú đá của ta chưa?"
+        }
+      ]
+    },
+    "109": {
+      "1": [
+        {
+          "id": "ui_support_75",
+          "text": "Chỉ cần ta có nhân khí, mọi người sẽ vui, nên ta cũng nhất định biểu hiện thật vui vẻ"
+        },
+        {
+          "id": "ui_support_76",
+          "text": "Ta là người yêu nói dối, trước khi suy nghĩ sẽ nói ra những lời hợp hoàn cảnh đó"
+        },
+        {
+          "id": "ui_support_77",
+          "text": "Công việc rất thuận lợi, người quan tâm ta đã vượt 1 triệu rồi, thế nhân đang dõi theo ta."
+        }
+      ],
+      "2": [
+        {
+          "id": "ui_support_78",
+          "text": "Tâm trạng quá tốt"
+        }
+      ],
+      "3": [
+        {
+          "id": "ui_support_79",
+          "text": "Tiền bối vất vả rồi, nhưng tôi gọi phải lập tức đến nhé"
+        }
+      ],
+      "4": [
+        {
+          "id": "ui_support_80",
+          "text": "Làm thần tượng vẫn cực thú vị"
+        }
+      ],
+      "5": [
+        {
+          "id": "ui_support_81",
+          "text": "Ta đã phát hiện, thế giới này cái quan trọng nhất vẫn là tiền"
+        }
+      ],
+      "6": [
+        {
+          "id": "ui_support_82",
+          "text": "Lời nói dối lại có tình yêu to lớn"
+        }
+      ]
+    },
+    "110": {
+      "1": [
+        {
+          "id": "ui_support_83",
+          "text": "Hàng giả làm từ đất và xương cốt, chỉ cần không có linh hồn là không thể hành động"
+        },
+        {
+          "id": "ui_support_84",
+          "text": "Những thứ ta yêu hận và linh hồn ta đều tự do hơn trước"
+        },
+        {
+          "id": "ui_support_85",
+          "text": "Ta sẽ để Naraku tiêu hủy cùng với Tứ Hồn Ngọc"
+        }
+      ],
+      "2": [
+        {
+          "id": "ui_support_86",
+          "text": "Muốn thử chút không?"
+        }
+      ],
+      "3": [
+        {
+          "id": "ui_support_87",
+          "text": "Hồn phách nữ tử đáng thương! Cùng ta qua đây!"
+        }
+      ],
+      "4": [
+        {
+          "id": "ui_support_88",
+          "text": "Không cùng với ta sao?"
+        }
+      ],
+      "5": [
+        {
+          "id": "ui_support_89",
+          "text": "Đừng giao nó cho ác nhân"
+        }
+      ],
+      "6": [
+        {
+          "id": "ui_support_90",
+          "text": "Dựa vào ngươi còn nói kiểu làm gì để cứu ta sao?"
+        }
+      ]
+    }
+  }
+}

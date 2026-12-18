@@ -1,0 +1,1060 @@
+{
+  "count": 156,
+  "byId": {
+    "1": {
+      "id": 1,
+      "name": "Trúng độc",
+      "desc": "Đơn vị kèm trạng thái này mỗi lượt tổn thất HP bằng 5% HP tối đa, tối đa không vượt quá 10 lần lực công của người thi triển",
+      "type": "Dạng Rơi HP"
+    },
+    "2": {
+      "id": 2,
+      "name": "Mất HP",
+      "desc": "Đơn vị kèm trạng thái này mỗi lượt tổn thất HP bằng x20% lực công của người thi triển, có thể cộng dồn",
+      "type": "Dạng Rơi HP"
+    },
+    "3": {
+      "id": 3,
+      "name": "Nội thương mất HP",
+      "desc": "Sau khi lượt kết thúc, đơn vị mang trạng thái này tổn thất điểm HP bằng 7% giới hạn HP của người thi triển, hiệu quả này bỏ qua 'Mất HP', không thể cộng dồn",
+      "type": "Dạng Rơi HP"
+    },
+    "4": {
+      "id": 4,
+      "name": "Thiêu đốt",
+      "desc": "Đơn vị kèm trạng thái này mỗi lượt tổn thất HP bằng x15% lực công của người thi triển, có thể cộng dồn",
+      "type": "Dạng Rơi HP"
+    },
+    "5": {
+      "id": 5,
+      "name": "Giam cầm",
+      "desc": "Đơn vị kèm trạng thái này không thể hành động",
+      "type": "Dạng Khống Chế"
+    },
+    "6": {
+      "id": 6,
+      "name": "Trầm mặc",
+      "desc": "Đơn vị kèm trạng thái này không thể sử dụng kỹ năng chủ động",
+      "type": "Dạng Khống Chế"
+    },
+    "7": {
+      "id": 7,
+      "name": "Khiêu khích",
+      "desc": "Đơn vị mang trạng thái này chỉ có thể dùng đánh thường khiêu khích người thi triển",
+      "type": "Dạng Khống Chế"
+    },
+    "8": {
+      "id": 8,
+      "name": "Choáng",
+      "desc": "Đơn vị kèm trạng thái này không thể hành động",
+      "type": "Dạng Khống Chế"
+    },
+    "9": {
+      "id": 9,
+      "name": "Phong ấn",
+      "desc": "Đơn vị kèm trạng thái này không thể bạo kích và kỹ năng bị động không có hiệu quả",
+      "type": "Dạng Khống Chế"
+    },
+    "10": {
+      "id": 10,
+      "name": "Mê hoặc",
+      "desc": "Đơn vị kèm trạng thái này không phân địch ta, sử dụng tấn công thường tấn công ngẫu nhiên đơn vị bất kỳ trên toàn trận",
+      "type": "Dạng Khống Chế"
+    },
+    "11": {
+      "id": 11,
+      "name": "Đóng băng",
+      "desc": "Đơn vị kèm trạng thái này không thể hành động, xóa bỏ trạng thái sau khi chịu 3 lần sát thương hoặc sau 2 lượt",
+      "type": "Dạng Khống Chế"
+    },
+    "12": {
+      "id": 12,
+      "name": "Hóa đá",
+      "desc": "Đơn vị kèm trạng thái này không thể hành động, giảm S.Thương vật lý phải chịu, tăng S.Thương ma pháp",
+      "type": "Dạng Khống Chế"
+    },
+    "13": {
+      "id": 13,
+      "name": "Phá giáp",
+      "desc": "Phòng thủ của đơn vị mang trạng thái này bị giảm, không thể cộng dồn",
+      "type": "Dạng Trạng Thái"
+    },
+    "14": {
+      "id": 14,
+      "name": "Phá giáp",
+      "desc": "Phòng thủ của đơn vị mang trạng thái này bị giảm, không thể cộng dồn",
+      "type": "Dạng Trạng Thái"
+    },
+    "15": {
+      "id": 15,
+      "name": "Tăng Thủ",
+      "desc": "Tăng phòng thủ đối với đơn vị có trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "16": {
+      "id": 16,
+      "name": "Tốc độ hấp thu",
+      "desc": "Giảm tốc độ cho đơn vị kèm trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "17": {
+      "id": 17,
+      "name": "Phản Phệ Pháp Thuật",
+      "desc": "Lúc đơn vị mang trạng thái này thi triển ma pháp tấn công, sát thương phải chịu bằng 20% tấn công của người thi triển",
+      "type": "Dạng Trạng Thái"
+    },
+    "18": {
+      "id": 18,
+      "name": "Giảm tốc",
+      "desc": "Giảm tốc độ cho đơn vị kèm trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "19": {
+      "id": 19,
+      "name": "Khiên",
+      "desc": "Khiên có thể hấp thu sát thương với lượng HP nhất định",
+      "type": "Dạng Trạng Thái"
+    },
+    "20": {
+      "id": 20,
+      "name": "Khiên Đỡ Đòn",
+      "desc": "Đơn vị mang trạng thái này có thể đỡ 1 lần sát thương, sát thương khác thường phải chịu, sát thương phản đòn, sát thương phân tán sẽ không kích hoạt",
+      "type": "Dạng Trạng Thái"
+    },
+    "21": {
+      "id": 21,
+      "name": "Phản Thương",
+      "desc": "Mang trạng thái này khi bị tấn công người tấn công sẽ gánh một phần sát thương",
+      "type": "Dạng Trạng Thái"
+    },
+    "22": {
+      "id": 22,
+      "name": "Mù",
+      "desc": "Giảm chính xác cho đơn vị kèm trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "23": {
+      "id": 23,
+      "name": "Lời nguyền",
+      "desc": "Đơn vị kèm trạng thái này sau 2 lượt sẽ tổn thất HP bằng x30% lực công của người thi triển, có thể cộng dồn",
+      "type": "Dạng Rơi HP"
+    },
+    "24": {
+      "id": 24,
+      "name": "Cấm hồi sinh",
+      "desc": "Đơn vị kèm trạng thái này sẽ không được hồi sinh",
+      "type": "Dạng Trạng Thái"
+    },
+    "25": {
+      "id": 25,
+      "name": "Cấm Trị Liệu",
+      "desc": "Đơn vị kèm trạng thái này sẽ mất hiệu quả được trị liệu",
+      "type": "Dạng Trạng Thái"
+    },
+    "26": {
+      "id": 26,
+      "name": "Giảm trị liệu",
+      "desc": "Giảm hiệu quả trị liệu cho đơn vị kèm trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "27": {
+      "id": 27,
+      "name": "Tăng trị liệu",
+      "desc": "Tăng hiệu quả trị liệu cho đơn vị kèm trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "28": {
+      "id": 28,
+      "name": "Tăng Được Trị Liệu",
+      "desc": "Tăng hiệu quả được trị liệu cho đơn vị kèm trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "29": {
+      "id": 29,
+      "name": "Duy trì hồi phục",
+      "desc": "Duy trì được trị liệu trong mỗi lượt cho đơn vị kèm trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "30": {
+      "id": 30,
+      "name": "Khiên Lửa",
+      "desc": "Mang trạng thái này khi bị tấn công người tấn công sẽ gánh một phần sát thương",
+      "type": "Dạng Trạng Thái"
+    },
+    "31": {
+      "id": 31,
+      "name": "Tăng Kháng Bạo",
+      "desc": "Mang trạng thái này thì tỷ lệ bị bạo kích giảm",
+      "type": "Dạng Trạng Thái"
+    },
+    "32": {
+      "id": 32,
+      "name": "Bạo kích trị liệu",
+      "desc": "Mục tiêu mang trạng thái này khi trị liệu, có thể kích hoạt bạo kích, hơn nữa tỷ lệ bạo kích tăng",
+      "type": "Dạng Trạng Thái"
+    },
+    "33": {
+      "id": 33,
+      "name": "Bảo hộ",
+      "desc": "Hồi sinh ngay khi tử vong lần đầu trong lượt hiện tại, giữ lại một lượng HP nhỏ",
+      "type": "Dạng Trạng Thái"
+    },
+    "34": {
+      "id": 34,
+      "name": "Super Armor",
+      "desc": "Miễn dịch mọi hiệu quả khống chế",
+      "type": "Dạng Trạng Thái"
+    },
+    "35": {
+      "id": 35,
+      "name": "Hút HP",
+      "desc": "Đơn vị kèm trạng thái này sẽ hồi HP bằng một phần sát thương gây ra",
+      "type": "Dạng Trạng Thái"
+    },
+    "36": {
+      "id": 36,
+      "name": "Tăng Bạo Kích",
+      "desc": "Tăng tỉ lệ bạo kích đối với đơn vị có trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "37": {
+      "id": 37,
+      "name": "Tăng miễn S.Thương",
+      "desc": "Tăng miễn giảm S.Thương đối với đơn vị có trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "38": {
+      "id": 38,
+      "name": "Ấn Ký Mikasa",
+      "desc": "Đối với đơn vị có trạng thái này sẽ tăng tấn công, và tích lũy được số tầng yêu cầu sẽ nhận thêm hiệu quả",
+      "type": "Dạng Trạng Thái"
+    },
+    "39": {
+      "id": 39,
+      "name": "Giảm tấn công",
+      "desc": "Giảm lực công đơn vị có trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "40": {
+      "id": 40,
+      "name": "Tăng kháng khống chế",
+      "desc": "Tăng kháng khống đối với đơn vị có trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "41": {
+      "id": 41,
+      "name": "Tăng tốc",
+      "desc": "Tăng tốc độ đối với đơn vị có trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "42": {
+      "id": 42,
+      "name": "Tăng tấn công",
+      "desc": "Tăng tấn công đối với đơn vị có trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "43": {
+      "id": 43,
+      "name": "Tăng bạo thương",
+      "desc": "Tăng S.Thương bạo kích đối với đơn vị có trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "44": {
+      "id": 44,
+      "name": "Giảm Bạo Kích",
+      "desc": "Giảm tỉ lệ bạo kích đối với đơn vị có trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "45": {
+      "id": 45,
+      "name": "Ấn Ký Diệt Thần",
+      "desc": "Đối với đơn vị có trạng thái này sẽ tăng tấn công, và tích lũy được số tầng yêu cầu sẽ nhận thêm hiệu quả",
+      "type": "Dạng Trạng Thái"
+    },
+    "46": {
+      "id": 46,
+      "name": "Chịu sát thương",
+      "desc": "Tăng sát thương phải chịu đối với đơn vị có trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "47": {
+      "id": 47,
+      "name": "Tăng ST ma pháp",
+      "desc": "Tăng sát thương ma pháp phải chịu đối với đơn vị có trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "48": {
+      "id": 48,
+      "name": "Ấn Ký Bạo Kích",
+      "desc": "Đơn vị có trạng thái này khi bị tấn công sẽ tăng tỉ lệ bạo kích của người tấn công",
+      "type": "Dạng Trạng Thái"
+    },
+    "49": {
+      "id": 49,
+      "name": "Cảm Điện",
+      "desc": "Lúc đơn vị mang trạng thái này bị tấn công, chịu thêm sát thương bằng 15% tấn công của người thi triển",
+      "type": "Dạng Trạng Thái"
+    },
+    "50": {
+      "id": 50,
+      "name": "Kết Giới Linh Hồn",
+      "desc": "Lúc bị đơn vị mang trạng thái này tấn công, sẽ  sẽ chia đều ST với đơn vị mang trạng thái này, sau khi kết thúc sẽ hồi phục điểm HP",
+      "type": "Dạng Trạng Thái"
+    },
+    "51": {
+      "id": 51,
+      "name": "Miễn pha pháp tăng",
+      "desc": "Miễn dịch ma pháp đơn vị mang trạng thái này tăng ",
+      "type": "Dạng Trạng Thái"
+    },
+    "52": {
+      "id": 52,
+      "name": "Giảm miễn S.Thương vật lý",
+      "desc": "Giảm miễn S.Thương vật lý đối với đơn vị có trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "53": {
+      "id": 53,
+      "name": "Giảm chính xác",
+      "desc": "Giảm chính xác cho đơn vị kèm trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "54": {
+      "id": 54,
+      "name": "Giảm kháng khống chế",
+      "desc": "Giảm hiệu quả kháng khống chế đối với đơn vị có trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "55": {
+      "id": 55,
+      "name": "Tăng né",
+      "desc": "Tăng né đối với đơn vị có trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "56": {
+      "id": 56,
+      "name": "Ấn Ký Linh Hồn",
+      "desc": "Tăng trị liệu và được trị liệu đối với đơn vị có trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "57": {
+      "id": 57,
+      "name": "Giảm khống chế",
+      "desc": "Giảm khống chế đối với đơn vị có trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "58": {
+      "id": 58,
+      "name": "Tê liệt",
+      "desc": "Đơn vị kèm trạng thái này không thể hành động",
+      "type": "Dạng Khống Chế"
+    },
+    "59": {
+      "id": 59,
+      "name": "Ấn Ký Linh Hồn",
+      "desc": "Tăng miễn S.Thương và được trị liệu khi có trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "60": {
+      "id": 60,
+      "name": "Mệt mỏi",
+      "desc": "Đơn vị kèm trạng thái này không thể hành động",
+      "type": "Dạng Trạng Thái"
+    },
+    "61": {
+      "id": 61,
+      "name": "Mê hoặc",
+      "desc": "Đơn vị kèm trạng thái này không phân địch ta, sử dụng tấn công thường tấn công ngẫu nhiên đơn vị bất kỳ trên toàn trận",
+      "type": "Dạng Khống Chế"
+    },
+    "62": {
+      "id": 62,
+      "name": "Ấn Ký Yêu Lực",
+      "desc": "Đơn vị mang trạng thái này sẽ giảm miễn giảm sát thương, còn tăng thêm sát thương kỹ năng của người tấn công",
+      "type": "Dạng Trạng Thái"
+    },
+    "63": {
+      "id": 63,
+      "name": "Yếu ớt",
+      "desc": "Đơn vị kèm trạng thái này không thể hành động",
+      "type": "Dạng Trạng Thái"
+    },
+    "64": {
+      "id": 64,
+      "name": "Kịch độc",
+      "desc": "Đơn vị có trạng thái này sẽ tử vong sau 10 lượt",
+      "type": "Dạng Trạng Thái"
+    },
+    "65": {
+      "id": 65,
+      "name": "Ma Lực Vô Cùng",
+      "desc": "Đơn vị có trạng thái này -80% S.Thương ma pháp, x2 S.Thương vật lý phải chịu",
+      "type": "Dạng Trạng Thái"
+    },
+    "66": {
+      "id": 66,
+      "name": "Sức Mạnh Thần",
+      "desc": "Đơn vị có trạng thái này -80% S.Thương vật lý phải chịu, x2 S.Thương ma pháp",
+      "type": "Dạng Trạng Thái"
+    },
+    "67": {
+      "id": 67,
+      "name": "Lĩnh Vực Toàn Năng",
+      "desc": "Đơn vị mang trạng thái này sát thương thường quy phải chịu -80%, sát thương khác thường tăng 300%",
+      "type": "Dạng Trạng Thái"
+    },
+    "68": {
+      "id": 68,
+      "name": "Thiêu Đốt-Cực",
+      "desc": "Đơn vị có trạng thái này mỗi lượt tổn thất HP bằng x50% lực công của người thi triển, có thể cộng dồn",
+      "type": "Dạng Trạng Thái"
+    },
+    "69": {
+      "id": 69,
+      "name": "Ấn Ký Yêu Lực-Cực",
+      "desc": "Tăng 100% S.Thương vật lý phải chịu đối với đơn vị có trạng thái này, có thể cộng dồn",
+      "type": "Dạng Trạng Thái"
+    },
+    "70": {
+      "id": 70,
+      "name": "Vùng Đất Toàn Năng-Cực",
+      "desc": "Toàn bộ sát thương của đơn vị có trạng thái này phải chịu -80%",
+      "type": "Dạng Trạng Thái"
+    },
+    "71": {
+      "id": 71,
+      "name": "Sức mạnh phá hủy",
+      "desc": "Tăng buff sát thương đối với đơn vị có trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "72": {
+      "id": 72,
+      "name": "Tăng S.Thương vật lý",
+      "desc": "Tăng tất cả S.Thương vật lý phải chịu đối với đơn vị có trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "73": {
+      "id": 73,
+      "name": "Tăng Chính Xác",
+      "desc": "Tăng chính xác đối với đơn vị có trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "74": {
+      "id": 74,
+      "name": "Miễn pha pháp tăng",
+      "desc": "Tăng tất cả miễn dịch ma pháp phải chịu đối với đơn vị có trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "75": {
+      "id": 75,
+      "name": "Tăng S.Thương",
+      "desc": "Tăng sát thương gây ra cho đơn vị có trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "76": {
+      "id": 76,
+      "name": "Trộm Tấn Công",
+      "desc": "Hút tấn công khiến tấn công của địch giảm, đồng thời tăng tấn công cho bản thân, không thể thanh tẩy",
+      "type": "Dạng Trạng Thái"
+    },
+    "77": {
+      "id": 77,
+      "name": "Bình tĩnh",
+      "desc": "Tăng bạo kích, giảm chịu S.Thương đối với đơn vị có trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "79": {
+      "id": 79,
+      "name": "Trước khi biến hình",
+      "desc": "Sử dụng kỹ năng trước khi biến hình, tăng S.Thương ma pháp đối với đơn vị có trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "80": {
+      "id": 80,
+      "name": "Sau khi biến hình",
+      "desc": "Sử dụng kỹ năng sau khi biến hình, tăng S.Thương ma pháp, miễn S.Thương đối với đơn vị có trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "81": {
+      "id": 81,
+      "name": "Tăng chịu S.Thương vật lý",
+      "desc": "Giảm miễn S.Thương vật lý đối với đơn vị có trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "82": {
+      "id": 82,
+      "name": "Hấp Thụ Kháng Bạo",
+      "desc": "Đơn vị có trạng thái này bị hấp thu kháng bạo kích",
+      "type": "Dạng Trạng Thái"
+    },
+    "83": {
+      "id": 83,
+      "name": "Vương Miện Lấp Lánh",
+      "desc": "Tăng chính xác, S.Thương bạo kích đối với đơn vị có trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "84": {
+      "id": 84,
+      "name": "Phục hồi chậm",
+      "desc": "Khi lượt bắt đầu, phục hồi HP",
+      "type": "Dạng Trạng Thái"
+    },
+    "85": {
+      "id": 85,
+      "name": "Hiệp trợ",
+      "desc": "Không phải ST thực phải chịu chuyển dịch cho người thi triển theo tỉ lệ 50%, hiệu quả chuyển dịch sát thương cùng loại chỉ sinh hiệu lực một cái",
+      "type": "Dạng Trạng Thái"
+    },
+    "86": {
+      "id": 86,
+      "name": "Giảm miễn S.Thương",
+      "desc": "Giảm miễn S.Thương cho đơn vị mang trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "87": {
+      "id": 87,
+      "name": "Không Ngừng Mất HP",
+      "desc": "Đơn vị mang trạng thái này mỗi lượt tổn thất HP bằng x15% lực công của người thi triển, buff này xem như 'mất HP', không thể thanh tẩy",
+      "type": "Dạng Trạng Thái"
+    },
+    "88": {
+      "id": 88,
+      "name": "Giải phóng Thần Lực",
+      "desc": "Đơn vị mang trạng thái này tăng các thuộc tính sau: Miễn vật lý, miễn ma pháp, miễm giảm sát thương, kháng khống, được trị liệu, chính xác, bạo thương, sát thương vật lý, hút HP; duy trì toàn trận, không thể chồng, thanh tẩy, sau khi tử vong biến mất",
+      "type": "Dạng Trạng Thái"
+    },
+    "89": {
+      "id": 89,
+      "name": "Giáp Uy Trang",
+      "desc": "Đơn thể mang trạng thái này miễn sát thương tăng, miễn khống tăng, không thể thanh tẩy",
+      "type": "Dạng Trạng Thái"
+    },
+    "109": {
+      "id": 109,
+      "name": "Hiệp trợ",
+      "desc": "Không phải ST thực phải chịu chuyển dịch cho người thi triển theo tỉ lệ 50%, hiệu quả chuyển dịch sát thương cùng loại chỉ sinh hiệu lực một cái",
+      "type": "Dạng Trạng Thái"
+    },
+    "112": {
+      "id": 112,
+      "name": "Tăng Chính Xác",
+      "desc": "Tăng chính xác đối với đơn vị có trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "113": {
+      "id": 113,
+      "name": "Tăng miễn vật lý",
+      "desc": "Đơn vị mang trạng thái này tăng miễn vật lý",
+      "type": "Dạng Trạng Thái"
+    },
+    "114": {
+      "id": 114,
+      "name": "Tử Vong Duyên Trì",
+      "desc": "HP đơn vị mang trạng thái này có thể là số âm, khi hiệu quả này kết thúc tính toán HP",
+      "type": "Dạng Trạng Thái"
+    },
+    "115": {
+      "id": 115,
+      "name": "Thiên Ngự Trung",
+      "desc": "Nhục thể vào không gian dị độ, đơn vị mang trạng thái này có thể miễn dịch 2 lần hiệu quả debuff",
+      "type": "Dạng Trạng Thái"
+    },
+    "116": {
+      "id": 116,
+      "name": "Geass",
+      "desc": "Sát thương ma pháp phải chịu của đơn vị mang trạng thái này tăng ",
+      "type": "Dạng Trạng Thái"
+    },
+    "117": {
+      "id": 117,
+      "name": "Druid System",
+      "desc": "Miễn sát thương đơn vị mang trạng thái này tăng ",
+      "type": "Dạng Trạng Thái"
+    },
+    "118": {
+      "id": 118,
+      "name": "Mệnh Lệnh Chiến Thuật-ATK",
+      "desc": "Đơn vị mang trạng thái này sẽ trở thành mục tiêu công của địch, còn tăng sát thương phải chịu ",
+      "type": "Dạng Trạng Thái"
+    },
+    "119": {
+      "id": 119,
+      "name": "Ăn Mòn",
+      "desc": "Đơn vị mang trạng thái này tăng 2% ST ma pháp phải chịu",
+      "type": "Dạng Trạng Thái"
+    },
+    "120": {
+      "id": 120,
+      "name": "Hấp thu khống chế",
+      "desc": "Giảm khống chế đối với đơn vị có trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "121": {
+      "id": 121,
+      "name": "Được trị liệu giảm",
+      "desc": "Đơn vị mang trạng thái này giảm sát thương phải chịu",
+      "type": "Dạng Trạng Thái"
+    },
+    "122": {
+      "id": 122,
+      "name": "Ấn Ký Reishi",
+      "desc": "Đơn vị mang trạng thái này giảm tấn công, còn bị thấp thu kháng bạo, không thể thanh tẩy",
+      "type": "Dạng Trạng Thái"
+    },
+    "124": {
+      "id": 124,
+      "name": "Khắc Ấn Chữ Thánh",
+      "desc": "Đơn vị mang trạng thái này tiếp nhận linh hồn, miễn sát thương tăng, không thể thanh tẩy, kết thúc khi tử vong hoặc thu hồi linh hồn",
+      "type": "Dạng Trạng Thái"
+    },
+    "125": {
+      "id": 125,
+      "name": "Thu hồi linh hồn",
+      "desc": "Một số linh hồn của đơn vị mang trạng thái này bị thu hồi, tấn công của bản thân chuyển cho Yhwach, kết thúc khi tử vong",
+      "type": "Dạng Trạng Thái"
+    },
+    "126": {
+      "id": 126,
+      "name": "Thánh Biệt",
+      "desc": "Yhwach thu hồi linh hồn phân tặng, tăng sát thương bản thân, không thể thanh tẩy, duy trì toàn trận",
+      "type": "Dạng Trạng Thái"
+    },
+    "127": {
+      "id": 127,
+      "name": "ST ma pháp tăng ",
+      "desc": "ST ma pháp đơn vị mang trạng thái này tăng ",
+      "type": "Dạng Trạng Thái"
+    },
+    "128": {
+      "id": 128,
+      "name": "ST vật lý tăng ",
+      "desc": "ST vật lý đơn vị mang trạng thái này tăng ",
+      "type": "Dạng Trạng Thái"
+    },
+    "129": {
+      "id": 129,
+      "name": "Kết Giới Hàn Băng",
+      "desc": "Tốc độ đơn vị mang trạng thái này giảm, hơn nữa không thể thanh tẩy (Không phải hiệu quả giảm tốc)",
+      "type": "Dạng Trạng Thái"
+    },
+    "130": {
+      "id": 130,
+      "name": "Witch Blessings",
+      "desc": "Đơn vị mang trạng thái này kháng bạo tăng, bạo kích tăng",
+      "type": "Dạng Trạng Thái"
+    },
+    "131": {
+      "id": 131,
+      "name": "Lưỡi Độc",
+      "desc": "Đơn vị mang trạng thái này sẽ trở thành mục tiêu tấn công địch",
+      "type": "Dạng Trạng Thái"
+    },
+    "132": {
+      "id": 132,
+      "name": "Ấn Ký Sứ Đồ",
+      "desc": "Bạo kháng của đơn vị mang trạng thái này giảm, lúc chịu bạo kích sẽ kích nổ, gây ra sát thương bằng tỉ lệ nhất định của giới hạn HP người thi triển, không thể thanh tẩy",
+      "type": "Dạng Trạng Thái"
+    },
+    "133": {
+      "id": 133,
+      "name": "Ấn Ký Sứ Đồ",
+      "desc": "Bạo kháng của đơn vị mang trạng thái này giảm, lúc chịu bạo kích sẽ kích nổ, gây ra sát thương bằng tỉ lệ nhất định của giới hạn HP người thi triển, không thể thanh tẩy",
+      "type": "Dạng Trạng Thái"
+    },
+    "134": {
+      "id": 134,
+      "name": "Ấn Ký Sứ Đồ",
+      "desc": "Bạo kháng của đơn vị mang trạng thái này giảm, lúc chịu bạo kích sẽ kích nổ, gây ra sát thương bằng tỉ lệ nhất định của giới hạn HP người thi triển, không thể thanh tẩy",
+      "type": "Dạng Trạng Thái"
+    },
+    "135": {
+      "id": 135,
+      "name": "Ấn Ký Sứ Đồ",
+      "desc": "Bạo kháng của đơn vị mang trạng thái này giảm, lúc chịu bạo kích sẽ kích nổ, gây ra sát thương bằng tỉ lệ nhất định của giới hạn HP người thi triển, không thể thanh tẩy",
+      "type": "Dạng Trạng Thái"
+    },
+    "136": {
+      "id": 136,
+      "name": "Phòng ST khác thường tăng",
+      "desc": "Phòng ST khác thường của đơn vị mang trạng thái này tăng",
+      "type": "Dạng Trạng Thái"
+    },
+    "137": {
+      "id": 137,
+      "name": "Tăng miễn giảm bạo thương",
+      "desc": "Miễn giảm bạo thương đơn vị mang trạng thái này tăng",
+      "type": "Dạng Trạng Thái"
+    },
+    "138": {
+      "id": 138,
+      "name": "Triệt tiêu Debuff",
+      "desc": "Đơn vị mang trạng thái này được miễn dịch 1 lần hiệu quả Debuff",
+      "type": "Dạng Trạng Thái"
+    },
+    "139": {
+      "id": 139,
+      "name": "Giảm Bạo Thương",
+      "desc": "Giảm bạo thương của đơn vị mang trạng thái này",
+      "type": "Dạng Trạng Thái"
+    },
+    "140": {
+      "id": 140,
+      "name": "Dừng thời gian",
+      "desc": "Thời gian đơn vị mang trạng thái này bị  ngừng lại, không thể hành động, không thể thanh tẩy",
+      "type": "Dạng Khống Chế"
+    },
+    "141": {
+      "id": 141,
+      "name": "HIGH",
+      "desc": "Đơn vị mang trạng thái này hưng phấn cực độ, HIGH tột đỉnh, tăng bản thân 2% khống chế và 1% tốc độ, tối đa có thể cộng dồn 10 tầng, duy trì cả trận, không thể thanh tẩy",
+      "type": "Dạng Trạng Thái"
+    },
+    "142": {
+      "id": 142,
+      "name": "Đồng Hóa Cao Su",
+      "desc": "Sát thương đơn vị mang trạng thái này giảm nhiều hơn, miễn giảm sát thương giảm",
+      "type": "Dạng Trạng Thái"
+    },
+    "143": {
+      "id": 143,
+      "name": "Haki vũ trang",
+      "desc": "Khi đơn vị mang trạng thái này bị tấn công, cố định miễn giảm sát thương nhất định, sát thương nhỏ nhất là 1, không thể thanh tẩy",
+      "type": "Dạng Trạng Thái"
+    },
+    "144": {
+      "id": 144,
+      "name": "Vua Hải Tặc",
+      "desc": "Khi Luffy nhận được {Chúc Phúc Ngai Vàng} hoặc {Vương Miện Lấp Lánh}, trở thành {Vua Hải Tặc}, hiểu rõ điểm yếu của địch. Buff sát thương tăng mạnh",
+      "type": "Dạng Trạng Thái"
+    },
+    "51311": {
+      "id": 51311,
+      "name": "Thần Chỉ Kính (Sau khi biến hình)",
+      "desc": "Gây 105% S.Thương ma pháp cho 3 mục tiêu có HP thấp nhất phe địch, 40% tỉ lệ kèm {Lời nguyền} duy trì 2 lượt và 20% tỉ lệ kèm {Mê hoặc} duy trì 2 lượt",
+      "type": "Dạng Trạng Thái"
+    },
+    "51312": {
+      "id": 51312,
+      "name": "Thần Chỉ Kính (Sau khi biến hình)",
+      "desc": "Gây 125% S.Thương ma pháp cho 3 mục tiêu có HP thấp nhất phe địch, 60% tỉ lệ kèm {Lời nguyền} duy trì 2 lượt và 30% tỉ lệ kèm {Mê hoặc} duy trì 2 lượt",
+      "type": "Dạng Trạng Thái"
+    },
+    "51313": {
+      "id": 51313,
+      "name": "Thần Chỉ Kính (Sau khi biến hình)",
+      "desc": "Gây 150% S.Thương ma pháp cho 3 mục tiêu có HP thấp nhất phe địch, 80% tỉ lệ kèm {Lời nguyền} duy trì 2 lượt và 40% tỉ lệ kèm {Mê hoặc} duy trì 2 lượt",
+      "type": "Dạng Trạng Thái"
+    },
+    "51314": {
+      "id": 51314,
+      "name": "Thần Chỉ Kính (Sau khi biến hình)",
+      "desc": "Gây 156% S.Thương ma pháp cho 3 mục tiêu có HP thấp nhất phe địch, 83% tỉ lệ kèm {Lời nguyền} duy trì 2 lượt và 40% tỉ lệ kèm {Mê hoặc} duy trì 2 lượt",
+      "type": "Dạng Trạng Thái"
+    },
+    "51315": {
+      "id": 51315,
+      "name": "Thần Chỉ Kính (Sau khi biến hình)",
+      "desc": "Gây 162% S.Thương ma pháp cho 3 mục tiêu có HP thấp nhất phe địch, 86% tỉ lệ kèm {Lời nguyền} duy trì 2 lượt và 40% tỉ lệ kèm {Mê hoặc} duy trì 2 lượt",
+      "type": "Dạng Trạng Thái"
+    },
+    "51316": {
+      "id": 51316,
+      "name": "Thần Chỉ Kính (Sau khi biến hình)",
+      "desc": "Gây 168% S.Thương ma pháp cho 3 mục tiêu có HP thấp nhất phe địch, 90% tỉ lệ kèm {Lời nguyền} duy trì 2 lượt và 40% tỉ lệ kèm {Mê hoặc} duy trì 2 lượt",
+      "type": "Dạng Trạng Thái"
+    },
+    "51317": {
+      "id": 51317,
+      "name": "Thần Chỉ Kính (Sau khi biến hình)",
+      "desc": "Gây 174% S.Thương ma pháp cho 3 mục tiêu có HP thấp nhất phe địch, 93% tỉ lệ kèm {Lời nguyền} duy trì 2 lượt và 40% tỉ lệ kèm {Mê hoặc} duy trì 2 lượt",
+      "type": "Dạng Trạng Thái"
+    },
+    "51318": {
+      "id": 51318,
+      "name": "Thần Chỉ Kính (Sau khi biến hình)",
+      "desc": "Gây 180% S.Thương ma pháp cho 3 mục tiêu có HP thấp nhất phe địch, 96% tỉ lệ kèm {Lời nguyền} duy trì 2 lượt và 40% tỉ lệ kèm {Mê hoặc} duy trì 2 lượt",
+      "type": "Dạng Trạng Thái"
+    },
+    "51331": {
+      "id": 51331,
+      "name": "Thiên Chi Tài Quyết (Sau khi biến hình)",
+      "desc": "Gây 104% S.Thương ma pháp cho toàn thể địch. Nếu đơn vị mang hiệu quả debuff có thể thanh tẩy thì 100% tăng thêm 1 tầng {Lời nguyền} duy trì 2 lượt. Đồng thời tạo ra 15% hút HP",
+      "type": "Dạng Trạng Thái"
+    },
+    "51332": {
+      "id": 51332,
+      "name": "Thiên Chi Tài Quyết (Sau khi biến hình)",
+      "desc": "Gây 125% S.Thương ma pháp cho toàn thể địch. Nếu đơn vị mang hiệu quả debuff có thể thanh tẩy thì 100% tăng thêm 1 tầng {Lời nguyền} duy trì 2 lượt, cứ có 1 tầng trạng thái debuff có thể thanh tẩy thì tăng 10% hệ số kỹ năng, tối đa 40%. Đồng thời tạo ra 20% hút HP",
+      "type": "Dạng Trạng Thái"
+    },
+    "51333": {
+      "id": 51333,
+      "name": "Thiên Chi Tài Quyết (Sau khi biến hình)",
+      "desc": "Gây 150% S.Thương ma pháp cho toàn thể địch. Nếu đơn vị mang hiệu quả debuff có thể thanh tẩy thì 100% tăng thêm 1 tầng {Lời nguyền} duy trì 2 lượt, cứ có 1 tầng trạng thái debuff có thể thanh tẩy thì tăng 10% hệ số kỹ năng, tối đa 40%. Đồng thời tạo ra 25% hút HP",
+      "type": "Dạng Trạng Thái"
+    },
+    "51334": {
+      "id": 51334,
+      "name": "Thiên Chi Tài Quyết (Sau khi biến hình)",
+      "desc": "Gây 156% S.Thương ma pháp cho toàn thể địch. Nếu đơn vị mang hiệu quả debuff có thể thanh tẩy thì 100% tăng thêm 1 tầng {Lời nguyền} duy trì 2 lượt, cứ có 1 tầng trạng thái debuff có thể thanh tẩy thì tăng 10% hệ số kỹ năng, tối đa 40%. Đồng thời tạo ra 26% hút HP",
+      "type": "Dạng Trạng Thái"
+    },
+    "51335": {
+      "id": 51335,
+      "name": "Thiên Chi Tài Quyết (Sau khi biến hình)",
+      "desc": "Gây 162% S.Thương ma pháp cho toàn thể địch. Nếu đơn vị mang hiệu quả debuff có thể thanh tẩy thì 100% tăng thêm 1 tầng {Lời nguyền} duy trì 2 lượt, cứ có 1 tầng trạng thái debuff có thể thanh tẩy thì tăng 10% hệ số kỹ năng, tối đa 40%. Đồng thời tạo ra 27% hút HP",
+      "type": "Dạng Trạng Thái"
+    },
+    "51336": {
+      "id": 51336,
+      "name": "Thiên Chi Tài Quyết (Sau khi biến hình)",
+      "desc": "Gây 168% S.Thương ma pháp cho toàn thể địch. Nếu đơn vị mang hiệu quả debuff có thể thanh tẩy thì 100% tăng thêm 1 tầng {Lời nguyền} duy trì 2 lượt, cứ có 1 tầng trạng thái debuff có thể thanh tẩy thì tăng 10% hệ số kỹ năng, tối đa 40%. Đồng thời tạo ra 28% hút HP",
+      "type": "Dạng Trạng Thái"
+    },
+    "51337": {
+      "id": 51337,
+      "name": "Thiên Chi Tài Quyết (Sau khi biến hình)",
+      "desc": "Gây 174% S.Thương ma pháp cho toàn thể địch. Nếu đơn vị mang hiệu quả debuff có thể thanh tẩy thì 100% tăng thêm 1 tầng {Lời nguyền} duy trì 2 lượt, cứ có 1 tầng trạng thái debuff có thể thanh tẩy thì tăng 10% hệ số kỹ năng, tối đa 40%. Đồng thời tạo ra 29% hút HP",
+      "type": "Dạng Trạng Thái"
+    },
+    "51338": {
+      "id": 51338,
+      "name": "Thiên Chi Tài Quyết (Sau khi biến hình)",
+      "desc": "Gây 180% S.Thương ma pháp cho toàn thể địch. Nếu đơn vị mang hiệu quả debuff có thể thanh tẩy thì 100% tăng thêm 1 tầng {Lời nguyền} duy trì 2 lượt, cứ có 1 tầng trạng thái debuff có thể thanh tẩy thì tăng 10% hệ số kỹ năng, tối đa 40%. Đồng thời tạo ra 30% hút HP",
+      "type": "Dạng Trạng Thái"
+    },
+    "5151951": {
+      "id": 5151951,
+      "name": "Sao Băng Đen",
+      "desc": "Lần 1 gây ra ST vật lý bằng 105% tấn công, lần 2 gây ra ST Thực bằng 40% tấn công lên 3 mục tiêu có lượng HP thấp nhất phe địch. Hai lần sát thương đều có 50% tỉ lệ kèm Thiêu Đốt",
+      "type": "Dạng Trạng Thái"
+    },
+    "5151952": {
+      "id": 5151952,
+      "name": "Sao Băng Đen",
+      "desc": "Lần 1 gây ra ST vật lý bằng 123% tấn công, lần 2 gây ra ST Thực bằng 40% tấn công lên 3 mục tiêu có lượng HP thấp nhất phe địch. Hai lần sát thương đều có 65% tỉ lệ kèm Thiêu Đốt",
+      "type": "Dạng Trạng Thái"
+    },
+    "5151953": {
+      "id": 5151953,
+      "name": "Sao Băng Đen",
+      "desc": "Lần 1 gây ra ST vật lý bằng 145% tấn công, lần 2 gây ra ST Thực bằng 40% tấn công lên 3 mục tiêu có lượng HP thấp nhất phe địch. Hai lần sát thương đều có 80% tỉ lệ kèm Thiêu Đốt",
+      "type": "Dạng Trạng Thái"
+    },
+    "5151954": {
+      "id": 5151954,
+      "name": "Sao Băng Đen",
+      "desc": "Lần 1 gây ra ST vật lý bằng 151% tấn công, lần 2 gây ra ST Thực bằng 40% tấn công lên 3 mục tiêu có lượng HP thấp nhất phe địch. Hai lần sát thương đều có 83% tỉ lệ kèm Thiêu Đốt",
+      "type": "Dạng Trạng Thái"
+    },
+    "5151955": {
+      "id": 5151955,
+      "name": "Sao Băng Đen",
+      "desc": "Lần 1 gây ra ST vật lý bằng 156% tấn công, lần 2 gây ra ST Thực bằng 40% tấn công lên 3 mục tiêu có lượng HP thấp nhất phe địch. Hai lần sát thương đều có 86% tỉ lệ kèm Thiêu Đốt",
+      "type": "Dạng Trạng Thái"
+    },
+    "5151956": {
+      "id": 5151956,
+      "name": "Sao Băng Đen",
+      "desc": "Lần 1 gây ra ST vật lý bằng 162% tấn công, lần 2 gây ra ST Thực bằng 40% tấn công lên 3 mục tiêu có lượng HP thấp nhất phe địch. Hai lần sát thương đều có 90% tỉ lệ kèm Thiêu Đốt",
+      "type": "Dạng Trạng Thái"
+    },
+    "5151957": {
+      "id": 5151957,
+      "name": "Sao Băng Đen",
+      "desc": "Lần 1 gây ra ST vật lý bằng 168% tấn công, lần 2 gây ra ST Thực bằng 40% tấn công lên 3 mục tiêu có lượng HP thấp nhất phe địch. Hai lần sát thương đều có 93% tỉ lệ kèm Thiêu Đốt",
+      "type": "Dạng Trạng Thái"
+    },
+    "5151958": {
+      "id": 5151958,
+      "name": "Sao Băng Đen",
+      "desc": "Lần 1 gây ra ST vật lý bằng 174% tấn công, lần 2 gây ra ST Thực bằng 40% tấn công lên 3 mục tiêu có lượng HP thấp nhất phe địch. Hai lần sát thương đều có 96% tỉ lệ kèm Thiêu Đốt ",
+      "type": "Dạng Trạng Thái"
+    },
+    "5151971": {
+      "id": 5151971,
+      "name": "Trảm Ma Vô Hạn-Bỉ Ngạn",
+      "desc": "Gây cho mục tiêu phe địch có lượng HP thấp nhất 5 lần sát thương tổng 310%, mỗi lần sát thương đều có 100% tỉ lệ kèm Thiêu Đốt",
+      "type": "Dạng Trạng Thái"
+    },
+    "5151972": {
+      "id": 5151972,
+      "name": "Trảm Ma Vô Hạn-Bỉ Ngạn",
+      "desc": "Gây cho mục tiêu phe địch có lượng HP thấp nhất 5 lần sát thương tổng 365%, mỗi lần sát thương đều có 100% tỉ lệ kèm Thiêu Đốt",
+      "type": "Dạng Trạng Thái"
+    },
+    "5151973": {
+      "id": 5151973,
+      "name": "Trảm Ma Vô Hạn-Bỉ Ngạn",
+      "desc": "Gây cho mục tiêu phe địch có lượng HP thấp nhất 5 lần sát thương tổng 430%, mỗi lần sát thương đều có 100% tỉ lệ kèm Thiêu Đốt",
+      "type": "Dạng Trạng Thái"
+    },
+    "5151974": {
+      "id": 5151974,
+      "name": "Trảm Ma Vô Hạn-Bỉ Ngạn",
+      "desc": "Gây cho mục tiêu phe địch có lượng HP thấp nhất 5 lần sát thương tổng 447%, mỗi lần sát thương đều có 100% tỉ lệ kèm Thiêu Đốt",
+      "type": "Dạng Trạng Thái"
+    },
+    "5151975": {
+      "id": 5151975,
+      "name": "Trảm Ma Vô Hạn-Bỉ Ngạn",
+      "desc": "Gây cho mục tiêu phe địch có lượng HP thấp nhất 5 lần sát thương tổng 464%, mỗi lần sát thương đều có 100% tỉ lệ kèm Thiêu Đốt",
+      "type": "Dạng Trạng Thái"
+    },
+    "5151976": {
+      "id": 5151976,
+      "name": "Trảm Ma Vô Hạn-Bỉ Ngạn",
+      "desc": "Gây cho mục tiêu phe địch có lượng HP thấp nhất 5 lần sát thương tổng 482%, mỗi lần sát thương đều có 100% tỉ lệ kèm Thiêu Đốt",
+      "type": "Dạng Trạng Thái"
+    },
+    "5151977": {
+      "id": 5151977,
+      "name": "Trảm Ma Vô Hạn-Bỉ Ngạn",
+      "desc": "Gây cho mục tiêu phe địch có lượng HP thấp nhất 5 lần sát thương tổng 499%, mỗi lần sát thương đều có 100% tỉ lệ kèm Thiêu Đốt",
+      "type": "Dạng Trạng Thái"
+    },
+    "5151978": {
+      "id": 5151978,
+      "name": "Trảm Ma Vô Hạn-Bỉ Ngạn",
+      "desc": "Gây cho mục tiêu phe địch có lượng HP thấp nhất 5 lần sát thương tổng 516%, mỗi lần sát thương đều có 100% tỉ lệ kèm Thiêu Đốt",
+      "type": "Dạng Trạng Thái"
+    },
+    "6250440": {
+      "id": 6250440,
+      "name": "Tinh Hoa Quỷ Hút HP",
+      "desc": "Đơn vị mang trạng thái này nhận ban ơn của DIO trở thành Quỷ Hút HP, khi tấn công sẽ hồi phục HP bằng 10% sát thương, không thể thanh tẩy",
+      "type": "Dạng Trạng Thái"
+    },
+    "6250441": {
+      "id": 6250441,
+      "name": "Tinh Hoa Quỷ Hút HP",
+      "desc": "Đơn vị mang trạng thái này nhận ban ơn của DIO trở thành Quỷ Hút HP, khi tấn công sẽ hồi phục HP bằng 15% sát thương, không thể thanh tẩy",
+      "type": "Dạng Trạng Thái"
+    },
+    "6250442": {
+      "id": 6250442,
+      "name": "Tinh Hoa Quỷ Hút HP",
+      "desc": "Đơn vị mang trạng thái này nhận ban ơn của DIO trở thành Quỷ Hút HP, khi tấn công sẽ hồi phục HP bằng 20% sát thương, không thể thanh tẩy",
+      "type": "Dạng Trạng Thái"
+    }
+  },
+  "byName": {
+    "trúng độc": 1,
+    "mất hp": 2,
+    "nội thương mất hp": 3,
+    "thiêu đốt": 4,
+    "giam cầm": 5,
+    "trầm mặc": 6,
+    "khiêu khích": 7,
+    "choáng": 8,
+    "phong ấn": 9,
+    "mê hoặc": 10,
+    "đóng băng": 11,
+    "hóa đá": 12,
+    "phá giáp": 13,
+    "tăng thủ": 15,
+    "tốc độ hấp thu": 16,
+    "phản phệ pháp thuật": 17,
+    "giảm tốc": 18,
+    "khiên": 19,
+    "khiên đỡ đòn": 20,
+    "phản thương": 21,
+    "mù": 22,
+    "lời nguyền": 23,
+    "cấm hồi sinh": 24,
+    "cấm trị liệu": 25,
+    "giảm trị liệu": 26,
+    "tăng trị liệu": 27,
+    "tăng được trị liệu": 28,
+    "duy trì hồi phục": 29,
+    "khiên lửa": 30,
+    "tăng kháng bạo": 31,
+    "bạo kích trị liệu": 32,
+    "bảo hộ": 33,
+    "super armor": 34,
+    "hút hp": 35,
+    "tăng bạo kích": 36,
+    "tăng miễn s.thương": 37,
+    "ấn ký mikasa": 38,
+    "giảm tấn công": 39,
+    "tăng kháng khống chế": 40,
+    "tăng tốc": 41,
+    "tăng tấn công": 42,
+    "tăng bạo thương": 43,
+    "giảm bạo kích": 44,
+    "ấn ký diệt thần": 45,
+    "chịu sát thương": 46,
+    "tăng st ma pháp": 47,
+    "ấn ký bạo kích": 48,
+    "cảm điện": 49,
+    "kết giới linh hồn": 50,
+    "miễn pha pháp tăng": 51,
+    "giảm miễn s.thương vật lý": 52,
+    "giảm chính xác": 53,
+    "giảm kháng khống chế": 54,
+    "tăng né": 55,
+    "ấn ký linh hồn": 56,
+    "giảm khống chế": 57,
+    "tê liệt": 58,
+    "mệt mỏi": 60,
+    "ấn ký yêu lực": 62,
+    "yếu ớt": 63,
+    "kịch độc": 64,
+    "ma lực vô cùng": 65,
+    "sức mạnh thần": 66,
+    "lĩnh vực toàn năng": 67,
+    "thiêu đốt-cực": 68,
+    "ấn ký yêu lực-cực": 69,
+    "vùng đất toàn năng-cực": 70,
+    "sức mạnh phá hủy": 71,
+    "tăng s.thương vật lý": 72,
+    "tăng chính xác": 73,
+    "tăng s.thương": 75,
+    "trộm tấn công": 76,
+    "bình tĩnh": 77,
+    "trước khi biến hình": 79,
+    "sau khi biến hình": 80,
+    "tăng chịu s.thương vật lý": 81,
+    "hấp thụ kháng bạo": 82,
+    "vương miện lấp lánh": 83,
+    "phục hồi chậm": 84,
+    "hiệp trợ": 85,
+    "giảm miễn s.thương": 86,
+    "không ngừng mất hp": 87,
+    "giải phóng thần lực": 88,
+    "giáp uy trang": 89,
+    "tăng miễn vật lý": 113,
+    "tử vong duyên trì": 114,
+    "thiên ngự trung": 115,
+    "geass": 116,
+    "mệnh lệnh chiến thuật-atk": 118,
+    "druid system": 117,
+    "ăn mòn": 119,
+    "hấp thu khống chế": 120,
+    "được trị liệu giảm": 121,
+    "ấn ký reishi": 122,
+    "khắc ấn chữ thánh": 124,
+    "thu hồi linh hồn": 125,
+    "thánh biệt": 126,
+    "st ma pháp tăng": 127,
+    "st vật lý tăng": 128,
+    "kết giới hàn băng": 129,
+    "witch blessings": 130,
+    "lưỡi độc": 131,
+    "ấn ký sứ đồ": 132,
+    "phòng st khác thường tăng": 136,
+    "tăng miễn giảm bạo thương": 137,
+    "triệt tiêu debuff": 138,
+    "giảm bạo thương": 139,
+    "dừng thời gian": 140,
+    "high": 141,
+    "đồng hóa cao su": 142,
+    "haki vũ trang": 143,
+    "vua hải tặc": 144,
+    "thần chỉ kính (sau khi biến hình)": 51311,
+    "thiên chi tài quyết (sau khi biến hình)": 51331,
+    "tinh hoa quỷ hút hp": 6250440,
+    "sao băng đen": 5151951,
+    "trảm ma vô hạn-bỉ ngạn": 5151971
+  }
+}

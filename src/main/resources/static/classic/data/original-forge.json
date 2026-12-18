@@ -1,0 +1,1243 @@
+{
+  "source": "TAB_ForgeOpen_1.lua + TAB_ForgeLevel_1.lua",
+  "forgeOpen": [
+    {
+      "id": 1,
+      "HeroRace": 1,
+      "Position": 1,
+      "u_Cost": [
+        [
+          1,
+          5,
+          1
+        ]
+      ],
+      "u_ClearAttr": [
+        [
+          6,
+          500
+        ],
+        [
+          7,
+          200
+        ],
+        [
+          11,
+          100
+        ]
+      ],
+      "u_Restitution": [
+        10021,
+        1
+      ]
+    },
+    {
+      "id": 2,
+      "HeroRace": 1,
+      "Position": 2,
+      "u_Cost": [
+        [
+          1,
+          5,
+          1
+        ]
+      ],
+      "u_ClearAttr": [
+        [
+          6,
+          500
+        ],
+        [
+          7,
+          200
+        ],
+        [
+          10,
+          100
+        ]
+      ],
+      "u_Restitution": [
+        10021,
+        1
+      ]
+    },
+    {
+      "id": 3,
+      "HeroRace": 1,
+      "Position": 3,
+      "u_Cost": [
+        [
+          1,
+          5,
+          1
+        ]
+      ],
+      "u_ClearAttr": [
+        [
+          6,
+          500
+        ],
+        [
+          7,
+          200
+        ],
+        [
+          11,
+          100
+        ]
+      ],
+      "u_Restitution": [
+        10021,
+        1
+      ]
+    },
+    {
+      "id": 4,
+      "HeroRace": 1,
+      "Position": 4,
+      "u_Cost": [
+        [
+          1,
+          5,
+          1
+        ]
+      ],
+      "u_ClearAttr": [
+        [
+          6,
+          500
+        ],
+        [
+          7,
+          200
+        ],
+        [
+          10,
+          100
+        ]
+      ],
+      "u_Restitution": [
+        10021,
+        1
+      ]
+    },
+    {
+      "id": 5,
+      "HeroRace": 2,
+      "Position": 1,
+      "u_Cost": [
+        [
+          2,
+          5,
+          1
+        ]
+      ],
+      "u_ClearAttr": [
+        [
+          6,
+          500
+        ],
+        [
+          7,
+          200
+        ],
+        [
+          11,
+          100
+        ]
+      ],
+      "u_Restitution": [
+        10022,
+        1
+      ]
+    },
+    {
+      "id": 6,
+      "HeroRace": 2,
+      "Position": 2,
+      "u_Cost": [
+        [
+          2,
+          5,
+          1
+        ]
+      ],
+      "u_ClearAttr": [
+        [
+          6,
+          500
+        ],
+        [
+          7,
+          200
+        ],
+        [
+          10,
+          100
+        ]
+      ],
+      "u_Restitution": [
+        10022,
+        1
+      ]
+    },
+    {
+      "id": 7,
+      "HeroRace": 2,
+      "Position": 3,
+      "u_Cost": [
+        [
+          2,
+          5,
+          1
+        ]
+      ],
+      "u_ClearAttr": [
+        [
+          6,
+          500
+        ],
+        [
+          7,
+          200
+        ],
+        [
+          11,
+          100
+        ]
+      ],
+      "u_Restitution": [
+        10022,
+        1
+      ]
+    },
+    {
+      "id": 8,
+      "HeroRace": 2,
+      "Position": 4,
+      "u_Cost": [
+        [
+          2,
+          5,
+          1
+        ]
+      ],
+      "u_ClearAttr": [
+        [
+          6,
+          500
+        ],
+        [
+          7,
+          200
+        ],
+        [
+          10,
+          100
+        ]
+      ],
+      "u_Restitution": [
+        10022,
+        1
+      ]
+    },
+    {
+      "id": 9,
+      "HeroRace": 3,
+      "Position": 1,
+      "u_Cost": [
+        [
+          3,
+          5,
+          1
+        ]
+      ],
+      "u_ClearAttr": [
+        [
+          6,
+          500
+        ],
+        [
+          7,
+          200
+        ],
+        [
+          11,
+          100
+        ]
+      ],
+      "u_Restitution": [
+        10023,
+        1
+      ]
+    },
+    {
+      "id": 10,
+      "HeroRace": 3,
+      "Position": 2,
+      "u_Cost": [
+        [
+          3,
+          5,
+          1
+        ]
+      ],
+      "u_ClearAttr": [
+        [
+          6,
+          500
+        ],
+        [
+          7,
+          200
+        ],
+        [
+          10,
+          100
+        ]
+      ],
+      "u_Restitution": [
+        10023,
+        1
+      ]
+    },
+    {
+      "id": 11,
+      "HeroRace": 3,
+      "Position": 3,
+      "u_Cost": [
+        [
+          3,
+          5,
+          1
+        ]
+      ],
+      "u_ClearAttr": [
+        [
+          6,
+          500
+        ],
+        [
+          7,
+          200
+        ],
+        [
+          11,
+          100
+        ]
+      ],
+      "u_Restitution": [
+        10023,
+        1
+      ]
+    },
+    {
+      "id": 12,
+      "HeroRace": 3,
+      "Position": 4,
+      "u_Cost": [
+        [
+          3,
+          5,
+          1
+        ]
+      ],
+      "u_ClearAttr": [
+        [
+          6,
+          500
+        ],
+        [
+          7,
+          200
+        ],
+        [
+          10,
+          100
+        ]
+      ],
+      "u_Restitution": [
+        10023,
+        1
+      ]
+    },
+    {
+      "id": 13,
+      "HeroRace": 4,
+      "Position": 1,
+      "u_Cost": [
+        [
+          4,
+          5,
+          1
+        ]
+      ],
+      "u_ClearAttr": [
+        [
+          6,
+          500
+        ],
+        [
+          7,
+          200
+        ],
+        [
+          11,
+          100
+        ]
+      ],
+      "u_Restitution": [
+        10024,
+        1
+      ]
+    },
+    {
+      "id": 14,
+      "HeroRace": 4,
+      "Position": 2,
+      "u_Cost": [
+        [
+          4,
+          5,
+          1
+        ]
+      ],
+      "u_ClearAttr": [
+        [
+          6,
+          500
+        ],
+        [
+          7,
+          200
+        ],
+        [
+          10,
+          100
+        ]
+      ],
+      "u_Restitution": [
+        10024,
+        1
+      ]
+    },
+    {
+      "id": 15,
+      "HeroRace": 4,
+      "Position": 3,
+      "u_Cost": [
+        [
+          4,
+          5,
+          1
+        ]
+      ],
+      "u_ClearAttr": [
+        [
+          6,
+          500
+        ],
+        [
+          7,
+          200
+        ],
+        [
+          11,
+          100
+        ]
+      ],
+      "u_Restitution": [
+        10024,
+        1
+      ]
+    },
+    {
+      "id": 16,
+      "HeroRace": 4,
+      "Position": 4,
+      "u_Cost": [
+        [
+          4,
+          5,
+          1
+        ]
+      ],
+      "u_ClearAttr": [
+        [
+          6,
+          500
+        ],
+        [
+          7,
+          200
+        ],
+        [
+          10,
+          100
+        ]
+      ],
+      "u_Restitution": [
+        10024,
+        1
+      ]
+    },
+    {
+      "id": 17,
+      "HeroRace": 5,
+      "Position": 1,
+      "u_Cost": [
+        [
+          5,
+          5,
+          1
+        ]
+      ],
+      "u_ClearAttr": [
+        [
+          6,
+          500
+        ],
+        [
+          7,
+          200
+        ],
+        [
+          11,
+          100
+        ]
+      ],
+      "u_Restitution": [
+        10025,
+        1
+      ]
+    },
+    {
+      "id": 18,
+      "HeroRace": 5,
+      "Position": 2,
+      "u_Cost": [
+        [
+          5,
+          5,
+          1
+        ]
+      ],
+      "u_ClearAttr": [
+        [
+          6,
+          500
+        ],
+        [
+          7,
+          200
+        ],
+        [
+          10,
+          100
+        ]
+      ],
+      "u_Restitution": [
+        10025,
+        1
+      ]
+    },
+    {
+      "id": 19,
+      "HeroRace": 5,
+      "Position": 3,
+      "u_Cost": [
+        [
+          5,
+          5,
+          1
+        ]
+      ],
+      "u_ClearAttr": [
+        [
+          6,
+          500
+        ],
+        [
+          7,
+          200
+        ],
+        [
+          11,
+          100
+        ]
+      ],
+      "u_Restitution": [
+        10025,
+        1
+      ]
+    },
+    {
+      "id": 20,
+      "HeroRace": 5,
+      "Position": 4,
+      "u_Cost": [
+        [
+          5,
+          5,
+          1
+        ]
+      ],
+      "u_ClearAttr": [
+        [
+          6,
+          500
+        ],
+        [
+          7,
+          200
+        ],
+        [
+          10,
+          100
+        ]
+      ],
+      "u_Restitution": [
+        10025,
+        1
+      ]
+    },
+    {
+      "id": 21,
+      "HeroRace": 7,
+      "Position": 1,
+      "u_Cost": [
+        [
+          4,
+          5,
+          1
+        ]
+      ],
+      "u_ClearAttr": [
+        [
+          6,
+          500
+        ],
+        [
+          7,
+          200
+        ],
+        [
+          11,
+          100
+        ]
+      ],
+      "u_Restitution": [
+        10024,
+        1
+      ]
+    },
+    {
+      "id": 22,
+      "HeroRace": 7,
+      "Position": 2,
+      "u_Cost": [
+        [
+          5,
+          5,
+          1
+        ]
+      ],
+      "u_ClearAttr": [
+        [
+          6,
+          500
+        ],
+        [
+          7,
+          200
+        ],
+        [
+          10,
+          100
+        ]
+      ],
+      "u_Restitution": [
+        10025,
+        1
+      ]
+    },
+    {
+      "id": 23,
+      "HeroRace": 7,
+      "Position": 3,
+      "u_Cost": [
+        [
+          4,
+          5,
+          1
+        ]
+      ],
+      "u_ClearAttr": [
+        [
+          6,
+          500
+        ],
+        [
+          7,
+          200
+        ],
+        [
+          11,
+          100
+        ]
+      ],
+      "u_Restitution": [
+        10024,
+        1
+      ]
+    },
+    {
+      "id": 24,
+      "HeroRace": 7,
+      "Position": 4,
+      "u_Cost": [
+        [
+          5,
+          5,
+          1
+        ]
+      ],
+      "u_ClearAttr": [
+        [
+          6,
+          500
+        ],
+        [
+          7,
+          200
+        ],
+        [
+          10,
+          100
+        ]
+      ],
+      "u_Restitution": [
+        10025,
+        1
+      ]
+    }
+  ],
+  "forgeLevel": [
+    {
+      "id": 1,
+      "Position": 1,
+      "Level": 0,
+      "Skill": 1,
+      "Skillup": 0,
+      "u_Cost": [
+        [
+          1018,
+          50
+        ],
+        [
+          1019,
+          200
+        ]
+      ],
+      "EffQuality": 5,
+      "EffStar": 0,
+      "u_Recast": [
+        8002,
+        50
+      ]
+    },
+    {
+      "id": 2,
+      "Position": 1,
+      "Level": 1,
+      "Skill": 1,
+      "Skillup": 1,
+      "u_Cost": [
+        [
+          1018,
+          100
+        ],
+        [
+          1019,
+          400
+        ]
+      ],
+      "EffQuality": 5,
+      "EffStar": 1,
+      "u_Recast": [
+        8002,
+        50
+      ]
+    },
+    {
+      "id": 3,
+      "Position": 1,
+      "Level": 2,
+      "Skill": 1,
+      "Skillup": 2,
+      "u_Cost": [
+        [
+          1018,
+          150
+        ],
+        [
+          1019,
+          600
+        ]
+      ],
+      "EffQuality": 5,
+      "EffStar": 2,
+      "u_Recast": [
+        8002,
+        50
+      ]
+    },
+    {
+      "id": 4,
+      "Position": 1,
+      "Level": 3,
+      "Skill": 1,
+      "Skillup": 3,
+      "u_Cost": [
+        [
+          1018,
+          220
+        ],
+        [
+          1019,
+          880
+        ]
+      ],
+      "EffQuality": 5,
+      "EffStar": 3,
+      "u_Recast": [
+        8002,
+        50
+      ]
+    },
+    {
+      "id": 5,
+      "Position": 1,
+      "Level": 4,
+      "Skill": 1,
+      "Skillup": 4,
+      "u_Cost": [
+        [
+          1018,
+          320
+        ],
+        [
+          1019,
+          1280
+        ]
+      ],
+      "EffQuality": 5,
+      "EffStar": 4,
+      "u_Recast": [
+        8002,
+        50
+      ]
+    },
+    {
+      "id": 6,
+      "Position": 1,
+      "Level": 5,
+      "Skill": 1,
+      "Skillup": 5,
+      "u_Cost": [],
+      "EffQuality": 5,
+      "EffStar": 5,
+      "u_Recast": [
+        8002,
+        50
+      ]
+    },
+    {
+      "id": 8,
+      "Position": 2,
+      "Level": 0,
+      "Skill": 2,
+      "Skillup": 0,
+      "u_Cost": [
+        [
+          1018,
+          50
+        ],
+        [
+          1019,
+          200
+        ]
+      ],
+      "EffQuality": 5,
+      "EffStar": 0,
+      "u_Recast": [
+        8002,
+        50
+      ]
+    },
+    {
+      "id": 9,
+      "Position": 2,
+      "Level": 1,
+      "Skill": 2,
+      "Skillup": 1,
+      "u_Cost": [
+        [
+          1018,
+          100
+        ],
+        [
+          1019,
+          400
+        ]
+      ],
+      "EffQuality": 5,
+      "EffStar": 1,
+      "u_Recast": [
+        8002,
+        50
+      ]
+    },
+    {
+      "id": 10,
+      "Position": 2,
+      "Level": 2,
+      "Skill": 2,
+      "Skillup": 2,
+      "u_Cost": [
+        [
+          1018,
+          150
+        ],
+        [
+          1019,
+          600
+        ]
+      ],
+      "EffQuality": 5,
+      "EffStar": 2,
+      "u_Recast": [
+        8002,
+        50
+      ]
+    },
+    {
+      "id": 11,
+      "Position": 2,
+      "Level": 3,
+      "Skill": 2,
+      "Skillup": 3,
+      "u_Cost": [
+        [
+          1018,
+          220
+        ],
+        [
+          1019,
+          880
+        ]
+      ],
+      "EffQuality": 5,
+      "EffStar": 3,
+      "u_Recast": [
+        8002,
+        50
+      ]
+    },
+    {
+      "id": 12,
+      "Position": 2,
+      "Level": 4,
+      "Skill": 2,
+      "Skillup": 4,
+      "u_Cost": [
+        [
+          1018,
+          320
+        ],
+        [
+          1019,
+          1280
+        ]
+      ],
+      "EffQuality": 5,
+      "EffStar": 4,
+      "u_Recast": [
+        8002,
+        50
+      ]
+    },
+    {
+      "id": 13,
+      "Position": 2,
+      "Level": 5,
+      "Skill": 2,
+      "Skillup": 5,
+      "u_Cost": [],
+      "EffQuality": 5,
+      "EffStar": 5,
+      "u_Recast": [
+        8002,
+        50
+      ]
+    },
+    {
+      "id": 15,
+      "Position": 3,
+      "Level": 0,
+      "Skill": 3,
+      "Skillup": 0,
+      "u_Cost": [
+        [
+          1018,
+          50
+        ],
+        [
+          1019,
+          200
+        ]
+      ],
+      "EffQuality": 5,
+      "EffStar": 0,
+      "u_Recast": [
+        8002,
+        50
+      ]
+    },
+    {
+      "id": 16,
+      "Position": 3,
+      "Level": 1,
+      "Skill": 3,
+      "Skillup": 1,
+      "u_Cost": [
+        [
+          1018,
+          100
+        ],
+        [
+          1019,
+          400
+        ]
+      ],
+      "EffQuality": 5,
+      "EffStar": 1,
+      "u_Recast": [
+        8002,
+        50
+      ]
+    },
+    {
+      "id": 17,
+      "Position": 3,
+      "Level": 2,
+      "Skill": 3,
+      "Skillup": 2,
+      "u_Cost": [
+        [
+          1018,
+          150
+        ],
+        [
+          1019,
+          600
+        ]
+      ],
+      "EffQuality": 5,
+      "EffStar": 2,
+      "u_Recast": [
+        8002,
+        50
+      ]
+    },
+    {
+      "id": 18,
+      "Position": 3,
+      "Level": 3,
+      "Skill": 3,
+      "Skillup": 3,
+      "u_Cost": [
+        [
+          1018,
+          220
+        ],
+        [
+          1019,
+          880
+        ]
+      ],
+      "EffQuality": 5,
+      "EffStar": 3,
+      "u_Recast": [
+        8002,
+        50
+      ]
+    },
+    {
+      "id": 19,
+      "Position": 3,
+      "Level": 4,
+      "Skill": 3,
+      "Skillup": 4,
+      "u_Cost": [
+        [
+          1018,
+          320
+        ],
+        [
+          1019,
+          1280
+        ]
+      ],
+      "EffQuality": 5,
+      "EffStar": 4,
+      "u_Recast": [
+        8002,
+        50
+      ]
+    },
+    {
+      "id": 20,
+      "Position": 3,
+      "Level": 5,
+      "Skill": 3,
+      "Skillup": 5,
+      "u_Cost": [],
+      "EffQuality": 5,
+      "EffStar": 5,
+      "u_Recast": [
+        8002,
+        50
+      ]
+    },
+    {
+      "id": 22,
+      "Position": 4,
+      "Level": 0,
+      "Skill": 4,
+      "Skillup": 0,
+      "u_Cost": [
+        [
+          1018,
+          50
+        ],
+        [
+          1019,
+          200
+        ]
+      ],
+      "EffQuality": 5,
+      "EffStar": 0,
+      "u_Recast": [
+        8002,
+        50
+      ]
+    },
+    {
+      "id": 23,
+      "Position": 4,
+      "Level": 1,
+      "Skill": 4,
+      "Skillup": 1,
+      "u_Cost": [
+        [
+          1018,
+          100
+        ],
+        [
+          1019,
+          400
+        ]
+      ],
+      "EffQuality": 5,
+      "EffStar": 1,
+      "u_Recast": [
+        8002,
+        50
+      ]
+    },
+    {
+      "id": 24,
+      "Position": 4,
+      "Level": 2,
+      "Skill": 4,
+      "Skillup": 2,
+      "u_Cost": [
+        [
+          1018,
+          150
+        ],
+        [
+          1019,
+          600
+        ]
+      ],
+      "EffQuality": 5,
+      "EffStar": 2,
+      "u_Recast": [
+        8002,
+        50
+      ]
+    },
+    {
+      "id": 25,
+      "Position": 4,
+      "Level": 3,
+      "Skill": 4,
+      "Skillup": 3,
+      "u_Cost": [
+        [
+          1018,
+          220
+        ],
+        [
+          1019,
+          880
+        ]
+      ],
+      "EffQuality": 5,
+      "EffStar": 3,
+      "u_Recast": [
+        8002,
+        50
+      ]
+    },
+    {
+      "id": 26,
+      "Position": 4,
+      "Level": 4,
+      "Skill": 4,
+      "Skillup": 4,
+      "u_Cost": [
+        [
+          1018,
+          320
+        ],
+        [
+          1019,
+          1280
+        ]
+      ],
+      "EffQuality": 5,
+      "EffStar": 4,
+      "u_Recast": [
+        8002,
+        50
+      ]
+    },
+    {
+      "id": 27,
+      "Position": 4,
+      "Level": 5,
+      "Skill": 4,
+      "Skillup": 5,
+      "u_Cost": [],
+      "EffQuality": 5,
+      "EffStar": 5,
+      "u_Recast": [
+        8002,
+        50
+      ]
+    }
+  ]
+}
