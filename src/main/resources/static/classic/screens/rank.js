@@ -1,11 +1,13 @@
-// Classic — Bảng Xếp Hạng (UIRank + UIRankShow). Dựng trên CSB gốc, nối /api/ranks.
-import { openHvbvScreen } from '../engine/csb-ui.js';
+// Classic — Bảng Xếp Hạng (UIRank + UIRankShow + UIRankReward). Dựng trên CSB gốc, nối /api/ranks.
+import { itemCell, mountItem, openHvbvScreen } from '../engine/csb-ui.js';
 import { GameApi } from '../core/api.js';
-import { fmtCompact, showToast } from '../core/state.js';
+import { openRewardModal } from '../core/confirm.js';
+import { escapeHtml, fmtCompact, refreshState, showToast, withActionLock } from '../core/state.js';
 import { openSpaceProfile } from './account.js';
 import { runSparWithPlayer } from './friends.js';
 
 const RANK_COLORS = { 1: '#ffd447', 2: '#d9e7f5', 3: '#f2a467' };
+const REWARD_BOARDS = new Set(['POWER', 'CAMPAIGN', 'TOWER']);
 
 function setElText(root, name, value) {
     const el = root.querySelector(`[data-n="${name}"]`);
@@ -114,6 +116,114 @@ export async function openRankDetail(type, fallbackTitle = 'Bảng Xếp Hạng'
     return ui;
 }
 
+// =====================================================================
+// UIRankReward — Thưởng mốc Bảng Xếp Hạng chuẩn APK (TAB_RankReward: 123 mốc)
+// =====================================================================
+export async function openRankRewards(boardType, fallbackTitle = 'Thưởng Xếp Hạng', onChanged = null) {
+    const ui = await openHvbvScreen('UIRankReward', { touchClose: true });
+    ui.hide('Panel_rewardcontent');
+    const titleEl = ui.el('Image_title');
+    if (titleEl) {
+        titleEl.style.backgroundImage = 'none';
+        titleEl.innerHTML = `<div class="hvu hvu-text" style="inset:0;width:100%;height:100%;justify-content:center;align-items:center;font:900 24px HVBV-UTM,sans-serif;color:#fff6d6;text-shadow:0 2px 4px #1f0802;white-space:nowrap">Thưởng ${escapeHtml(fallbackTitle)}</div>`;
+    }
+    const list = ui.el('ListView_reward');
+    let rewardData = null;
+
+    function render() {
+        if (!list || !rewardData) return;
+        list.innerHTML = '';
+        list.style.display = 'flex';
+        list.style.flexDirection = 'column';
+        list.style.flexWrap = 'nowrap';
+        list.style.gap = '10px';
+        list.style.padding = '8px 4px 16px';
+        list.style.overflowY = 'auto';
+
+        const summary = document.createElement('div');
+        summary.style.cssText = 'flex:0 0 auto;padding:10px 14px;border-radius:10px;background:rgba(120,76,28,.16);border:1.5px solid #c9a66b;'
+            + 'display:flex;justify-content:space-between;align-items:center;font:800 17px HVBV-UTM,sans-serif;color:#5a2804';
+        const bestLabel = boardType === 'POWER'
+            ? fmtCompact(rewardData.currentBest)
+            : (boardType === 'CAMPAIGN' ? `Ải ${rewardData.currentBest}` : `Tầng ${rewardData.currentBest}`);
+        summary.innerHTML = `<span>Đỉnh máy chủ: <b style="color:#b45309">${escapeHtml(bestLabel)}</b> (${escapeHtml(rewardData.topPlayerName || 'Chưa có')})</span>`
+            + `<span style="color:#15803d">Có thể nhận: ${rewardData.claimableCount || 0}</span>`;
+        list.appendChild(summary);
+
+        const items = [...(rewardData.milestones || [])].sort((a, b) => {
+            const rankState = (m) => (m.unlocked && !m.claimed) ? 0 : (!m.unlocked ? 1 : 2);
+            return rankState(a) - rankState(b) || a.order - b.order;
+        });
+
+        for (const m of items) {
+            const canClaim = m.unlocked && !m.claimed;
+            const row = document.createElement('div');
+            row.style.cssText = `flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:12px;`
+                + `background:${canClaim ? '#fff3c4' : '#f7efe0'};border:2px solid ${canClaim ? '#d97706' : '#c9a66b'};pointer-events:auto`;
+
+            const left = document.createElement('div');
+            left.style.cssText = 'flex:1;min-width:0;display:flex;flex-direction:column;gap:4px';
+            left.innerHTML = `<div style="font:800 17px/1.25 HVBV-UTM,sans-serif;color:#4a280a">${escapeHtml(m.description)}</div>`
+                + `<div style="font:700 14px system-ui;color:${m.unlocked ? '#15803d' : '#7a4512'}">`
+                + `${m.unlocked ? 'Đã đạt điều kiện toàn máy chủ' : 'Chưa có người chơi đạt mốc này'}</div>`;
+
+            const right = document.createElement('div');
+            right.style.cssText = 'display:flex;align-items:center;gap:10px;flex:0 0 auto';
+            const slot = document.createElement('div');
+            slot.style.cssText = 'position:relative;width:64px;height:64px';
+            mountItem(slot, itemCell({
+                icon: `/classic-game/res/icon/Item/item_${m.rewardItemId || 8002}.png`,
+                quality: 4,
+                count: fmtCompact(m.rewardCount || 50),
+                size: 64,
+            }));
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.disabled = !canClaim;
+            btn.style.cssText = `padding:9px 16px;border-radius:8px;border:none;font:800 16px HVBV-UTM,sans-serif;white-space:nowrap;cursor:${canClaim ? 'pointer' : 'default'};`
+                + `background:${m.claimed ? '#6b7280' : canClaim ? '#16a34a' : '#d6c3a5'};color:${m.claimed || canClaim ? '#fff' : '#5c3c18'}`;
+            btn.textContent = m.claimed ? 'Đã nhận' : canClaim ? 'Nhận' : 'Chưa đạt';
+            btn.onclick = (ev) => {
+                ev.stopPropagation();
+                if (!canClaim) return;
+                withActionLock(async () => {
+                    try {
+                        const res = await GameApi.claimRankReward(boardType, m.id);
+                        rewardData = res.rewards;
+                        render();
+                        showToast(res.message || 'Đã nhận thưởng mốc xếp hạng!');
+                        openRewardModal({
+                            title: 'Thưởng Bảng Xếp Hạng',
+                            subtitle: m.description,
+                            items: [{
+                                icon: `/classic-game/res/icon/Item/item_${res.rewardItemId || 8002}.png`,
+                                quality: 4,
+                                count: fmtCompact(res.rewardCount || 50),
+                                name: 'Kim Cương',
+                            }],
+                        });
+                        await refreshState();
+                        window.dispatchEvent(new Event('hvbv:refresh-rank-dot'));
+                        if (typeof onChanged === 'function') await onChanged();
+                    } catch (e) { showToast(e.message || 'Không thể nhận thưởng mốc.', true); }
+                });
+            };
+            right.append(slot, btn);
+            row.append(left, right);
+            list.appendChild(row);
+        }
+    }
+
+    try {
+        rewardData = await GameApi.getRankRewards(boardType);
+        render();
+    } catch (e) {
+        showToast(e.message || 'Không tải được thưởng mốc xếp hạng.', true);
+    }
+    return ui;
+}
+
 export async function openRank() {
     const ui = await openHvbvScreen('UIRank', { touchClose: false });
     ui.all('Button_back').forEach(b => ui.click(b, () => ui.close()));
@@ -180,7 +290,26 @@ export async function openRank() {
                     showEl(card, 'Text_level', board.type === 'CAMPAIGN');
                     showEl(card, 'Text_layers', board.type === 'TOWER');
                     showEl(card, 'Image_guild', board.type === 'GUILD');
-                    showEl(card, 'Button_box', false);
+                    const hasRewardBox = REWARD_BOARDS.has(board.type);
+                    const boxBtn = showEl(card, 'Button_box', hasRewardBox);
+                    if (boxBtn && hasRewardBox) {
+                        boxBtn.style.pointerEvents = 'auto';
+                        boxBtn.style.cursor = 'pointer';
+                        boxBtn.style.zIndex = '12';
+                        boxBtn.title = 'Thưởng mốc Bảng Xếp Hạng';
+                        if (Number(board.claimableRewards || 0) > 0) {
+                            const dot = document.createElement('span');
+                            dot.className = 'cl-rank-box-dot';
+                            dot.style.cssText = 'position:absolute;right:2px;top:2px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;'
+                                + 'background:#ef4444;border:2px solid #fff;color:#fff;font:900 12px/16px system-ui;text-align:center;pointer-events:none;z-index:5';
+                            dot.textContent = String(board.claimableRewards);
+                            boxBtn.appendChild(dot);
+                        }
+                        boxBtn.onclick = (ev) => {
+                            ev.stopPropagation();
+                            openRankRewards(board.type, board.title, () => loadRanks());
+                        };
+                    }
 
                     renderAvatarBadge(card.querySelector('[data-n="Image_head"]'), top1?.name || board.title, top1?.level || 0, top1?.avatarKey);
                     // Phủ thẻ tiêu đề riêng của từng bảng che trọn phần chữ nền "Xếp Hạng Lực Chiến" trên ui_rank_1.png

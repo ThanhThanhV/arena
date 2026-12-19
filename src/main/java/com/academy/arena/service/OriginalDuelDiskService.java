@@ -26,6 +26,7 @@ import com.academy.arena.repository.OriginalDuelDiskStateRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
 import com.academy.arena.service.OriginalDropService.ItemStack;
 import com.academy.arena.service.OriginalRewardService.GrantedItem;
+import com.academy.arena.util.GameTime;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.ObjectProvider;
@@ -63,6 +64,8 @@ public class OriginalDuelDiskService {
     public static final int PACK_RELIC = 3501;            // Thẻ Di Tích
     public static final int PACK_ABYSS = 3502;            // Thẻ Vực Sâu
     public static final int PACK_ATEM = 3503;             // Thẻ Atem Thất Truyền
+    public static final long RELIC_PACK_GOLD_PRICE = 1_800_000L; // TAB_SimpleShop[3501]: {8001, 1800000}
+    public static final int RELIC_PACK_DAILY_LIMIT = 12;         // TAB_SimpleShop[3501]: LimitNum = 12
 
     private final PlayerBootstrapService bootstrap;
     private final PlayerProfileRepository playerRepo;
@@ -109,18 +112,20 @@ public class OriginalDuelDiskService {
 
     private void ensureDevMaterials(PlayerProfile p) {
         if (!devKeepResources) return;
-        topUpItem(p.getId(), ITEM_MILLENNIUM_EYE, 500, 5000);
-        topUpItem(p.getId(), ITEM_MILLENNIUM_ROD, 100, 500);
-        topUpItem(p.getId(), ITEM_MILLENNIUM_KEY, 50, 200);
-        topUpItem(p.getId(), PACK_RELIC, 3, 10);
-        topUpItem(p.getId(), PACK_ABYSS, 2, 5);
-        topUpItem(p.getId(), PACK_ATEM, 1, 5);
+        Map<Integer, Long> stacks = rewards.stackMap(p.getId());
+        topUpItem(p.getId(), stacks, ITEM_MILLENNIUM_EYE, 500, 5000);
+        topUpItem(p.getId(), stacks, ITEM_MILLENNIUM_ROD, 100, 500);
+        topUpItem(p.getId(), stacks, ITEM_MILLENNIUM_KEY, 50, 200);
+        topUpItem(p.getId(), stacks, PACK_RELIC, 3, 10);
+        topUpItem(p.getId(), stacks, PACK_ABYSS, 2, 5);
+        topUpItem(p.getId(), stacks, PACK_ATEM, 1, 5);
     }
 
-    private void topUpItem(Long playerId, int itemId, long minThreshold, long targetAmount) {
-        long have = rewards.stackCount(playerId, itemId);
+    private void topUpItem(Long playerId, Map<Integer, Long> stacks, int itemId, long minThreshold, long targetAmount) {
+        long have = stacks.getOrDefault(itemId, 0L);
         if (have < minThreshold) {
             rewards.addStack(playerId, itemId, targetAmount - have);
+            stacks.put(itemId, targetAmount);
         }
     }
 
@@ -198,6 +203,16 @@ public class OriginalDuelDiskService {
         };
     }
 
+    private long ownedAmount(PlayerProfile p, int itemId, Map<Integer, Long> stacks) {
+        return switch (itemId) {
+            case OriginalRewardService.GOLD -> p.getGold();
+            case OriginalRewardService.DIAMOND -> p.getGems();
+            case OriginalRewardService.HERO_EXP -> p.getHeroExp();
+            case OriginalRewardService.BREAK_STONE -> p.getBreakthroughStones();
+            default -> stacks.getOrDefault(itemId, 0L);
+        };
+    }
+
     private void consumeCosts(PlayerProfile p, List<CostPair> costs) {
         for (CostPair c : costs) {
             if (c.count() <= 0) continue;
@@ -219,7 +234,7 @@ public class OriginalDuelDiskService {
         }
     }
 
-    private List<CostItemDto> toCostDtos(PlayerProfile p, List<CostPair> costs) {
+    private List<CostItemDto> toCostDtos(PlayerProfile p, List<CostPair> costs, Map<Integer, Long> stacks) {
         List<CostItemDto> out = new ArrayList<>();
         for (CostPair c : costs) {
             var it = items.get(c.itemId());
@@ -229,7 +244,7 @@ public class OriginalDuelDiskService {
                     it == null ? 2 : it.quality(),
                     it == null ? c.itemId() : it.icon(),
                     c.count(),
-                    ownedAmount(p, c.itemId())
+                    ownedAmount(p, c.itemId(), stacks)
             ));
         }
         return out;
@@ -296,8 +311,17 @@ public class OriginalDuelDiskService {
     }
 
     private CardViewDto toCardDto(PlayerProfile p, OriginalDuelDiskState st, CardSpec c, Map<Integer, Integer> holeByCardId) {
-        long owned = rewards.stackCount(p.getId(), c.itemId());
+        return toCardDto(p, st, c, holeByCardId, rewards.stackMap(p.getId()), readIntSet(st.getLockedCardsJson()));
+    }
+
+    private CardViewDto toCardDto(PlayerProfile p, OriginalDuelDiskState st, CardSpec c, Map<Integer, Integer> holeByCardId, Map<Integer, Long> stacks) {
+        return toCardDto(p, st, c, holeByCardId, stacks, readIntSet(st.getLockedCardsJson()));
+    }
+
+    private CardViewDto toCardDto(PlayerProfile p, OriginalDuelDiskState st, CardSpec c, Map<Integer, Integer> holeByCardId, Map<Integer, Long> stacks, Set<Integer> lockedIds) {
+        long owned = stacks.getOrDefault(c.itemId(), 0L);
         int equippedHole = holeByCardId.getOrDefault(c.id(), 0);
+        boolean locked = lockedIds != null && lockedIds.contains(c.id());
         CardSpec nextStar = catalog.nextStarCard(c);
         boolean canStarUp = nextStar != null && !c.starCost().isEmpty() && owned > 0;
         CardSpec nextEvo = catalog.nextEvoCard(c);
@@ -329,16 +353,18 @@ public class OriginalDuelDiskService {
                 canStarUp,
                 nextStar != null ? nextStar.id() : null,
                 toPreviewDto(nextStar),
-                toCostDtos(p, c.starCost()),
+                toCostDtos(p, c.starCost(), stacks),
                 canEvolve,
                 nextEvo != null ? nextEvo.id() : null,
                 toPreviewDto(nextEvo),
-                toCostDtos(p, c.evoCost()),
-                toCostDtos(p, c.resolveReward())
+                toCostDtos(p, c.evoCost(), stacks),
+                toCostDtos(p, c.resolveReward(), stacks),
+                locked
         );
     }
 
     private OverviewDto buildOverview(PlayerProfile p, OriginalDuelDiskState st) {
+        Map<Integer, Long> stacks = rewards.stackMap(p.getId());
         int lv = Math.max(1, Math.min(catalog.maxLevel(), st.getLevel()));
         int gr = Math.max(1, Math.min(catalog.maxGrade(), st.getGrade()));
         GradeSpec gs = catalog.grade(gr);
@@ -357,7 +383,7 @@ public class OriginalDuelDiskService {
                 HoleSpec hs = catalog.hole(i + 1);
                 boolean holeUnlocked = hs == null || gr >= hs.clearGrade();
                 CardSpec cs = catalog.card(cid);
-                if (holeUnlocked && cs != null && rewards.stackCount(p.getId(), cs.itemId()) > 0) {
+                if (holeUnlocked && cs != null && stacks.getOrDefault(cs.itemId(), 0L) > 0) {
                     holeByCardId.put(cid, i + 1);
                 } else {
                     slots.set(i, 0);
@@ -382,7 +408,7 @@ public class OriginalDuelDiskService {
                     clearGrade,
                     unlocked,
                     hs != null ? hs.skillRounds() : List.of(i + 1),
-                    cs != null ? toCardDto(p, st, cs, holeByCardId) : null
+                    cs != null ? toCardDto(p, st, cs, holeByCardId, stacks) : null
             ));
         }
 
@@ -390,10 +416,10 @@ public class OriginalDuelDiskService {
         List<CardViewDto> ownedCards = new ArrayList<>();
         Map<Integer, List<CardViewDto>> ownedByType = new HashMap<>();
         for (CardSpec c : catalog.cards()) {
-            long cnt = rewards.stackCount(p.getId(), c.itemId());
+            long cnt = stacks.getOrDefault(c.itemId(), 0L);
             if (cnt > 0) {
                 discovered.add(c.type());
-                CardViewDto dto = toCardDto(p, st, c, holeByCardId);
+                CardViewDto dto = toCardDto(p, st, c, holeByCardId, stacks);
                 ownedCards.add(dto);
                 ownedByType.computeIfAbsent(c.type(), k -> new ArrayList<>()).add(dto);
             }
@@ -425,7 +451,7 @@ public class OriginalDuelDiskService {
                         ps.quality(),
                         ps.icon(),
                         ps.description(),
-                        rewards.stackCount(p.getId(), ps.itemId()),
+                        stacks.getOrDefault(ps.itemId(), 0L),
                         packQuickBuyGems(ps.itemId())
                 )).toList();
 
@@ -514,6 +540,7 @@ public class OriginalDuelDiskService {
                 ? (catalog.level(lv) != null ? catalog.level(lv).cost() : List.of())
                 : (canBreakthrough && gs != null ? gs.cost() : List.of());
 
+        int boughtToday = resolveRelicPackBoughtToday(st);
         return new OverviewDto(
                 lv,
                 maxLvForGrade,
@@ -525,15 +552,26 @@ public class OriginalDuelDiskService {
                 stats[0], stats[1], stats[2], stats[3],
                 canLevelUp,
                 canBreakthrough,
-                toCostDtos(p, actionRaw),
+                toCostDtos(p, actionRaw, stacks),
                 holeDtos,
                 ownedCards,
                 seatDtos,
                 packDtos,
                 gradeDtos,
                 handbook,
-                st.getAtemPityCount()
+                st.getAtemPityCount(),
+                RELIC_PACK_GOLD_PRICE,
+                boughtToday,
+                RELIC_PACK_DAILY_LIMIT
         );
+    }
+
+    private int resolveRelicPackBoughtToday(OriginalDuelDiskState st) {
+        String today = GameTime.today().toString();
+        if (!today.equals(st.getRelicPackBuyDate())) {
+            return 0;
+        }
+        return st.getRelicPackBoughtToday();
     }
 
     /** Hào quang cộng chỉ số đội hình từ Duel Disk gốc (TAB_DueldiskLevel + TAB_DueldiskGrade). */
@@ -756,6 +794,44 @@ public class OriginalDuelDiskService {
         return new ActionResultDto("Đã lưu thứ tự tung kỹ năng Duel Disk!", List.of(), null, buildOverview(p, st));
     }
 
+    /** Cập nhật nguyên bộ 4 ô thẻ Duel Disk trong 1 giao dịch nguyên tử (dùng từ UIDuelCardSkill — tránh gọi 8 POST lẻ). */
+    @Transactional
+    public ActionResultDto setSlotsBatch(List<Integer> rawSlots) {
+        if (rawSlots == null || rawSlots.size() != 4) {
+            throw new IllegalArgumentException("Danh sách ô Duel Disk phải gồm đúng 4 vị trí.");
+        }
+        PlayerProfile p = lockedPlayer();
+        OriginalDuelDiskState st = ensureState(p);
+        Map<Integer, Long> stacks = rewards.stackMap(p.getId());
+        List<Integer> next = new ArrayList<>(4);
+        Set<Integer> usedTypes = new HashSet<>();
+        for (int i = 0; i < 4; i++) {
+            int cid = rawSlots.get(i) != null ? rawSlots.get(i) : 0;
+            if (cid <= 0) {
+                next.add(0);
+                continue;
+            }
+            HoleSpec hs = catalog.hole(i + 1);
+            if (hs != null && st.getGrade() < hs.clearGrade()) {
+                throw new IllegalStateException("Ô thẻ " + (i + 1) + " mở khóa ở Bậc " + hs.clearGrade() + ".");
+            }
+            CardSpec card = catalog.card(cid);
+            if (card == null) {
+                throw new IllegalArgumentException("Không tìm thấy thẻ Quyết Đấu #" + cid);
+            }
+            if (stacks.getOrDefault(card.itemId(), 0L) <= 0) {
+                throw new IllegalStateException("Bạn chưa sở hữu thẻ " + card.name() + ".");
+            }
+            if (!usedTypes.add(card.type())) {
+                throw new IllegalStateException("Không thể khảm trùng thẻ " + card.name() + " ở 2 ô.");
+            }
+            next.add(card.id());
+        }
+        st.setSlotsJson(writeJson(next));
+        stateRepo.save(st);
+        return new ActionResultDto("Đã lưu thứ tự kỹ năng Duel Disk!", List.of(), null, buildOverview(p, st));
+    }
+
     @Transactional
     public ActionResultDto identifyPack(int seatIndex, int packItemId) {
         if (seatIndex < 1 || seatIndex > 4) {
@@ -869,6 +945,7 @@ public class OriginalDuelDiskService {
             }
         }
         st.setSlotsJson(writeJson(slots));
+        transferLockIfNeeded(st, cur.id(), next.id());
         playerRepo.save(p);
         stateRepo.save(st);
         Map<Integer, Integer> holeByCardId = new HashMap<>();
@@ -914,6 +991,7 @@ public class OriginalDuelDiskService {
             }
         }
         st.setSlotsJson(writeJson(slots));
+        transferLockIfNeeded(st, cur.id(), next.id());
         playerRepo.save(p);
         stateRepo.save(st);
         Map<Integer, Integer> holeByCardId = new HashMap<>();
@@ -927,6 +1005,84 @@ public class OriginalDuelDiskService {
         );
     }
 
+    /** CARD_LOCK: khóa / mở khóa thẻ Quyết Đấu để bảo vệ khỏi phân giải lẻ & phân tách hàng loạt. */
+    @Transactional
+    public ActionResultDto toggleLockCard(int cardConfigId) {
+        CardSpec cur = catalog.card(cardConfigId);
+        if (cur == null) throw new IllegalArgumentException("Không tìm thấy thẻ #" + cardConfigId);
+        PlayerProfile p = lockedPlayer();
+        OriginalDuelDiskState st = ensureState(p);
+        if (rewards.stackCount(p.getId(), cur.itemId()) <= 0) {
+            throw new IllegalStateException("Bạn chưa sở hữu thẻ " + cur.name() + ".");
+        }
+        Set<Integer> locked = readIntSet(st.getLockedCardsJson());
+        boolean nowLocked;
+        if (locked.contains(cur.id())) {
+            locked.remove(cur.id());
+            nowLocked = false;
+        } else {
+            locked.add(cur.id());
+            nowLocked = true;
+        }
+        st.setLockedCardsJson(writeJson(new ArrayList<>(locked)));
+        stateRepo.save(st);
+        Map<Integer, Integer> holeByCardId = new HashMap<>();
+        List<Integer> slots = readIntList(st.getSlotsJson(), 4);
+        for (int i = 0; i < 4; i++) {
+            if (slots.get(i) > 0) holeByCardId.put(slots.get(i), i + 1);
+        }
+        return new ActionResultDto(
+                nowLocked ? ("Đã khóa thẻ " + cur.name() + "!") : ("Đã mở khóa thẻ " + cur.name() + "!"),
+                List.of(),
+                toCardDto(p, st, cur, holeByCardId),
+                buildOverview(p, st)
+        );
+    }
+
+    /**
+     * SHOP_SIMPLE_BUY (TAB_SimpleShop[3501] & UIDuelCardIdentify.lua:87, Luật 89 #6):
+     * mua Thẻ Di Tích (3501) bằng Vàng (1.800.000 Vàng/gói, tối đa 12 gói/ngày, reset 0h I7).
+     */
+    @Transactional
+    public ActionResultDto buyRelicPackWithGold(int count) {
+        int qty = Math.max(1, Math.min(RELIC_PACK_DAILY_LIMIT, count));
+        PlayerProfile p = lockedPlayer();
+        OriginalDuelDiskState st = ensureState(p);
+        String today = GameTime.today().toString();
+        int bought = today.equals(st.getRelicPackBuyDate()) ? st.getRelicPackBoughtToday() : 0;
+        int remaining = Math.max(0, RELIC_PACK_DAILY_LIMIT - bought);
+        if (remaining <= 0) {
+            throw new IllegalStateException("Hôm nay đã mua tối đa " + RELIC_PACK_DAILY_LIMIT + " gói Thẻ Di Tích.");
+        }
+        if (qty > remaining) {
+            throw new IllegalStateException("Hôm nay chỉ còn có thể mua tối đa " + remaining + " gói Thẻ Di Tích.");
+        }
+        long totalGold = RELIC_PACK_GOLD_PRICE * qty;
+        if (p.getGold() < totalGold) {
+            throw new IllegalStateException("Không đủ Vàng (cần " + totalGold + ", hiện có " + p.getGold() + ").");
+        }
+        p.setGold(p.getGold() - totalGold);
+        st.setRelicPackBuyDate(today);
+        st.setRelicPackBoughtToday(bought + qty);
+        List<GrantedItem> granted = rewards.grant(p, List.of(new ItemStack(PACK_RELIC, qty))).items();
+        playerRepo.save(p);
+        stateRepo.save(st);
+        return new ActionResultDto(
+                "Đã mua " + qty + "× Thẻ Di Tích bằng Vàng!",
+                granted,
+                null,
+                buildOverview(p, st)
+        );
+    }
+
+    private void transferLockIfNeeded(OriginalDuelDiskState st, int fromId, int toId) {
+        Set<Integer> locked = readIntSet(st.getLockedCardsJson());
+        if (locked.contains(fromId)) {
+            locked.add(toId);
+            st.setLockedCardsJson(writeJson(new ArrayList<>(locked)));
+        }
+    }
+
     @Transactional
     public ActionResultDto resolveCard(int cardConfigId, int count) {
         int safeCount = Math.max(1, Math.min(99, count));
@@ -937,6 +1093,10 @@ public class OriginalDuelDiskService {
         }
         PlayerProfile p = lockedPlayer();
         OriginalDuelDiskState st = ensureState(p);
+        Set<Integer> lockedIds = readIntSet(st.getLockedCardsJson());
+        if (lockedIds.contains(cur.id())) {
+            throw new IllegalStateException("Thẻ " + cur.name() + " đang bị khóa — hãy mở khóa trước khi phân giải.");
+        }
         long owned = rewards.stackCount(p.getId(), cur.itemId());
         List<Integer> slots = readIntList(st.getSlotsJson(), 4);
         boolean equipped = slots.contains(cur.id());
@@ -973,10 +1133,12 @@ public class OriginalDuelDiskService {
             if (sid > 0) equippedIds.add(sid);
         }
 
+        Set<Integer> lockedIds = readIntSet(st.getLockedCardsJson());
         long totalResolved = 0L;
         Map<Integer, Long> rewardTotals = new LinkedHashMap<>();
         for (CardSpec c : catalog.cards()) {
             if (!allowedQualities.contains(c.quality()) || c.resolveReward().isEmpty()) continue;
+            if (lockedIds.contains(c.id())) continue;
             long owned = rewards.stackCount(p.getId(), c.itemId());
             if (owned <= 0) continue;
             long resolvable = equippedIds.contains(c.id()) ? Math.max(0L, owned - 1L) : owned;

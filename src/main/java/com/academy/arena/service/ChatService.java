@@ -43,6 +43,12 @@ public class ChatService {
     private final GuildRepository guildRepo;
     private final PlayerProfileRepository playerRepo;
     private final PlayerExtrasService extras;
+    private OriginalMissionService missionService;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setMissionService(OriginalMissionService missionService) {
+        this.missionService = missionService;
+    }
 
     public ChatService(PlayerBootstrapService bootstrapService,
                        ChatMessageRepository chatRepo,
@@ -97,6 +103,9 @@ public class ChatService {
         }
         chatRepo.save(new ChatMessage(ch, guildId, me.getId(), me.getUsername(), me.getPlayerLevel(),
                 extras.titleNameOf(me), content));
+        if (WORLD.equals(ch) && missionService != null) {
+            missionService.recordProgress(me.getId(), OriginalMissionService.TYPE_WORLD_CHAT, 1);
+        }
         return buildFeed(me, ch, afterId == null ? 0L : afterId);
     }
 
@@ -124,6 +133,27 @@ public class ChatService {
         return ch;
     }
 
+    /** Gửi thông báo hệ thống Bang Hội (Chiêu mộ kênh Thế Giới hoặc Lì Xì kênh Bang — I11, Luật 41 #2). */
+    @Transactional
+    public void postGuildAnnouncement(PlayerProfile me, String channel, Long explicitGuildId, String content) {
+        if (me == null || me.getId() == null || content == null || content.isBlank()) {
+            return;
+        }
+        String ch = normalize(channel);
+        Long guildId = GUILD.equals(ch) ? explicitGuildId : null;
+        if (GUILD.equals(ch) && guildId == null) {
+            Guild g = currentGuild(me);
+            if (g == null) return;
+            guildId = g.getId();
+        }
+        String trimmed = content.trim();
+        if (trimmed.length() > 240) {
+            trimmed = trimmed.substring(0, 240);
+        }
+        chatRepo.save(new ChatMessage(ch, guildId, me.getId(), me.getUsername(), me.getPlayerLevel(),
+                extras.titleNameOf(me), trimmed));
+    }
+
     @Scheduled(
             fixedDelayString = "${academy.chat.cleanup-interval-ms:3600000}",
             initialDelayString = "${academy.chat.cleanup-initial-delay-ms:60000}"
@@ -148,10 +178,23 @@ public class ChatService {
                     ? chatRepo.findTop50ByChannelAndGuildIdIsNullAndIdGreaterThanOrderByIdAsc(WORLD, afterId)
                     : chatRepo.findTop50ByChannelAndGuildIdIsNullOrderByIdDesc(WORLD);
         }
+        java.util.Set<Long> senderIds = new java.util.HashSet<>();
+        for (ChatMessage m : rows) {
+            if (m.getSenderId() != null) senderIds.add(m.getSenderId());
+        }
+        java.util.Map<Long, String> avatarBySender = new java.util.HashMap<>();
+        if (!senderIds.isEmpty()) {
+            for (PlayerProfile p : playerRepo.findAllById(senderIds)) {
+                if (p.getAvatarModelId() != null && !p.getAvatarModelId().isBlank()) {
+                    avatarBySender.put(p.getId(), "herohead_" + p.getAvatarModelId());
+                }
+            }
+        }
         List<ChatMessageDto> out = new ArrayList<>(rows.size());
         for (ChatMessage m : rows) {
             out.add(new ChatMessageDto(m.getId(), m.getSenderId(), m.getSenderName(), m.getSenderLevel(),
-                    m.getSenderTitle(), m.getContent(), m.getCreatedAt().toEpochMilli(), m.getSenderId().equals(me.getId())));
+                    m.getSenderTitle(), m.getContent(), m.getCreatedAt().toEpochMilli(),
+                    m.getSenderId().equals(me.getId()), avatarBySender.get(m.getSenderId())));
         }
         if (afterId <= 0) {
             Collections.reverse(out);

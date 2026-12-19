@@ -46,6 +46,9 @@ public class OriginalActivityState {
     @Column(name = "claimed_war_pass_elite_json", length = 500)
     private String claimedWarPassEliteJson = "[]";
 
+    @Column(name = "fund_state_json", columnDefinition = "TEXT")
+    private String fundStateJson = "{}";
+
     public OriginalActivityState() { }
 
     public OriginalActivityState(Long playerId) {
@@ -73,4 +76,6 @@ public class OriginalActivityState {
     public void setClaimedWarPassFreeJson(String claimedWarPassFreeJson) { this.claimedWarPassFreeJson = claimedWarPassFreeJson; }
     public String getClaimedWarPassEliteJson() { return claimedWarPassEliteJson; }
     public void setClaimedWarPassEliteJson(String claimedWarPassEliteJson) { this.claimedWarPassEliteJson = claimedWarPassEliteJson; }
+    public String getFundStateJson() { return fundStateJson; }
+    public void setFundStateJson(String fundStateJson) { this.fundStateJson = fundStateJson; }
 }

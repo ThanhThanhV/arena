@@ -1,10 +1,13 @@
 package com.academy.arena.controller;
 
+import com.academy.arena.dto.RankDtos.RankBoardDetailDto;
 import com.academy.arena.service.OriginalPveService;
 import com.academy.arena.service.OriginalPveService.AwardDto;
 import com.academy.arena.service.OriginalPveService.BattleResultDto;
 import com.academy.arena.service.OriginalPveService.InstanceTypeDto;
 import com.academy.arena.service.OriginalPveService.TowerDto;
+import com.academy.arena.service.RankService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -20,9 +23,15 @@ import java.util.List;
 public class OriginalPveApiController {
 
     private final OriginalPveService service;
+    private RankService rankService;
 
     public OriginalPveApiController(OriginalPveService service) {
         this.service = service;
+    }
+
+    @Autowired(required = false)
+    public void setRankService(RankService rankService) {
+        this.rankService = rankService;
     }
 
     @GetMapping("/tower")
@@ -56,8 +65,10 @@ public class OriginalPveApiController {
     }
 
     @PostMapping("/instances/{type}/sweep")
-    public AwardDto instanceSweep(@PathVariable int type, @RequestParam(defaultValue = "false") boolean all) {
-        return service.instanceSweep(type, all);
+    public AwardDto instanceSweep(@PathVariable int type,
+                                  @RequestParam(defaultValue = "false") boolean all,
+                                  @RequestParam(required = false) Integer difficulty) {
+        return service.instanceSweep(type, all, difficulty);
     }
 
     // ---------------- Cung Hades (TOWER_PURGATORY_*)
@@ -85,5 +96,14 @@ public class OriginalPveApiController {
     @PostMapping("/purgatory/star-reward/{type}/{index}")
     public AwardDto purgatoryStarReward(@PathVariable int type, @PathVariable int index) {
         return service.purgatoryStarReward(type, index);
+    }
+
+    /** BXH Cung Hades riêng (theo tầng & tổng sao). */
+    @GetMapping("/purgatory/rank")
+    public RankBoardDetailDto purgatoryRank() {
+        if (rankService == null) {
+            throw new IllegalStateException("Hệ thống BXH chưa sẵn sàng.");
+        }
+        return rankService.getBoard("PURGATORY");
     }
 }

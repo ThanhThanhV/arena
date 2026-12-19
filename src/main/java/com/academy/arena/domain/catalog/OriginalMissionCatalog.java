@@ -37,6 +37,8 @@ public class OriginalMissionCatalog {
     public record MainQuest(int id, String title, String description, List<Integer> achievementIds,
                             int rewardItemId, long rewardCount, int jump) { }
 
+    public record SigninDay(int day, int rewardItemId, long rewardCount, List<int[]> sumReward) { }
+
     private final List<DailyMission> dailyList;
     private final Map<Integer, DailyMission> dailyById;
     private final List<DailyActiveChest> dailyActiveList;
@@ -47,6 +49,8 @@ public class OriginalMissionCatalog {
     private final List<MainTask> mainTasks;
     private final Map<Integer, MainTask> mainTaskById;
     private final List<MainQuest> mainQuests;
+    private final List<SigninDay> signinDays;
+    private final Map<Integer, SigninDay> signinByDay;
 
     public OriginalMissionCatalog(ObjectMapper mapper, ResourceLoader resourceLoader) {
         try (var in = resourceLoader.getResource(RESOURCE).getInputStream()) {
@@ -123,6 +127,28 @@ public class OriginalMissionCatalog {
             }
             mqList.sort(Comparator.comparingInt(MainQuest::id));
 
+            List<SigninDay> sList = new ArrayList<>();
+            Map<Integer, SigninDay> sMap = new LinkedHashMap<>();
+            for (JsonNode n : root.path("signin")) {
+                int day = n.path("day").asInt();
+                JsonNode rew = n.path("reward");
+                int rItem = rew.isArray() && rew.size() >= 1 ? rew.get(0).asInt(8001) : 8001;
+                long rCnt = rew.isArray() && rew.size() >= 2 ? rew.get(1).asLong(1) : 1;
+                List<int[]> sumList = new ArrayList<>();
+                JsonNode sumNode = n.path("sumReward");
+                if (sumNode.isArray()) {
+                    for (JsonNode pair : sumNode) {
+                        if (pair.isArray() && pair.size() >= 2 && pair.get(0).asInt(0) > 0 && pair.get(1).asInt(0) > 0) {
+                            sumList.add(new int[]{pair.get(0).asInt(), pair.get(1).asInt()});
+                        }
+                    }
+                }
+                SigninDay sd = new SigninDay(day, rItem, rCnt, Collections.unmodifiableList(sumList));
+                sList.add(sd);
+                sMap.put(day, sd);
+            }
+            sList.sort(Comparator.comparingInt(SigninDay::day));
+
             this.dailyList = Collections.unmodifiableList(dList);
             this.dailyById = Collections.unmodifiableMap(dMap);
             this.dailyActiveList = Collections.unmodifiableList(daList);
@@ -133,6 +159,8 @@ public class OriginalMissionCatalog {
             this.mainTasks = Collections.unmodifiableList(mtList);
             this.mainTaskById = Collections.unmodifiableMap(mtMap);
             this.mainQuests = Collections.unmodifiableList(mqList);
+            this.signinDays = Collections.unmodifiableList(sList);
+            this.signinByDay = Collections.unmodifiableMap(sMap);
         } catch (IOException ex) {
             throw new IllegalStateException("Không đọc được " + RESOURCE, ex);
         }
@@ -155,4 +183,6 @@ public class OriginalMissionCatalog {
     public List<MainTask> mainTasks() { return mainTasks; }
     public MainTask mainTaskById(int id) { return mainTaskById.get(id); }
     public List<MainQuest> mainQuests() { return mainQuests; }
+    public List<SigninDay> signinDays() { return signinDays; }
+    public SigninDay signinByDay(int day) { return signinByDay.get(day); }
 }

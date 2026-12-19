@@ -4,6 +4,7 @@ import { playUiSfx } from '../engine/audio.js';
 import { GameApi } from '../core/api.js';
 import { openRewardModal, openRuleModal } from '../core/confirm.js';
 import { fmtCompact, refreshState, showToast, withActionLock } from '../core/state.js';
+import { openShopCentre } from './misc.js';
 
 const ICON_ITEM = '/classic-game/res/icon/Item/item_';
 const ICON_HEAD = '/classic-game/res/icon/HeroHead/herohead_';
@@ -56,11 +57,27 @@ function renderLucky() {
     const can1 = tickets >= singleNeed || gems >= miss1 * gemPer;
     const canMulti = tickets >= multiNeed || gems >= missMulti * gemPer;
 
-    // 2 tab Thường / Cao Cấp
+    // 2 tab Thường / Cao Cấp + chấm đỏ I8 khi có rương mốc nhận được (UILucky.lua:89-90)
     const ordBtn = ui.el('Button_ordinary');
     const hiBtn = ui.el('Button_high');
     if (ordBtn) ordBtn.style.filter = !isPrem ? 'brightness(1.2) drop-shadow(0 0 8px #ffd36b)' : 'brightness(.75)';
     if (hiBtn) hiBtn.style.filter = isPrem ? 'brightness(1.2) drop-shadow(0 0 8px #ffd36b)' : 'brightness(.75)';
+    const setTabDot = (btn, show) => {
+        if (!btn) return;
+        let dot = btn.querySelector('.cl-lucky-dot');
+        if (show) {
+            if (!dot) {
+                dot = document.createElement('span');
+                dot.className = 'cl-lucky-dot';
+                dot.style.cssText = 'position:absolute;top:4px;right:6px;width:14px;height:14px;border-radius:50%;background:#ef4444;border:2px solid #fff;box-shadow:0 0 6px #ef4444;pointer-events:none;z-index:8';
+                btn.appendChild(dot);
+            }
+        } else if (dot) {
+            dot.remove();
+        }
+    };
+    setTabDot(ordBtn, (data.normal?.milestones || []).some(ms => ms.claimable));
+    setTabDot(hiBtn, (data.premium?.milestones || []).some(ms => ms.claimable));
 
     // Thanh điểm may mắn & 5 mốc rương gốc (100/300/500/700/1000)
     ui.text('Text_totalpoints', `${m.luck}/${m.luckMax}`);
@@ -283,9 +300,14 @@ export async function openTreasure() {
     activeUi = ui;
     lastHits = [];
 
-    ['Panel_probability', 'Panel_effect_box', 'Button_shop', 'Image_get_tips', 'Text_records', 'ListView_get_tips', 'Panel_item_show',
+    ['Panel_probability', 'Panel_effect_box', 'Image_get_tips', 'Text_records', 'ListView_get_tips', 'Panel_item_show',
         'Text_beFresh', 'Text_fresh', 'Image_cost', 'Panel_free_times']
         .forEach(n => ui.all(n).forEach(e => ui.hide(e)));
+    const shopBtn = ui.el('Button_shop');
+    if (shopBtn) {
+        shopBtn.classList.remove('hvu-hide');
+        ui.click(shopBtn, () => openShopCentre('lucky', { onClose: () => load() }));
+    }
     ui.text('Text_ordinary', 'Vòng Thường');
     ui.text('Text_advanced', 'Vòng Cao Cấp');
     ui.text('Text_look_more', 'Lịch sử');
@@ -317,12 +339,13 @@ export async function openTreasure() {
             title: `Quy tắc & Tỉ lệ (${modeType === 2 ? 'Vòng Cao Cấp' : 'Vòng Thường'})`,
             sections: [
                 {
-                    heading: 'Cơ chế Tầm Bảo',
+                    heading: 'Cơ chế Tầm Bảo (TAB_Rule 9 & 12)',
                     lines: [
                         '• Vòng Thường: 1 Vé = 1 lần, 12 Vé = 15 lần (tặng thêm 3 lần!).',
                         '• Vòng Cao Cấp: 1 Vé = 1 lần, 10 Vé = 10 lần; phần thưởng phẩm chất cao hơn.',
-                        '• Mỗi lượt quay nhận 10 điểm May Mắn + 10 Điểm Tầm Bảo; đạt mốc 100/300/500/700/1000 mở rương thưởng.',
-                        '• Làm mới bàn quay miễn phí mỗi 3 giờ hoặc dùng 50 Kim Cương làm mới ngay.',
+                        '• Mỗi lượt quay nhận 10 điểm May Mắn + 10 Điểm Tầm Bảo (8017) dùng để đổi tướng tại Tiệm Tầm Bảo.',
+                        '• Đạt mốc 100/300/500/700/1000 điểm mở rương thưởng; hoàn thành đủ 5 rương tự mở vòng thưởng mới.',
+                        '• Làm mới bàn quay miễn phí mỗi 3 giờ, dùng 50 Kim Cương làm mới ngay, và tự động reset vòng quay lúc 0h mỗi ngày.',
                     ],
                 },
                 {

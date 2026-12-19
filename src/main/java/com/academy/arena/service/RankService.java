@@ -1,26 +1,38 @@
 package com.academy.arena.service;
 
+import com.academy.arena.domain.catalog.OriginalRaceTowerCatalog;
+import com.academy.arena.domain.catalog.OriginalRankRewardCatalog;
+import com.academy.arena.domain.catalog.OriginalRankRewardCatalog.RankRewardDef;
 import com.academy.arena.domain.entity.Guild;
 import com.academy.arena.domain.entity.GuildMember;
+import com.academy.arena.domain.entity.OriginalBossState;
 import com.academy.arena.domain.entity.OriginalCampaignState;
-import com.academy.arena.domain.entity.OriginalHeroInstance;
 import com.academy.arena.domain.entity.OriginalPveState;
+import com.academy.arena.domain.entity.OriginalRaceTowerState;
 import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.domain.entity.PveProgress;
 import com.academy.arena.dto.ArenaOverviewDto;
 import com.academy.arena.dto.OriginalArenaDtos;
 import com.academy.arena.dto.RankDtos.RankBoardDetailDto;
+import com.academy.arena.dto.RankDtos.RankBoardRewardsDto;
 import com.academy.arena.dto.RankDtos.RankBoardSummaryDto;
 import com.academy.arena.dto.RankDtos.RankEntryDto;
 import com.academy.arena.dto.RankDtos.RankOverviewDto;
+import com.academy.arena.dto.RankDtos.RankRewardClaimResultDto;
+import com.academy.arena.dto.RankDtos.RankRewardMilestoneDto;
 import com.academy.arena.dto.SocialDtos.PlayerBriefDto;
 import com.academy.arena.repository.GuildMemberRepository;
 import com.academy.arena.repository.GuildRepository;
+import com.academy.arena.repository.OriginalBossStateRepository;
 import com.academy.arena.repository.OriginalCampaignStateRepository;
 import com.academy.arena.repository.OriginalHeroInstanceRepository;
 import com.academy.arena.repository.OriginalPveStateRepository;
+import com.academy.arena.repository.OriginalRaceTowerStateRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
 import com.academy.arena.repository.PveProgressRepository;
+import com.academy.arena.util.GameTime;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -65,6 +77,33 @@ public class RankService {
     private OriginalPveStateRepository originalPveRepo;
     private OriginalHeroInstanceRepository originalHeroRepo;
     private OriginalArenaService originalArenaService;
+    private OriginalRaceTowerStateRepository originalRaceTowerRepo;
+    private OriginalRaceTowerCatalog originalRaceTowerCatalog;
+    private OriginalBossStateRepository originalBossRepo;
+    private ObjectMapper objectMapper;
+    private PersistenceFlushScope flushScope;
+    private OriginalRankRewardCatalog rankRewardCatalog;
+    private OriginalRewardService rewardService;
+
+    @Autowired(required = false)
+    public void setRankRewardDeps(OriginalRankRewardCatalog rankRewardCatalog, OriginalRewardService rewardService) {
+        this.rankRewardCatalog = rankRewardCatalog;
+        this.rewardService = rewardService;
+    }
+
+    @Autowired(required = false)
+    public void setOriginalRaceTowerDeps(OriginalRaceTowerStateRepository repo,
+                                         OriginalRaceTowerCatalog catalog,
+                                         ObjectMapper objectMapper) {
+        this.originalRaceTowerRepo = repo;
+        this.originalRaceTowerCatalog = catalog;
+        this.objectMapper = objectMapper;
+    }
+
+    @Autowired(required = false)
+    public void setFlushScope(PersistenceFlushScope flushScope) {
+        this.flushScope = flushScope;
+    }
 
     public RankService(PlayerBootstrapService bootstrapService,
                        PlayerProfileRepository playerRepo,
@@ -102,6 +141,11 @@ public class RankService {
         this.originalArenaService = originalArenaService;
     }
 
+    @Autowired(required = false)
+    public void setOriginalBossRepo(OriginalBossStateRepository originalBossRepo) {
+        this.originalBossRepo = originalBossRepo;
+    }
+
     @Transactional
     public RankOverviewDto getOverview() {
         PlayerProfile me = bootstrapService.getOrCreateDefaultPlayer();
@@ -115,17 +159,25 @@ public class RankService {
                 buildArenaBoard(),
                 buildGuildBoard(me)
         );
-        List<RankBoardSummaryDto> summaries = details.stream()
-                .map(d -> new RankBoardSummaryDto(
-                        d.type(),
-                        d.title(),
-                        d.entries().isEmpty() ? null : d.entries().get(0),
-                        d.myRank(),
-                        d.myScoreLabel(),
-                        d.entries().size()
-                ))
-                .toList();
-        return new RankOverviewDto(summaries);
+        Set<Integer> claimedRewardIds = parseClaimedRankRewardIds(me.getClaimedRankRewardsJson());
+        int totalClaimable = 0;
+        List<RankBoardSummaryDto> summaries = new ArrayList<>(details.size());
+        for (RankBoardDetailDto d : details) {
+            RankEntryDto top1 = d.entries().isEmpty() ? null : d.entries().get(0);
+            long bestScore = top1 == null ? 0L : top1.score();
+            int claimable = countClaimableRankRewards(d.type(), bestScore, claimedRewardIds);
+            totalClaimable += claimable;
+            summaries.add(new RankBoardSummaryDto(
+                    d.type(),
+                    d.title(),
+                    top1,
+                    d.myRank(),
+                    d.myScoreLabel(),
+                    d.entries().size(),
+                    claimable
+            ));
+        }
+        return new RankOverviewDto(summaries, totalClaimable);
     }
 
     @Transactional
@@ -145,10 +197,124 @@ public class RankService {
                 List<PlayerProfile> players = playerRepo.findAll();
                 yield buildTowerBoard(me, players, computeBriefs(players, me.getId()));
             }
+            case "PURGATORY" -> {
+                List<PlayerProfile> players = playerRepo.findAll();
+                yield buildPurgatoryBoard(me, players, computeBriefs(players, me.getId()));
+            }
+            case "RACE_TOWER_2", "RACE_TOWER_3", "RACE_TOWER_4", "RACE_TOWER_5", "RACE_TOWER_6" -> {
+                int raceType = Integer.parseInt(type.substring("RACE_TOWER_".length()));
+                List<PlayerProfile> players = playerRepo.findAll();
+                yield buildRaceTowerBoard(me, raceType, players, computeBriefs(players, me.getId()));
+            }
             case "ARENA" -> buildArenaBoard();
+            case "BOSS" -> {
+                List<PlayerProfile> players = playerRepo.findAll();
+                yield buildBossBoard(me, players, computeBriefs(players, me.getId()));
+            }
             case "GUILD" -> buildGuildBoard(me);
             default -> throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Bảng xếp hạng không tồn tại: " + rawType);
         };
+    }
+
+    /** F26 — Danh sách mốc thưởng Bảng Xếp Hạng chuẩn APK (TAB_RankReward: POWER / CAMPAIGN / TOWER). */
+    @Transactional
+    public RankBoardRewardsDto getBoardRewards(String rawType) {
+        String type = rawType == null ? "" : rawType.trim().toUpperCase(Locale.ROOT);
+        if (!List.of("POWER", "CAMPAIGN", "TOWER").contains(type)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Bảng xếp hạng này không có thưởng mốc: " + rawType);
+        }
+        PlayerProfile me = bootstrapService.getOrCreateDefaultPlayer();
+        RankBoardDetailDto detail = getBoard(type);
+        return buildRewardsDto(me, detail);
+    }
+
+    /** F26 — Nhận thưởng mốc Bảng Xếp Hạng (TAB_RankReward / TAB_Drop[501] = 50 KC qua OriginalRewardService I1). */
+    @Transactional
+    public RankRewardClaimResultDto claimBoardReward(String rawType, int rewardId) {
+        String type = rawType == null ? "" : rawType.trim().toUpperCase(Locale.ROOT);
+        if (rankRewardCatalog == null) {
+            throw new IllegalStateException("Danh mục thưởng xếp hạng chưa sẵn sàng.");
+        }
+        RankRewardDef def = rankRewardCatalog.byId(rewardId);
+        if (def == null || !def.boardType().equals(type)) {
+            throw new IllegalArgumentException("Không tìm thấy mốc thưởng xếp hạng #" + rewardId + " cho bảng " + type);
+        }
+        PlayerProfile me = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        RankBoardDetailDto detail = getBoard(type);
+        long best = detail.entries().isEmpty() ? 0L : detail.entries().get(0).score();
+        if (best < def.targetValue()) {
+            throw new IllegalStateException("Chưa có người chơi nào đạt mốc " + String.format("%,d", def.targetValue()) + ".");
+        }
+        Set<Integer> claimed = parseClaimedRankRewardIds(me.getClaimedRankRewardsJson());
+        if (claimed.contains(rewardId)) {
+            throw new IllegalStateException("Bạn đã nhận thưởng mốc xếp hạng này rồi.");
+        }
+        claimed.add(rewardId);
+        me.setClaimedRankRewardsJson(writeIntSet(claimed));
+        int itemId = rankRewardCatalog.rewardItemId();
+        long count = rankRewardCatalog.rewardCount();
+        if (rewardService != null) {
+            rewardService.grant(me, List.of(new OriginalDropService.ItemStack(itemId, count)));
+        } else {
+            me.setGems(me.getGems() + count);
+        }
+        playerRepo.save(me);
+        RankBoardRewardsDto updated = buildRewardsDto(me, detail);
+        return new RankRewardClaimResultDto(
+                "Đã nhận thưởng mốc xếp hạng: +" + count + " Kim Cương!",
+                itemId,
+                count,
+                updated
+        );
+    }
+
+    private RankBoardRewardsDto buildRewardsDto(PlayerProfile me, RankBoardDetailDto detail) {
+        RankEntryDto top1 = detail.entries().isEmpty() ? null : detail.entries().get(0);
+        long best = top1 == null ? 0L : top1.score();
+        String topName = top1 == null ? "" : top1.name();
+        Set<Integer> claimed = parseClaimedRankRewardIds(me.getClaimedRankRewardsJson());
+        List<RankRewardDef> defs = rankRewardCatalog == null ? List.of() : rankRewardCatalog.forBoard(detail.type());
+        int itemId = rankRewardCatalog == null ? 8002 : rankRewardCatalog.rewardItemId();
+        long count = rankRewardCatalog == null ? 50L : rankRewardCatalog.rewardCount();
+        int claimable = 0;
+        List<RankRewardMilestoneDto> list = new ArrayList<>(defs.size());
+        for (RankRewardDef d : defs) {
+            boolean unlocked = best >= d.targetValue();
+            boolean isClaimed = claimed.contains(d.id());
+            if (unlocked && !isClaimed) claimable++;
+            list.add(new RankRewardMilestoneDto(
+                    d.id(), d.order(), d.targetValue(), d.description(), itemId, count, unlocked, isClaimed
+            ));
+        }
+        return new RankBoardRewardsDto(detail.type(), detail.title(), best, topName, claimable, list);
+    }
+
+    private int countClaimableRankRewards(String boardType, long bestScore, Set<Integer> claimedIds) {
+        if (rankRewardCatalog == null || bestScore <= 0L) return 0;
+        int n = 0;
+        for (RankRewardDef d : rankRewardCatalog.forBoard(boardType)) {
+            if (bestScore >= d.targetValue() && !claimedIds.contains(d.id())) n++;
+        }
+        return n;
+    }
+
+    private Set<Integer> parseClaimedRankRewardIds(String json) {
+        if (json == null || json.isBlank() || objectMapper == null) return new HashSet<>();
+        try {
+            return new HashSet<>(objectMapper.readValue(json, new TypeReference<List<Integer>>() { }));
+        } catch (Exception ignored) {
+            return new HashSet<>();
+        }
+    }
+
+    private String writeIntSet(Set<Integer> set) {
+        if (objectMapper == null) return "[]";
+        try {
+            return objectMapper.writeValueAsString(set.stream().sorted().toList());
+        } catch (Exception ignored) {
+            return "[]";
+        }
     }
 
     private RankBoardDetailDto buildPowerBoard(PlayerProfile me, List<PlayerProfile> players, Map<Long, PlayerBriefDto> briefs) {
@@ -256,6 +422,113 @@ public class RankService {
         return new RankBoardDetailDto("TOWER", "Tháp Vô Tận", myRank, myLabel, entries);
     }
 
+    private RankBoardDetailDto buildPurgatoryBoard(PlayerProfile me, List<PlayerProfile> players, Map<Long, PlayerBriefDto> briefs) {
+        Map<Long, OriginalPveState> stateByPlayer = originalPveRepo == null ? Map.of()
+                : originalPveRepo.findAll().stream()
+                .collect(Collectors.toMap(OriginalPveState::getPlayerId, Function.identity(), (a, b) -> a));
+        Map<Long, Integer> starsByPlayer = new HashMap<>();
+        stateByPlayer.forEach((pid, st) -> starsByPlayer.put(pid, sumIntMapValues(st.getPurStars())));
+
+        List<PlayerProfile> sorted = players.stream()
+                .sorted(Comparator.comparingInt((PlayerProfile p) -> {
+                            OriginalPveState st = stateByPlayer.get(p.getId());
+                            return st == null ? 0 : st.getPurLayer();
+                        }).reversed()
+                        .thenComparing(Comparator.comparingInt((PlayerProfile p) -> starsByPlayer.getOrDefault(p.getId(), 0)).reversed())
+                        .thenComparing(Comparator.comparingLong((PlayerProfile p) -> briefs.get(p.getId()).power()).reversed())
+                        .thenComparingLong(PlayerProfile::getId))
+                .toList();
+
+        List<RankEntryDto> entries = new ArrayList<>();
+        int myRank = 0;
+        String myLabel = "Tầng 0 (0★)";
+        for (int i = 0; i < sorted.size(); i++) {
+            PlayerProfile p = sorted.get(i);
+            PlayerBriefDto brief = briefs.get(p.getId());
+            OriginalPveState st = stateByPlayer.get(p.getId());
+            int layer = st == null ? 0 : st.getPurLayer();
+            int stars = starsByPlayer.getOrDefault(p.getId(), 0);
+            int rank = i + 1;
+            boolean mine = p.getId().equals(me.getId());
+            String label = "Tầng " + layer + " (" + stars + "★)";
+            if (mine) {
+                myRank = rank;
+                myLabel = label;
+            }
+            if (entries.size() < MAX_ENTRIES) {
+                entries.add(new RankEntryDto(
+                        rank, p.getId(), p.getUsername(), p.getPlayerLevel(),
+                        layer, label,
+                        "Lực chiến " + String.format("%,d", brief.power()),
+                        brief.avatarKey(), mine
+                ));
+            }
+        }
+        return new RankBoardDetailDto("PURGATORY", "BXH Cung Hades", myRank, myLabel, entries);
+    }
+
+    private RankBoardDetailDto buildRaceTowerBoard(PlayerProfile me, int raceType, List<PlayerProfile> players,
+                                                   Map<Long, PlayerBriefDto> briefs) {
+        Map<Long, Integer> floorByPlayer = new HashMap<>();
+        if (originalRaceTowerRepo != null) {
+            for (OriginalRaceTowerState st : originalRaceTowerRepo.findAll()) {
+                Map<Integer, Integer> floors = parseIntMap(st.getFloorsJson());
+                floorByPlayer.put(st.getPlayerId(), floors.getOrDefault(raceType, 0));
+            }
+        }
+        String towerName = "BXH Tháp Hệ";
+        if (originalRaceTowerCatalog != null) {
+            var spec = originalRaceTowerCatalog.tower(raceType);
+            if (spec != null && spec.name() != null && !spec.name().isBlank()) {
+                towerName = "BXH " + spec.name();
+            }
+        }
+
+        List<PlayerProfile> sorted = players.stream()
+                .sorted(Comparator.comparingInt((PlayerProfile p) -> floorByPlayer.getOrDefault(p.getId(), 0)).reversed()
+                        .thenComparing(Comparator.comparingLong((PlayerProfile p) -> briefs.get(p.getId()).power()).reversed())
+                        .thenComparingLong(PlayerProfile::getId))
+                .toList();
+
+        List<RankEntryDto> entries = new ArrayList<>();
+        int myRank = 0;
+        String myLabel = "Tầng 0";
+        for (int i = 0; i < sorted.size(); i++) {
+            PlayerProfile p = sorted.get(i);
+            PlayerBriefDto brief = briefs.get(p.getId());
+            int floor = floorByPlayer.getOrDefault(p.getId(), 0);
+            int rank = i + 1;
+            boolean mine = p.getId().equals(me.getId());
+            String label = "Tầng " + floor;
+            if (mine) {
+                myRank = rank;
+                myLabel = label;
+            }
+            if (entries.size() < MAX_ENTRIES) {
+                entries.add(new RankEntryDto(
+                        rank, p.getId(), p.getUsername(), p.getPlayerLevel(),
+                        floor, label,
+                        "Lực chiến " + String.format("%,d", brief.power()),
+                        brief.avatarKey(), mine
+                ));
+            }
+        }
+        return new RankBoardDetailDto("RACE_TOWER_" + raceType, towerName, myRank, myLabel, entries);
+    }
+
+    private Map<Integer, Integer> parseIntMap(String json) {
+        if (json == null || json.isBlank() || objectMapper == null) return Map.of();
+        try {
+            return objectMapper.readValue(json, new TypeReference<Map<Integer, Integer>>() { });
+        } catch (Exception ignored) {
+            return Map.of();
+        }
+    }
+
+    private int sumIntMapValues(String json) {
+        return parseIntMap(json).values().stream().mapToInt(Integer::intValue).sum();
+    }
+
     private RankBoardDetailDto buildArenaBoard() {
         if (originalArenaService != null) {
             OriginalArenaDtos.ArenaOverviewDto orig = originalArenaService.getOverview();
@@ -318,6 +591,53 @@ public class RankService {
         );
     }
 
+    private RankBoardDetailDto buildBossBoard(PlayerProfile me, List<PlayerProfile> players, Map<Long, PlayerBriefDto> briefs) {
+        java.time.LocalDate today = GameTime.today();
+        Map<Long, OriginalBossState> stateByPlayer = originalBossRepo == null ? Map.of()
+                : originalBossRepo.findAll().stream()
+                .collect(Collectors.toMap(OriginalBossState::getPlayerId, Function.identity(), (a, b) -> a));
+
+        List<PlayerProfile> sorted = players.stream()
+                .sorted(Comparator.comparingLong((PlayerProfile p) -> {
+                            OriginalBossState st = stateByPlayer.get(p.getId());
+                            return (st != null && today.equals(st.getResetDate())) ? st.getDailyDamage() : 0L;
+                        }).reversed()
+                        .thenComparing(Comparator.comparingLong((PlayerProfile p) -> {
+                            OriginalBossState st = stateByPlayer.get(p.getId());
+                            return st == null ? 0L : st.getBestDamage();
+                        }).reversed())
+                        .thenComparing(Comparator.comparingLong((PlayerProfile p) -> briefs.get(p.getId()).power()).reversed())
+                        .thenComparingLong(PlayerProfile::getId))
+                .toList();
+
+        List<RankEntryDto> entries = new ArrayList<>();
+        int myRank = 0;
+        String myLabel = "0 ST";
+        for (int i = 0; i < sorted.size(); i++) {
+            PlayerProfile p = sorted.get(i);
+            PlayerBriefDto brief = briefs.get(p.getId());
+            OriginalBossState st = stateByPlayer.get(p.getId());
+            long dailyDmg = (st != null && today.equals(st.getResetDate())) ? st.getDailyDamage() : 0L;
+            long bestDmg = st == null ? 0L : st.getBestDamage();
+            int rank = i + 1;
+            boolean mine = p.getId().equals(me.getId());
+            String label = String.format("%,d ST", dailyDmg);
+            if (mine) {
+                myRank = rank;
+                myLabel = label;
+            }
+            if (entries.size() < MAX_ENTRIES) {
+                entries.add(new RankEntryDto(
+                        rank, p.getId(), p.getUsername(), p.getPlayerLevel(),
+                        dailyDmg, label,
+                        "Kỷ lục " + String.format("%,d", bestDmg) + " • LC " + String.format("%,d", brief.power()),
+                        brief.avatarKey(), mine
+                ));
+            }
+        }
+        return new RankBoardDetailDto("BOSS", "BXH Tấn Công Thứ Nguyên", myRank, myLabel, entries);
+    }
+
     private RankBoardDetailDto buildGuildBoard(PlayerProfile me) {
         List<GuildMember> allMembers = guildMemberRepo.findAll();
         Map<Long, Integer> memberCounts = new HashMap<>();
@@ -368,10 +688,8 @@ public class RankService {
         long now = Instant.now().toEpochMilli();
         Set<Long> playersWithOrigHeroes = null;
         if (originalHeroRepo != null) {
-            playersWithOrigHeroes = new HashSet<>();
-            for (OriginalHeroInstance inst : originalHeroRepo.findAll()) {
-                if (inst.getPlayerId() != null) playersWithOrigHeroes.add(inst.getPlayerId());
-            }
+            // PERF-2: chỉ lấy playerId (trước đây findAll() nạp ~2.000 entity vào persistence context)
+            playersWithOrigHeroes = new HashSet<>(originalHeroRepo.findDistinctOwnerPlayerIds());
         }
         final Set<Long> heroOwners = playersWithOrigHeroes;
         Map<Long, PlayerBriefDto> map = new HashMap<>(players.size() * 2);
@@ -388,6 +706,15 @@ public class RankService {
                 .limit(MAX_FULL_BRIEF_PLAYERS)
                 .forEach(p -> fullBriefIds.add(p.getId()));
 
+        // PERF-2: dựng lực chiến cho tới ~60 người chơi trong 1 khối FlushMode.MANUAL (1 lần flush thay vì mỗi truy vấn)
+        return PersistenceFlushScope.readMostly(flushScope, () -> {
+            computeBriefsInto(map, players, selfPlayerId, fullBriefIds, now);
+            return map;
+        });
+    }
+
+    private void computeBriefsInto(Map<Long, PlayerBriefDto> map, List<PlayerProfile> players, Long selfPlayerId,
+                                   Set<Long> fullBriefIds, long now) {
         for (PlayerProfile p : players) {
             Long pid = p.getId();
             boolean isSelf = selfPlayerId != null && selfPlayerId.equals(pid);
@@ -404,7 +731,6 @@ public class RankService {
             map.put(pid, dto);
             briefCache.put(pid, new CachedBrief(dto, now + BRIEF_CACHE_TTL_MS));
         }
-        return map;
     }
 
     private static int campaignStage(Map<Long, Integer> origStageByPlayer, PlayerProfile p) {

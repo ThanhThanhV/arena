@@ -27,7 +27,9 @@ public final class OriginalHeroFactionSummonDtos {
             int fourStarCount,
             int fiveStarCount,
             List<CrystalHeroPreviewDto> fiveStarHeroes,
-            List<CrystalHeroPreviewDto> fourStarHeroes
+            List<CrystalHeroPreviewDto> fourStarHeroes,
+            int currentPity,
+            int remainingToPity
     ) {
     }
 
@@ -40,7 +42,10 @@ public final class OriginalHeroFactionSummonDtos {
             int stars,
             int level,
             String modelId,
-            int costOrders
+            int costOrders,
+            boolean locked,
+            boolean deployed,
+            int quality
     ) {
     }
 
@@ -54,7 +59,9 @@ public final class OriginalHeroFactionSummonDtos {
             String raceName,
             int stars,
             int level,
-            String candidateModelId
+            String candidateModelId,
+            int sourceQuality,
+            int candidateQuality
     ) {
     }
 
@@ -65,7 +72,8 @@ public final class OriginalHeroFactionSummonDtos {
             String raceName,
             int stars,
             String modelId,
-            int costCards
+            int costCards,
+            int quality
     ) {
     }
 
@@ -74,6 +82,7 @@ public final class OriginalHeroFactionSummonDtos {
             int transmuteOrders,
             int heroCards,
             int cardsPerSummon,
+            int ordersPerSummon,
             long heroExp,
             PendingTransmuteDto pendingTransmute,
             List<CrystalOptionDto> crystals,

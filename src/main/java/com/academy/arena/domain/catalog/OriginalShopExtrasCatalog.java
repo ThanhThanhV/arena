@@ -25,7 +25,13 @@ public class OriginalShopExtrasCatalog {
                           int manualRenovate, int costType, long costBase, long costGrow) { }
 
     public record GoodsDef(int id, int groupId, int position, int itemId, int num, int weight,
-                           int priceItemId, long priceAmount, int buyLimit, int discount) { }
+                           int priceItemId, long priceAmount, int buyLimit, int discount,
+                           int limitType, int buyStarMin) {
+        public GoodsDef(int id, int groupId, int position, int itemId, int num, int weight,
+                        int priceItemId, long priceAmount, int buyLimit, int discount) {
+            this(id, groupId, position, itemId, num, weight, priceItemId, priceAmount, buyLimit, discount, 0, 0);
+        }
+    }
 
     public record GoldTierDef(int id, int costItemId, long costAmount, int dailyLimit, int profitMinutes) { }
 
@@ -62,7 +68,8 @@ public class OriginalShopExtrasCatalog {
                         n.path("itemId").asInt(), Math.max(1, n.path("num").asInt(1)),
                         Math.max(1, n.path("weight").asInt(1)),
                         n.path("priceItemId").asInt(), n.path("priceAmount").asLong(),
-                        n.path("buyLimit").asInt(1), n.path("discount").asInt(10000)
+                        n.path("buyLimit").asInt(1), n.path("discount").asInt(10000),
+                        n.path("limitType").asInt(0), n.path("buyStarMin").asInt(0)
                 );
                 gMap.put(g.id(), g);
                 gByGroup.computeIfAbsent(g.groupId(), k -> new ArrayList<>()).add(g);

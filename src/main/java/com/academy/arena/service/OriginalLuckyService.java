@@ -302,14 +302,24 @@ public class OriginalLuckyService {
 
     private OriginalLuckyState loadOrInit(PlayerProfile me) {
         OriginalLuckyState st = stateRepo.findByPlayerId(me.getId()).orElse(null);
+        java.time.LocalDate today = com.academy.arena.util.GameTime.today();
         boolean dirty = false;
         if (st == null) {
             st = new OriginalLuckyState(me.getId());
             st.setNormalWheelJson(writeJson(rollWheel(OriginalLuckyCatalog.TYPE_NORMAL, me.getPlayerLevel())));
             st.setPremiumWheelJson(writeJson(rollWheel(OriginalLuckyCatalog.TYPE_PREMIUM, me.getPlayerLevel())));
             st.setHistoryJson("[]");
+            st.setResetDate(today);
             ensureMinStack(me.getId(), TICKET_NORMAL, 10);
             ensureMinStack(me.getId(), TICKET_PREMIUM, 2);
+            dirty = true;
+        } else if (!today.equals(st.getResetDate())) {
+            // I7: Reset vòng quay Tầm Bảo lúc 0h mỗi ngày (làm mới 8 ô theo cấp hiện tại + mở lại lượt làm mới miễn phí)
+            st.setNormalFreeRefreshAt(0L);
+            st.setPremiumFreeRefreshAt(0L);
+            st.setNormalWheelJson(writeJson(rollWheel(OriginalLuckyCatalog.TYPE_NORMAL, me.getPlayerLevel())));
+            st.setPremiumWheelJson(writeJson(rollWheel(OriginalLuckyCatalog.TYPE_PREMIUM, me.getPlayerLevel())));
+            st.setResetDate(today);
             dirty = true;
         }
         if (devKeepResources || starterTestMode) {

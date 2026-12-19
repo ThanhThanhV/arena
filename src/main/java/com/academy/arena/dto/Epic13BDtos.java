@@ -28,14 +28,26 @@ public final class Epic13BDtos {
     public record TitleDto(String code, String name, String condition, boolean unlocked) {
     }
 
+    public record HeadFrameDto(int id, int icon, String name, String description, boolean unlocked, boolean equipped) {
+    }
+
     public record ProfileCardDto(Long id, String username, int level, int vipLevel, String titleCode, String titleName,
                                  int highestClearedStage, String guildName, List<TitleDto> titles,
                                  List<HeroShowcaseDto> showcase, int renameCount, long nextRenameGemCost,
-                                 String avatarModelId) {
+                                 String avatarModelId, int avatarFrameId, int avatarFrameIcon,
+                                 String roleModelId, List<HeadFrameDto> frames) {
+        public ProfileCardDto(Long id, String username, int level, int vipLevel, String titleCode, String titleName,
+                              int highestClearedStage, String guildName, List<TitleDto> titles,
+                              List<HeroShowcaseDto> showcase, int renameCount, long nextRenameGemCost,
+                              String avatarModelId) {
+            this(id, username, level, vipLevel, titleCode, titleName, highestClearedStage, guildName, titles, showcase,
+                    renameCount, nextRenameGemCost, avatarModelId, 1, 1, avatarModelId, List.of());
+        }
         public ProfileCardDto(Long id, String username, int level, int vipLevel, String titleCode, String titleName,
                               int highestClearedStage, String guildName, List<TitleDto> titles,
                               List<HeroShowcaseDto> showcase) {
-            this(id, username, level, vipLevel, titleCode, titleName, highestClearedStage, guildName, titles, showcase, 0, 0L, null);
+            this(id, username, level, vipLevel, titleCode, titleName, highestClearedStage, guildName, titles, showcase,
+                    0, 0L, null, 1, 1, null, List.of());
         }
     }
 

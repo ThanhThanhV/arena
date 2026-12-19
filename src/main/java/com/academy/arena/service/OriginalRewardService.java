@@ -27,7 +27,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -50,6 +52,11 @@ public class OriginalRewardService {
     public static final int BREAK_STONE = 1001;
     public static final int NORMAL_TICKET = 1002;
     public static final int PREMIUM_TICKET = 1003;
+    public static final int MAGIC_CRYSTAL = 1008;
+    public static final int TRANSMUTE_ORDER = 1009;
+    public static final int SOUL_COIN = 8015;
+    public static final int HERO_CARD = 8020;
+    public static final int FRIENDSHIP_GIFT = 8027;
     public static final int SIGIL_SHARD = 8028;
 
     public static final int TYPE_RUNE = 7001;
@@ -126,11 +133,32 @@ public class OriginalRewardService {
             case NORMAL_TICKET -> { p.setNormalSummonTickets(clampInt((long) p.getNormalSummonTickets() + count)); return List.of(new GrantedItem(itemId, name, q, icon, count, "normalSummonTickets", null)); }
             case PREMIUM_TICKET -> { p.setSummonTickets(clampInt((long) p.getSummonTickets() + count)); return List.of(new GrantedItem(itemId, name, q, icon, count, "summonTickets", null)); }
             case SUMMON_POINT -> { p.setSummonPoints(clampInt((long) p.getSummonPoints() + count)); return List.of(new GrantedItem(itemId, name, q, icon, count, "summonPoints", null)); }
+            case FRIENDSHIP_GIFT -> { p.setFriendshipPoints(clampInt((long) p.getFriendshipPoints() + count)); return List.of(new GrantedItem(itemId, name, q, icon, count, "friendshipPoints", null)); }
             case PLAYER_EXP -> { addPlayerExp(p, count); return List.of(new GrantedItem(itemId, name, q, icon, count, "playerExp", null)); }
             case SIGIL_SHARD -> {
                 p.setSigilShards(p.getSigilShards() + count);
                 syncSigilShardsStack(p.getId(), p.getSigilShards());
                 return List.of(new GrantedItem(itemId, name, q, icon, count, "sigilShards", null));
+            }
+            case SOUL_COIN -> {
+                p.setSoulCoins(p.getSoulCoins() + count);
+                syncProfileItemStack(p.getId(), SOUL_COIN, p.getSoulCoins());
+                return List.of(new GrantedItem(itemId, name, q, icon, count, "soulCoins", null));
+            }
+            case MAGIC_CRYSTAL -> {
+                p.setMagicCrystals(clampInt((long) p.getMagicCrystals() + count));
+                syncProfileItemStack(p.getId(), MAGIC_CRYSTAL, p.getMagicCrystals());
+                return List.of(new GrantedItem(itemId, name, q, icon, count, "magicCrystals", null));
+            }
+            case TRANSMUTE_ORDER -> {
+                p.setTransmuteOrders(clampInt((long) p.getTransmuteOrders() + count));
+                syncProfileItemStack(p.getId(), TRANSMUTE_ORDER, p.getTransmuteOrders());
+                return List.of(new GrantedItem(itemId, name, q, icon, count, "transmuteOrders", null));
+            }
+            case HERO_CARD -> {
+                p.setHeroCards(clampInt((long) p.getHeroCards() + count));
+                syncProfileItemStack(p.getId(), HERO_CARD, p.getHeroCards());
+                return List.of(new GrantedItem(itemId, name, q, icon, count, "heroCards", null));
             }
             default -> { }
         }
@@ -245,10 +273,15 @@ public class OriginalRewardService {
 
     /** Đồng bộ số dư Mảnh Ấn Ký (8028) giữa PlayerProfile.sigilShards và túi gốc original_item_stacks. */
     public void syncSigilShardsStack(Long playerId, long totalShards) {
+        syncProfileItemStack(playerId, SIGIL_SHARD, totalShards);
+    }
+
+    /** Đồng bộ 2 chiều vật phẩm lưu cột PlayerProfile (8015, 8028, 1008, 1009, 8020) xuống túi gốc original_item_stacks. */
+    public void syncProfileItemStack(Long playerId, int itemId, long totalAmount) {
         if (playerId == null) return;
-        OriginalItemStack st = stackRepo.findByPlayerIdAndItemId(playerId, SIGIL_SHARD)
-                .orElseGet(() -> new OriginalItemStack(playerId, SIGIL_SHARD, 0));
-        st.setCount(Math.max(0L, totalShards));
+        OriginalItemStack st = stackRepo.findByPlayerIdAndItemId(playerId, itemId)
+                .orElseGet(() -> new OriginalItemStack(playerId, itemId, 0));
+        st.setCount(Math.max(0L, totalAmount));
         stackRepo.save(st);
     }
 
@@ -258,6 +291,17 @@ public class OriginalRewardService {
 
     public long stackCount(Long playerId, int itemId) {
         return stackRepo.findByPlayerIdAndItemId(playerId, itemId).map(OriginalItemStack::getCount).orElse(0L);
+    }
+
+    /** Nạp toàn bộ vật phẩm dạng stack của người chơi bằng 1 truy vấn SQL duy nhất (tránh N+1). */
+    public Map<Integer, Long> stackMap(Long playerId) {
+        Map<Integer, Long> map = new HashMap<>();
+        for (OriginalItemStack st : stackRepo.findByPlayerIdOrderByItemIdAsc(playerId)) {
+            if (st.getCount() > 0) {
+                map.put(st.getItemId(), st.getCount());
+            }
+        }
+        return map;
     }
 
     public void addStack(Long playerId, int itemId, long delta) {

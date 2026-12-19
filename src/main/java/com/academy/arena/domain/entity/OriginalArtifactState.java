@@ -20,6 +20,9 @@ public class OriginalArtifactState {
     @Column(name = "artifacts_json", columnDefinition = "TEXT")
     private String artifactsJson;
 
+    @Column(name = "wish_json", columnDefinition = "TEXT")
+    private String wishJson;
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public Long getPlayerId() { return playerId; }
@@ -28,4 +31,6 @@ public class OriginalArtifactState {
     public void setEquippedArtifactId(int equippedArtifactId) { this.equippedArtifactId = equippedArtifactId; }
     public String getArtifactsJson() { return artifactsJson; }
     public void setArtifactsJson(String artifactsJson) { this.artifactsJson = artifactsJson; }
+    public String getWishJson() { return wishJson; }
+    public void setWishJson(String wishJson) { this.wishJson = wishJson; }
 }

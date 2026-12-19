@@ -73,13 +73,18 @@ public class OriginalMissionService {
     public static final int TYPE_RISKS = 9;
     public static final int TYPE_DAILY_INSTANCE = 10;
     public static final int TYPE_FRIEND_GIFT = 12;
+    public static final int TYPE_ARENA_BEST_RANK = 20;
     public static final int TYPE_CRAFT_EQUIP = 21;
     public static final int TYPE_CRAFT_SIGIL = 22;
     public static final int TYPE_FACTION_SUMMON = 23;
     public static final int TYPE_RISKS_ORANGE = 24;
     public static final int TYPE_DISMANTLE_HERO = 25;
     public static final int TYPE_GUILD_BOSS_KILL = 26;
+    public static final int TYPE_PVP_HIGHER_POWER_WIN = 29;
     public static final int TYPE_SHOP_REFRESH = 58;
+    public static final int TYPE_PVP_100K_KILL = 62;
+    public static final int TYPE_PVP_SINGLE_DMG = 65;
+    public static final int TYPE_PVP_SINGLE_HEAL = 66;
     public static final int TYPE_PREMIUM_SUMMON = 67;
     public static final int TYPE_BREAKTHROUGH = 75;
     public static final int TYPE_ARTIFACT_UNLOCK = 76;
@@ -88,6 +93,11 @@ public class OriginalMissionService {
     public static final int TYPE_TREASURE_SPIN = 79;
     public static final int TYPE_ADD_FRIEND = 80;
     public static final int TYPE_GOLD_INSTANCE = 82;
+    public static final int TYPE_WAR_PASS_CLAIM = 93;
+    public static final int TYPE_SHOP_BUY_COUNT = 57;
+    public static final int TYPE_WORLD_CHAT = 104;
+    public static final int TYPE_SHOP_DIAMOND_SPEND = 106;
+    public static final int TYPE_GOLD_EXCHANGE = 114;
 
     private final PlayerBootstrapService bootstrapService;
     private final PlayerProfileRepository playerRepo;
@@ -113,10 +123,23 @@ public class OriginalMissionService {
     private WelfareStateRepository welfareRepo;
     private ObjectProvider<CombatTeamBuilderService> teamBuilderProvider;
     private OriginalActivityService originalActivityService;
+    private com.academy.arena.repository.OriginalArenaStateRepository originalArenaRepo;
+    private com.academy.arena.repository.OriginalArtifactStateRepository originalArtifactRepo;
+    private com.academy.arena.repository.OriginalActivityStateRepository originalActivityRepo;
 
     @Autowired(required = false)
     public void setOriginalActivityService(@org.springframework.context.annotation.Lazy OriginalActivityService originalActivityService) {
         this.originalActivityService = originalActivityService;
+    }
+
+    @Autowired(required = false)
+    public void setOriginalExtraStateRepos(
+            com.academy.arena.repository.OriginalArenaStateRepository originalArenaRepo,
+            com.academy.arena.repository.OriginalArtifactStateRepository originalArtifactRepo,
+            com.academy.arena.repository.OriginalActivityStateRepository originalActivityRepo) {
+        this.originalArenaRepo = originalArenaRepo;
+        this.originalArtifactRepo = originalArtifactRepo;
+        this.originalActivityRepo = originalActivityRepo;
     }
 
     public OriginalMissionService(
@@ -210,6 +233,34 @@ public class OriginalMissionService {
     @Transactional
     public void recordDailyProgress(long playerId, int missionType, int delta) {
         recordProgress(playerId, missionType, delta);
+    }
+
+    /** Ghi nhận mốc đỉnh cao nhất từng đạt (vd: sát thương/trị liệu đơn 1 tướng trong PvP — Type 65/66). */
+    @Transactional
+    public void recordMaxProgress(long playerId, int missionType, int value) {
+        if (value <= 0) return;
+        OriginalMissionState st = getOrResetState(playerId);
+        Map<Integer, Integer> lifetime = parseCounters(st.getLifetimeCountersJson());
+        int cur = lifetime.getOrDefault(missionType, 0);
+        if (value > cur) {
+            lifetime.put(missionType, value);
+            st.setLifetimeCountersJson(writeCounters(lifetime));
+            stateRepo.save(st);
+        }
+    }
+
+    /** Ghi nhận thứ hạng cao nhất (số nhỏ nhất > 0, vd: Xếp hạng Đấu Trường Top 10/3/2/1 — Type 20). */
+    @Transactional
+    public void recordBestRank(long playerId, int missionType, int rank) {
+        if (rank <= 0) return;
+        OriginalMissionState st = getOrResetState(playerId);
+        Map<Integer, Integer> lifetime = parseCounters(st.getLifetimeCountersJson());
+        int cur = lifetime.getOrDefault(missionType, 0);
+        if (cur == 0 || rank < cur) {
+            lifetime.put(missionType, rank);
+            st.setLifetimeCountersJson(writeCounters(lifetime));
+            stateRepo.save(st);
+        }
     }
 
     @Transactional
@@ -479,8 +530,13 @@ public class OriginalMissionService {
         int towerFloor = Math.max(origTowerFloor, legacyTowerFloor);
         int dailyDungeons = pveOpt.map(pv -> pv.getGoldDungeonUsed() + pv.getExpDungeonUsed()
                 + pv.getStoneDungeonUsed() + pv.getShardDungeonUsed()).orElse(0);
-        int arenaRating = arenaRepo.findByPlayerId(p.getId()).map(a -> a.getRating()).orElse(1000);
-        int arenaBattles = arenaRepo.findByPlayerId(p.getId()).map(a -> a.getSeasonBattles()).orElse(0);
+        int legacyArenaRating = arenaRepo.findByPlayerId(p.getId()).map(a -> a.getRating()).orElse(1000);
+        int legacyArenaBattles = arenaRepo.findByPlayerId(p.getId()).map(a -> a.getSeasonBattles()).orElse(0);
+        var origArenaOpt = originalArenaRepo != null ? originalArenaRepo.findByPlayerId(p.getId()) : java.util.Optional.<com.academy.arena.domain.entity.OriginalArenaState>empty();
+        int origArenaRating = origArenaOpt.map(a -> Math.max(a.getScore(), a.getPeakScore())).orElse(1000);
+        int origArenaBattles = origArenaOpt.map(com.academy.arena.domain.entity.OriginalArenaState::getSeasonBattleCount).orElse(0);
+        int arenaRating = Math.max(legacyArenaRating, origArenaRating);
+        int arenaBattles = Math.max(legacyArenaBattles, origArenaBattles);
         boolean inGuild = guildMemberRepo.findByPlayerId(p.getId()).isPresent();
         int shopRefreshes = shopDailyRepo.findByPlayerId(p.getId()).map(s -> s.getRefreshesUsedToday()).orElse(0);
         int deployedHeroes = formationSlotRepo != null
@@ -491,12 +547,40 @@ public class OriginalMissionService {
         int friendCount = friendshipRepo != null
                 ? (int) friendshipRepo.countByPlayerIdAndStatus(p.getId(), "ACCEPTED")
                 : 0;
-        int unlockedArtifacts = artifactRepo != null
+        int legacyArtifacts = artifactRepo != null
                 ? (int) artifactRepo.countByPlayerId(p.getId())
                 : 0;
-        int loginDays = welfareRepo != null
+        int origUnlockedArtifacts = 0;
+        boolean hasEquippedArtifact = false;
+        if (originalArtifactRepo != null) {
+            var artOpt = originalArtifactRepo.findByPlayerId(p.getId());
+            if (artOpt.isPresent()) {
+                var artSt = artOpt.get();
+                hasEquippedArtifact = artSt.getEquippedArtifactId() > 0;
+                if (artSt.getArtifactsJson() != null && !artSt.getArtifactsJson().isBlank()) {
+                    try {
+                        var tree = mapper.readTree(artSt.getArtifactsJson());
+                        if (tree.isObject()) {
+                            var it = tree.elements();
+                            while (it.hasNext()) {
+                                if (it.next().path("unlocked").asBoolean(false)) origUnlockedArtifacts++;
+                            }
+                        }
+                    } catch (Exception ignored) { /* giữ mặc định */ }
+                }
+            }
+        }
+        int unlockedArtifacts = Math.max(legacyArtifacts, origUnlockedArtifacts);
+        int welfareLoginDays = welfareRepo != null
                 ? Math.max(1, welfareRepo.findByPlayerId(p.getId()).map(WelfareState::getLoginDaysClaimed).orElse(1))
                 : 1;
+        int actLoginDays = originalActivityRepo != null
+                ? originalActivityRepo.findByPlayerId(p.getId())
+                        .map(com.academy.arena.domain.entity.OriginalActivityState::getEightDaysStartDate)
+                        .map(d -> (int) Math.max(1L, java.time.temporal.ChronoUnit.DAYS.between(d, GameTime.today()) + 1L))
+                        .orElse(1)
+                : 1;
+        int loginDays = Math.max(welfareLoginDays, actLoginDays);
         long teamPower = 0L;
         CombatTeamBuilderService tb = teamBuilderProvider != null ? teamBuilderProvider.getIfAvailable() : null;
         if (tb != null) {
@@ -511,7 +595,7 @@ public class OriginalMissionService {
                 p, dailyCounters, lifetimeCounters, highestStage, fastToday,
                 heroes, equips, equippedGearCount, towerFloor, dailyDungeons,
                 arenaRating, arenaBattles, inGuild, shopRefreshes,
-                deployedHeroes, friendCount, unlockedArtifacts, loginDays, teamPower
+                deployedHeroes, friendCount, unlockedArtifacts, hasEquippedArtifact, loginDays, teamPower
         );
     }
 
@@ -549,7 +633,12 @@ public class OriginalMissionService {
                 int cnt = (int) s.heroes.stream().filter(h -> h.getStars() >= p0).count();
                 yield new int[]{cnt, a.progress()};
             }
-            case 19 -> new int[]{s.arenaRating, a.progress()}; // Điểm đấu trường
+            case 19 -> new int[]{s.arenaRating, a.progress()}; // Điểm đấu trường (gồm OriginalArenaState)
+            case TYPE_ARENA_BEST_RANK -> { // Xếp hạng đấu trường đạt Top N (rank nhỏ nhất > 0 <= N)
+                int bestRank = lifetimeCount(s, TYPE_ARENA_BEST_RANK);
+                boolean reached = bestRank > 0 && bestRank <= a.progress();
+                yield new int[]{reached ? a.progress() : 0, a.progress()};
+            }
             case 27 -> new int[]{(int) Math.min(Integer.MAX_VALUE, Math.max(0L, s.teamPower)), Math.max(1, p0 > 0 ? p0 : a.progress())}; // Tổng lực chiến
             case 46 -> new int[]{s.towerFloor, a.progress()}; // Tầng tháp vô tận
             case 59 -> new int[]{s.inGuild ? 1 : 0, 1}; // Gia nhập Guild
@@ -598,11 +687,12 @@ public class OriginalMissionService {
             case 46 -> new int[]{s.towerFloor, mt.progress()};
             case 59, 95 -> new int[]{s.inGuild ? 1 : 0, 1};
             case TYPE_ARTIFACT_UNLOCK -> new int[]{Math.max(lifetimeCount(s, TYPE_ARTIFACT_UNLOCK), s.unlockedArtifacts), mt.progress()};
+            case TYPE_ARTIFACT_EQUIP -> new int[]{Math.max(lifetimeCount(s, TYPE_ARTIFACT_EQUIP), s.hasEquippedArtifact ? 1 : 0), mt.progress()};
             case TYPE_ADD_FRIEND -> new int[]{Math.max(lifetimeCount(s, TYPE_ADD_FRIEND), s.friendCount), mt.progress()};
             case 81 -> new int[]{s.loginDays, mt.progress()};
             case 83 -> new int[]{s.equippedGearCount, mt.progress()};
             case 89 -> new int[]{s.deployedHeroes, mt.progress()};
-            case 93 -> new int[]{s.highestStage >= 1 ? 1 : 0, 1};
+            case TYPE_WAR_PASS_CLAIM -> new int[]{Math.max(lifetimeCount(s, TYPE_WAR_PASS_CLAIM), s.highestStage >= 1 ? 1 : 0), mt.progress()};
             default -> new int[]{lifetimeCount(s, mt.type()), mt.progress()};
         };
     }
@@ -678,6 +768,7 @@ public class OriginalMissionService {
             int deployedHeroes,
             int friendCount,
             int unlockedArtifacts,
+            boolean hasEquippedArtifact,
             int loginDays,
             long teamPower
     ) { }

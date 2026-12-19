@@ -96,4 +96,14 @@ public class PlayerExtrasApiController {
     public ProfileCardDto setAvatar(@RequestBody AvatarRequest req) {
         return extras.setAvatar(req == null ? null : req.modelId());
     }
+
+    @PostMapping("/profile-card/frame/{frameId}")
+    public ProfileCardDto setAvatarFrame(@PathVariable int frameId) {
+        return extras.setAvatarFrame(frameId);
+    }
+
+    @PostMapping("/profile-card/model")
+    public ProfileCardDto setRoleModel(@RequestBody AvatarRequest req) {
+        return extras.setRoleModel(req == null ? null : req.modelId());
+    }
 }

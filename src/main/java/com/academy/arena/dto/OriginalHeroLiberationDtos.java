@@ -73,6 +73,15 @@ public final class OriginalHeroLiberationDtos {
             List<FodderRequirementDto> fodderRequirements
     ) { }
 
+    public record LiberationShapeDto(
+            int shapeId,
+            String name,
+            String tierLabel,
+            String description,
+            boolean bankai,
+            boolean selected
+    ) { }
+
     public record NextStarStatusDto(
             long heroInstanceId,
             long originalHeroId,
@@ -96,8 +105,24 @@ public final class OriginalHeroLiberationDtos {
             StatSnapshotDto stats,
             List<NextStarStepDto> steps,
             AwakenPreviewDto nextStepPreview,
-            String message
-    ) { }
+            String message,
+            Integer selectedShapeId,
+            List<LiberationShapeDto> availableShapes
+    ) {
+        public NextStarStatusDto(
+                long heroInstanceId, long originalHeroId, String heroName, String modelId, int race,
+                boolean eligible, boolean maxed, int currentStars, int maxStars, int stage,
+                String realmName, String nextRealmName, int litCount, boolean readyToLiberate,
+                int maxLevel, int resonanceLevel, int requiredResonanceLevel, boolean resonanceGateMet,
+                List<Integer> unlockedRunes, StatSnapshotDto stats, List<NextStarStepDto> steps,
+                AwakenPreviewDto nextStepPreview, String message
+        ) {
+            this(heroInstanceId, originalHeroId, heroName, modelId, race, eligible, maxed,
+                    currentStars, maxStars, stage, realmName, nextRealmName, litCount, readyToLiberate,
+                    maxLevel, resonanceLevel, requiredResonanceLevel, resonanceGateMet, unlockedRunes,
+                    stats, steps, nextStepPreview, message, null, List.of());
+        }
+    }
 
     public record NextStarStepRequest(
             List<Long> fodderIds,

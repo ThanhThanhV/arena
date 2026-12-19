@@ -57,6 +57,58 @@ import java.util.Set;
 @Service
 public class OriginalActivityService {
 
+    public static final int FUND_ELITE_GEM_COST = 980;
+
+    private record FundMilestoneSpec(int index, int target, List<ItemEntry> freeRewards, List<ItemEntry> eliteRewards) { }
+
+    private record FundTrackSpec(String code, String name, String metricLabel, int eliteUnlockGemCost,
+                                 List<FundMilestoneSpec> milestones) { }
+
+    public static class StoredFundTrack {
+        public boolean eliteUnlocked = false;
+        public List<Integer> freeClaimed = new ArrayList<>();
+        public List<Integer> eliteClaimed = new ArrayList<>();
+    }
+
+    private static final List<FundTrackSpec> FUND_TRACKS = List.of(
+            new FundTrackSpec("CAMPAIGN", "Chiến Lệnh Chính Tuyến", "Ải chính", FUND_ELITE_GEM_COST, List.of(
+                    new FundMilestoneSpec(1, 10, List.of(new ItemEntry(8002, 100)), List.of(new ItemEntry(8002, 300), new ItemEntry(1003, 1))),
+                    new FundMilestoneSpec(2, 25, List.of(new ItemEntry(8002, 120)), List.of(new ItemEntry(8002, 360), new ItemEntry(1001, 200))),
+                    new FundMilestoneSpec(3, 50, List.of(new ItemEntry(8002, 150)), List.of(new ItemEntry(8002, 420), new ItemEntry(1003, 2))),
+                    new FundMilestoneSpec(4, 80, List.of(new ItemEntry(8002, 180)), List.of(new ItemEntry(8002, 500), new ItemEntry(1600056, 15))),
+                    new FundMilestoneSpec(5, 110, List.of(new ItemEntry(8002, 200)), List.of(new ItemEntry(8002, 580), new ItemEntry(1008, 1))),
+                    new FundMilestoneSpec(6, 140, List.of(new ItemEntry(8002, 220)), List.of(new ItemEntry(8002, 650), new ItemEntry(1003, 3))),
+                    new FundMilestoneSpec(7, 180, List.of(new ItemEntry(8002, 250)), List.of(new ItemEntry(8002, 750), new ItemEntry(1600056, 25))),
+                    new FundMilestoneSpec(8, 220, List.of(new ItemEntry(8002, 280)), List.of(new ItemEntry(8002, 850), new ItemEntry(1008, 2))),
+                    new FundMilestoneSpec(9, 260, List.of(new ItemEntry(8002, 320)), List.of(new ItemEntry(8002, 950), new ItemEntry(1003, 5))),
+                    new FundMilestoneSpec(10, 300, List.of(new ItemEntry(8002, 400)), List.of(new ItemEntry(8002, 1200), new ItemEntry(1600056, 50)))
+            )),
+            new FundTrackSpec("TOWER", "Chiến Lệnh Leo Tháp", "Tầng Tháp", FUND_ELITE_GEM_COST, List.of(
+                    new FundMilestoneSpec(1, 15, List.of(new ItemEntry(1001, 150)), List.of(new ItemEntry(8002, 280), new ItemEntry(1001, 400))),
+                    new FundMilestoneSpec(2, 35, List.of(new ItemEntry(1001, 200)), List.of(new ItemEntry(8002, 350), new ItemEntry(1003, 1))),
+                    new FundMilestoneSpec(3, 60, List.of(new ItemEntry(1001, 250)), List.of(new ItemEntry(8002, 420), new ItemEntry(1600056, 15))),
+                    new FundMilestoneSpec(4, 90, List.of(new ItemEntry(1001, 300)), List.of(new ItemEntry(8002, 500), new ItemEntry(1003, 2))),
+                    new FundMilestoneSpec(5, 120, List.of(new ItemEntry(1001, 350)), List.of(new ItemEntry(8002, 580), new ItemEntry(1008, 1))),
+                    new FundMilestoneSpec(6, 150, List.of(new ItemEntry(1001, 400)), List.of(new ItemEntry(8002, 660), new ItemEntry(1600056, 25))),
+                    new FundMilestoneSpec(7, 190, List.of(new ItemEntry(1001, 450)), List.of(new ItemEntry(8002, 760), new ItemEntry(1003, 3))),
+                    new FundMilestoneSpec(8, 230, List.of(new ItemEntry(1001, 500)), List.of(new ItemEntry(8002, 860), new ItemEntry(1008, 2))),
+                    new FundMilestoneSpec(9, 270, List.of(new ItemEntry(1001, 600)), List.of(new ItemEntry(8002, 980), new ItemEntry(1003, 5))),
+                    new FundMilestoneSpec(10, 300, List.of(new ItemEntry(1001, 800)), List.of(new ItemEntry(8002, 1200), new ItemEntry(1600056, 50)))
+            )),
+            new FundTrackSpec("HADES", "Lệnh Bài Hades", "Tầng Hades", FUND_ELITE_GEM_COST, List.of(
+                    new FundMilestoneSpec(1, 1, List.of(new ItemEntry(8002, 120)), List.of(new ItemEntry(8002, 320), new ItemEntry(8028, 80))),
+                    new FundMilestoneSpec(2, 2, List.of(new ItemEntry(8002, 140)), List.of(new ItemEntry(8002, 380), new ItemEntry(1003, 1))),
+                    new FundMilestoneSpec(3, 3, List.of(new ItemEntry(8002, 160)), List.of(new ItemEntry(8002, 450), new ItemEntry(8028, 120))),
+                    new FundMilestoneSpec(4, 4, List.of(new ItemEntry(8002, 180)), List.of(new ItemEntry(8002, 520), new ItemEntry(1600056, 15))),
+                    new FundMilestoneSpec(5, 5, List.of(new ItemEntry(8002, 200)), List.of(new ItemEntry(8002, 600), new ItemEntry(1008, 1))),
+                    new FundMilestoneSpec(6, 6, List.of(new ItemEntry(8002, 240)), List.of(new ItemEntry(8002, 700), new ItemEntry(1003, 3))),
+                    new FundMilestoneSpec(7, 7, List.of(new ItemEntry(8002, 280)), List.of(new ItemEntry(8002, 800), new ItemEntry(8028, 200))),
+                    new FundMilestoneSpec(8, 8, List.of(new ItemEntry(8002, 320)), List.of(new ItemEntry(8002, 900), new ItemEntry(1600056, 25))),
+                    new FundMilestoneSpec(9, 9, List.of(new ItemEntry(8002, 360)), List.of(new ItemEntry(8002, 1050), new ItemEntry(1008, 2))),
+                    new FundMilestoneSpec(10, 10, List.of(new ItemEntry(8002, 500)), List.of(new ItemEntry(8002, 1500), new ItemEntry(1600056, 50)))
+            ))
+    );
+
     private final OriginalActivityCatalog catalog;
     private final OriginalActivityStateRepository stateRepo;
     private final PlayerBootstrapService bootstrapService;
@@ -74,6 +126,12 @@ public class OriginalActivityService {
     private final FriendshipRepository friendshipRepo;
     private final ObjectMapper mapper;
     private final Random rng = new SecureRandom();
+    private OriginalMissionService missionService;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setMissionService(@org.springframework.context.annotation.Lazy OriginalMissionService missionService) {
+        this.missionService = missionService;
+    }
 
     public OriginalActivityService(
             OriginalActivityCatalog catalog,
@@ -348,6 +406,9 @@ public class OriginalActivityService {
         GrantResult grant = rewardService.grant(me, stacks);
         playerRepo.save(me);
         stateRepo.save(st);
+        if (missionService != null) {
+            missionService.recordProgress(me.getId(), OriginalMissionService.TYPE_WAR_PASS_CLAIM, 1);
+        }
 
         return new ActivityActionResultDto(
                 "Đã nhận thưởng Chiến Lệnh " + (elite ? "Cao Cấp" : "Thường") + " bậc " + level + "!",
@@ -391,9 +452,139 @@ public class OriginalActivityService {
         GrantResult grant = rewardService.grant(me, allStacks);
         playerRepo.save(me);
         stateRepo.save(st);
+        if (missionService != null) {
+            missionService.recordProgress(me.getId(), OriginalMissionService.TYPE_WAR_PASS_CLAIM, count);
+        }
 
         return new ActivityActionResultDto(
                 "Đã nhận nhanh " + count + " phần thưởng Chiến Lệnh!",
+                toGrantedRewardDtos(grant.items()),
+                null,
+                buildOverview(me, st)
+        );
+    }
+
+    @Transactional
+    public ActivityActionResultDto unlockFundElite(String code) {
+        PlayerProfile me = lockMe();
+        OriginalActivityState st = loadOrCreateState(me.getId());
+        FundTrackSpec spec = requireFundSpec(code);
+        Map<String, StoredFundTrack> map = parseFundState(st.getFundStateJson());
+        StoredFundTrack track = map.computeIfAbsent(spec.code(), k -> new StoredFundTrack());
+        if (track.eliteUnlocked) {
+            throw new IllegalStateException(spec.name() + " Cao Cấp đã được mở khóa rồi.");
+        }
+        int cost = spec.eliteUnlockGemCost();
+        if (me.getGems() < cost) {
+            throw new IllegalStateException("Không đủ Kim Cương để mở " + spec.name() + " Cao Cấp (cần " + cost + " KC).");
+        }
+        me.setGems(me.getGems() - cost);
+        track.eliteUnlocked = true;
+        st.setFundStateJson(writeFundState(map));
+        playerRepo.save(me);
+        stateRepo.save(st);
+
+        return new ActivityActionResultDto(
+                "Đã kích hoạt " + spec.name() + " Cao Cấp!",
+                List.of(),
+                null,
+                buildOverview(me, st)
+        );
+    }
+
+    @Transactional
+    public ActivityActionResultDto claimFundMilestone(String code, int index, String trackName) {
+        PlayerProfile me = lockMe();
+        OriginalActivityState st = loadOrCreateState(me.getId());
+        FundTrackSpec spec = requireFundSpec(code);
+        FundMilestoneSpec ms = spec.milestones().stream()
+                .filter(m -> m.index() == index)
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy mốc #" + index + " trong " + spec.name() + "."));
+
+        ProgressSnapshot snap = captureProgress(me.getId());
+        int curProg = fundProgressFor(spec.code(), snap);
+        if (curProg < ms.target()) {
+            throw new IllegalStateException("Chưa đạt điều kiện " + spec.metricLabel() + " " + ms.target() + " (hiện " + curProg + ").");
+        }
+
+        Map<String, StoredFundTrack> map = parseFundState(st.getFundStateJson());
+        StoredFundTrack stored = map.computeIfAbsent(spec.code(), k -> new StoredFundTrack());
+        boolean elite = "elite".equalsIgnoreCase(trackName);
+        List<ItemStack> stacks;
+        if (elite) {
+            if (!stored.eliteUnlocked) {
+                throw new IllegalStateException("Cần mở khóa " + spec.name() + " Cao Cấp trước.");
+            }
+            if (stored.eliteClaimed.contains(index)) {
+                throw new IllegalStateException("Đã nhận thưởng Cao Cấp mốc #" + index + " rồi.");
+            }
+            stored.eliteClaimed.add(index);
+            stacks = toItemStacks(ms.eliteRewards());
+        } else {
+            if (stored.freeClaimed.contains(index)) {
+                throw new IllegalStateException("Đã nhận thưởng Thường mốc #" + index + " rồi.");
+            }
+            stored.freeClaimed.add(index);
+            stacks = toItemStacks(ms.freeRewards());
+        }
+
+        st.setFundStateJson(writeFundState(map));
+        GrantResult grant = rewardService.grant(me, stacks);
+        playerRepo.save(me);
+        stateRepo.save(st);
+        if (missionService != null) {
+            missionService.recordProgress(me.getId(), OriginalMissionService.TYPE_WAR_PASS_CLAIM, 1);
+        }
+
+        return new ActivityActionResultDto(
+                "Đã nhận thưởng " + spec.name() + " (" + (elite ? "Cao Cấp" : "Thường") + ") mốc #" + index + "!",
+                toGrantedRewardDtos(grant.items()),
+                null,
+                buildOverview(me, st)
+        );
+    }
+
+    @Transactional
+    public ActivityActionResultDto claimAllFund(String code) {
+        PlayerProfile me = lockMe();
+        OriginalActivityState st = loadOrCreateState(me.getId());
+        FundTrackSpec spec = requireFundSpec(code);
+        ProgressSnapshot snap = captureProgress(me.getId());
+        int curProg = fundProgressFor(spec.code(), snap);
+
+        Map<String, StoredFundTrack> map = parseFundState(st.getFundStateJson());
+        StoredFundTrack stored = map.computeIfAbsent(spec.code(), k -> new StoredFundTrack());
+        List<ItemStack> allStacks = new ArrayList<>();
+        int count = 0;
+
+        for (FundMilestoneSpec ms : spec.milestones()) {
+            if (curProg < ms.target()) continue;
+            if (!stored.freeClaimed.contains(ms.index())) {
+                stored.freeClaimed.add(ms.index());
+                allStacks.addAll(toItemStacks(ms.freeRewards()));
+                count++;
+            }
+            if (stored.eliteUnlocked && !stored.eliteClaimed.contains(ms.index())) {
+                stored.eliteClaimed.add(ms.index());
+                allStacks.addAll(toItemStacks(ms.eliteRewards()));
+                count++;
+            }
+        }
+        if (count == 0) {
+            throw new IllegalStateException("Chưa có thưởng " + spec.name() + " nào có thể nhận.");
+        }
+
+        st.setFundStateJson(writeFundState(map));
+        GrantResult grant = rewardService.grant(me, allStacks);
+        playerRepo.save(me);
+        stateRepo.save(st);
+        if (missionService != null) {
+            missionService.recordProgress(me.getId(), OriginalMissionService.TYPE_WAR_PASS_CLAIM, count);
+        }
+
+        return new ActivityActionResultDto(
+                "Đã nhận nhanh " + count + " phần thưởng " + spec.name() + "!",
                 toGrantedRewardDtos(grant.items()),
                 null,
                 buildOverview(me, st)
@@ -515,7 +706,52 @@ public class OriginalActivityService {
                 wpClaimable, wpDtos
         );
 
-        return new OriginalActivityOverviewDto(hunterDto, eightDto, wpDto, claimableHunter + eightClaimable + wpClaimable);
+        // 4. Chiến Lệnh đa tuyến: Chính Tuyến / Leo Tháp / Lệnh Bài Hades (UIActivityFund, Luật 55)
+        Map<String, StoredFundTrack> fundState = parseFundState(st.getFundStateJson());
+        List<FundTrackDto> fundDtos = new ArrayList<>(FUND_TRACKS.size());
+        int fundClaimableTotal = 0;
+        for (FundTrackSpec spec : FUND_TRACKS) {
+            StoredFundTrack stored = fundState.getOrDefault(spec.code(), new StoredFundTrack());
+            int curProg = fundProgressFor(spec.code(), snap);
+            Set<Integer> fSet = new HashSet<>(stored.freeClaimed);
+            Set<Integer> eSet = new HashSet<>(stored.eliteClaimed);
+            List<FundMilestoneDto> msDtos = new ArrayList<>(spec.milestones().size());
+            int trackClaimable = 0;
+            for (FundMilestoneSpec ms : spec.milestones()) {
+                boolean reached = curProg >= ms.target();
+                boolean fCl = fSet.contains(ms.index());
+                boolean eCl = eSet.contains(ms.index());
+                boolean canF = reached && !fCl;
+                boolean canE = reached && stored.eliteUnlocked && !eCl;
+                if (canF) trackClaimable++;
+                if (canE) trackClaimable++;
+                msDtos.add(new FundMilestoneDto(
+                        ms.index(), ms.target(), reached, fCl, eCl, canF, canE,
+                        toRewardDtos(toItemStacks(ms.freeRewards())),
+                        toRewardDtos(toItemStacks(ms.eliteRewards()))
+                ));
+            }
+            fundClaimableTotal += trackClaimable;
+            fundDtos.add(new FundTrackDto(
+                    spec.code(), spec.name(), spec.metricLabel(), curProg,
+                    stored.eliteUnlocked, spec.eliteUnlockGemCost(), trackClaimable, msDtos
+            ));
+        }
+
+        // TAB_RoleHead[104, 105, 106]: mở Avatar Gon Freess (1★ Lv.11+), Kurapika (2★ Lv.21+), Hisoka (3★ Lv.31+)
+        List<Integer> unlockedHunterHeads = new ArrayList<>();
+        if (lv >= 11) unlockedHunterHeads.add(104);
+        if (lv >= 21) unlockedHunterHeads.add(105);
+        if (lv >= 31) unlockedHunterHeads.add(106);
+
+        return new OriginalActivityOverviewDto(
+                hunterDto, eightDto, wpDto,
+                claimableHunter + eightClaimable + wpClaimable + fundClaimableTotal,
+                claimableHunter,
+                fundClaimableTotal,
+                List.copyOf(unlockedHunterHeads),
+                List.copyOf(fundDtos)
+        );
     }
 
     // ------------------------------------------------------------------ Live Progress Evaluation
@@ -542,7 +778,8 @@ public class OriginalActivityService {
         int dailyEnliven = ms != null ? ms.getDailyEnliven() : 0;
         Map<Integer, Long> life = parseLongMap(ms != null ? ms.getLifetimeCountersJson() : null);
 
-        long friendCount = friendshipRepo.countByPlayerIdAndStatus(playerId, "ACCEPTED");
+        long friendCount = friendshipRepo.countByPlayerIdAndStatus(playerId, "ACCEPTED")
+                + friendshipRepo.findByFriendIdAndStatus(playerId, "ACCEPTED").size();
         int maxArtSkill = parseMaxArtifactSkill(artifactRepo.findByPlayerId(playerId).orElse(null));
 
         List<OriginalHeroInstance> heroes = heroRepo.findByPlayerIdOrderByIdAsc(playerId);
@@ -566,16 +803,21 @@ public class OriginalActivityService {
             case 14 -> (int) s.heroes().stream().filter(h -> h.getLevel() >= m.param()).count(); // Có N anh hùng cấp param
             case 18 -> (int) s.heroes().stream().filter(h -> h.getStars() >= m.param()).count(); // Có N anh hùng param★
             case 89 -> (int) s.deployedHeroes().stream().filter(h -> h.getStars() >= m.param()).count(); // Ra trận N anh hùng param★
-            case 80 -> (int) s.friendCount(); // Thêm bạn
+            case 80 -> (int) Math.max(s.friendCount(), s.lifetimeCounters().getOrDefault(OriginalMissionService.TYPE_ADD_FRIEND, 0L)); // Thêm bạn
             case 108 -> s.dailyEnliven(); // Sôi nổi ngày đạt 100
             case 115 -> s.maxArtifactSkillLv(); // Kỹ năng Thần Khí đạt cấp N
             case 4 -> (int) Math.min(Integer.MAX_VALUE, s.lifetimeCounters().getOrDefault(OriginalMissionService.TYPE_FAST_FIGHT, 0L));
             case 9 -> (int) Math.min(Integer.MAX_VALUE, s.lifetimeCounters().getOrDefault(OriginalMissionService.TYPE_RISKS, 0L));
-            case 57 -> (int) Math.min(Integer.MAX_VALUE, s.lifetimeCounters().getOrDefault(57, 0L));
-            case 104 -> (int) Math.min(Integer.MAX_VALUE, s.lifetimeCounters().getOrDefault(104, 0L));
-            case 106 -> (int) Math.min(Integer.MAX_VALUE, s.lifetimeCounters().getOrDefault(57, 0L) * 100L);
+            case 57 -> (int) Math.min(Integer.MAX_VALUE, s.lifetimeCounters().getOrDefault(OriginalMissionService.TYPE_SHOP_BUY_COUNT, 0L));
+            case 104 -> (int) Math.min(Integer.MAX_VALUE, s.lifetimeCounters().getOrDefault(OriginalMissionService.TYPE_WORLD_CHAT, 0L));
+            case 106 -> {
+                long directSpend = s.lifetimeCounters().getOrDefault(OriginalMissionService.TYPE_SHOP_DIAMOND_SPEND, 0L);
+                long fallback = directSpend > 0 ? directSpend : s.lifetimeCounters().getOrDefault(OriginalMissionService.TYPE_SHOP_BUY_COUNT, 0L) * 100L;
+                yield (int) Math.min(Integer.MAX_VALUE, fallback);
+            }
             case 107 -> (int) Math.min(Integer.MAX_VALUE, s.lifetimeCounters().getOrDefault(OriginalMissionService.TYPE_DAILY_INSTANCE, 0L));
-            case 114 -> (int) Math.min(Integer.MAX_VALUE, s.lifetimeCounters().getOrDefault(114, 0L) + s.lifetimeCounters().getOrDefault(OriginalMissionService.TYPE_GOLD_INSTANCE, 0L));
+            case 114 -> (int) Math.min(Integer.MAX_VALUE, s.lifetimeCounters().getOrDefault(OriginalMissionService.TYPE_GOLD_EXCHANGE, 0L)
+                    + s.lifetimeCounters().getOrDefault(OriginalMissionService.TYPE_GOLD_INSTANCE, 0L));
             // Chế độ mở rộng G1 (Thánh Điện, Mê Cung, Giới Hạn, Thợ Săn x Thí Luyện, Viễn Chinh): quy đổi tương đương theo tiến độ PvE thật (QUY ƯỚC Q21)
             case 28 -> s.towerFloor() > 0 || s.campaignLevel() >= 10 ? 1 : 0;
             case 39 -> Math.max(s.purLayer(), s.towerFloor() / 10);
@@ -689,6 +931,41 @@ public class OriginalActivityService {
             return new HashSet<>(mapper.readValue(json, new TypeReference<List<Integer>>() { }));
         } catch (Exception ignored) {
             return new HashSet<>();
+        }
+    }
+
+    private FundTrackSpec requireFundSpec(String code) {
+        String norm = code == null ? "" : code.trim().toUpperCase();
+        return FUND_TRACKS.stream()
+                .filter(f -> f.code().equals(norm))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy Chiến Lệnh: " + code));
+    }
+
+    private int fundProgressFor(String code, ProgressSnapshot snap) {
+        return switch (code) {
+            case "CAMPAIGN" -> snap.campaignLevel();
+            case "TOWER" -> snap.towerFloor();
+            case "HADES" -> snap.purLayer();
+            default -> 0;
+        };
+    }
+
+    private Map<String, StoredFundTrack> parseFundState(String json) {
+        if (json == null || json.isBlank()) return new HashMap<>();
+        try {
+            Map<String, StoredFundTrack> raw = mapper.readValue(json, new TypeReference<>() { });
+            return raw != null ? new HashMap<>(raw) : new HashMap<>();
+        } catch (Exception ignored) {
+            return new HashMap<>();
+        }
+    }
+
+    private String writeFundState(Map<String, StoredFundTrack> map) {
+        try {
+            return mapper.writeValueAsString(map);
+        } catch (Exception e) {
+            return "{}";
         }
     }
 

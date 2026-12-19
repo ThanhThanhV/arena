@@ -74,9 +74,12 @@ export async function withActionLock(fn) {
 }
 
 let refreshStatePromise = null;
+let refreshStatePromiseSeq = -1;
 let refreshHeaderPromise = null;
 let lastStateAt = 0;
 let lastStateMutationSeq = -1;
+let lastHeaderAt = 0;
+let lastHeaderMutationSeq = -1;
 let summarySupported = true;
 
 /**
@@ -88,7 +91,7 @@ export async function refreshHeader(opts = {}) {
         return refreshState(opts);
     }
     const seq = getApiMutationSeq();
-    if (!opts.force && Date.now() - lastStateAt < 600 && lastStateMutationSeq === seq) {
+    if (!opts.force && Date.now() - lastHeaderAt < 600 && lastHeaderMutationSeq === seq) {
         return state.data;
     }
     if (refreshHeaderPromise && !opts.force) {
@@ -98,8 +101,8 @@ export async function refreshHeader(opts = {}) {
         .then((profile) => {
             if (profile && state.data) {
                 state.data.profile = profile;
-                lastStateAt = Date.now();
-                lastStateMutationSeq = getApiMutationSeq();
+                lastHeaderAt = Date.now();
+                lastHeaderMutationSeq = seq;
                 document.dispatchEvent(new CustomEvent('classic:state'));
             }
             return state.data;
@@ -131,11 +134,11 @@ export async function refreshState(opts = {}) {
         return state.data;
     }
 
-    if (refreshStatePromise && !force && !includeInventory) {
+    if (refreshStatePromise && !force && !includeInventory && refreshStatePromiseSeq === seq) {
         return refreshStatePromise;
     }
 
-    const reqOpts = force ? { force: true } : undefined;
+    const reqOpts = (force || seq !== lastStateMutationSeq) ? { force: true } : undefined;
     const task = (async () => {
         if (includeInventory) {
             const [st, inv] = await Promise.all([
@@ -148,14 +151,20 @@ export async function refreshState(opts = {}) {
             state.data = await GameApi.getState(reqOpts);
         }
         lastStateAt = Date.now();
-        lastStateMutationSeq = getApiMutationSeq();
+        lastStateMutationSeq = seq;
+        lastHeaderAt = lastStateAt;
+        lastHeaderMutationSeq = seq;
         document.dispatchEvent(new CustomEvent('classic:state'));
         return state.data;
     })();
 
     if (!includeInventory) {
+        refreshStatePromiseSeq = seq;
         refreshStatePromise = task.finally(() => {
-            if (refreshStatePromise === task) refreshStatePromise = null;
+            if (refreshStatePromise === task) {
+                refreshStatePromise = null;
+                refreshStatePromiseSeq = -1;
+            }
         });
         return refreshStatePromise;
     }

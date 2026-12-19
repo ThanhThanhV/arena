@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
@@ -13,7 +14,7 @@ import jakarta.persistence.Version;
  * và liên kết canonical với OriginalHeroInstance + slotIndex (0..3 theo TAB_Hero.u_Equip).
  */
 @Entity
-@Table(name = "original_equipment_instances")
+@Table(name = "original_equipment_instances", indexes = @Index(name = "idx_original_equipment_instances_player", columnList = "player_id"))
 public class OriginalEquipmentInstance {
 
     @Id

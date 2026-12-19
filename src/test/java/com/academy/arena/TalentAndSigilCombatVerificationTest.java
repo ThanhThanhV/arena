@@ -218,6 +218,13 @@ class TalentAndSigilCombatVerificationTest {
         }
         assertTrue(talentId > 0, "Must have an unequipped talent item");
 
+        // TAB_Hero.u_Talent: ô Thiên Phú 1 mở ở 6★
+        var origHeroForTalent = originalHeroRepo.findById(origInstId).orElseThrow();
+        if (origHeroForTalent.getStars() < 6) {
+            origHeroForTalent.setStars(6);
+            originalHeroRepo.saveAndFlush(origHeroForTalent);
+        }
+
         mockMvc.perform(post("/api/original-heroes/loadout/" + origInstId + "/talents/0/equip")
                         .param("talentItemId", String.valueOf(talentId))
                         .with(csrf()).session(session))

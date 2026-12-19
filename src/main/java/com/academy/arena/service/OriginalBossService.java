@@ -8,6 +8,7 @@ import com.academy.arena.domain.catalog.OriginalCampaignCatalog.MonsterSpawn;
 import com.academy.arena.domain.catalog.OriginalItemCatalog;
 import com.academy.arena.domain.entity.OriginalBossState;
 import com.academy.arena.domain.entity.PlayerProfile;
+import com.academy.arena.domain.enums.OriginalLineupType;
 import com.academy.arena.dto.BattleEventDto;
 import com.academy.arena.dto.BattleReportDto;
 import com.academy.arena.dto.OriginalBossDtos.BossBuyResultDto;
@@ -51,6 +52,9 @@ import java.util.stream.Collectors;
 @Service
 public class OriginalBossService {
 
+    /** TAB_Mail[26]: Tổng kết Tấn Công Thứ Nguyên (I12). */
+    public static final int MAIL_BOSS_DAILY_RANK = 26;
+
     private final PlayerBootstrapService bootstrap;
     private final PlayerProfileRepository playerRepo;
     private final OriginalBossStateRepository stateRepo;
@@ -60,10 +64,16 @@ public class OriginalBossService {
     private final OriginalRewardService rewards;
     private final OriginalMonsterBattleService battles;
     private OriginalVideoService videoService;
+    private OriginalMailService mailService;
 
     @Autowired(required = false)
     public void setVideoService(OriginalVideoService videoService) {
         this.videoService = videoService;
+    }
+
+    @Autowired(required = false)
+    public void setMailService(OriginalMailService mailService) {
+        this.mailService = mailService;
     }
 
     public OriginalBossService(
@@ -91,10 +101,34 @@ public class OriginalBossService {
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
     }
 
-    private OriginalBossState stateOf(Long playerId) {
+    private OriginalBossState stateOf(PlayerProfile player) {
+        Long playerId = player.getId();
         OriginalBossState st = stateRepo.findByPlayerId(playerId).orElseGet(() -> new OriginalBossState(playerId));
         LocalDate today = GameTime.today();
         if (!today.equals(st.getResetDate())) {
+            // Tích hợp I12 + Luật 33 #3: sang ngày mới, nếu ngày trước có đánh Boss -> gửi thưởng xếp hạng qua Thư TAB_Mail[26]
+            if (st.getResetDate() != null && st.getDailyDamage() > 0L && mailService != null) {
+                LocalDate prevDate = st.getResetDate();
+                long prevDamage = st.getDailyDamage();
+                int prevRank = 1;
+                for (OriginalBossState other : stateRepo.findAll()) {
+                    if (!playerId.equals(other.getPlayerId())
+                            && prevDate.equals(other.getResetDate())
+                            && other.getDailyDamage() > prevDamage) {
+                        prevRank++;
+                    }
+                }
+                BossBracket bracket = catalog.bracketForLevel(player.getPlayerLevel());
+                OriginalBossCatalog.EndRewardRank tier = resolveEndRewardTier(bracket, prevRank);
+                if (tier != null) {
+                    List<ItemStack> rolled = drops.roll(tier.dropId(), new Random(System.nanoTime() ^ playerId));
+                    if (rolled.isEmpty()) rolled = drops.preview(tier.dropId());
+                    if (!rolled.isEmpty()) {
+                        mailService.sendSystemMail(playerId, MAIL_BOSS_DAILY_RANK,
+                                List.of(String.valueOf(prevRank)), rolled);
+                    }
+                }
+            }
             st.setResetDate(today);
             st.setAttemptsLeft(catalog.freeAttempts());
             st.setBuyUsed(0);
@@ -102,6 +136,18 @@ public class OriginalBossService {
             st.setClaimedMilestones("");
         }
         return st;
+    }
+
+    private static OriginalBossCatalog.EndRewardRank resolveEndRewardTier(BossBracket bracket, int rank) {
+        if (bracket == null || bracket.endRewards() == null || bracket.endRewards().isEmpty()) {
+            return null;
+        }
+        for (OriginalBossCatalog.EndRewardRank r : bracket.endRewards()) {
+            if (rank >= r.minRank() && rank <= r.maxRank()) {
+                return r;
+            }
+        }
+        return bracket.endRewards().get(bracket.endRewards().size() - 1);
     }
 
     private static Set<Long> parseClaimed(String csv) {
@@ -199,7 +245,7 @@ public class OriginalBossService {
     @Transactional
     public BossOverviewDto getOverview() {
         PlayerProfile p = bootstrap.getOrCreateDefaultPlayer();
-        OriginalBossState st = stateOf(p.getId());
+        OriginalBossState st = stateOf(p);
         stateRepo.save(st);
         return buildOverview(p, st);
     }
@@ -208,7 +254,7 @@ public class OriginalBossService {
     @Transactional
     public BossChallengeResultDto challenge() {
         PlayerProfile p = lockedPlayer();
-        OriginalBossState st = stateOf(p.getId());
+        OriginalBossState st = stateOf(p);
         if (st.getAttemptsLeft() <= 0) {
             throw new IllegalStateException("Đã hết lượt Săn Boss hôm nay. Hãy mua thêm lượt hoặc quay lại ngày mai.");
         }
@@ -216,8 +262,10 @@ public class OriginalBossService {
         BossBracket bracket = catalog.bracketForLevel(p.getPlayerLevel());
         BossMonsterDto boss = primaryBossDto(bracket);
         long seed = System.nanoTime() ^ ((long) bracket.id() << 18) ^ (p.getId() * 31L);
-        BattleReportDto battle = battles.fight(
+        // Tích hợp I4: dùng loại đội hình riêng DIMAENSIONAL (10) chuẩn lineup_pb, fallback đội Ra Trận nếu chưa tùy chỉnh
+        BattleReportDto battle = battles.fightForLineupType(
                 p,
+                OriginalLineupType.DIMAENSIONAL.getCode(),
                 bracket.monsters(),
                 catalog::monster,
                 catalog::skill,
@@ -264,7 +312,7 @@ public class OriginalBossService {
     @Transactional
     public BossBuyResultDto buyAttempt() {
         PlayerProfile p = lockedPlayer();
-        OriginalBossState st = stateOf(p.getId());
+        OriginalBossState st = stateOf(p);
         if (st.getBuyUsed() >= catalog.buyAttempts()) {
             throw new IllegalStateException("Đã hết lượt mua Săn Boss hôm nay.");
         }
@@ -289,7 +337,7 @@ public class OriginalBossService {
             throw new IllegalArgumentException("Mốc thưởng Boss không hợp lệ: " + damageThreshold);
         }
         PlayerProfile p = lockedPlayer();
-        OriginalBossState st = stateOf(p.getId());
+        OriginalBossState st = stateOf(p);
         if (st.getDailyDamage() < milestone.damageThreshold()) {
             throw new IllegalStateException("Chưa đạt mốc sát thương " + milestone.damageThreshold() + ".");
         }

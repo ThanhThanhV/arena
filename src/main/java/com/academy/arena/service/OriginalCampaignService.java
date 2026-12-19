@@ -80,12 +80,16 @@ public class OriginalCampaignService {
 
     public record ExtraAwardDto(int levelId, String levelName, List<ItemDto> items, boolean claimable) { }
 
+    public record ExtraAwardMilestoneDto(int index, int levelId, String levelName, List<ItemDto> items,
+                                         boolean claimed, boolean claimable) { }
+
     public record StageClearDto(int id, int rewardIndex, int param, String description, List<ItemDto> reward,
                                 boolean claimed, boolean claimable) { }
 
     public record StateDto(int levelId, int maxLevelId, int playerLevel, long playerExp, Long playerExpToNext,
                            int vipLevel, LevelDto nextLevel, ChapterDto currentChapter, HangupDto hangup,
-                           FastDto fast, ExtraAwardDto extraAward, List<StageClearDto> stageClear,
+                           FastDto fast, ExtraAwardDto extraAward, int extraAwardLevelId,
+                           List<ExtraAwardMilestoneDto> extraAwards, List<StageClearDto> stageClear,
                            List<ChapterDto> chapters) { }
 
     public record ChallengeResultDto(BattleReportDto battle, boolean victory, int levelId, int reqLevel,
@@ -231,6 +235,7 @@ public class OriginalCampaignService {
             extra = new ExtraAwardDto(extraLevel.id(), extraLevel.name(), itemDtos(drops.preview(extraLevel.extraDrop())),
                     levelId >= extraLevel.id());
         }
+        List<ExtraAwardMilestoneDto> extraAwards = buildExtraAwards(st, levelId);
 
         List<StageClearDto> sc = new ArrayList<>();
         for (StageClear s : campaign.stageClear(STAGE_CLEAR_TYPE_CAMPAIGN)) {
@@ -243,7 +248,7 @@ public class OriginalCampaignService {
         return new StateDto(levelId, campaign.maxLevelId(), p.getPlayerLevel(),
                 rewards.stackCount(p.getId(), OriginalRewardService.PLAYER_EXP), toNext, vip,
                 next == null ? null : levelDto(next, levelId, p.getPlayerLevel()),
-                chapterDto(chapterId, levelId), hangup, fast, extra, sc, chapters(levelId));
+                chapterDto(chapterId, levelId), hangup, fast, extra, st.getExtraAwardLevelId(), extraAwards, sc, chapters(levelId));
     }
 
     private long fastPrice(int buyUsed) {
@@ -257,6 +262,23 @@ public class OriginalCampaignService {
             if (l != null && l.extraDrop() != 0) return l;
         }
         return null;
+    }
+
+    /** Toàn bộ các mốc Quà Vượt Ải (TAB_Level.ExtraDropid / TAB_LevelPrice — dùng cho UIHookPassReward 2 đợt × 5 mốc). */
+    private List<ExtraAwardMilestoneDto> buildExtraAwards(OriginalCampaignState st, int clearedLevelId) {
+        List<ExtraAwardMilestoneDto> out = new ArrayList<>();
+        int claimedUpTo = st.getExtraAwardLevelId();
+        int idx = 0;
+        for (int id = 1; id <= campaign.maxLevelId(); id++) {
+            Level l = campaign.level(id);
+            if (l == null || l.extraDrop() == 0) continue;
+            idx++;
+            boolean claimed = id <= claimedUpTo;
+            boolean claimable = !claimed && clearedLevelId >= id;
+            out.add(new ExtraAwardMilestoneDto(idx, l.id(), l.name(),
+                    itemDtos(drops.preview(l.extraDrop())), claimed, claimable));
+        }
+        return List.copyOf(out);
     }
 
     private List<ChapterDto> chapters(int levelId) {
@@ -330,6 +352,9 @@ public class OriginalCampaignService {
         int lvBefore = p.getPlayerLevel();
         if (sim.victory()) {
             st.setLevelId(target);
+            if (p.getHighestClearedStage() < target) {
+                p.setHighestClearedStage(target);
+            }
             GrantResult g = rewards.grant(p, drops.roll(level.firstClearDrop(), new Random(seed)));
             award = g.items();
             playerRepo.save(p);
@@ -376,13 +401,34 @@ public class OriginalCampaignService {
         Instant now = Instant.now();
         long sec = Math.min(maxSec, Math.max(0, Duration.between(st.getBoxAwardAt(), now).getSeconds()));
         if (sec < 60) throw new IllegalStateException("Chưa tích luỹ đủ 1 phút treo máy.");
-        List<ItemStack> loot = hangupLoot(st.getLevelId(), sec / 60, new Random(now.toEpochMilli() ^ p.getId()));
+        List<ItemStack> loot = clampHangupAdventurePoint(p, hangupLoot(st.getLevelId(), sec / 60, new Random(now.toEpochMilli() ^ p.getId())));
         int lvBefore = p.getPlayerLevel();
         GrantResult g = rewards.grant(p, loot);
         st.setBoxAwardAt(now);
         stateRepo.save(st);
         playerRepo.save(p);
         return new AwardResultDto(g.items(), sec, 0, lvBefore, p.getPlayerLevel());
+    }
+
+    /** Chuẩn Luật 14 mục 6 & TAB_RoleExp.RiskValueLimit: treo máy offline không tích lũy Điểm Lịch Luyện (8003) vượt giới hạn theo cấp. */
+    private List<ItemStack> clampHangupAdventurePoint(PlayerProfile p, List<ItemStack> rawLoot) {
+        if (rawLoot == null || rawLoot.isEmpty()) return List.of();
+        long limit = OriginalRisksService.riskValueLimitForLevel(p.getPlayerLevel());
+        long owned = rewards.stackCount(p.getId(), OriginalRewardService.ADVENTURE_POINT);
+        long headroom = Math.max(0L, limit - owned);
+        List<ItemStack> out = new ArrayList<>(rawLoot.size());
+        for (ItemStack s : rawLoot) {
+            if (s.itemId() == OriginalRewardService.ADVENTURE_POINT) {
+                long keep = Math.min(s.count(), headroom);
+                if (keep > 0) {
+                    out.add(new ItemStack(s.itemId(), keep));
+                    headroom -= keep;
+                }
+            } else {
+                out.add(s);
+            }
+        }
+        return out;
     }
 
     private List<ItemStack> hangupLoot(int levelId, long minutes, Random rng) {

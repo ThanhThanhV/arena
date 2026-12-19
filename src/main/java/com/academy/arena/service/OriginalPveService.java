@@ -366,7 +366,7 @@ public class OriginalPveService {
             playerRepo.save(p);
             if (missionService != null) {
                 missionService.recordProgress(p.getId(), OriginalMissionService.TYPE_DAILY_INSTANCE, 1);
-                if (type == 1) {
+                if (type == 1 || type == 2) {
                     missionService.recordProgress(p.getId(), OriginalMissionService.TYPE_GOLD_INSTANCE, 1);
                 }
             }
@@ -376,9 +376,14 @@ public class OriginalPveService {
         return new BattleResultDto(sim, sim.victory(), award, s[0]);
     }
 
-    /** MSG_INSTANCE_AUTOCHALLENGE_REQ(instancetype, difficulty, all) — càn quét độ khó cao nhất đã qua. */
+    /** MSG_INSTANCE_AUTOCHALLENGE_REQ(instancetype, difficulty, all) — càn quét độ khó cao nhất đã qua (hoặc độ khó chỉ định ≤ cao nhất). */
     @Transactional
     public AwardDto instanceSweep(int type, boolean all) {
+        return instanceSweep(type, all, null);
+    }
+
+    @Transactional
+    public AwardDto instanceSweep(int type, boolean all, Integer difficulty) {
         PlayerProfile p = locked();
         OriginalPveState st = stateOf(p.getId());
         Map<Integer, int[]> inst = readInstances(st);
@@ -394,15 +399,20 @@ public class OriginalPveService {
                 if (all) continue;
                 throw new IllegalStateException("Cần vượt Phó bản này ít nhất 1 lần để càn quét.");
             }
+            int targetDiff = (!all && difficulty != null) ? difficulty : s[0];
+            if (targetDiff < 1 || targetDiff > s[0]) {
+                throw new IllegalStateException("Cần vượt độ khó " + targetDiff + " trước khi càn quét.");
+            }
             var v = pve.vip0();
             int times = all ? Math.max(0, v.instanceFree() - s[1]) : 1;
             for (int i = 0; i < times; i++) {
                 cost += useInstanceCount(p, t, s);
-                int diff = s[0];
-                Instance lv = pve.instances(t).stream().filter(x -> x.difficulty() == diff).findFirst().orElseThrow();
+                int diff = targetDiff;
+                Instance lv = pve.instances(t).stream().filter(x -> x.difficulty() == diff).findFirst()
+                        .orElseThrow(() -> new IllegalArgumentException("Không có Phó bản loại " + t + " độ khó " + diff));
                 loot = OriginalDropService.merge(loot, drops.roll(lv.resDrop(), rng));
                 totalSweeps++;
-                if (t == 1) goldSweeps++;
+                if (t == 1 || t == 2) goldSweeps++;
             }
         }
         if (loot.isEmpty()) throw new IllegalStateException("Không có Phó bản nào để càn quét.");
@@ -429,7 +439,14 @@ public class OriginalPveService {
 
     public record PurgatoryDto(boolean open, int openTowerFloor, int layer, int maxLayer, int count, int buyLeft,
                                long nextBuyCost, int totalStars, int masterStars, List<PurLayerDto> layers,
-                               List<PurStarRewardDto> starRewards) { }
+                               List<PurStarRewardDto> starRewards, List<PurLayerDto> incompleteLayers) {
+        public PurgatoryDto(boolean open, int openTowerFloor, int layer, int maxLayer, int count, int buyLeft,
+                            long nextBuyCost, int totalStars, int masterStars, List<PurLayerDto> layers,
+                            List<PurStarRewardDto> starRewards) {
+            this(open, openTowerFloor, layer, maxLayer, count, buyLeft, nextBuyCost, totalStars, masterStars,
+                    layers, starRewards, List.of());
+        }
+    }
 
     public record PurBattleDto(BattleReportDto battle, boolean victory, int stars, List<String> starResults,
                                List<GrantedItem> award, int layer) { }
@@ -497,11 +514,22 @@ public class OriginalPveService {
                         itemDtos(drops.preview(r.dropId()))));
             }
         }
+        List<PurLayerDto> incompleteLayers = new ArrayList<>();
+        for (int l = 1; l <= cur; l++) {
+            int stCount = stars.getOrDefault(l, 0);
+            if (stCount >= 1 && stCount < 3) {
+                var pl = pve.purgatoryLayer(l);
+                if (pl == null) continue;
+                incompleteLayers.add(new PurLayerDto(l, pl.name(), pl.master(), stCount, true, false,
+                        pl.recommend(), pl.starTasks().stream().map(this::taskText).toList(), monsters(pl.monsters()),
+                        itemDtos(drops.preview(pl.firstDrop())), itemDtos(drops.preview(pl.resDrop()))));
+            }
+        }
         int buyLeft = Math.max(0, cfg.buySweep() - st.getPurBought());
         return new PurgatoryDto(st.getTowerFloor() >= cfg.openTowerFloor(), cfg.openTowerFloor(), cur,
                 pve.purgatoryMaxLayer(), st.getPurCount(), buyLeft,
                 buyLeft > 0 ? price(pve.towerSweepPrice(), st.getPurBought()) : -1, total, cfg.masterStars(), layers,
-                rewardsDto);
+                rewardsDto, incompleteLayers);
     }
 
     /** MSG_TOWER_PURGATORY_CHALLENGE_REQ(layer) — tầng mới (curlayer+1) hoặc đánh lại tầng đã qua để lấy thêm sao. */
@@ -533,8 +561,14 @@ public class OriginalPveService {
             Map<Integer, Integer> all = purStars(st);
             all.merge(layer, stars, Math::max);
             st.setPurStars(json(all));
+            if (missionService != null) {
+                missionService.recordProgress(p.getId(), OriginalMissionService.TYPE_TOWER, 1);
+            }
         }
         stateRepo.save(st);
+        if (videoService != null) {
+            videoService.recordBattle(p, "TOWER", "Cung Hades • " + pl.name(), "Hades Tầng " + layer, sim);
+        }
         return new PurBattleDto(sim, sim.victory(), stars, results, award, st.getPurLayer());
     }
 
@@ -602,12 +636,18 @@ public class OriginalPveService {
         OriginalPveState st = stateOf(p.getId());
         requirePurgatoryOpen(st);
         if (st.getPurLayer() <= 0) throw new IllegalStateException("Cần vượt ít nhất 1 tầng Cung Hades.");
+        if (purStars(st).getOrDefault(st.getPurLayer(), 0) < 3) {
+            throw new IllegalStateException("Cần đạt 3 sao ở tầng " + st.getPurLayer() + " Cung Hades để càn quét.");
+        }
         if (st.getPurCount() <= 0) throw new IllegalStateException("Đã hết lượt càn quét Cung Hades.");
         var pl = pve.purgatoryLayer(st.getPurLayer());
         List<GrantedItem> award = rewards.grant(p, drops.roll(pl.resDrop(), new Random(System.nanoTime()))).items();
         st.setPurCount(st.getPurCount() - 1);
         playerRepo.save(p);
         stateRepo.save(st);
+        if (missionService != null) {
+            missionService.recordProgress(p.getId(), OriginalMissionService.TYPE_TOWER, 1);
+        }
         return new AwardDto(award, 0);
     }
 

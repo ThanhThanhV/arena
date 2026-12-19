@@ -1974,10 +1974,13 @@ async function openSupportLvUp(heartenId) {
 // =====================================================================
 // 12. UISupportLine — Chọn Tiếp Ứng xuất chiến (mở từ UILine)
 // =====================================================================
-export async function openSupportLinePopup({ onChanged } = {}) {
+export async function openSupportLinePopup({ onChanged, initialOverview } = {}) {
     ensureSupportCss();
-    const ov = await GameApi.getOriginalSupport();
-    currentOverview = ov;
+    if (initialOverview) {
+        currentOverview = initialOverview;
+    } else if (!currentOverview) {
+        currentOverview = await GameApi.getOriginalSupport();
+    }
     const ui = await openHvbvScreen('UISupportLine', { touchClose: true });
     ui.hide('Panel_show');
     ui.text('Text_title', 'Đổi tiếp ứng');
@@ -2083,10 +2086,10 @@ export async function openSupportLinePopup({ onChanged } = {}) {
                         try {
                             const res = await GameApi.deployOriginalSupport(h.id);
                             currentOverview = res.overview;
-                            await refreshHeader();
                             if (onChanged) onChanged(currentOverview);
                             showToast(res.message || `Đã chọn ${h.name} ra trận!`);
                             ui.close(); // UISupportLine.lua:155 — chọn xong tự đóng popup
+                            refreshHeader().catch(() => {});
                         } catch (e) {
                             showToast(e.message || 'Không thể chọn Tiếp Ứng.', true);
                         }
@@ -2109,10 +2112,10 @@ export async function openSupportLinePopup({ onChanged } = {}) {
                         try {
                             const res = await GameApi.deployOriginalSupport(0);
                             currentOverview = res.overview;
-                            await refreshHeader();
                             renderList();
                             if (onChanged) onChanged(currentOverview);
                             showToast(res.message || 'Đã hủy Tiếp Ứng xuất chiến.');
+                            refreshHeader().catch(() => {});
                         } catch (e) {
                             showToast(e.message || 'Không thể hủy Tiếp Ứng.', true);
                         }

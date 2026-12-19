@@ -8,8 +8,8 @@ import { itemCell, mountItem, openHvbvScreen, qualityFrame, uiTex } from '../eng
 import { createUiSpineOverlay } from '../engine/spine-stage.js';
 import { playLevelUpSfx } from '../engine/audio.js';
 import { GameApi } from '../core/api.js';
-import { fmtCompact, refreshState, showToast, withActionLock } from '../core/state.js';
-import { openComicConfirmModal, openRewardModal, openRuleModal } from '../core/confirm.js';
+import { fmtCompact, refreshHeader, refreshState, showToast, withActionLock } from '../core/state.js';
+import { openComicConfirmModal, openRewardModal, openRuleModal, openShopBuyModal } from '../core/confirm.js';
 import { openNativeSkillTips } from './original-hero-popups.js';
 
 const ICON_ITEM = '/classic-game/res/icon/Item/item_';
@@ -138,7 +138,7 @@ function bestOwnedCardsByType(ownedCards, pinnedId = 0) {
 }
 
 export function cardCell(card, size = 100, { showCount = false } = {}) {
-    return itemCell({
+    const cell = itemCell({
         icon: cardRoleUrl(card.icon),
         quality: qualityFrameIdx(card.quality),
         count: showCount && card.ownedCount > 1 ? `×${card.ownedCount}` : '',
@@ -146,6 +146,16 @@ export function cardCell(card, size = 100, { showCount = false } = {}) {
         lv: card.evoLevel > 0 ? `+${card.evoLevel}` : '',
         size,
     });
+    if (card?.locked) {
+        const lk = document.createElement('span');
+        lk.className = 'dd-card-lock-badge';
+        lk.textContent = '🔒';
+        lk.style.cssText = 'position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:6px;'
+            + 'background:rgba(15,23,42,.82);border:1px solid #facc15;font-size:13px;'
+            + 'display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:5';
+        cell.appendChild(lk);
+    }
+    return cell;
 }
 
 function mountBannerTitle(el, text) {
@@ -206,6 +216,27 @@ function setSubTabVisuals(ui) {
         qBtn.style.zIndex = '5';
         qBtn.classList.toggle('hvu-hide', subTab === 'handbook');
     }
+
+    // Chấm đỏ I8 cho tab Giám định (có gói thẻ trong túi) & tab Duel Disk (đủ nguyên liệu tăng cấp / đột phá)
+    const setTabDot = (btnName, cls, show) => {
+        const b = panel.querySelector(`[data-n="${btnName}"]`);
+        if (!b) return;
+        let dot = b.querySelector(`.${cls}`);
+        if (!dot) {
+            dot = document.createElement('span');
+            dot.className = cls;
+            dot.style.cssText = 'position:absolute;right:4px;top:4px;width:13px;height:13px;border-radius:50%;'
+                + 'background:#ef4444;border:2px solid #fff;box-shadow:0 0 6px rgba(239,68,68,.95);pointer-events:none;z-index:9';
+            b.appendChild(dot);
+        }
+        dot.style.display = show ? 'block' : 'none';
+    };
+    const hasPackInBag = (overview?.packs || []).some((pk) => Number(pk.owned || 0) > 0);
+    const costs = overview?.actionCost || [];
+    const canUpgradeNow = Boolean(overview && (overview.canLevelUp || overview.canBreakthrough) && costs.length > 0
+        && costs.every((c) => Number(c.owned || 0) >= Number(c.required || 0)));
+    setTabDot('Button_identify', 'dd-tab-id-dot', hasPackInBag);
+    setTabDot('Button_dueldisk', 'dd-tab-up-dot', canUpgradeNow);
 }
 
 // ============================================================================
@@ -692,20 +723,51 @@ async function openCardIdentifyPopup(seatIndex, bagUi) {
             }
             const buyBtn = cardEl.querySelector('[data-n="Button_buy"]');
             if (buyBtn) {
-                // Nếu hết gói, hiện nút "Mua" hiển thị giá KC mở nhanh (QUY ƯỚC Q13)
-                buyBtn.classList.toggle('hvu-hide', pack.owned > 0);
+                const isGoldRelic = cfg.itemId === 3501;
+                const dailyLimit = Number(overview?.relicPackDailyLimit || 12);
+                const boughtToday = Number(overview?.relicPackBoughtToday || 0);
+                const goldRem = Math.max(0, dailyLimit - boughtToday);
+                const goldPrice = Number(overview?.relicPackGoldPrice || 1800000);
+                // Chuẩn UIDuelCardIdentify.lua:87 (TAB_SimpleShop[3501]): gói 3501 cho mua bằng Vàng (1.8M Vàng, 12/ngày); gói 3502/3503 giữ KC Q13
+                buyBtn.classList.toggle('hvu-hide', pack.owned > 0 && !(isGoldRelic && goldRem > 0));
                 const bt = buyBtn.querySelector('[data-n="Text_buy"]');
                 if (bt) {
-                    bt.textContent = `${pack.quickBuyGems} KC`;
+                    bt.textContent = isGoldRelic && goldRem > 0 ? 'Mua Vàng' : `${pack.quickBuyGems} KC`;
                     bt.style.width = '110px';
                     bt.style.left = '6px';
                     bt.style.justifyContent = 'center';
-                    bt.style.fontSize = '18px';
+                    bt.style.fontSize = '16px';
                 }
                 buyBtn.onclick = (ev) => {
                     ev.stopPropagation();
                     selectPack(i - 1);
-                    doIdentify();
+                    if (isGoldRelic && goldRem > 0) {
+                        withActionLock(async () => {
+                            const qty = await openShopBuyModal({
+                                title: 'Mua Thẻ Di Tích',
+                                itemName: pack.name || 'Thẻ Di Tích',
+                                itemIcon: itemIconUrl(pack.icon || 3501),
+                                itemQuality: pack.quality || 2,
+                                unitPrice: goldPrice,
+                                currencyName: 'Vàng',
+                                maxQty: goldRem,
+                                subtitle: `Giới hạn ngày: ${boughtToday}/${dailyLimit} (còn ${goldRem})`,
+                            });
+                            if (!qty || qty <= 0) return;
+                            try {
+                                const res = await GameApi.buyOriginalDuelRelicPack(qty);
+                                overview = res.overview;
+                                await refreshState();
+                                refreshPackCards();
+                                if (bagUi) renderAll(bagUi);
+                                showToast(res.message || `Đã mua ${qty}× Thẻ Di Tích!`);
+                            } catch (err) {
+                                showToast(err.message || 'Không mua được Thẻ Di Tích', true);
+                            }
+                        });
+                    } else {
+                        doIdentify();
+                    }
                 };
             }
             cardEl.onclick = (ev) => { ev.stopPropagation(); selectPack(i - 1); };
@@ -1055,9 +1117,17 @@ async function openCardChoosePopup(holeIndex, onChanged) {
 // 5. POPUP SẮP XẾP THỨ TỰ KỸ NĂNG (UIDuelCardSkill CSB gốc — UIDuelCardSkill.lua)
 // ============================================================================
 export async function openDuelCardSkillOrderPopup(onChanged, opts = {}) {
-    overview = await GameApi.getOriginalDuelDisk();
-    return openSkillOrderPopup(async () => {
+    if (opts?.initialOverview) {
+        overview = opts.initialOverview;
+    } else if (!overview) {
         overview = await GameApi.getOriginalDuelDisk();
+    }
+    return openSkillOrderPopup(async (latestOv) => {
+        if (latestOv) {
+            overview = latestOv;
+        } else {
+            overview = await GameApi.getOriginalDuelDisk();
+        }
         if (typeof onChanged === 'function') await onChanged(overview);
     }, opts);
 }
@@ -1197,45 +1267,6 @@ async function openSkillOrderPopup(onChanged, { fromLine = false } = {}) {
                 renderBottomCards();
             };
             list.appendChild(row);
-
-        // Chuẩn UITipsDuelCard.lua:84-106: thẻ đã Tiến hóa Kính Toái (EvoLevel > 0) hiển thị thêm Panel_skill_2 (Kỹ năng Kính Toái)
-        const sk2Tpl = ui.el('Panel_skill_2');
-        const hasEvoSkill = Number(card.evoLevel || 0) > 0 && Boolean(card.secondarySkillDesc);
-        if (hasEvoSkill && sk2Tpl) {
-            const row2 = sk2Tpl.cloneNode(true);
-            row2.classList.remove('hvu-hide');
-            row2.style.position = 'relative';
-            row2.style.left = '';
-            row2.style.bottom = '';
-            const qr2 = (n) => row2.querySelector(`[data-n="${n}"]`);
-            const sk2Title = qr2('Text_skill');
-            if (sk2Title) {
-                sk2Title.textContent = `${card.secondarySkillName || 'Tiến hóa Kính Toái'} Lv.${card.secondarySkillLevel || card.evoLevel}`;
-                sk2Title.style.width = '300px';
-                sk2Title.style.color = '#9a3412';
-                sk2Title.style.textShadow = 'none';
-            }
-            const sk2Slot = qr2('Panel_skill');
-            if (sk2Slot) {
-                mountItem(sk2Slot, itemCell({
-                    icon: card.secondarySkillIcon ? skillIconUrl(card.secondarySkillIcon) : (card.skillIcon ? skillIconUrl(card.skillIcon) : cardRoleUrl(card.icon)),
-                    quality: 6,
-                    size: 76,
-                }));
-            }
-            const pt2 = qr2('Panel_text');
-            if (pt2) pt2.classList.add('hvu-hide');
-            const tList2 = qr2('ListView_text');
-            if (tList2) {
-                tList2.innerHTML = '';
-                const desc2 = document.createElement('div');
-                desc2.className = 'hvu hvu-text hvu-wrap';
-                desc2.style.cssText = 'position:relative;width:280px;padding:4px 6px;font-size:15px;color:#5a2204;text-shadow:none;line-height:1.32;font-weight:700';
-                desc2.textContent = card.secondarySkillDesc;
-                tList2.appendChild(desc2);
-            }
-            list.appendChild(row2);
-        }
         });
     };
 
@@ -1337,27 +1368,21 @@ async function openSkillOrderPopup(onChanged, { fromLine = false } = {}) {
         });
     }
 
-    // UIDuelCardSkill.lua:311-335: tháo các ô thay đổi trước, sau đó khảm lại đúng vị trí mới
+    // UIDuelCardSkill.lua:311-335: lưu toàn bộ 4 ô thẻ bằng 1 yêu cầu nguyên tử duy nhất (tránh khựng do 8 POST tuần tự)
     ui.click('Button_choose', () => withActionLock(async () => {
-        try {
-            let latest = null;
-            for (let i = 0; i < 4; i++) {
-                if (!holes[i]?.unlocked) continue;
-                if (origSlotCardIds[i] !== slotCardIds[i] && origSlotCardIds[i] > 0) {
-                    latest = await GameApi.equipOriginalDuelCard(i + 1, 0);
-                }
-            }
-            for (let i = 0; i < 4; i++) {
-                if (!holes[i]?.unlocked) continue;
-                if (origSlotCardIds[i] !== slotCardIds[i] && slotCardIds[i] > 0) {
-                    latest = await GameApi.equipOriginalDuelCard(i + 1, slotCardIds[i]);
-                }
-            }
-            if (latest?.overview) overview = latest.overview;
-            await refreshState();
-            showToast('Đã lưu thứ tự kỹ năng Duel Disk!');
+        const changed = slotCardIds.some((id, i) => id !== origSlotCardIds[i]);
+        if (!changed) {
             ui.close();
-            if (onChanged) await onChanged();
+            return;
+        }
+        try {
+            const payloadSlots = [0, 1, 2, 3].map((i) => (holes[i]?.unlocked ? (slotCardIds[i] || 0) : 0));
+            const res = await GameApi.saveOriginalDuelSlotsBatch(payloadSlots);
+            if (res?.overview) overview = res.overview;
+            showToast(res?.message || 'Đã lưu thứ tự kỹ năng Duel Disk!');
+            ui.close();
+            if (onChanged) await onChanged(overview);
+            refreshHeader().catch(() => {});
         } catch (err) {
             overview = await GameApi.getOriginalDuelDisk().catch(() => overview);
             showToast(err.message || 'Không lưu được thứ tự kỹ năng', true);
@@ -1682,8 +1707,37 @@ export async function openDuelCardTipsPopup(card, { holeIndex = 0, onChanged = n
     }
     const tp = ui.el('Text_type_name');
     if (tp) {
-        tp.textContent = 'Thẻ Quyết Đấu';
-        tp.style.width = '180px';
+        tp.textContent = card.locked ? 'Thẻ Quyết Đấu • Đã khóa' : 'Thẻ Quyết Đấu';
+        tp.style.width = '230px';
+    }
+    if (card.ownedCount > 0 && pes) {
+        pes.querySelector('.dd-tips-lock-btn')?.remove();
+        const lockBtn = document.createElement('button');
+        lockBtn.type = 'button';
+        lockBtn.className = 'dd-tips-lock-btn hvu-clickable';
+        lockBtn.style.cssText = 'position:absolute;right:16px;top:14px;padding:4px 10px;border-radius:10px;cursor:pointer;z-index:10;'
+            + `border:1.5px solid ${card.locked ? '#facc15' : 'rgba(255,255,255,.45)'};`
+            + `background:${card.locked ? 'rgba(202,138,4,.9)' : 'rgba(15,23,42,.75)'};`
+            + 'color:#fff;font:800 14px/1.2 HVBV-UTM,sans-serif;pointer-events:auto';
+        lockBtn.textContent = card.locked ? '🔒 Đã khóa' : '🔓 Khóa thẻ';
+        lockBtn.onclick = (ev) => {
+            ev.stopPropagation();
+            withActionLock(async () => {
+                try {
+                    const res = await GameApi.toggleLockOriginalDuelCard(card.id);
+                    overview = res.overview;
+                    const updated = res.resultCard || { ...card, locked: !card.locked };
+                    if (activeBagUi) renderAll(activeBagUi);
+                    if (onChanged) await onChanged();
+                    showToast(res.message || (updated.locked ? 'Đã khóa thẻ!' : 'Đã mở khóa thẻ!'));
+                    ui.close();
+                    await openDuelCardTipsPopup(updated, { holeIndex, onChanged, onGoDuelDisk });
+                } catch (err) {
+                    showToast(err.message || 'Không đổi được trạng thái khóa', true);
+                }
+            });
+        };
+        pes.appendChild(lockBtn);
     }
 
     const list = ui.el('ListView_2');
@@ -1808,11 +1862,16 @@ export async function openDuelCardTipsPopup(card, { holeIndex = 0, onChanged = n
                 };
             }
             if (bRes) {
+                const canResolveNow = maxResolvable > 0 && !card.locked;
                 bRes.classList.add('hvu-clickable');
                 bRes.style.pointerEvents = 'auto';
-                bRes.style.opacity = maxResolvable > 0 ? '1' : '0.45';
+                bRes.style.opacity = canResolveNow ? '1' : '0.45';
                 bRes.onclick = (ev) => {
                     ev.stopPropagation();
+                    if (card.locked) {
+                        showToast('Thẻ đang bị khóa — hãy bấm Mở khóa trước khi phân tách.', true);
+                        return;
+                    }
                     if (maxResolvable <= 0) {
                         showToast('Thẻ đang được khảm, hãy tháo khỏi Duel Disk hoặc có bản dư để phân tách.', true);
                         return;
@@ -2151,45 +2210,6 @@ async function openGradeOverviewPopup() {
             ['Tốc:', g.inheritSpd, 5],
         ]);
         list.appendChild(row);
-
-        // Chuẩn UITipsDuelCard.lua:84-106: thẻ đã Tiến hóa Kính Toái (EvoLevel > 0) hiển thị thêm Panel_skill_2 (Kỹ năng Kính Toái)
-        const sk2Tpl = ui.el('Panel_skill_2');
-        const hasEvoSkill = Number(card.evoLevel || 0) > 0 && Boolean(card.secondarySkillDesc);
-        if (hasEvoSkill && sk2Tpl) {
-            const row2 = sk2Tpl.cloneNode(true);
-            row2.classList.remove('hvu-hide');
-            row2.style.position = 'relative';
-            row2.style.left = '';
-            row2.style.bottom = '';
-            const qr2 = (n) => row2.querySelector(`[data-n="${n}"]`);
-            const sk2Title = qr2('Text_skill');
-            if (sk2Title) {
-                sk2Title.textContent = `${card.secondarySkillName || 'Tiến hóa Kính Toái'} Lv.${card.secondarySkillLevel || card.evoLevel}`;
-                sk2Title.style.width = '300px';
-                sk2Title.style.color = '#9a3412';
-                sk2Title.style.textShadow = 'none';
-            }
-            const sk2Slot = qr2('Panel_skill');
-            if (sk2Slot) {
-                mountItem(sk2Slot, itemCell({
-                    icon: card.secondarySkillIcon ? skillIconUrl(card.secondarySkillIcon) : (card.skillIcon ? skillIconUrl(card.skillIcon) : cardRoleUrl(card.icon)),
-                    quality: 6,
-                    size: 76,
-                }));
-            }
-            const pt2 = qr2('Panel_text');
-            if (pt2) pt2.classList.add('hvu-hide');
-            const tList2 = qr2('ListView_text');
-            if (tList2) {
-                tList2.innerHTML = '';
-                const desc2 = document.createElement('div');
-                desc2.className = 'hvu hvu-text hvu-wrap';
-                desc2.style.cssText = 'position:relative;width:280px;padding:4px 6px;font-size:15px;color:#5a2204;text-shadow:none;line-height:1.32;font-weight:700';
-                desc2.textContent = card.secondarySkillDesc;
-                tList2.appendChild(desc2);
-            }
-            list.appendChild(row2);
-        }
     });
 }
 
@@ -2321,45 +2341,6 @@ async function openHandbookCardPopup(fam) {
             tList.appendChild(desc);
         }
         list.appendChild(row);
-
-        // Chuẩn UITipsDuelCard.lua:84-106: thẻ đã Tiến hóa Kính Toái (EvoLevel > 0) hiển thị thêm Panel_skill_2 (Kỹ năng Kính Toái)
-        const sk2Tpl = ui.el('Panel_skill_2');
-        const hasEvoSkill = Number(card.evoLevel || 0) > 0 && Boolean(card.secondarySkillDesc);
-        if (hasEvoSkill && sk2Tpl) {
-            const row2 = sk2Tpl.cloneNode(true);
-            row2.classList.remove('hvu-hide');
-            row2.style.position = 'relative';
-            row2.style.left = '';
-            row2.style.bottom = '';
-            const qr2 = (n) => row2.querySelector(`[data-n="${n}"]`);
-            const sk2Title = qr2('Text_skill');
-            if (sk2Title) {
-                sk2Title.textContent = `${card.secondarySkillName || 'Tiến hóa Kính Toái'} Lv.${card.secondarySkillLevel || card.evoLevel}`;
-                sk2Title.style.width = '300px';
-                sk2Title.style.color = '#9a3412';
-                sk2Title.style.textShadow = 'none';
-            }
-            const sk2Slot = qr2('Panel_skill');
-            if (sk2Slot) {
-                mountItem(sk2Slot, itemCell({
-                    icon: card.secondarySkillIcon ? skillIconUrl(card.secondarySkillIcon) : (card.skillIcon ? skillIconUrl(card.skillIcon) : cardRoleUrl(card.icon)),
-                    quality: 6,
-                    size: 76,
-                }));
-            }
-            const pt2 = qr2('Panel_text');
-            if (pt2) pt2.classList.add('hvu-hide');
-            const tList2 = qr2('ListView_text');
-            if (tList2) {
-                tList2.innerHTML = '';
-                const desc2 = document.createElement('div');
-                desc2.className = 'hvu hvu-text hvu-wrap';
-                desc2.style.cssText = 'position:relative;width:280px;padding:4px 6px;font-size:15px;color:#5a2204;text-shadow:none;line-height:1.32;font-weight:700';
-                desc2.textContent = card.secondarySkillDesc;
-                tList2.appendChild(desc2);
-            }
-            list.appendChild(row2);
-        }
 
         // UIDuelCard.lua:140-160: co ListView_45, Image_1 và Image_Sure_Gg sát vừa nội dung kỹ năng (không thừa khung trống)
         const h = 224;

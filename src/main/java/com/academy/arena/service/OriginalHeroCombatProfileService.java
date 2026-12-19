@@ -120,7 +120,7 @@ public class OriginalHeroCombatProfileService {
             equippedBySlot = bySlot;
         }
         return build(instance.getOriginalHeroId(), level, stars, breakthrough, instance.getId(),
-                instance.getLiberationFireMask(), soulHoles, equippedBySlot);
+                instance.getLiberationFireMask(), soulHoles, equippedBySlot, instance.getSelectedLiberationShapeId());
     }
 
     private static boolean hasAnyOpenedSoul(int[] soulHoles) {
@@ -133,18 +133,19 @@ public class OriginalHeroCombatProfileService {
 
     private CombatProfileDto build(
             long originalHeroId, int level, int stars, int breakthroughLevel, Long instanceId) {
-        return build(originalHeroId, level, stars, breakthroughLevel, instanceId, 0, null, Map.of());
+        return build(originalHeroId, level, stars, breakthroughLevel, instanceId, 0, null, Map.of(), null);
     }
 
     private CombatProfileDto build(
             long originalHeroId, int level, int stars, int breakthroughLevel, Long instanceId, int liberationFireMask) {
-        return build(originalHeroId, level, stars, breakthroughLevel, instanceId, liberationFireMask, null, Map.of());
+        return build(originalHeroId, level, stars, breakthroughLevel, instanceId, liberationFireMask, null, Map.of(), null);
     }
 
     private CombatProfileDto build(
             long originalHeroId, int level, int stars, int breakthroughLevel, Long instanceId,
             int liberationFireMask, int[] soulHoles,
-            Map<Integer, OriginalEquipmentCatalog.EquipmentItem> equippedBySlot) {
+            Map<Integer, OriginalEquipmentCatalog.EquipmentItem> equippedBySlot,
+            Integer selectedLiberationShapeId) {
         OriginalHeroBaseProfile base = sourceCatalog.getBaseProfile(originalHeroId);
         OriginalHeroStarModel starModel = progressionCatalog.getStarModel(originalHeroId, stars);
         OriginalHeroStarProgression starProgression =
@@ -153,7 +154,8 @@ public class OriginalHeroCombatProfileService {
                 progressionCatalog.getBreakthrough(originalHeroId, breakthroughLevel);
         int maxLevel = Math.min(starModel.maxLevel(), breakthrough.maxLevel());
         if (stars >= 14 || (stars == 13 && (liberationFireMask & 0b1111) != 0)) {
-            maxLevel = Math.max(maxLevel, 340);
+            int elevMax = Math.max(starModel.maxLevel(), starProgression != null ? starProgression.maxLevel() : 340);
+            maxLevel = Math.max(maxLevel, Math.max(340, elevMax));
         }
 
         OriginalHeroSkillLevel normalAttack =
@@ -196,7 +198,7 @@ public class OriginalHeroCombatProfileService {
         return new CombatProfileDto(
                 instanceId, originalHeroId, level, maxLevel, stars, breakthroughLevel,
                 base, starModel, starProgression, breakthrough, normalAttack,
-                Map.copyOf(unlockedLevels), List.copyOf(skillSlots), liberationFireMask, holeList);
+                Map.copyOf(unlockedLevels), List.copyOf(skillSlots), liberationFireMask, holeList, selectedLiberationShapeId);
     }
 
     private Map<Long, Integer> resolveUnlockedSkillLevels(
@@ -238,7 +240,8 @@ public class OriginalHeroCombatProfileService {
             Map<Long, Integer> unlockedSkillLevels,
             List<SkillSlotDto> skills,
             int liberationFireMask,
-            List<Integer> soulHoles
+            List<Integer> soulHoles,
+            Integer selectedLiberationShapeId
     ) {
         public CombatProfileDto(
                 Long heroInstanceId,
@@ -256,7 +259,7 @@ public class OriginalHeroCombatProfileService {
                 List<SkillSlotDto> skills) {
             this(heroInstanceId, originalHeroId, level, maxLevel, stars, breakthrough,
                     base, starModel, starProgression, breakthroughData, normalAttack,
-                    unlockedSkillLevels, skills, 0, List.of(-1, -1, -1, -1));
+                    unlockedSkillLevels, skills, 0, List.of(-1, -1, -1, -1), null);
         }
 
         public CombatProfileDto(
@@ -276,7 +279,28 @@ public class OriginalHeroCombatProfileService {
                 int liberationFireMask) {
             this(heroInstanceId, originalHeroId, level, maxLevel, stars, breakthrough,
                     base, starModel, starProgression, breakthroughData, normalAttack,
-                    unlockedSkillLevels, skills, liberationFireMask, List.of(-1, -1, -1, -1));
+                    unlockedSkillLevels, skills, liberationFireMask, List.of(-1, -1, -1, -1), null);
+        }
+
+        public CombatProfileDto(
+                Long heroInstanceId,
+                long originalHeroId,
+                int level,
+                int maxLevel,
+                int stars,
+                int breakthrough,
+                OriginalHeroBaseProfile base,
+                OriginalHeroStarModel starModel,
+                OriginalHeroStarProgression starProgression,
+                OriginalHeroBreakthrough breakthroughData,
+                OriginalHeroSkillLevel normalAttack,
+                Map<Long, Integer> unlockedSkillLevels,
+                List<SkillSlotDto> skills,
+                int liberationFireMask,
+                List<Integer> soulHoles) {
+            this(heroInstanceId, originalHeroId, level, maxLevel, stars, breakthrough,
+                    base, starModel, starProgression, breakthroughData, normalAttack,
+                    unlockedSkillLevels, skills, liberationFireMask, soulHoles, null);
         }
     }
 }

@@ -44,6 +44,7 @@ import com.academy.arena.service.OriginalRewardService.GrantedItem;
 import com.academy.arena.util.GameTime;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -67,9 +68,13 @@ import java.util.Set;
 public class OriginalGuildService {
 
     public static final int DAILY_COPY_ATTEMPTS = 3;
+    public static final int MAX_DAILY_COPY_BUY = 2;
+    public static final int COPY_BUY_BASE_GEMS = 50;
+    public static final int COPY_BUY_STEP_GEMS = 50;
     public static final int DAILY_BOSS_ATTEMPTS = 2;
     public static final int MAX_COPY_BUFF_LEVEL = 10;
-    public static final int COPY_BUFF_COST_GEMS = 50;
+    public static final int COPY_BUFF_COST_GEMS = 20;
+    public static final int MAX_RED_SEND_PER_TYPE_DAILY = 10;
     private static final int MAX_LOGS = 30;
     private static final int MAX_ENVELOPES = 20;
     private static final DateTimeFormatter TS_FMT = DateTimeFormatter.ofPattern("dd/MM HH:mm");
@@ -110,10 +115,16 @@ public class OriginalGuildService {
     private final Random rng = new SecureRandom();
     private OriginalMissionService missionService;
     private OriginalVideoService videoService;
+    private ObjectProvider<OriginalMailService> mailServiceProvider;
 
     @Autowired(required = false)
     public void setVideoService(OriginalVideoService videoService) {
         this.videoService = videoService;
+    }
+
+    @Autowired(required = false)
+    public void setMailServiceProvider(ObjectProvider<OriginalMailService> mailServiceProvider) {
+        this.mailServiceProvider = mailServiceProvider;
     }
 
     public OriginalGuildService(
@@ -320,6 +331,12 @@ public class OriginalGuildService {
         if (def == null) {
             throw new IllegalArgumentException("Không tìm thấy loại Lì xì #" + typeId);
         }
+        Map<String, Integer> sentByType = parseIntMap(ps.getRedSentByTypeJson());
+        int sentForType = sentByType.getOrDefault(String.valueOf(typeId), 0);
+        if (sentForType >= MAX_RED_SEND_PER_TYPE_DAILY) {
+            throw new IllegalStateException("Mỗi loại Lì Xì Guild chỉ được phát tối đa "
+                    + MAX_RED_SEND_PER_TYPE_DAILY + " lần/ngày (00:00 cài lại).");
+        }
         if (me.getGems() < def.sendCostGems()) {
             throw new IllegalStateException("Không đủ Kim Cương để phát [" + def.name() + "] (cần " + def.sendCostGems() + " KC).");
         }
@@ -346,6 +363,8 @@ public class OriginalGuildService {
         ex.setRedEnvelopesJson(writeJson(envs));
 
         ps.setRedSentToday(ps.getRedSentToday() + 1);
+        sentByType.put(String.valueOf(typeId), sentForType + 1);
+        ps.setRedSentByTypeJson(writeJson(sentByType));
         incrementActiveMission(ps, 8, 1); // TAB_GuildActive #8: Phát Lì Xì bất kỳ
         appendLog(ex, displayName(me) + " đã phát [" + def.name() + "] cho toàn Bang!");
 
@@ -430,7 +449,37 @@ public class OriginalGuildService {
         extraStateRepo.save(ex);
 
         return new GuildActionResultDto(
-                "Tăng Buff PB Guild lên Lv." + ex.getCopyBuffLevel() + " (+5% sát thương/cấp)!",
+                "Tăng Buff PB Guild lên Lv." + ex.getCopyBuffLevel() + " (+" + (ex.getCopyBuffLevel() * 2) + "% Công toàn Guild)!",
+                List.of(),
+                buildOverview(me, guild, ps, ex)
+        );
+    }
+
+    @Transactional
+    public GuildActionResultDto buyCopyAttempt() {
+        PlayerProfile me = lockMe();
+        Guild guild = requirePlayerGuild(me.getId());
+        OriginalGuildPlayerState ps = loadPlayerState(me.getId());
+        OriginalGuildExtraState ex = loadExtraState(guild.getId());
+
+        int bought = ps.getCopyBuyUsedToday();
+        if (bought >= MAX_DAILY_COPY_BUY) {
+            throw new IllegalStateException("Đã đạt giới hạn mua lượt PB Guild hôm nay (" + MAX_DAILY_COPY_BUY + "/" + MAX_DAILY_COPY_BUY + ").");
+        }
+        int cost = COPY_BUY_BASE_GEMS + bought * COPY_BUY_STEP_GEMS;
+        if (me.getGems() < cost) {
+            throw new IllegalStateException("Không đủ Kim Cương để mua lượt PB Guild (cần " + cost + " KC).");
+        }
+        me.setGems(me.getGems() - cost);
+        ps.setCopyBuyUsedToday(bought + 1);
+        appendLog(ex, displayName(me) + " mua thêm 1 lượt khiêu chiến PB Guild (-" + cost + " KC)");
+
+        playerRepo.save(me);
+        playerStateRepo.save(ps);
+        extraStateRepo.save(ex);
+
+        return new GuildActionResultDto(
+                "Đã mua +1 lượt khiêu chiến PB Guild (-" + cost + " KC)!",
                 List.of(),
                 buildOverview(me, guild, ps, ex)
         );
@@ -443,8 +492,9 @@ public class OriginalGuildService {
         OriginalGuildPlayerState ps = loadPlayerState(me.getId());
         OriginalGuildExtraState ex = loadExtraState(guild.getId());
 
-        if (ps.getCopyAttemptsUsedToday() >= DAILY_COPY_ATTEMPTS) {
-            throw new IllegalStateException("Đã hết " + DAILY_COPY_ATTEMPTS + " lượt khiêu chiến PB Guild hôm nay.");
+        int limit = DAILY_COPY_ATTEMPTS + ps.getCopyBuyUsedToday();
+        if (ps.getCopyAttemptsUsedToday() >= limit) {
+            throw new IllegalStateException("Đã hết " + limit + " lượt khiêu chiến PB Guild hôm nay.");
         }
         CopyChapterDef ch = catalog.copyChapter(ex.getCopyChapter());
         ensureCopyBossHp(ex, ch);
@@ -459,20 +509,98 @@ public class OriginalGuildService {
         }
 
         long rawDmg = Math.max(1000L, sumPlayerDamage(report));
-        long boostedDmg = Math.round(rawDmg * (1.0 + ex.getCopyBuffLevel() * 0.05));
-        long remHp = Math.max(0L, ex.getCopyBossRemainingHp() - boostedDmg);
-        boolean killed = remHp <= 0 || report.victory();
+        long boostedDmg = Math.round(rawDmg * (1.0 + ex.getCopyBuffLevel() * 0.02));
+        ps.setLastCopyDamage(boostedDmg);
+        return settleCopyDamage(me, guild, ps, ex, ch, boostedDmg, report.victory(), report, false);
+    }
+
+    @Transactional
+    public GuildBattleResultDto sweepCopy() {
+        PlayerProfile me = lockMe();
+        Guild guild = requirePlayerGuild(me.getId());
+        OriginalGuildPlayerState ps = loadPlayerState(me.getId());
+        OriginalGuildExtraState ex = loadExtraState(guild.getId());
+
+        int limit = DAILY_COPY_ATTEMPTS + ps.getCopyBuyUsedToday();
+        if (ps.getCopyAttemptsUsedToday() >= limit) {
+            throw new IllegalStateException("Đã hết " + limit + " lượt khiêu chiến PB Guild hôm nay.");
+        }
+        long inheritedDmg = ps.getLastCopyDamage();
+        if (inheritedDmg <= 0L) {
+            throw new IllegalStateException("Cần khiêu chiến PB Guild ít nhất 1 lần trong ngày để mở Càn quét.");
+        }
+        CopyChapterDef ch = catalog.copyChapter(ex.getCopyChapter());
+        ensureCopyBossHp(ex, ch);
+
+        return settleCopyDamage(me, guild, ps, ex, ch, inheritedDmg, false, null, true);
+    }
+
+    private GuildBattleResultDto settleCopyDamage(
+            PlayerProfile me,
+            Guild guild,
+            OriginalGuildPlayerState ps,
+            OriginalGuildExtraState ex,
+            CopyChapterDef ch,
+            long damageDealt,
+            boolean battleVictory,
+            BattleReportDto report,
+            boolean swept) {
+        long remHp = Math.max(0L, ex.getCopyBossRemainingHp() - damageDealt);
+        boolean killed = remHp <= 0 || battleVictory;
 
         ps.setCopyAttemptsUsedToday(ps.getCopyAttemptsUsedToday() + 1);
-        ps.setCopyDamageToday(ps.getCopyDamageToday() + boostedDmg);
+        ps.setCopyDamageToday(ps.getCopyDamageToday() + damageDealt);
         incrementActiveMission(ps, 3, 1); // TAB_GuildActive #3: Khiêu chiến PB Guild
 
         List<ItemStack> stacks = new ArrayList<>();
         if (ch.hitDropId() > 0) stacks.addAll(dropService.roll(ch.hitDropId(), rng));
+        boolean duplicateKillSuppressed = false;
         if (killed) {
-            if (ch.killDropId() > 0) stacks.addAll(dropService.roll(ch.killDropId(), rng));
+            // Rule 2 #2: Guild nhận EXP Guild khi hạ Thủ Vệ PB Guild
+            long killGuildExp = 100L + (long) ch.chapter() * 5L;
+            applyGuildExp(guild, killGuildExp);
+            guildRepo.save(guild);
+
+            // Rule 2 #6 & #7: mỗi người chỉ nhận thưởng diệt + xếp hạng 1 lần/chương (trừ chương 150 hồi sinh vô hạn)
+            List<Integer> killedChapters = parseIntList(ps.getKilledCopyChaptersJson());
+            boolean isFinalChapter = ch.chapter() >= catalog.maxCopyChapter();
+            boolean eligibleKillReward = isFinalChapter || !killedChapters.contains(ch.chapter());
+            if (eligibleKillReward) {
+                if (!isFinalChapter) {
+                    killedChapters.add(ch.chapter());
+                    ps.setKilledCopyChaptersJson(writeJson(killedChapters));
+                }
+                if (ch.killDropId() > 0) stacks.addAll(dropService.roll(ch.killDropId(), rng));
+                // Rule 2 #2 & I12: gửi Thư hệ thống TAB_Mail[11] (Kích sát PB Guild) & TAB_Mail[10] (Xếp hạng PB Guild)
+                OriginalMailService mailSvc = mailServiceProvider != null ? mailServiceProvider.getIfAvailable() : null;
+                if (mailSvc != null) {
+                    long rankContrib = 150L + (long) ch.chapter() * 10L;
+                    long rankGold = 15_000L + (long) ch.chapter() * 1_000L;
+                    mailSvc.sendSystemMail(
+                            me.getId(),
+                            11,
+                            List.of(String.valueOf(ch.chapter())),
+                            List.of(new ItemStack(catalog.contributionItemId(), 100L))
+                    );
+                    mailSvc.sendSystemMail(
+                            me.getId(),
+                            10,
+                            List.of(String.valueOf(ch.chapter()), "1"),
+                            List.of(
+                                    new ItemStack(catalog.contributionItemId(), rankContrib),
+                                    new ItemStack(OriginalRewardService.GOLD, rankGold)
+                            )
+                    );
+                }
+            } else {
+                duplicateKillSuppressed = true;
+            }
+
             int nextCh = Math.min(catalog.maxCopyChapter(), ex.getCopyChapter() + 1);
-            appendLog(ex, displayName(me) + " đã hạ gục PB Guild [" + ch.name() + "]! Mở khóa Chương " + nextCh);
+            String killLog = isFinalChapter
+                    ? displayName(me) + " hạ gục PB Guild [" + ch.name() + "] (+" + killGuildExp + " EXP Bang)! Chương 150 tự động hồi sinh."
+                    : displayName(me) + " đã hạ gục PB Guild [" + ch.name() + "] (+" + killGuildExp + " EXP Bang)! Mở khóa Chương " + nextCh;
+            appendLog(ex, killLog);
             ex.setCopyChapter(nextCh);
             ex.setCopyBossRemainingHp(0L);
             ensureCopyBossHp(ex, catalog.copyChapter(nextCh));
@@ -497,10 +625,16 @@ public class OriginalGuildService {
             missionService.recordProgress(me.getId(), OriginalMissionService.TYPE_GUILD_BOSS, 1);
         }
 
-        String msg = killed
-                ? ("Hạ gục Boss PB Guild " + ch.name() + "! Gây " + boostedDmg + " sát thương.")
-                : ("Gây " + boostedDmg + " sát thương lên Boss PB Guild " + ch.name() + ".");
-        return new GuildBattleResultDto(msg, boostedDmg, killed, toRewardDtos(grant.items()), report, buildOverview(me, guild, ps, ex));
+        String prefix = swept ? "Càn quét " : "";
+        String msg;
+        if (killed) {
+            msg = duplicateKillSuppressed
+                    ? (prefix + "hạ gục Boss PB Guild " + ch.name() + "! Gây " + damageDealt + " sát thương (đã nhận thưởng kích sát chương này trước đó).")
+                    : (prefix + "hạ gục Boss PB Guild " + ch.name() + "! Gây " + damageDealt + " sát thương — đã gửi thư thưởng kích sát & xếp hạng.");
+        } else {
+            msg = prefix + "gây " + damageDealt + " sát thương lên Boss PB Guild " + ch.name() + ".";
+        }
+        return new GuildBattleResultDto(msg, damageDealt, killed, toRewardDtos(grant.items()), report, buildOverview(me, guild, ps, ex));
     }
 
     @Transactional
@@ -613,7 +747,8 @@ public class OriginalGuildService {
 
     private Guild findPlayerGuild(Long playerId) {
         GuildMember m = memberRepo.findByPlayerId(playerId).orElse(null);
-        if (m == null) return null;
+        // Bản ghi guild_members còn lại sau khi rời Bang có guild_id = NULL → coi như chưa vào Bang (trước đây ném 500)
+        if (m == null || m.getGuildId() == null) return null;
         return guildRepo.findById(m.getGuildId()).orElse(null);
     }
 
@@ -638,10 +773,13 @@ public class OriginalGuildService {
             ps.setMissionClaimedJson("[]");
             ps.setCopyAttemptsUsedToday(0);
             ps.setCopyDamageToday(0L);
+            ps.setLastCopyDamage(0L);
+            ps.setCopyBuyUsedToday(0);
             ps.setBossAttemptsUsedToday(0);
             ps.setBossDamageToday(0L);
             ps.setBossRewardClaimedJson("[]");
             ps.setRedSentToday(0);
+            ps.setRedSentByTypeJson("{}");
             ps.setRedClaimedIdsJson("[]");
             ps = playerStateRepo.save(ps);
         }
@@ -715,7 +853,8 @@ public class OriginalGuildService {
         return new OriginalGuildOverviewDto(
                 false, null, "", 0, 0L, 0L, 0,
                 getStackCount(me.getId(), catalog.contributionItemId()),
-                ps.isBuildUsedToday(), List.of(), null, List.of(), List.of(), null, null, List.of()
+                ps.isBuildUsedToday(), List.of(), null, List.of(), List.of(), null, null, List.of(),
+                false
         );
     }
 
@@ -766,9 +905,11 @@ public class OriginalGuildService {
         );
 
         // Red envelopes
+        Map<String, Integer> sentByType = parseIntMap(ps.getRedSentByTypeJson());
         List<RedTypeDto> redTypes = catalog.redEnvelopes().stream()
                 .map(r -> new RedTypeDto(r.typeId(), r.name(), r.issued(), r.itemId(), r.itemCount(),
-                        r.sendCostGems(), r.fixedItemId(), r.fixedItemCount()))
+                        r.sendCostGems(), r.fixedItemId(), r.fixedItemCount(),
+                        sentByType.getOrDefault(String.valueOf(r.typeId()), 0), MAX_RED_SEND_PER_TYPE_DAILY))
                 .toList();
         Set<String> myRedClaimed = new HashSet<>(parseStrList(ps.getRedClaimedIdsJson()));
         List<RedEnvelopeEntryDto> envDtos = parseEnvelopes(ex.getRedEnvelopesJson()).stream()
@@ -780,15 +921,22 @@ public class OriginalGuildService {
         // PB Guild chapter
         CopyChapterDef ch = catalog.copyChapter(ex.getCopyChapter());
         Monster copyMon = ch != null && !ch.spawns().isEmpty() ? catalog.monster(ch.spawns().get(0).monsterId()) : null;
+        int copyLimit = DAILY_COPY_ATTEMPTS + ps.getCopyBuyUsedToday();
+        int copyAttemptsLeft = Math.max(0, copyLimit - ps.getCopyAttemptsUsedToday());
+        int copyBuyLeft = Math.max(0, MAX_DAILY_COPY_BUY - ps.getCopyBuyUsedToday());
+        int nextBuyCost = copyBuyLeft > 0 ? (COPY_BUY_BASE_GEMS + ps.getCopyBuyUsedToday() * COPY_BUY_STEP_GEMS) : 0;
+        long lastCopyDmg = ps.getLastCopyDamage();
         CopyChapterDto copyDto = ch == null ? null : new CopyChapterDto(
                 ch.chapter(), catalog.maxCopyChapter(), ch.name(),
                 copyMon != null ? copyMon.name() : ("Boss " + ch.name()),
                 copyMon != null ? copyMon.shapeId() : 120001L,
                 ex.getCopyBossMaxHp(), ex.getCopyBossRemainingHp(),
                 ex.getCopyBuffLevel(), COPY_BUFF_COST_GEMS,
-                Math.max(0, DAILY_COPY_ATTEMPTS - ps.getCopyAttemptsUsedToday()), DAILY_COPY_ATTEMPTS,
+                copyAttemptsLeft, copyLimit,
                 ps.getCopyDamageToday(),
-                previewDrop(ch.hitDropId()), previewDrop(ch.killDropId())
+                previewDrop(ch.hitDropId()), previewDrop(ch.killDropId()),
+                copyBuyLeft, MAX_DAILY_COPY_BUY, nextBuyCost,
+                lastCopyDmg, copyAttemptsLeft > 0 && lastCopyDmg > 0L
         );
 
         // Thủ Lĩnh Guild (10 brackets + first 15 relevant damage milestones around player's damage)
@@ -802,19 +950,32 @@ public class OriginalGuildService {
                     ps.getBossDamageToday() >= r.damage(), bossClaimed.contains(r.index()),
                     previewDrop(r.dropId())));
         }
+        int bossAttemptsLeft = Math.max(0, DAILY_BOSS_ATTEMPTS - ps.getBossAttemptsUsedToday());
         GuildBossOverviewDto bossDto = new GuildBossOverviewDto(
                 bracket.id(),
                 bossMon != null ? bossMon.name() : ("Thủ Lĩnh Guild #" + bracket.id()),
                 bracket.shapeId(),
-                Math.max(0, DAILY_BOSS_ATTEMPTS - ps.getBossAttemptsUsedToday()), DAILY_BOSS_ATTEMPTS,
+                bossAttemptsLeft, DAILY_BOSS_ATTEMPTS,
                 ps.getBossDamageToday(),
                 msDtos
         );
 
+        boolean hasClaimableMission = missionDtos.stream().anyMatch(m -> m.completed() && !m.claimed());
+        boolean hasClaimableBossMs = msDtos.stream().anyMatch(m -> m.reached() && !m.claimed());
+        boolean hasClaimableRed = envDtos.stream().anyMatch(e -> !e.claimedByMe() && e.claimedCount() < e.totalSlots() && e.remainingAmount() > 0);
+        boolean hasRedDot = !ps.isBuildUsedToday()
+                || copyAttemptsLeft > 0
+                || bossAttemptsLeft > 0
+                || activeDto.canClaimLevelReward()
+                || hasClaimableMission
+                || hasClaimableBossMs
+                || hasClaimableRed;
+
         return new OriginalGuildOverviewDto(
                 true, guild.getId(), guild.getName(), guild.getLevel(), guild.getExp(), gLvDef.exp(),
                 gLvDef.memberLimit(), contribOwned, ps.isBuildUsedToday(),
-                buildDtos, activeDto, redTypes, envDtos, copyDto, bossDto, parseLogs(ex.getLogsJson())
+                buildDtos, activeDto, redTypes, envDtos, copyDto, bossDto, parseLogs(ex.getLogsJson()),
+                hasRedDot
         );
     }
 

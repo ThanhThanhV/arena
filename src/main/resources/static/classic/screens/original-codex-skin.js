@@ -114,14 +114,25 @@ export async function openOriginalCodex(initialHeroId = null, onClaimed = null) 
         if (cBtn) cBtn.style.filter = subTab === 'culture' ? 'brightness(1.22) drop-shadow(0 0 8px #ffd36b)' : 'brightness(.82)';
         if (dBtn) dBtn.style.filter = subTab === 'story' ? 'brightness(1.22) drop-shadow(0 0 8px #ffd36b)' : 'brightness(.82)';
 
-        // Thưởng Đồ Giám (+Kim Cương) gắn trên Panel_item & Button_rewards
+        // Thưởng Đồ Giám (TAB_Biography.u_Reward) gắn trên Panel_item, Button_rewards & chấm đỏ Button_daily (I8)
         const canClaim = Boolean(entry.unlocked && !entry.claimed);
         ui.show('Button_rewards', canClaim);
+        if (dBtn) {
+            let dot = dBtn.querySelector('.cl-story-dot');
+            if (!dot) {
+                dot = document.createElement('span');
+                dot.className = 'cl-story-dot';
+                dot.style.cssText = 'position:absolute;right:6px;top:4px;width:14px;height:14px;border-radius:50%;background:#ef4444;border:2px solid #fff;box-shadow:0 0 6px rgba(239,68,68,.95);pointer-events:none;z-index:8';
+                dBtn.appendChild(dot);
+            }
+            dot.style.display = canClaim ? 'block' : 'none';
+        }
         const itemSlot = ui.el('Panel_item');
         if (itemSlot) {
             itemSlot.classList.toggle('hvu-hide', !entry.rewardGems);
+            const rewardItemId = Number(entry.rewardItemId || 8002);
             const cell = itemCell({
-                icon: '/classic-game/res/icon/Item/item_8002.png',
+                icon: `/classic-game/res/icon/Item/item_${rewardItemId}.png`,
                 quality: canClaim ? 6 : entry.claimed ? 2 : 4,
                 count: entry.claimed ? 'Đã nhận' : `+${entry.rewardGems}`,
                 size: 96,
@@ -196,14 +207,14 @@ export async function openOriginalCodex(initialHeroId = null, onClaimed = null) 
             box.onclick = (ev) => { ev.stopPropagation(); openNativeSkillTips(skill, 1, row); };
         }
 
-        // Tab Tiểu sử (Panel_story)
-        const sexEl = ui.text('Text_sex_show', raw.s_Sex || 'Chưa rõ');
-        const wpnEl = ui.text('Text_weapons_show', raw.s_Weapon || 'Chưa rõ');
-        const brnEl = ui.text('Text_born_show', raw.s_Born || entry.raceName || 'Học Viện');
+        // Tab Tiểu sử (Panel_story — dữ liệu chuẩn TAB_Biography_1.lua)
+        const sexEl = ui.text('Text_sex_show', entry.sex || raw.s_Sex || 'Chưa rõ');
+        const wpnEl = ui.text('Text_weapons_show', entry.weapon || raw.s_Weapon || 'Chưa rõ');
+        const brnEl = ui.text('Text_born_show', entry.born || raw.s_Born || entry.raceName || 'Học Viện');
         [sexEl, wpnEl, brnEl].forEach(el => {
             if (el) { el.style.width = '156px'; el.style.left = '106px'; el.style.fontSize = '17px'; el.style.justifyContent = 'center'; }
         });
-        const storyEl = ui.text('Text_story', raw.s_HeroInfo || raw.s_Des || `${entry.originalName || entry.name} — Anh hùng hệ ${entry.raceName || ''}.`);
+        const storyEl = ui.text('Text_story', entry.biography || raw.s_HeroInfo || raw.s_Des || `${entry.originalName || entry.name} — Anh hùng hệ ${entry.raceName || ''}.`);
         if (storyEl) {
             storyEl.classList.add('hvu-wrap');
             storyEl.style.width = '232px';

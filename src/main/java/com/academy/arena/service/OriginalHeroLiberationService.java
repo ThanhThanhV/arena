@@ -11,6 +11,7 @@ import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.dto.OriginalHeroAwakeningDtos.AwakenPreviewDto;
 import com.academy.arena.dto.OriginalHeroAwakeningDtos.FodderRequirementDto;
 import com.academy.arena.dto.OriginalHeroLiberationDtos.LiberationFireNodeDto;
+import com.academy.arena.dto.OriginalHeroLiberationDtos.LiberationShapeDto;
 import com.academy.arena.dto.OriginalHeroLiberationDtos.LiberationStatusDto;
 import com.academy.arena.dto.OriginalHeroLiberationDtos.NextStarActionResultDto;
 import com.academy.arena.dto.OriginalHeroLiberationDtos.NextStarStatusDto;
@@ -59,6 +60,7 @@ public class OriginalHeroLiberationService {
     private OriginalHeroProgressionCatalog progressionCatalog;
     private OriginalHeroCatalog heroCatalog;
     private OriginalHeroAwakeningService awakeningService;
+    private com.academy.arena.repository.ResonanceSlotRepository resonanceSlotRepo;
 
     @Autowired(required = false)
     public void setNextStarDeps(
@@ -69,6 +71,18 @@ public class OriginalHeroLiberationService {
         this.progressionCatalog = progressionCatalog;
         this.heroCatalog = heroCatalog;
         this.awakeningService = awakeningService;
+    }
+
+    @Autowired(required = false)
+    public void setResonanceSlotRepo(com.academy.arena.repository.ResonanceSlotRepository resonanceSlotRepo) {
+        this.resonanceSlotRepo = resonanceSlotRepo;
+    }
+
+    private org.springframework.beans.factory.ObjectProvider<ResonanceService> resonanceServiceProvider;
+
+    @Autowired(required = false)
+    public void setResonanceServiceProvider(org.springframework.beans.factory.ObjectProvider<ResonanceService> resonanceServiceProvider) {
+        this.resonanceServiceProvider = resonanceServiceProvider;
     }
 
     public OriginalHeroLiberationService(
@@ -318,15 +332,45 @@ public class OriginalHeroLiberationService {
         int targetStars = stars + 1;
         hero.setStars(targetStars);
         hero.setLiberationFireMask(0);
+        List<Integer> runes = extractRunes(hero.getOriginalHeroId(), targetStars);
+        if (!runes.isEmpty()) {
+            Integer curShape = hero.getSelectedLiberationShapeId();
+            if (curShape == null) {
+                hero.setSelectedLiberationShapeId(runes.get(0));
+            } else if (!runes.contains(curShape)) {
+                // Đột phá 22→23★: nâng tư thế 18★ (ví dụ 30111/30311) sang bản 23★ cùng nhóm (30112/30312)
+                int group = curShape / 10;
+                Integer upgraded = runes.stream().filter(r -> r / 10 == group).findFirst().orElse(runes.get(0));
+                hero.setSelectedLiberationShapeId(upgraded);
+            }
+        }
         heroRepo.save(hero);
 
         StatSnapshotDto after = snapshotStats(hero);
-        List<Integer> runes = extractRunes(hero.getOriginalHeroId(), targetStars);
         OriginalHeroBaseProfile base = sourceCatalog.getBaseProfile(hero.getOriginalHeroId());
         String msg = "Giải Phóng thành công! " + base.name() + " đột phá lên " + targetStars + "★ (" + nextRealmName(targetStars) + ")!";
         return new NextStarActionResultDto(
                 msg, true, before, after, runes, buildNextStarStatus(player, hero, msg)
         );
+    }
+
+    /** F12 — MSGID_HERO_STAR_SHAPE_REQ: chọn / chuyển đổi Tư Thế Giải Phóng (Vạn Giải / Quy Nhận / Thể Hoàn Hảo) ở 18★+. */
+    @Transactional
+    public NextStarStatusDto selectNextStarShape(long heroInstanceId, int shapeId) {
+        PlayerProfile player = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        OriginalHeroInstance hero = ownHeroOr404(player.getId(), heroInstanceId);
+        if (hero.getStars() < 18) {
+            throw new IllegalStateException("Tướng cần đạt tối thiểu 18★ (Linh Nguyệt) mới mở khóa chọn Tư Thế Giải Phóng.");
+        }
+        List<Integer> runes = extractRunes(hero.getOriginalHeroId(), hero.getStars());
+        if (!runes.contains(shapeId)) {
+            throw new IllegalArgumentException("Tư thế #" + shapeId + " không thuộc danh sách Tư Thế hợp lệ của tướng ở " + hero.getStars() + "★.");
+        }
+        hero.setSelectedLiberationShapeId(shapeId);
+        heroRepo.save(hero);
+        OriginalHeroLiberationCatalog.LiberationShapeDef def = OriginalHeroLiberationCatalog.getShape(shapeId);
+        return buildNextStarStatus(player, hero, "Đã chuyển sang tư thế [" + def.name() + "]!");
     }
 
     private NextStarStatusDto buildNextStarStatus(PlayerProfile player, OriginalHeroInstance hero, String customMessage) {
@@ -379,11 +423,29 @@ public class OriginalHeroLiberationService {
 
         AwakenPreviewDto preview = null;
         if (eligible && !maxed && !readyToLiberate && awakeningService != null) {
-            preview = awakeningService.getAwakenPreview(hero.getId());
+            preview = awakeningService.getAwakenPreviewWithinCap(hero.getId(), maxStars);
         }
 
         StatSnapshotDto snap = snapshotStats(hero);
         List<Integer> unlockedRunes = extractRunes(hero.getOriginalHeroId(), stars);
+        Integer effectiveShapeId = null;
+        if (!unlockedRunes.isEmpty()) {
+            Integer cur = hero.getSelectedLiberationShapeId();
+            if (cur != null && unlockedRunes.contains(cur)) {
+                effectiveShapeId = cur;
+            } else if (cur != null) {
+                int grp = cur / 10;
+                effectiveShapeId = unlockedRunes.stream().filter(r -> r / 10 == grp).findFirst().orElse(unlockedRunes.get(0));
+            } else {
+                effectiveShapeId = unlockedRunes.get(0);
+            }
+        }
+        final Integer selShape = effectiveShapeId;
+        List<LiberationShapeDto> shapes = unlockedRunes.stream().map(rid -> {
+            var def = OriginalHeroLiberationCatalog.getShape(rid);
+            return new LiberationShapeDto(def.shapeId(), def.name(), def.tierLabel(), def.description(),
+                    def.bankai(), selShape != null && selShape == def.shapeId());
+        }).toList();
 
         String msg;
         if (customMessage != null && !customMessage.isBlank()) {
@@ -424,7 +486,9 @@ public class OriginalHeroLiberationService {
                 snap,
                 List.copyOf(steps),
                 preview,
-                msg
+                msg,
+                effectiveShapeId,
+                shapes
         );
     }
 
@@ -443,7 +507,22 @@ public class OriginalHeroLiberationService {
     }
 
     private int computeResonanceLevel(Long playerId) {
+        if (resonanceServiceProvider != null) {
+            ResonanceService rs = resonanceServiceProvider.getIfAvailable();
+            if (rs != null) {
+                return rs.getEffectiveResonanceLevel(playerId);
+            }
+        }
+        java.util.Set<Long> slottedIds = new java.util.HashSet<>();
+        if (resonanceSlotRepo != null) {
+            for (var s : resonanceSlotRepo.findByPlayerIdOrderBySlotIndexAsc(playerId)) {
+                if (s.getOriginalHeroInstanceId() != null) {
+                    slottedIds.add(s.getOriginalHeroInstanceId());
+                }
+            }
+        }
         List<Integer> topLevels = heroRepo.findByPlayerIdOrderByIdAsc(playerId).stream()
+                .filter(h -> !slottedIds.contains(h.getId()))
                 .map(OriginalHeroInstance::getLevel)
                 .sorted(Comparator.reverseOrder())
                 .limit(6)

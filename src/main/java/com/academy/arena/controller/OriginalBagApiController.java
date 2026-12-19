@@ -47,4 +47,25 @@ public class OriginalBagApiController {
             @RequestParam(defaultValue = "1") int count) {
         return service.sellItem(itemId, count);
     }
+
+    @PostMapping("/open-all")
+    public BagActionResultDto openAllRandomChests() {
+        return service.openAllRandomChests();
+    }
+
+    @PostMapping("/compose-all")
+    public BagActionResultDto composeAllShards() {
+        return service.composeAllShards();
+    }
+
+    @PostMapping("/equipments/{equipmentId}/sell")
+    public BagActionResultDto sellEquipment(@PathVariable long equipmentId) {
+        return service.sellEquipment(equipmentId);
+    }
+
+    @PostMapping("/equipments/sell-bulk")
+    public BagActionResultDto sellEquipmentsByQuality(
+            @RequestParam(defaultValue = "2") int maxQuality) {
+        return service.sellEquipmentsByQuality(maxQuality);
+    }
 }

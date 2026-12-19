@@ -25,7 +25,24 @@ import java.util.Random;
 @Component
 public class OriginalC10Catalog {
 
-    public record LearnSkillDef(int id, int itemId, String name, int icon, int lv, int skillId) { }
+    public record LearnSkillDef(
+            int id,
+            int itemId,
+            String name,
+            int icon,
+            int lv,
+            int skillId,
+            List<int[]> needItems,
+            List<int[]> forgetRefund,
+            List<int[]> cost,
+            int job,
+            List<Integer> talentTypes,
+            int heroType
+    ) {
+        public LearnSkillDef(int id, int itemId, String name, int icon, int lv, int skillId) {
+            this(id, itemId, name, icon, lv, skillId, List.of(), List.of(), List.of(), 0, List.of(), 0);
+        }
+    }
 
     public record RuneRefineDef(int level, List<int[]> attributes, List<int[]> cost) { }
 
@@ -41,8 +58,17 @@ public class OriginalC10Catalog {
             int position,
             String positionName,
             int baseAttType,
-            int baseAttValue
-    ) { }
+            int baseAttValue,
+            List<int[]> sell,
+            List<int[]> wash,
+            List<int[]> synthesis
+    ) {
+        public TreasureDef(int configId, String name, int icon, int quality, int setType, String setName,
+                           int grade, int star, int position, String positionName, int baseAttType, int baseAttValue) {
+            this(configId, name, icon, quality, setType, setName, grade, star, position, positionName,
+                    baseAttType, baseAttValue, List.of(), List.of(), List.of());
+        }
+    }
 
     public record TreasureRandomAttDef(int id, int attType, int attMin, int attMax, int washAtt) { }
 
@@ -62,13 +88,24 @@ public class OriginalC10Catalog {
         List<LearnSkillDef> ls = new ArrayList<>();
         Map<Integer, List<LearnSkillDef>> lsByItem = new LinkedHashMap<>();
         for (JsonNode n : root.path("learnSkills")) {
+            List<Integer> tTypes = new ArrayList<>();
+            JsonNode ttNode = n.path("talentType");
+            if (ttNode.isArray()) {
+                for (JsonNode e : ttNode) tTypes.add(e.asInt());
+            }
             LearnSkillDef d = new LearnSkillDef(
                     n.path("id").asInt(),
                     n.path("itemId").asInt(),
                     n.path("name").asText(""),
                     n.path("icon").asInt(),
                     n.path("lv").asInt(1),
-                    n.path("skillId").asInt()
+                    n.path("skillId").asInt(),
+                    List.copyOf(parseIntArrays(n.path("needItems"))),
+                    List.copyOf(parseIntArrays(n.path("forgetRefund"))),
+                    List.copyOf(parseIntArrays(n.path("cost"))),
+                    n.path("job").asInt(0),
+                    List.copyOf(tTypes),
+                    n.path("heroType").asInt(0)
             );
             ls.add(d);
             lsByItem.computeIfAbsent(d.itemId(), k -> new ArrayList<>()).add(d);
@@ -102,7 +139,10 @@ public class OriginalC10Catalog {
                     n.path("position").asInt(1),
                     n.path("positionName").asText(""),
                     attType,
-                    attVal
+                    attVal,
+                    List.copyOf(parseIntArrays(n.path("sell"))),
+                    List.copyOf(parseIntArrays(n.path("wash"))),
+                    List.copyOf(parseIntArrays(n.path("synthesis")))
             );
             tMap.put(td.configId(), td);
         }
@@ -167,6 +207,12 @@ public class OriginalC10Catalog {
 
     public List<LearnSkillDef> getLearnSkills() { return learnSkills; }
     public List<LearnSkillDef> getLearnSkillLevels(int itemId) { return learnSkillsByItemId.getOrDefault(itemId, List.of()); }
+    public LearnSkillDef getLearnSkill(int itemId, int lv) {
+        for (LearnSkillDef d : learnSkillsByItemId.getOrDefault(itemId, List.of())) {
+            if (d.lv() == lv) return d;
+        }
+        return null;
+    }
     public RuneRefineDef getRuneRefine(int level) { return runeRefines.get(level); }
     public Map<Integer, RuneRefineDef> getAllRuneRefines() { return runeRefines; }
     public TreasureDef getTreasure(int configId) { return treasuresById.get(configId); }
@@ -276,8 +322,16 @@ public class OriginalC10Catalog {
 
     /** Roll thuộc tính ngẫu nhiên cho Bảo Khí từ TAB_TreasureRandomAtt (highMode = tỷ lệ cao hơn). */
     public int[] rollTreasureSubStat(RelicGrade grade, boolean highMode, Random rng) {
-        if (randomAtts.isEmpty()) return new int[]{7, 250};
-        // Lọc nhóm chỉ số cơ bản (id 1..12 = 1★, 101..112 = 2★, 201..212 = 3★+) theo phẩm
+        return rollTreasureSubStat(grade, highMode, null, null, rng);
+    }
+
+    /**
+     * Roll thuộc tính phụ Bảo Khí chuẩn TAB_Rule[74]:
+     * - Khi {@code lockedAttType != null}: giữ nguyên loại thuộc tính, chỉ roll lại trị số (Luật 74 #3).
+     * - Khi trùng loại thuộc tính hiện có: trị số mới không giảm so với {@code currentValue} (Luật 74 #2).
+     */
+    public int[] rollTreasureSubStat(RelicGrade grade, boolean highMode, Integer lockedAttType, Integer currentValue, Random rng) {
+        if (randomAtts.isEmpty()) return new int[]{lockedAttType != null ? lockedAttType : 7, Math.max(currentValue != null ? currentValue : 0, 250)};
         int tierBase = switch (grade == null ? RelicGrade.COMMON : grade) {
             case COMMON, RARE -> 0;
             case EPIC -> 100;
@@ -288,6 +342,15 @@ public class OriginalC10Catalog {
                 .filter(a -> a.id() > tierBase && a.id() <= tierBase + 99)
                 .toList();
         if (pool.isEmpty()) pool = randomAtts.subList(0, Math.min(12, randomAtts.size()));
+        if (lockedAttType != null) {
+            List<TreasureRandomAttDef> lockedPool = pool.stream()
+                    .filter(a -> a.attType() == lockedAttType)
+                    .toList();
+            if (lockedPool.isEmpty()) {
+                lockedPool = randomAtts.stream().filter(a -> a.attType() == lockedAttType).toList();
+            }
+            if (!lockedPool.isEmpty()) pool = lockedPool;
+        }
         TreasureRandomAttDef pick = pool.get(rng.nextInt(pool.size()));
         int lo = Math.min(pick.attMin(), pick.attMax());
         int hi = Math.max(pick.attMin(), pick.attMax());
@@ -296,6 +359,13 @@ public class OriginalC10Catalog {
                 ? lo + (int) Math.round(span * (0.55 + rng.nextDouble() * 0.45))
                 : lo + rng.nextInt(span);
         val = Math.max(lo, Math.min(hi, val));
+        if (currentValue != null && lockedAttType != null && pick.attType() == lockedAttType) {
+            int floorVal = Math.min(hi, Math.max(lo, currentValue));
+            if (val < floorVal) {
+                int step = Math.max(1, (hi - floorVal) / 4);
+                val = Math.min(hi, floorVal + (hi > floorVal ? rng.nextInt(step + 1) : 0));
+            }
+        }
         return new int[]{pick.attType(), val};
     }
 

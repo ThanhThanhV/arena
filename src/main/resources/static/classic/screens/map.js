@@ -72,39 +72,58 @@ export async function openMap(opts = {}) {
         box.onclick = (ev) => { ev.stopPropagation(); if (ch.unlocked) { current = ch.no; draw(); } };
     }
 
-    // Marker dùng tướng canonical trong đội hình APK, không đọc roster prototype state.data.heroes.
-    // GET collection trước để tutorial reward 12516 được cấp; GET formation sau để lấy slot đội trưởng.
-    let markerHeadUrl = '/classic-game/res/icon/HeroHead/herohead_0.png';
+    // Marker dùng herohead_<Icon> của tướng đội trưởng canonical trong đội hình APK (không dùng herohead_0 nền đen).
+    const FALLBACK_HEAD_URL = '/classic-game/res/icon/HeroHead/herohead_125161.png';
+    let markerHeadUrl = FALLBACK_HEAD_URL;
     try {
-        const collection = await GameApi.getOriginalHeroCollection();
-        const formation = await GameApi.getOriginalHeroFormation();
+        const [collection, formation] = await Promise.all([
+            GameApi.getOriginalHeroCollection(),
+            GameApi.getOriginalHeroFormation(),
+        ]);
+        const ownedEntries = (collection.heroes || []).filter(entry => entry.owned && entry.source?.playable === true);
         const captainSlot = (formation?.slots || [])
             .filter(slot => slot.originalHeroInstanceId != null)
             .sort((a, b) => a.slotIndex - b.slotIndex)[0];
+        let pickedSource = null;
+        let pickedModelId = null;
         if (captainSlot) {
             const instanceId = Number(captainSlot.originalHeroInstanceId);
-            const owner = (collection.heroes || []).find(entry => entry.owned
-                && entry.source?.playable === true
-                && (entry.instances || []).some(instance =>
-                    Number(instance.instanceId ?? instance.id) === instanceId));
+            const owner = ownedEntries.find(entry => (entry.instances || []).some(instance =>
+                Number(instance.instanceId ?? instance.id) === instanceId));
             const instance = owner?.instances?.find(item =>
                 Number(item.instanceId ?? item.id) === instanceId);
             if (owner && instance) {
-                markerHeadUrl = heroHeadUrl({
-                    ...owner.source,
-                    modelId: instance.selectedModelId || owner.source.modelId,
-                });
+                pickedSource = owner.source;
+                pickedModelId = instance.selectedModelId || owner.source.modelId;
             }
         }
+        if (!pickedSource && ownedEntries.length) {
+            const firstWithHead = ownedEntries.find(e => e.source?.headAvailable !== false) || ownedEntries[0];
+            pickedSource = firstWithHead.source;
+            pickedModelId = firstWithHead.instances?.[0]?.selectedModelId || firstWithHead.source?.modelId;
+        }
+        if (pickedSource && pickedModelId && pickedSource.headAvailable !== false) {
+            markerHeadUrl = heroHeadUrl({ ...pickedSource, modelId: pickedModelId });
+        }
     } catch {
-        // Giữ ảnh đầu mặc định; lỗi tải roster không được làm hỏng bản đồ chương.
+        // Giữ ảnh Angewomon mặc định; lỗi tải roster không được làm hỏng bản đồ chương.
     }
 
-    // Đầu tướng đội trưởng đánh dấu chương hiện tại; herohead_0 là fallback có sẵn trong APK.
+    // Đầu tướng đội trưởng đánh dấu chương hiện tại dùng <img> thật + onerror fallback (tránh vòng tròn đen).
     const marker = document.createElement('div');
     marker.className = 'hvu';
-    marker.style.cssText = `width:66px;height:66px;border-radius:50%;border:3px solid #ffe873;box-shadow:0 0 12px #ffcf3a;`
-        + `background:#222 url('${markerHeadUrl}') center/cover;transition:left .4s,bottom .4s;animation:mpBob 1.2s ease-in-out infinite alternate;z-index:12;pointer-events:none`;
+    marker.style.cssText = 'width:66px;height:66px;border-radius:50%;border:3px solid #ffe873;box-shadow:0 0 12px #ffcf3a;'
+        + 'overflow:hidden;background:#1e293b;transition:left .4s,bottom .4s;animation:mpBob 1.2s ease-in-out infinite alternate;z-index:12;pointer-events:none';
+    const markerImg = document.createElement('img');
+    markerImg.src = markerHeadUrl;
+    markerImg.alt = '';
+    markerImg.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;pointer-events:none';
+    markerImg.onerror = () => {
+        if (markerImg.src !== FALLBACK_HEAD_URL && !markerImg.src.endsWith(FALLBACK_HEAD_URL)) {
+            markerImg.src = FALLBACK_HEAD_URL;
+        }
+    };
+    marker.appendChild(markerImg);
     const st = document.createElement('style');
     st.textContent = '@keyframes mpBob{from{translate:0 0}to{translate:0 -10px}}';
     marker.appendChild(st);

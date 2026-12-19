@@ -498,6 +498,24 @@ public class OriginalHeroStatCalculatorService {
             libBonus.flatAttributes().forEach((k, v) -> bonusAttr.merge(k, (double) v, Double::sum));
         }
 
+        // 3b. F12 — Áp dụng Tư Thế Giải Phóng đã chọn ở 18★+ Linh Nguyệt / 23★ Thánh Nhật (HERO_STAR_SHAPE: 30111..30422)
+        if (profile.stars() >= 18) {
+            Integer shapeId = profile.selectedLiberationShapeId();
+            if (shapeId == null && profile.starProgression() != null && profile.starProgression().runes() != null
+                    && profile.starProgression().runes().isArray() && !profile.starProgression().runes().isEmpty()) {
+                int first = profile.starProgression().runes().get(0).asInt(0);
+                if (first > 0) shapeId = first;
+            }
+            if (shapeId != null && shapeId > 0) {
+                OriginalHeroLiberationCatalog.LiberationShapeDef shape = OriginalHeroLiberationCatalog.getShape(shapeId);
+                atkPct += shape.atkBonus();
+                damageBonus += shape.dmgBonus();
+                damageReduction += shape.dmgReduction();
+                effectResist += shape.effectResist();
+                skillFightAdd += 10_000L + shape.abnormalDef() * 15L;
+            }
+        }
+
         // 4. Áp dụng thuộc tính mở ô Phụ Linh (TAB_ForgeOpen.u_ClearAttr: +500 HP, +200 Công, +1% Công/HP mỗi ô đã mở)
         if (forgeCatalog != null && profile.soulHoles() != null) {
             for (int pos = 1; pos <= Math.min(4, profile.soulHoles().size()); pos++) {

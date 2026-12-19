@@ -271,6 +271,7 @@ export async function openMail() {
     }
 
     function draw() {
+        window.dispatchEvent(new Event('hvbv:refresh-mail-dot'));
         const mails = box?.mails || [];
         const maxCount = Number(box?.maxCount || 40);
         const expireDays = Number(box?.expireDays || 30);
@@ -727,19 +728,23 @@ export async function openWelfare(initialTab = 'sign') {
     ui.root.appendChild(info);
 
     let lastW = null;
+    let lastSignin = null;
     let lastOnline = null;
     let lastVip = null;
     async function load() {
         try {
-            const [w, on, vip] = await Promise.all([
-                GameApi.getWelfareOverview(),
+            const [w, sg, on, vip] = await Promise.all([
+                GameApi.getWelfareOverview().catch(() => null),
+                GameApi.getOriginalSignin().catch(() => null),
                 GameApi.getOriginalOnline().catch(() => null),
                 GameApi.getOriginalVip().catch(() => null),
             ]);
-            lastW = w;
+            lastW = w || { vipLevel: 0, vipExp: 0, nextVipExp: 60, afkBonusPct: 0, loginDaysClaimed: 0, newbieDays: [] };
+            lastSignin = sg;
             lastOnline = on;
             lastVip = vip;
             renderWelfare();
+            window.dispatchEvent(new Event('hvbv:refresh-welfare-dot'));
         } catch (e) {
             showToast(e.message || 'Không tải được Phúc lợi', true);
         }
@@ -787,7 +792,9 @@ export async function openWelfare(initialTab = 'sign') {
                 + `<div style="font:700 18px HVBV-UTM,sans-serif;color:#fff4d4">Thời gian trực tuyến hôm nay: ${hms(lastOnline?.onlineSeconds || 0)} • Chạm thẻ bên dưới để nhận thưởng</div>`;
         }
         info.innerHTML = (wTab === 'sign'
-            ? `Điểm danh tân thủ • đã nhận ${w.loginDaysClaimed}/${(w.newbieDays || []).length} ngày`
+            ? (lastSignin
+                ? `Điểm danh hằng ngày • đã nhận ${lastSignin.daysClaimed}/${lastSignin.totalDays} ngày (+${lastSignin.vipExpBonusPerCheckIn || 40} VIP/ngày)`
+                : `Điểm danh tân thủ • đã nhận ${w.loginDaysClaimed}/${(w.newbieDays || []).length} ngày`)
             : wTab === 'online'
                 ? `Quà Online gốc • Đã trực tuyến: ${hms(lastOnline?.onlineSeconds || 0)}`
                 : `Quà đặc quyền ${vipCur.displayLabel} • EXP ${fmt(vipCur.vipExp)}/${fmt(vipCur.nextVipExp)}`)
@@ -981,6 +988,121 @@ export async function openWelfare(initialTab = 'sign') {
             });
             return;
         }
+        // Tab Điểm danh chuẩn TAB_SigninReward 30 ngày + 7 rương tích lũy (3/7/12/17/22/27/30 ngày)
+        if (lastSignin && Array.isArray(lastSignin.days) && lastSignin.days.length) {
+            if (Array.isArray(lastSignin.sumMilestones) && lastSignin.sumMilestones.length) {
+                const sumBar = document.createElement('div');
+                sumBar.style.cssText = 'width:100%;display:flex;align-items:center;gap:8px;overflow-x:auto;padding:4px 6px 8px;box-sizing:border-box;'
+                    + 'background:rgba(46,20,6,.55);border:1.5px solid rgba(255,211,107,.55);border-radius:12px;flex:0 0 auto';
+                const lbl = document.createElement('div');
+                lbl.style.cssText = 'flex:0 0 auto;font:800 13px/1.2 HVBV-UTM,sans-serif;color:#ffe873;padding:0 4px;white-space:nowrap';
+                lbl.textContent = `Tích lũy\n(${lastSignin.daysClaimed}/30)`;
+                lbl.style.whiteSpace = 'pre-line';
+                sumBar.appendChild(lbl);
+                lastSignin.sumMilestones.forEach(sm => {
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.className = 'hvu-clickable';
+                    const summary = (sm.items || []).map(x => `${x.itemName} ×${fmt(x.count)}`).join(' + ');
+                    chip.style.cssText = `flex:0 0 auto;padding:6px 10px;border-radius:10px;cursor:pointer;font:800 13px/1.2 HVBV-UTM,sans-serif;white-space:nowrap;`
+                        + `border:1.5px solid ${sm.claimable ? '#fde047' : (sm.claimed ? '#4ade80' : '#9ca3af')};`
+                        + `background:${sm.claimable ? 'linear-gradient(180deg,#d97706,#92400e)' : (sm.claimed ? 'rgba(20,83,45,.7)' : 'rgba(30,41,59,.75)')};`
+                        + `color:${sm.claimable ? '#fffbeb' : (sm.claimed ? '#bbf7d0' : '#e5e7eb')}`;
+                    chip.textContent = sm.claimed ? `✓ ${sm.day} ngày` : (sm.claimable ? `🎁 ${sm.day} ngày` : `🔒 ${sm.day} ngày`);
+                    chip.title = `Rương tích lũy ${sm.day} ngày: ${summary}`;
+                    chip.onclick = (ev) => {
+                        ev.stopPropagation();
+                        if (!sm.claimable) {
+                            showToast(`Rương tích lũy ${sm.day} ngày: ${summary}${sm.claimed ? ' (đã nhận)' : ` (cần ${sm.day} ngày)`}`);
+                            return;
+                        }
+                        withActionLock(async () => {
+                            try {
+                                const r = await GameApi.claimOriginalSigninSum(sm.day);
+                                showToast(r?.message || `Đã nhận rương tích lũy ${sm.day} ngày!`);
+                                if (r?.overview) lastSignin = r.overview;
+                                await refreshState();
+                                await load();
+                            } catch (e) { showToast(e.message || 'Không nhận được rương tích lũy', true); }
+                        });
+                    };
+                    sumBar.appendChild(chip);
+                });
+                list.appendChild(sumBar);
+            }
+
+            lastSignin.days.forEach(d => {
+                const c = tpl.cloneNode(true);
+                c.classList.remove('hvu-hide');
+                c.classList.add('hvu-clickable');
+                c.style.position = 'relative';
+                c.style.left = '';
+                c.style.bottom = '';
+                c.style.flex = '0 0 auto';
+                const q = (n) => c.querySelector(`[data-n="${n}"]`);
+                const iconId = Number(d.icon || d.itemId || 8001);
+                const iconUrl = (iconId >= 100000 && iconId <= 999999 && HERO_REWARD_MODELS.has(String(iconId)))
+                    ? heroHeadUrl({ modelId: iconId })
+                    : `/classic-game/res/icon/Item/item_${iconId}.png`;
+                mountItem(q('Panel_item'), itemCell({
+                    icon: iconUrl,
+                    quality: Math.max(2, Math.min(6, d.quality || 3)),
+                    count: d.count,
+                }));
+                const t6 = q('Text_6');
+                if (t6) {
+                    t6.textContent = `Ngày ${d.day}`;
+                    t6.classList.toggle('hvu-hide', !!d.claimableNow);
+                }
+                const now = q('Image_nowday');
+                if (now) {
+                    now.classList.toggle('hvu-hide', !d.claimableNow);
+                    now.style.left = '18px';
+                    now.style.bottom = '128px';
+                    now.style.width = '88px';
+                    now.style.height = '40px';
+                    const bubble = now.querySelector('[data-n="Image_now"]');
+                    if (bubble) bubble.classList.add('hvu-hide');
+                }
+                const nt = q('Text_nowdays');
+                if (nt) {
+                    nt.textContent = 'Nhận ngay';
+                    nt.style.left = '0px';
+                    nt.style.bottom = '7px';
+                    nt.style.width = '88px';
+                    nt.style.height = '24px';
+                    nt.style.fontSize = '15px';
+                    nt.style.fontWeight = '900';
+                    nt.style.color = '#4a1d04';
+                    nt.style.textShadow = '0 1px 0 rgba(255,255,255,.75)';
+                }
+                const got = q('Image_gets');
+                if (got) got.classList.toggle('hvu-hide', !d.claimed);
+                const re = q('Image_reclaim');
+                if (re) re.classList.add('hvu-hide');
+                c.title = `Ngày ${d.day}: ${d.itemName} ×${fmt(d.count)}`;
+                c.style.pointerEvents = 'auto';
+                c.style.cursor = d.claimableNow ? 'pointer' : 'default';
+                c.onclick = (ev) => {
+                    ev.stopPropagation();
+                    if (!d.claimableNow) {
+                        showToast(`Ngày ${d.day}: ${d.itemName} ×${fmt(d.count)}${d.claimed ? ' (đã nhận)' : ''}`);
+                        return;
+                    }
+                    withActionLock(async () => {
+                        try {
+                            const r = await GameApi.claimOriginalSignin();
+                            showToast(r?.message || `Điểm danh Ngày ${d.day}: ${d.itemName} ×${fmt(d.count)}`);
+                            if (r?.overview) lastSignin = r.overview;
+                            await refreshState();
+                            await load();
+                        } catch (e) { showToast(e.message || 'Không điểm danh được', true); }
+                    });
+                };
+                list.appendChild(c);
+            });
+            return;
+        }
         (w.newbieDays || []).forEach(d => {
             const c = tpl.cloneNode(true);
             c.classList.remove('hvu-hide');
@@ -1157,37 +1279,47 @@ export async function openGoldBuy() {
 }
 
 // ------------------------------------------------------------------ Cửa Hàng trung tâm (UIShopCentre): Tiệm Đấu Trường, Bang Hội & Tiệm Gốc TAB_Shop
-export async function openShopCentre(initialTab = 'spirit') {
+export async function openShopCentre(initialTab = 'spirit', opts = {}) {
     const ui = await openHvbvScreen('UIShopCentre', { touchClose: false });
-    ui.all('Button_back').forEach(b => ui.click(b, () => ui.close()));
+    const closeSelf = () => { ui.close(); if (opts?.onClose) opts.onClose(); };
+    ui.all('Button_back').forEach(b => ui.click(b, closeSelf));
     ['ListView_wide', 'ListView_shop', 'Panel_skin', 'Panel_hero_show', 'Panel_skin_show', 'Panel_prop_show',
-        'Panel_skill_show', 'Panel_item_show', 'Image_btn_5', 'Image_btn_6', 'Image_cost_coin_2_bg',
+        'Panel_skill_show', 'Panel_item_show', 'Image_cost_coin_2_bg',
         'Button_refresh_free', 'Text_refresh_time', 'Text_time', 'Text_des10', 'Panel_layers']
         .forEach(n => ui.all(n).forEach(e => ui.hide(e)));
     ui.root.querySelectorAll('.hvu-text').forEach(el => {
         if (!el.children.length && /[\u4e00-\u9fff]|%s/.test(el.textContent || '')) el.textContent = '';
     });
 
-    let tab = ['spirit', 'hero', 'arena', 'guild'].includes(initialTab) ? initialTab : 'spirit'; // 'spirit' (#1) | 'hero' (#3) | 'arena' (#5) | 'guild'
+    let tab = ['spirit', 'hero', 'summon', 'arena', 'guild', 'lucky'].includes(initialTab) ? initialTab : 'spirit'; // 'spirit' (#1) | 'hero' (#3) | 'summon' (#19) | 'arena' (#5) | 'guild' | 'lucky' (#7)
     let spiritShop = null;
     let heroShop = null;
+    let summonShop = null;
     let arenaShop = null;
+    let luckyShop = null;
+    let bossShop = null;
     let arenaData = null;
     let guildData = null;
     let loaded = false;
 
     async function load() {
-        // Gọi tuần tự các OriginalShop (1/3/5) để tránh xung đột @Version trên cùng bản ghi OriginalShopExtrasState
+        // Gọi tuần tự các OriginalShop (1/3/19/5/7/23) để tránh xung đột @Version trên cùng bản ghi OriginalShopExtrasState
         const sp = await GameApi.getOriginalShop(1).catch(() => null);
         const hr = await GameApi.getOriginalShop(3).catch(() => null);
+        const sm = await GameApi.getOriginalShop(19).catch(() => null);
         const arShop = await GameApi.getOriginalShop(5).catch(() => null);
+        const lkShop = await GameApi.getOriginalShop(7).catch(() => null);
+        const bsShop = await GameApi.getOriginalShop(23).catch(() => null);
         const [arOv, g] = await Promise.all([
             GameApi.getOriginalArena().catch(() => null),
             GameApi.getGuildOverview().catch(() => null),
         ]);
         spiritShop = sp;
         heroShop = hr;
+        summonShop = sm;
         arenaShop = arShop;
+        luckyShop = lkShop;
+        bossShop = bsShop;
         arenaData = arOv;
         guildData = g;
         loaded = true;
@@ -1199,51 +1331,89 @@ export async function openShopCentre(initialTab = 'spirit') {
     }
 
     function draw() {
+        const btn6 = ui.el('Image_btn_6');
+        if (btn6 && btn6.parentElement && !ui.el('Image_btn_7')) {
+            const btn7 = btn6.cloneNode(true);
+            btn7.setAttribute('data-n', 'Image_btn_7');
+            btn6.parentElement.appendChild(btn7);
+        }
         const tabDefs = [
             ['Image_btn_1', 'Tinh Linh', 'spirit'],
-            ['Image_btn_2', 'Anh Hùng', 'hero'],
-            ['Image_btn_3', 'Đấu Trường', 'arena'],
-            ['Image_btn_4', 'Bang Hội', 'guild'],
+            ['Image_btn_2', 'Điều Trả', 'hero'],
+            ['Image_btn_3', 'Triệu Hồi', 'summon'],
+            ['Image_btn_4', 'Đấu Trường', 'arena'],
+            ['Image_btn_5', 'Bang Hội', 'guild'],
+            ['Image_btn_6', 'Tầm Bảo', 'lucky'],
+            ['Image_btn_7', 'Tấn Công', 'boss'],
         ];
         tabDefs.forEach(([n, label, key], idx) => {
             const b = ui.el(n);
             if (!b) return;
             b.classList.remove('hvu-hide');
-            b.style.width = '132px';
-            b.style.left = `${6 + idx * 136}px`;
+            b.style.width = '87px';
+            b.style.left = `${4 + idx * 89}px`;
             b.style.backgroundImage = `url('${uiTex(key === tab ? 'ui_shopcentre_4.png' : 'ui_shopcentre_5.png')}')`;
             b.style.cursor = 'pointer';
             b.classList.add('hvu-clickable');
+            b.style.pointerEvents = 'auto';
             b.setAttribute('role', 'button');
             const t = b.querySelector('[data-n="Text_btn"]');
             if (t) {
                 t.textContent = label;
-                t.style.width = '132px';
+                t.style.width = '87px';
                 t.style.left = '0px';
                 t.style.justifyContent = 'center';
                 t.style.color = key === tab ? '#4a2204' : '#f7edd4';
                 t.style.textShadow = key === tab ? '0 1px 0 rgba(255,255,255,.6)' : '0 1px 3px #000';
                 t.style.fontWeight = '800';
-                t.style.fontSize = '16px';
+                t.style.fontSize = '13px';
             }
             b.onclick = (ev) => { ev.stopPropagation(); tab = key; draw(); };
         });
 
-        const origView = tab === 'spirit' ? spiritShop : (tab === 'hero' ? heroShop : (tab === 'arena' && arenaShop?.goods?.length ? arenaShop : null));
+        const origView = tab === 'spirit' ? spiritShop
+            : (tab === 'hero' ? heroShop
+                : (tab === 'summon' ? summonShop
+                    : (tab === 'lucky' ? luckyShop
+                        : (tab === 'boss' ? bossShop
+                            : (tab === 'arena' && arenaShop?.goods?.length ? arenaShop : null)))));
+        const currencyLabelOf = (itemId, fallback = '') => ({
+            8001: 'Vàng',
+            8002: 'KC',
+            8015: 'Xu Hồn',
+            8017: 'Điểm TB',
+            8009: 'Danh Vọng',
+            8037: 'Điểm TC',
+            1009: 'Lệnh Xuyên Không',
+            8020: 'Thẻ Anh Hùng',
+        }[Number(itemId)] || fallback || 'Xu');
+
         const refBtn = ui.el('Button_refresh');
         if (refBtn) {
             const canRef = Boolean(origView && origView.canRefresh);
             refBtn.classList.toggle('hvu-hide', !canRef);
             if (canRef) {
                 const costEl = refBtn.querySelector('[data-n="Text_refresh_cost"]');
-                if (costEl) costEl.classList.add('hvu-hide');
-                const refIcon = refBtn.querySelector('[data-n="Image_refresh_icon"], [data-n="Image_diamond"], img');
-                if (refIcon) refIcon.classList.add('hvu-hide');
+                const refIcon = refBtn.querySelector('[data-n="Image_coin"], [data-n="Image_refresh_icon"], [data-n="Image_diamond"]');
                 const txtEl = refBtn.querySelector('[data-n="Text_refresh"]');
+                if (refIcon) {
+                    refIcon.classList.remove('hvu-hide');
+                    refIcon.style.backgroundImage = `url('/classic-game/res/icon/Item/item_${origView.refreshCostItemId || 8002}.png')`;
+                    refIcon.style.backgroundSize = 'contain';
+                    refIcon.style.left = '12px';
+                }
+                if (costEl) {
+                    costEl.classList.remove('hvu-hide');
+                    costEl.textContent = fmtCompact(origView.refreshCostAmount);
+                    costEl.style.left = '50px';
+                    costEl.style.width = '42px';
+                    costEl.style.justifyContent = 'flex-start';
+                    costEl.style.fontSize = '17px';
+                }
                 if (txtEl) {
-                    txtEl.textContent = `Làm mới (${origView.refreshCostAmount} KC)`;
-                    txtEl.style.left = '0px';
-                    txtEl.style.width = '190px';
+                    txtEl.textContent = 'Làm mới';
+                    txtEl.style.left = '90px';
+                    txtEl.style.width = '92px';
                     txtEl.style.justifyContent = 'center';
                     txtEl.style.fontSize = '17px';
                 }
@@ -1252,7 +1422,10 @@ export async function openShopCentre(initialTab = 'spirit') {
                         const updated = await GameApi.refreshOriginalShop(origView.shopId);
                         if (tab === 'spirit') spiritShop = updated;
                         else if (tab === 'hero') heroShop = updated;
+                        else if (tab === 'summon') summonShop = updated;
                         else if (tab === 'arena') arenaShop = updated;
+                        else if (tab === 'lucky') luckyShop = updated;
+                        else if (tab === 'boss') bossShop = updated;
                         showToast('Đã làm mới cửa hàng!');
                         await refreshState();
                         draw();
@@ -1264,16 +1437,24 @@ export async function openShopCentre(initialTab = 'spirit') {
         const isArena = tab === 'arena';
         const isGuild = tab === 'guild';
         const balance = origView
-            ? (tab === 'arena' ? (arenaData?.reputationOwned ?? origView.currencyBalance ?? 0) : (tab === 'hero' ? origView.playerSoulCoins : origView.playerGems))
+            ? (tab === 'arena'
+                ? (arenaData?.reputationOwned ?? origView.currencyBalance ?? 0)
+                : (tab === 'hero'
+                    ? origView.playerSoulCoins
+                    : (origView.currencyBalance ?? origView.playerGems)))
             : (isArena ? (arenaData?.reputationOwned || 0) : (guildData?.guildCoins || 0));
-        const unit = tab === 'arena' ? 'Danh Vọng' : (origView ? (tab === 'hero' ? 'Xu Hồn' : 'Kim Cương') : 'Xu Bang');
+        const unit = tab === 'arena'
+            ? 'Danh Vọng'
+            : (origView
+                ? (tab === 'hero' ? 'Xu Hồn' : tab === 'summon' ? 'Lệnh Xuyên Không' : tab === 'lucky' ? 'Điểm TB' : tab === 'boss' ? 'Điểm TC' : currencyLabelOf(origView.currencyItemId, 'Kim Cương'))
+                : 'Xu Bang');
         ui.text('Text_cost_coin_1', `${fmtCompact(balance)} ${unit}`);
         let balPill = ui.root.querySelector('.cl-sc-bal');
         if (!balPill) {
             balPill = document.createElement('div');
             balPill.className = 'hvu hvu-text cl-sc-bal';
-            balPill.style.cssText = 'left:430px;bottom:1028px;width:230px;height:36px;justify-content:center;border-radius:14px;'
-                + 'background:rgba(16,12,28,.82);border:1px solid #d4af5a;color:#ffe873;font-size:19px;z-index:10';
+            balPill.style.cssText = 'left:410px;bottom:1028px;width:256px;height:36px;justify-content:center;border-radius:14px;'
+                + 'background:rgba(16,12,28,.82);border:1px solid #d4af5a;color:#ffe873;font-size:17px;z-index:10;white-space:nowrap';
             ui.root.appendChild(balPill);
         }
         balPill.textContent = `${fmtCompact(balance)} ${unit}`;
@@ -1309,15 +1490,35 @@ export async function openShopCentre(initialTab = 'spirit') {
                     const cell = row.el(`Panel_shop_item_${n}`);
                     if (!g) { row.hide(cell); return; }
                     const q = (x) => cell.querySelector(`[data-n="${x}"]`);
-                    ['Image_grasp', 'Image_exclusive', 'Image_off', 'Text_purchase'].forEach(x => { const e = q(x); if (e) e.classList.add('hvu-hide'); });
+                    ['Image_grasp', 'Image_exclusive', 'Image_off'].forEach(x => { const e = q(x); if (e) e.classList.add('hvu-hide'); });
+                    const purchEl = q('Text_purchase');
+                    const remaining = g.buyLimit > 0 ? Math.max(0, g.buyLimit - (g.boughtCount || 0)) : 99;
+                    if (purchEl) {
+                        const showLimit = g.buyLimit > 0;
+                        purchEl.classList.toggle('hvu-hide', !showLimit);
+                        if (showLimit) {
+                            purchEl.textContent = `Còn ${remaining}/${g.buyLimit}`;
+                            purchEl.style.fontSize = '13px';
+                            purchEl.style.color = remaining > 0 ? '#fde68a' : '#f87171';
+                            purchEl.style.whiteSpace = 'nowrap';
+                        }
+                    }
                     const sold = q('Image_soldout');
                     if (sold) sold.classList.toggle('hvu-hide', !g.soldOut);
                     const iconId = Number(g.icon || g.itemId || 0);
-                    const isHeroIcon = Number(g.itemId || 0) >= 1600000 || (iconId >= 100000 && iconId <= 999999);
+                    const isHeroShard = Number(g.itemId || 0) >= 1610000;
+                    const isHeroIcon = isHeroShard || (iconId >= 100000 && iconId <= 999999 && Number(g.itemId || 0) !== 1600046 && Number(g.itemId || 0) !== 1600056);
                     const iconUrl = isHeroIcon
-                        ? heroHeadUrl(iconId)
+                        ? `/classic-game/res/icon/HeroHead/herohead_${iconId}.png`
                         : `/classic-game/res/icon/Item/item_${iconId}.png`;
-                    mountItem(q('Panel_item'), itemCell({ icon: iconUrl, quality: Math.max(2, Math.min(6, g.quality || 3)), count: g.num }));
+                    const cellEl = itemCell({ icon: iconUrl, quality: Math.max(2, Math.min(6, g.quality || 3)), count: g.num });
+                    if (isHeroShard) {
+                        const shTag = document.createElement('div');
+                        shTag.style.cssText = 'position:absolute;top:2px;left:2px;padding:1px 5px;border-radius:5px;background:rgba(124,45,18,.92);border:1px solid #fbbf24;color:#fef08a;font:700 11px/1.2 HVBV-UTM,sans-serif;pointer-events:none;z-index:5';
+                        shTag.textContent = 'Mảnh';
+                        cellEl.appendChild(shTag);
+                    }
+                    mountItem(q('Panel_item'), cellEl);
                     const nm = q('Text_item_name');
                     if (nm) {
                         nm.textContent = g.itemName;
@@ -1338,27 +1539,33 @@ export async function openShopCentre(initialTab = 'spirit') {
                         priceIconEl.innerHTML = '';
                     }
                     const cost = q('Text_cost_num');
-                    const curLbl = g.priceItemId === 8001 ? 'Vàng' : g.priceItemId === 8002 ? 'KC' : g.priceItemId === 8015 ? 'Xu Hồn' : g.priceItemId === 8009 ? 'Danh Vọng' : g.priceItemName;
+                    const curLbl = currencyLabelOf(g.priceItemId, g.priceItemName);
                     if (cost) { cost.textContent = `${fmtCompact(g.priceAmount)} ${curLbl}`; cost.style.color = '#fff'; cost.style.fontSize = '15px'; }
+                    cell.classList.add('hvu-clickable');
+                    cell.style.pointerEvents = 'auto';
                     cell.style.cursor = g.soldOut ? 'default' : 'pointer';
                     cell.onclick = async (ev) => {
                         ev.stopPropagation();
                         if (g.soldOut) { showToast('Mặt hàng này đã hết lượt mua.'); return; }
                         const curIcon = `/classic-game/res/icon/Item/item_${g.priceItemId || 8002}.png`;
+                        const itemBal = g.priceItemId === 8001 ? origView.playerGold
+                            : g.priceItemId === 8002 ? origView.playerGems
+                                : g.priceItemId === 8015 ? origView.playerSoulCoins
+                                    : origView.currencyBalance;
                         const qty = await openShopBuyModal({
                             itemCellOpts: { icon: iconUrl, quality: Math.max(2, Math.min(6, g.quality || 3)), count: g.num },
                             name: `${g.itemName}${g.num > 1 ? ` ×${g.num}` : ''}`,
                             currencyIcon: curIcon,
                             currencyName: curLbl,
                             unitPrice: g.priceAmount,
-                            balance: origView.currencyBalance,
-                            maxQty: 1,
+                            balance: itemBal,
+                            maxQty: Math.max(1, remaining),
                             confirmLabel: 'Mua ngay',
                         });
                         if (!qty) return;
                         withActionLock(async () => {
                             try {
-                                const r = await GameApi.buyOriginalShopGoods(origView.shopId, g.goodsId);
+                                const r = await GameApi.buyOriginalShopGoods(origView.shopId, g.goodsId, qty);
                                 showToast(r?.message || `Đã mua ${g.itemName}!`);
                                 await refreshState();
                                 await load();
@@ -1420,6 +1627,8 @@ export async function openShopCentre(initialTab = 'spirit') {
                 }
                 const cost = q('Text_cost_num');
                 if (cost) { cost.textContent = `${fmtCompact(o.price)} ${unit}`; cost.style.color = balance >= o.price ? '#fff' : '#ff6b6b'; }
+                cell.classList.add('hvu-clickable');
+                cell.style.pointerEvents = 'auto';
                 cell.style.cursor = o.purchased ? 'default' : 'pointer';
                 cell.onclick = async (ev) => {
                     ev.stopPropagation();

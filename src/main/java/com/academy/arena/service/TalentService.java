@@ -159,7 +159,8 @@ public class TalentService {
                 availableFodder,
                 MERGE_REQUIRED_FODDER,
                 mergeGold,
-                canMerge
+                canMerge,
+                code.getOriginalChipId()
         );
     }
 

@@ -363,6 +363,27 @@ public class OriginalRisksService {
         );
     }
 
+    /**
+     * I13 — Gỡ tham chiếu bản thể anh hùng đã bị tiêu hao/điều trả khỏi danh sách anh hùng đang phái cử
+     * để tránh ID mồ côi trong {@code OriginalRisksState.missionsJson} (giữ nguyên nhiệm vụ đang chạy).
+     */
+    @Transactional
+    public void releaseHeroFromMissions(long playerId, long originalHeroInstanceId) {
+        OriginalRisksState st = stateRepo.findByPlayerId(playerId).orElse(null);
+        if (st == null || st.getMissionsJson() == null || st.getMissionsJson().isBlank()) return;
+        List<StoredSlot> slots = parseSlots(st.getMissionsJson());
+        boolean changed = false;
+        for (StoredSlot s : slots) {
+            if (s.heroInstanceIds != null && s.heroInstanceIds.removeIf(id -> id != null && id == originalHeroInstanceId)) {
+                changed = true;
+            }
+        }
+        if (changed) {
+            st.setMissionsJson(writeSlots(slots));
+            stateRepo.save(st);
+        }
+    }
+
     // ------------------------------------------------------------------ Helpers
 
     private PlayerProfile lockMe() {

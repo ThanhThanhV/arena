@@ -11,9 +11,21 @@ export { hasHvbvUi };
 
 const ROMAN = ['', 'I', 'II', 'III', 'IV'];
 const SIGIL_QUALITY = { GREEN: 1, BLUE: 2, PURPLE: 3, RED: 5, GOLD: 6 };
+const RUNE_ICON_ID = { GREEN: 1401102, BLUE: 1401103, PURPLE: 1401104, RED: 1401105, GOLD: 1401106 };
 const TALENT_QUALITY = [0, 1, 3, 4, 5];
 // nhãn chỉ số Ấn Ký → icon thuộc tính gốc (TAB_Attribute.Icon)
 const ATTR_ICON = { 'HP': 2, 'Công': 3, 'Thủ': 4, 'Tốc Độ': 5, 'Bạo kích': 102, 'ST Bạo': 106, 'Miễn Thương': 110, 'CX Hiệu ứng': 108, 'Kháng H.Ứng': 109 };
+
+export function runeIconUrl(sg) {
+    const itemId = Number(sg?.originalItemId || RUNE_ICON_ID[sg?.grade] || 1401102);
+    return `/classic-game/res/icon/Item/item_${itemId}.png`;
+}
+
+function fmtStatVal(v) {
+    const s = String(v ?? '').trim();
+    if (!s) return '';
+    return (s.startsWith('+') || s.startsWith('-')) ? s : `+${s}`;
+}
 
 const SIGIL_CRAFT_TYPES = [
     { type: 'LIFE', name: 'Ấn Sinh Mệnh', desc: 'HP% + HP cố định' },
@@ -32,9 +44,9 @@ export async function openHvbvSigilCraft(onDone) {
     if (!list) return ui;
     let grade = 'PURPLE';
     const grades = [
-        { code: 'GREEN', label: 'Lục (5K Vàng • 25 TH)', color: '#16a34a' },
-        { code: 'BLUE', label: 'Lam (15K Vàng • 60 TH)', color: '#2563eb' },
-        { code: 'PURPLE', label: 'Tím (40K Vàng • 150 TH)', color: '#7c3aed' },
+        { code: 'GREEN', label: 'Lục (3K Vàng • 30 TH)', color: '#16a34a' },
+        { code: 'BLUE', label: 'Lam (8K Vàng • 80 TH)', color: '#2563eb' },
+        { code: 'PURPLE', label: 'Tím (20K Vàng • 200 TH)', color: '#7c3aed' },
     ];
 
     const render = () => {
@@ -71,7 +83,7 @@ export async function openHvbvSigilCraft(onDone) {
                 + 'background:#f7efe0;border:2px solid #cfb898;pointer-events:auto';
             const slot = document.createElement('div');
             slot.style.cssText = 'position:relative;width:78px;height:78px;flex:0 0 78px';
-            mountItem(slot, itemCell({ iconHtml: renderSigilIcon(t.type, grade, 78), quality: sigilQuality(grade), size: 78 }));
+            mountItem(slot, itemCell({ icon: runeIconUrl({ grade }), quality: sigilQuality(grade), size: 78 }));
             const info = document.createElement('div');
             info.style.cssText = 'flex:1;min-width:0';
             info.innerHTML = `<div style="font:800 19px system-ui;color:#5a2804">${t.name}</div>`
@@ -83,7 +95,7 @@ export async function openHvbvSigilCraft(onDone) {
             btn.onclick = () => withActionLock(async () => {
                 try {
                     const res = await GameApi.craftSigil(t.type, grade);
-                    await refreshState();
+                    await refreshState({ force: true });
                     showToast(res?.message || `Đúc thành công ${t.name}!`);
                     if (typeof onDone === 'function') await onDone();
                 } catch (e) {
@@ -113,7 +125,12 @@ function srcOf(html) {
 }
 
 function sigilCell(sg, extra = {}) {
-    return itemCell({ iconHtml: renderSigilIcon(sg.sigilType, sg.grade, 100), quality: sigilQuality(sg.grade), ...extra });
+    return itemCell({
+        icon: runeIconUrl(sg),
+        quality: sigilQuality(sg.grade),
+        lv: sg?.refineLevel > 0 ? `+${sg.refineLevel}` : '',
+        ...extra,
+    });
 }
 
 function sigilSkills(src) {
@@ -293,7 +310,10 @@ export async function openHvbvRuneSelect(preselectedIds, onConfirm) {
 // Dùng 3 ô đối xứng của ngũ giác gốc: trái (2), trên (3), phải (4). Ô 1, 5 ẩn vì game mình hợp 3→1.
 const COMPOSE_SLOTS = [3, 2, 4];
 
-export async function openHvbvRuneCompose(initialSigilId = null) {
+export async function openHvbvRuneCompose(initialSigilId = null, onDone = null) {
+    if (!Array.isArray(state.data?.sigils)) {
+        await refreshState({ force: true }).catch(() => {});
+    }
     const screen = await openHvbvScreen('UIEquip', { touchClose: false });
     ['Panel_equip', 'Panel_treasure', 'Panel_two', 'Panel_three', 'Image_equip_bg_1'].forEach(n => screen.hide(n));
     screen.show('Panel_runes');
@@ -312,16 +332,16 @@ export async function openHvbvRuneCompose(initialSigilId = null) {
     let selIds = [];
     const bag = () => (state.data?.sigils || []).filter(sg => !sg.equippedHeroId && !sg.equippedOriginalHeroInstanceId);
     const autoFill = (targetId) => {
-        const t = bag().find(s => s.id === targetId);
+        const t = bag().find(s => Number(s.id) === Number(targetId));
         if (!t) return [];
-        const same = bag().filter(s => s.id !== t.id && s.sigilType === t.sigilType && s.grade === t.grade).slice(0, 2);
+        const same = bag().filter(s => Number(s.id) !== Number(t.id) && s.sigilType === t.sigilType && s.grade === t.grade).slice(0, 2);
         return [t.id, ...same.map(s => s.id)];
     };
-    if (initialSigilId) selIds = autoFill(initialSigilId);
+    if (initialSigilId != null) selIds = autoFill(initialSigilId);
 
     const draw = () => {
         const p = state.data?.profile || { gold: 0 };
-        const sigs = selIds.map(id => bag().find(s => s.id === id)).filter(Boolean);
+        const sigs = selIds.map(id => bag().find(s => Number(s.id) === Number(id))).filter(Boolean);
         selIds = sigs.map(s => s.id);
         COMPOSE_SLOTS.forEach((slotNo, i) => {
             const panel = ui.el(`Panel_rune_${slotNo}`);
@@ -349,7 +369,7 @@ export async function openHvbvRuneCompose(initialSigilId = null) {
         if (ready) {
             const t = sigs[0];
             const nextGrade = { GREEN: 'BLUE', BLUE: 'PURPLE', PURPLE: 'RED', RED: 'GOLD' }[t.grade];
-            mountItem(high, itemCell({ iconHtml: renderSigilIcon(t.sigilType, nextGrade, 100), quality: sigilQuality(nextGrade), size: 96 }));
+            mountItem(high, itemCell({ icon: runeIconUrl({ grade: nextGrade }), quality: sigilQuality(nextGrade), size: 96 }));
             ui.text('Text_success', 'Tỉ lệ thành công 100%');
             const cost = ui.text('Text_success_cost_num', fmtCompact(t.synthesizeGoldCost));
             if (cost) cost.style.color = p.gold >= t.synthesizeGoldCost ? '' : '#ff3b3b';
@@ -379,9 +399,10 @@ export async function openHvbvRuneCompose(initialSigilId = null) {
             try {
                 const res = await GameApi.synthesizeSigil(selIds[0]);
                 showToast(res.message);
-                await refreshState();
+                await refreshState({ force: true });
                 selIds = res.sigil ? autoFill(res.sigil.id) : [];
                 draw();
+                if (typeof onDone === 'function') await onDone();
             } catch (e) { showToast(e.message, true); }
         });
     });
@@ -390,7 +411,29 @@ export async function openHvbvRuneCompose(initialSigilId = null) {
 }
 
 // ------------------------------------------------------------------ Đúc Lại Ấn Ký (UIRuneRecast)
-export async function openHvbvRuneRecast(sigilId) {
+export async function openHvbvRuneRecast(sigilId, opts = {}) {
+    const targetId = Number(sigilId);
+    const findInState = () => (state.data?.sigils || []).find(s => Number(s.id) === targetId) || null;
+    if (!findInState()) {
+        await refreshState({ force: true }).catch(() => {});
+    }
+    let currentSigil = findInState() || opts.sigil || null;
+    if (!currentSigil) {
+        showToast('Không tìm thấy Ấn Ký để Đúc Lại.', true);
+        return null;
+    }
+
+    const syncSigilIntoState = (updated) => {
+        if (!updated) return;
+        currentSigil = updated;
+        if (state.data) {
+            if (!Array.isArray(state.data.sigils)) state.data.sigils = [];
+            const idx = state.data.sigils.findIndex(s => Number(s.id) === Number(updated.id));
+            if (idx >= 0) state.data.sigils[idx] = updated;
+            else state.data.sigils.push(updated);
+        }
+    };
+
     const ui = await openHvbvScreen('UIRuneRecast');
     let lucky = false;
     ui.text('Text_before_word', 'Trước khi đúc');
@@ -406,28 +449,62 @@ export async function openHvbvRuneRecast(sigilId) {
     ['Button_up', 'Button_recast', 'Panel_recast_cost_2'].forEach(n => ui.hide(n));
     ui.click('Button_tips', () => showToast('Đúc Lại đổi ngẫu nhiên loại, thuộc tính và kỹ năng của Ấn Ký. Kết quả chờ ở cột "Sau khi đúc" — bấm Lưu để áp dụng.'));
     ui.click('Button_luck_des', () => showToast('Đúc Lại May Mắn: tốn ×2 nhưng tăng tỉ lệ kỹ năng cấp cao và +2 bảo hiểm mỗi lần.'));
+
+    // Cache & ẩn 4 template ngoài khung (x=1010) để không rò text placeholder và không bị hỏng khi vẽ lại nhiều lần
+    const tplBase = ui.el('Panel_base');
+    const tplSkill = ui.el('Panel_skill');
+    const tplRandBase = ui.el('Panel_random_base');
+    const tplRandSkill = ui.el('Panel_random_skill');
+    [tplBase, tplSkill, tplRandBase, tplRandSkill].forEach(el => {
+        if (el) el.classList.add('hvu-hide');
+    });
+    const cloneTpl = (tpl) => {
+        if (!tpl) return null;
+        const c = tpl.cloneNode(true);
+        c.classList.remove('hvu-hide');
+        c.style.left = '';
+        c.style.bottom = '';
+        c.dataset.clone = '1';
+        return wrapUi(c);
+    };
+
     const recastBtn = ui.el('Button_recast_start');
-    const recastLeft = recastBtn.style.left;
-    const upLeft = ui.el('Button_up').style.left;
+    const saveBtn = ui.el('Button_save');
+    const recastLeft = recastBtn ? recastBtn.style.left : '293.5px';
+    const upLeft = ui.el('Button_up')?.style.left || '117px';
+    if (saveBtn) {
+        saveBtn.style.zIndex = '10';
+        saveBtn.style.pointerEvents = 'auto';
+    }
+    if (recastBtn) {
+        recastBtn.style.zIndex = '10';
+        recastBtn.style.pointerEvents = 'auto';
+    }
 
     const fillBase = (listName, lines) => {
         const l = ui.el(listName);
+        if (!l) return;
         l.innerHTML = '';
+        l.style.flexDirection = 'column';
+        l.style.flexWrap = 'nowrap';
         (lines || []).forEach(st => {
-            const row = ui.clone('Panel_base');
+            const row = cloneTpl(tplBase);
+            if (!row) return;
             const url = attrIcon(st.label);
             if (url) row.img('Image_base_type', url);
-            row.text('Text_base_type', `${st.label}: ${st.value}`);
+            row.text('Text_base_type', `${st.label}: ${fmtStatVal(st.value)}`);
             l.appendChild(row.root);
         });
     };
     const fillSkills = (listName, skills) => {
         const l = ui.el(listName);
+        if (!l) return;
         l.innerHTML = '';
         l.style.flexDirection = 'column';
         l.style.flexWrap = 'nowrap';
         skills.forEach(sk => {
-            const row = ui.clone('Panel_skill');
+            const row = cloneTpl(tplSkill);
+            if (!row) return;
             row.img('Image_skill_icon_bg', qualityFrame(TALENT_QUALITY[sk.grade] || 0));
             const ic = srcOf(renderTalentIcon(sk.code, sk.grade, 68, 'skill'));
             if (ic) row.img('Image_skill_icon', ic);
@@ -446,11 +523,11 @@ export async function openHvbvRuneRecast(sigilId) {
     };
 
     const draw = () => {
-        const sg = (state.data?.sigils || []).find(s => s.id === sigilId);
+        const sg = currentSigil || findInState();
         if (!sg) { ui.close(); return; }
         const p = state.data?.profile || { gold: 0, sigilShards: 0 };
         mountItem(ui.el('Panel_rune_item'), sigilCell(sg));
-        ui.text('Text_rune_name', `${sg.typeName} (${sg.gradeName})`);
+        ui.text('Text_rune_name', `${sg.typeName} (${sg.gradeName})${sg.refineLevel > 0 ? ` +${sg.refineLevel}` : ''}`);
         fillBase('ListView_rune_base_before', sg.statLines);
         fillSkills('ListView_rune_skill_before', sigilSkills(sg));
 
@@ -460,21 +537,29 @@ export async function openHvbvRuneRecast(sigilId) {
             fillSkills('ListView_rune_skill_after', sigilSkills(pend));
         } else {
             const bl = ui.el('ListView_rune_base_after');
-            bl.innerHTML = '';
-            (sg.statLines || []).forEach(() => {
-                const r = ui.clone('Panel_random_base');
-                r.text('Text_random_base_des', 'Thuộc tính ngẫu nhiên');
-                bl.appendChild(r.root);
-            });
+            if (bl) {
+                bl.innerHTML = '';
+                bl.style.flexDirection = 'column';
+                bl.style.flexWrap = 'nowrap';
+                (sg.statLines || []).forEach(() => {
+                    const r = cloneTpl(tplRandBase);
+                    if (!r) return;
+                    r.text('Text_random_base_des', 'Thuộc tính ngẫu nhiên');
+                    bl.appendChild(r.root);
+                });
+            }
             const sl = ui.el('ListView_rune_skill_after');
-            sl.innerHTML = '';
-            sl.style.flexDirection = 'column';
-            sl.style.flexWrap = 'nowrap';
-            sigilSkills(sg).forEach(() => {
-                const r = ui.clone('Panel_random_skill');
-                r.text('Text_random_skill_des', 'Kỹ năng ngẫu nhiên');
-                sl.appendChild(r.root);
-            });
+            if (sl) {
+                sl.innerHTML = '';
+                sl.style.flexDirection = 'column';
+                sl.style.flexWrap = 'nowrap';
+                sigilSkills(sg).forEach(() => {
+                    const r = cloneTpl(tplRandSkill);
+                    if (!r) return;
+                    r.text('Text_random_skill_des', 'Kỹ năng ngẫu nhiên');
+                    sl.appendChild(r.root);
+                });
+            }
         }
 
         // chi phí: Mảnh Ấn Ký + Vàng (×2 khi May Mắn)
@@ -503,25 +588,44 @@ export async function openHvbvRuneRecast(sigilId) {
 
         // nút: có kết quả chờ → Lưu + Đúc Lại (sang trái); chưa có → Đúc Lại ở giữa
         ui.show('Button_save', Boolean(pend));
-        recastBtn.style.left = pend ? upLeft : recastLeft;
+        if (recastBtn) recastBtn.style.left = pend ? upLeft : recastLeft;
     };
 
     ui.click('CheckBox_luck', () => { lucky = !lucky; draw(); });
     ui.click(recastBtn, () => withActionLock(async () => {
         try {
-            const res = await GameApi.reforgeSigil(sigilId, lucky);
+            const res = await GameApi.reforgeSigil(targetId, lucky);
+            if (res?.sigil) {
+                syncSigilIntoState(res.sigil);
+                if (state.data?.profile) {
+                    const mult = lucky ? 2 : 1;
+                    state.data.profile.gold = Math.max(0, Number(state.data.profile.gold || 0) - Number(res.sigil.reforgeGoldCost || 0) * mult);
+                    state.data.profile.sigilShards = Math.max(0, Number(state.data.profile.sigilShards || 0) - Number(res.sigil.reforgeShardCost || 0) * mult);
+                }
+                draw();
+            }
             if (res && res.message) showToast(res.message);
-            await refreshState();
+            await refreshState({ force: true }).catch(() => {});
+            const latest = findInState();
+            if (latest) currentSigil = latest;
             draw();
-        } catch (e) { showToast(e.message, true); }
+            if (typeof opts.onChanged === 'function') await opts.onChanged();
+        } catch (e) { showToast(e.message || 'Không thể Đúc Lại Ấn Ký.', true); }
     }));
     ui.click('Button_save', () => withActionLock(async () => {
         try {
-            const res = await GameApi.saveSigilReforge(sigilId);
-            showToast(res.message);
-            await refreshState();
+            const res = await GameApi.saveSigilReforge(targetId);
+            if (res?.sigil) {
+                syncSigilIntoState(res.sigil);
+                draw();
+            }
+            showToast(res?.message || 'Đã lưu kết quả Đúc Lại!');
+            await refreshState({ force: true }).catch(() => {});
+            const latest = findInState();
+            if (latest) currentSigil = latest;
             draw();
-        } catch (e) { showToast(e.message, true); }
+            if (typeof opts.onChanged === 'function') await opts.onChanged();
+        } catch (e) { showToast(e.message || 'Không thể lưu kết quả Đúc Lại.', true); }
     }));
     draw();
     return ui;

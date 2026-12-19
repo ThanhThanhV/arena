@@ -21,7 +21,12 @@ public final class OriginalHeroCodexSkinDtos {
             int skinCount,
             boolean unlocked,
             boolean claimed,
-            long rewardGems
+            long rewardGems,
+            int rewardItemId,
+            String sex,
+            String weapon,
+            String born,
+            String biography
     ) {
     }
 

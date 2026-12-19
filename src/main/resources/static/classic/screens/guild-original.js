@@ -5,15 +5,54 @@ import { itemCell, openHvbvScreen } from '../engine/csb-ui.js';
 import { HERO_SCALE, SpineStage } from '../engine/spine-stage.js';
 import { GameApi } from '../core/api.js';
 import { escapeHtml, fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
-import { openComicConfirmModal } from '../core/confirm.js';
+import { openComicConfirmModal, openRewardModal, openRuleModal } from '../core/confirm.js';
 import { playBattle } from './battle.js';
 import { openLine } from './line.js';
+import { openRankDetail } from './rank.js';
 
 const ITEM_ICON = '/classic-game/res/icon/Item/item_';
 const HERO_HEAD = '/classic-game/res/icon/HeroHead/herohead_';
 const FALLBACK_BOSS_HEAD = `${HERO_HEAD}645021.png`;
 const fmt = (n) => Number(n || 0).toLocaleString('vi-VN');
 const rwText = (items) => (items || []).map(x => `${x.name} ×${fmt(x.count)}`).join(' • ') || '';
+
+const GUILD_COPY_RULE = {
+    title: 'Quy Tắc PB Guild',
+    sections: [
+        {
+            heading: 'Phó Bản Guild (Quy tắc #2)',
+            lines: [
+                '1. Mỗi lần khiêu chiến Thủ Vệ trong PB đều nhận Cống Hiến Guild và Vàng.',
+                '2. Sau khi diệt Thủ Vệ sẽ dựa vào xếp hạng sát thương tạo thành để phát thưởng qua Thư, người diệt nhận thêm thưởng kích sát, đồng thời Guild nhận EXP Guild.',
+                '3. Mỗi ngày có lượt khiêu chiến miễn phí (cài lại lúc 0h), ngoài ra có thể tốn Kim Cương mua thêm tối đa 2 lượt.',
+                '4. Càn quét kế thừa lượng sát thương lần khiêu chiến trước đó trong ngày để tổng kết và tiêu hao 1 lượt khiêu chiến.',
+                '5. Tốn 20 Kim Cương kích hoạt Buff công toàn Guild (+2%/cấp), tối đa tăng đến +20% lực công (10 cấp).',
+                '6. Mỗi phần thưởng diệt Thủ Vệ và thưởng xếp hạng một nhân vật chỉ nhận 1 lần/chương, đổi Guild cũng không nhận lại.',
+                '7. Sau khi đánh bại Thủ Vệ ải cuối cùng — Chương 150, Thủ Vệ tự động hồi sinh với mức thưởng sát thương cao.',
+            ],
+        },
+    ],
+};
+
+const GUILD_BOSS_RULE = {
+    title: 'Quy Tắc Thủ Lĩnh Guild',
+    sections: [
+        {
+            heading: 'Thủ Lĩnh Guild & Mốc Sát Thương',
+            lines: [
+                '1. Thủ Lĩnh Guild chia 10 bậc theo cấp nhân vật; mỗi ngày có 2 lượt khiêu chiến miễn phí (cài lại 0h).',
+                '2. Tổng sát thương gây ra trong ngày tích lũy để mở khóa 50 mốc rương thưởng (TAB_GuildBossReward).',
+                '3. Mỗi lượt tham chiến nhận ngay Cống Hiến Guild & Mảnh Ấn Ký, đồng thời lưu lịch sử trận đấu tại mục Video.',
+            ],
+        },
+    ],
+};
+
+function notifyGuildDots() {
+    window.dispatchEvent(new Event('hvbv:refresh-guild-dot'));
+    window.dispatchEvent(new Event('hvbv:refresh-mission-dot'));
+    window.dispatchEvent(new Event('hvbv:refresh-mail-dot'));
+}
 
 function makeTitleRibbon(el, text) {
     if (!el) return;
@@ -118,6 +157,7 @@ export async function openGuildActive(syncHall) {
                         render();
                         showToast(`${res.message} (${rwText(res.rewards)})`);
                         await refreshState();
+                        notifyGuildDots();
                         if (syncHall) await syncHall();
                     } catch (e) { showToast(e.message || 'Không thể nhận rương.', true); }
                 });
@@ -157,6 +197,7 @@ export async function openGuildActive(syncHall) {
                             data = res.overview;
                             render();
                             showToast(res.message);
+                            notifyGuildDots();
                             if (syncHall) await syncHall();
                         } catch (e) { showToast(e.message || 'Không thể nhận điểm.', true); }
                     });
@@ -209,20 +250,25 @@ export async function openGuildRed(syncHall) {
                     card.style.cssText = 'flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:12px;'
                         + 'background:linear-gradient(135deg,#fff4dc,#fde4b8);border:2px solid #d97706;pointer-events:auto';
                     const curName = r.itemId === 8001 ? 'Vàng' : 'Kim Cương';
+                    const sentToday = Number(r.sentToday || 0);
+                    const dailyLimit = Number(r.dailyLimit || 10);
+                    const reachedLimit = sentToday >= dailyLimit;
                     const left = document.createElement('div');
                     left.innerHTML = `<div style="font:900 20px HVBV-UTM,sans-serif;color:#991b1b">🧧 ${escapeHtml(r.name)}</div>`
                         + `<div style="font:700 15px system-ui;color:#5c3310;margin-top:4px">Tổng quỹ: <b>${fmt(r.itemCount)} ${curName}</b> • Chia <b>${r.issued} bao</b></div>`
-                        + `<div style="font:700 14px system-ui;color:#147a32;margin-top:2px">Người phát nhận ngay: +${fmt(r.fixedItemCount)} Huy Chương Vinh Dự</div>`;
+                        + `<div style="font:700 14px system-ui;color:#147a32;margin-top:2px">Người phát nhận ngay: +${fmt(r.fixedItemCount)} Huy Chương • Hôm nay: <b>${sentToday}/${dailyLimit}</b></div>`;
                     const btn = document.createElement('button');
                     btn.type = 'button';
-                    btn.style.cssText = 'padding:10px 18px;border-radius:10px;border:none;background:linear-gradient(180deg,#ef4444,#b91c1c);color:#fff;font:800 17px HVBV-UTM,sans-serif;cursor:pointer;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.3)';
-                    btn.textContent = `Phát (${fmt(r.sendCostGems)} KC)`;
+                    btn.disabled = reachedLimit;
+                    btn.style.cssText = `padding:10px 18px;border-radius:10px;border:none;background:${reachedLimit ? '#6b7280' : 'linear-gradient(180deg,#ef4444,#b91c1c)'};color:#fff;font:800 17px HVBV-UTM,sans-serif;cursor:${reachedLimit ? 'default' : 'pointer'};white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.3)`;
+                    btn.textContent = reachedLimit ? 'Đạt giới hạn' : `Phát (${fmt(r.sendCostGems)} KC)`;
                     btn.onclick = (ev) => {
                         ev.stopPropagation();
+                        if (reachedLimit) return;
                         withActionLock(async () => {
                             const ok = await openComicConfirmModal({
                                 title: `Phát ${r.name}`,
-                                desc: `Dùng ${fmt(r.sendCostGems)} Kim Cương để phát ${r.name} (${fmt(r.itemCount)} ${curName} chia ${r.issued} bao) cho toàn Bang?`,
+                                desc: `Dùng ${fmt(r.sendCostGems)} Kim Cương để phát ${r.name} (${fmt(r.itemCount)} ${curName} chia ${r.issued} bao) cho toàn Bang? (Còn ${dailyLimit - sentToday}/${dailyLimit} lượt hôm nay)`,
                                 confirmLabel: 'Phát ngay',
                             });
                             if (!ok) return;
@@ -233,6 +279,7 @@ export async function openGuildRed(syncHall) {
                                 render();
                                 showToast(res.message);
                                 await refreshState();
+                                notifyGuildDots();
                                 if (syncHall) await syncHall();
                             } catch (e) { showToast(e.message || 'Không thể phát Lì xì.', true); }
                         });
@@ -282,6 +329,7 @@ export async function openGuildRed(syncHall) {
                                 render();
                                 showToast(res.message);
                                 await refreshState();
+                                notifyGuildDots();
                                 if (syncHall) await syncHall();
                             } catch (err) { showToast(err.message || 'Không thể mở Lì xì.', true); }
                         });
@@ -305,9 +353,13 @@ export async function openGuildRed(syncHall) {
 export async function openGuildCopies(syncHall) {
     let data = await GameApi.getOriginalGuild();
     const ui = await openHvbvScreen('UIGuildCopies', { touchClose: false });
-    ['Panel_item', 'Panel_monster', 'Panel_player_hurt', 'Panel_buy', 'Button_raiding',
-        'Button_rewards', 'Button_gather', 'Button_tips', 'ListView_monster'].forEach(n => ui.hide(n));
+    ['Panel_item', 'Panel_monster', 'Panel_player_hurt',
+        'Button_rewards', 'Button_gather', 'ListView_monster'].forEach(n => ui.hide(n));
     ui.all('Button_back').forEach(b => ui.click(b, () => ui.close()));
+    ui.show('Button_tips', true);
+    ui.click('Button_tips', () => openRuleModal(GUILD_COPY_RULE));
+    ui.show('Button_raiding', true);
+    ui.show('Panel_buy', true);
 
     async function runCopyBattle(copySnap) {
         try {
@@ -323,11 +375,17 @@ export async function openGuildCopies(syncHall) {
                     render();
                     showToast(`${res.message}${res.rewards?.length ? ' • ' + rwText(res.rewards) : ''}`);
                     await refreshState();
+                    notifyGuildDots();
                     if (syncHall) await syncHall();
                 },
             });
         } catch (e) {
-            showToast(e.message || 'Không thể khiêu chiến PB Guild.', true);
+            if (String(e?.message || '').includes('Chưa bày trận')) {
+                showToast('Chưa bày trận — hãy xếp đội hình trước khi đánh PB Guild.', true);
+                openLine({ onBattle: () => runCopyBattle(copySnap) });
+            } else {
+                showToast(e.message || 'Không thể khiêu chiến PB Guild.', true);
+            }
         }
     }
 
@@ -359,13 +417,14 @@ export async function openGuildCopies(syncHall) {
             heroBox.style.justifyContent = 'center';
         }
 
-        ui.text('Text_buff_des', `Buff PB Guild Lv.${c.buffLevel} (+${c.buffLevel * 5}% ST)`);
+        ui.text('Text_buff_des', `Buff PB Guild Lv.${c.buffLevel}/10 (+${c.buffLevel * 2}% Công)`);
         const btnAct = ui.el('Button_activate');
         if (btnAct) {
             btnAct.style.width = '126px';
             btnAct.style.left = '80px';
+            btnAct.classList.toggle('hvu-disabled', c.buffLevel >= 10);
         }
-        const txtAct = ui.text('Text_activate', `Buff (${c.buffCostGems} KC)`);
+        const txtAct = ui.text('Text_activate', c.buffLevel >= 10 ? 'Đã tối đa' : `Buff (${c.buffCostGems} KC)`);
         if (txtAct) {
             txtAct.style.left = '0px';
             txtAct.style.width = '126px';
@@ -380,9 +439,51 @@ export async function openGuildCopies(syncHall) {
                 render();
                 showToast(res.message);
                 await refreshState();
+                notifyGuildDots();
                 if (syncHall) await syncHall();
             } catch (e) { showToast(e.message || 'Không thể tăng Buff.', true); }
         }));
+
+        // Panel_buy: hiển thị lượt mua còn lại & nút + mua thêm lượt PB Guild (Rule 2 #3)
+        const buyLeft = Number(c.buyLeft ?? 0);
+        const buyLimit = Number(c.buyLimit ?? 2);
+        const nextBuyCost = Number(c.nextBuyCostGems ?? 50);
+        const lastBuyDes = ui.text('Text_last_buy_des', 'Mua thêm:');
+        if (lastBuyDes) { lastBuyDes.style.left = '90px'; lastBuyDes.style.whiteSpace = 'nowrap'; }
+        const lastBuyNum = ui.text('Text_last_buy_num', `${buyLeft}/${buyLimit}`);
+        if (lastBuyNum) { lastBuyNum.style.left = '204px'; lastBuyNum.style.whiteSpace = 'nowrap'; }
+        const buyNumDes = ui.text('Text_buy_num_des', 'Lượt đánh:');
+        if (buyNumDes) { buyNumDes.style.left = '352px'; buyNumDes.style.whiteSpace = 'nowrap'; }
+        const buyNum = ui.text('Text_buy_num', `${c.attemptsLeft}/${c.attemptsLimit}`);
+        if (buyNum) { buyNum.style.left = '468px'; buyNum.style.whiteSpace = 'nowrap'; }
+        const btnAdd = ui.el('Button_add_num');
+        if (btnAdd) {
+            btnAdd.classList.toggle('hvu-disabled', buyLeft <= 0);
+            btnAdd.onclick = (ev) => {
+                ev.stopPropagation();
+                if (buyLeft <= 0) { showToast('Đã hết lượt mua thêm PB Guild hôm nay.', true); return; }
+                withActionLock(async () => {
+                    const ok = await openComicConfirmModal({
+                        ribbonPrefix: 'Mua lượt',
+                        ribbonAccent: 'PB Guild',
+                        sectionTitle: c.name,
+                        title: 'Mua thêm 1 lượt khiêu chiến?',
+                        desc: `Dùng ${fmt(nextBuyCost)} Kim Cương để mua thêm 1 lượt khiêu chiến PB Guild (còn ${buyLeft}/${buyLimit} lượt mua hôm nay).`,
+                        confirmLabel: `Mua (${fmt(nextBuyCost)} KC)`,
+                    });
+                    if (!ok) return;
+                    try {
+                        const res = await GameApi.buyOriginalGuildCopyAttempt();
+                        data = res.overview;
+                        render();
+                        showToast(res.message);
+                        await refreshState();
+                        notifyGuildDots();
+                        if (syncHall) await syncHall();
+                    } catch (e) { showToast(e.message || 'Không thể mua lượt PB Guild.', true); }
+                });
+            };
+        }
 
         const paintDrops = (listName, items) => {
             const list = ui.el(listName);
@@ -426,6 +527,52 @@ export async function openGuildCopies(syncHall) {
                 openLine({ onBattle: () => runCopyBattle(c) });
             };
         }
+
+        // Button_raiding: Càn quét kế thừa sát thương lần đánh trước (Rule 2 #4)
+        const btnRaid = ui.el('Button_raiding');
+        if (btnRaid) {
+            const canSweep = !!c.canSweep;
+            btnRaid.classList.toggle('hvu-disabled', !canSweep);
+            const tr = ui.text('Text_raiding', 'Càn quét');
+            if (tr) {
+                tr.style.left = '0px';
+                tr.style.width = '100%';
+                tr.style.justifyContent = 'center';
+                tr.style.fontSize = '19px';
+                tr.style.whiteSpace = 'nowrap';
+            }
+            btnRaid.onclick = (ev) => {
+                ev.stopPropagation();
+                if (c.attemptsLeft <= 0) { showToast('Đã hết lượt khiêu chiến PB Guild hôm nay.', true); return; }
+                if (!c.lastCopyDamage || c.lastCopyDamage <= 0) {
+                    showToast('Hãy khiêu chiến PB Guild ít nhất 1 lần trong ngày để mở Càn quét.', true);
+                    return;
+                }
+                withActionLock(async () => {
+                    try {
+                        const res = await GameApi.sweepOriginalGuildCopy();
+                        data = res.overview;
+                        render();
+                        showToast(res.message);
+                        if (res.rewards?.length) {
+                            openRewardModal({
+                                title: 'Thưởng Càn Quét PB Guild',
+                                subtitle: `Gây ${fmt(res.damageDealt)} sát thương${res.bossDefeated ? ' • Đã hạ gục Thủ Vệ!' : ''}`,
+                                items: res.rewards.map(it => ({
+                                    icon: `${ITEM_ICON}${it.icon || it.itemId}.png`,
+                                    quality: it.quality || 3,
+                                    count: fmtCompact(it.count),
+                                    name: it.name,
+                                })),
+                            });
+                        }
+                        await refreshState();
+                        notifyGuildDots();
+                        if (syncHall) await syncHall();
+                    } catch (e) { showToast(e.message || 'Không thể Càn quét PB Guild.', true); }
+                });
+            };
+        }
     }
 
     render();
@@ -438,9 +585,14 @@ export async function openGuildCopies(syncHall) {
 export async function openGuildWorldBoss(syncHall) {
     let data = await GameApi.getOriginalGuild();
     const ui = await openHvbvScreen('UIGuildBoss', { touchClose: false });
-    ['Button_rank', 'Button_rank_reward', 'Button_book', 'Button_auction', 'Button_skill', 'Button_sweep',
-        'ListView_skill', 'Panel_item', 'Panel_hero', 'Panel_boss', 'Button_ques', 'Text_last_time',
+    ['Button_rank_reward', 'Button_book', 'Button_auction', 'Button_skill', 'Button_sweep',
+        'ListView_skill', 'Panel_item', 'Panel_hero', 'Panel_boss', 'Text_last_time',
         'Text_time', 'Text_booked', 'Image_3'].forEach(n => ui.hide(n));
+    ui.show('Button_ques', true);
+    ui.click('Button_ques', () => openRuleModal(GUILD_BOSS_RULE));
+    ui.show('Button_rank', true);
+    ui.text('Text_1', 'Xếp hạng');
+    ui.click('Button_rank', () => openRankDetail('GUILD', 'Bảng Bang Hội'));
 
     let bossStage = null;
     const closeSelf = () => {
@@ -503,11 +655,17 @@ export async function openGuildWorldBoss(syncHall) {
                     render();
                     showToast(`${res.message}${res.rewards?.length ? ' • ' + rwText(res.rewards) : ''}`);
                     await refreshState();
+                    notifyGuildDots();
                     if (syncHall) await syncHall();
                 },
             });
         } catch (e) {
-            showToast(e.message || 'Không thể khiêu chiến Thủ Lĩnh.', true);
+            if (String(e?.message || '').includes('Chưa bày trận')) {
+                showToast('Chưa bày trận — hãy xếp đội hình trước khi đánh Thủ Lĩnh Guild.', true);
+                openLine({ onBattle: () => runBossBattle(bossSnap) });
+            } else {
+                showToast(e.message || 'Không thể khiêu chiến Thủ Lĩnh.', true);
+            }
         }
     }
 
@@ -615,6 +773,7 @@ export async function openGuildWorldBoss(syncHall) {
                             render();
                             showToast(`${res.message} (${rwText(res.rewards)})`);
                             await refreshState();
+                            notifyGuildDots();
                             if (syncHall) await syncHall();
                         } catch (e) { showToast(e.message || 'Không thể nhận mốc.', true); }
                     });

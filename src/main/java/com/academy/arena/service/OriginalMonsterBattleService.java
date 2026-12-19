@@ -48,6 +48,15 @@ public class OriginalMonsterBattleService {
         return fightWithTeam(team, "Chưa bày trận", spawns, monsters, skills, stageNumber, stageCode, title, fightGround, bossShow, seed);
     }
 
+    /** Đánh theo loại đội hình chuẩn {@code lineup_pb.LINEUPTYPE} (tích hợp I4); đội trống trả lỗi "Chưa bày trận". */
+    public BattleReportDto fightForLineupType(PlayerProfile p, int lineupType, List<MonsterSpawn> spawns,
+                                              LongFunction<Monster> monsters, LongFunction<OriginalHeroSkillLevel> skills,
+                                              int stageNumber, String stageCode, String title,
+                                              int fightGround, boolean bossShow, long seed) {
+        CombatTeamBuilderService.TeamBuild team = teamBuilder.buildModeFormationTeam(p, lineupType);
+        return fightWithTeam(team, "Chưa bày trận", spawns, monsters, skills, stageNumber, stageCode, title, fightGround, bossShow, seed);
+    }
+
     public BattleReportDto fightWithTeam(CombatTeamBuilderService.TeamBuild team, String emptyTeamMessage,
                                          List<MonsterSpawn> spawns, LongFunction<Monster> monsters,
                                          LongFunction<OriginalHeroSkillLevel> skills, int stageNumber, String stageCode,

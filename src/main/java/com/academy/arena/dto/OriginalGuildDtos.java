@@ -50,7 +50,9 @@ public final class OriginalGuildDtos {
             long itemCount,
             int sendCostGems,
             int fixedItemId,
-            long fixedItemCount
+            long fixedItemCount,
+            int sentToday,
+            int dailyLimit
     ) { }
 
     public record RedEnvelopeEntryDto(
@@ -81,7 +83,12 @@ public final class OriginalGuildDtos {
             int attemptsLimit,
             long myDamageToday,
             List<RewardItemDto> hitRewards,
-            List<RewardItemDto> killRewards
+            List<RewardItemDto> killRewards,
+            int buyLeft,
+            int buyLimit,
+            int nextBuyCostGems,
+            long lastCopyDamage,
+            boolean canSweep
     ) { }
 
     public record BossRewardMilestoneDto(
@@ -121,7 +128,8 @@ public final class OriginalGuildDtos {
             List<RedEnvelopeEntryDto> redEnvelopes,
             CopyChapterDto copy,
             GuildBossOverviewDto boss,
-            List<GuildLogDto> logs
+            List<GuildLogDto> logs,
+            boolean hasRedDot
     ) { }
 
     public record GuildActionResultDto(

@@ -58,6 +58,12 @@ public class OriginalHeroInstanceProgressionService {
     private ObjectProvider<OriginalDuelDiskService> duelDiskServiceProvider;
     private ObjectProvider<OriginalGuildService> guildServiceProvider;
     private ObjectProvider<OriginalFavorService> favorServiceProvider;
+    private ObjectProvider<ResonanceService> resonanceServiceProvider;
+
+    @Autowired(required = false)
+    public void setResonanceServiceProvider(ObjectProvider<ResonanceService> resonanceServiceProvider) {
+        this.resonanceServiceProvider = resonanceServiceProvider;
+    }
 
     @Autowired(required = false)
     public void setMissionService(OriginalMissionService missionService) {
@@ -135,6 +141,14 @@ public class OriginalHeroInstanceProgressionService {
         OriginalHeroInstance instance = heroRepository.findByIdAndPlayerId(heroInstanceId, player.getId())
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Không tìm thấy tướng gốc #" + heroInstanceId + " trong tài khoản."));
+        if (resonanceServiceProvider != null) {
+            ResonanceService rs = resonanceServiceProvider.getIfAvailable();
+            if (rs != null && rs.isHeroInResonanceSlot(player.getId(), instance.getId())) {
+                throw new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.CONFLICT,
+                        "Tướng đang nằm trong ô Tháp Cộng Hưởng không thể tăng cấp trực tiếp (Luật 21).");
+            }
+        }
 
         JsonNode progression = progressionCatalog.getHero(instance.getOriginalHeroId());
         JsonNode canonicalHero = heroCatalog.getHero(instance.getOriginalHeroId());
@@ -185,6 +199,14 @@ public class OriginalHeroInstanceProgressionService {
         OriginalHeroInstance instance = heroRepository.findByIdAndPlayerId(heroInstanceId, player.getId())
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Không tìm thấy tướng gốc #" + heroInstanceId + " trong tài khoản."));
+        if (resonanceServiceProvider != null) {
+            ResonanceService rs = resonanceServiceProvider.getIfAvailable();
+            if (rs != null && rs.isHeroInResonanceSlot(player.getId(), instance.getId())) {
+                throw new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.CONFLICT,
+                        "Tướng đang nằm trong ô Tháp Cộng Hưởng không thể tăng cấp trực tiếp (Luật 21).");
+            }
+        }
 
         int currentBreakthroughLevel = Math.max(0, instance.getBreakthrough());
         if (instance.getLevel() <= 0) instance.setLevel(1);
@@ -331,6 +353,18 @@ public class OriginalHeroInstanceProgressionService {
         List<RelicInstance> relics = relicRepository != null
                 ? relicRepository.findByPlayerIdAndEquippedOriginalHeroInstanceId(playerId, instance.getId())
                 : List.of();
+        // F20 (I2): áp dụng Kế Thừa Trang Bị (Luật 108) nếu tướng là con trong chuỗi kế thừa
+        if (resonanceServiceProvider != null) {
+            ResonanceService rs = resonanceServiceProvider.getIfAvailable();
+            ResonanceService.InheritedLoadoutOverlay inh = rs != null
+                    ? rs.resolveInheritedLoadout(playerId, instance.getId()) : null;
+            if (inh != null) {
+                if (inh.equips() != null && !inh.equips().isEmpty()) eqs = inh.equips();
+                if (inh.sigils() != null) sigils = inh.sigils();
+                if (inh.talents() != null) talents = inh.talents();
+                if (inh.relics() != null) relics = inh.relics();
+            }
+        }
         HeroRole role = OriginalHeroStatCalculatorService.mapHeroTypeToRole(combatProfile.base().type());
         int techLv = 0;
         if (guildTechRepository != null) {

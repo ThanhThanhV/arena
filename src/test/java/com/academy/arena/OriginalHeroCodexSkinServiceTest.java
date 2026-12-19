@@ -78,11 +78,18 @@ class OriginalHeroCodexSkinServiceTest {
 
         OriginalCodexOverviewDto unlocked = codexSkinService.getCodex();
         assertThat(unlocked.unlockedCount()).isEqualTo(1);
-        assertThat(unlocked.claimableGems()).isEqualTo(200L);
+        assertThat(unlocked.claimableGems()).isEqualTo(50L);
+        var tohkaEntry = unlocked.entries().stream()
+                .filter(e -> e.originalHeroId() == 41514L)
+                .findFirst().orElseThrow();
+        assertThat(tohkaEntry.sex()).isEqualTo("Nữ");
+        assertThat(tohkaEntry.weapon()).isEqualTo("Sandalphon");
+        assertThat(tohkaEntry.born()).isEqualTo("Tengu");
+        assertThat(tohkaEntry.biography()).contains("Tinh Linh Kiếm");
 
         OriginalCodexClaimResultDto claim = codexSkinService.claimCodex(41514L);
-        assertThat(claim.gemsAwarded()).isEqualTo(200L);
-        assertThat(claim.totalGems()).isEqualTo(2_200L);
+        assertThat(claim.gemsAwarded()).isEqualTo(50L);
+        assertThat(claim.totalGems()).isEqualTo(2_050L);
 
         assertThatThrownBy(() -> codexSkinService.claimCodex(41514L))
                 .isInstanceOf(IllegalStateException.class);

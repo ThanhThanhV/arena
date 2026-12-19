@@ -32,6 +32,10 @@ public class OriginalHeroUploadState {
     /** Ngày gần nhất đã nhận Anh Linh Chi Lễ hằng ngày. */
     private LocalDate lastDailyGiftDate;
 
+    /** Điểm Anh Linh cao nhất từng đạt (reader.herosave.maxsouce — dùng xét mốc Thành Tựu). */
+    @Column(name = "peak_score", nullable = false, columnDefinition = "int default 0")
+    private int peakScore = 0;
+
     public Long getId() { return id; }
     public Long getPlayerId() { return playerId; }
     public void setPlayerId(Long playerId) { this.playerId = playerId; }
@@ -44,4 +48,7 @@ public class OriginalHeroUploadState {
 
     public LocalDate getLastDailyGiftDate() { return lastDailyGiftDate; }
     public void setLastDailyGiftDate(LocalDate lastDailyGiftDate) { this.lastDailyGiftDate = lastDailyGiftDate; }
+
+    public int getPeakScore() { return peakScore; }
+    public void setPeakScore(int peakScore) { this.peakScore = Math.max(0, peakScore); }
 }

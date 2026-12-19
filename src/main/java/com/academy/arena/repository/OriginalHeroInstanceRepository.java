@@ -16,6 +16,10 @@ public interface OriginalHeroInstanceRepository extends JpaRepository<OriginalHe
     long countByPlayerId(Long playerId);
     void deleteByPlayerId(Long playerId);
 
+    /** PERF-2: danh sách người chơi có ít nhất 1 tướng gốc (không nạp hàng nghìn entity như findAll()). */
+    @Query("select distinct h.playerId from OriginalHeroInstance h where h.playerId is not null")
+    List<Long> findDistinctOwnerPlayerIds();
+
     /**
      * Revision fingerprint for the player's canonical collection.
      * @Version changes on every managed entity update; count/max id also detect inserts/deletes.

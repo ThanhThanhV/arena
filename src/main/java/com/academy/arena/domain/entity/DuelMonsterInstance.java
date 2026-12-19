@@ -8,10 +8,11 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "duel_monsters")
+@Table(name = "duel_monsters", indexes = @Index(name = "idx_duel_monsters_player", columnList = "player_id"))
 public class DuelMonsterInstance {
 
     @Id

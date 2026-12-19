@@ -35,8 +35,19 @@ public class CombatEngineService {
             String name,
             String colorHex,
             int level,
-            ArtifactDefinition definition
+            ArtifactDefinition definition,
+            double refineDmgBonusPct,
+            double blessingAtkPct,
+            double extraTargetChance
     ) {
+        public ArtifactCombatSpec(
+                String code,
+                String name,
+                String colorHex,
+                int level,
+                ArtifactDefinition definition) {
+            this(code, name, colorHex, level, definition, 0.0, 0.0, 0.0);
+        }
     }
 
     public record DuelMonsterCombatSlot(
@@ -459,15 +470,35 @@ public class CombatEngineService {
         if (aliveAllies.isEmpty()) return;
 
         double avgTeamAtk = aliveAllies.stream().mapToLong(CombatUnit::getEffectiveAtk).average().orElse(300.0);
-        List<CombatUnit> targets = resolveTargets(null, def.skillTargetType(), allies, foes, rng);
+        // Luật 116 #2 (Chúc Phúc Thần Khí): lấy lực công của anh hùng lực chiến thấp nhất trong đội hình ra trận chuyển đổi
+        long lowestPowerAllyAtk = aliveAllies.stream()
+                .min(java.util.Comparator.comparingLong(u -> u.getMaxHp() / 8L + u.getEffectiveAtk() * 3L + u.getEffectiveDef() * 2L + u.getEffectiveSpd() * 25L))
+                .map(CombatUnit::getEffectiveAtk)
+                .orElse(0L);
+        List<CombatUnit> targets = new ArrayList<>(resolveTargets(null, def.skillTargetType(), allies, foes, rng));
+        // Luật 116 #3 (Giải Phong Ấn Thần Khí): khi thi triển có xác suất tấn công thêm +1 mục tiêu địch
+        if (isOriginalArtifact && def.damageMult() > 0.0 && spec.extraTargetChance() > 0.0
+                && rng.nextDouble() < spec.extraTargetChance()) {
+            List<CombatUnit> extraPool = foes.stream()
+                    .filter(CombatUnit::isAlive)
+                    .filter(f -> !targets.contains(f))
+                    .toList();
+            if (!extraPool.isEmpty()) {
+                targets.add(extraPool.get(rng.nextInt(extraPool.size())));
+            }
+        }
 
         for (CombatUnit target : targets) {
             if (!target.isAlive()) continue;
             if (def.damageMult() > 0.0) {
                 long dmg;
                 if (isOriginalArtifact) {
-                    // Chuẩn TAB_Skill 600001..600005: gây ST thực cố định theo cấp kỹ năng (bỏ qua phòng thủ)
-                    dmg = ORIGINAL_ARTIFACT_TRUE_DMG[slvIdx];
+                    // Chuẩn TAB_Skill 600001..600005 + Luật 6 #4 (Tinh Luyện) + Luật 116 #2 (Chúc Phúc)
+                    long baseTrue = ORIGINAL_ARTIFACT_TRUE_DMG[slvIdx];
+                    double refineMult = 1.0 + Math.max(0.0, spec.refineDmgBonusPct());
+                    long blessBonus = spec.blessingAtkPct() > 0.0
+                            ? Math.round(lowestPowerAllyAtk * spec.blessingAtkPct()) : 0L;
+                    dmg = Math.max(1L, Math.round(baseTrue * refineMult) + blessBonus);
                 } else {
                     double raw = avgTeamAtk * def.damageMult() * lvScale;
                     double mitigation = 1000.0 / (1000.0 + Math.max(0L, target.getEffectiveDef()));

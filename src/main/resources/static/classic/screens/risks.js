@@ -860,6 +860,7 @@ async function openDispatchModal(mission) {
             ui.close();
             renderRisks();
             refreshState().catch(() => {});
+            window.dispatchEvent(new Event('hvbv:refresh-risks-dot'));
         } catch (err) {
             showToast(err?.message || 'Phái cử thất bại', true);
         }
@@ -1176,7 +1177,7 @@ function renderRisks() {
                         }
                         const ok = await openComicConfirmModal({
                             title: 'Tăng Tốc Lịch Luyện',
-                            message: dynCost > 0
+                            desc: dynCost > 0
                                 ? `Dùng ${fmt(dynCost)} Kim Cương để hoàn thành ngay nhiệm vụ "${m.name}"?`
                                 : `Hoàn thành miễn phí nhiệm vụ "${m.name}" ngay bây giờ?`,
                             confirmLabel: 'Tăng tốc',
@@ -1188,6 +1189,7 @@ function renderRisks() {
                         showToast(res.message || 'Đã tăng tốc hoàn thành!');
                         renderRisks();
                         refreshState().catch(() => {});
+                        window.dispatchEvent(new Event('hvbv:refresh-risks-dot'));
                     } catch (err) {
                         showToast(err?.message || 'Tăng tốc thất bại', true);
                     }
@@ -1204,6 +1206,8 @@ function renderRisks() {
                         overview = res.overview;
                         renderRisks();
                         refreshState().catch(() => {});
+                        window.dispatchEvent(new Event('hvbv:refresh-risks-dot'));
+                        window.dispatchEvent(new Event('hvbv:refresh-mission-dot'));
                         if (res.rewards && res.rewards.length > 0) {
                             await openRewardModal({
                                 title: 'NHẬN THƯỞNG',
@@ -1393,7 +1397,7 @@ export async function openRisks() {
             if (hasHighIdle) {
                 const ok = await openComicConfirmModal({
                     title: 'Xác Nhận Làm Mới',
-                    message: 'Chưa nhận nhiệm vụ Lịch Luyện Tím trở lên, xác nhận tiếp tục làm mới?',
+                    desc: 'Chưa nhận nhiệm vụ Lịch Luyện Tím trở lên, xác nhận tiếp tục làm mới?',
                     confirmLabel: 'Làm mới',
                     cancelLabel: 'Hủy',
                 });
@@ -1405,7 +1409,7 @@ export async function openRisks() {
                 }
                 const ok = await openComicConfirmModal({
                     title: 'Làm Mới Nhiệm Vụ',
-                    message: `Dùng ${fmt(gemCost)} Kim Cương để làm mới các nhiệm vụ chưa phái cử?`,
+                    desc: `Dùng ${fmt(gemCost)} Kim Cương để làm mới các nhiệm vụ chưa phái cử?`,
                     confirmLabel: 'Làm mới',
                     cancelLabel: 'Hủy',
                 });
@@ -1417,6 +1421,7 @@ export async function openRisks() {
             showToast(res.message || 'Đã làm mới nhiệm vụ Lịch Luyện!');
             renderRisks();
             refreshState().catch(() => {});
+            window.dispatchEvent(new Event('hvbv:refresh-risks-dot'));
         } catch (err) {
             showToast(err?.message || 'Làm mới thất bại', true);
         }
@@ -1435,6 +1440,8 @@ export async function openRisks() {
             overview = res.overview;
             renderRisks();
             refreshState().catch(() => {});
+            window.dispatchEvent(new Event('hvbv:refresh-risks-dot'));
+            window.dispatchEvent(new Event('hvbv:refresh-mission-dot'));
             if (res.rewards && res.rewards.length > 0) {
                 await openRewardModal({
                     title: 'NHẬN THƯỞNG',

@@ -23,6 +23,8 @@ import com.academy.arena.repository.GuildRepository;
 import com.academy.arena.repository.HeroInstanceRepository;
 import com.academy.arena.repository.OriginalHeroInstanceRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -47,9 +49,11 @@ import java.util.stream.Collectors;
 @Service
 public class SocialService {
 
-    public static final int MAX_FRIENDS = 30;
-    public static final int GIFT_POINTS = 5;
-    public static final int DAILY_GIFT_CLAIM_LIMIT = 20;
+    public static final int MAX_FRIENDS = 100; // TAB_GlobleValue[116]
+    public static final int GIFT_POINTS = 20; // TAB_Gift[2] -> DropID 3101 (20x 8027 Quà Bạn Bè)
+    public static final long GIFT_GOLD_REWARD = 10_000L; // TAB_Gift[1,2] -> DropID 3101/3102 (10.000 Vàng)
+    public static final int DAILY_GIFT_SEND_GOLD_LIMIT = 10; // TAB_Gift[1]
+    public static final int DAILY_GIFT_CLAIM_LIMIT = 20; // TAB_Gift[2]
     private static final Duration ONLINE_WINDOW = Duration.ofMinutes(3);
 
     private final PlayerBootstrapService bootstrapService;
@@ -152,7 +156,7 @@ public class SocialService {
                     Friendship f = mine.get(p.getId());
                     String relation = f == null ? (incoming.contains(p.getId()) ? "INCOMING" : "NONE")
                             : Friendship.ACCEPTED.equals(f.getStatus()) ? "FRIEND" : "OUTGOING";
-                    return brief(p, relation, false, false);
+                    return brief(p, relation, false, false, true);
                 })
                 .toList();
         return new FriendSearchDto(results);
@@ -227,17 +231,24 @@ public class SocialService {
     }
 
     private OriginalMissionService missionService;
+    private OriginalRewardService rewardService;
 
     @Autowired(required = false)
     public void setMissionService(OriginalMissionService missionService) {
         this.missionService = missionService;
     }
 
-    /** Tặng quà cho 1 bạn (friendId) hoặc tất cả bạn (friendId = null). Mỗi bạn 1 lần/ngày. */
+    @Autowired(required = false)
+    public void setRewardService(OriginalRewardService rewardService) {
+        this.rewardService = rewardService;
+    }
+
+    /** Tặng quà cho 1 bạn (friendId) hoặc tất cả bạn (friendId = null). Mỗi bạn 1 lần/ngày; 10 lượt đầu/ngày nhận 10.000 Vàng (TAB_Gift[1]). */
     @Transactional
     public FriendsOverviewDto sendGift(Long friendId) {
         PlayerProfile me = bootstrapService.getOrCreateDefaultPlayer();
         me = playerRepo.findByIdForUpdate(me.getId()).orElseThrow();
+        resetGiftCounter(me);
         LocalDate today = GameTime.today();
         int sent = 0;
         for (Friendship f : friendRepo.findByPlayerIdForUpdate(me.getId())) {
@@ -254,6 +265,17 @@ public class SocialService {
         }
         if (sent == 0) {
             throw new IllegalStateException(friendId == null ? "Hôm nay bạn đã tặng quà cho tất cả bạn bè." : "Hôm nay đã tặng quà cho bạn này rồi.");
+        }
+        int goldSlots = Math.max(0, Math.min(sent, DAILY_GIFT_SEND_GOLD_LIMIT - me.getFriendGiftSendCount()));
+        if (goldSlots > 0) {
+            me.setFriendGiftSendCount(me.getFriendGiftSendCount() + goldSlots);
+            long goldGain = goldSlots * GIFT_GOLD_REWARD;
+            if (rewardService != null) {
+                rewardService.grant(me, List.of(new OriginalDropService.ItemStack(OriginalRewardService.GOLD, goldGain)));
+            } else {
+                me.setGold(me.getGold() + goldGain);
+            }
+            playerRepo.save(me);
         }
         if (missionService != null) {
             missionService.recordProgress(me.getId(), OriginalMissionService.TYPE_FRIEND_GIFT, sent);
@@ -279,7 +301,7 @@ public class SocialService {
         waiting.setGiftUnclaimed(false);
         friendRepo.save(waiting);
         me.setFriendGiftClaims(me.getFriendGiftClaims() + 1);
-        me.setFriendshipPoints(me.getFriendshipPoints() + GIFT_POINTS);
+        grantFriendGiftClaimRewards(me, 1);
         playerRepo.save(me);
         return overview(me);
     }
@@ -366,9 +388,23 @@ public class SocialService {
             taken++;
         }
         me.setFriendGiftClaims(me.getFriendGiftClaims() + taken);
-        me.setFriendshipPoints(me.getFriendshipPoints() + taken * GIFT_POINTS);
+        grantFriendGiftClaimRewards(me, taken);
         playerRepo.save(me);
         return overview(me);
+    }
+
+    /** Trao quà nhận từ bạn bè theo TAB_Gift[2] / DropID 3101 (20x 8027 Quà Bạn Bè + 10.000 Vàng mỗi quà) qua OriginalRewardService I1. */
+    private void grantFriendGiftClaimRewards(PlayerProfile me, int count) {
+        if (count <= 0) return;
+        if (rewardService != null) {
+            rewardService.grant(me, List.of(
+                    new OriginalDropService.ItemStack(OriginalRewardService.FRIENDSHIP_GIFT, (long) count * GIFT_POINTS),
+                    new OriginalDropService.ItemStack(OriginalRewardService.GOLD, (long) count * GIFT_GOLD_REWARD)
+            ));
+        } else {
+            me.setFriendshipPoints(me.getFriendshipPoints() + count * GIFT_POINTS);
+            me.setGold(me.getGold() + (long) count * GIFT_GOLD_REWARD);
+        }
     }
 
     // ---------------------------------------------------------------- Bang hội
@@ -413,6 +449,10 @@ public class SocialService {
         Friendship back = friendRepo.findByPlayerIdAndFriendId(other, self).orElseGet(() -> new Friendship(other, self, Friendship.ACCEPTED));
         back.setStatus(Friendship.ACCEPTED);
         friendRepo.save(back);
+        if (missionService != null) {
+            missionService.recordProgress(self, OriginalMissionService.TYPE_ADD_FRIEND, 1);
+            missionService.recordProgress(other, OriginalMissionService.TYPE_ADD_FRIEND, 1);
+        }
     }
 
     /**
@@ -441,6 +481,7 @@ public class SocialService {
         if (!today.equals(me.getFriendGiftDate())) {
             me.setFriendGiftDate(today);
             me.setFriendGiftClaims(0);
+            me.setFriendGiftSendCount(0);
         }
     }
 
@@ -465,21 +506,22 @@ public class SocialService {
 
         List<PlayerBriefDto> friends = mine.stream()
                 .filter(f -> Friendship.ACCEPTED.equals(f.getStatus()) && profiles.containsKey(f.getFriendId()))
-                .map(f -> brief(profiles.get(f.getFriendId()), "FRIEND", today.equals(f.getGiftSentDate()), giftsToMe.containsKey(f.getFriendId())))
+                .map(f -> brief(profiles.get(f.getFriendId()), "FRIEND", today.equals(f.getGiftSentDate()), giftsToMe.containsKey(f.getFriendId()), true))
                 .sorted(Comparator.comparing(PlayerBriefDto::online).reversed()
                         .thenComparing(Comparator.comparingLong(PlayerBriefDto::power).reversed()))
                 .toList();
         List<PlayerBriefDto> outgoing = mine.stream()
                 .filter(f -> Friendship.PENDING.equals(f.getStatus()) && profiles.containsKey(f.getFriendId()))
-                .map(f -> brief(profiles.get(f.getFriendId()), "OUTGOING", false, false))
+                .map(f -> brief(profiles.get(f.getFriendId()), "OUTGOING", false, false, true))
                 .toList();
         List<PlayerBriefDto> incoming = incomingRows.stream()
                 .filter(f -> profiles.containsKey(f.getPlayerId()))
-                .map(f -> brief(profiles.get(f.getPlayerId()), "INCOMING", false, false))
+                .map(f -> brief(profiles.get(f.getPlayerId()), "INCOMING", false, false, true))
                 .toList();
         int waiting = (int) friends.stream().filter(PlayerBriefDto::giftWaiting).count();
+        boolean hasRedDot = !incoming.isEmpty() || (waiting > 0 && me.getFriendGiftClaims() < DAILY_GIFT_CLAIM_LIMIT);
         return new FriendsOverviewDto(friends, incoming, outgoing, MAX_FRIENDS, waiting, GIFT_POINTS,
-                me.getFriendGiftClaims(), DAILY_GIFT_CLAIM_LIMIT, me.getFriendshipPoints());
+                me.getFriendGiftClaims(), DAILY_GIFT_CLAIM_LIMIT, me.getFriendshipPoints(), hasRedDot);
     }
 
     PlayerBriefDto briefEmpty(PlayerProfile p) {
@@ -490,14 +532,35 @@ public class SocialService {
     }
 
     PlayerBriefDto brief(PlayerProfile p, String relation, boolean giftSentToday, boolean giftWaiting) {
-        long power;
+        return brief(p, relation, giftSentToday, giftWaiting, false);
+    }
+
+    /** PERF-3: lực chiến người chơi KHÁC (tìm bạn, danh sách bạn bè) được giữ 30 s thay vì dựng lại đội hình mỗi lần. */
+    private final Cache<Long, Long> otherPlayerPowerCache = Caffeine.newBuilder()
+            .expireAfterWrite(Duration.ofSeconds(30))
+            .maximumSize(10_000)
+            .build();
+
+    private long computeTeamPower(PlayerProfile p) {
         try {
-            power = teamBuilder.buildActiveFormationTeam(p).totalPower();
+            return teamBuilder.buildActiveFormationTeam(p).totalPower();
         } catch (RuntimeException ex) {
-            power = 0L;
+            return 0L;
         }
+    }
+
+    private PlayerBriefDto brief(PlayerProfile p, String relation, boolean giftSentToday, boolean giftWaiting,
+                                 boolean otherPlayerCachedPower) {
+        long power = otherPlayerCachedPower
+                ? otherPlayerPowerCache.get(p.getId(), id -> computeTeamPower(p))
+                : computeTeamPower(p);
         String avatar = null;
-        if (originalHeroRepo != null) {
+        if (p.getAvatarModelId() != null && !p.getAvatarModelId().isBlank()) {
+            avatar = p.getAvatarModelId().startsWith("herohead_")
+                    ? p.getAvatarModelId()
+                    : ("herohead_" + p.getAvatarModelId());
+        }
+        if (avatar == null && originalHeroRepo != null) {
             avatar = originalHeroRepo.findByPlayerIdOrderByIdAsc(p.getId()).stream()
                     .max(Comparator.comparingInt(OriginalHeroInstance::getStars)
                             .thenComparingInt(OriginalHeroInstance::getLevel))

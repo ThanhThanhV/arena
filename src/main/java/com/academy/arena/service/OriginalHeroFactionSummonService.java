@@ -20,14 +20,19 @@ import com.academy.arena.dto.OriginalHeroSummonDtos.OriginalSummonPullDto;
 import com.academy.arena.repository.FormationSlotRepository;
 import com.academy.arena.repository.OriginalHeroInstanceRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
@@ -40,6 +45,8 @@ import java.util.concurrent.ThreadLocalRandom;
 public class OriginalHeroFactionSummonService {
 
     public static final int CARDS_PER_SUMMON = 10;
+    /** Chuẩn TAB_Drop[5011..5042] DropGroupID=2: mỗi lượt Triệu Hồi Hệ chắc chắn nhận kèm 30 Lệnh Xuyên Không (1009). */
+    public static final int ORDERS_PER_SUMMON = 30;
 
     private static final String[] CRYSTAL_NAMES = {
             "",
@@ -56,11 +63,18 @@ public class OriginalHeroFactionSummonService {
     private final OriginalHeroCatalog heroCatalog;
     private final OriginalFactionSummonCatalog factionCatalog;
     private final QuestService questService;
+    private final ObjectMapper mapper = new ObjectMapper();
     private OriginalMissionService missionService;
+    private OriginalRewardService rewardService;
 
     @Autowired(required = false)
     public void setMissionService(OriginalMissionService missionService) {
         this.missionService = missionService;
+    }
+
+    @Autowired(required = false)
+    public void setRewardService(OriginalRewardService rewardService) {
+        this.rewardService = rewardService;
     }
 
     public OriginalHeroFactionSummonService(
@@ -105,28 +119,38 @@ public class OriginalHeroFactionSummonService {
         }
         p.setMagicCrystals(p.getMagicCrystals() - cost);
         p.setHeroCards(p.getHeroCards() + CARDS_PER_SUMMON * count);
+        p.setTransmuteOrders(p.getTransmuteOrders() + ORDERS_PER_SUMMON * count);
 
         Set<Long> ownedBefore = new HashSet<>();
         for (OriginalHeroInstance inst : instanceRepo.findByPlayerIdOrderByIdAsc(p.getId())) {
             ownedBefore.add(inst.getOriginalHeroId());
         }
 
+        Map<Integer, Integer> pityMap = readPityMap(p.getFactionPityJson());
+        int pity = Math.max(0, pityMap.getOrDefault(crystal.id(), 0));
+        int ensurePulls = Math.max(1, crystal.ensurePulls());
+
         ThreadLocalRandom rng = ThreadLocalRandom.current();
         double fiveStarRate = crystal.id() == 4 ? 0.07 : 0.15;
-        boolean gotFiveStar = false;
         List<OriginalSummonPullDto> pulls = new ArrayList<>(count);
 
         for (int i = 0; i < count; i++) {
-            boolean forceFive = (count == 10 && i == count - 1 && !gotFiveStar && crystal.ensurePulls() <= 10);
+            pity++;
+            boolean forceFive = pity >= ensurePulls;
             boolean isFive = forceFive || rng.nextDouble() < fiveStarRate;
             List<Long> pool = isFive ? crystal.fiveStarHeroIds() : crystal.fourStarHeroIds();
             long heroId = pool.get(rng.nextInt(pool.size()));
-            if (isFive) gotFiveStar = true;
+            if (isFive) {
+                pity = 0;
+            }
             long dropId = forceFive ? crystal.ensureDropId() : crystal.dropId();
             pulls.add(createAndMap(p.getId(), heroId, dropId, ownedBefore, forceFive));
         }
 
+        pityMap.put(crystal.id(), pity);
+        p.setFactionPityJson(writePityMap(pityMap));
         playerRepo.save(p);
+        syncFactionCurrencies(p);
         questService.recordSummon(p.getId(), count);
         if (missionService != null) {
             missionService.recordProgress(p.getId(), OriginalMissionService.TYPE_FACTION_SUMMON, count);
@@ -136,7 +160,8 @@ public class OriginalHeroFactionSummonService {
                 ? CRYSTAL_NAMES[crystal.id()]
                 : "Hệ #" + crystal.id();
         return new OriginalFactionSummonResultDto(
-                "Triệu hồi " + title + " ×" + count + " (+" + (CARDS_PER_SUMMON * count) + " Thẻ Anh Hùng)",
+                "Triệu hồi " + title + " ×" + count + " (+" + (CARDS_PER_SUMMON * count)
+                        + " Thẻ Anh Hùng, +" + (ORDERS_PER_SUMMON * count) + " Lệnh Xuyên Không)",
                 pulls,
                 toState(p)
         );
@@ -160,7 +185,10 @@ public class OriginalHeroFactionSummonService {
 
         JsonNode currentHero = heroCatalog.getHero(inst.getOriginalHeroId());
         int race = currentHero.path("race").asInt();
-        int star = currentHero.path("initialStar").asInt(inst.getStars());
+        int star = inst.getStars();
+        if (star < 4 || star > 5) {
+            throw new IllegalStateException("Chỉ hỗ trợ Chuyển Đổi Anh Hùng 4★ hoặc 5★ hệ Khoa Học / Ma Pháp / Chiến Đấu.");
+        }
         ExchangeGroup group = factionCatalog.findExchangeGroup(race, star);
         if (group == null) {
             throw new IllegalStateException("Hệ hoặc phẩm sao này không hỗ trợ Chuyển Đổi theo bảng APK.");
@@ -195,6 +223,7 @@ public class OriginalHeroFactionSummonService {
         inst.setSelectedModelId(null);
         instanceRepo.save(inst);
         playerRepo.save(p);
+        syncFactionCurrencies(p);
 
         JsonNode nextHero = heroCatalog.getHero(nextHeroId);
         OriginalSummonPullDto dto = new OriginalSummonPullDto(
@@ -225,10 +254,14 @@ public class OriginalHeroFactionSummonService {
     public OriginalFactionSummonResultDto rollTransmute(long instanceId) {
         PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
                 .orElseThrow();
+        if (p.getPendingProphetInstanceId() != null && p.getPendingProphetHeroId() != null
+                && instanceRepo.findByIdAndPlayerId(p.getPendingProphetInstanceId(), p.getId()).isPresent()) {
+            throw new IllegalStateException("Đang có ứng viên Chuyển Đổi chờ xác nhận. Hãy bấm Lưu hoặc Hủy trước.");
+        }
         OriginalHeroInstance inst = instanceRepo.findByIdAndPlayerId(instanceId, p.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy bản thể tướng gốc."));
         if (inst.isLocked()) {
-            throw new IllegalStateException("Anh hùng đã bị khóa, vui lòng mở khóa trước khi chuyển đổi.");
+            throw new IllegalStateException("Anh Hùng này đã khóa, vui lòng mở khóa trước khi chuyển đổi.");
         }
         boolean deployed = slotRepo.findByPlayerIdOrderBySlotIndexAsc(p.getId()).stream()
                 .anyMatch(s -> Objects.equals(s.getOriginalHeroInstanceId(), inst.getId()));
@@ -238,7 +271,10 @@ public class OriginalHeroFactionSummonService {
 
         JsonNode currentHero = heroCatalog.getHero(inst.getOriginalHeroId());
         int race = currentHero.path("race").asInt();
-        int star = currentHero.path("initialStar").asInt(inst.getStars());
+        int star = inst.getStars();
+        if (star < 4 || star > 5) {
+            throw new IllegalStateException("Chỉ hỗ trợ Chuyển Đổi Anh Hùng 4★ hoặc 5★ hệ Khoa Học / Ma Pháp / Chiến Đấu.");
+        }
         ExchangeGroup group = factionCatalog.findExchangeGroup(race, star);
         if (group == null) {
             throw new IllegalStateException("Hệ hoặc phẩm sao này không hỗ trợ Chuyển Đổi theo bảng APK.");
@@ -269,6 +305,7 @@ public class OriginalHeroFactionSummonService {
         p.setPendingProphetInstanceId(inst.getId());
         p.setPendingProphetHeroId(nextHeroId);
         playerRepo.save(p);
+        syncFactionCurrencies(p);
 
         JsonNode nextHero = heroCatalog.getHero(nextHeroId);
         boolean isNew = !instanceRepo.existsByPlayerIdAndOriginalHeroId(p.getId(), nextHeroId);
@@ -307,6 +344,20 @@ public class OriginalHeroFactionSummonService {
         }
         OriginalHeroInstance inst = instanceRepo.findByIdAndPlayerId(instId, p.getId())
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy Anh Hùng đang chuyển đổi."));
+        if (inst.isLocked()) {
+            throw new IllegalStateException("Anh Hùng đang bị khóa, vui lòng mở khóa trước khi Lưu.");
+        }
+        if (inst.getStars() < 4 || inst.getStars() > 5) {
+            p.setPendingProphetInstanceId(null);
+            p.setPendingProphetHeroId(null);
+            playerRepo.save(p);
+            throw new IllegalStateException("Anh Hùng đã vượt quá 5★, không thể hoàn tất Chuyển Đổi.");
+        }
+        boolean deployed = slotRepo.findByPlayerIdOrderBySlotIndexAsc(p.getId()).stream()
+                .anyMatch(s -> Objects.equals(s.getOriginalHeroInstanceId(), inst.getId()));
+        if (deployed) {
+            throw new IllegalStateException("Hãy gỡ Anh Hùng khỏi đội hình trước khi Lưu Chuyển Đổi.");
+        }
         String oldName = displayName(heroCatalog.getHero(inst.getOriginalHeroId()));
         boolean isNew = !instanceRepo.existsByPlayerIdAndOriginalHeroId(p.getId(), nextHeroId);
         inst.setOriginalHeroId(nextHeroId);
@@ -353,6 +404,32 @@ public class OriginalHeroFactionSummonService {
                 List.of(),
                 toState(p)
         );
+    }
+
+    /** UISureAgainUnloads: gỡ nhanh tướng đang ra trận khỏi đội hình để chọn Chuyển Đổi. */
+    @Transactional
+    public OriginalFactionSummonResultDto unloadHeroForTransmute(long instanceId) {
+        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow();
+        OriginalHeroInstance inst = instanceRepo.findByIdAndPlayerId(instanceId, p.getId())
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy bản thể tướng gốc."));
+        List<FormationSlot> slots = slotRepo.findByPlayerIdOrderBySlotIndexAsc(p.getId());
+        long activeCount = slots.stream().filter(s -> s.getOriginalHeroInstanceId() != null).count();
+        boolean isDeployed = slots.stream().anyMatch(s -> Objects.equals(s.getOriginalHeroInstanceId(), inst.getId()));
+        if (!isDeployed) {
+            return new OriginalFactionSummonResultDto("Anh Hùng không nằm trong đội hình.", List.of(), toState(p));
+        }
+        if (activeCount <= 1) {
+            throw new IllegalStateException("Đội hình phải giữ lại ít nhất 1 Anh Hùng đang ra trận!");
+        }
+        for (FormationSlot s : slots) {
+            if (Objects.equals(s.getOriginalHeroInstanceId(), inst.getId())) {
+                s.setOriginalHeroInstanceId(null);
+                slotRepo.save(s);
+            }
+        }
+        String nm = displayName(heroCatalog.getHero(inst.getOriginalHeroId()));
+        return new OriginalFactionSummonResultDto("Đã gỡ " + nm + " khỏi đội hình ra trận!", List.of(), toState(p));
     }
 
     /** Triệu hồi thẻ 5★ chỉ định hệ chuẩn UIHighCallCard.lua (TAB_ProphetCards: 1..3 = 1000 EXP, 4..5 = 2000 EXP). */
@@ -429,6 +506,7 @@ public class OriginalHeroFactionSummonService {
             pulls.add(createAndMap(p.getId(), originalHeroId, 0L, ownedBefore, false));
         }
         playerRepo.save(p);
+        syncFactionCurrencies(p);
 
         String heroName = pulls.get(0).name();
         String msg = count == 1
@@ -467,23 +545,30 @@ public class OriginalHeroFactionSummonService {
     }
 
     private OriginalFactionSummonStateDto toState(PlayerProfile p) {
+        Map<Integer, Integer> pityMap = readPityMap(p.getFactionPityJson());
         List<CrystalOptionDto> crystals = factionCatalog.getCrystals().stream()
-                .map(c -> new CrystalOptionDto(
-                        c.id(),
-                        c.id() >= 1 && c.id() < CRYSTAL_NAMES.length ? CRYSTAL_NAMES[c.id()] : "Hệ #" + c.id(),
-                        c.races(),
-                        c.ensurePulls(),
-                        c.fourStarHeroIds().size(),
-                        c.fiveStarHeroIds().size(),
-                        c.fiveStarHeroIds().stream().map(id -> {
-                            JsonNode h = heroCatalog.getHero(id);
-                            return new CrystalHeroPreviewDto(id, displayName(h), h.path("race").asInt(), 5, h.path("modelId").asText(""));
-                        }).toList(),
-                        c.fourStarHeroIds().stream().map(id -> {
-                            JsonNode h = heroCatalog.getHero(id);
-                            return new CrystalHeroPreviewDto(id, displayName(h), h.path("race").asInt(), 4, h.path("modelId").asText(""));
-                        }).toList()
-                ))
+                .map(c -> {
+                    int curPity = Math.max(0, pityMap.getOrDefault(c.id(), 0));
+                    int remPity = Math.max(1, c.ensurePulls() - curPity);
+                    return new CrystalOptionDto(
+                            c.id(),
+                            c.id() >= 1 && c.id() < CRYSTAL_NAMES.length ? CRYSTAL_NAMES[c.id()] : "Hệ #" + c.id(),
+                            c.races(),
+                            c.ensurePulls(),
+                            c.fourStarHeroIds().size(),
+                            c.fiveStarHeroIds().size(),
+                            c.fiveStarHeroIds().stream().map(id -> {
+                                JsonNode h = heroCatalog.getHero(id);
+                                return new CrystalHeroPreviewDto(id, displayName(h), h.path("race").asInt(), 5, h.path("modelId").asText(""));
+                            }).toList(),
+                            c.fourStarHeroIds().stream().map(id -> {
+                                JsonNode h = heroCatalog.getHero(id);
+                                return new CrystalHeroPreviewDto(id, displayName(h), h.path("race").asInt(), 4, h.path("modelId").asText(""));
+                            }).toList(),
+                            curPity,
+                            remPity
+                    );
+                })
                 .toList();
 
         PendingTransmuteDto pending = null;
@@ -502,7 +587,9 @@ public class OriginalHeroFactionSummonService {
                         cand.path("raceName").asText(""),
                         pInst.getStars(),
                         pInst.getLevel(),
-                        cand.path("modelId").asText("")
+                        cand.path("modelId").asText(""),
+                        src.path("quality").asInt(12),
+                        cand.path("quality").asInt(12)
                 );
             }
         }
@@ -514,11 +601,13 @@ public class OriginalHeroFactionSummonService {
             }
         }
 
+        // Chuẩn UIHighCall.lua:464-556: chỉ tướng 4★..5★ hệ 1..3; giữ cả tướng khóa & đang ra trận xếp cuối danh sách
         List<TransmutableHeroDto> transmutable = new ArrayList<>();
         for (OriginalHeroInstance inst : instanceRepo.findByPlayerIdOrderByIdAsc(p.getId())) {
-            if (deployedIds.contains(inst.getId())) continue;
+            int star = inst.getStars();
+            if (star < 4 || star > 5) continue;
             JsonNode h = heroCatalog.getHero(inst.getOriginalHeroId());
-            ExchangeGroup grp = factionCatalog.findExchangeGroup(h.path("race").asInt(), h.path("initialStar").asInt(inst.getStars()));
+            ExchangeGroup grp = factionCatalog.findExchangeGroup(h.path("race").asInt(), star);
             if (grp == null) continue;
             transmutable.add(new TransmutableHeroDto(
                     inst.getId(),
@@ -526,12 +615,21 @@ public class OriginalHeroFactionSummonService {
                     displayName(h),
                     h.path("race").asInt(),
                     h.path("raceName").asText(),
-                    inst.getStars(),
+                    star,
                     inst.getLevel(),
                     h.path("modelId").asText(""),
-                    grp.costCount()
+                    grp.costCount(),
+                    inst.isLocked(),
+                    deployedIds.contains(inst.getId()),
+                    h.path("quality").asInt(12)
             ));
         }
+        transmutable.sort(Comparator
+                .comparing((TransmutableHeroDto t) -> (t.locked() || t.deployed()) ? 1 : 0)
+                .thenComparing(Comparator.comparingInt(TransmutableHeroDto::stars).reversed())
+                .thenComparing(Comparator.comparingLong(TransmutableHeroDto::originalHeroId).reversed())
+                .thenComparingInt(TransmutableHeroDto::level)
+                .thenComparingLong(TransmutableHeroDto::instanceId));
 
         List<OriginalFactionShopEntryDto> shop = factionCatalog.getShopEntries().stream()
                 .map(entry -> {
@@ -543,7 +641,8 @@ public class OriginalHeroFactionSummonService {
                             h.path("raceName").asText(),
                             h.path("initialStar").asInt(5),
                             h.path("modelId").asText(""),
-                            entry.costCards()
+                            entry.costCards(),
+                            h.path("quality").asInt(15)
                     );
                 })
                 .toList();
@@ -553,12 +652,37 @@ public class OriginalHeroFactionSummonService {
                 p.getTransmuteOrders(),
                 p.getHeroCards(),
                 CARDS_PER_SUMMON,
+                ORDERS_PER_SUMMON,
                 p.getHeroExp(),
                 pending,
                 crystals,
                 transmutable,
                 shop
         );
+    }
+
+    private void syncFactionCurrencies(PlayerProfile p) {
+        if (rewardService == null) return;
+        rewardService.syncProfileItemStack(p.getId(), OriginalRewardService.MAGIC_CRYSTAL, p.getMagicCrystals());
+        rewardService.syncProfileItemStack(p.getId(), OriginalRewardService.TRANSMUTE_ORDER, p.getTransmuteOrders());
+        rewardService.syncProfileItemStack(p.getId(), OriginalRewardService.HERO_CARD, p.getHeroCards());
+    }
+
+    private Map<Integer, Integer> readPityMap(String json) {
+        if (json == null || json.isBlank()) return new HashMap<>();
+        try {
+            return mapper.readValue(json, new TypeReference<Map<Integer, Integer>>() { });
+        } catch (Exception ex) {
+            return new HashMap<>();
+        }
+    }
+
+    private String writePityMap(Map<Integer, Integer> map) {
+        try {
+            return mapper.writeValueAsString(map);
+        } catch (Exception ex) {
+            return "{}";
+        }
     }
 
     private static String displayName(JsonNode hero) {

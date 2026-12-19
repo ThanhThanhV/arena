@@ -7,7 +7,7 @@
 //  - Tái sử dụng trực tiếp cửa sổ UIObtain khi bấm "Thêm 1/10 lần", hiệu ứng lật bài thuần GPU (transform/opacity), không filter: drop-shadow nặng.
 //  - Màn khoe tướng 5★ mới chuẩn UICallNew.csb (splash art HeroDraw, Spine uieffect_107, 3-4 kỹ năng gốc, giọng nói tướng).
 
-import { itemCell, mountItem, openHvbvScreen, uiTex } from '../engine/csb-ui.js';
+import { itemCell, mountItem, openHvbvScreen, setOriginalStars, uiTex } from '../engine/csb-ui.js';
 import { createUiSpineOverlay } from '../engine/spine-stage.js';
 import { playHeroVoice, playUiSfx } from '../engine/audio.js';
 import { GameApi } from '../core/api.js';
@@ -327,7 +327,21 @@ async function openCallNewShowcase(pull) {
     `;
     root1.appendChild(header);
 
-    // Hiệu ứng Spine 5 sao uieffect_107 đặt cao hơn hẳn thanh tên (y=485) để không bao giờ quét đè dòng nghề khi mở
+    // Hiển thị sao gốc chuẩn setOriginalStars (thay cho chữ ★ tự dựng) sau khi hiệu ứng bùng nổ kết thúc
+    const showNativeCallNewStars = (starNum) => {
+        const panelStar = ui.el('Panel_star');
+        const panelStarHigh = ui.el('Panel_star_high');
+        if (panelStar || panelStarHigh) {
+            if (panelStar) {
+                panelStar.style.left = '260px';
+                panelStar.style.bottom = '466px';
+                panelStar.style.width = '200px';
+                panelStar.style.transform = 'none';
+                panelStar.style.zIndex = '10';
+            }
+            setOriginalStars(panelStar, panelStarHigh, Math.max(1, Number(starNum || 5)));
+        }
+    };
     const fxOverlay = createUiSpineOverlay(root1, 14, 0.7);
     if (fxOverlay) {
         const starNum = Number(pull.stars || 5);
@@ -342,21 +356,12 @@ async function openCallNewShowcase(pull) {
                 if (starNum >= 5 && pull.rareFiveStar) {
                     fxOverlay.playAnim('star', 'animation_7', true);
                 } else {
-                    // Sau khi hiệu ứng bùng nổ kết thúc, giữ lại hàng sao vàng sắc nét (không trùng khi đang chạy)
-                    const starRow = document.createElement('div');
-                    starRow.className = 'cl-callnew-stars';
-                    starRow.innerHTML = '★'.repeat(Math.max(1, Math.min(5, starNum)))
-                        .split('').map(s => `<span>${s}</span>`).join('');
-                    root1.appendChild(starRow);
+                    showNativeCallNewStars(starNum);
                 }
             },
         });
     } else {
-        const starRow = document.createElement('div');
-        starRow.className = 'cl-callnew-stars';
-        starRow.innerHTML = '★'.repeat(Math.max(1, Math.min(5, Number(pull.stars || 5))))
-            .split('').map(s => `<span>${s}</span>`).join('');
-        root1.appendChild(starRow);
+        showNativeCallNewStars(Number(pull.stars || 5));
     }
 
     // Nạp đúng 3–4 kỹ năng gốc & icon thật từ playable catalog / source-data (tránh lặp placeholder 10001)

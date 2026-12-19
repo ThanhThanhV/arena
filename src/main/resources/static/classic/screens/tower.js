@@ -1,14 +1,30 @@
 // Classic — Tháp Vô Tận (UITower CSB gốc) theo tower_pb gốc: TAB_ClimbTower Type 1 (1.500 tầng, quái TAB_Monster),
 // khiêu chiến tầng tower_process+1 (FirstDrop), càn quét tầng cao nhất (ResDrop, lượt TAB_Vip 10021/10022),
 // thưởng mốc TAB_StageClear Type 2 — API /api/original/tower/**.
-import { openHvbvScreen, uiTex } from '../engine/csb-ui.js';
+import { itemCell, mountItem, openHvbvScreen, uiTex } from '../engine/csb-ui.js';
 import { GameApi } from '../core/api.js';
 import { fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
-import { openComicConfirmModal } from '../core/confirm.js';
+import { openComicConfirmModal, openRuleModal } from '../core/confirm.js';
 import { playBattle } from './battle.js';
 import { openLine } from './line.js';
 import { openRankDetail } from './rank.js';
 import { openStageClearBox } from './stage-clear-box.js';
+import { openVideo } from './video.js';
+
+const ITEM_ICON = '/classic-game/res/icon/Item/item_';
+
+// Luật 1 — Tháp Vô Tận (TAB_Rule[1] -> TAB_Describe[1252, 778])
+const TOWER_RULE_1_SECTIONS = [
+    {
+        heading: 'Quy tắc Tháp Vô Tận',
+        lines: [
+            '1. Lần đầu vượt Tháp Vô Tận có thể nhận thưởng Đá Tiến Bậc, mỗi 10 tầng nhận thêm 1 phần thưởng vượt ải.',
+            '2. Lần đầu khiêu chiến ở mỗi tầng không tốn lượt, tầng đã vượt có thể càn quét, mỗi ngày có 2 lượt càn quét miễn phí.',
+            '3. Lượt càn quét miễn phí làm mới lúc 00:00 mỗi ngày.',
+            '4. Có thể tốn Kim Cương mua lượt càn quét, mỗi ngày giới hạn mua 3 lần.',
+        ],
+    },
+];
 
 let activeUi = null;
 let overview = null;
@@ -94,8 +110,7 @@ function renderTower() {
             if (mt) mt.textContent = 'Chi tiết';
             msgBtn.onclick = (ev) => {
                 ev.stopPropagation();
-                const mons = (f.monsters || []).map(m => `${m.name} Lv${m.level}`).join(', ');
-                showToast(`${f.name} • Quái: ${mons} • Lực chiến quái ${fmt(f.fightValue)} • Thưởng lần đầu: ${awardText(f.firstReward)}`);
+                openTowerMessagePopup(f);
             };
         }
         const hList = q('ListView_heros');
@@ -141,6 +156,113 @@ function renderTower() {
         }
         list.appendChild(row);
     });
+}
+
+async function openTowerMessagePopup(f) {
+    if (!f || !overview) return;
+    const t = overview;
+    const highest = Number(t.floor || 0);
+    const ui = await openHvbvScreen('UITowerMessage', { touchClose: true });
+    ui.hide('Panel_goods');
+    ui.img('Image_8', '/classic-game/res/icon/UITitle/title_33.png');
+    ui.click('Panel_touch', () => ui.close());
+
+    // Ẩn Panel_line (chỉ là viền kẻ trang trí trong CSB gốc) để tránh đè chữ, đặt tiêu đề tầng gọn cạnh ruy-băng "Thông tin ải"
+    ui.hide('Panel_line');
+    const floorTag = document.createElement('div');
+    floorTag.className = 'hvu hvu-text';
+    floorTag.style.cssText = 'left:336px;bottom:854px;width:340px;height:36px;justify-content:flex-end;padding-right:16px;'
+        + 'font:900 22px HVBV-UTM,sans-serif;color:#ffe9a6;text-shadow:0 2px 4px #000;z-index:12';
+    floorTag.textContent = `Tháp Vô Tận • ${f.name || `Tầng ${f.floor}`}`;
+    ui.root.appendChild(floorTag);
+
+    const monSummary = (f.monsters || []).map((m) => `${m.name} Lv.${m.level}`).join(', ') || 'Chưa có';
+    ui.text('Text_rec_fight', 'Đề xuất lực chiến:');
+    ui.text('Text_rec_fight_num', fmt(f.fightValueRecommend));
+    ui.text('Text_fast', 'Lực chiến đội quái:');
+    ui.text('Text_fast_name', fmt(f.fightValue));
+    ui.text('Text_low_fight', 'Đội hình quái:');
+    ui.text('Text_low_name', monSummary);
+    ui.text('Text_des', f.cleared ? 'Thưởng càn quét' : 'Thưởng lần đầu & càn quét');
+    ui.text('Text_video', 'Video vượt ải');
+    ui.text('Text_tips', 'Khiêu chiến thành công tầng cao nhất có thể càn quét');
+
+    ['Text_rec_fight_num', 'Text_fast_name', 'Text_low_name'].forEach((n) => {
+        const el = ui.el(n);
+        if (el) {
+            el.style.left = '252px';
+            el.style.width = '304px';
+            el.style.display = 'block';
+            el.style.whiteSpace = 'nowrap';
+            el.style.overflow = 'hidden';
+            el.style.textOverflow = 'ellipsis';
+        }
+    });
+
+    const gList = ui.el('ListView_goods');
+    const gTpl = ui.el('Panel_goods');
+    if (gList && gTpl) {
+        gList.innerHTML = '';
+        gList.style.flexDirection = 'row';
+        gList.style.flexWrap = 'nowrap';
+        gList.style.justifyContent = 'center';
+        gList.style.alignItems = 'center';
+        gList.style.gap = '10px';
+        gList.style.overflowX = 'auto';
+
+        const drops = [];
+        if (!f.cleared) {
+            (f.firstReward || []).forEach((it) => drops.push({ ...it, isFirst: true }));
+        }
+        (f.sweepReward || []).forEach((it) => drops.push({ ...it, isFirst: false }));
+
+        drops.forEach((it) => {
+            const cell = gTpl.cloneNode(true);
+            cell.classList.remove('hvu-hide');
+            cell.style.position = 'relative';
+            cell.style.left = '';
+            cell.style.bottom = '';
+            cell.style.width = '100px';
+            cell.style.height = '100px';
+            cell.style.flex = '0 0 100px';
+            const panel = cell.querySelector('[data-n="Panel_item"]');
+            const badge = cell.querySelector('[data-n="Image_55"]');
+            if (panel) {
+                panel.style.width = '94px';
+                panel.style.height = '94px';
+                mountItem(panel, itemCell({
+                    icon: `${ITEM_ICON}${Number(it.icon || it.itemId || 0)}.png`,
+                    quality: it.quality ?? 0,
+                    count: fmtCompact(it.count ?? 0),
+                    size: 94,
+                }));
+                panel.title = `${it.name || `#${it.itemId}`} ×${fmt(it.count ?? 0)}`;
+            }
+            if (badge) {
+                badge.classList.toggle('hvu-hide', !it.isFirst);
+                badge.style.zIndex = '4';
+            }
+            gList.appendChild(cell);
+        });
+    }
+
+    const sweepable = f.floor === highest && highest > 0;
+    const btnChal = ui.el('Button_challenge');
+    const btnRaid = ui.el('Button_raiding');
+    const btnCost = ui.el('Button_raiding_cost');
+    ui.text('Text_challenge', 'Khiêu chiến');
+    ui.text('Text_raiding', 'Càn quét');
+    ui.text('Text_raiding_cost', String(t.nextSweepCost > 0 ? t.nextSweepCost : 0));
+    ui.text('Text_raiding_cost_num', 'Càn quét');
+
+    if (btnChal) btnChal.classList.toggle('hvu-hide', !f.current);
+    if (btnRaid) btnRaid.classList.toggle('hvu-hide', !(sweepable && t.freeSweepLeft > 0));
+    if (btnCost) btnCost.classList.toggle('hvu-hide', !(sweepable && t.freeSweepLeft <= 0 && t.nextSweepCost > 0));
+
+    ui.click('Button_challenge', () => { ui.close(); startBattle(); });
+    ui.click('Button_raiding', () => { ui.close(); sweep(); });
+    ui.click('Button_raiding_cost', () => { ui.close(); sweep(); });
+    ui.click('Button_video', () => { ui.close(); openVideo('TOWER'); });
 }
 
 async function sweep() {
@@ -232,7 +354,10 @@ export async function openTower(opts = {}) {
             onGoto: () => startBattle(),
         });
     });
-    ui.click('Button_instr', () => showToast('Tháp Vô Tận: thắng tầng hiện tại nhận thưởng lần đầu; càn quét tầng cao nhất nhận thưởng lặp lại (2 lượt miễn phí/ngày, mua thêm 3 lượt).'));
+    ui.click('Button_instr', () => openRuleModal({
+        title: 'Luật Tháp Vô Tận',
+        sections: TOWER_RULE_1_SECTIONS,
+    }));
 
     overview = null;
     renderTower();

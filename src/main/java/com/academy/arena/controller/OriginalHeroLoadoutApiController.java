@@ -1,13 +1,20 @@
 package com.academy.arena.controller;
 
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.C10CatalogSummaryDto;
+import com.academy.arena.dto.OriginalHeroLoadoutDtos.EquipAutoComposePreviewDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.EquipCompRecipeDto;
+import com.academy.arena.dto.OriginalHeroLoadoutDtos.EquipComposeLogDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.EquipSmeltResultDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.EquipSynthesizeResultDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.OriginalEquipmentItemDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.OriginalHeroLoadoutDto;
+import com.academy.arena.dto.OriginalHeroLoadoutDtos.RelicExchangeResultDto;
+import com.academy.arena.dto.OriginalHeroLoadoutDtos.RelicSellResultDto;
+import com.academy.arena.dto.OriginalHeroLoadoutDtos.RelicSynthesizeResultDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.RelicWashResultDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.RuneRefineResultDto;
+import com.academy.arena.dto.OriginalHeroLoadoutDtos.TalentForgetResultDto;
+import com.academy.arena.dto.OriginalHeroLoadoutDtos.TalentUpgradeResultDto;
 import com.academy.arena.service.OriginalHeroLoadoutService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -98,6 +105,16 @@ public class OriginalHeroLoadoutApiController {
         return service.unequipTalent(instanceId, slotIndex);
     }
 
+    @PostMapping("/{instanceId}/talents/{slotIndex}/upgrade")
+    public TalentUpgradeResultDto upgradeTalent(@PathVariable long instanceId, @PathVariable int slotIndex) {
+        return service.upgradeTalent(instanceId, slotIndex);
+    }
+
+    @PostMapping("/{instanceId}/talents/{slotIndex}/forget")
+    public TalentForgetResultDto forgetTalent(@PathVariable long instanceId, @PathVariable int slotIndex) {
+        return service.forgetTalent(instanceId, slotIndex);
+    }
+
     @PostMapping("/{instanceId}/relics/equip")
     public OriginalHeroLoadoutDto equipRelic(@PathVariable long instanceId, @RequestParam long relicId) {
         return service.equipRelic(instanceId, relicId);
@@ -131,8 +148,31 @@ public class OriginalHeroLoadoutApiController {
     @PostMapping("/relics/{relicId}/wash")
     public RelicWashResultDto washRelic(
             @PathVariable long relicId,
-            @RequestParam(defaultValue = "false") boolean highMode) {
-        return service.washRelic(relicId, highMode);
+            @RequestParam(defaultValue = "false") boolean highMode,
+            @RequestParam(defaultValue = "false") boolean preview) {
+        return service.washRelic(relicId, highMode, preview);
+    }
+
+    @PostMapping("/relics/{relicId}/replace")
+    public RelicWashResultDto replaceRelicWash(@PathVariable long relicId) {
+        return service.replaceRelicWash(relicId);
+    }
+
+    @PostMapping("/relics/{relicId}/synthesize")
+    public RelicSynthesizeResultDto synthesizeRelic(@PathVariable long relicId) {
+        return service.synthesizeRelic(relicId);
+    }
+
+    @PostMapping("/relics/{relicId}/exchange")
+    public RelicExchangeResultDto exchangeRelic(
+            @PathVariable long relicId,
+            @RequestParam String targetSet) {
+        return service.exchangeRelic(relicId, targetSet);
+    }
+
+    @PostMapping("/relics/{relicId}/sell")
+    public RelicSellResultDto sellRelic(@PathVariable long relicId) {
+        return service.sellRelic(relicId);
     }
 
     @GetMapping("/equipment/recipes")
@@ -147,13 +187,25 @@ public class OriginalHeroLoadoutApiController {
         return service.synthesizeEquipment(targetConfigId, times);
     }
 
+    @GetMapping("/equipment/synthesize-all/preview")
+    public EquipAutoComposePreviewDto previewSynthesizeAllEquipments(
+            @RequestParam(defaultValue = "0") int itemType) {
+        return service.previewSynthesizeAllEquipments(itemType);
+    }
+
     @PostMapping("/equipment/synthesize-all")
-    public EquipSynthesizeResultDto synthesizeAllEquipments() {
-        return service.synthesizeAllEquipments();
+    public EquipSynthesizeResultDto synthesizeAllEquipments(
+            @RequestParam(defaultValue = "0") int itemType) {
+        return service.synthesizeAllEquipments(itemType);
     }
 
     @PostMapping("/equipment/smelt")
     public EquipSmeltResultDto smeltEquipments(@RequestParam(defaultValue = "2") int maxQuality) {
         return service.smeltLowEquipments(maxQuality);
+    }
+
+    @GetMapping("/equipment/compose-log")
+    public List<EquipComposeLogDto> equipmentComposeLog() {
+        return service.getEquipComposeLogs();
     }
 }

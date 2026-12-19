@@ -113,24 +113,26 @@ public class OriginalSupportService {
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
     }
 
-    private void topUpItem(Long playerId, int itemId, long minThreshold, long target) {
-        long have = rewards.stackCount(playerId, itemId);
+    private void topUpItem(Long playerId, Map<Integer, Long> stacks, int itemId, long minThreshold, long target) {
+        long have = stacks.getOrDefault(itemId, 0L);
         if (have < minThreshold) {
             rewards.addStack(playerId, itemId, target - have);
+            stacks.put(itemId, target);
         }
     }
 
     private void ensureDevMaterials(PlayerProfile p) {
         if (!devKeepResources) return;
-        topUpItem(p.getId(), ITEM_ROSE, 500, 5000);
-        topUpItem(p.getId(), ITEM_AMULET, 200, 2000);
-        topUpItem(p.getId(), ITEM_ICECREAM, 100, 1000);
-        topUpItem(p.getId(), ITEM_PANCAKE, 200, 2000);
-        topUpItem(p.getId(), ITEM_SHELL, 50, 500);
-        topUpItem(p.getId(), EQUIP_AZURE, 5, 20);
-        topUpItem(p.getId(), EQUIP_TIGER, 5, 20);
-        topUpItem(p.getId(), EQUIP_PHOENIX, 5, 20);
-        topUpItem(p.getId(), EQUIP_TORTOISE, 5, 20);
+        Map<Integer, Long> stacks = rewards.stackMap(p.getId());
+        topUpItem(p.getId(), stacks, ITEM_ROSE, 500, 5000);
+        topUpItem(p.getId(), stacks, ITEM_AMULET, 200, 2000);
+        topUpItem(p.getId(), stacks, ITEM_ICECREAM, 100, 1000);
+        topUpItem(p.getId(), stacks, ITEM_PANCAKE, 200, 2000);
+        topUpItem(p.getId(), stacks, ITEM_SHELL, 50, 500);
+        topUpItem(p.getId(), stacks, EQUIP_AZURE, 5, 20);
+        topUpItem(p.getId(), stacks, EQUIP_TIGER, 5, 20);
+        topUpItem(p.getId(), stacks, EQUIP_PHOENIX, 5, 20);
+        topUpItem(p.getId(), stacks, EQUIP_TORTOISE, 5, 20);
     }
 
     private OriginalSupportState ensureState(PlayerProfile p) {
@@ -144,15 +146,16 @@ public class OriginalSupportService {
             st.setFreeCount(catalog.freeCapVip0());
             st.setLastFreeRegenAt(Instant.now());
             if (starterTestMode) {
-                topUpItem(p.getId(), ITEM_ROSE, 200, 1000);
-                topUpItem(p.getId(), ITEM_AMULET, 100, 500);
-                topUpItem(p.getId(), ITEM_ICECREAM, 50, 200);
-                topUpItem(p.getId(), ITEM_PANCAKE, 100, 400);
-                topUpItem(p.getId(), ITEM_SHELL, 20, 100);
-                topUpItem(p.getId(), EQUIP_AZURE, 3, 10);
-                topUpItem(p.getId(), EQUIP_TIGER, 3, 10);
-                topUpItem(p.getId(), EQUIP_PHOENIX, 3, 10);
-                topUpItem(p.getId(), EQUIP_TORTOISE, 3, 10);
+                Map<Integer, Long> stacks = rewards.stackMap(p.getId());
+                topUpItem(p.getId(), stacks, ITEM_ROSE, 200, 1000);
+                topUpItem(p.getId(), stacks, ITEM_AMULET, 100, 500);
+                topUpItem(p.getId(), stacks, ITEM_ICECREAM, 50, 200);
+                topUpItem(p.getId(), stacks, ITEM_PANCAKE, 100, 400);
+                topUpItem(p.getId(), stacks, ITEM_SHELL, 20, 100);
+                topUpItem(p.getId(), stacks, EQUIP_AZURE, 3, 10);
+                topUpItem(p.getId(), stacks, EQUIP_TIGER, 3, 10);
+                topUpItem(p.getId(), stacks, EQUIP_PHOENIX, 3, 10);
+                topUpItem(p.getId(), stacks, EQUIP_TORTOISE, 3, 10);
             }
             return stateRepo.save(st);
         });
@@ -251,6 +254,16 @@ public class OriginalSupportService {
         };
     }
 
+    private long ownedAmount(PlayerProfile p, int itemId, Map<Integer, Long> stacks) {
+        return switch (itemId) {
+            case OriginalRewardService.GOLD -> p.getGold();
+            case OriginalRewardService.DIAMOND -> p.getGems();
+            case OriginalRewardService.HERO_EXP -> p.getHeroExp();
+            case OriginalRewardService.BREAK_STONE -> p.getBreakthroughStones();
+            default -> stacks.getOrDefault(itemId, 0L);
+        };
+    }
+
     private void consumeCosts(PlayerProfile p, List<CostPair> costs) {
         for (CostPair c : costs) {
             if (c == null || c.count() <= 0) continue;
@@ -272,7 +285,7 @@ public class OriginalSupportService {
         }
     }
 
-    private List<CostItemDto> toCostDtos(PlayerProfile p, CostPair mat, List<CostPair> extra) {
+    private List<CostItemDto> toCostDtos(PlayerProfile p, CostPair mat, List<CostPair> extra, Map<Integer, Long> stacks) {
         List<CostPair> all = new ArrayList<>();
         if (mat != null && mat.count() > 0) all.add(mat);
         if (extra != null) {
@@ -287,7 +300,7 @@ public class OriginalSupportService {
                     it == null ? 4 : it.quality(),
                     it == null ? c.itemId() : it.icon(),
                     c.count(),
-                    ownedAmount(p, c.itemId())
+                    ownedAmount(p, c.itemId(), stacks)
             ));
         }
         return out;
@@ -353,6 +366,7 @@ public class OriginalSupportService {
     }
 
     private OverviewDto buildOverview(PlayerProfile p, OriginalSupportState st) {
+        Map<Integer, Long> stacks = rewards.stackMap(p.getId());
         Map<Integer, HeartenProgress> progressMap = readHeartens(st.getHeartensJson());
         Map<Integer, Integer> equips = readEquips(st.getEquipsJson());
         int suitStage = calcSuitStage(equips);
@@ -448,20 +462,20 @@ public class OriginalSupportService {
                     maxRefineTotal,
                     hs.holySealItemId(),
                     hs.holySealName(),
-                    ownedAmount(p, hs.holySealItemId()),
+                    ownedAmount(p, hs.holySealItemId(), stacks),
                     toAttrDtos(dateAttrs),
                     toAttrDtos(giftAttrs),
                     toAttrDtos(refAttrs),
                     toAttrDtos(refNextAttrs),
                     toAttrDtos(refMaxAttrs),
-                    lv < maxLv && lvCfg != null ? toCostDtos(p, lvCfg.material(), lvCfg.consume()) : List.of(),
+                    lv < maxLv && lvCfg != null ? toCostDtos(p, lvCfg.material(), lvCfg.consume(), stacks) : List.of(),
                     curSk != null ? curSk.skillId() : 0,
                     curSk != null ? curSk.name() : hs.name(),
                     curSk != null ? curSk.icon() : 0,
                     curSk != null ? curSk.description() : "",
                     nextSk != null ? nextSk.description() : "Đã đạt giới hạn kỹ năng của cấp hẹn",
-                    curSk != null && skillLv < maxSkillTotal ? toCostDtos(p, curSk.material(), curSk.consume()) : List.of(),
-                    curRef != null && refineLv < maxRefineTotal ? toCostDtos(p, curRef.material(), curRef.consume()) : List.of(),
+                    curSk != null && skillLv < maxSkillTotal ? toCostDtos(p, curSk.material(), curSk.consume(), stacks) : List.of(),
+                    curRef != null && refineLv < maxRefineTotal ? toCostDtos(p, curRef.material(), curRef.consume(), stacks) : List.of(),
                     spriteDto
             ));
         }
@@ -496,7 +510,7 @@ public class OriginalSupportService {
                     cur != null ? cur.typeDesc() : "Linh Thú",
                     toAttrDtos(curMap),
                     toAttrDtos(nextMap),
-                    star < maxStar && cur != null ? toCostDtos(p, null, cur.consume()) : List.of()
+                    star < maxStar && cur != null ? toCostDtos(p, null, cur.consume(), stacks) : List.of()
             ));
         }
 

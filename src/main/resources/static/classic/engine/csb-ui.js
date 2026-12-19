@@ -115,9 +115,10 @@ export function setOriginalStars(normalEl, highEl, nowStar, center = true) {
             const stars = [...normalEl.children].filter(c => /^Image_star(_\d+)?$/.test(c.dataset.n || ''));
             const pw = parseFloat(normalEl.style.width) || normalEl.offsetWidth || 150;
             const sw = parseFloat(stars[0]?.style.width) || 24;
-            const step = Math.min(pw / 5, Math.max(12, (pw - sw) / 4));
+            const maxStep = k > 1 ? Math.max(8, (pw - sw) / (k - 1)) : pw;
+            const step = Math.min(pw / 5, maxStep);
             const totalW = sw + (k - 1) * step;
-            const startX = (pw - totalW) / 2;
+            const startX = Math.max(0, (pw - totalW) / 2);
             stars.forEach((el, idx) => {
                 const i = idx + 1;
                 el.style.backgroundImage = `url('${tex}')`;

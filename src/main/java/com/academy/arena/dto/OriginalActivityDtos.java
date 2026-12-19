@@ -89,11 +89,38 @@ public final class OriginalActivityDtos {
             List<WarPassTierDto> tiers
     ) { }
 
+    public record FundMilestoneDto(
+            int index,
+            int target,
+            boolean reached,
+            boolean freeClaimed,
+            boolean eliteClaimed,
+            boolean canClaimFree,
+            boolean canClaimElite,
+            List<RewardItemDto> freeRewards,
+            List<RewardItemDto> eliteRewards
+    ) { }
+
+    public record FundTrackDto(
+            String code,
+            String name,
+            String metricLabel,
+            int currentProgress,
+            boolean eliteUnlocked,
+            int eliteUnlockGemCost,
+            int claimableCount,
+            List<FundMilestoneDto> milestones
+    ) { }
+
     public record OriginalActivityOverviewDto(
             HunterOverviewDto hunter,
             EightDaysOverviewDto eightDays,
             WarPassOverviewDto warPass,
-            int totalRedDots
+            int totalRedDots,
+            int hunterClaimableCount,
+            int fundClaimableCount,
+            List<Integer> unlockedHunterHeads,
+            List<FundTrackDto> funds
     ) { }
 
     public record ActivityActionResultDto(

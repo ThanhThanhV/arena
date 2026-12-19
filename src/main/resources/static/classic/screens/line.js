@@ -4,7 +4,7 @@
 // - Đủ 3 cụm phụ trợ chuẩn gốc: Tiếp Ứng (Panel_support), Duel Disk 4 ô thẻ (Panel_my_duel), Thần Khí (Panel_artifact_my)
 /* global spine */
 
-import { itemCell, mountItem, openHvbvScreen, originalStarBadge, uiTex } from '../engine/csb-ui.js';
+import { heroItemCell, itemCell, loadLayout, mountItem, openHvbvScreen, originalStarBadge, uiTex } from '../engine/csb-ui.js';
 import { SpineStage } from '../engine/spine-stage.js';
 import { GameApi } from '../core/api.js';
 import { openComicConfirmModal } from '../core/confirm.js';
@@ -36,6 +36,7 @@ const APK_PATTERNS = [
     { code: 'APK_THIEN_KHAI', displayName: 'Thiên Khải', shapeCode: '1-3-1', needLevel: 60, icon: 6, background: 12, activeCells: [1, 3, 4, 5, 7], description: 'Trận pháp Thiên Khải • Mở ở cấp 60' },
 ];
 
+const RACE_TEX = { 1: 'common_33.png', 2: 'common_34.png', 3: 'common_35.png', 4: 'common_36.png', 5: 'common_37.png', 7: 'common_382.png' };
 // Button_type_6 = Tất cả (null), 1..3 = Khoa Học/Ma Pháp/Chiến Đấu, 4 = Thần Minh, 5 = Ác Ma, 7 = Hỗn Loạn
 const RACE_BTN = {
     Button_type_6: null,
@@ -331,12 +332,19 @@ async function openPatternPicker(selectedCode, playerLevel, onChoose) {
 }
 
 /**
- * Mở Bày trận chuẩn APK (dùng chung cho Anh Hùng, Đi Ải & Phòng thủ Đấu Trường).
- * @param {{onSaved?:Function, onBattle?:Function, titleOverride?:string, saveFn?:Function, initialSlots?:Array}} opts
+ * Mở Bày trận chuẩn APK (dùng chung cho Anh Hùng, Đi Ải & các chế độ theo lineup_pb.LINEUPTYPE).
+ * @param {{lineupType?:number, onSaved?:Function, onBattle?:Function, titleOverride?:string, saveFn?:Function, initialSlots?:Array}} opts
  */
 export async function openLine(opts = {}) {
-    const collection = await GameApi.getOriginalHeroCollection();
-    const savedFormation = await GameApi.getOriginalHeroFormation();
+    const lineupType = Number(opts.lineupType || 1);
+    const [collection, savedFormation, initialSupportOv, initialDuelOv, initialArtifactsOv, itemHeroLayout] = await Promise.all([
+        GameApi.getOriginalHeroCollection(),
+        GameApi.getOriginalHeroFormation(lineupType),
+        GameApi.getOriginalSupport().catch(() => null),
+        GameApi.getOriginalDuelDisk().catch(() => null),
+        GameApi.getOriginalArtifacts ? GameApi.getOriginalArtifacts().catch(() => null) : Promise.resolve(null),
+        loadLayout('ItemHero').catch(() => null),
+    ]);
     const playerLevel = Number(savedFormation?.playerLevel || state.data?.profile?.playerLevel || 1);
 
     const ownedHeroes = (collection.heroes || [])
@@ -443,6 +451,8 @@ export async function openLine(opts = {}) {
     }
 
     // ---- 2. Cụm Tiếp Ứng + Duel Disk chuẩn 100% UILine.csb (up_action frame 21: pos=[3.1, 532.8], ngay trên Panel_line phía trái)
+    let latestSupportOv = initialSupportOv;
+    let latestDuelOv = initialDuelOv;
     const mySupportDuel = ui.el('Panel_my_support_duel');
     if (mySupportDuel) {
         ui.show(mySupportDuel);
@@ -450,7 +460,7 @@ export async function openLine(opts = {}) {
         mySupportDuel.style.bottom = '532.8px';
         mySupportDuel.style.width = '347px';
         mySupportDuel.style.height = '113px';
-        mySupportDuel.style.zIndex = '25';
+        mySupportDuel.style.zIndex = '30';
         mySupportDuel.style.pointerEvents = 'none';
         mySupportDuel.style.overflow = 'visible';
 
@@ -486,6 +496,7 @@ export async function openLine(opts = {}) {
         }
 
         const syncSupportWidget = (ov) => {
+            if (ov) latestSupportOv = ov;
             const dep = (ov?.heartens || []).find(h => h.deployed);
             // UILine.lua:1894-1905: có Tiếp Ứng → hiện Image_support_head (giữ đúng tọa độ/tỉ lệ 0.76 CSB), ẩn Button_support_change & Text_support
             if (headImg) {
@@ -502,14 +513,14 @@ export async function openLine(opts = {}) {
                 supPanel.title = dep ? `Tiếp ứng: ${dep.name} (Chạm để đổi)` : 'Chưa chọn Tiếp Ứng (Chạm để chọn)';
             }
         };
-        GameApi.getOriginalSupport().then(syncSupportWidget).catch(() => syncSupportWidget(null));
+        syncSupportWidget(latestSupportOv);
         const triggerSupportPopup = (ev) => {
             if (ev) ev.stopPropagation();
             if (!slots.some(Boolean)) {
                 showToast('Cần xếp ít nhất 1 tướng vào đội hình trước khi chọn Tiếp Ứng.', true);
                 return;
             }
-            openSupportLinePopup({ onChanged: syncSupportWidget });
+            withActionLock(() => openSupportLinePopup({ initialOverview: latestSupportOv, onChanged: syncSupportWidget }));
         };
         if (supPanel) supPanel.onclick = triggerSupportPopup;
         if (changeBtn) changeBtn.onclick = triggerSupportPopup;
@@ -526,6 +537,7 @@ export async function openLine(opts = {}) {
             if (barBg) ui.hide(barBg); // UILine.json: Image_duel_bg (ui_line_15.png) có v=false trong CSB gốc
 
             const syncDuelBar = (dd) => {
+                if (dd) latestDuelOv = dd;
                 const holes = dd?.holes || [];
                 for (let idx = 1; idx <= 4; idx++) {
                     const slot = myDuel.querySelector(`[data-n="Panel_duel_${idx}"]`);
@@ -582,14 +594,14 @@ export async function openLine(opts = {}) {
                     if (classNum) classNum.textContent = String(card?.skillLevel || 1);
                 }
             };
-            GameApi.getOriginalDuelDisk().then(syncDuelBar).catch(() => syncDuelBar(null));
+            syncDuelBar(latestDuelOv);
             myDuel.onclick = (ev) => {
                 ev.stopPropagation();
                 if (!slots.some(Boolean)) {
                     showToast('Cần xếp ít nhất 1 tướng vào đội hình trước khi chỉnh Duel Disk.', true);
                     return;
                 }
-                openDuelCardSkillOrderPopup(syncDuelBar, { fromLine: true });
+                withActionLock(() => openDuelCardSkillOrderPopup(syncDuelBar, { fromLine: true, initialOverview: latestDuelOv }));
             };
         }
     }
@@ -606,14 +618,12 @@ export async function openLine(opts = {}) {
         if (barEl) ui.hide(barEl);
         if (barBg) ui.hide(barBg);
 
-        const syncArtifactWidget = async () => {
+        const syncArtifactWidget = async (prefetched = null) => {
             let eq = null;
             try {
-                if (GameApi.getOriginalArtifacts) {
-                    const orig = await GameApi.getOriginalArtifacts();
-                    const found = (orig?.artifacts || []).find(a => a.equipped);
-                    if (found) eq = { name: found.name, icon: `${ICON}Magic/magic_${found.icon || (60000 + found.id)}.png` };
-                }
+                const orig = prefetched || (GameApi.getOriginalArtifacts ? await GameApi.getOriginalArtifacts() : null);
+                const found = (orig?.artifacts || []).find(a => a.equipped);
+                if (found) eq = { name: found.name, icon: `${ICON}Magic/magic_${found.icon || (60000 + found.id)}.png` };
             } catch { /* fallback */ }
             if (!eq) {
                 const list = state.data?.artifacts || [];
@@ -644,10 +654,10 @@ export async function openLine(opts = {}) {
             }
             artPanel.title = eq ? `Thần Khí: ${eq.name} (Chạm để đổi)` : 'Chưa chọn Thần Khí (Chạm để chọn)';
         };
-        syncArtifactWidget();
+        syncArtifactWidget(initialArtifactsOv);
         artPanel.onclick = (ev) => {
             ev.stopPropagation();
-            openArtifactQuickPicker(syncArtifactWidget);
+            withActionLock(() => openArtifactQuickPicker(() => syncArtifactWidget()));
         };
     }
 
@@ -957,20 +967,36 @@ export async function openLine(opts = {}) {
                 w.style.cssText = 'position:relative;flex:0 0 98px;width:98px;height:98px;pointer-events:auto;cursor:pointer';
                 const on = slots.includes(h.id);
                 const sameConfigOn = !on && slots.some(sid => sid && byId(sid)?.originalHeroId === h.originalHeroId);
-                const c = itemCell({
-                    icon: headUrl(h),
-                    quality: h.quality >= 16 ? 4 : h.quality >= 12 ? 3 : 2,
-                    lv: h.level,
-                    size: 98,
-                });
-                c.style.left = '0px';
-                c.style.top = '0px';
-                w.appendChild(c);
-                const starBadge = originalStarBadge(h.stars, { width: 78, height: 17 });
-                starBadge.style.left = '10px';
-                starBadge.style.bottom = '2px';
-                starBadge.style.zIndex = '5';
-                w.appendChild(starBadge);
+                const qVal = h.stars >= 10 ? 6 : (h.stars >= 6 ? 5 : (h.stars >= 5 ? 4 : Math.max(2, h.quality >= 16 ? 4 : h.quality >= 12 ? 3 : 2)));
+                if (itemHeroLayout) {
+                    const c = heroItemCell(itemHeroLayout, {
+                        size: 98,
+                        icon: headUrl(h),
+                        quality: qVal,
+                        raceTex: RACE_TEX[h.race] || 'common_33.png',
+                        level: h.level,
+                        stars: h.stars,
+                        deployed: on,
+                    });
+                    c.style.left = '0px';
+                    c.style.top = '0px';
+                    w.appendChild(c);
+                } else {
+                    const c = itemCell({
+                        icon: headUrl(h),
+                        quality: qVal,
+                        lv: h.level,
+                        size: 98,
+                    });
+                    c.style.left = '0px';
+                    c.style.top = '0px';
+                    w.appendChild(c);
+                    const starBadge = originalStarBadge(h.stars, { width: 78, height: 17 });
+                    starBadge.style.left = '10px';
+                    starBadge.style.bottom = '2px';
+                    starBadge.style.zIndex = '5';
+                    w.appendChild(starBadge);
+                }
                 if (on) {
                     const m = document.createElement('div');
                     m.style.cssText = `position:absolute;inset:0;z-index:6;pointer-events:none;background:rgba(0,0,0,.22) url('${uiTex('common_233.png')}') right 4px top 4px/34px no-repeat`;
@@ -1052,7 +1078,7 @@ export async function openLine(opts = {}) {
                 await GameApi.updateOriginalHeroFormation({
                     pattern: pattern.code,
                     slots: slots.map((id, i) => ({ slotIndex: i, originalHeroInstanceId: id })),
-                });
+                }, lineupType);
             }
             await refreshState();
             close();

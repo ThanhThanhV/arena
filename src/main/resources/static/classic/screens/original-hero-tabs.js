@@ -5,16 +5,19 @@
 //  - Bảo Khí: Panel_treasure_1..4, Panel_tre_info, Button_tre_list, Button_tre_get, popup UIMyHeroEquip
 
 import { GameApi } from '../core/api.js';
+import { openRuleModal } from '../core/confirm.js';
 import { openComicConfirmModal } from '../core/confirm.js';
 import { escapeHtml, fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
 import { itemCell, mountItem, openHvbvScreen, qualityFrame, setOriginalStars, uiTex, wrapUi } from '../engine/csb-ui.js';
 import { playHeroVoice, playLevelUpSfx } from '../engine/audio.js';
 import { renderEquipIcon, renderRelicIcon, renderSigilIcon, renderTalentIcon } from '../engine/icons.js';
 import { packIcon } from '../engine/icon-pack.js';
-import { sigilQuality } from './sigil.js';
+import { openHvbvSigilCraft, sigilQuality } from './sigil.js';
+import { openHvbvRuneTips } from './bag.js';
 import { talentQuality, talentSkillIconUrl } from './talent.js';
 import {
     openNativeFodderPicker,
+    openNativeSkillTips,
     openNativeStarUpResult,
     openNativeTalentCodex,
     openNativeTalentSkillUp,
@@ -23,7 +26,7 @@ import {
     openNativeTreasureTips,
 } from './original-hero-popups.js';
 import { openOriginalEquipSoul } from './equip-soul.js';
-import { openNextStarRaisePopup, openNextStarUpPopup } from './liberation-next.js';
+import { openNextStarRaisePopup, openNextStarShapePopup, openNextStarUpPopup } from './liberation-next.js';
 
 const ICON = '/classic-game/res/icon/';
 const fmt = (n) => Number(n || 0).toLocaleString('vi-VN');
@@ -301,18 +304,30 @@ async function renderNativeEquipTab(ui, instanceId, hero, progression, onHeroCha
             } else if (btn) {
                 btn.style.opacity = sl.unlocked ? '1' : '0';
             }
+            const reloadRuneLoadout = async () => {
+                data = await GameApi.getOriginalHeroLoadout(instanceId);
+                apply();
+                await refreshState({ force: true });
+                if (onHeroChanged) await onHeroChanged();
+            };
             const openRune = (ev) => {
                 ev.stopPropagation();
                 if (!sl.unlocked) {
                     showToast(`Ấn Ký ô ${i + 1} mở ở Lv.${sl.requiredHeroLevel} & ${sl.requiredHeroStars}★`, true);
                     return;
                 }
-                openOriginalRunePopup(instanceId, sl, data.availableRunes || [], async () => {
-                    data = await GameApi.getOriginalHeroLoadout(instanceId);
-                    apply();
-                    await refreshState();
-                    if (onHeroChanged) await onHeroChanged();
-                });
+                if (sl.equipped) {
+                    openHvbvRuneTips(sl.equipped.id, {
+                        hero: { id: instanceId, name: hero?.name || '' },
+                        slotIndex: sl.slotIndex,
+                        equipped: true,
+                        sigil: sl.equipped,
+                        onChange: () => openOriginalRunePopup(instanceId, sl, data.availableRunes || [], reloadRuneLoadout),
+                        onChanged: reloadRuneLoadout,
+                    });
+                    return;
+                }
+                openOriginalRunePopup(instanceId, sl, data.availableRunes || [], reloadRuneLoadout);
             };
             p.classList.add('hv-click', 'hvu-clickable');
             p.style.pointerEvents = 'auto';
@@ -637,34 +652,66 @@ async function openOriginalEquipPopup(instanceId, slotState, onDone) {
     ui.hide('Text_title');
 }
 
-/** Popup UIMyHeroRune gốc — chỉ cho chọn / tháo Ấn Ký (không đúc lại / tẩy hợp ở màn này). */
+const RUNE_ATTR_ICON = { 'HP': 2, 'Công': 3, 'Thủ': 4, 'Tốc Độ': 5, 'Bạo kích': 102, 'ST Bạo': 106, 'Miễn Thương': 110, 'CX Hiệu ứng': 108, 'Kháng H.Ứng': 109 };
+
+/** Popup UIMyHeroRune gốc — chọn / tháo Ấn Ký; chạm vào icon Ấn Ký mở UITipsRunes (xem chi tiết / Đúc Lại / Tinh Luyện). */
 async function openOriginalRunePopup(instanceId, slotState, availableRunes, onDone) {
     const ui = await openHvbvScreen('UIMyHeroRune');
-    ui.text('Text_describe', 'Chọn Ấn Ký để trang bị hoặc tháo cho tướng gốc');
-    ui.hide('Button_more');
-    const topBox = ui.el('Panel_top_rune');
-    const tpl = ui.el('Panel_rune');
+    ui.text('Text_describe', 'Mặc Ấn Ký giúp tướng nhận kỹ năng bị động • Chạm vào Ấn Ký để xem chi tiết / Đúc Lại');
+    ui.text('Text_more', 'Lấy Thêm');
+    ui.show('Button_more');
+    ui.click('Button_more', () => {
+        ui.close();
+        openHvbvSigilCraft(async () => {
+            if (onDone) await onDone();
+        });
+    });
     const list = ui.el('ListView_rune');
 
-    const fillRune = (rowRoot, sg, isWorn) => {
-        const row = wrapUi(rowRoot);
-        mountItem(row.el('Panel_rune_item'), runeCell(sg));
+    const fillRune = (row, sg, isWorn) => {
+        const iconSlot = row.el('Panel_rune_item');
+        mountItem(iconSlot, runeCell(sg));
+        if (iconSlot) {
+            iconSlot.classList.add('hvu-clickable');
+            iconSlot.style.cursor = 'pointer';
+            iconSlot.style.pointerEvents = 'auto';
+            iconSlot.title = `${sg.typeName} (${sg.gradeName}) — Chạm để xem chi tiết / Đúc Lại`;
+            iconSlot.onclick = (ev) => {
+                ev.stopPropagation();
+                ui.close();
+                openHvbvRuneTips(sg.id, {
+                    hero: isWorn ? { id: instanceId } : undefined,
+                    slotIndex: slotState.slotIndex,
+                    equipped: isWorn,
+                    sigil: sg,
+                    onChange: () => openOriginalRunePopup(instanceId, slotState, availableRunes, onDone),
+                    onChanged: onDone,
+                });
+            };
+        }
         const attList = row.el('ListView_att');
         const attTpl = row.el('panel_att');
         if (attList && attTpl) {
             attList.innerHTML = '';
-            const lines = Array.isArray(sg.statLines) && sg.statLines.length
-                ? sg.statLines.map(sl => `${sl.label}: +${sl.value}`)
-                : [`${sg.typeName} (${sg.gradeName})`];
+            const statItems = Array.isArray(sg.statLines) && sg.statLines.length
+                ? sg.statLines.map(sl => {
+                    const v = String(sl.value ?? '').trim();
+                    const disp = (v.startsWith('+') || v.startsWith('-')) ? v : `+${v}`;
+                    return { label: sl.label, text: `${sl.label}: ${disp}` };
+                })
+                : [{ label: '', text: `${sg.typeName} (${sg.gradeName})` }];
             if (sg.refineLevel > 0) {
-                lines.push(`Tinh luyện +${sg.refineLevel}`);
+                statItems.push({ label: '', text: `Tinh luyện +${sg.refineLevel}` });
             }
-            lines.forEach(txtLine => {
+            statItems.forEach(item => {
                 const a = attTpl.cloneNode(true);
                 a.classList.remove('hvu-hide');
                 a.style.left = ''; a.style.bottom = '';
+                const ic = a.querySelector('[data-n="Image_attribute"]');
+                const icId = RUNE_ATTR_ICON[item.label];
+                if (ic && icId) ic.style.backgroundImage = `url('${uiTex(`icon_uiattribute_attribute_${icId}.png`)}')`;
                 const tx = a.querySelector('[data-n="Text_attribute"]');
-                if (tx) tx.textContent = txtLine;
+                if (tx) tx.textContent = item.text;
                 attList.appendChild(a);
             });
             attTpl.classList.add('hvu-hide');
@@ -672,6 +719,7 @@ async function openOriginalRunePopup(instanceId, slotState, availableRunes, onDo
         const skList = row.el('ListView_rune_skill');
         if (skList) {
             skList.innerHTML = '';
+            skList.style.flexWrap = 'nowrap';
             const skills = [];
             if (sg.skill1Code) skills.push({ label: `${sg.skill1Name || sg.skill1Code} ${ROMAN[sg.skill1Grade] || ''}`, desc: sg.skill1Desc || '' });
             if (sg.skill2Code) skills.push({ label: `${sg.skill2Name || sg.skill2Code} ${ROMAN[sg.skill2Grade] || ''}`, desc: sg.skill2Desc || '' });
@@ -728,44 +776,74 @@ async function openOriginalRunePopup(instanceId, slotState, availableRunes, onDo
         }
     };
 
-    if (topBox) {
-        if (slotState.equipped) {
-            topBox.classList.remove('hvu-hide');
-            fillRune(topBox, slotState.equipped, true);
-        } else {
-            topBox.classList.add('hvu-hide');
-        }
-    }
-    if (list && tpl) {
+    if (list) {
         list.innerHTML = '';
+        list.style.flexDirection = 'column';
+        list.style.flexWrap = 'nowrap';
+        if (slotState.equipped) {
+            const top = ui.clone('Panel_top_rune');
+            if (top) {
+                top.root.style.marginBottom = '8px';
+                fillRune(top, slotState.equipped, true);
+                list.appendChild(top.root);
+            }
+        }
         availableRunes.forEach(sg => {
-            const c = tpl.cloneNode(true);
-            c.classList.remove('hvu-hide');
-            c.style.marginBottom = '8px';
+            const c = ui.clone('Panel_rune');
+            if (!c) return;
+            c.root.style.marginBottom = '8px';
             fillRune(c, sg, false);
-            list.appendChild(c);
+            list.appendChild(c.root);
         });
         if (!availableRunes.length && !slotState.equipped) {
             const empty = document.createElement('div');
             empty.className = 'hvu hvu-text';
             empty.style.cssText = 'position:relative;width:100%;height:120px;justify-content:center;font-size:22px;color:#c9bfa4';
-            empty.textContent = 'Chưa có Ấn Ký rảnh trong túi';
+            empty.textContent = 'Chưa có Ấn Ký rảnh trong túi — bấm "Lấy Thêm"';
             list.appendChild(empty);
         }
-        tpl.classList.add('hvu-hide');
     }
+    ['Panel_top_rune', 'Panel_rune', 'Panel_rune_skill'].forEach(n => ui.hide(n));
 }
 
 // =====================================================================
-// TAB 3: THIÊN PHÚ (Panel_use_3 gốc)
+// TAB 3: THIÊN PHÚ (Panel_use_3 gốc — UIMyHero.lua:drawGift + TAB_Rule[40])
 // =====================================================================
+const TALENT_RULE_40_SECTIONS = [
+    {
+        heading: 'Thiên Phú Anh Hùng (TAB_Rule 40)',
+        lines: [
+            '1. Mỗi ô Thiên Phú dùng Chip Kỹ Năng tương ứng để anh hùng lĩnh hội kỹ năng; có thể dùng Mảnh Ấn Ký / Tinh Hoa để đổi Chip Kỹ Năng trong Tiệm Kỹ Năng.',
+            '2. Dùng Chip Kỹ Năng bậc I tương ứng + Mảnh Ấn Ký (hoặc Đá Tinh Luyện ở bậc IV) để thăng cấp kỹ năng đã lĩnh hội.',
+            '3. Có thể dùng tính năng Quên Kỹ Năng (tốn 50 Kim Cương) để giải phóng ô và lĩnh hội lại kỹ năng khác.',
+            '4. Sau khi Quên Kỹ Năng sẽ hoàn trả toàn bộ vật liệu dưỡng (Mảnh Ấn Ký theo bảng TAB_LearnSkill).',
+            '5. Nếu kỹ năng lĩnh hội và kỹ năng Ấn Ký đều cùng loại thì chỉ có hiệu lực kỹ năng cấp cao hơn.',
+            '6. Anh hùng đạt 13★ mở khóa Kế Hoạch Hoàn Thiện Nhân Loại, nhận thêm thuộc tính và kỹ năng mới.',
+        ],
+    },
+];
+
 async function renderNativeGiftTab(ui, instanceId, _hero, onHeroChanged) {
     let data = await GameApi.getOriginalHeroLoadout(instanceId);
 
+    // UIMyHero.lua:88 & 319-320: Button_gift_mark -> UIRule {40}
+    ui.show('Button_gift_mark');
+    ui.click('Button_gift_mark', () => openRuleModal({
+        title: 'Quy Tắc Thiên Phú',
+        sections: TALENT_RULE_40_SECTIONS,
+    }));
+
     const apply = () => {
-        (data.talentSlots || []).slice(0, 3).forEach((sl, i) => {
+        const slots = data.talentSlots || [];
+        for (let i = 0; i < 3; i++) {
             const p = ui.el(`Panel_gift_${i + 1}`);
-            if (!p) return;
+            if (!p) continue;
+            const sl = slots[i];
+            if (!sl) {
+                p.classList.add('hvu-hide');
+                continue;
+            }
+            p.classList.remove('hvu-hide');
             const q = (sel) => p.querySelector(`[data-n="${sel}"]`);
             ['Image_reson', 'Image_unlock'].forEach(n => { const e = q(n); if (e) e.classList.add('hvu-hide'); });
             const mask = q('Image_gift_mask'); if (mask) mask.classList.toggle('hvu-hide', !!sl.unlocked);
@@ -793,23 +871,39 @@ async function renderNativeGiftTab(ui, instanceId, _hero, onHeroChanged) {
                     add.style.backgroundPosition = 'center';
                 }
             }
+            // Chấm đỏ báo đủ nguyên liệu thăng cấp Thiên Phú theo TAB_LearnSkill
+            let dot = p.querySelector('.hv-gift-dot');
+            const showDot = Boolean(equipped && sl.canLearnUpgrade);
+            if (showDot) {
+                if (!dot) {
+                    dot = document.createElement('span');
+                    dot.className = 'hv-gift-dot';
+                    dot.style.cssText = 'position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:#ef4444;border:2px solid #fff;box-shadow:0 0 6px rgba(239,68,68,.9);pointer-events:none;z-index:8';
+                    p.appendChild(dot);
+                }
+            } else if (dot) {
+                dot.remove();
+            }
+            // Giữ toàn bộ diện tích Panel_gift_i làm 1 hit-target thống nhất (tránh no_own_hit_point)
+            p.querySelectorAll('*').forEach(ch => { ch.style.pointerEvents = 'none'; });
             const tap = (ev) => {
                 ev.stopPropagation();
                 if (!sl.unlocked) { showToast(`Thiên Phú ô ${i + 1} mở ở ${sl.requiredStars}★`, true); return; }
                 const reload = async () => {
                     data = await GameApi.getOriginalHeroLoadout(instanceId);
                     apply();
-                    await refreshState();
+                    await refreshState({ force: true });
                     if (onHeroChanged) await onHeroChanged();
                 };
                 if (equipped) openNativeTalentSkillUp(instanceId, sl, reload);
-                else openOriginalTalentPopup(instanceId, sl, data.availableTalents || [], reload);
+                else openOriginalTalentPopup(instanceId, sl, data, reload);
             };
             p.classList.add('hv-click', 'hvu-clickable');
             p.style.pointerEvents = 'auto';
+            p.style.cursor = 'pointer';
+            p.style.zIndex = '12';
             p.onclick = tap;
-            if (add) { add.classList.add('hv-click', 'hvu-clickable'); add.style.pointerEvents = 'auto'; add.onclick = tap; }
-        });
+        }
 
         ui.show('Button_previewing');
         ui.show('Button_skillshop');
@@ -819,7 +913,7 @@ async function renderNativeGiftTab(ui, instanceId, _hero, onHeroChanged) {
         ui.click('Button_skillshop', async () => {
             const { openHvbvSkillShop } = await import('./bag.js');
             openHvbvSkillShop(async () => {
-                await refreshState();
+                await refreshState({ force: true });
                 data = await GameApi.getOriginalHeroLoadout(instanceId);
                 apply();
             });
@@ -829,95 +923,223 @@ async function renderNativeGiftTab(ui, instanceId, _hero, onHeroChanged) {
     apply();
 }
 
-/** Popup UIMyHeroGift gốc — chỉ cho trang bị hoặc tháo Thiên Phú (không ghép/đổi ở màn này). */
-async function openOriginalTalentPopup(instanceId, slotState, availableTalents, onDone) {
+/** Popup UIMyHeroGift gốc — gom nhóm chip rảnh theo loại+bậc, hiển thị tiêu hao chuẩn CSB và trang bị vào ô. */
+async function openOriginalTalentPopup(instanceId, slotState, loadoutData, onDone) {
     const ui = await openHvbvScreen('UIMyHeroGift');
+    const availableTalents = Array.isArray(loadoutData) ? loadoutData : (loadoutData?.availableTalents || []);
+    const allSlots = Array.isArray(loadoutData) ? [] : (loadoutData?.talentSlots || []);
+    const usedElsewhere = new Set(
+        allSlots
+            .filter(s => s.equippedItemId != null && s.slotIndex !== slotState.slotIndex && s.talentCode)
+            .map(s => s.talentCode)
+    );
+
     const list = ui.el('ListView_1');
-    const tpl = ui.el('Panel_shards');
-    ui.hide('Panel_skill');
-    ui.hide('ListView_item');
-    ui.hide('Text_cost');
+    const skillTpl = ui.el('Panel_skill');
+    const costList = ui.el('ListView_item');
+    const shardTpl = ui.el('Panel_shards');
+    if (skillTpl) skillTpl.classList.add('hvu-hide');
+    if (shardTpl) shardTpl.classList.add('hvu-hide');
+    ui.hide('Image_type_skill');
+    const costLbl = ui.text('Text_cost', 'Tiêu hao:');
+    if (costLbl) {
+        costLbl.style.whiteSpace = 'nowrap';
+        costLbl.style.justifyContent = 'flex-start';
+        costLbl.style.fontSize = '19px';
+        costLbl.style.left = '54px';
+        costLbl.style.color = '#5e3b17';
+        costLbl.style.textShadow = 'none';
+    }
+    if (costList) {
+        costList.style.left = '142px';
+    }
 
-    let selectedId = (!slotState.equippedItemId && availableTalents.length) ? availableTalents[0].id : null;
-    const isEquipped = slotState.equippedItemId != null;
+    // Gom nhóm theo (talentCode, grade) để không liệt kê hàng trăm ô trùng lặp
+    const groupMap = new Map();
+    availableTalents.forEach(t => {
+        const key = `${t.talentCode}|${t.grade}`;
+        if (!groupMap.has(key)) {
+            groupMap.set(key, {
+                key,
+                sample: t,
+                items: [],
+                used: usedElsewhere.has(t.talentCode),
+            });
+        }
+        groupMap.get(key).items.push(t);
+    });
+    const groups = [...groupMap.values()].sort((a, b) =>
+        (Number(a.used) - Number(b.used))
+        || (b.sample.grade - a.sample.grade)
+        || (a.sample.talentName || '').localeCompare(b.sample.talentName || '', 'vi')
+    );
 
-    const refreshBtn = () => {
-        const picked = availableTalents.find(t => t.id === selectedId);
+    let selectedKey = (groups.find(g => !g.used) || groups[0])?.key || null;
+
+    const refreshSelection = () => {
+        const pickedGroup = groups.find(g => g.key === selectedKey) || null;
+        const picked = pickedGroup?.sample || null;
         const icBg = ui.el('Image_skill_bg');
         const icImg = ui.el('Image_skill');
+
+        if (costList) {
+            costList.innerHTML = '';
+            costList.style.flexDirection = 'row';
+            costList.style.alignItems = 'center';
+        }
+
         if (picked) {
             setBg(icBg, qualityFrame(talentQuality(picked.grade)));
             setBg(icImg, talentSkillIconUrl(picked.talentCode, picked.grade));
             ui.text('Text_skill_name_select', `${picked.talentName} ${ROMAN[picked.grade] || ''}`);
-            ui.text('Text_describe', picked.description || `Trang bị Thiên Phú ${picked.talentName} (Bậc ${picked.grade}) vào Ô ${slotState.slotIndex + 1}`);
-            ui.text('Text_learn', 'Trang bị');
-            ui.enable('Button_learn', true);
-        } else if (isEquipped) {
-            setBg(icBg, qualityFrame(talentQuality(slotState.grade)));
-            setBg(icImg, talentSkillIconUrl(slotState.talentCode, slotState.grade));
-            ui.text('Text_skill_name_select', `${slotState.talentName} ${ROMAN[slotState.grade] || ''}`);
-            ui.text('Text_describe', slotState.description
-                ? `${slotState.description}\n(Bấm Tháo để đưa về túi, hoặc chọn chip khác để thay)`
-                : 'Đang trang bị ở ô này — bấm Tháo để đưa về túi, hoặc chọn chip khác bên trên để thay');
-            ui.text('Text_learn', 'Tháo');
-            ui.enable('Button_learn', true);
+            const warn = pickedGroup.used ? '\n(Tướng đã trang bị Thiên Phú loại này ở ô khác)' : '';
+            ui.text('Text_describe', `${picked.description || `Thiên Phú ${picked.talentName} bậc ${ROMAN[picked.grade] || picked.grade}`}${warn}`);
+            ui.text('Text_learn', pickedGroup.used ? 'Đã có' : 'Lĩnh Hội');
+            ui.enable('Button_learn', !pickedGroup.used);
+
+            if (costList && shardTpl) {
+                const sh = shardTpl.cloneNode(true);
+                sh.classList.remove('hvu-hide');
+                sh.style.position = 'relative';
+                sh.style.left = '';
+                sh.style.bottom = '';
+                const holder = sh.querySelector('[data-n="Panel_item"]');
+                mountItem(holder, itemCell({
+                    iconHtml: renderTalentIcon(picked.talentCode, picked.grade, 100),
+                    quality: talentQuality(picked.grade),
+                    count: `${pickedGroup.items.length}/1`,
+                }));
+                const nm = sh.querySelector('[data-n="Text_item_name"]');
+                if (nm) {
+                    nm.textContent = `${picked.talentName} ${ROMAN[picked.grade] || ''}`;
+                    nm.style.color = '#4a280a';
+                    nm.style.textShadow = 'none';
+                    nm.style.fontSize = '15px';
+                    nm.style.whiteSpace = 'nowrap';
+                    nm.style.overflow = 'hidden';
+                    nm.style.textOverflow = 'ellipsis';
+                }
+                costList.appendChild(sh);
+            }
         } else {
             setBg(icBg, qualityFrame(0));
             setBg(icImg, '');
-            ui.text('Text_skill_name_select', 'Chọn Thiên Phú');
-            ui.text('Text_describe', availableTalents.length ? 'Chọn một chip Thiên Phú bên trên rồi bấm Trang bị' : 'Chưa có chip Thiên Phú rảnh trong túi (mở Tiệm kỹ năng để mua)');
-            ui.text('Text_learn', 'Trang bị');
+            ui.text('Text_skill_name_select', 'Chưa có chip Thiên Phú');
+            ui.text('Text_describe', 'Chưa có chip Thiên Phú rảnh trong túi. Mở Tiệm kỹ năng để mua chip Thiên Phú bậc I.');
+            ui.text('Text_learn', 'Lĩnh Hội');
             ui.enable('Button_learn', false);
         }
+
         const descEl = ui.el('Text_describe');
-        if (descEl) { descEl.style.color = '#4a280a'; descEl.style.textShadow = 'none'; }
+        if (descEl) {
+            descEl.style.color = '#4a280a';
+            descEl.style.textShadow = 'none';
+            descEl.style.whiteSpace = 'pre-wrap';
+            descEl.style.lineHeight = '1.28';
+        }
         const nameEl = ui.el('Text_skill_name_select');
         if (nameEl) { nameEl.style.color = '#7c2d12'; nameEl.style.textShadow = 'none'; }
     };
 
-    if (list && tpl) {
+    if (list && skillTpl) {
         list.innerHTML = '';
-        list.style.gap = '10px';
-        list.style.padding = '8px';
-        availableTalents.forEach(t => {
-            const c = tpl.cloneNode(true);
+        list.style.display = 'flex';
+        list.style.flexDirection = 'row';
+        list.style.flexWrap = 'wrap';
+        list.style.alignContent = 'flex-start';
+        list.style.gap = '6px 4px';
+        list.style.padding = '6px 4px';
+
+        if (!groups.length) {
+            const empty = document.createElement('div');
+            empty.className = 'hvu hvu-text';
+            empty.style.cssText = 'position:relative;width:100%;height:140px;justify-content:center;align-items:center;font-size:20px;color:#7a5b3a;text-shadow:none;text-align:center';
+            empty.textContent = 'Chưa có chip Thiên Phú rảnh trong túi.\nBấm "Tiệm kỹ năng" để mua chip mới!';
+            list.appendChild(empty);
+        }
+
+        groups.forEach(g => {
+            const t = g.sample;
+            const c = skillTpl.cloneNode(true);
             c.classList.remove('hvu-hide');
             c.classList.add('hv-click', 'hvu-clickable');
+            c.style.position = 'relative';
+            c.style.left = '';
+            c.style.bottom = '';
+            c.style.flex = '0 0 144px';
             c.style.cursor = 'pointer';
             c.style.pointerEvents = 'auto';
-            const holder = c.querySelector('[data-n="Panel_item"]');
-            mountItem(holder, itemCell({ iconHtml: renderTalentIcon(t.talentCode, t.grade, 100), quality: talentQuality(t.grade) }));
-            const nm = c.querySelector('[data-n="Text_item_name"]');
-            if (nm) { nm.textContent = `${t.talentName} ${ROMAN[t.grade] || ''}`; nm.style.color = '#4a280a'; nm.style.textShadow = 'none'; nm.style.fontSize = '16px'; }
-            if (t.id === selectedId) c.style.outline = '3px solid #ffe873';
+            c.dataset.talRow = g.key;
+
+            const q = (n) => c.querySelector(`[data-n="${n}"]`);
+            setBg(q('Image_bg'), qualityFrame(talentQuality(t.grade)));
+            const ic = q('Image_skill');
+            setBg(ic, talentSkillIconUrl(t.talentCode, t.grade));
+            if (ic) ic.style.filter = g.used ? 'grayscale(0.75) brightness(0.8)' : '';
+            const sp = q('Image_special_lv');
+            if (sp) {
+                if (g.used) { sp.classList.remove('hvu-hide'); setBg(sp, uiTex('common_184.png')); }
+                else sp.classList.add('hvu-hide');
+            }
+            const tp = q('Image_type_skill');
+            if (tp) tp.classList.add('hvu-hide');
+
+            // Nhãn số lượng ×N và bậc trên góc icon
+            const badge = document.createElement('div');
+            badge.style.cssText = 'position:absolute;right:18px;top:16px;padding:1px 6px;border-radius:6px;background:rgba(15,12,24,.86);border:1px solid #fbbf24;color:#fef08a;font:800 14px/1.2 HVBV-UTM,sans-serif;pointer-events:none;z-index:6';
+            badge.textContent = `×${g.items.length}`;
+            c.appendChild(badge);
+
+            const lvBadge = document.createElement('div');
+            lvBadge.style.cssText = 'position:absolute;left:20px;top:14px;font:800 18px/1 HVBV-UTM,sans-serif;color:#fff;text-shadow:-1.5px 0 #000,1.5px 0 #000,0 -1.5px #000,0 1.5px #000;pointer-events:none;z-index:6';
+            lvBadge.textContent = ROMAN[t.grade] || String(t.grade);
+            c.appendChild(lvBadge);
+
+            const nm = q('Text_item_name');
+            if (nm) {
+                nm.textContent = `${t.talentName} ${ROMAN[t.grade] || ''}`;
+                nm.style.width = '136px';
+                nm.style.left = '4px';
+                nm.style.justifyContent = 'center';
+                nm.style.color = '#3f220a';
+                nm.style.textShadow = 'none';
+                nm.style.fontWeight = '700';
+                nm.style.fontSize = '15px';
+                nm.style.whiteSpace = 'nowrap';
+                nm.style.overflow = 'hidden';
+                nm.style.textOverflow = 'ellipsis';
+            }
+
+            if (g.key === selectedKey) c.style.filter = 'drop-shadow(0 0 6px #fde047) drop-shadow(0 0 3px #f59e0b)';
             c.onclick = (ev) => {
                 ev.stopPropagation();
-                selectedId = t.id;
-                list.querySelectorAll('[data-tal-row]').forEach(x => { x.style.outline = ''; });
-                c.style.outline = '3px solid #ffe873';
-                refreshBtn();
+                selectedKey = g.key;
+                list.querySelectorAll('[data-tal-row]').forEach(x => {
+                    x.style.filter = x.dataset.talRow === selectedKey
+                        ? 'drop-shadow(0 0 6px #fde047) drop-shadow(0 0 3px #f59e0b)'
+                        : '';
+                });
+                refreshSelection();
             };
-            c.dataset.talRow = '1';
             list.appendChild(c);
         });
-        tpl.classList.add('hvu-hide');
     }
 
-    ui.click('Button_learn', () => withActionLock(async () => {
-        try {
-            if (selectedId != null) {
-                await GameApi.equipOriginalTalent(instanceId, slotState.slotIndex, selectedId);
-                showToast('Đã trang bị Thiên Phú!');
-            } else if (isEquipped) {
-                await GameApi.unequipOriginalTalent(instanceId, slotState.slotIndex);
-                showToast('Đã tháo Thiên Phú!');
-            }
-            ui.close();
-            if (onDone) await onDone();
-        } catch (err) { showToast(err.message || 'Không cập nhật được Thiên Phú', true); }
-    }));
+    ui.click('Button_learn', () => {
+        const pickedGroup = groups.find(g => g.key === selectedKey);
+        if (!pickedGroup) { showToast('Chưa có chip Thiên Phú rảnh trong túi.', true); return; }
+        if (pickedGroup.used) { showToast(`Tướng đã trang bị [${pickedGroup.sample.talentName}] ở ô khác!`, true); return; }
+        withActionLock(async () => {
+            try {
+                await GameApi.equipOriginalTalent(instanceId, slotState.slotIndex, pickedGroup.items[0].id);
+                showToast(`Đã lĩnh hội [${pickedGroup.sample.talentName} ${ROMAN[pickedGroup.sample.grade] || ''}]!`);
+                ui.close();
+                if (onDone) await onDone();
+            } catch (err) { showToast(err.message || 'Không trang bị được Thiên Phú', true); }
+        });
+    });
 
-    refreshBtn();
+    refreshSelection();
 }
 
 // =====================================================================
@@ -1023,15 +1245,18 @@ async function renderNativeStarTab(ui, instanceId, hero, progression, onHeroChan
         // getSkillUp: 0 hoặc 4 kỹ năng đổi → "Tất cả kỹ năng"; còn lại hiện 1 kỹ năng now → next
         const ups = preview.skillUps || [];
         const skills = [...(hero.skills || []), ...(hero.extraSkills || [])];
-        if (ups.length === 0 || ups.length === 4) {
-            ui.show('Panel_skill_all_add', ups.length === 4);
-            if (ups.length === 4) {
-                ui.text('Text_skill_des', 'Tất cả kỹ năng:');
-                ui.text('Text_skilllv_now', String(ups[0].now));
-                ui.text('Text_skilllv_next', String(ups[0].next));
-            }
-        } else {
-            ui.show('Panel_star_skill');
+        const showAllSkillAdd = ups.length === 4;
+        const showSingleSkill = ups.length > 0 && ups.length !== 4;
+        ui.show('Panel_skill_all_add', showAllSkillAdd);
+        ui.show('Panel_star_skill', showSingleSkill);
+        if (showAllSkillAdd) {
+            const desEl = ui.text('Text_skill_des', 'Tất cả kỹ năng:');
+            if (desEl) { desEl.style.left = '8px'; desEl.style.width = '130px'; desEl.style.fontSize = '18px'; desEl.style.whiteSpace = 'nowrap'; }
+            const lvNowEl = ui.text('Text_skilllv_now', String(ups[0].now));
+            if (lvNowEl) { lvNowEl.style.left = '144px'; lvNowEl.style.width = '30px'; lvNowEl.style.justifyContent = 'center'; }
+            const lvNextEl = ui.text('Text_skilllv_next', String(ups[0].next));
+            if (lvNextEl) { lvNextEl.style.left = '216px'; lvNextEl.style.width = '34px'; lvNextEl.style.justifyContent = 'center'; }
+        } else if (showSingleSkill) {
             const up = ups[0];
             const sk = skills.find(s => Number(s.groupId) === Number(up.skillGroupId)) || skills[up.skillIndex - 1];
             const iconUrl = sk?.icon ? `${ICON}Skill/skill_${sk.icon}.png` : '';
@@ -1043,27 +1268,96 @@ async function renderNativeStarTab(ui, instanceId, hero, progression, onHeroChan
                 if (t) t.textContent = String(lv);
                 if (sk?.quality != null) setBg(bg, qualityFrame(sk.quality));
                 bg.classList.add('hv-click');
-                bg.onclick = (ev) => { ev.stopPropagation(); showToast(`${sk?.name || 'Kỹ năng'} Lv.${lv}`); };
+                bg.onclick = (ev) => {
+                    ev.stopPropagation();
+                    if (sk) {
+                        const row = (sk.levels || []).find(r => Number(r.values?.[4]) === Number(lv)) || (sk.levels || [])[0];
+                        openNativeSkillTips({
+                            name: row?.values?.[18] || sk.name || 'Kỹ năng',
+                            level: lv,
+                            icon: sk.icon,
+                            quality: sk.quality,
+                            description: row?.values?.[14] || sk.description || '',
+                            active: Number(sk.type || row?.values?.[6] || 1) !== 2,
+                        });
+                    } else {
+                        showToast(`Kỹ năng Lv.${lv}`);
+                    }
+                };
             });
         }
-        const attEl = ui.text('Text_skill_att', preview.explanation || '');
+
+        // Xếp chồng động chuẩn UIMyHero.lua:2008-2041: chống đè nhau giữa Text_skill_att / Panel_star_skill / Panel_expends(_high) / Text_star_res / nút đáy
+        const rawExplain = String(preview.explanation || '').trim();
+        const explainText = (rawExplain && rawExplain !== '0') ? rawExplain : '';
+        const attEl = ui.text('Text_skill_att', explainText);
+        let cursorTop = showAllSkillAdd ? 654 : 684; // tọa độ Y (tính từ bottom=0) ngay dưới dòng Cấp tối đa / Tất cả kỹ năng
         if (attEl) {
-            attEl.classList.add('hvu-wrap');
-            attEl.style.width = '246px';
-            attEl.style.fontSize = '16px';
-            attEl.style.lineHeight = '1.2';
+            ui.show(attEl, Boolean(explainText));
+            if (explainText) {
+                attEl.classList.add('hvu-wrap');
+                attEl.style.left = '14px';
+                attEl.style.width = '252px';
+                attEl.style.height = 'auto';
+                attEl.style.fontSize = '15px';
+                attEl.style.lineHeight = '1.25';
+                attEl.style.whiteSpace = 'pre-line';
+                const lineCount = explainText.split('\n').reduce((sum, s) => sum + Math.max(1, Math.ceil(s.length / 28)), 0);
+                const attH = Math.max(24, lineCount * 20);
+                attEl.style.bottom = `${cursorTop - attH}px`;
+                cursorTop -= (attH + 8);
+            }
+        }
+        const skillPanelEl = ui.el('Panel_star_skill');
+        if (skillPanelEl && showSingleSkill) {
+            const skH = 80;
+            skillPanelEl.style.bottom = `${cursorTop - skH}px`;
+            cursorTop -= (skH + 8);
+        }
+        const expEl = ui.el(useHighExpends ? 'Panel_expends_high' : 'Panel_expends');
+        const expH = useHighExpends ? 228 : 132;
+        if (expEl) {
+            // Neo trên nút đáy (Panel_star_money bottom=304..342 hoặc Button_star_lv bottom=204..296)
+            const minExpBottom = preview.hasItemCost ? 352 : 310;
+            const targetExpBottom = Math.max(minExpBottom, cursorTop - expH);
+            expEl.style.bottom = `${targetExpBottom}px`;
+            expEl.style.zIndex = '6';
+            cursorTop = targetExpBottom - 6;
         }
         const resEl = ui.text('Text_star_res', '(Hoàn trả 100% Vàng, Exp, Đá Tiến Bậc của phôi)');
         if (resEl) {
             resEl.classList.add('hvu-wrap');
-            resEl.style.width = '248px';
-            resEl.style.fontSize = '14px';
-            resEl.style.lineHeight = '1.25';
+            resEl.style.left = '14px';
+            resEl.style.width = '252px';
+            resEl.style.height = 'auto';
+            resEl.style.fontSize = '13px';
+            resEl.style.lineHeight = '1.22';
+            const resBottom = Math.max(preview.hasItemCost ? 344 : 298, cursorTop - 34);
+            resEl.style.bottom = `${resBottom}px`;
+            // Giãn nền Image_star_left (top cố định ~814) bọc trọn cụm bên trái
+            const leftBg = ui.el('Image_star_left');
+            if (leftBg) {
+                const bgBottom = Math.min(364, resBottom - 10);
+                leftBg.style.bottom = `${bgBottom}px`;
+                leftBg.style.height = `${Math.max(450, 814 - bgBottom)}px`;
+            }
         }
-        const highExp = ui.el('Panel_expends_high');
-        if (highExp) highExp.style.bottom = '216px';
-        ui.text('Text_expends_des', 'Tiêu hao');
-        ui.text('Text_expends_des2', 'Tiêu hao');
+        ['Text_expends_des', 'Text_expends_des2'].forEach(n => {
+            const el = ui.text(n, 'Tiêu hao');
+            if (el) { el.style.left = '12px'; el.style.width = '90px'; el.style.justifyContent = 'flex-start'; }
+        });
+
+        const ensureReddot = (host, on) => {
+            if (!host) return;
+            let dot = host.querySelector('.hv-aw-dot');
+            if (!on) { if (dot) dot.remove(); return; }
+            if (!dot) {
+                dot = document.createElement('div');
+                dot.className = 'hv-aw-dot';
+                dot.style.cssText = 'position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:50%;background:#ef4444;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.6);z-index:12;pointer-events:none';
+                host.appendChild(dot);
+            }
+        };
 
         const hostExpendsName = useHighExpends ? 'Panel_expends_high' : 'Panel_expends';
         const maxSlots = useHighExpends ? 4 : 3;
@@ -1073,22 +1367,30 @@ async function renderNativeStarTab(ui, instanceId, hero, progression, onHeroChan
             const q = (n) => box.querySelector(`[data-n="${n}"]`);
             const req = reqs[k - 1];
             if (k === extraSlot && !req) {
-                // "高级消耗": ô vật phẩm u_Consume2[2] ở ô cuối, chỉ hiện số có/cần
+                // "高级消耗": ô vật phẩm u_Consume2[2] ở ô cuối, bấm xem nguồn nhận & báo đỏ khi thiếu
                 box.classList.remove('hvu-hide');
                 ['Image_expends_special_lv', 'Panel_expends_star', 'Panel_expends_star_high', 'Text_usehero_name'].forEach(n => q(n)?.classList.add('hvu-hide'));
+                ensureReddot(box, false);
                 setBg(q('Image_expends_bg'), qualityFrame(5));
                 const ic = q('Image_expends_icon');
                 setBg(ic, `${ICON}Item/item_${preview.soulEssenceItemId || 1032}.png`);
                 const own = Number(preview.soulEssenceOwned || 0);
                 if (ic) ic.style.filter = own < soulCost ? 'grayscale(1)' : '';
                 const num = q('Text_expends_num');
-                if (num) { num.textContent = `${own}/${soulCost}`; num.style.color = ''; }
-                box.classList.remove('hv-click');
-                box.onclick = null;
+                if (num) {
+                    num.textContent = `${own}/${soulCost}`;
+                    num.style.color = own >= soulCost ? '#00ff05' : '#ff6b6b';
+                }
+                box.classList.add('hv-click');
+                box.title = 'Đá Tẩy Luyện / Tinh Hồn Thức Tỉnh (1032) — nhận qua sự kiện, Tháp & Cửa Hàng';
+                box.onclick = (ev) => {
+                    ev.stopPropagation();
+                    showToast(`Tinh Hồn Thức Tỉnh (#${preview.soulEssenceItemId || 1032}): đang có ${fmt(own)}/${fmt(soulCost)}`);
+                };
                 continue;
             }
             box.classList.toggle('hvu-hide', !req);
-            if (!req) continue;
+            if (!req) { ensureReddot(box, false); continue; }
             const picked = pickedByReq[k - 1] || new Set();
             // Icon: ô trống = đầu tướng yêu cầu (bản thể/chỉ định) hoặc herohead_0, xám; đã đặt = đầu phôi đầu tiên.
             let iconUrl = (req.matchKind === 'SELF' || req.matchKind === 'SPECIFIC_HERO')
@@ -1118,22 +1420,32 @@ async function renderNativeStarTab(ui, instanceId, hero, progression, onHeroChan
                 if (tex) setBg(sp, uiTex(tex));
             }
             const num = q('Text_expends_num');
-            if (num) { num.textContent = `${picked.size}/${req.count}`; num.style.color = ''; }
+            if (num) {
+                num.textContent = `${picked.size}/${req.count}`;
+                num.style.color = picked.size >= req.count ? '#00ff05' : '#ff6b6b';
+            }
             const nm = q('Text_usehero_name');
             if (nm) {
-                // Gốc: chỉ ô bản thể / chỉ định có tên tướng (mở rộng bề rộng 94px từ 34px mẫu để không cắt 2 đầu tên)
-                nm.textContent = (req.matchKind === 'SELF') ? (preview.heroName || '')
+                // Gỡ hvu-hide phòng trường hợp ô vừa được dùng cho Bleach (1032) trước đó!
+                nm.classList.remove('hvu-hide');
+                const labelName = (req.matchKind === 'SELF') ? (preview.heroName || '')
                     : (req.matchKind === 'SPECIFIC_HERO') ? String(req.label || '').replace(/\s*\(\d+★\)$/, '') : '';
-                nm.style.display = 'block';
+                nm.textContent = labelName;
+                nm.style.display = labelName ? 'block' : 'none';
                 nm.style.left = '1px';
                 nm.style.width = '94px';
                 nm.style.textAlign = 'center';
-                nm.style.fontSize = '16px';
+                nm.style.fontSize = '15px';
                 nm.style.overflow = 'hidden';
                 nm.style.textOverflow = 'ellipsis';
                 nm.style.whiteSpace = 'nowrap';
             }
             setOriginalStars(q('Panel_expends_star'), q('Panel_expends_star_high'), req.requiredStars);
+            const usedOtherForDot = new Set();
+            pickedByReq.forEach((s, idx) => { if (idx !== k - 1) s.forEach(id => usedOtherForDot.add(id)); });
+            const availFree = (preview.candidates || []).filter(c => !c.locked && !c.deployed && !c.inResonance && matchesReq(req, c) && !usedOtherForDot.has(c.instanceId)).length
+                + dollEntries(req).filter(c => !usedOtherForDot.has(c.instanceId)).length;
+            ensureReddot(box, picked.size < req.count && availFree >= (req.count - picked.size));
             box.classList.add('hv-click');
             box.onclick = (ev) => {
                 ev.stopPropagation();
@@ -1161,7 +1473,7 @@ async function renderNativeStarTab(ui, instanceId, hero, progression, onHeroChan
             const ownStone = Number(preview.breakthroughStoneOwned ?? p.breakthroughStones ?? 0);
             ui.text('Text_star_itemexp_num', `${fmtCompact(ownStone)}/${fmtCompact(stoneCost)}`);
             const numEl = ui.el('Text_star_itemexp_num');
-            if (numEl) numEl.style.color = ownStone >= stoneCost ? '#00ff05' : '#a52a2a';
+            if (numEl) numEl.style.color = ownStone >= stoneCost ? '#00ff05' : '#ff6b6b';
         }
         // Có vật phẩm tiêu hao → Button_star_lv_cost ("Thức Tỉnh"), không có → Button_star_lv_up
         const btnName = preview.hasItemCost ? 'Button_star_lv_cost' : 'Button_star_lv_up';
@@ -1173,6 +1485,12 @@ async function renderNativeStarTab(ui, instanceId, hero, progression, onHeroChan
         const gate = preview.starGate || { met: true };
         const btnEl = ui.el(btnName);
         if (btnEl) btnEl.style.filter = gate.met ? '' : 'grayscale(1)';
+        const ownStoneCheck = Number(preview.breakthroughStoneOwned ?? p.breakthroughStones ?? 0);
+        const readyNow = Boolean(gate.met)
+            && ownStoneCheck >= stoneCost
+            && Number(preview.soulEssenceOwned || 0) >= soulCost
+            && reqs.every((r, i) => (pickedByReq[i]?.size || 0) >= r.count);
+        ensureReddot(btnEl, readyNow);
 
         ui.click(btnName, () => withActionLock(async () => {
             if (!gate.met) { showToast(gate.text, true); return; }
@@ -1320,9 +1638,19 @@ async function renderNativeTreasureTab(ui, instanceId, _hero, onHeroChanged, fxO
 }
 
 // =====================================================================
-// TAB 6: GIẢI PHÓNG 13★ → 23★ CHUẨN APK (E1 — Panel_next / UIMyHeroNextRasie / UIMyHeroNextUp)
+// TAB 6: GIẢI PHÓNG 13★ → 23★ CHUẨN APK (E1 & F12 — Panel_next / UIMyHeroNextRasie / UIMyHeroNextUp / UIMyHeroNextSelect)
 // =====================================================================
 const FIRE_SHORT_LABELS = ['Nhật Vựng', 'Nguyệt Ảnh', 'Tinh Hải', 'Thần Diệm'];
+const LIBERATION_RULE_105_SECTIONS = [
+    {
+        heading: 'Giải Phóng Linh Hồn (TAB_Rule 105)',
+        lines: [
+            '1. Anh hùng đạt 13 sao mở tính năng Giải Phóng Linh Hồn (mốc Cộng Hưởng gốc: Lv.360 mở cảnh giới Linh Nguyệt 18★, Lv.390 mở cảnh giới Linh Nhật 23★).',
+            '2. Thông qua mở khóa 4 Hồn Hỏa, anh hùng tăng mạnh tăng trưởng HP và Công; vào cảnh giới Linh Nguyệt (18★) mở khóa 2 tư thế Vạn Giải và Quy Nhận / Thể Hoàn Hảo để chọn một dùng trong trận; vào cảnh giới Linh Nhật (23★) tiếp tục cường hóa tư thế đã chọn.',
+            '3. Anh hùng đã mở Giải Phóng Linh Hồn có thể tiến hành giải ước cao cấp và chuyển đổi khế ước; vật liệu hoàn trả tính theo tiến độ Giải Phóng hiện tại.',
+        ],
+    },
+];
 
 async function renderNativeLiberationTab(ui, instanceId, hero, onHeroChanged, fxOverlay = null) {
     let data = await GameApi.getOriginalHeroNextStar(instanceId);
@@ -1381,9 +1709,20 @@ async function renderNativeLiberationTab(ui, instanceId, hero, onHeroChanged, fx
             }
         }
 
-        ui.click('Button_rule', () => showToast(
-            'Giải Phóng chuẩn TAB_ElevateStar (13★ → 23★): Thắp 4 Hồn Hỏa (13→17★) đột phá 18★ Linh Nguyệt (Lv.360), thắp tiếp 4 Hồn Hỏa (18→22★) đột phá 23★ Thánh Nhật (Lv.390).'
-        ));
+        const nextRuleBtn = nextInfo?.querySelector('[data-n="Button_rule"]');
+        if (nextRuleBtn) {
+            nextRuleBtn.classList.add('hv-click', 'hvu-clickable');
+            nextRuleBtn.style.pointerEvents = 'auto';
+            nextRuleBtn.style.cursor = 'pointer';
+            nextRuleBtn.style.zIndex = '20';
+            nextRuleBtn.onclick = (ev) => {
+                ev.stopPropagation();
+                openRuleModal({
+                    title: 'Quy Tắc Giải Phóng Linh Hồn',
+                    sections: LIBERATION_RULE_105_SECTIONS,
+                });
+            };
+        }
 
         const FIRE_CENTERS = [
             [111.5, 278.5],
@@ -1474,10 +1813,29 @@ async function renderNativeLiberationTab(ui, instanceId, hero, onHeroChanged, fx
             infoHost.appendChild(summary);
         }
         if (summary) {
+            const activeShape = (data.availableShapes || []).find(s => s.selected) || (data.availableShapes || [])[0] || null;
             summary.innerHTML =
                 `<div style="color:#ffd336">Cảnh giới: ${escapeHtml(data.realmName)} (${data.currentStars}/${data.maxStars}★ • Hồn Hỏa ${data.litCount}/4)</div>`
                 + `<div>Trần cấp: <span style="color:#4ade80">Lv.${data.maxLevel}</span> • Giai đoạn ${data.stage}/2</div>`
-                + `<div style="opacity:.88;font-size:13px">Cộng Hưởng tham chiếu: Lv.${data.resonanceLevel}/${data.requiredResonanceLevel}${data.unlockedRunes?.length ? ` • Rune: ${data.unlockedRunes.length}` : ''}</div>`;
+                + `<div style="opacity:.88;font-size:13px">Cộng Hưởng tham chiếu: Lv.${data.resonanceLevel}/${data.requiredResonanceLevel}</div>`
+                + (activeShape
+                    ? `<button type="button" class="oht-shape-btn" style="margin-top:6px;width:100%;padding:5px 10px;border-radius:8px;border:1px solid #fde047;background:linear-gradient(180deg,#b45309,#78350f);color:#fff6d6;font:800 13.5px HVBV-UTM,sans-serif;cursor:pointer;pointer-events:auto">✦ Tư thế: ${escapeHtml(activeShape.name)} (Đổi)</button>`
+                    : '');
+            const shapeBtn = summary.querySelector('.oht-shape-btn');
+            if (shapeBtn) {
+                shapeBtn.onclick = (ev) => {
+                    ev.stopPropagation();
+                    openNextStarShapePopup({
+                        instanceId,
+                        status: data,
+                        onChanged: async (updated) => {
+                            data = updated;
+                            apply();
+                            if (onHeroChanged) await onHeroChanged();
+                        },
+                    });
+                };
+            }
         }
 
         // Khu nút dưới Panel_next_btn: đủ 4/4 Hồn Hỏa (17★ hoặc 22★) hiện nút Giải Phóng đột phá 18★/23★ + mở UIMyHeroNextUp
@@ -1504,6 +1862,7 @@ async function renderNativeLiberationTab(ui, instanceId, hero, onHeroChanged, fx
                             beforeStats: res.beforeStats,
                             afterStats: res.afterStats,
                             newlyUnlockedRunes: res.newlyUnlockedRunes,
+                            availableShapes: data.availableShapes || [],
                         });
                     } catch (err) {
                         showToast(err.message || 'Không thể đột phá Giải Phóng', true);

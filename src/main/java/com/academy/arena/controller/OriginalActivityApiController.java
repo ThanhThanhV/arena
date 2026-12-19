@@ -62,4 +62,23 @@ public class OriginalActivityApiController {
     public ActivityActionResultDto claimAllWarPass() {
         return activityService.claimAllWarPass();
     }
+
+    @PostMapping("/funds/{code}/unlock-elite")
+    public ActivityActionResultDto unlockFundElite(@PathVariable String code) {
+        return activityService.unlockFundElite(code);
+    }
+
+    @PostMapping("/funds/{code}/claim/{index}")
+    public ActivityActionResultDto claimFundMilestone(
+            @PathVariable String code,
+            @PathVariable int index,
+            @RequestParam(defaultValue = "free") String track
+    ) {
+        return activityService.claimFundMilestone(code, index, track);
+    }
+
+    @PostMapping("/funds/{code}/claim-all")
+    public ActivityActionResultDto claimAllFund(@PathVariable String code) {
+        return activityService.claimAllFund(code);
+    }
 }

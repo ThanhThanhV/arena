@@ -1,11 +1,38 @@
 // Classic — Đúc Trang Bị (UIEquip CSB gốc + G12 Ghép 3→1 TAB_EquipComp / Ghép nhanh / Nung chảy UIEquipSmelReward).
-import { itemCell, mountItem, openHvbvScreen } from '../engine/csb-ui.js';
+import { itemCell, mountItem, openHvbvScreen, uiTex } from '../engine/csb-ui.js';
 import { renderEquipIcon } from '../engine/icons.js';
 import { packIcon } from '../engine/icon-pack.js';
 import { GameApi } from '../core/api.js';
 import { fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
-import { openComicConfirmModal } from '../core/confirm.js';
+import { openComicConfirmModal, openRewardModal, openRuleModal } from '../core/confirm.js';
 import { openHvbvRuneCompose } from './sigil.js';
+
+const FORGE_RULE_SECTIONS = [
+    {
+        heading: 'Quy tắc Ghép & Nung Chảy Trang Bị',
+        lines: [
+            '1. Dùng 3 trang bị cùng bậc chưa mặc + Vàng để ghép lên 1 trang bị bậc cao hơn theo bảng TAB_EquipComp (4 ô Vũ Khí / Giáp / Phụ Kiện / Giày và tab Thần Trang).',
+            '2. Bấm "Ghép nhanh" để xem trước toàn bộ trang bị ghép tầng liên tiếp và tổng chi phí Vàng trước khi xác nhận.',
+            '3. Nung chảy giúp phân giải toàn bộ trang bị thừa chưa mặc (phẩm ≤ Lam) nhận lại Vàng và Điểm Đúc (8021).',
+            '4. Toàn bộ lịch sử ghép, ghép nhanh và nung chảy được lưu tối đa 50 lần gần nhất trong mục Lịch sử.',
+        ],
+    },
+    {
+        heading: 'Ghép Bảo Khí (Luật 75) & Chọn Thuộc Tính (Luật 77)',
+        lines: [
+            '1. Bảo Khí cùng loại, phẩm, cấp sao và vị trí có thể ghép 3→1 lên cấp sao cao hơn (mở đến 4 sao) và kế thừa lượt tẩy luyện.',
+            '2. Khi ghép Bảo Khí có thể giữ thuộc tính ngẫu nhiên hiện có (Ưu Tú 1 dòng, Hoàn Mỹ 2 dòng; cùng 1 thuộc tính chỉ chọn 1, giá trị cố định và tỉ lệ được tính khác loại).',
+            '3. Khi bán Bảo Khí, vật liệu tẩy luyện được hoàn trả theo lượt đã tẩy.',
+        ],
+    },
+    {
+        heading: 'Tôi Luyện Ấn Ký (Luật 79)',
+        lines: [
+            '1. Ấn Ký V (Đỏ/Vàng) có thể tiến bậc bằng cách tôi luyện, tăng mạnh chỉ số cố định và cộng thêm cấp kỹ năng Ấn Ký (+1).',
+            '2. Quá trình tôi luyện bảo toàn chỉ số và mở khóa thêm dòng tỉ lệ thuộc tính khi đạt bậc cao hơn.',
+        ],
+    },
+];
 
 const SLOT_TABS = [
     { btn: 'Button_equip_1', itemType: 4001, slotType: 'WEAPON', label: 'Vũ Khí', epic: false },
@@ -54,6 +81,240 @@ async function openSmeltRewardPopup(res) {
     ui.click('Button_Sure', () => ui.close());
 }
 
+function fmtLogTime(isoStr) {
+    if (!isoStr) return '';
+    try {
+        const d = new Date(isoStr);
+        if (Number.isNaN(d.getTime())) return String(isoStr).slice(0, 19);
+        const pad = (v) => String(v).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    } catch {
+        return String(isoStr).slice(0, 19);
+    }
+}
+
+async function openAutoComposePreviewPopup(itemType, onComposed) {
+    let preview;
+    try {
+        preview = await GameApi.previewSynthesizeAllOriginalEquipments(itemType);
+    } catch (err) {
+        showToast(err?.message || 'Không thể xem trước ghép nhanh', true);
+        return;
+    }
+    if (!preview || !preview.items || !preview.items.length) {
+        showToast('Chưa đủ bộ 3 trang bị cùng bậc để ghép nhanh.', true);
+        return;
+    }
+
+    const ui = await openHvbvScreen('UIEquipSynthesizes', { touchClose: true });
+    ui.hide('Panel_equip_item');
+    ui.hide('Panel_line');
+    ui.click('Panel_touch', () => ui.close());
+    ui.click('Button_close', () => ui.close());
+    const titleImg = ui.el('Image_show_bg')?.querySelector('[data-n="Image_2"]:last-of-type') || ui.all('Image_2').pop();
+    if (titleImg) titleImg.style.backgroundImage = `url('/classic-game/res/icon/UITitle/title_4.png')`;
+
+    ui.text('Text_close', 'Hủy');
+    ui.text('Text_sure', 'Xác nhận');
+    const tips = ui.el('Text_tips');
+    if (tips) {
+        tips.textContent = `Tiêu hao ${fmtCompact(preview.goldCost)} Vàng để ghép nhanh ${preview.totalCount} trang bị bậc cao:`;
+        tips.style.width = '580px';
+        tips.style.fontSize = '21px';
+        tips.style.color = preview.enoughGold ? '#5c2f0c' : '#b91c1c';
+        tips.style.textShadow = 'none';
+    }
+
+    const list = ui.el('ListView_equip');
+    const tpl = ui.el('Panel_equip_item');
+    if (list && tpl) {
+        list.innerHTML = '';
+        list.style.display = 'flex';
+        list.style.flexDirection = 'row';
+        list.style.flexWrap = 'nowrap';
+        list.style.alignItems = 'center';
+        list.style.justifyContent = preview.items.length <= 4 ? 'center' : 'flex-start';
+        list.style.gap = '10px';
+        list.style.overflowX = 'auto';
+        list.style.overflowY = 'hidden';
+
+        preview.items.forEach((it) => {
+            const card = tpl.cloneNode(true);
+            card.classList.remove('hvu-hide');
+            card.style.position = 'relative';
+            card.style.left = '';
+            card.style.bottom = '';
+            card.style.flex = '0 0 110px';
+            const slot = card.querySelector('[data-n="Panel_equip"]');
+            const nm = card.querySelector('[data-n="Text_equip_name"]');
+            if (slot) {
+                mountItem(slot, itemCell({
+                    icon: `/classic-game/res/icon/Item/item_${Number(it.icon || it.configId || 0)}.png`,
+                    quality: equipFrameQ(it.quality),
+                    stars: Math.max(1, Math.min(6, Number(it.star || 1))),
+                    count: `×${it.count}`,
+                    size: 98,
+                }));
+            }
+            if (nm) {
+                nm.textContent = it.name || `#${it.configId}`;
+                nm.style.width = '108px';
+                nm.style.left = '1px';
+                nm.style.fontSize = '13px';
+                nm.style.color = '#5c2f0c';
+                nm.style.textShadow = 'none';
+                nm.style.whiteSpace = 'nowrap';
+                nm.style.overflow = 'hidden';
+                nm.style.textOverflow = 'ellipsis';
+                nm.style.display = 'block';
+                nm.style.textAlign = 'center';
+            }
+            list.appendChild(card);
+        });
+    }
+
+    ui.enable('Button_Sure', Boolean(preview.enoughGold));
+    ui.click('Button_Sure', () => withActionLock(async () => {
+        if (!preview.enoughGold) {
+            showToast(`Không đủ Vàng (cần ${fmtCompact(preview.goldCost)} Vàng).`, true);
+            return;
+        }
+        try {
+            const res = await GameApi.synthesizeAllOriginalEquipments(itemType);
+            ui.close();
+            if (typeof onComposed === 'function') await onComposed(res);
+            if (preview.items.length) {
+                await openRewardModal({
+                    title: 'GHÉP NHANH THÀNH CÔNG',
+                    subtitle: res.message || `Đã ghép ${res.synthesizedCount} trang bị`,
+                    items: preview.items.map((it) => ({
+                        icon: `/classic-game/res/icon/Item/item_${Number(it.icon || it.configId || 0)}.png`,
+                        quality: equipFrameQ(it.quality),
+                        count: `×${it.count}`,
+                        name: it.name,
+                    })),
+                });
+            }
+        } catch (err) {
+            showToast(err?.message || 'Ghép nhanh thất bại', true);
+        }
+    }));
+}
+
+async function openEquipRecordPopup() {
+    const ui = await openHvbvScreen('UIEquipRecord', { touchClose: true });
+    ui.hide('Panel_equip');
+    ui.hide('Panel_equip_item');
+    ui.click('Panel_touch', () => ui.close());
+    ui.img('Image_title', '/classic-game/res/icon/UITitle/title_23.png');
+
+    const list = ui.el('ListView_equip_show');
+    const rowTpl = ui.el('Panel_equip');
+    const itemTpl = ui.el('Panel_equip_item');
+    ui.show('Image_no_list', false);
+    ui.text('Text_no_list_des', 'Chưa có lịch sử đúc trang bị');
+
+    let logs = [];
+    try {
+        logs = await GameApi.getOriginalEquipComposeLog();
+    } catch (err) {
+        showToast(err?.message || 'Không tải được lịch sử đúc', true);
+        logs = [];
+    }
+
+    if (!Array.isArray(logs) || !logs.length) {
+        ui.show('Image_no_list', true);
+        return;
+    }
+
+    if (list && rowTpl) {
+        list.innerHTML = '';
+        list.style.display = 'flex';
+        list.style.flexDirection = 'column';
+        list.style.flexWrap = 'nowrap';
+        list.style.gap = '10px';
+        list.style.padding = '6px 0';
+
+        logs.forEach((log) => {
+            const row = rowTpl.cloneNode(true);
+            row.classList.remove('hvu-hide');
+            row.style.position = 'relative';
+            row.style.left = '';
+            row.style.bottom = '';
+            row.style.flex = '0 0 166px';
+            const q = (n) => row.querySelector(`[data-n="${n}"]`);
+
+            const isSmelt = log.actionType === 'SMELT';
+            const typeLabel = isSmelt ? 'Nung chảy' : (log.actionType === 'AUTO_COMPOSE' ? 'Ghép nhanh' : 'Ghép trang bị');
+            const tm = q('Text_times');
+            if (tm) {
+                tm.textContent = `${fmtLogTime(log.createdAt)} • ${typeLabel}`;
+                tm.style.width = '380px';
+                tm.style.justifyContent = 'flex-start';
+                tm.style.fontSize = '16px';
+            }
+            const compDes = q('Text_composite_des');
+            if (compDes) {
+                compDes.textContent = isSmelt ? 'Nhận:' : 'Thành phẩm:';
+                compDes.style.width = '128px';
+                compDes.style.justifyContent = 'flex-start';
+                compDes.style.fontSize = '17px';
+            }
+            const costDes = q('Text_cost_des');
+            if (costDes) {
+                costDes.textContent = isSmelt ? 'Nhận Vàng:' : 'Tiêu hao:';
+                costDes.style.width = '104px';
+                costDes.style.justifyContent = 'flex-start';
+                costDes.style.fontSize = '17px';
+            }
+            const costIcon = q('Image_cost_icon');
+            if (costIcon) costIcon.style.backgroundImage = `url('/classic-game/res/icon/Item/item_8001.png')`;
+            const costNum = q('Text_cost_num');
+            if (costNum) {
+                costNum.textContent = fmtCompact(log.goldAmount || 0);
+                costNum.style.left = '166px';
+                costNum.style.width = '140px';
+                costNum.style.justifyContent = 'flex-start';
+                costNum.style.fontSize = '18px';
+            }
+
+            const compList = q('ListView_composite');
+            if (compList) {
+                compList.innerHTML = '';
+                compList.style.width = '460px';
+                compList.style.display = 'flex';
+                compList.style.flexDirection = 'row';
+                compList.style.flexWrap = 'nowrap';
+                compList.style.alignItems = 'center';
+                compList.style.gap = '8px';
+                compList.style.overflowX = 'auto';
+                compList.style.overflowY = 'hidden';
+
+                (log.items || []).forEach((it) => {
+                    const holder = itemTpl ? itemTpl.cloneNode(true) : document.createElement('div');
+                    holder.classList.remove('hvu-hide');
+                    holder.style.position = 'relative';
+                    holder.style.left = '';
+                    holder.style.bottom = '';
+                    holder.style.width = '88px';
+                    holder.style.height = '88px';
+                    holder.style.flex = '0 0 88px';
+                    mountItem(holder, itemCell({
+                        icon: `/classic-game/res/icon/Item/item_${Number(it.icon || it.configId || 0)}.png`,
+                        quality: equipFrameQ(it.quality),
+                        stars: isSmelt ? 0 : Math.max(1, Math.min(6, Number(it.star || 1))),
+                        count: fmtCompact(it.count || 1),
+                        size: 86,
+                    }));
+                    holder.title = `${it.name || `#${it.configId}`} ×${fmtCompact(it.count || 1)}`;
+                    compList.appendChild(holder);
+                });
+            }
+            list.appendChild(row);
+        });
+    }
+}
+
 export async function openForge() {
     const allItems = await loadEquipCatalog();
     let recipes = [];
@@ -91,7 +352,7 @@ export async function openForge() {
         });
     }
 
-    // Nút Ghép nhanh (Button_onebond) & Nung chảy trang bị thừa (Button_records)
+    // Nút Ghép nhanh (Button_onebond), Lịch sử ghép gốc (Button_records → UIEquipRecord), Nung chảy & Quy tắc (? Luật 75/77/79)
     const oneBondBtn = ui.el('Button_onebond');
     if (oneBondBtn) {
         const t = oneBondBtn.querySelector('.hvu-text');
@@ -99,14 +360,46 @@ export async function openForge() {
     }
     const recBtn = ui.el('Button_records');
     if (recBtn) {
-        recBtn.title = 'Nung chảy trang bị phẩm thấp chưa mặc lấy Vàng & Điểm Đúc (8021)';
-        recBtn.querySelectorAll('.hvu-text').forEach(t => t.classList.add('hvu-hide'));
-        const lbl = document.createElement('div');
-        lbl.className = 'hvu hvu-text';
-        lbl.style.cssText = 'left:-14px;bottom:-4px;width:112px;height:24px;border-radius:10px;background:rgba(15,12,28,.9);border:1px solid #d4af5a;justify-content:center;font-size:14px;color:#ffe873;text-shadow:0 1px 2px #000';
-        lbl.textContent = 'Nung chảy';
-        recBtn.appendChild(lbl);
+        recBtn.title = 'Xem lịch sử ghép / ghép nhanh / nung chảy trang bị';
+        const rt = recBtn.querySelector('[data-n="Text_records"]');
+        if (rt) {
+            rt.textContent = 'Lịch sử';
+            rt.style.width = '92px';
+            rt.style.left = '-4px';
+            rt.style.justifyContent = 'center';
+            rt.style.fontSize = '16px';
+        }
     }
+
+    // Nút Nung chảy chuyên biệt góc trái trên (cân xứng với Button_records góc phải trên)
+    const smeltBtn = document.createElement('button');
+    smeltBtn.type = 'button';
+    smeltBtn.className = 'hvu hvu-btn hvu-clickable cl-forge-smelt-btn';
+    smeltBtn.style.cssText = 'left:22px;bottom:1022px;width:96px;height:40px;border-radius:12px;'
+        + 'background:linear-gradient(180deg,#d97706,#92400e);border:2px solid #fde68a;'
+        + 'font:800 16px HVBV-UTM,sans-serif;color:#fff7dc;text-shadow:0 1px 3px #000;z-index:14;cursor:pointer';
+    smeltBtn.textContent = 'Nung chảy';
+    smeltBtn.title = 'Nung chảy trang bị thừa phẩm ≤ Lam lấy Vàng & Điểm Đúc (8021)';
+    ui.root.appendChild(smeltBtn);
+
+    // Nút Quy tắc (?) Luật 75, 77, 79
+    const ruleBtn = document.createElement('button');
+    ruleBtn.type = 'button';
+    ruleBtn.className = 'hvu hvu-btn hvu-clickable cl-forge-rule-btn';
+    ruleBtn.style.cssText = 'left:646px;bottom:1118px;width:46px;height:46px;border-radius:50%;'
+        + 'background:radial-gradient(circle at 35% 30%,#fff2a6,#e8a618 70%,#a86504);border:2px solid #fff6cf;'
+        + 'font:900 26px/1 HVBV-UTM,sans-serif;color:#2b1600;text-shadow:0 1px 0 #fff4b8;'
+        + 'box-shadow:0 3px 8px rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:16;cursor:pointer';
+    ruleBtn.textContent = '?';
+    ruleBtn.title = 'Quy tắc Đúc Trang Bị (Luật 75, 77, 79)';
+    ruleBtn.onclick = (ev) => {
+        ev.stopPropagation();
+        openRuleModal({
+            title: 'Quy Tắc Đúc & Ghép',
+            sections: FORGE_RULE_SECTIONS,
+        });
+    };
+    ui.root.appendChild(ruleBtn);
 
     let activeSlotIdx = 0;
     let selectedConfigId = null;
@@ -119,8 +412,8 @@ export async function openForge() {
     if (!nameBanner) {
         nameBanner = document.createElement('div');
         nameBanner.className = 'hvu hvu-text cl-forge-name';
-        nameBanner.style.cssText = 'left:90px;bottom:1066px;width:490px;height:36px;justify-content:center;border-radius:16px;'
-            + 'background:rgba(14,10,28,.86);border:1px solid #d4af5a;font-size:18px;color:#ffe873;z-index:10';
+        nameBanner.style.cssText = 'left:128px;bottom:1026px;width:464px;height:34px;justify-content:center;border-radius:16px;'
+            + 'background:rgba(14,10,28,.86);border:1px solid #d4af5a;font-size:17px;color:#ffe873;z-index:10';
         ui.root.appendChild(nameBanner);
     }
 
@@ -232,7 +525,8 @@ export async function openForge() {
         }
 
         const totalSynthAvail = recipes.reduce((s, r) => s + Number(r.maxSynthesizable || 0), 0);
-        ui.enable('Button_onebond', totalSynthAvail > 0);
+        ui.enable('Button_onebond', true);
+        if (oneBondBtn) oneBondBtn.style.opacity = totalSynthAvail > 0 ? '1' : '0.78';
     }
 
     SLOT_TABS.forEach((st, idx) => {
@@ -262,24 +556,25 @@ export async function openForge() {
             await loadRecipes();
             craftQty = 1;
             draw();
+            window.dispatchEvent(new Event('hvbv:refresh-mission-dot'));
         } catch (err) {
             showToast(err.message || 'Không ghép được trang bị', true);
         }
     }));
 
-    ui.click('Button_onebond', () => withActionLock(async () => {
-        try {
-            const res = await GameApi.synthesizeAllOriginalEquipments();
-            showToast(res.message || `Đã ghép nhanh ${res.synthesizedCount} trang bị!`);
+    ui.click('Button_onebond', () => {
+        openAutoComposePreviewPopup(0, async () => {
             await refreshState();
             await loadRecipes();
             draw();
-        } catch (err) {
-            showToast(err.message || 'Chưa đủ trang bị cùng bậc để ghép nhanh', true);
-        }
-    }));
+            window.dispatchEvent(new Event('hvbv:refresh-mission-dot'));
+        });
+    });
 
-    ui.click('Button_records', async () => {
+    ui.click('Button_records', () => openEquipRecordPopup());
+
+    smeltBtn.onclick = async (ev) => {
+        ev.stopPropagation();
         const ok = await openComicConfirmModal({
             title: 'Nung chảy trang bị thừa',
             desc: 'Nung chảy toàn bộ trang bị chưa mặc có phẩm ≤ Lam (≤2) để nhận lại Vàng & Điểm Đúc (8021)?',
@@ -298,7 +593,7 @@ export async function openForge() {
                 showToast(err.message || 'Không có trang bị thừa để nung chảy', true);
             }
         });
-    });
+    };
 
     ui.click('Button_back', () => ui.close());
     draw();

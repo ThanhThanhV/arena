@@ -70,6 +70,11 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <!-- PERF-2: mặc định spring-boot:run thêm -XX:TieredStopAtLevel=1 (tắt JIT C2) để khởi động nhanh hơn
+                         nhưng làm chậm mọi request/trận đấu khi chạy lâu; server game cần JIT đầy đủ. -->
+                    <optimizedLaunch>false</optimizedLaunch>
+                </configuration>
             </plugin>
         </plugins>
     </build>

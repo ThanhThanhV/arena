@@ -59,4 +59,85 @@ public final class OriginalArtifactDtos {
             boolean leveledUp,
             OverviewDto overview
     ) { }
+
+    public record MagicExtraTargetDto(
+            int magicId,
+            String name,
+            int icon,
+            int extraTargetBps
+    ) { }
+
+    public record SmeltRecipeDto(
+            int smeltItemId,
+            String smeltItemName,
+            long owned,
+            int targetItemId,
+            String targetItemName,
+            int targetCount
+    ) { }
+
+    public record WishOverviewDto(
+            int playerLevel,
+            int unlockRoleLv,
+            boolean unlocked,
+            int reopenLv,
+            int maxReopenLv,
+            int nextReopenNeedRoleLv,
+            String nextReopenDesc,
+            List<CostDto> reopenCost,
+            boolean canReopen,
+            int blessingLv,
+            int blessingCapForReopen,
+            int maxBlessingLv,
+            int blessingAttGetBps,
+            int nextBlessingAttGetBps,
+            List<AttrDto> blessingAttrs,
+            List<AttrDto> nextBlessingAttrs,
+            List<CostDto> blessingCost,
+            boolean canBless,
+            List<MagicExtraTargetDto> magicExtraTargets,
+            List<SmeltRecipeDto> smeltRecipes,
+            long stone1192Owned,
+            long stone1193Owned,
+            long token1054Owned,
+            String message
+    ) { }
+
+    public record AincradBoxDto(
+            int boxIndex,
+            int requireStage,
+            boolean firstTime,
+            boolean reached,
+            boolean claimed,
+            boolean claimable
+    ) { }
+
+    public record AincradOverviewDto(
+            int playerLevel,
+            int unlockRoleLv,
+            boolean unlocked,
+            int currentFloor,
+            int maxFloor,
+            int highestClearedFloor,
+            int clearedStagesInFloor,
+            int totalStagesInFloor,
+            long recommendFight,
+            String nextStageName,
+            int nextStageWaveCount,
+            int minHeroRequired,
+            List<AincradBoxDto> boxes,
+            long stone1192Owned,
+            long stone1193Owned,
+            String message
+    ) { }
+
+    public record AincradChallengeResultDto(
+            boolean victory,
+            boolean survivalMet,
+            int aliveCount,
+            String message,
+            com.academy.arena.dto.BattleReportDto battle,
+            List<com.academy.arena.service.OriginalRewardService.GrantedItem> rewards,
+            AincradOverviewDto overview
+    ) { }
 }

@@ -1,0 +1,492 @@
+{
+  "schemaVersion": 1,
+  "source": "TAB_RoleHeadFrame_1.lua",
+  "frames": [
+    {
+      "id": 1,
+      "icon": 1,
+      "name": "Học viên",
+      "description": "Biểu tượng Học viên",
+      "ruleType": 0,
+      "ruleParam": 0,
+      "sort": 1
+    },
+    {
+      "id": 101,
+      "icon": 101,
+      "name": "Quý Tộc Thiên Sinh",
+      "description": "Điều kiện nhận: Đạt VIP5",
+      "ruleType": 2,
+      "ruleParam": 5,
+      "sort": 2
+    },
+    {
+      "id": 102,
+      "icon": 102,
+      "name": "Sang Trọng Quý Phái",
+      "description": "Điều kiện nhận: Đạt VIP10",
+      "ruleType": 2,
+      "ruleParam": 10,
+      "sort": 3
+    },
+    {
+      "id": 133,
+      "icon": 145,
+      "name": "Kim Ngọc Mãn Đường",
+      "description": "Điều kiện nhận: Đạt đến SVIP2",
+      "ruleType": 2,
+      "ruleParam": 20,
+      "sort": 4
+    },
+    {
+      "id": 103,
+      "icon": 103,
+      "name": "Vua Chiến Đấu",
+      "description": "Biểu tượng đoạt top 1 ở Giải Xếp Hạng-Đấu Trường",
+      "ruleType": 3,
+      "ruleParam": 3037,
+      "sort": 5
+    },
+    {
+      "id": 104,
+      "icon": 104,
+      "name": "Đánh Đâu Thắng Đó",
+      "description": "Biểu tượng đoạt top 2 ở Giải Xếp Hạng-Đấu Trường",
+      "ruleType": 3,
+      "ruleParam": 3038,
+      "sort": 6
+    },
+    {
+      "id": 105,
+      "icon": 105,
+      "name": "Càng Chiến Càng Mạnh",
+      "description": "Biểu tượng đoạt top 3 ở Giải Xếp Hạng-Đấu Trường",
+      "ruleType": 3,
+      "ruleParam": 3039,
+      "sort": 7
+    },
+    {
+      "id": 106,
+      "icon": 106,
+      "name": "Nổi Dậy Thứ Nguyên",
+      "description": "Mua ở Nổi Dậy Thứ Nguyên",
+      "ruleType": 3,
+      "ruleParam": 3084,
+      "sort": 8
+    },
+    {
+      "id": 999,
+      "icon": 999,
+      "name": "Đặc quyền GM",
+      "description": "Biểu tượng của GM, chỉ CSKH GM mới được dùng",
+      "ruleType": 3,
+      "ruleParam": 3104,
+      "sort": 9
+    },
+    {
+      "id": 107,
+      "icon": 119,
+      "name": "Lao Động Vinh Quang",
+      "description": "Nhận ở sự kiện Mừng Lễ Lao Động",
+      "ruleType": 3,
+      "ruleParam": 3109,
+      "sort": 10
+    },
+    {
+      "id": 108,
+      "icon": 120,
+      "name": "Chiến Thần Toàn Dân",
+      "description": "Đạt Top 1% XH Đấu Trường Toàn Dân được nhận",
+      "ruleType": 3,
+      "ruleParam": 4001,
+      "sort": 11
+    },
+    {
+      "id": 109,
+      "icon": 121,
+      "name": "Đấu Sĩ Đại Ma",
+      "description": "Đạt bậc Cường Giả III hoặc trở lên khi tổng kết Giải Thường Niên Bậc Chí Tôn được nhận",
+      "ruleType": 3,
+      "ruleParam": 3128,
+      "sort": 12
+    },
+    {
+      "id": 110,
+      "icon": 122,
+      "name": "Like",
+      "description": "Nhận ở sự kiện Quốc Khánh Vui Vẻ",
+      "ruleType": 3,
+      "ruleParam": 3132,
+      "sort": 13
+    },
+    {
+      "id": 111,
+      "icon": 123,
+      "name": "Chào Đón Tết",
+      "description": "Nhận được trong sự kiện Chào Đón Tết",
+      "ruleType": 3,
+      "ruleParam": 3138,
+      "sort": 14
+    },
+    {
+      "id": 112,
+      "icon": 124,
+      "name": "Mãnh Hổ Uy Quyền",
+      "description": "Nhận trong sự kiện Năm Hổ Vui Vẻ",
+      "ruleType": 3,
+      "ruleParam": 3141,
+      "sort": 15
+    },
+    {
+      "id": 113,
+      "icon": 125,
+      "name": "Sinh nhật",
+      "description": "Nhận trong sự kiện Sinh nhật",
+      "ruleType": 3,
+      "ruleParam": 3142,
+      "sort": 16
+    },
+    {
+      "id": 114,
+      "icon": 126,
+      "name": "Mừng Nửa Năm",
+      "description": "Nhận trong sự kiện Sinh nhật",
+      "ruleType": 3,
+      "ruleParam": 3143,
+      "sort": 17
+    },
+    {
+      "id": 115,
+      "icon": 127,
+      "name": "Thất Tịch Yêu Thương",
+      "description": "Nhận trong sự kiện Gặp lại trên cầu Ô Thước",
+      "ruleType": 3,
+      "ruleParam": 3212,
+      "sort": 18
+    },
+    {
+      "id": 116,
+      "icon": 128,
+      "name": "Trung Thu bái nguyệt",
+      "description": "Nhận trong sự kiện Trung Thu vui vẻ",
+      "ruleType": 3,
+      "ruleParam": 3216,
+      "sort": 19
+    },
+    {
+      "id": 117,
+      "icon": 129,
+      "name": "Mừng đất nước",
+      "description": "Nhận ở sự kiện Quốc Khánh Vui Vẻ",
+      "ruleType": 3,
+      "ruleParam": 3217,
+      "sort": 20
+    },
+    {
+      "id": 118,
+      "icon": 130,
+      "name": "Không cho kẹo thì gây rối",
+      "description": "Nhận trong SK Giáng Sinh vui vẻ",
+      "ruleType": 3,
+      "ruleParam": 3221,
+      "sort": 21
+    },
+    {
+      "id": 119,
+      "icon": 131,
+      "name": "Mua sắm toàn bộ",
+      "description": "Nhận trong SK 11/11 vui vẻ",
+      "ruleType": 3,
+      "ruleParam": 3222,
+      "sort": 22
+    },
+    {
+      "id": 120,
+      "icon": 132,
+      "name": "Cảm ơn",
+      "description": "Nhận được trong SK Lễ Tạ Ơn vui vẻ",
+      "ruleType": 3,
+      "ruleParam": 3224,
+      "sort": 23
+    },
+    {
+      "id": 121,
+      "icon": 133,
+      "name": "Lễ Tất Niên",
+      "description": "Nhận được trong SK 12/12",
+      "ruleType": 3,
+      "ruleParam": 3225,
+      "sort": 24
+    },
+    {
+      "id": 122,
+      "icon": 134,
+      "name": "Merry Christmas",
+      "description": "Nhận được trong SK Giáng Sinh vui vẻ",
+      "ruleType": 3,
+      "ruleParam": 3226,
+      "sort": 25
+    },
+    {
+      "id": 123,
+      "icon": 135,
+      "name": "Tân Khí Tượng Năm Mới",
+      "description": "Nhận được trong sự kiện Chào Đón Tết",
+      "ruleType": 3,
+      "ruleParam": 3228,
+      "sort": 26
+    },
+    {
+      "id": 124,
+      "icon": 136,
+      "name": "CODE GEASS",
+      "description": "Nhận trong sự kiện CODE GEASS",
+      "ruleType": 3,
+      "ruleParam": 3229,
+      "sort": 27
+    },
+    {
+      "id": 125,
+      "icon": 137,
+      "name": "Từ Cựu Nghênh Tân",
+      "description": "Nhận được trong SK Một năm vui vẻ",
+      "ruleType": 3,
+      "ruleParam": 3260,
+      "sort": 28
+    },
+    {
+      "id": 126,
+      "icon": 138,
+      "name": "Thỏ bay tấn công",
+      "description": "Nhận được trong SK Năm Mão vui vẻ",
+      "ruleType": 3,
+      "ruleParam": 3262,
+      "sort": 29
+    },
+    {
+      "id": 127,
+      "icon": 139,
+      "name": "Liên tục may mắn",
+      "description": "Nhận trong SK Khai Công Đại Cát",
+      "ruleType": 3,
+      "ruleParam": 3264,
+      "sort": 30
+    },
+    {
+      "id": 128,
+      "icon": 140,
+      "name": "Khi tình yêu nồng thắm ",
+      "description": "Nhận được trong SK Nhân danh tình yêu",
+      "ruleType": 3,
+      "ruleParam": 3266,
+      "sort": 31
+    },
+    {
+      "id": 129,
+      "icon": 141,
+      "name": "Cô ấy giỏi quá",
+      "description": "Nhận được trong SK Nữ Thần giá đáo",
+      "ruleType": 3,
+      "ruleParam": 3268,
+      "sort": 32
+    },
+    {
+      "id": 130,
+      "icon": 142,
+      "name": "Quán Quân Ma Thần",
+      "description": "Biểu tượng Quán quân trong Ma Thuật Chiến",
+      "ruleType": 3,
+      "ruleParam": 3270,
+      "sort": 33
+    },
+    {
+      "id": 131,
+      "icon": 143,
+      "name": "Kẻ Mạnh Ma Thần",
+      "description": "Biểu tượng Á quân trong Ma Thuật Chiến",
+      "ruleType": 3,
+      "ruleParam": 3271,
+      "sort": 34
+    },
+    {
+      "id": 132,
+      "icon": 144,
+      "name": "Dũng Sĩ Ma Thần",
+      "description": "Biểu tượng Hạng 3 trong Ma Thuật Chiến",
+      "ruleType": 3,
+      "ruleParam": 3272,
+      "sort": 35
+    },
+    {
+      "id": 134,
+      "icon": 146,
+      "name": "Nói dối cùng vui",
+      "description": "Nhận trong sự kiện Vui là trên hết",
+      "ruleType": 3,
+      "ruleParam": 3274,
+      "sort": 36
+    },
+    {
+      "id": 135,
+      "icon": 147,
+      "name": "Tròn 2 năm",
+      "description": "Nhận trong sự kiện Sinh nhật vui vẻ",
+      "ruleType": 3,
+      "ruleParam": 3276,
+      "sort": 37
+    },
+    {
+      "id": 136,
+      "icon": 148,
+      "name": "Hoạt động đến cùng",
+      "description": "Nhận trong sự kiện Khởi động 1/5",
+      "ruleType": 3,
+      "ruleParam": 3277,
+      "sort": 38
+    },
+    {
+      "id": 137,
+      "icon": 149,
+      "name": "Biết ơn lòng mẹ",
+      "description": "Nhận được trong Sự kiện Tình mẹ",
+      "ruleType": 3,
+      "ruleParam": 3279,
+      "sort": 39
+    },
+    {
+      "id": 138,
+      "icon": 150,
+      "name": "Công cha như núi",
+      "description": "Nhận trong sự kiện Tình Cha",
+      "ruleType": 3,
+      "ruleParam": 3281,
+      "sort": 40
+    },
+    {
+      "id": 139,
+      "icon": 151,
+      "name": "Bánh Ú Đậm Tình",
+      "description": "Nhận trong sự kiện Bánh Ú Đoan Ngọ",
+      "ruleType": 3,
+      "ruleParam": 3282,
+      "sort": 41
+    },
+    {
+      "id": 140,
+      "icon": 152,
+      "name": "Một năm rưỡi",
+      "description": "Nhận trong sự kiện Sinh nhật vui vẻ",
+      "ruleType": 3,
+      "ruleParam": 3283,
+      "sort": 42
+    },
+    {
+      "id": 141,
+      "icon": 153,
+      "name": "Tình Yêu Cầu Ô Thước",
+      "description": "Nhận được trong sự kiện Tình Nhân Kiếp",
+      "ruleType": 3,
+      "ruleParam": 3289,
+      "sort": 43
+    },
+    {
+      "id": 142,
+      "icon": 154,
+      "name": "Trăng Tròn Hoa Thắm",
+      "description": "Nhận trong sự kiện Trung Thu vui vẻ",
+      "ruleType": 3,
+      "ruleParam": 3290,
+      "sort": 44
+    },
+    {
+      "id": 143,
+      "icon": 155,
+      "name": "Tổ Quốc Muôn Năm",
+      "description": "Nhận ở sự kiện Quốc Khánh Vui Vẻ",
+      "ruleType": 3,
+      "ruleParam": 3291,
+      "sort": 45
+    },
+    {
+      "id": 144,
+      "icon": 156,
+      "name": "11/11 bùng nổ",
+      "description": "Nhận trong SK 11/11 vui vẻ",
+      "ruleType": 3,
+      "ruleParam": 3292,
+      "sort": 46
+    },
+    {
+      "id": 145,
+      "icon": 157,
+      "name": "Siêu giảm giá",
+      "description": "Nhận được trong SK 12/12",
+      "ruleType": 3,
+      "ruleParam": 3293,
+      "sort": 47
+    },
+    {
+      "id": 146,
+      "icon": 158,
+      "name": "Giáng Sinh có bạn",
+      "description": "Nhận được trong SK Giáng Sinh vui vẻ",
+      "ruleType": 3,
+      "ruleParam": 3294,
+      "sort": 48
+    },
+    {
+      "id": 147,
+      "icon": 159,
+      "name": "Kỳ nghỉ đón năm mới",
+      "description": "Nhận được trong sự kiện Chào Đón Tết",
+      "ruleType": 3,
+      "ruleParam": 3295,
+      "sort": 49
+    },
+    {
+      "id": 148,
+      "icon": 160,
+      "name": "Trong lòng biết ơn",
+      "description": "Nhận được trong SK Lễ Tạ Ơn vui vẻ",
+      "ruleType": 3,
+      "ruleParam": 3296,
+      "sort": 50
+    },
+    {
+      "id": 149,
+      "icon": 161,
+      "name": "Đêm Halloween đến quậy phá nào",
+      "description": "Nhận trong SK Giáng Sinh vui vẻ",
+      "ruleType": 3,
+      "ruleParam": 3297,
+      "sort": 51
+    },
+    {
+      "id": 150,
+      "icon": 162,
+      "name": "Rồng Vàng Vui Xuân",
+      "description": "Nhận trong sự kiện Năm Rồng vui vẻ",
+      "ruleType": 3,
+      "ruleParam": 3298,
+      "sort": 52
+    },
+    {
+      "id": 151,
+      "icon": 163,
+      "name": "Tiêu Khẩu Thường Khai",
+      "description": "Nhận trong Sự kiện Nguyên Tiêu vui vẻ",
+      "ruleType": 3,
+      "ruleParam": 3299,
+      "sort": 53
+    },
+    {
+      "id": 152,
+      "icon": 164,
+      "name": "Thời Khắc Định Duyên",
+      "description": "Nhận trong Lễ Tình Nhân",
+      "ruleType": 3,
+      "ruleParam": 3300,
+      "sort": 54
+    }
+  ]
+}

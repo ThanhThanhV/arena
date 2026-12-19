@@ -60,6 +60,16 @@ public class OriginalGuildApiController {
         return guildService.challengeCopy();
     }
 
+    @PostMapping("/copies/sweep")
+    public GuildBattleResultDto sweepCopy() {
+        return guildService.sweepCopy();
+    }
+
+    @PostMapping("/copies/buy")
+    public GuildActionResultDto buyCopyAttempt() {
+        return guildService.buyCopyAttempt();
+    }
+
     @PostMapping("/boss/challenge")
     public GuildBattleResultDto challengeGuildBoss() {
         return guildService.challengeGuildBoss();

@@ -215,6 +215,20 @@ public class SigilService {
             );
         }
 
+        int itemId = s.getOriginalItemId() != null
+                ? s.getOriginalItemId()
+                : OriginalC10Catalog.runeItemIdForGrade(g);
+        int refLv = s.getRefineLevel();
+        boolean canRef = (g == SigilGrade.RED || g == SigilGrade.GOLD) && refLv < 3;
+        String refSum = switch (refLv) {
+            case 1 -> "Tinh luyện +1: +47.756 HP • +4.746 Công • +708 Thủ • +102 Tốc";
+            case 2 -> "Tinh luyện +2: +47.756 HP, +5% HP • +4.746 Công, +3% Công • +5% Thủ • +5% ST Bạo";
+            case 3 -> "Tinh luyện +3 (Tối đa): Toàn bộ chỉ số + kỹ năng Ấn Ký +1 bậc";
+            default -> (g == SigilGrade.RED || g == SigilGrade.GOLD)
+                    ? "Có thể Tinh Luyện (TAB_RuneRefine +1..+3)"
+                    : "Tinh Luyện mở từ Ấn Ký Đỏ trở lên";
+        };
+
         return new SigilDto(
                 s.getId(),
                 s.getSigilType(),
@@ -253,7 +267,11 @@ public class SigilService {
                 g.getReforgeShardCost(),
                 s.getReforgePity(),
                 REFORGE_PITY_MAX,
-                pendingDto
+                pendingDto,
+                itemId,
+                refLv,
+                canRef,
+                refSum
         );
     }
 
@@ -616,6 +634,8 @@ public class SigilService {
         s.setPlayerId(profile.getId());
         s.setSigilType(type);
         s.setGrade(safeGrade);
+        s.setOriginalItemId(OriginalC10Catalog.runeItemIdForGrade(safeGrade));
+        s.setRefineLevel(0);
         rollSkillsForGrade(s, safeGrade);
         s = sigilRepo.save(s);
         if (missionService != null) {
@@ -639,6 +659,8 @@ public class SigilService {
         s.setPlayerId(playerId);
         s.setSigilType(type);
         s.setGrade(grade);
+        s.setOriginalItemId(OriginalC10Catalog.runeItemIdForGrade(grade));
+        s.setRefineLevel(0);
         rollSkillsForGrade(s, grade);
         s = sigilRepo.save(s);
 

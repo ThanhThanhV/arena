@@ -8,15 +8,19 @@ import com.academy.arena.domain.catalog.OriginalItemCatalog;
 import com.academy.arena.domain.entity.FormationSlot;
 import com.academy.arena.domain.entity.OriginalHeroInstance;
 import com.academy.arena.domain.entity.PlayerProfile;
+import com.academy.arena.domain.entity.ResonanceSlot;
+import com.academy.arena.domain.entity.TalentItemInstance;
 import com.academy.arena.dto.OriginalHeroBackOffDtos.BackOffActionResultDto;
 import com.academy.arena.dto.OriginalHeroBackOffDtos.BackOffStateDto;
 import com.academy.arena.dto.OriginalHeroBackOffDtos.ConvertRuleDto;
 import com.academy.arena.dto.OriginalHeroBackOffDtos.ReturnDollDto;
 import com.academy.arena.dto.OriginalHeroBackOffDtos.ReturnPreviewDto;
 import com.academy.arena.repository.FormationSlotRepository;
+import com.academy.arena.repository.OriginalHeroExpansionStateRepository;
 import com.academy.arena.repository.OriginalHeroInstanceRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
 import com.academy.arena.repository.ResonanceSlotRepository;
+import com.academy.arena.repository.TalentItemRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -67,10 +71,28 @@ public class OriginalHeroBackOffService {
     private final OriginalRewardService rewardService;
     private final OriginalHeroLoadoutService loadoutService;
     private ResonanceSlotRepository resonanceRepo;
+    private com.academy.arena.repository.OriginalModeLineupRepository modeLineupRepo;
+    private OriginalHeroExpansionStateRepository expansionRepo;
+    private TalentItemRepository talentRepo;
 
     @Autowired(required = false)
     public void setResonanceRepo(ResonanceSlotRepository resonanceRepo) {
         this.resonanceRepo = resonanceRepo;
+    }
+
+    @Autowired(required = false)
+    public void setModeLineupRepo(com.academy.arena.repository.OriginalModeLineupRepository modeLineupRepo) {
+        this.modeLineupRepo = modeLineupRepo;
+    }
+
+    @Autowired(required = false)
+    public void setExpansionRepo(OriginalHeroExpansionStateRepository expansionRepo) {
+        this.expansionRepo = expansionRepo;
+    }
+
+    @Autowired(required = false)
+    public void setTalentRepo(TalentItemRepository talentRepo) {
+        this.talentRepo = talentRepo;
     }
 
     public OriginalHeroBackOffService(
@@ -129,10 +151,19 @@ public class OriginalHeroBackOffService {
         int race = meta.path("race").asInt(1);
         ReturnSpec spec = resolveReturnSpec(race, hero.getStars());
         boolean advanced = spec.returnStar() > 0;
-        int targetLevel = advanced ? Math.min(hero.getLevel(), ADVANCED_RETURN_MAX_LEVEL) : 1;
-        int targetBrk = advanced ? Math.min(hero.getBreakthrough(), ADVANCED_RETURN_MAX_BREAKTHROUGH) : 0;
+        int baseLevel = hero.getLevel();
+        int baseBrk = hero.getBreakthrough();
+        if (resonanceRepo != null) {
+            ResonanceSlot rs = resonanceRepo.findByPlayerIdAndOriginalHeroInstanceId(p.getId(), hero.getId()).orElse(null);
+            if (rs != null) {
+                baseLevel = Math.max(1, rs.getSavedBaseLevel());
+                baseBrk = Math.max(0, rs.getSavedBaseBreakthrough());
+            }
+        }
+        int targetLevel = advanced ? Math.min(baseLevel, ADVANCED_RETURN_MAX_LEVEL) : 1;
+        int targetBrk = advanced ? Math.min(baseBrk, ADVANCED_RETURN_MAX_BREAKTHROUGH) : 0;
 
-        long[] invested = computeInvestedBetween(hero, targetLevel, targetBrk);
+        long[] invested = computeInvestedBetween(hero.getOriginalHeroId(), baseLevel, baseBrk, targetLevel, targetBrk);
         List<ReturnDollDto> dolls = mapDolls(spec.dolls());
         String modelId = hero.getSelectedModelId() != null && !hero.getSelectedModelId().isBlank()
                 ? hero.getSelectedModelId() : meta.path("modelId").asText("");
@@ -167,6 +198,9 @@ public class OriginalHeroBackOffService {
         if (hero.isLocked()) {
             throw new IllegalStateException("Anh Hùng đã bị khóa, hãy mở khóa trước khi Giải Ước.");
         }
+        if (Objects.equals(p.getPendingProphetInstanceId(), hero.getId())) {
+            throw new IllegalStateException("Anh Hùng này đang chờ Chuyển Đổi, hãy Lưu hoặc Hủy trước.");
+        }
         JsonNode meta = heroCatalog.getHero(hero.getOriginalHeroId());
         int race = meta.path("race").asInt(1);
         ReturnSpec spec = resolveReturnSpec(race, hero.getStars());
@@ -187,9 +221,27 @@ public class OriginalHeroBackOffService {
         // Trừ đạo cụ Giải Ước (1020 / 1021)
         rewardService.addStack(p.getId(), spec.costItemId(), -spec.costCount());
 
-        int targetLevel = advanced ? Math.min(hero.getLevel(), ADVANCED_RETURN_MAX_LEVEL) : 1;
-        int targetBrk = advanced ? Math.min(hero.getBreakthrough(), ADVANCED_RETURN_MAX_BREAKTHROUGH) : 0;
-        long[] invested = computeInvestedBetween(hero, targetLevel, targetBrk);
+        // Chống lợi dụng cấp Cộng Hưởng (I13): khôi phục level/breakthrough gốc trước khi tính tài nguyên hoàn trả
+        int baseLevel = hero.getLevel();
+        int baseBrk = hero.getBreakthrough();
+        if (!advanced) {
+            unloadFromLineups(p.getId(), hero);
+            baseLevel = hero.getLevel();
+            baseBrk = hero.getBreakthrough();
+        } else if (resonanceRepo != null) {
+            ResonanceSlot rs = resonanceRepo.findByPlayerIdAndOriginalHeroInstanceId(p.getId(), hero.getId()).orElse(null);
+            if (rs != null) {
+                baseLevel = Math.max(1, rs.getSavedBaseLevel());
+                baseBrk = Math.max(0, rs.getSavedBaseBreakthrough());
+                hero.setLevel(baseLevel);
+                hero.setBreakthrough(baseBrk);
+                resonanceRepo.delete(rs);
+            }
+        }
+
+        int targetLevel = advanced ? Math.min(baseLevel, ADVANCED_RETURN_MAX_LEVEL) : 1;
+        int targetBrk = advanced ? Math.min(baseBrk, ADVANCED_RETURN_MAX_BREAKTHROUGH) : 0;
+        long[] invested = computeInvestedBetween(hero.getOriginalHeroId(), baseLevel, baseBrk, targetLevel, targetBrk);
 
         int resultStars;
         int resultLevel;
@@ -198,12 +250,26 @@ public class OriginalHeroBackOffService {
             hero.setLevel(targetLevel);
             hero.setBreakthrough(targetBrk);
             hero.setLiberationFireMask(0);
+            hero.setSelectedLiberationShapeId(null);
             heroRepo.save(hero);
+            // Luật 31 #3: hạ về 9★ -> tự tháo các ô Thiên Phú mở ở 11★/13★ (slot >= 1) trả chip về túi
+            if (talentRepo != null) {
+                for (TalentItemInstance ti : talentRepo.findByPlayerIdAndEquippedOriginalHeroInstanceIdOrderByEquippedSlotIndexAsc(
+                        p.getId(), hero.getId())) {
+                    if (ti.getEquippedSlotIndex() != null && ti.getEquippedSlotIndex() >= 1) {
+                        ti.setEquippedOriginalHeroInstanceId(null);
+                        ti.setEquippedSlotIndex(null);
+                        talentRepo.save(ti);
+                    }
+                }
+            }
             resultStars = hero.getStars();
             resultLevel = hero.getLevel();
         } else {
-            unloadFromLineups(p.getId(), hero);
             loadoutService.unequipEverythingFromHero(p.getId(), hero.getId());
+            if (expansionRepo != null) {
+                expansionRepo.deleteByHeroInstanceId(hero.getId());
+            }
             heroRepo.delete(hero);
             resultStars = 0;
             resultLevel = 0;
@@ -262,6 +328,9 @@ public class OriginalHeroBackOffService {
         if (source.isLocked()) {
             throw new IllegalStateException("Anh Hùng cần Đổi Khế Ước đang bị khóa.");
         }
+        if (Objects.equals(p.getPendingProphetInstanceId(), source.getId())) {
+            throw new IllegalStateException("Anh Hùng này đang chờ Chuyển Đổi, hãy Lưu hoặc Hủy trước.");
+        }
         JsonNode sourceMeta = heroCatalog.getHero(source.getOriginalHeroId());
         int sourceRace = sourceMeta.path("race").asInt(1);
         ConvertRuleDto rule = resolveExchangeRule(sourceRace, source.getStars());
@@ -281,6 +350,9 @@ public class OriginalHeroBackOffService {
             OriginalHeroInstance c = ownHeroOr404(p.getId(), cid);
             if (c.isLocked()) {
                 throw new IllegalStateException("Bản thể 5★ đã chọn đang bị khóa.");
+            }
+            if (Objects.equals(p.getPendingProphetInstanceId(), c.getId())) {
+                throw new IllegalStateException("Bản thể 5★ đã chọn đang chờ Chuyển Đổi, hãy Lưu hoặc Hủy trước.");
             }
             if (deployed.contains(c.getId())) {
                 throw new IllegalStateException("Không thể dùng bản thể 5★ đang ra trận.");
@@ -312,14 +384,18 @@ public class OriginalHeroBackOffService {
         }
         rewardService.addStack(p.getId(), rule.costItemId(), -rule.costCount());
 
-        // Hoàn tài nguyên cấp đã đầu tư trên các bản thể 5★ nguyên liệu + tháo đồ rồi xóa chúng
+        // Gỡ đội hình / Cộng Hưởng (khôi phục level gốc I13) rồi hoàn tài nguyên cấp & tháo đồ trước khi xóa bản thể 5★
         long gold = 0L, exp = 0L, stones = 0L;
         for (OriginalHeroInstance c : costCopies) {
+            unloadFromLineups(p.getId(), c);
             long[] inv = computeInvestedBetween(c, 1, 0);
             gold += inv[0];
             exp += inv[1];
             stones += inv[2];
             loadoutService.unequipEverythingFromHero(p.getId(), c.getId());
+            if (expansionRepo != null) {
+                expansionRepo.deleteByHeroInstanceId(c.getId());
+            }
             heroRepo.delete(c);
         }
 
@@ -363,7 +439,7 @@ public class OriginalHeroBackOffService {
         );
     }
 
-    /** Tra bảng TAB_Exchange_1.lua chuẩn APK cho Đổi Khế Ước (10★..15★). */
+    /** Tra bảng TAB_Exchange_1.lua chuẩn APK cho Đổi Khế Ước (10★..23★). */
     public static ConvertRuleDto resolveExchangeRule(int race, int stars) {
         if (stars < 10) {
             throw new IllegalArgumentException("Đổi Khế Ước chỉ hỗ trợ Anh Hùng từ 10★ trở lên.");
@@ -379,19 +455,21 @@ public class OriginalHeroBackOffService {
             case 11 -> 7;
             case 12 -> 9;
             case 13 -> 11;
-            default -> 13;
+            case 14, 15, 16, 17, 18 -> 13;
+            default -> 17;
         };
         int cost = switch (stars) {
             case 10 -> 10;
             case 11 -> 20;
             case 12 -> 30;
             case 13 -> 40;
-            default -> 50;
+            case 14, 15, 16, 17, 18 -> 50;
+            default -> 60;
         };
         return new ConvertRuleDto(stars, heroNum, targetRaces, ITEM_CONTRACT_BOOK, cost);
     }
 
-    /** Tra bảng TAB_Return_1.lua chuẩn APK cho Giải Ước Anh Hùng (7★..9★) & Giải Ước Cao Cấp (10★..15★). */
+    /** Tra bảng TAB_Return_1.lua chuẩn APK cho Giải Ước Anh Hùng (7★..9★) & Giải Ước Cao Cấp (10★..23★). */
     private static ReturnSpec resolveReturnSpec(int race, int stars) {
         if (stars < 7) {
             throw new IllegalArgumentException("Giải Ước chỉ áp dụng cho Anh Hùng từ 7★ trở lên (tướng ≤6★ dùng Điều Trả).");
@@ -414,29 +492,87 @@ public class OriginalHeroBackOffService {
                         : List.of(new int[]{doll5, 16}, new int[]{doll6, 3}, new int[]{doll9, 1}, new int[]{ITEM_DOLL_9_ANY, 6});
                 yield new ReturnSpec(9, 8, dolls, ITEM_CONTRACT_BOOK, 40);
             }
-            default -> {
+            case 14 -> {
                 List<int[]> dolls = chaos
                         ? List.of(new int[]{doll5, 20}, new int[]{doll6, 3}, new int[]{ITEM_DOLL_9_ANY, 7})
                         : List.of(new int[]{doll5, 20}, new int[]{doll6, 3}, new int[]{doll9, 1}, new int[]{ITEM_DOLL_9_ANY, 6});
                 yield new ReturnSpec(9, 10, dolls, ITEM_CONTRACT_BOOK, 40);
             }
+            case 15 -> {
+                List<int[]> dolls = chaos
+                        ? List.of(new int[]{doll5, 20}, new int[]{doll6, 3}, new int[]{ITEM_DOLL_9_ANY, 8})
+                        : List.of(new int[]{doll5, 20}, new int[]{doll6, 3}, new int[]{doll9, 1}, new int[]{ITEM_DOLL_9_ANY, 6});
+                yield new ReturnSpec(9, 10, dolls, ITEM_CONTRACT_BOOK, 40);
+            }
+            case 16 -> {
+                List<int[]> dolls = chaos
+                        ? List.of(new int[]{doll5, 20}, new int[]{doll6, 3}, new int[]{ITEM_DOLL_9_ANY, 9})
+                        : List.of(new int[]{doll5, 20}, new int[]{doll6, 3}, new int[]{doll9, 1}, new int[]{ITEM_DOLL_9_ANY, 7});
+                yield new ReturnSpec(9, 10, dolls, ITEM_CONTRACT_BOOK, 40);
+            }
+            case 17 -> {
+                List<int[]> dolls = chaos
+                        ? List.of(new int[]{doll5, 20}, new int[]{doll6, 3}, new int[]{ITEM_DOLL_9_ANY, 10})
+                        : List.of(new int[]{doll5, 20}, new int[]{doll6, 3}, new int[]{doll9, 2}, new int[]{ITEM_DOLL_9_ANY, 8});
+                yield new ReturnSpec(9, 10, dolls, ITEM_CONTRACT_BOOK, 40);
+            }
+            case 18 -> {
+                List<int[]> dolls = chaos
+                        ? List.of(new int[]{doll5, 20}, new int[]{doll6, 3}, new int[]{ITEM_DOLL_9_ANY, 10})
+                        : List.of(new int[]{doll5, 20}, new int[]{doll6, 3}, new int[]{doll9, 2}, new int[]{ITEM_DOLL_9_ANY, 8});
+                yield new ReturnSpec(9, 10, dolls, ITEM_CONTRACT_BOOK, 50);
+            }
+            case 19 -> {
+                List<int[]> dolls = chaos
+                        ? List.of(new int[]{doll5, 28}, new int[]{doll6, 3}, new int[]{ITEM_DOLL_9_ANY, 10})
+                        : List.of(new int[]{doll5, 28}, new int[]{doll6, 3}, new int[]{doll9, 2}, new int[]{ITEM_DOLL_9_ANY, 8});
+                yield new ReturnSpec(9, 14, dolls, ITEM_CONTRACT_BOOK, 50);
+            }
+            case 20 -> {
+                List<int[]> dolls = chaos
+                        ? List.of(new int[]{doll5, 28}, new int[]{doll6, 3}, new int[]{ITEM_DOLL_9_ANY, 11})
+                        : List.of(new int[]{doll5, 28}, new int[]{doll6, 3}, new int[]{doll9, 2}, new int[]{ITEM_DOLL_9_ANY, 8});
+                yield new ReturnSpec(9, 14, dolls, ITEM_CONTRACT_BOOK, 50);
+            }
+            case 21 -> {
+                List<int[]> dolls = chaos
+                        ? List.of(new int[]{doll5, 28}, new int[]{doll6, 3}, new int[]{ITEM_DOLL_9_ANY, 12})
+                        : List.of(new int[]{doll5, 28}, new int[]{doll6, 3}, new int[]{doll9, 2}, new int[]{ITEM_DOLL_9_ANY, 9});
+                yield new ReturnSpec(9, 14, dolls, ITEM_CONTRACT_BOOK, 50);
+            }
+            case 22 -> {
+                List<int[]> dolls = chaos
+                        ? List.of(new int[]{doll5, 28}, new int[]{doll6, 3}, new int[]{ITEM_DOLL_9_ANY, 13})
+                        : List.of(new int[]{doll5, 28}, new int[]{doll6, 3}, new int[]{doll9, 3}, new int[]{ITEM_DOLL_9_ANY, 10});
+                yield new ReturnSpec(9, 14, dolls, ITEM_CONTRACT_BOOK, 50);
+            }
+            default -> {
+                List<int[]> dolls = chaos
+                        ? List.of(new int[]{doll5, 28}, new int[]{doll6, 3}, new int[]{ITEM_DOLL_9_ANY, 13})
+                        : List.of(new int[]{doll5, 28}, new int[]{doll6, 3}, new int[]{doll9, 3}, new int[]{ITEM_DOLL_9_ANY, 10});
+                yield new ReturnSpec(9, 14, dolls, ITEM_CONTRACT_BOOK, 60);
+            }
         };
     }
 
     private long[] computeInvestedBetween(OriginalHeroInstance hero, int keepLevel, int keepBreakthrough) {
+        return computeInvestedBetween(hero.getOriginalHeroId(), hero.getLevel(), hero.getBreakthrough(), keepLevel, keepBreakthrough);
+    }
+
+    private long[] computeInvestedBetween(long originalHeroId, int curLevel, int curBreakthrough, int keepLevel, int keepBreakthrough) {
         long gold = 0L;
         long exp = 0L;
         long stones = 0L;
-        for (int lv = Math.max(1, keepLevel); lv < hero.getLevel(); lv++) {
+        for (int lv = Math.max(1, keepLevel); lv < curLevel; lv++) {
             try {
                 var c = progressionCatalog.getHeroLevelCost(lv);
                 gold += c.gold();
                 exp += c.heroExp();
             } catch (IllegalArgumentException ignored) { }
         }
-        for (int brk = Math.max(0, keepBreakthrough); brk < hero.getBreakthrough(); brk++) {
+        for (int brk = Math.max(0, keepBreakthrough); brk < curBreakthrough; brk++) {
             try {
-                OriginalHeroBreakthrough row = progressionCatalog.getBreakthrough(hero.getOriginalHeroId(), brk);
+                OriginalHeroBreakthrough row = progressionCatalog.getBreakthrough(originalHeroId, brk);
                 gold += itemCost(row.requiredItems(), ITEM_GOLD);
                 stones += itemCost(row.requiredItems(), ITEM_BREAKTHROUGH_STONE);
             } catch (IllegalArgumentException ignored) { }
@@ -479,8 +615,18 @@ public class OriginalHeroBackOffService {
                 slotRepo.save(s);
             }
         }
+        if (modeLineupRepo != null) {
+            for (var lineup : modeLineupRepo.findByPlayerIdOrderByLineupTypeAsc(playerId)) {
+                if (lineup.clearHeroInstance(hero.getId())) {
+                    lineup.setUpdatedAt(java.time.Instant.now());
+                    modeLineupRepo.save(lineup);
+                }
+            }
+        }
         if (resonanceRepo != null) {
             resonanceRepo.findByPlayerIdAndOriginalHeroInstanceId(playerId, hero.getId()).ifPresent(r -> {
+                hero.setLevel(Math.max(1, r.getSavedBaseLevel()));
+                hero.setBreakthrough(Math.max(0, r.getSavedBaseBreakthrough()));
                 resonanceRepo.delete(r);
             });
         }

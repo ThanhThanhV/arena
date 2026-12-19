@@ -2,7 +2,7 @@
 import { itemCell, mountItem, openHvbvScreen, uiTex } from '../engine/csb-ui.js';
 import { emojiIconKey, packIcon } from '../engine/icon-pack.js';
 import { GameApi } from '../core/api.js';
-import { openClassicInputModal, openComicConfirmModal, openShopBuyModal } from '../core/confirm.js';
+import { openClassicInputModal, openComicConfirmModal, openRuleModal, openShopBuyModal } from '../core/confirm.js';
 import { fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
 import { openSpaceProfile } from './account.js';
 import { playBattle } from './battle.js';
@@ -17,6 +17,57 @@ import {
 } from './guild-original.js';
 
 const GUILD_BOSS_HEADS = ['herohead_525171', 'herohead_645021', 'herohead_415141', 'herohead_225161', 'herohead_125161'];
+
+const GUILD_MANAGE_RULE = {
+    title: 'Quy Tắc Bang Hội',
+    sections: [
+        {
+            heading: 'Quản Lý Guild (Quy tắc #41)',
+            lines: [
+                '1. Trưởng Guild có quyền hạn cao nhất trong Guild, như sửa thông tin nội bộ Guild, quản lý thành viên, bổ nhiệm/bãi miễn Phó Guild...',
+                '2. Guild có thể gửi thông tin chiêu mộ hiển thị ở kênh chat thế giới.',
+                '3. Sau khi rời Guild, trong 12h không được gia nhập Guild khác (bản offline cho phép gia nhập lại để kiểm thử linh hoạt).',
+                '4. Xây dựng là con đường quan trọng nâng cao EXP Guild, tăng cấp Guild giúp mở rộng giới hạn thành viên và các lối chơi Guild.',
+                '5. Khi Trưởng Guild offline 3 ngày, mọi thành viên đều có thể tố cáo để thành Trưởng Guild mới.',
+                '6. Mỗi loại Lì Xì Guild mỗi ngày chỉ được phát 10 lần, 00:00 mỗi ngày cài lại lượt.',
+            ],
+        },
+        {
+            heading: 'Tiệm & Thành Tựu Guild (Quy tắc #24–#25)',
+            lines: [
+                '• Tiệm Bang dùng Xu Bang / Cống Hiến Guild (ID 8007) để đổi vật phẩm mỗi ngày.',
+                '• Vật phẩm trong Tiệm thuộc cá nhân, từng người mua không ảnh hưởng nhau; rời Guild vẫn bảo lưu trạng thái đã mua và tiến độ thành tựu.',
+            ],
+        },
+        {
+            heading: 'Giao Đấu & Rương Guild Chiến (Quy tắc #26–#27)',
+            lines: [
+                '• Bản gốc tổ chức Guild Chiến liên server vào 12:00 Thứ 2, 4, 6 (yêu cầu Guild cấp 3 trở lên & >8 thành viên sôi nổi).',
+                '• Phiên bản offline tập trung vào PB Guild 150 chương, Thủ Lĩnh Guild, Kỹ năng Bang, Sôi Nổi & Lì Xì.',
+            ],
+        },
+    ],
+};
+
+const GUILD_BUILD_RULE = {
+    title: 'Quy Tắc Đóng Góp Guild',
+    sections: [
+        {
+            heading: 'Đóng Góp Guild (Quy tắc #3)',
+            lines: [
+                '1. Thành viên Guild mỗi ngày chỉ được xây dựng 1 lần (0h cài lại), chọn trong 3 loại xây dựng; mỗi mức đem lại lợi ích khác nhau.',
+                '2. Sau khi xây dựng nhận EXP Guild và Cống Hiến Guild — con đường quan trọng để tăng cấp Guild.',
+                '3. Sau khi xây dựng trong ngày nếu đổi Guild, không thể tiếp tục xây dựng thêm trong cùng ngày.',
+            ],
+        },
+    ],
+};
+
+function notifyGuildDots() {
+    window.dispatchEvent(new Event('hvbv:refresh-guild-dot'));
+    window.dispatchEvent(new Event('hvbv:refresh-mission-dot'));
+    window.dispatchEvent(new Event('hvbv:refresh-mail-dot'));
+}
 
 function resolvePlayerAvatarUrl(p) {
     const raw = String(p?.avatarKey || p?.avatarHeroCode || '').trim();
@@ -301,6 +352,18 @@ async function openGuildHall(initialOverview) {
     };
     ui.root.appendChild(backHall);
 
+    // Nút ? xem Quy tắc Quản lý Guild (Luật 41 / 24-27)
+    const hallRuleBtn = document.createElement('button');
+    hallRuleBtn.type = 'button';
+    hallRuleBtn.dataset.n = 'Button_guild_rule';
+    hallRuleBtn.textContent = '?';
+    hallRuleBtn.title = 'Quy tắc Bang Hội';
+    hallRuleBtn.style.cssText = 'position:absolute;right:24px;bottom:1110px;width:48px;height:48px;border-radius:50%;'
+        + 'border:2px solid #ffe08a;background:radial-gradient(circle at 35% 30%,#38bdf8,#1d4ed8);color:#fff;'
+        + 'font:900 24px HVBV-UTM,sans-serif;box-shadow:0 3px 8px rgba(0,0,0,.45);cursor:pointer;z-index:20';
+    hallRuleBtn.onclick = (ev) => { ev.stopPropagation(); openRuleModal(GUILD_MANAGE_RULE); };
+    ui.root.appendChild(hallRuleBtn);
+
     function renderHall() {
         const g = ov.currentGuild;
         const m = ov.memberStatus;
@@ -319,6 +382,7 @@ async function openGuildHall(initialOverview) {
 
     async function syncOverview() {
         await refreshState();
+        notifyGuildDots();
         ov = await GameApi.getGuildOverview();
         if (!ov.inGuild) {
             await openGuild();
@@ -392,7 +456,7 @@ async function openGuildMain(ov, syncOverview) {
     ui.hide('Panel_master_btn');
     ui.hide('Text_master_vice');
     ui.text('Text_hall_retreat', 'Rời Bang');
-    ui.click('Button_tips', () => showToast('Danh sách thành viên Bang Hội và đóng góp tích lũy.'));
+    ui.click('Button_tips', () => openRuleModal(GUILD_MANAGE_RULE));
 
     const tpl = ui.el('Panel_hall_item');
     const list = ui.el('ListView_hall_main_item');
@@ -496,7 +560,7 @@ async function openGuildBuild(initialOv, syncOverview) {
     let orig = await GameApi.getOriginalGuild().catch(() => null);
     const ui = await openHvbvScreen('UIGuildBuild', { touchClose: true });
     ui.hide('Panel_box_reward');
-    ui.click('Button_help', () => showToast('Xây dựng Bang Hội mỗi ngày (3 bậc gốc) để nhận Xu Bang, EXP Bang & điểm Sôi Nổi.'));
+    ui.click('Button_help', () => openRuleModal(GUILD_BUILD_RULE));
 
     function draw() {
         const g = ov.currentGuild;

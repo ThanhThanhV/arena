@@ -2,6 +2,7 @@ package com.academy.arena.service;
 
 import com.academy.arena.domain.catalog.OriginalEquipmentCatalog;
 import com.academy.arena.domain.catalog.OriginalHeroCatalog;
+import com.academy.arena.domain.catalog.OriginalHeroProgressionCatalog;
 import com.academy.arena.domain.catalog.OriginalItemCatalog;
 import com.academy.arena.domain.entity.OriginalEquipmentInstance;
 import com.academy.arena.domain.entity.OriginalHeroInstance;
@@ -10,6 +11,7 @@ import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.dto.OriginalBagDtos.BagActionResultDto;
 import com.academy.arena.dto.OriginalBagDtos.BagItemDto;
 import com.academy.arena.dto.OriginalBagDtos.BagOverviewDto;
+import com.academy.arena.dto.OriginalBagDtos.EquipmentAttrDto;
 import com.academy.arena.dto.OriginalBagDtos.GiftChoiceDto;
 import com.academy.arena.dto.OriginalBagDtos.OriginalBagEquipmentDto;
 import com.academy.arena.repository.OriginalEquipmentInstanceRepository;
@@ -19,10 +21,12 @@ import com.academy.arena.repository.PlayerProfileRepository;
 import com.academy.arena.service.OriginalDropService.ItemStack;
 import com.academy.arena.service.OriginalRewardService.GrantedItem;
 import com.fasterxml.jackson.databind.JsonNode;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
 
@@ -37,6 +41,7 @@ import java.util.Random;
 public class OriginalBagService {
 
     public static final int TYPE_RANDOM_SHARD = 6009;
+    public static final int TYPE_RANDOM_CHEST = 3001;
     private static final int SHARD_HERO_ID_OFFSET = 1_600_000;
 
     private final PlayerBootstrapService bootstrapService;
@@ -49,6 +54,12 @@ public class OriginalBagService {
     private final OriginalHeroInstanceRepository heroRepo;
     private final OriginalEquipmentInstanceRepository equipRepo;
     private final OriginalEquipmentCatalog equipmentCatalog;
+    private OriginalHeroProgressionCatalog progressionCatalog;
+
+    @Autowired(required = false)
+    public void setProgressionCatalog(OriginalHeroProgressionCatalog progressionCatalog) {
+        this.progressionCatalog = progressionCatalog;
+    }
 
     public OriginalBagService(
             PlayerBootstrapService bootstrapService,
@@ -79,6 +90,8 @@ public class OriginalBagService {
         List<BagItemDto> items = new ArrayList<>();
         List<BagItemDto> shards = new ArrayList<>();
 
+        int openableChests = 0;
+        int composableShards = 0;
         for (OriginalItemStack st : stackRepo.findByPlayerIdOrderByItemIdAsc(player.getId())) {
             if (st.getCount() <= 0 || st.getItemId() == OriginalRewardService.PLAYER_EXP) continue;
             OriginalItemCatalog.Item def = itemCatalog.get(st.getItemId());
@@ -88,23 +101,49 @@ public class OriginalBagService {
             BagItemDto dto = toDto(def, st.getCount());
             if (dto.composableShard()) {
                 shards.add(dto);
+                if (dto.count() >= dto.shardRequired()) composableShards++;
             } else {
                 items.add(dto);
+                if (def.itemType() == TYPE_RANDOM_CHEST && def.dropId() > 0) openableChests++;
             }
         }
+
+        // Sắp xếp chuẩn UIBag.lua: đạo cụ mở được + phẩm chất cao lên đầu; mảnh đủ ghép (sort=100) lên đầu
+        items.sort(Comparator.comparingInt((BagItemDto i) -> i.usable() ? 1 : 0).reversed()
+                .thenComparing(Comparator.comparingInt(BagItemDto::quality).reversed())
+                .thenComparingInt(BagItemDto::itemId));
+        shards.sort(Comparator.comparingInt((BagItemDto s) -> s.count() >= s.shardRequired() ? 1 : 0).reversed()
+                .thenComparing(Comparator.comparingInt(BagItemDto::quality).reversed())
+                .thenComparingInt(BagItemDto::itemId));
 
         List<OriginalBagEquipmentDto> equips = new ArrayList<>();
         for (OriginalEquipmentInstance eq : equipRepo.findByPlayerIdOrderByIdAsc(player.getId())) {
             if (eq.getEquippedOriginalHeroInstanceId() != null) continue;
             var def = equipmentCatalog.get(eq.getConfigId());
             if (def == null) continue;
+            double scale = 1.0 + Math.max(0, eq.getEnhanceLevel()) * 0.05;
+            List<EquipmentAttrDto> stats = new ArrayList<>();
+            int score = def.quality() * 220 + def.star() * 90 + eq.getEnhanceLevel() * 60;
+            for (var attr : def.attributes()) {
+                int val = (int) Math.round(attr.value() * scale);
+                String name = formatAttrName(attr.attributeId());
+                String valText = isPercentAttr(attr.attributeId()) ? ("+" + (val / 100.0) + "%") : ("+" + val);
+                stats.add(new EquipmentAttrDto(attr.attributeId(), name, valText));
+                score += Math.max(1, val / 10);
+            }
             equips.add(new OriginalBagEquipmentDto(
                     eq.getId(), eq.getConfigId(), def.name(), def.itemType(),
-                    def.quality(), eq.getEnhanceLevel(), eq.getEquippedOriginalHeroInstanceId()
+                    def.quality(), def.star(), def.icon(), def.sellPrice(),
+                    eq.getEnhanceLevel(), eq.getEquippedOriginalHeroInstanceId(),
+                    score, List.copyOf(stats)
             ));
         }
+        equips.sort(Comparator.comparingInt(OriginalBagEquipmentDto::quality).reversed()
+                .thenComparing(Comparator.comparingInt(OriginalBagEquipmentDto::star).reversed())
+                .thenComparing(Comparator.comparingInt(OriginalBagEquipmentDto::enhanceLevel).reversed())
+                .thenComparing(Comparator.comparingInt(OriginalBagEquipmentDto::configId).reversed()));
 
-        return new BagOverviewDto(List.copyOf(items), List.copyOf(shards), List.copyOf(equips));
+        return new BagOverviewDto(List.copyOf(items), List.copyOf(shards), List.copyOf(equips), composableShards, openableChests);
     }
 
     @Transactional
@@ -244,6 +283,185 @@ public class OriginalBagService {
                 List.of(new GrantedItem(OriginalRewardService.GOLD, "Vàng", 1, 8001, gold, "gold", null)),
                 "Đã bán " + def.name() + " ×" + count + " nhận " + gold + " Vàng!"
         );
+    }
+
+    /** MSGID_ITEM_OPEN_BACKPACK_REQ — Mở nhanh toàn bộ rương ngẫu nhiên ItemType 3001 trong túi gốc (UIBag:oneKeyOpen). */
+    @Transactional
+    public BagActionResultDto openAllRandomChests() {
+        PlayerProfile player = playerRepo.findByIdForUpdate(
+                        bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        List<ItemStack> toGrant = new ArrayList<>();
+        Random rng = new Random();
+        int chestsOpened = 0;
+        for (OriginalItemStack st : stackRepo.findByPlayerIdOrderByItemIdAsc(player.getId())) {
+            if (st.getCount() <= 0) continue;
+            OriginalItemCatalog.Item def = itemCatalog.get(st.getItemId());
+            if (def == null || def.itemType() != TYPE_RANDOM_CHEST || def.dropId() <= 0) continue;
+            int openCount = (int) Math.min(200L, st.getCount());
+            for (int i = 0; i < openCount; i++) {
+                toGrant.addAll(dropService.roll(def.dropId(), rng));
+            }
+            rewardService.addStack(player.getId(), def.id(), -openCount);
+            chestsOpened += openCount;
+        }
+        if (chestsOpened <= 0) {
+            throw new IllegalStateException("Không có rương ngẫu nhiên nào có thể mở nhanh.");
+        }
+        var granted = rewardService.grant(player, toGrant);
+        playerRepo.save(player);
+        return new BagActionResultDto(
+                "OPEN_ALL", 0, 0L, 0L, granted.items(),
+                "Đã mở nhanh " + chestsOpened + " rương trong túi!"
+        );
+    }
+
+    /** MSGID_ITEM_AUTO_COMPOSE_FRAGMENT_REQ — Ghép nhanh toàn bộ mảnh anh hùng đủ điều kiện (UIBagHeroPiece / I13). */
+    @Transactional
+    public BagActionResultDto composeAllShards() {
+        PlayerProfile player = playerRepo.findByIdForUpdate(
+                        bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        List<GrantedItem> created = new ArrayList<>();
+        Random rng = new Random();
+        int cap = 20;
+        for (OriginalItemStack st : stackRepo.findByPlayerIdOrderByItemIdAsc(player.getId())) {
+            if (created.size() >= cap || st.getCount() <= 0) continue;
+            OriginalItemCatalog.Item def = itemCatalog.get(st.getItemId());
+            if (def == null || !isComposableShard(def)) continue;
+            int req = shardRequirementForStar(def.star());
+            int possible = (int) Math.min(cap - created.size(), st.getCount() / req);
+            if (possible <= 0) continue;
+
+            if (def.itemType() == OriginalItemCatalog.TYPE_HERO_SHARD) {
+                long heroId = def.id() - SHARD_HERO_ID_OFFSET;
+                JsonNode heroJson = heroCatalog.contains(heroId) ? heroCatalog.getHero(heroId) : null;
+                if (heroJson == null || !heroJson.path("playable").asBoolean(false)) continue;
+                rewardService.addStack(player.getId(), def.id(), -(long) possible * req);
+                for (int i = 0; i < possible; i++) {
+                    created.add(spawnHero(player.getId(), heroJson));
+                }
+            } else {
+                List<JsonNode> pool = buildRandomShardPool(def);
+                if (pool.isEmpty()) continue;
+                rewardService.addStack(player.getId(), def.id(), -(long) possible * req);
+                for (int i = 0; i < possible; i++) {
+                    created.add(spawnHero(player.getId(), pool.get(rng.nextInt(pool.size()))));
+                }
+            }
+        }
+        if (created.isEmpty()) {
+            throw new IllegalStateException("Chưa có mảnh anh hùng nào đủ số lượng để ghép nhanh.");
+        }
+        return new BagActionResultDto(
+                "COMPOSE_ALL", 0, 0L, 0L, List.copyOf(created),
+                "Đã ghép nhanh thành công " + created.size() + " anh hùng gốc!"
+        );
+    }
+
+    /** MSGID_ITEM_SINGLE_SELL_REQ — Bán 1 trang bị gốc chưa mặc nhận Vàng theo TAB_Item.SellPrice. */
+    @Transactional
+    public BagActionResultDto sellEquipment(long equipmentId) {
+        PlayerProfile player = playerRepo.findByIdForUpdate(
+                        bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        OriginalEquipmentInstance eq = equipRepo.findByIdAndPlayerId(equipmentId, player.getId())
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy trang bị gốc #" + equipmentId));
+        if (eq.getEquippedOriginalHeroInstanceId() != null) {
+            throw new IllegalStateException("Không thể bán trang bị đang mặc trên anh hùng.");
+        }
+        var def = equipmentCatalog.get(eq.getConfigId());
+        long gold = Math.max(0L, def.sellPrice());
+        if (gold <= 0L) {
+            throw new IllegalStateException(def.name() + " không thể bán.");
+        }
+        equipRepo.delete(eq);
+        player.setGold(player.getGold() + gold);
+        playerRepo.save(player);
+        return new BagActionResultDto(
+                "SELL_EQUIP", def.configId(), 0L, gold,
+                List.of(new GrantedItem(OriginalRewardService.GOLD, "Vàng", 1, 8001, gold, "gold", null)),
+                "Đã bán " + def.name() + " nhận " + gold + " Vàng!"
+        );
+    }
+
+    /** MSGID_ITEM_SELL_REQ — Bán nhanh trang bị gốc chưa mặc theo phẩm chất <= maxQuality (UIBagSellEquip). */
+    @Transactional
+    public BagActionResultDto sellEquipmentsByQuality(int maxQuality) {
+        if (maxQuality < 1 || maxQuality > 5) {
+            throw new IllegalArgumentException("Phẩm chất bán nhanh không hợp lệ (1–5).");
+        }
+        PlayerProfile player = playerRepo.findByIdForUpdate(
+                        bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        List<OriginalEquipmentInstance> toDelete = new ArrayList<>();
+        long totalGold = 0L;
+        for (OriginalEquipmentInstance eq : equipRepo.findByPlayerIdOrderByIdAsc(player.getId())) {
+            if (eq.getEquippedOriginalHeroInstanceId() != null) continue;
+            var def = equipmentCatalog.get(eq.getConfigId());
+            if (def.quality() <= maxQuality && def.sellPrice() > 0) {
+                toDelete.add(eq);
+                totalGold += def.sellPrice();
+            }
+        }
+        if (toDelete.isEmpty()) {
+            throw new IllegalStateException("Không có trang bị chưa mặc phẩm chất ≤ " + maxQuality + " để bán.");
+        }
+        equipRepo.deleteAll(toDelete);
+        player.setGold(player.getGold() + totalGold);
+        playerRepo.save(player);
+        return new BagActionResultDto(
+                "SELL_EQUIP_BULK", 0, 0L, totalGold,
+                List.of(new GrantedItem(OriginalRewardService.GOLD, "Vàng", 1, 8001, totalGold, "gold", null)),
+                "Đã bán nhanh " + toDelete.size() + " trang bị nhận " + totalGold + " Vàng!"
+        );
+    }
+
+    private List<JsonNode> buildRandomShardPool(OriginalItemCatalog.Item def) {
+        List<JsonNode> pool = new ArrayList<>();
+        int targetStar = Math.max(3, def.star());
+        int targetRace = def.race();
+        for (JsonNode h : heroCatalog.getAllHeroes()) {
+            if (!h.path("playable").asBoolean(false)) continue;
+            if (h.path("initialStar").asInt(0) != targetStar) continue;
+            if (targetRace >= 1 && targetRace <= 7 && targetRace != 6 && h.path("race").asInt(0) != targetRace) {
+                continue;
+            }
+            pool.add(h);
+        }
+        if (pool.isEmpty()) {
+            for (JsonNode h : heroCatalog.getAllHeroes()) {
+                if (h.path("playable").asBoolean(false) && h.path("initialStar").asInt(0) == targetStar) {
+                    pool.add(h);
+                }
+            }
+        }
+        return pool;
+    }
+
+    private String formatAttrName(int attributeId) {
+        if (progressionCatalog != null) {
+            String name = progressionCatalog.getAttributeName(attributeId);
+            if (name != null && !name.isBlank()) return name;
+        }
+        return switch (attributeId) {
+            case 2, 6, 18 -> "HP";
+            case 3, 7, 19 -> "Công";
+            case 4, 8, 20 -> "Thủ";
+            case 5, 9, 21 -> "Tốc Độ";
+            case 102 -> "Bạo Kích";
+            case 103 -> "Sát Thương Bạo";
+            case 104 -> "Chính Xác";
+            case 105 -> "Né Tránh";
+            case 106 -> "Kháng Bạo";
+            case 107 -> "Phá Giáp";
+            case 108 -> "Miễn Thương";
+            default -> "Chỉ số #" + attributeId;
+        };
+    }
+
+    private static boolean isPercentAttr(int attributeId) {
+        return attributeId >= 100;
     }
 
     private GrantedItem spawnHero(long playerId, JsonNode heroJson) {

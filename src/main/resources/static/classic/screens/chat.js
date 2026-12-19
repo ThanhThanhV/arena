@@ -138,10 +138,13 @@ function renderChatList(ui) {
         const titleHeadBg = isSelf
             ? (document.querySelector('#clTitle [data-n="Image_head"]')?.style.backgroundImage || '')
             : '';
+        const senderAvatarBg = m.senderAvatar
+            ? `url('/classic-game/res/icon/HeroHead/${m.senderAvatar.startsWith('herohead_') ? m.senderAvatar : ('herohead_' + m.senderAvatar)}.png')`
+            : '';
         const fallbackAvatarBg = `url('${uiTex('common_239.png')}')`;
         avatar.style.cssText = 'position:relative;width:54px;height:54px;border-radius:50%;flex:0 0 54px;overflow:hidden;margin-top:2px;'
             + `border:2px solid ${isSelf ? '#6be8ff' : '#ffd36b'};background-color:#20162d;`
-            + `background-image:${titleHeadBg || fallbackAvatarBg};background-size:cover;background-position:center;pointer-events:auto`;
+            + `background-image:${senderAvatarBg || titleHeadBg || fallbackAvatarBg};background-size:cover;background-position:center;pointer-events:auto`;
 
         const body = document.createElement('div');
         body.style.cssText = `position:relative;flex:1;min-width:0;max-width:520px;display:flex;flex-direction:column;align-items:${isSelf ? 'flex-end' : 'flex-start'};gap:4px`;
@@ -274,7 +277,7 @@ export async function openChat(initialChannel = 'WORLD') {
         'Panel_chat_info', 'Panel_chat_info_self', 'Panel_share_info', 'Panel_share_info_self',
         'Panel_guild_log', 'Panel_chat_private_item', 'Panel_system_info', 'Panel_guild_pack',
         'Panel_item', 'Panel_face_img', 'Panel_private', 'Panel_cut',
-        'Button_crossing', 'Button_private', 'Button_province', 'Button_look',
+        'Button_crossing', 'Button_private', 'Button_province',
         'ListView_crossing', 'ListView_province', 'Image_no_list', 'Image_can_not_say',
     ].forEach(n => ui.hide(n));
 
@@ -351,7 +354,7 @@ export async function openChat(initialChannel = 'WORLD') {
         inputHost.innerHTML = '';
         inputHost.style.left = '44px';
         inputHost.style.bottom = '24px';
-        inputHost.style.width = '458px';
+        inputHost.style.width = '396px';
         inputHost.style.height = '48px';
         inputHost.style.pointerEvents = 'auto';
         inputHost.appendChild(inputEl);
@@ -359,7 +362,13 @@ export async function openChat(initialChannel = 'WORLD') {
     const bg241 = ui.el('Image_241');
     if (bg241) {
         bg241.style.left = '36px';
-        bg241.style.width = '474px';
+        bg241.style.width = '412px';
+    }
+    const lookBtn = ui.el('Button_look');
+    if (lookBtn) {
+        lookBtn.style.left = '454px';
+        lookBtn.style.bottom = '18px';
+        lookBtn.style.zIndex = '15';
     }
 
     ui.text('Text_send_chat', 'Gửi');
@@ -389,6 +398,10 @@ export async function openChat(initialChannel = 'WORLD') {
             if (feedCache[activeChannel].length) {
                 lastIds[activeChannel] = Math.max(...feedCache[activeChannel].map(m => Number(m.id || 0)));
             }
+            if (activeChannel === 'WORLD') {
+                window.dispatchEvent(new Event('hvbv:refresh-mission-dot'));
+                window.dispatchEvent(new Event('hvbv:refresh-activity-dot'));
+            }
             if (activeUi === ui) renderChatList(ui);
         } catch (e) {
             showToast(e.message || 'Không gửi được tin nhắn.', true);
@@ -398,6 +411,30 @@ export async function openChat(initialChannel = 'WORLD') {
     };
 
     ui.click('Button_send_chat', doSend);
+    // Nút biểu cảm / câu chào nhanh (Button_look)
+    const quickBar = document.createElement('div');
+    quickBar.className = 'hvu hvu-hide';
+    quickBar.dataset.n = 'Panel_quick_phrases';
+    quickBar.style.cssText = 'left:38px;bottom:294px;width:644px;padding:8px 10px;border-radius:12px;'
+        + 'background:rgba(46,28,16,.95);border:2px solid #ffd36b;display:flex;flex-wrap:wrap;gap:8px;z-index:25;pointer-events:auto';
+    ['Xin chào mọi người!', 'Kết bạn tặng quà nhé!', 'Giao lưu so tài nào!', 'Chiêu mộ thành viên Bang!', 'Chúc cả nhà triệu hồi nổ vàng!'].forEach(phrase => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.textContent = phrase;
+        chip.style.cssText = 'padding:6px 12px;border-radius:8px;border:1px solid #d97706;background:#f7efe0;color:#4a280a;font:700 15px HVBV-UTM,sans-serif;cursor:pointer';
+        chip.onclick = (ev) => {
+            ev.stopPropagation();
+            inputEl.value = phrase;
+            quickBar.classList.add('hvu-hide');
+            inputEl.focus();
+        };
+        quickBar.appendChild(chip);
+    });
+    ui.root.appendChild(quickBar);
+    ui.click('Button_look', () => {
+        if (activeChannel === 'SYSTEM') return;
+        quickBar.classList.toggle('hvu-hide');
+    });
     inputEl.addEventListener('keydown', (ev) => {
         if (ev.key === 'Enter') {
             ev.preventDefault();

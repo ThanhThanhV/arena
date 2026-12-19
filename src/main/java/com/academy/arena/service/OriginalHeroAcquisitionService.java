@@ -6,6 +6,7 @@ import com.academy.arena.domain.entity.OriginalHeroInstance;
 import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.repository.OriginalHeroInstanceRepository;
 import com.fasterxml.jackson.databind.JsonNode;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +21,7 @@ public class OriginalHeroAcquisitionService {
     private final OriginalHeroInstanceRepository instanceRepository;
     private final OriginalHeroAcquisitionCatalog acquisitionCatalog;
     private final OriginalHeroCatalog heroCatalog;
+    private OriginalHeroFormationService formationService;
 
     public OriginalHeroAcquisitionService(
             PlayerBootstrapService bootstrapService,
@@ -32,6 +34,11 @@ public class OriginalHeroAcquisitionService {
         this.heroCatalog = heroCatalog;
     }
 
+    @Autowired(required = false)
+    public void setFormationService(OriginalHeroFormationService formationService) {
+        this.formationService = formationService;
+    }
+
     @Transactional
     public TutorialRewardDto grantTutorialFirstSummon() {
         PlayerProfile player = bootstrapService.getOrCreateDefaultPlayer();
@@ -39,13 +46,20 @@ public class OriginalHeroAcquisitionService {
         var existing = instanceRepository
                 .findFirstByPlayerIdAndOriginalHeroIdOrderByIdAsc(player.getId(), reward.originalHeroId());
         if (existing.isPresent()) {
+            if (formationService != null) {
+                formationService.ensureHeroDeployedIfEmpty(player.getId(), existing.get().getId());
+            }
             return toReward(existing.get(), reward);
         }
         if (instanceRepository.countByPlayerId(player.getId()) > 0) {
             throw new IllegalStateException(
                     "Phần thưởng tướng hướng dẫn chỉ dành cho tài khoản chưa sở hữu tướng gốc.");
         }
-        return toReward(createTutorialReward(player.getId(), reward.originalHeroId()), reward);
+        OriginalHeroInstance created = createTutorialReward(player.getId(), reward.originalHeroId());
+        if (formationService != null) {
+            formationService.ensureHeroDeployedIfEmpty(player.getId(), created.getId());
+        }
+        return toReward(created, reward);
     }
 
     private TutorialRewardDto toReward(

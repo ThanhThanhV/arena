@@ -9,7 +9,9 @@ import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import jakarta.persistence.Version;
 
-/** C7 — Trạng thái Tầm Bảo gốc (UILucky / TAB_Turntable + TAB_Turnbox) theo người chơi. */
+import java.time.LocalDate;
+
+/** C7/F11 — Trạng thái Tầm Bảo gốc (UILucky / TAB_Turntable + TAB_Turnbox) theo người chơi. */
 @Entity
 @Table(name = "original_lucky_states",
         uniqueConstraints = @UniqueConstraint(name = "uk_original_lucky_player", columnNames = "player_id"))
@@ -53,6 +55,9 @@ public class OriginalLuckyState {
     @Column(name = "history_json", nullable = false, columnDefinition = "TEXT")
     private String historyJson = "[]";
 
+    @Column(name = "reset_date")
+    private LocalDate resetDate;
+
     public OriginalLuckyState() {
     }
 
@@ -82,4 +87,6 @@ public class OriginalLuckyState {
     public void setPremiumWheelJson(String premiumWheelJson) { this.premiumWheelJson = premiumWheelJson; }
     public String getHistoryJson() { return historyJson; }
     public void setHistoryJson(String historyJson) { this.historyJson = historyJson; }
+    public LocalDate getResetDate() { return resetDate; }
+    public void setResetDate(LocalDate resetDate) { this.resetDate = resetDate; }
 }

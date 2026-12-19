@@ -3,13 +3,46 @@
 import { itemCell, mountItem, openHvbvScreen, uiTex } from '../engine/csb-ui.js';
 import { GameApi } from '../core/api.js';
 import { fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
-import { openComicConfirmModal } from '../core/confirm.js';
+import { openComicConfirmModal, openRuleModal } from '../core/confirm.js';
 import { playBattle } from './battle.js';
 import { openLine } from './line.js';
 import { openRankDetail } from './rank.js';
 import { openTower } from './tower.js';
 import { openRaceTower } from './race-tower.js';
-import { openShopCentre } from './misc.js';
+import { openVideo } from './video.js';
+
+// Luật 54 (Cung Hades), Luật 55 (Lệnh Bài Hades) & Luật 68 (Vương Giả Vô Tận) — TAB_Rule[54, 55, 68]
+const PURGATORY_RULE_54_SECTIONS = [
+    {
+        heading: 'Hướng dẫn lối chơi Cung Hades (Luật 54)',
+        lines: [
+            '1. Vượt Tháp Vô Tận Tầng 400 mở Cung Hades.',
+            '2. Theo điều kiện cấp sao chỉnh đội hình khiêu chiến, có thể nhận tối đa 3 sao sau khi vượt ải.',
+            '3. Sau khi vượt ải đạt 3 sao tầng cao nhất mới có thể càn quét.',
+            '4. Đạt điều kiện tổng số sao có thể nhận thưởng Hành Trình và Vương Giả.',
+            '5. Đạt điều kiện tổng số sao được mở khóa mua vật phẩm ưu đãi tại Cửa Hàng Cung Hades (Hạn mua ngày & Hạn mua vĩnh viễn).',
+            '6. Mỗi ngày miễn phí nhận 2 lượt càn quét; khiêu chiến thất bại và khiêu chiến lần đầu thắng lợi không tốn lượt.',
+            '7. Có thể dùng Kim Cương mua thêm tối đa 3 lượt càn quét mỗi ngày (làm mới lúc 00:00).',
+        ],
+    },
+];
+
+const PURGATORY_TARGET_RULE_SECTIONS = [
+    {
+        heading: 'Lệnh Bài Hades (Luật 55)',
+        lines: [
+            '1. Tích lũy tổng số sao vượt các tầng Cung Hades đạt mốc yêu cầu để nhận thưởng Hành Trình.',
+            '2. Mỗi mốc thưởng sao có thể nhận 1 lần sau khi đủ điều kiện tổng sao.',
+        ],
+    },
+    {
+        heading: 'Vương Giả Vô Tận (Luật 68)',
+        lines: [
+            '1. Tổng sao Cung Hades đạt từ 375 sao mở tab Vương Giả.',
+            '2. Mọi phần thưởng Vương Giả Vô Tận chỉ được nhận 1 lần và có số lượng mốc giới hạn theo bảng gốc.',
+        ],
+    },
+];
 
 const HEAD = '/classic-game/res/icon/HeroHead/herohead_';
 const ITEM_ICON = '/classic-game/res/icon/Item/item_';
@@ -547,8 +580,9 @@ async function buyAndSweepPurgatory(onDone = null) {
 async function openPurLayerDetail(f) {
     if (!f || !overview) return;
     const ui = await openHvbvScreen('UITowerPurMass');
-    ['Panel_item_list', 'Button_video', 'BitmapFontLabel_1', 'Text_floor'].forEach((n) => ui.hide(n));
+    ['Panel_item_list', 'BitmapFontLabel_1', 'Text_floor'].forEach((n) => ui.hide(n));
     ui.click('Button_back', () => ui.close());
+    ui.click('Button_video', () => { ui.close(); openVideo('TOWER'); });
 
     // Tiêu đề tầng đặt ngay trên ảnh khung
     const titleEl = document.createElement('div');
@@ -831,7 +865,10 @@ async function openPurTargetModal() {
     ui.text('Text_exp', 'Hành Trình');
     ui.text('Text_king', 'Vương Giả');
     ui.click('Button_back', () => ui.close());
-    ui.click('Button_details', () => showToast('Tích lũy tổng số sao vượt các tầng Cung Hades để nhận thưởng mốc Hành Trình và Vương Giả (từ 375 sao).'));
+    ui.click('Button_details', () => openRuleModal({
+        title: 'Luật Hành Trình & Vương Giả',
+        sections: PURGATORY_TARGET_RULE_SECTIONS,
+    }));
 
     let page = 1;
     const btnExp = ui.el('Button_exp');
@@ -1041,7 +1078,10 @@ async function openPurStarFilter() {
         if (!list || !tpl) return;
         list.innerHTML = '';
 
-        const matched = (overview?.layers || []).filter((l) => l.cleared && Number(l.stars) === starPage);
+        const sourceLayers = Array.isArray(overview?.incompleteLayers)
+            ? overview.incompleteLayers
+            : (overview?.layers || []);
+        const matched = sourceLayers.filter((l) => l.cleared && Number(l.stars) === starPage);
         ui.show('Image_no_list', matched.length === 0);
         if (!matched.length) {
             ui.text('Text_king', `Không có tầng tháp vượt ải ${starPage} sao`);
@@ -1079,6 +1119,226 @@ async function openPurStarFilter() {
 }
 
 // ============================================================================
+// 6b. Popup Cửa Hàng Cung Hades (UITowerPurShop — Shop #22 Ngày & Shop #21 Vĩnh viễn)
+// ============================================================================
+async function openPurShopModal() {
+    if (!overview) await loadOverview();
+    const ui = await openHvbvScreen('UITowerPurShop', { touchClose: true });
+    ui.click('Panel_touch', () => ui.close());
+    ui.img('Image_title', '/classic-game/res/icon/UITitle/title_66.png');
+
+    // Khử sạch chuỗi mẫu CJK & #C( trên template trước khi ẩn
+    const tpl = ui.el('Panel_content');
+    if (tpl) {
+        const tn = tpl.querySelector('[data-n="Text_name"]');
+        const tl = tpl.querySelector('[data-n="Text_lock"]');
+        const tlm = tpl.querySelector('[data-n="Text_limit"]');
+        const td = tpl.querySelector('[data-n="Text_discount"]');
+        if (tn) tn.textContent = '';
+        if (tl) tl.textContent = '';
+        if (tlm) tlm.textContent = '';
+        if (td) td.textContent = '';
+        tpl.classList.add('hvu-hide');
+    }
+
+    const btnWeek = ui.el('Button_week');
+    const btnEver = ui.el('Button_ever');
+    const txtWeek = ui.el('Text_week');
+    const txtEver = ui.el('Text_ever');
+    if (txtWeek) { txtWeek.textContent = 'Hạn Mua Ngày'; txtWeek.style.width = '126px'; txtWeek.style.left = '4px'; txtWeek.style.justifyContent = 'center'; txtWeek.style.fontSize = '17px'; }
+    if (txtEver) { txtEver.textContent = 'Mua Vĩnh Viễn'; txtEver.style.width = '126px'; txtEver.style.left = '4px'; txtEver.style.justifyContent = 'center'; txtEver.style.fontSize = '17px'; }
+
+    const starLbl = ui.el('Text_6');
+    if (starLbl) {
+        starLbl.style.left = '48px';
+        starLbl.style.width = '360px';
+        starLbl.style.justifyContent = 'flex-start';
+        starLbl.style.fontSize = '20px';
+        starLbl.style.color = '#ffe9a6';
+        starLbl.style.textShadow = '0 1px 3px #000';
+    }
+
+    // Đưa cụm hiển thị số dư tiền tệ (Image_deposit / Image_diamond_1 / Text_deposit) vào góc trên-phải gọn gàng
+    const depBg = ui.el('Image_deposit');
+    const depIcon = ui.el('Image_diamond_1');
+    const depTxt = ui.el('Text_deposit');
+    if (depBg) { depBg.style.left = '510px'; depBg.style.bottom = '1122px'; depBg.style.zIndex = '6'; }
+    if (depIcon) { depIcon.style.left = '478px'; depIcon.style.bottom = '1115px'; depIcon.style.width = '46px'; depIcon.style.height = '46px'; depIcon.style.zIndex = '7'; }
+    if (depTxt) { depTxt.style.left = '526px'; depTxt.style.bottom = '1128px'; depTxt.style.width = '126px'; depTxt.style.fontSize = '20px'; depTxt.style.justifyContent = 'center'; depTxt.style.zIndex = '7'; }
+
+    let activeShopId = 22; // 22 = Hạn mua ngày, 21 = Hạn mua trọn đời
+    let shopData = null;
+
+    function updateTabs() {
+        if (btnWeek) btnWeek.style.filter = activeShopId === 22 ? 'brightness(1.15)' : 'brightness(.78)';
+        if (btnEver) btnEver.style.filter = activeShopId === 21 ? 'brightness(1.15)' : 'brightness(.78)';
+        if (txtWeek) txtWeek.style.color = activeShopId === 22 ? '#71310b' : '#f2e2b0';
+        if (txtEver) txtEver.style.color = activeShopId === 21 ? '#71310b' : '#f2e2b0';
+    }
+
+    function renderShop() {
+        updateTabs();
+        const totalStars = Number(overview?.totalStars || 0);
+        ui.text('Text_6', `Số sao Cung Hades: ${fmt(totalStars)}★`);
+
+        if (shopData) {
+            const curId = Number(shopData.currencyItemId || (activeShopId === 22 ? 8001 : 8002));
+            if (depIcon) depIcon.style.backgroundImage = `url('${ITEM_ICON}${curId}.png')`;
+            if (depTxt) depTxt.textContent = fmtCompact(shopData.currencyBalance ?? 0);
+        }
+
+        const list = ui.el('ListView_commodity');
+        if (!list || !tpl) return;
+        list.innerHTML = '';
+        list.style.display = 'flex';
+        list.style.flexDirection = 'row';
+        list.style.flexWrap = 'wrap';
+        list.style.alignContent = 'flex-start';
+        list.style.justifyContent = 'space-between';
+        list.style.gap = '8px 0px';
+        list.style.padding = '4px 0';
+
+        if (!shopData) {
+            const ld = document.createElement('div');
+            ld.style.cssText = 'width:100%;padding:48px 16px;text-align:center;color:#5a3210;font:700 20px HVBV-UTM,sans-serif';
+            ld.textContent = 'Đang tải Cửa Hàng Cung Hades...';
+            list.appendChild(ld);
+            return;
+        }
+
+        const goods = [...(shopData.goods || [])].sort((a, b) => {
+            const rank = (x) => (x.soldOut ? 2 : x.starUnlocked ? 0 : 1);
+            return rank(a) - rank(b) || (a.position - b.position);
+        });
+
+        goods.forEach((g) => {
+            const card = tpl.cloneNode(true);
+            card.classList.remove('hvu-hide');
+            card.classList.add('hvu-clickable');
+            card.style.position = 'relative';
+            card.style.left = '';
+            card.style.bottom = '';
+            card.style.width = '306px';
+            card.style.height = '148px';
+            card.style.flex = '0 0 306px';
+            card.style.pointerEvents = 'auto';
+
+            const q = (n) => card.querySelector(`[data-n="${n}"]`);
+            const itemSlot = q('Panel_commodity');
+            if (itemSlot) {
+                mountItem(itemSlot, itemCell({
+                    icon: `${ITEM_ICON}${Number(g.icon || g.itemId || 0)}.png`,
+                    quality: g.quality ?? 2,
+                    count: fmtCompact(g.num ?? 1),
+                    size: 98,
+                }));
+            }
+            const nameEl = q('Text_name');
+            if (nameEl) {
+                nameEl.textContent = g.itemName || `Vật phẩm #${g.itemId}`;
+                nameEl.style.width = '144px';
+                nameEl.style.fontSize = '16px';
+                nameEl.style.color = '#5c2f0c';
+                nameEl.style.whiteSpace = 'nowrap';
+                nameEl.style.overflow = 'hidden';
+                nameEl.style.textOverflow = 'ellipsis';
+                nameEl.style.display = 'block';
+            }
+            const limitEl = q('Text_limit');
+            if (limitEl) limitEl.classList.add('hvu-hide');
+
+            const lockEl = q('Text_lock');
+            if (lockEl) {
+                lockEl.style.left = '0px';
+                lockEl.style.width = '154px';
+                lockEl.style.justifyContent = 'flex-start';
+                lockEl.style.fontSize = '14px';
+                lockEl.style.whiteSpace = 'nowrap';
+                if (!g.starUnlocked && g.buyStarMin > 0) {
+                    lockEl.textContent = `Đạt ${fmt(g.buyStarMin)}★ mở mua`;
+                    lockEl.style.color = '#b91c1c';
+                } else {
+                    const kind = g.limitType === 1 ? 'Ngày' : 'Trọn đời';
+                    lockEl.textContent = `${kind}: ${g.boughtCount}/${g.buyLimit}`;
+                    lockEl.style.color = g.soldOut ? '#78716c' : '#15803d';
+                }
+            }
+
+            const discImg = q('Image_discount');
+            const discTxt = q('Text_discount');
+            if (g.discount > 0 && g.discount < 10000) {
+                const offPct = Math.max(1, Math.round((10000 - g.discount) / 100));
+                if (discImg) discImg.classList.remove('hvu-hide');
+                if (discTxt) { discTxt.textContent = `-${offPct}%`; discTxt.style.fontSize = '15px'; }
+            } else if (discImg) {
+                discImg.classList.add('hvu-hide');
+            }
+
+            const costIcon = q('Image_diamond');
+            if (costIcon) costIcon.style.backgroundImage = `url('${ITEM_ICON}${Number(g.priceItemId || 8002)}.png')`;
+            const costTxt = q('Text_race');
+            if (costTxt) {
+                costTxt.textContent = fmtCompact(g.priceAmount);
+                costTxt.style.width = '104px';
+                costTxt.style.justifyContent = 'flex-start';
+                costTxt.style.fontSize = '19px';
+                costTxt.style.color = '#5c2f0c';
+            }
+
+            const soldImg = q('Image_soldout');
+            if (soldImg) {
+                soldImg.classList.toggle('hvu-hide', !g.soldOut);
+                soldImg.style.pointerEvents = 'none';
+            }
+
+            card.onclick = async (ev) => {
+                ev.stopPropagation();
+                if (!g.starUnlocked && g.buyStarMin > 0) {
+                    showToast(`Cần đạt tổng ${fmt(g.buyStarMin)} sao Cung Hades để mua (hiện có ${fmt(totalStars)}★).`, true);
+                    return;
+                }
+                if (g.soldOut) {
+                    showToast('Mặt hàng này đã hết lượt mua.', true);
+                    return;
+                }
+                const ok = await openComicConfirmModal({
+                    title: 'Mua vật phẩm Cung Hades',
+                    desc: `Tốn ${fmt(g.priceAmount)} ${g.priceItemName || ''} để mua ${g.itemName} ×${fmt(g.num)}?`,
+                });
+                if (!ok) return;
+                withActionLock(async () => {
+                    try {
+                        const r = await GameApi.buyOriginalShopGoods(activeShopId, g.goodsId, 1);
+                        showToast(r.message || `Đã mua ${g.itemName} ×${fmt(g.num)}!`);
+                        await refreshState();
+                        await loadShop(activeShopId);
+                    } catch (e) {
+                        showToast(e.message || 'Không thể mua vật phẩm', true);
+                    }
+                });
+            };
+            list.appendChild(card);
+        });
+    }
+
+    async function loadShop(shopId) {
+        activeShopId = shopId;
+        shopData = null;
+        renderShop();
+        try {
+            shopData = await GameApi.getOriginalShop(shopId);
+            renderShop();
+        } catch (e) {
+            showToast(e.message || 'Không tải được Cửa Hàng Cung Hades', true);
+        }
+    }
+
+    ui.click('Button_week', () => { if (activeShopId !== 22) loadShop(22); });
+    ui.click('Button_ever', () => { if (activeShopId !== 21) loadShop(21); });
+    await loadShop(22);
+}
+
+// ============================================================================
 // 7. Mở / Đóng Cung Hades
 // ============================================================================
 export async function openPurgatory(opts = {}) {
@@ -1097,9 +1357,12 @@ export async function openPurgatory(opts = {}) {
     ui.click('Button_add', () => buyTurn());
     ui.click('Button_star', () => openPurStarFilter());
     ui.click('Button_road', () => openPurTargetModal());
-    ui.click('Button_rank', () => openRankDetail('TOWER', 'BXH Cung Hades'));
-    ui.click('Button_rewards', () => openShopCentre());
-    ui.click('Button_instr', () => showToast('Cung Hades: mỗi tầng có 3 điều kiện sao. Đạt 3 sao tầng cao nhất để càn quét (2 lượt/ngày, mua thêm tối đa 3 lượt). Tích sao nhận thưởng tại Hành Trình.'));
+    ui.click('Button_rank', () => openRankDetail('PURGATORY', 'BXH Cung Hades'));
+    ui.click('Button_rewards', () => openPurShopModal());
+    ui.click('Button_instr', () => openRuleModal({
+        title: 'Luật Cung Hades',
+        sections: PURGATORY_RULE_54_SECTIONS,
+    }));
 
     overview = null;
     renderPurgatory();

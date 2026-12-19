@@ -1,0 +1,2374 @@
+{
+  "source": "APK TAB_Resonance* (TAB_Resonance, TAB_ResonanceLevel, TAB_ResonanceStar, TAB_ResonanceEquip, TAB_ResonanceEquipopen, TAB_ResonanceAtt, TAB_ResonanceSkill)",
+  "boostUnlockPlayerLv": 140,
+  "boostUnlockPillarLv": 340,
+  "boostUnlockPillarStar": 13,
+  "boostUnlockPillarCount": 6,
+  "boostBaseLevel": 340,
+  "boostMaxCap": 440,
+  "inheritParentMinStar": 13,
+  "inheritChildMinStar": 11,
+  "slots": [
+    {
+      "id": 1,
+      "unlockItemId": 0,
+      "unlockItemCount": 0,
+      "cooldownMinutes": 1440,
+      "cdClearItemId": 8002,
+      "cdClearCount": 100
+    },
+    {
+      "id": 2,
+      "unlockItemId": 1014,
+      "unlockItemCount": 40,
+      "cooldownMinutes": 1440,
+      "cdClearItemId": 8002,
+      "cdClearCount": 100
+    },
+    {
+      "id": 3,
+      "unlockItemId": 1014,
+      "unlockItemCount": 70,
+      "cooldownMinutes": 1440,
+      "cdClearItemId": 8002,
+      "cdClearCount": 100
+    },
+    {
+      "id": 4,
+      "unlockItemId": 1014,
+      "unlockItemCount": 115,
+      "cooldownMinutes": 1440,
+      "cdClearItemId": 8002,
+      "cdClearCount": 100
+    },
+    {
+      "id": 5,
+      "unlockItemId": 1014,
+      "unlockItemCount": 175,
+      "cooldownMinutes": 1440,
+      "cdClearItemId": 8002,
+      "cdClearCount": 100
+    },
+    {
+      "id": 6,
+      "unlockItemId": 1014,
+      "unlockItemCount": 250,
+      "cooldownMinutes": 1440,
+      "cdClearItemId": 8002,
+      "cdClearCount": 100
+    },
+    {
+      "id": 7,
+      "unlockItemId": 1014,
+      "unlockItemCount": 340,
+      "cooldownMinutes": 1440,
+      "cdClearItemId": 8002,
+      "cdClearCount": 100
+    },
+    {
+      "id": 8,
+      "unlockItemId": 1014,
+      "unlockItemCount": 445,
+      "cooldownMinutes": 1440,
+      "cdClearItemId": 8002,
+      "cdClearCount": 100
+    },
+    {
+      "id": 9,
+      "unlockItemId": 1014,
+      "unlockItemCount": 565,
+      "cooldownMinutes": 1440,
+      "cdClearItemId": 8002,
+      "cdClearCount": 100
+    },
+    {
+      "id": 10,
+      "unlockItemId": 1014,
+      "unlockItemCount": 700,
+      "cooldownMinutes": 1440,
+      "cdClearItemId": 8002,
+      "cdClearCount": 100
+    },
+    {
+      "id": 11,
+      "unlockItemId": 1014,
+      "unlockItemCount": 850,
+      "cooldownMinutes": 1440,
+      "cdClearItemId": 8002,
+      "cdClearCount": 100
+    },
+    {
+      "id": 12,
+      "unlockItemId": 1014,
+      "unlockItemCount": 1015,
+      "cooldownMinutes": 1440,
+      "cdClearItemId": 8002,
+      "cdClearCount": 100
+    },
+    {
+      "id": 13,
+      "unlockItemId": 1014,
+      "unlockItemCount": 1195,
+      "cooldownMinutes": 1440,
+      "cdClearItemId": 8002,
+      "cdClearCount": 100
+    },
+    {
+      "id": 14,
+      "unlockItemId": 1014,
+      "unlockItemCount": 1390,
+      "cooldownMinutes": 1440,
+      "cdClearItemId": 8002,
+      "cdClearCount": 100
+    },
+    {
+      "id": 15,
+      "unlockItemId": 1014,
+      "unlockItemCount": 1600,
+      "cooldownMinutes": 1440,
+      "cdClearItemId": 8002,
+      "cdClearCount": 100
+    },
+    {
+      "id": 16,
+      "unlockItemId": 1014,
+      "unlockItemCount": 1825,
+      "cooldownMinutes": 1440,
+      "cdClearItemId": 8002,
+      "cdClearCount": 100
+    },
+    {
+      "id": 17,
+      "unlockItemId": 1014,
+      "unlockItemCount": 2065,
+      "cooldownMinutes": 1440,
+      "cdClearItemId": 8002,
+      "cdClearCount": 100
+    },
+    {
+      "id": 18,
+      "unlockItemId": 1014,
+      "unlockItemCount": 2320,
+      "cooldownMinutes": 1440,
+      "cdClearItemId": 8002,
+      "cdClearCount": 100
+    },
+    {
+      "id": 19,
+      "unlockItemId": 1014,
+      "unlockItemCount": 2590,
+      "cooldownMinutes": 1440,
+      "cdClearItemId": 8002,
+      "cdClearCount": 100
+    },
+    {
+      "id": 20,
+      "unlockItemId": 1014,
+      "unlockItemCount": 2875,
+      "cooldownMinutes": 1440,
+      "cdClearItemId": 8002,
+      "cdClearCount": 100
+    },
+    {
+      "id": 21,
+      "unlockItemId": 1014,
+      "unlockItemCount": 3175,
+      "cooldownMinutes": 1440,
+      "cdClearItemId": 8002,
+      "cdClearCount": 100
+    },
+    {
+      "id": 22,
+      "unlockItemId": 1014,
+      "unlockItemCount": 3490,
+      "cooldownMinutes": 1440,
+      "cdClearItemId": 8002,
+      "cdClearCount": 100
+    },
+    {
+      "id": 23,
+      "unlockItemId": 1014,
+      "unlockItemCount": 3820,
+      "cooldownMinutes": 1440,
+      "cdClearItemId": 8002,
+      "cdClearCount": 100
+    },
+    {
+      "id": 24,
+      "unlockItemId": 1014,
+      "unlockItemCount": 4165,
+      "cooldownMinutes": 1440,
+      "cdClearItemId": 8002,
+      "cdClearCount": 100
+    },
+    {
+      "id": 25,
+      "unlockItemId": 1014,
+      "unlockItemCount": 4525,
+      "cooldownMinutes": 1440,
+      "cdClearItemId": 8002,
+      "cdClearCount": 100
+    },
+    {
+      "id": 26,
+      "unlockItemId": 1014,
+      "unlockItemCount": 4900,
+      "cooldownMinutes": 1440,
+      "cdClearItemId": 8002,
+      "cdClearCount": 100
+    },
+    {
+      "id": 27,
+      "unlockItemId": 1014,
+      "unlockItemCount": 5290,
+      "cooldownMinutes": 1440,
+      "cdClearItemId": 8002,
+      "cdClearCount": 100
+    },
+    {
+      "id": 28,
+      "unlockItemId": 1014,
+      "unlockItemCount": 5695,
+      "cooldownMinutes": 1440,
+      "cdClearItemId": 8002,
+      "cdClearCount": 100
+    },
+    {
+      "id": 29,
+      "unlockItemId": 1014,
+      "unlockItemCount": 6115,
+      "cooldownMinutes": 1440,
+      "cdClearItemId": 8002,
+      "cdClearCount": 100
+    },
+    {
+      "id": 30,
+      "unlockItemId": 1014,
+      "unlockItemCount": 6550,
+      "cooldownMinutes": 1440,
+      "cdClearItemId": 8002,
+      "cdClearCount": 100
+    },
+    {
+      "id": 31,
+      "unlockItemId": 1014,
+      "unlockItemCount": 7000,
+      "cooldownMinutes": 1440,
+      "cdClearItemId": 8002,
+      "cdClearCount": 100
+    },
+    {
+      "id": 32,
+      "unlockItemId": 1014,
+      "unlockItemCount": 7000,
+      "cooldownMinutes": 1440,
+      "cdClearItemId": 8002,
+      "cdClearCount": 100
+    },
+    {
+      "id": 33,
+      "unlockItemId": 1014,
+      "unlockItemCount": 7000,
+      "cooldownMinutes": 1440,
+      "cdClearItemId": 8002,
+      "cdClearCount": 100
+    },
+    {
+      "id": 34,
+      "unlockItemId": 1014,
+      "unlockItemCount": 7000,
+      "cooldownMinutes": 1440,
+      "cdClearItemId": 8002,
+      "cdClearCount": 100
+    },
+    {
+      "id": 35,
+      "unlockItemId": 1014,
+      "unlockItemCount": 7000,
+      "cooldownMinutes": 1440,
+      "cdClearItemId": 8002,
+      "cdClearCount": 100
+    }
+  ],
+  "levels": [
+    {
+      "level": 340,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 1080
+        },
+        {
+          "itemId": 8005,
+          "count": 13200000
+        },
+        {
+          "itemId": 8001,
+          "count": 7200000
+        }
+      ]
+    },
+    {
+      "level": 341,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 1440
+        },
+        {
+          "itemId": 8005,
+          "count": 17600000
+        },
+        {
+          "itemId": 8001,
+          "count": 9600000
+        }
+      ]
+    },
+    {
+      "level": 342,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 1800
+        },
+        {
+          "itemId": 8005,
+          "count": 22000000
+        },
+        {
+          "itemId": 8001,
+          "count": 12000000
+        }
+      ]
+    },
+    {
+      "level": 343,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 2160
+        },
+        {
+          "itemId": 8005,
+          "count": 26400000
+        },
+        {
+          "itemId": 8001,
+          "count": 14400000
+        }
+      ]
+    },
+    {
+      "level": 344,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 2520
+        },
+        {
+          "itemId": 8005,
+          "count": 30800000
+        },
+        {
+          "itemId": 8001,
+          "count": 16800000
+        }
+      ]
+    },
+    {
+      "level": 345,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 2880
+        },
+        {
+          "itemId": 8005,
+          "count": 35200000
+        },
+        {
+          "itemId": 8001,
+          "count": 19200000
+        }
+      ]
+    },
+    {
+      "level": 346,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 3240
+        },
+        {
+          "itemId": 8005,
+          "count": 39600000
+        },
+        {
+          "itemId": 8001,
+          "count": 21600000
+        }
+      ]
+    },
+    {
+      "level": 347,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 3600
+        },
+        {
+          "itemId": 8005,
+          "count": 44000000
+        },
+        {
+          "itemId": 8001,
+          "count": 24000000
+        }
+      ]
+    },
+    {
+      "level": 348,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 3960
+        },
+        {
+          "itemId": 8005,
+          "count": 48400000
+        },
+        {
+          "itemId": 8001,
+          "count": 26400000
+        }
+      ]
+    },
+    {
+      "level": 349,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 4320
+        },
+        {
+          "itemId": 8005,
+          "count": 52800000
+        },
+        {
+          "itemId": 8001,
+          "count": 28800000
+        }
+      ]
+    },
+    {
+      "level": 350,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 4680
+        },
+        {
+          "itemId": 8005,
+          "count": 57200000
+        },
+        {
+          "itemId": 8001,
+          "count": 31200000
+        }
+      ]
+    },
+    {
+      "level": 351,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 5040
+        },
+        {
+          "itemId": 8005,
+          "count": 61600000
+        },
+        {
+          "itemId": 8001,
+          "count": 33600000
+        }
+      ]
+    },
+    {
+      "level": 352,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 5400
+        },
+        {
+          "itemId": 8005,
+          "count": 66000000
+        },
+        {
+          "itemId": 8001,
+          "count": 36000000
+        }
+      ]
+    },
+    {
+      "level": 353,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 5760
+        },
+        {
+          "itemId": 8005,
+          "count": 70400000
+        },
+        {
+          "itemId": 8001,
+          "count": 38400000
+        }
+      ]
+    },
+    {
+      "level": 354,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 6120
+        },
+        {
+          "itemId": 8005,
+          "count": 74800000
+        },
+        {
+          "itemId": 8001,
+          "count": 40800000
+        }
+      ]
+    },
+    {
+      "level": 355,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 6480
+        },
+        {
+          "itemId": 8005,
+          "count": 79200000
+        },
+        {
+          "itemId": 8001,
+          "count": 43200000
+        }
+      ]
+    },
+    {
+      "level": 356,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 6840
+        },
+        {
+          "itemId": 8005,
+          "count": 83600000
+        },
+        {
+          "itemId": 8001,
+          "count": 45600000
+        }
+      ]
+    },
+    {
+      "level": 357,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 7200
+        },
+        {
+          "itemId": 8005,
+          "count": 88000000
+        },
+        {
+          "itemId": 8001,
+          "count": 48000000
+        }
+      ]
+    },
+    {
+      "level": 358,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 7560
+        },
+        {
+          "itemId": 8005,
+          "count": 92400000
+        },
+        {
+          "itemId": 8001,
+          "count": 50400000
+        }
+      ]
+    },
+    {
+      "level": 359,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 7920
+        },
+        {
+          "itemId": 8005,
+          "count": 96800000
+        },
+        {
+          "itemId": 8001,
+          "count": 52800000
+        }
+      ]
+    },
+    {
+      "level": 360,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 8280
+        },
+        {
+          "itemId": 8005,
+          "count": 101200000
+        },
+        {
+          "itemId": 8001,
+          "count": 55200000
+        }
+      ]
+    },
+    {
+      "level": 361,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 8640
+        },
+        {
+          "itemId": 8005,
+          "count": 105600000
+        },
+        {
+          "itemId": 8001,
+          "count": 57600000
+        }
+      ]
+    },
+    {
+      "level": 362,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 9000
+        },
+        {
+          "itemId": 8005,
+          "count": 110000000
+        },
+        {
+          "itemId": 8001,
+          "count": 60000000
+        }
+      ]
+    },
+    {
+      "level": 363,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 9180
+        },
+        {
+          "itemId": 8005,
+          "count": 112200000
+        },
+        {
+          "itemId": 8001,
+          "count": 61200000
+        }
+      ]
+    },
+    {
+      "level": 364,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 9360
+        },
+        {
+          "itemId": 8005,
+          "count": 114400000
+        },
+        {
+          "itemId": 8001,
+          "count": 62400000
+        }
+      ]
+    },
+    {
+      "level": 365,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 9540
+        },
+        {
+          "itemId": 8005,
+          "count": 116600000
+        },
+        {
+          "itemId": 8001,
+          "count": 63600000
+        }
+      ]
+    },
+    {
+      "level": 366,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 9720
+        },
+        {
+          "itemId": 8005,
+          "count": 118800000
+        },
+        {
+          "itemId": 8001,
+          "count": 64800000
+        }
+      ]
+    },
+    {
+      "level": 367,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 9900
+        },
+        {
+          "itemId": 8005,
+          "count": 121000000
+        },
+        {
+          "itemId": 8001,
+          "count": 66000000
+        }
+      ]
+    },
+    {
+      "level": 368,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 10080
+        },
+        {
+          "itemId": 8005,
+          "count": 123200000
+        },
+        {
+          "itemId": 8001,
+          "count": 67200000
+        }
+      ]
+    },
+    {
+      "level": 369,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 10260
+        },
+        {
+          "itemId": 8005,
+          "count": 125400000
+        },
+        {
+          "itemId": 8001,
+          "count": 68400000
+        }
+      ]
+    },
+    {
+      "level": 370,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 10440
+        },
+        {
+          "itemId": 8005,
+          "count": 127600000
+        },
+        {
+          "itemId": 8001,
+          "count": 69600000
+        }
+      ]
+    },
+    {
+      "level": 371,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 10620
+        },
+        {
+          "itemId": 8005,
+          "count": 129800000
+        },
+        {
+          "itemId": 8001,
+          "count": 70800000
+        }
+      ]
+    },
+    {
+      "level": 372,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 10800
+        },
+        {
+          "itemId": 8005,
+          "count": 132000000
+        },
+        {
+          "itemId": 8001,
+          "count": 72000000
+        }
+      ]
+    },
+    {
+      "level": 373,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 10980
+        },
+        {
+          "itemId": 8005,
+          "count": 134200000
+        },
+        {
+          "itemId": 8001,
+          "count": 73200000
+        }
+      ]
+    },
+    {
+      "level": 374,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 11160
+        },
+        {
+          "itemId": 8005,
+          "count": 136400000
+        },
+        {
+          "itemId": 8001,
+          "count": 74400000
+        }
+      ]
+    },
+    {
+      "level": 375,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 11340
+        },
+        {
+          "itemId": 8005,
+          "count": 138600000
+        },
+        {
+          "itemId": 8001,
+          "count": 75600000
+        }
+      ]
+    },
+    {
+      "level": 376,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 11520
+        },
+        {
+          "itemId": 8005,
+          "count": 140800000
+        },
+        {
+          "itemId": 8001,
+          "count": 76800000
+        }
+      ]
+    },
+    {
+      "level": 377,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 11700
+        },
+        {
+          "itemId": 8005,
+          "count": 143000000
+        },
+        {
+          "itemId": 8001,
+          "count": 78000000
+        }
+      ]
+    },
+    {
+      "level": 378,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 11880
+        },
+        {
+          "itemId": 8005,
+          "count": 145200000
+        },
+        {
+          "itemId": 8001,
+          "count": 79200000
+        }
+      ]
+    },
+    {
+      "level": 379,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 12060
+        },
+        {
+          "itemId": 8005,
+          "count": 147400000
+        },
+        {
+          "itemId": 8001,
+          "count": 80400000
+        }
+      ]
+    },
+    {
+      "level": 380,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 12240
+        },
+        {
+          "itemId": 8005,
+          "count": 149600000
+        },
+        {
+          "itemId": 8001,
+          "count": 81600000
+        }
+      ]
+    },
+    {
+      "level": 381,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 12420
+        },
+        {
+          "itemId": 8005,
+          "count": 151800000
+        },
+        {
+          "itemId": 8001,
+          "count": 82800000
+        }
+      ]
+    },
+    {
+      "level": 382,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 12600
+        },
+        {
+          "itemId": 8005,
+          "count": 154000000
+        },
+        {
+          "itemId": 8001,
+          "count": 84000000
+        }
+      ]
+    },
+    {
+      "level": 383,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 12780
+        },
+        {
+          "itemId": 8005,
+          "count": 156200000
+        },
+        {
+          "itemId": 8001,
+          "count": 85200000
+        }
+      ]
+    },
+    {
+      "level": 384,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 12960
+        },
+        {
+          "itemId": 8005,
+          "count": 158400000
+        },
+        {
+          "itemId": 8001,
+          "count": 86400000
+        }
+      ]
+    },
+    {
+      "level": 385,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 13140
+        },
+        {
+          "itemId": 8005,
+          "count": 160600000
+        },
+        {
+          "itemId": 8001,
+          "count": 87600000
+        }
+      ]
+    },
+    {
+      "level": 386,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 13320
+        },
+        {
+          "itemId": 8005,
+          "count": 162800000
+        },
+        {
+          "itemId": 8001,
+          "count": 88800000
+        }
+      ]
+    },
+    {
+      "level": 387,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 13500
+        },
+        {
+          "itemId": 8005,
+          "count": 165000000
+        },
+        {
+          "itemId": 8001,
+          "count": 90000000
+        }
+      ]
+    },
+    {
+      "level": 388,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 13680
+        },
+        {
+          "itemId": 8005,
+          "count": 167200000
+        },
+        {
+          "itemId": 8001,
+          "count": 91200000
+        }
+      ]
+    },
+    {
+      "level": 389,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 13860
+        },
+        {
+          "itemId": 8005,
+          "count": 169400000
+        },
+        {
+          "itemId": 8001,
+          "count": 92400000
+        }
+      ]
+    },
+    {
+      "level": 390,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 14040
+        },
+        {
+          "itemId": 8005,
+          "count": 171600000
+        },
+        {
+          "itemId": 8001,
+          "count": 93600000
+        }
+      ]
+    },
+    {
+      "level": 391,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 14220
+        },
+        {
+          "itemId": 8005,
+          "count": 173800000
+        },
+        {
+          "itemId": 8001,
+          "count": 94800000
+        }
+      ]
+    },
+    {
+      "level": 392,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 14400
+        },
+        {
+          "itemId": 8005,
+          "count": 176000000
+        },
+        {
+          "itemId": 8001,
+          "count": 96000000
+        }
+      ]
+    },
+    {
+      "level": 393,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 14580
+        },
+        {
+          "itemId": 8005,
+          "count": 178200000
+        },
+        {
+          "itemId": 8001,
+          "count": 97200000
+        }
+      ]
+    },
+    {
+      "level": 394,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 14760
+        },
+        {
+          "itemId": 8005,
+          "count": 180400000
+        },
+        {
+          "itemId": 8001,
+          "count": 98400000
+        }
+      ]
+    },
+    {
+      "level": 395,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 14940
+        },
+        {
+          "itemId": 8005,
+          "count": 182600000
+        },
+        {
+          "itemId": 8001,
+          "count": 99600000
+        }
+      ]
+    },
+    {
+      "level": 396,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 15120
+        },
+        {
+          "itemId": 8005,
+          "count": 184800000
+        },
+        {
+          "itemId": 8001,
+          "count": 100800000
+        }
+      ]
+    },
+    {
+      "level": 397,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 15300
+        },
+        {
+          "itemId": 8005,
+          "count": 187000000
+        },
+        {
+          "itemId": 8001,
+          "count": 102000000
+        }
+      ]
+    },
+    {
+      "level": 398,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 15480
+        },
+        {
+          "itemId": 8005,
+          "count": 189200000
+        },
+        {
+          "itemId": 8001,
+          "count": 103200000
+        }
+      ]
+    },
+    {
+      "level": 399,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 15660
+        },
+        {
+          "itemId": 8005,
+          "count": 191400000
+        },
+        {
+          "itemId": 8001,
+          "count": 104400000
+        }
+      ]
+    },
+    {
+      "level": 400,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 15820
+        },
+        {
+          "itemId": 8005,
+          "count": 193600000
+        },
+        {
+          "itemId": 8001,
+          "count": 105600000
+        }
+      ]
+    },
+    {
+      "level": 401,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 15980
+        },
+        {
+          "itemId": 8005,
+          "count": 195800000
+        },
+        {
+          "itemId": 8001,
+          "count": 106800000
+        }
+      ]
+    },
+    {
+      "level": 402,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 16140
+        },
+        {
+          "itemId": 8005,
+          "count": 198000000
+        },
+        {
+          "itemId": 8001,
+          "count": 108000000
+        }
+      ]
+    },
+    {
+      "level": 403,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 16300
+        },
+        {
+          "itemId": 8005,
+          "count": 200200000
+        },
+        {
+          "itemId": 8001,
+          "count": 109200000
+        }
+      ]
+    },
+    {
+      "level": 404,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 16460
+        },
+        {
+          "itemId": 8005,
+          "count": 202400000
+        },
+        {
+          "itemId": 8001,
+          "count": 110400000
+        }
+      ]
+    },
+    {
+      "level": 405,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 16620
+        },
+        {
+          "itemId": 8005,
+          "count": 204600000
+        },
+        {
+          "itemId": 8001,
+          "count": 111600000
+        }
+      ]
+    },
+    {
+      "level": 406,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 16780
+        },
+        {
+          "itemId": 8005,
+          "count": 206800000
+        },
+        {
+          "itemId": 8001,
+          "count": 112800000
+        }
+      ]
+    },
+    {
+      "level": 407,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 16940
+        },
+        {
+          "itemId": 8005,
+          "count": 209000000
+        },
+        {
+          "itemId": 8001,
+          "count": 114000000
+        }
+      ]
+    },
+    {
+      "level": 408,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 17100
+        },
+        {
+          "itemId": 8005,
+          "count": 211200000
+        },
+        {
+          "itemId": 8001,
+          "count": 115200000
+        }
+      ]
+    },
+    {
+      "level": 409,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 17260
+        },
+        {
+          "itemId": 8005,
+          "count": 213400000
+        },
+        {
+          "itemId": 8001,
+          "count": 116400000
+        }
+      ]
+    },
+    {
+      "level": 410,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 17420
+        },
+        {
+          "itemId": 8005,
+          "count": 215600000
+        },
+        {
+          "itemId": 8001,
+          "count": 117600000
+        }
+      ]
+    },
+    {
+      "level": 411,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 17580
+        },
+        {
+          "itemId": 8005,
+          "count": 217800000
+        },
+        {
+          "itemId": 8001,
+          "count": 118800000
+        }
+      ]
+    },
+    {
+      "level": 412,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 17740
+        },
+        {
+          "itemId": 8005,
+          "count": 220000000
+        },
+        {
+          "itemId": 8001,
+          "count": 120000000
+        }
+      ]
+    },
+    {
+      "level": 413,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 17900
+        },
+        {
+          "itemId": 8005,
+          "count": 222200000
+        },
+        {
+          "itemId": 8001,
+          "count": 121200000
+        }
+      ]
+    },
+    {
+      "level": 414,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 18060
+        },
+        {
+          "itemId": 8005,
+          "count": 224400000
+        },
+        {
+          "itemId": 8001,
+          "count": 122400000
+        }
+      ]
+    },
+    {
+      "level": 415,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 18220
+        },
+        {
+          "itemId": 8005,
+          "count": 226600000
+        },
+        {
+          "itemId": 8001,
+          "count": 123600000
+        }
+      ]
+    },
+    {
+      "level": 416,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 18380
+        },
+        {
+          "itemId": 8005,
+          "count": 228800000
+        },
+        {
+          "itemId": 8001,
+          "count": 124800000
+        }
+      ]
+    },
+    {
+      "level": 417,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 18540
+        },
+        {
+          "itemId": 8005,
+          "count": 231000000
+        },
+        {
+          "itemId": 8001,
+          "count": 126000000
+        }
+      ]
+    },
+    {
+      "level": 418,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 18700
+        },
+        {
+          "itemId": 8005,
+          "count": 233200000
+        },
+        {
+          "itemId": 8001,
+          "count": 127200000
+        }
+      ]
+    },
+    {
+      "level": 419,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 18860
+        },
+        {
+          "itemId": 8005,
+          "count": 235400000
+        },
+        {
+          "itemId": 8001,
+          "count": 128400000
+        }
+      ]
+    },
+    {
+      "level": 420,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 19020
+        },
+        {
+          "itemId": 8005,
+          "count": 237600000
+        },
+        {
+          "itemId": 8001,
+          "count": 129600000
+        }
+      ]
+    },
+    {
+      "level": 421,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 19180
+        },
+        {
+          "itemId": 8005,
+          "count": 239800000
+        },
+        {
+          "itemId": 8001,
+          "count": 130800000
+        }
+      ]
+    },
+    {
+      "level": 422,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 19340
+        },
+        {
+          "itemId": 8005,
+          "count": 242000000
+        },
+        {
+          "itemId": 8001,
+          "count": 132000000
+        }
+      ]
+    },
+    {
+      "level": 423,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 19500
+        },
+        {
+          "itemId": 8005,
+          "count": 244200000
+        },
+        {
+          "itemId": 8001,
+          "count": 133200000
+        }
+      ]
+    },
+    {
+      "level": 424,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 19660
+        },
+        {
+          "itemId": 8005,
+          "count": 246400000
+        },
+        {
+          "itemId": 8001,
+          "count": 134400000
+        }
+      ]
+    },
+    {
+      "level": 425,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 19820
+        },
+        {
+          "itemId": 8005,
+          "count": 248600000
+        },
+        {
+          "itemId": 8001,
+          "count": 135600000
+        }
+      ]
+    },
+    {
+      "level": 426,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 19980
+        },
+        {
+          "itemId": 8005,
+          "count": 250800000
+        },
+        {
+          "itemId": 8001,
+          "count": 136800000
+        }
+      ]
+    },
+    {
+      "level": 427,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 20140
+        },
+        {
+          "itemId": 8005,
+          "count": 253000000
+        },
+        {
+          "itemId": 8001,
+          "count": 138000000
+        }
+      ]
+    },
+    {
+      "level": 428,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 20300
+        },
+        {
+          "itemId": 8005,
+          "count": 255200000
+        },
+        {
+          "itemId": 8001,
+          "count": 139200000
+        }
+      ]
+    },
+    {
+      "level": 429,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 20460
+        },
+        {
+          "itemId": 8005,
+          "count": 257400000
+        },
+        {
+          "itemId": 8001,
+          "count": 140400000
+        }
+      ]
+    },
+    {
+      "level": 430,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 20620
+        },
+        {
+          "itemId": 8005,
+          "count": 259600000
+        },
+        {
+          "itemId": 8001,
+          "count": 141600000
+        }
+      ]
+    },
+    {
+      "level": 431,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 20760
+        },
+        {
+          "itemId": 8005,
+          "count": 261800000
+        },
+        {
+          "itemId": 8001,
+          "count": 142800000
+        }
+      ]
+    },
+    {
+      "level": 432,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 20900
+        },
+        {
+          "itemId": 8005,
+          "count": 264000000
+        },
+        {
+          "itemId": 8001,
+          "count": 144000000
+        }
+      ]
+    },
+    {
+      "level": 433,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 21040
+        },
+        {
+          "itemId": 8005,
+          "count": 266200000
+        },
+        {
+          "itemId": 8001,
+          "count": 145200000
+        }
+      ]
+    },
+    {
+      "level": 434,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 21180
+        },
+        {
+          "itemId": 8005,
+          "count": 268400000
+        },
+        {
+          "itemId": 8001,
+          "count": 146400000
+        }
+      ]
+    },
+    {
+      "level": 435,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 21320
+        },
+        {
+          "itemId": 8005,
+          "count": 270600000
+        },
+        {
+          "itemId": 8001,
+          "count": 147600000
+        }
+      ]
+    },
+    {
+      "level": 436,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 21460
+        },
+        {
+          "itemId": 8005,
+          "count": 272800000
+        },
+        {
+          "itemId": 8001,
+          "count": 148800000
+        }
+      ]
+    },
+    {
+      "level": 437,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 21600
+        },
+        {
+          "itemId": 8005,
+          "count": 275000000
+        },
+        {
+          "itemId": 8001,
+          "count": 150000000
+        }
+      ]
+    },
+    {
+      "level": 438,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 21740
+        },
+        {
+          "itemId": 8005,
+          "count": 277200000
+        },
+        {
+          "itemId": 8001,
+          "count": 151200000
+        }
+      ]
+    },
+    {
+      "level": 439,
+      "costs": [
+        {
+          "itemId": 1001,
+          "count": 21880
+        },
+        {
+          "itemId": 8005,
+          "count": 279400000
+        },
+        {
+          "itemId": 8001,
+          "count": 152400000
+        }
+      ]
+    },
+    {
+      "level": 440,
+      "costs": []
+    }
+  ],
+  "starBonus": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0,
+    "6": 0,
+    "7": 0,
+    "8": 0,
+    "9": 0,
+    "10": 0,
+    "11": 0,
+    "12": 2,
+    "13": 4,
+    "14": 4,
+    "15": 4,
+    "16": 4,
+    "17": 4,
+    "18": 5,
+    "19": 5,
+    "20": 5,
+    "21": 5,
+    "22": 5,
+    "23": 7
+  },
+  "equipReqs": [
+    {
+      "id": 1,
+      "needQuality": 5,
+      "needStar": 3
+    },
+    {
+      "id": 2,
+      "needQuality": 4,
+      "needStar": 3
+    },
+    {
+      "id": 3,
+      "needQuality": 5,
+      "needStar": 0
+    },
+    {
+      "id": 4,
+      "needQuality": 4,
+      "needStar": 0
+    }
+  ],
+  "equipOpen": [
+    {
+      "id": 1,
+      "position": 1,
+      "originPost": 0,
+      "openLv": 142,
+      "needItemId": 0,
+      "needItemCount": 0
+    },
+    {
+      "id": 2,
+      "position": 2,
+      "originPost": 0,
+      "openLv": 144,
+      "needItemId": 0,
+      "needItemCount": 0
+    },
+    {
+      "id": 3,
+      "position": 3,
+      "originPost": 0,
+      "openLv": 146,
+      "needItemId": 0,
+      "needItemCount": 0
+    },
+    {
+      "id": 4,
+      "position": 4,
+      "originPost": 0,
+      "openLv": 148,
+      "needItemId": 0,
+      "needItemCount": 0
+    },
+    {
+      "id": 5,
+      "position": 5,
+      "originPost": 0,
+      "openLv": 150,
+      "needItemId": 0,
+      "needItemCount": 0
+    },
+    {
+      "id": 6,
+      "position": 6,
+      "originPost": 0,
+      "openLv": 152,
+      "needItemId": 0,
+      "needItemCount": 0
+    },
+    {
+      "id": 7,
+      "position": 1,
+      "originPost": 1,
+      "openLv": 142,
+      "needItemId": 0,
+      "needItemCount": 0
+    },
+    {
+      "id": 8,
+      "position": 1,
+      "originPost": 2,
+      "openLv": 144,
+      "needItemId": 0,
+      "needItemCount": 0
+    },
+    {
+      "id": 9,
+      "position": 1,
+      "originPost": 3,
+      "openLv": 146,
+      "needItemId": 0,
+      "needItemCount": 0
+    },
+    {
+      "id": 10,
+      "position": 1,
+      "originPost": 4,
+      "openLv": 148,
+      "needItemId": 0,
+      "needItemCount": 0
+    },
+    {
+      "id": 11,
+      "position": 1,
+      "originPost": 5,
+      "openLv": 150,
+      "needItemId": 0,
+      "needItemCount": 0
+    },
+    {
+      "id": 12,
+      "position": 1,
+      "originPost": 6,
+      "openLv": 152,
+      "needItemId": 0,
+      "needItemCount": 0
+    },
+    {
+      "id": 13,
+      "position": 2,
+      "originPost": 1,
+      "openLv": 156,
+      "needItemId": 1171,
+      "needItemCount": 50
+    },
+    {
+      "id": 14,
+      "position": 2,
+      "originPost": 2,
+      "openLv": 158,
+      "needItemId": 1171,
+      "needItemCount": 50
+    },
+    {
+      "id": 15,
+      "position": 2,
+      "originPost": 3,
+      "openLv": 160,
+      "needItemId": 1171,
+      "needItemCount": 50
+    },
+    {
+      "id": 16,
+      "position": 2,
+      "originPost": 4,
+      "openLv": 162,
+      "needItemId": 1171,
+      "needItemCount": 50
+    },
+    {
+      "id": 17,
+      "position": 2,
+      "originPost": 5,
+      "openLv": 164,
+      "needItemId": 1171,
+      "needItemCount": 50
+    },
+    {
+      "id": 18,
+      "position": 2,
+      "originPost": 6,
+      "openLv": 166,
+      "needItemId": 1171,
+      "needItemCount": 50
+    },
+    {
+      "id": 19,
+      "position": 3,
+      "originPost": 1,
+      "openLv": 170,
+      "needItemId": 1171,
+      "needItemCount": 100
+    },
+    {
+      "id": 20,
+      "position": 3,
+      "originPost": 2,
+      "openLv": 172,
+      "needItemId": 1171,
+      "needItemCount": 100
+    },
+    {
+      "id": 21,
+      "position": 3,
+      "originPost": 3,
+      "openLv": 174,
+      "needItemId": 1171,
+      "needItemCount": 100
+    },
+    {
+      "id": 22,
+      "position": 3,
+      "originPost": 4,
+      "openLv": 176,
+      "needItemId": 1171,
+      "needItemCount": 100
+    },
+    {
+      "id": 23,
+      "position": 3,
+      "originPost": 5,
+      "openLv": 178,
+      "needItemId": 1171,
+      "needItemCount": 100
+    },
+    {
+      "id": 24,
+      "position": 3,
+      "originPost": 6,
+      "openLv": 180,
+      "needItemId": 1171,
+      "needItemCount": 100
+    }
+  ],
+  "attMap": [
+    {
+      "id": 1,
+      "heroTypesA": [
+        1,
+        3
+      ],
+      "heroTypesB": [
+        2,
+        4
+      ],
+      "attrA": 14,
+      "attrB": 15
+    },
+    {
+      "id": 2,
+      "heroTypesA": [
+        2,
+        4
+      ],
+      "heroTypesB": [
+        1,
+        3
+      ],
+      "attrA": 15,
+      "attrB": 14
+    }
+  ],
+  "skillMap": [
+    {
+      "id": 1,
+      "heroTypesA": [
+        1,
+        3
+      ],
+      "heroTypesB": [
+        2,
+        4
+      ],
+      "skillA": 10902,
+      "skillB": 10903
+    },
+    {
+      "id": 2,
+      "heroTypesA": [
+        1,
+        3
+      ],
+      "heroTypesB": [
+        2,
+        4
+      ],
+      "skillA": 10905,
+      "skillB": 10914
+    },
+    {
+      "id": 3,
+      "heroTypesA": [
+        1,
+        3
+      ],
+      "heroTypesB": [
+        2,
+        4
+      ],
+      "skillA": 10917,
+      "skillB": 10922
+    },
+    {
+      "id": 4,
+      "heroTypesA": [
+        1,
+        3
+      ],
+      "heroTypesB": [
+        2,
+        4
+      ],
+      "skillA": 10924,
+      "skillB": 10918
+    },
+    {
+      "id": 5,
+      "heroTypesA": [
+        2,
+        4
+      ],
+      "heroTypesB": [
+        1,
+        3
+      ],
+      "skillA": 10903,
+      "skillB": 10902
+    },
+    {
+      "id": 6,
+      "heroTypesA": [
+        2,
+        4
+      ],
+      "heroTypesB": [
+        1,
+        3
+      ],
+      "skillA": 10914,
+      "skillB": 10905
+    },
+    {
+      "id": 7,
+      "heroTypesA": [
+        2,
+        4
+      ],
+      "heroTypesB": [
+        1,
+        3
+      ],
+      "skillA": 10922,
+      "skillB": 10917
+    },
+    {
+      "id": 8,
+      "heroTypesA": [
+        2,
+        4
+      ],
+      "heroTypesB": [
+        1,
+        3
+      ],
+      "skillA": 10918,
+      "skillB": 10924
+    }
+  ]
+}

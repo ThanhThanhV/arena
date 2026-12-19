@@ -33,8 +33,17 @@ public final class SocialDtos {
             int giftPointsEach,
             int giftsClaimedToday,
             int dailyGiftClaimLimit,
-            int friendshipPoints
+            int friendshipPoints,
+            boolean hasRedDot
     ) {
+        public FriendsOverviewDto(List<PlayerBriefDto> friends, List<PlayerBriefDto> incoming,
+                                  List<PlayerBriefDto> outgoing, int maxFriends, int giftsWaiting,
+                                  int giftPointsEach, int giftsClaimedToday, int dailyGiftClaimLimit,
+                                  int friendshipPoints) {
+            this(friends, incoming, outgoing, maxFriends, giftsWaiting, giftPointsEach,
+                    giftsClaimedToday, dailyGiftClaimLimit, friendshipPoints,
+                    !incoming.isEmpty() || (giftsWaiting > 0 && giftsClaimedToday < dailyGiftClaimLimit));
+        }
     }
 
     public record FriendSearchDto(List<PlayerBriefDto> results) {
@@ -48,8 +57,13 @@ public final class SocialDtos {
             String senderTitle,
             String content,
             long epochMillis,
-            boolean mine
+            boolean mine,
+            String senderAvatar
     ) {
+        public ChatMessageDto(Long id, Long senderId, String senderName, int senderLevel,
+                              String senderTitle, String content, long epochMillis, boolean mine) {
+            this(id, senderId, senderName, senderLevel, senderTitle, content, epochMillis, mine, null);
+        }
     }
 
     public record ChatFeedDto(

@@ -2,7 +2,9 @@ package com.academy.arena.service;
 
 import com.academy.arena.domain.catalog.ArtifactDefinition;
 import com.academy.arena.domain.catalog.OriginalArtifactCatalog;
+import com.academy.arena.domain.catalog.OriginalArtifactWishCatalog;
 import com.academy.arena.domain.catalog.OriginalItemCatalog;
+import com.academy.arena.domain.catalog.OriginalPveCatalog;
 import com.academy.arena.domain.entity.OriginalArtifactState;
 import com.academy.arena.domain.entity.OriginalItemStack;
 import com.academy.arena.domain.entity.PlayerProfile;
@@ -61,7 +63,23 @@ public class OriginalArtifactService {
     private final boolean devKeepResources;
     private final boolean starterTestMode;
 
+    private static class WishState {
+        public int reopenLv = 0;
+        public int blessingLv = 0;
+        public int ainFloor = 1;
+        public int ainHighestClearedFloor = 0;
+        public int ainStageCleared = 0;
+        public Set<Integer> ainFirstClearedFloors = new LinkedHashSet<>();
+        public Set<Integer> ainClaimedBoxesInFloor = new LinkedHashSet<>();
+    }
+
     private OriginalMissionService missionService;
+    private OriginalArtifactWishCatalog wishCatalog;
+    private OriginalRewardService rewardService;
+    private OriginalDropService dropService;
+    private org.springframework.beans.factory.ObjectProvider<OriginalMonsterBattleService> monsterBattlesProvider;
+    private OriginalPveCatalog pveCatalog;
+    private org.springframework.beans.factory.ObjectProvider<CombatTeamBuilderService> teamBuilderProvider;
 
     public OriginalArtifactService(OriginalArtifactCatalog catalog,
                                    OriginalItemCatalog itemCatalog,
@@ -86,6 +104,22 @@ public class OriginalArtifactService {
     @Autowired(required = false)
     public void setMissionService(OriginalMissionService missionService) {
         this.missionService = missionService;
+    }
+
+    @Autowired(required = false)
+    public void setWishAndBattleDeps(
+            OriginalArtifactWishCatalog wishCatalog,
+            OriginalRewardService rewardService,
+            OriginalDropService dropService,
+            org.springframework.beans.factory.ObjectProvider<OriginalMonsterBattleService> monsterBattlesProvider,
+            OriginalPveCatalog pveCatalog,
+            org.springframework.beans.factory.ObjectProvider<CombatTeamBuilderService> teamBuilderProvider) {
+        this.wishCatalog = wishCatalog;
+        this.rewardService = rewardService;
+        this.dropService = dropService;
+        this.monsterBattlesProvider = monsterBattlesProvider;
+        this.pveCatalog = pveCatalog;
+        this.teamBuilderProvider = teamBuilderProvider;
     }
 
     @Transactional
@@ -137,6 +171,9 @@ public class OriginalArtifactService {
         }
         st.setEquippedArtifactId(artifactId);
         stateRepo.save(st);
+        if (missionService != null) {
+            missionService.recordProgress(p.getId(), OriginalMissionService.TYPE_ARTIFACT_EQUIP, 1);
+        }
         return new ActionResultDto("Đã trang bị Thần Khí [" + def.name() + "] xuất chiến!", false, buildOverview(p, st));
     }
 
@@ -305,7 +342,7 @@ public class OriginalArtifactService {
         OriginalArtifactState st = stateRepo.findByPlayerId(playerId).orElse(null);
         if (st == null) return Map.of();
         Map<Integer, ArtEntry> map = parseEntries(st);
-        return computeAllTeamAttrs(map);
+        return computeAllTeamAttrs(map, parseWish(st));
     }
 
     /** Hào quang phẳng tương thích ngược từ Thần Khí đã mở khóa (chỉ gồm thuộc tính phẳng 2/6, 3/7, 4/8, 5/9). */
@@ -363,7 +400,284 @@ public class OriginalArtifactService {
                     SkillTargetType.RANDOM_2, 1.0, 0.0, 0.0,
                     StatusEffectType.STUN, Math.min(0.40, 0.10 + (slv - 1) * 0.02), 2, 0, 0.0, 0.0, 0, 0L, colorHex);
         };
-        return new CombatEngineService.ArtifactCombatSpec(ad.code(), def.name(), colorHex, slv, ad);
+        // F22 (I3): Luật 6 #4 (Tinh Luyện tăng ST kỹ năng) + Luật 116 #2 (Chúc Phúc % Công tướng yếu nhất) + Luật 116 #3 (Giải Phong Ấn +1 mục tiêu)
+        WishState wish = parseWish(st);
+        double refineDmgBonusPct = Math.max(0, e.refineLv) * 0.02;
+        double blessingAtkPct = 0.0;
+        double extraTargetChance = 0.0;
+        if (wishCatalog != null) {
+            if (wish.blessingLv > 0) {
+                OriginalArtifactWishCatalog.BlessingDef bDef = wishCatalog.blessingByLv(wish.blessingLv);
+                if (bDef != null) blessingAtkPct = bDef.attGetBps() / 10000.0;
+            }
+            if (wish.reopenLv > 0) {
+                extraTargetChance = wishCatalog.extraTargetBpsForMagic(wish.reopenLv, id) / 10000.0;
+            }
+        }
+        return new CombatEngineService.ArtifactCombatSpec(
+                ad.code(), def.name(), colorHex, slv, ad,
+                refineDmgBonusPct, blessingAtkPct, extraTargetChance);
+    }
+
+    // ------------------------------------------------------------------ F22: Giải Phong Ấn / Chúc Phúc / Luyện Hóa / Ain Grande (Luật 116 & 117)
+
+    @Transactional
+    public WishOverviewDto getWishOverview() {
+        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        OriginalArtifactState st = ensureInitialized(p);
+        return buildWishOverview(p, st, null);
+    }
+
+    /** Luật 116: Giải Phong Ấn Thần Khí (TAB_ArtifactReopen, tiêu 1193 Thủy Tinh Hồng Ngọc, mở giới hạn Chúc Phúc & +1 mục tiêu). */
+    @Transactional
+    public WishOverviewDto reopenArtifact() {
+        if (wishCatalog == null) throw new IllegalStateException("Chưa nạp dữ liệu Giải Phong Ấn Thần Khí.");
+        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        OriginalArtifactState st = ensureInitialized(p);
+        WishState w = parseWish(st);
+        if (w.reopenLv >= wishCatalog.maxReopenLv()) {
+            throw new IllegalStateException("Đã đạt bậc Giải Phong Ấn tối đa (" + wishCatalog.maxReopenLv() + ").");
+        }
+        OriginalArtifactWishCatalog.ReopenDef cur = wishCatalog.reopenByLv(w.reopenLv);
+        if (cur == null) throw new IllegalStateException("Không tìm thấy cấu hình Giải Phong Ấn bậc " + w.reopenLv);
+        if (p.getPlayerLevel() < cur.needRoleLv()) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.CONFLICT,
+                    "Cần cấp nhân vật Lv." + cur.needRoleLv() + " để Giải Phong Ấn (hiện Lv." + p.getPlayerLevel() + ").");
+        }
+        for (OriginalArtifactWishCatalog.Pair c : cur.consume()) {
+            if (getItemOwned(p, c.id()) < c.val()) {
+                throw new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.CONFLICT,
+                        "Không đủ Thủy Tinh Hồng Ngọc (1193) để Giải Phong Ấn (cần " + c.val() + ").");
+            }
+        }
+        for (OriginalArtifactWishCatalog.Pair c : cur.consume()) {
+            addItemDelta(p, c.id(), -c.val());
+        }
+        w.reopenLv += 1;
+        saveWish(st, w);
+        playerRepo.save(p);
+        OriginalArtifactWishCatalog.ReopenDef reached = wishCatalog.reopenByLv(w.reopenLv);
+        String extra = reached != null && !reached.desc().isBlank() ? (" — " + reached.desc()) : "";
+        return buildWishOverview(p, st, "Giải Phong Ấn thành công bậc " + w.reopenLv + extra);
+    }
+
+    /** Luật 116: Chúc Phúc Thần Khí (TAB_ArtifactBlessing, yêu cầu đã giải phong ấn lần đầu & chưa vượt BlessingMax, tiêu 1192 + Vàng). */
+    @Transactional
+    public WishOverviewDto blessArtifact() {
+        if (wishCatalog == null) throw new IllegalStateException("Chưa nạp dữ liệu Chúc Phúc Thần Khí.");
+        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        OriginalArtifactState st = ensureInitialized(p);
+        WishState w = parseWish(st);
+        if (p.getPlayerLevel() < wishCatalog.unlockRoleLv()) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.CONFLICT,
+                    "Cần cấp nhân vật Lv." + wishCatalog.unlockRoleLv() + " để mở Chúc Phúc Thần Khí (Luật 116).");
+        }
+        if (w.reopenLv <= 0) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.CONFLICT,
+                    "Cần Giải Phong Ấn Thần Khí lần đầu trước khi tiến hành Chúc Phúc (Luật 116 #4).");
+        }
+        OriginalArtifactWishCatalog.ReopenDef rDef = wishCatalog.reopenByLv(w.reopenLv);
+        int cap = rDef != null ? Math.min(wishCatalog.maxBlessingLv(), rDef.blessingMax()) : 0;
+        if (w.blessingLv >= wishCatalog.maxBlessingLv()) {
+            throw new IllegalStateException("Chúc Phúc Thần Khí đã đạt cấp tối đa (" + wishCatalog.maxBlessingLv() + ").");
+        }
+        if (w.blessingLv >= cap) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.CONFLICT,
+                    "Đã đạt giới hạn Chúc Phúc hiện tại (Lv." + cap + "). Hãy Giải Phong Ấn thêm để mở giới hạn (Luật 116 #4).");
+        }
+        OriginalArtifactWishCatalog.BlessingDef cur = wishCatalog.blessingByLv(w.blessingLv);
+        if (cur == null || cur.consume().isEmpty()) {
+            throw new IllegalStateException("Không có cấu hình nâng Chúc Phúc kế tiếp.");
+        }
+        for (OriginalArtifactWishCatalog.Pair c : cur.consume()) {
+            if (getItemOwned(p, c.id()) < c.val()) {
+                throw new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.CONFLICT,
+                        "Không đủ nguyên liệu (Thạch Anh Thủy Tinh 1192 / Vàng) để Chúc Phúc.");
+            }
+        }
+        for (OriginalArtifactWishCatalog.Pair c : cur.consume()) {
+            addItemDelta(p, c.id(), -c.val());
+        }
+        w.blessingLv += 1;
+        saveWish(st, w);
+        playerRepo.save(p);
+        return buildWishOverview(p, st, "Chúc Phúc Thần Khí đạt Lv." + w.blessingLv + "!");
+    }
+
+    /** TAB_ArtifactSmelt: Luyện hóa vật liệu Thần Khí → 30× Huyễn Hồn Thần (1054) qua OriginalRewardService (I1). */
+    @Transactional
+    public WishOverviewDto smeltMaterial(int smeltItemId, int count) {
+        if (wishCatalog == null) throw new IllegalStateException("Chưa nạp dữ liệu Luyện Hóa Thần Khí.");
+        OriginalArtifactWishCatalog.SmeltDef def = wishCatalog.smeltByItemId(smeltItemId);
+        if (def == null) {
+            throw new IllegalArgumentException("Vật phẩm #" + smeltItemId + " không nằm trong bảng Luyện Hóa Thần Khí.");
+        }
+        int qty = Math.max(1, Math.min(999, count));
+        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        OriginalArtifactState st = ensureInitialized(p);
+        long owned = getItemOwned(p, smeltItemId);
+        if (owned < qty) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.CONFLICT,
+                    "Không đủ nguyên liệu luyện hóa (cần " + qty + ", hiện có " + owned + ").");
+        }
+        addItemDelta(p, smeltItemId, -qty);
+        long gained = (long) qty * def.targetCount();
+        if (rewardService != null) {
+            rewardService.grant(p, List.of(new OriginalDropService.ItemStack(def.targetItemId(), gained)));
+        } else {
+            addItemDelta(p, def.targetItemId(), gained);
+        }
+        playerRepo.save(p);
+        return buildWishOverview(p, st, "Đã luyện hóa " + qty + " vật phẩm → +" + gained + " Huyễn Hồn Thần!");
+    }
+
+    /** Luật 117: Tổng quan Ain Grande / Aincrad (100 tầng × 10 ải, mở ở Lv.90). */
+    @Transactional
+    public AincradOverviewDto getAincradOverview() {
+        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        OriginalArtifactState st = ensureInitialized(p);
+        return buildAincradOverview(p, st, null);
+    }
+
+    /**
+     * Luật 117: Khiêu chiến ải kế tiếp trong Ain Grande (Aincrad).
+     * Yêu cầu: cấp ≥ 90, đội hình ra trận ≥ 5 tướng; thắng VÀ số tướng sống sót cuối trận ≥ 5 mới vượt ải.
+     */
+    @Transactional
+    public AincradChallengeResultDto challengeAincrad() {
+        OriginalMonsterBattleService monsterBattles = monsterBattlesProvider != null ? monsterBattlesProvider.getIfAvailable() : null;
+        CombatTeamBuilderService teamBuilder = teamBuilderProvider != null ? teamBuilderProvider.getIfAvailable() : null;
+        if (wishCatalog == null || monsterBattles == null || teamBuilder == null) {
+            throw new IllegalStateException("Chưa nạp đủ cấu hình chiến đấu Ain Grande.");
+        }
+        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        OriginalArtifactState st = ensureInitialized(p);
+        if (p.getPlayerLevel() < wishCatalog.unlockRoleLv()) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.CONFLICT,
+                    "Ain Grande mở khóa ở cấp nhân vật Lv." + wishCatalog.unlockRoleLv() + " (Luật 117).");
+        }
+        CombatTeamBuilderService.TeamBuild team = teamBuilder.buildActiveFormationTeam(p);
+        if (team.units().size() < 5) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.CONFLICT,
+                    "Ain Grande yêu cầu đội hình ra trận tối thiểu 5 anh hùng (Luật 117 #2, hiện có " + team.units().size() + ").");
+        }
+
+        WishState w = parseWish(st);
+        int floor = Math.max(1, Math.min(wishCatalog.maxAinFloor(), w.ainFloor));
+        int nextStageNum = w.ainStageCleared + 1;
+        if (nextStageNum > 10) {
+            // Đã vượt đủ 10 ải tầng này → sang tầng mới (nếu còn tầng kế) hoặc làm mới tầng hiện tại
+            if (floor < wishCatalog.maxAinFloor()) {
+                floor += 1;
+                w.ainFloor = floor;
+            }
+            w.ainStageCleared = 0;
+            w.ainClaimedBoxesInFloor.clear();
+            nextStageNum = 1;
+        }
+        OriginalArtifactWishCatalog.AinStageDef stageDef = wishCatalog.ainStage(floor, nextStageNum);
+        if (stageDef == null) {
+            throw new IllegalStateException("Không tìm thấy ải " + floor + "-" + nextStageNum + " của Ain Grande.");
+        }
+
+        List<com.academy.arena.domain.catalog.OriginalCampaignCatalog.MonsterSpawn> spawns = new ArrayList<>();
+        for (OriginalArtifactWishCatalog.Pair mp : stageDef.monsters()) {
+            spawns.add(new com.academy.arena.domain.catalog.OriginalCampaignCatalog.MonsterSpawn(mp.id(), (int) mp.val()));
+        }
+        long seed = System.nanoTime() ^ ((long) stageDef.id() << 16);
+        final int curFloor = floor;
+        com.academy.arena.dto.BattleReportDto report = monsterBattles.fightWithTeam(
+                team,
+                "Đội hình phải có ít nhất 5 anh hùng.",
+                spawns,
+                mid -> resolveAinMonster(mid, curFloor, stageDef),
+                pveCatalog != null ? pveCatalog::skill : id -> null,
+                stageDef.id(),
+                "AG-" + floor + "-" + nextStageNum,
+                "Ain Grande Tầng " + floor + " • " + stageDef.name(),
+                5006,
+                nextStageNum == 10,
+                seed
+        );
+
+        int aliveCount = countAliveAllies(report);
+        boolean survivalMet = report.victory() && aliveCount >= 5;
+        List<OriginalRewardService.GrantedItem> rewards = List.of();
+        String msg;
+        if (survivalMet) {
+            w.ainStageCleared = nextStageNum;
+            if (nextStageNum >= 10) {
+                w.ainHighestClearedFloor = Math.max(w.ainHighestClearedFloor, floor);
+            }
+            List<OriginalDropService.ItemStack> stacks = dropService != null && stageDef.normalDropId() > 0
+                    ? dropService.roll(stageDef.normalDropId(), new Random(seed))
+                    : List.of();
+            if (stacks.isEmpty()) {
+                stacks = List.of(new OriginalDropService.ItemStack(1192, 10L + floor), new OriginalDropService.ItemStack(1193, 2L));
+            }
+            if (rewardService != null) {
+                rewards = rewardService.grant(p, stacks).items();
+            }
+            saveWish(st, w);
+            playerRepo.save(p);
+            msg = "Vượt thành công Ain Grande Tầng " + floor + " - " + stageDef.name() + " (sống sót " + aliveCount + " tướng)!";
+        } else if (report.victory()) {
+            msg = "Đã hạ địch nhưng chỉ còn " + aliveCount + "/5 tướng sống sót — chưa đạt điều kiện vượt ải Ain Grande (Luật 117 #2).";
+        } else {
+            msg = "Khiêu chiến Ain Grande Tầng " + floor + " - " + stageDef.name() + " thất bại.";
+        }
+        return new AincradChallengeResultDto(report.victory(), survivalMet, aliveCount, msg, report, rewards, buildAincradOverview(p, st, null));
+    }
+
+    /** Luật 117 #6: Nhận 1 trong 3 rương tiến độ tầng Ain Grande (boxIndex 1=ải 3, 2=ải 6, 3=ải 10). */
+    @Transactional
+    public AincradOverviewDto claimAincradBox(int boxIndex) {
+        if (wishCatalog == null) throw new IllegalStateException("Chưa nạp dữ liệu Ain Grande.");
+        int reqStage = switch (boxIndex) {
+            case 1 -> 3;
+            case 2 -> 6;
+            case 3 -> 10;
+            default -> throw new IllegalArgumentException("Rương Ain Grande phải là 1, 2 hoặc 3.");
+        };
+        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        OriginalArtifactState st = ensureInitialized(p);
+        WishState w = parseWish(st);
+        if (w.ainStageCleared < reqStage) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.CONFLICT,
+                    "Cần vượt ải " + reqStage + " tầng " + w.ainFloor + " để mở rương này.");
+        }
+        if (w.ainClaimedBoxesInFloor.contains(boxIndex)) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.CONFLICT,
+                    "Rương mốc " + reqStage + " tầng " + w.ainFloor + " đã nhận rồi.");
+        }
+        OriginalArtifactWishCatalog.AinStageDef stageDef = wishCatalog.ainStage(w.ainFloor, reqStage);
+        boolean firstTime = !w.ainFirstClearedFloors.contains(w.ainFloor * 100 + boxIndex);
+        int dropId = stageDef != null
+                ? (firstTime && stageDef.firstProgressDropId() > 0 ? stageDef.firstProgressDropId() : stageDef.progressDropId())
+                : 0;
+        List<OriginalDropService.ItemStack> stacks = (dropService != null && dropId > 0)
+                ? dropService.roll(dropId, new Random(System.nanoTime()))
+                : List.of(new OriginalDropService.ItemStack(1192, firstTime ? 40L : 20L),
+                          new OriginalDropService.ItemStack(1193, firstTime ? 10L : 5L));
+        if (rewardService != null && !stacks.isEmpty()) {
+            rewardService.grant(p, stacks);
+        }
+        w.ainClaimedBoxesInFloor.add(boxIndex);
+        w.ainFirstClearedFloors.add(w.ainFloor * 100 + boxIndex);
+        saveWish(st, w);
+        playerRepo.save(p);
+        return buildAincradOverview(p, st, "Đã nhận Rương Ain Grande mốc ải " + reqStage + (firstTime ? " (Lần đầu)!" : "!"));
     }
 
     // ------------------------------------------------------------------ nội bộ
@@ -457,10 +771,10 @@ public class OriginalArtifactService {
                     sealAttrs
             ));
         }
-        return new OverviewDto(st.getEquippedArtifactId(), views, toAttrDtos(computeAllTeamAttrs(map)));
+        return new OverviewDto(st.getEquippedArtifactId(), views, toAttrDtos(computeAllTeamAttrs(map, parseWish(st))));
     }
 
-    private Map<Integer, Long> computeAllTeamAttrs(Map<Integer, ArtEntry> map) {
+    private Map<Integer, Long> computeAllTeamAttrs(Map<Integer, ArtEntry> map, WishState wish) {
         Map<Integer, Long> totals = new LinkedHashMap<>();
         for (OriginalArtifactCatalog.ArtifactDef def : catalog.artifacts()) {
             ArtEntry e = map.get(def.id());
@@ -479,6 +793,15 @@ public class OriginalArtifactService {
             if (e.sealCount > 0) {
                 totals.merge(6, e.sealCount * catalog.holySealHpPerStone(), Long::sum);
                 totals.merge(7, e.sealCount * catalog.holySealAtkPerStone(), Long::sum);
+            }
+        }
+        // F22 (I2): cộng dồn thuộc tính Chúc Phúc Thần Khí (TAB_ArtifactBlessing.u_Attribute: HP=2, Công=3)
+        if (wishCatalog != null && wish != null && wish.blessingLv > 0) {
+            OriginalArtifactWishCatalog.BlessingDef bDef = wishCatalog.blessingByLv(wish.blessingLv);
+            if (bDef != null) {
+                for (OriginalArtifactWishCatalog.Pair pr : bDef.attrs()) {
+                    totals.merge(pr.id(), pr.val(), Long::sum);
+                }
             }
         }
         return totals;
@@ -586,5 +909,201 @@ public class OriginalArtifactService {
         } catch (Exception ex) {
             throw new IllegalStateException("Không lưu được trạng thái Thần Khí.", ex);
         }
+    }
+
+    private WishState parseWish(OriginalArtifactState st) {
+        if (st == null || st.getWishJson() == null || st.getWishJson().isBlank()) return new WishState();
+        try {
+            WishState w = om.readValue(st.getWishJson(), WishState.class);
+            if (w.ainFloor < 1) w.ainFloor = 1;
+            if (w.ainFirstClearedFloors == null) w.ainFirstClearedFloors = new LinkedHashSet<>();
+            if (w.ainClaimedBoxesInFloor == null) w.ainClaimedBoxesInFloor = new LinkedHashSet<>();
+            return w;
+        } catch (Exception ex) {
+            return new WishState();
+        }
+    }
+
+    private void saveWish(OriginalArtifactState st, WishState w) {
+        try {
+            st.setWishJson(om.writeValueAsString(w));
+            stateRepo.save(st);
+        } catch (Exception ex) {
+            throw new IllegalStateException("Không lưu được trạng thái Chúc Phúc Thần Khí.", ex);
+        }
+    }
+
+    private WishOverviewDto buildWishOverview(PlayerProfile p, OriginalArtifactState st, String msg) {
+        WishState w = parseWish(st);
+        int unlockLv = wishCatalog != null ? wishCatalog.unlockRoleLv() : 90;
+        int maxReopen = wishCatalog != null ? wishCatalog.maxReopenLv() : 45;
+        int maxBless = wishCatalog != null ? wishCatalog.maxBlessingLv() : 180;
+        OriginalArtifactWishCatalog.ReopenDef curR = wishCatalog != null ? wishCatalog.reopenByLv(w.reopenLv) : null;
+        OriginalArtifactWishCatalog.ReopenDef nxtR = wishCatalog != null && w.reopenLv < maxReopen
+                ? wishCatalog.reopenByLv(w.reopenLv + 1) : null;
+        int blessingCap = curR != null && w.reopenLv > 0 ? Math.min(maxBless, curR.blessingMax()) : 0;
+        List<CostDto> reopenCost = curR != null && w.reopenLv < maxReopen ? toWishCostDtos(p, curR.consume()) : List.of();
+        boolean canReopen = w.reopenLv < maxReopen && curR != null && p.getPlayerLevel() >= curR.needRoleLv()
+                && reopenCost.stream().allMatch(c -> c.owned() >= c.required());
+
+        OriginalArtifactWishCatalog.BlessingDef curB = wishCatalog != null ? wishCatalog.blessingByLv(w.blessingLv) : null;
+        OriginalArtifactWishCatalog.BlessingDef nxtB = wishCatalog != null && w.blessingLv < maxBless
+                ? wishCatalog.blessingByLv(w.blessingLv + 1) : null;
+        List<CostDto> blessCost = curB != null && w.blessingLv < maxBless ? toWishCostDtos(p, curB.consume()) : List.of();
+        boolean canBless = p.getPlayerLevel() >= unlockLv && w.reopenLv > 0 && w.blessingLv < blessingCap
+                && !blessCost.isEmpty() && blessCost.stream().allMatch(c -> c.owned() >= c.required());
+
+        List<MagicExtraTargetDto> extras = new ArrayList<>();
+        for (OriginalArtifactCatalog.ArtifactDef ad : catalog.artifacts()) {
+            int bps = wishCatalog != null ? wishCatalog.extraTargetBpsForMagic(w.reopenLv, ad.id()) : 0;
+            extras.add(new MagicExtraTargetDto(ad.id(), ad.name(), ad.icon(), bps));
+        }
+
+        List<SmeltRecipeDto> smelts = new ArrayList<>();
+        if (wishCatalog != null) {
+            for (OriginalArtifactWishCatalog.SmeltDef sd : wishCatalog.smelts()) {
+                var sm = itemCatalog.get(sd.smeltItemId());
+                var tg = itemCatalog.get(sd.targetItemId());
+                smelts.add(new SmeltRecipeDto(
+                        sd.smeltItemId(),
+                        sm != null ? sm.name() : ("Vật phẩm #" + sd.smeltItemId()),
+                        getItemOwned(p, sd.smeltItemId()),
+                        sd.targetItemId(),
+                        tg != null ? tg.name() : "Huyễn Hồn Thần",
+                        sd.targetCount()
+                ));
+            }
+        }
+
+        return new WishOverviewDto(
+                p.getPlayerLevel(),
+                unlockLv,
+                p.getPlayerLevel() >= unlockLv,
+                w.reopenLv,
+                maxReopen,
+                curR != null ? curR.needRoleLv() : unlockLv,
+                nxtR != null ? nxtR.desc() : "Đã giải phong ấn tối đa toàn bộ 5 Thần Khí!",
+                reopenCost,
+                canReopen,
+                w.blessingLv,
+                blessingCap,
+                maxBless,
+                curB != null ? curB.attGetBps() : 0,
+                nxtB != null ? nxtB.attGetBps() : (curB != null ? curB.attGetBps() : 0),
+                curB != null ? toWishAttrDtos(curB.attrs()) : List.of(),
+                nxtB != null ? toWishAttrDtos(nxtB.attrs()) : List.of(),
+                blessCost,
+                canBless,
+                List.copyOf(extras),
+                List.copyOf(smelts),
+                getItemOwned(p, 1192),
+                getItemOwned(p, 1193),
+                getItemOwned(p, 1054),
+                msg
+        );
+    }
+
+    private AincradOverviewDto buildAincradOverview(PlayerProfile p, OriginalArtifactState st, String msg) {
+        WishState w = parseWish(st);
+        int unlockLv = wishCatalog != null ? wishCatalog.unlockRoleLv() : 90;
+        int maxFloor = wishCatalog != null ? wishCatalog.maxAinFloor() : 100;
+        int floor = Math.max(1, Math.min(maxFloor, w.ainFloor));
+        int nextStageNum = Math.min(10, w.ainStageCleared + 1);
+        OriginalArtifactWishCatalog.AinStageDef nextDef = wishCatalog != null ? wishCatalog.ainStage(floor, nextStageNum) : null;
+
+        int[] reqs = {3, 6, 10};
+        List<AincradBoxDto> boxes = new ArrayList<>(3);
+        for (int i = 0; i < 3; i++) {
+            int idx = i + 1;
+            int req = reqs[i];
+            boolean reached = w.ainStageCleared >= req;
+            boolean claimed = w.ainClaimedBoxesInFloor.contains(idx);
+            boolean first = !w.ainFirstClearedFloors.contains(floor * 100 + idx);
+            boxes.add(new AincradBoxDto(idx, req, first, reached, claimed, reached && !claimed));
+        }
+
+        return new AincradOverviewDto(
+                p.getPlayerLevel(),
+                unlockLv,
+                p.getPlayerLevel() >= unlockLv,
+                floor,
+                maxFloor,
+                w.ainHighestClearedFloor,
+                w.ainStageCleared,
+                10,
+                nextDef != null ? nextDef.fightLimit() : 750_000L,
+                nextDef != null ? nextDef.name() : ("Ải " + nextStageNum),
+                nextDef != null ? nextDef.waveCount() : 1,
+                5,
+                List.copyOf(boxes),
+                getItemOwned(p, 1192),
+                getItemOwned(p, 1193),
+                msg
+        );
+    }
+
+    private List<CostDto> toWishCostDtos(PlayerProfile p, List<OriginalArtifactWishCatalog.Pair> pairs) {
+        List<CostDto> out = new ArrayList<>();
+        for (OriginalArtifactWishCatalog.Pair pr : pairs) {
+            var meta = itemCatalog.get(pr.id());
+            String name = meta != null ? meta.name() : ("Vật phẩm #" + pr.id());
+            int q = meta != null ? meta.quality() : 4;
+            long icon = meta != null ? meta.icon() : pr.id();
+            out.add(new CostDto(pr.id(), name, q, icon, pr.val(), getItemOwned(p, pr.id())));
+        }
+        return out;
+    }
+
+    private List<AttrDto> toWishAttrDtos(List<OriginalArtifactWishCatalog.Pair> pairs) {
+        return pairs.stream().map(pr -> {
+            int id = pr.id();
+            return switch (id) {
+                case 2 -> new AttrDto(2, "HP", 2, 0, pr.val());
+                case 3 -> new AttrDto(3, "Công", 3, 0, pr.val());
+                case 4 -> new AttrDto(4, "Thủ", 4, 0, pr.val());
+                case 5 -> new AttrDto(5, "Tốc", 5, 0, pr.val());
+                default -> toAttrDto(id, pr.val());
+            };
+        }).toList();
+    }
+
+    private com.academy.arena.domain.catalog.OriginalCampaignCatalog.Monster resolveAinMonster(
+            long monsterId, int floor, OriginalArtifactWishCatalog.AinStageDef stageDef) {
+        if (pveCatalog != null) {
+            var existing = pveCatalog.monster(monsterId);
+            if (existing != null) return existing;
+        }
+        long perUnitFight = Math.max(10_000L, stageDef.fightLimit() / 5L);
+        long hp = Math.max(25_000L, perUnitFight * 3L);
+        long atk = Math.max(2_500L, perUnitFight / 8L);
+        long def = Math.max(600L, perUnitFight / 30L);
+        long spd = 950L + floor * 5L;
+        Map<Integer, Long> attrs = Map.of(2, hp, 3, atk, 4, def, 5, spd);
+        return new com.academy.arena.domain.catalog.OriginalCampaignCatalog.Monster(
+                monsterId,
+                "Thủ Vệ Aincrad T" + floor,
+                80 + floor * 2,
+                1, 5, 10, 1 + (int) (Math.abs(monsterId) % 5),
+                0L, List.of(), 11512L, stageDef.stage() == 10 ? 2 : 1, 100,
+                perUnitFight, attrs
+        );
+    }
+
+    private static int countAliveAllies(com.academy.arena.dto.BattleReportDto report) {
+        if (report == null || report.initialUnits() == null) return 0;
+        Map<String, Long> hpByUnit = new HashMap<>();
+        for (var u : report.initialUnits()) {
+            if (u.playerSide()) {
+                hpByUnit.put(u.unitId(), u.maxHp());
+            }
+        }
+        if (report.events() != null) {
+            for (var ev : report.events()) {
+                if (ev.targetUnitId() != null && hpByUnit.containsKey(ev.targetUnitId())) {
+                    hpByUnit.put(ev.targetUnitId(), ev.targetHpAfter());
+                }
+            }
+        }
+        return (int) hpByUnit.values().stream().filter(hp -> hp != null && hp > 0L).count();
     }
 }

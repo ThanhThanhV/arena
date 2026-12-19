@@ -5,11 +5,12 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
 @Entity
-@Table(name = "hero_instances")
+@Table(name = "hero_instances", indexes = @Index(name = "idx_hero_instances_player", columnList = "player_id"))
 public class HeroInstance {
 
     @Id

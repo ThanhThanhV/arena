@@ -6,6 +6,7 @@ import { GameApi } from '../core/api.js';
 import { fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
 import { openComicConfirmModal, openRewardModal, openRuleModal, openShopBuyModal } from '../core/confirm.js';
 import { openShopCentre } from './misc.js';
+import { openNativeStarUpResult } from './original-hero-popups.js';
 
 const ICON_BASE = '/classic-game/res/icon/';
 const IMG_BASE = '/classic-game/res/images/';
@@ -328,9 +329,18 @@ async function openResearchRewardModal(refund, count) {
     const ui = await openHvbvScreen('UIResearchReward', { touchClose: true });
     ui.overlay.style.zIndex = '1430';
     scrubPlaceholderText(ui.root);
+    ui.hide('Panel_item');
     const linePanel = ui.root.querySelector('[data-n="Panel_line"]');
     if (linePanel) linePanel.classList.add('hvu-hide');
-    ui.text('Text_5', `Dự kiến hoàn trả khi Điều Trả ${count} Anh Hùng`);
+    const titleEl = ui.text('Text_5', `Dự kiến nhận được khi Điều Trả ${count} Anh Hùng`);
+    if (titleEl) {
+        titleEl.classList.add('hvu-wrap');
+        titleEl.style.left = '80px';
+        titleEl.style.width = '560px';
+        titleEl.style.height = 'auto';
+        titleEl.style.justifyContent = 'center';
+        titleEl.style.textAlign = 'center';
+    }
 
     const list = ui.el('ListView_1') || ui.el('ListView_reward');
     if (list) {
@@ -342,9 +352,9 @@ async function openResearchRewardModal(refund, count) {
         list.style.gap = '14px';
         const rows = [
             { name: 'Tình Báo AH', icon: `${ITEM_IC}8015.png`, count: refund.soulCoinsRefunded || 0, q: 4 },
-            { name: 'Vàng', icon: `${ITEM_IC}8001.png`, count: refund.goldRefunded || 0, q: 3 },
-            { name: 'EXP Anh Hùng', icon: `${ITEM_IC}8005.png`, count: refund.heroExpRefunded || 0, q: 3 },
             { name: 'Đá Tiến Bậc', icon: `${ITEM_IC}1001.png`, count: refund.breakthroughStonesRefunded || 0, q: 4 },
+            { name: 'EXP Anh Hùng', icon: `${ITEM_IC}8005.png`, count: refund.heroExpRefunded || 0, q: 3 },
+            { name: 'Vàng', icon: `${ITEM_IC}8001.png`, count: refund.goldRefunded || 0, q: 3 },
         ].filter(r => r.count > 0);
         rows.forEach(r => {
             const box = document.createElement('div');
@@ -358,14 +368,23 @@ async function openResearchRewardModal(refund, count) {
             list.appendChild(box);
         });
     }
-    const okBtn = ui.el('Button_ok') || ui.el('Button_sure') || ui.el('Button_close');
+    // Chuẩn UIResearchReward.json + UIResearchReward.lua:10: nút là Button_Sure (S viết hoa) và ghi đè Text_sure = "Xác nhận" (xóa chữ rác Luật Guild Chiến)
+    const okBtn = ui.el('Button_Sure') || ui.el('Button_sure') || ui.el('Button_ok') || ui.el('Button_close');
+    const okTxt = ui.el('Text_sure');
+    if (okTxt) {
+        okTxt.textContent = 'Xác nhận';
+        okTxt.style.left = '0px';
+        okTxt.style.width = '100%';
+        okTxt.style.justifyContent = 'center';
+        okTxt.style.whiteSpace = 'nowrap';
+        okTxt.style.fontSize = '24px';
+    }
     if (okBtn) ui.click(okBtn, () => ui.close());
     return ui;
 }
 
-/** Popup xác nhận Điều Trả Nhanh chuẩn CSB gốc UIResearchSure.csb. */
-async function openResearchSureModal(heroes, onConfirm) {
-    const itemHeroLayout = await getItemHeroLayout();
+/** Popup xác nhận Điều Trả chuẩn CSB gốc UIResearchSure.csb (hiển thị nguyên liệu dự kiến nhận giống UIResearchSure.lua:27-110). */
+async function openResearchSureModal(heroes, refund, onConfirm, { isAuto = false, hasHighStar = false } = {}) {
     const ui = await openHvbvScreen('UIResearchSure', { touchClose: true });
     ui.overlay.style.zIndex = '1430';
     scrubPlaceholderText(ui.root);
@@ -373,23 +392,62 @@ async function openResearchSureModal(heroes, onConfirm) {
     const linePanel = ui.root.querySelector('[data-n="Panel_line"]');
     if (linePanel) linePanel.classList.add('hvu-hide');
 
-    ui.text('Text_select_num', `Điều trả nhanh ${heroes.length} Anh Hùng dự bị (≤5★ cấp 1, không khóa, không ra trận). Hoàn trả 100% tài nguyên & Tình Báo Anh Hùng.`);
+    const descText = isAuto
+        ? `Điều trả nhanh ${heroes.length} Anh Hùng (1★–2★ & 3★ dư > 20 mỗi hệ). Nhận các nguyên liệu sau:`
+        : hasHighStar
+            ? `Cảnh báo: có Anh Hùng 5★–6★ trong ${heroes.length} tướng đã chọn! Xác nhận Điều Trả để nhận:`
+            : `Xác nhận Điều Trả ${heroes.length} Anh Hùng đã chọn? Bạn sẽ nhận được các nguyên liệu sau:`;
+    const numEl = ui.text('Text_select_num', descText);
+    if (numEl) {
+        numEl.classList.add('hvu-wrap');
+        numEl.style.left = '66px';
+        numEl.style.width = '588px';
+        numEl.style.height = 'auto';
+        numEl.style.justifyContent = 'center';
+        numEl.style.textAlign = 'center';
+        numEl.style.fontSize = '17px';
+        numEl.style.lineHeight = '1.28';
+        if (hasHighStar) numEl.style.color = '#dc2626';
+    }
     ui.text('Text_choose', 'Điều trả');
     ui.text('Text_onekey', 'Hủy');
 
     const list = ui.el('ListView_hero');
     const noList = ui.el('Image_no_list');
+    const matRows = [
+        { name: 'Tình Báo AH', icon: `${ITEM_IC}8015.png`, count: refund?.soulCoinsRefunded || 0, q: 4 },
+        { name: 'Đá Tiến Bậc', icon: `${ITEM_IC}1001.png`, count: refund?.breakthroughStonesRefunded || 0, q: 4 },
+        { name: 'EXP Anh Hùng', icon: `${ITEM_IC}8005.png`, count: refund?.heroExpRefunded || 0, q: 3 },
+        { name: 'Vàng', icon: `${ITEM_IC}8001.png`, count: refund?.goldRefunded || 0, q: 3 },
+    ].filter(r => r.count > 0);
     if (noList) ui.show(noList, heroes.length === 0);
     if (list) {
         list.innerHTML = '';
         list.style.display = 'flex';
         list.style.flexDirection = 'row';
         list.style.flexWrap = 'wrap';
-        list.style.gap = '10px';
-        list.style.padding = '8px';
-        heroes.forEach(h => {
-            list.appendChild(makeHeroCell(itemHeroLayout, h, { size: 98 }));
-        });
+        list.style.justifyContent = 'center';
+        list.style.alignContent = 'center';
+        list.style.gap = '18px';
+        list.style.padding = '12px';
+        if (!heroes.length) {
+            const em = document.createElement('div');
+            em.style.cssText = 'width:100%;text-align:center;color:#7a6242;font:700 20px HVBV-UTM,sans-serif';
+            em.textContent = 'Không có Anh Hùng 1★–2★ hoặc 3★ dư (>20 con/hệ) để Điều Trả nhanh.';
+            list.appendChild(em);
+        } else {
+            matRows.forEach(r => {
+                const box = document.createElement('div');
+                box.style.cssText = 'position:relative;width:116px;display:flex;flex-direction:column;align-items:center;gap:6px';
+                const c = itemCell({ size: 102, quality: r.q, icon: r.icon, count: fmtCompact(r.count) });
+                c.style.position = 'relative'; c.style.left = ''; c.style.top = '';
+                const t = document.createElement('div');
+                t.style.cssText = 'font:700 15px HVBV-UTM,sans-serif;color:#5c3310;text-align:center';
+                t.textContent = r.name;
+                box.append(c, t);
+                list.appendChild(box);
+            });
+        }
     }
     ui.click('Button_one_key', () => ui.close());
     ui.click('Button_choose', async () => {
@@ -726,8 +784,15 @@ export async function openResearch(initialTab = 1) {
         const list = ui.el('ListView_back_hero');
         if (!list) return;
         const raceFilter = researchRaceMap[raceBtnIdx] ?? 0;
-        // Chuẩn UIResearch.lua:436: chỉ hiện tướng ≤6★ trong tab Điều Trả
-        const candidates = owned.filter(h => h.stars <= 6 && (!raceFilter || h.race === raceFilter));
+        // Chuẩn UIResearch.lua:436,462-464: chỉ hiện tướng ≤6★, sắp tướng 1–3★ rảnh lên trước, tướng khóa/ra trận xuống cuối
+        const candidates = owned
+            .filter(h => h.stars <= 6 && (!raceFilter || h.race === raceFilter))
+            .sort((a, b) => (Number(a.locked) - Number(b.locked))
+                || (Number(a.deployed) - Number(b.deployed))
+                || (a.stars - b.stars)
+                || (a.level - b.level)
+                || (a.race - b.race)
+                || (a.instanceId - b.instanceId));
         ui.text('Text_send_hero', `Anh hùng có thể điều trả: ${candidates.filter(h => !h.locked && !h.deployed).length}`);
         ui.text('Text_hero_num_now', `Đã đặt vào: ${selectedSendIds.size}/15`);
 
@@ -785,7 +850,8 @@ export async function openResearch(initialTab = 1) {
 
     ui.click('Button_awake', () => { tab = 1; renderCurrentTab(); });
     ui.click('Button_sendback', () => { tab = 2; renderCurrentTab(); });
-    ui.click('Button_shop', () => { ui.close(); openShopCentre(); });
+    // Chuẩn UIResearch.lua:365-367: mở thẳng Tiệm Điều Trả (Shop 3 — tab 'hero')
+    ui.click('Button_shop', () => { ui.close(); openShopCentre('hero'); });
     ui.click('Button_look', () => {
         if (!awakenPreview) return;
         openRuleModal({
@@ -793,23 +859,41 @@ export async function openResearch(initialTab = 1) {
             sections: [
                 {
                     heading: `Mốc hiện tại: ${awakenPreview.currentStars}★ → ${awakenPreview.nextStars}★`,
-                    body: awakenPreview.explanation || `Giới hạn cấp nâng từ Lv.${awakenPreview.currentMaxLevel} lên Lv.${awakenPreview.nextMaxLevel}. Đột phá tối đa: Bậc ${awakenPreview.nextMaxBreakLevel}.`,
+                    lines: [
+                        awakenPreview.explanation || `Giới hạn cấp nâng từ Lv.${awakenPreview.currentMaxLevel} lên Lv.${awakenPreview.nextMaxLevel}. Đột phá tối đa: Bậc ${awakenPreview.nextMaxBreakLevel}.`,
+                    ],
                 },
             ],
         });
     });
+    // Luật 23 — Nghiên Cứu / Thức Tỉnh (TAB_Rule[23] -> TAB_Describe[1252, 1530])
     ui.click('Button_tips', () => openRuleModal({
-        title: 'Quy tắc Thức Tỉnh',
+        title: 'Nghiên Cứu',
         sections: [
-            { heading: '1. Tiêu hao phôi chuẩn TAB_ElevateStar', body: 'Chọn Anh Hùng bên dưới, hệ thống tự động điền phôi & Búp Bê phù hợp. Bạn có thể bấm trực tiếp vào từng ô phôi để đổi thủ công.' },
-            { heading: '2. Bảo toàn trang bị & tài nguyên', body: 'Tướng dùng làm phôi sẽ tự động tháo trang bị và hoàn trả 100% Vàng, EXP, Đá Tiến Bậc đã đầu tư.' },
+            {
+                heading: 'Quy tắc (Luật 23)',
+                lines: [
+                    '1. Phòng Nghiên Cứu có thể ghép anh hùng sao thấp thành anh hùng sao cao cùng tên, anh hùng 4 sao ghép thành 5 sao, anh hùng 5 sao có thể ghép thành 6 sao (và thức tỉnh tới 13 sao theo TAB_ElevateStar).',
+                    '2. Anh hùng ghép thành công xong sẽ kế thừa cấp anh hùng chính và cấp tiến bậc.',
+                    '3. Ghép thành công xong, anh hùng làm vật liệu sẽ hoàn trả tất cả vật liệu dưỡng tốn (Bao gồm vật liệu tăng cấp, vật liệu tiến bậc), và tự động tháo gỡ trang bị và Chip.',
+                ],
+            },
         ],
     }));
+    // Luật 22 — Phòng Nghiên Cứu điều trả (TAB_Rule[22] -> TAB_Describe[1252, 1529])
     ui.click('Button_question', () => openRuleModal({
-        title: 'Quy tắc Điều Trả Anh Hùng',
+        title: 'Phòng Nghiên Cứu điều trả',
         sections: [
-            { heading: '1. Phạm vi Điều Trả', body: 'Áp dụng cho Anh Hùng từ 1★ đến 6★ chưa khóa và không ra trận (tối đa 15 tướng mỗi lượt). Anh Hùng từ 7★ trở lên dùng tính năng Giải Ước.' },
-            { heading: '2. Phần thưởng hoàn trả', body: 'Hoàn trả 100% Vàng, EXP Anh Hùng, Đá Tiến Bậc đã nâng cấp, tháo toàn bộ trang bị về túi và tặng Tình Báo Anh Hùng (8015) để đổi tướng tại Tiệm.' },
+            {
+                heading: 'Quy tắc (Luật 22)',
+                lines: [
+                    '1. Điều trả anh hùng nhận được Đá Tiến Bậc nhất định và vật liệu dưỡng anh hùng khác (cùng Tình Báo Anh Hùng 8015).',
+                    '2. Điều trả anh hùng xong, hoàn trả toàn bộ vật liệu dưỡng tiêu hao (Bao gồm vật liệu tăng cấp, vật liệu tiến bậc), và tự động tháo gỡ trang bị và Chip, kỹ năng Thiên Phú đã học hoàn trả về túi.',
+                    '3. Mảnh Anh Hùng có thể phân tách ở Túi, đổi lượng ít tài nguyên.',
+                    '4. Anh hùng 4 sao trở lên không thể đặt vào nhanh, cần nhấp đặt vào từng cái.',
+                    '5. Anh hùng 7 sao trở lên không thể điều trả. Nếu cần, vui lòng đến tính năng chuyển đổi Xuyên Không để quay lại.',
+                ],
+            },
         ],
     }));
 
@@ -832,26 +916,45 @@ export async function openResearch(initialTab = 1) {
         }
         withActionLock(async () => {
             try {
+                const beforeStars = awakenPreview.currentStars;
+                const beforeSkillUps = awakenPreview.skillUps || [];
+                const beforeProg = await GameApi.getOriginalHeroInstanceProgression(selectedAwakenId).catch(() => null);
                 const res = await GameApi.awakenOriginalHero(selectedAwakenId, fodderIds, dollIds);
-                playLevelUpSfx(true);
+                const afterProg = await GameApi.getOriginalHeroInstanceProgression(selectedAwakenId).catch(() => null);
                 const awHero = owned.find(x => x.instanceId === selectedAwakenId);
-                if (awHero) setTimeout(() => playHeroVoice(awHero.originalHeroId || awHero.modelId), 220);
-                showToast(res.message || `Thức Tỉnh lên ${res.newStars}★ thành công!`);
                 document.dispatchEvent(new Event('classic:original-heroes-changed'));
+                window.dispatchEvent(new Event('hvbv:refresh-mission-dot'));
+                window.dispatchEvent(new Event('hvbv:refresh-risks-dot'));
                 await refreshState();
                 await reload();
+                if (awHero && beforeProg && afterProg) {
+                    openNativeStarUpResult(awHero, beforeStars, res.newStars, beforeProg, afterProg, beforeSkillUps);
+                } else {
+                    playLevelUpSfx(true);
+                    showToast(res.message || `Thức Tỉnh lên ${res.newStars}★ thành công!`);
+                }
             } catch (e) {
                 showToast(e.message || 'Không thể Thức Tỉnh Anh Hùng.', true);
             }
         });
     });
 
+    // Chuẩn UIResearch.lua:370-404: Đặt vào nhanh chỉ thêm tướng ≤3★ theo hệ đang lọc (không chọn 4★–5★, giữ tướng đã chọn trước đó)
     ui.click('Button_put', () => {
-        selectedSendIds.clear();
-        const eligible = owned.filter(h => !h.locked && !h.deployed && h.level <= 1 && h.stars <= 5);
-        const limit = Math.min(15, Math.max(0, owned.length - 1), eligible.length);
-        for (let i = 0; i < limit; i++) selectedSendIds.add(eligible[i].instanceId);
-        if (!selectedSendIds.size) showToast('Không có Anh Hùng dự bị cấp 1 (≤5★) để đặt vào nhanh.');
+        const raceFilter = researchRaceMap[raceBtnIdx] ?? 0;
+        const maxKeepable = Math.max(0, owned.length - 1);
+        const eligible = owned
+            .filter(h => !h.locked && !h.deployed && h.stars <= 3 && (!raceFilter || h.race === raceFilter) && !selectedSendIds.has(h.instanceId))
+            .sort((a, b) => (a.stars - b.stars) || (a.level - b.level) || (a.instanceId - b.instanceId));
+        let added = 0;
+        for (const h of eligible) {
+            if (selectedSendIds.size >= 15 || selectedSendIds.size >= maxKeepable) break;
+            selectedSendIds.add(h.instanceId);
+            added++;
+        }
+        if (added === 0 && !selectedSendIds.size) {
+            showToast('Không có Anh Hùng ≤3★ (chưa khóa, không ra trận) để đặt vào nhanh.');
+        }
         renderSendBackTab();
     });
 
@@ -873,6 +976,8 @@ export async function openResearch(initialTab = 1) {
                 const res = await GameApi.batchDismantleOriginalHeroes(ids);
                 selectedSendIds.clear();
                 document.dispatchEvent(new Event('classic:original-heroes-changed'));
+                window.dispatchEvent(new Event('hvbv:refresh-mission-dot'));
+                window.dispatchEvent(new Event('hvbv:refresh-risks-dot'));
                 await refreshState();
                 await reload();
                 const r = res.refund || {};
@@ -890,20 +995,44 @@ export async function openResearch(initialTab = 1) {
         });
     }
 
+    // Chuẩn UIResearch.lua:1243 & UIResearchSure.lua:120-141: mở UIResearchSure hiển thị nguyên liệu dự kiến nhận + cảnh báo 5★–6★
     ui.click('Button_send', async () => {
         const ids = [...selectedSendIds];
         if (!ids.length) { showToast('Hãy chọn ít nhất 1 Anh Hùng để Điều Trả.', true); return; }
-        const ok = await openComicConfirmModal({
-            title: 'Điều Trả Anh Hùng',
-            desc: `Xác nhận Điều Trả ${ids.length} Anh Hùng đã chọn? Toàn bộ Vàng, EXP, Đá Tiến Bậc sẽ hoàn trả 100% kèm Tình Báo Anh Hùng.`,
-        });
-        if (ok) await executeBatchSend(ids);
+        const chosenHeroes = owned.filter(h => selectedSendIds.has(h.instanceId));
+        const hasHighStar = chosenHeroes.some(h => h.stars >= 5);
+        try {
+            const p = await GameApi.previewBatchDismantleOriginalHeroes(ids);
+            await openResearchSureModal(chosenHeroes, p.refund || {}, (confirmIds) => executeBatchSend(confirmIds), { isAuto: false, hasHighStar });
+        } catch (e) {
+            showToast(e.message || 'Không thể xem trước nguyên liệu Điều Trả.', true);
+        }
     });
 
-    ui.click('Button_fastput', () => {
-        const eligible = owned.filter(h => !h.locked && !h.deployed && h.level <= 1 && h.stars <= 5)
-            .slice(0, Math.min(15, Math.max(0, owned.length - 1)));
-        openResearchSureModal(eligible, (ids) => executeBatchSend(ids));
+    // Chuẩn UIResearch.lua:247-297 (TAB_GlobleValue 10105..10109 = 20): Điều trả nhanh chỉ gom 1★–2★ và 3★ dư trên 20 con mỗi hệ
+    ui.click('Button_fastput', async () => {
+        const free = owned.filter(h => !h.locked && !h.deployed && h.stars <= 3)
+            .sort((a, b) => (a.stars - b.stars) || (a.level - b.level) || (a.instanceId - b.instanceId));
+        const oneTwo = free.filter(h => h.stars <= 2);
+        const threeByRace = new Map();
+        free.filter(h => h.stars === 3).forEach(h => {
+            if (!threeByRace.has(h.race)) threeByRace.set(h.race, []);
+            threeByRace.get(h.race).push(h);
+        });
+        const excessThree = [];
+        threeByRace.forEach(arr => {
+            if (arr.length > 20) excessThree.push(...arr.slice(20));
+        });
+        const maxKeepable = Math.max(0, owned.length - 1);
+        const eligible = [...oneTwo, ...excessThree].slice(0, Math.min(60, maxKeepable));
+        let refund = {};
+        if (eligible.length) {
+            try {
+                const p = await GameApi.previewBatchDismantleOriginalHeroes(eligible.map(h => h.instanceId));
+                refund = p.refund || {};
+            } catch { /* bỏ qua */ }
+        }
+        await openResearchSureModal(eligible, refund, (ids) => executeBatchSend(ids), { isAuto: true, hasHighStar: false });
     });
 
     await reload();
@@ -970,8 +1099,8 @@ export async function openBackOff(initialPage = 1) {
 
     function getExchangeRule(race, stars) {
         const targetRaces = (race >= 1 && race <= 3) ? [1, 2, 3] : ((race === 4 || race === 5) ? [4, 5] : [7]);
-        const heroNumber = stars === 10 ? 5 : stars === 11 ? 7 : stars === 12 ? 9 : stars === 13 ? 11 : 13;
-        const costCount = stars === 10 ? 10 : stars === 11 ? 20 : stars === 12 ? 30 : stars === 13 ? 40 : 50;
+        const heroNumber = stars === 10 ? 5 : stars === 11 ? 7 : stars === 12 ? 9 : stars === 13 ? 11 : stars >= 19 ? 17 : 13;
+        const costCount = stars === 10 ? 10 : stars === 11 ? 20 : stars === 12 ? 30 : stars === 13 ? 40 : stars >= 19 ? 60 : 50;
         return { heroNumber, targetRaces, costCount, costItemId: 1021 };
     }
 
@@ -1149,6 +1278,7 @@ export async function openBackOff(initialPage = 1) {
                         tab1Preview = null;
                         backState = res.state || backState;
                         document.dispatchEvent(new Event('classic:original-heroes-changed'));
+                        window.dispatchEvent(new Event('hvbv:refresh-risks-dot'));
                         await refreshState();
                         await reloadAll();
                         await openRewardModal({ title: 'Giải Ước Thành Công', items });
@@ -1312,6 +1442,7 @@ export async function openBackOff(initialPage = 1) {
                     tab2SourceHero = null;
                     tab2CostHeroes = [];
                     document.dispatchEvent(new Event('classic:original-heroes-changed'));
+                    window.dispatchEvent(new Event('hvbv:refresh-risks-dot'));
                     await refreshState();
                     await reloadAll();
                     showToast(res.message || 'Đổi Khế Ước thành công!');
@@ -1489,6 +1620,7 @@ export async function openBackOff(initialPage = 1) {
                         tab3Preview = null;
                         backState = res.state || backState;
                         document.dispatchEvent(new Event('classic:original-heroes-changed'));
+                        window.dispatchEvent(new Event('hvbv:refresh-risks-dot'));
                         await refreshState();
                         await reloadAll();
                         await openRewardModal({ title: 'Giải Ước Cao Cấp Thành Công', items });
@@ -1533,22 +1665,47 @@ export async function openBackOff(initialPage = 1) {
     ui.click('Button_cont_conver', () => switchPage(2));
     ui.click('Button_space_time_return', () => switchPage(3));
 
+    // Luật 29 — Hủy hiệp ước Anh Hùng (TAB_Rule[29] -> TAB_Describe[1252, 1537])
     ui.click('Button_details', () => openRuleModal({
-        title: 'Quy tắc Giải Ước Anh Hùng (7★–9★)',
+        title: 'Hủy hiệp ước Anh Hùng',
         sections: [
-            { heading: 'Hoàn trả bản thể & Búp Bê phôi', body: 'Giải Ước Anh Hùng 7★, 8★, 9★ tiêu hao 10 / 20 / 30 Thư Giải Ước (1020), hoàn trả toàn bộ bản thể 5★, Búp Bê phôi 5★–6★ và 100% Vàng, EXP, Đá Tiến Bậc đã đầu tư.' },
+            {
+                heading: 'Quy tắc (Luật 29)',
+                lines: [
+                    '1. Có thể hủy hẹn anh hùng 7, 8 sao và 9 sao (tốn 10 / 20 / 30 Thư Giải Ước 1020), hủy hẹn xong được nhận Búp Bê Anh Hùng hệ này và Thẻ Bản Thể 5★ số lượng nhất định.',
+                    '2. Hủy hẹn hoàn trả tất cả vật phẩm dưỡng anh hùng tốn (100% Vàng, EXP, Đá Tiến Bậc) và tự động tháo toàn bộ trang bị, Ấn Ký, Thiên Phú, Bảo Khí.',
+                ],
+            },
         ],
     }));
+    // Luật 30 — Đổi Khế Ước (TAB_Rule[30] -> TAB_Describe[1252, 1538])
     ui.click('Button_details_1', () => openRuleModal({
-        title: 'Quy tắc Đổi Khế Ước (10★+)',
+        title: 'Đổi Khế Ước',
         sections: [
-            { heading: 'Chuyển đổi nguyên cấp/sao/trang bị', body: 'Chọn Anh Hùng 10★–13★ cùng nhóm hệ ({Khoa Học/Ma Pháp/Chiến Đấu} hoặc {Thần Minh/Ác Ma}), nộp 5 / 7 / 9 / 11 bản thể 5★ của Anh Hùng đích và 10 / 20 / 30 / 40 Sách Thần Khế (1021). Tướng mới giữ nguyên toàn bộ cấp, sao, đột phá, trang bị, ấn ký và bạn nhận lại đúng số bản thể 5★ của tướng cũ.' },
+            {
+                heading: 'Quy tắc (Luật 30)',
+                lines: [
+                    '1. Có thể chuyển đổi anh hùng 10–23 sao thành anh hùng khác cùng nhóm hệ, chuyển đổi cần Sách Thần Khế (1021) và mấy anh hùng 5★ tương đồng của tướng đích (10★ cần 5, 11★ cần 7, 12★ cần 9, 13★ cần 11, 14–18★ cần 13, 19–23★ cần 17).',
+                    '2. Giữa Chiến Đấu – Ma Pháp – Khoa Học có thể chuyển đổi qua lại; giữa Thần Minh và Ác Ma có thể chuyển đổi qua lại.',
+                    '3. Anh hùng phe Hỗn Loạn không chuyển sang phe khác.',
+                    '4. Anh hùng mới kế thừa nguyên cấp, sao, đột phá, trang bị, Ấn Ký, đội hình; mọi tài nguyên dưỡng trên các bản thể 5★ nguyên liệu sẽ được hoàn trả toàn bộ.',
+                ],
+            },
         ],
     }));
+    // Luật 31 — Hủy hiệp ước cao cấp (TAB_Rule[31] -> TAB_Describe[1252, 1539])
     ui.click('Button_details_2', () => openRuleModal({
-        title: 'Quy tắc Giải Ước Cao Cấp (10★+ → 9★)',
+        title: 'Hủy hiệp ước cao cấp',
         sections: [
-            { heading: 'Hạ về 9★ giữ bản thể chính', body: 'Anh Hùng 10★ trở lên có thể Giải Ước Cao Cấp bằng Sách Thần Khế (1021) để hạ về 9★ (Lv ≤ 205), hoàn trả toàn bộ bản thể 5★ vượt mức, Búp Bê 5★/6★/9★ và tài nguyên nâng cấp vượt ngưỡng.' },
+            {
+                heading: 'Quy tắc (Luật 31)',
+                lines: [
+                    '1. Anh Hùng bất kỳ 10–23 sao có thể hủy hẹn cao cấp, sau khi hủy hẹn anh hùng giảm xuống 9 sao.',
+                    '2. Anh hùng hủy hẹn sẽ tốn Sách Thần Khế (1021), cấp sao anh hùng hủy hẹn khác nhau thì số lượng vật phẩm tốn khác nhau (10–60 sách theo TAB_Return).',
+                    '3. Sau khi anh hùng hủy hẹn, trang bị anh hùng, chuyên thuộc, Ấn Ký kế thừa không đổi; trả về bản thể 5★ và vật liệu thức tỉnh bằng hình thức Búp Bê; Thiên Phú mở ở 11★, 13★ tự tháo trả về túi, và hoàn trả 100% Vàng, EXP, Đá Tiến Bậc vượt cấp.',
+                    '4. Khi hủy hẹn, anh hùng vượt giới hạn cấp sẽ giảm xuống tối đa cấp 205.',
+                ],
+            },
         ],
     }));
 

@@ -15,6 +15,7 @@ import { runSparWithPlayer } from './friends.js';
 const ICON = '/classic-game/res/icon/';
 const setBg = (el, url) => { if (el) el.style.backgroundImage = url ? `url('${url}')` : ''; };
 const headUrl = (modelId) => `${ICON}HeroHead/herohead_${modelId || 0}.png`;
+const frameUrl = (iconId) => `${ICON}HeadFrame/headframe_${iconId || 1}.png`;
 
 function extractModelId(assetKey) {
     const s = String(assetKey || '');
@@ -452,129 +453,266 @@ export async function openSpaceSetup({ onAuthChanged = null } = {}) {
 }
 
 // =====================================================================
-// 4. Chọn ảnh đại diện / Tôn hiệu (mở từ UISpace)
+// 4. UISpaceFigure — Chọn AVA / Khung AVA / Hình tượng / Tôn hiệu chuẩn CSB gốc
 // =====================================================================
-async function openAvatarPickerModal(card, onUpdated) {
-    const col = await GameApi.getOriginalHeroCollection().catch(() => ({ heroes: [] }));
+async function openSpaceFigureModal(initialCard, initialTab = 1, onUpdated = null) {
+    let card = initialCard;
+    let tab = initialTab; // 1: AVA | 2: Khung AVA | 3: Hình tượng | 4: Tôn hiệu
+    const [col, act] = await Promise.all([
+        GameApi.getOriginalHeroCollection().catch(() => ({ heroes: [] })),
+        GameApi.getOriginalActivity().catch(() => null),
+    ]);
+
     const models = [];
     const seen = new Set();
+    const pushModel = (modelId, name) => {
+        const key = String(modelId || '').trim();
+        if (!key || seen.has(key)) return;
+        seen.add(key);
+        models.push({ modelId: key, name });
+    };
+    pushModel('1', 'Tân Thủ (Nam)');
+    pushModel('2', 'Tân Thủ (Nữ)');
+    const hunterHeads = [
+        { id: '104', name: 'Gon Freess (Thợ Săn 1★)', minLv: 11 },
+        { id: '105', name: 'Kurapika (Thợ Săn 2★)', minLv: 21 },
+        { id: '106', name: 'Hisoka (Thợ Săn 3★)', minLv: 31 },
+    ];
+    const hunterLv = Number(act?.hunterLevel || 0);
+    for (const hh of hunterHeads) {
+        if (hunterLv >= hh.minLv) pushModel(hh.id, hh.name);
+    }
     for (const entry of (col.heroes || [])) {
         if (!entry.owned) continue;
         const mid = entry.instances?.[0]?.selectedModelId || entry.source?.modelId;
-        if (mid && !seen.has(String(mid))) {
-            seen.add(String(mid));
-            models.push({ modelId: String(mid), name: entry.source?.originalName || entry.source?.name || `#${mid}` });
+        if (mid) pushModel(mid, entry.source?.originalName || entry.source?.name || `#${mid}`);
+    }
+
+    const ui = await openHvbvScreen('UISpaceFigure', { touchClose: true });
+    [
+        'Panel_head', 'Panel_headframe', 'Panel_titles_show', 'Panel_conditions', 'Panel_att_add',
+        'Button_get', 'Button_change', 'Text_figure_tips', 'Text_notice', 'Text_lockon',
+    ].forEach(n => ui.hide(n));
+    // Xóa toàn bộ chuỗi placeholder tiếng Trung/mẫu trong CSB gốc
+    ui.root.querySelectorAll('.hvu-text').forEach(el => {
+        if (/[\u4e00-\u9fff]|%s|Text Label/.test(el.textContent || '')) el.textContent = '';
+    });
+
+    const tabLabels = ['AVA', 'Khung AVA', 'Hình tượng', 'Tôn hiệu'];
+    for (let i = 1; i <= 4; i++) {
+        const btn = ui.el(`Button_${i}`);
+        if (btn) {
+            const lbl = btn.querySelector('[data-n="Text_name"]');
+            if (lbl) {
+                lbl.textContent = tabLabels[i - 1];
+                lbl.style.whiteSpace = 'nowrap';
+            }
+            ui.click(btn, () => { tab = i; render(); });
         }
     }
-    if (!models.length) {
-        showToast('Chưa có tướng sở hữu để chọn làm ảnh đại diện.', true);
-        return;
-    }
 
-    const ui = await openHvbvScreen('UIRule', { touchClose: true });
-    ui.hide('Panel_title');
-    ui.hide('Panel_explain');
-    const avTitle = ui.el('Image_title');
-    if (avTitle) {
-        avTitle.style.backgroundImage = 'none';
-        avTitle.innerHTML = '<div class="hvu hvu-text" style="inset:0;width:100%;height:100%;justify-content:center;align-items:center;font:900 24px HVBV-UTM,sans-serif;color:#fff6d6;text-shadow:0 2px 4px #1f0802;white-space:nowrap">Chọn Ảnh Đại Diện</div>';
-    }
-    const list = ui.el('ListView_explain');
-    if (list) {
-        list.innerHTML = '';
-        list.style.display = 'flex';
-        list.style.flexDirection = 'column';
-        list.style.flexWrap = 'nowrap';
-        list.style.gap = '10px';
-        list.style.padding = '8px 6px 16px';
-        list.style.overflowY = 'auto';
+    let selectedModel = String(card.roleModelId || card.avatarModelId || models[0]?.modelId || '1');
 
-        const hdr = document.createElement('div');
-        hdr.style.cssText = 'text-align:center;padding:8px 12px;border-radius:10px;background:linear-gradient(90deg,#e9d3a8,#f5e6c8,#e9d3a8);color:#5a2804;font:900 22px HVBV-UTM,sans-serif;flex:0 0 auto';
-        hdr.textContent = 'Chọn Ảnh Đại Diện';
-        list.appendChild(hdr);
+    function render() {
+        for (let i = 1; i <= 4; i++) {
+            const btn = ui.el(`Button_${i}`);
+            if (!btn) continue;
+            const active = i === tab;
+            btn.style.filter = active ? 'brightness(1.2) drop-shadow(0 0 6px #ffd36b)' : 'brightness(.82)';
+            const lbl = btn.querySelector('[data-n="Text_name"]');
+            if (lbl) {
+                lbl.style.color = active ? '#ffe873' : '#f2e2b0';
+                lbl.style.textShadow = '0 1px 3px #000';
+            }
+        }
 
-        const grid = document.createElement('div');
-        grid.style.cssText = 'display:grid;grid-template-columns:repeat(4,108px);justify-content:center;gap:12px;padding:6px 0';
-        for (const m of models) {
-            const box = document.createElement('div');
-            box.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;pointer-events:auto';
-            const slot = document.createElement('div');
-            slot.style.cssText = 'position:relative;width:100px;height:100px;';
-            mountItem(slot, itemCell({ icon: headUrl(m.modelId), quality: String(card.avatarModelId) === m.modelId ? 5 : 3, size: 100 }));
-            const lbl = document.createElement('div');
-            lbl.style.cssText = 'width:106px;text-align:center;color:#3d2410;font:700 15px/1.15 system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
-            lbl.textContent = m.name;
-            box.append(slot, lbl);
-            box.onclick = () => withActionLock(async () => {
-                try {
-                    const updated = await GameApi.setProfileAvatar(m.modelId);
-                    showToast(`Đã đổi ảnh đại diện sang ${m.name}!`);
-                    document.dispatchEvent(new CustomEvent('classic:original-heroes-changed'));
-                    ui.close();
-                    if (onUpdated) onUpdated(updated);
-                } catch (e) {
-                    showToast(e.message || 'Không thể đổi ảnh đại diện.', true);
+        const listHead = ui.el('ListView_head');
+        const panelFigure = ui.el('Panel_figure');
+        const panelTitles = ui.el('Panel_titles');
+        ui.show(listHead, tab === 1 || tab === 2);
+        ui.show(panelFigure, tab === 3);
+        ui.show(panelTitles, tab === 4);
+
+        if (tab === 1 && listHead) {
+            listHead.innerHTML = '';
+            listHead.style.display = 'block';
+            listHead.style.overflowY = 'auto';
+            listHead.style.padding = '8px 6px 16px';
+            const grid = document.createElement('div');
+            grid.style.cssText = 'display:grid;grid-template-columns:repeat(4,126px);justify-content:center;gap:14px';
+            for (const m of models) {
+                const active = String(card.avatarModelId || '') === m.modelId;
+                const box = document.createElement('div');
+                box.style.cssText = `display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px;border-radius:12px;cursor:pointer;pointer-events:auto;`
+                    + `background:${active ? 'rgba(255,215,92,.28)' : 'rgba(255,248,230,.65)'};border:2px solid ${active ? '#d97706' : '#d6c3a5'}`;
+                const slot = document.createElement('div');
+                slot.style.cssText = 'position:relative;width:96px;height:96px';
+                mountItem(slot, itemCell({ icon: headUrl(m.modelId), quality: active ? 5 : 3, size: 96 }));
+                const lbl = document.createElement('div');
+                lbl.style.cssText = 'width:112px;text-align:center;color:#4a280a;font:700 14px/1.15 system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+                lbl.textContent = active ? `★ ${m.name}` : m.name;
+                box.append(slot, lbl);
+                box.onclick = () => withActionLock(async () => {
+                    try {
+                        card = await GameApi.setProfileAvatar(m.modelId);
+                        showToast(`Đã đổi ảnh đại diện sang ${m.name}!`);
+                        document.dispatchEvent(new CustomEvent('classic:original-heroes-changed'));
+                        render();
+                        if (onUpdated) onUpdated(card);
+                    } catch (e) { showToast(e.message || 'Không thể đổi ảnh đại diện.', true); }
+                });
+                grid.appendChild(box);
+            }
+            listHead.appendChild(grid);
+        } else if (tab === 2 && listHead) {
+            listHead.innerHTML = '';
+            listHead.style.display = 'block';
+            listHead.style.overflowY = 'auto';
+            listHead.style.padding = '8px 6px 16px';
+            const frames = [...(card.frames || [])].sort((a, b) => Number(b.unlocked) - Number(a.unlocked) || a.id - b.id);
+            const grid = document.createElement('div');
+            grid.style.cssText = 'display:grid;grid-template-columns:repeat(3,178px);justify-content:center;gap:12px';
+            const myHead = headUrl(card.avatarModelId || extractModelId(card.showcase?.[0]?.assetKey));
+            for (const f of frames) {
+                const box = document.createElement('div');
+                box.style.cssText = `display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 8px;border-radius:12px;pointer-events:auto;`
+                    + `background:${f.equipped ? '#fff3c4' : (f.unlocked ? '#f7efe0' : 'rgba(180,170,155,.35)')};`
+                    + `border:2px solid ${f.equipped ? '#d97706' : (f.unlocked ? '#c9a66b' : '#b8ad9e')};`
+                    + `opacity:${f.unlocked ? '1' : '0.72'};cursor:${f.unlocked && !f.equipped ? 'pointer' : 'default'}`;
+                const preview = document.createElement('div');
+                preview.style.cssText = `position:relative;width:96px;height:96px;border-radius:12px;background:url('${myHead}') center/82% 82% no-repeat`;
+                const frImg = document.createElement('img');
+                frImg.src = frameUrl(f.icon);
+                frImg.alt = '';
+                frImg.onerror = () => { frImg.onerror = null; frImg.src = frameUrl(1); };
+                frImg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none';
+                preview.appendChild(frImg);
+                const nm = document.createElement('div');
+                nm.style.cssText = 'width:162px;text-align:center;font:800 15px/1.15 HVBV-UTM,sans-serif;color:#4a280a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+                nm.textContent = f.name || `Khung #${f.id}`;
+                const st = document.createElement('div');
+                st.style.cssText = `font:700 13px system-ui;color:${f.equipped ? '#15803d' : (f.unlocked ? '#b45309' : '#6b7280')}`;
+                st.textContent = f.equipped ? 'Đang đeo' : (f.unlocked ? 'Chạm để đeo' : 'Chưa mở');
+                box.title = f.description || f.name;
+                box.append(preview, nm, st);
+                box.onclick = () => {
+                    if (f.equipped) return;
+                    if (!f.unlocked) { showToast(f.description || 'Chưa đạt điều kiện mở khóa khung này.', true); return; }
+                    withActionLock(async () => {
+                        try {
+                            card = await GameApi.setProfileFrame(f.id);
+                            showToast(`Đã trang bị khung "${f.name}"!`);
+                            render();
+                            if (onUpdated) onUpdated(card);
+                        } catch (e) { showToast(e.message || 'Không thể đổi khung AVA.', true); }
+                    });
+                };
+                grid.appendChild(box);
+            }
+            listHead.appendChild(grid);
+        } else if (tab === 3 && panelFigure) {
+            const heroPreview = ui.el('Panel_hero_model');
+            if (heroPreview) {
+                heroPreview.innerHTML = `<div style="position:relative;width:184px;height:184px;border-radius:18px;border:3px solid #ffd36b;`
+                    + `background:url('${headUrl(selectedModel)}') center/cover no-repeat;box-shadow:0 6px 20px rgba(0,0,0,.45)"></div>`;
+                heroPreview.style.display = 'flex';
+                heroPreview.style.alignItems = 'center';
+                heroPreview.style.justifyContent = 'center';
+            }
+            ui.text('Text_des_1', 'Hình tượng đại diện');
+            ui.text('Text_des_2', 'Trạng thái');
+            const attShow = ui.el('ListView_att_show');
+            if (attShow) {
+                attShow.innerHTML = `<div style="padding:6px 4px;font:700 15px system-ui;color:#4a280a">Hiển thị hình tượng đại diện nhân vật trong Hồ Sơ & Bang Hội.</div>`;
+            }
+            const condShow = ui.el('ListView_conditions');
+            if (condShow) {
+                const isCur = String(card.roleModelId || '') === selectedModel;
+                condShow.innerHTML = `<div style="padding:6px 4px;display:flex;align-items:center;gap:10px">`
+                    + `<span style="font:700 15px system-ui;color:${isCur ? '#15803d' : '#7a4512'}">${isCur ? 'Đang sử dụng hình tượng này' : 'Đã sở hữu — có thể thay đổi'}</span>`
+                    + `</div>`;
+                if (!isCur) {
+                    const applyBtn = document.createElement('button');
+                    applyBtn.type = 'button';
+                    applyBtn.style.cssText = 'margin-top:6px;padding:8px 18px;border-radius:8px;border:none;background:#d97706;color:#fff;font:800 16px HVBV-UTM,sans-serif;cursor:pointer;pointer-events:auto';
+                    applyBtn.textContent = 'Đổi hình tượng';
+                    applyBtn.onclick = () => withActionLock(async () => {
+                        try {
+                            card = await GameApi.setProfileModel(selectedModel);
+                            showToast('Đã đổi Hình tượng đại diện thành công!');
+                            render();
+                            if (onUpdated) onUpdated(card);
+                        } catch (e) { showToast(e.message || 'Không thể đổi hình tượng.', true); }
+                    });
+                    condShow.appendChild(applyBtn);
                 }
-            });
-            grid.appendChild(box);
-        }
-        list.appendChild(grid);
-    }
-}
-
-async function openTitlePickerModal(card, onUpdated) {
-    const ui = await openHvbvScreen('UIRule', { touchClose: true });
-    ui.hide('Panel_title');
-    ui.hide('Panel_explain');
-    const tTitle = ui.el('Image_title');
-    if (tTitle) {
-        tTitle.style.backgroundImage = 'none';
-        tTitle.innerHTML = '<div class="hvu hvu-text" style="inset:0;width:100%;height:100%;justify-content:center;align-items:center;font:900 24px HVBV-UTM,sans-serif;color:#fff6d6;text-shadow:0 2px 4px #1f0802;white-space:nowrap">Chọn Tôn Hiệu</div>';
-    }
-    const list = ui.el('ListView_explain');
-    if (list) {
-        list.innerHTML = '';
-        list.style.display = 'flex';
-        list.style.flexDirection = 'column';
-        list.style.flexWrap = 'nowrap';
-        list.style.gap = '10px';
-        list.style.padding = '8px 6px 16px';
-        list.style.overflowY = 'auto';
-
-        const hdr = document.createElement('div');
-        hdr.style.cssText = 'text-align:center;padding:8px 12px;border-radius:10px;background:linear-gradient(90deg,#e9d3a8,#f5e6c8,#e9d3a8);color:#5a2804;font:900 22px HVBV-UTM,sans-serif;flex:0 0 auto';
-        hdr.textContent = 'Chọn Tôn Hiệu';
-        list.appendChild(hdr);
-
-        for (const t of (card.titles || [])) {
-            const active = t.code === card.titleCode;
-            const row = document.createElement('div');
-            row.style.cssText = `display:flex;align-items:center;justify-content:space-between;padding:12px 16px;`
-                + `border-radius:10px;background:${active ? '#fff3c4' : '#f7efe0'};border:2px solid ${active ? '#d97706' : '#cfb898'};pointer-events:auto`;
-            const info = document.createElement('div');
-            info.innerHTML = `<div style="font:800 20px system-ui;color:#5a2804">${t.name}${active ? ' (Đang đeo)' : ''}</div>`
-                + `<div style="font:600 16px system-ui;color:#6b553f;margin-top:2px">Điều kiện: ${t.condition}</div>`;
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.disabled = !t.unlocked || active;
-            btn.style.cssText = `padding:8px 16px;border-radius:8px;border:none;font:700 17px system-ui;cursor:${t.unlocked && !active ? 'pointer' : 'default'};`
-                + `background:${active ? '#16a34a' : (t.unlocked ? '#d97706' : '#9ca3af')};color:#fff`;
-            btn.textContent = active ? 'Đang đeo' : (t.unlocked ? 'Đeo' : 'Chưa mở');
-            btn.onclick = () => withActionLock(async () => {
-                try {
-                    const updated = await GameApi.setProfileTitle(t.code);
-                    showToast(`Đã đeo tôn hiệu "${t.name}"!`);
-                    ui.close();
-                    if (onUpdated) onUpdated(updated);
-                } catch (e) {
-                    showToast(e.message || 'Không thể đổi tôn hiệu.', true);
+            }
+            const modelList = panelFigure.querySelector('[data-n="ListView_head_show"]');
+            if (modelList) {
+                modelList.innerHTML = '';
+                modelList.style.display = 'grid';
+                modelList.style.gridTemplateColumns = 'repeat(2, 118px)';
+                modelList.style.alignContent = 'start';
+                modelList.style.gap = '10px';
+                modelList.style.overflowY = 'auto';
+                modelList.style.padding = '8px 6px';
+                for (const m of models) {
+                    const sel = m.modelId === selectedModel;
+                    const box = document.createElement('div');
+                    box.style.cssText = `display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border-radius:10px;cursor:pointer;pointer-events:auto;`
+                        + `background:${sel ? '#fff3c4' : '#f7efe0'};border:2px solid ${sel ? '#d97706' : '#c9a66b'}`;
+                    const slot = document.createElement('div');
+                    slot.style.cssText = 'position:relative;width:88px;height:88px';
+                    mountItem(slot, itemCell({ icon: headUrl(m.modelId), quality: sel ? 5 : 3, size: 88 }));
+                    const lbl = document.createElement('div');
+                    lbl.style.cssText = 'width:104px;text-align:center;font:700 13px system-ui;color:#4a280a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+                    lbl.textContent = m.name;
+                    box.append(slot, lbl);
+                    box.onclick = () => { selectedModel = m.modelId; render(); };
+                    modelList.appendChild(box);
                 }
-            });
-            row.append(info, btn);
-            list.appendChild(row);
+            }
+        } else if (tab === 4 && panelTitles) {
+            const tList = panelTitles.querySelector('[data-n="ListView_head_show"]');
+            if (tList) {
+                tList.innerHTML = '';
+                tList.style.display = 'flex';
+                tList.style.flexDirection = 'column';
+                tList.style.flexWrap = 'nowrap';
+                tList.style.gap = '10px';
+                tList.style.padding = '8px 6px 16px';
+                tList.style.overflowY = 'auto';
+                for (const t of (card.titles || [])) {
+                    const active = t.code === card.titleCode;
+                    const row = document.createElement('div');
+                    row.style.cssText = `flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;`
+                        + `border-radius:10px;background:${active ? '#fff3c4' : '#f7efe0'};border:2px solid ${active ? '#d97706' : '#cfb898'};pointer-events:auto`;
+                    const info = document.createElement('div');
+                    info.innerHTML = `<div style="font:800 19px HVBV-UTM,sans-serif;color:#5a2804">${t.name}${active ? ' (Đang đeo)' : ''}</div>`
+                        + `<div style="font:600 15px system-ui;color:#6b553f;margin-top:2px">Điều kiện: ${t.condition}</div>`;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.disabled = !t.unlocked || active;
+                    btn.style.cssText = `padding:8px 16px;border-radius:8px;border:none;font:700 16px HVBV-UTM,sans-serif;cursor:${t.unlocked && !active ? 'pointer' : 'default'};`
+                        + `background:${active ? '#16a34a' : (t.unlocked ? '#d97706' : '#9ca3af')};color:#fff;white-space:nowrap`;
+                    btn.textContent = active ? 'Đang đeo' : (t.unlocked ? 'Đeo' : 'Chưa mở');
+                    btn.onclick = () => withActionLock(async () => {
+                        try {
+                            card = await GameApi.setProfileTitle(t.code);
+                            showToast(`Đã đeo tôn hiệu "${t.name}"!`);
+                            render();
+                            if (onUpdated) onUpdated(card);
+                        } catch (e) { showToast(e.message || 'Không thể đổi tôn hiệu.', true); }
+                    });
+                    row.append(info, btn);
+                    tList.appendChild(row);
+                }
+            }
         }
     }
+
+    render();
+    return ui;
 }
 
 // =====================================================================
@@ -620,7 +758,20 @@ export async function openSpaceProfile({ playerId = null, onSpar = null, onAddFr
         ui.text('Text_my_dan', curCard.titleName || 'Tân Binh');
 
         const mid = curCard.avatarModelId || extractModelId(curCard.showcase?.[0]?.assetKey);
-        setBg(ui.el('Image_hero_head'), headUrl(mid));
+        const headEl = ui.el('Image_hero_head');
+        setBg(headEl, headUrl(mid));
+        if (headEl) {
+            let frOverlay = headEl.querySelector('.cl-head-frame');
+            if (!frOverlay) {
+                frOverlay = document.createElement('img');
+                frOverlay.className = 'cl-head-frame';
+                frOverlay.alt = '';
+                frOverlay.style.cssText = 'position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);object-fit:contain;pointer-events:none;z-index:3';
+                headEl.appendChild(frOverlay);
+            }
+            frOverlay.onerror = () => { frOverlay.onerror = null; frOverlay.src = frameUrl(1); };
+            frOverlay.src = frameUrl(curCard.avatarFrameIcon || curCard.avatarFrameId || 1);
+        }
         ui.show('Text_change_des', isSelf);
         ui.show('Button_name_change', isSelf);
 
@@ -699,7 +850,7 @@ export async function openSpaceProfile({ playerId = null, onSpar = null, onAddFr
         if (headBtn) {
             headBtn.style.pointerEvents = 'auto';
             headBtn.style.cursor = 'pointer';
-            headBtn.onclick = () => openAvatarPickerModal(curCard, (u) => { curCard = u; render(); });
+            headBtn.onclick = () => openSpaceFigureModal(curCard, 1, (u) => { curCard = u; render(); });
         }
 
         ui.click('Button_name_change', async () => {
@@ -726,7 +877,7 @@ export async function openSpaceProfile({ playerId = null, onSpar = null, onAddFr
 
         ui.click('Button_gift', () => openLoginModal({ onAuthChanged: reloadSelf }));
         ui.click('Button_risk_taking', () => openLoginModal({ onAuthChanged: reloadSelf }));
-        ui.click('Button_titles', () => openTitlePickerModal(curCard, (u) => { curCard = u; render(); }));
+        ui.click('Button_titles', () => openSpaceFigureModal(curCard, 4, (u) => { curCard = u; render(); }));
         ui.click('Button_system_setup', () => openSpaceSetup({ onAuthChanged: reloadSelf }));
     } else {
         const isOtherReal = Number(curCard.id || 0) > 0 && Number(curCard.id) !== Number(state.data?.profile?.id || 0);

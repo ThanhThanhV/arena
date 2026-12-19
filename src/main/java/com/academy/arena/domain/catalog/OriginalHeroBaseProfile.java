@@ -38,7 +38,8 @@ public record OriginalHeroBaseProfile(
         int maxLevel,
         boolean coreHero,
         List<Integer> equipmentTypes,
-        List<RuneSlot> runeSlots
+        List<RuneSlot> runeSlots,
+        List<TalentSlot> talentSlots
 ) {
     public OriginalHeroBaseProfile {
         skillGroupIds = List.copyOf(skillGroupIds);
@@ -48,6 +49,22 @@ public record OriginalHeroBaseProfile(
         initialAttributes = Map.copyOf(initialAttributes);
         equipmentTypes = List.copyOf(equipmentTypes);
         runeSlots = List.copyOf(runeSlots);
+        talentSlots = List.copyOf(talentSlots);
+    }
+
+    public OriginalHeroBaseProfile(
+            long originalHeroId, String name, String description, int race, int type, String typeDescription,
+            long heroGroupId, int initialStar, long starId, long breakId, long normalAttackGroupId,
+            long normalAttackReferenceId, List<Long> skillGroupIds, List<Long> skillReferenceIds,
+            List<Long> extraSkillGroupIds, List<Long> extraSkillReferenceIds,
+            long racialLife, long racialAttack, long racialDefense, long racialSpeed,
+            Map<Integer, Long> initialAttributes, int quality, long sequence, int maxLevel,
+            boolean coreHero, List<Integer> equipmentTypes, List<RuneSlot> runeSlots
+    ) {
+        this(originalHeroId, name, description, race, type, typeDescription, heroGroupId, initialStar,
+                starId, breakId, normalAttackGroupId, normalAttackReferenceId, skillGroupIds, skillReferenceIds,
+                extraSkillGroupIds, extraSkillReferenceIds, racialLife, racialAttack, racialDefense, racialSpeed,
+                initialAttributes, quality, sequence, maxLevel, coreHero, equipmentTypes, runeSlots, List.of());
     }
 
     static OriginalHeroBaseProfile from(JsonNode hero) {
@@ -82,7 +99,8 @@ public record OriginalHeroBaseProfile(
                 source.path("Maxlv").asInt(),
                 source.path("IsCoreHero").asInt() == 1,
                 toIntList(source.path("u_Equip")),
-                toRuneSlots(source.path("u_Rune"))
+                toRuneSlots(source.path("u_Rune")),
+                toTalentSlots(source.path("u_Talent"))
         );
     }
 
@@ -137,6 +155,22 @@ public record OriginalHeroBaseProfile(
 
     /** TAB_Hero.u_Rune row: [rune item type, required hero level, required hero stars]. */
     public record RuneSlot(int index, int runeType, int requiredHeroLevel, int requiredHeroStars) { }
+
+    private static List<TalentSlot> toTalentSlots(JsonNode values) {
+        List<TalentSlot> result = new ArrayList<>();
+        if (values.isArray()) {
+            for (int i = 0; i < values.size(); i++) {
+                JsonNode row = values.get(i);
+                if (row.isArray() && row.size() >= 2) {
+                    result.add(new TalentSlot(i + 1, row.get(0).asInt(), row.get(1).asInt()));
+                }
+            }
+        }
+        return result;
+    }
+
+    /** TAB_Hero.u_Talent row: [talent type (9001/9002), required hero stars (6/11/13)]. */
+    public record TalentSlot(int index, int talentType, int requiredHeroStars) { }
 
     private static Map<Integer, Long> toAttributeMap(JsonNode values) {
         Map<Integer, Long> result = new LinkedHashMap<>();

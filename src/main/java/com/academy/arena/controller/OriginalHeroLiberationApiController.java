@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /** GĐ 3.9 & E1 — API Giải Phóng tướng 13★ → 23★ (TAB_ElevateStar + UIMyHeroNextRasie/UIMyHeroNextUp). */
@@ -59,5 +60,14 @@ public class OriginalHeroLiberationApiController {
     @PostMapping("/{instanceId}/next/breakthrough")
     public NextStarActionResultDto breakthroughNextStar(@PathVariable long instanceId) {
         return service.breakthroughNextStar(instanceId);
+    }
+
+    /** F12 — MSGID_HERO_STAR_SHAPE_REQ: chọn / chuyển đổi Tư Thế Giải Phóng (Vạn Giải / Quy Nhận / Thể Hoàn Hảo). */
+    @PostMapping("/{instanceId}/next/shape")
+    public NextStarStatusDto selectNextStarShape(
+            @PathVariable long instanceId,
+            @RequestParam int shapeId
+    ) {
+        return service.selectNextStarShape(instanceId, shapeId);
     }
 }

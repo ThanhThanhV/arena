@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
@@ -14,7 +15,7 @@ import jakarta.persistence.Version;
  * can never leak into the canonical game.
  */
 @Entity
-@Table(name = "original_hero_instances")
+@Table(name = "original_hero_instances", indexes = @Index(name = "idx_original_hero_instances_player", columnList = "player_id"))
 public class OriginalHeroInstance {
 
     @Id
@@ -58,6 +59,10 @@ public class OriginalHeroInstance {
     @Column(name = "soul_holes_json", length = 64)
     private String soulHolesJson;
 
+    /** F12 — Tư Thế Giải Phóng đã chọn ở 18★+ Linh Nguyệt / 23★ Thánh Nhật (HERO_STAR_SHAPE: 30111..30422). */
+    @Column(name = "selected_liberation_shape_id")
+    private Integer selectedLiberationShapeId;
+
     public OriginalHeroInstance() {
     }
 
@@ -83,6 +88,8 @@ public class OriginalHeroInstance {
     public void setLocked(boolean locked) { this.locked = locked; }
     public String getSoulHolesJson() { return soulHolesJson; }
     public void setSoulHolesJson(String soulHolesJson) { this.soulHolesJson = soulHolesJson; }
+    public Integer getSelectedLiberationShapeId() { return selectedLiberationShapeId; }
+    public void setSelectedLiberationShapeId(Integer selectedLiberationShapeId) { this.selectedLiberationShapeId = selectedLiberationShapeId; }
 
     /** Trả về mảng 4 cấp Phụ Linh [-1..5] tương ứng 4 ô trang bị (mặc định [-1,-1,-1,-1]). */
     public int[] parseSoulHoles() {

@@ -32,6 +32,7 @@ import { closeGuild, openGuild } from './screens/guild.js';
 import { openResonance } from './screens/resonance.js';
 import { openBackOff, openResearchChoice } from './screens/research.js';
 import { openHeroUpload } from './screens/hero-upload.js';
+import { closeForceMain, openForceMain } from './screens/force.js';
 import { closeSupport, openSupport } from './screens/support.js';
 import { closeRisks, openRisks } from './screens/risks.js';
 import { closeChat, openChat } from './screens/chat.js';
@@ -162,7 +163,7 @@ const bagHooks = {
         if (!ok) return;
         try {
             const res = await GameApi.mergeAllTalents();
-            await refreshState();
+            await refreshState({ force: true });
             renderHvbvBag(bagHooks);
             showToast(res?.message || 'Ghép nhanh Thiên Phú thành công!');
         } catch (e) {
@@ -197,16 +198,16 @@ async function openBag() {
         closeTowerChoice();
         closeMagic();
         closeAdventure();
-        closeTreasure(); closeFactionSummon(); closeGuild(); closeSupport(); closeRisks(); closeChat();
+        closeTreasure(); closeFactionSummon(); closeGuild(); closeSupport(); closeRisks(); closeChat(); closeForceMain();
         activeView = 'bag';
         setActive('Button_btn_func8');
-        if (state.data && state.inventoryData) {
+        if (state.data) {
             await renderHvbvBag(bagHooks);
-            refreshState({ includeInventory: true }).then(() => {
+            refreshState().then(() => {
                 if (activeView === 'bag' && isElVisible(bagModal)) renderHvbvBag(bagHooks);
             }).catch(() => {});
         } else {
-            await refreshState({ includeInventory: true });
+            await refreshState();
             await renderHvbvBag(bagHooks);
         }
         triggerFeatureGuide('bag', { root: bagModal, delayMs: 280 });
@@ -227,7 +228,7 @@ async function openBattle() {
     closePurgatory();
     closeTowerChoice();
     closeMagic();
-    closeAdventure(); closeTreasure(); closeFactionSummon(); closeGuild(); closeSupport(); closeRisks(); closeChat();
+    closeAdventure(); closeTreasure(); closeFactionSummon(); closeGuild(); closeSupport(); closeRisks(); closeChat(); closeForceMain();
     try {
         activeView = 'battle';
         setActive('Button_btn_func9');
@@ -253,7 +254,7 @@ async function openHeroes(initialPage = null) {
     closePurgatory();
     closeTowerChoice();
     closeMagic();
-    closeAdventure(); closeTreasure(); closeFactionSummon(); closeGuild(); closeSupport(); closeRisks(); closeChat();
+    closeAdventure(); closeTreasure(); closeFactionSummon(); closeGuild(); closeSupport(); closeRisks(); closeChat(); closeForceMain();
     try {
         activeView = 'heroes';
         setActive('Button_btn_func7');
@@ -271,7 +272,7 @@ async function openTowerScreen() {
     if (skipIfSameView('tower')) return;
     openingView = 'tower';
     bagModal.style.display = 'none';
-    closeHook(); closeHeroBag(); closeTower(); closeRaceTower(); closePurgatory(); closeTowerChoice(); closeMagic(); closeAdventure(); closeTreasure(); closeFactionSummon(); closeGuild(); closeSupport(); closeRisks(); closeChat();
+    closeHook(); closeHeroBag(); closeTower(); closeRaceTower(); closePurgatory(); closeTowerChoice(); closeMagic(); closeAdventure(); closeTreasure(); closeFactionSummon(); closeGuild(); closeSupport(); closeRisks(); closeChat(); closeForceMain();
     setCityMode(false);
     try {
         activeView = 'tower';
@@ -289,7 +290,7 @@ async function openAdventureScreen() {
     if (skipIfSameView('adventure')) return;
     openingView = 'adventure';
     bagModal.style.display = 'none';
-    closeHook(); closeHeroBag(); closeTower(); closeRaceTower(); closePurgatory(); closeTowerChoice(); closeMagic(); closeTreasure(); closeFactionSummon(); closeGuild(); closeSupport(); closeRisks(); closeChat();
+    closeHook(); closeHeroBag(); closeTower(); closeRaceTower(); closePurgatory(); closeTowerChoice(); closeMagic(); closeTreasure(); closeFactionSummon(); closeGuild(); closeSupport(); closeRisks(); closeChat(); closeForceMain();
     setCityMode(false);
     try {
         activeView = 'adventure';
@@ -306,7 +307,7 @@ async function openTreasureScreen() {
     if (skipIfSameView('treasure')) return;
     openingView = 'treasure';
     bagModal.style.display = 'none';
-    closeHook(); closeHeroBag(); closeTower(); closeRaceTower(); closePurgatory(); closeTowerChoice(); closeMagic(); closeAdventure(); closeFactionSummon(); closeGuild(); closeSupport(); closeRisks(); closeChat();
+    closeHook(); closeHeroBag(); closeTower(); closeRaceTower(); closePurgatory(); closeTowerChoice(); closeMagic(); closeAdventure(); closeFactionSummon(); closeGuild(); closeSupport(); closeRisks(); closeChat(); closeForceMain();
     setCityMode(false);
     try {
         activeView = 'treasure';
@@ -324,7 +325,7 @@ async function openFactionSummonScreen() {
     if (skipIfSameView('faction_summon')) return;
     openingView = 'faction_summon';
     bagModal.style.display = 'none';
-    closeHook(); closeHeroBag(); closeTower(); closeRaceTower(); closePurgatory(); closeTowerChoice(); closeMagic(); closeAdventure(); closeTreasure(); closeGuild(); closeSupport(); closeRisks(); closeChat();
+    closeHook(); closeHeroBag(); closeTower(); closeRaceTower(); closePurgatory(); closeTowerChoice(); closeMagic(); closeAdventure(); closeTreasure(); closeGuild(); closeSupport(); closeRisks(); closeChat(); closeForceMain();
     setCityMode(false);
     try {
         activeView = 'faction_summon';
@@ -341,7 +342,7 @@ async function openMagicScreen() {
     if (skipIfSameView('magic')) return;
     openingView = 'magic';
     bagModal.style.display = 'none';
-    closeHook(); closeHeroBag(); closeTower(); closeRaceTower(); closePurgatory(); closeTowerChoice(); closeAdventure(); closeTreasure(); closeFactionSummon(); closeGuild(); closeSupport(); closeRisks(); closeChat();
+    closeHook(); closeHeroBag(); closeTower(); closeRaceTower(); closePurgatory(); closeTowerChoice(); closeAdventure(); closeTreasure(); closeFactionSummon(); closeGuild(); closeSupport(); closeRisks(); closeChat(); closeForceMain();
     setCityMode(false);
     try {
         activeView = 'magic';
@@ -358,7 +359,7 @@ async function openSupportScreen() {
     if (skipIfSameView('support')) return;
     openingView = 'support';
     bagModal.style.display = 'none';
-    closeHook(); closeHeroBag(); closeTower(); closeRaceTower(); closePurgatory(); closeTowerChoice(); closeMagic(); closeAdventure(); closeTreasure(); closeFactionSummon(); closeGuild(); closeSupport(); closeRisks(); closeChat();
+    closeHook(); closeHeroBag(); closeTower(); closeRaceTower(); closePurgatory(); closeTowerChoice(); closeMagic(); closeAdventure(); closeTreasure(); closeFactionSummon(); closeGuild(); closeSupport(); closeRisks(); closeChat(); closeForceMain();
     setCityMode(false);
     try {
         activeView = 'support';
@@ -375,7 +376,7 @@ async function openRisksScreen() {
     if (skipIfSameView('risks')) return;
     openingView = 'risks';
     bagModal.style.display = 'none';
-    closeHook(); closeHeroBag(); closeTower(); closeRaceTower(); closePurgatory(); closeTowerChoice(); closeMagic(); closeAdventure(); closeTreasure(); closeFactionSummon(); closeGuild(); closeSupport(); closeRisks(); closeChat();
+    closeHook(); closeHeroBag(); closeTower(); closeRaceTower(); closePurgatory(); closeTowerChoice(); closeMagic(); closeAdventure(); closeTreasure(); closeFactionSummon(); closeGuild(); closeSupport(); closeRisks(); closeChat(); closeForceMain();
     setCityMode(false);
     try {
         activeView = 'risks';
@@ -385,6 +386,22 @@ async function openRisksScreen() {
         showToast('Không mở được Thám Hiểm: ' + e.message, true);
     } finally {
         if (openingView === 'risks') openingView = null;
+    }
+}
+async function openForceScreen() {
+    if (skipIfSameView('force')) return;
+    openingView = 'force';
+    bagModal.style.display = 'none';
+    closeHook(); closeHeroBag(); closeTower(); closeRaceTower(); closePurgatory(); closeTowerChoice(); closeMagic(); closeAdventure(); closeTreasure(); closeFactionSummon(); closeGuild(); closeSupport(); closeRisks(); closeChat(); closeForceMain();
+    setCityMode(false);
+    try {
+        activeView = 'force';
+        void refreshHeader();
+        await openForceMain();
+    } catch (e) {
+        showToast('Không mở được Máy Dẫn Lực: ' + e.message, true);
+    } finally {
+        if (openingView === 'force') openingView = null;
     }
 }
 function closeOverlays() {
@@ -400,7 +417,7 @@ function closeOverlays() {
     closeTowerChoice();
     closeMagic();
     closeAdventure();
-    closeTreasure(); closeFactionSummon(); closeGuild(); closeSupport(); closeRisks(); closeChat();
+    closeTreasure(); closeFactionSummon(); closeGuild(); closeSupport(); closeRisks(); closeChat(); closeForceMain();
     closeAllHvbvScreens();
     activeView = 'city';
     setCityMode(true);
@@ -412,7 +429,7 @@ async function openGuildScreen() {
     if (skipIfSameView('guild')) return;
     openingView = 'guild';
     bagModal.style.display = 'none';
-    closeHook(); closeHeroBag(); closeTower(); closeRaceTower(); closePurgatory(); closeTowerChoice(); closeMagic(); closeAdventure(); closeTreasure(); closeFactionSummon(); closeGuild(); closeSupport(); closeRisks(); closeChat();
+    closeHook(); closeHeroBag(); closeTower(); closeRaceTower(); closePurgatory(); closeTowerChoice(); closeMagic(); closeAdventure(); closeTreasure(); closeFactionSummon(); closeGuild(); closeSupport(); closeRisks(); closeChat(); closeForceMain();
     setCityMode(false);
     try {
         activeView = 'guild';
@@ -454,6 +471,7 @@ const ACTIONS = {
     Button_research: () => guardPopup('research', 'UIResearchChoice', openResearchChoice),
     Button_back: () => guardPopup('backoff', 'UIBackOff', openBackOff),
     Button_treasure: () => guardPopup('hero_upload', 'UIHeroUpload', openHeroUpload),
+    Button_force: () => openForceScreen(),                         // Máy Dẫn Lực (UIForceMain gốc — TAB_OpenShow[30])
     Button_trial: () => openSupportScreen(),                       // Tiếp Ứng (UISupport gốc)
     Button_violent: () => openArenaScreen(),                       // Võ Đạo → Đấu Trường Liên Server
     Button_vestiges: () => openAdventureScreen(),                  // Đảo Di Tích → Mạo Hiểm & Phó Bản
@@ -491,10 +509,72 @@ function labelAndWire(ui, isCity = false) {
             nameEl.style.color = locked ? '#9c9c9c' : '#503132';
             nameEl.style.fontWeight = '700';
         }
+        if (!isCity && f.ui === 'UIAdventure' && !btn.querySelector('.cl-adv-dot')) {
+            const dot = document.createElement('span');
+            dot.className = 'cl-adv-dot';
+            dot.style.cssText = 'display:none;position:absolute;right:8px;top:6px;width:16px;height:16px;border-radius:50%;'
+                + 'background:#ef4444;border:2px solid #fff;box-shadow:0 0 6px rgba(239,68,68,.9);pointer-events:none;z-index:10';
+            btn.appendChild(dot);
+            const syncAdvDot = () => {
+                GameApi.getOriginalInstances().then(list => {
+                    const hasFree = Array.isArray(list) && list.some(x => Number(x?.freeLeft || 0) > 0);
+                    dot.style.display = hasFree ? 'block' : 'none';
+                }).catch(() => {});
+            };
+            syncAdvDot();
+            window.addEventListener('hvbv:refresh-adventure-dot', syncAdvDot);
+        }
+        if (isCity && f.btn === 'Button_arena' && !btn.querySelector('.cl-arena-dot')) {
+            const dot = document.createElement('span');
+            dot.className = 'cl-arena-dot';
+            dot.style.cssText = 'display:none;position:absolute;right:12px;top:8px;width:16px;height:16px;border-radius:50%;'
+                + 'background:#ef4444;border:2px solid #fff;box-shadow:0 0 6px rgba(239,68,68,.9);pointer-events:none;z-index:10';
+            btn.appendChild(dot);
+            const syncArenaDot = () => {
+                if (playerLevel() < (f.openLv || 1)) { dot.style.display = 'none'; return; }
+                GameApi.getOriginalArena().then(ov => {
+                    const readyChest = (ov?.seasonChests || []).some(c => c.unlocked && !c.claimed);
+                    const hasAction = Number(ov?.freeAttemptsLeft || 0) > 0 || readyChest || !ov?.dailyRewardClaimed;
+                    dot.style.display = hasAction ? 'block' : 'none';
+                }).catch(() => {});
+            };
+            setTimeout(syncArenaDot, 700);
+            window.addEventListener('hvbv:refresh-arena-dot', syncArenaDot);
+        }
+        if (isCity && (f.btn === 'Button_treasure' || f.ui === 'UIHeroUpload') && !btn.querySelector('.cl-hero-upload-dot')) {
+            const dot = document.createElement('span');
+            dot.className = 'cl-hero-upload-dot';
+            dot.style.cssText = 'display:none;position:absolute;right:12px;top:8px;width:16px;height:16px;border-radius:50%;'
+                + 'background:#ef4444;border:2px solid #fff;box-shadow:0 0 6px rgba(239,68,68,.9);pointer-events:none;z-index:10';
+            btn.appendChild(dot);
+            const syncHeroUploadDot = () => {
+                if (playerLevel() < (f.openLv || 1)) { dot.style.display = 'none'; return; }
+                GameApi.getHeroUploadOverview().then(ov => {
+                    dot.style.display = ov?.hasRedDot ? 'block' : 'none';
+                }).catch(() => {});
+            };
+            setTimeout(syncHeroUploadDot, 900);
+            window.addEventListener('hvbv:refresh-hero-upload-dot', syncHeroUploadDot);
+        }
+        if (isCity && (f.ui === 'UIGuildHall' || f.ui === 'UIGuildHome') && !btn.querySelector('.cl-guild-dot')) {
+            const dot = document.createElement('span');
+            dot.className = 'cl-guild-dot';
+            dot.style.cssText = 'display:none;position:absolute;right:12px;top:8px;width:16px;height:16px;border-radius:50%;'
+                + 'background:#ef4444;border:2px solid #fff;box-shadow:0 0 6px rgba(239,68,68,.9);pointer-events:none;z-index:10';
+            btn.appendChild(dot);
+            const syncGuildDot = () => {
+                if (playerLevel() < (f.openLv || 1)) { dot.style.display = 'none'; return; }
+                GameApi.getOriginalGuild().then(ov => {
+                    dot.style.display = ov?.hasRedDot ? 'block' : 'none';
+                }).catch(() => {});
+            };
+            setTimeout(syncGuildDot, 950);
+            window.addEventListener('hvbv:refresh-guild-dot', syncGuildDot);
+        }
         ui.click(btn, () => {
             if (isCity && performance.now() - lastCityDragAt < 180) return;
             if (locked) { showToast(`${f.name}: mở ở cấp ${f.openLv}.`, true); return; }
-            const act = ACTIONS[f.btn] || (f.ui === 'UITower' ? openTowerScreen : f.ui === 'UIMagic' ? openMagicScreen : f.ui === 'UIAdventure' ? openAdventureScreen : f.ui === 'UIRisks' ? openRisksScreen : f.ui === 'UIChat' ? () => openChatGuarded() : f.ui === 'UIVideo' ? () => guardPopup('video', ['UIVideo', 'UIVideoRecords', 'UIVideoCollect'], openVideo) : f.ui === 'UIStronger' ? () => guardPopup('stronger', 'UIStronger', () => openStronger(2)) : f.ui === 'UIWorldLv' ? () => guardPopup('worldlv', 'UIWorldLv', openWorldLv) : f.ui === 'UILucky' ? openTreasureScreen : f.ui === 'UIHighCall' ? openFactionSummonScreen : f.ui === 'UISupport' ? openSupportScreen : f.ui === 'UIResonance' ? openResonanceScreen : f.ui === 'UIResearchChoice' ? () => guardPopup('research', 'UIResearchChoice', openResearchChoice) : f.ui === 'UIBackOff' ? () => guardPopup('backoff', 'UIBackOff', openBackOff) : f.ui === 'UIHeroUpload' ? () => guardPopup('hero_upload', 'UIHeroUpload', openHeroUpload) : (f.ui === 'UIGuildHall' || f.ui === 'UIGuildHome') ? openGuildScreen : f.ui === 'UIFriend' ? openFriendsGuarded : f.ui === 'UIRank' ? openRankGuarded : f.ui === 'UIShopCentre' ? openShopCentreGuarded : null);
+            const act = ACTIONS[f.btn] || (f.ui === 'UITower' ? openTowerScreen : f.ui === 'UIMagic' ? openMagicScreen : f.ui === 'UIAdventure' ? openAdventureScreen : f.ui === 'UIRisks' ? openRisksScreen : f.ui === 'UIChat' ? () => openChatGuarded() : f.ui === 'UIVideo' ? () => guardPopup('video', ['UIVideo', 'UIVideoRecords', 'UIVideoCollect'], openVideo) : f.ui === 'UIStronger' ? () => guardPopup('stronger', 'UIStronger', () => openStronger(2)) : f.ui === 'UIWorldLv' ? () => guardPopup('worldlv', 'UIWorldLv', openWorldLv) : f.ui === 'UILucky' ? openTreasureScreen : f.ui === 'UIHighCall' ? openFactionSummonScreen : f.ui === 'UISupport' ? openSupportScreen : f.ui === 'UIResonance' ? openResonanceScreen : f.ui === 'UIResearchChoice' ? () => guardPopup('research', 'UIResearchChoice', openResearchChoice) : f.ui === 'UIBackOff' ? () => guardPopup('backoff', 'UIBackOff', openBackOff) : f.ui === 'UIHeroUpload' ? () => guardPopup('hero_upload', 'UIHeroUpload', openHeroUpload) : f.ui === 'UIForceMain' ? openForceScreen : (f.ui === 'UIGuildHall' || f.ui === 'UIGuildHome') ? openGuildScreen : f.ui === 'UIFriend' ? openFriendsGuarded : f.ui === 'UIRank' ? openRankGuarded : f.ui === 'UIShopCentre' ? openShopCentreGuarded : null);
             if (f.ui !== 'UIGuildHall' && f.ui !== 'UIGuildHome') closeGuild();
             if (act) { act(); setActive(f.btn); }
             else showToast(`${f.name} (${f.ui}) chưa được tái hiện.`);
@@ -529,7 +609,8 @@ function setupCitySubMenu(ui) {
         else if (target === 'magic') openMagicScreen();
         else if (target === 'stronger') openStrongerGuarded(2);
         else if (target === 'sigil') guardPopup('sigil', 'UIRuneComp', openHvbvSigilCraft);
-        else if (target === 'hallows') openHeroes();
+        else if (target === 'hallows') openHeroes('hallows');
+        else if (target === 'force') openForceScreen();
         else if (target === 'guild') openGuildScreen();
         else if (target === 'hook') openBattle();
         else if (target === 'adventure') openAdventureScreen();
@@ -540,6 +621,9 @@ function setupCitySubMenu(ui) {
         else if (target === 'welfare') guardPopup('welfare', 'UIWelfareTitleSign', openWelfare);
         else if (target === 'gold') guardPopup('gold', 'UIGold', openGoldBuy);
         else if (target === 'treasure') openTreasureScreen();
+        else if (target === 'friends') openFriendsGuarded();
+        else if (target === 'chat') openChatGuarded();
+        else if (target === 'risks') openRisksScreen();
         else openCity();
     };
     setStrongerNavigator(navigateShortcut);
@@ -588,10 +672,91 @@ function setupCitySubMenu(ui) {
         } else if (imgSys && f.icon) {
             cloned.img(imgSys, uiTex(`${f.icon}.png`));
         }
+        if (f.ui === 'UIMail') {
+            const dot = document.createElement('span');
+            dot.className = 'cl-mail-dot';
+            dot.style.cssText = 'display:none;position:absolute;right:4px;top:2px;width:16px;height:16px;border-radius:50%;'
+                + 'background:#ef4444;border:2px solid #fff;box-shadow:0 0 6px rgba(239,68,68,.9);pointer-events:none;z-index:8';
+            btnEl.appendChild(dot);
+            const syncMailDot = () => {
+                GameApi.getOriginalMail().then(box => {
+                    const has = Number(box?.unreadCount || 0) > 0 || Number(box?.unclaimedCount || 0) > 0;
+                    dot.style.display = has ? 'block' : 'none';
+                }).catch(() => {});
+            };
+            syncMailDot();
+            window.addEventListener('hvbv:refresh-mail-dot', syncMailDot);
+        }
+        if (f.ui === 'UIDaily') {
+            const dot = document.createElement('span');
+            dot.className = 'cl-mission-dot';
+            dot.style.cssText = 'display:none;position:absolute;right:4px;top:2px;width:16px;height:16px;border-radius:50%;'
+                + 'background:#ef4444;border:2px solid #fff;box-shadow:0 0 6px rgba(239,68,68,.9);pointer-events:none;z-index:8';
+            btnEl.appendChild(dot);
+            const syncMissionDot = () => {
+                GameApi.getOriginalMissions().then(ov => {
+                    const ready = Number(ov?.readyDaily || 0) + Number(ov?.readyAchievements || 0) + Number(ov?.readyMainTasks || 0);
+                    dot.style.display = ready > 0 ? 'block' : 'none';
+                }).catch(() => {});
+            };
+            syncMissionDot();
+            window.addEventListener('hvbv:refresh-mission-dot', syncMissionDot);
+        }
+        if (f.ui === 'UIRisks') {
+            const dot = document.createElement('span');
+            dot.className = 'cl-risks-dot';
+            dot.style.cssText = 'display:none;position:absolute;right:4px;top:2px;width:16px;height:16px;border-radius:50%;'
+                + 'background:#ef4444;border:2px solid #fff;box-shadow:0 0 6px rgba(239,68,68,.9);pointer-events:none;z-index:8';
+            btnEl.appendChild(dot);
+            const syncRisksDot = () => {
+                GameApi.getOriginalRisks().then(ov => {
+                    const claimable = Number(ov?.claimableCount || 0);
+                    const hasIdle = (ov?.missions || []).some(m => m.status === 'IDLE');
+                    const hasAction = claimable > 0 || (Number(ov?.freeRefreshLeft || 0) > 0 && hasIdle);
+                    dot.style.display = hasAction ? 'block' : 'none';
+                }).catch(() => {});
+            };
+            syncRisksDot();
+            window.addEventListener('hvbv:refresh-risks-dot', syncRisksDot);
+        }
+        if (f.ui === 'UIFriend') {
+            const dot = document.createElement('span');
+            dot.className = 'cl-friend-dot';
+            dot.style.cssText = 'display:none;position:absolute;right:4px;top:2px;width:16px;height:16px;border-radius:50%;'
+                + 'background:#ef4444;border:2px solid #fff;box-shadow:0 0 6px rgba(239,68,68,.9);pointer-events:none;z-index:8';
+            btnEl.appendChild(dot);
+            const syncFriendDot = () => {
+                GameApi.getFriends().then(ov => {
+                    dot.style.display = ov?.hasRedDot ? 'block' : 'none';
+                }).catch(() => {});
+            };
+            setTimeout(syncFriendDot, 750);
+            window.addEventListener('hvbv:refresh-friend-dot', syncFriendDot);
+        }
+        if (f.ui === 'UIRank') {
+            const dot = document.createElement('span');
+            dot.className = 'cl-rank-dot';
+            dot.style.cssText = 'display:none;position:absolute;right:4px;top:2px;width:16px;height:16px;border-radius:50%;'
+                + 'background:#ef4444;border:2px solid #fff;box-shadow:0 0 6px rgba(239,68,68,.9);pointer-events:none;z-index:8';
+            btnEl.appendChild(dot);
+            const syncRankDot = () => {
+                GameApi.getRanks().then(ov => {
+                    dot.style.display = Number(ov?.totalClaimableRewards || 0) > 0 ? 'block' : 'none';
+                }).catch(() => {});
+            };
+            setTimeout(syncRankDot, 1050);
+            window.addEventListener('hvbv:refresh-rank-dot', syncRankDot);
+        }
         btnEl.onclick = (ev) => {
             ev.stopPropagation();
             playButtonClick();
-            subActions[f.ui]();
+            Promise.resolve(subActions[f.ui]()).finally(() => {
+                if (f.ui === 'UIDaily') window.dispatchEvent(new Event('hvbv:refresh-mission-dot'));
+                if (f.ui === 'UIMail') window.dispatchEvent(new Event('hvbv:refresh-mail-dot'));
+                if (f.ui === 'UIRisks') window.dispatchEvent(new Event('hvbv:refresh-risks-dot'));
+                if (f.ui === 'UIFriend') window.dispatchEvent(new Event('hvbv:refresh-friend-dot'));
+                if (f.ui === 'UIRank') window.dispatchEvent(new Event('hvbv:refresh-rank-dot'));
+            });
         };
         listSys1.appendChild(btnEl);
     }
@@ -683,13 +848,66 @@ function setupCityActivityBar(ui) {
             cell.text(timeEl, '');
             cell.hide(timeEl);
         }
+        if (item.id === 'welfare' || item.id === 'online' || item.id === 'vip'
+                || item.id === 'eightdays' || item.id === 'warpass' || item.id === 'hunter') {
+            const dot = document.createElement('span');
+            dot.className = `cl-act-dot cl-act-dot-${item.id}`;
+            dot.style.cssText = 'display:none;position:absolute;right:12px;top:10px;width:18px;height:18px;border-radius:50%;'
+                + 'background:#ef4444;border:2px solid #fff;box-shadow:0 0 6px rgba(239,68,68,.9);pointer-events:none;z-index:10';
+            wrap.appendChild(dot);
+        }
         wrap.onclick = (ev) => {
             ev.stopPropagation();
             playButtonClick();
-            item.fn();
+            Promise.resolve(item.fn()).finally(() => {
+                if (item.id === 'welfare' || item.id === 'online' || item.id === 'vip') {
+                    window.dispatchEvent(new Event('hvbv:refresh-welfare-dot'));
+                }
+                if (item.id === 'eightdays' || item.id === 'warpass' || item.id === 'hunter') {
+                    window.dispatchEvent(new Event('hvbv:refresh-activity-dot'));
+                }
+            });
         };
         return wrap;
     };
+
+    const syncWelfareDots = () => {
+        Promise.all([
+            GameApi.getOriginalSignin().catch(() => null),
+            GameApi.getOriginalOnline().catch(() => null),
+            GameApi.getOriginalVip().catch(() => null),
+        ]).then(([sg, on, vip]) => {
+            const signReady = Boolean(sg?.canCheckInToday) || (sg?.sumMilestones || []).some(m => m.claimable);
+            const onlineReady = (on?.milestones || []).some(m => m.claimable);
+            const vipReady = (vip?.tiers || []).some(t => t.unlocked && !t.claimed && Number(t.costAmount || 0) === 0);
+            const setDot = (id, show) => {
+                const el = document.querySelector(`.cl-act-dot-${id}`);
+                if (el) el.style.display = show ? 'block' : 'none';
+            };
+            setDot('welfare', signReady);
+            setDot('online', onlineReady);
+            setDot('vip', vipReady);
+        }).catch(() => {});
+    };
+    window.addEventListener('hvbv:refresh-welfare-dot', syncWelfareDots);
+    setTimeout(syncWelfareDots, 400);
+
+    const syncActivityDots = () => {
+        GameApi.getOriginalActivity().then((act) => {
+            const setDot = (id, show) => {
+                const el = document.querySelector(`.cl-act-dot-${id}`);
+                if (el) el.style.display = show ? 'block' : 'none';
+            };
+            const eightReady = Number(act?.eightDays?.claimableCount || 0) > 0;
+            const warPassReady = Number(act?.warPass?.claimableCount || 0) + Number(act?.fundClaimableCount || 0) > 0;
+            const hunterReady = Number(act?.hunterClaimableCount || 0) > 0;
+            setDot('eightdays', eightReady);
+            setDot('warpass', warPassReady);
+            setDot('hunter', hunterReady);
+        }).catch(() => {});
+    };
+    window.addEventListener('hvbv:refresh-activity-dot', syncActivityDots);
+    setTimeout(syncActivityDots, 500);
 
     // Cột phải cố định (ListView_recharge — vẫn hiện khi thu gọn giống UICityActivity.lua:1042-1052)
     if (listRech) {
@@ -1044,6 +1262,23 @@ function renderTitle() {
             fightBtn.querySelectorAll('[data-n*="red"],[data-n*="point"],[data-n*="icon"]').forEach(n => {
                 if (n !== fightBtn) n.classList.add('hvu-hide');
             });
+        }
+        const bagBtn = hudUi.el('Button_btn_func8');
+        if (bagBtn && !bagBtn.querySelector('.cl-bag-dot')) {
+            const dot = document.createElement('span');
+            dot.className = 'cl-bag-dot';
+            dot.style.cssText = 'display:none;position:absolute;right:8px;top:6px;width:16px;height:16px;border-radius:50%;'
+                + 'background:#ef4444;border:2px solid #fff;box-shadow:0 0 6px rgba(239,68,68,.9);pointer-events:none;z-index:8';
+            bagBtn.appendChild(dot);
+            const syncBagDot = () => {
+                GameApi.getOriginalBag().then(b => {
+                    const has = Number(b?.composableShardCount || 0) > 0 || Number(b?.openableChestCount || 0) > 0;
+                    dot.style.display = has ? 'block' : 'none';
+                }).catch(() => {});
+            };
+            window.addEventListener('hvbv:refresh-bag-dot', syncBagDot);
+            document.addEventListener('classic:original-heroes-changed', syncBagDot);
+            setTimeout(syncBagDot, 500);
         }
     }
     if (cityUi && cityUi.el('Button_task')) cityUi.click('Button_task', () => openTasks());

@@ -135,6 +135,14 @@ public class RelicService {
     }
 
     public static RelicDto toDto(RelicInstance r, long playerGold, Map<RelicKey, Integer> unequippedByKey) {
+        return toDto(r, playerGold, unequippedByKey, null);
+    }
+
+    public static RelicDto toDto(
+            RelicInstance r,
+            long playerGold,
+            Map<RelicKey, Integer> unequippedByKey,
+            com.academy.arena.domain.catalog.OriginalC10Catalog c10Catalog) {
         RelicGrade g = r.getGrade();
         long enhCost = getEnhanceGoldCost(g, r.getEnhanceLevel());
         boolean canEnhance = r.getEnhanceLevel() < MAX_ENHANCE_LEVEL && playerGold >= enhCost;
@@ -142,6 +150,26 @@ public class RelicService {
         int totalSameKey = unequippedByKey.getOrDefault(new RelicKey(r.getSlotType(), r.getSetType(), g), 0);
         int fodders = isUnequipped(r) ? Math.max(0, totalSameKey - 1) : totalSameKey;
         boolean canStarUp = r.getStars() < g.getMaxStars() && fodders >= 1 && playerGold >= starCost;
+
+        var td = c10Catalog != null
+                ? c10Catalog.resolveTreasure(r.getSetType(), r.getSlotType(), g, r.getStars(), r.getOriginalConfigId())
+                : null;
+        int origIconId = td != null ? td.icon()
+                : (100000 + com.academy.arena.domain.catalog.OriginalC10Catalog.mapSetTypeToApkSet(r.getSetType()) * 1000
+                + 110 + com.academy.arena.domain.catalog.OriginalC10Catalog.mapSlotTypeToApkPosition(r.getSlotType()));
+        String origName = td != null ? td.name()
+                : (r.getSlotType().getDisplayName() + " " + r.getSetType().getDisplayName());
+        String origSet = td != null ? td.setName() : r.getSetType().getDisplayName();
+        String origSlot = td != null ? td.positionName() : r.getSlotType().getDisplayName();
+        String baseStat = td != null && td.baseAttValue() > 0
+                ? com.academy.arena.domain.catalog.OriginalC10Catalog.formatAttribute(td.baseAttType(), td.baseAttValue())
+                : describeRelicStats(r);
+        String subTxt = (r.getSubStatType() != null && r.getSubStatValue() != null && r.getSubStatValue() > 0)
+                ? com.academy.arena.domain.catalog.OriginalC10Catalog.formatAttribute(r.getSubStatType(), r.getSubStatValue())
+                : null;
+        String pendingSubTxt = (r.getPendingSubStatType() != null && r.getPendingSubStatValue() != null && r.getPendingSubStatValue() > 0)
+                ? com.academy.arena.domain.catalog.OriginalC10Catalog.formatAttribute(r.getPendingSubStatType(), r.getPendingSubStatValue())
+                : null;
 
         return new RelicDto(
                 r.getId(),
@@ -165,7 +193,21 @@ public class RelicService {
                 starCost,
                 fodders,
                 canStarUp,
-                computePowerScore(r)
+                computePowerScore(r),
+                r.getEquippedOriginalHeroInstanceId(),
+                td != null ? Integer.valueOf(td.configId()) : r.getOriginalConfigId(),
+                origIconId,
+                origName,
+                origSet,
+                origSlot,
+                baseStat,
+                r.getSubStatType(),
+                r.getSubStatValue(),
+                subTxt,
+                r.getPendingSubStatType(),
+                r.getPendingSubStatValue(),
+                pendingSubTxt,
+                r.getWashCount()
         );
     }
 

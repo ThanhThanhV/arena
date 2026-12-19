@@ -10,10 +10,11 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "equipment_instances")
+@Table(name = "equipment_instances", indexes = @Index(name = "idx_equipment_instances_player", columnList = "player_id"))
 public class EquipmentInstance {
 
     @Id

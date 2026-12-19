@@ -3,8 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
 <title th:text="${appTitle}">Học Viện Bá Vương</title>
-<link rel="stylesheet" href="/classic/v119/classic.css">
+<link rel="stylesheet" href="/classic/v173/classic.css">
 </head>
 <body>
 <div class="phone-shell" id="classicRoot">
@@ -17,11 +18,47 @@
 </div>
 <script data-cfasync="false">
 (function () {
+  var BASE_VER = 'v173';
   var el = document.getElementById('clMsg');
+  window.__hvbvHardReload = function () {
+    try {
+      var u = new URL(location.href);
+      u.searchParams.set('_r', String(Date.now()));
+      location.replace(u.toString());
+    } catch (_) {
+      location.reload();
+    }
+  };
+  function loadFreshEntry(tag) {
+    var s = document.createElement('script');
+    s.type = 'module';
+    s.setAttribute('data-cfasync', 'false');
+    s.src = '/classic/' + BASE_VER + '_' + tag + '/main.js';
+    document.body.appendChild(s);
+  }
+  function tryAutoBustCache(msg) {
+    var s = String(msg || '');
+    if (!/does not provide an export|Importing a module script failed|Failed to fetch dynamically imported module/i.test(s)) return false;
+    try {
+      if (window.__hvbvFreshRetryDone) return false;
+      window.__hvbvFreshRetryDone = true;
+      var k = 'hvbv_mod_retry_' + BASE_VER;
+      var tried = Number(sessionStorage.getItem(k) || '0');
+      if (tried >= 2) return false;
+      sessionStorage.setItem(k, String(tried + 1));
+      if (el) el.textContent = 'Đang đồng bộ phiên bản mới…';
+      // Tải lại toàn bộ cây ES module qua tiền tố /classic/v<ver>_<ts>/ để phá triệt để cache trình duyệt di động & CDN
+      loadFreshEntry(String(Date.now()));
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
   function showBootErr(msg) {
     if (!el || el.hidden) return;
+    if (tryAutoBustCache(msg)) return;
     el.innerHTML = '<div>' + String(msg || 'Lỗi tải trang').replace(/</g, '&lt;')
-      + '<br><button type="button" onclick="location.reload()" style="margin-top:12px;padding:8px 18px;border-radius:8px;border:1px solid #ffd36b;background:#c96c0a;color:#fff;font-weight:700;cursor:pointer">Tải lại</button></div>';
+      + '<br><button type="button" onclick="window.__hvbvHardReload()" style="margin-top:12px;padding:8px 18px;border-radius:8px;border:1px solid #ffd36b;background:#c96c0a;color:#fff;font-weight:700;cursor:pointer">Tải lại</button></div>';
   }
   window.addEventListener('error', function (ev) {
     if (!window.__hvbvBootStarted && el && !el.hidden) {
@@ -39,9 +76,21 @@
       showBootErr('Tải quá chậm qua mạng/Cloudflare (module chưa khởi chạy). Hãy kiểm tra kết nối hoặc tắt Rocket Loader trên Cloudflare rồi thử lại.');
     }
   }, 15000);
+  window.__hvbvMountEntry = function () {
+    var bust = '';
+    try {
+      var r = new URLSearchParams(location.search).get('_r');
+      if (r && /^[0-9A-Za-z_-]{1,24}$/.test(r)) bust = '_' + r;
+    } catch (_) {}
+    var s = document.createElement('script');
+    s.type = 'module';
+    s.setAttribute('data-cfasync', 'false');
+    s.src = '/classic/' + BASE_VER + bust + '/main.js';
+    document.body.appendChild(s);
+  };
 })();
 </script>
 <script data-cfasync="false" src="/assets/hvbv-pack/vendor/spine-webgl-3.5.51.js"></script>
-<script data-cfasync="false" type="module" src="/classic/v119/main.js"></script>
+<script data-cfasync="false">window.__hvbvMountEntry && window.__hvbvMountEntry();</script>
 </body>
 </html>

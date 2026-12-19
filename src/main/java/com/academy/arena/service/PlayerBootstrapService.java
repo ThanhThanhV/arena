@@ -45,6 +45,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.context.request.RequestContextHolder;
@@ -52,10 +53,13 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 @Service
@@ -82,6 +86,18 @@ public class PlayerBootstrapService {
     @Value("${academy.dev.player-level:0}")
     private int devPlayerLevel;
     public static final long DEV_REFILL_BELOW = 100_000_000L;
+    /** Các stack túi gốc (original_item_stacks) được giữ ~1 tỉ ở chế độ dev keep-resources. */
+    private static final int[] DEV_KEPT_ITEM_STACK_IDS = { 8003, 8009, 8010, 8011, 8015, 1004, 1006, 1007, 1008, 1009, 1032 };
+    private static final int MAX_BACKFILL_MEMO_ENTRIES = 10_000;
+
+    /**
+     * PERF-2: chu kỳ tối thiểu giữa 2 lần chạy phần backfill nặng (đếm/nạp đồ khởi đầu, dev kit qua JDBC)
+     * cho cùng một người chơi. getOrCreateDefaultPlayer() bị gọi nhiều lần trong mỗi request (và trong mỗi
+     * lần dựng đội hình), trước đây mỗi lần tốn ~25–45 câu SQL. 0 = chạy mọi lần (hành vi cũ).
+     */
+    @Value("${academy.bootstrap.backfill-interval-ms:30000}")
+    private long backfillIntervalMs = 30_000L;
+    private final Map<Long, Long> backfillCheckedAtMs = new ConcurrentHashMap<>();
 
     private final PlayerProfileRepository playerRepo;
     private final HeroInstanceRepository heroRepo;
@@ -384,6 +400,8 @@ public class PlayerBootstrapService {
         profile.setEquippedArtifactCode("ART_SUN_BLADE");
         profile.setUnlockedCodexCodes("");
         profile = playerRepo.save(profile);
+        // PERF-2: ID mới luôn phải chạy backfill đầy đủ (phòng trường hợp ID bị tái sử dụng, vd H2 test tạo lại schema)
+        backfillCheckedAtMs.remove(profile.getId());
 
         // D1: Tài khoản mới không tạo 4 tướng prototype trong hero_instances;
         // 5 ô đội hình khởi tạo trống và nhận tướng gốc hướng dẫn (12516) qua OriginalHeroCollectionService / OriginalHeroFormationService.
@@ -399,22 +417,62 @@ public class PlayerBootstrapService {
         return profile;
     }
 
+    /**
+     * PERF-2: true nếu phần backfill nặng của người chơi cần chạy lại (lần đầu trong JVM hoặc đã quá chu kỳ).
+     * Nếu transaction hiện tại rollback thì xoá mốc để lần gọi sau kiểm tra lại ngay.
+     */
+    private boolean claimHeavyBackfill(Long playerId) {
+        if (playerId == null || backfillIntervalMs <= 0) {
+            return true;
+        }
+        long now = System.currentTimeMillis();
+        Long last = backfillCheckedAtMs.get(playerId);
+        if (last != null && now - last < backfillIntervalMs) {
+            return false;
+        }
+        if (backfillCheckedAtMs.size() >= MAX_BACKFILL_MEMO_ENTRIES) {
+            backfillCheckedAtMs.entrySet().removeIf(e -> now - e.getValue() >= backfillIntervalMs);
+        }
+        backfillCheckedAtMs.put(playerId, now);
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            final Long claimedAt = now;
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCompletion(int status) {
+                    if (status != STATUS_COMMITTED) {
+                        backfillCheckedAtMs.remove(playerId, claimedAt);
+                    }
+                }
+            });
+        }
+        return true;
+    }
+
     private void ensureEpic6Backfill(PlayerProfile profile) {
         boolean readOnly = TransactionSynchronizationManager.isCurrentTransactionReadOnly();
         boolean dirty = false;
-        if (devKeepResources) {
-            if (readOnly) {
-                refillDevResourcesSafely(profile);
-            } else {
-                dirty |= applyDevResourceKit(profile);
-            }
-        }
         if (readOnly) {
+            if (devKeepResources) {
+                refillDevResourcesSafely(profile);
+            }
             return;
+        }
+        if (devKeepResources) {
+            // Số dư trên PlayerProfile: kiểm tra trong bộ nhớ, rẻ → luôn chạy để giữ ~1 tỉ ngay lập tức
+            dirty |= applyDevResourceValuesOnly(profile);
         }
         if (devPlayerLevel > 0 && profile.getPlayerLevel() < devPlayerLevel) {
             profile.setPlayerLevel(devPlayerLevel);
             dirty = true;
+        }
+        if (!claimHeavyBackfill(profile.getId())) {
+            if (dirty) {
+                playerRepo.save(profile);
+            }
+            return;
+        }
+        if (devKeepResources) {
+            applyDevResourceExtras(profile);
         }
         if (equipmentRepo.countByPlayerId(profile.getId()) == 0) {
             createEquipment(profile.getId(), EquipmentSlotType.WEAPON, EquipmentSetType.VALOR, EquipmentGrade.GREEN);
@@ -583,8 +641,14 @@ public class PlayerBootstrapService {
     }
 
     private boolean applyDevResourceKit(PlayerProfile p) {
-        final long full = STARTER_RESOURCE_AMOUNT;
         boolean d = applyDevResourceValuesOnly(p);
+        applyDevResourceExtras(p);
+        return d;
+    }
+
+    /** Phần dev kit nằm ngoài PlayerProfile (JDBC + chip thiên phú + Ấn Ký Vàng); được gọi theo chu kỳ PERF-2. */
+    private void applyDevResourceExtras(PlayerProfile p) {
+        final long full = STARTER_RESOURCE_AMOUNT;
         if (p.getId() != null) {
             for (String sql : new String[] {
                     "UPDATE arena_profiles SET arena_coins = ? WHERE player_id = ? AND arena_coins < ?",
@@ -595,24 +659,36 @@ public class PlayerBootstrapService {
                     // bảng chưa có
                 }
             }
-            // Các loại tiền tệ / nguyên liệu trong túi gốc (original_item_stacks)
-            for (int itemId : new int[] { 8003, 8009, 8010, 8011, 8015, 1004, 1006, 1007, 1008, 1009, 1032 }) {
-                try {
-                    Integer exists = jdbcTemplate.queryForObject(
-                            "SELECT COUNT(*) FROM original_item_stacks WHERE player_id = ? AND item_id = ?",
-                            Integer.class, p.getId(), itemId);
-                    if (exists == null || exists == 0) {
+            // Các loại tiền tệ / nguyên liệu trong túi gốc (original_item_stacks): 1 SELECT + 1 UPDATE gộp thay vì 22 câu
+            StringBuilder idList = new StringBuilder();
+            for (int itemId : DEV_KEPT_ITEM_STACK_IDS) {
+                if (idList.length() > 0) idList.append(',');
+                idList.append(itemId);
+            }
+            try {
+                Set<Integer> existing = new HashSet<>(jdbcTemplate.queryForList(
+                        "SELECT item_id FROM original_item_stacks WHERE player_id = ? AND item_id IN (" + idList + ")",
+                        Integer.class, p.getId()));
+                List<Integer> missing = new ArrayList<>();
+                for (int itemId : DEV_KEPT_ITEM_STACK_IDS) {
+                    if (!existing.contains(itemId)) missing.add(itemId);
+                }
+                for (int itemId : missing) {
+                    try {
                         jdbcTemplate.update(
                                 "INSERT INTO original_item_stacks (player_id, item_id, item_count, version) VALUES (?, ?, ?, 0)",
                                 p.getId(), itemId, full);
-                    } else {
-                        jdbcTemplate.update(
-                                "UPDATE original_item_stacks SET item_count = ? WHERE player_id = ? AND item_id = ? AND item_count < ?",
-                                full, p.getId(), itemId, DEV_REFILL_BELOW);
+                    } catch (Exception ignored) {
+                        // tranh chấp song song
                     }
-                } catch (Exception ignored) {
-                    // bảng chưa có hoặc tranh chấp song song
                 }
+                if (missing.size() < DEV_KEPT_ITEM_STACK_IDS.length) {
+                    jdbcTemplate.update(
+                            "UPDATE original_item_stacks SET item_count = ? WHERE player_id = ? AND item_id IN (" + idList + ") AND item_count < ?",
+                            full, p.getId(), DEV_REFILL_BELOW);
+                }
+            } catch (Exception ignored) {
+                // bảng chưa có
             }
             // Đủ chip cho cả 48 thiên phú (ít nhất 3 cái mỗi loại để thử ghép / lĩnh hội)
             Map<TalentCode, Long> owned = talentItemRepo.findByPlayerIdOrderByIdAsc(p.getId()).stream()
@@ -635,7 +711,6 @@ public class PlayerBootstrapService {
                 }
             }
         }
-        return d;
     }
 
     private void migrateFormationSlotsToFive(Long playerId) {

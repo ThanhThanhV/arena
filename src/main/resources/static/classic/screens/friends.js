@@ -6,6 +6,10 @@ import { playBattle } from './battle.js';
 import { openSpaceProfile } from './account.js';
 
 const TAB_LABELS = ['Bạn bè', 'Nhận quà', 'Lời mời', 'Đã gửi'];
+const notifyFriendDots = () => {
+    window.dispatchEvent(new Event('hvbv:refresh-friend-dot'));
+    window.dispatchEvent(new Event('hvbv:refresh-mission-dot'));
+};
 
 function tabStyle(btn, active) {
     if (!btn) return;
@@ -117,7 +121,7 @@ export async function openFriendFind(onChanged) {
     async function loadCount() {
         try {
             const ov = await GameApi.getFriends();
-            ui.text('Text_friend_num', `Bạn bè: ${(ov.friends || []).length}/${ov.maxFriends || 30}`);
+            ui.text('Text_friend_num', `Bạn bè: ${(ov.friends || []).length}/${ov.maxFriends || 100}`);
         } catch { /* bỏ qua */ }
     }
 
@@ -260,6 +264,7 @@ export async function openFriends() {
             data = await GameApi.friendGiftAll();
             showToast('Đã tặng quà tình bạn cho tất cả bạn bè!');
             await refreshState();
+            notifyFriendDots();
             render();
         } catch (e) {
             showToast(e.message || 'Không tặng được quà', true);
@@ -270,6 +275,7 @@ export async function openFriends() {
             data = await GameApi.friendClaimGifts();
             showToast('Đã nhận tất cả quà tình bạn!');
             await refreshState();
+            notifyFriendDots();
             render();
         } catch (e) {
             showToast(e.message || 'Không có quà để nhận', true);
@@ -283,6 +289,7 @@ export async function openFriends() {
                 data = await GameApi.friendAccept(p.playerId);
             }
             showToast(`Đã chấp nhận ${list.length} lời mời kết bạn`);
+            notifyFriendDots();
             render();
         } catch (e) {
             showToast(e.message || 'Không chấp nhận được hết lời mời', true);
@@ -297,6 +304,7 @@ export async function openFriends() {
                 data = await GameApi.friendDecline(p.playerId);
             }
             showToast(`Đã từ chối ${list.length} lời mời`);
+            notifyFriendDots();
             render();
         } catch (e) {
             showToast(e.message || 'Không từ chối được hết lời mời', true);
@@ -318,7 +326,7 @@ export async function openFriends() {
         const incoming = data.incoming || [];
         const outgoing = data.outgoing || [];
 
-        ui.text('Text_friend_num', `Bạn bè: ${friends.length}/${data.maxFriends || 30}`);
+        ui.text('Text_friend_num', `Bạn bè: ${friends.length}/${data.maxFriends || 100}`);
         ui.text('Text_cost_coin', fmtCompact(data.friendshipPoints || 0));
         const giftNumEl = ui.text('Text_gift_num', `Quà chờ: ${gifts.length} (${data.giftsClaimedToday || 0}/${data.dailyGiftClaimLimit || 20})`);
         if (giftNumEl) {
@@ -398,6 +406,8 @@ export async function openFriends() {
                                 try {
                                     data = await GameApi.friendGift(p.playerId);
                                     showToast(`Đã tặng quà tình bạn cho ${p.username}`);
+                                    await refreshState();
+                                    notifyFriendDots();
                                     render();
                                 } catch (e) { showToast(e.message || 'Không tặng được quà', true); }
                             });
@@ -412,8 +422,9 @@ export async function openFriends() {
                     withActionLock(async () => {
                         try {
                             data = await GameApi.friendClaimGiftFrom(p.playerId);
-                            showToast(`Đã nhận quà từ ${p.username} (+${data.giftPointsEach || 5} điểm)`);
+                            showToast(`Đã nhận quà từ ${p.username} (+${data.giftPointsEach || 20} điểm & +10K Vàng)`);
                             await refreshState();
+                            notifyFriendDots();
                             render();
                         } catch (e) { showToast(e.message || 'Không nhận được quà', true); }
                     });
@@ -429,6 +440,7 @@ export async function openFriends() {
                         try {
                             data = await GameApi.friendAccept(p.playerId);
                             showToast(`Đã chấp nhận lời mời của ${p.username}`);
+                            notifyFriendDots();
                             render();
                         } catch (e) { showToast(e.message || 'Không chấp nhận được', true); }
                     });
@@ -439,6 +451,7 @@ export async function openFriends() {
                         try {
                             data = await GameApi.friendDecline(p.playerId);
                             showToast(`Đã từ chối lời mời của ${p.username}`);
+                            notifyFriendDots();
                             render();
                         } catch (e) { showToast(e.message || 'Không từ chối được', true); }
                     });

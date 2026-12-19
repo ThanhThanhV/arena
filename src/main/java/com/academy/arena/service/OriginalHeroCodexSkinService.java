@@ -10,7 +10,12 @@ import com.academy.arena.dto.OriginalHeroCodexSkinDtos.OriginalHeroSkinsDto;
 import com.academy.arena.dto.OriginalHeroCodexSkinDtos.OriginalSkinOptionDto;
 import com.academy.arena.repository.OriginalHeroInstanceRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
+import com.academy.arena.service.OriginalDropService.ItemStack;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.ResourceLoader;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,9 +23,11 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashSet;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -32,11 +39,17 @@ import java.util.stream.Collectors;
 public class OriginalHeroCodexSkinService {
 
     public static final long ALTERNATE_SKIN_GEM_COST = 500L;
+    private static final String BIOGRAPHY_RESOURCE = "classpath:static/classic/data/original-hero-biographies.json";
+
+    public record HeroBiography(long heroId, String biography, String sex, String weapon, String born,
+                                int rewardItemId, long rewardCount) { }
 
     private final PlayerBootstrapService bootstrapService;
     private final PlayerProfileRepository playerRepo;
     private final OriginalHeroInstanceRepository instanceRepo;
     private final OriginalHeroCatalog heroCatalog;
+    private OriginalRewardService rewardService;
+    private Map<Long, HeroBiography> biographies = Map.of();
 
     public OriginalHeroCodexSkinService(
             PlayerBootstrapService bootstrapService,
@@ -47,6 +60,42 @@ public class OriginalHeroCodexSkinService {
         this.playerRepo = playerRepo;
         this.instanceRepo = instanceRepo;
         this.heroCatalog = heroCatalog;
+    }
+
+    @Autowired(required = false)
+    public void setBiographyDependencies(ObjectMapper mapper, ResourceLoader resourceLoader, OriginalRewardService rewardService) {
+        this.rewardService = rewardService;
+        if (mapper == null || resourceLoader == null) return;
+        try {
+            Resource res = resourceLoader.getResource(BIOGRAPHY_RESOURCE);
+            if (!res.exists()) return;
+            try (var in = res.getInputStream()) {
+                JsonNode root = mapper.readTree(in);
+                JsonNode mapNode = root.path("biographies");
+                if (mapNode.isObject()) {
+                    Map<Long, HeroBiography> loaded = new HashMap<>();
+                    var fields = mapNode.fields();
+                    while (fields.hasNext()) {
+                        var e = fields.next();
+                        JsonNode n = e.getValue();
+                        long hid = n.path("heroId").asLong(0L);
+                        if (hid <= 0) continue;
+                        loaded.put(hid, new HeroBiography(
+                                hid,
+                                n.path("biography").asText(""),
+                                n.path("sex").asText("Chưa rõ"),
+                                n.path("weapon").asText("Chưa rõ"),
+                                n.path("born").asText(""),
+                                n.path("rewardItemId").asInt(OriginalRewardService.DIAMOND),
+                                n.path("rewardCount").asLong(50L)
+                        ));
+                    }
+                    this.biographies = Collections.unmodifiableMap(loaded);
+                }
+            }
+        } catch (Exception ignored) {
+            // Giữ fallback an toàn nếu chưa nạp được file
+        }
     }
 
     // ------------------------------------------------------------------ Đồ Giám (Codex)
@@ -70,7 +119,9 @@ public class OriginalHeroCodexSkinService {
             int star = hero.path("initialStar").asInt(1);
             boolean isClaimed = claimed.contains(id);
             boolean isUnlocked = isClaimed || owned.contains(id);
-            long reward = rewardGemsForStar(star);
+            HeroBiography bio = biographies.get(id);
+            int rewardItemId = bio != null ? bio.rewardItemId() : OriginalRewardService.DIAMOND;
+            long reward = bio != null ? bio.rewardCount() : rewardGemsForStar(star);
             if (isUnlocked) unlockedCount++;
             if (isClaimed) claimedCount++;
             if (isUnlocked && !isClaimed) claimableGems += reward;
@@ -92,7 +143,12 @@ public class OriginalHeroCodexSkinService {
                     skinCount,
                     isUnlocked,
                     isClaimed,
-                    reward
+                    reward,
+                    rewardItemId,
+                    bio != null ? bio.sex() : "Chưa rõ",
+                    bio != null ? bio.weapon() : "Chưa rõ",
+                    bio != null ? bio.born() : hero.path("raceName").asText("Học Viện"),
+                    bio != null ? bio.biography() : ""
             ));
         }
 
@@ -116,10 +172,16 @@ public class OriginalHeroCodexSkinService {
             throw new IllegalStateException("Bạn chưa sở hữu tướng này để nhận thưởng Đồ Giám.");
         }
 
-        long reward = rewardGemsForStar(hero.path("initialStar").asInt(1));
+        HeroBiography bio = biographies.get(originalHeroId);
+        int rewardItemId = bio != null ? bio.rewardItemId() : OriginalRewardService.DIAMOND;
+        long reward = bio != null ? bio.rewardCount() : rewardGemsForStar(hero.path("initialStar").asInt(1));
         claimed.add(originalHeroId);
         p.setOriginalCodexClaimedIds(serializeLongSet(claimed));
-        p.setGems(p.getGems() + reward);
+        if (rewardService != null) {
+            rewardService.grant(p, List.of(new ItemStack(rewardItemId, reward)));
+        } else {
+            p.setGems(p.getGems() + reward);
+        }
         playerRepo.save(p);
 
         return new OriginalCodexClaimResultDto(originalHeroId, displayName(hero), reward, p.getGems());
@@ -255,9 +317,11 @@ public class OriginalHeroCodexSkinService {
     }
 
     public static long rewardGemsForStar(int initialStar) {
-        if (initialStar >= 5) return 200L;
-        if (initialStar == 4) return 100L;
-        return 50L;
+        if (initialStar >= 5) return 50L;
+        if (initialStar == 4) return 40L;
+        if (initialStar == 3) return 30L;
+        if (initialStar == 2) return 20L;
+        return 10L;
     }
 
     private static Set<Long> parseLongSet(String raw) {

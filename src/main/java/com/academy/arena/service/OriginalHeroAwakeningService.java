@@ -25,6 +25,7 @@ import com.academy.arena.dto.OriginalHeroAwakeningDtos.FodderRequirementDto;
 import com.academy.arena.dto.OriginalHeroAwakeningDtos.RefundSummaryDto;
 import com.academy.arena.dto.OriginalHeroAwakeningDtos.ResetOrDismantleResultDto;
 import com.academy.arena.repository.FormationSlotRepository;
+import com.academy.arena.repository.OriginalHeroExpansionStateRepository;
 import com.academy.arena.repository.OriginalHeroInstanceRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -68,6 +69,12 @@ public class OriginalHeroAwakeningService {
     private OriginalItemCatalog itemCatalog;
     private OriginalRewardService rewardService;
     private ResonanceSlotRepository resonanceRepo;
+    private com.academy.arena.repository.OriginalModeLineupRepository modeLineupRepo;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setModeLineupRepo(com.academy.arena.repository.OriginalModeLineupRepository modeLineupRepo) {
+        this.modeLineupRepo = modeLineupRepo;
+    }
 
     @org.springframework.beans.factory.annotation.Autowired
     void setOriginalItems(OriginalItemCatalog itemCatalog, OriginalRewardService rewardService,
@@ -127,10 +134,16 @@ public class OriginalHeroAwakeningService {
     }
 
     private OriginalMissionService missionService;
+    private OriginalHeroExpansionStateRepository expansionRepo;
 
     @Autowired(required = false)
     public void setMissionService(OriginalMissionService missionService) {
         this.missionService = missionService;
+    }
+
+    @Autowired(required = false)
+    public void setExpansionRepo(OriginalHeroExpansionStateRepository expansionRepo) {
+        this.expansionRepo = expansionRepo;
     }
 
     public OriginalHeroAwakeningService(
@@ -154,13 +167,19 @@ public class OriginalHeroAwakeningService {
 
     @Transactional
     public AwakenPreviewDto getAwakenPreview(long instanceId) {
+        return getAwakenPreviewWithinCap(instanceId, 13);
+    }
+
+    /** Dùng chung cho cả Thức Tỉnh (maxStarCap=13) và Giải Phóng 13★→23★ (maxStarCap=23). */
+    @Transactional
+    public AwakenPreviewDto getAwakenPreviewWithinCap(long instanceId, int maxStarCap) {
         PlayerProfile p = bootstrapService.getOrCreateDefaultPlayer();
         OriginalHeroInstance target = ownHeroOr404(p.getId(), instanceId);
         OriginalHeroBaseProfile base = sourceCatalog.getBaseProfile(target.getOriginalHeroId());
         int curStars = target.getStars();
 
         OriginalHeroStarProgression curRow = progressionCatalog.getStarProgression(target.getOriginalHeroId(), curStars);
-        OriginalHeroStarProgression nextRow = findStarProgressionOrNull(target.getOriginalHeroId(), curStars + 1);
+        OriginalHeroStarProgression nextRow = findStarProgressionOrNull(target.getOriginalHeroId(), curStars + 1, maxStarCap);
         List<FodderRequirementDto> reqs = parseConsume1(curRow.consume1(), base);
         boolean canFurther = nextRow != null && !reqs.isEmpty();
 
@@ -193,6 +212,8 @@ public class OriginalHeroAwakeningService {
             ));
         }
 
+        String rawExplain = curRow.explanation() == null ? "" : curRow.explanation().trim();
+        String cleanExplain = ("0".equals(rawExplain) || rawExplain.isEmpty()) ? "" : rawExplain.replace("\\n", "\n");
         return new AwakenPreviewDto(
                 target.getId(),
                 target.getOriginalHeroId(),
@@ -213,7 +234,7 @@ public class OriginalHeroAwakeningService {
                 itemCandidates,
                 gate,
                 curRow.maxLevel(),
-                curRow.explanation() == null ? "" : curRow.explanation().replace("\\n", "\n"),
+                cleanExplain,
                 skillUps(base, curRow, nextRow),
                 curRow.consume2() != null && curRow.consume2().isArray() && curRow.consume2().size() > 0
                         && curRow.consume2().get(0).isArray() && curRow.consume2().get(0).size() > 0
@@ -283,6 +304,9 @@ public class OriginalHeroAwakeningService {
             if (f.isLocked()) {
                 throw new IllegalStateException("Anh Hùng này đã khóa"); // TAB_Describe 1724
             }
+            if (Objects.equals(p.getPendingProphetInstanceId(), f.getId())) {
+                throw new IllegalStateException("Anh Hùng này đang chờ Chuyển Đổi, hãy Lưu hoặc Hủy trước.");
+            }
             fodders.add(f);
         }
 
@@ -325,6 +349,9 @@ public class OriginalHeroAwakeningService {
             // UISureAgainUnloads: gỡ phôi khỏi đội hình / ô Cộng Hưởng (trả cấp gốc) trước khi tiêu hao
             unloadFromLineups(p.getId(), f);
             loadoutService.unequipEverythingFromHero(p.getId(), f.getId());
+            if (expansionRepo != null) {
+                expansionRepo.deleteByHeroInstanceId(f.getId());
+            }
             RefundSummaryDto r = computeInvestedRefund(f);
             refGold += r.goldRefunded();
             refExp += r.heroExpRefunded();
@@ -387,13 +414,22 @@ public class OriginalHeroAwakeningService {
         if (hero.isLocked()) {
             throw new IllegalStateException("Anh Hùng này đã khóa");
         }
+        if (Objects.equals(p.getPendingProphetInstanceId(), hero.getId())) {
+            throw new IllegalStateException("Anh Hùng này đang chờ Chuyển Đổi, hãy Lưu hoặc Hủy trước.");
+        }
+        if (hero.getStars() > 6) {
+            throw new IllegalStateException("Tướng từ 7★ trở lên không thể Điều Trả, hãy dùng Giải Ước tại Cổng Xuyên Không.");
+        }
         if (deployedOriginalIds(p.getId()).contains(hero.getId())) {
             throw new IllegalStateException("Hãy gỡ tướng khỏi đội hình trước khi Điều Trả.");
         }
 
+        // Gỡ khỏi Cộng Hưởng (khôi phục level/breakthrough gốc) trước khi tính hoàn trả để chống lặp tài nguyên vô hạn
+        unloadFromLineups(p.getId(), hero);
+
         OriginalHeroBaseProfile base = sourceCatalog.getBaseProfile(hero.getOriginalHeroId());
         RefundSummaryDto invested = computeInvestedRefund(hero);
-        OriginalHeroStarProgression row = findStarProgressionOrNull(hero.getOriginalHeroId(), hero.getStars());
+        OriginalHeroStarProgression row = findStarProgressionOrNull(hero.getOriginalHeroId(), hero.getStars(), 23);
 
         long sacExp = row == null ? 0L : itemCost(row.sacrifice(), ITEM_HERO_EXP);
         long sacSoul = row == null ? 0L : itemCost(row.sacrifice(), ITEM_SOUL_COIN);
@@ -407,6 +443,9 @@ public class OriginalHeroAwakeningService {
         );
 
         loadoutService.unequipEverythingFromHero(p.getId(), hero.getId());
+        if (expansionRepo != null) {
+            expansionRepo.deleteByHeroInstanceId(hero.getId());
+        }
         heroRepo.delete(hero);
 
         p.setGold(p.getGold() + total.goldRefunded());
@@ -414,13 +453,14 @@ public class OriginalHeroAwakeningService {
         p.setBreakthroughStones(p.getBreakthroughStones() + total.breakthroughStonesRefunded());
         p.setSoulCoins(p.getSoulCoins() + total.soulCoinsRefunded());
         playerRepo.save(p);
+        rewardService.syncProfileItemStack(p.getId(), ITEM_SOUL_COIN, p.getSoulCoins());
         if (missionService != null) {
             missionService.recordProgress(p.getId(), OriginalMissionService.TYPE_DISMANTLE_HERO, 1);
         }
 
         return new ResetOrDismantleResultDto(
                 instanceId, hero.getOriginalHeroId(), base.name(), "DISMANTLE", total,
-                "Đã điều trả " + base.name() + ", nhận +" + total.soulCoinsRefunded() + " Xu Linh Hồn và hoàn trả 100% tài nguyên!"
+                "Đã điều trả " + base.name() + ", nhận +" + total.soulCoinsRefunded() + " Tình Báo Anh Hùng và hoàn trả 100% tài nguyên!"
         );
     }
 
@@ -431,6 +471,14 @@ public class OriginalHeroAwakeningService {
             return new BatchDismantleResultDto(0, new RefundSummaryDto(0, 0, 0, 0), "Chưa chọn tướng.");
         }
         Set<Long> uniqueIds = new java.util.LinkedHashSet<>(instanceIds);
+        Map<Long, ResonanceSlot> resonanceByHero = new HashMap<>();
+        if (resonanceRepo != null) {
+            for (ResonanceSlot r : resonanceRepo.findByPlayerIdOrderBySlotIndexAsc(p.getId())) {
+                if (r.getOriginalHeroInstanceId() != null) {
+                    resonanceByHero.put(r.getOriginalHeroInstanceId(), r);
+                }
+            }
+        }
         long gold = 0, exp = 0, stones = 0, soul = 0;
         int count = 0;
         for (Long id : uniqueIds) {
@@ -440,8 +488,11 @@ public class OriginalHeroAwakeningService {
             if (hero.isLocked()) {
                 throw new IllegalStateException("Anh Hùng này đã khóa");
             }
-            RefundSummaryDto invested = computeInvestedRefund(hero);
-            OriginalHeroStarProgression row = findStarProgressionOrNull(hero.getOriginalHeroId(), hero.getStars());
+            ResonanceSlot rs = resonanceByHero.get(hero.getId());
+            int baseLv = rs != null ? Math.max(1, rs.getSavedBaseLevel()) : hero.getLevel();
+            int baseBrk = rs != null ? Math.max(0, rs.getSavedBaseBreakthrough()) : hero.getBreakthrough();
+            RefundSummaryDto invested = computeInvestedRefund(hero.getOriginalHeroId(), baseLv, baseBrk);
+            OriginalHeroStarProgression row = findStarProgressionOrNull(hero.getOriginalHeroId(), hero.getStars(), 23);
             gold += invested.goldRefunded();
             exp += invested.heroExpRefunded() + (row == null ? 0L : itemCost(row.sacrifice(), ITEM_HERO_EXP));
             stones += invested.breakthroughStonesRefunded() + (row == null ? 0L : itemCost(row.sacrifice(), ITEM_BREAKTHROUGH_STONE));
@@ -459,8 +510,8 @@ public class OriginalHeroAwakeningService {
         }
         PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
         Set<Long> uniqueIds = new java.util.LinkedHashSet<>(instanceIds);
-        if (uniqueIds.size() > 20) {
-            throw new IllegalArgumentException("Mỗi lần điều trả tối đa 20 tướng.");
+        if (uniqueIds.size() > 60) {
+            throw new IllegalArgumentException("Mỗi lần điều trả tối đa 60 tướng.");
         }
         Set<Long> deployed = deployedOriginalIds(p.getId());
         List<OriginalHeroInstance> allOwned = heroRepo.findByPlayerIdOrderByIdAsc(p.getId());
@@ -473,6 +524,12 @@ public class OriginalHeroAwakeningService {
             if (h.isLocked()) {
                 throw new IllegalStateException("Anh Hùng này đã khóa");
             }
+            if (Objects.equals(p.getPendingProphetInstanceId(), h.getId())) {
+                throw new IllegalStateException("Anh Hùng này đang chờ Chuyển Đổi, hãy Lưu hoặc Hủy trước.");
+            }
+            if (h.getStars() > 6) {
+                throw new IllegalStateException("Tướng từ 7★ trở lên không thể Điều Trả, hãy dùng Giải Ước tại Cổng Xuyên Không.");
+            }
             if (deployed.contains(h.getId())) {
                 throw new IllegalStateException("Không thể điều trả tướng đang ra trận.");
             }
@@ -480,13 +537,17 @@ public class OriginalHeroAwakeningService {
         }
         long gold = 0, exp = 0, stones = 0, soul = 0;
         for (OriginalHeroInstance hero : targets) {
+            unloadFromLineups(p.getId(), hero);
             RefundSummaryDto invested = computeInvestedRefund(hero);
-            OriginalHeroStarProgression row = findStarProgressionOrNull(hero.getOriginalHeroId(), hero.getStars());
+            OriginalHeroStarProgression row = findStarProgressionOrNull(hero.getOriginalHeroId(), hero.getStars(), 23);
             gold += invested.goldRefunded();
             exp += invested.heroExpRefunded() + (row == null ? 0L : itemCost(row.sacrifice(), ITEM_HERO_EXP));
             stones += invested.breakthroughStonesRefunded() + (row == null ? 0L : itemCost(row.sacrifice(), ITEM_BREAKTHROUGH_STONE));
             soul += (row == null ? 0L : itemCost(row.sacrifice(), ITEM_SOUL_COIN));
             loadoutService.unequipEverythingFromHero(p.getId(), hero.getId());
+            if (expansionRepo != null) {
+                expansionRepo.deleteByHeroInstanceId(hero.getId());
+            }
             heroRepo.delete(hero);
         }
         p.setGold(p.getGold() + gold);
@@ -494,32 +555,37 @@ public class OriginalHeroAwakeningService {
         p.setBreakthroughStones(p.getBreakthroughStones() + stones);
         p.setSoulCoins(p.getSoulCoins() + soul);
         playerRepo.save(p);
+        rewardService.syncProfileItemStack(p.getId(), ITEM_SOUL_COIN, p.getSoulCoins());
         if (missionService != null && !targets.isEmpty()) {
             missionService.recordProgress(p.getId(), OriginalMissionService.TYPE_DISMANTLE_HERO, targets.size());
         }
         RefundSummaryDto total = new RefundSummaryDto(gold, exp, stones, soul);
         return new BatchDismantleResultDto(
                 targets.size(), total,
-                "Đã điều trả " + targets.size() + " tướng, nhận +" + soul + " Xu Linh Hồn và hoàn trả 100% tài nguyên!"
+                "Đã điều trả " + targets.size() + " tướng, nhận +" + soul + " Tình Báo Anh Hùng và hoàn trả 100% tài nguyên!"
         );
     }
 
     // ------------------------------------------------------------------ helpers
 
     private RefundSummaryDto computeInvestedRefund(OriginalHeroInstance hero) {
+        return computeInvestedRefund(hero.getOriginalHeroId(), hero.getLevel(), hero.getBreakthrough());
+    }
+
+    private RefundSummaryDto computeInvestedRefund(long originalHeroId, int level, int breakthrough) {
         long gold = 0L;
         long exp = 0L;
         long stones = 0L;
-        for (int lv = 1; lv < hero.getLevel(); lv++) {
+        for (int lv = 1; lv < level; lv++) {
             try {
                 var c = progressionCatalog.getHeroLevelCost(lv);
                 gold += c.gold();
                 exp += c.heroExp();
             } catch (IllegalArgumentException ignored) { }
         }
-        for (int brk = 0; brk < hero.getBreakthrough(); brk++) {
+        for (int brk = 0; brk < breakthrough; brk++) {
             try {
-                OriginalHeroBreakthrough row = progressionCatalog.getBreakthrough(hero.getOriginalHeroId(), brk);
+                OriginalHeroBreakthrough row = progressionCatalog.getBreakthrough(originalHeroId, brk);
                 gold += itemCost(row.requiredItems(), ITEM_GOLD);
                 stones += itemCost(row.requiredItems(), ITEM_BREAKTHROUGH_STONE);
             } catch (IllegalArgumentException ignored) { }
@@ -696,6 +762,14 @@ public class OriginalHeroAwakeningService {
             if (Objects.equals(s.getOriginalHeroInstanceId(), hero.getId())) {
                 s.setOriginalHeroInstanceId(null);
                 slotRepo.save(s);
+            }
+        }
+        if (modeLineupRepo != null) {
+            for (var lineup : modeLineupRepo.findByPlayerIdOrderByLineupTypeAsc(playerId)) {
+                if (lineup.clearHeroInstance(hero.getId())) {
+                    lineup.setUpdatedAt(java.time.Instant.now());
+                    modeLineupRepo.save(lineup);
+                }
             }
         }
         if (resonanceRepo != null) {

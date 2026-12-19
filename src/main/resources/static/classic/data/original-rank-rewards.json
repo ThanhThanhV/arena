@@ -1,0 +1,1117 @@
+{
+  "schemaVersion": 1,
+  "source": "TAB_RankReward_1.lua",
+  "dropReward": {
+    "itemId": 8002,
+    "count": 50
+  },
+  "rewards": [
+    {
+      "id": 41,
+      "rankId": 3,
+      "boardType": "CAMPAIGN",
+      "order": 1,
+      "targetValue": 100,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt ải 100"
+    },
+    {
+      "id": 42,
+      "rankId": 3,
+      "boardType": "CAMPAIGN",
+      "order": 2,
+      "targetValue": 115,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt ải 115"
+    },
+    {
+      "id": 43,
+      "rankId": 3,
+      "boardType": "CAMPAIGN",
+      "order": 3,
+      "targetValue": 130,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt ải 130"
+    },
+    {
+      "id": 44,
+      "rankId": 3,
+      "boardType": "CAMPAIGN",
+      "order": 4,
+      "targetValue": 145,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt ải 145"
+    },
+    {
+      "id": 45,
+      "rankId": 3,
+      "boardType": "CAMPAIGN",
+      "order": 5,
+      "targetValue": 160,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt ải 160"
+    },
+    {
+      "id": 46,
+      "rankId": 3,
+      "boardType": "CAMPAIGN",
+      "order": 6,
+      "targetValue": 175,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt ải 175"
+    },
+    {
+      "id": 47,
+      "rankId": 3,
+      "boardType": "CAMPAIGN",
+      "order": 7,
+      "targetValue": 190,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt ải 190"
+    },
+    {
+      "id": 48,
+      "rankId": 3,
+      "boardType": "CAMPAIGN",
+      "order": 8,
+      "targetValue": 205,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt ải 205"
+    },
+    {
+      "id": 49,
+      "rankId": 3,
+      "boardType": "CAMPAIGN",
+      "order": 9,
+      "targetValue": 220,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt ải 220"
+    },
+    {
+      "id": 50,
+      "rankId": 3,
+      "boardType": "CAMPAIGN",
+      "order": 10,
+      "targetValue": 235,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt ải 235"
+    },
+    {
+      "id": 51,
+      "rankId": 3,
+      "boardType": "CAMPAIGN",
+      "order": 11,
+      "targetValue": 250,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt ải 250"
+    },
+    {
+      "id": 52,
+      "rankId": 3,
+      "boardType": "CAMPAIGN",
+      "order": 12,
+      "targetValue": 265,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt ải 265"
+    },
+    {
+      "id": 53,
+      "rankId": 3,
+      "boardType": "CAMPAIGN",
+      "order": 13,
+      "targetValue": 280,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt ải 280"
+    },
+    {
+      "id": 54,
+      "rankId": 3,
+      "boardType": "CAMPAIGN",
+      "order": 14,
+      "targetValue": 295,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt ải 295"
+    },
+    {
+      "id": 55,
+      "rankId": 3,
+      "boardType": "CAMPAIGN",
+      "order": 15,
+      "targetValue": 310,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt ải 310"
+    },
+    {
+      "id": 56,
+      "rankId": 3,
+      "boardType": "CAMPAIGN",
+      "order": 16,
+      "targetValue": 325,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt ải 325"
+    },
+    {
+      "id": 57,
+      "rankId": 3,
+      "boardType": "CAMPAIGN",
+      "order": 17,
+      "targetValue": 340,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt ải 340"
+    },
+    {
+      "id": 58,
+      "rankId": 3,
+      "boardType": "CAMPAIGN",
+      "order": 18,
+      "targetValue": 355,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt ải 355"
+    },
+    {
+      "id": 59,
+      "rankId": 3,
+      "boardType": "CAMPAIGN",
+      "order": 19,
+      "targetValue": 370,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt ải 370"
+    },
+    {
+      "id": 60,
+      "rankId": 3,
+      "boardType": "CAMPAIGN",
+      "order": 20,
+      "targetValue": 385,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt ải 385"
+    },
+    {
+      "id": 61,
+      "rankId": 3,
+      "boardType": "CAMPAIGN",
+      "order": 21,
+      "targetValue": 400,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt ải 400"
+    },
+    {
+      "id": 62,
+      "rankId": 3,
+      "boardType": "CAMPAIGN",
+      "order": 22,
+      "targetValue": 415,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt ải 415"
+    },
+    {
+      "id": 63,
+      "rankId": 3,
+      "boardType": "CAMPAIGN",
+      "order": 23,
+      "targetValue": 430,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt ải 430"
+    },
+    {
+      "id": 64,
+      "rankId": 3,
+      "boardType": "CAMPAIGN",
+      "order": 24,
+      "targetValue": 445,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt ải 445"
+    },
+    {
+      "id": 65,
+      "rankId": 3,
+      "boardType": "CAMPAIGN",
+      "order": 25,
+      "targetValue": 460,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt ải 460"
+    },
+    {
+      "id": 66,
+      "rankId": 3,
+      "boardType": "CAMPAIGN",
+      "order": 26,
+      "targetValue": 475,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt ải 475"
+    },
+    {
+      "id": 67,
+      "rankId": 3,
+      "boardType": "CAMPAIGN",
+      "order": 27,
+      "targetValue": 490,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt ải 490"
+    },
+    {
+      "id": 68,
+      "rankId": 3,
+      "boardType": "CAMPAIGN",
+      "order": 28,
+      "targetValue": 505,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt ải 505"
+    },
+    {
+      "id": 69,
+      "rankId": 3,
+      "boardType": "CAMPAIGN",
+      "order": 29,
+      "targetValue": 520,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt ải 520"
+    },
+    {
+      "id": 70,
+      "rankId": 3,
+      "boardType": "CAMPAIGN",
+      "order": 30,
+      "targetValue": 535,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt ải 535"
+    },
+    {
+      "id": 71,
+      "rankId": 3,
+      "boardType": "CAMPAIGN",
+      "order": 31,
+      "targetValue": 550,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt ải 550"
+    },
+    {
+      "id": 72,
+      "rankId": 3,
+      "boardType": "CAMPAIGN",
+      "order": 32,
+      "targetValue": 565,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt ải 565"
+    },
+    {
+      "id": 73,
+      "rankId": 3,
+      "boardType": "CAMPAIGN",
+      "order": 33,
+      "targetValue": 580,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt ải 580"
+    },
+    {
+      "id": 74,
+      "rankId": 3,
+      "boardType": "CAMPAIGN",
+      "order": 34,
+      "targetValue": 595,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt ải 595"
+    },
+    {
+      "id": 1,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 1,
+      "targetValue": 500000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 500.000"
+    },
+    {
+      "id": 2,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 2,
+      "targetValue": 1000000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 1.000.000"
+    },
+    {
+      "id": 3,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 3,
+      "targetValue": 1500000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 1.500.000"
+    },
+    {
+      "id": 4,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 4,
+      "targetValue": 2000000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 2.000.000"
+    },
+    {
+      "id": 5,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 5,
+      "targetValue": 2500000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 2.500.000"
+    },
+    {
+      "id": 6,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 6,
+      "targetValue": 3000000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 3.000.000"
+    },
+    {
+      "id": 7,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 7,
+      "targetValue": 3500000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 3.500.000"
+    },
+    {
+      "id": 8,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 8,
+      "targetValue": 4000000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 4.000.000"
+    },
+    {
+      "id": 9,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 9,
+      "targetValue": 4500000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 4.500.000"
+    },
+    {
+      "id": 10,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 10,
+      "targetValue": 5000000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 5.000.000"
+    },
+    {
+      "id": 11,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 11,
+      "targetValue": 6000000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 6.000.000"
+    },
+    {
+      "id": 12,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 12,
+      "targetValue": 7000000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 7.000.000"
+    },
+    {
+      "id": 13,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 13,
+      "targetValue": 8000000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 8.000.000"
+    },
+    {
+      "id": 14,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 14,
+      "targetValue": 9000000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 9.000.000"
+    },
+    {
+      "id": 15,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 15,
+      "targetValue": 10000000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 10.000.000"
+    },
+    {
+      "id": 16,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 16,
+      "targetValue": 11000000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 11.000.000"
+    },
+    {
+      "id": 17,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 17,
+      "targetValue": 12000000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 12.000.000"
+    },
+    {
+      "id": 18,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 18,
+      "targetValue": 13000000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 13.000.000"
+    },
+    {
+      "id": 19,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 19,
+      "targetValue": 14000000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 14.000.000"
+    },
+    {
+      "id": 20,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 20,
+      "targetValue": 15000000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 15.000.000"
+    },
+    {
+      "id": 21,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 21,
+      "targetValue": 16500000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 16.500.000"
+    },
+    {
+      "id": 22,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 22,
+      "targetValue": 18000000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 18.000.000"
+    },
+    {
+      "id": 23,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 23,
+      "targetValue": 19500000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 19.500.000"
+    },
+    {
+      "id": 24,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 24,
+      "targetValue": 21000000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 21.000.000"
+    },
+    {
+      "id": 25,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 25,
+      "targetValue": 22500000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 22.500.000"
+    },
+    {
+      "id": 26,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 26,
+      "targetValue": 24000000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 24.000.000"
+    },
+    {
+      "id": 27,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 27,
+      "targetValue": 25500000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 25.500.000"
+    },
+    {
+      "id": 28,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 28,
+      "targetValue": 27000000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 27.000.000"
+    },
+    {
+      "id": 29,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 29,
+      "targetValue": 28500000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 28.500.000"
+    },
+    {
+      "id": 30,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 30,
+      "targetValue": 30000000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 30.000.000"
+    },
+    {
+      "id": 31,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 31,
+      "targetValue": 32000000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 32.000.000"
+    },
+    {
+      "id": 32,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 32,
+      "targetValue": 34000000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 34.000.000"
+    },
+    {
+      "id": 33,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 33,
+      "targetValue": 36000000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 36.000.000"
+    },
+    {
+      "id": 34,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 34,
+      "targetValue": 38000000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 38.000.000"
+    },
+    {
+      "id": 35,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 35,
+      "targetValue": 40000000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 40.000.000"
+    },
+    {
+      "id": 36,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 36,
+      "targetValue": 42000000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 42.000.000"
+    },
+    {
+      "id": 37,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 37,
+      "targetValue": 44000000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 44.000.000"
+    },
+    {
+      "id": 38,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 38,
+      "targetValue": 46000000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 46.000.000"
+    },
+    {
+      "id": 39,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 39,
+      "targetValue": 48000000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 48.000.000"
+    },
+    {
+      "id": 40,
+      "rankId": 4,
+      "boardType": "POWER",
+      "order": 40,
+      "targetValue": 50000000,
+      "dropId": 501,
+      "description": "Lực chiến của 1 người chơi bất kỳ ở server này đạt 50.000.000"
+    },
+    {
+      "id": 75,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 1,
+      "targetValue": 100,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 100"
+    },
+    {
+      "id": 76,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 2,
+      "targetValue": 125,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 125"
+    },
+    {
+      "id": 77,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 3,
+      "targetValue": 150,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 150"
+    },
+    {
+      "id": 78,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 4,
+      "targetValue": 175,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 175"
+    },
+    {
+      "id": 79,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 5,
+      "targetValue": 200,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 200"
+    },
+    {
+      "id": 80,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 6,
+      "targetValue": 225,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 225"
+    },
+    {
+      "id": 81,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 7,
+      "targetValue": 250,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 250"
+    },
+    {
+      "id": 82,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 8,
+      "targetValue": 275,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 275"
+    },
+    {
+      "id": 83,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 9,
+      "targetValue": 300,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 300"
+    },
+    {
+      "id": 84,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 10,
+      "targetValue": 325,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 325"
+    },
+    {
+      "id": 85,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 11,
+      "targetValue": 350,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 350"
+    },
+    {
+      "id": 86,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 12,
+      "targetValue": 375,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 375"
+    },
+    {
+      "id": 87,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 13,
+      "targetValue": 400,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 400"
+    },
+    {
+      "id": 88,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 14,
+      "targetValue": 425,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 425"
+    },
+    {
+      "id": 89,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 15,
+      "targetValue": 450,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 450"
+    },
+    {
+      "id": 90,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 16,
+      "targetValue": 475,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 475"
+    },
+    {
+      "id": 91,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 17,
+      "targetValue": 500,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 500"
+    },
+    {
+      "id": 92,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 18,
+      "targetValue": 525,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 525"
+    },
+    {
+      "id": 93,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 19,
+      "targetValue": 550,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 550"
+    },
+    {
+      "id": 94,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 20,
+      "targetValue": 575,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 575"
+    },
+    {
+      "id": 95,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 21,
+      "targetValue": 600,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 600"
+    },
+    {
+      "id": 96,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 22,
+      "targetValue": 625,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 625"
+    },
+    {
+      "id": 97,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 23,
+      "targetValue": 650,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 650"
+    },
+    {
+      "id": 98,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 24,
+      "targetValue": 675,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 675"
+    },
+    {
+      "id": 99,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 25,
+      "targetValue": 700,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 700"
+    },
+    {
+      "id": 100,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 26,
+      "targetValue": 725,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 725"
+    },
+    {
+      "id": 101,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 27,
+      "targetValue": 750,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 750"
+    },
+    {
+      "id": 102,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 28,
+      "targetValue": 775,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 775"
+    },
+    {
+      "id": 103,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 29,
+      "targetValue": 800,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 800"
+    },
+    {
+      "id": 104,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 30,
+      "targetValue": 825,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 825"
+    },
+    {
+      "id": 105,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 31,
+      "targetValue": 850,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 850"
+    },
+    {
+      "id": 106,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 32,
+      "targetValue": 875,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 875"
+    },
+    {
+      "id": 107,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 33,
+      "targetValue": 900,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 900"
+    },
+    {
+      "id": 108,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 34,
+      "targetValue": 925,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 925"
+    },
+    {
+      "id": 109,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 35,
+      "targetValue": 950,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 950"
+    },
+    {
+      "id": 110,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 36,
+      "targetValue": 975,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 975"
+    },
+    {
+      "id": 111,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 37,
+      "targetValue": 1000,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 1.000"
+    },
+    {
+      "id": 112,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 38,
+      "targetValue": 1025,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 1.025"
+    },
+    {
+      "id": 113,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 39,
+      "targetValue": 1050,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 1.050"
+    },
+    {
+      "id": 114,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 40,
+      "targetValue": 1075,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 1.075"
+    },
+    {
+      "id": 115,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 41,
+      "targetValue": 1100,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 1.100"
+    },
+    {
+      "id": 116,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 42,
+      "targetValue": 1125,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 1.125"
+    },
+    {
+      "id": 117,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 43,
+      "targetValue": 1150,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 1.150"
+    },
+    {
+      "id": 118,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 44,
+      "targetValue": 1175,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 1.175"
+    },
+    {
+      "id": 119,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 45,
+      "targetValue": 1200,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 1.200"
+    },
+    {
+      "id": 120,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 46,
+      "targetValue": 1225,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 1.225"
+    },
+    {
+      "id": 121,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 47,
+      "targetValue": 1250,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 1.250"
+    },
+    {
+      "id": 122,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 48,
+      "targetValue": 1275,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 1.275"
+    },
+    {
+      "id": 123,
+      "rankId": 5,
+      "boardType": "TOWER",
+      "order": 49,
+      "targetValue": 1300,
+      "dropId": 501,
+      "description": "1 người chơi bất kỳ SV này vượt Tháp Vô Tận tầng 1.300"
+    }
+  ]
+}

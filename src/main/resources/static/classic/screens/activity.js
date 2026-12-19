@@ -4,7 +4,7 @@
 import { itemCell, openHvbvScreen, uiTex } from '../engine/csb-ui.js';
 import { GameApi } from '../core/api.js';
 import { escapeHtml, fmtCompact, refreshState, showToast, withActionLock } from '../core/state.js';
-import { openComicConfirmModal } from '../core/confirm.js';
+import { openComicConfirmModal, openRewardModal, openRuleModal } from '../core/confirm.js';
 
 const ITEM_ICON = '/classic-game/res/icon/Item/item_';
 const HERO_HEAD = '/classic-game/res/icon/HeroHead/herohead_';
@@ -12,6 +12,62 @@ const HUNTER_ICON = '/classic-game/res/icon/UIActivityHunter/';
 const ACT_ICON = '/classic-game/res/icon/UIActivity/';
 const fmt = (n) => Number(n || 0).toLocaleString('vi-VN');
 const rwText = (items) => (items || []).map(x => `${x.name} ×${fmt(x.count)}`).join(' • ') || '';
+
+const WAR_PASS_RULES = {
+    title: 'Luật Chiến Lệnh',
+    sections: [
+        {
+            heading: 'Chiến Lệnh Anh Linh (Luật 59)',
+            lines: [
+                '1. Thời gian sự kiện, người chơi có thể hoàn thành nhiệm vụ nhận điểm EXP, từ đó tăng cấp Chiến Lệnh, khi đạt cấp nhất định có thể nhận thưởng.',
+                '2. Cấp Chiến Lệnh có 2 loại thưởng tương ứng là "Thường (Anh Hùng)" và "Cao Cấp (Vương Hầu)". Người chơi mở Chiến Lệnh Cao Cấp mới được nhận thưởng Cao Cấp.',
+                '3. Trong thời gian mở sự kiện người chơi có thể mở khóa Chiến Lệnh Cao Cấp bất cứ lúc nào và nhận toàn bộ thưởng Cao Cấp các bậc trước đó.'
+            ]
+        },
+        {
+            heading: 'Chiến Lệnh Chính Tuyến / Leo Tháp / Lệnh Bài Hades (Luật 55)',
+            lines: [
+                '1. Đạt yêu cầu vượt ải Chính tuyến, tầng Tháp Vô Tận hoặc tầng Cung Hades có thể nhận thưởng mốc tương ứng.',
+                '2. Mỗi tuyến Chiến Lệnh gồm phần thưởng Thường (miễn phí) và Cao Cấp (mở khóa bằng Kim Cương để nhận trọn gói thưởng tích lũy).'
+            ]
+        }
+    ]
+};
+
+function notifyActivityRefresh() {
+    window.dispatchEvent(new Event('hvbv:refresh-activity-dot'));
+    window.dispatchEvent(new Event('hvbv:refresh-mission-dot'));
+}
+
+function showGrantedRewards(title, subtitle, rewards) {
+    if (!rewards || !rewards.length) return;
+    openRewardModal({
+        title: title || 'NHẬN THƯỞNG',
+        subtitle: subtitle || '',
+        items: rewards.map(r => ({
+            icon: itemIconUrl(r),
+            name: r.name,
+            quality: r.quality || 3,
+            count: r.count
+        }))
+    });
+}
+
+function jumpTargetForHunter(mission) {
+    const j = Number(mission?.jumpId || 0);
+    const t = Number(mission?.type || 0);
+    if (j === 2 || t === 46) return 'tower';
+    if (j === 12 || t === 115) return 'magic';
+    if (j === 16 || t === 14 || t === 18 || t === 89) return 'heroes';
+    if (j === 18 || t === 114) return 'gold';
+    if (j === 21 || t === 57 || t === 106) return 'shop';
+    if (j === 35 || t === 80) return 'friends';
+    if (j === 37 || t === 108) return 'tasks';
+    if (j === 47 || t === 107) return 'adventure';
+    if (j === 74 || t === 104) return 'chat';
+    if (t === 9) return 'risks';
+    return 'hook';
+}
 
 function itemIconUrl(it) {
     const icon = Number(it?.icon || it?.itemId || 0);
@@ -36,10 +92,12 @@ export async function openHunterLicense() {
         const h = data?.hunter;
         if (!h) return;
 
-        // Đầu avatar mốc Thợ Săn giống UIActivityHunter.lua:21-38
+        // Đầu avatar mốc Thợ Săn giống UIActivityHunter.lua:21-38 (TAB_RoleHead 104/105/106)
         const headId = h.level < 11 ? 104 : (h.level < 21 ? 105 : 106);
         const headStar = h.level < 11 ? 1 : (h.level < 21 ? 2 : 3);
-        const headTxt = ui.text('Text_head', `${headStar}★ mở khung`);
+        const unlockedHeads = data?.unlockedHunterHeads || [];
+        const headUnlocked = unlockedHeads.includes(headId);
+        const headTxt = ui.text('Text_head', headUnlocked ? `${headStar}★ đã mở` : `${headStar}★ mở avatar`);
         if (headTxt) {
             headTxt.style.fontSize = '17px';
             headTxt.style.color = '#ffe873';
@@ -102,6 +160,7 @@ export async function openHunterLicense() {
                         render();
                         showToast(`${res.message}${res.rewards?.length ? ' • ' + rwText(res.rewards) : ''}`);
                         await refreshState();
+                        notifyActivityRefresh();
                         await openHunterLevelUpPopup(oldStage, oldTitle, data?.hunter, res.rewards);
                     } catch (e) { showToast(e.message || 'Không thể tăng cấp Huy Hiệu.', true); }
                 });
@@ -191,20 +250,29 @@ export async function openHunterLicense() {
 
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.disabled = !canClaim;
-                btn.style.cssText = `flex:0 0 auto;padding:9px 16px;border-radius:9px;border:none;font:800 16px HVBV-UTM,sans-serif;cursor:${canClaim ? 'pointer' : 'default'};`
-                    + `background:${m.claimed ? '#4b5563' : canClaim ? '#16a34a' : '#d6c3a5'};color:${m.claimed || canClaim ? '#fff' : '#5c3c18'};white-space:nowrap`;
-                btn.textContent = m.claimed ? 'Đã nhận' : canClaim ? 'Nhận' : 'Chưa xong';
+                const canJump = !m.completed && !m.claimed;
+                btn.disabled = m.claimed;
+                btn.style.cssText = `flex:0 0 auto;padding:9px 16px;border-radius:9px;border:none;font:800 16px HVBV-UTM,sans-serif;cursor:${(canClaim || canJump) ? 'pointer' : 'default'};`
+                    + `background:${m.claimed ? '#4b5563' : canClaim ? '#16a34a' : '#d97706'};color:#fff;white-space:nowrap`;
+                btn.textContent = m.claimed ? 'Đã nhận' : canClaim ? 'Nhận' : 'Đi ngay';
                 btn.onclick = (ev) => {
                     ev.stopPropagation();
-                    if (!canClaim) return;
+                    if (m.claimed) return;
+                    if (canJump) {
+                        const target = jumpTargetForHunter(m);
+                        ui.close();
+                        document.dispatchEvent(new CustomEvent('classic:goto', { detail: target }));
+                        return;
+                    }
                     withActionLock(async () => {
                         try {
                             const res = await GameApi.claimOriginalHunterMission(m.id);
                             data = res.overview;
                             render();
-                            showToast(`${res.message} (${rwText(res.rewards)})`);
+                            showToast(res.message);
+                            showGrantedRewards('NHIỆM VỤ THỢ SĂN', m.name, res.rewards);
                             await refreshState();
+                            notifyActivityRefresh();
                         } catch (e) { showToast(e.message || 'Không thể nhận thưởng nhiệm vụ.', true); }
                     });
                 };
@@ -359,8 +427,10 @@ export async function openEightDays() {
                         const res = await GameApi.claimOriginalEightDay(d.day);
                         data = res.overview;
                         render();
-                        showToast(`${res.message}${res.rewards?.length ? ' • ' + rwText(res.rewards) : ''}`);
+                        showToast(res.message);
+                        showGrantedRewards(`QUÀ ĐĂNG NHẬP NGÀY ${d.day}`, res.grantedHeroName ? `Nhận tướng 5★ ${res.grantedHeroName}` : '', res.rewards);
                         await refreshState();
+                        notifyActivityRefresh();
                     } catch (e) { showToast(e.message || 'Không thể nhận quà.', true); }
                 });
             };
@@ -377,23 +447,37 @@ export async function openEightDays() {
 }
 
 // =====================================================================
-// 3. Chiến Lệnh Gốc — UIActivityFund.json (30 bậc Thường + Cao Cấp)
+// 3. Chiến Lệnh Gốc — UIActivityFund.json (Anh Linh 30 bậc + Chính Tuyến / Leo Tháp / Lệnh Bài Hades)
 // =====================================================================
-export async function openWarPass() {
+export async function openWarPass(initialTab = 'WARPASS') {
     let data = await GameApi.getOriginalActivity();
+    let activeTab = initialTab || 'WARPASS'; // 'WARPASS' | 'CAMPAIGN' | 'TOWER' | 'HADES'
     const ui = await openHvbvScreen('UIActivityFund', { touchClose: false });
     [
         'Panel_select_item', 'Panel_time', 'Panel_list_select', 'Panel_listview', 'Panel_active',
         'Panel_reward', 'Panel_dot', 'Panel_duel_dot', 'Panel_good', 'Panel_no_honor', 'Panel_honor',
-        'Panel_coin_add', 'Image_process_duel_bg', 'Button_go', 'Button_des', 'Image_buy_lock'
+        'Panel_coin_add', 'Image_process_duel_bg', 'Button_go', 'Image_buy_lock'
     ].forEach(n => ui.hide(n));
     ui.root.querySelectorAll('.hvu-text').forEach(el => {
         if (!el.children.length && /FHUISDFBI|[\u4e00-\u9fff]/.test(el.textContent || '')) el.textContent = '';
     });
 
+    // Nút ? Luật 55 & Luật 59 chuẩn APK (Button_des trên UIActivityFund)
+    const btnDes = ui.el('Button_des');
+    if (btnDes) {
+        btnDes.classList.remove('hvu-hide');
+        btnDes.style.zIndex = '40';
+        ui.click(btnDes, () => openRuleModal(WAR_PASS_RULES));
+    }
+
     // Đưa Panel_buy lên trên cùng để nút Mở Cao Cấp & thanh EXP không bao giờ bị ListView_reward che
     const panelBuy = ui.el('Panel_buy');
     if (panelBuy) panelBuy.style.zIndex = '25';
+
+    // Thanh chọn 4 tuyến Chiến Lệnh (Anh Linh / Chính Tuyến / Leo Tháp / Hades)
+    const tabBar = document.createElement('div');
+    tabBar.style.cssText = 'position:absolute;left:18px;bottom:754px;width:684px;height:44px;display:flex;align-items:center;gap:8px;z-index:30;pointer-events:auto';
+    ui.root.appendChild(tabBar);
 
     // Nút quay lại góc dưới-trái chuẩn APK
     const backBtn = document.createElement('button');
@@ -409,31 +493,87 @@ export async function openWarPass() {
     footer.style.cssText = 'position:absolute;left:164px;bottom:118px;width:532px;height:66px;display:flex;align-items:center;justify-content:flex-end;gap:12px;z-index:35;pointer-events:auto';
     ui.root.appendChild(footer);
 
+    function renderTabBar() {
+        const wp = data?.warPass;
+        const funds = data?.funds || [];
+        const byCode = new Map(funds.map(f => [f.code, f]));
+        const tabs = [
+            { code: 'WARPASS', label: 'Anh Linh', dot: Number(wp?.claimableCount || 0) > 0 },
+            { code: 'CAMPAIGN', label: 'Chính Tuyến', dot: Number(byCode.get('CAMPAIGN')?.claimableCount || 0) > 0 },
+            { code: 'TOWER', label: 'Leo Tháp', dot: Number(byCode.get('TOWER')?.claimableCount || 0) > 0 },
+            { code: 'HADES', label: 'Hades', dot: Number(byCode.get('HADES')?.claimableCount || 0) > 0 },
+        ];
+        tabBar.innerHTML = '';
+        for (const t of tabs) {
+            const active = activeTab === t.code;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.style.cssText = `flex:1;height:40px;position:relative;border-radius:10px;border:2px solid ${active ? '#fde047' : '#8b6a3e'};`
+                + `background:${active ? 'linear-gradient(180deg,#d97706,#92400e)' : 'rgba(30,22,48,.86)'};`
+                + `color:${active ? '#fffbeb' : '#e5d4b3'};font:800 16px HVBV-UTM,sans-serif;cursor:pointer;white-space:nowrap`;
+            btn.textContent = t.label;
+            if (t.dot) {
+                const dot = document.createElement('span');
+                dot.style.cssText = 'position:absolute;right:6px;top:4px;width:11px;height:11px;border-radius:50%;background:#ef4444;border:1.5px solid #fff';
+                btn.appendChild(dot);
+            }
+            btn.onclick = (ev) => {
+                ev.stopPropagation();
+                activeTab = t.code;
+                render();
+            };
+            tabBar.appendChild(btn);
+        }
+    }
+
     function render() {
         const wp = data?.warPass;
         if (!wp) return;
+        renderTabBar();
 
-        ui.text('Text_now', 'Bậc hiện tại');
-        ui.text('Text_process_num', `Lv.${wp.level}/${wp.maxLevel}`);
-        const tips = ui.text('Text_tips', `EXP: ${fmt(wp.exp)}/${fmt(wp.maxLevel * wp.expPerLevel)} • Làm Nhiệm vụ & Thợ Săn`);
-        if (tips) {
-            tips.style.left = '20px';
-            tips.style.width = '430px';
-            tips.style.fontSize = '14px';
-            tips.style.whiteSpace = 'nowrap';
-            tips.style.overflow = 'hidden';
-            tips.style.textOverflow = 'ellipsis';
+        const funds = data?.funds || [];
+        const curFund = activeTab === 'WARPASS' ? null : funds.find(f => f.code === activeTab) || null;
+        const isFund = Boolean(curFund);
+
+        if (!isFund) {
+            ui.text('Text_now', 'Bậc hiện tại');
+            ui.text('Text_process_num', `Lv.${wp.level}/${wp.maxLevel}`);
+            const tips = ui.text('Text_tips', `EXP: ${fmt(wp.exp)}/${fmt(wp.maxLevel * wp.expPerLevel)} • Làm Nhiệm vụ & Thợ Săn`);
+            if (tips) {
+                tips.style.left = '20px';
+                tips.style.width = '430px';
+                tips.style.fontSize = '14px';
+                tips.style.whiteSpace = 'nowrap';
+                tips.style.overflow = 'hidden';
+                tips.style.textOverflow = 'ellipsis';
+            }
+        } else {
+            ui.text('Text_now', curFund.metricLabel);
+            ui.text('Text_process_num', `${fmt(curFund.currentProgress)}`);
+            const tips = ui.text('Text_tips', `${curFund.name} • Vượt mốc nhận quà Thường & Cao Cấp`);
+            if (tips) {
+                tips.style.left = '20px';
+                tips.style.width = '430px';
+                tips.style.fontSize = '14px';
+                tips.style.whiteSpace = 'nowrap';
+                tips.style.overflow = 'hidden';
+                tips.style.textOverflow = 'ellipsis';
+            }
         }
 
-        // Nút mở khóa Chiến Lệnh Cao Cấp (Button_buy)
-        ui.show('Text_buy_0', wp.eliteUnlocked);
-        ui.show('Button_buy', !wp.eliteUnlocked);
-        ui.text('Text_buy_0', '★ Đã kích hoạt Chiến Lệnh Cao Cấp ★');
+        const eliteUnlocked = isFund ? curFund.eliteUnlocked : wp.eliteUnlocked;
+        const eliteCost = isFund ? curFund.eliteUnlockGemCost : wp.eliteUnlockGemCost;
+        const eliteTitle = isFund ? `${curFund.name} Cao Cấp` : 'Chiến Lệnh Cao Cấp';
+
+        // Nút mở khóa Cao Cấp (Button_buy)
+        ui.show('Text_buy_0', eliteUnlocked);
+        ui.show('Button_buy', !eliteUnlocked);
+        ui.text('Text_buy_0', `★ Đã kích hoạt ${eliteTitle} ★`);
         const buyBtn = ui.el('Button_buy');
         if (buyBtn) {
             buyBtn.style.bottom = '16px';
         }
-        const buyTxt = ui.text('Text_buy', `Mở Cao Cấp (${fmt(wp.eliteUnlockGemCost)} KC)`);
+        const buyTxt = ui.text('Text_buy', `Mở Cao Cấp (${fmt(eliteCost)} KC)`);
         if (buyTxt) {
             buyTxt.style.left = '0px';
             buyTxt.style.width = '100%';
@@ -443,85 +583,103 @@ export async function openWarPass() {
         }
         ui.click('Button_buy', () => withActionLock(async () => {
             const ok = await openComicConfirmModal({
-                title: 'Kích hoạt Chiến Lệnh Cao Cấp',
-                desc: `Dùng ${fmt(wp.eliteUnlockGemCost)} Kim Cương để mở khóa toàn bộ 30 mốc thưởng Cao Cấp và nhận ngay +200 EXP (+2 bậc)?`,
+                title: `Kích hoạt ${eliteTitle}`,
+                desc: isFund
+                    ? `Dùng ${fmt(eliteCost)} Kim Cương để mở khóa toàn bộ 10 mốc thưởng Cao Cấp của ${curFund.name}?`
+                    : `Dùng ${fmt(eliteCost)} Kim Cương để mở khóa toàn bộ 30 mốc thưởng Cao Cấp và nhận ngay +200 EXP (+2 bậc)?`,
                 confirmLabel: 'Kích hoạt ngay',
             });
             if (!ok) return;
             try {
-                const res = await GameApi.unlockOriginalWarPassElite();
+                const res = isFund
+                    ? await GameApi.unlockOriginalFundElite(curFund.code)
+                    : await GameApi.unlockOriginalWarPassElite();
                 data = res.overview;
                 render();
                 showToast(res.message);
                 await refreshState();
-            } catch (e) { showToast(e.message || 'Không thể mở Chiến Lệnh Cao Cấp.', true); }
+                notifyActivityRefresh();
+            } catch (e) { showToast(e.message || 'Không thể mở khóa Cao Cấp.', true); }
         }));
 
-        // Footer buttons: Mua +1 bậc + Nhận nhanh
+        // Footer buttons: (Mua +1 bậc cho Anh Linh) + Nhận nhanh
         footer.innerHTML = '';
-        const btnBuyLv = document.createElement('button');
-        btnBuyLv.type = 'button';
-        btnBuyLv.disabled = wp.level >= wp.maxLevel;
-        btnBuyLv.style.cssText = `padding:12px 18px;border-radius:10px;border:2px solid #fbbf24;font:800 17px HVBV-UTM,sans-serif;cursor:${wp.level >= wp.maxLevel ? 'default' : 'pointer'};`
-            + `background:${wp.level >= wp.maxLevel ? '#4b5563' : 'linear-gradient(180deg,#3b82f6,#1d4ed8)'};color:#fff;white-space:nowrap`;
-        btnBuyLv.textContent = wp.level >= wp.maxLevel ? 'Đã tối đa' : `Mua +1 bậc (${wp.buyLevelGemCost} KC)`;
-        btnBuyLv.onclick = (ev) => {
+        if (!isFund) {
+            const btnBuyLv = document.createElement('button');
+            btnBuyLv.type = 'button';
+            btnBuyLv.disabled = wp.level >= wp.maxLevel;
+            btnBuyLv.style.cssText = `padding:12px 18px;border-radius:10px;border:2px solid #fbbf24;font:800 17px HVBV-UTM,sans-serif;cursor:${wp.level >= wp.maxLevel ? 'default' : 'pointer'};`
+                + `background:${wp.level >= wp.maxLevel ? '#4b5563' : 'linear-gradient(180deg,#3b82f6,#1d4ed8)'};color:#fff;white-space:nowrap`;
+            btnBuyLv.textContent = wp.level >= wp.maxLevel ? 'Đã tối đa' : `Mua +1 bậc (${wp.buyLevelGemCost} KC)`;
+            btnBuyLv.onclick = (ev) => {
+                ev.stopPropagation();
+                if (wp.level >= wp.maxLevel) return;
+                withActionLock(async () => {
+                    try {
+                        const res = await GameApi.buyOriginalWarPassLevel();
+                        data = res.overview;
+                        render();
+                        showToast(res.message);
+                        await refreshState();
+                        notifyActivityRefresh();
+                    } catch (e) { showToast(e.message || 'Không thể mua bậc.', true); }
+                });
+            };
+            footer.appendChild(btnBuyLv);
+        }
+
+        const claimableCount = isFund ? curFund.claimableCount : wp.claimableCount;
+        const btnClaimAll = document.createElement('button');
+        btnClaimAll.type = 'button';
+        btnClaimAll.disabled = claimableCount <= 0;
+        btnClaimAll.style.cssText = `padding:12px 22px;border-radius:10px;border:2px solid #fde047;font:800 18px HVBV-UTM,sans-serif;cursor:${claimableCount > 0 ? 'pointer' : 'default'};`
+            + `background:${claimableCount > 0 ? 'linear-gradient(180deg,#22c55e,#15803d)' : '#4b5563'};color:#fff;white-space:nowrap`;
+        btnClaimAll.textContent = claimableCount > 0 ? `Nhận nhanh (${claimableCount})` : 'Đã nhận hết';
+        btnClaimAll.onclick = (ev) => {
             ev.stopPropagation();
-            if (wp.level >= wp.maxLevel) return;
+            if (claimableCount <= 0) return;
             withActionLock(async () => {
                 try {
-                    const res = await GameApi.buyOriginalWarPassLevel();
+                    const res = isFund
+                        ? await GameApi.claimAllOriginalFund(curFund.code)
+                        : await GameApi.claimAllOriginalWarPass();
                     data = res.overview;
                     render();
                     showToast(res.message);
+                    showGrantedRewards(isFund ? curFund.name.toUpperCase() : 'CHIẾN LỆNH ANH LINH', res.message, res.rewards);
                     await refreshState();
-                } catch (e) { showToast(e.message || 'Không thể mua bậc.', true); }
-            });
-        };
-
-        const btnClaimAll = document.createElement('button');
-        btnClaimAll.type = 'button';
-        btnClaimAll.disabled = wp.claimableCount <= 0;
-        btnClaimAll.style.cssText = `padding:12px 22px;border-radius:10px;border:2px solid #fde047;font:800 18px HVBV-UTM,sans-serif;cursor:${wp.claimableCount > 0 ? 'pointer' : 'default'};`
-            + `background:${wp.claimableCount > 0 ? 'linear-gradient(180deg,#22c55e,#15803d)' : '#4b5563'};color:#fff;white-space:nowrap`;
-        btnClaimAll.textContent = wp.claimableCount > 0 ? `Nhận nhanh (${wp.claimableCount})` : 'Đã nhận hết';
-        btnClaimAll.onclick = (ev) => {
-            ev.stopPropagation();
-            if (wp.claimableCount <= 0) return;
-            withActionLock(async () => {
-                try {
-                    const res = await GameApi.claimAllOriginalWarPass();
-                    data = res.overview;
-                    render();
-                    showToast(`${res.message} (${rwText(res.rewards)})`);
-                    await refreshState();
+                    notifyActivityRefresh();
                 } catch (e) { showToast(e.message || 'Không thể nhận nhanh.', true); }
             });
         };
-        footer.append(btnBuyLv, btnClaimAll);
+        footer.appendChild(btnClaimAll);
 
-        // Danh sách 30 bậc Chiến Lệnh (ListView_reward — đặt gọn dưới Panel_buy, không đè Mở Cao Cấp & EXP)
+        // Danh sách mốc thưởng (ListView_reward — nằm gọn dưới tabBar)
         const list = ui.el('ListView_reward');
         if (list) {
             list.innerHTML = '';
-            list.style.cssText = 'position:absolute;left:18px;bottom:196px;width:684px;height:552px;display:flex;flex-direction:column;flex-wrap:nowrap;gap:8px;overflow-y:auto;padding:8px 6px;box-sizing:border-box;z-index:10';
+            list.style.cssText = 'position:absolute;left:18px;bottom:196px;width:684px;height:548px;display:flex;flex-direction:column;flex-wrap:nowrap;gap:8px;overflow-y:auto;padding:8px 6px;box-sizing:border-box;z-index:10';
 
-            // Header cột Thường / Cao Cấp
             const colHdr = document.createElement('div');
-            colHdr.style.cssText = 'flex:0 0 auto;display:grid;grid-template-columns:86px 1fr 1.35fr;gap:8px;padding:8px 12px;border-radius:10px;background:rgba(30,22,48,.88);border:1px solid #d4af5a;font:800 16px HVBV-UTM,sans-serif;color:#ffe873;text-align:center';
-            colHdr.innerHTML = '<div>Bậc</div><div>Thường (Miễn phí)</div><div>★ Cao Cấp ★</div>';
+            colHdr.style.cssText = 'flex:0 0 auto;display:grid;grid-template-columns:96px 1fr 1.35fr;gap:8px;padding:8px 12px;border-radius:10px;background:rgba(30,22,48,.88);border:1px solid #d4af5a;font:800 16px HVBV-UTM,sans-serif;color:#ffe873;text-align:center';
+            colHdr.innerHTML = `<div>${isFund ? escapeHtml(curFund.metricLabel) : 'Bậc'}</div><div>Thường (Miễn phí)</div><div>★ Cao Cấp ★</div>`;
             list.appendChild(colHdr);
 
-            for (const t of (wp.tiers || [])) {
+            const rows = isFund ? (curFund.milestones || []) : (wp.tiers || []);
+            for (const t of rows) {
                 const row = document.createElement('div');
-                row.style.cssText = `flex:0 0 auto;display:grid;grid-template-columns:86px 1fr 1.35fr;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;`
+                row.style.cssText = `flex:0 0 auto;display:grid;grid-template-columns:96px 1fr 1.35fr;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;`
                     + `background:${t.reached ? '#fff7e6' : '#ede4d3'};border:2px solid ${(t.canClaimFree || t.canClaimElite) ? '#16a34a' : t.reached ? '#d97706' : '#b89f78'};pointer-events:auto`;
 
-                // Cột Bậc
                 const lvCol = document.createElement('div');
                 lvCol.style.cssText = 'text-align:center';
-                lvCol.innerHTML = `<div style="font:900 20px HVBV-UTM,sans-serif;color:${t.reached ? '#b45309' : '#6b5742'}">Lv.${t.level}</div>`
-                    + `<div style="font:700 12px system-ui;color:${t.reached ? '#15803d' : '#7a634b'}">${t.reached ? 'Đạt mốc' : `${t.needExp} EXP`}</div>`;
+                if (isFund) {
+                    lvCol.innerHTML = `<div style="font:900 19px HVBV-UTM,sans-serif;color:${t.reached ? '#b45309' : '#6b5742'}">${fmt(t.target)}</div>`
+                        + `<div style="font:700 12px system-ui;color:${t.reached ? '#15803d' : '#7a634b'}">${t.reached ? 'Đạt mốc' : `Mốc #${t.index}`}</div>`;
+                } else {
+                    lvCol.innerHTML = `<div style="font:900 20px HVBV-UTM,sans-serif;color:${t.reached ? '#b45309' : '#6b5742'}">Lv.${t.level}</div>`
+                        + `<div style="font:700 12px system-ui;color:${t.reached ? '#15803d' : '#7a634b'}">${t.reached ? 'Đạt mốc' : `${t.needExp} EXP`}</div>`;
+                }
 
                 const buildTrackCol = (rewards, claimed, canClaim, locked, track) => {
                     const col = document.createElement('div');
@@ -546,11 +704,15 @@ export async function openWarPass() {
                         if (!canClaim) return;
                         withActionLock(async () => {
                             try {
-                                const res = await GameApi.claimOriginalWarPassTier(t.level, track);
+                                const res = isFund
+                                    ? await GameApi.claimOriginalFundMilestone(curFund.code, t.index, track)
+                                    : await GameApi.claimOriginalWarPassTier(t.level, track);
                                 data = res.overview;
                                 render();
-                                showToast(`${res.message} (${rwText(res.rewards)})`);
+                                showToast(res.message);
+                                showGrantedRewards(isFund ? curFund.name.toUpperCase() : 'CHIẾN LỆNH ANH LINH', res.message, res.rewards);
                                 await refreshState();
+                                notifyActivityRefresh();
                             } catch (e) { showToast(e.message || 'Không thể nhận thưởng.', true); }
                         });
                     };
@@ -561,7 +723,7 @@ export async function openWarPass() {
                 row.append(
                     lvCol,
                     buildTrackCol(t.freeRewards, t.freeClaimed, t.canClaimFree, false, 'free'),
-                    buildTrackCol(t.eliteRewards, t.eliteClaimed, t.canClaimElite, !wp.eliteUnlocked, 'elite')
+                    buildTrackCol(t.eliteRewards, t.eliteClaimed, t.canClaimElite, !eliteUnlocked, 'elite')
                 );
                 list.appendChild(row);
             }

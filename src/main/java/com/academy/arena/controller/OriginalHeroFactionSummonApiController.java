@@ -53,6 +53,11 @@ public class OriginalHeroFactionSummonApiController {
         return service.cancelTransmute();
     }
 
+    @PostMapping("/unload/{instanceId}")
+    public OriginalFactionSummonResultDto unloadFromFormation(@PathVariable long instanceId) {
+        return service.unloadHeroForTransmute(instanceId);
+    }
+
     @PostMapping("/card-summon")
     public OriginalFactionSummonResultDto cardSummon(@RequestParam(defaultValue = "1") int cardId) {
         return service.cardSummon(cardId);

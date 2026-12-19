@@ -61,6 +61,18 @@ public class OriginalGuildPlayerState {
     @Column(columnDefinition = "TEXT")
     private String redClaimedIdsJson = "[]";
 
+    @Column(name = "last_copy_damage")
+    private Long lastCopyDamage = 0L;
+
+    @Column(name = "copy_buy_used_today")
+    private Integer copyBuyUsedToday = 0;
+
+    @Column(name = "red_sent_by_type_json", columnDefinition = "TEXT")
+    private String redSentByTypeJson = "{}";
+
+    @Column(name = "killed_copy_chapters_json", columnDefinition = "TEXT")
+    private String killedCopyChaptersJson = "[]";
+
     @Version
     private Long version;
 
@@ -93,4 +105,12 @@ public class OriginalGuildPlayerState {
     public void setRedSentToday(int redSentToday) { this.redSentToday = redSentToday; }
     public String getRedClaimedIdsJson() { return redClaimedIdsJson; }
     public void setRedClaimedIdsJson(String redClaimedIdsJson) { this.redClaimedIdsJson = redClaimedIdsJson; }
+    public long getLastCopyDamage() { return lastCopyDamage == null ? 0L : lastCopyDamage; }
+    public void setLastCopyDamage(long lastCopyDamage) { this.lastCopyDamage = lastCopyDamage; }
+    public int getCopyBuyUsedToday() { return copyBuyUsedToday == null ? 0 : copyBuyUsedToday; }
+    public void setCopyBuyUsedToday(int copyBuyUsedToday) { this.copyBuyUsedToday = copyBuyUsedToday; }
+    public String getRedSentByTypeJson() { return redSentByTypeJson == null ? "{}" : redSentByTypeJson; }
+    public void setRedSentByTypeJson(String redSentByTypeJson) { this.redSentByTypeJson = redSentByTypeJson; }
+    public String getKilledCopyChaptersJson() { return killedCopyChaptersJson == null ? "[]" : killedCopyChaptersJson; }
+    public void setKilledCopyChaptersJson(String killedCopyChaptersJson) { this.killedCopyChaptersJson = killedCopyChaptersJson; }
 }

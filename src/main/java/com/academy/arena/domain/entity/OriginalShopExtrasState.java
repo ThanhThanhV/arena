@@ -50,6 +50,15 @@ public class OriginalShopExtrasState {
     @Column(name = "online_claimed_ids", length = 200)
     private String onlineClaimedIds;
 
+    @Column(name = "signin_days_claimed")
+    private Integer signinDaysClaimed = 0;
+
+    @Column(name = "signin_last_date")
+    private LocalDate signinLastDate;
+
+    @Column(name = "signin_sum_claimed_csv", length = 120)
+    private String signinSumClaimedCsv;
+
     public OriginalShopExtrasState() {
     }
 
@@ -79,4 +88,10 @@ public class OriginalShopExtrasState {
     public void setOnlineLastBeat(Instant onlineLastBeat) { this.onlineLastBeat = onlineLastBeat; }
     public String getOnlineClaimedIds() { return onlineClaimedIds; }
     public void setOnlineClaimedIds(String onlineClaimedIds) { this.onlineClaimedIds = onlineClaimedIds; }
+    public int getSigninDaysClaimed() { return signinDaysClaimed == null ? 0 : signinDaysClaimed; }
+    public void setSigninDaysClaimed(int signinDaysClaimed) { this.signinDaysClaimed = signinDaysClaimed; }
+    public LocalDate getSigninLastDate() { return signinLastDate; }
+    public void setSigninLastDate(LocalDate signinLastDate) { this.signinLastDate = signinLastDate; }
+    public String getSigninSumClaimedCsv() { return signinSumClaimedCsv; }
+    public void setSigninSumClaimedCsv(String signinSumClaimedCsv) { this.signinSumClaimedCsv = signinSumClaimedCsv; }
 }

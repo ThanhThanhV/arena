@@ -167,12 +167,31 @@ public class GuestCleanupService {
     private com.academy.arena.repository.OriginalHallowsStateRepository originalHallowsRepo;
     private com.academy.arena.repository.OriginalArenaStateRepository originalArenaRepo;
     private com.academy.arena.repository.OriginalGuildPlayerStateRepository originalGuildPlayerRepo;
+    private com.academy.arena.repository.OriginalGuildExtraStateRepository originalGuildExtraRepo;
     private com.academy.arena.repository.OriginalActivityStateRepository originalActivityRepo;
     private com.academy.arena.repository.OriginalFavorStateRepository originalFavorRepo;
     private com.academy.arena.repository.OriginalHeroExpansionStateRepository originalHeroExpansionRepo;
     private com.academy.arena.repository.OriginalBattleVideoRepository originalBattleVideoRepo;
     private com.academy.arena.repository.OriginalVideoUserStateRepository originalVideoUserStateRepo;
+    private com.academy.arena.repository.OriginalModeLineupRepository originalModeLineupRepo;
+    private com.academy.arena.repository.OriginalResonanceStateRepository originalResonanceStateRepo;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setOriginalResonanceStateRepo(com.academy.arena.repository.OriginalResonanceStateRepository repo) {
+        this.originalResonanceStateRepo = repo;
+    }
     private com.academy.arena.repository.ChatMessageRepository chatMessageRepo;
+    private com.academy.arena.repository.OriginalEquipComposeLogRepository originalEquipComposeLogRepo;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setOriginalEquipComposeLogRepo(com.academy.arena.repository.OriginalEquipComposeLogRepository repo) {
+        this.originalEquipComposeLogRepo = repo;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setOriginalModeLineupRepo(com.academy.arena.repository.OriginalModeLineupRepository originalModeLineupRepo) {
+        this.originalModeLineupRepo = originalModeLineupRepo;
+    }
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     public void setChatMessageRepo(com.academy.arena.repository.ChatMessageRepository chatMessageRepo) {
@@ -267,6 +286,11 @@ public class GuestCleanupService {
     }
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setOriginalGuildExtraRepo(com.academy.arena.repository.OriginalGuildExtraStateRepository guildExtraRepo) {
+        this.originalGuildExtraRepo = guildExtraRepo;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
     public void setOriginalActivityRepo(com.academy.arena.repository.OriginalActivityStateRepository activityRepo) {
         this.originalActivityRepo = activityRepo;
     }
@@ -310,6 +334,9 @@ public class GuestCleanupService {
                     boolean wasLeader = "Hội Trưởng".equals(member.getRoleTitle());
                     int nextCount = Math.max(0, guild.getMemberCount() - 1);
                     if (!guild.isNpc() && nextCount == 0) {
+                        if (originalGuildExtraRepo != null) {
+                            originalGuildExtraRepo.deleteByGuildId(guild.getId());
+                        }
                         guildRepo.delete(guild);
                     } else {
                         guild.setMemberCount(nextCount);
@@ -332,6 +359,7 @@ public class GuestCleanupService {
 
         // Delete hero-referencing child tables first, then heroes and player-scoped state
         formationSlotRepo.deleteByPlayerId(playerId);
+        if (originalModeLineupRepo != null) originalModeLineupRepo.deleteByPlayerId(playerId);
         equipmentRepo.deleteByPlayerId(playerId);
         sigilRepo.deleteByPlayerId(playerId);
         relicRepo.deleteByPlayerId(playerId);
@@ -376,6 +404,8 @@ public class GuestCleanupService {
         if (originalBattleVideoRepo != null) originalBattleVideoRepo.deleteByOwnerPlayerId(playerId);
         if (originalVideoUserStateRepo != null) originalVideoUserStateRepo.deleteByPlayerId(playerId);
         if (chatMessageRepo != null) chatMessageRepo.deleteBySenderId(playerId);
+        if (originalEquipComposeLogRepo != null) originalEquipComposeLogRepo.deleteByPlayerId(playerId);
+        if (originalResonanceStateRepo != null) originalResonanceStateRepo.deleteByPlayerId(playerId);
         playerRepo.delete(profile);
         return true;
     }

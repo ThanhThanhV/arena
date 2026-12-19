@@ -75,6 +75,12 @@ public class GameStateService {
     private final SigilRepository sigilRepo;
     private final RelicRepository relicRepo;
     private final DuelDiskService duelDiskService;
+    private com.academy.arena.domain.catalog.OriginalC10Catalog c10Catalog;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setC10Catalog(com.academy.arena.domain.catalog.OriginalC10Catalog c10Catalog) {
+        this.c10Catalog = c10Catalog;
+    }
 
     public GameStateService(PlayerBootstrapService bootstrapService,
                             HeroInstanceRepository heroRepo,
@@ -203,7 +209,7 @@ public class GameStateService {
         List<RelicInstance> allRelicEntities = relicRepo.findByPlayerIdOrderByIdAsc(profile.getId());
         Map<RelicService.RelicKey, Integer> unequippedRelicCounts = RelicService.countUnequippedByKey(allRelicEntities);
         List<RelicDto> relicDtos = allRelicEntities.stream()
-                .map(r -> RelicService.toDto(r, profile.getGold(), unequippedRelicCounts))
+                .map(r -> RelicService.toDto(r, profile.getGold(), unequippedRelicCounts, c10Catalog))
                 .toList();
 
         // D1: /api/state không trả dữ liệu tướng prototype (hero_instances);

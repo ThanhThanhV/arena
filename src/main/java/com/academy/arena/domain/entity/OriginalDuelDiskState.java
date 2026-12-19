@@ -49,6 +49,17 @@ public class OriginalDuelDiskState {
     @Column(name = "atem_pity_count")
     private Integer atemPityCount = 0;
 
+    /** Mảng JSON các cardConfigId đang được khóa (CARD_LOCK — bảo vệ khỏi phân tách lẻ & phân tách nhanh). */
+    @Column(name = "locked_cards_json", length = 512)
+    private String lockedCardsJson = "[]";
+
+    /** Ngày gần nhất mua Thẻ Di Tích (3501) bằng Vàng (TAB_SimpleShop[3501]: 1.800.000 Vàng, tối đa 12/ngày). */
+    @Column(name = "relic_pack_buy_date", length = 16)
+    private String relicPackBuyDate;
+
+    @Column(name = "relic_pack_bought_today")
+    private Integer relicPackBoughtToday = 0;
+
     public OriginalDuelDiskState() {
     }
 
@@ -72,4 +83,10 @@ public class OriginalDuelDiskState {
     public void setDiscoveredTypesJson(String discoveredTypesJson) { this.discoveredTypesJson = discoveredTypesJson; }
     public int getAtemPityCount() { return atemPityCount == null ? 0 : atemPityCount; }
     public void setAtemPityCount(int atemPityCount) { this.atemPityCount = Math.max(0, atemPityCount); }
+    public String getLockedCardsJson() { return lockedCardsJson == null ? "[]" : lockedCardsJson; }
+    public void setLockedCardsJson(String lockedCardsJson) { this.lockedCardsJson = lockedCardsJson == null ? "[]" : lockedCardsJson; }
+    public String getRelicPackBuyDate() { return relicPackBuyDate; }
+    public void setRelicPackBuyDate(String relicPackBuyDate) { this.relicPackBuyDate = relicPackBuyDate; }
+    public int getRelicPackBoughtToday() { return relicPackBoughtToday == null ? 0 : relicPackBoughtToday; }
+    public void setRelicPackBoughtToday(int relicPackBoughtToday) { this.relicPackBoughtToday = Math.max(0, relicPackBoughtToday); }
 }

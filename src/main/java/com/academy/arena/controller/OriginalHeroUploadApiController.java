@@ -2,6 +2,7 @@ package com.academy.arena.controller;
 
 import com.academy.arena.dto.OriginalHeroUploadDtos.ActionResultDto;
 import com.academy.arena.dto.OriginalHeroUploadDtos.OverviewDto;
+import com.academy.arena.dto.OriginalHeroUploadDtos.RebornRequestDto;
 import com.academy.arena.dto.OriginalHeroUploadDtos.UploadRequestDto;
 import com.academy.arena.service.OriginalHeroUploadService;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,8 +34,13 @@ public class OriginalHeroUploadApiController {
     }
 
     @PostMapping("/reborn/{index}")
-    public ActionResultDto reborn(@PathVariable int index) {
-        return service.rebornHero(index);
+    public ActionResultDto reborn(
+            @PathVariable int index,
+            @RequestBody(required = false) RebornRequestDto body) {
+        if (body == null) {
+            return service.rebornHero(index);
+        }
+        return service.rebornHero(index, body.useSameRaceDoll(), body.fodderHeroInstanceId());
     }
 
     @PostMapping("/daily-gift")

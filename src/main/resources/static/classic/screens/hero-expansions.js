@@ -9,6 +9,7 @@
 import { GameApi } from '../core/api.js';
 import { escapeHtml, refreshState, showToast, withActionLock } from '../core/state.js';
 import { openHvbvScreen } from '../engine/csb-ui.js';
+import { openForceEquip } from './force.js';
 
 const ICON = '/classic-game/res/icon/';
 const CJK_RE = /[\u4e00-\u9fff]/;
@@ -448,95 +449,10 @@ export async function openHeroStandModal(instanceId, onChanged) {
 }
 
 // =====================================================================
-// E5 — MÁY DẪN LỰC (UIForceEquip)
+// E5 — MÁY DẪN LỰC (UIForceEquip -> UIForceMain -> UIForceMosaic CSB gốc)
 // =====================================================================
 export async function openHeroOrbmentModal(instanceId, onChanged) {
-    const ui = await openHvbvScreen('UIForceEquip', { touchClose: true });
-    let data = await GameApi.getOriginalHeroExpansions(instanceId);
-    let selectedHole = 1;
-
-    const render = () => {
-        const box = mountPanel(ui);
-        const orb = data.orbment || {};
-        const iconUrl = orb.icon ? `${ICON}Item/item_${orb.icon}.png` : '';
-        const holeObj = (orb.holes || []).find((h) => h.position === selectedHole) || (orb.holes || [])[0];
-        const wrap = document.createElement('div');
-        wrap.innerHTML = `
-            <div class="hve-head">
-                <div class="hve-icon" style="${iconUrl ? `background-image:url('${iconUrl}')` : ''}">${iconUrl ? '' : '⚙'}</div>
-                <div>
-                    <div class="hve-title">${escapeHtml(orb.name || 'Máy Dẫn Lực')} ${orb.equipped ? `(${orb.star}★/${orb.maxStar}★)` : ''}</div>
-                    <div class="hve-sub">${orb.equipped ? `${escapeHtml(orb.groupName)} · Nâng sao để mở thêm lỗ khảm Bảo Thạch` : 'Chọn 1 Máy Dẫn Lực bên dưới để trang bị cho tướng'}</div>
-                </div>
-            </div>
-            <div class="hve-sec">
-                <div class="hve-sec-title">Thuộc tính Máy Dẫn Lực + Bảo Thạch</div>
-                <div class="hve-attrs">${(orb.totalAttributes || []).length ? orb.totalAttributes.map(fmtAttr).join('') : '<span style="color:#94a3b8">Chưa có thuộc tính</span>'}</div>
-                ${orb.equipped ? `
-                    <div class="hve-costs" style="margin-top:8px">${fmtCosts(orb.starUpCost)}</div>
-                    <div class="hve-actions">
-                        <button type="button" class="hve-btn green" data-act="star" ${orb.canStarUp ? '' : 'disabled'}>Nâng Sao (${orb.star}★→${Math.min(orb.maxStar, orb.star + 1)}★)</button>
-                        <button type="button" class="hve-btn gray" data-act="unequip">Tháo Máy Dẫn Lực</button>
-                    </div>
-                ` : ''}
-            </div>
-            ${orb.equipped ? `
-            <div class="hve-sec">
-                <div class="hve-sec-title">7 Ô Mạch Dẫn Lực (chọn ô để khảm / tháo Bảo Thạch)</div>
-                <div class="hve-actions">
-                    ${(orb.holes || []).map((h) => `
-                        <button type="button" class="hve-btn ${h.position === selectedHole ? '' : h.unlocked ? 'blue' : 'gray'}" style="flex:1 1 82px;padding:6px;font-size:12px" data-hole="${h.position}" ${h.unlocked ? '' : 'disabled'}>
-                            Ô #${h.position}<br>${h.equippedGem ? escapeHtml(h.equippedGem.name.replace('Bảo Thạch ', '')) : (h.unlocked ? 'Trống' : 'Khóa')}
-                        </button>
-                    `).join('')}
-                </div>
-                ${holeObj && holeObj.unlocked ? `
-                    <div class="hve-sec-title" style="margin-top:8px">Bảo Thạch cho Ô #${holeObj.position} ${holeObj.equippedGem ? `(Đang khảm: ${escapeHtml(holeObj.equippedGem.name)})` : ''}</div>
-                    ${holeObj.equippedGem ? `<div class="hve-actions" style="margin-bottom:6px"><button type="button" class="hve-btn gray" data-socket="0">Tháo Bảo Thạch Ô #${holeObj.position}</button></div>` : ''}
-                    <div class="hve-list">
-                        ${(orb.gems || []).filter((g) => !holeObj.allowedTypes?.length || holeObj.allowedTypes.includes(g.type)).map((g) => `
-                            <div class="hve-row">
-                                <span><b>${escapeHtml(g.name)}</b> (Có: ${fmt(g.owned)}) · ${(g.attributes || []).map((a) => `${a.name} +${a.percent ? (a.value / 100).toFixed(1) + '%' : fmt(a.value)}`).join(', ')}</span>
-                                <span style="display:flex;gap:4px;flex-shrink:0">
-                                    <button type="button" class="hve-btn blue" style="flex:0 0 auto;padding:4px 8px;font-size:12px" data-socket="${g.id}" ${g.owned > 0 ? '' : 'disabled'}>Khảm</button>
-                                    ${g.composeTargetId ? `<button type="button" class="hve-btn green" style="flex:0 0 auto;padding:4px 8px;font-size:12px" data-comp="${g.id}" ${g.owned >= g.composeNeed ? '' : 'disabled'}>Ghép ${g.composeNeed}→1</button>` : ''}
-                                </span>
-                            </div>
-                        `).join('')}
-                    </div>
-                ` : ''}
-            </div>` : ''}
-            <div class="hve-sec">
-                <div class="hve-sec-title">Danh sách Máy Dẫn Lực</div>
-                <div class="hve-list">
-                    ${(orb.catalog || []).map((c) => `
-                        <div class="hve-row ${c.id === orb.orbmentId ? 'active' : ''}">
-                            <span><b>${escapeHtml(c.name)}</b> (${escapeHtml(c.groupName)}) · Có: ${fmt(c.owned)}</span>
-                            <button type="button" class="hve-btn" style="flex:0 0 auto;padding:5px 10px;font-size:12px" data-equip="${c.id}" ${c.id === orb.orbmentId ? 'disabled' : ''}>${c.id === orb.orbmentId ? 'Đang dùng' : 'Trang bị'}</button>
-                        </div>
-                    `).join('')}
-                </div>
-            </div>
-        `;
-        box.appendChild(wrap);
-        const run = (fn) => withActionLock(async () => {
-            try {
-                const res = await fn();
-                data = res.overview || await GameApi.getOriginalHeroExpansions(instanceId);
-                showToast(res.message || 'Thành công!');
-                render();
-                await refreshState();
-                if (onChanged) await onChanged();
-            } catch (e) { showToast(e.message || 'Không thực hiện được', true); }
-        });
-        wrap.querySelector('[data-act="star"]')?.addEventListener('click', () => run(() => GameApi.starUpHeroOrbment(instanceId)));
-        wrap.querySelector('[data-act="unequip"]')?.addEventListener('click', () => run(() => GameApi.equipHeroOrbment(instanceId, 0)));
-        wrap.querySelectorAll('[data-equip]').forEach((b) => b.addEventListener('click', () => run(() => GameApi.equipHeroOrbment(instanceId, Number(b.dataset.equip)))));
-        wrap.querySelectorAll('[data-hole]').forEach((b) => b.addEventListener('click', () => { selectedHole = Number(b.dataset.hole); render(); }));
-        wrap.querySelectorAll('[data-socket]').forEach((b) => b.addEventListener('click', () => run(() => GameApi.socketHeroOrbmentGem(instanceId, selectedHole, Number(b.dataset.socket)))));
-        wrap.querySelectorAll('[data-comp]').forEach((b) => b.addEventListener('click', () => run(() => GameApi.composeHeroOrbmentGem(instanceId, Number(b.dataset.comp)))));
-    };
-    render();
+    return openForceEquip(instanceId, onChanged);
 }
 
 // =====================================================================

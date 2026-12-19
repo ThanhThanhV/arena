@@ -4,10 +4,13 @@ import com.academy.arena.util.GameTime;
 
 import com.academy.arena.domain.catalog.GameCatalog;
 import com.academy.arena.domain.catalog.OriginalHeroCatalog;
+import com.academy.arena.domain.catalog.OriginalRoleCosmeticCatalog;
+import com.academy.arena.domain.catalog.OriginalRoleCosmeticCatalog.HeadFrameDef;
 import com.academy.arena.domain.entity.HeroInstance;
 import com.academy.arena.domain.entity.OriginalHeroInstance;
 import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.dto.Epic13BDtos.ClientConfigDto;
+import com.academy.arena.dto.Epic13BDtos.HeadFrameDto;
 import com.academy.arena.dto.Epic13BDtos.HeroShowcaseDto;
 import com.academy.arena.dto.Epic13BDtos.MailDto;
 import com.academy.arena.dto.Epic13BDtos.MailboxDto;
@@ -21,7 +24,9 @@ import com.academy.arena.repository.GuildMemberRepository;
 import com.academy.arena.repository.GuildRepository;
 import com.academy.arena.repository.HeroInstanceRepository;
 import com.academy.arena.repository.OriginalHeroInstanceRepository;
+import com.academy.arena.repository.OriginalItemStackRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -141,6 +146,14 @@ public class PlayerExtrasService {
     private final GuildMemberRepository guildMemberRepo;
     private final GuildRepository guildRepo;
     private final boolean testMode;
+    private OriginalRoleCosmeticCatalog cosmeticCatalog;
+    private OriginalItemStackRepository itemStackRepo;
+
+    @Autowired(required = false)
+    public void setCosmeticDeps(OriginalRoleCosmeticCatalog cosmeticCatalog, OriginalItemStackRepository itemStackRepo) {
+        this.cosmeticCatalog = cosmeticCatalog;
+        this.itemStackRepo = itemStackRepo;
+    }
 
     public PlayerExtrasService(PlayerBootstrapService bootstrapService,
                                PlayerProfileRepository playerRepo,
@@ -405,6 +418,61 @@ public class PlayerExtrasService {
         return cardDto(playerRepo.save(p));
     }
 
+    /** F26 (CHANGE_APPEARANCE / UNLOCK_FRAME): đổi Khung AVA đã mở khóa (TAB_RoleHeadFrame). */
+    @Transactional
+    public ProfileCardDto setAvatarFrame(int frameId) {
+        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        if (cosmeticCatalog == null) {
+            if (frameId != 1) throw new IllegalArgumentException("Không tìm thấy khung ảnh đại diện #" + frameId);
+            p.setAvatarFrameId(1);
+            return cardDto(playerRepo.save(p));
+        }
+        HeadFrameDef def = cosmeticCatalog.frame(frameId);
+        if (def == null) {
+            throw new IllegalArgumentException("Không tìm thấy khung ảnh đại diện #" + frameId);
+        }
+        int vipLv = welfareService.getVipPerks(p.getId()).vipLevel();
+        if (!isFrameUnlocked(p, def, vipLv)) {
+            throw new IllegalStateException("Chưa mở khóa khung [" + def.name() + "]: " + def.description());
+        }
+        p.setAvatarFrameId(def.id());
+        return cardDto(playerRepo.save(p));
+    }
+
+    /** F26 (CHANGE_APPEARANCE): đổi Hình tượng đại diện nhân vật (TAB_RoleModel). */
+    @Transactional
+    public ProfileCardDto setRoleModel(String modelId) {
+        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        String clean = modelId == null ? "" : modelId.trim();
+        if (clean.isEmpty() || "0".equals(clean)) {
+            p.setRoleModelId(null);
+            return cardDto(playerRepo.save(p));
+        }
+        if (!clean.matches("^[0-9]{3,10}$")) {
+            throw new IllegalArgumentException("Mã hình tượng không hợp lệ.");
+        }
+        p.setRoleModelId(clean);
+        return cardDto(playerRepo.save(p));
+    }
+
+    private boolean isFrameUnlocked(PlayerProfile p, HeadFrameDef def, int vipLv) {
+        if (def.id() == 1 || def.ruleType() == 0) return true;
+        if (def.ruleType() == 2) return vipLv >= def.ruleParam();
+        if (def.ruleType() == 3 && def.ruleParam() > 0 && itemStackRepo != null) {
+            boolean ownsItem = itemStackRepo.findByPlayerIdAndItemId(p.getId(), def.ruleParam())
+                    .map(s -> s.getCount() > 0)
+                    .orElse(false);
+            if (ownsItem) return true;
+        }
+        // QUY ƯỚC Q28: mở thêm một số khung thành tựu cơ bản theo cấp nhân vật trong bản chơi đơn offline
+        if (def.id() == 103 && p.getPlayerLevel() >= 30) return true;
+        if (def.id() == 104 && p.getPlayerLevel() >= 50) return true;
+        if (def.id() == 105 && p.getPlayerLevel() >= 80) return true;
+        return false;
+    }
+
     @Transactional
     public ProfileCardDto setTitle(String code) {
         PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
@@ -463,9 +531,27 @@ public class PlayerExtrasService {
                 avatarModel = ak.substring("sanim_".length());
             }
         }
-        return new ProfileCardDto(p.getId(), p.getUsername(), p.getPlayerLevel(), welfareService.getVipPerks(p.getId()).vipLevel(),
+        int vipLevel = welfareService.getVipPerks(p.getId()).vipLevel();
+        int equippedFrameId = p.getAvatarFrameId();
+        int equippedFrameIcon = 1;
+        List<HeadFrameDto> frameDtos = new ArrayList<>();
+        if (cosmeticCatalog != null) {
+            for (HeadFrameDef def : cosmeticCatalog.frames()) {
+                boolean unlocked = isFrameUnlocked(p, def, vipLevel);
+                boolean eq = def.id() == equippedFrameId;
+                if (eq) equippedFrameIcon = def.icon();
+                frameDtos.add(new HeadFrameDto(def.id(), def.icon(), def.name(), def.description(), unlocked, eq));
+            }
+        } else {
+            frameDtos.add(new HeadFrameDto(1, 1, "Học viên", "Biểu tượng Học viên", true, true));
+        }
+        String roleModel = p.getRoleModelId();
+        if (roleModel == null || roleModel.isBlank()) {
+            roleModel = avatarModel;
+        }
+        return new ProfileCardDto(p.getId(), p.getUsername(), p.getPlayerLevel(), vipLevel,
                 code, titleName, p.getHighestClearedStage(), guildName == null ? "Không" : guildName, titles, showcase,
-                p.getRenameCount(), nextRenameCost, avatarModel);
+                p.getRenameCount(), nextRenameCost, avatarModel, equippedFrameId, equippedFrameIcon, roleModel, frameDtos);
     }
 
     private static Set<String> split(String raw) {

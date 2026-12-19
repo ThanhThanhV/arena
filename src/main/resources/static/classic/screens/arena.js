@@ -5,7 +5,7 @@
 import { openHvbvScreen, itemCell, mountItem, uiTex } from '../engine/csb-ui.js';
 import { GameApi } from '../core/api.js';
 import { escapeHtml, fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
-import { openComicConfirmModal, openRuleModal } from '../core/confirm.js';
+import { openRewardModal, openRuleModal, openShopBuyModal } from '../core/confirm.js';
 import { playBattle } from './battle.js';
 import { openSpaceProfile } from './account.js';
 import { openLine } from './line.js';
@@ -25,6 +25,40 @@ const hms = (sec) => {
 };
 const headUrl = (modelId) => `${HERO_HEAD}${modelId || '125161'}.png`;
 const rewardSummary = (items) => (items || []).map(x => `${x.name} ×${fmt(x.count)}`).join(' • ') || 'không có';
+
+const ARENA_RULE_17 = {
+    title: 'Đấu Trường',
+    sections: [{
+        heading: 'Quy tắc',
+        lines: [
+            '1. Trong Đấu Trường, những người chơi khác có thể khiêu chiến SV này, có thể tăng điểm Chiến Đấu.',
+            '2. Mỗi ngày có 3 cơ hội khiêu chiến miễn phí và có thể tốn Kim Cương mua thêm lượt.',
+            '3. 7 ngày là 1 mùa giải, thưởng xếp hạng được tính vào 21:00 ngày thứ 7 của mỗi mùa giải, điểm Chiến Đấu sau khi tổng kết lúc 23:59 là 70% hiện tại, tối thiểu là 1000.',
+            '4. Sau khi mùa giải đủ 10 trận, sẽ mở tính năng bỏ qua.',
+        ],
+    }],
+};
+
+const toModalRewards = (items) => (items || []).map(x => ({
+    itemId: x.itemId,
+    name: x.name,
+    count: x.count,
+    quality: x.quality || 3,
+    icon: `${ITEM_ICON}${x.icon || x.itemId}.png`,
+}));
+
+function setTabRedDot(btn, show) {
+    if (!btn) return;
+    let dot = btn.querySelector('.ar-tab-dot');
+    if (!dot) {
+        dot = document.createElement('span');
+        dot.className = 'ar-tab-dot';
+        dot.style.cssText = 'display:none;position:absolute;right:6px;top:4px;width:14px;height:14px;border-radius:50%;'
+            + 'background:#ef4444;border:2px solid #fff;box-shadow:0 0 6px rgba(239,68,68,.9);pointer-events:none;z-index:12';
+        btn.appendChild(dot);
+    }
+    dot.style.display = show ? 'block' : 'none';
+}
 
 function head(box, url, lv) {
     if (!box) return;
@@ -52,6 +86,21 @@ export async function openArena() {
 
     ui.show('Button_arena_4');
     ['Panel_arena_2', 'Panel_arena_3', 'Panel_arena_4', 'Image_no_list'].forEach(n => ui.hide(n));
+
+    // Nút Quy tắc Đấu Trường (TAB_Rule[17] / TAB_Describe[1252, 1127])
+    const actionHost = ui.el('Panel_aciton') || ui.root;
+    if (actionHost && !actionHost.querySelector('.ar-rule-btn')) {
+        const ruleBtn = document.createElement('div');
+        ruleBtn.className = 'hvu hvu-btn hvu-clickable ar-rule-btn';
+        ruleBtn.title = 'Quy tắc Đấu Trường';
+        ruleBtn.style.cssText = `left:644px;bottom:1096px;width:54px;height:54px;z-index:30;pointer-events:auto;cursor:pointer;`
+            + `background:url('${uiTex('common_15.png')}') center/contain no-repeat`;
+        ruleBtn.onclick = (ev) => {
+            ev.stopPropagation();
+            openRuleModal(ARENA_RULE_17);
+        };
+        actionHost.appendChild(ruleBtn);
+    }
 
     const jumpCb = ui.el('CheckBox_jump');
     if (jumpCb) {
@@ -110,6 +159,8 @@ export async function openArena() {
             ov = await (fn ? fn() : GameApi.getOriginalArena());
             t0 = performance.now();
             draw();
+            window.dispatchEvent(new Event('hvbv:refresh-arena-dot'));
+            window.dispatchEvent(new Event('hvbv:refresh-mail-dot'));
         } catch (e) {
             showToast(e.message || 'Không tải được Đấu Trường', true);
         }
@@ -125,10 +176,14 @@ export async function openArena() {
 
     function draw() {
         if (!ov) return;
+        const hasClaimableChest = (ov.seasonChests || []).some(c => c.unlocked && !c.claimed);
         TABS.forEach(([k]) => {
             const b = ui.el(`Button_arena_${k}`);
             if (b) b.style.filter = k === tab ? 'brightness(1.2) drop-shadow(0 0 6px #ffd36b)' : 'brightness(.82)';
             ui.show(`Panel_arena_${k}`, k === tab);
+            if (k === 1) setTabRedDot(b, hasClaimableChest);
+            if (k === 3) setTabRedDot(b, !ov.dailyRewardClaimed);
+            if (k === 4) setTabRedDot(b, !ov.seasonRewardClaimed);
         });
         ui.hide('Image_no_list');
         if (tab === 1) drawChallenge();
@@ -153,19 +208,26 @@ export async function openArena() {
         }
         ui.click('Button_add', () => withActionLock(async () => {
             const cost1 = ov.ticketBuyCostGems || 15;
-            const ok = await openComicConfirmModal({
-                title: 'Mua Vé Khiêu Chiến',
-                desc: `Mua 1 Vé Khiêu Chiến với giá ${fmt(cost1)} Kim Cương? (Đang có ${fmt(ov.ticketsOwned)} vé)`,
-                confirmLabel: `Mua (${cost1} KC)`,
-                cancelLabel: 'Huỷ',
+            const gems = Number(state.data?.profile?.gems ?? 0);
+            const qty = await openShopBuyModal({
+                name: 'Vé Khiêu Chiến',
+                icon: `${ITEM_ICON}${ov.ticketItemId || 1007}.png`,
+                quality: 4,
+                unitPrice: cost1,
+                currencyIcon: `${ITEM_ICON}8002.png`,
+                balance: gems,
+                minQty: 1,
+                maxQty: 99,
+                defaultQty: 1,
+                stockText: `Đang có: ${fmt(ov.ticketsOwned)} vé`,
             });
-            if (!ok) return;
+            if (!qty || qty <= 0) return;
             try {
-                const res = await GameApi.buyOriginalArenaTickets(1);
+                const res = await GameApi.buyOriginalArenaTickets(qty);
                 ov = res.overview;
                 t0 = performance.now();
                 draw();
-                showToast(res.message || 'Đã mua Vé Khiêu Chiến!');
+                showToast(res.message || `Đã mua ${qty} Vé Khiêu Chiến!`);
                 await refreshState();
             } catch (e) {
                 showToast(e.message || 'Không mua được vé.', true);
@@ -278,7 +340,15 @@ export async function openArena() {
                             ov = res.overview;
                             t0 = performance.now();
                             draw();
-                            showToast(`${res.message} (${rewardSummary(res.rewards)})`);
+                            window.dispatchEvent(new Event('hvbv:refresh-arena-dot'));
+                            if (res.rewards?.length) {
+                                await openRewardModal({
+                                    title: `Rương Mùa (${c.battlesRequired} trận)`,
+                                    items: toModalRewards(res.rewards),
+                                });
+                            } else {
+                                showToast(`${res.message} (${rewardSummary(res.rewards)})`);
+                            }
                             await refreshState();
                         } catch (e) {
                             showToast(e.message || 'Không nhận được rương.', true);
@@ -348,6 +418,8 @@ export async function openArena() {
                 t0 = performance.now();
                 draw();
                 showToast(`${res.message} • ${rwText}`);
+                window.dispatchEvent(new Event('hvbv:refresh-arena-dot'));
+                window.dispatchEvent(new Event('hvbv:refresh-mission-dot'));
                 await refreshState();
                 return;
             }
@@ -362,6 +434,8 @@ export async function openArena() {
                     t0 = performance.now();
                     draw();
                     showToast(`${res.message} • ${rwText}`);
+                    window.dispatchEvent(new Event('hvbv:refresh-arena-dot'));
+                    window.dispatchEvent(new Event('hvbv:refresh-mission-dot'));
                     await refreshState();
                 },
             });
@@ -374,6 +448,7 @@ export async function openArena() {
 
     ui.click('Button_defenline', () => {
         openLine({
+            lineupType: 6,
             titleOverride: 'Phòng Thủ Đấu Trường',
             initialSlots: ov?.defense?.slotHeroIds || null,
             saveFn: async (slotHeroIds, pattern) => {
@@ -669,7 +744,15 @@ export async function openArena() {
                         ov = r.overview;
                         t0 = performance.now();
                         draw();
-                        showToast(`${r.message} (${rewardSummary(r.rewards)})`);
+                        window.dispatchEvent(new Event('hvbv:refresh-arena-dot'));
+                        if (r.rewards?.length) {
+                            await openRewardModal({
+                                title: 'Thưởng Hằng Ngày Đấu Trường',
+                                items: toModalRewards(r.rewards),
+                            });
+                        } else {
+                            showToast(`${r.message} (${rewardSummary(r.rewards)})`);
+                        }
                         await refreshState();
                     } catch (e) {
                         showToast(e.message || 'Không nhận được', true);
@@ -728,7 +811,15 @@ export async function openArena() {
                         ov = r.overview;
                         t0 = performance.now();
                         draw();
-                        showToast(`${r.message} (${rewardSummary(r.rewards)})`);
+                        window.dispatchEvent(new Event('hvbv:refresh-arena-dot'));
+                        if (r.rewards?.length) {
+                            await openRewardModal({
+                                title: 'Thưởng Kết Mùa Đấu Trường',
+                                items: toModalRewards(r.rewards),
+                            });
+                        } else {
+                            showToast(`${r.message} (${rewardSummary(r.rewards)})`);
+                        }
                         await refreshState();
                     } catch (e) {
                         showToast(e.message || 'Không nhận được thưởng mùa.', true);

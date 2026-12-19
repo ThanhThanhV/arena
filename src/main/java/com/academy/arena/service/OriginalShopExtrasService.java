@@ -56,6 +56,13 @@ public class OriginalShopExtrasService {
     private static final int ITEM_DIAMOND = 8002;
     private static final int ITEM_SOUL_COIN = 8015;
     private static final int ITEM_FRIEND_POINT = 8008;
+    private static final int ITEM_MAGIC_CRYSTAL = 1008;
+    private static final int ITEM_TRANSMUTE_ORDER = 1009;
+    private static final int ITEM_HERO_CARD = 8020;
+    private static final int SHOP_ID_RESEARCH = 3;
+    private static final int SHOP_RESEARCH_WEEKLY_GOODS_ID = 696;
+    private static final int SHOP_ID_PURGATORY_LIFETIME = 21;
+    private static final int SHOP_ID_PURGATORY_DAILY = 22;
 
     private final PlayerBootstrapService bootstrapService;
     private final PlayerProfileRepository playerRepo;
@@ -68,10 +75,26 @@ public class OriginalShopExtrasService {
     private final OriginalDropCatalog dropCatalog;
     private final ObjectMapper mapper;
     private OriginalMissionService missionService;
+    private com.academy.arena.domain.catalog.OriginalMissionCatalog missionCatalog;
+    private com.academy.arena.repository.WelfareStateRepository welfareRepo;
+    private com.academy.arena.repository.OriginalPveStateRepository pveStateRepo;
+
+    @Autowired(required = false)
+    public void setPveStateRepo(com.academy.arena.repository.OriginalPveStateRepository pveStateRepo) {
+        this.pveStateRepo = pveStateRepo;
+    }
 
     @Autowired(required = false)
     public void setMissionService(OriginalMissionService missionService) {
         this.missionService = missionService;
+    }
+
+    @Autowired(required = false)
+    public void setSigninDependencies(
+            com.academy.arena.domain.catalog.OriginalMissionCatalog missionCatalog,
+            com.academy.arena.repository.WelfareStateRepository welfareRepo) {
+        this.missionCatalog = missionCatalog;
+        this.welfareRepo = welfareRepo;
     }
 
     public OriginalShopExtrasService(
@@ -129,11 +152,14 @@ public class OriginalShopExtrasService {
         refreshes.put(shopId, used + 1);
         st.setShopRefreshJson(writeJson(refreshes));
 
-        // Xóa lượt đã mua của các ô cũ trong shop này để bộ hàng mới mua lại được
+        // Xóa lượt đã mua của các ô cũ trong shop này để bộ hàng mới mua lại được (Shop 3 giữ hạn tuần cho goodsId=696)
         Map<Integer, List<Integer>> stockMap = parseListMap(st.getShopStockJson());
         List<Integer> oldIds = stockMap.getOrDefault(shopId, List.of());
         Map<Integer, Integer> bought = parseIntMap(st.getShopBoughtJson());
-        oldIds.forEach(bought::remove);
+        oldIds.forEach(gid -> {
+            if (shopId == SHOP_ID_RESEARCH && gid == SHOP_RESEARCH_WEEKLY_GOODS_ID) return;
+            bought.remove(gid);
+        });
         st.setShopBoughtJson(writeJson(bought));
 
         List<GoodsDef> stock = ensureShopStock(shop, st, true);
@@ -147,6 +173,12 @@ public class OriginalShopExtrasService {
 
     @Transactional
     public ShopActionResultDto buyGoods(int shopId, int goodsId) {
+        return buyGoods(shopId, goodsId, 1);
+    }
+
+    @Transactional
+    public ShopActionResultDto buyGoods(int shopId, int goodsId, int count) {
+        int qty = Math.max(1, Math.min(99, count));
         PlayerProfile player = playerRepo.findByIdForUpdate(
                         bootstrapService.getOrCreateDefaultPlayer().getId())
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
@@ -157,22 +189,56 @@ public class OriginalShopExtrasService {
         GoodsDef g = stock.stream().filter(x -> x.id() == goodsId).findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Mặt hàng #" + goodsId + " không có trong " + shop.name() + "."));
 
-        Map<Integer, Integer> bought = parseIntMap(st.getShopBoughtJson());
-        int boughtCount = bought.getOrDefault(goodsId, 0);
-        if (g.buyLimit() > 0 && boughtCount >= g.buyLimit()) {
-            throw new IllegalStateException("Mặt hàng này đã hết lượt mua.");
+        if ((shopId == SHOP_ID_PURGATORY_LIFETIME || shopId == SHOP_ID_PURGATORY_DAILY) && g.buyStarMin() > 0) {
+            int totalStars = purgatoryTotalStars(player.getId());
+            if (totalStars < g.buyStarMin()) {
+                throw new IllegalStateException("Cần đạt tổng " + g.buyStarMin() + " sao Cung Hades để mua (hiện có " + totalStars + " sao).");
+            }
         }
 
-        deductCurrency(player, g.priceItemId(), g.priceAmount());
-        var granted = rewardService.grant(player, List.of(new ItemStack(g.itemId(), g.num())));
-        bought.put(goodsId, boughtCount + 1);
+        Map<Integer, Integer> bought = parseIntMap(st.getShopBoughtJson());
+        int boughtCount = bought.getOrDefault(goodsId, 0);
+        if (g.buyLimit() > 0 && boughtCount + qty > g.buyLimit()) {
+            int rem = Math.max(0, g.buyLimit() - boughtCount);
+            throw new IllegalStateException(rem <= 0
+                    ? "Mặt hàng này đã hết lượt mua."
+                    : "Chỉ còn " + rem + " lượt mua cho mặt hàng này.");
+        }
+
+        deductCurrency(player, g.priceItemId(), g.priceAmount() * qty);
+        var granted = rewardService.grant(player, List.of(new ItemStack(g.itemId(), (long) g.num() * qty)));
+        bought.put(goodsId, boughtCount + qty);
         st.setShopBoughtJson(writeJson(bought));
+
+        // Chuẩn TAB_Rule[12]: Tiệm Điều Trả (Shop 3) mua sạch toàn bộ kệ → tự động làm mới kệ mới miễn phí
+        if (shopId == SHOP_ID_RESEARCH && !stock.isEmpty()) {
+            boolean allSoldOut = stock.stream().allMatch(x -> x.buyLimit() > 0 && bought.getOrDefault(x.id(), 0) >= x.buyLimit());
+            if (allSoldOut) {
+                stock.forEach(x -> {
+                    if (x.id() != SHOP_RESEARCH_WEEKLY_GOODS_ID) bought.remove(x.id());
+                });
+                st.setShopBoughtJson(writeJson(bought));
+                ensureShopStock(shop, st, true);
+            }
+        }
         playerRepo.save(player);
         stateRepo.save(st);
+        if (missionService != null) {
+            missionService.recordProgress(player.getId(), OriginalMissionService.TYPE_SHOP_BUY_COUNT, qty);
+            if (g.priceItemId() == ITEM_DIAMOND) {
+                long spentGems = g.priceAmount() * qty;
+                if (spentGems > 0) {
+                    missionService.recordProgress(
+                            player.getId(),
+                            OriginalMissionService.TYPE_SHOP_DIAMOND_SPEND,
+                            (int) Math.min(Integer.MAX_VALUE, spentGems));
+                }
+            }
+        }
 
         String itemName = itemCatalog.name(g.itemId());
         return new ShopActionResultDto(shopId, goodsId, granted.items(),
-                "Đã mua " + itemName + " ×" + g.num() + "!");
+                "Đã mua " + itemName + " ×" + ((long) g.num() * qty) + "!");
     }
 
     private List<GoodsDef> ensureShopStock(ShopDef shop, OriginalShopExtrasState st, boolean forceRoll) {
@@ -214,11 +280,13 @@ public class OriginalShopExtrasService {
             return rolled;
         }
 
-        // Cửa hàng cố định: hiển thị tối đa 30 mặt hàng sắp xếp theo vị trí
-        return pool.stream()
-                .sorted(Comparator.comparingInt(GoodsDef::position).thenComparingInt(GoodsDef::id))
-                .limit(30)
-                .toList();
+        // Cửa hàng cố định: Cung Hades (Shop 21/22) hiển thị toàn bộ mốc sao; các shop khác giới hạn 30 mặt hàng
+        var stream = pool.stream()
+                .sorted(Comparator.comparingInt(GoodsDef::position).thenComparingInt(GoodsDef::id));
+        if (shop.id() == SHOP_ID_PURGATORY_LIFETIME || shop.id() == SHOP_ID_PURGATORY_DAILY) {
+            return stream.toList();
+        }
+        return stream.limit(30).toList();
     }
 
     private OriginalShopViewDto buildShopView(
@@ -228,11 +296,15 @@ public class OriginalShopExtrasService {
         int usedRefresh = refreshes.getOrDefault(shop.id(), 0);
         long refreshCost = shop.manualRenovate() > 0 ? shop.costBase() + shop.costGrow() * usedRefresh : 0L;
 
+        boolean isPurShop = shop.id() == SHOP_ID_PURGATORY_LIFETIME || shop.id() == SHOP_ID_PURGATORY_DAILY;
+        int purTotalStars = isPurShop ? purgatoryTotalStars(player.getId()) : 0;
+
         List<ShopGoodsItemDto> items = new ArrayList<>(stock.size());
         for (GoodsDef g : stock) {
             OriginalItemCatalog.Item it = itemCatalog.get(g.itemId());
             int bc = bought.getOrDefault(g.id(), 0);
             boolean soldOut = g.buyLimit() > 0 && bc >= g.buyLimit();
+            boolean starUnlocked = !isPurShop || g.buyStarMin() <= 0 || purTotalStars >= g.buyStarMin();
             items.add(new ShopGoodsItemDto(
                     g.id(), g.position(), g.itemId(),
                     it != null ? it.name() : ("#" + g.itemId()),
@@ -245,14 +317,22 @@ public class OriginalShopExtrasService {
                     g.discount(),
                     g.buyLimit(),
                     bc,
-                    soldOut
+                    soldOut,
+                    g.limitType(),
+                    g.buyStarMin(),
+                    starUnlocked
             ));
         }
 
+        int primaryCurrencyId = shop.costType() > 0
+                ? shop.costType()
+                : (!stock.isEmpty() ? stock.get(0).priceItemId() : ITEM_DIAMOND);
+        long primaryBalance = readCurrencyBalance(player, primaryCurrencyId);
         return new OriginalShopViewDto(
                 shop.id(), shop.name(), shop.manualRenovate() > 0,
                 shop.costType(), refreshCost, usedRefresh,
                 player.getGold(), player.getGems(), player.getSoulCoins(),
+                primaryCurrencyId, primaryBalance,
                 List.copyOf(items)
         );
     }
@@ -307,6 +387,9 @@ public class OriginalShopExtrasService {
         st.setGoldUsedJson(writeJson(used));
         playerRepo.save(player);
         stateRepo.save(st);
+        if (missionService != null) {
+            missionService.recordProgress(player.getId(), OriginalMissionService.TYPE_GOLD_EXCHANGE, 1);
+        }
 
         return new GoldBuyResultDto(
                 tierId, reward, tier.costItemId() == ITEM_DIAMOND ? tier.costAmount() : 0L,
@@ -396,7 +479,177 @@ public class OriginalShopExtrasService {
         stateRepo.save(st);
     }
 
+    // ------------------------------------------------------------------ Điểm danh gốc 30 ngày (TAB_SigninReward / F06)
+
+    private static final int SIGNIN_VIP_EXP_BONUS = 40;
+
+    @Transactional
+    public com.academy.arena.dto.OriginalShopExtrasDtos.SigninOverviewDto getSigninOverview() {
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayer();
+        OriginalShopExtrasState st = getOrResetState(player.getId());
+        return buildSigninOverview(st);
+    }
+
+    @Transactional
+    public com.academy.arena.dto.OriginalShopExtrasDtos.SigninClaimResultDto claimSigninToday() {
+        if (missionCatalog == null || missionCatalog.signinDays().isEmpty()) {
+            throw new IllegalStateException("Chưa tải được bảng điểm danh gốc TAB_SigninReward.");
+        }
+        PlayerProfile player = playerRepo.findByIdForUpdate(
+                        bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        OriginalShopExtrasState st = getOrResetState(player.getId());
+        LocalDate today = com.academy.arena.util.GameTime.today();
+        if (today.equals(st.getSigninLastDate())) {
+            throw new IllegalStateException("Bạn đã điểm danh hôm nay rồi.");
+        }
+        int totalDays = missionCatalog.signinDays().size();
+        int curDays = st.getSigninDaysClaimed();
+        int nextDay;
+        if (curDays >= totalDays) {
+            nextDay = 1;
+            st.setSigninSumClaimedCsv("");
+        } else {
+            nextDay = curDays + 1;
+        }
+        var def = missionCatalog.signinByDay(nextDay);
+        if (def == null) {
+            throw new IllegalArgumentException("Không tìm thấy mốc điểm danh ngày " + nextDay);
+        }
+
+        var granted = rewardService.grant(player, List.of(new ItemStack(def.rewardItemId(), def.rewardCount())));
+        st.setSigninDaysClaimed(nextDay);
+        st.setSigninLastDate(today);
+        playerRepo.save(player);
+        stateRepo.save(st);
+
+        // QUY ƯỚC Q9 + I5: mỗi lượt điểm danh tặng +40 EXP VIP & đồng bộ loginDaysClaimed cho nhiệm vụ Type 81
+        if (welfareRepo != null) {
+            var ws = welfareRepo.findByPlayerId(player.getId()).orElseGet(() -> {
+                var created = new com.academy.arena.domain.entity.WelfareState();
+                created.setPlayerId(player.getId());
+                return created;
+            });
+            ws.setVipExp(ws.getVipExp() + SIGNIN_VIP_EXP_BONUS);
+            if (ws.getLoginDaysClaimed() < nextDay) {
+                ws.setLoginDaysClaimed(nextDay);
+            }
+            ws.setLastCheckInDate(today);
+            welfareRepo.save(ws);
+        }
+
+        String summary = granted.items().stream()
+                .map(i -> i.name() + " ×" + i.count())
+                .collect(Collectors.joining(", "));
+        return new com.academy.arena.dto.OriginalShopExtrasDtos.SigninClaimResultDto(
+                nextDay, false, granted.items(), SIGNIN_VIP_EXP_BONUS,
+                "Điểm danh Ngày " + nextDay + ": " + summary + " (+" + SIGNIN_VIP_EXP_BONUS + " EXP VIP)",
+                buildSigninOverview(st)
+        );
+    }
+
+    @Transactional
+    public com.academy.arena.dto.OriginalShopExtrasDtos.SigninClaimResultDto claimSigninSumMilestone(int day) {
+        if (missionCatalog == null) {
+            throw new IllegalStateException("Chưa tải được bảng điểm danh gốc TAB_SigninReward.");
+        }
+        var def = missionCatalog.signinByDay(day);
+        if (def == null || def.sumReward().isEmpty()) {
+            throw new IllegalArgumentException("Ngày " + day + " không có rương tích lũy điểm danh.");
+        }
+        PlayerProfile player = playerRepo.findByIdForUpdate(
+                        bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        OriginalShopExtrasState st = getOrResetState(player.getId());
+        if (st.getSigninDaysClaimed() < day) {
+            throw new IllegalStateException("Cần điểm danh đủ " + day + " ngày (hiện " + st.getSigninDaysClaimed() + "/" + day + ").");
+        }
+        Set<Integer> claimedSums = parseCsvInts(st.getSigninSumClaimedCsv());
+        if (claimedSums.contains(day)) {
+            throw new IllegalStateException("Đã nhận rương tích lũy " + day + " ngày rồi.");
+        }
+        List<ItemStack> stacks = def.sumReward().stream()
+                .map(pair -> new ItemStack(pair[0], pair[1]))
+                .toList();
+        var granted = rewardService.grant(player, stacks);
+        claimedSums.add(day);
+        st.setSigninSumClaimedCsv(claimedSums.stream().sorted().map(String::valueOf).collect(Collectors.joining(",")));
+        playerRepo.save(player);
+        stateRepo.save(st);
+
+        String summary = granted.items().stream()
+                .map(i -> i.name() + " ×" + i.count())
+                .collect(Collectors.joining(", "));
+        return new com.academy.arena.dto.OriginalShopExtrasDtos.SigninClaimResultDto(
+                day, true, granted.items(), 0L,
+                "Đã nhận rương tích lũy " + day + " ngày: " + summary,
+                buildSigninOverview(st)
+        );
+    }
+
+    private com.academy.arena.dto.OriginalShopExtrasDtos.SigninOverviewDto buildSigninOverview(OriginalShopExtrasState st) {
+        List<com.academy.arena.domain.catalog.OriginalMissionCatalog.SigninDay> defs =
+                missionCatalog == null ? List.of() : missionCatalog.signinDays();
+        LocalDate today = com.academy.arena.util.GameTime.today();
+        boolean canToday = !today.equals(st.getSigninLastDate());
+        int totalDays = defs.size();
+        int daysClaimed = st.getSigninDaysClaimed();
+        boolean wrapCycle = daysClaimed >= totalDays && canToday && totalDays > 0;
+        int effectiveClaimed = wrapCycle ? 0 : daysClaimed;
+        Set<Integer> claimedSums = wrapCycle ? Set.of() : parseCsvInts(st.getSigninSumClaimedCsv());
+
+        List<com.academy.arena.dto.OriginalShopExtrasDtos.SigninDayDto> dayDtos = new ArrayList<>(defs.size());
+        List<com.academy.arena.dto.OriginalShopExtrasDtos.SigninSumMilestoneDto> sumDtos = new ArrayList<>();
+        for (var d : defs) {
+            OriginalItemCatalog.Item it = itemCatalog.get(d.rewardItemId());
+            List<com.academy.arena.dto.OriginalShopExtrasDtos.SigninItemDto> sumItems = d.sumReward().stream()
+                    .map(pair -> {
+                        OriginalItemCatalog.Item si = itemCatalog.get(pair[0]);
+                        return new com.academy.arena.dto.OriginalShopExtrasDtos.SigninItemDto(
+                                pair[0], si != null ? si.name() : ("#" + pair[0]),
+                                si != null ? si.quality() : 3, si != null ? si.icon() : pair[0], pair[1]
+                        );
+                    }).toList();
+            boolean claimed = d.day() <= effectiveClaimed;
+            boolean claimableNow = canToday && d.day() == effectiveClaimed + 1;
+            dayDtos.add(new com.academy.arena.dto.OriginalShopExtrasDtos.SigninDayDto(
+                    d.day(), d.rewardItemId(),
+                    it != null ? it.name() : ("#" + d.rewardItemId()),
+                    it != null ? it.quality() : 3,
+                    it != null ? it.icon() : d.rewardItemId(),
+                    d.rewardCount(), claimed, claimableNow, sumItems
+            ));
+            if (!sumItems.isEmpty()) {
+                boolean sClaimed = claimedSums.contains(d.day());
+                boolean sClaimable = !sClaimed && effectiveClaimed >= d.day();
+                sumDtos.add(new com.academy.arena.dto.OriginalShopExtrasDtos.SigninSumMilestoneDto(
+                        d.day(), sumItems, sClaimed, sClaimable
+                ));
+            }
+        }
+        return new com.academy.arena.dto.OriginalShopExtrasDtos.SigninOverviewDto(
+                effectiveClaimed, totalDays, canToday, SIGNIN_VIP_EXP_BONUS,
+                List.copyOf(dayDtos), List.copyOf(sumDtos)
+        );
+    }
+
     // ------------------------------------------------------------------ Helpers
+
+    private long readCurrencyBalance(PlayerProfile player, int itemId) {
+        return switch (itemId) {
+            case ITEM_GOLD -> player.getGold();
+            case ITEM_DIAMOND -> player.getGems();
+            case ITEM_SOUL_COIN -> player.getSoulCoins();
+            case ITEM_FRIEND_POINT -> player.getFriendshipPoints();
+            case ITEM_MAGIC_CRYSTAL -> player.getMagicCrystals();
+            case ITEM_TRANSMUTE_ORDER -> player.getTransmuteOrders();
+            case ITEM_HERO_CARD -> player.getHeroCards();
+            case OriginalRewardService.HERO_EXP -> player.getHeroExp();
+            case OriginalRewardService.BREAK_STONE -> player.getBreakthroughStones();
+            case OriginalRewardService.SIGIL_SHARD -> player.getSigilShards();
+            default -> rewardService.stackCount(player.getId(), itemId);
+        };
+    }
 
     private void deductCurrency(PlayerProfile player, int itemId, long amount) {
         if (amount <= 0) return;
@@ -410,12 +663,28 @@ public class OriginalShopExtrasService {
                 player.setGems(player.getGems() - amount);
             }
             case ITEM_SOUL_COIN -> {
-                if (player.getSoulCoins() < amount) throw new IllegalStateException("Không đủ Xu Linh Hồn (cần " + amount + ").");
+                if (player.getSoulCoins() < amount) throw new IllegalStateException("Không đủ Tình Báo Anh Hùng (cần " + amount + ").");
                 player.setSoulCoins(player.getSoulCoins() - amount);
+                rewardService.syncProfileItemStack(player.getId(), ITEM_SOUL_COIN, player.getSoulCoins());
             }
             case ITEM_FRIEND_POINT -> {
                 if (player.getFriendshipPoints() < amount) throw new IllegalStateException("Không đủ Điểm Tình Bạn (cần " + amount + ").");
                 player.setFriendshipPoints((int) (player.getFriendshipPoints() - amount));
+            }
+            case ITEM_MAGIC_CRYSTAL -> {
+                if (player.getMagicCrystals() < amount) throw new IllegalStateException("Không đủ Bảo Thạch Ma Lực (cần " + amount + ").");
+                player.setMagicCrystals((int) (player.getMagicCrystals() - amount));
+                rewardService.syncProfileItemStack(player.getId(), ITEM_MAGIC_CRYSTAL, player.getMagicCrystals());
+            }
+            case ITEM_TRANSMUTE_ORDER -> {
+                if (player.getTransmuteOrders() < amount) throw new IllegalStateException("Không đủ Lệnh Xuyên Không (cần " + amount + ").");
+                player.setTransmuteOrders((int) (player.getTransmuteOrders() - amount));
+                rewardService.syncProfileItemStack(player.getId(), ITEM_TRANSMUTE_ORDER, player.getTransmuteOrders());
+            }
+            case ITEM_HERO_CARD -> {
+                if (player.getHeroCards() < amount) throw new IllegalStateException("Không đủ Thẻ Anh Hùng (cần " + amount + ").");
+                player.setHeroCards((int) (player.getHeroCards() - amount));
+                rewardService.syncProfileItemStack(player.getId(), ITEM_HERO_CARD, player.getHeroCards());
             }
             default -> {
                 long owned = rewardService.stackCount(player.getId(), itemId);
@@ -428,13 +697,36 @@ public class OriginalShopExtrasService {
     }
 
     private OriginalShopExtrasState getOrResetState(long playerId) {
-        LocalDate today = LocalDate.now();
+        LocalDate today = com.academy.arena.util.GameTime.today();
         OriginalShopExtrasState st = stateRepo.findByPlayerId(playerId)
                 .orElseGet(() -> stateRepo.save(new OriginalShopExtrasState(playerId)));
         if (!today.equals(st.getResetDate())) {
+            // Giữ nguyên kệ & lượt mua của Tiệm Điều Trả (Shop 3 — RenovateType=0, không reset ngày; goodsId=696 chỉ reset thứ Hai đầu tuần)
+            Map<Integer, List<Integer>> oldStocks = parseListMap(st.getShopStockJson());
+            Map<Integer, Integer> oldBought = parseIntMap(st.getShopBoughtJson());
+            Map<Integer, List<Integer>> keptStocks = new HashMap<>();
+            Map<Integer, Integer> keptBought = new HashMap<>();
+            if (oldStocks.containsKey(SHOP_ID_RESEARCH)) {
+                List<Integer> s3 = oldStocks.get(SHOP_ID_RESEARCH);
+                keptStocks.put(SHOP_ID_RESEARCH, s3);
+                boolean newWeek = st.getResetDate() == null
+                        || today.get(java.time.temporal.IsoFields.WEEK_OF_WEEK_BASED_YEAR) != st.getResetDate().get(java.time.temporal.IsoFields.WEEK_OF_WEEK_BASED_YEAR)
+                        || today.get(java.time.temporal.IsoFields.WEEK_BASED_YEAR) != st.getResetDate().get(java.time.temporal.IsoFields.WEEK_BASED_YEAR);
+                for (int gid : s3) {
+                    if (gid == SHOP_RESEARCH_WEEKLY_GOODS_ID && newWeek) continue;
+                    if (oldBought.containsKey(gid)) keptBought.put(gid, oldBought.get(gid));
+                }
+            }
+            // Giữ nguyên lượt đã mua trọn đời của Cửa Hàng Cung Hades (Shop 21 — LimitType = 0)
+            for (var entry : oldBought.entrySet()) {
+                GoodsDef gd = catalog.goods(entry.getKey());
+                if (gd != null && gd.groupId() == SHOP_ID_PURGATORY_LIFETIME) {
+                    keptBought.put(entry.getKey(), entry.getValue());
+                }
+            }
             st.setResetDate(today);
-            st.setShopStockJson("{}");
-            st.setShopBoughtJson("{}");
+            st.setShopStockJson(writeJson(keptStocks));
+            st.setShopBoughtJson(writeJson(keptBought));
             st.setShopRefreshJson("{}");
             st.setGoldUsedJson("{}");
             st.setOnlineSeconds(0);
@@ -443,6 +735,16 @@ public class OriginalShopExtrasService {
             st = stateRepo.save(st);
         }
         return st;
+    }
+
+    private int purgatoryTotalStars(long playerId) {
+        if (pveStateRepo == null) return 0;
+        return pveStateRepo.findByPlayerId(playerId)
+                .map(st -> {
+                    Map<Integer, Integer> m = parseIntMap(st.getPurStars());
+                    return m.values().stream().mapToInt(Integer::intValue).sum();
+                })
+                .orElse(0);
     }
 
     private ShopDef requireShop(int shopId) {

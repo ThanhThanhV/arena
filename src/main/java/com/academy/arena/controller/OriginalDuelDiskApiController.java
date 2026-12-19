@@ -1,6 +1,7 @@
 package com.academy.arena.controller;
 
 import com.academy.arena.dto.OriginalDuelDiskDtos.ActionResultDto;
+import com.academy.arena.dto.OriginalDuelDiskDtos.BatchSlotsRequest;
 import com.academy.arena.dto.OriginalDuelDiskDtos.BulkResolveRequest;
 import com.academy.arena.dto.OriginalDuelDiskDtos.OverviewDto;
 import com.academy.arena.dto.OriginalDuelDiskDtos.ReorderSlotsRequest;
@@ -50,6 +51,11 @@ public class OriginalDuelDiskApiController {
         return service.reorderSlots(req != null ? req.order() : null);
     }
 
+    @PostMapping("/slots/batch")
+    public ActionResultDto setSlotsBatch(@RequestBody BatchSlotsRequest req) {
+        return service.setSlotsBatch(req != null ? req.slots() : null);
+    }
+
     @PostMapping("/identify")
     public ActionResultDto identify(@RequestParam(defaultValue = "1") int seatIndex,
                                     @RequestParam int packItemId) {
@@ -70,6 +76,16 @@ public class OriginalDuelDiskApiController {
     public ActionResultDto resolve(@PathVariable int cardConfigId,
                                    @RequestParam(defaultValue = "1") int count) {
         return service.resolveCard(cardConfigId, count);
+    }
+
+    @PostMapping("/cards/{cardConfigId}/lock")
+    public ActionResultDto toggleLock(@PathVariable int cardConfigId) {
+        return service.toggleLockCard(cardConfigId);
+    }
+
+    @PostMapping("/packs/buy-relic")
+    public ActionResultDto buyRelicPack(@RequestParam(defaultValue = "1") int count) {
+        return service.buyRelicPackWithGold(count);
     }
 
     @PostMapping("/cards/resolve-bulk")

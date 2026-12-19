@@ -10,10 +10,11 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "relics")
+@Table(name = "relics", indexes = @Index(name = "idx_relics_player", columnList = "player_id"))
 public class RelicInstance {
 
     @Id
@@ -55,6 +56,15 @@ public class RelicInstance {
 
     @Column(name = "sub_stat_value")
     private Integer subStatValue;
+
+    @Column(name = "pending_sub_stat_type")
+    private Integer pendingSubStatType;
+
+    @Column(name = "pending_sub_stat_value")
+    private Integer pendingSubStatValue;
+
+    @Column(name = "wash_count", nullable = false, columnDefinition = "int default 0")
+    private int washCount = 0;
 
     public RelicInstance() {
     }
@@ -153,5 +163,29 @@ public class RelicInstance {
 
     public void setSubStatValue(Integer subStatValue) {
         this.subStatValue = subStatValue;
+    }
+
+    public Integer getPendingSubStatType() {
+        return pendingSubStatType;
+    }
+
+    public void setPendingSubStatType(Integer pendingSubStatType) {
+        this.pendingSubStatType = pendingSubStatType;
+    }
+
+    public Integer getPendingSubStatValue() {
+        return pendingSubStatValue;
+    }
+
+    public void setPendingSubStatValue(Integer pendingSubStatValue) {
+        this.pendingSubStatValue = pendingSubStatValue;
+    }
+
+    public int getWashCount() {
+        return washCount;
+    }
+
+    public void setWashCount(int washCount) {
+        this.washCount = washCount;
     }
 }

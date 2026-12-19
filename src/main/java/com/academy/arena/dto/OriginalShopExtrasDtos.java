@@ -24,8 +24,31 @@ public final class OriginalShopExtrasDtos {
             int discount,
             int buyLimit,
             int boughtCount,
-            boolean soldOut
-    ) { }
+            boolean soldOut,
+            int limitType,
+            int buyStarMin,
+            boolean starUnlocked
+    ) {
+        public ShopGoodsItemDto(
+                int goodsId,
+                int position,
+                int itemId,
+                String itemName,
+                int quality,
+                long icon,
+                int num,
+                int priceItemId,
+                String priceItemName,
+                long priceAmount,
+                int discount,
+                int buyLimit,
+                int boughtCount,
+                boolean soldOut
+        ) {
+            this(goodsId, position, itemId, itemName, quality, icon, num, priceItemId, priceItemName,
+                    priceAmount, discount, buyLimit, boughtCount, soldOut, 0, 0, true);
+        }
+    }
 
     public record OriginalShopViewDto(
             int shopId,
@@ -37,6 +60,8 @@ public final class OriginalShopExtrasDtos {
             long playerGold,
             long playerGems,
             long playerSoulCoins,
+            int currencyItemId,
+            long currencyBalance,
             List<ShopGoodsItemDto> goods
     ) { }
 
@@ -97,5 +122,50 @@ public final class OriginalShopExtrasDtos {
             int id,
             List<GrantedItem> award,
             String message
+    ) { }
+
+    public record SigninItemDto(
+            int itemId,
+            String itemName,
+            int quality,
+            long icon,
+            long count
+    ) { }
+
+    public record SigninDayDto(
+            int day,
+            int itemId,
+            String itemName,
+            int quality,
+            long icon,
+            long count,
+            boolean claimed,
+            boolean claimableNow,
+            List<SigninItemDto> sumReward
+    ) { }
+
+    public record SigninSumMilestoneDto(
+            int day,
+            List<SigninItemDto> items,
+            boolean claimed,
+            boolean claimable
+    ) { }
+
+    public record SigninOverviewDto(
+            int daysClaimed,
+            int totalDays,
+            boolean canCheckInToday,
+            int vipExpBonusPerCheckIn,
+            List<SigninDayDto> days,
+            List<SigninSumMilestoneDto> sumMilestones
+    ) { }
+
+    public record SigninClaimResultDto(
+            int day,
+            boolean sumMilestone,
+            List<GrantedItem> award,
+            long vipExpGained,
+            String message,
+            SigninOverviewDto overview
     ) { }
 }

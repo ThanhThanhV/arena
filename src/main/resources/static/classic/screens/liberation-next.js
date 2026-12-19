@@ -54,10 +54,10 @@ export async function openNextStarRaisePopup({ instanceId, status, step, onAdvan
     const reqs = (preview?.requirements && preview.requirements.length) ? preview.requirements : (step.fodderRequirements || []);
     const heroCandidates = preview?.candidates || [];
     const dollCandidates = preview?.itemCandidates || [];
-    const needStones = Number(preview?.breakthroughStonesCost ?? step.stoneCost ?? 0);
-    const haveStones = Number(preview?.playerBreakthroughStones ?? 0);
-    const need1032 = Number(preview?.item2Cost ?? preview?.soulCoinsCost ?? step.item1032Cost ?? 0);
-    const have1032 = Number(preview?.playerItem2 ?? 0);
+    const needStones = Number(preview?.breakthroughStoneCost ?? preview?.breakthroughStonesCost ?? step.stoneCost ?? 0);
+    const haveStones = Number(preview?.breakthroughStoneOwned ?? preview?.playerBreakthroughStones ?? 0);
+    const need1032 = Number(preview?.soulEssenceCost ?? preview?.soulCoinCost ?? step.item1032Cost ?? 0);
+    const have1032 = Number(preview?.soulEssenceOwned ?? preview?.playerItem2 ?? 0);
 
     // Chọn phôi tự động cho từng ô yêu cầu (bỏ tướng khóa/ra trận/cộng hưởng trước)
     const selectedPerReq = reqs.map(() => []); // each entry: { kind: 'hero'|'doll', id: number, label: string, deployed?, resonating?, icon: string }
@@ -68,7 +68,7 @@ export async function openNextStarRaisePopup({ instanceId, status, step, onAdvan
         const need = Number(req.count || 1);
         for (const c of heroCandidates) {
             if (selectedPerReq[rIdx].length >= need) break;
-            if (c.locked || c.deployed || c.resonating || usedHeroIds.has(c.instanceId)) continue;
+            if (c.locked || c.deployed || c.inResonance || c.resonating || usedHeroIds.has(c.instanceId)) continue;
             if (matchesFodderCandidate(req, c, status.originalHeroId)) {
                 usedHeroIds.add(c.instanceId);
                 selectedPerReq[rIdx].push({
@@ -77,7 +77,7 @@ export async function openNextStarRaisePopup({ instanceId, status, step, onAdvan
                     label: c.name,
                     icon: `${HERO_HEAD}${c.modelId || status.modelId}.png`,
                     deployed: !!c.deployed,
-                    resonating: !!c.resonating,
+                    resonating: !!(c.inResonance || c.resonating),
                 });
             }
         }
@@ -195,7 +195,7 @@ export async function openNextStarRaisePopup({ instanceId, status, step, onAdvan
                 const ic = itemCell({ icon: `${HERO_HEAD}${c.modelId}.png`, quality: c.quality || 4, lv: `Lv.${c.level}`, size: 74 });
                 ic.style.position = 'relative';
                 tile.appendChild(ic);
-                const tag = c.locked ? '🔒 Đã khóa' : c.deployed ? '⚔ Ra trận' : c.resonating ? '✦ Cộng hưởng' : `${c.stars}★`;
+                const tag = c.locked ? '🔒 Đã khóa' : c.deployed ? '⚔ Ra trận' : (c.inResonance || c.resonating) ? '✦ Cộng hưởng' : `${c.stars}★`;
                 tile.insertAdjacentHTML('beforeend', `<div style="font:700 12px system-ui;color:#4a280a;text-align:center">${escapeHtml(c.name)}<br><span style="color:#b45309">${tag}</span></div>`);
                 tile.onclick = () => {
                     if (c.locked) { showToast('Anh hùng này đang bị khóa — mở khóa trước khi làm phôi.', true); return; }
@@ -205,7 +205,7 @@ export async function openNextStarRaisePopup({ instanceId, status, step, onAdvan
                     } else if (curSel.length < need) {
                         curSel.push({
                             kind: 'hero', id: c.instanceId, label: c.name,
-                            icon: `${HERO_HEAD}${c.modelId}.png`, deployed: !!c.deployed, resonating: !!c.resonating
+                            icon: `${HERO_HEAD}${c.modelId}.png`, deployed: !!c.deployed, resonating: !!(c.inResonance || c.resonating)
                         });
                     }
                     drawPicker();
@@ -330,7 +330,7 @@ export async function openNextStarRaisePopup({ instanceId, status, step, onAdvan
 // =====================================================================
 // 2. Popup Chúc Mừng Đột Phá Giải Phóng — UIMyHeroNextUp.json (17→18★ / 22→23★)
 // =====================================================================
-export async function openNextStarUpPopup({ heroName, modelId, beforeStats, afterStats, newlyUnlockedRunes }) {
+export async function openNextStarUpPopup({ heroName, modelId, beforeStats, afterStats, newlyUnlockedRunes, availableShapes = [] }) {
     const ui = await openHvbvScreen('UIMyHeroNextUp', { touchClose: true });
     ['Panel_att', 'Panel_fight', 'Panel_skill_allup', 'Text_des_2', 'Image_black'].forEach(n => ui.hide(n));
 
@@ -371,18 +371,123 @@ export async function openNextStarUpPopup({ heroName, modelId, beforeStats, afte
         ['Phòng thủ', beforeStats?.def, afterStats?.def],
         ['Tốc độ', beforeStats?.spd, afterStats?.spd],
     ];
+    const shapeNames = (availableShapes && availableShapes.length)
+        ? availableShapes.map(s => s.name).join(' • ')
+        : (newlyUnlockedRunes || []).join(', ');
     statsBox.innerHTML = rows.map(([lbl, b, a]) =>
         `<div style="display:flex;align-items:center;justify-content:space-between;font:800 18px HVBV-UTM,sans-serif;color:#fff6d6">`
         + `<span style="color:#fcd34d">${lbl}</span>`
         + `<span>${fmt(b)} <span style="color:#fbbf24">➜</span> <b style="color:#4ade80">${fmt(a)}</b></span>`
         + `</div>`
     ).join('')
-        + (newlyUnlockedRunes?.length
-            ? `<div style="margin-top:4px;padding-top:6px;border-top:1px solid rgba(251,191,36,.35);text-align:center;font:800 15px system-ui;color:#93c5fd">✦ Đã mở khóa Năng Lực Giải Phóng (${newlyUnlockedRunes.join(', ')})</div>`
+        + (shapeNames
+            ? `<div style="margin-top:4px;padding-top:6px;border-top:1px solid rgba(251,191,36,.35);text-align:center;font:800 15px system-ui;color:#93c5fd">✦ Đã mở khóa Tư Thế: ${escapeHtml(shapeNames)}</div>`
             : '');
     root.appendChild(statsBox);
 
     ui.show('Image_next_skill_1', (newlyUnlockedRunes?.length || 0) >= 1);
     ui.show('Image_next_skill_2', (newlyUnlockedRunes?.length || 0) >= 2);
+    return ui;
+}
+
+// =====================================================================
+// 3. Popup Chọn / Chuyển Tư Thế Giải Phóng — UIMyHeroNextSelect.json (HERO_STAR_SHAPE)
+// =====================================================================
+export async function openNextStarShapePopup({ instanceId, status, onChanged }) {
+    const shapes = status?.availableShapes || [];
+    if (!shapes.length) {
+        showToast('Tướng cần đạt 18★ (Linh Nguyệt) mới mở khóa chọn Tư Thế Giải Phóng.', true);
+        return null;
+    }
+    const ui = await openHvbvScreen('UIMyHeroNextSelect', { touchClose: true });
+    // Ẩn toàn bộ template ngoài khung tránh rò text mẫu
+    ['Text_skill_1', 'Text_skill_2', 'Button_next_skill_3', 'Button_next_skill_4', 'Image_change'].forEach(n => ui.hide(n));
+
+    let curSelectedId = status.selectedShapeId || shapes.find(s => s.selected)?.shapeId || shapes[0].shapeId;
+    const isQuincy = Number(status.originalHeroId) === 61503;
+
+    const renderView = () => {
+        const s1 = shapes[0];
+        const s2 = shapes[1] || shapes[0];
+        const activeShape = shapes.find(s => s.shapeId === curSelectedId) || s1;
+
+        const b1 = ui.el('Button_next_skill_1');
+        const b2 = ui.el('Button_next_skill_2');
+        if (b1) {
+            b1.classList.remove('hvu-hide');
+            b1.style.left = '196px';
+            b1.style.bottom = '768px';
+            b1.style.filter = activeShape.shapeId === s1.shapeId ? 'brightness(1.18) drop-shadow(0 0 10px #fde047)' : 'brightness(.72)';
+            b1.title = s1.name;
+            b1.onclick = (ev) => { ev.stopPropagation(); chooseShape(s1); };
+        }
+        if (b2 && s2 && s2.shapeId !== s1.shapeId) {
+            b2.classList.remove('hvu-hide');
+            b2.style.left = '382px';
+            b2.style.bottom = '768px';
+            if (isQuincy) b2.style.backgroundImage = `url('${uiTex('common_402.png')}')`;
+            b2.style.filter = activeShape.shapeId === s2.shapeId ? 'brightness(1.18) drop-shadow(0 0 10px #fde047)' : 'brightness(.72)';
+            b2.title = s2.name;
+            b2.onclick = (ev) => { ev.stopPropagation(); chooseShape(s2); };
+        } else if (b2) {
+            b2.classList.add('hvu-hide');
+        }
+
+        const fillDesc = (titleName, listName, sh) => {
+            const titleEl = ui.text(titleName, `${sh.name}${sh.shapeId === curSelectedId ? ' (Đang dùng)' : ''}`);
+            if (titleEl) {
+                titleEl.style.width = '380px';
+                titleEl.style.justifyContent = 'flex-start';
+                titleEl.style.fontSize = '18px';
+                titleEl.style.color = sh.shapeId === curSelectedId ? '#15803d' : '#7c2d12';
+                titleEl.style.textShadow = 'none';
+                titleEl.style.fontWeight = '800';
+            }
+            const lv = ui.el(listName);
+            if (lv) {
+                lv.innerHTML = '';
+                lv.style.overflowY = 'auto';
+                const box = document.createElement('div');
+                box.style.cssText = 'position:relative;width:410px;padding:4px 6px;font:600 15px/1.35 HVBV-UTM,sans-serif;color:#3b220b;text-shadow:none;white-space:pre-wrap';
+                box.textContent = sh.description || '';
+                lv.appendChild(box);
+            }
+        };
+
+        fillDesc('Text_tips_1', 'ListView_1', s1);
+        if (s2 && s2.shapeId !== s1.shapeId) {
+            fillDesc('Text_tips_2', 'ListView_2', s2);
+        }
+        const tipEl = ui.text('Text_tips', 'Chạm vào biểu tượng Vạn Giải hoặc Quy Nhận ở trên để chuyển đổi Tư Thế chiến đấu.');
+        if (tipEl) {
+            tipEl.style.color = '#5a2804';
+            tipEl.style.textShadow = 'none';
+            tipEl.style.fontSize = '15px';
+            tipEl.style.lineHeight = '1.25';
+            tipEl.style.whiteSpace = 'normal';
+            tipEl.style.textAlign = 'center';
+        }
+    };
+
+    const chooseShape = (shape) => {
+        if (!shape || shape.shapeId === curSelectedId) {
+            showToast(`Đang sử dụng tư thế [${shape?.name || ''}]!`);
+            return;
+        }
+        withActionLock(async () => {
+            try {
+                const updated = await GameApi.selectOriginalNextStarShape(instanceId, shape.shapeId);
+                curSelectedId = updated.selectedShapeId || shape.shapeId;
+                showToast(updated.message || `Đã chuyển sang tư thế [${shape.name}]!`);
+                await refreshState({ force: true });
+                renderView();
+                if (onChanged) await onChanged(updated);
+            } catch (err) {
+                showToast(err.message || 'Không chuyển được Tư Thế Giải Phóng', true);
+            }
+        });
+    };
+
+    renderView();
     return ui;
 }

@@ -3,7 +3,9 @@ package com.academy.arena;
 import com.academy.arena.domain.catalog.OriginalHeroCatalog;
 import com.academy.arena.domain.catalog.OriginalMailCatalog;
 import com.academy.arena.domain.entity.PlayerProfile;
+import com.academy.arena.repository.OriginalMailMessageRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
+import com.academy.arena.service.GuestCleanupService;
 import com.academy.arena.service.OriginalDropService.ItemStack;
 import com.academy.arena.service.OriginalMailService;
 import com.academy.arena.service.OriginalRewardService;
@@ -35,6 +37,8 @@ class OriginalMailApiIntegrationTest {
     @Autowired private OriginalMailCatalog mailCatalog;
     @Autowired private OriginalHeroCatalog heroCatalog;
     @Autowired private OriginalMailService mailService;
+    @Autowired private OriginalMailMessageRepository mailRepo;
+    @Autowired private GuestCleanupService guestCleanupService;
     @Autowired private PlayerProfileRepository playerRepo;
 
     private JsonNode getJson(MockHttpSession s, String url) throws Exception {
@@ -149,5 +153,14 @@ class OriginalMailApiIntegrationTest {
         JsonNode capped = getJson(session, "/api/original/mail");
         assertEquals(40, capped.path("count").asInt());
         assertTrue(capped.path("mails").get(0).path("content").asText().contains("Guild #"));
+
+        // 8. F05 I12/I10: API dùng chung sendSystemMail(playerId, mailId, items) & GuestCleanupService xóa sạch thư
+        var sent = mailService.sendSystemMail(playerId, 9999,
+                List.of(new ItemStack(OriginalRewardService.DIAMOND, 123)));
+        assertNotNull(sent.getId());
+        assertEquals(9999, sent.getConfigId());
+        assertTrue(guestCleanupService.purgeOrphanGuest(playerId));
+        assertTrue(mailRepo.findByPlayerIdAndDeletedFalseOrderByCreatedAtDescIdDesc(playerId).isEmpty(),
+                "GuestCleanupService phải xóa sạch thư gốc của Guest.");
     }
 }

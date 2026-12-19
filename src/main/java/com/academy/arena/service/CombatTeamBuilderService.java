@@ -86,8 +86,21 @@ public class CombatTeamBuilderService {
     private final OriginalHeroSkillAdapter originalSkillAdapter;
     private OriginalArtifactService originalArtifactService;
     private OriginalGuildService originalGuildService;
+    private com.academy.arena.repository.GuildMemberRepository guildMemberRepo;
     private OriginalFavorService originalFavorService;
     private OriginalHeroExpansionService originalHeroExpansionService;
+    private org.springframework.beans.factory.ObjectProvider<ResonanceService> resonanceServiceProvider;
+    private PersistenceFlushScope flushScope;
+
+    @Autowired(required = false)
+    public void setResonanceServiceProvider(org.springframework.beans.factory.ObjectProvider<ResonanceService> resonanceServiceProvider) {
+        this.resonanceServiceProvider = resonanceServiceProvider;
+    }
+
+    @Autowired(required = false)
+    public void setFlushScope(PersistenceFlushScope flushScope) {
+        this.flushScope = flushScope;
+    }
 
     @Autowired(required = false)
     public void setOriginalHeroExpansionService(@org.springframework.context.annotation.Lazy OriginalHeroExpansionService originalHeroExpansionService) {
@@ -95,13 +108,18 @@ public class CombatTeamBuilderService {
     }
 
     @Autowired(required = false)
-    public void setOriginalArtifactService(OriginalArtifactService originalArtifactService) {
+    public void setOriginalArtifactService(@org.springframework.context.annotation.Lazy OriginalArtifactService originalArtifactService) {
         this.originalArtifactService = originalArtifactService;
     }
 
     @Autowired(required = false)
     public void setOriginalGuildService(@org.springframework.context.annotation.Lazy OriginalGuildService originalGuildService) {
         this.originalGuildService = originalGuildService;
+    }
+
+    @Autowired(required = false)
+    public void setGuildMemberRepo(com.academy.arena.repository.GuildMemberRepository guildMemberRepo) {
+        this.guildMemberRepo = guildMemberRepo;
     }
 
     @Autowired(required = false)
@@ -196,6 +214,15 @@ public class CombatTeamBuilderService {
         Map<HeroRole, Integer> levels = new EnumMap<>(HeroRole.class);
         for (HeroRole role : HeroRole.values()) {
             levels.put(role, 0);
+        }
+        // Luật 15 #3 (TAB_Describe[870]): rời Bang sẽ tạm mất hiệu lực Kỹ năng Bang; vào Bang mới tự khôi phục cấp đã nâng.
+        if (guildMemberRepo != null) {
+            boolean inGuild = guildMemberRepo.findByPlayerId(playerId)
+                    .map(m -> m.getGuildId() != null)
+                    .orElse(false);
+            if (!inGuild) {
+                return levels;
+            }
         }
         for (GuildTech tech : guildTechRepo.findByPlayerId(playerId)) {
             levels.put(tech.getHeroRole(), tech.getLevel());
@@ -309,6 +336,11 @@ public class CombatTeamBuilderService {
     }
 
     public TeamBuild buildActiveFormationTeam(PlayerProfile profile) {
+        // PERF-2: dựng đội hình chỉ đọc dữ liệu → không auto-flush/dirty-check lại toàn bộ persistence context ở mỗi truy vấn
+        return PersistenceFlushScope.readMostly(flushScope, () -> buildActiveFormationTeamInternal(profile));
+    }
+
+    private TeamBuild buildActiveFormationTeamInternal(PlayerProfile profile) {
         List<FormationSlot> slots = slotRepo.findByPlayerIdOrderBySlotIndexAsc(profile.getId());
         boolean hasOriginalHeroes = slots.stream().anyMatch(slot -> slot.getOriginalHeroInstanceId() != null);
         if (hasOriginalHeroes) {
@@ -449,6 +481,12 @@ public class CombatTeamBuilderService {
     private OriginalDuelDiskService originalDuelDiskService;
     private OriginalSupportService originalSupportService;
     private OriginalHallowsService originalHallowsService;
+    private com.academy.arena.repository.OriginalModeLineupRepository originalModeLineupRepo;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setOriginalModeLineupRepo(com.academy.arena.repository.OriginalModeLineupRepository originalModeLineupRepo) {
+        this.originalModeLineupRepo = originalModeLineupRepo;
+    }
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     public void setOriginalDuelDiskService(OriginalDuelDiskService originalDuelDiskService) {
@@ -465,11 +503,54 @@ public class CombatTeamBuilderService {
         this.originalHallowsService = originalHallowsService;
     }
 
+    /**
+     * Tích hợp I4 ({@code lineup_pb.LINEUPTYPE}): dựng đội hình theo loại chế độ (vd: 1=Ra Trận, 2=Tháp,
+     * 3=Phó bản, 6=Phòng thủ Đấu Trường…). Nếu chế độ chưa tùy chỉnh đội riêng sẽ dùng đội Ra Trận (loại 1).
+     */
+    public TeamBuild buildModeFormationTeam(PlayerProfile profile, int lineupType) {
+        return PersistenceFlushScope.readMostly(flushScope, () -> buildModeFormationTeamInternal(profile, lineupType));
+    }
+
+    private TeamBuild buildModeFormationTeamInternal(PlayerProfile profile, int lineupType) {
+        if (lineupType == com.academy.arena.domain.enums.OriginalLineupType.LEVEL.getCode()
+                || originalModeLineupRepo == null
+                || originalHeroRepo == null) {
+            return buildActiveFormationTeamInternal(profile);
+        }
+        var savedOpt = originalModeLineupRepo.findByPlayerIdAndLineupType(profile.getId(), lineupType);
+        if (savedOpt.isEmpty()) {
+            return buildActiveFormationTeamInternal(profile);
+        }
+        var saved = savedOpt.get();
+        Set<Long> ownedIds = new HashSet<>();
+        originalHeroRepo.findByPlayerIdOrderByIdAsc(profile.getId()).forEach(h -> ownedIds.add(h.getId()));
+        List<FormationSlot> syntheticSlots = new ArrayList<>(FormationPattern.MAX_TEAM_SIZE);
+        for (int i = 0; i < FormationPattern.MAX_TEAM_SIZE; i++) {
+            Long id = saved.getSlotInstanceId(i);
+            if (id != null && ownedIds.contains(id)) {
+                FormationSlot slot = new FormationSlot();
+                slot.setPlayerId(profile.getId());
+                slot.setSlotIndex(i);
+                slot.setOriginalHeroInstanceId(id);
+                syntheticSlots.add(slot);
+            }
+        }
+        if (syntheticSlots.isEmpty()) {
+            return buildActiveFormationTeamInternal(profile);
+        }
+        return buildOriginalHeroFormationTeamInternal(profile, syntheticSlots, saved.getFormationPattern());
+    }
+
     private TeamBuild buildOriginalHeroFormationTeam(PlayerProfile profile, List<FormationSlot> slots) {
+        return PersistenceFlushScope.readMostly(flushScope, () -> buildOriginalHeroFormationTeamInternal(profile, slots, null));
+    }
+
+    private TeamBuild buildOriginalHeroFormationTeamInternal(PlayerProfile profile, List<FormationSlot> slots,
+                                                             FormationPattern patternOverride) {
         if (originalHeroRepo == null || originalHeroCatalog == null || originalCombatProfiles == null) {
             throw new IllegalStateException("Original hero combat bridge is not configured.");
         }
-        FormationPattern formationPattern = profile.getFormationPattern();
+        FormationPattern formationPattern = patternOverride != null ? patternOverride : profile.getFormationPattern();
         if (formationPattern == null || !formationPattern.isOriginalApkArrangement()) {
             formationPattern = FormationPattern.APK_RING_WIND;
         }
@@ -560,6 +641,18 @@ public class CombatTeamBuilderService {
             List<TalentItemInstance> heroTalents = origTalentsByHero.getOrDefault(d.instance().getId(), List.of());
             List<SigilInstance> heroSigils = origSigilsByHero.getOrDefault(d.instance().getId(), List.of());
             List<RelicInstance> heroRelics = origRelicsByHero.getOrDefault(d.instance().getId(), List.of());
+            // F20 (I3): áp dụng Kế Thừa Trang Bị (Luật 108) vào chiến đấu thật
+            if (resonanceServiceProvider != null) {
+                ResonanceService rs = resonanceServiceProvider.getIfAvailable();
+                ResonanceService.InheritedLoadoutOverlay inh = rs != null
+                        ? rs.resolveInheritedLoadout(profile.getId(), d.instance().getId()) : null;
+                if (inh != null) {
+                    if (inh.equips() != null && !inh.equips().isEmpty()) eqs = inh.equips();
+                    if (inh.sigils() != null) heroSigils = inh.sigils();
+                    if (inh.talents() != null) heroTalents = inh.talents();
+                    if (inh.relics() != null) heroRelics = inh.relics();
+                }
+            }
 
             OriginalHeroSkillAdapter.CompiledKit kit = originalSkillAdapter != null
                     ? originalSkillAdapter.compile(profileData)
@@ -711,6 +804,12 @@ public class CombatTeamBuilderService {
 
     /** C1 — Dựng đội thủ Đấu Trường gốc (phe địch playerSide=false) từ danh sách ô tướng gốc hoặc đội hình chính. */
     public TeamBuild buildOriginalDefenseEnemyTeam(PlayerProfile defender, FormationPattern patternOverride, List<Long> customSlotIds) {
+        // PERF-2: bọc ngoài cùng để việc đổi tạm formationPattern của defender không bị auto-flush xuống DB
+        return PersistenceFlushScope.readMostly(flushScope,
+                () -> buildOriginalDefenseEnemyTeamInternal(defender, patternOverride, customSlotIds));
+    }
+
+    private TeamBuild buildOriginalDefenseEnemyTeamInternal(PlayerProfile defender, FormationPattern patternOverride, List<Long> customSlotIds) {
         if (originalHeroRepo == null || originalHeroCatalog == null || originalCombatProfiles == null) {
             return null;
         }

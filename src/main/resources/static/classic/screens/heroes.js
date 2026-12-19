@@ -75,7 +75,7 @@ function ensureCss() {
 }
 
 const fmt = (n) => Number(n || 0).toLocaleString('vi-VN');
-const modelId = (h) => h?.selectedModelId || h?.modelId || '112021';
+const modelId = (h) => (typeof h === 'number' || typeof h === 'string') ? (String(h) || '112021') : (h?.selectedModelId || h?.modelId || '112021');
 const heroIdOf = (h) => Math.floor(Number(modelId(h)) / 10);
 export const heroHeadUrl = (h) => `${ICON}HeroHead/herohead_${modelId(h)}.png`;
 const heroDrawUrl = (h) => `${ICON}HeroDraw/herodraw_${modelId(h)}.png`;
@@ -311,16 +311,20 @@ export async function openHeroBag(initialPage = null) {
             formButton.style.bottom = '11.8px';
         }
         // Bày trận phải dùng cùng một màn UILine từ cả tab Anh Hùng và Thư Viện.
-        ui.click('Button_form', () => {
-            openLine({
-                onSaved: async () => {
-                    originalHeroes = null;
-                    originalCatalogPromise = null;
-                    await loadOriginalHeroCatalog();
-                    renderBag();
-                }
-            }).catch(error => showToast(error.message || 'Không mở được Bày Trận', true));
-        });
+        ui.click('Button_form', () => withActionLock(async () => {
+            try {
+                await openLine({
+                    onSaved: async () => {
+                        originalHeroes = null;
+                        originalCatalogPromise = null;
+                        await loadOriginalHeroCatalog();
+                        renderBag();
+                    }
+                });
+            } catch (error) {
+                showToast(error.message || 'Không mở được Bày Trận', true);
+            }
+        }));
         // 4 thẻ gốc trên ListView_wide của UIMyHeroBag: Button_equip (Anh Hùng), Button_item (Thư Viện), Button_chip (Duel Disk), Button_help (Thánh Đường)
         const heroBagWidgets = ['ListView_page1', 'Panel_hero_num', 'Image_diamond_bg', 'Text_diamond_num', 'Button_form',
             'Button_type_1', 'Button_type_2', 'Button_type_3', 'Button_type_4', 'Button_type_5', 'Button_type_6', 'Button_type_7', 'Image_type_bg', 'Image_back_bg'];
@@ -344,6 +348,16 @@ export async function openHeroBag(initialPage = null) {
             };
             paintTab(heroTab, 'Text_equip', 'Anh Hùng', bag.page === 'heroes');
             paintTab(libTab, 'Text_item', 'Thư Viện', bag.page === 'library');
+            if (libTab) {
+                let libDot = libTab.querySelector('.cl-lib-dot');
+                if (!libDot) {
+                    libDot = document.createElement('span');
+                    libDot.className = 'cl-lib-dot';
+                    libDot.style.cssText = 'display:none;position:absolute;right:4px;top:4px;width:14px;height:14px;border-radius:50%;background:#ef4444;border:2px solid #fff;box-shadow:0 0 6px rgba(239,68,68,.95);pointer-events:none;z-index:8';
+                    libTab.appendChild(libDot);
+                }
+                libDot.style.display = Number(originalCodex?.claimableGems || 0) > 0 ? 'block' : 'none';
+            }
             paintTab(diskTab, 'Text_chip', 'Duel Disk', bag.page === 'dueldisk');
             paintTab(hallowsTab, 'Text_help', 'Thánh Đường', bag.page === 'hallows');
             const onSpecial = bag.page === 'dueldisk' || bag.page === 'hallows';
@@ -401,6 +415,11 @@ export async function openHeroBag(initialPage = null) {
     bag.host.style.display = '';
     if (bag.syncTopTabs) bag.syncTopTabs();
     renderBag();
+    GameApi.getOriginalHeroCodex().then(cx => {
+        originalCodex = cx;
+        if (bag?.syncTopTabs) bag.syncTopTabs();
+        if (bag?.page === 'library') renderBag();
+    }).catch(() => {});
 }
 
 export function closeHeroBag() {
@@ -478,6 +497,7 @@ function renderBag() {
                             const r = await GameApi.claimOriginalHeroCodex(h.id);
                             showToast(`Thư Viện [${r.heroName}]: +${r.gemsAwarded} Kim Cương!`);
                             originalCodex = await GameApi.getOriginalHeroCodex();
+                            if (bag?.syncTopTabs) bag.syncTopTabs();
                             await refreshState();
                             renderBag();
                         } catch (err) {
@@ -498,6 +518,7 @@ function renderBag() {
             if (isLibrary) {
                 openOriginalCodex(h.id, async () => {
                     originalCodex = await GameApi.getOriginalHeroCodex().catch(() => originalCodex);
+                    if (bag?.syncTopTabs) bag.syncTopTabs();
                     renderBag();
                 }).catch(error => showToast(error.message || 'Không mở được Đồ Giám tướng', true));
             } else {
@@ -572,7 +593,7 @@ const ORIGINAL_BOTTOM = {
     culture: ['Panel_money', 'Button_lv_up'],
     equip: ['Button_equip_up'],
     gift: ['Button_previewing', 'Button_skillshop'],
-    star: ['Panel_star_money', 'Button_star_lv_up'],
+    star: [],
     treasure: ['Button_tre_list', 'Button_tre_get'],
     next: ['Panel_next_btn'],
 };
@@ -586,6 +607,9 @@ function setOriginalTab(ui, tab) {
         ui.all(name).forEach(panel => ui.show(panel, key === tab)));
     ORIGINAL_ALL_BOTTOM.forEach(name =>
         ui.all(name).forEach(el => ui.show(el, (ORIGINAL_BOTTOM[tab] || []).includes(name))));
+    // Chuẩn UIMyHero.lua:1757: ẩn nút Tái Sinh khi đang ở tab Thức Tỉnh hoặc khi tướng Lv.1
+    const lvNow = Number(originalDetail?.progression?.currentLevel || 1);
+    ui.show('Button_rebirth', tab !== 'star' && lvNow > 1);
     TABS.forEach(({ btn, key }) => {
         const button = ui.el(btn);
         if (button) button.classList.toggle('hv-tab-on', key === tab);
@@ -808,6 +832,7 @@ function renderOriginalDetail() {
         return;
     }
     if (tab !== 'equip') ui.hide('Button_soul');
+    if (tab !== 'gift') ui.hide('Button_gift_mark');
     if (tab !== 'culture') current.fxOverlay?.clearTag('rare');
     if (tab !== 'next') current.fxOverlay?.clearPrefix('tab:lib:');
     renderOriginalCanonicalTab({
@@ -820,7 +845,14 @@ function renderOriginalDetail() {
         onHeroChanged: async () => {
             try {
                 current.progression = await GameApi.getOriginalHeroInstanceProgression(instanceId);
-                starPanels(ui, 'Panel_main_star', 'Panel_main_star_high', current.progression?.currentStars || hero.initialStar || 1);
+                const newStars = current.progression?.currentStars || hero.initialStar || 1;
+                hero.stars = newStars;
+                starPanels(ui, 'Panel_main_star', 'Panel_main_star_high', newStars);
+                const smIcon = current.progression?.starModel?.iconId;
+                if (smIcon && !hero.selectedModelId) {
+                    const drawEl = ui.el('Image_draw');
+                    if (drawEl) setBg(drawEl, `${ICON}HeroDraw/herodraw_${smIcon}.png`);
+                }
                 document.dispatchEvent(new Event('classic:original-heroes-changed'));
             } catch { /* bỏ qua */ }
         },

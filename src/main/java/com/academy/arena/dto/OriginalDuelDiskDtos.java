@@ -68,7 +68,8 @@ public final class OriginalDuelDiskDtos {
             Integer nextEvoCardId,
             CardPreviewDto nextEvoPreview,
             List<CostItemDto> evoCost,
-            List<CostItemDto> resolveReward
+            List<CostItemDto> resolveReward,
+            boolean locked
     ) { }
 
     public record HoleDto(
@@ -154,7 +155,11 @@ public final class OriginalDuelDiskDtos {
             List<PackStockDto> packs,
             List<GradeTierDto> grades,
             List<HandbookFamilyDto> handbook,
-            int atemPityCount
+            int atemPityCount,
+            // F23 — TAB_SimpleShop[3501] mua Thẻ Di Tích bằng Vàng (1.800.000 Vàng, tối đa 12/ngày)
+            long relicPackGoldPrice,
+            int relicPackBoughtToday,
+            int relicPackDailyLimit
     ) { }
 
     public record ActionResultDto(
@@ -165,6 +170,8 @@ public final class OriginalDuelDiskDtos {
     ) { }
 
     public record ReorderSlotsRequest(List<Integer> order) { }
+
+    public record BatchSlotsRequest(List<Integer> slots) { }
 
     public record BulkResolveRequest(List<Integer> qualities) { }
 }

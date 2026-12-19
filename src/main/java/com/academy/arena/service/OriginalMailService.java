@@ -223,7 +223,15 @@ public class OriginalMailService {
     }
 
     /**
-     * Gửi thư hệ thống theo mẫu TAB_Mail (dùng cho các sự kiện trong game như gia nhập Guild, thưởng hạng...).
+     * Gửi thư hệ thống theo mẫu TAB_Mail (API dùng chung I12 cho F06, F15, F24…).
+     */
+    @Transactional
+    public OriginalMailMessage sendSystemMail(Long playerId, int mailId, List<ItemStack> items) {
+        return sendSystemMail(playerId, mailId, List.of(), items);
+    }
+
+    /**
+     * Gửi thư hệ thống theo mẫu TAB_Mail có tham số chuỗi (gia nhập Guild, thưởng hạng…).
      */
     @Transactional
     public OriginalMailMessage sendSystemMail(Long playerId, int configId, List<String> params, List<ItemStack> attachments) {

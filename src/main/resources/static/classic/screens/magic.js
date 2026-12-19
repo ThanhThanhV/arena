@@ -1,11 +1,13 @@
-// Classic — Hệ thống Thần Khí gốc (UIMagic + UIMagicSeal, artifact_pb / TAB_Artifact*)
+// Classic — F22: Hệ thống Thần Khí gốc (UIMagic + UIMagicSeal + UIMagicWish + UIMagicWishFight + UIMagicSmelt)
 // Đủ 5 Thần Khí gốc (60001..60005), 3 tab bồi dưỡng (Tăng cấp Lv1-70 / Kỹ năng Lv1-16 / Tinh Luyện Lv0-210),
-// Thần Ấn (1024), Đúc lại (hoàn 100% nguyên liệu), Trang bị xuất chiến & cộng dồn toàn đội.
+// Thần Ấn (1024), Đúc lại, Chúc Phúc & Giải Phong Ấn (TAB_ArtifactBlessing/Reopen, Luật 116),
+// Luyện Hóa (TAB_ArtifactSmelt) và Ain Grande / Aincrad 100 tầng (TAB_AinGrandeLevel, Luật 117).
 
 import { itemCell, mountItem, openHvbvScreen, uiTex } from '../engine/csb-ui.js';
 import { GameApi } from '../core/api.js';
 import { openComicConfirmModal, openRuleModal } from '../core/confirm.js';
-import { fmtCompact, refreshState, showToast, withActionLock } from '../core/state.js';
+import { escapeHtml, fmtCompact, refreshState, showToast, withActionLock } from '../core/state.js';
+import { playBattle } from './battle.js';
 
 const ICON_ITEM = '/classic-game/res/icon/Item/';
 const ICON_MAGIC = '/classic-game/res/icon/Magic/';
@@ -25,17 +27,38 @@ function fmtAttrVal(a) {
     return `+${fmt(v)}`;
 }
 
+// Nguyên văn APK TAB_Rule[6], TAB_Rule[116], TAB_Rule[117]
 const ARTIFACT_RULE = [
     {
-        heading: 'Quy tắc Thần Khí',
+        heading: 'Hướng dẫn Thần Khí (Luật 6)',
         lines: [
-            '1. Thuộc tính của TẤT CẢ Thần Khí đã mở khóa (Tăng cấp, Mốc Kỹ năng, Tinh Luyện, Thần Ấn) đều cộng dồn cho toàn đội hình.',
-            '2. Trang bị Thần Khí quyết định kỹ năng chủ động Thần Khí kích hoạt trong trận đấu (từ hiệp 3, hồi chiêu 2 hiệp, gây ST thực bỏ qua phòng thủ).',
-            '3. Tăng cấp Thần Khí (tối đa Lv.70) giúp tăng giới hạn Cấp Kỹ năng (tối đa Lv.16), Cấp Tinh Luyện (tối đa Lv.210) và số lượng Đá Thần Ấn.',
-            '4. Đúc lại Thần Khí tốn 200 Kim Cương và hoàn trả 100% nguyên liệu đã tiêu hao.',
+            '1. Thuộc tính của TẤT CẢ Thần Khí đã mở khóa (Tăng cấp, Mốc Kỹ năng, Tinh Luyện, Thần Ấn, Chúc Phúc) đều cộng dồn cho toàn đội Anh Hùng trong chiến đấu.',
+            '2. Dùng Mảnh Thần Khí (1012) tăng cấp Thần Khí (tối đa Lv.70), Nguồn Cội Thần Kỹ (1010) tăng cấp Kỹ năng (Lv.1–16), và Đá Tinh Luyện (1011/1013) tăng mạnh sát thương kỹ năng Thần Khí.',
+            '3. Mỗi Thần Khí kèm 1 kỹ năng chủ động, thi triển ở lượt 3 và mỗi 3 lượt thi triển 1 lần.',
+            '4. Đá Thần Ấn (1024) tăng trực tiếp thuộc tính (+500 HP, +50 Công/viên); số lượng tối đa phụ thuộc cấp Thần Khí. Đúc lại (200 KC) hoàn trả 100% nguyên liệu.',
+        ],
+    },
+    {
+        heading: 'Chúc Phúc & Giải Phong Ấn (Luật 116)',
+        lines: [
+            '1. Cấp nhân vật đạt Lv.90 mở tính năng Giải Phong Ấn và Chúc Phúc Thần Khí.',
+            '2. Tăng cấp Chúc Phúc (Thạch Anh Thủy Tinh 1192 + Vàng) cộng Buff thuộc tính cho toàn thể anh hùng và tăng sát thương kỹ năng Thần Khí dựa trên % lực Công của anh hùng lực chiến thấp nhất trong đội ra trận.',
+            '3. Giải Phong Ấn (Thủy Tinh Hồng Ngọc 1193) giúp kỹ năng Thần Khí có xác suất 15% → 100% tấn công thêm +1 mục tiêu địch.',
+            '4. Cần Giải Phong Ấn lần đầu mới được Chúc Phúc; số lần Giải Phong Ấn quyết định giới hạn cấp Chúc Phúc tối đa (tối đa Lv.180).',
+        ],
+    },
+    {
+        heading: 'Ain Grande / Aincrad (Luật 117)',
+        lines: [
+            '1. Mở khóa ở Lv.90 gồm 100 tầng (mỗi tầng 10 ải) rơi Thạch Anh Thủy Tinh (1192) và Thủy Tinh Hồng Ngọc (1193).',
+            '2. Khi khiêu chiến yêu cầu đội hình ra trận ≥ 5 anh hùng; kết thúc trận phải còn sống sót ≥ 5 anh hùng mới được tính vượt ải.',
+            '3. Mỗi tầng có 3 rương tiến độ (ải 3, 6, 10); lần đầu nhận thưởng lớn, khiêu chiến lặp lại nhận thưởng thường.',
         ],
     },
 ];
+
+const WISH_RULE_116 = [ARTIFACT_RULE[1]];
+const AINCRAD_RULE_117 = [ARTIFACT_RULE[2]];
 
 let activeUi = null;
 let overview = null;
@@ -144,6 +167,342 @@ async function openSealPopup(art) {
     render();
 }
 
+/** Popup Luyện Hóa Thần Khí (UIMagicSmelt.csb — TAB_ArtifactSmelt 10 công thức → 30× Huyễn Hồn Thần 1054) */
+async function openSmeltPopup(wishData, onSmelted) {
+    const ui = await openHvbvScreen('UIMagicSmelt', { touchClose: true });
+    ui.click('Panel_touch', () => ui.close());
+    ui.click('Image_9', () => ui.close());
+    ui.hide('Panel_money');
+    ui.text('Text_des_3', 'Luyện hóa lệnh bài Thần Khí dư nhận 30× Huyễn Hồn Thần (1054) mỗi viên');
+
+    const recipes = wishData?.smeltRecipes || [];
+    let idx = Math.max(0, recipes.findIndex(r => Number(r.owned || 0) > 0));
+    if (idx < 0) idx = 0;
+
+    const nowBox = ui.el('Panel_magic_now');
+    const nextBox = ui.el('Panel_magic_next');
+    const render = () => {
+        const cur = recipes[idx];
+        if (!cur) return;
+        if (nowBox) {
+            mountItem(nowBox, itemCell({
+                icon: itemIcon(cur.smeltItemId),
+                quality: 4,
+                count: fmtCompact(cur.owned || 0),
+                size: 108,
+            }));
+            nowBox.title = `${cur.smeltItemName} (đang có ${fmt(cur.owned)})`;
+        }
+        if (nextBox) {
+            mountItem(nextBox, itemCell({
+                icon: itemIcon(cur.targetItemId || 1054),
+                quality: 5,
+                count: `×${cur.targetCount}`,
+                size: 108,
+            }));
+            nextBox.title = `${cur.targetItemName} ×${cur.targetCount}`;
+        }
+        const b1 = ui.el('Button_fast_get');
+        if (b1) {
+            const t = b1.querySelector('.hvu-text');
+            if (t) t.textContent = `Đổi mẫu (${idx + 1}/${recipes.length})`;
+        }
+        const b2 = ui.el('Button_fast_to');
+        if (b2) {
+            const t = b2.querySelector('.hvu-text');
+            if (t) t.textContent = 'Luyện Hóa ×1';
+            b2.style.filter = Number(cur.owned || 0) > 0 ? '' : 'grayscale(0.8) brightness(0.8)';
+        }
+    };
+
+    ui.click('Button_fast_get', () => {
+        if (!recipes.length) return;
+        idx = (idx + 1) % recipes.length;
+        render();
+    });
+    ui.click('Button_fast_to', () => withActionLock(async () => {
+        const cur = recipes[idx];
+        if (!cur || Number(cur.owned || 0) <= 0) {
+            showToast(`Chưa có ${cur?.smeltItemName || 'nguyên liệu'} để luyện hóa.`, true);
+            return;
+        }
+        try {
+            const fresh = await GameApi.smeltOriginalArtifact(cur.smeltItemId, 1);
+            if (typeof onSmelted === 'function') await onSmelted(fresh);
+            await refreshState();
+            showToast(fresh.message || 'Luyện hóa thành công!');
+            ui.close();
+        } catch (e) {
+            showToast(e.message || 'Không thể luyện hóa.', true);
+        }
+    }));
+    render();
+}
+
+/** Màn Ain Grande / Aincrad (UIMagicWishFight.csb — TAB_AinGrandeLevel 100 tầng × 10 ải, Luật 117) */
+async function openAincradPopup(onUpdated) {
+    let ain = null;
+    try {
+        ain = await GameApi.getOriginalAincrad();
+    } catch (e) {
+        showToast(e.message || 'Không tải được Ain Grande.', true);
+        return;
+    }
+
+    const ui = await openHvbvScreen('UIMagicWishFight', { touchClose: false });
+    ['Panel_touch', 'Panel_pass_show_root', 'Panel_pass_show_root_2', 'Panel_box',
+        'Panel_listview', 'Button_shop', 'Panel_firework_effect_1', 'Panel_firework_effect_2',
+        'Panel_firework_effect_3', 'Panel_yun_effect']
+        .forEach(n => ui.all(n).forEach(e => ui.hide(e)));
+
+    ui.click('Button_back', () => ui.close());
+    ui.click('Button_explain', () => openRuleModal({ title: 'Quy Tắc Ain Grande', sections: AINCRAD_RULE_117 }));
+
+    const board = document.createElement('div');
+    board.className = 'hvu cl-aincrad-board';
+    board.style.cssText = 'left:36px;bottom:296px;width:648px;height:690px;padding:16px;border-radius:16px;'
+        + 'background:rgba(15,18,38,.9);border:2px solid #d4af5a;display:flex;flex-direction:column;gap:12px;z-index:16;box-sizing:border-box;overflow-y:auto';
+    ui.root.appendChild(board);
+
+    const renderAin = () => {
+        if (!ain) return;
+        const pDes = ui.el('Text_pass_des');
+        if (pDes) {
+            pDes.textContent = `Ain Grande • Tầng ${ain.currentFloor}/${ain.maxFloor} (Đã vượt ${ain.clearedStagesInFloor}/${ain.totalStagesInFloor} ải)`;
+            pDes.style.width = '460px';
+            pDes.style.left = '-40px';
+            pDes.style.justifyContent = 'center';
+            pDes.style.fontSize = '17px';
+        }
+        const tTime = ui.el('Text_time');
+        if (tTime) {
+            tTime.textContent = ain.unlocked
+                ? `Thạch Anh (1192): ${fmtCompact(ain.stone1192Owned)} • Hồng Ngọc (1193): ${fmtCompact(ain.stone1193Owned)}`
+                : `Mở khóa ở cấp nhân vật Lv.${ain.unlockRoleLv} (hiện Lv.${ain.playerLevel})`;
+            tTime.style.width = '560px';
+            tTime.style.left = '80px';
+            tTime.style.justifyContent = 'center';
+            tTime.style.fontSize = '16px';
+            tTime.style.color = '#ffe873';
+        }
+        const fTxt = ui.el('Text_fight');
+        if (fTxt) fTxt.textContent = ain.clearedStagesInFloor >= 10 ? 'Tầng Kế Tiếp' : `Đánh ${ain.nextStageName}`;
+
+        board.innerHTML = '';
+        const summary = document.createElement('div');
+        summary.style.cssText = 'padding:12px 14px;border-radius:12px;background:rgba(30,41,59,.88);border:1px solid rgba(250,204,21,.45);color:#fff8dc;font:700 16px/1.45 HVBV-UTM,sans-serif';
+        summary.innerHTML = `
+            <div style="font-size:19px;color:#fde047">Tầng ${ain.currentFloor} • Kế tiếp: ${escapeHtml(ain.nextStageName)} (${ain.nextStageWaveCount} đợt địch)</div>
+            <div style="margin-top:4px;font-size:15px;color:#cbd5e1">Lực chiến đề nghị: <b style="color:#7dd3fc">${fmt(ain.recommendFight)}</b> • Tầng cao nhất đã vượt: <b style="color:#86efac">${ain.highestClearedFloor}</b></div>
+            <div style="margin-top:4px;font-size:14px;color:#fca5a5">Điều kiện Luật 117: Cấp ≥ ${ain.unlockRoleLv}, ra trận ≥ ${ain.minHeroRequired} anh hùng &amp; cuối trận sống sót ≥ ${ain.minHeroRequired} anh hùng.</div>
+        `;
+        board.appendChild(summary);
+
+        // Tiến độ 10 ải trong tầng
+        const stagesRow = document.createElement('div');
+        stagesRow.style.cssText = 'display:grid;grid-template-columns:repeat(5,1fr);gap:8px';
+        for (let i = 1; i <= 10; i++) {
+            const done = i <= ain.clearedStagesInFloor;
+            const cur = i === ain.clearedStagesInFloor + 1;
+            const pill = document.createElement('div');
+            pill.style.cssText = `padding:10px 6px;border-radius:10px;text-align:center;font:800 15px HVBV-UTM,sans-serif;`
+                + `background:${done ? 'rgba(22,101,52,.85)' : cur ? 'rgba(180,83,9,.9)' : 'rgba(30,41,59,.7)'};`
+                + `border:2px solid ${done ? '#4ade80' : cur ? '#fde047' : '#475569'};color:${done ? '#bbf7d0' : cur ? '#fffbeb' : '#94a3b8'}`;
+            pill.textContent = done ? `Ải ${i} ✓` : `Ải ${i}`;
+            stagesRow.appendChild(pill);
+        }
+        board.appendChild(stagesRow);
+
+        // 3 Rương tiến độ mốc 3 / 6 / 10 (Luật 117 #6)
+        const boxTitle = document.createElement('div');
+        boxTitle.style.cssText = 'font:900 17px HVBV-UTM,sans-serif;color:#ffe873;margin-top:4px';
+        boxTitle.textContent = 'Rương Tiến Độ Tầng (Thưởng 1192 Thạch Anh & 1193 Hồng Ngọc)';
+        board.appendChild(boxTitle);
+
+        const boxesWrap = document.createElement('div');
+        boxesWrap.style.cssText = 'display:flex;gap:10px';
+        (ain.boxes || []).forEach(b => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'hvu-clickable';
+            btn.style.cssText = `flex:1;padding:12px 8px;border-radius:12px;border:2px solid ${b.claimable ? '#fde047' : b.claimed ? '#4ade80' : '#475569'};`
+                + `background:${b.claimable ? 'linear-gradient(180deg,#d97706,#92400e)' : b.claimed ? 'rgba(20,83,45,.75)' : 'rgba(30,41,59,.8)'};`
+                + 'color:#fff;font:800 15px/1.35 HVBV-UTM,sans-serif;cursor:pointer';
+            btn.innerHTML = `<div>Rương Ải ${b.requireStage}</div><div style="font-size:13px;color:${b.claimable ? '#fef08a' : '#cbd5e1'}">${b.claimed ? 'Đã nhận' : b.claimable ? (b.firstTime ? 'Nhận (Lần đầu)!' : 'Nhận ngay!') : 'Chưa đạt'}</div>`;
+            btn.onclick = (ev) => {
+                ev.stopPropagation();
+                if (!b.claimable) {
+                    showToast(b.claimed ? 'Rương này đã nhận.' : `Cần vượt ải ${b.requireStage} để nhận rương.`, true);
+                    return;
+                }
+                withActionLock(async () => {
+                    try {
+                        ain = await GameApi.claimOriginalAincradBox(b.boxIndex);
+                        renderAin();
+                        if (typeof onUpdated === 'function') await onUpdated();
+                        await refreshState();
+                        showToast(ain.message || 'Đã nhận rương Ain Grande!');
+                    } catch (err) {
+                        showToast(err.message || 'Không nhận được rương.', true);
+                    }
+                });
+            };
+            boxesWrap.appendChild(btn);
+        });
+        board.appendChild(boxesWrap);
+    };
+
+    ui.click('Button_fight', () => withActionLock(async () => {
+        try {
+            const res = await GameApi.challengeOriginalAincrad();
+            ain = res.overview || ain;
+            if (res.battle) {
+                await playBattle(res.battle);
+            }
+            renderAin();
+            if (typeof onUpdated === 'function') await onUpdated();
+            await refreshState();
+            showToast(res.message || (res.survivalMet ? 'Vượt ải thành công!' : 'Chưa đạt điều kiện vượt ải.'), !res.survivalMet);
+        } catch (err) {
+            showToast(err.message || 'Không thể khiêu chiến Ain Grande.', true);
+        }
+    }));
+
+    renderAin();
+}
+
+/** Màn Giải Phong Ấn & Chúc Phúc Thần Khí (UIMagicWish.csb — TAB_ArtifactReopen & TAB_ArtifactBlessing, Luật 116) */
+async function openMagicWishPopup(onChanged) {
+    let wish = null;
+    try {
+        wish = await GameApi.getOriginalArtifactWish();
+    } catch (e) {
+        showToast(e.message || 'Không tải được Chúc Phúc Thần Khí.', true);
+        return;
+    }
+
+    const ui = await openHvbvScreen('UIMagicWish', { touchClose: false });
+    ['Panel_magic_ob_att', 'Panel_wish', 'Panel_unseal', 'Panel_max', 'Panel_effect_up', 'Button_skill_show']
+        .forEach(n => ui.all(n).forEach(e => ui.hide(e)));
+    ui.click('Button_back', () => ui.close());
+    ui.click('Button_explain', () => openRuleModal({ title: 'Quy Tắc Chúc Phúc & Giải Phong Ấn', sections: WISH_RULE_116 }));
+
+    // Khung điều khiển Giải Phong Ấn + Chúc Phúc + Ain Grande + Luyện Hóa đặt gọn trong vùng dưới Panel_culture (Image_5)
+    const panel = document.createElement('div');
+    panel.className = 'hvu cl-magic-wish-panel';
+    panel.style.cssText = 'left:30px;bottom:192px;width:660px;height:366px;padding:12px 14px;border-radius:16px;'
+        + 'background:rgba(20,16,38,.94);border:2px solid #d4af5a;display:flex;flex-direction:column;gap:8px;z-index:18;box-sizing:border-box';
+    ui.root.appendChild(panel);
+
+    const renderWish = () => {
+        if (!wish) return;
+        ui.text('Text_all_wish', 'Chúc phúc');
+        ui.text('Text_all_lv', `Lv.${wish.blessingLv}/${wish.blessingCapForReopen || 0}`);
+
+        // 5 Thần Khí quanh vòng tròn (Panel_magic_1..5)
+        const extras = wish.magicExtraTargets || [];
+        for (let i = 1; i <= 5; i++) {
+            const p = ui.el(`Panel_magic_${i}`);
+            if (!p) continue;
+            const m = extras[i - 1];
+            const showImg = p.querySelector('[data-n="Image_magic_show"]');
+            if (showImg && m) setBg(showImg, `${ICON_MAGIC}magic_${m.icon || (60000 + i)}.png`);
+            const noOpen = p.querySelector('[data-n="Image_no_open"]');
+            if (noOpen) ui.show(noOpen, !m || Number(m.extraTargetBps || 0) <= 0);
+            const badge = p.querySelector('[data-n="Image_magic_unseal"]');
+            if (badge) {
+                badge.textContent = m && m.extraTargetBps > 0 ? `+1 mục tiêu ${Math.round(m.extraTargetBps / 100)}%` : 'Chưa giải phong';
+                badge.style.display = 'flex';
+                badge.style.alignItems = 'center';
+                badge.style.justifyContent = 'center';
+                badge.style.color = '#ffe873';
+                badge.style.font = '800 13px HVBV-UTM,sans-serif';
+                badge.style.textShadow = '0 1px 2px #000';
+            }
+        }
+
+        const blessAttrTxt = (wish.blessingAttrs || []).map(x => `${x.name} ${fmtAttrVal(x)}`).join(' • ') || 'Chưa kích hoạt';
+        const reopenCostTxt = (wish.reopenCost || []).map(c => `${c.name}: ${fmtCompact(c.owned)}/${fmtCompact(c.required)}`).join(' • ') || 'Tối đa';
+        const blessCostTxt = (wish.blessingCost || []).map(c => `${c.name}: ${fmtCompact(c.owned)}/${fmtCompact(c.required)}`).join(' • ') || 'Tối đa';
+
+        panel.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                <div style="color:#fde047;font:900 18px HVBV-UTM,sans-serif">Giải Phong Ấn: Bậc ${wish.reopenLv}/${wish.maxReopenLv} • Chúc Phúc: Lv.${wish.blessingLv}/${wish.blessingCapForReopen}</div>
+                <div style="display:flex;gap:6px">
+                    <button type="button" class="cl-wish-ain-btn hvu-clickable" style="padding:5px 10px;border-radius:8px;border:1.5px solid #38bdf8;background:#0369a1;color:#fff;font:800 14px HVBV-UTM,sans-serif;cursor:pointer">Ain Grande</button>
+                    <button type="button" class="cl-wish-smelt-btn hvu-clickable" style="padding:5px 10px;border-radius:8px;border:1.5px solid #c084fc;background:#6b21a8;color:#fff;font:800 14px HVBV-UTM,sans-serif;cursor:pointer">Luyện Hóa</button>
+                </div>
+            </div>
+            <div style="padding:8px 10px;border-radius:10px;background:rgba(30,41,59,.85);color:#e2e8f0;font:700 14px/1.38 HVBV-UTM,sans-serif">
+                <div><b style="color:#7dd3fc">Hiệu quả Giải Phong Ấn kế:</b> ${escapeHtml(wish.nextReopenDesc || '')} (Yêu cầu Lv.${wish.nextReopenNeedRoleLv})</div>
+                <div style="margin-top:3px"><b style="color:#86efac">Buff Chúc Phúc toàn đội (I2):</b> ${escapeHtml(blessAttrTxt)} • <b style="color:#fde047">ST kỹ năng +${(Number(wish.blessingAttGetBps || 0) / 100).toFixed(1)}%</b> Công tướng yếu nhất (Luật 116)</div>
+            </div>
+            <div style="display:flex;gap:10px;flex:1">
+                <div style="flex:1;padding:10px;border-radius:12px;background:rgba(69,10,10,.55);border:1.5px solid #f87171;display:flex;flex-direction:column;justify-content:space-between;gap:6px">
+                    <div style="color:#fecaca;font:800 15px HVBV-UTM,sans-serif">Giải Phong Ấn (1193)</div>
+                    <div style="color:#fff;font:700 13px HVBV-UTM,sans-serif">${escapeHtml(reopenCostTxt)}</div>
+                    <button type="button" class="cl-wish-reopen-btn hvu-clickable" style="padding:9px;border-radius:10px;border:2px solid #fca5a5;background:${wish.canReopen ? 'linear-gradient(180deg,#dc2626,#991b1b)' : '#475569'};color:#fff;font:900 16px HVBV-UTM,sans-serif;cursor:pointer">Giải Phong Ấn</button>
+                </div>
+                <div style="flex:1;padding:10px;border-radius:12px;background:rgba(20,83,45,.5);border:1.5px solid #4ade80;display:flex;flex-direction:column;justify-content:space-between;gap:6px">
+                    <div style="color:#bbf7d0;font:800 15px HVBV-UTM,sans-serif">Chúc Phúc (1192 + Vàng)</div>
+                    <div style="color:#fff;font:700 13px HVBV-UTM,sans-serif">${escapeHtml(blessCostTxt)}</div>
+                    <button type="button" class="cl-wish-bless-btn hvu-clickable" style="padding:9px;border-radius:10px;border:2px solid #86efac;background:${wish.canBless ? 'linear-gradient(180deg,#16a34a,#166534)' : '#475569'};color:#fff;font:900 16px HVBV-UTM,sans-serif;cursor:pointer">Chúc Phúc +1</button>
+                </div>
+            </div>
+            <div style="text-align:center;color:#cbd5e1;font:700 13px HVBV-UTM,sans-serif">
+                Thạch Anh (1192): ${fmt(wish.stone1192Owned)} • Hồng Ngọc (1193): ${fmt(wish.stone1193Owned)} • Huyễn Hồn Thần (1054): ${fmt(wish.token1054Owned)}
+            </div>
+        `;
+
+        panel.querySelector('.cl-wish-reopen-btn')?.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            withActionLock(async () => {
+                try {
+                    wish = await GameApi.reopenOriginalArtifact();
+                    renderWish();
+                    if (typeof onChanged === 'function') await onChanged();
+                    await refreshState();
+                    showToast(wish.message || 'Giải Phong Ấn thành công!');
+                } catch (err) {
+                    showToast(err.message || 'Chưa đủ điều kiện Giải Phong Ấn.', true);
+                }
+            });
+        });
+        panel.querySelector('.cl-wish-bless-btn')?.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            withActionLock(async () => {
+                try {
+                    wish = await GameApi.blessOriginalArtifact();
+                    renderWish();
+                    if (typeof onChanged === 'function') await onChanged();
+                    await refreshState();
+                    showToast(wish.message || 'Chúc Phúc thành công!');
+                } catch (err) {
+                    showToast(err.message || 'Chưa đủ điều kiện Chúc Phúc.', true);
+                }
+            });
+        });
+        panel.querySelector('.cl-wish-ain-btn')?.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            openAincradPopup(async () => {
+                wish = await GameApi.getOriginalArtifactWish();
+                renderWish();
+                if (typeof onChanged === 'function') await onChanged();
+            });
+        });
+        panel.querySelector('.cl-wish-smelt-btn')?.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            openSmeltPopup(wish, async (fresh) => {
+                wish = fresh;
+                renderWish();
+                if (typeof onChanged === 'function') await onChanged();
+            });
+        });
+    };
+
+    renderWish();
+}
+
 function renderMagic() {
     if (!activeUi || !overview) return;
     const ui = activeUi;
@@ -207,6 +566,7 @@ function renderMagic() {
                     overview = res.overview;
                     await refreshState();
                     renderMagic();
+                    window.dispatchEvent(new Event('hvbv:refresh-mission-dot'));
                     showToast(res.message || `Đã mở khóa ${a.name}!`);
                 } catch (e) {
                     showToast(e.message || 'Không thể mở khóa Thần Khí.', true);
@@ -429,6 +789,7 @@ function renderMagic() {
             overview = res.overview;
             await refreshState();
             renderMagic();
+            window.dispatchEvent(new Event('hvbv:refresh-mission-dot'));
             showToast(res.message);
         } catch (e) {
             showToast(e.message || 'Không thể đổi trạng thái trang bị.', true);
@@ -466,9 +827,22 @@ export async function openMagic() {
     const eqIdx = (overview.artifacts || []).findIndex(a => a.equipped);
     selectedIdx = eqIdx >= 0 ? eqIdx : 0;
 
-    ['Image_18add', 'Button_wish', 'Panel_effect_wish', 'Button_model_show', 'Panel_magic_ob_att',
+    ['Image_18add', 'Panel_effect_wish', 'Button_model_show', 'Panel_magic_ob_att',
         'Panel_task_content', 'Panel_skill_bonus', 'Panel_skill_add', 'Image_seal']
         .forEach(n => ui.all(n).forEach(e => ui.hide(e)));
+
+    // Hiển thị nút Chúc Phúc / Giải Phong Ấn / Ain Grande (Button_wish trên UIMagic.json)
+    const wishBtn = ui.el('Button_wish');
+    if (wishBtn) {
+        ui.show(wishBtn, true);
+        wishBtn.title = 'Giải Phong Ấn, Chúc Phúc Thần Khí & Ain Grande (Luật 116 & 117)';
+        const wt = wishBtn.querySelector('.hvu-text');
+        if (wt) wt.textContent = 'Chúc Phúc';
+        ui.click(wishBtn, () => openMagicWishPopup(async () => {
+            overview = await GameApi.getOriginalArtifacts();
+            renderMagic();
+        }));
+    }
 
     ui.click('Button_left', () => {
         const len = (overview?.artifacts || []).length;

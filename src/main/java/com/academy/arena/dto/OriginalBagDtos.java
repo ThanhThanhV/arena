@@ -33,20 +33,29 @@ public final class OriginalBagDtos {
             List<GiftChoiceDto> giftChoices
     ) { }
 
+    public record EquipmentAttrDto(int attributeId, String name, String val) { }
+
     public record OriginalBagEquipmentDto(
             long id,
             int configId,
             String name,
             int itemType,
             int quality,
+            int star,
+            int icon,
+            long sellPrice,
             int enhanceLevel,
-            Long equippedHeroId
+            Long equippedHeroId,
+            int score,
+            List<EquipmentAttrDto> stats
     ) { }
 
     public record BagOverviewDto(
             List<BagItemDto> items,
             List<BagItemDto> shards,
-            List<OriginalBagEquipmentDto> equipments
+            List<OriginalBagEquipmentDto> equipments,
+            int composableShardCount,
+            int openableChestCount
     ) { }
 
     public record BagActionResultDto(

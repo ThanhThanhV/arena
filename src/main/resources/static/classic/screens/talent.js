@@ -112,7 +112,7 @@ export async function openHvbvLearnTalent(hero, slotIndex) {
 
     const bagByCode = () => {
         const m = new Map();
-        (state.data?.talentItems || []).filter(t => !t.equippedHeroId).forEach(t => {
+        (state.data?.talentItems || []).filter(t => !t.equippedHeroId && !t.equippedOriginalHeroInstanceId).forEach(t => {
             const cur = m.get(t.talentCode);
             if (!cur) m.set(t.talentCode, { best: t, count: 1, byGrade: { [t.grade]: 1 } });
             else {
@@ -265,7 +265,7 @@ export async function openHvbvTalentSkillUp(hero, slot, helpers = {}) {
                 cost.appendChild(sh.root);
             });
 
-            const unequippedBag = (state.data?.talentItems || []).filter(t => !t.equippedHeroId);
+            const unequippedBag = (state.data?.talentItems || []).filter(t => !t.equippedHeroId && !t.equippedOriginalHeroInstanceId);
             const cascade = typeof helpers.simulateQuickUpgradeTarget === 'function'
                 ? helpers.simulateQuickUpgradeTarget({ id: s.itemId, talentCode: s.talentCode, grade: s.grade, maxGrade: s.maxGrade }, unequippedBag, p.gold)
                 : { canUpgrade: false };

@@ -8,8 +8,10 @@ import com.academy.arena.domain.catalog.OriginalItemCatalog;
 import com.academy.arena.domain.entity.OriginalArenaState;
 import com.academy.arena.domain.entity.OriginalHeroInstance;
 import com.academy.arena.domain.entity.OriginalItemStack;
+import com.academy.arena.domain.entity.OriginalModeLineup;
 import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.domain.enums.FormationPattern;
+import com.academy.arena.domain.enums.OriginalLineupType;
 import com.academy.arena.dto.BattleReportDto;
 import com.academy.arena.dto.OriginalArenaDtos.ArenaActionResultDto;
 import com.academy.arena.dto.OriginalArenaDtos.ArenaChallengeResultDto;
@@ -26,6 +28,7 @@ import com.academy.arena.dto.OriginalArenaDtos.SeasonChestDto;
 import com.academy.arena.repository.OriginalArenaStateRepository;
 import com.academy.arena.repository.OriginalHeroInstanceRepository;
 import com.academy.arena.repository.OriginalItemStackRepository;
+import com.academy.arena.repository.OriginalModeLineupRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
 import com.academy.arena.service.OriginalArenaOpponentFactory.BotSeed;
 import com.academy.arena.service.OriginalArenaOpponentFactory.BuiltOpponent;
@@ -35,6 +38,8 @@ import com.academy.arena.service.OriginalRewardService.GrantedItem;
 import com.academy.arena.util.GameTime;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -43,6 +48,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.security.SecureRandom;
 import java.time.DayOfWeek;
 import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
@@ -54,6 +60,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 
@@ -65,6 +72,10 @@ public class OriginalArenaService {
 
     public static final int INITIAL_SCORE = 1000;
     public static final int MIN_SCORE = 800;
+    /** TAB_Mail[19]: Thưởng ngày Đấu Trường (I12). */
+    public static final int MAIL_ARENA_DAILY_RANK = 19;
+    /** TAB_Mail[20]: Thưởng mùa giải Đấu Trường (I12). */
+    public static final int MAIL_ARENA_SEASON_RANK = 20;
     private static final int STARTER_TICKETS = 5;
     private static final int DEV_TICKETS_FLOOR = 20;
     private static final int MAX_LOGS = 15;
@@ -92,6 +103,24 @@ public class OriginalArenaService {
     private final Random rng = new SecureRandom();
     private OriginalMissionService missionService;
     private OriginalVideoService videoService;
+    private OriginalMailService mailService;
+    private OriginalModeLineupRepository modeLineupRepo;
+    private PersistenceFlushScope flushScope;
+
+    /** PERF-3: thời gian giữ lực chiến/ảnh tướng đội phòng thủ của người chơi khác cho màn hiển thị. */
+    static final Duration DEFENSE_SUMMARY_TTL = Duration.ofSeconds(30);
+    private record DefenseSummaryKey(Long playerId, String pattern, String slotsJson) { }
+    private final Cache<DefenseSummaryKey, Optional<RivalDto>> defenseSummaryCache = Caffeine.newBuilder()
+            .expireAfterWrite(DEFENSE_SUMMARY_TTL)
+            .maximumSize(5_000)
+            .build();
+    /** Bot cố định (BOT_ROSTER + catalog tĩnh) → thông tin hiển thị không đổi trong suốt vòng đời JVM. */
+    private final Cache<String, RivalDto> botSummaryCache = Caffeine.newBuilder().maximumSize(100).build();
+
+    @Autowired(required = false)
+    public void setFlushScope(PersistenceFlushScope flushScope) {
+        this.flushScope = flushScope;
+    }
 
     @Autowired(required = false)
     public void setVideoService(OriginalVideoService videoService) {
@@ -142,6 +171,16 @@ public class OriginalArenaService {
         this.vipService = vipService;
     }
 
+    @Autowired(required = false)
+    public void setMailService(OriginalMailService mailService) {
+        this.mailService = mailService;
+    }
+
+    @Autowired(required = false)
+    public void setModeLineupRepo(OriginalModeLineupRepository modeLineupRepo) {
+        this.modeLineupRepo = modeLineupRepo;
+    }
+
     @Transactional
     public ArenaOverviewDto getOverview() {
         PlayerProfile me = lockMe();
@@ -160,7 +199,7 @@ public class OriginalArenaService {
     public RivalDto inspectRival(String rivalKey) {
         PlayerProfile me = lockMe();
         OriginalArenaState st = loadAndRefreshState(me, false);
-        Map<String, BuiltOpponent> pool = buildCandidatePool(me);
+        Map<String, BuiltOpponent> pool = buildSummaryPool(me);
         BuiltOpponent opp = pool.get(rivalKey);
         if (opp == null) {
             throw new IllegalArgumentException("Không tìm thấy đối thủ Đấu Trường: " + rivalKey);
@@ -281,7 +320,7 @@ public class OriginalArenaService {
             });
         }
 
-        int rankAfter = computeMyRank(me.getId(), scoreAfter, buildCandidatePool(me));
+        int rankAfter = computeMyRank(me.getId(), scoreAfter, buildSummaryPool(me));
         List<BattleLogDto> logs = parseLogs(st.getBattleLogsJson());
         logs.add(0, new BattleLogDto(
                 String.valueOf(System.nanoTime()),
@@ -299,7 +338,7 @@ public class OriginalArenaService {
         st.setBattleLogsJson(writeJson(logs));
 
         // Refresh rivals after battle
-        Map<String, BuiltOpponent> freshPool = buildCandidatePool(me);
+        Map<String, BuiltOpponent> freshPool = buildSummaryPool(me);
         List<RivalDto> cands = freshPool.values().stream().map(BuiltOpponent::summary).toList();
         st.setRivalsJson(writeJson(opponentFactory.pickFourRivalKeys(scoreAfter, cands, rng)));
 
@@ -308,6 +347,45 @@ public class OriginalArenaService {
 
         if (missionService != null) {
             missionService.recordProgress(me.getId(), OriginalMissionService.TYPE_ARENA_BATTLE, 1);
+            missionService.recordBestRank(me.getId(), OriginalMissionService.TYPE_ARENA_BEST_RANK, rankAfter);
+            if (win) {
+                if (myTeam.totalPower() > opp.summary().power()) {
+                    missionService.recordProgress(me.getId(), OriginalMissionService.TYPE_PVP_HIGHER_POWER_WIN, 1);
+                }
+                if (myTeam.totalPower() >= 100_000L) {
+                    missionService.recordProgress(me.getId(), OriginalMissionService.TYPE_PVP_100K_KILL, 1);
+                }
+            }
+            if (report != null && report.events() != null) {
+                Map<String, Long> dmgByHero = new HashMap<>();
+                Map<String, Long> healByHero = new HashMap<>();
+                for (var ev : report.events()) {
+                    String actor = ev.actorUnitId();
+                    if (actor == null || !actor.startsWith("P_")) continue;
+                    if (ev.amount() > 0) {
+                        var t = ev.type();
+                        if (t == com.academy.arena.domain.enums.BattleEventType.HEAL) {
+                            healByHero.merge(actor, ev.amount(), Long::sum);
+                        } else if (t == com.academy.arena.domain.enums.BattleEventType.BASIC_ATTACK
+                                || t == com.academy.arena.domain.enums.BattleEventType.ACTIVE_SKILL
+                                || t == com.academy.arena.domain.enums.BattleEventType.ULTIMATE
+                                || t == com.academy.arena.domain.enums.BattleEventType.DOT_TICK
+                                || t == com.academy.arena.domain.enums.BattleEventType.PASSIVE_TRIGGER) {
+                            dmgByHero.merge(actor, ev.amount(), Long::sum);
+                        }
+                    }
+                }
+                long maxDmg = dmgByHero.values().stream().mapToLong(Long::longValue).max().orElse(0L);
+                long maxHeal = healByHero.values().stream().mapToLong(Long::longValue).max().orElse(0L);
+                if (maxDmg > 0) {
+                    missionService.recordMaxProgress(me.getId(), OriginalMissionService.TYPE_PVP_SINGLE_DMG,
+                            (int) Math.min(Integer.MAX_VALUE, maxDmg));
+                }
+                if (maxHeal > 0) {
+                    missionService.recordMaxProgress(me.getId(), OriginalMissionService.TYPE_PVP_SINGLE_HEAL,
+                            (int) Math.min(Integer.MAX_VALUE, maxHeal));
+                }
+            }
         }
 
         boolean skipApplied = skip && isSkipUnlocked(me, st);
@@ -359,7 +437,7 @@ public class OriginalArenaService {
         if (today.equals(st.getDailyRewardClaimedDate())) {
             throw new IllegalStateException("Bạn đã nhận thưởng xếp hạng hằng ngày hôm nay rồi.");
         }
-        int myRank = computeMyRank(me.getId(), st.getScore(), buildCandidatePool(me));
+        int myRank = computeMyRank(me.getId(), st.getScore(), buildSummaryPool(me));
         RankRewardDef tier = catalog.everydayRewardForRank(myRank);
         if (tier == null) throw new IllegalStateException("Không tìm thấy mốc thưởng hạng ngày.");
         st.setDailyRewardClaimedDate(today);
@@ -383,7 +461,7 @@ public class OriginalArenaService {
         if (seasonKey.equals(st.getSeasonRewardClaimedKey())) {
             throw new IllegalStateException("Bạn đã nhận thưởng mùa này rồi.");
         }
-        int myRank = computeMyRank(me.getId(), st.getScore(), buildCandidatePool(me));
+        int myRank = computeMyRank(me.getId(), st.getScore(), buildSummaryPool(me));
         RankRewardDef tier = catalog.endRewardForRank(myRank);
         if (tier == null) throw new IllegalStateException("Không tìm thấy mốc thưởng kết mùa.");
         st.setSeasonRewardClaimedKey(seasonKey);
@@ -451,10 +529,68 @@ public class OriginalArenaService {
                 }
             }
         }
+        if (seen.isEmpty()) {
+            throw new IllegalStateException("Đội hình phòng thủ phải có ít nhất 1 tướng gốc.");
+        }
+        while (cleanIds.size() < FormationPattern.MAX_TEAM_SIZE) {
+            cleanIds.add(null);
+        }
         st.setDefensePattern(pattern.name());
         st.setDefenseSlotsJson(writeJson(cleanIds));
         stateRepo.save(st);
+        syncRankDefenseModeLineup(me.getId(), pattern, cleanIds);
         return buildOverview(me, st);
+    }
+
+    /** Tích hợp I4 + I13: đồng bộ đội hình Phòng Thủ Đấu Trường vào {@code original_mode_lineups} (loại 6 RANKDEF). */
+    private void syncRankDefenseModeLineup(Long playerId, FormationPattern pattern, List<Long> slotIds) {
+        if (modeLineupRepo == null) return;
+        OriginalModeLineup lineup = modeLineupRepo
+                .findByPlayerIdAndLineupType(playerId, OriginalLineupType.RANKDEF.getCode())
+                .orElseGet(() -> {
+                    OriginalModeLineup created = new OriginalModeLineup();
+                    created.setPlayerId(playerId);
+                    created.setLineupType(OriginalLineupType.RANKDEF.getCode());
+                    return created;
+                });
+        lineup.setFormationPattern(pattern);
+        for (int i = 0; i < FormationPattern.MAX_TEAM_SIZE; i++) {
+            lineup.setSlotInstanceId(i, i < slotIds.size() ? slotIds.get(i) : null);
+        }
+        lineup.setUpdatedAt(Instant.now());
+        modeLineupRepo.save(lineup);
+    }
+
+    private record ResolvedDefense(FormationPattern pattern, List<Long> slotIds, String slotsJson) { }
+
+    /**
+     * Đọc đội hình phòng thủ ưu tiên từ {@code original_mode_lineups} (RANKDEF=6 — tự dọn khi tướng bị tiêu hao I13),
+     * fallback sang {@code OriginalArenaState.defenseSlotsJson} cho dữ liệu cũ.
+     */
+    private ResolvedDefense resolveDefense(Long playerId, OriginalArenaState st) {
+        if (modeLineupRepo != null) {
+            Optional<OriginalModeLineup> savedOpt = modeLineupRepo.findByPlayerIdAndLineupType(
+                    playerId, OriginalLineupType.RANKDEF.getCode());
+            if (savedOpt.isPresent()) {
+                OriginalModeLineup saved = savedOpt.get();
+                FormationPattern pat = saved.getFormationPattern() != null && saved.getFormationPattern().isOriginalApkArrangement()
+                        ? saved.getFormationPattern()
+                        : parsePattern(st.getDefensePattern());
+                List<Long> ids = new ArrayList<>(FormationPattern.MAX_TEAM_SIZE);
+                boolean hasAny = false;
+                for (int i = 0; i < FormationPattern.MAX_TEAM_SIZE; i++) {
+                    Long id = saved.getSlotInstanceId(i);
+                    ids.add(id);
+                    if (id != null) hasAny = true;
+                }
+                if (hasAny) {
+                    return new ResolvedDefense(pat, ids, writeJson(ids));
+                }
+            }
+        }
+        FormationPattern pat = parsePattern(st.getDefensePattern());
+        List<Long> ids = parseLongList(st.getDefenseSlotsJson());
+        return new ResolvedDefense(pat, ids, st.getDefenseSlotsJson());
     }
 
     // ------------------------------------------------------------------ Helpers
@@ -480,7 +616,25 @@ public class OriginalArenaService {
         });
 
         boolean dirty = false;
+        Map<String, BuiltOpponent> rolloverPool = null;
         if (!today.equals(st.getDailyDate())) {
+            // Tích hợp I12: khi qua ngày mới (0h), nếu thưởng xếp hạng ngày trước chưa nhận tay -> gửi qua Thư TAB_Mail[19]
+            if (st.getDailyDate() != null
+                    && !st.getDailyDate().equals(st.getDailyRewardClaimedDate())
+                    && mailService != null) {
+                rolloverPool = buildSummaryPool(me);
+                int prevRank = computeMyRank(me.getId(), st.getScore(), rolloverPool);
+                RankRewardDef tier = catalog.everydayRewardForRank(prevRank);
+                if (tier != null) {
+                    List<ItemStack> rolled = dropService.roll(tier.dropId(), rng);
+                    if (rolled.isEmpty()) rolled = dropService.preview(tier.dropId());
+                    if (!rolled.isEmpty()) {
+                        mailService.sendSystemMail(me.getId(), MAIL_ARENA_DAILY_RANK,
+                                List.of(String.valueOf(prevRank)), rolled);
+                    }
+                }
+                st.setDailyRewardClaimedDate(st.getDailyDate());
+            }
             st.setDailyDate(today);
             st.setFreeAttacksUsedToday(0);
             st.setPraiseCountToday(0);
@@ -488,6 +642,26 @@ public class OriginalArenaService {
             dirty = true;
         }
         if (!season.equals(st.getSeasonKey())) {
+            // Tích hợp I12 + Luật 17 (TAB_Describe[1127]): gửi thưởng kết mùa chưa nhận qua Thư TAB_Mail[20],
+            // rồi tổng kết điểm về 70% hiện tại (tối thiểu 1000).
+            if (st.getSeasonKey() != null && !st.getSeasonKey().isBlank()) {
+                if (!st.getSeasonKey().equals(st.getSeasonRewardClaimedKey()) && mailService != null) {
+                    if (rolloverPool == null) rolloverPool = buildSummaryPool(me);
+                    int prevRank = computeMyRank(me.getId(), st.getScore(), rolloverPool);
+                    RankRewardDef tier = catalog.endRewardForRank(prevRank);
+                    if (tier != null) {
+                        List<ItemStack> rolled = dropService.roll(tier.dropId(), rng);
+                        if (rolled.isEmpty()) rolled = dropService.preview(tier.dropId());
+                        if (!rolled.isEmpty()) {
+                            mailService.sendSystemMail(me.getId(), MAIL_ARENA_SEASON_RANK,
+                                    List.of(String.valueOf(prevRank)), rolled);
+                        }
+                    }
+                    st.setSeasonRewardClaimedKey(st.getSeasonKey());
+                }
+                int softResetScore = Math.max(INITIAL_SCORE, (int) Math.floor(st.getScore() * 0.70));
+                st.setScore(softResetScore);
+            }
             st.setSeasonKey(season);
             st.setSeasonBattleCount(0);
             st.setSeasonChestMask(0);
@@ -507,7 +681,7 @@ public class OriginalArenaService {
 
         List<String> rivalKeys = parseStrList(st.getRivalsJson());
         if (forceRefreshRivals || rivalKeys.isEmpty()) {
-            Map<String, BuiltOpponent> pool = buildCandidatePool(me);
+            Map<String, BuiltOpponent> pool = buildSummaryPool(me);
             List<RivalDto> cands = pool.values().stream().map(BuiltOpponent::summary).toList();
             st.setRivalsJson(writeJson(opponentFactory.pickFourRivalKeys(st.getScore(), cands, rng)));
             dirty = true;
@@ -520,7 +694,7 @@ public class OriginalArenaService {
     }
 
     private ArenaOverviewDto buildOverview(PlayerProfile me, OriginalArenaState st) {
-        Map<String, BuiltOpponent> pool = buildCandidatePool(me);
+        Map<String, BuiltOpponent> pool = buildSummaryPool(me);
         CombatTeamBuilderService.TeamBuild myTeam = teamBuilder.buildActiveFormationTeam(me);
         long myPower = myTeam != null ? myTeam.totalPower() : 0L;
         String myHead = resolveHeadModel(myTeam);
@@ -657,6 +831,59 @@ public class OriginalArenaService {
     }
 
     private Map<String, BuiltOpponent> buildCandidatePool(PlayerProfile me) {
+        // PERF-2: dựng tới 20 đội phòng thủ người chơi thật trong 1 khối FlushMode.MANUAL (tránh dirty-check O(n²))
+        return PersistenceFlushScope.readMostly(flushScope, () -> buildCandidatePoolInternal(me));
+    }
+
+    /**
+     * PERF-3: pool chỉ cần thông tin hiển thị (bảng xếp hạng, 4 đối thủ, tính hạng, xem đối thủ) — KHÔNG chứa CombatUnit.
+     * Lực chiến + ảnh tướng đội phòng thủ của người chơi khác được cache {@link #DEFENSE_SUMMARY_TTL} theo
+     * (playerId, trận pháp, ô phòng thủ); tên/cấp/điểm/hạng luôn lấy mới từ DB. Trận đấu thật vẫn dùng
+     * {@link #buildCandidatePool(PlayerProfile)} dựng đầy đủ từ dữ liệu hiện tại.
+     */
+    private Map<String, BuiltOpponent> buildSummaryPool(PlayerProfile me) {
+        return PersistenceFlushScope.readMostly(flushScope, () -> buildSummaryPoolInternal(me));
+    }
+
+    private Map<String, BuiltOpponent> buildSummaryPoolInternal(PlayerProfile me) {
+        Map<String, BuiltOpponent> pool = new LinkedHashMap<>();
+        int idx = 1;
+        for (BotSeed bot : opponentFactory.botRoster()) {
+            final int botRank = idx++;
+            RivalDto botSummary = botSummaryCache.get(bot.key(),
+                    k -> opponentFactory.buildBotOpponent(bot, botRank).summary());
+            pool.put(bot.key(), new BuiltOpponent(botSummary, List.of(), null, null));
+        }
+        List<OriginalArenaState> others = stateRepo.findAllByOrderByScoreDescIdAsc();
+        int realAdded = 0;
+        for (OriginalArenaState otherSt : others) {
+            if (otherSt.getPlayerId().equals(me.getId())) continue;
+            if (realAdded >= 20) break;
+            PlayerProfile otherProf = playerRepo.findById(otherSt.getPlayerId()).orElse(null);
+            if (otherProf == null) continue;
+            ResolvedDefense otherDef = resolveDefense(otherProf.getId(), otherSt);
+            DefenseSummaryKey key = new DefenseSummaryKey(
+                    otherProf.getId(), otherDef.pattern().name(), otherDef.slotsJson());
+            Optional<RivalDto> template = defenseSummaryCache.get(key, k -> {
+                CombatTeamBuilderService.TeamBuild defBuild = teamBuilder.buildOriginalDefenseEnemyTeam(
+                        otherProf, otherDef.pattern(), otherDef.slotIds());
+                if (defBuild == null || defBuild.units().isEmpty()) return Optional.empty();
+                return Optional.of(opponentFactory.buildRealOpponent(otherProf, otherSt, 0, defBuild).summary());
+            });
+            if (template.isEmpty()) continue;
+            RivalDto t = template.get();
+            String name = otherProf.getUsername() != null && !otherProf.getUsername().isBlank()
+                    ? otherProf.getUsername() : ("Học Viên #" + otherProf.getId());
+            RivalDto summary = new RivalDto(
+                    t.rivalKey(), true, otherProf.getId(), name, t.title(), otherProf.getPlayerLevel(),
+                    otherSt.getScore(), idx++, t.power(), t.headModelId(), t.heroes());
+            pool.put(summary.rivalKey(), new BuiltOpponent(summary, List.of(), null, otherProf.getId()));
+            realAdded++;
+        }
+        return pool;
+    }
+
+    private Map<String, BuiltOpponent> buildCandidatePoolInternal(PlayerProfile me) {
         Map<String, BuiltOpponent> pool = new LinkedHashMap<>();
         int idx = 1;
         for (BotSeed bot : opponentFactory.botRoster()) {
@@ -670,9 +897,9 @@ public class OriginalArenaService {
             if (realAdded >= 20) break;
             PlayerProfile otherProf = playerRepo.findById(otherSt.getPlayerId()).orElse(null);
             if (otherProf == null) continue;
-            FormationPattern pat = parsePattern(otherSt.getDefensePattern());
-            List<Long> defSlots = parseLongList(otherSt.getDefenseSlotsJson());
-            CombatTeamBuilderService.TeamBuild defBuild = teamBuilder.buildOriginalDefenseEnemyTeam(otherProf, pat, defSlots);
+            ResolvedDefense otherDef = resolveDefense(otherProf.getId(), otherSt);
+            CombatTeamBuilderService.TeamBuild defBuild = teamBuilder.buildOriginalDefenseEnemyTeam(
+                    otherProf, otherDef.pattern(), otherDef.slotIds());
             if (defBuild == null || defBuild.units().isEmpty()) continue;
             BuiltOpponent built = opponentFactory.buildRealOpponent(otherProf, otherSt, idx++, defBuild);
             pool.put(built.summary().rivalKey(), built);
@@ -690,8 +917,9 @@ public class OriginalArenaService {
     }
 
     private DefenseLineupDto buildDefenseDto(PlayerProfile me, OriginalArenaState st, CombatTeamBuilderService.TeamBuild fallbackTeam) {
-        FormationPattern pat = parsePattern(st.getDefensePattern());
-        List<Long> slotIds = parseLongList(st.getDefenseSlotsJson());
+        ResolvedDefense def = resolveDefense(me.getId(), st);
+        FormationPattern pat = def.pattern();
+        List<Long> slotIds = def.slotIds();
         CombatTeamBuilderService.TeamBuild defTeam = teamBuilder.buildOriginalDefenseEnemyTeam(me, pat, slotIds);
         if (defTeam == null) defTeam = fallbackTeam;
         List<HeroPreviewDto> heroes = new ArrayList<>();

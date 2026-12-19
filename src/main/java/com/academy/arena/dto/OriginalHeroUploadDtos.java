@@ -3,6 +3,7 @@ package com.academy.arena.dto;
 import com.academy.arena.service.OriginalRewardService.GrantedItem;
 
 import java.util.List;
+import java.util.Map;
 
 /** DTO cho Điện Anh Linh ({@code UIHeroUpload} — {@code TAB_HeroSoul} & {@code TAB_HeroSoulReward}). */
 public final class OriginalHeroUploadDtos {
@@ -21,7 +22,9 @@ public final class OriginalHeroUploadDtos {
             String headIcon,
             String modelId,
             String dialogue,
-            int rebornGemCost
+            int rebornGemCost,
+            int rebornDollItemId,
+            String rebornDollName
     ) { }
 
     public record EligibleHeroDto(
@@ -33,7 +36,9 @@ public final class OriginalHeroUploadDtos {
             int level,
             int score,
             String headIcon,
-            boolean hasSoulBonus
+            boolean hasSoulBonus,
+            int sendBackDollItemId,
+            String sendBackDollName
     ) { }
 
     public record AchievementTierDto(
@@ -57,10 +62,20 @@ public final class OriginalHeroUploadDtos {
             List<ItemPreviewDto> dailyRewardPreview,
             List<UploadedSoulDto> uploaded,
             List<EligibleHeroDto> eligible,
-            List<AchievementTierDto> achievements
+            List<AchievementTierDto> achievements,
+            // F21 — Mở rộng chuẩn APK (maxsouce, công thức ô GV[10468/10470/10471]+TAB_Vip[60007], Búp Bê phe, chấm đỏ I8)
+            int peakScore,
+            int baseSlots,
+            int levelBonusSlots,
+            int vipBonusSlots,
+            int vipLevel,
+            Map<Integer, Long> sameRaceDollCounts,
+            boolean hasRedDot
     ) { }
 
     public record UploadRequestDto(List<Long> instanceIds) { }
+
+    public record RebornRequestDto(boolean useSameRaceDoll, Long fodderHeroInstanceId) { }
 
     public record ActionResultDto(
             String message,

@@ -75,7 +75,69 @@ public final class OriginalHeroLoadoutDtos {
             String talentCode,
             String talentName,
             int grade,
-            String description
+            String description,
+            int maxGrade,
+            String nextGradeDescription,
+            int availableMergeCopies,
+            int requiredMergeCopies,
+            long mergeGoldCost,
+            boolean canMerge,
+            boolean canQuickMerge,
+            int slotType,
+            int chipItemId,
+            int nextUpgradeChipNeed,
+            int availableBaseChips,
+            int nextUpgradeMatItemId,
+            String nextUpgradeMatName,
+            long nextUpgradeMatNeed,
+            long nextUpgradeMatOwned,
+            boolean canLearnUpgrade,
+            int forgetCostItemId,
+            long forgetCostAmount,
+            int forgetRefundItemId,
+            long forgetRefundAmount
+    ) {
+        public TalentSlotStateDto(
+                int slotIndex,
+                int requiredStars,
+                boolean unlocked,
+                Long equippedItemId,
+                String talentCode,
+                String talentName,
+                int grade,
+                String description,
+                int maxGrade,
+                String nextGradeDescription,
+                int availableMergeCopies,
+                int requiredMergeCopies,
+                long mergeGoldCost,
+                boolean canMerge,
+                boolean canQuickMerge
+        ) {
+            this(slotIndex, requiredStars, unlocked, equippedItemId, talentCode, talentName,
+                    grade, description, maxGrade, nextGradeDescription, availableMergeCopies,
+                    requiredMergeCopies, mergeGoldCost, canMerge, canQuickMerge,
+                    9001, 0, 0, 0, 0, null, 0L, 0L, false, 8002, 50L, 8028, 0L);
+        }
+    }
+
+    public record TalentUpgradeResultDto(
+            String message,
+            OriginalHeroLoadoutDto loadout,
+            int newGrade,
+            int chipsConsumed,
+            int matItemId,
+            long matConsumed
+    ) {
+    }
+
+    public record TalentForgetResultDto(
+            String message,
+            OriginalHeroLoadoutDto loadout,
+            int costItemId,
+            long costSpent,
+            int refundItemId,
+            long refundAmount
     ) {
     }
 
@@ -106,8 +168,36 @@ public final class OriginalHeroLoadoutDtos {
             String baseStatText,
             Integer subStatType,
             Integer subStatValue,
-            String subStatText
+            String subStatText,
+            Integer pendingSubStatType,
+            Integer pendingSubStatValue,
+            String pendingSubStatText,
+            int washCount
     ) {
+        public RelicBriefDto(
+                long id,
+                String slotType,
+                String slotName,
+                String setType,
+                String setName,
+                String grade,
+                String gradeName,
+                int stars,
+                int enhanceLevel,
+                Integer originalConfigId,
+                int originalIconId,
+                String originalName,
+                String originalSetName,
+                String originalSlotName,
+                String baseStatText,
+                Integer subStatType,
+                Integer subStatValue,
+                String subStatText
+        ) {
+            this(id, slotType, slotName, setType, setName, grade, gradeName, stars, enhanceLevel,
+                    originalConfigId, originalIconId, originalName, originalSetName, originalSlotName,
+                    baseStatText, subStatType, subStatValue, subStatText, null, null, null, 0);
+        }
     }
 
     public record RuneRefineResultDto(
@@ -121,6 +211,31 @@ public final class OriginalHeroLoadoutDtos {
             String message,
             RelicBriefDto relic,
             long gemsRemaining
+    ) {
+    }
+
+    public record RelicSynthesizeResultDto(
+            String message,
+            RelicBriefDto relic,
+            int foddersConsumed,
+            long goldSpent,
+            long goldRemaining
+    ) {
+    }
+
+    public record RelicExchangeResultDto(
+            String message,
+            RelicBriefDto relic,
+            long gemsSpent,
+            long gemsRemaining
+    ) {
+    }
+
+    public record RelicSellResultDto(
+            String message,
+            long goldEarned,
+            long essenceEarned,
+            long goldTotal
     ) {
     }
 
@@ -178,6 +293,45 @@ public final class OriginalHeroLoadoutDtos {
             int smeltedCount,
             long goldGained,
             long forgePointsGained
+    ) {
+    }
+
+    public record EquipAutoComposeItemDto(
+            int configId,
+            String name,
+            int quality,
+            int star,
+            int icon,
+            int count
+    ) {
+    }
+
+    public record EquipAutoComposePreviewDto(
+            int itemType,
+            long goldCost,
+            long playerGold,
+            boolean enoughGold,
+            int totalCount,
+            List<EquipAutoComposeItemDto> items
+    ) {
+    }
+
+    public record EquipComposeLogItemDto(
+            int configId,
+            String name,
+            int quality,
+            int star,
+            int icon,
+            long count
+    ) {
+    }
+
+    public record EquipComposeLogDto(
+            long id,
+            String actionType,
+            long goldAmount,
+            String createdAt,
+            List<EquipComposeLogItemDto> items
     ) {
     }
 

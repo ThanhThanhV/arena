@@ -4,9 +4,32 @@
 import { itemCell, mountItem, openHvbvScreen, uiTex } from '../engine/csb-ui.js';
 import { GameApi } from '../core/api.js';
 import { fmtCompact, refreshState, showToast, state } from '../core/state.js';
+import { openRuleModal } from '../core/confirm.js';
 import { playBattle } from './battle.js';
 import { openRankDetail } from './rank.js';
 import { openStageClearBox } from './stage-clear-box.js';
+import { openVideo } from './video.js';
+
+// Luật 101 (Tháp Phe) & Luật 103 (Thưởng thêm Tháp Phe) — TAB_Rule[101, 103]
+const RACE_TOWER_RULE_SECTIONS = [
+    {
+        heading: 'Quy tắc Tháp Phe (Luật 101)',
+        lines: [
+            '1. Nhân vật người chơi đạt đến cấp 140 mở khiêu chiến Tháp Phe.',
+            '2. Trong Tháp Phe chỉ có thể ra trận anh hùng phe mình và anh hùng phe Hỗn Loạn.',
+            '3. Trong Tháp Phe không cần viện quân ra trận, cũng không có càn quét.',
+            '4. Tháp Phe luân phiên mở theo lịch tuần (bản đơn mở tự do 7 ngày khi đủ cấp 140 — Quy ước Q12), mỗi ngày thắng tối đa 15 tầng (thua không mất lượt).',
+            '5. Trong Tháp Phe có thể nhận vật liệu khắc ấn Thánh Văn và thưởng mốc từng phe.',
+        ],
+    },
+    {
+        heading: 'Thưởng thêm Tháp Phe (Luật 103)',
+        lines: [
+            '1. Số tầng vượt ải đạt yêu cầu có thể nhận 1 lần thưởng thêm theo từng mốc.',
+            '2. Thưởng và tiến độ các Tháp Phe khác nhau sẽ tính toán hoàn toàn độc lập.',
+        ],
+    },
+];
 
 const HEAD = '/classic-game/res/icon/HeroHead/herohead_';
 const ITEM_ICON = '/classic-game/res/icon/Item/item_';
@@ -104,8 +127,9 @@ function renderRaceTower() {
         ui.root.appendChild(banner);
     }
     const cur = (detail?.floors || []).find((f) => f.current);
+    const cleanSchedule = (info?.openDesc || '').replace(/#C\([^)]*\)/g, '').trim();
     banner.textContent = info
-        ? `${info.name}: Tầng ${fmt(highest)}/${fmt(info.maxFloor)} • Hệ ${raceLabel} & Hỗn Loạn • Đề xuất: ${fmtCompact(cur?.fightValueRecommend || 0)}`
+        ? `${info.name}: Tầng ${fmt(highest)}/${fmt(info.maxFloor)} • ${cleanSchedule || 'Mở mỗi ngày'} • Hệ ${raceLabel} & Hỗn Loạn • Đề xuất: ${fmtCompact(cur?.fightValueRecommend || 0)}`
         : 'Đang tải Tháp Hệ...';
     const titleRibbon = ui.root.querySelector('.cl-rt-title-ribbon');
     if (titleRibbon && info?.name) titleRibbon.textContent = info.name;
@@ -181,8 +205,7 @@ function renderRaceTower() {
             }
             msgBtn.onclick = (ev) => {
                 ev.stopPropagation();
-                const mons = (f.monsters || []).map((m) => `${m.name} Lv.${m.level}`).join(', ');
-                showToast(`${f.name} • Quái: ${mons} • Lực chiến quái ${fmt(f.fightValue)} • Thưởng lần đầu: ${awardText(f.firstReward)}`);
+                openRaceTowerMessagePopup(f);
             };
         }
 
@@ -264,6 +287,106 @@ function renderRaceTower() {
 
         list.appendChild(row);
     });
+}
+
+async function openRaceTowerMessagePopup(f) {
+    if (!f || !detail) return;
+    const info = detail.info;
+    const remain = Math.max(0, Number(info?.dailyLimit || 15) - Number(info?.todayCleared || 0));
+    const raceLabel = HERO_RACE_NAMES[info?.heroRace || (currentRaceType - 1)] || 'Hệ';
+    const ui = await openHvbvScreen('UITowerMessage', { touchClose: true });
+    ui.hide('Panel_goods');
+    ui.img('Image_8', '/classic-game/res/icon/UITitle/title_33.png');
+    ui.click('Panel_touch', () => ui.close());
+
+    ui.hide('Panel_line');
+    const floorTag = document.createElement('div');
+    floorTag.className = 'hvu hvu-text';
+    floorTag.style.cssText = 'left:336px;bottom:854px;width:340px;height:36px;justify-content:flex-end;padding-right:16px;'
+        + 'font:900 22px HVBV-UTM,sans-serif;color:#ffe9a6;text-shadow:0 2px 4px #000;z-index:12';
+    floorTag.textContent = `${info?.name || 'Tháp Hệ'} • ${f.name || `Tầng ${f.floor}`}`;
+    ui.root.appendChild(floorTag);
+
+    ui.text('Text_rec_fight', 'Đề xuất lực chiến:');
+    ui.text('Text_rec_fight_num', fmt(f.fightValueRecommend));
+    ui.text('Text_fast', 'Lực chiến đội quái:');
+    ui.text('Text_fast_name', fmt(f.fightValue));
+    ui.text('Text_low_fight', 'Phe xuất chiến:');
+    ui.text('Text_low_name', `Hệ ${raceLabel} & Hỗn Loạn`);
+    ui.text('Text_des', 'Thưởng vượt tầng lần đầu');
+    ui.text('Text_video', 'Video vượt ải');
+    ui.text('Text_tips', `Tháp Phe không càn quét • Còn ${remain}/${info?.dailyLimit || 15} lượt thắng hôm nay`);
+
+    ['Text_rec_fight_num', 'Text_fast_name', 'Text_low_name'].forEach((n) => {
+        const el = ui.el(n);
+        if (el) {
+            el.style.left = '252px';
+            el.style.width = '304px';
+            el.style.display = 'block';
+            el.style.whiteSpace = 'nowrap';
+            el.style.overflow = 'hidden';
+            el.style.textOverflow = 'ellipsis';
+        }
+    });
+
+    const gList = ui.el('ListView_goods');
+    const gTpl = ui.el('Panel_goods');
+    if (gList && gTpl) {
+        gList.innerHTML = '';
+        gList.style.flexDirection = 'row';
+        gList.style.flexWrap = 'nowrap';
+        gList.style.justifyContent = 'center';
+        gList.style.alignItems = 'center';
+        gList.style.gap = '10px';
+        gList.style.overflowX = 'auto';
+
+        (f.firstReward || []).forEach((it) => {
+            const cell = gTpl.cloneNode(true);
+            cell.classList.remove('hvu-hide');
+            cell.style.position = 'relative';
+            cell.style.left = '';
+            cell.style.bottom = '';
+            cell.style.width = '100px';
+            cell.style.height = '100px';
+            cell.style.flex = '0 0 100px';
+            const panel = cell.querySelector('[data-n="Panel_item"]');
+            const badge = cell.querySelector('[data-n="Image_55"]');
+            if (panel) {
+                panel.style.width = '94px';
+                panel.style.height = '94px';
+                mountItem(panel, itemCell({
+                    icon: itemIconUrl(it),
+                    quality: it.quality ?? 0,
+                    count: fmtCompact(it.count ?? 0),
+                    size: 94,
+                }));
+                panel.title = `${it.name || `#${it.itemId}`} ×${fmt(it.count ?? 0)}`;
+            }
+            if (badge) {
+                badge.classList.toggle('hvu-hide', f.cleared);
+                badge.style.zIndex = '4';
+            }
+            gList.appendChild(cell);
+        });
+    }
+
+    ui.hide('Button_raiding');
+    ui.hide('Button_raiding_cost');
+    const btnChal = ui.el('Button_challenge');
+    ui.text('Text_challenge', remain > 0 ? 'Khiêu chiến' : 'Hết lượt');
+    if (btnChal) {
+        btnChal.classList.toggle('hvu-hide', !f.current);
+        btnChal.classList.toggle('hvu-disabled', remain <= 0);
+    }
+    ui.click('Button_challenge', () => {
+        if (remain <= 0) {
+            showToast(`Đã đạt giới hạn vượt ${info?.dailyLimit || 15} tầng hôm nay.`, true);
+            return;
+        }
+        ui.close();
+        startBattle();
+    });
+    ui.click('Button_video', () => { ui.close(); openVideo('TOWER'); });
 }
 
 async function loadDetail() {
@@ -361,7 +484,7 @@ export async function openRaceTower(raceType, opts = {}) {
     }
 
     ui.all('Button_back').forEach((b) => ui.click(b, () => closeRaceTower()));
-    ui.click('Button_rank', () => openRankDetail('TOWER', detail?.info?.name || 'Bảng Tháp Hệ'));
+    ui.click('Button_rank', () => openRankDetail(`RACE_TOWER_${currentRaceType}`, detail?.info?.name ? `BXH ${detail.info.name}` : 'BXH Tháp Hệ'));
     ui.click('Button_rewards', () => {
         openStageClearBox({
             progressPrefix: 'Tầng',
@@ -373,12 +496,10 @@ export async function openRaceTower(raceType, opts = {}) {
             onGoto: () => startBattle(),
         });
     });
-    ui.click('Button_instr', () => {
-        const raceLabel = HERO_RACE_NAMES[currentRaceType - 1] || 'cùng hệ';
-        showToast(
-            `${detail?.info?.name || 'Tháp Hệ'}: tự chọn tối đa 5 tướng hệ ${raceLabel} và Hỗn Loạn mạnh nhất của bạn để khiêu chiến (tối đa ${detail?.info?.dailyLimit || 15} tầng thắng/ngày; thua không mất lượt).`,
-        );
-    });
+    ui.click('Button_instr', () => openRuleModal({
+        title: `Luật ${detail?.info?.name || 'Tháp Phe'}`,
+        sections: RACE_TOWER_RULE_SECTIONS,
+    }));
 
     detail = null;
     renderRaceTower();

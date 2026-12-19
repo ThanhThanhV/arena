@@ -5,11 +5,12 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 
 /** Ô Cộng Hưởng (UIResonance): đồng bộ cấp tướng gốc theo cấp thấp nhất của 6 trụ Cộng Hưởng. */
 @Entity
-@Table(name = "resonance_slots")
+@Table(name = "resonance_slots", indexes = @Index(name = "idx_resonance_slots_player", columnList = "player_id"))
 public class ResonanceSlot {
 
     @Id

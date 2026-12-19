@@ -222,11 +222,31 @@ public class PlayerProfile {
     @Column(name = "avatar_model_id", length = 32)
     private String avatarModelId;
 
+    /** F26: Khung AVA (TAB_RoleHeadFrame.id, mặc định 1 = Học viên). */
+    @Column(name = "avatar_frame_id")
+    private Integer avatarFrameId;
+
+    /** F26: Hình tượng đại diện nhân vật (TAB_RoleModel). */
+    @Column(name = "role_model_id", length = 32)
+    private String roleModelId;
+
+    /** F26: Danh sách ID mốc TAB_RankReward đã nhận thưởng. */
+    @Column(name = "claimed_rank_rewards_json", columnDefinition = "TEXT")
+    private String claimedRankRewardsJson;
+
+    /** F26: Số quà bạn bè đã gửi trong ngày friendGiftDate (TAB_Gift[1]: 10 lần đầu/ngày thưởng 10.000 Vàng). */
+    @Column(name = "friend_gift_send_count")
+    private Integer friendGiftSendCount;
+
     @Column(name = "guide_enabled")
     private Boolean guideEnabled = Boolean.TRUE;
 
     @Column(name = "completed_guides_csv", length = 2000)
     private String completedGuidesCsv;
+
+    /** Bộ đếm bảo hiểm tích lũy Triệu Hồi Hệ theo 4 pha lê (TAB_ProphetCrystal.Ensure: 10/10/10/20). */
+    @Column(name = "faction_pity_json", length = 200)
+    private String factionPityJson;
 
     @Version
     @Column(nullable = false, columnDefinition = "bigint default 0")
@@ -720,6 +740,38 @@ public class PlayerProfile {
         this.avatarModelId = avatarModelId;
     }
 
+    public int getAvatarFrameId() {
+        return avatarFrameId == null || avatarFrameId <= 0 ? 1 : avatarFrameId;
+    }
+
+    public void setAvatarFrameId(Integer avatarFrameId) {
+        this.avatarFrameId = avatarFrameId;
+    }
+
+    public String getRoleModelId() {
+        return roleModelId;
+    }
+
+    public void setRoleModelId(String roleModelId) {
+        this.roleModelId = roleModelId;
+    }
+
+    public String getClaimedRankRewardsJson() {
+        return claimedRankRewardsJson;
+    }
+
+    public void setClaimedRankRewardsJson(String claimedRankRewardsJson) {
+        this.claimedRankRewardsJson = claimedRankRewardsJson;
+    }
+
+    public int getFriendGiftSendCount() {
+        return friendGiftSendCount == null ? 0 : friendGiftSendCount;
+    }
+
+    public void setFriendGiftSendCount(int friendGiftSendCount) {
+        this.friendGiftSendCount = friendGiftSendCount;
+    }
+
     public boolean isGuideEnabled() {
         return guideEnabled == null || guideEnabled;
     }
@@ -734,6 +786,14 @@ public class PlayerProfile {
 
     public void setCompletedGuidesCsv(String completedGuidesCsv) {
         this.completedGuidesCsv = completedGuidesCsv;
+    }
+
+    public String getFactionPityJson() {
+        return factionPityJson;
+    }
+
+    public void setFactionPityJson(String factionPityJson) {
+        this.factionPityJson = factionPityJson;
     }
 
     public long getVersion() {

@@ -80,6 +80,7 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
 | A12 | Thức Tỉnh — phần còn sót: ô "+" nguồn nhận tướng (`UIGetAway`), khóa tướng ở các luồng tiêu hao khác — 🟡 PR #4 đã merge vào v2-classic (merge `3dbc803`); catalog 97 tướng, popup + route 6/7/148, guard khóa + contract/test đã có; source 165/UIExpedList còn thiếu, chưa nghiệm thu toàn bộ | BE+FE | P2 | S | — | [ ] |
 | A13 | `Button_soul` đang bị dùng làm "Giải tán" — gốc là **Đúc Hồn / Phụ Linh** (`UIEquipSoul`, ≥10★); chuyển Giải tán/Điều trả về đúng chỗ gốc — ✅ HOÀN THÀNH (xuất `original-forge.json` `TAB_ForgeOpen` 24 + `TAB_ForgeLevel` 24 & 4 CSB `UIEquipSoul*` + 97 texture; BE `OriginalForgeCatalog` + `OriginalHeroInstance.soulHolesJson` + `OriginalHeroSoulService`/`OriginalHeroSoulApiController` 4 endpoint `/api/original-heroes/soul/**` + cộng cấp kỹ năng vào `OriginalHeroCombatProfileService` & `+u_ClearAttr` vào `OriginalHeroStatCalculatorService` + chặn tướng Cộng Hưởng/phôi khóa; FE `screens/equip-soul.js` + gắn `Button_soul` đúng `UIMyHero.showEquip` trên tab Trang Bị; `OriginalHeroSoulIntegrationTest` 2/2 + `mvn -B test` **262/262 xanh**, 48/48 JS module-check = 0 lỗi) | BE+FE | P1 | S | — | [x] |
 | PERF-1 | Thử cache `/api/original-heroes/collection` theo player + revision `@Version`; đo trước/sau và rà soát stale data — 🟡 ĐANG LÀM: đã thêm Caffeine cache 10s + revision fingerprint; chờ Maven/CI xác minh | BE | P1 | M | — | [ ] |
+| PERF-2 | Tối ưu hiệu năng toàn dự án (bootstrap mỗi request, dirty-check Hibernate khi dựng nhiều đội hình, index `player_id`, JIT C2, cache tĩnh) — ✅ HOÀN THÀNH (`/api/ranks` 3,4 s → 0,3 s; `/api/original/arena` 1,5 s → 0,34 s; `/api/state` 248 → 143 ms; tải lại trang 648 → 84 KB; `mvn -B test` 298/298, 0 lỗi) | BE+FE | P1 | M | — | [x] |
 | UI-7 | Túi Anh Hùng/Thư Viện: icon Kim Cương bị cộng dồn khi đổi tab — ✅ HOÀN THÀNH (đã kiểm thử live đổi tab 3 lần liên tiếp: 0 cộng dồn icon/chữ, 0 lỗi) | FE | P2 | S | — | [x] |
 | UI-8 | Bày trận: menu khác nhau giữa Anh Hùng/Thư Viện và vùng Hệ + Bày trận tràn khung — ✅ HOÀN THÀNH (đã kiểm thử live trên trình duyệt: dải 7 nút hệ + Bày trận vừa khung, cả 2 tab mở cùng `UILine`, 0 lỗi) | FE | P1 | S | — | [x] |
 | **Đợt B — FE còn thiếu cho BE đã có / màn còn HTML tự dựng** |||||||
@@ -513,7 +514,7 @@ Làm xong:
 - `Panel_card` trên `UIMyHero` là **Totem** (`UICardRaise`, `hero.totemid`), không phải Thẻ Bài Duel.
 - Máy Dẫn Lực dùng giao thức `orbment_pb` → E5 chính là Máy Dẫn Lực.
 - Thánh Vật (`hallow_pb`) = tab Thánh Đường trong túi tướng.
-- `hearten_pb` / `inheritance_pb` không có giao diện trong client → không làm.
+- `inheritance_pb` không có giao diện trong client → không làm. (`hearten_pb` = **Tiếp Ứng** `support/`, task G5 — đính chính 2026-12-19.)
 
 
 ---
@@ -606,6 +607,14 @@ Chủ dự án duyệt bảng này rồi mới code.
 - Chưa có Redis trong cấu hình hiện tại; không thêm phụ thuộc hạ tầng Redis.
 - Tiêu chí nghiệm thu: test cache hit, test revision thay đổi làm miss, Maven/CI xanh, đo p50/p95 trước-sau trên cùng môi trường. Không tuyên bố đạt vài ms nếu chưa benchmark runtime.
 
+
+### PERF-2 — Tối ưu hiệu năng toàn dự án · ✅ HOÀN THÀNH (2026-12-19, Gemini)
+
+- `PlayerBootstrapService`: backfill nặng tối đa 1 lần/30 s/người chơi (`academy.bootstrap.backfill-interval-ms`); dev kit `original_item_stacks` gộp 22 → 2 câu SQL.
+- `PersistenceFlushScope` (FlushMode.MANUAL sau 1 lần flush) bọc dựng đội hình (`CombatTeamBuilderService`), pool đối thủ Đấu Trường, brief Bảng Xếp Hạng; `RankService` bỏ `findAll()` trên `original_hero_instances`.
+- Index `idx_<bảng>_player` cho 9 bảng; `pom.xml` `optimizedLaunch=false` (bật JIT C2 khi `spring-boot:run`).
+- Cache tĩnh: `/classic/v*/**` `no-cache` (thay `no-store`), texture + vendor `max-age=86400`, favicon `data:`.
+- Việc còn có thể làm tiếp: payload `/api/original-heroes/combat-profiles` (446 KB), lazy `import()` cho màn ít dùng trong `main.js`, tách `talentCatalog` tĩnh khỏi `/api/state`.
 
 ### UI-7 — Không cộng dồn icon Kim Cương khi đổi tab Túi Anh Hùng/Thư Viện · ✅ HOÀN THÀNH
 > Kiểm thử live 2026-12-17 (Gemini): đổi tab `Anh Hùng` ↔ `Thư Viện` 3 lần liên tiếp, không lặp icon Kim Cương hay text tóm tắt, 0 lỗi console.
