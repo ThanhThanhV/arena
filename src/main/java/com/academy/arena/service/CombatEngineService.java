@@ -462,7 +462,7 @@ public class CombatEngineService {
                         ? "" : unit.getTemplate().passive2Desc().toLowerCase(java.util.Locale.ROOT);
                 int protectCount = passiveDesc.contains("chọn 2 đơn vị") ? 2 : 1;
                 List<CombatUnit> backline = team.stream()
-                        .filter(a -> a.isAlive() && a != unit && a.getSlotIndex() >= 3)
+                        .filter(a -> a.isAlive() && a != unit && a.getSlotIndex() >= 6)
                         .sorted(Comparator.comparingDouble(a -> (double) a.getCurrentHp() / a.getMaxHp()))
                         .limit(protectCount)
                         .toList();
