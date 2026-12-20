@@ -2858,6 +2858,9 @@ export async function playBattle(report, opts) {
     // Thor/Belldandy emit recipient PASSIVE_TRIGGER records before the originating attack record.
     // Buffer them so the FE plays one attacker animation and applies every recipient's damage on the same impact frame.
     const pendingSharedDamageEvents = [];
+    const isSharedDamageEvent = (event) => event?.type === 'PASSIVE_TRIGGER'
+        && ['Kết Giới Linh Hồn', 'Tia Chớp Hiệp Trợ'].includes(String(event.skillName || ''))
+        && event.targetUnitId && Number(event.amount) > 0;
     for (let i = 0; i < evs.length && !closed; i++) {
         const ev = evs[i];
         if (ev.type === 'ROUND_START') {
@@ -2870,9 +2873,8 @@ export async function playBattle(report, opts) {
             continue;
         }
         if (ev.type === 'BATTLE_END') break;
-        if (ev.type === 'PASSIVE_TRIGGER'
-                && ['Kết Giới Linh Hồn', 'Tia Chớp Hiệp Trợ'].includes(String(ev.skillName || ''))
-                && ev.actorUnitId && ev.targetUnitId && Number(ev.amount) > 0) {
+        if (isSharedDamageEvent(ev)) {
+            // Actor can be null for artifact/Duel Disk damage; source type is carried by the following source event.
             pendingSharedDamageEvents.push(ev);
             continue;
         }
@@ -3055,10 +3057,15 @@ export async function playBattle(report, opts) {
         if (ev.type === 'ARTIFACT_SKILL' || ev.type === 'DUEL_DISK_SKILL'
             || String(ev.actorUnitId || '').startsWith('DUEL:')
             || String(ev.actorUnitId || '').startsWith('DUEL_CARD:')) {
-            const group = [ev];
+            const group = [...pendingSharedDamageEvents, ev];
+            pendingSharedDamageEvents.length = 0;
             while (i + 1 < evs.length) {
                 const n = evs[i + 1];
-                if ((n.type === ev.type && n.skillName === ev.skillName) || n.type === 'DEATH') { group.push(n); i++; } else break;
+                // Recipient events are interleaved between per-target artifact/Duel Disk result events.
+                // Keep the entire cast together so its cast animation and activation count run only once.
+                if (isSharedDamageEvent(n) || (n.type === ev.type && n.skillName === ev.skillName) || n.type === 'DEATH') {
+                    group.push(n); i++;
+                } else break;
             }
             const actorTag = String(ev.actorUnitId || '');
             const isDuel = ev.type === 'DUEL_DISK_SKILL' || actorTag.startsWith('DUEL:') || actorTag.startsWith('DUEL_CARD:');
@@ -3548,11 +3555,26 @@ export async function playBattle(report, opts) {
             await interTurnPause();
             continue;
         }
-        // Phản kích nội tại có sát thương lên kẻ địch: đánh nhanh 1 đòn thường + nổ hiệu ứng đánh trúng thay vì chỉ nhảy số trơn
-        if (ev.type === 'PASSIVE_TRIGGER' && !skip && ev.actorUnitId && ev.targetUnitId && ev.actorUnitId !== ev.targetUnitId && Number(ev.amount) > 0) {
+        // Một DoT tick cũng là một nguồn sát thương: áp dụng recipient events đồng thời với tick gốc.
+        if (ev.type === 'DOT_TICK') {
+            const group = [...pendingSharedDamageEvents, ev];
+            pendingSharedDamageEvents.length = 0;
+            while (i + 1 < evs.length && evs[i + 1].type === 'DEATH') group.push(evs[++i]);
+            for (const g of group) {
+                if (g.type === 'DEATH') await dieAll([g]);
+                else applyResult(g);
+            }
+            await wait(0.35);
+            continue;
+        }
+        // Phản kích nội tại có sát thương lên kẻ địch: một animation phản kích, nhưng áp dụng cả recipient events cùng impact.
+        if (ev.type === 'PASSIVE_TRIGGER') {
+            const group = [...pendingSharedDamageEvents, ev];
+            pendingSharedDamageEvents.length = 0;
             const actU = units.get(ev.actorUnitId);
             const tgtU = units.get(ev.targetUnitId);
-            if (actU?.actor && !actU.actor.dead && tgtU?.actor && !tgtU.actor.dead && actU.playerSide !== tgtU.playerSide) {
+            if (!skip && actU?.actor && !actU.actor.dead && tgtU?.actor && !tgtU.actor.dead
+                    && actU.playerSide !== tgtU.playerSide && Number(ev.amount) > 0) {
                 const counterPf = actU.perf?.att || fx.basic || {};
                 const swingDur = play(actU, 'att', true) || 0.45;
                 AudioEngine.playSkillCastAudio({
@@ -3574,10 +3596,13 @@ export async function playBattle(report, opts) {
                         z: hz < 0 ? hz : 15,
                     });
                 }
-                applyResult(ev);
+                for (const g of group) applyResult(g);
                 await wait(Math.min(0.45, Math.max(0.25, swingDur * 0.65)));
                 continue;
             }
+            for (const g of group) applyResult(g);
+            await wait(0.35);
+            continue;
         }
         // Gom nhóm các sự kiện hồi máu đồng loạt từ kỹ năng lai/bị động (vd Orihime KN1, Rei KN1, Kaguya KN4) để bật hiệu ứng hồi máu cùng 1 lúc
         if (ev.type === 'HEAL') {
