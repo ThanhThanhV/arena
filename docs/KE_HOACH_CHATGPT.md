@@ -683,3 +683,10 @@ Chủ dự án duyệt bảng này rồi mới code.
 - Thêm event riêng DAMAGE_SHARED với actorUnitId=null; FE chỉ áp dụng kết quả lên người nhận trong cùng impact của hành động gốc, không coi Belldandy/attacker là người đánh đồng minh. Áp dụng cùng quy tắc cho phần Thor hấp thu.
 - Regression: DoT 300 không chia và mục tiêu gốc nhận đủ 300; test phối hợp Thor + Belldandy vẫn kiểm tra recipient sharing. Cần bổ sung/đối chiếu thêm active action test sau khi CI xong.
 - Các thay đổi này thay thế nội dung follow-up trước đó nói DoT/Thorns/Ấn Ký được chia sẻ. Không sửa master.
+
+
+### COMBAT-1 — hiệu chỉnh regression DoT sau CI (2026-12-20)
+- CI run 50650436224 phát hiện test DoT fail vì test quét toàn bộ round 1; sau tick DoT, các đòn đánh chủ động hợp lệ trong cùng round vẫn phát DAMAGE_SHARED, khiến assertion bắt nhầm.
+- Đã sửa test: xác định DOT_TICK đầu tiên của E_0 và chỉ kiểm tra không có DAMAGE_SHARED trước tick đó; xác nhận DOT_TICK vẫn giữ đủ 300. Không thay đổi logic runtime để né test.
+- CI xác nhận còn một lỗi độc lập có từ trước: OriginalHeroSourceCatalogTest hero 11512 sai mô tả; không thuộc phạm vi COMBAT-1.
+- Commit sửa test: 12dd5a6. CI mới 50651513568 đang chạy; chưa chốt pass.
