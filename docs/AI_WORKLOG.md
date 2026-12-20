@@ -2454,3 +2454,7 @@ Branch: `v2-classic`
 - Belldandy: buffer 44506310 (TAB_Buffer type 49, Kết Giới Linh Hồn) được map sang DAMAGE_SHARE; type 49 có tên khác như Khiên đỡ đòn không bị map nhầm. Khi hiệu ứng được gắn lên đội, mọi sát thương vào một đồng đội được chia đều cho các thành viên còn sống. Hiệu ứng dùng duration từ buffer; ép chance 100% vì đây là buff gắn trực tiếp của kỹ năng, không phải proc 10%.
 - Thor: adapter nhận diện passive mô tả bắt đầu lượt và hấp thu 50% sát thương; engine chọn 1/2 đồng đội tại hàng sau của lưới 3×3 (gridCell >= 6) theo tỷ lệ HP thấp nhất, gắn DAMAGE_GUARD trong 1 lượt; 50% sát thương được chuyển sang Thor. Protector chết thì không chuyển; đường nhận sát thương trực tiếp tránh recursion.
 - Đã thêm regression tests cấp CombatUnit cho chia đều damage, redirect 50%, và test compile profile canonical Belldandy/Thor cùng mapping buffer type49. CI trên commit trước có 24 test CombatEngineServiceTest PASS, nhưng full Maven vẫn FAIL do test catalog 11512 và ColdGuest concurrency; đang chờ CI commit mới nhất sau khi bổ sung test mapping. COMBAT-1 vẫn mở đến khi CI hoàn tất và có thể kiểm tra trận runtime cả hai tướng. Không đụng master.
+
+
+## 2026-12-20 – Rollback COMBAT-1
+Đã rollback 8 file code/test của tính năng chia sẻ sát thương Belldandy và bảo hộ Thor về commit nền `40bc4e2645` trên `v2-classic`. Giữ lại tài liệu lịch sử triển khai và kết quả rà soát. Không reset nhánh, không thay đổi `master`.
