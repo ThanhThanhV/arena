@@ -1,3 +1,10 @@
+## 2026-12-20 — Cô lập combat regression CI + rà soát call-site damage sharing · Agent: GPT
+
+- Commit `b9949d87` thêm job `combat-regression` chạy `mvn -B -Dtest=CombatEngineServiceTest test` riêng, không bị lỗi catalog 11512 trong full suite che mất kết quả test combat.
+- Rà soát toàn bộ call-site `applyDirectDamage`: DoT, passive counter, Thorns, pursuit, Gojo phản chuyển-hách/Lục Nhãn và Ấn Ký Sứ Đồ opt-out sharing; đánh thường, kỹ năng chủ động, Thần Khí và Duel Disk dùng nhánh sharing. Thor intercept được tính trước phần Belldandy share.
+- Rà soát FE grouping: DAMAGE_SHARED có actor null, được buffer và gộp với action gốc (kể cả artifact/Duel Disk); event recipient chỉ cập nhật HP/shield target, không sinh actor đánh đồng minh. Syntax check CI run #866 PASS; browser replay chưa chạy.
+- CI full suite vẫn fail duy nhất ở typeInfo 8/97 record trong OriginalHeroSourceCatalogTest; giữ nguyên dữ liệu và test do chưa xác minh hợp đồng display metadata. Không thay đổi master.
+
 ## 2026-12-20 — Belldandy / Thor: tách kiểm tra cú pháp FE khỏi Maven · Agent: GPT
 
 - Tách workflow `.github/workflows/ci.yml` thành hai job độc lập: `test` (Maven) và `classic-js-check` (Node 22). Mục đích: Maven failure không còn làm skip kiểm tra JavaScript.
