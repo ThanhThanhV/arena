@@ -798,6 +798,40 @@ export function heroItemCell(layout, o = {}) {
     return el;
 }
 
+/**
+ * Ô mảnh tướng gốc dựng từ layout `ItemShards` (util/ItemShards.lua):
+ * khung quality_bg_<Quality>, ItemType 6001 → đầu tướng HeroHead/herohead_<Icon>, 6009 → Item/item_<Icon>,
+ * góc mảnh Image_piece, icon hệ res/icon/Race/race_<HeroRace> (0 → race_6, 7 → race_27), sao theo g_setStar(Star).
+ * `layout` = await loadLayout('ItemShards').
+ */
+export function shardItemCell(layout, o = {}) {
+    ensureCss();
+    const el = document.createElement('div');
+    el.className = 'hvu-item';
+    el.style.width = '110px';
+    el.style.height = '110px';
+    const size = o.size || 110;
+    if (size !== 110) { el.style.transform = `scale(${size / 110})`; el.style.transformOrigin = '0 0'; }
+    const rootNode = (layout?.ch || []).find(c => c.n === 'Panel_root') || layout;
+    const root = buildNode(rootNode);
+    root.style.left = '0px'; root.style.bottom = '0px';
+    el.appendChild(root);
+    const q = (n) => root.querySelector(`[data-n="${n}"]`);
+    const ICON = '/classic-game/res/icon/';
+    const bg = q('Image_bg'); if (bg) bg.style.backgroundImage = `url('${qualityFrame(o.quality ?? 1)}')`;
+    const iconId = Number(o.icon || o.itemId || 0);
+    const ic = q('Image_icon');
+    if (ic) ic.style.backgroundImage = `url('${Number(o.itemType) === 6009 ? `${ICON}Item/item_${iconId}` : `${ICON}HeroHead/herohead_${iconId}`}.png')`;
+    const race = Number(o.race || 0);
+    const raceFile = race === 0 ? 'race_6' : (race < 6 ? `race_${race}` : (race === 7 ? 'race_27' : 'race_25'));
+    const rc = q('Image_race_type'); if (rc) rc.style.backgroundImage = `url('${ICON}Race/${raceFile}.png')`;
+    const num = q('Text_num'); if (num) num.textContent = o.countText ?? '';
+    ['Image_get', 'Image_selected'].forEach(n => q(n)?.classList.add('hvu-hide'));
+    if (o.stars) setOriginalStars(q('Panel_star'), q('Panel_star_high'), o.stars);
+    else { q('Panel_star')?.classList.add('hvu-hide'); q('Panel_star_high')?.classList.add('hvu-hide'); }
+    return el;
+}
+
 /** Đặt ô vật phẩm vào một Panel giữ chỗ (Panel_item / Panel_rune_item ...) */
 export function mountItem(panel, cell) {
     if (!panel) return;

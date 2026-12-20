@@ -4,7 +4,7 @@
 
 import { GameApi } from '../core/api.js';
 import { renderEquipIcon, renderItemIcon, renderRelicIcon, renderSigilIcon, renderTalentIcon } from '../engine/icons.js';
-import { growKeepTop, hasHvbvUi, itemCell, mountHvbvScreen, mountItem, openHvbvScreen, stackPanel, uiTex } from '../engine/csb-ui.js';
+import { growKeepTop, hasHvbvUi, itemCell, loadLayout, mountHvbvScreen, mountItem, openHvbvScreen, shardItemCell, stackPanel, uiTex } from '../engine/csb-ui.js';
 import { fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
 import { openComicConfirmModal, openShopBuyModal, openTipsSelectModal, showRewardPopup } from '../core/confirm.js';
 import { openHvbvRuneCompose, openHvbvRuneList, openHvbvRuneRecast, runeIconUrl, sigilQuality } from './sigil.js';
@@ -21,7 +21,7 @@ const QUALITY_TEXT = ['#ffffff', '#4ade80', '#38bdf8', '#c084fc', '#fb923c', '#f
 function originalItemIconUrl(it) {
     const iconId = Number(it?.icon || it?.itemId || 0);
     const type = Number(it?.itemType || 0);
-    if (type === 5001 || type === 5002) {
+    if (type === 5001 || type === 5002 || type === 6001) {   // 6001 mảnh tướng: ItemShards.lua dùng HeroHead
         return `/classic-game/res/icon/HeroHead/herohead_${iconId}.png`;
     }
     return `/classic-game/res/icon/Item/item_${iconId}.png`;
@@ -70,7 +70,11 @@ function talentGroups() {
  * để chuyển lệnh bấm (giữ nguyên hành vi Trang bị / Bảo Khí / Mảnh / Vật phẩm).
  * @param {{onSwitchTab:(tab:string)=>void, openQuickMerge:Function, openSkillShop:Function, openCraftSigil:Function}} hooks
  */
+// Layout ô mảnh gốc ItemShards (nạp 1 lần)
+let shardLayout = null;
+
 export async function renderHvbvBag(hooks) {
+    if (!shardLayout) shardLayout = await loadLayout('ItemShards').catch(() => null);
     const sheet = document.querySelector('#inventoryModal .hv-bag-sheet');
     if (!sheet) return;
     bagHooks = hooks;
@@ -266,8 +270,10 @@ export async function renderHvbvBag(hooks) {
         (originalBag.shards || []).forEach(s => {
             const req = Math.max(1, Number(s.shardRequired || 50));
             const cell = ui.clone('Panel_shards');
-            const iconUrl = originalItemIconUrl(s);
-            const ic = itemCell({ icon: iconUrl, quality: s.count >= req ? 5 : Math.max(2, s.quality || 3) });
+            // Ô mảnh chuẩn ItemShards.lua: đầu tướng + góc mảnh + icon hệ + sao (layout ItemShards)
+            const ic = shardLayout
+                ? shardItemCell(shardLayout, { icon: s.icon, itemId: s.itemId, itemType: s.itemType, quality: s.quality, race: s.race, stars: s.star })
+                : itemCell({ icon: originalItemIconUrl(s), quality: s.count >= req ? 5 : Math.max(2, s.quality || 3) });
             mountItem(cell.el('Panel_heroitem'), ic);
             cell.bar('LoadingBar_num', Math.min(100, (s.count / req) * 100));
             cell.text('Text_heroshards_num', `${s.count}/${req}`);
