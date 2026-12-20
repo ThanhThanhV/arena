@@ -59,9 +59,16 @@ public class OriginalHeroSummonService {
     private final QuestService questService;
     private OriginalMissionService missionService;
 
+    private OriginalSummonStorageService storageService;
+
     @Autowired(required = false)
     public void setMissionService(OriginalMissionService missionService) {
         this.missionService = missionService;
+    }
+
+    @Autowired(required = false)
+    public void setStorageService(OriginalSummonStorageService storageService) {
+        this.storageService = storageService;
     }
     private final Set<Long> rareFiveStarHeroIds;
     private final int luckyGoal;
@@ -102,13 +109,20 @@ public class OriginalHeroSummonService {
 
     @Transactional
     public OriginalSummonResultDto summon(SummonBanner banner, int count) {
+        return summon(banner, count, false);
+    }
+
+    /** toShards = chế độ "Lưu kho" (xem {@link OriginalSummonStorageService}). */
+    @Transactional
+    public OriginalSummonResultDto summon(SummonBanner banner, int count, boolean toShards) {
         if (count != 1 && count != 10) {
             throw new IllegalArgumentException("Chỉ hỗ trợ triệu hồi x1 hoặc x10.");
         }
         SummonBanner targetBanner = banner == null ? SummonBanner.PREMIUM : banner;
 
         PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayerForUpdate();
-        ensureCapacity(profile.getId(), count);
+        boolean shards = toShards && storageService != null;
+        if (!shards) ensureCapacity(profile.getId(), count);
 
         JsonNode bannerCfg = summonCatalog.getBanner(bannerConfigId(targetBanner, count));
         LocalDate today = GameTime.today();
@@ -184,6 +198,8 @@ public class OriginalHeroSummonService {
             pulls.add(persistPull(profile.getId(), roll, ownedBefore));
         }
 
+        if (shards) pulls = new ArrayList<>(storageService.storeAsShards(profile.getId(), pulls));
+
         int pointsGained = bannerCfg.path("pointsPerPull").asInt(0);
         if (pointsGained > 0) {
             profile.setSummonPoints(profile.getSummonPoints() + pointsGained);
@@ -212,8 +228,14 @@ public class OriginalHeroSummonService {
 
     @Transactional
     public OriginalSummonResultDto redeemLuckyBox() {
+        return redeemLuckyBox(false);
+    }
+
+    @Transactional
+    public OriginalSummonResultDto redeemLuckyBox(boolean toShards) {
         PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayerForUpdate();
-        ensureCapacity(profile.getId(), 1);
+        boolean shards = toShards && storageService != null;
+        if (!shards) ensureCapacity(profile.getId(), 1);
 
         if (profile.getSummonPoints() < luckyGoal) {
             throw new IllegalStateException("Cần đủ " + luckyGoal + " điểm triệu hồi để đổi rương 5★.");
@@ -228,6 +250,7 @@ public class OriginalHeroSummonService {
         long heroId = rollWeightedHeroId(luckyDropId);
         PullRoll roll = new PullRoll(heroId, luckyDropId, true, rareFiveStarHeroIds.contains(heroId));
         OriginalSummonPullDto pull = persistPull(profile.getId(), roll, ownedBefore);
+        if (shards) pull = storageService.storeAsShards(profile.getId(), List.of(pull)).get(0);
         playerRepo.save(profile);
 
         return new OriginalSummonResultDto(

@@ -29,8 +29,10 @@ public class OriginalHeroFactionSummonApiController {
     @PostMapping("/pull")
     public OriginalFactionSummonResultDto pull(
             @RequestParam(defaultValue = "1") int crystalId,
-            @RequestParam(defaultValue = "1") int count) {
-        return service.summon(crystalId, count);
+            @RequestParam(defaultValue = "1") int count,
+            @RequestParam(defaultValue = "HERO") String storage) {
+        return service.summon(crystalId, count,
+                com.academy.arena.service.OriginalSummonStorageService.isShardMode(storage));
     }
 
     @PostMapping("/transmute/{instanceId}")
@@ -59,8 +61,9 @@ public class OriginalHeroFactionSummonApiController {
     }
 
     @PostMapping("/card-summon")
-    public OriginalFactionSummonResultDto cardSummon(@RequestParam(defaultValue = "1") int cardId) {
-        return service.cardSummon(cardId);
+    public OriginalFactionSummonResultDto cardSummon(@RequestParam(defaultValue = "1") int cardId,
+                                                     @RequestParam(defaultValue = "HERO") String storage) {
+        return service.cardSummon(cardId, com.academy.arena.service.OriginalSummonStorageService.isShardMode(storage));
     }
 
     @PostMapping("/shop/{originalHeroId}")

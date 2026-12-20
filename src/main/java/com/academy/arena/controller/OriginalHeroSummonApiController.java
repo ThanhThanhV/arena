@@ -42,13 +42,15 @@ public class OriginalHeroSummonApiController {
     @PostMapping("/pull")
     public OriginalSummonResultDto pull(
             @RequestParam(defaultValue = "PREMIUM") SummonBanner banner,
-            @RequestParam(defaultValue = "1") int count) {
-        return summonService.summon(banner, count);
+            @RequestParam(defaultValue = "1") int count,
+            @RequestParam(defaultValue = "HERO") String storage) {
+        return summonService.summon(banner, count,
+                com.academy.arena.service.OriginalSummonStorageService.isShardMode(storage));
     }
 
     /** Redeem 1000 summon points for a guaranteed 5-star hero from DropID 2053. */
     @PostMapping("/lucky-redeem")
-    public OriginalSummonResultDto redeemLucky() {
-        return summonService.redeemLuckyBox();
+    public OriginalSummonResultDto redeemLucky(@RequestParam(defaultValue = "HERO") String storage) {
+        return summonService.redeemLuckyBox(com.academy.arena.service.OriginalSummonStorageService.isShardMode(storage));
     }
 }

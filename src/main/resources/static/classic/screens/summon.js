@@ -14,6 +14,7 @@ import { GameApi } from '../core/api.js';
 import { openComicConfirmModal } from '../core/confirm.js';
 import { escapeHtml, fmtCompact, refreshHeader, showToast, withActionLock } from '../core/state.js';
 import { openNativeSkillTips } from './original-hero-popups.js';
+import { mountSummonStorageToggle } from '../core/summon-storage.js';
 
 const ICON_BASE = '/classic-game/res/icon/';
 const SKIP_STORAGE_KEY = 'hvbv_summon_skip_anim';
@@ -547,6 +548,18 @@ function renderObtainCard(cardEl, pull, delayMs, onInspect) {
         cardEl.appendChild(pill);
     }
 
+    // Chế độ Lưu Kho: tướng đã tách thành mảnh → nhãn "Mảnh ×N"
+    cardEl.querySelectorAll('.cl-shard-pill').forEach(x => x.remove());
+    if (pull.storedAsShards) {
+        const sp = document.createElement('div');
+        sp.className = 'hvu hvu-text cl-shard-pill';
+        sp.style.cssText = 'left:50%;transform:translateX(-50%);bottom:34px;width:auto;height:24px;padding:0 9px;border-radius:12px;'
+            + 'background:linear-gradient(#0ea5e9,#1e40af);border:1px solid #bae6fd;color:#fff;font-size:14px;font-weight:900;'
+            + 'z-index:7;white-space:nowrap;text-shadow:0 1px 2px #000';
+        sp.textContent = `Mảnh ×${pull.shardCount}`;
+        cardEl.appendChild(sp);
+    }
+
     if (stars >= 5) {
         cardEl.classList.add(pull.rareFiveStar ? 'rare-ring' : 'gold-ring');
     }
@@ -712,6 +725,9 @@ export async function openSummon() {
     ui.text('Text_expends_num', '...');
     ui.text('Text_rate', '0/1.000');
     ui.hide('Panel_first_reward');
+
+    // Nút chuyển chế độ nhận tướng: Kho Anh Hùng / Lưu Kho (mảnh) — tính năng thêm, không có trong bản gốc
+    mountSummonStorageToggle(ui.root, { left: 12, bottom: 628, width: 196, toast: showToast });
 
     let selectedBanner = 'PREMIUM';
     let skipAnim = localStorage.getItem(SKIP_STORAGE_KEY) === '1';

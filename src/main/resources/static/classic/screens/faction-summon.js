@@ -9,6 +9,7 @@ import { GameApi } from '../core/api.js';
 import { openComicConfirmModal, openRewardModal, openRuleModal, openShopBuyModal } from '../core/confirm.js';
 import { fmtCompact, refreshHeader, showToast, withActionLock } from '../core/state.js';
 import { openShopCentre } from './misc.js';
+import { mountSummonStorageToggle } from '../core/summon-storage.js';
 
 const ICON_BASE = '/classic-game/res/icon/';
 const IMG_BASE = '/classic-game/res/images/UIHighCall/';
@@ -869,28 +870,30 @@ async function runAction(fn, fallbackMsg, showReward = false, groupRewards = fal
                 if (groupRewards) {
                     const grouped = new Map();
                     for (const p of pulls) {
-                        const key = `${p.originalHeroId}:${p.stars}`;
+                        const key = `${p.originalHeroId}:${p.stars}:${p.storedAsShards ? 's' : 'h'}`;
+                        const add = p.storedAsShards ? Number(p.shardCount || 0) : 1;
                         const existing = grouped.get(key);
                         if (existing) {
-                            existing.count += 1;
+                            existing.count += add;
                         } else {
                             grouped.set(key, {
-                                name: p.originalName || p.name || `#${p.originalHeroId}`,
+                                name: (p.storedAsShards ? 'Mảnh ' : '') + (p.originalName || p.name || `#${p.originalHeroId}`),
                                 icon: `${HEAD}${p.modelId}.png`,
                                 quality: p.stars >= 5 ? 5 : 4,
                                 stars: p.stars || 5,
-                                count: 1,
+                                count: add,
                             });
                         }
                     }
                     items = [...grouped.values()];
                 } else {
+                    // Chế độ Lưu Kho: hiện "Mảnh <tên>" × số mảnh nhận được
                     items = pulls.map(p => ({
-                        name: p.originalName || p.name || `#${p.originalHeroId}`,
+                        name: (p.storedAsShards ? 'Mảnh ' : '') + (p.originalName || p.name || `#${p.originalHeroId}`),
                         icon: `${HEAD}${p.modelId}.png`,
                         quality: p.stars >= 5 ? 5 : 4,
                         stars: p.stars || 4,
-                        count: 1,
+                        count: p.storedAsShards ? Number(p.shardCount || 0) : 1,
                     }));
                 }
                 await openRewardModal({
@@ -928,6 +931,9 @@ export async function openFactionSummon(initialTab = 'call') {
         ui.all(n).forEach(el => { el.style.zIndex = '12'; });
     });
     selectedInstanceId = null;
+    // Nút chuyển chế độ nhận tướng (chỉ trong tab Triệu Hồi — nằm trong Panel_call nên tự ẩn ở tab khác)
+    const callPanel = ui.el('Panel_call');
+    if (callPanel) mountSummonStorageToggle(callPanel, { left: 33, bottom: 905, width: 196, toast: showToast });
     playUiSfx('highcallcharacter');
     tab = ['call', 'change', 'exchange'].includes(initialTab) ? initialTab : 'call';
     scrubChinese(ui.root);

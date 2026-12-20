@@ -871,3 +871,7 @@
 
 - **Kiểm chứng (`v182`):** `HeroTransformationCombatTest` (**3/3 PASS**) + `ColdGuestBootConcurrencyIntegrationTest` (**1/1 PASS**, đồng thời cố định `@Transactional(readOnly = true)` cho `PlayerExtrasService.getProfileCard()`) + toàn bộ `mvn -B -o test` xanh **`340/340`**; kiểm tra toàn vẹn `14/14` bộ Spine/Atlas/PNG biến hình (`TOTAL_MISSING=0`); cú pháp `spine-stage.js` & `battle.js` `0` lỗi; kiểm thử chiến đấu live trên `http://localhost:8080/?_r=v182` (`final_step_20.png`) đạt `0` console error, `0` HTTP `>=400`, `0` WARN/ERROR server log.
 - **QUY ƯỚC mới:** không phát sinh QUY ƯỚC mới (`100%` thông số lấy trực tiếp từ `TAB_Skill`, `TAB_Buffer` `Type=108`, `TAB_EffectPerfor` và `Hero.lua:2268-2360`).
+
+## QUY ƯỚC thêm theo yêu cầu chủ dự án (2026-12-21) — KHÔNG có trong bản gốc
+- **Điều trả (Nghiên Cứu):** "Đặt vào nhanh" nhận tướng ≤5★ (gốc ≤3★). "Điều trả nhanh" gom 1★–2★, **toàn bộ** 4★–5★ rảnh, và 3★ dư trên 20 con mỗi hệ (gốc: chỉ 1★–2★ + 3★ dư). BE vốn cho điều trả ≤6★.
+- **Chế độ nhận tướng khi Triệu Hồi / Triệu Hồi Hệ / Thẻ Hệ / Rương điểm:** `?storage=HERO|SHARD` (`OriginalSummonStorageService`). SHARD = tách mỗi tướng thành đúng số mảnh ghép lại tướng đó (mảnh 1.600.000 + ID tướng, số mảnh theo `OriginalBagService.shardRequirementForStar`) và cất vào Túi → Mảnh; bỏ qua giới hạn ô kho tướng. FE: nút "Nhận tướng vào: Kho Anh Hùng / Lưu Kho (mảnh)" trên `UICall` và tab Triệu Hồi của `UIHighCall` (lưu theo trình duyệt).

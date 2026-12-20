@@ -51,8 +51,17 @@ public final class OriginalHeroSummonDtos {
             long sourceDropId,
             boolean isNew,
             boolean pityTriggered,
-            boolean rareFiveStar
+            boolean rareFiveStar,
+            boolean storedAsShards,   // chế độ "Lưu kho": tướng đã tách thành mảnh (instanceId = 0)
+            int shardItemId,
+            int shardCount
     ) {
+        public OriginalSummonPullDto(long instanceId, long originalHeroId, String name, String originalName, int race,
+                                     int type, int quality, int stars, String modelId, long sourceDropId, boolean isNew,
+                                     boolean pityTriggered, boolean rareFiveStar) {
+            this(instanceId, originalHeroId, name, originalName, race, type, quality, stars, modelId, sourceDropId,
+                    isNew, pityTriggered, rareFiveStar, false, 0, 0);
+        }
     }
 
     public record OriginalSummonResultDto(

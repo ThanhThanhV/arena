@@ -1,3 +1,4 @@
+import { getSummonStorageMode } from './summon-storage.js';
 function getCookie(name) {
     const prefix = `${name}=`;
     for (const part of document.cookie.split(';')) {
@@ -264,14 +265,14 @@ export const GameApi = {
     grantOriginalHeroTutorialFirstSummon: () => requestJson('/api/original-heroes/tutorial-first-summon', { method: 'POST' }),
     getOriginalHeroSummonCatalog: () => requestJson('/api/original-heroes/summon/catalog'),
     getOriginalHeroSummonState: () => requestJson('/api/original-heroes/summon/state'),
-    pullOriginalHeroSummon: (banner = 'PREMIUM', count = 1) => requestJson(
-        `/api/original-heroes/summon/pull?banner=${encodeURIComponent(banner)}&count=${count}`,
+    pullOriginalHeroSummon: (banner = 'PREMIUM', count = 1, storage = getSummonStorageMode()) => requestJson(
+        `/api/original-heroes/summon/pull?banner=${encodeURIComponent(banner)}&count=${count}&storage=${storage}`,
         { method: 'POST' }
     ),
-    redeemOriginalHeroSummonLucky: () => requestJson('/api/original-heroes/summon/lucky-redeem', { method: 'POST' }),
+    redeemOriginalHeroSummonLucky: (storage = getSummonStorageMode()) => requestJson(`/api/original-heroes/summon/lucky-redeem?storage=${storage}`, { method: 'POST' }),
     getOriginalFactionSummon: () => requestJson('/api/original-heroes/faction-summon'),
-    pullOriginalFactionSummon: (crystalId = 1, count = 1) => requestJson(
-        `/api/original-heroes/faction-summon/pull?crystalId=${crystalId}&count=${count}`,
+    pullOriginalFactionSummon: (crystalId = 1, count = 1, storage = getSummonStorageMode()) => requestJson(
+        `/api/original-heroes/faction-summon/pull?crystalId=${crystalId}&count=${count}&storage=${storage}`,
         { method: 'POST' }
     ),
     transmuteOriginalHero: (instanceId) => requestJson(
@@ -740,7 +741,7 @@ export const GameApi = {
     saveOriginalFactionTransmute: () => requestJson('/api/original-heroes/faction-summon/transmute/save', { method: 'POST' }),
     cancelOriginalFactionTransmute: () => requestJson('/api/original-heroes/faction-summon/transmute/cancel', { method: 'POST' }),
     unloadOriginalFactionHero: (instanceId) => requestJson(`/api/original-heroes/faction-summon/unload/${instanceId}`, { method: 'POST' }),
-    summonOriginalFactionCard: (cardId) => requestJson(`/api/original-heroes/faction-summon/card-summon?cardId=${cardId}`, { method: 'POST' }),
+    summonOriginalFactionCard: (cardId, storage = getSummonStorageMode()) => requestJson(`/api/original-heroes/faction-summon/card-summon?cardId=${cardId}&storage=${storage}`, { method: 'POST' }),
     getHeroUploadOverview: () => requestJson('/api/original/hero-upload'),
     uploadHeroSouls: (instanceIds) => requestJson('/api/original/hero-upload/upload', {
         method: 'POST',

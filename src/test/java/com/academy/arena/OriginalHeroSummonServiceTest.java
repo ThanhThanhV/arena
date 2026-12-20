@@ -9,6 +9,8 @@ import com.academy.arena.repository.HeroInstanceRepository;
 import com.academy.arena.repository.OriginalHeroInstanceRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
 import com.academy.arena.service.OriginalHeroSummonService;
+import com.academy.arena.service.OriginalRewardService;
+import com.academy.arena.service.OriginalBagService;
 import com.academy.arena.service.PlayerBootstrapService;
 import com.academy.arena.util.GameTime;
 import org.junit.jupiter.api.BeforeEach;
@@ -44,6 +46,9 @@ class OriginalHeroSummonServiceTest {
 
     @Autowired
     private HeroInstanceRepository legacyHeroRepo;
+
+    @Autowired
+    private OriginalRewardService rewardService;
 
     private PlayerProfile player;
 
@@ -167,5 +172,28 @@ class OriginalHeroSummonServiceTest {
         assertThat(pool2052).contains(pull.originalHeroId());
         assertThat(res.state().pityCounter()).isEqualTo(0);
         assertThat(res.state().ssPityCounter()).isEqualTo(0);
+    }
+
+    @Test
+    void shardStorageModeConvertsEveryPullIntoMatchingHeroShards() {
+        long heroesBefore = originalHeroRepo.countByPlayerId(player.getId());
+        OriginalSummonResultDto res = summonService.summon(SummonBanner.PREMIUM, 10, true);
+
+        assertThat(res.pulls()).hasSize(10);
+        assertThat(originalHeroRepo.countByPlayerId(player.getId())).isEqualTo(heroesBefore);
+        java.util.Map<Integer, Long> expected = new java.util.HashMap<>();
+        for (OriginalSummonPullDto p : res.pulls()) {
+            assertThat(p.storedAsShards()).isTrue();
+            assertThat(p.instanceId()).isZero();
+            assertThat(p.shardItemId()).isEqualTo((int) (1_600_000 + p.originalHeroId()));
+            assertThat(p.shardCount()).isEqualTo(OriginalBagService.shardRequirementForStar(p.stars()));
+            expected.merge(p.shardItemId(), (long) p.shardCount(), Long::sum);
+        }
+        expected.forEach((itemId, count) ->
+                assertThat(rewardService.stackCount(player.getId(), itemId)).isGreaterThanOrEqualTo(count));
+
+        OriginalSummonResultDto heroMode = summonService.summon(SummonBanner.NORMAL, 1, false);
+        assertThat(heroMode.pulls().get(0).storedAsShards()).isFalse();
+        assertThat(originalHeroRepo.countByPlayerId(player.getId())).isEqualTo(heroesBefore + 1);
     }
 }

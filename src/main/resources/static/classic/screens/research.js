@@ -399,7 +399,7 @@ async function openResearchSureModal(heroes, refund, onConfirm, { isAuto = false
     if (linePanel) linePanel.classList.add('hvu-hide');
 
     const descText = isAuto
-        ? `Điều trả nhanh ${heroes.length} Anh Hùng (1★–2★ & 3★ dư > 20 mỗi hệ). Nhận các nguyên liệu sau:`
+        ? `Điều trả nhanh ${heroes.length} Anh Hùng (1★–2★, 4★–5★ & 3★ dư > 20 mỗi hệ). Nhận các nguyên liệu sau:`
         : hasHighStar
             ? `Cảnh báo: có Anh Hùng 5★–6★ trong ${heroes.length} tướng đã chọn! Xác nhận Điều Trả để nhận:`
             : `Xác nhận Điều Trả ${heroes.length} Anh Hùng đã chọn? Bạn sẽ nhận được các nguyên liệu sau:`;
@@ -439,7 +439,7 @@ async function openResearchSureModal(heroes, refund, onConfirm, { isAuto = false
         if (!heroes.length) {
             const em = document.createElement('div');
             em.style.cssText = 'width:100%;text-align:center;color:#7a6242;font:700 20px HVBV-UTM,sans-serif';
-            em.textContent = 'Không có Anh Hùng 1★–2★ hoặc 3★ dư (>20 con/hệ) để Điều Trả nhanh.';
+            em.textContent = 'Không có Anh Hùng 1★–2★, 4★–5★ hoặc 3★ dư (>20 con/hệ) để Điều Trả nhanh.';
             list.appendChild(em);
         } else {
             matRows.forEach(r => {
@@ -945,12 +945,12 @@ export async function openResearch(initialTab = 1) {
         });
     });
 
-    // Chuẩn UIResearch.lua:370-404: Đặt vào nhanh chỉ thêm tướng ≤3★ theo hệ đang lọc (không chọn 4★–5★, giữ tướng đã chọn trước đó)
+    // Gốc UIResearch.lua:370-404 chỉ thêm tướng ≤3★. QUY ƯỚC (yêu cầu chủ dự án 2026-12-21): mở rộng tới 5★ (BE cho điều trả ≤6★).
     ui.click('Button_put', () => {
         const raceFilter = researchRaceMap[raceBtnIdx] ?? 0;
         const maxKeepable = Math.max(0, owned.length - 1);
         const eligible = owned
-            .filter(h => !h.locked && !h.deployed && h.stars <= 3 && (!raceFilter || h.race === raceFilter) && !selectedSendIds.has(h.instanceId))
+            .filter(h => !h.locked && !h.deployed && h.stars <= 5 && (!raceFilter || h.race === raceFilter) && !selectedSendIds.has(h.instanceId))
             .sort((a, b) => (a.stars - b.stars) || (a.level - b.level) || (a.instanceId - b.instanceId));
         let added = 0;
         for (const h of eligible) {
@@ -959,7 +959,7 @@ export async function openResearch(initialTab = 1) {
             added++;
         }
         if (added === 0 && !selectedSendIds.size) {
-            showToast('Không có Anh Hùng ≤3★ (chưa khóa, không ra trận) để đặt vào nhanh.');
+            showToast('Không có Anh Hùng ≤5★ (chưa khóa, không ra trận) để đặt vào nhanh.');
         }
         renderSendBackTab();
     });
@@ -1015,18 +1015,20 @@ export async function openResearch(initialTab = 1) {
         }
     });
 
-    // Chuẩn UIResearch.lua:247-297 (TAB_GlobleValue 10105..10109 = 20): Điều trả nhanh chỉ gom 1★–2★ và 3★ dư trên 20 con mỗi hệ
+    // Gốc UIResearch.lua:247-297 (TAB_GlobleValue 10105..10109 = 20): Điều trả nhanh gom 1★–2★ và 3★ dư trên 20 con mỗi hệ.
+    // QUY ƯỚC (yêu cầu chủ dự án 2026-12-21): gom thêm TOÀN BỘ tướng 4★–5★ rảnh (không khóa, không ra trận).
     ui.click('Button_fastput', async () => {
-        const free = owned.filter(h => !h.locked && !h.deployed && h.stars <= 3)
+        const free = owned.filter(h => !h.locked && !h.deployed && h.stars <= 5)
             .sort((a, b) => (a.stars - b.stars) || (a.level - b.level) || (a.instanceId - b.instanceId));
-        const oneTwo = free.filter(h => h.stars <= 2);
-        const threeByRace = new Map();
+        const oneTwo = free.filter(h => h.stars <= 2 || h.stars >= 4);
+        const byRaceStar = new Map();
         free.filter(h => h.stars === 3).forEach(h => {
-            if (!threeByRace.has(h.race)) threeByRace.set(h.race, []);
-            threeByRace.get(h.race).push(h);
+            const key = `${h.race}:${h.stars}`;
+            if (!byRaceStar.has(key)) byRaceStar.set(key, []);
+            byRaceStar.get(key).push(h);
         });
         const excessThree = [];
-        threeByRace.forEach(arr => {
+        byRaceStar.forEach(arr => {
             if (arr.length > 20) excessThree.push(...arr.slice(20));
         });
         const maxKeepable = Math.max(0, owned.length - 1);
@@ -1038,7 +1040,7 @@ export async function openResearch(initialTab = 1) {
                 refund = p.refund || {};
             } catch { /* bỏ qua */ }
         }
-        await openResearchSureModal(eligible, refund, (ids) => executeBatchSend(ids), { isAuto: true, hasHighStar: false });
+        await openResearchSureModal(eligible, refund, (ids) => executeBatchSend(ids), { isAuto: true, hasHighStar: eligible.some(h => h.stars >= 5) });
     });
 
     await reload();

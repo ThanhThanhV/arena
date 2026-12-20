@@ -77,6 +77,13 @@ public class OriginalHeroFactionSummonService {
         this.rewardService = rewardService;
     }
 
+    private OriginalSummonStorageService storageService;
+
+    @Autowired(required = false)
+    public void setStorageService(OriginalSummonStorageService storageService) {
+        this.storageService = storageService;
+    }
+
     public OriginalHeroFactionSummonService(
             PlayerBootstrapService bootstrapService,
             PlayerProfileRepository playerRepo,
@@ -102,14 +109,21 @@ public class OriginalHeroFactionSummonService {
 
     @Transactional
     public OriginalFactionSummonResultDto summon(int crystalId, int count) {
+        return summon(crystalId, count, false);
+    }
+
+    /** toShards = chế độ "Lưu kho" (xem {@link OriginalSummonStorageService}). */
+    @Transactional
+    public OriginalFactionSummonResultDto summon(int crystalId, int count, boolean toShards) {
         if (count != 1 && count != 10) {
             throw new IllegalArgumentException("Chỉ hỗ trợ triệu hồi x1 hoặc x10.");
         }
         CrystalSpec crystal = factionCatalog.getCrystal(crystalId);
+        boolean shards = toShards && storageService != null;
 
         PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         long currentCount = instanceRepo.countByPlayerId(p.getId());
-        if (currentCount + count > OriginalHeroSummonService.MAX_HERO_SLOTS) {
+        if (!shards && currentCount + count > OriginalHeroSummonService.MAX_HERO_SLOTS) {
             throw new IllegalStateException("Kho tướng gốc đã đầy (" + currentCount + "/" + OriginalHeroSummonService.MAX_HERO_SLOTS + ").");
         }
         int cost = crystal.costCount() * count;
@@ -145,6 +159,8 @@ public class OriginalHeroFactionSummonService {
             long dropId = forceFive ? crystal.ensureDropId() : crystal.dropId();
             pulls.add(createAndMap(p.getId(), heroId, dropId, ownedBefore, forceFive));
         }
+
+        if (shards) pulls = new ArrayList<>(storageService.storeAsShards(p.getId(), pulls));
 
         pityMap.put(crystal.id(), pity);
         p.setFactionPityJson(writePityMap(pityMap));
@@ -429,6 +445,12 @@ public class OriginalHeroFactionSummonService {
     /** Triệu hồi thẻ 5★ chỉ định hệ chuẩn UIHighCallCard.lua (TAB_ProphetCards: 1..3 = 1000 EXP, 4..5 = 2000 EXP). */
     @Transactional
     public OriginalFactionSummonResultDto cardSummon(int cardId) {
+        return cardSummon(cardId, false);
+    }
+
+    @Transactional
+    public OriginalFactionSummonResultDto cardSummon(int cardId, boolean toShards) {
+        boolean shards = toShards && storageService != null;
         if (cardId < 1 || cardId > 5) {
             throw new IllegalArgumentException("Chỉ hỗ trợ thẻ hệ 1..5.");
         }
@@ -443,7 +465,7 @@ public class OriginalHeroFactionSummonService {
         }
         PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         long currentCount = instanceRepo.countByPlayerId(p.getId());
-        if (currentCount + 1 > OriginalHeroSummonService.MAX_HERO_SLOTS) {
+        if (!shards && currentCount + 1 > OriginalHeroSummonService.MAX_HERO_SLOTS) {
             throw new IllegalStateException("Kho tướng gốc đã đầy (" + currentCount + "/" + OriginalHeroSummonService.MAX_HERO_SLOTS + ").");
         }
         if (p.getHeroExp() < cost) {
@@ -456,6 +478,7 @@ public class OriginalHeroFactionSummonService {
         }
         long heroId = pool.get(ThreadLocalRandom.current().nextInt(pool.size()));
         OriginalSummonPullDto pull = createAndMap(p.getId(), heroId, crystal.ensureDropId(), ownedBefore, true);
+        if (shards) pull = storageService.storeAsShards(p.getId(), List.of(pull)).get(0);
         playerRepo.save(p);
         return new OriginalFactionSummonResultDto(
                 "Triệu hồi Thẻ Hệ thành công: " + pull.name() + " (5★)!",
