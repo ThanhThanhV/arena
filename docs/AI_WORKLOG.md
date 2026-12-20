@@ -2514,3 +2514,10 @@ Branch: `v2-classic`
 - BE: recipient events của Belldandy và Thor chuyển sang DAMAGE_SHARED, actorUnitId=null, chỉ mang kết quả nhận sát thương. FE buffer event này cùng action gốc; không chạy nhánh animation PASSIVE_TRIGGER cho recipient.
 - Test: đổi regression DoT sang xác nhận không có DAMAGE_SHARED và DOT_TICK vẫn đủ 300; test phối hợp Thor/Belldandy hiện hữu tiếp tục xác nhận recipient sharing.
 - Commit code hiện tại nằm trên v2-classic; CI run mới 50650436224 đang in progress. Chưa xác nhận test pass/browser playback; không cập nhật master.
+
+
+## 2026-12-20 — CI review: cô lập đúng DoT tick
+- Run 50650436224 thất bại ở test DoT vì assertion quét mọi DAMAGE_SHARED trong cả round. Thực tế các event share phát sinh từ đòn đánh chủ động về sau trong cùng round, không phải DoT tick. Đây là false positive của test; runtime DoT đã gọi resolver với allowDamageShare=false.
+- Sửa regression test để tìm vị trí DOT_TICK của E_0, chỉ assert không có event Kết Giới trước tick, đồng thời kiểm tra amount=300. Không nới lỏng hay bỏ test.
+- Lỗi thứ hai vẫn là OriginalHeroSourceCatalogTest hero 11512 (mô tả dữ liệu khác kỳ vọng), độc lập với combat.
+- Commit: 12dd5a6. CI run 50651513568 đang chạy Maven tests; chưa xác nhận pass.
