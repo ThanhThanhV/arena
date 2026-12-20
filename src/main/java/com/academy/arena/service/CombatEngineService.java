@@ -670,7 +670,7 @@ public class CombatEngineService {
                 for (CombatUnit target : aliveFoes) {
                     if (!target.isAlive()) continue;
                     long dmg = computeDuelDamage(effectiveDuelAtk * 1.15, target);
-                    targeDamageApplication damageApplication = applyDirectDamage(round, null, t, dmg, false, rng, events);
+                    DamageApplication damageApplication = applyDirectDamage(round, null, target, dmg, false, rng, events);
                     dmg = damageApplication.primaryDamage();
                     StatusEffectType st = target.isAlive() && target.applyStatus(StatusEffectType.BURN, 2, effectiveDuelAtk * 0.25)
                             ? StatusEffectType.BURN : null;
@@ -684,7 +684,7 @@ public class CombatEngineService {
                 for (CombatUnit target : picked) {
                     if (!target.isAlive()) continue;
                     long dmg = computeDuelDamage(effectiveDuelAtk * 1.35, target);
-                    targeDamageApplication damageApplication = applyDirectDamage(round, null, t, dmg, false, rng, events);
+                    DamageApplication damageApplication = applyDirectDamage(round, null, target, dmg, false, rng, events);
                     dmg = damageApplication.primaryDamage();
                     StatusEffectType st = target.isAlive() && target.applyStatus(StatusEffectType.DEF_DOWN, 2, 0.20)
                             ? StatusEffectType.DEF_DOWN : null;
@@ -709,7 +709,7 @@ public class CombatEngineService {
                 for (CombatUnit target : aliveFoes) {
                     if (!target.isAlive()) continue;
                     long dmg = computeDuelDamage(effectiveDuelAtk * 1.22, target);
-                    targeDamageApplication damageApplication = applyDirectDamage(round, null, t, dmg, false, rng, events);
+                    DamageApplication damageApplication = applyDirectDamage(round, null, target, dmg, false, rng, events);
                     dmg = damageApplication.primaryDamage();
                     emitDuelEvent(round, actorTag, target, label, dmg, null,
                             "🎴 Duel Disk [" + label + "] xung kích " + target.getTemplate().name() + " gây " + dmg + " ST", events);
@@ -726,7 +726,7 @@ public class CombatEngineService {
                 for (CombatUnit target : front) {
                     if (!target.isAlive()) continue;
                     long dmg = computeDuelDamage(effectiveDuelAtk * 1.60, target);
-                    targeDamageApplication damageApplication = applyDirectDamage(round, null, t, dmg, false, rng, events);
+                    DamageApplication damageApplication = applyDirectDamage(round, null, target, dmg, false, rng, events);
                     dmg = damageApplication.primaryDamage();
                     emitDuelEvent(round, actorTag, target, label, dmg, null,
                             "🎴 Duel Disk [" + label + "] nghiền nát " + target.getTemplate().name() + " gây " + dmg + " ST", events);
@@ -743,7 +743,7 @@ public class CombatEngineService {
                 for (CombatUnit target : picked) {
                     if (!target.isAlive()) continue;
                     long dmg = computeDuelDamage(effectiveDuelAtk * 1.32, target);
-                    targeDamageApplication damageApplication = applyDirectDamage(round, null, t, dmg, false, rng, events);
+                    DamageApplication damageApplication = applyDirectDamage(round, null, target, dmg, false, rng, events);
                     dmg = damageApplication.primaryDamage();
                     StatusEffectType st = target.isAlive() && target.applyStatus(StatusEffectType.ATK_DOWN, 2, 0.15)
                             ? StatusEffectType.ATK_DOWN : null;
@@ -757,7 +757,7 @@ public class CombatEngineService {
                 for (CombatUnit target : back) {
                     if (!target.isAlive()) continue;
                     long dmg = computeDuelDamage(effectiveDuelAtk * 1.42, target);
-                    targeDamageApplication damageApplication = applyDirectDamage(round, null, t, dmg, false, rng, events);
+                    DamageApplication damageApplication = applyDirectDamage(round, null, target, dmg, false, rng, events);
                     dmg = damageApplication.primaryDamage();
                     StatusEffectType st = target.isAlive() && target.applyStatus(StatusEffectType.BURN, 2, effectiveDuelAtk * 0.28)
                             ? StatusEffectType.BURN : null;
