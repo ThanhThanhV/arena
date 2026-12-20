@@ -2238,7 +2238,8 @@ public class CombatEngineService {
     /** Thor absorbs first; Belldandy then distributes the remaining direct-attack damage. */
     private DamageApplication applyDirectDamage(int round, CombatUnit attacker, CombatUnit primaryTarget,
                                                 long rawDamage, boolean critical, Random rng, List<BattleEventDto> events) {
-        long remaining = Math.max(1L, rawDamage);
+        long remaining = Math.max(0L, rawDamage);
+        if (remaining == 0L) return new DamageApplication(0L, 0L, 0L, 0, List.of());
         Map<CombatUnit, Long> allocations = new LinkedHashMap<>();
         Map<CombatUnit, Long> guardAllocations = new LinkedHashMap<>();
         Map<CombatUnit, Long> shareAllocations = new LinkedHashMap<>();

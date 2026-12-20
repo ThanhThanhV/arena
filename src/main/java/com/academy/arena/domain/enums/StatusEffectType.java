@@ -1,7 +1,7 @@
 package com.academy.arena.domain.enums;
 
 public enum StatusEffectType {
-    // 7 Buffs
+    // 10 Buffs
     ATK_UP("Tăng Công", "⬆️", true, false, false),
     DEF_UP("Tăng Thủ", "🛡️", true, false, false),
     SPD_UP("Tăng Tốc", "💨", true, false, false),
@@ -13,7 +13,7 @@ public enum StatusEffectType {
     DAMAGE_GUARD("Hiệp Trợ", "⚡", true, false, false),
     DAMAGE_REDUCTION("Miễn Sát Thương", "🛡️", true, false, false),
 
-    // 10 Debuffs
+    // 12 Debuffs
     STUN("Choáng", "⚡", false, true, false),
     FREEZE("Đóng Băng", "❄️", false, true, false),
     SILENCE("Câm Lặng", "🔇", false, true, false),
