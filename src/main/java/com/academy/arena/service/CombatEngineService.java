@@ -2327,7 +2327,7 @@ public class CombatEngineService {
             if (sharedDamage > 0L) {
                 // Recipient damage is a result record, not a new attack by the original attacker.
                 // A null actor prevents the replay layer from animating an enemy/Belldandy hitting an ally.
-                events.add(new BattleEventDto(round, BattleEventType.PASSIVE_TRIGGER,
+                events.add(new BattleEventDto(round, BattleEventType.DAMAGE_SHARED,
                         null, recipient.getUnitId(),
                         "Kết Giới Linh Hồn", sharedDamage, recipient.getShield(), recipient.getCurrentHp(),
                         0, 0, false, false,
