@@ -106,7 +106,6 @@ public class OriginalBufferCatalog {
             case 40 -> StatusEffectType.DEF_UP;
             case 46 -> StatusEffectType.POISON;
             case 48 -> StatusEffectType.BURN; // Lời nguyền (DoT nổ/rút máu theo lượt)
-            case 49 -> lower.contains("kết giới linh hồn") ? StatusEffectType.DAMAGE_SHARE : mapByNameFallback(lower, entry.flag()); // Type 49 còn được dùng cho Khiên đỡ đòn
             case 56 -> StatusEffectType.FREEZE; // Giam cầm / Đóng băng
             case 63 -> StatusEffectType.ATK_DOWN; // Mù
             case 72 -> StatusEffectType.SPD_UP;
@@ -127,8 +126,6 @@ public class OriginalBufferCatalog {
         if (lower.contains("giảm tốc")) return StatusEffectType.SPD_DOWN;
         if (lower.contains("cấm trị liệu") || lower.contains("cấm hồi")) return StatusEffectType.HEAL_BLOCK;
         if (lower.contains("khiêu khích")) return StatusEffectType.PROVOKED;
-        if (lower.contains("kết giới linh hồn")) return StatusEffectType.DAMAGE_SHARE;
-        if (lower.contains("hiệp trợ")) return StatusEffectType.DAMAGE_GUARD;
         if (lower.contains("khiên")) return StatusEffectType.SHIELD;
         if (lower.contains("miễn dịch") || lower.contains("miễn khống")) return StatusEffectType.IMMUNITY;
         if (lower.contains("tăng tấn công") || lower.contains("tăng công") || lower.contains("tăng s.thương")) return StatusEffectType.ATK_UP;

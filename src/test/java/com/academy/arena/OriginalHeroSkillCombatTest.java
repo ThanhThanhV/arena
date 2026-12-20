@@ -432,19 +432,4 @@ class OriginalHeroSkillCombatTest {
                 .count();
         assertTrue(sasukeUltHits >= 2, "Sasuke Viêm Độn-Sasuke must deal >0 true damage to ALL enemies, got hits=" + sasukeUltHits);
     }
-
-    @Test
-    void compilesBelldandySoulBarrierAndThorBacklineDamageGuardFromCanonicalSkills() {
-        var belldandy = skillAdapter.compile(combatProfileService.getDefaultProfile(44506L));
-        assertEquals(StatusEffectType.DAMAGE_SHARE, belldandy.ultimateSkill().effectType(),
-                "Belldandy's Ánh Sáng Thiên Giới must compile the Soul Barrier buff");
-        assertEquals(2, belldandy.ultimateSkill().effectDuration());
-
-        var thor = skillAdapter.compile(combatProfileService.getDefaultProfile(43513L));
-        assertEquals(com.academy.arena.domain.enums.CombatPassiveType.START_ROUND_DAMAGE_GUARD,
-                thor.combatPassiveType(), "Thor's Tia Chớp Hiệp Trợ must compile as a start-of-round guard");
-        assertEquals(0.50, thor.passive2Value(), 0.001);
-        assertTrue(thor.passive2Desc().contains("hấp thu 50% sát thương"));
-    }
-
 }

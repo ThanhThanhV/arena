@@ -843,47 +843,7 @@ public class CombatUnit {
     }
 
     public long applyDamage(long rawDamage) {
-        long damage = Math.max(1L, rawDamage);
-        List<CombatUnit> livingTeam = team.stream().filter(CombatUnit::isAlive).toList();
-        boolean teamSharesDamage = livingTeam.stream().anyMatch(u -> u.hasStatus(StatusEffectType.DAMAGE_SHARE));
-        if (teamSharesDamage && livingTeam.size() > 1) {
-            long each = damage / livingTeam.size();
-            long remainder = damage % livingTeam.size();
-            // Phân phối phần dư theo thứ tự đội hình để kết quả deterministic.
-            for (CombatUnit member : livingTeam) {
-                long portion = each + (remainder-- > 0 ? 1L : 0L);
-                if (portion > 0L) {
-                    member.applyDamageWithGuard(portion);
-                }
-            }
-        } else {
-            applyDamageWithGuard(damage);
-        }
-        return damage;
-    }
-
-    private void applyDamageWithGuard(long damage) {
-        ActiveStatus guard = statuses.get(StatusEffectType.DAMAGE_GUARD);
-        CombatUnit protector = guard == null ? null : guard.getSourceUnit();
-        if (protector != null && protector != this && protector.isAlive()
-                && protector.getTeam() == getTeam()) {
-            double ratio = Math.max(0.0, Math.min(1.0, guard.getValue()));
-            long redirected = Math.min(damage, Math.max(0L, Math.round(damage * ratio)));
-            if (redirected > 0L) {
-                protector.applyDamageDirect(redirected);
-            }
-            applyDamageDirect(damage - redirected);
-            return;
-        }
-        applyDamageDirect(damage);
-    }
-
-    private void applyDamageDirect(long rawDamage) {
-        long remaining = Math.max(0L, rawDamage);
-        if (remaining <= 0L) {
-            this.lastHpDamageDealt = 0L;
-            return;
-        }
+        long remaining = Math.max(1L, rawDamage);
         if (shield > 0L) {
             long absorbed = Math.min(shield, remaining);
             shield -= absorbed;
@@ -895,6 +855,7 @@ public class CombatUnit {
         long hpLoss = Math.min(currentHp, remaining);
         currentHp -= hpLoss;
         this.lastHpDamageDealt = hpLoss;
+        return Math.max(1L, rawDamage);
     }
 
     public long heal(long amount) {

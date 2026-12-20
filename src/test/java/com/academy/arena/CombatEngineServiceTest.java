@@ -2,7 +2,6 @@ package com.academy.arena;
 
 import com.academy.arena.domain.catalog.GameCatalog;
 import com.academy.arena.domain.catalog.HeroTemplate;
-import com.academy.arena.domain.catalog.OriginalBufferCatalog;
 import com.academy.arena.domain.enums.BattleEventType;
 import com.academy.arena.domain.enums.Faction;
 import com.academy.arena.domain.enums.StatusEffectType;
@@ -847,51 +846,4 @@ class CombatEngineServiceTest {
             assertTrue(h.shieldAfter() >= Math.round(3_000 * 1.65), "Thor KN3 shield must scale from Thor's ATK (165% ATK)");
         }
     }
-
-    @Test
-    void soulBarrierSplitsIncomingDamageAcrossLivingTeam() {
-        HeroTemplate hero = catalog.getHero("SCI_KAEL");
-        HeroStatsDto stats = new HeroStatsDto(10_000, 300, 150, 100, 0.0, 1500);
-        CombatUnit a = new CombatUnit("P_0", true, 0, hero, 10, 1, false, stats);
-        CombatUnit b = new CombatUnit("P_1", true, 1, hero, 10, 1, false, stats);
-        CombatUnit c = new CombatUnit("P_2", true, 2, hero, 10, 1, false, stats);
-        List<CombatUnit> team = List.of(a, b, c);
-        team.forEach(unit -> unit.setTeam(team));
-        a.applyStatus(StatusEffectType.DAMAGE_SHARE, 2, 0.0);
-
-        a.applyDamage(900L);
-
-        assertEquals(9_700L, a.getCurrentHp());
-        assertEquals(9_700L, b.getCurrentHp());
-        assertEquals(9_700L, c.getCurrentHp());
-    }
-
-    @Test
-    void thorDamageGuardRedirectsHalfDamageToLivingProtector() {
-        HeroTemplate hero = catalog.getHero("SCI_KAEL");
-        HeroStatsDto stats = new HeroStatsDto(10_000, 300, 150, 100, 0.0, 1500);
-        CombatUnit thor = new CombatUnit("P_0", true, 0, hero, 10, 1, false, stats);
-        CombatUnit protectedAlly = new CombatUnit("P_3", true, 3, hero, 10, 1, false, stats);
-        List<CombatUnit> team = List.of(thor, protectedAlly);
-        team.forEach(unit -> unit.setTeam(team));
-        protectedAlly.applyStatus(StatusEffectType.DAMAGE_GUARD, 1, 0.50, false, thor);
-
-        protectedAlly.applyDamage(1_000L);
-
-        assertEquals(9_500L, thor.getCurrentHp(), "Thor must absorb 50% of the incoming damage");
-        assertEquals(9_500L, protectedAlly.getCurrentHp(), "Protected ally must take only the remaining 50%");
-    }
-
-
-    @Test
-    void bufferType49MapsByNameWithoutTreatingEveryType49AsSoulBarrier() {
-        var soulBarrier = new OriginalBufferCatalog.BufferEntry(
-                44506310L, 1, "Kết Giới Linh Hồn", 1, 49, 2, 76, 1, 0, "#44506310");
-        var guardShield = new OriginalBufferCatalog.BufferEntry(
-                44403110L, 1, "Khiên đỡ đòn", 1, 49, 99, 0, 1, 0, "#44403110");
-
-        assertEquals(StatusEffectType.DAMAGE_SHARE, OriginalBufferCatalog.mapToStatusEffect(soulBarrier));
-        assertEquals(StatusEffectType.SHIELD, OriginalBufferCatalog.mapToStatusEffect(guardShield));
-    }
-
 }

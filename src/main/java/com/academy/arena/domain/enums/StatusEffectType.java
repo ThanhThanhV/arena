@@ -9,8 +9,6 @@ public enum StatusEffectType {
     SHIELD("Khiên", "🔰", true, false, false),
     TAUNT("Khiêu Khích", "🎯", true, false, false),
     IMMUNITY("Miễn Nhiễm", "✨", true, false, false),
-    DAMAGE_SHARE("Kết Giới Linh Hồn", "🔗", true, false, false),
-    DAMAGE_GUARD("Hiệp Trợ", "🛡️", true, false, false),
 
     // 10 Debuffs
     STUN("Choáng", "⚡", false, true, false),
