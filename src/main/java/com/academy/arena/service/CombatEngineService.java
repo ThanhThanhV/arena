@@ -2274,15 +2274,24 @@ public class CombatEngineService {
         int secondaryKills = 0;
         List<DamageRecipient> recipients = new ArrayList<>();
         for (Map.Entry<CombatUnit, Long> entry : allocations.entrySet()) {
-            CombatUnit recipient = entry.getKey(); long allocated = entry.getValue();
+            CombatUnit recipient = entry.getKey();
+            boolean primary = recipient == primaryTarget;
+            long guardDamage = guardAllocations.getOrDefault(recipient, 0L);
+            long sharedDamage = shareAllocations.getOrDefault(recipient, 0L);
+            double thorReduction = 0.0;
+            if (!primary) {
+                CombatUnit.ActiveStatus reduction = recipient.getStatus(StatusEffectType.DAMAGE_REDUCTION);
+                if (reduction != null) thorReduction = Math.max(0.0, Math.min(0.60, reduction.getValue()));
+            }
+            guardDamage = Math.round(guardDamage * (1.0 - thorReduction));
+            sharedDamage = Math.round(sharedDamage * (1.0 - thorReduction));
+            long allocated = primary ? entry.getValue() : guardDamage + sharedDamage;
             if (allocated <= 0L || !recipient.isAlive()) continue;
             recipient.setLastAttacker(attacker);
             recipient.applyDamage(allocated);
-            long hpLoss = recipient.getLastHpDamageDealt(); boolean primary = recipient == primaryTarget;
+            long hpLoss = recipient.getLastHpDamageDealt();
             recipients.add(new DamageRecipient(recipient, allocated, hpLoss, primary)); totalHpDamage += hpLoss;
             if (primary) { primaryHpDamage = hpLoss; continue; }
-            long guardDamage = guardAllocations.getOrDefault(recipient, 0L);
-            long sharedDamage = shareAllocations.getOrDefault(recipient, 0L);
             if (guardDamage > 0L) {
                 events.add(new BattleEventDto(round, BattleEventType.PASSIVE_TRIGGER,
                         attacker == null ? null : attacker.getUnitId(), recipient.getUnitId(),
