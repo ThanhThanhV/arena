@@ -705,3 +705,10 @@ Chủ dự án duyệt bảng này rồi mới code.
 - CI run #864 (`50652136959`): `classic-js-check` PASS toàn bộ `src/main/resources/static/classic/**/*.js`; Maven FAIL duy nhất tại `OriginalHeroSourceCatalogTest.catalogIdentityAndGameplayReferencesMatchTheOriginalTabHeroRowsForAllNinetySevenHeroes`, do `typeInfo` khác `s_HeroTypeInfo` ở hero 11512. Rà soát đối chiếu đủ 97 record cho thấy có 8 hero có khác biệt `typeInfo`; không sửa dữ liệu hoặc làm yếu test khi chưa xác định hợp đồng của trường mô tả này.
 - FE đã rà tĩnh: event `DAMAGE_SHARED` có actor null, được buffer/gộp vào hành động nguồn; không có actor Belldandy đánh đồng minh. Browser replay chưa chạy.
 - Chỉ cập nhật `v2-classic`; không đụng `master`.
+
+
+### COMBAT-1 — cô lập regression combat trong CI (2026-12-20)
+- Thêm job `combat-regression` chạy riêng `mvn -B -Dtest=CombatEngineServiceTest test`, độc lập với full Maven suite và Classic JS syntax.
+- Mục đích: kết quả test chia sát thương Belldandy/Thor không bị che bởi failure catalog 11512. Chờ CI run mới xác nhận PASS.
+- Rà soát call-site: DoT, phản kích, thorns, pursuit, Gojo phản chuyển-hách/Lục Nhãn và Ấn Ký Sứ Đồ đều truyền `allowDamageShare=false`; basic attack, active skill, artifact và Duel Disk đi resolver mặc định cho phép chia sẻ. Thor guard phân bổ trước, sau đó mới chia phần damage còn lại.
+- Sai khác `typeInfo` có 8/97 record (11512, 11513, 22404, 22407, 22513, 23508, 52501, 52510); không thuộc COMBAT-1, không chỉnh dữ liệu nguồn hay làm yếu assertion. Browser replay vẫn chưa được thực hiện.
