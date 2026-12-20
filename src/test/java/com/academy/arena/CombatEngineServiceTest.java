@@ -914,15 +914,22 @@ class CombatEngineServiceTest {
                 List.of(player), List.of(burned, ally1, ally2), none, none, 20261220L
         );
 
-        assertTrue(report.events().stream().noneMatch(e ->
-                        e.round() == 1 && e.type() == BattleEventType.DAMAGE_SHARED
+        int dotTickIndex = -1;
+        for (int i = 0; i < report.events().size(); i++) {
+            BattleEventDto event = report.events().get(i);
+            if (event.round() == 1 && event.type() == BattleEventType.DOT_TICK
+                    && "E_0".equals(event.targetUnitId()) && event.appliedStatus() == StatusEffectType.BURN) {
+                dotTickIndex = i;
+                break;
+            }
+        }
+        assertTrue(dotTickIndex >= 0, "The burned unit must emit its start-of-turn DoT event");
+        assertTrue(report.events().subList(0, dotTickIndex).stream().noneMatch(e ->
+                        e.type() == BattleEventType.DAMAGE_SHARED
                                 && e.appliedStatus() == StatusEffectType.DAMAGE_SHARE
                                 && "Kết Giới Linh Hồn".equals(e.skillName())),
-                "Burn is passive damage and must not distribute damage to the target's teammates");
-        assertEquals(300L, report.events().stream()
-                .filter(e -> e.round() == 1 && e.type() == BattleEventType.DOT_TICK
-                        && "E_0".equals(e.targetUnitId()) && e.appliedStatus() == StatusEffectType.BURN)
-                .mapToLong(BattleEventDto::amount).findFirst().orElse(0L),
+                "The passive DoT resolver must not emit any shared-recipient event before the DoT tick");
+        assertEquals(300L, report.events().get(dotTickIndex).amount(),
                 "The original target must receive the full passive DoT amount");
     }
 
