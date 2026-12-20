@@ -2317,12 +2317,12 @@ public class CombatEngineService {
             recipients.add(new DamageRecipient(recipient, allocated, hpLoss, primary)); totalHpDamage += hpLoss;
             if (primary) { primaryHpDamage = hpLoss; continue; }
             if (guardDamage > 0L) {
-                events.add(new BattleEventDto(round, BattleEventType.PASSIVE_TRIGGER,
-                        attacker == null ? null : attacker.getUnitId(), recipient.getUnitId(),
+                events.add(new BattleEventDto(round, BattleEventType.DAMAGE_SHARED,
+                        null, recipient.getUnitId(),
                         "Tia Chớp Hiệp Trợ", guardDamage, recipient.getShield(), recipient.getCurrentHp(),
-                        attacker == null ? 0 : attacker.getSkill1Cd(), attacker == null ? 0 : attacker.getSkill2Cd(), false, false,
-                        StatusEffectType.DAMAGE_GUARD, recipient.activeStatusList(), attacker == null ? List.of() : attacker.activeStatusList(),
-                        "⚡ Thor hấp thu " + guardDamage + " sát thương cho " + recipient.getTemplate().name()));
+                        0, 0, false, false,
+                        StatusEffectType.DAMAGE_GUARD, recipient.activeStatusList(), List.of(),
+                        "⚡ Thor chuyển hướng " + guardDamage + " sát thương cho " + recipient.getTemplate().name()));
             }
             if (sharedDamage > 0L) {
                 // Recipient damage is a result record, not a new attack by the original attacker.
