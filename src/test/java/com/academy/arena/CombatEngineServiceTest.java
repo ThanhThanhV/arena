@@ -846,4 +846,39 @@ class CombatEngineServiceTest {
             assertTrue(h.shieldAfter() >= Math.round(3_000 * 1.65), "Thor KN3 shield must scale from Thor's ATK (165% ATK)");
         }
     }
+
+    @Test
+    void soulBarrierSplitsIncomingDamageAcrossLivingTeam() {
+        HeroTemplate hero = catalog.getHero("SCI_KAEL");
+        HeroStatsDto stats = new HeroStatsDto(10_000, 300, 150, 100, 0.0, 1500);
+        CombatUnit a = new CombatUnit("P_0", true, 0, hero, 10, 1, false, stats);
+        CombatUnit b = new CombatUnit("P_1", true, 1, hero, 10, 1, false, stats);
+        CombatUnit c = new CombatUnit("P_2", true, 2, hero, 10, 1, false, stats);
+        List<CombatUnit> team = List.of(a, b, c);
+        team.forEach(unit -> unit.setTeam(team));
+        a.applyStatus(StatusEffectType.DAMAGE_SHARE, 2, 0.0);
+
+        a.applyDamage(900L);
+
+        assertEquals(9_700L, a.getCurrentHp());
+        assertEquals(9_700L, b.getCurrentHp());
+        assertEquals(9_700L, c.getCurrentHp());
+    }
+
+    @Test
+    void thorDamageGuardRedirectsHalfDamageToLivingProtector() {
+        HeroTemplate hero = catalog.getHero("SCI_KAEL");
+        HeroStatsDto stats = new HeroStatsDto(10_000, 300, 150, 100, 0.0, 1500);
+        CombatUnit thor = new CombatUnit("P_0", true, 0, hero, 10, 1, false, stats);
+        CombatUnit protectedAlly = new CombatUnit("P_3", true, 3, hero, 10, 1, false, stats);
+        List<CombatUnit> team = List.of(thor, protectedAlly);
+        team.forEach(unit -> unit.setTeam(team));
+        protectedAlly.applyStatus(StatusEffectType.DAMAGE_GUARD, 1, 0.50, false, thor);
+
+        protectedAlly.applyDamage(1_000L);
+
+        assertEquals(9_500L, thor.getCurrentHp(), "Thor must absorb 50% of the incoming damage");
+        assertEquals(9_500L, protectedAlly.getCurrentHp(), "Protected ally must take only the remaining 50%");
+    }
+
 }
