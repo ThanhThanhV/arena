@@ -861,6 +861,9 @@ class CombatEngineServiceTest {
         for (CombatUnit unit : List.of(front, back1, back2, thor)) {
             unit.applyStatus(StatusEffectType.DAMAGE_SHARE, 2, 0.10);
         }
+        back1.applyDamage(1_000L);
+        back2.applyDamage(2_000L);
+        thor.setThorAssistSpec(new CombatUnit.ThorAssistSpec(1, 0.10, 0.02));
         front.applyStatus(StatusEffectType.DAMAGE_GUARD, 1, 0.50, true, thor);
 
         CombatUnit attacker = new CombatUnit("E_0", false, 0, attackerTemplate, 20, 1, false,
@@ -875,6 +878,10 @@ class CombatEngineServiceTest {
         assertTrue(report.events().stream().anyMatch(e ->
                         e.appliedStatus() == StatusEffectType.DAMAGE_GUARD && "P_8".equals(e.targetUnitId())),
                 "Thor must receive the 50% intercepted portion");
+        assertTrue(report.events().stream().anyMatch(e ->
+                        e.appliedStatus() == StatusEffectType.DAMAGE_GUARD && "P_7".equals(e.targetUnitId())
+                                && "P_8".equals(e.actorUnitId())),
+                "Thor must protect the lowest-current-HP back-row ally at round start");
         long sharedRecipients = report.events().stream()
                 .filter(e -> e.appliedStatus() == StatusEffectType.DAMAGE_SHARE)
                 .map(BattleEventDto::targetUnitId).distinct().count();
