@@ -690,3 +690,10 @@ Chủ dự án duyệt bảng này rồi mới code.
 - Đã sửa test: xác định DOT_TICK đầu tiên của E_0 và chỉ kiểm tra không có DAMAGE_SHARED trước tick đó; xác nhận DOT_TICK vẫn giữ đủ 300. Không thay đổi logic runtime để né test.
 - CI xác nhận còn một lỗi độc lập có từ trước: OriginalHeroSourceCatalogTest hero 11512 sai mô tả; không thuộc phạm vi COMBAT-1.
 - Commit sửa test: 12dd5a6. CI mới 50651513568 đang chạy; chưa chốt pass.
+
+
+### COMBAT-1 — kết quả CI sau hiệu chỉnh test (2026-12-20)
+- **Regression COMBAT-1:** test phối hợp Thor + Belldandy và test DoT không chia đều đã chạy qua trong Maven suite.
+- CI run 50651513568: 347 tests, chỉ còn 1 failure độc lập OriginalHeroSourceCatalogTest hero 11512 (expected/actual type description mismatch). Không còn failure ở CombatEngineServiceTest.
+- Do Maven fail nên bước Node/Classic JavaScript syntax check bị skip; chưa thể ghi nhận CI tổng thể PASS và chưa nghiệm thu browser replay.
+- Trạng thái COMBAT-1: backend regression pass; FE grouping đã rà tĩnh, cần JS syntax/visual replay sau khi xử lý blocker CI độc lập.
