@@ -2476,3 +2476,10 @@ Branch: `v2-classic`
 - Đã triển khai Damage Resolver trên v2-classic, không sửa master. Thor intercept trước 50%, Belldandy chia phần còn lại; các direct damage callsite (basic/skill/counter/pursuit/Gojo/Asuka/artifact/Duel Disk) đã được chuyển qua resolver. DoT, thorns và Apostle mark true damage giữ ngoài resolver.
 - Test theo task: CombatEngineServiceTest 23/23 PASS; OriginalHeroSkillCombatTest 6/6 PASS; FullGameE2ERegressionTest PASS. CI run 50643261517 compile thành công và chạy 346 tests, chỉ fail 1 test dữ liệu cũ OriginalHeroSourceCatalogTest hero 11512 (type description mismatch), lỗi đã có trên branch trước task này. Tổng CI chưa PASS.
 - Còn ngoài scope: delayed team heal khi Kết Giới Belldandy kết thúc và kiểm tra animation/browser thực tế.
+
+
+## 2026-12-20 — COMBAT-1 final verification (HEAD e6683f34)
+- CI run 50644294367: compile thành công; 346 tests, 1 failure, 2 skipped. Failure duy nhất là OriginalHeroSourceCatalogTest hero 11512 (type description expected/actual mismatch), không thuộc file/code thay đổi của COMBAT-1. Maven fail nên workflow skip bước JavaScript syntax; không có FE JS thay đổi.
+- Target suites: CombatEngineServiceTest 23/23 PASS; OriginalHeroSkillCombatTest 6/6 PASS; FullGameE2ERegressionTest 1/1 PASS; OriginalHeroCombatTeamBuilderTest 2/2 PASS; OriginalDuelDiskApiIntegrationTest 5/5 PASS.
+- Bổ sung guard zero-damage để miễn sát thương không bị biến thành 1 damage; post-hit effects dùng lượng sát thương thực phân bổ, không chạy on-hit từ attacker đã chết; execute-heal nhận cả secondary kills.
+- COMBAT-1 phần chia sát thương đã triển khai; chưa kiểm tra trực quan browser. Hiệu ứng heal toàn đội khi Kết Giới Belldandy hết hạn vẫn là follow-up ngoài scope.
