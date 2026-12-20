@@ -2506,3 +2506,11 @@ Branch: `v2-classic`
 - FE artifact/Duel Disk trước đây bị ngắt nhóm khi các PASSIVE_TRIGGER recipient events xen giữa những event ARTIFACT_SKILL/DUEL_DISK_SKILL; đồng thời artifact recipient events có actorUnitId null nên không được buffer. Sửa buffer không phụ thuộc actor ID, gom toàn bộ recipient + per-target hit vào một cast; multi-target hero attacks cũng giữ shared events trong cùng animation group. DoT và passive damage gom cả damage/death events cùng impact.
 - Regression test mới: DoT 300 damage chia đều cho 3 đồng minh (100 mỗi người), xác nhận hai event recipient Kết Giới và primary DOT_TICK 100.
 - CI run `50648797184` cho code HEAD `e901dad` đang chạy; kết quả chưa được xác nhận. Các commit code của follow-up được push trực tiếp lên `v2-classic`; không sửa `master`.
+
+
+## 2026-12-20 — COMBAT-1 correction: chỉ chia sát thương chủ động, recipient không phải attacker
+- Người dùng phản ánh bản trước sai: passive damage bị chia và replay làm Belldandy/attacker trông như đánh đồng minh. Rà lại xác nhận nguyên nhân ở hai tầng: resolver bật share mặc định cho cả DoT/counter/proc; recipient event lại dùng PASSIVE_TRIGGER + actor là attacker nên FE phát hoạt ảnh tấn công vào đồng minh.
+- BE: thêm cờ allowDamageShare độc lập với triggerOnHitReactions. DoT, Thorns, Apostle Mark detonation, passive counter, pursuit/proc và Gojo phản công/chase tắt share. Đánh thường, kỹ năng chủ động, Thần Khí và Duel Disk giữ share. Resolver chỉ chia damage hostile (attacker khác phe mục tiêu; nguồn null dành cho artifact/Duel Disk).
+- BE: recipient events của Belldandy và Thor chuyển sang DAMAGE_SHARED, actorUnitId=null, chỉ mang kết quả nhận sát thương. FE buffer event này cùng action gốc; không chạy nhánh animation PASSIVE_TRIGGER cho recipient.
+- Test: đổi regression DoT sang xác nhận không có DAMAGE_SHARED và DOT_TICK vẫn đủ 300; test phối hợp Thor/Belldandy hiện hữu tiếp tục xác nhận recipient sharing.
+- Commit code hiện tại nằm trên v2-classic; CI run mới 50650207916 đang in progress. Chưa xác nhận test pass/browser playback; không cập nhật master.
