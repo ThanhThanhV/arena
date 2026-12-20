@@ -551,7 +551,8 @@ public class CombatEngineService {
                     double drMult = target.getDirectDamageReductionMultiplier();
                     dmg = Math.max(1L, Math.round(raw * mitigation * target.getDamageTakenMultiplier() * drMult));
                 }
-                target.applyDamage(dmg);
+                DamageApplication damageApplication = applyDirectDamage(round, null, target, dmg, false, rng, events);
+                dmg = damageApplication.primaryDamage();
 
                 StatusEffectType applied = null;
                 boolean blockedByImmunity = false;
@@ -669,7 +670,8 @@ public class CombatEngineService {
                 for (CombatUnit target : aliveFoes) {
                     if (!target.isAlive()) continue;
                     long dmg = computeDuelDamage(effectiveDuelAtk * 1.15, target);
-                    target.applyDamage(dmg);
+                    targeDamageApplication damageApplication = applyDirectDamage(round, null, t, dmg, false, rng, events);
+                    dmg = damageApplication.primaryDamage();
                     StatusEffectType st = target.isAlive() && target.applyStatus(StatusEffectType.BURN, 2, effectiveDuelAtk * 0.25)
                             ? StatusEffectType.BURN : null;
                     emitDuelEvent(round, actorTag, target, label, dmg, st,
@@ -682,7 +684,8 @@ public class CombatEngineService {
                 for (CombatUnit target : picked) {
                     if (!target.isAlive()) continue;
                     long dmg = computeDuelDamage(effectiveDuelAtk * 1.35, target);
-                    target.applyDamage(dmg);
+                    targeDamageApplication damageApplication = applyDirectDamage(round, null, t, dmg, false, rng, events);
+                    dmg = damageApplication.primaryDamage();
                     StatusEffectType st = target.isAlive() && target.applyStatus(StatusEffectType.DEF_DOWN, 2, 0.20)
                             ? StatusEffectType.DEF_DOWN : null;
                     emitDuelEvent(round, actorTag, target, label, dmg, st,
@@ -706,7 +709,8 @@ public class CombatEngineService {
                 for (CombatUnit target : aliveFoes) {
                     if (!target.isAlive()) continue;
                     long dmg = computeDuelDamage(effectiveDuelAtk * 1.22, target);
-                    target.applyDamage(dmg);
+                    targeDamageApplication damageApplication = applyDirectDamage(round, null, t, dmg, false, rng, events);
+                    dmg = damageApplication.primaryDamage();
                     emitDuelEvent(round, actorTag, target, label, dmg, null,
                             "🎴 Duel Disk [" + label + "] xung kích " + target.getTemplate().name() + " gây " + dmg + " ST", events);
                     if (!target.isAlive()) defeatedFoes.add(target);
@@ -722,7 +726,8 @@ public class CombatEngineService {
                 for (CombatUnit target : front) {
                     if (!target.isAlive()) continue;
                     long dmg = computeDuelDamage(effectiveDuelAtk * 1.60, target);
-                    target.applyDamage(dmg);
+                    targeDamageApplication damageApplication = applyDirectDamage(round, null, t, dmg, false, rng, events);
+                    dmg = damageApplication.primaryDamage();
                     emitDuelEvent(round, actorTag, target, label, dmg, null,
                             "🎴 Duel Disk [" + label + "] nghiền nát " + target.getTemplate().name() + " gây " + dmg + " ST", events);
                     if (!target.isAlive()) defeatedFoes.add(target);
@@ -738,7 +743,8 @@ public class CombatEngineService {
                 for (CombatUnit target : picked) {
                     if (!target.isAlive()) continue;
                     long dmg = computeDuelDamage(effectiveDuelAtk * 1.32, target);
-                    target.applyDamage(dmg);
+                    targeDamageApplication damageApplication = applyDirectDamage(round, null, t, dmg, false, rng, events);
+                    dmg = damageApplication.primaryDamage();
                     StatusEffectType st = target.isAlive() && target.applyStatus(StatusEffectType.ATK_DOWN, 2, 0.15)
                             ? StatusEffectType.ATK_DOWN : null;
                     emitDuelEvent(round, actorTag, target, label, dmg, st,
@@ -751,7 +757,8 @@ public class CombatEngineService {
                 for (CombatUnit target : back) {
                     if (!target.isAlive()) continue;
                     long dmg = computeDuelDamage(effectiveDuelAtk * 1.42, target);
-                    target.applyDamage(dmg);
+                    targeDamageApplication damageApplication = applyDirectDamage(round, null, t, dmg, false, rng, events);
+                    dmg = damageApplication.primaryDamage();
                     StatusEffectType st = target.isAlive() && target.applyStatus(StatusEffectType.BURN, 2, effectiveDuelAtk * 0.28)
                             ? StatusEffectType.BURN : null;
                     emitDuelEvent(round, actorTag, target, label, dmg, st,
@@ -797,7 +804,8 @@ public class CombatEngineService {
                 CombatUnit t = aliveFoes.stream().min(Comparator.comparingLong(CombatUnit::getCurrentHp)).orElse(null);
                 if (t != null) {
                     long dmg = computeDuelDamage(atk * 2.05, t);
-                    t.applyDamage(dmg);
+                    DamageApplication damageApplication = applyDirectDamage(round, null, t, dmg, false, rng, events);
+                    dmg = damageApplication.primaryDamage();
                     double stunChance = Math.min(0.40, 0.15 + (lv - 1) * 0.04);
                     StatusEffectType st = t.isAlive() && rng.nextDouble() < stunChance && t.applyStatus(StatusEffectType.STUN, 1, 0)
                             ? StatusEffectType.STUN : null;
@@ -810,7 +818,8 @@ public class CombatEngineService {
                 for (CombatUnit t : pickRandomAlive(aliveFoes, 3, rng)) {
                     if (!t.isAlive()) continue;
                     long dmg = computeDuelDamage(atk * 1.22, t);
-                    t.applyDamage(dmg);
+                    DamageApplication damageApplication = applyDirectDamage(round, null, t, dmg, false, rng, events);
+                    dmg = damageApplication.primaryDamage();
                     double defDown = Math.min(0.25, 0.10 + (lv - 1) * 0.02);
                     StatusEffectType st = t.isAlive() && t.applyStatus(StatusEffectType.DEF_DOWN, 2, defDown) ? StatusEffectType.DEF_DOWN : null;
                     emitDuelEvent(round, actorTag, t, label, dmg, st,
@@ -822,7 +831,8 @@ public class CombatEngineService {
                 CombatUnit t = aliveFoes.stream().min(Comparator.comparingLong(CombatUnit::getCurrentHp)).orElse(null);
                 if (t != null) {
                     long dmg = computeDuelDamage(atk * 2.05, t);
-                    t.applyDamage(dmg);
+                    DamageApplication damageApplication = applyDirectDamage(round, null, t, dmg, false, rng, events);
+                    dmg = damageApplication.primaryDamage();
                     StatusEffectType st = null;
                     if (t.isAlive()) {
                         if (t.applyStatus(StatusEffectType.ATK_DOWN, 2, 0.10 + (lv - 1) * 0.015)) st = StatusEffectType.ATK_DOWN;
@@ -863,7 +873,8 @@ public class CombatEngineService {
                 CombatUnit t = aliveFoes.stream().min(Comparator.comparingLong(CombatUnit::getCurrentHp)).orElse(null);
                 if (t != null) {
                     long dmg = computeDuelDamage(atk * 2.40, t);
-                    t.applyDamage(dmg);
+                    DamageApplication damageApplication = applyDirectDamage(round, null, t, dmg, false, rng, events);
+                    dmg = damageApplication.primaryDamage();
                     emitDuelEvent(round, actorTag, t, label, dmg, null,
                             "🎴 Thẻ Quyết Đấu [" + label + "] xuyên phá " + t.getTemplate().name() + " gây " + dmg + " ST", events);
                     if (!t.isAlive()) defeatedFoes.add(t);
@@ -881,7 +892,8 @@ public class CombatEngineService {
                 for (CombatUnit t : pickRandomAlive(aliveFoes, 3, rng)) {
                     if (!t.isAlive()) continue;
                     long dmg = computeDuelDamage(atk * 1.48, t);
-                    t.applyDamage(dmg);
+                    DamageApplication damageApplication = applyDirectDamage(round, null, t, dmg, false, rng, events);
+                    dmg = damageApplication.primaryDamage();
                     StatusEffectType st = null;
                     if (t.isAlive()) {
                         boolean wasSlowed = t.hasStatus(StatusEffectType.SPD_DOWN);
@@ -903,7 +915,8 @@ public class CombatEngineService {
                     if (!t.isAlive()) continue;
                     double bleedBonus = t.hasStatus(StatusEffectType.BLEED) ? 1.2 : 1.0;
                     long dmg = computeDuelDamage(atk * 1.48 * bleedBonus, t);
-                    t.applyDamage(dmg);
+                    DamageApplication damageApplication = applyDirectDamage(round, null, t, dmg, false, rng, events);
+                    dmg = damageApplication.primaryDamage();
                     StatusEffectType st = t.isAlive() && rng.nextDouble() < Math.min(0.65, 0.30 + (lv - 1) * 0.04)
                             && t.applyStatus(StatusEffectType.BLEED, 2, atk * 0.30)
                             ? StatusEffectType.BLEED : null;
@@ -929,7 +942,8 @@ public class CombatEngineService {
                 for (CombatUnit t : aliveFoes) {
                     if (!t.isAlive()) continue;
                     long dmg = computeDuelDamage(atk * 1.45, t);
-                    t.applyDamage(dmg);
+                    DamageApplication damageApplication = applyDirectDamage(round, null, t, dmg, false, rng, events);
+                    dmg = damageApplication.primaryDamage();
                     emitDuelEvent(round, actorTag, t, label, dmg, null,
                             "🎴 Thẻ Quyết Đấu [" + label + "] oanh kích " + t.getTemplate().name() + " gây " + dmg + " ST", events);
                     if (!t.isAlive()) defeatedFoes.add(t);
@@ -947,7 +961,8 @@ public class CombatEngineService {
                     int debuffs = t.countDebuffs();
                     double debuffMult = 1.0 + Math.min(0.50, debuffs * 0.05);
                     long dmg = computeDuelDamage(atk * 1.45 * debuffMult, t);
-                    t.applyDamage(dmg);
+                    DamageApplication damageApplication = applyDirectDamage(round, null, t, dmg, false, rng, events);
+                    dmg = damageApplication.primaryDamage();
                     StatusEffectType st = t.isAlive() && debuffs >= 3 && rng.nextDouble() < 0.25
                             && t.applyStatus(StatusEffectType.STUN, 1, 0) ? StatusEffectType.STUN : null;
                     emitDuelEvent(round, actorTag, t, label, dmg, st,
@@ -989,7 +1004,8 @@ public class CombatEngineService {
                 for (CombatUnit t : picked) {
                     if (!t.isAlive()) continue;
                     long dmg = computeDuelDamage(atk * mult, t);
-                    t.applyDamage(dmg);
+                    DamageApplication damageApplication = applyDirectDamage(round, null, t, dmg, false, rng, events);
+                    dmg = damageApplication.primaryDamage();
                     StatusEffectType st = t.isAlive() && rng.nextDouble() < stunChance && t.applyStatus(StatusEffectType.STUN, 1, 0)
                             ? StatusEffectType.STUN : null;
                     emitDuelEvent(round, actorTag, t, label, dmg, st,
@@ -1016,7 +1032,8 @@ public class CombatEngineService {
                 if (rng.nextBoolean()) {
                     CombatUnit t = aliveFoes.get(rng.nextInt(aliveFoes.size()));
                     long dmg = computeDuelDamage(atk * 2.95, t);
-                    t.applyDamage(dmg);
+                    DamageApplication damageApplication = applyDirectDamage(round, null, t, dmg, false, rng, events);
+                    dmg = damageApplication.primaryDamage();
                     emitDuelEvent(round, actorTag, t, label, dmg, null,
                             "🎴 Thẻ Quyết Đấu [" + label + "] giáng Thiên Lôi lên " + t.getTemplate().name() + " gây " + dmg + " ST", events);
                     if (!t.isAlive()) defeatedFoes.add(t);
@@ -1024,7 +1041,8 @@ public class CombatEngineService {
                     for (CombatUnit t : aliveFoes) {
                         if (!t.isAlive()) continue;
                         long dmg = computeDuelDamage(atk * 1.65, t);
-                        t.applyDamage(dmg);
+                        DamageApplication damageApplication = applyDirectDamage(round, null, t, dmg, false, rng, events);
+                    dmg = damageApplication.primaryDamage();
                         emitDuelEvent(round, actorTag, t, label, dmg, null,
                                 "🎴 Thẻ Quyết Đấu [" + label + "] giáng sấm sét lên " + t.getTemplate().name() + " gây " + dmg + " ST", events);
                         if (!t.isAlive()) defeatedFoes.add(t);
@@ -1064,7 +1082,8 @@ public class CombatEngineService {
                 for (CombatUnit t : aliveFoes) {
                     if (!t.isAlive()) continue;
                     long dmg = computeDuelDamage(atk * 1.45, t);
-                    t.applyDamage(dmg);
+                    DamageApplication damageApplication = applyDirectDamage(round, null, t, dmg, false, rng, events);
+                    dmg = damageApplication.primaryDamage();
                     StatusEffectType st = null;
                     if (t.isAlive() && t == highestAtkFoe && rng.nextDouble() < Math.min(0.90, 0.60 + (lv - 1) * 0.05)) {
                         t.dispelBuffs(3);
@@ -1083,7 +1102,8 @@ public class CombatEngineService {
                 for (CombatUnit t : topAtk) {
                     if (!t.isAlive()) continue;
                     long dmg = computeDuelDamage(atk * 1.65, t);
-                    t.applyDamage(dmg);
+                    DamageApplication damageApplication = applyDirectDamage(round, null, t, dmg, false, rng, events);
+                    dmg = damageApplication.primaryDamage();
                     StatusEffectType st = null;
                     if (t.isAlive()) {
                         if (rng.nextDouble() < Math.min(0.95, 0.70 + (lv - 1) * 0.04)
@@ -1103,7 +1123,8 @@ public class CombatEngineService {
                 for (CombatUnit t : pickRandomAlive(aliveFoes, 3, rng)) {
                     if (!t.isAlive()) continue;
                     long dmg = computeDuelDamage(atk * 1.35, t);
-                    t.applyDamage(dmg);
+                    DamageApplication damageApplication = applyDirectDamage(round, null, t, dmg, false, rng, events);
+                    dmg = damageApplication.primaryDamage();
                     StatusEffectType st = t.isAlive() && t.applyStatus(StatusEffectType.DEF_DOWN, 2, 0.18) ? StatusEffectType.DEF_DOWN : null;
                     emitDuelEvent(round, actorTag, t, label, dmg, st,
                             "🎴 Thẻ Quyết Đấu [" + label + "] tấn công " + t.getTemplate().name() + " gây " + dmg + " ST", events);
@@ -2243,7 +2264,7 @@ public class CombatEngineService {
         for (Map.Entry<CombatUnit, Long> entry : allocations.entrySet()) {
             CombatUnit recipient = entry.getKey(); long allocated = entry.getValue();
             if (allocated <= 0L || !recipient.isAlive()) continue;
-            if (attacker != null) recipient.setLastAttacker(attacker);
+            recipient.setLastAttacker(attacker);
             recipient.applyDamage(allocated);
             long hpLoss = recipient.getLastHpDamageDealt(); boolean primary = recipient == primaryTarget;
             recipients.add(new DamageRecipient(recipient, allocated, hpLoss, primary)); totalHpDamage += hpLoss;

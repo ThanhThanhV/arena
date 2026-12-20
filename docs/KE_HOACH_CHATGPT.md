@@ -656,3 +656,5 @@ Chủ dự án duyệt bảng này rồi mới code.
 - 2026-12-20: Đã tích hợp ThorAssistSpec trước bước kiểm tra passive2, để nội tại Thor không bị bỏ qua khi template không khai báo CombatPassiveType. Đang bổ sung regression/kiểm tra CI.
 
 - COMBAT-1 regression: thêm testcase đội hình đồng thời có Kết Giới Linh Hồn và Hiệp Trợ Thor; kiểm tra Thor nhận phần chặn trước, phần còn lại chia đều và không đệ quy.
+
+- COMBAT-1: mở rộng resolver sang sát thương trực tiếp của Thần Khí và Duel Disk; thêm kiểm thử mapping buffer Belldandy và skill group Thor từ profile APK.

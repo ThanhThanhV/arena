@@ -80,6 +80,27 @@ class OriginalHeroSkillCombatTest {
     }
 
     @Test
+    void belldandySoulBarrierAndThorAssistCompileFromOriginalApkProfiles() {
+        var belldandyProfile = combatProfileService.buildSyntheticProfile(44506L, 100, 5, 5);
+        var belldandyKit = skillAdapter.compile(belldandyProfile);
+        var soulBarrier = List.of(belldandyKit.activeSkill1(), belldandyKit.ultimateSkill()).stream()
+                .filter(skill -> skill.effectType() == StatusEffectType.DAMAGE_SHARE)
+                .findFirst().orElse(null);
+        assertNotNull(soulBarrier, "Belldandy must map the exact 44506310-series buffer to DAMAGE_SHARE");
+        assertTrue(soulBarrier.grantsTeamBuff(), "Kết Giới Linh Hồn must be granted to all allies");
+        assertEquals(1.0, soulBarrier.effectChance(), 0.000001);
+        assertEquals(2, soulBarrier.effectDuration());
+        assertTrue(soulBarrier.effectPower() >= 0.10, "Belldandy's magic damage reduction must be retained");
+
+        var thorProfile = combatProfileService.buildSyntheticProfile(43513L, 100, 5, 5);
+        var thorAssist = skillAdapter.buildThorAssistSpec(thorProfile);
+        assertNotNull(thorAssist, "Thor's 435134 skill group must compile to a start-of-round guard");
+        assertTrue(thorAssist.protectedTargetCount() == 1 || thorAssist.protectedTargetCount() == 2);
+        assertTrue(thorAssist.allyDamageReduction() >= 0.0 && thorAssist.allyDamageReduction() <= 0.24);
+        assertTrue(thorAssist.selfDamageReduction() >= 0.0 && thorAssist.selfDamageReduction() <= 0.05);
+    }
+
+    @Test
     void executesCanonicalOriginalHeroesWithRealStatsSkillsAndFactionAuraInCombat() {
         PlayerProfile player = bootstrapService.getOrCreateDefaultPlayer();
         player.setFormationPattern(FormationPattern.APK_RING_WIND);
