@@ -3535,7 +3535,7 @@ export async function playBattle(report, opts) {
             pendingSharedDamageEvents.length = 0;
             while (i + 1 < evs.length) {
                 const n = evs[i + 1];
-                if ((n.type === ev.type && n.actorUnitId === ev.actorUnitId) || n.type === 'DEATH') { group.push(n); i++; } else break;
+                if (isSharedDamageEvent(n) || (n.type === ev.type && n.actorUnitId === ev.actorUnitId) || n.type === 'DEATH') { group.push(n); i++; } else break;
             }
             await performAction(ev, group, ev.type);
             await interTurnPause();
