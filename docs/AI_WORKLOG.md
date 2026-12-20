@@ -2446,3 +2446,11 @@ Branch: `v2-classic`
 - **FE (`core/api.js`, `screens/rank.js`, `screens/account.js`, `screens/friends.js`, `screens/chat.js`, `main.js`, `templates/index.html` → `v173`):**
   - Mở khóa `Button_box` & dựng màn `UIRankReward.json` trên `UIRank`; nâng cấp trình chọn Hồ sơ sang CSB gốc `UISpaceFigure.json` 4 tab (*AVA*, *Khung AVA*, *Hình tượng*, *Tôn hiệu*) & phủ khung `.cl-head-frame` trên `UISpace`; hiển thị `senderAvatar` & mở nút câu chào nhanh `Button_look` tách gọn không chồng `Chat_input` trên `UIChat`; gắn chấm đỏ `.cl-friend-dot` & `.cl-rank-dot` (`I8`) trên Thành Chính.
 - **Kiểm chứng:** `F26SocialChatRankProfileIntegrationTest` (**2/2 PASS**) + toàn bộ `mvn -B -o test` xanh **`330/330`** (`0` fail, `0` error, `2` skipped), cú pháp 6 file JS `0` lỗi, nghiệm thu live `http://localhost:8080/` (`final_step_26.png` `UIRankReward` & `final_step_34.png` `UIChat`: `0` console/page error, `0` HTTP `>=400` trên F26, `0` ảnh vỡ, `0` chữ Hán, `0` `#C(`).
+
+
+## 2026-12-20 — COMBAT-1: Belldandy / Thor chia sẻ sát thương · Agent: ChatGPT
+
+- Đã sửa StatusEffectType, CombatPassiveType, OriginalBufferCatalog, OriginalHeroSkillAdapter, CombatUnit, CombatEngineService.
+- Belldandy: buffer 44506310 (TAB_Buffer type 49, Kết Giới Linh Hồn) được map sang DAMAGE_SHARE; khi hiệu ứng được gắn lên đội, mọi sát thương vào một đồng đội được chia đều cho các thành viên còn sống. Hiệu ứng dùng duration từ buffer; ép chance 100% vì đây là buff gắn trực tiếp của kỹ năng, không phải proc 10%.
+- Thor: adapter nhận diện passive mô tả bắt đầu lượt và hấp thu 50% sát thương; engine chọn 1/2 đồng đội hàng sau theo tỷ lệ HP thấp nhất, gắn DAMAGE_GUARD trong 1 lượt; 50% sát thương được chuyển sang Thor. Protector chết thì không chuyển; đường nhận sát thương trực tiếp tránh recursion.
+- Đã thêm hai regression tests cấp CombatUnit: chia đều damage và redirect 50%. Chưa chạy Maven/CI ở thời điểm ghi log; COMBAT-1 vẫn mở đến khi CI pass và kiểm tra tích hợp skill/catalog thực tế. Không đụng master.
