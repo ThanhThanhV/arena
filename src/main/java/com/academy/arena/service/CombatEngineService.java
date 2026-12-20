@@ -2268,9 +2268,13 @@ public class CombatEngineService {
                 }
             }
         }
-        if (remaining > 0L && primaryTarget.hasStatus(StatusEffectType.DAMAGE_SHARE)) {
-            List<CombatUnit> living = primaryTarget.getTeam().stream().filter(CombatUnit::isAlive)
-                    .sorted(Comparator.comparingInt(CombatUnit::getSlotIndex)).toList();
+        List<CombatUnit> livingTeam = primaryTarget.getTeam().stream().filter(CombatUnit::isAlive)
+                .sorted(Comparator.comparingInt(CombatUnit::getSlotIndex)).toList();
+        // The barrier is a team aura; one ally's per-unit duration ticking down must not disable it
+        // while another living ally still carries the active Kết Giới status.
+        boolean teamBarrierActive = livingTeam.stream().anyMatch(u -> u.hasStatus(StatusEffectType.DAMAGE_SHARE));
+        if (remaining > 0L && teamBarrierActive) {
+            List<CombatUnit> living = livingTeam;
             if (living.size() > 1) {
                 long each = remaining / living.size(), remainder = remaining % living.size();
                 for (int i = 0; i < living.size(); i++) {
