@@ -632,13 +632,10 @@ Chủ dự án duyệt bảng này rồi mới code.
 - Người dùng phản hồi bản trước chưa được; bản hiện tại đã sửa đúng dải theo tọa độ nguồn. CI run `50074326972` trên commit `e53d570` PASS cả Maven và JavaScript syntax; run `50074264677` trước đó fail ở test không liên quan UI (`OriginalShopExtrasServiceTest` thiếu EXP), sau đó run mới đã PASS. Commit import/docs mới hơn vẫn đang chạy CI. Chưa xác nhận browser runtime; cần kiểm tra trực quan thanh hệ + Bày trận ở tab Anh Hùng và Thư Viện, đồng thời xác nhận hai tab mở cùng `UILine`.
 
 
-### COMBAT-1 — Belldandy Kết Giới Linh Hồn + Thor Hiệp Trợ chia sẻ sát thương · 🟡 ĐÃ CÓ IMPLEMENTATION, CHỜ CI
+### COMBAT-1 — Implementation cũ (đã rollback ngày 2026-12-20)
 
-- Đã bổ sung hai trạng thái combat DAMAGE_SHARE / DAMAGE_GUARD; luồng CombatUnit.applyDamage() phân phối sát thương cho toàn bộ đồng đội còn sống khi Kết Giới Linh Hồn hoạt động, và chuyển phần sát thương được bảo hộ sang Thor mà không gọi đệ quy.
-- OriginalBufferCatalog: chỉ ánh xạ buffer type 49 có tên Kết Giới Linh Hồn sang DAMAGE_SHARE; cùng type 49 nhưng tên Khiên đỡ đòn vẫn map thành SHIELD. Adapter ép xác suất áp dụng hiệu ứng Kết Giới thành 100% để không hiểu nhầm 10% miễn sát thương phép trong mô tả là tỷ lệ kích hoạt.
-- OriginalHeroSkillAdapter: nhận diện passive đầu lượt có mô tả hấp thu X% sát thương. CombatEngineService: chọn 1/2 đồng đội hàng sau có tỷ lệ HP thấp nhất, gắn Hiệp Trợ 1 lượt và ghi battle event.
-- Thor chọn hàng sau theo gridCell >= 6 (hàng sau của lưới 3×3), không dùng raw formation slot index. Đã thêm regression test chia đều 900 sát thương lên 3 đồng đội, Thor hấp thu 50% đòn 1.000 sát thương, và mapping phân biệt 2 buffer type 49.
-- Đã bổ sung test tích hợp compile profile canonical của Belldandy (44506) và Thor (43513), kiểm tra đúng skill/buff/passive. Chưa đóng task: chờ CI của commit mới nhất; cần kiểm tra thứ tự hết hạn 1 lượt và trận có cả Belldandy + Thor cùng đội. Không cập nhật master.
+- Đây là ghi chú lịch sử của lần triển khai đầu, KHÔNG phải code hiện tại. Lần cũ chia sát thương bên trong CombatUnit.applyDamage() và nhận diện buffer theo type/name; đã rollback vì bỏ sót lifecycle tử vong, hồi sinh, lifesteal và thống kê.
+- Regression test và mapping của lần cũ đã được khôi phục về baseline. Xem mục rollback bên dưới; không dùng mô tả này để đánh giá trạng thái hiện tại.
 
 
 ### COMBAT-1 – Rollback (2026-12-20)
@@ -648,13 +645,15 @@ Chủ dự án duyệt bảng này rồi mới code.
 - Mapping kỹ năng chưa được giữ lại trong code; task cần thiết kế lại từ tầng damage resolution trước khi triển khai lại.
 
 
-## COMBAT-1 — Chia sẻ sát thương Belldandy / Thor (đang triển khai)
-- Damage Resolver ở CombatEngineService, không chia trong CombatUnit.applyDamage(). Thor hấp thu trước 50%, phần còn lại mới chia đều theo Belldandy; DoT và phản sát thương nằm ngoài luồng chia sẻ.
-- APK xác nhận: Belldandy buffer 44506310/20/.../80 (type 49 nhưng map theo ID), duration 2 lượt và tăng miễn ST ma pháp theo cấp. Thor 4351341..8: bảo hộ 1 đồng minh hàng sau ở cấp 1–2, 2 đồng minh ở cấp 3–8; hấp thu 50%; từ cấp 2 tăng miễn ST cho mục tiêu, từ cấp 4 tăng miễn ST bản thân.
-- Đang tích hợp resolver và hậu quả cho người nhận phụ. Chưa nghiệm thu đến khi Maven CI và regression tests hoàn tất.
+## COMBAT-1 — Damage Resolver Belldandy / Thor · 🟡 IMPLEMENTED, TARGETED TESTS PASS
 
-- 2026-12-20: Đã tích hợp ThorAssistSpec trước bước kiểm tra passive2, để nội tại Thor không bị bỏ qua khi template không khai báo CombatPassiveType. Đang bổ sung regression/kiểm tra CI.
-
-- COMBAT-1 regression: thêm testcase đội hình đồng thời có Kết Giới Linh Hồn và Hiệp Trợ Thor; kiểm tra Thor nhận phần chặn trước, phần còn lại chia đều và không đệ quy.
-
-- COMBAT-1: mở rộng resolver sang sát thương trực tiếp của Thần Khí và Duel Disk; thêm kiểm thử mapping buffer Belldandy và skill group Thor từ profile APK.
+- Thực hiện trên `v2-classic`; `master` không thay đổi. Chia sát thương được đặt trong Damage Resolver của CombatEngineService, không đặt trong CombatUnit.applyDamage().
+- Thứ tự phối hợp: Thor hấp thu 50% trước; phần còn lại mới chia đều cho toàn bộ đồng minh còn sống có Kết Giới Linh Hồn. Phần Thor hấp thu không bị đưa vào resolver lần hai. Nếu Thor cũng nằm trong đội Belldandy, phần chia của Thor được cộng riêng với phần hấp thu.
+- Đã tích hợp các nguồn sát thương trực tiếp: đánh thường, kỹ năng chủ động, phản kích, truy kích, kỹ năng đặc biệt Gojo/Asuka, Thần Khí và Duel Disk. DoT, phản sát thương và sát thương thực phát nổ Ấn Ký Sứ Đồ vẫn ngoài luồng chia sẻ.
+- Belldandy: map chính xác buffer 44506310/20/.../80, không map chung toàn bộ type 49; hiệu ứng áp dụng 100%, duy trì 2 lượt, giữ cả miễn sát thương ma pháp theo cấp.
+- Thor: đọc skill group 435134 theo profile gốc; cấp 1–2 bảo hộ 1 đồng minh hàng sau, cấp 3–8 bảo hộ 2 đồng minh có HP hiện tại thấp nhất; hấp thu 50%, miễn sát thương đồng minh theo cấp và miễn sát thương bản thân từ cấp 4.
+- Damage Resolver ghi nhận HP thực mất trên tất cả người nhận; người nhận phụ được xử lý tử vong/hồi sinh, hiệu ứng khi bị đánh, phản sát thương và được cộng vào tổng lifesteal. Battle event phân biệt phần Thor hấp thu và phần Belldandy chia.
+- Regression: `CombatEngineServiceTest` 23/23 PASS (có test đội hình Belldandy + Thor và chọn hàng sau HP thấp nhất); `OriginalHeroSkillCombatTest` 6/6 PASS (mapping profile gốc); `FullGameE2ERegressionTest` PASS.
+- CI run `50643261517` trên commit `31fb0cad`: Maven chạy 346 tests, chỉ còn 1 failure ở `OriginalHeroSourceCatalogTest` với hero 11512 (expected/actual type description mismatch). Lỗi này đã tồn tại trên branch trước task COMBAT-1; không có lỗi compile hoặc failure ở các test combat vừa bổ sung. CI tổng thể chưa xanh.
+- Ngoài phạm vi task chia sẻ sát thương: hiệu ứng hồi HP toàn đội sau khi Kết Giới kết thúc ở một số cấp Belldandy chưa được triển khai; cần task riêng nếu muốn hoàn thiện toàn bộ skill.
+- Chưa test trực quan animation/event trong browser. Không cập nhật master.

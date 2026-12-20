@@ -2470,3 +2470,9 @@ Branch: `v2-classic`
 - COMBAT-1: bổ sung testcase tích hợp phối hợp Belldandy + Thor; CI của bản đầu phát hiện thiếu import LinkedHashMap, đã sửa ở commit kế tiếp. Chờ kết quả CI của HEAD mới và chạy regression.
 
 - COMBAT-1 follow-up: Thần Khí/Duel Disk cũng đi qua resolver (DoT và phản thương vẫn ngoài luồng); thêm test compile Kết Giới Linh Hồn và ThorAssistSpec theo profile gốc.
+
+
+## 2026-12-20 — COMBAT-1 Damage Resolver hoàn tất phần chia sẻ sát thương
+- Đã triển khai Damage Resolver trên v2-classic, không sửa master. Thor intercept trước 50%, Belldandy chia phần còn lại; các direct damage callsite (basic/skill/counter/pursuit/Gojo/Asuka/artifact/Duel Disk) đã được chuyển qua resolver. DoT, thorns và Apostle mark true damage giữ ngoài resolver.
+- Test theo task: CombatEngineServiceTest 23/23 PASS; OriginalHeroSkillCombatTest 6/6 PASS; FullGameE2ERegressionTest PASS. CI run 50643261517 compile thành công và chạy 346 tests, chỉ fail 1 test dữ liệu cũ OriginalHeroSourceCatalogTest hero 11512 (type description mismatch), lỗi đã có trên branch trước task này. Tổng CI chưa PASS.
+- Còn ngoài scope: delayed team heal khi Kết Giới Belldandy kết thúc và kiểm tra animation/browser thực tế.
