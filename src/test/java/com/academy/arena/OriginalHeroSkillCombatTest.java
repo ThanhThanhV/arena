@@ -95,9 +95,15 @@ class OriginalHeroSkillCombatTest {
         var thorProfile = combatProfileService.buildSyntheticProfile(43513L, 100, 5, 5);
         var thorAssist = skillAdapter.buildThorAssistSpec(thorProfile);
         assertNotNull(thorAssist, "Thor's 435134 skill group must compile to a start-of-round guard");
-        assertTrue(thorAssist.protectedTargetCount() == 1 || thorAssist.protectedTargetCount() == 2);
-        assertTrue(thorAssist.allyDamageReduction() >= 0.0 && thorAssist.allyDamageReduction() <= 0.24);
-        assertTrue(thorAssist.selfDamageReduction() >= 0.0 && thorAssist.selfDamageReduction() <= 0.05);
+        var thorSlot = thorProfile.skills().stream()
+                .filter(slot -> slot.unlocked() && slot.groupId() == 435134L && slot.sourceSkill() != null)
+                .findFirst().orElseThrow();
+        int thorLevel = Math.max(1, Math.min(8, thorSlot.sourceSkill().level()));
+        double[] expectedAllyDr = {0.0, 0.10, 0.20, 0.208, 0.216, 0.224, 0.232, 0.24};
+        double[] expectedSelfDr = {0.0, 0.0, 0.0, 0.01, 0.02, 0.03, 0.04, 0.05};
+        assertEquals(thorLevel >= 3 ? 2 : 1, thorAssist.protectedTargetCount());
+        assertEquals(expectedAllyDr[thorLevel - 1], thorAssist.allyDamageReduction(), 0.000001);
+        assertEquals(expectedSelfDr[thorLevel - 1], thorAssist.selfDamageReduction(), 0.000001);
     }
 
     @Test

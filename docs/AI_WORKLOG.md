@@ -2483,3 +2483,5 @@ Branch: `v2-classic`
 - Target suites: CombatEngineServiceTest 23/23 PASS; OriginalHeroSkillCombatTest 6/6 PASS; FullGameE2ERegressionTest 1/1 PASS; OriginalHeroCombatTeamBuilderTest 2/2 PASS; OriginalDuelDiskApiIntegrationTest 5/5 PASS.
 - Bổ sung guard zero-damage để miễn sát thương không bị biến thành 1 damage; post-hit effects dùng lượng sát thương thực phân bổ, không chạy on-hit từ attacker đã chết; execute-heal nhận cả secondary kills.
 - COMBAT-1 phần chia sát thương đã triển khai; chưa kiểm tra trực quan browser. Hiệu ứng heal toàn đội khi Kết Giới Belldandy hết hạn vẫn là follow-up ngoài scope.
+
+- Siết test ThorAssistSpec: derive level từ sourceSkill của profile APK và đối chiếu chính xác target count, ally DR và self DR theo bảng 8 cấp.
