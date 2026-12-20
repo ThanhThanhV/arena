@@ -664,3 +664,13 @@ Chủ dự án duyệt bảng này rồi mới code.
 - Nguyên nhân: BE phát `PASSIVE_TRIGGER` cho từng người nhận chia sẻ/bảo hộ trước event tấn công gốc; FE đang hiểu mỗi `PASSIVE_TRIGGER` có actor khác target là một đòn phản kích, nên phát animation đánh thường của attacker lặp lại trên từng đồng đội.
 - Sửa `battle.js`: buffer event `Kết Giới Linh Hồn` / `Tia Chớp Hiệp Trợ` và death event liên quan, ghép vào event tấn công gốc; FE chỉ chạy một animation tấn công và áp dụng sát thương lên toàn bộ người nhận trong cùng nhịp impact.
 - Chỉ thay đổi luồng trình diễn; không thay đổi công thức/chia sát thương BE. Cần kiểm tra battle replay thực tế sau CI.
+
+
+### COMBAT-1 follow-up — bao phủ mọi nguồn sát thương & gộp Thần Khí (2026-12-20)
+- **Trạng thái:** 🟡 Đã triển khai, chờ CI.
+- Mở rộng resolver chia sát thương cho DoT (BURN/BLEED/POISON), phản thương (Thorns) và sát thương thực kích nổ Ấn Ký Sứ Đồ; các đường đánh/kỹ năng/phản kích/truy kích/Thần Khí/Duel Disk đã dùng resolver từ trước.
+- DamageShare được coi là aura cấp đội: nếu còn ít nhất một đồng minh sống giữ Kết Giới, sát thương vào bất kỳ đồng minh nào cũng được chia cho toàn bộ đồng minh còn sống. Điều này tránh trạng thái hiệu ứng hết lượt lệch nhau giữa từng đơn vị làm ngắt chia sát thương sớm.
+- DoT/Thorns/Ấn Ký đi qua resolver nhưng không kích hoạt chuỗi on-hit phản hồi lặp vô hạn; xử lý chết của các recipient phụ vẫn được giữ.
+- FE: gộp recipient events vào cùng cast của đòn đánh, DoT, phản kích, Thần Khí và Duel Disk; nhóm các hit Thần Khí/Duel Disk có event chia sát thương xen giữa thành một lần cast, tránh phát lại hoạt ảnh/đếm lần kích hoạt theo từng người nhận.
+- Thêm regression test DoT 300 sát thương chia đều cho 3 đồng minh, bao gồm trường hợp status của mục tiêu gốc đã hết nhưng aura vẫn còn trên đồng minh khác.
+- Code commits: `80028ac`, `29e64c2`, `f246e38`, `3ed280c`, `49c84e4`, `426b12a`, `5b2a4d2`, `e901dad`. CI run `50648797184` đang chạy; chưa đánh dấu PASS cho tới khi có kết quả.
