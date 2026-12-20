@@ -47,7 +47,7 @@ html, body { margin: 0; height: 100%; background: #07080f; overflow: hidden; fon
 /* Thanh hoạt động góc trên phải Thành Chính (UICityActivity.lua) */
 #clCityAct [data-n="ListView_activity"] {
     display: flex !important; flex-direction: row-reverse !important; flex-wrap: nowrap !important;
-    align-items: center; gap: 10px; overflow: visible !important;
+    align-items: center; gap: 6px; overflow: visible !important;
     transition: transform .22s cubic-bezier(.22, .61, .36, 1), opacity .18s ease;
     pointer-events: none !important;
 }

@@ -161,8 +161,7 @@ public class OriginalHeroCodexSkinService {
         if (!hero.path("playable").asBoolean(true)) {
             throw new IllegalStateException("Mục này không phải tướng có thể nhận thưởng Đồ Giám.");
         }
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
 
         Set<Long> claimed = parseLongSet(p.getOriginalCodexClaimedIds());
         if (claimed.contains(originalHeroId)) {
@@ -198,8 +197,7 @@ public class OriginalHeroCodexSkinService {
 
     @Transactional
     public OriginalHeroSkinsDto unlockSkin(long instanceId, String modelId) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance inst = ownedInstanceOr404(p.getId(), instanceId);
         JsonNode hero = heroCatalog.getHero(inst.getOriginalHeroId());
         String defaultModel = hero.path("modelId").asText("");
@@ -228,8 +226,7 @@ public class OriginalHeroCodexSkinService {
 
     @Transactional
     public OriginalHeroSkinsDto equipSkin(long instanceId, String modelId) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance inst = ownedInstanceOr404(p.getId(), instanceId);
         JsonNode hero = heroCatalog.getHero(inst.getOriginalHeroId());
         String defaultModel = hero.path("modelId").asText("");

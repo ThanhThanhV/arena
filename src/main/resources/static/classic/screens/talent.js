@@ -6,7 +6,7 @@ import { GameApi } from '../core/api.js';
 import { renderItemIcon, renderTalentIcon } from '../engine/icons.js';
 import { hasHvbvUi, itemCell, mountItem, openHvbvScreen, qualityFrame, uiTex } from '../engine/csb-ui.js';
 import { escapeHtml, findHero, fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
-import { openComicConfirmModal } from '../core/confirm.js';
+import { openComicConfirmModal, showRewardPopup } from '../core/confirm.js';
 
 export { hasHvbvUi };
 
@@ -284,6 +284,11 @@ export async function openHvbvTalentSkillUp(hero, slot, helpers = {}) {
                         showToast(res.message);
                         await refreshState();
                         draw();
+                        await showRewardPopup(res, {
+                            title: 'THĂNG CẤP THIÊN PHÚ',
+                            subtitle: res.message || '',
+                            fallbackItems: [{ name: `${s.name} ${ROMAN[s.grade + 1] || ''}`, iconHtml: renderTalentIcon(s.talentCode, s.grade + 1, 100), quality: talentQuality(s.grade + 1), count: 1 }],
+                        });
                     } catch (e) { showToast(e.message, true); }
                 });
             });

@@ -740,9 +740,7 @@ public class OriginalGuildService {
     }
 
     private PlayerProfile lockMe() {
-        Long id = bootstrapService.getOrCreateDefaultPlayer().getId();
-        return playerRepo.findByIdForUpdate(id)
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        return bootstrapService.getOrCreateDefaultPlayerForUpdate();
     }
 
     private Guild findPlayerGuild(Long playerId) {

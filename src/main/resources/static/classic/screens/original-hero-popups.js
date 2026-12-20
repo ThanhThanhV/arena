@@ -4,7 +4,7 @@
 // UIMyHeroTreasureAdd, UIMyHeroSkin.
 
 import { GameApi } from '../core/api.js';
-import { openComicConfirmModal, openRuleModal } from '../core/confirm.js';
+import { openComicConfirmModal, openRuleModal, showRewardPopup } from '../core/confirm.js';
 import { escapeHtml, fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
 import { heroItemCell, itemCell, loadLayout, mountItem, openHvbvScreen, qualityFrame, uiTex, wrapUi } from '../engine/csb-ui.js';
 import { createUiSpineOverlay } from '../engine/spine-stage.js';
@@ -328,6 +328,7 @@ export async function openNativeRebirthPopup(instanceId, hero, progression, onRe
             ui.close();
             await refreshState();
             if (onReset) await onReset();
+            await showRewardPopup(res, { title: 'HOÀN TRẢ TÁI SINH', subtitle: res.message || '' });
         } catch (err) {
             showToast(err.message || 'Không thể tái sinh tướng này', true);
         }
@@ -977,6 +978,11 @@ export async function openNativeTalentSkillUp(instanceId, slotState, onDone) {
                     await refreshState({ force: true });
                     ui.close();
                     if (onDone) await onDone();
+                    await showRewardPopup(res, {
+                        title: 'HOÀN TRẢ THIÊN PHÚ',
+                        subtitle: curSlot.talentName || '',
+                        fallbackItems: forgetRefund > 0 ? [{ itemId: 8028, name: 'Mảnh Ấn Ký', icon: 8028, quality: 4, count: forgetRefund }] : [],
+                    });
                 } catch (err) {
                     showToast(err.message || 'Không thể quên Thiên Phú này', true);
                 }
@@ -1360,6 +1366,7 @@ export async function openNativeTreasureTips(instanceId, relic, activeBonuses, o
                         redrawTips();
                         showToast(res.message || 'Hợp thành Bảo Khí thành công!');
                         if (onDone) await onDone();
+                        await showRewardPopup(res, { title: 'HỢP THÀNH BẢO KHÍ', subtitle: res.message || '' });
                     } catch (err) { showToast(err.message || 'Chưa đủ 2 Bảo Khí cùng loại để hợp thành 3→1', true); }
                 })));
             }
@@ -1386,6 +1393,7 @@ export async function openNativeTreasureTips(instanceId, relic, activeBonuses, o
                             redrawTips();
                             showToast(res.message || 'Hoán đổi Bảo Khí thành công!');
                             if (onDone) await onDone();
+                            await showRewardPopup(res, { title: 'HOÁN ĐỔI BẢO KHÍ', subtitle: res.message || '' });
                         } catch (err) { showToast(err.message || 'Không hoán đổi được Bảo Khí', true); }
                     });
                 }));
@@ -1424,6 +1432,7 @@ export async function openNativeTreasureTips(instanceId, relic, activeBonuses, o
                             await refreshState({ force: true });
                             ui.close();
                             if (onDone) await onDone();
+                            await showRewardPopup(res, { title: 'PHÂN GIẢI BẢO KHÍ', subtitle: dispName });
                         } catch (err) { showToast(err.message || 'Không phân giải được Bảo Khí', true); }
                     });
                 }));

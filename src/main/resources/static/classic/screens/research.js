@@ -4,7 +4,7 @@ import { heroItemCell, itemCell, loadLayout, mountItem, openHvbvScreen, setOrigi
 import { playHeroVoice, playLevelUpSfx } from '../engine/audio.js';
 import { GameApi } from '../core/api.js';
 import { fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
-import { openComicConfirmModal, openRewardModal, openRuleModal, openShopBuyModal } from '../core/confirm.js';
+import { openComicConfirmModal, openItemDetailModal, openRewardModal, openRuleModal, openShopBuyModal } from '../core/confirm.js';
 import { openShopCentre } from './misc.js';
 import { openNativeStarUpResult } from './original-hero-popups.js';
 
@@ -351,19 +351,25 @@ async function openResearchRewardModal(refund, count) {
         list.style.alignItems = 'center';
         list.style.gap = '14px';
         const rows = [
-            { name: 'Tình Báo AH', icon: `${ITEM_IC}8015.png`, count: refund.soulCoinsRefunded || 0, q: 4 },
-            { name: 'Đá Tiến Bậc', icon: `${ITEM_IC}1001.png`, count: refund.breakthroughStonesRefunded || 0, q: 4 },
-            { name: 'EXP Anh Hùng', icon: `${ITEM_IC}8005.png`, count: refund.heroExpRefunded || 0, q: 3 },
-            { name: 'Vàng', icon: `${ITEM_IC}8001.png`, count: refund.goldRefunded || 0, q: 3 },
+            { itemId: 8015, name: 'Tình Báo AH', icon: `${ITEM_IC}8015.png`, count: refund.soulCoinsRefunded || 0, q: 4 },
+            { itemId: 1001, name: 'Đá Tiến Bậc', icon: `${ITEM_IC}1001.png`, count: refund.breakthroughStonesRefunded || 0, q: 4 },
+            { itemId: 8005, name: 'EXP Anh Hùng', icon: `${ITEM_IC}8005.png`, count: refund.heroExpRefunded || 0, q: 3 },
+            { itemId: 8001, name: 'Vàng', icon: `${ITEM_IC}8001.png`, count: refund.goldRefunded || 0, q: 3 },
         ].filter(r => r.count > 0);
         rows.forEach(r => {
             const box = document.createElement('div');
-            box.style.cssText = 'position:relative;width:110px;display:flex;flex-direction:column;align-items:center;gap:4px';
+            box.className = 'hvu-clickable';
+            box.style.cssText = 'position:relative;width:110px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;pointer-events:auto';
+            box.title = 'Nhấp xem chi tiết';
             const c = itemCell({ size: 96, quality: r.q, icon: r.icon, count: fmtCompact(r.count) });
-            c.style.position = 'relative'; c.style.left = ''; c.style.top = '';
+            c.style.position = 'relative'; c.style.left = ''; c.style.top = ''; c.style.pointerEvents = 'none';
             const t = document.createElement('div');
-            t.style.cssText = 'font:700 14px HVBV-UTM,sans-serif;color:#5c3310;text-align:center';
+            t.style.cssText = 'font:700 14px HVBV-UTM,sans-serif;color:#5c3310;text-align:center;pointer-events:none';
             t.textContent = r.name;
+            box.onclick = (ev) => {
+                ev.stopPropagation();
+                openItemDetailModal({ itemId: r.itemId, name: r.name, icon: r.icon, quality: r.q, count: fmtCompact(r.count) });
+            };
             box.append(c, t);
             list.appendChild(box);
         });
@@ -873,7 +879,7 @@ export async function openResearch(initialTab = 1) {
             {
                 heading: 'Quy tắc (Luật 23)',
                 lines: [
-                    '1. Phòng Nghiên Cứu có thể ghép anh hùng sao thấp thành anh hùng sao cao cùng tên, anh hùng 4 sao ghép thành 5 sao, anh hùng 5 sao có thể ghép thành 6 sao (và thức tỉnh tới 13 sao theo TAB_ElevateStar).',
+                    '1. Phòng Nghiên Cứu có thể ghép anh hùng sao thấp thành anh hùng sao cao cùng tên, anh hùng 4 sao ghép thành 5 sao, anh hùng 5 sao có thể ghép thành 6 sao và tiếp tục thức tỉnh lên tới 13 sao.',
                     '2. Anh hùng ghép thành công xong sẽ kế thừa cấp anh hùng chính và cấp tiến bậc.',
                     '3. Ghép thành công xong, anh hùng làm vật liệu sẽ hoàn trả tất cả vật liệu dưỡng tốn (Bao gồm vật liệu tăng cấp, vật liệu tiến bậc), và tự động tháo gỡ trang bị và Chip.',
                 ],

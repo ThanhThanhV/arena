@@ -129,4 +129,9 @@ public class OriginalHeroExpansionApiController {
     public ActionResultDto gradeUpTotem(@PathVariable long heroInstanceId) {
         return service.gradeUpTotem(heroInstanceId);
     }
+
+    @PostMapping("/{heroInstanceId}/totem/reset")
+    public ActionResultDto resetTotem(@PathVariable long heroInstanceId) {
+        return service.resetTotem(heroInstanceId);
+    }
 }

@@ -1,8 +1,10 @@
 package com.academy.arena.dto;
 
+import com.academy.arena.service.OriginalRewardService.GrantedItem;
+
 import java.util.List;
 
-/** DTO cho E2 — Thánh Đường / Thánh Văn gốc (hallow_pb / UIMyHeroSacristy). */
+/** DTO cho E2 / F29 — Thánh Đường / Thánh Văn gốc (hallow_pb / UIMyHeroSacristy, Luật 102). */
 public final class OriginalHallowsDtos {
 
     private OriginalHallowsDtos() {
@@ -58,6 +60,7 @@ public final class OriginalHallowsDtos {
             int strongNeedHallLv,
             List<AttrBonusDto> totalAttrs,
             List<AttrBonusDto> strongAttrs,
+            List<AttrBonusDto> strongTeamAttrs,
             List<CostItemDto> levelUpCosts,
             List<CostItemDto> advanceCosts,
             List<CostItemDto> strongCosts,
@@ -79,6 +82,7 @@ public final class OriginalHallowsDtos {
     public record HallowsActionResultDto(
             String message,
             boolean leveledUp,
+            List<GrantedItem> rewards,
             HallowsOverviewDto overview
     ) { }
 }

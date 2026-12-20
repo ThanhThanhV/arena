@@ -263,6 +263,51 @@ public class PlayerBootstrapService {
         }
     }
 
+    /**
+     * Khởi tạo hồ sơ Guest cho {@link HttpSession} TRƯỚC KHI vào bất kỳ {@code @Transactional} nào
+     * (gọi từ filter web). Tránh tuyệt đối deadlock cạn Hikari pool khi nhiều request đồng thời
+     * trên cùng session chưa có {@code GUEST_PLAYER_ID_ATTR} đều ôm connection trước rồi mới đòi {@code requiresNewTx}.
+     */
+    public void ensureGuestSessionInitialized(HttpSession session) {
+        if (session == null) return;
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.isAuthenticated() && auth.getPrincipal() instanceof AccountPrincipal) {
+            return;
+        }
+        if (session.getAttribute(GUEST_PLAYER_ID_ATTR) instanceof Long) {
+            return;
+        }
+        synchronized (lockForSession(session)) {
+            if (session.getAttribute(GUEST_PLAYER_ID_ATTR) instanceof Long) {
+                return;
+            }
+            Long createdId = requiresNewTx.execute(status -> {
+                PlayerProfile created = createStarterPlayer("Học Viên #01");
+                ensureEpic6Backfill(created);
+                return created.getId();
+            });
+            session.setAttribute(GUEST_PLAYER_ID_ATTR, createdId);
+        }
+    }
+
+    /**
+     * Trả về {@code playerId} hiện tại từ SecurityContext hoặc HttpSession mà KHÔNG nạp {@link PlayerProfile}
+     * vào Hibernate L1 cache (0 SQL). Trả {@code null} nếu ngoài ngữ cảnh web hoặc session chưa khởi tạo.
+     */
+    public Long resolveCurrentPlayerId() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.isAuthenticated() && auth.getPrincipal() instanceof AccountPrincipal principal) {
+            return principal.playerId();
+        }
+        if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attrs) {
+            HttpSession session = attrs.getRequest().getSession(false);
+            if (session != null && session.getAttribute(GUEST_PLAYER_ID_ATTR) instanceof Long guestId) {
+                return guestId;
+            }
+        }
+        return null;
+    }
+
     @Transactional
     public PlayerProfile getOrCreateDefaultPlayer() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
@@ -335,6 +380,89 @@ public class PlayerBootstrapService {
         }
     }
 
+    /**
+     * Nạp hồ sơ người chơi hiện tại và khóa ngay {@code PESSIMISTIC_WRITE} mà KHÔNG nạp bản chưa khóa
+     * vào Hibernate L1 cache trước đó — tránh triệt để lỗi lock-upgrade {@code ObjectOptimisticLockingFailureException} (409)
+     * và tuần tự hóa sạch các request khởi tạo bảng state phụ (1-1) khi nhiều API gọi song song lúc boot.
+     */
+    @Transactional
+    public PlayerProfile getOrCreateDefaultPlayerForUpdate() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.isAuthenticated() && auth.getPrincipal() instanceof AccountPrincipal principal) {
+            PlayerProfile locked = playerRepo.findByIdForUpdate(principal.playerId())
+                    .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi cho tài khoản " + principal.username()));
+            ensureEpic6Backfill(locked);
+            touchLastActiveIfStale(locked);
+            return locked;
+        }
+
+        if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attrs) {
+            HttpSession session = attrs.getRequest().getSession(true);
+            Object existingAttr = session.getAttribute(GUEST_PLAYER_ID_ATTR);
+            if (existingAttr instanceof Long guestId) {
+                // Quan trọng cho MySQL InnoDB REPEATABLE_READ: khóa SELECT ... FOR UPDATE PHẢI chạy trước mọi plain SELECT
+                // (như userAccountRepo.findByPlayerId) để MVCC read-view chỉ được tạo SAU khi giành được lock hàng.
+                Optional<PlayerProfile> locked = playerRepo.findByIdForUpdate(guestId);
+                if (locked.isPresent() && userAccountRepo.findByPlayerId(guestId).isEmpty()) {
+                    PlayerProfile guest = locked.get();
+                    ensureEpic6Backfill(guest);
+                    touchLastActiveIfStale(guest);
+                    return guest;
+                }
+            }
+            Object lock = lockForSession(session);
+            Long guestIdToLoad;
+            synchronized (lock) {
+                Object attr = session.getAttribute(GUEST_PLAYER_ID_ATTR);
+                if (attr instanceof Long guestId) {
+                    Optional<PlayerProfile> locked = playerRepo.findByIdForUpdate(guestId);
+                    if (locked.isPresent() && userAccountRepo.findByPlayerId(guestId).isEmpty()) {
+                        PlayerProfile guest = locked.get();
+                        ensureEpic6Backfill(guest);
+                        touchLastActiveIfStale(guest);
+                        return guest;
+                    }
+                }
+                Long createdId = requiresNewTx.execute(status -> {
+                    PlayerProfile created = createStarterPlayer("Học Viên #01");
+                    ensureEpic6Backfill(created);
+                    return created.getId();
+                });
+                session.setAttribute(GUEST_PLAYER_ID_ATTR, createdId);
+                guestIdToLoad = createdId;
+            }
+            PlayerProfile locked = playerRepo.findByIdForUpdate(guestIdToLoad)
+                    .orElseThrow(() -> new IllegalStateException("Không thể tải hồ sơ khách vừa khởi tạo."));
+            ensureEpic6Backfill(locked);
+            touchLastActiveIfStale(locked);
+            return locked;
+        }
+
+        List<Long> guestIds = playerRepo.findGuestProfileIdsOrderByIdAsc();
+        if (!guestIds.isEmpty()) {
+            Optional<PlayerProfile> locked = playerRepo.findByIdForUpdate(guestIds.get(0));
+            if (locked.isPresent()) {
+                PlayerProfile profile = locked.get();
+                ensureEpic6Backfill(profile);
+                touchLastActiveIfStale(profile);
+                return profile;
+            }
+        }
+        synchronized (defaultGuestLock) {
+            List<Long> ids = playerRepo.findGuestProfileIdsOrderByIdAsc();
+            PlayerProfile profile;
+            if (!ids.isEmpty()) {
+                profile = playerRepo.findByIdForUpdate(ids.get(0))
+                        .orElseGet(() -> createStarterPlayer("Học Viên #01"));
+            } else {
+                profile = createStarterPlayer("Học Viên #01");
+            }
+            ensureEpic6Backfill(profile);
+            touchLastActiveIfStale(profile);
+            return profile;
+        }
+    }
+
     @Transactional
     public PlayerProfile claimOrCreateProfileForRegistration(String displayName,
                                                              boolean keepGuestProgress,
@@ -380,7 +508,7 @@ public class PlayerBootstrapService {
     private PlayerProfile createStarterPlayer(String displayName) {
         PlayerProfile profile = new PlayerProfile();
         profile.setUsername(displayName);
-        profile.setPlayerLevel(1);
+        profile.setPlayerLevel(Math.max(1, devPlayerLevel));
         profile.setGold(getStarterGold());
         profile.setHeroExp(getStarterHeroExp());
         profile.setBreakthroughStones(getStarterBreakthroughStones());
@@ -399,6 +527,9 @@ public class PlayerBootstrapService {
         profile.setSigilShards(getStarterSigilShards());
         profile.setEquippedArtifactCode("ART_SUN_BLADE");
         profile.setUnlockedCodexCodes("");
+        if (devKeepResources) {
+            applyDevResourceValuesOnly(profile);
+        }
         profile = playerRepo.save(profile);
         // PERF-2: ID mới luôn phải chạy backfill đầy đủ (phòng trường hợp ID bị tái sử dụng, vd H2 test tạo lại schema)
         backfillCheckedAtMs.remove(profile.getId());
@@ -426,14 +557,20 @@ public class PlayerBootstrapService {
             return true;
         }
         long now = System.currentTimeMillis();
-        Long last = backfillCheckedAtMs.get(playerId);
-        if (last != null && now - last < backfillIntervalMs) {
-            return false;
-        }
         if (backfillCheckedAtMs.size() >= MAX_BACKFILL_MEMO_ENTRIES) {
             backfillCheckedAtMs.entrySet().removeIf(e -> now - e.getValue() >= backfillIntervalMs);
         }
-        backfillCheckedAtMs.put(playerId, now);
+        final boolean[] claimed = { false };
+        backfillCheckedAtMs.compute(playerId, (k, last) -> {
+            if (last != null && now - last < backfillIntervalMs) {
+                return last;
+            }
+            claimed[0] = true;
+            return now;
+        });
+        if (!claimed[0]) {
+            return false;
+        }
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
             final Long claimedAt = now;
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
@@ -610,8 +747,10 @@ public class PlayerBootstrapService {
                     playerRepo.save(locked);
                 }
             }));
-            // Đồng bộ luôn đối tượng đang giữ trong request hiện tại để trả về ngay 1 tỉ
-            applyDevResourceValuesOnly(profile);
+            // Chỉ đồng bộ vào object đang giữ trong tx read-only (không flush), tránh dirty entity stale ở tx ghi
+            if (TransactionSynchronizationManager.isCurrentTransactionReadOnly()) {
+                applyDevResourceValuesOnly(profile);
+            }
         } catch (Exception ignored) {
             // Bỏ qua nếu đang có luồng khác refill cùng lúc
         }

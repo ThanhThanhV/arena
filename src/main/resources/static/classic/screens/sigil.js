@@ -3,6 +3,7 @@
 // Cơ chế giữ nguyên game mình (Hợp Thành 3→1 chắc chắn thành công).
 
 import { GameApi } from '../core/api.js';
+import { showRewardPopup } from '../core/confirm.js';
 import { renderItemIcon, renderSigilIcon, renderTalentIcon } from '../engine/icons.js';
 import { hasHvbvUi, itemCell, mountItem, openHvbvScreen, qualityFrame, uiTex, wrapUi } from '../engine/csb-ui.js';
 import { escapeHtml, findHero, fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
@@ -98,6 +99,7 @@ export async function openHvbvSigilCraft(onDone) {
                     await refreshState({ force: true });
                     showToast(res?.message || `Đúc thành công ${t.name}!`);
                     if (typeof onDone === 'function') await onDone();
+                    await showRewardPopup(res, { title: 'ĐÚC ẤN KÝ THÀNH CÔNG', subtitle: t.name });
                 } catch (e) {
                     showToast(e.message || 'Không thể đúc Ấn Ký.', true);
                 }
@@ -229,7 +231,7 @@ export async function openHvbvRuneList(hero, slotIndex, opts = {}) {
                     draw();
                 } catch (e) { showToast(e.message, true); }
             }));
-            top.click(top.el('Panel_rune_item'), () => { if (typeof opts.onOpenDetail === 'function') { ui.close(); opts.onOpenDetail(slot.sigil.id); } });
+            top.click(top.el('Panel_rune_item'), () => { if (typeof opts.onOpenDetail === 'function') { opts.onOpenDetail(slot.sigil.id); } });
             list.appendChild(top.root);
         }
         const bag = (state.data?.sigils || []).filter(sg => !sg.equippedHeroId && !sg.equippedOriginalHeroInstanceId)
@@ -403,6 +405,7 @@ export async function openHvbvRuneCompose(initialSigilId = null, onDone = null) 
                 selIds = res.sigil ? autoFill(res.sigil.id) : [];
                 draw();
                 if (typeof onDone === 'function') await onDone();
+                await showRewardPopup(res, { title: 'HỢP THÀNH ẤN KÝ', subtitle: res.message || '' });
             } catch (e) { showToast(e.message, true); }
         });
     });
@@ -436,6 +439,11 @@ export async function openHvbvRuneRecast(sigilId, opts = {}) {
 
     const ui = await openHvbvScreen('UIRuneRecast');
     let lucky = false;
+    let lockBase = false;
+    let lockSkill1 = false;
+    let lockSkill2 = false;
+    const LOCK_GEM_COST = 1000;
+
     ui.text('Text_before_word', 'Trước khi đúc');
     ui.text('Text_after_word', 'Sau khi đúc');
     ui.all('Text_title_base').forEach(e => { e.textContent = 'Thuộc tính cơ bản'; });
@@ -447,8 +455,8 @@ export async function openHvbvRuneRecast(sigilId, opts = {}) {
     ui.hide('Text_rare_go');
     ui.hide('Text_rare_up_go');
     ['Button_up', 'Button_recast', 'Panel_recast_cost_2'].forEach(n => ui.hide(n));
-    ui.click('Button_tips', () => showToast('Đúc Lại đổi ngẫu nhiên loại, thuộc tính và kỹ năng của Ấn Ký. Kết quả chờ ở cột "Sau khi đúc" — bấm Lưu để áp dụng.'));
-    ui.click('Button_luck_des', () => showToast('Đúc Lại May Mắn: tốn ×2 nhưng tăng tỉ lệ kỹ năng cấp cao và +2 bảo hiểm mỗi lần.'));
+    ui.click('Button_tips', () => showToast('Đúc Lại đổi ngẫu nhiên loại, thuộc tính và kỹ năng. Có thể Khóa thuộc tính cơ bản hoặc kỹ năng mong muốn (1.000 KC/dòng khóa). Bấm Lưu để áp dụng.'));
+    ui.click('Button_luck_des', () => showToast('Đúc Lại May Mắn: tốn ×2 Vàng & Mảnh Ấn Ký, tăng tỉ lệ kỹ năng cấp cao và +2 bảo hiểm mỗi lần.'));
 
     // Cache & ẩn 4 template ngoài khung (x=1010) để không rò text placeholder và không bị hỏng khi vẽ lại nhiều lần
     const tplBase = ui.el('Panel_base');
@@ -481,34 +489,90 @@ export async function openHvbvRuneRecast(sigilId, opts = {}) {
         recastBtn.style.pointerEvents = 'auto';
     }
 
-    const fillBase = (listName, lines) => {
+    // Thanh trạng thái Khóa thuộc tính (1.000 KC/dòng) nằm phía trên khu vực chi phí
+    const lockSummaryBar = document.createElement('div');
+    lockSummaryBar.className = 'hvu';
+    lockSummaryBar.style.cssText = 'position:absolute;left:56px;right:56px;bottom:238px;height:32px;'
+        + 'display:flex;align-items:center;justify-content:center;gap:8px;border-radius:9px;'
+        + 'background:rgba(15,23,42,.86);border:1.5px solid rgba(251,191,36,.55);color:#fde68a;'
+        + 'font:700 16px HVBV-UTM,sans-serif;z-index:12;pointer-events:none';
+    ui.root.appendChild(lockSummaryBar);
+
+    const makeLockBtn = (isLocked, onToggle, compact = false) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'hvu hv-click';
+        b.style.cssText = `position:relative;padding:${compact ? '2px 7px' : '3px 9px'};border-radius:7px;`
+            + `border:1.5px solid ${isLocked ? '#fbbf24' : '#94a3b8'};`
+            + `background:${isLocked ? 'linear-gradient(180deg,#b45309,#78350f)' : 'rgba(30,41,59,.88)'};`
+            + `color:${isLocked ? '#fef3c7' : '#e2e8f0'};font:700 ${compact ? '13px' : '14px'} HVBV-UTM,sans-serif;`
+            + 'cursor:pointer;pointer-events:auto;white-space:nowrap;flex-shrink:0';
+        b.textContent = isLocked ? '🔒 Đã khóa' : '🔓 Khóa (1K KC)';
+        b.title = isLocked ? 'Bấm để bỏ khóa dòng này' : 'Khóa dòng này khi Đúc Lại (1.000 Kim Cương)';
+        b.onclick = (ev) => {
+            ev.stopPropagation();
+            onToggle();
+        };
+        return b;
+    };
+
+    const tryToggleLock = (which, sg) => {
+        const hasSkill2 = Boolean(sg?.skill2Code);
+        const nextBase = which === 'base' ? !lockBase : lockBase;
+        const nextS1 = which === 's1' ? !lockSkill1 : lockSkill1;
+        const nextS2 = which === 's2' ? !lockSkill2 : (hasSkill2 ? lockSkill2 : false);
+        if (nextBase && nextS1 && (!hasSkill2 || nextS2)) {
+            showToast('Không thể khóa toàn bộ thuộc tính & kỹ năng — cần để ít nhất 1 dòng thay đổi!', true);
+            return;
+        }
+        lockBase = nextBase;
+        lockSkill1 = nextS1;
+        lockSkill2 = nextS2;
+        draw();
+    };
+
+    const fillBase = (listName, lines, allowLock = false, sg = null) => {
         const l = ui.el(listName);
         if (!l) return;
         l.innerHTML = '';
         l.style.flexDirection = 'column';
         l.style.flexWrap = 'nowrap';
+        if (allowLock) {
+            const lockWrap = document.createElement('div');
+            lockWrap.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:2px 6px 4px;gap:6px;width:100%;box-sizing:border-box';
+            const lbl = document.createElement('span');
+            lbl.style.cssText = `font:700 14px HVBV-UTM,sans-serif;color:${lockBase ? '#b45309' : '#6b4f2c'}`;
+            lbl.textContent = lockBase ? 'Giữ nguyên thuộc tính' : 'Có thể khóa (1.000 KC)';
+            lockWrap.append(lbl, makeLockBtn(lockBase, () => tryToggleLock('base', sg), true));
+            l.appendChild(lockWrap);
+        }
         (lines || []).forEach(st => {
             const row = cloneTpl(tplBase);
             if (!row) return;
             const url = attrIcon(st.label);
             if (url) row.img('Image_base_type', url);
             row.text('Text_base_type', `${st.label}: ${fmtStatVal(st.value)}`);
+            if (allowLock && lockBase) {
+                row.root.style.outline = '1.5px solid #f59e0b';
+                row.root.style.borderRadius = '6px';
+            }
             l.appendChild(row.root);
         });
     };
-    const fillSkills = (listName, skills) => {
+    const fillSkills = (listName, skills, allowLock = false, sg = null) => {
         const l = ui.el(listName);
         if (!l) return;
         l.innerHTML = '';
         l.style.flexDirection = 'column';
         l.style.flexWrap = 'nowrap';
-        skills.forEach(sk => {
+        skills.forEach((sk, idx) => {
             const row = cloneTpl(tplSkill);
             if (!row) return;
+            const isLocked = allowLock && (idx === 0 ? lockSkill1 : lockSkill2);
             row.img('Image_skill_icon_bg', qualityFrame(TALENT_QUALITY[sk.grade] || 0));
             const ic = srcOf(renderTalentIcon(sk.code, sk.grade, 68, 'skill'));
             if (ic) row.img('Image_skill_icon', ic);
-            const nm = row.text('Text_skill_name', `${sk.name} ${ROMAN[sk.grade] || ''}`);
+            const nm = row.text('Text_skill_name', `${isLocked ? '🔒 ' : ''}${sk.name} ${ROMAN[sk.grade] || ''}`);
             if (nm) nm.style.color = ['#fff', '#4ade80', '#c084fc', '#fb923c', '#f87171'][sk.grade] || '#fff';
             const dl = row.el('ListView_text');
             const d = row.el('Text_skill_att_des');
@@ -518,6 +582,18 @@ export async function openHvbvRuneRecast(sigilId, opts = {}) {
                 d.style.height = 'auto'; d.style.width = '192px'; d.style.fontSize = '18px'; d.style.whiteSpace = 'normal';
                 d.style.color = '#6b4f2c';
             }
+            if (allowLock) {
+                const lockBtn = makeLockBtn(isLocked, () => tryToggleLock(idx === 0 ? 's1' : 's2', sg), true);
+                lockBtn.style.position = 'absolute';
+                lockBtn.style.right = '6px';
+                lockBtn.style.top = '6px';
+                lockBtn.style.zIndex = '8';
+                row.root.appendChild(lockBtn);
+                if (isLocked) {
+                    row.root.style.outline = '2px solid #f59e0b';
+                    row.root.style.borderRadius = '8px';
+                }
+            }
             l.appendChild(row.root);
         });
     };
@@ -525,47 +601,56 @@ export async function openHvbvRuneRecast(sigilId, opts = {}) {
     const draw = () => {
         const sg = currentSigil || findInState();
         if (!sg) { ui.close(); return; }
-        const p = state.data?.profile || { gold: 0, sigilShards: 0 };
+        if (!sg.skill2Code) lockSkill2 = false;
+        const p = state.data?.profile || { gold: 0, sigilShards: 0, gems: 0 };
         mountItem(ui.el('Panel_rune_item'), sigilCell(sg));
         ui.text('Text_rune_name', `${sg.typeName} (${sg.gradeName})${sg.refineLevel > 0 ? ` +${sg.refineLevel}` : ''}`);
-        fillBase('ListView_rune_base_before', sg.statLines);
-        fillSkills('ListView_rune_skill_before', sigilSkills(sg));
+        fillBase('ListView_rune_base_before', sg.statLines, true, sg);
+        fillSkills('ListView_rune_skill_before', sigilSkills(sg), true, sg);
 
         const pend = sg.pendingReforge;
         if (pend) {
-            fillBase('ListView_rune_base_after', pend.statLines);
-            fillSkills('ListView_rune_skill_after', sigilSkills(pend));
+            fillBase('ListView_rune_base_after', pend.statLines, false);
+            fillSkills('ListView_rune_skill_after', sigilSkills(pend), false);
         } else {
             const bl = ui.el('ListView_rune_base_after');
             if (bl) {
                 bl.innerHTML = '';
                 bl.style.flexDirection = 'column';
                 bl.style.flexWrap = 'nowrap';
-                (sg.statLines || []).forEach(() => {
-                    const r = cloneTpl(tplRandBase);
-                    if (!r) return;
-                    r.text('Text_random_base_des', 'Thuộc tính ngẫu nhiên');
-                    bl.appendChild(r.root);
-                });
+                if (lockBase) {
+                    fillBase('ListView_rune_base_after', sg.statLines, false);
+                } else {
+                    (sg.statLines || []).forEach(() => {
+                        const r = cloneTpl(tplRandBase);
+                        if (!r) return;
+                        r.text('Text_random_base_des', 'Thuộc tính ngẫu nhiên');
+                        bl.appendChild(r.root);
+                    });
+                }
             }
             const sl = ui.el('ListView_rune_skill_after');
             if (sl) {
                 sl.innerHTML = '';
                 sl.style.flexDirection = 'column';
                 sl.style.flexWrap = 'nowrap';
-                sigilSkills(sg).forEach(() => {
+                sigilSkills(sg).forEach((sk, idx) => {
+                    const isLocked = idx === 0 ? lockSkill1 : lockSkill2;
                     const r = cloneTpl(tplRandSkill);
                     if (!r) return;
-                    r.text('Text_random_skill_des', 'Kỹ năng ngẫu nhiên');
+                    r.text('Text_random_skill_des', isLocked ? `🔒 Giữ: ${sk.name} ${ROMAN[sk.grade] || ''}` : 'Kỹ năng ngẫu nhiên');
                     sl.appendChild(r.root);
                 });
             }
         }
 
-        // chi phí: Mảnh Ấn Ký + Vàng (×2 khi May Mắn)
+        // chi phí: Mảnh Ấn Ký + Vàng (×2 khi May Mắn) + 1.000 KC/dòng khóa
         const mult = lucky ? 2 : 1;
         const shardNeed = (sg.reforgeShardCost || 0) * mult;
         const goldNeed = (sg.reforgeGoldCost || 0) * mult;
+        const lockCount = (lockBase ? 1 : 0) + (lockSkill1 ? 1 : 0) + (lockSkill2 ? 1 : 0);
+        const lockGemNeed = lockCount * LOCK_GEM_COST;
+        const gemsOwned = Number(p.gems || 0);
         const shardSrc = srcOf(renderItemIcon('SIGIL_SHARD', 60));
         const goldSrc = srcOf(renderItemIcon('GOLD_POUCH', 60));
         if (shardSrc) ui.img('Image_coin_icon_1', shardSrc);
@@ -574,6 +659,19 @@ export async function openHvbvRuneRecast(sigilId, opts = {}) {
         const t2 = ui.text('Text_coin_num_2', `${fmtCompact(p.gold || 0)}/${fmtCompact(goldNeed)}`);
         if (t1) t1.style.color = (p.sigilShards || 0) >= shardNeed ? '' : '#ff3b3b';
         if (t2) t2.style.color = (p.gold || 0) >= goldNeed ? '' : '#ff3b3b';
+
+        if (lockCount > 0) {
+            const enoughGems = gemsOwned >= lockGemNeed;
+            lockSummaryBar.style.display = 'flex';
+            lockSummaryBar.style.borderColor = enoughGems ? '#fbbf24' : '#ef4444';
+            lockSummaryBar.style.color = enoughGems ? '#fde68a' : '#fca5a5';
+            lockSummaryBar.textContent = `🔒 Đang khóa ${lockCount} dòng · Phí khóa: ${lockGemNeed.toLocaleString('vi-VN')} KC (hiện có ${gemsOwned.toLocaleString('vi-VN')} KC)`;
+        } else {
+            lockSummaryBar.style.display = 'flex';
+            lockSummaryBar.style.borderColor = 'rgba(148,163,184,.4)';
+            lockSummaryBar.style.color = '#cbd5e1';
+            lockSummaryBar.textContent = '🔓 Bấm nút Khóa ở cột "Trước khi đúc" để giữ thuộc tính/kỹ năng (1.000 KC/dòng)';
+        }
 
         // bảo hiểm kỹ năng hiếm
         const pity = sg.reforgePity || 0;
@@ -594,13 +692,17 @@ export async function openHvbvRuneRecast(sigilId, opts = {}) {
     ui.click('CheckBox_luck', () => { lucky = !lucky; draw(); });
     ui.click(recastBtn, () => withActionLock(async () => {
         try {
-            const res = await GameApi.reforgeSigil(targetId, lucky);
+            const lockCount = (lockBase ? 1 : 0) + (lockSkill1 ? 1 : 0) + (lockSkill2 ? 1 : 0);
+            const res = await GameApi.reforgeSigil(targetId, lucky, { lockBase, lockSkill1, lockSkill2 });
             if (res?.sigil) {
                 syncSigilIntoState(res.sigil);
                 if (state.data?.profile) {
                     const mult = lucky ? 2 : 1;
                     state.data.profile.gold = Math.max(0, Number(state.data.profile.gold || 0) - Number(res.sigil.reforgeGoldCost || 0) * mult);
                     state.data.profile.sigilShards = Math.max(0, Number(state.data.profile.sigilShards || 0) - Number(res.sigil.reforgeShardCost || 0) * mult);
+                    if (lockCount > 0) {
+                        state.data.profile.gems = Math.max(0, Number(state.data.profile.gems || 0) - lockCount * LOCK_GEM_COST);
+                    }
                 }
                 draw();
             }

@@ -39,6 +39,7 @@ let manifestPromise = null;
 let audioCtx = null;
 let unlocked = false;
 const bufferCache = new Map();       // url -> Promise<AudioBuffer|null>
+const resolvedBuffers = new Map();   // url -> AudioBuffer (tra cứu đồng bộ 0ms để khớp tốc độ voice & animation)
 const activeSfxNodes = new Set();    // active WebAudio BufferSource / HTMLAudio
 let activeVoiceHandle = null;        // kênh thoại tướng / tiếp ứng (BigSound_Channel — 1 thoại tại 1 thời điểm như AudioUtils.stopEffect)
 let activeSkillHandle = null;        // kênh StartSound kỹ năng (StartSound_Channel như g_fight_effect_play['StartSound_Channel'])
@@ -165,7 +166,7 @@ export async function loadAudioManifest() {
             .then(data => {
                 manifest = data || {
                     bgm: {}, ui: {}, effect: {}, guide: {},
-                    heroVoices: {}, perforStartSounds: {}, heroSkillSounds: {}, supportVoices: {},
+                    heroVoices: {}, hitSoundMap: {}, perforStartSounds: {}, perforHitSounds: {}, heroSkillSounds: {}, supportVoices: {},
                     stats: {},
                 };
                 syncAudioDomTelemetry();
@@ -174,7 +175,7 @@ export async function loadAudioManifest() {
             .catch(() => {
                 manifest = {
                     bgm: {}, ui: {}, effect: {}, guide: {},
-                    heroVoices: {}, perforStartSounds: {}, heroSkillSounds: {}, supportVoices: {},
+                    heroVoices: {}, hitSoundMap: {}, perforStartSounds: {}, perforHitSounds: {}, heroSkillSounds: {}, supportVoices: {},
                     stats: {},
                 };
                 syncAudioDomTelemetry();
@@ -203,11 +204,12 @@ function decodeAudioUrl(url) {
             const arr = await res.arrayBuffer();
             const ctx = ensureAudioContext();
             if (!ctx) return null;
-            // Giới hạn bộ đệm tránh phình RAM (giữ tối đa 96 buffer, luôn giữ lại BGM)
-            if (bufferCache.size > 96) {
+            // Giới hạn bộ đệm tránh phình RAM (giữ tối đa 220 buffer cho trận 6v6 đủ BigSound + StartSound, luôn giữ BGM)
+            if (bufferCache.size > 220) {
                 for (const oldKey of bufferCache.keys()) {
                     if (oldKey !== url && !oldKey.includes('/bgm/')) {
                         bufferCache.delete(oldKey);
+                        resolvedBuffers.delete(oldKey);
                         break;
                     }
                 }
@@ -215,6 +217,7 @@ function decodeAudioUrl(url) {
             const decoded = await ctx.decodeAudioData(arr.slice(0));
             if (decoded && decoded.duration > 0) {
                 lastDecodeDur = decoded.duration;
+                resolvedBuffers.set(url, decoded);
             }
             return decoded;
         } catch (err) {
@@ -222,6 +225,7 @@ function decodeAudioUrl(url) {
             loadErrors.push({ url, error: msg, t: Date.now() });
             lastPlayErr = msg;
             bufferCache.delete(url);
+            resolvedBuffers.delete(url);
             syncAudioDomTelemetry();
             return null;
         }
@@ -230,8 +234,20 @@ function decodeAudioUrl(url) {
     return p;
 }
 
+function resolveHandleDone(h) {
+    if (h && typeof h._resolveDone === 'function') {
+        const fn = h._resolveDone;
+        h._resolveDone = null;
+        fn();
+    }
+}
+
 function stopHandle(h) {
     if (!h) return;
+    if (h._fadeTimer) {
+        clearTimeout(h._fadeTimer);
+        h._fadeTimer = null;
+    }
     try {
         if (h.type === 'webaudio') {
             h.stopped = true;
@@ -240,17 +256,47 @@ function stopHandle(h) {
             h.source.disconnect();
             h.gain.disconnect();
         } else if (h.type === 'html') {
+            h.stopped = true;
             h.audio.pause();
             h.audio.currentTime = 0;
         }
     } catch { /* bỏ qua */ }
     activeSfxNodes.delete(h);
+    resolveHandleDone(h);
+}
+
+function fadeOutHandle(h, fadeMs = 120) {
+    if (!h || h.stopped) return;
+    const ms = Math.max(20, Math.min(400, Number(fadeMs) || 120));
+    if (h._fadeTimer) {
+        clearTimeout(h._fadeTimer);
+        h._fadeTimer = null;
+    }
+    try {
+        if (h.type === 'webaudio' && audioCtx && h.gain) {
+            const now = audioCtx.currentTime;
+            const curVol = Math.max(0.001, Number(h.gain.gain.value) || 0.001);
+            h.gain.gain.cancelScheduledValues(now);
+            h.gain.gain.setValueAtTime(curVol, now);
+            h.gain.gain.linearRampToValueAtTime(0.0001, now + ms / 1000);
+            h._fadeTimer = setTimeout(() => {
+                if (activeVoiceHandle === h) activeVoiceHandle = null;
+                if (activeSkillHandle === h) activeSkillHandle = null;
+                stopHandle(h);
+            }, ms + 16);
+            return;
+        }
+    } catch { /* fallback stop ngay */ }
+    if (activeVoiceHandle === h) activeVoiceHandle = null;
+    if (activeSkillHandle === h) activeSkillHandle = null;
+    stopHandle(h);
 }
 
 async function playUrl(url, { volume = 1, channel = 'sfx', playbackRate = 1, meta = null } = {}) {
     if (!url) return null;
     const clampedVol = Math.max(0, Math.min(1, Number(volume) || 0));
     if (clampedVol <= 0.001) return null;
+    const safeRate = Math.max(0.75, Math.min(1.48, Number(playbackRate) || 1));
 
     const myVoiceSeq = channel === 'voice' ? ++voiceChannelSeq : 0;
     const mySkillSeq = channel === 'skill' ? ++skillChannelSeq : 0;
@@ -261,13 +307,14 @@ async function playUrl(url, { volume = 1, channel = 'sfx', playbackRate = 1, met
         stopHandle(activeSkillHandle);
         activeSkillHandle = null;
     }
+    // Kênh 'skill_voice' cho phép nhiều giọng hô chiêu phát đầy đủ & chồng lên nhau (không cắt ngang ở tốc ×2/×3)
 
     // Ưu tiên WebAudio (chờ ctx.resume() hoàn tất thay vì bỏ qua trên cú click đầu tiên!)
     const ctx = await ensureRunningAudioContext();
     if (channel === 'voice' && myVoiceSeq !== voiceChannelSeq) return null;
     if (channel === 'skill' && mySkillSeq !== skillChannelSeq) return null;
     if (ctx) {
-        const buf = await decodeAudioUrl(url);
+        const buf = resolvedBuffers.get(url) || await decodeAudioUrl(url);
         if (channel === 'voice' && myVoiceSeq !== voiceChannelSeq) return null;
         if (channel === 'skill' && mySkillSeq !== skillChannelSeq) return null;
         if (buf && ctx.state === 'running') {
@@ -279,11 +326,20 @@ async function playUrl(url, { volume = 1, channel = 'sfx', playbackRate = 1, met
                 const src = ctx.createBufferSource();
                 const gain = ctx.createGain();
                 src.buffer = buf;
-                src.playbackRate.value = Math.max(0.75, Math.min(1.35, playbackRate));
+                src.playbackRate.value = safeRate;
                 gain.gain.value = clampedVol;
                 src.connect(gain);
                 gain.connect(ctx.destination);
-                const handle = { type: 'webaudio', source: src, gain, channel, url, meta, stopped: false };
+                let _resolveDone = null;
+                const donePromise = new Promise(r => { _resolveDone = r; });
+                const durationSec = Number(buf.duration) || 0;
+                const effectiveDurationMs = Math.round((durationSec / safeRate) * 1000);
+                const handle = {
+                    type: 'webaudio', source: src, gain, channel, url, meta,
+                    stopped: false, durationSec, playbackRate: safeRate,
+                    effectiveDurationMs, startedAt: performance.now(),
+                    donePromise, _resolveDone,
+                };
                 activeSfxNodes.add(handle);
                 if (channel === 'voice') activeVoiceHandle = handle;
                 else if (channel === 'skill') activeSkillHandle = handle;
@@ -292,6 +348,7 @@ async function playUrl(url, { volume = 1, channel = 'sfx', playbackRate = 1, met
                     activeSfxNodes.delete(handle);
                     if (activeVoiceHandle === handle) activeVoiceHandle = null;
                     if (activeSkillHandle === handle) activeSkillHandle = null;
+                    resolveHandleDone(handle);
                 };
                 src.start(0);
                 sfxSuccessCount += 1;
@@ -309,7 +366,16 @@ async function playUrl(url, { volume = 1, channel = 'sfx', playbackRate = 1, met
         const a = new Audio(url);
         a.volume = clampedVol;
         a.preload = 'auto';
-        const handle = { type: 'html', audio: a, channel, url, meta, stopped: false };
+        a.playbackRate = safeRate;
+        if ('preservesPitch' in a) a.preservesPitch = true;
+        let _resolveDone = null;
+        const donePromise = new Promise(r => { _resolveDone = r; });
+        const handle = {
+            type: 'html', audio: a, channel, url, meta,
+            stopped: false, durationSec: 0, playbackRate: safeRate,
+            effectiveDurationMs: 0, startedAt: performance.now(),
+            donePromise, _resolveDone,
+        };
         activeSfxNodes.add(handle);
         if (channel === 'voice') activeVoiceHandle = handle;
         else if (channel === 'skill') activeSkillHandle = handle;
@@ -318,7 +384,14 @@ async function playUrl(url, { volume = 1, channel = 'sfx', playbackRate = 1, met
             activeSfxNodes.delete(handle);
             if (activeVoiceHandle === handle) activeVoiceHandle = null;
             if (activeSkillHandle === handle) activeSkillHandle = null;
+            resolveHandleDone(handle);
         };
+        a.addEventListener('loadedmetadata', () => {
+            if (Number.isFinite(a.duration) && a.duration > 0) {
+                handle.durationSec = a.duration;
+                handle.effectiveDurationMs = Math.round((a.duration / safeRate) * 1000);
+            }
+        }, { once: true });
         a.addEventListener('ended', cleanup, { once: true });
         a.addEventListener('error', () => {
             lastPlayErr = `htmlAudioErr(${url}): code=${a.error?.code || 'unknown'}`;
@@ -624,18 +697,32 @@ export function stopVoice() {
     }
 }
 
+export function fadeOutVoice(fadeMs = 120) {
+    if (activeVoiceHandle && !activeVoiceHandle.stopped) {
+        fadeOutHandle(activeVoiceHandle, fadeMs);
+    }
+}
+
 export function stopCombatAudio() {
     skillChannelSeq += 1;
     if (activeSkillHandle) {
         stopHandle(activeSkillHandle);
         activeSkillHandle = null;
     }
+    [...activeSfxNodes].forEach(h => {
+        if (h.channel === 'skill_voice' || h.channel === 'skill') stopHandle(h);
+    });
     stopVoice();
+}
+
+/** Giữ nguyên playbackRate = 1.0 ở mọi tốc độ (×1/×2/×3) để giọng nhân vật KHÔNG bao giờ bị bóp méo cao độ. */
+function computeSkillVoiceRate() {
+    return 1.0;
 }
 
 // ------------------------------------------------------------------ 4. ÂM THANH THI TRIỂN KỸ NĂNG & CHIẾN ĐẤU (chuẩn 100% Hero.lua:651-670,751-761 + AudioUtils.lua:112-136)
 // Chuẩn Hero.lua gốc: khi ra chiêu phát 2 kênh độc lập từ res/music/effect/:
-//   1) BigSound_Channel (channel='voice'): CHỈ phát đúng file giọng chiêu thức res/music/effect/<BigSound>.ogg (nếu có trong gói asset).
+//   1) BigSound_Channel (channel='voice'): CHỈ phát đúng file giọng chiêu thức res/music/effect/<BigSound>.ogg/.mp3.
 //      Tuyệt đối KHÔNG lấy nhầm thoại màn chi tiết tướng res/music/ui/ui_<heroId>.ogg ghép vào chiêu thức!
 //   2) StartSound_Channel (channel='skill'): phát đúng hiệu ứng chiêu thức res/music/effect/StartSound_<StartSound>.ogg.
 export function playSkillCastAudio({
@@ -645,75 +732,149 @@ export function playSkillCastAudio({
     perforId,
     actionKind = 'ACTIVE_SKILL',
     isFirstStage = true,
+    speed = 1,
+    expectedDurationSec = 0,
 } = {}) {
     const hid = normalizeHeroId(heroId || templateCode || modelId);
     const perfAction = actionKind === 'ULTIMATE' ? 'ult'
         : actionKind === 'BASIC_ATTACK' ? 'att'
             : actionKind === 'CHASE' ? 'chase'
                 : 'skill';
+    const spd = Math.max(1, Number(speed) || 1);
 
     const reqVoiceSeq = voiceChannelSeq;
     const reqSkillSeq = skillChannelSeq;
 
-    loadAudioManifest().then(m => {
-        if (!m) return;
+    return loadAudioManifest().then(async m => {
+        if (!m) return { voicePlaying: false, voiceDurationMs: 0, voiceDone: Promise.resolve(), bigKey: null, playbackRate: 1 };
         const voiceCanceled = voiceChannelSeq !== reqVoiceSeq;
         const skillCanceled = skillChannelSeq !== reqSkillSeq;
-        if (voiceCanceled && skillCanceled) return;
+        if (voiceCanceled && skillCanceled) {
+            return { voicePlaying: false, voiceDurationMs: 0, voiceDone: Promise.resolve(), bigKey: null, playbackRate: 1 };
+        }
         const pidKey = perforId ? String(perforId) : '';
         const cleanModel = extractModelKey(modelId);
 
-        // 1. Tra cứu StartSound chuẩn TAB_EffectPerfor (Hero.lua:662-670 -> res/music/effect/StartSound_<id>.ogg)
+        // 1. Tra cứu StartSound -> HitSound chuẩn TAB_EffectPerfor (Hero.lua:662-670 & 1945-1953)
+        // Khi tướng/chiêu không có file StartSound_<id>.ogg trong APK (85/97 tướng đánh thường dùng HitSound 1..11),
+        // tự động dùng đúng nhóm âm thanh vũ khí/nguyên tố đã ánh xạ trong perforHitSounds/heroSkillSounds (không cắt ngang stage 2..N).
         let soundKey = null;
+        let soundSource = null;
         if (pidKey) {
-            soundKey = m.perforStartSounds?.[pidKey] || null;
-        } else {
+            if (m.perforStartSounds?.[pidKey]) {
+                soundKey = m.perforStartSounds[pidKey];
+                soundSource = 'start';
+            } else if (m.perforHitSounds?.[pidKey]) {
+                soundKey = m.perforHitSounds[pidKey];
+                soundSource = 'hit';
+            } else if (isFirstStage) {
+                soundKey = (cleanModel && m.heroSkillSounds?.[cleanModel]?.[perfAction])
+                    || (hid && m.heroSkillSounds?.[hid]?.[perfAction])
+                    || (cleanModel && m.heroSkillSounds?.[cleanModel]?.att)
+                    || (hid && m.heroSkillSounds?.[hid]?.att)
+                    || null;
+                if (soundKey) soundSource = 'hero_fallback';
+            }
+        } else if (isFirstStage) {
             soundKey = (cleanModel && m.heroSkillSounds?.[cleanModel]?.[perfAction])
                 || (hid && m.heroSkillSounds?.[hid]?.[perfAction])
+                || (cleanModel && m.heroSkillSounds?.[cleanModel]?.att)
+                || (hid && m.heroSkillSounds?.[hid]?.att)
                 || null;
+            if (soundKey) soundSource = 'hero_fallback';
+        }
+        if (!soundKey && actionKind === 'BASIC_ATTACK' && isFirstStage && m.hitSoundMap?.['1']) {
+            soundKey = m.hitSoundMap['1'];
+            soundSource = 'basic_default';
         }
         const sfxUrl = (soundKey && m.effect?.[soundKey]) ? m.effect[soundKey] : null;
 
-        // 2. Tra cứu đúng giọng hô chiêu thức BigSound (Hero.lua:751-761 -> res/music/effect/<BigSound>.ogg)
-        // Không fallback sang ui_<heroId>.ogg (thoại màn chi tiết UIMyHero) khi file BigSound chưa có trong gói APK!
+        // 2. Tra cứu đúng giọng hô chiêu thức BigSound (Hero.lua:751-761 -> res/music/effect/<BigSound>.ogg/.mp3)
+        // Phát nguyên vẹn ở tốc độ 1.0× (không bóp méo khi bật ×2/×3) trên kênh 'skill_voice' cho phép chồng lên nhau.
         const bigId = pidKey ? Number(m.perforMeta?.[pidKey]?.big || 0) : 0;
         const exactBigKey = (isFirstStage && bigId > 0 && m.effect?.[String(bigId)]) ? String(bigId) : null;
         const bigUrl = exactBigKey ? m.effect[exactBigKey] : null;
 
-        const activeMeta = (activeVoiceHandle && !activeVoiceHandle.stopped) ? activeVoiceHandle.meta : null;
-        // Tránh cắt ngang câu thoại cùng chiêu khi phản kích liên tiếp (vd Gojo Phản Chuyển-Hách) hoặc cắt ngang Tuyệt Kỹ đang hô
-        const keepActiveVoice = Boolean(
-            activeMeta
-            && (
-                (exactBigKey && activeMeta.bigKey === exactBigKey)
-                || (activeMeta.actionKind === 'ULTIMATE' && actionKind !== 'ULTIMATE')
-            )
-        );
-        const willPlayVoice = Boolean(!voiceCanceled && bigUrl && settings.voice && !keepActiveVoice);
+        // Tránh lặp chồng cùng 1 câu thoại trong thời gian cực ngắn (<450ms, vd phản kích trùng câu liên tiếp)
+        const nowTs = performance.now();
+        let dupRecentVoice = false;
+        if (exactBigKey) {
+            const prevSame = lastPlayAt.get(`skill_vo:${exactBigKey}`) || 0;
+            if (nowTs - prevSame < 450) {
+                dupRecentVoice = true;
+            }
+        }
+        const willPlayVoice = Boolean(!voiceCanceled && bigUrl && settings.voice && !dupRecentVoice);
 
-        if (!voiceCanceled && exactBigKey && bigUrl && !keepActiveVoice) {
-            recordEvent('skill_voice', exactBigKey, { heroId: hid, perforId: pidKey || null, actionKind, enabled: settings.voice });
+        let voiceHandleP = Promise.resolve(null);
+        const voiceRate = computeSkillVoiceRate();
+        if (!voiceCanceled && exactBigKey && bigUrl && !dupRecentVoice) {
+            lastPlayAt.set(`skill_vo:${exactBigKey}`, nowTs);
+            recordEvent('skill_voice', exactBigKey, { heroId: hid, perforId: pidKey || null, actionKind, speed: spd, enabled: settings.voice });
             if (settings.voice) {
-                playUrl(bigUrl, {
+                voiceHandleP = playUrl(bigUrl, {
                     volume: settings.voiceVolume,
-                    channel: 'voice',
-                    playbackRate: 1,
-                    meta: { bigKey: exactBigKey, actionKind },
+                    channel: 'skill_voice',
+                    playbackRate: 1.0,
+                    meta: { bigKey: exactBigKey, actionKind, speed: spd },
                 });
             }
         }
 
         if (!skillCanceled && soundKey && sfxUrl) {
-            recordEvent('skill_cast', soundKey, { heroId: hid, perforId: pidKey || null, actionKind, pairedVoice: exactBigKey || null, enabled: settings.effect });
+            recordEvent('skill_cast', soundKey, { heroId: hid, perforId: pidKey || null, actionKind, soundSource, pairedVoice: exactBigKey || null, enabled: settings.effect });
             if (settings.effect) {
+                const sfxRate = spd >= 3 ? 1.18 : (spd >= 2 ? 1.08 : 1.0);
+                const volScale = willPlayVoice ? 0.80 : (actionKind === 'BASIC_ATTACK' && soundSource !== 'start' ? 0.92 : 1);
                 playUrl(sfxUrl, {
-                    volume: settings.effectVolume * ((willPlayVoice || keepActiveVoice) ? 0.85 : 1),
+                    volume: settings.effectVolume * volScale,
                     channel: 'skill',
-                    playbackRate: 1,
+                    playbackRate: sfxRate,
                 });
             }
         }
-    });
+
+        const vh = await voiceHandleP;
+        if (vh && !vh.stopped) {
+            return {
+                voicePlaying: true,
+                voiceDurationMs: vh.effectiveDurationMs || 0,
+                voiceDone: vh.donePromise || Promise.resolve(),
+                handle: vh,
+                bigKey: exactBigKey,
+                playbackRate: vh.playbackRate || voiceRate,
+            };
+        }
+        return { voicePlaying: false, voiceDurationMs: 0, voiceDone: Promise.resolve(), handle: null, bigKey: exactBigKey, playbackRate: voiceRate };
+    }).catch(() => ({ voicePlaying: false, voiceDurationMs: 0, voiceDone: Promise.resolve(), handle: null, bigKey: null, playbackRate: 1 }));
+}
+
+/** Giữ export tương thích ngược — KHÔNG cắt hay fadeOut giọng chiêu thức để mọi voice luôn phát trọn vẹn (cho phép chồng nhau ở ×2/×3). */
+export async function waitForSkillVoiceFinish(_voiceInfoPromise, _opts = {}) {
+    return;
+}
+
+/** Nạp & giải mã trước đúng bộ BigSound + StartSound của một chiêu thức trước frame 0 (độ trễ = 0ms). */
+export async function ensureSkillAudioLoaded(pfObj) {
+    if (!pfObj) return;
+    const m = await loadAudioManifest();
+    if (!m) return;
+    const urls = new Set();
+    const collect = (pf) => {
+        if (!pf) return;
+        if (pf.pid) {
+            const pidKey = String(pf.pid);
+            const bigId = m.perforMeta?.[pidKey]?.big;
+            if (bigId && m.effect?.[String(bigId)]) urls.add(m.effect[String(bigId)]);
+            const sk = m.perforStartSounds?.[pidKey] || m.perforHitSounds?.[pidKey];
+            if (sk && m.effect?.[sk]) urls.add(m.effect[sk]);
+        }
+        if (Array.isArray(pf.stages)) pf.stages.forEach(collect);
+    };
+    collect(pfObj);
+    const pending = [...urls].filter(u => !resolvedBuffers.has(u));
+    if (!pending.length) return;
+    await Promise.all(pending.map(u => decodeAudioUrl(u).catch(() => null)));
 }
 
 function resolveSkillVoiceKey(m, skillOrBigId) {
@@ -757,37 +918,43 @@ export async function playSkillVoice(skillOrBigId) {
 export function preloadBattleAudio(units = [], fx = null) {
     loadAudioManifest().then(m => {
         if (!m) return;
-        const urls = new Set();
-        if (m.bgm?.fight) urls.add(m.bgm.fight);
-        if (m.ui?.win) urls.add(m.ui.win);
-        if (m.ui?.lose) urls.add(m.ui.lose);
+        // Ưu tiên nạp BigSound (voice hô chiêu) & StartSound của TOÀN BỘ tướng ra trận TRƯỚC để độ trễ = 0ms ở mọi lượt!
+        const skillUrls = new Set();
+        const secondaryUrls = new Set();
+        if (m.bgm?.fight) secondaryUrls.add(m.bgm.fight);
+        if (m.ui?.win) secondaryUrls.add(m.ui.win);
+        if (m.ui?.lose) secondaryUrls.add(m.ui.lose);
+        if (m.hitSoundMap?.['1'] && m.effect?.[m.hitSoundMap['1']]) {
+            skillUrls.add(m.effect[m.hitSoundMap['1']]);
+        }
         const addPfAudio = (pf) => {
             if (!pf) return;
             if (pf.pid) {
                 const pidKey = String(pf.pid);
-                const sk = m.perforStartSounds?.[pidKey];
-                if (sk && m.effect?.[sk]) urls.add(m.effect[sk]);
                 const bigId = m.perforMeta?.[pidKey]?.big;
-                if (bigId && m.effect?.[String(bigId)]) urls.add(m.effect[String(bigId)]);
+                if (bigId && m.effect?.[String(bigId)]) skillUrls.add(m.effect[String(bigId)]);
+                const sk = m.perforStartSounds?.[pidKey] || m.perforHitSounds?.[pidKey];
+                if (sk && m.effect?.[sk]) skillUrls.add(m.effect[sk]);
             }
             if (Array.isArray(pf.stages)) pf.stages.forEach(addPfAudio);
         };
         for (const u of units) {
             const hid = normalizeHeroId(u);
             const mk = extractModelKey(u);
-            const vKey = hid ? m.heroVoices?.[hid] : null;
-            if (vKey && m.ui?.[vKey]) urls.add(m.ui[vKey]);
-            // Nạp sẵn toàn bộ StartSound_*.ogg + BigSound đúng theo từng PerforID (kể cả chiêu đa giai đoạn) để độ trễ = 0ms!
+            // Nạp sẵn toàn bộ BigSound + StartSound_*.ogg đúng theo từng PerforID (kể cả chiêu đa giai đoạn)
             const perfObj = (fx && mk && fx[mk]) || (fx && hid && fx[hid]) || null;
             if (perfObj && typeof perfObj === 'object') {
                 Object.values(perfObj).forEach(addPfAudio);
             }
             const skMap = (mk && m.heroSkillSounds?.[mk]) || (hid && m.heroSkillSounds?.[hid]) || null;
             if (skMap) {
-                Object.values(skMap).forEach(k => { if (m.effect?.[k]) urls.add(m.effect[k]); });
+                Object.values(skMap).forEach(k => { if (m.effect?.[k]) skillUrls.add(m.effect[k]); });
             }
+            const vKey = hid ? m.heroVoices?.[hid] : null;
+            if (vKey && m.ui?.[vKey]) secondaryUrls.add(m.ui[vKey]);
         }
-        [...urls].slice(0, 72).forEach(url => { decodeAudioUrl(url).catch(() => {}); });
+        const ordered = [...skillUrls, ...secondaryUrls];
+        ordered.slice(0, 180).forEach(url => { decodeAudioUrl(url).catch(() => {}); });
     });
 }
 
@@ -827,9 +994,10 @@ export function setAudioSettings(patch = {}) {
         }
     }
     if (!settings.effect) {
-        [...activeSfxNodes].forEach(h => { if (h.channel !== 'voice') stopHandle(h); });
+        [...activeSfxNodes].forEach(h => { if (h.channel !== 'voice' && h.channel !== 'skill_voice') stopHandle(h); });
     }
     if (!settings.voice) {
+        [...activeSfxNodes].forEach(h => { if (h.channel === 'skill_voice') stopHandle(h); });
         stopVoice();
     }
     syncAudioDomTelemetry();
@@ -1036,6 +1204,9 @@ export const AudioEngine = {
     playHeroVoice,
     playSupportVoice,
     playSkillCastAudio,
+    ensureSkillAudioLoaded,
+    waitForSkillVoiceFinish,
+    fadeOutVoice,
     playBattleSynthSfx,
     preloadBattleAudio,
     stopVoice,

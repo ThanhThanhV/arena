@@ -107,8 +107,7 @@ public class OriginalHeroFactionSummonService {
         }
         CrystalSpec crystal = factionCatalog.getCrystal(crystalId);
 
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         long currentCount = instanceRepo.countByPlayerId(p.getId());
         if (currentCount + count > OriginalHeroSummonService.MAX_HERO_SLOTS) {
             throw new IllegalStateException("Kho tướng gốc đã đầy (" + currentCount + "/" + OriginalHeroSummonService.MAX_HERO_SLOTS + ").");
@@ -169,8 +168,7 @@ public class OriginalHeroFactionSummonService {
 
     @Transactional
     public OriginalFactionSummonResultDto transmute(long instanceId) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance inst = instanceRepo.findByIdAndPlayerId(instanceId, p.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy bản thể tướng gốc."));
         if (inst.isLocked()) {
@@ -252,8 +250,7 @@ public class OriginalHeroFactionSummonService {
     /** Chuyển đổi 2 bước chuẩn UIHighCall.lua (MSG_PROPHET_EXCHANGE_REQ): trừ Lệnh Xuyên Không và lưu ứng viên chờ Lưu / Hủy. */
     @Transactional
     public OriginalFactionSummonResultDto rollTransmute(long instanceId) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         if (p.getPendingProphetInstanceId() != null && p.getPendingProphetHeroId() != null
                 && instanceRepo.findByIdAndPlayerId(p.getPendingProphetInstanceId(), p.getId()).isPresent()) {
             throw new IllegalStateException("Đang có ứng viên Chuyển Đổi chờ xác nhận. Hãy bấm Lưu hoặc Hủy trước.");
@@ -335,8 +332,7 @@ public class OriginalHeroFactionSummonService {
     /** Xác nhận Lưu ứng viên chuyển đổi (MSG_PROPHET_EXCHANGE_SURE_REQ). */
     @Transactional
     public OriginalFactionSummonResultDto saveTransmute() {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         Long instId = p.getPendingProphetInstanceId();
         Long nextHeroId = p.getPendingProphetHeroId();
         if (instId == null || nextHeroId == null) {
@@ -394,8 +390,7 @@ public class OriginalHeroFactionSummonService {
     /** Hủy bỏ ứng viên chuyển đổi (MSG_PROPHET_EXCHANGE_CANCEL_REQ). */
     @Transactional
     public OriginalFactionSummonResultDto cancelTransmute() {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         p.setPendingProphetInstanceId(null);
         p.setPendingProphetHeroId(null);
         playerRepo.save(p);
@@ -409,8 +404,7 @@ public class OriginalHeroFactionSummonService {
     /** UISureAgainUnloads: gỡ nhanh tướng đang ra trận khỏi đội hình để chọn Chuyển Đổi. */
     @Transactional
     public OriginalFactionSummonResultDto unloadHeroForTransmute(long instanceId) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance inst = instanceRepo.findByIdAndPlayerId(instanceId, p.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy bản thể tướng gốc."));
         List<FormationSlot> slots = slotRepo.findByPlayerIdOrderBySlotIndexAsc(p.getId());
@@ -447,8 +441,7 @@ public class OriginalHeroFactionSummonService {
         if (pool.isEmpty()) {
             pool = crystal.fiveStarHeroIds();
         }
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         long currentCount = instanceRepo.countByPlayerId(p.getId());
         if (currentCount + 1 > OriginalHeroSummonService.MAX_HERO_SLOTS) {
             throw new IllegalStateException("Kho tướng gốc đã đầy (" + currentCount + "/" + OriginalHeroSummonService.MAX_HERO_SLOTS + ").");
@@ -482,8 +475,7 @@ public class OriginalHeroFactionSummonService {
             throw new IllegalArgumentException("Số lượng đổi phải từ 1 đến 99.");
         }
         ShopEntry entry = factionCatalog.getShopEntry(originalHeroId);
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         long currentCount = instanceRepo.countByPlayerId(p.getId());
         if (currentCount + count > OriginalHeroSummonService.MAX_HERO_SLOTS) {
             long remaining = Math.max(0L, OriginalHeroSummonService.MAX_HERO_SLOTS - currentCount);

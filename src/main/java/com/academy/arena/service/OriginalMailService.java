@@ -441,7 +441,6 @@ public class OriginalMailService {
     }
 
     private PlayerProfile lockCurrentPlayer() {
-        return playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        return bootstrapService.getOrCreateDefaultPlayerForUpdate();
     }
 }

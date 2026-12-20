@@ -5,7 +5,7 @@ import { itemCell, openHvbvScreen } from '../engine/csb-ui.js';
 import { HERO_SCALE, SpineStage } from '../engine/spine-stage.js';
 import { GameApi } from '../core/api.js';
 import { escapeHtml, fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
-import { openComicConfirmModal, openRewardModal, openRuleModal } from '../core/confirm.js';
+import { openComicConfirmModal, openRewardModal, openRuleModal, showRewardPopup } from '../core/confirm.js';
 import { playBattle } from './battle.js';
 import { openLine } from './line.js';
 import { openRankDetail } from './rank.js';
@@ -159,6 +159,7 @@ export async function openGuildActive(syncHall) {
                         await refreshState();
                         notifyGuildDots();
                         if (syncHall) await syncHall();
+                        await showRewardPopup(res, { title: 'RƯƠNG SÔI NỔI BANG', subtitle: res.message || '' });
                     } catch (e) { showToast(e.message || 'Không thể nhận rương.', true); }
                 });
             };
@@ -281,6 +282,7 @@ export async function openGuildRed(syncHall) {
                                 await refreshState();
                                 notifyGuildDots();
                                 if (syncHall) await syncHall();
+                                await showRewardPopup(res, { title: 'MỞ LÌ XÌ BANG HỘI', subtitle: res.message || '' });
                             } catch (e) { showToast(e.message || 'Không thể phát Lì xì.', true); }
                         });
                     };
@@ -331,6 +333,7 @@ export async function openGuildRed(syncHall) {
                                 await refreshState();
                                 notifyGuildDots();
                                 if (syncHall) await syncHall();
+                                await showRewardPopup(res, { title: 'MỞ LÌ XÌ BANG HỘI', subtitle: res.message || '' });
                             } catch (err) { showToast(err.message || 'Không thể mở Lì xì.', true); }
                         });
                     };
@@ -775,6 +778,7 @@ export async function openGuildWorldBoss(syncHall) {
                             await refreshState();
                             notifyGuildDots();
                             if (syncHall) await syncHall();
+                            await showRewardPopup(res, { title: 'THƯỞNG BOSS BANG HỘI', subtitle: res.message || '' });
                         } catch (e) { showToast(e.message || 'Không thể nhận mốc.', true); }
                     });
                 };

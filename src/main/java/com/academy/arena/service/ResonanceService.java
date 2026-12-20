@@ -18,7 +18,9 @@ import com.academy.arena.domain.entity.TalentItemInstance;
 import com.academy.arena.dto.ResonanceDtos.AmplifyLevelCostDto;
 import com.academy.arena.dto.ResonanceDtos.CandidateHeroDto;
 import com.academy.arena.dto.ResonanceDtos.EquipInheritChildDto;
+import com.academy.arena.dto.ResonanceDtos.EquipInheritDetailDto;
 import com.academy.arena.dto.ResonanceDtos.EquipInheritGroupDto;
+import com.academy.arena.dto.ResonanceDtos.InheritDetailItemDto;
 import com.academy.arena.dto.ResonanceDtos.InheritHeroBriefDto;
 import com.academy.arena.dto.ResonanceDtos.PillarHeroDto;
 import com.academy.arena.dto.ResonanceDtos.RemoveSlotPreviewDto;
@@ -602,6 +604,87 @@ public class ResonanceService {
         if (inheritTreasure != null) slot.inheritTreasure = inheritTreasure;
         saveEquipState(state, eqState);
         return buildEquipOverview(player, "Đã cập nhật tùy chọn kế thừa (Ấn Ký / Thiên Phú / Bảo Khí).");
+    }
+
+    /** UIResonanceShow (Luật 108 #3-#5): trả về chi tiết Trang bị / Ấn Ký / Thiên Phú / Bảo Khí được kế thừa. */
+    @Transactional(readOnly = true)
+    public EquipInheritDetailDto getEquipChildDetail(int position, int childIndex) {
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayer();
+        resonanceCatalog.getChildOpenRule(position, childIndex);
+        OriginalResonanceState state = findStateReadOnly(player.getId());
+        if (state == null) {
+            throw new IllegalStateException("Chưa có dữ liệu Kế Thừa Trang Bị.");
+        }
+        EquipState eqState = parseEquipState(state);
+        EquipGroup group = eqState.group(position);
+        EquipChildSlot slot = group.child(childIndex);
+        if (group.parentHeroId == null || slot.childHeroId == null) {
+            throw new IllegalStateException("Ô kế thừa chưa gắn đủ tướng nguồn và tướng nhận.");
+        }
+        OriginalHeroInstance parent = heroRepo.findByIdAndPlayerId(group.parentHeroId, player.getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy tướng nguồn kế thừa."));
+        OriginalHeroInstance child = heroRepo.findByIdAndPlayerId(slot.childHeroId, player.getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy tướng nhận kế thừa."));
+
+        OriginalHeroBaseProfile pm = sourceCatalog.getBaseProfile(parent.getOriginalHeroId());
+        OriginalHeroBaseProfile cm = sourceCatalog.getBaseProfile(child.getOriginalHeroId());
+        boolean parentMagic = pm.type() == 2 || pm.type() == 4;
+        boolean childMagic = cm.type() == 2 || cm.type() == 4;
+        boolean crossClass = parentMagic != childMagic;
+
+        List<InheritDetailItemDto> equips = new ArrayList<>();
+        if (equipRepo != null && equipmentCatalog != null) {
+            for (OriginalEquipmentInstance eq : equipRepo
+                    .findByPlayerIdAndEquippedOriginalHeroInstanceIdOrderByEquippedSlotIndexAsc(player.getId(), parent.getId())) {
+                OriginalEquipmentCatalog.EquipmentItem def = equipmentCatalog.get(eq.getConfigId());
+                if (def == null) continue;
+                boolean ok = isQualifyingEquipment(def);
+                equips.add(new InheritDetailItemDto(
+                        def.name(), ok, ok ? "Đang kế thừa" : "Cần Đỏ 3★+"));
+            }
+        }
+        List<InheritDetailItemDto> runes = new ArrayList<>();
+        if (sigilRepo != null) {
+            for (SigilInstance s : sigilRepo
+                    .findByPlayerIdAndEquippedOriginalHeroInstanceIdOrderByEquippedSlotIndexAsc(player.getId(), parent.getId())) {
+                boolean qual = isQualifyingSigil(s);
+                boolean active = qual && slot.inheritRune;
+                String nm = (s.getGrade() != null ? s.getGrade().getDisplayName() : "Ấn Ký")
+                        + (s.getSkill1Code() != null ? " • " + s.getSkill1Code().getDisplayName() : "");
+                runes.add(new InheritDetailItemDto(
+                        nm, active, !qual ? "Cần Ấn Ký V (Đỏ)+" : (slot.inheritRune ? "Đang kế thừa" : "Đang tắt (dùng của mình)")));
+            }
+        }
+        List<InheritDetailItemDto> talents = new ArrayList<>();
+        if (talentRepo != null) {
+            for (TalentItemInstance t : talentRepo
+                    .findByPlayerIdAndEquippedOriginalHeroInstanceIdOrderByEquippedSlotIndexAsc(player.getId(), parent.getId())) {
+                boolean qual = isQualifyingTalent(t);
+                boolean active = qual && slot.inheritTalent;
+                String nm = (t.getTalentCode() != null ? t.getTalentCode().getDisplayName() : "Thiên Phú")
+                        + " (Lv." + t.getGrade() + ")";
+                talents.add(new InheritDetailItemDto(
+                        nm, active, !qual ? "Cần Cao Cấp (Lv.4)" : (slot.inheritTalent ? "Đang kế thừa" : "Đang tắt (dùng của mình)")));
+            }
+        }
+        List<InheritDetailItemDto> relics = new ArrayList<>();
+        if (relicRepo != null) {
+            for (RelicInstance r : relicRepo
+                    .findByPlayerIdAndEquippedOriginalHeroInstanceId(player.getId(), parent.getId())) {
+                boolean qual = isQualifyingRelic(r);
+                boolean active = qual && slot.inheritTreasure;
+                String nm = (r.getGrade() != null ? r.getGrade().getDisplayName() : "Bảo Khí")
+                        + (r.getSlotType() != null ? " • " + r.getSlotType().getDisplayName() : "")
+                        + " (" + r.getStars() + "★)";
+                relics.add(new InheritDetailItemDto(
+                        nm, active, !qual ? "Cần Hoàn Mỹ 3★+" : (slot.inheritTreasure ? (crossClass ? "Đang kế thừa (chuyển nghề)" : "Đang kế thừa") : "Đang tắt (dùng của mình)")));
+            }
+        }
+        return new EquipInheritDetailDto(
+                position, childIndex, parent.getId(), pm.name(), child.getId(), cm.name(),
+                crossClass, slot.inheritRune, slot.inheritTalent, slot.inheritTreasure,
+                List.copyOf(equips), List.copyOf(runes), List.copyOf(talents), List.copyOf(relics)
+        );
     }
 
     // ======================== Tích hợp I2 / I3 / I4 / I13 / F12 / Luật 21 #3 ========================
@@ -1281,8 +1364,7 @@ public class ResonanceService {
     }
 
     private PlayerProfile lockDefaultPlayer() {
-        return playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        return bootstrapService.getOrCreateDefaultPlayerForUpdate();
     }
 
     private OriginalResonanceState getOrCreateState(long playerId) {

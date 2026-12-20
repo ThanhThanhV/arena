@@ -1,5 +1,6 @@
 // Classic — Hộp Rương Mốc Vượt Ải / Vượt Tháp gốc (UIChapterRewardBox.csb — TAB_StageClear Type 1 & Type 2)
 import { itemCell, openHvbvScreen } from '../engine/csb-ui.js';
+import { openItemDetailModal, showRewardPopup } from '../core/confirm.js';
 import { fmtCompact, refreshState, showToast, withActionLock } from '../core/state.js';
 
 const ITEM_ICON = '/classic-game/res/icon/Item/item_';
@@ -8,18 +9,25 @@ const fmt = (n) => Number(n || 0).toLocaleString('vi-VN');
 
 function makeRewardCell(it) {
     const wrap = document.createElement('div');
-    wrap.style.cssText = 'position:relative;width:94px;height:94px;flex:0 0 94px';
+    wrap.className = 'hvu-clickable';
+    wrap.style.cssText = 'position:relative;width:94px;height:94px;flex:0 0 94px;cursor:pointer;pointer-events:auto';
     const iconId = Number(it.icon ?? it.itemId ?? 8001);
     const isHeroHead = iconId >= 100000 && iconId <= 999999;
+    const iconUrl = isHeroHead ? `${HEAD_ICON}${iconId}.png` : `${ITEM_ICON}${iconId}.png`;
     const cell = itemCell({
-        icon: isHeroHead ? `${HEAD_ICON}${iconId}.png` : `${ITEM_ICON}${iconId}.png`,
+        icon: iconUrl,
         quality: it.quality ?? 0,
         count: fmtCompact(it.count ?? 0),
         size: 92,
     });
     cell.style.left = '0px';
     cell.style.top = '0px';
-    cell.title = `${it.name || `Item #${it.itemId}`} ×${fmt(it.count ?? 0)}`;
+    cell.style.pointerEvents = 'none';
+    wrap.title = `${it.name || `Item #${it.itemId}`} ×${fmt(it.count ?? 0)} — Nhấp xem chi tiết`;
+    wrap.onclick = (ev) => {
+        ev.stopPropagation();
+        openItemDetailModal({ ...it, icon: iconUrl });
+    };
     wrap.appendChild(cell);
     return wrap;
 }
@@ -112,6 +120,7 @@ export async function openStageClearBox({ loadData, claimNext, onGoto, progressP
                             showToast(`Nhận mốc thành công${summary ? ': ' + summary : '!'}`);
                             await refreshState();
                             await render();
+                            await showRewardPopup(r, { title: 'NHẬN THƯỞNG MỐC', subtitle: m.description || `Vượt ${progressPrefix} ${m.param}`, fallbackItems: m.reward });
                         } catch (e) {
                             showToast(e.message || 'Không nhận được mốc thưởng', true);
                         }

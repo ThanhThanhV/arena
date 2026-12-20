@@ -1,0 +1,1600 @@
+{
+ "schemaVersion": 2,
+ "sourceFile": "src/main/java/com/academy/arena/game/assets/src/data/TAB_GuideTask_1.lua",
+ "sourceFiles": [
+  "TAB_WildCatch",
+  "TAB_Drop",
+  "TAB_ActivityHeroExchange",
+  "TAB_ProphetExchange",
+  "TAB_HeroSoul"
+ ],
+ "tutorialFirstSummon": {
+  "guideTaskId": 5003,
+  "nextGuideTaskId": 5004,
+  "action": "UICall.Button_call_one",
+  "originalHeroId": 12516,
+  "fixedHeroReward": true
+ },
+ "activityHeroExchange": [
+  {
+   "originalHeroId": 11512,
+   "exchangeValue": 60
+  },
+  {
+   "originalHeroId": 11513,
+   "exchangeValue": 60
+  },
+  {
+   "originalHeroId": 11514,
+   "exchangeValue": 60
+  },
+  {
+   "originalHeroId": 12515,
+   "exchangeValue": 60
+  },
+  {
+   "originalHeroId": 12516,
+   "exchangeValue": 60
+  },
+  {
+   "originalHeroId": 13509,
+   "exchangeValue": 60
+  },
+  {
+   "originalHeroId": 14510,
+   "exchangeValue": 60
+  },
+  {
+   "originalHeroId": 14511,
+   "exchangeValue": 60
+  },
+  {
+   "originalHeroId": 21512,
+   "exchangeValue": 60
+  },
+  {
+   "originalHeroId": 22513,
+   "exchangeValue": 60
+  },
+  {
+   "originalHeroId": 22514,
+   "exchangeValue": 60
+  },
+  {
+   "originalHeroId": 22515,
+   "exchangeValue": 60
+  },
+  {
+   "originalHeroId": 23508,
+   "exchangeValue": 60
+  },
+  {
+   "originalHeroId": 23509,
+   "exchangeValue": 60
+  },
+  {
+   "originalHeroId": 24510,
+   "exchangeValue": 60
+  },
+  {
+   "originalHeroId": 24511,
+   "exchangeValue": 60
+  },
+  {
+   "originalHeroId": 31511,
+   "exchangeValue": 60
+  },
+  {
+   "originalHeroId": 31512,
+   "exchangeValue": 60
+  },
+  {
+   "originalHeroId": 31513,
+   "exchangeValue": 60
+  },
+  {
+   "originalHeroId": 31514,
+   "exchangeValue": 60
+  },
+  {
+   "originalHeroId": 32515,
+   "exchangeValue": 60
+  },
+  {
+   "originalHeroId": 32516,
+   "exchangeValue": 60
+  },
+  {
+   "originalHeroId": 33508,
+   "exchangeValue": 60
+  },
+  {
+   "originalHeroId": 34509,
+   "exchangeValue": 60
+  },
+  {
+   "originalHeroId": 42502,
+   "exchangeValue": 100
+  },
+  {
+   "originalHeroId": 42509,
+   "exchangeValue": 70
+  },
+  {
+   "originalHeroId": 42510,
+   "exchangeValue": 70
+  },
+  {
+   "originalHeroId": 43501,
+   "exchangeValue": 70
+  },
+  {
+   "originalHeroId": 43503,
+   "exchangeValue": 70
+  },
+  {
+   "originalHeroId": 44506,
+   "exchangeValue": 70
+  },
+  {
+   "originalHeroId": 44507,
+   "exchangeValue": 70
+  },
+  {
+   "originalHeroId": 44508,
+   "exchangeValue": 70
+  },
+  {
+   "originalHeroId": 51502,
+   "exchangeValue": 70
+  },
+  {
+   "originalHeroId": 51507,
+   "exchangeValue": 70
+  },
+  {
+   "originalHeroId": 51508,
+   "exchangeValue": 70
+  },
+  {
+   "originalHeroId": 51509,
+   "exchangeValue": 70
+  },
+  {
+   "originalHeroId": 52501,
+   "exchangeValue": 70
+  },
+  {
+   "originalHeroId": 52510,
+   "exchangeValue": 70
+  },
+  {
+   "originalHeroId": 52511,
+   "exchangeValue": 100
+  },
+  {
+   "originalHeroId": 53505,
+   "exchangeValue": 70
+  },
+  {
+   "originalHeroId": 54506,
+   "exchangeValue": 70
+  },
+  {
+   "originalHeroId": 41511,
+   "exchangeValue": 70
+  },
+  {
+   "originalHeroId": 51512,
+   "exchangeValue": 70
+  },
+  {
+   "originalHeroId": 52513,
+   "exchangeValue": 100
+  },
+  {
+   "originalHeroId": 31510,
+   "exchangeValue": 70
+  },
+  {
+   "originalHeroId": 41512,
+   "exchangeValue": 100
+  },
+  {
+   "originalHeroId": 54514,
+   "exchangeValue": 100
+  },
+  {
+   "originalHeroId": 43513,
+   "exchangeValue": 100
+  },
+  {
+   "originalHeroId": 22516,
+   "exchangeValue": 70
+  },
+  {
+   "originalHeroId": 63501,
+   "exchangeValue": 200
+  },
+  {
+   "originalHeroId": 51515,
+   "exchangeValue": 100
+  },
+  {
+   "originalHeroId": 31517,
+   "exchangeValue": 70
+  },
+  {
+   "originalHeroId": 41514,
+   "exchangeValue": 100
+  },
+  {
+   "originalHeroId": 53516,
+   "exchangeValue": 100
+  },
+  {
+   "originalHeroId": 64502,
+   "exchangeValue": 200
+  },
+  {
+   "originalHeroId": 42515,
+   "exchangeValue": 110
+  },
+  {
+   "originalHeroId": 52517,
+   "exchangeValue": 110
+  },
+  {
+   "originalHeroId": 61503,
+   "exchangeValue": 200
+  },
+  {
+   "originalHeroId": 44516,
+   "exchangeValue": 110
+  },
+  {
+   "originalHeroId": 54518,
+   "exchangeValue": 110
+  },
+  {
+   "originalHeroId": 43517,
+   "exchangeValue": 110
+  },
+  {
+   "originalHeroId": 62504,
+   "exchangeValue": 200
+  },
+  {
+   "originalHeroId": 51519,
+   "exchangeValue": 110
+  },
+  {
+   "originalHeroId": 41518,
+   "exchangeValue": 110
+  }
+ ],
+ "prophetExchange": [
+  {
+   "id": 1,
+   "race": 1,
+   "star": 4,
+   "heroes": [
+    {
+     "originalHeroId": 11407,
+     "weight": 1691
+    },
+    {
+     "originalHeroId": 13405,
+     "weight": 1691
+    },
+    {
+     "originalHeroId": 14404,
+     "weight": 1691
+    },
+    {
+     "originalHeroId": 14406,
+     "weight": 1691
+    }
+   ],
+   "cost": {
+    "itemId": 1009,
+    "count": 20
+   }
+  },
+  {
+   "id": 2,
+   "race": 1,
+   "star": 5,
+   "heroes": [
+    {
+     "originalHeroId": 12516,
+     "weight": 1443
+    },
+    {
+     "originalHeroId": 11513,
+     "weight": 1111
+    },
+    {
+     "originalHeroId": 13509,
+     "weight": 1111
+    },
+    {
+     "originalHeroId": 12515,
+     "weight": 714
+    },
+    {
+     "originalHeroId": 14510,
+     "weight": 714
+    },
+    {
+     "originalHeroId": 11512,
+     "weight": 154
+    },
+    {
+     "originalHeroId": 11514,
+     "weight": 154
+    },
+    {
+     "originalHeroId": 14511,
+     "weight": 154
+    }
+   ],
+   "cost": {
+    "itemId": 1009,
+    "count": 100
+   }
+  },
+  {
+   "id": 3,
+   "race": 2,
+   "star": 4,
+   "heroes": [
+    {
+     "originalHeroId": 22404,
+     "weight": 2266
+    },
+    {
+     "originalHeroId": 22407,
+     "weight": 2266
+    },
+    {
+     "originalHeroId": 23405,
+     "weight": 2266
+    },
+    {
+     "originalHeroId": 24406,
+     "weight": 1699
+    }
+   ],
+   "cost": {
+    "itemId": 1009,
+    "count": 20
+   }
+  },
+  {
+   "id": 4,
+   "race": 2,
+   "star": 5,
+   "heroes": [
+    {
+     "originalHeroId": 23508,
+     "weight": 1443
+    },
+    {
+     "originalHeroId": 22513,
+     "weight": 1111
+    },
+    {
+     "originalHeroId": 22514,
+     "weight": 1111
+    },
+    {
+     "originalHeroId": 24510,
+     "weight": 714
+    },
+    {
+     "originalHeroId": 24511,
+     "weight": 714
+    },
+    {
+     "originalHeroId": 21512,
+     "weight": 154
+    },
+    {
+     "originalHeroId": 22515,
+     "weight": 154
+    },
+    {
+     "originalHeroId": 22516,
+     "weight": 154
+    },
+    {
+     "originalHeroId": 23509,
+     "weight": 714
+    }
+   ],
+   "cost": {
+    "itemId": 1009,
+    "count": 100
+   }
+  },
+  {
+   "id": 5,
+   "race": 3,
+   "star": 4,
+   "heroes": [
+    {
+     "originalHeroId": 31406,
+     "weight": 2267
+    },
+    {
+     "originalHeroId": 32404,
+     "weight": 2267
+    },
+    {
+     "originalHeroId": 32407,
+     "weight": 1700
+    },
+    {
+     "originalHeroId": 33405,
+     "weight": 2267
+    }
+   ],
+   "cost": {
+    "itemId": 1009,
+    "count": 20
+   }
+  },
+  {
+   "id": 6,
+   "race": 3,
+   "star": 5,
+   "heroes": [
+    {
+     "originalHeroId": 31512,
+     "weight": 1141
+    },
+    {
+     "originalHeroId": 31513,
+     "weight": 972
+    },
+    {
+     "originalHeroId": 32516,
+     "weight": 972
+    },
+    {
+     "originalHeroId": 31511,
+     "weight": 715
+    },
+    {
+     "originalHeroId": 32515,
+     "weight": 715
+    },
+    {
+     "originalHeroId": 33508,
+     "weight": 715
+    },
+    {
+     "originalHeroId": 31510,
+     "weight": 163
+    },
+    {
+     "originalHeroId": 31514,
+     "weight": 163
+    },
+    {
+     "originalHeroId": 34509,
+     "weight": 163
+    },
+    {
+     "originalHeroId": 31517,
+     "weight": 163
+    }
+   ],
+   "cost": {
+    "itemId": 1009,
+    "count": 100
+   }
+  }
+ ],
+ "heroSoul": [
+  {
+   "id": 1,
+   "originalHeroId": 11512,
+   "score": 50,
+   "sendBack": [
+    [
+     10021,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "Chỉ cần có ngươi, ta không gì là không thể"
+  },
+  {
+   "id": 2,
+   "originalHeroId": 11514,
+   "score": 50,
+   "sendBack": [
+    [
+     10021,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "Ta chỉ hứng thú anh hùng như thế"
+  },
+  {
+   "id": 3,
+   "originalHeroId": 14511,
+   "score": 50,
+   "sendBack": [
+    [
+     10021,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "Ngươi sẽ không sao cả, ta sẽ bảo vệ ngươi"
+  },
+  {
+   "id": 4,
+   "originalHeroId": 21512,
+   "score": 50,
+   "sendBack": [
+    [
+     10022,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "Ta phải bảo vệ đồng đội của ta, cho dù đánh cược cả linh hồn!"
+  },
+  {
+   "id": 5,
+   "originalHeroId": 22515,
+   "score": 50,
+   "sendBack": [
+    [
+     10022,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "Lần này phải làm chiến binh hoàn thành sứ mệnh của chính mình"
+  },
+  {
+   "id": 6,
+   "originalHeroId": 22516,
+   "score": 50,
+   "sendBack": [
+    [
+     10022,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "Vạn vật thế gian đều sẽ ngưng kết trước mặt ta!"
+  },
+  {
+   "id": 7,
+   "originalHeroId": 23509,
+   "score": 50,
+   "sendBack": [
+    [
+     10022,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "Tiêu diệt ngươi ta không cần một giây!"
+  },
+  {
+   "id": 8,
+   "originalHeroId": 31510,
+   "score": 50,
+   "sendBack": [
+    [
+     10023,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "Sự mạnh mẽ của ta nằm ở tất cả gánh nặng ta gánh vác"
+  },
+  {
+   "id": 9,
+   "originalHeroId": 31514,
+   "score": 50,
+   "sendBack": [
+    [
+     10023,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "Không muốn thua game này và thế giới này"
+  },
+  {
+   "id": 10,
+   "originalHeroId": 31517,
+   "score": 50,
+   "sendBack": [
+    [
+     10023,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "Tuy chỉ là game, nhưng không thể đùa được"
+  },
+  {
+   "id": 11,
+   "originalHeroId": 34509,
+   "score": 50,
+   "sendBack": [
+    [
+     10023,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "Thứ từ thế hệ đầu truyền lại mới là sức mạnh của ta"
+  },
+  {
+   "id": 12,
+   "originalHeroId": 41512,
+   "score": 100,
+   "sendBack": [
+    [
+     10024,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "Ta vốn dĩ hấp dẫn hơn nữa mới đúng"
+  },
+  {
+   "id": 13,
+   "originalHeroId": 41514,
+   "score": 100,
+   "sendBack": [
+    [
+     10024,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "Hắn vì ta mà đặt tên, lật đổ sự tồn tại của ta"
+  },
+  {
+   "id": 14,
+   "originalHeroId": 41518,
+   "score": 150,
+   "sendBack": [
+    [
+     10024,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "Ta muốn trở thành nam nhân của Vua Hải Tặc"
+  },
+  {
+   "id": 15,
+   "originalHeroId": 42502,
+   "score": 100,
+   "sendBack": [
+    [
+     10024,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "Vua đến thừa nhận, Vua đến cho phép, Vua đến gánh vác cả một thế giới"
+  },
+  {
+   "id": 16,
+   "originalHeroId": 42509,
+   "score": 70,
+   "sendBack": [
+    [
+     10024,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "Các đạo sĩ sẽ không quên ta chứ?"
+  },
+  {
+   "id": 17,
+   "originalHeroId": 42510,
+   "score": 70,
+   "sendBack": [
+    [
+     10024,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "Cho dù là ta, cũng có thể trở thành sức mạnh của ngươi!"
+  },
+  {
+   "id": 18,
+   "originalHeroId": 42515,
+   "score": 150,
+   "sendBack": [
+    [
+     10024,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "All Hail Britannia! All Hail Lelouch!"
+  },
+  {
+   "id": 19,
+   "originalHeroId": 43503,
+   "score": 70,
+   "sendBack": [
+    [
+     10024,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "Lý tưởng vô nghĩa, trước sau gì cũng vỡ tan trước hiện thực"
+  },
+  {
+   "id": 20,
+   "originalHeroId": 43513,
+   "score": 100,
+   "sendBack": [
+    [
+     10024,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "Ngươi… làm người thật đáng tiếc"
+  },
+  {
+   "id": 21,
+   "originalHeroId": 43517,
+   "score": 150,
+   "sendBack": [
+    [
+     10024,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "Ngươi ngốc sao?"
+  },
+  {
+   "id": 22,
+   "originalHeroId": 44506,
+   "score": 90,
+   "sendBack": [
+    [
+     10024,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "Nói nguyện vọng của ngươi ra xem"
+  },
+  {
+   "id": 23,
+   "originalHeroId": 44508,
+   "score": 90,
+   "sendBack": [
+    [
+     10024,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "Ta có thể dùng Ma Pháp thực hiện bất cứ nguyện vọng nào của ngươi"
+  },
+  {
+   "id": 24,
+   "originalHeroId": 44516,
+   "score": 150,
+   "sendBack": [
+    [
+     10024,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "Năm lần đều muốn… thích cùng một người!"
+  },
+  {
+   "id": 25,
+   "originalHeroId": 51502,
+   "score": 90,
+   "sendBack": [
+    [
+     10025,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "Vận mệnh thế giới đặt cược vào nắm đấm của ta!"
+  },
+  {
+   "id": 26,
+   "originalHeroId": 51507,
+   "score": 70,
+   "sendBack": [
+    [
+     10025,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "Có thể bỏ mạng trong tay ta, ngươi nên cảm thấy vinh quang"
+  },
+  {
+   "id": 27,
+   "originalHeroId": 51508,
+   "score": 70,
+   "sendBack": [
+    [
+     10025,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "Biết từ bỏ cũng rất quan trọng"
+  },
+  {
+   "id": 28,
+   "originalHeroId": 51509,
+   "score": 90,
+   "sendBack": [
+    [
+     10025,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "Cá cược tất cả sự tôn nghiêm của ta!"
+  },
+  {
+   "id": 29,
+   "originalHeroId": 51515,
+   "score": 100,
+   "sendBack": [
+    [
+     10025,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "Đêm trăng khiến máu huyết ta sôi sùng sục!"
+  },
+  {
+   "id": 30,
+   "originalHeroId": 51519,
+   "score": 150,
+   "sendBack": [
+    [
+     10025,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "Siêu cấp cực hạn"
+  },
+  {
+   "id": 31,
+   "originalHeroId": 52501,
+   "score": 70,
+   "sendBack": [
+    [
+     10025,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "Lần này, ta phải bảo vệ bằng được!"
+  },
+  {
+   "id": 32,
+   "originalHeroId": 52511,
+   "score": 100,
+   "sendBack": [
+    [
+     10025,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "Chinh phục thế giới chắc sẽ rất thú vị"
+  },
+  {
+   "id": 33,
+   "originalHeroId": 52513,
+   "score": 100,
+   "sendBack": [
+    [
+     10025,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "Hủy diệt tất cả, tạo một không gian siêu vũ trụ mới"
+  },
+  {
+   "id": 34,
+   "originalHeroId": 52517,
+   "score": 150,
+   "sendBack": [
+    [
+     10025,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "Không sao, ta là mạnh nhất!"
+  },
+  {
+   "id": 35,
+   "originalHeroId": 53505,
+   "score": 70,
+   "sendBack": [
+    [
+     10025,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "Các chiến binh, tiến lên nào!"
+  },
+  {
+   "id": 36,
+   "originalHeroId": 53516,
+   "score": 100,
+   "sendBack": [
+    [
+     10025,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "Trước khi diệt hắn ta tuyệt đối sẽ không mất mạng"
+  },
+  {
+   "id": 37,
+   "originalHeroId": 54506,
+   "score": 70,
+   "sendBack": [
+    [
+     10025,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "Kỳ tích là sự tồn tại cho dù trả bằng sinh mạng cũng không thể đổi lại được"
+  },
+  {
+   "id": 38,
+   "originalHeroId": 54514,
+   "score": 100,
+   "sendBack": [
+    [
+     10025,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "Hãy dùng ta"
+  },
+  {
+   "id": 39,
+   "originalHeroId": 54518,
+   "score": 150,
+   "sendBack": [
+    [
+     10025,
+     1
+    ]
+   ],
+   "rebornCost": [
+    [
+     8002,
+     30
+    ]
+   ],
+   "dialogue": "AVAVAGO - Thunders"
+  }
+ ],
+ "nonPlayableHeroes": [
+  {
+   "originalHeroId": 12408,
+   "kind": "placeholder",
+   "name": "Anh Hùng Vô Hiệu",
+   "reason": "TAB_Hero invalid hero placeholder; not present in summon or exchange acquisition tables."
+  },
+  {
+   "originalHeroId": 52512,
+   "kind": "npc",
+   "name": "Boss Guild",
+   "reason": "Boss/NPC source entry without player acquisition route or playable character assets."
+  }
+ ],
+ "acquisitionCoverage": {
+  "playableHeroCount": 95,
+  "standardSummonHeroIds": [
+   11202,
+   11407,
+   11512,
+   11513,
+   11514,
+   12515,
+   12516,
+   13101,
+   13303,
+   13405,
+   13509,
+   14404,
+   14406,
+   14510,
+   14511,
+   21202,
+   21512,
+   22101,
+   22304,
+   22404,
+   22407,
+   22513,
+   22514,
+   22515,
+   22516,
+   23405,
+   23508,
+   23509,
+   24406,
+   24510,
+   24511,
+   31101,
+   31406,
+   31510,
+   31511,
+   31512,
+   31513,
+   31514,
+   31517,
+   32202,
+   32404,
+   32407,
+   32515,
+   32516,
+   33303,
+   33405,
+   33508,
+   34509,
+   41301,
+   41403,
+   41511,
+   42402,
+   42509,
+   42510,
+   43501,
+   43503,
+   44401,
+   44403,
+   44506,
+   44507,
+   44508,
+   51301,
+   51502,
+   51507,
+   51508,
+   51509,
+   51512,
+   52403,
+   52404,
+   52501,
+   52510,
+   53402,
+   53505,
+   54401,
+   54506
+  ],
+  "activityHeroExchangeHeroIds": [
+   11512,
+   11513,
+   11514,
+   12515,
+   12516,
+   13509,
+   14510,
+   14511,
+   21512,
+   22513,
+   22514,
+   22515,
+   22516,
+   23508,
+   23509,
+   24510,
+   24511,
+   31510,
+   31511,
+   31512,
+   31513,
+   31514,
+   31517,
+   32515,
+   32516,
+   33508,
+   34509,
+   41511,
+   41512,
+   41514,
+   41518,
+   42502,
+   42509,
+   42510,
+   42515,
+   43501,
+   43503,
+   43513,
+   43517,
+   44506,
+   44507,
+   44508,
+   44516,
+   51502,
+   51507,
+   51508,
+   51509,
+   51512,
+   51515,
+   51519,
+   52501,
+   52510,
+   52511,
+   52513,
+   52517,
+   53505,
+   53516,
+   54506,
+   54514,
+   54518,
+   61503,
+   62504,
+   63501,
+   64502
+  ],
+  "prophetExchangeHeroIds": [
+   11407,
+   11512,
+   11513,
+   11514,
+   12515,
+   12516,
+   13405,
+   13509,
+   14404,
+   14406,
+   14510,
+   14511,
+   21512,
+   22404,
+   22407,
+   22513,
+   22514,
+   22515,
+   22516,
+   23405,
+   23508,
+   23509,
+   24406,
+   24510,
+   24511,
+   31406,
+   31510,
+   31511,
+   31512,
+   31513,
+   31514,
+   31517,
+   32404,
+   32407,
+   32515,
+   32516,
+   33405,
+   33508,
+   34509
+  ],
+  "playableHeroIds": [
+   11202,
+   11407,
+   11512,
+   11513,
+   11514,
+   12515,
+   12516,
+   13101,
+   13303,
+   13405,
+   13509,
+   14404,
+   14406,
+   14510,
+   14511,
+   21202,
+   21512,
+   22101,
+   22304,
+   22404,
+   22407,
+   22513,
+   22514,
+   22515,
+   22516,
+   23405,
+   23508,
+   23509,
+   24406,
+   24510,
+   24511,
+   31101,
+   31406,
+   31510,
+   31511,
+   31512,
+   31513,
+   31514,
+   31517,
+   32202,
+   32404,
+   32407,
+   32515,
+   32516,
+   33303,
+   33405,
+   33508,
+   34509,
+   41301,
+   41403,
+   41511,
+   41512,
+   41514,
+   41518,
+   42402,
+   42502,
+   42509,
+   42510,
+   42515,
+   43501,
+   43503,
+   43513,
+   43517,
+   44401,
+   44403,
+   44506,
+   44507,
+   44508,
+   44516,
+   51301,
+   51502,
+   51507,
+   51508,
+   51509,
+   51512,
+   51515,
+   51519,
+   52403,
+   52404,
+   52501,
+   52510,
+   52511,
+   52513,
+   52517,
+   53402,
+   53505,
+   53516,
+   54401,
+   54506,
+   54514,
+   54518,
+   61503,
+   62504,
+   63501,
+   64502
+  ],
+  "coveredPlayableHeroIds": [
+   11202,
+   11407,
+   11512,
+   11513,
+   11514,
+   12515,
+   12516,
+   13101,
+   13303,
+   13405,
+   13509,
+   14404,
+   14406,
+   14510,
+   14511,
+   21202,
+   21512,
+   22101,
+   22304,
+   22404,
+   22407,
+   22513,
+   22514,
+   22515,
+   22516,
+   23405,
+   23508,
+   23509,
+   24406,
+   24510,
+   24511,
+   31101,
+   31406,
+   31510,
+   31511,
+   31512,
+   31513,
+   31514,
+   31517,
+   32202,
+   32404,
+   32407,
+   32515,
+   32516,
+   33303,
+   33405,
+   33508,
+   34509,
+   41301,
+   41403,
+   41511,
+   41512,
+   41514,
+   41518,
+   42402,
+   42502,
+   42509,
+   42510,
+   42515,
+   43501,
+   43503,
+   43513,
+   43517,
+   44401,
+   44403,
+   44506,
+   44507,
+   44508,
+   44516,
+   51301,
+   51502,
+   51507,
+   51508,
+   51509,
+   51512,
+   51515,
+   51519,
+   52403,
+   52404,
+   52501,
+   52510,
+   52511,
+   52513,
+   52517,
+   53402,
+   53505,
+   53516,
+   54401,
+   54506,
+   54514,
+   54518,
+   61503,
+   62504,
+   63501,
+   64502
+  ],
+  "uncoveredPlayableHeroIds": []
+ }
+}

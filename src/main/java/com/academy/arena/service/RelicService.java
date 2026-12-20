@@ -213,8 +213,7 @@ public class RelicService {
 
     @Transactional
     public HeroDto equipRelic(Long heroId, Long relicId) {
-        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         HeroInstance hero = heroRepo.findByIdAndPlayerId(heroId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tướng #" + heroId));
         RelicInstance relic = relicRepo.findByIdAndPlayerId(relicId, profile.getId())
@@ -238,8 +237,7 @@ public class RelicService {
 
     @Transactional
     public HeroDto unequipRelic(Long relicId) {
-        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         RelicInstance relic = relicRepo.findByIdAndPlayerId(relicId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy Bảo Khí #" + relicId));
         Long prevHeroId = relic.getEquippedHeroId();
@@ -256,8 +254,7 @@ public class RelicService {
 
     @Transactional
     public HeroDto quickEquipBestSet(Long heroId) {
-        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         HeroInstance hero = heroRepo.findByIdAndPlayerId(heroId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tướng #" + heroId));
 
@@ -320,8 +317,7 @@ public class RelicService {
 
     @Transactional
     public HeroDto unequipAllForHero(Long heroId) {
-        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         HeroInstance hero = heroRepo.findByIdAndPlayerId(heroId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tướng #" + heroId));
         List<RelicInstance> current = relicRepo.findByPlayerIdAndEquippedHeroId(profile.getId(), heroId);
@@ -334,8 +330,7 @@ public class RelicService {
 
     @Transactional
     public RelicActionResultDto enhanceRelic(Long relicId) {
-        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         RelicInstance relic = relicRepo.findByIdAndPlayerId(relicId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy Bảo Khí #" + relicId));
         if (relic.getEnhanceLevel() >= MAX_ENHANCE_LEVEL) {
@@ -361,8 +356,7 @@ public class RelicService {
 
     @Transactional
     public RelicActionResultDto starUpRelic(Long relicId) {
-        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         RelicInstance relic = relicRepo.findByIdAndPlayerId(relicId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy Bảo Khí #" + relicId));
         if (relic.getStars() >= relic.getGrade().getMaxStars()) {
@@ -405,8 +399,7 @@ public class RelicService {
     public RelicExploreResultDto exploreRelics(String zone, int count) {
         int safeCount = Math.max(1, Math.min(5, count));
         String safeZone = zone == null ? "RUINS" : zone.trim().toUpperCase();
-        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayerForUpdate();
 
         String zoneName;
         long goldPerRun;
@@ -514,8 +507,7 @@ public class RelicService {
             default -> 0L;
         };
 
-        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         if (profile.getGold() < goldCost || profile.getGems() < gemCost) {
             throw new IllegalStateException("Cần " + goldCost + " Vàng" + (gemCost > 0 ? " + " + gemCost + " Kim Cương" : "") + " để mua Bảo Khí này.");
         }

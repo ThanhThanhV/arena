@@ -131,7 +131,7 @@ public class OriginalHeroBackOffService {
             case ITEM_CONTRACT_BOOK -> PRICE_1021_GEMS;
             default -> throw new IllegalArgumentException("Chỉ hỗ trợ mua Thư Giải Ước (1020) hoặc Sách Thần Khế (1021).");
         };
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         long totalGems = (long) unitPrice * count;
         if (p.getGems() < totalGems) {
             throw new IllegalStateException("Không đủ Kim Cương (cần " + totalGems + ", có " + p.getGems() + ").");
@@ -193,7 +193,7 @@ public class OriginalHeroBackOffService {
     /** Thực thi Giải Ước Anh Hùng (7★..9★, ReturnStar=0) hoặc Giải Ước Cao Cấp (10★+, ReturnStar=9). */
     @Transactional
     public BackOffActionResultDto executeReturn(long instanceId) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(p.getId(), instanceId);
         if (hero.isLocked()) {
             throw new IllegalStateException("Anh Hùng đã bị khóa, hãy mở khóa trước khi Giải Ước.");
@@ -323,7 +323,7 @@ public class OriginalHeroBackOffService {
         if (costInstanceIds == null || costInstanceIds.isEmpty()) {
             throw new IllegalArgumentException("Hãy chọn đủ bản thể 5★ của Anh Hùng muốn chuyển đổi.");
         }
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance source = ownHeroOr404(p.getId(), sourceInstanceId);
         if (source.isLocked()) {
             throw new IllegalStateException("Anh Hùng cần Đổi Khế Ước đang bị khóa.");

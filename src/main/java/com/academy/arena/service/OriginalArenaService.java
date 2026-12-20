@@ -188,6 +188,25 @@ public class OriginalArenaService {
         return buildOverview(me, st);
     }
 
+    /**
+     * Bản chụp chỉ đọc cho {@link RankService} trong CÙNG transaction — KHÔNG khóa PlayerProfile,
+     * KHÔNG mở REQUIRES_NEW (tránh cạn Hikari pool) và KHÔNG tạo row mới khi người chơi chỉ xem BXH.
+     */
+    @Transactional(readOnly = true)
+    public ArenaOverviewDto getOverviewSnapshotForRank(PlayerProfile me) {
+        OriginalArenaState st = stateRepo.findByPlayerId(me.getId()).orElseGet(() -> {
+            OriginalArenaState tmp = new OriginalArenaState();
+            tmp.setPlayerId(me.getId());
+            tmp.setScore(INITIAL_SCORE);
+            tmp.setPeakScore(INITIAL_SCORE);
+            tmp.setSeasonKey(currentSeasonKey());
+            tmp.setDailyDate(GameTime.today());
+            tmp.setDefensePattern(me.getFormationPattern() != null ? me.getFormationPattern().name() : "APK_RING_WIND");
+            return tmp;
+        });
+        return buildOverview(me, st);
+    }
+
     @Transactional
     public ArenaOverviewDto refreshRivals() {
         PlayerProfile me = lockMe();
@@ -596,9 +615,7 @@ public class OriginalArenaService {
     // ------------------------------------------------------------------ Helpers
 
     private PlayerProfile lockMe() {
-        Long id = bootstrapService.getOrCreateDefaultPlayer().getId();
-        return playerRepo.findByIdForUpdate(id)
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        return bootstrapService.getOrCreateDefaultPlayerForUpdate();
     }
 
     private OriginalArenaState loadAndRefreshState(PlayerProfile me, boolean forceRefreshRivals) {
@@ -942,10 +959,8 @@ public class OriginalArenaService {
 
     private int freeDailyLimit(PlayerProfile me) {
         int vip = 0;
-        if (vipService != null) {
-            try {
-                vip = vipService.getOverview().vipLevel();
-            } catch (RuntimeException ignored) { }
+        if (vipService != null && me != null && me.getId() != null) {
+            vip = vipService.getCurrentVipLevel(me.getId());
         }
         return catalog.freeDailyForVip(vip);
     }

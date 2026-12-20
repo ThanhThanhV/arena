@@ -110,6 +110,7 @@ class OriginalHeroInstanceProgressionServiceTest {
         player.setGold(1000L);
         player.setHeroExp(100L);
         when(bootstrap.getOrCreateDefaultPlayer()).thenReturn(player);
+        when(bootstrap.getOrCreateDefaultPlayerForUpdate()).thenReturn(player);
         when(playerRepository.findByIdForUpdate(77L)).thenReturn(Optional.of(player));
 
         var instance = new OriginalHeroInstance();
@@ -148,6 +149,7 @@ class OriginalHeroInstanceProgressionServiceTest {
         player.setGold(20_000L);
         player.setBreakthroughStones(100L);
         when(bootstrap.getOrCreateDefaultPlayer()).thenReturn(player);
+        when(bootstrap.getOrCreateDefaultPlayerForUpdate()).thenReturn(player);
         when(playerRepository.findByIdForUpdate(77L)).thenReturn(Optional.of(player));
 
         var instance = new OriginalHeroInstance();
@@ -187,6 +189,7 @@ class OriginalHeroInstanceProgressionServiceTest {
         player.setGold(20_000L);
         player.setBreakthroughStones(100L);
         when(bootstrap.getOrCreateDefaultPlayer()).thenReturn(player);
+        when(bootstrap.getOrCreateDefaultPlayerForUpdate()).thenReturn(player);
         when(playerRepository.findByIdForUpdate(77L)).thenReturn(Optional.of(player));
 
         var instance = new OriginalHeroInstance();

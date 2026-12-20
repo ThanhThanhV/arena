@@ -2,6 +2,7 @@
 // 100% dựng bằng clone node CSB gốc (Panel_video, Panel_hero, Button_myfriend_1, UIVideoShareTips).
 import { openHvbvScreen, originalStarBadge, uiTex } from '../engine/csb-ui.js';
 import { GameApi } from '../core/api.js';
+import { openRewardModal } from '../core/confirm.js';
 import { fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
 import { openBattleStatsModalFromReport, playBattle } from './battle.js';
 
@@ -196,25 +197,36 @@ export async function openVideoStatsById(videoId) {
 }
 
 /**
- * Popup chọn kênh chia sẻ chuẩn UIVideoShareTips.csb (UIVideoShareTips.lua).
+ * Popup chọn kênh chia sẻ chuẩn UIVideoShareTips.csb (UIVideoShareTips.lua: ẩn Guild khi chưa có Bang Hội).
  */
-export async function openVideoShareTips(video, onShared) {
+export async function openVideoShareTips(video, onShared, { hasGuild = true } = {}) {
     const ui = await openHvbvScreen('UIVideoShareTips', { touchClose: true, zIndex: 1450 });
     ui.hide('Button_service');
     ui.text('Text_world', 'Kênh Thế Giới');
     ui.text('Text_guild', 'Kênh Bang Hội');
 
     const imgShare = ui.el('Image_share');
-    if (imgShare) {
-        imgShare.style.width = '240px';
-        imgShare.style.height = '154px';
-        imgShare.style.left = '240px';
-        imgShare.style.bottom = '560px';
-    }
     const bw = ui.el('Button_world');
-    if (bw) { bw.style.left = '20px'; bw.style.bottom = '84px'; bw.style.width = '200px'; }
     const bg = ui.el('Button_guild');
-    if (bg) { bg.style.left = '20px'; bg.style.bottom = '20px'; bg.style.width = '200px'; }
+    if (hasGuild) {
+        if (imgShare) {
+            imgShare.style.width = '240px';
+            imgShare.style.height = '154px';
+            imgShare.style.left = '240px';
+            imgShare.style.bottom = '560px';
+        }
+        if (bw) { bw.style.left = '20px'; bw.style.bottom = '84px'; bw.style.width = '200px'; }
+        if (bg) { ui.show(bg, true); bg.style.left = '20px'; bg.style.bottom = '20px'; bg.style.width = '200px'; }
+    } else {
+        if (imgShare) {
+            imgShare.style.width = '240px';
+            imgShare.style.height = '96px';
+            imgShare.style.left = '240px';
+            imgShare.style.bottom = '590px';
+        }
+        if (bw) { bw.style.left = '20px'; bw.style.bottom = '22px'; bw.style.width = '200px'; }
+        if (bg) ui.hide(bg);
+    }
 
     const doShare = async (channel) => {
         await withActionLock(async () => {
@@ -229,7 +241,7 @@ export async function openVideoShareTips(video, onShared) {
         });
     };
     ui.click('Button_world', () => doShare('WORLD'));
-    ui.click('Button_guild', () => doShare('GUILD'));
+    if (hasGuild) ui.click('Button_guild', () => doShare('GUILD'));
     return ui;
 }
 
@@ -252,7 +264,7 @@ function styleBtnLabel(btn, textName, label, color = '#fff6d8') {
 /**
  * Dựng 1 thẻ trận đấu bằng 100% clone CSB Panel_video (UIVideo / UIVideoRecords / UIVideoCollect).
  */
-function populateVideoCard(cardTpl, heroTpl, v, { onRefresh, canPraiseReward = false }) {
+function populateVideoCard(cardTpl, heroTpl, v, { onRefresh, canPraiseReward = false, hasGuild = true }) {
     const card = cardTpl.cloneNode(true);
     card.classList.remove('hvu-hide');
     card.style.position = 'relative';
@@ -465,7 +477,7 @@ function populateVideoCard(cardTpl, heroTpl, v, { onRefresh, canPraiseReward = f
             openVideoShareTips(v, (res) => {
                 if (shareNumEl) shareNumEl.textContent = String(res?.video?.sharesCount ?? ((v.sharesCount || 0) + 1));
                 if (typeof onRefresh === 'function') onRefresh();
-            });
+            }, { hasGuild });
         };
     }
 
@@ -514,7 +526,20 @@ function populateVideoCard(cardTpl, heroTpl, v, { onRefresh, canPraiseReward = f
                 try {
                     const res = await GameApi.likeOriginalVideo(v.id);
                     showToast(res?.message || 'Đã thích trận đấu!');
-                    if (res?.goldRewarded > 0) await refreshState();
+                    if (res?.goldRewarded > 0) {
+                        await refreshState({ force: true });
+                        openRewardModal({
+                            title: 'THƯỞNG THÍCH VIDEO',
+                            subtitle: `Lượt thích hôm nay: ${res.dailyPraiseUsed}/${res.dailyPraiseLimit}`,
+                            items: [{
+                                icon: '/classic-game/res/icon/Item/item_8001.png',
+                                name: 'Vàng',
+                                count: res.goldRewarded,
+                                quality: 3,
+                            }],
+                        }).catch(() => {});
+                    }
+                    window.dispatchEvent(new Event('hvbv:refresh-video-dot'));
                     if (typeof onRefresh === 'function') await onRefresh();
                 } catch (e) {
                     showToast(e.message || 'Không thể thích video.', true);
@@ -576,9 +601,11 @@ async function openVideoSubModal(mode, onChanged) {
             if (list && cardTpl && heroTpl) {
                 list.innerHTML = '';
                 const canPraiseReward = (feed?.dailyPraiseUsed || 0) < (feed?.dailyPraiseLimit || 3);
+                const hasGuild = Boolean(feed?.hasGuild);
                 items.forEach(v => {
                     list.appendChild(populateVideoCard(cardTpl, heroTpl, v, {
                         canPraiseReward,
+                        hasGuild,
                         onRefresh: async () => {
                             await load();
                             if (typeof onChanged === 'function') await onChanged();
@@ -611,16 +638,25 @@ export async function openVideo(initialTab = 'ALL') {
 
     let curTab = TABS.some(t => t.key === initialTab) ? initialTab : 'ALL';
     let onlyVictory = false;
+    let onlyNearLevel = false;
     let lastFeed = null;
 
-    // Checkbox lọc "Chỉ trận thắng" (CheckBox_lv của CSB gốc)
+    // Checkbox lọc "Chỉ trận thắng" — căn hàng lọc ngang y ≈ 964..1012 không đè tab trên & Panel_region bên phải
     const chk = ui.el('CheckBox_lv');
     const chkTxt = ui.el('Text_lv');
+    if (chk) {
+        chk.style.left = '306px';
+        chk.style.bottom = '970px';
+        chk.style.width = '36px';
+        chk.style.height = '36px';
+    }
     if (chkTxt) {
         chkTxt.textContent = 'Chỉ trận thắng';
-        chkTxt.style.width = '180px';
+        chkTxt.style.left = '42px';
+        chkTxt.style.bottom = '6px';
+        chkTxt.style.width = '150px';
         chkTxt.style.justifyContent = 'flex-start';
-        chkTxt.style.fontSize = '18px';
+        chkTxt.style.fontSize = '16px';
         chkTxt.style.color = '#4a2204';
         chkTxt.style.textShadow = 'none';
     }
@@ -637,6 +673,56 @@ export async function openVideo(initialTab = 'ALL') {
             syncCheckVisual();
             renderFeedList();
         };
+    }
+
+    // Nút lọc nhanh "Cùng cấp ±30" (TAB_ReVideo.Reportlevel = 30) giữ đúng hàng gốc Panel_region (x=467, y=963)
+    const regionPanel = ui.el('Panel_region');
+    if (regionPanel) {
+        ui.show(regionPanel, true);
+        regionPanel.style.left = '467px';
+        regionPanel.style.bottom = '963px';
+        regionPanel.style.width = '244px';
+        regionPanel.style.height = '50px';
+        regionPanel.style.cursor = 'pointer';
+        regionPanel.style.pointerEvents = 'auto';
+        const regBg = regionPanel.querySelector('[data-n="Image_52_0"]');
+        if (regBg) {
+            regBg.style.left = '52px';
+            regBg.style.bottom = '6px';
+            regBg.style.width = '168px';
+            regBg.style.height = '38px';
+        }
+        const regArrow = regionPanel.querySelector('[data-n="Button_pull_down_2"]');
+        if (regArrow) {
+            regArrow.style.left = '184px';
+            regArrow.style.bottom = '7px';
+            regArrow.style.width = '36px';
+            regArrow.style.height = '36px';
+            regArrow.style.pointerEvents = 'none';
+        }
+        const regTxt = regionPanel.querySelector('[data-n="Text_region_show"]');
+        const syncNearBtn = () => {
+            const diff = lastFeed?.reportLevelRange || 30;
+            if (regTxt) {
+                regTxt.textContent = onlyNearLevel ? `Cùng cấp ±${diff}` : 'Mọi cấp độ';
+                regTxt.style.left = '58px';
+                regTxt.style.bottom = '13px';
+                regTxt.style.width = '126px';
+                regTxt.style.height = '24px';
+                regTxt.style.justifyContent = 'center';
+                regTxt.style.fontSize = '15px';
+                regTxt.style.color = onlyNearLevel ? '#ffe066' : '#fff3c4';
+                regTxt.style.textShadow = '0 1px 2px #000';
+            }
+            regionPanel.style.filter = onlyNearLevel ? 'brightness(1.14) drop-shadow(0 0 4px #f59e0b)' : '';
+        };
+        syncNearBtn();
+        regionPanel.onclick = () => {
+            onlyNearLevel = !onlyNearLevel;
+            syncNearBtn();
+            loadFeed();
+        };
+        regionPanel._syncNearBtn = syncNearBtn;
     }
 
     // Dựng thanh tab 1 hàng vừa khít 6 mục bằng 100% clone Button_myfriend_1 chuẩn UIVideo.lua:34-42
@@ -742,9 +828,11 @@ export async function openVideo(initialTab = 'ALL') {
         if (videoList && cardTpl && heroTpl) {
             videoList.innerHTML = '';
             const canPraiseReward = (lastFeed?.dailyPraiseUsed || 0) < (lastFeed?.dailyPraiseLimit || 3);
+            const hasGuild = Boolean(lastFeed?.hasGuild);
             items.forEach(v => {
                 videoList.appendChild(populateVideoCard(cardTpl, heroTpl, v, {
                     canPraiseReward,
+                    hasGuild,
                     onRefresh: loadFeed,
                 }));
             });
@@ -753,18 +841,29 @@ export async function openVideo(initialTab = 'ALL') {
 
     async function loadFeed() {
         try {
-            const feed = await GameApi.getOriginalVideos(curTab);
+            const feed = await GameApi.getOriginalVideos(curTab, onlyNearLevel);
             lastFeed = feed;
-            const left = Math.max(0, (feed?.dailyPraiseLimit || 3) - (feed?.dailyPraiseUsed || 0));
-            const clickTxt = ui.text('Text_clickit', `Thưởng thích hôm nay: ${left}/${feed?.dailyPraiseLimit || 3} (+${fmtCompact(feed?.praiseGoldReward || 3000)} Vàng)`);
+            if (regionPanel && typeof regionPanel._syncNearBtn === 'function') regionPanel._syncNearBtn();
+            const used = Number(feed?.dailyPraiseUsed || 0);
+            const limit = Number(feed?.dailyPraiseLimit || 3);
+            const reward = Number(feed?.praiseGoldReward || 3000);
+            // Chuẩn TAB_Describe[999] / [1611]
+            const clickLabel = used >= limit
+                ? 'Lượt thích hôm nay đã dùng hết'
+                : `Lượt thích: ${used}/${limit} (+${fmtCompact(reward)} Vàng)`;
+            const clickTxt = ui.text('Text_clickit', clickLabel);
             if (clickTxt) {
-                clickTxt.style.left = '30px';
-                clickTxt.style.width = '322px';
+                clickTxt.style.left = '24px';
+                clickTxt.style.width = '276px';
                 clickTxt.style.justifyContent = 'flex-start';
                 clickTxt.style.fontSize = '15px';
-                clickTxt.style.color = '#5d2b05';
+                clickTxt.style.color = used >= limit ? '#7b5431' : '#5d2b05';
                 clickTxt.style.textShadow = 'none';
             }
+            const recTx = ui.el('Button_records_show')?.querySelector('[data-n="Text_records_show"]');
+            if (recTx) recTx.textContent = `Ghi chép (${feed?.personalCount ?? 0}/${feed?.maxPersonalRecords ?? 20})`;
+            const colTx = ui.el('Button_collect_show')?.querySelector('[data-n="Text_collect_show"]');
+            if (colTx) colTx.textContent = `Bộ sưu tập (${feed?.collectedCount ?? 0}/${feed?.maxCollectRecords ?? 20})`;
             renderFeedList();
         } catch (e) {
             showToast(e.message || 'Không tải được video phát lại.', true);

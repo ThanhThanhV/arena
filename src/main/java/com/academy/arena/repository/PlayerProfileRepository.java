@@ -32,6 +32,9 @@ public interface PlayerProfileRepository extends JpaRepository<PlayerProfile, Lo
     @Query("SELECT p FROM PlayerProfile p WHERE p.id NOT IN (SELECT u.playerId FROM UserAccount u) ORDER BY p.id ASC")
     List<PlayerProfile> findGuestProfilesOrderByIdAsc();
 
+    @Query("SELECT p.id FROM PlayerProfile p WHERE p.id NOT IN (SELECT u.playerId FROM UserAccount u) ORDER BY p.id ASC")
+    List<Long> findGuestProfileIdsOrderByIdAsc();
+
     @Query("SELECT p FROM PlayerProfile p WHERE p.id NOT IN (SELECT u.playerId FROM UserAccount u) AND COALESCE(p.lastActiveAt, p.lastAfkClaimAt) < :cutoff")
     List<PlayerProfile> findStaleGuestProfiles(@Param("cutoff") Instant cutoff);
 

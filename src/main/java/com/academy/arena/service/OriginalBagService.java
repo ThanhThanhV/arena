@@ -146,12 +146,72 @@ public class OriginalBagService {
         return new BagOverviewDto(List.copyOf(items), List.copyOf(shards), List.copyOf(equips), composableShards, openableChests);
     }
 
+    /** Tra cứu chi tiết 1 vật phẩm gốc (TAB_Item hoặc Hero) kèm số lượng đang sở hữu — dùng cho popup UITipsItem khi bấm vào ô thưởng. */
+    @Transactional(readOnly = true)
+    public BagItemDto getItemDetail(int itemId) {
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayer();
+        OriginalItemCatalog.Item def = itemCatalog.get(itemId);
+        if (def != null) {
+            return toDto(def, resolveOwnedCount(player, def));
+        }
+        for (JsonNode h : heroCatalog.getAllHeroes()) {
+            if (h.path("id").asInt(-1) == itemId) {
+                int stars = Math.max(1, h.path("initialStar").asInt(5));
+                int race = h.path("race").asInt(1);
+                int modelId = h.path("modelId").asInt(itemId);
+                String heroName = h.path("originalName").asText(h.path("name").asText("Anh hùng #" + itemId));
+                long ownedHeroes = heroRepo.findByPlayerIdOrderByIdAsc(player.getId()).stream()
+                        .filter(inst -> inst.getOriginalHeroId() != null && inst.getOriginalHeroId() == (long) itemId)
+                        .count();
+                String job = h.path("jobName").asText("");
+                String desc = "Anh hùng " + stars + "★"
+                        + (job.isBlank() ? "" : (" · " + job))
+                        + ". Có thể bồi dưỡng, trang bị, thức tỉnh và xuất trận trong mục Anh Hùng.";
+                return new BagItemDto(
+                        itemId, heroName, Math.min(6, Math.max(2, stars)), stars, race, 5001,
+                        modelId, ownedHeroes, 0, 0,
+                        false, false, false, 0, (long) itemId,
+                        "Anh Hùng", desc, List.of()
+                );
+            }
+        }
+        return null;
+    }
+
+    private long resolveOwnedCount(PlayerProfile player, OriginalItemCatalog.Item def) {
+        int id = def.id();
+        return switch (id) {
+            case OriginalRewardService.GOLD -> player.getGold();
+            case OriginalRewardService.DIAMOND -> player.getGems();
+            case OriginalRewardService.HERO_EXP -> player.getHeroExp();
+            case OriginalRewardService.SUMMON_POINT -> player.getSummonPoints();
+            case OriginalRewardService.BREAK_STONE -> player.getBreakthroughStones();
+            case OriginalRewardService.NORMAL_TICKET -> player.getNormalSummonTickets();
+            case OriginalRewardService.PREMIUM_TICKET -> player.getSummonTickets();
+            case OriginalRewardService.MAGIC_CRYSTAL -> player.getMagicCrystals();
+            case OriginalRewardService.TRANSMUTE_ORDER -> player.getTransmuteOrders();
+            case OriginalRewardService.SOUL_COIN -> player.getSoulCoins();
+            case OriginalRewardService.HERO_CARD -> player.getHeroCards();
+            case OriginalRewardService.FRIENDSHIP_GIFT -> player.getFriendshipPoints();
+            case OriginalRewardService.SIGIL_SHARD -> player.getSigilShards();
+            default -> {
+                int t = def.itemType();
+                if (t >= 4001 && t <= 4004) {
+                    yield equipRepo.findByPlayerIdOrderByIdAsc(player.getId()).stream()
+                            .filter(eq -> eq.getConfigId() == id)
+                            .count();
+                }
+                yield stackRepo.findByPlayerIdAndItemId(player.getId(), id)
+                        .map(OriginalItemStack::getCount)
+                        .orElse(0L);
+            }
+        };
+    }
+
     @Transactional
     public BagActionResultDto useItem(int itemId, int requestedCount, Integer choiceIndex) {
         int count = Math.max(1, Math.min(100, requestedCount));
-        PlayerProfile player = playerRepo.findByIdForUpdate(
-                        bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalItemCatalog.Item def = itemCatalog.get(itemId);
         if (def == null) {
             throw new IllegalArgumentException("Không tìm thấy vật phẩm gốc #" + itemId);
@@ -192,9 +252,7 @@ public class OriginalBagService {
     @Transactional
     public BagActionResultDto composeShard(int itemId, int requestedTimes) {
         int times = Math.max(1, Math.min(20, requestedTimes));
-        PlayerProfile player = playerRepo.findByIdForUpdate(
-                        bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalItemCatalog.Item def = itemCatalog.get(itemId);
         if (def == null || !isComposableShard(def)) {
             throw new IllegalArgumentException("Vật phẩm #" + itemId + " không phải mảnh anh hùng có thể ghép.");
@@ -258,9 +316,7 @@ public class OriginalBagService {
     @Transactional
     public BagActionResultDto sellItem(int itemId, int requestedCount) {
         int count = Math.max(1, Math.min(9999, requestedCount));
-        PlayerProfile player = playerRepo.findByIdForUpdate(
-                        bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalItemCatalog.Item def = itemCatalog.get(itemId);
         if (def == null) {
             throw new IllegalArgumentException("Không tìm thấy vật phẩm gốc #" + itemId);
@@ -288,9 +344,7 @@ public class OriginalBagService {
     /** MSGID_ITEM_OPEN_BACKPACK_REQ — Mở nhanh toàn bộ rương ngẫu nhiên ItemType 3001 trong túi gốc (UIBag:oneKeyOpen). */
     @Transactional
     public BagActionResultDto openAllRandomChests() {
-        PlayerProfile player = playerRepo.findByIdForUpdate(
-                        bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         List<ItemStack> toGrant = new ArrayList<>();
         Random rng = new Random();
         int chestsOpened = 0;
@@ -319,9 +373,7 @@ public class OriginalBagService {
     /** MSGID_ITEM_AUTO_COMPOSE_FRAGMENT_REQ — Ghép nhanh toàn bộ mảnh anh hùng đủ điều kiện (UIBagHeroPiece / I13). */
     @Transactional
     public BagActionResultDto composeAllShards() {
-        PlayerProfile player = playerRepo.findByIdForUpdate(
-                        bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         List<GrantedItem> created = new ArrayList<>();
         Random rng = new Random();
         int cap = 20;
@@ -362,9 +414,7 @@ public class OriginalBagService {
     /** MSGID_ITEM_SINGLE_SELL_REQ — Bán 1 trang bị gốc chưa mặc nhận Vàng theo TAB_Item.SellPrice. */
     @Transactional
     public BagActionResultDto sellEquipment(long equipmentId) {
-        PlayerProfile player = playerRepo.findByIdForUpdate(
-                        bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalEquipmentInstance eq = equipRepo.findByIdAndPlayerId(equipmentId, player.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy trang bị gốc #" + equipmentId));
         if (eq.getEquippedOriginalHeroInstanceId() != null) {
@@ -391,9 +441,7 @@ public class OriginalBagService {
         if (maxQuality < 1 || maxQuality > 5) {
             throw new IllegalArgumentException("Phẩm chất bán nhanh không hợp lệ (1–5).");
         }
-        PlayerProfile player = playerRepo.findByIdForUpdate(
-                        bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         List<OriginalEquipmentInstance> toDelete = new ArrayList<>();
         long totalGold = 0L;
         for (OriginalEquipmentInstance eq : equipRepo.findByPlayerIdOrderByIdAsc(player.getId())) {

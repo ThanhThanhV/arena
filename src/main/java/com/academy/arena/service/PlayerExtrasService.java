@@ -194,8 +194,7 @@ public class PlayerExtrasService {
 
     @Transactional
     public OnlineRewardDto heartbeat() {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         rollOnlineDay(p);
         Instant now = Instant.now();
         if (p.getOnlineLastBeat() != null) {
@@ -213,8 +212,7 @@ public class PlayerExtrasService {
         if (index < 0 || index >= ONLINE_TIERS.size()) {
             throw new IllegalArgumentException("Mốc thưởng online không hợp lệ.");
         }
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         rollOnlineDay(p);
         Set<String> claimed = split(p.getOnlineClaimed());
         OnlineTier tier = ONLINE_TIERS.get(index);
@@ -263,8 +261,7 @@ public class PlayerExtrasService {
 
     @Transactional
     public MainQuestDto claimMainQuest() {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         int idx = p.getMainQuestIndex();
         if (idx >= MAIN_QUESTS.size()) {
             throw new IllegalStateException("Bạn đã hoàn thành toàn bộ Nhiệm vụ chính.");
@@ -296,8 +293,7 @@ public class PlayerExtrasService {
 
     @Transactional
     public MailboxDto readMail(String id) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         findMail(id);
         Set<String> read = split(p.getMailRead());
         read.add(id);
@@ -307,8 +303,7 @@ public class PlayerExtrasService {
 
     @Transactional
     public MailboxDto claimMail(String id) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         Mail m = findMail(id);
         Set<String> claimed = split(p.getMailClaimed());
         if (claimed.contains(id)) {
@@ -325,8 +320,7 @@ public class PlayerExtrasService {
 
     @Transactional
     public MailboxDto claimAllMail() {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         Set<String> claimed = split(p.getMailClaimed());
         Set<String> read = split(p.getMailRead());
         for (Mail m : MAILS) {
@@ -358,7 +352,7 @@ public class PlayerExtrasService {
     }
 
     // ---------- Thông tin cá nhân ----------
-    @Transactional
+    @Transactional(readOnly = true)
     public ProfileCardDto getProfileCard() {
         return cardDto(bootstrapService.getOrCreateDefaultPlayer());
     }
@@ -385,8 +379,7 @@ public class PlayerExtrasService {
         if (clean.length() < 2 || clean.length() > 20) {
             throw new IllegalArgumentException("Tên nhân vật phải dài từ 2 đến 20 ký tự.");
         }
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         if (clean.equals(p.getUsername())) {
             return cardDto(p);
         }
@@ -404,8 +397,7 @@ public class PlayerExtrasService {
 
     @Transactional
     public ProfileCardDto setAvatar(String modelId) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         String clean = modelId == null ? "" : modelId.trim();
         if (clean.isEmpty() || "0".equals(clean)) {
             p.setAvatarModelId(null);
@@ -421,8 +413,7 @@ public class PlayerExtrasService {
     /** F26 (CHANGE_APPEARANCE / UNLOCK_FRAME): đổi Khung AVA đã mở khóa (TAB_RoleHeadFrame). */
     @Transactional
     public ProfileCardDto setAvatarFrame(int frameId) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         if (cosmeticCatalog == null) {
             if (frameId != 1) throw new IllegalArgumentException("Không tìm thấy khung ảnh đại diện #" + frameId);
             p.setAvatarFrameId(1);
@@ -443,8 +434,7 @@ public class PlayerExtrasService {
     /** F26 (CHANGE_APPEARANCE): đổi Hình tượng đại diện nhân vật (TAB_RoleModel). */
     @Transactional
     public ProfileCardDto setRoleModel(String modelId) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         String clean = modelId == null ? "" : modelId.trim();
         if (clean.isEmpty() || "0".equals(clean)) {
             p.setRoleModelId(null);
@@ -475,8 +465,7 @@ public class PlayerExtrasService {
 
     @Transactional
     public ProfileCardDto setTitle(String code) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         Title t = TITLES.stream().filter(x -> x.code().equals(code)).findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Tôn hiệu không tồn tại."));
         if (t.metric().applyAsLong(p) < t.need()) {

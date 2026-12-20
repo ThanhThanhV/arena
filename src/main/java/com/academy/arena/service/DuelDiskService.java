@@ -93,6 +93,11 @@ public class  DuelDiskService {
 
     @Transactional
     public DuelDiskProfile ensureInitialized(Long playerId) {
+        var existingDisk = diskRepo.findByPlayerId(playerId);
+        if (existingDisk.isPresent()
+                && monsterRepo.findByPlayerIdOrderByIdAsc(playerId).size() >= DuelMonsterCode.values().length) {
+            return existingDisk.get();
+        }
         // This method is also used by state-building paths; protect first-time row creation
         // even when a caller did not already acquire the owning player's lock.
         playerRepo.findByIdForUpdate(playerId)

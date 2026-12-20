@@ -2,6 +2,7 @@ package com.academy.arena.service;
 
 import com.academy.arena.domain.catalog.HeroDamageType;
 import com.academy.arena.domain.catalog.HeroTemplate;
+import com.academy.arena.domain.catalog.SkillDefinition;
 import com.academy.arena.domain.enums.StatusEffectType;
 import com.academy.arena.domain.enums.TalentCode;
 import com.academy.arena.dto.BattleUnitSnapshotDto;
@@ -97,6 +98,42 @@ public class CombatUnit {
             double domainDmgTakenBonus
     ) { }
 
+    /** Chuẩn APK GameConst.BUFFER.TYPE_108: 4 tướng có cơ chế Biến Hình / Chuyển Hình Thái trong trận. */
+    public enum TransformKind {
+        GOKU_SUPER_SAIYAN,
+        ASTA_DEVIL_UNION,
+        OROCHI_DUAL_FORM,
+        ASUKA_BERSERK
+    }
+
+    public record TransformKitSpec(
+            TransformKind kind,
+            boolean unlocked,
+            String formName,
+            String baseModelKey,
+            String transformedModelKey,
+            double triggerHpThreshold,
+            int durationTurns,
+            double healMaxHpPct,
+            double shieldAtkMult,
+            double atkBonusPct,
+            double dmgBonusPct,
+            double baseStanceDmgBonusPct,
+            double dmgReductionPct,
+            double lifeStealPct,
+            boolean ccImmune,
+            double reviveHpPct,
+            SkillDefinition transformedSkill1,
+            SkillDefinition transformedUltimate,
+            // Asuka Bạo tẩu (435173): đánh thường 3 mục tiêu + Ấn Ký Sứ Đồ
+            double asukaBasicMult,
+            double asukaMarkChance,
+            double asukaMarkCritResistDown,
+            double asukaMarkDetonateHpPct,
+            // Nội tại 4 liên quan biến hình (Asta Phản Ma Pháp / Songoku Chủng Tộc Hiếu Chiến)
+            boolean passive4Unlocked
+    ) { }
+
     private final String unitId;
     private final boolean playerSide;
     private final int slotIndex;
@@ -152,6 +189,21 @@ public class CombatUnit {
     private List<CombatUnit> team = List.of();
     private List<CombatUnit> opponents = List.of();
     private GojoKitSpec gojoKit;
+    private TransformKitSpec transformKit;
+    private boolean transformed = false;
+    private boolean transformUsedOnce = false;
+    private int transformRemainingTurns = 0;
+    private boolean transformReviveUsed = false;
+    private int orochiShieldCd = 0;
+    private int astaCritAtkStacks = 0;
+    private int astaCritAtkTurns = 0;
+    private int astaDevilDmgStacks = 0;
+    private int astaDevilDmgTurns = 0;
+    // Ấn Ký Sứ Đồ của Asuka Langley (435173/435174): không thể thanh tẩy, tử vong không mất, tối đa 8 tầng
+    private int apostleMarkStacks = 0;
+    private double apostleCritResistDownPerStack = 0.0;
+    private double apostleDetonateHpPct = 0.0;
+    private long apostleSourceMaxHp = 0L;
     private double domainVulnerabilityBonus = 0.0;
     private int sixEyesDrTurns = 0;
     private double sixEyesDrTotal = 0.0;
@@ -260,7 +312,9 @@ public class CombatUnit {
             long flatTalent = Math.round(talentSecondary(TalentCode.DAMAGE_AMP) + talentSecondary(TalentCode.ARCANE_POWER));
             base = base * (1.0 + pctTalent) + flatTalent;
         }
-        double mult = upMult * downMult * (1.0 + permanentAtkBonusPct + sixEyesAtkBonusTotal) * auraMult;
+        double transformAtk = (transformed && transformKit != null) ? transformKit.atkBonusPct() : 0.0;
+        double astaAtk = astaCritAtkTurns > 0 ? (astaCritAtkStacks * 0.04) : 0.0;
+        double mult = upMult * downMult * (1.0 + permanentAtkBonusPct + sixEyesAtkBonusTotal + transformAtk + astaAtk) * auraMult;
         return Math.round(base * mult);
     }
 
@@ -294,6 +348,9 @@ public class CombatUnit {
         if (!talentsAppliedToStats) {
             int g = getTalentGrade(TalentCode.CRIT_WARD);
             if (g > 0) val += TalentCode.CRIT_WARD.getPrimaryValue(g);
+        }
+        if (apostleMarkStacks > 0 && apostleCritResistDownPerStack > 0.0) {
+            val -= apostleMarkStacks * apostleCritResistDownPerStack;
         }
         return Math.max(0.0, Math.min(0.60, val));
     }
@@ -351,6 +408,16 @@ public class CombatUnit {
             double lostPct = Math.max(0.0, 100.0 * (maxHp - currentHp) / maxHp);
             val += lostPct * TalentCode.BATTLE_WILL.getPrimaryValue(will);
         }
+        if (transformKit != null && transformKit.unlocked()) {
+            if (transformed) {
+                val += transformKit.dmgBonusPct();
+            } else {
+                val += transformKit.baseStanceDmgBonusPct();
+            }
+        }
+        if (astaDevilDmgTurns > 0 && astaDevilDmgStacks > 0) {
+            val += astaDevilDmgStacks * 0.06;
+        }
         return Math.max(0.0, Math.min(1.50, val));
     }
 
@@ -375,6 +442,9 @@ public class CombatUnit {
     public double getEffectiveLifeSteal() {
         double val = lifeSteal;
         val += talentPrimary(magicDamage ? TalentCode.GREED : TalentCode.LIFE_STEAL);
+        if (transformed && transformKit != null) {
+            val += transformKit.lifeStealPct();
+        }
         return Math.max(0.0, Math.min(0.65, val));
     }
 
@@ -401,6 +471,9 @@ public class CombatUnit {
         dr += talentAuraValue(TalentCode.START_GUARD);
         if (sixEyesDrTurns > 0 && sixEyesDrTotal > 0.0) {
             dr += sixEyesDrTotal;
+        }
+        if (transformed && transformKit != null) {
+            dr += transformKit.dmgReductionPct();
         }
         return Math.max(0.40, 1.0 - Math.min(0.60, dr));
     }
@@ -568,6 +641,126 @@ public class CombatUnit {
         this.gojoKit = gojoKit;
     }
 
+    public TransformKitSpec getTransformKit() {
+        return transformKit;
+    }
+
+    public void setTransformKit(TransformKitSpec transformKit) {
+        this.transformKit = transformKit;
+    }
+
+    public boolean isTransformed() {
+        return transformed;
+    }
+
+    public boolean isTransformUsedOnce() {
+        return transformUsedOnce;
+    }
+
+    public int getTransformRemainingTurns() {
+        return transformRemainingTurns;
+    }
+
+    public boolean isTransformCcImmune() {
+        return transformed && transformKit != null && transformKit.ccImmune();
+    }
+
+    public boolean isTransformReviveReady() {
+        return transformed && transformKit != null && transformKit.reviveHpPct() > 0.0 && !transformReviveUsed;
+    }
+
+    public void markTransformReviveUsed() {
+        this.transformReviveUsed = true;
+    }
+
+    public void enterTransformedState(int durationTurns, boolean markUsedOnce) {
+        this.transformed = true;
+        this.transformRemainingTurns = Math.max(1, durationTurns);
+        if (markUsedOnce) {
+            this.transformUsedOnce = true;
+        }
+    }
+
+    public void exitTransformedState() {
+        this.transformed = false;
+        this.transformRemainingTurns = 0;
+    }
+
+    /** Giảm 1 lượt biến hình cuối lượt (Goku / Asta); trả về true nếu vừa hết thời hạn cần hồi nguyên dạng. */
+    public boolean tickTimedTransformEndOfTurn() {
+        if (!transformed || transformKit == null) {
+            return false;
+        }
+        if (transformKit.kind() != TransformKind.GOKU_SUPER_SAIYAN
+                && transformKit.kind() != TransformKind.ASTA_DEVIL_UNION) {
+            return false;
+        }
+        transformRemainingTurns--;
+        if (transformRemainingTurns <= 0) {
+            exitTransformedState();
+            return true;
+        }
+        return false;
+    }
+
+    public int getOrochiShieldCd() {
+        return orochiShieldCd;
+    }
+
+    public void setOrochiShieldCd(int cd) {
+        this.orochiShieldCd = Math.max(0, cd);
+    }
+
+    public void onAstaCritAction() {
+        if (transformKit == null || transformKit.kind() != TransformKind.ASTA_DEVIL_UNION || !transformKit.passive4Unlocked()) {
+            return;
+        }
+        if (transformed) {
+            astaDevilDmgStacks = Math.min(3, astaDevilDmgStacks + 1);
+            astaDevilDmgTurns = 3;
+        } else {
+            astaCritAtkStacks = Math.min(4, astaCritAtkStacks + 1);
+            astaCritAtkTurns = 3;
+        }
+    }
+
+    public int addApostleMark(CombatUnit asukaSource, double critResistDown, double detonateHpPct) {
+        this.apostleMarkStacks = Math.min(8, this.apostleMarkStacks + 1);
+        this.apostleCritResistDownPerStack = Math.max(this.apostleCritResistDownPerStack, critResistDown);
+        this.apostleDetonateHpPct = Math.max(this.apostleDetonateHpPct, detonateHpPct);
+        if (asukaSource != null) {
+            this.apostleSourceMaxHp = Math.max(this.apostleSourceMaxHp, asukaSource.getMaxHp());
+        }
+        return this.apostleMarkStacks;
+    }
+
+    public int getApostleMarkStacks() {
+        return apostleMarkStacks;
+    }
+
+    public long consumeApostleMarkDetonationDamage() {
+        if (apostleMarkStacks <= 0 || apostleSourceMaxHp <= 0L || apostleDetonateHpPct <= 0.0) {
+            return 0L;
+        }
+        long dmg = Math.max(1L, Math.round(apostleSourceMaxHp * apostleDetonateHpPct * apostleMarkStacks));
+        apostleMarkStacks = 0;
+        return dmg;
+    }
+
+    public SkillDefinition getEffectiveSkill1() {
+        if (transformed && transformKit != null && transformKit.transformedSkill1() != null) {
+            return transformKit.transformedSkill1();
+        }
+        return template.activeSkill1();
+    }
+
+    public SkillDefinition getEffectiveUltimate() {
+        if (transformed && transformKit != null && transformKit.transformedUltimate() != null) {
+            return transformKit.transformedUltimate();
+        }
+        return template.ultimateSkill();
+    }
+
     public void applyDomainVulnerability(double bonus) {
         this.domainVulnerabilityBonus = Math.max(this.domainVulnerabilityBonus, Math.max(0.0, bonus));
     }
@@ -616,6 +809,9 @@ public class CombatUnit {
         this.skill2Cd = Math.max(0, this.skill2Cd - 1);
         if (this.sixEyesDrTurns > 0) {
             this.sixEyesDrTurns--;
+        }
+        if (this.orochiShieldCd > 0) {
+            this.orochiShieldCd--;
         }
     }
 
@@ -715,6 +911,9 @@ public class CombatUnit {
             return false;
         }
         if (!type.isBuff() && hasStatus(StatusEffectType.IMMUNITY)) {
+            return false;
+        }
+        if (!type.isBuff() && type.isCrowdControl() && isTransformCcImmune()) {
             return false;
         }
         if (type == StatusEffectType.SHIELD) {
@@ -832,6 +1031,14 @@ public class CombatUnit {
         }
         talentAuras.replaceAll((k, v) -> talentAurasSkipNextTick.remove(k) ? v : (v - 1));
         talentAuras.values().removeIf(v -> v <= 0);
+        if (astaCritAtkTurns > 0) {
+            astaCritAtkTurns--;
+            if (astaCritAtkTurns == 0) astaCritAtkStacks = 0;
+        }
+        if (astaDevilDmgTurns > 0) {
+            astaDevilDmgTurns--;
+            if (astaDevilDmgTurns == 0) astaDevilDmgStacks = 0;
+        }
     }
 
     public List<StatusEffectType> activeStatusList() {
@@ -964,6 +1171,7 @@ public class CombatUnit {
                 stats, talents, talentsAppliedToStats, magicDamage
         );
         copy.setGojoKit(gojoKit);
+        copy.setTransformKit(transformKit);
         copy.setPassiveCounterChance(passiveCounterChance);
         return copy;
     }

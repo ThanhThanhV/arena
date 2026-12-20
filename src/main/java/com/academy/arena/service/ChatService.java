@@ -72,10 +72,8 @@ public class ChatService {
 
     @Transactional
     public ChatFeedDto send(String channel, String rawContent, Long afterId) {
-        PlayerProfile current = bootstrapService.getOrCreateDefaultPlayer();
         // A database row lock serializes sends by this player across all application instances.
-        PlayerProfile me = playerRepo.findByIdForUpdate(current.getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile me = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         String ch = normalize(channel);
         String content = clean(rawContent);
         if (content.isEmpty()) {

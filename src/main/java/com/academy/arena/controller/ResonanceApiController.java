@@ -1,5 +1,6 @@
 package com.academy.arena.controller;
 
+import com.academy.arena.dto.ResonanceDtos.EquipInheritDetailDto;
 import com.academy.arena.dto.ResonanceDtos.RemoveSlotPreviewDto;
 import com.academy.arena.dto.ResonanceDtos.ResonanceEquipOverviewDto;
 import com.academy.arena.dto.ResonanceDtos.ResonanceHistoryDto;
@@ -104,6 +105,12 @@ public class ResonanceApiController {
     public ResonanceEquipOverviewDto removeEquipChild(
             @PathVariable int position, @PathVariable int childIndex) {
         return service.removeEquipChild(position, childIndex);
+    }
+
+    @GetMapping("/equip/groups/{position}/children/{childIndex}/detail")
+    public EquipInheritDetailDto getEquipChildDetail(
+            @PathVariable int position, @PathVariable int childIndex) {
+        return service.getEquipChildDetail(position, childIndex);
     }
 
     @PutMapping("/equip/groups/{position}/children/{childIndex}/toggle")

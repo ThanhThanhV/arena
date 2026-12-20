@@ -14,9 +14,10 @@ import { openOriginalCodex } from './original-codex-skin.js';
 import { hideDuelDiskInHeroBag, mountDuelDiskInHeroBag } from './dueldisk.js';
 import { hideHallowsInHeroBag, mountHallowsInHeroBag } from './hallows.js';
 import { openHeroFavor } from './favor.js';
+import { openSupportVehicleModal } from './support-vehicle.js';
 import { openStrongerRefer } from './stronger.js';
 import { bindOriginalHeroExpansions } from './hero-expansions.js';
-import { openComicConfirmModal } from '../core/confirm.js';
+import { openComicConfirmModal, showRewardPopup } from '../core/confirm.js';
 import { triggerFeatureGuide } from '../core/guide.js';
 import { openLine } from './line.js';
 
@@ -245,8 +246,8 @@ export async function openHeroBag(initialPage = null) {
                 const ownedCnt = getOwnedBagInstances(6).length;
                 openComicConfirmModal({
                     title: 'Túi Anh Hùng',
-                    message: `Hiện tại: ${ownedCnt}/500 anh hùng.\nSức chứa Túi Anh Hùng đã được mở sẵn tối đa 500 ô miễn phí (bản gốc: 350 ô khởi đầu + tối đa 30 lần mở × 5 ô).`,
-                    confirmText: 'Đã hiểu',
+                    desc: `Hiện tại: ${ownedCnt}/500 anh hùng.\nSức chứa Túi Anh Hùng đã được mở sẵn tối đa 500 ô miễn phí (bản gốc: 350 ô khởi đầu + tối đa 30 lần mở × 5 ô).`,
+                    confirmLabel: 'Đã hiểu',
                     hideCancel: true,
                 });
             });
@@ -275,6 +276,26 @@ export async function openHeroBag(initialPage = null) {
                 openStrongerRefer().catch(err => showToast(err.message || 'Không mở được Đội hình tiến cử', true));
             });
         }
+        // F30: Nút Chiến Xa (UIMyHeroHelpUp / UIMyHeroHelpExchange — đặt dưới Panel_hero_num, dùng nút HVBV chuẩn)
+        const vehicleBtn = document.createElement('button');
+        vehicleBtn.type = 'button';
+        vehicleBtn.dataset.n = 'Button_support_vehicle';
+        vehicleBtn.className = 'hvu hvu-btn hvu-clickable';
+        vehicleBtn.title = 'Chiến Xa / Thần Giáp Cơ (Luật 100)';
+        vehicleBtn.style.cssText = `position:absolute;left:46px;bottom:112px;width:178px;height:48px;border:none;`
+            + `background:url('${uiTex('common_10.png')}') center/100% 100% no-repeat;color:#fff;`
+            + 'font:900 18px/1 HVBV-UTM,sans-serif;text-shadow:-1.5px 0 #3a1904,1.5px 0 #3a1904,0 -1.5px #3a1904,0 1.5px #3a1904;z-index:18;cursor:pointer';
+        vehicleBtn.textContent = 'Chiến Xa';
+        vehicleBtn.onclick = (ev) => {
+            ev.stopPropagation();
+            openSupportVehicleModal(async () => {
+                originalHeroes = null;
+                originalCatalogPromise = null;
+                await loadOriginalHeroCatalog(true);
+                renderBag();
+            }).catch(err => showToast(err.message || 'Không mở được Chiến Xa', true));
+        };
+        ui.root.appendChild(vehicleBtn);
         const syncFavorReddot = () => {
             if (!favorBtn) return;
             GameApi.getOriginalFavor().then((fav) => {
@@ -363,8 +384,9 @@ export async function openHeroBag(initialPage = null) {
             const onSpecial = bag.page === 'dueldisk' || bag.page === 'hallows';
             const onHeroesOnly = bag.page === 'heroes';
             heroBagWidgets.forEach(n => ui.all(n).forEach(el => ui.show(el, !onSpecial)));
-            // Chuẩn UIMyHeroBag.lua:1610-1715: Button_favor, Button_refer & Button_diamond_add chỉ hiện trên tab Anh Hùng
+            // Chuẩn UIMyHeroBag.lua:1610-1715: Button_favor, Button_refer, Button_support_vehicle & Button_diamond_add chỉ hiện trên tab Anh Hùng
             ui.show('Button_favor', onHeroesOnly);
+            ui.show('Button_support_vehicle', onHeroesOnly);
             ui.show('Button_refer', onHeroesOnly);
             ui.show('Button_diamond_add', onHeroesOnly);
             if (bag.page !== 'dueldisk') hideDuelDiskInHeroBag(ui);
@@ -500,6 +522,11 @@ function renderBag() {
                             if (bag?.syncTopTabs) bag.syncTopTabs();
                             await refreshState();
                             renderBag();
+                            await showRewardPopup(r, {
+                                title: 'THƯỞNG THƯ VIỆN',
+                                subtitle: r.heroName || '',
+                                fallbackItems: [{ itemId: 8002, name: 'Kim Cương', icon: 8002, quality: 5, count: r.gemsAwarded || entry.rewardGems }],
+                            });
                         } catch (err) {
                             showToast(err.message || 'Không nhận được thưởng Thư Viện', true);
                         }

@@ -2,6 +2,7 @@
 import { itemCell, mountItem, openHvbvScreen, setOriginalStars, uiTex } from '../engine/csb-ui.js';
 import { createUiSpineOverlay } from '../engine/spine-stage.js';
 import { GameApi } from '../core/api.js';
+import { showRewardPopup } from '../core/confirm.js';
 import { refreshState, showToast, withActionLock } from '../core/state.js';
 import { openNativeAttributePopup, openNativeSkillTips, openNativeSkinPopup } from './original-hero-popups.js';
 
@@ -239,6 +240,11 @@ export async function openOriginalCodex(initialHeroId = null, onClaimed = null) 
                 await refreshState();
                 if (typeof onClaimed === 'function') await onClaimed();
                 await render();
+                await showRewardPopup(r, {
+                    title: 'THƯỞNG ĐỒ GIÁM',
+                    subtitle: r.heroName || '',
+                    fallbackItems: [{ itemId: 8002, name: 'Kim Cương', icon: 8002, quality: 5, count: r.gemsAwarded }],
+                });
             } catch (err) {
                 showToast(err.message || 'Không nhận được thưởng Đồ Giám', true);
             }

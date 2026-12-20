@@ -166,6 +166,29 @@ public final class ResonanceDtos {
             List<EquipInheritChildDto> children
     ) { }
 
+    public record InheritDetailItemDto(
+            String name,
+            boolean inherited,
+            String note
+    ) { }
+
+    public record EquipInheritDetailDto(
+            int position,
+            int childIndex,
+            long parentHeroInstanceId,
+            String parentName,
+            long childHeroInstanceId,
+            String childName,
+            boolean crossClassConverted,
+            boolean inheritRune,
+            boolean inheritTalent,
+            boolean inheritTreasure,
+            List<InheritDetailItemDto> equips,
+            List<InheritDetailItemDto> runes,
+            List<InheritDetailItemDto> talents,
+            List<InheritDetailItemDto> relics
+    ) { }
+
     public record ResonanceEquipOverviewDto(
             int playerLevel,
             long playerInheritCrystals,

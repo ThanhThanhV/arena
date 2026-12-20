@@ -27,12 +27,49 @@ public record SkillDefinition(
         boolean revivesAlly,
         boolean shieldScalesWithHp,
         double skillLifeStealPct,
-        boolean healSelfOnly
+        boolean healSelfOnly,
+        boolean ignoreControl,
+        double selfMaxHpTrueDamagePct
 ) {
     public SkillDefinition {
         hitCount = Math.max(1, hitCount);
         healMaxHpPct = Math.max(0.0, healMaxHpPct);
         skillLifeStealPct = Math.max(0.0, Math.min(1.0, skillLifeStealPct));
+        selfMaxHpTrueDamagePct = Math.max(0.0, Math.min(0.50, selfMaxHpTrueDamagePct));
+    }
+
+    public SkillDefinition(
+            String name,
+            String description,
+            SkillTargetType targetType,
+            double multiplier,
+            double healMultiplier,
+            StatusEffectType effectType,
+            double effectChance,
+            int effectDuration,
+            double effectPower,
+            boolean grantsTeamShield,
+            double teamShieldMult,
+            double selfShieldMult,
+            int firstCastRound,
+            int cooldown,
+            boolean cleansesAllies,
+            boolean dispelsEnemies,
+            boolean grantsTeamBuff,
+            int hitCount,
+            double healMaxHpPct,
+            boolean splitsDamageAcrossTargets,
+            boolean revivesAlly,
+            boolean shieldScalesWithHp,
+            double skillLifeStealPct,
+            boolean healSelfOnly
+    ) {
+        this(name, description, targetType, multiplier, healMultiplier,
+                effectType, effectChance, effectDuration, effectPower,
+                grantsTeamShield, teamShieldMult, selfShieldMult,
+                firstCastRound, cooldown, cleansesAllies, dispelsEnemies, grantsTeamBuff, hitCount, healMaxHpPct,
+                splitsDamageAcrossTargets, revivesAlly, shieldScalesWithHp, skillLifeStealPct, healSelfOnly,
+                false, 0.0);
     }
 
     public SkillDefinition(

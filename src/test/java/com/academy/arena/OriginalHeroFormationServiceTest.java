@@ -28,7 +28,7 @@ class OriginalHeroFormationServiceTest {
         var heroes = mock(OriginalHeroInstanceRepository.class);
         var slots = mock(FormationSlotRepository.class);
         var player = player(77L);
-        when(bootstrap.getOrCreateDefaultPlayer()).thenReturn(player);
+        when(bootstrap.getOrCreateDefaultPlayerForUpdate()).thenReturn(player);
         when(heroes.findByPlayerIdOrderByIdAsc(77L)).thenReturn(List.of(hero(125L, 12516L)));
         when(slots.findByPlayerIdOrderBySlotIndexAsc(77L)).thenReturn(List.of());
         when(slots.save(any(FormationSlot.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -53,7 +53,7 @@ class OriginalHeroFormationServiceTest {
         var heroes = mock(OriginalHeroInstanceRepository.class);
         var slots = mock(FormationSlotRepository.class);
         var player = player(77L);
-        when(bootstrap.getOrCreateDefaultPlayer()).thenReturn(player);
+        when(bootstrap.getOrCreateDefaultPlayerForUpdate()).thenReturn(player);
         when(heroes.findByPlayerIdOrderByIdAsc(77L)).thenReturn(List.of(
                 hero(101L, 41514L), hero(102L, 12517L)));
         when(slots.findByPlayerIdOrderBySlotIndexAsc(77L)).thenReturn(List.of());
@@ -77,7 +77,7 @@ class OriginalHeroFormationServiceTest {
         originalSlot.setPlayerId(77L);
         originalSlot.setSlotIndex(0);
         originalSlot.setOriginalHeroInstanceId(101L);
-        when(bootstrap.getOrCreateDefaultPlayer()).thenReturn(player);
+        when(bootstrap.getOrCreateDefaultPlayerForUpdate()).thenReturn(player);
         when(slots.findByPlayerIdOrderBySlotIndexAsc(77L)).thenReturn(List.of(originalSlot));
 
         var service = new OriginalHeroFormationService(bootstrap, players, heroes, slots);
@@ -95,7 +95,7 @@ class OriginalHeroFormationServiceTest {
         var heroes = mock(OriginalHeroInstanceRepository.class);
         var slots = mock(FormationSlotRepository.class);
         var player = player(77L);
-        when(bootstrap.getOrCreateDefaultPlayer()).thenReturn(player);
+        when(bootstrap.getOrCreateDefaultPlayerForUpdate()).thenReturn(player);
         when(players.findByIdForUpdate(77L)).thenReturn(Optional.of(player));
         when(heroes.findByPlayerIdOrderByIdAsc(77L)).thenReturn(List.of(hero(101L, 41514L), hero(102L, 12516L)));
         when(slots.findByPlayerIdOrderBySlotIndexAsc(77L)).thenReturn(existingSlots(77L));
@@ -172,7 +172,7 @@ class OriginalHeroFormationServiceTest {
         var heroes = mock(OriginalHeroInstanceRepository.class);
         var slots = mock(FormationSlotRepository.class);
         var player = player(77L);
-        when(bootstrap.getOrCreateDefaultPlayer()).thenReturn(player);
+        when(bootstrap.getOrCreateDefaultPlayerForUpdate()).thenReturn(player);
         when(players.findByIdForUpdate(77L)).thenReturn(Optional.of(player));
         when(heroes.findByPlayerIdOrderByIdAsc(77L)).thenReturn(List.of(hero(101L, 41514L)));
         when(slots.findByPlayerIdOrderBySlotIndexAsc(77L)).thenReturn(existingSlots(77L));

@@ -200,6 +200,33 @@ public final class OriginalHeroLoadoutDtos {
         }
     }
 
+    public record RuneRefineCostItemDto(
+            int itemId,
+            String name,
+            long icon,
+            int quality,
+            long required,
+            long owned
+    ) {
+    }
+
+    public record RuneRefinePreviewDto(
+            long sigilId,
+            String sigilName,
+            String gradeName,
+            int currentRefineLevel,
+            int nextRefineLevel,
+            int maxRefineLevel,
+            boolean canRefine,
+            String nextBonusDesc,
+            List<RuneRefineCostItemDto> costs,
+            boolean hasAllItems,
+            long fallbackGemCost,
+            long playerGems,
+            boolean canPay
+    ) {
+    }
+
     public record RuneRefineResultDto(
             String message,
             RuneItemBriefDto rune,

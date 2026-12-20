@@ -1,6 +1,7 @@
 // Classic — Bạn bè (UIFriend + UIFriendFind). Dựng hoàn toàn trên bố cục CSB gốc, nối /api/friends.
 import { openHvbvScreen } from '../engine/csb-ui.js';
 import { GameApi } from '../core/api.js';
+import { showRewardPopup } from '../core/confirm.js';
 import { fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
 import { playBattle } from './battle.js';
 import { openSpaceProfile } from './account.js';
@@ -277,6 +278,13 @@ export async function openFriends() {
             await refreshState();
             notifyFriendDots();
             render();
+            await showRewardPopup(data, {
+                title: 'QUÀ TÌNH BẠN',
+                fallbackItems: [
+                    { itemId: 8027, name: 'Điểm Tình Bạn', icon: 8027, quality: 3, count: data?.giftPointsEach || 20 },
+                    { itemId: 8001, name: 'Vàng', icon: 8001, quality: 3, count: 10000 },
+                ],
+            });
         } catch (e) {
             showToast(e.message || 'Không có quà để nhận', true);
         }
@@ -426,6 +434,14 @@ export async function openFriends() {
                             await refreshState();
                             notifyFriendDots();
                             render();
+                            await showRewardPopup(data, {
+                                title: 'QUÀ TÌNH BẠN',
+                                subtitle: `Từ ${p.username}`,
+                                fallbackItems: [
+                                    { itemId: 8027, name: 'Điểm Tình Bạn', icon: 8027, quality: 3, count: data?.giftPointsEach || 20 },
+                                    { itemId: 8001, name: 'Vàng', icon: 8001, quality: 3, count: 10000 },
+                                ],
+                            });
                         } catch (e) { showToast(e.message || 'Không nhận được quà', true); }
                     });
                 };

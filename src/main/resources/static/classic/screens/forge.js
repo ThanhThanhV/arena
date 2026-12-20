@@ -4,7 +4,7 @@ import { renderEquipIcon } from '../engine/icons.js';
 import { packIcon } from '../engine/icon-pack.js';
 import { GameApi } from '../core/api.js';
 import { fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
-import { openComicConfirmModal, openRewardModal, openRuleModal } from '../core/confirm.js';
+import { openComicConfirmModal, openItemDetailModal, openRewardModal, openRuleModal, showRewardPopup } from '../core/confirm.js';
 import { openHvbvRuneCompose } from './sigil.js';
 
 const FORGE_RULE_SECTIONS = [
@@ -72,11 +72,20 @@ async function openSmeltRewardPopup(res) {
     ui.text('Text_tips', `Nung chảy ${res.smeltedCount} trang bị → +${fmtCompact(res.goldGained)} Vàng & +${fmtCompact(res.forgePointsGained)} Điểm Đúc!`);
     const tips = ui.el('Text_tips');
     if (tips) { tips.style.width = '560px'; tips.style.fontSize = '21px'; }
-    mountItem(ui.el('Panel_rune'), itemCell({
+    const runeHost = ui.el('Panel_rune');
+    mountItem(runeHost, itemCell({
         icon: '/classic-game/res/icon/Item/item_8021.png',
         quality: 4,
         count: `+${fmtCompact(res.forgePointsGained)}`,
     }));
+    if (runeHost) {
+        runeHost.style.cursor = 'pointer';
+        runeHost.style.pointerEvents = 'auto';
+        runeHost.onclick = (ev) => {
+            ev.stopPropagation();
+            openItemDetailModal({ itemId: 8021, name: 'Điểm Đúc', icon: '/classic-game/res/icon/Item/item_8021.png', quality: 4, count: fmtCompact(res.forgePointsGained) });
+        };
+    }
     ui.text('Text_sure', 'Xác nhận');
     ui.click('Button_Sure', () => ui.close());
 }
@@ -554,9 +563,14 @@ export async function openForge() {
             showToast(res.message || 'Ghép trang bị thành công!');
             await refreshState();
             await loadRecipes();
+            const craftedQty = craftQty;
             craftQty = 1;
             draw();
             window.dispatchEvent(new Event('hvbv:refresh-mission-dot'));
+            await showRewardPopup(res, {
+                title: 'GHÉP TRANG BỊ THÀNH CÔNG',
+                fallbackItems: [{ itemId: rec.targetConfigId || selectedConfigId, name: rec.targetName || rec.name || 'Trang bị', icon: rec.targetIcon || rec.targetConfigId || selectedConfigId, quality: rec.targetQuality || 4, count: craftedQty }],
+            });
         } catch (err) {
             showToast(err.message || 'Không ghép được trang bị', true);
         }

@@ -19,7 +19,7 @@ import { SpineStage } from '../engine/spine-stage.js';
 import { playLevelUpSfx, playSupportVoice, stopVoice } from '../engine/audio.js';
 import { GameApi } from '../core/api.js';
 import { fmtCompact, refreshHeader, showToast, withActionLock } from '../core/state.js';
-import { openComicConfirmModal, openRewardModal, openRuleModal } from '../core/confirm.js';
+import { openComicConfirmModal, openRewardModal, openRuleModal, showRewardPopup } from '../core/confirm.js';
 import { openNativeSkillTips } from './original-hero-popups.js';
 
 const ICON_SUP = '/classic-game/res/icon/Support/';
@@ -1433,6 +1433,7 @@ async function openSupportSkill(heartenId, onChanged) {
                 render();
                 if (onChanged) onChanged();
                 showToast(res.message || 'Đã cài lại kỹ năng!');
+                await showRewardPopup(res, { title: 'HOÀN TRẢ KỸ NĂNG', subtitle: res.message || '' });
             } catch (e) {
                 showToast(e.message || 'Không thể cài lại kỹ năng.', true);
             }
@@ -2066,7 +2067,7 @@ export async function openSupportLinePopup({ onChanged, initialOverview } = {}) 
                             try {
                                 const ok = await openComicConfirmModal({
                                     title: 'Mở khóa Tiếp Ứng',
-                                    message: `Dùng ${fmt(h.unlockGemCost || 1000)} Kim Cương để kết duyên & mở khóa ${h.name}?`,
+                                    desc: `Dùng ${fmt(h.unlockGemCost || 1000)} Kim Cương để kết duyên & mở khóa ${h.name}?`,
                                     confirmLabel: 'Mở khóa',
                                 });
                                 if (!ok) return;

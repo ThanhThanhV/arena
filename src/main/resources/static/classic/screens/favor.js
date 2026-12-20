@@ -4,7 +4,7 @@
 // - UIMyHeroFavorGift      (màn tặng quà full-art HeroSee + thoại Panel_main khi chạm tướng + bong bóng Image_bubble + Buff lễ vật Panel_add_att + danh sách quà Panel_gift_item)
 // - UIMyHeroFavorGiftTips  (popup mốc Hảo Cảm Lv.2..11 + nhận thưởng DropID 6202..6211)
 import { GameApi } from '../core/api.js';
-import { openRuleModal } from '../core/confirm.js';
+import { openRewardModal, openRuleModal } from '../core/confirm.js';
 import { fmtCompact, refreshState, showToast, withActionLock } from '../core/state.js';
 import { itemCell, mountItem, openHvbvScreen, setOriginalStars, uiTex, wrapUi } from '../engine/csb-ui.js';
 import { playHeroVoice } from '../engine/audio.js';
@@ -42,13 +42,12 @@ const ATTR_META = {
 
 const FAVOR_RULES_96 = [
     {
-        heading: 'Quy tắc Duyên Phận / Hảo Cảm',
+        heading: 'Quy tắc Duyên Phận Anh Hùng (Luật 96)',
         lines: [
-            '1. Tặng quà cho Anh Hùng giúp tăng điểm Hảo Cảm riêng của Anh Hùng đó và điểm Mị Lực toàn đội.',
-            '2. Quà tặng có thuộc tính riêng sẽ cộng vĩnh viễn HP, Công, HP%, Công% vào sức mạnh đội hình.',
-            '3. Khi cấp Hảo Cảm của mỗi Anh Hùng đạt các mốc Lv.2 đến Lv.11, chạm nút Chi tiết trên màn tặng quà để nhận quà mốc Kim Cương và Quà Quý.',
-            '4. Mị Lực tích lũy mở khóa thưởng HP và Công toàn đội (TAB_PlayerFavorLv), đồng thời mở thêm thuộc tính đặc biệt ở các mốc cấp cao.',
-            '5. Chạm vào hình Anh Hùng ở màn tặng quà để trò chuyện và nghe giọng nói gốc.',
+            '1. Tặng quà anh hùng có thể giúp anh hùng tăng điểm duyên phận, lúc tăng cấp điểm duyên phận có thể nhận thưởng cấp tương ứng.',
+            '2. Tặng quà đồng thời có thể tăng điểm hấp dẫn, cấp điểm hấp dẫn có thể buff cho toàn thể anh hùng, điểm hấp dẫn cứ tăng 10 cấp còn nhận thêm buff cấp.',
+            '3. Quà cao cấp có thể tăng thuộc tính anh hùng, nhưng số lần tặng quà cao cấp có giới hạn. Số lượng được tặng sẽ quyết định bởi cấp sao cao nhất trong lịch sử của anh hùng, tăng cấp sao anh hùng có thể mở khóa giới hạn số lượng quà cao cấp tặng hoặc được tặng.',
+            '4. Lúc tặng quà anh hùng có xác suất nhất định kích hoạt quà tặng, chất lượng quà tặng càng tốt xác suất được quà càng cao.',
         ],
     },
 ];
@@ -1004,6 +1003,19 @@ async function openHeroFavorGiftTips(originalHeroId, initialData, onUpdated = nu
                                 showToast(res.message || `Đã nhận quà Hảo Cảm Lv.${m.level}!`);
                                 redraw();
                                 if (onUpdated) await onUpdated(data);
+                                if (Array.isArray(res.rewards) && res.rewards.length > 0) {
+                                    await openRewardModal({
+                                        title: 'QUÀ DUYÊN PHẬN ANH HÙNG',
+                                        subtitle: `${h.heroName} · Hảo Cảm Lv.${m.level}`,
+                                        items: res.rewards.map((it) => ({
+                                            itemId: it.itemId,
+                                            name: it.name,
+                                            icon: it.icon,
+                                            quality: it.quality,
+                                            count: it.count,
+                                        })),
+                                    });
+                                }
                             } catch (err) {
                                 showToast(err.message || 'Không nhận được quà mốc', true);
                             }

@@ -136,7 +136,47 @@ class F09OriginalRuneIntegrationTest {
         assertEquals(1401105, synth.path("originalItemId").asInt());
         assertTrue(synth.path("canRefine").asBoolean());
 
-        // 7. Tinh Luyện Ấn Ký Đỏ (+1) -> refineLevel = 1 trên cả response & GET /api/state
+        // 7. Xem trước Tinh Luyện Ấn Ký Đỏ (refine-preview) -> hiển thị rõ nguyên liệu TAB_RuneRefine + hiệu quả + bù KC
+        String previewJson = mockMvc.perform(get("/api/original-heroes/loadout/runes/" + sigilId + "/refine-preview")
+                        .session(session))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        JsonNode preview = objectMapper.readTree(previewJson);
+        assertTrue(preview.path("canRefine").asBoolean());
+        assertEquals(1, preview.path("nextRefineLevel").asInt());
+        assertEquals(200L, preview.path("fallbackGemCost").asLong());
+        assertFalse(preview.path("costs").isEmpty(), "refine-preview must list TAB_RuneRefine required materials");
+        assertTrue(preview.path("nextBonusDesc").asText().contains("Tinh luyện +1"));
+
+        // 7b. Đúc lại có Khóa thuộc tính cơ bản + Kỹ năng 1 (2 dòng khóa = 2.000 KC) -> giữ nguyên thuộc tính & kỹ năng 1
+        String beforeLockType = synth.path("sigilType").asText();
+        String beforeLockS1 = synth.path("skill1Code").asText();
+        int beforeLockS1Grade = synth.path("skill1Grade").asInt();
+        long gemsBeforeLock = playerRepo.findById(playerId).orElseThrow().getGems();
+        String lockReforgeJson = mockMvc.perform(post("/api/sigils/" + sigilId + "/reforge")
+                        .param("lucky", "false")
+                        .param("lockBase", "true")
+                        .param("lockSkill1", "true")
+                        .param("lockSkill2", "false")
+                        .session(session).with(csrf()))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        JsonNode lockPending = objectMapper.readTree(lockReforgeJson).path("sigil").path("pendingReforge");
+        assertEquals(beforeLockType, lockPending.path("sigilType").asText(), "lockBase must preserve sigilType");
+        assertEquals(beforeLockS1, lockPending.path("skill1Code").asText(), "lockSkill1 must preserve skill1Code");
+        assertEquals(beforeLockS1Grade, lockPending.path("skill1Grade").asInt(), "lockSkill1 must preserve skill1Grade");
+        assertEquals(gemsBeforeLock - 2_000L, playerRepo.findById(playerId).orElseThrow().getGems(),
+                "2 locked lines must deduct exactly 2,000 gems (1,000 KC/line)");
+
+        // Chặn khóa toàn bộ 3 dòng (base + skill1 + skill2) -> 409 Conflict
+        mockMvc.perform(post("/api/sigils/" + sigilId + "/reforge")
+                        .param("lockBase", "true")
+                        .param("lockSkill1", "true")
+                        .param("lockSkill2", "true")
+                        .session(session).with(csrf()))
+                .andExpect(status().isConflict());
+
+        // 7c. Tinh Luyện Ấn Ký Đỏ (+1) -> refineLevel = 1 trên cả response & GET /api/state
         mockMvc.perform(post("/api/original-heroes/loadout/runes/" + sigilId + "/refine")
                         .session(session).with(csrf()))
                 .andExpect(status().isOk());

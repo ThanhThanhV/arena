@@ -154,7 +154,7 @@ public class OriginalHeroUploadService {
         if (instanceIds == null || instanceIds.isEmpty()) {
             throw new IllegalArgumentException("Hãy chọn ít nhất 1 anh hùng 5★ tư chất ≥ 16 để tải lên Điện Anh Linh.");
         }
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroUploadState st = getOrCreateState(p.getId());
         List<UploadedRecord> uploaded = readUploaded(st);
         int maxSlots = maxSlotsFor(p);
@@ -236,7 +236,7 @@ public class OriginalHeroUploadService {
      */
     @Transactional
     public ActionResultDto rebornHero(int index, boolean useSameRaceDoll, Long fodderHeroInstanceId) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroUploadState st = getOrCreateState(p.getId());
         List<UploadedRecord> uploaded = readUploaded(st);
         if (index < 0 || index >= uploaded.size()) {
@@ -317,7 +317,7 @@ public class OriginalHeroUploadService {
 
     @Transactional
     public ActionResultDto claimDailyGift() {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroUploadState st = getOrCreateState(p.getId());
         List<UploadedRecord> uploaded = readUploaded(st);
         int totalScore = uploaded.stream().mapToInt(UploadedRecord::score).sum();
@@ -349,7 +349,7 @@ public class OriginalHeroUploadService {
         if (tier == null) {
             throw new IllegalArgumentException("Không tìm thấy mốc thành tựu #" + tierId);
         }
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroUploadState st = getOrCreateState(p.getId());
         List<UploadedRecord> uploaded = readUploaded(st);
         int totalScore = uploaded.stream().mapToInt(UploadedRecord::score).sum();

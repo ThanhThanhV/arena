@@ -1206,13 +1206,13 @@
    "originalHeroId": 12408,
    "kind": "placeholder",
    "name": "Anh Hùng Vô Hiệu",
-   "reason": "TAB_Hero marks this as an invalid hero card; it is not in summon or exchange acquisition tables."
+   "reason": "TAB_Hero invalid hero placeholder; not present in summon or exchange acquisition tables."
   },
   {
    "originalHeroId": 52512,
    "kind": "npc",
    "name": "Boss Guild",
-   "reason": "Boss/NPC source entry with no player acquisition row or playable head/draw/Spine assets."
+   "reason": "Boss/NPC source entry without player acquisition route or playable character assets."
   }
  ],
  "acquisitionCoverage": {

@@ -30,7 +30,7 @@ class OriginalHeroAcquisitionServiceTest {
         var repository = mock(OriginalHeroInstanceRepository.class);
         var player = new PlayerProfile();
         player.setId(77L);
-        when(bootstrap.getOrCreateDefaultPlayer()).thenReturn(player);
+        when(bootstrap.getOrCreateDefaultPlayerForUpdate()).thenReturn(player);
         when(repository.countByPlayerId(77L)).thenReturn(0L);
         when(repository.findFirstByPlayerIdAndOriginalHeroIdOrderByIdAsc(
                 77L, acquisitionCatalog.getTutorialFirstSummon().originalHeroId()))
@@ -68,7 +68,7 @@ class OriginalHeroAcquisitionServiceTest {
         var repository = mock(OriginalHeroInstanceRepository.class);
         var player = new PlayerProfile();
         player.setId(77L);
-        when(bootstrap.getOrCreateDefaultPlayer()).thenReturn(player);
+        when(bootstrap.getOrCreateDefaultPlayerForUpdate()).thenReturn(player);
         when(repository.findFirstByPlayerIdAndOriginalHeroIdOrderByIdAsc(
                 77L, acquisitionCatalog.getTutorialFirstSummon().originalHeroId()))
                 .thenReturn(Optional.empty());
@@ -91,7 +91,7 @@ class OriginalHeroAcquisitionServiceTest {
         var repository = mock(OriginalHeroInstanceRepository.class);
         var player = new PlayerProfile();
         player.setId(77L);
-        when(bootstrap.getOrCreateDefaultPlayer()).thenReturn(player);
+        when(bootstrap.getOrCreateDefaultPlayerForUpdate()).thenReturn(player);
         long originalHeroId = acquisitionCatalog.getTutorialFirstSummon().originalHeroId();
         var existing = new OriginalHeroInstance();
         existing.setId(902L);

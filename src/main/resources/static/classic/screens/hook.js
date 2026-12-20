@@ -8,7 +8,7 @@ import { FX_DIR, SpineStage, loadEffects } from '../engine/spine-stage.js';
 import { playBgm, playButtonClick, playUiSfx } from '../engine/audio.js';
 import { GameApi } from '../core/api.js';
 import { fmtCompact, refreshState, showToast, state } from '../core/state.js';
-import { openComicConfirmModal } from '../core/confirm.js';
+import { openComicConfirmModal, openItemDetailModal, showRewardPopup } from '../core/confirm.js';
 import { playBattle } from './battle.js';
 import { openLine } from './line.js';
 import { openMap } from './map.js';
@@ -78,10 +78,16 @@ const HEAD_ICON = '/classic-game/res/icon/HeroHead/herohead_';
 /** Ô vật phẩm gốc TAB_Item (thẻ/mảnh tướng icon ≥ 100000 dùng HeroHead, vật phẩm thường dùng Item). */
 export function originalItemCell(it, size = 100) {
     const iconId = Number(it.icon || it.itemId || 0);
-    const isHero = Number(it.itemType) === 5001 || Number(it.itemType) === 5002 || iconId >= 100000;
+    const isHero = Number(it.itemType) === 5001 || Number(it.itemType) === 5002 || (iconId >= 100000 && iconId < 1000000);
     const url = isHero ? `${HEAD_ICON}${iconId}.png` : `${ITEM_ICON}${iconId}.png`;
     const cell = itemCell({ icon: url, quality: it.quality ?? 0, count: fmtCompact(it.count ?? it.perMinute ?? 0), size });
-    cell.title = `${it.name} ×${fmt(it.count ?? 0)}`;
+    cell.title = `${it.name} ×${fmt(it.count ?? 0)} — Nhấp xem chi tiết`;
+    cell.style.cursor = 'pointer';
+    cell.style.pointerEvents = 'auto';
+    cell.onclick = (ev) => {
+        ev.stopPropagation();
+        openItemDetailModal({ ...it, icon: url });
+    };
     return cell;
 }
 function itemRow(list) {
@@ -101,6 +107,9 @@ function itemRow(list) {
 function awardToast(prefix, award) {
     const parts = (award || []).slice(0, 6).map(a => `${a.name} ×${fmt(a.count)}`);
     showToast(`${prefix}: ${parts.join(' • ') || 'không có vật phẩm'}${(award || []).length > 6 ? ' …' : ''}`);
+    if (Array.isArray(award) && award.length) {
+        showRewardPopup(award, { title: String(prefix || 'NHẬN THƯỞNG').toUpperCase() });
+    }
 }
 
 let hook = null;
@@ -222,7 +231,7 @@ export async function openHook() {
     exBox.innerHTML = `<div style="position:relative;width:70px;height:70px;background:url('${uiTex('icon_box_box_1.png')}') center/contain no-repeat;filter:hue-rotate(-28deg) drop-shadow(0 4px 10px rgba(96,165,250,.85))">`
         + `<span class="hk-ex-dot" style="display:none;position:absolute;right:0;top:0;width:18px;height:18px;border-radius:50%;background:#ef4444;border:2px solid #fff"></span></div>`
         + `<div class="hk-ex-lbl" style="padding:2px 8px;border-radius:10px;background:rgba(16,10,28,.82);border:1px solid #7dd3fc;color:#e0f2fe;font:800 15px 'HVBV-UTM',sans-serif;text-shadow:0 1px 3px #000">Quà Vượt Ải</div>`;
-    exBox.title = 'Quà mốc vượt ải (TAB_Level ExtraAward)';
+    exBox.title = 'Quà mốc vượt ải';
     exBox.onclick = (ev) => { ev.stopPropagation(); playButtonClick(); openExtraAwardPopup(); };
     if (fb) fb.appendChild(exBox);
     hook.exBox = exBox;

@@ -2,16 +2,17 @@
   "version": 2,
   "baseUrl": "/classic-game/res/music",
   "stats": {
-    "totalFiles": 719,
+    "totalFiles": 533,
     "bgmCount": 4,
     "uiCount": 258,
-    "effectCount": 427,
+    "effectCount": 241,
     "guideCount": 30,
-    "bigSoundCount": 223,
+    "bigSoundCount": 49,
     "heroVoiceCount": 84,
     "perforStartSoundCount": 224,
+    "perforHitSoundCount": 366,
     "perforMetaCount": 589,
-    "heroSkillSoundHeroCount": 92,
+    "heroSkillSoundHeroCount": 133,
     "supportHeroineCount": 10
   },
   "bgm": {
@@ -281,241 +282,55 @@
     "win": "/classic-game/res/music/ui/win.ogg"
   },
   "effect": {
-    "60013": "/classic-game/res/music/effect/60013.mp3?v=6730",
-    "112021": "/classic-game/res/music/effect/112021.mp3?v=46018",
-    "114071": "/classic-game/res/music/effect/114071.mp3?v=24702",
-    "115121": "/classic-game/res/music/effect/115121.mp3?v=22612",
-    "115131": "/classic-game/res/music/effect/115131.mp3?v=35151",
-    "115141": "/classic-game/res/music/effect/115141.mp3?v=27210",
-    "125151": "/classic-game/res/music/effect/125151.mp3?v=42674",
-    "125161": "/classic-game/res/music/effect/125161.mp3?v=42674",
-    "131011": "/classic-game/res/music/effect/131011.mp3?v=42674",
-    "133031": "/classic-game/res/music/effect/133031.mp3?v=42256",
-    "134051": "/classic-game/res/music/effect/134051.mp3?v=15925",
-    "135091": "/classic-game/res/music/effect/135091.mp3?v=42256",
-    "144041": "/classic-game/res/music/effect/144041.mp3?v=29718",
-    "144061": "/classic-game/res/music/effect/144061.mp3?v=42256",
-    "145101": "/classic-game/res/music/effect/145101.mp3?v=25956",
-    "145111": "/classic-game/res/music/effect/145111.mp3?v=25956",
-    "212021": "/classic-game/res/music/effect/212021.mp3?v=42256",
-    "215121": "/classic-game/res/music/effect/215121.mp3?v=25956",
-    "221011": "/classic-game/res/music/effect/221011.mp3?v=35569",
-    "223041": "/classic-game/res/music/effect/223041.mp3?v=36823",
-    "224041": "/classic-game/res/music/effect/224041.mp3?v=42674",
-    "224071": "/classic-game/res/music/effect/224071.mp3?v=46018",
-    "225131": "/classic-game/res/music/effect/225131.mp3?v=33061",
-    "225141": "/classic-game/res/music/effect/225141.mp3?v=39749",
-    "225151": "/classic-game/res/music/effect/225151.mp3?v=41421",
-    "225161": "/classic-game/res/music/effect/225161.mp3?v=35569",
-    "234051": "/classic-game/res/music/effect/234051.mp3?v=36823",
-    "235081": "/classic-game/res/music/effect/235081.mp3?v=41421",
-    "235091": "/classic-game/res/music/effect/235091.mp3?v=46018",
-    "244061": "/classic-game/res/music/effect/244061.mp3?v=23448",
-    "245101": "/classic-game/res/music/effect/245101.mp3?v=22612",
-    "245111": "/classic-game/res/music/effect/245111.mp3?v=31390",
-    "311011": "/classic-game/res/music/effect/311011.mp3?v=23448",
-    "314061": "/classic-game/res/music/effect/314061.mp3?v=45600",
-    "315101": "/classic-game/res/music/effect/315101.mp3?v=33897",
-    "315111": "/classic-game/res/music/effect/315111.mp3?v=46018",
-    "315121": "/classic-game/res/music/effect/315121.mp3?v=20523",
-    "315131": "/classic-game/res/music/effect/315131.mp3?v=42256",
-    "315141": "/classic-game/res/music/effect/315141.mp3?v=42674",
-    "315170": "/classic-game/res/music/effect/315170.mp3?v=14253",
-    "315171": "/classic-game/res/music/effect/315171.mp3?v=41003",
-    "315172": "/classic-game/res/music/effect/315172.mp3?v=39331",
-    "322021": "/classic-game/res/music/effect/322021.mp3?v=42256",
-    "324041": "/classic-game/res/music/effect/324041.mp3?v=46018",
-    "324071": "/classic-game/res/music/effect/324071.mp3?v=22194",
-    "325151": "/classic-game/res/music/effect/325151.mp3?v=42674",
-    "325161": "/classic-game/res/music/effect/325161.mp3?v=45600",
-    "333031": "/classic-game/res/music/effect/333031.mp3?v=29300",
-    "334051": "/classic-game/res/music/effect/334051.mp3?v=39331",
-    "335081": "/classic-game/res/music/effect/335081.mp3?v=45600",
-    "345091": "/classic-game/res/music/effect/345091.mp3?v=30972",
-    "413011": "/classic-game/res/music/effect/413011.mp3?v=38913",
-    "414031": "/classic-game/res/music/effect/414031.mp3?v=45600",
-    "415111": "/classic-game/res/music/effect/415111.mp3?v=46018",
-    "415121": "/classic-game/res/music/effect/415121.mp3?v=20941",
-    "415122": "/classic-game/res/music/effect/415122.mp3?v=31807",
-    "415141": "/classic-game/res/music/effect/415141.mp3?v=42781",
-    "415143": "/classic-game/res/music/effect/415143.mp3?v=39734",
-    "424021": "/classic-game/res/music/effect/424021.mp3?v=33479",
-    "425021": "/classic-game/res/music/effect/425021.mp3?v=36035",
-    "425091": "/classic-game/res/music/effect/425091.mp3?v=39331",
-    "425101": "/classic-game/res/music/effect/425101.mp3?v=19269",
-    "425150": "/classic-game/res/music/effect/425150.mp3?v=30554",
-    "425151": "/classic-game/res/music/effect/425151.mp3?v=48944",
-    "425153": "/classic-game/res/music/effect/425153.mp3?v=46018",
-    "425154": "/classic-game/res/music/effect/425154.mp3?v=42674",
-    "435011": "/classic-game/res/music/effect/435011.mp3?v=29300",
-    "435031": "/classic-game/res/music/effect/435031.mp3?v=48944",
-    "435131": "/classic-game/res/music/effect/435131.mp3?v=46018",
-    "435132": "/classic-game/res/music/effect/435132.mp3?v=21776",
-    "444011": "/classic-game/res/music/effect/444011.mp3?v=46018",
-    "444031": "/classic-game/res/music/effect/444031.mp3?v=20941",
-    "445061": "/classic-game/res/music/effect/445061.mp3?v=33061",
-    "445071": "/classic-game/res/music/effect/445071.mp3?v=24284",
-    "445081": "/classic-game/res/music/effect/445081.mp3?v=36823",
-    "513011": "/classic-game/res/music/effect/513011.mp3?v=39331",
-    "515021": "/classic-game/res/music/effect/515021.mp3?v=66528",
-    "515022": "/classic-game/res/music/effect/515022.mp3?v=20105",
-    "515071": "/classic-game/res/music/effect/515071.mp3?v=46018",
-    "515081": "/classic-game/res/music/effect/515081.mp3?v=42674",
-    "515091": "/classic-game/res/music/effect/515091.mp3?v=42674",
-    "515092": "/classic-game/res/music/effect/515092.mp3?v=25120",
-    "515121": "/classic-game/res/music/effect/515121.mp3?v=32225",
-    "515151": "/classic-game/res/music/effect/515151.mp3?v=39331",
-    "515152": "/classic-game/res/music/effect/515152.mp3?v=39331",
-    "515153": "/classic-game/res/music/effect/515153.mp3?v=42674",
-    "515154": "/classic-game/res/music/effect/515154.mp3?v=42674",
-    "524031": "/classic-game/res/music/effect/524031.mp3?v=37241",
-    "524041": "/classic-game/res/music/effect/524041.mp3?v=25120",
-    "525011": "/classic-game/res/music/effect/525011.mp3?v=45600",
-    "525103": "/classic-game/res/music/effect/525103.mp3?v=36405",
-    "525111": "/classic-game/res/music/effect/525111.mp3?v=42674",
-    "525131": "/classic-game/res/music/effect/525131.mp3?v=32225",
+    "515021": "/classic-game/res/music/effect/515021.mp3?v=14671",
+    "515022": "/classic-game/res/music/effect/515022.mp3?v=46436",
+    "515081": "/classic-game/res/music/effect/515081.mp3?v=43510",
+    "515151": "/classic-game/res/music/effect/515151.mp3?v=18015",
+    "515152": "/classic-game/res/music/effect/515152.mp3?v=49780",
+    "515153": "/classic-game/res/music/effect/515153.mp3?v=32225",
+    "515154": "/classic-game/res/music/effect/515154.mp3?v=19687",
+    "525011": "/classic-game/res/music/effect/525011.mp3?v=28046",
+    "525131": "/classic-game/res/music/effect/525131.mp3?v=40585",
     "525170": "/classic-game/res/music/effect/525170.mp3?v=21869",
     "525171": "/classic-game/res/music/effect/525171.mp3?v=35151",
     "525173": "/classic-game/res/music/effect/525173.mp3?v=33897",
     "525174": "/classic-game/res/music/effect/525174.mp3?v=48108",
-    "534021": "/classic-game/res/music/effect/534021.mp3?v=29300",
-    "535051": "/classic-game/res/music/effect/535051.mp3?v=46018",
-    "535160": "/classic-game/res/music/effect/535160.mp3?v=14253",
-    "535161": "/classic-game/res/music/effect/535161.mp3?v=42674",
-    "535163": "/classic-game/res/music/effect/535163.mp3?v=14253",
-    "544011": "/classic-game/res/music/effect/544011.mp3?v=31390",
-    "545061": "/classic-game/res/music/effect/545061.mp3?v=35987",
-    "545141": "/classic-game/res/music/effect/545141.mp3?v=40585",
-    "545142": "/classic-game/res/music/effect/545142.mp3?v=40585",
-    "545143": "/classic-game/res/music/effect/545143.mp3?v=42256",
+    "535160": "/classic-game/res/music/effect/535160.mp3?v=14671",
+    "535161": "/classic-game/res/music/effect/535161.mp3?v=14671",
+    "535163": "/classic-game/res/music/effect/535163.mp3?v=29718",
     "635011": "/classic-game/res/music/effect/635011.mp3?v=36405",
     "645020": "/classic-game/res/music/effect/645020.mp3?v=22612",
-    "645021": "/classic-game/res/music/effect/645021.mp3?v=52287",
+    "645021": "/classic-game/res/music/effect/645021.mp3?v=43510",
     "645023": "/classic-game/res/music/effect/645023.mp3?v=38077",
     "645024": "/classic-game/res/music/effect/645024.mp3?v=39749",
-    "11202110": "/classic-game/res/music/effect/11202110.mp3?v=46018",
-    "11407110": "/classic-game/res/music/effect/11407110.mp3?v=26792",
-    "11512110": "/classic-game/res/music/effect/11512110.mp3?v=30972",
-    "11513110": "/classic-game/res/music/effect/11513110.mp3?v=39331",
-    "11514110": "/classic-game/res/music/effect/11514110.mp3?v=23448",
-    "12515110": "/classic-game/res/music/effect/12515110.mp3?v=16761",
-    "12516110": "/classic-game/res/music/effect/12516110.mp3?v=42256",
-    "13101110": "/classic-game/res/music/effect/13101110.mp3?v=42674",
-    "13303110": "/classic-game/res/music/effect/13303110.mp3?v=42256",
-    "13405110": "/classic-game/res/music/effect/13405110.mp3?v=29300",
-    "13509310": "/classic-game/res/music/effect/13509310.mp3?v=40585",
-    "14404110": "/classic-game/res/music/effect/14404110.mp3?v=27210",
-    "14406110": "/classic-game/res/music/effect/14406110.mp3?v=40585",
-    "14510310": "/classic-game/res/music/effect/14510310.mp3?v=42674",
-    "21202110": "/classic-game/res/music/effect/21202110.mp3?v=42256",
-    "21512110": "/classic-game/res/music/effect/21512110.mp3?v=36405",
-    "22101110": "/classic-game/res/music/effect/22101110.mp3?v=35569",
-    "22304110": "/classic-game/res/music/effect/22304110.mp3?v=36823",
-    "22404110": "/classic-game/res/music/effect/22404110.mp3?v=42674",
-    "22513110": "/classic-game/res/music/effect/22513110.mp3?v=42674",
-    "22514110": "/classic-game/res/music/effect/22514110.mp3?v=42674",
-    "22515110": "/classic-game/res/music/effect/22515110.mp3?v=40585",
-    "22516110": "/classic-game/res/music/effect/22516110.mp3?v=33897",
-    "23405110": "/classic-game/res/music/effect/23405110.mp3?v=32643",
-    "23508110": "/classic-game/res/music/effect/23508110.mp3?v=30136",
-    "23509110": "/classic-game/res/music/effect/23509110.mp3?v=42674",
-    "24406110": "/classic-game/res/music/effect/24406110.mp3?v=27210",
-    "24510110": "/classic-game/res/music/effect/24510110.mp3?v=42674",
-    "31101110": "/classic-game/res/music/effect/31101110.mp3?v=23448",
-    "31406110": "/classic-game/res/music/effect/31406110.mp3?v=40585",
-    "31510110": "/classic-game/res/music/effect/31510110.mp3?v=20941",
-    "31511110": "/classic-game/res/music/effect/31511110.mp3?v=32225",
-    "31513110": "/classic-game/res/music/effect/31513110.mp3?v=40585",
-    "31514110": "/classic-game/res/music/effect/31514110.mp3?v=42674",
-    "32202110": "/classic-game/res/music/effect/32202110.mp3?v=42256",
-    "32404110": "/classic-game/res/music/effect/32404110.mp3?v=23030",
-    "32407110": "/classic-game/res/music/effect/32407110.mp3?v=42674",
-    "32515110": "/classic-game/res/music/effect/32515110.mp3?v=39331",
-    "32516110": "/classic-game/res/music/effect/32516110.mp3?v=40585",
-    "33303110": "/classic-game/res/music/effect/33303110.mp3?v=29300",
-    "33405310": "/classic-game/res/music/effect/33405310.mp3?v=18015",
-    "34509110": "/classic-game/res/music/effect/34509110.mp3?v=42674",
-    "41301110": "/classic-game/res/music/effect/41301110.mp3?v=38913",
-    "41403110": "/classic-game/res/music/effect/41403110.mp3?v=40585",
-    "41511110": "/classic-game/res/music/effect/41511110.mp3?v=36823",
-    "41514020": "/classic-game/res/music/effect/41514020.mp3?v=29902",
     "41514120": "/classic-game/res/music/effect/41514120.mp3?v=42781",
-    "41514320": "/classic-game/res/music/effect/41514320.mp3?v=39734",
-    "41518010": "/classic-game/res/music/effect/41518010.mp3?v=29718",
-    "41518110": "/classic-game/res/music/effect/41518110.mp3?v=25555",
-    "41518310": "/classic-game/res/music/effect/41518310.mp3?v=46046",
-    "42402110": "/classic-game/res/music/effect/42402110.mp3?v=28464",
-    "42502110": "/classic-game/res/music/effect/42502110.mp3?v=40585",
-    "42509110": "/classic-game/res/music/effect/42509110.mp3?v=19687",
-    "42510110": "/classic-game/res/music/effect/42510110.mp3?v=35987",
-    "42515020": "/classic-game/res/music/effect/42515020.mp3?v=30554",
-    "42515120": "/classic-game/res/music/effect/42515120.mp3?v=48944",
-    "42515320": "/classic-game/res/music/effect/42515320.mp3?v=46018",
-    "42515420": "/classic-game/res/music/effect/42515420.mp3?v=42674",
-    "43503310": "/classic-game/res/music/effect/43503310.mp3?v=38913",
-    "43517010": "/classic-game/res/music/effect/43517010.mp3?v=29718",
-    "43517110": "/classic-game/res/music/effect/43517110.mp3?v=23866",
-    "43517310": "/classic-game/res/music/effect/43517310.mp3?v=42674",
-    "44401110": "/classic-game/res/music/effect/44401110.mp3?v=42674",
-    "44403110": "/classic-game/res/music/effect/44403110.mp3?v=27210",
-    "44506110": "/classic-game/res/music/effect/44506110.mp3?v=25120",
-    "44507110": "/classic-game/res/music/effect/44507110.mp3?v=24284",
-    "44508310": "/classic-game/res/music/effect/44508310.mp3?v=18433",
-    "44516010": "/classic-game/res/music/effect/44516010.mp3?v=29718",
-    "44516110": "/classic-game/res/music/effect/44516110.mp3?v=22194",
-    "44516310": "/classic-game/res/music/effect/44516310.mp3?v=20105",
-    "44516311": "/classic-game/res/music/effect/44516311.mp3?v=20105",
-    "51301110": "/classic-game/res/music/effect/51301110.mp3?v=39331",
-    "51502110": "/classic-game/res/music/effect/51502110.mp3?v=20105",
-    "51507110": "/classic-game/res/music/effect/51507110.mp3?v=40585",
-    "51508110": "/classic-game/res/music/effect/51508110.mp3?v=42674",
-    "51509030": "/classic-game/res/music/effect/51509030.mp3?v=29718",
-    "51509130": "/classic-game/res/music/effect/51509130.mp3?v=42674",
-    "51509330": "/classic-game/res/music/effect/51509330.mp3?v=37241",
-    "51509335": "/classic-game/res/music/effect/51509335.mp3?v=37241",
-    "51512110": "/classic-game/res/music/effect/51512110.mp3?v=40585",
-    "51519010": "/classic-game/res/music/effect/51519010.mp3?v=26792",
-    "51519110": "/classic-game/res/music/effect/51519110.mp3?v=42674",
-    "51519210": "/classic-game/res/music/effect/51519210.mp3?v=42674",
-    "51519211": "/classic-game/res/music/effect/51519211.mp3?v=42674",
-    "51519310": "/classic-game/res/music/effect/51519310.mp3?v=46018",
-    "51519510": "/classic-game/res/music/effect/51519510.mp3?v=44346",
-    "51519511": "/classic-game/res/music/effect/51519511.mp3?v=44346",
-    "51519610": "/classic-game/res/music/effect/51519610.mp3?v=29718",
-    "51519710": "/classic-game/res/music/effect/51519710.mp3?v=35569",
-    "52404110": "/classic-game/res/music/effect/52404110.mp3?v=42674",
-    "52501110": "/classic-game/res/music/effect/52501110.mp3?v=42674",
-    "52510110": "/classic-game/res/music/effect/52510110.mp3?v=24702",
-    "52511110": "/classic-game/res/music/effect/52511110.mp3?v=39377",
-    "52513110": "/classic-game/res/music/effect/52513110.mp3?v=41003",
-    "53402110": "/classic-game/res/music/effect/53402110.mp3?v=30554",
-    "53505110": "/classic-game/res/music/effect/53505110.mp3?v=28046",
-    "53516020": "/classic-game/res/music/effect/53516020.mp3?v=14253",
-    "53516120": "/classic-game/res/music/effect/53516120.mp3?v=42674",
-    "53516320": "/classic-game/res/music/effect/53516320.mp3?v=14253",
-    "54401110": "/classic-game/res/music/effect/54401110.mp3?v=22194",
-    "54506110": "/classic-game/res/music/effect/54506110.mp3?v=41421",
-    "54518010": "/classic-game/res/music/effect/54518010.mp3?v=29718",
-    "54518110": "/classic-game/res/music/effect/54518110.mp3?v=42256",
-    "54518310": "/classic-game/res/music/effect/54518310.mp3?v=45600",
+    "51502110": "/classic-game/res/music/effect/51502110.mp3?v=12163",
+    "51508110": "/classic-game/res/music/effect/51508110.mp3?v=39749",
+    "51519010": "/classic-game/res/music/effect/51519010.mp3?v=11327",
+    "51519110": "/classic-game/res/music/effect/51519110.mp3?v=24284",
+    "51519210": "/classic-game/res/music/effect/51519210.mp3?v=13417",
+    "51519211": "/classic-game/res/music/effect/51519211.mp3?v=13417",
+    "51519310": "/classic-game/res/music/effect/51519310.mp3?v=49362",
+    "51519510": "/classic-game/res/music/effect/51519510.mp3?v=25956",
+    "51519511": "/classic-game/res/music/effect/51519511.mp3?v=25956",
+    "51519610": "/classic-game/res/music/effect/51519610.mp3?v=12163",
+    "51519710": "/classic-game/res/music/effect/51519710.mp3?v=44764",
+    "52501110": "/classic-game/res/music/effect/52501110.mp3?v=14671",
+    "52513110": "/classic-game/res/music/effect/52513110.mp3?v=30136",
+    "53516020": "/classic-game/res/music/effect/53516020.mp3?v=14671",
+    "53516120": "/classic-game/res/music/effect/53516120.mp3?v=14671",
+    "53516320": "/classic-game/res/music/effect/53516320.mp3?v=29718",
     "61503010": "/classic-game/res/music/effect/61503010.mp3?v=35151",
     "61503110": "/classic-game/res/music/effect/61503110.mp3?v=42256",
-    "61503310": "/classic-game/res/music/effect/61503310.mp3?v=75693",
+    "61503310": "/classic-game/res/music/effect/61503310.mp3?v=45182",
     "62504010": "/classic-game/res/music/effect/62504010.mp3?v=22612",
-    "62504110": "/classic-game/res/music/effect/62504110.mp3?v=57048",
+    "62504110": "/classic-game/res/music/effect/62504110.mp3?v=44509",
     "62504310": "/classic-game/res/music/effect/62504310.mp3?v=48944",
     "62504415": "/classic-game/res/music/effect/62504415.mp3?v=39331",
     "62504510": "/classic-game/res/music/effect/62504510.mp3?v=25538",
     "63501110": "/classic-game/res/music/effect/63501110.mp3?v=37659",
-    "115141111": "/classic-game/res/music/effect/115141111.mp3?v=27210",
-    "235091111": "/classic-game/res/music/effect/235091111.mp3?v=46018",
-    "415121111": "/classic-game/res/music/effect/415121111.mp3?v=20941",
-    "425021111": "/classic-game/res/music/effect/425021111.mp3?v=36035",
-    "435131111": "/classic-game/res/music/effect/435131111.mp3?v=46018",
-    "445061111": "/classic-game/res/music/effect/445061111.mp3?v=33061",
-    "515091111": "/classic-game/res/music/effect/515091111.mp3?v=42674",
-    "515151111": "/classic-game/res/music/effect/515151111.mp3?v=39331",
-    "525131111": "/classic-game/res/music/effect/525131111.mp3?v=32225",
+    "515151111": "/classic-game/res/music/effect/515151111.mp3?v=18015",
+    "525131111": "/classic-game/res/music/effect/525131111.mp3?v=40585",
     "StartSound_115141111": "/classic-game/res/music/effect/StartSound_115141111.ogg",
     "StartSound_23508310": "/classic-game/res/music/effect/StartSound_23508310.ogg",
     "StartSound_23509110": "/classic-game/res/music/effect/StartSound_23509110.ogg",
@@ -827,6 +642,25 @@
     "63501": "ui_63501",
     "64502": "ui_64502"
   },
+  "hitSoundMap": {
+    "1": "StartSound_41514010",
+    "2": "StartSound_51509030",
+    "3": "StartSound_63501020",
+    "4": "StartSound_52517010",
+    "5": "StartSound_44516010",
+    "6": "StartSound_61503010",
+    "7": "StartSound_54514030",
+    "8": "StartSound_53516010",
+    "9": "StartSound_54518010",
+    "10": "StartSound_41518010",
+    "11": "StartSound_51502110",
+    "12": "StartSound_44516010",
+    "13": "StartSound_51515020",
+    "14": "StartSound_42515010",
+    "15": "StartSound_64502010",
+    "31517010": "StartSound_51509030",
+    "63501011": "StartSound_63501020"
+  },
   "perforStartSounds": {
     "23508310": "StartSound_23508310",
     "23509110": "StartSound_23509110",
@@ -1052,6 +886,374 @@
     "515091111": "StartSound_515091111",
     "515151111": "StartSound_515151111",
     "525131111": "StartSound_525131111"
+  },
+  "perforHitSounds": {
+    "1001": "StartSound_41514010",
+    "1002": "StartSound_52517010",
+    "1003": "StartSound_51509030",
+    "1010": "StartSound_51515020",
+    "1020": "StartSound_42515010",
+    "60008": "StartSound_51509030",
+    "60009": "StartSound_51509030",
+    "60010": "StartSound_51509030",
+    "60011": "StartSound_51509030",
+    "60012": "StartSound_51509030",
+    "60013": "StartSound_51509030",
+    "70001": "StartSound_44516010",
+    "70002": "StartSound_44516010",
+    "70003": "StartSound_44516010",
+    "70004": "StartSound_44516010",
+    "70005": "StartSound_44516010",
+    "70006": "StartSound_44516010",
+    "70008": "StartSound_44516010",
+    "70009": "StartSound_44516010",
+    "70010": "StartSound_44516010",
+    "1200111": "StartSound_51515020",
+    "1211110": "StartSound_54514030",
+    "1211120": "StartSound_54514030",
+    "1211130": "StartSound_54514030",
+    "1211140": "StartSound_54514030",
+    "1211150": "StartSound_54514030",
+    "1212110": "StartSound_51515020",
+    "1212120": "StartSound_51515020",
+    "1212130": "StartSound_51515020",
+    "1212140": "StartSound_51515020",
+    "1212150": "StartSound_51515020",
+    "1213110": "StartSound_44516010",
+    "1213120": "StartSound_44516010",
+    "1213130": "StartSound_44516010",
+    "1213140": "StartSound_44516010",
+    "1213150": "StartSound_44516010",
+    "1214110": "StartSound_44516010",
+    "1214120": "StartSound_44516010",
+    "1214130": "StartSound_44516010",
+    "1214140": "StartSound_44516010",
+    "1214150": "StartSound_44516010",
+    "1215110": "StartSound_42515010",
+    "1215120": "StartSound_42515010",
+    "1215130": "StartSound_42515010",
+    "1215140": "StartSound_42515010",
+    "1215150": "StartSound_42515010",
+    "1221110": "StartSound_52517010",
+    "1221120": "StartSound_52517010",
+    "1221130": "StartSound_52517010",
+    "1221140": "StartSound_52517010",
+    "1221150": "StartSound_52517010",
+    "1222110": "StartSound_53516010",
+    "1222120": "StartSound_53516010",
+    "1222130": "StartSound_53516010",
+    "1222140": "StartSound_53516010",
+    "1222150": "StartSound_53516010",
+    "1223110": "StartSound_54514030",
+    "1223120": "StartSound_54514030",
+    "1223130": "StartSound_54514030",
+    "1223140": "StartSound_54514030",
+    "1223150": "StartSound_54514030",
+    "1224110": "StartSound_44516010",
+    "1224120": "StartSound_44516010",
+    "1224130": "StartSound_44516010",
+    "1224140": "StartSound_44516010",
+    "1224150": "StartSound_44516010",
+    "1231110": "StartSound_51515020",
+    "1231120": "StartSound_51515020",
+    "1231130": "StartSound_51515020",
+    "1231140": "StartSound_51515020",
+    "1231150": "StartSound_51515020",
+    "1231160": "StartSound_51515020",
+    "1231170": "StartSound_51515020",
+    "1231180": "StartSound_51515020",
+    "1231190": "StartSound_51515020",
+    "1231200": "StartSound_51515020",
+    "1232110": "StartSound_64502010",
+    "1232120": "StartSound_64502010",
+    "1232130": "StartSound_64502010",
+    "1232140": "StartSound_64502010",
+    "1232150": "StartSound_64502010",
+    "1232160": "StartSound_64502010",
+    "1232170": "StartSound_64502010",
+    "1232180": "StartSound_64502010",
+    "1232190": "StartSound_64502010",
+    "1232200": "StartSound_64502010",
+    "1233110": "StartSound_44516010",
+    "1233120": "StartSound_44516010",
+    "1233130": "StartSound_44516010",
+    "1233140": "StartSound_44516010",
+    "1233150": "StartSound_44516010",
+    "1233160": "StartSound_44516010",
+    "1233170": "StartSound_44516010",
+    "1233180": "StartSound_44516010",
+    "1233190": "StartSound_44516010",
+    "1233200": "StartSound_44516010",
+    "1234110": "StartSound_64502010",
+    "1234120": "StartSound_64502010",
+    "1234130": "StartSound_64502010",
+    "1234140": "StartSound_64502010",
+    "1234150": "StartSound_64502010",
+    "1234160": "StartSound_64502010",
+    "1234170": "StartSound_64502010",
+    "1234180": "StartSound_64502010",
+    "1234190": "StartSound_64502010",
+    "1234200": "StartSound_64502010",
+    "1235110": "StartSound_44516010",
+    "1235120": "StartSound_44516010",
+    "1235130": "StartSound_44516010",
+    "1235140": "StartSound_44516010",
+    "1235150": "StartSound_44516010",
+    "1235160": "StartSound_44516010",
+    "1235170": "StartSound_44516010",
+    "1235180": "StartSound_44516010",
+    "1235190": "StartSound_44516010",
+    "1235200": "StartSound_44516010",
+    "1236110": "StartSound_54514030",
+    "1236111": "StartSound_64502010",
+    "1236120": "StartSound_54514030",
+    "1236121": "StartSound_64502010",
+    "1236130": "StartSound_54514030",
+    "1236131": "StartSound_64502010",
+    "1236140": "StartSound_54514030",
+    "1236141": "StartSound_64502010",
+    "1236150": "StartSound_54514030",
+    "1236151": "StartSound_64502010",
+    "1236160": "StartSound_54514030",
+    "1236161": "StartSound_64502010",
+    "1236170": "StartSound_54514030",
+    "1236171": "StartSound_64502010",
+    "1236180": "StartSound_54514030",
+    "1236181": "StartSound_64502010",
+    "1236190": "StartSound_54514030",
+    "1236191": "StartSound_64502010",
+    "1236200": "StartSound_54514030",
+    "1236201": "StartSound_64502010",
+    "1237110": "StartSound_42515010",
+    "1237120": "StartSound_42515010",
+    "1237130": "StartSound_42515010",
+    "1237140": "StartSound_42515010",
+    "1237150": "StartSound_42515010",
+    "1237160": "StartSound_42515010",
+    "1237170": "StartSound_42515010",
+    "1237180": "StartSound_42515010",
+    "1237190": "StartSound_42515010",
+    "1237200": "StartSound_42515010",
+    "1238110": "StartSound_44516010",
+    "1238120": "StartSound_44516010",
+    "1238130": "StartSound_44516010",
+    "1238140": "StartSound_44516010",
+    "1238150": "StartSound_44516010",
+    "1238160": "StartSound_44516010",
+    "1238170": "StartSound_44516010",
+    "1238180": "StartSound_44516010",
+    "1238190": "StartSound_44516010",
+    "1238200": "StartSound_44516010",
+    "1239110": "StartSound_64502010",
+    "1239120": "StartSound_64502010",
+    "1239130": "StartSound_64502010",
+    "1239140": "StartSound_64502010",
+    "1239150": "StartSound_64502010",
+    "1239160": "StartSound_64502010",
+    "1239170": "StartSound_64502010",
+    "1239180": "StartSound_64502010",
+    "1239190": "StartSound_64502010",
+    "1239200": "StartSound_64502010",
+    "1240110": "StartSound_51515020",
+    "1240120": "StartSound_51515020",
+    "1240130": "StartSound_51515020",
+    "1240140": "StartSound_51515020",
+    "1240150": "StartSound_51515020",
+    "1240160": "StartSound_51515020",
+    "1240170": "StartSound_51515020",
+    "1240180": "StartSound_51515020",
+    "1240190": "StartSound_51515020",
+    "1240200": "StartSound_51515020",
+    "11202010": "StartSound_51509030",
+    "11407010": "StartSound_41514010",
+    "11407110": "StartSound_41514010",
+    "11512010": "StartSound_41514010",
+    "11512020": "StartSound_41514010",
+    "11512110": "StartSound_44516010",
+    "11512120": "StartSound_44516010",
+    "11512310": "StartSound_51509030",
+    "11512311": "StartSound_63501020",
+    "11512312": "StartSound_51509030",
+    "11512320": "StartSound_51509030",
+    "11512321": "StartSound_63501020",
+    "11512322": "StartSound_51509030",
+    "11513010": "StartSound_51509030",
+    "11514010": "StartSound_41518010",
+    "11514020": "StartSound_41518010",
+    "11514120": "StartSound_51502110",
+    "12515010": "StartSound_63501020",
+    "12516010": "StartSound_61503010",
+    "13101010": "StartSound_51502110",
+    "13101110": "StartSound_51502110",
+    "13303010": "StartSound_41518010",
+    "13303110": "StartSound_54514030",
+    "13405010": "StartSound_51502110",
+    "13405110": "StartSound_54518010",
+    "13509010": "StartSound_41514010",
+    "14404010": "StartSound_52517010",
+    "14404110": "StartSound_44516010",
+    "14406010": "StartSound_54514030",
+    "14510010": "StartSound_41514010",
+    "14510110": "StartSound_44516010",
+    "14510310": "StartSound_44516010",
+    "14511010": "StartSound_41514010",
+    "14511020": "StartSound_41514010",
+    "21202010": "StartSound_41514010",
+    "21512010": "StartSound_51509030",
+    "21512020": "StartSound_51509030",
+    "21512110": "StartSound_51509030",
+    "21512120": "StartSound_51509030",
+    "22101010": "StartSound_44516010",
+    "22304010": "StartSound_51509030",
+    "22404010": "StartSound_51502110",
+    "22407010": "StartSound_41518010",
+    "22513010": "StartSound_51509030",
+    "22514010": "StartSound_61503010",
+    "22515010": "StartSound_51509030",
+    "22516010": "StartSound_63501020",
+    "22516020": "StartSound_63501020",
+    "22516110": "StartSound_51509030",
+    "22516120": "StartSound_51509030",
+    "22516310": "StartSound_64502010",
+    "22516320": "StartSound_64502010",
+    "23405010": "StartSound_41518010",
+    "23508010": "StartSound_41514010",
+    "23508310": "StartSound_44516010",
+    "23509010": "StartSound_51502110",
+    "23509410": "StartSound_51502110",
+    "24406010": "StartSound_52517010",
+    "24510010": "StartSound_52517010",
+    "24511010": "StartSound_63501020",
+    "24511020": "StartSound_63501020",
+    "31101010": "StartSound_51502110",
+    "31406010": "StartSound_41518010",
+    "31406110": "StartSound_41518010",
+    "31510010": "StartSound_51509030",
+    "31510020": "StartSound_51509030",
+    "31510120": "StartSound_51509030",
+    "31510320": "StartSound_52517010",
+    "31511010": "StartSound_51502110",
+    "31512010": "StartSound_51509030",
+    "31513010": "StartSound_51509030",
+    "31514010": "StartSound_51509030",
+    "31514020": "StartSound_51509030",
+    "31517010": "StartSound_51509030",
+    "32202010": "StartSound_51509030",
+    "32404010": "StartSound_41518010",
+    "32407010": "StartSound_51502110",
+    "32407110": "StartSound_41518010",
+    "32515010": "StartSound_51509030",
+    "32515110": "StartSound_51509030",
+    "32516010": "StartSound_51509030",
+    "33303010": "StartSound_41514010",
+    "33303110": "StartSound_41514010",
+    "33405010": "StartSound_51502110",
+    "33508010": "StartSound_51502110",
+    "34509010": "StartSound_51502110",
+    "41301010": "StartSound_51502110",
+    "41403010": "StartSound_41514010",
+    "41511010": "StartSound_51509030",
+    "41512010": "StartSound_51509030",
+    "41512020": "StartSound_51509030",
+    "41512120": "StartSound_44516010",
+    "41512320": "StartSound_64502010",
+    "42402010": "StartSound_61503010",
+    "42502010": "StartSound_61503010",
+    "42502030": "StartSound_61503010",
+    "42509010": "StartSound_54518010",
+    "42509020": "StartSound_54518010",
+    "42509120": "StartSound_54518010",
+    "42509320": "StartSound_64502010",
+    "42510010": "StartSound_41518010",
+    "42510020": "StartSound_51509030",
+    "42510120": "StartSound_63501020",
+    "42510320": "StartSound_64502010",
+    "42515120": "StartSound_54518010",
+    "43501010": "StartSound_41514010",
+    "43503010": "StartSound_51509030",
+    "43503020": "StartSound_51509030",
+    "43503120": "StartSound_51515020",
+    "43503320": "StartSound_52517010",
+    "43513010": "StartSound_53516010",
+    "43513020": "StartSound_53516010",
+    "43513310": "StartSound_51515020",
+    "43513320": "StartSound_51515020",
+    "44401010": "StartSound_52517010",
+    "44401110": "StartSound_52517010",
+    "44403010": "StartSound_61503010",
+    "44403110": "StartSound_44516010",
+    "44403310": "StartSound_44516010",
+    "44506010": "StartSound_52517010",
+    "44506020": "StartSound_52517010",
+    "44506030": "StartSound_52517010",
+    "44506110": "StartSound_44516010",
+    "44506130": "StartSound_44516010",
+    "44506310": "StartSound_44516010",
+    "44506330": "StartSound_44516010",
+    "44507010": "StartSound_63501020",
+    "44508010": "StartSound_61503010",
+    "44508020": "StartSound_61503010",
+    "44508030": "StartSound_61503010",
+    "44516311": "StartSound_41514010",
+    "51301010": "StartSound_41514010",
+    "51502010": "StartSound_51502110",
+    "51502020": "StartSound_51502110",
+    "51502110": "StartSound_54514030",
+    "51502120": "StartSound_54514030",
+    "51502310": "StartSound_51502110",
+    "51502320": "StartSound_51502110",
+    "51502510": "StartSound_54514030",
+    "51502520": "StartSound_54514030",
+    "51507010": "StartSound_51509030",
+    "51508010": "StartSound_51502110",
+    "51509010": "StartSound_41514010",
+    "51509020": "StartSound_41514010",
+    "51509110": "StartSound_51502110",
+    "51509120": "StartSound_51502110",
+    "51512010": "StartSound_51509030",
+    "51515010": "StartSound_52517010",
+    "51515020": "StartSound_54518010",
+    "51515110": "StartSound_64502010",
+    "51515310": "StartSound_52517010",
+    "51515320": "StartSound_64502010",
+    "51515410": "StartSound_54518010",
+    "51515420": "StartSound_51515020",
+    "52403010": "StartSound_41514010",
+    "52403110": "StartSound_61503010",
+    "52404010": "StartSound_63501020",
+    "52501010": "StartSound_51509030",
+    "52510010": "StartSound_63501020",
+    "52510110": "StartSound_51509030",
+    "52510310": "StartSound_51502110",
+    "52511010": "StartSound_52517010",
+    "52511020": "StartSound_52517010",
+    "52511120": "StartSound_51515020",
+    "52511320": "StartSound_64502010",
+    "52513010": "StartSound_52517010",
+    "52513020": "StartSound_52517010",
+    "52513510": "StartSound_42515010",
+    "52513520": "StartSound_42515010",
+    "52513610": "StartSound_52517010",
+    "52513620": "StartSound_52517010",
+    "52513710": "StartSound_64502010",
+    "52513720": "StartSound_64502010",
+    "53402010": "StartSound_52517010",
+    "53505010": "StartSound_51509030",
+    "54401010": "StartSound_63501020",
+    "54506010": "StartSound_54518010",
+    "54506020": "StartSound_54518010",
+    "54514010": "StartSound_41514010",
+    "54514020": "StartSound_52517010",
+    "54514120": "StartSound_44516010",
+    "54514310": "StartSound_44516010",
+    "54514320": "StartSound_44516010",
+    "61503315": "StartSound_41514010",
+    "63501010": "StartSound_63501020",
+    "63501110": "StartSound_41514010",
+    "63501510": "StartSound_44516010",
+    "63501511": "StartSound_44516010",
+    "63501520": "StartSound_44516010",
+    "63501521": "StartSound_44516010"
   },
   "perforMeta": {
     "60001": {
@@ -1779,15 +1981,13 @@
       "hit": 2
     },
     "11202110": {
-      "start": 11202110,
-      "big": 11202110
+      "start": 11202110
     },
     "11407010": {
       "hit": 1
     },
     "11407110": {
-      "hit": 1,
-      "big": 11407110
+      "hit": 1
     },
     "11407310": {
       "start": 11407310,
@@ -1801,13 +2001,11 @@
     },
     "11512110": {
       "start": 11512110,
-      "hit": 5,
-      "big": 11512110
+      "hit": 5
     },
     "11512120": {
       "start": 11512110,
-      "hit": 5,
-      "big": 11512110
+      "hit": 5
     },
     "11512310": {
       "start": 11512310,
@@ -1835,8 +2033,7 @@
       "hit": 2
     },
     "11513110": {
-      "start": 11513110,
-      "big": 11513110
+      "start": 11513110
     },
     "11513310": {
       "start": 11513310,
@@ -1849,12 +2046,10 @@
       "hit": 10
     },
     "11514110": {
-      "start": 11514110,
-      "big": 11514110
+      "start": 11514110
     },
     "11514120": {
-      "hit": 11,
-      "big": 11514110
+      "hit": 11
     },
     "11514310": {
       "start": 11514310,
@@ -1868,8 +2063,7 @@
       "hit": 3
     },
     "12515110": {
-      "start": 12515110,
-      "big": 12515110
+      "start": 12515110
     },
     "12515310": {
       "start": 12515310,
@@ -1879,8 +2073,7 @@
       "hit": 6
     },
     "12516110": {
-      "start": 12516110,
-      "big": 12516110
+      "start": 12516110
     },
     "12516310": {
       "start": 12516310,
@@ -1890,23 +2083,20 @@
       "hit": 11
     },
     "13101110": {
-      "hit": 11,
-      "big": 13101110
+      "hit": 11
     },
     "13303010": {
       "hit": 10
     },
     "13303110": {
       "start": 13303110,
-      "hit": 7,
-      "big": 13303110
+      "hit": 7
     },
     "13405010": {
       "hit": 11
     },
     "13405110": {
-      "hit": 9,
-      "big": 13405110
+      "hit": 9
     },
     "13405310": {
       "start": 13405310,
@@ -1920,15 +2110,13 @@
       "big": 135091
     },
     "13509310": {
-      "start": 13509310,
-      "big": 13509310
+      "start": 13509310
     },
     "14404010": {
       "hit": 4
     },
     "14404110": {
-      "hit": 12,
-      "big": 14404110
+      "hit": 12
     },
     "14404310": {
       "start": 14404310,
@@ -1938,8 +2126,7 @@
       "hit": 7
     },
     "14406110": {
-      "start": 14406110,
-      "big": 14406110
+      "start": 14406110
     },
     "14406310": {
       "start": 14406310,
@@ -1955,8 +2142,7 @@
     },
     "14510310": {
       "start": 14510310,
-      "hit": 12,
-      "big": 14510310
+      "hit": 12
     },
     "14511010": {
       "hit": 1
@@ -1984,8 +2170,7 @@
       "hit": 1
     },
     "21202110": {
-      "start": 21202110,
-      "big": 21202110
+      "start": 21202110
     },
     "21512010": {
       "hit": 2
@@ -1995,12 +2180,10 @@
     },
     "21512110": {
       "start": 21512110,
-      "hit": 2,
-      "big": 21512110
+      "hit": 2
     },
     "21512120": {
-      "start": 21512111,
-      "big": 21512110
+      "start": 21512111
     },
     "21512310": {
       "start": 21512310,
@@ -2014,22 +2197,19 @@
       "hit": 5
     },
     "22101110": {
-      "start": 22101110,
-      "big": 22101110
+      "start": 22101110
     },
     "22304010": {
       "hit": 2
     },
     "22304110": {
-      "start": 22304110,
-      "big": 22304110
+      "start": 22304110
     },
     "22404010": {
       "hit": 11
     },
     "22404110": {
-      "start": 22404110,
-      "big": 22404110
+      "start": 22404110
     },
     "22404310": {
       "start": 22404310,
@@ -2046,8 +2226,7 @@
       "hit": 2
     },
     "22513110": {
-      "start": 22513110,
-      "big": 22513110
+      "start": 22513110
     },
     "22513310": {
       "start": 22513310,
@@ -2057,8 +2236,7 @@
       "hit": 6
     },
     "22514110": {
-      "start": 22514110,
-      "big": 22514110
+      "start": 22514110
     },
     "22514310": {
       "start": 22514310,
@@ -2068,8 +2246,7 @@
       "hit": 2
     },
     "22515110": {
-      "start": 22515110,
-      "big": 22515110
+      "start": 22515110
     },
     "22515310": {
       "start": 22515310,
@@ -2083,13 +2260,11 @@
     },
     "22516110": {
       "start": 22516110,
-      "hit": 2,
-      "big": 22516110
+      "hit": 2
     },
     "22516120": {
       "start": 22516110,
-      "hit": 2,
-      "big": 22516110
+      "hit": 2
     },
     "22516310": {
       "start": 22516310,
@@ -2105,8 +2280,7 @@
       "hit": 10
     },
     "23405110": {
-      "start": 23405110,
-      "big": 23405110
+      "start": 23405110
     },
     "23405310": {
       "start": 23405310,
@@ -2116,8 +2290,7 @@
       "hit": 1
     },
     "23508110": {
-      "start": 23508110,
-      "big": 23508110
+      "start": 23508110
     },
     "23508310": {
       "start": 23508310,
@@ -2128,8 +2301,7 @@
       "hit": 11
     },
     "23509110": {
-      "start": 23509110,
-      "big": 23509110
+      "start": 23509110
     },
     "23509310": {
       "start": 23509310,
@@ -2142,8 +2314,7 @@
       "hit": 4
     },
     "24406110": {
-      "start": 24406110,
-      "big": 24406110
+      "start": 24406110
     },
     "24406310": {
       "start": 24406310,
@@ -2153,8 +2324,7 @@
       "hit": 4
     },
     "24510110": {
-      "start": 24510110,
-      "big": 24510110
+      "start": 24510110
     },
     "24510310": {
       "start": 24510310,
@@ -2186,15 +2356,13 @@
       "hit": 11
     },
     "31101110": {
-      "start": 31101110,
-      "big": 31101110
+      "start": 31101110
     },
     "31406010": {
       "hit": 10
     },
     "31406110": {
-      "hit": 10,
-      "big": 31406110
+      "hit": 10
     },
     "31406310": {
       "start": 31406310,
@@ -2207,13 +2375,11 @@
       "hit": 2
     },
     "31510110": {
-      "start": 31510110,
-      "big": 31510110
+      "start": 31510110
     },
     "31510120": {
       "start": 31510110,
-      "hit": 2,
-      "big": 31510110
+      "hit": 2
     },
     "31510310": {
       "start": 31510310,
@@ -2228,8 +2394,7 @@
       "hit": 11
     },
     "31511110": {
-      "start": 31511110,
-      "big": 31511110
+      "start": 31511110
     },
     "31511310": {
       "start": 31511310,
@@ -2250,8 +2415,7 @@
       "hit": 2
     },
     "31513110": {
-      "start": 31513110,
-      "big": 31513110
+      "start": 31513110
     },
     "31513310": {
       "start": 31513310,
@@ -2264,12 +2428,10 @@
       "hit": 2
     },
     "31514110": {
-      "start": 31514110,
-      "big": 31514110
+      "start": 31514110
     },
     "31514120": {
-      "start": 31514110,
-      "big": 31514110
+      "start": 31514110
     },
     "31514310": {
       "start": 31514310,
@@ -2298,15 +2460,13 @@
       "hit": 2
     },
     "32202110": {
-      "start": 32202110,
-      "big": 32202110
+      "start": 32202110
     },
     "32404010": {
       "hit": 10
     },
     "32404110": {
-      "start": 32404110,
-      "big": 32404110
+      "start": 32404110
     },
     "32404310": {
       "start": 32404310,
@@ -2316,8 +2476,7 @@
       "hit": 11
     },
     "32407110": {
-      "hit": 10,
-      "big": 32407110
+      "hit": 10
     },
     "32407310": {
       "start": 32407310,
@@ -2327,8 +2486,7 @@
       "hit": 2
     },
     "32515110": {
-      "hit": 2,
-      "big": 32515110
+      "hit": 2
     },
     "32515310": {
       "start": 32515310,
@@ -2338,8 +2496,7 @@
       "hit": 2
     },
     "32516110": {
-      "start": 32516110,
-      "big": 32516110
+      "start": 32516110
     },
     "32516310": {
       "start": 32516310,
@@ -2349,8 +2506,7 @@
       "hit": 1
     },
     "33303110": {
-      "hit": 1,
-      "big": 33303110
+      "hit": 1
     },
     "33405010": {
       "hit": 11
@@ -2360,8 +2516,7 @@
       "big": 334051
     },
     "33405310": {
-      "start": 33405310,
-      "big": 33405310
+      "start": 33405310
     },
     "33508010": {
       "hit": 11
@@ -2377,8 +2532,7 @@
       "hit": 11
     },
     "34509110": {
-      "start": 34509110,
-      "big": 34509110
+      "start": 34509110
     },
     "34509310": {
       "start": 34509310,
@@ -2388,15 +2542,13 @@
       "hit": 11
     },
     "41301110": {
-      "start": 41301110,
-      "big": 41301110
+      "start": 41301110
     },
     "41403010": {
       "hit": 1
     },
     "41403110": {
-      "start": 41403110,
-      "big": 41403110
+      "start": 41403110
     },
     "41403310": {
       "start": 41403310,
@@ -2406,8 +2558,7 @@
       "hit": 2
     },
     "41511110": {
-      "start": 41511110,
-      "big": 41511110
+      "start": 41511110
     },
     "41511310": {
       "start": 41511310,
@@ -2477,8 +2628,7 @@
       "hit": 6
     },
     "42402110": {
-      "start": 42402110,
-      "big": 42402110
+      "start": 42402110
     },
     "42402310": {
       "start": 42402310,
@@ -2491,12 +2641,10 @@
       "hit": 6
     },
     "42502110": {
-      "start": 42502110,
-      "big": 42502110
+      "start": 42502110
     },
     "42502130": {
-      "start": 42502110,
-      "big": 42502110
+      "start": 42502110
     },
     "42502310": {
       "start": 42502310,
@@ -2513,13 +2661,11 @@
       "hit": 9
     },
     "42509110": {
-      "start": 42509110,
-      "big": 42509110
+      "start": 42509110
     },
     "42509120": {
       "start": 42509120,
-      "hit": 9,
-      "big": 42509110
+      "hit": 9
     },
     "42509310": {
       "start": 42509310,
@@ -2537,13 +2683,11 @@
       "hit": 2
     },
     "42510110": {
-      "start": 42510110,
-      "big": 42510110
+      "start": 42510110
     },
     "42510120": {
       "start": 42510110,
-      "hit": 3,
-      "big": 42510110
+      "hit": 3
     },
     "42510310": {
       "start": 42510310,
@@ -2610,12 +2754,10 @@
       "big": 435031
     },
     "43503310": {
-      "start": 43503310,
-      "big": 43503310
+      "start": 43503310
     },
     "43503320": {
-      "hit": 4,
-      "big": 43503310
+      "hit": 4
     },
     "43513010": {
       "hit": 8
@@ -2660,8 +2802,7 @@
     },
     "44401110": {
       "start": 44401110,
-      "hit": 4,
-      "big": 44401110
+      "hit": 4
     },
     "44401310": {
       "start": 44401310,
@@ -2671,8 +2812,7 @@
       "hit": 6
     },
     "44403110": {
-      "hit": 12,
-      "big": 44403110
+      "hit": 12
     },
     "44403310": {
       "hit": 12,
@@ -2689,17 +2829,14 @@
     },
     "44506110": {
       "start": 44506110,
-      "hit": 5,
-      "big": 44506110
+      "hit": 5
     },
     "44506120": {
-      "start": 44506210,
-      "big": 44506110
+      "start": 44506210
     },
     "44506130": {
       "start": 44506110,
-      "hit": 5,
-      "big": 44506110
+      "hit": 5
     },
     "44506310": {
       "start": 44506310,
@@ -2719,8 +2856,7 @@
       "hit": 3
     },
     "44507110": {
-      "start": 44507110,
-      "big": 44507110
+      "start": 44507110
     },
     "44507310": {
       "start": 44507310,
@@ -2748,16 +2884,13 @@
       "big": 445081
     },
     "44508310": {
-      "start": 44508310,
-      "big": 44508310
+      "start": 44508310
     },
     "44508320": {
-      "start": 44508310,
-      "big": 44508310
+      "start": 44508310
     },
     "44508330": {
-      "start": 44508310,
-      "big": 44508310
+      "start": 44508310
     },
     "44516010": {
       "start": 44516010,
@@ -2780,8 +2913,7 @@
       "hit": 1
     },
     "51301110": {
-      "start": 51301110,
-      "big": 51301110
+      "start": 51301110
     },
     "51502010": {
       "hit": 11
@@ -2823,8 +2955,7 @@
       "hit": 2
     },
     "51507110": {
-      "start": 51507110,
-      "big": 51507110
+      "start": 51507110
     },
     "51507310": {
       "start": 51507310,
@@ -2893,8 +3024,7 @@
       "hit": 2
     },
     "51512110": {
-      "start": 51512110,
-      "big": 51512110
+      "start": 51512110
     },
     "51512310": {
       "start": 51512310,
@@ -2983,8 +3113,7 @@
       "hit": 3
     },
     "52404110": {
-      "start": 52404110,
-      "big": 52404110
+      "start": 52404110
     },
     "52404310": {
       "start": 52404310,
@@ -3006,8 +3135,7 @@
     },
     "52510110": {
       "start": 52510110,
-      "hit": 2,
-      "big": 52510110
+      "hit": 2
     },
     "52510310": {
       "start": 52510310,
@@ -3021,13 +3149,11 @@
       "hit": 4
     },
     "52511110": {
-      "start": 52511110,
-      "big": 52511110
+      "start": 52511110
     },
     "52511120": {
       "start": 52511110,
-      "hit": 13,
-      "big": 52511110
+      "hit": 13
     },
     "52511310": {
       "start": 52511310,
@@ -3104,8 +3230,7 @@
       "hit": 4
     },
     "53402110": {
-      "start": 53402110,
-      "big": 53402110
+      "start": 53402110
     },
     "53402310": {
       "start": 53402310,
@@ -3115,8 +3240,7 @@
       "hit": 2
     },
     "53505110": {
-      "start": 53505110,
-      "big": 53505110
+      "start": 53505110
     },
     "53505310": {
       "start": 53505310,
@@ -3157,12 +3281,10 @@
       "hit": 9
     },
     "54506110": {
-      "start": 54506110,
-      "big": 54506110
+      "start": 54506110
     },
     "54506120": {
-      "start": 54506120,
-      "big": 54506110
+      "start": 54506120
     },
     "54506310": {
       "start": 54506310,
@@ -3173,8 +3295,7 @@
       "big": 545061
     },
     "54506320": {
-      "start": 54506320,
-      "big": 545061
+      "start": 54506320
     },
     "54506325": {
       "start": 54506325
@@ -3353,99 +3474,268 @@
     }
   },
   "heroSkillSounds": {
+    "11202": {
+      "att": "StartSound_51509030",
+      "skill": "StartSound_51509030",
+      "ult": "StartSound_51509030"
+    },
+    "11407": {
+      "att": "StartSound_41514010",
+      "skill": "StartSound_41514010",
+      "ult": "StartSound_41514010"
+    },
+    "11512": {
+      "att": "StartSound_41514010",
+      "skill": "StartSound_44516010",
+      "ult": "StartSound_51509030"
+    },
+    "11513": {
+      "att": "StartSound_51509030",
+      "skill": "StartSound_51509030",
+      "ult": "StartSound_51509030"
+    },
+    "11514": {
+      "att": "StartSound_41518010",
+      "skill": "StartSound_41518010",
+      "ult": "StartSound_41518010"
+    },
+    "12408": {
+      "att": "StartSound_41514010",
+      "skill": "StartSound_41514010",
+      "ult": "StartSound_41514010"
+    },
+    "12515": {
+      "att": "StartSound_63501020",
+      "skill": "StartSound_63501020",
+      "ult": "StartSound_63501020"
+    },
+    "12516": {
+      "att": "StartSound_61503010",
+      "skill": "StartSound_61503010",
+      "ult": "StartSound_61503010"
+    },
+    "13101": {
+      "att": "StartSound_51502110",
+      "skill": "StartSound_51502110",
+      "ult": "StartSound_51502110"
+    },
+    "13303": {
+      "att": "StartSound_41518010",
+      "skill": "StartSound_54514030",
+      "ult": "StartSound_54514030"
+    },
+    "13405": {
+      "att": "StartSound_51502110",
+      "skill": "StartSound_54518010",
+      "ult": "StartSound_51502110"
+    },
+    "13509": {
+      "att": "StartSound_41514010",
+      "skill": "StartSound_41514010",
+      "ult": "StartSound_41514010"
+    },
+    "14404": {
+      "att": "StartSound_52517010",
+      "skill": "StartSound_44516010",
+      "ult": "StartSound_52517010"
+    },
+    "14406": {
+      "att": "StartSound_54514030",
+      "skill": "StartSound_54514030",
+      "ult": "StartSound_54514030"
+    },
+    "14510": {
+      "att": "StartSound_41514010",
+      "skill": "StartSound_44516010",
+      "ult": "StartSound_44516010"
+    },
+    "14511": {
+      "att": "StartSound_41514010",
+      "skill": "StartSound_41514010",
+      "ult": "StartSound_41514010"
+    },
+    "21202": {
+      "att": "StartSound_41514010",
+      "skill": "StartSound_41514010",
+      "ult": "StartSound_41514010"
+    },
+    "21512": {
+      "att": "StartSound_51509030",
+      "skill": "StartSound_51509030",
+      "ult": "StartSound_51509030"
+    },
+    "22101": {
+      "att": "StartSound_44516010",
+      "skill": "StartSound_44516010",
+      "ult": "StartSound_44516010"
+    },
+    "22304": {
+      "att": "StartSound_51509030",
+      "skill": "StartSound_51509030",
+      "ult": "StartSound_51509030"
+    },
+    "22404": {
+      "att": "StartSound_51502110",
+      "skill": "StartSound_51502110",
+      "ult": "StartSound_51502110"
+    },
+    "22407": {
+      "att": "StartSound_41518010",
+      "skill": "StartSound_41518010",
+      "ult": "StartSound_41518010"
+    },
+    "22513": {
+      "att": "StartSound_51509030",
+      "skill": "StartSound_51509030",
+      "ult": "StartSound_51509030"
+    },
+    "22514": {
+      "att": "StartSound_61503010",
+      "skill": "StartSound_61503010",
+      "ult": "StartSound_61503010"
+    },
+    "22515": {
+      "att": "StartSound_51509030",
+      "skill": "StartSound_51509030",
+      "ult": "StartSound_51509030"
+    },
+    "22516": {
+      "att": "StartSound_63501020",
+      "skill": "StartSound_51509030",
+      "ult": "StartSound_64502010"
+    },
+    "23405": {
+      "att": "StartSound_41518010",
+      "skill": "StartSound_41518010",
+      "ult": "StartSound_41518010"
+    },
     "23508": {
-      "ult": "StartSound_23508310"
+      "att": "StartSound_41514010",
+      "ult": "StartSound_23508310",
+      "skill": "StartSound_41514010"
     },
     "23509": {
+      "att": "StartSound_51502110",
       "skill": "StartSound_23509110",
       "ult": "StartSound_23509310"
     },
     "24406": {
+      "att": "StartSound_52517010",
       "skill": "StartSound_24406110",
       "ult": "StartSound_24406310"
     },
     "24510": {
+      "att": "StartSound_52517010",
       "skill": "StartSound_24510110",
       "ult": "StartSound_24510310"
     },
     "24511": {
+      "att": "StartSound_63501020",
       "skill": "StartSound_24511110",
       "ult": "StartSound_24511310"
     },
     "31101": {
+      "att": "StartSound_51502110",
       "skill": "StartSound_31101110",
       "ult": "StartSound_31101110"
     },
     "31406": {
+      "att": "StartSound_41518010",
+      "skill": "StartSound_41518010",
       "ult": "StartSound_31406310"
     },
     "31510": {
+      "att": "StartSound_51509030",
       "skill": "StartSound_31510110",
       "ult": "StartSound_31510310"
     },
     "31511": {
+      "att": "StartSound_51502110",
       "skill": "StartSound_31511110",
       "ult": "StartSound_31511310"
     },
     "31512": {
+      "att": "StartSound_51509030",
       "skill": "StartSound_31512110",
       "ult": "StartSound_31512310"
     },
     "31513": {
+      "att": "StartSound_51509030",
       "skill": "StartSound_31513110",
       "ult": "StartSound_31513310"
     },
     "31514": {
+      "att": "StartSound_51509030",
       "skill": "StartSound_31514110",
       "ult": "StartSound_31514310"
     },
     "31517": {
+      "att": "StartSound_51509030",
       "skill": "StartSound_31517110",
       "ult": "StartSound_31517310"
     },
     "32202": {
+      "att": "StartSound_51509030",
       "skill": "StartSound_32202110",
       "ult": "StartSound_32202110"
     },
     "32404": {
+      "att": "StartSound_41518010",
       "skill": "StartSound_32404110",
       "ult": "StartSound_32404310"
     },
     "32407": {
+      "att": "StartSound_51502110",
+      "skill": "StartSound_41518010",
       "ult": "StartSound_32407310"
     },
     "32515": {
+      "att": "StartSound_51509030",
+      "skill": "StartSound_51509030",
       "ult": "StartSound_32515310"
     },
     "32516": {
+      "att": "StartSound_51509030",
       "skill": "StartSound_32516110",
       "ult": "StartSound_32516310"
     },
+    "33303": {
+      "att": "StartSound_41514010",
+      "skill": "StartSound_41514010",
+      "ult": "StartSound_41514010"
+    },
     "33405": {
+      "att": "StartSound_51502110",
       "skill": "StartSound_33405110",
       "ult": "StartSound_33405310"
     },
     "33508": {
+      "att": "StartSound_51502110",
       "skill": "StartSound_33508110",
       "ult": "StartSound_33508110"
     },
     "34509": {
+      "att": "StartSound_51502110",
       "skill": "StartSound_34509110",
       "ult": "StartSound_34509310"
     },
     "41301": {
+      "att": "StartSound_51502110",
       "skill": "StartSound_41301110",
       "ult": "StartSound_41301110"
     },
     "41403": {
+      "att": "StartSound_41514010",
       "skill": "StartSound_41403110",
       "ult": "StartSound_41403310"
     },
     "41511": {
+      "att": "StartSound_51509030",
       "skill": "StartSound_41511110",
       "ult": "StartSound_41511310"
     },
     "41512": {
+      "att": "StartSound_51509030",
       "skill": "StartSound_41512110",
       "ult": "StartSound_41512310"
     },
@@ -3460,18 +3750,22 @@
       "ult": "StartSound_41518310"
     },
     "42402": {
+      "att": "StartSound_61503010",
       "skill": "StartSound_42402110",
       "ult": "StartSound_42402310"
     },
     "42502": {
+      "att": "StartSound_61503010",
       "skill": "StartSound_42502110",
       "ult": "StartSound_42502310"
     },
     "42509": {
+      "att": "StartSound_54518010",
       "skill": "StartSound_42509110",
       "ult": "StartSound_42509310"
     },
     "42510": {
+      "att": "StartSound_41518010",
       "skill": "StartSound_42510110",
       "ult": "StartSound_42510310"
     },
@@ -3481,14 +3775,17 @@
       "ult": "StartSound_42515310"
     },
     "43501": {
+      "att": "StartSound_41514010",
       "skill": "StartSound_43501110",
       "ult": "StartSound_43501110"
     },
     "43503": {
+      "att": "StartSound_51509030",
       "skill": "StartSound_43503110",
       "ult": "StartSound_43503310"
     },
     "43513": {
+      "att": "StartSound_53516010",
       "skill": "StartSound_43513110",
       "ult": "StartSound_43513310"
     },
@@ -3498,18 +3795,27 @@
       "ult": "StartSound_43517310"
     },
     "44401": {
+      "att": "StartSound_52517010",
       "skill": "StartSound_44401110",
       "ult": "StartSound_44401310"
     },
+    "44403": {
+      "att": "StartSound_61503010",
+      "skill": "StartSound_44516010",
+      "ult": "StartSound_44516010"
+    },
     "44506": {
+      "att": "StartSound_52517010",
       "skill": "StartSound_44506110",
       "ult": "StartSound_44506310"
     },
     "44507": {
+      "att": "StartSound_63501020",
       "skill": "StartSound_44507110",
       "ult": "StartSound_44507310"
     },
     "44508": {
+      "att": "StartSound_61503010",
       "skill": "StartSound_44508110",
       "ult": "StartSound_44508310"
     },
@@ -3519,30 +3825,37 @@
       "ult": "StartSound_44516310"
     },
     "51301": {
+      "att": "StartSound_41514010",
       "skill": "StartSound_51301110",
       "ult": "StartSound_51301110"
     },
     "51502": {
+      "att": "StartSound_51502110",
       "skill": "StartSound_51502110",
       "ult": "StartSound_51502310"
     },
     "51507": {
+      "att": "StartSound_51509030",
       "skill": "StartSound_51507110",
       "ult": "StartSound_51507310"
     },
     "51508": {
+      "att": "StartSound_51502110",
       "skill": "StartSound_51508110",
       "ult": "StartSound_51508310"
     },
     "51509": {
+      "att": "StartSound_41514010",
       "skill": "StartSound_51509110",
       "ult": "StartSound_51509310"
     },
     "51512": {
+      "att": "StartSound_51509030",
       "skill": "StartSound_51512110",
       "ult": "StartSound_51512310"
     },
     "51515": {
+      "att": "StartSound_52517010",
       "skill": "StartSound_51515110",
       "ult": "StartSound_51515130"
     },
@@ -3551,23 +3864,38 @@
       "skill": "StartSound_51519110",
       "ult": "StartSound_51519310"
     },
+    "52403": {
+      "att": "StartSound_41514010",
+      "skill": "StartSound_61503010",
+      "ult": "StartSound_61503010"
+    },
     "52404": {
+      "att": "StartSound_63501020",
       "skill": "StartSound_52404110",
       "ult": "StartSound_52404310"
     },
     "52501": {
+      "att": "StartSound_51509030",
       "skill": "StartSound_52501110",
       "ult": "StartSound_52501310"
     },
     "52510": {
+      "att": "StartSound_63501020",
       "skill": "StartSound_52510110",
       "ult": "StartSound_52510310"
     },
     "52511": {
+      "att": "StartSound_52517010",
       "skill": "StartSound_52511110",
       "ult": "StartSound_52511310"
     },
+    "52512": {
+      "att": "StartSound_51515020",
+      "skill": "StartSound_51515020",
+      "ult": "StartSound_51515020"
+    },
     "52513": {
+      "att": "StartSound_52517010",
       "skill": "StartSound_52513110",
       "ult": "StartSound_52513310"
     },
@@ -3578,10 +3906,12 @@
       "chase": "StartSound_52517310"
     },
     "53402": {
+      "att": "StartSound_52517010",
       "skill": "StartSound_53402110",
       "ult": "StartSound_53402310"
     },
     "53505": {
+      "att": "StartSound_51509030",
       "skill": "StartSound_53505110",
       "ult": "StartSound_53505310"
     },
@@ -3591,14 +3921,17 @@
       "ult": "StartSound_53516310"
     },
     "54401": {
+      "att": "StartSound_63501020",
       "skill": "StartSound_54401110",
       "ult": "StartSound_54401110"
     },
     "54506": {
+      "att": "StartSound_54518010",
       "skill": "StartSound_54506110",
       "ult": "StartSound_54506310"
     },
     "54514": {
+      "att": "StartSound_41514010",
       "skill": "StartSound_54514110",
       "ult": "StartSound_54514310"
     },
@@ -3618,6 +3951,7 @@
       "ult": "StartSound_62504310"
     },
     "63501": {
+      "att": "StartSound_63501020",
       "skill": "StartSound_63501110",
       "ult": "StartSound_63501310"
     },
@@ -3626,19 +3960,63 @@
       "skill": "StartSound_64502110",
       "ult": "StartSound_64502310"
     },
+    "5150211": {
+      "att": "StartSound_51502110",
+      "skill": "StartSound_51502510",
+      "ult": "StartSound_51502510"
+    },
+    "5151911": {
+      "att": "StartSound_51519610",
+      "skill": "StartSound_51519510",
+      "ult": "StartSound_51519710"
+    },
+    "5251311": {
+      "att": "StartSound_52517010",
+      "skill": "StartSound_52513510",
+      "ult": "StartSound_52513710"
+    },
+    "115121_1": {
+      "att": "StartSound_41514010",
+      "skill": "StartSound_44516010",
+      "ult": "StartSound_51509030"
+    },
+    "115141_1": {
+      "att": "StartSound_41518010",
+      "skill": "StartSound_51502110",
+      "ult": "StartSound_41518010"
+    },
+    "145111_1": {
+      "att": "StartSound_41514010",
+      "skill": "StartSound_41514010",
+      "ult": "StartSound_41514010"
+    },
+    "215121_1": {
+      "att": "StartSound_51509030",
+      "skill": "StartSound_51509030",
+      "ult": "StartSound_51509030"
+    },
+    "225161_1": {
+      "att": "StartSound_63501020",
+      "skill": "StartSound_51509030",
+      "ult": "StartSound_64502010"
+    },
     "245111_1": {
+      "att": "StartSound_63501020",
       "skill": "StartSound_24511110",
       "ult": "StartSound_24511310"
     },
     "315101_1": {
+      "att": "StartSound_51509030",
       "skill": "StartSound_31510110",
       "ult": "StartSound_31510310"
     },
     "315141_1": {
+      "att": "StartSound_51509030",
       "skill": "StartSound_31514110",
       "ult": "StartSound_31514310"
     },
     "415121_1": {
+      "att": "StartSound_51509030",
       "skill": "StartSound_41512110",
       "ult": "StartSound_41512310"
     },
@@ -3648,14 +4026,17 @@
       "ult": "StartSound_41514320"
     },
     "425021_2": {
+      "att": "StartSound_61503010",
       "skill": "StartSound_42502110",
       "ult": "StartSound_42502310"
     },
     "425091_1": {
+      "att": "StartSound_54518010",
       "skill": "StartSound_42509120",
       "ult": "StartSound_42509310"
     },
     "425101_1": {
+      "att": "StartSound_51509030",
       "skill": "StartSound_42510110",
       "ult": "StartSound_42510310"
     },
@@ -3665,33 +4046,42 @@
       "ult": "StartSound_42515320"
     },
     "435031_1": {
-      "skill": "StartSound_43503210"
+      "att": "StartSound_51509030",
+      "skill": "StartSound_43503210",
+      "ult": "StartSound_52517010"
     },
     "435131_1": {
+      "att": "StartSound_53516010",
       "skill": "StartSound_43513110",
       "ult": "StartSound_43513310"
     },
     "445061_1": {
+      "att": "StartSound_52517010",
       "skill": "StartSound_44506210",
       "ult": "StartSound_44506230"
     },
     "445061_2": {
+      "att": "StartSound_52517010",
       "skill": "StartSound_44506110",
       "ult": "StartSound_44506310"
     },
     "445081_1": {
+      "att": "StartSound_61503010",
       "skill": "StartSound_44508110",
       "ult": "StartSound_44508310"
     },
     "445081_2": {
+      "att": "StartSound_61503010",
       "skill": "StartSound_44508110",
       "ult": "StartSound_44508310"
     },
     "515021_1": {
+      "att": "StartSound_51502110",
       "skill": "StartSound_51502110",
       "ult": "StartSound_51502310"
     },
     "515091_1": {
+      "att": "StartSound_41514010",
       "skill": "StartSound_51509110",
       "ult": "StartSound_51509320"
     },
@@ -3706,10 +4096,12 @@
       "ult": "StartSound_51515320"
     },
     "525111_1": {
+      "att": "StartSound_52517010",
       "skill": "StartSound_52511110",
       "ult": "StartSound_52511310"
     },
     "525131_1": {
+      "att": "StartSound_52517010",
       "skill": "StartSound_52513110",
       "ult": "StartSound_52513310"
     },
@@ -3719,10 +4111,12 @@
       "ult": "StartSound_53516320"
     },
     "545061_1": {
+      "att": "StartSound_54518010",
       "skill": "StartSound_54506120",
       "ult": "StartSound_54506320"
     },
     "545141_1": {
+      "att": "StartSound_52517010",
       "skill": "StartSound_54514110",
       "ult": "StartSound_54514310"
     },
@@ -3735,6 +4129,16 @@
       "att": "StartSound_63501020",
       "skill": "StartSound_63501120",
       "ult": "StartSound_63501320"
+    },
+    "5150211_1": {
+      "att": "StartSound_51502110",
+      "skill": "StartSound_51502510",
+      "ult": "StartSound_51502510"
+    },
+    "5251311_1": {
+      "att": "StartSound_52517010",
+      "skill": "StartSound_52513510",
+      "ult": "StartSound_52513710"
     }
   },
   "supportVoices": {

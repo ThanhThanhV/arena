@@ -6,7 +6,7 @@ import { GameApi } from '../core/api.js';
 import { renderEquipIcon, renderItemIcon, renderRelicIcon, renderSigilIcon, renderTalentIcon } from '../engine/icons.js';
 import { growKeepTop, hasHvbvUi, itemCell, mountHvbvScreen, mountItem, openHvbvScreen, stackPanel, uiTex } from '../engine/csb-ui.js';
 import { fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
-import { openComicConfirmModal, openShopBuyModal } from '../core/confirm.js';
+import { openComicConfirmModal, openShopBuyModal, openTipsSelectModal, showRewardPopup } from '../core/confirm.js';
 import { openHvbvRuneCompose, openHvbvRuneList, openHvbvRuneRecast, runeIconUrl, sigilQuality } from './sigil.js';
 import { talentQuality } from './talent.js';
 import { cardCell, openBulkResolveDuelCardsPopup, openDuelCardTipsPopup } from './dueldisk.js';
@@ -331,6 +331,7 @@ export async function renderHvbvBag(hooks) {
                     window.dispatchEvent(new Event('hvbv:refresh-bag-dot'));
                     await refreshState();
                     rerenderBag();
+                    await showRewardPopup(res, { title: 'MỞ NHANH RƯƠNG', subtitle: res.message || '' });
                 } catch (err) { showToast(err.message || 'Không mở nhanh được rương.', true); }
             });
         });
@@ -357,6 +358,7 @@ export async function renderHvbvBag(hooks) {
                     window.dispatchEvent(new Event('hvbv:refresh-bag-dot'));
                     await refreshState();
                     rerenderBag();
+                    await showRewardPopup(res, { title: 'GHÉP MẢNH THÀNH CÔNG', subtitle: res.message || '' });
                 } catch (err) { showToast(err.message || 'Không ghép nhanh được mảnh.', true); }
             });
         });
@@ -379,6 +381,11 @@ export async function renderHvbvBag(hooks) {
                     showToast(res.message);
                     await refreshState();
                     rerenderBag();
+                    await showRewardPopup(res, {
+                        title: 'BÁN NHANH TRANG BỊ',
+                        subtitle: res.message || '',
+                        fallbackItems: estGold > 0 ? [{ itemId: 8001, name: 'Vàng', icon: 8001, quality: 3, count: estGold }] : [],
+                    });
                 } catch (err) { showToast(err.message || 'Không bán nhanh được trang bị.', true); }
             });
         });
@@ -491,6 +498,11 @@ async function openHvbvEquipTips(eq) {
                         ui.close();
                         await refreshState();
                         if (eq.onChanged) eq.onChanged();
+                        await showRewardPopup(res, {
+                            title: 'BÁN TRANG BỊ',
+                            subtitle: res.message || '',
+                            fallbackItems: eq.sellPrice > 0 ? [{ itemId: 8001, name: 'Vàng', icon: 8001, quality: 3, count: eq.sellPrice }] : [],
+                        });
                     } catch (err) { showToast(err.message || 'Không bán được trang bị.', true); }
                 });
             };
@@ -531,38 +543,9 @@ async function openOriginalBagItemTips(it, onChanged) {
     if (it.describe) items.push(accountBlock(ui, it.describe));
     if (it.sellPrice > 0) items.push(accountBlock(ui, `Giá bán: ${fmtCompact(it.sellPrice)} Vàng / cái`, '#8a4b00'));
 
-    let chosenIdx = it.selectorBox && (it.giftChoices || []).length ? 0 : null;
-    if (it.selectorBox && (it.giftChoices || []).length) {
-        const wrap = document.createElement('div');
-        wrap.className = 'hvu';
-        wrap.style.cssText = 'position:relative;width:440px;display:flex;flex-wrap:wrap;gap:6px;padding:6px 4px;pointer-events:auto';
-        const refresh = () => {
-            wrap.querySelectorAll('[data-choice]').forEach(el => {
-                const active = Number(el.dataset.choice) === chosenIdx;
-                el.style.borderColor = active ? '#f59e0b' : 'rgba(130,86,32,.45)';
-                el.style.background = active ? 'rgba(245,158,11,.28)' : 'rgba(60,36,12,.14)';
-                el.style.color = active ? '#7c2d12' : '#4a280a';
-            });
-        };
-        it.giftChoices.forEach(c => {
-            const chip = document.createElement('button');
-            chip.type = 'button';
-            chip.dataset.choice = String(c.index);
-            chip.className = 'hvu-clickable';
-            chip.style.cssText = 'padding:5px 10px;border-radius:8px;border:2px solid rgba(130,86,32,.45);font:700 15px HVBV-UTM,sans-serif;cursor:pointer';
-            chip.textContent = `${c.name} ×${c.count}`;
-            chip.onclick = (ev) => { ev.stopPropagation(); chosenIdx = c.index; refresh(); };
-            wrap.appendChild(chip);
-        });
-        refresh();
-        const rows = Math.max(1, Math.ceil(it.giftChoices.length / 2));
-        wrap.style.height = `${Math.min(200, rows * 40 + 16)}px`;
-        wrap.style.overflowY = 'auto';
-        items.push(wrap);
-    }
-
     const canUse = Boolean(it.usable);
     const canSell = Number(it.sellPrice || 0) > 0;
+    const isSelectorBox = Boolean(it.selectorBox && (it.giftChoices || []).length);
     const maxQty = Math.max(1, Math.min(canUse ? 100 : 9999, Number(it.count || 1)));
     let qty = 1;
     let qtyLabelEl = null;
@@ -570,10 +553,10 @@ async function openOriginalBagItemTips(it, onChanged) {
     let sellTextEl = null;
     const syncQtyLabels = () => {
         if (qtyLabelEl) qtyLabelEl.textContent = `${qty} / ${maxQty}`;
-        if (useTextEl) useTextEl.textContent = it.selectorBox ? `Chọn ×${qty}` : `Mở ×${qty}`;
+        if (useTextEl) useTextEl.textContent = isSelectorBox ? 'Chọn nhận' : `Mở ×${qty}`;
         if (sellTextEl) sellTextEl.textContent = `Bán ×${qty}`;
     };
-    if ((canUse || canSell) && maxQty > 1) {
+    if (!isSelectorBox && (canUse || canSell) && maxQty > 1) {
         const qtyRow = document.createElement('div');
         qtyRow.className = 'hvu';
         qtyRow.style.cssText = 'position:relative;width:440px;height:44px;display:flex;align-items:center;justify-content:center;gap:8px;pointer-events:auto';
@@ -602,22 +585,63 @@ async function openOriginalBagItemTips(it, onChanged) {
         if (btns) {
             btns.show('Button_use', canUse);
             btns.show('Button_sell', canSell);
-            useTextEl = btns.text('Text_use', it.selectorBox ? 'Chọn nhận' : 'Mở rương');
+            useTextEl = btns.text('Text_use', isSelectorBox ? 'Chọn nhận' : 'Mở rương');
             sellTextEl = btns.text('Text_sell', 'Bán ×1');
             syncQtyLabels();
             if (canUse) {
-                btns.click('Button_use', () => withActionLock(async () => {
-                    try {
-                        const res = await GameApi.useOriginalBagItem(it.itemId, qty, chosenIdx);
-                        const got = (res.award || []).map(a => `${a.name} ×${a.count}`).join(', ');
-                        showToast(got ? `${res.message} Nhận: ${got}` : res.message);
+                btns.click('Button_use', async () => {
+                    if (isSelectorBox) {
                         ui.close();
-                        document.dispatchEvent(new Event('classic:original-heroes-changed'));
+                        await openTipsSelectModal({
+                            choices: it.giftChoices.map((c) => ({
+                                choiceId: c.index,
+                                itemId: c.itemId,
+                                name: c.name,
+                                iconUrl: `/classic-game/res/icon/Item/item_${c.icon || c.itemId}.png`,
+                                quality: c.quality || q,
+                                packCount: c.count,
+                            })),
+                            maxQty: Math.max(1, Math.min(100, Number(it.count || 1))),
+                            allowQty: Number(it.count || 1) > 1,
+                            confirmLabel: 'Nhận',
+                            onConfirm: async ({ choice, quantity }) => {
+                                let ok = false;
+                                await withActionLock(async () => {
+                                    try {
+                                        const res = await GameApi.useOriginalBagItem(it.itemId, quantity, choice.choiceId);
+                                        const got = (res.award || []).map((a) => `${a.name} ×${a.count}`).join(', ');
+                                        showToast(got ? `${res.message} Nhận: ${got}` : res.message);
+                                        document.dispatchEvent(new Event('classic:original-heroes-changed'));
+                                        if (onChanged) await onChanged();
+                                        ok = true;
+                                        await showRewardPopup(res, {
+                                            title: 'MỞ HỘP QUÀ',
+                                            subtitle: it.name || '',
+                                            fallbackItems: [{ itemId: choice.itemId, name: choice.name, icon: choice.iconUrl, quality: choice.quality || q, count: (choice.packCount || 1) * quantity }],
+                                        });
+                                    } catch (e) {
+                                        showToast(e.message || 'Không thể mở hộp quà', true);
+                                    }
+                                });
+                                return ok;
+                            },
+                        });
+                        return;
+                    }
+                    await withActionLock(async () => {
+                        try {
+                            const res = await GameApi.useOriginalBagItem(it.itemId, qty, null);
+                            const got = (res.award || []).map(a => `${a.name} ×${a.count}`).join(', ');
+                            showToast(got ? `${res.message} Nhận: ${got}` : res.message);
+                            ui.close();
+                            document.dispatchEvent(new Event('classic:original-heroes-changed'));
                         window.dispatchEvent(new Event('hvbv:refresh-bag-dot'));
                         await refreshState();
                         if (onChanged) onChanged();
-                    } catch (err) { showToast(err.message || 'Không sử dụng được vật phẩm', true); }
-                }));
+                            await showRewardPopup(res, { title: 'MỞ VẬT PHẨM', subtitle: it.name || '' });
+                        } catch (err) { showToast(err.message || 'Không sử dụng được vật phẩm', true); }
+                    });
+                });
             }
             if (canSell) {
                 btns.click('Button_sell', () => withActionLock(async () => {
@@ -628,6 +652,11 @@ async function openOriginalBagItemTips(it, onChanged) {
                         window.dispatchEvent(new Event('hvbv:refresh-bag-dot'));
                         await refreshState();
                         if (onChanged) onChanged();
+                        await showRewardPopup(res, {
+                            title: 'BÁN VẬT PHẨM',
+                            subtitle: res.message || '',
+                            fallbackItems: (it.sellPrice || 0) > 0 ? [{ itemId: 8001, name: 'Vàng', icon: 8001, quality: 3, count: Number(it.sellPrice) * qty }] : [],
+                        });
                     } catch (err) { showToast(err.message || 'Không bán được vật phẩm', true); }
                 }));
             }
@@ -664,6 +693,7 @@ async function openOriginalShardCompose(s, onChanged) {
             window.dispatchEvent(new Event('hvbv:refresh-bag-dot'));
             await refreshState();
             if (onChanged) onChanged();
+            await showRewardPopup(res, { title: 'GHÉP MẢNH ANH HÙNG', subtitle: res.message || '' });
         } catch (err) { showToast(err.message || 'Không ghép được mảnh anh hùng', true); }
     });
 }
@@ -730,6 +760,11 @@ export async function openHvbvTalentTips(groupKey) {
                 ui.close();
                 await refreshState({ force: true });
                 rerenderBag();
+                await showRewardPopup(res, {
+                    title: 'TÁCH THIÊN PHÚ',
+                    subtitle: `${t.name} ${ROMAN[t.grade]}`,
+                    fallbackItems: [{ itemId: 8028, name: 'Mảnh Ấn Ký', icon: 8028, quality: 4, count: per }],
+                });
             } catch (e) { showToast(e.message, true); }
         });
     });
@@ -742,6 +777,11 @@ export async function openHvbvTalentTips(groupKey) {
                 ui.close();
                 await refreshState({ force: true });
                 rerenderBag();
+                await showRewardPopup(res, {
+                    title: 'GHÉP THIÊN PHÚ',
+                    subtitle: res.message || '',
+                    fallbackItems: [{ name: `${t.name} ${ROMAN[t.grade + 1] || ''}`, iconHtml: renderTalentIcon(t.talentCode, t.grade + 1, 100), quality: talentQuality(t.grade + 1), count: 1, desc: t.description || '' }],
+                });
             } catch (e) { showToast(e.message, true); }
         });
     });
@@ -761,8 +801,70 @@ const SIGIL_SHARDS = { GREEN: 300, BLUE: 1500, PURPLE: 7500, RED: 50000, GOLD: 5
 const ATTR_ICON = { 'HP': 2, 'Công': 3, 'Thủ': 4, 'Tốc Độ': 5, 'Bạo kích': 102, 'ST Bạo': 106, 'Miễn Thương': 110, 'CX Hiệu ứng': 108, 'Kháng H.Ứng': 109 };
 
 /**
+ * Popup thông báo rõ nguyên liệu Tinh Luyện Ấn Ký (TAB_RuneRefine) + hiệu quả cộng thêm rồi mới xác nhận tinh luyện.
+ */
+export async function confirmAndRefineOriginalRune(sigilId, sg = null, onSuccess = null) {
+    let preview;
+    try {
+        preview = await GameApi.getOriginalRuneRefinePreview(sigilId);
+    } catch (e) {
+        showToast(e.message || 'Không tải được thông tin Tinh Luyện Ấn Ký.', true);
+        return false;
+    }
+    if (!preview || !preview.canRefine) {
+        showToast(preview?.nextBonusDesc || 'Ấn Ký không thể Tinh Luyện thêm.', true);
+        return false;
+    }
+
+    const fmtNum = (n) => Number(n || 0).toLocaleString('vi-VN');
+    const costLines = (preview.costs || []).map((c) => {
+        const enough = Number(c.owned || 0) >= Number(c.required || 0);
+        return `• ${c.name}: có ${fmtNum(c.owned)} / cần ${fmtNum(c.required)} ${enough ? '✓' : '(Thiếu)'}`;
+    });
+    const descLines = [
+        preview.nextBonusDesc || `Tinh luyện lên +${preview.nextRefineLevel}`,
+        '',
+        'Nguyên liệu cần thiết (TAB_RuneRefine):',
+        ...(costLines.length ? costLines : ['• Đá Tinh Luyện Ấn Ký (1057)']),
+    ];
+
+    let subText = '';
+    if (preview.hasAllItems) {
+        subText = 'Đủ nguyên liệu trong túi — xác nhận sẽ tiêu hao nguyên liệu trên.';
+    } else if (Number(preview.playerGems || 0) >= Number(preview.fallbackGemCost || 0)) {
+        subText = `Chưa đủ nguyên liệu — có thể bù bằng ${fmtNum(preview.fallbackGemCost)} Kim Cương (hiện có ${fmtNum(preview.playerGems)} KC).`;
+    } else {
+        subText = `Không đủ nguyên liệu và không đủ ${fmtNum(preview.fallbackGemCost)} Kim Cương (hiện có ${fmtNum(preview.playerGems)} KC).`;
+    }
+
+    const iconUrl = runeIconUrl(sg || { grade: preview.gradeName === 'Vàng' ? 'GOLD' : 'RED' });
+    const ok = await openComicConfirmModal({
+        ribbonPrefix: 'Tinh Luyện',
+        ribbonAccent: `+${preview.nextRefineLevel}/${preview.maxRefineLevel}`,
+        avatarHtml: `<img src="${iconUrl}" alt="" style="width:62px;height:62px;object-fit:contain">`,
+        title: `${preview.sigilName} (${preview.gradeName}) +${preview.currentRefineLevel} → +${preview.nextRefineLevel}`,
+        desc: descLines.join('\n'),
+        sub: subText,
+        confirmLabel: preview.hasAllItems ? 'Xác nhận Tinh Luyện' : `Dùng ${fmtNum(preview.fallbackGemCost)} KC`,
+        cancelLabel: 'Hủy',
+    });
+    if (!ok) return false;
+
+    try {
+        const res = await GameApi.refineOriginalRune(sigilId);
+        showToast(res?.message || `Tinh Luyện Ấn Ký lên +${preview.nextRefineLevel} thành công!`);
+        await refreshState({ force: true });
+        if (typeof onSuccess === 'function') await onSuccess(res);
+        return true;
+    } catch (e) {
+        showToast(e.message || 'Không tinh luyện được Ấn Ký.', true);
+        return false;
+    }
+}
+
+/**
  * @param {number} sigilId
- * @param {{hero?:object, slotIndex?:number, equipped?:boolean, sigil?:object, onChange?:Function, onChanged?:Function}} ctx
+ * @param {{hero?:object, slotIndex?:number, equipped?:boolean, sigil?:object, fromRuneList?:boolean, onChange?:Function, onChanged?:Function}} ctx
  */
 export async function openHvbvRuneTips(sigilId, ctx = {}) {
     const targetId = Number(sigilId);
@@ -861,13 +963,10 @@ export async function openHvbvRuneTips(sigilId, ctx = {}) {
         openHvbvRuneRecast(sg.id, { sigil: sg, onChanged: notifyChanged });
     });
     const runRefine = () => withActionLock(async () => {
-        try {
-            const res = await GameApi.refineOriginalRune(sg.id);
-            showToast(res?.message || `Tinh Luyện Ấn Ký lên +${refLv + 1} thành công!`);
+        await confirmAndRefineOriginalRune(sg.id, sg, async () => {
             ui.close();
-            await refreshState({ force: true });
             await notifyChanged();
-        } catch (e) { showToast(e.message || 'Không tinh luyện được Ấn Ký.', true); }
+        });
     });
     bp.click('Button_hardening', runRefine);
 
@@ -891,6 +990,7 @@ export async function openHvbvRuneTips(sigilId, ctx = {}) {
         }
         bp.click('Button_change', () => {
             ui.close();
+            if (ctx.fromRuneList) return; // Đã có danh sách UIMyHeroRune mở sẵn bên dưới
             if (typeof ctx.onChange === 'function') ctx.onChange();
             else openHvbvRuneList(ctx.hero, ctx.slotIndex, {});
         });
@@ -951,6 +1051,11 @@ export async function openHvbvRuneTips(sigilId, ctx = {}) {
                     ui.close();
                     await refreshState({ force: true });
                     await notifyChanged();
+                    await showRewardPopup(res, {
+                        title: 'PHÂN GIẢI ẤN KÝ',
+                        subtitle: `${sg.typeName} (${sg.gradeName})`,
+                        fallbackItems: [{ itemId: 8028, name: 'Mảnh Ấn Ký', icon: 8028, quality: 4, count: gain }],
+                    });
                 } catch (e) { showToast(e.message, true); }
             });
         });
@@ -1126,11 +1231,15 @@ export async function openHvbvSkillShop(onClose) {
                     }
                     withActionLock(async () => {
                         try {
-                            await GameApi.craftTalentItems(t.code, qty, mode);
+                            const res = await GameApi.craftTalentItems(t.code, qty, mode);
                             showToast(`Đã mua [${t.name} I ×${qty}] — xem trong Túi › Thiên Phú.`);
                             await refreshState({ force: true });
                             rerenderBag();
                             draw();
+                            await showRewardPopup(res, {
+                                title: 'MUA KỸ NĂNG THIÊN PHÚ',
+                                fallbackItems: [{ name: `${t.name} I`, iconHtml: renderTalentIcon(t.code, 1, 100), quality: talentQuality(1), count: qty, desc: t.description || '' }],
+                            });
                         } catch (e) { showToast(e.message, true); }
                     });
                 };

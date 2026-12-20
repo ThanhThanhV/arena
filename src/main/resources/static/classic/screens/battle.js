@@ -736,15 +736,21 @@ export async function playBattle(report, opts) {
             AudioEngine.stopCombatAudio();
         });
         const ff = ui.el('Text_ff');
+        // Tách speedLevel hiển thị (×1/×2/×3) khỏi hệ số tốc độ thực tế để ×2/×3 mượt và không bị trôi lượt quá nhanh
+        const speedScaleOf = (lvl) => (lvl === 3 ? 2.15 : (lvl === 2 ? 1.60 : 1.0));
         const savedSpeed = Number(localStorage.getItem(SPEED_STORAGE_KEY) || '1');
-        stage.speed = savedSpeed === 3 ? 3 : (savedSpeed === 2 ? 2 : 1);
-        const paintSpeed = () => { if (ff) ui.text(ff, `×${stage.speed}`); };
+        let speedLevel = savedSpeed === 3 ? 3 : (savedSpeed === 2 ? 2 : 1);
+        stage._speedLevel = speedLevel;
+        stage.speed = speedScaleOf(speedLevel);
+        const paintSpeed = () => { if (ff) ui.text(ff, `×${speedLevel}`); };
         ui.click('Button_ff', () => {
-            stage.speed = stage.speed === 1 ? 2 : (stage.speed === 2 ? 3 : 1);
+            speedLevel = speedLevel === 1 ? 2 : (speedLevel === 2 ? 3 : 1);
+            stage._speedLevel = speedLevel;
+            stage.speed = speedScaleOf(speedLevel);
             if (supUpStage) supUpStage.speed = stage.speed;
             if (bigMoveDownOverlay?.stage) bigMoveDownOverlay.stage.speed = stage.speed;
             if (bigMoveUpOverlay?.stage) bigMoveUpOverlay.stage.speed = stage.speed;
-            try { localStorage.setItem(SPEED_STORAGE_KEY, String(stage.speed)); } catch { /* bỏ qua */ }
+            try { localStorage.setItem(SPEED_STORAGE_KEY, String(speedLevel)); } catch { /* bỏ qua */ }
             paintSpeed();
         });
         paintSpeed();
@@ -892,6 +898,10 @@ export async function playBattle(report, opts) {
     // ------------------------------------------------ dựng đội hình
     const units = new Map();
     const fx = await loadEffects();
+    if (stage) {
+        // Nạp trước hiệu ứng Spine hồi máu chuẩn APK dùng chung cho hồi máu bị động/lai/thiếu HitEffect
+        stage.loadData('seffect_24510110111', FX_DIR).catch(() => {});
+    }
     AudioEngine.preloadBattleAudio(report.initialUnits || [], fx);
     const anchors = fx.anchors || {};
     await Promise.all(report.initialUnits.map(async (u) => {
@@ -910,6 +920,7 @@ export async function playBattle(report, opts) {
         const rawModelKey = rawModel ? rawModel.replace('sanim_', '') : '';
         const modelKey = model ? model.replace('sanim_', '') : rawModelKey;
         unit.modelKey = modelKey;
+        unit.portraitModelKey = modelKey;
         unit.anchor = (modelKey && (anchors[modelKey] || anchors[modelKey.split('_')[0]])) || null;
         // Giữ nguyên modelKey gốc (vd Gojo 525171) ngay cả khi chưa có PNG Spine để banner, ảnh đại diện & âm thanh kỹ năng luôn chuẩn xác.
         const templateId = String(u.templateCode || '').match(/\d{5,}/)?.[0];
@@ -928,7 +939,7 @@ export async function playBattle(report, opts) {
                 : unit.actor.h;
             unit.actor.st.addListener({ event: (_e, ev) => { if (unit.onEvent) unit.onEvent(ev.data.name); } });
         }
-        // Nạp sẵn TOÀN BỘ hiệu ứng chiêu của tướng (gồm cả các stage phụ cho chiêu đa giai đoạn như Kirito/Asta/Orihime/Sesshomaru/Dạ Ma Nữ)
+        // Nạp sẵn TOÀN BỘ hiệu ứng chiêu của tướng (gồm cả các stage phụ & hình thái Biến Hình TYPE_108 nếu có trong trận)
         const preloadIds = new Set();
         const collectIds = (pfObj) => {
             if (!pfObj) return;
@@ -939,6 +950,27 @@ export async function playBattle(report, opts) {
             if (Array.isArray(pfObj.stages)) pfObj.stages.forEach(collectIds);
         };
         Object.values(unit.perf).forEach(collectIds);
+        // Preload Spine & VFX cho mọi model biến hình (Songoku 5150211, Asta 5151911, Orochi 5251311...)
+        const transformModels = new Set();
+        for (const ev of (report.events || [])) {
+            if (ev.type === 'TRANSFORM' && ev.transformModelKey
+                    && (ev.actorUnitId === u.unitId || ev.targetUnitId === u.unitId)) {
+                transformModels.add(ev.transformModelKey);
+            }
+        }
+        transformModels.forEach((tm) => {
+            if (tm && tm !== model) {
+                stage.loadData(tm).catch(() => {});
+            }
+            const tKey = String(tm || '').replace(/^sanim_/, '');
+            if (tKey && fx[tKey]) {
+                Object.values(fx[tKey]).forEach(collectIds);
+            }
+            if (tKey.startsWith('5151911')) {
+                // TAB_Buffer[51519211].u_BuffEffect = {{50}} (Hào quang Hình thái Ác Ma của Asta)
+                stage.loadData('sbuff_50', BUFF_FX_DIR).catch(() => {});
+            }
+        });
         preloadIds.forEach(id => { stage.loadData(`seffect_${id}`, FX_DIR).catch(() => {}); });
         // Dựng cụm HUD trên đầu tướng chuẩn 100% Hero.csb Panel_title (huy hiệu hệ 36×36 + pill cấp 50×14 chỉ số cấp + thanh HP 70×8 ruột 66×4 + dải icon buff 19×19 dưới thanh HP)
         const hudEl = document.createElement('div');
@@ -1535,7 +1567,7 @@ export async function playBattle(report, opts) {
                 row.style.height = '116px';
                 const dead = Boolean(u.actor?.dead || u.hp <= 0);
                 if (dead) row.style.filter = 'grayscale(1) opacity(.68)';
-                const modelId = String(u.model || '').replace(/^sanim_/, '');
+                const modelId = String(u.portraitModelKey || u.model || '').replace(/^sanim_/, '');
                 const headHost = row.querySelector('[data-n="Panel_head"]');
                 if (headHost) {
                     const cell = itemHeroLayout
@@ -1644,6 +1676,13 @@ export async function playBattle(report, opts) {
     }
 
     const wait = (sec) => (skip || closed ? Promise.resolve() : sleep((sec * 1000) / stage.speed));
+    // Nhịp nghỉ giữa lượt các tướng (theo thời gian thực, không bị chia nhỏ quá mức khi bật ×2/×3)
+    const interTurnPause = () => {
+        if (skip || closed) return Promise.resolve();
+        const lvl = stage._speedLevel || 1;
+        const ms = lvl >= 3 ? 220 : (lvl >= 2 ? 260 : 120);
+        return sleep(ms);
+    };
 
     function play(unit, anim, loopAfter = true) {
         const a = unit?.actor;
@@ -1671,7 +1710,7 @@ export async function playBattle(report, opts) {
     }
 
     const dealt = new Map();
-    function applyResult(ev) {
+    function applyResult(ev, { showHealFx = true } = {}) {
         const t = units.get(ev.targetUnitId);
         if (!t) return;
         const hpBefore = t.hp;
@@ -1713,7 +1752,11 @@ export async function playBattle(report, opts) {
             playSfx('hit');
             if (t.actor && !t.actor.dead && hpAfter > 0) play(t, 'behit');
         } else if (hpDelta > 0 || ev.type === 'HEAL') {
-            floatNum(t, `+${Math.max(0, hpDelta || ev.amount)}`, 'heal');
+            const shownHeal = Math.max(0, hpDelta || ev.amount);
+            if (shownHeal > 0) {
+                floatNum(t, `+${shownHeal}`, 'heal');
+                if (showHealFx && !skip && !closed) spawnHealFx(t);
+            }
             if (shieldDelta > 0) floatNum(t, `+Khiên ${Math.abs(shieldDelta)}`, 'shield');
             if (ev.appliedStatus && (ev.appliedStatus !== 'SHIELD' || shieldDelta <= 0)) floatStatus(t, ev.appliedStatus);
             playSfx('heal');
@@ -1751,6 +1794,7 @@ export async function playBattle(report, opts) {
         if (!unit || unit.actor?.dead) return;
         setHp(unit, 0);
         setShieldBar(unit, 0);
+        if (unit._transformAuraFx) { unit._transformAuraFx.done = true; unit._transformAuraFx = null; }
         if (!skip) playSfx('death');
         const d = play(unit, 'death', false);
         if (unit.actor) unit.actor.dead = true;
@@ -1767,6 +1811,22 @@ export async function playBattle(report, opts) {
             unit.statusEl.style.visibility = 'hidden';
         }
         if (typeof refreshBuffInspector === 'function') refreshBuffInspector();
+    }
+
+    /** Hạ gục đồng loạt toàn bộ đơn vị tử vong cùng 1 lúc sau khi thi triển xong kỹ năng (không chờ chết lần lượt từng người). */
+    async function dieAll(deathEvents) {
+        if (!Array.isArray(deathEvents) || !deathEvents.length) return;
+        const seen = new Set();
+        const dying = [];
+        for (const d of deathEvents) {
+            const uid = d?.targetUnitId;
+            if (!uid || seen.has(uid)) continue;
+            seen.add(uid);
+            const u = units.get(uid);
+            if (u && !u.actor?.dead) dying.push(u);
+        }
+        if (!dying.length) return;
+        await Promise.all(dying.map(u => die(u)));
     }
 
 
@@ -1817,7 +1877,7 @@ export async function playBattle(report, opts) {
         const skPanel = ui && ui.el('Panel_skill_show');
         if (skPanel) ui.hide(skPanel);
         if (activeSkillBarFx) { activeSkillBarFx.done = true; activeSkillBarFx = null; }
-        const mid = unit.model ? unit.model.replace('sanim_', '') : '';
+        const mid = unit.portraitModelKey || (unit.model ? unit.model.replace('sanim_', '') : '');
         const isEnemy = !unit.playerSide;
         const fxX = isEnemy ? 380 : 340;
         const hostEl = field || root;
@@ -1901,9 +1961,23 @@ export async function playBattle(report, opts) {
     }
 
     function spawnFx(id, idx, x, y, o = {}) {
+        const cached = stage.getCachedData ? stage.getCachedData(`seffect_${id}`, FX_DIR) : null;
+        if (cached) {
+            return Promise.resolve(stage.addEffect(cached, `animation_${idx}`, x, y, o));
+        }
         return stage.loadData(`seffect_${id}`, FX_DIR)
             .then(d => stage.addEffect(d, `animation_${idx}`, x, y, o))
             .catch(() => null);
+    }
+
+    /** Hiệu ứng Spine hồi máu chuẩn APK (seffect_24510110111 animation_1) cho hồi máu lai/bị động/kỹ năng thiếu HitEffect. */
+    function spawnHealFx(unit) {
+        if (skip || closed || !stage || !unit?.actor || unit.actor.dead) return Promise.resolve(null);
+        const [hx, hy] = hitPoint(unit, 2);
+        return spawnFx(24510110111, 1, hx, hy, {
+            scale: unit.actor.scale || HERO_SCALE,
+            z: 16,
+        });
     }
 
     function collectPerfEffectIds(pfObj, outSet = new Set()) {
@@ -1919,11 +1993,34 @@ export async function playBattle(report, opts) {
     async function ensurePerfAssetsLoaded(pfObj) {
         if (skip || closed || !pfObj) return;
         const ids = [...collectPerfEffectIds(pfObj)];
-        if (!ids.length) return;
+        const tasks = ids.map(id => stage.loadData(`seffect_${id}`, FX_DIR).catch(() => null));
+        tasks.push(AudioEngine.ensureSkillAudioLoaded(pfObj).catch(() => null));
         await Promise.race([
-            Promise.all(ids.map(id => stage.loadData(`seffect_${id}`, FX_DIR).catch(() => null))),
+            Promise.all(tasks),
             sleep(1200),
         ]);
+    }
+
+    /** Ước lượng thời lượng thi triển thực tế ở tốc độ 1× (giây) để đồng bộ nhịp voice hô chiêu với hoạt ảnh tung chiêu. */
+    function estimateCastDurationSec(stageList, actor, actionKind, allowBig) {
+        const a = actor?.actor;
+        let total = 0;
+        for (let i = 0; i < stageList.length; i++) {
+            const spf = stageList[i];
+            let sDur = 0.75;
+            if (a?.data) {
+                const wantAnim = PERF_ACTION_TYPE[Number(spf.act)] || (i === 0 ? ACTION_ANIM[actionKind] : null) || 'att';
+                const animName = a.data.findAnimation(wantAnim)
+                    ? wantAnim
+                    : (a.data.findAnimation(ACTION_ANIM[actionKind]) ? ACTION_ANIM[actionKind] : 'att');
+                sDur = animDuration(a.data, animName) || 0.75;
+            }
+            // Cộng nhẹ thời gian VFX start/hit nếu chiêu có hiệu ứng lớn
+            const hasHeavyFx = Boolean((spf.start && spf.start.length) || (spf.scene && spf.scene.length));
+            total += Math.max(sDur, hasHeavyFx ? 1.15 : 0.75);
+        }
+        if (allowBig) total = Math.max(total, 1.35);
+        return Math.max(0.7, Math.min(4.2, total));
     }
 
     /** Khôi phục u_SceneEffectId theo Hero.lua:startEffect (điểm giữa, tâm đội, tâm sân hoặc trước cột mục tiêu). */
@@ -1954,7 +2051,7 @@ export async function playBattle(report, opts) {
             const p = spawnFx(id, idx, x, y, {
                 scale: HERO_SCALE,
                 flip: Number(pf.srev) === 1 && !actor.playerSide,
-                z: z < 0 ? z : 5,
+                z: z < 0 ? (z - 2) : 5,
             });
             if (onSpawn) onSpawn(p);
         }
@@ -2016,6 +2113,7 @@ export async function playBattle(report, opts) {
                 if (entry?.fx) entry.fx.hidden = !visible;
             });
         }
+        if (unit._transformAuraFx) unit._transformAuraFx.hidden = !visible;
     }
 
     /** Làm tối & ẩn HUD/buff các tướng không tham gia đòn đánh khi Dark=1 (chuẩn UIFight.lua:1933-1949 outFightlistBlack). */
@@ -2215,7 +2313,13 @@ export async function playBattle(report, opts) {
                         if (typeof h.shieldAfter === 'number') setShieldBar(t, h.shieldAfter, { syncSpine: !Array.isArray(h.targetStatuses) });
                         if (Array.isArray(h.targetStatuses) && !t.actor?.dead) setStatuses(t, h.targetStatuses);
                         if (source && Array.isArray(h.actorStatuses) && !source.actor?.dead) setStatuses(source, h.actorStatuses);
-                        if (h.amount > 0) { floatNum(t, `+${h.amount}`, 'heal'); playSfx('heal'); }
+                        if (h.amount > 0) {
+                            floatNum(t, `+${h.amount}`, 'heal');
+                            playSfx('heal');
+                        } else if (!h.appliedStatus && sDelta <= 0 && !String(h.message || '').includes('Cấm Hồi')) {
+                            floatNum(t, 'HP Đầy', 'heal');
+                            playSfx('heal');
+                        }
                         const sDelta = typeof h.shieldAfter === 'number' ? (h.shieldAfter - shieldBefore) : 0;
                         if (sDelta > 0) floatNum(t, `+Khiên ${sDelta}`, 'shield');
                         if (h.appliedStatus && (h.appliedStatus !== 'SHIELD' || sDelta <= 0)) floatStatus(t, h.appliedStatus);
@@ -2329,23 +2433,28 @@ export async function playBattle(report, opts) {
                 applyDamageFrac(waveEnd, isFinalWave);
                 return;
             }
+            const isRevivingUnit = (u) => hits.some(
+                h => h.targetUnitId === u.unitId && h.type === 'HEAL'
+                    && typeof h.targetHpAfter === 'number' && h.targetHpAfter > 0
+            );
+            const canShowOnTarget = (u) => Boolean(u?.actor && (!u.actor.dead || isRevivingUnit(u)));
             // 1. Hiệu ứng phụ trợ u_AuxiliaryEffect (Hero.lua L1954: scale = self.heroScale)
             if (Array.isArray(spf.aux) && spf.aux.length) {
                 spf.aux.forEach(([id, z, idx]) => {
                     targets.forEach(t => {
-                        if (!t.actor || t.actor.dead) return;
+                        if (!canShowOnTarget(t)) return;
                         const [ax, ay] = hitPoint(t, spf.at || 1);
                         const p = spawnFx(id, idx, ax, ay, { scale: fxScale, flip: auxFlip, z: z < 0 ? z : 15 });
                         if (onFxSpawn) onFxSpawn(p);
                     });
                 });
             }
-            // 2. Hiệu ứng trúng đòn chính u_HitEffect (Hero.lua L1990: scale = self.heroScale) — bắt sự kiện hit_*/shakestart_*/back
-            if (spf.hit && targets.some(t => t.actor && !t.actor.dead)) {
+            // 2. Hiệu ứng trúng đòn chính u_HitEffect (Hero.lua L1990: scale = self.heroScale) — hỗ trợ cả mục tiêu đang Hồi Sinh (dead -> alive)
+            if (spf.hit && targets.some(canShowOnTarget)) {
                 const [id, z, idx] = spf.hit;
                 let driverAssigned = false;
                 const spawned = targets.map(t => {
-                    if (!t.actor || t.actor.dead) return Promise.resolve(null);
+                    if (!canShowOnTarget(t)) return Promise.resolve(null);
                     const isDriver = !driverAssigned;
                     driverAssigned = true;
                     const [hx, hy] = hitPoint(t, spf.ht || 1);
@@ -2372,6 +2481,14 @@ export async function playBattle(report, opts) {
                     if (!anyHitEv) applyDamageFrac(waveEnd, isFinalWave);
                 });
                 return;
+            }
+            // Nếu kỹ năng hồi máu không có u_HitEffect trong TAB_EffectPerfor (vd skin/tướng hỗ trợ), vẫn bật hiệu ứng hồi máu chuẩn APK
+            if (hits.some(h => h.type === 'HEAL')) {
+                targets.forEach(t => {
+                    if (!canShowOnTarget(t)) return;
+                    const p = spawnHealFx(t);
+                    if (onFxSpawn) onFxSpawn(p);
+                });
             }
             applyDamageFrac(waveEnd, isFinalWave);
         };
@@ -2404,7 +2521,7 @@ export async function playBattle(report, opts) {
         if (pf.cam) setCameraZoom(true, actor);
         let cutInP = Promise.resolve();
         // Chuẩn Hero.lua:620-670 + 751-761: phát đồng bộ giọng tướng (BigSound) + StartSound đúng thời điểm khởi phát chiêu thức
-        AudioEngine.playSkillCastAudio({
+        const castAudioP = AudioEngine.playSkillCastAudio({
             heroId: actor.heroId,
             modelId: actor.model,
             templateCode: actor.templateCode,
@@ -2412,9 +2529,11 @@ export async function playBattle(report, opts) {
             actionKind: isChaseSkill ? 'CHASE' : actionKind,
             isBigMove: Boolean(pf.big),
             isFirstStage: true,
+            speed: stage.speed,
+            expectedDurationSec: pf.big ? 1.55 : 1.05,
         });
         if (actionKind === 'ULTIMATE' || actionKind === 'ACTIVE_SKILL') {
-            const heroIc = actor.modelKey ? `/classic-game/res/icon/HeroHead/herohead_${actor.modelKey}.png` : '';
+            const heroIc = (actor.portraitModelKey || actor.modelKey) ? `/classic-game/res/icon/HeroHead/herohead_${actor.portraitModelKey || actor.modelKey}.png` : '';
             if (pf.big) {
                 cutInP = cutIn(actor, ev.skillName);
             } else if (ev.skillName) {
@@ -2463,6 +2582,12 @@ export async function playBattle(report, opts) {
 
         hits.forEach(applyResult);
         await Promise.all([cutInP, wait(pf.big ? 0.55 : 0.25)]);
+        if ((actionKind === 'ULTIMATE' || actionKind === 'ACTIVE_SKILL' || isChaseSkill) && !skip && !closed) {
+            await AudioEngine.waitForSkillVoiceFinish(castAudioP, {
+                speed: stage.speed,
+                isCanceled: () => skip || closed,
+            });
+        }
         if (pf.dark) { setDark(false); setOutFightBlack(false); }
         if (pf.cam) setCameraZoom(false);
         setActorHudVisible(actor, true);
@@ -2474,14 +2599,14 @@ export async function playBattle(report, opts) {
         const actor = units.get(ev.actorUnitId);
         const a = actor?.actor;
         if (skip || !actor || actor.hp <= 0 || a?.dead) {
-            hits.forEach(applyResult);
-            for (const d of deaths) await die(units.get(d.targetUnitId));
+            hits.forEach(h => applyResult(h, { showHealFx: false }));
+            await dieAll(deaths);
             return;
         }
         const target = units.get(ev.targetUnitId);
         if (!a) {
             await performDetachedAction(ev, hits, actionKind, actor, target);
-            for (const d of deaths) await die(units.get(d.targetUnitId));
+            await dieAll(deaths);
             return;
         }
         // Hỗ trợ hiệu ứng riêng cho chiêu truy kích (vd: Gojo Lục Nhãn 52517310) & chiêu đa giai đoạn (Kirito/Asta/Orihime/Sesshomaru/Dạ Ma Nữ)
@@ -2494,8 +2619,8 @@ export async function playBattle(report, opts) {
         // Chờ nạp đủ seffect của chiêu trước khi chạy frame 0 để không bị lệch nhịp mạng ở lượt 1
         await ensurePerfAssetsLoaded(pf);
         if (skip || closed) {
-            hits.forEach(applyResult);
-            for (const d of deaths) await die(units.get(d.targetUnitId));
+            hits.forEach(h => applyResult(h, { showHealFx: false }));
+            await dieAll(deaths);
             return;
         }
 
@@ -2543,30 +2668,38 @@ export async function playBattle(report, opts) {
         };
 
         let stageFxWaits = [];
+        const actionSceneFxWaits = [];
+        const makeFxWait = (fxP) => fxP.then(fxObj => {
+            if (!fxObj || fxObj.done || fxObj._loop || skip || closed) return;
+            const fxDur = animDuration(fxObj.data, fxObj.animName) || 0.8;
+            return new Promise(resolve => {
+                let settled = false;
+                const done = () => { if (!settled) { settled = true; resolve(); } };
+                const prevCb = fxObj._onComplete;
+                fxObj._onComplete = (arg) => {
+                    if (prevCb) prevCb(arg);
+                    done();
+                };
+                const capMs = Math.max(250, Math.round((Math.min(5.5, fxDur + 0.25) * 1000) / Math.max(0.5, stage.speed)));
+                const poll = setInterval(() => {
+                    if (skip || closed || fxObj.done) {
+                        clearInterval(poll);
+                        done();
+                    }
+                }, 60);
+                setTimeout(() => { clearInterval(poll); done(); }, capMs);
+            });
+        }).catch(() => {});
         const trackFx = (fxP) => {
             if (!fxP) return fxP;
-            const w = fxP.then(fxObj => {
-                if (!fxObj || fxObj.done || fxObj._loop || skip || closed) return;
-                const fxDur = animDuration(fxObj.data, fxObj.animName) || 0.8;
-                return new Promise(resolve => {
-                    let settled = false;
-                    const done = () => { if (!settled) { settled = true; resolve(); } };
-                    const prevCb = fxObj._onComplete;
-                    fxObj._onComplete = (arg) => {
-                        if (prevCb) prevCb(arg);
-                        done();
-                    };
-                    const capMs = Math.max(250, Math.round((Math.min(5.5, fxDur + 0.25) * 1000) / Math.max(0.5, stage.speed)));
-                    const poll = setInterval(() => {
-                        if (skip || closed || fxObj.done) {
-                            clearInterval(poll);
-                            done();
-                        }
-                    }, 60);
-                    setTimeout(() => { clearInterval(poll); done(); }, capMs);
-                });
-            }).catch(() => {});
-            stageFxWaits.push(w);
+            stageFxWaits.push(makeFxWait(fxP));
+            return fxP;
+        };
+        // Hiệu ứng cảnh nền (u_SceneEffectId, vd: seffect_51519121013 4.2s của Asta Ác Ma) phủ xuyên suốt toàn bộ các stage —
+        // KHÔNG chặn chuyển tiếp giữa stage 0 -> stage 1..4, chỉ đợi hoàn tất sau stage cuối cùng!
+        const trackActionFx = (fxP) => {
+            if (!fxP) return fxP;
+            actionSceneFxWaits.push(makeFxWait(fxP));
             return fxP;
         };
 
@@ -2574,6 +2707,8 @@ export async function playBattle(report, opts) {
         const onBackCue = () => { if (activeStageIsLast) startReturn(); };
         const hitter = makeHitter(pf, actor, hits, onBackCue, trackFx);
         let cutInP = Promise.resolve();
+        let castAudioP = null;
+        const expectedCastSec = estimateCastDurationSec(stageList, actor, actionKind, allowBig);
 
         for (let stageIdx = 0; stageIdx < stageList.length && !skip && !closed; stageIdx++) {
             const spf = stageList[stageIdx];
@@ -2604,7 +2739,7 @@ export async function playBattle(report, opts) {
             const triggerCastEffects = (k, n) => {
                 if (!castFxSpawned) {
                     castFxSpawned = true;
-                    spawnSceneEffects(spf, actor, target, trackFx);
+                    spawnSceneEffects(spf, actor, target, trackActionFx);
                     if (spf.start && spf.start.length) {
                         const [sx, sy] = startPos(spf, actor, target, anim);
                         const actorScale = a?.scale || HERO_SCALE;
@@ -2647,7 +2782,7 @@ export async function playBattle(report, opts) {
             // Chuẩn Hero.lua:617-671: đúng khung hình t=0 của attackAction phát đồng bộ Spine anim + UIBigMove (không chặn) + StartSound!
             const hasCastEvents = animHasEventPrefix(a.data, anim, /^(faqi|chufa)/);
             const dur = play(actor, anim, isLastStage && !dest) || 0.6;
-            AudioEngine.playSkillCastAudio({
+            const stageAudioP = AudioEngine.playSkillCastAudio({
                 heroId: actor.heroId,
                 modelId: actor.model,
                 templateCode: actor.templateCode,
@@ -2655,9 +2790,12 @@ export async function playBattle(report, opts) {
                 actionKind: isChaseSkill ? 'CHASE' : actionKind,
                 isBigMove: Boolean(isFirstStage && allowBig),
                 isFirstStage,
+                speed: stage.speed,
+                expectedDurationSec: expectedCastSec,
             });
+            if (isFirstStage) castAudioP = stageAudioP;
             if (isFirstStage && (actionKind === 'ULTIMATE' || actionKind === 'ACTIVE_SKILL')) {
-                const heroIc = actor.modelKey ? `/classic-game/res/icon/HeroHead/herohead_${actor.modelKey}.png` : '';
+                const heroIc = (actor.portraitModelKey || actor.modelKey) ? `/classic-game/res/icon/HeroHead/herohead_${actor.portraitModelKey || actor.modelKey}.png` : '';
                 if (allowBig) {
                     cutInP = cutIn(actor, ev.skillName);
                 } else if (ev.skillName) {
@@ -2680,6 +2818,9 @@ export async function playBattle(report, opts) {
                 hitter.hit(1, 1, true, spf, rangeStart, rangeEnd, false);
             }
         }
+        if (actionSceneFxWaits.length && !skip && !closed) {
+            await Promise.all(actionSceneFxWaits);
+        }
         await cutInP;
         // Chờ ngắn tối đa 0.6s nếu còn hit event trễ, rồi chốt kết quả
         for (let t = 0; t < 6 && !hitter.done() && !skip && !closed; t++) await wait(0.1);
@@ -2687,12 +2828,19 @@ export async function playBattle(report, opts) {
         if (!hitter.done()) hitter.hit(1, 1, true, stageList[stageList.length - 1], 0, 1, true);
         if (dest && !movedBack) startReturn();
         await backPromise;
+        // Đồng bộ kết thúc giọng hô chiêu thức với nhịp dứt chiêu (không để chiêu xong mà voice vẫn còn nói dở sang lượt sau)
+        if (castAudioP && (actionKind === 'ULTIMATE' || actionKind === 'ACTIVE_SKILL' || isChaseSkill) && !skip && !closed) {
+            await AudioEngine.waitForSkillVoiceFinish(castAudioP, {
+                speed: stage.speed,
+                isCanceled: () => skip || closed,
+            });
+        }
         a.z = 0;
         if (!a.dead) play(actor, 'holdon', true);
         if (usedDark) { setDark(false); setOutFightBlack(false); }
         if (usedCam) setCameraZoom(false);
         setActorHudVisible(actor, true);
-        for (const d of deaths) await die(units.get(d.targetUnitId));
+        await dieAll(deaths);
     }
 
     /** Nhận diện nhóm sự kiện HEAL/BUFF phát sinh từ chiêu chủ động KN1 (" thi triển [") hoặc KN3 (" tung Tuyệt Kỹ ["). */
@@ -2720,7 +2868,174 @@ export async function playBattle(report, opts) {
         }
         if (ev.type === 'BATTLE_END') break;
         if (ev.type === 'DEATH') {
-            await die(units.get(ev.targetUnitId));
+            const deathGroup = [ev];
+            while (i + 1 < evs.length && evs[i + 1].type === 'DEATH') {
+                deathGroup.push(evs[++i]);
+            }
+            await dieAll(deathGroup);
+            continue;
+        }
+        if (ev.type === 'TRANSFORM') {
+            const tu = units.get(ev.actorUnitId || ev.targetUnitId);
+            if (tu) {
+                const isRevert = ev.skillName === 'Hồi nguyên dạng' || ev.skillName === 'Trước khi biến hình';
+                const targetModel = ev.transformModelKey || tu.model;
+                const tpf = tu.perf?.transform || fx[tu.heroId]?.transform || null;
+                const isDemon = String(targetModel || '').includes('5151911');
+                const isSaiyan = String(targetModel || '').includes('5150211');
+                const isOrochi = String(targetModel || '').includes('52513');
+                const needModelSwap = Boolean(tu.actor && !tu.actor.dead && targetModel && targetModel !== tu.model);
+
+                const [newData] = await Promise.all([
+                    needModelSwap ? stage.loadData(targetModel).catch(() => null) : Promise.resolve(null),
+                    (!skip && !isRevert && tpf) ? AudioEngine.ensureSkillAudioLoaded(tpf).catch(() => null) : Promise.resolve(null),
+                ]);
+
+                const spawnTransformBurst = () => {
+                    if (skip || closed || !tu.actor || tu.actor.dead) return;
+                    const burstCol = isRevert
+                        ? 'rgba(203,213,225,.88)'
+                        : (isDemon ? 'rgba(220,38,38,.95)' : (isSaiyan ? 'rgba(250,204,21,.98)' : (isOrochi ? 'rgba(168,85,247,.95)' : 'rgba(239,68,68,.95)')));
+                    const ring = document.createElement('div');
+                    ring.style.cssText = `position:absolute;left:${tu.x}px;bottom:${tu.y + 42}px;width:230px;height:230px;margin-left:-115px;margin-bottom:-115px;border-radius:50%;`
+                        + `background:radial-gradient(circle, rgba(255,255,255,.92) 0%, ${burstCol} 42%, transparent 74%);`
+                        + `pointer-events:none;z-index:26;mix-blend-mode:screen;`;
+                    field.appendChild(ring);
+                    ring.animate?.([
+                        { transform: 'scale(0.18)', opacity: 1 },
+                        { transform: 'scale(1.65)', opacity: 0.92 },
+                        { transform: 'scale(2.35)', opacity: 0 },
+                    ], { duration: 560, easing: 'ease-out' });
+                    setTimeout(() => ring.remove(), 600);
+                    if (!isRevert) {
+                        shake(isDemon || isSaiyan ? 9 : 6);
+                        flashScreen(isDemon ? 'rgba(220,38,38,.42)' : (isSaiyan ? 'rgba(250,204,21,.44)' : 'rgba(168,85,247,.36)'));
+                    }
+                };
+
+                let swapped = false;
+                const doSwapModel = () => {
+                    if (swapped || closed) return;
+                    swapped = true;
+                    if (newData && tu.actor && !tu.actor.dead) {
+                        stage.swapActorData(tu.actor, newData, {
+                            initAnim: 'holdon',
+                            onEvent: (evName) => { if (tu.onEvent) tu.onEvent(evName); },
+                        });
+                        tu.model = targetModel;
+                        tu.modelKey = targetModel.replace(/^sanim_/, '');
+                        tu.anchor = (anchors[tu.modelKey] || anchors[tu.modelKey.split('_')[0]]) || tu.anchor;
+                        tu.perf = fx[tu.modelKey] || fx[tu.heroId] || tu.perf;
+                        const headY = tu.anchor?.head?.[1];
+                        tu.h = (typeof headY === 'number' && headY > 60)
+                            ? Math.max(90, Math.min(260, headY * HERO_SCALE))
+                            : tu.actor.h;
+                    }
+                    // Hào quang biến hình chuẩn TAB_Buffer[51519211].u_BuffEffect = {{50}} (Asta Hình thái Ác Ma)
+                    if (isRevert) {
+                        if (tu._transformAuraFx) { tu._transformAuraFx.done = true; tu._transformAuraFx = null; }
+                    } else if (!skip && tu.actor && !tu.actor.dead && isDemon && !tu._transformAuraFx) {
+                        stage.loadData('sbuff_50', BUFF_FX_DIR).then((auraData) => {
+                            if (!auraData || closed || !tu.actor || tu.actor.dead || tu._transformAuraFx) return;
+                            const [ax, ay] = buffAnchorOffset(tu, 3);
+                            tu._transformAuraFx = stage.addEffect(auraData, 'animation', tu.actor.x + ax, tu.actor.y + ay, {
+                                scale: HERO_SCALE * 0.92,
+                                flip: !tu.playerSide,
+                                z: 4,
+                                loop: true,
+                                follow: tu.actor,
+                                ox: ax,
+                                oy: ay,
+                            });
+                        }).catch(() => {});
+                    }
+                    spawnTransformBurst();
+                };
+
+                // Chuẩn Hero.lua:1129-1164 & TAB_EffectPerfor: phát đúng hoạt ảnh biến hình trên skeleton hiện tại
+                // (Songoku ultimateskill -> rbody_21, Asta superskill3 -> rbody_51, Orochi superskill -> rbody_31)
+                // kèm StartSound/BigSound & Cut-In (BigMove), sau đó đổi mô hình ngay đúng khung `rbody_*`!
+                const wantTransformAnim = PERF_ACTION_TYPE[Number(tpf?.act)] || null;
+                const canPlayTransformAnim = Boolean(
+                    !skip && tu.actor && !tu.actor.dead && wantTransformAnim
+                    && tu.actor.data?.findAnimation(wantTransformAnim)
+                    && (!isRevert || isOrochi)
+                );
+
+                let cutInP = Promise.resolve();
+                let usedDark = false;
+                if (!skip && !isRevert) {
+                    const heroIc = (tu.portraitModelKey || tu.modelKey) ? `/classic-game/res/icon/HeroHead/herohead_${tu.portraitModelKey || tu.modelKey}.png` : '';
+                    if (tpf?.dark || tpf?.big) {
+                        usedDark = true;
+                        setDark(true);
+                    }
+                    if (tpf?.big) {
+                        cutInP = cutIn(tu, ev.skillName || 'Biến Hình');
+                    } else {
+                        showSkillBanner(`⚡ ${ev.skillName || 'Biến Hình'}`, {
+                            iconUrl: heroIc,
+                            isPlayer: tu.playerSide,
+                            durationMs: 1450,
+                        });
+                    }
+                    if (tpf?.pid) {
+                        AudioEngine.playSkillCastAudio({
+                            heroId: tu.heroId,
+                            modelId: tu.model,
+                            templateCode: tu.templateCode,
+                            perforId: tpf.pid,
+                            actionKind: 'ULTIMATE',
+                            isBigMove: Boolean(tpf.big),
+                            isFirstStage: true,
+                            speed: stage.speed,
+                            expectedDurationSec: 1.35,
+                        }).then(info => {
+                            if (!info?.voicePlaying && !closed) AudioEngine.playHeroVoice(tu.heroId || tu.model);
+                        }).catch(() => {});
+                    } else {
+                        AudioEngine.playHeroVoice(tu.heroId || tu.model);
+                    }
+                }
+
+                if (canPlayTransformAnim) {
+                    tu.actor.z = 12;
+                    let resolveBack = null;
+                    const backP = new Promise(r => { resolveBack = r; });
+                    tu.onEvent = (evName) => {
+                        const nm = String(evName || '');
+                        if (nm.startsWith('shakestart')) {
+                            shake(+nm.split('_')[1] || 7);
+                        } else if (nm.includes('rbody')) {
+                            doSwapModel();
+                        } else if (nm === 'back') {
+                            if (resolveBack) resolveBack();
+                        }
+                    };
+                    const tDur = play(tu, wantTransformAnim, false) || 1.0;
+                    const capSec = Math.min(2.2, Math.max(0.55, tDur));
+                    await Promise.race([backP, wait(capSec)]);
+                    tu.onEvent = null;
+                    doSwapModel();
+                    tu.actor.z = 0;
+                    if (!tu.actor.dead) play(tu, 'holdon', true);
+                } else {
+                    doSwapModel();
+                    if (!skip && !isRevert && tu.actor && !tu.actor.dead && !needModelSwap) {
+                        // Biến hình không đổi skeleton (vd Asuka Bạo tẩu): vẫn tạo nhịp gầm/bùng nổ rõ nét
+                        const burstAnim = tu.actor.data?.findAnimation('skill') ? 'skill' : 'att';
+                        play(tu, burstAnim, true);
+                    }
+                }
+
+                await cutInP;
+                if (usedDark) setDark(false);
+                if (!skip && tu.actor && !tu.actor.dead) {
+                    floatNum(tu, isRevert ? '↩ Hồi nguyên dạng' : `⚡ ${ev.skillName || 'Biến Hình'}!`, 'buff');
+                }
+            }
+            applyResult(ev, { showHealFx: true });
+            if (!skip) await wait(0.35);
             continue;
         }
         // Thần Khí (ARTIFACT_SKILL) & Duel Disk (DUEL_DISK_SKILL / DUEL:* / DUEL_CARD:*)
@@ -2785,7 +3100,12 @@ export async function playBattle(report, opts) {
 
                 // Giai đoạn 2 chuẩn Dueldisk.lua:15–82: Spine lật lá bài 3D giữa sân + phát StartSound (nếu có) + chờ đúng frame `faqi` và `back`
                 if (fxCfg.perforId) {
-                    AudioEngine.playSkillCastAudio({ perforId: fxCfg.perforId, actionKind: 'ACTIVE_SKILL' });
+                    AudioEngine.playSkillCastAudio({
+                        perforId: fxCfg.perforId,
+                        actionKind: 'ACTIVE_SKILL',
+                        speed: stage.speed,
+                        expectedDurationSec: 1.4,
+                    });
                 }
                 let impactFired = false;
                 let backFired = false;
@@ -2852,18 +3172,20 @@ export async function playBattle(report, opts) {
 
                 flashScreen(hasEnemyTarget ? 'rgba(96,165,250,.46)' : 'rgba(110,255,160,.34)');
                 if (hasEnemyTarget) shake(10);
+                const duelDeaths = [];
                 for (const g of group) {
-                    if (g.type === 'DEATH') await die(units.get(g.targetUnitId));
+                    if (g.type === 'DEATH') duelDeaths.push(g);
                     else applyResult(g);
                 }
 
-                // Đợi đúng frame `back` (1.30s) để hiệu ứng Spine kết thúc trọn vẹn rồi mới tắt tối nền
+                // Đợi đúng frame `back` (1.30s) để hiệu ứng Spine kết thúc trọn vẹn rồi mới tắt tối nền và hạ gục đồng loạt
                 await Promise.race([backPromise, wait(0.58)]);
                 if (darkLayer) {
                     darkLayer.style.opacity = '0';
                     ui.hide(darkLayer);
                 }
                 if (activeSlotEl) activeSlotEl.classList.remove('cb-duel-slot-active');
+                await dieAll(duelDeaths);
                 continue;
             }
             // Thần Khí (ARTIFACT_SKILL) — chuẩn 100% Weapon.lua:6,165,198,315 (self.heroScale = 0.6, start = 0.6*150/100 = 0.90, hit = 0.60, Dark = 1)
@@ -2921,13 +3243,15 @@ export async function playBattle(report, opts) {
                 }
                 flashScreen('rgba(251,191,36,.36)');
                 shake(8);
+                const artDeaths = [];
                 for (const g of group) {
-                    if (g.type === 'DEATH') await die(units.get(g.targetUnitId));
+                    if (g.type === 'DEATH') artDeaths.push(g);
                     else applyResult(g);
                 }
                 await wait(Math.max(0.45, Math.min(0.85, artDur * 0.45)));
                 setDark(false);
                 if (artifactPanelEl) artifactPanelEl.classList.remove('cb-sup-casting');
+                await dieAll(artDeaths);
                 continue;
             }
             playSfx(isDuel ? 'dueldisk' : 'artifact');
@@ -2935,11 +3259,13 @@ export async function playBattle(report, opts) {
             showSkillBanner(ev.skillName || (isDuel ? 'Duel Disk' : 'Thần Khí'), { isPlayer: true });
             shake(8);
             await wait(0.35);
+            const fallbackDeaths = [];
             for (const g of group) {
-                if (g.type === 'DEATH') await die(units.get(g.targetUnitId));
+                if (g.type === 'DEATH') fallbackDeaths.push(g);
                 else applyResult(g);
             }
             await wait(0.35);
+            await dieAll(fallbackDeaths);
             continue;
         }
         // Tiếp Ứng xuất chiến (SUPPORT:<heartenId>:<icon> — chuẩn 100% Hearten.lua:6,23-65 + Hero.lua:1903 + UIFight.lua:41 + TAB_EffectPerfor[70001..70010]):
@@ -3191,6 +3517,7 @@ export async function playBattle(report, opts) {
                 if ((n.type === ev.type && n.actorUnitId === ev.actorUnitId) || n.type === 'DEATH') { group.push(n); i++; } else break;
             }
             await performAction(ev, group, ev.type);
+            await interTurnPause();
             continue;
         }
         // Chiêu chủ động hỗ trợ / hồi máu / buff (Thor KN3, Mikasa KN1, Rem, Orihime, Madoka...) -> chạy đầy đủ animation & hiệu ứng!
@@ -3204,6 +3531,7 @@ export async function playBattle(report, opts) {
                 } else break;
             }
             await performAction(ev, group, supKind);
+            await interTurnPause();
             continue;
         }
         // Phản kích nội tại có sát thương lên kẻ địch: đánh nhanh 1 đòn thường + nổ hiệu ứng đánh trúng thay vì chỉ nhảy số trơn
@@ -3213,6 +3541,16 @@ export async function playBattle(report, opts) {
             if (actU?.actor && !actU.actor.dead && tgtU?.actor && !tgtU.actor.dead && actU.playerSide !== tgtU.playerSide) {
                 const counterPf = actU.perf?.att || fx.basic || {};
                 const swingDur = play(actU, 'att', true) || 0.45;
+                AudioEngine.playSkillCastAudio({
+                    heroId: actU.heroId,
+                    modelId: actU.model,
+                    templateCode: actU.templateCode,
+                    perforId: counterPf.pid,
+                    actionKind: 'BASIC_ATTACK',
+                    isFirstStage: true,
+                    speed: stage.speed,
+                    expectedDurationSec: swingDur,
+                });
                 if (counterPf.hit) {
                     const [hid, hz, hidx] = counterPf.hit;
                     const [hx, hy] = hitPoint(tgtU, counterPf.ht || 1);
@@ -3226,6 +3564,19 @@ export async function playBattle(report, opts) {
                 await wait(Math.min(0.45, Math.max(0.25, swingDur * 0.65)));
                 continue;
             }
+        }
+        // Gom nhóm các sự kiện hồi máu đồng loạt từ kỹ năng lai/bị động (vd Orihime KN1, Rei KN1, Kaguya KN4) để bật hiệu ứng hồi máu cùng 1 lúc
+        if (ev.type === 'HEAL') {
+            const healGroup = [ev];
+            while (i + 1 < evs.length) {
+                const n = evs[i + 1];
+                if (n.type === 'HEAL' && n.actorUnitId === ev.actorUnitId && n.skillName === ev.skillName && !supportCastKind(n)) {
+                    healGroup.push(n); i++;
+                } else break;
+            }
+            healGroup.forEach(h => applyResult(h, { showHealFx: true }));
+            await wait(0.32);
+            continue;
         }
         // bị động / sát thương theo lượt / choáng...
         applyResult(ev);
@@ -3308,7 +3659,7 @@ export async function playBattle(report, opts) {
                 level: u.level || 1,
                 faction: u.faction,
                 rarity: u.rarity,
-                icon: u.modelKey ? `/classic-game/res/icon/HeroHead/herohead_${u.modelKey}.png` : '/classic-game/res/icon/HeroHead/herohead_0.png',
+                icon: (u.portraitModelKey || u.modelKey) ? `/classic-game/res/icon/HeroHead/herohead_${u.portraitModelKey || u.modelKey}.png` : '/classic-game/res/icon/HeroHead/herohead_0.png',
                 damage: dmgMap.get(u.unitId) || 0,
                 heal: healMap.get(u.unitId) || 0,
                 isHero: true,
@@ -3500,8 +3851,9 @@ export async function playBattle(report, opts) {
                 r.text('Text_mvp_des', rawDmg > 0 ? 'Tổng sát thương' : (supportDmg > 0 ? 'Duel Disk / Thần Khí' : 'Tổng sát thương'));
                 r.text('Text_mvp_fight_num', `${shownDmg.toLocaleString('vi-VN')} (${pct}%)`);
                 const art = r.el('Image_hero_mvp');
-                if (art && mvp.model) {
-                    art.style.backgroundImage = `url('${MVP_DIR}heromvp_${mvp.model.replace('sanim_', '')}.png')`;
+                if (art && (mvp.portraitModelKey || mvp.model)) {
+                    const mvpKey = mvp.portraitModelKey || mvp.model.replace('sanim_', '');
+                    art.style.backgroundImage = `url('${MVP_DIR}heromvp_${mvpKey}.png')`;
                     // bố cục gốc để ảnh MVP trong suốt rồi chạy hiệu ứng hiện dần
                     art.style.transition = 'opacity .5s, translate .5s';
                     art.style.translate = '-40px 0';

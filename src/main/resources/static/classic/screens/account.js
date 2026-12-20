@@ -7,7 +7,7 @@
 import { itemCell, mountItem, openHvbvScreen, originalStarBadge, uiTex } from '../engine/csb-ui.js';
 import { AudioEngine } from '../engine/audio.js';
 import { GameApi } from '../core/api.js';
-import { openClassicInputModal, openComicConfirmModal } from '../core/confirm.js';
+import { openClassicInputModal, openComicConfirmModal, showRewardPopup } from '../core/confirm.js';
 import { getGuideState, getRegisteredFeatureGuides, loadGuideState, resetAllGuides, setGuideEnabled } from '../core/guide.js';
 import { refreshState, showToast, state, withActionLock } from '../core/state.js';
 import { runSparWithPlayer } from './friends.js';
@@ -305,6 +305,7 @@ export async function openSpaceSetup({ onAuthChanged = null } = {}) {
                     const res = await GameApi.redeemGiftcode(code.trim());
                     await refreshState();
                     showToast(res?.message || 'Đổi Giftcode thành công!');
+                    await showRewardPopup(res, { title: 'QUÀ GIFTCODE', subtitle: res?.message || code.trim() });
                 } catch (e) {
                     showToast(e.message || 'Giftcode không hợp lệ hoặc đã dùng.', true);
                 }

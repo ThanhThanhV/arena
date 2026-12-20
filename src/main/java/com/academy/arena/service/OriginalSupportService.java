@@ -109,8 +109,7 @@ public class OriginalSupportService {
     }
 
     private PlayerProfile lockedPlayer() {
-        return playerRepo.findByIdForUpdate(bootstrap.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        return bootstrap.getOrCreateDefaultPlayerForUpdate();
     }
 
     private void topUpItem(Long playerId, Map<Integer, Long> stacks, int itemId, long minThreshold, long target) {

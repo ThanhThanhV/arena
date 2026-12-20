@@ -87,7 +87,7 @@ public class OriginalHeroAwakeningService {
     /** MSG_HERO_LOCK_REQ (UIMyHero.heroLock). */
     @Transactional
     public HeroLockDto setLocked(long instanceId, boolean locked) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(p.getId(), instanceId);
         hero.setLocked(locked);
         heroRepo.save(hero);
@@ -257,7 +257,7 @@ public class OriginalHeroAwakeningService {
      */
     @Transactional
     public AwakenResultDto awakenWithinCap(long instanceId, List<Long> fodderIds, List<Integer> fodderItemIds, int maxStarCap) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance target = ownHeroOr404(p.getId(), instanceId);
         OriginalHeroBaseProfile targetBase = sourceCatalog.getBaseProfile(target.getOriginalHeroId());
         int curStars = target.getStars();
@@ -383,7 +383,7 @@ public class OriginalHeroAwakeningService {
 
     @Transactional
     public ResetOrDismantleResultDto resetHero(long instanceId) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(p.getId(), instanceId);
         if (hero.getLevel() <= 1 && hero.getBreakthrough() <= 0) {
             throw new IllegalStateException("Tướng đang ở Cấp 1, Bậc 0 — không cần Tái Sinh.");
@@ -409,7 +409,7 @@ public class OriginalHeroAwakeningService {
 
     @Transactional
     public ResetOrDismantleResultDto dismantleHero(long instanceId) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(p.getId(), instanceId);
         if (hero.isLocked()) {
             throw new IllegalStateException("Anh Hùng này đã khóa");
@@ -508,7 +508,7 @@ public class OriginalHeroAwakeningService {
         if (instanceIds == null || instanceIds.isEmpty()) {
             throw new IllegalArgumentException("Hãy chọn ít nhất 1 tướng để Điều Trả.");
         }
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         Set<Long> uniqueIds = new java.util.LinkedHashSet<>(instanceIds);
         if (uniqueIds.size() > 60) {
             throw new IllegalArgumentException("Mỗi lần điều trả tối đa 60 tướng.");
@@ -619,11 +619,11 @@ public class OriginalHeroAwakeningService {
         return false;
     }
 
-    /** UIMyHeroUp.initDatas: Búp Bê đúng Star; cùng HeroRace (ô hệ 1..5) hoặc ô bất kỳ (-1). Không thay Bản Thể / tướng chỉ định. */
+    /** UIMyHeroUp.initDatas: Búp Bê đúng Star; cùng HeroRace (ô hệ 1..5), Đa hệ (race=0) hoặc ô bất kỳ (-1). Không thay Bản Thể / tướng chỉ định. */
     private static boolean dollMatches(FodderRequirementDto req, OriginalItemCatalog.Item doll) {
         if (doll.star() != req.requiredStars()) return false;
         return switch (req.matchKind()) {
-            case "SAME_RACE" -> doll.race() == req.targetValue();
+            case "SAME_RACE" -> doll.race() == 0 || doll.race() == req.targetValue();
             case "ANY_RACE" -> true;
             default -> false;
         };

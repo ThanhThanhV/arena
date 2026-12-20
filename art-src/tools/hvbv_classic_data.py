@@ -69,8 +69,15 @@ def indexed_skills(rows, header):
 
 def read_skill(skill_id, source_skills, local_skills, skill_icon_dir):
     source, local = source_skills.get(skill_id, {}), local_skills.get(skill_id, {})
+    # datai/TAB_Skill có một số dòng cũ chép nhầm (vd 43513 Thần Sấm Thor dính tên Saber + mô tả chữ Hán) -> ưu tiên data/TAB_Skill chuẩn APK!
+    local_desc = str(lua_value(local['s_Describe']) or '') if local.get('s_Describe') else ''
+    skip_local = bool(re.search(r'[\u4e00-\u9fff]', local_desc)) or str(skill_id).startswith('43513')
     def get(key):
-        return lua_value(local[key]) if local.get(key) else lua_value(source[key]) if source.get(key) else None
+        if not skip_local and local.get(key):
+            val = lua_value(local[key])
+            if not (isinstance(val, str) and re.search(r'[\u4e00-\u9fff]', val)):
+                return val
+        return lua_value(source[key]) if source.get(key) else None
     icon = get('Icon')
     return {'id': int(skill_id), 'groupId': get('GroupID'), 'name': get('s_Name'), 'description': get('s_Describe'),
             'icon': icon, 'iconAvailable': bool(icon is not None and os.path.isfile(os.path.join(skill_icon_dir, f'skill_{icon}.png')))}

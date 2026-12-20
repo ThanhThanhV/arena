@@ -8,8 +8,8 @@ import { itemCell, mountItem, openHvbvScreen, qualityFrame, uiTex } from '../eng
 import { createUiSpineOverlay } from '../engine/spine-stage.js';
 import { playLevelUpSfx } from '../engine/audio.js';
 import { GameApi } from '../core/api.js';
-import { fmtCompact, refreshHeader, refreshState, showToast, withActionLock } from '../core/state.js';
-import { openComicConfirmModal, openRewardModal, openRuleModal, openShopBuyModal } from '../core/confirm.js';
+import { fmtCompact, refreshHeader, refreshState, showToast, state, withActionLock } from '../core/state.js';
+import { openComicConfirmModal, openRewardModal, openRuleModal, openShopBuyModal, showRewardPopup } from '../core/confirm.js';
 import { openNativeSkillTips } from './original-hero-popups.js';
 
 const ICON_ITEM = '/classic-game/res/icon/Item/item_';
@@ -744,14 +744,16 @@ async function openCardIdentifyPopup(seatIndex, bagUi) {
                     if (isGoldRelic && goldRem > 0) {
                         withActionLock(async () => {
                             const qty = await openShopBuyModal({
-                                title: 'Mua Thẻ Di Tích',
-                                itemName: pack.name || 'Thẻ Di Tích',
-                                itemIcon: itemIconUrl(pack.icon || 3501),
-                                itemQuality: pack.quality || 2,
+                                name: pack.name || 'Thẻ Di Tích',
+                                icon: itemIconUrl(pack.icon || 3501),
+                                quality: pack.quality || 2,
                                 unitPrice: goldPrice,
+                                currencyIcon: itemIconUrl(8001),
                                 currencyName: 'Vàng',
+                                balance: Number(state.data?.profile?.gold || 0),
+                                minQty: 1,
                                 maxQty: goldRem,
-                                subtitle: `Giới hạn ngày: ${boughtToday}/${dailyLimit} (còn ${goldRem})`,
+                                stockText: `Giới hạn ngày: ${boughtToday}/${dailyLimit} (còn ${goldRem})`,
                             });
                             if (!qty || qty <= 0) return;
                             try {
@@ -761,6 +763,10 @@ async function openCardIdentifyPopup(seatIndex, bagUi) {
                                 refreshPackCards();
                                 if (bagUi) renderAll(bagUi);
                                 showToast(res.message || `Đã mua ${qty}× Thẻ Di Tích!`);
+                                await showRewardPopup(res, {
+                                    title: 'MUA THẺ DI TÍCH',
+                                    fallbackItems: [{ itemId: pack.itemId || 3501, name: pack.name || 'Thẻ Di Tích', icon: itemIconUrl(pack.icon || 3501), quality: pack.quality || 2, count: qty }],
+                                });
                             } catch (err) {
                                 showToast(err.message || 'Không mua được Thẻ Di Tích', true);
                             }

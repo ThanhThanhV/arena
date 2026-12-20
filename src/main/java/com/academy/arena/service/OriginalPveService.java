@@ -122,8 +122,7 @@ public class OriginalPveService {
     // ------------------------------------------------------------------ helpers
 
     private PlayerProfile locked() {
-        return playerRepo.findByIdForUpdate(bootstrap.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        return bootstrap.getOrCreateDefaultPlayerForUpdate();
     }
 
     private OriginalPveState stateOf(Long playerId) {
@@ -373,6 +372,9 @@ public class OriginalPveService {
         }
         writeInstances(st, inst);
         stateRepo.save(st);
+        if (videoService != null) {
+            videoService.recordBattle(p, "INSTANCE", lv.typeName() + " • " + lv.name(), lv.name(), sim);
+        }
         return new BattleResultDto(sim, sim.victory(), award, s[0]);
     }
 

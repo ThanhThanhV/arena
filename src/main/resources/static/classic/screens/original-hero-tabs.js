@@ -13,7 +13,7 @@ import { playHeroVoice, playLevelUpSfx } from '../engine/audio.js';
 import { renderEquipIcon, renderRelicIcon, renderSigilIcon, renderTalentIcon } from '../engine/icons.js';
 import { packIcon } from '../engine/icon-pack.js';
 import { openHvbvSigilCraft, sigilQuality } from './sigil.js';
-import { openHvbvRuneTips } from './bag.js';
+import { confirmAndRefineOriginalRune, openHvbvRuneTips } from './bag.js';
 import { talentQuality, talentSkillIconUrl } from './talent.js';
 import {
     openNativeFodderPicker,
@@ -654,19 +654,32 @@ async function openOriginalEquipPopup(instanceId, slotState, onDone) {
 
 const RUNE_ATTR_ICON = { 'HP': 2, 'Công': 3, 'Thủ': 4, 'Tốc Độ': 5, 'Bạo kích': 102, 'ST Bạo': 106, 'Miễn Thương': 110, 'CX Hiệu ứng': 108, 'Kháng H.Ứng': 109 };
 
-/** Popup UIMyHeroRune gốc — chọn / tháo Ấn Ký; chạm vào icon Ấn Ký mở UITipsRunes (xem chi tiết / Đúc Lại / Tinh Luyện). */
+/** Popup UIMyHeroRune gốc — chọn / tháo Ấn Ký; chạm vào icon Ấn Ký mở UITipsRunes chồng lên trên (nhấp ra ngoài quay lại danh sách Ấn Ký). */
 async function openOriginalRunePopup(instanceId, slotState, availableRunes, onDone) {
     const ui = await openHvbvScreen('UIMyHeroRune');
     ui.text('Text_describe', 'Mặc Ấn Ký giúp tướng nhận kỹ năng bị động • Chạm vào Ấn Ký để xem chi tiết / Đúc Lại');
     ui.text('Text_more', 'Lấy Thêm');
     ui.show('Button_more');
+    let curSlotState = slotState;
+    let curAvailable = availableRunes || [];
+    const list = ui.el('ListView_rune');
+
+    const refreshRuneList = async () => {
+        try {
+            const latest = await GameApi.getOriginalHeroLoadout(instanceId);
+            const matchedSlot = (latest?.runeSlots || []).find(s => Number(s.slotIndex) === Number(slotState.slotIndex));
+            if (matchedSlot) curSlotState = matchedSlot;
+            curAvailable = latest?.availableRunes || [];
+            renderRuneList();
+        } catch (_) { /* ignore */ }
+    };
+
     ui.click('Button_more', () => {
-        ui.close();
         openHvbvSigilCraft(async () => {
+            await refreshRuneList();
             if (onDone) await onDone();
         });
     });
-    const list = ui.el('ListView_rune');
 
     const fillRune = (row, sg, isWorn) => {
         const iconSlot = row.el('Panel_rune_item');
@@ -678,14 +691,17 @@ async function openOriginalRunePopup(instanceId, slotState, availableRunes, onDo
             iconSlot.title = `${sg.typeName} (${sg.gradeName}) — Chạm để xem chi tiết / Đúc Lại`;
             iconSlot.onclick = (ev) => {
                 ev.stopPropagation();
-                ui.close();
+                // KHÔNG đóng UIMyHeroRune — mở UITipsRunes chồng lên trên để nhấp ra ngoài quay lại ngay danh sách Ấn Ký!
                 openHvbvRuneTips(sg.id, {
                     hero: isWorn ? { id: instanceId } : undefined,
-                    slotIndex: slotState.slotIndex,
+                    slotIndex: curSlotState.slotIndex,
                     equipped: isWorn,
                     sigil: sg,
-                    onChange: () => openOriginalRunePopup(instanceId, slotState, availableRunes, onDone),
-                    onChanged: onDone,
+                    fromRuneList: true,
+                    onChanged: async () => {
+                        await refreshRuneList();
+                        if (onDone) await onDone();
+                    },
                 });
             };
         }
@@ -742,12 +758,10 @@ async function openOriginalRunePopup(instanceId, slotState, availableRunes, onDo
                 refBtn.onclick = (ev) => {
                     ev.stopPropagation();
                     withActionLock(async () => {
-                        try {
-                            const res = await GameApi.refineOriginalRune(sg.id);
-                            showToast(res.message || 'Tinh luyện Ấn Ký thành công!');
-                            ui.close();
+                        await confirmAndRefineOriginalRune(sg.id, sg, async () => {
+                            await refreshRuneList();
                             if (onDone) await onDone();
-                        } catch (err) { showToast(err.message || 'Không tinh luyện được Ấn Ký', true); }
+                        });
                     });
                 };
                 skList.appendChild(refBtn);
@@ -762,47 +776,52 @@ async function openOriginalRunePopup(instanceId, slotState, availableRunes, onDo
                 withActionLock(async () => {
                     try {
                         if (isWorn) {
-                            await GameApi.unequipOriginalRune(instanceId, slotState.slotIndex);
+                            await GameApi.unequipOriginalRune(instanceId, curSlotState.slotIndex);
                             showToast('Đã tháo Ấn Ký');
+                            await refreshRuneList();
+                            if (onDone) await onDone();
                         } else {
-                            await GameApi.equipOriginalRune(instanceId, slotState.slotIndex, sg.id);
+                            await GameApi.equipOriginalRune(instanceId, curSlotState.slotIndex, sg.id);
                             showToast(`Đã gắn Ấn Ký ${sg.typeName}`);
+                            ui.close();
+                            if (onDone) await onDone();
                         }
-                        ui.close();
-                        if (onDone) await onDone();
                     } catch (err) { showToast(err.message || 'Thao tác Ấn Ký thất bại', true); }
                 });
             };
         }
     };
 
-    if (list) {
+    const renderRuneList = () => {
+        if (!list) return;
         list.innerHTML = '';
         list.style.flexDirection = 'column';
         list.style.flexWrap = 'nowrap';
-        if (slotState.equipped) {
+        if (curSlotState?.equipped) {
             const top = ui.clone('Panel_top_rune');
             if (top) {
                 top.root.style.marginBottom = '8px';
-                fillRune(top, slotState.equipped, true);
+                fillRune(top, curSlotState.equipped, true);
                 list.appendChild(top.root);
             }
         }
-        availableRunes.forEach(sg => {
+        curAvailable.forEach(sg => {
             const c = ui.clone('Panel_rune');
             if (!c) return;
             c.root.style.marginBottom = '8px';
             fillRune(c, sg, false);
             list.appendChild(c.root);
         });
-        if (!availableRunes.length && !slotState.equipped) {
+        if (!curAvailable.length && !curSlotState?.equipped) {
             const empty = document.createElement('div');
             empty.className = 'hvu hvu-text';
             empty.style.cssText = 'position:relative;width:100%;height:120px;justify-content:center;font-size:22px;color:#c9bfa4';
             empty.textContent = 'Chưa có Ấn Ký rảnh trong túi — bấm "Lấy Thêm"';
             list.appendChild(empty);
         }
-    }
+    };
+
+    renderRuneList();
     ['Panel_top_rune', 'Panel_rune', 'Panel_rune_skill'].forEach(n => ui.hide(n));
 }
 
@@ -1172,7 +1191,7 @@ async function renderNativeStarTab(ui, instanceId, hero, progression, onHeroChan
         const out = [];
         (preview.itemCandidates || []).forEach(it => {
             if (it.stars !== req.requiredStars) return;
-            if (req.matchKind === 'SAME_RACE' && Number(it.race) !== Number(req.targetValue)) return;
+            if (req.matchKind === 'SAME_RACE' && Number(it.race) !== 0 && Number(it.race) !== Number(req.targetValue)) return;
             for (let i = 1; i <= Number(it.count || 0) && i <= 50; i++) {
                 out.push({ instanceId: `item:${it.itemId}:${i}`, isItem: true, name: it.name, stars: it.stars, level: 0,
                     icon: `${ICON}Item/item_${it.icon || it.itemId}.png`, quality: Math.min(6, it.stars) });

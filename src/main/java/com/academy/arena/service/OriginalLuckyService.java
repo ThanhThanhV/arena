@@ -295,9 +295,7 @@ public class OriginalLuckyService {
     // ------------------------------------------------------------------ Helpers
 
     private PlayerProfile lockMe() {
-        PlayerProfile cur = bootstrapService.getOrCreateDefaultPlayer();
-        return playerRepo.findByIdForUpdate(cur.getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        return bootstrapService.getOrCreateDefaultPlayerForUpdate();
     }
 
     private OriginalLuckyState loadOrInit(PlayerProfile me) {

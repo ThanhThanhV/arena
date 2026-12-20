@@ -127,8 +127,9 @@ public class WelfareService {
 
     @Transactional
     public VipPerks getVipPerks(Long playerId) {
-        WelfareState state = getOrCreateState(playerId);
-        return toVipPerks(state.getVipExp());
+        return welfareRepo.findByPlayerId(playerId)
+                .map(s -> toVipPerks(s.getVipExp()))
+                .orElseGet(() -> toVipPerks(getOrCreateState(playerId).getVipExp()));
     }
 
     @Transactional
@@ -143,8 +144,7 @@ public class WelfareService {
 
     @Transactional
     public WelfareOverviewDto getOverview() {
-        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         WelfareState state = getOrCreateState(profile.getId());
         VipPerks perks = toVipPerks(state.getVipExp());
 
@@ -196,8 +196,7 @@ public class WelfareService {
 
     @Transactional
     public WelfareClaimResultDto checkInNewbieDay() {
-        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         WelfareState state = getOrCreateState(profile.getId());
         LocalDate today = GameTime.today();
 
@@ -242,8 +241,7 @@ public class WelfareService {
         if (vipLevel < 1 || vipLevel > MAX_VIP_LEVEL) {
             throw new IllegalArgumentException("Cấp VIP không hợp lệ (1–" + MAX_VIP_LEVEL + ").");
         }
-        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         WelfareState state = getOrCreateState(profile.getId());
         int currentVip = toVipPerks(state.getVipExp()).vipLevel();
         if (currentVip < vipLevel) {
@@ -289,8 +287,7 @@ public class WelfareService {
             throw new IllegalArgumentException("Mã Giftcode \"" + code + "\" không hợp lệ hoặc đã hết hạn.");
         }
 
-        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         if (redemptionRepo.existsByPlayerIdAndCodeIgnoreCase(profile.getId(), code)) {
             throw new IllegalStateException("Bạn đã sử dụng mã Giftcode \"" + code + "\" rồi.");
         }

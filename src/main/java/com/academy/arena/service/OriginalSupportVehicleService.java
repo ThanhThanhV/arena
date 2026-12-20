@@ -1,0 +1,326 @@
+package com.academy.arena.service;
+
+import com.academy.arena.domain.catalog.OriginalItemCatalog;
+import com.academy.arena.domain.catalog.OriginalSupportVehicleCatalog;
+import com.academy.arena.domain.catalog.OriginalSupportVehicleCatalog.Pair;
+import com.academy.arena.domain.catalog.OriginalSupportVehicleCatalog.ReformDef;
+import com.academy.arena.domain.catalog.OriginalSupportVehicleCatalog.UpgradeDef;
+import com.academy.arena.domain.entity.OriginalSupportState;
+import com.academy.arena.domain.entity.PlayerProfile;
+import com.academy.arena.dto.OriginalSupportVehicleDtos.*;
+import com.academy.arena.repository.OriginalSupportStateRepository;
+import com.academy.arena.repository.PlayerProfileRepository;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
+
+/**
+ * F30 — Hệ thống Chiến Xa / Thần Giáp Cơ gốc ({@code SUPPORTVEHICLE_INFO/STRENG/REFORM}, Luật 100):
+ * <ul>
+ *   <li>Cường hóa 111 cấp ({@code TAB_SupportUpgrade} Lv.0..110, tiêu hao 1148 Đá Điều Hòa + 8001 Vàng), cộng dồn HP & Công toàn đội.</li>
+ *   <li>Cải tạo 10 giai đoạn ({@code TAB_SupportReform} M.E.K.A → Dạ Xoa Vương-Thần Giáp Cơ, tiêu hao 1149 Năng lượng đen + 1148 Đá Điều Hòa),
+ *       áp dụng đúng xác suất + tích lũy may mắn khi thất bại (Luật 100 #4) và cộng thuộc tính toàn đội (I2).</li>
+ * </ul>
+ */
+@Service
+public class OriginalSupportVehicleService {
+
+    public static final int ITEM_HARMONY_STONE = 1148; // Đá Điều Hòa (Cường hóa & Cải tạo)
+    public static final int ITEM_DARK_ENERGY = 1149;   // Năng lượng đen (Cải tạo)
+
+    private final PlayerBootstrapService bootstrap;
+    private final PlayerProfileRepository playerRepo;
+    private final OriginalSupportStateRepository stateRepo;
+    private final OriginalSupportVehicleCatalog catalog;
+    private final OriginalItemCatalog itemCatalog;
+    private final OriginalRewardService rewards;
+    private final boolean starterTestMode;
+    private final boolean devKeepResources;
+
+    public OriginalSupportVehicleService(
+            PlayerBootstrapService bootstrap,
+            PlayerProfileRepository playerRepo,
+            OriginalSupportStateRepository stateRepo,
+            OriginalSupportVehicleCatalog catalog,
+            OriginalItemCatalog itemCatalog,
+            OriginalRewardService rewards,
+            @Value("${academy.starter.test-mode:true}") boolean starterTestMode,
+            @Value("${academy.dev.keep-resources:false}") boolean devKeepResources
+    ) {
+        this.bootstrap = bootstrap;
+        this.playerRepo = playerRepo;
+        this.stateRepo = stateRepo;
+        this.catalog = catalog;
+        this.itemCatalog = itemCatalog;
+        this.rewards = rewards;
+        this.starterTestMode = starterTestMode;
+        this.devKeepResources = devKeepResources;
+    }
+
+    @Transactional
+    public VehicleOverviewDto getOverview() {
+        PlayerProfile p = bootstrap.getOrCreateDefaultPlayerForUpdate();
+        OriginalSupportState st = ensureState(p);
+        return buildOverview(p, st);
+    }
+
+    @Transactional
+    public VehicleActionResultDto strengthen(int times) {
+        int safeTimes = Math.max(1, Math.min(10, times));
+        PlayerProfile p = bootstrap.getOrCreateDefaultPlayerForUpdate();
+        OriginalSupportState st = ensureState(p);
+        int maxLv = catalog.maxUpgradeLv();
+        if (st.getVehicleStrengLevel() >= maxLv) {
+            throw new IllegalStateException("Chiến Xa đã đạt cấp Cường Hóa tối đa (Lv." + maxLv + ").");
+        }
+        int gained = 0;
+        for (int i = 0; i < safeTimes && st.getVehicleStrengLevel() < maxLv; i++) {
+            UpgradeDef cur = catalog.upgrade(st.getVehicleStrengLevel());
+            if (cur == null || cur.consume().isEmpty()) break;
+            try {
+                consumePairs(p, cur.consume());
+            } catch (IllegalStateException ex) {
+                if (gained == 0) throw ex;
+                break;
+            }
+            st.setVehicleStrengLevel(st.getVehicleStrengLevel() + 1);
+            gained++;
+        }
+        playerRepo.save(p);
+        stateRepo.save(st);
+        return new VehicleActionResultDto(
+                "Đã cường hóa Chiến Xa lên Lv." + st.getVehicleStrengLevel() + " (+" + gained + " cấp)!",
+                true,
+                st.getVehicleStrengLevel(),
+                st.getVehicleReformLevel(),
+                st.getVehicleReformLuck(),
+                buildOverview(p, st)
+        );
+    }
+
+    @Transactional
+    public VehicleActionResultDto reform() {
+        return reformWithRoll(-1);
+    }
+
+    /** Cho phép kiểm thử xác định nhánh thành công/thất bại (Luật 100 #4); rollBps &lt; 0 dùng ngẫu nhiên 0..9999. */
+    @Transactional
+    public VehicleActionResultDto reformWithRoll(int forcedRollBps) {
+        PlayerProfile p = bootstrap.getOrCreateDefaultPlayerForUpdate();
+        OriginalSupportState st = ensureState(p);
+        int curReform = st.getVehicleReformLevel();
+        int maxReform = catalog.maxReformLv();
+        if (curReform >= maxReform) {
+            throw new IllegalStateException("Chiến Xa đã đạt giai đoạn Cải Tạo tối đa.");
+        }
+        ReformDef curDef = catalog.reform(curReform);
+        ReformDef nextDef = catalog.reform(curReform + 1);
+        if (curDef == null || nextDef == null) {
+            throw new IllegalStateException("Không tìm thấy cấu hình Cải Tạo kế tiếp.");
+        }
+        if (curDef.upgradeLv() > 0 && st.getVehicleStrengLevel() < curDef.upgradeLv()) {
+            throw new IllegalStateException("Cần cường hóa Chiến Xa đạt Lv." + curDef.upgradeLv()
+                    + " để cải tạo (hiện Lv." + st.getVehicleStrengLevel() + ").");
+        }
+        consumePairs(p, curDef.consume());
+
+        int effectiveProb = Math.min(10_000, curDef.probability() + st.getVehicleReformLuck());
+        int roll = forcedRollBps >= 0 ? forcedRollBps : ThreadLocalRandom.current().nextInt(10_000);
+        boolean ok = roll < effectiveProb;
+        String msg;
+        if (ok) {
+            st.setVehicleReformLevel(curReform + 1);
+            st.setVehicleReformLuck(0);
+            msg = "Cải tạo thành công! Chiến Xa tiến hóa thành [" + nextDef.name() + "]!";
+        } else {
+            int nextLuck = Math.min(10_000, st.getVehicleReformLuck() + Math.max(100, curDef.luck()));
+            st.setVehicleReformLuck(nextLuck);
+            int nextPct = Math.min(100, (curDef.probability() + nextLuck) / 100);
+            msg = "Cải tạo thất bại! Vật liệu không hoàn trả — tỷ lệ lần kế tăng lên " + nextPct + "% (Luật 100 #4).";
+        }
+        playerRepo.save(p);
+        stateRepo.save(st);
+        return new VehicleActionResultDto(
+                msg,
+                ok,
+                st.getVehicleStrengLevel(),
+                st.getVehicleReformLevel(),
+                st.getVehicleReformLuck(),
+                buildOverview(p, st)
+        );
+    }
+
+    /**
+     * I2 — Cộng dồn thuộc tính Chiến Xa cho toàn bộ đội hình ra trận:
+     * - TAB_SupportUpgrade Lv.0..strengLevel (6 HP phẳng, 7 Công phẳng — chuẩn UIMyHeroHelpUp.lua:24-31)
+     * - TAB_SupportReform giai đoạn hiện tại (11 Công%, 105 Chính xác%, 102 Bạo kích%, 103 Kháng bạo% — Luật 100)
+     */
+    @Transactional(readOnly = true)
+    public Map<Integer, Long> computeVehicleAttrMap(Long playerId) {
+        if (playerId == null) return Map.of();
+        OriginalSupportState st = stateRepo.findByPlayerId(playerId).orElse(null);
+        if (st == null) return Map.of();
+        int sLv = st.getVehicleStrengLevel();
+        int rLv = st.getVehicleReformLevel();
+        if (sLv <= 0 && rLv <= 0) return Map.of();
+        return collectVehicleAttrs(sLv, rLv);
+    }
+
+    private Map<Integer, Long> collectVehicleAttrs(int strengLv, int reformLv) {
+        Map<Integer, Long> acc = new LinkedHashMap<>();
+        for (UpgradeDef u : catalog.upgrades()) {
+            if (u.lv() <= strengLv) {
+                for (Pair pair : u.attributes()) acc.merge(pair.id(), pair.val(), Long::sum);
+            }
+        }
+        ReformDef rf = catalog.reform(reformLv);
+        if (rf != null) {
+            for (Pair pair : rf.teamAttrs()) acc.merge(pair.id(), pair.val(), Long::sum);
+        }
+        return acc;
+    }
+
+    private OriginalSupportState ensureState(PlayerProfile p) {
+        OriginalSupportState st = stateRepo.findByPlayerId(p.getId()).orElseGet(() -> {
+            OriginalSupportState created = new OriginalSupportState(p.getId());
+            created.setHeartensJson("{\"101\":{\"lv\":1,\"exp\":0,\"sealCount\":0,\"skillLv\":1,\"refineLv\":0}}");
+            created.setEquipsJson("{\"1\":0,\"2\":0,\"3\":0,\"4\":0}");
+            created.setDeployedHeartenId(101);
+            created.setFreeCount(5);
+            created.setLastFreeRegenAt(Instant.now());
+            return stateRepo.save(created);
+        });
+        if (devKeepResources || starterTestMode) {
+            topUp(p.getId(), ITEM_HARMONY_STONE, 200, 1000);
+            topUp(p.getId(), ITEM_DARK_ENERGY, 40, 200);
+        }
+        return st;
+    }
+
+    private void topUp(Long playerId, int itemId, long minThreshold, long target) {
+        long have = rewards.stackCount(playerId, itemId);
+        if (have < minThreshold) {
+            rewards.addStack(playerId, itemId, target - have);
+        }
+    }
+
+    private long ownedAmount(PlayerProfile p, int itemId) {
+        return switch (itemId) {
+            case OriginalRewardService.GOLD -> p.getGold();
+            case OriginalRewardService.DIAMOND -> p.getGems();
+            default -> rewards.stackCount(p.getId(), itemId);
+        };
+    }
+
+    private void consumePairs(PlayerProfile p, List<Pair> costs) {
+        for (Pair c : costs) {
+            long have = ownedAmount(p, c.id());
+            if (have < c.val()) {
+                throw new IllegalStateException("Không đủ " + itemCatalog.name(c.id())
+                        + " (cần " + c.val() + ", hiện có " + have + ").");
+            }
+        }
+        for (Pair c : costs) {
+            switch (c.id()) {
+                case OriginalRewardService.GOLD -> p.setGold(p.getGold() - c.val());
+                case OriginalRewardService.DIAMOND -> p.setGems(p.getGems() - c.val());
+                default -> rewards.addStack(p.getId(), c.id(), -c.val());
+            }
+        }
+    }
+
+    private VehicleOverviewDto buildOverview(PlayerProfile p, OriginalSupportState st) {
+        int sLv = st.getVehicleStrengLevel();
+        int maxSLv = catalog.maxUpgradeLv();
+        int rLv = st.getVehicleReformLevel();
+        int maxRLv = catalog.maxReformLv();
+        int luck = st.getVehicleReformLuck();
+
+        UpgradeDef curUp = catalog.upgrade(sLv);
+        UpgradeDef nextUp = catalog.upgrade(sLv + 1);
+        ReformDef curRf = catalog.reform(rLv);
+        ReformDef nextRf = catalog.reform(rLv + 1);
+
+        Map<Integer, Long> totalMap = collectVehicleAttrs(sLv, rLv);
+        List<AttrDto> totalAttrs = toAttrDtos(totalMap);
+
+        Map<Integer, Long> deltaMap = new LinkedHashMap<>();
+        if (nextUp != null) {
+            for (Pair pair : nextUp.attributes()) deltaMap.merge(pair.id(), pair.val(), Long::sum);
+        }
+        List<AttrDto> deltaAttrs = toAttrDtos(deltaMap);
+
+        List<CostDto> upCosts = (curUp != null && sLv < maxSLv) ? toCostDtos(p, curUp.consume()) : List.of();
+        List<CostDto> rfCosts = (curRf != null && rLv < maxRLv) ? toCostDtos(p, curRf.consume()) : List.of();
+
+        int needSLv = curRf != null ? curRf.upgradeLv() : 0;
+        int effProb = curRf != null ? Math.min(10_000, curRf.probability() + luck) : 10_000;
+        boolean canStreng = !upCosts.isEmpty() && canAfford(upCosts);
+        boolean canRf = !rfCosts.isEmpty() && sLv >= needSLv && canAfford(rfCosts);
+
+        List<ReformStageDto> stages = catalog.reforms().stream().map(rf -> new ReformStageDto(
+                rf.lv(), rf.name(), rf.modelId(), rf.upgradeLv(), rf.probability(), rf.luck(),
+                rf.effectDesc(), rLv >= rf.lv(), rLv == rf.lv()
+        )).toList();
+
+        return new VehicleOverviewDto(
+                sLv, maxSLv, rLv, maxRLv, luck, effProb,
+                curRf != null ? curRf.name() : "M.E.K.A",
+                nextRf != null ? nextRf.name() : "",
+                curRf != null ? curRf.modelId() : 160,
+                curRf != null ? curRf.effectDesc() : "",
+                needSLv,
+                totalAttrs, deltaAttrs, upCosts, rfCosts,
+                canStreng, canRf,
+                p.getGold(),
+                rewards.stackCount(p.getId(), ITEM_HARMONY_STONE),
+                rewards.stackCount(p.getId(), ITEM_DARK_ENERGY),
+                stages
+        );
+    }
+
+    private List<CostDto> toCostDtos(PlayerProfile p, List<Pair> pairs) {
+        List<CostDto> out = new ArrayList<>();
+        for (Pair c : pairs) {
+            var it = itemCatalog.get(c.id());
+            out.add(new CostDto(
+                    c.id(),
+                    itemCatalog.name(c.id()),
+                    it == null ? c.id() : it.icon(),
+                    it == null ? 3 : it.quality(),
+                    c.val(),
+                    ownedAmount(p, c.id())
+            ));
+        }
+        return out;
+    }
+
+    private static boolean canAfford(List<CostDto> costs) {
+        for (CostDto c : costs) if (c.owned() < c.need()) return false;
+        return true;
+    }
+
+    private static List<AttrDto> toAttrDtos(Map<Integer, Long> map) {
+        List<AttrDto> out = new ArrayList<>();
+        for (var e : map.entrySet()) {
+            if (e.getValue() == null || e.getValue() <= 0) continue;
+            int id = e.getKey();
+            boolean pct = id == 10 || id == 11 || id >= 100;
+            String label = switch (id) {
+                case 6 -> "HP";
+                case 7 -> "Công";
+                case 11 -> "Công%";
+                case 102 -> "Bạo Kích";
+                case 103 -> "Kháng Bạo";
+                case 105 -> "Chính Xác";
+                default -> "Thuộc tính #" + id;
+            };
+            out.add(new AttrDto(id, label, e.getValue(), pct));
+        }
+        return out;
+    }
+}

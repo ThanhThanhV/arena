@@ -158,812 +158,893 @@
  "dropPools": {
   "1001": [
    {
+    "tableKey": 100101,
     "groupId": 1,
     "type": 1,
     "itemId": 31406,
     "min": 1,
     "max": 1,
     "weight": 2280,
-    "heroName": "Chiến Sĩ Trí Dũng",
+    "heroName": "Ikki",
     "initialStar": 4
    }
   ],
   "1002": [
    {
+    "tableKey": 100201,
     "groupId": 1,
     "type": 1,
     "itemId": 13101,
     "min": 1,
     "max": 1,
     "weight": 166600,
-    "heroName": "Quái Nhân Dị Hóa",
+    "heroName": "Armored Titan",
     "initialStar": 1
    },
    {
+    "tableKey": 100202,
     "groupId": 1,
     "type": 1,
     "itemId": 22101,
     "min": 1,
     "max": 1,
     "weight": 166800,
-    "heroName": "Mặt Nạ Dưới Ô",
+    "heroName": "Akari Ichijou",
     "initialStar": 1
    },
    {
+    "tableKey": 100203,
     "groupId": 1,
     "type": 1,
     "itemId": 31101,
     "min": 1,
     "max": 1,
     "weight": 166600,
-    "heroName": "Đại Sư Tóc Bạc",
+    "heroName": "Master Roshi",
     "initialStar": 1
    },
    {
+    "tableKey": 100204,
     "groupId": 1,
     "type": 1,
     "itemId": 11202,
     "min": 1,
     "max": 1,
     "weight": 126600,
-    "heroName": "Tà Thủ",
+    "heroName": "Alex",
     "initialStar": 2
    },
    {
+    "tableKey": 100205,
     "groupId": 1,
     "type": 1,
     "itemId": 21202,
     "min": 1,
     "max": 1,
     "weight": 126800,
-    "heroName": "Ma Nữ Tình Yêu",
+    "heroName": "Yoruichi",
     "initialStar": 2
    },
    {
+    "tableKey": 100206,
     "groupId": 1,
     "type": 1,
     "itemId": 32202,
     "min": 1,
     "max": 1,
     "weight": 126600,
-    "heroName": "Thiếu Niên Đại Kiếm",
+    "heroName": "Nam Cung",
     "initialStar": 2
    },
    {
+    "tableKey": 100207,
     "groupId": 1,
     "type": 1,
     "itemId": 13303,
     "min": 1,
     "max": 1,
     "weight": 25000,
-    "heroName": "Người Gấu Kiên Cố",
+    "heroName": "Kuma",
     "initialStar": 3
    },
    {
+    "tableKey": 100208,
     "groupId": 1,
     "type": 1,
     "itemId": 22304,
     "min": 1,
     "max": 1,
     "weight": 25000,
-    "heroName": "Thiếu Nữ Lưỡi Hái",
+    "heroName": "Maka Albarn",
     "initialStar": 3
    },
    {
+    "tableKey": 100209,
     "groupId": 1,
     "type": 1,
     "itemId": 33303,
     "min": 1,
     "max": 1,
     "weight": 25000,
-    "heroName": "Kiếm Vương Tóc Đỏ",
+    "heroName": "Shanks",
     "initialStar": 3
    },
    {
+    "tableKey": 100210,
     "groupId": 1,
     "type": 1,
     "itemId": 41301,
     "min": 1,
     "max": 1,
     "weight": 12500,
-    "heroName": "Du Hiệp Tiêu Dao",
+    "heroName": "Mỹ Hầu",
     "initialStar": 3
    },
    {
+    "tableKey": 100211,
     "groupId": 1,
     "type": 1,
     "itemId": 51301,
     "min": 1,
     "max": 1,
     "weight": 12500,
-    "heroName": "Quái Nhân Dị Hình",
+    "heroName": "Predator",
     "initialStar": 3
    }
   ],
   "1003": [
    {
+    "tableKey": 100301,
     "groupId": 1,
     "type": 1,
     "itemId": 13303,
     "min": 1,
     "max": 1,
     "weight": 25000,
-    "heroName": "Người Gấu Kiên Cố",
+    "heroName": "Kuma",
     "initialStar": 3
    },
    {
+    "tableKey": 100302,
     "groupId": 1,
     "type": 1,
     "itemId": 22304,
     "min": 1,
     "max": 1,
     "weight": 25000,
-    "heroName": "Thiếu Nữ Lưỡi Hái",
+    "heroName": "Maka Albarn",
     "initialStar": 3
    },
    {
+    "tableKey": 100303,
     "groupId": 1,
     "type": 1,
     "itemId": 33303,
     "min": 1,
     "max": 1,
     "weight": 25000,
-    "heroName": "Kiếm Vương Tóc Đỏ",
+    "heroName": "Shanks",
     "initialStar": 3
    },
    {
+    "tableKey": 100304,
     "groupId": 1,
     "type": 1,
     "itemId": 41301,
     "min": 1,
     "max": 1,
     "weight": 12500,
-    "heroName": "Du Hiệp Tiêu Dao",
+    "heroName": "Mỹ Hầu",
     "initialStar": 3
    },
    {
+    "tableKey": 100305,
     "groupId": 1,
     "type": 1,
     "itemId": 51301,
     "min": 1,
     "max": 1,
     "weight": 12500,
-    "heroName": "Quái Nhân Dị Hình",
+    "heroName": "Predator",
     "initialStar": 3
    }
   ],
   "1050": [
    {
+    "tableKey": 105001,
     "groupId": 1,
     "type": 1,
     "itemId": 13101,
     "min": 1,
     "max": 1,
     "weight": 166600,
-    "heroName": "Quái Nhân Dị Hóa",
+    "heroName": "Armored Titan",
     "initialStar": 1
    },
    {
+    "tableKey": 105002,
     "groupId": 1,
     "type": 1,
     "itemId": 22101,
     "min": 1,
     "max": 1,
     "weight": 166800,
-    "heroName": "Mặt Nạ Dưới Ô",
+    "heroName": "Akari Ichijou",
     "initialStar": 1
    },
    {
+    "tableKey": 105003,
     "groupId": 1,
     "type": 1,
     "itemId": 31101,
     "min": 1,
     "max": 1,
     "weight": 166600,
-    "heroName": "Đại Sư Tóc Bạc",
+    "heroName": "Master Roshi",
     "initialStar": 1
    },
    {
+    "tableKey": 105004,
     "groupId": 1,
     "type": 1,
     "itemId": 11202,
     "min": 1,
     "max": 1,
     "weight": 126600,
-    "heroName": "Tà Thủ",
+    "heroName": "Alex",
     "initialStar": 2
    },
    {
+    "tableKey": 105005,
     "groupId": 1,
     "type": 1,
     "itemId": 21202,
     "min": 1,
     "max": 1,
     "weight": 126800,
-    "heroName": "Ma Nữ Tình Yêu",
+    "heroName": "Yoruichi",
     "initialStar": 2
    },
    {
+    "tableKey": 105006,
     "groupId": 1,
     "type": 1,
     "itemId": 32202,
     "min": 1,
     "max": 1,
     "weight": 126600,
-    "heroName": "Thiếu Niên Đại Kiếm",
+    "heroName": "Nam Cung",
     "initialStar": 2
    },
    {
+    "tableKey": 105007,
     "groupId": 1,
     "type": 1,
     "itemId": 13303,
     "min": 1,
     "max": 1,
     "weight": 25000,
-    "heroName": "Người Gấu Kiên Cố",
+    "heroName": "Kuma",
     "initialStar": 3
    },
    {
+    "tableKey": 105008,
     "groupId": 1,
     "type": 1,
     "itemId": 22304,
     "min": 1,
     "max": 1,
     "weight": 25000,
-    "heroName": "Thiếu Nữ Lưỡi Hái",
+    "heroName": "Maka Albarn",
     "initialStar": 3
    },
    {
+    "tableKey": 105009,
     "groupId": 1,
     "type": 1,
     "itemId": 33303,
     "min": 1,
     "max": 1,
     "weight": 25000,
-    "heroName": "Kiếm Vương Tóc Đỏ",
+    "heroName": "Shanks",
     "initialStar": 3
    },
    {
+    "tableKey": 105010,
     "groupId": 1,
     "type": 1,
     "itemId": 41301,
     "min": 1,
     "max": 1,
     "weight": 12500,
-    "heroName": "Du Hiệp Tiêu Dao",
+    "heroName": "Mỹ Hầu",
     "initialStar": 3
    },
    {
+    "tableKey": 105011,
     "groupId": 1,
     "type": 1,
     "itemId": 51301,
     "min": 1,
     "max": 1,
     "weight": 12500,
-    "heroName": "Quái Nhân Dị Hình",
+    "heroName": "Predator",
     "initialStar": 3
    },
    {
+    "tableKey": 105012,
     "groupId": 1,
     "type": 1,
     "itemId": 11407,
     "min": 1,
     "max": 1,
     "weight": 825,
-    "heroName": "Ngự Kiếm Sĩ",
+    "heroName": "2B",
     "initialStar": 4
    },
    {
+    "tableKey": 105013,
     "groupId": 1,
     "type": 1,
     "itemId": 13405,
     "min": 1,
     "max": 1,
     "weight": 825,
-    "heroName": "Người Sắt Punk",
+    "heroName": "Iron Tager",
     "initialStar": 4
    },
    {
+    "tableKey": 105014,
     "groupId": 1,
     "type": 1,
     "itemId": 14404,
     "min": 1,
     "max": 1,
     "weight": 825,
-    "heroName": "Đại Sư Máy Móc",
+    "heroName": "Zenyatta",
     "initialStar": 4
    },
    {
+    "tableKey": 105015,
     "groupId": 1,
     "type": 1,
     "itemId": 14406,
     "min": 1,
     "max": 1,
     "weight": 825,
-    "heroName": "Âm Thanh Vô Hạn",
+    "heroName": "Lambda",
     "initialStar": 4
    },
    {
+    "tableKey": 105016,
     "groupId": 1,
     "type": 1,
     "itemId": 22404,
     "min": 1,
     "max": 1,
     "weight": 825,
-    "heroName": "Chiến Sĩ Liệt Diệm",
+    "heroName": "Tsunayoshi",
     "initialStar": 4
    },
    {
+    "tableKey": 105017,
     "groupId": 1,
     "type": 1,
     "itemId": 22407,
     "min": 1,
     "max": 1,
     "weight": 825,
-    "heroName": "Điện Quang Thạch Hỏa",
+    "heroName": "Killua",
     "initialStar": 4
    },
    {
+    "tableKey": 105018,
     "groupId": 1,
     "type": 1,
     "itemId": 23405,
     "min": 1,
     "max": 1,
     "weight": 825,
-    "heroName": "Dũng Sĩ Tay Sắt",
+    "heroName": "Edward Elric",
     "initialStar": 4
    },
    {
+    "tableKey": 105019,
     "groupId": 1,
     "type": 1,
     "itemId": 24406,
     "min": 1,
     "max": 1,
     "weight": 825,
-    "heroName": "Pháp Sư Lửa",
+    "heroName": "Lina Inverse",
     "initialStar": 4
    },
    {
+    "tableKey": 105020,
     "groupId": 1,
     "type": 1,
     "itemId": 31406,
     "min": 1,
     "max": 1,
     "weight": 825,
-    "heroName": "Chiến Sĩ Trí Dũng",
+    "heroName": "Ikki",
     "initialStar": 4
    },
    {
+    "tableKey": 105021,
     "groupId": 1,
     "type": 1,
     "itemId": 32404,
     "min": 1,
     "max": 1,
     "weight": 825,
-    "heroName": "Nắm Đấm Ngọn Lửa",
+    "heroName": "Ace",
     "initialStar": 4
    },
    {
+    "tableKey": 105022,
     "groupId": 1,
     "type": 1,
     "itemId": 32407,
     "min": 1,
     "max": 1,
     "weight": 825,
-    "heroName": "Hiệp Nữ Thể Thuật",
+    "heroName": "Hinata",
     "initialStar": 4
    },
    {
+    "tableKey": 105023,
     "groupId": 1,
     "type": 1,
     "itemId": 33405,
     "min": 1,
     "max": 1,
     "weight": 825,
-    "heroName": "Tiểu Tử Võ Thuật",
+    "heroName": "Kamuy",
     "initialStar": 4
    },
    {
+    "tableKey": 105024,
     "groupId": 1,
     "type": 1,
     "itemId": 41403,
     "min": 1,
     "max": 1,
     "weight": 638,
-    "heroName": "Chiến Thần Bất Tử",
+    "heroName": "Sparta",
     "initialStar": 4
    },
    {
+    "tableKey": 105025,
     "groupId": 1,
     "type": 1,
     "itemId": 42402,
     "min": 1,
     "max": 1,
     "weight": 638,
-    "heroName": "Thiên Sứ Cung Nhọn",
+    "heroName": "Icarus",
     "initialStar": 4
    },
    {
+    "tableKey": 105026,
     "groupId": 1,
     "type": 1,
     "itemId": 44401,
     "min": 1,
     "max": 1,
     "weight": 638,
-    "heroName": "Trợ Thủ Quang Minh",
+    "heroName": "Sailor Moon",
     "initialStar": 4
    },
    {
+    "tableKey": 105027,
     "groupId": 1,
     "type": 1,
     "itemId": 44403,
     "min": 1,
     "max": 1,
     "weight": 638,
-    "heroName": "Thiên Sứ Bốn Cánh",
+    "heroName": "Angela",
     "initialStar": 4
    },
    {
+    "tableKey": 105028,
     "groupId": 1,
     "type": 1,
     "itemId": 52403,
     "min": 1,
     "max": 1,
     "weight": 638,
-    "heroName": "Phục Vụ Hắc Ám",
+    "heroName": "Sebas Tian",
     "initialStar": 4
    },
    {
+    "tableKey": 105029,
     "groupId": 1,
     "type": 1,
     "itemId": 52404,
     "min": 1,
     "max": 1,
     "weight": 638,
-    "heroName": "Độc Nhãn Kiếm Hồn",
+    "heroName": "Shinsuke",
     "initialStar": 4
    },
    {
+    "tableKey": 105030,
     "groupId": 1,
     "type": 1,
     "itemId": 53402,
     "min": 1,
     "max": 1,
     "weight": 638,
-    "heroName": "Thuật Sĩ Bảo Ngọc",
+    "heroName": "Shirou",
     "initialStar": 4
    },
    {
+    "tableKey": 105031,
     "groupId": 1,
     "type": 1,
     "itemId": 54401,
     "min": 1,
     "max": 1,
     "weight": 638,
-    "heroName": "Vua Tà Thuật",
+    "heroName": "Kaneki Ken",
     "initialStar": 4
    },
    {
+    "tableKey": 105032,
     "groupId": 1,
     "type": 1,
     "itemId": 12516,
     "min": 1,
     "max": 1,
     "weight": 290,
-    "heroName": "Nữ Thần Sáu Cánh",
+    "heroName": "Angewomon",
     "initialStar": 5
    },
    {
+    "tableKey": 105033,
     "groupId": 1,
     "type": 1,
     "itemId": 11513,
     "min": 1,
     "max": 1,
     "weight": 272,
-    "heroName": "Chiến Sĩ Bất Bại",
+    "heroName": "Levi",
     "initialStar": 5
    },
    {
+    "tableKey": 105034,
     "groupId": 1,
     "type": 1,
     "itemId": 13509,
     "min": 1,
     "max": 1,
     "weight": 272,
-    "heroName": "Thiếu Nữ Lá Chắn",
+    "heroName": "Maple",
     "initialStar": 5
    },
    {
+    "tableKey": 105035,
     "groupId": 1,
     "type": 1,
     "itemId": 12515,
     "min": 1,
     "max": 1,
     "weight": 175,
-    "heroName": "Trượng Tăng Sáu Cánh",
+    "heroName": "Angemon",
     "initialStar": 5
    },
    {
+    "tableKey": 105036,
     "groupId": 1,
     "type": 1,
     "itemId": 14510,
     "min": 1,
     "max": 1,
     "weight": 175,
-    "heroName": "Tượng Quăng Củ Hành",
+    "heroName": "Miku",
     "initialStar": 5
    },
    {
+    "tableKey": 105037,
     "groupId": 1,
     "type": 1,
     "itemId": 23508,
     "min": 1,
     "max": 1,
     "weight": 292,
-    "heroName": "Song Kiếm Hồng Diệp",
+    "heroName": "Titania",
     "initialStar": 5
    },
    {
+    "tableKey": 105038,
     "groupId": 1,
     "type": 1,
     "itemId": 22513,
     "min": 1,
     "max": 1,
     "weight": 274,
-    "heroName": "Hiệp Khách Kiếm Đen",
+    "heroName": "Tanjiro",
     "initialStar": 5
    },
    {
+    "tableKey": 105039,
     "groupId": 1,
     "type": 1,
     "itemId": 22514,
     "min": 1,
     "max": 1,
     "weight": 274,
-    "heroName": "Ma Nữ Phi Thiên",
+    "heroName": "Kirisame Marisa",
     "initialStar": 5
    },
    {
+    "tableKey": 105040,
     "groupId": 1,
     "type": 1,
     "itemId": 24510,
     "min": 1,
     "max": 1,
     "weight": 117,
-    "heroName": "Bảo Vệ Hồng Phấn",
+    "heroName": "Illya",
     "initialStar": 5
    },
    {
+    "tableKey": 105041,
     "groupId": 1,
     "type": 1,
     "itemId": 24511,
     "min": 1,
     "max": 1,
     "weight": 117,
-    "heroName": "Viện Trợ Thanh Lam",
+    "heroName": "Rem",
     "initialStar": 5
    },
    {
+    "tableKey": 105042,
     "groupId": 1,
     "type": 1,
     "itemId": 23509,
     "min": 1,
     "max": 1,
     "weight": 117,
-    "heroName": "Dũng Sĩ Bất Khuất",
+    "heroName": "Kujo Jotaro",
     "initialStar": 5
    },
    {
+    "tableKey": 105043,
     "groupId": 1,
     "type": 1,
     "itemId": 31512,
     "min": 1,
     "max": 1,
     "weight": 146,
-    "heroName": "Chiến Sĩ Tương Lai",
+    "heroName": "BLACK",
     "initialStar": 5
    },
    {
+    "tableKey": 105044,
     "groupId": 1,
     "type": 1,
     "itemId": 31513,
     "min": 1,
     "max": 1,
     "weight": 274,
-    "heroName": "Cuồng Chiến Bất Khuất",
+    "heroName": "Krato",
     "initialStar": 5
    },
    {
+    "tableKey": 105045,
     "groupId": 1,
     "type": 1,
     "itemId": 32516,
     "min": 1,
     "max": 1,
     "weight": 274,
-    "heroName": "Dũng Sĩ Lãnh Kiếm",
+    "heroName": "Hiei",
     "initialStar": 5
    },
    {
+    "tableKey": 105046,
     "groupId": 1,
     "type": 1,
     "itemId": 31511,
     "min": 1,
     "max": 1,
     "weight": 176,
-    "heroName": "Đấu Sĩ La Mã",
+    "heroName": "Kenshiro",
     "initialStar": 5
    },
    {
+    "tableKey": 105047,
     "groupId": 1,
     "type": 1,
     "itemId": 32515,
     "min": 1,
     "max": 1,
     "weight": 176,
-    "heroName": "Đại Sư Nhẫn Thuật",
+    "heroName": "Kakashi",
     "initialStar": 5
    },
    {
+    "tableKey": 105048,
     "groupId": 1,
     "type": 1,
     "itemId": 33508,
     "min": 1,
     "max": 1,
     "weight": 176,
-    "heroName": "Đại Sư Khí Công",
+    "heroName": "Akuma",
     "initialStar": 5
    },
    {
+    "tableKey": 105049,
     "groupId": 1,
     "type": 1,
     "itemId": 43501,
     "min": 1,
     "max": 1,
     "weight": 110,
-    "heroName": "Chiến Sĩ Linh Kiếm",
+    "heroName": "Valkyrie",
     "initialStar": 5
    },
    {
+    "tableKey": 105050,
     "groupId": 1,
     "type": 1,
     "itemId": 41511,
     "min": 1,
     "max": 1,
     "weight": 110,
-    "heroName": "Thánh Nữ Hộ Kỳ",
+    "heroName": "Gioanna",
     "initialStar": 5
    },
    {
+    "tableKey": 105051,
     "groupId": 1,
     "type": 1,
     "itemId": 44507,
     "min": 1,
     "max": 1,
     "weight": 104,
-    "heroName": "Chiến Thần Trí Tuệ",
+    "heroName": "Athena",
     "initialStar": 5
    },
    {
+    "tableKey": 105052,
     "groupId": 1,
     "type": 1,
     "itemId": 43503,
     "min": 1,
     "max": 1,
     "weight": 70,
-    "heroName": "Kiếm Sao Băng",
+    "heroName": "Saber",
     "initialStar": 5
    },
    {
+    "tableKey": 105053,
     "groupId": 1,
     "type": 1,
     "itemId": 42510,
     "min": 1,
     "max": 1,
     "weight": 14,
-    "heroName": "Chớp Sáng",
+    "heroName": "Mikoto",
     "initialStar": 5
    },
    {
+    "tableKey": 105054,
     "groupId": 1,
     "type": 1,
     "itemId": 52510,
     "min": 1,
     "max": 1,
     "weight": 110,
-    "heroName": "Ám Hồn Ma Kiếm",
+    "heroName": "Kuroki Gai",
     "initialStar": 5
    },
    {
+    "tableKey": 105055,
     "groupId": 1,
     "type": 1,
     "itemId": 51512,
     "min": 1,
     "max": 1,
     "weight": 110,
-    "heroName": "Cuồng Nhân Bóng Đêm",
+    "heroName": "Diablo",
     "initialStar": 5
    },
    {
+    "tableKey": 105056,
     "groupId": 1,
     "type": 1,
     "itemId": 52501,
     "min": 1,
     "max": 1,
     "weight": 104,
-    "heroName": "Dũng Sĩ Ám Đao",
+    "heroName": "Meliodas",
     "initialStar": 5
    },
    {
+    "tableKey": 105057,
     "groupId": 1,
     "type": 1,
     "itemId": 53505,
     "min": 1,
     "max": 1,
     "weight": 70,
-    "heroName": "Kỵ Sĩ Ác Ma",
+    "heroName": "Menethil",
     "initialStar": 5
    },
    {
+    "tableKey": 105058,
     "groupId": 1,
     "type": 1,
     "itemId": 54506,
     "min": 1,
     "max": 1,
     "weight": 11,
-    "heroName": "Dạ Ma Nữ",
+    "heroName": "Homura",
     "initialStar": 5
    },
    {
+    "tableKey": 105059,
     "groupId": 1,
     "type": 1,
     "itemId": 11512,
     "min": 1,
     "max": 1,
     "weight": 59,
-    "heroName": "Nữ Thợ Săn",
+    "heroName": "Mikasa",
     "initialStar": 5
    },
    {
+    "tableKey": 105060,
     "groupId": 1,
     "type": 1,
     "itemId": 11514,
     "min": 1,
     "max": 1,
     "weight": 59,
-    "heroName": "La Hán Đấm Thép",
+    "heroName": "Saitama",
     "initialStar": 5
    },
    {
+    "tableKey": 105061,
     "groupId": 1,
     "type": 1,
     "itemId": 14511,
     "min": 1,
     "max": 1,
     "weight": 59,
-    "heroName": "Thương Ngự Đỏ",
+    "heroName": "Ayanami Rei",
     "initialStar": 5
    },
    {
+    "tableKey": 105062,
     "groupId": 1,
     "type": 1,
     "itemId": 21512,
     "min": 1,
     "max": 1,
     "weight": 59,
-    "heroName": "Chủ Kiếm Kỹ",
+    "heroName": "Ichigo",
     "initialStar": 5
    },
    {
+    "tableKey": 105063,
     "groupId": 1,
     "type": 1,
     "itemId": 22515,
     "min": 1,
     "max": 1,
     "weight": 59,
-    "heroName": "Hiệp Nữ Lạc Anh",
+    "heroName": "Shana",
     "initialStar": 5
    },
    {
+    "tableKey": 105064,
     "groupId": 1,
     "type": 1,
     "itemId": 22516,
@@ -974,16 +1055,18 @@
     "initialStar": 5
    },
    {
+    "tableKey": 105065,
     "groupId": 1,
     "type": 1,
     "itemId": 31514,
     "min": 1,
     "max": 1,
     "weight": 45,
-    "heroName": "Kiếm Sắt Bén",
+    "heroName": "Asuna",
     "initialStar": 5
    },
    {
+    "tableKey": 105066,
     "groupId": 1,
     "type": 1,
     "itemId": 31517,
@@ -994,982 +1077,1079 @@
     "initialStar": 5
    },
    {
+    "tableKey": 105067,
     "groupId": 1,
     "type": 1,
     "itemId": 31510,
     "min": 1,
     "max": 1,
     "weight": 45,
-    "heroName": "Kiếm Tập Kích Đêm",
+    "heroName": "Akame",
     "initialStar": 5
    },
    {
+    "tableKey": 105068,
     "groupId": 1,
     "type": 1,
     "itemId": 34509,
     "min": 1,
     "max": 1,
     "weight": 45,
-    "heroName": "Quyền Nữ Phá Núi",
+    "heroName": "Tsunade",
     "initialStar": 5
    },
    {
+    "tableKey": 105069,
     "groupId": 1,
     "type": 1,
     "itemId": 42509,
     "min": 1,
     "max": 1,
     "weight": 14,
-    "heroName": "Ma Nữ Song Thương",
+    "heroName": "Kurumi",
     "initialStar": 5
    },
    {
+    "tableKey": 105070,
     "groupId": 1,
     "type": 1,
     "itemId": 44508,
     "min": 1,
     "max": 1,
     "weight": 14,
-    "heroName": "Nữ Thần Thủ Hộ",
+    "heroName": "Madoka",
     "initialStar": 5
    },
    {
+    "tableKey": 105071,
     "groupId": 1,
     "type": 1,
     "itemId": 44506,
     "min": 1,
     "max": 1,
     "weight": 14,
-    "heroName": "Nữ Thần Vĩnh Viễn",
+    "heroName": "Belldandy",
     "initialStar": 5
    },
    {
+    "tableKey": 105072,
     "groupId": 1,
     "type": 1,
     "itemId": 51507,
     "min": 1,
     "max": 1,
     "weight": 11,
-    "heroName": "Thiết Vệ Hàn Kiếm",
+    "heroName": "Hades",
     "initialStar": 5
    },
    {
+    "tableKey": 105073,
     "groupId": 1,
     "type": 1,
     "itemId": 51508,
     "min": 1,
     "max": 1,
     "weight": 11,
-    "heroName": "Pháp Sư Tan Vỡ",
+    "heroName": "Beerus",
     "initialStar": 5
    },
    {
+    "tableKey": 105074,
     "groupId": 1,
     "type": 1,
     "itemId": 51509,
     "min": 1,
     "max": 1,
     "weight": 11,
-    "heroName": "Ma Kiếm Thanh Lam",
+    "heroName": "Sesshomaru",
     "initialStar": 5
    },
    {
+    "tableKey": 105075,
     "groupId": 1,
     "type": 1,
     "itemId": 51502,
     "min": 1,
     "max": 1,
     "weight": 11,
-    "heroName": "Chiến Sĩ Ngoan Cường",
+    "heroName": "Songoku",
     "initialStar": 5
    }
   ],
   "2001": [
    {
+    "tableKey": 200101,
     "groupId": 1,
     "type": 1,
     "itemId": 12516,
     "min": 1,
     "max": 1,
     "weight": 10000,
-    "heroName": "Nữ Thần Sáu Cánh",
+    "heroName": "Angewomon",
     "initialStar": 5
    }
   ],
   "2002": [
    {
+    "tableKey": 200201,
     "groupId": 1,
     "type": 1,
     "itemId": 13303,
     "min": 1,
     "max": 1,
     "weight": 18000,
-    "heroName": "Người Gấu Kiên Cố",
+    "heroName": "Kuma",
     "initialStar": 3
    },
    {
+    "tableKey": 200202,
     "groupId": 1,
     "type": 1,
     "itemId": 22304,
     "min": 1,
     "max": 1,
     "weight": 18000,
-    "heroName": "Thiếu Nữ Lưỡi Hái",
+    "heroName": "Maka Albarn",
     "initialStar": 3
    },
    {
+    "tableKey": 200203,
     "groupId": 1,
     "type": 1,
     "itemId": 33303,
     "min": 1,
     "max": 1,
     "weight": 18000,
-    "heroName": "Kiếm Vương Tóc Đỏ",
+    "heroName": "Shanks",
     "initialStar": 3
    },
    {
+    "tableKey": 200204,
     "groupId": 1,
     "type": 1,
     "itemId": 41301,
     "min": 1,
     "max": 1,
     "weight": 11500,
-    "heroName": "Du Hiệp Tiêu Dao",
+    "heroName": "Mỹ Hầu",
     "initialStar": 3
    },
    {
+    "tableKey": 200205,
     "groupId": 1,
     "type": 1,
     "itemId": 51301,
     "min": 1,
     "max": 1,
     "weight": 11500,
-    "heroName": "Quái Nhân Dị Hình",
+    "heroName": "Predator",
     "initialStar": 3
    },
    {
+    "tableKey": 200206,
     "groupId": 1,
     "type": 1,
     "itemId": 11407,
     "min": 1,
     "max": 1,
     "weight": 7500,
-    "heroName": "Ngự Kiếm Sĩ",
+    "heroName": "2B",
     "initialStar": 4
    },
    {
+    "tableKey": 200207,
     "groupId": 1,
     "type": 1,
     "itemId": 13405,
     "min": 1,
     "max": 1,
     "weight": 7500,
-    "heroName": "Người Sắt Punk",
+    "heroName": "Iron Tager",
     "initialStar": 4
    },
    {
+    "tableKey": 200208,
     "groupId": 1,
     "type": 1,
     "itemId": 14404,
     "min": 1,
     "max": 1,
     "weight": 7500,
-    "heroName": "Đại Sư Máy Móc",
+    "heroName": "Zenyatta",
     "initialStar": 4
    },
    {
+    "tableKey": 200209,
     "groupId": 1,
     "type": 1,
     "itemId": 14406,
     "min": 1,
     "max": 1,
     "weight": 7500,
-    "heroName": "Âm Thanh Vô Hạn",
+    "heroName": "Lambda",
     "initialStar": 4
    },
    {
+    "tableKey": 200210,
     "groupId": 1,
     "type": 1,
     "itemId": 22404,
     "min": 1,
     "max": 1,
     "weight": 7500,
-    "heroName": "Chiến Sĩ Liệt Diệm",
+    "heroName": "Tsunayoshi",
     "initialStar": 4
    },
    {
+    "tableKey": 200211,
     "groupId": 1,
     "type": 1,
     "itemId": 22407,
     "min": 1,
     "max": 1,
     "weight": 7500,
-    "heroName": "Điện Quang Thạch Hỏa",
+    "heroName": "Killua",
     "initialStar": 4
    },
    {
+    "tableKey": 200212,
     "groupId": 1,
     "type": 1,
     "itemId": 23405,
     "min": 1,
     "max": 1,
     "weight": 7500,
-    "heroName": "Dũng Sĩ Tay Sắt",
+    "heroName": "Edward Elric",
     "initialStar": 4
    },
    {
+    "tableKey": 200213,
     "groupId": 1,
     "type": 1,
     "itemId": 24406,
     "min": 1,
     "max": 1,
     "weight": 7500,
-    "heroName": "Pháp Sư Lửa",
+    "heroName": "Lina Inverse",
     "initialStar": 4
    },
    {
+    "tableKey": 200214,
     "groupId": 1,
     "type": 1,
     "itemId": 31406,
     "min": 1,
     "max": 1,
     "weight": 7500,
-    "heroName": "Chiến Sĩ Trí Dũng",
+    "heroName": "Ikki",
     "initialStar": 4
    },
    {
+    "tableKey": 200215,
     "groupId": 1,
     "type": 1,
     "itemId": 32404,
     "min": 1,
     "max": 1,
     "weight": 7500,
-    "heroName": "Nắm Đấm Ngọn Lửa",
+    "heroName": "Ace",
     "initialStar": 4
    },
    {
+    "tableKey": 200216,
     "groupId": 1,
     "type": 1,
     "itemId": 32407,
     "min": 1,
     "max": 1,
     "weight": 7500,
-    "heroName": "Hiệp Nữ Thể Thuật",
+    "heroName": "Hinata",
     "initialStar": 4
    },
    {
+    "tableKey": 200217,
     "groupId": 1,
     "type": 1,
     "itemId": 33405,
     "min": 1,
     "max": 1,
     "weight": 7500,
-    "heroName": "Tiểu Tử Võ Thuật",
+    "heroName": "Kamuy",
     "initialStar": 4
    },
    {
+    "tableKey": 200218,
     "groupId": 1,
     "type": 1,
     "itemId": 41403,
     "min": 1,
     "max": 1,
     "weight": 5000,
-    "heroName": "Chiến Thần Bất Tử",
+    "heroName": "Sparta",
     "initialStar": 4
    },
    {
+    "tableKey": 200219,
     "groupId": 1,
     "type": 1,
     "itemId": 42402,
     "min": 1,
     "max": 1,
     "weight": 5000,
-    "heroName": "Thiên Sứ Cung Nhọn",
+    "heroName": "Icarus",
     "initialStar": 4
    },
    {
+    "tableKey": 200220,
     "groupId": 1,
     "type": 1,
     "itemId": 44401,
     "min": 1,
     "max": 1,
     "weight": 5000,
-    "heroName": "Trợ Thủ Quang Minh",
+    "heroName": "Sailor Moon",
     "initialStar": 4
    },
    {
+    "tableKey": 200221,
     "groupId": 1,
     "type": 1,
     "itemId": 44403,
     "min": 1,
     "max": 1,
     "weight": 5000,
-    "heroName": "Thiên Sứ Bốn Cánh",
+    "heroName": "Angela",
     "initialStar": 4
    },
    {
+    "tableKey": 200222,
     "groupId": 1,
     "type": 1,
     "itemId": 52403,
     "min": 1,
     "max": 1,
     "weight": 5000,
-    "heroName": "Phục Vụ Hắc Ám",
+    "heroName": "Sebas Tian",
     "initialStar": 4
    },
    {
+    "tableKey": 200223,
     "groupId": 1,
     "type": 1,
     "itemId": 52404,
     "min": 1,
     "max": 1,
     "weight": 5000,
-    "heroName": "Độc Nhãn Kiếm Hồn",
+    "heroName": "Shinsuke",
     "initialStar": 4
    },
    {
+    "tableKey": 200224,
     "groupId": 1,
     "type": 1,
     "itemId": 53402,
     "min": 1,
     "max": 1,
     "weight": 5000,
-    "heroName": "Thuật Sĩ Bảo Ngọc",
+    "heroName": "Shirou",
     "initialStar": 4
    },
    {
+    "tableKey": 200225,
     "groupId": 1,
     "type": 1,
     "itemId": 54401,
     "min": 1,
     "max": 1,
     "weight": 5000,
-    "heroName": "Vua Tà Thuật",
+    "heroName": "Kaneki Ken",
     "initialStar": 4
    },
    {
+    "tableKey": 200226,
     "groupId": 1,
     "type": 1,
     "itemId": 12516,
     "min": 1,
     "max": 1,
     "weight": 568,
-    "heroName": "Nữ Thần Sáu Cánh",
+    "heroName": "Angewomon",
     "initialStar": 5
    },
    {
+    "tableKey": 200227,
     "groupId": 1,
     "type": 1,
     "itemId": 23508,
     "min": 1,
     "max": 1,
     "weight": 602,
-    "heroName": "Song Kiếm Hồng Diệp",
+    "heroName": "Titania",
     "initialStar": 5
    },
    {
+    "tableKey": 200228,
     "groupId": 1,
     "type": 1,
     "itemId": 31512,
     "min": 1,
     "max": 1,
     "weight": 456,
-    "heroName": "Chiến Sĩ Tương Lai",
+    "heroName": "BLACK",
     "initialStar": 5
    },
    {
+    "tableKey": 200229,
     "groupId": 1,
     "type": 1,
     "itemId": 31513,
     "min": 1,
     "max": 1,
     "weight": 428,
-    "heroName": "Cuồng Chiến Bất Khuất",
+    "heroName": "Krato",
     "initialStar": 5
    }
   ],
   "2004": [
    {
+    "tableKey": 200401,
     "groupId": 1,
     "type": 1,
     "itemId": 23405,
     "min": 1,
     "max": 1,
     "weight": 10000,
-    "heroName": "Dũng Sĩ Tay Sắt",
+    "heroName": "Edward Elric",
     "initialStar": 4
    }
   ],
   "2030": [
    {
+    "tableKey": 203001,
     "groupId": 1,
     "type": 1,
     "itemId": 13303,
     "min": 1,
     "max": 1,
     "weight": 18000,
-    "heroName": "Người Gấu Kiên Cố",
+    "heroName": "Kuma",
     "initialStar": 3
    },
    {
+    "tableKey": 203002,
     "groupId": 1,
     "type": 1,
     "itemId": 22304,
     "min": 1,
     "max": 1,
     "weight": 18000,
-    "heroName": "Thiếu Nữ Lưỡi Hái",
+    "heroName": "Maka Albarn",
     "initialStar": 3
    },
    {
+    "tableKey": 203003,
     "groupId": 1,
     "type": 1,
     "itemId": 33303,
     "min": 1,
     "max": 1,
     "weight": 18000,
-    "heroName": "Kiếm Vương Tóc Đỏ",
+    "heroName": "Shanks",
     "initialStar": 3
    },
    {
+    "tableKey": 203004,
     "groupId": 1,
     "type": 1,
     "itemId": 41301,
     "min": 1,
     "max": 1,
     "weight": 11500,
-    "heroName": "Du Hiệp Tiêu Dao",
+    "heroName": "Mỹ Hầu",
     "initialStar": 3
    },
    {
+    "tableKey": 203005,
     "groupId": 1,
     "type": 1,
     "itemId": 51301,
     "min": 1,
     "max": 1,
     "weight": 11500,
-    "heroName": "Quái Nhân Dị Hình",
+    "heroName": "Predator",
     "initialStar": 3
    }
   ],
   "2040": [
    {
+    "tableKey": 204001,
     "groupId": 1,
     "type": 1,
     "itemId": 11407,
     "min": 1,
     "max": 1,
     "weight": 7500,
-    "heroName": "Ngự Kiếm Sĩ",
+    "heroName": "2B",
     "initialStar": 4
    },
    {
+    "tableKey": 204002,
     "groupId": 1,
     "type": 1,
     "itemId": 13405,
     "min": 1,
     "max": 1,
     "weight": 7500,
-    "heroName": "Người Sắt Punk",
+    "heroName": "Iron Tager",
     "initialStar": 4
    },
    {
+    "tableKey": 204003,
     "groupId": 1,
     "type": 1,
     "itemId": 14404,
     "min": 1,
     "max": 1,
     "weight": 7500,
-    "heroName": "Đại Sư Máy Móc",
+    "heroName": "Zenyatta",
     "initialStar": 4
    },
    {
+    "tableKey": 204004,
     "groupId": 1,
     "type": 1,
     "itemId": 14406,
     "min": 1,
     "max": 1,
     "weight": 7500,
-    "heroName": "Âm Thanh Vô Hạn",
+    "heroName": "Lambda",
     "initialStar": 4
    },
    {
+    "tableKey": 204005,
     "groupId": 1,
     "type": 1,
     "itemId": 22404,
     "min": 1,
     "max": 1,
     "weight": 7500,
-    "heroName": "Chiến Sĩ Liệt Diệm",
+    "heroName": "Tsunayoshi",
     "initialStar": 4
    },
    {
+    "tableKey": 204006,
     "groupId": 1,
     "type": 1,
     "itemId": 22407,
     "min": 1,
     "max": 1,
     "weight": 7500,
-    "heroName": "Điện Quang Thạch Hỏa",
+    "heroName": "Killua",
     "initialStar": 4
    },
    {
+    "tableKey": 204007,
     "groupId": 1,
     "type": 1,
     "itemId": 23405,
     "min": 1,
     "max": 1,
     "weight": 7500,
-    "heroName": "Dũng Sĩ Tay Sắt",
+    "heroName": "Edward Elric",
     "initialStar": 4
    },
    {
+    "tableKey": 204008,
     "groupId": 1,
     "type": 1,
     "itemId": 24406,
     "min": 1,
     "max": 1,
     "weight": 7500,
-    "heroName": "Pháp Sư Lửa",
+    "heroName": "Lina Inverse",
     "initialStar": 4
    },
    {
+    "tableKey": 204009,
     "groupId": 1,
     "type": 1,
     "itemId": 31406,
     "min": 1,
     "max": 1,
     "weight": 7500,
-    "heroName": "Chiến Sĩ Trí Dũng",
+    "heroName": "Ikki",
     "initialStar": 4
    },
    {
+    "tableKey": 204010,
     "groupId": 1,
     "type": 1,
     "itemId": 32404,
     "min": 1,
     "max": 1,
     "weight": 7500,
-    "heroName": "Nắm Đấm Ngọn Lửa",
+    "heroName": "Ace",
     "initialStar": 4
    },
    {
+    "tableKey": 204011,
     "groupId": 1,
     "type": 1,
     "itemId": 32407,
     "min": 1,
     "max": 1,
     "weight": 7500,
-    "heroName": "Hiệp Nữ Thể Thuật",
+    "heroName": "Hinata",
     "initialStar": 4
    },
    {
+    "tableKey": 204012,
     "groupId": 1,
     "type": 1,
     "itemId": 33405,
     "min": 1,
     "max": 1,
     "weight": 7500,
-    "heroName": "Tiểu Tử Võ Thuật",
+    "heroName": "Kamuy",
     "initialStar": 4
    },
    {
+    "tableKey": 204013,
     "groupId": 1,
     "type": 1,
     "itemId": 41403,
     "min": 1,
     "max": 1,
     "weight": 5000,
-    "heroName": "Chiến Thần Bất Tử",
+    "heroName": "Sparta",
     "initialStar": 4
    },
    {
+    "tableKey": 204014,
     "groupId": 1,
     "type": 1,
     "itemId": 42402,
     "min": 1,
     "max": 1,
     "weight": 5000,
-    "heroName": "Thiên Sứ Cung Nhọn",
+    "heroName": "Icarus",
     "initialStar": 4
    },
    {
+    "tableKey": 204015,
     "groupId": 1,
     "type": 1,
     "itemId": 44401,
     "min": 1,
     "max": 1,
     "weight": 5000,
-    "heroName": "Trợ Thủ Quang Minh",
+    "heroName": "Sailor Moon",
     "initialStar": 4
    },
    {
+    "tableKey": 204016,
     "groupId": 1,
     "type": 1,
     "itemId": 44403,
     "min": 1,
     "max": 1,
     "weight": 5000,
-    "heroName": "Thiên Sứ Bốn Cánh",
+    "heroName": "Angela",
     "initialStar": 4
    },
    {
+    "tableKey": 204017,
     "groupId": 1,
     "type": 1,
     "itemId": 52403,
     "min": 1,
     "max": 1,
     "weight": 5000,
-    "heroName": "Phục Vụ Hắc Ám",
+    "heroName": "Sebas Tian",
     "initialStar": 4
    },
    {
+    "tableKey": 204018,
     "groupId": 1,
     "type": 1,
     "itemId": 52404,
     "min": 1,
     "max": 1,
     "weight": 5000,
-    "heroName": "Độc Nhãn Kiếm Hồn",
+    "heroName": "Shinsuke",
     "initialStar": 4
    },
    {
+    "tableKey": 204019,
     "groupId": 1,
     "type": 1,
     "itemId": 53402,
     "min": 1,
     "max": 1,
     "weight": 5000,
-    "heroName": "Thuật Sĩ Bảo Ngọc",
+    "heroName": "Shirou",
     "initialStar": 4
    },
    {
+    "tableKey": 204020,
     "groupId": 1,
     "type": 1,
     "itemId": 54401,
     "min": 1,
     "max": 1,
     "weight": 5000,
-    "heroName": "Vua Tà Thuật",
+    "heroName": "Kaneki Ken",
     "initialStar": 4
    }
   ],
   "2050": [
    {
+    "tableKey": 205001,
     "groupId": 1,
     "type": 1,
     "itemId": 11513,
     "min": 1,
     "max": 1,
     "weight": 10000,
-    "heroName": "Chiến Sĩ Bất Bại",
+    "heroName": "Levi",
     "initialStar": 5
    }
   ],
   "2051": [
    {
+    "tableKey": 205101,
     "groupId": 1,
     "type": 1,
     "itemId": 12516,
     "min": 1,
     "max": 1,
     "weight": 5815,
-    "heroName": "Nữ Thần Sáu Cánh",
+    "heroName": "Angewomon",
     "initialStar": 5
    },
    {
+    "tableKey": 205102,
     "groupId": 1,
     "type": 1,
     "itemId": 11513,
     "min": 1,
     "max": 1,
     "weight": 5460,
-    "heroName": "Chiến Sĩ Bất Bại",
+    "heroName": "Levi",
     "initialStar": 5
    },
    {
+    "tableKey": 205103,
     "groupId": 1,
     "type": 1,
     "itemId": 13509,
     "min": 1,
     "max": 1,
     "weight": 5460,
-    "heroName": "Thiếu Nữ Lá Chắn",
+    "heroName": "Maple",
     "initialStar": 5
    },
    {
+    "tableKey": 205104,
     "groupId": 1,
     "type": 1,
     "itemId": 12515,
     "min": 1,
     "max": 1,
     "weight": 3508,
-    "heroName": "Trượng Tăng Sáu Cánh",
+    "heroName": "Angemon",
     "initialStar": 5
    },
    {
+    "tableKey": 205105,
     "groupId": 1,
     "type": 1,
     "itemId": 14510,
     "min": 1,
     "max": 1,
     "weight": 3508,
-    "heroName": "Tượng Quăng Củ Hành",
+    "heroName": "Miku",
     "initialStar": 5
    },
    {
+    "tableKey": 205106,
     "groupId": 1,
     "type": 1,
     "itemId": 23508,
     "min": 1,
     "max": 1,
     "weight": 5815,
-    "heroName": "Song Kiếm Hồng Diệp",
+    "heroName": "Titania",
     "initialStar": 5
    },
    {
+    "tableKey": 205107,
     "groupId": 1,
     "type": 1,
     "itemId": 22513,
     "min": 1,
     "max": 1,
     "weight": 5460,
-    "heroName": "Hiệp Khách Kiếm Đen",
+    "heroName": "Tanjiro",
     "initialStar": 5
    },
    {
+    "tableKey": 205108,
     "groupId": 1,
     "type": 1,
     "itemId": 22514,
     "min": 1,
     "max": 1,
     "weight": 5460,
-    "heroName": "Ma Nữ Phi Thiên",
+    "heroName": "Kirisame Marisa",
     "initialStar": 5
    },
    {
+    "tableKey": 205109,
     "groupId": 1,
     "type": 1,
     "itemId": 24510,
     "min": 1,
     "max": 1,
     "weight": 2339,
-    "heroName": "Bảo Vệ Hồng Phấn",
+    "heroName": "Illya",
     "initialStar": 5
    },
    {
+    "tableKey": 205110,
     "groupId": 1,
     "type": 1,
     "itemId": 24511,
     "min": 1,
     "max": 1,
     "weight": 2339,
-    "heroName": "Viện Trợ Thanh Lam",
+    "heroName": "Rem",
     "initialStar": 5
    },
    {
+    "tableKey": 205111,
     "groupId": 1,
     "type": 1,
     "itemId": 23509,
     "min": 1,
     "max": 1,
     "weight": 2339,
-    "heroName": "Dũng Sĩ Bất Khuất",
+    "heroName": "Kujo Jotaro",
     "initialStar": 5
    },
    {
+    "tableKey": 205112,
     "groupId": 1,
     "type": 1,
     "itemId": 31512,
     "min": 1,
     "max": 1,
     "weight": 2918,
-    "heroName": "Chiến Sĩ Tương Lai",
+    "heroName": "BLACK",
     "initialStar": 5
    },
    {
+    "tableKey": 205113,
     "groupId": 1,
     "type": 1,
     "itemId": 31513,
     "min": 1,
     "max": 1,
     "weight": 2918,
-    "heroName": "Cuồng Chiến Bất Khuất",
+    "heroName": "Krato",
     "initialStar": 5
    },
    {
+    "tableKey": 205114,
     "groupId": 1,
     "type": 1,
     "itemId": 32516,
     "min": 1,
     "max": 1,
     "weight": 5480,
-    "heroName": "Dũng Sĩ Lãnh Kiếm",
+    "heroName": "Hiei",
     "initialStar": 5
    },
    {
+    "tableKey": 205115,
     "groupId": 1,
     "type": 1,
     "itemId": 31511,
     "min": 1,
     "max": 1,
     "weight": 5480,
-    "heroName": "Đấu Sĩ La Mã",
+    "heroName": "Kenshiro",
     "initialStar": 5
    },
    {
+    "tableKey": 205116,
     "groupId": 1,
     "type": 1,
     "itemId": 32515,
     "min": 1,
     "max": 1,
     "weight": 3521,
-    "heroName": "Đại Sư Nhẫn Thuật",
+    "heroName": "Kakashi",
     "initialStar": 5
    },
    {
+    "tableKey": 205117,
     "groupId": 1,
     "type": 1,
     "itemId": 33508,
     "min": 1,
     "max": 1,
     "weight": 3521,
-    "heroName": "Đại Sư Khí Công",
+    "heroName": "Akuma",
     "initialStar": 5
    },
    {
+    "tableKey": 205118,
     "groupId": 1,
     "type": 1,
     "itemId": 43501,
     "min": 1,
     "max": 1,
     "weight": 3109,
-    "heroName": "Chiến Sĩ Linh Kiếm",
+    "heroName": "Valkyrie",
     "initialStar": 5
    },
    {
+    "tableKey": 205119,
     "groupId": 1,
     "type": 1,
     "itemId": 41511,
     "min": 1,
     "max": 1,
     "weight": 3109,
-    "heroName": "Thánh Nữ Hộ Kỳ",
+    "heroName": "Gioanna",
     "initialStar": 5
    },
    {
+    "tableKey": 205120,
     "groupId": 1,
     "type": 1,
     "itemId": 44507,
     "min": 1,
     "max": 1,
     "weight": 963,
-    "heroName": "Chiến Thần Trí Tuệ",
+    "heroName": "Athena",
     "initialStar": 5
    },
    {
+    "tableKey": 205121,
     "groupId": 1,
     "type": 1,
     "itemId": 43503,
     "min": 1,
     "max": 1,
     "weight": 711,
-    "heroName": "Kiếm Sao Băng",
+    "heroName": "Saber",
     "initialStar": 5
    },
    {
+    "tableKey": 205122,
     "groupId": 1,
     "type": 1,
     "itemId": 52510,
     "min": 1,
     "max": 1,
     "weight": 3109,
-    "heroName": "Ám Hồn Ma Kiếm",
+    "heroName": "Kuroki Gai",
     "initialStar": 5
    },
    {
+    "tableKey": 205123,
     "groupId": 1,
     "type": 1,
     "itemId": 51512,
     "min": 1,
     "max": 1,
     "weight": 3109,
-    "heroName": "Cuồng Nhân Bóng Đêm",
+    "heroName": "Diablo",
     "initialStar": 5
    },
    {
+    "tableKey": 205124,
     "groupId": 1,
     "type": 1,
     "itemId": 52501,
     "min": 1,
     "max": 1,
     "weight": 963,
-    "heroName": "Dũng Sĩ Ám Đao",
+    "heroName": "Meliodas",
     "initialStar": 5
    },
    {
+    "tableKey": 205125,
     "groupId": 1,
     "type": 1,
     "itemId": 53505,
     "min": 1,
     "max": 1,
     "weight": 711,
-    "heroName": "Kỵ Sĩ Ác Ma",
+    "heroName": "Menethil",
     "initialStar": 5
    }
   ],
   "2052": [
    {
+    "tableKey": 205201,
     "groupId": 1,
     "type": 1,
     "itemId": 11512,
     "min": 1,
     "max": 1,
     "weight": 1183,
-    "heroName": "Nữ Thợ Săn",
+    "heroName": "Mikasa",
     "initialStar": 5
    },
    {
+    "tableKey": 205202,
     "groupId": 1,
     "type": 1,
     "itemId": 11514,
     "min": 1,
     "max": 1,
     "weight": 1183,
-    "heroName": "La Hán Đấm Thép",
+    "heroName": "Saitama",
     "initialStar": 5
    },
    {
+    "tableKey": 205203,
     "groupId": 1,
     "type": 1,
     "itemId": 14511,
     "min": 1,
     "max": 1,
     "weight": 1183,
-    "heroName": "Thương Ngự Đỏ",
+    "heroName": "Ayanami Rei",
     "initialStar": 5
    },
    {
+    "tableKey": 205204,
     "groupId": 1,
     "type": 1,
     "itemId": 21512,
     "min": 1,
     "max": 1,
     "weight": 1183,
-    "heroName": "Chủ Kiếm Kỹ",
+    "heroName": "Ichigo",
     "initialStar": 5
    },
    {
+    "tableKey": 205205,
     "groupId": 1,
     "type": 1,
     "itemId": 22515,
     "min": 1,
     "max": 1,
     "weight": 1183,
-    "heroName": "Hiệp Nữ Lạc Anh",
+    "heroName": "Shana",
     "initialStar": 5
    },
    {
+    "tableKey": 205206,
     "groupId": 1,
     "type": 1,
     "itemId": 22516,
@@ -1980,16 +2160,18 @@
     "initialStar": 5
    },
    {
+    "tableKey": 205207,
     "groupId": 1,
     "type": 1,
     "itemId": 31514,
     "min": 1,
     "max": 1,
     "weight": 891,
-    "heroName": "Kiếm Sắt Bén",
+    "heroName": "Asuna",
     "initialStar": 5
    },
    {
+    "tableKey": 205208,
     "groupId": 1,
     "type": 1,
     "itemId": 31517,
@@ -2000,418 +2182,460 @@
     "initialStar": 5
    },
    {
+    "tableKey": 205209,
     "groupId": 1,
     "type": 1,
     "itemId": 31510,
     "min": 1,
     "max": 1,
     "weight": 891,
-    "heroName": "Kiếm Tập Kích Đêm",
+    "heroName": "Akame",
     "initialStar": 5
    },
    {
+    "tableKey": 205210,
     "groupId": 1,
     "type": 1,
     "itemId": 34509,
     "min": 1,
     "max": 1,
     "weight": 891,
-    "heroName": "Quyền Nữ Phá Núi",
+    "heroName": "Tsunade",
     "initialStar": 5
    },
    {
+    "tableKey": 205211,
     "groupId": 1,
     "type": 1,
     "itemId": 42509,
     "min": 1,
     "max": 1,
     "weight": 277,
-    "heroName": "Ma Nữ Song Thương",
+    "heroName": "Kurumi",
     "initialStar": 5
    },
    {
+    "tableKey": 205212,
     "groupId": 1,
     "type": 1,
     "itemId": 42510,
     "min": 1,
     "max": 1,
     "weight": 277,
-    "heroName": "Chớp Sáng",
+    "heroName": "Mikoto",
     "initialStar": 5
    },
    {
+    "tableKey": 205213,
     "groupId": 1,
     "type": 1,
     "itemId": 44508,
     "min": 1,
     "max": 1,
     "weight": 277,
-    "heroName": "Nữ Thần Thủ Hộ",
+    "heroName": "Madoka",
     "initialStar": 5
    },
    {
+    "tableKey": 205214,
     "groupId": 1,
     "type": 1,
     "itemId": 44506,
     "min": 1,
     "max": 1,
     "weight": 277,
-    "heroName": "Nữ Thần Vĩnh Viễn",
+    "heroName": "Belldandy",
     "initialStar": 5
    },
    {
+    "tableKey": 205215,
     "groupId": 1,
     "type": 1,
     "itemId": 51507,
     "min": 1,
     "max": 1,
     "weight": 222,
-    "heroName": "Thiết Vệ Hàn Kiếm",
+    "heroName": "Hades",
     "initialStar": 5
    },
    {
+    "tableKey": 205216,
     "groupId": 1,
     "type": 1,
     "itemId": 54506,
     "min": 1,
     "max": 1,
     "weight": 222,
-    "heroName": "Dạ Ma Nữ",
+    "heroName": "Homura",
     "initialStar": 5
    },
    {
+    "tableKey": 205217,
     "groupId": 1,
     "type": 1,
     "itemId": 51508,
     "min": 1,
     "max": 1,
     "weight": 222,
-    "heroName": "Pháp Sư Tan Vỡ",
+    "heroName": "Beerus",
     "initialStar": 5
    },
    {
+    "tableKey": 205218,
     "groupId": 1,
     "type": 1,
     "itemId": 51509,
     "min": 1,
     "max": 1,
     "weight": 222,
-    "heroName": "Ma Kiếm Thanh Lam",
+    "heroName": "Sesshomaru",
     "initialStar": 5
    },
    {
+    "tableKey": 205219,
     "groupId": 1,
     "type": 1,
     "itemId": 51502,
     "min": 1,
     "max": 1,
     "weight": 222,
-    "heroName": "Chiến Sĩ Ngoan Cường",
+    "heroName": "Songoku",
     "initialStar": 5
    }
   ],
   "2053": [
    {
+    "tableKey": 205301,
     "groupId": 1,
     "type": 1,
     "itemId": 12516,
     "min": 1,
     "max": 1,
     "weight": 5815,
-    "heroName": "Nữ Thần Sáu Cánh",
+    "heroName": "Angewomon",
     "initialStar": 5
    },
    {
+    "tableKey": 205302,
     "groupId": 1,
     "type": 1,
     "itemId": 11513,
     "min": 1,
     "max": 1,
     "weight": 5460,
-    "heroName": "Chiến Sĩ Bất Bại",
+    "heroName": "Levi",
     "initialStar": 5
    },
    {
+    "tableKey": 205303,
     "groupId": 1,
     "type": 1,
     "itemId": 13509,
     "min": 1,
     "max": 1,
     "weight": 5460,
-    "heroName": "Thiếu Nữ Lá Chắn",
+    "heroName": "Maple",
     "initialStar": 5
    },
    {
+    "tableKey": 205304,
     "groupId": 1,
     "type": 1,
     "itemId": 12515,
     "min": 1,
     "max": 1,
     "weight": 3508,
-    "heroName": "Trượng Tăng Sáu Cánh",
+    "heroName": "Angemon",
     "initialStar": 5
    },
    {
+    "tableKey": 205305,
     "groupId": 1,
     "type": 1,
     "itemId": 14510,
     "min": 1,
     "max": 1,
     "weight": 3508,
-    "heroName": "Tượng Quăng Củ Hành",
+    "heroName": "Miku",
     "initialStar": 5
    },
    {
+    "tableKey": 205306,
     "groupId": 1,
     "type": 1,
     "itemId": 23508,
     "min": 1,
     "max": 1,
     "weight": 5815,
-    "heroName": "Song Kiếm Hồng Diệp",
+    "heroName": "Titania",
     "initialStar": 5
    },
    {
+    "tableKey": 205307,
     "groupId": 1,
     "type": 1,
     "itemId": 22513,
     "min": 1,
     "max": 1,
     "weight": 5460,
-    "heroName": "Hiệp Khách Kiếm Đen",
+    "heroName": "Tanjiro",
     "initialStar": 5
    },
    {
+    "tableKey": 205308,
     "groupId": 1,
     "type": 1,
     "itemId": 22514,
     "min": 1,
     "max": 1,
     "weight": 5460,
-    "heroName": "Ma Nữ Phi Thiên",
+    "heroName": "Kirisame Marisa",
     "initialStar": 5
    },
    {
+    "tableKey": 205309,
     "groupId": 1,
     "type": 1,
     "itemId": 24510,
     "min": 1,
     "max": 1,
     "weight": 2339,
-    "heroName": "Bảo Vệ Hồng Phấn",
+    "heroName": "Illya",
     "initialStar": 5
    },
    {
+    "tableKey": 205310,
     "groupId": 1,
     "type": 1,
     "itemId": 24511,
     "min": 1,
     "max": 1,
     "weight": 2339,
-    "heroName": "Viện Trợ Thanh Lam",
+    "heroName": "Rem",
     "initialStar": 5
    },
    {
+    "tableKey": 205311,
     "groupId": 1,
     "type": 1,
     "itemId": 23509,
     "min": 1,
     "max": 1,
     "weight": 2339,
-    "heroName": "Dũng Sĩ Bất Khuất",
+    "heroName": "Kujo Jotaro",
     "initialStar": 5
    },
    {
+    "tableKey": 205312,
     "groupId": 1,
     "type": 1,
     "itemId": 31512,
     "min": 1,
     "max": 1,
     "weight": 2918,
-    "heroName": "Chiến Sĩ Tương Lai",
+    "heroName": "BLACK",
     "initialStar": 5
    },
    {
+    "tableKey": 205313,
     "groupId": 1,
     "type": 1,
     "itemId": 31513,
     "min": 1,
     "max": 1,
     "weight": 2918,
-    "heroName": "Cuồng Chiến Bất Khuất",
+    "heroName": "Krato",
     "initialStar": 5
    },
    {
+    "tableKey": 205314,
     "groupId": 1,
     "type": 1,
     "itemId": 32516,
     "min": 1,
     "max": 1,
     "weight": 5480,
-    "heroName": "Dũng Sĩ Lãnh Kiếm",
+    "heroName": "Hiei",
     "initialStar": 5
    },
    {
+    "tableKey": 205315,
     "groupId": 1,
     "type": 1,
     "itemId": 31511,
     "min": 1,
     "max": 1,
     "weight": 5480,
-    "heroName": "Đấu Sĩ La Mã",
+    "heroName": "Kenshiro",
     "initialStar": 5
    },
    {
+    "tableKey": 205316,
     "groupId": 1,
     "type": 1,
     "itemId": 32515,
     "min": 1,
     "max": 1,
     "weight": 3521,
-    "heroName": "Đại Sư Nhẫn Thuật",
+    "heroName": "Kakashi",
     "initialStar": 5
    },
    {
+    "tableKey": 205317,
     "groupId": 1,
     "type": 1,
     "itemId": 33508,
     "min": 1,
     "max": 1,
     "weight": 3521,
-    "heroName": "Đại Sư Khí Công",
+    "heroName": "Akuma",
     "initialStar": 5
    },
    {
+    "tableKey": 205318,
     "groupId": 1,
     "type": 1,
     "itemId": 43501,
     "min": 1,
     "max": 1,
     "weight": 3109,
-    "heroName": "Chiến Sĩ Linh Kiếm",
+    "heroName": "Valkyrie",
     "initialStar": 5
    },
    {
+    "tableKey": 205319,
     "groupId": 1,
     "type": 1,
     "itemId": 41511,
     "min": 1,
     "max": 1,
     "weight": 3109,
-    "heroName": "Thánh Nữ Hộ Kỳ",
+    "heroName": "Gioanna",
     "initialStar": 5
    },
    {
+    "tableKey": 205320,
     "groupId": 1,
     "type": 1,
     "itemId": 44507,
     "min": 1,
     "max": 1,
     "weight": 963,
-    "heroName": "Chiến Thần Trí Tuệ",
+    "heroName": "Athena",
     "initialStar": 5
    },
    {
+    "tableKey": 205321,
     "groupId": 1,
     "type": 1,
     "itemId": 43503,
     "min": 1,
     "max": 1,
     "weight": 711,
-    "heroName": "Kiếm Sao Băng",
+    "heroName": "Saber",
     "initialStar": 5
    },
    {
+    "tableKey": 205322,
     "groupId": 1,
     "type": 1,
     "itemId": 52510,
     "min": 1,
     "max": 1,
     "weight": 3109,
-    "heroName": "Ám Hồn Ma Kiếm",
+    "heroName": "Kuroki Gai",
     "initialStar": 5
    },
    {
+    "tableKey": 205323,
     "groupId": 1,
     "type": 1,
     "itemId": 51512,
     "min": 1,
     "max": 1,
     "weight": 3109,
-    "heroName": "Cuồng Nhân Bóng Đêm",
+    "heroName": "Diablo",
     "initialStar": 5
    },
    {
+    "tableKey": 205324,
     "groupId": 1,
     "type": 1,
     "itemId": 52501,
     "min": 1,
     "max": 1,
     "weight": 963,
-    "heroName": "Dũng Sĩ Ám Đao",
+    "heroName": "Meliodas",
     "initialStar": 5
    },
    {
+    "tableKey": 205325,
     "groupId": 1,
     "type": 1,
     "itemId": 53505,
     "min": 1,
     "max": 1,
     "weight": 711,
-    "heroName": "Kỵ Sĩ Ác Ma",
+    "heroName": "Menethil",
     "initialStar": 5
    },
    {
+    "tableKey": 205326,
     "groupId": 1,
     "type": 1,
     "itemId": 11512,
     "min": 1,
     "max": 1,
     "weight": 1183,
-    "heroName": "Nữ Thợ Săn",
+    "heroName": "Mikasa",
     "initialStar": 5
    },
    {
+    "tableKey": 205327,
     "groupId": 1,
     "type": 1,
     "itemId": 11514,
     "min": 1,
     "max": 1,
     "weight": 1183,
-    "heroName": "La Hán Đấm Thép",
+    "heroName": "Saitama",
     "initialStar": 5
    },
    {
+    "tableKey": 205328,
     "groupId": 1,
     "type": 1,
     "itemId": 14511,
     "min": 1,
     "max": 1,
     "weight": 1183,
-    "heroName": "Thương Ngự Đỏ",
+    "heroName": "Ayanami Rei",
     "initialStar": 5
    },
    {
+    "tableKey": 205329,
     "groupId": 1,
     "type": 1,
     "itemId": 21512,
     "min": 1,
     "max": 1,
     "weight": 1183,
-    "heroName": "Chủ Kiếm Kỹ",
+    "heroName": "Ichigo",
     "initialStar": 5
    },
    {
+    "tableKey": 205330,
     "groupId": 1,
     "type": 1,
     "itemId": 22515,
     "min": 1,
     "max": 1,
     "weight": 1183,
-    "heroName": "Hiệp Nữ Lạc Anh",
+    "heroName": "Shana",
     "initialStar": 5
    },
    {
+    "tableKey": 205331,
     "groupId": 1,
     "type": 1,
     "itemId": 22516,
@@ -2422,16 +2646,18 @@
     "initialStar": 5
    },
    {
+    "tableKey": 205332,
     "groupId": 1,
     "type": 1,
     "itemId": 31514,
     "min": 1,
     "max": 1,
     "weight": 891,
-    "heroName": "Kiếm Sắt Bén",
+    "heroName": "Asuna",
     "initialStar": 5
    },
    {
+    "tableKey": 205333,
     "groupId": 1,
     "type": 1,
     "itemId": 31517,
@@ -2442,718 +2668,790 @@
     "initialStar": 5
    },
    {
+    "tableKey": 205334,
     "groupId": 1,
     "type": 1,
     "itemId": 31510,
     "min": 1,
     "max": 1,
     "weight": 891,
-    "heroName": "Kiếm Tập Kích Đêm",
+    "heroName": "Akame",
     "initialStar": 5
    },
    {
+    "tableKey": 205335,
     "groupId": 1,
     "type": 1,
     "itemId": 34509,
     "min": 1,
     "max": 1,
     "weight": 891,
-    "heroName": "Quyền Nữ Phá Núi",
+    "heroName": "Tsunade",
     "initialStar": 5
    },
    {
+    "tableKey": 205336,
     "groupId": 1,
     "type": 1,
     "itemId": 42509,
     "min": 1,
     "max": 1,
     "weight": 277,
-    "heroName": "Ma Nữ Song Thương",
+    "heroName": "Kurumi",
     "initialStar": 5
    },
    {
+    "tableKey": 205337,
     "groupId": 1,
     "type": 1,
     "itemId": 42510,
     "min": 1,
     "max": 1,
     "weight": 277,
-    "heroName": "Chớp Sáng",
+    "heroName": "Mikoto",
     "initialStar": 5
    },
    {
+    "tableKey": 205338,
     "groupId": 1,
     "type": 1,
     "itemId": 44508,
     "min": 1,
     "max": 1,
     "weight": 277,
-    "heroName": "Nữ Thần Thủ Hộ",
+    "heroName": "Madoka",
     "initialStar": 5
    },
    {
+    "tableKey": 205339,
     "groupId": 1,
     "type": 1,
     "itemId": 44506,
     "min": 1,
     "max": 1,
     "weight": 277,
-    "heroName": "Nữ Thần Vĩnh Viễn",
+    "heroName": "Belldandy",
     "initialStar": 5
    },
    {
+    "tableKey": 205340,
     "groupId": 1,
     "type": 1,
     "itemId": 51507,
     "min": 1,
     "max": 1,
     "weight": 222,
-    "heroName": "Thiết Vệ Hàn Kiếm",
+    "heroName": "Hades",
     "initialStar": 5
    },
    {
+    "tableKey": 205341,
     "groupId": 1,
     "type": 1,
     "itemId": 54506,
     "min": 1,
     "max": 1,
     "weight": 222,
-    "heroName": "Dạ Ma Nữ",
+    "heroName": "Homura",
     "initialStar": 5
    },
    {
+    "tableKey": 205342,
     "groupId": 1,
     "type": 1,
     "itemId": 51508,
     "min": 1,
     "max": 1,
     "weight": 222,
-    "heroName": "Pháp Sư Tan Vỡ",
+    "heroName": "Beerus",
     "initialStar": 5
    },
    {
+    "tableKey": 205343,
     "groupId": 1,
     "type": 1,
     "itemId": 51509,
     "min": 1,
     "max": 1,
     "weight": 222,
-    "heroName": "Ma Kiếm Thanh Lam",
+    "heroName": "Sesshomaru",
     "initialStar": 5
    },
    {
+    "tableKey": 205344,
     "groupId": 1,
     "type": 1,
     "itemId": 51502,
     "min": 1,
     "max": 1,
     "weight": 222,
-    "heroName": "Chiến Sĩ Ngoan Cường",
+    "heroName": "Songoku",
     "initialStar": 5
    }
   ],
   "3050": [
    {
+    "tableKey": 305001,
     "groupId": 1,
     "type": 1,
     "itemId": 11202,
     "min": 1,
     "max": 1,
     "weight": 116600,
-    "heroName": "Tà Thủ",
+    "heroName": "Alex",
     "initialStar": 2
    },
    {
+    "tableKey": 305002,
     "groupId": 1,
     "type": 1,
     "itemId": 21202,
     "min": 1,
     "max": 1,
     "weight": 116800,
-    "heroName": "Ma Nữ Tình Yêu",
+    "heroName": "Yoruichi",
     "initialStar": 2
    },
    {
+    "tableKey": 305003,
     "groupId": 1,
     "type": 1,
     "itemId": 32202,
     "min": 1,
     "max": 1,
     "weight": 116600,
-    "heroName": "Thiếu Niên Đại Kiếm",
+    "heroName": "Nam Cung",
     "initialStar": 2
    },
    {
+    "tableKey": 305004,
     "groupId": 1,
     "type": 1,
     "itemId": 13303,
     "min": 1,
     "max": 1,
     "weight": 120000,
-    "heroName": "Người Gấu Kiên Cố",
+    "heroName": "Kuma",
     "initialStar": 3
    },
    {
+    "tableKey": 305005,
     "groupId": 1,
     "type": 1,
     "itemId": 22304,
     "min": 1,
     "max": 1,
     "weight": 120000,
-    "heroName": "Thiếu Nữ Lưỡi Hái",
+    "heroName": "Maka Albarn",
     "initialStar": 3
    },
    {
+    "tableKey": 305006,
     "groupId": 1,
     "type": 1,
     "itemId": 33303,
     "min": 1,
     "max": 1,
     "weight": 120000,
-    "heroName": "Kiếm Vương Tóc Đỏ",
+    "heroName": "Shanks",
     "initialStar": 3
    },
    {
+    "tableKey": 305007,
     "groupId": 1,
     "type": 1,
     "itemId": 41301,
     "min": 1,
     "max": 1,
     "weight": 70000,
-    "heroName": "Du Hiệp Tiêu Dao",
+    "heroName": "Mỹ Hầu",
     "initialStar": 3
    },
    {
+    "tableKey": 305008,
     "groupId": 1,
     "type": 1,
     "itemId": 51301,
     "min": 1,
     "max": 1,
     "weight": 70000,
-    "heroName": "Quái Nhân Dị Hình",
+    "heroName": "Predator",
     "initialStar": 3
    },
    {
+    "tableKey": 305009,
     "groupId": 1,
     "type": 1,
     "itemId": 11407,
     "min": 1,
     "max": 1,
     "weight": 8750,
-    "heroName": "Ngự Kiếm Sĩ",
+    "heroName": "2B",
     "initialStar": 4
    },
    {
+    "tableKey": 305010,
     "groupId": 1,
     "type": 1,
     "itemId": 13405,
     "min": 1,
     "max": 1,
     "weight": 8750,
-    "heroName": "Người Sắt Punk",
+    "heroName": "Iron Tager",
     "initialStar": 4
    },
    {
+    "tableKey": 305011,
     "groupId": 1,
     "type": 1,
     "itemId": 14404,
     "min": 1,
     "max": 1,
     "weight": 8750,
-    "heroName": "Đại Sư Máy Móc",
+    "heroName": "Zenyatta",
     "initialStar": 4
    },
    {
+    "tableKey": 305012,
     "groupId": 1,
     "type": 1,
     "itemId": 14406,
     "min": 1,
     "max": 1,
     "weight": 8750,
-    "heroName": "Âm Thanh Vô Hạn",
+    "heroName": "Lambda",
     "initialStar": 4
    },
    {
+    "tableKey": 305013,
     "groupId": 1,
     "type": 1,
     "itemId": 22404,
     "min": 1,
     "max": 1,
     "weight": 8750,
-    "heroName": "Chiến Sĩ Liệt Diệm",
+    "heroName": "Tsunayoshi",
     "initialStar": 4
    },
    {
+    "tableKey": 305014,
     "groupId": 1,
     "type": 1,
     "itemId": 22407,
     "min": 1,
     "max": 1,
     "weight": 8750,
-    "heroName": "Điện Quang Thạch Hỏa",
+    "heroName": "Killua",
     "initialStar": 4
    },
    {
+    "tableKey": 305015,
     "groupId": 1,
     "type": 1,
     "itemId": 23405,
     "min": 1,
     "max": 1,
     "weight": 8750,
-    "heroName": "Dũng Sĩ Tay Sắt",
+    "heroName": "Edward Elric",
     "initialStar": 4
    },
    {
+    "tableKey": 305016,
     "groupId": 1,
     "type": 1,
     "itemId": 24406,
     "min": 1,
     "max": 1,
     "weight": 8750,
-    "heroName": "Pháp Sư Lửa",
+    "heroName": "Lina Inverse",
     "initialStar": 4
    },
    {
+    "tableKey": 305017,
     "groupId": 1,
     "type": 1,
     "itemId": 31406,
     "min": 1,
     "max": 1,
     "weight": 8750,
-    "heroName": "Chiến Sĩ Trí Dũng",
+    "heroName": "Ikki",
     "initialStar": 4
    },
    {
+    "tableKey": 305018,
     "groupId": 1,
     "type": 1,
     "itemId": 32404,
     "min": 1,
     "max": 1,
     "weight": 8750,
-    "heroName": "Nắm Đấm Ngọn Lửa",
+    "heroName": "Ace",
     "initialStar": 4
    },
    {
+    "tableKey": 305019,
     "groupId": 1,
     "type": 1,
     "itemId": 32407,
     "min": 1,
     "max": 1,
     "weight": 8750,
-    "heroName": "Hiệp Nữ Thể Thuật",
+    "heroName": "Hinata",
     "initialStar": 4
    },
    {
+    "tableKey": 305020,
     "groupId": 1,
     "type": 1,
     "itemId": 33405,
     "min": 1,
     "max": 1,
     "weight": 8750,
-    "heroName": "Tiểu Tử Võ Thuật",
+    "heroName": "Kamuy",
     "initialStar": 4
    },
    {
+    "tableKey": 305021,
     "groupId": 1,
     "type": 1,
     "itemId": 41403,
     "min": 1,
     "max": 1,
     "weight": 4375,
-    "heroName": "Chiến Thần Bất Tử",
+    "heroName": "Sparta",
     "initialStar": 4
    },
    {
+    "tableKey": 305022,
     "groupId": 1,
     "type": 1,
     "itemId": 42402,
     "min": 1,
     "max": 1,
     "weight": 4375,
-    "heroName": "Thiên Sứ Cung Nhọn",
+    "heroName": "Icarus",
     "initialStar": 4
    },
    {
+    "tableKey": 305023,
     "groupId": 1,
     "type": 1,
     "itemId": 44401,
     "min": 1,
     "max": 1,
     "weight": 4375,
-    "heroName": "Trợ Thủ Quang Minh",
+    "heroName": "Sailor Moon",
     "initialStar": 4
    },
    {
+    "tableKey": 305024,
     "groupId": 1,
     "type": 1,
     "itemId": 44403,
     "min": 1,
     "max": 1,
     "weight": 4375,
-    "heroName": "Thiên Sứ Bốn Cánh",
+    "heroName": "Angela",
     "initialStar": 4
    },
    {
+    "tableKey": 305025,
     "groupId": 1,
     "type": 1,
     "itemId": 52403,
     "min": 1,
     "max": 1,
     "weight": 4375,
-    "heroName": "Phục Vụ Hắc Ám",
+    "heroName": "Sebas Tian",
     "initialStar": 4
    },
    {
+    "tableKey": 305026,
     "groupId": 1,
     "type": 1,
     "itemId": 52404,
     "min": 1,
     "max": 1,
     "weight": 4375,
-    "heroName": "Độc Nhãn Kiếm Hồn",
+    "heroName": "Shinsuke",
     "initialStar": 4
    },
    {
+    "tableKey": 305027,
     "groupId": 1,
     "type": 1,
     "itemId": 53402,
     "min": 1,
     "max": 1,
     "weight": 4375,
-    "heroName": "Thuật Sĩ Bảo Ngọc",
+    "heroName": "Shirou",
     "initialStar": 4
    },
    {
+    "tableKey": 305028,
     "groupId": 1,
     "type": 1,
     "itemId": 54401,
     "min": 1,
     "max": 1,
     "weight": 4375,
-    "heroName": "Vua Tà Thuật",
+    "heroName": "Kaneki Ken",
     "initialStar": 4
    },
    {
+    "tableKey": 305029,
     "groupId": 1,
     "type": 1,
     "itemId": 12516,
     "min": 1,
     "max": 1,
     "weight": 581,
-    "heroName": "Nữ Thần Sáu Cánh",
+    "heroName": "Angewomon",
     "initialStar": 5
    },
    {
+    "tableKey": 305030,
     "groupId": 1,
     "type": 1,
     "itemId": 11513,
     "min": 1,
     "max": 1,
     "weight": 546,
-    "heroName": "Chiến Sĩ Bất Bại",
+    "heroName": "Levi",
     "initialStar": 5
    },
    {
+    "tableKey": 305031,
     "groupId": 1,
     "type": 1,
     "itemId": 13509,
     "min": 1,
     "max": 1,
     "weight": 546,
-    "heroName": "Thiếu Nữ Lá Chắn",
+    "heroName": "Maple",
     "initialStar": 5
    },
    {
+    "tableKey": 305032,
     "groupId": 1,
     "type": 1,
     "itemId": 12515,
     "min": 1,
     "max": 1,
     "weight": 351,
-    "heroName": "Trượng Tăng Sáu Cánh",
+    "heroName": "Angemon",
     "initialStar": 5
    },
    {
+    "tableKey": 305033,
     "groupId": 1,
     "type": 1,
     "itemId": 14510,
     "min": 1,
     "max": 1,
     "weight": 351,
-    "heroName": "Tượng Quăng Củ Hành",
+    "heroName": "Miku",
     "initialStar": 5
    },
    {
+    "tableKey": 305034,
     "groupId": 1,
     "type": 1,
     "itemId": 23508,
     "min": 1,
     "max": 1,
     "weight": 581,
-    "heroName": "Song Kiếm Hồng Diệp",
+    "heroName": "Titania",
     "initialStar": 5
    },
    {
+    "tableKey": 305035,
     "groupId": 1,
     "type": 1,
     "itemId": 22513,
     "min": 1,
     "max": 1,
     "weight": 546,
-    "heroName": "Hiệp Khách Kiếm Đen",
+    "heroName": "Tanjiro",
     "initialStar": 5
    },
    {
+    "tableKey": 305036,
     "groupId": 1,
     "type": 1,
     "itemId": 22514,
     "min": 1,
     "max": 1,
     "weight": 546,
-    "heroName": "Ma Nữ Phi Thiên",
+    "heroName": "Kirisame Marisa",
     "initialStar": 5
    },
    {
+    "tableKey": 305037,
     "groupId": 1,
     "type": 1,
     "itemId": 24510,
     "min": 1,
     "max": 1,
     "weight": 234,
-    "heroName": "Bảo Vệ Hồng Phấn",
+    "heroName": "Illya",
     "initialStar": 5
    },
    {
+    "tableKey": 305038,
     "groupId": 1,
     "type": 1,
     "itemId": 24511,
     "min": 1,
     "max": 1,
     "weight": 234,
-    "heroName": "Viện Trợ Thanh Lam",
+    "heroName": "Rem",
     "initialStar": 5
    },
    {
+    "tableKey": 305039,
     "groupId": 1,
     "type": 1,
     "itemId": 23509,
     "min": 1,
     "max": 1,
     "weight": 234,
-    "heroName": "Dũng Sĩ Bất Khuất",
+    "heroName": "Kujo Jotaro",
     "initialStar": 5
    },
    {
+    "tableKey": 305040,
     "groupId": 1,
     "type": 1,
     "itemId": 31512,
     "min": 1,
     "max": 1,
     "weight": 292,
-    "heroName": "Chiến Sĩ Tương Lai",
+    "heroName": "BLACK",
     "initialStar": 5
    },
    {
+    "tableKey": 305041,
     "groupId": 1,
     "type": 1,
     "itemId": 31513,
     "min": 1,
     "max": 1,
     "weight": 548,
-    "heroName": "Cuồng Chiến Bất Khuất",
+    "heroName": "Krato",
     "initialStar": 5
    },
    {
+    "tableKey": 305042,
     "groupId": 1,
     "type": 1,
     "itemId": 32516,
     "min": 1,
     "max": 1,
     "weight": 548,
-    "heroName": "Dũng Sĩ Lãnh Kiếm",
+    "heroName": "Hiei",
     "initialStar": 5
    },
    {
+    "tableKey": 305043,
     "groupId": 1,
     "type": 1,
     "itemId": 31511,
     "min": 1,
     "max": 1,
     "weight": 352,
-    "heroName": "Đấu Sĩ La Mã",
+    "heroName": "Kenshiro",
     "initialStar": 5
    },
    {
+    "tableKey": 305044,
     "groupId": 1,
     "type": 1,
     "itemId": 32515,
     "min": 1,
     "max": 1,
     "weight": 352,
-    "heroName": "Đại Sư Nhẫn Thuật",
+    "heroName": "Kakashi",
     "initialStar": 5
    },
    {
+    "tableKey": 305045,
     "groupId": 1,
     "type": 1,
     "itemId": 33508,
     "min": 1,
     "max": 1,
     "weight": 352,
-    "heroName": "Đại Sư Khí Công",
+    "heroName": "Akuma",
     "initialStar": 5
    },
    {
+    "tableKey": 305046,
     "groupId": 1,
     "type": 1,
     "itemId": 43501,
     "min": 1,
     "max": 1,
     "weight": 221,
-    "heroName": "Chiến Sĩ Linh Kiếm",
+    "heroName": "Valkyrie",
     "initialStar": 5
    },
    {
+    "tableKey": 305047,
     "groupId": 1,
     "type": 1,
     "itemId": 41511,
     "min": 1,
     "max": 1,
     "weight": 221,
-    "heroName": "Thánh Nữ Hộ Kỳ",
+    "heroName": "Gioanna",
     "initialStar": 5
    },
    {
+    "tableKey": 305048,
     "groupId": 1,
     "type": 1,
     "itemId": 44507,
     "min": 1,
     "max": 1,
     "weight": 209,
-    "heroName": "Chiến Thần Trí Tuệ",
+    "heroName": "Athena",
     "initialStar": 5
    },
    {
+    "tableKey": 305049,
     "groupId": 1,
     "type": 1,
     "itemId": 43503,
     "min": 1,
     "max": 1,
     "weight": 139,
-    "heroName": "Kiếm Sao Băng",
+    "heroName": "Saber",
     "initialStar": 5
    },
    {
+    "tableKey": 305050,
     "groupId": 1,
     "type": 1,
     "itemId": 42510,
     "min": 1,
     "max": 1,
     "weight": 28,
-    "heroName": "Chớp Sáng",
+    "heroName": "Mikoto",
     "initialStar": 5
    },
    {
+    "tableKey": 305051,
     "groupId": 1,
     "type": 1,
     "itemId": 52510,
     "min": 1,
     "max": 1,
     "weight": 221,
-    "heroName": "Ám Hồn Ma Kiếm",
+    "heroName": "Kuroki Gai",
     "initialStar": 5
    },
    {
+    "tableKey": 305052,
     "groupId": 1,
     "type": 1,
     "itemId": 51512,
     "min": 1,
     "max": 1,
     "weight": 221,
-    "heroName": "Cuồng Nhân Bóng Đêm",
+    "heroName": "Diablo",
     "initialStar": 5
    },
    {
+    "tableKey": 305053,
     "groupId": 1,
     "type": 1,
     "itemId": 52501,
     "min": 1,
     "max": 1,
     "weight": 209,
-    "heroName": "Dũng Sĩ Ám Đao",
+    "heroName": "Meliodas",
     "initialStar": 5
    },
    {
+    "tableKey": 305054,
     "groupId": 1,
     "type": 1,
     "itemId": 53505,
     "min": 1,
     "max": 1,
     "weight": 139,
-    "heroName": "Kỵ Sĩ Ác Ma",
+    "heroName": "Menethil",
     "initialStar": 5
    },
    {
+    "tableKey": 305055,
     "groupId": 1,
     "type": 1,
     "itemId": 54506,
     "min": 1,
     "max": 1,
     "weight": 22,
-    "heroName": "Dạ Ma Nữ",
+    "heroName": "Homura",
     "initialStar": 5
    },
    {
+    "tableKey": 305056,
     "groupId": 1,
     "type": 1,
     "itemId": 11512,
     "min": 1,
     "max": 1,
     "weight": 118,
-    "heroName": "Nữ Thợ Săn",
+    "heroName": "Mikasa",
     "initialStar": 5
    },
    {
+    "tableKey": 305057,
     "groupId": 1,
     "type": 1,
     "itemId": 11514,
     "min": 1,
     "max": 1,
     "weight": 118,
-    "heroName": "La Hán Đấm Thép",
+    "heroName": "Saitama",
     "initialStar": 5
    },
    {
+    "tableKey": 305058,
     "groupId": 1,
     "type": 1,
     "itemId": 14511,
     "min": 1,
     "max": 1,
     "weight": 118,
-    "heroName": "Thương Ngự Đỏ",
+    "heroName": "Ayanami Rei",
     "initialStar": 5
    },
    {
+    "tableKey": 305059,
     "groupId": 1,
     "type": 1,
     "itemId": 21512,
     "min": 1,
     "max": 1,
     "weight": 118,
-    "heroName": "Chủ Kiếm Kỹ",
+    "heroName": "Ichigo",
     "initialStar": 5
    },
    {
+    "tableKey": 305060,
     "groupId": 1,
     "type": 1,
     "itemId": 22515,
     "min": 1,
     "max": 1,
     "weight": 118,
-    "heroName": "Hiệp Nữ Lạc Anh",
+    "heroName": "Shana",
     "initialStar": 5
    },
    {
+    "tableKey": 305061,
     "groupId": 1,
     "type": 1,
     "itemId": 22516,
@@ -3164,16 +3462,18 @@
     "initialStar": 5
    },
    {
+    "tableKey": 305062,
     "groupId": 1,
     "type": 1,
     "itemId": 31514,
     "min": 1,
     "max": 1,
     "weight": 89,
-    "heroName": "Kiếm Sắt Bén",
+    "heroName": "Asuna",
     "initialStar": 5
    },
    {
+    "tableKey": 305063,
     "groupId": 1,
     "type": 1,
     "itemId": 31517,
@@ -3184,93 +3484,102 @@
     "initialStar": 5
    },
    {
+    "tableKey": 305064,
     "groupId": 1,
     "type": 1,
     "itemId": 31510,
     "min": 1,
     "max": 1,
     "weight": 89,
-    "heroName": "Kiếm Tập Kích Đêm",
+    "heroName": "Akame",
     "initialStar": 5
    },
    {
+    "tableKey": 305065,
     "groupId": 1,
     "type": 1,
     "itemId": 34509,
     "min": 1,
     "max": 1,
     "weight": 89,
-    "heroName": "Quyền Nữ Phá Núi",
+    "heroName": "Tsunade",
     "initialStar": 5
    },
    {
+    "tableKey": 305066,
     "groupId": 1,
     "type": 1,
     "itemId": 42509,
     "min": 1,
     "max": 1,
     "weight": 28,
-    "heroName": "Ma Nữ Song Thương",
+    "heroName": "Kurumi",
     "initialStar": 5
    },
    {
+    "tableKey": 305067,
     "groupId": 1,
     "type": 1,
     "itemId": 44508,
     "min": 1,
     "max": 1,
     "weight": 28,
-    "heroName": "Nữ Thần Thủ Hộ",
+    "heroName": "Madoka",
     "initialStar": 5
    },
    {
+    "tableKey": 305068,
     "groupId": 1,
     "type": 1,
     "itemId": 44506,
     "min": 1,
     "max": 1,
     "weight": 28,
-    "heroName": "Nữ Thần Vĩnh Viễn",
+    "heroName": "Belldandy",
     "initialStar": 5
    },
    {
+    "tableKey": 305069,
     "groupId": 1,
     "type": 1,
     "itemId": 51507,
     "min": 1,
     "max": 1,
     "weight": 22,
-    "heroName": "Thiết Vệ Hàn Kiếm",
+    "heroName": "Hades",
     "initialStar": 5
    },
    {
+    "tableKey": 305070,
     "groupId": 1,
     "type": 1,
     "itemId": 51508,
     "min": 1,
     "max": 1,
     "weight": 22,
-    "heroName": "Pháp Sư Tan Vỡ",
+    "heroName": "Beerus",
     "initialStar": 5
    },
    {
+    "tableKey": 305071,
     "groupId": 1,
     "type": 1,
     "itemId": 51509,
     "min": 1,
     "max": 1,
     "weight": 22,
-    "heroName": "Ma Kiếm Thanh Lam",
+    "heroName": "Sesshomaru",
     "initialStar": 5
    },
    {
+    "tableKey": 305072,
     "groupId": 1,
     "type": 1,
     "itemId": 51502,
     "min": 1,
     "max": 1,
     "weight": 22,
-    "heroName": "Chiến Sĩ Ngoan Cường",
+    "heroName": "Songoku",
     "initialStar": 5
    }
   ]
@@ -3279,12 +3588,20 @@
   {
    "id": 1,
    "cumulative": 1000,
-   "dropId": 2053
+   "dropId": 2053,
+   "needCard": 0,
+   "description": "Lần đầu rút 1000 điểm có thể nhận anh hùng 5 sao",
+   "tips": "Lần đầu rút 1000 điểm có thể nhận anh hùng 5 sao",
+   "heroId": 0
   },
   {
    "id": 2,
    "cumulative": 1000,
-   "dropId": 2053
+   "dropId": 2053,
+   "needCard": 0,
+   "description": "Lần đầu rút 1000 điểm có thể nhận anh hùng 5 sao",
+   "tips": "Lần đầu rút 1000 điểm có thể nhận anh hùng 5 sao",
+   "heroId": 0
   }
  ],
  "pityLevels": [
@@ -4279,7 +4596,8 @@
    "probabilities": [
     10227,
     3125
-   ]
+   ],
+   "name": "Alex"
   },
   {
    "originalHeroId": 11407,
@@ -4292,7 +4610,8 @@
     56,
     158,
     531
-   ]
+   ],
+   "name": "2B"
   },
   {
    "originalHeroId": 11513,
@@ -4307,7 +4626,8 @@
     1,
     44,
     44
-   ]
+   ],
+   "name": "Levi"
   },
   {
    "originalHeroId": 11514,
@@ -4322,7 +4642,8 @@
     1,
     44,
     44
-   ]
+   ],
+   "name": "Asuna"
   },
   {
    "originalHeroId": 12515,
@@ -4337,7 +4658,8 @@
     9,
     213,
     213
-   ]
+   ],
+   "name": "Kurumi"
   },
   {
    "originalHeroId": 12516,
@@ -4352,7 +4674,8 @@
     20,
     828,
     828
-   ]
+   ],
+   "name": "Mikoto"
   },
   {
    "originalHeroId": 13101,
@@ -4361,7 +4684,8 @@
    ],
    "probabilities": [
     15051
-   ]
+   ],
+   "name": "Armored Titan"
   },
   {
    "originalHeroId": 13303,
@@ -4374,7 +4698,8 @@
     2280,
     3883,
     17028
-   ]
+   ],
+   "name": "Kuma"
   },
   {
    "originalHeroId": 13405,
@@ -4387,7 +4712,8 @@
     75,
     211,
     708
-   ]
+   ],
+   "name": "Iron Tager"
   },
   {
    "originalHeroId": 13509,
@@ -4402,7 +4728,8 @@
     9,
     213,
     213
-   ]
+   ],
+   "name": "Maple"
   },
   {
    "originalHeroId": 14404,
@@ -4415,7 +4742,8 @@
     75,
     211,
     708
-   ]
+   ],
+   "name": "Zenyatta"
   },
   {
    "originalHeroId": 14406,
@@ -4428,7 +4756,8 @@
     75,
     211,
     708
-   ]
+   ],
+   "name": "Lambda"
   },
   {
    "originalHeroId": 14511,
@@ -4443,7 +4772,8 @@
     1,
     44,
     44
-   ]
+   ],
+   "name": "Ayanami Rei"
   },
   {
    "originalHeroId": 21202,
@@ -4454,7 +4784,8 @@
    "probabilities": [
     10227,
     3125
-   ]
+   ],
+   "name": "Yoruichi"
   },
   {
    "originalHeroId": 21512,
@@ -4469,7 +4800,8 @@
     1,
     39,
     39
-   ]
+   ],
+   "name": "Sesshomaru"
   },
   {
    "originalHeroId": 22101,
@@ -4478,7 +4810,8 @@
    ],
    "probabilities": [
     15051
-   ]
+   ],
+   "name": "Kagura"
   },
   {
    "originalHeroId": 22304,
@@ -4491,7 +4824,8 @@
     2280,
     3883,
     17028
-   ]
+   ],
+   "name": "Maka Albarn"
   },
   {
    "originalHeroId": 22407,
@@ -4504,7 +4838,8 @@
     75,
     211,
     708
-   ]
+   ],
+   "name": "Killua"
   },
   {
    "originalHeroId": 22513,
@@ -4519,7 +4854,8 @@
     9,
     213,
     213
-   ]
+   ],
+   "name": "Tanjiro"
   },
   {
    "originalHeroId": 22514,
@@ -4534,7 +4870,8 @@
     9,
     213,
     213
-   ]
+   ],
+   "name": "Kirisame Marisa"
   },
   {
    "originalHeroId": 22515,
@@ -4549,7 +4886,8 @@
     1,
     39,
     39
-   ]
+   ],
+   "name": "Shana"
   },
   {
    "originalHeroId": 23405,
@@ -4562,7 +4900,8 @@
     75,
     211,
     708
-   ]
+   ],
+   "name": "Edward Elric"
   },
   {
    "originalHeroId": 23508,
@@ -4577,7 +4916,8 @@
     20,
     1189,
     1189
-   ]
+   ],
+   "name": "Titania"
   },
   {
    "originalHeroId": 23509,
@@ -4592,7 +4932,8 @@
     1,
     39,
     39
-   ]
+   ],
+   "name": "Kujo Jotaro"
   },
   {
    "originalHeroId": 24406,
@@ -4605,7 +4946,8 @@
     56,
     158,
     531
-   ]
+   ],
+   "name": "Lina Inverse"
   },
   {
    "originalHeroId": 24510,
@@ -4620,7 +4962,8 @@
     20,
     1189,
     1189
-   ]
+   ],
+   "name": "Illya"
   },
   {
    "originalHeroId": 24511,
@@ -4635,7 +4978,8 @@
     1,
     39,
     39
-   ]
+   ],
+   "name": "Rem"
   },
   {
    "originalHeroId": 31101,
@@ -4644,7 +4988,8 @@
    ],
    "probabilities": [
     15051
-   ]
+   ],
+   "name": "Master Roshi"
   },
   {
    "originalHeroId": 31406,
@@ -4657,7 +5002,8 @@
     75,
     211,
     708
-   ]
+   ],
+   "name": "Ikki"
   },
   {
    "originalHeroId": 31511,
@@ -4672,7 +5018,8 @@
     9,
     284,
     284
-   ]
+   ],
+   "name": "Kenshiro"
   },
   {
    "originalHeroId": 31512,
@@ -4687,7 +5034,8 @@
     20,
     810,
     810
-   ]
+   ],
+   "name": "BLACK"
   },
   {
    "originalHeroId": 31513,
@@ -4702,7 +5050,8 @@
     20,
     810,
     810
-   ]
+   ],
+   "name": "Krato"
   },
   {
    "originalHeroId": 31514,
@@ -4717,7 +5066,8 @@
     1,
     35,
     35
-   ]
+   ],
+   "name": "Saitama"
   },
   {
    "originalHeroId": 32202,
@@ -4728,7 +5078,8 @@
    "probabilities": [
     10227,
     3125
-   ]
+   ],
+   "name": "Nam Cung"
   },
   {
    "originalHeroId": 32404,
@@ -4741,7 +5092,8 @@
     75,
     211,
     708
-   ]
+   ],
+   "name": "Ace"
   },
   {
    "originalHeroId": 32407,
@@ -4754,7 +5106,8 @@
     56,
     158,
     531
-   ]
+   ],
+   "name": "Hinata"
   },
   {
    "originalHeroId": 32515,
@@ -4769,7 +5122,8 @@
     1,
     35,
     35
-   ]
+   ],
+   "name": "Kakashi"
   },
   {
    "originalHeroId": 32516,
@@ -4784,7 +5138,8 @@
     9,
     284,
     284
-   ]
+   ],
+   "name": "Hiei"
   },
   {
    "originalHeroId": 33303,
@@ -4797,7 +5152,8 @@
     2280,
     3883,
     17028
-   ]
+   ],
+   "name": "Shanks"
   },
   {
    "originalHeroId": 33405,
@@ -4810,7 +5166,8 @@
     75,
     211,
     708
-   ]
+   ],
+   "name": "Kamuy"
   },
   {
    "originalHeroId": 33508,
@@ -4825,7 +5182,8 @@
     1,
     35,
     35
-   ]
+   ],
+   "name": "Akuma"
   },
   {
    "originalHeroId": 34509,
@@ -4840,7 +5198,8 @@
     1,
     35,
     35
-   ]
+   ],
+   "name": "Tsunade"
   },
   {
    "originalHeroId": 41301,
@@ -4853,7 +5212,8 @@
     456,
     777,
     3405
-   ]
+   ],
+   "name": "Mỹ Hầu"
   },
   {
    "originalHeroId": 41403,
@@ -4866,7 +5226,8 @@
     55,
     148,
     502
-   ]
+   ],
+   "name": "Sparta"
   },
   {
    "originalHeroId": 42402,
@@ -4879,7 +5240,8 @@
     55,
     148,
     502
-   ]
+   ],
+   "name": "Icarus"
   },
   {
    "originalHeroId": 42502,
@@ -4894,7 +5256,8 @@
     1,
     11,
     11
-   ]
+   ],
+   "name": "Gilgamesh"
   },
   {
    "originalHeroId": 42509,
@@ -4909,7 +5272,8 @@
     1,
     11,
     11
-   ]
+   ],
+   "name": "Angemon"
   },
   {
    "originalHeroId": 43503,
@@ -4924,7 +5288,8 @@
     1,
     11,
     11
-   ]
+   ],
+   "name": "Saber"
   },
   {
    "originalHeroId": 44403,
@@ -4937,7 +5302,8 @@
     55,
     148,
     502
-   ]
+   ],
+   "name": "Angela"
   },
   {
    "originalHeroId": 44507,
@@ -4952,7 +5318,8 @@
     1,
     11,
     11
-   ]
+   ],
+   "name": "Athena"
   },
   {
    "originalHeroId": 44508,
@@ -4967,7 +5334,8 @@
     1,
     11,
     11
-   ]
+   ],
+   "name": "Madoka"
   },
   {
    "originalHeroId": 51301,
@@ -4980,7 +5348,8 @@
     456,
     777,
     3405
-   ]
+   ],
+   "name": "Sasuke"
   },
   {
    "originalHeroId": 51502,
@@ -4995,7 +5364,8 @@
     1,
     15,
     15
-   ]
+   ],
+   "name": "Songoku"
   },
   {
    "originalHeroId": 51507,
@@ -5010,7 +5380,8 @@
     1,
     15,
     15
-   ]
+   ],
+   "name": "Hades"
   },
   {
    "originalHeroId": 51508,
@@ -5025,7 +5396,8 @@
     1,
     15,
     15
-   ]
+   ],
+   "name": "Beerus"
   },
   {
    "originalHeroId": 51509,
@@ -5040,7 +5412,8 @@
     1,
     15,
     15
-   ]
+   ],
+   "name": "Ichigo"
   },
   {
    "originalHeroId": 52403,
@@ -5053,7 +5426,8 @@
     55,
     148,
     502
-   ]
+   ],
+   "name": "Sebas Tian"
   },
   {
    "originalHeroId": 52404,
@@ -5066,7 +5440,8 @@
     55,
     148,
     502
-   ]
+   ],
+   "name": "Shinsuke"
   },
   {
    "originalHeroId": 52510,
@@ -5081,7 +5456,8 @@
     17,
     700,
     700
-   ]
+   ],
+   "name": "Orochi"
   },
   {
    "originalHeroId": 53505,
@@ -5096,7 +5472,8 @@
     1,
     15,
     15
-   ]
+   ],
+   "name": "Menethil"
   },
   {
    "originalHeroId": 54506,
@@ -5111,7 +5488,8 @@
     1,
     15,
     15
-   ]
+   ],
+   "name": "Homura"
   }
  ],
  "poolCoverage": {

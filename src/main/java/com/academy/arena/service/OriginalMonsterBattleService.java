@@ -120,7 +120,14 @@ public class OriginalMonsterBattleService {
                 "sanim_" + m.shapeId(), faction.getColorHex(), "#ef4444");
         // TAB_Monster.u_Point/TAB_Arrangment dùng ô 1..9 → lưới 0..8 (ô 2,4,6,7,9 của Nhẫn Phong = 1,3,5,6,8).
         int cell = Math.max(0, Math.min(8, position - 1));
-        return new CombatUnit("E_" + cell, false, cell, shell, m.level(), Math.max(1, m.star()), 1, boss, stats,
+        CombatUnit enemy = new CombatUnit("E_" + cell, false, cell, shell, m.level(), Math.max(1, m.star()), 1, boss, stats,
                 Map.of(), true, isMagic);
+        if (m.shapeId() >= 100000L && skillAdapter != null) {
+            long heroId = m.shapeId() / 10L;
+            if (heroId == 51502L || heroId == 51519L || heroId == 52513L || heroId == 43517L) {
+                enemy.setTransformKit(skillAdapter.buildTransformKitForHeroId(heroId, Math.max(1, m.star()), "sanim_" + m.shapeId()));
+            }
+        }
+        return enemy;
     }
 }

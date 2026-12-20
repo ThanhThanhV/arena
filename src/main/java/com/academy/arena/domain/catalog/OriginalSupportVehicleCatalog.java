@@ -1,0 +1,123 @@
+package com.academy.arena.domain.catalog;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.stereotype.Component;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.*;
+
+/**
+ * F30 — Catalog Chiến Xa / Thần Giáp Cơ gốc ({@code TAB_SupportUpgrade}, {@code TAB_SupportReform}, Luật 100).
+ */
+@Component
+public class OriginalSupportVehicleCatalog {
+
+    public record Pair(int id, long val) { }
+
+    public record UpgradeDef(int id, int lv, List<Pair> consume, List<Pair> attributes) { }
+
+    public record ReformDef(
+            int id,
+            int lv,
+            int upgradeLv,
+            int probability,
+            int luck,
+            List<Pair> consume,
+            List<Integer> skills,
+            List<Pair> attributes,
+            List<Integer> otherSkills,
+            int modelId,
+            String name,
+            List<Pair> teamAttrs,
+            String effectDesc
+    ) { }
+
+    private final List<UpgradeDef> upgrades;
+    private final Map<Integer, UpgradeDef> upgradeByLv;
+    private final List<ReformDef> reforms;
+    private final Map<Integer, ReformDef> reformByLv;
+
+    public OriginalSupportVehicleCatalog(ObjectMapper mapper) {
+        ClassPathResource res = new ClassPathResource("static/classic/data/original-support-vehicle.json");
+        JsonNode root;
+        try (InputStream in = res.getInputStream()) {
+            root = mapper.readTree(in);
+        } catch (IOException ex) {
+            throw new IllegalStateException("Không đọc được static/classic/data/original-support-vehicle.json", ex);
+        }
+
+        List<UpgradeDef> upList = new ArrayList<>();
+        Map<Integer, UpgradeDef> upMap = new LinkedHashMap<>();
+        for (JsonNode n : root.path("upgrades")) {
+            UpgradeDef d = new UpgradeDef(
+                    n.path("id").asInt(),
+                    n.path("lv").asInt(),
+                    readPairs(n.path("consume")),
+                    readPairs(n.path("attributes"))
+            );
+            upList.add(d);
+            upMap.put(d.lv(), d);
+        }
+        upList.sort(Comparator.comparingInt(UpgradeDef::lv));
+        this.upgrades = List.copyOf(upList);
+        this.upgradeByLv = Collections.unmodifiableMap(upMap);
+
+        List<ReformDef> rfList = new ArrayList<>();
+        Map<Integer, ReformDef> rfMap = new LinkedHashMap<>();
+        for (JsonNode n : root.path("reforms")) {
+            ReformDef d = new ReformDef(
+                    n.path("id").asInt(),
+                    n.path("lv").asInt(),
+                    n.path("upgradeLv").asInt(),
+                    n.path("probability").asInt(10000),
+                    n.path("luck").asInt(1000),
+                    readPairs(n.path("consume")),
+                    readInts(n.path("skills")),
+                    readPairs(n.path("attributes")),
+                    readInts(n.path("otherSkills")),
+                    n.path("modelId").asInt(160),
+                    n.path("name").asText("M.E.K.A"),
+                    readPairs(n.path("teamAttrs")),
+                    n.path("effectDesc").asText("")
+            );
+            rfList.add(d);
+            rfMap.put(d.lv(), d);
+        }
+        rfList.sort(Comparator.comparingInt(ReformDef::lv));
+        this.reforms = List.copyOf(rfList);
+        this.reformByLv = Collections.unmodifiableMap(rfMap);
+    }
+
+    private static List<Pair> readPairs(JsonNode arr) {
+        if (arr == null || !arr.isArray()) return List.of();
+        List<Pair> out = new ArrayList<>();
+        for (JsonNode p : arr) {
+            if (p.isArray() && p.size() >= 2) {
+                int id = p.get(0).asInt(0);
+                long val = p.get(1).asLong(0);
+                if (id > 0 && val > 0) out.add(new Pair(id, val));
+            }
+        }
+        return List.copyOf(out);
+    }
+
+    private static List<Integer> readInts(JsonNode arr) {
+        if (arr == null || !arr.isArray()) return List.of();
+        List<Integer> out = new ArrayList<>();
+        for (JsonNode p : arr) {
+            int v = p.asInt(0);
+            if (v > 0) out.add(v);
+        }
+        return List.copyOf(out);
+    }
+
+    public List<UpgradeDef> upgrades() { return upgrades; }
+    public UpgradeDef upgrade(int lv) { return upgradeByLv.get(lv); }
+    public int maxUpgradeLv() { return upgrades.isEmpty() ? 0 : upgrades.get(upgrades.size() - 1).lv(); }
+    public List<ReformDef> reforms() { return reforms; }
+    public ReformDef reform(int lv) { return reformByLv.get(lv); }
+    public int maxReformLv() { return reforms.isEmpty() ? 0 : reforms.get(reforms.size() - 1).lv(); }
+}

@@ -21,6 +21,7 @@ import com.academy.arena.repository.OriginalHallowsStateRepository;
 import com.academy.arena.repository.OriginalItemStackRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
 import com.academy.arena.service.OriginalDropService.ItemStack;
+import com.academy.arena.service.OriginalRewardService.GrantedItem;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
@@ -50,6 +51,8 @@ import java.util.Set;
 public class OriginalHallowsService {
 
     public static final long RESET_ADVANCE_GEMS = 200L;
+    public static final int RACE_CHAOS = 7;
+    private static final int[] BASE_STRENGTHEN_RACES = {1, 2, 3, 4, 5};
     private static final int[] DEV_MAT_IDS = {1025, 1026, 1027, 1028, 1029, 1030, 1031, 1154, 1155, 1156, 1157, 1158, 1159};
 
     private static final TypeReference<Map<Integer, HallowEntry>> ENTRY_MAP_TYPE = new TypeReference<>() { };
@@ -148,7 +151,7 @@ public class OriginalHallowsService {
         String msg = leveled
                 ? name + " đã tăng lên Lv." + e.lv + "!"
                 : "Đã truyền năng lượng vào " + name + " (" + e.exp + "/" + curDef.maxExp() + ")!";
-        return new HallowsActionResultDto(msg, leveled, buildOverview(me, st));
+        return new HallowsActionResultDto(msg, leveled, List.of(), buildOverview(me, st));
     }
 
     @Transactional
@@ -187,6 +190,7 @@ public class OriginalHallowsService {
         return new HallowsActionResultDto(
                 name + " Tiến Bậc thành công: Bậc " + nextDef.adv() + " • " + nextDef.star() + "★!",
                 true,
+                List.of(),
                 buildOverview(me, st)
         );
     }
@@ -205,8 +209,12 @@ public class OriginalHallowsService {
             throw new IllegalStateException("Cần " + RESET_ADVANCE_GEMS + " Kim Cương để cài lại Tiến Bậc.");
         }
         me.setGems(me.getGems() - RESET_ADVANCE_GEMS);
-        if (e.spent1030 > 0) addStack(me.getId(), 1030, e.spent1030);
-        if (e.spent1031 > 0) addStack(me.getId(), 1031, e.spent1031);
+        List<ItemStack> refundStacks = new ArrayList<>();
+        if (e.spent1030 > 0) refundStacks.add(new ItemStack(1030, e.spent1030));
+        if (e.spent1031 > 0) refundStacks.add(new ItemStack(1031, e.spent1031));
+        List<GrantedItem> refunded = refundStacks.isEmpty()
+                ? List.of()
+                : rewardService.grant(me, refundStacks).items();
         e.advIndex = 0;
         e.spent1030 = 0L;
         e.spent1031 = 0L;
@@ -218,6 +226,7 @@ public class OriginalHallowsService {
         return new HallowsActionResultDto(
                 "Đã cài lại Tiến Bậc " + catalog.getRule(race).name() + " và hoàn trả 100% nguyên liệu!",
                 false,
+                refunded,
                 buildOverview(me, st)
         );
     }
@@ -225,6 +234,9 @@ public class OriginalHallowsService {
     @Transactional
     public HallowsActionResultDto strengthen(int race) {
         requireRule(race);
+        if (race == RACE_CHAOS) {
+            throw new IllegalStateException("Khắc ấn phe Hỗn Loạn không thể tự dưỡng — tự động lấy bình quân 5 Thánh Văn còn lại (Luật 102 #5).");
+        }
         PlayerProfile me = lockMe();
         OriginalHallowsState st = loadOrInit(me);
         Map<Integer, HallowEntry> map = parseEntries(st.getEntriesJson());
@@ -251,6 +263,7 @@ public class OriginalHallowsService {
         return new HallowsActionResultDto(
                 "Cường Hóa " + catalog.getRule(race).name() + " lên +" + e.strongLv + " thành công!",
                 true,
+                List.of(),
                 buildOverview(me, st)
         );
     }
@@ -273,7 +286,7 @@ public class OriginalHallowsService {
             throw new IllegalStateException("Cần " + catalog.getRule(def.race()).name() + " đạt Lv." + def.needLv() + ".");
         }
 
-        rewardService.grant(me, List.of(new ItemStack(def.rewardItemId(), def.rewardCount())));
+        List<GrantedItem> granted = rewardService.grant(me, List.of(new ItemStack(def.rewardItemId(), def.rewardCount()))).items();
         claimed.add(missionId);
 
         st.setClaimedMissionsJson(writeJson(claimed));
@@ -284,30 +297,49 @@ public class OriginalHallowsService {
         return new HallowsActionResultDto(
                 "Nhận thưởng mốc Lv." + def.needLv() + ": " + itemName + " ×" + def.rewardCount() + "!",
                 false,
+                granted,
                 buildOverview(me, st)
         );
     }
 
     /**
-     * Tính cộng dồn thuộc tính Thánh Văn cho 1 anh hùng thuộc hệ {@code heroRace} trong chiến đấu.
-     * Gồm toàn bộ thuộc tính cấp/tiến bậc/cường hóa của đúng hệ + thuộc tính toàn đội từ cường hóa các hệ khác.
+     * Luật 102 #5: Khắc ấn phe Hỗn Loạn (race=7) lấy bình quân cấp khắc ấn của 5 Thánh Văn cơ bản (1..5).
+     */
+    private int effectiveStrongLv(Map<Integer, HallowEntry> map, int race) {
+        if (race == RACE_CHAOS) {
+            int sum = 0;
+            for (int r : BASE_STRENGTHEN_RACES) {
+                HallowEntry he = map.get(r);
+                if (he != null && he.strongLv > 0) sum += he.strongLv;
+            }
+            int avg = sum / BASE_STRENGTHEN_RACES.length;
+            int max = maxStrong(catalog.getStrengthens(RACE_CHAOS));
+            return Math.min(avg, max);
+        }
+        HallowEntry he = map.get(race);
+        return he == null ? 0 : Math.max(0, he.strongLv);
+    }
+
+    /**
+     * Trả đầy đủ toàn bộ 9 thuộc tính APK (5/6/7/9/10/11/118/119/120) của Thánh Đường cho 1 anh hùng hệ {@code heroRace} (I2).
+     * Gồm cấp/tiến bậc/cường hóa của đúng hệ + Ánh Sáng Đa Sắc (teamAttrs) từ 5 Thánh Văn cơ bản (không lặp từ Hỗn Loạn — Luật 102 #5).
      */
     @Transactional(readOnly = true)
-    public HallowsCombatBonus computeBonusForHeroRace(Long playerId, int heroRace) {
-        if (playerId == null || heroRace <= 0) return new HallowsCombatBonus(0, 0, 0, 0.0, 0.0);
+    public Map<Integer, Long> computeAttrMapForHeroRace(Long playerId, int heroRace) {
+        if (playerId == null || heroRace <= 0) return Map.of();
         OriginalHallowsState st = stateRepo.findByPlayerId(playerId).orElse(null);
-        if (st == null) return new HallowsCombatBonus(0, 0, 0, 0.0, 0.0);
+        if (st == null) return Map.of();
         Map<Integer, HallowEntry> map = parseEntries(st.getEntriesJson());
         Map<Integer, Long> acc = new LinkedHashMap<>();
 
         HallowEntry raceEntry = map.get(heroRace);
         if (raceEntry != null) {
-            accumulateRaceAttrs(heroRace, raceEntry, acc);
+            accumulateRaceAttrs(heroRace, raceEntry, effectiveStrongLv(map, heroRace), acc);
         }
-        // Cộng thuộc tính toàn đội (teamAttrs) từ cường hóa của mọi Thánh Văn
-        for (var ent : map.entrySet()) {
-            int r = ent.getKey();
-            int sLv = ent.getValue().strongLv;
+        // Luật 102 #3 & #5: Ánh Sáng Đa Sắc cộng thuộc tính toàn đội từ 5 Thánh Văn cơ bản (không buff lặp từ Hỗn Loạn race=7)
+        for (int r : BASE_STRENGTHEN_RACES) {
+            HallowEntry ent = map.get(r);
+            int sLv = ent == null ? 0 : Math.max(0, ent.strongLv);
             if (sLv <= 0) continue;
             for (StrongDef sd : catalog.getStrengthens(r)) {
                 if (sd.lv() > 0 && sd.lv() <= sLv) {
@@ -315,7 +347,16 @@ public class OriginalHallowsService {
                 }
             }
         }
+        return acc;
+    }
 
+    /**
+     * Tính cộng dồn thuộc tính Thánh Văn cho 1 anh hùng thuộc hệ {@code heroRace} trong chiến đấu.
+     */
+    @Transactional(readOnly = true)
+    public HallowsCombatBonus computeBonusForHeroRace(Long playerId, int heroRace) {
+        Map<Integer, Long> acc = computeAttrMapForHeroRace(playerId, heroRace);
+        if (acc.isEmpty()) return new HallowsCombatBonus(0, 0, 0, 0.0, 0.0);
         long flatHp = acc.getOrDefault(6, 0L);
         long flatAtk = acc.getOrDefault(7, 0L);
         int flatSpd = (int) (acc.getOrDefault(5, 0L) + acc.getOrDefault(9, 0L));
@@ -326,7 +367,7 @@ public class OriginalHallowsService {
 
     // ------------------------------------------------------------------ Helpers
 
-    private void accumulateRaceAttrs(int race, HallowEntry e, Map<Integer, Long> acc) {
+    private void accumulateRaceAttrs(int race, HallowEntry e, int effStrongLv, Map<Integer, Long> acc) {
         List<LevelDef> levels = catalog.getLevels(race);
         LevelDef lvDef = findLevel(levels, e.lv);
         if (lvDef != null) {
@@ -341,9 +382,9 @@ public class OriginalHallowsService {
         for (int i = 1; i <= advLimit; i++) {
             for (Pair p : advs.get(i).attrs()) acc.merge(p.id(), p.val(), Long::sum);
         }
-        if (e.strongLv > 0) {
+        if (effStrongLv > 0) {
             for (StrongDef sd : catalog.getStrengthens(race)) {
-                if (sd.lv() > 0 && sd.lv() <= e.strongLv) {
+                if (sd.lv() > 0 && sd.lv() <= effStrongLv) {
                     for (Pair p : sd.raceAttrs()) acc.merge(p.id(), p.val(), Long::sum);
                 }
             }
@@ -351,9 +392,7 @@ public class OriginalHallowsService {
     }
 
     private PlayerProfile lockMe() {
-        PlayerProfile cur = bootstrapService.getOrCreateDefaultPlayer();
-        return playerRepo.findByIdForUpdate(cur.getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        return bootstrapService.getOrCreateDefaultPlayerForUpdate();
     }
 
     private OriginalHallowsState loadOrInit(PlayerProfile me) {
@@ -396,11 +435,12 @@ public class OriginalHallowsService {
             int curAdvIdx = Math.min(e.advIndex, advMax);
             AdvDef advDef = advs.isEmpty() ? null : advs.get(curAdvIdx);
             int strongMax = maxStrong(strongs);
-            StrongDef strongDef = findStrong(strongs, e.strongLv);
+            int effStrongLv = effectiveStrongLv(map, r.race());
+            StrongDef strongDef = findStrong(strongs, effStrongLv);
 
             // Tổng thuộc tính của Thánh Văn này
             Map<Integer, Long> totalAttrMap = new LinkedHashMap<>();
-            accumulateRaceAttrs(r.race(), e, totalAttrMap);
+            accumulateRaceAttrs(r.race(), e, effStrongLv, totalAttrMap);
 
             // Delta cho lần nâng cấp kế tiếp (để hiện mũi tên xanh)
             Map<Integer, Long> nextDeltaMap = new LinkedHashMap<>();
@@ -410,27 +450,32 @@ public class OriginalHallowsService {
 
             List<AttrBonusDto> totalAttrDtos = toAttrDtos(totalAttrMap, nextDeltaMap);
 
-            // Thuộc tính riêng của Cường Hóa
-            Map<Integer, Long> strongAttrMap = new LinkedHashMap<>();
+            // Thuộc tính Cường Hóa riêng phe (raceAttrs) & Ánh Sáng Đa Sắc toàn anh hùng (teamAttrs, Luật 102 #3/#5)
+            Map<Integer, Long> strongRaceMap = new LinkedHashMap<>();
+            Map<Integer, Long> strongTeamMap = new LinkedHashMap<>();
             for (StrongDef sd : strongs) {
-                if (sd.lv() > 0 && sd.lv() <= e.strongLv) {
-                    for (Pair p : sd.raceAttrs()) strongAttrMap.merge(p.id(), p.val(), Long::sum);
-                    for (Pair p : sd.teamAttrs()) strongAttrMap.merge(p.id(), p.val(), Long::sum);
+                if (sd.lv() > 0 && sd.lv() <= effStrongLv) {
+                    for (Pair p : sd.raceAttrs()) strongRaceMap.merge(p.id(), p.val(), Long::sum);
+                    if (r.race() != RACE_CHAOS) {
+                        for (Pair p : sd.teamAttrs()) strongTeamMap.merge(p.id(), p.val(), Long::sum);
+                    }
                 }
             }
-            Map<Integer, Long> strongNextMap = new LinkedHashMap<>();
-            StrongDef nextStrong = findStrong(strongs, e.strongLv + 1);
+            Map<Integer, Long> strongRaceNextMap = new LinkedHashMap<>();
+            Map<Integer, Long> strongTeamNextMap = new LinkedHashMap<>();
+            StrongDef nextStrong = r.race() == RACE_CHAOS ? null : findStrong(strongs, effStrongLv + 1);
             if (nextStrong != null) {
-                for (Pair p : nextStrong.raceAttrs()) strongNextMap.merge(p.id(), p.val(), Long::sum);
-                for (Pair p : nextStrong.teamAttrs()) strongNextMap.merge(p.id(), p.val(), Long::sum);
+                for (Pair p : nextStrong.raceAttrs()) strongRaceNextMap.merge(p.id(), p.val(), Long::sum);
+                for (Pair p : nextStrong.teamAttrs()) strongTeamNextMap.merge(p.id(), p.val(), Long::sum);
             }
-            List<AttrBonusDto> strongAttrDtos = toAttrDtos(strongAttrMap, strongNextMap);
+            List<AttrBonusDto> strongAttrDtos = toAttrDtos(strongRaceMap, strongRaceNextMap);
+            List<AttrBonusDto> strongTeamAttrDtos = toAttrDtos(strongTeamMap, strongTeamNextMap);
 
             // Chi phí
             List<CostItemDto> lvCosts = (lvDef != null && e.lv < maxLv) ? toCostDtos(me, lvDef.cost()) : List.of();
             List<CostItemDto> advCosts = (advDef != null && curAdvIdx < advMax) ? toCostDtos(me, advDef.cost()) : List.of();
             List<Pair> stPairs = new ArrayList<>();
-            if (strongDef != null && e.strongLv < strongMax) {
+            if (r.race() != RACE_CHAOS && strongDef != null && effStrongLv < strongMax) {
                 stPairs.addAll(strongDef.cost());
                 stPairs.addAll(strongDef.extraCost());
             }
@@ -440,7 +485,7 @@ public class OriginalHallowsService {
             int advNeedLv = advDef == null ? 0 : advDef.needHallLv();
             boolean canAdv = !advCosts.isEmpty() && e.lv >= advNeedLv && canAfford(advCosts);
             int strongNeedLv = strongDef == null ? 0 : strongDef.needHallLv();
-            boolean canStrong = !strongCosts.isEmpty() && e.lv >= strongNeedLv && canAfford(strongCosts);
+            boolean canStrong = r.race() != RACE_CHAOS && !strongCosts.isEmpty() && e.lv >= strongNeedLv && canAfford(strongCosts);
 
             // Nhiệm vụ mốc của hệ này
             List<MissionItemDto> raceMissions = new ArrayList<>();
@@ -473,8 +518,8 @@ public class OriginalHallowsService {
                     advDef == null ? 0 : advDef.adv(),
                     advDef == null ? 0 : advDef.star(),
                     curAdvIdx, advMax, advNeedLv,
-                    e.strongLv, strongMax, strongNeedLv,
-                    totalAttrDtos, strongAttrDtos,
+                    effStrongLv, strongMax, strongNeedLv,
+                    totalAttrDtos, strongAttrDtos, strongTeamAttrDtos,
                     lvCosts, advCosts, strongCosts,
                     canLv, canAdv, canStrong, RESET_ADVANCE_GEMS,
                     raceMissions

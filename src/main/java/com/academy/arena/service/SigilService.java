@@ -341,8 +341,7 @@ public class SigilService {
             throw new IllegalArgumentException("Vui lòng chọn Ấn Ký để trang bị.");
         }
         int requiredStars = getRequiredStarsForSlot(slotIndex);
-        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         HeroInstance hero = heroRepo.findByIdAndPlayerId(heroId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tướng #" + heroId));
 
@@ -387,8 +386,7 @@ public class SigilService {
     @Transactional
     public HeroDto unequipSigil(Long heroId, int slotIndex) {
         getRequiredStarsForSlot(slotIndex);
-        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         HeroInstance hero = heroRepo.findByIdAndPlayerId(heroId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tướng #" + heroId));
 
@@ -401,19 +399,36 @@ public class SigilService {
         return heroService.toDto(hero, profile);
     }
 
+    public static final long REFORGE_LOCK_GEM_COST = 1_000L;
+
     /**
      * Đúc Lại Ấn Ký chuẩn Học Viện Bá Vương:
      * Lắc trước thuộc tính cơ bản + kỹ năng vào bản xem trước (Sau khi đúc lại) để so sánh trực tiếp,
-     * chỉ ghi đè thật khi người chơi bấm Lưu! Hỗ trợ Đúc Lại May Mắn (×2 chi phí, tăng tỷ lệ bậc cao +2/25 bảo hiểm).
+     * chỉ ghi đè thật khi người chơi bấm Lưu! Hỗ trợ Đúc Lại May Mắn (×2 chi phí, tăng tỷ lệ bậc cao +2/25 bảo hiểm)
+     * và Khóa thuộc tính/kỹ năng (1.000 Kim Cương cho mỗi dòng khóa).
      */
     @Transactional
     public SigilActionResultDto reforgeSigil(Long sigilId, boolean lucky) {
-        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        return reforgeSigil(sigilId, lucky, false, false, false);
+    }
+
+    @Transactional
+    public SigilActionResultDto reforgeSigil(Long sigilId, boolean lucky, boolean lockBase, boolean lockSkill1, boolean lockSkill2) {
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         SigilInstance sigil = sigilRepo.findByIdAndPlayerId(sigilId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy Ấn Ký #" + sigilId));
 
         SigilGrade g = sigil.getGrade();
+        boolean hasSkill2 = g.getSkillSlots() >= 2 && sigil.getSkill2Code() != null;
+        boolean effectiveLockSkill2 = hasSkill2 && lockSkill2;
+
+        if (lockBase && lockSkill1 && (!hasSkill2 || effectiveLockSkill2)) {
+            throw new IllegalStateException("Không thể khóa toàn bộ thuộc tính và kỹ năng — hãy để ít nhất 1 dòng thay đổi khi Đúc Lại.");
+        }
+
+        int lockCount = (lockBase ? 1 : 0) + (lockSkill1 ? 1 : 0) + (effectiveLockSkill2 ? 1 : 0);
+        long lockGemCost = lockCount * REFORGE_LOCK_GEM_COST;
+
         int mult = lucky ? 2 : 1;
         long goldCost = g.getReforgeGoldCost() * mult;
         long shardCost = g.getReforgeShardCost() * mult;
@@ -421,9 +436,16 @@ public class SigilService {
             throw new IllegalStateException("Cần " + goldCost + " Vàng và " + shardCost + " Mảnh Ấn Ký để "
                     + (lucky ? "Đúc Lại May Mắn" : "Đúc Lại") + " Ấn Ký.");
         }
+        if (lockGemCost > 0 && profile.getGems() < lockGemCost) {
+            throw new IllegalStateException("Cần " + lockGemCost + " Kim Cương để khóa " + lockCount
+                    + " dòng thuộc tính/kỹ năng (1.000 KC/dòng, hiện có " + profile.getGems() + " KC).");
+        }
 
         profile.setGold(profile.getGold() - goldCost);
         profile.setSigilShards(profile.getSigilShards() - shardCost);
+        if (lockGemCost > 0) {
+            profile.setGems(profile.getGems() - lockGemCost);
+        }
         if (rewardService != null) rewardService.syncSigilShardsStack(profile.getId(), profile.getSigilShards());
 
         int nextPity = sigil.getReforgePity() + (lucky ? 2 : 1);
@@ -432,26 +454,46 @@ public class SigilService {
 
         ThreadLocalRandom rng = ThreadLocalRandom.current();
         SigilType[] types = SigilType.values();
-        SigilType rolledType = types[rng.nextInt(types.length)];
+        SigilType rolledType = lockBase ? sigil.getSigilType() : types[rng.nextInt(types.length)];
 
         TalentCode[] pool = TalentCode.sigilPool(); // bản gốc: kỹ năng Độc quyền không có trên Ấn Ký
-        TalentCode first = pool[rng.nextInt(pool.length)];
-        int firstGrade = guaranteedRare ? g.getMaxSkillGrade() : rollSkillGradeWithBonus(g, rng, lucky);
+        TalentCode lockedS2Code = effectiveLockSkill2 ? sigil.getSkill2Code() : null;
+
+        TalentCode first;
+        int firstGrade;
+        if (lockSkill1) {
+            first = sigil.getSkill1Code();
+            firstGrade = sigil.getSkill1Grade();
+        } else {
+            first = pool[rng.nextInt(pool.length)];
+            for (int tries = 0; tries < 10 && first == lockedS2Code; tries++) {
+                first = pool[rng.nextInt(pool.length)];
+            }
+            if (first == lockedS2Code) {
+                first = TalentCode.nextInSigilPool(lockedS2Code);
+            }
+            firstGrade = guaranteedRare ? g.getMaxSkillGrade() : rollSkillGradeWithBonus(g, rng, lucky);
+        }
 
         sigil.setPendingSigilType(rolledType);
         sigil.setPendingSkill1Code(first);
         sigil.setPendingSkill1Grade(firstGrade);
 
         if (g.getSkillSlots() >= 2) {
-            TalentCode second = first;
-            for (int tries = 0; tries < 10 && second == first; tries++) {
-                second = pool[rng.nextInt(pool.length)];
+            if (effectiveLockSkill2) {
+                sigil.setPendingSkill2Code(sigil.getSkill2Code());
+                sigil.setPendingSkill2Grade(sigil.getSkill2Grade());
+            } else {
+                TalentCode second = first;
+                for (int tries = 0; tries < 10 && second == first; tries++) {
+                    second = pool[rng.nextInt(pool.length)];
+                }
+                if (second == first) {
+                    second = TalentCode.nextInSigilPool(first);
+                }
+                sigil.setPendingSkill2Code(second);
+                sigil.setPendingSkill2Grade(guaranteedRare ? g.getMaxSkillGrade() : rollSkillGradeWithBonus(g, rng, lucky));
             }
-            if (second == first) {
-                second = TalentCode.nextInSigilPool(first);
-            }
-            sigil.setPendingSkill2Code(second);
-            sigil.setPendingSkill2Grade(guaranteedRare ? g.getMaxSkillGrade() : rollSkillGradeWithBonus(g, rng, lucky));
         } else {
             sigil.setPendingSkill2Code(null);
             sigil.setPendingSkill2Grade(null);
@@ -464,8 +506,9 @@ public class SigilService {
         List<SigilInstance> all = sigilRepo.findByPlayerIdOrderByIdAsc(profile.getId());
         SigilDto dto = toDto(sigil, profile.getGold(), countUnequippedByTypeAndGrade(all));
         String rareNote = guaranteedRare ? " 🌟 [BẢO HIỂM KỸ NĂNG HIẾM!]" : "";
+        String lockNote = lockCount > 0 ? " (Đã khóa " + lockCount + " dòng · -" + lockGemCost + " KC)" : "";
         return new SigilActionResultDto(
-                "🔮 Đúc lại xong!" + rareNote + " Hãy so sánh và bấm Lưu để áp dụng.",
+                "🔮 Đúc lại xong!" + rareNote + lockNote + " Hãy so sánh và bấm Lưu để áp dụng.",
                 dto
         );
     }
@@ -480,8 +523,7 @@ public class SigilService {
 
     @Transactional
     public SigilActionResultDto savePendingReforge(Long sigilId) {
-        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         SigilInstance sigil = sigilRepo.findByIdAndPlayerId(sigilId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy Ấn Ký #" + sigilId));
 
@@ -510,8 +552,7 @@ public class SigilService {
      */
     @Transactional
     public SigilActionResultDto synthesizeSigil(Long targetSigilId) {
-        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         SigilInstance target = sigilRepo.findByIdAndPlayerId(targetSigilId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy Ấn Ký #" + targetSigilId));
 
@@ -584,8 +625,7 @@ public class SigilService {
      */
     @Transactional
     public SigilShardDecomposeResultDto decomposeSigil(Long sigilId) {
-        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         SigilInstance sigil = sigilRepo.findByIdAndPlayerId(sigilId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy Ấn Ký #" + sigilId));
         if (!isUnequipped(sigil)) {
@@ -618,8 +658,7 @@ public class SigilService {
         if (safeGrade != SigilGrade.GREEN && safeGrade != SigilGrade.BLUE && safeGrade != SigilGrade.PURPLE) {
             throw new IllegalArgumentException("Chỉ có thể đúc Ấn Ký phẩm Lục, Lam hoặc Tím (phẩm Đỏ/Vàng cần Hợp Thành 3→1).");
         }
-        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         long goldCost = getCraftGoldCost(safeGrade);
         long essenceCost = getCraftEssenceCost(safeGrade);
         if (profile.getGold() < goldCost || profile.getTalentEssence() < essenceCost) {

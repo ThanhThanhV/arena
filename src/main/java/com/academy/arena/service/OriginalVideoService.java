@@ -14,6 +14,7 @@ import com.academy.arena.dto.OriginalVideoStrongerDtos.VideoFeedDto;
 import com.academy.arena.dto.OriginalVideoStrongerDtos.VideoReplayDto;
 import com.academy.arena.dto.OriginalVideoStrongerDtos.VideoSummaryDto;
 import com.academy.arena.dto.OriginalVideoStrongerDtos.VideoUnitBriefDto;
+import com.academy.arena.repository.GuildMemberRepository;
 import com.academy.arena.repository.OriginalBattleVideoRepository;
 import com.academy.arena.repository.OriginalHeroInstanceRepository;
 import com.academy.arena.repository.OriginalVideoUserStateRepository;
@@ -39,6 +40,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -53,6 +55,11 @@ public class OriginalVideoService {
 
     private static final Logger log = LoggerFactory.getLogger(OriginalVideoService.class);
     private static final Pattern DIGITS_PATTERN = Pattern.compile("(\\d{4,7})");
+    /** Cooldown chia sẻ bản phát lại chuẩn UIVideoShareTips.lua:34 (Thế Giới 10s, Bang Hội 5s). */
+    public static final long SHARE_COOLDOWN_WORLD_MS = 10_000L;
+    public static final long SHARE_COOLDOWN_GUILD_MS = 5_000L;
+
+    private final Map<String, Long> lastShareAtMs = new ConcurrentHashMap<>();
 
     private final OriginalVideoStrongerCatalog catalog;
     private final OriginalBattleVideoRepository videoRepo;
@@ -67,6 +74,8 @@ public class OriginalVideoService {
     private OriginalHeroInstanceRepository originalHeroRepo;
     @Autowired(required = false)
     private OriginalHeroCatalog originalHeroCatalog;
+    @Autowired(required = false)
+    private GuildMemberRepository guildMemberRepo;
 
     public OriginalVideoService(OriginalVideoStrongerCatalog catalog,
                                 OriginalBattleVideoRepository videoRepo,
@@ -109,11 +118,14 @@ public class OriginalVideoService {
             if (originalHeroRepo != null) {
                 for (OriginalHeroInstance inst : originalHeroRepo.findByPlayerIdOrderByIdAsc(player.getId())) {
                     int st = Math.max(1, inst.getStars());
+                    if (inst.getSelectedModelId() != null && !inst.getSelectedModelId().isBlank()) {
+                        myStarsByModel.merge(inst.getSelectedModelId().trim(), st, Math::max);
+                    }
                     if (originalHeroCatalog != null && inst.getOriginalHeroId() != null) {
                         try {
                             var h = originalHeroCatalog.getHero(inst.getOriginalHeroId());
                             if (h != null) {
-                                String mid = h.path("defaultModelId").asText("");
+                                String mid = h.path("modelId").asText(h.path("defaultModelId").asText(""));
                                 if (!mid.isBlank()) myStarsByModel.merge(mid, st, Math::max);
                                 String nm = h.path("name").asText("");
                                 if (!nm.isBlank()) myStarsByName.merge(nm, st, Math::max);
@@ -181,15 +193,17 @@ public class OriginalVideoService {
             v.setCreatedAt(Instant.now());
             v = videoRepo.save(v);
 
-            // Giữ tối đa maxPersonalRecords (20) trận gần nhất của người chơi (không xóa trận đang nằm trong bộ sưu tập)
+            // Giữ tối đa maxPersonalRecords (20) trận gần nhất của người chơi (không xóa trận đang nằm trong bộ sưu tập của bất kỳ ai hoặc đã được thích)
             int maxKeep = catalog.getReVideoConfig().maxPersonalRecords();
             List<OriginalBattleVideo> owned = videoRepo.findTop30ByOwnerPlayerIdOrderByIdDesc(player.getId());
             if (owned.size() > maxKeep) {
-                OriginalVideoUserState st = userStateRepo.findByPlayerId(player.getId()).orElse(null);
-                Set<Long> collected = st == null ? Set.of() : parseIdSet(st.getCollectedIdsJson());
+                Set<Long> protectedIds = new LinkedHashSet<>();
+                for (OriginalVideoUserState ust : userStateRepo.findAll()) {
+                    protectedIds.addAll(parseIdSet(ust.getCollectedIdsJson()));
+                }
                 for (int i = maxKeep; i < owned.size(); i++) {
                     OriginalBattleVideo old = owned.get(i);
-                    if (!collected.contains(old.getId())) {
+                    if (old.getLikesCount() <= 0 && !protectedIds.contains(old.getId())) {
                         videoRepo.delete(old);
                     }
                 }
@@ -203,7 +217,12 @@ public class OriginalVideoService {
 
     @Transactional
     public VideoFeedDto getFeed(String rawTab) {
-        PlayerProfile me = bootstrapService.getOrCreateDefaultPlayer();
+        return getFeed(rawTab, false);
+    }
+
+    @Transactional
+    public VideoFeedDto getFeed(String rawTab, boolean nearLevel) {
+        PlayerProfile me = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalVideoUserState st = getOrCreateUserState(me.getId());
         String tab = rawTab == null ? "ALL" : rawTab.trim().toUpperCase(Locale.ROOT);
 
@@ -212,6 +231,7 @@ public class OriginalVideoService {
             case "SPAR" -> videoRepo.findTop40ByCategoryInOrderByIdDesc(List.of("SPAR"));
             case "PVP" -> videoRepo.findTop40ByCategoryInOrderByIdDesc(List.of("ARENA", "SPAR"));
             case "CAMPAIGN" -> videoRepo.findTop40ByCategoryInOrderByIdDesc(List.of("CAMPAIGN", "INSTANCE"));
+            case "INSTANCE" -> videoRepo.findTop40ByCategoryInOrderByIdDesc(List.of("INSTANCE"));
             case "TOWER" -> videoRepo.findTop40ByCategoryInOrderByIdDesc(List.of("TOWER"));
             case "PVE" -> videoRepo.findTop40ByCategoryInOrderByIdDesc(List.of("TOWER", "CAMPAIGN", "INSTANCE"));
             case "BOSS", "GUILD" -> videoRepo.findTop40ByCategoryInOrderByIdDesc(List.of("BOSS", "GUILD"));
@@ -221,12 +241,20 @@ public class OriginalVideoService {
             }
         };
 
+        if (nearLevel) {
+            int maxDiff = Math.max(1, catalog.getReVideoConfig().minReportLevel());
+            int myLv = Math.max(1, me.getPlayerLevel());
+            rows = rows.stream()
+                    .filter(v -> Math.abs(v.getOwnerLevel() - myLv) <= maxDiff)
+                    .toList();
+        }
+
         return buildFeedDto(tab, me.getId(), st, rows);
     }
 
     @Transactional
     public VideoFeedDto getPersonalRecords() {
-        PlayerProfile me = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile me = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalVideoUserState st = getOrCreateUserState(me.getId());
         List<OriginalBattleVideo> rows = videoRepo.findTop30ByOwnerPlayerIdOrderByIdDesc(me.getId());
         int maxKeep = catalog.getReVideoConfig().maxPersonalRecords();
@@ -236,7 +264,7 @@ public class OriginalVideoService {
 
     @Transactional
     public VideoFeedDto getCollected() {
-        PlayerProfile me = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile me = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalVideoUserState st = getOrCreateUserState(me.getId());
         List<Long> ids = new ArrayList<>(parseIdSet(st.getCollectedIdsJson()));
         List<OriginalBattleVideo> rows = new ArrayList<>();
@@ -255,7 +283,7 @@ public class OriginalVideoService {
 
     @Transactional
     public VideoReplayDto watchReplay(Long videoId) {
-        PlayerProfile me = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile me = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalVideoUserState st = getOrCreateUserState(me.getId());
         OriginalBattleVideo v = videoRepo.findById(videoId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy video trận đấu #" + videoId));
@@ -272,8 +300,7 @@ public class OriginalVideoService {
 
     @Transactional
     public VideoActionDto likeVideo(Long videoId) {
-        PlayerProfile me = bootstrapService.getOrCreateDefaultPlayer();
-        PlayerProfile locked = playerRepo.findByIdForUpdate(me.getId()).orElse(me);
+        PlayerProfile locked = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalVideoUserState st = getOrCreateUserState(locked.getId());
         OriginalBattleVideo v = videoRepo.findById(videoId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy video trận đấu #" + videoId));
@@ -315,7 +342,7 @@ public class OriginalVideoService {
 
     @Transactional
     public VideoActionDto toggleCollect(Long videoId) {
-        PlayerProfile me = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile me = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalVideoUserState st = getOrCreateUserState(me.getId());
         OriginalBattleVideo v = videoRepo.findById(videoId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy video trận đấu #" + videoId));
@@ -348,21 +375,34 @@ public class OriginalVideoService {
         );
     }
 
-    /** Chia sẻ bản phát lại lên Kênh Thế Giới hoặc Kênh Bang Hội (UIVideoShareTips.lua). */
+    /** Chia sẻ bản phát lại lên Kênh Thế Giới hoặc Kênh Bang Hội (UIVideoShareTips.lua: cooldown 10s/5s & kiểm tra Guild). */
     @Transactional
     public VideoActionDto shareVideo(Long videoId, String rawChannel) {
-        PlayerProfile me = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile me = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalVideoUserState st = getOrCreateUserState(me.getId());
         OriginalBattleVideo v = videoRepo.findById(videoId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy video trận đấu #" + videoId));
         if (chatService == null) {
             throw new IllegalStateException("Hệ thống Chat chưa sẵn sàng.");
         }
-        String ch = (rawChannel != null && "GUILD".equalsIgnoreCase(rawChannel.trim())) ? ChatService.GUILD : ChatService.WORLD;
+        boolean wantGuild = rawChannel != null && "GUILD".equalsIgnoreCase(rawChannel.trim());
+        if (wantGuild && !hasGuild(me.getId())) {
+            throw new IllegalStateException("Chưa có Guild.");
+        }
+        String ch = wantGuild ? ChatService.GUILD : ChatService.WORLD;
+        long cdMs = wantGuild ? SHARE_COOLDOWN_GUILD_MS : SHARE_COOLDOWN_WORLD_MS;
+        String cdKey = me.getId() + ":" + ch;
+        long nowMs = System.currentTimeMillis();
+        Long prevMs = lastShareAtMs.get(cdKey);
+        if (prevMs != null && nowMs - prevMs < cdMs) {
+            long remSec = Math.max(1L, (cdMs - (nowMs - prevMs) + 999L) / 1000L);
+            throw new IllegalStateException("Chia sẻ quá nhiều lần (thử lại sau " + remSec + " giây).");
+        }
         String outcome = v.isVictory() ? "Thắng" : "Thua";
         String msgText = String.format("[REPLAY:%d] %s • %s vs %s (%s, %d hiệp)",
                 v.getId(), categoryLabel(v.getCategory()), v.getOwnerName(), v.getEnemyName(), outcome, v.getTotalRounds());
         String postedChannel = chatService.postReplayShare(me, ch, msgText);
+        lastShareAtMs.put(cdKey, nowMs);
         v.setSharesCount(v.getSharesCount() + 1);
         videoRepo.save(v);
 
@@ -381,6 +421,11 @@ public class OriginalVideoService {
         );
     }
 
+    private boolean hasGuild(Long playerId) {
+        if (guildMemberRepo == null || playerId == null) return false;
+        return guildMemberRepo.findByPlayerId(playerId).map(m -> m.getGuildId() != null).orElse(false);
+    }
+
     private VideoFeedDto buildFeedDto(String tab, Long playerId, OriginalVideoUserState st, List<OriginalBattleVideo> rows) {
         OriginalVideoStrongerCatalog.ReVideoConfig cfg = catalog.getReVideoConfig();
         Set<Long> praised = parseIdSet(st.getPraisedIdsJson());
@@ -389,6 +434,8 @@ public class OriginalVideoService {
         List<VideoSummaryDto> list = rows.stream()
                 .map(v -> toSummary(v, praised, collected))
                 .toList();
+        boolean hasUnpraised = list.stream().anyMatch(v -> !v.praisedByMe());
+        boolean hasRedDot = st.getPraiseCountToday() < cfg.dailyPraiseLimit() && hasUnpraised;
         return new VideoFeedDto(
                 tab,
                 st.getPraiseCountToday(),
@@ -398,6 +445,9 @@ public class OriginalVideoService {
                 cfg.maxCollectRecords(),
                 personalCount,
                 cfg.maxPersonalRecords(),
+                cfg.minReportLevel(),
+                hasRedDot,
+                hasGuild(playerId),
                 list
         );
     }

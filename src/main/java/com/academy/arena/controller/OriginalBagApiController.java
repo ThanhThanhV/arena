@@ -1,8 +1,10 @@
 package com.academy.arena.controller;
 
 import com.academy.arena.dto.OriginalBagDtos.BagActionResultDto;
+import com.academy.arena.dto.OriginalBagDtos.BagItemDto;
 import com.academy.arena.dto.OriginalBagDtos.BagOverviewDto;
 import com.academy.arena.service.OriginalBagService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -24,6 +26,11 @@ public class OriginalBagApiController {
     @GetMapping
     public BagOverviewDto getBag() {
         return service.getBag();
+    }
+
+    @GetMapping("/item/{itemId}")
+    public ResponseEntity<BagItemDto> getItemDetail(@PathVariable int itemId) {
+        return ResponseEntity.ok(service.getItemDetail(itemId));
     }
 
     @PostMapping("/{itemId}/use")

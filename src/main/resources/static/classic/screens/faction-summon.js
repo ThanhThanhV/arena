@@ -973,14 +973,23 @@ export async function openFactionSummon(initialTab = 'call') {
     ui.click('Button_mark', () => openRuleModal({
         title: 'Quy tắc Triệu Hồi Hệ',
         sections: [
-            { heading: '1. Pha Lê 4 Nhóm Hệ & Bảo Hiểm Tích Lũy', body: 'Chọn 1 trong 4 Pha Lê (Khoa Học, Ma Pháp, Chiến Đấu, Thần / Ma) rồi bấm Triệu Hồi ×1 hoặc ×10 bằng Bảo Thạch Ma Lực (1008). Bảo hiểm tích lũy chắc chắn nhận Anh Hùng 5★ sau 10 lượt (3 hệ thường) hoặc 20 lượt (Thần / Ma).' },
-            { heading: '2. Quà Tặng Kèm & Tiệm Hệ', body: 'Mỗi lượt triệu hồi tặng kèm +10 Thẻ Anh Hùng (8020) để đổi trực tiếp Anh Hùng 5★ ở tab Tiệm Hệ và +30 Lệnh Xuyên Không (1009) dùng cho Chuyển Đổi hoặc mua đồ tại Tiệm Triệu Hồi.' },
+            {
+                heading: '1. Pha Lê 4 Nhóm Hệ & Bảo Hiểm Tích Lũy',
+                lines: ['Chọn 1 trong 4 Pha Lê (Khoa Học, Ma Pháp, Chiến Đấu, Thần / Ma) rồi bấm Triệu Hồi ×1 hoặc ×10 bằng Bảo Thạch Ma Lực (1008). Bảo hiểm tích lũy chắc chắn nhận Anh Hùng 5★ sau 10 lượt (3 hệ thường) hoặc 20 lượt (Thần / Ma).'],
+            },
+            {
+                heading: '2. Quà Tặng Kèm & Tiệm Hệ',
+                lines: ['Mỗi lượt triệu hồi tặng kèm +10 Thẻ Anh Hùng (8020) để đổi trực tiếp Anh Hùng 5★ ở tab Tiệm Hệ và +30 Lệnh Xuyên Không (1009) dùng cho Chuyển Đổi hoặc mua đồ tại Tiệm Triệu Hồi.'],
+            },
         ],
     }));
     ui.click('Button_mark_1', () => openRuleModal({
         title: 'Quy tắc Chuyển Đổi Anh Hùng',
         sections: [
-            { heading: 'Chuyển Đổi 2 bước (Lưu / Hủy)', body: 'Chỉ áp dụng cho Anh Hùng 4★ hoặc 5★ thuộc 3 hệ cơ bản (Khoa Học, Ma Pháp, Chiến Đấu), tốn 20 / 100 Lệnh Xuyên Không (1009) để rút ngẫu nhiên tướng khác cùng hệ & sao. Chạm ứng viên bên phải để xem kỹ năng, chọn Lưu để thay thế (giữ nguyên cấp, đột phá, trang bị) hoặc Hủy để giữ tướng cũ!' },
+            {
+                heading: 'Chuyển Đổi 2 bước (Lưu / Hủy)',
+                lines: ['Chỉ áp dụng cho Anh Hùng 4★ hoặc 5★ thuộc 3 hệ cơ bản (Khoa Học, Ma Pháp, Chiến Đấu), tốn 20 / 100 Lệnh Xuyên Không (1009) để rút ngẫu nhiên tướng khác cùng hệ & sao. Chạm ứng viên bên phải để xem kỹ năng, chọn Lưu để thay thế (giữ nguyên cấp, đột phá, trang bị) hoặc Hủy để giữ tướng cũ!'],
+            },
         ],
     }));
     ui.all('Button_back').forEach(b => ui.click(b, () => {

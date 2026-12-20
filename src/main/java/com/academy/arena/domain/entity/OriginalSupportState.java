@@ -44,6 +44,16 @@ public class OriginalSupportState {
     @Column(name = "daily_box_date")
     private LocalDate dailyBoxDate;
 
+    /** F30 — Chiến Xa (SUPPORTVEHICLE): cấp cường hóa (0..110), bậc cải tạo (0..10), điểm may mắn tích lũy (bps). */
+    @Column(name = "vehicle_streng_level")
+    private Integer vehicleStrengLevel = 0;
+
+    @Column(name = "vehicle_reform_level")
+    private Integer vehicleReformLevel = 0;
+
+    @Column(name = "vehicle_reform_luck")
+    private Integer vehicleReformLuck = 0;
+
     public OriginalSupportState() {
     }
 
@@ -67,4 +77,10 @@ public class OriginalSupportState {
     public void setLastFreeRegenAt(Instant lastFreeRegenAt) { this.lastFreeRegenAt = lastFreeRegenAt; }
     public LocalDate getDailyBoxDate() { return dailyBoxDate; }
     public void setDailyBoxDate(LocalDate dailyBoxDate) { this.dailyBoxDate = dailyBoxDate; }
+    public int getVehicleStrengLevel() { return vehicleStrengLevel == null ? 0 : vehicleStrengLevel; }
+    public void setVehicleStrengLevel(int vehicleStrengLevel) { this.vehicleStrengLevel = vehicleStrengLevel; }
+    public int getVehicleReformLevel() { return vehicleReformLevel == null ? 0 : vehicleReformLevel; }
+    public void setVehicleReformLevel(int vehicleReformLevel) { this.vehicleReformLevel = vehicleReformLevel; }
+    public int getVehicleReformLuck() { return vehicleReformLuck == null ? 0 : vehicleReformLuck; }
+    public void setVehicleReformLuck(int vehicleReformLuck) { this.vehicleReformLuck = vehicleReformLuck; }
 }

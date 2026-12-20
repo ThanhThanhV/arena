@@ -90,7 +90,7 @@ Trả lời "ok" rồi đợi mục đầu tiên.
 | 17 | F17 | Săn Boss (Tấn Công Thứ Nguyên) | ✅ | F02 |
 | 18 | F18 | Đúc trang bị: ghép / nung chảy / lịch sử | ✅ | F07 |
 | 19 | F19 | Nghiên Cứu + Xuyên Không | ✅ | F08 |
-| 20 | F20 | Cộng Hưởng | 🟡 | F08 |
+| 20 | F20 | Cộng Hưởng | ✅ | F08 |
 | 21 | F21 | Điện Anh Linh | ✅ | F08 |
 | 22 | F22 | Thần Khí | ✅ | F02 |
 | 23 | F23 | Duel Disk + Thẻ Bài | ✅ | F07 |
@@ -98,16 +98,16 @@ Trả lời "ok" rồi đợi mục đầu tiên.
 | 25 | F25 | Lệnh Thợ Săn / Chiến Lệnh / Huy hiệu Thợ Săn (thay Battle Pass) | ✅ | F04 |
 | 26 | F26 | Bạn bè + Chat + Xếp hạng + Hồ sơ nhân vật | ✅ | — |
 | 27 | F27 | Gỡ 19 tướng prototype | 🟡 | F02–F26 |
-| 28 | F28 | Totem (ô thẻ trên tướng) | ⬜ | F08 |
-| 29 | F29 | Thánh Đường / Thánh Vật | ⬜ | F08 |
-| 30 | F30 | Hảo Cảm + Hỗ trợ đổi tướng | ⬜ | F08 |
+| 28 | F28 | Totem (ô thẻ trên tướng) | ✅ | F08 |
+| 29 | F29 | Thánh Đường / Thánh Vật | ✅ | F08 |
+| 30 | F30 | Hảo Cảm + Hỗ trợ đổi tướng | ✅ | F08 |
 | 31 | F31 | Đúc Hồn (≥10★) | ⬜ | F08 |
 | 32 | F32 | Vũ khí độc quyền | ⬜ | F08 |
 | 33 | F33 | Bổ Hoàn | ⬜ | F08 |
 | 34 | F34 | Tùy tùng | ⬜ | F08 |
 | 35 | F35 | Stand | ⬜ | F08 |
 | 36 | F36 | Máy Dẫn Lực (Orbment) + Đấu Liên Thắng (Wins) | ⬜ | F08 |
-| 37 | F37 | Video phát lại trận | ⬜ | F15 |
+| 37 | F37 | Video phát lại trận | ✅ | F15 |
 | 38 | F38 | Khiêu Chiến Giới Hạn (Thí Luyện Vô Tận) | ⬜ | F02 |
 | 39 | F39 | Xâm Lược Xeno (Conquer) | ⬜ | F02 |
 | 40 | F40 | Thánh Điện Dũng Sĩ | ⬜ | F02 |
@@ -370,10 +370,18 @@ Trả lời "ok" rồi đợi mục đầu tiên.
 - **Ảnh hưởng:** I1 (hoàn tài nguyên & đồng bộ `8015`, chặn hoàn ảo Cộng Hưởng), I5 (`TYPE_DISMANTLE_HERO = 25`), I13 (khóa, `pendingProphetInstanceId`, gỡ đội hình/Cộng Hưởng/Phái Cử/Thiên Phú `>=11★`/expansion), I15.
 - **Nghiệm thu:** `F19OriginalResearchAndBackOffIntegrationTest` + `OriginalHeroBackOffAndHighCallIntegrationTest` + `OriginalHeroAwakeningServiceTest` (**13/13 PASS**) + toàn bộ `mvn -B test` xanh **`322/322`** (`0` fail, `0` error, `2` skipped); `audit_deep_v2.mjs` xanh **`57/57` JS** (`0` syntax/import/asset errors, `0` out-of-sync).
 
-### F20 — Cộng Hưởng (P1)
-- **Gốc:** `G/app/resonance/*`. Message `RESONATE_INIT` / `ATTACHE` / `DEATTACH` / `PRE_DEATTACH` / `UPLV` / `ADVANCED` / `CLEAN_CD` / `OPENBOX` / `EXTENDS*` / `CHANGE` / `HISTORY`. Bảng `TAB_Resonance`, `TAB_ResonanceLevel`, `TAB_ResonanceEquip(open)`, `TAB_LearnSkill`. Luật 21, 108.
-- **Hiện trạng:** `ResonanceService` có gán / gỡ / mở ô; thiếu cấp Cộng Hưởng, CD, mở rộng, trang bị cộng hưởng.
-- **Ảnh hưởng:** I2, I13, **F12 (cấp Cộng Hưởng mở Giải Phóng)**.
+### F20 — Cộng Hưởng (P1) ✅
+- **Gốc:** `G/app/resonance/*` (`UIResonance`, `UIResonanceSelectHero`, `UIResonanceUnloads`, `UIResonanceIncrease`, `UIResonanceShow`). Message `RESONATE_INIT` / `ATTACHE` / `DEATTACH` / `PRE_DEATTACH` / `UPLV` / `ADVANCED` / `CLEAN_CD` / `OPENBOX` / `EXTENDS*` / `CHANGE` / `HISTORY`. Bảng `TAB_Resonance` (`35` ô, `1014` Đá Cộng Hưởng, CD `1440` phút, xóa CD `100` KC), `TAB_ResonanceLevel` (`340..440`), `TAB_ResonanceStar` (`12★` `+2`, `13★–17★` `+4`, `18★–22★` `+5`, `23★` `+7`), `TAB_ResonanceEquipopen` (`6` nhóm × `3` con, `1171` Thủy Tinh Kế Thừa), `TAB_ResonanceEquip`, `TAB_GlobleValue[10355,10364,10365]`. Luật **21** & Luật **108**.
+- **Đã hoàn thành (`v174`):**
+  - **BE (`OriginalResonanceCatalog`, `OriginalResonanceState`, `ResonanceDtos`, `ResonanceService`, `ResonanceApiController`, `F20OriginalResonanceIntegrationTest`):**
+    - **Tab 1 — Cấp Cộng Hưởng & Tăng Biên Độ (Luật 21):** 6 Chủ Tháp tự động theo cấp cao nhất; `35` ô mở bằng Đá Cộng Hưởng (`1014`) theo đúng bảng `TAB_Resonance` hoặc `500` KC (`POST /slots/unlock?useGems=`); xem trước tháo tướng (`GET /slots/{slotIndex}/remove-preview`); tháo chủ động hoàn cấp/đột phá gốc & vào CD `24h` (`86400s`), làm mới CD ngay bằng `100` KC (`POST /slots/{slotIndex}/clean-cd`); kích hoạt Tăng Biên Độ tại Lv.140 & 6 Chủ Tháp 13★ Lv.340 (`POST /amplify`, mở 6 ô biên độ cộng thêm & reset 6 Chủ Tháp về Lv.1); nâng cấp Biên Độ `340→440` (`POST /level-up`) theo bảng `TAB_ResonanceLevel` (`1001`/`8005`/`8001`); lịch sử trần cấp theo sao (`GET /history`).
+    - **Tab 2 — Kế Thừa Trang Bị (Luật 108):** 6 nhóm Cha (`>=13★`, mở Lv.142..152) × 3 ô Con (`>=11★`, ô 1 miễn phí, ô 2/3 mở bằng `50`/`100` Thủy Tinh Kế Thừa `1171` ở Lv.156..180); lọc đúng chuẩn phẩm chất (`Đỏ 3★+`, `Bảo Khí Hoàn Mỹ 3★+`, `Ấn Ký V+`, `Thiên Phú Lv.4`); bổ sung endpoint chi tiết **`GET /api/resonance/equip/groups/{position}/children/{childIndex}/detail`** (`EquipInheritDetailDto` cho `UIResonanceShow`, hiển thị chuyển đổi Vật lý ↔ Phép Luật 108 #4) và bật/tắt độc lập Ấn Ký / Thiên Phú / Bảo Khí (`PUT /toggle`, Luật 108 #5).
+    - **Tích hợp đầy đủ `I2`/`I3`/`I4`/`I10`/`I13`/`F12`:** `CombatTeamBuilderService` áp dụng `resolveInheritedLoadout` trong chiến đấu thật; chặn đặt Cha & Con cùng chuỗi vào cùng 1 đội hình (`findInheritLineupConflict`, Luật 108 #1); `OriginalHeroLiberationService.computeResonanceLevel` đọc cấp Biên Độ thực `getEffectiveResonanceLevel` (`F12`); giải phóng khỏi chuỗi khi giải ước/thức tỉnh (`I13`); `GuestCleanupService` dọn sạch `resonance_slots` & `original_resonance_states` (`I10`).
+  - **FE (`core/api.js`, `screens/resonance.js`, `main.js`, `templates/index.html` → `v174`):**
+    - Đồng bộ **100% route & DTO** giữa `core/api.js` / `screens/resonance.js` với `ResonanceApiController` / `ResonanceDtos` (xóa sạch toàn bộ 9 route lệch trước đó trong `audit_deep_v2.mjs`): `UIResonance` 2 tab + `6` ô Biên Độ, `UIResonanceSelectHero`, `UIResonanceUnloads`, `UIResonanceIncrease`, `UIResonanceShow`, nút `?` mở chuẩn `UIRule` **Luật 21 & Luật 108**.
+    - Gắn chấm đỏ `.cl-resonance-dot` (`I8`) trên công trình Tháp Cộng Hưởng ở Thành Chính (`main.js`, sự kiện `hvbv:refresh-resonance-dot`). Nâng `templates/index.html` lên `/classic/v174/`.
+- **Ảnh hưởng:** I1 (`1014`, `1171`, `1001`, `8005`, `8001`, `8002`), I2/I3 (cấp đồng bộ & lớp phủ Kế Thừa Trang Bị trong chiến đấu), I4 (chặn Cha+Con trùng đội hình), I8 (chấm đỏ Thành Chính `.cl-resonance-dot`), I10 (`resonance_slots` + `original_resonance_states`), I13 (tự gỡ khỏi Cộng Hưởng/Kế Thừa khi tiêu hao), **F12 (`OriginalHeroLiberationService` đọc `amplifiedLevel`)**, I15.
+- **Nghiệm thu:** `F20OriginalResonanceIntegrationTest` + `ResonanceServiceTest` (**2/2 PASS**: gán/xem trước tháo/CD 24h chặn gán lại `409`/làm mới CD `100` KC, mở ô bằng Đá `1014`, Tăng Biên Độ `340→341`, F12 đọc đúng `resonanceLevel=341`, `RESONATE_HISTORY` `6×13★ = +24`, Kế Thừa Trang Bị Cha `13★` → Con `11★`, mở ô Con 2 bằng `1171`, chi tiết `UIResonanceShow` + `PUT /toggle` + `resolveInheritedLoadout`, chặn Cha+Con trùng đội hình, giải phóng `I13`, dọn Guest `I10`); `audit_deep_v2.mjs` xanh **`57/57` JS** (`0` lỗi cú pháp/import/tài nguyên, `0` out-of-sync, **`0` route Cộng Hưởng lệch**).
 
 ### F21 — Điện Anh Linh (P2) ✅
 - **Gốc:** `G/app/myHero/UIHeroUpload*.lua` (`UIHeroUpload`, `UIHeroUploadSelect`, `UIHeroUploadConfirm`, `UIHeroUploadAchivement`, `UIHeroUploadFall`). Message `HEROSAVE_GETINFO` / `UPLOAD` / `REWARD` / `ACHIEVEREWARD` / `TOBEBORN`. Bảng `TAB_HeroSoul` (39 anh hùng), `TAB_HeroSoulReward` (17 mốc), `TAB_Drop` (`58001..58017`), `TAB_GlobleValue[10468..10472]`, `TAB_Vip[60007]`. Luật **118** (`TAB_Describe[4804..4807]`).
@@ -483,17 +491,29 @@ Trả lời "ok" rồi đợi mục đầu tiên.
 - **Không DROP bảng.** Grep FE trước khi xóa.
 - **Ảnh hưởng:** toàn hệ thống. Chạy toàn bộ test + thử mọi màn.
 
-### F28 — Totem (P2)
-- **Gốc:** Panel_card trên `UIMyHero` → `G/app/card/UICardRaise*.lua` (`hero.totemid`). Message `TOTEM_LIST` / `ATTACHE` / `DETTACH` / `LEVEL` / `GRADE` / `RESOLVE`. Bảng `TAB_Totem`, `TAB_TotemGrade`, `TAB_TotemLevel`. Luật 86.
+### F28 — Totem (P2) ✅
+- **Gốc:** Panel_card trên `UIMyHero` → `G/app/card/UICardRaise*.lua` (`UICardRaise`, `UICardSelect`, `UICardRaiseSell`, `hero.totemid`). Message `TOTEM_LIST` / `ATTACHE` / `DETTACH` / `LEVEL` / `GRADE` / `RESOLVE`. Bảng `TAB_Totem`, `TAB_TotemGrade`, `TAB_TotemLevel`. Luật 86.
+- **Đã hoàn thiện (`v176`):**
+  - **BE (`OriginalHeroExpansionDtos`, `OriginalHeroExpansionService`, `OriginalHeroExpansionApiController`):** sửa lỗi cộng dồn thuộc tính (`collectTotemAttrs` cộng đủ `Lv.1..level` từ `TAB_TotemLevel` + `Grade 1..grade` từ `TAB_TotemGrade` chuẩn `UICardRaise:att`, nối đồng bộ cả DTO hiển thị và `I2` `computeHeroAttrMap` / `CombatTeamBuilderService`); bổ sung **`POST /api/original-heroes/expansions/{heroInstanceId}/totem/reset`** (`TOTEM_RESOLVE` — Luật 86 #5 & `UICardRaiseSell.lua`) hoàn trả **100%** vật liệu cường hóa & tiến bậc (`1038`, `1039`, `8001`) qua `OriginalRewardService.grant` (`I1`) kèm `canReset`/`resetRefundPreview` (chặn `409` ở Lv.1 Bậc 1); thực thi **tính duy nhất Luật 86 #2** toàn đội (`TotemChoiceDto` báo rõ `equippedByHeroInstanceId`/`equippedByHeroName`/`equippedLevel`/`equippedGrade`, chuyển thẻ sang tướng khác tự gỡ tướng cũ & bảo toàn Lv/Bậc, tháo/đổi thẻ đã nâng cấp tự hoàn 100% tránh mất trắng); dọn `I13` khi tiêu hao tướng & `I10` trong `GuestCleanupService`.
+  - **FE (`core/api.js`, `screens/hero-expansions.js`, `templates/index.html` → `v176`):** nối `resetHeroTotem`, gắn nút `?` mở `openRuleModal` chuẩn APK **Luật 86** (`TAB_Describe[3189..3193]`), nút **Cài lại (Hoàn 100%)** kèm hộp thoại xem trước `openComicConfirmModal` và popup `openRewardModal`, nhãn `Đang gắn: <tên tướng> (Lv.x)` + xác nhận **Chuyển sang** trên danh sách 16 Thẻ Tarot, đồng bộ badge `Panel_card` trên `UIMyHero`.
+  - **Kiểm chứng:** `F28OriginalTotemIntegrationTest` + `OriginalHeroExpansionIntegrationTest` (**3/3 PASS**); `audit_deep_v2.mjs` xanh **`57/57` JS** (`0` lỗi cú pháp/import/tài nguyên, `0` out-of-sync).
 - **Ảnh hưởng:** I1, I2, I13, I10.
 
-### F29 — Thánh Đường / Thánh Vật (P2)
-- **Gốc:** `UIMyHeroBag` Panel_sacristy, `G/app/bag/UIMyHeroSacristy*.lua`. Message `HALLOW_OPEN` / `LEVEL` / `ADV` / `ADV_RESET` / `STRENG` / `MISSION_INFO` / `MISSION_AWARD`. Bảng `TAB_Hallows*`, `TAB_HallowStrengthen`, `TAB_HallowsRule`. Luật 102.
-- **Ảnh hưởng:** I1, I2 (cộng theo hệ / tướng), I5.
+### F29 — Thánh Đường / Thánh Vật (P2) ✅
+- **Gốc:** `UIMyHeroBag` Panel_sacristy, `G/app/bag/UIMyHeroSacristy*.lua` (`UIMyHeroSacristyStrong`, `UIMyHeroSacristy*`). Message `HALLOW_OPEN` / `LEVEL` / `ADV` / `ADV_RESET` / `STRENG` / `MISSION_INFO` / `MISSION_AWARD`. Bảng `TAB_Hallows*`, `TAB_HallowStrengthen`, `TAB_HallowsRule`. Luật 102.
+- **Đã hoàn thiện (`v177`):**
+  - **BE (`OriginalHallowsDtos`, `OriginalHallowsService`, `CombatTeamBuilderService`, `OriginalHeroInstanceProgressionService`):** thực thi **Luật 102 #5** cho phe Hỗn Loạn (`race=7`: chặn tự cường hóa `409`, tự động tính `effectiveStrongLv` = bình quân 5 hệ cơ bản `1..5`, không buff lặp `teamAttrs` Ánh Sáng Đa Sắc); bổ sung `computeAttrMapForHeroRace` truyền đủ **9 thuộc tính APK** (`5/6/7/9/10/11/118/119/120`) vào cả `CombatTeamBuilderService` và `OriginalHeroInstanceProgressionService` (`I2`); tách rõ `strongAttrs` (phe) vs `strongTeamAttrs` (Ánh Sáng Đa Sắc toàn anh hùng — Luật 102 #3); trả danh sách `rewards` qua `OriginalRewardService.grant` (`I1`) cho cả `claimMission` (80 mốc `TAB_HallowsMisson`) & `resetAdvance` (`200` KC, hoàn 100% `1030`/`1031`); xác nhận dọn Guest `I10` trong `GuestCleanupService`.
+  - **FE (`screens/hallows.js`, `templates/index.html` → `v177`):** gắn đầy đủ **Luật 102** (`TAB_Describe[4031..4035]`) trên `Button_ques` của `UIMyHeroSacristyStrong`; tách rõ `ListView_att_1` (Thuộc tính phe) vs `ListView_att_2` (Ánh Sáng Đa Sắc); hiển thị `Text_chaos` & ẩn tiêu hao cho phe Hỗn Loạn (`race=7`); bật `openRewardModal` khi nhận thưởng mốc & cài lại Tiến Bậc (kèm sửa `desc` hộp thoại xác nhận F28 trên `hero-expansions.js`).
+  - **Kiểm chứng:** `F29OriginalHallowsIntegrationTest` + `OriginalLuckyHallowsAndPurgatoryIntegrationTest` (**4/4 PASS**); `audit_deep_v2.mjs` xanh **`57/57` JS** (`0` lỗi cú pháp/import/tài nguyên, `0` out-of-sync).
+- **Ảnh hưởng:** I1, I2 (cộng theo hệ / toàn đội), I5 (80 mốc `TAB_HallowsMisson`), I10.
 
-### F30 — Hảo Cảm + Hỗ trợ đổi tướng (P2)
-- **Gốc:** `UIMyHeroBag` Button_favor → `G/app/bag/UIMyHeroFavor*.lua`; Button_help → `UIMyHeroHelp*`. Message `FAVOUR_LIST` / `SEND_PROP` / `CHARM_UP` / `GET_AWARD`, `SUPPORTVEHICLE_REFORM`. Bảng `TAB_HeroFavor*`, `TAB_PlayerFavorLv`, `TAB_SupportUpgrade`. Luật 96, 100.
-- **Ảnh hưởng:** I1, I2, I13.
+### F30 — Hảo Cảm + Hỗ trợ đổi tướng / Chiến Xa (P2) ✅
+- **Gốc:** `UIMyHeroBag` Button_favor → `G/app/bag/UIMyHeroFavor*.lua`; Chiến Xa (`UIMyHeroHelpUp` / `UIMyHeroHelpExchange`). Message `FAVOUR_LIST` / `SEND_PROP` / `CHARM_UP` / `GET_AWARD`, `SUPPORTVEHICLE_INFO` / `STRENG` / `REFORM`. Bảng `TAB_HeroFavor*`, `TAB_PlayerFavorLv`, `TAB_SupportUpgrade` (111 cấp), `TAB_SupportReform` (11 giai đoạn). Luật 96, 100.
+- **Đã hoàn thiện (`v179`):**
+  - **Hảo Cảm (`OriginalFavorCatalog`, `OriginalFavorService`, `screens/favor.js`):** bổ sung phân tích & cộng dồn `extraAttributes` mỗi 10 cấp Mị Lực (`TAB_PlayerFavorLv` — Luật 96 #2) vào `computePlayerCharmAttrMap` & `computeFavorAttrMap` (`I2`); chuẩn hóa 4 điều **Luật 96** (`TAB_Describe[3688..3691]`) và bật `openRewardModal` khi nhận quà mốc Hảo Cảm (`I1`); xác nhận dọn Guest `I10` trong `GuestCleanupService`.
+  - **Chiến Xa / Thần Giáp Cơ (`original-support-vehicle.json`, `OriginalSupportState`, `OriginalSupportVehicleCatalog`, `OriginalSupportVehicleDtos`, `OriginalSupportVehicleService`, `OriginalSupportVehicleApiController`, `screens/support-vehicle.js`, `screens/heroes.js`):** xuất chuẩn APK `111` cấp `TAB_SupportUpgrade` (`1148` Đá Điều Hòa + `8001` Vàng, cộng dồn `6` HP & `7` Công) và `11` giai đoạn `TAB_SupportReform` (*M.E.K.A → Thiên Vương I..III → Hidaka I..III → Garuda I..III → Dạ Xoa Vương-Thần Giáp Cơ*, tiêu hao `1149` Năng lượng đen + `1148`, xác suất + tích lũy may mắn khi thất bại theo **Luật 100 #4**, buff toàn đội `11/105/102/103`); nối trực tiếp `computeVehicleAttrMap` vào cả `CombatTeamBuilderService` & `OriginalHeroInstanceProgressionService` (`I2`), dọn Guest tự động qua `original_support_states` (`I10`); gắn nút **Chiến Xa** trên `UIMyHeroBag`, hộp thoại **Luật 100** (`TAB_Describe[3919..3922]` & `3953..3964`), Cường hóa `+1`/`+5` và Cải tạo.
+  - **Kiểm chứng:** `F30OriginalFavorAndSupportVehicleIntegrationTest` + `OriginalSupportApiIntegrationTest` (**5/5 PASS**); `audit_deep_v2.mjs` xanh **`58/58` JS** (`0` lỗi cú pháp/import/tài nguyên, `0` out-of-sync).
+- **Ảnh hưởng:** I1, I2, I10, I13.
 
 ### F31 — Đúc Hồn (P2)
 - **Gốc:** `G/app/myHero/UIEquipSoul*.lua` (nút `Button_soul` trên `UIMyHero`, tướng ≥10★ đủ 4 kỹ năng cố định). Message `HERO_OPEN_SOUL` / `UPLEVEL_SOUL` / `RESET_SOUL`. Luật 36.
@@ -519,10 +539,18 @@ Trả lời "ok" rồi đợi mục đầu tiên.
 - **Gốc:** `G/app/force/*`. Message `ORBMENT_*` (kích hoạt, gắn / gỡ, sao, ngọc), `WINS_*` (khiêu chiến liên thắng, nhiệm vụ, xếp hạng). Bảng `TAB_Orbment*`, `TAB_Wins*`. Luật 114.
 - **Ảnh hưởng:** I1, I2, I3, I5, I11.
 
-### F37 — Video phát lại trận (P2)
-- **Gốc:** `G/app/video/*`. Message `WARREPORT_LIST` / `OPERATION` / `PRAISE` / `PERSONAL_RECORD`, `PLAYER_PLAY_BACK`. Bảng `TAB_ReVideo`.
-- **Làm:** lưu `BattleReportDto` của các chế độ có xem lại (I14).
-- **Ảnh hưởng:** I14, I10.
+### F37 — Video phát lại trận (P2) ✅
+- **Gốc:** `G/app/video/*` (`UIVideo`, `UIVideoRecords`, `UIVideoCollect`, `UIVideoShareTips`). Message `WARREPORT_LIST` / `OPERATION` / `PRAISE` / `COLLECTION` / `PERSONAL_RECORD`, `PLAYER_PLAY_BACK`. Bảng `TAB_ReVideo` (`time=3`, `gold=3000`, `Reportlevel=30`, `ReportList=20`, `ReportCollect=20`), `TAB_Describe[435,999,1424,1611]`.
+- **Đã hoàn thiện (`v180`):**
+  - **BE (`OriginalVideoStrongerDtos`, `OriginalVideoService`, `OriginalVideoStrongerApiController`, `OriginalPveService`, `GuestCleanupService`):**
+    - Chuẩn hóa khóa hàng `getOrCreateDefaultPlayerForUpdate()` trên toàn bộ endpoint Video (không lock-upgrade); sửa lỗi lấy sao theo `selectedModelId` khi ghi hình `recordBattle()`; bảo vệ bản ghi đã có người lưu hoặc có lượt thích không bị cắt khi vượt trần `20` ghi chép cá nhân (`ReportList=20`).
+    - Bổ sung lọc `nearLevel=true` (`±30` cấp theo `TAB_ReVideo.Reportlevel = 30`) và tab `INSTANCE`; bổ sung `hasRedDot` (`I8`: còn lượt thích thưởng `< 3` và có trận chưa thích) và `hasGuild` (từ `GuildMemberRepository`); chặn chia sẻ kênh Bang khi chưa có Bang (`"Chưa có Guild"`, `TAB_Describe[435]`) và áp cooldown chia sẻ `10s` Thế Giới / `5s` Bang Hội (`"Chia sẻ quá nhiều lần"`, `TAB_Describe[1424]`, `UIVideoShareTips.lua:34`).
+    - Nối thêm `videoService.recordBattle(p, "INSTANCE", ...)` vào `OriginalPveService.instanceChallenge()` (hoàn tất `I14` trên toàn bộ 7 chế độ: Chiến Dịch, Phó Bản Ngày, Tháp/Tháp Hệ/Cung Hades, Đấu Trường, So Tài, Săn Boss, PB Bang). Xác nhận dọn sạch `original_battle_videos` & `original_video_user_states` trong `GuestCleanupService` (`I10`).
+  - **FE (`core/api.js`, `screens/video.js`, `main.js`, `templates/index.html` → `v180`):**
+    - Nối `GameApi.getOriginalVideos(tab, nearLevel)`; mở nút lọc `Panel_region` (`Mọi cấp độ` ↔ `Cùng cấp ±30`) cùng 1 hàng ngang gọn gàng dưới thanh tab (0px chồng lấn); ẩn nút `Kênh Bang Hội` trong `UIVideoShareTips` khi người chơi chưa có Bang (`UIVideoShareTips.lua:20-23`); bật `openRewardModal` kèm icon Vàng `item_8001.png` khi nhận thưởng `+3.000 Vàng`; hiển thị nhãn chuẩn `TAB_Describe[999]/[1611]` & bộ đếm `Ghi chép (X/20)` / `Bộ sưu tập (X/20)`.
+    - Gắn chấm đỏ Thành Chính `.cl-video-dot` (`I8`) trên `Button_system_UIVideo` (`main.js`, đồng bộ qua `hvbv:refresh-video-dot`).
+  - **Nghiệm thu:** `F37OriginalVideoIntegrationTest` (**2/2 PASS**) + `ColdGuestBootConcurrencyIntegrationTest` + toàn bộ `mvn -B -o test` xanh **`336/336`** (`0` fail, `0` error, `2` skipped); cú pháp ES module `0` lỗi; nghiệm thu live trên `http://localhost:8080/?_r=v180` (`final_step_51.png`) xác nhận `UIVideo`, `Panel_region` (`Mọi cấp độ` ↔ `Cùng cấp ±30`, `0px` chồng tab/checkbox), `Lưu`, `Thích` (`+3.000 Vàng` + `item_8001.png`), `UIVideoShareTips`, `UIVideoCollect`, `UIVideoRecords` đạt `0` console error, `0` page error, `0` HTTP `>=400`, `0` ảnh vỡ, `0` chữ Hán, `0` `#C(`, `0` WARN/ERROR server log.
+- **Ảnh hưởng:** I1 (`8001` Vàng thưởng thích `3×3.000`), I8 (`.cl-video-dot` Thành Chính), I10 (dọn Guest), I14 (ghi hình đủ 7 chế độ), I15.
 
 ### F38 — Khiêu Chiến Giới Hạn / Thí Luyện Vô Tận (P2)
 - **Gốc:** `G/app/adventure/UIAdventureTrial*.lua`. Message `INFINITETRIAL_*`, `RANKING_INFO`, `NFRIEND_LEASELIST` (mượn tướng bạn). Bảng `TAB_EndlessLevel`, `TAB_EndlessChose`, `TAB_EndlessReward`. Luật 10, 51, 60.

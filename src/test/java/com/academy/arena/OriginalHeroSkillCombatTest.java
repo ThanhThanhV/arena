@@ -9,6 +9,7 @@ import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.domain.enums.BattleEventType;
 import com.academy.arena.domain.enums.Faction;
 import com.academy.arena.domain.enums.FormationPattern;
+import com.academy.arena.domain.enums.SkillTargetType;
 import com.academy.arena.domain.enums.StatusEffectType;
 import com.academy.arena.dto.FactionAuraDto;
 import com.academy.arena.dto.HeroStatsDto;
@@ -334,5 +335,101 @@ class OriginalHeroSkillCombatTest {
                 .filter(e -> e.round() >= 11 && gojoUid.equals(e.actorUnitId()) && e.type() == BattleEventType.BASIC_ATTACK)
                 .count();
         assertTrue(basicsAfter10 >= 1, "Từ hiệp 11 trở đi Gojo phải bắt đầu dùng Đánh Thường (50% ma pháp)");
+    }
+
+    @Test
+    void verifiesApkExactSkillTargetsMultiHitsIgnoreControlAndTrueDamage() {
+        // 1. Yatogami Tohka (41514): Sandalphon ($37+$19) phải đánh ALL_ENEMIES (không chọn nhầm ALL_ALLIES!), Halvanhelev ($76) đánh MOST_CROWDED_ROW
+        var tohka = skillAdapter.compile(combatProfileService.getDefaultProfile(41514L));
+        assertEquals(SkillTargetType.ALL_ENEMIES, tohka.activeSkill1().targetType());
+        assertEquals(SkillTargetType.MOST_CROWDED_ROW, tohka.ultimateSkill().targetType());
+
+        // 2. Iori Yagami (51515): Viêm Âu ($16, IgnoreCtr) = RANDOM_2 + ignoreControl; Yatagarasu ($32+$22, IgnoreCtr) = HIGHEST_ATK_ENEMIES_3 + >=1.50x + ignoreControl
+        var iori = skillAdapter.compile(combatProfileService.getDefaultProfile(51515L));
+        assertEquals(SkillTargetType.RANDOM_2, iori.activeSkill1().targetType());
+        assertTrue(iori.activeSkill1().ignoreControl());
+        assertEquals(SkillTargetType.HIGHEST_ATK_ENEMIES_3, iori.ultimateSkill().targetType());
+        assertTrue(iori.ultimateSkill().multiplier() >= 1.50, "Yatagarasu must be >=150%, got " + iori.ultimateSkill().multiplier());
+        assertTrue(iori.ultimateSkill().ignoreControl());
+
+        // 3. Sasuke (53516): Viêm Độn-Sasuke (535163, HurtType=0, IgnoreCtr=1) phải gây 15% Max HP sát thương thực toàn thể địch + ignoreControl!
+        var sasuke = skillAdapter.compile(combatProfileService.getDefaultProfile(53516L));
+        assertEquals(SkillTargetType.ALL_ENEMIES, sasuke.ultimateSkill().targetType());
+        assertTrue(sasuke.ultimateSkill().ignoreControl());
+        assertTrue(sasuke.ultimateSkill().selfMaxHpTrueDamagePct() >= 0.15,
+                "Sasuke Ult must deal >=15% self Max HP true damage, got " + sasuke.ultimateSkill().selfMaxHpTrueDamagePct());
+
+        // 4. Kirito (31517): Star Burst Stream ("124% x2") phải có 2 hit tổng 248%
+        var kirito = skillAdapter.compile(combatProfileService.getDefaultProfile(31517L));
+        assertEquals(2, kirito.ultimateSkill().hitCount());
+        assertTrue(kirito.ultimateSkill().multiplier() >= 2.45, "Star Burst Stream 124%x2=248%, got " + kirito.ultimateSkill().multiplier());
+
+        // 5. Asta (51519): Trảm Ma-Trảm Vô Hạn ("3 lần tổng 310%") phải có 3 hit tổng 310%
+        var asta = skillAdapter.compile(combatProfileService.getDefaultProfile(51519L));
+        assertEquals(3, asta.ultimateSkill().hitCount());
+        assertTrue(asta.ultimateSkill().multiplier() >= 3.09);
+
+        // 6. Gilgamesh (42502): Enuma Elish chia đều lên ALL_ENEMIES (522%+) & Luffy (41518): Thương Viên Thần Cao Su (565%+)
+        var gil = skillAdapter.compile(combatProfileService.getDefaultProfile(42502L));
+        assertEquals(SkillTargetType.ALL_ENEMIES, gil.ultimateSkill().targetType());
+        assertTrue(gil.ultimateSkill().splitsDamageAcrossTargets());
+        assertTrue(gil.ultimateSkill().multiplier() >= 5.20);
+        var luffy = skillAdapter.compile(combatProfileService.getDefaultProfile(41518L));
+        assertEquals(SkillTargetType.ALL_ENEMIES, luffy.ultimateSkill().targetType());
+        assertTrue(luffy.ultimateSkill().splitsDamageAcrossTargets());
+        assertTrue(luffy.ultimateSkill().multiplier() >= 5.60);
+
+        // 7. SELF ($32) & IgnoreCtr: Mikasa (11512), Thần Sấm Thor (43513, tên đúng không bị dính Saber!), Titania (23508), Kamuy (33405)
+        var mikasa = skillAdapter.compile(combatProfileService.getDefaultProfile(11512L));
+        assertEquals(SkillTargetType.SELF, mikasa.activeSkill1().targetType());
+        assertTrue(mikasa.activeSkill1().ignoreControl());
+        var thor = skillAdapter.compile(combatProfileService.getDefaultProfile(43513L));
+        assertEquals("Búa Sấm Thức Tỉnh", thor.activeSkill1().name());
+        assertEquals("Búa Sấm Trỗi Dậy", thor.ultimateSkill().name());
+        assertEquals(SkillTargetType.SELF, thor.ultimateSkill().targetType());
+        assertTrue(thor.ultimateSkill().healSelfOnly());
+
+        // 8. Các mã $op mới chuẩn APK: Ainz ($18->RANDOM_4 & Bầu Trời Rơi Xuống tự hồi HP), Orochi ($26->LOWEST_HP_ENEMIES_3),
+        //    Kuroki Gai ($30->HIGHEST_SPD_ENEMIES_3), Levi ($7->FRONT_MID_SINGLE), Saitama ($12->MID_BACK_RANDOM_2),
+        //    Bayonetta ($111->BACK_ROW_ALLIES), Rimuru Lv.1 (vá typo Duel Disk -> 181% + Choáng)
+        var ainz = skillAdapter.compile(combatProfileService.getDefaultProfile(52511L));
+        assertEquals(SkillTargetType.RANDOM_4, ainz.activeSkill1().targetType());
+        assertTrue(ainz.ultimateSkill().healSelfOnly());
+        assertEquals(SkillTargetType.LOWEST_HP_ENEMIES_3, skillAdapter.compile(combatProfileService.getDefaultProfile(52513L)).activeSkill1().targetType());
+        assertEquals(SkillTargetType.HIGHEST_SPD_ENEMIES_3, skillAdapter.compile(combatProfileService.getDefaultProfile(52510L)).activeSkill1().targetType());
+        assertEquals(SkillTargetType.FRONT_MID_SINGLE, skillAdapter.compile(combatProfileService.getDefaultProfile(11513L)).activeSkill1().targetType());
+        assertEquals(SkillTargetType.MID_BACK_RANDOM_2, skillAdapter.compile(combatProfileService.getDefaultProfile(11514L)).activeSkill1().targetType());
+        assertEquals(SkillTargetType.BACK_ROW_ALLIES, skillAdapter.compile(combatProfileService.getDefaultProfile(54518L)).ultimateSkill().targetType());
+        var rimuru = skillAdapter.compile(combatProfileService.getDefaultProfile(63501L));
+        assertTrue(rimuru.activeSkill1().multiplier() >= 1.80, "Rimuru Lv1 S1 must be 181%, got " + rimuru.activeSkill1().multiplier());
+        assertEquals(StatusEffectType.STUN, rimuru.activeSkill1().effectType());
+
+        // 9. Kiểm chứng chạy trận thực tế: Sasuke 53516 tung Tuyệt Kỹ Viêm Độn-Sasuke ở hiệp 2 phải gây sát thương thực (>0) lên địch!
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayer();
+        OriginalHeroInstance sasukeInst = new OriginalHeroInstance();
+        sasukeInst.setPlayerId(player.getId());
+        sasukeInst.setOriginalHeroId(53516L);
+        sasukeInst.setLevel(100);
+        sasukeInst.setBreakthrough(5);
+        sasukeInst.setStars(5);
+        sasukeInst = originalHeroRepo.save(sasukeInst);
+        formationSlotRepo.deleteByPlayerId(player.getId());
+        formationSlotRepo.flush();
+        FormationSlot fs = new FormationSlot();
+        fs.setPlayerId(player.getId());
+        fs.setSlotIndex(0);
+        fs.setOriginalHeroInstanceId(sasukeInst.getId());
+        formationSlotRepo.save(fs);
+
+        var team = teamBuilder.buildActiveFormationTeam(player);
+        var dummyTpl = prototypeCatalog.getHero("SCI_KAEL");
+        CombatUnit e1 = new CombatUnit("E_0", false, 0, dummyTpl, 100, 3, false, new HeroStatsDto(200_000, 100, 5000, 80, 0.0, 5000));
+        CombatUnit e2 = new CombatUnit("E_1", false, 1, dummyTpl, 100, 3, false, new HeroStatsDto(200_000, 100, 5000, 75, 0.0, 5000));
+        var report = combatEngine.simulate(1, "SASUKE", "Sasuke True Damage Ult Test", "fightground_1004",
+                team.units(), List.of(e1, e2), team.aura(), new FactionAuraDto("None", "", 0, 0, 0), 2026L);
+        long sasukeUltHits = report.events().stream()
+                .filter(e -> e.type() == BattleEventType.ULTIMATE && "Viêm Độn-Sasuke".equals(e.skillName()) && e.amount() > 0)
+                .count();
+        assertTrue(sasukeUltHits >= 2, "Sasuke Viêm Độn-Sasuke must deal >0 true damage to ALL enemies, got hits=" + sasukeUltHits);
     }
 }

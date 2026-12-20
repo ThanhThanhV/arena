@@ -146,7 +146,7 @@ public class RankService {
         this.originalBossRepo = originalBossRepo;
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public RankOverviewDto getOverview() {
         PlayerProfile me = bootstrapService.getOrCreateDefaultPlayer();
         // Nạp danh sách người chơi & tính lực chiến ĐÚNG 1 LẦN dùng chung cho cả 3 bảng (tránh lặp 3× gây treo >15s)
@@ -156,7 +156,7 @@ public class RankService {
                 buildPowerBoard(me, players, briefs),
                 buildCampaignBoard(me, players, briefs),
                 buildTowerBoard(me, players, briefs),
-                buildArenaBoard(),
+                buildArenaBoard(me),
                 buildGuildBoard(me)
         );
         Set<Integer> claimedRewardIds = parseClaimedRankRewardIds(me.getClaimedRankRewardsJson());
@@ -180,7 +180,7 @@ public class RankService {
         return new RankOverviewDto(summaries, totalClaimable);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public RankBoardDetailDto getBoard(String rawType) {
         PlayerProfile me = bootstrapService.getOrCreateDefaultPlayer();
         String type = rawType == null ? "" : rawType.trim().toUpperCase(Locale.ROOT);
@@ -206,7 +206,7 @@ public class RankService {
                 List<PlayerProfile> players = playerRepo.findAll();
                 yield buildRaceTowerBoard(me, raceType, players, computeBriefs(players, me.getId()));
             }
-            case "ARENA" -> buildArenaBoard();
+            case "ARENA" -> buildArenaBoard(me);
             case "BOSS" -> {
                 List<PlayerProfile> players = playerRepo.findAll();
                 yield buildBossBoard(me, players, computeBriefs(players, me.getId()));
@@ -217,7 +217,7 @@ public class RankService {
     }
 
     /** F26 — Danh sách mốc thưởng Bảng Xếp Hạng chuẩn APK (TAB_RankReward: POWER / CAMPAIGN / TOWER). */
-    @Transactional
+    @Transactional(readOnly = true)
     public RankBoardRewardsDto getBoardRewards(String rawType) {
         String type = rawType == null ? "" : rawType.trim().toUpperCase(Locale.ROOT);
         if (!List.of("POWER", "CAMPAIGN", "TOWER").contains(type)) {
@@ -239,8 +239,7 @@ public class RankService {
         if (def == null || !def.boardType().equals(type)) {
             throw new IllegalArgumentException("Không tìm thấy mốc thưởng xếp hạng #" + rewardId + " cho bảng " + type);
         }
-        PlayerProfile me = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile me = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         RankBoardDetailDto detail = getBoard(type);
         long best = detail.entries().isEmpty() ? 0L : detail.entries().get(0).score();
         if (best < def.targetValue()) {
@@ -529,9 +528,9 @@ public class RankService {
         return parseIntMap(json).values().stream().mapToInt(Integer::intValue).sum();
     }
 
-    private RankBoardDetailDto buildArenaBoard() {
+    private RankBoardDetailDto buildArenaBoard(PlayerProfile me) {
         if (originalArenaService != null) {
-            OriginalArenaDtos.ArenaOverviewDto orig = originalArenaService.getOverview();
+            OriginalArenaDtos.ArenaOverviewDto orig = originalArenaService.getOverviewSnapshotForRank(me);
             List<RankEntryDto> entries = new ArrayList<>();
             for (OriginalArenaDtos.LeaderboardRowDto e : orig.leaderboard()) {
                 if (entries.size() >= MAX_ENTRIES) break;

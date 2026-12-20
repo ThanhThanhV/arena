@@ -17,6 +17,7 @@ import { closeHook, openHook } from './screens/hook.js';
 import { closeHeroBag, openHeroBag } from './screens/heroes.js';
 import { openSummon } from './screens/summon.js';
 import { openGoldBuy, openMail, openShop, openShopCentre, openTasks, openWelfare } from './screens/misc.js';
+import { openSpecialShop } from './screens/special-shop.js';
 import { openEightDays, openHunterLicense, openWarPass } from './screens/activity.js';
 import { openArena } from './screens/arena.js';
 import { openFriends } from './screens/friends.js';
@@ -556,6 +557,21 @@ function labelAndWire(ui, isCity = false) {
             setTimeout(syncHeroUploadDot, 900);
             window.addEventListener('hvbv:refresh-hero-upload-dot', syncHeroUploadDot);
         }
+        if (isCity && (f.btn === 'Button_resonance' || f.ui === 'UIResonance') && !btn.querySelector('.cl-resonance-dot')) {
+            const dot = document.createElement('span');
+            dot.className = 'cl-resonance-dot';
+            dot.style.cssText = 'display:none;position:absolute;right:12px;top:8px;width:16px;height:16px;border-radius:50%;'
+                + 'background:#ef4444;border:2px solid #fff;box-shadow:0 0 6px rgba(239,68,68,.9);pointer-events:none;z-index:10';
+            btn.appendChild(dot);
+            const syncResonanceDot = () => {
+                if (playerLevel() < (f.openLv || 1)) { dot.style.display = 'none'; return; }
+                GameApi.getResonance().then(ov => {
+                    dot.style.display = ov?.hasRedDot ? 'block' : 'none';
+                }).catch(() => {});
+            };
+            setTimeout(syncResonanceDot, 950);
+            window.addEventListener('hvbv:refresh-resonance-dot', syncResonanceDot);
+        }
         if (isCity && (f.ui === 'UIGuildHall' || f.ui === 'UIGuildHome') && !btn.querySelector('.cl-guild-dot')) {
             const dot = document.createElement('span');
             dot.className = 'cl-guild-dot';
@@ -747,6 +763,20 @@ function setupCitySubMenu(ui) {
             setTimeout(syncRankDot, 1050);
             window.addEventListener('hvbv:refresh-rank-dot', syncRankDot);
         }
+        if (f.ui === 'UIVideo') {
+            const dot = document.createElement('span');
+            dot.className = 'cl-video-dot';
+            dot.style.cssText = 'display:none;position:absolute;right:4px;top:2px;width:16px;height:16px;border-radius:50%;'
+                + 'background:#ef4444;border:2px solid #fff;box-shadow:0 0 6px rgba(239,68,68,.9);pointer-events:none;z-index:8';
+            btnEl.appendChild(dot);
+            const syncVideoDot = () => {
+                GameApi.getOriginalVideos('ALL').then(ov => {
+                    dot.style.display = ov?.hasRedDot ? 'block' : 'none';
+                }).catch(() => {});
+            };
+            setTimeout(syncVideoDot, 900);
+            window.addEventListener('hvbv:refresh-video-dot', syncVideoDot);
+        }
         btnEl.onclick = (ev) => {
             ev.stopPropagation();
             playButtonClick();
@@ -756,6 +786,7 @@ function setupCitySubMenu(ui) {
                 if (f.ui === 'UIRisks') window.dispatchEvent(new Event('hvbv:refresh-risks-dot'));
                 if (f.ui === 'UIFriend') window.dispatchEvent(new Event('hvbv:refresh-friend-dot'));
                 if (f.ui === 'UIRank') window.dispatchEvent(new Event('hvbv:refresh-rank-dot'));
+                if (f.ui === 'UIVideo') window.dispatchEvent(new Event('hvbv:refresh-video-dot'));
             });
         };
         listSys1.appendChild(btnEl);
@@ -920,9 +951,10 @@ function setupCityActivityBar(ui) {
     }
 
     // Hàng ngang thu gọn được (ListView_activity — chảy từ phải sang trái giống UICityActivity.lua:580-591)
-    listAct.style.left = '96px';
-    listAct.style.width = '518px';
+    listAct.style.left = '44px';
+    listAct.style.width = '570px';
     const actEntries = [
+        { id: 'specialshop', label: 'Shop Đặc Biệt', icon: '/classic-game/res/icon/UIActivity/activity_106.png', fn: () => openSpecialShop() },
         { id: 'welfare', label: 'Phúc Lợi', icon: '/classic-game/res/icon/UIActivity/activity_4.png', fn: () => openWelfare('sign') },
         { id: 'online', label: 'Quà Online', icon: '/classic-game/res/icon/UIActivity/activity_11.png', fn: () => openWelfare('online') },
         { id: 'eightdays', label: 'Quà 8 Ngày', icon: '/classic-game/res/icon/UIActivity/activity_10.png', fn: () => openEightDays() },
@@ -938,7 +970,7 @@ function setupCityActivityBar(ui) {
     const syncActBar = () => {
         listAct.classList.toggle('cl-act-closed', !actExpanded);
         if (btnIn) {
-            const leftPos = Math.max(98, 614 - actEntries.length * 100 - 34);
+            const leftPos = Math.max(8, 614 - actEntries.length * 96 - 32);
             btnIn.style.left = `${leftPos}px`;
             btnIn.style.bottom = '1097px';
             ui.show(btnIn, actExpanded);
@@ -992,7 +1024,7 @@ async function syncTitleAvatar() {
             titleUi.img('Image_head', `/classic-game/res/icon/HeroHead/herohead_${modelId}.png`);
         }
         if (!Number(state.data?.totalTeamPower || 0) && (form?.slots || []).some(s => s?.originalHeroInstanceId)) {
-            refreshState().catch(() => {});
+            refreshState({ force: true }).catch(() => {});
         }
     } finally {
         titleHeadLoading = false;

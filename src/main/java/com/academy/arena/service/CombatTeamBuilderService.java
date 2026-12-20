@@ -481,6 +481,7 @@ public class CombatTeamBuilderService {
     private OriginalDuelDiskService originalDuelDiskService;
     private OriginalSupportService originalSupportService;
     private OriginalHallowsService originalHallowsService;
+    private OriginalSupportVehicleService originalSupportVehicleService;
     private com.academy.arena.repository.OriginalModeLineupRepository originalModeLineupRepo;
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
@@ -501,6 +502,11 @@ public class CombatTeamBuilderService {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     public void setOriginalHallowsService(OriginalHallowsService originalHallowsService) {
         this.originalHallowsService = originalHallowsService;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setOriginalSupportVehicleService(OriginalSupportVehicleService originalSupportVehicleService) {
+        this.originalSupportVehicleService = originalSupportVehicleService;
     }
 
     /**
@@ -681,17 +687,18 @@ public class CombatTeamBuilderService {
                 if (!favorAttrMap.isEmpty()) {
                     stats = originalStatCalc.applyOriginalAttrMap(stats, favorAttrMap, kit.magicDamage());
                 }
-                // Cộng thuộc tính Thánh Văn theo hệ (E2 — TAB_HallowsLevel / Adv / Strengthen)
+                // Cộng trọn bộ 9 thuộc tính Thánh Văn theo hệ + Ánh Sáng Đa Sắc (F29 — TAB_HallowsLevel / Adv / Strengthen)
                 if (originalHallowsService != null && base.race() > 0) {
-                    var hb = originalHallowsService.computeBonusForHeroRace(profile.getId(), base.race());
-                    if (hb != null && !hb.isEmpty()) {
-                        Map<Integer, Long> hallowsMap = new LinkedHashMap<>();
-                        if (hb.flatHp() != 0) hallowsMap.put(6, hb.flatHp());
-                        if (hb.flatAtk() != 0) hallowsMap.put(7, hb.flatAtk());
-                        if (hb.flatSpd() != 0) hallowsMap.put(9, (long) hb.flatSpd());
-                        if (hb.hpPct() != 0) hallowsMap.put(10, Math.round(hb.hpPct() * 10_000.0));
-                        if (hb.atkPct() != 0) hallowsMap.put(11, Math.round(hb.atkPct() * 10_000.0));
+                    Map<Integer, Long> hallowsMap = originalHallowsService.computeAttrMapForHeroRace(profile.getId(), base.race());
+                    if (hallowsMap != null && !hallowsMap.isEmpty()) {
                         stats = originalStatCalc.applyOriginalAttrMap(stats, hallowsMap, kit.magicDamage());
+                    }
+                }
+                // F30 — Cộng thuộc tính Chiến Xa / Thần Giáp Cơ toàn đội (TAB_SupportUpgrade + TAB_SupportReform)
+                if (originalSupportVehicleService != null) {
+                    Map<Integer, Long> vehicleMap = originalSupportVehicleService.computeVehicleAttrMap(profile.getId());
+                    if (vehicleMap != null && !vehicleMap.isEmpty()) {
+                        stats = originalStatCalc.applyOriginalAttrMap(stats, vehicleMap, kit.magicDamage());
                     }
                 }
                 // Cộng trọn bộ 35 thuộc tính của 6 hệ thống mở rộng trên tướng (E7/E6/E5/E3)
@@ -747,6 +754,7 @@ public class CombatTeamBuilderService {
             unit.setPassiveCounterChance(kit.passiveCounterChance());
             if (originalSkillAdapter != null) {
                 unit.setGojoKit(originalSkillAdapter.buildGojoKit(profileData));
+                unit.setTransformKit(originalSkillAdapter.buildTransformKit(profileData, "sanim_" + activeModelId));
             }
             units.add(unit);
             totalPower += stats.combatPower();

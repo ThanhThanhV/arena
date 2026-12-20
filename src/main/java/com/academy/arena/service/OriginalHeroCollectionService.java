@@ -40,8 +40,10 @@ public class OriginalHeroCollectionService {
 
     @Transactional
     public CollectionDto getCollection() {
-        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayer();
-        Long playerId = player.getId();
+        Long playerId = bootstrapService.resolveCurrentPlayerId();
+        if (playerId == null || playerId <= 0L) {
+            playerId = bootstrapService.getOrCreateDefaultPlayerForUpdate().getId();
+        }
         CollectionRevision revision = readRevision(playerId);
 
         // Tài khoản mới phải nhận phần thưởng hướng dẫn gốc trước khi vào túi Anh Hùng.

@@ -46,7 +46,7 @@ public class GuideService {
 
     @Transactional
     public GuideStateDto setPlayerEnabled(boolean enabled) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         p.setGuideEnabled(enabled);
         playerRepo.save(p);
         return toDto(p);
@@ -55,7 +55,7 @@ public class GuideService {
     @Transactional
     public GuideStateDto markCompleted(String rawKey) {
         String key = normalizeKey(rawKey);
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         Set<String> set = parseCsv(p.getCompletedGuidesCsv());
         if (set.add(key)) {
             p.setCompletedGuidesCsv(String.join(",", set));
@@ -66,7 +66,7 @@ public class GuideService {
 
     @Transactional
     public GuideStateDto resetCompleted() {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         p.setCompletedGuidesCsv(null);
         playerRepo.save(p);
         return toDto(p);

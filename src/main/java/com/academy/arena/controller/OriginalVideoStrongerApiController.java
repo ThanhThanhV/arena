@@ -33,8 +33,9 @@ public class OriginalVideoStrongerApiController {
     }
 
     @GetMapping("/videos")
-    public VideoFeedDto getVideoFeed(@RequestParam(name = "tab", defaultValue = "ALL") String tab) {
-        return videoService.getFeed(tab);
+    public VideoFeedDto getVideoFeed(@RequestParam(name = "tab", defaultValue = "ALL") String tab,
+                                     @RequestParam(name = "nearLevel", defaultValue = "false") boolean nearLevel) {
+        return videoService.getFeed(tab, nearLevel);
     }
 
     @GetMapping("/videos/personal")

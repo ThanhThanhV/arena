@@ -309,44 +309,45 @@ export const GameApi = {
     assignResonanceSlot: (slotIndex, instanceId) => requestJson(
         `/api/resonance/slots/${slotIndex}/assign?instanceId=${instanceId}`, { method: 'POST' }
     ),
-    previewRemoveResonanceSlot: (slotIndex) => requestJson(`/api/resonance/slots/${slotIndex}/preview-remove`),
+    previewRemoveResonanceSlot: (slotIndex) => requestJson(`/api/resonance/slots/${slotIndex}/remove-preview`),
     removeResonanceSlot: (slotIndex) => requestJson(
         `/api/resonance/slots/${slotIndex}`, { method: 'DELETE' }
     ),
     cleanResonanceSlotCd: (slotIndex) => requestJson(
         `/api/resonance/slots/${slotIndex}/clean-cd`, { method: 'POST' }
     ),
-    unlockResonanceSlot: (currency = 'AUTO') => requestJson(
-        `/api/resonance/slots/unlock?currency=${encodeURIComponent(currency)}`, { method: 'POST' }
+    unlockResonanceSlot: (useGems = false) => requestJson(
+        `/api/resonance/slots/unlock?useGems=${useGems === true || useGems === 'GEMS' ? 'true' : 'false'}`, { method: 'POST' }
     ),
-    activateResonanceBoost: () => requestJson('/api/resonance/boost/activate', { method: 'POST' }),
-    upgradeResonanceBoost: () => requestJson('/api/resonance/boost/upgrade', { method: 'POST' }),
-    getResonanceBoostHistory: () => requestJson('/api/resonance/boost/history'),
-    getResonanceInherit: () => requestJson('/api/resonance/inherit'),
-    assignResonanceInheritParent: (groupIndex, instanceId) => requestJson(
-        `/api/resonance/inherit/groups/${groupIndex}/parent?instanceId=${instanceId}`, { method: 'POST' }
+    activateResonanceBoost: () => requestJson('/api/resonance/amplify', { method: 'POST' }),
+    upgradeResonanceBoost: () => requestJson('/api/resonance/level-up', { method: 'POST' }),
+    getResonanceBoostHistory: () => requestJson('/api/resonance/history'),
+    getResonanceInherit: () => requestJson('/api/resonance/equip'),
+    assignResonanceInheritParent: (position, instanceId) => requestJson(
+        `/api/resonance/equip/groups/${position}/parent?instanceId=${instanceId}`, { method: 'POST' }
     ),
-    removeResonanceInheritParent: (groupIndex) => requestJson(
-        `/api/resonance/inherit/groups/${groupIndex}/parent`, { method: 'DELETE' }
+    removeResonanceInheritParent: (position) => requestJson(
+        `/api/resonance/equip/groups/${position}/parent`, { method: 'DELETE' }
     ),
-    unlockResonanceInheritChild: (groupIndex, childPos) => requestJson(
-        `/api/resonance/inherit/groups/${groupIndex}/children/${childPos}/unlock`, { method: 'POST' }
+    unlockResonanceInheritChild: (position, childIndex) => requestJson(
+        `/api/resonance/equip/groups/${position}/children/${childIndex}/unlock`, { method: 'POST' }
     ),
-    assignResonanceInheritChild: (groupIndex, childPos, instanceId) => requestJson(
-        `/api/resonance/inherit/groups/${groupIndex}/children/${childPos}/assign?instanceId=${instanceId}`, { method: 'POST' }
+    assignResonanceInheritChild: (position, childIndex, instanceId) => requestJson(
+        `/api/resonance/equip/groups/${position}/children/${childIndex}?instanceId=${instanceId}`, { method: 'POST' }
     ),
-    removeResonanceInheritChild: (groupIndex, childPos) => requestJson(
-        `/api/resonance/inherit/groups/${groupIndex}/children/${childPos}`, { method: 'DELETE' }
+    removeResonanceInheritChild: (position, childIndex) => requestJson(
+        `/api/resonance/equip/groups/${position}/children/${childIndex}`, { method: 'DELETE' }
     ),
-    getResonanceInheritDetail: (groupIndex, childPos) => requestJson(
-        `/api/resonance/inherit/groups/${groupIndex}/children/${childPos}/detail`
+    getResonanceInheritDetail: (position, childIndex) => requestJson(
+        `/api/resonance/equip/groups/${position}/children/${childIndex}/detail`
     ),
-    updateResonanceInheritToggles: (groupIndex, childPos, { inheritRune, inheritTalent, inheritRelic }) => {
+    updateResonanceInheritToggles: (position, childIndex, { inheritRune, inheritTalent, inheritTreasure, inheritRelic }) => {
         const qs = new URLSearchParams();
         if (inheritRune !== undefined) qs.set('inheritRune', String(Boolean(inheritRune)));
         if (inheritTalent !== undefined) qs.set('inheritTalent', String(Boolean(inheritTalent)));
-        if (inheritRelic !== undefined) qs.set('inheritRelic', String(Boolean(inheritRelic)));
-        return requestJson(`/api/resonance/inherit/groups/${groupIndex}/children/${childPos}/toggles?${qs}`, { method: 'POST' });
+        const tr = inheritTreasure !== undefined ? inheritTreasure : inheritRelic;
+        if (tr !== undefined) qs.set('inheritTreasure', String(Boolean(tr)));
+        return requestJson(`/api/resonance/equip/groups/${position}/children/${childIndex}/toggle?${qs}`, { method: 'PUT' });
     },
     // GĐ 6.0c: Nhiệm vụ gốc (mission_pb: Daily / DailyActive / Achievement / MainTask)
     getOriginalMissions: () => requestJson('/api/original/missions'),
@@ -356,6 +357,7 @@ export const GameApi = {
     claimOriginalMainTask: (id) => requestJson(`/api/original/missions/main-tasks/${id}/claim`, { method: 'POST' }),
     // GĐ 6.0d: Túi đồ gốc (item_pb: mở rương / hộp tự chọn / ghép mảnh / bán)
     getOriginalBag: () => requestJson('/api/original/bag'),
+    getOriginalBagItemDetail: (itemId) => requestJson(`/api/original/bag/item/${itemId}`),
     useOriginalBagItem: (itemId, count = 1, choiceIndex = null) => requestJson(
         `/api/original/bag/${itemId}/use?count=${count}${choiceIndex != null ? `&choiceIndex=${choiceIndex}` : ''}`,
         { method: 'POST' }
@@ -381,6 +383,16 @@ export const GameApi = {
         `/api/original/shop/${shopId}/buy/${goodsId}?count=${Math.max(1, Math.min(99, Math.trunc(Number(count) || 1)))}`,
         { method: 'POST' }
     ),
+    // Shop Đặc Biệt (Topmenu sảnh: 9 danh mục hộp tự chọn & Ấn Ký Vàng ngẫu nhiên)
+    getSpecialShop: () => requestJson('/api/original/special-shop'),
+    buySpecialShop: ({ categoryId, choiceId = null, quantity = 1 }) => requestJson('/api/original/special-shop/buy', {
+        method: 'POST',
+        body: JSON.stringify({
+            categoryId,
+            choiceId,
+            quantity: Math.max(1, Math.min(99, Math.trunc(Number(quantity) || 1))),
+        }),
+    }),
     getOriginalGoldBuy: () => requestJson('/api/original/gold'),
     buyOriginalGold: (tierId) => requestJson(`/api/original/gold/buy/${tierId}`, { method: 'POST' }),
     getOriginalOnline: () => requestJson('/api/original/online'),
@@ -492,10 +504,15 @@ export const GameApi = {
         `/api/talents/craft?talentCode=${encodeURIComponent(talentCode)}&count=${count}&currency=${encodeURIComponent(currency)}`,
         { method: 'POST' }
     ),
-    reforgeSigil: (sigilId, lucky = false) => requestJson(
-        `/api/sigils/${sigilId}/reforge?lucky=${lucky ? 'true' : 'false'}`,
-        { method: 'POST' }
-    ),
+    reforgeSigil: (sigilId, lucky = false, locks = {}) => {
+        const qs = new URLSearchParams({
+            lucky: lucky ? 'true' : 'false',
+            lockBase: locks?.lockBase ? 'true' : 'false',
+            lockSkill1: locks?.lockSkill1 ? 'true' : 'false',
+            lockSkill2: locks?.lockSkill2 ? 'true' : 'false',
+        });
+        return requestJson(`/api/sigils/${sigilId}/reforge?${qs.toString()}`, { method: 'POST' });
+    },
     saveSigilReforge: (sigilId) => requestJson(
         `/api/sigils/${sigilId}/save-reforge`,
         { method: 'POST' }
@@ -911,6 +928,9 @@ export const GameApi = {
 
     // C10: Tinh luyện Ấn Ký (TAB_RuneRefine), Tẩy luyện Bảo Khí (TAB_TreasureRandomAtt) & Catalog C10 gốc
     getOriginalC10Catalog: () => requestJson('/api/original-heroes/loadout/c10-catalog'),
+    getOriginalRuneRefinePreview: (sigilId) => requestJson(
+        `/api/original-heroes/loadout/runes/${sigilId}/refine-preview`
+    ),
     refineOriginalRune: (sigilId) => requestJson(
         `/api/original-heroes/loadout/runes/${sigilId}/refine`,
         { method: 'POST' }
@@ -969,6 +989,13 @@ export const GameApi = {
         `/api/original/favor/buy-gift?itemId=${itemId}&count=${count}`,
         { method: 'POST' }
     ),
+    // F30: Chiến Xa / Thần Giáp Cơ (SUPPORTVEHICLE_INFO / STRENG / REFORM, TAB_SupportUpgrade + TAB_SupportReform, Luật 100)
+    getOriginalSupportVehicle: () => requestJson('/api/original/support-vehicle'),
+    strengthenOriginalSupportVehicle: (times = 1) => requestJson(
+        `/api/original/support-vehicle/strengthen?times=${Math.max(1, Math.min(10, Math.trunc(Number(times) || 1)))}`,
+        { method: 'POST' }
+    ),
+    reformOriginalSupportVehicle: () => requestJson('/api/original/support-vehicle/reform', { method: 'POST' }),
 
     // E7/E6/E5/E3: 6 hệ thống mở rộng trên màn tướng UIMyHero (Vũ Khí Độc Quyền, Bổ Hoàn, Tùy Tùng, Stand, Máy Dẫn Lực, Totem)
     getOriginalHeroExpansions: (heroInstanceId) => requestJson(`/api/original-heroes/expansions/${heroInstanceId}`),
@@ -993,9 +1020,10 @@ export const GameApi = {
     equipHeroTotem: (heroInstanceId, totemId) => requestJson(`/api/original-heroes/expansions/${heroInstanceId}/totem/equip?totemId=${totemId}`, { method: 'POST' }),
     levelUpHeroTotem: (heroInstanceId, times = 1) => requestJson(`/api/original-heroes/expansions/${heroInstanceId}/totem/level-up?times=${times}`, { method: 'POST' }),
     gradeUpHeroTotem: (heroInstanceId) => requestJson(`/api/original-heroes/expansions/${heroInstanceId}/totem/grade-up`, { method: 'POST' }),
+    resetHeroTotem: (heroInstanceId) => requestJson(`/api/original-heroes/expansions/${heroInstanceId}/totem/reset`, { method: 'POST' }),
 
-    // G7: Video phát lại trận đấu (UIVideo / UIVideoRecords / UIVideoCollect / TAB_ReVideo)
-    getOriginalVideos: (tab = 'ALL') => requestJson(`/api/original/videos?tab=${encodeURIComponent(tab)}`),
+    // G7 / F37: Video phát lại trận đấu (UIVideo / UIVideoRecords / UIVideoCollect / TAB_ReVideo)
+    getOriginalVideos: (tab = 'ALL', nearLevel = false) => requestJson(`/api/original/videos?tab=${encodeURIComponent(tab)}${nearLevel ? '&nearLevel=true' : ''}`),
     getOriginalPersonalVideos: () => requestJson('/api/original/videos/personal'),
     getOriginalCollectedVideos: () => requestJson('/api/original/videos/collected'),
     watchOriginalVideoReplay: (videoId) => requestJson(`/api/original/videos/${videoId}/replay`),

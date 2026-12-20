@@ -3,7 +3,7 @@
 import { itemCell, mountItem, openHvbvScreen, uiTex } from '../engine/csb-ui.js';
 import { GameApi } from '../core/api.js';
 import { fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
-import { openComicConfirmModal, openRuleModal } from '../core/confirm.js';
+import { openComicConfirmModal, openRuleModal, showRewardPopup } from '../core/confirm.js';
 import { playBattle } from './battle.js';
 import { openLine } from './line.js';
 import { openRankDetail } from './rank.js';
@@ -542,6 +542,7 @@ async function sweepPurgatory(onDone = null) {
             await refreshState();
             await loadOverview();
             if (typeof onDone === 'function') onDone();
+            await showRewardPopup(r, { title: 'CÀN QUÉT CUNG HADES', subtitle: `Tầng ${overview.layer}` });
         } catch (e) {
             showToast(e.message || 'Không càn quét được Cung Hades', true);
         }
@@ -568,6 +569,7 @@ async function buyAndSweepPurgatory(onDone = null) {
             await refreshState();
             await loadOverview();
             if (typeof onDone === 'function') onDone();
+            await showRewardPopup(r, { title: 'CÀN QUÉT CUNG HADES', subtitle: `Tầng ${overview.layer}` });
         } catch (e) {
             showToast(e.message || 'Không thể mua lượt càn quét', true);
         }
@@ -1008,6 +1010,7 @@ async function openPurTargetModal() {
                             await refreshState();
                             await loadOverview();
                             renderTarget();
+                            await showRewardPopup(res, { title: `THƯỞNG MỐC ${r.star}★`, subtitle: 'Cung Hades' });
                         } catch (e) {
                             showToast(e.message || 'Không nhận được mốc thưởng sao', true);
                         }
@@ -1312,6 +1315,10 @@ async function openPurShopModal() {
                         showToast(r.message || `Đã mua ${g.itemName} ×${fmt(g.num)}!`);
                         await refreshState();
                         await loadShop(activeShopId);
+                        await showRewardPopup(r, {
+                            title: 'MUA HÀNG THÀNH CÔNG',
+                            fallbackItems: [{ itemId: g.itemId, name: g.itemName, icon: g.icon || g.itemId, quality: g.quality || 4, count: g.num || 1 }],
+                        });
                     } catch (e) {
                         showToast(e.message || 'Không thể mua vật phẩm', true);
                     }

@@ -112,9 +112,7 @@ public class OriginalHeroLiberationService {
         if (step < 1 || step > 4) {
             throw new IllegalArgumentException("Chỉ số Hồn Hỏa hợp lệ từ 1 đến 4.");
         }
-        PlayerProfile player = playerRepo.findByIdForUpdate(
-                        bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(player.getId(), heroInstanceId);
 
         if (hero.getStars() < 13) {
@@ -150,9 +148,7 @@ public class OriginalHeroLiberationService {
 
     @Transactional
     public LiberationStatusDto breakthrough(long heroInstanceId) {
-        PlayerProfile player = playerRepo.findByIdForUpdate(
-                        bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(player.getId(), heroInstanceId);
 
         if (hero.getStars() < 13) {
@@ -279,8 +275,7 @@ public class OriginalHeroLiberationService {
 
     @Transactional
     public NextStarActionResultDto advanceNextStarStep(long heroInstanceId, List<Long> fodderIds, List<Integer> fodderItemIds) {
-        PlayerProfile player = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(player.getId(), heroInstanceId);
         int stars = hero.getStars();
         int maxStars = progressionCatalog != null ? progressionCatalog.getMaxStar(hero.getOriginalHeroId()) : 23;
@@ -315,8 +310,7 @@ public class OriginalHeroLiberationService {
 
     @Transactional
     public NextStarActionResultDto breakthroughNextStar(long heroInstanceId) {
-        PlayerProfile player = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(player.getId(), heroInstanceId);
         int stars = hero.getStars();
         int maxStars = progressionCatalog != null ? progressionCatalog.getMaxStar(hero.getOriginalHeroId()) : 23;
@@ -357,8 +351,7 @@ public class OriginalHeroLiberationService {
     /** F12 — MSGID_HERO_STAR_SHAPE_REQ: chọn / chuyển đổi Tư Thế Giải Phóng (Vạn Giải / Quy Nhận / Thể Hoàn Hảo) ở 18★+. */
     @Transactional
     public NextStarStatusDto selectNextStarShape(long heroInstanceId, int shapeId) {
-        PlayerProfile player = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(player.getId(), heroInstanceId);
         if (hero.getStars() < 18) {
             throw new IllegalStateException("Tướng cần đạt tối thiểu 18★ (Linh Nguyệt) mới mở khóa chọn Tư Thế Giải Phóng.");

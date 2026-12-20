@@ -387,9 +387,7 @@ public class OriginalRisksService {
     // ------------------------------------------------------------------ Helpers
 
     private PlayerProfile lockMe() {
-        PlayerProfile cur = bootstrapService.getOrCreateDefaultPlayer();
-        return playerRepo.findByIdForUpdate(cur.getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        return bootstrapService.getOrCreateDefaultPlayerForUpdate();
     }
 
     private OriginalRisksState loadOrRefreshDaily(PlayerProfile me) {

@@ -33,7 +33,7 @@ public class OriginalFavorCatalog {
             int needFavorLevel
     ) { }
 
-    public record PlayerFavorLevelDef(int level, int needCharm, List<int[]> attributes) { }
+    public record PlayerFavorLevelDef(int level, int needCharm, List<int[]> attributes, List<int[]> extraAttributes) { }
 
     private final List<HeroFavorLevelDef> heroLevels;
     private final Map<Integer, HeroFavorLevelDef> heroLevelByLv;
@@ -110,7 +110,8 @@ public class OriginalFavorCatalog {
             pList.add(new PlayerFavorLevelDef(
                     n.path("level").asInt(),
                     n.path("needCharm").asInt(),
-                    List.copyOf(parseIntPairs(n.path("attributes")))
+                    List.copyOf(parseIntPairs(n.path("attributes"))),
+                    List.copyOf(parseIntPairs(n.path("extraAttributes")))
             ));
         }
         this.playerLevels = List.copyOf(pList);
@@ -155,16 +156,25 @@ public class OriginalFavorCatalog {
         return lv;
     }
 
-    public long[] computePlayerCharmAura(int playerCharmLevel) {
-        long hp = 0L;
-        long atk = 0L;
+    /** Luật 96 #2: Cộng dồn toàn bộ thuộc tính Mị Lực (cơ bản + mốc phụ mỗi 10 cấp extraAttributes). */
+    public Map<Integer, Long> computePlayerCharmAttrMap(int playerCharmLevel) {
+        Map<Integer, Long> acc = new LinkedHashMap<>();
         for (PlayerFavorLevelDef d : playerLevels) {
             if (d.level() > playerCharmLevel) break;
             for (int[] a : d.attributes()) {
-                if (a[0] == 6 || a[0] == 2) hp += a[1];
-                else if (a[0] == 7 || a[0] == 3) atk += a[1];
+                if (a.length >= 2 && a[0] > 0 && a[1] != 0) acc.merge(a[0], (long) a[1], Long::sum);
+            }
+            for (int[] a : d.extraAttributes()) {
+                if (a.length >= 2 && a[0] > 0 && a[1] != 0) acc.merge(a[0], (long) a[1], Long::sum);
             }
         }
+        return acc;
+    }
+
+    public long[] computePlayerCharmAura(int playerCharmLevel) {
+        Map<Integer, Long> acc = computePlayerCharmAttrMap(playerCharmLevel);
+        long hp = acc.getOrDefault(6, 0L) + acc.getOrDefault(2, 0L);
+        long atk = acc.getOrDefault(7, 0L) + acc.getOrDefault(3, 0L);
         return new long[]{hp, atk};
     }
 }

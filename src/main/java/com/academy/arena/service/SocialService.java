@@ -246,8 +246,7 @@ public class SocialService {
     /** Tặng quà cho 1 bạn (friendId) hoặc tất cả bạn (friendId = null). Mỗi bạn 1 lần/ngày; 10 lượt đầu/ngày nhận 10.000 Vàng (TAB_Gift[1]). */
     @Transactional
     public FriendsOverviewDto sendGift(Long friendId) {
-        PlayerProfile me = bootstrapService.getOrCreateDefaultPlayer();
-        me = playerRepo.findByIdForUpdate(me.getId()).orElseThrow();
+        PlayerProfile me = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         resetGiftCounter(me);
         LocalDate today = GameTime.today();
         int sent = 0;
@@ -288,8 +287,7 @@ public class SocialService {
         if (friendId == null) {
             return claimGifts();
         }
-        PlayerProfile me = bootstrapService.getOrCreateDefaultPlayer();
-        me = playerRepo.findByIdForUpdate(me.getId()).orElseThrow();
+        PlayerProfile me = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         resetGiftCounter(me);
         int room = DAILY_GIFT_CLAIM_LIMIT - me.getFriendGiftClaims();
         if (room <= 0) {
@@ -363,9 +361,8 @@ public class SocialService {
     /** Nhận toàn bộ quà tình bạn đang chờ (giới hạn {@value #DAILY_GIFT_CLAIM_LIMIT} quà/ngày). */
     @Transactional
     public FriendsOverviewDto claimGifts() {
-        PlayerProfile me = bootstrapService.getOrCreateDefaultPlayer();
         // Serialize claims per recipient: a second request must see gifts consumed by the first.
-        me = playerRepo.findByIdForUpdate(me.getId()).orElseThrow();
+        PlayerProfile me = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         resetGiftCounter(me);
         int room = DAILY_GIFT_CLAIM_LIMIT - me.getFriendGiftClaims();
         if (room <= 0) {

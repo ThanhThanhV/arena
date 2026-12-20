@@ -376,6 +376,71 @@ if 52517 in {int(h['id']) for h in heroes}:
                 f'and seffect={effect_id}; got {entry_data}'
             )
 
+# Xuất thêm VFX chuẩn APK cho các hình thái Biến Hình (GameConst.BUFFER.TYPE_108: Songoku, Asta, Orochi, Asuka)
+transform_specs = {
+    # Songoku Super Saiyan (5150211) & Skin Siêu Lam Super Saiyan (5150211_1)
+    '5150211': {
+        'att': [51502010],
+        'skill': [51502510],
+        'ult': [51502510],
+        'transform': [51502310],
+    },
+    '5150211_1': {
+        'att': [51502020],
+        'skill': [51502520],
+        'ult': [51502520],
+        'transform': [51502320],
+    },
+    # Asta Hình thái Ác Ma (5151911) — Sao Băng Đen (2-stage) & Trảm Ma Vô Hạn-Bỉ Ngạn (5-stage)
+    '5151911': {
+        'att': [51519610],
+        'skill': [51519510, 51519511],
+        'ult': [51519710, 51519711, 51519712, 51519713, 51519714],
+        'transform': [51519210],
+    },
+    # Orochi Sau khi biến hình (5251311) & Skin Sau khi biến hình (5251311_1)
+    '5251311': {
+        'att': [52513610],
+        'skill': [52513510],
+        'ult': [52513710],
+        'transform': [52513410],
+    },
+    '5251311_1': {
+        'att': [52513620],
+        'skill': [52513520],
+        'ult': [52513720],
+        'transform': [52513420],
+    },
+}
+for tkey, tmap in transform_specs.items():
+    te = {k: entry_chain(pids) for k, pids in tmap.items() if pids}
+    te = {k: v for k, v in te.items() if v}
+    if te:
+        out[tkey] = te
+
+for base_key, t_pid in (('51502', 51502310), ('515021_1', 51502320), ('51519', 51519210), ('52513', 52513410), ('525131_1', 52513420)):
+    if base_key in out:
+        te = entry(t_pid)
+        if te:
+            out[base_key]['transform'] = te
+
+# Bổ sung hiệu ứng Spine hồi máu chuẩn APK cho các kỹ năng trị liệu bị rỗng u_StartEffect/u_HitEffect trong TAB_EffectPerfor gốc
+# (14404 Zenyatta skill/ult, 44403 Thiên Sứ Bốn Cánh skill/ult, 14511/145111_1 Ayanami Rei ult Giáo Vận Mệnh Chúc Phúc)
+HEAL_EMPTY_VFX_DEFAULTS = {
+    ('14404', 'skill'): [24510110111, 5, 1],
+    ('14404', 'ult'): [44508120111, 5, 1],
+    ('44403', 'skill'): [24510110111, 5, 1],
+    ('44403', 'ult'): [44508120111, 5, 1],
+    ('14511', 'ult'): [44508120111, 5, 1],
+    ('145111_1', 'ult'): [44508120111, 5, 1],
+}
+for (mk, act), heal_hit in HEAL_EMPTY_VFX_DEFAULTS.items():
+    ent = out.get(mk, {}).get(act)
+    if isinstance(ent, dict) and not ent.get('start') and not ent.get('hit') and not ent.get('aux') and not ent.get('scene'):
+        if str(heal_hit[0]) in have:
+            ent['hit'] = heal_hit
+            ent['ht'] = 2
+
 anchors = load_animation_anchors()
 out['anchors'] = anchors
 

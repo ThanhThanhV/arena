@@ -113,6 +113,7 @@ export class SpineStage {
         this.actorMvp = new spine.webgl.Matrix4();
         this.assets = new spine.webgl.AssetManager(gl);
         this.dataCache = new Map();
+        this.resolvedDataCache = new Map();
         this.actors = [];
         this.speed = 1;
         this.running = true;
@@ -167,7 +168,9 @@ export class SpineStage {
                             }
                         }
                         const sj = new spine.SkeletonJson(tolerantLoader(atlas));
-                        resolve(sj.readSkeletonData(json));
+                        const skData = sj.readSkeletonData(json);
+                        this.resolvedDataCache.set(key, skData);
+                        resolve(skData);
                     } catch (e) {
                         reject(e);
                     }
@@ -179,6 +182,11 @@ export class SpineStage {
         p.catch(() => {});
         this.dataCache.set(key, p);
         return p;
+    }
+
+    /** Lấy đồng bộ SkeletonData đã nạp sẵn (trả về null nếu chưa xong) để spawn hiệu ứng đúng khung hình t=0 không trễ microtask. */
+    getCachedData(model, dir = GAME) {
+        return this.resolvedDataCache.get(dir + model) || null;
     }
 
     /** Thêm một tướng (vòng lặp holdon). Giữ skeleton ở tỷ lệ 1:1 giống Cocos2d-x và áp dụng vị trí/lật/tỷ lệ qua MVP matrix để các bone noScale/onlyTranslation (61/127 tướng) không bị phóng đại 3.33×. */
@@ -209,6 +217,44 @@ export class SpineStage {
         a.h = Math.max(90, Math.min(260, rawH * HERO_SCALE));
         this.actors.push(a);
         return a;
+    }
+
+    /**
+     * Đổi SkeletonData trực tiếp cho tướng đang đứng trên sân đấu (chuẩn Hero.lua:2295-2359 Biến Hình / Hồi Nguyên Dạng).
+     * Giữ nguyên vị trí, hướng lật, tỉ lệ, thứ tự z và trạng thái sống/chết của actor.
+     */
+    swapActorData(actor, newData, { initAnim = 'holdon', onEvent = null } = {}) {
+        if (!actor || !newData) return false;
+        const sk = new spine.Skeleton(newData);
+        const st = new spine.AnimationState(new spine.AnimationStateData(newData));
+        st.data.defaultMix = 0;
+        const loopAnim = newData.findAnimation('holdon') ? 'holdon' : (newData.animations?.[0]?.name || null);
+        let entry = null;
+        if (initAnim && initAnim !== loopAnim && newData.findAnimation(initAnim)) {
+            entry = st.setAnimation(0, initAnim, false);
+            if (loopAnim) st.addAnimation(0, loopAnim, true, 0);
+        } else if (loopAnim) {
+            entry = st.setAnimation(0, loopAnim, true);
+        }
+        if (typeof onEvent === 'function') {
+            st.addListener({ event: (_e, ev) => onEvent(ev.data.name) });
+        }
+        actor.sk = sk;
+        actor.st = st;
+        actor.data = newData;
+        actor._lastTrackEntry = entry;
+        sk.setToSetupPose();
+        st.apply(sk);
+        sk.x = 0;
+        sk.y = 0;
+        sk.flipX = false;
+        sk.updateWorldTransform();
+        const off = new spine.Vector2();
+        const size = new spine.Vector2();
+        sk.getBounds(off, size);
+        const rawH = size.y > 0 ? size.y : (newData.height || 500);
+        actor.h = Math.max(90, Math.min(260, rawH * (actor.scale || HERO_SCALE)));
+        return true;
     }
 
     /**

@@ -94,7 +94,7 @@ public class OriginalFavorService {
 
     @Transactional
     public FavorOverviewDto getOverview() {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalFavorState st = getOrCreateState(p);
         return buildOverview(p, st);
     }
@@ -106,7 +106,7 @@ public class OriginalFavorService {
         if (gift == null) {
             throw new IllegalArgumentException("Không tìm thấy quà Hảo Cảm #" + itemId);
         }
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         if (!heroCatalog.contains(originalHeroId)) {
             throw new IllegalArgumentException("Không tìm thấy anh hùng #" + originalHeroId);
         }
@@ -170,7 +170,7 @@ public class OriginalFavorService {
         if (def == null || def.dropId() <= 0) {
             throw new IllegalArgumentException("Mốc Hảo Cảm cấp " + level + " không có quà.");
         }
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalFavorState st = getOrCreateState(p);
         Map<String, HeroFavorRecord> map = parseHeroMap(st.getHeroFavorJson());
         HeroFavorRecord rec = map.get(String.valueOf(originalHeroId));
@@ -209,7 +209,7 @@ public class OriginalFavorService {
         if (gift == null) {
             throw new IllegalArgumentException("Không tìm thấy quà Hảo Cảm #" + itemId);
         }
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalFavorState st = getOrCreateState(p);
         long goldCost = buyGoldCost(gift) * count;
         long gemCost = buyGemCost(gift) * count;
@@ -230,28 +230,20 @@ public class OriginalFavorService {
         );
     }
 
-    /** Trả trọn bộ thuộc tính chuẩn TAB_Attribute (6 HP, 7 ATK, 10 HP%, 11 ATK%) từ Mị Lực + Quà Hảo Cảm. */
+    /** Trả trọn bộ thuộc tính chuẩn TAB_Attribute (6 HP, 7 ATK, 10 HP%, 11 ATK%, ...) từ Mị Lực (kể cả mốc 10 cấp Luật 96 #2) + Quà Hảo Cảm. */
     @Transactional(readOnly = true)
     public Map<Integer, Long> computeFavorAttrMap(Long playerId) {
         if (playerId == null) return Map.of();
         OriginalFavorState st = stateRepo.findByPlayerId(playerId).orElse(null);
         if (st == null) return Map.of();
-        long[] team = favorCatalog.computePlayerCharmAura(st.getPlayerFavorLevel());
-        long hp = team[0];
-        long atk = team[1];
-        long hpPctBps = 0L;
-        long atkPctBps = 0L;
+        Map<Integer, Long> out = new LinkedHashMap<>(favorCatalog.computePlayerCharmAttrMap(st.getPlayerFavorLevel()));
         for (HeroFavorRecord r : parseHeroMap(st.getHeroFavorJson()).values()) {
-            hp += r.bonusHp;
-            atk += r.bonusAtk;
-            hpPctBps += r.bonusHpPctBps;
-            atkPctBps += r.bonusAtkPctBps;
+            if (r.bonusHp > 0) out.merge(6, r.bonusHp, Long::sum);
+            if (r.bonusAtk > 0) out.merge(7, r.bonusAtk, Long::sum);
+            if (r.bonusHpPctBps > 0) out.merge(10, r.bonusHpPctBps, Long::sum);
+            if (r.bonusAtkPctBps > 0) out.merge(11, r.bonusAtkPctBps, Long::sum);
         }
-        Map<Integer, Long> out = new LinkedHashMap<>();
-        if (hp > 0) out.put(6, hp);
-        if (atk > 0) out.put(7, atk);
-        if (hpPctBps > 0) out.put(10, hpPctBps);
-        if (atkPctBps > 0) out.put(11, atkPctBps);
+        out.values().removeIf(v -> v == null || v <= 0L);
         return out;
     }
 

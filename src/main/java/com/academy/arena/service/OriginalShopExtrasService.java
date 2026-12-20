@@ -124,9 +124,7 @@ public class OriginalShopExtrasService {
 
     @Transactional
     public OriginalShopViewDto getShop(int shopId) {
-        PlayerProfile player = playerRepo.findByIdForUpdate(
-                        bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         ShopDef shop = requireShop(shopId);
         OriginalShopExtrasState st = getOrResetState(player.getId());
         List<GoodsDef> stock = ensureShopStock(shop, st, false);
@@ -135,9 +133,7 @@ public class OriginalShopExtrasService {
 
     @Transactional
     public OriginalShopViewDto refreshShop(int shopId) {
-        PlayerProfile player = playerRepo.findByIdForUpdate(
-                        bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         ShopDef shop = requireShop(shopId);
         if (shop.manualRenovate() <= 0) {
             throw new IllegalStateException(shop.name() + " không hỗ trợ làm mới thủ công.");
@@ -179,9 +175,7 @@ public class OriginalShopExtrasService {
     @Transactional
     public ShopActionResultDto buyGoods(int shopId, int goodsId, int count) {
         int qty = Math.max(1, Math.min(99, count));
-        PlayerProfile player = playerRepo.findByIdForUpdate(
-                        bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         ShopDef shop = requireShop(shopId);
         OriginalShopExtrasState st = getOrResetState(player.getId());
         List<GoodsDef> stock = ensureShopStock(shop, st, false);
@@ -341,7 +335,7 @@ public class OriginalShopExtrasService {
 
     @Transactional
     public GoldBuyOverviewDto getGoldBuyOverview() {
-        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalShopExtrasState st = getOrResetState(player.getId());
         long goldPerMin = resolveGoldPerMinute(player);
         Map<Integer, Integer> used = parseIntMap(st.getGoldUsedJson());
@@ -364,9 +358,7 @@ public class OriginalShopExtrasService {
 
     @Transactional
     public GoldBuyResultDto buyGold(int tierId) {
-        PlayerProfile player = playerRepo.findByIdForUpdate(
-                        bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         GoldTierDef tier = catalog.goldTier(tierId);
         if (tier == null) {
             throw new IllegalArgumentException("Không tìm thấy gói Mua Vàng #" + tierId);
@@ -416,7 +408,7 @@ public class OriginalShopExtrasService {
 
     @Transactional
     public OnlineOverviewDto getOnlineOverview() {
-        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalShopExtrasState st = getOrResetState(player.getId());
         advanceOnlineSeconds(st);
         Set<Integer> claimed = parseCsvInts(st.getOnlineClaimedIds());
@@ -439,9 +431,7 @@ public class OriginalShopExtrasService {
 
     @Transactional
     public OnlineClaimResultDto claimOnlineReward(int milestoneId) {
-        PlayerProfile player = playerRepo.findByIdForUpdate(
-                        bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OnlineRewardDef def = catalog.onlineReward(milestoneId);
         if (def == null) {
             throw new IllegalArgumentException("Không tìm thấy mốc Quà Online #" + milestoneId);
@@ -485,7 +475,7 @@ public class OriginalShopExtrasService {
 
     @Transactional
     public com.academy.arena.dto.OriginalShopExtrasDtos.SigninOverviewDto getSigninOverview() {
-        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalShopExtrasState st = getOrResetState(player.getId());
         return buildSigninOverview(st);
     }
@@ -495,9 +485,7 @@ public class OriginalShopExtrasService {
         if (missionCatalog == null || missionCatalog.signinDays().isEmpty()) {
             throw new IllegalStateException("Chưa tải được bảng điểm danh gốc TAB_SigninReward.");
         }
-        PlayerProfile player = playerRepo.findByIdForUpdate(
-                        bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalShopExtrasState st = getOrResetState(player.getId());
         LocalDate today = com.academy.arena.util.GameTime.today();
         if (today.equals(st.getSigninLastDate())) {
@@ -557,9 +545,7 @@ public class OriginalShopExtrasService {
         if (def == null || def.sumReward().isEmpty()) {
             throw new IllegalArgumentException("Ngày " + day + " không có rương tích lũy điểm danh.");
         }
-        PlayerProfile player = playerRepo.findByIdForUpdate(
-                        bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalShopExtrasState st = getOrResetState(player.getId());
         if (st.getSigninDaysClaimed() < day) {
             throw new IllegalStateException("Cần điểm danh đủ " + day + " ngày (hiện " + st.getSigninDaysClaimed() + "/" + day + ").");

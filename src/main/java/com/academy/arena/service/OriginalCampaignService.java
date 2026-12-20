@@ -158,8 +158,7 @@ public class OriginalCampaignService {
     // ------------------------------------------------------------------ state
 
     private PlayerProfile lockedPlayer() {
-        Long id = bootstrap.getOrCreateDefaultPlayer().getId();
-        return playerRepo.findByIdForUpdate(id).orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        return bootstrap.getOrCreateDefaultPlayerForUpdate();
     }
 
     private OriginalCampaignState stateOf(PlayerProfile p) {

@@ -1,8 +1,21 @@
 // Classic — E2 Thánh Đường / Thánh Văn gốc (hallow_pb / TAB_Hallows* / UIMyHeroBag.Panel_sacristy + UIMyHeroSacristyStrong).
 import { itemCell, mountItem, openHvbvScreen, uiTex } from '../engine/csb-ui.js';
 import { GameApi } from '../core/api.js';
-import { openComicConfirmModal, openRuleModal } from '../core/confirm.js';
+import { openComicConfirmModal, openRewardModal, openRuleModal } from '../core/confirm.js';
 import { fmtCompact, refreshState, showToast, withActionLock } from '../core/state.js';
+
+const HALLOWS_RULE_102_SECTIONS = [
+    {
+        heading: 'Quy tắc Cường hóa Thánh Văn (Luật 102)',
+        lines: [
+            '1. Cấp người chơi đạt 140, hơn nữa kích hoạt toàn bộ Thánh Văn sẽ mở Khắc ấn Thánh Văn.',
+            '2. Khắc ấn Thánh Văn có thể tăng mạnh thuộc tính anh hùng phe này, và tăng hiệu quả khắc chế giữa các phe.',
+            '3. Khắc ấn Thánh Văn đạt giai đoạn nhất định có thể kích hoạt Ánh Sáng Đa Sắc, giới hạn phe đột phá, tăng thuộc tính toàn bộ anh hùng.',
+            '4. Đá Khắc Ấn Đa Sắc là vật liệu trung tâm của Ánh Sáng Đa Sắc.',
+            '5. Khắc ấn phe Hỗn Độn không thể dưỡng, dựa vào cấp khắc ấn của Thánh Văn khác tiến hành bình quân, hơn nữa sẽ không buff lặp lại thuộc tính toàn thể anh hùng.',
+        ],
+    },
+];
 
 const ICON_ITEM = '/classic-game/res/icon/Item/item_';
 const ICON_SAC = '/classic-game/res/icon/Sacristy/';
@@ -179,40 +192,68 @@ async function openStrengthenModal(bagUi) {
         const tEl = ui.el('Text_title');
         if (tEl) { tEl.style.left = '0px'; tEl.style.width = '330px'; tEl.style.justifyContent = 'center'; tEl.style.fontSize = '22px'; }
 
-        ui.text('Text_att_1', 'Thuộc tính Cường Hóa');
-        ui.text('Text_att_2', 'Điều kiện Cường Hóa');
+        const isChaos = h.race === 7;
+        ui.text('Text_att_1', `Thuộc tính phe (${h.name})`);
+        ui.text('Text_att_2', 'Ánh Sáng Đa Sắc (Thuộc tính toàn anh hùng)');
         ui.hide('Text_no_1');
         ui.hide('Text_no_2');
 
-        renderAttrPills(ui.el('ListView_att_1'), h.strongAttrs, 'Chưa cường hóa — bấm Cường Hóa để tăng thuộc tính hệ!');
+        renderAttrPills(
+            ui.el('ListView_att_1'),
+            h.strongAttrs,
+            isChaos
+                ? 'Khắc ấn Hỗn Loạn tự động lấy bình quân cấp khắc ấn của 5 Thánh Văn còn lại.'
+                : 'Chưa cường hóa — bấm Cường Hóa để tăng thuộc tính phe!'
+        );
 
         const att2 = ui.el('ListView_att_2');
         if (att2) {
-            att2.innerHTML = '';
-            const req = document.createElement('div');
-            req.className = 'hvu hvu-text';
-            req.style.cssText = 'position:relative;width:100%;height:42px;justify-content:center;align-items:center;font-size:18px;font-weight:700;text-shadow:none;'
-                + `color:${h.lv >= h.strongNeedHallLv ? '#147a32' : '#b91c1c'}`;
-            req.textContent = h.strongLv >= h.strongMaxLv
-                ? `Đã đạt cấp Cường Hóa tối đa (+${h.strongMaxLv})`
-                : (h.strongNeedHallLv > 0
-                    ? `Yêu cầu Thánh Văn Lv.${h.strongNeedHallLv} (hiện Lv.${h.lv}) • Cấp tiếp theo: +${h.strongLv + 1}`
-                    : `Sẵn sàng Cường Hóa lên +${h.strongLv + 1} / +${h.strongMaxLv}`);
-            att2.appendChild(req);
+            if (isChaos) {
+                att2.innerHTML = '';
+                const note = document.createElement('div');
+                note.className = 'hvu hvu-text';
+                note.style.cssText = 'position:relative;width:100%;min-height:42px;padding:4px 8px;justify-content:center;align-items:center;text-align:center;font-size:16px;font-weight:700;text-shadow:none;color:#7a4512;white-space:normal;line-height:1.35';
+                note.textContent = 'Luật 102 #5: Khắc ấn Hỗn Độn tự bình quân 5 hệ cơ bản và không buff lặp lại thuộc tính toàn thể anh hùng.';
+                att2.appendChild(note);
+            } else if ((h.strongTeamAttrs || []).length > 0) {
+                renderAttrPills(att2, h.strongTeamAttrs, '');
+            } else {
+                att2.innerHTML = '';
+                const req = document.createElement('div');
+                req.className = 'hvu hvu-text';
+                req.style.cssText = 'position:relative;width:100%;height:42px;justify-content:center;align-items:center;font-size:17px;font-weight:700;text-shadow:none;'
+                    + `color:${h.lv >= h.strongNeedHallLv ? '#147a32' : '#b91c1c'}`;
+                req.textContent = h.strongLv >= h.strongMaxLv
+                    ? `Đã đạt cấp Cường Hóa tối đa (+${h.strongMaxLv})`
+                    : (h.strongNeedHallLv > 0
+                        ? `Yêu cầu Thánh Văn Lv.${h.strongNeedHallLv} (hiện Lv.${h.lv}) • Cấp tiếp theo: +${h.strongLv + 1}`
+                        : `Đạt mốc Cường Hóa cao hơn để mở Ánh Sáng Đa Sắc (+${h.strongLv + 1}/${h.strongMaxLv})`);
+                att2.appendChild(req);
+            }
         }
 
         const costPanel = ui.el('Panel_cost');
+        const chaosTxt = ui.el('Text_chaos');
+        if (chaosTxt) {
+            ui.show(chaosTxt, isChaos);
+            if (isChaos) {
+                chaosTxt.textContent = `Hỗn Loạn tự bình quân 5 hệ (+${h.strongLv}) — không cần tiêu hao`;
+                chaosTxt.style.whiteSpace = 'normal';
+                chaosTxt.style.textAlign = 'center';
+            }
+        }
+        if (costPanel) ui.show(costPanel, !isChaos);
         ui.text('Text_cost', 'Tiêu hao:');
         const isMax = h.strongLv >= h.strongMaxLv;
-        ui.show('Text_max', isMax);
+        ui.show('Text_max', !isChaos && isMax);
         ui.text('Text_max', 'Đã tối đa');
         ui.show('Text_max_0', false);
-        renderCostSlots(costPanel, h.strongCosts);
+        if (!isChaos) renderCostSlots(costPanel, h.strongCosts);
 
         const btn = ui.el('Button_cost');
         if (btn) {
-            ui.show(btn, !isMax);
-            btn.classList.toggle('hvu-disabled', !h.canStrengthen);
+            ui.show(btn, !isChaos && !isMax);
+            btn.classList.toggle('hvu-disabled', isChaos || !h.canStrengthen);
             let lbl = btn.querySelector('.hvu-text');
             if (!lbl) {
                 lbl = document.createElement('div');
@@ -228,13 +269,7 @@ async function openStrengthenModal(bagUi) {
     ui.click('Button_right', () => { cycleRace(1); renderStrong(); renderHallowsPanel(bagUi); });
     ui.click('Button_ques', () => openRuleModal({
         title: 'Cường Hóa Thánh Văn',
-        sections: [{
-            heading: 'Quy tắc Cường Hóa (TAB_HallowStrengthen)',
-            lines: [
-                '• Dùng Đá Khắc Ấn đúng hệ và Vàng để Cường Hóa Thánh Văn lên tối đa +500.',
-                '• Thuộc tính Cường Hóa cộng trực tiếp vào toàn bộ anh hùng cùng hệ trong đội hình ra trận.',
-            ],
-        }],
+        sections: HALLOWS_RULE_102_SECTIONS,
     }));
     ui.click('Button_cost', () => withActionLock(async () => {
         const h = getCurrentHallow();
@@ -513,6 +548,19 @@ function renderHallowsPanel(bagUi) {
                                     await refreshState();
                                     renderHallowsPanel(bagUi);
                                     showToast(res.message || 'Đã nhận thưởng mốc Thánh Văn!');
+                                    if (Array.isArray(res.rewards) && res.rewards.length > 0) {
+                                        await openRewardModal({
+                                            title: 'THƯỞNG MỐC THÁNH VĂN',
+                                            subtitle: `${h.name} · Mốc Lv.${m.needLv}`,
+                                            items: res.rewards.map((it) => ({
+                                                itemId: it.itemId,
+                                                name: it.name,
+                                                icon: it.icon,
+                                                quality: it.quality,
+                                                count: it.count,
+                                            })),
+                                        });
+                                    }
                                 } catch (e) {
                                     showToast(e.message || 'Không thể nhận thưởng mốc.', true);
                                 }
@@ -615,6 +663,19 @@ function wireOnce(bagUi) {
             await refreshState();
             renderHallowsPanel(bagUi);
             showToast(res.message || 'Đã cài lại Tiến bậc!');
+            if (Array.isArray(res.rewards) && res.rewards.length > 0) {
+                await openRewardModal({
+                    title: 'HOÀN TRẢ TIẾN BẬC 100%',
+                    subtitle: h.name,
+                    items: res.rewards.map((it) => ({
+                        itemId: it.itemId,
+                        name: it.name,
+                        icon: `/classic-game/res/icon/Item/item_${it.icon || it.itemId}.png`,
+                        quality: it.quality,
+                        count: it.count,
+                    })),
+                });
+            }
         } catch (e) {
             showToast(e.message || 'Không thể cài lại Tiến bậc.', true);
         }

@@ -474,9 +474,9 @@ export async function openWarPass(initialTab = 'WARPASS') {
     const panelBuy = ui.el('Panel_buy');
     if (panelBuy) panelBuy.style.zIndex = '25';
 
-    // Thanh chọn 4 tuyến Chiến Lệnh (Anh Linh / Chính Tuyến / Leo Tháp / Hades)
+    // Thanh chọn 4 tuyến Chiến Lệnh (Anh Linh / Chính Tuyến / Leo Tháp / Hades — đặt gọn dưới Panel_buy y=751)
     const tabBar = document.createElement('div');
-    tabBar.style.cssText = 'position:absolute;left:18px;bottom:754px;width:684px;height:44px;display:flex;align-items:center;gap:8px;z-index:30;pointer-events:auto';
+    tabBar.style.cssText = 'position:absolute;left:18px;bottom:706px;width:684px;height:42px;display:flex;align-items:center;gap:8px;z-index:30;pointer-events:auto';
     ui.root.appendChild(tabBar);
 
     // Nút quay lại góc dưới-trái chuẩn APK
@@ -571,7 +571,7 @@ export async function openWarPass(initialTab = 'WARPASS') {
         ui.text('Text_buy_0', `★ Đã kích hoạt ${eliteTitle} ★`);
         const buyBtn = ui.el('Button_buy');
         if (buyBtn) {
-            buyBtn.style.bottom = '16px';
+            buyBtn.style.bottom = '38px';
         }
         const buyTxt = ui.text('Text_buy', `Mở Cao Cấp (${fmt(eliteCost)} KC)`);
         if (buyTxt) {
@@ -658,7 +658,7 @@ export async function openWarPass(initialTab = 'WARPASS') {
         const list = ui.el('ListView_reward');
         if (list) {
             list.innerHTML = '';
-            list.style.cssText = 'position:absolute;left:18px;bottom:196px;width:684px;height:548px;display:flex;flex-direction:column;flex-wrap:nowrap;gap:8px;overflow-y:auto;padding:8px 6px;box-sizing:border-box;z-index:10';
+            list.style.cssText = 'position:absolute;left:18px;bottom:196px;width:684px;height:504px;display:flex;flex-direction:column;flex-wrap:nowrap;gap:8px;overflow-y:auto;padding:8px 6px;box-sizing:border-box;z-index:10';
 
             const colHdr = document.createElement('div');
             colHdr.style.cssText = 'flex:0 0 auto;display:grid;grid-template-columns:96px 1fr 1.35fr;gap:8px;padding:8px 12px;border-radius:10px;background:rgba(30,22,48,.88);border:1px solid #d4af5a;font:800 16px HVBV-UTM,sans-serif;color:#ffe873;text-align:center';

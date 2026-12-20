@@ -59,10 +59,16 @@ public class OriginalHeroInstanceProgressionService {
     private ObjectProvider<OriginalGuildService> guildServiceProvider;
     private ObjectProvider<OriginalFavorService> favorServiceProvider;
     private ObjectProvider<ResonanceService> resonanceServiceProvider;
+    private ObjectProvider<OriginalSupportVehicleService> supportVehicleServiceProvider;
 
     @Autowired(required = false)
     public void setResonanceServiceProvider(ObjectProvider<ResonanceService> resonanceServiceProvider) {
         this.resonanceServiceProvider = resonanceServiceProvider;
+    }
+
+    @Autowired(required = false)
+    public void setSupportVehicleServiceProvider(ObjectProvider<OriginalSupportVehicleService> supportVehicleServiceProvider) {
+        this.supportVehicleServiceProvider = supportVehicleServiceProvider;
     }
 
     @Autowired(required = false)
@@ -135,9 +141,7 @@ public class OriginalHeroInstanceProgressionService {
     @Transactional
     public InstanceProgressionDto levelUp(long heroInstanceId, int requestedTimes) {
         int times = Math.max(1, Math.min(20, requestedTimes));
-        PlayerProfile player = playerRepository.findByIdForUpdate(
-                        bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance instance = heroRepository.findByIdAndPlayerId(heroInstanceId, player.getId())
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Không tìm thấy tướng gốc #" + heroInstanceId + " trong tài khoản."));
@@ -193,9 +197,7 @@ public class OriginalHeroInstanceProgressionService {
     /** Break through a canonical owned instance using the current TAB_BreakThrough row costs. */
     @Transactional
     public InstanceProgressionDto breakthrough(long heroInstanceId) {
-        PlayerProfile player = playerRepository.findByIdForUpdate(
-                        bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance instance = heroRepository.findByIdAndPlayerId(heroInstanceId, player.getId())
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Không tìm thấy tướng gốc #" + heroInstanceId + " trong tài khoản."));
@@ -408,15 +410,16 @@ public class OriginalHeroInstanceProgressionService {
         }
         OriginalHallowsService hallowsSvc = hallowsServiceProvider != null ? hallowsServiceProvider.getIfAvailable() : null;
         if (hallowsSvc != null && combatProfile.base().race() > 0) {
-            var hb = hallowsSvc.computeBonusForHeroRace(playerId, combatProfile.base().race());
-            if (hb != null && !hb.isEmpty()) {
-                Map<Integer, Long> hallowsMap = new LinkedHashMap<>();
-                if (hb.flatHp() != 0) hallowsMap.put(6, hb.flatHp());
-                if (hb.flatAtk() != 0) hallowsMap.put(7, hb.flatAtk());
-                if (hb.flatSpd() != 0) hallowsMap.put(9, (long) hb.flatSpd());
-                if (hb.hpPct() != 0) hallowsMap.put(10, Math.round(hb.hpPct() * 10_000.0));
-                if (hb.atkPct() != 0) hallowsMap.put(11, Math.round(hb.atkPct() * 10_000.0));
+            Map<Integer, Long> hallowsMap = hallowsSvc.computeAttrMapForHeroRace(playerId, combatProfile.base().race());
+            if (hallowsMap != null && !hallowsMap.isEmpty()) {
                 stats = statCalculatorService.applyOriginalAttrMap(stats, hallowsMap, isMagicHero);
+            }
+        }
+        OriginalSupportVehicleService vehicleSvc = supportVehicleServiceProvider != null ? supportVehicleServiceProvider.getIfAvailable() : null;
+        if (vehicleSvc != null) {
+            Map<Integer, Long> vehicleMap = vehicleSvc.computeVehicleAttrMap(playerId);
+            if (vehicleMap != null && !vehicleMap.isEmpty()) {
+                stats = statCalculatorService.applyOriginalAttrMap(stats, vehicleMap, isMagicHero);
             }
         }
         OriginalHeroExpansionService expSvc = expansionServiceProvider != null ? expansionServiceProvider.getIfAvailable() : null;

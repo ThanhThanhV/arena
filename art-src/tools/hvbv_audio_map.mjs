@@ -11,7 +11,9 @@ import path from 'path';
 const REPO = path.resolve(process.argv[2] || 'C:/Users/ADMIN/IdeaProjects/academy-arena');
 const APK = path.resolve(process.argv[3] || 'C:/Users/ADMIN/Downloads/game/assets');
 
-const MUSIC_DIR = path.join(REPO, 'src/main/resources/static/classic-game/res/music');
+const REPO_MUSIC_DIR = path.join(REPO, 'src/main/resources/static/classic-game/res/music');
+const APK_MUSIC_DIR = path.join(APK, 'res/music');
+const MUSIC_DIR = fs.existsSync(path.join(REPO_MUSIC_DIR, 'bgm')) ? REPO_MUSIC_DIR : APK_MUSIC_DIR;
 const DATA_DIR = path.join(APK, 'src/data');
 const EFFECTS_JSON = path.join(REPO, 'src/main/resources/static/assets/hvbv-pack/classic/effects.json');
 const CATALOG_JSON = path.join(REPO, 'src/main/resources/static/classic/data/hero-catalog.json');
@@ -106,8 +108,46 @@ for (const line of heroLua.split(/\r?\n/)) {
   }
 }
 
-// 5. EffectPerfor -> StartSound + audio metadata chuẩn 100% TAB_EffectPerfor_1.lua (chỉ ghi file âm thanh có thật trên đĩa)
+// 5. EffectPerfor -> StartSound + HitSound + audio metadata chuẩn 100% TAB_EffectPerfor_1.lua (chỉ ghi file âm thanh có thật trên đĩa)
+// Ánh xạ nhóm HitSound (1..15 + 31517010 + 63501011) sang đúng bộ SFX chiến đấu thật của APK (res/music/effect/StartSound_*.ogg)
+// vì bản APK gốc tách HitSound_*.ogg sang gói tải nhỏ (g_checkResNeedReplay), khiến 85/97 tướng im lặng khi đánh thường.
+const RAW_HIT_SOUND_MAP = {
+  '1': 'StartSound_41514010',        // Kiếm nhẹ / vũ khí gọn (0.74s — Tohka)
+  '2': 'StartSound_51509030',        // Đao / Katana / Song kiếm (0.70s — Sesshomaru)
+  '3': 'StartSound_63501020',        // Băng / Thủy / Pháp kiếm (0.94s — Rimuru)
+  '4': 'StartSound_52517010',        // Ma pháp / Hỏa / Hắc ám (1.21s — Gojo)
+  '5': 'StartSound_44516010',        // Thanh tẩy / Buff / Phép nhẹ (1.60s — Orihime)
+  '6': 'StartSound_61503010',        // Quang minh / Cung tên / Thiên Sứ (1.29s — Yhwach)
+  '7': 'StartSound_54514030',        // Sóng âm / Khí công / Xung kích (1.26s — Miku)
+  '8': 'StartSound_53516010',        // Sấm sét / Lôi kích (1.60s — Sasuke)
+  '9': 'StartSound_54518010',        // Súng đạn / Hỏa lực (2.14s — Bayonetta)
+  '10': 'StartSound_41518010',       // Quyền thuật / Đấm thép (1.62s — Luffy)
+  '11': 'StartSound_51502110',       // Đấm nặng / Thể thuật / Võ sư (1.06s — Songoku)
+  '12': 'StartSound_44516010',       // Trị liệu / Hồi sinh / Hộ thuẫn (1.60s — Orihime)
+  '13': 'StartSound_51515020',       // Chém lửa / Pháp thuật kỹ năng (1.19s — Iori)
+  '14': 'StartSound_42515010',       // Ma thuật nặng / Hắc ám kỹ năng (1.32s — Lelouch)
+  '15': 'StartSound_64502010',       // Tuyệt kỹ / Nổ lớn năng lượng (1.51s — Kaguya)
+  '31517010': 'StartSound_51509030', // Kirito đánh thường — song kiếm sắc gọn
+  '63501011': 'StartSound_63501020', // Rimuru đánh thường — chính SFX đánh thường skin Rimuru
+};
+const hitSoundMap = {};
+for (const [hid, key] of Object.entries(RAW_HIT_SOUND_MAP)) {
+  if (effMap.has(key)) hitSoundMap[hid] = key;
+}
+
+// Bổ sung ngoại lệ đánh thường có StartSound=0 & HitSound=0 trong TAB_EffectPerfor gốc
+const EXTRA_PERFOR_HIT_IDS = {
+  '1001': '1',     // Đánh thường vật lý (quái/mặc định)
+  '1002': '4',     // Đánh thường ma pháp
+  '1003': '2',     // Đánh thường sát thương chuẩn
+  '1010': '13',    // Kỹ năng vật lý (quái)
+  '1020': '14',    // Kỹ năng ma pháp (quái)
+  '1200111': '13', // Boss Guild (52512)
+  '54506010': '9', // Dạ Ma Nữ / Akemi Homura (skin 54506020 dùng HitSound=9 súng đạn)
+};
+
 const perforStartSounds = {};
+const perforHitSounds = {};
 const perforMeta = {};
 const epLua = fs.readFileSync(path.join(DATA_DIR, 'TAB_EffectPerfor_1.lua'), 'utf8');
 for (const line of epLua.split(/\r?\n/)) {
@@ -141,13 +181,32 @@ for (const line of epLua.split(/\r?\n/)) {
     }
   }
   if (orbSound > 0) meta.orb = orbSound;
-  if (hitSound > 0) meta.hit = hitSound;
+  if (hitSound > 0) {
+    meta.hit = hitSound;
+    if (hitSoundMap[String(hitSound)]) {
+      perforHitSounds[pid] = hitSoundMap[String(hitSound)];
+    }
+  } else if (EXTRA_PERFOR_HIT_IDS[pid] && hitSoundMap[EXTRA_PERFOR_HIT_IDS[pid]]) {
+    perforHitSounds[pid] = hitSoundMap[EXTRA_PERFOR_HIT_IDS[pid]];
+  }
   if (bigSound > 0) meta.big = bigSound;
   if (Object.keys(meta).length) perforMeta[pid] = meta;
 }
 
-// 6. Hero & Skin -> Action -> StartSound (100% chuẩn theo effects.json pid -> TAB_EffectPerfor.StartSound;
-// TUYỆT ĐỐI không ghép đoán theo 5 số đầu để tránh trộn Stand *1111 (vd Saitama -> The Hand) hay skin vào tướng gốc!)
+// Skin (*20/*30/*40) có StartSound bị thiếu file trên đĩa & HitSound=0 (vd: 14511020 Thương Ngự Đỏ skin) kế thừa SFX đánh thường/kỹ năng từ bản gốc (*10)
+for (const pid of Object.keys(perforMeta)) {
+  if (!perforStartSounds[pid] && !perforHitSounds[pid] && pid.length === 8 && /(20|30|40)$/.test(pid)) {
+    const basePid = pid.slice(0, 6) + '10';
+    if (perforStartSounds[basePid]) {
+      perforHitSounds[pid] = perforStartSounds[basePid];
+    } else if (perforHitSounds[basePid]) {
+      perforHitSounds[pid] = perforHitSounds[basePid];
+    }
+  }
+}
+
+// 6. Hero & Skin -> Action -> SFX (ưu tiên StartSound chính xác, fallback sang perforHitSounds chuẩn TAB_EffectPerfor.HitSound;
+// TUYỆT ĐỐI không ghép đoán theo 5 số đầu để tránh trộn Stand *1111 hay skin vào tướng gốc!)
 const effJson = fs.existsSync(EFFECTS_JSON) ? JSON.parse(fs.readFileSync(EFFECTS_JSON, 'utf8')) : {};
 const heroSkillSounds = {};
 
@@ -156,9 +215,14 @@ for (const [key, entry] of Object.entries(effJson)) {
   const bag = {};
   for (const act of ['att', 'skill', 'ult', 'chase']) {
     const pid = entry[act]?.pid;
-    if (pid && perforStartSounds[String(pid)]) {
-      bag[act] = perforStartSounds[String(pid)];
-    }
+    const pidStr = pid ? String(pid) : '';
+    const resolved = (pidStr && (perforStartSounds[pidStr] || perforHitSounds[pidStr])) || null;
+    if (resolved) bag[act] = resolved;
+  }
+  // Đảm bảo skill/ult bị thiếu file StartSound trong APK vẫn kế thừa đúng âm thanh vũ khí đánh thường của chính tướng đó
+  if (bag.att) {
+    if (entry.skill && !bag.skill) bag.skill = bag.att;
+    if (entry.ult && !bag.ult) bag.ult = bag.att;
   }
   if (Object.keys(bag).length) heroSkillSounds[key] = bag;
 }
@@ -211,6 +275,7 @@ const manifest = {
     bigSoundCount,
     heroVoiceCount: Object.keys(heroVoices).length,
     perforStartSoundCount: Object.keys(perforStartSounds).length,
+    perforHitSoundCount: Object.keys(perforHitSounds).length,
     perforMetaCount: Object.keys(perforMeta).length,
     heroSkillSoundHeroCount: Object.keys(heroSkillSounds).length,
     supportHeroineCount: Object.keys(supportVoices).length,
@@ -220,7 +285,9 @@ const manifest = {
   effect: effectFiles,
   guide,
   heroVoices,
+  hitSoundMap,
   perforStartSounds,
+  perforHitSounds,
   perforMeta,
   heroSkillSounds,
   supportVoices,

@@ -5,7 +5,7 @@
 import { openHvbvScreen, itemCell, mountItem, uiTex } from '../engine/csb-ui.js';
 import { GameApi } from '../core/api.js';
 import { escapeHtml, fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
-import { openRewardModal, openRuleModal, openShopBuyModal } from '../core/confirm.js';
+import { openRewardModal, openRuleModal, openShopBuyModal, showRewardPopup } from '../core/confirm.js';
 import { playBattle } from './battle.js';
 import { openSpaceProfile } from './account.js';
 import { openLine } from './line.js';
@@ -229,6 +229,10 @@ export async function openArena() {
                 draw();
                 showToast(res.message || `Đã mua ${qty} Vé Khiêu Chiến!`);
                 await refreshState();
+                await showRewardPopup(res, {
+                    title: 'MUA VÉ KHIÊU CHIẾN',
+                    fallbackItems: [{ itemId: 1007, name: 'Vé Khiêu Chiến', icon: 1007, quality: 4, count: qty }],
+                });
             } catch (e) {
                 showToast(e.message || 'Không mua được vé.', true);
             }

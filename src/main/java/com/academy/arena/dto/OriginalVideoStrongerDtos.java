@@ -56,6 +56,9 @@ public final class OriginalVideoStrongerDtos {
             int maxCollectRecords,
             int personalCount,
             int maxPersonalRecords,
+            int reportLevelRange,
+            boolean hasRedDot,
+            boolean hasGuild,
             List<VideoSummaryDto> videos
     ) { }
 

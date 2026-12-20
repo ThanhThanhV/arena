@@ -116,8 +116,17 @@ public final class OriginalHeroExpansionDtos {
             List<OrbmentGemDto> gems
     ) {}
 
-    // E3 — Totem
-    public record TotemChoiceDto(int id, String name, String desc, int icon) {}
+    // E3 — Totem (Thẻ Tarot, Luật 86)
+    public record TotemChoiceDto(
+            int id,
+            String name,
+            String desc,
+            int icon,
+            Long equippedByHeroInstanceId,
+            String equippedByHeroName,
+            int equippedLevel,
+            int equippedGrade
+    ) {}
     public record TotemGradeDto(int grade, int maxLevel, String qualityName, String desc, boolean unlocked) {}
     public record TotemDto(
             boolean equipped,
@@ -129,12 +138,15 @@ public final class OriginalHeroExpansionDtos {
             int maxLevel,
             int grade,
             int maxGrade,
+            int quality,
             String qualityName,
             List<AttrDto> attributes,
             List<CostDto> levelUpCost,
             List<CostDto> gradeUpCost,
             boolean canLevelUp,
             boolean canGradeUp,
+            boolean canReset,
+            List<CostDto> resetRefundPreview,
             List<TotemGradeDto> grades,
             List<TotemChoiceDto> catalog
     ) {}

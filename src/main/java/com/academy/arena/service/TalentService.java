@@ -235,8 +235,7 @@ public class TalentService {
             throw new IllegalArgumentException("Vui lòng chọn vật phẩm Thiên Phú để trang bị.");
         }
         int requiredStars = getRequiredStarsForSlot(slotIndex);
-        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         HeroInstance hero = heroRepo.findByIdAndPlayerId(heroId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tướng #" + heroId));
 
@@ -286,8 +285,7 @@ public class TalentService {
     @Transactional
     public HeroDto unequipTalentSlot(Long heroId, int slotIndex) {
         getRequiredStarsForSlot(slotIndex);
-        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         HeroInstance hero = heroRepo.findByIdAndPlayerId(heroId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tướng #" + heroId));
 
@@ -307,8 +305,7 @@ public class TalentService {
      */
     @Transactional
     public TalentMergeResultDto mergeTalentItem(Long targetItemId) {
-        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         TalentItemInstance target = talentItemRepo.findByIdAndPlayerId(targetItemId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy vật phẩm Thiên Phú #" + targetItemId));
 
@@ -361,8 +358,7 @@ public class TalentService {
      */
     @Transactional
     public TalentMergeResultDto quickMergeTalentItem(Long targetItemId) {
-        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         TalentItemInstance target = talentItemRepo.findByIdAndPlayerId(targetItemId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy vật phẩm Thiên Phú #" + targetItemId));
 
@@ -493,8 +489,7 @@ public class TalentService {
     public TalentMergeResultDto mergeAllUnequipped(TalentCategory category,
                                                    TalentCode talentCode,
                                                    Integer maxTargetGrade) {
-        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         int targetCap = maxTargetGrade == null
                 ? TalentCode.MAX_GRADE
                 : Math.max(2, Math.min(TalentCode.MAX_GRADE, maxTargetGrade));
@@ -569,8 +564,7 @@ public class TalentService {
                     + "] không bán ở Tiệm Kỹ Năng (giống bản gốc) — nhận từ Ấn Ký hoặc sự kiện.");
         }
         int qty = Math.max(1, Math.min(10, count));
-        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayerForUpdate();
 
         if (currency == CraftCurrency.SIGIL_SHARD) {
             long totalShards = getShardPrice(talentCode) * qty;
@@ -615,8 +609,7 @@ public class TalentService {
      */
     @Transactional
     public SigilShardDecomposeResultDto decomposeTalentItems(Long itemId, int count) {
-        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         TalentItemInstance picked = talentItemRepo.findByIdAndPlayerId(itemId, profile.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy vật phẩm Thiên Phú #" + itemId));
         if (!isUnequipped(picked)) {

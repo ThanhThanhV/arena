@@ -224,8 +224,11 @@ public class GameApiController {
 
     @PostMapping("/sigils/{sigilId}/reforge")
     public SigilActionResultDto reforgeSigil(@PathVariable Long sigilId,
-                                             @RequestParam(defaultValue = "false") boolean lucky) {
-        return sigilService.reforgeSigil(sigilId, lucky);
+                                             @RequestParam(defaultValue = "false") boolean lucky,
+                                             @RequestParam(defaultValue = "false") boolean lockBase,
+                                             @RequestParam(defaultValue = "false") boolean lockSkill1,
+                                             @RequestParam(defaultValue = "false") boolean lockSkill2) {
+        return sigilService.reforgeSigil(sigilId, lucky, lockBase, lockSkill1, lockSkill2);
     }
 
     @PostMapping("/sigils/{sigilId}/save-reforge")

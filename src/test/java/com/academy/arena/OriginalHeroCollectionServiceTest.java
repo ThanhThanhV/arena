@@ -27,7 +27,7 @@ class OriginalHeroCollectionServiceTest {
         var acquisition = mock(OriginalHeroAcquisitionService.class);
         var player = new PlayerProfile();
         player.setId(77L);
-        when(bootstrap.getOrCreateDefaultPlayer()).thenReturn(player);
+        when(bootstrap.getOrCreateDefaultPlayerForUpdate()).thenReturn(player);
 
         var starter = new OriginalHeroInstance();
         starter.setId(902L);
@@ -61,7 +61,7 @@ class OriginalHeroCollectionServiceTest {
 
         var player = new PlayerProfile();
         player.setId(77L);
-        when(bootstrap.getOrCreateDefaultPlayer()).thenReturn(player);
+        when(bootstrap.getOrCreateDefaultPlayerForUpdate()).thenReturn(player);
 
         var tohka = new OriginalHeroInstance();
         tohka.setId(901L);
@@ -105,7 +105,7 @@ class OriginalHeroCollectionServiceTest {
         var acquisition = mock(OriginalHeroAcquisitionService.class);
         var player = new PlayerProfile();
         player.setId(88L);
-        when(bootstrap.getOrCreateDefaultPlayer()).thenReturn(player);
+        when(bootstrap.getOrCreateDefaultPlayerForUpdate()).thenReturn(player);
 
         var tohka = new OriginalHeroInstance();
         tohka.setId(901L);

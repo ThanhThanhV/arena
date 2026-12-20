@@ -4,7 +4,7 @@ import { itemCell, mountItem, openHvbvScreen, uiTex } from '../engine/csb-ui.js'
 import { emojiIconKey, packIcon, packItemKey } from '../engine/icon-pack.js';
 import { GameApi } from '../core/api.js';
 import { escapeHtml, fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
-import { openClassicInputModal, openComicConfirmModal, openShopBuyModal } from '../core/confirm.js';
+import { openClassicInputModal, openComicConfirmModal, openItemDetailModal, openShopBuyModal, showRewardPopup } from '../core/confirm.js';
 import { heroHeadUrl } from './heroes.js';
 
 const HERO_REWARD_MODELS = new Set(['444031', '144061']);
@@ -107,6 +107,7 @@ export async function openTasks() {
                         showToast(r?.message || `Đã mở rương mốc ${c.enlivenRequired}!`);
                         await refreshState();
                         await load();
+                        await showRewardPopup(r, { title: 'RƯƠNG SÔI NỔI', subtitle: `Mốc ${c.enlivenRequired} điểm sôi nổi`, fallbackItems: c.rewards });
                     } catch (err) { showToast(err.message || 'Không mở được rương sôi nổi', true); }
                 });
             };
@@ -155,7 +156,7 @@ export async function openTasks() {
                 if (rList.length) {
                     rList.slice(0, 4).forEach(it => {
                         const iconId = Number(it.icon || it.itemId || 0);
-                        const iconUrl = iconId >= 100000
+                        const iconUrl = (iconId >= 100000 && iconId < 1000000)
                             ? heroHeadUrl(iconId)
                             : `/classic-game/res/icon/Item/item_${iconId}.png`;
                         const cell = itemCell({
@@ -167,7 +168,13 @@ export async function openTasks() {
                         cell.style.position = 'relative';
                         cell.style.left = '';
                         cell.style.top = '';
-                        cell.title = `${it.name} ×${fmt(it.count)}`;
+                        cell.style.cursor = 'pointer';
+                        cell.style.pointerEvents = 'auto';
+                        cell.title = `${it.name} ×${fmt(it.count)} — Nhấp xem chi tiết`;
+                        cell.onclick = (ev) => {
+                            ev.stopPropagation();
+                            openItemDetailModal({ ...it, icon: iconUrl });
+                        };
                         rew.appendChild(cell);
                     });
                 } else {
@@ -201,6 +208,7 @@ export async function openTasks() {
                             showToast(res?.message || `Nhận: ${q.rewardSummary}`);
                             await refreshState();
                             await load();
+                            await showRewardPopup(res, { title: 'NHẬN THƯỞNG NHIỆM VỤ', subtitle: q.title, fallbackItems: q.rewards });
                         } catch (e) { showToast(e.message || 'Không nhận được', true); }
                     });
                 };
@@ -476,7 +484,7 @@ export async function openMail() {
                 }
                 holder.onclick = (ev) => {
                     ev.stopPropagation();
-                    showToast(`${a.name} ×${fmt(a.count)}`);
+                    openItemDetailModal({ ...a, icon: mailAttachmentIcon(a) });
                 };
                 rewardList.appendChild(holder);
             });
@@ -496,6 +504,7 @@ export async function openMail() {
                     dlg.close();
                     await refreshState();
                     draw();
+                    await showRewardPopup(res, { title: 'NHẬN ĐÍNH KÈM THƯ', subtitle: m.title, fallbackItems: m.attachments });
                 } catch (e) { showToast(e.message || 'Không nhận được', true); }
             }));
         }
@@ -522,6 +531,7 @@ export async function openMail() {
             if (res?.mailbox) box = res.mailbox;
             await refreshState();
             draw();
+            await showRewardPopup(res, { title: 'NHẬN TOÀN BỘ THƯ', subtitle: res?.message || '' });
         } catch (e) { showToast(e.message || 'Không nhận được', true); }
     }));
 
@@ -634,6 +644,10 @@ export async function openShop() {
                     showToast(r?.message || `Đã mua ${o.name}`);
                     await refreshState();
                     await load();
+                    await showRewardPopup(r, {
+                        title: 'MUA HÀNG THÀNH CÔNG',
+                        fallbackItems: [{ name: o.name, iconHtml: html, quality: o.discountPct > 0 ? 5 : 4, count: 1, desc: o.description }],
+                    });
                 } catch (e) { showToast(e.message || 'Không mua được', true); }
             });
         };
@@ -868,6 +882,10 @@ export async function openWelfare(initialTab = 'sign') {
                             showToast(r?.message || `Đã nhận ${m.itemName}!`);
                             await refreshState();
                             await load();
+                            await showRewardPopup(r, {
+                                title: 'QUÀ ONLINE',
+                                fallbackItems: [{ itemId: m.itemId, name: m.itemName, icon: m.icon || m.itemId, quality: m.quality || 4, count: m.count }],
+                            });
                         } catch (e) { showToast(e.message || 'Không nhận được Quà Online', true); }
                     });
                 };
@@ -981,6 +999,11 @@ export async function openWelfare(initialTab = 'sign') {
                             if (r?.overview) lastVip = r.overview;
                             await refreshState();
                             await load();
+                            await showRewardPopup(r, {
+                                title: `QUÀ ${v.displayLabel || `VIP ${lv}`}`,
+                                subtitle: v.title || '',
+                                fallbackItems: v.rewards,
+                            });
                         } catch (e) { showToast(e.message || 'Không nhận được quà VIP', true); }
                     });
                 };
@@ -1023,6 +1046,10 @@ export async function openWelfare(initialTab = 'sign') {
                                 if (r?.overview) lastSignin = r.overview;
                                 await refreshState();
                                 await load();
+                                await showRewardPopup(r, {
+                                    title: `RƯƠNG TÍCH LŨY ${sm.day} NGÀY`,
+                                    fallbackItems: sm.items,
+                                });
                             } catch (e) { showToast(e.message || 'Không nhận được rương tích lũy', true); }
                         });
                     };
@@ -1096,6 +1123,10 @@ export async function openWelfare(initialTab = 'sign') {
                             if (r?.overview) lastSignin = r.overview;
                             await refreshState();
                             await load();
+                            await showRewardPopup(r, {
+                                title: `ĐIỂM DANH NGÀY ${d.day}`,
+                                fallbackItems: [{ itemId: d.itemId, name: d.itemName, icon: iconUrl, quality: d.quality || 3, count: d.count }],
+                            });
                         } catch (e) { showToast(e.message || 'Không điểm danh được', true); }
                     });
                 };
@@ -1144,6 +1175,10 @@ export async function openWelfare(initialTab = 'sign') {
                         showToast(r?.message || `Đã nhận ngày ${d.day}: ${d.rewardSummary}`);
                         await refreshState();
                         await load();
+                        await showRewardPopup(r, {
+                            title: `ĐIỂM DANH NGÀY ${d.day}`,
+                            fallbackItems: [{ name: d.title, iconHtml: html, quality: d.day >= 7 ? 5 : 4, count: 1, desc: d.rewardSummary }],
+                        });
                     } catch (e) { showToast(e.message || 'Không điểm danh được', true); }
                 });
             };
@@ -1164,6 +1199,7 @@ export async function openWelfare(initialTab = 'sign') {
             showToast(r?.message || 'Đổi Giftcode thành công');
             await refreshState();
             await load();
+            await showRewardPopup(r, { title: 'QUÀ GIFTCODE', subtitle: r?.message || code.trim() });
         } catch (e) { showToast(e.message || 'Giftcode không hợp lệ', true); }
     }
 
@@ -1270,6 +1306,10 @@ export async function openGoldBuy() {
                 showToast(r?.message || `Đã nhận +${fmt(r.goldGained)} Vàng!`);
                 await refreshState();
                 await load();
+                await showRewardPopup(r, {
+                    title: 'MUA VÀNG THÀNH CÔNG',
+                    fallbackItems: [{ itemId: 8001, name: 'Vàng', icon: 8001, quality: 3, count: r?.goldGained || t.goldReward }],
+                });
             } catch (e) { showToast(e.message || 'Không mua được Vàng', true); }
         });
     }
@@ -1569,6 +1609,10 @@ export async function openShopCentre(initialTab = 'spirit', opts = {}) {
                                 showToast(r?.message || `Đã mua ${g.itemName}!`);
                                 await refreshState();
                                 await load();
+                                await showRewardPopup(r, {
+                                    title: 'MUA HÀNG THÀNH CÔNG',
+                                    fallbackItems: [{ itemId: g.itemId, name: g.itemName, icon: iconUrl, quality: g.quality || 3, count: Number(g.num || 1) * qty }],
+                                });
                             } catch (e) { showToast(e.message || 'Không mua được vật phẩm', true); }
                         });
                     };
@@ -1654,6 +1698,10 @@ export async function openShopCentre(initialTab = 'spirit', opts = {}) {
                             showToast(r?.message || `Đã đổi ${o.name}`);
                             await refreshState();
                             await load();
+                            await showRewardPopup(r, {
+                                title: 'ĐỔI QUÀ THÀNH CÔNG',
+                                fallbackItems: [{ name: o.name, iconHtml: imgHtml || '', quality: 4, count: 1, desc: o.description }],
+                            });
                         } catch (e) { showToast(e.message || 'Không thể đổi vật phẩm', true); }
                     });
                 };

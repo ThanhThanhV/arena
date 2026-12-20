@@ -36,6 +36,8 @@ import com.academy.arena.dto.OriginalHeroLoadoutDtos.RelicSellResultDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.RelicSynthesizeResultDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.RelicWashResultDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.RuneItemBriefDto;
+import com.academy.arena.dto.OriginalHeroLoadoutDtos.RuneRefineCostItemDto;
+import com.academy.arena.dto.OriginalHeroLoadoutDtos.RuneRefinePreviewDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.RuneRefineResultDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.RuneSlotStateDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.TalentBagBriefDto;
@@ -117,7 +119,13 @@ public class OriginalHeroLoadoutService {
     private OriginalEquipCompCatalog equipCompCatalog;
     private OriginalRewardService rewardService;
     private OriginalRisksService originalRisksService;
+    private com.academy.arena.domain.catalog.OriginalItemCatalog itemCatalog;
     private org.springframework.beans.factory.ObjectProvider<ResonanceService> resonanceServiceProvider;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setItemCatalog(com.academy.arena.domain.catalog.OriginalItemCatalog itemCatalog) {
+        this.itemCatalog = itemCatalog;
+    }
     private OriginalEquipComposeLogRepository equipComposeLogRepo;
 
     @Autowired(required = false)
@@ -170,8 +178,7 @@ public class OriginalHeroLoadoutService {
     @Transactional
     public OriginalEquipmentItemDto craftEquipment(int configId) {
         EquipmentItem def = equipmentCatalog.get(configId);
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         long goldCost = Math.max(1_000L, (long) def.sellPrice() * 4L);
         if (p.getGold() < goldCost) {
             throw new IllegalStateException("Không đủ Vàng để chế tạo " + def.name() + " (cần " + goldCost + ").");
@@ -192,8 +199,7 @@ public class OriginalHeroLoadoutService {
 
     @Transactional
     public OriginalEquipmentItemDto enhanceEquipment(long equipmentId) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalEquipmentInstance inst = equipRepo.findByIdAndPlayerId(equipmentId, p.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy trang bị."));
         if (inst.getEnhanceLevel() >= MAX_ENHANCE_LEVEL) {
@@ -222,7 +228,7 @@ public class OriginalHeroLoadoutService {
 
     @Transactional
     public OriginalHeroLoadoutDto equipEquipment(long instanceId, int slotIndex, long equipmentId) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(p.getId(), instanceId);
         OriginalHeroBaseProfile base = sourceCatalog.getBaseProfile(hero.getOriginalHeroId());
         if (slotIndex < 0 || slotIndex >= base.equipmentTypes().size()) {
@@ -258,7 +264,7 @@ public class OriginalHeroLoadoutService {
 
     @Transactional
     public OriginalHeroLoadoutDto unequipEquipment(long instanceId, int slotIndex) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(p.getId(), instanceId);
         equipRepo.findByPlayerIdAndEquippedOriginalHeroInstanceIdAndEquippedSlotIndex(p.getId(), hero.getId(), slotIndex)
                 .ifPresent(prev -> {
@@ -271,7 +277,7 @@ public class OriginalHeroLoadoutService {
 
     @Transactional
     public OriginalHeroLoadoutDto quickEquipEquipment(long instanceId) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(p.getId(), instanceId);
         OriginalHeroBaseProfile base = sourceCatalog.getBaseProfile(hero.getOriginalHeroId());
         List<OriginalEquipmentInstance> allItems = equipRepo.findByPlayerIdOrderByIdAsc(p.getId());
@@ -306,7 +312,7 @@ public class OriginalHeroLoadoutService {
 
     @Transactional
     public OriginalHeroLoadoutDto unequipAllEquipment(long instanceId) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(p.getId(), instanceId);
         for (OriginalEquipmentInstance eq : equipRepo.findByPlayerIdAndEquippedOriginalHeroInstanceIdOrderByEquippedSlotIndexAsc(p.getId(), hero.getId())) {
             eq.setEquippedOriginalHeroInstanceId(null);
@@ -320,7 +326,7 @@ public class OriginalHeroLoadoutService {
 
     @Transactional
     public OriginalHeroLoadoutDto equipRune(long instanceId, int slotIndex, long sigilId) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(p.getId(), instanceId);
         OriginalHeroBaseProfile base = sourceCatalog.getBaseProfile(hero.getOriginalHeroId());
         if (slotIndex < 0 || slotIndex >= base.runeSlots().size()) {
@@ -353,7 +359,7 @@ public class OriginalHeroLoadoutService {
 
     @Transactional
     public OriginalHeroLoadoutDto unequipRune(long instanceId, int slotIndex) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(p.getId(), instanceId);
         sigilRepo.findByPlayerIdAndEquippedOriginalHeroInstanceIdAndEquippedSlotIndex(p.getId(), hero.getId(), slotIndex)
                 .ifPresent(prev -> {
@@ -368,7 +374,7 @@ public class OriginalHeroLoadoutService {
 
     @Transactional
     public OriginalHeroLoadoutDto equipTalent(long instanceId, int slotIndex, long talentItemId) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(p.getId(), instanceId);
         OriginalHeroBaseProfile base = sourceCatalog.getBaseProfile(hero.getOriginalHeroId());
         List<OriginalHeroBaseProfile.TalentSlot> slots = base.talentSlots();
@@ -418,7 +424,7 @@ public class OriginalHeroLoadoutService {
      */
     @Transactional
     public TalentUpgradeResultDto upgradeTalent(long instanceId, int slotIndex) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(p.getId(), instanceId);
         TalentItemInstance eq = talentRepo
                 .findByPlayerIdAndEquippedOriginalHeroInstanceIdAndEquippedSlotIndex(p.getId(), hero.getId(), slotIndex)
@@ -488,7 +494,7 @@ public class OriginalHeroLoadoutService {
      */
     @Transactional
     public TalentForgetResultDto forgetTalent(long instanceId, int slotIndex) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(p.getId(), instanceId);
         TalentItemInstance eq = talentRepo
                 .findByPlayerIdAndEquippedOriginalHeroInstanceIdAndEquippedSlotIndex(p.getId(), hero.getId(), slotIndex)
@@ -540,7 +546,7 @@ public class OriginalHeroLoadoutService {
 
     @Transactional
     public OriginalHeroLoadoutDto unequipTalent(long instanceId, int slotIndex) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(p.getId(), instanceId);
         talentRepo.findByPlayerIdAndEquippedOriginalHeroInstanceIdAndEquippedSlotIndex(p.getId(), hero.getId(), slotIndex)
                 .ifPresent(prev -> {
@@ -555,7 +561,7 @@ public class OriginalHeroLoadoutService {
 
     @Transactional
     public OriginalHeroLoadoutDto equipRelic(long instanceId, long relicId) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(p.getId(), instanceId);
         RelicInstance relic = relicRepo.findByIdAndPlayerId(relicId, p.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy Bảo Khí."));
@@ -576,7 +582,7 @@ public class OriginalHeroLoadoutService {
 
     @Transactional
     public OriginalHeroLoadoutDto unequipRelic(long instanceId, long relicId) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(p.getId(), instanceId);
         RelicInstance relic = relicRepo.findByIdAndPlayerId(relicId, p.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy Bảo Khí."));
@@ -589,7 +595,7 @@ public class OriginalHeroLoadoutService {
 
     @Transactional
     public OriginalHeroLoadoutDto quickEquipRelics(long instanceId) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(p.getId(), instanceId);
         List<RelicInstance> all = relicRepo.findByPlayerIdOrderByIdAsc(p.getId());
         for (RelicSlotType slotType : RelicSlotType.values()) {
@@ -614,7 +620,7 @@ public class OriginalHeroLoadoutService {
 
     @Transactional
     public OriginalHeroLoadoutDto unequipAllRelics(long instanceId) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(p.getId(), instanceId);
         for (RelicInstance r : relicRepo.findByPlayerIdAndEquippedOriginalHeroInstanceId(p.getId(), hero.getId())) {
             r.setEquippedOriginalHeroInstanceId(null);
@@ -672,6 +678,74 @@ public class OriginalHeroLoadoutService {
         );
     }
 
+    /** Xem trước nguyên liệu & hiệu quả Tinh Luyện Ấn Ký (TAB_RuneRefine) trước khi người chơi bấm xác nhận. */
+    @Transactional(readOnly = true)
+    public RuneRefinePreviewDto getRuneRefinePreview(long sigilId) {
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayer();
+        SigilInstance sg = sigilRepo.findByIdAndPlayerId(sigilId, p.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy Ấn Ký."));
+        int curLv = sg.getRefineLevel();
+        boolean gradeOk = sg.getGrade() == SigilGrade.RED || sg.getGrade() == SigilGrade.GOLD;
+        boolean canRef = gradeOk && curLv < 3;
+        int nextLv = canRef ? curLv + 1 : curLv;
+
+        String nextBonusDesc = switch (nextLv) {
+            case 1 -> "Tinh luyện +1: +47.756 HP • +4.746 Công • +708 Thủ • +102 Tốc";
+            case 2 -> "Tinh luyện +2: +5% HP • +3% Công • +5% Thủ • +5% ST Bạo";
+            case 3 -> "Tinh luyện +3 (Tối đa): Nâng cấp toàn bộ kỹ năng Ấn Ký +1 bậc (tối đa IV)";
+            default -> "Ấn Ký không thể Tinh Luyện thêm.";
+        };
+
+        List<RuneRefineCostItemDto> costs = new ArrayList<>();
+        boolean hasAllItems = false;
+        if (canRef && c10Catalog != null) {
+            var def = c10Catalog.getRuneRefine(nextLv);
+            if (def != null && !def.cost().isEmpty()) {
+                hasAllItems = true;
+                for (int[] c : def.cost()) {
+                    if (c.length < 2 || c[1] <= 0) continue;
+                    int itemId = c[0];
+                    long req = c[1];
+                    long owned = switch (itemId) {
+                        case OriginalRewardService.GOLD -> p.getGold();
+                        case OriginalRewardService.DIAMOND -> p.getGems();
+                        case OriginalRewardService.SIGIL_SHARD -> p.getSigilShards();
+                        default -> rewardService != null ? rewardService.stackCount(p.getId(), itemId) : 0L;
+                    };
+                    if (owned < req) hasAllItems = false;
+                    var it = itemCatalog != null ? itemCatalog.get(itemId) : null;
+                    String nm = it != null ? it.name() : switch (itemId) {
+                        case 1056 -> "Tinh Thạch Ấn Ký";
+                        case 1057 -> "Đá Tinh Luyện";
+                        case OriginalRewardService.GOLD -> "Vàng";
+                        case OriginalRewardService.SIGIL_SHARD -> "Mảnh Ấn Ký";
+                        default -> "Vật phẩm #" + itemId;
+                    };
+                    long icon = it != null ? it.icon() : itemId;
+                    int quality = it != null ? it.quality() : 4;
+                    costs.add(new RuneRefineCostItemDto(itemId, nm, icon, quality, req, owned));
+                }
+            }
+        }
+        long fallbackGems = canRef ? nextLv * 200L : 0L;
+        boolean canPay = canRef && (hasAllItems || p.getGems() >= fallbackGems);
+        return new RuneRefinePreviewDto(
+                sg.getId(),
+                sg.getSigilType().getDisplayName(),
+                sg.getGrade().getDisplayName(),
+                curLv,
+                nextLv,
+                3,
+                canRef,
+                nextBonusDesc,
+                costs,
+                hasAllItems,
+                fallbackGems,
+                p.getGems(),
+                canPay
+        );
+    }
+
     /**
      * C10 — Tinh Luyện Ấn Ký Đỏ/Vàng theo TAB_RuneRefine (Lv.1..3):
      * - Dùng Đá Tinh Luyện (1057) & Tinh Thạch (1056) nếu đủ trong túi gốc, ngược lại cho phép bù bằng Kim Cương (200/400/600 KC).
@@ -679,7 +753,7 @@ public class OriginalHeroLoadoutService {
      */
     @Transactional
     public RuneRefineResultDto refineRune(long sigilId) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         SigilInstance sg = sigilRepo.findByIdAndPlayerId(sigilId, p.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy Ấn Ký."));
         if (sg.getGrade() != SigilGrade.RED && sg.getGrade() != SigilGrade.GOLD) {
@@ -745,7 +819,7 @@ public class OriginalHeroLoadoutService {
 
     @Transactional
     public RelicWashResultDto washRelic(long relicId, boolean highMode, boolean previewOnly) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         RelicInstance rl = relicRepo.findByIdAndPlayerId(relicId, p.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy Bảo Khí."));
         int gemCost = c10Catalog != null
@@ -781,7 +855,7 @@ public class OriginalHeroLoadoutService {
     /** F11 — TREASURE_REPLACE: Lưu thuộc tính Tẩy Luyện đang xem trước vào Bảo Khí. */
     @Transactional
     public RelicWashResultDto replaceRelicWash(long relicId) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         RelicInstance rl = relicRepo.findByIdAndPlayerId(relicId, p.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy Bảo Khí."));
         if (rl.getPendingSubStatType() == null || rl.getPendingSubStatValue() == null || rl.getPendingSubStatValue() <= 0) {
@@ -803,7 +877,7 @@ public class OriginalHeroLoadoutService {
      */
     @Transactional
     public RelicSynthesizeResultDto synthesizeRelic(long relicId) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         RelicInstance target = relicRepo.findByIdAndPlayerId(relicId, p.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy Bảo Khí."));
         int maxStars = Math.min(4, target.getGrade().getMaxStars());
@@ -853,7 +927,7 @@ public class OriginalHeroLoadoutService {
      */
     @Transactional
     public RelicExchangeResultDto exchangeRelic(long relicId, String targetSetName) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         RelicInstance rl = relicRepo.findByIdAndPlayerId(relicId, p.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy Bảo Khí."));
         if (rl.getGrade() != RelicGrade.LEGENDARY && rl.getGrade() != RelicGrade.PERFECT) {
@@ -897,7 +971,7 @@ public class OriginalHeroLoadoutService {
      */
     @Transactional
     public RelicSellResultDto sellRelic(long relicId) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         RelicInstance rl = relicRepo.findByIdAndPlayerId(relicId, p.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy Bảo Khí."));
         if (!RelicService.isUnequipped(rl)) {
@@ -973,7 +1047,7 @@ public class OriginalHeroLoadoutService {
             throw new IllegalArgumentException("Trang bị #" + targetConfigId + " không có công thức ghép TAB_EquipComp.");
         }
         int times = Math.max(1, Math.min(50, requestedTimes));
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         List<OriginalEquipmentInstance> fodders = equipRepo.findByPlayerIdOrderByIdAsc(p.getId()).stream()
                 .filter(e -> e.getEquippedOriginalHeroInstanceId() == null && e.getConfigId() == recipe.needConfigId())
                 .sorted(Comparator.comparingInt(OriginalEquipmentInstance::getEnhanceLevel).thenComparingLong(OriginalEquipmentInstance::getId))
@@ -1091,7 +1165,7 @@ public class OriginalHeroLoadoutService {
         if (equipCompCatalog == null) {
             throw new IllegalStateException("Catalog ghép trang bị chưa sẵn sàng.");
         }
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         int totalCreated = 0;
         long totalGold = 0L;
         List<OriginalEquipmentItemDto> created = new ArrayList<>();
@@ -1167,7 +1241,7 @@ public class OriginalHeroLoadoutService {
     @Transactional
     public EquipSmeltResultDto smeltLowEquipments(int maxQuality) {
         int safeMaxQ = Math.max(0, Math.min(4, maxQuality));
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         List<OriginalEquipmentInstance> targets = new ArrayList<>();
         long goldGain = 0L;
         long forgePoints = 0L;

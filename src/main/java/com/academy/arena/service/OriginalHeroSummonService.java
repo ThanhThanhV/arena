@@ -107,8 +107,7 @@ public class OriginalHeroSummonService {
         }
         SummonBanner targetBanner = banner == null ? SummonBanner.PREMIUM : banner;
 
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
-        profile = playerRepo.findByIdForUpdate(profile.getId()).orElseThrow();
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         ensureCapacity(profile.getId(), count);
 
         JsonNode bannerCfg = summonCatalog.getBanner(bannerConfigId(targetBanner, count));
@@ -213,8 +212,7 @@ public class OriginalHeroSummonService {
 
     @Transactional
     public OriginalSummonResultDto redeemLuckyBox() {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
-        profile = playerRepo.findByIdForUpdate(profile.getId()).orElseThrow();
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         ensureCapacity(profile.getId(), 1);
 
         if (profile.getSummonPoints() < luckyGoal) {

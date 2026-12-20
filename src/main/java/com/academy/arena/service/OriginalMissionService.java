@@ -211,7 +211,7 @@ public class OriginalMissionService {
 
     @Transactional
     public MissionOverviewDto getOverview() {
-        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalMissionState st = getOrResetState(player.getId());
         return buildOverview(player, st);
     }
@@ -265,9 +265,7 @@ public class OriginalMissionService {
 
     @Transactional
     public MissionClaimResultDto claimDaily(int missionId) {
-        PlayerProfile player = playerRepo.findByIdForUpdate(
-                        bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         DailyMission dm = missionCatalog.dailyById(missionId);
         if (dm == null) {
             throw new IllegalArgumentException("Không tìm thấy nhiệm vụ ngày #" + missionId);
@@ -297,9 +295,7 @@ public class OriginalMissionService {
 
     @Transactional
     public MissionClaimResultDto claimDailyActive(int chestId) {
-        PlayerProfile player = playerRepo.findByIdForUpdate(
-                        bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         DailyActiveChest chest = missionCatalog.dailyActiveById(chestId);
         if (chest == null) {
             throw new IllegalArgumentException("Không tìm thấy rương sôi nổi #" + chestId);
@@ -342,9 +338,7 @@ public class OriginalMissionService {
 
     @Transactional
     public MissionClaimResultDto claimAchievement(int achievementId) {
-        PlayerProfile player = playerRepo.findByIdForUpdate(
-                        bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         Achievement ach = missionCatalog.achievementById(achievementId);
         if (ach == null) {
             throw new IllegalArgumentException("Không tìm thấy thành tựu #" + achievementId);
@@ -376,9 +370,7 @@ public class OriginalMissionService {
 
     @Transactional
     public MissionClaimResultDto claimMainTask(int taskId) {
-        PlayerProfile player = playerRepo.findByIdForUpdate(
-                        bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         MainTask task = missionCatalog.mainTaskById(taskId);
         if (task == null) {
             throw new IllegalArgumentException("Không tìm thấy nhiệm vụ chính tuyến #" + taskId);

@@ -12,6 +12,7 @@ import com.academy.arena.dto.OriginalHeroLoadoutDtos.RelicExchangeResultDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.RelicSellResultDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.RelicSynthesizeResultDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.RelicWashResultDto;
+import com.academy.arena.dto.OriginalHeroLoadoutDtos.RuneRefinePreviewDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.RuneRefineResultDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.TalentForgetResultDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.TalentUpgradeResultDto;
@@ -138,6 +139,11 @@ public class OriginalHeroLoadoutApiController {
     @GetMapping("/c10-catalog")
     public C10CatalogSummaryDto c10Catalog() {
         return service.getC10CatalogSummary();
+    }
+
+    @GetMapping("/runes/{sigilId}/refine-preview")
+    public RuneRefinePreviewDto refineRunePreview(@PathVariable long sigilId) {
+        return service.getRuneRefinePreview(sigilId);
     }
 
     @PostMapping("/runes/{sigilId}/refine")

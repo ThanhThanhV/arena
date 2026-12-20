@@ -124,7 +124,7 @@ public class GameStateService {
 
     @Transactional
     public PlayerProfileDto getSummaryProfile() {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         int quickUsed = GameTime.today().equals(profile.getQuickBattleResetDate())
                 ? profile.getQuickBattleUsedToday() : 0;
         WelfareService.VipPerks vip = welfareService.getVipPerks(profile.getId());
@@ -154,7 +154,7 @@ public class GameStateService {
 
     @Transactional
     public GameStateDto getFullState() {
-        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         int quickUsed = GameTime.today().equals(profile.getQuickBattleResetDate())
                 ? profile.getQuickBattleUsedToday() : 0;
         WelfareService.VipPerks vip = welfareService.getVipPerks(profile.getId());

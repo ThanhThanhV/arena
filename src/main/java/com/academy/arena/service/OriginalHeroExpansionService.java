@@ -11,6 +11,8 @@ import com.academy.arena.dto.OriginalHeroExpansionDtos.*;
 import com.academy.arena.repository.OriginalHeroExpansionStateRepository;
 import com.academy.arena.repository.OriginalHeroInstanceRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
+import com.academy.arena.service.OriginalDropService.ItemStack;
+import com.academy.arena.service.OriginalRewardService.GrantedItem;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
@@ -76,8 +78,7 @@ public class OriginalHeroExpansionService {
     }
 
     private PlayerProfile lockedPlayer() {
-        return playerRepo.findByIdForUpdate(bootstrap.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        return bootstrap.getOrCreateDefaultPlayerForUpdate();
     }
 
     private OriginalHeroInstance requireOwnedHero(PlayerProfile p, long heroInstanceId) {
@@ -285,14 +286,57 @@ public class OriginalHeroExpansionService {
             }
         }
 
-        // 6. Totem
+        // 6. Totem (cộng dồn toàn bộ Lv.1..level và Grade 1..grade chuẩn UICardRaise:att)
         if (st.getTotemId() > 0) {
-            TotemLevel tl = catalog.totemLevel(st.getTotemId(), Math.max(1, st.getTotemLevel()));
-            if (tl != null) addPairs(sum, tl.attributes());
-            TotemGrade tg = catalog.totemGrade(st.getTotemId(), Math.max(1, st.getTotemGrade()));
-            if (tg != null) addPairs(sum, tg.attributes());
+            collectTotemAttrs(sum, st.getTotemId(), Math.max(1, st.getTotemLevel()), Math.max(1, st.getTotemGrade()));
         }
         return sum;
+    }
+
+    /** Cộng dồn thuộc tính Totem từ TAB_TotemLevel (1..level) + TAB_TotemGrade (1..grade) theo UICardRaise.lua:302-320. */
+    private void collectTotemAttrs(Map<Integer, Long> target, int totemId, int level, int grade) {
+        if (totemId <= 0) return;
+        for (int lv = 1; lv <= level; lv++) {
+            TotemLevel tl = catalog.totemLevel(totemId, lv);
+            if (tl != null) addPairs(target, tl.attributes());
+        }
+        for (TotemGrade tg : catalog.totemGrades(totemId)) {
+            if (tg.grade() <= grade) {
+                addPairs(target, tg.attributes());
+            }
+        }
+    }
+
+    /** Tính 100% vật liệu hoàn trả khi cài lại Thẻ Tarot theo Luật 86 #5 & UICardRaiseSell.lua:71-95. */
+    private List<Pair> computeTotemResetRefundPairs(int totemId, int level, int grade) {
+        if (totemId <= 0 || (level <= 1 && grade <= 1)) return List.of();
+        Map<Integer, Long> merged = new LinkedHashMap<>();
+        for (int lv = 1; lv < level; lv++) {
+            TotemLevel tl = catalog.totemLevel(totemId, lv);
+            if (tl != null) addPairs(merged, tl.cost());
+        }
+        for (TotemGrade tg : catalog.totemGrades(totemId)) {
+            if (tg.grade() < grade) {
+                addPairs(merged, tg.cost());
+            }
+        }
+        List<Pair> out = new ArrayList<>();
+        for (var e : merged.entrySet()) {
+            if (e.getKey() > 0 && e.getValue() != null && e.getValue() > 0) {
+                out.add(new Pair(e.getKey(), e.getValue()));
+            }
+        }
+        return out;
+    }
+
+    private List<GrantedItem> grantRefundPairs(PlayerProfile p, List<Pair> pairs) {
+        if (pairs == null || pairs.isEmpty()) return List.of();
+        List<ItemStack> stacks = pairs.stream()
+                .filter(pair -> pair.id() > 0 && pair.val() > 0)
+                .map(pair -> new ItemStack(pair.id(), pair.val()))
+                .toList();
+        if (stacks.isEmpty()) return List.of();
+        return rewards.grant(p, stacks).items();
     }
 
     private HeroExpansionBonus computeBonusFromState(OriginalHeroExpansionState st, int origHeroId) {
@@ -514,10 +558,10 @@ public class OriginalHeroExpansionService {
 
         List<OrbmentGemDto> gemDtos = catalog.allOrbmentGems().stream()
                 .map(g -> toGemDto(p, g))
-                .filter(g -> g.owned() > 0 || g.level() == 1)
+                .filter(g -> g.owned() > 0 || g.level() == 1 || g.level() == 10)
                 .toList();
 
-        List<CostDto> starCost = nextStar != null ? toCostDtos(p, nextStar.cost()) : List.of();
+        List<CostDto> starCost = (nextStar != null && curStar != null) ? toCostDtos(p, curStar.cost()) : List.of();
 
         return new OrbmentDto(
                 equipped != null,
@@ -559,31 +603,60 @@ public class OriginalHeroExpansionService {
 
         Map<Integer, Long> am = new LinkedHashMap<>();
         TotemLevel curL = equipped != null ? catalog.totemLevel(equipped.id(), level) : null;
-        if (curL != null) addPairs(am, curL.attributes());
-        if (curG != null) addPairs(am, curG.attributes());
+        if (equipped != null) {
+            collectTotemAttrs(am, equipped.id(), level, grade);
+        }
 
         List<CostDto> lvCost = (equipped != null && curL != null && level < maxLv) ? toCostDtos(p, curL.cost()) : List.of();
         List<CostDto> grCost = (equipped != null && curG != null && grade < maxGrade) ? toCostDtos(p, curG.cost()) : List.of();
+        boolean canReset = equipped != null && (level > 1 || grade > 1);
+        List<CostDto> refundPreview = canReset ? toCostDtos(p, computeTotemResetRefundPairs(equipped.id(), level, grade)) : List.of();
 
         List<TotemGradeDto> gradeDtos = grades.stream().map(g -> new TotemGradeDto(
                 g.grade(), g.maxLevel(), g.qualityName(), g.desc(), grade >= g.grade()
         )).toList();
 
+        // Luật 86 #2: Mỗi Thẻ Tarot là duy nhất trên toàn đội — tra cứu tướng đang gắn từng lá bài
+        Map<Long, String> heroNameById = new HashMap<>();
+        for (OriginalHeroInstance hi : heroRepo.findByPlayerIdOrderByIdAsc(p.getId())) {
+            var hj = heroCatalog.getHero(hi.getOriginalHeroId().intValue());
+            String nm = hj != null ? hj.path("name").asText("Anh Hùng #" + hi.getOriginalHeroId()) : "Anh Hùng #" + hi.getOriginalHeroId();
+            heroNameById.put(hi.getId(), nm);
+        }
+        Map<Integer, OriginalHeroExpansionState> holderByTotem = new HashMap<>();
+        for (OriginalHeroExpansionState os : stateRepo.findByPlayerId(p.getId())) {
+            if (os.getTotemId() > 0 && heroNameById.containsKey(os.getHeroInstanceId())) {
+                holderByTotem.putIfAbsent(os.getTotemId(), os);
+            }
+        }
+
         List<TotemChoiceDto> choices = catalog.allTotems().stream()
-                .map(t -> new TotemChoiceDto(t.id(), t.name(), t.desc(), t.icon()))
+                .map(t -> {
+                    OriginalHeroExpansionState holder = holderByTotem.get(t.id());
+                    return new TotemChoiceDto(
+                            t.id(), t.name(), t.desc(), t.icon(),
+                            holder != null ? holder.getHeroInstanceId() : null,
+                            holder != null ? heroNameById.get(holder.getHeroInstanceId()) : null,
+                            holder != null ? Math.max(1, holder.getTotemLevel()) : 1,
+                            holder != null ? Math.max(1, holder.getTotemGrade()) : 1
+                    );
+                })
                 .toList();
 
         return new TotemDto(
                 equipped != null,
                 equipped != null ? equipped.id() : 0,
-                equipped != null ? equipped.name() : "Chưa trang bị Totem",
+                equipped != null ? equipped.name() : "Chưa trang bị Thẻ Tarot",
                 equipped != null ? equipped.desc() : "",
                 equipped != null ? equipped.icon() : 0,
                 level, maxLv, grade, maxGrade,
+                curG != null ? curG.quality() : 3,
                 curG != null ? curG.qualityName() : "",
                 toAttrDtos(am), lvCost, grCost,
                 equipped != null && level < maxLv && !lvCost.isEmpty(),
                 equipped != null && level >= maxLv && grade < maxGrade,
+                canReset,
+                refundPreview,
                 gradeDtos, choices
         );
     }
@@ -924,9 +997,14 @@ public class OriginalHeroExpansionService {
         OriginalHeroExpansionState st = ensureState(p, hero);
         if (st.getOrbmentId() <= 0) throw new IllegalStateException("Chưa trang bị Máy Dẫn Lực.");
         OrbmentSpec os = catalog.orbment(st.getOrbmentId());
+        OrbmentStar cur = catalog.orbmentStar(os.starId(), Math.max(1, st.getOrbmentStar()));
         OrbmentStar next = catalog.orbmentStar(os.starId(), st.getOrbmentStar() + 1);
         if (next == null) throw new IllegalStateException("Máy Dẫn Lực đã đạt sao tối đa.");
-        consumePairs(p, next.cost());
+        if (cur != null && !cur.cost().isEmpty()) {
+            consumePairs(p, cur.cost());
+        } else if (!next.cost().isEmpty()) {
+            consumePairs(p, next.cost());
+        }
         st.setOrbmentStar(st.getOrbmentStar() + 1);
         playerRepo.save(p);
         stateRepo.save(st);
@@ -1004,21 +1082,98 @@ public class OriginalHeroExpansionService {
         OriginalHeroInstance hero = requireOwnedHero(p, heroInstanceId);
         OriginalHeroExpansionState st = ensureState(p, hero);
         if (totemId <= 0) {
+            List<GrantedItem> refunded = List.of();
+            if (st.getTotemId() > 0 && (st.getTotemLevel() > 1 || st.getTotemGrade() > 1)) {
+                refunded = grantRefundPairs(p, computeTotemResetRefundPairs(st.getTotemId(), st.getTotemLevel(), st.getTotemGrade()));
+                playerRepo.save(p);
+            }
             st.setTotemId(0);
             st.setTotemLevel(1);
             st.setTotemGrade(1);
             stateRepo.save(st);
-            return new ActionResultDto("Đã tháo Totem.", Map.of(), buildOverview(p, hero, st));
+            Map<String, Object> extra = new LinkedHashMap<>();
+            if (!refunded.isEmpty()) extra.put("rewards", refunded);
+            String msg = refunded.isEmpty()
+                    ? "Đã tháo Thẻ Tarot."
+                    : "Đã tháo Thẻ Tarot và hoàn trả 100% vật liệu đã cường hóa!";
+            return new ActionResultDto(msg, extra, buildOverview(p, hero, st));
         }
         TotemSpec ts = catalog.totem(totemId);
         if (ts == null) throw new IllegalArgumentException("Không tìm thấy Totem #" + totemId);
-        if (st.getTotemId() != totemId) {
-            st.setTotemId(totemId);
-            st.setTotemLevel(1);
-            st.setTotemGrade(1);
-            stateRepo.save(st);
+        if (st.getTotemId() == totemId) {
+            return new ActionResultDto("Anh Hùng đang trang bị Thẻ Tarot [" + ts.name() + "].",
+                    Map.of("totemId", totemId), buildOverview(p, hero, st));
         }
-        return new ActionResultDto("Đã trang bị Totem [" + ts.name() + "]!", Map.of("totemId", totemId), buildOverview(p, hero, st));
+
+        // 1. Nếu tướng hiện tại đang gắn một Thẻ Tarot khác đã nâng cấp/bậc -> hoàn trả 100% vật liệu (tránh mất trắng)
+        List<GrantedItem> refunded = List.of();
+        if (st.getTotemId() > 0 && (st.getTotemLevel() > 1 || st.getTotemGrade() > 1)) {
+            refunded = grantRefundPairs(p, computeTotemResetRefundPairs(st.getTotemId(), st.getTotemLevel(), st.getTotemGrade()));
+            playerRepo.save(p);
+        }
+
+        // 2. Luật 86 #2 & UICardSelect:wear — Thẻ Tarot là duy nhất: nếu tướng khác đang gắn thì chuyển sang (giữ nguyên Lv & Bậc)
+        int targetLevel = 1;
+        int targetGrade = 1;
+        Long transferredFromHeroId = null;
+        for (OriginalHeroExpansionState other : stateRepo.findByPlayerId(p.getId())) {
+            if (!Objects.equals(other.getHeroInstanceId(), heroInstanceId) && other.getTotemId() == totemId) {
+                targetLevel = Math.max(1, other.getTotemLevel());
+                targetGrade = Math.max(1, other.getTotemGrade());
+                transferredFromHeroId = other.getHeroInstanceId();
+                other.setTotemId(0);
+                other.setTotemLevel(1);
+                other.setTotemGrade(1);
+                stateRepo.save(other);
+                break;
+            }
+        }
+
+        st.setTotemId(totemId);
+        st.setTotemLevel(targetLevel);
+        st.setTotemGrade(targetGrade);
+        stateRepo.save(st);
+
+        Map<String, Object> extra = new LinkedHashMap<>();
+        extra.put("totemId", totemId);
+        extra.put("level", targetLevel);
+        extra.put("grade", targetGrade);
+        if (transferredFromHeroId != null) extra.put("transferredFromHeroId", transferredFromHeroId);
+        if (!refunded.isEmpty()) extra.put("rewards", refunded);
+
+        String msg = transferredFromHeroId != null
+                ? "Đã chuyển Thẻ Tarot [" + ts.name() + "] (Lv." + targetLevel + ") sang Anh Hùng này!"
+                : "Đã trang bị Thẻ Tarot [" + ts.name() + "]!";
+        if (!refunded.isEmpty()) {
+            msg += " (Đã hoàn trả 100% vật liệu của thẻ cũ.)";
+        }
+        return new ActionResultDto(msg, extra, buildOverview(p, hero, st));
+    }
+
+    @Transactional
+    public ActionResultDto resetTotem(long heroInstanceId) {
+        PlayerProfile p = lockedPlayer();
+        OriginalHeroInstance hero = requireOwnedHero(p, heroInstanceId);
+        OriginalHeroExpansionState st = ensureState(p, hero);
+        if (st.getTotemId() <= 0) {
+            throw new IllegalStateException("Chưa trang bị Thẻ Tarot.");
+        }
+        if (st.getTotemLevel() <= 1 && st.getTotemGrade() <= 1) {
+            throw new IllegalStateException("Thẻ Tarot đang ở Lv.1 bậc khởi đầu, chưa có vật liệu để cài lại.");
+        }
+        TotemSpec ts = catalog.totem(st.getTotemId());
+        List<Pair> refundPairs = computeTotemResetRefundPairs(st.getTotemId(), st.getTotemLevel(), st.getTotemGrade());
+        List<GrantedItem> granted = grantRefundPairs(p, refundPairs);
+        st.setTotemLevel(1);
+        st.setTotemGrade(1);
+        playerRepo.save(p);
+        stateRepo.save(st);
+        String name = ts != null ? ts.name() : ("#" + st.getTotemId());
+        return new ActionResultDto(
+                "Đã cài lại Thẻ Tarot [" + name + "] về Lv.1 và hoàn trả 100% vật liệu!",
+                Map.of("totemId", st.getTotemId(), "rewards", granted),
+                buildOverview(p, hero, st)
+        );
     }
 
     @Transactional

@@ -171,7 +171,7 @@ public class OriginalActivityService {
 
     @Transactional
     public OriginalActivityOverviewDto getOverview() {
-        PlayerProfile me = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile me = lockMe();
         OriginalActivityState st = loadOrCreateState(me.getId());
         return buildOverview(me, st);
     }
@@ -831,9 +831,7 @@ public class OriginalActivityService {
     // ------------------------------------------------------------------ Helpers
 
     private PlayerProfile lockMe() {
-        Long id = bootstrapService.getOrCreateDefaultPlayer().getId();
-        return playerRepo.findByIdForUpdate(id)
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        return bootstrapService.getOrCreateDefaultPlayerForUpdate();
     }
 
     private OriginalActivityState loadOrCreateState(Long playerId) {

@@ -5,6 +5,7 @@
 import { itemCell, mountItem, openHvbvScreen, stackPanel, uiTex } from '../engine/csb-ui.js';
 import { renderItemIcon } from '../engine/icons.js';
 import { GameApi } from '../core/api.js';
+import { showRewardPopup } from '../core/confirm.js';
 import { fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
 import { heroHeadUrl } from './heroes.js';
 
@@ -318,6 +319,7 @@ export async function openItemTips(it, after) {
                 }
                 await refreshState();
                 if (typeof after === 'function') after();
+                await showRewardPopup(r, { title: 'MỞ VẬT PHẨM', subtitle: it.name || '' });
             } catch (e) {
                 showToast(e.message || 'Không dùng được', true);
             }
@@ -337,6 +339,7 @@ export async function useHeroShards(s, after) {
             showToast(r?.message || `Đã ghép ${s.name}`);
             await refreshState();
             if (typeof after === 'function') after();
+            await showRewardPopup(r, { title: 'GHÉP MẢNH ANH HÙNG', subtitle: s.name || '' });
         } catch (e) {
             showToast(e.message || 'Không ghép được', true);
         }

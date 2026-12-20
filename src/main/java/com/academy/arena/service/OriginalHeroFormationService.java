@@ -70,8 +70,7 @@ public class OriginalHeroFormationService {
     @Transactional
     public FormationDto getFormation(int lineupTypeCode) {
         OriginalLineupType type = OriginalLineupType.fromCode(lineupTypeCode);
-        PlayerProfile bootstrapped = bootstrapService.getOrCreateDefaultPlayer();
-        PlayerProfile player = playerRepository.findByIdForUpdate(bootstrapped.getId()).orElse(bootstrapped);
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         if (type.isMainCampaign()) {
             return getOrInitializeMainFormation(player);
         }
@@ -94,8 +93,7 @@ public class OriginalHeroFormationService {
 
     @Transactional
     public List<FormationDto> listAllFormations() {
-        PlayerProfile bootstrapped = bootstrapService.getOrCreateDefaultPlayer();
-        PlayerProfile player = playerRepository.findByIdForUpdate(bootstrapped.getId()).orElse(bootstrapped);
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         List<FormationDto> list = new ArrayList<>();
         list.add(getOrInitializeMainFormation(player));
         if (modeLineupRepository != null) {
@@ -127,9 +125,7 @@ public class OriginalHeroFormationService {
             throw new IllegalArgumentException("Dữ liệu đội hình tướng gốc không hợp lệ.");
         }
 
-        PlayerProfile player = playerRepository.findByIdForUpdate(
-                        bootstrapService.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         if (!request.pattern().isOriginalApkArrangement()) {
             throw new IllegalArgumentException("Chỉ chấp nhận 6 trận pháp trong TAB_Arrangment của APK gốc.");
         }

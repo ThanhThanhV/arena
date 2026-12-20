@@ -97,8 +97,7 @@ public class OriginalBossService {
     }
 
     private PlayerProfile lockedPlayer() {
-        return playerRepo.findByIdForUpdate(bootstrap.getOrCreateDefaultPlayer().getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        return bootstrap.getOrCreateDefaultPlayerForUpdate();
     }
 
     private OriginalBossState stateOf(PlayerProfile player) {

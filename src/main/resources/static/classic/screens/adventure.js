@@ -3,7 +3,7 @@
 import { itemCell, openHvbvScreen, uiTex } from '../engine/csb-ui.js';
 import { GameApi } from '../core/api.js';
 import { fmtCompact, refreshState, showToast, state } from '../core/state.js';
-import { openComicConfirmModal, openRewardModal, openRuleModal } from '../core/confirm.js';
+import { openComicConfirmModal, openRewardModal, openRuleModal, showRewardPopup } from '../core/confirm.js';
 import { playBattle } from './battle.js';
 import { openLine } from './line.js';
 import { openRisks } from './risks.js';
@@ -563,6 +563,7 @@ async function sweep(type, all, difficulty = null) {
         await loadOverview();
         window.dispatchEvent(new Event('hvbv:refresh-adventure-dot'));
         window.dispatchEvent(new Event('hvbv:refresh-mission-dot'));
+        await showRewardPopup(r, { title: 'CÀN QUÉT PHÓ BẢN', subtitle: all ? 'Nhận thưởng càn quét tất cả' : '' });
     } catch (e) {
         showToast(e.message || 'Không càn quét được', true);
     } finally {

@@ -2,7 +2,7 @@
 import { itemCell, mountItem, openHvbvScreen, uiTex } from '../engine/csb-ui.js';
 import { emojiIconKey, packIcon } from '../engine/icon-pack.js';
 import { GameApi } from '../core/api.js';
-import { openClassicInputModal, openComicConfirmModal, openRuleModal, openShopBuyModal } from '../core/confirm.js';
+import { openClassicInputModal, openComicConfirmModal, openRuleModal, openShopBuyModal, showRewardPopup } from '../core/confirm.js';
 import { fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
 import { openSpaceProfile } from './account.js';
 import { playBattle } from './battle.js';
@@ -797,10 +797,11 @@ async function openGuildSkill(initialOv, syncOverview) {
         if (!ok) return;
         await withActionLock(async () => {
             try {
-                await GameApi.resetGuildTech();
+                const res = await GameApi.resetGuildTech();
                 showToast('Đã đặt lại kỹ năng Bang và hoàn trả 100% Xu Bang!');
                 const next = await syncOverview();
                 if (next) { ov = next; draw(); }
+                await showRewardPopup(res, { title: 'HOÀN TRẢ KỸ NĂNG BANG', subtitle: 'Hoàn trả 100% Xu Bang' });
             } catch (e) { showToast(e.message || 'Không thể đặt lại kỹ năng Bang', true); }
         });
     });
@@ -990,6 +991,10 @@ async function openGuildShop(initialOv, syncOverview) {
                             showToast(r?.message || `Đã đổi ${o.name}`);
                             const next = await syncOverview();
                             if (next) { ov = next; draw(); }
+                            await showRewardPopup(r, {
+                                title: 'ĐỔI QUÀ TIỆM BANG',
+                                fallbackItems: [{ name: o.name, iconHtml: imgHtml || '', quality: 4, count: 1, desc: o.description }],
+                            });
                         } catch (e) { showToast(e.message || 'Không thể đổi vật phẩm', true); }
                     });
                 };

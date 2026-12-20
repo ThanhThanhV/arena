@@ -121,7 +121,7 @@ public class OriginalHeroSoulService {
     @Transactional
     public SoulOverviewDto openHole(long instanceId, int position, Long fodderHeroId, Integer fodderItemId) {
         validatePosition(position);
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(p.getId(), instanceId);
         OriginalHeroBaseProfile base = sourceCatalog.getBaseProfile(hero.getOriginalHeroId());
         assertMutableEligible(p.getId(), hero, base);
@@ -177,7 +177,7 @@ public class OriginalHeroSoulService {
     @Transactional
     public SoulOverviewDto upgradeHole(long instanceId, int position) {
         validatePosition(position);
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(p.getId(), instanceId);
         OriginalHeroBaseProfile base = sourceCatalog.getBaseProfile(hero.getOriginalHeroId());
         assertMutableEligible(p.getId(), hero, base);
@@ -225,7 +225,7 @@ public class OriginalHeroSoulService {
     @Transactional
     public SoulOverviewDto recastHole(long instanceId, int position) {
         validatePosition(position);
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(p.getId(), instanceId);
         OriginalHeroBaseProfile base = sourceCatalog.getBaseProfile(hero.getOriginalHeroId());
         if (isResonating(p.getId(), hero.getId())) {

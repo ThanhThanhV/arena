@@ -124,7 +124,7 @@ public class OriginalArtifactService {
 
     @Transactional
     public OverviewDto overview() {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalArtifactState st = ensureInitialized(p);
         return buildOverview(p, st);
     }
@@ -132,7 +132,7 @@ public class OriginalArtifactService {
     @Transactional
     public ActionResultDto unlock(int artifactId) {
         OriginalArtifactCatalog.ArtifactDef def = requireDef(artifactId);
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalArtifactState st = ensureInitialized(p);
         Map<Integer, ArtEntry> map = parseEntries(st);
         ArtEntry e = map.computeIfAbsent(artifactId, k -> new ArtEntry());
@@ -156,7 +156,7 @@ public class OriginalArtifactService {
 
     @Transactional
     public ActionResultDto equip(int artifactId) {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalArtifactState st = ensureInitialized(p);
         if (artifactId == 0) {
             st.setEquippedArtifactId(0);
@@ -180,7 +180,7 @@ public class OriginalArtifactService {
     @Transactional
     public ActionResultDto levelUp(int artifactId, boolean oneKey) {
         OriginalArtifactCatalog.ArtifactDef def = requireDef(artifactId);
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalArtifactState st = ensureInitialized(p);
         Map<Integer, ArtEntry> map = parseEntries(st);
         ArtEntry e = requireUnlocked(map, artifactId, def);
@@ -222,7 +222,7 @@ public class OriginalArtifactService {
     @Transactional
     public ActionResultDto skillUp(int artifactId) {
         OriginalArtifactCatalog.ArtifactDef def = requireDef(artifactId);
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalArtifactState st = ensureInitialized(p);
         Map<Integer, ArtEntry> map = parseEntries(st);
         ArtEntry e = requireUnlocked(map, artifactId, def);
@@ -251,7 +251,7 @@ public class OriginalArtifactService {
     @Transactional
     public ActionResultDto refine(int artifactId) {
         OriginalArtifactCatalog.ArtifactDef def = requireDef(artifactId);
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalArtifactState st = ensureInitialized(p);
         Map<Integer, ArtEntry> map = parseEntries(st);
         ArtEntry e = requireUnlocked(map, artifactId, def);
@@ -277,7 +277,7 @@ public class OriginalArtifactService {
     @Transactional
     public ActionResultDto seal(int artifactId, int count) {
         OriginalArtifactCatalog.ArtifactDef def = requireDef(artifactId);
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalArtifactState st = ensureInitialized(p);
         Map<Integer, ArtEntry> map = parseEntries(st);
         ArtEntry e = requireUnlocked(map, artifactId, def);
@@ -303,7 +303,7 @@ public class OriginalArtifactService {
     @Transactional
     public ActionResultDto recast(int artifactId) {
         OriginalArtifactCatalog.ArtifactDef def = requireDef(artifactId);
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalArtifactState st = ensureInitialized(p);
         Map<Integer, ArtEntry> map = parseEntries(st);
         ArtEntry e = requireUnlocked(map, artifactId, def);
@@ -423,7 +423,7 @@ public class OriginalArtifactService {
 
     @Transactional
     public WishOverviewDto getWishOverview() {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalArtifactState st = ensureInitialized(p);
         return buildWishOverview(p, st, null);
     }
@@ -432,7 +432,7 @@ public class OriginalArtifactService {
     @Transactional
     public WishOverviewDto reopenArtifact() {
         if (wishCatalog == null) throw new IllegalStateException("Chưa nạp dữ liệu Giải Phong Ấn Thần Khí.");
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalArtifactState st = ensureInitialized(p);
         WishState w = parseWish(st);
         if (w.reopenLv >= wishCatalog.maxReopenLv()) {
@@ -467,7 +467,7 @@ public class OriginalArtifactService {
     @Transactional
     public WishOverviewDto blessArtifact() {
         if (wishCatalog == null) throw new IllegalStateException("Chưa nạp dữ liệu Chúc Phúc Thần Khí.");
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalArtifactState st = ensureInitialized(p);
         WishState w = parseWish(st);
         if (p.getPlayerLevel() < wishCatalog.unlockRoleLv()) {
@@ -519,7 +519,7 @@ public class OriginalArtifactService {
             throw new IllegalArgumentException("Vật phẩm #" + smeltItemId + " không nằm trong bảng Luyện Hóa Thần Khí.");
         }
         int qty = Math.max(1, Math.min(999, count));
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalArtifactState st = ensureInitialized(p);
         long owned = getItemOwned(p, smeltItemId);
         if (owned < qty) {
@@ -541,7 +541,7 @@ public class OriginalArtifactService {
     /** Luật 117: Tổng quan Ain Grande / Aincrad (100 tầng × 10 ải, mở ở Lv.90). */
     @Transactional
     public AincradOverviewDto getAincradOverview() {
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalArtifactState st = ensureInitialized(p);
         return buildAincradOverview(p, st, null);
     }
@@ -557,7 +557,7 @@ public class OriginalArtifactService {
         if (wishCatalog == null || monsterBattles == null || teamBuilder == null) {
             throw new IllegalStateException("Chưa nạp đủ cấu hình chiến đấu Ain Grande.");
         }
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalArtifactState st = ensureInitialized(p);
         if (p.getPlayerLevel() < wishCatalog.unlockRoleLv()) {
             throw new org.springframework.web.server.ResponseStatusException(
@@ -648,7 +648,7 @@ public class OriginalArtifactService {
             case 3 -> 10;
             default -> throw new IllegalArgumentException("Rương Ain Grande phải là 1, 2 hoặc 3.");
         };
-        PlayerProfile p = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId()).orElseThrow();
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalArtifactState st = ensureInitialized(p);
         WishState w = parseWish(st);
         if (w.ainStageCleared < reqStage) {

@@ -8,6 +8,7 @@ import com.academy.arena.repository.OriginalHeroInstanceRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -41,7 +42,7 @@ public class OriginalHeroAcquisitionService {
 
     @Transactional
     public TutorialRewardDto grantTutorialFirstSummon() {
-        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayer();
+        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         var reward = acquisitionCatalog.getTutorialFirstSummon();
         var existing = instanceRepository
                 .findFirstByPlayerIdAndOriginalHeroIdOrderByIdAsc(player.getId(), reward.originalHeroId());
@@ -60,6 +61,11 @@ public class OriginalHeroAcquisitionService {
             formationService.ensureHeroDeployedIfEmpty(player.getId(), created.getId());
         }
         return toReward(created, reward);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public TutorialRewardDto grantTutorialFirstSummonInNewTx() {
+        return grantTutorialFirstSummon();
     }
 
     private TutorialRewardDto toReward(

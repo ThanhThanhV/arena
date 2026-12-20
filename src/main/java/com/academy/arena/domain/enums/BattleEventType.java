@@ -12,6 +12,7 @@ public enum BattleEventType {
     PASSIVE_TRIGGER,
     ARTIFACT_SKILL,
     DUEL_DISK_SKILL,
+    TRANSFORM,
     DEATH,
     BATTLE_END
 }

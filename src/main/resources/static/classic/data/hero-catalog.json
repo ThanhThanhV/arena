@@ -27,14 +27,14 @@
   "withDraw": 96,
   "skinWithSpine": 131,
   "skillCount": 334,
-  "skillIconsAvailable": 334,
-  "missingSkillData": [],
   "extraSkillCount": 3,
+  "skillIconsAvailable": 334,
   "playableHeroCount": 95,
   "nonPlayableHeroIds": [
    12408,
    52512
-  ]
+  ],
+  "missingSkillData": []
  },
  "heroes": [
   {
@@ -54,7 +54,10 @@
    "quality": 6,
    "sequence": 120201,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 112020,
    "skillIds": [
     112021,
     112022
@@ -62,21 +65,23 @@
    "skills": [
     {
      "id": 112021,
+     "groupId": 112021,
      "name": "Bắn Gai Nhọn",
      "description": "Alex dùng vuốt sắc bắn ra gai nhọn, gây cho đơn vị phía trước 200% ST vật lý, có 50% tỷ lệ kèm hiệu quả giảm tốc, duy trì 2 lượt",
      "icon": 1120211,
-     "iconAvailable": true,
-     "groupId": 112021
+     "iconAvailable": true
     },
     {
      "id": 112022,
+     "groupId": 112022,
      "name": "Cơ Thể Virut",
      "description": "Alex thể trạng tăng mạnh nhờ virut, tấn công tăng 10%, HP tăng 5%",
      "icon": 1120221,
-     "iconAvailable": true,
-     "groupId": 112022
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "112021",
    "model": "sanim_112021",
    "modelAvailable": true,
@@ -88,11 +93,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 112020,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 11407,
@@ -111,7 +112,10 @@
    "quality": 12,
    "sequence": 140601,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 114070,
    "skillIds": [
     114071,
     114072,
@@ -120,29 +124,31 @@
    "skills": [
     {
      "id": 114071,
+     "groupId": 114071,
      "name": "Virtuous Contract Tập Kích",
      "description": "Dùng Virtuous Contract tấn công thần tốc vào kẻ địch có HP thấp nhất, gây ra 150% S.Thương vật lý, có 30% kèm trạng thái {Phá Giáp}, duy trì 2 lượt",
      "icon": 1140711,
-     "iconAvailable": true,
-     "groupId": 114071
+     "iconAvailable": true
     },
     {
      "id": 114072,
+     "groupId": 114072,
      "name": "Robot Chiến",
      "description": "Robot hình thái Battle tạo ra để chiến đấu, tấn công tăng 10%, bạo kích tăng 5%, bạo thương tăng 10%",
      "icon": 1140721,
-     "iconAvailable": true,
-     "groupId": 114072
+     "iconAvailable": true
     },
     {
      "id": 114073,
+     "groupId": 114073,
      "name": "Virtuous Treaty Tấn Công",
      "description": "Dùng Virtuous Treaty tấn công liên tục vào kẻ địch có HP thấp nhất, gây ra 200% S.Thương vật lý, hồi cho bản thân 30% HP sát thương, lần tấn công này có thêm 10% bạo kích",
      "icon": 1140731,
-     "iconAvailable": true,
-     "groupId": 114073
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "114071",
    "model": "sanim_114071",
    "modelAvailable": true,
@@ -154,11 +160,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 114070,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 11512,
@@ -170,14 +172,17 @@
    "raceName": "Phong",
    "type": 1,
    "typeName": "Chiến Binh",
-   "typeInfo": "Chiến Binh (Kế thừa, bộc phát)",
+   "typeInfo": "Chiến Binh (Tự trị liệu, kế thừa, bộc phát)",
    "typeShow": "Chiến Binh",
    "heroGroup": 11512,
    "initialStar": 5,
    "quality": 16,
    "sequence": 156005,
    "isCoreHero": 1,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 115120,
    "skillIds": [
     115121,
     115122,
@@ -187,37 +192,39 @@
    "skills": [
     {
      "id": 115121,
+     "groupId": 115121,
      "name": "Bình Tĩnh Chống Địch",
      "description": "Kỹ năng này bỏ qua khống chế, thanh tẩy tất cả hiệu quả tiêu cực của bản thân, tăng 20% bạo kích và 15% miễn S.Thương, duy trì 2 lượt, trong thời gian này miễn dịch tất cả hiệu quả khống chế",
      "icon": 1151211,
-     "iconAvailable": true,
-     "groupId": 115121
+     "iconAvailable": true
     },
     {
      "id": 115122,
+     "groupId": 115122,
      "name": "Trái Tim Quyết Chiến",
      "description": "Để bảo vệ người thân quan trọng nhất, có trái tim quyết chiến, tấn công tăng 20%, HP tăng 10%, bạo kích tăng 5%",
      "icon": 1151221,
-     "iconAvailable": true,
-     "groupId": 115122
+     "iconAvailable": true
     },
     {
      "id": 115123,
+     "groupId": 115123,
      "name": "Trảm Kích Nộ Khí",
      "description": "Gây cho đơn vị phía trước 3 lần 106% S.Thương vật lý, cứ 3 tầng {Ấn Ký Mikasa} tăng thêm 1 lần trảm kích (Tối đa 2 lần, tổng 5 liên kích), đòn trảm kích cuối sẽ gây sát thương lan lên tối đa 2 đơn vị ở gần mục tiêu, Ấn Ký Mikasa sẽ mất đi sau khi dừng hành động",
      "icon": 1151231,
-     "iconAvailable": true,
-     "groupId": 115123
+     "iconAvailable": true
     },
     {
      "id": 115124,
+     "groupId": 115124,
      "name": "Huyết Thống Mikasa",
      "description": "Gia Tộc Mikasa có lực chiến đấu cực mạnh, mỗi khi bị tấn công, bản thân nhận 1 hiệu quả {Ấn Ký Mikasa}, {Ấn Ký Mikasa} tăng tấn công cho bản thân, hiệu quả được cộng dồn, mỗi tầng tăng 1% tấn công, tối đa được cộng dồn 10 tầng",
      "icon": 1151241,
-     "iconAvailable": true,
-     "groupId": 115124
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "115121",
    "model": "sanim_115121",
    "modelAvailable": true,
@@ -240,11 +247,7 @@
      "type": 4,
      "hasSpine": true
     }
-   ],
-   "normalAttackId": 115120,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   ]
   },
   {
    "id": 11513,
@@ -256,14 +259,17 @@
    "raceName": "Phong",
    "type": 1,
    "typeName": "Chiến Binh",
-   "typeInfo": "Chiến Binh (Truy kích, giảm trị liệu)",
+   "typeInfo": "Chiến Binh (Phá giáp, cấm hồn)",
    "typeShow": "Chiến Binh",
    "heroGroup": 11513,
    "initialStar": 5,
    "quality": 15,
    "sequence": 153006,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 115130,
    "skillIds": [
     115131,
     115132,
@@ -273,37 +279,39 @@
    "skills": [
     {
      "id": 115131,
+     "groupId": 115131,
      "name": "Trảm Lốc Xoáy",
      "description": "Vung song đao trảm lốc xoáy lên mục tiêu, tấn công đơn vị ngẫu nhiên hàng giữa, hàng trước và gây ra 181% S.Thương vật lý, lần tấn công này bỏ qua 20% phòng thủ",
      "icon": 1151311,
-     "iconAvailable": true,
-     "groupId": 115131
+     "iconAvailable": true
     },
     {
      "id": 115132,
+     "groupId": 115132,
      "name": "Thiết Bị Cơ Động",
      "description": "Khối Thiết Bị Cơ Động đặc thù giúp tăng mạnh năng lực hành động, lực công tăng 15%, tỉ lệ bạo kích tăng 5%, bạo thương tăng 10%",
      "icon": 1151321,
-     "iconAvailable": true,
-     "groupId": 115132
+     "iconAvailable": true
     },
     {
      "id": 115133,
+     "groupId": 115133,
      "name": "Đôi Cánh Tự Do",
      "description": "Sử dụng khối Thiết Bị Cơ Động để tấn công bay trong trận chiến, gây 240% S.Thương vật lý cho đơn vị có HP thấp nhất phe địch, giảm 50% hiệu quả được trị liệu của mục tiêu (không thể cộng dồn), duy trì 2 lượt",
      "icon": 1151331,
-     "iconAvailable": true,
-     "groupId": 115133
+     "iconAvailable": true
     },
     {
      "id": 115134,
+     "groupId": 115134,
      "name": "Tay Trái Cầm Đao",
      "description": "Levi tay trái cầm đao, khi vung đao có thể truyền hết sức mạnh toàn thân vào cổ tay, gây ra sát thương lớn hơn cho địch, sát thương tăng 5%, mục tiêu bị tiêu diệt bởi {Đôi Cánh Tự Do} có 60% tỉ lệ không thể được hồi sinh",
      "icon": 1151341,
-     "iconAvailable": true,
-     "groupId": 115134
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "115131",
    "model": "sanim_115131",
    "modelAvailable": true,
@@ -315,11 +323,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 115130,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 11514,
@@ -338,7 +342,10 @@
    "quality": 16,
    "sequence": 156007,
    "isCoreHero": 1,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 115140,
    "skillIds": [
     115141,
     115142,
@@ -348,37 +355,39 @@
    "skills": [
     {
      "id": 115141,
+     "groupId": 115141,
      "name": "Đấm Thường Liên Hoàn",
      "description": "Saitama sử dụng đấm thường liên hoàn, gây 146% S.Thương vật lý cho 2 đơn vị ngẫu nhiên hàng giữa và sau phe địch, 35% tỉ lệ kèm trạng thái {Trầm mặc}, duy trì 1 lượt; nếu mục tiêu làm nghề Pháp Sư, sát thương tăng 30%",
      "icon": 1151411,
-     "iconAvailable": true,
-     "groupId": 115141
+     "iconAvailable": true
     },
     {
      "id": 115142,
+     "groupId": 115142,
      "name": "Kiên Trì Rèn Luyện",
      "description": "Mỗi ngày Saitama chống đẩy 100 lần, gập bụng 100 lần, squat 100 lần, chạy 10km, tấn công tăng 20%, tỉ lệ bạo kích tăng 10%",
      "icon": 1151421,
-     "iconAvailable": true,
-     "groupId": 115142
+     "iconAvailable": true
     },
     {
      "id": 115143,
+     "groupId": 115143,
      "name": "Cú Đấm Nghiêm Túc",
      "description": "Saitama sử dụng cú đấm nghiêm túc, gây 261% S.Thương vật lý cho đơn thể có HP thấp nhất phe địch; nếu mục tiêu có HP thấp hơn 30%, sát thương tăng 15%; nếu tiêu diệt mục tiêu, sẽ hồi HP bằng 15% HP tối đa của bản thân",
      "icon": 1151431,
-     "iconAvailable": true,
-     "groupId": 115143
+     "iconAvailable": true
     },
     {
      "id": 115144,
+     "groupId": 115144,
      "name": "Giác Ngộ Anh Hùng",
      "description": "Saitama có giác ngộ anh hùng, khi bản thân là đơn vị tấn công đầu tiên ở phe ta thì lần tấn công này sẽ kèm thêm 15% sát thương; nếu không mỗi lần tấn công có 40% tỉ lệ tấn công ngẫu nhiên thêm 1 mục tiêu, gây 80% sát thương, duy trì đến khi lượt này kết thúc",
      "icon": 1151441,
-     "iconAvailable": true,
-     "groupId": 115144
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "115141",
    "model": "sanim_115141",
    "modelAvailable": true,
@@ -401,11 +410,7 @@
      "type": 4,
      "hasSpine": true
     }
-   ],
-   "normalAttackId": 115140,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   ]
   },
   {
    "id": 12408,
@@ -424,7 +429,10 @@
    "quality": 10,
    "sequence": 0,
    "isCoreHero": 0,
+   "playable": false,
+   "playableKind": "placeholder",
    "skinId": 0,
+   "normalAttackId": 114070,
    "skillIds": [
     114071,
     114072,
@@ -433,29 +441,31 @@
    "skills": [
     {
      "id": 114071,
+     "groupId": 114071,
      "name": "Virtuous Contract Tập Kích",
      "description": "Dùng Virtuous Contract tấn công thần tốc vào kẻ địch có HP thấp nhất, gây ra 150% S.Thương vật lý, có 30% kèm trạng thái {Phá Giáp}, duy trì 2 lượt",
      "icon": 1140711,
-     "iconAvailable": true,
-     "groupId": 114071
+     "iconAvailable": true
     },
     {
      "id": 114072,
+     "groupId": 114072,
      "name": "Robot Chiến",
      "description": "Robot hình thái Battle tạo ra để chiến đấu, tấn công tăng 10%, bạo kích tăng 5%, bạo thương tăng 10%",
      "icon": 1140721,
-     "iconAvailable": true,
-     "groupId": 114072
+     "iconAvailable": true
     },
     {
      "id": 114073,
+     "groupId": 114073,
      "name": "Virtuous Treaty Tấn Công",
      "description": "Dùng Virtuous Treaty tấn công liên tục vào kẻ địch có HP thấp nhất, gây ra 200% S.Thương vật lý, hồi cho bản thân 30% HP sát thương, lần tấn công này có thêm 10% bạo kích",
      "icon": 1140731,
-     "iconAvailable": true,
-     "groupId": 114073
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "114071",
    "model": "sanim_114071",
    "modelAvailable": true,
@@ -467,12 +477,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 114070,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": false,
-   "playableKind": "placeholder"
+   "skins": []
   },
   {
    "id": 12515,
@@ -491,7 +496,10 @@
    "quality": 15,
    "sequence": 154008,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 125150,
    "skillIds": [
     125151,
     125152,
@@ -501,37 +509,39 @@
    "skills": [
     {
      "id": 125151,
+     "groupId": 125151,
      "name": "Cú Đấm Thiên Đường",
      "description": "Hấp thu sức mạnh thần thánh xung quanh xét xử kẻ địch, gây 172% S.Thương ma pháp cho đơn thể phe địch phía trước, 60% tỉ lệ kèm hiệu quả {Cấm Trị Liệu}",
      "icon": 1251511,
-     "iconAvailable": true,
-     "groupId": 125151
+     "iconAvailable": true
     },
     {
      "id": 125152,
+     "groupId": 125152,
      "name": "Thiên Sứ Thần Quản",
      "description": "Angemon phụ trách bảo vệ luật pháp của Digital World, tấn công tăng 15%, HP tăng 5%",
      "icon": 1251521,
-     "iconAvailable": true,
-     "groupId": 125152
+     "iconAvailable": true
     },
     {
      "id": 125153,
+     "groupId": 125153,
      "name": "Cổng Thiên Đường",
      "description": "Triệu hồi Cổng Thiên Đường, tịnh hóa mọi điều đen tối trên thế gian, gây 131% S.Thương ma pháp cho 3 kẻ địch ngẫu nhiên, sát thương mà mục tiêu có tốc độ thấp hơn bản thân phải chịu tăng 15%",
      "icon": 1251531,
-     "iconAvailable": true,
-     "groupId": 125153
+     "iconAvailable": true
     },
     {
      "id": 125154,
+     "groupId": 125154,
      "name": "Thiên Sứ Phán Quyết",
      "description": "Angemon xét xử kẻ địch, tăng 15% sát thương đối với đơn vị có HP cao hơn 70%",
      "icon": 1251541,
-     "iconAvailable": true,
-     "groupId": 125154
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "125151",
    "model": "sanim_125151",
    "modelAvailable": true,
@@ -543,11 +553,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 125150,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 12516,
@@ -566,7 +572,10 @@
    "quality": 13,
    "sequence": 151609,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 125160,
    "skillIds": [
     125161,
     125162,
@@ -575,29 +584,31 @@
    "skills": [
     {
      "id": 125161,
+     "groupId": 125161,
      "name": "Tử Quang Thiên Đường",
      "description": "Angewomon tiến hành xét xử lực lượng tà ác, gây 100% S.Thương ma pháp cho toàn thể địch, 15% tỉ lệ kèm trạng thái {Choáng}, duy trì 2 lượt",
      "icon": 1251611,
-     "iconAvailable": true,
-     "groupId": 125161
+     "iconAvailable": true
     },
     {
      "id": 125162,
+     "groupId": 125162,
      "name": "Ange Vierge",
      "description": "Angewomon tuyệt đối không nhượng bộ với bất công và xấu xa, tấn công tăng 10%, thủ tăng 5%",
      "icon": 1251621,
-     "iconAvailable": true,
-     "groupId": 125162
+     "iconAvailable": true
     },
     {
      "id": 125163,
+     "groupId": 125163,
      "name": "Mưa Tên Thần Thánh",
      "description": "Hấp thu sức mạnh nguyên tố xung quanh bắn mũi tên sét vào không trung, biến thành mưa tên tấn công địch, gây 115% S.Thương ma pháp cho toàn thể địch, nếu mục tiêu ở trong trạng thái {Choáng}, sát thương trong lần tấn công này tăng 10%",
      "icon": 1251631,
-     "iconAvailable": true,
-     "groupId": 125163
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "125161",
    "model": "sanim_125161",
    "modelAvailable": true,
@@ -609,11 +620,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 125160,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 13101,
@@ -632,20 +639,25 @@
    "quality": 3,
    "sequence": 110101,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 131010,
    "skillIds": [
     131011
    ],
    "skills": [
     {
      "id": 131011,
+     "groupId": 131011,
      "name": "Đánh Mạnh Động Đất",
      "description": "Armored Titan sử dụng sức mạnh khổng lồ oanh kích địch, gây 240% S.Thương vật lý cho mục tiêu có phần trăm HP thấp nhất phe địch, 50% kèm sát thương {Thiêu Đốt}, duy trì 2 lượt",
      "icon": 1310111,
-     "iconAvailable": true,
-     "groupId": 131011
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "131011",
    "model": "sanim_131011",
    "modelAvailable": true,
@@ -657,11 +669,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 131010,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 13303,
@@ -680,7 +688,10 @@
    "quality": 8,
    "sequence": 130301,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 133030,
    "skillIds": [
     133031,
     133032
@@ -688,21 +699,23 @@
    "skills": [
     {
      "id": 133031,
+     "groupId": 133031,
      "name": "Ursus Shock",
      "description": "Sử dụng Nikyu Nikyu no Mi đánh bại kẻ địch, gây 200% S.Thương vật lý cho mục tiêu phía trước, giảm 20% tấn công của mục tiêu, duy trì 2 lượt",
      "icon": 1330311,
-     "iconAvailable": true,
-     "groupId": 133031
+     "iconAvailable": true
     },
     {
      "id": 133032,
+     "groupId": 133032,
      "name": "Nikyu Nikyu no Mi",
      "description": "Trái ác quỷ hệ paramecia tăng mạnh tố chất cơ thể của gấu, HP tăng 10%, thủ tăng 5%",
      "icon": 1330321,
-     "iconAvailable": true,
-     "groupId": 133032
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "133031",
    "model": "sanim_133031",
    "modelAvailable": true,
@@ -714,11 +727,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 133030,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 13405,
@@ -737,7 +746,10 @@
    "quality": 10,
    "sequence": 140402,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 134050,
    "skillIds": [
     134051,
     134052,
@@ -746,29 +758,31 @@
    "skills": [
     {
      "id": 134051,
+     "groupId": 134051,
      "name": "Súng Máy Điện Từ",
      "description": "Sử dụng cơ quan trang bị trong cơ thể tấn công địch, gây 120% S.Thương vật lý cho đơn thể phía trước, 60% tỉ lệ kèm trạng thái {Khiêu Khích}, duy trì 1 lượt",
      "icon": 1340511,
-     "iconAvailable": true,
-     "groupId": 134051
+     "iconAvailable": true
     },
     {
      "id": 134052,
+     "groupId": 134052,
      "name": "Vùng Từ Trường",
      "description": "Mở vùng từ trường, HP tăng 10%, miễn S.Thương tăng 5%",
      "icon": 1340521,
-     "iconAvailable": true,
-     "groupId": 134052
+     "iconAvailable": true
     },
     {
      "id": 134053,
+     "groupId": 134053,
      "name": "Khiên Điện Từ",
      "description": "Kèm khiên có thể hấp thu 150% tấn công của người thi triển phép thuật cho bản thân và đơn vị có tốc độ nhanh nhất phe ta, duy trì 2 lượt",
      "icon": 1340531,
-     "iconAvailable": true,
-     "groupId": 134053
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "134051",
    "model": "sanim_134051",
    "modelAvailable": true,
@@ -780,11 +794,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 134050,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 13509,
@@ -803,7 +813,10 @@
    "quality": 15,
    "sequence": 154002,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 135090,
    "skillIds": [
     135091,
     135092,
@@ -813,37 +826,39 @@
    "skills": [
     {
      "id": 135091,
+     "groupId": 135091,
      "name": "Độc Long",
      "description": "Triệu hồi Độc Long, gây 99% S.Thương vật lý cho toàn thể địch hàng trước và giữa, 30% tỉ lệ kèm trạng thái {Khiêu Khích}, duy trì 1 lượt; tỉ lệ {Khiêu Khích} đối với mục tiêu có tốc độ chậm hơn bản thân tăng thành 50%",
      "icon": 1350911,
-     "iconAvailable": true,
-     "groupId": 135091
+     "iconAvailable": true
     },
     {
      "id": 135092,
+     "groupId": 135092,
      "name": "Thủ Hộ Bất Khuất",
      "description": "HP tăng 15%, thủ tăng 5%",
      "icon": 1350921,
-     "iconAvailable": true,
-     "groupId": 135092
+     "iconAvailable": true
     },
     {
      "id": 135093,
+     "groupId": 135093,
      "name": "Khiên Tấn Công",
      "description": "Triệu hồi khiên khổng lồ trên không và đập xuống phía địch, gây 189% S.Thương vật lý cho đơn thể hàng trước, đồng thời tăng 7% miễn S.Thương cho bản thân, duy trì 2 lượt",
      "icon": 1350931,
-     "iconAvailable": true,
-     "groupId": 135093
+     "iconAvailable": true
     },
     {
      "id": 135094,
+     "groupId": 135094,
      "name": "Thủ Tuyệt Đối",
      "description": "{Kỹ năng ẩn-Phòng thủ tuyệt đối}, nếu tốc độ của đơn vị địch thấp hơn bản thân, thì tăng 8% miễn S.Thương đối với đơn vị đó",
      "icon": 1350941,
-     "iconAvailable": true,
-     "groupId": 135094
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "135091",
    "model": "sanim_135091",
    "modelAvailable": true,
@@ -855,11 +870,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 135090,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 14404,
@@ -878,7 +889,10 @@
    "quality": 10,
    "sequence": 140401,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 144040,
    "skillIds": [
     144041,
     144042,
@@ -887,29 +901,31 @@
    "skills": [
     {
      "id": 144041,
+     "groupId": 144041,
      "name": "Cảm Nhận Yên Tĩnh",
      "description": "Tiến vào trạng thái Siêu Phàm, hồi HP bằng 50% lực công của bản thân cho toàn phe ta",
      "icon": 1440411,
-     "iconAvailable": true,
-     "groupId": 144041
+     "iconAvailable": true
     },
     {
      "id": 144042,
+     "groupId": 144042,
      "name": "Con Đường Khai Sáng",
      "description": "Thức tỉnh linh hồn, HP tăng 5%, tấn công tăng 5%",
      "icon": 1440421,
-     "iconAvailable": true,
-     "groupId": 144042
+     "iconAvailable": true
     },
     {
      "id": 144043,
+     "groupId": 144043,
      "name": "Hài",
      "description": "Đặt một quả cầu phép lên vai đồng đội mục tiêu, hồi HP bằng 270% lực công của bản thân cho đơn vị có HP thấp nhất, đồng thời tăng 10% tấn công, duy trì 2 lượt",
      "icon": 1440431,
-     "iconAvailable": true,
-     "groupId": 144043
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "144041",
    "model": "sanim_144041",
    "modelAvailable": true,
@@ -921,11 +937,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 144040,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 14406,
@@ -944,7 +956,10 @@
    "quality": 10,
    "sequence": 140403,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 144060,
    "skillIds": [
     144061,
     144062,
@@ -953,29 +968,31 @@
    "skills": [
     {
      "id": 144061,
+     "groupId": 144061,
      "name": "Triệu hồi kiếm",
      "description": "Tăng 20% lực công cho đơn vị có lực công cao nhất phe ta, duy trì 2 lượt",
      "icon": 1440611,
-     "iconAvailable": true,
-     "groupId": 144061
+     "iconAvailable": true
     },
     {
      "id": 144062,
+     "groupId": 144062,
      "name": "Vũ Khí Sinh Học",
      "description": "Lambda mang cơ quan lý tưởng do Kukunoe tạo ra, HP tăng 10%, thủ tăng 5%",
      "icon": 1440621,
-     "iconAvailable": true,
-     "groupId": 144062
+     "iconAvailable": true
     },
     {
      "id": 144063,
+     "groupId": 144063,
      "name": "Mở hết hỏa lực",
      "description": "Lambda mở lĩnh vực, mở hết hỏa lực tấn công kẻ địch, gây 130% S.Thương ma pháp cho toàn thể địch, 30% kèm trạng thái {Choáng}, duy trì 1 lượt",
      "icon": 1440631,
-     "iconAvailable": true,
-     "groupId": 144063
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "144061",
    "model": "sanim_144061",
    "modelAvailable": true,
@@ -987,11 +1004,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 144060,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 14510,
@@ -1010,7 +1023,10 @@
    "quality": 15,
    "sequence": 155003,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 145100,
    "skillIds": [
     145101,
     145102,
@@ -1020,37 +1036,39 @@
    "skills": [
     {
      "id": 145101,
+     "groupId": 145101,
      "name": "livestart",
      "description": "Buổi biểu diễn đã bắt đầu! Hồi HP bằng 58% lực công cho toàn thể đơn vị phe ta, đồng thời tăng 10% lực công, duy trì 2 lượt",
      "icon": 1451011,
-     "iconAvailable": true,
-     "groupId": 145101
+     "iconAvailable": true
     },
     {
      "id": 145102,
+     "groupId": 145102,
      "name": "World is Mine",
      "description": "HP tăng 15%, tấn công tăng 10%",
      "icon": 1451021,
-     "iconAvailable": true,
-     "groupId": 145102
+     "iconAvailable": true
     },
     {
      "id": 145103,
+     "groupId": 145103,
      "name": "IevanPolkka",
      "description": "Hồi sinh đơn thể phe ta và hồi HP bằng 110% lực công; nếu phe ta không có đơn vị tử vong thì hồi HP bằng 185% lực công của Miku cho đơn vị có HP thấp nhất của phe ta",
      "icon": 1451031,
-     "iconAvailable": true,
-     "groupId": 145103
+     "iconAvailable": true
     },
     {
      "id": 145104,
+     "groupId": 145104,
      "name": "Hành Khúc Cổ Vũ",
      "description": "Hiệu quả trị liệu tăng 5%",
      "icon": 1451041,
-     "iconAvailable": true,
-     "groupId": 145104
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "145101",
    "model": "sanim_145101",
    "modelAvailable": true,
@@ -1062,11 +1080,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 145100,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 14511,
@@ -1085,7 +1099,10 @@
    "quality": 16,
    "sequence": 156004,
    "isCoreHero": 1,
+   "playable": true,
+   "playableKind": null,
    "skinId": 14511,
+   "normalAttackId": 145110,
    "skillIds": [
     145111,
     145112,
@@ -1095,37 +1112,39 @@
    "skills": [
     {
      "id": 145111,
+     "groupId": 145111,
      "name": "Giáo Vận Mệnh Sửa Đổi",
      "description": "Ayanami Rei dùng Giáo Vận Mệnh để sửa đổi số phận, gây cho 3 đơn vị ngẫu nhiên của địch 82% S.Thương Ma Pháp, hồi HP bằng 170% lực công bản thân cho đơn thể có HP thấp nhất của phe ta",
      "icon": 1451111,
-     "iconAvailable": true,
-     "groupId": 145111
+     "iconAvailable": true
     },
     {
      "id": 145112,
+     "groupId": 145112,
      "name": "Người Đủ Tiêu Chuẩn",
      "description": "Người lái Eva đều trải qua huấn luyện nghiêm ngặt, HP tăng 20%, tấn công tăng 10%",
      "icon": 1451121,
-     "iconAvailable": true,
-     "groupId": 145112
+     "iconAvailable": true
     },
     {
      "id": 145113,
+     "groupId": 145113,
      "name": "Giáo Vận Mệnh Chúc Phúc",
      "description": "Ayanami Rei dùng Giáo Vận Mệnh chúc phúc cho đồng đồi, hồi HP bằng 99% lực công của Ayanami Rei cho toàn thể phe ta, tăng 20% tấn công cho toàn thể phe ta trừ Ayanami Rei, duy trì 1 lượt",
      "icon": 1451131,
-     "iconAvailable": true,
-     "groupId": 145113
+     "iconAvailable": true
     },
     {
      "id": 145114,
+     "groupId": 145114,
      "name": "Giáo Diệt Thần",
      "description": "Giáo Diệt Thần mỗi lần tấn công có 60% tỷ lệ kèm 1 {Ấn Ký Diệt Thần} lên mục tiêu, phe địch mang 1 {Ấn Ký Diệt Thần} sẽ tăng 2% tấn công cho Ayanami Rei, tối đa có thể cộng dồn 10 tầng",
      "icon": 1451141,
-     "iconAvailable": true,
-     "groupId": 145114
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "145111",
    "model": "sanim_145111",
    "modelAvailable": true,
@@ -1148,11 +1167,7 @@
      "type": 4,
      "hasSpine": true
     }
-   ],
-   "normalAttackId": 145110,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   ]
   },
   {
    "id": 21202,
@@ -1171,7 +1186,10 @@
    "quality": 6,
    "sequence": 220202,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 212020,
    "skillIds": [
     212021,
     212022
@@ -1179,21 +1197,23 @@
    "skills": [
     {
      "id": 212021,
+     "groupId": 212021,
      "name": "Tập Kích Đêm",
      "description": "Tung ra Ám Khí gây cho đơn thể kẻ địch 221% S.Thương vật lý, 20% kèm {Thiêu Đốt}, duy trì 2 lượt",
      "icon": 2120211,
-     "iconAvailable": true,
-     "groupId": 212021
+     "iconAvailable": true
     },
     {
      "id": 212022,
+     "groupId": 212022,
      "name": "Shunshin",
      "description": "Dùng kỹ năng tổng hợp chiến đấu bằng tay và kido: shunpo và đối chiến địch",
      "icon": 2120221,
-     "iconAvailable": true,
-     "groupId": 212022
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "212021",
    "model": "sanim_212021",
    "modelAvailable": true,
@@ -1205,11 +1225,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 212020,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 21512,
@@ -1228,7 +1244,10 @@
    "quality": 16,
    "sequence": 256018,
    "isCoreHero": 1,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 215120,
    "skillIds": [
     215121,
     215122,
@@ -1238,37 +1257,39 @@
    "skills": [
     {
      "id": 215121,
+     "groupId": 215121,
      "name": "Thiên Vũ Liên Tấn",
      "description": "Reiatsu màu đen bao trọn Trảm Hồn Đao rồi vung đao siêu nhanh, gây cho đơn thể địch 180% S.Thương vật lý, lần tấn công này bỏ qua 10% phòng thủ cho mục tiêu, tăng 10% lực công cho bản thân, duy trì 3 lượt",
      "icon": 2151211,
-     "iconAvailable": true,
-     "groupId": 215121
+     "iconAvailable": true
     },
     {
      "id": 215122,
+     "groupId": 215122,
      "name": "Ảo Ảnh",
      "description": "Tiến vào trạng thái Ảo Ảnh, tấn công tăng 20%, HP tăng 10%, tỉ lệ bạo kích tăng 5%",
      "icon": 2151221,
-     "iconAvailable": true,
-     "groupId": 215122
+     "iconAvailable": true
     },
     {
      "id": 215123,
+     "groupId": 215123,
      "name": "Nguyệt Nha Thiên Xung",
      "description": "Biến Reiatsu trên đao thành lưỡi đao Nguyệt Nha, bay khỏi thân đao tấn công địch, gây cho toàn bộ hàng trước và hàng giữa của địch 131% sát thương vật lý, 50% tỉ lệ giảm 15% tỉ lệ bạo kích của mục tiêu, duy trì 2 lượt",
      "icon": 2151231,
-     "iconAvailable": true,
-     "groupId": 215123
+     "iconAvailable": true
     },
     {
      "id": 215124,
+     "groupId": 215124,
      "name": "Phản Ứng Hư Thực",
      "description": "Mỗi lần sau khi Kurosaki Ichigo ra tay tăng 5% lực công bản thân, duy trì 2 lượt",
      "icon": 2151241,
-     "iconAvailable": true,
-     "groupId": 215124
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "215121",
    "model": "sanim_215121",
    "modelAvailable": true,
@@ -1291,11 +1312,7 @@
      "type": 4,
      "hasSpine": true
     }
-   ],
-   "normalAttackId": 215120,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   ]
   },
   {
    "id": 22101,
@@ -1314,20 +1331,25 @@
    "quality": 3,
    "sequence": 210102,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 221010,
    "skillIds": [
     221011
    ],
    "skills": [
     {
      "id": 221011,
+     "groupId": 221011,
      "name": "Triệu hồi Địa Ngục",
      "description": "Triệu hồi Quỷ Hồn từ địa ngục tấn công địch, gây cho kẻ địch phía trước 206% sát thương Ma Pháp",
      "icon": 2210111,
-     "iconAvailable": true,
-     "groupId": 221011
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "221011",
    "model": "sanim_221011",
    "modelAvailable": true,
@@ -1339,11 +1361,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 221010,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 22304,
@@ -1362,7 +1380,10 @@
    "quality": 8,
    "sequence": 230302,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 223040,
    "skillIds": [
     223041,
     223042
@@ -1370,21 +1391,23 @@
    "skills": [
     {
      "id": 223041,
+     "groupId": 223041,
      "name": "Liêm Trảm",
      "description": "Vung Liềm, gây cho 1 hàng kẻ địch phía trước 98% sát thương Ma Pháp, 30% kèm trạng thái {Phá giáp}, duy trì 2 lượt",
      "icon": 2230411,
-     "iconAvailable": true,
-     "groupId": 223041
+     "iconAvailable": true
     },
     {
      "id": 223042,
+     "groupId": 223042,
      "name": "Linh Hồn Angel",
      "description": "Trong 5000 người mới có 1 Linh Hồn Angel, tấn công tăng 10%, bạo kích tăng 5%",
      "icon": 2230421,
-     "iconAvailable": true,
-     "groupId": 223042
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "223041",
    "model": "sanim_223041",
    "modelAvailable": true,
@@ -1396,11 +1419,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 223040,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 22404,
@@ -1412,14 +1431,17 @@
    "raceName": "Thủy",
    "type": 2,
    "typeName": "Pháp Sư",
-   "typeInfo": "Pháp Sư (Giảm tốc, giam cầm)",
+   "typeInfo": "Pháp Sư (Giảm tốc, choáng)",
    "typeShow": "Pháp Sư",
    "heroGroup": 22404,
    "initialStar": 4,
    "quality": 10,
    "sequence": 240406,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 224040,
    "skillIds": [
     224041,
     224042,
@@ -1428,29 +1450,31 @@
    "skills": [
     {
      "id": 224041,
+     "groupId": 224041,
      "name": "Viêm Trảm Giao Thoa",
      "description": "2 tay vung ra Hỏa Diệm giao thoa loại X thiêu đốt địch, gây cho kẻ địch hàng trước 90% sát thương Ma Pháp, 50% kèm trạng thái {Giảm tốc}, duy trì 2 lượt",
      "icon": 2240411,
-     "iconAvailable": true,
-     "groupId": 224041
+     "iconAvailable": true
     },
     {
      "id": 224042,
+     "groupId": 224042,
      "name": "Hình thức Siêu Tử Khí",
      "description": "Thông qua tự xét lại bản thân kích hoạt năng lượng tiềm ẩn, tấn công tăng 10%, HP tăng 5%, sát thương bạo kích tăng 10%",
      "icon": 2240421,
-     "iconAvailable": true,
-     "groupId": 224042
+     "iconAvailable": true
     },
     {
      "id": 224043,
+     "groupId": 224043,
      "name": "X-BURNER",
      "description": "Dùng Lửa mềm của tay phải kết hợp Lửa cứng ở tay trái bắt đầu tấn công, gây cho 1 hàng phe địch 130% sát thương Ma Pháp, 35% kèm trạng thái Choáng, duy trì 1 lượt",
      "icon": 2240431,
-     "iconAvailable": true,
-     "groupId": 224043
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "224041",
    "model": "sanim_224041",
    "modelAvailable": true,
@@ -1462,11 +1486,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 224040,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 22407,
@@ -1478,14 +1498,17 @@
    "raceName": "Thủy",
    "type": 2,
    "typeName": "Pháp Sư",
-   "typeInfo": "Pháp Sư (Đánh nhóm, giam cầm)",
+   "typeInfo": "Pháp Sư (Đánh nhóm, choáng)",
    "typeShow": "Pháp Sư",
    "heroGroup": 22407,
    "initialStar": 4,
    "quality": 10,
    "sequence": 240409,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 224070,
    "skillIds": [
     224071,
     224072,
@@ -1494,29 +1517,31 @@
    "skills": [
     {
      "id": 224071,
+     "groupId": 224071,
      "name": "Điện Quang Thạch Hỏa",
      "description": "Dùng khí niệm biến hóa thay thế xung mạch thần kinh do đại não khống chế thân thể, bay nhanh xuyên suốt trong chiến trường, gây cho 4 kẻ địch ngẫu nhiên 107% sát thương Ma Pháp, 25% kèm trạng thái {Choáng}, duy trì 2 lượt",
      "icon": 2240711,
-     "iconAvailable": true,
-     "groupId": 224071
+     "iconAvailable": true
     },
     {
      "id": 224072,
+     "groupId": 224072,
      "name": "Thần Tốc",
      "description": "Dùng thân thể chịu dòng điện, ép buộc vượt qua giới hạn tiềm năng của thân thể, tấn công tăng 10%, HP tăng 5%",
      "icon": 2240721,
-     "iconAvailable": true,
-     "groupId": 224072
+     "iconAvailable": true
     },
     {
      "id": 224073,
+     "groupId": 224073,
      "name": "Thuật Ám Sát",
      "description": "Gia tộc Zoldyck Killua giỏi thuật Ám Sát, tăng 20% sát thương cho đơn vị ở trạng thái {Choáng}",
      "icon": 2240731,
-     "iconAvailable": true,
-     "groupId": 224073
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "224071",
    "model": "sanim_224071",
    "modelAvailable": true,
@@ -1528,11 +1553,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 224070,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 22513,
@@ -1544,14 +1565,17 @@
    "raceName": "Thủy",
    "type": 2,
    "typeName": "Pháp Sư",
-   "typeInfo": "Pháp Sư (Giảm trị liệu, đánh nhóm, giam cầm)",
+   "typeInfo": "Pháp Sư (Giảm trị liệu, đánh nhóm, choáng)",
    "typeShow": "Pháp Sư",
    "heroGroup": 22513,
    "initialStar": 5,
    "quality": 15,
    "sequence": 255015,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 225130,
    "skillIds": [
     225131,
     225132,
@@ -1561,37 +1585,39 @@
    "skills": [
     {
      "id": 225131,
+     "groupId": 225131,
      "name": "Thức thứ hai: Thủy Xa",
      "description": "Xoay vòng thân thể để chém, gây cho toàn bộ 1 hàng địch 113% sát thương Ma Pháp, 35% tỉ lệ kèm hiệu quả {Cấm hồi sinh}, duy trì 3 lượt",
      "icon": 2251311,
-     "iconAvailable": true,
-     "groupId": 225131
+     "iconAvailable": true
     },
     {
      "id": 225132,
+     "groupId": 225132,
      "name": "Kiếm Sĩ Ấn Diệt Quỷ",
      "description": "Ấn Diệt Quỷ mở ra, khiến thân thể hoạt tính hóa, tăng cao phẩm chất thân thể, HP tăng 15%, tấn công tăng 5%, tốc độ tăng 10 điểm",
      "icon": 2251321,
-     "iconAvailable": true,
-     "groupId": 225132
+     "iconAvailable": true
     },
     {
      "id": 225133,
+     "groupId": 225133,
      "name": "Làn sóng lưu chuyển phức tạp",
      "description": "Chiêu thức kết hợp giữa thức thứ ba và thức thứ tư, di chuyển qua lại như nước chảy giữa phe địch, gây cho toàn bộ địch 90% sát thương Ma Pháp, 28% tỉ lệ kèm trạng thái {Giam cầm}, duy trì 2 lượt",
      "icon": 2251331,
-     "iconAvailable": true,
-     "groupId": 225133
+     "iconAvailable": true
     },
     {
      "id": 225134,
+     "groupId": 225134,
      "name": "Điệu múa Kagura",
      "description": "Tế Vũ của Thần Lửa Kagura, khi bắt đầu chiến đấu, giảm cho toàn bộ địch 30% hiệu quả bị trị liệu, duy trì 4 lượt",
      "icon": 2251341,
-     "iconAvailable": true,
-     "groupId": 225134
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "225131",
    "model": "sanim_225131",
    "modelAvailable": true,
@@ -1603,11 +1629,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 225130,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 22514,
@@ -1626,7 +1648,10 @@
    "quality": 15,
    "sequence": 255016,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 225140,
    "skillIds": [
     225141,
     225142,
@@ -1636,37 +1661,39 @@
    "skills": [
     {
      "id": 225141,
+     "groupId": 225141,
      "name": "{BlazingStar}",
      "description": "Sử dụng Đạn Sao Băng, gây cho 4 kẻ địch ngẫu nhiên 70% sát thương Ma Pháp, 30% tỉ lệ kèm hiệu quả {Giảm tốc}, duy trì 2 lượt",
      "icon": 2251411,
-     "iconAvailable": true,
-     "groupId": 225141
+     "iconAvailable": true
     },
     {
      "id": 225142,
+     "groupId": 225142,
      "name": "Lò Bát Quái Nhỏ",
      "description": "Vật phẩm Ma Pháp do Rinnosuke làm và tặng cho Kirisame Marisa, được Kirisame Marisa dùng trong chiến đấu, lực công tăng 20%, bạo thương tăng 10%, tốc độ tăng 5 điểm",
      "icon": 2251421,
-     "iconAvailable": true,
-     "groupId": 225142
+     "iconAvailable": true
     },
     {
      "id": 225143,
+     "groupId": 225143,
      "name": "{StarDustReverie}",
      "description": "Sử dụng Lò Bát Quái triệu hồi trận Ma Pháp, bắn nhiều Đạn Sao Băng về phía địch, gây cho toàn bộ địch 91% sát thương Ma Pháp, 15% tỉ lệ kèm hiệu quả {Giam cầm}, duy trì 2 lượt, có thêm 10% tỉ lệ bạo kích đối với đơn vị ở trạng thái {Giảm tốc};",
      "icon": 2251431,
-     "iconAvailable": true,
-     "groupId": 225143
+     "iconAvailable": true
     },
     {
      "id": 225144,
+     "groupId": 225144,
      "name": "Ảo Thuật Gia Phương Tây",
      "description": "Kirisame Marisa thêm nấm sinh trưởng ở khu rừng phép thuật vào trong ma pháp, tăng 10% hiệu quả sát thương gây ra cho đơn vị có HP thấp hơn 50%",
      "icon": 2251441,
-     "iconAvailable": true,
-     "groupId": 225144
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "225141",
    "model": "sanim_225141",
    "modelAvailable": true,
@@ -1678,11 +1705,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 225140,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 22515,
@@ -1701,7 +1724,10 @@
    "quality": 16,
    "sequence": 256017,
    "isCoreHero": 1,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 225150,
    "skillIds": [
     225151,
     225152,
@@ -1711,37 +1737,39 @@
    "skills": [
     {
      "id": 225151,
+     "groupId": 225151,
      "name": "Shinku-Thẩm phán luận tội",
      "description": "Biến hỏa diệm của Kiếm Thiên Kiếp thành lưỡi đao chém về phía địch, gây 105% sát thương ma pháp cho toàn bộ địch, tăng 20% S.Thương đối với mục tiêu có HP trên 60%, 30% tỉ lệ giảm 10% bạo kích của mục tiêu, duy trì 2 lượt",
      "icon": 2251531,
-     "iconAvailable": true,
-     "groupId": 225151
+     "iconAvailable": true
     },
     {
      "id": 225152,
+     "groupId": 225152,
      "name": "Shana",
      "description": "Lớn lên ở Thiên Đạo Cung, học được rất nhiều kỹ xảo chiến đấu, tấn công tăng 20%, HP tăng 10%, tốc độ tăng 5",
      "icon": 2251521,
-     "iconAvailable": true,
-     "groupId": 225152
+     "iconAvailable": true
     },
     {
      "id": 225153,
+     "groupId": 225153,
      "name": "Shinku-Phi diệm",
      "description": "Phóng ra sóng lửa phá hoại tấn công 2 đơn vị phía trước, gây 154% sát thương ma pháp cho mỗi đơn vị, 35% tỉ lệ kèm hiệu quả {Giam cầm} đối với mục tiêu; đồng thời tạo thành {Khiên} duy trì 2 lượt cho bản thân, giá trị khiên mang lại cho kỹ năng lần này là 10%",
      "icon": 2251511,
-     "iconAvailable": true,
-     "groupId": 225153
+     "iconAvailable": true
     },
     {
      "id": 225154,
+     "groupId": 225154,
      "name": "Trời Đất Tan Vỡ",
      "description": "Triệu hồi Alastor bằng nghi thức triệu hồi Kamuy, khi bắt đầu mỗi lượt, nếu HP của bản thân không thấp hơn 30%, tăng 10% hiệu quả tỉ lệ bạo kích, duy trì 1 lượt; nếu HP thấp hơn 30%, thì tăng 10% lực công cho bản thân, duy trì 1 lượt",
      "icon": 2251541,
-     "iconAvailable": true,
-     "groupId": 225154
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "225151",
    "model": "sanim_225151",
    "modelAvailable": true,
@@ -1753,11 +1781,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 225150,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 22516,
@@ -1776,7 +1800,10 @@
    "quality": 16,
    "sequence": 256017,
    "isCoreHero": 1,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 225160,
    "skillIds": [
     225161,
     225162,
@@ -1786,37 +1813,39 @@
    "skills": [
     {
      "id": 225161,
+     "groupId": 225161,
      "name": "Bạch Băng Toái Si",
      "description": "Gây cho hàng trước và hàng giữa của địch 91% sát thương ma pháp, 40% tỉ lệ kèm 15% giảm tốc, duy trì 2 lượt",
      "icon": 2251611,
-     "iconAvailable": true,
-     "groupId": 225161
+     "iconAvailable": true
     },
     {
      "id": 225162,
+     "groupId": 225162,
      "name": "Ác Ma Thuần Túy",
      "description": "Tấn công tăng 20%, HP tăng 10%",
      "icon": 2251621,
-     "iconAvailable": true,
-     "groupId": 225162
+     "iconAvailable": true
     },
     {
      "id": 225163,
+     "groupId": 225163,
      "name": "Đóng băng",
      "description": "Gây cho 4 mục tiêu ngẫu nhiên 91% sát thương ma pháp, 28% tỉ lệ kèm {Giam cầm}, duy trì 2 lượt",
      "icon": 2251631,
-     "iconAvailable": true,
-     "groupId": 225163
+     "iconAvailable": true
     },
     {
      "id": 225164,
+     "groupId": 225164,
      "name": "Nữ Hoàng Băng Giá",
      "description": "Khiến địch rơi vào hàn băng, giảm 8% tốc độ toàn thể địch, duy trì 2 lượt, không thể thanh tẩy. Tấn công mục tiêu có trạng thái {Giam cầm} thì sát thương tăng 20%",
      "icon": 2251641,
-     "iconAvailable": true,
-     "groupId": 225164
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "225161",
    "model": "sanim_225161",
    "modelAvailable": true,
@@ -1839,11 +1868,7 @@
      "type": 4,
      "hasSpine": true
     }
-   ],
-   "normalAttackId": 225160,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   ]
   },
   {
    "id": 23405,
@@ -1862,7 +1887,10 @@
    "quality": 10,
    "sequence": 240407,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 234050,
    "skillIds": [
     234051,
     234052,
@@ -1871,29 +1899,31 @@
    "skills": [
     {
      "id": 234051,
+     "groupId": 234051,
      "name": "Gai thép",
      "description": "Luyện gai kim loại bằng thuật luyện kim để tấn công địch, gây 3 đoạn tấn công cho đơn vị phía trước, tổng cộng gây ra 139% sát thương vật lý, 70% kèm trạng thái {Choáng}, duy trì 2 lượt",
      "icon": 2340511,
-     "iconAvailable": true,
-     "groupId": 234051
+     "iconAvailable": true
     },
     {
      "id": 234052,
+     "groupId": 234052,
      "name": "Nhà Luyện Kim Thiên Tài",
      "description": "Edward Elric thấy được cánh cổng chân lý, có thể không cần luyện thành trận, trực tiếp dùng thuật luyện kim, HP tăng 10%, thủ tăng 5%",
      "icon": 2340521,
-     "iconAvailable": true,
-     "groupId": 234052
+     "iconAvailable": true
     },
     {
      "id": 234053,
+     "groupId": 234053,
      "name": "Giáp Luyện Kim",
      "description": "Dùng thuật luyện kim luyện thành giáp để bảo vệ cho đồng đội, tăng 10% kháng của hàng trước phe ta, tăng 20% miễn S.Thương cho bản thân, duy trì 2 lượt",
      "icon": 2340531,
-     "iconAvailable": true,
-     "groupId": 234053
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "234051",
    "model": "sanim_234051",
    "modelAvailable": true,
@@ -1905,11 +1935,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 234050,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 23508,
@@ -1921,14 +1947,17 @@
    "raceName": "Thủy",
    "type": 3,
    "typeName": "Tank",
-   "typeInfo": "Tank (Khiêu Khích,Phản Kích)",
+   "typeInfo": "Tank (Khiêu khích, hút HP)",
    "typeShow": "Tank",
    "heroGroup": 23508,
    "initialStar": 5,
    "quality": 13,
    "sequence": 251610,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 235080,
    "skillIds": [
     235081,
     235082,
@@ -1937,29 +1966,31 @@
    "skills": [
     {
      "id": 235081,
+     "groupId": 235081,
      "name": "Kiếm Liêu Loạn",
      "description": "Titania nhảy lên cao rồi đập song đao xuống đất, gây 144% sát thương vật lý cho toàn bộ hàng trước, 30% tỉ lệ kèm trạng thái {Khiêu khích}, duy trì 2 lượt",
      "icon": 2350811,
-     "iconAvailable": true,
-     "groupId": 235081
+     "iconAvailable": true
     },
     {
      "id": 235082,
+     "groupId": 235082,
      "name": "Đổi nhanh trang bị",
      "description": "Tốc độ đổi trang bị cực nhanh của Titania có thể khiến năng lực của cô tăng mạnh trong trận chiến, HP tăng 10%, thủ tăng 5%",
      "icon": 2350821,
-     "iconAvailable": true,
-     "groupId": 235082
+     "iconAvailable": true
     },
     {
      "id": 235083,
+     "groupId": 235083,
      "name": "Song Kiếm Kim Cương",
      "description": "Titania đan chéo hai kiếm, đổi thành giáp kim cương, tăng 15% miễn S.Thương cho bản thân, duy trì 3 lượt",
      "icon": 2350831,
-     "iconAvailable": true,
-     "groupId": 235083
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "235081",
    "model": "sanim_235081",
    "modelAvailable": true,
@@ -1971,11 +2002,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 235080,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 23509,
@@ -1994,7 +2021,10 @@
    "quality": 16,
    "sequence": 255011,
    "isCoreHero": 1,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 235090,
    "skillIds": [
     235091,
     235092,
@@ -2004,37 +2034,39 @@
    "skills": [
     {
      "id": 235091,
+     "groupId": 235091,
      "name": "Oraora",
      "description": "Xuất quyền liên tiếp, gây 144% sát thương vật lý cho 1 đơn vị địch, 40% tỉ lệ kèm trạng thái {Choáng}, kéo dài 1 lượt; ưu tiên tấn công hệ Chiến Binh, tỉ lệ {Choáng} của Chiến Binh là 70%",
      "icon": 2350911,
-     "iconAvailable": true,
-     "groupId": 235091
+     "iconAvailable": true
     },
     {
      "id": 235092,
+     "groupId": 235092,
      "name": "Giao diện 5A",
      "description": "Tăng 20% Phòng thủ, 10% HP, tăng 10% miễn sát thương",
      "icon": 2350921,
-     "iconAvailable": true,
-     "groupId": 235092
+     "iconAvailable": true
     },
     {
      "id": 235093,
+     "groupId": 235093,
      "name": "Thủ Hộ Bạch Kim",
      "description": "Bảo vệ đơn vị có tấn công cao nhất phe ta, gánh 50% sát thương mà mục tiêu phải chịu; đồng thời thanh tẩy tất cả trạng thái tiêu cực của mục tiêu, tăng 10% miễn sát thương và 10% Kháng của bản thân và mục tiêu, kéo dài 2 lượt",
      "icon": 2350931,
-     "iconAvailable": true,
-     "groupId": 235093
+     "iconAvailable": true
     },
     {
      "id": 235094,
+     "groupId": 235094,
      "name": "Phản kích Bạch Kim",
      "description": "Biên lai nợ! Khi bị tấn công, có 80% phản kích lại kẻ tấn công bằng 100% lực công, Phản kích bỏ qua Né; nếu mục tiêu Phản kích là hệ Chiến Binh, sẽ bạo kích",
      "icon": 2350941,
-     "iconAvailable": true,
-     "groupId": 235094
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "235091",
    "model": "sanim_235091",
    "modelAvailable": true,
@@ -2046,11 +2078,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 235090,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 24406,
@@ -2069,7 +2097,10 @@
    "quality": 10,
    "sequence": 240408,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 244060,
    "skillIds": [
     244061,
     244062,
@@ -2078,29 +2109,31 @@
    "skills": [
     {
      "id": 244061,
+     "groupId": 244061,
      "name": "Trận Quang Kích",
      "description": "Triệu hồi một cột lửa gây sát thương cho địch, gây 162% sát thương ma pháp cho đơn vị địch phía trước, 30% kèm hiệu quả {Choáng}, duy trì 2 lượt",
      "icon": 2440611,
-     "iconAvailable": true,
-     "groupId": 244061
+     "iconAvailable": true
     },
     {
      "id": 244062,
+     "groupId": 244062,
      "name": "Ngọc Ma Huyết",
      "description": "Lina Inverse vốn đã có ma lực khiếp người, sau khi có được Ngọc Ma Huyết càng điều khiển ma lực thông thạo hơn, tấn công tăng 10%, HP tăng 5%",
      "icon": 2440621,
-     "iconAvailable": true,
-     "groupId": 244062
+     "iconAvailable": true
     },
     {
      "id": 244063,
+     "groupId": 244063,
      "name": "Dragon Slave",
      "description": "Mượn sức mạnh của Shabranigdo hủy diệt thứ vụng về chắn ở phía trước, gây 138% sát thương ma pháp cho một hàng địch phía trước, 30% kèm hiệu quả {Mất HP}, duy trì 2 lượt",
      "icon": 2440631,
-     "iconAvailable": true,
-     "groupId": 244063
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "244061",
    "model": "sanim_244061",
    "modelAvailable": true,
@@ -2112,11 +2145,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 244060,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 24510,
@@ -2135,7 +2164,10 @@
    "quality": 15,
    "sequence": 254012,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 245100,
    "skillIds": [
     245101,
     245102,
@@ -2145,37 +2177,39 @@
    "skills": [
     {
      "id": 245101,
+     "groupId": 245101,
      "name": "Trị Liệu Ma Thuật",
      "description": "Hồi HP bằng 160% lực công cho đơn vị có HP thấp nhất phe ta, và tăng 10% tấn công cho đơn vị đó, duy trì 2 lượt",
      "icon": 2451011,
-     "iconAvailable": true,
-     "groupId": 245101
+     "iconAvailable": true
     },
     {
      "id": 245102,
+     "groupId": 245102,
      "name": "Bảo Thạch Đỏ",
      "description": "Bảo Thạch Đỏ có thể cung cấp ma lực vô hạn, HP tăng 15%, tấn công tăng 5%",
      "icon": 2451021,
-     "iconAvailable": true,
-     "groupId": 245102
+     "iconAvailable": true
     },
     {
      "id": 245103,
+     "groupId": 245103,
      "name": "QuintettFeuer",
      "description": "Kích hoạt đường về ma thuật, biến HP thành ma lực, hồi HP bằng 110% lực công của bản thân cho 3 đơn vị HP thấp nhất phe ta, có 40% tỉ lệ thanh tẩy 2 trạng thái tiêu cực",
      "icon": 2451031,
-     "iconAvailable": true,
-     "groupId": 245103
+     "iconAvailable": true
     },
     {
      "id": 245104,
+     "groupId": 245104,
      "name": "Huyễn Tượng Vọng Tưởng",
      "description": "Hiệu quả trị liệu tăng 5%",
      "icon": 2451041,
-     "iconAvailable": true,
-     "groupId": 245104
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "245101",
    "model": "sanim_245101",
    "modelAvailable": true,
@@ -2187,11 +2221,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 245100,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 24511,
@@ -2210,7 +2240,10 @@
    "quality": 15,
    "sequence": 255013,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 245110,
    "skillIds": [
     245111,
     245112,
@@ -2220,37 +2253,39 @@
    "skills": [
     {
      "id": 245111,
+     "groupId": 245111,
      "name": "Chúc Phúc Ma Lực",
      "description": "Rem thi triển ma lực, thanh tẩy 1 trạng thái tiêu cực cho 2 đơn vị có tấn công cao nhất phe ta, tăng 15% lực công, duy trì 2 lượt",
      "icon": 2451111,
-     "iconAvailable": true,
-     "groupId": 245111
+     "iconAvailable": true
     },
     {
      "id": 245112,
+     "groupId": 245112,
      "name": "Huyết Tộc Quỷ",
      "description": "Tộc Quỷ có thể hấp thu ma lực thông qua sừng trắng trên đầu, dùng để tăng thể lực, HP tăng 15%, tấn công tăng 5%",
      "icon": 2451121,
-     "iconAvailable": true,
-     "groupId": 245112
+     "iconAvailable": true
     },
     {
      "id": 245113,
+     "groupId": 245113,
      "name": "Thủy Linh Hồi Sinh",
      "description": "Rem vận dụng phép thuật nước để hồi sinh đơn vị phe ta, hồi HP bằng 172% lực công cho đơn vị đó; nếu phe ta không có đơn vị tử vong, thì đơn vị có HP thấp nhất sẽ được hồi HP bằng 247% tấn công của bản thân",
      "icon": 2451131,
-     "iconAvailable": true,
-     "groupId": 245113
+     "iconAvailable": true
     },
     {
      "id": 245114,
+     "groupId": 245114,
      "name": "Kiểm soát lửa",
      "description": "Cường hóa hiệu quả {Chúc phúc ma lực}, tăng 10% tỉ lệ bạo kích cho mục tiêu, duy trì 2 lượt",
      "icon": 2451141,
-     "iconAvailable": true,
-     "groupId": 245114
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "245111",
    "model": "sanim_245111",
    "modelAvailable": true,
@@ -2273,11 +2308,7 @@
      "type": 4,
      "hasSpine": true
     }
-   ],
-   "normalAttackId": 245110,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   ]
   },
   {
    "id": 31101,
@@ -2296,20 +2327,25 @@
    "quality": 3,
    "sequence": 310103,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 311010,
    "skillIds": [
     311011
    ],
    "skills": [
     {
      "id": 311011,
+     "groupId": 311011,
      "name": "Vạn Quốc Kinh Thiên Chưởng",
      "description": "Master Roshi chắp hai tay dồn khí, chuyển hóa năng lượng toàn thân thành dòng điện ngàn vôn, tiếp tục dùng điện tấn công đối thủ, gây 210% sát thương vật lý",
      "icon": 3110111,
-     "iconAvailable": true,
-     "groupId": 311011
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "311011",
    "model": "sanim_311011",
    "modelAvailable": true,
@@ -2321,11 +2357,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 311010,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 31406,
@@ -2344,7 +2376,10 @@
    "quality": 10,
    "sequence": 340412,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 314060,
    "skillIds": [
     314061,
     314062,
@@ -2353,29 +2388,31 @@
    "skills": [
     {
      "id": 314061,
+     "groupId": 314061,
      "name": "Phượng Hoàng Hoan Ma Quyền",
      "description": "Phoenix Ikki tấn công đối thủ cả về tinh thần và vật lý, gây 170% sát thương vật lý cho đơn vị phía trước, nếu mục tiêu có trạng thái {Mất HP}, tỉ lệ bạo kích tăng 30%",
      "icon": 3140611,
-     "iconAvailable": true,
-     "groupId": 314061
+     "iconAvailable": true
     },
     {
      "id": 314062,
+     "groupId": 314062,
      "name": "Vũ trụ nhỏ bộc phát",
      "description": "Phoenix Ikki bộc phát vũ trụ nhỏ, tấn công tăng 10%, bạo thương tăng 10%",
      "icon": 3140621,
-     "iconAvailable": true,
-     "groupId": 314062
+     "iconAvailable": true
     },
     {
      "id": 314063,
+     "groupId": 314063,
      "name": "Phượng Dực Thiên Tường",
      "description": "Phoenix Ikki thi triển hỏa diệm mạnh mẽ như phượng hoàng giương cánh phá hủy mọi thứ, gây 125% sát thương vật lý cho toàn bộ địch hai hàng trước, 35% kèm trạng thái {Mất HP}, duy trì 2 lượt",
      "icon": 3140631,
-     "iconAvailable": true,
-     "groupId": 314063
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "314061",
    "model": "sanim_314061",
    "modelAvailable": true,
@@ -2387,11 +2424,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 314060,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 31510,
@@ -2410,7 +2443,10 @@
    "quality": 16,
    "sequence": 356046,
    "isCoreHero": 1,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 315100,
    "skillIds": [
     315101,
     315102,
@@ -2420,37 +2456,39 @@
    "skills": [
     {
      "id": 315101,
+     "groupId": 315101,
      "name": "Độc Chú",
      "description": "Teigu Murasame có hiệu quả đặc biệt, gây 181% sát thương vật lý cho đơn vị có tấn công cao nhất, hút 10% tấn công, không thể thanh tẩy. Kéo dài 2 lượt",
      "icon": 3151011,
-     "iconAvailable": true,
-     "groupId": 315101
+     "iconAvailable": true
     },
     {
      "id": 315102,
+     "groupId": 315102,
      "name": "Ý Chí Kẻ Ám Sát",
      "description": "Tấn công tăng 20%, bạo kích tăng 5%, tốc độ tăng 5",
      "icon": 3151021,
-     "iconAvailable": true,
-     "groupId": 315102
+     "iconAvailable": true
     },
     {
      "id": 315103,
+     "groupId": 315103,
      "name": "Chôn vùi",
      "description": "Gây 144% sát thương vật lý cho 1 hàng có số lượng địch nhiều nhất, 60% tỉ lệ kèm {Mất HP}, kéo dài 2 lượt",
      "icon": 3151031,
-     "iconAvailable": true,
-     "groupId": 315103
+     "iconAvailable": true
     },
     {
      "id": 315104,
+     "groupId": 315104,
      "name": "Hiện Hóa Sát Ý",
      "description": "Tăng 10% bạo kích đối với mục tiêu ở trạng thái {Mất HP} hoặc {Nội thương mất HP}, cường hóa kỹ năng {Chôn vùi}, tăng 10% sát thương đối với Hỗ Trợ, có 30% tỉ lệ kèm 2 lượt {Trầm mặc}",
      "icon": 3151041,
-     "iconAvailable": true,
-     "groupId": 315104
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "315101",
    "model": "sanim_315101",
    "modelAvailable": true,
@@ -2473,11 +2511,7 @@
      "type": 4,
      "hasSpine": true
     }
-   ],
-   "normalAttackId": 315100,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   ]
   },
   {
    "id": 31511,
@@ -2496,7 +2530,10 @@
    "quality": 15,
    "sequence": 354020,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 315110,
    "skillIds": [
     315111,
     315112,
@@ -2506,37 +2543,39 @@
    "skills": [
     {
      "id": 315111,
+     "groupId": 315111,
      "name": "Bắc Đẩu Tàn Hối Quyền",
      "description": "Gây 171% sát thương vật lý cho đơn vị có tấn công cao nhất, 20% tỉ lệ gây {Choáng} cho mục tiêu, duy trì 1 lượt, ưu tiên hỗ trợ tấn công",
      "icon": 3151111,
-     "iconAvailable": true,
-     "groupId": 315111
+     "iconAvailable": true
     },
     {
      "id": 315112,
+     "groupId": 315112,
      "name": "Tinh thần Bắc Đẩu Thần Quyền",
      "description": "Người học Bắc Đẩu Thần Quyền có tinh thần bất diệt, tấn công tăng 15%, bạo kích tăng 5%",
      "icon": 3151121,
-     "iconAvailable": true,
-     "groupId": 315112
+     "iconAvailable": true
     },
     {
      "id": 315113,
+     "groupId": 315113,
      "name": "Bắc Đẩu Bách Liệt Quyền",
      "description": "Kenshiro dùng quyền liên tục tấn công vào lỗ hổng bí mật trên người đối thủ, gây 247% sát thương vật lý đối với đơn vị phía trước, nếu mục tiêu là hỗ trợ, sát thương tăng 15%",
      "icon": 3151131,
-     "iconAvailable": true,
-     "groupId": 315113
+     "iconAvailable": true
     },
     {
      "id": 315114,
+     "groupId": 315114,
      "name": "Nhìn xuyên lỗ hổng",
      "description": "Tấn công lỗ hổng bí mật của địch, có thể tăng sát thương cho địch, nếu mục tiêu kích sát là Hỗ Trợ, hồi phục HP bằng 30% sát thương lần này",
      "icon": 3151141,
-     "iconAvailable": true,
-     "groupId": 315114
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "315111",
    "model": "sanim_315111",
    "modelAvailable": true,
@@ -2548,11 +2587,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 315110,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 31512,
@@ -2571,7 +2606,10 @@
    "quality": 13,
    "sequence": 354621,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 315120,
    "skillIds": [
     315121,
     315122,
@@ -2580,29 +2618,31 @@
    "skills": [
     {
      "id": 315121,
+     "groupId": 315121,
      "name": "Đại Bác Nham Thạch",
      "description": "Black nhảy lên cao, phóng ra hai đạn pháo nham thạch, gây cho toàn thể địch 90% sát thương vật lý, 30% kèm trạng thái {Phá giáp}, duy trì 2 lượt",
      "icon": 3151211,
-     "iconAvailable": true,
-     "groupId": 315121
+     "iconAvailable": true
     },
     {
      "id": 315122,
+     "groupId": 315122,
      "name": "Dùng súng tinh thông",
      "description": "Black có năng lực xạ kích tinh xảo, tấn công tăng 10%, bạo kích tăng 5%",
      "icon": 3151221,
-     "iconAvailable": true,
-     "groupId": 315122
+     "iconAvailable": true
     },
     {
      "id": 315123,
+     "groupId": 315123,
      "name": "Súng máy bắn phá",
      "description": "Black dùng súng máy cực lớn bắn phá địch, gây cho đơn thể phía trước 350% sát thương vật lý, nếu mục tiêu ở trạng thái {Phá giáp}, tấn công bạo kích lần này tăng 15%; nhưng vũ khí quá nóng sẽ khiến bản thân ngừng hành động 1 lượt",
      "icon": 3151231,
-     "iconAvailable": true,
-     "groupId": 315123
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "315121",
    "model": "sanim_315121",
    "modelAvailable": true,
@@ -2614,11 +2654,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 315120,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 31513,
@@ -2637,7 +2673,10 @@
    "quality": 13,
    "sequence": 351622,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 315130,
    "skillIds": [
     315131,
     315132,
@@ -2646,29 +2685,31 @@
    "skills": [
     {
      "id": 315131,
+     "groupId": 315131,
      "name": "Linh Hồn Sparta",
      "description": "Thần Chiến Tranh dùng Đao Hỗn Loạn trọng kích địch, gây 154% sát thương vật lý cho đơn thể địch phía trước, 60% kèm trạng thái {Mất HP}, duy trì 2 lượt, nếu tốc độ mục tiêu thấp hơn bản thân, hồi phục HP bằng 30% sát thương;",
      "icon": 3151311,
-     "iconAvailable": true,
-     "groupId": 315131
+     "iconAvailable": true
     },
     {
      "id": 315132,
+     "groupId": 315132,
      "name": "Thần Hòa Giải",
      "description": "Thần Chiến Tranh có sức mạnh diệt thần, tấn công tăng 10%, HP tăng 5%, bạo thương tăng 10%",
      "icon": 3151321,
-     "iconAvailable": true,
-     "groupId": 315132
+     "iconAvailable": true
     },
     {
      "id": 315133,
+     "groupId": 315133,
      "name": "Thần Chiến Tranh nỗi giận",
      "description": "Thần Chiến Tranh dùng Đao Hỗn Loạn tấn công địch, dùng Ifrit làm nổ mắc-ma gây cho 1 kẻ địch phía trước 220% sát thương vật lý, và tăng bản thân 10% né, duy trì 2 lượt; với mục tiêu có trạng thái {Đốt cháy} bạo kích tăng 30%",
      "icon": 3151331,
-     "iconAvailable": true,
-     "groupId": 315133
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "315131",
    "model": "sanim_315131",
    "modelAvailable": true,
@@ -2680,11 +2721,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 315130,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 31514,
@@ -2703,7 +2740,10 @@
    "quality": 16,
    "sequence": 356023,
    "isCoreHero": 1,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 315140,
    "skillIds": [
     315141,
     315142,
@@ -2713,37 +2753,39 @@
    "skills": [
     {
      "id": 315141,
+     "groupId": 315141,
      "name": "Horizontal Square",
      "description": "Thi triển kỹ năng kiếm cao siêu, gây cho địch hàng trước và giữa 89% sát thương vật lý, 50% kèm trạng thái {Mất HP}, duy trì 3 lượt; nếu mục tiêu là hệ Tank, tăng thêm sát thương bằng 7% giới hạn HP (Không vượt quá 10 lần lực công bản thân)",
      "icon": 3151411,
-     "iconAvailable": true,
-     "groupId": 315141
+     "iconAvailable": true
     },
     {
      "id": 315142,
+     "groupId": 315142,
      "name": "Ánh Sáng Lấp Lánh",
      "description": "Asuna có vũ khí cấp tối đa xuất hiện ở Aincrad, tuyệt phẩm độc nhất vô nhị do Lisbeth tạo ra, HP tăng 20%, tấn công tăng 10%, tốc độ tăng 5",
      "icon": 3151421,
-     "iconAvailable": true,
-     "groupId": 315142
+     "iconAvailable": true
     },
     {
      "id": 315143,
+     "groupId": 315143,
      "name": "Tia chớp đâm xuyên",
      "description": "Dồn lực đột kích kẻ địch phía trước, gây ra 248% sát thương vật lý lên kẻ địch có HP thấp nhất, nếu mục tiêu ở trạng thái {Mất HP} hoặc {Nội thương mất HP}, nhất định bạo kích",
      "icon": 3151431,
-     "iconAvailable": true,
-     "groupId": 315143
+     "iconAvailable": true
     },
     {
      "id": 315144,
+     "groupId": 315144,
      "name": "Quỷ Công Lược",
      "description": "Thi triển kỹ năng kiếm cao siêu, Asuna không ngừng luyện tập theo đuổi công lược hiệu quả cao, lấy tốc độ nhanh nhất điều chỉnh trạng thái tốt nhất cho bản thân, đối với địch ở trạng thái {Mất HP} sát thương tăng 10%",
      "icon": 3151441,
-     "iconAvailable": true,
-     "groupId": 315144
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "315141",
    "model": "sanim_315141",
    "modelAvailable": true,
@@ -2766,11 +2808,7 @@
      "type": 4,
      "hasSpine": true
     }
-   ],
-   "normalAttackId": 315140,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   ]
   },
   {
    "id": 31517,
@@ -2789,7 +2827,10 @@
    "quality": 16,
    "sequence": 353024,
    "isCoreHero": 1,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 315170,
    "skillIds": [
     315171,
     315172,
@@ -2799,37 +2840,39 @@
    "skills": [
     {
      "id": 315171,
+     "groupId": 315171,
      "name": "Trảm Kép Hình Quạt",
      "description": "Kirito dùng {Dual Blades} đột ngột tấn công với kỹ năng {Trảm Kép Hình Quạt} gây ra 151% ST vật lý lên 2 mục tiêu ngẫu nhiên phe địch (ưu tiên chiến binh), 40% tỷ lệ kèm {Không Ngừng Mất HP}, duy trì 2 lượt, trạng thái này xem như mất HP, không thể thanh tẩy.",
      "icon": 3151711,
-     "iconAvailable": true,
-     "groupId": 315171
+     "iconAvailable": true
     },
     {
      "id": 315172,
+     "groupId": 315172,
      "name": "Kẻ Gian Lận",
      "description": "Kirito hiểu cơ chế game sớm hơn người khác, còn có ưu thế hơn; tấn công tăng 20%, HP tăng 10%, bạo kích tăng 5%",
      "icon": 3151721,
-     "iconAvailable": true,
-     "groupId": 315172
+     "iconAvailable": true
     },
     {
      "id": 315173,
+     "groupId": 315173,
      "name": "Star Burst Stream",
      "description": "Kirito dùng {Dual Blades} đạt kỹ năng kiếm {Star Burst Stream} trước rồi phát động tấn công 2 lần, gây 124% x2 sát thương cho mục tiêu HP thấp nhất phe địch",
      "icon": 3151731,
-     "iconAvailable": true,
-     "groupId": 315173
+     "iconAvailable": true
     },
     {
      "id": 315174,
+     "groupId": 315174,
      "name": "Dual Blades",
      "description": "Tốc độ phản ứng nhanh nhất còn nhận kỹ năng {Dual Blades}, khi dùng đồng thời trang bị {Elucidator} và {Dark Repulsor}; tỷ lệ kích hoạt hiệu quả mất HP tăng 10%, khi sát thương mất HP sinh hiệu lực, kèm sát thương bằng 5% lực công Kirito",
      "icon": 3151741,
-     "iconAvailable": true,
-     "groupId": 315174
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "315171",
    "model": "sanim_315171",
    "modelAvailable": true,
@@ -2841,11 +2884,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 315170,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 32202,
@@ -2864,7 +2903,10 @@
    "quality": 6,
    "sequence": 320203,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 322020,
    "skillIds": [
     322021,
     322022
@@ -2872,21 +2914,23 @@
    "skills": [
     {
      "id": 322021,
+     "groupId": 322021,
      "name": "Hỏa Diệm Trảm",
      "description": "Nam Cung trảm kích địch phía trước, gây cho 1 đơn vị phía trước 220% sát thương ma pháp",
      "icon": 3220211,
-     "iconAvailable": true,
-     "groupId": 322021
+     "iconAvailable": true
     },
     {
      "id": 322022,
+     "groupId": 322022,
      "name": "Vòng Tay Lục Châu",
      "description": "{Vòng Tay Lục Châu} trên cổ tay trái giúp Nam Cung sở hữu sức mạnh vô hạn, tấn công tăng 10%, HP tăng 5%",
      "icon": 3220221,
-     "iconAvailable": true,
-     "groupId": 322022
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "322021",
    "model": "sanim_322021",
    "modelAvailable": true,
@@ -2898,11 +2942,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 322020,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 32404,
@@ -2921,7 +2961,10 @@
    "quality": 10,
    "sequence": 340410,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 324040,
    "skillIds": [
     324041,
     324042,
@@ -2930,29 +2973,31 @@
    "skills": [
     {
      "id": 324041,
+     "groupId": 324041,
      "name": "Súng kíp",
      "description": "Ace phóng hỏa diệm nhỏ liên tục vào kẻ địch, tấn công đối thủ, gây cho 4 đơn vị ngẫu nhiên 113% sát thương ma pháp, 30% kèm {Mất HP}, duy trì 2 lượt",
      "icon": 3240411,
-     "iconAvailable": true,
-     "groupId": 324041
+     "iconAvailable": true
     },
     {
      "id": 324042,
+     "groupId": 324042,
      "name": "Viêm Đế",
      "description": "Ace kích hoạt tiềm năng quả ác quỷ Mera Mera no Mi, tấn công tăng 10%, HP tăng 5%",
      "icon": 3240421,
-     "iconAvailable": true,
-     "groupId": 324042
+     "iconAvailable": true
     },
     {
      "id": 324043,
+     "groupId": 324043,
      "name": "Hỏa quyền",
      "description": "Ace biến cánh tay thành hỏa diệm cực lớn, dùng nắm đấm Hỏa Diệm tấn công mục tiêu, tăng bản thân 30% bạo kích, gây cho một kẻ địch 230% sát thương ma pháp",
      "icon": 3240431,
-     "iconAvailable": true,
-     "groupId": 324043
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "324041",
    "model": "sanim_324041",
    "modelAvailable": true,
@@ -2964,11 +3009,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 324040,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 32407,
@@ -2987,7 +3028,10 @@
    "quality": 10,
    "sequence": 340413,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 324070,
    "skillIds": [
     324071,
     324072,
@@ -2996,29 +3040,31 @@
    "skills": [
     {
      "id": 324071,
+     "groupId": 324071,
      "name": "Nhu quyền",
      "description": "Hyuga Hinata tập trung chakra ở hai tay tạo ra song chưởng, gây cho 1 kẻ địch phía trước 171% sát thương ma pháp, nếu mục tiêu {Mất HP} thiêu đốt hoặc cháy mạnh, sát thương bạo kích tăng 29%",
      "icon": 3240711,
-     "iconAvailable": true,
-     "groupId": 324071
+     "iconAvailable": true
     },
     {
      "id": 324072,
+     "groupId": 324072,
      "name": "Byakugan",
      "description": "Hyuga Hinata sở hữu byakugan, có thể thấy được nhược điểm kẻ địch, tấn công tăng 10%, sát thương bạo kích tăng 10%",
      "icon": 3240721,
-     "iconAvailable": true,
-     "groupId": 324072
+     "iconAvailable": true
     },
     {
      "id": 324073,
+     "groupId": 324073,
      "name": "Bát quái-Hồi thiên",
      "description": "Hyuga Hinata ngưng tụ chakra tạo thành 1 lá chắn hình cầu, chakra xoay tròn gây cho hàng trước và hàng giữa địch 124% sát thương ma pháp, 35% kèm sát thương {Mất HP}, duy trì 2 lượt",
      "icon": 3240731,
-     "iconAvailable": true,
-     "groupId": 324073
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "324071",
    "model": "sanim_324071",
    "modelAvailable": true,
@@ -3030,11 +3076,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 324070,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 32515,
@@ -3053,7 +3095,10 @@
    "quality": 15,
    "sequence": 353024,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 325150,
    "skillIds": [
     325151,
     325152,
@@ -3063,37 +3108,39 @@
    "skills": [
     {
      "id": 325151,
+     "groupId": 325151,
      "name": "Shuriken",
      "description": "Hatake Kakashi phóng 3 shuriken tấn công 3 địch ngẫu nhiên, tạo 77% sát thương ma pháp, 40% kèm trạng thái {Mất HP}, duy trì 2 lượt",
      "icon": 3251511,
-     "iconAvailable": true,
-     "groupId": 325151
+     "iconAvailable": true
     },
     {
      "id": 325152,
+     "groupId": 325152,
      "name": "Hatake Kakashi",
      "description": "Hatake Kakashi xuất thân từ Ám Bộ, khi chiến đấu đã học được lượng lớn Nhẫn thuật, tấn công tăng 15%, HP tăng 5%",
      "icon": 3251521,
-     "iconAvailable": true,
-     "groupId": 325152
+     "iconAvailable": true
     },
     {
      "id": 325153,
+     "groupId": 325153,
      "name": "Lightning Cutter",
      "description": "Hatake Kakashi tập trung chakra hệ Lôi trong bàn tay, khiến bàn tay trở thành đao sắc, phối hợp bức phá tốc độ cao tấn công xuyên đối thủ, gây cho toàn thể địch 88% sát thương ma pháp, nếu mục tiêu ở trạng thái {Mất HP} hoặc {Nội thương mất HP}, sát thương bạo kích tăng 60%",
      "icon": 3251531,
-     "iconAvailable": true,
-     "groupId": 325153
+     "iconAvailable": true
     },
     {
      "id": 325154,
+     "groupId": 325154,
      "name": "Sharingan",
      "description": "Năng lực quan sát của Hatake Kakashi có thể nhìn rõ hành động của đối thủ, sát thương đơn vị ở trạng thái {Mất HP} hoặc {Nội thương mất HP} tăng 10%",
      "icon": 3251541,
-     "iconAvailable": true,
-     "groupId": 325154
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "325151",
    "model": "sanim_325151",
    "modelAvailable": true,
@@ -3105,11 +3152,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 325150,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 32516,
@@ -3128,7 +3171,10 @@
    "quality": 15,
    "sequence": 355025,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 325160,
    "skillIds": [
     325161,
     325162,
@@ -3138,37 +3184,39 @@
    "skills": [
     {
      "id": 325161,
+     "groupId": 325161,
      "name": "Kiếm Tà Vương Viêm Sát",
      "description": "Hiei dùng kiếm thuật cao siêuphát động tấn công chí mạng, gây cho 3 địch ngẫu nhiên 77% sát thương ma pháp, 50% kèm trạng thái {Mất HP}, duy trì 2 lượt",
      "icon": 3251611,
-     "iconAvailable": true,
-     "groupId": 325161
+     "iconAvailable": true
     },
     {
      "id": 325162,
+     "groupId": 325162,
      "name": "Hiei",
      "description": "Tà nhãn giúp Hiei có thể triệu hồi năng lực hỏa diệm ma giới, lực công tăng 15%, HP tăng 5%",
      "icon": 3251621,
-     "iconAvailable": true,
-     "groupId": 325162
+     "iconAvailable": true
     },
     {
      "id": 325163,
+     "groupId": 325163,
      "name": "Viêm Sát Hắc Long Ba",
      "description": "Hiei phát động AOE mạnh nhất của Tà vương viêm sát chưởng, triệu hồi Hắc Long Ma Giới tấn công, gây cho 3 địch ngẫu nhiên 134% sát thương ma pháp; 40% kèm trạng thái {Mù}, ưu tiên chọn địch có trạng thái {Mất HP}",
      "icon": 3251631,
-     "iconAvailable": true,
-     "groupId": 325163
+     "iconAvailable": true
     },
     {
      "id": 325164,
+     "groupId": 325164,
      "name": "Đôi Mắt Sáng Suốt",
      "description": "Ma Nhãn mang lại năng lực quan sát mạnh mẽ cho Hiei, tăng 10% tỉ lệ bạo kích, 20% S.Thương bạo kích đối với đơn vị ở trạng thái {Mất HP} hoặc {Nội thương mất HP}",
      "icon": 3251641,
-     "iconAvailable": true,
-     "groupId": 325164
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "325161",
    "model": "sanim_325161",
    "modelAvailable": true,
@@ -3180,11 +3228,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 325160,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 33303,
@@ -3203,7 +3247,10 @@
    "quality": 8,
    "sequence": 330303,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 333030,
    "skillIds": [
     333031,
     333032
@@ -3211,21 +3258,23 @@
    "skills": [
     {
      "id": 333031,
+     "groupId": 333031,
      "name": "Xích Long Trảm",
      "description": "Shanks gắn Bá Thể lên kiếm, gây 230% S.Thương vật lý cho một kẻ địch phía trước, 30% kèm trạng thái {Mất HP}, duy trì 2 lượt",
      "icon": 3330311,
-     "iconAvailable": true,
-     "groupId": 333031
+     "iconAvailable": true
     },
     {
      "id": 333032,
+     "groupId": 333032,
      "name": "Haki vũ trang",
      "description": "Thời khắc Haki vũ trang của Shanks bao trùm lấy cơ thể, HP tăng 10%, thủ tăng 5%",
      "icon": 3330321,
-     "iconAvailable": true,
-     "groupId": 333032
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "333031",
    "model": "sanim_333031",
    "modelAvailable": true,
@@ -3237,11 +3286,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 333030,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 33405,
@@ -3260,7 +3305,10 @@
    "quality": 10,
    "sequence": 340411,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 334050,
    "skillIds": [
     334051,
     334052,
@@ -3269,29 +3317,31 @@
    "skills": [
     {
      "id": 334051,
+     "groupId": 334051,
      "name": "Dạ Thổ Truy Kích",
      "description": "Kamuy nhảy lên cao rồi rơi mạnh xuống, gây 150% S.Thương vật lý cho đơn thể phía trước, 40% tỉ lệ kèm trạng thái trầm mặc trong 1 lượt và trạng thái {Mất HP} trong 2 lượt",
      "icon": 3340511,
-     "iconAvailable": true,
-     "groupId": 334051
+     "iconAvailable": true
     },
     {
      "id": 334052,
+     "groupId": 334052,
      "name": "Bản Năng Chiến Đấu",
      "description": "Tộc Dạ Thổ có bản năng chiến đấu cực mạnh, HP tăng 10%, thủ tăng 5%",
      "icon": 3340521,
-     "iconAvailable": true,
-     "groupId": 334052
+     "iconAvailable": true
     },
     {
      "id": 334053,
+     "groupId": 334053,
      "name": "Huyết Mạch Dạ Thổ",
      "description": "Kamuy kích hoạt huyết mạch Dạ Thổ của bản thân, tăng 20% miễn S.Thương cho bản thân và kèm thêm 1 Khiên Lửa, duy trì 2 lượt",
      "icon": 3340531,
-     "iconAvailable": true,
-     "groupId": 334053
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "334051",
    "model": "sanim_334051",
    "modelAvailable": true,
@@ -3303,11 +3353,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 334050,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 33508,
@@ -3326,7 +3372,10 @@
    "quality": 15,
    "sequence": 356018,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 335080,
    "skillIds": [
     335081,
     335082,
@@ -3336,37 +3385,39 @@
    "skills": [
     {
      "id": 335081,
+     "groupId": 335081,
      "name": "Raging Demon",
      "description": "Thi triển sát ý, tiến hành tấn công như sóng dữ vào hàng phía trước của địch, gây 109% S.Thương vật lý, 40% tỉ lệ kèm trạng thái {Mất HP}, duy trì 2 lượt; hoặc gây 73% S.Thương vật lý, và hồi HP bằng 60% lực công bản thân",
      "icon": 3350811,
-     "iconAvailable": true,
-     "groupId": 335081
+     "iconAvailable": true
     },
     {
      "id": 335082,
+     "groupId": 335082,
      "name": "Akuma",
      "description": "Akuma có tài năng võ học và lòng theo đuổi võ học đỉnh cao, HP tăng 15%, tấn công tăng 5%",
      "icon": 3350821,
-     "iconAvailable": true,
-     "groupId": 335082
+     "iconAvailable": true
     },
     {
      "id": 335083,
+     "groupId": 335083,
      "name": "Thần-Akuma",
      "description": "Akuma sau khi bị đánh bại có thể lập tức thức tỉnh Thành Thần-Akuma, và hồi HP bằng 25% HP tối đa, tăng 20% miễn S.Thương, duy trì 2 lượt",
      "icon": 3350831,
-     "iconAvailable": true,
-     "groupId": 335083
+     "iconAvailable": true
     },
     {
      "id": 335084,
+     "groupId": 335084,
      "name": "Dao Động Sát Ý",
      "description": "Thời khắc sát ý dao động bao trùm cơ thể, khi bị tấn công, 50% tỉ lệ kèm trạng thái {Nội thương mất HP} cho người tấn công, mỗi lượt kèm thêm sát thương bằng 7% HP tối đa của Akuma, duy trì 1 lượt",
      "icon": 3350841,
-     "iconAvailable": true,
-     "groupId": 335084
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "335081",
    "model": "sanim_335081",
    "modelAvailable": true,
@@ -3378,11 +3429,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 335080,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 34509,
@@ -3401,7 +3448,10 @@
    "quality": 16,
    "sequence": 356019,
    "isCoreHero": 1,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 345090,
    "skillIds": [
     345091,
     345092,
@@ -3411,37 +3461,39 @@
    "skills": [
     {
      "id": 345091,
+     "groupId": 345091,
      "name": "Sức Mạnh Động Đất",
      "description": "Tsunade dùng đòn động đất, tạo thành sóng xung kích khổng lồ gây 87% S.Thương ma pháp cho đơn vị hàng trước và giữa, 50% tỉ lệ khiến sát thương mà mục tiêu phải chịu tăng 20%, duy trì 2 lượt",
      "icon": 3450911,
-     "iconAvailable": true,
-     "groupId": 345091
+     "iconAvailable": true
     },
     {
      "id": 345092,
+     "groupId": 345092,
      "name": "Phong Ấn Âm",
      "description": "Tsunade điều chỉnh lại chakra trong cơ thể và kích hoạt phong ấn âm, giúp lập tức hồi phục và tăng cường tấn công, tăng hiệu quả tốc độ, HP tăng 20%, tấn công tăng 10%, tốc độ tăng 5",
      "icon": 3450921,
-     "iconAvailable": true,
-     "groupId": 345092
+     "iconAvailable": true
     },
     {
      "id": 345093,
+     "groupId": 345093,
      "name": "Khiên Xích Dương",
      "description": "Tsunade biến chakra thành Khiên, kèm {Khiên Lửa} cho 3 đơn vị bất kỳ phe ta, duy trì 3 lượt, Khiên sẽ phản đòn 10% sát thương trong mỗi lần bị tấn công",
      "icon": 3450931,
-     "iconAvailable": true,
-     "groupId": 345093
+     "iconAvailable": true
     },
     {
      "id": 345094,
+     "groupId": 345094,
      "name": "Trị Liệu Thuật-Chưởng Tiên Thuật",
      "description": "Tsunade phóng ra chakra, khi đội gây ra bạo kích, hồi HP cho toàn thể phe ta dựa vào 8% lượng sát thương",
      "icon": 3450941,
-     "iconAvailable": true,
-     "groupId": 345094
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "345091",
    "model": "sanim_345091",
    "modelAvailable": true,
@@ -3453,11 +3505,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 345090,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 41301,
@@ -3476,7 +3524,10 @@
    "quality": 8,
    "sequence": 430304,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 413010,
    "skillIds": [
     413011,
     413012
@@ -3484,21 +3535,23 @@
    "skills": [
     {
      "id": 413011,
+     "groupId": 413011,
      "name": "Đánh Mạnh",
      "description": "Gây 240% S.Thương ma pháp cho đơn thể phe địch, nếu HP của mục tiêu dưới 20%, sát thương tăng 30%",
      "icon": 4130111,
-     "iconAvailable": true,
-     "groupId": 413011
+     "iconAvailable": true
     },
     {
      "id": 413012,
+     "groupId": 413012,
      "name": "Kim Cô",
      "description": "Tấn công tăng 10%, HP tăng 5%",
      "icon": 4130121,
-     "iconAvailable": true,
-     "groupId": 413012
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "413011",
    "model": "sanim_413011",
    "modelAvailable": true,
@@ -3510,11 +3563,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 413010,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 41403,
@@ -3533,7 +3582,10 @@
    "quality": 10,
    "sequence": 440416,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 414030,
    "skillIds": [
     414031,
     414032,
@@ -3542,29 +3594,31 @@
    "skills": [
     {
      "id": 414031,
+     "groupId": 414031,
      "name": "Liệt Địa Trảm",
      "description": "Berserker nhảy lên cao và dùng vũ khí đánh vào đối phương, gây 170% S.Thương vật lý cho 1 hàng phía trước",
      "icon": 4140311,
-     "iconAvailable": true,
-     "groupId": 414031
+     "iconAvailable": true
     },
     {
      "id": 414032,
+     "groupId": 414032,
      "name": "NineLives",
      "description": "Berserker sử dụng Nine Lives, tấn công tăng 10%, bạo thương tăng 10%",
      "icon": 4140321,
-     "iconAvailable": true,
-     "groupId": 414032
+     "iconAvailable": true
     },
     {
      "id": 414033,
+     "groupId": 414033,
      "name": "Đòn Cuồng Hóa",
      "description": "Berserker rơi vào trạng thái Bạo Nộ, dùng sức mạnh toàn thân liên tục tấn công đơn thể phía trước, gây 320% S.Thương vật lý, sau khi sử dụng sẽ dừng 1 lượt vì mất sức",
      "icon": 4140331,
-     "iconAvailable": true,
-     "groupId": 414033
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "414031",
    "model": "sanim_414031",
    "modelAvailable": true,
@@ -3576,11 +3630,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 414030,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 41511,
@@ -3599,7 +3649,10 @@
    "quality": 15,
    "sequence": 452026,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 415110,
    "skillIds": [
     415111,
     415112,
@@ -3609,37 +3662,39 @@
    "skills": [
     {
      "id": 415111,
+     "groupId": 415111,
      "name": "Thần Minh Phán Quyết",
      "description": "Gioanna tung cờ triệu hồi Đao Thần Minh, gây cho toàn thể phe địch 100% S.Thương, có 10% tỉ lệ kèm trạng thái {Rớt HP} lên kẻ địch",
      "icon": 4151111,
-     "iconAvailable": true,
-     "groupId": 415111
+     "iconAvailable": true
     },
     {
      "id": 415112,
+     "groupId": 415112,
      "name": "Khả Năng Lãnh Đạo",
      "description": "Trên chiến trường phong thái Gioanna phất cờ tham gia xung kích làm tinh thần binh sĩ tăng cao, tấn công tăng 10%, HP tăng 5%",
      "icon": 4151121,
-     "iconAvailable": true,
-     "groupId": 415112
+     "iconAvailable": true
     },
     {
      "id": 415113,
+     "groupId": 415113,
      "name": "Thánh nữ Hồng Liên",
      "description": "Gioanna bắt đầu câu thần chú 'Lạy Chúa, xin phó thác thân này', gây cho đơn thể địch 364% S.Thương, nhưng sức mạnh to lớn này sẽ khiến bản thân mất sức trong 1 lượt",
      "icon": 4151131,
-     "iconAvailable": true,
-     "groupId": 415113
+     "iconAvailable": true
     },
     {
      "id": 415114,
+     "groupId": 415114,
      "name": "Thánh",
      "description": "Gioanna được phong là Thánh, bạo kích tăng 10%",
      "icon": 4151141,
-     "iconAvailable": true,
-     "groupId": 415114
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "415111",
    "model": "sanim_415111",
    "modelAvailable": true,
@@ -3651,11 +3706,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 415110,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 41512,
@@ -3674,7 +3725,10 @@
    "quality": 17,
    "sequence": 452026,
    "isCoreHero": 1,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 415120,
    "skillIds": [
     415121,
     415122,
@@ -3684,37 +3738,39 @@
    "skills": [
     {
      "id": 415121,
+     "groupId": 415121,
      "name": "Mũi Tên Sao Rơi",
      "description": "Để Ishtar đến gần chiến trường, biến sức mạnh ngôi sao thành mưa tên rơi xuống, gây 89% sát thương vật lý cho toàn bộ phe địch, 30% tỉ lệ tăng 10% chịu sát thương vật lý, kéo dài 2 lượt",
      "icon": 4151211,
-     "iconAvailable": true,
-     "groupId": 415121
+     "iconAvailable": true
     },
     {
      "id": 415122,
+     "groupId": 415122,
      "name": "Sắc Đẹp Hiện Rõ",
      "description": "Sức hấp dẫn đáng sợ của Nữ Thần Sắc Đẹp, tấn công tăng 20%, HP tăng 10%, tốc độ tăng 10",
      "icon": 4151221,
-     "iconAvailable": true,
-     "groupId": 415122
+     "iconAvailable": true
     },
     {
      "id": 415123,
+     "groupId": 415123,
      "name": "An Gal Ta Kigal She",
      "description": "Gây cho 2 kẻ địch ngẫu nhiên hàng giữa và hàng sau 220% sát thương vật lý, có 50% tỉ lệ hấp thu 1% kháng bạo của mục tiêu (Hấp thu ít nhất 1%) và chuyển hóa thành bạo kích của bản thân (tối đa bị hấp thu 5 lần, không thể thanh tẩy). Khi mục tiêu hoặc bản thân tử vong sẽ hoàn trả hiệu quả hấp thu",
      "icon": 4151231,
-     "iconAvailable": true,
-     "groupId": 415123
+     "iconAvailable": true
     },
     {
      "id": 415124,
+     "groupId": 415124,
      "name": "Vương Miện Lấp Lánh",
      "description": "Bảo thạch trên vương miện dẫn lối cho bạn, ở chiến trường tăng 5% chính xác, tăng 10% bạo thương cho tất cả chiến binh kèm {Vương Miện Lấp Lánh}, phe ta sau mỗi lần bạo kích tăng cho toàn bộ 2% tấn công, có thể cộng dồn (giới hạn 5 tầng), duy trì 1 lượt",
      "icon": 4151241,
-     "iconAvailable": true,
-     "groupId": 415124
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "415121",
    "model": "sanim_415121",
    "modelAvailable": true,
@@ -3737,11 +3793,7 @@
      "type": 5,
      "hasSpine": true
     }
-   ],
-   "normalAttackId": 415120,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   ]
   },
   {
    "id": 41514,
@@ -3760,7 +3812,10 @@
    "quality": 17,
    "sequence": 452026,
    "isCoreHero": 1,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 415140,
    "skillIds": [
     415141,
     415142,
@@ -3770,37 +3825,39 @@
    "skills": [
     {
      "id": 415141,
+     "groupId": 415141,
      "name": "Sandalphon",
      "description": "Tohka dùng Sandalphon triệu hồi ngai vàng; gây cho toàn thể địch 68% ST vật lý, kèm cho mọi mục tiêu phe ta {Chúc phúc ngai vàng}, đơn vị mang {Chúc phúc ngai vàng} khi tấn công thêm 5% bạo kích cho Tank hoặc Hỗ Trợ, duy trì 2 lượt, không thể thanh tẩy",
      "icon": 4151411,
-     "iconAvailable": true,
-     "groupId": 415141
+     "iconAvailable": true
     },
     {
      "id": 415142,
+     "groupId": 415142,
      "name": "Adonai Melekh",
      "description": "Tohka có linh trang thần uy-Juban; tấn công tăng 20%, HP tăng 10%, bạo kích tăng 5%, đang chiến đấu tăng cho bản thân 10% kháng khống, giảm 30% khống chế bản thân.",
      "icon": 4151421,
-     "iconAvailable": true,
-     "groupId": 415142
+     "iconAvailable": true
     },
     {
      "id": 415143,
+     "groupId": 415143,
      "name": "Halvanhelev",
      "description": "Tohka dùng Halvanhelev của thiên sứ kiếm - Sandalphon tiến hành trảm kích toàn lực; gây cho hàng có số người nhiều nhất của địch 161% ST vật lý, tăng sát thương 10% cho Tank và Hỗ Trợ",
      "icon": 4151431,
-     "iconAvailable": true,
-     "groupId": 415143
+     "iconAvailable": true
     },
     {
      "id": 415144,
+     "groupId": 415144,
      "name": "Kabala-Malkuth",
      "description": "Tohka có sức mạnh Malkuth; khi tự hành động tốc độ nhanh nhất phe ta, tấn công lần này kèm 15% sát thương và 5% bạo kích, nếu không thì thêm {Giải phóng Thần Lực}, tăng 4% miễn vật lý, 4% miễn ma pháp, 3% miễn giảm sát thương, 5% kháng khống, 5% được trị liệu, 5% chính xác, 5% bạo thương, 5% sát thương vật lý, 15% hút HP, duy trì cả trận chiến, không thể cộng dồn, thanh tẩy, tử vong không kế thừa",
      "icon": 4151441,
-     "iconAvailable": true,
-     "groupId": 415144
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "415141",
    "model": "sanim_415141",
    "modelAvailable": true,
@@ -3823,11 +3880,7 @@
      "type": 5,
      "hasSpine": true
     }
-   ],
-   "normalAttackId": 415140,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   ]
   },
   {
    "id": 41518,
@@ -3846,7 +3899,10 @@
    "quality": 18,
    "sequence": 452026,
    "isCoreHero": 1,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 415180,
    "skillIds": [
     415181,
     415182,
@@ -3856,37 +3912,39 @@
    "skills": [
     {
      "id": 415181,
+     "groupId": 415181,
      "name": "Tia Chớp Cao Su",
      "description": "Gây cho 3 mục tiêu ngẫu nhiên của địch 109% sát thương vật lý, 60% kèm thêm {Đồng Hóa Cao Su}, buff sát thương giảm 5%, miễn vật lý giảm 5%, duy trì 2 lượt",
      "icon": 4151811,
-     "iconAvailable": true,
-     "groupId": 415181
+     "iconAvailable": true
     },
     {
      "id": 415182,
+     "groupId": 415182,
      "name": "Quả Cao Su",
      "description": "Tấn công tăng 20%, bạo kích tăng 10%, tốc độ tăng 10",
      "icon": 4151821,
-     "iconAvailable": true,
-     "groupId": 415182
+     "iconAvailable": true
     },
     {
      "id": 415183,
+     "groupId": 415183,
      "name": "Thương Viên Thần Cao Su",
      "description": "Gây cho toàn thể mục tiêu địch 565% sát thương vật lý, phân chia cho tất cả mục tiêu, sát thương phải chịu của mỗi đơn vị cao nhất không vượt quá 4 lần lực công bản thân; nếu mục tiêu mang trạng thái xấu, thì kèm thêm cho mục tiêu sát thương bằng 5% giới hạn HP, không vượt quá 2 lần công bản thân",
      "icon": 4151831,
-     "iconAvailable": true,
-     "groupId": 415183
+     "iconAvailable": true
     },
     {
      "id": 415184,
+     "groupId": 415184,
      "name": "Hình thái Quả thức tỉnh Nika",
      "description": "Khi bị {Vương Miện Lấp Lánh} hoặc {Chúc Phúc Ngai Vàng} kích hoạt, trở thành {Vua Hải Tặc}, sát thương tăng 11%, nếu không chỉ tăng cho bản thân 5% buff sát thương",
      "icon": 4151841,
-     "iconAvailable": true,
-     "groupId": 415184
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "415181",
    "model": "sanim_415181",
    "modelAvailable": true,
@@ -3898,11 +3956,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 415180,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 42402,
@@ -3921,7 +3975,10 @@
    "quality": 10,
    "sequence": 440415,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 424020,
    "skillIds": [
     424021,
     424022,
@@ -3930,29 +3987,31 @@
    "skills": [
     {
      "id": 424021,
+     "groupId": 424021,
      "name": "APOLLON",
      "description": "Tập trung năng lượng vào cây cung, bắn sau một hồi tích lực, tấn công gây ra 180% S.Thương ma pháp cho đơn thể phe địch, 35% tỉ lệ kèm {Phá giáp}, duy trì 2 lượt",
      "icon": 4240211,
-     "iconAvailable": true,
-     "groupId": 424021
+     "iconAvailable": true
     },
     {
      "id": 424022,
+     "groupId": 424022,
      "name": "Thiên Sứ Chiến Lược",
      "description": "Icarus mở phong ấn, tấn công tăng 10%, bạo kích tăng 5%",
      "icon": 4240221,
-     "iconAvailable": true,
-     "groupId": 424022
+     "iconAvailable": true
     },
     {
      "id": 424023,
+     "groupId": 424023,
      "name": "Artemis",
      "description": "Icarus phóng đạn đạo chỉ đường và truy vết, gây 128% S.Thương ma pháp cho 3 đơn vị ngẫu nhiên phe địch, 30% kèm trạng thái {Mê hoặc} trong 2 lượt",
      "icon": 4240231,
-     "iconAvailable": true,
-     "groupId": 424023
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "424021",
    "model": "sanim_424021",
    "modelAvailable": true,
@@ -3964,11 +4023,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 424020,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 42502,
@@ -3987,7 +4042,10 @@
    "quality": 17,
    "sequence": 456040,
    "isCoreHero": 1,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 425020,
    "skillIds": [
     425021,
     425022,
@@ -3997,37 +4055,39 @@
    "skills": [
     {
      "id": 425021,
+     "groupId": 425021,
      "name": "Gate of Babylon",
      "description": "Ném bảo khí vào kẻ địch, gây 138% S.Thương ma pháp cho 2 đơn vị có tấn công cao nhất phe địch, và kèm hiệu quả {Tăng 5% S.Thương ma pháp}, duy trì 2 lượt; kèm buff miễn giảm và phản đòn 30% sát thương tấn công, duy trì 2 lượt",
      "icon": 4250211,
-     "iconAvailable": true,
-     "groupId": 425021
+     "iconAvailable": true
     },
     {
      "id": 425022,
+     "groupId": 425022,
      "name": "Quy Luật Vàng",
      "description": "Kho báu của Gilgamesh cất giữ tất cả nguyên bản của Bảo Khí, khiến vũ khí sở hữu càng thêm đa dạng, tấn công tăng 20%, HP tăng 10%, tỉ lệ bạo kích tăng 5%",
      "icon": 4250221,
-     "iconAvailable": true,
-     "groupId": 425022
+     "iconAvailable": true
     },
     {
      "id": 425023,
+     "groupId": 425023,
      "name": "Enuma Elish",
      "description": "Dùng thanh kiếm tạo ra tầng áp lực gió, trở thành tầng không gian ảo nghiền nát kẻ địch, gây 522% tổng S.Thương ma pháp lên tất cả đơn vị địch, kẻ địch còn sống càng ít thì sát thương phải chịu càng cao, sát thương tối đa mỗi đơn vị phải chịu không vượt qua 4 lần lực công",
      "icon": 4250231,
-     "iconAvailable": true,
-     "groupId": 425023
+     "iconAvailable": true
     },
     {
      "id": 425024,
+     "groupId": 425024,
      "name": "Gilgamesh",
      "description": "Khi trận chiến bắt đầu, S.Thương bạo kích tăng 10% và tấn công tăng 10%, đồng thời tăng 3% lực công cho mọi anh hùng hệ Thần Minh phe ta trừ bản thân; hiệu quả buff duy trì đến khi trận đấu kết thúc, và không bị thanh tẩy",
      "icon": 4250241,
-     "iconAvailable": true,
-     "groupId": 425024
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "425021",
    "model": "sanim_425021",
    "modelAvailable": true,
@@ -4060,11 +4120,7 @@
      "type": 5,
      "hasSpine": true
     }
-   ],
-   "normalAttackId": 425020,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   ]
   },
   {
    "id": 42509,
@@ -4083,7 +4139,10 @@
    "quality": 16,
    "sequence": 455033,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 425090,
    "skillIds": [
     425091,
     425092,
@@ -4093,37 +4152,39 @@
    "skills": [
     {
      "id": 425091,
+     "groupId": 425091,
      "name": "Zayin",
      "description": "Dùng súng trường hấp thu thời gian và bắn ra Zayin, gây cho 1 kẻ địch tấn công cao nhất 181% sát thương ma pháp, có 60% tỉ lệ giảm cho mục tiêu 20% lực công, duy trì 2 lượt",
      "icon": 4250911,
-     "iconAvailable": true,
-     "groupId": 425091
+     "iconAvailable": true
     },
     {
      "id": 425092,
+     "groupId": 425092,
      "name": "Elohim",
      "description": "Elohim tạo thành từ sức mạnh tinh linh, tấn công tăng 15%, HP tăng 10%",
      "icon": 4250921,
-     "iconAvailable": true,
-     "groupId": 425092
+     "iconAvailable": true
     },
     {
      "id": 425093,
+     "groupId": 425093,
      "name": "Vũ Điệu Ác Mộng",
      "description": "Kết hợp dùng Aleph và Het, triệu hồi nhiều phân thân tăng tốc tạo ra bữa tiệc đạn bay, gây ra 105% S.Thương ma pháp cho tất cả địch, có 50% tỉ lệ thanh tẩy tất cả trạng thái buff mục tiêu",
      "icon": 4250931,
-     "iconAvailable": true,
-     "groupId": 425093
+     "iconAvailable": true
     },
     {
      "id": 425094,
+     "groupId": 425094,
      "name": "Người Ăn Kiêng",
      "description": "Khi dùng Zayin gây thêm cho 1 kẻ địch ngẫu nhiên trừ mục tiêu sát thương bằng 40%",
      "icon": 4250941,
-     "iconAvailable": true,
-     "groupId": 425094
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "425091",
    "model": "sanim_425091",
    "modelAvailable": true,
@@ -4146,11 +4207,7 @@
      "type": 5,
      "hasSpine": true
     }
-   ],
-   "normalAttackId": 425090,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   ]
   },
   {
    "id": 42510,
@@ -4169,7 +4226,10 @@
    "quality": 16,
    "sequence": 455034,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 425100,
    "skillIds": [
     425101,
     425102,
@@ -4179,37 +4239,39 @@
    "skills": [
     {
      "id": 425101,
+     "groupId": 425101,
      "name": "Sấm Sét",
      "description": "Mikoto gom mây dông, triệu hồi sấm sét, gây cho tất cả địch S.Thương ma pháp bằng 89%, có 30% tỉ lệ kèm trạng thái {Cảm Điện}, duy trì 3 lượt; Khi trạng thái {Cảm Điện} chịu tấn công kèm thêm cho người thi triển ST bằng 15% lực công",
      "icon": 4251011,
-     "iconAvailable": true,
-     "groupId": 425101
+     "iconAvailable": true
     },
     {
      "id": 425102,
+     "groupId": 425102,
      "name": "Điều Khiển Điện Sinh Vật",
      "description": "Mikoto điều khiển dòng điện sinh vật của bản thân tăng sức sống cơ thể, tấn công tăng 20%, HP tăng 10%, tốc độ tăng 10 điểm",
      "icon": 4251021,
-     "iconAvailable": true,
-     "groupId": 425102
+     "iconAvailable": true
     },
     {
      "id": 425103,
+     "groupId": 425103,
      "name": "Railgun",
      "description": "Mikoto tụ hợp điện năng bản thân tạo ra vào đồng xu, chuyển đổi nhiều điện năng thành cơ năng, phóng đồng xu với tốc độ gấp ba lần, gây cho tất cả địch S.Thương ma pháp bằng 105%, khiến mục tiêu đang ở trạng thái {Cảm Điện} có 30% tỉ lệ kèm trạng thái {Choáng}",
      "icon": 4251031,
-     "iconAvailable": true,
-     "groupId": 425103
+     "iconAvailable": true
     },
     {
      "id": 425104,
+     "groupId": 425104,
      "name": "Nhiễu Điện Từ",
      "description": "{Railgun} có 30% tỉ lệ kèm trạng thái {Phong Ấn} cho mục tiêu, mục tiêu bị phong ấn không thể bạo kích",
      "icon": 4251041,
-     "iconAvailable": true,
-     "groupId": 425104
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "425101",
    "model": "sanim_425101",
    "modelAvailable": true,
@@ -4232,11 +4294,7 @@
      "type": 5,
      "hasSpine": true
     }
-   ],
-   "normalAttackId": 425100,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   ]
   },
   {
    "id": 42515,
@@ -4255,7 +4313,10 @@
    "quality": 18,
    "sequence": 456040,
    "isCoreHero": 1,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 425150,
    "skillIds": [
     425151,
     425152,
@@ -4265,37 +4326,39 @@
    "skills": [
     {
      "id": 425151,
+     "groupId": 425151,
      "name": "Geass",
      "description": "Gây cho 3 mục tiêu ngẫu nhiên 105% sát thương ma pháp, 60% kèm {Geass}, khiến sát thương ma pháp phải chịu của mục tiêu tăng 10%, duy trì 2 lượt",
      "icon": 4251511,
-     "iconAvailable": true,
-     "groupId": 425151
+     "iconAvailable": true
     },
     {
      "id": 425152,
+     "groupId": 425152,
      "name": "Mệnh Lệnh Tuyệt Đối",
      "description": "Mọi người đều là con cờ của ta; công tăng 20%, HP tăng 10%, bạo kích tăng 5%",
      "icon": 4251521,
-     "iconAvailable": true,
-     "groupId": 425152
+     "iconAvailable": true
     },
     {
      "id": 425153,
+     "groupId": 425153,
      "name": "Pháo Kích Cường Lạp Tử",
      "description": "Gây cho toàn thể địch 120% ST ma pháp, sau khi thi triển kỹ năng, kèm cho mục tiêu HP thấp nhất phe địch {Mệnh Lệnh Chiến Thuật-ATK}, không thể thanh tẩy, duy trì 2 lượt. Đơn vị mang hiệu quả {Mệnh Lệnh Chiến Thuật-ATK} tăng 10% sát thương phải chịu và trở thành một trong những mục tiêu",
      "icon": 4251531,
-     "iconAvailable": true,
-     "groupId": 425153
+     "iconAvailable": true
     },
     {
      "id": 425154,
+     "groupId": 425154,
      "name": "Ném Bom Chiến Thuật",
      "description": "Bị sát thương 1 lần sẽ không vượt quá 60% giới hạn HP bản thân; khi Lelouch tấn công, nếu HP bị địch tấn công > 60% thì lần tấn công này nhận thêm 8% tăng ST;",
      "icon": 4251541,
-     "iconAvailable": true,
-     "groupId": 425154
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "425151",
    "model": "sanim_425151",
    "modelAvailable": true,
@@ -4305,13 +4368,13 @@
     {
      "id": "425151",
      "available": true
+    },
+    {
+     "id": "425151_1",
+     "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 425150,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 43501,
@@ -4330,7 +4393,10 @@
    "quality": 13,
    "sequence": 451627,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 435010,
    "skillIds": [
     435011,
     435012,
@@ -4339,29 +4405,31 @@
    "skills": [
     {
      "id": 435011,
+     "groupId": 435011,
      "name": "Thẩm Phán Thương Thánh",
      "description": "Triệu hồi Thương Thánh xét xử kẻ địch, gây cho đơn vị địch hàng giữa ST vật lý bằng 68%, có 30% tỉ lệ kèm trạng thái {Khiêu Khích}, duy trì 2 lượt; Đồng thời tăng cho bản thân 20% miễn S.Thương, duy trì 2 lượt",
      "icon": 4350111,
-     "iconAvailable": true,
-     "groupId": 435011
+     "iconAvailable": true
     },
     {
      "id": 435012,
+     "groupId": 435012,
      "name": "Valkyrie",
      "description": "Valkyrie sinh ra vì chiến đấu, HP tăng 10%, thủ tăng 10%",
      "icon": 4350121,
-     "iconAvailable": true,
-     "groupId": 435012
+     "iconAvailable": true
     },
     {
      "id": 435013,
+     "groupId": 435013,
      "name": "Thủ Hộ Anh Linh",
      "description": "Valkyrie thủ hộ dũng sĩ phe ta, khi bắt đầu mỗi lượt, kèm 1 Khiên cho đơn vị HP thấp nhất phe ta trừ bản thân, duy trì 2 lượt, hấp thu lượng ST bằng 150% lực công cho người thi triển",
      "icon": 4350131,
-     "iconAvailable": true,
-     "groupId": 435013
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "435011",
    "model": "sanim_435011",
    "modelAvailable": true,
@@ -4373,11 +4441,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 435010,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 43503,
@@ -4396,7 +4460,10 @@
    "quality": 16,
    "sequence": 455029,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 435030,
    "skillIds": [
     435031,
     435032,
@@ -4406,37 +4473,39 @@
    "skills": [
     {
      "id": 435031,
+     "groupId": 435031,
      "name": "Excalibur",
      "description": "Gây 161% S.Thương vật lý cho một kẻ địch hàng trước, lần sát thương này bỏ qua 30% phòng thủ, nếu địch có trạng thái {Cảm Điện}, sát thương phải chịu tăng 15%",
      "icon": 4350311,
-     "iconAvailable": true,
-     "groupId": 435031
+     "iconAvailable": true
     },
     {
      "id": 435032,
+     "groupId": 435032,
      "name": "Vùng Đất Avalon",
      "description": "Người mang theo Excalibur vĩnh viễn không mất HP, tấn công tăng 15%, S.Thương bạo kích tăng 10%",
      "icon": 4350321,
-     "iconAvailable": true,
-     "groupId": 435032
+     "iconAvailable": true
     },
     {
      "id": 435033,
+     "groupId": 435033,
      "name": "Invisible Air",
      "description": "Quấn quanh kiếm với nhiều lớp gió, mỗi lần tấn công có 40% tỉ lệ kèm tấn công thêm, gây sát thương bằng 80% tấn công",
      "icon": 4350331,
-     "iconAvailable": true,
-     "groupId": 435033
+     "iconAvailable": true
     },
     {
      "id": 435034,
+     "groupId": 435034,
      "name": "Thi Triển Ma Lực",
      "description": "Giáp chiến dùng ma lực đan thành, bảo vệ Saber mọi lúc, khi chịu tấn công có 60% tỉ lệ phản kích, gây sát thương vật lý bằng 100%",
      "icon": 4350341,
-     "iconAvailable": true,
-     "groupId": 435034
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "435031",
    "model": "sanim_435031",
    "modelAvailable": true,
@@ -4459,11 +4528,7 @@
      "type": 5,
      "hasSpine": true
     }
-   ],
-   "normalAttackId": 435030,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   ]
   },
   {
    "id": 43513,
@@ -4482,7 +4547,10 @@
    "quality": 17,
    "sequence": 455029,
    "isCoreHero": 1,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 435130,
    "skillIds": [
     435131,
     435132,
@@ -4492,37 +4560,39 @@
    "skills": [
     {
      "id": 435131,
-     "name": "Excalibur",
-     "description": "Gây cho toàn thể kẻ địch sát thương bằng 90% Công, có 30% tỉ lệ kèm 20% 【Phá giáp】, duy trì 2 lượt",
+     "groupId": 435131,
+     "name": "Búa Sấm Thức Tỉnh",
+     "description": "Gây cho toàn thể địch 90% sát thương vật lý, có 30% tỉ lệ kèm 10% {Phá giáp}, nếu mục tiêu là Chiến Binh hoặc Pháp Sư thì giảm 10% tấn công, nếu là Tank hoặc Hỗ Trợ sẽ giảm 10% miễn sát thương, tất cả hiệu quả duy trì 2 lượt",
      "icon": 4351311,
-     "iconAvailable": true,
-     "groupId": 435131
+     "iconAvailable": true
     },
     {
      "id": 435132,
-     "name": "Vùng Đất Avalon",
+     "groupId": 435132,
+     "name": "Berserker Sấm",
      "description": "HP tăng 20%, tấn công tăng 10%, kháng bạo tăng 10%",
      "icon": 4351321,
-     "iconAvailable": true,
-     "groupId": 435132
+     "iconAvailable": true
     },
     {
      "id": 435133,
-     "name": "Invisible Air",
-     "description": "Hồi cho bản thân 14% HP tối đa, đồng thời tự cộng hiệu quả 【Hồi xuân】 2 lần. Đầu mỗi lượt hồi 10% HP tối đa",
+     "groupId": 435133,
+     "name": "Búa Sấm Trỗi Dậy",
+     "description": "Hồi HP bằng 14% HP tối đa, thêm 1 hiệu quả {Hồi phục chậm} hồi phục 2 lần cho bản thân: khi bắt đầu lượt, hồi phục HP bằng 10% HP tối đa",
      "icon": 4351331,
-     "iconAvailable": true,
-     "groupId": 435133
+     "iconAvailable": true
     },
     {
      "id": 435134,
-     "name": "Thi Triển Ma Lực",
-     "description": "Đầu lượt chọn 1 đồng minh (ưu tiên hàng sau) có HP thấp nhất; nếu HP dưới 50%, cộng hiệu quả 【Tuyệt Đối Viện Hộ】, duy trì 1 lượt",
+     "groupId": 435134,
+     "name": "Tia chớp hiệp trợ",
+     "description": "Khi bắt đầu lượt, chọn 1 đơn vị có HP thấp nhất hàng sau phe ta để thêm hiệu quả {Hiệp trợ}, hấp thu 50% sát thương, duy trì 1 lượt",
      "icon": 4351341,
-     "iconAvailable": true,
-     "groupId": 435134
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "435131",
    "model": "sanim_435131",
    "modelAvailable": true,
@@ -4545,11 +4615,7 @@
      "type": 5,
      "hasSpine": true
     }
-   ],
-   "normalAttackId": 435130,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   ]
   },
   {
    "id": 43517,
@@ -4568,7 +4634,10 @@
    "quality": 18,
    "sequence": 435171,
    "isCoreHero": 1,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 435170,
    "skillIds": [
     435171,
     435172,
@@ -4578,37 +4647,39 @@
    "skills": [
     {
      "id": 435171,
+     "groupId": 435171,
      "name": "Vách Tim",
      "description": "Bảo vệ đơn thể có bạo kích cao nhất phe ta, gánh vác 50% sát thương nó phải chịu, kèm lên bản thân và mục tiêu Khiên bằng 12% HP tối đa của bản thân, duy trì 3 lượt",
      "icon": 4351711,
-     "iconAvailable": true,
-     "groupId": 435171
+     "iconAvailable": true
     },
     {
      "id": 435172,
+     "groupId": 435172,
      "name": "Người Đủ Tiêu Chuẩn",
      "description": "Người lái EVA tổ chức WILLE; HP tăng 20%, công tăng 10%, kháng bạo tăng 10%",
      "icon": 4351721,
-     "iconAvailable": true,
-     "groupId": 435172
+     "iconAvailable": true
     },
     {
      "id": 435173,
+     "groupId": 435173,
      "name": "Bạo tẩu",
      "description": "Cường hóa đánh thường gây cho 3 mục tiêu ngẫu nhiên phe địch 60% ST vật lý, 40% kèm {Ấn Ký Sứ Đồ}, kháng bạo giảm 1%, khi bị bạo kích khiến Ấn Ký nổ, gây sát thương thực bằng 2% giới hạn HP của người thi triển, không thể thanh tẩy, tử vong không kết thúc, kế thừa sau khi hồi sinh; nếu mục tiêu mang theo 8 tầng {Ấn Ký Sứ Đồ} sẽ chủ động kích nổ gây ra sát thương",
      "icon": 4351731,
-     "iconAvailable": true,
-     "groupId": 435173
+     "iconAvailable": true
     },
     {
      "id": 435174,
+     "groupId": 435174,
      "name": "Sứ Đồ Hóa",
      "description": "Lúc bắt đầu chiến đấu, kèm lên tất cả đồng đội 200 điểm phòng ST khác thường, duy trì 4 lượt; khi bị tấn công có 40% kèm {Ấn Ký Sứ Đồ} lên kẻ tấn công, kháng bạo giảm 1%, lúc bị bạo kích khiến Ấn Ký nổ, gây ra sát thương thực bằng 2% giới hạn HP của người thi triển, không thể thanh tẩy, tử vong không kết thúc, kế thừa sau khi hồi sinh",
      "icon": 4351741,
-     "iconAvailable": true,
-     "groupId": 435174
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "435171",
    "model": "sanim_435171",
    "modelAvailable": true,
@@ -4620,11 +4691,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 435170,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 44401,
@@ -4643,7 +4710,10 @@
    "quality": 10,
    "sequence": 440414,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 444010,
    "skillIds": [
     444011,
     444012,
@@ -4652,29 +4722,31 @@
    "skills": [
     {
      "id": 444011,
+     "groupId": 444011,
      "name": "Trăng Sao Lấp Lánh",
      "description": "Triệu hồi ngôi sao tấn công địch, gây cho 2 kẻ địch tấn công cao nhất S.Thương ma pháp bằng 101%, giảm 20% tấn công cho mục tiêu, duy trì 2 lượt",
      "icon": 4440111,
-     "iconAvailable": true,
-     "groupId": 444011
+     "iconAvailable": true
     },
     {
      "id": 444012,
+     "groupId": 444012,
      "name": "Siêu Thủy Thủ Mặt Trăng",
      "description": "Sailor Moon dùng sức mạnh Chén Thánh-2 biến thành Siêu Thủy Thủ Mặt Trăng, HP tăng 10%, hiệu quả trị liệu tăng 5%",
      "icon": 4440121,
-     "iconAvailable": true,
-     "groupId": 444012
+     "iconAvailable": true
     },
     {
      "id": 444013,
+     "groupId": 444013,
      "name": "Sóng Cầm Âm",
      "description": "Dùng ánh sáng từ Gậy Mặt Trăng tỏa ra tịnh hóa và hồi phục các Chiến Binh, khiến 3 đơn vị HP thấp nhất phe ta hồi HP bằng 146% lực công cho người thi triển, có 60% thanh tẩy tất cả trạng thái tiêu cực của mục tiêu",
      "icon": 4440131,
-     "iconAvailable": true,
-     "groupId": 444013
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "444011",
    "model": "sanim_444011",
    "modelAvailable": true,
@@ -4686,11 +4758,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 444010,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 44403,
@@ -4709,7 +4777,10 @@
    "quality": 10,
    "sequence": 440417,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 444030,
    "skillIds": [
     444031,
     444032,
@@ -4718,29 +4789,31 @@
    "skills": [
     {
      "id": 444031,
+     "groupId": 444031,
      "name": "Chúc Phúc Thiên Sứ",
      "description": "Angela thi triển chúc phúc Angela, khiến đơn vị HP thấp nhất phe ta hồi HP bằng 117% tấn công cho người thi triển",
      "icon": 4440311,
-     "iconAvailable": true,
-     "groupId": 444031
+     "iconAvailable": true
     },
     {
      "id": 444032,
+     "groupId": 444032,
      "name": "Huyết Mạch Thiên Tộc",
      "description": "Angela có huyết mạch Thiên Tộc, HP tăng 10%, tấn công tăng 5%",
      "icon": 4440321,
-     "iconAvailable": true,
-     "groupId": 444032
+     "iconAvailable": true
     },
     {
      "id": 444033,
+     "groupId": 444033,
      "name": "Ánh Sáng Chữa Lành",
      "description": "Angela thi triển ánh sáng chữa lành, khiến 3 đơn vị ngẫu nhiên phe ta hồi HP bằng 120% lực công cho người thi triển",
      "icon": 4440331,
-     "iconAvailable": true,
-     "groupId": 444033
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "444031",
    "model": "sanim_444031",
    "modelAvailable": true,
@@ -4752,11 +4825,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 444030,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 44506,
@@ -4775,7 +4844,10 @@
    "quality": 17,
    "sequence": 456030,
    "isCoreHero": 1,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 445060,
    "skillIds": [
     445061,
     445062,
@@ -4785,37 +4857,39 @@
    "skills": [
     {
      "id": 445061,
+     "groupId": 445061,
      "name": "Sức Mạnh Hiện Tại",
      "description": "Thanh tẩy hiệu quả debuff đồng đội chịu trước đây, thanh tẩy 1 hiệu quả tiêu cực và tăng 15% lực công cho 4 đơn vị tấn công cao nhất phe ta",
      "icon": 4450611,
-     "iconAvailable": true,
-     "groupId": 445061
+     "iconAvailable": true
     },
     {
      "id": 445062,
+     "groupId": 445062,
      "name": "Cây Chủng Loại",
      "description": "Cây chủng loại ở Thiên Giới không ngừng cung cấp năng lượng, tấn công tăng 10%, HP tăng 20%, tốc độ tăng 10",
      "icon": 4450621,
-     "iconAvailable": true,
-     "groupId": 445062
+     "iconAvailable": true
     },
     {
      "id": 445063,
+     "groupId": 445063,
      "name": "Ánh Sáng Thiên Giới",
      "description": "Thi triển ánh sáng Thiên Giới, tăng 10% miễn S.Thương ma pháp, kèm hiệu quả {Kết Giới Linh Hồn} cho toàn thể phe ta, chia đều ST tấn công tất cả đơn vị phe ta chịu, duy trì 2 lượt",
      "icon": 4450631,
-     "iconAvailable": true,
-     "groupId": 445063
+     "iconAvailable": true
     },
     {
      "id": 445064,
+     "groupId": 445064,
      "name": "Thiên Sứ Thủ Hộ",
      "description": "Lần đầu rời trận, triệu hồi Holy Bell, hồi HP bằng 161% lực công cho toàn thể phe ta, mỗi trận chiến tối đa được phát động 1 lần",
      "icon": 4450641,
-     "iconAvailable": true,
-     "groupId": 445064
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "445061",
    "model": "sanim_445061",
    "modelAvailable": true,
@@ -4848,11 +4922,7 @@
      "type": 5,
      "hasSpine": true
     }
-   ],
-   "normalAttackId": 445060,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   ]
   },
   {
    "id": 44507,
@@ -4871,7 +4941,10 @@
    "quality": 15,
    "sequence": 454031,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 445070,
    "skillIds": [
     445071,
     445072,
@@ -4881,37 +4954,39 @@
    "skills": [
     {
      "id": 445071,
+     "groupId": 445071,
      "name": "Ánh Sáng Trừng Phạt",
      "description": "Athena trừng phạt kẻ địch phá hoại hòa bình, gây cho hàng trước, hàng giữa địch S.Thương ma pháp bằng 81%, có 70% tỉ lệ kèm trạng thái {Phá Giáp}, duy trì 2 lượt",
      "icon": 4450711,
-     "iconAvailable": true,
-     "groupId": 445071
+     "iconAvailable": true
     },
     {
      "id": 445072,
+     "groupId": 445072,
      "name": "Nữ Thần Trí Tuệ",
      "description": "Athena là nữ thần trí tuệ, HP tăng 15%, lực công tăng 5%, tốc độ tăng 10",
      "icon": 4450721,
-     "iconAvailable": true,
-     "groupId": 445072
+     "iconAvailable": true
     },
     {
      "id": 445073,
+     "groupId": 445073,
      "name": "Quà Tặng Oliu",
      "description": "Hồi HP bằng 98% lực công cho toàn phe ta, tăng 15% lực công cho toàn thể, duy trì 2 lượt",
      "icon": 4450731,
-     "iconAvailable": true,
-     "groupId": 445073
+     "iconAvailable": true
     },
     {
      "id": 445074,
+     "groupId": 445074,
      "name": "Nữ Thần Chiến Tranh",
      "description": "Athena là nữ thần chiến tranh, chiến đấu giỏi giúp {Đánh thường} có 50% tỉ lệ kèm hiệu quả {Phá giáp}, duy trì 2 lượt",
      "icon": 4450741,
-     "iconAvailable": true,
-     "groupId": 445074
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "445071",
    "model": "sanim_445071",
    "modelAvailable": true,
@@ -4923,11 +4998,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 445070,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 44508,
@@ -4946,7 +5017,10 @@
    "quality": 17,
    "sequence": 456032,
    "isCoreHero": 1,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 445080,
    "skillIds": [
     445081,
     445082,
@@ -4956,37 +5030,39 @@
    "skills": [
     {
      "id": 445081,
+     "groupId": 445081,
      "name": "Mưa Cứu Tế",
      "description": "Triệu hồi pháp trận giữa không trung, hồi HP bằng 68% lực công cho toàn phe ta, kèm trạng thái {Ấn Ký Linh Hồn}, duy trì 2 lượt. Ấn Ký Linh Hồn: đơn vị có trạng thái này được tăng 10% miễn S.Thương, 20% hiệu quả được trị liệu",
      "icon": 4450811,
-     "iconAvailable": true,
-     "groupId": 445081
+     "iconAvailable": true
     },
     {
      "id": 445082,
+     "groupId": 445082,
      "name": "Quả Cầu Liên Hoàn",
      "description": "Kaname Madoka trở thành Quả Cầu Liên Hoàn và nhận được sức mạnh khổng lồ, HP tăng 20%, tấn công tăng 10%",
      "icon": 4450821,
-     "iconAvailable": true,
-     "groupId": 445082
+     "iconAvailable": true
     },
     {
      "id": 445083,
+     "groupId": 445083,
      "name": "Phúc Âm Chuyển Kiếp",
      "description": "Kaname Madoka ước nguyện, hồi HP bằng 110% lực công cho 1 đơn vị phe ta đã tử vong; nếu không có đơn vị tử vong, hồi HP bằng 185% lực công cho đơn vị có HP thấp nhất",
      "icon": 4450831,
-     "iconAvailable": true,
-     "groupId": 445083
+     "iconAvailable": true
     },
     {
      "id": 445084,
+     "groupId": 445084,
      "name": "Kaname Madoka",
      "description": "Kaname Madoka bản tính từ bi, khi Đánh thường, hồi HP bằng 30% lực công của bản thân cho đồng đội có HP thấp nhất",
      "icon": 4450841,
-     "iconAvailable": true,
-     "groupId": 445084
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "445081",
    "model": "sanim_445081",
    "modelAvailable": true,
@@ -5019,11 +5095,7 @@
      "type": 5,
      "hasSpine": true
     }
-   ],
-   "normalAttackId": 445080,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   ]
   },
   {
    "id": 44516,
@@ -5042,7 +5114,10 @@
    "quality": 18,
    "sequence": 445161,
    "isCoreHero": 1,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 445160,
    "skillIds": [
     445161,
     445162,
@@ -5052,37 +5127,39 @@
    "skills": [
     {
      "id": 445161,
+     "groupId": 445161,
      "name": "Shiten Koshun",
      "description": "Tấn công ngẫu nhiên 3 mục tiêu địch, gây ra sát thương ma pháp bằng 87% lực công, hồi phục HP bằng 60% lực công cho 3 mục tiêu HP thấp nhất phe ta, đồng thời tăng 10% bạo kích cho mục tiêu tấn công cao nhất phe ta, tất cả buff đều duy trì 2 lượt",
      "icon": 4451611,
-     "iconAvailable": true,
-     "groupId": 445161
+     "iconAvailable": true
     },
     {
      "id": 445162,
+     "groupId": 445162,
      "name": "Shun Shun Rikka",
      "description": "HP tăng 20%, tấn công tăng 10%, trị liệu tăng 10%, tốc độ tăng 10",
      "icon": 4451621,
-     "iconAvailable": true,
-     "groupId": 445162
+     "iconAvailable": true
     },
     {
      "id": 445163,
+     "groupId": 445163,
      "name": "Soten Kisshun",
      "description": "Khiến 1 đơn vị đã tử vong phe ta hồi sinh HP bằng 93% lực công, nếu hồi sinh thành công dùng thêm 50% hiệu quả hồi sinh mục tiêu tiếp theo; nếu phe ta không có đơn vị tử vong, hồi phục HP bằng 136% lực công cho 2 đơn vị HP thấp nhất phe ta",
      "icon": 4451631,
-     "iconAvailable": true,
-     "groupId": 445163
+     "iconAvailable": true
     },
     {
      "id": 445164,
+     "groupId": 445164,
      "name": "Sức Mạnh Từ Chối",
      "description": "Mỗi lần bản thân hành động, sẽ chuyển hóa 10% trị liệu của mình thành sát thương ma pháp kèm cho toàn thể, duy trì 1 lượt, không thể cộng dồn",
      "icon": 4451641,
-     "iconAvailable": true,
-     "groupId": 445164
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "445161",
    "model": "sanim_445161",
    "modelAvailable": true,
@@ -5094,11 +5171,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 445160,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 51301,
@@ -5117,7 +5190,10 @@
    "quality": 8,
    "sequence": 530305,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 513010,
    "skillIds": [
     513011,
     513012
@@ -5125,21 +5201,23 @@
    "skills": [
     {
      "id": 513011,
+     "groupId": 513011,
      "name": "Răng Thú Tấn Công",
      "description": "Susanoo gây 230% sát thương vật lý cho 1 đơn vị địch phía trước, 30% kèm {Trúng độc}, duy trì 2 lượt",
      "icon": 5130111,
-     "iconAvailable": true,
-     "groupId": 513011
+     "iconAvailable": true
     },
     {
      "id": 513012,
+     "groupId": 513012,
      "name": "Master Unit",
      "description": "Susanoo bị ảnh hưởng bởi Master Unit, ý muốn phá hoại khó có thể lắng xuống, tấn công tăng 10%, HP tăng 5%",
      "icon": 5130121,
-     "iconAvailable": true,
-     "groupId": 513012
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "513011",
    "model": "sanim_513011",
    "modelAvailable": true,
@@ -5151,11 +5229,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 513010,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 51502,
@@ -5174,7 +5248,10 @@
    "quality": 17,
    "sequence": 556037,
    "isCoreHero": 1,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 515020,
    "skillIds": [
     515021,
     515022,
@@ -5184,37 +5261,39 @@
    "skills": [
     {
      "id": 515021,
+     "groupId": 515021,
      "name": "Kamehameha",
      "description": "Gây 322% sát thương vật lý cho 1 hàng trước, mỗi mục tiêu không vượt quá 215%. Và có 20% tỉ lệ gây trạng thái {Lời nguyền} cho đơn vị bị tấn công, duy trì 2 lượt",
      "icon": 5150211,
-     "iconAvailable": true,
-     "groupId": 515021
+     "iconAvailable": true
     },
     {
      "id": 515022,
+     "groupId": 515022,
      "name": "Bản Năng Vô Cực",
      "description": "Tấn công tăng 20%, HP tăng 10%, tỉ lệ bạo kích tăng 5%",
      "icon": 5150221,
-     "iconAvailable": true,
-     "groupId": 515022
+     "iconAvailable": true
     },
     {
      "id": 515023,
+     "groupId": 515023,
      "name": "Super Saiyan",
      "description": "Kích hoạt khi HP thấp hơn 50%, biến thành hình thái Super Saiyan, thanh tẩy trạng thái bất thường trên cơ thể và hồi 20% HP, tăng 15% lực công, 10% miễn S.Thương cho bản thân, tăng 5% S.Thương (trung bình duy trì 4 lượt, không bị thanh tẩy); miễn dịch mọi kỹ năng khống chế trong hình thái Super Saiyan, {Kamehameha} hóa thành {Kaioken Kamehameha} ({Kaioken Kamehameha} không có thời gian CD, hệ số S.Thương giống {Kamehameha}, có thêm 10% tỉ lệ lời nguyền), gây S.Thương cho một hàng địch, hình thái Super Saiyan duy trì 4 lượt, mỗi trận chỉ được kích hoạt 1 lần",
      "icon": 5150231,
-     "iconAvailable": true,
-     "groupId": 515023
+     "iconAvailable": true
     },
     {
      "id": 515024,
+     "groupId": 515024,
      "name": "Chủng Tộc Hiếu Chiến",
      "description": "Saiyan trời sinh hiếu chiến, khi tấn công có 50% tỉ lệ chuyển hóa 1 Buff ngẫu nhiên của địch thành {Lời nguyền}",
      "icon": 5150241,
-     "iconAvailable": true,
-     "groupId": 515024
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "515021",
    "model": "sanim_515021",
    "modelAvailable": true,
@@ -5237,11 +5316,7 @@
      "type": 5,
      "hasSpine": true
     }
-   ],
-   "normalAttackId": 515020,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   ]
   },
   {
    "id": 51507,
@@ -5260,7 +5335,10 @@
    "quality": 16,
    "sequence": 554040,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 515070,
    "skillIds": [
     515071,
     515072,
@@ -5270,37 +5348,39 @@
    "skills": [
     {
      "id": 515071,
+     "groupId": 515071,
      "name": "Trảm Hades",
      "description": "Hades tiến hành trảm kích với tốc độ nhanh nhất, gây 170% sát thương vật lý cho hai hàng đầu của địch",
      "icon": 5150711,
-     "iconAvailable": true,
-     "groupId": 515071
+     "iconAvailable": true
     },
     {
      "id": 515072,
+     "groupId": 515072,
      "name": "Thể Thuần Khiết",
      "description": "Thể xác của Hades là cơ thể nhân loại thuần khiết nhất của thời đại, tấn công tăng 20%, HP tăng 10%, bạo kích 5%",
      "icon": 5150721,
-     "iconAvailable": true,
-     "groupId": 515072
+     "iconAvailable": true
     },
     {
      "id": 515073,
+     "groupId": 515073,
      "name": "Không Gian Tử Vong",
      "description": "Thi triển một không gian như kết giới tử vong và làm nổ, gây 360% sát thương vật lý cho đơn vị phía trước, sau khi sử dụng lượt sau có 100% tỉ lệ rơi vào {Suy yếu}, không thể hành động; nếu tiêu diệt mục tiêu, thì dùng 50% lực công để phát động truy kích, tối đa được truy kích 1 lần",
      "icon": 5150731,
-     "iconAvailable": true,
-     "groupId": 515073
+     "iconAvailable": true
     },
     {
      "id": 515074,
+     "groupId": 515074,
      "name": "Kiếm Hades",
      "description": "Kiếm Hades có thể chém được mọi thứ, thần thánh cũng có thể dễ dàng đâm xuyên, tăng 20% S.Thương cho đơn vị có HP thấp hơn 30%, đồng thời tăng 10% S.Thương đối với đơn vị hệ Tank",
      "icon": 5150741,
-     "iconAvailable": true,
-     "groupId": 515074
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "515071",
    "model": "sanim_515071",
    "modelAvailable": true,
@@ -5323,11 +5403,7 @@
      "type": 5,
      "hasSpine": true
     }
-   ],
-   "normalAttackId": 515070,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   ]
   },
   {
    "id": 51508,
@@ -5346,7 +5422,10 @@
    "quality": 16,
    "sequence": 554041,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 515080,
    "skillIds": [
     515081,
     515082,
@@ -5356,37 +5435,39 @@
    "skills": [
     {
      "id": 515081,
+     "groupId": 515081,
      "name": "Tử Quang Cầu",
      "description": "Ném quả cầu năng lượng vào đối phương, gây cho 2 kẻ địch ngẫu nhiên hàng giữa và hàng sau 148% sát thương vật lý, 20% kèm trạng thái {Choáng}, duy trì 2 lượt",
      "icon": 5150811,
-     "iconAvailable": true,
-     "groupId": 515081
+     "iconAvailable": true
     },
     {
      "id": 515082,
+     "groupId": 515082,
      "name": "Bản Năng Vô Cực",
      "description": "Beerus đã nhận tu luyện liên quan Bản Năng Vô Cực, tấn công tăng 20%, HP tăng 10%, bạo kích tăng 5%",
      "icon": 5150821,
-     "iconAvailable": true,
-     "groupId": 515082
+     "iconAvailable": true
     },
     {
      "id": 515083,
+     "groupId": 515083,
      "name": "Đạn Thiêu Đốt",
      "description": "Tập trung năng lượng ở đầu ngón tay rồi phóng ra, tấn công đơn vị địch có HP ít nhất, gây 260% sát thương vật lý, nếu mục tiêu ở trạng thái {Choáng}, sát thương tăng 20%",
      "icon": 5150831,
-     "iconAvailable": true,
-     "groupId": 515083
+     "iconAvailable": true
     },
     {
      "id": 515084,
+     "groupId": 515084,
      "name": "Ngưỡng mộ kẻ mạnh",
      "description": "Beerus mỗi lần đánh bại đối thủ sẽ hồi phục 5% HP, và nhận 1 tầng {Sức mạnh phá hủy}, mỗi tầng tăng 10% sát thương, duy trì đến khi vòng đấu kết thúc. (Cùng 1 đơn vị trong 1 lượt nhiều lần bị đánh bại chỉ tính 1 lần, sau khi Beerus hồi sinh kế thừa hiệu quả trước khi bị đánh bại)",
      "icon": 5150841,
-     "iconAvailable": true,
-     "groupId": 515084
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "515081",
    "model": "sanim_515081",
    "modelAvailable": true,
@@ -5398,11 +5479,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 515080,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 51509,
@@ -5421,7 +5498,10 @@
    "quality": 17,
    "sequence": 556042,
    "isCoreHero": 1,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 515090,
    "skillIds": [
     515091,
     515092,
@@ -5431,37 +5511,39 @@
    "skills": [
     {
      "id": 515091,
+     "groupId": 515091,
      "name": "Phá Minh Đạo Tàn Nguyệt",
      "description": "Sesshomaru gây ra cho toàn thể địch 72% sát thương vật lý, và có 60% kèm cho mục tiêu trạng thái {Ấn Ký Yêu Lực} duy trì 2 lượt, đơn vị có trạng thái này, sát thương vật lý giảm 20%",
      "icon": 5150911,
-     "iconAvailable": true,
-     "groupId": 515091
+     "iconAvailable": true
     },
     {
      "id": 515092,
+     "groupId": 515092,
      "name": "Khứu giác cực mạnh",
      "description": "Sesshomaru có khứu giác nhạy bén, nắm hành tung và nhược điểm địch qua mùi trong gió, tấn công tăng 20%, HP tăng 10%, bạo kích tăng 5%",
      "icon": 5150921,
-     "iconAvailable": true,
-     "groupId": 515092
+     "iconAvailable": true
     },
     {
      "id": 515093,
+     "groupId": 515093,
      "name": "Thương Long Phá",
      "description": "Sesshomaru dùng Thương Long Phá gây cho đơn thể địch hàng sau 222% sát thương vật lý và gây thêm sát thương vật lý bằng tỉ lệ HP tổn thất của mục tiêu *100%",
      "icon": 5150931,
-     "iconAvailable": true,
-     "groupId": 515093
+     "iconAvailable": true
     },
     {
      "id": 515094,
+     "groupId": 515094,
      "name": "Mitama 100%",
      "description": "Nếu đơn vị địch mang {Ấn Ký Yêu Lực} tử vong, toàn đơn vị phe ta hồi HP bằng 80% lực công",
      "icon": 5150941,
-     "iconAvailable": true,
-     "groupId": 515094
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "515091",
    "model": "sanim_515091",
    "modelAvailable": true,
@@ -5475,6 +5557,10 @@
     {
      "id": "515091_1",
      "available": true
+    },
+    {
+     "id": "515091_2",
+     "available": true
     }
    ],
    "skins": [
@@ -5484,11 +5570,7 @@
      "type": 5,
      "hasSpine": true
     }
-   ],
-   "normalAttackId": 515090,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   ]
   },
   {
    "id": 51512,
@@ -5507,7 +5589,10 @@
    "quality": 15,
    "sequence": 552035,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 515120,
    "skillIds": [
     515121,
     515122,
@@ -5517,37 +5602,39 @@
    "skills": [
     {
      "id": 515121,
+     "groupId": 515121,
      "name": "Mọi Thứ",
      "description": "Triệu hồi hơi thở đến từ Ma Giới để thôn tính toàn bộ trái đất, gây cho toàn thể hàng trước và hàng giữa địch 83% S.Thương, có 20% tỉ lệ khiến kẻ địch trầm mặc",
      "icon": 5151211,
-     "iconAvailable": true,
-     "groupId": 515121
+     "iconAvailable": true
     },
     {
      "id": 515122,
+     "groupId": 515122,
      "name": "Cảm Nhận Vạn Năng",
      "description": "Tấn công tăng 10%, bạo kích tăng 5%",
      "icon": 5151221,
-     "iconAvailable": true,
-     "groupId": 515122
+     "iconAvailable": true
     },
     {
      "id": 515123,
+     "groupId": 515123,
      "name": "Hiến Tế Huyết",
      "description": "Đêm tối tung cánh tập kích, gây cho 1 kẻ địch có HP thấp nhất 238% S.Thương, dựa vào 10% S.Thương để hồi HP cho bản thân",
      "icon": 5151231,
-     "iconAvailable": true,
-     "groupId": 515123
+     "iconAvailable": true
     },
     {
      "id": 515124,
+     "groupId": 515124,
      "name": "Bá Thể Ma Vương",
      "description": "Nhận Ma Vương Thức Tỉnh, gây cho Hỗ Trợ, Pháp Sư thêm 5% S.Thương",
      "icon": 5151241,
-     "iconAvailable": true,
-     "groupId": 515124
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "515121",
    "model": "sanim_515121",
    "modelAvailable": true,
@@ -5559,11 +5646,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 515120,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 51515,
@@ -5582,7 +5665,10 @@
    "quality": 17,
    "sequence": 556047,
    "isCoreHero": 1,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 515150,
    "skillIds": [
     515151,
     515152,
@@ -5592,37 +5678,39 @@
    "skills": [
     {
      "id": 515151,
+     "groupId": 515151,
      "name": "Viêm Âu",
      "description": "Nhảy lên đè đối thủ xuống đất và dùng Quỷ Thiêu truy kích, kỹ năng này bỏ qua khống chế, gây 144% ST vật lý cho 2 mục tiêu địch ngẫu nhiên, gây thêm sát thương bằng 3% giới hạn HP mục tiêu cho Tank, Hỗ Trợ (Không vượt quá 2 lần lực công bản thân)",
      "icon": 5151511,
-     "iconAvailable": true,
-     "groupId": 515151
+     "iconAvailable": true
     },
     {
      "id": 515152,
+     "groupId": 515152,
      "name": "Sức Mạnh Thương Viêm",
      "description": "Lửa sức mạnh của nhà Bát Thần, tấn công tăng 20%, HP tăng 10%, sau khi vào chiến đấu phòng thủ tăng thêm 5%",
      "icon": 5151521,
-     "iconAvailable": true,
-     "groupId": 515152
+     "iconAvailable": true
     },
     {
      "id": 515153,
+     "groupId": 515153,
      "name": "Yatagarasu",
      "description": "Dùng {8 Ly Rượu} đánh úp đối thủ, {Yatagara} tiến đánh bằng vết móng xanh nóng, kỹ năng này bỏ qua khống chế, tăng 10% bạo kích, tạo 150% ST vật lý cho 3 mục tiêu lực công cao nhất của địch",
      "icon": 5151531,
-     "iconAvailable": true,
-     "groupId": 515153
+     "iconAvailable": true
     },
     {
      "id": 515154,
+     "groupId": 515154,
      "name": "Banned",
      "description": "Khi tấn công chính xác, nếu HP bản thân >40%, sát thương lần này tăng 10%, nếu không, 20% sát thương lần này chuyển thành HP bản thân; khi chủ động đánh thường, có 30% thêm thi triển {Banned}, gây thêm 134% sát thương vật lý",
      "icon": 5151541,
-     "iconAvailable": true,
-     "groupId": 515154
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "515151",
    "model": "sanim_515151",
    "modelAvailable": true,
@@ -5645,11 +5733,7 @@
      "type": 5,
      "hasSpine": true
     }
-   ],
-   "normalAttackId": 515150,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   ]
   },
   {
    "id": 51519,
@@ -5668,7 +5752,10 @@
    "quality": 18,
    "sequence": 515191,
    "isCoreHero": 1,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 515190,
    "skillIds": [
     515191,
     515192,
@@ -5678,37 +5765,39 @@
    "skills": [
     {
      "id": 515191,
+     "groupId": 515191,
      "name": "Lốc Đen",
      "description": "Gây cho toàn thể phe địch 86% ST vật lý, 50% kèm Thiêu Đốt, ở hình thái Ác Ma kỹ năng đổi thành {Sao Băng Đen} không CD",
      "icon": 5151911,
-     "iconAvailable": true,
-     "groupId": 515191
+     "iconAvailable": true
     },
     {
      "id": 515192,
+     "groupId": 515192,
      "name": "Đồng Hóa Ác Ma",
      "description": "Tấn công tăng 20%, HP tăng 10%, bạo kích tăng 5%; khi tổng HP <80%, tiến vào hình thái Ác Ma, thanh tẩy tất cả hiệu quả debuff, tăng 10% Hút HP, trong thời gian này miễn dịch tất cả khống chế, khi tử vong có thể dùng 15% HP hồi sinh 1 lần; hình thái Ác Ma duy trì 4 lượt, có thể kích hoạt 1 lần, không thể thanh tẩy",
      "icon": 5151921,
-     "iconAvailable": true,
-     "groupId": 515192
+     "iconAvailable": true
     },
     {
      "id": 515193,
+     "groupId": 515193,
      "name": "Trảm Ma-Trảm Vô Hạn",
      "description": "Tập kích mục tiêu có HP thấp nhất phe địch, gây ra 3 lần tổng 310% ST vật lý, mỗi lần sát thương đều có 50% tỉ lệ kèm Thiêu Đốt, kỹ năng ở hình thái Ác Ma đổi thành {Trảm Ma Vô Hạn Trảm-Bến Bờ}",
      "icon": 5151931,
-     "iconAvailable": true,
-     "groupId": 515193
+     "iconAvailable": true
     },
     {
      "id": 515194,
+     "groupId": 515194,
      "name": "Phản Ma Pháp",
      "description": "Lúc tấn công mục tiêu mang Thiêu Đốt, sát thương lần này tăng 3%; không ở hình thái Ác Ma, sau mỗi lần hành động bạo kích sẽ tăng cho bản thân  1% tấn công, tối đa cộng dồn 4 tầng, duy trì 3 lượt, không thể thanh tẩy; ở hình thái Ác Ma, sau mỗi lần hành động bạo kích, tăng cho bản thân 2% S.Thương vật lý, tối đa cộng dồn 3 tầng, duy trì 3 lượt, không thể thanh tẩy",
      "icon": 5151941,
-     "iconAvailable": true,
-     "groupId": 515194
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "515191",
    "model": "sanim_515191",
    "modelAvailable": true,
@@ -5720,11 +5809,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 515190,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 52403,
@@ -5743,7 +5828,10 @@
    "quality": 10,
    "sequence": 540420,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 524030,
    "skillIds": [
     524031,
     524032,
@@ -5752,29 +5840,31 @@
    "skills": [
     {
      "id": 524031,
+     "groupId": 524031,
      "name": "Ném Phi Đao",
      "description": "Ném phi đao, gây cho 3 đơn vị địch ngẫu nhiên 111% sát thương ma pháp, 30% kèm {Trúng độc}, duy trì 2 lượt",
      "icon": 5240311,
-     "iconAvailable": true,
-     "groupId": 524031
+     "iconAvailable": true
     },
     {
      "id": 524032,
+     "groupId": 524032,
      "name": "Khế Ước Ác Ma",
      "description": "Tấn công tăng 10%, HP tăng 5%",
      "icon": 5240321,
-     "iconAvailable": true,
-     "groupId": 524032
+     "iconAvailable": true
     },
     {
      "id": 524033,
+     "groupId": 524033,
      "name": "Sức Mạnh Ác Ma",
      "description": "Tấn công có 30% kèm cho đơn vị {Trúng độc}, duy trì 2 lượt",
      "icon": 5240331,
-     "iconAvailable": true,
-     "groupId": 524033
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "524031",
    "model": "sanim_524031",
    "modelAvailable": true,
@@ -5786,11 +5876,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 524030,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 52404,
@@ -5809,7 +5895,10 @@
    "quality": 10,
    "sequence": 540421,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 524040,
    "skillIds": [
     524041,
     524042,
@@ -5818,29 +5907,31 @@
    "skills": [
     {
      "id": 524041,
+     "groupId": 524041,
      "name": "Hư Trảm",
      "description": "Trên đao của Takasugi Shinsuke kèm hồn khí, gây cho đơn thể phía trước 180% sát thương ma pháp, 30% tạo {Mất HP} và {Cấm Trị Liệu}, duy trì 2 lượt",
      "icon": 5240411,
-     "iconAvailable": true,
-     "groupId": 524041
+     "iconAvailable": true
     },
     {
      "id": 524042,
+     "groupId": 524042,
      "name": "Sakata Gintoki",
      "description": "Takasugi Shinsuke đã rửa tội chiến tranh Sakata, tấn công tăng 10%, HP tăng 5%",
      "icon": 5240421,
-     "iconAvailable": true,
-     "groupId": 524042
+     "iconAvailable": true
     },
     {
      "id": 524043,
+     "groupId": 524043,
      "name": "Trảm Shurato Hidaka",
      "description": "Takasugi Shinsuke hóa thân thành Shurato Hidaka, gây cho đơn thể địch phía trước 259% sát thương ma pháp, kèm thêm cho mục tiêu sát thương bằng 7% HP tối đa (Không vượt quá 20 lần lực công bản thân); nếu mục tiêu ở trạng thái {Mất HP} và {Nội thương mất HP}, thì kèm {Cấm Trị Liệu}, duy trì 2 lượt",
      "icon": 5240431,
-     "iconAvailable": true,
-     "groupId": 524043
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "524041",
    "model": "sanim_524041",
    "modelAvailable": true,
@@ -5852,11 +5943,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 524040,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 52501,
@@ -5868,14 +5955,17 @@
    "raceName": "Ám",
    "type": 2,
    "typeName": "Pháp Sư",
-   "typeInfo": "Pháp Sư (Lời nguyền, giam cầm)",
+   "typeInfo": "Pháp Sư (Lời nguyền, choáng)",
    "typeShow": "Pháp Sư",
    "heroGroup": 52501,
    "initialStar": 5,
    "quality": 16,
    "sequence": 554036,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 525010,
    "skillIds": [
     525011,
     525012,
@@ -5885,37 +5975,39 @@
    "skills": [
     {
      "id": 525011,
+     "groupId": 525011,
      "name": "Thần Thiên Trảm",
      "description": "Nhanh chóng xung kích trảm kích mục tiêu, gây cho toàn thể địch 75% sát thương ma pháp và 45% kèm 2 lượt {Miễn s.thương ma pháp giảm 10%}, có 100% tăng 1 tầng trạng thái {Lời nguyền}, thêm 25% tăng 1 tầng {Lời nguyền}, sau 2 lượt sát thương bộc phát",
      "icon": 5250111,
-     "iconAvailable": true,
-     "groupId": 525011
+     "iconAvailable": true
     },
     {
      "id": 525012,
+     "groupId": 525012,
      "name": "Huyết Thống Ma Thần Vương",
      "description": "Lực công tăng 15%, HP tăng 5%",
      "icon": 5250121,
-     "iconAvailable": true,
-     "groupId": 525012
+     "iconAvailable": true
     },
     {
      "id": 525013,
+     "groupId": 525013,
      "name": "Enchantment-Hellblaze",
      "description": "Triệu hồi pháp trận, vung đao kích nổ pháp trận và kích hoạt ngọn lửa ma thần, gây cho toàn bộ phe địch 105% S.Thương ma pháp, duy trì 1 lượt; đồng thời kích hoạt trạng thái {Lời nguyền}, khiến S.Thương lời nguyền bộc phát ngay",
      "icon": 5250131,
-     "iconAvailable": true,
-     "groupId": 525013
+     "iconAvailable": true
     },
     {
      "id": 525014,
+     "groupId": 525014,
      "name": "Đao Bạo Nộ",
      "description": "Ngọn lửa ma thần kèm thêm đao, {Đánh thường}  có 40% tỉ lệ kèm trạng thái {Lời nguyền} bằng 30% lực công",
      "icon": 5250141,
-     "iconAvailable": true,
-     "groupId": 525014
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "525011",
    "model": "sanim_525011",
    "modelAvailable": true,
@@ -5927,11 +6019,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 525010,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 52510,
@@ -5943,14 +6031,17 @@
    "raceName": "Ám",
    "type": 2,
    "typeName": "Pháp Sư",
-   "typeInfo": "Pháp Sư (Thiêu đốt, giam cầm)",
+   "typeInfo": "Pháp Sư (Thiêu đốt, choáng)",
    "typeShow": "Pháp Sư",
    "heroGroup": 52510,
    "initialStar": 5,
    "quality": 13,
    "sequence": 551643,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 525100,
    "skillIds": [
     525101,
     525102,
@@ -5959,29 +6050,31 @@
    "skills": [
     {
      "id": 525101,
+     "groupId": 525101,
      "name": "Dạ Xoa Xoay Vòng",
      "description": "Xông vào kẻ địch bằng trảm kích xoáy, gây cho 3 đơn vị địch có tốc độ cao nhất 77% S.Thương ma pháp, có 55% tỉ lệ kèm trạng thái {Thiêu đốt}, duy trì 2 lượt",
      "icon": 5251011,
-     "iconAvailable": true,
-     "groupId": 525101
+     "iconAvailable": true
     },
     {
      "id": 525102,
+     "groupId": 525102,
      "name": "Sức Mạnh Phạm Thiên",
      "description": "Ý chí của Shurato Hidaka, tấn công tăng 10%, HP tăng 5%",
      "icon": 5251021,
-     "iconAvailable": true,
-     "groupId": 525102
+     "iconAvailable": true
     },
     {
      "id": 525103,
+     "groupId": 525103,
      "name": "Tật Phong Ma Lang Kiếm",
      "description": "Thi triển vô số tia chớp, gây cho toàn bộ hàng giữa và hàng trước của địch 104% S.Thương ma pháp, có 18% tỉ lệ kèm trạng thái {Choáng} cho mục tiêu, duy trì 2 lượt; nếu mục tiêu đang ở trạng thái {Thiêu đốt} thì tỉ lệ {Choáng} tăng 25%",
      "icon": 5251031,
-     "iconAvailable": true,
-     "groupId": 525103
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "525101",
    "model": "sanim_525101",
    "modelAvailable": true,
@@ -5993,11 +6086,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 525100,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 52511,
@@ -6016,7 +6105,10 @@
    "quality": 17,
    "sequence": 556044,
    "isCoreHero": 1,
+   "playable": true,
+   "playableKind": null,
    "skinId": 52511,
+   "normalAttackId": 525110,
    "skillIds": [
     525111,
     525112,
@@ -6026,37 +6118,39 @@
    "skills": [
     {
      "id": 525111,
+     "groupId": 525111,
      "name": "Kiểm Soát Trái Tim",
      "description": "Bóp nát trái tim kẻ địch bằng sức mạnh ma pháp, gây cho 4 đơn vị địch ngẫu nhiên 73% S.Thương ma pháp, có 40% tỉ lệ kèm {Lời nguyền} lên đơn vị chịu tấn công, duy trì 2 lượt",
      "icon": 5251111,
-     "iconAvailable": true,
-     "groupId": 525111
+     "iconAvailable": true
     },
     {
      "id": 525112,
+     "groupId": 525112,
      "name": "Ma Pháp Mạnh Nhất",
      "description": "Cường hóa ma pháp bản thân, tấn công tăng 20%, HP tăng 10%, tỉ lệ bạo kích tăng 5%",
      "icon": 5251121,
-     "iconAvailable": true,
-     "groupId": 525112
+     "iconAvailable": true
     },
     {
      "id": 525113,
+     "groupId": 525113,
      "name": "Bầu Trời Rơi Xuống",
      "description": "Triệu hồi quả cầu năng lượng đen từ bầu trời xuống rồi đập vỡ, sau khi trì hoãn trong thời gian ngắn, thi triển chùm sáng ngút trời gây cho toàn bộ 104% S.Thương ma pháp, có 40% tỉ lệ kèm trạng thái {Lời nguyền} lên đơn vị chịu tấn công, đồng thời hồi HP bằng tối đa 10% HP bản thân",
      "icon": 5251131,
-     "iconAvailable": true,
-     "groupId": 525113
+     "iconAvailable": true
     },
     {
      "id": 525114,
+     "groupId": 525114,
      "name": "Tử Thần",
      "description": "Overload! Tăng S.Thương lời nguyền bằng 5% lực công của Ainz",
      "icon": 5251141,
-     "iconAvailable": true,
-     "groupId": 525114
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "525111",
    "model": "sanim_525111",
    "modelAvailable": true,
@@ -6079,11 +6173,7 @@
      "type": 5,
      "hasSpine": true
     }
-   ],
-   "normalAttackId": 525110,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   ]
   },
   {
    "id": 52512,
@@ -6102,7 +6192,10 @@
    "quality": 15,
    "sequence": 552035,
    "isCoreHero": 0,
+   "playable": false,
+   "playableKind": "npc",
    "skinId": 0,
+   "normalAttackId": 120011,
    "skillIds": [
     120021,
     120031
@@ -6110,21 +6203,23 @@
    "skills": [
     {
      "id": 120021,
+     "groupId": 12002,
      "name": "Huyết thống Long tộc",
      "description": "Mỗi lượt tăng thêm 10% lực công, nhận % HP miễn dịch Super Armor, Thẻ Tarot, sát thương thần  khí",
      "icon": 120021,
-     "iconAvailable": true,
-     "groupId": 12002
+     "iconAvailable": true
     },
     {
      "id": 120031,
+     "groupId": 12003,
      "name": "Trăm Nghìn Vụ Nổ",
      "description": "Gây cho toàn thể địch 168% ST ma pháp,  kèm mất HP, duy trì 2 lượt",
      "icon": 120031,
-     "iconAvailable": true,
-     "groupId": 12003
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "120021",
    "model": "sanim_120021",
    "modelAvailable": false,
@@ -6136,12 +6231,7 @@
      "available": false
     }
    ],
-   "skins": [],
-   "normalAttackId": 120011,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": false,
-   "playableKind": "npc"
+   "skins": []
   },
   {
    "id": 52513,
@@ -6160,7 +6250,10 @@
    "quality": 17,
    "sequence": 556045,
    "isCoreHero": 1,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 525130,
    "skillIds": [
     525131,
     525132,
@@ -6170,37 +6263,39 @@
    "skills": [
     {
      "id": 525131,
+     "groupId": 525131,
      "name": "Trụ Linh Khí (Trước khi biến hình)",
      "description": "Gây 105% sát thương ma pháp cho 3 kẻ địch có HP thấp nhất, kèm thêm sát thương thực tối đa 2% HP (không quá x3 lực công), 40% tỉ lệ kèm {Lời nguyền}, kéo dài 2 lượt",
      "icon": 5251311,
-     "iconAvailable": true,
-     "groupId": 525131
+     "iconAvailable": true
     },
     {
      "id": 525132,
+     "groupId": 525132,
      "name": "Trung tâm vũ trụ",
      "description": "Orochi, tấn công tăng 20%, HP tăng 10%, bạo kích tăng 5%, tốc độ tăng 10",
      "icon": 5251321,
-     "iconAvailable": true,
-     "groupId": 525132
+     "iconAvailable": true
     },
     {
      "id": 525133,
+     "groupId": 525133,
      "name": "Mặt Trời Chiếu Sáng (Trước khi biến hình)",
      "description": "Tăng 10% tỉ lệ bạo kích của bản thân, gây 104% sát thương ma pháp cho toàn bộ mục tiêu. Nếu đơn vị mang hiệu quả tiêu cực có thể thanh tẩy, thì 100% kèm thêm 1 tầng {Lời nguyền}, kéo dài 2 lượt",
      "icon": 5251331,
-     "iconAvailable": true,
-     "groupId": 525133
+     "iconAvailable": true
     },
     {
      "id": 525134,
+     "groupId": 525134,
      "name": "Chuyển đổi trước và sau biến hình",
      "description": "Khi bắt đầu lượt, nếu HP bản thân dưới 40% thì vào trạng thái {Orochi sau khi biến hình}, thêm 1 Khiên 80% lực công cho bản thân (Khiên CD 3 lượt), tăng 10% miễn S.Thương, nếu không thì khi vào trạng thái {Orochi trước khi biến hình}, sát thương ma pháp tăng 10%. Đều không thể thanh tẩy",
      "icon": 5251341,
-     "iconAvailable": true,
-     "groupId": 525134
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "525131",
    "model": "sanim_525131",
    "modelAvailable": true,
@@ -6223,11 +6318,7 @@
      "type": 5,
      "hasSpine": true
     }
-   ],
-   "normalAttackId": 525130,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   ]
   },
   {
    "id": 52517,
@@ -6246,7 +6337,10 @@
    "quality": 18,
    "sequence": 525170,
    "isCoreHero": 1,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 525170,
    "skillIds": [
     525171,
     525172,
@@ -6256,37 +6350,39 @@
    "skills": [
     {
      "id": 525171,
+     "groupId": 525171,
      "name": "Thuật thức Phản Chuyển-Hách",
      "description": "10 lượt đầu tiên, bản thân không hành động, nhưng khi địch hành động tăng sát thương ma pháp bằng 97% lực công cho địch; sau 10 lượt dùng thêm đánh thường (hệ số sát thương 50%) để tấn công",
      "icon": 5251711,
-     "iconAvailable": true,
-     "groupId": 525171
+     "iconAvailable": true
     },
     {
      "id": 525172,
+     "groupId": 525172,
      "name": "Chú thuật Vô Hạ Hạn",
      "description": "Thuật thức tương truyền của gia tộc Gojo; tấn công tăng 20%, HP tăng 10%, bạo kích tăng 5%",
      "icon": 5251721,
-     "iconAvailable": true,
-     "groupId": 525172
+     "iconAvailable": true
     },
     {
      "id": 525173,
+     "groupId": 525173,
      "name": "Lục Nhãn",
      "description": "Khi bắt đầu chiến đấu, tăng cho bản thân 5 tầng miễn sát thương 3%, duy trì 4 lượt; khi địch tử vong, tăng cho bản thân 6% công, tối đa cộng dồn 3 tầng, tất cả trạng thái buff đều không thể thanh tẩy; khi đơn thể địch hồi sinh, truy sát mục tiêu, gây ra 10% sát thương ma pháp",
      "icon": 5251731,
-     "iconAvailable": true,
-     "groupId": 525173
+     "iconAvailable": true
     },
     {
      "id": 525174,
+     "groupId": 525174,
      "name": "Triển khai {Khoảng Trống Vô Tận}",
      "description": "Cưỡng chế đối tượng nhận tình báo mà không thể phản kháng; bắt đầu chiến đấu, khiến tất cả địch rơi vào trong lĩnh vực, sát thương gây cho địch trong lĩnh vực tăng 15%",
      "icon": 5251741,
-     "iconAvailable": true,
-     "groupId": 525174
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "525171",
    "model": "sanim_525171",
    "modelAvailable": false,
@@ -6295,14 +6391,10 @@
    "models": [
     {
      "id": "525171",
-     "available": false
+     "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 525170,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 53402,
@@ -6321,7 +6413,10 @@
    "quality": 10,
    "sequence": 540419,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 534020,
    "skillIds": [
     534021,
     534022,
@@ -6330,29 +6425,31 @@
    "skills": [
     {
      "id": 534021,
+     "groupId": 534021,
      "name": "Đao Tử Linh",
      "description": "Vung Đao Tử Linh về phía trước, gây cho hàng trước địch 120% S.Thương vật lý, 50% kèm {Lưu HP}, duy trì 1 lượt",
      "icon": 5340211,
-     "iconAvailable": true,
-     "groupId": 534021
+     "iconAvailable": true
     },
     {
      "id": 534022,
+     "groupId": 534022,
      "name": "Bảo Châu Thiên Thảo",
      "description": "Bảo Châu Thiên Thảo nhờ vào năng lực mạnh nhất của 4 loại Yêu-Ma-Quỷ-Quái ở Ma Giới kết hợp mà thành, HP tăng 10%, phòng thủ tăng 5%",
      "icon": 5340221,
-     "iconAvailable": true,
-     "groupId": 534022
+     "iconAvailable": true
     },
     {
      "id": 534023,
+     "groupId": 534023,
      "name": "Trận Hung Sát Thập Tự",
      "description": "Ném Bảo Châu ra, triệu hồi pháp trận tấn công liên tục vào địch, gây cho đơn thể địch 240% S.Thương vật lý, 100% kèm {Choáng}, duy trì 1 lượt",
      "icon": 5340231,
-     "iconAvailable": true,
-     "groupId": 534023
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "534021",
    "model": "sanim_534021",
    "modelAvailable": true,
@@ -6364,11 +6461,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 534020,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 53505,
@@ -6387,7 +6480,10 @@
    "quality": 16,
    "sequence": 555038,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 535050,
    "skillIds": [
     535051,
     535052,
@@ -6397,37 +6493,39 @@
    "skills": [
     {
      "id": 535051,
+     "groupId": 535051,
      "name": "Frostmourne Thèm Khát",
      "description": "Frostmourne đang thèm khát linh hồn, gây cho đơn thể hàng trước 122% S.Thương lực công, kèm trạng thái {Lời nguyền} cho mục tiêu; duy trì 2 lượt",
      "icon": 5350511,
-     "iconAvailable": true,
-     "groupId": 535051
+     "iconAvailable": true
     },
     {
      "id": 535052,
+     "groupId": 535052,
      "name": "Kẻ Phục Thù Giác Ngộ",
      "description": "Arthas Menethil chỉ vì báo thù mà chống lại tất cả, HP tăng 20%, kháng bạo tăng 10%, miễn S.Thương tăng 10%",
      "icon": 5350521,
-     "iconAvailable": true,
-     "groupId": 535052
+     "iconAvailable": true
     },
     {
      "id": 535053,
+     "groupId": 535053,
      "name": "Tách Lấy Linh Hồn",
      "description": "Arthas Menethil triệu hồi pháp trận linh hồn cực lớn, tách lấy linh hồn kẻ địch, gây cho toàn bộ kẻ địch 71% S.Thương vật lý, có 40% tỉ lệ kèm trạng thái {Lời nguyền} lên mục tiêu",
      "icon": 5350531,
-     "iconAvailable": true,
-     "groupId": 535053
+     "iconAvailable": true
     },
     {
      "id": 535054,
+     "groupId": 535054,
      "name": "Phù Văn Lời nguyền",
      "description": "Trên Giáp Phù Văn có thêm Lời nguyền, khi Arthas Menethil chịu tấn công có 50% tỉ lệ kèm trạng thái {Lời nguyền} lên kẻ tấn công",
      "icon": 5350541,
-     "iconAvailable": true,
-     "groupId": 535054
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "535051",
    "model": "sanim_535051",
    "modelAvailable": true,
@@ -6439,11 +6537,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 535050,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 53516,
@@ -6462,7 +6556,10 @@
    "quality": 17,
    "sequence": 455029,
    "isCoreHero": 1,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 535160,
    "skillIds": [
     535161,
     535162,
@@ -6472,37 +6569,39 @@
    "skills": [
     {
      "id": 535161,
+     "groupId": 535161,
      "name": "Sasuke·Amaterasu",
      "description": "Gây cho đơn thể phía trước 180% sát thương vật lý, kèm lời nguyền, duy trì 2 lượt và có 35% khiến mục tiêu trầm mặc, duy trì 2 lượt",
      "icon": 5351611,
-     "iconAvailable": true,
-     "groupId": 535161
+     "iconAvailable": true
     },
     {
      "id": 535162,
+     "groupId": 535162,
      "name": "Sharingan Vạn Hoa vĩnh viễn",
      "description": "Sharingan tiến hóa thành trạng thái cuối cùng; công tăng 20%, HP tăng 10%, tốc độ tăng 10",
      "icon": 5351621,
-     "iconAvailable": true,
-     "groupId": 535162
+     "iconAvailable": true
     },
     {
      "id": 535163,
+     "groupId": 535163,
      "name": "Viêm Độn-Sasuke",
      "description": "Kỹ năng này bỏ qua khống chế, gây cho toàn thể địch sát thương thực bằng 15% giới hạn HP bản thân, kèm lời nguyền, duy trì 2 lượt (không kích hoạt truy kích, liên kích loại tấn công)",
      "icon": 5351631,
-     "iconAvailable": true,
-     "groupId": 535163
+     "iconAvailable": true
     },
     {
      "id": 535164,
+     "groupId": 535164,
      "name": "Uy Trang-Sasuke",
      "description": "Khi bắt đầu lượt, tăng 10% kháng khống và 10% miễn sát thương cho bản thân và mục tiêu tấn công cao nhất phe ta, không thể thanh tẩy, duy trì 1 lượt",
      "icon": 5351641,
-     "iconAvailable": true,
-     "groupId": 535164
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "535161",
    "model": "sanim_535161",
    "modelAvailable": true,
@@ -6525,11 +6624,7 @@
      "type": 5,
      "hasSpine": true
     }
-   ],
-   "normalAttackId": 535160,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   ]
   },
   {
    "id": 54401,
@@ -6548,7 +6643,10 @@
    "quality": 10,
    "sequence": 540418,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 544010,
    "skillIds": [
     544011,
     544012,
@@ -6557,29 +6655,31 @@
    "skills": [
     {
      "id": 544011,
+     "groupId": 544011,
      "name": "Cú Đánh Kagune",
      "description": "Vung vẫy RC, gây cho đơn thể địch có tấn công cao nhất 166% S.Thương vật lý, 50% kèm {Giam cầm}, duy trì 2 lượt",
      "icon": 5440111,
-     "iconAvailable": true,
-     "groupId": 544011
+     "iconAvailable": true
     },
     {
      "id": 544012,
+     "groupId": 544012,
      "name": "Ken Kaneki",
      "description": "Ken Kaneki Ghoul có không gian tiến bộ rộng hơn, tấn công tăng 10%, bạo kích tăng 5%",
      "icon": 5440121,
-     "iconAvailable": true,
-     "groupId": 544012
+     "iconAvailable": true
     },
     {
      "id": 544013,
+     "groupId": 544013,
      "name": "Ngạ Quỷ",
      "description": "Hấp thu huyết thịt kẻ địch để làm bản thân mạnh hơn trong chiến đấu, khi HP bản thân thấp hơn 50%, miễn S.Thương tăng 10%, khi tấn công hồi HP bằng 50% S.Thương",
      "icon": 5440131,
-     "iconAvailable": true,
-     "groupId": 544013
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "544011",
    "model": "sanim_544011",
    "modelAvailable": true,
@@ -6591,11 +6691,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 544010,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 54506,
@@ -6614,7 +6710,10 @@
    "quality": 16,
    "sequence": 556039,
    "isCoreHero": 0,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 545060,
    "skillIds": [
     545061,
     545062,
@@ -6624,37 +6723,39 @@
    "skills": [
     {
      "id": 545061,
+     "groupId": 545061,
      "name": "Lông Vũ Phản Bội",
      "description": "Bắn ra 3 sợi lông vũ phản bội, gây cho toàn thể hàng sau của địch 125% S.Thương ma pháp, dựa vào 50% tổng S.Thương kèm {Khiên} cho 3 đơn vị có HP thấp nhất của phe ta, duy trì 2 lươt",
      "icon": 5450611,
-     "iconAvailable": true,
-     "groupId": 545061
+     "iconAvailable": true
     },
     {
      "id": 545062,
+     "groupId": 545062,
      "name": "Con Đường Phản Bội",
      "description": "Akemi Homura cướp đi một phần Quả Cầu Liên Hoàn, HP tăng 20%, tấn công tăng 10%, tốc độ tăng 5",
      "icon": 5450621,
-     "iconAvailable": true,
-     "groupId": 545062
+     "iconAvailable": true
     },
     {
      "id": 545063,
+     "groupId": 545063,
      "name": "Ngọc Linh Hồn",
      "description": "Ném viên Ngọc Linh Hồn ra, gây cho toàn thể phe địch 30% S.Thương và kèm ngẫu nhiên 2 trạng thái tiêu cực từ {Giảm trị liệu 30%}{Giảm chính xác 20%}{Giảm công 30%}{Trúng độc}, duy trì 2 lượt; nếu thi triển chúc phúc sẽ hồi cho toàn thể phe ta 10% HP tối đa và tăng 10% tấn công",
      "icon": 5450631,
-     "iconAvailable": true,
-     "groupId": 545063
+     "iconAvailable": true
     },
     {
      "id": 545064,
+     "groupId": 545064,
      "name": "Akemi Homura",
      "description": "Akemi Homura chống lại thế giới chỉ vì bảo vệ người cô ấy yêu, khi bắt đầu chiến đấu, giảm 10% lực công cho toàn thể phe địch (không thể thanh tẩy), duy trì 2 lượt",
      "icon": 5450641,
-     "iconAvailable": true,
-     "groupId": 545064
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "545061",
    "model": "sanim_545061",
    "modelAvailable": true,
@@ -6677,11 +6778,7 @@
      "type": 5,
      "hasSpine": true
     }
-   ],
-   "normalAttackId": 545060,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   ]
   },
   {
    "id": 54514,
@@ -6700,7 +6797,10 @@
    "quality": 17,
    "sequence": 556039,
    "isCoreHero": 1,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 545140,
    "skillIds": [
     545141,
     545142,
@@ -6710,37 +6810,39 @@
    "skills": [
     {
      "id": 545141,
+     "groupId": 545141,
      "name": "Ca Sĩ Cầu Nguyện",
      "description": "Hồi HP bằng 68% lực công cho toàn bộ phe ta, tăng 15% lực công",
      "icon": 5451411,
-     "iconAvailable": true,
-     "groupId": 545141
+     "iconAvailable": true
     },
     {
      "id": 545142,
+     "groupId": 545142,
      "name": "Virus Apocalypse",
      "description": "HP tăng 20%, tấn công tăng 10%, tốc độ tăng 10",
      "icon": 5451421,
-     "iconAvailable": true,
-     "groupId": 545142
+     "iconAvailable": true
     },
     {
      "id": 545143,
+     "groupId": 545143,
      "name": "Thủ Hộ Cuối Cùng",
      "description": "Kèm 1 Khiên bằng 52% lực công cho toàn bộ phe ta (không thể thanh tẩy), duy trì 2 lượt",
      "icon": 5451431,
-     "iconAvailable": true,
-     "groupId": 545143
+     "iconAvailable": true
     },
     {
      "id": 545144,
+     "groupId": 545144,
      "name": "Tinh Hóa Dịch Chuyển",
      "description": "Khi bắt đầu lượt xóa bỏ cho 3 đồng đội ngẫu nhiên phe ta 1 trạng thái tiêu cực loại phi khống chế ngoại trừ {Lời nguyền}",
      "icon": 5451441,
-     "iconAvailable": true,
-     "groupId": 545144
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "545141",
    "model": "sanim_545141",
    "modelAvailable": true,
@@ -6773,11 +6875,7 @@
      "type": 5,
      "hasSpine": true
     }
-   ],
-   "normalAttackId": 545140,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   ]
   },
   {
    "id": 54518,
@@ -6796,7 +6894,10 @@
    "quality": 18,
    "sequence": 556039,
    "isCoreHero": 1,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 545180,
    "skillIds": [
     545181,
     545182,
@@ -6806,37 +6907,39 @@
    "skills": [
     {
      "id": 545181,
+     "groupId": 545181,
      "name": "Wicked Weave",
      "description": "Madama Butterfly gây cho toàn thể địch 81% ST ma phát, 40% kèm 40% trạng thái {Phá Giáp}, duy trì 3 lượt, không thể cộng dồn với phá giáp khác, không thể thanh tẩy",
      "icon": 5451811,
-     "iconAvailable": true,
-     "groupId": 545181
+     "iconAvailable": true
     },
     {
      "id": 545182,
+     "groupId": 545182,
      "name": "Witch Walk",
      "description": "Bí pháp của Ma Nữ Ám Ảnh; HP tăng 20%, công tăng 10%, né tăng 5%",
      "icon": 5451821,
-     "iconAvailable": true,
-     "groupId": 545182
+     "iconAvailable": true
     },
     {
      "id": 545183,
+     "groupId": 545183,
      "name": "Fortissimo",
      "description": "Gemola hồi phục HP bằng 74% công cho hàng sau phe ta, kèm {Witch Blessings}, tăng 5% kháng bạo, 10% bạo kích, duy trì 2 lượt, không thể thanh tẩy",
      "icon": 5451831,
-     "iconAvailable": true,
-     "groupId": 545183
+     "iconAvailable": true
     },
     {
      "id": 545184,
+     "groupId": 545184,
      "name": "Witch Time",
      "description": "Khi bắt đầu chiến đấu, kèm cho bản thân 2 tầng {Tăng Tốc Độ} không thể thanh tẩy, mỗi tầng tăng 5%, mỗi lượt giảm 1 tầng. Khi HP bản thân < 50%, tăng 10% né; hành động xong kèm giảm được trị liệu 30% cho mục tiêu HP thấp nhất phe địch",
      "icon": 5451841,
-     "iconAvailable": true,
-     "groupId": 545184
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "545181",
    "model": "sanim_545181",
    "modelAvailable": true,
@@ -6848,11 +6951,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 545180,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 61503,
@@ -6871,7 +6970,10 @@
    "quality": 18,
    "sequence": 556047,
    "isCoreHero": 1,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 615030,
    "skillIds": [
     615031,
     615032,
@@ -6881,37 +6983,39 @@
    "skills": [
     {
      "id": 615031,
+     "groupId": 615031,
      "name": "Thánh Xướng-Thánh Vực Lễ Tán",
      "description": "Gây cho toàn thể địch 83% sát thương vật lý và có 20% duy trì thêm 2 lượt {Ấn Ký Reishi} cho mục tiêu, đơn vị mang trạng thái này giảm 10% tấn công, hơn nữa 5% kháng bạo được hấp thu chuyển hóa thành bạo kích kèm cho người thi triển, không thể thanh tẩy, kết thúc khi tử vong",
      "icon": 6150311,
-     "iconAvailable": true,
-     "groupId": 615031
+     "iconAvailable": true
     },
     {
      "id": 615032,
+     "groupId": 615032,
      "name": "Chữ Thánh-A-Toàn Trí Toàn Năng",
      "description": "Tấn công tăng 20%, HP tăng 10%, tốc độ tăng 5, bạo kích tăng 5%",
      "icon": 6150321,
-     "iconAvailable": true,
-     "groupId": 615032
+     "iconAvailable": true
     },
     {
      "id": 615033,
+     "groupId": 615033,
      "name": "Heilig Pfeil Lớn",
      "description": "Ưu tiên tấn công mục tiêu mang {Ấn Ký Reishi}, gây cho đơn thể phía trước sát thương vật lý bằng 311% lực công, nếu mục tiêu mang {Ấn Ký Reishi} thì sát thương lần này bỏ qua 50% phòng ngự của mục tiêu nếu không thì lấy một nửa hệ số thi triển lại kỹ năng này.",
      "icon": 6150331,
-     "iconAvailable": true,
-     "groupId": 615033
+     "iconAvailable": true
     },
     {
      "id": 615034,
+     "groupId": 615034,
      "name": "Khắc Ấn Chữ Thánh-Thánh Biệt",
      "description": "Khi bắt đầu chiến đấu, Yhwach phân tặng linh hồn mình cho tất cả đồng đội, kèm thêm {Khắc Ấn Chữ Thánh}, tăng 4% miễn sát thương. Đoạt hết sức mạnh Quincy lai cho riêng mình, dựa vào đó lấy lại nhịp tim, ý thức và sức mạnh đã mất; khi thi triển {Heilig Pfeil Lớn} giải trừ {Khắc Ấn Chữ Thánh} của đồng đội và thu lại linh hồn, hấp thu 4% lực công đồng đội x2 kèm cho bản thân. Nếu mục tiêu mang {Khắc Ấn Chữ Thánh} hoặc {Thu Hồi Linh Hồn} tử vong, phát động {Thánh Biệt} tăng 4% sát thương cho bản thân",
      "icon": 6150341,
-     "iconAvailable": true,
-     "groupId": 615034
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "615031",
    "model": "sanim_615031",
    "modelAvailable": true,
@@ -6923,11 +7027,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 615030,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 62504,
@@ -6946,7 +7046,10 @@
    "quality": 18,
    "sequence": 557047,
    "isCoreHero": 1,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 625040,
    "skillIds": [
     625041,
     625042,
@@ -6956,37 +7059,39 @@
    "skills": [
     {
      "id": 625041,
+     "groupId": 625041,
      "name": "Phi Đao Dừng Thời Gian",
      "description": "Gây cho 3 mục tiêu ngẫu nhiên 120% sát thương, có 10% tỉ lệ khiêu khích mục tiêu, duy trì 1 lượt",
      "icon": 6250411,
-     "iconAvailable": true,
-     "groupId": 625041
+     "iconAvailable": true
     },
     {
      "id": 625042,
+     "groupId": 625042,
      "name": "Quá tuyệt vời",
      "description": "HP tăng 20%, công tăng 10%, kháng bạo tăng 10%; năng lực sẵn có: đánh thường của DIO là dùng gỗ lớn đánh liên tiếp kẻ địch HP thấp nhất, gây sát thương bằng 100% lực công",
      "icon": 6250421,
-     "iconAvailable": true,
-     "groupId": 625042
+     "iconAvailable": true
     },
     {
      "id": 625043,
+     "groupId": 625043,
      "name": "Xe Lu Dừng Thời Gian",
      "description": "Gây cho toàn thể địch 124% sát thương vật lý, 15% tỉ lệ kèm trạng thái {Dừng thời gian}, duy trì 1 lượt",
      "icon": 6250431,
-     "iconAvailable": true,
-     "groupId": 625043
+     "iconAvailable": true
     },
     {
      "id": 625044,
+     "groupId": 625044,
      "name": "Tắt thở",
      "description": "Khi kỹ năng chính xác mục tiêu, 45% tỉ lệ gây nội thương mất HP, lấy cắp của mục tiêu 5% công, không thể thanh tẩy, duy trì 1 lượt; khi lượt bắt đầu, DIO sẽ đưa huyết dịch bản thân cho toàn thể phe mình, tăng cho nó 10% hút HP, không thể thanh tẩy; sau khi địch hành động, nếu HP < 8% thì phát động truy kích trực tiếp trảm sát mục tiêu (sát thương trảm sát bỏ qua Khiên, phòng ngự, phân tán sát thương, là 8% điểm HP của đơn vị này, không thể vượt quá 10% giới hạn HP bản thân)",
      "icon": 6250441,
-     "iconAvailable": true,
-     "groupId": 625044
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "625041",
    "model": "sanim_625041",
    "modelAvailable": true,
@@ -6998,11 +7103,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 625040,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   },
   {
    "id": 63501,
@@ -7021,7 +7122,10 @@
    "quality": 18,
    "sequence": 555038,
    "isCoreHero": 1,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 635010,
    "skillIds": [
     635011,
     635012,
@@ -7031,35 +7135,66 @@
    "skills": [
     {
      "id": 635011,
+     "groupId": 635011,
      "name": "Tơ Nhện Quấn Quanh",
      "description": "Hấp thu tốc độ của toàn bộ địch, và đính kèm cho toàn thể phe ta, hiệu quả cụ thể là 30% tốc độ Duel Disk của bản thân, duy trì 2 lượt.",
      "icon": 6350111,
-     "iconAvailable": true,
-     "groupId": 635011
+     "iconAvailable": true
     },
     {
      "id": 635012,
+     "groupId": 635012,
      "name": "Ma Vương Thức Tỉnh",
      "description": "HP tăng 20%, kháng bạo tăng 10%, phòng thủ tăng 5%",
      "icon": 6350121,
-     "iconAvailable": true,
-     "groupId": 635012
+     "iconAvailable": true
     },
     {
      "id": 635013,
+     "groupId": 635013,
      "name": "Thần nổi giận",
      "description": "Gây cho toàn thể địch 105% sát thương vật lý, 30% giảm 10% bạo kích cho mục tiêu, duy trì 2 lượt; nếu HP mục tiêu >50%, thì tấn công lần này bỏ qua 20% thủ của mục tiêu",
      "icon": 6350131,
-     "iconAvailable": true,
-     "groupId": 635013
+     "iconAvailable": true
     },
     {
      "id": 635014,
+     "groupId": 635014,
      "name": "Raphael",
      "description": "Khi viện quân chưa ra trận, hồi phục HP bằng 1% HP tối đa toàn phe ta, kèm 20% lực công bản thân cho chiến binh, pháp sư, 20% thủ cho Tank, Hỗ trợ, duy trì 2 lượt (hồi 2 lượt, thi triển hồi 1, chịu ảnh hưởng của tốc độ bản thân); khi phe bạn ra trận tử vong, lượt viện quân, hồi sinh đơn thể phe ta, hồi phục HP bằng 110% lực công (mỗi trận kích hoạt 1 lần, tối thiểu hồi phục 15% HP mục tiêu); sau khi viện quân ra trận, kèm 10% Miễn giảm S.Thương cho toàn phe ta, duy trì 2 lượt",
      "icon": 6350141,
-     "iconAvailable": true,
-     "groupId": 635014
+     "iconAvailable": true
+    }
+   ],
+   "extraSkillIds": [
+    635014,
+    635015,
+    635016
+   ],
+   "extraSkills": [
+    {
+     "id": 635014,
+     "groupId": 635014,
+     "name": "Raphael",
+     "description": "Khi viện quân chưa ra trận, hồi phục HP bằng 1% HP tối đa toàn phe ta, kèm 20% lực công bản thân cho chiến binh, pháp sư, 20% thủ cho Tank, Hỗ trợ, duy trì 2 lượt (hồi 2 lượt, thi triển hồi 1, chịu ảnh hưởng của tốc độ bản thân); khi phe bạn ra trận tử vong, lượt viện quân, hồi sinh đơn thể phe ta, hồi phục HP bằng 110% lực công (mỗi trận kích hoạt 1 lần, tối thiểu hồi phục 15% HP mục tiêu); sau khi viện quân ra trận, kèm 10% Miễn giảm S.Thương cho toàn phe ta, duy trì 2 lượt",
+     "icon": 6350141,
+     "iconAvailable": true
+    },
+    {
+     "id": 635015,
+     "groupId": 635015,
+     "name": "Raphael",
+     "description": "Khi phe bạn ra trận tử vong, lượt viện quân, hồi sinh đơn thể phe ta, hồi phục HP bằng 110% lực công; mỗi trận kích hoạt 1 lần",
+     "icon": 6350141,
+     "iconAvailable": true
+    },
+    {
+     "id": 635016,
+     "groupId": 635016,
+     "name": "Raphael",
+     "description": "Khi viện quân chưa ra trận, hồi phục HP bằng 1% HP tối đa cho toàn phe ta, kèm 20% lực công bản thân cho chiến binh, pháp sư, 20% thủ cho Tank, Hỗ trợ, duy trì 2 lượt (hồi 2 lượt, thi triển hồi 1, chịu ảnh hưởng của tốc độ bản thân)",
+     "icon": 6350141,
+     "iconAvailable": true
     }
    ],
    "modelId": "635011",
@@ -7084,38 +7219,7 @@
      "type": 5,
      "hasSpine": true
     }
-   ],
-   "normalAttackId": 635010,
-   "extraSkillIds": [
-    635014,
-    635015,
-    635016
-   ],
-   "extraSkills": [
-    {
-     "id": 635014,
-     "name": "Raphael",
-     "description": "Khi viện quân chưa ra trận, hồi phục HP bằng 1% HP tối đa toàn phe ta, kèm 20% lực công bản thân cho chiến binh, pháp sư, 20% thủ cho Tank, Hỗ trợ, duy trì 2 lượt (hồi 2 lượt, thi triển hồi 1, chịu ảnh hưởng của tốc độ bản thân); khi phe bạn ra trận tử vong, lượt viện quân, hồi sinh đơn thể phe ta, hồi phục HP bằng 110% lực công (mỗi trận kích hoạt 1 lần, tối thiểu hồi phục 15% HP mục tiêu); sau khi viện quân ra trận, kèm 10% Miễn giảm S.Thương cho toàn phe ta, duy trì 2 lượt",
-     "icon": 6350141,
-     "iconAvailable": true,
-     "groupId": 635014
-    },
-    {
-     "id": 635015,
-     "name": "Raphael",
-     "description": "Khi phe bạn ra trận tử vong, lượt viện quân, hồi sinh đơn thể phe ta, hồi phục HP bằng 110% lực công; mỗi trận kích hoạt 1 lần",
-     "icon": 6350141,
-     "iconAvailable": true
-    },
-    {
-     "id": 635016,
-     "name": "Raphael",
-     "description": "Khi viện quân chưa ra trận, hồi phục HP bằng 1% HP tối đa cho toàn phe ta, kèm 20% lực công bản thân cho chiến binh, pháp sư, 20% thủ cho Tank, Hỗ trợ, duy trì 2 lượt (hồi 2 lượt, thi triển hồi 1, chịu ảnh hưởng của tốc độ bản thân)",
-     "icon": 6350141,
-     "iconAvailable": true
-    }
-   ],
-   "playable": true
+   ]
   },
   {
    "id": 64502,
@@ -7134,7 +7238,10 @@
    "quality": 18,
    "sequence": 555040,
    "isCoreHero": 1,
+   "playable": true,
+   "playableKind": null,
    "skinId": 0,
+   "normalAttackId": 645020,
    "skillIds": [
     645021,
     645022,
@@ -7144,37 +7251,39 @@
    "skills": [
     {
      "id": 645021,
+     "groupId": 645021,
      "name": "Gudoudama",
      "description": "Gây cho 3 đơn vị ngẫu nhiên của địch 72% sát thương ma pháp, đồng thời thanh tẩy toàn bộ hiệu quả debuff 3 đơn vị công cao nhất phe ta, kèm {Thiên Ngự Trung}, duy trì 1 lượt, không thể thanh tẩy, và tăng thêm 15% công, duy trì 2 lượt, không thể cộng dồn",
      "icon": 6450211,
-     "iconAvailable": true,
-     "groupId": 645021
+     "iconAvailable": true
     },
     {
      "id": 645022,
+     "groupId": 645022,
      "name": "Huyết Kế Võng La-Rinne Sharingan",
      "description": "Huyết Tục Võng La, có năng lực Rinnegan và Sharingan; công tăng 20%, HP tăng 10%, tốc độ tăng 10",
      "icon": 6450221,
-     "iconAvailable": true,
-     "groupId": 645022
+     "iconAvailable": true
     },
     {
      "id": 645023,
+     "groupId": 645023,
      "name": "Vô Hạn Nguyệt Độc-Thần-Thụ Giới Hàng Đản",
      "description": "Khiến cho 1 đơn vị đã trận vong của phe ta hồi sinh HP bằng 110% lực công; nếu phe ta không có đơn vị tử vong thì hồi phục HP bằng 185% lực công cho đơn thể có HP thấp nhất phe ta",
      "icon": 6450231,
-     "iconAvailable": true,
-     "groupId": 645023
+     "iconAvailable": true
     },
     {
      "id": 645024,
+     "groupId": 645024,
      "name": "Thập Vĩ-Cây Thần",
      "description": "5% sát thương chủ động gây ra của phe ta là HP hồi phục toàn đội",
      "icon": 6450241,
-     "iconAvailable": true,
-     "groupId": 645024
+     "iconAvailable": true
     }
    ],
+   "extraSkillIds": [],
+   "extraSkills": [],
    "modelId": "645021",
    "model": "sanim_645021",
    "modelAvailable": true,
@@ -7186,11 +7295,7 @@
      "available": true
     }
    ],
-   "skins": [],
-   "normalAttackId": 645020,
-   "extraSkillIds": [],
-   "extraSkills": [],
-   "playable": true
+   "skins": []
   }
  ],
  "skins": [
