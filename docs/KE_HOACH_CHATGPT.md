@@ -639,3 +639,10 @@ Chủ dự án duyệt bảng này rồi mới code.
 - OriginalHeroSkillAdapter: nhận diện passive đầu lượt có mô tả hấp thu X% sát thương. CombatEngineService: chọn 1/2 đồng đội hàng sau có tỷ lệ HP thấp nhất, gắn Hiệp Trợ 1 lượt và ghi battle event.
 - Thor chọn hàng sau theo gridCell >= 6 (hàng sau của lưới 3×3), không dùng raw formation slot index. Đã thêm regression test chia đều 900 sát thương lên 3 đồng đội, Thor hấp thu 50% đòn 1.000 sát thương, và mapping phân biệt 2 buffer type 49.
 - Đã bổ sung test tích hợp compile profile canonical của Belldandy (44506) và Thor (43513), kiểm tra đúng skill/buff/passive. Chưa đóng task: chờ CI của commit mới nhất; cần kiểm tra thứ tự hết hạn 1 lượt và trận có cả Belldandy + Thor cùng đội. Không cập nhật master.
+
+
+### COMBAT-1 – Rollback (2026-12-20)
+- **Trạng thái:** 🔴 Đã rollback phần code triển khai chia sẻ sát thương Belldandy / bảo hộ Thor.
+- Khôi phục 8 file code và test về trạng thái trước triển khai (commit nền `40bc4e2645`).
+- Lý do: cơ chế cũ chưa xử lý đầy đủ tử vong của đơn vị nhận sát thương hộ và hạch toán sát thương thực tế; không đưa vào gameplay khi còn rủi ro hồi quy.
+- Mapping kỹ năng chưa được giữ lại trong code; task cần thiết kế lại từ tầng damage resolution trước khi triển khai lại.
