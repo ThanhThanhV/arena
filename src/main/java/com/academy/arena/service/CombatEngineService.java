@@ -2295,9 +2295,9 @@ public class CombatEngineService {
                         "🔗 Kết Giới Linh Hồn chuyển " + sharedDamage + " sát thương sang " + recipient.getTemplate().name()));
             }
             if (!recipient.isAlive()) {
-                if (attacker != null) maybeTriggerSoulSever(round, attacker, recipient, rng, events);
+                if (attacker != null && attacker.isAlive()) maybeTriggerSoulSever(round, attacker, recipient, rng, events);
                 if (handleUnitDefeated(round, recipient, rng, events)) secondaryKills++;
-            } else if (attacker != null) {
+            } else if (attacker != null && attacker.isAlive()) {
                 applyOnHitTalents(round, attacker, recipient, allocated, rng, events);
                 applyTransformOnHitEffects(round, attacker, recipient, critical, rng, events);
                 maybeTriggerHpThresholdTransform(round, recipient, events);
