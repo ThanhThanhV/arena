@@ -89,6 +89,9 @@ public class OriginalBufferCatalog {
     public static StatusEffectType mapToStatusEffect(BufferEntry entry) {
         if (entry == null) return null;
         String lower = entry.showName() == null ? "" : entry.showName().toLowerCase(Locale.ROOT);
+        if (entry.id() >= 44506310L && entry.id() <= 44506380L && entry.id() % 10L == 0L) {
+            return StatusEffectType.DAMAGE_SHARE;
+        }
         return switch (entry.type()) {
             case 21 -> (lower.contains("thiêu") || lower.contains("cháy") || lower.contains("hỏa") || lower.contains("lửa"))
                     ? StatusEffectType.BURN

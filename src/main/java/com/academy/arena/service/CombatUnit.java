@@ -87,6 +87,8 @@ public class CombatUnit {
         }
     }
 
+    public record ThorAssistSpec(int protectedTargetCount, double allyDamageReduction, double selfDamageReduction) { }
+
     public record GojoKitSpec(
             double redCounterMult,
             double basicAfter10Mult,
@@ -189,6 +191,7 @@ public class CombatUnit {
     private List<CombatUnit> team = List.of();
     private List<CombatUnit> opponents = List.of();
     private GojoKitSpec gojoKit;
+    private ThorAssistSpec thorAssistSpec;
     private TransformKitSpec transformKit;
     private boolean transformed = false;
     private boolean transformUsedOnce = false;
@@ -466,7 +469,15 @@ public class CombatUnit {
     }
 
     public double getDirectDamageReductionMultiplier() {
+        return getDirectDamageReductionMultiplier(false);
+    }
+
+    public double getDirectDamageReductionMultiplier(boolean magicDamageTaken) {
         double dr = damageReduction;
+        ActiveStatus extraReduction = statuses.get(StatusEffectType.DAMAGE_REDUCTION);
+        if (extraReduction != null) dr += extraReduction.getValue();
+        ActiveStatus soulBarrier = statuses.get(StatusEffectType.DAMAGE_SHARE);
+        if (magicDamageTaken && soulBarrier != null) dr += soulBarrier.getValue();
         // Miễn S.Thương: đầu trận +Miễn sát thương 4 lượt, không thể thanh tẩy
         dr += talentAuraValue(TalentCode.START_GUARD);
         if (sixEyesDrTurns > 0 && sixEyesDrTotal > 0.0) {
@@ -640,6 +651,10 @@ public class CombatUnit {
     public void setGojoKit(GojoKitSpec gojoKit) {
         this.gojoKit = gojoKit;
     }
+
+    public ThorAssistSpec getThorAssistSpec() { return thorAssistSpec; }
+
+    public void setThorAssistSpec(ThorAssistSpec thorAssistSpec) { this.thorAssistSpec = thorAssistSpec; }
 
     public TransformKitSpec getTransformKit() {
         return transformKit;
@@ -1171,6 +1186,7 @@ public class CombatUnit {
                 stats, talents, talentsAppliedToStats, magicDamage
         );
         copy.setGojoKit(gojoKit);
+        copy.setThorAssistSpec(thorAssistSpec);
         copy.setTransformKit(transformKit);
         copy.setPassiveCounterChance(passiveCounterChance);
         return copy;

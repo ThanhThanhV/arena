@@ -290,6 +290,22 @@ public class OriginalHeroSkillAdapter {
     }
 
     /**
+     * Thor (43513), TAB_Skill 4351341..4351348. Lv1-2 bảo hộ 1 đồng minh hàng sau,
+     * Lv3-8 bảo hộ 2; hấp thu 50%, tăng miễn sát thương cho mục tiêu từ Lv2 và cho Thor từ Lv4.
+     */
+    public CombatUnit.ThorAssistSpec buildThorAssistSpec(OriginalHeroCombatProfileService.CombatProfileDto profile) {
+        if (profile == null || profile.originalHeroId() != 43513L || profile.skills() == null) return null;
+        int level = profile.skills().stream()
+                .filter(slot -> slot.unlocked() && slot.groupId() == 435134L && slot.sourceSkill() != null)
+                .mapToInt(slot -> slot.sourceSkill().level()).max().orElse(0);
+        if (level <= 0) return null;
+        level = Math.max(1, Math.min(8, level));
+        double[] allyDr = {0.0, 0.10, 0.20, 0.208, 0.216, 0.224, 0.232, 0.24};
+        double[] selfDr = {0.0, 0.0, 0.0, 0.01, 0.02, 0.03, 0.04, 0.05};
+        return new CombatUnit.ThorAssistSpec(level >= 3 ? 2 : 1, allyDr[level - 1], selfDr[level - 1]);
+    }
+
+    /**
      * Xây dựng bộ quy tắc Biến Hình chuẩn APK (GameConst.BUFFER.TYPE_108, Hero.lua:2268-2360)
      * cho đủ 4 tướng biến hình trong toàn bộ APK:
      * - 51502 Songoku: Super Saiyan (TAB_Skill 515023x / 515025x, Spine sanim_5150211 / sanim_5150211_1)
@@ -672,10 +688,14 @@ public class OriginalHeroSkillAdapter {
         double effectChance = 0.0;
         double effectPower = 0.0;
         if (effectType != null) {
-            effectChance = (skill.groupId() == 635011L && skill.level() == 1)
-                    ? 0.30
-                    : (selfMaxHpTrueDamagePct > 0.0 ? 1.0 : resolveEffectChance(desc, effectType));
+            boolean soulBarrier = buffers.stream().anyMatch(b -> b.id() >= 44506310L && b.id() <= 44506380L && b.id() % 10L == 0L);
+            effectChance = soulBarrier ? 1.0 : ((skill.groupId() == 635011L && skill.level() == 1)
+                    ? 0.30 : (selfMaxHpTrueDamagePct > 0.0 ? 1.0 : resolveEffectChance(desc, effectType)));
             effectPower = resolveEffectPower(desc, effectType);
+            if (soulBarrier) {
+                Matcher drMatcher = Pattern.compile("tăng\\s*(\\d+(?:[.,]\\d+)?)\\s*%\\s*miễn\\s*s\\.?thương\\s*ma\\s*pháp").matcher(desc);
+                if (drMatcher.find()) effectPower = parsePct(drMatcher.group(1));
+            }
         }
 
         // 4. Khiên / Thanh tẩy / Xua tan / Buff đội

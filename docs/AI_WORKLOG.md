@@ -2458,3 +2458,9 @@ Branch: `v2-classic`
 
 ## 2026-12-20 – Rollback COMBAT-1
 Đã rollback 8 file code/test của tính năng chia sẻ sát thương Belldandy và bảo hộ Thor về commit nền `40bc4e2645` trên `v2-classic`. Giữ lại tài liệu lịch sử triển khai và kết quả rà soát. Không reset nhánh, không thay đổi `master`.
+
+
+## 2026-12-20 — COMBAT-1: triển khai lại theo Damage Resolver
+- Đã đối chiếu bảng cấp APK của Belldandy và Thor; mapping Belldandy theo buffer ID cụ thể, không map toàn bộ type 49.
+- Đã thêm trạng thái DAMAGE_SHARE / DAMAGE_GUARD / DAMAGE_REDUCTION, ThorAssistSpec theo cấp kỹ năng và resolver độc lập cho các đường đánh cơ bản, kỹ năng, phản kích, truy kích, Gojo và Asuka. DoT/phản sát thương không đi qua resolver.
+- Chưa xác nhận compile/test; tiếp tục kiểm tra CI và bổ sung regression.

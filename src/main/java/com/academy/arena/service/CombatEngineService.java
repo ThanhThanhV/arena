@@ -458,6 +458,20 @@ public class CombatEngineService {
                     ));
                 }
             }
+            CombatUnit.ThorAssistSpec thor = unit.getThorAssistSpec();
+            if (thor != null && unit.isAlive()) {
+                if (thor.selfDamageReduction() > 0.0) unit.applyStatus(StatusEffectType.DAMAGE_REDUCTION, MAX_ROUNDS, thor.selfDamageReduction(), true);
+                List<CombatUnit> protectedAllies = team.stream().filter(a -> a.isAlive() && a.isBackRow() && !a.getUnitId().equals(unit.getUnitId()))
+                        .sorted(Comparator.comparingLong(CombatUnit::getCurrentHp)).limit(thor.protectedTargetCount()).toList();
+                for (CombatUnit ally : protectedAllies) {
+                    ally.applyStatus(StatusEffectType.DAMAGE_GUARD, 1, 0.50, true, unit);
+                    if (thor.allyDamageReduction() > 0.0) ally.applyStatus(StatusEffectType.DAMAGE_REDUCTION, 1, thor.allyDamageReduction(), true, unit);
+                    events.add(new BattleEventDto(round, BattleEventType.PASSIVE_TRIGGER, unit.getUnitId(), ally.getUnitId(),
+                            "Tia Chớp Hiệp Trợ", 50L, ally.getShield(), ally.getCurrentHp(), unit.getSkill1Cd(), unit.getSkill2Cd(),
+                            false, false, StatusEffectType.DAMAGE_GUARD, ally.activeStatusList(), unit.activeStatusList(),
+                            "⚡ " + unit.getTemplate().name() + " bảo hộ " + ally.getTemplate().name() + ": hấp thu 50% sát thương"));
+                }
+            }
         }
     }
 
@@ -1413,16 +1427,17 @@ public class CombatEngineService {
             return;
         }
         DamageResult dmg = computeDamage(actor, target, damageMultiplier, false, rng);
-        target.applyDamage(dmg.damage());
-        long hpDamage = target.getLastHpDamageDealt();
+        DamageApplication damage = applyDirectDamage(round, actor, target, dmg.damage(), dmg.crit(), rng, events);
+        long hpDamage = damage.primaryHpDamage();
 
         events.add(new BattleEventDto(
                 round, BattleEventType.BASIC_ATTACK, actor.getUnitId(), target.getUnitId(),
-                actor.getTemplate().normalSkillName(), dmg.damage(), target.getShield(), target.getCurrentHp(),
+                actor.getTemplate().normalSkillName(), damage.primaryDamage(), target.getShield(), target.getCurrentHp(),
                 actor.getSkill1Cd(), actor.getSkill2Cd(), dmg.crit(), dmg.counter(),
                 null, target.activeStatusList(), actor.activeStatusList(),
                 actor.getTemplate().name() + " dùng " + actor.getTemplate().normalSkillName()
-                        + " đánh " + target.getTemplate().name() + " gây " + dmg.damage() + " ST"
+                        + " đánh " + target.getTemplate().name() + " gây " + damage.primaryDamage() + " ST"
+                        + (damage.recipients().size() > 1 ? " (đã chia sẻ sát thương)" : "")
                         + (dmg.crit() ? " [BẠO KÍCH!]" : "") + (dmg.counter() ? " [KHẮC CHẾ]" : "")
         ));
 
@@ -1442,7 +1457,7 @@ public class CombatEngineService {
             applyTransformOnHitEffects(round, actor, target, dmg.crit(), rng, events);
             maybeTriggerHpThresholdTransform(round, target, events);
         }
-        maybeTriggerLifeSteal(round, actor, hpDamage, events);
+        maybeTriggerLifeSteal(round, actor, damage.totalHpDamage(), events);
         if (actor.isAlive()) {
             maybeTriggerThornsReflect(round, target, actor, hpDamage, rng, events);
             maybeTriggerHpThresholdTransform(round, actor, events);
@@ -1623,8 +1638,9 @@ public class CombatEngineService {
                     }
                     dmg = computeDamage(actor, target, skillMult, bonusCrit, rng);
                 }
-                target.applyDamage(dmg.damage());
-                long hpDamage = target.getLastHpDamageDealt();
+                DamageApplication damage = applyDirectDamage(round, actor, target, dmg.damage(), dmg.crit(), rng, postHitReactions);
+                long hpDamage = damage.totalHpDamage();
+                killedCount += damage.secondaryKills();
 
                 List<StatusEffectType> dispelled = (skill.dispelsEnemies() && target.isAlive())
                         ? target.dispelBuffs(1)
@@ -1652,11 +1668,12 @@ public class CombatEngineService {
                 List<Long> hitDamages = splitDamageIntoHits(dmg.damage(), skill.hitCount(), round, target.getUnitId());
                 events.add(new BattleEventDto(
                         round, hitEventType, actor.getUnitId(), target.getUnitId(),
-                        skill.name(), dmg.damage(), target.getShield(), target.getCurrentHp(),
+                        skill.name(), damage.primaryDamage(), target.getShield(), target.getCurrentHp(),
                         actor.getSkill1Cd(), actor.getSkill2Cd(), dmg.crit(), dmg.counter(),
                         applied, target.activeStatusList(), actor.activeStatusList(),
                         actor.getTemplate().name() + castPrefix + skill.name() + "] vào "
-                                + target.getTemplate().name() + " gây " + dmg.damage() + " ST"
+                                + target.getTemplate().name() + " gây " + damage.primaryDamage() + " ST"
+                                + (damage.recipients().size() > 1 ? " (đã chia sẻ sát thương)" : "")
                                 + (hitDamages.size() > 1 ? " (" + hitDamages.size() + " hit)" : "")
                                 + (dmg.crit() ? " [BẠO KÍCH!]" : "")
                                 + (!dispelled.isEmpty() ? " [Giải Buff]" : "")
@@ -1668,7 +1685,7 @@ public class CombatEngineService {
                 totalDirectDamage += hpDamage;
                 anyCrit |= dmg.crit();
                 lastDamagedTarget = target;
-                damagedTargets.add(new DamagedTarget(target, hpDamage));
+                damagedTargets.add(new DamagedTarget(target, damage.primaryHpDamage()));
                 skillHitRecords.add(new SkillHitRecord(target, dmg));
             }
         }
@@ -1939,18 +1956,19 @@ public class CombatEngineService {
             return;
         }
         DamageResult counterDmg = computeDamage(defender, attacker, defender.getTemplate().passive2Value(), false, rng);
-        attacker.applyDamage(counterDmg.damage());
-        long hpDamage = attacker.getLastHpDamageDealt();
+        DamageApplication damage = applyDirectDamage(round, defender, attacker, counterDmg.damage(), counterDmg.crit(), rng, events);
+        long hpDamage = damage.primaryHpDamage();
+        for (int i = 0; i < damage.secondaryKills(); i++) maybeTriggerExecuteHeal(round, defender, events);
         events.add(new BattleEventDto(
                 round, BattleEventType.PASSIVE_TRIGGER, defender.getUnitId(), attacker.getUnitId(),
-                defender.getTemplate().passive2Name(), counterDmg.damage(), attacker.getShield(), attacker.getCurrentHp(),
+                defender.getTemplate().passive2Name(), damage.primaryDamage(), attacker.getShield(), attacker.getCurrentHp(),
                 defender.getSkill1Cd(), defender.getSkill2Cd(), counterDmg.crit(), counterDmg.counter(),
                 null, attacker.activeStatusList(), defender.activeStatusList(),
                 "✨ " + defender.getTemplate().name() + " phản công [" + defender.getTemplate().passive2Name()
-                        + "] đánh " + attacker.getTemplate().name() + " gây " + counterDmg.damage() + " ST"
+                        + "] đánh " + attacker.getTemplate().name() + " gây " + damage.primaryDamage() + " ST"
         ));
         maybeTriggerSoulSever(round, defender, attacker, rng, events);
-        maybeTriggerLifeSteal(round, defender, hpDamage, events);
+        maybeTriggerLifeSteal(round, defender, damage.totalHpDamage(), events);
         if (defender.isAlive()) {
             maybeTriggerThornsReflect(round, attacker, defender, hpDamage, rng, events);
         }
@@ -2173,6 +2191,69 @@ public class CombatEngineService {
                         + " trạng thái xấu của " + ally.getTemplate().name());
     }
 
+    private record DamageRecipient(CombatUnit unit, long allocatedDamage, long hpDamage, boolean primary) { }
+    private record DamageApplication(long totalHpDamage, long primaryHpDamage, long primaryDamage, int secondaryKills,
+                                     List<DamageRecipient> recipients) { }
+
+    /** Thor absorbs first; Belldandy then distributes the remaining direct-attack damage. */
+    private DamageApplication applyDirectDamage(int round, CombatUnit attacker, CombatUnit primaryTarget,
+                                                long rawDamage, boolean critical, Random rng, List<BattleEventDto> events) {
+        long remaining = Math.max(1L, rawDamage);
+        Map<CombatUnit, Long> allocations = new LinkedHashMap<>();
+        CombatUnit guardSource = null;
+        CombatUnit.ActiveStatus guard = primaryTarget.getStatus(StatusEffectType.DAMAGE_GUARD);
+        if (guard != null && guard.getSourceUnit() != null) {
+            CombatUnit candidate = guard.getSourceUnit();
+            if (candidate.isAlive() && candidate != primaryTarget && candidate.isPlayerSide() == primaryTarget.isPlayerSide()) {
+                guardSource = candidate;
+                long intercepted = Math.min(remaining, Math.max(0L, Math.round(remaining * Math.max(0.0, Math.min(1.0, guard.getValue())))));
+                if (intercepted > 0L) { allocations.merge(guardSource, intercepted, Long::sum); remaining -= intercepted; }
+            }
+        }
+        if (remaining > 0L && primaryTarget.hasStatus(StatusEffectType.DAMAGE_SHARE)) {
+            List<CombatUnit> living = primaryTarget.getTeam().stream().filter(CombatUnit::isAlive)
+                    .sorted(Comparator.comparingInt(CombatUnit::getSlotIndex)).toList();
+            if (living.size() > 1) {
+                long each = remaining / living.size(), remainder = remaining % living.size();
+                for (int i = 0; i < living.size(); i++) {
+                    long share = each + (i < remainder ? 1L : 0L);
+                    if (share > 0L) allocations.merge(living.get(i), share, Long::sum);
+                }
+            } else allocations.merge(primaryTarget, remaining, Long::sum);
+        } else if (remaining > 0L) allocations.merge(primaryTarget, remaining, Long::sum);
+
+        long totalHpDamage = 0L, primaryHpDamage = 0L, primaryDamage = allocations.getOrDefault(primaryTarget, 0L);
+        int secondaryKills = 0;
+        List<DamageRecipient> recipients = new ArrayList<>();
+        for (Map.Entry<CombatUnit, Long> entry : allocations.entrySet()) {
+            CombatUnit recipient = entry.getKey(); long allocated = entry.getValue();
+            if (allocated <= 0L || !recipient.isAlive()) continue;
+            if (attacker != null) recipient.setLastAttacker(attacker);
+            recipient.applyDamage(allocated);
+            long hpLoss = recipient.getLastHpDamageDealt(); boolean primary = recipient == primaryTarget;
+            recipients.add(new DamageRecipient(recipient, allocated, hpLoss, primary)); totalHpDamage += hpLoss;
+            if (primary) { primaryHpDamage = hpLoss; continue; }
+            boolean intercepted = recipient == guardSource;
+            events.add(new BattleEventDto(round, BattleEventType.PASSIVE_TRIGGER,
+                    attacker == null ? null : attacker.getUnitId(), recipient.getUnitId(),
+                    intercepted ? "Tia Chớp Hiệp Trợ" : "Kết Giới Linh Hồn", allocated, recipient.getShield(), recipient.getCurrentHp(),
+                    attacker == null ? 0 : attacker.getSkill1Cd(), attacker == null ? 0 : attacker.getSkill2Cd(), false, false,
+                    intercepted ? StatusEffectType.DAMAGE_GUARD : StatusEffectType.DAMAGE_SHARE,
+                    recipient.activeStatusList(), attacker == null ? List.of() : attacker.activeStatusList(),
+                    (intercepted ? "⚡ Thor hấp thu " : "🔗 Kết Giới Linh Hồn chuyển ") + allocated + " sát thương sang " + recipient.getTemplate().name()));
+            if (!recipient.isAlive()) {
+                if (attacker != null) maybeTriggerSoulSever(round, attacker, recipient, rng, events);
+                if (handleUnitDefeated(round, recipient, rng, events)) secondaryKills++;
+            } else if (attacker != null) {
+                applyOnHitTalents(round, attacker, recipient, allocated, rng, events);
+                applyTransformOnHitEffects(round, attacker, recipient, critical, rng, events);
+                maybeTriggerHpThresholdTransform(round, recipient, events);
+            }
+            if (attacker != null && attacker.isAlive()) maybeTriggerThornsReflect(round, recipient, attacker, hpLoss, rng, events);
+        }
+        return new DamageApplication(totalHpDamage, primaryHpDamage, primaryDamage, secondaryKills, List.copyOf(recipients));
+    }
+
     private void maybeTriggerLifeSteal(int round, CombatUnit actor, long directDamage, List<BattleEventDto> events) {
         double lsPct = actor.getEffectiveLifeSteal();
         if (lsPct <= 0.0 || !actor.isAlive() || directDamage <= 0L) {
@@ -2288,19 +2369,20 @@ public class CombatEngineService {
             return;
         }
         DamageResult hit = computeDamage(actor, target, code.getSecondaryValue(grade), false, rng);
-        target.applyDamage(hit.damage());
-        long hpDamage = target.getLastHpDamageDealt();
+        DamageApplication damage = applyDirectDamage(round, actor, target, hit.damage(), hit.crit(), rng, events);
+        long hpDamage = damage.primaryHpDamage();
+        for (int i = 0; i < damage.secondaryKills(); i++) maybeTriggerExecuteHeal(round, actor, events);
         events.add(new BattleEventDto(
                 round, BattleEventType.PASSIVE_TRIGGER, actor.getUnitId(), target.getUnitId(),
-                code.getDisplayName(), hit.damage(), target.getShield(), target.getCurrentHp(),
+                code.getDisplayName(), damage.primaryDamage(), target.getShield(), target.getCurrentHp(),
                 actor.getSkill1Cd(), actor.getSkill2Cd(), hit.crit(), hit.counter(),
                 null, target.activeStatusList(), actor.activeStatusList(),
                 "⚔️ Thiên Phú [" + code.getDisplayName() + "]! " + actor.getTemplate().name() + " đánh thêm "
-                        + target.getTemplate().name() + " gây " + hit.damage() + " ST"
+                        + target.getTemplate().name() + " gây " + damage.primaryDamage() + " ST"
                         + (hit.crit() ? " [BẠO KÍCH!]" : "")
         ));
         maybeTriggerSoulSever(round, actor, target, rng, events);
-        maybeTriggerLifeSteal(round, actor, hpDamage, events);
+        maybeTriggerLifeSteal(round, actor, damage.totalHpDamage(), events);
         if (actor.isAlive()) {
             maybeTriggerThornsReflect(round, target, actor, hpDamage, rng, events);
         }
@@ -2483,12 +2565,13 @@ public class CombatEngineService {
             if (gojo.hasStatus(StatusEffectType.STUN) || gojo.hasStatus(StatusEffectType.FREEZE)) continue;
             if (checkDodge(round, gojo, actingEnemy, rng, events)) continue;
             DamageResult dmg = computeDamage(gojo, actingEnemy, kit.redCounterMult(), false, rng);
-            actingEnemy.applyDamage(dmg.damage());
-            long hpDamage = actingEnemy.getLastHpDamageDealt();
+            DamageApplication damage = applyDirectDamage(round, gojo, actingEnemy, dmg.damage(), dmg.crit(), rng, events);
+            long hpDamage = damage.primaryHpDamage();
+            for (int i = 0; i < damage.secondaryKills(); i++) maybeTriggerExecuteHeal(round, gojo, events);
             actingEnemy.setLastAttacker(gojo);
             events.add(new BattleEventDto(
                     round, BattleEventType.ACTIVE_SKILL, gojo.getUnitId(), actingEnemy.getUnitId(),
-                    "Thuật thức Phản Chuyển-Hách", dmg.damage(), actingEnemy.getShield(), actingEnemy.getCurrentHp(),
+                    "Thuật thức Phản Chuyển-Hách", damage.primaryDamage(), actingEnemy.getShield(), actingEnemy.getCurrentHp(),
                     gojo.getSkill1Cd(), gojo.getSkill2Cd(), dmg.crit(), dmg.counter(), null,
                     actingEnemy.activeStatusList(), gojo.activeStatusList(),
                     "🔴 " + gojo.getTemplate().name() + " phản kích [Thuật thức Phản Chuyển-Hách] lên "
@@ -2496,7 +2579,7 @@ public class CombatEngineService {
                             + (dmg.crit() ? " [BẠO KÍCH!]" : "")
             ));
             maybeTriggerSoulSever(round, gojo, actingEnemy, rng, events);
-            maybeTriggerLifeSteal(round, gojo, hpDamage, events);
+            maybeTriggerLifeSteal(round, gojo, damage.totalHpDamage(), events);
             if (gojo.isAlive()) {
                 maybeTriggerThornsReflect(round, actingEnemy, gojo, hpDamage, rng, events);
             }
@@ -2537,18 +2620,19 @@ public class CombatEngineService {
             if (kit == null || !kit.sixEyesUnlocked() || !gojo.isAlive() || !revivedUnit.isAlive()) continue;
             if (checkDodge(round, gojo, revivedUnit, rng, events)) continue;
             DamageResult dmg = computeDamage(gojo, revivedUnit, kit.sixEyesChaseMult(), false, rng);
-            revivedUnit.applyDamage(dmg.damage());
-            long hpDamage = revivedUnit.getLastHpDamageDealt();
+            DamageApplication damage = applyDirectDamage(round, gojo, revivedUnit, dmg.damage(), dmg.crit(), rng, events);
+            long hpDamage = damage.primaryHpDamage();
+            for (int i = 0; i < damage.secondaryKills(); i++) maybeTriggerExecuteHeal(round, gojo, events);
             revivedUnit.setLastAttacker(gojo);
             events.add(new BattleEventDto(
                     round, BattleEventType.ACTIVE_SKILL, gojo.getUnitId(), revivedUnit.getUnitId(),
-                    "Lục Nhãn", dmg.damage(), revivedUnit.getShield(), revivedUnit.getCurrentHp(),
+                    "Lục Nhãn", damage.primaryDamage(), revivedUnit.getShield(), revivedUnit.getCurrentHp(),
                     gojo.getSkill1Cd(), gojo.getSkill2Cd(), dmg.crit(), dmg.counter(), null,
                     revivedUnit.activeStatusList(), gojo.activeStatusList(),
                     "👁️ " + gojo.getTemplate().name() + " truy kích [Lục Nhãn] lên " + revivedUnit.getTemplate().name()
                             + " vừa hồi sinh, gây " + dmg.damage() + " ST ma pháp"
             ));
-            maybeTriggerLifeSteal(round, gojo, hpDamage, events);
+            maybeTriggerLifeSteal(round, gojo, damage.totalHpDamage(), events);
             if (!revivedUnit.isAlive()) {
                 if (handleUnitDefeated(round, revivedUnit, rng, events)) {
                     break;
@@ -2732,17 +2816,18 @@ public class CombatEngineService {
                 continue;
             }
             DamageResult dmg = computeDamage(actor, target, tk.asukaBasicMult(), false, rng);
-            target.applyDamage(dmg.damage());
-            long hpDamage = target.getLastHpDamageDealt();
-            totalHpDamage += hpDamage;
+            DamageApplication damage = applyDirectDamage(round, actor, target, dmg.damage(), dmg.crit(), rng, berserkReactions);
+            long hpDamage = damage.primaryHpDamage();
+            totalHpDamage += damage.totalHpDamage();
+            killedCount += damage.secondaryKills();
             anyCrit |= dmg.crit();
             events.add(new BattleEventDto(
                     round, BattleEventType.BASIC_ATTACK, actor.getUnitId(), target.getUnitId(),
-                    "Bạo tẩu", dmg.damage(), target.getShield(), target.getCurrentHp(),
+                    "Bạo tẩu", damage.primaryDamage(), target.getShield(), target.getCurrentHp(),
                     actor.getSkill1Cd(), actor.getSkill2Cd(), dmg.crit(), dmg.counter(),
                     null, target.activeStatusList(), actor.activeStatusList(),
                     "🔥 " + actor.getTemplate().name() + " dùng [Bạo tẩu] đánh " + target.getTemplate().name()
-                            + " gây " + dmg.damage() + " ST" + (dmg.crit() ? " [BẠO KÍCH!]" : "")
+                            + " gây " + damage.primaryDamage() + " ST" + (dmg.crit() ? " [BẠO KÍCH!]" : "")
             ));
             hitList.add(new BerserkHit(target, dmg));
         }
@@ -2995,7 +3080,7 @@ public class CombatEngineService {
             talentMult *= lo + rng.nextDouble() * (hi - lo);
         }
         long finalDmg = Math.max(1L, Math.round(atk * passiveBonusMult * dmgBonusMult * mitigation * counterMult * critMult
-                * target.getDamageTakenMultiplier() * target.getDirectDamageReductionMultiplier() * variance * talentMult));
+                * target.getDamageTakenMultiplier() * target.getDirectDamageReductionMultiplier(actor.isMagicDamage()) * variance * talentMult));
         // Thần Xá: một đòn vượt 40% HP tối đa có tỉ lệ bị giảm sát thương
         int pardon = target.getTalentGrade(TalentCode.DIVINE_PARDON);
         if (pardon > 0 && finalDmg > target.getMaxHp() * 0.40

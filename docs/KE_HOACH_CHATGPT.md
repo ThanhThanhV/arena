@@ -646,3 +646,9 @@ Chủ dự án duyệt bảng này rồi mới code.
 - Khôi phục 8 file code và test về trạng thái trước triển khai (commit nền `40bc4e2645`).
 - Lý do: cơ chế cũ chưa xử lý đầy đủ tử vong của đơn vị nhận sát thương hộ và hạch toán sát thương thực tế; không đưa vào gameplay khi còn rủi ro hồi quy.
 - Mapping kỹ năng chưa được giữ lại trong code; task cần thiết kế lại từ tầng damage resolution trước khi triển khai lại.
+
+
+## COMBAT-1 — Chia sẻ sát thương Belldandy / Thor (đang triển khai)
+- Damage Resolver ở CombatEngineService, không chia trong CombatUnit.applyDamage(). Thor hấp thu trước 50%, phần còn lại mới chia đều theo Belldandy; DoT và phản sát thương nằm ngoài luồng chia sẻ.
+- APK xác nhận: Belldandy buffer 44506310/20/.../80 (type 49 nhưng map theo ID), duration 2 lượt và tăng miễn ST ma pháp theo cấp. Thor 4351341..8: bảo hộ 1 đồng minh hàng sau ở cấp 1–2, 2 đồng minh ở cấp 3–8; hấp thu 50%; từ cấp 2 tăng miễn ST cho mục tiêu, từ cấp 4 tăng miễn ST bản thân.
+- Đang tích hợp resolver và hậu quả cho người nhận phụ. Chưa nghiệm thu đến khi Maven CI và regression tests hoàn tất.

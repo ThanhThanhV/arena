@@ -754,6 +754,7 @@ public class CombatTeamBuilderService {
             unit.setPassiveCounterChance(kit.passiveCounterChance());
             if (originalSkillAdapter != null) {
                 unit.setGojoKit(originalSkillAdapter.buildGojoKit(profileData));
+                unit.setThorAssistSpec(originalSkillAdapter.buildThorAssistSpec(profileData));
                 unit.setTransformKit(originalSkillAdapter.buildTransformKit(profileData, "sanim_" + activeModelId));
             }
             units.add(unit);
