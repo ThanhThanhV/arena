@@ -2855,8 +2855,8 @@ export async function playBattle(report, opts) {
 
     // ------------------------------------------------ vòng phát
     const evs = report.events || [];
-    // Thor/Belldandy emit recipient PASSIVE_TRIGGER records before the originating attack record.
-    // Buffer them so the FE plays one attacker animation and applies every recipient's damage on the same impact frame.
+    // Thor/Belldandy emit DAMAGE_SHARED result records, never attacker actions.
+    // Buffer them with the originating active action so recipients take damage on the same impact frame.
     const pendingSharedDamageEvents = [];
     const isSharedDamageEvent = (event) => event?.type === 'DAMAGE_SHARED'
         && ['Kết Giới Linh Hồn', 'Tia Chớp Hiệp Trợ'].includes(String(event.skillName || ''))
