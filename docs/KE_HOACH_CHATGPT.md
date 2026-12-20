@@ -635,7 +635,7 @@ Chủ dự án duyệt bảng này rồi mới code.
 ### COMBAT-1 — Belldandy Kết Giới Linh Hồn + Thor Hiệp Trợ chia sẻ sát thương · 🟡 ĐÃ CÓ IMPLEMENTATION, CHỜ CI
 
 - Đã bổ sung hai trạng thái combat DAMAGE_SHARE / DAMAGE_GUARD; luồng CombatUnit.applyDamage() phân phối sát thương cho toàn bộ đồng đội còn sống khi Kết Giới Linh Hồn hoạt động, và chuyển phần sát thương được bảo hộ sang Thor mà không gọi đệ quy.
-- OriginalBufferCatalog: ánh xạ buffer type 49 và tên Kết Giới Linh Hồn sang DAMAGE_SHARE; adapter ép xác suất áp dụng hiệu ứng này thành 100% để không hiểu nhầm 10% miễn sát thương phép trong mô tả là tỷ lệ kích hoạt.
+- OriginalBufferCatalog: chỉ ánh xạ buffer type 49 có tên Kết Giới Linh Hồn sang DAMAGE_SHARE; cùng type 49 nhưng tên Khiên đỡ đòn vẫn map thành SHIELD. Adapter ép xác suất áp dụng hiệu ứng Kết Giới thành 100% để không hiểu nhầm 10% miễn sát thương phép trong mô tả là tỷ lệ kích hoạt.
 - OriginalHeroSkillAdapter: nhận diện passive đầu lượt có mô tả hấp thu X% sát thương. CombatEngineService: chọn 1/2 đồng đội hàng sau có tỷ lệ HP thấp nhất, gắn Hiệp Trợ 1 lượt và ghi battle event.
-- Đã thêm regression test cho chia đều 900 sát thương lên 3 đồng đội và Thor hấp thu 50% đòn 1.000 sát thương.
-- Chưa đóng task: cần CI Maven, rà soát mapping passive Thor từ catalog runtime, kiểm tra thứ tự hết hạn 1 lượt, và kiểm thử trận có cả Belldandy + Thor cùng đội. Không cập nhật master.
+- Thor chọn hàng sau theo gridCell >= 6 (hàng sau của lưới 3×3), không dùng raw formation slot index. Đã thêm regression test chia đều 900 sát thương lên 3 đồng đội, Thor hấp thu 50% đòn 1.000 sát thương, và mapping phân biệt 2 buffer type 49.
+- Đã bổ sung test tích hợp compile profile canonical của Belldandy (44506) và Thor (43513), kiểm tra đúng skill/buff/passive. Chưa đóng task: chờ CI của commit mới nhất; cần kiểm tra thứ tự hết hạn 1 lượt và trận có cả Belldandy + Thor cùng đội. Không cập nhật master.
