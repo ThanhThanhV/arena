@@ -845,6 +845,33 @@ export async function openLine(opts = {}) {
 
     // (Không chèn thanh pill đen tự chế ở bottom:528px vì đó chính là vị trí của Panel_my_support_duel chuẩn APK!)
 
+    // Lực chiến xem trước từ BE — key = trận hình|danh sách ô
+    const previewPowerCache = new Map();
+    let powerTimer = null;
+    let powerWanted = '';
+    function schedulePowerPreview(key, powerEl) {
+        powerWanted = key;
+        if (previewPowerCache.has(key)) return;
+        clearTimeout(powerTimer);
+        powerTimer = setTimeout(async () => {
+            const [code, ids] = key.split('|');
+            const slotIds = ids.split(',').map(v => Number(v) || null);
+            if (!slotIds.some(Boolean)) { previewPowerCache.set(key, 0); return; }
+            try {
+                const res = await GameApi.previewOriginalFormationPower({
+                    pattern: code,
+                    slots: slotIds.map((id, slotIndex) => ({ slotIndex, originalHeroInstanceId: id })),
+                });
+                previewPowerCache.set(key, Number(res?.totalPower || 0));
+                for (const sp of (res?.slots || [])) {
+                    const h = byId(Number(sp.originalHeroInstanceId));
+                    if (h && Number(sp.combatPower) > 0) h.combatPower = Number(sp.combatPower);
+                }
+                if (powerWanted === key && powerEl.isConnected) powerEl.textContent = fmt(previewPowerCache.get(key));
+            } catch { /* giữ số cũ nếu BE lỗi */ }
+        }, 150);
+    }
+
     let drawn = '';
     async function drawField() {
         const key = pattern.code + '|' + slots.join(',');
@@ -902,13 +929,17 @@ export async function openLine(opts = {}) {
 
         const team = slots.filter(Boolean).map(byId).filter(Boolean);
         const aura = computeLiveFactionAura(team);
-        const rawPower = team.reduce((s, h) => s + Number(h.combatPower || 0), 0);
-        const totalPower = Math.round(rawPower * (1 + (aura.hpPct + aura.atkPct) / 200));
+        const powerKey = `${pattern.code}|${slots.join(',')}`;
 
         // Cập nhật Panel_message (lực chiến thực + kích hệ)
         if (msgBar) {
             const powerEl = msgBar.querySelector('[data-n="Text_fight_num"]');
-            if (powerEl) powerEl.textContent = fmt(totalPower);
+            // Lực chiến lấy từ BE (cùng công thức totalTeamPower ở màn hình chính), không tự ước lượng ở FE
+            if (powerEl) {
+                if (previewPowerCache.has(powerKey)) powerEl.textContent = fmt(previewPowerCache.get(powerKey));
+                else if (!team.length) powerEl.textContent = '0';
+                schedulePowerPreview(powerKey, powerEl);
+            }
             const activeCount = aura.activeLabels.length;
             const campImg = msgBar.querySelector('[data-n="Image_my_camp"]');
             if (campImg) campImg.style.filter = activeCount > 0 ? 'brightness(1.15) saturate(1.2)' : 'grayscale(.85) brightness(.7)';

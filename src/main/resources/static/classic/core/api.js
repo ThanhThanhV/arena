@@ -253,6 +253,11 @@ export const GameApi = {
             : '/api/original-heroes/formation'
     ),
     listOriginalHeroFormations: () => requestJson('/api/original-heroes/formation/all'),
+    /** Lực chiến xem trước của đội đang bày — cùng công thức với lực chiến màn hình chính. */
+    previewOriginalFormationPower: (payload) => requestJson('/api/original-heroes/formation/preview-power', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+    }),
     updateOriginalHeroFormation: (payload, lineupType) => requestJson(
         lineupType && Number(lineupType) !== 1
             ? `/api/original-heroes/formation/types/${encodeURIComponent(lineupType)}`

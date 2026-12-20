@@ -547,6 +547,35 @@ public class CombatTeamBuilderService {
         return buildOriginalHeroFormationTeamInternal(profile, syntheticSlots, saved.getFormationPattern());
     }
 
+    /**
+     * Xem trước lực chiến cho đội hình đang bày (chưa lưu) — dùng đúng luồng dựng đội như màn hình chính
+     * ({@link #buildActiveFormationTeam}) để hai nơi hiển thị cùng một con số.
+     */
+    public TeamBuild buildOriginalPreviewTeam(PlayerProfile profile, List<Long> slotHeroIds, FormationPattern pattern) {
+        if (profile == null || slotHeroIds == null || originalHeroRepo == null) {
+            return new TeamBuild(List.of(), null, null, null, 0L);
+        }
+        Set<Long> ownedOriginalIds = new HashSet<>();
+        originalHeroRepo.findByPlayerIdOrderByIdAsc(profile.getId()).forEach(h -> ownedOriginalIds.add(h.getId()));
+        List<FormationSlot> syntheticSlots = new ArrayList<>();
+        Set<Long> seen = new HashSet<>();
+        for (int i = 0; i < Math.min(FormationPattern.MAX_TEAM_SIZE, slotHeroIds.size()); i++) {
+            Long id = slotHeroIds.get(i);
+            if (id != null && id > 0 && ownedOriginalIds.contains(id) && seen.add(id)) {
+                FormationSlot slot = new FormationSlot();
+                slot.setPlayerId(profile.getId());
+                slot.setSlotIndex(i);
+                slot.setOriginalHeroInstanceId(id);
+                syntheticSlots.add(slot);
+            }
+        }
+        if (syntheticSlots.isEmpty()) {
+            return new TeamBuild(List.of(), null, null, null, 0L);
+        }
+        return PersistenceFlushScope.readMostly(flushScope,
+                () -> buildOriginalHeroFormationTeamInternal(profile, syntheticSlots, pattern));
+    }
+
     private TeamBuild buildOriginalHeroFormationTeam(PlayerProfile profile, List<FormationSlot> slots) {
         return PersistenceFlushScope.readMostly(flushScope, () -> buildOriginalHeroFormationTeamInternal(profile, slots, null));
     }

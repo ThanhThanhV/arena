@@ -6,6 +6,7 @@ import com.academy.arena.service.OriginalHeroFormationService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -46,6 +47,56 @@ public class OriginalHeroFormationApiController {
             return formationService.getFormation(lineupType);
         } catch (IllegalArgumentException ex) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, ex.getMessage(), ex);
+        }
+    }
+
+    private com.academy.arena.service.CombatTeamBuilderService teamBuilder;
+    private com.academy.arena.service.PlayerBootstrapService bootstrapService;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setPreviewDeps(com.academy.arena.service.CombatTeamBuilderService teamBuilder,
+                               com.academy.arena.service.PlayerBootstrapService bootstrapService) {
+        this.teamBuilder = teamBuilder;
+        this.bootstrapService = bootstrapService;
+    }
+
+    public record PowerPreviewSlot(int slotIndex, Long originalHeroInstanceId, long combatPower) {
+    }
+
+    public record PowerPreviewDto(long totalPower, List<PowerPreviewSlot> slots) {
+    }
+
+    /**
+     * Lực chiến xem trước cho màn Bày Trận (chưa lưu). Cùng công thức với {@code GameState.totalTeamPower}
+     * hiển thị ở màn hình chính: trang bị/ấn ký/thiên phú/bảo khí/thần khí/Duel Disk/Thánh Văn/vị trí trận/kích hệ.
+     */
+    @PostMapping("/preview-power")
+    public PowerPreviewDto previewPower(@RequestBody OriginalHeroFormationUpdateRequest request) {
+        if (teamBuilder == null || bootstrapService == null || request == null) {
+            return new PowerPreviewDto(0L, List.of());
+        }
+        var profile = bootstrapService.getOrCreateDefaultPlayer();
+        Long[] ids = new Long[com.academy.arena.domain.enums.FormationPattern.MAX_TEAM_SIZE];
+        if (request.slots() != null) {
+            for (var s : request.slots()) {
+                if (s != null && s.slotIndex() >= 0 && s.slotIndex() < ids.length) ids[s.slotIndex()] = s.originalHeroInstanceId();
+            }
+        }
+        var pattern = request.pattern() != null && request.pattern().isOriginalApkArrangement()
+                ? request.pattern() : com.academy.arena.domain.enums.FormationPattern.APK_RING_WIND;
+        try {
+            var built = teamBuilder.buildOriginalPreviewTeam(profile, java.util.Arrays.asList(ids), pattern);
+            java.util.Map<Integer, Long> powerByCell = new java.util.HashMap<>();
+            for (var u : built.units()) powerByCell.put(u.getSlotIndex(), u.getCombatPower());
+            List<PowerPreviewSlot> out = new java.util.ArrayList<>();
+            for (int i = 0; i < ids.length; i++) {
+                if (ids[i] == null) continue;
+                Long p = powerByCell.get(pattern.getGridCellForSlot(i));
+                if (p != null) out.add(new PowerPreviewSlot(i, ids[i], p));
+            }
+            return new PowerPreviewDto(built.totalPower(), out);
+        } catch (IllegalStateException ex) {
+            return new PowerPreviewDto(0L, List.of());
         }
     }
 
