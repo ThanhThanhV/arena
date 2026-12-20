@@ -275,7 +275,9 @@ public class CombatEngineService {
                         actor.setLastAttacker(dot.getSourceUnit());
                     }
                     // DoT is still damage to the protected unit: pass it through the shared resolver too.
-                    applyDirectDamage(round, dot.getSourceUnit(), actor, dotDmg, false, rng, events, false);
+                    DamageApplication dotApplication = applyDirectDamage(
+                            round, dot.getSourceUnit(), actor, dotDmg, false, rng, events, false);
+                    dotDmg = dotApplication.primaryDamage();
                     events.add(new BattleEventDto(
                             round, BattleEventType.DOT_TICK, actor.getUnitId(), actor.getUnitId(),
                             dotType.getDisplayName(), dotDmg, actor.getShield(), actor.getCurrentHp(),
