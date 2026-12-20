@@ -10,6 +10,7 @@ public enum BattleEventType {
     HEAL,
     BUFF,
     PASSIVE_TRIGGER,
+    DAMAGE_SHARED,
     ARTIFACT_SKILL,
     DUEL_DISK_SKILL,
     TRANSFORM,
