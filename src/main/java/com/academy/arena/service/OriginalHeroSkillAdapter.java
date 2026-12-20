@@ -685,9 +685,11 @@ public class OriginalHeroSkillAdapter {
         double effectChance = 0.0;
         double effectPower = 0.0;
         if (effectType != null) {
-            effectChance = (skill.groupId() == 635011L && skill.level() == 1)
-                    ? 0.30
-                    : (selfMaxHpTrueDamagePct > 0.0 ? 1.0 : resolveEffectChance(desc, effectType));
+            effectChance = effectType == StatusEffectType.DAMAGE_SHARE
+                    ? 1.0
+                    : ((skill.groupId() == 635011L && skill.level() == 1)
+                        ? 0.30
+                        : (selfMaxHpTrueDamagePct > 0.0 ? 1.0 : resolveEffectChance(desc, effectType)));
             effectPower = resolveEffectPower(desc, effectType);
         }
 
