@@ -2858,7 +2858,7 @@ export async function playBattle(report, opts) {
     // Thor/Belldandy emit recipient PASSIVE_TRIGGER records before the originating attack record.
     // Buffer them so the FE plays one attacker animation and applies every recipient's damage on the same impact frame.
     const pendingSharedDamageEvents = [];
-    const isSharedDamageEvent = (event) => event?.type === 'PASSIVE_TRIGGER'
+    const isSharedDamageEvent = (event) => event?.type === 'DAMAGE_SHARED'
         && ['Kết Giới Linh Hồn', 'Tia Chớp Hiệp Trợ'].includes(String(event.skillName || ''))
         && event.targetUnitId && Number(event.amount) > 0;
     for (let i = 0; i < evs.length && !closed; i++) {
