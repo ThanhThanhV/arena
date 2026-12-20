@@ -344,9 +344,12 @@ public class CombatEngineService {
                 } else if (hardControlled) {
                     if (hasIgnoreControlUlt) {
                         executeActiveSkill(round, actor, skill2, true, allies, foes, rng, events);
-                        maybeTriggerUltRecast(round, actor, skill2, allies, foes, rng, events);
+                        maybeTriggerUltRecast(round, actor, skill2, true, allies, foes, rng, events);
                     } else {
                         executeActiveSkill(round, actor, skill1, false, allies, foes, rng, events);
+                        if (skill2.firstCastRound() == Integer.MAX_VALUE) {
+                            maybeTriggerUltRecast(round, actor, skill1, false, allies, foes, rng, events);
+                        }
                     }
                 } else if ((actor.hasStatus(StatusEffectType.SILENCE)
                         || (actor.hasStatus(StatusEffectType.PROVOKED) && provokerOf(actor, foes) != null))
@@ -354,9 +357,12 @@ public class CombatEngineService {
                     executeBasicAttack(round, actor, foes, rng, events);
                 } else if (skill2Ready) {
                     executeActiveSkill(round, actor, skill2, true, allies, foes, rng, events);
-                    maybeTriggerUltRecast(round, actor, skill2, allies, foes, rng, events);
+                    maybeTriggerUltRecast(round, actor, skill2, true, allies, foes, rng, events);
                 } else if (skill1Ready) {
                     executeActiveSkill(round, actor, skill1, false, allies, foes, rng, events);
+                    if (skill2.firstCastRound() == Integer.MAX_VALUE) {
+                        maybeTriggerUltRecast(round, actor, skill1, false, allies, foes, rng, events);
+                    }
                 } else {
                     executeBasicAttack(round, actor, foes, rng, events);
                 }
@@ -2001,7 +2007,8 @@ public class CombatEngineService {
             return;
         }
         DamageResult counterDmg = computeDamage(defender, attacker, defender.getTemplate().passive2Value(), false, rng);
-        DamageApplication damage = applyDirectDamage(round, defender, attacker, counterDmg.damage(), counterDmg.crit(), rng, events, false, false);
+        // Phản kích là đòn TẤN CÔNG → vẫn được Kết Giới Linh Hồn chia đều (chỉ không kích phản ứng on-hit lần 2)
+        DamageApplication damage = applyDirectDamage(round, defender, attacker, counterDmg.damage(), counterDmg.crit(), rng, events, false, true);
         long hpDamage = damage.primaryHpDamage();
         for (int i = 0; i < damage.secondaryKills(); i++) maybeTriggerExecuteHeal(round, defender, events);
         events.add(new BattleEventDto(
@@ -2284,8 +2291,9 @@ public class CombatEngineService {
     }
 
     /**
-     * Shared damage resolver. Belldandy only shares damage from active actions against the opposing team;
-     * passive triggers, periodic damage and reflected damage are applied to their original target only.
+     * Shared damage resolver. Belldandy ("chia đều ST tấn công") shares every ATTACK from the opposing team:
+     * basic/active skills, artifact & Duel Disk, counter attacks, talent extra hits, Gojo counters/chases.
+     * Non-attack damage — DoT ticks, thorns reflection and Apostle Mark detonation — hits its original target only.
      */
     private DamageApplication applyDirectDamage(int round, CombatUnit attacker, CombatUnit primaryTarget,
                                                 long rawDamage, boolean critical, Random rng, List<BattleEventDto> events,
@@ -2437,7 +2445,7 @@ public class CombatEngineService {
      * ngay sau khi tung, hiệu quả (sát thương, khống chế, hồi phục, khiên) của lần liên phát giảm 50%.
      * Mỗi lần chỉ liên phát 1 lần (không nối chuỗi).
      */
-    private void maybeTriggerUltRecast(int round, CombatUnit actor, SkillDefinition ult,
+    private void maybeTriggerUltRecast(int round, CombatUnit actor, SkillDefinition ult, boolean isUltimate,
                                        List<CombatUnit> allies, List<CombatUnit> foes,
                                        Random rng, List<BattleEventDto> events) {
         int grade = actor.getTalentGrade(TalentCode.ULT_RECAST);
@@ -2456,10 +2464,11 @@ public class CombatEngineService {
                 TalentCode.ULT_RECAST.getDisplayName(), 0L, actor.getShield(), actor.getCurrentHp(),
                 actor.getSkill1Cd(), actor.getSkill2Cd(), false, false,
                 null, actor.activeStatusList(), actor.activeStatusList(),
-                "🔁 Thiên Phú [Liên Phát]! " + actor.getTemplate().name() + " liên phát Tuyệt Kỹ [" + ult.name()
+                "🔁 Thiên Phú [Liên Phát]! " + actor.getTemplate().name() + " liên phát "
+                        + (isUltimate ? "Tuyệt Kỹ [" : "Kỹ Năng [") + ult.name()
                         + "] (hiệu quả " + pct(scale) + ")"
         ));
-        executeActiveSkill(round, actor, ult, true, allies, foes, rng, events, scale);
+        executeActiveSkill(round, actor, ult, isUltimate, allies, foes, rng, events, scale);
     }
 
     /**
@@ -2500,7 +2509,8 @@ public class CombatEngineService {
             return;
         }
         DamageResult hit = computeDamage(actor, target, code.getSecondaryValue(grade), false, rng);
-        DamageApplication damage = applyDirectDamage(round, actor, target, hit.damage(), hit.crit(), rng, events, false, false);
+        // Đòn đánh thêm của thiên phú là sát thương tấn công → được chia sẻ
+        DamageApplication damage = applyDirectDamage(round, actor, target, hit.damage(), hit.crit(), rng, events, false, true);
         long hpDamage = damage.primaryHpDamage();
         for (int i = 0; i < damage.secondaryKills(); i++) maybeTriggerExecuteHeal(round, actor, events);
         events.add(new BattleEventDto(
@@ -2700,7 +2710,8 @@ public class CombatEngineService {
             if (gojo.hasStatus(StatusEffectType.STUN) || gojo.hasStatus(StatusEffectType.FREEZE)) continue;
             if (checkDodge(round, gojo, actingEnemy, rng, events)) continue;
             DamageResult dmg = computeDamage(gojo, actingEnemy, kit.redCounterMult(), false, rng);
-            DamageApplication damage = applyDirectDamage(round, gojo, actingEnemy, dmg.damage(), dmg.crit(), rng, events, false, false);
+            // Gojo phản kích (Phản Chuyển-Hách) là sát thương tấn công → Kết Giới Linh Hồn của phe bị đánh chia đều
+            DamageApplication damage = applyDirectDamage(round, gojo, actingEnemy, dmg.damage(), dmg.crit(), rng, events, false, true);
             long hpDamage = damage.primaryHpDamage();
             for (int i = 0; i < damage.secondaryKills(); i++) maybeTriggerExecuteHeal(round, gojo, events);
             actingEnemy.setLastAttacker(gojo);
@@ -2755,7 +2766,8 @@ public class CombatEngineService {
             if (kit == null || !kit.sixEyesUnlocked() || !gojo.isAlive() || !revivedUnit.isAlive()) continue;
             if (checkDodge(round, gojo, revivedUnit, rng, events)) continue;
             DamageResult dmg = computeDamage(gojo, revivedUnit, kit.sixEyesChaseMult(), false, rng);
-            DamageApplication damage = applyDirectDamage(round, gojo, revivedUnit, dmg.damage(), dmg.crit(), rng, events, false, false);
+            // Lục Nhãn truy kích là sát thương tấn công → được chia sẻ
+            DamageApplication damage = applyDirectDamage(round, gojo, revivedUnit, dmg.damage(), dmg.crit(), rng, events, false, true);
             long hpDamage = damage.primaryHpDamage();
             for (int i = 0; i < damage.secondaryKills(); i++) maybeTriggerExecuteHeal(round, gojo, events);
             revivedUnit.setLastAttacker(gojo);

@@ -972,6 +972,9 @@ public class CombatUnit {
         if (cur != null) {
             // Không hạ cấp giá trị mạnh hơn hoặc rút ngắn thời gian của buff/debuff đang tồn tại
             cur.setRemainingTurns(Math.max(cur.getRemainingTurns(), duration));
+            if (sourceUnit != null && (cur.getSourceUnit() == null || !cur.getSourceUnit().isAlive() || value >= cur.getValue())) {
+                cur.setSourceUnit(sourceUnit);
+            }
             cur.setValue(Math.max(cur.getValue(), value));
             if (skipNextTick) {
                 cur.markSkipNextTick();

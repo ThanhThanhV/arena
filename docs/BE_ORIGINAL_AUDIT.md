@@ -881,3 +881,8 @@
 - Kết Giới là hào quang toàn đội: "mất đi" = không còn đồng đội SỐNG nào mang DAMAGE_SHARE (hết lượt hoặc bị xua tan). Kiểm tra sau mỗi lượt hành động; mỗi lần thi triển chỉ hồi 1 lần, hồi cho mọi đồng đội còn sống theo lực công hiện tại của Belldandy (vẫn hồi kể cả khi Belldandy đã ngã — hiệu ứng nằm trên buff của đồng đội).
 - Server gốc không có trong APK, nên các điểm trên là QUY ƯỚC.
 - Một đơn vị đã phát DEATH thì không xử lý hạ gục lần 2 (cờ defeatResolved, xóa khi hồi sinh): tránh DEATH kép / đếm mạng kép / tung lại xác suất hồi sinh khi phần ST chia sẻ hạ một mục tiêu AoE đã trúng trước đó.
+
+### QUY ƯỚC — Phạm vi chia sát thương của Kết Giới Linh Hồn (2026-12-21)
+- Mô tả gốc: "chia đều ST TẤN CÔNG tất cả đơn vị phe ta chịu". Được chia: đánh thường, kỹ năng/tuyệt kỹ, Thần Khí, Duel Disk, phản kích bị động, đòn đánh thêm của thiên phú, Gojo Phản Chuyển-Hách và Lục Nhãn truy kích.
+- Không chia (không phải đòn tấn công): DoT theo lượt, phản sát thương (Gai), Ấn Ký Sứ Đồ phát nổ.
+- Hiệp Trợ của Thor chặn 50% mọi sát thương vào mục tiêu được bảo hộ, trước khi Kết Giới chia phần còn lại.

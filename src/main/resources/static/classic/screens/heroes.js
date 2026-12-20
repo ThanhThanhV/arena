@@ -777,15 +777,44 @@ function renderOriginalCulture(ui, hero, progression, owned, loading = false, pr
             if (icE) { icE.style.backgroundImage = ''; icE.style.display = 'flex'; icE.style.alignItems = 'center'; icE.style.justifyContent = 'center'; icE.innerHTML = packIcon('cur:STONES', 42) || ''; }
             ui.text('Text_heroexp_num', `${fmtCompact(p.breakthroughStones)}/${fmtCompact(stones)}`);
             ui.text('Text_coins_num', `${fmtCompact(p.gold)}/${fmtCompact(gold)}`);
-            ui.text('Text_lv_up', 'Đột phá');
+            for (const n of ['Text_heroexp_num', 'Text_coins_num']) { const el = ui.el(n); if (el) el.style.color = ''; }
+            ui.text('Text_lv_up', 'Tiến bậc'); // TAB_Describe[133]
         } else {
-            const row = expTable?.get(Number(level || 1)) || { exp: 0, gold: 0 };
+            const plan = planOriginalLevelUp(level, maxLevel, expTable, p.heroExp, p.gold);
             if (icE) { icE.style.backgroundImage = ''; icE.style.display = 'flex'; icE.style.alignItems = 'center'; icE.style.justifyContent = 'center'; icE.innerHTML = packIcon('cur:EXP', 42) || ''; }
-            ui.text('Text_heroexp_num', `${fmtCompact(p.heroExp)}/${fmtCompact(row.exp)}`);
-            ui.text('Text_coins_num', `${fmtCompact(p.gold)}/${fmtCompact(row.gold)}`);
-            ui.text('Text_lv_up', 'Lên cấp');
+            ui.text('Text_heroexp_num', `${fmtCompact(p.heroExp)}/${fmtCompact(plan.exp)}`);
+            ui.text('Text_coins_num', `${fmtCompact(p.gold)}/${fmtCompact(plan.gold)}`);
+            // UIMyHero: đủ → xanh (49,218,104), thiếu → đỏ (255,96,96)
+            const expEl = ui.el('Text_heroexp_num');
+            const goldEl = ui.el('Text_coins_num');
+            if (expEl) expEl.style.color = Number(p.heroExp || 0) < plan.exp ? 'rgb(255,96,96)' : 'rgb(49,218,104)';
+            if (goldEl) goldEl.style.color = Number(p.gold || 0) < plan.gold ? 'rgb(255,96,96)' : 'rgb(49,218,104)';
+            // TAB_Describe[132] "Tăng cấp" / [22] "Tăng %s cấp"
+            ui.text('Text_lv_up', plan.n > 1 ? `Tăng ${plan.n} cấp` : 'Tăng cấp');
         }
     }
+}
+
+/**
+ * UIMyHero:getHeroCanLvUp — một lần bấm "Tăng cấp" lên tối đa 5 cấp, chỉ tính những cấp đủ EXP Tướng + Vàng
+ * và không vượt trần min(sao, bậc). Không đủ cấp nào thì trả về chi phí của 1 cấp kế tiếp (n = 0).
+ */
+function planOriginalLevelUp(level, maxLevel, expTable, haveExp, haveGold) {
+    let lv = Number(level || 1);
+    const cap = Number(maxLevel || lv);
+    let n = 0, exp = 0, gold = 0;
+    haveExp = Number(haveExp || 0);
+    haveGold = Number(haveGold || 0);
+    while (n < 5 && lv < cap) {
+        const row = expTable?.get(lv) || { exp: 0, gold: 0 };
+        const needExp = Number(row.exp || 0), needGold = Number(row.gold || 0);
+        if (haveExp - exp < needExp || haveGold - gold < needGold) {
+            if (n === 0) { exp = needExp; gold = needGold; }
+            break;
+        }
+        exp += needExp; gold += needGold; n++; lv++;
+    }
+    return { n, exp, gold };
 }
 
 function hideOriginalHeroActions(ui, keepLevelUp = false) {
@@ -1086,7 +1115,66 @@ async function openOriginalHeroDetail(hero, preferredInstanceId = null) {
         setTimeout(() => pop.remove(), 1500);
     };
 
+    // Một bước "Tăng cấp" (tối đa 5 cấp theo UIMyHero:getHeroCanLvUp). Trả về false nếu phải dừng (hết tài nguyên / chạm trần).
+    const levelUpStep = async (active) => {
+        const current = active.progression;
+        const p = state.data?.profile || {};
+        const plan = planOriginalLevelUp(current.currentLevel, current.maxLevel, active.expTable, p.heroExp, p.gold);
+        const updated = await GameApi.levelUpOriginalHeroInstance(active.instanceId, Math.max(1, plan.n));
+        playLevelUpSfx(false);
+        // Hiệu ứng tăng cấp gốc UIMyHero.lua:3731 (uieffect_20 tại Panel_effect_levelup) + bật chỉ số tăng
+        active.fxOverlay?.play(20, 358, 648, { anim: 'animation', scale: 0.95, z: 8 });
+        showStatDelta(current, updated);
+        if (originalDetail !== active || active.closed) return false;
+        active.progression = updated;
+        await refreshState();
+        document.dispatchEvent(new Event('classic:original-heroes-changed'));
+        renderOriginalDetail();
+        return Number(updated.currentLevel) < Number(updated.maxLevel);
+    };
+
+    // UIMyHero.lua:986 — tướng từ cấp 100 trở lên: giữ nút Tăng cấp để tự bấm lặp mỗi 0.3 giây
+    let lvHold = null;
+    const stopLvHold = () => {
+        if (!lvHold) return;
+        clearTimeout(lvHold.timer);
+        lvHold.stopped = true;
+        lvHold = null;
+    };
+    const lvBtn = ui.el('Button_lv_up');
+    if (lvBtn) {
+        lvBtn.addEventListener('pointerdown', () => {
+            const active = originalDetail;
+            const prog = active?.progression;
+            if (!active || active.ui !== ui || !prog || state.actionBusy) return;
+            if (Number(prog.currentLevel) < 100 || Number(prog.currentLevel) >= Number(prog.maxLevel)) return;
+            stopLvHold();
+            const hold = { fired: false, stopped: false, timer: null };
+            lvHold = hold;
+            const tick = async () => {
+                if (hold.stopped) return;
+                hold.fired = true;
+                let keepGoing = false;
+                await withActionLock(async () => {
+                    try {
+                        keepGoing = await levelUpStep(active);
+                    } catch (error) {
+                        showToast(error.message || 'Không thể tăng cấp tướng gốc', true);
+                    }
+                });
+                if (!hold.stopped && keepGoing) hold.timer = setTimeout(tick, 300);
+                else if (lvHold === hold) lvHold = null;
+            };
+            hold.timer = setTimeout(tick, 300);
+            lvBtn._lvHold = hold;
+        });
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(type => lvBtn.addEventListener(type, stopLvHold));
+    }
+
     ui.click('Button_lv_up', () => withActionLock(async () => {
+        // Đã tự tăng cấp lặp do giữ nút → bỏ cú click khi thả tay
+        if (lvBtn?._lvHold?.fired) { lvBtn._lvHold = null; return; }
+        if (lvBtn) lvBtn._lvHold = null;
         const active = originalDetail;
         if (!active || active.ui !== ui || !active.instanceId) return;
         try {
@@ -1095,7 +1183,6 @@ async function openOriginalHeroDetail(hero, preferredInstanceId = null) {
             renderOriginalDetail();
             const current = active.progression;
             const atLevelCap = Number(current.currentLevel) >= Number(current.maxLevel);
-            let updated;
             if (atLevelCap) {
                 const nextExists = Number(current.availableBreakthroughLevels || 0)
                     > Number(current.currentBreakthrough || 0) + 1;
@@ -1111,19 +1198,9 @@ async function openOriginalHeroDetail(hero, preferredInstanceId = null) {
                     renderOriginalDetail();
                 });
                 return;
-            } else {
-                updated = await GameApi.levelUpOriginalHeroInstance(active.instanceId, 1);
-                playLevelUpSfx(false);
-                // Hiệu ứng tăng cấp gốc UIMyHero.lua:3731 (uieffect_20 tại Panel_effect_levelup) + bật chỉ số tăng
-                active.fxOverlay?.play(20, 358, 648, { anim: 'animation', scale: 0.95, z: 8 });
-                showStatDelta(current, updated);
             }
-            if (originalDetail !== active || active.closed) return;
-            active.progression = updated;
             active.progressionLoading = false;
-            await refreshState();
-            document.dispatchEvent(new Event('classic:original-heroes-changed'));
-            renderOriginalDetail();
+            await levelUpStep(active);
         } catch (error) {
             if (originalDetail === active && !active.closed) {
                 active.progressionLoading = false;

@@ -1200,6 +1200,9 @@ export async function playBattle(report, opts) {
         HEAL_BLOCK:  { name: 'Cấm Hồi',         cat: 'Dạng Trạng Thái', icon: 'buff_55.png',  sbuff: 26,   pt: 3, z:  4, sc: 0.17, dx:   0, dy:   6, buff: false, desc: 'Không thể nhận hiệu quả trị liệu hồi phục HP.' },
         PROVOKED:    { name: 'Bị Khiêu Khích',  cat: 'Dạng Khống Chế', icon: 'buff_39.png',   sbuff: 8,    pt: 1, z:  8, sc: 0.18, dx:   4, dy:  -4, buff: false, desc: 'Chỉ có thể dùng đánh thường vào mục tiêu khiêu khích.' },
         HEAL_REDUCE: { name: 'Giảm Trị Liệu',   cat: 'Dạng Trạng Thái', icon: 'buff_54.png',  sbuff: null, pt: 3, z:  4, sc: 0.30, dx:   0, dy:   0, buff: false, desc: 'Giảm mạnh lượng HP hồi phục nhận được từ trị liệu.' },
+        DAMAGE_SHARE: { name: 'Kết Giới Linh Hồn', cat: 'Tăng Ích',     icon: 'buff_50.png',  sbuff: null, pt: 3, z:  4, sc: 0.30, dx:   0, dy:   0, buff: true,  desc: 'Chia đều sát thương tấn công giữa tất cả đồng đội còn sống.' },
+        DAMAGE_GUARD: { name: 'Hiệp Trợ',       cat: 'Tăng Ích',        icon: 'buff_49.png',  sbuff: null, pt: 3, z:  4, sc: 0.30, dx:   0, dy:   0, buff: true,  desc: 'Đồng đội bảo hộ hấp thu 50% sát thương gánh chịu thay cho đơn vị này.' },
+        DAMAGE_REDUCTION: { name: 'Miễn Sát Thương', cat: 'Tăng Ích',   icon: 'buff_40.png',  sbuff: null, pt: 3, z:  4, sc: 0.30, dx:   0, dy:   0, buff: true,  desc: 'Giảm phần trăm sát thương phải chịu.' },
     };
     const buffSpineCache = new Map();
 
@@ -3566,16 +3569,52 @@ export async function playBattle(report, opts) {
             await wait(0.35);
             continue;
         }
-        // Phản kích nội tại có sát thương lên kẻ địch: một animation phản kích, nhưng áp dụng cả recipient events cùng impact.
+        // Phản kích nội tại / Truy Kích / Bạo Truy có sát thương lên kẻ địch: di chuyển tới mục tiêu nếu cận chiến, đánh trúng đúng nhịp rồi quay về!
         if (ev.type === 'PASSIVE_TRIGGER') {
             const group = [...pendingSharedDamageEvents, ev];
             pendingSharedDamageEvents.length = 0;
+            while (i + 1 < evs.length && evs[i + 1].type === 'DEATH') {
+                group.push(evs[++i]);
+            }
+            const passiveDeaths = group.filter(g => g.type === 'DEATH');
             const actU = units.get(ev.actorUnitId);
             const tgtU = units.get(ev.targetUnitId);
             if (!skip && actU?.actor && !actU.actor.dead && tgtU?.actor && !tgtU.actor.dead
                     && actU.playerSide !== tgtU.playerSide && Number(ev.amount) > 0) {
                 const counterPf = actU.perf?.att || fx.basic || {};
-                const swingDur = play(actU, 'att', true) || 0.45;
+                const a = actU.actor;
+                const dest = moveDest(counterPf, actU, tgtU, [ev]);
+                a.z = 10;
+                if (ev.skillName === 'Truy Kích' || ev.skillName === 'Bạo Truy') {
+                    floatNum(actU, `${ev.skillName}!`, 'counter');
+                }
+                if (dest) {
+                    const linkgDur = a.data.findAnimation('linkg') ? play(actU, 'linkg', false) : 0;
+                    if (linkgDur > 0) await wait(Math.min(0.12, linkgDur));
+                    play(actU, a.data.findAnimation('go') ? 'go' : 'move', false);
+                    await moveTo(actU, dest[0], dest[1], 0.14);
+                }
+                let hitFired = false;
+                const firePassiveHit = () => {
+                    if (hitFired || closed) return;
+                    hitFired = true;
+                    if (counterPf.hit) {
+                        const [hid, hz, hidx] = counterPf.hit;
+                        const [hx, hy] = hitPoint(tgtU, counterPf.ht || 1);
+                        spawnFx(hid, hidx, hx, hy, {
+                            scale: actU.actor.scale || HERO_SCALE,
+                            flip: Number(counterPf.sxa) === 1 ? !actU.playerSide : false,
+                            z: hz < 0 ? hz : 15,
+                        });
+                    }
+                    for (const g of group) if (g.type !== 'DEATH') applyResult(g);
+                };
+                const hasCastEvents = animHasEventPrefix(a.data, 'att', /^(faqi|chufa)/);
+                actU.onEvent = (name) => {
+                    if (name.startsWith('shakestart')) { shake(+name.split('_')[1]); return; }
+                    if (/^(faqi|chufa)/.test(name)) firePassiveHit();
+                };
+                const swingDur = play(actU, 'att', false) || 0.45;
                 AudioEngine.playSkillCastAudio({
                     heroId: actU.heroId,
                     modelId: actU.model,
@@ -3586,22 +3625,29 @@ export async function playBattle(report, opts) {
                     speed: stage.speed,
                     expectedDurationSec: swingDur,
                 });
-                if (counterPf.hit) {
-                    const [hid, hz, hidx] = counterPf.hit;
-                    const [hx, hy] = hitPoint(tgtU, counterPf.ht || 1);
-                    spawnFx(hid, hidx, hx, hy, {
-                        scale: actU.actor.scale || HERO_SCALE,
-                        flip: Number(counterPf.sxa) === 1 ? !actU.playerSide : false,
-                        z: hz < 0 ? hz : 15,
-                    });
+                if (!hasCastEvents) {
+                    const preWait = Math.min(0.22, swingDur * 0.4);
+                    await wait(preWait);
+                    firePassiveHit();
+                    await wait(Math.max(0.12, swingDur - preWait));
+                } else {
+                    await wait(Math.min(0.65, Math.max(0.28, swingDur)));
+                    firePassiveHit();
                 }
-                const passiveDeaths = group.filter(g => g.type === 'DEATH');
-                for (const g of group) if (g.type !== 'DEATH') applyResult(g);
-                await wait(Math.min(0.45, Math.max(0.25, swingDur * 0.65)));
+                actU.onEvent = null;
+                if (dest && !skip && !closed && !a.dead) {
+                    play(actU, a.data.findAnimation('back') ? 'back' : 'move', false);
+                    await moveTo(actU, a.homeX, a.homeY, 0.14);
+                    const linkbDur = a.data.findAnimation('linkb') ? play(actU, 'linkb', true) : 0;
+                    if (linkbDur > 0) await wait(Math.min(0.12, linkbDur));
+                    else play(actU, 'holdon', true);
+                } else if (!a.dead) {
+                    play(actU, 'holdon', true);
+                }
+                a.z = 0;
                 await dieAll(passiveDeaths);
                 continue;
             }
-            const passiveDeaths = group.filter(g => g.type === 'DEATH');
             for (const g of group) if (g.type !== 'DEATH') applyResult(g);
             await dieAll(passiveDeaths);
             await wait(0.35);
