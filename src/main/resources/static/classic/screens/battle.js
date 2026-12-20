@@ -2855,6 +2855,9 @@ export async function playBattle(report, opts) {
 
     // ------------------------------------------------ vòng phát
     const evs = report.events || [];
+    // Thor/Belldandy emit recipient PASSIVE_TRIGGER records before the originating attack record.
+    // Buffer them so the FE plays one attacker animation and applies every recipient's damage on the same impact frame.
+    const pendingSharedDamageEvents = [];
     for (let i = 0; i < evs.length && !closed; i++) {
         const ev = evs[i];
         if (ev.type === 'ROUND_START') {
@@ -2867,12 +2870,22 @@ export async function playBattle(report, opts) {
             continue;
         }
         if (ev.type === 'BATTLE_END') break;
+        if (ev.type === 'PASSIVE_TRIGGER'
+                && ['Kết Giới Linh Hồn', 'Tia Chớp Hiệp Trợ'].includes(String(ev.skillName || ''))
+                && ev.actorUnitId && ev.targetUnitId && Number(ev.amount) > 0) {
+            pendingSharedDamageEvents.push(ev);
+            continue;
+        }
         if (ev.type === 'DEATH') {
             const deathGroup = [ev];
             while (i + 1 < evs.length && evs[i + 1].type === 'DEATH') {
                 deathGroup.push(evs[++i]);
             }
-            await dieAll(deathGroup);
+            if (pendingSharedDamageEvents.length) {
+                pendingSharedDamageEvents.push(...deathGroup);
+            } else {
+                await dieAll(deathGroup);
+            }
             continue;
         }
         if (ev.type === 'TRANSFORM') {
@@ -3511,7 +3524,8 @@ export async function playBattle(report, opts) {
         }
         // Chiêu chủ động gây sát thương (BASIC_ATTACK / ACTIVE_SKILL / ULTIMATE)
         if (ACTION_ANIM[ev.type]) {
-            const group = [ev];
+            const group = [...pendingSharedDamageEvents, ev];
+            pendingSharedDamageEvents.length = 0;
             while (i + 1 < evs.length) {
                 const n = evs[i + 1];
                 if ((n.type === ev.type && n.actorUnitId === ev.actorUnitId) || n.type === 'DEATH') { group.push(n); i++; } else break;
