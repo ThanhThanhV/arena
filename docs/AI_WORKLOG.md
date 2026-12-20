@@ -2485,3 +2485,9 @@ Branch: `v2-classic`
 - COMBAT-1 phần chia sát thương đã triển khai; chưa kiểm tra trực quan browser. Hiệu ứng heal toàn đội khi Kết Giới Belldandy hết hạn vẫn là follow-up ngoài scope.
 
 - Siết test ThorAssistSpec: derive level từ sourceSkill của profile APK và đối chiếu chính xác target count, ally DR và self DR theo bảng 8 cấp.
+
+
+## 2026-12-20 — COMBAT-1 final code verification (48e47abf)
+- Latest CI run 50644853111: Maven compile success, 346 tests, 1 failure, 2 skipped. The sole failure remains OriginalHeroSourceCatalogTest hero 11512 type-description mismatch; no COMBAT-1 source/catalog test was changed. CombatEngineServiceTest 23/23, OriginalHeroSkillCombatTest 6/6, FullGameE2ERegressionTest 1/1 all PASS.
+- DamageResolver now applies Thor's DAMAGE_REDUCTION status to the intercepted/shared portions received by secondary recipients, while avoiding a second application to the primary target whose mitigation was already calculated. Zero-damage immunity remains zero.
+- No FE code changes; browser visual verification and Belldandy's post-barrier team heal remain outside this task.
