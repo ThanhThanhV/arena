@@ -356,8 +356,8 @@ public class OriginalHeroSkillAdapter {
             double[] curseChance = {0.30, 0.40, 0.50, 0.52, 0.54, 0.56, 0.58, 0.60};
             SkillDefinition kaioken = new SkillDefinition(
                     "Kaioken Kamehameha",
-                    "Gây sát thương vật lý cực mạnh lên 1 hàng trước, không CD, tăng tỉ lệ Lời Nguyền.",
-                    SkillTargetType.FRONT_ROW,
+                    "Gây sát thương vật lý cực mạnh xuyên 1 hàng dọc địch, không CD, tăng tỉ lệ Lời Nguyền.",
+                    SkillTargetType.LANE_PIERCE,
                     kameMult[lv1 - 1], 0.0,
                     StatusEffectType.BURN, curseChance[lv1 - 1], 2, 0.22,
                     false, 0.0, 0.0,

@@ -2,16 +2,16 @@
   "version": 2,
   "baseUrl": "/classic-game/res/music",
   "stats": {
-    "totalFiles": 533,
+    "totalFiles": 707,
     "bgmCount": 4,
     "uiCount": 258,
-    "effectCount": 241,
+    "effectCount": 415,
     "guideCount": 30,
-    "bigSoundCount": 49,
+    "bigSoundCount": 223,
     "heroVoiceCount": 84,
     "perforStartSoundCount": 224,
     "perforHitSoundCount": 366,
-    "perforMetaCount": 589,
+    "perforMetaCount": 591,
     "heroSkillSoundHeroCount": 133,
     "supportHeroineCount": 10
   },
@@ -282,30 +282,187 @@
     "win": "/classic-game/res/music/ui/win.ogg"
   },
   "effect": {
+    "114071": "/classic-game/res/music/effect/114071.mp3?v=22612",
+    "115121": "/classic-game/res/music/effect/115121.mp3?v=34733",
+    "115131": "/classic-game/res/music/effect/115131.mp3?v=14671",
+    "115141": "/classic-game/res/music/effect/115141.mp3?v=17597",
+    "125151": "/classic-game/res/music/effect/125151.mp3?v=35672",
+    "125161": "/classic-game/res/music/effect/125161.mp3?v=38180",
+    "134051": "/classic-game/res/music/effect/134051.mp3?v=26374",
+    "135091": "/classic-game/res/music/effect/135091.mp3?v=18948",
+    "144041": "/classic-game/res/music/effect/144041.mp3?v=28882",
+    "144061": "/classic-game/res/music/effect/144061.mp3?v=28046",
+    "145101": "/classic-game/res/music/effect/145101.mp3?v=23866",
+    "145111": "/classic-game/res/music/effect/145111.mp3?v=18118",
+    "215121": "/classic-game/res/music/effect/215121.mp3?v=13417",
+    "224041": "/classic-game/res/music/effect/224041.mp3?v=39749",
+    "224071": "/classic-game/res/music/effect/224071.mp3?v=15089",
+    "225131": "/classic-game/res/music/effect/225131.mp3?v=41003",
+    "225141": "/classic-game/res/music/effect/225141.mp3?v=38495",
+    "225151": "/classic-game/res/music/effect/225151.mp3?v=32225",
+    "225161": "/classic-game/res/music/effect/225161.mp3?v=30239",
+    "234051": "/classic-game/res/music/effect/234051.mp3?v=22715",
+    "235081": "/classic-game/res/music/effect/235081.mp3?v=18118",
+    "235091": "/classic-game/res/music/effect/235091.mp3?v=32225",
+    "244061": "/classic-game/res/music/effect/244061.mp3?v=35987",
+    "245101": "/classic-game/res/music/effect/245101.mp3?v=32724",
+    "245111": "/classic-game/res/music/effect/245111.mp3?v=20200",
+    "314061": "/classic-game/res/music/effect/314061.mp3?v=27628",
+    "315101": "/classic-game/res/music/effect/315101.mp3?v=12999",
+    "315111": "/classic-game/res/music/effect/315111.mp3?v=25538",
+    "315121": "/classic-game/res/music/effect/315121.mp3?v=16343",
+    "315131": "/classic-game/res/music/effect/315131.mp3?v=21102",
+    "315141": "/classic-game/res/music/effect/315141.mp3?v=21358",
+    "315170": "/classic-game/res/music/effect/315170.mp3?v=30554",
+    "315171": "/classic-game/res/music/effect/315171.mp3?v=42674",
+    "315172": "/classic-game/res/music/effect/315172.mp3?v=31390",
+    "324041": "/classic-game/res/music/effect/324041.mp3?v=12999",
+    "324071": "/classic-game/res/music/effect/324071.mp3?v=25120",
+    "325151": "/classic-game/res/music/effect/325151.mp3?v=18851",
+    "325161": "/classic-game/res/music/effect/325161.mp3?v=32225",
+    "334051": "/classic-game/res/music/effect/334051.mp3?v=22715",
+    "335081": "/classic-game/res/music/effect/335081.mp3?v=31807",
+    "345091": "/classic-game/res/music/effect/345091.mp3?v=42674",
+    "414031": "/classic-game/res/music/effect/414031.mp3?v=28882",
+    "415111": "/classic-game/res/music/effect/415111.mp3?v=24365",
+    "415121": "/classic-game/res/music/effect/415121.mp3?v=42256",
+    "415122": "/classic-game/res/music/effect/415122.mp3?v=14253",
+    "415141": "/classic-game/res/music/effect/415141.mp3?v=22194",
+    "415143": "/classic-game/res/music/effect/415143.mp3?v=32643",
+    "424021": "/classic-game/res/music/effect/424021.mp3?v=18509",
+    "425021": "/classic-game/res/music/effect/425021.mp3?v=30635",
+    "425091": "/classic-game/res/music/effect/425091.mp3?v=48526",
+    "425101": "/classic-game/res/music/effect/425101.mp3?v=36405",
+    "425150": "/classic-game/res/music/effect/425150.mp3?v=15634",
+    "425151": "/classic-game/res/music/effect/425151.mp3?v=21905",
+    "425153": "/classic-game/res/music/effect/425153.mp3?v=53674",
+    "425154": "/classic-game/res/music/effect/425154.mp3?v=16052",
+    "435011": "/classic-game/res/music/effect/435011.mp3?v=30554",
+    "435031": "/classic-game/res/music/effect/435031.mp3?v=21358",
+    "435131": "/classic-game/res/music/effect/435131.mp3?v=58557",
+    "435132": "/classic-game/res/music/effect/435132.mp3?v=61901",
+    "444011": "/classic-game/res/music/effect/444011.mp3?v=38913",
+    "444031": "/classic-game/res/music/effect/444031.mp3?v=26374",
+    "445061": "/classic-game/res/music/effect/445061.mp3?v=26450",
+    "445071": "/classic-game/res/music/effect/445071.mp3?v=31390",
+    "445081": "/classic-game/res/music/effect/445081.mp3?v=41421",
     "515021": "/classic-game/res/music/effect/515021.mp3?v=14671",
     "515022": "/classic-game/res/music/effect/515022.mp3?v=46436",
+    "515071": "/classic-game/res/music/effect/515071.mp3?v=41003",
     "515081": "/classic-game/res/music/effect/515081.mp3?v=43510",
+    "515091": "/classic-game/res/music/effect/515091.mp3?v=32804",
+    "515092": "/classic-game/res/music/effect/515092.mp3?v=34476",
+    "515121": "/classic-game/res/music/effect/515121.mp3?v=43510",
     "515151": "/classic-game/res/music/effect/515151.mp3?v=18015",
     "515152": "/classic-game/res/music/effect/515152.mp3?v=49780",
     "515153": "/classic-game/res/music/effect/515153.mp3?v=32225",
     "515154": "/classic-game/res/music/effect/515154.mp3?v=19687",
+    "524031": "/classic-game/res/music/effect/524031.mp3?v=19687",
+    "524041": "/classic-game/res/music/effect/524041.mp3?v=33061",
     "525011": "/classic-game/res/music/effect/525011.mp3?v=28046",
+    "525103": "/classic-game/res/music/effect/525103.mp3?v=37740",
+    "525111": "/classic-game/res/music/effect/525111.mp3?v=38913",
     "525131": "/classic-game/res/music/effect/525131.mp3?v=40585",
     "525170": "/classic-game/res/music/effect/525170.mp3?v=21869",
     "525171": "/classic-game/res/music/effect/525171.mp3?v=35151",
     "525173": "/classic-game/res/music/effect/525173.mp3?v=33897",
     "525174": "/classic-game/res/music/effect/525174.mp3?v=48108",
+    "534021": "/classic-game/res/music/effect/534021.mp3?v=23111",
+    "535051": "/classic-game/res/music/effect/535051.mp3?v=32225",
     "535160": "/classic-game/res/music/effect/535160.mp3?v=14671",
     "535161": "/classic-game/res/music/effect/535161.mp3?v=14671",
     "535163": "/classic-game/res/music/effect/535163.mp3?v=29718",
+    "544011": "/classic-game/res/music/effect/544011.mp3?v=24284",
+    "545061": "/classic-game/res/music/effect/545061.mp3?v=51452",
+    "545141": "/classic-game/res/music/effect/545141.mp3?v=29300",
+    "545142": "/classic-game/res/music/effect/545142.mp3?v=29718",
+    "545143": "/classic-game/res/music/effect/545143.mp3?v=13835",
     "635011": "/classic-game/res/music/effect/635011.mp3?v=36405",
     "645020": "/classic-game/res/music/effect/645020.mp3?v=22612",
     "645021": "/classic-game/res/music/effect/645021.mp3?v=43510",
     "645023": "/classic-game/res/music/effect/645023.mp3?v=38077",
     "645024": "/classic-game/res/music/effect/645024.mp3?v=39749",
+    "11202110": "/classic-game/res/music/effect/11202110.mp3?v=17179",
+    "11407110": "/classic-game/res/music/effect/11407110.mp3?v=8402",
+    "11512110": "/classic-game/res/music/effect/11512110.mp3?v=18015",
+    "11513110": "/classic-game/res/music/effect/11513110.mp3?v=12581",
+    "11514110": "/classic-game/res/music/effect/11514110.mp3?v=24284",
+    "12515110": "/classic-game/res/music/effect/12515110.mp3?v=18954",
+    "12516110": "/classic-game/res/music/effect/12516110.mp3?v=18954",
+    "13101110": "/classic-game/res/music/effect/13101110.mp3?v=16864",
+    "13303110": "/classic-game/res/music/effect/13303110.mp3?v=28882",
+    "13405110": "/classic-game/res/music/effect/13405110.mp3?v=29300",
+    "13509310": "/classic-game/res/music/effect/13509310.mp3?v=21038",
+    "14404110": "/classic-game/res/music/effect/14404110.mp3?v=14671",
+    "14406110": "/classic-game/res/music/effect/14406110.mp3?v=21358",
+    "14510310": "/classic-game/res/music/effect/14510310.mp3?v=17597",
+    "21202110": "/classic-game/res/music/effect/21202110.mp3?v=20105",
+    "21512110": "/classic-game/res/music/effect/21512110.mp3?v=24702",
+    "22101110": "/classic-game/res/music/effect/22101110.mp3?v=13835",
+    "22304110": "/classic-game/res/music/effect/22304110.mp3?v=14356",
+    "22404110": "/classic-game/res/music/effect/22404110.mp3?v=11745",
+    "22513110": "/classic-game/res/music/effect/22513110.mp3?v=21776",
+    "22514110": "/classic-game/res/music/effect/22514110.mp3?v=18851",
+    "22515110": "/classic-game/res/music/effect/22515110.mp3?v=14356",
+    "22516110": "/classic-game/res/music/effect/22516110.mp3?v=31075",
+    "23405110": "/classic-game/res/music/effect/23405110.mp3?v=17700",
+    "23508110": "/classic-game/res/music/effect/23508110.mp3?v=24387",
+    "23509110": "/classic-game/res/music/effect/23509110.mp3?v=26374",
+    "24406110": "/classic-game/res/music/effect/24406110.mp3?v=19687",
+    "24510110": "/classic-game/res/music/effect/24510110.mp3?v=20181",
+    "31101110": "/classic-game/res/music/effect/31101110.mp3?v=25120",
+    "31406110": "/classic-game/res/music/effect/31406110.mp3?v=13835",
+    "31510110": "/classic-game/res/music/effect/31510110.mp3?v=28464",
+    "31511110": "/classic-game/res/music/effect/31511110.mp3?v=23030",
+    "31513110": "/classic-game/res/music/effect/31513110.mp3?v=11013",
+    "31514110": "/classic-game/res/music/effect/31514110.mp3?v=15507",
+    "32202110": "/classic-game/res/music/effect/32202110.mp3?v=15089",
+    "32404110": "/classic-game/res/music/effect/32404110.mp3?v=14253",
+    "32407110": "/classic-game/res/music/effect/32407110.mp3?v=12999",
+    "32515110": "/classic-game/res/music/effect/32515110.mp3?v=10492",
+    "32516110": "/classic-game/res/music/effect/32516110.mp3?v=26374",
+    "33303110": "/classic-game/res/music/effect/33303110.mp3?v=16343",
+    "33405310": "/classic-game/res/music/effect/33405310.mp3?v=25223",
+    "34509110": "/classic-game/res/music/effect/34509110.mp3?v=23030",
+    "41301110": "/classic-game/res/music/effect/41301110.mp3?v=19269",
+    "41403110": "/classic-game/res/music/effect/41403110.mp3?v=15925",
+    "41511110": "/classic-game/res/music/effect/41511110.mp3?v=25614",
+    "41514020": "/classic-game/res/music/effect/41514020.mp3?v=7984",
     "41514120": "/classic-game/res/music/effect/41514120.mp3?v=42781",
+    "41514320": "/classic-game/res/music/effect/41514320.mp3?v=32643",
+    "41518010": "/classic-game/res/music/effect/41518010.mp3?v=13417",
+    "41518110": "/classic-game/res/music/effect/41518110.mp3?v=26792",
+    "41518310": "/classic-game/res/music/effect/41518310.mp3?v=49362",
+    "42402110": "/classic-game/res/music/effect/42402110.mp3?v=10985",
+    "42502110": "/classic-game/res/music/effect/42502110.mp3?v=19350",
+    "42509110": "/classic-game/res/music/effect/42509110.mp3?v=34733",
+    "42510110": "/classic-game/res/music/effect/42510110.mp3?v=21358",
+    "42515020": "/classic-game/res/music/effect/42515020.mp3?v=15634",
+    "42515120": "/classic-game/res/music/effect/42515120.mp3?v=21905",
+    "42515320": "/classic-game/res/music/effect/42515320.mp3?v=53674",
+    "42515420": "/classic-game/res/music/effect/42515420.mp3?v=16052",
+    "43503310": "/classic-game/res/music/effect/43503310.mp3?v=15925",
+    "43517010": "/classic-game/res/music/effect/43517010.mp3?v=15925",
+    "43517110": "/classic-game/res/music/effect/43517110.mp3?v=27210",
+    "43517310": "/classic-game/res/music/effect/43517310.mp3?v=44764",
+    "44401110": "/classic-game/res/music/effect/44401110.mp3?v=31390",
+    "44403110": "/classic-game/res/music/effect/44403110.mp3?v=21358",
+    "44506110": "/classic-game/res/music/effect/44506110.mp3?v=14328",
+    "44507110": "/classic-game/res/music/effect/44507110.mp3?v=24702",
+    "44508310": "/classic-game/res/music/effect/44508310.mp3?v=21358",
+    "44516010": "/classic-game/res/music/effect/44516010.mp3?v=16343",
+    "44516110": "/classic-game/res/music/effect/44516110.mp3?v=14253",
+    "44516310": "/classic-game/res/music/effect/44516310.mp3?v=46854",
+    "44516311": "/classic-game/res/music/effect/44516311.mp3?v=46854",
+    "51301110": "/classic-game/res/music/effect/51301110.mp3?v=17673",
     "51502110": "/classic-game/res/music/effect/51502110.mp3?v=12163",
+    "51507110": "/classic-game/res/music/effect/51507110.mp3?v=27210",
     "51508110": "/classic-game/res/music/effect/51508110.mp3?v=39749",
+    "51509030": "/classic-game/res/music/effect/51509030.mp3?v=18176",
+    "51509130": "/classic-game/res/music/effect/51509130.mp3?v=32804",
+    "51509330": "/classic-game/res/music/effect/51509330.mp3?v=34476",
+    "51509335": "/classic-game/res/music/effect/51509335.mp3?v=34476",
+    "51512110": "/classic-game/res/music/effect/51512110.mp3?v=11745",
     "51519010": "/classic-game/res/music/effect/51519010.mp3?v=11327",
     "51519110": "/classic-game/res/music/effect/51519110.mp3?v=24284",
     "51519210": "/classic-game/res/music/effect/51519210.mp3?v=13417",
@@ -315,11 +472,21 @@
     "51519511": "/classic-game/res/music/effect/51519511.mp3?v=25956",
     "51519610": "/classic-game/res/music/effect/51519610.mp3?v=12163",
     "51519710": "/classic-game/res/music/effect/51519710.mp3?v=44764",
+    "52404110": "/classic-game/res/music/effect/52404110.mp3?v=25538",
     "52501110": "/classic-game/res/music/effect/52501110.mp3?v=14671",
+    "52510110": "/classic-game/res/music/effect/52510110.mp3?v=20181",
+    "52511110": "/classic-game/res/music/effect/52511110.mp3?v=27210",
     "52513110": "/classic-game/res/music/effect/52513110.mp3?v=30136",
+    "52513410": "/classic-game/res/music/effect/52513410.mp3?v=11745",
+    "53402110": "/classic-game/res/music/effect/53402110.mp3?v=17673",
+    "53505110": "/classic-game/res/music/effect/53505110.mp3?v=12581",
     "53516020": "/classic-game/res/music/effect/53516020.mp3?v=14671",
     "53516120": "/classic-game/res/music/effect/53516120.mp3?v=14671",
     "53516320": "/classic-game/res/music/effect/53516320.mp3?v=29718",
+    "54506110": "/classic-game/res/music/effect/54506110.mp3?v=21776",
+    "54518010": "/classic-game/res/music/effect/54518010.mp3?v=18433",
+    "54518110": "/classic-game/res/music/effect/54518110.mp3?v=47690",
+    "54518310": "/classic-game/res/music/effect/54518310.mp3?v=52287",
     "61503010": "/classic-game/res/music/effect/61503010.mp3?v=35151",
     "61503110": "/classic-game/res/music/effect/61503110.mp3?v=42256",
     "61503310": "/classic-game/res/music/effect/61503310.mp3?v=45182",
@@ -329,6 +496,13 @@
     "62504415": "/classic-game/res/music/effect/62504415.mp3?v=39331",
     "62504510": "/classic-game/res/music/effect/62504510.mp3?v=25538",
     "63501110": "/classic-game/res/music/effect/63501110.mp3?v=37659",
+    "115141111": "/classic-game/res/music/effect/115141111.mp3?v=21358",
+    "235091111": "/classic-game/res/music/effect/235091111.mp3?v=26374",
+    "415121111": "/classic-game/res/music/effect/415121111.mp3?v=14253",
+    "425021111": "/classic-game/res/music/effect/425021111.mp3?v=19350",
+    "435131111": "/classic-game/res/music/effect/435131111.mp3?v=58557",
+    "445061111": "/classic-game/res/music/effect/445061111.mp3?v=20599",
+    "515091111": "/classic-game/res/music/effect/515091111.mp3?v=32804",
     "515151111": "/classic-game/res/music/effect/515151111.mp3?v=18015",
     "525131111": "/classic-game/res/music/effect/525131111.mp3?v=40585",
     "StartSound_115141111": "/classic-game/res/music/effect/StartSound_115141111.ogg",
@@ -1981,13 +2155,15 @@
       "hit": 2
     },
     "11202110": {
-      "start": 11202110
+      "start": 11202110,
+      "big": 11202110
     },
     "11407010": {
       "hit": 1
     },
     "11407110": {
-      "hit": 1
+      "hit": 1,
+      "big": 11407110
     },
     "11407310": {
       "start": 11407310,
@@ -2001,11 +2177,13 @@
     },
     "11512110": {
       "start": 11512110,
-      "hit": 5
+      "hit": 5,
+      "big": 11512110
     },
     "11512120": {
       "start": 11512110,
-      "hit": 5
+      "hit": 5,
+      "big": 11512110
     },
     "11512310": {
       "start": 11512310,
@@ -2033,7 +2211,8 @@
       "hit": 2
     },
     "11513110": {
-      "start": 11513110
+      "start": 11513110,
+      "big": 11513110
     },
     "11513310": {
       "start": 11513310,
@@ -2046,10 +2225,12 @@
       "hit": 10
     },
     "11514110": {
-      "start": 11514110
+      "start": 11514110,
+      "big": 11514110
     },
     "11514120": {
-      "hit": 11
+      "hit": 11,
+      "big": 11514110
     },
     "11514310": {
       "start": 11514310,
@@ -2063,7 +2244,8 @@
       "hit": 3
     },
     "12515110": {
-      "start": 12515110
+      "start": 12515110,
+      "big": 12515110
     },
     "12515310": {
       "start": 12515310,
@@ -2073,7 +2255,8 @@
       "hit": 6
     },
     "12516110": {
-      "start": 12516110
+      "start": 12516110,
+      "big": 12516110
     },
     "12516310": {
       "start": 12516310,
@@ -2083,20 +2266,23 @@
       "hit": 11
     },
     "13101110": {
-      "hit": 11
+      "hit": 11,
+      "big": 13101110
     },
     "13303010": {
       "hit": 10
     },
     "13303110": {
       "start": 13303110,
-      "hit": 7
+      "hit": 7,
+      "big": 13303110
     },
     "13405010": {
       "hit": 11
     },
     "13405110": {
-      "hit": 9
+      "hit": 9,
+      "big": 13405110
     },
     "13405310": {
       "start": 13405310,
@@ -2110,13 +2296,15 @@
       "big": 135091
     },
     "13509310": {
-      "start": 13509310
+      "start": 13509310,
+      "big": 13509310
     },
     "14404010": {
       "hit": 4
     },
     "14404110": {
-      "hit": 12
+      "hit": 12,
+      "big": 14404110
     },
     "14404310": {
       "start": 14404310,
@@ -2126,7 +2314,8 @@
       "hit": 7
     },
     "14406110": {
-      "start": 14406110
+      "start": 14406110,
+      "big": 14406110
     },
     "14406310": {
       "start": 14406310,
@@ -2142,7 +2331,8 @@
     },
     "14510310": {
       "start": 14510310,
-      "hit": 12
+      "hit": 12,
+      "big": 14510310
     },
     "14511010": {
       "hit": 1
@@ -2170,7 +2360,8 @@
       "hit": 1
     },
     "21202110": {
-      "start": 21202110
+      "start": 21202110,
+      "big": 21202110
     },
     "21512010": {
       "hit": 2
@@ -2180,10 +2371,12 @@
     },
     "21512110": {
       "start": 21512110,
-      "hit": 2
+      "hit": 2,
+      "big": 21512110
     },
     "21512120": {
-      "start": 21512111
+      "start": 21512111,
+      "big": 21512110
     },
     "21512310": {
       "start": 21512310,
@@ -2197,19 +2390,22 @@
       "hit": 5
     },
     "22101110": {
-      "start": 22101110
+      "start": 22101110,
+      "big": 22101110
     },
     "22304010": {
       "hit": 2
     },
     "22304110": {
-      "start": 22304110
+      "start": 22304110,
+      "big": 22304110
     },
     "22404010": {
       "hit": 11
     },
     "22404110": {
-      "start": 22404110
+      "start": 22404110,
+      "big": 22404110
     },
     "22404310": {
       "start": 22404310,
@@ -2226,7 +2422,8 @@
       "hit": 2
     },
     "22513110": {
-      "start": 22513110
+      "start": 22513110,
+      "big": 22513110
     },
     "22513310": {
       "start": 22513310,
@@ -2236,7 +2433,8 @@
       "hit": 6
     },
     "22514110": {
-      "start": 22514110
+      "start": 22514110,
+      "big": 22514110
     },
     "22514310": {
       "start": 22514310,
@@ -2246,7 +2444,8 @@
       "hit": 2
     },
     "22515110": {
-      "start": 22515110
+      "start": 22515110,
+      "big": 22515110
     },
     "22515310": {
       "start": 22515310,
@@ -2260,11 +2459,13 @@
     },
     "22516110": {
       "start": 22516110,
-      "hit": 2
+      "hit": 2,
+      "big": 22516110
     },
     "22516120": {
       "start": 22516110,
-      "hit": 2
+      "hit": 2,
+      "big": 22516110
     },
     "22516310": {
       "start": 22516310,
@@ -2280,7 +2481,8 @@
       "hit": 10
     },
     "23405110": {
-      "start": 23405110
+      "start": 23405110,
+      "big": 23405110
     },
     "23405310": {
       "start": 23405310,
@@ -2290,7 +2492,8 @@
       "hit": 1
     },
     "23508110": {
-      "start": 23508110
+      "start": 23508110,
+      "big": 23508110
     },
     "23508310": {
       "start": 23508310,
@@ -2301,7 +2504,8 @@
       "hit": 11
     },
     "23509110": {
-      "start": 23509110
+      "start": 23509110,
+      "big": 23509110
     },
     "23509310": {
       "start": 23509310,
@@ -2314,7 +2518,8 @@
       "hit": 4
     },
     "24406110": {
-      "start": 24406110
+      "start": 24406110,
+      "big": 24406110
     },
     "24406310": {
       "start": 24406310,
@@ -2324,7 +2529,8 @@
       "hit": 4
     },
     "24510110": {
-      "start": 24510110
+      "start": 24510110,
+      "big": 24510110
     },
     "24510310": {
       "start": 24510310,
@@ -2356,13 +2562,15 @@
       "hit": 11
     },
     "31101110": {
-      "start": 31101110
+      "start": 31101110,
+      "big": 31101110
     },
     "31406010": {
       "hit": 10
     },
     "31406110": {
-      "hit": 10
+      "hit": 10,
+      "big": 31406110
     },
     "31406310": {
       "start": 31406310,
@@ -2375,11 +2583,13 @@
       "hit": 2
     },
     "31510110": {
-      "start": 31510110
+      "start": 31510110,
+      "big": 31510110
     },
     "31510120": {
       "start": 31510110,
-      "hit": 2
+      "hit": 2,
+      "big": 31510110
     },
     "31510310": {
       "start": 31510310,
@@ -2394,7 +2604,8 @@
       "hit": 11
     },
     "31511110": {
-      "start": 31511110
+      "start": 31511110,
+      "big": 31511110
     },
     "31511310": {
       "start": 31511310,
@@ -2415,7 +2626,8 @@
       "hit": 2
     },
     "31513110": {
-      "start": 31513110
+      "start": 31513110,
+      "big": 31513110
     },
     "31513310": {
       "start": 31513310,
@@ -2428,10 +2640,12 @@
       "hit": 2
     },
     "31514110": {
-      "start": 31514110
+      "start": 31514110,
+      "big": 31514110
     },
     "31514120": {
-      "start": 31514110
+      "start": 31514110,
+      "big": 31514110
     },
     "31514310": {
       "start": 31514310,
@@ -2460,13 +2674,15 @@
       "hit": 2
     },
     "32202110": {
-      "start": 32202110
+      "start": 32202110,
+      "big": 32202110
     },
     "32404010": {
       "hit": 10
     },
     "32404110": {
-      "start": 32404110
+      "start": 32404110,
+      "big": 32404110
     },
     "32404310": {
       "start": 32404310,
@@ -2476,7 +2692,8 @@
       "hit": 11
     },
     "32407110": {
-      "hit": 10
+      "hit": 10,
+      "big": 32407110
     },
     "32407310": {
       "start": 32407310,
@@ -2486,7 +2703,8 @@
       "hit": 2
     },
     "32515110": {
-      "hit": 2
+      "hit": 2,
+      "big": 32515110
     },
     "32515310": {
       "start": 32515310,
@@ -2496,7 +2714,8 @@
       "hit": 2
     },
     "32516110": {
-      "start": 32516110
+      "start": 32516110,
+      "big": 32516110
     },
     "32516310": {
       "start": 32516310,
@@ -2506,7 +2725,8 @@
       "hit": 1
     },
     "33303110": {
-      "hit": 1
+      "hit": 1,
+      "big": 33303110
     },
     "33405010": {
       "hit": 11
@@ -2516,7 +2736,8 @@
       "big": 334051
     },
     "33405310": {
-      "start": 33405310
+      "start": 33405310,
+      "big": 33405310
     },
     "33508010": {
       "hit": 11
@@ -2532,7 +2753,8 @@
       "hit": 11
     },
     "34509110": {
-      "start": 34509110
+      "start": 34509110,
+      "big": 34509110
     },
     "34509310": {
       "start": 34509310,
@@ -2542,13 +2764,15 @@
       "hit": 11
     },
     "41301110": {
-      "start": 41301110
+      "start": 41301110,
+      "big": 41301110
     },
     "41403010": {
       "hit": 1
     },
     "41403110": {
-      "start": 41403110
+      "start": 41403110,
+      "big": 41403110
     },
     "41403310": {
       "start": 41403310,
@@ -2558,7 +2782,8 @@
       "hit": 2
     },
     "41511110": {
-      "start": 41511110
+      "start": 41511110,
+      "big": 41511110
     },
     "41511310": {
       "start": 41511310,
@@ -2628,7 +2853,8 @@
       "hit": 6
     },
     "42402110": {
-      "start": 42402110
+      "start": 42402110,
+      "big": 42402110
     },
     "42402310": {
       "start": 42402310,
@@ -2641,10 +2867,12 @@
       "hit": 6
     },
     "42502110": {
-      "start": 42502110
+      "start": 42502110,
+      "big": 42502110
     },
     "42502130": {
-      "start": 42502110
+      "start": 42502110,
+      "big": 42502110
     },
     "42502310": {
       "start": 42502310,
@@ -2661,11 +2889,13 @@
       "hit": 9
     },
     "42509110": {
-      "start": 42509110
+      "start": 42509110,
+      "big": 42509110
     },
     "42509120": {
       "start": 42509120,
-      "hit": 9
+      "hit": 9,
+      "big": 42509110
     },
     "42509310": {
       "start": 42509310,
@@ -2683,11 +2913,13 @@
       "hit": 2
     },
     "42510110": {
-      "start": 42510110
+      "start": 42510110,
+      "big": 42510110
     },
     "42510120": {
       "start": 42510110,
-      "hit": 3
+      "hit": 3,
+      "big": 42510110
     },
     "42510310": {
       "start": 42510310,
@@ -2754,10 +2986,12 @@
       "big": 435031
     },
     "43503310": {
-      "start": 43503310
+      "start": 43503310,
+      "big": 43503310
     },
     "43503320": {
-      "hit": 4
+      "hit": 4,
+      "big": 43503310
     },
     "43513010": {
       "hit": 8
@@ -2802,7 +3036,8 @@
     },
     "44401110": {
       "start": 44401110,
-      "hit": 4
+      "hit": 4,
+      "big": 44401110
     },
     "44401310": {
       "start": 44401310,
@@ -2812,7 +3047,8 @@
       "hit": 6
     },
     "44403110": {
-      "hit": 12
+      "hit": 12,
+      "big": 44403110
     },
     "44403310": {
       "hit": 12,
@@ -2829,14 +3065,17 @@
     },
     "44506110": {
       "start": 44506110,
-      "hit": 5
+      "hit": 5,
+      "big": 44506110
     },
     "44506120": {
-      "start": 44506210
+      "start": 44506210,
+      "big": 44506110
     },
     "44506130": {
       "start": 44506110,
-      "hit": 5
+      "hit": 5,
+      "big": 44506110
     },
     "44506310": {
       "start": 44506310,
@@ -2856,7 +3095,8 @@
       "hit": 3
     },
     "44507110": {
-      "start": 44507110
+      "start": 44507110,
+      "big": 44507110
     },
     "44507310": {
       "start": 44507310,
@@ -2884,13 +3124,16 @@
       "big": 445081
     },
     "44508310": {
-      "start": 44508310
+      "start": 44508310,
+      "big": 44508310
     },
     "44508320": {
-      "start": 44508310
+      "start": 44508310,
+      "big": 44508310
     },
     "44508330": {
-      "start": 44508310
+      "start": 44508310,
+      "big": 44508310
     },
     "44516010": {
       "start": 44516010,
@@ -2913,7 +3156,8 @@
       "hit": 1
     },
     "51301110": {
-      "start": 51301110
+      "start": 51301110,
+      "big": 51301110
     },
     "51502010": {
       "hit": 11
@@ -2955,7 +3199,8 @@
       "hit": 2
     },
     "51507110": {
-      "start": 51507110
+      "start": 51507110,
+      "big": 51507110
     },
     "51507310": {
       "start": 51507310,
@@ -3024,7 +3269,8 @@
       "hit": 2
     },
     "51512110": {
-      "start": 51512110
+      "start": 51512110,
+      "big": 51512110
     },
     "51512310": {
       "start": 51512310,
@@ -3113,7 +3359,8 @@
       "hit": 3
     },
     "52404110": {
-      "start": 52404110
+      "start": 52404110,
+      "big": 52404110
     },
     "52404310": {
       "start": 52404310,
@@ -3135,7 +3382,8 @@
     },
     "52510110": {
       "start": 52510110,
-      "hit": 2
+      "hit": 2,
+      "big": 52510110
     },
     "52510310": {
       "start": 52510310,
@@ -3149,11 +3397,13 @@
       "hit": 4
     },
     "52511110": {
-      "start": 52511110
+      "start": 52511110,
+      "big": 52511110
     },
     "52511120": {
       "start": 52511110,
-      "hit": 13
+      "hit": 13,
+      "big": 52511110
     },
     "52511310": {
       "start": 52511310,
@@ -3185,6 +3435,12 @@
     "52513320": {
       "start": 52513310,
       "big": 525131
+    },
+    "52513410": {
+      "big": 52513410
+    },
+    "52513420": {
+      "big": 52513410
     },
     "52513510": {
       "start": 52513510,
@@ -3230,7 +3486,8 @@
       "hit": 4
     },
     "53402110": {
-      "start": 53402110
+      "start": 53402110,
+      "big": 53402110
     },
     "53402310": {
       "start": 53402310,
@@ -3240,7 +3497,8 @@
       "hit": 2
     },
     "53505110": {
-      "start": 53505110
+      "start": 53505110,
+      "big": 53505110
     },
     "53505310": {
       "start": 53505310,
@@ -3281,10 +3539,12 @@
       "hit": 9
     },
     "54506110": {
-      "start": 54506110
+      "start": 54506110,
+      "big": 54506110
     },
     "54506120": {
-      "start": 54506120
+      "start": 54506120,
+      "big": 54506110
     },
     "54506310": {
       "start": 54506310,
@@ -3295,7 +3555,8 @@
       "big": 545061
     },
     "54506320": {
-      "start": 54506320
+      "start": 54506320,
+      "big": 545061
     },
     "54506325": {
       "start": 54506325

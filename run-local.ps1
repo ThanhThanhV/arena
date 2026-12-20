@@ -1,4 +1,4 @@
-$ErrorActionPreference = "Stop"
+﻿$ErrorActionPreference = "Stop"
 
 $jdk21 = "C:\Users\ADMIN\.jdks\ms-21.0.11"
 if (Test-Path $jdk21) {
@@ -27,14 +27,25 @@ $env:ACADEMY_CLASSIC_GAME_DIR = "C:\Users\ADMIN\Downloads\game\assets"
 
 # Sinh bảng EffectPerfor (bao gồm mapping riêng 52517 của Gojo) trước khi mở client.
 # effects.json nằm trong thư mục pack bị gitignore, vì vậy phải tạo lại ở máy local.
-$pythonCmd = Get-Command python -ErrorAction SilentlyContinue
-if (-not $pythonCmd) {
-    throw "Khong tim thay Python. Can Python de sinh classic/effects.json tu APK assets."
-}
+$env:PYTHONUTF8 = "1"
+$env:PYTHONIOENCODING = "utf-8"
 $packDir = Join-Path $PSScriptRoot "src\main\resources\static\assets\hvbv-pack"
 $effectsGenerator = Join-Path $PSScriptRoot "art-src\tools\hvbv_classic_effects.py"
+$realPython = $null
+foreach ($cmd in (Get-Command python, python3 -All -ErrorAction SilentlyContinue)) {
+    if ($cmd.Source -and ($cmd.Source -notlike "*\WindowsApps\*")) {
+        $realPython = $cmd.Source
+        break
+    }
+}
 Write-Host "Generating original TAB_EffectPerfor mapping..."
-& $pythonCmd.Source -I $effectsGenerator $env:ACADEMY_CLASSIC_GAME_DIR $packDir
+if ($realPython) {
+    & $realPython -I $effectsGenerator $env:ACADEMY_CLASSIC_GAME_DIR $packDir
+} elseif (Get-Command uv -ErrorAction SilentlyContinue) {
+    uv run python -I $effectsGenerator $env:ACADEMY_CLASSIC_GAME_DIR $packDir
+} else {
+    throw "Khong tim thay Python that (hoac uv). Can Python de sinh classic/effects.json tu APK assets."
+}
 if ($LASTEXITCODE -ne 0) {
     throw "Khong the sinh effects.json tu APK assets; dung khoi dong de tranh dung fallback animation."
 }

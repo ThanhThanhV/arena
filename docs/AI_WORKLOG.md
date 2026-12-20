@@ -1,3 +1,11 @@
+## 2026-12-20 — Sửa mục tiêu `Kaioken Kamehameha` sau biến hình của Songoku sang `LANE_PIERCE` (xuyên 1 hàng dọc) + sửa `sDelta` TDZ (`v196`) · Agent: Antigravity
+
+- **Songoku (`51502`) sau biến hình Super Saiyan (`OriginalHeroSkillAdapter.java`):**
+  - Đối chiếu `TAB_Skill[5150211/5150251]` (`WhetherMove = 6`, đứng trước 1 đường thẳng bắn xuyên trước → giữa → sau) và `TAB_TargetQueue[1]` (`{1,4,7}, {2,5,8}, {3,6,9}`), sửa `Kaioken Kamehameha` từ `SkillTargetType.FRONT_ROW` (đánh cả hàng trước) sang **`SkillTargetType.LANE_PIERCE`** (xuyên 1 hàng dọc địch, khớp đúng mô tả `Xuyên 1 Hàng Dọc` và hoạt ảnh `move: 6`).
+  - Bổ sung unit test `songokuKaiokenKamehamehaTargetsVerticalLaneNotFrontRow` trong `HeroTransformationCombatTest.java` (khẳng định đánh trúng đúng `E_0, E_3, E_6` cùng lane, không lan sang `E_1, E_2`).
+- **Madoka / Kỹ năng hồi máu (`screens/battle.js`):** Sửa lỗi `ReferenceError: Cannot access 'sDelta' before initialization` trong nhánh `h.type === 'HEAL'` bằng cách đưa `const sDelta = ...` lên trước câu lệnh `else if` sử dụng nó (`v196`).
+- **Kiểm chứng:** `mvn -B -o test -Dtest=HeroTransformationCombatTest` pass **5/5** (`BUILD SUCCESS`), đã khởi động lại server trên cổng `8080`. Chưa commit.
+
 ## 2026-12-20 — Rà soát toàn diện 59 module FE/UI/UX & đồng bộ hệ thống chuẩn CSB gốc (`v194`) · Agent: Antigravity
 
 - **1. Sửa 9 lỗi hợp đồng popup, icon & tương thích UI từ rà soát tĩnh toàn bộ 59 file JS (`v192`):**

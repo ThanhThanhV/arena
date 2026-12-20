@@ -2306,6 +2306,7 @@ export async function playBattle(report, opts) {
                 if (h.type === 'HEAL') {
                     if (isFinal) {
                         const shieldBefore = t.shield || 0;
+                        const sDelta = typeof h.shieldAfter === 'number' ? (h.shieldAfter - shieldBefore) : 0;
                         if (typeof h.targetHpAfter === 'number' && h.targetHpAfter > 0 && t.actor?.dead) {
                             reviveActor(t);
                         }
@@ -2320,7 +2321,6 @@ export async function playBattle(report, opts) {
                             floatNum(t, 'HP Đầy', 'heal');
                             playSfx('heal');
                         }
-                        const sDelta = typeof h.shieldAfter === 'number' ? (h.shieldAfter - shieldBefore) : 0;
                         if (sDelta > 0) floatNum(t, `+Khiên ${sDelta}`, 'shield');
                         if (h.appliedStatus && (h.appliedStatus !== 'SHIELD' || sDelta <= 0)) floatStatus(t, h.appliedStatus);
                     }

@@ -447,4 +447,9 @@ out['anchors'] = anchors
 os.makedirs(os.path.join(PACK, 'classic'), exist_ok=True)
 path = os.path.join(PACK, 'classic', 'effects.json')
 json.dump(out, open(path, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+import sys
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+if hasattr(sys.stderr, 'reconfigure'):
+    sys.stderr.reconfigure(encoding='utf-8')
 print(f"{path}: {hero_exported} tướng + {len(skin_keys)} skin, {aux_exported} chiêu có AuxiliaryEffect, {len(anchors)} model anchors")

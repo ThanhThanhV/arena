@@ -97,6 +97,45 @@ class HeroTransformationCombatTest {
     }
 
     @Test
+    void songokuKaiokenKamehamehaTargetsVerticalLaneNotFrontRow() {
+        HeroTemplate gokuTpl = dummyHero("ORIGINAL_51502", "Songoku", "sanim_515021",
+                simpleHit("Kamehameha", 2.0, 3), OriginalHeroSkillAdapter.unavailableSkill());
+        CombatUnit goku = new CombatUnit("P_0", true, 0, gokuTpl, 100, 6, 1, false,
+                stats(20_000, 1_800, 200, 120), Map.of(), true, false);
+        CombatUnit.TransformKitSpec kit = skillAdapter.buildTransformKitForHeroId(51502L, 10, "sanim_515021");
+        assertThat(kit.transformedSkill1().targetType()).isEqualTo(SkillTargetType.LANE_PIERCE);
+        goku.setTransformKit(kit);
+
+        // Đội hình địch: cột trước (slot 0, 1, 2 = 3 lane khác nhau) + cùng lane 0 (slot 3, 6)
+        HeroTemplate eTpl = dummyHero("MONSTER_E", "Dummy", "sanim_115141",
+                simpleHit("Đánh", 1.5, 1), simpleHit("Đánh Mạnh", 1.5, 1));
+        CombatUnit eLane0Front = new CombatUnit("E_0", false, 0, eTpl, 100, 6, 1, false,
+                stats(500_000, 2_200, 200, 220), Map.of(), true, false);
+        CombatUnit eLane1Front = new CombatUnit("E_1", false, 1, eTpl, 100, 6, 1, false,
+                stats(500_000, 2_200, 200, 210), Map.of(), true, false);
+        CombatUnit eLane2Front = new CombatUnit("E_2", false, 2, eTpl, 100, 6, 1, false,
+                stats(500_000, 2_200, 200, 205), Map.of(), true, false);
+        CombatUnit eLane0Mid = new CombatUnit("E_3", false, 3, eTpl, 100, 6, 1, false,
+                stats(500_000, 2_200, 200, 100), Map.of(), true, false);
+        CombatUnit eLane0Back = new CombatUnit("E_6", false, 6, eTpl, 100, 6, 1, false,
+                stats(500_000, 2_200, 200, 90), Map.of(), true, false);
+
+        BattleReportDto report = combatEngine.simulate(
+                1, "TEST-GOKU-LANE", "Test Kaioken Lane Pierce", "bg_1",
+                List.of(goku),
+                List.of(eLane0Front, eLane1Front, eLane2Front, eLane0Mid, eLane0Back),
+                NO_AURA, NO_AURA, 7L);
+
+        List<String> kaiokenTargets = report.events().stream()
+                .filter(e -> "P_0".equals(e.actorUnitId()) && "Kaioken Kamehameha".equals(e.skillName()) && e.targetUnitId() != null)
+                .map(BattleEventDto::targetUnitId)
+                .distinct()
+                .toList();
+
+        assertThat(kaiokenTargets).containsExactlyInAnyOrder("E_0", "E_3", "E_6");
+    }
+
+    @Test
     void astaTransformsIntoDevilFormCastsDevilSkillsAndRevivesOnceOnLethalHit() {
         HeroTemplate astaTpl = dummyHero("ORIGINAL_51519", "Asta", "sanim_515191",
                 simpleHit("Lốc Đen", 1.1, 2), simpleHit("Trảm Ma-Trảm Vô Hạn", 3.1, 4));
