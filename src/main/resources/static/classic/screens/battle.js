@@ -3560,10 +3560,9 @@ export async function playBattle(report, opts) {
             const group = [...pendingSharedDamageEvents, ev];
             pendingSharedDamageEvents.length = 0;
             while (i + 1 < evs.length && evs[i + 1].type === 'DEATH') group.push(evs[++i]);
-            for (const g of group) {
-                if (g.type === 'DEATH') await dieAll([g]);
-                else applyResult(g);
-            }
+            const dotDeaths = group.filter(g => g.type === 'DEATH');
+            for (const g of group) if (g.type !== 'DEATH') applyResult(g);
+            await dieAll(dotDeaths);
             await wait(0.35);
             continue;
         }
@@ -3596,11 +3595,15 @@ export async function playBattle(report, opts) {
                         z: hz < 0 ? hz : 15,
                     });
                 }
-                for (const g of group) applyResult(g);
+                const passiveDeaths = group.filter(g => g.type === 'DEATH');
+                for (const g of group) if (g.type !== 'DEATH') applyResult(g);
                 await wait(Math.min(0.45, Math.max(0.25, swingDur * 0.65)));
+                await dieAll(passiveDeaths);
                 continue;
             }
-            for (const g of group) applyResult(g);
+            const passiveDeaths = group.filter(g => g.type === 'DEATH');
+            for (const g of group) if (g.type !== 'DEATH') applyResult(g);
+            await dieAll(passiveDeaths);
             await wait(0.35);
             continue;
         }
