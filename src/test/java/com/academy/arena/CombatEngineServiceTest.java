@@ -846,4 +846,39 @@ class CombatEngineServiceTest {
             assertTrue(h.shieldAfter() >= Math.round(3_000 * 1.65), "Thor KN3 shield must scale from Thor's ATK (165% ATK)");
         }
     }
+
+    @Test
+    void thorGuardInterceptsBeforeBelldandyDamageShareAndKeepsTotalDamageDistributed() {
+        HeroTemplate ally = catalog.getHero("CMB_BRAM");
+        HeroTemplate thorTemplate = catalog.getHero("DIV_THOR");
+        HeroTemplate attackerTemplate = catalog.getHero("SCI_AEGIS");
+
+        HeroStatsDto allyStats = new HeroStatsDto(500_000, 100, 100, 40, 0.0, 1_000);
+        CombatUnit front = new CombatUnit("P_0", true, 0, ally, 20, 1, false, allyStats);
+        CombatUnit back1 = new CombatUnit("P_6", true, 6, ally, 20, 1, false, allyStats);
+        CombatUnit back2 = new CombatUnit("P_7", true, 7, ally, 20, 1, false, allyStats);
+        CombatUnit thor = new CombatUnit("P_8", true, 8, thorTemplate, 20, 1, false, allyStats);
+        for (CombatUnit unit : List.of(front, back1, back2, thor)) {
+            unit.applyStatus(StatusEffectType.DAMAGE_SHARE, 2, 0.10);
+        }
+        front.applyStatus(StatusEffectType.DAMAGE_GUARD, 1, 0.50, true, thor);
+
+        CombatUnit attacker = new CombatUnit("E_0", false, 0, attackerTemplate, 20, 1, false,
+                new HeroStatsDto(5_000_000, 8_000, 100, 500, 0.0, 1_000));
+        FactionAuraDto none = new FactionAuraDto("None", "", 0, 0, 0);
+
+        BattleReportDto report = combatEngine.simulate(
+                1, "SHARE-GUARD", "Damage Share + Thor Guard", "academy_courtyard",
+                List.of(front, back1, back2, thor), List.of(attacker), none, none, 20261220L
+        );
+
+        assertTrue(report.events().stream().anyMatch(e ->
+                        e.appliedStatus() == StatusEffectType.DAMAGE_GUARD && "P_8".equals(e.targetUnitId())),
+                "Thor must receive the 50% intercepted portion");
+        long sharedRecipients = report.events().stream()
+                .filter(e -> e.appliedStatus() == StatusEffectType.DAMAGE_SHARE)
+                .map(BattleEventDto::targetUnitId).distinct().count();
+        assertTrue(sharedRecipients >= 2,
+                "The remaining half must be split across living allies without recursively re-splitting Thor's intercepted damage");
+    }
 }

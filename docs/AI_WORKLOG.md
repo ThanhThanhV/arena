@@ -2466,3 +2466,5 @@ Branch: `v2-classic`
 - Chưa xác nhận compile/test; tiếp tục kiểm tra CI và bổ sung regression.
 
 - Follow-up COMBAT-1: chuyển kích hoạt bảo hộ Thor lên đầu pha round-start (không phụ thuộc CombatPassiveType/passive2 flag); thêm import LinkedHashMap và dùng damage thực phân bổ cho hit list/on-hit. CI vẫn đang chạy.
+
+- COMBAT-1: bổ sung testcase tích hợp phối hợp Belldandy + Thor; CI của bản đầu phát hiện thiếu import LinkedHashMap, đã sửa ở commit kế tiếp. Chờ kết quả CI của HEAD mới và chạy regression.
