@@ -1,3 +1,12 @@
+## 2026-12-20 — Belldandy / Thor: tách kiểm tra cú pháp FE khỏi Maven · Agent: GPT
+
+- Tách workflow `.github/workflows/ci.yml` thành hai job độc lập: `test` (Maven) và `classic-js-check` (Node 22). Mục đích: Maven failure không còn làm skip kiểm tra JavaScript.
+- Commit: `cc331ea9dde0330b0dc34ab57c80485e15167d49` trên `v2-classic`.
+- CI run #864 (`50652136959`): `classic-js-check` PASS; toàn bộ file JS dưới `static/classic` được `node --input-type=module --check`. Maven job FAIL tại test catalog độc lập với combat: hero 11512 kỳ vọng `Chiến Binh (Kế thừa, bộc phát)`, catalog trả `Chiến Binh (Tự trị liệu, kế thừa, bộc phát)`. Đối chiếu toàn bộ 97 hero thấy 8 khác biệt ở trường `typeInfo`; chưa chỉnh dữ liệu/test khi chưa xác minh ý nghĩa trường này.
+- Rà tĩnh lại `CombatEngineService.applyDirectDamage`: DoT, counter, thorns, passive trigger, Gojo counter/chase và Ấn Ký Sứ Đồ đều gọi resolver với `allowDamageShare=false`; đánh thường/kỹ năng chủ động/Thần Khí/Duel Disk dùng nhánh chia sẻ. Thor guard chạy trước, phần còn lại mới chia cho đồng minh còn sống. Recipient event dùng `DAMAGE_SHARED` + actor null.
+- Rà tĩnh `battle.js`: buffer shared-result events, ghép vào cast gốc; áp HP/shield cho đúng target, không tạo actor Belldandy. Chưa chạy browser replay.
+- Combat regression đã không còn failure trong các Maven run trước (Thor + Belldandy; DoT 300 không chia). CI tổng thể hiện chưa xanh vì lỗi catalog nêu trên. Chỉ cập nhật `v2-classic`; không đụng `master`.
+
 ## 2026-12-20 — Sửa mục tiêu `Kaioken Kamehameha` sau biến hình của Songoku sang `LANE_PIERCE` (xuyên 1 hàng dọc) + sửa `sDelta` TDZ (`v196`) · Agent: Antigravity
 
 - **Songoku (`51502`) sau biến hình Super Saiyan (`OriginalHeroSkillAdapter.java`):**
