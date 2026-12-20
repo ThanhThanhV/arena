@@ -4,7 +4,11 @@
 // - UISpaceSetUp.json  (Cài đặt âm thanh / Đổi tài khoản / Đổi mật khẩu / Đăng xuất / Giftcode)
 // - UISpaceRename.json (Đổi tên nhân vật — lần đầu miễn phí, từ lần 2 tốn 200 KC)
 
-import { itemCell, mountItem, openHvbvScreen, originalStarBadge, uiTex } from '../engine/csb-ui.js';
+import { heroItemCell, itemCell, loadLayout, mountItem, openHvbvScreen, originalStarBadge, uiTex } from '../engine/csb-ui.js';
+
+// Icon hệ gốc (UIMyHero.raceImgs) — dùng chung cách dựng ô tướng với túi Anh Hùng
+const SHOWCASE_RACE_TEX = { 1: 'common_33.png', 2: 'common_34.png', 3: 'common_35.png', 4: 'common_36.png', 5: 'common_37.png', 6: 'common_32.png', 7: 'common_382.png' };
+let showcaseHeroLayout = null;
 import { AudioEngine } from '../engine/audio.js';
 import { GameApi } from '../core/api.js';
 import { openClassicInputModal, openComicConfirmModal, showRewardPopup } from '../core/confirm.js';
@@ -733,6 +737,7 @@ export async function openSpaceProfile({ playerId = null, onSpar = null, onAddFr
         return null;
     }
 
+    if (!showcaseHeroLayout) showcaseHeroLayout = await loadLayout('ItemHero').catch(() => null);
     const ui = await openHvbvScreen('UISpace', { touchClose: true });
     centerActionPanel(ui);
 
@@ -800,7 +805,7 @@ export async function openSpaceProfile({ playerId = null, onSpar = null, onAddFr
             ui.text('Text_friend_add', 'Kết bạn');
         }
 
-        // Đội hình hiển thị (top 5 tướng gốc)
+        // Đội hình đang lên trận — ô tướng giống túi Anh Hùng (layout ItemHero: khung phẩm chất, icon hệ, cấp, sao gốc)
         const list = ui.el('ListView_hero_item');
         if (list) {
             list.innerHTML = '';
@@ -821,16 +826,25 @@ export async function openSpaceProfile({ playerId = null, onSpar = null, onAddFr
                 for (const h of heroes) {
                     const wrap = document.createElement('div');
                     wrap.style.cssText = 'position:relative;width:106px;height:106px;flex:0 0 106px';
-                    const cell = itemCell({
-                        icon: headUrl(extractModelId(h.assetKey)),
-                        quality: Number(h.stars) >= 10 ? 5 : Number(h.stars) >= 6 ? 4 : 3,
-                        lv: h.level,
-                        size: 106,
-                    });
-                    const stars = originalStarBadge(h.stars || 1, { width: 82, height: 18 });
-                    stars.style.left = '12px';
-                    stars.style.bottom = '2px';
-                    wrap.append(cell, stars);
+                    const st = Number(h.stars || 1);
+                    // Cùng công thức khung với originalHeroCell (screens/heroes.js)
+                    const quality = st >= 10 ? 6 : st >= 6 ? 5 : Math.max(2, Math.min(6, Math.ceil(Number(h.quality || st * 2) / 2)));
+                    if (showcaseHeroLayout) {
+                        wrap.append(heroItemCell(showcaseHeroLayout, {
+                            icon: headUrl(extractModelId(h.assetKey)),
+                            quality,
+                            raceTex: SHOWCASE_RACE_TEX[h.race] || null,
+                            level: h.level,
+                            stars: st,
+                            size: 106,
+                        }));
+                    } else {
+                        const cell = itemCell({ icon: headUrl(extractModelId(h.assetKey)), quality, lv: h.level, size: 106 });
+                        const stars = originalStarBadge(st, { width: 82, height: 18 });
+                        stars.style.left = '12px';
+                        stars.style.bottom = '2px';
+                        wrap.append(cell, stars);
+                    }
                     wrap.title = `${h.name} • Lv.${h.level} • ${h.stars}★`;
                     list.appendChild(wrap);
                 }

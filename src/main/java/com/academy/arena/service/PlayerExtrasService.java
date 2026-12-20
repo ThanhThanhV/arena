@@ -149,6 +149,13 @@ public class PlayerExtrasService {
     private OriginalRoleCosmeticCatalog cosmeticCatalog;
     private OriginalItemStackRepository itemStackRepo;
 
+    private com.academy.arena.repository.FormationSlotRepository formationSlotRepo;
+
+    @Autowired(required = false)
+    public void setFormationSlotRepo(com.academy.arena.repository.FormationSlotRepository formationSlotRepo) {
+        this.formationSlotRepo = formationSlotRepo;
+    }
+
     @Autowired(required = false)
     public void setCosmeticDeps(OriginalRoleCosmeticCatalog cosmeticCatalog, OriginalItemStackRepository itemStackRepo) {
         this.cosmeticCatalog = cosmeticCatalog;
@@ -487,10 +494,22 @@ public class PlayerExtrasService {
         List<OriginalHeroInstance> origHeroes = originalHeroRepo.findByPlayerIdOrderByIdAsc(p.getId());
         List<HeroShowcaseDto> showcase;
         if (!origHeroes.isEmpty()) {
-            showcase = origHeroes.stream()
-                    .sorted(Comparator.comparingInt(OriginalHeroInstance::getStars)
-                            .thenComparingInt(OriginalHeroInstance::getLevel).reversed())
-                    .limit(5)
+            // Tướng đang lên trận (đội hình Ra Trận, theo thứ tự ô); chưa bày trận thì lấy 5 tướng mạnh nhất
+            java.util.Map<Long, OriginalHeroInstance> byId = new java.util.HashMap<>();
+            origHeroes.forEach(h -> byId.put(h.getId(), h));
+            List<OriginalHeroInstance> deployed = formationSlotRepo == null ? List.of()
+                    : formationSlotRepo.findByPlayerIdOrderBySlotIndexAsc(p.getId()).stream()
+                        .map(s -> s.getOriginalHeroInstanceId() == null ? null : byId.get(s.getOriginalHeroInstanceId()))
+                        .filter(java.util.Objects::nonNull)
+                        .distinct()
+                        .toList();
+            java.util.stream.Stream<OriginalHeroInstance> pick = !deployed.isEmpty()
+                    ? deployed.stream()
+                    : origHeroes.stream()
+                        .sorted(Comparator.comparingInt(OriginalHeroInstance::getStars)
+                                .thenComparingInt(OriginalHeroInstance::getLevel).reversed())
+                        .limit(5);
+            showcase = pick
                     .map(h -> {
                         var source = originalHeroCatalog.getHero(h.getOriginalHeroId());
                         String name = source != null ? source.path("name").asText("#" + h.getOriginalHeroId()) : ("#" + h.getOriginalHeroId());
@@ -499,7 +518,9 @@ public class PlayerExtrasService {
                             modelId = source.path("modelId").asText("");
                         }
                         String assetKey = (modelId != null && !modelId.isBlank()) ? ("sanim_" + modelId) : "";
-                        return new HeroShowcaseDto(name, assetKey, h.getLevel(), h.getStars());
+                        return new HeroShowcaseDto(name, assetKey, h.getLevel(), h.getStars(),
+                                source != null ? source.path("race").asInt(0) : 0,
+                                source != null ? source.path("quality").asInt(0) : 0);
                     })
                     .toList();
         } else {

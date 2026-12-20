@@ -51,7 +51,11 @@ public final class Epic13BDtos {
         }
     }
 
-    public record HeroShowcaseDto(String name, String assetKey, int level, int stars) {
+    /** race / quality: để FE dựng ô ItemHero giống túi Anh Hùng (khung phẩm chất + icon hệ). */
+    public record HeroShowcaseDto(String name, String assetKey, int level, int stars, int race, int quality) {
+        public HeroShowcaseDto(String name, String assetKey, int level, int stars) {
+            this(name, assetKey, level, stars, 0, 0);
+        }
     }
 
     public record ClientConfigDto(boolean testMode, List<UnlockDto> unlocks) {
