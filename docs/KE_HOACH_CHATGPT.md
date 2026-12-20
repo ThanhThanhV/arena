@@ -657,3 +657,10 @@ Chủ dự án duyệt bảng này rồi mới code.
 - CI run `50644853111` trên code commit `48e47abf`: Maven compile thành công và chạy 346 tests; 1 failure duy nhất ở `OriginalHeroSourceCatalogTest` với hero 11512 (expected/actual type description mismatch), file catalog/test này không thuộc phạm vi thay đổi COMBAT-1. 2 tests skipped. Các test combat/mapping bên dưới đều PASS. CI tổng thể chưa xanh; bước JavaScript syntax bị skip do Maven failure (task này không sửa FE JS).
 - Ngoài phạm vi task chia sẻ sát thương: hiệu ứng hồi HP toàn đội sau khi Kết Giới kết thúc ở một số cấp Belldandy chưa được triển khai; cần task riêng nếu muốn hoàn thiện toàn bộ skill.
 - Chưa test trực quan animation/event trong browser. Không cập nhật master.
+
+
+### COMBAT-1 UI follow-up — đồng bộ hoạt ảnh chia sẻ sát thương (2026-12-20)
+- **Trạng thái:** 🟡 Đã sửa FE, chờ CI và kiểm tra trực quan.
+- Nguyên nhân: BE phát `PASSIVE_TRIGGER` cho từng người nhận chia sẻ/bảo hộ trước event tấn công gốc; FE đang hiểu mỗi `PASSIVE_TRIGGER` có actor khác target là một đòn phản kích, nên phát animation đánh thường của attacker lặp lại trên từng đồng đội.
+- Sửa `battle.js`: buffer event `Kết Giới Linh Hồn` / `Tia Chớp Hiệp Trợ` và death event liên quan, ghép vào event tấn công gốc; FE chỉ chạy một animation tấn công và áp dụng sát thương lên toàn bộ người nhận trong cùng nhịp impact.
+- Chỉ thay đổi luồng trình diễn; không thay đổi công thức/chia sát thương BE. Cần kiểm tra battle replay thực tế sau CI.
