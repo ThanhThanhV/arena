@@ -630,3 +630,12 @@ Chủ dự án duyệt bảng này rồi mới code.
 - Đối chiếu tọa độ `UIMyHeroBag`: 7 nút hệ có halo chọn 70px; nút Bày trận gốc 136px đặt sát mép phải (x=636, mép phải x=704 trong nền rộng 690px). Đã căn lại đúng thứ tự gốc `Tất cả → hệ 1..5 → hệ 7`, đưa tâm các nút về 90/160/230/300/370/440/510; thu nút Bày trận còn 120×64 và đặt tâm x=620 để chừa khoảng trống bên phải.
 - Đã bỏ implementation `openOriginalFormation` và picker HTML cũ không còn dùng trong `heroes.js`; cả tab Anh Hùng và Thư Viện chỉ gọi `openLine()` trong `screens/line.js`.
 - Người dùng phản hồi bản trước chưa được; bản hiện tại đã sửa đúng dải theo tọa độ nguồn. CI run `50074326972` trên commit `e53d570` PASS cả Maven và JavaScript syntax; run `50074264677` trước đó fail ở test không liên quan UI (`OriginalShopExtrasServiceTest` thiếu EXP), sau đó run mới đã PASS. Commit import/docs mới hơn vẫn đang chạy CI. Chưa xác nhận browser runtime; cần kiểm tra trực quan thanh hệ + Bày trận ở tab Anh Hùng và Thư Viện, đồng thời xác nhận hai tab mở cùng `UILine`.
+
+
+### COMBAT-1 — Belldandy Kết Giới Linh Hồn + Thor Hiệp Trợ chia sẻ sát thương · 🟡 ĐÃ CÓ IMPLEMENTATION, CHỜ CI
+
+- Đã bổ sung hai trạng thái combat DAMAGE_SHARE / DAMAGE_GUARD; luồng CombatUnit.applyDamage() phân phối sát thương cho toàn bộ đồng đội còn sống khi Kết Giới Linh Hồn hoạt động, và chuyển phần sát thương được bảo hộ sang Thor mà không gọi đệ quy.
+- OriginalBufferCatalog: ánh xạ buffer type 49 và tên Kết Giới Linh Hồn sang DAMAGE_SHARE; adapter ép xác suất áp dụng hiệu ứng này thành 100% để không hiểu nhầm 10% miễn sát thương phép trong mô tả là tỷ lệ kích hoạt.
+- OriginalHeroSkillAdapter: nhận diện passive đầu lượt có mô tả hấp thu X% sát thương. CombatEngineService: chọn 1/2 đồng đội hàng sau có tỷ lệ HP thấp nhất, gắn Hiệp Trợ 1 lượt và ghi battle event.
+- Đã thêm regression test cho chia đều 900 sát thương lên 3 đồng đội và Thor hấp thu 50% đòn 1.000 sát thương.
+- Chưa đóng task: cần CI Maven, rà soát mapping passive Thor từ catalog runtime, kiểm tra thứ tự hết hạn 1 lượt, và kiểm thử trận có cả Belldandy + Thor cùng đội. Không cập nhật master.
