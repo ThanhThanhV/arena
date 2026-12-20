@@ -2544,3 +2544,10 @@ Branch: `v2-classic`
 - Do Maven suite fail, workflow bỏ qua Node setup và Classic JS syntax check. Chưa ghi nhận CI tổng thể pass.
 - Đã rà tĩnh FE: DAMAGE_SHARED chỉ được buffer vào action gốc; applyResult cập nhật recipient HP/shield, actorUnitId null nên không ghi nhận Belldandy là attacker. Browser replay chưa chạy.
 - Task vẫn mở cho tới khi có kiểm tra JS/browser; không đụng master.
+
+
+## 2026-12-21 — COMBAT-1 CI run #867 verified
+- `combat-regression` PASS: `mvn -B -Dtest=CombatEngineServiceTest test` hoàn tất thành công.
+- `classic-js-check` PASS: Node syntax check cho JavaScript Classic.
+- Full Maven job FAIL duy nhất tại `OriginalHeroSourceCatalogTest` hero 11512, expected/actual `typeInfo` mismatch. Log tổng: 347 tests, 1 failure, 0 errors, 2 skipped; không có lỗi CombatEngineServiceTest.
+- Không sửa dữ liệu catalog/test unrelated. Còn thiếu browser replay để nghiệm thu FE animation/grouping. Branch đích vẫn là `v2-classic`; tuyệt đối không cập nhật `master`.
