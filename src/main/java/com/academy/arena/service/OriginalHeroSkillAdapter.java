@@ -693,7 +693,7 @@ public class OriginalHeroSkillAdapter {
                     ? 0.30 : (selfMaxHpTrueDamagePct > 0.0 ? 1.0 : resolveEffectChance(desc, effectType)));
             effectPower = resolveEffectPower(desc, effectType);
             if (soulBarrier) {
-                Matcher drMatcher = Pattern.compile("tăng\\s*(\\d+(?:[.,]\\d+)?)\\s*%\\s*miễn\\s*s\\.?thương\\s*ma\\s*pháp").matcher(desc);
+                Matcher drMatcher = Pattern.compile("tăng\\s*(\\d+(?:[.,]\\d+)?)\\s*%\\s*miễn\\s*s\\.?thương\\s*ma\\s*pháp").matcher(lower);
                 if (drMatcher.find()) effectPower = parsePct(drMatcher.group(1));
             }
         }

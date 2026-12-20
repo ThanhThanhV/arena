@@ -2464,3 +2464,5 @@ Branch: `v2-classic`
 - Đã đối chiếu bảng cấp APK của Belldandy và Thor; mapping Belldandy theo buffer ID cụ thể, không map toàn bộ type 49.
 - Đã thêm trạng thái DAMAGE_SHARE / DAMAGE_GUARD / DAMAGE_REDUCTION, ThorAssistSpec theo cấp kỹ năng và resolver độc lập cho các đường đánh cơ bản, kỹ năng, phản kích, truy kích, Gojo và Asuka. DoT/phản sát thương không đi qua resolver.
 - Chưa xác nhận compile/test; tiếp tục kiểm tra CI và bổ sung regression.
+
+- Follow-up COMBAT-1: chuyển kích hoạt bảo hộ Thor lên đầu pha round-start (không phụ thuộc CombatPassiveType/passive2 flag); thêm import LinkedHashMap và dùng damage thực phân bổ cho hit list/on-hit. CI vẫn đang chạy.

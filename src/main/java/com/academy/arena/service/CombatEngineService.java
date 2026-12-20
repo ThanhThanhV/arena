@@ -21,6 +21,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.LinkedHashMap;
 import java.util.Optional;
 import java.util.Random;
 import java.util.stream.Collectors;
@@ -416,6 +417,30 @@ public class CombatEngineService {
             if (!unit.isAlive()) {
                 continue;
             }
+            CombatUnit.ThorAssistSpec thor = unit.getThorAssistSpec();
+            if (thor != null) {
+                if (thor.selfDamageReduction() > 0.0) {
+                    unit.applyStatus(StatusEffectType.DAMAGE_REDUCTION, MAX_ROUNDS, thor.selfDamageReduction(), true);
+                }
+                List<CombatUnit> protectedAllies = team.stream()
+                        .filter(a -> a.isAlive() && a.isBackRow() && !a.getUnitId().equals(unit.getUnitId()))
+                        .sorted(Comparator.comparingLong(CombatUnit::getCurrentHp))
+                        .limit(thor.protectedTargetCount()).toList();
+                for (CombatUnit ally : protectedAllies) {
+                    ally.applyStatus(StatusEffectType.DAMAGE_GUARD, 1, 0.50, true, unit);
+                    if (thor.allyDamageReduction() > 0.0) {
+                        ally.applyStatus(StatusEffectType.DAMAGE_REDUCTION, 1, thor.allyDamageReduction(), true, unit);
+                    }
+                    events.add(new BattleEventDto(
+                            round, BattleEventType.PASSIVE_TRIGGER, unit.getUnitId(), ally.getUnitId(),
+                            "Tia Chớp Hiệp Trợ", 50L, ally.getShield(), ally.getCurrentHp(),
+                            unit.getSkill1Cd(), unit.getSkill2Cd(), false, false, StatusEffectType.DAMAGE_GUARD,
+                            ally.activeStatusList(), unit.activeStatusList(),
+                            "⚡ " + unit.getTemplate().name() + " bảo hộ " + ally.getTemplate().name()
+                                    + ": hấp thu 50% sát thương trong 1 lượt"
+                    ));
+                }
+            }
             if (!unit.isPassive2Unlocked() || unit.getTemplate().combatPassiveType() == null) {
                 continue;
             }
@@ -456,20 +481,6 @@ public class CombatEngineService {
                             "✨ [" + unit.getTemplate().passive2Name() + "] tạo Khiên " + shieldVal
                                     + " cho " + lowestMate.getTemplate().name()
                     ));
-                }
-            }
-            CombatUnit.ThorAssistSpec thor = unit.getThorAssistSpec();
-            if (thor != null && unit.isAlive()) {
-                if (thor.selfDamageReduction() > 0.0) unit.applyStatus(StatusEffectType.DAMAGE_REDUCTION, MAX_ROUNDS, thor.selfDamageReduction(), true);
-                List<CombatUnit> protectedAllies = team.stream().filter(a -> a.isAlive() && a.isBackRow() && !a.getUnitId().equals(unit.getUnitId()))
-                        .sorted(Comparator.comparingLong(CombatUnit::getCurrentHp)).limit(thor.protectedTargetCount()).toList();
-                for (CombatUnit ally : protectedAllies) {
-                    ally.applyStatus(StatusEffectType.DAMAGE_GUARD, 1, 0.50, true, unit);
-                    if (thor.allyDamageReduction() > 0.0) ally.applyStatus(StatusEffectType.DAMAGE_REDUCTION, 1, thor.allyDamageReduction(), true, unit);
-                    events.add(new BattleEventDto(round, BattleEventType.PASSIVE_TRIGGER, unit.getUnitId(), ally.getUnitId(),
-                            "Tia Chớp Hiệp Trợ", 50L, ally.getShield(), ally.getCurrentHp(), unit.getSkill1Cd(), unit.getSkill2Cd(),
-                            false, false, StatusEffectType.DAMAGE_GUARD, ally.activeStatusList(), unit.activeStatusList(),
-                            "⚡ " + unit.getTemplate().name() + " bảo hộ " + ally.getTemplate().name() + ": hấp thu 50% sát thương"));
                 }
             }
         }
@@ -1429,6 +1440,7 @@ public class CombatEngineService {
         DamageResult dmg = computeDamage(actor, target, damageMultiplier, false, rng);
         DamageApplication damage = applyDirectDamage(round, actor, target, dmg.damage(), dmg.crit(), rng, events);
         long hpDamage = damage.primaryHpDamage();
+        for (int i = 0; i < damage.secondaryKills(); i++) maybeTriggerExecuteHeal(round, actor, events);
 
         events.add(new BattleEventDto(
                 round, BattleEventType.BASIC_ATTACK, actor.getUnitId(), target.getUnitId(),
@@ -1453,7 +1465,7 @@ public class CombatEngineService {
                 maybeTriggerExecuteHeal(round, actor, events);
             }
         } else {
-            applyOnHitTalents(round, actor, target, dmg.damage(), rng, events);
+            applyOnHitTalents(round, actor, target, damage.primaryDamage(), rng, events);
             applyTransformOnHitEffects(round, actor, target, dmg.crit(), rng, events);
             maybeTriggerHpThresholdTransform(round, target, events);
         }
@@ -1466,7 +1478,7 @@ public class CombatEngineService {
             maybeTriggerCounterAttack(round, target, actor, rng, events);
         }
         if (actor.isAlive()) {
-            maybeTriggerPursuits(round, actor, targetDied, dmg.crit(), foes, rng, events);
+            maybeTriggerPursuits(round, actor, targetDied || damage.secondaryKills() > 0, dmg.crit(), foes, rng, events);
         }
     }
 
@@ -1641,6 +1653,9 @@ public class CombatEngineService {
                 DamageApplication damage = applyDirectDamage(round, actor, target, dmg.damage(), dmg.crit(), rng, postHitReactions);
                 long hpDamage = damage.totalHpDamage();
                 killedCount += damage.secondaryKills();
+                for (DamageRecipient recipient : damage.recipients()) {
+                    if (!recipient.primary() && recipient.unit().isAlive()) counterDefenders.add(recipient.unit());
+                }
 
                 List<StatusEffectType> dispelled = (skill.dispelsEnemies() && target.isAlive())
                         ? target.dispelBuffs(1)
@@ -1665,7 +1680,7 @@ public class CombatEngineService {
                     }
                 }
 
-                List<Long> hitDamages = splitDamageIntoHits(dmg.damage(), skill.hitCount(), round, target.getUnitId());
+                List<Long> hitDamages = splitDamageIntoHits(damage.primaryDamage(), skill.hitCount(), round, target.getUnitId());
                 events.add(new BattleEventDto(
                         round, hitEventType, actor.getUnitId(), target.getUnitId(),
                         skill.name(), damage.primaryDamage(), target.getShield(), target.getCurrentHp(),
@@ -1977,7 +1992,7 @@ public class CombatEngineService {
                 maybeTriggerExecuteHeal(round, defender, events);
             }
         } else {
-            applyOnHitTalents(round, defender, attacker, counterDmg.damage(), rng, events);
+            applyOnHitTalents(round, defender, attacker, damage.primaryDamage(), rng, events);
             maybeTriggerHpThresholdTransform(round, attacker, events);
         }
     }
@@ -2393,7 +2408,7 @@ public class CombatEngineService {
                 maybeTriggerExecuteHeal(round, actor, events);
             }
         } else {
-            applyOnHitTalents(round, actor, target, hit.damage(), rng, events);
+            applyOnHitTalents(round, actor, target, damage.primaryDamage(), rng, events);
         }
         maybeTriggerPursuits(round, actor, died, hit.crit(), foes, rng, events);
     }
