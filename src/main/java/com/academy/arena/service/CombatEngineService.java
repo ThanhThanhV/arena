@@ -2902,9 +2902,9 @@ public class CombatEngineService {
             }
             if (!defeatedTargets.isEmpty()) {
                 killedCount += resolveBatchDefeats(round, defeatedTargets, rng, events, postReactions);
-                for (int k = 0; k < killedCount; k++) {
-                    maybeTriggerExecuteHeal(round, actor, postReactions);
-                }
+            }
+            for (int k = 0; k < killedCount; k++) {
+                maybeTriggerExecuteHeal(round, actor, postReactions);
             }
             for (BerserkHit bh : hitList) {
                 CombatUnit target = bh.target();
