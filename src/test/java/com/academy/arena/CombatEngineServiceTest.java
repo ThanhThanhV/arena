@@ -882,11 +882,15 @@ class CombatEngineServiceTest {
                         e.appliedStatus() == StatusEffectType.DAMAGE_GUARD && "P_7".equals(e.targetUnitId())
                                 && "P_8".equals(e.actorUnitId())),
                 "Thor must protect the lowest-current-HP back-row ally at round start");
-        long sharedRecipients = report.events().stream()
-                .filter(e -> e.appliedStatus() == StatusEffectType.DAMAGE_SHARE)
-                .map(BattleEventDto::targetUnitId).distinct().count();
+        List<BattleEventDto> sharedEvents = report.events().stream()
+                .filter(e -> e.type() == BattleEventType.DAMAGE_SHARED
+                        && e.appliedStatus() == StatusEffectType.DAMAGE_SHARE)
+                .toList();
+        long sharedRecipients = sharedEvents.stream().map(BattleEventDto::targetUnitId).distinct().count();
         assertTrue(sharedRecipients >= 2,
-                "The remaining half must be split across living allies without recursively re-splitting Thor's intercepted damage");
+                "The remaining active-attack damage must be split across living allies without re-splitting Thor's intercepted damage");
+        assertTrue(sharedEvents.stream().allMatch(e -> e.actorUnitId() == null),
+                "A shared recipient result must not identify Belldandy/the original attacker as attacking an ally");
     }
     @Test
     void belldandyBarrierDoesNotSharePassiveBurnDotDamage() {
