@@ -2491,3 +2491,9 @@ Branch: `v2-classic`
 - Latest CI run 50644853111: Maven compile success, 346 tests, 1 failure, 2 skipped. The sole failure remains OriginalHeroSourceCatalogTest hero 11512 type-description mismatch; no COMBAT-1 source/catalog test was changed. CombatEngineServiceTest 23/23, OriginalHeroSkillCombatTest 6/6, FullGameE2ERegressionTest 1/1 all PASS.
 - DamageResolver now applies Thor's DAMAGE_REDUCTION status to the intercepted/shared portions received by secondary recipients, while avoiding a second application to the primary target whose mitigation was already calculated. Zero-damage immunity remains zero.
 - No FE code changes; browser visual verification and Belldandy's post-barrier team heal remain outside this task.
+
+
+## 2026-12-20 — COMBAT-1 UI: gộp hoạt ảnh damage sharing
+- Xác định nguyên nhân hiển thị: `applyDirectDamage` phát `PASSIVE_TRIGGER` theo từng recipient trước event BASIC_ATTACK/ACTIVE_SKILL/ULTIMATE; nhánh FE `PASSIVE_TRIGGER` coi mỗi event là một đòn đánh phản kích, khiến attacker vung đòn lặp lại.
+- Sửa `src/main/resources/static/classic/screens/battle.js`: buffer event của `Kết Giới Linh Hồn` và `Tia Chớp Hiệp Trợ`, kèm death event tương ứng, rồi gộp với event tấn công gốc. `performAction`/`makeHitter` do đó phát một animation attacker và đồng bộ hit lên mọi recipient.
+- Đây là sửa UI playback, không đổi damage calculation/resolver. Commit FE: `50ec42be1bbe49e43f83b322be89daa0f18b83aa`. CI run `50646298567` đang chạy tại thời điểm ghi log; chưa xác nhận browser playback.
