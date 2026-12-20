@@ -1474,18 +1474,18 @@ public class CombatEngineService {
                         + (dmg.crit() ? " [BẠO KÍCH!]" : "") + (dmg.counter() ? " [KHẮC CHẾ]" : "")
         ));
 
-        if (dmg.crit()) {
+        if (dmg.crit() && actor.isAlive()) {
             actor.onAstaCritAction();
         }
         // Diệt Hồn phải roll TRƯỚC handleUnitDefeated để kịp cấm hồi sinh ngay cả khi đòn đánh kết liễu trực tiếp!
-        maybeTriggerSoulSever(round, actor, target, rng, events);
+        if (actor.isAlive()) maybeTriggerSoulSever(round, actor, target, rng, events);
         boolean targetDied = false;
         if (!target.isAlive()) {
             targetDied = handleUnitDefeated(round, target, rng, events);
             if (targetDied) {
                 maybeTriggerExecuteHeal(round, actor, events);
             }
-        } else {
+        } else if (actor.isAlive()) {
             applyOnHitTalents(round, actor, target, damage.primaryDamage(), rng, events);
             applyTransformOnHitEffects(round, actor, target, dmg.crit(), rng, events);
             maybeTriggerHpThresholdTransform(round, target, events);
@@ -1729,7 +1729,7 @@ public class CombatEngineService {
         if (!skillHitRecords.isEmpty() || !postHitReactions.isEmpty()) {
             List<CombatUnit> defeatedTargets = new ArrayList<>();
             for (SkillHitRecord hr : skillHitRecords) {
-                maybeTriggerSoulSever(round, actor, hr.target(), rng, postHitReactions);
+                if (actor.isAlive()) maybeTriggerSoulSever(round, actor, hr.target(), rng, postHitReactions);
                 if (!hr.target().isAlive()) {
                     defeatedTargets.add(hr.target());
                 }
@@ -1738,7 +1738,7 @@ public class CombatEngineService {
                 killedCount += resolveBatchDefeats(round, defeatedTargets, rng, events, postHitReactions);
             }
             for (SkillHitRecord hr : skillHitRecords) {
-                if (hr.target().isAlive()) {
+                if (actor.isAlive() && hr.target().isAlive()) {
                     counterDefenders.add(hr.target());
                     applyOnHitTalents(round, actor, hr.target(), hr.primaryDamage(), rng, postHitReactions);
                     applyTransformOnHitEffects(round, actor, hr.target(), hr.dmg().crit(), rng, postHitReactions);
@@ -2003,7 +2003,7 @@ public class CombatEngineService {
                 "✨ " + defender.getTemplate().name() + " phản công [" + defender.getTemplate().passive2Name()
                         + "] đánh " + attacker.getTemplate().name() + " gây " + damage.primaryDamage() + " ST"
         ));
-        maybeTriggerSoulSever(round, defender, attacker, rng, events);
+        if (defender.isAlive()) maybeTriggerSoulSever(round, defender, attacker, rng, events);
         maybeTriggerLifeSteal(round, defender, damage.totalHpDamage(), events);
         if (defender.isAlive()) {
             maybeTriggerThornsReflect(round, attacker, defender, hpDamage, rng, events);
@@ -2012,7 +2012,7 @@ public class CombatEngineService {
             if (handleUnitDefeated(round, attacker, rng, events, true)) {
                 maybeTriggerExecuteHeal(round, defender, events);
             }
-        } else {
+        } else if (defender.isAlive()) {
             applyOnHitTalents(round, defender, attacker, damage.primaryDamage(), rng, events);
             maybeTriggerHpThresholdTransform(round, attacker, events);
         }
@@ -2297,9 +2297,11 @@ public class CombatEngineService {
             if (!recipient.isAlive()) {
                 if (attacker != null && attacker.isAlive()) maybeTriggerSoulSever(round, attacker, recipient, rng, events);
                 if (handleUnitDefeated(round, recipient, rng, events)) secondaryKills++;
-            } else if (attacker != null && attacker.isAlive()) {
-                applyOnHitTalents(round, attacker, recipient, allocated, rng, events);
-                applyTransformOnHitEffects(round, attacker, recipient, critical, rng, events);
+            } else {
+                if (attacker != null && attacker.isAlive()) {
+                    applyOnHitTalents(round, attacker, recipient, allocated, rng, events);
+                    applyTransformOnHitEffects(round, attacker, recipient, critical, rng, events);
+                }
                 maybeTriggerHpThresholdTransform(round, recipient, events);
             }
             if (attacker != null && attacker.isAlive()) maybeTriggerThornsReflect(round, recipient, attacker, hpLoss, rng, events);
@@ -2434,7 +2436,7 @@ public class CombatEngineService {
                         + target.getTemplate().name() + " gây " + damage.primaryDamage() + " ST"
                         + (hit.crit() ? " [BẠO KÍCH!]" : "")
         ));
-        maybeTriggerSoulSever(round, actor, target, rng, events);
+        if (actor.isAlive()) maybeTriggerSoulSever(round, actor, target, rng, events);
         maybeTriggerLifeSteal(round, actor, damage.totalHpDamage(), events);
         if (actor.isAlive()) {
             maybeTriggerThornsReflect(round, target, actor, hpDamage, rng, events);
@@ -2445,10 +2447,10 @@ public class CombatEngineService {
             if (died) {
                 maybeTriggerExecuteHeal(round, actor, events);
             }
-        } else {
+        } else if (actor.isAlive()) {
             applyOnHitTalents(round, actor, target, damage.primaryDamage(), rng, events);
         }
-        maybeTriggerPursuits(round, actor, died, hit.crit(), foes, rng, events);
+        if (actor.isAlive()) maybeTriggerPursuits(round, actor, died, hit.crit(), foes, rng, events);
     }
 
     /**
@@ -2631,7 +2633,7 @@ public class CombatEngineService {
                             + actingEnemy.getTemplate().name() + " gây " + damage.primaryDamage() + " ST ma pháp"
                             + (dmg.crit() ? " [BẠO KÍCH!]" : "")
             ));
-            maybeTriggerSoulSever(round, gojo, actingEnemy, rng, events);
+            if (gojo.isAlive()) maybeTriggerSoulSever(round, gojo, actingEnemy, rng, events);
             maybeTriggerLifeSteal(round, gojo, damage.totalHpDamage(), events);
             if (gojo.isAlive()) {
                 maybeTriggerThornsReflect(round, actingEnemy, gojo, hpDamage, rng, events);
@@ -2640,7 +2642,7 @@ public class CombatEngineService {
                 if (handleUnitDefeated(round, actingEnemy, rng, events)) {
                     break;
                 }
-            } else {
+            } else if (gojo.isAlive()) {
                 applyOnHitTalents(round, gojo, actingEnemy, damage.primaryDamage(), rng, events);
                 maybeTriggerHpThresholdTransform(round, actingEnemy, events);
             }
@@ -2888,7 +2890,7 @@ public class CombatEngineService {
             List<BattleEventDto> postReactions = berserkReactions;
             List<CombatUnit> defeatedTargets = new ArrayList<>();
             for (BerserkHit bh : hitList) {
-                maybeTriggerSoulSever(round, actor, bh.target(), rng, postReactions);
+                if (actor.isAlive()) maybeTriggerSoulSever(round, actor, bh.target(), rng, postReactions);
                 if (!bh.target().isAlive()) {
                     defeatedTargets.add(bh.target());
                 }
@@ -2901,7 +2903,7 @@ public class CombatEngineService {
             }
             for (BerserkHit bh : hitList) {
                 CombatUnit target = bh.target();
-                if (target.isAlive()) {
+                if (actor.isAlive() && target.isAlive()) {
                     applyOnHitTalents(round, actor, target, bh.primaryDamage(), rng, postReactions);
                     if (rng.nextDouble() < tk.asukaMarkChance()) {
                         int stacks = target.addApostleMark(actor, tk.asukaMarkCritResistDown(), tk.asukaMarkDetonateHpPct());
