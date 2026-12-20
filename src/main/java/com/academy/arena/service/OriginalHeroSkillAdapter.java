@@ -160,6 +160,19 @@ public class OriginalHeroSkillAdapter {
             String lower = desc.toLowerCase(Locale.ROOT);
             String name = (sk.name() == null || sk.name().isBlank()) ? "Nội tại" : sk.name();
 
+            // Thor (435134): đầu lượt bảo hộ hàng sau, hấp thu 50% sát thương.
+            if ((lower.contains("bắt đầu lượt") || lower.contains("khi bắt đầu lượt"))
+                    && lower.contains("hấp thu") && lower.contains("sát thương")) {
+                double absorb = 0.50;
+                Matcher am = Pattern.compile("(\\d+(?:[.,]\\d+)?)\\s*%\\s*sát\\s*thương",
+                        Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE).matcher(desc);
+                if (am.find()) {
+                    double parsed = parsePct(am.group(1));
+                    if (parsed > 0.0 && parsed <= 1.0) absorb = parsed;
+                }
+                return new CompiledPassive(CombatPassiveType.START_ROUND_DAMAGE_GUARD, name, desc, absorb, 0.50);
+            }
+
             // 1. Phản kích khi bị tấn công (Jotaro, Saber, Titania...)
             if ((lower.contains("bị tấn công") || lower.contains("chịu tấn công"))
                     && (lower.contains("phản kích") || lower.contains("phản công"))) {
