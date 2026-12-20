@@ -1578,7 +1578,7 @@ public class CombatEngineService {
 
         long aliveTargetCount = targets.stream().filter(CombatUnit::isAlive).count();
         boolean splitAcross = !isSupportSkill && skill.splitsDamageAcrossTargets() && aliveTargetCount > 1;
-        record SkillHitRecord(CombatUnit target, DamageResult dmg) {}
+        record SkillHitRecord(CombatUnit target, DamageResult dmg, long primaryDamage) {}
         List<SkillHitRecord> skillHitRecords = new ArrayList<>();
         List<BattleEventDto> postHitReactions = new ArrayList<>();
         boolean teamShieldAppliedInSupportLoop = isSupportSkill && skill.grantsTeamShield()
@@ -1722,7 +1722,7 @@ public class CombatEngineService {
                 anyCrit |= dmg.crit();
                 lastDamagedTarget = target;
                 damagedTargets.add(new DamagedTarget(target, damage.primaryHpDamage()));
-                skillHitRecords.add(new SkillHitRecord(target, dmg));
+                skillHitRecords.add(new SkillHitRecord(target, dmg, damage.primaryDamage()));
             }
         }
         // Pass 2 sau khi ghi liền mạch toàn bộ hit AoE: xử lý Diệt Hồn -> hạ gục đồng loạt (gom DEATH liên tiếp) -> phản ứng (Gojo Lục Nhãn / thiên phú / biến hình)
@@ -1740,7 +1740,7 @@ public class CombatEngineService {
             for (SkillHitRecord hr : skillHitRecords) {
                 if (hr.target().isAlive()) {
                     counterDefenders.add(hr.target());
-                    applyOnHitTalents(round, actor, hr.target(), hr.dmg().damage(), rng, postHitReactions);
+                    applyOnHitTalents(round, actor, hr.target(), hr.primaryDamage(), rng, postHitReactions);
                     applyTransformOnHitEffects(round, actor, hr.target(), hr.dmg().crit(), rng, postHitReactions);
                     maybeTriggerHpThresholdTransform(round, hr.target(), postHitReactions);
                 }
@@ -2628,7 +2628,7 @@ public class CombatEngineService {
                     gojo.getSkill1Cd(), gojo.getSkill2Cd(), dmg.crit(), dmg.counter(), null,
                     actingEnemy.activeStatusList(), gojo.activeStatusList(),
                     "🔴 " + gojo.getTemplate().name() + " phản kích [Thuật thức Phản Chuyển-Hách] lên "
-                            + actingEnemy.getTemplate().name() + " gây " + dmg.damage() + " ST ma pháp"
+                            + actingEnemy.getTemplate().name() + " gây " + damage.primaryDamage() + " ST ma pháp"
                             + (dmg.crit() ? " [BẠO KÍCH!]" : "")
             ));
             maybeTriggerSoulSever(round, gojo, actingEnemy, rng, events);
@@ -2641,7 +2641,7 @@ public class CombatEngineService {
                     break;
                 }
             } else {
-                applyOnHitTalents(round, gojo, actingEnemy, dmg.damage(), rng, events);
+                applyOnHitTalents(round, gojo, actingEnemy, damage.primaryDamage(), rng, events);
                 maybeTriggerHpThresholdTransform(round, actingEnemy, events);
             }
         }
@@ -2683,7 +2683,7 @@ public class CombatEngineService {
                     gojo.getSkill1Cd(), gojo.getSkill2Cd(), dmg.crit(), dmg.counter(), null,
                     revivedUnit.activeStatusList(), gojo.activeStatusList(),
                     "👁️ " + gojo.getTemplate().name() + " truy kích [Lục Nhãn] lên " + revivedUnit.getTemplate().name()
-                            + " vừa hồi sinh, gây " + dmg.damage() + " ST ma pháp"
+                            + " vừa hồi sinh, gây " + damage.primaryDamage() + " ST ma pháp"
             ));
             maybeTriggerLifeSteal(round, gojo, damage.totalHpDamage(), events);
             if (!revivedUnit.isAlive()) {
@@ -2861,7 +2861,7 @@ public class CombatEngineService {
         long totalHpDamage = 0L;
         int killedCount = 0;
         boolean anyCrit = false;
-        record BerserkHit(CombatUnit target, DamageResult dmg) {}
+        record BerserkHit(CombatUnit target, DamageResult dmg, long primaryDamage) {}
         List<BerserkHit> hitList = new ArrayList<>();
         List<BattleEventDto> berserkReactions = new ArrayList<>();
         for (CombatUnit target : targets) {
@@ -2882,7 +2882,7 @@ public class CombatEngineService {
                     "🔥 " + actor.getTemplate().name() + " dùng [Bạo tẩu] đánh " + target.getTemplate().name()
                             + " gây " + damage.primaryDamage() + " ST" + (dmg.crit() ? " [BẠO KÍCH!]" : "")
             ));
-            hitList.add(new BerserkHit(target, dmg));
+            hitList.add(new BerserkHit(target, dmg, damage.primaryDamage()));
         }
         if (!hitList.isEmpty() || !berserkReactions.isEmpty()) {
             List<BattleEventDto> postReactions = berserkReactions;
@@ -2902,7 +2902,7 @@ public class CombatEngineService {
             for (BerserkHit bh : hitList) {
                 CombatUnit target = bh.target();
                 if (target.isAlive()) {
-                    applyOnHitTalents(round, actor, target, bh.dmg().damage(), rng, postReactions);
+                    applyOnHitTalents(round, actor, target, bh.primaryDamage(), rng, postReactions);
                     if (rng.nextDouble() < tk.asukaMarkChance()) {
                         int stacks = target.addApostleMark(actor, tk.asukaMarkCritResistDown(), tk.asukaMarkDetonateHpPct());
                         if (stacks >= 8) {
