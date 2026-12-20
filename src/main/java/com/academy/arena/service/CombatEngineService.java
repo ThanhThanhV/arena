@@ -457,6 +457,29 @@ public class CombatEngineService {
                                     + " cho " + lowestMate.getTemplate().name()
                     ));
                 }
+            } else if (pType == CombatPassiveType.START_ROUND_DAMAGE_GUARD) {
+                String passiveDesc = unit.getTemplate().passive2Desc() == null
+                        ? "" : unit.getTemplate().passive2Desc().toLowerCase(java.util.Locale.ROOT);
+                int protectCount = passiveDesc.contains("chọn 2 đơn vị") ? 2 : 1;
+                List<CombatUnit> backline = team.stream()
+                        .filter(a -> a.isAlive() && a != unit && a.getSlotIndex() >= 3)
+                        .sorted(Comparator.comparingDouble(a -> (double) a.getCurrentHp() / a.getMaxHp()))
+                        .limit(protectCount)
+                        .toList();
+                for (CombatUnit protectedUnit : backline) {
+                    protectedUnit.applyStatus(StatusEffectType.DAMAGE_GUARD, 1,
+                            unit.getTemplate().passive2Value(), false, unit);
+                    events.add(new BattleEventDto(
+                            round, BattleEventType.PASSIVE_TRIGGER, unit.getUnitId(), protectedUnit.getUnitId(),
+                            unit.getTemplate().passive2Name(), Math.round(unit.getTemplate().passive2Value() * 100),
+                            protectedUnit.getShield(), protectedUnit.getCurrentHp(),
+                            unit.getSkill1Cd(), unit.getSkill2Cd(), false, false, StatusEffectType.DAMAGE_GUARD,
+                            protectedUnit.activeStatusList(), unit.activeStatusList(),
+                            "⚡ " + unit.getTemplate().name() + " kích hoạt [" + unit.getTemplate().passive2Name()
+                                    + "], bảo hộ " + protectedUnit.getTemplate().name() + " và hấp thu "
+                                    + Math.round(unit.getTemplate().passive2Value() * 100) + "% sát thương"
+                    ));
+                }
             }
         }
     }
