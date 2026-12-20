@@ -2521,3 +2521,10 @@ Branch: `v2-classic`
 - Sửa regression test để tìm vị trí DOT_TICK của E_0, chỉ assert không có event Kết Giới trước tick, đồng thời kiểm tra amount=300. Không nới lỏng hay bỏ test.
 - Lỗi thứ hai vẫn là OriginalHeroSourceCatalogTest hero 11512 (mô tả dữ liệu khác kỳ vọng), độc lập với combat.
 - Commit: 12dd5a6. CI run 50651513568 đang chạy Maven tests; chưa xác nhận pass.
+
+
+## 2026-12-20 — COMBAT-1 regression pass; CI còn blocker độc lập
+- Run 50651513568 chạy 347 tests. Cả CombatEngineServiceTest không còn failure (bao gồm test DoT không chia và test Thor + Belldandy recipient event actor=null). Chỉ còn OriginalHeroSourceCatalogTest hero 11512 fail do mô tả loại tướng expected/actual lệch.
+- Do Maven suite fail, workflow bỏ qua Node setup và Classic JS syntax check. Chưa ghi nhận CI tổng thể pass.
+- Đã rà tĩnh FE: DAMAGE_SHARED chỉ được buffer vào action gốc; applyResult cập nhật recipient HP/shield, actorUnitId null nên không ghi nhận Belldandy là attacker. Browser replay chưa chạy.
+- Task vẫn mở cho tới khi có kiểm tra JS/browser; không đụng master.
