@@ -274,10 +274,8 @@ public class CombatEngineService {
                     if (dot.getSourceUnit() != null) {
                         actor.setLastAttacker(dot.getSourceUnit());
                     }
-                    // DoT is still damage to the protected unit: pass it through the shared resolver too.
-                    DamageApplication dotApplication = applyDirectDamage(
-                            round, dot.getSourceUnit(), actor, dotDmg, false, rng, events, false);
-                    dotDmg = dotApplication.primaryDamage();
+                    // Periodic damage is passive: it bypasses Belldandy's active-damage sharing.
+                    applyDirectDamage(round, dot.getSourceUnit(), actor, dotDmg, false, rng, events, false, false);
                     events.add(new BattleEventDto(
                             round, BattleEventType.DOT_TICK, actor.getUnitId(), actor.getUnitId(),
                             dotType.getDisplayName(), dotDmg, actor.getShield(), actor.getCurrentHp(),
@@ -1999,7 +1997,7 @@ public class CombatEngineService {
             return;
         }
         DamageResult counterDmg = computeDamage(defender, attacker, defender.getTemplate().passive2Value(), false, rng);
-        DamageApplication damage = applyDirectDamage(round, defender, attacker, counterDmg.damage(), counterDmg.crit(), rng, events);
+        DamageApplication damage = applyDirectDamage(round, defender, attacker, counterDmg.damage(), counterDmg.crit(), rng, events, false, false);
         long hpDamage = damage.primaryHpDamage();
         for (int i = 0; i < damage.secondaryKills(); i++) maybeTriggerExecuteHeal(round, defender, events);
         events.add(new BattleEventDto(
@@ -2238,19 +2236,26 @@ public class CombatEngineService {
     private record DamageApplication(long totalHpDamage, long primaryHpDamage, long primaryDamage, int secondaryKills,
                                      List<DamageRecipient> recipients) { }
 
-    /** Thor absorbs first; Belldandy then distributes damage from every damage source. */
+    /** Active attacks/artifact actions may share damage; passive damage must opt out explicitly. */
     private DamageApplication applyDirectDamage(int round, CombatUnit attacker, CombatUnit primaryTarget,
                                                 long rawDamage, boolean critical, Random rng, List<BattleEventDto> events) {
-        return applyDirectDamage(round, attacker, primaryTarget, rawDamage, critical, rng, events, true);
+        return applyDirectDamage(round, attacker, primaryTarget, rawDamage, critical, rng, events, true, true);
     }
 
-    /**
-     * Shared resolver for attacks, artifacts, Duel Disk, DoT, reflected and triggered true damage.
-     * Secondary reactions can be disabled for recursive damage (DoT/reflect/mark detonation).
-     */
     private DamageApplication applyDirectDamage(int round, CombatUnit attacker, CombatUnit primaryTarget,
                                                 long rawDamage, boolean critical, Random rng, List<BattleEventDto> events,
                                                 boolean triggerOnHitReactions) {
+        return applyDirectDamage(round, attacker, primaryTarget, rawDamage, critical, rng, events,
+                triggerOnHitReactions, true);
+    }
+
+    /**
+     * Shared damage resolver. Belldandy only shares damage from active actions against the opposing team;
+     * passive triggers, periodic damage and reflected damage are applied to their original target only.
+     */
+    private DamageApplication applyDirectDamage(int round, CombatUnit attacker, CombatUnit primaryTarget,
+                                                long rawDamage, boolean critical, Random rng, List<BattleEventDto> events,
+                                                boolean triggerOnHitReactions, boolean allowDamageShare) {
         long remaining = Math.max(0L, rawDamage);
         if (remaining == 0L) return new DamageApplication(0L, 0L, 0L, 0, List.of());
         Map<CombatUnit, Long> allocations = new LinkedHashMap<>();
@@ -2272,7 +2277,9 @@ public class CombatEngineService {
                 .sorted(Comparator.comparingInt(CombatUnit::getSlotIndex)).toList();
         // The barrier is a team aura; one ally's per-unit duration ticking down must not disable it
         // while another living ally still carries the active Kết Giới status.
-        boolean teamBarrierActive = livingTeam.stream().anyMatch(u -> u.hasStatus(StatusEffectType.DAMAGE_SHARE));
+        boolean hostileDamage = attacker == null || attacker.isPlayerSide() != primaryTarget.isPlayerSide();
+        boolean teamBarrierActive = allowDamageShare && hostileDamage
+                && livingTeam.stream().anyMatch(u -> u.hasStatus(StatusEffectType.DAMAGE_SHARE));
         if (remaining > 0L && teamBarrierActive) {
             List<CombatUnit> living = livingTeam;
             if (living.size() > 1) {
@@ -2318,12 +2325,14 @@ public class CombatEngineService {
                         "⚡ Thor hấp thu " + guardDamage + " sát thương cho " + recipient.getTemplate().name()));
             }
             if (sharedDamage > 0L) {
+                // Recipient damage is a result record, not a new attack by the original attacker.
+                // A null actor prevents the replay layer from animating an enemy/Belldandy hitting an ally.
                 events.add(new BattleEventDto(round, BattleEventType.PASSIVE_TRIGGER,
-                        attacker == null ? null : attacker.getUnitId(), recipient.getUnitId(),
+                        null, recipient.getUnitId(),
                         "Kết Giới Linh Hồn", sharedDamage, recipient.getShield(), recipient.getCurrentHp(),
-                        attacker == null ? 0 : attacker.getSkill1Cd(), attacker == null ? 0 : attacker.getSkill2Cd(), false, false,
-                        StatusEffectType.DAMAGE_SHARE, recipient.activeStatusList(), attacker == null ? List.of() : attacker.activeStatusList(),
-                        "🔗 Kết Giới Linh Hồn chuyển " + sharedDamage + " sát thương sang " + recipient.getTemplate().name()));
+                        0, 0, false, false,
+                        StatusEffectType.DAMAGE_SHARE, recipient.activeStatusList(), List.of(),
+                        "🔗 Kết Giới Linh Hồn phân bổ " + sharedDamage + " sát thương cho " + recipient.getTemplate().name()));
             }
             if (!recipient.isAlive()) {
                 if (triggerOnHitReactions && attacker != null && attacker.isAlive()) maybeTriggerSoulSever(round, attacker, recipient, rng, events);
@@ -2374,7 +2383,7 @@ public class CombatEngineService {
             return;
         }
         long reflectDmg = Math.max(1L, Math.round(directDamageTaken * TalentCode.THORNS_REFLECT.getSecondaryValue(grade)));
-        DamageApplication reflected = applyDirectDamage(round, defender, attacker, reflectDmg, false, rng, events, false);
+        DamageApplication reflected = applyDirectDamage(round, defender, attacker, reflectDmg, false, rng, events, false, false);
         long primaryReflectDamage = reflected.primaryDamage();
         events.add(new BattleEventDto(
                 round, BattleEventType.PASSIVE_TRIGGER, defender.getUnitId(), attacker.getUnitId(),
@@ -2457,7 +2466,7 @@ public class CombatEngineService {
             return;
         }
         DamageResult hit = computeDamage(actor, target, code.getSecondaryValue(grade), false, rng);
-        DamageApplication damage = applyDirectDamage(round, actor, target, hit.damage(), hit.crit(), rng, events);
+        DamageApplication damage = applyDirectDamage(round, actor, target, hit.damage(), hit.crit(), rng, events, false, false);
         long hpDamage = damage.primaryHpDamage();
         for (int i = 0; i < damage.secondaryKills(); i++) maybeTriggerExecuteHeal(round, actor, events);
         events.add(new BattleEventDto(
@@ -2654,7 +2663,7 @@ public class CombatEngineService {
             if (gojo.hasStatus(StatusEffectType.STUN) || gojo.hasStatus(StatusEffectType.FREEZE)) continue;
             if (checkDodge(round, gojo, actingEnemy, rng, events)) continue;
             DamageResult dmg = computeDamage(gojo, actingEnemy, kit.redCounterMult(), false, rng);
-            DamageApplication damage = applyDirectDamage(round, gojo, actingEnemy, dmg.damage(), dmg.crit(), rng, events);
+            DamageApplication damage = applyDirectDamage(round, gojo, actingEnemy, dmg.damage(), dmg.crit(), rng, events, false, false);
             long hpDamage = damage.primaryHpDamage();
             for (int i = 0; i < damage.secondaryKills(); i++) maybeTriggerExecuteHeal(round, gojo, events);
             actingEnemy.setLastAttacker(gojo);
@@ -2709,7 +2718,7 @@ public class CombatEngineService {
             if (kit == null || !kit.sixEyesUnlocked() || !gojo.isAlive() || !revivedUnit.isAlive()) continue;
             if (checkDodge(round, gojo, revivedUnit, rng, events)) continue;
             DamageResult dmg = computeDamage(gojo, revivedUnit, kit.sixEyesChaseMult(), false, rng);
-            DamageApplication damage = applyDirectDamage(round, gojo, revivedUnit, dmg.damage(), dmg.crit(), rng, events);
+            DamageApplication damage = applyDirectDamage(round, gojo, revivedUnit, dmg.damage(), dmg.crit(), rng, events, false, false);
             long hpDamage = damage.primaryHpDamage();
             for (int i = 0; i < damage.secondaryKills(); i++) maybeTriggerExecuteHeal(round, gojo, events);
             revivedUnit.setLastAttacker(gojo);
@@ -3013,7 +3022,7 @@ public class CombatEngineService {
         if (trueDmg <= 0L) {
             return;
         }
-        DamageApplication detonation = applyDirectDamage(round, triggerSource, markedTarget, trueDmg, false, rng, events, false);
+        DamageApplication detonation = applyDirectDamage(round, triggerSource, markedTarget, trueDmg, false, rng, events, false, false);
         long primaryDetonationDamage = detonation.primaryDamage();
         events.add(new BattleEventDto(
                 round, BattleEventType.PASSIVE_TRIGGER, triggerSource.getUnitId(), markedTarget.getUnitId(),
