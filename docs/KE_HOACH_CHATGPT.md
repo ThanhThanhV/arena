@@ -697,3 +697,11 @@ Chủ dự án duyệt bảng này rồi mới code.
 - CI run 50651513568: 347 tests, chỉ còn 1 failure độc lập OriginalHeroSourceCatalogTest hero 11512 (expected/actual type description mismatch). Không còn failure ở CombatEngineServiceTest.
 - Do Maven fail nên bước Node/Classic JavaScript syntax check bị skip; chưa thể ghi nhận CI tổng thể PASS và chưa nghiệm thu browser replay.
 - Trạng thái COMBAT-1: backend regression pass; FE grouping đã rà tĩnh, cần JS syntax/visual replay sau khi xử lý blocker CI độc lập.
+
+
+### COMBAT-1 — CI độc lập FE syntax (2026-12-20)
+- **Trạng thái:** 🟡 Backend regression đã pass theo suite trước; JavaScript syntax PASS; Maven CI còn blocker độc lập; browser replay chưa nghiệm thu.
+- Commit CI: `cc331ea9` tách `classic-js-check` thành job độc lập với Maven, để lỗi test Java không còn skip kiểm tra FE.
+- CI run #864 (`50652136959`): `classic-js-check` PASS toàn bộ `src/main/resources/static/classic/**/*.js`; Maven FAIL duy nhất tại `OriginalHeroSourceCatalogTest.catalogIdentityAndGameplayReferencesMatchTheOriginalTabHeroRowsForAllNinetySevenHeroes`, do `typeInfo` khác `s_HeroTypeInfo` ở hero 11512. Rà soát đối chiếu đủ 97 record cho thấy có 8 hero có khác biệt `typeInfo`; không sửa dữ liệu hoặc làm yếu test khi chưa xác định hợp đồng của trường mô tả này.
+- FE đã rà tĩnh: event `DAMAGE_SHARED` có actor null, được buffer/gộp vào hành động nguồn; không có actor Belldandy đánh đồng minh. Browser replay chưa chạy.
+- Chỉ cập nhật `v2-classic`; không đụng `master`.
