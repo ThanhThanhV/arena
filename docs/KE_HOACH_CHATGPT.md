@@ -712,3 +712,10 @@ Chủ dự án duyệt bảng này rồi mới code.
 - Mục đích: kết quả test chia sát thương Belldandy/Thor không bị che bởi failure catalog 11512. Chờ CI run mới xác nhận PASS.
 - Rà soát call-site: DoT, phản kích, thorns, pursuit, Gojo phản chuyển-hách/Lục Nhãn và Ấn Ký Sứ Đồ đều truyền `allowDamageShare=false`; basic attack, active skill, artifact và Duel Disk đi resolver mặc định cho phép chia sẻ. Thor guard phân bổ trước, sau đó mới chia phần damage còn lại.
 - Sai khác `typeInfo` có 8/97 record (11512, 11513, 22404, 22407, 22513, 23508, 52501, 52510); không thuộc COMBAT-1, không chỉnh dữ liệu nguồn hay làm yếu assertion. Browser replay vẫn chưa được thực hiện.
+
+
+### COMBAT-1 — xác nhận CI run #867 (2026-12-21)
+- **Trạng thái:** 🟡 Backend regression và FE syntax đã PASS; full Maven suite còn 1 blocker dữ liệu độc lập; browser replay chưa thực hiện.
+- Run `50652880068`: `combat-regression` chạy `mvn -B -Dtest=CombatEngineServiceTest test` PASS; `classic-js-check` PASS; full `test` FAIL.
+- Log full suite: 347 tests, 1 failure, 0 errors, 2 skipped. Failure duy nhất: `OriginalHeroSourceCatalogTest.catalogIdentityAndGameplayReferencesMatchTheOriginalTabHeroRowsForAllNinetySevenHeroes` — hero 11512 expected `Chiến Binh (Kế thừa, bộc phát)` nhưng catalog là `Chiến Binh (Tự trị liệu, kế thừa, bộc phát)`. Không có failure combat; không tự ý sửa catalog hoặc làm yếu assertion khi chưa xác minh nguồn hợp đồng.
+- Kết luận COMBAT-1: test backend chuyên biệt và cú pháp toàn bộ JS Classic đã được CI xác nhận. Chưa thể kết luận hoạt ảnh đúng trực quan vì chưa replay browser. Giữ task mở tới khi replay thực tế; chỉ làm trên `v2-classic`, không cập nhật `master`.
