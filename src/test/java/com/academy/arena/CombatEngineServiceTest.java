@@ -2,6 +2,7 @@ package com.academy.arena;
 
 import com.academy.arena.domain.catalog.GameCatalog;
 import com.academy.arena.domain.catalog.HeroTemplate;
+import com.academy.arena.domain.catalog.OriginalBufferCatalog;
 import com.academy.arena.domain.enums.BattleEventType;
 import com.academy.arena.domain.enums.Faction;
 import com.academy.arena.domain.enums.StatusEffectType;
@@ -879,6 +880,18 @@ class CombatEngineServiceTest {
 
         assertEquals(9_500L, thor.getCurrentHp(), "Thor must absorb 50% of the incoming damage");
         assertEquals(9_500L, protectedAlly.getCurrentHp(), "Protected ally must take only the remaining 50%");
+    }
+
+
+    @Test
+    void bufferType49MapsByNameWithoutTreatingEveryType49AsSoulBarrier() {
+        var soulBarrier = new OriginalBufferCatalog.BufferEntry(
+                44506310L, 1, "Kết Giới Linh Hồn", 1, 49, 2, 76, 1, 0, "#44506310");
+        var guardShield = new OriginalBufferCatalog.BufferEntry(
+                44403110L, 1, "Khiên đỡ đòn", 1, 49, 99, 0, 1, 0, "#44403110");
+
+        assertEquals(StatusEffectType.DAMAGE_SHARE, OriginalBufferCatalog.mapToStatusEffect(soulBarrier));
+        assertEquals(StatusEffectType.SHIELD, OriginalBufferCatalog.mapToStatusEffect(guardShield));
     }
 
 }
