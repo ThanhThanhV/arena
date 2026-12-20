@@ -1485,9 +1485,11 @@ public class CombatEngineService {
             if (targetDied) {
                 maybeTriggerExecuteHeal(round, actor, events);
             }
-        } else if (actor.isAlive()) {
-            applyOnHitTalents(round, actor, target, damage.primaryDamage(), rng, events);
-            applyTransformOnHitEffects(round, actor, target, dmg.crit(), rng, events);
+        } else {
+            if (actor.isAlive()) {
+                applyOnHitTalents(round, actor, target, damage.primaryDamage(), rng, events);
+                applyTransformOnHitEffects(round, actor, target, dmg.crit(), rng, events);
+            }
             maybeTriggerHpThresholdTransform(round, target, events);
         }
         maybeTriggerLifeSteal(round, actor, damage.totalHpDamage(), events);
@@ -1738,10 +1740,12 @@ public class CombatEngineService {
                 killedCount += resolveBatchDefeats(round, defeatedTargets, rng, events, postHitReactions);
             }
             for (SkillHitRecord hr : skillHitRecords) {
-                if (actor.isAlive() && hr.target().isAlive()) {
-                    counterDefenders.add(hr.target());
-                    applyOnHitTalents(round, actor, hr.target(), hr.primaryDamage(), rng, postHitReactions);
-                    applyTransformOnHitEffects(round, actor, hr.target(), hr.dmg().crit(), rng, postHitReactions);
+                if (hr.target().isAlive()) {
+                    if (actor.isAlive()) {
+                        counterDefenders.add(hr.target());
+                        applyOnHitTalents(round, actor, hr.target(), hr.primaryDamage(), rng, postHitReactions);
+                        applyTransformOnHitEffects(round, actor, hr.target(), hr.dmg().crit(), rng, postHitReactions);
+                    }
                     maybeTriggerHpThresholdTransform(round, hr.target(), postHitReactions);
                 }
             }
@@ -2012,8 +2016,8 @@ public class CombatEngineService {
             if (handleUnitDefeated(round, attacker, rng, events, true)) {
                 maybeTriggerExecuteHeal(round, defender, events);
             }
-        } else if (defender.isAlive()) {
-            applyOnHitTalents(round, defender, attacker, damage.primaryDamage(), rng, events);
+        } else {
+            if (defender.isAlive()) applyOnHitTalents(round, defender, attacker, damage.primaryDamage(), rng, events);
             maybeTriggerHpThresholdTransform(round, attacker, events);
         }
     }
@@ -2447,8 +2451,9 @@ public class CombatEngineService {
             if (died) {
                 maybeTriggerExecuteHeal(round, actor, events);
             }
-        } else if (actor.isAlive()) {
-            applyOnHitTalents(round, actor, target, damage.primaryDamage(), rng, events);
+        } else {
+            if (actor.isAlive()) applyOnHitTalents(round, actor, target, damage.primaryDamage(), rng, events);
+            maybeTriggerHpThresholdTransform(round, target, events);
         }
         if (actor.isAlive()) maybeTriggerPursuits(round, actor, died, hit.crit(), foes, rng, events);
     }
@@ -2642,8 +2647,8 @@ public class CombatEngineService {
                 if (handleUnitDefeated(round, actingEnemy, rng, events)) {
                     break;
                 }
-            } else if (gojo.isAlive()) {
-                applyOnHitTalents(round, gojo, actingEnemy, damage.primaryDamage(), rng, events);
+            } else {
+                if (gojo.isAlive()) applyOnHitTalents(round, gojo, actingEnemy, damage.primaryDamage(), rng, events);
                 maybeTriggerHpThresholdTransform(round, actingEnemy, events);
             }
         }
@@ -2903,15 +2908,17 @@ public class CombatEngineService {
             }
             for (BerserkHit bh : hitList) {
                 CombatUnit target = bh.target();
-                if (actor.isAlive() && target.isAlive()) {
-                    applyOnHitTalents(round, actor, target, bh.primaryDamage(), rng, postReactions);
-                    if (rng.nextDouble() < tk.asukaMarkChance()) {
+                if (target.isAlive()) {
+                    if (actor.isAlive()) {
+                        applyOnHitTalents(round, actor, target, bh.primaryDamage(), rng, postReactions);
+                    }
+                    if (actor.isAlive() && rng.nextDouble() < tk.asukaMarkChance()) {
                         int stacks = target.addApostleMark(actor, tk.asukaMarkCritResistDown(), tk.asukaMarkDetonateHpPct());
                         if (stacks >= 8) {
                             maybeDetonateApostleMarks(round, actor, target, rng, postReactions, false);
                         }
                     }
-                    if (bh.dmg().crit() && target.isAlive()) {
+                    if (actor.isAlive() && bh.dmg().crit() && target.isAlive()) {
                         maybeDetonateApostleMarks(round, actor, target, rng, postReactions, true);
                     }
                     if (target.isAlive()) {
