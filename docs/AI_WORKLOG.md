@@ -2497,3 +2497,12 @@ Branch: `v2-classic`
 - Xác định nguyên nhân hiển thị: `applyDirectDamage` phát `PASSIVE_TRIGGER` theo từng recipient trước event BASIC_ATTACK/ACTIVE_SKILL/ULTIMATE; nhánh FE `PASSIVE_TRIGGER` coi mỗi event là một đòn đánh phản kích, khiến attacker vung đòn lặp lại.
 - Sửa `src/main/resources/static/classic/screens/battle.js`: buffer event của `Kết Giới Linh Hồn` và `Tia Chớp Hiệp Trợ`, kèm death event tương ứng, rồi gộp với event tấn công gốc. `performAction`/`makeHitter` do đó phát một animation attacker và đồng bộ hit lên mọi recipient.
 - Đây là sửa UI playback, không đổi damage calculation/resolver. Commit FE: `50ec42be1bbe49e43f83b322be89daa0f18b83aa`. CI run `50646298567` đang chạy tại thời điểm ghi log; chưa xác nhận browser playback.
+
+
+## 2026-12-20 — COMBAT-1 follow-up: mọi nguồn sát thương đi qua Damage Resolver
+- Rà lại các điểm gọi `.applyDamage()` trong CombatEngineService: chỉ còn điểm apply trung tâm bên trong `applyDirectDamage`; DoT, Thorns reflect và Apostle Mark detonation trước đó bypass resolver đã được chuyển vào resolver.
+- DoT tick giờ chia cho toàn đội; event DOT_TICK ghi nhận phần damage thực phân bổ lên mục tiêu gốc. Thorns/Ấn Ký true damage cũng chia, nhưng tắt secondary on-hit reactions để tránh đệ quy phản thương/kích nổ.
+- Điều kiện Kết Giới chuyển từ kiểm tra status riêng trên primary target sang kiểm tra aura trên toàn đội: chỉ cần một đồng minh còn sống còn DAMAGE_SHARE thì damage được phân phối cho toàn bộ đồng minh còn sống. Có test cover trường hợp status target đã tick hết.
+- FE artifact/Duel Disk trước đây bị ngắt nhóm khi các PASSIVE_TRIGGER recipient events xen giữa những event ARTIFACT_SKILL/DUEL_DISK_SKILL; đồng thời artifact recipient events có actorUnitId null nên không được buffer. Sửa buffer không phụ thuộc actor ID, gom toàn bộ recipient + per-target hit vào một cast; multi-target hero attacks cũng giữ shared events trong cùng animation group. DoT và passive damage gom cả damage/death events cùng impact.
+- Regression test mới: DoT 300 damage chia đều cho 3 đồng minh (100 mỗi người), xác nhận hai event recipient Kết Giới và primary DOT_TICK 100.
+- CI run `50648797184` cho code HEAD `e901dad` đang chạy; kết quả chưa được xác nhận. Các commit code của follow-up được push trực tiếp lên `v2-classic`; không sửa `master`.
