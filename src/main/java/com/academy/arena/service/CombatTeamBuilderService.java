@@ -784,6 +784,7 @@ public class CombatTeamBuilderService {
             if (originalSkillAdapter != null) {
                 unit.setGojoKit(originalSkillAdapter.buildGojoKit(profileData));
                 unit.setThorAssistSpec(originalSkillAdapter.buildThorAssistSpec(profileData));
+                unit.setSoulBarrierExpireHealPct(originalSkillAdapter.buildSoulBarrierExpireHealPct(profileData));
                 unit.setTransformKit(originalSkillAdapter.buildTransformKit(profileData, "sanim_" + activeModelId));
             }
             units.add(unit);

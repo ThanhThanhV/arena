@@ -290,6 +290,26 @@ public class OriginalHeroSkillAdapter {
     }
 
     /**
+     * Belldandy — Ánh Sáng Thiên Giới (TAB_Skill 4450631..4450638): từ Lv2 "Sau khi Kết Giới mất đi,
+     * tất cả đội hồi HP bằng X% lực công" (82% → 118%). Đọc thẳng X từ mô tả của cấp đang mở.
+     */
+    public double buildSoulBarrierExpireHealPct(OriginalHeroCombatProfileService.CombatProfileDto profile) {
+        if (profile == null || profile.skills() == null) return 0.0;
+        return profile.skills().stream()
+                .filter(slot -> slot.unlocked() && slot.groupId() == 445063L && slot.sourceSkill() != null)
+                .max(java.util.Comparator.comparingInt(slot -> slot.sourceSkill().level()))
+                .map(slot -> parseSoulBarrierExpireHealPct(slot.sourceSkill().description()))
+                .orElse(0.0);
+    }
+
+    public static double parseSoulBarrierExpireHealPct(String desc) {
+        if (desc == null) return 0.0;
+        Matcher m = Pattern.compile("kết giới mất đi[^%]*?hồi\\s*hp\\s*bằng\\s*(\\d+(?:[.,]\\d+)?)\\s*%\\s*lực\\s*công",
+                Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE).matcher(desc.toLowerCase(Locale.ROOT));
+        return m.find() ? Double.parseDouble(m.group(1).replace(',', '.')) / 100.0 : 0.0;
+    }
+
+    /**
      * Thor (43513), TAB_Skill 4351341..4351348. Lv1-2 bảo hộ 1 đồng minh hàng sau,
      * Lv3-8 bảo hộ 2; hấp thu 50%, tăng miễn sát thương cho mục tiêu từ Lv2 và cho Thor từ Lv4.
      */

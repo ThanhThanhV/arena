@@ -875,3 +875,9 @@
 ## QUY ƯỚC thêm theo yêu cầu chủ dự án (2026-12-21) — KHÔNG có trong bản gốc
 - **Điều trả (Nghiên Cứu):** "Đặt vào nhanh" nhận tướng ≤5★ (gốc ≤3★). "Điều trả nhanh" gom 1★–2★, **toàn bộ** 4★–5★ rảnh, và 3★ dư trên 20 con mỗi hệ (gốc: chỉ 1★–2★ + 3★ dư). BE vốn cho điều trả ≤6★.
 - **Chế độ nhận tướng khi Triệu Hồi / Triệu Hồi Hệ / Thẻ Hệ / Rương điểm:** `?storage=HERO|SHARD` (`OriginalSummonStorageService`). SHARD = tách mỗi tướng thành đúng số mảnh ghép lại tướng đó (mảnh 1.600.000 + ID tướng, số mảnh theo `OriginalBagService.shardRequirementForStar`) và cất vào Túi → Mảnh; bỏ qua giới hạn ô kho tướng. FE: nút "Nhận tướng vào: Kho Anh Hùng / Lưu Kho (mảnh)" trên `UICall` và tab Triệu Hồi của `UIHighCall` (lưu theo trình duyệt).
+
+### QUY ƯỚC — Kết Giới Linh Hồn (Belldandy) hồi máu khi tan & chống xử lý tử vong kép (2026-12-21)
+- Nguồn: TAB_Skill 4450632..4450638 "Sau khi Kết Giới mất đi, tất cả đội hồi HP bằng 82%→118% lực công" (đọc trực tiếp % từ mô tả cấp đang mở; Lv1 không có).
+- Kết Giới là hào quang toàn đội: "mất đi" = không còn đồng đội SỐNG nào mang DAMAGE_SHARE (hết lượt hoặc bị xua tan). Kiểm tra sau mỗi lượt hành động; mỗi lần thi triển chỉ hồi 1 lần, hồi cho mọi đồng đội còn sống theo lực công hiện tại của Belldandy (vẫn hồi kể cả khi Belldandy đã ngã — hiệu ứng nằm trên buff của đồng đội).
+- Server gốc không có trong APK, nên các điểm trên là QUY ƯỚC.
+- Một đơn vị đã phát DEATH thì không xử lý hạ gục lần 2 (cờ defeatResolved, xóa khi hồi sinh): tránh DEATH kép / đếm mạng kép / tung lại xác suất hồi sinh khi phần ST chia sẻ hạ một mục tiêu AoE đã trúng trước đó.

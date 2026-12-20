@@ -324,6 +324,8 @@ public class CombatEngineService {
                             cc, actor.activeStatusList(), actor.activeStatusList(),
                             actor.getTemplate().name() + " bị " + cc.getDisplayName() + ", bỏ qua lượt!"
                     ));
+                    checkSoulBarrierExpiry(round, playerUnits, events);
+                    checkSoulBarrierExpiry(round, enemyUnits, events);
                     continue;
                 }
 
@@ -362,6 +364,8 @@ public class CombatEngineService {
                 actor.tickStatusesEndOfTurn();
                 maybeTickTimedTransformExpiry(round, actor, events);
                 syncActorEndOfTurnStatuses(events, turnStartEventIdx, actor);
+                checkSoulBarrierExpiry(round, playerUnits, events);
+                checkSoulBarrierExpiry(round, enemyUnits, events);
 
                 // Gojo Satoru (525171): khi địch hành động, Gojo phe đối diện lập tức phản kích bằng Thuật thức Phản Chuyển-Hách
                 if (actedThisTurn && actor.isAlive() && hasAlive(playerUnits) && hasAlive(enemyUnits)) {
@@ -2232,6 +2236,36 @@ public class CombatEngineService {
                         + " trạng thái xấu của " + ally.getTemplate().name());
     }
 
+    /**
+     * Belldandy Lv2+: Kết Giới Linh Hồn là hào quang toàn đội — khi không còn đồng đội sống nào mang Kết Giới
+     * (hết lượt hoặc bị xua tan) thì cả đội hồi HP bằng X% lực công của Belldandy, đúng 1 lần cho mỗi lần thi triển.
+     */
+    private void checkSoulBarrierExpiry(int round, List<CombatUnit> team, List<BattleEventDto> events) {
+        if (team == null || team.isEmpty()) return;
+        boolean active = team.stream().anyMatch(u -> u.isAlive() && u.hasStatus(StatusEffectType.DAMAGE_SHARE));
+        for (CombatUnit caster : team) {
+            if (caster.getSoulBarrierExpireHealPct() <= 0.0) continue;
+            if (active) {
+                caster.setSoulBarrierArmed(true);
+                continue;
+            }
+            if (!caster.isSoulBarrierArmed()) continue;
+            caster.setSoulBarrierArmed(false);
+            long amount = Math.max(1L, Math.round(caster.getEffectiveAtk() * caster.getSoulBarrierExpireHealPct()));
+            for (CombatUnit ally : team) {
+                if (!ally.isAlive()) continue;
+                long healed = ally.heal(amount);
+                events.add(new BattleEventDto(
+                        round, BattleEventType.HEAL, caster.getUnitId(), ally.getUnitId(),
+                        "Kết Giới Linh Hồn", healed, ally.getShield(), ally.getCurrentHp(),
+                        caster.getSkill1Cd(), caster.getSkill2Cd(), false, false, null,
+                        ally.activeStatusList(), caster.activeStatusList(),
+                        "🔗 Kết Giới Linh Hồn tan biến: " + ally.getTemplate().name() + " hồi " + healed + " HP"
+                                + " (" + Math.round(caster.getSoulBarrierExpireHealPct() * 100) + "% lực công)"));
+            }
+        }
+    }
+
     private record DamageRecipient(CombatUnit unit, long allocatedDamage, long hpDamage, boolean primary) { }
     private record DamageApplication(long totalHpDamage, long primaryHpDamage, long primaryDamage, int secondaryKills,
                                      List<DamageRecipient> recipients) { }
@@ -2532,7 +2566,9 @@ public class CombatEngineService {
     private boolean handleUnitDefeatedSplit(int round, CombatUnit unit, Random rng,
                                             List<BattleEventDto> deathOut, List<BattleEventDto> reactionOut,
                                             boolean diedDuringOwnTurn) {
-        if (unit.isAlive()) {
+        // Một đơn vị đã phát DEATH (vd: chết vì phần ST chia sẻ giữa chiêu AoE) không được xử lý hạ gục lần 2:
+        // tránh DEATH kép, đếm mạng kép và tung lại xác suất hồi sinh.
+        if (unit.isAlive() || unit.isDefeatResolved()) {
             return false;
         }
         boolean blocked = unit.isReviveBlocked(round);
@@ -2566,6 +2602,7 @@ public class CombatEngineService {
                 return false;
             }
         }
+        unit.markDefeatResolved();
         deathOut.add(deathEvent(round, unit));
         triggerGojoSixEyesOnEnemyDeath(round, unit, reactionOut);
         if (!blocked && unit.hasTalent(TalentCode.HOLY_SPIRIT) && !unit.isHolySpiritUsed() && !unit.isSoulBanned()) {

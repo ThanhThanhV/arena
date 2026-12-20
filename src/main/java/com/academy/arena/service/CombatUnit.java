@@ -173,6 +173,11 @@ public class CombatUnit {
     private final Map<StatusEffectType, ActiveStatus> statuses = new EnumMap<>(StatusEffectType.class);
     private final Map<TalentCode, Integer> talents = new EnumMap<>(TalentCode.class);
     private boolean resurrectionUsed = false;
+    /** Đã phát DEATH và xử lý hạ gục (hồi sinh/Thánh Linh/Vinh Quang) — chặn xử lý lần 2 khi bị chia sát thương. */
+    private boolean defeatResolved = false;
+    /** Belldandy (445063 Lv2+): % lực công hồi cho cả đội khi Kết Giới Linh Hồn mất đi. */
+    private double soulBarrierExpireHealPct = 0.0;
+    private boolean soulBarrierArmed = false;
     // ---- Trạng thái thiên phú gốc HVBV ----
     private final boolean magicDamage;
     /** Hiệu ứng thiên phú có thời hạn, không thể thanh tẩy / xóa (Miễn S.Thương, Anh Dũng, Chuyên Chú, Hồi Âm, Giáng Lâm). */
@@ -812,7 +817,20 @@ public class CombatUnit {
         this.resurrectionUsed = true;
     }
 
+    public boolean isDefeatResolved() { return defeatResolved; }
+
+    public void markDefeatResolved() { this.defeatResolved = true; }
+
+    public double getSoulBarrierExpireHealPct() { return soulBarrierExpireHealPct; }
+
+    public void setSoulBarrierExpireHealPct(double pct) { this.soulBarrierExpireHealPct = Math.max(0.0, pct); }
+
+    public boolean isSoulBarrierArmed() { return soulBarrierArmed; }
+
+    public void setSoulBarrierArmed(boolean armed) { this.soulBarrierArmed = armed; }
+
     public long revive(long hpAmount) {
+        this.defeatResolved = false;
         this.currentHp = Math.min(maxHp, Math.max(1L, hpAmount));
         this.soulPending = false;
         cleanseDebuffs(10);
@@ -1187,6 +1205,7 @@ public class CombatUnit {
         );
         copy.setGojoKit(gojoKit);
         copy.setThorAssistSpec(thorAssistSpec);
+        copy.setSoulBarrierExpireHealPct(soulBarrierExpireHealPct);
         copy.setTransformKit(transformKit);
         copy.setPassiveCounterChance(passiveCounterChance);
         return copy;

@@ -107,6 +107,29 @@ class OriginalHeroSkillCombatTest {
     }
 
     @Test
+    void belldandyBarrierExpiryHealFollowsOriginalSkillLevels() {
+        assertEquals(0.0, OriginalHeroSkillAdapter.parseSoulBarrierExpireHealPct(
+                "Thi triển ánh sáng Thiên Giới, tăng 10% miễn S.Thương ma pháp, kèm hiệu quả {Kết Giới Linh Hồn} cho toàn thể phe ta, chia đều ST tấn công tất cả đơn vị phe ta chịu, duy trì 2 lượt"), 1e-9);
+        assertEquals(0.82, OriginalHeroSkillAdapter.parseSoulBarrierExpireHealPct(
+                "Thi triển ánh sáng Thiên Giới, tăng 10% miễn S.Thương ma pháp, kèm hiệu quả {Kết Giới Linh Hồn} cho toàn thể phe ta, chia đều ST tấn công tất cả đơn vị phe ta chịu, duy trì 2 lượt; Sau khi Kết Giới mất đi, tất cả đội hồi HP bằng 82% lực công"), 1e-9);
+        assertEquals(1.18, OriginalHeroSkillAdapter.parseSoulBarrierExpireHealPct(
+                "Thi triển ánh sáng Thiên Giới, tăng 18% miễn S.Thương ma pháp, kèm hiệu quả {Kết Giới Linh Hồn} cho toàn thể phe ta, chia đều ST tấn công tất cả đơn vị phe ta chịu, duy trì 2 lượt; Sau khi Kết Giới mất đi, tất cả đội hồi HP bằng 118% lực công"), 1e-9);
+
+        // Hồ sơ thật từ TAB gốc: % hồi đúng theo cấp skill 445063 đang mở
+        var profile = combatProfileService.buildSyntheticProfile(44506L, 100, 10, 5);
+        var slot = profile.skills().stream()
+                .filter(s -> s.unlocked() && s.groupId() == 445063L && s.sourceSkill() != null)
+                .findFirst().orElseThrow();
+        double expected = slot.sourceSkill().level() >= 2
+                ? new double[]{0, 0.82, 0.98, 1.02, 1.06, 1.10, 1.14, 1.18}[Math.min(8, slot.sourceSkill().level()) - 1]
+                : 0.0;
+        assertTrue(expected > 0.0, "High-star Belldandy must have the Lv2+ barrier-expiry heal unlocked (skill lv " + slot.sourceSkill().level() + ")");
+        assertEquals(expected, skillAdapter.buildSoulBarrierExpireHealPct(profile), 1e-9);
+        assertEquals(0.0, skillAdapter.buildSoulBarrierExpireHealPct(combatProfileService.buildSyntheticProfile(43513L, 100, 10, 5)), 1e-9,
+                "Only Belldandy carries the barrier-expiry heal");
+    }
+
+    @Test
     void executesCanonicalOriginalHeroesWithRealStatsSkillsAndFactionAuraInCombat() {
         PlayerProfile player = bootstrapService.getOrCreateDefaultPlayer();
         player.setFormationPattern(FormationPattern.APK_RING_WIND);

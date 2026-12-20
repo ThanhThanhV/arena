@@ -14,6 +14,7 @@ import com.academy.arena.service.CombatUnit;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.ArrayList;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -933,4 +934,69 @@ class CombatEngineServiceTest {
                 "The original target must receive the full passive DoT amount");
     }
 
+
+    @Test
+    void aoeSharedDamageNeverResolvesTheSameDefeatTwice() {
+        // Chiêu AoE trúng E_0 trước (còn sống), rồi phần ST chia sẻ từ đòn vào E_1/E_6 hạ E_0:
+        // E_0 chỉ được phát DEATH / xử lý hạ gục đúng 1 lần.
+        HeroTemplate tohka = catalog.getHero("DIV_TOHKA");
+        HeroTemplate kira = catalog.getHero("CMB_KIRA");
+        FactionAuraDto none = new FactionAuraDto("None", "", 0, 0, 0);
+        int scenariosWithDeaths = 0;
+        for (int atk = 200; atk <= 4000; atk += 100) {
+            for (int hp : new int[]{3000, 6000, 12000}) {
+                CombatUnit p = new CombatUnit("P_0", true, 0, tohka, 20, 2, false,
+                        new HeroStatsDto(900_000, atk, 200, 250, 0.0, 4000));
+                List<CombatUnit> enemies = new ArrayList<>();
+                for (int slot : new int[]{0, 1, 6}) {
+                    CombatUnit e = new CombatUnit("E_" + slot, false, slot, kira, 20, 1, false,
+                            new HeroStatsDto(hp, 10, 50, 40, 0.0, 2000));
+                    e.applyStatus(StatusEffectType.DAMAGE_SHARE, 2, 0.10);
+                    enemies.add(e);
+                }
+                BattleReportDto report = combatEngine.simulate(1, "3x3", "AoE share defeat", "academy_courtyard",
+                        List.of(p), enemies, none, none, 7L);
+                Map<String, Long> deaths = report.events().stream()
+                        .filter(e -> e.type() == BattleEventType.DEATH)
+                        .collect(Collectors.groupingBy(BattleEventDto::targetUnitId, Collectors.counting()));
+                if (!deaths.isEmpty()) scenariosWithDeaths++;
+                int finalAtk = atk, finalHp = hp;
+                deaths.forEach((unitId, count) -> assertEquals(1L, count,
+                        unitId + " must die exactly once (atk=" + finalAtk + ", hp=" + finalHp + ")"));
+            }
+        }
+        assertTrue(scenariosWithDeaths > 30, "The sweep must actually exercise defeats");
+    }
+
+    @Test
+    void belldandyTeamHealsOnceWhenSoulBarrierFades() {
+        HeroTemplate hero = catalog.getHero("SCI_AEGIS");
+        HeroStatsDto stats = new HeroStatsDto(500_000, 1_000, 100, 40, 0.0, 1_000);
+        CombatUnit bell = new CombatUnit("P_0", true, 0, hero, 20, 1, false, stats);
+        CombatUnit a1 = new CombatUnit("P_1", true, 1, hero, 20, 1, false, stats);
+        CombatUnit a2 = new CombatUnit("P_6", true, 6, hero, 20, 1, false, stats);
+        bell.setSoulBarrierExpireHealPct(1.18);
+        for (CombatUnit u : List.of(bell, a1, a2)) {
+            u.applyStatus(StatusEffectType.DAMAGE_SHARE, 1, 0.10);
+            u.applyDamage(50_000L);
+        }
+        CombatUnit enemy = new CombatUnit("E_0", false, 0, hero, 20, 1, false,
+                new HeroStatsDto(5_000_000, 1, 100, 10, 0.0, 1_000));
+        FactionAuraDto none = new FactionAuraDto("None", "", 0, 0, 0);
+        BattleReportDto report = combatEngine.simulate(1, "3x3", "Belldandy barrier heal", "academy_courtyard",
+                List.of(bell, a1, a2), List.of(enemy), none, none, 20261221L);
+
+        List<BattleEventDto> heals = report.events().stream()
+                .filter(e -> e.type() == BattleEventType.HEAL && "Kết Giới Linh Hồn".equals(e.skillName()))
+                .toList();
+        assertEquals(3, heals.size(), "Every living ally heals exactly once when the barrier fades");
+        assertEquals(Set.of("P_0", "P_1", "P_6"), heals.stream().map(BattleEventDto::targetUnitId).collect(Collectors.toSet()));
+        long expected = Math.round(bell.getEffectiveAtk() * 1.18);
+        assertTrue(heals.stream().allMatch(h -> h.amount() == expected && "P_0".equals(h.actorUnitId())),
+                "Heal = 118% of Belldandy ATK (" + expected + ")");
+        int healIdx = report.events().indexOf(heals.get(0));
+        assertTrue(report.events().subList(healIdx, report.events().size()).stream()
+                        .noneMatch(e -> e.type() == BattleEventType.DAMAGE_SHARED),
+                "Damage is no longer shared after the barrier faded");
+    }
 }
