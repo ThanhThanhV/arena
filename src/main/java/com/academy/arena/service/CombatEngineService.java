@@ -2236,14 +2236,18 @@ public class CombatEngineService {
                                                 long rawDamage, boolean critical, Random rng, List<BattleEventDto> events) {
         long remaining = Math.max(1L, rawDamage);
         Map<CombatUnit, Long> allocations = new LinkedHashMap<>();
-        CombatUnit guardSource = null;
+        Map<CombatUnit, Long> guardAllocations = new LinkedHashMap<>();
+        Map<CombatUnit, Long> shareAllocations = new LinkedHashMap<>();
         CombatUnit.ActiveStatus guard = primaryTarget.getStatus(StatusEffectType.DAMAGE_GUARD);
         if (guard != null && guard.getSourceUnit() != null) {
             CombatUnit candidate = guard.getSourceUnit();
             if (candidate.isAlive() && candidate != primaryTarget && candidate.isPlayerSide() == primaryTarget.isPlayerSide()) {
-                guardSource = candidate;
                 long intercepted = Math.min(remaining, Math.max(0L, Math.round(remaining * Math.max(0.0, Math.min(1.0, guard.getValue())))));
-                if (intercepted > 0L) { allocations.merge(guardSource, intercepted, Long::sum); remaining -= intercepted; }
+                if (intercepted > 0L) {
+                    guardAllocations.merge(candidate, intercepted, Long::sum);
+                    allocations.merge(candidate, intercepted, Long::sum);
+                    remaining -= intercepted;
+                }
             }
         }
         if (remaining > 0L && primaryTarget.hasStatus(StatusEffectType.DAMAGE_SHARE)) {
@@ -2253,7 +2257,10 @@ public class CombatEngineService {
                 long each = remaining / living.size(), remainder = remaining % living.size();
                 for (int i = 0; i < living.size(); i++) {
                     long share = each + (i < remainder ? 1L : 0L);
-                    if (share > 0L) allocations.merge(living.get(i), share, Long::sum);
+                    if (share > 0L) {
+                        shareAllocations.merge(living.get(i), share, Long::sum);
+                        allocations.merge(living.get(i), share, Long::sum);
+                    }
                 }
             } else allocations.merge(primaryTarget, remaining, Long::sum);
         } else if (remaining > 0L) allocations.merge(primaryTarget, remaining, Long::sum);
@@ -2269,14 +2276,24 @@ public class CombatEngineService {
             long hpLoss = recipient.getLastHpDamageDealt(); boolean primary = recipient == primaryTarget;
             recipients.add(new DamageRecipient(recipient, allocated, hpLoss, primary)); totalHpDamage += hpLoss;
             if (primary) { primaryHpDamage = hpLoss; continue; }
-            boolean intercepted = recipient == guardSource;
-            events.add(new BattleEventDto(round, BattleEventType.PASSIVE_TRIGGER,
-                    attacker == null ? null : attacker.getUnitId(), recipient.getUnitId(),
-                    intercepted ? "Tia Chớp Hiệp Trợ" : "Kết Giới Linh Hồn", allocated, recipient.getShield(), recipient.getCurrentHp(),
-                    attacker == null ? 0 : attacker.getSkill1Cd(), attacker == null ? 0 : attacker.getSkill2Cd(), false, false,
-                    intercepted ? StatusEffectType.DAMAGE_GUARD : StatusEffectType.DAMAGE_SHARE,
-                    recipient.activeStatusList(), attacker == null ? List.of() : attacker.activeStatusList(),
-                    (intercepted ? "⚡ Thor hấp thu " : "🔗 Kết Giới Linh Hồn chuyển ") + allocated + " sát thương sang " + recipient.getTemplate().name()));
+            long guardDamage = guardAllocations.getOrDefault(recipient, 0L);
+            long sharedDamage = shareAllocations.getOrDefault(recipient, 0L);
+            if (guardDamage > 0L) {
+                events.add(new BattleEventDto(round, BattleEventType.PASSIVE_TRIGGER,
+                        attacker == null ? null : attacker.getUnitId(), recipient.getUnitId(),
+                        "Tia Chớp Hiệp Trợ", guardDamage, recipient.getShield(), recipient.getCurrentHp(),
+                        attacker == null ? 0 : attacker.getSkill1Cd(), attacker == null ? 0 : attacker.getSkill2Cd(), false, false,
+                        StatusEffectType.DAMAGE_GUARD, recipient.activeStatusList(), attacker == null ? List.of() : attacker.activeStatusList(),
+                        "⚡ Thor hấp thu " + guardDamage + " sát thương cho " + recipient.getTemplate().name()));
+            }
+            if (sharedDamage > 0L) {
+                events.add(new BattleEventDto(round, BattleEventType.PASSIVE_TRIGGER,
+                        attacker == null ? null : attacker.getUnitId(), recipient.getUnitId(),
+                        "Kết Giới Linh Hồn", sharedDamage, recipient.getShield(), recipient.getCurrentHp(),
+                        attacker == null ? 0 : attacker.getSkill1Cd(), attacker == null ? 0 : attacker.getSkill2Cd(), false, false,
+                        StatusEffectType.DAMAGE_SHARE, recipient.activeStatusList(), attacker == null ? List.of() : attacker.activeStatusList(),
+                        "🔗 Kết Giới Linh Hồn chuyển " + sharedDamage + " sát thương sang " + recipient.getTemplate().name()));
+            }
             if (!recipient.isAlive()) {
                 if (attacker != null) maybeTriggerSoulSever(round, attacker, recipient, rng, events);
                 if (handleUnitDefeated(round, recipient, rng, events)) secondaryKills++;
