@@ -674,3 +674,12 @@ Chủ dự án duyệt bảng này rồi mới code.
 - FE: gộp recipient events vào cùng cast của đòn đánh, DoT, phản kích, Thần Khí và Duel Disk; nhóm các hit Thần Khí/Duel Disk có event chia sát thương xen giữa thành một lần cast, tránh phát lại hoạt ảnh/đếm lần kích hoạt theo từng người nhận.
 - Thêm regression test DoT 300 sát thương chia đều cho 3 đồng minh, bao gồm trường hợp status của mục tiêu gốc đã hết nhưng aura vẫn còn trên đồng minh khác.
 - Code commits: `80028ac`, `29e64c2`, `f246e38`, `3ed280c`, `49c84e4`, `426b12a`, `5b2a4d2`, `e901dad`. CI run `50648797184` đang chạy; chưa đánh dấu PASS cho tới khi có kết quả.
+
+
+### COMBAT-1 corrective follow-up — chỉ chia sẻ sát thương chủ động (2026-12-20)
+- **Trạng thái:** 🟡 Đã sửa code + regression, CI đang chạy; chưa nghiệm thu browser.
+- Thu hồi logic sai ở follow-up trước: DoT/Thorns/Ấn Ký không còn chia sát thương. Sát thương bị động như phản kích nội tại, truy kích, Gojo phản công và các proc bị động cũng không chia.
+- Chỉ các hành động chủ động gây sát thương lên phe đối diện mới được chia: đánh thường, KN1/KN2, Thần Khí và Duel Disk. Chặn chia nếu attacker cùng phe với mục tiêu; nguồn null hiện chỉ là Thần Khí/Duel Disk chủ động.
+- Thêm event riêng DAMAGE_SHARED với actorUnitId=null; FE chỉ áp dụng kết quả lên người nhận trong cùng impact của hành động gốc, không coi Belldandy/attacker là người đánh đồng minh. Áp dụng cùng quy tắc cho phần Thor hấp thu.
+- Regression: DoT 300 không chia và mục tiêu gốc nhận đủ 300; test phối hợp Thor + Belldandy vẫn kiểm tra recipient sharing. Cần bổ sung/đối chiếu thêm active action test sau khi CI xong.
+- Các thay đổi này thay thế nội dung follow-up trước đó nói DoT/Thorns/Ấn Ký được chia sẻ. Không sửa master.
