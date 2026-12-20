@@ -106,7 +106,7 @@ public class OriginalBufferCatalog {
             case 40 -> StatusEffectType.DEF_UP;
             case 46 -> StatusEffectType.POISON;
             case 48 -> StatusEffectType.BURN; // Lời nguyền (DoT nổ/rút máu theo lượt)
-            case 49 -> StatusEffectType.DAMAGE_SHARE; // Kết Giới Linh Hồn: chia đều sát thương toàn đội
+            case 49 -> lower.contains("kết giới linh hồn") ? StatusEffectType.DAMAGE_SHARE : mapByNameFallback(lower, entry.flag()); // Type 49 còn được dùng cho Khiên đỡ đòn
             case 56 -> StatusEffectType.FREEZE; // Giam cầm / Đóng băng
             case 63 -> StatusEffectType.ATK_DOWN; // Mù
             case 72 -> StatusEffectType.SPD_UP;
