@@ -898,7 +898,9 @@ class CombatEngineServiceTest {
         CombatUnit burned = new CombatUnit("E_0", false, 0, hero, 20, 1, false, enemyStats);
         CombatUnit ally1 = new CombatUnit("E_1", false, 1, hero, 20, 1, false, enemyStats);
         CombatUnit ally2 = new CombatUnit("E_2", false, 2, hero, 20, 1, false, enemyStats);
-        for (CombatUnit unit : List.of(burned, ally1, ally2)) {
+        // Simulate staggered per-unit duration expiry: the original target's copy has ticked off,
+        // but the team barrier remains active on the other living allies.
+        for (CombatUnit unit : List.of(ally1, ally2)) {
             unit.applyStatus(StatusEffectType.DAMAGE_SHARE, 2, 0.10);
         }
         burned.applyStatus(StatusEffectType.BURN, 2, 300.0);
