@@ -889,7 +889,7 @@ class CombatEngineServiceTest {
                 "The remaining half must be split across living allies without recursively re-splitting Thor's intercepted damage");
     }
     @Test
-    void belldandyBarrierSharesBurnDotAcrossTheWholeTeam() {
+    void belldandyBarrierDoesNotSharePassiveBurnDotDamage() {
         HeroTemplate hero = catalog.getHero("SCI_AEGIS");
         HeroStatsDto playerStats = new HeroStatsDto(500_000, 10, 100, 40, 0.0, 1_000);
         HeroStatsDto enemyStats = new HeroStatsDto(500_000, 10, 100, 50, 0.0, 1_000);
@@ -898,34 +898,28 @@ class CombatEngineServiceTest {
         CombatUnit burned = new CombatUnit("E_0", false, 0, hero, 20, 1, false, enemyStats);
         CombatUnit ally1 = new CombatUnit("E_1", false, 1, hero, 20, 1, false, enemyStats);
         CombatUnit ally2 = new CombatUnit("E_2", false, 2, hero, 20, 1, false, enemyStats);
-        // Simulate staggered per-unit duration expiry: the original target's copy has ticked off,
-        // but the team barrier remains active on the other living allies.
-        for (CombatUnit unit : List.of(ally1, ally2)) {
+        // A team barrier must not split passive damage-over-time ticks.
+        for (CombatUnit unit : List.of(burned, ally1, ally2)) {
             unit.applyStatus(StatusEffectType.DAMAGE_SHARE, 2, 0.10);
         }
         burned.applyStatus(StatusEffectType.BURN, 2, 300.0);
 
         FactionAuraDto none = new FactionAuraDto("None", "", 0, 0, 0);
         BattleReportDto report = combatEngine.simulate(
-                1, "DOT-SHARE", "DoT Damage Share", "academy_courtyard",
+                1, "DOT-NO-SHARE", "DoT Damage Is Not Shared", "academy_courtyard",
                 List.of(player), List.of(burned, ally1, ally2), none, none, 20261220L
         );
 
-        List<BattleEventDto> sharedDot = report.events().stream()
-                .filter(e -> e.round() == 1 && e.type() == BattleEventType.PASSIVE_TRIGGER
-                        && e.appliedStatus() == StatusEffectType.DAMAGE_SHARE
-                        && "Kết Giới Linh Hồn".equals(e.skillName()))
-                .toList();
-        assertEquals(Set.of("E_1", "E_2"), sharedDot.stream()
-                .map(BattleEventDto::targetUnitId).collect(Collectors.toSet()),
-                "A DoT tick must distribute its damage to every other living ally under the barrier");
-        assertEquals(200L, sharedDot.stream().mapToLong(BattleEventDto::amount).sum(),
-                "The two secondary recipients must receive two thirds of the 300 total DoT");
-        assertEquals(100L, report.events().stream()
+        assertTrue(report.events().stream().noneMatch(e ->
+                        e.round() == 1 && e.type() == BattleEventType.PASSIVE_TRIGGER
+                                && e.appliedStatus() == StatusEffectType.DAMAGE_SHARE
+                                && "Kết Giới Linh Hồn".equals(e.skillName())),
+                "Burn is passive damage and must not distribute damage to the target's teammates");
+        assertEquals(300L, report.events().stream()
                 .filter(e -> e.round() == 1 && e.type() == BattleEventType.DOT_TICK
                         && "E_0".equals(e.targetUnitId()) && e.appliedStatus() == StatusEffectType.BURN)
                 .mapToLong(BattleEventDto::amount).findFirst().orElse(0L),
-                "The original DoT event must show only the primary unit's allocated share");
+                "The original target must receive the full passive DoT amount");
     }
 
 }
