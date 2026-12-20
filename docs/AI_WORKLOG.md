@@ -2513,4 +2513,4 @@ Branch: `v2-classic`
 - BE: thêm cờ allowDamageShare độc lập với triggerOnHitReactions. DoT, Thorns, Apostle Mark detonation, passive counter, pursuit/proc và Gojo phản công/chase tắt share. Đánh thường, kỹ năng chủ động, Thần Khí và Duel Disk giữ share. Resolver chỉ chia damage hostile (attacker khác phe mục tiêu; nguồn null dành cho artifact/Duel Disk).
 - BE: recipient events của Belldandy và Thor chuyển sang DAMAGE_SHARED, actorUnitId=null, chỉ mang kết quả nhận sát thương. FE buffer event này cùng action gốc; không chạy nhánh animation PASSIVE_TRIGGER cho recipient.
 - Test: đổi regression DoT sang xác nhận không có DAMAGE_SHARED và DOT_TICK vẫn đủ 300; test phối hợp Thor/Belldandy hiện hữu tiếp tục xác nhận recipient sharing.
-- Commit code hiện tại nằm trên v2-classic; CI run mới 50650207916 đang in progress. Chưa xác nhận test pass/browser playback; không cập nhật master.
+- Commit code hiện tại nằm trên v2-classic; CI run mới 50650436224 đang in progress. Chưa xác nhận test pass/browser playback; không cập nhật master.
