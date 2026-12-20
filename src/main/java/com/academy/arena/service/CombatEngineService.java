@@ -274,7 +274,8 @@ public class CombatEngineService {
                     if (dot.getSourceUnit() != null) {
                         actor.setLastAttacker(dot.getSourceUnit());
                     }
-                    actor.applyDamage(dotDmg);
+                    // DoT is still damage to the protected unit: pass it through the shared resolver too.
+                    applyDirectDamage(round, dot.getSourceUnit(), actor, dotDmg, false, rng, events, false);
                     events.add(new BattleEventDto(
                             round, BattleEventType.DOT_TICK, actor.getUnitId(), actor.getUnitId(),
                             dotType.getDisplayName(), dotDmg, actor.getShield(), actor.getCurrentHp(),
@@ -2235,9 +2236,19 @@ public class CombatEngineService {
     private record DamageApplication(long totalHpDamage, long primaryHpDamage, long primaryDamage, int secondaryKills,
                                      List<DamageRecipient> recipients) { }
 
-    /** Thor absorbs first; Belldandy then distributes the remaining direct-attack damage. */
+    /** Thor absorbs first; Belldandy then distributes damage from every damage source. */
     private DamageApplication applyDirectDamage(int round, CombatUnit attacker, CombatUnit primaryTarget,
                                                 long rawDamage, boolean critical, Random rng, List<BattleEventDto> events) {
+        return applyDirectDamage(round, attacker, primaryTarget, rawDamage, critical, rng, events, true);
+    }
+
+    /**
+     * Shared resolver for attacks, artifacts, Duel Disk, DoT, reflected and triggered true damage.
+     * Secondary reactions can be disabled for recursive damage (DoT/reflect/mark detonation).
+     */
+    private DamageApplication applyDirectDamage(int round, CombatUnit attacker, CombatUnit primaryTarget,
+                                                long rawDamage, boolean critical, Random rng, List<BattleEventDto> events,
+                                                boolean triggerOnHitReactions) {
         long remaining = Math.max(0L, rawDamage);
         if (remaining == 0L) return new DamageApplication(0L, 0L, 0L, 0, List.of());
         Map<CombatUnit, Long> allocations = new LinkedHashMap<>();
@@ -2309,16 +2320,18 @@ public class CombatEngineService {
                         "🔗 Kết Giới Linh Hồn chuyển " + sharedDamage + " sát thương sang " + recipient.getTemplate().name()));
             }
             if (!recipient.isAlive()) {
-                if (attacker != null && attacker.isAlive()) maybeTriggerSoulSever(round, attacker, recipient, rng, events);
+                if (triggerOnHitReactions && attacker != null && attacker.isAlive()) maybeTriggerSoulSever(round, attacker, recipient, rng, events);
                 if (handleUnitDefeated(round, recipient, rng, events)) secondaryKills++;
             } else {
-                if (attacker != null && attacker.isAlive()) {
+                if (triggerOnHitReactions && attacker != null && attacker.isAlive()) {
                     applyOnHitTalents(round, attacker, recipient, allocated, rng, events);
                     applyTransformOnHitEffects(round, attacker, recipient, critical, rng, events);
                 }
                 maybeTriggerHpThresholdTransform(round, recipient, events);
             }
-            if (attacker != null && attacker.isAlive()) maybeTriggerThornsReflect(round, recipient, attacker, hpLoss, rng, events);
+            if (triggerOnHitReactions && attacker != null && attacker.isAlive()) {
+                maybeTriggerThornsReflect(round, recipient, attacker, hpLoss, rng, events);
+            }
         }
         return new DamageApplication(totalHpDamage, primaryHpDamage, primaryDamage, secondaryKills, List.copyOf(recipients));
     }
@@ -2355,11 +2368,11 @@ public class CombatEngineService {
             return;
         }
         long reflectDmg = Math.max(1L, Math.round(directDamageTaken * TalentCode.THORNS_REFLECT.getSecondaryValue(grade)));
-        attacker.applyDamage(reflectDmg);
-        attacker.setLastAttacker(defender);
+        DamageApplication reflected = applyDirectDamage(round, defender, attacker, reflectDmg, false, rng, events, false);
+        long primaryReflectDamage = reflected.primaryDamage();
         events.add(new BattleEventDto(
                 round, BattleEventType.PASSIVE_TRIGGER, defender.getUnitId(), attacker.getUnitId(),
-                TalentCode.THORNS_REFLECT.getDisplayName(), reflectDmg, attacker.getShield(), attacker.getCurrentHp(),
+                TalentCode.THORNS_REFLECT.getDisplayName(), primaryReflectDamage, attacker.getShield(), attacker.getCurrentHp(),
                 defender.getSkill1Cd(), defender.getSkill2Cd(), false, false, null,
                 attacker.activeStatusList(), defender.activeStatusList(),
                 "✴️ Thiên Phú [" + TalentCode.THORNS_REFLECT.getDisplayName() + "] của " + defender.getTemplate().name()
@@ -2994,10 +3007,11 @@ public class CombatEngineService {
         if (trueDmg <= 0L) {
             return;
         }
-        markedTarget.applyDamage(trueDmg);
+        DamageApplication detonation = applyDirectDamage(round, triggerSource, markedTarget, trueDmg, false, rng, events, false);
+        long primaryDetonationDamage = detonation.primaryDamage();
         events.add(new BattleEventDto(
                 round, BattleEventType.PASSIVE_TRIGGER, triggerSource.getUnitId(), markedTarget.getUnitId(),
-                "Ấn Ký Sứ Đồ", trueDmg, markedTarget.getShield(), markedTarget.getCurrentHp(),
+                "Ấn Ký Sứ Đồ", primaryDetonationDamage, markedTarget.getShield(), markedTarget.getCurrentHp(),
                 triggerSource.getSkill1Cd(), triggerSource.getSkill2Cd(), false, false, null,
                 markedTarget.activeStatusList(), triggerSource.activeStatusList(),
                 "💥 [Ấn Ký Sứ Đồ] x" + stacks + " phát nổ (" + (byCrit ? "bạo kích" : "đủ 8 tầng")
