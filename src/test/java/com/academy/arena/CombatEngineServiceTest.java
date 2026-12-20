@@ -911,7 +911,7 @@ class CombatEngineServiceTest {
         );
 
         assertTrue(report.events().stream().noneMatch(e ->
-                        e.round() == 1 && e.type() == BattleEventType.PASSIVE_TRIGGER
+                        e.round() == 1 && e.type() == BattleEventType.DAMAGE_SHARED
                                 && e.appliedStatus() == StatusEffectType.DAMAGE_SHARE
                                 && "Kết Giới Linh Hồn".equals(e.skillName())),
                 "Burn is passive damage and must not distribute damage to the target's teammates");
