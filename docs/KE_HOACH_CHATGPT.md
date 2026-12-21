@@ -843,3 +843,10 @@ Chủ dự án duyệt bảng này rồi mới code.
 - 🟢 Theo phản hồi mới nhất, giữ nguyên anchor chân mặc định (`pt: 3`), bỏ `pt: 2.9` và logic nội suy anchor.
 - 🟢 Chỉ giữ scale đồng đều `0.238` (1.7x) với `sbuff_21`; không đổi animation/anchor bằng thủ thuật khác, không thêm instance.
 - Code commit: `f078ac2c`.
+
+
+### 2026-12-21 — Shop Đặc Biệt: gói Thần Trang max cấp
+- 🟢 Đã thay bộ Ám Dạ đỏ 1★ sai đối tượng bằng đúng 4 món max cấp theo catalog gốc: `1400117` Súng Ion, `1400217` Áo Bảo Hộ, `1400317` Giày Chiến Ion, `1400417` Kính Bảo Hộ (đều phẩm 6 / 6★).
+- Giá gói giữ nguyên 10.000 KC; quà được tạo thành 4 `OriginalEquipmentInstance` thật, không đưa vào stack vật phẩm.
+- Đã cập nhật tên/miêu tả/icon gói, banner Shop Đặc Biệt (10 gói) và integration test xác minh ID + phẩm.
+- 🟡 Chưa chạy Maven/CI và chưa kiểm tra live trên trình duyệt.
