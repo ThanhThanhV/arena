@@ -1,3 +1,9 @@
+## 2026-12-21 — DEV: giữ nguyên liệu Phụ Linh ở mức 99.999
+- Trong `PlayerBootstrapService.applyDevResourceExtras()`, thêm item ID `1018` (Ma Tinh Phụ Linh) và `1019` (Đá Phụ Linh) vào danh sách dev keep-resources.
+- Khi `academy.dev.keep-resources=true`, tự cấp/nạp bù từng loại lên **99.999**; không trừ ngược nếu đang có nhiều hơn. Giữ nguyên ngoại lệ Xu Bảo Kiếm `1107` ở mức 9.999.
+- Không ảnh hưởng môi trường mặc định/production vì cờ `academy.dev.keep-resources` mặc định false.
+- Chỉ cập nhật `v2-classic`; chưa chạy CI ở thời điểm ghi log.
+
 ## 2026-12-21 — SHOP: thêm gói trọn bộ Trang Bị Đỏ vào Shop Đặc Biệt
 - Thêm danh mục `red_equip_set`, giá **10.000 Kim Cương**; mỗi bộ cấp 4 bản thể trang bị đỏ Ám Dạ đúng 4 slot gốc: Vũ Khí `1400112`, Phụ Kiện `1400412`, Giáp `1400212`, Giày `1400312`.
 - Dùng `OriginalRewardService.grant(...)` để tạo `OriginalEquipmentInstance` thật, không đưa trang bị vào túi đạo cụ dạng stack. Trừ KC và cấp thưởng trong cùng transaction; số lượng mua áp dụng theo số bộ.
