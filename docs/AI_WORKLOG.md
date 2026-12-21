@@ -2637,3 +2637,8 @@ Branch: `v2-classic`
 - Tổng đợt: **34 test mới PASS** trên **9 lớp regression**; 48/48 enum TalentCode có tham chiếu rõ ràng trong test source. Đã kiểm tra 4 cấp cho 16 stat talents, cùng các trigger chính (đầu trận/đầu lượt, sát thương điều kiện, hút máu, hồi sinh, tẩy debuff, khống chế, truy kích, chí mạng, DoT).
 - Không tuyên bố exhaustive pass cho mọi cấp và mọi tổ hợp của cả 48 thiên phú; task vẫn ở trạng thái đang làm, cần đợt kiểm tra tiếp theo cho tương tác chéo/edge cases và đối chiếu mô tả gốc.
 - Chỉ thêm test/docs trên `v2-classic`; không sửa `src/main`; không cập nhật `master`.
+
+
+## 2026-12-21 — COMBAT UI: ẩn thông báo khắc chế
+- Theo yêu cầu: giữ nguyên BE và dữ liệu `factionCounter`; chỉ bỏ hiển thị chữ “Khắc chế!” trên FE trong cả luồng event sát thương trực tiếp và luồng phát lại hitDamages.
+- Không thay đổi phép tính damage, buff/debuff, trạng thái hoặc event payload. Cần xác nhận CI `classic-js-check`; chưa kiểm tra browser playback.
