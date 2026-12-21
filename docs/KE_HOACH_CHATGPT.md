@@ -873,3 +873,8 @@ Chủ dự án duyệt bảng này rồi mới code.
 ### 2026-12-21 — Hotfix icon phái Bày trận
 - 🟢 Mapping icon phái chuyển sang `typeName`/`type` của hero-catalog, không đọc enum `HeroType` khác thứ tự.
 - 🟡 Cần kiểm tra runtime sau refresh; CI chưa xác nhận.
+
+
+### 2026-12-22 — Cân chỉnh icon phái Bày trận
+- 🟢 Thu nhỏ icon phái từ 36×36px xuống 32×32px để đồng cỡ hiển thị với icon hệ trên avatar.
+- 🟡 Chưa xác nhận runtime/CI sau cập nhật.
