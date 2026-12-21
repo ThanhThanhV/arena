@@ -133,7 +133,7 @@ export async function openSpecialShop() {
 
     const openBuyForProduct = async (product) => {
         const gems = Number(data?.gems || 0);
-        if (product.mode === 'RANDOM_SIGIL') {
+        if (product.mode === 'RANDOM_SIGIL' || product.mode === 'FIXED_PACK') {
             await openShopBuyModal({
                 name: product.name,
                 icon: `${ICON_ITEM}${product.icon}.png`,
@@ -250,7 +250,7 @@ export async function openSpecialShop() {
                 mountItem(itemSlot, itemCell({
                     icon: `${ICON_ITEM}${p.icon}.png`,
                     quality: p.quality,
-                    count: p.mode === 'RANDOM_SIGIL' ? '1' : 'Chọn',
+                    count: p.mode === 'RANDOM_SIGIL' ? '1' : (p.mode === 'FIXED_PACK' ? '1 bộ' : 'Chọn'),
                     size: 110,
                 }));
                 itemSlot.onclick = (ev) => {
@@ -280,7 +280,7 @@ export async function openSpecialShop() {
             const exBtn = cell.el('Button_exchange');
             if (exBtn) {
                 const tx = exBtn.querySelector('.hvu-text');
-                const label = p.mode === 'RANDOM_SIGIL' ? 'Mở ngay' : 'Chọn mua';
+                const label = p.mode === 'RANDOM_SIGIL' ? 'Mở ngay' : (p.mode === 'FIXED_PACK' ? 'Mua ngay' : 'Chọn mua');
                 if (tx) cell.text(tx, label);
                 else exBtn.textContent = label;
                 exBtn.onclick = (ev) => {
