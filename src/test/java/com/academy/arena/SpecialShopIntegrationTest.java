@@ -56,7 +56,7 @@ class SpecialShopIntegrationTest {
                 .andReturn().getResponse().getContentAsString();
         JsonNode ov = mapper.readTree(ovJson);
         JsonNode products = ov.path("products");
-        assertEquals(9, products.size(), "Shop Đặc Biệt phải có đúng 9 danh mục");
+        assertEquals(10, products.size(), "Shop Đặc Biệt phải có đúng 10 danh mục");
 
         List<String> expectedCats = List.of(
                 SpecialShopService.CAT_DUEL_DISK_LEGENDARY,
@@ -67,8 +67,10 @@ class SpecialShopIntegrationTest {
                 SpecialShopService.CAT_GOLD_SIGIL_RANDOM,
                 SpecialShopService.CAT_ORBMENT,
                 SpecialShopService.CAT_ORBMENT_GEM_MAX,
-                SpecialShopService.CAT_ORBMENT_MATERIAL
+                SpecialShopService.CAT_ORBMENT_MATERIAL,
+                SpecialShopService.CAT_RED_EQUIP_SET
         );
+        assertEquals(10_000L, products.get(9).path("priceGems").asLong());
         for (int i = 0; i < expectedCats.size(); i++) {
             assertEquals(expectedCats.get(i), products.get(i).path("categoryId").asText());
         }
