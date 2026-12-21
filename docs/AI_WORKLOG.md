@@ -2727,3 +2727,9 @@ Branch: `v2-classic`
 - Commit: `2e54d9ee`. Chưa có xác nhận runtime/CI cho thay đổi này.
 
 - Điều chỉnh tiếp theo theo phản hồi: tăng đồng đều từ 1.6x lên 1.7x, tức scale `0.238`; commit `ba07c54c`.
+
+
+## 2026-12-21 — CURSE anchor tinh chỉnh pt=2.9
+- `buffAnchorOffset` hỗ trợ giá trị thập phân trong đoạn 2..3 bằng nội suy tuyến tính giữa anchor body (2) và foot (3). `pt=2.9` tương ứng đi 90% quãng đường từ thân xuống chân; không bị hiểu thành foot tuyệt đối.
+- CURSE metadata đặt `pt: 2.9`, giữ scale `0.238` (1.7x) và `sbuff_21`. Các giá trị pt nguyên hiện tại giữ nguyên hành vi.
+- Commit: `3e108871`.
