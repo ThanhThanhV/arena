@@ -20,6 +20,7 @@ public enum StatusEffectType {
     BURN("Thiêu Đốt", "🔥", false, false, true),
     BLEED("Chảy Máu", "🩸", false, false, true),
     POISON("Trúng Độc", "☠️", false, false, true),
+    CURSE("Lời Nguyền", "🕯️", false, false, true),
     DEF_DOWN("Phá Giáp", "💔", false, false, false),
     ATK_DOWN("Giảm Công", "⬇️", false, false, false),
     SPD_DOWN("Giảm Tốc", "🐌", false, false, false),
