@@ -285,7 +285,11 @@ export class SpineStage {
             y: follow ? (follow.y + oy) : y,
             scale, sx: 1, flip, alpha: 1, rot: rotation || 0,
             follow, ox, oy, clipRect,
-            rise: rise ? { duration: Math.max(0.2, Number(rise.duration) || 0.733), distance: Number(rise.distance) || 140, elapsed: 0 } : null,
+            rise: rise ? {
+                duration: Math.max(0.2, Number(rise.duration) || 1.05),
+                distance: Number(rise.distance) || 140,
+                elapsed: (Math.max(0, Number(rise.phase) || 0) % 1) * Math.max(0.2, Number(rise.duration) || 1.05),
+            } : null,
             _lastTrackEntry: entry,
             _onComplete: onComplete,
             _loop: loop,
@@ -319,10 +323,13 @@ export class SpineStage {
             a.y = a.follow.y + (a.oy || 0);
             a.alpha = a.follow.alpha ?? 1;
         }
-        // CURSE: lặp chu kỳ bay từ chân lên đầu; tọa độ sân dùng gốc dưới-trái.
+        // CURSE: mỗi luồng bóng có phase riêng, bay từ chân lên đầu rồi mờ đi trước khi lặp.
         if (a.rise && a.follow) {
             a.rise.elapsed = (a.rise.elapsed + dt) % a.rise.duration;
-            a.y += a.rise.distance * (a.rise.elapsed / a.rise.duration);
+            const progress = a.rise.elapsed / a.rise.duration;
+            a.y += a.rise.distance * progress;
+            const fade = Math.max(0, Math.min(1, progress / 0.16, (1 - progress) / 0.2));
+            a.alpha *= fade;
         }
         if (a.hidden || a.alpha <= 0) return;
         if (!a.paused) a.st.update(dt);
