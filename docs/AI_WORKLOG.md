@@ -2718,3 +2718,10 @@ Branch: `v2-classic`
 - Phản hồi runtime: bản 3 luồng + dịch chuyển skeleton làm hiệu ứng tệ hơn. Xác định sai lầm: cộng transform Y cho toàn bộ skeleton `sbuff_21` trong khi chưa xác minh hệ tọa độ/animation gốc; không được tiếp tục tinh chỉnh dựa trên phỏng đoán.
 - Đã rollback riêng thay đổi thử nghiệm ở `battle.js` và `spine-stage.js`; CURSE trở lại một Spine actor theo anchor/scale cấu hình metadata. Giữ nguyên icon `buff_48`, mapping CURSE và logic combat.
 - Commits rollback: `44acbf02`, `c3ea6e6c`. VFX vẫn chưa đạt yêu cầu; cần tra cứu cách game gốc gọi `GetBuffEffectPos`/BuffPoint và metadata `animation_config.lua`, kiểm tra sprite/atlas thực tế rồi mới triển khai lại.
+
+
+## 2026-12-21 — CURSE VFX: tăng scale đồng đều, neo chân
+- Theo xác nhận mới nhất: hình dạng/animation `sbuff_21` hiện tại đã đúng; chỉ cần phóng to và hạ vị trí xuống chân, không tạo nhiều instance, không thêm chuyển động rise/fade tự dựng.
+- `battle.js`: scale CURSE từ `0.14` lên `0.224` (tỉ lệ 1.6x đồng đều vì Spine nhận một giá trị scale duy nhất); anchor riêng CURSE dùng BuffPoint=3 (foot), các trạng thái khác giữ nguyên `meta.pt`.
+- Giữ nguyên asset, animation, flip, follow, z-order và toàn bộ logic combat.
+- Commit: `2e54d9ee`. Chưa có xác nhận runtime/CI cho thay đổi này.
