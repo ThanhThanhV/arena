@@ -825,3 +825,8 @@ Chủ dự án duyệt bảng này rồi mới code.
 - Chờ kiểm tra trực quan trong trận; chưa đánh dấu nghiệm thu.
 
 - Điều chỉnh tiếp theo theo phản hồi: tăng đồng đều từ 1.6x lên 1.7x, tức scale `0.238`; commit `ba07c54c`.
+
+
+### 2026-12-21 – CURSE anchor pt=2.9
+- 🟡 Hỗ trợ nội suy anchor thập phân giữa body (pt=2) và foot (pt=3); Lời Nguyền dùng `pt: 2.9`, tức 90% về phía chân. Scale `0.238` và asset giữ nguyên. Commit `3e108871`.
+- Cần kiểm tra trực quan trong trận.
