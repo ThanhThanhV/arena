@@ -2722,6 +2722,8 @@ Branch: `v2-classic`
 
 ## 2026-12-21 — CURSE VFX: tăng scale đồng đều, neo chân
 - Theo xác nhận mới nhất: hình dạng/animation `sbuff_21` hiện tại đã đúng; chỉ cần phóng to và hạ vị trí xuống chân, không tạo nhiều instance, không thêm chuyển động rise/fade tự dựng.
-- `battle.js`: scale CURSE từ `0.14` lên `0.224` (tỉ lệ 1.6x đồng đều vì Spine nhận một giá trị scale duy nhất); anchor riêng CURSE dùng BuffPoint=3 (foot), các trạng thái khác giữ nguyên `meta.pt`.
+- `battle.js`: scale CURSE từ `0.14` lên `0.238` (tỉ lệ 1.7x đồng đều vì Spine nhận một giá trị scale duy nhất); anchor riêng CURSE dùng BuffPoint=3 (foot), các trạng thái khác giữ nguyên `meta.pt`.
 - Giữ nguyên asset, animation, flip, follow, z-order và toàn bộ logic combat.
 - Commit: `2e54d9ee`. Chưa có xác nhận runtime/CI cho thay đổi này.
+
+- Điều chỉnh tiếp theo theo phản hồi: tăng đồng đều từ 1.6x lên 1.7x, tức scale `0.238`; commit `ba07c54c`.
