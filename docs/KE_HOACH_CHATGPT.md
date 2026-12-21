@@ -820,6 +820,8 @@ Chủ dự án duyệt bảng này rồi mới code.
 
 
 ### 2026-12-21 – CURSE VFX: chỉnh đúng theo phản hồi
-- 🟡 `sbuff_21` được giữ nguyên; scale đồng đều `0.14 → 0.224` (1.6x), neo riêng Lời Nguyền từ BuffPoint thân (`2`) xuống BuffPoint chân (`3`).
+- 🟡 `sbuff_21` được giữ nguyên; scale đồng đều `0.14 → 0.238` (1.7x), neo riêng Lời Nguyền từ BuffPoint thân (`2`) xuống BuffPoint chân (`3`).
 - Không tạo 3 luồng, không thêm rise/fade, không sửa renderer và không tác động combat. Commit `2e54d9ee`.
 - Chờ kiểm tra trực quan trong trận; chưa đánh dấu nghiệm thu.
+
+- Điều chỉnh tiếp theo theo phản hồi: tăng đồng đều từ 1.6x lên 1.7x, tức scale `0.238`; commit `ba07c54c`.
