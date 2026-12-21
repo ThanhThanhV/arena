@@ -1427,25 +1427,18 @@ export async function playBattle(report, opts) {
                 const oy = ay + (Number(meta.dy) || 0);
                 const scale = Number(meta.sc) || HERO_SCALE * 0.88;
                 if (code === 'CURSE') {
-                    // sbuff_21 là bóng ma dạng khói: phát 3 luồng độc lập, lệch nhịp,
-                    // mỗi luồng bắt đầu tại chân và bay xuyên lên vùng đầu.
-                    const curseScale = Math.max(scale, 0.24);
-                    const riseDistance = Math.max(130, Math.min(220, (unit.h || 160) * 0.9));
-                    entry.fx = [-1, 0, 1].map((lane, index) => stage.addEffect(
-                        data, 'animation', unit.actor.x + ox, unit.actor.y + oy, {
-                            scale: curseScale,
-                            flip: !unit.playerSide,
-                            z: meta.z,
-                            loop: true,
-                            follow: unit.actor,
-                            ox: ox + lane * 18 * dir,
-                            // Bone sbuff_21 đặt ở y=150, scale bone=3; triệt offset bone
-                            // để tâm bóng khởi hành đúng tại foot anchor, không phải giữa thân.
-                            oy: oy - (450 * curseScale),
-                            rise: { duration: 1.05, distance: riseDistance, phase: index / 3 },
-                        }),
-                    ).filter(Boolean);
-                    if (unit._hudHidden) entry.fx.forEach(fx => { fx.hidden = true; });
+                    // sbuff_21 is already animated; keep one native Spine instance at its configured anchor.
+                    entry.fx = stage.addEffect(data, 'animation', unit.actor.x + ox, unit.actor.y + oy, {
+                        scale,
+                        flip: !unit.playerSide,
+                        z: meta.z,
+                        loop: true,
+                        follow: unit.actor,
+                        ox,
+                        oy,
+                    });
+                    if (entry.fx && unit._hudHidden) entry.fx.hidden = true;
+                } else {
                 } else {
                     entry.fx = stage.addEffect(data, 'animation', unit.actor.x + ox, unit.actor.y + oy, {
                         scale,
