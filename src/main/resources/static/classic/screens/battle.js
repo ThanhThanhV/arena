@@ -1751,7 +1751,7 @@ export async function playBattle(report, opts) {
         el.className = `cb-num ${cls}`;
         el.textContent = text;
         const a = unit.actor;
-        // Giãn tầng rõ rệt để số sát thương, Khắc chế! và chữ Buff/Debuff không bao giờ chồng lên nhau
+        // Giãn tầng rõ rệt để số sát thương và chữ Buff/Debuff không bao giờ chồng lên nhau
         const lane = (unit._floatSeq = ((unit._floatSeq || 0) + 1) % 3);
         let yOff;
         let xOff = (lane - 1) * 18 + (Math.random() * 10 - 5);
@@ -1868,7 +1868,6 @@ export async function playBattle(report, opts) {
             playSfx('heal');
         } else if (hpDelta < 0) {
             floatNum(t, ev.crit ? `Bạo -${Math.abs(hpDelta)}` : `-${Math.abs(hpDelta)}`, ev.crit ? 'crit' : 'dmg');
-            if (ev.factionCounter) floatNum(t, 'Khắc chế!', 'counter');
             playSfx(ev.crit ? 'crit' : 'hit');
             if (t.actor && !t.actor.dead && hpAfter > 0) play(t, 'behit');
             if (shieldDelta < 0) {
@@ -1883,7 +1882,6 @@ export async function playBattle(report, opts) {
             playSfx('shield');
         } else if (shieldDelta < 0) {
             floatNum(t, `Hấp thụ -${Math.abs(shieldDelta)}`, 'absorb');
-            if (ev.factionCounter) floatNum(t, 'Khắc chế!', 'counter');
             if (t.actor && !t.actor.dead && hpAfter > 0) play(t, 'behit');
             if (ev.appliedStatus && ev.appliedStatus !== 'SHIELD') floatStatus(t, ev.appliedStatus);
             playSfx('hit');
@@ -2481,7 +2479,6 @@ export async function playBattle(report, opts) {
                         } else {
                             floatNum(t, h.crit ? `Bạo -${delta}` : `-${delta}`, h.crit ? 'crit' : 'dmg');
                         }
-                        if (isFirstHit && h.factionCounter) floatNum(t, 'Khắc chế!', 'counter');
                         playSfx(h.crit ? 'crit' : 'hit');
                     }
                     if (!pureAbsorb && isFinal && totalShieldLoss > 0 && p.absorbShown === 0) {
