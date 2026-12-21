@@ -78,6 +78,32 @@ class TalentConditionalDamageRegressionTest {
                 "PHANTOM_STEP Grade IV secondary value should reduce damage from DAMAGE_AMP bearer");
     }
 
+    @Test
+    void soulBanishIncreasesDamageAgainstHolySpiritTargets() {
+        long baseline = firstDamage(Map.of(TalentCode.SOUL_BANISH, 4), Map.of(), 61L);
+        long againstHolySpirit = firstDamage(
+                Map.of(TalentCode.SOUL_BANISH, 4),
+                Map.of(TalentCode.HOLY_SPIRIT, 4),
+                61L
+        );
+
+        assertTrue(againstHolySpirit > baseline * 1.30,
+                "SOUL_BANISH Grade IV should add its conditional 36% damage against HOLY_SPIRIT");
+    }
+
+    @Test
+    void soulSeverIncreasesDamageAgainstResurrectionTargets() {
+        long baseline = firstDamage(Map.of(TalentCode.SOUL_SEVER, 4), Map.of(), 67L);
+        long againstResurrection = firstDamage(
+                Map.of(TalentCode.SOUL_SEVER, 4),
+                Map.of(TalentCode.RESURRECTION, 4),
+                67L
+        );
+
+        assertTrue(againstResurrection > baseline * 1.15,
+                "SOUL_SEVER Grade IV should add its conditional 21% damage against RESURRECTION");
+    }
+
     private long firstDamage(Map<TalentCode, Integer> attackerTalents,
                              Map<TalentCode, Integer> defenderTalents,
                              long seed) {
