@@ -733,6 +733,7 @@ Chủ dự án duyệt bảng này rồi mới code.
 - Mở rộng `TalentConditionalDamageRegressionTest` thêm SOUL_BANISH/SOUL_SEVER — CI run `50732082224` PASS 6/6.
 - `TalentPhysicalMagicDefenseRegressionTest` kiểm tra IRON_WALL/MAGIC_WARD/DIVINE_PARDON — CI run `50732111254` PASS 3/3.
 - `TalentMagicAndUltimateRegressionTest` kiểm tra GREED/ULT_RECAST — CI run `50732188818` PASS 2/2.
-- Thêm `TalentPursuitAndHealingRegressionTest` cho COMBO_STRIKE/CRIT_PURSUIT giới hạn 2 lần mỗi lượt, SHOCKWAVE và SACRED_MEND; chờ CI.
+- Thêm `TalentPursuitAndHealingRegressionTest` cho COMBO_STRIKE/CRIT_PURSUIT giới hạn 2 lần mỗi lượt, SHOCKWAVE và SACRED_MEND. CI run `50732444867`: class này PASS 3/3; full Maven 384 tests, 1 failure duy nhất ở `OriginalHeroSourceCatalogTest` hero 11512, 2 skipped; combat-regression và JS syntax PASS.
+- Đối chiếu test source với enum: đã có tham chiếu rõ ràng tới 48/48 mã thiên phú trong 11 test classes (gồm test cũ và 8 lớp regression mới). Điều này xác nhận không còn mã nào hoàn toàn vắng khỏi test source; không đồng nghĩa mọi điều kiện/giá trị/interaction đã được exhaustive-tested. Cần tiếp tục rà soát coverage theo từng mô tả và các cấp.
 - Không suy diễn PASS từ việc mã có trong enum hoặc runtime source. Sau khi CI xác nhận batch này, tiếp tục các nhóm sát thương theo điều kiện, hồi sinh, khống chế, thanh tẩy mục tiêu và truy kích với seed xác định và assertion event/HP/trạng thái.
 - Không cập nhật `master`; tuyệt đối không thay đổi production code trong task này.
