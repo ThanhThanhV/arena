@@ -2704,3 +2704,11 @@ Branch: `v2-classic`
 - Chu kỳ bay `0.733s` đồng bộ với animation 11 frame của sprite.
 - Bổ sung tùy chọn `rise` chỉ cho effect có follow; các effect khác giữ nguyên. Không đổi logic sát thương/stack/tick.
 - Cần xác nhận trực quan trong trận về scale/điểm neo; CI đang chờ kết quả.
+
+
+## 2026-12-21 — FIX CURSE VFX: bóng đen bay từ chân lên đầu
+- Rà lại implementation sau phản hồi chưa đạt: phát hiện CURSE đang neo theo BuffPoint=2 (giữa thân), chỉ tạo một Spine actor; do đó bóng không xuất phát từ chân và không tạo được nhiều luồng bóng như ảnh tham chiếu.
+- Sửa `battle.js`: riêng CURSE chuyển sang BuffPoint=3 (foot), tăng scale tối thiểu lên 0.24, tạo 3 instance `sbuff_21` lệch ngang và lệch phase; mỗi instance đi từ chân lên vùng đầu. Cleanup cũ hỗ trợ array nên khi hết trạng thái/thanh tẩy/tướng chết vẫn dọn đủ 3 actor.
+- Sửa `spine-stage.js`: rise nhận phase ban đầu; từng luồng fade ở đầu/cuối chu kỳ, tránh bật/tắt đột ngột khi reset từ đầu.
+- Không sửa icon `buff_48.png`, enum CURSE, stack, damage, tick hoặc logic combat khác. Chỉ sửa VFX.
+- Commit: `981f8629` (battle.js), `5960901e` (spine-stage.js). Chờ CI và kiểm tra trực quan trong trận; chưa đánh dấu nghiệm thu hình ảnh.
