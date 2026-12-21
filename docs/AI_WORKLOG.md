@@ -2621,3 +2621,11 @@ Branch: `v2-classic`
 - Tính đến commit `06d2b72`, có 30 test mới PASS qua CI trên 8 test classes regression. Đã so sánh source enum với 11 test classes (8 mới + 3 cũ): cả 48/48 mã đều có tham chiếu rõ ràng trong test source. Đây là mức phủ tham chiếu, không phải bằng chứng mọi cấp/điều kiện/tổ hợp đã được kiểm chứng hết.
 - Full suite từng xuất hiện lỗi integration HTTP 409/500 ở các run khác nhau, nhưng run mới nhất chỉ còn lỗi catalog hero 11512. Các lỗi integration không liên quan test thiên phú; chưa thay đổi code để che hoặc sửa chúng.
 - Chỉ thêm test/docs trên `v2-classic`; không sửa `src/main`, không cập nhật `master`.
+
+
+## 2026-12-21 — TALENT-48: kiểm thử đủ bốn cấp chỉ số
+- CI run `50732841676`: `Talent48CatalogAndStatRegressionTest` PASS 7/7, bao gồm kiểm tra cả 4 cấp cho 16 mã có hiệu ứng chỉ số vô điều kiện (tổng 64 tổ hợp mã/cấp được assert trực tiếp).
+- Full Maven: 385 tests, 1 failure duy nhất ở `OriginalHeroSourceCatalogTest` hero 11512 type-description mismatch; 0 errors, 2 skipped. `combat-regression` PASS; `classic-js-check` PASS.
+- Tổng test mới PASS qua CI: 31 (8 lớp regression). Test source có tham chiếu tới 48/48 mã enum. Đây là độ phủ mã/nhánh kiểm tra, không phải exhaustive proof mọi interaction ở mọi cấp.
+- Thêm `TalentCriticalRegressionTest` cho FURY_CRIT, BRUTAL_CRIT, CRIT_WARD; chờ CI.
+- Không thay đổi `src/main`; chỉ test/docs trên `v2-classic`; không cập nhật `master`.
