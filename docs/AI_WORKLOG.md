@@ -2673,3 +2673,11 @@ Branch: `v2-classic`
 - Bổ sung tùy chọn `rise` cho `SpineStage.addEffect` và áp dụng riêng cho CURSE: phát 3 lớp bóng đen lệch pha, bay dần lên, trôi ngang nhẹ và mờ dần; các buff/debuff khác giữ nguyên luồng cũ.
 - Khi CURSE hết hạn/thanh tẩy hoặc unit chết, toàn bộ particle được dọn cùng status effect. Không thay đổi backend damage/tick/stack.
 - Cần CI `classic-js-check` và kiểm tra browser để xác nhận tốc độ, kích thước và độ rõ của bóng đen; chưa tuyên bố đã pass.
+
+
+### 2026-12-21 – Sửa đúng asset hình ảnh Lời Nguyền
+- Đối chiếu trực tiếp sprite sheet/Spine atlas `sbuff_1..50`: `sbuff_26` chứa animation 24 frame gồm các vệt đen/tím kéo dọc, phù hợp hiệu ứng bóng đen bốc lên trong ảnh tham chiếu; `sbuff_48` chỉ là hiệu ứng khác, không phải hình ảnh Lời Nguyền.
+- `STATUS_META.CURSE` giữ icon trạng thái `buff_48.png` nhưng đổi Spine animation sang `sbuff_26`.
+- Bỏ cách nhân 3 bản sao và chuyển động bay tự dựng; dùng animation gốc `sbuff_26` neo tại đầu tướng, loop độc lập trên từng mục tiêu.
+- Gỡ phần hỗ trợ `rise` vừa thêm trong SpineStage vì không còn cần thiết.
+- Chỉ thay phần hiển thị; không đổi logic sát thương, stack hoặc tick. Cần kiểm tra trực quan trong trận để tinh chỉnh scale/anchor; CI chưa xác nhận.
