@@ -740,3 +740,8 @@ Chủ dự án duyệt bảng này rồi mới code.
 - Tổng đợt hiện tại: 34 test mới PASS qua CI, 9 test classes regression. 48/48 mã có tham chiếu trong test source. Cần giữ trạng thái task 🟡/đang làm vì chưa exhaustive-test từng cấp và mọi interaction; không kết luận 48/48 đã được chứng minh đúng tuyệt đối.
 - Không suy diễn PASS từ việc mã có trong enum hoặc runtime source. Sau khi CI xác nhận batch này, tiếp tục các nhóm sát thương theo điều kiện, hồi sinh, khống chế, thanh tẩy mục tiêu và truy kích với seed xác định và assertion event/HP/trạng thái.
 - Không cập nhật `master`; tuyệt đối không thay đổi production code trong task này.
+
+
+## 2026-12-21 — COMBAT UI: ẩn thông báo khắc chế
+- Theo yêu cầu: giữ nguyên BE và dữ liệu `factionCounter`; chỉ bỏ hiển thị chữ “Khắc chế!” trên FE trong cả luồng event sát thương trực tiếp và luồng phát lại hitDamages.
+- Không thay đổi phép tính damage, buff/debuff, trạng thái hoặc event payload. Cần xác nhận CI `classic-js-check`; chưa kiểm tra browser playback.
