@@ -1041,9 +1041,9 @@ export async function playBattle(report, opts) {
         const preloadTasks = [];
         preloadTasks.push(stage.loadData(`uieffect_${vModelId}`, UI_FX_DIR).then((vData) => {
             if (!vData || closed) return;
-            const vAnim = reliefSnap
-                ? (vData.findAnimation('holdon') ? 'holdon' : vData.animations[0]?.name)
-                : (vData.findAnimation('light') ? 'light' : (vData.findAnimation('holdon') ? 'holdon' : vData.animations[0]?.name));
+            const vAnim = vData.findAnimation('holdon')
+                ? 'holdon'
+                : (vData.findAnimation('light') ? 'light' : vData.animations[0]?.name);
             vehicleFxActor = stage.addEffect(vData, vAnim, VEH_FIGHT_X, VEH_FIGHT_Y, { scale: 0.36, loop: true, hold: true, z: -2 });
         }).catch(() => {}));
         if (needBuff241) {
