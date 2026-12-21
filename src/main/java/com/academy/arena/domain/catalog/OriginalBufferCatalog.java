@@ -108,7 +108,7 @@ public class OriginalBufferCatalog {
             case 39 -> StatusEffectType.PROVOKED;
             case 40 -> StatusEffectType.DEF_UP;
             case 46 -> StatusEffectType.POISON;
-            case 48 -> StatusEffectType.BURN; // Lời nguyền (DoT nổ/rút máu theo lượt)
+            case 48 -> StatusEffectType.CURSE; // Lời nguyền: trạng thái DoT riêng, không gộp với Thiêu Đốt
             case 56 -> StatusEffectType.FREEZE; // Giam cầm / Đóng băng
             case 63 -> StatusEffectType.ATK_DOWN; // Mù
             case 72 -> StatusEffectType.SPD_UP;
