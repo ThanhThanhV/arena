@@ -86,8 +86,8 @@ public class PlayerBootstrapService {
     @Value("${academy.dev.player-level:0}")
     private int devPlayerLevel;
     public static final long DEV_REFILL_BELOW = 100_000_000L;
-    /** Các stack túi gốc được giữ ở chế độ dev; riêng Xu Bảo Kiếm (1107) tạm cấp 9.999 để test Tarot. */
-    private static final int[] DEV_KEPT_ITEM_STACK_IDS = { 8003, 8009, 8010, 8011, 8015, 1004, 1006, 1007, 1008, 1009, 1032, 1107 };
+    /** Các stack túi gốc được giữ ở chế độ dev; Xu Bảo Kiếm (1107) = 9.999, vật liệu Phụ Linh (1018/1019) = 99.999. */
+    private static final int[] DEV_KEPT_ITEM_STACK_IDS = { 8003, 8009, 8010, 8011, 8015, 1004, 1006, 1007, 1008, 1009, 1032, 1107, 1018, 1019 };
     private static final int MAX_BACKFILL_MEMO_ENTRIES = 10_000;
 
     /**
@@ -816,16 +816,19 @@ public class PlayerBootstrapService {
                     try {
                         jdbcTemplate.update(
                                 "INSERT INTO original_item_stacks (player_id, item_id, item_count, version) VALUES (?, ?, ?, 0)",
-                                p.getId(), itemId, itemId == 1107 ? 9_999L : full);
+                                p.getId(), itemId, itemId == 1107 ? 9_999L : (itemId == 1018 || itemId == 1019 ? 99_999L : full));
                     } catch (Exception ignored) {
                         // tranh chấp song song
                     }
                 }
                 if (missing.size() < DEV_KEPT_ITEM_STACK_IDS.length) {
                     jdbcTemplate.update(
-                            "UPDATE original_item_stacks SET item_count = CASE WHEN item_id = 1107 THEN 9999 ELSE ? END " +
+                            "UPDATE original_item_stacks SET item_count = CASE WHEN item_id = 1107 THEN 9999 " +
+                                    "WHEN item_id IN (1018, 1019) THEN 99999 ELSE ? END " +
                                     "WHERE player_id = ? AND item_id IN (" + idList + ") " +
-                                    "AND ((item_id = 1107 AND item_count < 9999) OR (item_id <> 1107 AND item_count < ?))",
+                                    "AND ((item_id = 1107 AND item_count < 9999) " +
+                                    "OR (item_id IN (1018, 1019) AND item_count < 99999) " +
+                                    "OR (item_id NOT IN (1107, 1018, 1019) AND item_count < ?))",
                             full, p.getId(), DEV_REFILL_BELOW);
                 }
             } catch (Exception ignored) {
