@@ -98,7 +98,7 @@ public class OriginalHeroFormationApiController {
             long reliefPower = Math.max(0L, built.totalPower() - mainSlotsPower);
             return new PowerPreviewDto(built.totalPower(), out, reliefPower);
         } catch (IllegalStateException ex) {
-            return new PowerPreviewDto(0L, List.of());
+            return new PowerPreviewDto(0L, List.of(), 0L);
         }
     }
 
