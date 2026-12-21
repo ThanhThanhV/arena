@@ -13,7 +13,7 @@ public enum StatusEffectType {
     DAMAGE_GUARD("Hiệp Trợ", "⚡", true, false, false),
     DAMAGE_REDUCTION("Miễn Sát Thương", "🛡️", true, false, false),
 
-    // 12 Debuffs
+    // 13 Debuffs
     STUN("Choáng", "⚡", false, true, false),
     FREEZE("Đóng Băng", "❄️", false, true, false),
     SILENCE("Câm Lặng", "🔇", false, true, false),
