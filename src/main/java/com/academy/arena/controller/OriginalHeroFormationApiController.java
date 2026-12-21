@@ -63,7 +63,7 @@ public class OriginalHeroFormationApiController {
     public record PowerPreviewSlot(int slotIndex, Long originalHeroInstanceId, long combatPower) {
     }
 
-    public record PowerPreviewDto(long totalPower, List<PowerPreviewSlot> slots) {
+    public record PowerPreviewDto(long totalPower, List<PowerPreviewSlot> slots, long reliefCombatPower) {
     }
 
     /**
@@ -73,7 +73,7 @@ public class OriginalHeroFormationApiController {
     @PostMapping("/preview-power")
     public PowerPreviewDto previewPower(@RequestBody OriginalHeroFormationUpdateRequest request) {
         if (teamBuilder == null || bootstrapService == null || request == null) {
-            return new PowerPreviewDto(0L, List.of());
+            return new PowerPreviewDto(0L, List.of(), 0L);
         }
         var profile = bootstrapService.getOrCreateDefaultPlayer();
         Long[] ids = new Long[com.academy.arena.domain.enums.FormationPattern.MAX_TEAM_SIZE];
@@ -85,7 +85,7 @@ public class OriginalHeroFormationApiController {
         var pattern = request.pattern() != null && request.pattern().isOriginalApkArrangement()
                 ? request.pattern() : com.academy.arena.domain.enums.FormationPattern.APK_RING_WIND;
         try {
-            var built = teamBuilder.buildOriginalPreviewTeam(profile, java.util.Arrays.asList(ids), pattern);
+            var built = teamBuilder.buildOriginalPreviewTeam(profile, java.util.Arrays.asList(ids), pattern, request.reliefOriginalHeroInstanceId());
             java.util.Map<Integer, Long> powerByCell = new java.util.HashMap<>();
             for (var u : built.units()) powerByCell.put(u.getSlotIndex(), u.getCombatPower());
             List<PowerPreviewSlot> out = new java.util.ArrayList<>();
@@ -94,7 +94,9 @@ public class OriginalHeroFormationApiController {
                 Long p = powerByCell.get(pattern.getGridCellForSlot(i));
                 if (p != null) out.add(new PowerPreviewSlot(i, ids[i], p));
             }
-            return new PowerPreviewDto(built.totalPower(), out);
+            long mainSlotsPower = out.stream().mapToLong(PowerPreviewSlot::combatPower).sum();
+            long reliefPower = Math.max(0L, built.totalPower() - mainSlotsPower);
+            return new PowerPreviewDto(built.totalPower(), out, reliefPower);
         } catch (IllegalStateException ex) {
             return new PowerPreviewDto(0L, List.of());
         }
