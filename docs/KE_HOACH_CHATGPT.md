@@ -830,3 +830,9 @@ Chủ dự án duyệt bảng này rồi mới code.
 ### 2026-12-21 – CURSE anchor pt=2.9
 - 🟡 Hỗ trợ nội suy anchor thập phân giữa body (pt=2) và foot (pt=3); Lời Nguyền dùng `pt: 2.9`, tức 90% về phía chân. Scale `0.238` và asset giữ nguyên. Commit `3e108871`.
 - Cần kiểm tra trực quan trong trận.
+
+
+### 2026-12-21 – CURSE VFX: chốt lại anchor
+- 🟢 Theo phản hồi mới nhất, giữ nguyên anchor chân mặc định (`pt: 3`), bỏ `pt: 2.9` và logic nội suy anchor.
+- 🟢 Chỉ giữ scale đồng đều `0.238` (1.7x) với `sbuff_21`; không đổi animation/anchor bằng thủ thuật khác, không thêm instance.
+- Code commit: `f078ac2c`.
