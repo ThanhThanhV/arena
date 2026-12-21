@@ -812,3 +812,8 @@ Chủ dự án duyệt bảng này rồi mới code.
 ## 2026-12-21 — CURSE VFX (đang chờ nghiệm thu)
 - 🟡 Đã sửa lỗi neo hiệu ứng vào giữa thân: CURSE dùng foot anchor, tạo 3 luồng `sbuff_21` lệch nhịp bay từ chân lên đầu; tăng scale và fade đầu/cuối chu kỳ. Không đổi logic combat.
 - Code commits: `981f8629`, `5960901e`. Chờ CI + kiểm tra runtime; chưa đánh dấu hoàn thành.
+
+
+## 2026-12-21 — CURSE VFX rollback
+- 🔴 Bản nhiều luồng + transform bay lên bị người dùng xác nhận tệ hơn. Đã rollback thay đổi thử nghiệm ở renderer và battle; giữ logic combat và icon. Commits `44acbf02`, `c3ea6e6c`.
+- Chưa hoàn thành. Phải đối chiếu đúng BuffPoint, animation_config và hệ tọa độ gốc trước khi sửa tiếp.
