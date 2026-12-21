@@ -2652,3 +2652,10 @@ Branch: `v2-classic`
 ## 2026-12-21 — COMBAT UI: ẩn thông báo khắc chế
 - Theo yêu cầu: giữ nguyên BE và dữ liệu `factionCounter`; chỉ bỏ hiển thị chữ “Khắc chế!” trên FE trong cả luồng event sát thương trực tiếp và luồng phát lại hitDamages.
 - Không thay đổi phép tính damage, buff/debuff, trạng thái hoặc event payload. Cần xác nhận CI `classic-js-check`; chưa kiểm tra browser playback.
+
+
+## 2026-12-21 — POWER: tính lực chiến tướng Viện Quân
+- Đã xác định CombatTeamBuilderService dựng reinforcementUnit (Viện Quân) nhưng không cộng rStats.combatPower() vào TeamBuild.totalPower. Vì vậy /api/state.totalTeamPower thiếu lực chiến tướng trợ trận.
+- Đã cộng lực chiến Viện Quân vào tổng đội hình chính; mở rộng buildOriginalPreviewTeam để nhận reliefOriginalHeroInstanceId của đội hình đang preview; API preview trả thêm reliefCombatPower để breakdown 5 slot chính + Viện Quân khớp totalPower.
+- Bổ sung integration test tạo 2 tướng chính + 1 Viện Quân, kiểm tra lực chiến Viện Quân > 0, tổng preview = 5 slot + Viện Quân và preview bằng /api/state.totalTeamPower sau khi lưu.
+- Đã commit production/test lên v2-classic; đang chờ chạy CI. Chưa tuyên bố test pass.
