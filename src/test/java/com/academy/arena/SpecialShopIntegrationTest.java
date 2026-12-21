@@ -3,6 +3,7 @@ package com.academy.arena;
 import com.academy.arena.domain.catalog.OriginalItemCatalog;
 import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.repository.PlayerProfileRepository;
+import com.academy.arena.repository.OriginalEquipmentInstanceRepository;
 import com.academy.arena.repository.SigilRepository;
 import com.academy.arena.service.OriginalRewardService;
 import com.academy.arena.service.SpecialShopService;
@@ -32,6 +33,7 @@ class SpecialShopIntegrationTest {
     @Autowired private MockMvc mockMvc;
     @Autowired private ObjectMapper mapper;
     @Autowired private PlayerProfileRepository playerRepo;
+    @Autowired private OriginalEquipmentInstanceRepository equipmentRepo;
     @Autowired private OriginalItemCatalog itemCatalog;
     @Autowired private OriginalRewardService rewards;
     @Autowired private SigilRepository sigilRepo;
@@ -159,5 +161,29 @@ class SpecialShopIntegrationTest {
         assertEquals(beforeOrb + 1, rewards.stackCount(playerId, 1810301));
         assertEquals(beforeGem10 + 1, rewards.stackCount(playerId, 1800110));
         assertEquals(beforeGem5 + 6, rewards.stackCount(playerId, 1800105));
+        // 7. Buy the fixed red set: one real equipment instance in each original slot.
+        long gemsBeforeRedSet = playerRepo.findById(playerId).orElseThrow().getGems();
+        String redSetRes = mockMvc.perform(post("/api/original/special-shop/buy").session(session).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(mapper.writeValueAsString(Map.of(
+                                "categoryId", SpecialShopService.CAT_RED_EQUIP_SET,
+                                "quantity", 1))))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        JsonNode redSetJson = mapper.readTree(redSetRes);
+        assertEquals(4, redSetJson.path("rewards").size(), "Một bộ phải trả đủ 4 món trang bị");
+        assertEquals(gemsBeforeRedSet - 10_000L,
+                playerRepo.findById(playerId).orElseThrow().getGems(),
+                "Gói trang bị đỏ phải trừ đúng 10.000 KC");
+        List<Integer> redSetIds = List.of(1400112, 1400212, 1400312, 1400412);
+        List<Integer> grantedIds = equipmentRepo.findByPlayerIdOrderByIdAsc(playerId).stream()
+                .map(e -> e.getConfigId())
+                .filter(redSetIds::contains)
+                .toList();
+        for (int id : redSetIds) {
+            assertEquals(1L, grantedIds.stream().filter(grantedId -> grantedId == id).count(),
+                    "Thiếu hoặc trùng trang bị đỏ #" + id);
+        }
+
     }
 }
