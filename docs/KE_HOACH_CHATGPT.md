@@ -850,3 +850,9 @@ Chủ dự án duyệt bảng này rồi mới code.
 - Giá gói giữ nguyên 10.000 KC; quà được tạo thành 4 `OriginalEquipmentInstance` thật, không đưa vào stack vật phẩm.
 - Đã cập nhật tên/miêu tả/icon gói, banner Shop Đặc Biệt (10 gói) và integration test xác minh ID + phẩm.
 - 🟡 Chưa chạy Maven/CI và chưa kiểm tra live trên trình duyệt.
+
+
+### 2026-12-21 — UI Bày Trận: lọc tướng theo nghề
+- 🟢 Thêm 4 icon nghề dưới icon hệ, dùng lại asset `common_28.png`–`common_31.png` của màn chi tiết tướng; kích thước tự đồng bộ với icon hệ đang render.
+- 🟢 Hỗ trợ lọc kết hợp Hệ + Nghề, chọn lại icon nghề để bỏ lọc. Các hành vi xếp/rút tướng và lưu đội hình giữ nguyên.
+- 🟡 Chưa kiểm tra trực quan trên trình duyệt; chờ CI xác nhận cú pháp JS và test hồi quy.
