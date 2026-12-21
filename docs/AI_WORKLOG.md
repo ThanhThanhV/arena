@@ -2775,3 +2775,10 @@ Branch: `v2-classic`
 - Dùng lại mapping và asset từ màn chi tiết UIMyHero: HeroType 1/2/3/4 → `common_28.png` (Đỡ đòn), `common_29.png` (Chiến sĩ), `common_30.png` (Pháp sư), `common_31.png` (Hỗ trợ). Không dùng `hero-catalog.type` vì thứ tự khác.
 - Gỡ hàng icon lọc nghề được thêm nhầm trước đó và bỏ logic lọc nghề; giữ nguyên lọc hệ. Đưa danh sách tướng về vị trí không cần chừa hàng lọc.
 - Chưa có kết quả CI hoặc kiểm tra runtime sau thay đổi.
+
+
+## 2026-12-21 — Hotfix icon phái và khoảng trống danh sách Bày trận
+- Nguyên nhân icon nghề chưa xuất hiện: lần sửa trước chỉ gỡ hàng lọc nghề nhưng đoạn chèn badge avatar không thực sự nằm trong renderer `drawList()`; do đó không có node icon nào được tạo.
+- Hotfix chèn badge sau khi tạo avatar trong `drawList()`, ưu tiên `HeroType` giống màn chi tiết; fallback chuyển `hero-catalog.type` (1 Chiến sĩ, 2 Pháp sư, 3 Đỡ đòn, 4 Hỗ trợ) sang `HeroType` (1 Đỡ đòn, 2 Chiến sĩ, 3 Pháp sư, 4 Hỗ trợ). Icon dùng common_28..31, đặt dưới icon hệ.
+- Thu hẹp khoảng trống phía trên danh sách bằng cách nâng list từ `bottom:150px` lên `220px`; giữ chiều cao 218px để hai hàng avatar hiển thị.
+- Chưa có kết quả CI/runtime sau hotfix; cần kiểm tra trực tiếp UI và xác nhận type mapping trên dữ liệu người chơi.
