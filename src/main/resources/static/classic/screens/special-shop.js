@@ -78,7 +78,7 @@ export async function openSpecialShop() {
         lastLbl.style.textShadow = '-2px 0 #4a2204,2px 0 #4a2204,0 -2px #4a2204,0 2px #4a2204';
     }
     if (lastNum) {
-        ui.text(lastNum, '· 9 Gói Cao Cấp Tự Chọn');
+        ui.text(lastNum, '· 10 Gói Cao Cấp Tự Chọn');
         lastNum.style.left = '246px';
         lastNum.style.bottom = '18px';
         lastNum.style.width = '300px';
