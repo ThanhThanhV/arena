@@ -1,3 +1,11 @@
+## 2026-12-21 — COMBAT: tích hợp Lời nguyền (CURSE) độc lập
+- Tách TAB_Buffer type 48 khỏi BURN: thêm `StatusEffectType.CURSE`, ánh xạ buffer gốc sang CURSE và đưa CURSE vào pipeline DoT đầu lượt. CURSE có status key, icon/tên, stack và thời lượng riêng; BURN/BLEED/POISON không đổi.
+- Chuyển các điểm đã được xác nhận là Lời nguyền trong adapter (Songoku Kaioken, Orochi Thiên Chi Tài Quyết, fallback skill có mô tả Lời nguyền) và Songoku passive chuyển hóa buff sang CURSE. Giữ nguyên BURN của kỹ năng Thiêu Đốt thực sự.
+- Impact: cleanse/dispel status dùng enum nên CURSE được xử lý như debuff thường; miễn nhiễm debuff vẫn chặn; stack tối đa 3 theo logic DoT chung; tick đầu lượt bypass damage sharing như các DoT passive khác. Không đổi resolver hoặc phép tính của các DoT cũ.
+- Giới hạn dữ liệu: repository chỉ chứa TAB_Buffer metadata và script reference, không có body của Lua script `#...`; do đó đợt này tích hợp CURSE thành DoT độc lập theo pipeline hiện hữu, chưa khẳng định đã tái tạo được điều kiện kích nổ/công thức đặc thù trong APK. Cần script gốc để hoàn tất đối chiếu phần đó.
+- Thêm regression assertion cho mapping type 48 và tính độc lập với BURN. Chưa có kết quả CI tại thời điểm ghi log.
+- Chỉ cập nhật `v2-classic`; không cập nhật `master`.
+
 ## 2026-12-21 — Hoàn tất Voice Kỹ Năng Nhật phòng thu cho 91/91 tướng (`707` file / `223` BigSound), sửa `run-local.ps1` Python UTF-8, sửa Goku đứng đánh khi Truy Kích / Liên Phát & bổ sung icon Thor/Belldandy (`v198`) · Agent: Antigravity
 
 - **1. Sửa triệt để lỗi khởi tạo `run-local.ps1` (`run-local.ps1`, `art-src/tools/hvbv_classic_effects.py`):**
