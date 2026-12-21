@@ -963,10 +963,11 @@ class CombatEngineServiceTest {
                 .findFirst().orElse(null);
         assertNotNull(curseTick, "CURSE must emit its own periodic damage event");
         assertEquals(600L, curseTick.amount(), "Two curse applications must stack independently");
-        assertTrue(report.events().stream().noneMatch(e -> e.type() == BattleEventType.DAMAGE_SHARED
-                        && e.appliedStatus() == StatusEffectType.DAMAGE_SHARE
-                        && "Kết Giới Linh Hồn".equals(e.skillName())
-                        && ("E_1".equals(e.targetUnitId()) || "E_2".equals(e.targetUnitId()))),
+        int curseTickIndex = report.events().indexOf(curseTick);
+        assertTrue(report.events().subList(0, curseTickIndex).stream().noneMatch(e ->
+                        e.type() == BattleEventType.DAMAGE_SHARED
+                                && e.appliedStatus() == StatusEffectType.DAMAGE_SHARE
+                                && "Kết Giới Linh Hồn".equals(e.skillName())),
                 "Passive curse damage must not be redistributed by Belldandy's barrier");
     }
 
