@@ -1,3 +1,6 @@
+## 2026-12-21 — SHOP: gói trọn bộ Trang Bị Đỏ trong Shop Đặc Biệt · 🟡 ĐANG LÀM
+- Bổ sung danh mục mua trọn bộ 4 trang bị đỏ Ám Dạ giá 10.000 KC; cấp bản thể trang bị thật cho đủ 4 slot. Chờ chạy test và kiểm thử runtime.
+
 ## 2026-12-21 — COMBAT: tích hợp Lời nguyền (CURSE) độc lập
 - Tách TAB_Buffer type 48 khỏi BURN: thêm `StatusEffectType.CURSE`, ánh xạ buffer gốc sang CURSE và đưa CURSE vào pipeline DoT đầu lượt. CURSE có status key, icon/tên, stack và thời lượng riêng; BURN/BLEED/POISON không đổi.
 - Chuyển các điểm đã được xác nhận là Lời nguyền trong adapter (Songoku Kaioken, Orochi Thiên Chi Tài Quyết, fallback skill có mô tả Lời nguyền) và Songoku passive chuyển hóa buff sang CURSE. Giữ nguyên BURN của kỹ năng Thiêu Đốt thực sự.
