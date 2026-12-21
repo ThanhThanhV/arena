@@ -158,6 +158,67 @@ class Talent48CatalogAndStatRegressionTest {
     }
 
     @Test
+    void allFourGradesApplyTheirExpectedUnconditionalStatModifiers() {
+        HeroStatsDto base = new HeroStatsDto(
+                10_000, 1_000, 500, 200,
+                0.10, 0.05, 1.50, 1.00, 0.10, 0.00,
+                0.00, 0.00, 0.00, 0.05, 0.00, 0.00, 100_000
+        );
+
+        for (int grade = 1; grade <= TalentCode.MAX_GRADE; grade++) {
+            for (TalentCode code : List.of(
+                    TalentCode.SWIFT_WIND, TalentCode.SLUGGISH, TalentCode.TENACITY,
+                    TalentCode.FURY_CRIT, TalentCode.BRUTAL_CRIT, TalentCode.ARMOR_PIERCE,
+                    TalentCode.EAGLE_EYE, TalentCode.CRIT_WARD, TalentCode.PHANTOM_STEP,
+                    TalentCode.IRON_WILL, TalentCode.CONTROL_HIT, TalentCode.SACRED_MEND,
+                    TalentCode.DIVINE_PARDON, TalentCode.SOUL_BANISH,
+                    TalentCode.DAMAGE_AMP, TalentCode.ARCANE_POWER
+            )) {
+                HeroStatsDto actual = calculator.applyTalentsAndSigils(base, List.of(talent(code, grade)), List.of());
+                double primary = code.getPrimaryValue(grade);
+                double secondary = code.getSecondaryValue(grade);
+
+                switch (code) {
+                    case SWIFT_WIND -> assertEquals(
+                            Math.round(base.spd() * (1.0 + primary)) + Math.round(secondary),
+                            actual.spd(), code + " grade " + grade);
+                    case SLUGGISH -> {
+                        assertEquals(Math.round(base.hp() * (1.0 + primary)), actual.hp(), code + " grade " + grade);
+                        assertEquals(Math.round(base.spd() * (1.0 - secondary)), actual.spd(), code + " grade " + grade);
+                    }
+                    case TENACITY -> assertEquals(
+                            Math.round(base.hp() * (1.0 + primary)), actual.hp(), code + " grade " + grade);
+                    case FURY_CRIT -> assertEquals(
+                            Math.min(0.95, base.critRate() + primary), actual.critRate(), 0.000001, code + " grade " + grade);
+                    case BRUTAL_CRIT -> assertEquals(
+                            Math.min(3.40, base.critDamage() + primary), actual.critDamage(), 0.000001, code + " grade " + grade);
+                    case ARMOR_PIERCE -> assertEquals(
+                            Math.min(0.75, base.armorPierce() + primary), actual.armorPierce(), 0.000001, code + " grade " + grade);
+                    case EAGLE_EYE -> assertEquals(
+                            Math.min(1.80, base.accuracy() + primary), actual.accuracy(), 0.000001, code + " grade " + grade);
+                    case CRIT_WARD -> assertEquals(
+                            Math.min(0.60, base.critResist() + primary), actual.critResist(), 0.000001, code + " grade " + grade);
+                    case PHANTOM_STEP -> assertEquals(
+                            Math.min(0.40, base.dodge() + primary), actual.dodge(), 0.000001, code + " grade " + grade);
+                    case IRON_WILL -> assertEquals(
+                            Math.min(0.85, base.effectResist() + primary), actual.effectResist(), 0.000001, code + " grade " + grade);
+                    case CONTROL_HIT -> assertEquals(
+                            Math.min(0.95, base.effectHit() + primary), actual.effectHit(), 0.000001, code + " grade " + grade);
+                    case SACRED_MEND -> assertEquals(
+                            Math.min(1.00, base.healBonus() + primary), actual.healBonus(), 0.000001, code + " grade " + grade);
+                    case DIVINE_PARDON -> assertEquals(
+                            Math.round(base.atk() * (1.0 + primary)), actual.atk(), code + " grade " + grade);
+                    case SOUL_BANISH -> assertEquals(
+                            Math.round(base.atk() * (1.0 + secondary)), actual.atk(), code + " grade " + grade);
+                    case DAMAGE_AMP, ARCANE_POWER -> assertEquals(
+                            base.atk() + Math.round(secondary), actual.atk(), code + " grade " + grade);
+                    default -> fail("Unexpected stat talent: " + code);
+                }
+            }
+        }
+    }
+
+    @Test
     void duplicateTalentAndSigilSkillIsAppliedOnlyOnceAtTheHighestGrade() {
         HeroStatsDto base = new HeroStatsDto(
                 10_000, 1_000, 500, 200,
