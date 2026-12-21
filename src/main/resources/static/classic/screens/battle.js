@@ -1297,7 +1297,7 @@ export async function playBattle(report, opts) {
         BURN:        { name: 'Thiêu Đốt',       cat: 'Dạng Rơi HP',    icon: 'buff_21.png',   sbuff: 6,    pt: 3, z:  5, sc: 0.22, dx:   0, dy:  14, buff: false, desc: 'Đơn vị chịu sát thương lửa thiêu mất HP mỗi đầu lượt.' },
         BLEED:       { name: 'Mất HP',          cat: 'Dạng Rơi HP',    icon: 'buff_23.png',   sbuff: 4,    pt: 2, z:  6, sc: 0.22, dx:   6, dy:  -6, buff: false, desc: 'Xuất huyết tổn thất HP liên tục mỗi đầu lượt.' },
         POISON:      { name: 'Trúng Độc',       cat: 'Dạng Rơi HP',    icon: 'buff_46.png',   sbuff: 20,   pt: 2, z:  6, sc: 0.18, dx:   0, dy:   0, buff: false, desc: 'Trúng độc tổn thất HP liên tục mỗi đầu lượt.' },
-        CURSE:       { name: 'Lời Nguyền',      cat: 'Dạng Rơi HP',    icon: 'buff_48.png',   sbuff: 21,   pt: 3, z:  6, sc: 0.238, dx:   0, dy:   0, buff: false, desc: 'Lời nguyền gây sát thương liên tục mỗi đầu lượt.' },
+        CURSE:       { name: 'Lời Nguyền',      cat: 'Dạng Rơi HP',    icon: 'buff_48.png',   sbuff: 21,   pt: 2.9, z:  6, sc: 0.238, dx:   0, dy:   0, buff: false, desc: 'Lời nguyền gây sát thương liên tục mỗi đầu lượt.' },
         DEF_DOWN:    { name: 'Phá Giáp',        cat: 'Dạng Trạng Thái', icon: 'buff_27.png',  sbuff: null, pt: 2, z:  5, sc: 0.30, dx:   0, dy:   0, buff: false, desc: 'Phòng thủ của đơn vị bị suy giảm, chịu thêm sát thương.' },
         ATK_DOWN:    { name: 'Giảm Công',       cat: 'Dạng Trạng Thái', icon: 'buff_30.png',  sbuff: null, pt: 3, z: -1, sc: 0.30, dx:   0, dy:   0, buff: false, desc: 'Lực tấn công của đơn vị bị giảm trong thời gian duy trì.' },
         SPD_DOWN:    { name: 'Giảm Tốc',        cat: 'Dạng Trạng Thái', icon: 'buff_24.png',  sbuff: null, pt: 3, z: -1, sc: 0.30, dx:   0, dy:   0, buff: false, desc: 'Giảm tốc độ hành động của đơn vị mang trạng thái.' },
@@ -1343,11 +1343,18 @@ export async function playBattle(report, opts) {
             }
             return [0, Math.round((unit?.h || 140) * 0.92)];
         }
-        if (pt === 2) {
-            if (Array.isArray(anc?.body) && anc.body.length >= 2) {
-                return [Math.round(anc.body[0] * sc * sign), Math.round(anc.body[1] * sc)];
+        if (pt === 2 || (pt > 2 && pt < 3)) {
+            const body = Array.isArray(anc?.body) && anc.body.length >= 2
+                ? anc.body
+                : [0, (unit?.h || 140) * 0.48];
+            if (pt > 2 && pt < 3) {
+                const foot = Array.isArray(anc?.foot) && anc.foot.length >= 2 ? anc.foot : [0, 4];
+                const ratio = pt - 2;
+                const x = body[0] + (foot[0] - body[0]) * ratio;
+                const y = body[1] + (foot[1] - body[1]) * ratio;
+                return [Math.round(x * sc * sign), Math.round(y * sc)];
             }
-            return [0, Math.round((unit?.h || 140) * 0.48)];
+            return [Math.round(body[0] * sc * sign), Math.round(body[1] * sc)];
         }
         if (Array.isArray(anc?.foot) && anc.foot.length >= 2) {
             return [Math.round(anc.foot[0] * sc * sign), Math.round(anc.foot[1] * sc)];
@@ -1420,7 +1427,7 @@ export async function playBattle(report, opts) {
             }
             p.then((data) => {
                 if (!data || entry.cancelled || closed || !unit.actor || unit.actor.dead) return;
-                const [ax, ay] = buffAnchorOffset(unit, code === 'CURSE' ? 3 : meta.pt);
+                const [ax, ay] = buffAnchorOffset(unit, meta.pt);
                 const dir = unit.playerSide ? 1 : -1;
                 const ox = ax + (Number(meta.dx) || 0) * dir;
                 const oy = ay + (Number(meta.dy) || 0);
