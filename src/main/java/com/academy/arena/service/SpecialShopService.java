@@ -31,7 +31,7 @@ import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Shop Đặc Biệt tại Topmenu Thành Chính — cung cấp 9 danh mục vật phẩm cao cấp:
+ * Shop Đặc Biệt tại Topmenu Thành Chính — cung cấp 10 danh mục vật phẩm cao cấp:
  * 1. Hộp Duel Disk tự chọn thẻ Truyền Thuyết
  * 2. Búp bê 6 sao tự chọn (tất cả các hệ)
  * 3. Búp bê 9 sao tự chọn (tất cả các hệ)
@@ -120,10 +120,10 @@ public class SpecialShopService {
         if (CAT_RED_EQUIP_SET.equals(req.categoryId())) {
             p.setGems(p.getGems() - totalCost);
             OriginalRewardService.GrantResult grantResult = rewards.grant(p, List.of(
-                    new OriginalDropService.ItemStack(1400112, qty),
-                    new OriginalDropService.ItemStack(1400212, qty),
-                    new OriginalDropService.ItemStack(1400312, qty),
-                    new OriginalDropService.ItemStack(1400412, qty)
+                    new OriginalDropService.ItemStack(1400117, qty),
+                    new OriginalDropService.ItemStack(1400217, qty),
+                    new OriginalDropService.ItemStack(1400317, qty),
+                    new OriginalDropService.ItemStack(1400417, qty)
             ));
             playerRepo.save(p);
             for (OriginalRewardService.GrantedItem item : grantResult.items()) {
@@ -131,7 +131,7 @@ public class SpecialShopService {
                         item.itemId(), item.name(), item.icon(), item.quality(), item.count()
                 ));
             }
-            msg = "Đã nhận trọn bộ 4 Trang Bị Đỏ Ám Dạ ×" + qty + "!";
+            msg = "Đã nhận trọn bộ Thần Trang tối đa 6★ ×" + qty + "!";
         } else if ("RANDOM_SIGIL".equals(product.mode())) {
             p.setGems(p.getGems() - totalCost);
             playerRepo.save(p);
@@ -427,12 +427,12 @@ public class SpecialShopService {
 
         products.add(new SpecialProductDto(
                 CAT_RED_EQUIP_SET,
-                "Trọn Bộ Trang Bị Đỏ",
-                "Đủ 4 món · Đỏ 1★",
-                "Mua 1 lần nhận ngay đủ Vũ Khí, Giáp, Giày và Phụ Kiện phẩm Đỏ (bộ Ám Dạ).",
+                "Trọn Bộ Thần Trang",
+                "Đủ 4 món · 6★ tối đa",
+                "Mua 1 lần nhận ngay đủ Vũ Khí, Giáp, Giày và Mũ phẩm 6★ cấp tối đa: Súng Ion, Áo Bảo Hộ, Giày Chiến Ion và Kính Bảo Hộ.",
                 "FIXED_PACK",
-                1400112L,
-                5,
+                1400117L,
+                6,
                 10_000L,
                 List.of()
         ));
