@@ -2613,3 +2613,11 @@ Branch: `v2-classic`
 - Tổng số test mới đã xác nhận PASS: 27. Full Maven suite có một blocker catalog lặp lại và các lỗi integration khác nhau theo lần chạy (HTTP 409/500), cần xem là CI instability/out-of-scope, không được tuyên bố toàn bộ CI PASS.
 - Batch kế tiếp thêm `TalentPursuitAndHealingRegressionTest` cho COMBO_STRIKE, CRIT_PURSUIT, SHOCKWAVE, SACRED_MEND; chờ CI.
 - Không sửa `src/main`; chỉ test/docs trên `v2-classic`; không cập nhật `master`.
+
+
+## 2026-12-21 — TALENT-48: kết quả pursuit/healing và độ phủ mã
+- CI run `50732444867`: `TalentPursuitAndHealingRegressionTest` PASS 3/3. Xác nhận COMBO_STRIKE/CRIT_PURSUIT (giới hạn 2 lần mỗi lượt), SHOCKWAVE Grade IV và SACRED_MEND tăng hồi phục.
+- Full Maven: 384 tests, 1 failure duy nhất là `OriginalHeroSourceCatalogTest` hero 11512 type-description mismatch; 0 errors, 2 skipped. `combat-regression` PASS và `classic-js-check` PASS.
+- Tính đến commit `06d2b72`, có 30 test mới PASS qua CI trên 8 test classes regression. Đã so sánh source enum với 11 test classes (8 mới + 3 cũ): cả 48/48 mã đều có tham chiếu rõ ràng trong test source. Đây là mức phủ tham chiếu, không phải bằng chứng mọi cấp/điều kiện/tổ hợp đã được kiểm chứng hết.
+- Full suite từng xuất hiện lỗi integration HTTP 409/500 ở các run khác nhau, nhưng run mới nhất chỉ còn lỗi catalog hero 11512. Các lỗi integration không liên quan test thiên phú; chưa thay đổi code để che hoặc sửa chúng.
+- Chỉ thêm test/docs trên `v2-classic`; không sửa `src/main`, không cập nhật `master`.
