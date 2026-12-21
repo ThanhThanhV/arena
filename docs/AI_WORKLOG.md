@@ -2629,3 +2629,11 @@ Branch: `v2-classic`
 - Tổng test mới PASS qua CI: 31 (8 lớp regression). Test source có tham chiếu tới 48/48 mã enum. Đây là độ phủ mã/nhánh kiểm tra, không phải exhaustive proof mọi interaction ở mọi cấp.
 - Thêm `TalentCriticalRegressionTest` cho FURY_CRIT, BRUTAL_CRIT, CRIT_WARD; chờ CI.
 - Không thay đổi `src/main`; chỉ test/docs trên `v2-classic`; không cập nhật `master`.
+
+
+## 2026-12-21 — TALENT-48: kết quả kiểm thử chí mạng
+- CI run `50733005894`: `TalentCriticalRegressionTest` PASS 3/3 — FURY_CRIT tăng tần suất chí mạng, BRUTAL_CRIT tăng sát thương chí mạng, CRIT_WARD giảm tần suất bị chí mạng.
+- Full Maven suite: 388 tests, 1 failure, 0 errors, 2 skipped. Failure duy nhất là `OriginalHeroSourceCatalogTest` hero 11512 type-description mismatch; không liên quan talent. `combat-regression` PASS; `classic-js-check` PASS.
+- Tổng đợt: **34 test mới PASS** trên **9 lớp regression**; 48/48 enum TalentCode có tham chiếu rõ ràng trong test source. Đã kiểm tra 4 cấp cho 16 stat talents, cùng các trigger chính (đầu trận/đầu lượt, sát thương điều kiện, hút máu, hồi sinh, tẩy debuff, khống chế, truy kích, chí mạng, DoT).
+- Không tuyên bố exhaustive pass cho mọi cấp và mọi tổ hợp của cả 48 thiên phú; task vẫn ở trạng thái đang làm, cần đợt kiểm tra tiếp theo cho tương tác chéo/edge cases và đối chiếu mô tả gốc.
+- Chỉ thêm test/docs trên `v2-classic`; không sửa `src/main`; không cập nhật `master`.
