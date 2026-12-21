@@ -997,7 +997,7 @@ export async function openLine(opts = {}) {
                 const vAnim = vData.findAnimation('holdon')
                     ? 'holdon'
                     : (vData.findAnimation('light') ? 'light' : vData.animations[0]?.name);
-                const vFx = stage.addEffect(vData, vAnim, VEH_X, VEH_Y + 26, { scale: 0.34, loop: true, hold: true, z: 2 });
+                const vFx = stage.addEffect(vData, vAnim, VEH_X, VEH_Y + 26, { scale: 0.36, loop: true, hold: true, z: 2 });
                 if (vFx) vehicleActors.push(vFx);
             } catch { /* thiếu Spine Chiến Xa */ }
             if (reliefHeroId) {
