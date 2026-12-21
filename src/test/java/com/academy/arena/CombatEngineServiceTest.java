@@ -936,6 +936,41 @@ class CombatEngineServiceTest {
 
 
     @Test
+    void curseStacksTicksAsItsOwnPassiveDotAndIsNotSharedBySoulBarrier() {
+        HeroTemplate hero = catalog.getHero("SCI_AEGIS");
+        HeroStatsDto playerStats = new HeroStatsDto(500_000, 10, 100, 40, 0.0, 1_000);
+        HeroStatsDto enemyStats = new HeroStatsDto(500_000, 10, 100, 50, 0.0, 1_000);
+
+        CombatUnit player = new CombatUnit("P_0", true, 0, hero, 20, 1, false, playerStats);
+        CombatUnit cursed = new CombatUnit("E_0", false, 0, hero, 20, 1, false, enemyStats);
+        CombatUnit ally1 = new CombatUnit("E_1", false, 1, hero, 20, 1, false, enemyStats);
+        CombatUnit ally2 = new CombatUnit("E_2", false, 2, hero, 20, 1, false, enemyStats);
+        for (CombatUnit unit : List.of(cursed, ally1, ally2)) {
+            unit.applyStatus(StatusEffectType.DAMAGE_SHARE, 2, 0.10);
+        }
+        cursed.applyStatus(StatusEffectType.CURSE, 2, 300.0);
+        cursed.applyStatus(StatusEffectType.CURSE, 2, 300.0);
+
+        FactionAuraDto none = new FactionAuraDto("None", "", 0, 0, 0);
+        BattleReportDto report = combatEngine.simulate(
+                1, "CURSE-DOT", "Curse DoT Regression", "academy_courtyard",
+                List.of(player), List.of(cursed, ally1, ally2), none, none, 20261221L
+        );
+
+        BattleEventDto curseTick = report.events().stream()
+                .filter(e -> e.round() == 1 && e.type() == BattleEventType.DOT_TICK
+                        && "E_0".equals(e.targetUnitId()) && e.appliedStatus() == StatusEffectType.CURSE)
+                .findFirst().orElse(null);
+        assertNotNull(curseTick, "CURSE must emit its own periodic damage event");
+        assertEquals(600L, curseTick.amount(), "Two curse applications must stack independently");
+        assertTrue(report.events().stream().noneMatch(e -> e.type() == BattleEventType.DAMAGE_SHARED
+                        && e.appliedStatus() == StatusEffectType.DAMAGE_SHARE
+                        && "Kết Giới Linh Hồn".equals(e.skillName())
+                        && ("E_1".equals(e.targetUnitId()) || "E_2".equals(e.targetUnitId()))),
+                "Passive curse damage must not be redistributed by Belldandy's barrier");
+    }
+
+    @Test
     void aoeSharedDamageNeverResolvesTheSameDefeatTwice() {
         // Chiêu AoE trúng E_0 trước (còn sống), rồi phần ST chia sẻ từ đòn vào E_1/E_6 hạ E_0:
         // E_0 chỉ được phát DEATH / xử lý hạ gục đúng 1 lần.
