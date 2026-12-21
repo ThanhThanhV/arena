@@ -2695,3 +2695,12 @@ Branch: `v2-classic`
 - Khi `academy.dev.keep-resources=true`, tài khoản thiếu item này sẽ được cấp 9.999; nếu số lượng hiện tại thấp hơn 9.999 thì backfill lên 9.999, không hạ số lượng đang cao hơn.
 - Chỉ tác động nguyên liệu Xu Bảo Kiếm trong túi gốc `original_item_stacks`; không sửa giá/công thức nâng Tarot hoặc dữ liệu item catalog.
 - Chưa chạy CI; thay đổi chỉ áp dụng khi bật dev keep-resources.
+
+
+### 2026-12-21 – Tăng kích thước và cho bóng Lời Nguyền bay từ chân lên đầu
+- Giữ asset `sbuff_21` đã được xác nhận đúng về hình dạng.
+- Tăng scale hiệu ứng CURSE từ `0.14` lên `0.22` (không giảm scale nếu metadata thay đổi).
+- Bù bone gốc `y=150`, `scale=3` của `sbuff_21` để điểm xuất phát nằm sát chân tướng; sau đó nâng effect theo trục Y từ dưới lên đến vùng đầu, khoảng cách lấy theo chiều cao actor và giới hạn 110–190 đơn vị.
+- Chu kỳ bay `0.733s` đồng bộ với animation 11 frame của sprite.
+- Bổ sung tùy chọn `rise` chỉ cho effect có follow; các effect khác giữ nguyên. Không đổi logic sát thương/stack/tick.
+- Cần xác nhận trực quan trong trận về scale/điểm neo; CI đang chờ kết quả.
