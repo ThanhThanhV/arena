@@ -2768,3 +2768,10 @@ Branch: `v2-classic`
 - Kích thước icon được lấy từ bounding box thực tế của icon hệ để đồng nhất; hàng nghề căn giữa ngay dưới hàng hệ. Dời vùng danh sách xuống 50px và giữ nguyên chiều cao 218px để vẫn hiển thị đủ hai hàng tướng.
 - Bộ lọc nghề kết hợp với bộ lọc hệ; bấm lại nghề đang chọn sẽ bỏ lọc nghề. Không thay đổi dữ liệu đội hình, API lưu đội hình, thứ tự tự xếp hoặc tính lực chiến.
 - Chưa có kết quả CI/runtime tại thời điểm ghi log.
+
+
+## 2026-12-21 — Bày trận: hiển thị icon phái trên từng avatar
+- Đính chính theo xác nhận của người dùng: icon phái không phải hàng lọc riêng. Mỗi avatar tướng trong danh sách chọn ở UILine hiển thị thêm icon nghề ngay bên dưới icon hệ ở góc trên trái.
+- Dùng lại mapping và asset từ màn chi tiết UIMyHero: HeroType 1/2/3/4 → `common_28.png` (Đỡ đòn), `common_29.png` (Chiến sĩ), `common_30.png` (Pháp sư), `common_31.png` (Hỗ trợ). Không dùng `hero-catalog.type` vì thứ tự khác.
+- Gỡ hàng icon lọc nghề được thêm nhầm trước đó và bỏ logic lọc nghề; giữ nguyên lọc hệ. Đưa danh sách tướng về vị trí không cần chừa hàng lọc.
+- Chưa có kết quả CI hoặc kiểm tra runtime sau thay đổi.
