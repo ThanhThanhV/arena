@@ -2581,3 +2581,10 @@ Branch: `v2-classic`
 - Full Maven suite: 360 tests, 1 failure, 0 errors, 2 skipped. Failure duy nhất vẫn là `OriginalHeroSourceCatalogTest` hero 11512 (mô tả typeInfo expected/actual khác nhau), không liên quan Talent-48. Không sửa test/catalog ngoài phạm vi.
 - Batch tiếp theo đã thêm `TalentConditionalCombatRegressionTest` để kiểm tra Khiên/Miễn S.Thương/Anh Dũng hoặc Chuyên Chú đầu trận, Tái Sinh đầu lượt, Phản Thương và Tịnh Hóa. CI run `50731349858` đang chạy; chờ xác minh.
 - Tất cả thay đổi chỉ nằm trong `src/test` và tài liệu. Không có thay đổi `src/main`; không cập nhật `master`.
+
+
+## 2026-12-21 — TALENT-48: kết quả batch trigger đầu trận/đầu lượt
+- CI run `50731349858` trên commit test `30a9f33`: `Talent48CatalogAndStatRegressionTest` PASS 6/6; `TalentConditionalCombatRegressionTest` PASS 4/4. Job `combat-regression` PASS; `classic-js-check` PASS.
+- Full Maven suite: 364 tests, 1 failure, 0 errors, 2 skipped. Failure duy nhất là `OriginalHeroSourceCatalogTest` hero 11512 type description mismatch; giống blocker đã có trước, không thuộc thiên phú. Không chỉnh production/catalog hoặc làm yếu assertion.
+- Batch kế tiếp đã thêm `TalentConditionalDamageRegressionTest`: so sánh sát thương thực tế với SUPPRESS vs SACRED_MEND, EAGLE_EYE vs PHANTOM_STEP, DIVINE_BODY khi attacker có ULT_RECAST, và PHANTOM_STEP khi attacker có DAMAGE_AMP. Chờ CI run cho commit mới.
+- Chỉ thêm test/docs; không thay đổi `src/main`; không cập nhật `master`.
