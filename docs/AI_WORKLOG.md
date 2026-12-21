@@ -2752,3 +2752,11 @@ Branch: `v2-classic`
 - Theo xác nhận mới nhất: không tinh chỉnh anchor; trả CURSE về `pt: 3` theo anchor chân mặc định và bỏ nội suy anchor thập phân.
 - Chỉ giữ thay đổi kích thước đồng đều `sc: 0.238` (1.7x), asset `sbuff_21`; không thêm instance hay chuyển động tự dựng.
 - Code commit: `f078ac2c`.
+
+
+## 2026-12-21 — Sửa gói Shop Đặc Biệt thành bộ Thần Trang max cấp
+- Đính chính gói trước đó: `1400112/1400212/1400312/1400412` chỉ là bộ Ám Dạ đỏ 1★, không phải bộ max cấp người dùng yêu cầu.
+- Đối chiếu `original-equipment-catalog.json` và `original-items.json`: bộ max là phẩm 6, sao 6, gồm Vũ khí `1400117` Súng Ion, Giáp `1400217` Áo Bảo Hộ, Giày `1400317` Giày Chiến Ion, Mũ `1400417` Kính Bảo Hộ.
+- Sửa gói `red_equip_set` trong Shop Đặc Biệt: giá giữ nguyên 10.000 KC, trao đúng 4 bản thể trang bị max cấp qua `OriginalRewardService.grant`, icon đại diện đổi sang `item_1400117`, nhãn/miêu tả và thông báo nhận quà đổi thành Trọn Bộ Thần Trang 6★ tối đa.
+- FE cập nhật banner số lượng danh mục thành 10; integration test đổi kỳ vọng sang 4 ID max cấp và kiểm tra phẩm 6.
+- Chưa có kết quả Maven/CI hoặc kiểm thử runtime sau thay đổi; không đánh dấu PASS khi chưa chạy.
