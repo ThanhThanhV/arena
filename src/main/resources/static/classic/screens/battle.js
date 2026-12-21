@@ -1420,28 +1420,32 @@ export async function playBattle(report, opts) {
             }
             p.then((data) => {
                 if (!data || entry.cancelled || closed || !unit.actor || unit.actor.dead) return;
-                const [ax, ay] = buffAnchorOffset(unit, meta.pt);
+                const anchorPoint = code === 'CURSE' ? 3 : meta.pt;
+                const [ax, ay] = buffAnchorOffset(unit, anchorPoint);
                 const dir = unit.playerSide ? 1 : -1;
                 const ox = ax + (Number(meta.dx) || 0) * dir;
                 const oy = ay + (Number(meta.dy) || 0);
                 const scale = Number(meta.sc) || HERO_SCALE * 0.88;
                 if (code === 'CURSE') {
-                    // sbuff_21: phóng lớn và chạy lặp từ chân lên đầu mỗi tướng.
-                    const curseScale = Math.max(scale, 0.22);
-                    const riseDistance = Math.max(110, Math.min(190, (unit.actor.h || 150) - 18));
-                    entry.fx = stage.addEffect(data, 'animation', unit.actor.x + ox, unit.actor.y + oy, {
-                        scale: curseScale,
-                        flip: !unit.playerSide,
-                        z: meta.z,
-                        loop: true,
-                        follow: unit.actor,
-                        ox,
-                        // Bone gốc của sbuff_21 nằm tại y=150, scale bone=3.
-                        // Bù offset để bóng bắt đầu sát chân, sau đó bay lên tới đầu.
-                        oy: oy - (450 * curseScale),
-                        rise: { duration: 0.733, distance: riseDistance },
-                    });
-                    if (entry.fx && unit._hudHidden) entry.fx.hidden = true;
+                    // sbuff_21 là bóng ma dạng khói: phát 3 luồng độc lập, lệch nhịp,
+                    // mỗi luồng bắt đầu tại chân và bay xuyên lên vùng đầu.
+                    const curseScale = Math.max(scale, 0.24);
+                    const riseDistance = Math.max(130, Math.min(220, (unit.h || 160) * 0.9));
+                    entry.fx = [-1, 0, 1].map((lane, index) => stage.addEffect(
+                        data, 'animation', unit.actor.x + ox, unit.actor.y + oy, {
+                            scale: curseScale,
+                            flip: !unit.playerSide,
+                            z: meta.z,
+                            loop: true,
+                            follow: unit.actor,
+                            ox: ox + lane * 18 * dir,
+                            // Bone sbuff_21 đặt ở y=150, scale bone=3; triệt offset bone
+                            // để tâm bóng khởi hành đúng tại foot anchor, không phải giữa thân.
+                            oy: oy - (450 * curseScale),
+                            rise: { duration: 1.05, distance: riseDistance, phase: index / 3 },
+                        }),
+                    ).filter(Boolean);
+                    if (unit._hudHidden) entry.fx.forEach(fx => { fx.hidden = true; });
                 } else {
                     entry.fx = stage.addEffect(data, 'animation', unit.actor.x + ox, unit.actor.y + oy, {
                         scale,
