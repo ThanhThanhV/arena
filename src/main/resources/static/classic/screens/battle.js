@@ -1420,8 +1420,7 @@ export async function playBattle(report, opts) {
             }
             p.then((data) => {
                 if (!data || entry.cancelled || closed || !unit.actor || unit.actor.dead) return;
-                const anchorPoint = code === 'CURSE' ? 3 : meta.pt;
-                const [ax, ay] = buffAnchorOffset(unit, anchorPoint);
+                const [ax, ay] = buffAnchorOffset(unit, meta.pt);
                 const dir = unit.playerSide ? 1 : -1;
                 const ox = ax + (Number(meta.dx) || 0) * dir;
                 const oy = ay + (Number(meta.dy) || 0);
@@ -1438,7 +1437,6 @@ export async function playBattle(report, opts) {
                         oy,
                     });
                     if (entry.fx && unit._hudHidden) entry.fx.hidden = true;
-                } else {
                 } else {
                     entry.fx = stage.addEffect(data, 'animation', unit.actor.x + ox, unit.actor.y + oy, {
                         scale,
