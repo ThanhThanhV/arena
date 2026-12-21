@@ -807,3 +807,8 @@ Chủ dự án duyệt bảng này rồi mới code.
 - Chu kỳ bay `0.733s` đồng bộ với animation 11 frame của sprite.
 - Bổ sung tùy chọn `rise` chỉ cho effect có follow; các effect khác giữ nguyên. Không đổi logic sát thương/stack/tick.
 - Cần xác nhận trực quan trong trận về scale/điểm neo; CI đang chờ kết quả.
+
+
+## 2026-12-21 — CURSE VFX (đang chờ nghiệm thu)
+- 🟡 Đã sửa lỗi neo hiệu ứng vào giữa thân: CURSE dùng foot anchor, tạo 3 luồng `sbuff_21` lệch nhịp bay từ chân lên đầu; tăng scale và fade đầu/cuối chu kỳ. Không đổi logic combat.
+- Code commits: `981f8629`, `5960901e`. Chờ CI + kiểm tra runtime; chưa đánh dấu hoàn thành.
