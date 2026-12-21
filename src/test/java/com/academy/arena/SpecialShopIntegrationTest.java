@@ -39,7 +39,7 @@ class SpecialShopIntegrationTest {
     @Autowired private SigilRepository sigilRepo;
 
     @Test
-    void specialShopExposesAllNineCategoriesAndAllowsBuyingEveryType() throws Exception {
+    void specialShopExposesAllTenCategoriesAndAllowsBuyingEveryType() throws Exception {
         MockHttpSession session = new MockHttpSession();
         // Bootstrap player & ensure plenty of diamonds
         String stateJson = mockMvc.perform(get("/api/state").session(session))
@@ -50,7 +50,7 @@ class SpecialShopIntegrationTest {
         p.setGems(500_000L);
         playerRepo.save(p);
 
-        // 1. Check GET /api/original/special-shop returns all 9 categories
+        // 1. Check GET /api/original/special-shop returns all 10 categories
         String ovJson = mockMvc.perform(get("/api/original/special-shop").session(session))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
@@ -163,7 +163,7 @@ class SpecialShopIntegrationTest {
         assertEquals(beforeOrb + 1, rewards.stackCount(playerId, 1810301));
         assertEquals(beforeGem10 + 1, rewards.stackCount(playerId, 1800110));
         assertEquals(beforeGem5 + 6, rewards.stackCount(playerId, 1800105));
-        // 7. Buy the fixed red set: one real equipment instance in each original slot.
+        // 7. Buy the fixed max-tier Divine Gear set: one real equipment instance in each original slot.
         long gemsBeforeRedSet = playerRepo.findById(playerId).orElseThrow().getGems();
         String redSetRes = mockMvc.perform(post("/api/original/special-shop/buy").session(session).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -174,17 +174,19 @@ class SpecialShopIntegrationTest {
                 .andReturn().getResponse().getContentAsString();
         JsonNode redSetJson = mapper.readTree(redSetRes);
         assertEquals(4, redSetJson.path("rewards").size(), "Một bộ phải trả đủ 4 món trang bị");
+        assertEquals(1400117, redSetJson.path("rewards").get(0).path("itemId").asInt());
+        assertEquals(6, redSetJson.path("rewards").get(0).path("quality").asInt());
         assertEquals(gemsBeforeRedSet - 10_000L,
                 playerRepo.findById(playerId).orElseThrow().getGems(),
                 "Gói trang bị đỏ phải trừ đúng 10.000 KC");
-        List<Integer> redSetIds = List.of(1400112, 1400212, 1400312, 1400412);
+        List<Integer> redSetIds = List.of(1400117, 1400217, 1400317, 1400417);
         List<Integer> grantedIds = equipmentRepo.findByPlayerIdOrderByIdAsc(playerId).stream()
                 .map(e -> e.getConfigId())
                 .filter(redSetIds::contains)
                 .toList();
         for (int id : redSetIds) {
             assertEquals(1L, grantedIds.stream().filter(grantedId -> grantedId == id).count(),
-                    "Thiếu hoặc trùng trang bị đỏ #" + id);
+                    "Thiếu hoặc trùng Thần Trang max cấp #" + id);
         }
 
     }
