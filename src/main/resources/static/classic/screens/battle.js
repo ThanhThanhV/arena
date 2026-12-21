@@ -1024,6 +1024,109 @@ export async function playBattle(report, opts) {
     const bigMoveFx56P = stage.loadData('uieffect_56', UI_FX_DIR).catch(() => null);
     const skillBarFx24P = stage.loadData('uieffect_24', UI_FX_DIR).catch(() => null);
 
+    // ---- Cụm Chiến Xa & Viện Quân (tướng thứ 6 — chuẩn UIFight.lua:356-465, 920-955, 1526-1616)
+    const VEH_FIGHT_X = 73.4;
+    const VEH_FIGHT_Y = 918;
+    const playerVehicleSpec = report.playerVehicle || null;
+    const reliefSnap = report.playerReinforcement || null;
+    let vehicleFxActor = null;
+    let vehicleHeroStandActor = null;
+    let vehicleBuffFx241Data = null;
+    let reliefPreloadedData = null;
+    let reliefUnitMeta = null;
+
+    if (stage && (playerVehicleSpec || reliefSnap)) {
+        const vModelId = Number(playerVehicleSpec?.modelId || 160);
+        const needBuff241 = Number(playerVehicleSpec?.reformLevel || 0) >= 1;
+        const preloadTasks = [];
+        preloadTasks.push(stage.loadData(`uieffect_${vModelId}`, UI_FX_DIR).then((vData) => {
+            if (!vData || closed) return;
+            const vAnim = reliefSnap
+                ? (vData.findAnimation('holdon') ? 'holdon' : vData.animations[0]?.name)
+                : (vData.findAnimation('light') ? 'light' : (vData.findAnimation('holdon') ? 'holdon' : vData.animations[0]?.name));
+            vehicleFxActor = stage.addEffect(vData, vAnim, VEH_FIGHT_X, VEH_FIGHT_Y, { scale: 0.36, loop: true, hold: true, z: -2 });
+        }).catch(() => {}));
+        if (needBuff241) {
+            preloadTasks.push(stage.loadData('uieffect_241', UI_FX_DIR).then((d) => {
+                vehicleBuffFx241Data = d;
+            }).catch(() => {}));
+        }
+        if (reliefSnap) {
+            const rRawModel = typeof reliefSnap.assetKey === 'string' && reliefSnap.assetKey.startsWith('sanim_')
+                ? reliefSnap.assetKey : (ROLE_FALLBACK_MODEL[reliefSnap.role] || ROLE_FALLBACK_MODEL.DPS);
+            preloadTasks.push(stage.loadData(rRawModel).then((rData) => {
+                reliefPreloadedData = rData;
+                if (!rData || closed) return;
+                vehicleHeroStandActor = stage.addActor(rData, VEH_FIGHT_X, VEH_FIGHT_Y + 12, false);
+                vehicleHeroStandActor.scale = 0.36;
+                vehicleHeroStandActor.z = -1;
+                if (rData.findAnimation('holdon')) vehicleHeroStandActor.st.setAnimation(0, 'holdon', true);
+            }).catch(() => {}));
+            // Preload audio & VFX cho tướng thứ 6
+            AudioEngine.preloadBattleAudio([reliefSnap], fx);
+            const rModelKey = rRawModel.replace('sanim_', '');
+            const rTemplateId = String(reliefSnap.templateCode || '').match(/\d{5,}/)?.[0];
+            const rHeroId = (rTemplateId && fx[Number(rTemplateId)]) ? Number(rTemplateId) : Math.floor(Number(rModelKey.split('_')[0]) / 10);
+            const rPerf = (rModelKey && fx[rModelKey]) || fx[rHeroId] || {};
+            const rIds = new Set();
+            const collectR = (pfObj) => {
+                if (!pfObj) return;
+                [...(pfObj.start || []), ...(pfObj.aux || []), ...(pfObj.scene || []), ...(pfObj.hit ? [pfObj.hit] : [])].forEach(e => {
+                    if (Array.isArray(e) && e[0]) rIds.add(e[0]);
+                });
+                if (pfObj.orbId) rIds.add(pfObj.orbId);
+                if (Array.isArray(pfObj.stages)) pfObj.stages.forEach(collectR);
+            };
+            Object.values(rPerf).forEach(collectR);
+            rIds.forEach(id => { stage.loadData(`seffect_${id}`, FX_DIR).catch(() => {}); });
+            reliefUnitMeta = { rawModel: rRawModel, modelKey: rModelKey, heroId: rHeroId, perf: rPerf };
+        }
+        await Promise.all(preloadTasks);
+    }
+
+    // Helper dựng HUD chuẩn cho 1 tướng (dùng chung cho cả Viện Quân khi nhảy vào sân)
+    function attachUnitHud(unit, x, y, slotIdx) {
+        const hudEl = document.createElement('div');
+        hudEl.className = 'cb-unit-hud';
+        hudEl.title = unit.name || '';
+        const lvPill = document.createElement('div');
+        lvPill.className = 'cb-hud-lvpill';
+        const lvEl = document.createElement('span');
+        lvEl.className = 'cb-hud-lv';
+        lvEl.textContent = String(unit.level || 1);
+        lvPill.appendChild(lvEl);
+        hudEl.appendChild(lvPill);
+        const hp = document.createElement('div');
+        hp.className = 'cb-hud-hp' + (unit.playerSide ? '' : ' enemy');
+        hp.innerHTML = '<div class="cb-hud-hp-track"><b></b><i></i><u></u></div>';
+        hudEl.appendChild(hp);
+        const statusEl = document.createElement('div');
+        statusEl.className = 'cb-status';
+        hudEl.appendChild(statusEl);
+        const raceTex = FACTION_RACE_TEX[unit.faction];
+        if (raceTex) {
+            const raceEl = document.createElement('span');
+            raceEl.className = 'cb-hud-race';
+            raceEl.style.backgroundImage = `url('${uiTex(raceTex)}')`;
+            hudEl.appendChild(raceEl);
+        }
+        const hasUnitAbove = (slotIdx % 3 !== 0)
+            && [...units.values()].some(o => o.playerSide === unit.playerSide && o.slotIndex === slotIdx - 1 && !o.actor?.dead);
+        const hudX = Math.max(56, Math.min(W - 56, x));
+        const maxHudY = hasUnitAbove ? (y + 106) : (y + 128);
+        const minHudY = hasUnitAbove ? (y + 90) : (y + 94);
+        const hudY = Math.min(maxHudY, Math.max(minHudY, y + Math.round((unit.h || 105) + (hasUnitAbove ? 2 : 4))));
+        place(hudEl, hudX, hudY);
+        overlay.appendChild(hudEl);
+        unit.hudEl = hudEl;
+        unit.hpEl = hp;
+        unit.nameEl = null;
+        unit.statusEl = statusEl;
+        unit._floatSeq = 0;
+        if (typeof setHp === 'function') setHp(unit, unit.hp, { instant: true });
+        if (typeof setShieldBar === 'function') setShieldBar(unit, unit.shield, { syncSpine: false, instant: true });
+    }
+
     /** Tìm mốc thời gian (giây) của sự kiện đầu tiên khớp prefix trong EventTimeline của animation Spine. */
     function firstSpineEventTime(data, animName, prefix) {
         const a = data?.findAnimation?.(animName);
@@ -2876,6 +2979,105 @@ export async function playBattle(report, opts) {
             continue;
         }
         if (ev.type === 'BATTLE_END') break;
+        // ---- Chiến Xa khai trận (SUPPORT_VEHICLE_BUFF — chuẩn UIFight.lua: uieffect_241 animation_1..4)
+        if (ev.type === 'SUPPORT_VEHICLE_BUFF') {
+            const parts = String(ev.actorUnitId || '').split(':');
+            const animIdx = Math.max(1, Math.min(4, Number(parts[2] || playerVehicleSpec?.animation || 1)));
+            const vName = ev.skillName || playerVehicleSpec?.name || 'Thần Giáp Cơ';
+            if (!skip && stage) {
+                setDark(true);
+                banner(vName);
+                if (vehicleBuffFx241Data) {
+                    const animName = `animation_${animIdx}`;
+                    const picked = vehicleBuffFx241Data.findAnimation(animName)
+                        ? animName
+                        : (vehicleBuffFx241Data.animations[0]?.name || 'animation_1');
+                    stage.addEffect(vehicleBuffFx241Data, picked, W / 2, H * 0.50, { scale: 0.95, loop: false, hold: false, z: 22 });
+                }
+                if (vehicleFxActor?.st && vehicleFxActor?.data?.findAnimation?.('light')) {
+                    vehicleFxActor.st.setAnimation(0, 'light', false);
+                    vehicleFxActor.st.addAnimation(0, 'holdon', true, 0);
+                }
+                await wait(0.95);
+                setDark(false);
+            }
+            continue;
+        }
+        // ---- Viện Quân (tướng thứ 6) từ Chiến Xa nhảy xuống thế chỗ đồng đội vừa gục ngã (REINFORCEMENT_ENTER)
+        if (ev.type === 'REINFORCEMENT_ENTER') {
+            const targetSlot = Math.max(0, Math.min(8, Number(ev.amount) || 0));
+            const kSlot = 1 + targetSlot;
+            const [tx, ty] = SLOT_FEET[kSlot] || [258, 581];
+            const snap = reliefSnap || {
+                unitId: ev.actorUnitId || 'P_RELIEF',
+                playerSide: true,
+                slotIndex: targetSlot,
+                name: 'Viện Quân',
+                level: 1,
+                maxHp: Math.max(1, Number(ev.targetHpAfter) || 1),
+                currentHp: Math.max(1, Number(ev.targetHpAfter) || 1),
+                shield: Number(ev.targetShieldAfter) || 0,
+            };
+            const unit = {
+                ...snap,
+                slotIndex: targetSlot,
+                hp: Number(ev.targetHpAfter) || snap.currentHp || snap.maxHp,
+                shield: Number(ev.targetShieldAfter) || snap.shield || 0,
+                max: Math.max(1, snap.maxHp || Number(ev.targetHpAfter) || 1),
+                model: reliefUnitMeta?.rawModel || null,
+                modelKey: reliefUnitMeta?.modelKey || '',
+                portraitModelKey: reliefUnitMeta?.modelKey || '',
+                heroId: reliefUnitMeta?.heroId || 0,
+                perf: reliefUnitMeta?.perf || {},
+                anchor: (reliefUnitMeta?.modelKey && (anchors[reliefUnitMeta.modelKey] || anchors[reliefUnitMeta.modelKey.split('_')[0]])) || null,
+                x: tx,
+                y: ty,
+                h: 150,
+            };
+            if (vehicleFxActor && vehicleFxActor.st && vehicleFxActor.data?.findAnimation?.('out')) {
+                vehicleFxActor.st.setAnimation(0, 'out', false);
+            }
+            if (vehicleHeroStandActor) {
+                vehicleHeroStandActor.done = true;
+                vehicleHeroStandActor = null;
+            }
+            if (stage && reliefPreloadedData) {
+                const startX = skip ? tx : VEH_FIGHT_X;
+                const startY = skip ? ty : (VEH_FIGHT_Y + 12);
+                unit.actor = stage.addActor(reliefPreloadedData, startX, startY, false);
+                unit.actor.homeX = tx;
+                unit.actor.homeY = ty;
+                const headY = unit.anchor?.head?.[1];
+                unit.h = (typeof headY === 'number' && headY > 60)
+                    ? Math.max(90, Math.min(260, headY * HERO_SCALE))
+                    : unit.actor.h;
+                unit.actor.st.addListener({ event: (_e, se) => { if (unit.onEvent) unit.onEvent(se.data.name); } });
+                if (!skip) {
+                    if (reliefPreloadedData.findAnimation('linkb')) {
+                        unit.actor.st.setAnimation(0, 'linkb', false);
+                        unit.actor.st.addAnimation(0, 'holdon', true, 0);
+                    }
+                    await moveTo(unit, tx, ty, 0.36);
+                    unit.actor.scale = HERO_SCALE;
+                    if (reliefPreloadedData.findAnimation('holdon')) unit.actor.st.setAnimation(0, 'holdon', true);
+                } else {
+                    unit.actor.x = tx;
+                    unit.actor.y = ty;
+                }
+            }
+            attachUnitHud(unit, tx, ty, targetSlot);
+            units.set(unit.unitId, unit);
+            if (!skip) {
+                floatNum(unit, 'Viện Quân!', 'buff');
+                if (vehicleFxActor) {
+                    setTimeout(() => { if (vehicleFxActor) vehicleFxActor.done = true; }, 450);
+                }
+                await wait(0.32);
+            } else if (vehicleFxActor) {
+                vehicleFxActor.done = true;
+            }
+            continue;
+        }
         if (isSharedDamageEvent(ev)) {
             // Actor can be null for artifact/Duel Disk damage; source type is carried by the following source event.
             pendingSharedDamageEvents.push(ev);

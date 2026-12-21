@@ -112,6 +112,37 @@ public class CombatEngineService {
         }
     }
 
+    /** Đặc tả Chiến Xa / Thần Giáp Cơ (TAB_SupportUpgrade + TAB_SupportReform) cho chiến đấu và hiệu ứng đầu trận. */
+    public record SupportVehicleCombatSpec(
+            int strengLevel,
+            int reformLevel,
+            int modelId,
+            String name,
+            int animation,
+            String effectDesc,
+            double reinforcementSpdBonusPct
+    ) {
+        public BattleReportDto.SupportVehicleBattleDto toDto() {
+            return new BattleReportDto.SupportVehicleBattleDto(
+                    strengLevel, reformLevel, modelId, name, animation, effectDesc, reinforcementSpdBonusPct);
+        }
+    }
+
+    /** Bộ đệm thread-safe theo từng lần simulate() để không phải sửa chữ ký 15 hàm xử lý hạ gục nội bộ. */
+    private static final class ReinforcementHolder {
+        final SupportVehicleCombatSpec vehicle;
+        final CombatUnit reinforcement;
+        boolean deployed = false;
+        int pendingEntrySlot = -1;
+
+        ReinforcementHolder(SupportVehicleCombatSpec vehicle, CombatUnit reinforcement) {
+            this.vehicle = vehicle;
+            this.reinforcement = reinforcement;
+        }
+    }
+
+    private static final ThreadLocal<ReinforcementHolder> ACTIVE_REINFORCEMENT = new ThreadLocal<>();
+
     public BattleReportDto simulate(
             int stageNumber,
             String stageCode,
@@ -174,16 +205,54 @@ public class CombatEngineService {
             DuelDiskCombatSpec playerDuelDisk,
             SupportCombatSpec playerSupport
     ) {
+        return simulate(stageNumber, stageCode, stageTitle, backgroundKey,
+                playerUnits, enemyUnits, playerAura, enemyAura, seed,
+                playerArtifact, playerDuelDisk, playerSupport, null, null);
+    }
+
+    public BattleReportDto simulate(
+            int stageNumber,
+            String stageCode,
+            String stageTitle,
+            String backgroundKey,
+            List<CombatUnit> playerUnits,
+            List<CombatUnit> enemyUnits,
+            FactionAuraDto playerAura,
+            FactionAuraDto enemyAura,
+            long seed,
+            ArtifactCombatSpec playerArtifact,
+            DuelDiskCombatSpec playerDuelDisk,
+            SupportCombatSpec playerSupport,
+            SupportVehicleCombatSpec playerVehicle,
+            CombatUnit playerReinforcement
+    ) {
         Random rng = new Random(seed);
+        List<CombatUnit> activePlayerUnits = new ArrayList<>(playerUnits);
+        List<CombatUnit> activeEnemyUnits = new ArrayList<>(enemyUnits);
+
         List<BattleUnitSnapshotDto> initialSnapshots = new ArrayList<>();
-        playerUnits.forEach(u -> initialSnapshots.add(u.toSnapshot()));
-        enemyUnits.forEach(u -> initialSnapshots.add(u.toSnapshot()));
+        activePlayerUnits.forEach(u -> initialSnapshots.add(u.toSnapshot()));
+        activeEnemyUnits.forEach(u -> initialSnapshots.add(u.toSnapshot()));
+
+        // Chụp snapshot tướng Viện Quân thứ 6 trước trận (nếu hợp lệ và không trùng ID trong đội chính)
+        CombatUnit validReinforcement = (playerReinforcement != null && playerReinforcement.isAlive())
+                ? playerReinforcement : null;
+        if (validReinforcement != null) {
+            String rid = validReinforcement.getUnitId();
+            if (activePlayerUnits.stream().anyMatch(u -> rid.equals(u.getUnitId()))) {
+                validReinforcement = null;
+            }
+        }
+        BattleUnitSnapshotDto reinforcementSnapshot = validReinforcement != null ? validReinforcement.toSnapshot() : null;
+        ReinforcementHolder holder = validReinforcement != null ? new ReinforcementHolder(playerVehicle, validReinforcement) : null;
 
         List<BattleEventDto> events = new ArrayList<>();
         int lastRound = 1;
-        playerUnits.forEach(u -> { u.setTeam(playerUnits); u.setOpponents(enemyUnits); });
-        enemyUnits.forEach(u -> { u.setTeam(enemyUnits); u.setOpponents(playerUnits); });
+        activePlayerUnits.forEach(u -> { u.setTeam(activePlayerUnits); u.setOpponents(activeEnemyUnits); });
+        activeEnemyUnits.forEach(u -> { u.setTeam(activeEnemyUnits); u.setOpponents(activePlayerUnits); });
 
+        ACTIVE_REINFORCEMENT.set(holder);
+        try {
         for (int round = 1; round <= MAX_ROUNDS; round++) {
             lastRound = round;
             events.add(new BattleEventDto(
@@ -194,25 +263,40 @@ public class CombatEngineService {
 
             // Cooldowns tick down at the start of each round after Round 1 (Học Viện Bá Vương rules)
             if (round > 1) {
-                playerUnits.stream().filter(CombatUnit::isAlive).forEach(CombatUnit::tickCooldownsForNewRound);
-                enemyUnits.stream().filter(CombatUnit::isAlive).forEach(CombatUnit::tickCooldownsForNewRound);
+                activePlayerUnits.stream().filter(CombatUnit::isAlive).forEach(CombatUnit::tickCooldownsForNewRound);
+                activeEnemyUnits.stream().filter(CombatUnit::isAlive).forEach(CombatUnit::tickCooldownsForNewRound);
             }
 
             // Thiên phú đầu trận / Thánh Linh hồi sinh đầu hiệp
-            triggerRoundStartTalents(round, playerUnits, rng, events);
-            triggerRoundStartTalents(round, enemyUnits, rng, events);
+            triggerRoundStartTalents(round, activePlayerUnits, rng, events);
+            triggerRoundStartTalents(round, activeEnemyUnits, rng, events);
 
             // Start-of-round Skill 4 (Combat Passive) triggers
-            triggerStartOfRoundPassives(round, playerUnits, events);
-            triggerStartOfRoundPassives(round, enemyUnits, events);
+            triggerStartOfRoundPassives(round, activePlayerUnits, events);
+            triggerStartOfRoundPassives(round, activeEnemyUnits, events);
             if (round == 1) {
-                triggerGojoBattleStart(round, playerUnits, enemyUnits, events);
-                triggerGojoBattleStart(round, enemyUnits, playerUnits, events);
+                triggerGojoBattleStart(round, activePlayerUnits, activeEnemyUnits, events);
+                triggerGojoBattleStart(round, activeEnemyUnits, activePlayerUnits, events);
+                // UIFight.lua: khi Chiến Xa đã cải tạo lên Thần Giáp Cơ (reformLevel >= 1), phát hoạt ảnh buff đầu trận uieffect_241
+                // (Lưu ý: chỉ số teamAttrs đã được áp sẵn trong CombatTeamBuilderService để tránh cộng chồng 2 lần)
+                if (playerVehicle != null && playerVehicle.reformLevel() >= 1) {
+                    events.add(new BattleEventDto(
+                            round, BattleEventType.SUPPORT_VEHICLE_BUFF,
+                            "VEHICLE:" + playerVehicle.modelId() + ":" + Math.max(1, playerVehicle.animation()),
+                            null,
+                            playerVehicle.name(),
+                            playerVehicle.reformLevel(), 0, 0, 0, 0,
+                            false, false, null, List.of(), List.of(),
+                            playerVehicle.effectDesc() != null && !playerVehicle.effectDesc().isBlank()
+                                    ? playerVehicle.effectDesc()
+                                    : (playerVehicle.name() + " khai trận tăng cường toàn đội!")
+                    ));
+                }
             }
 
             // Đầu hiệp kích hoạt Duel Disk theo đúng chu kỳ 4 ô TAB_DueldiskHole (u_SkillRound: 1/5/9/13, 2/6/10/14, 3/7/11/15, 4/8/12)
             if (playerDuelDisk != null && playerDuelDisk.slots() != null && !playerDuelDisk.slots().isEmpty()
-                    && hasAlive(playerUnits) && hasAlive(enemyUnits)) {
+                    && hasAlive(activePlayerUnits) && hasAlive(activeEnemyUnits)) {
                 boolean hasCanonicalSlotIndex = playerDuelDisk.slots().stream().anyMatch(s -> s.slotIndex() >= 0);
                 DuelMonsterCombatSlot activeMon = null;
                 if (hasCanonicalSlotIndex) {
@@ -225,22 +309,24 @@ public class CombatEngineService {
                     activeMon = playerDuelDisk.slots().get((round - 1) % playerDuelDisk.slots().size());
                 }
                 if (activeMon != null) {
-                    executeDuelDiskSkill(round, playerDuelDisk, activeMon, playerUnits, enemyUnits, rng, events);
+                    executeDuelDiskSkill(round, playerDuelDisk, activeMon, activePlayerUnits, activeEnemyUnits, rng, events);
+                    flushPendingReinforcement(round, activePlayerUnits, activeEnemyUnits, events);
                 }
             }
-            if (!hasAlive(playerUnits) || !hasAlive(enemyUnits)) {
+            if (!hasAlive(activePlayerUnits) || !hasAlive(activeEnemyUnits)) {
                 break;
             }
 
             // Kỹ năng Tiếp Ứng xuất chiến chuẩn TAB_Rule[34]: sau hiệp 1 (từ hiệp 2), cứ 4 hiệp thi triển 1 lần (hiệp 2, 6, 10, 14)
             if (playerSupport != null && round >= 2 && (round - 2) % 4 == 0
-                    && hasAlive(playerUnits) && hasAlive(enemyUnits)) {
-                executeSupportSkill(round, playerSupport, playerUnits, enemyUnits, rng, events);
+                    && hasAlive(activePlayerUnits) && hasAlive(activeEnemyUnits)) {
+                executeSupportSkill(round, playerSupport, activePlayerUnits, activeEnemyUnits, rng, events);
+                flushPendingReinforcement(round, activePlayerUnits, activeEnemyUnits, events);
             }
 
             List<CombatUnit> turnOrder = new ArrayList<>();
-            playerUnits.stream().filter(CombatUnit::isAlive).forEach(turnOrder::add);
-            enemyUnits.stream().filter(CombatUnit::isAlive).forEach(turnOrder::add);
+            activePlayerUnits.stream().filter(CombatUnit::isAlive).forEach(turnOrder::add);
+            activeEnemyUnits.stream().filter(CombatUnit::isAlive).forEach(turnOrder::add);
             turnOrder.sort(Comparator
                     .comparingInt(CombatUnit::getEffectiveSpd).reversed()
                     .thenComparing(CombatUnit::isPlayerSide, Comparator.reverseOrder())
@@ -250,7 +336,7 @@ public class CombatEngineService {
                 if (!actor.isAlive()) {
                     continue;
                 }
-                if (!hasAlive(playerUnits) || !hasAlive(enemyUnits)) {
+                if (!hasAlive(activePlayerUnits) || !hasAlive(activeEnemyUnits)) {
                     break;
                 }
 
@@ -370,32 +456,40 @@ public class CombatEngineService {
                 actor.tickStatusesEndOfTurn();
                 maybeTickTimedTransformExpiry(round, actor, events);
                 syncActorEndOfTurnStatuses(events, turnStartEventIdx, actor);
-                checkSoulBarrierExpiry(round, playerUnits, events);
-                checkSoulBarrierExpiry(round, enemyUnits, events);
+                checkSoulBarrierExpiry(round, activePlayerUnits, events);
+                checkSoulBarrierExpiry(round, activeEnemyUnits, events);
+                flushPendingReinforcement(round, activePlayerUnits, activeEnemyUnits, events);
 
                 // Gojo Satoru (525171): khi địch hành động, Gojo phe đối diện lập tức phản kích bằng Thuật thức Phản Chuyển-Hách
-                if (actedThisTurn && actor.isAlive() && hasAlive(playerUnits) && hasAlive(enemyUnits)) {
+                if (actedThisTurn && actor.isAlive() && hasAlive(activePlayerUnits) && hasAlive(activeEnemyUnits)) {
                     triggerGojoRedCounters(round, actor, foes, rng, events);
+                    flushPendingReinforcement(round, activePlayerUnits, activeEnemyUnits, events);
                 }
 
-                if (!hasAlive(playerUnits) || !hasAlive(enemyUnits)) {
+                if (!hasAlive(activePlayerUnits) || !hasAlive(activeEnemyUnits)) {
                     break;
                 }
             }
 
             // 4. End-of-round Artifact trigger (chuẩn Weapon.lua: mỗi 3 hiệp 3, 6, 9, 12, 15)
-            if (playerArtifact != null && hasAlive(playerUnits) && hasAlive(enemyUnits)
+            if (playerArtifact != null && hasAlive(activePlayerUnits) && hasAlive(activeEnemyUnits)
                     && shouldTriggerArtifact(playerArtifact, round)) {
-                executeArtifactSkill(round, playerArtifact, playerUnits, enemyUnits, rng, events);
+                executeArtifactSkill(round, playerArtifact, activePlayerUnits, activeEnemyUnits, rng, events);
+                flushPendingReinforcement(round, activePlayerUnits, activeEnemyUnits, events);
             }
 
-            if (!hasAlive(playerUnits) || !hasAlive(enemyUnits)) {
+            if (!hasAlive(activePlayerUnits) || !hasAlive(activeEnemyUnits)) {
                 break;
             }
         }
+        // Bảo vệ cuối cùng nếu Viện Quân chưa kịp vào sân sau pha DOT/sát thương kết thúc hiệp
+        flushPendingReinforcement(lastRound, activePlayerUnits, activeEnemyUnits, events);
+        } finally {
+            ACTIVE_REINFORCEMENT.remove();
+        }
 
-        boolean playerAliveEnd = playerUnits.stream().anyMatch(CombatUnit::isAlive);
-        boolean enemyAliveEnd = enemyUnits.stream().anyMatch(CombatUnit::isAlive);
+        boolean playerAliveEnd = activePlayerUnits.stream().anyMatch(CombatUnit::isAlive);
+        boolean enemyAliveEnd = activeEnemyUnits.stream().anyMatch(CombatUnit::isAlive);
         boolean victory = playerAliveEnd && !enemyAliveEnd;
         String endMsg = victory
                 ? "Chiến thắng! Đội hình bạn đã hạ gục toàn bộ kẻ địch."
@@ -419,7 +513,9 @@ public class CombatEngineService {
                 enemyAura,
                 initialSnapshots,
                 events,
-                new RewardBundleDto(0, 0, 0, 0, 0, false, null)
+                new RewardBundleDto(0, 0, 0, 0, 0, false, null),
+                playerVehicle != null ? playerVehicle.toDto() : null,
+                reinforcementSnapshot
         );
     }
 
@@ -2614,6 +2710,12 @@ public class CombatEngineService {
         }
         unit.markDefeatResolved();
         deathOut.add(deathEvent(round, unit));
+        if (unit.isPlayerSide()) {
+            ReinforcementHolder holder = ACTIVE_REINFORCEMENT.get();
+            if (holder != null && !holder.deployed && holder.pendingEntrySlot < 0) {
+                holder.pendingEntrySlot = Math.max(0, Math.min(8, unit.getSlotIndex()));
+            }
+        }
         triggerGojoSixEyesOnEnemyDeath(round, unit, reactionOut);
         if (!blocked && unit.hasTalent(TalentCode.HOLY_SPIRIT) && !unit.isHolySpiritUsed() && !unit.isSoulBanned()) {
             CombatUnit killer = unit.getLastAttacker();
@@ -3481,6 +3583,45 @@ public class CombatEngineService {
             return null;
         }
         return aliveFoes.stream().filter(u -> u.isAlive() && id.equals(u.getUnitId())).findFirst().orElse(null);
+    }
+
+    private void flushPendingReinforcement(int round, List<CombatUnit> activePlayerUnits,
+                                           List<CombatUnit> activeEnemyUnits, List<BattleEventDto> events) {
+        ReinforcementHolder holder = ACTIVE_REINFORCEMENT.get();
+        if (holder == null || holder.deployed || holder.pendingEntrySlot < 0) {
+            return;
+        }
+        if (activeEnemyUnits.stream().noneMatch(u -> u.isAlive() || u.isSoulPending())) {
+            return;
+        }
+        int entrySlot = holder.pendingEntrySlot;
+        CombatUnit relief = holder.reinforcement;
+        holder.deployed = true;
+        holder.pendingEntrySlot = -1;
+
+        relief.setSlotIndex(entrySlot);
+        relief.setTeam(activePlayerUnits);
+        relief.setOpponents(activeEnemyUnits);
+        activePlayerUnits.add(relief);
+
+        String vehicleName = holder.vehicle != null && holder.vehicle.name() != null && !holder.vehicle.name().isBlank()
+                ? holder.vehicle.name() : "Chiến Xa";
+        events.add(new BattleEventDto(
+                round,
+                BattleEventType.REINFORCEMENT_ENTER,
+                relief.getUnitId(),
+                relief.getUnitId(),
+                vehicleName,
+                entrySlot,
+                relief.getShield(),
+                relief.getCurrentHp(),
+                relief.getSkill1Cd(),
+                relief.getSkill2Cd(),
+                false, false, null,
+                relief.activeStatusList(),
+                relief.activeStatusList(),
+                "🚀 [Viện Quân] " + relief.getTemplate().name() + " từ [" + vehicleName + "] vào ô " + (entrySlot + 1) + "!"
+        ));
     }
 
     private boolean hasAlive(List<CombatUnit> units) {

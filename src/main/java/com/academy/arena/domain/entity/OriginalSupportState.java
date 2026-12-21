@@ -54,6 +54,10 @@ public class OriginalSupportState {
     @Column(name = "vehicle_reform_luck")
     private Integer vehicleReformLuck = 0;
 
+    /** Viện quân (tướng thứ 6 ngồi trên Chiến Xa) cho đội hình chính (lineupType = 1). */
+    @Column(name = "relief_original_hero_instance_id")
+    private Long reliefOriginalHeroInstanceId;
+
     public OriginalSupportState() {
     }
 
@@ -83,4 +87,6 @@ public class OriginalSupportState {
     public void setVehicleReformLevel(int vehicleReformLevel) { this.vehicleReformLevel = vehicleReformLevel; }
     public int getVehicleReformLuck() { return vehicleReformLuck == null ? 0 : vehicleReformLuck; }
     public void setVehicleReformLuck(int vehicleReformLuck) { this.vehicleReformLuck = vehicleReformLuck; }
+    public Long getReliefOriginalHeroInstanceId() { return reliefOriginalHeroInstanceId; }
+    public void setReliefOriginalHeroInstanceId(Long reliefOriginalHeroInstanceId) { this.reliefOriginalHeroInstanceId = reliefOriginalHeroInstanceId; }
 }

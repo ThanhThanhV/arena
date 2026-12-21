@@ -170,6 +170,44 @@ public class OriginalSupportVehicleService {
         return collectVehicleAttrs(sLv, rLv);
     }
 
+    /**
+     * Dựng đặc tả Chiến Xa đưa vào chiến đấu (UIFight.lua + TAB_SupportReform):
+     * - modelId/name/animation cho Spine `uieffect_<modelId>` & hiệu ứng buff đầu trận `uieffect_241` (`animation_1..4`)
+     * - reinforcementSpdBonusPct: thuộc tính 13 (`1200..3000` bps = `+12%..30%` tốc độ cho anh hùng Viện Quân thứ 6)
+     */
+    @Transactional(readOnly = true)
+    public CombatEngineService.SupportVehicleCombatSpec buildCombatSpec(Long playerId) {
+        if (playerId == null) return null;
+        OriginalSupportState st = stateRepo.findByPlayerId(playerId).orElse(null);
+        int sLv = st == null ? 0 : st.getVehicleStrengLevel();
+        int rLv = st == null ? 0 : st.getVehicleReformLevel();
+        ReformDef rf = catalog.reform(rLv);
+        if (rf == null) rf = catalog.reform(0);
+        int modelId = rf != null ? rf.modelId() : 160;
+        String name = rf != null ? rf.name() : "M.E.K.A";
+        int animation = rf != null ? rf.animation() : 0;
+        String effectDesc = rf != null ? rf.effectDesc() : "";
+        double reliefSpdPct = 0.0;
+        if (rf != null) {
+            for (Pair p : rf.attributes()) {
+                if (p.id() == 13) {
+                    reliefSpdPct += p.val() / 10_000.0;
+                }
+            }
+        }
+        return new CombatEngineService.SupportVehicleCombatSpec(
+                sLv, rLv, modelId, name, animation, effectDesc, reliefSpdPct);
+    }
+
+    /** Trả ID instance tướng thứ 6 (Viện Quân) đã lưu cho đội hình chính (lineupType = 1). */
+    @Transactional(readOnly = true)
+    public Long getMainReliefHeroInstanceId(Long playerId) {
+        if (playerId == null) return null;
+        return stateRepo.findByPlayerId(playerId)
+                .map(OriginalSupportState::getReliefOriginalHeroInstanceId)
+                .orElse(null);
+    }
+
     private Map<Integer, Long> collectVehicleAttrs(int strengLv, int reformLv) {
         Map<Integer, Long> acc = new LinkedHashMap<>();
         for (UpgradeDef u : catalog.upgrades()) {

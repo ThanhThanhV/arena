@@ -138,7 +138,8 @@ public class CombatUnit {
 
     private final String unitId;
     private final boolean playerSide;
-    private final int slotIndex;
+    private int slotIndex;
+    private boolean reinforcement = false;
     private final HeroTemplate template;
     private final int level;
     private final boolean boss;
@@ -1191,6 +1192,18 @@ public class CombatUnit {
 
     public long getCombatPower() {
         return combatPower;
+    }
+
+    public void setSlotIndex(int slotIndex) {
+        this.slotIndex = slotIndex;
+    }
+
+    public boolean isReinforcement() {
+        return reinforcement;
+    }
+
+    public void setReinforcement(boolean reinforcement) {
+        this.reinforcement = reinforcement;
     }
 
     /** Tạo bản sao đơn vị đứng phía địch (id {@code E_<slot>}, giữ nguyên toàn bộ chỉ số & kỹ năng). */

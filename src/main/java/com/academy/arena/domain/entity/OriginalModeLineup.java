@@ -54,6 +54,10 @@ public class OriginalModeLineup {
     @Column(name = "slot4_instance_id")
     private Long slot4InstanceId;
 
+    /** Viện quân (tướng thứ 6 ngồi trên Chiến Xa) cho đội hình chế độ riêng. */
+    @Column(name = "relief_instance_id")
+    private Long reliefInstanceId;
+
     @Column(name = "updated_at")
     private Instant updatedAt;
 
@@ -129,6 +133,14 @@ public class OriginalModeLineup {
         this.slot4InstanceId = slot4InstanceId;
     }
 
+    public Long getReliefInstanceId() {
+        return reliefInstanceId;
+    }
+
+    public void setReliefInstanceId(Long reliefInstanceId) {
+        this.reliefInstanceId = reliefInstanceId;
+    }
+
     public Instant getUpdatedAt() {
         return updatedAt;
     }
@@ -171,6 +183,10 @@ public class OriginalModeLineup {
                 setSlotInstanceId(i, null);
                 changed = true;
             }
+        }
+        if (Objects.equals(reliefInstanceId, instanceId)) {
+            reliefInstanceId = null;
+            changed = true;
         }
         return changed;
     }

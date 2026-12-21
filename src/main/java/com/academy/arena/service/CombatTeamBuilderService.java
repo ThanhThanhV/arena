@@ -54,8 +54,21 @@ public class CombatTeamBuilderService {
             CombatEngineService.ArtifactCombatSpec artifactSpec,
             CombatEngineService.DuelDiskCombatSpec duelDiskSpec,
             long totalPower,
-            CombatEngineService.SupportCombatSpec supportSpec
+            CombatEngineService.SupportCombatSpec supportSpec,
+            CombatEngineService.SupportVehicleCombatSpec vehicleSpec,
+            CombatUnit reinforcementUnit
     ) {
+        public TeamBuild(
+                List<CombatUnit> units,
+                FactionAuraDto aura,
+                CombatEngineService.ArtifactCombatSpec artifactSpec,
+                CombatEngineService.DuelDiskCombatSpec duelDiskSpec,
+                long totalPower,
+                CombatEngineService.SupportCombatSpec supportSpec
+        ) {
+            this(units, aura, artifactSpec, duelDiskSpec, totalPower, supportSpec, null, null);
+        }
+
         public TeamBuild(
                 List<CombatUnit> units,
                 FactionAuraDto aura,
@@ -63,7 +76,7 @@ public class CombatTeamBuilderService {
                 CombatEngineService.DuelDiskCombatSpec duelDiskSpec,
                 long totalPower
         ) {
-            this(units, aura, artifactSpec, duelDiskSpec, totalPower, null);
+            this(units, aura, artifactSpec, duelDiskSpec, totalPower, null, null, null);
         }
     }
 
@@ -544,7 +557,8 @@ public class CombatTeamBuilderService {
         if (syntheticSlots.isEmpty()) {
             return buildActiveFormationTeamInternal(profile);
         }
-        return buildOriginalHeroFormationTeamInternal(profile, syntheticSlots, saved.getFormationPattern());
+        return buildOriginalHeroFormationTeamInternal(profile, syntheticSlots, saved.getFormationPattern(),
+                saved.getReliefInstanceId(), true);
     }
 
     /**
@@ -573,15 +587,18 @@ public class CombatTeamBuilderService {
             return new TeamBuild(List.of(), null, null, null, 0L);
         }
         return PersistenceFlushScope.readMostly(flushScope,
-                () -> buildOriginalHeroFormationTeamInternal(profile, syntheticSlots, pattern));
+                () -> buildOriginalHeroFormationTeamInternal(profile, syntheticSlots, pattern, null, true));
     }
 
     private TeamBuild buildOriginalHeroFormationTeam(PlayerProfile profile, List<FormationSlot> slots) {
-        return PersistenceFlushScope.readMostly(flushScope, () -> buildOriginalHeroFormationTeamInternal(profile, slots, null));
+        return PersistenceFlushScope.readMostly(flushScope,
+                () -> buildOriginalHeroFormationTeamInternal(profile, slots, null, null, false));
     }
 
     private TeamBuild buildOriginalHeroFormationTeamInternal(PlayerProfile profile, List<FormationSlot> slots,
-                                                             FormationPattern patternOverride) {
+                                                             FormationPattern patternOverride,
+                                                             Long reliefInstanceIdOverride,
+                                                             boolean explicitReliefOverride) {
         if (originalHeroRepo == null || originalHeroCatalog == null || originalCombatProfiles == null) {
             throw new IllegalStateException("Original hero combat bridge is not configured.");
         }
@@ -797,7 +814,146 @@ public class CombatTeamBuilderService {
         CombatEngineService.SupportCombatSpec supportSpec = originalSupportService != null
                 ? originalSupportService.buildCombatSpec(profile.getId())
                 : null;
-        return new TeamBuild(units, aura, artifactSpec, duelDiskSpec, totalPower, supportSpec);
+        CombatEngineService.SupportVehicleCombatSpec vehicleSpec = originalSupportVehicleService != null
+                ? originalSupportVehicleService.buildCombatSpec(profile.getId())
+                : null;
+
+        // Dựng Viện Quân (tướng thứ 6 ngồi trên Chiến Xa) nếu người chơi đã xếp và không trùng 5 tướng chính
+        CombatUnit reinforcementUnit = null;
+        Long reliefId = explicitReliefOverride
+                ? reliefInstanceIdOverride
+                : (originalSupportVehicleService != null ? originalSupportVehicleService.getMainReliefHeroInstanceId(profile.getId()) : null);
+        Set<Long> mainInstanceIds = deployed.stream().map(d -> d.instance().getId()).collect(Collectors.toSet());
+        if (reliefId != null && !mainInstanceIds.contains(reliefId)) {
+            OriginalHeroInstance rInst = owned.get(reliefId);
+            if (rInst != null) {
+                var rHeroJson = originalHeroCatalog.getHero(rInst.getOriginalHeroId());
+                if (rHeroJson != null && rHeroJson.path("playable").asBoolean(false)) {
+                    var rProfile = originalCombatProfiles.getOwnedProfile(reliefId, profile.getId());
+                    var rBase = rProfile.base();
+                    Faction rFaction = OriginalHeroStatCalculatorService.mapRaceToFaction(rBase.race());
+                    HeroRole rRole = OriginalHeroStatCalculatorService.mapHeroTypeToRole(rBase.type());
+                    List<OriginalEquipmentInstance> rEqs = origEqByHero.getOrDefault(reliefId, List.of());
+                    List<TalentItemInstance> rTalents = origTalentsByHero.getOrDefault(reliefId, List.of());
+                    List<SigilInstance> rSigils = origSigilsByHero.getOrDefault(reliefId, List.of());
+                    List<RelicInstance> rRelics = origRelicsByHero.getOrDefault(reliefId, List.of());
+                    if (resonanceServiceProvider != null) {
+                        ResonanceService rs = resonanceServiceProvider.getIfAvailable();
+                        ResonanceService.InheritedLoadoutOverlay inh = rs != null
+                                ? rs.resolveInheritedLoadout(profile.getId(), reliefId) : null;
+                        if (inh != null) {
+                            if (inh.equips() != null && !inh.equips().isEmpty()) rEqs = inh.equips();
+                            if (inh.sigils() != null) rSigils = inh.sigils();
+                            if (inh.talents() != null) rTalents = inh.talents();
+                            if (inh.relics() != null) rRelics = inh.relics();
+                        }
+                    }
+                    OriginalHeroSkillAdapter.CompiledKit rKit = originalSkillAdapter != null
+                            ? originalSkillAdapter.compile(rProfile)
+                            : new OriginalHeroSkillAdapter.CompiledKit(
+                                    rProfile.normalAttack() == null || rProfile.normalAttack().name().isBlank()
+                                            ? "Đánh thường" : rProfile.normalAttack().name(),
+                                    OriginalHeroSkillAdapter.unavailableSkill(),
+                                    OriginalHeroSkillAdapter.unavailableSkill(),
+                                    "", "",
+                                    rRole == HeroRole.CONTROL || rRole == HeroRole.SUPPORT);
+                    HeroStatsDto rStats;
+                    if (originalStatCalc != null) {
+                        rStats = originalStatCalc.computeHeroStats(
+                                rProfile, rEqs, rTalents, rSigils, rRelics,
+                                techLevels.getOrDefault(rRole, 0));
+                        if (duelDiskAura != null && statCalc != null) {
+                            rStats = statCalc.applyDuelDiskAura(rStats, duelDiskAura);
+                        }
+                        if (!supportAttrMap.isEmpty()) {
+                            rStats = originalStatCalc.applyOriginalAttrMap(rStats, supportAttrMap, rKit.magicDamage());
+                        }
+                        if (!origArtAttrMap.isEmpty()) {
+                            rStats = originalStatCalc.applyOriginalAttrMap(rStats, origArtAttrMap, rKit.magicDamage());
+                        }
+                        if (!favorAttrMap.isEmpty()) {
+                            rStats = originalStatCalc.applyOriginalAttrMap(rStats, favorAttrMap, rKit.magicDamage());
+                        }
+                        if (originalHallowsService != null && rBase.race() > 0) {
+                            Map<Integer, Long> hm = originalHallowsService.computeAttrMapForHeroRace(profile.getId(), rBase.race());
+                            if (hm != null && !hm.isEmpty()) {
+                                rStats = originalStatCalc.applyOriginalAttrMap(rStats, hm, rKit.magicDamage());
+                            }
+                        }
+                        if (originalSupportVehicleService != null) {
+                            Map<Integer, Long> vm = originalSupportVehicleService.computeVehicleAttrMap(profile.getId());
+                            if (vm != null && !vm.isEmpty()) {
+                                rStats = originalStatCalc.applyOriginalAttrMap(rStats, vm, rKit.magicDamage());
+                            }
+                        }
+                        if (originalHeroExpansionService != null) {
+                            Map<Integer, Long> em = originalHeroExpansionService.computeHeroAttrMap(reliefId);
+                            if (!em.isEmpty()) {
+                                rStats = originalStatCalc.applyOriginalAttrMap(rStats, em, rKit.magicDamage());
+                            }
+                        }
+                        if (artifactSpec != null && statCalc != null) {
+                            rStats = statCalc.applyArtifactPassive(rStats, artifactSpec.definition(), artifactSpec.level());
+                        }
+                        if (statCalc != null) {
+                            rStats = statCalc.applyFormationAndAura(rStats, formationPattern.getGridCellForSlot(2), formationPattern, aura);
+                        }
+                    } else {
+                        Map<Integer, Long> attributes = rBase.initialAttributes();
+                        long hp = Math.max(1L, attributes.getOrDefault(2, rBase.racialLife() / 10000L));
+                        long atk = Math.max(1L, attributes.getOrDefault(3, rBase.racialAttack() / 10000L));
+                        long def = Math.max(0L, attributes.getOrDefault(4, rBase.racialDefense() / 10000L));
+                        int spd = (int) Math.max(1L, attributes.getOrDefault(5, rBase.racialSpeed() / 10000L));
+                        double accuracy = attributes.getOrDefault(105, 10000L) / 10000.0;
+                        double critDamage = attributes.getOrDefault(106, 15000L) / 10000.0;
+                        long power = hp + atk * 5L + def * 2L + spd * 10L;
+                        rStats = new HeroStatsDto(hp, atk, def, spd, 0.0,
+                                0.0, critDamage, accuracy, 0.0, 0.0, 0.0, 0.0,
+                                0.0, 0.0, 0.0, 0.0, power);
+                    }
+                    // TAB_SupportReform.attributes[13]: +12%..30% tốc độ cho anh hùng Viện Quân
+                    double spdBonusPct = vehicleSpec != null ? vehicleSpec.reinforcementSpdBonusPct() : 0.0;
+                    if (spdBonusPct > 0.0) {
+                        int boostedSpd = (int) Math.max(1L, Math.round(rStats.spd() * (1.0 + spdBonusPct)));
+                        rStats = new HeroStatsDto(
+                                rStats.hp(), rStats.atk(), rStats.def(), boostedSpd, rStats.critRate(),
+                                rStats.critResist(), rStats.critDamage(), rStats.accuracy(), rStats.dodge(),
+                                rStats.armorPierce(), rStats.damageBonus(), rStats.damageReduction(),
+                                rStats.effectHit(), rStats.effectResist(), rStats.lifeSteal(), rStats.healBonus(),
+                                rStats.combatPower());
+                    }
+                    String rModelId = (rInst.getSelectedModelId() != null && !rInst.getSelectedModelId().isBlank())
+                            ? rInst.getSelectedModelId()
+                            : rHeroJson.path("modelId").asText();
+                    HeroTemplate rShell = new HeroTemplate(
+                            "ORIGINAL_" + rProfile.originalHeroId(),
+                            rBase.name(), rBase.description(), rFaction, rRole,
+                            rBase.quality() >= 16 ? Rarity.SSR : rBase.quality() >= 12 ? Rarity.SR : Rarity.R,
+                            (int) Math.min(Integer.MAX_VALUE, rStats.hp()),
+                            (int) Math.min(Integer.MAX_VALUE, rStats.atk()),
+                            (int) Math.min(Integer.MAX_VALUE, rStats.def()),
+                            rStats.spd(), rStats.critRate(), rKit.normalAttackName(),
+                            rKit.activeSkill1(), rKit.ultimateSkill(),
+                            rKit.passiveName(), rKit.passiveDesc(),
+                            0.0, 0.0, 0.0, 0, 0.0,
+                            rKit.combatPassiveType(), rKit.passive2Name(), rKit.passive2Desc(), rKit.passive2Value(),
+                            "sanim_" + rModelId, rFaction.getColorHex(), "#facc15");
+                    int rTier = Math.max(1, rProfile.breakthrough() + 1);
+                    reinforcementUnit = new CombatUnit("P_RELIEF", true, -1, rShell,
+                            rProfile.level(), rTier, 1, false, rStats,
+                            toSkillMap(rTalents, rSigils), true, rKit.magicDamage());
+                    reinforcementUnit.setReinforcement(true);
+                    reinforcementUnit.setPassiveCounterChance(rKit.passiveCounterChance());
+                    if (originalSkillAdapter != null) {
+                        reinforcementUnit.setGojoKit(originalSkillAdapter.buildGojoKit(rProfile));
+                        reinforcementUnit.setThorAssistSpec(originalSkillAdapter.buildThorAssistSpec(rProfile));
+                        reinforcementUnit.setSoulBarrierExpireHealPct(originalSkillAdapter.buildSoulBarrierExpireHealPct(rProfile));
+                        reinforcementUnit.setTransformKit(originalSkillAdapter.buildTransformKit(rProfile, "sanim_" + rModelId));
+                    }
+                }
+            }
+        }
+        return new TeamBuild(units, aura, artifactSpec, duelDiskSpec, totalPower, supportSpec, vehicleSpec, reinforcementUnit);
     }
 
     private Map<Long, List<OriginalEquipmentInstance>> loadOriginalEquipmentByHero(Long playerId) {

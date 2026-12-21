@@ -350,7 +350,9 @@ public class SocialService {
                 seed,
                 atkTeam.artifactSpec(),
                 atkTeam.duelDiskSpec(),
-                atkTeam.supportSpec()
+                atkTeam.supportSpec(),
+                atkTeam.vehicleSpec(),
+                atkTeam.reinforcementUnit()
         );
         if (videoService != null) {
             videoService.recordBattle(me, "SPAR", "So tài vs " + target.getUsername(), target.getUsername(), report);

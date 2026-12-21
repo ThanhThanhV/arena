@@ -78,7 +78,9 @@ public class OriginalMonsterBattleService {
         }
         if (enemies.isEmpty()) throw new IllegalStateException(title + " không có quái trong bảng gốc.");
         return combatEngine.simulate(stageNumber, stageCode, title, "fightground_" + fightGround,
-                team.units(), enemies, team.aura(), enemyAura, seed, team.artifactSpec(), team.duelDiskSpec(), team.supportSpec());
+                team.units(), enemies, team.aura(), enemyAura, seed,
+                team.artifactSpec(), team.duelDiskSpec(), team.supportSpec(),
+                team.vehicleSpec(), team.reinforcementUnit());
     }
 
     /** Quái TAB_Monster → đơn vị chiến đấu: chỉ số u_InitialAttribute là chỉ số cuối (2 HP, 3 Công, 4 Thủ, 5 Tốc, 102.. mở rộng). */

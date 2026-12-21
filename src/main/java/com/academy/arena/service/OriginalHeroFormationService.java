@@ -3,6 +3,7 @@ package com.academy.arena.service;
 import com.academy.arena.domain.entity.FormationSlot;
 import com.academy.arena.domain.entity.OriginalHeroInstance;
 import com.academy.arena.domain.entity.OriginalModeLineup;
+import com.academy.arena.domain.entity.OriginalSupportState;
 import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.domain.enums.FormationPattern;
 import com.academy.arena.domain.enums.OriginalLineupType;
@@ -10,6 +11,7 @@ import com.academy.arena.dto.OriginalHeroFormationUpdateRequest;
 import com.academy.arena.repository.FormationSlotRepository;
 import com.academy.arena.repository.OriginalHeroInstanceRepository;
 import com.academy.arena.repository.OriginalModeLineupRepository;
+import com.academy.arena.repository.OriginalSupportStateRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -39,7 +41,13 @@ public class OriginalHeroFormationService {
     private final OriginalHeroInstanceRepository heroRepository;
     private final FormationSlotRepository slotRepository;
     private OriginalModeLineupRepository modeLineupRepository;
+    private OriginalSupportStateRepository supportStateRepository;
     private org.springframework.beans.factory.ObjectProvider<ResonanceService> resonanceServiceProvider;
+
+    @Autowired(required = false)
+    public void setSupportStateRepository(OriginalSupportStateRepository supportStateRepository) {
+        this.supportStateRepository = supportStateRepository;
+    }
 
     @Autowired(required = false)
     public void setResonanceServiceProvider(org.springframework.beans.factory.ObjectProvider<ResonanceService> resonanceServiceProvider) {
@@ -88,7 +96,7 @@ public class OriginalHeroFormationService {
         // với customized=false; khi lưu sẽ ghi riêng vào original_mode_lineups mà không đè loại 1.
         FormationDto main = getOrInitializeMainFormation(player);
         return new FormationDto(type.getCode(), type.getDisplayName(), false,
-                main.pattern(), main.playerLevel(), main.slots());
+                main.pattern(), main.playerLevel(), main.slots(), main.reliefOriginalHeroInstanceId());
     }
 
     @Transactional
@@ -164,12 +172,25 @@ public class OriginalHeroFormationService {
             assignedBySlot.put(slotIndex, instanceId);
         }
 
+        Long reliefId = request.reliefOriginalHeroInstanceId();
+        if (reliefId != null) {
+            if (!ownedInstanceIds.contains(reliefId)) {
+                throw new IllegalArgumentException(
+                        "Tướng Viện Quân instance #" + reliefId + " không thuộc sở hữu của bạn.");
+            }
+            if (usedInstances.contains(reliefId)) {
+                throw new IllegalArgumentException("Không thể xếp trùng tướng Viện Quân với 5 tướng ra trận.");
+            }
+        }
+
         if (usedInstances.isEmpty()) {
             throw new IllegalStateException("Đội hình phải có ít nhất 1 tướng gốc ra trận.");
         }
+        Set<Long> conflictCheckSet = new HashSet<>(usedInstances);
+        if (reliefId != null) conflictCheckSet.add(reliefId);
         if (resonanceServiceProvider != null) {
             ResonanceService rs = resonanceServiceProvider.getIfAvailable();
-            String conflict = rs != null ? rs.findInheritLineupConflict(player.getId(), usedInstances) : null;
+            String conflict = rs != null ? rs.findInheritLineupConflict(player.getId(), conflictCheckSet) : null;
             if (conflict != null) {
                 throw new org.springframework.web.server.ResponseStatusException(
                         org.springframework.http.HttpStatus.CONFLICT, conflict);
@@ -197,7 +218,21 @@ public class OriginalHeroFormationService {
                 slot.setOriginalHeroInstanceId(assignedBySlot.get(slotIndex));
                 updated.add(slotRepository.save(slot));
             }
-            return toMainDto(player, updated);
+            if (supportStateRepository != null) {
+                OriginalSupportState st = supportStateRepository.findByPlayerId(player.getId())
+                        .orElseGet(() -> {
+                            OriginalSupportState created = new OriginalSupportState(player.getId());
+                            created.setHeartensJson("{\"101\":{\"lv\":1,\"exp\":0,\"sealCount\":0,\"skillLv\":1,\"refineLv\":0}}");
+                            created.setEquipsJson("{\"1\":0,\"2\":0,\"3\":0,\"4\":0}");
+                            created.setDeployedHeartenId(101);
+                            created.setFreeCount(5);
+                            created.setLastFreeRegenAt(Instant.now());
+                            return created;
+                        });
+                st.setReliefOriginalHeroInstanceId(reliefId);
+                supportStateRepository.save(st);
+            }
+            return toMainDto(player, updated, reliefId);
         }
 
         if (modeLineupRepository == null) {
@@ -215,6 +250,7 @@ public class OriginalHeroFormationService {
         for (int slotIndex = 0; slotIndex < FormationPattern.MAX_TEAM_SIZE; slotIndex++) {
             lineup.setSlotInstanceId(slotIndex, assignedBySlot.get(slotIndex));
         }
+        lineup.setReliefInstanceId(reliefId);
         lineup.setUpdatedAt(Instant.now());
         OriginalModeLineup saved = modeLineupRepository.save(lineup);
         return toModeDto(player, type, saved, ownedInstanceIds);
@@ -265,6 +301,14 @@ public class OriginalHeroFormationService {
                 slot.setOriginalHeroInstanceId(null);
                 slotRepository.save(slot);
             }
+        }
+        if (supportStateRepository != null) {
+            supportStateRepository.findByPlayerId(playerId).ifPresent(st -> {
+                if (Objects.equals(st.getReliefOriginalHeroInstanceId(), instanceId)) {
+                    st.setReliefOriginalHeroInstanceId(null);
+                    supportStateRepository.save(st);
+                }
+            });
         }
         if (modeLineupRepository != null) {
             for (OriginalModeLineup lineup : modeLineupRepository.findByPlayerIdOrderByLineupTypeAsc(playerId)) {
@@ -341,6 +385,19 @@ public class OriginalHeroFormationService {
     }
 
     private FormationDto toMainDto(PlayerProfile player, List<FormationSlot> slots) {
+        Long reliefId = null;
+        if (supportStateRepository != null) {
+            reliefId = supportStateRepository.findByPlayerId(player.getId())
+                    .map(OriginalSupportState::getReliefOriginalHeroInstanceId)
+                    .orElse(null);
+        }
+        if (reliefId != null && !ownedInstanceIdSet(player.getId()).contains(reliefId)) {
+            reliefId = null;
+        }
+        return toMainDto(player, slots, reliefId);
+    }
+
+    private FormationDto toMainDto(PlayerProfile player, List<FormationSlot> slots, Long reliefId) {
         FormationPattern pattern = player.getFormationPattern();
         if (pattern == null || !pattern.isOriginalApkArrangement()) {
             pattern = FormationPattern.APK_RING_WIND;
@@ -362,7 +419,8 @@ public class OriginalHeroFormationService {
                 true,
                 pattern,
                 player.getPlayerLevel(),
-                List.copyOf(result)
+                List.copyOf(result),
+                reliefId
         );
     }
 
@@ -380,13 +438,18 @@ public class OriginalHeroFormationService {
             }
             result.add(new SlotDto(index, pattern.getGridCellForSlot(index), id));
         }
+        Long reliefId = lineup.getReliefInstanceId();
+        if (reliefId != null && !ownedIds.contains(reliefId)) {
+            reliefId = null;
+        }
         return new FormationDto(
                 type.getCode(),
                 type.getDisplayName(),
                 true,
                 pattern,
                 player.getPlayerLevel(),
-                List.copyOf(result)
+                List.copyOf(result),
+                reliefId
         );
     }
 
@@ -396,11 +459,17 @@ public class OriginalHeroFormationService {
             boolean customized,
             FormationPattern pattern,
             int playerLevel,
-            List<SlotDto> slots
+            List<SlotDto> slots,
+            Long reliefOriginalHeroInstanceId
     ) {
+        public FormationDto(int lineupType, String lineupTypeName, boolean customized,
+                            FormationPattern pattern, int playerLevel, List<SlotDto> slots) {
+            this(lineupType, lineupTypeName, customized, pattern, playerLevel, slots, null);
+        }
+
         public FormationDto(FormationPattern pattern, int playerLevel, List<SlotDto> slots) {
             this(OriginalLineupType.LEVEL.getCode(), OriginalLineupType.LEVEL.getDisplayName(),
-                    true, pattern, playerLevel, slots);
+                    true, pattern, playerLevel, slots, null);
         }
     }
 

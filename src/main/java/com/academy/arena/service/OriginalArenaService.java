@@ -289,7 +289,9 @@ public class OriginalArenaService {
                 seed,
                 myTeam.artifactSpec(),
                 myTeam.duelDiskSpec(),
-                myTeam.supportSpec()
+                myTeam.supportSpec(),
+                myTeam.vehicleSpec(),
+                myTeam.reinforcementUnit()
         );
         final Long recordedVideoId = videoService != null
                 ? videoService.recordBattle(me, "ARENA", "Đấu Trường vs " + opp.summary().name(), opp.summary().name(), report)

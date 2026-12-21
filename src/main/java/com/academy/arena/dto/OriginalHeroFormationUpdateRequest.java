@@ -7,8 +7,13 @@ import java.util.List;
 /** Formation assignments keyed only by owned canonical original-hero instance IDs. */
 public record OriginalHeroFormationUpdateRequest(
         FormationPattern pattern,
-        List<SlotAssignment> slots
+        List<SlotAssignment> slots,
+        Long reliefOriginalHeroInstanceId
 ) {
+    public OriginalHeroFormationUpdateRequest(FormationPattern pattern, List<SlotAssignment> slots) {
+        this(pattern, slots, null);
+    }
+
     public record SlotAssignment(int slotIndex, Long originalHeroInstanceId) {
     }
 }

@@ -31,9 +31,29 @@ public class OriginalSupportVehicleCatalog {
             List<Integer> otherSkills,
             int modelId,
             String name,
+            int animation,
             List<Pair> teamAttrs,
             String effectDesc
-    ) { }
+    ) {
+        public ReformDef(
+                int id,
+                int lv,
+                int upgradeLv,
+                int probability,
+                int luck,
+                List<Pair> consume,
+                List<Integer> skills,
+                List<Pair> attributes,
+                List<Integer> otherSkills,
+                int modelId,
+                String name,
+                List<Pair> teamAttrs,
+                String effectDesc
+        ) {
+            this(id, lv, upgradeLv, probability, luck, consume, skills, attributes, otherSkills,
+                    modelId, name, lv >= 1 ? 1 : 0, teamAttrs, effectDesc);
+        }
+    }
 
     private final List<UpgradeDef> upgrades;
     private final Map<Integer, UpgradeDef> upgradeByLv;
@@ -68,9 +88,10 @@ public class OriginalSupportVehicleCatalog {
         List<ReformDef> rfList = new ArrayList<>();
         Map<Integer, ReformDef> rfMap = new LinkedHashMap<>();
         for (JsonNode n : root.path("reforms")) {
+            int lv = n.path("lv").asInt();
             ReformDef d = new ReformDef(
                     n.path("id").asInt(),
-                    n.path("lv").asInt(),
+                    lv,
                     n.path("upgradeLv").asInt(),
                     n.path("probability").asInt(10000),
                     n.path("luck").asInt(1000),
@@ -80,6 +101,7 @@ public class OriginalSupportVehicleCatalog {
                     readInts(n.path("otherSkills")),
                     n.path("modelId").asInt(160),
                     n.path("name").asText("M.E.K.A"),
+                    n.path("animation").asInt(lv >= 1 ? 1 : 0),
                     readPairs(n.path("teamAttrs")),
                     n.path("effectDesc").asText("")
             );

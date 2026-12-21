@@ -11,6 +11,7 @@ import { openComicConfirmModal } from '../core/confirm.js';
 import { triggerFeatureGuide } from '../core/guide.js';
 import { fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
 import { openSupportLinePopup } from './support.js';
+import { openSupportVehicleModal } from './support-vehicle.js';
 import { openDuelCardSkillOrderPopup } from './dueldisk.js';
 
 const W = 720;
@@ -337,12 +338,13 @@ async function openPatternPicker(selectedCode, playerLevel, onChoose) {
  */
 export async function openLine(opts = {}) {
     const lineupType = Number(opts.lineupType || 1);
-    const [collection, savedFormation, initialSupportOv, initialDuelOv, initialArtifactsOv, itemHeroLayout] = await Promise.all([
+    const [collection, savedFormation, initialSupportOv, initialDuelOv, initialArtifactsOv, initialVehicleOv, itemHeroLayout] = await Promise.all([
         GameApi.getOriginalHeroCollection(),
         GameApi.getOriginalHeroFormation(lineupType),
         GameApi.getOriginalSupport().catch(() => null),
         GameApi.getOriginalDuelDisk().catch(() => null),
         GameApi.getOriginalArtifacts ? GameApi.getOriginalArtifacts().catch(() => null) : Promise.resolve(null),
+        GameApi.getOriginalSupportVehicle ? GameApi.getOriginalSupportVehicle().catch(() => null) : Promise.resolve(null),
         loadLayout('ItemHero').catch(() => null),
     ]);
     const playerLevel = Number(savedFormation?.playerLevel || state.data?.profile?.playerLevel || 1);
@@ -396,16 +398,22 @@ export async function openLine(opts = {}) {
         const tutorialHero = ownedHeroes.find(hero => hero.originalHeroId === 12516) || ownedHeroes[0];
         if (tutorialHero) slots[2] = tutorialHero.id;
     }
-    const initialSignature = `${pattern.code}|${slots.join(',')}`;
+    const savedReliefId = Number(savedFormation?.reliefOriginalHeroInstanceId || 0);
+    let reliefHeroId = (savedReliefId > 0 && ownedIdSet.has(savedReliefId) && !slots.includes(savedReliefId)) ? savedReliefId : null;
+    let reliefSelected = false;
+    let latestVehicleOv = initialVehicleOv;
+    const VEHICLE_FX_DIR = '/classic-game/res/uieffect/';
+    const getCurSig = () => `${pattern.code}|${slots.join(',')}|R:${reliefHeroId || ''}`;
+    const initialSignature = getCurSig();
 
     let filter = null;
     let selectedSlotForSwap = null;
     const byId = (id) => ownedHeroes.find(h => h.id === id);
 
-    // Chỉ ẩn các node trong trận đánh hoặc phe địch; GIỮ Panel_message, Panel_my_support_duel (Support + Duel Disk), Panel_artifact_my, Image_center_formation!
+    // Chỉ ẩn các node trong trận đánh hoặc phe địch; GIỮ Panel_message, Panel_my_support_duel (Support + Duel Disk), Panel_artifact_my, cụm Chiến Xa & Viện Quân (Panel_help_me_*, Button_help_tips, Panel_help_activie)!
     ['Panel_enemy_support_duel', 'Panel_dueldisk', 'Panel_duelcard', 'Panel_fight_btn', 'Panel_sort',
         'Panel_change', 'Panel_skill_show', 'Panel_artifact_enemies', 'Panel_artifact_my_pets', 'Panel_artifact_enemies_pets',
-        'Panel_help_other_effect', 'Panel_help_other_hero', 'Panel_help_me_effect', 'Panel_help_me_hero', 'Button_help_tips', 'Panel_help_activie',
+        'Panel_help_other_effect', 'Panel_help_other_hero',
         'Image_three_way', 'Image_round', 'Image_vs', 'Image_foeline', 'Image_player_bg_2',
         'Panel_wave_times', 'Panel_adv_reward', 'Panel_reward_tips', 'Panel_adv_buff', 'Panel_hero_item', 'Image_fight_num',
         'Panel_show', 'Button_update', 'Button_update_2', 'Button_ff']
@@ -606,10 +614,12 @@ export async function openLine(opts = {}) {
         }
     }
 
-    // ---- 3. Cụm Thần Khí (Panel_artifact_my) — giữ nguyên trong Panel_heros chuẩn CSB (pos=[38.7, 898.3] + Panel_heros y=148 → bottom=1046.3)
+    // ---- 3. Cụm Thần Khí (Panel_artifact_my) — dịch nhẹ sang cạnh Chiến Xa (left:174px, bottom:878px) để 0% chồng lên Chiến Xa (x=76px)
     const artPanel = ui.el('Panel_artifact_my');
     if (artPanel) {
         ui.show(artPanel);
+        artPanel.style.left = '174px';
+        artPanel.style.bottom = '878px';
         artPanel.style.zIndex = '25';
         artPanel.style.pointerEvents = 'auto';
         artPanel.style.cursor = 'pointer';
@@ -716,8 +726,7 @@ export async function openLine(opts = {}) {
     ui.show('Button_challenge');
     ui.show('Button_battle');
     ui.all('Button_back').forEach(b => ui.click(b, async () => {
-        const curSig = `${pattern.code}|${slots.join(',')}`;
-        if (curSig !== initialSignature) {
+        if (getCurSig() !== initialSignature) {
             const ok = await openComicConfirmModal({
                 title: 'Rời khỏi Bày Trận',
                 desc: 'Đội hình đã thay đổi nhưng chưa lưu. Bạn có muốn thoát mà không lưu?',
@@ -752,6 +761,95 @@ export async function openLine(opts = {}) {
         const anchor = ui.el('Panel_down_effect_layer');
         field.insertBefore(canvas, anchor ? anchor.nextSibling : null);
         try { stage = new SpineStage(canvas); } catch { stage = null; }
+    }
+
+    // ---- 5b. Cụm Chiến Xa & Viện Quân (ô tướng thứ 6 — chuẩn UILine.lua:2520-2737)
+    const VEH_X = 76;
+    const VEH_Y = 826;
+    const helpEffPanel = ui.el('Panel_help_me_effect');
+    const helpHeroPanel = ui.el('Panel_help_me_hero');
+    const helpTipsBtn = ui.el('Button_help_tips');
+    const helpActiviePanel = ui.el('Panel_help_activie');
+    let reliefBadgeEl = null;
+    let reliefTagEl = null;
+    let reliefClickTime = 0;
+    let vehicleActors = [];
+
+    if (helpEffPanel) {
+        ui.show(helpEffPanel);
+        helpEffPanel.style.left = `${VEH_X - 45}px`;
+        helpEffPanel.style.bottom = `${VEH_Y}px`;
+        helpEffPanel.style.zIndex = '22';
+        helpEffPanel.style.pointerEvents = 'none';
+    }
+    if (helpHeroPanel) {
+        ui.show(helpHeroPanel);
+        helpHeroPanel.style.left = `${VEH_X - 48}px`;
+        helpHeroPanel.style.bottom = `${VEH_Y + 6}px`;
+        helpHeroPanel.style.width = '96px';
+        helpHeroPanel.style.height = '136px';
+        helpHeroPanel.style.zIndex = '26';
+        helpHeroPanel.style.pointerEvents = 'auto';
+        helpHeroPanel.style.cursor = 'pointer';
+        helpHeroPanel.style.borderRadius = '12px';
+        helpHeroPanel.style.overflow = 'visible';
+        helpHeroPanel.title = 'Viện Quân (tướng thứ 6 trên Chiến Xa)';
+
+        reliefBadgeEl = document.createElement('div');
+        reliefBadgeEl.style.cssText = 'position:absolute;left:50%;top:-12px;transform:translateX(-50%);padding:1px 8px;border-radius:999px;'
+            + 'background:linear-gradient(180deg,#0284c7,#0369a1);border:1.5px solid #fde047;color:#fff;font:800 11px/1.25 HVBV-UTM,sans-serif;'
+            + 'white-space:nowrap;box-shadow:0 2px 5px rgba(0,0,0,.55);pointer-events:none';
+        reliefBadgeEl.textContent = 'Viện quân';
+        helpHeroPanel.appendChild(reliefBadgeEl);
+
+        reliefTagEl = document.createElement('div');
+        reliefTagEl.style.cssText = 'position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);padding:1px 7px;border-radius:8px;'
+            + 'background:rgba(12,16,30,.86);border:1px solid rgba(56,189,248,.75);color:#e0f2fe;'
+            + 'font:700 11.5px/1.2 HVBV-UTM,sans-serif;white-space:nowrap;max-width:128px;overflow:hidden;text-overflow:ellipsis;pointer-events:none';
+        helpHeroPanel.appendChild(reliefTagEl);
+
+        helpHeroPanel.onclick = (ev) => {
+            ev.stopPropagation();
+            const now = Date.now();
+            if (reliefHeroId && (now - reliefClickTime) < 420) {
+                reliefHeroId = null;
+                reliefSelected = false;
+                reliefClickTime = 0;
+                showToast('Đã rút tướng Viện Quân khỏi Chiến Xa.');
+                draw();
+                return;
+            }
+            reliefClickTime = now;
+            selectedSlotForSwap = null;
+            reliefSelected = !reliefSelected;
+            draw();
+        };
+    }
+    if (helpActiviePanel) {
+        ui.show(helpActiviePanel);
+        helpActiviePanel.style.left = `${VEH_X - 45}px`;
+        helpActiviePanel.style.bottom = `${VEH_Y - 12}px`;
+        helpActiviePanel.style.zIndex = '24';
+        helpActiviePanel.style.pointerEvents = 'none';
+        const actTxt = helpActiviePanel.querySelector('[data-n="Text_help_activie"]');
+        if (actTxt) actTxt.textContent = 'Chiến Xa';
+        ui.hide(helpActiviePanel); // Đã dùng badge rõ nét ngay trên Panel_help_me_hero
+    }
+    if (helpTipsBtn) {
+        ui.show(helpTipsBtn);
+        helpTipsBtn.style.left = '14px';
+        helpTipsBtn.style.bottom = '966px';
+        helpTipsBtn.style.zIndex = '29';
+        helpTipsBtn.style.pointerEvents = 'auto';
+        helpTipsBtn.title = 'Cường hóa / Cải tạo Chiến Xa';
+        helpTipsBtn.onclick = (ev) => {
+            ev.stopPropagation();
+            withActionLock(() => openSupportVehicleModal((ov) => {
+                if (ov) latestVehicleOv = ov;
+                drawn = '';
+                draw();
+            }));
+        };
     }
 
     let lastTapSlot = null;
@@ -874,11 +972,13 @@ export async function openLine(opts = {}) {
 
     let drawn = '';
     async function drawField() {
-        const key = pattern.code + '|' + slots.join(',');
+        const vehModelId = Number(latestVehicleOv?.modelId || 160);
+        const key = `${pattern.code}|${slots.join(',')}|R:${reliefHeroId || ''}|V:${vehModelId}`;
         if (!stage || key === drawn) return;
         drawn = key;
         stage.actors.forEach(a => { a.done = true; });
-        await Promise.all(slots.map(async (id, i) => {
+        vehicleActors = [];
+        const tasks = slots.map(async (id, i) => {
             const h = id && byId(id);
             if (!h) return;
             try {
@@ -888,7 +988,34 @@ export async function openLine(opts = {}) {
                 const actor = stage.addActor(data, x, y, false);
                 if (data.findAnimation('holdon')) actor.st.setAnimation(0, 'holdon', true);
             } catch { /* thiếu mẫu Spine */ }
-        }));
+        });
+        // Vẽ Chiến Xa Spine (uieffect_<modelId>) + tướng Viện Quân đứng trên Chiến Xa
+        tasks.push((async () => {
+            try {
+                const vData = await stage.loadData(`uieffect_${vehModelId}`, VEHICLE_FX_DIR);
+                if (drawn !== key) return;
+                const vAnim = reliefHeroId
+                    ? (vData.findAnimation('holdon') ? 'holdon' : (vData.animations[0]?.name || 'holdon'))
+                    : (vData.findAnimation('light') ? 'light' : (vData.findAnimation('holdon') ? 'holdon' : vData.animations[0]?.name));
+                const vFx = stage.addEffect(vData, vAnim, VEH_X, VEH_Y + 26, { scale: 0.34, loop: true, hold: true, z: 2 });
+                if (vFx) vehicleActors.push(vFx);
+            } catch { /* thiếu Spine Chiến Xa */ }
+            if (reliefHeroId) {
+                const rh = byId(reliefHeroId);
+                if (rh) {
+                    try {
+                        const rData = await stage.loadData(`sanim_${rh.modelId}`);
+                        if (drawn !== key) return;
+                        const rActor = stage.addActor(rData, VEH_X, VEH_Y + 38, false);
+                        rActor.scale = 0.36;
+                        rActor.z = 3;
+                        if (rData.findAnimation('holdon')) rActor.st.setAnimation(0, 'holdon', true);
+                        vehicleActors.push(rActor);
+                    } catch { /* thiếu mẫu Spine tướng 6 */ }
+                }
+            }
+        })());
+        await Promise.all(tasks);
     }
 
     function draw() {
@@ -951,12 +1078,37 @@ export async function openLine(opts = {}) {
             }
         }
 
+        const reliefHero = reliefHeroId ? byId(reliefHeroId) : null;
+        if (helpHeroPanel) {
+            helpHeroPanel.style.outline = reliefSelected ? '3px solid #38bdf8' : '';
+            helpHeroPanel.style.background = reliefSelected
+                ? 'rgba(56,189,248,.18)'
+                : (reliefHero ? '' : 'rgba(15,23,42,.35)');
+            helpHeroPanel.style.border = reliefHero ? '' : '1.5px dashed rgba(125,211,252,.7)';
+            const vName = latestVehicleOv?.name || 'M.E.K.A';
+            const vLv = Number(latestVehicleOv?.strengLevel || 0);
+            if (reliefBadgeEl) {
+                reliefBadgeEl.textContent = vLv > 0 ? `${vName} · Lv.${vLv}` : 'Viện quân';
+            }
+            if (reliefTagEl) {
+                reliefTagEl.textContent = reliefHero
+                    ? `VQ: ${reliefHero.displayName}`
+                    : (reliefSelected ? 'Chọn tướng dưới' : '+ Viện quân');
+            }
+            helpHeroPanel.title = reliefHero
+                ? `Viện quân: ${reliefHero.displayName} (chạm để chọn đổi, chạm đúp để rút)`
+                : 'Ô Viện Quân thứ 6 — chạm để chọn tướng ngồi trên Chiến Xa';
+        }
+
         const auraPart = aura.hpPct > 0 || aura.atkPct > 0
             ? ` • Kích hệ HP+${aura.hpPct}% Công+${aura.atkPct}%`
             : '';
-        ui.text('Text_des10', selectedSlotForSwap != null
-            ? 'Chạm ô khác để đổi chỗ • chạm lại ô đang chọn để rút tướng'
-            : `Trận ${pattern.displayName} (${pattern.shapeCode}) • ${team.length}/5${auraPart}`);
+        const reliefPart = reliefHero ? ' + 1 Viện Quân' : '';
+        ui.text('Text_des10', reliefSelected
+            ? 'Đang chọn ô Viện Quân — chạm 1 tướng bên dưới để đặt lên Chiến Xa!'
+            : selectedSlotForSwap != null
+                ? 'Chạm ô khác để đổi chỗ • chạm lại ô đang chọn để rút tướng'
+                : `Trận ${pattern.displayName} (${pattern.shapeCode}) • ${team.length}/5${reliefPart}${auraPart}`);
 
         const challBtn = ui.el('Button_challenge');
         if (challBtn) challBtn.style.filter = team.length === 0 ? 'grayscale(1) brightness(.65)' : '';
@@ -997,7 +1149,11 @@ export async function openLine(opts = {}) {
                 w.className = 'hvu';
                 w.style.cssText = 'position:relative;flex:0 0 98px;width:98px;height:98px;pointer-events:auto;cursor:pointer';
                 const on = slots.includes(h.id);
-                const sameConfigOn = !on && slots.some(sid => sid && byId(sid)?.originalHeroId === h.originalHeroId);
+                const isRelief = reliefHeroId === h.id;
+                const sameConfigOn = !on && !isRelief && (
+                    slots.some(sid => sid && byId(sid)?.originalHeroId === h.originalHeroId)
+                    || (reliefHeroId && byId(reliefHeroId)?.originalHeroId === h.originalHeroId)
+                );
                 const qVal = h.stars >= 10 ? 6 : (h.stars >= 6 ? 5 : (h.stars >= 5 ? 4 : Math.max(2, h.quality >= 16 ? 4 : h.quality >= 12 ? 3 : 2)));
                 if (itemHeroLayout) {
                     const c = heroItemCell(itemHeroLayout, {
@@ -1007,7 +1163,7 @@ export async function openLine(opts = {}) {
                         raceTex: RACE_TEX[h.race] || 'common_33.png',
                         level: h.level,
                         stars: h.stars,
-                        deployed: on,
+                        deployed: on || isRelief,
                     });
                     c.style.left = '0px';
                     c.style.top = '0px';
@@ -1028,17 +1184,48 @@ export async function openLine(opts = {}) {
                     starBadge.style.zIndex = '5';
                     w.appendChild(starBadge);
                 }
-                if (on) {
+                if (isRelief) {
+                    const m = document.createElement('div');
+                    m.style.cssText = 'position:absolute;inset:0;z-index:6;pointer-events:none;background:rgba(2,132,199,.22);border:2px solid #38bdf8;border-radius:8px;box-sizing:border-box';
+                    m.innerHTML = '<span style="position:absolute;right:4px;top:4px;padding:1px 6px;border-radius:6px;background:#0284c7;border:1px solid #fde047;color:#fff;font:800 11px/1.2 system-ui">VQ</span>';
+                    w.appendChild(m);
+                } else if (on) {
                     const m = document.createElement('div');
                     m.style.cssText = `position:absolute;inset:0;z-index:6;pointer-events:none;background:rgba(0,0,0,.22) url('${uiTex('common_233.png')}') right 4px top 4px/34px no-repeat`;
                     w.appendChild(m);
                 } else if (sameConfigOn) {
                     w.style.filter = 'grayscale(.65) brightness(.75)';
                 }
-                w.title = `${h.displayName} • Lv.${h.level} • ${h.stars}★ • LC ${fmtCompact(h.combatPower)}`;
+                w.title = `${h.displayName} • Lv.${h.level} • ${h.stars}★ • LC ${fmtCompact(h.combatPower)}${isRelief ? ' (Viện Quân)' : ''}`;
                 w.onclick = (ev) => {
                     ev.stopPropagation();
                     selectedSlotForSwap = null;
+                    if (reliefSelected) {
+                        if (isRelief) {
+                            reliefHeroId = null;
+                            reliefSelected = false;
+                            draw();
+                            return;
+                        }
+                        if (on) {
+                            showToast('Tướng này đang nằm trong 5 ô ra trận — hãy rút khỏi sân trước.', true);
+                            return;
+                        }
+                        if (slots.some(sid => sid && byId(sid)?.originalHeroId === h.originalHeroId)) {
+                            showToast(`Không thể xếp trùng tướng ${h.displayName} làm Viện Quân.`, true);
+                            return;
+                        }
+                        reliefHeroId = h.id;
+                        reliefSelected = false;
+                        showToast(`Đã đặt ${h.displayName} làm Viện Quân trên Chiến Xa!`);
+                        draw();
+                        return;
+                    }
+                    if (isRelief) {
+                        reliefHeroId = null;
+                        draw();
+                        return;
+                    }
                     const idx = slots.indexOf(h.id);
                     if (idx >= 0) {
                         slots[idx] = null;
@@ -1051,7 +1238,13 @@ export async function openLine(opts = {}) {
                     }
                     const free = slots.indexOf(null);
                     if (free < 0) {
-                        showToast('Đội hình đã đủ 5 tướng — chạm tướng trên sân để rút bớt.', true);
+                        if (!reliefHeroId) {
+                            reliefHeroId = h.id;
+                            showToast(`Đội chính đã đủ 5 tướng — đã xếp ${h.displayName} làm Viện Quân (ô 6)!`);
+                            draw();
+                            return;
+                        }
+                        showToast('Đội hình đã đủ 5 tướng + 1 Viện Quân — chạm tướng trên sân để rút bớt.', true);
                         return;
                     }
                     slots[free] = h.id;
@@ -1077,23 +1270,26 @@ export async function openLine(opts = {}) {
     });
 
     ui.click('Button_battle', () => {
-        // Tự xếp: ưu tiên lực chiến thực cao nhất, không trùng tên tướng (haveSameConfig), Đỡ đòn đứng hàng trước
+        // Tự xếp: ưu tiên lực chiến thực cao nhất, không trùng tên tướng (haveSameConfig), Đỡ đòn đứng hàng trước + tướng thứ 6 làm Viện Quân trên Chiến Xa
         const picked = [];
         const usedConfig = new Set();
         const sorted = [...ownedHeroes].sort((a, b) => (b.combatPower - a.combatPower) || (b.stars - a.stars) || (b.level - a.level));
         for (const h of sorted) {
-            if (picked.length >= 5) break;
+            if (picked.length >= 6) break;
             if (usedConfig.has(h.originalHeroId)) continue;
             usedConfig.add(h.originalHeroId);
             picked.push(h);
         }
+        const mainFive = picked.slice(0, 5);
         const order = pattern.activeCells.map((c, i) => ({ i, col: Math.floor(c / 3) })).sort((a, b) => a.col - b.col);
-        const tanks = picked.filter(h => Number(h.type) === 3);
-        const rest = picked.filter(h => Number(h.type) !== 3);
+        const tanks = mainFive.filter(h => Number(h.type) === 3);
+        const rest = mainFive.filter(h => Number(h.type) !== 3);
         const queue = [...tanks, ...rest];
         slots.fill(null);
         selectedSlotForSwap = null;
+        reliefSelected = false;
         order.forEach(({ i }, k) => { slots[i] = queue[k] ? queue[k].id : null; });
+        reliefHeroId = picked[5] ? picked[5].id : null;
         draw();
     });
 
@@ -1104,11 +1300,12 @@ export async function openLine(opts = {}) {
         }
         try {
             if (typeof opts.saveFn === 'function') {
-                await opts.saveFn(slots.map(id => id || null), pattern.code);
+                await opts.saveFn(slots.map(id => id || null), pattern.code, reliefHeroId || null);
             } else {
                 await GameApi.updateOriginalHeroFormation({
                     pattern: pattern.code,
                     slots: slots.map((id, i) => ({ slotIndex: i, originalHeroInstanceId: id })),
+                    reliefOriginalHeroInstanceId: reliefHeroId || null,
                 }, lineupType);
             }
             await refreshState();
