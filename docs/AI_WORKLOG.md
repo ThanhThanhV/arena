@@ -2733,3 +2733,9 @@ Branch: `v2-classic`
 - `buffAnchorOffset` hỗ trợ giá trị thập phân trong đoạn 2..3 bằng nội suy tuyến tính giữa anchor body (2) và foot (3). `pt=2.9` tương ứng đi 90% quãng đường từ thân xuống chân; không bị hiểu thành foot tuyệt đối.
 - CURSE metadata đặt `pt: 2.9`, giữ scale `0.238` (1.7x) và `sbuff_21`. Các giá trị pt nguyên hiện tại giữ nguyên hành vi.
 - Commit: `3e108871`.
+
+
+## 2026-12-21 — CURSE VFX: giữ anchor mặc định, chỉ scale 1.7x
+- Theo xác nhận mới nhất: không tinh chỉnh anchor; trả CURSE về `pt: 3` theo anchor chân mặc định và bỏ nội suy anchor thập phân.
+- Chỉ giữ thay đổi kích thước đồng đều `sc: 0.238` (1.7x), asset `sbuff_21`; không thêm instance hay chuyển động tự dựng.
+- Code commit: `f078ac2c`.
