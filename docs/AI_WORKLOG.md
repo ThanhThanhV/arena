@@ -2765,6 +2765,6 @@ Branch: `v2-classic`
 ## 2026-12-21 — Bổ sung lọc nghề ở màn hình Bày Trận
 - `classic/screens/line.js`: thêm một hàng 4 icon nghề ngay dưới hàng lọc hệ ở màn UILine, tái sử dụng đúng asset UI `common_28.png`–`common_31.png` từ màn chi tiết tướng.
 - Thứ tự hiển thị: Đỡ đòn, Chiến sĩ, Pháp sư, Hỗ trợ. Mapping theo catalog tướng hiện tại: `type=3` Đỡ đòn, `type=1` Chiến sĩ, `type=2` Pháp sư, `type=4` Hỗ trợ (không nhầm với HeroType raw ở màn chi tiết).
-- Kích thước icon được lấy từ bounding box thực tế của icon hệ để đồng nhất; hàng nghề căn giữa ngay dưới hàng hệ. Chừa thêm 50px cho hàng icon bằng cách giảm chiều cao vùng danh sách tướng, giữ nguyên mép trên danh sách.
+- Kích thước icon được lấy từ bounding box thực tế của icon hệ để đồng nhất; hàng nghề căn giữa ngay dưới hàng hệ. Dời vùng danh sách xuống 50px và giữ nguyên chiều cao 218px để vẫn hiển thị đủ hai hàng tướng.
 - Bộ lọc nghề kết hợp với bộ lọc hệ; bấm lại nghề đang chọn sẽ bỏ lọc nghề. Không thay đổi dữ liệu đội hình, API lưu đội hình, thứ tự tự xếp hoặc tính lực chiến.
 - Chưa có kết quả CI/runtime tại thời điểm ghi log.
