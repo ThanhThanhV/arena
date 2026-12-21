@@ -143,6 +143,8 @@ Cỡ việc: **S** ≤ ½ ngày · **M** ~1 ngày · **L** 2–3 ngày.
 
 ---
 
+| TALENT-48 | Đợt kiểm thử 48 Thiên Phú: catalog, dữ liệu 4 cấp, gộp Thiên Phú/Ấn Ký và hiệu ứng chỉ số — 🟡 ĐANG LÀM (đã thêm regression test; chờ CI, còn thiếu kiểm thử trigger chiến đấu cho toàn bộ 48 mã) | Test | P1 | L | — | [ ] |
+
 ## Phần 2 — Chi tiết từng task
 
 ### A1 — Phó bản ngày: không hiện trận sau khi Khiêu chiến (P0) — ✅ HOÀN THÀNH
@@ -719,3 +721,11 @@ Chủ dự án duyệt bảng này rồi mới code.
 - Run `50652880068`: `combat-regression` chạy `mvn -B -Dtest=CombatEngineServiceTest test` PASS; `classic-js-check` PASS; full `test` FAIL.
 - Log full suite: 347 tests, 1 failure, 0 errors, 2 skipped. Failure duy nhất: `OriginalHeroSourceCatalogTest.catalogIdentityAndGameplayReferencesMatchTheOriginalTabHeroRowsForAllNinetySevenHeroes` — hero 11512 expected `Chiến Binh (Kế thừa, bộc phát)` nhưng catalog là `Chiến Binh (Tự trị liệu, kế thừa, bộc phát)`. Không có failure combat; không tự ý sửa catalog hoặc làm yếu assertion khi chưa xác minh nguồn hợp đồng.
 - Kết luận COMBAT-1: test backend chuyên biệt và cú pháp toàn bộ JS Classic đã được CI xác nhận. Chưa thể kết luận hoạt ảnh đúng trực quan vì chưa replay browser. Giữ task mở tới khi replay thực tế; chỉ làm trên `v2-classic`, không cập nhật `master`.
+
+
+### TALENT-48 — kiểm thử hồi quy 48 Thiên Phú (2026-12-21)
+- **Trạng thái:** 🟡 ĐANG LÀM. Chỉ bổ sung test; không chỉnh sửa `src/main`, không thay đổi luồng chiến đấu chính.
+- Thêm `Talent48CatalogAndStatRegressionTest`: xác nhận catalog đủ 48 mã, chip ID duy nhất, đủ mô tả và dữ liệu 4 cấp; kiểm tra pool Ấn Ký loại trừ thiên phú độc quyền; kiểm tra clamp cấp; kiểm tra gộp cấp cao nhất giữa Thiên Phú/Ấn Ký và bonus Tinh Luyện từ Lv.3; kiểm tra trực tiếp 16 mã có hiệu ứng chỉ số vô điều kiện.
+- Các kiểm thử xác suất / trạng thái / tương tác chiến đấu của các mã còn lại chưa được bổ sung trong lượt đầu. Không suy diễn PASS từ việc mã có trong enum hoặc runtime source.
+- Đã thêm test trên `v2-classic`; cần CI xác nhận compile + test. Sau đó tiếp tục các nhóm kích hoạt chiến đấu (đầu trận, đầu lượt, sát thương, hồi sinh, khống chế, thanh tẩy, truy kích) với seed xác định và assertion event/HP/trạng thái.
+- Không cập nhật `master`; tuyệt đối không thay đổi production code trong task này.
