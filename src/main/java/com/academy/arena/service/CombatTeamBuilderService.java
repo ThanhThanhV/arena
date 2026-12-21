@@ -566,6 +566,11 @@ public class CombatTeamBuilderService {
      * ({@link #buildActiveFormationTeam}) để hai nơi hiển thị cùng một con số.
      */
     public TeamBuild buildOriginalPreviewTeam(PlayerProfile profile, List<Long> slotHeroIds, FormationPattern pattern) {
+        return buildOriginalPreviewTeam(profile, slotHeroIds, pattern, null);
+    }
+
+    public TeamBuild buildOriginalPreviewTeam(PlayerProfile profile, List<Long> slotHeroIds,
+                                              FormationPattern pattern, Long reliefInstanceId) {
         if (profile == null || slotHeroIds == null || originalHeroRepo == null) {
             return new TeamBuild(List.of(), null, null, null, 0L);
         }
@@ -587,7 +592,7 @@ public class CombatTeamBuilderService {
             return new TeamBuild(List.of(), null, null, null, 0L);
         }
         return PersistenceFlushScope.readMostly(flushScope,
-                () -> buildOriginalHeroFormationTeamInternal(profile, syntheticSlots, pattern, null, true));
+                () -> buildOriginalHeroFormationTeamInternal(profile, syntheticSlots, pattern, reliefInstanceId, true));
     }
 
     private TeamBuild buildOriginalHeroFormationTeam(PlayerProfile profile, List<FormationSlot> slots) {
@@ -943,6 +948,8 @@ public class CombatTeamBuilderService {
                             rProfile.level(), rTier, 1, false, rStats,
                             toSkillMap(rTalents, rSigils), true, rKit.magicDamage());
                     reinforcementUnit.setReinforcement(true);
+                    // Viện Quân là tướng thứ 6 được tính vào tổng lực chiến đội hình.
+                    totalPower += rStats.combatPower();
                     reinforcementUnit.setPassiveCounterChance(rKit.passiveCounterChance());
                     if (originalSkillAdapter != null) {
                         reinforcementUnit.setGojoKit(originalSkillAdapter.buildGojoKit(rProfile));
