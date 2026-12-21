@@ -739,7 +739,17 @@ public class PlayerBootstrapService {
                 || profile.getMagicCrystals() < DEV_REFILL_BELOW
                 || profile.getTransmuteOrders() < DEV_REFILL_BELOW
                 || profile.getHeroCards() < DEV_REFILL_BELOW;
-        if (!needsProfileRefill) return;
+        boolean needsSoulForgeRefill = false;
+        try {
+            Integer toppedUpSoulMaterials = jdbcTemplate.queryForObject(
+                    "SELECT COUNT(*) FROM original_item_stacks WHERE player_id = ? "
+                            + "AND item_id IN (1018, 1019) AND item_count >= 99999",
+                    Integer.class, profile.getId());
+            needsSoulForgeRefill = toppedUpSoulMaterials == null || toppedUpSoulMaterials < 2;
+        } catch (Exception ignored) {
+            // Bảng túi gốc chưa sẵn sàng; lần backfill ghi tiếp theo sẽ xử lý.
+        }
+        if (!needsProfileRefill && !needsSoulForgeRefill) return;
         Long pid = profile.getId();
         try {
             requiresNewTx.executeWithoutResult(status -> playerRepo.findByIdForUpdate(pid).ifPresent(locked -> {
