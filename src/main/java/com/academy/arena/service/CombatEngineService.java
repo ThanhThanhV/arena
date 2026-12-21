@@ -345,9 +345,9 @@ public class CombatEngineService {
                 maybeTriggerPurifyTalent(round, actor, rng, events);
                 maybeTriggerRegeneration(round, actor, events);
 
-                // 1. Start-of-turn DoTs (BURN, BLEED, POISON) with stacks
+                // 1. Start-of-turn DoTs (BURN, BLEED, POISON, CURSE) with independent status stacks
                 boolean diedFromDot = false;
-                for (StatusEffectType dotType : List.of(StatusEffectType.BURN, StatusEffectType.BLEED, StatusEffectType.POISON)) {
+                for (StatusEffectType dotType : List.of(StatusEffectType.BURN, StatusEffectType.BLEED, StatusEffectType.POISON, StatusEffectType.CURSE)) {
                     if (!actor.isAlive() || !actor.hasStatus(dotType)) {
                         continue;
                     }
@@ -3136,11 +3136,11 @@ public class CombatEngineService {
             List<StatusEffectType> dispelled = target.dispelBuffs(1);
             if (!dispelled.isEmpty()) {
                 double burnVal = Math.max(1.0, actor.getEffectiveAtk() * 0.22);
-                target.applyStatus(StatusEffectType.BURN, 2, burnVal, false, actor);
+                target.applyStatus(StatusEffectType.CURSE, 2, burnVal, false, actor);
                 events.add(new BattleEventDto(
                         round, BattleEventType.PASSIVE_TRIGGER, actor.getUnitId(), target.getUnitId(),
                         "Chủng Tộc Hiếu Chiến", 0L, target.getShield(), target.getCurrentHp(),
-                        actor.getSkill1Cd(), actor.getSkill2Cd(), false, false, StatusEffectType.BURN,
+                        actor.getSkill1Cd(), actor.getSkill2Cd(), false, false, StatusEffectType.CURSE,
                         target.activeStatusList(), actor.activeStatusList(),
                         "⚡ " + actor.getTemplate().name() + " chuyển hóa [" + dispelled.get(0).getDisplayName()
                                 + "] của " + target.getTemplate().name() + " thành Lời Nguyền!"
