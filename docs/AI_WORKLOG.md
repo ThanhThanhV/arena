@@ -2566,3 +2566,11 @@ Branch: `v2-classic`
 - `classic-js-check` PASS: Node syntax check cho JavaScript Classic.
 - Full Maven job FAIL duy nhất tại `OriginalHeroSourceCatalogTest` hero 11512, expected/actual `typeInfo` mismatch. Log tổng: 347 tests, 1 failure, 0 errors, 2 skipped; không có lỗi CombatEngineServiceTest.
 - Không sửa dữ liệu catalog/test unrelated. Còn thiếu browser replay để nghiệm thu FE animation/grouping. Branch đích vẫn là `v2-classic`; tuyệt đối không cập nhật `master`.
+
+
+## 2026-12-21 — TALENT-48: đợt kiểm thử nền
+- Chỉ thêm test, không sửa bất kỳ file nào trong `src/main`.
+- Thêm `src/test/java/com/academy/arena/Talent48CatalogAndStatRegressionTest.java`: catalog 48 mã/ID duy nhất/4 cấp; mô tả từng cấp; pool Ấn Ký loại trừ mã độc quyền; clamp cấp; merge highest-grade Talent + Sigil và refine bonus Lv.3; kiểm tra kết quả của 16 mã có hiệu ứng chỉ số vô điều kiện qua `StatCalculatorService`.
+- Commit test đầu tiên: `c75a950`; commit sửa danh sách sigil test có null entry: `cacb002`.
+- CI chưa được kiểm tra tại thời điểm ghi log. Phạm vi chưa bao phủ trigger xác suất và tương tác của 32 mã còn lại; không kết luận 48/48 hoạt động đúng.
+- Làm trực tiếp trên `v2-classic`, không cập nhật `master`. Task tiếp tục theo các nhóm trigger chiến đấu; chỉ sửa test/docs, không chạm production code.
