@@ -972,7 +972,7 @@ export async function openLine(opts = {}) {
 
     let drawn = '';
     async function drawField() {
-        const vehModelId = Number(latestVehicleOv?.modelId || 160);
+        const vehModelId = Number(latestVehicleOv?.currentModelId || 160);
         const key = `${pattern.code}|${slots.join(',')}|R:${reliefHeroId || ''}|V:${vehModelId}`;
         if (!stage || key === drawn) return;
         drawn = key;
