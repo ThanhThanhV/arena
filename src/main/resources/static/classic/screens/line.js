@@ -1132,10 +1132,10 @@ export async function openLine(opts = {}) {
         if (!list) return;
         list.style.transform = 'none';
         list.style.left = '38px';
-        // Chừa một hàng icon nghề ngay dưới hàng lọc hệ, giữ nguyên mép trên danh sách tướng.
-        list.style.bottom = '285px';
+        // Dời danh sách xuống vừa đủ cho hàng icon nghề, vẫn giữ nguyên chiều cao 2 hàng tướng.
+        list.style.bottom = '185px';
         list.style.width = '644px';
-        list.style.height = '168px';
+        list.style.height = '218px';
         list.style.display = 'flex';
         list.style.flexWrap = 'wrap';
         list.style.overflowY = 'auto';
