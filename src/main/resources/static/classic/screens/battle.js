@@ -1359,7 +1359,8 @@ export async function playBattle(report, opts) {
         if (!unit?.buffFxMap) return;
         unit.buffFxMap.forEach((entry) => {
             entry.cancelled = true;
-            if (entry.fx) entry.fx.done = true;
+            if (Array.isArray(entry.fx)) entry.fx.forEach(fx => { if (fx) fx.done = true; });
+            else if (entry.fx) entry.fx.done = true;
         });
         unit.buffFxMap.clear();
     }
@@ -1399,7 +1400,8 @@ export async function playBattle(report, opts) {
         for (const [code, entry] of [...unit.buffFxMap.entries()]) {
             if (!nextSet.has(code)) {
                 entry.cancelled = true;
-                if (entry.fx) entry.fx.done = true;
+                if (Array.isArray(entry.fx)) entry.fx.forEach(fx => { if (fx) fx.done = true; });
+                else if (entry.fx) entry.fx.done = true;
                 unit.buffFxMap.delete(code);
             }
         }
@@ -1423,16 +1425,34 @@ export async function playBattle(report, opts) {
                 const ox = ax + (Number(meta.dx) || 0) * dir;
                 const oy = ay + (Number(meta.dy) || 0);
                 const scale = Number(meta.sc) || HERO_SCALE * 0.88;
-                entry.fx = stage.addEffect(data, 'animation', unit.actor.x + ox, unit.actor.y + oy, {
-                    scale,
-                    flip: !unit.playerSide,
-                    z: meta.z,
-                    loop: true,
-                    follow: unit.actor,
-                    ox,
-                    oy,
-                });
-                if (entry.fx && unit._hudHidden) entry.fx.hidden = true;
+                if (code === 'CURSE') {
+                    // Lời Nguyền là các bóng đen tách rời, liên tục bốc lên quanh thân tướng,
+                    // không phải một vòng hào quang cố định như các trạng thái khác.
+                    entry.fx = [-1, 0, 1].map((lane, index) => stage.addEffect(
+                        data, 'animation', unit.actor.x + ox + lane * 11, unit.actor.y + oy - 8, {
+                            scale: scale * 0.92,
+                            flip: !unit.playerSide,
+                            z: meta.z,
+                            loop: true,
+                            follow: unit.actor,
+                            ox: ox + lane * 11,
+                            oy: oy - 8,
+                            rise: { duration: 1.25, distance: 52, drift: 6, opacity: 0.72, phase: index / 3 },
+                        }),
+                    ).filter(Boolean);
+                    if (unit._hudHidden) entry.fx.forEach(fx => { fx.hidden = true; });
+                } else {
+                    entry.fx = stage.addEffect(data, 'animation', unit.actor.x + ox, unit.actor.y + oy, {
+                        scale,
+                        flip: !unit.playerSide,
+                        z: meta.z,
+                        loop: true,
+                        follow: unit.actor,
+                        ox,
+                        oy,
+                    });
+                    if (entry.fx && unit._hudHidden) entry.fx.hidden = true;
+                }
             });
         });
     }
