@@ -2566,3 +2566,74 @@ Branch: `v2-classic`
 - `classic-js-check` PASS: Node syntax check cho JavaScript Classic.
 - Full Maven job FAIL duy nhất tại `OriginalHeroSourceCatalogTest` hero 11512, expected/actual `typeInfo` mismatch. Log tổng: 347 tests, 1 failure, 0 errors, 2 skipped; không có lỗi CombatEngineServiceTest.
 - Không sửa dữ liệu catalog/test unrelated. Còn thiếu browser replay để nghiệm thu FE animation/grouping. Branch đích vẫn là `v2-classic`; tuyệt đối không cập nhật `master`.
+
+
+## 2026-12-21 — TALENT-48: đợt kiểm thử nền
+- Chỉ thêm test, không sửa bất kỳ file nào trong `src/main`.
+- Thêm `src/test/java/com/academy/arena/Talent48CatalogAndStatRegressionTest.java`: catalog 48 mã/ID duy nhất/4 cấp; mô tả từng cấp; pool Ấn Ký loại trừ mã độc quyền; clamp cấp; merge highest-grade Talent + Sigil và refine bonus Lv.3; kiểm tra kết quả của 16 mã có hiệu ứng chỉ số vô điều kiện qua `StatCalculatorService`.
+- Commit test đầu tiên: `c75a950`; commit sửa danh sách sigil test có null entry: `cacb002`.
+- CI chưa được kiểm tra tại thời điểm ghi log. Phạm vi chưa bao phủ trigger xác suất và tương tác của 32 mã còn lại; không kết luận 48/48 hoạt động đúng.
+- Làm trực tiếp trên `v2-classic`, không cập nhật `master`. Task tiếp tục theo các nhóm trigger chiến đấu; chỉ sửa test/docs, không chạm production code.
+
+
+## 2026-12-21 — TALENT-48: kết quả batch catalog/stat
+- CI run `50731035764` trên test commit `cacbb02`: `Talent48CatalogAndStatRegressionTest` PASS **6/6**; job `combat-regression` PASS; `classic-js-check` PASS.
+- Full Maven suite: 360 tests, 1 failure, 0 errors, 2 skipped. Failure duy nhất vẫn là `OriginalHeroSourceCatalogTest` hero 11512 (mô tả typeInfo expected/actual khác nhau), không liên quan Talent-48. Không sửa test/catalog ngoài phạm vi.
+- Batch tiếp theo đã thêm `TalentConditionalCombatRegressionTest` để kiểm tra Khiên/Miễn S.Thương/Anh Dũng hoặc Chuyên Chú đầu trận, Tái Sinh đầu lượt, Phản Thương và Tịnh Hóa. CI run `50731349858` đang chạy; chờ xác minh.
+- Tất cả thay đổi chỉ nằm trong `src/test` và tài liệu. Không có thay đổi `src/main`; không cập nhật `master`.
+
+
+## 2026-12-21 — TALENT-48: kết quả batch trigger đầu trận/đầu lượt
+- CI run `50731349858` trên commit test `30a9f33`: `Talent48CatalogAndStatRegressionTest` PASS 6/6; `TalentConditionalCombatRegressionTest` PASS 4/4. Job `combat-regression` PASS; `classic-js-check` PASS.
+- Full Maven suite: 364 tests, 1 failure, 0 errors, 2 skipped. Failure duy nhất là `OriginalHeroSourceCatalogTest` hero 11512 type description mismatch; giống blocker đã có trước, không thuộc thiên phú. Không chỉnh production/catalog hoặc làm yếu assertion.
+- Batch kế tiếp đã thêm `TalentConditionalDamageRegressionTest`: so sánh sát thương thực tế với SUPPRESS vs SACRED_MEND, EAGLE_EYE vs PHANTOM_STEP, DIVINE_BODY khi attacker có ULT_RECAST, và PHANTOM_STEP khi attacker có DAMAGE_AMP. Chờ CI run cho commit mới.
+- Chỉ thêm test/docs; không thay đổi `src/main`; không cập nhật `master`.
+
+
+## 2026-12-21 — TALENT-48: kết quả batch sát thương điều kiện + DoT
+- CI run `50731520664`: `TalentConditionalDamageRegressionTest` PASS 4/4; full Maven 368 tests, 1 failure duy nhất ở `OriginalHeroSourceCatalogTest` hero 11512, 2 skipped; `combat-regression` và `classic-js-check` PASS.
+- CI run `50731646328`: `TalentDebuffAndDotRegressionTest` PASS 3/3; full Maven 371 tests, 1 failure duy nhất cùng blocker hero 11512, 2 skipped; `combat-regression` và `classic-js-check` PASS.
+- Tổng test mới đã xác nhận PASS: 17 (6 catalog/stat + 4 start/turn/reflect/purify + 4 conditional damage + 3 DoT/BATTLE_WILL/on-hit debuffs).
+- Batch tiếp theo thêm `TalentReviveAndSupportRegressionTest` để kiểm tra GUARDIAN_LIFE + ECHO_DODGE/DESCEND, GLORY và CLEAR_HEART; chờ CI.
+- Không sửa `src/main`; chỉ thêm test và cập nhật tài liệu trên `v2-classic`; không cập nhật `master`.
+
+
+## 2026-12-21 — TALENT-48: kết quả hồi sinh và hỗ trợ
+- CI run `50731938287`: `TalentReviveAndSupportRegressionTest` PASS 3/3. Xác nhận GUARDIAN_LIFE hồi sinh và kích hoạt ECHO_DODGE/DESCEND; GLORY buff đồng đội khi chủ nhân chết; CLEAR_HEART tẩy debuff sau kỹ năng hồi phục chủ động.
+- Full Maven suite: 374 tests, 2 failures, 0 errors, 2 skipped. Failure 1: blocker dữ liệu `OriginalHeroSourceCatalogTest` hero 11512 như các run trước. Failure 2: `ColdGuestBootConcurrencyIntegrationTest` burst test nhận HTTP 409 tại `/api/profile-card`; không liên quan tới talent tests/production changes trong task này, cần theo dõi để phân biệt flaky test và regression độc lập.
+- `combat-regression` PASS; `classic-js-check` PASS.
+- Batch mới đang chờ CI: mở rộng SOUL_BANISH/SOUL_SEVER conditional damage; kiểm tra IRON_WALL/MAGIC_WARD/DIVINE_PARDON; kiểm tra GREED và ULT_RECAST.
+- Không thay đổi `src/main`; chỉ test/docs trên `v2-classic`; không cập nhật `master`.
+
+
+## 2026-12-21 — TALENT-48: kết quả batch sát thương và hồi phục
+- CI run `50732082224`: `TalentConditionalDamageRegressionTest` PASS 6/6 (bao gồm SOUL_BANISH và SOUL_SEVER conditional damage). Full Maven 376 tests, 2 failures ngoài phạm vi: F13 tower integration HTTP 500 và catalog hero 11512 mismatch; combat-regression/JS PASS.
+- CI run `50732111254`: `TalentPhysicalMagicDefenseRegressionTest` PASS 3/3 (IRON_WALL, MAGIC_WARD, DIVINE_PARDON). Full Maven 379 tests, 2 failures ngoài phạm vi: cold guest concurrency nhận HTTP 409 và catalog hero 11512 mismatch; combat-regression/JS PASS.
+- CI run `50732188818`: `TalentMagicAndUltimateRegressionTest` PASS 2/2 (GREED, ULT_RECAST). Full Maven 381 tests, 2 failures ngoài phạm vi: F13 tower integration HTTP 500 và catalog hero 11512 mismatch; combat-regression/JS PASS.
+- Tổng số test mới đã xác nhận PASS: 27. Full Maven suite có một blocker catalog lặp lại và các lỗi integration khác nhau theo lần chạy (HTTP 409/500), cần xem là CI instability/out-of-scope, không được tuyên bố toàn bộ CI PASS.
+- Batch kế tiếp thêm `TalentPursuitAndHealingRegressionTest` cho COMBO_STRIKE, CRIT_PURSUIT, SHOCKWAVE, SACRED_MEND; chờ CI.
+- Không sửa `src/main`; chỉ test/docs trên `v2-classic`; không cập nhật `master`.
+
+
+## 2026-12-21 — TALENT-48: kết quả pursuit/healing và độ phủ mã
+- CI run `50732444867`: `TalentPursuitAndHealingRegressionTest` PASS 3/3. Xác nhận COMBO_STRIKE/CRIT_PURSUIT (giới hạn 2 lần mỗi lượt), SHOCKWAVE Grade IV và SACRED_MEND tăng hồi phục.
+- Full Maven: 384 tests, 1 failure duy nhất là `OriginalHeroSourceCatalogTest` hero 11512 type-description mismatch; 0 errors, 2 skipped. `combat-regression` PASS và `classic-js-check` PASS.
+- Tính đến commit `06d2b72`, có 30 test mới PASS qua CI trên 8 test classes regression. Đã so sánh source enum với 11 test classes (8 mới + 3 cũ): cả 48/48 mã đều có tham chiếu rõ ràng trong test source. Đây là mức phủ tham chiếu, không phải bằng chứng mọi cấp/điều kiện/tổ hợp đã được kiểm chứng hết.
+- Full suite từng xuất hiện lỗi integration HTTP 409/500 ở các run khác nhau, nhưng run mới nhất chỉ còn lỗi catalog hero 11512. Các lỗi integration không liên quan test thiên phú; chưa thay đổi code để che hoặc sửa chúng.
+- Chỉ thêm test/docs trên `v2-classic`; không sửa `src/main`, không cập nhật `master`.
+
+
+## 2026-12-21 — TALENT-48: kiểm thử đủ bốn cấp chỉ số
+- CI run `50732841676`: `Talent48CatalogAndStatRegressionTest` PASS 7/7, bao gồm kiểm tra cả 4 cấp cho 16 mã có hiệu ứng chỉ số vô điều kiện (tổng 64 tổ hợp mã/cấp được assert trực tiếp).
+- Full Maven: 385 tests, 1 failure duy nhất ở `OriginalHeroSourceCatalogTest` hero 11512 type-description mismatch; 0 errors, 2 skipped. `combat-regression` PASS; `classic-js-check` PASS.
+- Tổng test mới PASS qua CI: 31 (8 lớp regression). Test source có tham chiếu tới 48/48 mã enum. Đây là độ phủ mã/nhánh kiểm tra, không phải exhaustive proof mọi interaction ở mọi cấp.
+- Thêm `TalentCriticalRegressionTest` cho FURY_CRIT, BRUTAL_CRIT, CRIT_WARD; chờ CI.
+- Không thay đổi `src/main`; chỉ test/docs trên `v2-classic`; không cập nhật `master`.
+
+
+## 2026-12-21 — TALENT-48: kết quả kiểm thử chí mạng
+- CI run `50733005894`: `TalentCriticalRegressionTest` PASS 3/3 — FURY_CRIT tăng tần suất chí mạng, BRUTAL_CRIT tăng sát thương chí mạng, CRIT_WARD giảm tần suất bị chí mạng.
+- Full Maven suite: 388 tests, 1 failure, 0 errors, 2 skipped. Failure duy nhất là `OriginalHeroSourceCatalogTest` hero 11512 type-description mismatch; không liên quan talent. `combat-regression` PASS; `classic-js-check` PASS.
+- Tổng đợt: **34 test mới PASS** trên **9 lớp regression**; 48/48 enum TalentCode có tham chiếu rõ ràng trong test source. Đã kiểm tra 4 cấp cho 16 stat talents, cùng các trigger chính (đầu trận/đầu lượt, sát thương điều kiện, hút máu, hồi sinh, tẩy debuff, khống chế, truy kích, chí mạng, DoT).
+- Không tuyên bố exhaustive pass cho mọi cấp và mọi tổ hợp của cả 48 thiên phú; task vẫn ở trạng thái đang làm, cần đợt kiểm tra tiếp theo cho tương tác chéo/edge cases và đối chiếu mô tả gốc.
+- Chỉ thêm test/docs trên `v2-classic`; không sửa `src/main`; không cập nhật `master`.
