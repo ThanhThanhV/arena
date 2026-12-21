@@ -262,7 +262,7 @@ export class SpineStage {
      * Tự động fallback animation_0 / animation / animation đầu tiên nếu tên animation_<idx> không tồn tại trong file.
      * @returns {object|null}
      */
-    addEffect(data, anim, x, y, { scale = HERO_SCALE, flip = false, z = 5, onEvent = null, onComplete = null, loop = false, hold = false, rotation = 0, follow = null, ox = 0, oy = 0, skin = null, clipRect = null, rise = null } = {}) {
+    addEffect(data, anim, x, y, { scale = HERO_SCALE, flip = false, z = 5, onEvent = null, onComplete = null, loop = false, hold = false, rotation = 0, follow = null, ox = 0, oy = 0, skin = null, clipRect = null } = {}) {
         if (!data) return null;
         let resolvedAnim = anim;
         if (!data.findAnimation(resolvedAnim)) {
@@ -285,7 +285,6 @@ export class SpineStage {
             y: follow ? (follow.y + oy) : y,
             scale, sx: 1, flip, alpha: 1, rot: rotation || 0,
             follow, ox, oy, clipRect,
-            rise: rise ? { ...rise, elapsed: Number(rise.phase || 0) * Number(rise.duration || 1), baseX: follow ? (follow.x + ox) : x, baseY: follow ? (follow.y + oy) : y } : null,
             _lastTrackEntry: entry,
             _onComplete: onComplete,
             _loop: loop,
@@ -318,14 +317,6 @@ export class SpineStage {
             a.x = a.follow.x + (a.ox || 0);
             a.y = a.follow.y + (a.oy || 0);
             a.alpha = a.follow.alpha ?? 1;
-        }
-        if (a.rise) {
-            const duration = Math.max(0.2, Number(a.rise.duration) || 1.1);
-            a.rise.elapsed = (a.rise.elapsed + dt) % duration;
-            const progress = a.rise.elapsed / duration;
-            a.y += (Number(a.rise.distance) || 48) * progress;
-            a.x += Math.sin(progress * Math.PI * 2 + (Number(a.rise.phase) || 0)) * (Number(a.rise.drift) || 5);
-            a.alpha *= Math.sin(progress * Math.PI) * (Number(a.rise.opacity) || 0.8);
         }
         if (a.hidden || a.alpha <= 0) return;
         if (!a.paused) a.st.update(dt);
