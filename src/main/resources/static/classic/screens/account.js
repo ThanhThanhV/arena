@@ -892,7 +892,15 @@ export async function openSpaceProfile({ playerId = null, onSpar = null, onAddFr
                         stars.style.bottom = '2px';
                         wrap.append(cell, stars);
                     }
-                    wrap.title = `${h.name} • Lv.${h.level} • ${h.stars}★`;
+                    if (h.role === 'RELIEF') {
+                        const badge = document.createElement('span');
+                        badge.textContent = 'VIỆN QUÂN';
+                        badge.style.cssText = 'position:absolute;left:50%;top:-3px;transform:translateX(-50%);z-index:8;'
+                            + 'padding:2px 7px;border:1px solid #ffe28a;border-radius:8px;background:linear-gradient(#8b5a20,#4b260d);'
+                            + 'color:#fff2b2;font:900 10px/1.2 HVBV-UTM,sans-serif;white-space:nowrap;text-shadow:0 1px 2px #000;pointer-events:none';
+                        wrap.appendChild(badge);
+                    }
+                    wrap.title = `${h.name} • Lv.${h.level} • ${h.stars}★${h.role === 'RELIEF' ? ' • Viện Quân' : ''}`;
                     list.appendChild(wrap);
                 }
             }
