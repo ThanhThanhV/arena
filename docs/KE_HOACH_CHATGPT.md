@@ -1,3 +1,7 @@
+## 2026-12-21 — DEV: nguyên liệu Phụ Linh 99.999 · 🟡 ĐÃ CODE, CHỜ CI
+- Khi bật `academy.dev.keep-resources=true`, tự cấp/nạp bù Ma Tinh Phụ Linh `1018` và Đá Phụ Linh `1019` lên 99.999 mỗi loại; giữ nguyên Xu Bảo Kiếm `1107` ở mức 9.999.
+- Production không bị ảnh hưởng do cờ dev mặc định false. Chờ CI xác nhận.
+
 ## 2026-12-21 — SHOP: gói trọn bộ Trang Bị Đỏ trong Shop Đặc Biệt · 🟡 ĐANG LÀM
 - Bổ sung danh mục mua trọn bộ 4 trang bị đỏ Ám Dạ giá 10.000 KC; cấp bản thể trang bị thật cho đủ 4 slot. Chờ chạy test và kiểm thử runtime.
 
