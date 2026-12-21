@@ -747,6 +747,39 @@ export async function openSpaceProfile({ playerId = null, onSpar = null, onAddFr
 
     let curCard = card;
     let curAuth = authMe;
+    let selfTeamPower = Number(state.data?.totalTeamPower || 0);
+
+    // UISpace dùng showcase của profile-card cho 5 ô chính. Bổ sung Viện Quân
+    // từ đội hình Ra Trận + collection, không thay đổi showcase của người chơi khác.
+    const syncSelfReliefShowcase = async () => {
+        if (!isSelf) return;
+        const [formation, collection] = await Promise.all([
+            GameApi.getOriginalHeroFormation(),
+            GameApi.getOriginalHeroCollection(),
+        ]);
+        const reliefId = Number(formation?.reliefOriginalHeroInstanceId || 0);
+        const entries = collection?.heroes || [];
+        const reliefEntry = entries.find(entry =>
+            (entry.instances || []).some(inst => Number(inst.instanceId ?? inst.id) === reliefId));
+        const reliefInstance = reliefEntry?.instances?.find(inst =>
+            Number(inst.instanceId ?? inst.id) === reliefId);
+        const showcase = (curCard.showcase || []).filter(hero => hero.role !== 'RELIEF');
+        if (reliefId > 0 && reliefEntry && reliefInstance) {
+            const source = reliefEntry.source || {};
+            const modelId = reliefInstance.selectedModelId || source.modelId || source.id;
+            showcase.push({
+                role: 'RELIEF',
+                name: source.name || source.heroName || 'Tướng Viện Quân',
+                assetKey: modelId ? `sanim_${modelId}` : '',
+                level: Number(reliefInstance.level || 1),
+                stars: Number(reliefInstance.stars || source.initialStar || 1),
+                quality: Number(source.quality || 0),
+                race: Number(source.race || 0),
+            });
+        }
+        curCard = { ...curCard, showcase };
+        selfTeamPower = Number(state.data?.totalTeamPower || selfTeamPower || 0);
+    };
 
     const render = () => {
         ui.text('Text_my_name', curCard.username || 'Học Viên');
@@ -805,8 +838,21 @@ export async function openSpaceProfile({ playerId = null, onSpar = null, onAddFr
             ui.text('Text_friend_add', 'Kết bạn');
         }
 
-        // Đội hình đang lên trận — ô tướng giống túi Anh Hùng (layout ItemHero: khung phẩm chất, icon hệ, cấp, sao gốc)
+        // Lực chiến đội hình trên hồ sơ cá nhân đồng bộ đúng số ở sảnh.
         const list = ui.el('ListView_hero_item');
+        if (isSelf && list) {
+            let powerLine = ui.root.querySelector('.cl-space-team-power');
+            if (!powerLine) {
+                powerLine = document.createElement('div');
+                powerLine.className = 'cl-space-team-power';
+                powerLine.style.cssText = 'width:100%;box-sizing:border-box;text-align:center;margin:0 0 7px;'
+                    + 'color:#ffe28a;font:900 18px HVBV-UTM,sans-serif;text-shadow:0 2px 3px #321600;pointer-events:none';
+                list.parentElement?.insertBefore(powerLine, list);
+            }
+            powerLine.textContent = `Lực chiến: ${Math.round(selfTeamPower).toLocaleString('vi-VN')}`;
+        }
+        // Đội hình đang lên trận — 5 tướng chính + Viện Quân (nếu được bố trí).
+
         if (list) {
             list.innerHTML = '';
             list.style.display = 'flex';
@@ -857,6 +903,8 @@ export async function openSpaceProfile({ playerId = null, onSpar = null, onAddFr
             GameApi.getProfileCard(),
             GameApi.getAuthMe().catch(() => ({ authenticated: false, guest: true })),
         ]);
+        selfTeamPower = Number(state.data?.totalTeamPower || 0);
+        await syncSelfReliefShowcase();
         render();
     };
 
@@ -907,6 +955,11 @@ export async function openSpaceProfile({ playerId = null, onSpar = null, onAddFr
     }
 
     ui.click('Image_15', () => ui.close());
+    if (isSelf) {
+        await syncSelfReliefShowcase().catch(error => {
+            console.warn('[UISpace] Không đồng bộ được tướng Viện Quân:', error);
+        });
+    }
     render();
     return ui;
 }
