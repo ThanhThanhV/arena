@@ -868,3 +868,8 @@ Chủ dự án duyệt bảng này rồi mới code.
 - 🟢 Đã chèn icon phái trực tiếp lên từng avatar; mapping ưu tiên `HeroType` từ source, fallback convert `type` của catalog.
 - 🟢 Đã nâng danh sách tướng lên để loại bỏ khoảng trắng bất thường bên trên; giữ 2 hàng avatar.
 - 🟡 Chưa xác nhận CI và giao diện thực tế sau hotfix.
+
+
+### 2026-12-21 — Hotfix icon phái Bày trận
+- 🟢 Mapping icon phái chuyển sang `typeName`/`type` của hero-catalog, không đọc enum `HeroType` khác thứ tự.
+- 🟡 Cần kiểm tra runtime sau refresh; CI chưa xác nhận.
