@@ -856,3 +856,9 @@ Chủ dự án duyệt bảng này rồi mới code.
 - 🟢 Thêm 4 icon nghề dưới icon hệ, dùng lại asset `common_28.png`–`common_31.png` của màn chi tiết tướng; kích thước tự đồng bộ với icon hệ đang render.
 - 🟢 Hỗ trợ lọc kết hợp Hệ + Nghề, chọn lại icon nghề để bỏ lọc. Các hành vi xếp/rút tướng và lưu đội hình giữ nguyên.
 - 🟡 Chưa kiểm tra trực quan trên trình duyệt; chờ CI xác nhận cú pháp JS và test hồi quy.
+
+
+### 2026-12-21 — Sửa đúng yêu cầu icon phái trong Bày trận
+- 🟢 Mỗi avatar tướng trong danh sách bày trận có thêm icon phái bên dưới icon hệ, cùng asset và mapping với màn chi tiết tướng.
+- 🟢 Đã gỡ hàng icon nghề/lọc nghề riêng thêm nhầm; bộ lọc hệ hiện tại giữ nguyên.
+- 🟡 Chưa chạy xong CI và chưa xác nhận giao diện runtime.
