@@ -58,6 +58,10 @@ class OriginalHeroSkillCombatTest {
                 new OriginalBufferCatalog.BufferEntry(2, 1, "Mất HP", 2, 21, 2, 0, 1, 0, "")));
         assertEquals(StatusEffectType.BURN, OriginalBufferCatalog.mapToStatusEffect(
                 new OriginalBufferCatalog.BufferEntry(3, 1, "Thiêu đốt", 2, 21, 2, 0, 1, 0, "")));
+        assertEquals(StatusEffectType.CURSE, OriginalBufferCatalog.mapToStatusEffect(
+                new OriginalBufferCatalog.BufferEntry(4, 1, "Lời nguyền", 2, 48, 2, 48, 2, 0, "#53516311")));
+        assertTrue(StatusEffectType.CURSE.isDamageOverTime(), "Curse must tick through the periodic-damage pipeline");
+        assertNotEquals(StatusEffectType.CURSE, StatusEffectType.BURN, "Curse must remain independent from Burn");
 
         int compiledPlayable = 0;
         int heroesWithActiveSkill = 0;
