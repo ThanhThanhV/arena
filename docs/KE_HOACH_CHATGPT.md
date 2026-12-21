@@ -791,3 +791,10 @@ Chủ dự án duyệt bảng này rồi mới code.
 - Đổi Spine animation của CURSE sang `sbuff_21`: sprite sheet chứa các bóng ma tím đen nhỏ, atlas có 11 frame và animation thay attachment liên tục (~0,73 giây/vòng), phù hợp hơn với bóng đen bay lên quanh đầu tướng.
 - Giữ nguyên icon trạng thái `buff_48.png`; không thay đổi logic combat.
 - Cần kiểm tra trực quan trong trận để xác nhận vị trí/scale thực tế; chưa tuyên bố khớp hoàn toàn ảnh tham chiếu.
+
+
+### 2026-12-21 – Cấp tạm Xu Bảo Kiếm cho test Tarot
+- Item ID `1107` (Xu Bảo Kiếm) được thêm vào danh sách dev keep-resources.
+- Khi `academy.dev.keep-resources=true`, tài khoản thiếu item này sẽ được cấp 9.999; nếu số lượng hiện tại thấp hơn 9.999 thì backfill lên 9.999, không hạ số lượng đang cao hơn.
+- Chỉ tác động nguyên liệu Xu Bảo Kiếm trong túi gốc `original_item_stacks`; không sửa giá/công thức nâng Tarot hoặc dữ liệu item catalog.
+- Chưa chạy CI; thay đổi chỉ áp dụng khi bật dev keep-resources.
