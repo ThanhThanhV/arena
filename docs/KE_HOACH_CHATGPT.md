@@ -769,3 +769,10 @@ Chủ dự án duyệt bảng này rồi mới code.
 - Hồ sơ của chính người chơi hiện tải đội hình Ra Trận và collection, lấy `reliefOriginalHeroInstanceId`, tìm đúng instance sở hữu và thêm một ô Viện Quân vào cuối danh sách. Không sửa showcase khi xem hồ sơ người chơi khác.
 - Bổ sung dòng lực chiến hồ sơ lấy từ `state.data.totalTeamPower`; refresh state khi mở hồ sơ để số liệu đồng bộ với sảnh, không tự tính lại ở frontend.
 - Đã commit trên `v2-classic`; cần CI `classic-js-check` và kiểm tra trực tiếp UI để xác nhận bố cục/ảnh/label. Chưa tuyên bố CI PASS.
+
+
+## 2026-12-21 — CURSE FX: bóng đen bay lên
+- Kiểm tra asset `sbuff_48`: animation gốc chỉ có các keyframe hiện dần, không có chuyển động bay lên; battle renderer trước đó phát một instance theo kiểu aura follow quanh thân tướng nên hình thái Lời Nguyền chưa đúng.
+- Bổ sung tùy chọn `rise` cho `SpineStage.addEffect` và áp dụng riêng cho CURSE: phát 3 lớp bóng đen lệch pha, bay dần lên, trôi ngang nhẹ và mờ dần; các buff/debuff khác giữ nguyên luồng cũ.
+- Khi CURSE hết hạn/thanh tẩy hoặc unit chết, toàn bộ particle được dọn cùng status effect. Không thay đổi backend damage/tick/stack.
+- Cần CI `classic-js-check` và kiểm tra browser để xác nhận tốc độ, kích thước và độ rõ của bóng đen; chưa tuyên bố đã pass.
