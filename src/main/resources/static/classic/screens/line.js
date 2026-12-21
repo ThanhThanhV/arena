@@ -1130,7 +1130,7 @@ export async function openLine(opts = {}) {
         if (!list) return;
         list.style.transform = 'none';
         list.style.left = '38px';
-        list.style.bottom = '150px';
+        list.style.bottom = '220px';
         list.style.width = '644px';
         list.style.height = '218px';
         list.style.display = 'flex';
@@ -1192,6 +1192,34 @@ export async function openLine(opts = {}) {
                     starBadge.style.zIndex = '5';
                     w.appendChild(starBadge);
                 }
+
+                // Icon phái: đặt ngay dưới icon hệ có sẵn trên từng avatar.
+                // Ưu tiên HeroType từ source giống màn chi tiết; fallback chuyển catalog.type sang HeroType.
+                const rawHeroType = Number(h.HeroType || h.heroType || 0);
+                const heroType = rawHeroType || ({ 1: 2, 2: 3, 3: 1, 4: 4 }[Number(h.type)] || 0);
+                const roleIcon = ({ 1: 'common_28.png', 2: 'common_29.png', 3: 'common_30.png', 4: 'common_31.png' })[heroType];
+                if (roleIcon) {
+                    const roleBadge = document.createElement('div');
+                    const roleName = ({ 1: 'Đỡ đòn', 2: 'Chiến sĩ', 3: 'Pháp sư', 4: 'Hỗ trợ' })[heroType];
+                    roleBadge.title = roleName;
+                    roleBadge.setAttribute('aria-label', roleName);
+                    roleBadge.style.cssText = [
+                        'position:absolute',
+                        'left:0px',
+                        'top:35px',
+                        'width:36px',
+                        'height:36px',
+                        'z-index:5',
+                        'pointer-events:none',
+                        'background-position:center',
+                        'background-repeat:no-repeat',
+                        'background-size:contain',
+                        `background-image:url("${uiTex(roleIcon)}")`,
+                        'filter:drop-shadow(0 1px 2px rgba(0,0,0,.75))',
+                    ].join(';');
+                    w.appendChild(roleBadge);
+                }
+
                 if (isRelief) {
                     const m = document.createElement('div');
                     m.style.cssText = 'position:absolute;inset:0;z-index:6;pointer-events:none;background:rgba(2,132,199,.22);border:2px solid #38bdf8;border-radius:8px;box-sizing:border-box';
