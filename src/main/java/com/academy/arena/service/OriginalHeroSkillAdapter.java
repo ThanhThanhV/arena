@@ -395,7 +395,7 @@ public class OriginalHeroSkillAdapter {
                     "Gây sát thương vật lý cực mạnh xuyên 1 hàng dọc địch, không CD, tăng tỉ lệ Lời Nguyền.",
                     SkillTargetType.LANE_PIERCE,
                     kameMult[lv1 - 1], 0.0,
-                    StatusEffectType.BURN, curseChance[lv1 - 1], 2, 0.22,
+                    StatusEffectType.CURSE, curseChance[lv1 - 1], 2, 0.22,
                     false, 0.0, 0.0,
                     1, 1,
                     false, false, false, 1,
@@ -504,7 +504,7 @@ public class OriginalHeroSkillAdapter {
                     "Gây sát thương ma pháp lên toàn thể địch, kèm Lời Nguyền và hút HP.",
                     SkillTargetType.ALL_ENEMIES,
                     s3Mult[lv3 - 1], 0.0,
-                    StatusEffectType.BURN, 0.85, 2, 0.22,
+                    StatusEffectType.CURSE, 0.85, 2, 0.22,
                     false, 0.0, 0.0,
                     2, 4,
                     false, false, false, 1,
@@ -701,7 +701,7 @@ public class OriginalHeroSkillAdapter {
             effectDuration = 2;
         }
         if (selfMaxHpTrueDamagePct > 0.0 && effectType == null && lower.contains("lời nguyền")) {
-            effectType = StatusEffectType.BURN;
+            effectType = StatusEffectType.CURSE;
             effectDuration = 2;
         }
 
