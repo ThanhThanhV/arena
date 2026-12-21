@@ -1426,16 +1426,20 @@ export async function playBattle(report, opts) {
                 const oy = ay + (Number(meta.dy) || 0);
                 const scale = Number(meta.sc) || HERO_SCALE * 0.88;
                 if (code === 'CURSE') {
-                    // sbuff_21 là chuỗi bóng ma tím/đen nhiều frame; giữ animation gốc
-                    // và neo ở vùng đầu tướng để các bóng bay nổi lên theo từng frame.
+                    // sbuff_21: phóng lớn và chạy lặp từ chân lên đầu mỗi tướng.
+                    const curseScale = Math.max(scale, 0.22);
+                    const riseDistance = Math.max(110, Math.min(190, (unit.actor.h || 150) - 18));
                     entry.fx = stage.addEffect(data, 'animation', unit.actor.x + ox, unit.actor.y + oy, {
-                        scale,
+                        scale: curseScale,
                         flip: !unit.playerSide,
                         z: meta.z,
                         loop: true,
                         follow: unit.actor,
                         ox,
-                        oy,
+                        // Bone gốc của sbuff_21 nằm tại y=150, scale bone=3.
+                        // Bù offset để bóng bắt đầu sát chân, sau đó bay lên tới đầu.
+                        oy: oy - (450 * curseScale),
+                        rise: { duration: 0.733, distance: riseDistance },
                     });
                     if (entry.fx && unit._hudHidden) entry.fx.hidden = true;
                 } else {
