@@ -2604,3 +2604,12 @@ Branch: `v2-classic`
 - `combat-regression` PASS; `classic-js-check` PASS.
 - Batch mới đang chờ CI: mở rộng SOUL_BANISH/SOUL_SEVER conditional damage; kiểm tra IRON_WALL/MAGIC_WARD/DIVINE_PARDON; kiểm tra GREED và ULT_RECAST.
 - Không thay đổi `src/main`; chỉ test/docs trên `v2-classic`; không cập nhật `master`.
+
+
+## 2026-12-21 — TALENT-48: kết quả batch sát thương và hồi phục
+- CI run `50732082224`: `TalentConditionalDamageRegressionTest` PASS 6/6 (bao gồm SOUL_BANISH và SOUL_SEVER conditional damage). Full Maven 376 tests, 2 failures ngoài phạm vi: F13 tower integration HTTP 500 và catalog hero 11512 mismatch; combat-regression/JS PASS.
+- CI run `50732111254`: `TalentPhysicalMagicDefenseRegressionTest` PASS 3/3 (IRON_WALL, MAGIC_WARD, DIVINE_PARDON). Full Maven 379 tests, 2 failures ngoài phạm vi: cold guest concurrency nhận HTTP 409 và catalog hero 11512 mismatch; combat-regression/JS PASS.
+- CI run `50732188818`: `TalentMagicAndUltimateRegressionTest` PASS 2/2 (GREED, ULT_RECAST). Full Maven 381 tests, 2 failures ngoài phạm vi: F13 tower integration HTTP 500 và catalog hero 11512 mismatch; combat-regression/JS PASS.
+- Tổng số test mới đã xác nhận PASS: 27. Full Maven suite có một blocker catalog lặp lại và các lỗi integration khác nhau theo lần chạy (HTTP 409/500), cần xem là CI instability/out-of-scope, không được tuyên bố toàn bộ CI PASS.
+- Batch kế tiếp thêm `TalentPursuitAndHealingRegressionTest` cho COMBO_STRIKE, CRIT_PURSUIT, SHOCKWAVE, SACRED_MEND; chờ CI.
+- Không sửa `src/main`; chỉ test/docs trên `v2-classic`; không cập nhật `master`.
