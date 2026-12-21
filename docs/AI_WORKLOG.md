@@ -2681,3 +2681,10 @@ Branch: `v2-classic`
 - Bỏ cách nhân 3 bản sao và chuyển động bay tự dựng; dùng animation gốc `sbuff_26` neo tại đầu tướng, loop độc lập trên từng mục tiêu.
 - Gỡ phần hỗ trợ `rise` vừa thêm trong SpineStage vì không còn cần thiết.
 - Chỉ thay phần hiển thị; không đổi logic sát thương, stack hoặc tick. Cần kiểm tra trực quan trong trận để tinh chỉnh scale/anchor; CI chưa xác nhận.
+
+
+### 2026-12-21 – Hiệu chỉnh asset Lời Nguyền sau đối chiếu sprite trực quan
+- Đính chính: mapping `CURSE -> sbuff_26` trước đó sai; `sbuff_26` là các vệt đen dài, không giống bóng ma/khói trong ảnh tham chiếu.
+- Đổi Spine animation của CURSE sang `sbuff_21`: sprite sheet chứa các bóng ma tím đen nhỏ, atlas có 11 frame và animation thay attachment liên tục (~0,73 giây/vòng), phù hợp hơn với bóng đen bay lên quanh đầu tướng.
+- Giữ nguyên icon trạng thái `buff_48.png`; không thay đổi logic combat.
+- Cần kiểm tra trực quan trong trận để xác nhận vị trí/scale thực tế; chưa tuyên bố khớp hoàn toàn ảnh tham chiếu.
