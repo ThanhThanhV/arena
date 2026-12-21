@@ -54,6 +54,7 @@ public class SpecialShopService {
     public static final String CAT_ORBMENT = "orbment";
     public static final String CAT_ORBMENT_GEM_MAX = "orbment_gem_max";
     public static final String CAT_ORBMENT_MATERIAL = "orbment_material";
+    public static final String CAT_RED_EQUIP_SET = "red_equip_set";
 
     private static final int[] DOLL_6_IDS = {10037, 10026, 10027, 10028, 10029, 10030};
     private static final int[] DOLL_9_IDS = {10031, 10032, 10033, 10034, 10035, 10036};
@@ -116,7 +117,22 @@ public class SpecialShopService {
         List<SigilDto> mintedSigils = new ArrayList<>();
         String msg;
 
-        if ("RANDOM_SIGIL".equals(product.mode())) {
+        if (CAT_RED_EQUIP_SET.equals(req.categoryId())) {
+            p.setGems(p.getGems() - totalCost);
+            OriginalRewardService.GrantResult grantResult = rewards.grant(p, List.of(
+                    new OriginalDropService.ItemStack(1400112, qty),
+                    new OriginalDropService.ItemStack(1400212, qty),
+                    new OriginalDropService.ItemStack(1400312, qty),
+                    new OriginalDropService.ItemStack(1400412, qty)
+            ));
+            playerRepo.save(p);
+            for (OriginalRewardService.GrantedItem item : grantResult.items()) {
+                granted.add(new SpecialGrantedItemDto(
+                        item.itemId(), item.name(), item.icon(), item.quality(), item.count()
+                ));
+            }
+            msg = "Đã nhận trọn bộ 4 Trang Bị Đỏ Ám Dạ ×" + qty + "!";
+        } else if ("RANDOM_SIGIL".equals(product.mode())) {
             p.setGems(p.getGems() - totalCost);
             playerRepo.save(p);
             SigilType[] types = SigilType.values();
@@ -181,7 +197,7 @@ public class SpecialShopService {
 
     private SpecialShopOverviewDto buildOverview(PlayerProfile p) {
         Map<Integer, Long> stacks = rewards.stackMap(p.getId());
-        List<SpecialProductDto> products = new ArrayList<>(9);
+        List<SpecialProductDto> products = new ArrayList<>(10);
 
         // 1. Hộp Duel Disk tự chọn thẻ Truyền Thuyết (10 dòng Truyền Thuyết gốc: 3110..4010 / item 1730101..1731001)
         List<SpecialChoiceDto> duelChoices = duelDiskCatalog.cards().stream()
@@ -407,6 +423,18 @@ public class SpecialShopService {
                 5,
                 300L,
                 matChoices
+        ));
+
+        products.add(new SpecialProductDto(
+                CAT_RED_EQUIP_SET,
+                "Trọn Bộ Trang Bị Đỏ",
+                "Đủ 4 món · Đỏ 1★",
+                "Mua 1 lần nhận ngay đủ Vũ Khí, Giáp, Giày và Phụ Kiện phẩm Đỏ (bộ Ám Dạ).",
+                "FIXED_PACK",
+                1400112L,
+                5,
+                10_000L,
+                List.of()
         ));
 
         return new SpecialShopOverviewDto(p.getGems(), p.getGold(), products);
