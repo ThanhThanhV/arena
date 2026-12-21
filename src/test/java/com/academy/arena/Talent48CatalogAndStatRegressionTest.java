@@ -8,6 +8,7 @@ import com.academy.arena.service.StatCalculatorService;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -93,7 +94,7 @@ class Talent48CatalogAndStatRegressionTest {
 
         Map<TalentCode, Integer> merged = StatCalculatorService.mergeTalentAndSigilSkills(
                 List.of(talentGradeOne, talentGradeFour, invalidLowGrade, invalidHighGrade),
-                List.of(refined, unrefined, null)
+                Arrays.asList(refined, unrefined, null)
         );
 
         assertEquals(4, merged.get(TalentCode.SWIFT_WIND),
