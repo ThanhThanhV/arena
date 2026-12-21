@@ -1,3 +1,10 @@
+## 2026-12-21 — SHOP: thêm gói trọn bộ Trang Bị Đỏ vào Shop Đặc Biệt
+- Thêm danh mục `red_equip_set`, giá **10.000 Kim Cương**; mỗi bộ cấp 4 bản thể trang bị đỏ Ám Dạ đúng 4 slot gốc: Vũ Khí `1400112`, Phụ Kiện `1400412`, Giáp `1400212`, Giày `1400312`.
+- Dùng `OriginalRewardService.grant(...)` để tạo `OriginalEquipmentInstance` thật, không đưa trang bị vào túi đạo cụ dạng stack. Trừ KC và cấp thưởng trong cùng transaction; số lượng mua áp dụng theo số bộ.
+- FE dùng popup mua số lượng sẵn có, icon Vũ Khí Đỏ gốc `item_1400112.png`, nhãn `1 bộ`; popup thưởng liệt kê đủ 4 món.
+- Đã bổ sung integration assertion về số danh mục, giá, 4 instance và trừ đúng 10.000 KC. Chưa chạy Maven/JS check hoặc kiểm thử runtime.
+- Chỉ cập nhật `v2-classic`; không cập nhật `master`.
+
 ## 2026-12-21 — COMBAT: tích hợp Lời nguyền (CURSE) độc lập
 - Tách TAB_Buffer type 48 khỏi BURN: thêm `StatusEffectType.CURSE`, ánh xạ buffer gốc sang CURSE và đưa CURSE vào pipeline DoT đầu lượt. CURSE có status key, icon/tên, stack và thời lượng riêng; BURN/BLEED/POISON không đổi.
 - Chuyển các điểm đã được xác nhận là Lời nguyền trong adapter (Songoku Kaioken, Orochi Thiên Chi Tài Quyết, fallback skill có mô tả Lời nguyền) và Songoku passive chuyển hóa buff sang CURSE. Giữ nguyên BURN của kỹ năng Thiêu Đốt thực sự.
