@@ -728,6 +728,7 @@ export async function openSpaceProfile({ playerId = null, onSpar = null, onAddFr
     let card;
     let authMe;
     try {
+        if (isSelf) await refreshState().catch(() => {});
         [card, authMe] = await Promise.all([
             isSelf ? GameApi.getProfileCard() : GameApi.getPlayerCard(playerId),
             isSelf ? GameApi.getAuthMe().catch(() => ({ authenticated: false, guest: true })) : Promise.resolve(null),
