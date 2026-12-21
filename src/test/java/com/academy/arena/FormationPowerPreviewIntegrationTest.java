@@ -48,17 +48,29 @@ class FormationPowerPreviewIntegrationTest {
         second.setShards(0);
         long hero2 = originalHeroRepo.save(second).getId();
 
+        OriginalHeroInstance relief = new OriginalHeroInstance();
+        relief.setPlayerId(playerId);
+        relief.setOriginalHeroId(41515L);
+        relief.setLevel(25);
+        relief.setStars(5);
+        relief.setBreakthrough(0);
+        relief.setShards(0);
+        long reliefId = originalHeroRepo.save(relief).getId();
+
         String payload = """
                 {"pattern":"APK_RING_WIND","slots":[
                   {"slotIndex":0,"originalHeroInstanceId":%d},
-                  {"slotIndex":3,"originalHeroInstanceId":%d}]}
-                """.formatted(hero2, hero1);
+                  {"slotIndex":3,"originalHeroInstanceId":%d}],
+                 "reliefOriginalHeroInstanceId":%d}
+                """.formatted(hero2, hero1, reliefId);
 
         JsonNode preview = json(mockMvc.perform(post("/api/original-heroes/formation/preview-power")
                 .session(session).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(payload)));
         long previewPower = preview.path("totalPower").asLong();
         assertTrue(previewPower > 0);
         assertEquals(2, preview.path("slots").size());
+        assertTrue(preview.path("reliefCombatPower").asLong() > 0,
+                "Viện Quân phải được tính lực chiến riêng trong preview");
         long sum = 0;
         for (JsonNode s : preview.path("slots")) sum += s.path("combatPower").asLong();
         assertEquals(previewPower, sum + preview.path("reliefCombatPower").asLong(),
