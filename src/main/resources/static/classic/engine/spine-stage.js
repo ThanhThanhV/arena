@@ -262,7 +262,7 @@ export class SpineStage {
      * Tự động fallback animation_0 / animation / animation đầu tiên nếu tên animation_<idx> không tồn tại trong file.
      * @returns {object|null}
      */
-    addEffect(data, anim, x, y, { scale = HERO_SCALE, flip = false, z = 5, onEvent = null, onComplete = null, loop = false, hold = false, rotation = 0, follow = null, ox = 0, oy = 0, skin = null, clipRect = null } = {}) {
+    addEffect(data, anim, x, y, { scale = HERO_SCALE, flip = false, z = 5, onEvent = null, onComplete = null, loop = false, hold = false, rotation = 0, follow = null, ox = 0, oy = 0, skin = null, clipRect = null, rise = null } = {}) {
         if (!data) return null;
         let resolvedAnim = anim;
         if (!data.findAnimation(resolvedAnim)) {
@@ -285,6 +285,7 @@ export class SpineStage {
             y: follow ? (follow.y + oy) : y,
             scale, sx: 1, flip, alpha: 1, rot: rotation || 0,
             follow, ox, oy, clipRect,
+            rise: rise ? { duration: Math.max(0.2, Number(rise.duration) || 0.733), distance: Number(rise.distance) || 140, elapsed: 0 } : null,
             _lastTrackEntry: entry,
             _onComplete: onComplete,
             _loop: loop,
@@ -317,6 +318,11 @@ export class SpineStage {
             a.x = a.follow.x + (a.ox || 0);
             a.y = a.follow.y + (a.oy || 0);
             a.alpha = a.follow.alpha ?? 1;
+        }
+        // CURSE: lặp chu kỳ bay từ chân lên đầu; tọa độ sân dùng gốc dưới-trái.
+        if (a.rise && a.follow) {
+            a.rise.elapsed = (a.rise.elapsed + dt) % a.rise.duration;
+            a.y += a.rise.distance * (a.rise.elapsed / a.rise.duration);
         }
         if (a.hidden || a.alpha <= 0) return;
         if (!a.paused) a.st.update(dt);
