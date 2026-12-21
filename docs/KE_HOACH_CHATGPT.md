@@ -817,3 +817,9 @@ Chủ dự án duyệt bảng này rồi mới code.
 ## 2026-12-21 — CURSE VFX rollback
 - 🔴 Bản nhiều luồng + transform bay lên bị người dùng xác nhận tệ hơn. Đã rollback thay đổi thử nghiệm ở renderer và battle; giữ logic combat và icon. Commits `44acbf02`, `c3ea6e6c`.
 - Chưa hoàn thành. Phải đối chiếu đúng BuffPoint, animation_config và hệ tọa độ gốc trước khi sửa tiếp.
+
+
+### 2026-12-21 – CURSE VFX: chỉnh đúng theo phản hồi
+- 🟡 `sbuff_21` được giữ nguyên; scale đồng đều `0.14 → 0.224` (1.6x), neo riêng Lời Nguyền từ BuffPoint thân (`2`) xuống BuffPoint chân (`3`).
+- Không tạo 3 luồng, không thêm rise/fade, không sửa renderer và không tác động combat. Commit `2e54d9ee`.
+- Chờ kiểm tra trực quan trong trận; chưa đánh dấu nghiệm thu.
