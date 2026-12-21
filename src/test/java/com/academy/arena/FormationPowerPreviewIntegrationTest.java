@@ -61,7 +61,8 @@ class FormationPowerPreviewIntegrationTest {
         assertEquals(2, preview.path("slots").size());
         long sum = 0;
         for (JsonNode s : preview.path("slots")) sum += s.path("combatPower").asLong();
-        assertEquals(previewPower, sum);
+        assertEquals(previewPower, sum + preview.path("reliefCombatPower").asLong(),
+                "Tổng lực chiến preview phải gồm cả tướng Viện Quân");
 
         json(mockMvc.perform(put("/api/original-heroes/formation").session(session).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content(payload)));
