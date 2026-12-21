@@ -58,14 +58,13 @@ const RACE_META = {
     7: { name: 'Hỗn Loạn', icon: 'common_382.png' },
 };
 
-// Dùng lại icon nghề trong UIMyHero: HeroType 1..4 => common_28..31.
-// hero-catalog.type có thứ tự khác: 1 Chiến Binh, 2 Pháp Sư, 3 Tank, 4 Hỗ Trợ.
-const ROLE_FILTERS = [
-    { type: 3, name: 'Đỡ đòn', icon: 'common_28.png' },
-    { type: 1, name: 'Chiến sĩ', icon: 'common_29.png' },
-    { type: 2, name: 'Pháp sư', icon: 'common_30.png' },
-    { type: 4, name: 'Hỗ trợ', icon: 'common_31.png' },
-];
+// Dùng đúng mapping HeroType và asset nghề từ màn chi tiết tướng (UIMyHero).
+const HERO_TYPE_ICONS = {
+    1: 'common_28.png', // Đỡ đòn
+    2: 'common_29.png', // Chiến sĩ
+    3: 'common_30.png', // Pháp sư
+    4: 'common_31.png', // Hỗ trợ
+};
 
 // Tính kích hệ chuẩn khớp StatCalculatorService.computeFactionAura()
 function computeLiveFactionAura(team) {
@@ -416,7 +415,6 @@ export async function openLine(opts = {}) {
     const initialSignature = getCurSig();
 
     let filter = null;
-    let roleFilter = null;
     let selectedSlotForSwap = null;
     const byId = (id) => ownedHeroes.find(h => h.id === id);
 
@@ -1132,8 +1130,7 @@ export async function openLine(opts = {}) {
         if (!list) return;
         list.style.transform = 'none';
         list.style.left = '38px';
-        // Dời danh sách xuống vừa đủ cho hàng icon nghề, vẫn giữ nguyên chiều cao 2 hàng tướng.
-        list.style.bottom = '185px';
+        list.style.bottom = '150px';
         list.style.width = '644px';
         list.style.height = '218px';
         list.style.display = 'flex';
@@ -1152,16 +1149,8 @@ export async function openLine(opts = {}) {
             const sel = b && b.querySelector('[data-n="Image_select"]');
             if (sel) sel.classList.toggle('hvu-hide', !active);
         });
-        roleFilterButtons.forEach(({ el, role }) => {
-            const active = roleFilter === role.type;
-            el.style.filter = roleFilter != null && !active ? 'grayscale(1) brightness(.62)' : '';
-            el.style.boxShadow = active
-                ? '0 0 0 3px #ffe36b, 0 0 9px rgba(255,218,80,.95)'
-                : '0 1px 4px rgba(0,0,0,.7)';
-        });
         [...ownedHeroes]
-            .filter(h => (filter == null || h.race === filter)
-                && (roleFilter == null || Number(h.type) === roleFilter))
+            .filter(h => filter == null || h.race === filter)
             .sort((a, b) => (b.combatPower - a.combatPower) || (b.stars - a.stars) || (b.level - a.level) || a.originalHeroId - b.originalHeroId)
             .forEach(h => {
                 const w = document.createElement('div');
@@ -1281,51 +1270,6 @@ export async function openLine(opts = {}) {
     });
 
     // Hàng lọc nghề đặt ngay dưới các icon lọc hệ; lấy kích thước thật từ icon hệ để đồng bộ UI.
-    const roleFilterButtons = [];
-    const raceButtonRects = Object.keys(RACE_BTN)
-        .map(name => ui.el(name))
-        .filter(Boolean)
-        .map(el => el.getBoundingClientRect())
-        .filter(rect => rect.width > 0 && rect.height > 0);
-    const rootRect = ui.root.getBoundingClientRect();
-    if (raceButtonRects.length && rootRect.width > 0 && rootRect.height > 0) {
-        const scaleX = W / rootRect.width;
-        const scaleY = H / rootRect.height;
-        const iconSize = Math.min(raceButtonRects[0].width * scaleX, raceButtonRects[0].height * scaleY);
-        const gap = 12;
-        const rowWidth = ROLE_FILTERS.length * iconSize + (ROLE_FILTERS.length - 1) * gap;
-        const left = (W - rowWidth) / 2;
-        const top = (Math.max(...raceButtonRects.map(rect => rect.bottom)) - rootRect.top) * scaleY + 5;
-        ROLE_FILTERS.forEach((role, index) => {
-            const el = document.createElement('button');
-            el.type = 'button';
-            el.className = 'hvu hvu-clickable';
-            el.title = role.name;
-            el.setAttribute('aria-label', `Lọc nghề ${role.name}`);
-            el.style.cssText = [
-                'position:absolute',
-                `left:${left + index * (iconSize + gap)}px`,
-                `top:${top}px`,
-                `width:${iconSize}px`,
-                `height:${iconSize}px`,
-                'padding:0',
-                'border:1px solid rgba(255,225,125,.9)',
-                'border-radius:50%',
-                `background:rgba(25,18,35,.88) url("${uiTex(role.icon)}") center/contain no-repeat`,
-                'z-index:32',
-                'pointer-events:auto',
-                'cursor:pointer',
-                'box-sizing:border-box',
-            ].join(';');
-            el.onclick = ev => {
-                ev.stopPropagation();
-                roleFilter = roleFilter === role.type ? null : role.type;
-                drawList();
-            };
-            ui.root.appendChild(el);
-            roleFilterButtons.push({ el, role });
-        });
-    }
 
     ui.click('Button_formation', () => {
         openPatternPicker(pattern.code, playerLevel, (chosen) => {
