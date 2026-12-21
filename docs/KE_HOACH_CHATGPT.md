@@ -862,3 +862,9 @@ Chủ dự án duyệt bảng này rồi mới code.
 - 🟢 Mỗi avatar tướng trong danh sách bày trận có thêm icon phái bên dưới icon hệ, cùng asset và mapping với màn chi tiết tướng.
 - 🟢 Đã gỡ hàng icon nghề/lọc nghề riêng thêm nhầm; bộ lọc hệ hiện tại giữ nguyên.
 - 🟡 Chưa chạy xong CI và chưa xác nhận giao diện runtime.
+
+
+### 2026-12-21 — Hotfix bày trận
+- 🟢 Đã chèn icon phái trực tiếp lên từng avatar; mapping ưu tiên `HeroType` từ source, fallback convert `type` của catalog.
+- 🟢 Đã nâng danh sách tướng lên để loại bỏ khoảng trắng bất thường bên trên; giữ 2 hàng avatar.
+- 🟡 Chưa xác nhận CI và giao diện thực tế sau hotfix.
