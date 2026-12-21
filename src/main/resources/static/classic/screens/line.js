@@ -1322,7 +1322,7 @@ export async function openLine(opts = {}) {
                 roleFilter = roleFilter === role.type ? null : role.type;
                 drawList();
             };
-            (ui.root.querySelector('[data-n="Panel_line"]') || ui.root).appendChild(el);
+            ui.root.appendChild(el);
             roleFilterButtons.push({ el, role });
         });
     }
