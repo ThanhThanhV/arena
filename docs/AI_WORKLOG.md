@@ -2782,3 +2782,10 @@ Branch: `v2-classic`
 - Hotfix chèn badge sau khi tạo avatar trong `drawList()`, ưu tiên `HeroType` giống màn chi tiết; fallback chuyển `hero-catalog.type` (1 Chiến sĩ, 2 Pháp sư, 3 Đỡ đòn, 4 Hỗ trợ) sang `HeroType` (1 Đỡ đòn, 2 Chiến sĩ, 3 Pháp sư, 4 Hỗ trợ). Icon dùng common_28..31, đặt dưới icon hệ.
 - Thu hẹp khoảng trống phía trên danh sách bằng cách nâng list từ `bottom:150px` lên `220px`; giữ chiều cao 218px để hai hàng avatar hiển thị.
 - Chưa có kết quả CI/runtime sau hotfix; cần kiểm tra trực tiếp UI và xác nhận type mapping trên dữ liệu người chơi.
+
+
+## 2026-12-21 — Hotfix mapping icon phái Bày trận
+- Phản hồi ảnh runtime cho thấy icon nghề bị gán sai do code ưu tiên `HeroType` (enum APK) rồi mới fallback `type` (enum hero-catalog), hai hệ mã khác thứ tự.
+- Sửa để lấy `typeName` của `entry.source` trong hero-catalog làm chuẩn; fallback `type` với mapping catalog 1 Chiến Binh, 2 Pháp Sư, 3 Tank, 4 Hỗ Trợ.
+- Ánh xạ asset theo nghề: Chiến Binh → `common_29.png`; Pháp Sư → `common_30.png`; Tank → `common_28.png`; Hỗ Trợ → `common_31.png`. Không dùng `HeroType` trong màn bày trận.
+- Chưa xác nhận runtime sau hotfix; cần refresh client và đối chiếu tooltip tên nghề trên avatar.
