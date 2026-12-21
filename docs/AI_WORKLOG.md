@@ -2596,3 +2596,11 @@ Branch: `v2-classic`
 - Tổng test mới đã xác nhận PASS: 17 (6 catalog/stat + 4 start/turn/reflect/purify + 4 conditional damage + 3 DoT/BATTLE_WILL/on-hit debuffs).
 - Batch tiếp theo thêm `TalentReviveAndSupportRegressionTest` để kiểm tra GUARDIAN_LIFE + ECHO_DODGE/DESCEND, GLORY và CLEAR_HEART; chờ CI.
 - Không sửa `src/main`; chỉ thêm test và cập nhật tài liệu trên `v2-classic`; không cập nhật `master`.
+
+
+## 2026-12-21 — TALENT-48: kết quả hồi sinh và hỗ trợ
+- CI run `50731938287`: `TalentReviveAndSupportRegressionTest` PASS 3/3. Xác nhận GUARDIAN_LIFE hồi sinh và kích hoạt ECHO_DODGE/DESCEND; GLORY buff đồng đội khi chủ nhân chết; CLEAR_HEART tẩy debuff sau kỹ năng hồi phục chủ động.
+- Full Maven suite: 374 tests, 2 failures, 0 errors, 2 skipped. Failure 1: blocker dữ liệu `OriginalHeroSourceCatalogTest` hero 11512 như các run trước. Failure 2: `ColdGuestBootConcurrencyIntegrationTest` burst test nhận HTTP 409 tại `/api/profile-card`; không liên quan tới talent tests/production changes trong task này, cần theo dõi để phân biệt flaky test và regression độc lập.
+- `combat-regression` PASS; `classic-js-check` PASS.
+- Batch mới đang chờ CI: mở rộng SOUL_BANISH/SOUL_SEVER conditional damage; kiểm tra IRON_WALL/MAGIC_WARD/DIVINE_PARDON; kiểm tra GREED và ULT_RECAST.
+- Không thay đổi `src/main`; chỉ test/docs trên `v2-classic`; không cập nhật `master`.
