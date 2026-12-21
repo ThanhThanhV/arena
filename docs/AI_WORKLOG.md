@@ -2712,3 +2712,9 @@ Branch: `v2-classic`
 - Sửa `spine-stage.js`: rise nhận phase ban đầu; từng luồng fade ở đầu/cuối chu kỳ, tránh bật/tắt đột ngột khi reset từ đầu.
 - Không sửa icon `buff_48.png`, enum CURSE, stack, damage, tick hoặc logic combat khác. Chỉ sửa VFX.
 - Commit: `981f8629` (battle.js), `5960901e` (spine-stage.js). Chờ CI và kiểm tra trực quan trong trận; chưa đánh dấu nghiệm thu hình ảnh.
+
+
+## 2026-12-21 — Rollback thử nghiệm CURSE VFX không đạt
+- Phản hồi runtime: bản 3 luồng + dịch chuyển skeleton làm hiệu ứng tệ hơn. Xác định sai lầm: cộng transform Y cho toàn bộ skeleton `sbuff_21` trong khi chưa xác minh hệ tọa độ/animation gốc; không được tiếp tục tinh chỉnh dựa trên phỏng đoán.
+- Đã rollback riêng thay đổi thử nghiệm ở `battle.js` và `spine-stage.js`; CURSE trở lại một Spine actor theo anchor/scale cấu hình metadata. Giữ nguyên icon `buff_48`, mapping CURSE và logic combat.
+- Commits rollback: `44acbf02`, `c3ea6e6c`. VFX vẫn chưa đạt yêu cầu; cần tra cứu cách game gốc gọi `GetBuffEffectPos`/BuffPoint và metadata `animation_config.lua`, kiểm tra sprite/atlas thực tế rồi mới triển khai lại.
