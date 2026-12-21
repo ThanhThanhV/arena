@@ -2574,3 +2574,10 @@ Branch: `v2-classic`
 - Commit test đầu tiên: `c75a950`; commit sửa danh sách sigil test có null entry: `cacb002`.
 - CI chưa được kiểm tra tại thời điểm ghi log. Phạm vi chưa bao phủ trigger xác suất và tương tác của 32 mã còn lại; không kết luận 48/48 hoạt động đúng.
 - Làm trực tiếp trên `v2-classic`, không cập nhật `master`. Task tiếp tục theo các nhóm trigger chiến đấu; chỉ sửa test/docs, không chạm production code.
+
+
+## 2026-12-21 — TALENT-48: kết quả batch catalog/stat
+- CI run `50731035764` trên test commit `cacbb02`: `Talent48CatalogAndStatRegressionTest` PASS **6/6**; job `combat-regression` PASS; `classic-js-check` PASS.
+- Full Maven suite: 360 tests, 1 failure, 0 errors, 2 skipped. Failure duy nhất vẫn là `OriginalHeroSourceCatalogTest` hero 11512 (mô tả typeInfo expected/actual khác nhau), không liên quan Talent-48. Không sửa test/catalog ngoài phạm vi.
+- Batch tiếp theo đã thêm `TalentConditionalCombatRegressionTest` để kiểm tra Khiên/Miễn S.Thương/Anh Dũng hoặc Chuyên Chú đầu trận, Tái Sinh đầu lượt, Phản Thương và Tịnh Hóa. CI run `50731349858` đang chạy; chờ xác minh.
+- Tất cả thay đổi chỉ nằm trong `src/test` và tài liệu. Không có thay đổi `src/main`; không cập nhật `master`.
