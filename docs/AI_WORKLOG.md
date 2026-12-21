@@ -2789,3 +2789,9 @@ Branch: `v2-classic`
 - Sửa để lấy `typeName` của `entry.source` trong hero-catalog làm chuẩn; fallback `type` với mapping catalog 1 Chiến Binh, 2 Pháp Sư, 3 Tank, 4 Hỗ Trợ.
 - Ánh xạ asset theo nghề: Chiến Binh → `common_29.png`; Pháp Sư → `common_30.png`; Tank → `common_28.png`; Hỗ Trợ → `common_31.png`. Không dùng `HeroType` trong màn bày trận.
 - Chưa xác nhận runtime sau hotfix; cần refresh client và đối chiếu tooltip tên nghề trên avatar.
+
+
+## 2026-12-22 — Cân chỉnh kích thước icon phái Bày trận
+- Thu nhỏ icon phái trên từng avatar từ 36×36px xuống 32×32px để khớp kích thước icon hệ được render bên trong `heroItemCell` (avatar 98px, layout gốc scale theo 98/110).
+- Giữ nguyên vị trí dưới icon hệ, mapping nghề, tooltip và logic bày trận.
+- Chưa có xác nhận runtime/CI sau thay đổi kích thước.
