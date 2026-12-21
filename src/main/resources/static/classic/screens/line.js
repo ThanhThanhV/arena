@@ -1193,14 +1193,21 @@ export async function openLine(opts = {}) {
                     w.appendChild(starBadge);
                 }
 
-                // Icon phái: đặt ngay dưới icon hệ có sẵn trên từng avatar.
-                // Ưu tiên HeroType từ source giống màn chi tiết; fallback chuyển catalog.type sang HeroType.
-                const rawHeroType = Number(h.HeroType || h.heroType || 0);
-                const heroType = rawHeroType || ({ 1: 2, 2: 3, 3: 1, 4: 4 }[Number(h.type)] || 0);
-                const roleIcon = ({ 1: 'common_28.png', 2: 'common_29.png', 3: 'common_30.png', 4: 'common_31.png' })[heroType];
+                // Icon phái: lấy trực tiếp typeName/type của hero-catalog.
+                // Catalog enum: 1 Chiến Binh, 2 Pháp Sư, 3 Tank, 4 Hỗ Trợ.
+                // Không dùng HeroType ở đây vì đây là enum APK khác thứ tự catalog.
+                const roleNameByType = { 1: 'Chiến Binh', 2: 'Pháp Sư', 3: 'Tank', 4: 'Hỗ Trợ' };
+                const roleIconByName = {
+                    'Chiến Binh': 'common_29.png',
+                    'Pháp Sư': 'common_30.png',
+                    'Tank': 'common_28.png',
+                    'Hỗ Trợ': 'common_31.png',
+                };
+                const catalogRoleName = String(h.typeName || roleNameByType[Number(h.type)] || '').trim();
+                const roleIcon = roleIconByName[catalogRoleName];
                 if (roleIcon) {
                     const roleBadge = document.createElement('div');
-                    const roleName = ({ 1: 'Đỡ đòn', 2: 'Chiến sĩ', 3: 'Pháp sư', 4: 'Hỗ trợ' })[heroType];
+                    const roleName = catalogRoleName;
                     roleBadge.title = roleName;
                     roleBadge.setAttribute('aria-label', roleName);
                     roleBadge.style.cssText = [
