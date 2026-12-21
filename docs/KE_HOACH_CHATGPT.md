@@ -725,7 +725,7 @@ Chủ dự án duyệt bảng này rồi mới code.
 
 ### TALENT-48 — kiểm thử hồi quy 48 Thiên Phú (2026-12-21)
 - **Trạng thái:** 🟡 ĐANG LÀM. Chỉ bổ sung test; không chỉnh sửa `src/main`, không thay đổi luồng chiến đấu chính.
-- Thêm `Talent48CatalogAndStatRegressionTest`: xác nhận catalog đủ 48 mã, chip ID duy nhất, đủ mô tả và dữ liệu 4 cấp; kiểm tra pool Ấn Ký loại trừ thiên phú độc quyền; kiểm tra clamp cấp; kiểm tra gộp cấp cao nhất giữa Thiên Phú/Ấn Ký và bonus Tinh Luyện từ Lv.3; kiểm tra trực tiếp 16 mã có hiệu ứng chỉ số vô điều kiện.
-- Các kiểm thử xác suất / trạng thái / tương tác chiến đấu của các mã còn lại chưa được bổ sung trong lượt đầu. Không suy diễn PASS từ việc mã có trong enum hoặc runtime source.
-- Đã thêm test trên `v2-classic`; cần CI xác nhận compile + test. Sau đó tiếp tục các nhóm kích hoạt chiến đấu (đầu trận, đầu lượt, sát thương, hồi sinh, khống chế, thanh tẩy, truy kích) với seed xác định và assertion event/HP/trạng thái.
+- Thêm `Talent48CatalogAndStatRegressionTest`: xác nhận catalog đủ 48 mã, chip ID duy nhất, đủ mô tả và dữ liệu 4 cấp; kiểm tra pool Ấn Ký loại trừ thiên phú độc quyền; kiểm tra clamp cấp; kiểm tra gộp cấp cao nhất giữa Thiên Phú/Ấn Ký và bonus Tinh Luyện từ Lv.3; kiểm tra trực tiếp 16 mã có hiệu ứng chỉ số vô điều kiện. CI run `50731035764`: class này PASS 6/6; toàn bộ Maven 360 tests có 1 failure độc lập ở `OriginalHeroSourceCatalogTest` hero 11512 (type description mismatch), 2 skipped. `combat-regression` và `classic-js-check` PASS.
+- Bổ sung `TalentConditionalCombatRegressionTest` cho hiệu ứng đầu trận (Khiên/Miễn S.Thương/Anh Dũng hoặc Chuyên Chú), Tái Sinh đầu lượt, Phản Thương và Tịnh Hóa đầu lượt. CI run `50731349858` đang chạy; chưa kết luận pass.
+- Không suy diễn PASS từ việc mã có trong enum hoặc runtime source. Sau khi CI xác nhận batch này, tiếp tục các nhóm sát thương theo điều kiện, hồi sinh, khống chế, thanh tẩy mục tiêu và truy kích với seed xác định và assertion event/HP/trạng thái.
 - Không cập nhật `master`; tuyệt đối không thay đổi production code trong task này.
