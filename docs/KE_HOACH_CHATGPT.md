@@ -762,3 +762,10 @@ Chủ dự án duyệt bảng này rồi mới code.
 - Preview màn Bày Trận hiện truyền reliefOriginalHeroInstanceId vào cùng luồng build đội hình; API trả reliefCombatPower riêng để tổng breakdown bằng tổng lực chiến, không trộn Viện Quân vào 5 slot chiến đấu chính.
 - Integration test mới dựng 2 tướng chính và 1 Viện Quân, assert Viện Quân có lực chiến, tổng preview gồm cả 3 và sau khi lưu bằng /api/state.totalTeamPower.
 - Chờ CI xác nhận; chỉ cập nhật v2-classic, không cập nhật master.
+
+
+## 2026-12-21 — PROFILE: hiển thị tướng Viện Quân và lực chiến sảnh
+- `UISpace` hồ sơ cá nhân trước đây chỉ render danh sách `curCard.showcase` (các tướng chính), không có Viện Quân.
+- Hồ sơ của chính người chơi hiện tải đội hình Ra Trận và collection, lấy `reliefOriginalHeroInstanceId`, tìm đúng instance sở hữu và thêm một ô Viện Quân vào cuối danh sách. Không sửa showcase khi xem hồ sơ người chơi khác.
+- Bổ sung dòng lực chiến hồ sơ lấy từ `state.data.totalTeamPower`; refresh state khi mở hồ sơ để số liệu đồng bộ với sảnh, không tự tính lại ở frontend.
+- Đã commit trên `v2-classic`; cần CI `classic-js-check` và kiểm tra trực tiếp UI để xác nhận bố cục/ảnh/label. Chưa tuyên bố CI PASS.
