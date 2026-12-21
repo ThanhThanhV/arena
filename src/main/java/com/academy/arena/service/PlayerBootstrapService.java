@@ -86,8 +86,8 @@ public class PlayerBootstrapService {
     @Value("${academy.dev.player-level:0}")
     private int devPlayerLevel;
     public static final long DEV_REFILL_BELOW = 100_000_000L;
-    /** Các stack túi gốc (original_item_stacks) được giữ ~1 tỉ ở chế độ dev keep-resources. */
-    private static final int[] DEV_KEPT_ITEM_STACK_IDS = { 8003, 8009, 8010, 8011, 8015, 1004, 1006, 1007, 1008, 1009, 1032 };
+    /** Các stack túi gốc được giữ ở chế độ dev; riêng Xu Bảo Kiếm (1107) tạm cấp 9.999 để test Tarot. */
+    private static final int[] DEV_KEPT_ITEM_STACK_IDS = { 8003, 8009, 8010, 8011, 8015, 1004, 1006, 1007, 1008, 1009, 1032, 1107 };
     private static final int MAX_BACKFILL_MEMO_ENTRIES = 10_000;
 
     /**
@@ -816,14 +816,16 @@ public class PlayerBootstrapService {
                     try {
                         jdbcTemplate.update(
                                 "INSERT INTO original_item_stacks (player_id, item_id, item_count, version) VALUES (?, ?, ?, 0)",
-                                p.getId(), itemId, full);
+                                p.getId(), itemId, itemId == 1107 ? 9_999L : full);
                     } catch (Exception ignored) {
                         // tranh chấp song song
                     }
                 }
                 if (missing.size() < DEV_KEPT_ITEM_STACK_IDS.length) {
                     jdbcTemplate.update(
-                            "UPDATE original_item_stacks SET item_count = ? WHERE player_id = ? AND item_id IN (" + idList + ") AND item_count < ?",
+                            "UPDATE original_item_stacks SET item_count = CASE WHEN item_id = 1107 THEN 9999 ELSE ? END " +
+                                    "WHERE player_id = ? AND item_id IN (" + idList + ") " +
+                                    "AND ((item_id = 1107 AND item_count < 9999) OR (item_id <> 1107 AND item_count < ?))",
                             full, p.getId(), DEV_REFILL_BELOW);
                 }
             } catch (Exception ignored) {
