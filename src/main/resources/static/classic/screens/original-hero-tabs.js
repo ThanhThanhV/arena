@@ -25,6 +25,7 @@ import {
     openNativeTreasureList,
     openNativeTreasureTips,
 } from './original-hero-popups.js';
+import { TREASURE_RULES } from './relic-popups.js';
 import { openOriginalEquipSoul } from './equip-soul.js';
 import { openNextStarRaisePopup, openNextStarShapePopup, openNextStarUpPopup } from './liberation-next.js';
 
@@ -35,7 +36,7 @@ const headUrl = (modelId) => modelId ? `${ICON}HeroHead/herohead_${modelId}.png`
 const RACE_ICONS = { 1: 'common_33.png', 2: 'common_34.png', 3: 'common_35.png', 4: 'common_36.png', 5: 'common_37.png', 7: 'common_382.png' };
 const ITEM_TYPE_TO_SLOT = { 4001: 'WEAPON', 4002: 'ACCESSORY', 4003: 'ARMOR', 4004: 'BOOTS' };
 const RELIC_SLOTS = ['CROWN', 'PENDANT', 'TOME', 'CHALICE'];
-const RELIC_QUALITY = { COMMON: 1, RARE: 2, EPIC: 3, LEGENDARY: 5, PERFECT: 6 };
+const RELIC_QUALITY = { COMMON: 2, RARE: 2, EPIC: 3, LEGENDARY: 4, PERFECT: 4 }; // TAB_Item.Quality: Thường 2, Ưu Tú 3, Hoàn Mỹ 4
 const ROMAN = ['', 'I', 'II', 'III', 'IV'];
 const ATTR_LABEL = {
     2: 'HP', 3: 'Công', 4: 'Thủ', 5: 'Tốc', 6: 'HP', 7: 'Công', 8: 'Thủ', 9: 'Tốc',
@@ -88,7 +89,7 @@ function equipScoreOf(eq) {
     return Math.max(10, sc);
 }
 
-function origEquipCell(eq) {
+export function origEquipCell(eq) {
     const slotType = ITEM_TYPE_TO_SLOT[eq.itemType] || 'WEAPON';
     const grade = qualityToGrade(Number(eq.quality || 0) + 1);
     const iconId = Number(eq.icon || eq.configId || 0);
@@ -101,7 +102,7 @@ function origEquipCell(eq) {
     });
 }
 
-function relicCell(r) {
+export function relicCell(r) {
     const iconUrl = r?.originalIconId ? `${ICON}Item/item_${r.originalIconId}.png` : '';
     return itemCell({
         icon: iconUrl || undefined,
@@ -112,7 +113,7 @@ function relicCell(r) {
     });
 }
 
-function runeCell(sg) {
+export function runeCell(sg) {
     const iconUrl = sg?.originalItemId ? `${ICON}Item/item_${sg.originalItemId}.png` : '';
     return itemCell({
         icon: iconUrl || undefined,
@@ -157,7 +158,8 @@ export async function bindOriginalHeroLock(ui, instanceId) {
     const owned = Number.isSafeInteger(instanceId) && instanceId > 0;
     btn.classList.toggle('hvu-hide', !owned);
     if (!owned) return;
-    const paint = (locked) => { btn.style.filter = locked ? '' : 'grayscale(1) brightness(.8)'; btn.dataset.locked = locked ? '1' : '0'; };
+    // setBright: common_187 đang khóa / common_260 đang mở
+    const paint = (locked) => { ui.img(btn, uiTex(locked ? 'common_187.png' : 'common_260.png')); btn.dataset.locked = locked ? '1' : '0'; };
     try { paint((await GameApi.getOriginalHeroLock(instanceId)).locked); } catch { paint(false); }
     ui.click('Button_lock', () => withActionLock(async () => {
         try {
@@ -336,7 +338,6 @@ async function renderNativeEquipTab(ui, instanceId, hero, progression, onHeroCha
         });
 
         ui.show('Button_equip_up');
-        ui.text('Text_equip_up', 'Mặc nhanh');
         ui.click('Button_equip_up', () => withActionLock(async () => {
             try {
                 data = await GameApi.quickEquipOriginalEquipment(instanceId);
@@ -358,7 +359,8 @@ async function renderNativeEquipTab(ui, instanceId, hero, progression, onHeroCha
 }
 
 /** Popup UITipsEquip CSB gốc (UITipsEquip.lua:46-530): hiển thị chỉ số cơ bản, hiệu ứng bộ 2/3/4 món TAB_EquipSuite & nút Thay / Tháo. */
-async function openOriginalEquipTipsPopup(instanceId, slotState, activeSuites, onDone) {
+/** instanceId = null: chỉ xem (đồ của người chơi khác), không có nút Thay / Tháo. */
+export async function openOriginalEquipTipsPopup(instanceId, slotState, activeSuites, onDone) {
     const eq = slotState?.equipped;
     if (!eq) {
         return openOriginalEquipPopup(instanceId, slotState, onDone);
@@ -491,7 +493,7 @@ async function openOriginalEquipTipsPopup(instanceId, slotState, activeSuites, o
         }
 
         // 3. Nút Thay & Tháo gốc (Panel_change_btn)
-        if (chgBtnTpl) {
+        if (chgBtnTpl && instanceId != null) {
             const btnRow = chgBtnTpl.cloneNode(true);
             btnRow.classList.remove('hvu-hide');
             btnRow.style.position = 'relative'; btnRow.style.left = ''; btnRow.style.bottom = '';
@@ -866,6 +868,7 @@ async function renderNativeGiftTab(ui, instanceId, _hero, onHeroChanged) {
             const q = (sel) => p.querySelector(`[data-n="${sel}"]`);
             ['Image_reson', 'Image_unlock'].forEach(n => { const e = q(n); if (e) e.classList.add('hvu-hide'); });
             const mask = q('Image_gift_mask'); if (mask) mask.classList.toggle('hvu-hide', !!sl.unlocked);
+            const nameBg = q('Image_gift_name_bg'); if (nameBg) nameBg.classList.toggle('hvu-hide', !!sl.unlocked);
             const icon = q('Image_gift_icon');
             const bg = q('Image_gift_bg');
             const lv = q('Text_gift_lv');
@@ -877,17 +880,16 @@ async function renderNativeGiftTab(ui, instanceId, _hero, onHeroChanged) {
                 if (icon) icon.classList.remove('hvu-hide');
                 setBg(bg, qualityFrame(talentQuality(sl.grade)));
                 if (lv) { lv.textContent = String(sl.grade); lv.classList.remove('hvu-hide'); }
-                if (name) name.textContent = sl.talentName || sl.talentCode;
+                p.title = sl.talentName || sl.talentCode;
                 if (add) add.style.opacity = '0';
             } else {
                 if (icon) icon.classList.add('hvu-hide');
                 setBg(bg, qualityFrame(0));
                 if (lv) lv.classList.add('hvu-hide');
-                if (name) name.textContent = sl.unlocked ? 'Lĩnh hội' : `${sl.requiredStars}★ mở`;
+                if (name) name.textContent = `${sl.requiredStars} sao mở khóa`; // TAB_Describe[23]
+                p.title = '';
                 if (add) {
                     add.style.opacity = sl.unlocked ? '1' : '0';
-                    add.style.backgroundSize = '58% 58%';
-                    add.style.backgroundPosition = 'center';
                 }
             }
             // Chấm đỏ báo đủ nguyên liệu thăng cấp Thiên Phú theo TAB_LearnSkill
@@ -926,8 +928,6 @@ async function renderNativeGiftTab(ui, instanceId, _hero, onHeroChanged) {
 
         ui.show('Button_previewing');
         ui.show('Button_skillshop');
-        ui.text('Text_previewing', 'Đồ giám');
-        ui.text('Text_skillshop', 'Tiệm kỹ năng');
         ui.click('Button_previewing', () => openNativeTalentCodex());
         ui.click('Button_skillshop', async () => {
             const { openHvbvSkillShop } = await import('./bag.js');
@@ -1602,30 +1602,11 @@ async function renderNativeTreasureTab(ui, instanceId, _hero, onHeroChanged, fxO
             };
         });
 
-        const ruleBtn = ui.el('Button_rule');
-        if (ruleBtn) { ruleBtn.style.left = '16px'; ruleBtn.style.bottom = '368px'; ruleBtn.style.width = '48px'; ruleBtn.style.height = '48px'; }
-        const prevBtn = ui.el('Button_tre_preview');
-        if (prevBtn) { prevBtn.style.left = '74px'; prevBtn.style.bottom = '376px'; }
         ui.show('Button_tre_preview');
         ui.text('Text_tre_preview', 'Tổng cộng dồn');
         ui.click('Button_tre_preview', () => openNativeTreasureAdd(mine, data.activeRelicSetBonuses || []));
         ui.show('Button_rule');
-        ui.click('Button_rule', () => showToast('Mặc đủ 2 hoặc 4 Bảo Khí cùng bộ để kích hoạt hiệu ứng bộ!'));
-
-        let info = ui.root.querySelector('.hv-relic-set');
-        const host = ui.el('Panel_tre_info');
-        if (!info && host) {
-            info = document.createElement('div');
-            info.className = 'hvu hv-relic-set';
-            info.style.cssText = 'left:16px;bottom:304px;width:306px;height:auto;padding:6px 10px;border-radius:8px;background:rgba(15,10,24,.78);border:1px solid rgba(255,214,120,.38);color:#fff;font:600 15px HVBV-UTM,sans-serif;line-height:1.3;text-shadow:0 1px 3px #000;white-space:normal';
-            host.appendChild(info);
-        }
-        if (info) {
-            const bonuses = data.activeRelicSetBonuses || [];
-            info.innerHTML = bonuses.length
-                ? bonuses.map(b => `<div style="color:#ffe873">✦ ${escapeHtml(b)}</div>`).join('')
-                : '<div style="opacity:.8">Mặc đủ 2/4 Bảo Khí cùng bộ để kích hoạt hiệu ứng bộ</div>';
-        }
+        ui.click('Button_rule', () => openRuleModal({ title: 'Quy tắc Bảo Khí', sections: TREASURE_RULES }));
 
         const setBtnText = (btn, t) => { const b = ui.el(btn); const e = b && b.querySelector('.hvu-text'); if (e) e.textContent = t; };
         ui.show('Button_tre_list');

@@ -2,8 +2,10 @@ package com.academy.arena.controller;
 
 import com.academy.arena.dto.AuthLoginRequest;
 import com.academy.arena.dto.AuthRegisterRequest;
+import com.academy.arena.dto.AuthSessionDto;
 import com.academy.arena.dto.AuthStatusDto;
 import com.academy.arena.service.AuthService;
+import com.academy.arena.service.LoginTokenService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,14 +19,41 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthApiController {
 
     private final AuthService authService;
+    private final LoginTokenService loginTokens;
 
-    public AuthApiController(AuthService authService) {
+    public AuthApiController(AuthService authService, LoginTokenService loginTokens) {
         this.authService = authService;
+        this.loginTokens = loginTokens;
     }
 
     @GetMapping("/me")
     public AuthStatusDto getMe() {
         return authService.getStatus();
+    }
+
+    /** Màn đăng nhập hỏi phiên hiện tại; khác /me ở chỗ không tạo hồ sơ Khách. */
+    @GetMapping("/session")
+    public AuthSessionDto getSession() {
+        return authService.getSession();
+    }
+
+    public record LoginTokenDto(String token) { }
+
+    /** Cấp mã ghi nhớ đăng nhập cho thiết bị này. */
+    @PostMapping("/token")
+    public LoginTokenDto issueLoginToken() {
+        return new LoginTokenDto(authService.issueLoginToken());
+    }
+
+    @PostMapping("/token/login")
+    public AuthStatusDto loginWithToken(@RequestBody LoginTokenDto req, HttpServletRequest request, HttpServletResponse response) {
+        return authService.loginWithToken(req.token(), request, response);
+    }
+
+    /** Quên thiết bị này. Chỉ cần đúng mã, không cần đang đăng nhập. */
+    @PostMapping("/token/revoke")
+    public void revokeLoginToken(@RequestBody LoginTokenDto req) {
+        loginTokens.revoke(req.token());
     }
 
     @PostMapping("/register")

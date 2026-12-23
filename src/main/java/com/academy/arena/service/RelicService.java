@@ -164,12 +164,9 @@ public class RelicService {
         String baseStat = td != null && td.baseAttValue() > 0
                 ? com.academy.arena.domain.catalog.OriginalC10Catalog.formatAttribute(td.baseAttType(), td.baseAttValue())
                 : describeRelicStats(r);
-        String subTxt = (r.getSubStatType() != null && r.getSubStatValue() != null && r.getSubStatValue() > 0)
-                ? com.academy.arena.domain.catalog.OriginalC10Catalog.formatAttribute(r.getSubStatType(), r.getSubStatValue())
-                : null;
-        String pendingSubTxt = (r.getPendingSubStatType() != null && r.getPendingSubStatValue() != null && r.getPendingSubStatValue() > 0)
-                ? com.academy.arena.domain.catalog.OriginalC10Catalog.formatAttribute(r.getPendingSubStatType(), r.getPendingSubStatValue())
-                : null;
+        String subTxt = td == null ? null : c10Catalog.propsText(c10Catalog.propsOf(r, td));
+        String pendingSubTxt = td == null ? null
+                : c10Catalog.propsText(com.academy.arena.domain.catalog.OriginalC10Catalog.parseProps(r.getPendingProps()));
 
         return new RelicDto(
                 r.getId(),
@@ -179,7 +176,7 @@ public class RelicService {
                 r.getSetType().getDisplayName(),
                 r.getSetType().getColorHex(),
                 g,
-                g.getDisplayName(),
+                td != null ? td.gradeName() : g.getDisplayName(),
                 g.getColorHex(),
                 g.getTier(),
                 r.getStars(),

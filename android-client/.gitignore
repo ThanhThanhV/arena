@@ -1,0 +1,4 @@
+build/
+dist/
+# Khóa ký APK: giữ bản sao an toàn, không đưa lên git
+signing/

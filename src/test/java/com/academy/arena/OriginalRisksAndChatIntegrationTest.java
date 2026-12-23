@@ -44,6 +44,7 @@ class OriginalRisksAndChatIntegrationTest {
     @Autowired private OriginalHeroCatalog heroCatalog;
     @Autowired private OriginalHeroInstanceRepository heroRepo;
     @Autowired private OriginalItemStackRepository itemStackRepo;
+    @Autowired private com.academy.arena.repository.OriginalRisksStateRepository risksStateRepo;
 
     private JsonNode getJson(MockHttpSession s, String url) throws Exception {
         return objectMapper.readTree(mockMvc.perform(get(url).session(s)).andExpect(status().isOk())
@@ -57,6 +58,13 @@ class OriginalRisksAndChatIntegrationTest {
         }
         return objectMapper.readTree(mockMvc.perform(req).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString());
+    }
+
+    private JsonNode mainTask20(MockHttpSession s) throws Exception {
+        for (JsonNode t : getJson(s, "/api/original/missions").path("mainTasks")) {
+            if (t.path("id").asInt() == 20) return t;
+        }
+        throw new AssertionError("Thiếu Nhiệm Vụ Chính 20");
     }
 
     private OriginalHeroInstance grantHeroWithRace(long playerId, int targetRace, int stars) {
@@ -86,6 +94,20 @@ class OriginalRisksAndChatIntegrationTest {
             assertFalse(dropService.preview(m.rewardDropId()).isEmpty(),
                     "DropID " + m.rewardDropId() + " preview must not be empty");
         }
+    }
+
+    /** TAB_GuideTask 5110 → 5111: phái đi xong là hoàn thành "Nhận 1 lần nhiệm vụ Lịch Luyện", không đợi nhận thưởng. */
+    @Test
+    void mainTask20CompletesAsSoonAsAMissionIsDispatched() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        long playerId = getJson(session, "/api/state").path("profile").path("id").asLong();
+        getJson(session, "/api/original/risks");
+        assertFalse(mainTask20(session).path("claimable").asBoolean());
+
+        var st = risksStateRepo.findByPlayerId(playerId).orElseThrow();
+        st.setMissionsJson(st.getMissionsJson().replaceFirst("\"IDLE\"", "\"IN_PROGRESS\""));
+        risksStateRepo.save(st);
+        assertTrue(mainTask20(session).path("claimable").asBoolean());
     }
 
     @Test

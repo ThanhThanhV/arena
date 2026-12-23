@@ -1,5 +1,6 @@
 package com.academy.arena.service;
 
+import com.academy.arena.domain.catalog.OriginalC10Catalog;
 import com.academy.arena.domain.catalog.OriginalEquipmentCatalog;
 import com.academy.arena.domain.catalog.OriginalForgeCatalog;
 import com.academy.arena.domain.catalog.OriginalHeroBaseProfile;
@@ -49,6 +50,22 @@ public class OriginalHeroStatCalculatorService {
     private final StatCalculatorService statCalc;
     private final OriginalHeroLiberationCatalog liberationCatalog;
     private OriginalForgeCatalog forgeCatalog;
+    private OriginalC10Catalog c10Catalog;
+
+    @Autowired(required = false)
+    public void setC10Catalog(OriginalC10Catalog c10Catalog) {
+        this.c10Catalog = c10Catalog;
+    }
+
+    private OriginalC10Catalog c10() {
+        if (c10Catalog == null) c10Catalog = new OriginalC10Catalog(new com.fasterxml.jackson.databind.ObjectMapper());
+        return c10Catalog;
+    }
+
+    /** Hiệu quả bộ 4 món trong trận (null nếu không có). */
+    public TreasureSuitKit buildTreasureSuitKit(List<RelicInstance> relics) {
+        return relics == null || relics.isEmpty() ? null : TreasureSuitKit.of(c10().treasureSkillIds(relics), c10());
+    }
 
     @Autowired(required = false)
     public void setForgeCatalog(OriginalForgeCatalog forgeCatalog) {
@@ -204,16 +221,18 @@ public class OriginalHeroStatCalculatorService {
             base = statCalc.applyGuildTech(base, role, guildTechLevel);
         }
         base = statCalc.applyTalentsAndSigils(base, talents, sigils);
-        base = statCalc.applyRelics(base, relics);
-        base = applyC10Bonuses(base, sigils, relics);
+        base = applyC10Bonuses(base, sigils);
+        if (relics != null && !relics.isEmpty()) {
+            base = applyOriginalAttrMap(base, c10().treasureAttrMap(relics), OriginalHeroSkillAdapter.isMagicHero(profile));
+        }
         return base;
     }
 
     /**
      * C10 — Cộng trực tiếp chỉ số Tinh Luyện Ấn Ký (TAB_RuneRefine Lv.1..3)
-     * và thuộc tính phụ Tẩy Luyện Bảo Khí (TAB_TreasureRandomAtt) vào HeroStatsDto & combatPower.
+     * vào HeroStatsDto & combatPower. Bảo Khí tính riêng bằng OriginalC10Catalog.treasureAttrMap.
      */
-    private HeroStatsDto applyC10Bonuses(HeroStatsDto s, List<SigilInstance> sigils, List<RelicInstance> relics) {
+    private HeroStatsDto applyC10Bonuses(HeroStatsDto s, List<SigilInstance> sigils) {
         long hpAdd = 0L;
         long atkAdd = 0L;
         long defAdd = 0L;
@@ -246,33 +265,6 @@ public class OriginalHeroStatCalculatorService {
                     atkPct += 0.03;
                     defPct += 0.05;
                     dmgBonusAdd += 0.05; // TAB_RuneRefine Lv.2: [109, 500] = +5% Tăng sát thương
-                }
-            }
-        }
-        if (relics != null) {
-            for (RelicInstance rl : relics) {
-                if (rl == null || rl.getSubStatType() == null || rl.getSubStatValue() == null) continue;
-                int t = rl.getSubStatType();
-                int v = rl.getSubStatValue();
-                switch (t) {
-                    case 2, 6 -> hpAdd += v;
-                    case 3, 7 -> atkAdd += v;
-                    case 4, 8 -> defAdd += v;
-                    case 5, 9 -> spdAdd += v;
-                    case 10 -> hpPct += v / MULT_SCALE;
-                    case 11 -> atkPct += v / MULT_SCALE;
-                    case 12 -> defPct += v / MULT_SCALE;
-                    case 14, 15, 109 -> dmgBonusAdd += v / MULT_SCALE;
-                    case 16, 17, 110 -> dmgRedAdd += v / MULT_SCALE;
-                    case 102 -> critRateAdd += v / MULT_SCALE;
-                    case 103 -> critResAdd += v / MULT_SCALE;
-                    case 104 -> dodgeAdd += v / MULT_SCALE;
-                    case 105 -> accAdd += v / MULT_SCALE;
-                    case 106 -> critDmgAdd += v / MULT_SCALE;
-                    case 107 -> effHitAdd += v / MULT_SCALE;
-                    case 108 -> effResAdd += v / MULT_SCALE;
-                    case 111, 112 -> healAdd += v / MULT_SCALE;
-                    default -> { }
                 }
             }
         }

@@ -164,8 +164,20 @@ public class GuestCleanupService {
     private com.academy.arena.repository.OriginalArtifactStateRepository originalArtifactRepo;
     private com.academy.arena.repository.OriginalRisksStateRepository originalRisksRepo;
     private com.academy.arena.repository.OriginalLuckyStateRepository originalLuckyRepo;
+    private com.academy.arena.repository.OriginalGrailStateRepository originalGrailRepo;
+    private com.academy.arena.repository.OriginalTreasureDrawLogRepository treasureDrawLogRepo;
     private com.academy.arena.repository.OriginalHallowsStateRepository originalHallowsRepo;
     private com.academy.arena.repository.OriginalArenaStateRepository originalArenaRepo;
+    private com.academy.arena.repository.OriginalChampionPlayerRepository championPlayerRepo;
+    private com.academy.arena.repository.OriginalChampionGuessRepository championGuessRepo;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setChampionRepos(com.academy.arena.repository.OriginalChampionPlayerRepository championPlayerRepo,
+                                 com.academy.arena.repository.OriginalChampionGuessRepository championGuessRepo) {
+        this.championPlayerRepo = championPlayerRepo;
+        this.championGuessRepo = championGuessRepo;
+    }
+
     private com.academy.arena.repository.OriginalGuildPlayerStateRepository originalGuildPlayerRepo;
     private com.academy.arena.repository.OriginalGuildExtraStateRepository originalGuildExtraRepo;
     private com.academy.arena.repository.OriginalActivityStateRepository originalActivityRepo;
@@ -268,6 +280,13 @@ public class GuestCleanupService {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     public void setOriginalLuckyRepo(com.academy.arena.repository.OriginalLuckyStateRepository luckyRepo) {
         this.originalLuckyRepo = luckyRepo;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setGrailRepos(com.academy.arena.repository.OriginalGrailStateRepository grailRepo,
+                              com.academy.arena.repository.OriginalTreasureDrawLogRepository drawLogRepo) {
+        this.originalGrailRepo = grailRepo;
+        this.treasureDrawLogRepo = drawLogRepo;
     }
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
@@ -395,8 +414,12 @@ public class GuestCleanupService {
         if (originalArtifactRepo != null) originalArtifactRepo.deleteByPlayerId(playerId);
         if (originalRisksRepo != null) originalRisksRepo.deleteByPlayerId(playerId);
         if (originalLuckyRepo != null) originalLuckyRepo.deleteByPlayerId(playerId);
+        if (originalGrailRepo != null) originalGrailRepo.deleteByPlayerId(playerId);
+        if (treasureDrawLogRepo != null) treasureDrawLogRepo.deleteByPlayerId(playerId);
         if (originalHallowsRepo != null) originalHallowsRepo.deleteByPlayerId(playerId);
         if (originalArenaRepo != null) originalArenaRepo.deleteByPlayerId(playerId);
+        if (championPlayerRepo != null) championPlayerRepo.deleteByPlayerId(playerId);
+        if (championGuessRepo != null) championGuessRepo.deleteByPlayerId(playerId);
         if (originalGuildPlayerRepo != null) originalGuildPlayerRepo.deleteByPlayerId(playerId);
         if (originalActivityRepo != null) originalActivityRepo.deleteByPlayerId(playerId);
         if (originalFavorRepo != null) originalFavorRepo.deleteByPlayerId(playerId);

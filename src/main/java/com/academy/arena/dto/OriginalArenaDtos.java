@@ -152,6 +152,7 @@ public final class OriginalArenaDtos {
 
     public record DefenseUpdateRequest(
             String formationPattern,
-            List<Long> slotHeroIds
+            List<Long> slotHeroIds,
+            Long reliefHeroId
     ) { }
 }

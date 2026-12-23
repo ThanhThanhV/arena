@@ -182,6 +182,8 @@ def main():
             "sell": row[6] or [],
             "wash": row[7] or [],
             "synthesis": row[8] or [],
+            "randomAtt": row[5] or [],
+            "exchange": row[9] or [],
         })
 
     suit_atts = []
@@ -203,12 +205,32 @@ def main():
             "attMin": int(row[1]),
             "attMax": int(row[2]),
             "washAtt": int(row[3]),
+            "randomMin": int(row[4]),
+            "randomMax": int(row[5]),
+            "color": row[6] or [],
             "nextStarAtt": int(row[7]) if len(row) > 7 else 0,
         })
+
+    # Kỹ năng bộ 4 món (u_SuitAtt = {4, 2, skillId})
+    skill_ids = {b[2] for sa in suit_atts for b in sa["bonuses"] if len(b) >= 3 and b[1] == 2}
+    treasure_skills = []
+    for path in sorted(DATA_DIR.glob("TAB_Skill_*.lua")):
+        if not re.fullmatch(r"TAB_Skill_\d+\.lua", path.name):
+            continue
+        for sid, row in parse_lua_table(path.name, "TAB_Skill").items():
+            if sid in skill_ids:
+                treasure_skills.append({"id": sid, "group": int(row[0]), "level": int(row[4]), "icon": int(row[3]), "name": row[18], "desc": row[14]})
+    treasure_skills.sort(key=lambda x: x["id"])
 
     rule_raw = parse_lua_table("TAB_TreasureRule_1.lua", "TAB_TreasureRule").get(1, [])
     treasure_rule = {
         "openLv": int(rule_raw[0]) if len(rule_raw) > 0 else 105,
+        "openWorldLv": int(rule_raw[1]),
+        "openLv2": int(rule_raw[2]),
+        "heroStar": int(rule_raw[3]),
+        "exchangeGrade": int(rule_raw[5]),
+        "washGrade": int(rule_raw[6]),
+        "randomGrade": rule_raw[8] or [],
         "exchangeItem": int(rule_raw[4]) if len(rule_raw) > 4 else 1058,
         "washCost": rule_raw[7] if len(rule_raw) > 7 else [[1, 8002, 50], [2, 8002, 200]],
     }
@@ -225,6 +247,7 @@ def main():
         "treasures": treasures,
         "treasureSuitAtts": suit_atts,
         "treasureRandomAtts": random_atts,
+        "treasureSkills": treasure_skills,
         "treasureRule": treasure_rule,
     }
     OUT_PATH.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

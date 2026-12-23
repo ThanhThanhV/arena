@@ -315,6 +315,10 @@ for h in heroes:
     }
     if not active_sks and (hid * 1000 + 410) in perf and (hid * 1000 + 310) in perf:
         pid_map['chase'] = [hid * 1000 + 310]
+    if hid == 62504:
+        # DIO: phản kích Quỷ Hút HP (TAB_Effect 62504132) và trảm sát (62504435)
+        pid_map['counter'] = [62504510]
+        pid_map['execute'] = [62504415]
     e = {k: entry_chain(pids) for k, pids in pid_map.items() if pids}
     e = {k: v for k, v in e.items() if v}
     if e:

@@ -50,12 +50,15 @@ class FormationPowerPreviewIntegrationTest {
 
         OriginalHeroInstance relief = new OriginalHeroInstance();
         relief.setPlayerId(playerId);
-        relief.setOriginalHeroId(41515L);
+        relief.setOriginalHeroId(11512L);
         relief.setLevel(25);
         relief.setStars(5);
         relief.setBreakthrough(0);
         relief.setShards(0);
         long reliefId = originalHeroRepo.save(relief).getId();
+
+        // Màn Bày Trận luôn nạp Tiếp Ứng trước khi xem lực chiến; lần nạp đầu tạo sẵn Tiếp Ứng 101 cho tài khoản mới
+        json(mockMvc.perform(get("/api/original/support").session(session)));
 
         String payload = """
                 {"pattern":"APK_RING_WIND","slots":[
@@ -80,5 +83,28 @@ class FormationPowerPreviewIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON).content(payload)));
         long mainPower = json(mockMvc.perform(get("/api/state").session(session))).path("totalTeamPower").asLong();
         assertEquals(mainPower, previewPower, "Màn bày trận và màn hình chính phải cùng một lực chiến");
+    }
+
+    /** UILine.lua haveSameConfig: Viện Quân không được là bản sao của tướng đang ra trận. */
+    @Test
+    void reliefWithSameHeroAsMainTeamIsRejected() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        long hero1 = json(mockMvc.perform(post("/api/original-heroes/tutorial-first-summon").session(session).with(csrf())))
+                .path("instanceId").asLong();
+        long playerId = ((Number) session.getAttribute(PlayerBootstrapService.GUEST_PLAYER_ID_ATTR)).longValue();
+        OriginalHeroInstance copy = new OriginalHeroInstance();
+        copy.setPlayerId(playerId);
+        copy.setOriginalHeroId(originalHeroRepo.findById(hero1).orElseThrow().getOriginalHeroId());
+        copy.setLevel(1);
+        copy.setStars(5);
+        copy.setBreakthrough(0);
+        copy.setShards(0);
+        long copyId = originalHeroRepo.save(copy).getId();
+        mockMvc.perform(put("/api/original-heroes/formation").session(session).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"pattern":"APK_RING_WIND","slots":[{"slotIndex":2,"originalHeroInstanceId":%d}],
+                         "reliefOriginalHeroInstanceId":%d}
+                        """.formatted(hero1, copyId)))
+                .andExpect(status().is4xxClientError());
     }
 }

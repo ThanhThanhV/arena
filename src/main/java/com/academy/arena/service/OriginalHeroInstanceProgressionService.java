@@ -336,6 +336,12 @@ public class OriginalHeroInstanceProgressionService {
         return baseMax;
     }
 
+    /** Chỉ số tướng của một người chơi bất kỳ, cùng công thức với màn chi tiết tướng của chính họ. */
+    public HeroStatsDto statsOf(long playerId, OriginalHeroInstance instance,
+                                OriginalHeroCombatProfileService.CombatProfileDto combatProfile) {
+        return computeInstanceStats(playerId, instance, combatProfile);
+    }
+
     private HeroStatsDto computeInstanceStats(
             Long playerId,
             OriginalHeroInstance instance,
@@ -377,6 +383,7 @@ public class OriginalHeroInstanceProgressionService {
                 }
             }
         }
+        OriginalHeroExpansionService expSvc = expansionServiceProvider != null ? expansionServiceProvider.getIfAvailable() : null;
         HeroStatsDto stats = statCalculatorService.computeHeroStats(combatProfile, eqs, talents, sigils, relics, techLv);
         boolean isMagicHero = role == HeroRole.CONTROL || role == HeroRole.SUPPORT;
         // Cộng đồng bộ toàn bộ nguồn thưởng chỉ số đang có tác dụng khi ra trận (trừ Trận Pháp & Hào Quang Đội Hình)
@@ -422,7 +429,6 @@ public class OriginalHeroInstanceProgressionService {
                 stats = statCalculatorService.applyOriginalAttrMap(stats, vehicleMap, isMagicHero);
             }
         }
-        OriginalHeroExpansionService expSvc = expansionServiceProvider != null ? expansionServiceProvider.getIfAvailable() : null;
         if (expSvc != null) {
             Map<Integer, Long> expMap = expSvc.computeHeroAttrMap(instance.getId());
             if (!expMap.isEmpty()) stats = statCalculatorService.applyOriginalAttrMap(stats, expMap, isMagicHero);

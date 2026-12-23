@@ -2,7 +2,7 @@
 import { openHvbvScreen, uiTex } from '../engine/csb-ui.js';
 import { GameApi } from '../core/api.js';
 import { showToast, state } from '../core/state.js';
-import { openSpaceProfile } from './account.js';
+import { openPlayerDetail } from './player-detail.js';
 import { runSparWithPlayer } from './friends.js';
 import { openVideoStatsById, playVideoReplayById } from './video.js';
 
@@ -209,7 +209,7 @@ function renderChatList(ui) {
         if (!isSelf && m.senderId) {
             const openSender = (ev) => {
                 ev.stopPropagation();
-                openSpaceProfile({
+                openPlayerDetail({
                     playerId: m.senderId,
                     onSpar: (card) => runSparWithPlayer(card || m.senderId, m.senderName),
                 });

@@ -32,8 +32,10 @@ public final class OriginalHeroExpansionDtos {
     ) {}
 
     // E7b — Bổ Hoàn
+    public record AidSkillDto(int index, int id, int icon, String name, String desc, boolean selected) {}
     public record AidNodeDto(int starId, int lineId, int round, int rate, String name, int iconId, String desc,
-                             boolean unlocked, boolean next, List<AttrDto> attributes, List<CostDto> cost) {}
+                             boolean unlocked, boolean next, List<AttrDto> attributes, List<CostDto> cost,
+                             List<AidSkillDto> skills, int tree, int heroCostStar, int heroCostCount) {}
     public record AidProjectDto(
             boolean supported,
             int groupId,
@@ -44,7 +46,15 @@ public final class OriginalHeroExpansionDtos {
             int maxStarId,
             int completionRate,
             List<AttrDto> totalAttributes,
-            List<AidNodeDto> nodes
+            List<AidNodeDto> nodes,
+            /** Sao mở Cây Tà Ác (TAB_GlobleValue 10388). */
+            int evilUnlockStar,
+            /** Cấp hoàn thiện "+N" (TAB_AidProject.Round của nút hiện tại). */
+            int round,
+            /** Hệ số đổi 1 điểm tăng trưởng HP / Công / Thủ / Tốc (22..25) ra điểm cộng phẳng ở cấp hiện tại. */
+            List<Double> growthFactors,
+            /** Đủ 28 nút của hai cây. */
+            List<AidNodeDto> allNodes
     ) {}
 
     // E7c — Tùy Tùng

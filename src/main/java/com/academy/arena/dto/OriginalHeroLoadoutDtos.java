@@ -241,12 +241,53 @@ public final class OriginalHeroLoadoutDtos {
     ) {
     }
 
+    /** Một dòng thuộc tính ngẫu nhiên; tier 0..2 = xanh / tím / cam theo TAB_TreasureRandomAtt.u_AttColor. */
+    public record RelicPropDto(int id, int attType, int value, int max, boolean maxed, double ratio, int tier,
+                               int icon, String label, String valueText, String text) {
+    }
+
+    public record RelicCostDto(int itemId, String name, long icon, int quality, long need, long owned) {
+    }
+
+    /** Hiệu quả bộ; active = tướng đang mặc đủ số món. */
+    public record RelicSuitLineDto(int pieces, String text, boolean active) {
+    }
+
+    /** Bảo Khí cùng loại dùng làm vật liệu ghép. */
+    public record RelicFodderDto(long id, String name, int icon, int quality, int star, int washCount, List<RelicPropDto> props) {
+    }
+
+    public record RelicDetailDto(
+            RelicBriefDto relic,
+            int gradeTier,
+            int quality,
+            boolean equipped,
+            boolean canWash,
+            boolean canExchange,
+            RelicPropDto base,
+            List<RelicPropDto> props,
+            List<RelicPropDto> pendingProps,
+            List<RelicCostDto> washCost,
+            List<Long> lockCosts,
+            long gems,
+            List<RelicCostDto> synthesisCost,
+            List<RelicFodderDto> fodders,
+            List<RelicCostDto> sellReward,
+            int suitCount,
+            int suitStar,
+            List<RelicSuitLineDto> suitLines
+    ) {
+    }
+
+    public record RelicExchangeTargetDto(int configId, String name, int setType, String setName, int position, String positionName,
+                                         int icon, int quality, int star, String baseStatText, String suitText,
+                                         long gemCost, boolean current) {
+    }
+
     public record RelicSynthesizeResultDto(
             String message,
             RelicBriefDto relic,
-            int foddersConsumed,
-            long goldSpent,
-            long goldRemaining
+            int foddersConsumed
     ) {
     }
 
@@ -260,8 +301,7 @@ public final class OriginalHeroLoadoutDtos {
 
     public record RelicSellResultDto(
             String message,
-            long goldEarned,
-            long essenceEarned,
+            List<RelicCostDto> rewards,
             long goldTotal
     ) {
     }

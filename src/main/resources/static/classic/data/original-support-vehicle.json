@@ -3166,5 +3166,26 @@
       ],
       "effectDesc": "Dạ Xoa Vương-Thần Giáp Cơ: Sau khi bắt đầu chiến đấu, Thần Giáp Cơ tăng cho toàn thể anh hùng phe ta trong chiến trường 6% công, 5% chính xác, 3% bạo kích, 3% kháng bạo; tăng thêm 30% tốc độ cho anh hùng viện quân"
     }
+  ],
+  "supportAtt": [
+    { "star": 5, "bufferId": 201001, "atkBps": 100, "rounds": 2 },
+    { "star": 6, "bufferId": 201002, "atkBps": 200, "rounds": 2 },
+    { "star": 7, "bufferId": 201003, "atkBps": 300, "rounds": 2 },
+    { "star": 8, "bufferId": 201004, "atkBps": 400, "rounds": 2 },
+    { "star": 9, "bufferId": 201005, "atkBps": 500, "rounds": 2 },
+    { "star": 10, "bufferId": 201006, "atkBps": 600, "rounds": 2 },
+    { "star": 11, "bufferId": 201007, "atkBps": 700, "rounds": 2 },
+    { "star": 12, "bufferId": 201008, "atkBps": 800, "rounds": 2 },
+    { "star": 13, "bufferId": 201009, "atkBps": 900, "rounds": 2 },
+    { "star": 14, "bufferId": 201009, "atkBps": 900, "rounds": 2 },
+    { "star": 15, "bufferId": 201009, "atkBps": 900, "rounds": 2 },
+    { "star": 16, "bufferId": 201009, "atkBps": 900, "rounds": 2 },
+    { "star": 17, "bufferId": 201009, "atkBps": 900, "rounds": 2 },
+    { "star": 18, "bufferId": 201010, "atkBps": 1000, "rounds": 2 },
+    { "star": 19, "bufferId": 201010, "atkBps": 1000, "rounds": 2 },
+    { "star": 20, "bufferId": 201010, "atkBps": 1000, "rounds": 2 },
+    { "star": 21, "bufferId": 201010, "atkBps": 1000, "rounds": 2 },
+    { "star": 22, "bufferId": 201010, "atkBps": 1000, "rounds": 2 },
+    { "star": 23, "bufferId": 201011, "atkBps": 1100, "rounds": 2 }
   ]
 }

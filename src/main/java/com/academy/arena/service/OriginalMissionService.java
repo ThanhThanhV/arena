@@ -126,6 +126,12 @@ public class OriginalMissionService {
     private com.academy.arena.repository.OriginalArenaStateRepository originalArenaRepo;
     private com.academy.arena.repository.OriginalArtifactStateRepository originalArtifactRepo;
     private com.academy.arena.repository.OriginalActivityStateRepository originalActivityRepo;
+    private com.academy.arena.repository.OriginalRisksStateRepository originalRisksRepo;
+
+    @Autowired(required = false)
+    public void setOriginalRisksRepo(com.academy.arena.repository.OriginalRisksStateRepository originalRisksRepo) {
+        this.originalRisksRepo = originalRisksRepo;
+    }
 
     @Autowired(required = false)
     public void setOriginalActivityService(@org.springframework.context.annotation.Lazy OriginalActivityService originalActivityService) {
@@ -500,6 +506,13 @@ public class OriginalMissionService {
         return st;
     }
 
+    /** Tiến độ hiện tại {đang có, cần} của các nhiệm vụ dạng TAB_ArtifactOpen, tính như nhiệm vụ chính tuyến. */
+    @Transactional
+    public List<int[]> taskProgress(PlayerProfile player, List<MainTask> tasks) {
+        LiveSnapshot snap = snapshot(player, getOrResetState(player.getId()));
+        return tasks.stream().map(t -> evaluateMainTaskProgress(t, snap)).toList();
+    }
+
     private LiveSnapshot snapshot(PlayerProfile p, OriginalMissionState st) {
         Map<Integer, Integer> dailyCounters = parseCounters(st.getDailyCountersJson());
         Map<Integer, Integer> lifetimeCounters = parseCounters(st.getLifetimeCountersJson());
@@ -656,6 +669,14 @@ public class OriginalMissionService {
         };
     }
 
+    private boolean hasDispatchedRisks(Long playerId) {
+        return originalRisksRepo != null && originalRisksRepo.findByPlayerId(playerId)
+                .map(st -> st.getMissionsJson())
+                .filter(json -> json.contains(OriginalRisksService.STATUS_IN_PROGRESS)
+                        || json.contains(OriginalRisksService.STATUS_COMPLETED))
+                .isPresent();
+    }
+
     private int[] evaluateMainTaskProgress(MainTask mt, LiveSnapshot s) {
         int p0 = mt.params().isEmpty() ? 0 : mt.params().get(0);
         return switch (mt.type()) {
@@ -682,6 +703,8 @@ public class OriginalMissionService {
             case TYPE_ARTIFACT_EQUIP -> new int[]{Math.max(lifetimeCount(s, TYPE_ARTIFACT_EQUIP), s.hasEquippedArtifact ? 1 : 0), mt.progress()};
             case TYPE_ADD_FRIEND -> new int[]{Math.max(lifetimeCount(s, TYPE_ADD_FRIEND), s.friendCount), mt.progress()};
             case 81 -> new int[]{s.loginDays, mt.progress()};
+            // TAB_GuideTask 5110 → 5111: bấm Phái đi xong là đóng UIRisks về nhận thưởng, tức tính ngay lúc nhận nhiệm vụ
+            case TYPE_RISKS -> new int[]{Math.max(lifetimeCount(s, TYPE_RISKS), hasDispatchedRisks(s.player.getId()) ? 1 : 0), mt.progress()};
             case 83 -> new int[]{s.equippedGearCount, mt.progress()};
             case 89 -> new int[]{s.deployedHeroes, mt.progress()};
             case TYPE_WAR_PASS_CLAIM -> new int[]{Math.max(lifetimeCount(s, TYPE_WAR_PASS_CLAIM), s.highestStage >= 1 ? 1 : 0), mt.progress()};

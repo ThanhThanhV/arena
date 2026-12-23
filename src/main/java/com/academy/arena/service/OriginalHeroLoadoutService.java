@@ -13,8 +13,6 @@ import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.domain.entity.RelicInstance;
 import com.academy.arena.domain.entity.SigilInstance;
 import com.academy.arena.domain.entity.TalentItemInstance;
-import com.academy.arena.domain.enums.RelicGrade;
-import com.academy.arena.domain.enums.RelicSetType;
 import com.academy.arena.domain.enums.RelicSlotType;
 import com.academy.arena.domain.enums.SigilGrade;
 import com.academy.arena.domain.enums.TalentCode;
@@ -31,8 +29,14 @@ import com.academy.arena.dto.OriginalHeroLoadoutDtos.EquipmentSlotStateDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.OriginalEquipmentItemDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.OriginalHeroLoadoutDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.RelicBriefDto;
+import com.academy.arena.dto.OriginalHeroLoadoutDtos.RelicCostDto;
+import com.academy.arena.dto.OriginalHeroLoadoutDtos.RelicDetailDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.RelicExchangeResultDto;
+import com.academy.arena.dto.OriginalHeroLoadoutDtos.RelicExchangeTargetDto;
+import com.academy.arena.dto.OriginalHeroLoadoutDtos.RelicFodderDto;
+import com.academy.arena.dto.OriginalHeroLoadoutDtos.RelicPropDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.RelicSellResultDto;
+import com.academy.arena.dto.OriginalHeroLoadoutDtos.RelicSuitLineDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.RelicSynthesizeResultDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.RelicWashResultDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.RuneItemBriefDto;
@@ -61,7 +65,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -604,7 +607,7 @@ public class OriginalHeroLoadoutService {
                     .findFirst().orElse(null);
             RelicInstance best = all.stream()
                     .filter(r -> r.getEquippedHeroId() == null && r.getEquippedOriginalHeroInstanceId() == null && r.getSlotType() == slotType)
-                    .max(Comparator.comparingInt(OriginalHeroLoadoutService::relicScore))
+                    .max(Comparator.comparingInt(this::relicScore))
                     .orElse(null);
             if (best != null && (current == null || relicScore(best) > relicScore(current))) {
                 if (current != null) {
@@ -806,201 +809,275 @@ public class OriginalHeroLoadoutService {
         return new RuneRefineResultDto(msg, toRuneBrief(sg), p.getGems());
     }
 
-    /**
-     * C10 / F11 — Tẩy Luyện Bảo Khí (TREASURE_WASH) theo TAB_TreasureRule.u_WashCost (50 KC thường / 200 KC cao cấp)
-     * và roll thuộc tính phụ ngẫu nhiên theo TAB_TreasureRandomAtt.
-     * - previewOnly=false (tương thích ngược): áp dụng thẳng thuộc tính phụ.
-     * - previewOnly=true (chuẩn UITreasureWash.lua): lưu bản xem trước vào pendingSubStat, người chơi bấm Lưu (replaceRelicWash) để áp dụng.
-     */
-    @Transactional
-    public RelicWashResultDto washRelic(long relicId, boolean highMode) {
-        return washRelic(relicId, highMode, false);
-    }
+    // ------------------------------------------------------------------ Bảo Khí: tẩy luyện, ghép, đổi, bán (TAB_Treasure / TAB_TreasureRule)
 
-    @Transactional
-    public RelicWashResultDto washRelic(long relicId, boolean highMode, boolean previewOnly) {
-        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
-        RelicInstance rl = relicRepo.findByIdAndPlayerId(relicId, p.getId())
+    private static final java.util.Random RELIC_RNG = new java.security.SecureRandom();
+
+    private RelicInstance ownRelicOr404(long playerId, long relicId) {
+        return relicRepo.findByIdAndPlayerId(relicId, playerId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy Bảo Khí."));
-        int gemCost = c10Catalog != null
-                ? (highMode ? c10Catalog.getHighWashGemCost() : c10Catalog.getNormalWashGemCost())
-                : (highMode ? 200 : 50);
-        if (p.getGems() < gemCost) {
-            throw new IllegalStateException("Cần " + gemCost + " Kim Cương để Tẩy Luyện Bảo Khí.");
-        }
-        p.setGems(p.getGems() - gemCost);
-        playerRepo.save(p);
-
-        int[] rolled = c10Catalog != null
-                ? c10Catalog.rollTreasureSubStat(rl.getGrade(), highMode, java.util.concurrent.ThreadLocalRandom.current())
-                : new int[]{7, highMode ? 280 : 180};
-        rl.setWashCount(rl.getWashCount() + 1);
-        if (previewOnly) {
-            rl.setPendingSubStatType(rolled[0]);
-            rl.setPendingSubStatValue(rolled[1]);
-        } else {
-            rl.setSubStatType(rolled[0]);
-            rl.setSubStatValue(rolled[1]);
-            rl.setPendingSubStatType(null);
-            rl.setPendingSubStatValue(null);
-        }
-        rl = relicRepo.save(rl);
-        String subTxt = OriginalC10Catalog.formatAttribute(rolled[0], rolled[1]);
-        String msg = previewOnly
-                ? "Đã tẩy ra thuộc tính mới: " + subTxt + " (bấm Lưu để thay thế)."
-                : "Tẩy Luyện thành công! Thuộc tính mới: " + subTxt;
-        return new RelicWashResultDto(msg, toRelicBrief(rl), p.getGems());
     }
 
-    /** F11 — TREASURE_REPLACE: Lưu thuộc tính Tẩy Luyện đang xem trước vào Bảo Khí. */
+    private OriginalC10Catalog.TreasureDef treasureOf(RelicInstance r) {
+        OriginalC10Catalog.TreasureDef def = c10Catalog == null ? null : c10Catalog.resolveTreasure(r);
+        if (def == null) throw new IllegalStateException("Không tìm thấy dữ liệu gốc của Bảo Khí này.");
+        return def;
+    }
+
+    private RelicCostDto costDto(PlayerProfile p, int itemId, long need) {
+        var it = itemCatalog == null ? null : itemCatalog.get(itemId);
+        long owned = itemId == OriginalRewardService.GOLD ? p.getGold()
+                : itemId == OriginalRewardService.DIAMOND ? p.getGems() : rewardService.stackCount(p.getId(), itemId);
+        return new RelicCostDto(itemId, it == null ? "Vật phẩm #" + itemId : it.name(), it == null ? itemId : it.icon(),
+                it == null ? 1 : it.quality(), need, owned);
+    }
+
+    private List<RelicCostDto> costDtos(PlayerProfile p, List<int[]> costs) {
+        return costs.stream().map(c -> costDto(p, c[0], c[1])).toList();
+    }
+
+    /** Kiểm tra đủ hết rồi mới trừ. */
+    private void payCosts(PlayerProfile p, List<int[]> costs) {
+        Map<Integer, Long> need = new java.util.LinkedHashMap<>();
+        for (int[] c : costs) need.merge(c[0], (long) c[1], Long::sum);
+        need.forEach((id, n) -> {
+            RelicCostDto c = costDto(p, id, n);
+            if (c.owned() < n) throw new IllegalStateException(c.name() + " không đủ (cần " + n + ", có " + c.owned() + ").");
+        });
+        need.forEach((id, n) -> {
+            if (id == OriginalRewardService.GOLD) p.setGold(p.getGold() - n);
+            else if (id == OriginalRewardService.DIAMOND) p.setGems(p.getGems() - n);
+            else rewardService.addStack(p.getId(), id, -n);
+        });
+        playerRepo.save(p);
+    }
+
+    /** Ghi lại Bảo Khí theo cấu hình gốc; các cột hệ cũ chỉ là bản gần đúng để tương thích. */
+    private static void applyTreasure(RelicInstance r, OriginalC10Catalog.TreasureDef def, List<OriginalC10Catalog.TreasureProp> props) {
+        r.setOriginalConfigId(def.configId());
+        r.setSlotType(OriginalC10Catalog.mapApkPositionToSlotType(def.position()));
+        r.setSetType(OriginalC10Catalog.mapApkSetToRelicSet(def.setType()));
+        r.setStars(def.star());
+        r.setProps(OriginalC10Catalog.formatProps(props));
+        r.setPendingProps(null);
+    }
+
+    private int lockCost(int locked) {
+        return locked <= 0 ? 0 : locked == 1 ? c10Catalog.getNormalWashGemCost() : c10Catalog.getHighWashGemCost();
+    }
+
+    /** Tiền bán: u_Sell cộng hoàn trả 100% nguyên liệu tẩy luyện (TAB_Describe 2778). */
+    private static List<int[]> sellRewards(RelicInstance r, OriginalC10Catalog.TreasureDef def) {
+        Map<Integer, Integer> out = new java.util.LinkedHashMap<>();
+        for (int[] c : def.sell()) out.merge(c[0], c[1], Integer::sum);
+        if (r.getWashCount() > 0) for (int[] c : def.wash()) out.merge(c[0], c[1] * r.getWashCount(), Integer::sum);
+        return out.entrySet().stream().map(e -> new int[]{e.getKey(), e.getValue()}).toList();
+    }
+
+    private List<RelicPropDto> propDtos(List<OriginalC10Catalog.TreasureProp> props) {
+        return props.stream().map(x -> {
+            OriginalC10Catalog.TreasureRandomAttDef a = c10Catalog.getRandomAtt(x.id());
+            double ratio = c10Catalog.propRatio(x);
+            int tier = (int) a.color().stream().filter(t -> ratio * 10_000 > t).count();
+            return propDto(x.id(), a.attType(), x.value(), a.attMax(), c10Catalog.isMaxed(x), ratio, tier);
+        }).toList();
+    }
+
+    private static RelicPropDto propDto(int id, int attType, int value, int max, boolean maxed, double ratio, int tier) {
+        return new RelicPropDto(id, attType, value, max, maxed, ratio, tier, OriginalC10Catalog.attributeIcon(attType),
+                OriginalC10Catalog.attributeLabel(attType), OriginalC10Catalog.attributeValue(attType, value),
+                OriginalC10Catalog.formatAttribute(attType, value));
+    }
+
+    /** Vật liệu ghép: cùng loại, chưa mặc; món ít lần tẩy xếp trước như nút thêm nhanh của bản gốc. */
+    private List<RelicInstance> fodderCandidates(long playerId, RelicInstance main, OriginalC10Catalog.TreasureDef def) {
+        return relicRepo.findByPlayerIdOrderByIdAsc(playerId).stream()
+                .filter(r -> !Objects.equals(r.getId(), main.getId()) && RelicService.isUnequipped(r)
+                        && treasureOf(r).configId() == def.configId())
+                .sorted(Comparator.comparingInt(RelicInstance::getWashCount).thenComparing(RelicInstance::getId))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public RelicDetailDto getRelicDetail(long relicId) {
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayer();
+        RelicInstance r = ownRelicOr404(p.getId(), relicId);
+        OriginalC10Catalog.TreasureDef def = treasureOf(r);
+        List<RelicInstance> worn = r.getEquippedOriginalHeroInstanceId() == null ? List.of()
+                : relicRepo.findByPlayerIdAndEquippedOriginalHeroInstanceId(p.getId(), r.getEquippedOriginalHeroInstanceId());
+        OriginalC10Catalog.TreasureSuit suit = c10Catalog.suitsOf(worn).stream().filter(x -> x.setType() == def.setType())
+                .findFirst().orElse(new OriginalC10Catalog.TreasureSuit(def.setType(), def.setName(), 0, def.star()));
+        return new RelicDetailDto(
+                toRelicBrief(r), def.grade(), def.quality(), !RelicService.isUnequipped(r),
+                def.grade() >= c10Catalog.getWashGrade() && !def.randomAtt().isEmpty(),
+                def.grade() >= c10Catalog.getExchangeGrade(),
+                propDto(0, def.baseAttType(), def.baseAttValue(), def.baseAttValue(), true, 1.0, 0),
+                propDtos(c10Catalog.propsOf(r, def)), propDtos(OriginalC10Catalog.parseProps(r.getPendingProps())),
+                costDtos(p, def.wash()), List.of(0L, (long) lockCost(1), (long) lockCost(2)), p.getGems(),
+                costDtos(p, def.synthesis()),
+                def.synthesis().isEmpty() ? List.of() : fodderCandidates(p.getId(), r, def).stream().limit(60)
+                        .map(f -> new RelicFodderDto(f.getId(), def.name(), def.icon(), def.quality(), def.star(), f.getWashCount(),
+                                propDtos(c10Catalog.propsOf(f, def)))).toList(),
+                costDtos(p, sellRewards(r, def)), suit.count(), suit.star(),
+                c10Catalog.suitBonuses(def.setType(), suit.star()).stream()
+                        .map(b -> new RelicSuitLineDto(b[0], c10Catalog.suitBonusText(b), suit.count() >= b[0])).toList());
+    }
+
+    /** Một lần tẩy: trừ u_Wash (+ Kim Cương khóa dòng), kết quả nằm chờ tới khi bấm Lưu (UITreasureWash.lua). */
+    @Transactional
+    public RelicWashResultDto washRelic(long relicId, java.util.Collection<Integer> lockedLines) {
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
+        RelicInstance r = ownRelicOr404(p.getId(), relicId);
+        OriginalC10Catalog.TreasureDef def = treasureOf(r);
+        List<OriginalC10Catalog.TreasureProp> props = c10Catalog.propsOf(r, def);
+        if (def.grade() < c10Catalog.getWashGrade() || props.isEmpty()) {
+            throw new IllegalStateException("Không thể tẩy luyện"); // TAB_Describe 2731
+        }
+        java.util.Set<Integer> locked = new java.util.TreeSet<>(lockedLines == null ? List.of() : lockedLines);
+        if (locked.stream().anyMatch(i -> i == null || i < 0 || i >= props.size())) {
+            throw new IllegalArgumentException("Dòng thuộc tính cần khóa không hợp lệ.");
+        }
+        if (locked.size() == props.size() && props.stream().allMatch(c10Catalog::isMaxed)) {
+            throw new IllegalStateException("Đã đạt giá trị thuộc tính tối đa và đã khóa loại hình thuộc tính, không thể tẩy luyện"); // 2809
+        }
+        List<int[]> costs = new ArrayList<>(def.wash());
+        if (!locked.isEmpty()) costs.add(new int[]{OriginalRewardService.DIAMOND, lockCost(locked.size())});
+        payCosts(p, costs);
+        r.setProps(OriginalC10Catalog.formatProps(props));
+        List<OriginalC10Catalog.TreasureProp> next = c10Catalog.washTreasureProps(def, props, locked, RELIC_RNG);
+        r.setPendingProps(OriginalC10Catalog.formatProps(next));
+        r.setWashCount(r.getWashCount() + 1);
+        r = relicRepo.save(r);
+        return new RelicWashResultDto("Tẩy luyện ra: " + c10Catalog.propsText(next), toRelicBrief(r), p.getGems());
+    }
+
+    /** TREASURE_REPLACE: lưu kết quả tẩy luyện đang chờ. */
     @Transactional
     public RelicWashResultDto replaceRelicWash(long relicId) {
         PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
-        RelicInstance rl = relicRepo.findByIdAndPlayerId(relicId, p.getId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy Bảo Khí."));
-        if (rl.getPendingSubStatType() == null || rl.getPendingSubStatValue() == null || rl.getPendingSubStatValue() <= 0) {
-            throw new IllegalStateException("Chưa có kết quả Tẩy Luyện mới để lưu.");
-        }
-        rl.setSubStatType(rl.getPendingSubStatType());
-        rl.setSubStatValue(rl.getPendingSubStatValue());
-        rl.setPendingSubStatType(null);
-        rl.setPendingSubStatValue(null);
-        rl = relicRepo.save(rl);
-        String subTxt = OriginalC10Catalog.formatAttribute(rl.getSubStatType(), rl.getSubStatValue());
-        return new RelicWashResultDto("Đã lưu thuộc tính Tẩy Luyện: " + subTxt + "!", toRelicBrief(rl), p.getGems());
+        RelicInstance r = ownRelicOr404(p.getId(), relicId);
+        List<OriginalC10Catalog.TreasureProp> next = OriginalC10Catalog.parseProps(r.getPendingProps());
+        if (next.isEmpty()) throw new IllegalStateException("Chưa có kết quả Tẩy Luyện mới để lưu.");
+        r.setProps(r.getPendingProps());
+        r.setPendingProps(null);
+        r = relicRepo.save(r);
+        return new RelicWashResultDto("Đã lưu: " + c10Catalog.propsText(next), toRelicBrief(r), p.getGems());
     }
 
     /**
-     * F11 — TREASURE_SYNTHESIS (UITreasureMixChoose.lua / TAB_Treasure.u_Synthesis):
-     * Hợp thành 3→1 Bảo Khí cùng bộ, cùng vị trí, cùng phẩm & cùng sao (1 chính + 2 phôi chưa mặc) để tăng +1★ (tối đa 4★).
-     * Tiêu hao Vàng tăng sao theo bậc (50.000 × sao hiện tại) và cập nhật originalConfigId chuẩn TAB_Treasure.
+     * Ghép 3 Bảo Khí cùng loại thành 1 món cao hơn 1 sao (u_Synthesis). Người chơi chọn dòng thuộc tính giữ lại từ cả 3 món.
+     *
+     * @param fodderIds 2 vật liệu; bỏ trống = 2 món ít lần tẩy nhất
+     * @param keep      các dòng giữ lại dạng "idBảoKhí:dòng"; bỏ trống = giữ dòng của món chính
      */
     @Transactional
-    public RelicSynthesizeResultDto synthesizeRelic(long relicId) {
+    public RelicSynthesizeResultDto synthesizeRelic(long relicId, List<Long> fodderIds, List<String> keep) {
         PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
-        RelicInstance target = relicRepo.findByIdAndPlayerId(relicId, p.getId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy Bảo Khí."));
-        int maxStars = Math.min(4, target.getGrade().getMaxStars());
-        if (target.getStars() >= maxStars) {
-            throw new IllegalStateException("Bảo Khí đã đạt tối đa " + maxStars + "★, không thể hợp thành tiếp.");
+        RelicInstance main = ownRelicOr404(p.getId(), relicId);
+        OriginalC10Catalog.TreasureDef def = treasureOf(main);
+        OriginalC10Catalog.TreasureDef nextDef = c10Catalog.getTreasure(def.configId() + 10);
+        if (def.synthesis().isEmpty() || nextDef == null || nextDef.star() != def.star() + 1) {
+            throw new IllegalStateException("Bảo Khí đã đạt sao tối đa.");
         }
-        List<RelicInstance> fodders = relicRepo.findByPlayerIdOrderByIdAsc(p.getId()).stream()
-                .filter(r -> !Objects.equals(r.getId(), target.getId())
-                        && RelicService.isUnequipped(r)
-                        && r.getSlotType() == target.getSlotType()
-                        && r.getSetType() == target.getSetType()
-                        && r.getGrade() == target.getGrade()
-                        && r.getStars() == target.getStars())
-                .toList();
-        if (fodders.size() < 2) {
-            throw new IllegalStateException("Cần thêm 2 Bảo Khí chưa mặc cùng bộ, cùng ô, cùng phẩm "
-                    + target.getStars() + "★ để hợp thành 3→1 (hiện có " + fodders.size() + "/2).");
+        List<RelicInstance> candidates = fodderCandidates(p.getId(), main, def);
+        List<RelicInstance> fodders;
+        if (fodderIds == null || fodderIds.isEmpty()) {
+            fodders = candidates.stream().limit(2).toList();
+        } else {
+            java.util.Set<Long> wanted = new java.util.LinkedHashSet<>(fodderIds);
+            fodders = candidates.stream().filter(r -> wanted.contains(r.getId())).toList();
+            if (wanted.size() != 2) fodders = List.of();
         }
-        long goldCost = 50_000L * Math.max(1, target.getStars());
-        if (p.getGold() < goldCost) {
-            throw new IllegalStateException("Không đủ Vàng để hợp thành Bảo Khí (cần " + goldCost + " Vàng).");
-        }
-        p.setGold(p.getGold() - goldCost);
-        playerRepo.save(p);
+        if (fodders.size() != 2) throw new IllegalStateException("Số lượng Bảo Khí cần để ghép không đủ"); // TAB_Describe 2789
+        List<RelicInstance> all = List.of(main, fodders.get(0), fodders.get(1));
 
-        relicRepo.deleteAll(fodders.subList(0, 2));
-        int nextStars = target.getStars() + 1;
-        target.setStars(nextStars);
-        if (c10Catalog != null) {
-            OriginalC10Catalog.TreasureDef nextDef = c10Catalog.resolveTreasure(
-                    target.getSetType(), target.getSlotType(), target.getGrade(), nextStars, null);
-            if (nextDef != null) {
-                target.setOriginalConfigId(nextDef.configId());
+        int lines = def.randomAtt().size();
+        List<OriginalC10Catalog.TreasureProp> kept = new ArrayList<>();
+        if (keep == null || keep.isEmpty()) {
+            kept.addAll(c10Catalog.propsOf(main, def));
+        } else {
+            for (String k : new java.util.LinkedHashSet<>(keep)) {
+                String[] f = k.split(":");
+                RelicInstance from = f.length != 2 ? null : all.stream().filter(r -> String.valueOf(r.getId()).equals(f[0])).findFirst().orElse(null);
+                List<OriginalC10Catalog.TreasureProp> props = from == null ? List.of() : c10Catalog.propsOf(from, def);
+                int line = f.length == 2 && f[1].matches("\\d") ? Integer.parseInt(f[1]) : -1;
+                if (line < 0 || line >= props.size()) throw new IllegalArgumentException("Thuộc tính giữ lại không hợp lệ.");
+                kept.add(props.get(line));
             }
         }
-        RelicInstance saved = relicRepo.save(target);
-        RelicBriefDto brief = toRelicBrief(saved);
-        return new RelicSynthesizeResultDto(
-                "Hợp thành thành công! " + brief.originalName() + " đạt " + nextStars + "★!",
-                brief, 2, goldCost, p.getGold()
-        );
+        if (kept.size() != lines) {
+            throw new IllegalStateException("Hiện có thể chọn " + lines + " thuộc tính ngẫu nhiên để ghép Bảo Khí"); // 2815
+        }
+        if (kept.stream().map(OriginalC10Catalog.TreasureProp::id).distinct().count() != lines) {
+            throw new IllegalStateException("Cùng 1 thuộc tính chỉ được chọn 1"); // 2759
+        }
+        payCosts(p, def.synthesis());
+        int washes = all.stream().mapToInt(RelicInstance::getWashCount).sum();
+        relicRepo.deleteAll(fodders);
+        applyTreasure(main, nextDef, c10Catalog.carryProps(kept, nextDef, true, RELIC_RNG));
+        main.setWashCount(washes);
+        RelicBriefDto brief = toRelicBrief(relicRepo.save(main));
+        return new RelicSynthesizeResultDto("Ghép thành công " + brief.originalName() + "!", brief, 2);
     }
 
-    /**
-     * F11 — TREASURE_EXCHANGE (UITreasureChange.lua / TAB_TreasureRule.ExchangeGrade=3 / TAB_Treasure.u_Exchange={{8002,100}}):
-     * Hoán đổi Bảo Khí bậc 3 (Truyền Thuyết / Hoàn Mỹ) sang bộ Bảo Khí khác cùng ô & cùng sao, tốn 100 Kim Cương.
-     */
+    /** Mọi Bảo Khí Hoàn Mỹ cùng sao có thể đổi sang (UITreasureChoose.lua). */
+    @Transactional(readOnly = true)
+    public List<RelicExchangeTargetDto> getRelicExchangeTargets(long relicId) {
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayer();
+        OriginalC10Catalog.TreasureDef def = treasureOf(ownRelicOr404(p.getId(), relicId));
+        if (def.grade() < c10Catalog.getExchangeGrade()) return List.of();
+        List<RelicExchangeTargetDto> out = new ArrayList<>();
+        for (OriginalC10Catalog.TreasureSetDef set : c10Catalog.getTreasureSets()) {
+            String suit = c10Catalog.suitBonuses(set.setType(), def.star()).stream()
+                    .map(b -> b[0] + " món: " + c10Catalog.suitBonusText(b)).collect(java.util.stream.Collectors.joining("\n"));
+            for (int pos = 1; pos <= 4; pos++) {
+                OriginalC10Catalog.TreasureDef t = c10Catalog.getTreasure((100 + set.setType()) * 1000 + def.grade() * 100 + def.star() * 10 + pos);
+                if (t == null || t.exchange().isEmpty()) continue;
+                out.add(new RelicExchangeTargetDto(t.configId(), t.name(), t.setType(), t.setName(), t.position(), t.positionName(),
+                        t.icon(), t.quality(), t.star(), OriginalC10Catalog.formatAttribute(t.baseAttType(), t.baseAttValue()), suit,
+                        t.exchange().get(0)[1], t.configId() == def.configId()));
+            }
+        }
+        return out;
+    }
+
+    /** Đổi Bảo Khí Hoàn Mỹ sang món Hoàn Mỹ khác cùng sao, giá u_Exchange của món đích. */
     @Transactional
-    public RelicExchangeResultDto exchangeRelic(long relicId, String targetSetName) {
+    public RelicExchangeResultDto exchangeRelic(long relicId, int targetConfigId) {
         PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
-        RelicInstance rl = relicRepo.findByIdAndPlayerId(relicId, p.getId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy Bảo Khí."));
-        if (rl.getGrade() != RelicGrade.LEGENDARY && rl.getGrade() != RelicGrade.PERFECT) {
-            throw new IllegalStateException("Chỉ Bảo Khí phẩm Truyền Thuyết / Hoàn Mỹ (bậc 3) mới có thể Hoán Đổi Bộ.");
+        RelicInstance r = ownRelicOr404(p.getId(), relicId);
+        OriginalC10Catalog.TreasureDef def = treasureOf(r);
+        OriginalC10Catalog.TreasureDef to = c10Catalog.getTreasure(targetConfigId);
+        if (def.grade() < c10Catalog.getExchangeGrade()) {
+            throw new IllegalStateException("Chỉ Bảo Khí Hoàn Mỹ mới có thể đổi.");
         }
-        RelicSetType targetSet;
-        try {
-            targetSet = RelicSetType.valueOf(targetSetName == null ? "" : targetSetName.trim().toUpperCase(java.util.Locale.ROOT));
-        } catch (IllegalArgumentException ex) {
-            throw new IllegalArgumentException("Bộ Bảo Khí đích không hợp lệ: " + targetSetName);
+        if (to == null || to.grade() != def.grade() || to.star() != def.star() || to.configId() == def.configId() || to.exchange().isEmpty()) {
+            throw new IllegalArgumentException("Hãy chọn mục tiêu chuyển hóa"); // TAB_Describe 2785
         }
-        if (targetSet == rl.getSetType()) {
-            throw new IllegalStateException("Bảo Khí đã thuộc bộ " + targetSet.getDisplayName() + " rồi.");
+        if (to.position() != def.position() && !RelicService.isUnequipped(r)) {
+            throw new IllegalStateException("Bảo Khí đang mặc chỉ đổi được sang món cùng ô, hãy tháo ra trước.");
         }
-        long gemCost = 100L; // TAB_Treasure.u_Exchange = {{8002, 100}}
-        if (p.getGems() < gemCost) {
-            throw new IllegalStateException("Không đủ Kim Cương để Hoán Đổi Bảo Khí (cần " + gemCost + " KC).");
-        }
-        p.setGems(p.getGems() - gemCost);
-        playerRepo.save(p);
-
-        rl.setSetType(targetSet);
-        if (c10Catalog != null) {
-            OriginalC10Catalog.TreasureDef td = c10Catalog.resolveTreasure(
-                    targetSet, rl.getSlotType(), rl.getGrade(), rl.getStars(), null);
-            if (td != null) {
-                rl.setOriginalConfigId(td.configId());
-            }
-        }
-        rl = relicRepo.save(rl);
-        RelicBriefDto brief = toRelicBrief(rl);
-        return new RelicExchangeResultDto(
-                "Đã hoán đổi thành " + brief.originalName() + "!",
-                brief, gemCost, p.getGems()
-        );
+        payCosts(p, to.exchange());
+        applyTreasure(r, to, c10Catalog.carryProps(c10Catalog.propsOf(r, def), to, false, RELIC_RNG));
+        RelicBriefDto brief = toRelicBrief(relicRepo.save(r));
+        return new RelicExchangeResultDto("Đã đổi thành " + brief.originalName() + "!", brief, to.exchange().get(0)[1], p.getGems());
     }
 
-    /**
-     * F11 — UIBagSellTreasure (TAB_Treasure.u_Sell):
-     * Bán / phân giải Bảo Khí chưa mặc, nhận Tinh Hoa Bảo Khí (1059) & Vàng (8001) qua OriginalRewardService (I1).
-     */
+    /** Bán Bảo Khí chưa mặc: u_Sell + hoàn trả nguyên liệu tẩy luyện. */
     @Transactional
     public RelicSellResultDto sellRelic(long relicId) {
         PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
-        RelicInstance rl = relicRepo.findByIdAndPlayerId(relicId, p.getId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy Bảo Khí."));
-        if (!RelicService.isUnequipped(rl)) {
+        RelicInstance r = ownRelicOr404(p.getId(), relicId);
+        if (!RelicService.isUnequipped(r)) {
             throw new IllegalStateException("Không thể bán Bảo Khí đang được trang bị! Hãy tháo ra trước.");
         }
-        int gradeTier = rl.getGrade() != null ? rl.getGrade().getTier() : 1;
-        int stars = Math.max(1, rl.getStars());
-        // TAB_Treasure.u_Sell: 1059 (Tinh Hoa Bảo Khí) = 4..28 theo phẩm & sao + Vàng hoàn trả
-        long essence = switch (gradeTier) {
-            case 1 -> 4L + (stars - 1) * 6L;
-            case 2 -> 7L + (stars - 1) * 7L;
-            case 3 -> 10L + (stars - 1) * 8L;
-            default -> 14L + (stars - 1) * 10L;
-        };
-        long goldGain = 5_000L * gradeTier * stars + rl.getEnhanceLevel() * 1_000L;
-        relicRepo.delete(rl);
-        if (rewardService != null) {
-            rewardService.grant(p, List.of(
-                    new OriginalDropService.ItemStack(OriginalRewardService.GOLD, goldGain),
-                    new OriginalDropService.ItemStack(1059, essence)
-            ));
-        } else {
-            p.setGold(p.getGold() + goldGain);
-        }
+        OriginalC10Catalog.TreasureDef def = treasureOf(r);
+        List<int[]> rewards = sellRewards(r, def);
+        List<RelicCostDto> dto = rewards.stream().map(c -> costDto(p, c[0], c[1])).toList();
+        relicRepo.delete(r);
+        rewardService.grant(p, rewards.stream().map(c -> new OriginalDropService.ItemStack(c[0], c[1])).toList());
         playerRepo.save(p);
-        return new RelicSellResultDto(
-                "Đã phân giải Bảo Khí → +" + goldGain + " Vàng & +" + essence + " Tinh Hoa Bảo Khí!",
-                goldGain, essence, p.getGold()
-        );
+        return new RelicSellResultDto("Đã bán " + def.name(), dto, p.getGold());
     }
 
     // ------------------------------------------------------------------ G12: Ghép trang bị 3→1 (TAB_EquipComp) & Nung chảy trang bị thừa
@@ -1316,6 +1393,41 @@ public class OriginalHeroLoadoutService {
 
     // ------------------------------------------------------------------ helpers
 
+    /**
+     * Đồ đang mặc của tướng thuộc người chơi khác, đã tính Kế Thừa Trang Bị như lúc ra trận.
+     * Không trả về kho đồ còn lại của họ.
+     */
+    @Transactional(readOnly = true)
+    public OriginalHeroLoadoutDto viewLoadout(long ownerId, OriginalHeroInstance hero) {
+        OriginalHeroLoadoutDto own = buildLoadout(ownerId, hero);
+        ResonanceService rs = resonanceServiceProvider == null ? null : resonanceServiceProvider.getIfAvailable();
+        ResonanceService.InheritedLoadoutOverlay inh = rs == null ? null : rs.resolveInheritedLoadout(ownerId, hero.getId());
+        List<EquipmentSlotStateDto> equips = own.equipmentSlots();
+        List<RuneSlotStateDto> runes = own.runeSlots();
+        List<TalentSlotStateDto> talents = own.talentSlots();
+        List<RelicBriefDto> relics = own.equippedRelics();
+        List<String> relicBonuses = own.activeRelicSetBonuses();
+        List<EquipSuiteBonusDto> suites = own.equipSuiteBonuses();
+        OriginalHeroInstance parent = inh == null ? null : heroRepo.findById(inh.parentHeroId()).orElse(null);
+        if (parent != null) {
+            OriginalHeroLoadoutDto from = buildLoadout(ownerId, parent);
+            if (inh.equips() != null && !inh.equips().isEmpty()) {
+                equips = from.equipmentSlots();
+                suites = from.equipSuiteBonuses();
+            }
+            if (inh.sigils() != null) runes = from.runeSlots();
+            if (inh.talents() != null) talents = from.talentSlots();
+            if (inh.relics() != null) {
+                relics = from.equippedRelics();
+                relicBonuses = from.activeRelicSetBonuses();
+            }
+        }
+        equips = equips.stream().map(s -> new EquipmentSlotStateDto(s.slotIndex(), s.itemType(), s.slotLabel(),
+                s.equipped(), List.of())).toList();
+        return new OriginalHeroLoadoutDto(own.instanceId(), own.originalHeroId(), own.heroName(), own.level(), own.stars(),
+                equips, runes, List.of(), talents, List.of(), relics, List.of(), relicBonuses, suites);
+    }
+
     private OriginalHeroLoadoutDto buildLoadout(long playerId, OriginalHeroInstance hero) {
         OriginalHeroBaseProfile base = sourceCatalog.getBaseProfile(hero.getOriginalHeroId());
         List<OriginalEquipmentInstance> allEquip = equipRepo.findByPlayerIdOrderByIdAsc(playerId);
@@ -1428,15 +1540,7 @@ public class OriginalHeroLoadoutService {
                 .filter(r -> r.getEquippedHeroId() == null && r.getEquippedOriginalHeroInstanceId() == null)
                 .map(this::toRelicBrief).toList();
 
-        Map<RelicSetType, Integer> setCounts = new EnumMap<>(RelicSetType.class);
-        for (RelicInstance r : eqRelics) {
-            setCounts.merge(r.getSetType(), 1, Integer::sum);
-        }
-        List<String> setBonuses = new ArrayList<>();
-        for (Map.Entry<RelicSetType, Integer> e : setCounts.entrySet()) {
-            if (e.getValue() >= 2) setBonuses.add(e.getKey().getDisplayName() + " (2 món): " + e.getKey().getTwoPieceDesc());
-            if (e.getValue() >= 4) setBonuses.add(e.getKey().getDisplayName() + " (4 món): " + e.getKey().getFourPieceDesc());
-        }
+        List<String> setBonuses = c10Catalog == null ? List.of() : c10Catalog.activeSuitLines(eqRelics);
 
         List<EquipmentItem> wornEquipDefs = new ArrayList<>();
         for (EquipmentSlotStateDto sl : equipSlots) {
@@ -1526,23 +1630,27 @@ public class OriginalHeroLoadoutService {
         String baseStat = td != null && td.baseAttValue() > 0
                 ? OriginalC10Catalog.formatAttribute(td.baseAttType(), td.baseAttValue())
                 : RelicService.describeRelicStats(r);
-        String subTxt = (r.getSubStatType() != null && r.getSubStatValue() != null && r.getSubStatValue() > 0)
-                ? OriginalC10Catalog.formatAttribute(r.getSubStatType(), r.getSubStatValue())
-                : null;
-        String pendingSubTxt = (r.getPendingSubStatType() != null && r.getPendingSubStatValue() != null && r.getPendingSubStatValue() > 0)
-                ? OriginalC10Catalog.formatAttribute(r.getPendingSubStatType(), r.getPendingSubStatValue())
-                : null;
+        List<OriginalC10Catalog.TreasureProp> props = td == null ? List.of() : c10Catalog.propsOf(r, td);
+        List<OriginalC10Catalog.TreasureProp> pending = OriginalC10Catalog.parseProps(r.getPendingProps());
         return new RelicBriefDto(
                 r.getId(), r.getSlotType().name(), r.getSlotType().getDisplayName(),
                 r.getSetType().name(), r.getSetType().getDisplayName(),
-                r.getGrade().name(), r.getGrade().getDisplayName(),
-                r.getStars(), r.getEnhanceLevel(),
+                r.getGrade().name(), td != null ? td.gradeName() : r.getGrade().getDisplayName(),
+                td != null ? td.star() : r.getStars(), r.getEnhanceLevel(),
                 td != null ? Integer.valueOf(td.configId()) : r.getOriginalConfigId(),
                 iconId, origName, origSet, origSlot, baseStat,
-                r.getSubStatType(), r.getSubStatValue(), subTxt,
-                r.getPendingSubStatType(), r.getPendingSubStatValue(), pendingSubTxt,
+                firstType(props), firstValue(props), td == null ? null : c10Catalog.propsText(props),
+                firstType(pending), firstValue(pending), td == null ? null : c10Catalog.propsText(pending),
                 r.getWashCount()
         );
+    }
+
+    private Integer firstType(List<OriginalC10Catalog.TreasureProp> props) {
+        return props.isEmpty() ? null : c10Catalog.getRandomAtt(props.get(0).id()).attType();
+    }
+
+    private static Integer firstValue(List<OriginalC10Catalog.TreasureProp> props) {
+        return props.isEmpty() ? null : props.get(0).value();
     }
 
     private OriginalHeroInstance ownHeroOr404(long playerId, long instanceId) {
@@ -1559,8 +1667,12 @@ public class OriginalHeroLoadoutService {
         return def.quality() * 1000 + def.star() * 100 + inst.getEnhanceLevel() * 10;
     }
 
-    private static int relicScore(RelicInstance r) {
-        return r.getGrade().ordinal() * 1000 + r.getStars() * 100 + r.getEnhanceLevel() * 10;
+    /** Phẩm, rồi sao, rồi mức hoàn thiện của các dòng ngẫu nhiên. */
+    private int relicScore(RelicInstance r) {
+        OriginalC10Catalog.TreasureDef d = c10Catalog == null ? null : c10Catalog.resolveTreasure(r);
+        if (d == null) return r.getGrade().ordinal() * 1000 + r.getStars() * 100;
+        double ratio = c10Catalog.propsOf(r, d).stream().mapToDouble(c10Catalog::propRatio).sum();
+        return d.grade() * 100_000 + d.star() * 10_000 + (int) Math.round(ratio * 1000);
     }
 
     private static String slotLabelForType(int type) {

@@ -974,6 +974,19 @@ public class OriginalSupportService {
         );
     }
 
+    /** Tiếp Ứng đang xuất chiến để người khác xem (UIChatAdd:drawHearten); null nếu chưa cử ai. */
+    public com.academy.arena.dto.OriginalPlayerViewDtos.HeartenDto publicView(Long playerId) {
+        OriginalSupportState st = stateRepo.findByPlayerId(playerId).orElse(null);
+        if (st == null || st.getDeployedHeartenId() <= 0) return null;
+        HeartenSpec hs = catalog.hearten(st.getDeployedHeartenId());
+        HeartenProgress hp = readHeartens(st.getHeartensJson()).get(st.getDeployedHeartenId());
+        if (hs == null || hp == null) return null;
+        SkillSpec sk = catalog.skill(hs.skillGroupId(), Math.max(1, hp.skillLv));
+        return new com.academy.arena.dto.OriginalPlayerViewDtos.HeartenDto(hs.id(), hs.name(), hs.icon(), hs.quality(),
+                hp.lv, hp.skillLv, sk == null ? hs.name() : sk.name(), sk == null ? 0 : sk.icon(),
+                sk == null ? "" : sk.description());
+    }
+
     /** Dựng đặc tả kỹ năng Tiếp Ứng đang xuất chiến (TAB_Hearten + TAB_Rule[34]) cho CombatEngineService. */
     public CombatEngineService.SupportCombatSpec buildCombatSpec(Long playerId) {
         if (playerId == null) return null;

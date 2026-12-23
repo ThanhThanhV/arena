@@ -8,7 +8,9 @@ import com.academy.arena.dto.OriginalHeroLoadoutDtos.EquipSmeltResultDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.EquipSynthesizeResultDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.OriginalEquipmentItemDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.OriginalHeroLoadoutDto;
+import com.academy.arena.dto.OriginalHeroLoadoutDtos.RelicDetailDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.RelicExchangeResultDto;
+import com.academy.arena.dto.OriginalHeroLoadoutDtos.RelicExchangeTargetDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.RelicSellResultDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.RelicSynthesizeResultDto;
 import com.academy.arena.dto.OriginalHeroLoadoutDtos.RelicWashResultDto;
@@ -151,12 +153,21 @@ public class OriginalHeroLoadoutApiController {
         return service.refineRune(sigilId);
     }
 
+    @GetMapping("/relics/{relicId}")
+    public RelicDetailDto relicDetail(@PathVariable long relicId) {
+        return service.getRelicDetail(relicId);
+    }
+
+    @GetMapping("/relics/{relicId}/exchange-targets")
+    public List<RelicExchangeTargetDto> relicExchangeTargets(@PathVariable long relicId) {
+        return service.getRelicExchangeTargets(relicId);
+    }
+
     @PostMapping("/relics/{relicId}/wash")
     public RelicWashResultDto washRelic(
             @PathVariable long relicId,
-            @RequestParam(defaultValue = "false") boolean highMode,
-            @RequestParam(defaultValue = "false") boolean preview) {
-        return service.washRelic(relicId, highMode, preview);
+            @RequestParam(required = false) List<Integer> lock) {
+        return service.washRelic(relicId, lock);
     }
 
     @PostMapping("/relics/{relicId}/replace")
@@ -165,15 +176,18 @@ public class OriginalHeroLoadoutApiController {
     }
 
     @PostMapping("/relics/{relicId}/synthesize")
-    public RelicSynthesizeResultDto synthesizeRelic(@PathVariable long relicId) {
-        return service.synthesizeRelic(relicId);
+    public RelicSynthesizeResultDto synthesizeRelic(
+            @PathVariable long relicId,
+            @RequestParam(required = false) List<Long> fodders,
+            @RequestParam(required = false) List<String> keep) {
+        return service.synthesizeRelic(relicId, fodders, keep);
     }
 
     @PostMapping("/relics/{relicId}/exchange")
     public RelicExchangeResultDto exchangeRelic(
             @PathVariable long relicId,
-            @RequestParam String targetSet) {
-        return service.exchangeRelic(relicId, targetSet);
+            @RequestParam int targetConfigId) {
+        return service.exchangeRelic(relicId, targetConfigId);
     }
 
     @PostMapping("/relics/{relicId}/sell")

@@ -49,8 +49,15 @@ public class OriginalHeroExpansionApiController {
     }
 
     @PostMapping("/{heroInstanceId}/aid/activate")
-    public ActionResultDto activateAidNode(@PathVariable long heroInstanceId) {
-        return service.activateAidNode(heroInstanceId);
+    public ActionResultDto activateAidNode(@PathVariable long heroInstanceId,
+                                           @RequestParam(required = false) java.util.List<Long> heroIds) {
+        return service.activateAidNode(heroInstanceId, heroIds);
+    }
+
+    @PostMapping("/{heroInstanceId}/aid/skill")
+    public ActionResultDto selectAidSkill(@PathVariable long heroInstanceId,
+                                          @RequestParam int starId, @RequestParam int index) {
+        return service.selectAidSkill(heroInstanceId, starId, index);
     }
 
     // E7c — Tùy Tùng

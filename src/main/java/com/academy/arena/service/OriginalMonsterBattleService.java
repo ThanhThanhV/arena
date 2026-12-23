@@ -9,6 +9,7 @@ import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.domain.enums.Faction;
 import com.academy.arena.domain.enums.HeroRole;
 import com.academy.arena.domain.enums.Rarity;
+import com.academy.arena.domain.enums.TalentCode;
 import com.academy.arena.dto.BattleReportDto;
 import com.academy.arena.dto.FactionAuraDto;
 import com.academy.arena.dto.HeroStatsDto;
@@ -90,17 +91,12 @@ public class OriginalMonsterBattleService {
         long atk = Math.max(1L, a.getOrDefault(3, 1L));
         long def = Math.max(0L, a.getOrDefault(4, 0L));
         int spd = (int) Math.max(1L, a.getOrDefault(5, 1L));
-        double s = 10_000.0;
-        HeroStatsDto stats = new HeroStatsDto(hp, atk, def, spd,
-                a.getOrDefault(102, 0L) / s, a.getOrDefault(103, 0L) / s, a.getOrDefault(106, 15_000L) / s,
-                a.getOrDefault(105, 10_000L) / s, a.getOrDefault(104, 0L) / s, 0.0,
-                a.getOrDefault(109, 0L) / s, a.getOrDefault(110, 0L) / s, a.getOrDefault(107, 0L) / s,
-                a.getOrDefault(108, 0L) / s, 0.0, a.getOrDefault(111, 0L) / s, m.fightValue());
-
         List<OriginalHeroSkillLevel> active = new ArrayList<>();
+        List<OriginalHeroSkillLevel> passive = new ArrayList<>();
         for (Long id : m.skillIds()) {
             OriginalHeroSkillLevel sk = skills.apply(id);
             if (sk != null && sk.type() == 2) active.add(sk);
+            if (sk != null && sk.type() == 3) passive.add(sk);
         }
         active.sort(Comparator.comparingInt(OriginalHeroSkillLevel::startRound)
                 .thenComparingInt(OriginalHeroSkillLevel::position));
@@ -110,6 +106,23 @@ public class OriginalMonsterBattleService {
         long magic = active.stream().filter(k -> k.hurtType() == 2).count();
         long phys = active.stream().filter(k -> k.hurtType() == 1).count();
         boolean isMagic = magic != phys ? magic > phys : (normal != null && normal.hurtType() == 2);
+
+        Map<TalentCode, Integer> talents = new java.util.EnumMap<>(TalentCode.class);
+        for (Long id : m.skillIds()) {
+            TalentCode code = TalentCode.ofMonsterSkill(id, isMagic);
+            if (code != null) talents.merge(code, (int) Math.max(1L, Math.min(TalentCode.MAX_GRADE, id % 10L)), Math::max);
+        }
+        // u_InitialAttribute chưa gồm thiên phú (6.729 quái mang Kháng Bạo đều có thuộc tính 103 = 0)
+        int swift = talents.getOrDefault(TalentCode.SWIFT_WIND, 0);
+        if (swift > 0) {
+            spd = (int) Math.round(spd * (1.0 + TalentCode.SWIFT_WIND.getPrimaryValue(swift)) + TalentCode.SWIFT_WIND.getSecondaryValue(swift));
+        }
+        double s = 10_000.0;
+        HeroStatsDto stats = new HeroStatsDto(hp, atk, def, spd,
+                a.getOrDefault(102, 0L) / s, a.getOrDefault(103, 0L) / s, a.getOrDefault(106, 15_000L) / s,
+                a.getOrDefault(105, 10_000L) / s, a.getOrDefault(104, 0L) / s, 0.0,
+                a.getOrDefault(109, 0L) / s, a.getOrDefault(110, 0L) / s, a.getOrDefault(107, 0L) / s,
+                a.getOrDefault(108, 0L) / s, 0.0, a.getOrDefault(111, 0L) / s, m.fightValue());
 
         Faction faction = OriginalHeroStatCalculatorService.mapRaceToFaction(m.race());
         HeroRole role = OriginalHeroStatCalculatorService.mapHeroTypeToRole(m.heroType());
@@ -123,7 +136,16 @@ public class OriginalMonsterBattleService {
         // TAB_Monster.u_Point/TAB_Arrangment dùng ô 1..9 → lưới 0..8 (ô 2,4,6,7,9 của Nhẫn Phong = 1,3,5,6,8).
         int cell = Math.max(0, Math.min(8, position - 1));
         CombatUnit enemy = new CombatUnit("E_" + cell, false, cell, shell, m.level(), Math.max(1, m.star()), 1, boss, stats,
-                Map.of(), true, isMagic);
+                talents, false, isMagic);
+        enemy.setCurseKit(skillAdapter.buildCurseKit(passive));
+        List<OriginalHeroSkillLevel> allSkills = new ArrayList<>(active);
+        allSkills.addAll(passive);
+        enemy.setSkillExtras(skillAdapter.buildSkillExtras(allSkills));
+        enemy.setThorAssistSpec(skillAdapter.buildThorAssistSpec(allSkills));
+        enemy.setSoulBarrierExpireHealPct(skillAdapter.buildSoulBarrierExpireHealPct(allSkills));
+        List<OriginalHeroSkillLevel> withNormal = new ArrayList<>(allSkills);
+        withNormal.add(normal);
+        enemy.setPassiveKit(HeroPassiveKit.of(withNormal));
         if (m.shapeId() >= 100000L && skillAdapter != null) {
             long heroId = m.shapeId() / 10L;
             if (heroId == 51502L || heroId == 51519L || heroId == 52513L || heroId == 43517L) {

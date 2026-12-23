@@ -155,9 +155,9 @@ public class OriginalSupportVehicleService {
     }
 
     /**
-     * I2 — Cộng dồn thuộc tính Chiến Xa cho toàn bộ đội hình ra trận:
-     * - TAB_SupportUpgrade Lv.0..strengLevel (6 HP phẳng, 7 Công phẳng — chuẩn UIMyHeroHelpUp.lua:24-31)
-     * - TAB_SupportReform giai đoạn hiện tại (11 Công%, 105 Chính xác%, 102 Bạo kích%, 103 Kháng bạo% — Luật 100)
+     * I2 — Cộng dồn thuộc tính cường hóa Chiến Xa cho toàn bộ đội hình ra trận:
+     * TAB_SupportUpgrade Lv.0..strengLevel (6 HP phẳng, 7 Công phẳng — chuẩn UIMyHeroHelpUp.lua:24-31).
+     * Buff cải tạo (Công/Chính xác/Bạo kích/Kháng bạo) chỉ duy trì 2 hiệp đầu trận nên nằm ở {@link #buildCombatSpec}.
      */
     @Transactional(readOnly = true)
     public Map<Integer, Long> computeVehicleAttrMap(Long playerId) {
@@ -165,15 +165,15 @@ public class OriginalSupportVehicleService {
         OriginalSupportState st = stateRepo.findByPlayerId(playerId).orElse(null);
         if (st == null) return Map.of();
         int sLv = st.getVehicleStrengLevel();
-        int rLv = st.getVehicleReformLevel();
-        if (sLv <= 0 && rLv <= 0) return Map.of();
-        return collectVehicleAttrs(sLv, rLv);
+        if (sLv <= 0 && st.getVehicleReformLevel() <= 0) return Map.of();
+        return collectVehicleAttrs(sLv);
     }
 
     /**
      * Dựng đặc tả Chiến Xa đưa vào chiến đấu (UIFight.lua + TAB_SupportReform):
      * - modelId/name/animation cho Spine `uieffect_<modelId>` & hiệu ứng buff đầu trận `uieffect_241` (`animation_1..4`)
      * - reinforcementSpdBonusPct: thuộc tính 13 (`1200..3000` bps = `+12%..30%` tốc độ cho anh hùng Viện Quân thứ 6)
+     * - openingBuff: Công/Chính xác/Bạo kích/Kháng bạo toàn đội trong 2 hiệp đầu (TAB_Skill 202001..202010)
      */
     @Transactional(readOnly = true)
     public CombatEngineService.SupportVehicleCombatSpec buildCombatSpec(Long playerId) {
@@ -195,8 +195,20 @@ public class OriginalSupportVehicleService {
                 }
             }
         }
+        Map<Integer, Double> team = new HashMap<>();
+        if (rf != null) {
+            for (Pair p : rf.teamAttrs()) team.merge(p.id(), p.val() / 10_000.0, Double::sum);
+        }
+        CombatUnit.OpeningBuff opening = new CombatUnit.OpeningBuff(
+                team.getOrDefault(11, 0.0), team.getOrDefault(105, 0.0),
+                team.getOrDefault(102, 0.0), team.getOrDefault(103, 0.0));
         return new CombatEngineService.SupportVehicleCombatSpec(
-                sLv, rLv, modelId, name, animation, effectDesc, reliefSpdPct);
+                sLv, rLv, modelId, name, animation, effectDesc, reliefSpdPct, opening);
+    }
+
+    /** % công toàn đội 2 hiệp đầu theo cấp sao Viện Quân (TAB_SupportAtt, TAB_Skill 203001). */
+    public double reliefTeamAtkPct(int star) {
+        return catalog.reliefTeamAtkPct(star);
     }
 
     /** Trả ID instance tướng thứ 6 (Viện Quân) đã lưu cho đội hình chính (lineupType = 1). */
@@ -208,16 +220,12 @@ public class OriginalSupportVehicleService {
                 .orElse(null);
     }
 
-    private Map<Integer, Long> collectVehicleAttrs(int strengLv, int reformLv) {
+    private Map<Integer, Long> collectVehicleAttrs(int strengLv) {
         Map<Integer, Long> acc = new LinkedHashMap<>();
         for (UpgradeDef u : catalog.upgrades()) {
             if (u.lv() <= strengLv) {
                 for (Pair pair : u.attributes()) acc.merge(pair.id(), pair.val(), Long::sum);
             }
-        }
-        ReformDef rf = catalog.reform(reformLv);
-        if (rf != null) {
-            for (Pair pair : rf.teamAttrs()) acc.merge(pair.id(), pair.val(), Long::sum);
         }
         return acc;
     }
@@ -283,7 +291,7 @@ public class OriginalSupportVehicleService {
         ReformDef curRf = catalog.reform(rLv);
         ReformDef nextRf = catalog.reform(rLv + 1);
 
-        Map<Integer, Long> totalMap = collectVehicleAttrs(sLv, rLv);
+        Map<Integer, Long> totalMap = collectVehicleAttrs(sLv);
         List<AttrDto> totalAttrs = toAttrDtos(totalMap);
 
         Map<Integer, Long> deltaMap = new LinkedHashMap<>();

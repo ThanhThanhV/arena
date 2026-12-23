@@ -484,6 +484,11 @@ public class OriginalPveService {
         if (st.getTowerFloor() < need) throw new IllegalStateException("Cung Hades mở khi vượt " + need + " tầng Tháp Vô Tận.");
     }
 
+    /** Chữ của một mục tiêu sao TAB_PurgatoryTask. */
+    public String starTaskText(int taskId) {
+        return taskText(taskId);
+    }
+
     private String taskText(int taskId) {
         var t = pve.purgatoryTask(taskId);
         if (t == null) return "#" + taskId;
@@ -575,7 +580,7 @@ public class OriginalPveService {
     }
 
     /** Kiểm tra điều kiện sao TAB_PurgatoryTask trên kết quả trận. */
-    boolean starTaskMet(int taskId, BattleReportDto sim, PlayerProfile p) {
+    public boolean starTaskMet(int taskId, BattleReportDto sim, PlayerProfile p) {
         var t = pve.purgatoryTask(taskId);
         if (t == null) return false;
         var mine = sim.initialUnits().stream().filter(u -> u.playerSide()).toList();

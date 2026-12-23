@@ -17,8 +17,19 @@ public final class RankDtos {
             String scoreLabel,
             String subtitle,
             String avatarKey,
-            boolean mine
+            boolean mine,
+            /** Khung đầu tướng đang đeo (HeadFrameIcon), mặc định 1. */
+            int avatarFrameIcon,
+            /** Hình tượng đứng trên bục top 3; null = không có (Guild NPC). */
+            String modelId,
+            /** Giá trị cột cuối của bảng, viết đúng như bản gốc (tên ải, số tầng...). */
+            String valueText,
+            /** Chỉ có ở bảng Guild. */
+            RankGuildDto guild
     ) {
+    }
+
+    public record RankGuildDto(Long leaderId, String leaderName, int memberCount, int memberLimit, long totalPower) {
     }
 
     public record RankBoardSummaryDto(
@@ -50,8 +61,13 @@ public final class RankDtos {
             String title,
             int myRank,
             String myScoreLabel,
-            List<RankEntryDto> entries
+            List<RankEntryDto> entries,
+            /** Dòng "Bản thân" (bảng Guild: guild của tôi); null = chưa có guild. */
+            RankEntryDto me
     ) {
+        public RankBoardDetailDto(String type, String title, int myRank, String myScoreLabel, List<RankEntryDto> entries) {
+            this(type, title, myRank, myScoreLabel, entries, null);
+        }
     }
 
     public record RankRewardMilestoneDto(

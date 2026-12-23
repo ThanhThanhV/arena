@@ -161,6 +161,7 @@ export async function playVideoReplayById(videoId, { onAfterWatch = null } = {})
             if (typeof onAfterWatch === 'function') onAfterWatch(v);
             await playBattle(res.report, {
                 host: document.getElementById('classicRoot'),
+                ground: { SPAR: 100, ARENA: 5000, CAMPAIGN: 1001, TOWER: 2000, BOSS: 6002 }[v.category],
                 title: v.modeTitle || 'Phát lại trận đấu',
                 playerName: v.ownerName || 'Phe Ta',
                 enemyName: v.enemyName || 'Phe Địch',

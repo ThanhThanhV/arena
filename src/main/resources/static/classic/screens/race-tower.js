@@ -409,6 +409,7 @@ async function startBattle() {
         const towerName = detail?.info?.name || 'Tháp Hệ';
         await playBattle(report, {
             host: document.getElementById('classicRoot'),
+            ground: 2010 + (Number(currentRaceType) || 1),
             title: report.stageTitle || towerName,
             playerName: state.data?.profile?.username || 'Bạn',
             onClose: async () => {

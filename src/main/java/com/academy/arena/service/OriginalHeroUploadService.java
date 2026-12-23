@@ -90,6 +90,7 @@ public class OriginalHeroUploadService {
     private ResonanceSlotRepository resonanceSlotRepo;
     private OriginalModeLineupRepository modeLineupRepo;
     private OriginalHeroExpansionStateRepository expansionRepo;
+    private OriginalAidRefundService aidRefundService;
     private OriginalHeroProgressionCatalog progressionCatalog;
     private OriginalVipService vipService;
     private OriginalItemStackRepository itemStackRepo;
@@ -97,6 +98,11 @@ public class OriginalHeroUploadService {
     @Autowired(required = false)
     public void setResonanceSlotRepo(ResonanceSlotRepository resonanceSlotRepo) {
         this.resonanceSlotRepo = resonanceSlotRepo;
+    }
+
+    @Autowired(required = false)
+    public void setAidRefundService(OriginalAidRefundService aidRefundService) {
+        this.aidRefundService = aidRefundService;
     }
 
     @Autowired(required = false)
@@ -202,6 +208,9 @@ public class OriginalHeroUploadService {
             // I13 + Luật 21 #5: khôi phục cấp/đột phá gốc từ Cộng Hưởng trước khi tính hoàn tài nguyên (không gây hoàn ảo, không CD)
             restoreAndClearResonance(p.getId(), h);
             appendInvestedRefund(sendBackRewards, h);
+            if (aidRefundService != null) {
+                aidRefundService.refund(p, h);
+            }
             loadoutService.unequipEverythingFromHero(p.getId(), h.getId());
             if (expansionRepo != null) {
                 expansionRepo.deleteByHeroInstanceId(h.getId());

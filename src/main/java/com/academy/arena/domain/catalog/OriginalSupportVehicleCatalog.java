@@ -55,6 +55,8 @@ public class OriginalSupportVehicleCatalog {
         }
     }
 
+    /** {@code TAB_SupportAtt[mã sao]} → {@code TAB_Buffer 201001..201011}: % công toàn đội theo cấp sao tướng Viện Quân. */
+    private final NavigableMap<Integer, Long> reliefAtkBpsByStar;
     private final List<UpgradeDef> upgrades;
     private final Map<Integer, UpgradeDef> upgradeByLv;
     private final List<ReformDef> reforms;
@@ -111,6 +113,12 @@ public class OriginalSupportVehicleCatalog {
         rfList.sort(Comparator.comparingInt(ReformDef::lv));
         this.reforms = List.copyOf(rfList);
         this.reformByLv = Collections.unmodifiableMap(rfMap);
+
+        NavigableMap<Integer, Long> reliefAtk = new TreeMap<>();
+        for (JsonNode n : root.path("supportAtt")) {
+            reliefAtk.put(n.path("star").asInt(), n.path("atkBps").asLong());
+        }
+        this.reliefAtkBpsByStar = Collections.unmodifiableNavigableMap(reliefAtk);
     }
 
     private static List<Pair> readPairs(JsonNode arr) {
@@ -134,6 +142,12 @@ public class OriginalSupportVehicleCatalog {
             if (v > 0) out.add(v);
         }
         return List.copyOf(out);
+    }
+
+    /** Tỉ lệ cộng công toàn đội đầu trận nhờ Viện Quân (0.01 ở 5 sao … 0.11 ở mã sao 23); dưới 5 sao trả 0. */
+    public double reliefTeamAtkPct(int star) {
+        var e = reliefAtkBpsByStar.floorEntry(star);
+        return e == null ? 0.0 : e.getValue() / 10_000.0;
     }
 
     public List<UpgradeDef> upgrades() { return upgrades; }

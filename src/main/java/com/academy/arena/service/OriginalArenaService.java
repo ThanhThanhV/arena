@@ -109,7 +109,7 @@ public class OriginalArenaService {
 
     /** PERF-3: thời gian giữ lực chiến/ảnh tướng đội phòng thủ của người chơi khác cho màn hiển thị. */
     static final Duration DEFENSE_SUMMARY_TTL = Duration.ofSeconds(30);
-    private record DefenseSummaryKey(Long playerId, String pattern, String slotsJson) { }
+    private record DefenseSummaryKey(Long playerId, String pattern, String slotsJson, Long reliefId) { }
     private final Cache<DefenseSummaryKey, Optional<RivalDto>> defenseSummaryCache = Caffeine.newBuilder()
             .expireAfterWrite(DEFENSE_SUMMARY_TTL)
             .maximumSize(5_000)
@@ -277,7 +277,7 @@ public class OriginalArenaService {
         int scoreBefore = st.getScore();
 
         long seed = rng.nextLong();
-        BattleReportDto report = combatEngine.simulate(
+        BattleReportDto report = combatEngine.simulateVersus(
                 0,
                 "ARENA_" + rivalKey,
                 "Đấu Trường vs " + opp.summary().name(),
@@ -287,11 +287,8 @@ public class OriginalArenaService {
                 myTeam.aura(),
                 opp.enemyAura(),
                 seed,
-                myTeam.artifactSpec(),
-                myTeam.duelDiskSpec(),
-                myTeam.supportSpec(),
-                myTeam.vehicleSpec(),
-                myTeam.reinforcementUnit()
+                CombatEngineService.SideLoadout.of(myTeam),
+                opp.loadout()
         );
         final Long recordedVideoId = videoService != null
                 ? videoService.recordBattle(me, "ARENA", "Đấu Trường vs " + opp.summary().name(), opp.summary().name(), report)
@@ -559,12 +556,14 @@ public class OriginalArenaService {
         st.setDefensePattern(pattern.name());
         st.setDefenseSlotsJson(writeJson(cleanIds));
         stateRepo.save(st);
-        syncRankDefenseModeLineup(me.getId(), pattern, cleanIds);
+        Long reliefId = req.reliefHeroId();
+        if (reliefId != null && (!owned.contains(reliefId) || seen.contains(reliefId))) reliefId = null;
+        syncRankDefenseModeLineup(me.getId(), pattern, cleanIds, reliefId);
         return buildOverview(me, st);
     }
 
     /** Tích hợp I4 + I13: đồng bộ đội hình Phòng Thủ Đấu Trường vào {@code original_mode_lineups} (loại 6 RANKDEF). */
-    private void syncRankDefenseModeLineup(Long playerId, FormationPattern pattern, List<Long> slotIds) {
+    private void syncRankDefenseModeLineup(Long playerId, FormationPattern pattern, List<Long> slotIds, Long reliefId) {
         if (modeLineupRepo == null) return;
         OriginalModeLineup lineup = modeLineupRepo
                 .findByPlayerIdAndLineupType(playerId, OriginalLineupType.RANKDEF.getCode())
@@ -578,11 +577,14 @@ public class OriginalArenaService {
         for (int i = 0; i < FormationPattern.MAX_TEAM_SIZE; i++) {
             lineup.setSlotInstanceId(i, i < slotIds.size() ? slotIds.get(i) : null);
         }
+        lineup.setReliefInstanceId(reliefId);
         lineup.setUpdatedAt(Instant.now());
         modeLineupRepo.save(lineup);
     }
 
-    private record ResolvedDefense(FormationPattern pattern, List<Long> slotIds, String slotsJson) { }
+    /** @param ownRelief true khi đội thủ lưu riêng trong original_mode_lineups (reliefId null = không xếp Viện Quân) */
+    private record ResolvedDefense(FormationPattern pattern, List<Long> slotIds, String slotsJson,
+                                   Long reliefId, boolean ownRelief) { }
 
     /**
      * Đọc đội hình phòng thủ ưu tiên từ {@code original_mode_lineups} (RANKDEF=6 — tự dọn khi tướng bị tiêu hao I13),
@@ -605,13 +607,13 @@ public class OriginalArenaService {
                     if (id != null) hasAny = true;
                 }
                 if (hasAny) {
-                    return new ResolvedDefense(pat, ids, writeJson(ids));
+                    return new ResolvedDefense(pat, ids, writeJson(ids), saved.getReliefInstanceId(), true);
                 }
             }
         }
         FormationPattern pat = parsePattern(st.getDefensePattern());
         List<Long> ids = parseLongList(st.getDefenseSlotsJson());
-        return new ResolvedDefense(pat, ids, st.getDefenseSlotsJson());
+        return new ResolvedDefense(pat, ids, st.getDefenseSlotsJson(), null, false);
     }
 
     // ------------------------------------------------------------------ Helpers
@@ -882,10 +884,10 @@ public class OriginalArenaService {
             if (otherProf == null) continue;
             ResolvedDefense otherDef = resolveDefense(otherProf.getId(), otherSt);
             DefenseSummaryKey key = new DefenseSummaryKey(
-                    otherProf.getId(), otherDef.pattern().name(), otherDef.slotsJson());
+                    otherProf.getId(), otherDef.pattern().name(), otherDef.slotsJson(), otherDef.reliefId());
             Optional<RivalDto> template = defenseSummaryCache.get(key, k -> {
                 CombatTeamBuilderService.TeamBuild defBuild = teamBuilder.buildOriginalDefenseEnemyTeam(
-                        otherProf, otherDef.pattern(), otherDef.slotIds());
+                        otherProf, otherDef.pattern(), otherDef.slotIds(), otherDef.reliefId(), otherDef.ownRelief());
                 if (defBuild == null || defBuild.units().isEmpty()) return Optional.empty();
                 return Optional.of(opponentFactory.buildRealOpponent(otherProf, otherSt, 0, defBuild).summary());
             });
@@ -918,7 +920,7 @@ public class OriginalArenaService {
             if (otherProf == null) continue;
             ResolvedDefense otherDef = resolveDefense(otherProf.getId(), otherSt);
             CombatTeamBuilderService.TeamBuild defBuild = teamBuilder.buildOriginalDefenseEnemyTeam(
-                    otherProf, otherDef.pattern(), otherDef.slotIds());
+                    otherProf, otherDef.pattern(), otherDef.slotIds(), otherDef.reliefId(), otherDef.ownRelief());
             if (defBuild == null || defBuild.units().isEmpty()) continue;
             BuiltOpponent built = opponentFactory.buildRealOpponent(otherProf, otherSt, idx++, defBuild);
             pool.put(built.summary().rivalKey(), built);
@@ -939,7 +941,8 @@ public class OriginalArenaService {
         ResolvedDefense def = resolveDefense(me.getId(), st);
         FormationPattern pat = def.pattern();
         List<Long> slotIds = def.slotIds();
-        CombatTeamBuilderService.TeamBuild defTeam = teamBuilder.buildOriginalDefenseEnemyTeam(me, pat, slotIds);
+        CombatTeamBuilderService.TeamBuild defTeam = teamBuilder.buildOriginalDefenseEnemyTeam(
+                me, pat, slotIds, def.reliefId(), def.ownRelief());
         if (defTeam == null) defTeam = fallbackTeam;
         List<HeroPreviewDto> heroes = new ArrayList<>();
         long power = 0L;

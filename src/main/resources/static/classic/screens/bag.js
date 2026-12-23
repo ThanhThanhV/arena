@@ -15,7 +15,7 @@ import { openNativeTreasureTips } from './original-hero-popups.js';
 export { hasHvbvUi };
 
 const ROMAN = ['', 'I', 'II', 'III', 'IV'];
-const RELIC_QUALITY = { COMMON: 1, RARE: 2, EPIC: 3, LEGENDARY: 5, PERFECT: 6 };
+const RELIC_QUALITY = { COMMON: 2, RARE: 2, EPIC: 3, LEGENDARY: 4, PERFECT: 4 }; // TAB_Item.Quality: Thường 2, Ưu Tú 3, Hoàn Mỹ 4
 const QUALITY_TEXT = ['#ffffff', '#4ade80', '#38bdf8', '#c084fc', '#fb923c', '#f87171', '#facc15'];
 // Khớp G_ItemAll:icon trong APK: chỉ thẻ tướng / mảnh tướng (ItemType 5001/5002) dùng HeroHead/herohead_<icon>.png; các vật phẩm khác (kể cả icon 1402101..1710100) dùng Item/item_<icon>.png
 function originalItemIconUrl(it) {

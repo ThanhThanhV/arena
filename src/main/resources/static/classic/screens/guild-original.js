@@ -370,6 +370,7 @@ export async function openGuildCopies(syncHall) {
             const report = { ...res.battle, originalAward: res.rewards };
             await playBattle(report, {
                 host: document.getElementById('classicRoot'),
+                ground: 4000,
                 title: `PB Guild • ${copySnap.name}`,
                 playerName: state.data?.profile?.username || 'Bạn',
                 enemyName: copySnap.bossName,
@@ -650,6 +651,7 @@ export async function openGuildWorldBoss(syncHall) {
             const report = { ...res.battle, originalAward: res.rewards };
             await playBattle(report, {
                 host: document.getElementById('classicRoot'),
+                ground: 4003,
                 title: `Thủ Lĩnh Guild • ${bossSnap.bossName}`,
                 playerName: state.data?.profile?.username || 'Bạn',
                 enemyName: bossSnap.bossName,

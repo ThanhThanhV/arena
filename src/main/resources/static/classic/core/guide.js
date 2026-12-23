@@ -20,6 +20,7 @@ const state = {
 
 let loadPromise = null;
 let activeSession = null;
+let guideGate = null; // trả false khi đang dẫn đường theo nhiệm vụ (core/journey.js)
 const registry = new Map();
 
 function normalizeKey(raw) {
@@ -79,6 +80,10 @@ export function shouldShowGuide(featureKey) {
     const k = normalizeKey(featureKey);
     if (!k) return false;
     return state.effectiveEnabled && !state.completed.has(k);
+}
+
+export function setGuideGate(fn) {
+    guideGate = fn;
 }
 
 export function isGuideActive() {
@@ -455,7 +460,7 @@ export async function showFeatureGuide(featureKey, stepsOrConfig, options = {}) 
 
     if (!options.force) {
         await loadGuideState(false);
-        if (!shouldShowGuide(key)) return false;
+        if (!shouldShowGuide(key) || (guideGate && !guideGate())) return false;
     }
 
     if (activeSession) {
@@ -467,7 +472,7 @@ export async function showFeatureGuide(featureKey, stepsOrConfig, options = {}) 
     if (options.delayMs > 0) {
         await new Promise((r) => setTimeout(r, options.delayMs));
         if (options.root && !options.root.isConnected) return false;
-        if (!options.force && !shouldShowGuide(key)) return false;
+        if (!options.force && (!shouldShowGuide(key) || (guideGate && !guideGate()))) return false;
         if (activeSession && !options.force) return false;
     } else if (options.root && !options.root.isConnected) {
         return false;

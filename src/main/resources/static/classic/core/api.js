@@ -50,7 +50,7 @@ function getCachePolicy(url, options) {
         return { ttl: Math.max(0, options.cacheTtlMs), isStatic: Boolean(options.staticCache) };
     }
     if (url.startsWith('/api/chat')
-        || url.startsWith('/api/auth/me')
+        || url.startsWith('/api/auth/')
         || url.startsWith('/api/campaign/idle-battle')
         || url.startsWith('/api/guide')) {
         return { ttl: 0, isStatic: false };
@@ -119,7 +119,7 @@ async function rawFetchJson(url, options = {}, retriedCsrf = false) {
     if (isMutating) {
         let csrf = getCookie('XSRF-TOKEN');
         if (!csrf) {
-            await fetch('/api/auth/me', { credentials: 'same-origin' });
+            await fetch('/api/auth/session', { credentials: 'same-origin' }); // chỉ để lấy cookie CSRF; khác /me ở chỗ không tạo Khách
             csrf = getCookie('XSRF-TOKEN');
         }
         if (csrf) {
@@ -140,7 +140,7 @@ async function rawFetchJson(url, options = {}, retriedCsrf = false) {
         ...fetchOpts,
     });
     if (res.status === 403 && isMutating && !retriedCsrf) {
-        await fetch('/api/auth/me', { credentials: 'same-origin' });
+        await fetch('/api/auth/session', { credentials: 'same-origin' }); // chỉ để lấy cookie CSRF; khác /me ở chỗ không tạo Khách
         return rawFetchJson(url, options, true);
     }
     // GET song song lần đầu trong ngày có thể đụng khoá lạc quan (HTTP 409) khi server tạo/reset bản ghi ngày → thử lại 1 lần
@@ -175,6 +175,7 @@ async function requestJson(url, options = {}) {
         try {
             const data = await rawFetchJson(url, options, false);
             invalidateApiCache();
+            if (typeof document !== 'undefined') document.dispatchEvent(new CustomEvent('classic:api-write', { detail: { url } }));
             return data;
         } catch (err) {
             // Dù lỗi vẫn tăng seq nhẹ nếu server có thể đã thay đổi trạng thái một phần
@@ -390,6 +391,17 @@ export const GameApi = {
         { method: 'POST' }
     ),
     // Shop Đặc Biệt (Topmenu sảnh: 9 danh mục hộp tự chọn & Ấn Ký Vàng ngẫu nhiên)
+    // Trận Chiến Chén Thánh, Kho Báu Đế Vương, Cửa Hàng Bảo Khí
+    getGrailWar: () => requestJson('/api/original/grail/war'),
+    challengeGrailWar: (stage, level) => requestJson(`/api/original/grail/war/${stage}/${level}/challenge`, { method: 'POST' }),
+    sweepGrailWar: (stage, level) => requestJson(`/api/original/grail/war/${stage}/${level}/sweep`, { method: 'POST' }),
+    buyGrailFight: () => requestJson('/api/original/grail/war/buy', { method: 'POST' }),
+    claimGrailStarBox: (stage, pos) => requestJson(`/api/original/grail/war/${stage}/box/${pos}`, { method: 'POST' }),
+    getGrailFete: () => requestJson('/api/original/grail/fete'),
+    drawGrailFete: (count) => requestJson(`/api/original/grail/fete/draw?count=${count}`, { method: 'POST' }),
+    claimGrailFeteBox: (pos) => requestJson(`/api/original/grail/fete/box/${pos}`, { method: 'POST' }),
+    getGrailShop: (suit) => requestJson(`/api/original/grail/shop/${suit}`),
+    buyGrailGoods: (goodsId, count) => requestJson(`/api/original/grail/shop/goods/${goodsId}/buy?count=${count}`, { method: 'POST' }),
     getSpecialShop: () => requestJson('/api/original/special-shop'),
     buySpecialShop: ({ categoryId, choiceId = null, quantity = 1 }) => requestJson('/api/original/special-shop/buy', {
         method: 'POST',
@@ -596,6 +608,8 @@ export const GameApi = {
     unlockPassPremium: () => requestJson('/api/battle-pass/unlock-premium', { method: 'POST' }),
     buyPassLevel: () => requestJson('/api/battle-pass/buy-level', { method: 'POST' }),
     // Nhóm 3: Bạn bè, Chat, thành viên Bang hội, thẻ người chơi khác
+    getPlayerView: (id) => requestJson(`/api/original/players/${id}/view`),
+    getPlayerHeroView: (id, heroId) => requestJson(`/api/original/players/${id}/heroes/${heroId}`),
     getPlayerCard: (id) => requestJson(`/api/profile-card/player/${id}`),
     getFriends: () => requestJson('/api/friends'),
     searchFriends: (q) => requestJson(`/api/friends/search?q=${encodeURIComponent(q || '')}`),
@@ -687,6 +701,11 @@ export const GameApi = {
 
     // Epic 9: Quests, Welfare, VIP, Giftcode & Auth
     getAuthMe: () => requestJson('/api/auth/me'),
+    /** {authenticated, username, hasGuest} — không tạo hồ sơ Khách như /me. */
+    getAuthSession: () => requestJson('/api/auth/session'),
+    issueLoginToken: () => requestJson('/api/auth/token', { method: 'POST' }),
+    loginWithToken: (token) => requestJson('/api/auth/token/login', { method: 'POST', body: JSON.stringify({ token }) }),
+    revokeLoginToken: (token) => requestJson('/api/auth/token/revoke', { method: 'POST', body: JSON.stringify({ token }) }),
     registerAccount: (username, password, displayName, keepGuestProgress = false) => requestJson('/api/auth/register', {
         method: 'POST',
         body: JSON.stringify({ username, password, displayName, keepGuestProgress })
@@ -807,6 +826,13 @@ export const GameApi = {
     // C6 / F22: Hệ thống Thần Khí gốc (artifact_pb / TAB_Artifact* / Chúc Phúc / Giải Phong Ấn / Ain Grande)
     getOriginalArtifacts: () => requestJson('/api/original/artifacts'),
     unlockOriginalArtifact: (id) => requestJson(`/api/original/artifacts/${id}/unlock`, { method: 'POST' }),
+    claimArtifactOpenTask: (id, taskId) => requestJson(`/api/original/artifacts/${id}/tasks/${taskId}/claim`, { method: 'POST' }),
+    // Thần Khí Ảo Hóa (UIMagicMagically)
+    getArtifactSkins: () => requestJson('/api/original/artifacts/skins'),
+    activateArtifactSkin: (type) => requestJson(`/api/original/artifacts/skins/${type}/activate`, { method: 'POST' }),
+    trialArtifactSkin: (type) => requestJson(`/api/original/artifacts/skins/${type}/trial`, { method: 'POST' }),
+    levelUpArtifactSkin: (type, cost) => requestJson(`/api/original/artifacts/skins/${type}/level-up?cost=${cost}`, { method: 'POST' }),
+    wearArtifactSkin: (id, type) => requestJson(`/api/original/artifacts/${id}/skin?type=${type}`, { method: 'POST' }),
     equipOriginalArtifact: (id) => requestJson(`/api/original/artifacts/${id}/equip`, { method: 'POST' }),
     levelUpOriginalArtifact: (id, oneKey = false) => requestJson(`/api/original/artifacts/${id}/level-up?oneKey=${oneKey ? 'true' : 'false'}`, { method: 'POST' }),
     skillUpOriginalArtifact: (id) => requestJson(`/api/original/artifacts/${id}/skill-up`, { method: 'POST' }),
@@ -848,6 +874,19 @@ export const GameApi = {
 
     // C1: Đấu Trường gốc (arena_pb / TAB_QualifyingReward + TAB_Thumbsup + TAB_SimpleShop[1007])
     getOriginalArena: () => requestJson('/api/original/arena'),
+    // Giải Vô Địch Chiến Đấu mỗi ngày (UIArenaHigh)
+    getChampion: () => requestJson('/api/original/arena/champion', { noCache: true }),
+    getChampionBracket: () => requestJson('/api/original/arena/champion/bracket', { noCache: true }),
+    getChampionMatch: (id) => requestJson(`/api/original/arena/champion/matches/${id}`, { noCache: true }),
+    getChampionReplay: (id) => requestJson(`/api/original/arena/champion/matches/${id}/replay`),
+    getChampionRank: () => requestJson('/api/original/arena/champion/rank', { noCache: true }),
+    getChampionRewards: () => requestJson('/api/original/arena/champion/rewards'),
+    getChampionLogs: () => requestJson('/api/original/arena/champion/logs', { noCache: true }),
+    getChampionGuesses: () => requestJson('/api/original/arena/champion/guesses', { noCache: true }),
+    guessChampion: (matchId, atk, amount) => requestJson(`/api/original/arena/champion/guess?matchId=${matchId}&atk=${atk}&amount=${amount}`, { method: 'POST' }),
+    praiseChampion: (key) => requestJson(`/api/original/arena/champion/praise/${encodeURIComponent(key)}`, { method: 'POST' }),
+    getChampionBullets: (after = 0) => requestJson(`/api/original/arena/champion/bullets?after=${after}`, { noCache: true }),
+    sendChampionBullet: (text) => requestJson('/api/original/arena/champion/bullets', { method: 'POST', body: JSON.stringify({ text }) }),
     refreshOriginalArena: () => requestJson('/api/original/arena/refresh', { method: 'POST' }),
     inspectOriginalArenaRival: (rivalKey) => requestJson(`/api/original/arena/rivals/${encodeURIComponent(rivalKey)}`),
     buyOriginalArenaTickets: (count = 1) => requestJson(`/api/original/arena/tickets/buy?count=${count}`, { method: 'POST' }),
@@ -859,9 +898,9 @@ export const GameApi = {
     claimOriginalArenaDailyReward: () => requestJson('/api/original/arena/daily-reward/claim', { method: 'POST' }),
     claimOriginalArenaSeasonReward: () => requestJson('/api/original/arena/season-reward/claim', { method: 'POST' }),
     praiseOriginalArena: (targetKey) => requestJson(`/api/original/arena/praise/${encodeURIComponent(targetKey)}`, { method: 'POST' }),
-    updateOriginalArenaDefense: (formationPattern, slotHeroIds) => requestJson('/api/original/arena/defense', {
+    updateOriginalArenaDefense: (formationPattern, slotHeroIds, reliefHeroId = null) => requestJson('/api/original/arena/defense', {
         method: 'PUT',
-        body: JSON.stringify({ formationPattern, slotHeroIds })
+        body: JSON.stringify({ formationPattern, slotHeroIds, reliefHeroId })
     }),
 
     // A13: Phụ Linh / Đúc Hồn gốc (UIEquipSoul, TAB_ForgeOpen + TAB_ForgeLevel)
@@ -941,20 +980,22 @@ export const GameApi = {
         `/api/original-heroes/loadout/runes/${sigilId}/refine`,
         { method: 'POST' }
     ),
-    washOriginalRelic: (relicId, highMode = false, preview = false) => requestJson(
-        `/api/original-heroes/loadout/relics/${relicId}/wash?highMode=${highMode ? 'true' : 'false'}&preview=${preview ? 'true' : 'false'}`,
+    getOriginalRelic: (relicId) => requestJson(`/api/original-heroes/loadout/relics/${relicId}`),
+    getOriginalRelicExchangeTargets: (relicId) => requestJson(`/api/original-heroes/loadout/relics/${relicId}/exchange-targets`),
+    washOriginalRelic: (relicId, lockedLines = []) => requestJson(
+        `/api/original-heroes/loadout/relics/${relicId}/wash${lockedLines.length ? `?lock=${lockedLines.join(',')}` : ''}`,
         { method: 'POST' }
     ),
     replaceOriginalRelic: (relicId) => requestJson(
         `/api/original-heroes/loadout/relics/${relicId}/replace`,
         { method: 'POST' }
     ),
-    synthesizeOriginalRelic: (relicId) => requestJson(
-        `/api/original-heroes/loadout/relics/${relicId}/synthesize`,
+    synthesizeOriginalRelic: (relicId, fodders, keep) => requestJson(
+        `/api/original-heroes/loadout/relics/${relicId}/synthesize?fodders=${fodders.join(',')}&keep=${encodeURIComponent(keep.join(','))}`,
         { method: 'POST' }
     ),
-    exchangeOriginalRelic: (relicId, targetSet) => requestJson(
-        `/api/original-heroes/loadout/relics/${relicId}/exchange?targetSet=${encodeURIComponent(targetSet)}`,
+    exchangeOriginalRelic: (relicId, targetConfigId) => requestJson(
+        `/api/original-heroes/loadout/relics/${relicId}/exchange?targetConfigId=${targetConfigId}`,
         { method: 'POST' }
     ),
     sellOriginalRelic: (relicId) => requestJson(
@@ -1009,7 +1050,8 @@ export const GameApi = {
     levelUpHeroExclusive: (heroInstanceId, times = 1) => requestJson(`/api/original-heroes/expansions/${heroInstanceId}/exclusive/level-up?times=${times}`, { method: 'POST' }),
     gradeUpHeroExclusive: (heroInstanceId) => requestJson(`/api/original-heroes/expansions/${heroInstanceId}/exclusive/grade-up`, { method: 'POST' }),
     selectHeroAidTree: (heroInstanceId, tree) => requestJson(`/api/original-heroes/expansions/${heroInstanceId}/aid/tree?tree=${tree}`, { method: 'POST' }),
-    activateHeroAidNode: (heroInstanceId) => requestJson(`/api/original-heroes/expansions/${heroInstanceId}/aid/activate`, { method: 'POST' }),
+    activateHeroAidNode: (heroInstanceId, heroIds = []) => requestJson(`/api/original-heroes/expansions/${heroInstanceId}/aid/activate${heroIds.length ? `?heroIds=${heroIds.join(',')}` : ''}`, { method: 'POST' }),
+    selectHeroAidSkill: (heroInstanceId, starId, index) => requestJson(`/api/original-heroes/expansions/${heroInstanceId}/aid/skill?starId=${starId}&index=${index}`, { method: 'POST' }),
     upgradeHeroFollower: (heroInstanceId) => requestJson(`/api/original-heroes/expansions/${heroInstanceId}/follower/upgrade`, { method: 'POST' }),
     rollHeroFollower: (heroInstanceId, lockedSlots = []) => requestJson(
         `/api/original-heroes/expansions/${heroInstanceId}/follower/roll`,

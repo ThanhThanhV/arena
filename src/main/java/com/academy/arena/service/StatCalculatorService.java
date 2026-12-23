@@ -656,11 +656,6 @@ public class StatCalculatorService {
                     spdMult += p;
                     spdFlat += (int) Math.round(code.getSecondaryValue(grade));
                 }
-                case SLUGGISH -> {
-                    hpMult += p;
-                    spdMult -= code.getSecondaryValue(grade);
-                }
-                case TENACITY -> hpMult += p;
                 case FURY_CRIT -> critFlat += p;
                 case BRUTAL_CRIT -> critDamage = Math.min(3.40, critDamage + p);
                 case ARMOR_PIERCE -> armorPierce = Math.min(0.75, armorPierce + p);
@@ -670,8 +665,6 @@ public class StatCalculatorService {
                 case IRON_WILL -> effectResist = Math.min(0.85, effectResist + p);
                 case CONTROL_HIT -> effectHit = Math.min(0.95, effectHit + p);
                 case SACRED_MEND -> healBonus = Math.min(1.00, healBonus + p);
-                case DIVINE_PARDON -> atkMult += p;
-                case SOUL_BANISH -> atkMult += code.getSecondaryValue(grade);
                 case DAMAGE_AMP, ARCANE_POWER -> atkFlat += Math.round(code.getSecondaryValue(grade));
                 default -> {
                 }
@@ -693,6 +686,34 @@ public class StatCalculatorService {
                 damageBonus, damageReduction, effectHit, effectResist, lifeSteal, healBonus,
                 power
         );
+    }
+
+    /**
+     * Thiên phú cộng % HP / Công / Tốc "trong chiến đấu" (Thần Xá, Xua Hồn IV, Chậm Chạp, Kiên Cường): TAB_Skill không có
+     * thuộc tính, TAB_Effect tính trên chỉ số tổng → gọi SAU mọi nguồn chỉ số khác, không đổi chỉ số màn tướng và lực chiến.
+     *
+     * @param ignoreSluggishSlow Chậm Chạp vẫn cộng HP nhưng không trừ tốc độ (Vũ Khí Độc Quyền Thor / Asuka Bậc 4)
+     */
+    public static HeroStatsDto applyInBattleTalents(HeroStatsDto s, Map<TalentCode, Integer> skills, boolean ignoreSluggishSlow) {
+        int sluggish = skills.getOrDefault(TalentCode.SLUGGISH, 0);
+        double hpMult = 1.0 + primaryOf(skills, TalentCode.SLUGGISH) + primaryOf(skills, TalentCode.TENACITY);
+        int banish = skills.getOrDefault(TalentCode.SOUL_BANISH, 0);
+        double atkMult = 1.0 + primaryOf(skills, TalentCode.DIVINE_PARDON)
+                + (banish > 0 ? TalentCode.SOUL_BANISH.getSecondaryValue(banish) : 0.0);
+        double spdMult = sluggish > 0 && !ignoreSluggishSlow ? 1.0 - TalentCode.SLUGGISH.getSecondaryValue(sluggish) : 1.0;
+        if (hpMult == 1.0 && atkMult == 1.0 && spdMult == 1.0) {
+            return s;
+        }
+        return new HeroStatsDto(Math.min(MAX_SAFE_STAT, Math.round(s.hp() * hpMult)), Math.min(MAX_SAFE_STAT, Math.round(s.atk() * atkMult)),
+                s.def(), (int) Math.max(1L, Math.round(s.spd() * spdMult)), s.critRate(),
+                s.critResist(), s.critDamage(), s.accuracy(), s.dodge(), s.armorPierce(),
+                s.damageBonus(), s.damageReduction(), s.effectHit(), s.effectResist(), s.lifeSteal(), s.healBonus(),
+                s.combatPower());
+    }
+
+    private static double primaryOf(Map<TalentCode, Integer> skills, TalentCode code) {
+        int grade = skills.getOrDefault(code, 0);
+        return grade > 0 ? code.getPrimaryValue(grade) : 0.0;
     }
 
     public HeroStatsDto applyRelics(HeroStatsDto stats, List<RelicInstance> relics) {

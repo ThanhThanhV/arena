@@ -23,8 +23,8 @@ const fmt = (n) => Number(n || 0).toLocaleString('vi-VN');
 const setBg = (el, url) => { if (el) el.style.backgroundImage = url ? `url('${url}')` : ''; };
 const headUrl = (modelId) => modelId ? `${ICON}HeroHead/herohead_${modelId}.png` : '';
 const drawUrl = (modelId) => modelId ? `${ICON}HeroDraw/herodraw_${modelId}.png` : '';
-const RELIC_QUALITY = { COMMON: 1, RARE: 2, EPIC: 3, LEGENDARY: 5, PERFECT: 6 };
-const RELIC_SLOT_LABEL = { CROWN: 'Vương Miện', PENDANT: 'Mặt Dây', TOME: 'Thư Cổ', CHALICE: 'Chén Thánh' };
+const RELIC_QUALITY = { COMMON: 2, RARE: 2, EPIC: 3, LEGENDARY: 4, PERFECT: 4 }; // TAB_Item.Quality: Thường 2, Ưu Tú 3, Hoàn Mỹ 4
+const RELIC_SLOT_LABEL = { CHALICE: 'Chủ Thủ', TOME: 'Phụ Thủ', CROWN: 'Lễ Trang', PENDANT: 'Trang Sức' };
 const ROMAN = ['', 'I', 'II', 'III', 'IV'];
 
 const POPUP_CSS = `
@@ -1125,10 +1125,11 @@ export async function openNativeTreasureList(instanceId, slot, equippedRelic, ca
         row.text('Text_name', `${dispName}${r.enhanceLevel ? ' +' + r.enhanceLevel : ''}`);
         row.text('Text_project', `${r.originalSetName || r.setName} • ${r.gradeName} • ${r.stars}★`);
         row.text('Text_base', 'Cơ bản:');
-        row.text('Text_random', 'Tẩy luyện:');
+        row.text('Text_random', 'Ngẫu nhiên:');
         row.hide('Image_light');
         row.hide('Text_nodata');
 
+        const isAtk = /Công/.test(r.baseStatText || '');
         const fillAtt = (listEl, label, val, ic) => {
             if (!listEl || !attrTpl) return;
             listEl.innerHTML = '';
@@ -1142,7 +1143,8 @@ export async function openNativeTreasureList(instanceId, slot, equippedRelic, ca
                 h.textContent = label;
                 h.style.color = '#4a280a';
                 h.style.textShadow = 'none';
-                h.style.width = val ? '145px' : '196px';
+                h.style.width = val ? '145px' : '206px';
+                h.style.fontSize = String(label).length > 24 ? '15px' : '';
                 h.style.whiteSpace = 'nowrap';
                 h.style.overflow = 'hidden';
                 h.style.textOverflow = 'ellipsis';
@@ -1158,8 +1160,8 @@ export async function openNativeTreasureList(instanceId, slot, equippedRelic, ca
             }
             listEl.appendChild(a);
         };
-        fillAtt(row.el('ListView_base'), r.baseStatText || `${r.stars}★`, r.enhanceLevel ? `+${r.enhanceLevel}` : '', 2);
-        fillAtt(row.el('ListView_random'), r.subStatText || 'Chưa tẩy luyện', '', 3);
+        fillAtt(row.el('ListView_base'), r.baseStatText || `${r.stars}★`, r.enhanceLevel ? `+${r.enhanceLevel}` : '', isAtk ? 3 : 2);
+        fillAtt(row.el('ListView_random'), r.subStatText || 'Không có', '', 3);
         ['Text_name', 'Text_project', 'Text_base', 'Text_random'].forEach(n => {
             const e = row.el(n); if (e) { e.style.color = '#4a280a'; e.style.textShadow = 'none'; }
         });
@@ -1223,225 +1225,8 @@ export async function openNativeTreasureList(instanceId, slot, equippedRelic, ca
     ui.text('Text_no_list_des', `Túi chưa có Bảo Khí ô ${slotLabel} rảnh`);
 }
 
-// =====================================================================
-// 9. UITipsTreasure — Popup Chi tiết Bảo Khí gốc (xem / Tẩy luyện + Lưu / Hợp thành 3→1 / Hoán đổi bộ / Thay / Tháo / Phân giải)
-// =====================================================================
-const TREASURE_WASH_RULE_74_SECTIONS = [
-    {
-        heading: 'Tẩy Luyện & Chế Tác Bảo Khí (TAB_Rule 74)',
-        lines: [
-            '1. Tẩy Thường (50 KC) hoặc Tẩy Cao Cấp (200 KC, tỉ lệ chỉ số cao hơn) roll bản xem trước thuộc tính phụ theo TAB_TreasureRandomAtt.',
-            '2. Thuộc tính cũ vẫn được giữ nguyên cho đến khi bấm [Lưu] (TREASURE_REPLACE) để thay thế.',
-            '3. Hợp Thành 3→1 (TREASURE_SYNTHESIS): ghép 1 Bảo Khí chính + 2 Bảo Khí chưa mặc cùng bộ, cùng ô, cùng phẩm & sao để tăng +1★ (tối đa 4★).',
-            '4. Hoán Đổi Bộ (TREASURE_EXCHANGE): Bảo Khí phẩm Truyền Thuyết / Hoàn Mỹ tốn 100 KC để đổi sang bộ Bảo Khí khác cùng ô & sao.',
-        ],
-    },
-];
-
-const RELIC_EXCHANGE_SETS = [
-    { code: 'CRIMSON_FLAME', label: 'Hỏa Diệm (Liệt Diễm)' },
-    { code: 'VOID_AEGIS', label: 'Mộ Quang (Hư Không)' },
-    { code: 'STORM_TEMPEST', label: 'Song Nhẫn (Cuồng Phong)' },
-    { code: 'CELESTIAL_GRACE', label: 'Thánh Đường (Thiên Giới)' },
-];
-
-export async function openNativeTreasureTips(instanceId, relic, activeBonuses, onSwap, onDone) {
-    ensurePopupCss();
-    const ui = await openHvbvScreen('UITipsTreasure');
-    ['Panel_four_button', 'Panel_five_button', 'Panel_two_button', 'Panel_reson', 'Panel_random', 'Panel_skill_1', 'Panel_describe'].forEach(n => ui.hide(n));
-    const qBtn = ui.el('Button_question');
-    if (qBtn) {
-        qBtn.classList.remove('hvu-hide');
-        ui.click(qBtn, () => openRuleModal({ title: 'Quy tắc Bảo Khí', sections: TREASURE_WASH_RULE_74_SECTIONS }));
-    }
-    const isEquippedMode = instanceId != null;
-    let curRelic = { ...relic };
-
-    const tipsBox = ui.el('Panel_tips_show');
-    const mkBarBtn = (label, bg, border, onClick, disabled = false) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'hv-click hvu-clickable';
-        b.textContent = label;
-        b.disabled = disabled;
-        b.style.cssText = `flex:1 1 0;min-width:0;height:40px;padding:0 6px;border-radius:10px;border:1.5px solid ${border};`
-            + `background:${bg};color:#fff;font:800 14px/1 HVBV-UTM,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.75);`
-            + `cursor:${disabled ? 'not-allowed' : 'pointer'};opacity:${disabled ? '.5' : '1'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto`;
-        b.onclick = (ev) => { ev.stopPropagation(); if (!disabled) onClick(); };
-        return b;
-    };
-
-    let actionWrap = tipsBox?.querySelector('.hv-tre-actions');
-    if (tipsBox && !actionWrap) {
-        actionWrap = document.createElement('div');
-        actionWrap.className = 'hv-tre-actions';
-        actionWrap.style.cssText = 'position:absolute;left:14px;bottom:10px;width:400px;display:flex;flex-direction:column;gap:6px;z-index:12;pointer-events:auto';
-        tipsBox.appendChild(actionWrap);
-    }
-
-    const redrawTips = () => {
-        mountItem(ui.el('Panel_item'), relicCell(curRelic));
-        const dispName = curRelic.originalName || `${curRelic.slotName} • ${curRelic.setName}`;
-        const nameEl = ui.text('Text_equip_name', `${dispName}${curRelic.enhanceLevel ? ' +' + curRelic.enhanceLevel : ''}`);
-        if (nameEl) {
-            nameEl.style.width = '276px';
-            nameEl.style.fontSize = '19px';
-            nameEl.style.whiteSpace = 'normal';
-            nameEl.style.lineHeight = '1.2';
-        }
-        ui.text('Text_equip_type', 'Loại:');
-        ui.text('Text_type_show', `${curRelic.originalSlotName || curRelic.slotName} (${curRelic.gradeName})`);
-        ui.text('Text_suit_name', curRelic.originalSetName || curRelic.setName);
-
-        const list = ui.el('ListView_2');
-        const attTpl = ui.el('Panel_basic_att');
-        ['Panel_basic', 'Panel_suits', 'Panel_basic_att', 'Panel_suits_att_1', 'Panel_suits_att_2'].forEach(n => ui.hide(n));
-        if (list && attTpl) {
-            list.innerHTML = '';
-            list.style.height = '312px';
-            list.style.bottom = '112px';
-            list.style.gap = '4px';
-            const lines = [
-                ['Cơ bản:', curRelic.baseStatText || curRelic.statSummary || `${curRelic.gradeName} ${curRelic.stars}★`, 2],
-                ['Tẩy luyện:', curRelic.subStatText || 'Chưa tẩy luyện (50 KC / 200 KC)', 3],
-                ...(curRelic.pendingSubStatText ? [['Chờ lưu:', `${curRelic.pendingSubStatText} (bấm Lưu để thay)`, 106]] : []),
-                ['Cường hóa:', `${curRelic.stars}★ • +${curRelic.enhanceLevel || 0}${curRelic.washCount ? ` • Đã tẩy ${curRelic.washCount} lần` : ''}`, 4],
-                ...(activeBonuses || []).map(b => ['Bộ:', b, 102]),
-            ];
-            lines.forEach(([k, v, ic]) => {
-                const r = document.createElement('div');
-                r.className = 'hvu';
-                r.style.cssText = 'position:relative;left:0;bottom:auto;transform:none;width:396px;min-height:38px;height:auto;display:flex;align-items:flex-start;gap:10px;padding:6px 8px;box-sizing:border-box;border-bottom:1px solid rgba(110,72,24,.15);';
-                const img = document.createElement('div');
-                img.style.cssText = `flex:0 0 26px;width:26px;height:26px;background-image:url('${uiTex(`icon_uiattribute_attribute_${ic}.png`)}');background-size:contain;background-repeat:no-repeat;background-position:center;margin-top:1px;`;
-                const nm = document.createElement('div');
-                nm.textContent = k;
-                nm.style.cssText = 'flex:0 0 96px;width:96px;font:700 17px/1.3 HVBV-UTM,sans-serif;color:#4a280a;text-shadow:none;white-space:nowrap;';
-                const val = document.createElement('div');
-                val.textContent = v;
-                val.style.cssText = `flex:1 1 auto;font:700 17px/1.3 HVBV-UTM,sans-serif;color:${k === 'Chờ lưu:' ? '#15803d' : '#8a3b00'};text-shadow:none;white-space:normal;word-break:break-word;`;
-                r.append(img, nm, val);
-                list.appendChild(r);
-            });
-        }
-
-        if (actionWrap) {
-            actionWrap.innerHTML = '';
-            const row1 = document.createElement('div');
-            row1.style.cssText = 'display:flex;gap:6px;width:100%';
-            const doWash = (highMode) => withActionLock(async () => {
-                try {
-                    const res = await GameApi.washOriginalRelic(curRelic.id, highMode, true);
-                    if (res?.relic) curRelic = { ...curRelic, ...res.relic };
-                    await refreshState({ force: true });
-                    redrawTips();
-                    showToast(res.message || 'Tẩy luyện Bảo Khí thành công!');
-                    if (onDone) await onDone();
-                } catch (err) { showToast(err.message || 'Không tẩy luyện được Bảo Khí', true); }
-            });
-            row1.appendChild(mkBarBtn('Tẩy (50 KC)', 'linear-gradient(180deg,#3b82f6,#1d4ed8)', '#93c5fd', () => doWash(false)));
-            row1.appendChild(mkBarBtn('Tẩy Cao (200 KC)', 'linear-gradient(180deg,#a855f7,#7e22ce)', '#e9d5ff', () => doWash(true)));
-            if (curRelic.pendingSubStatText) {
-                row1.appendChild(mkBarBtn('Lưu Tẩy', 'linear-gradient(180deg,#22c55e,#15803d)', '#86efac', () => withActionLock(async () => {
-                    try {
-                        const res = await GameApi.replaceOriginalRelic(curRelic.id);
-                        if (res?.relic) curRelic = { ...curRelic, ...res.relic };
-                        await refreshState({ force: true });
-                        redrawTips();
-                        showToast(res.message || 'Đã lưu thuộc tính Tẩy Luyện!');
-                        if (onDone) await onDone();
-                    } catch (err) { showToast(err.message || 'Không lưu được Tẩy Luyện', true); }
-                })));
-            }
-            actionWrap.appendChild(row1);
-
-            const row2 = document.createElement('div');
-            row2.style.cssText = 'display:flex;gap:6px;width:100%';
-            if (Number(curRelic.stars || 1) < 4) {
-                row2.appendChild(mkBarBtn('Hợp Thành 3→1', 'linear-gradient(180deg,#f59e0b,#b45309)', '#fde68a', () => withActionLock(async () => {
-                    try {
-                        const res = await GameApi.synthesizeOriginalRelic(curRelic.id);
-                        if (res?.relic) curRelic = { ...curRelic, ...res.relic };
-                        await refreshState({ force: true });
-                        redrawTips();
-                        showToast(res.message || 'Hợp thành Bảo Khí thành công!');
-                        if (onDone) await onDone();
-                        await showRewardPopup(res, { title: 'HỢP THÀNH BẢO KHÍ', subtitle: res.message || '' });
-                    } catch (err) { showToast(err.message || 'Chưa đủ 2 Bảo Khí cùng loại để hợp thành 3→1', true); }
-                })));
-            }
-            if (curRelic.grade === 'LEGENDARY' || curRelic.grade === 'PERFECT') {
-                row2.appendChild(mkBarBtn('Đổi Bộ (100 KC)', 'linear-gradient(180deg,#0ea5e9,#0369a1)', '#7dd3fc', async () => {
-                    const others = RELIC_EXCHANGE_SETS.filter(s => s.code !== curRelic.setType);
-                    const nextSet = others[0];
-                    if (!nextSet) return;
-                    const ok = await openComicConfirmModal({
-                        ribbonPrefix: 'Hoán Đổi',
-                        ribbonAccent: 'Bảo Khí',
-                        title: `Đổi sang bộ ${nextSet.label}?`,
-                        desc: `Tiêu hao 100 Kim Cương để chuyển [${dispName}] sang cùng vị trí & sao của bộ ${nextSet.label}.`,
-                        confirmLabel: 'Hoán Đổi (100 KC)',
-                        cancelLabel: 'Hủy',
-                        confirmTone: 'amber',
-                    });
-                    if (!ok) return;
-                    withActionLock(async () => {
-                        try {
-                            const res = await GameApi.exchangeOriginalRelic(curRelic.id, nextSet.code);
-                            if (res?.relic) curRelic = { ...curRelic, ...res.relic };
-                            await refreshState({ force: true });
-                            redrawTips();
-                            showToast(res.message || 'Hoán đổi Bảo Khí thành công!');
-                            if (onDone) await onDone();
-                            await showRewardPopup(res, { title: 'HOÁN ĐỔI BẢO KHÍ', subtitle: res.message || '' });
-                        } catch (err) { showToast(err.message || 'Không hoán đổi được Bảo Khí', true); }
-                    });
-                }));
-            }
-            if (isEquippedMode) {
-                row2.appendChild(mkBarBtn('Tháo', 'linear-gradient(180deg,#ef4444,#b91c1c)', '#fca5a5', () => withActionLock(async () => {
-                    try {
-                        await GameApi.unequipOriginalRelic(instanceId, curRelic.id);
-                        showToast(`Đã tháo ${dispName}`);
-                        ui.close();
-                        if (onDone) await onDone();
-                    } catch (err) { showToast(err.message || 'Không tháo được Bảo Khí', true); }
-                })));
-                if (onSwap) {
-                    row2.appendChild(mkBarBtn('Đổi', 'linear-gradient(180deg,#d97706,#92400e)', '#fcd34d', () => {
-                        ui.close();
-                        onSwap();
-                    }));
-                }
-            } else {
-                row2.appendChild(mkBarBtn('Phân Giải', 'linear-gradient(180deg,#ef4444,#991b1b)', '#fca5a5', async () => {
-                    const ok = await openComicConfirmModal({
-                        ribbonPrefix: 'Phân Giải',
-                        ribbonAccent: 'Bảo Khí',
-                        title: `Phân giải ${dispName}?`,
-                        desc: 'Bảo Khí chưa mặc sẽ bị xóa và hoàn trả Vàng + Tinh Hoa Bảo Khí (1059) vào Túi đồ.',
-                        confirmLabel: 'Phân Giải',
-                        cancelLabel: 'Hủy',
-                        confirmTone: 'red',
-                    });
-                    if (!ok) return;
-                    withActionLock(async () => {
-                        try {
-                            const res = await GameApi.sellOriginalRelic(curRelic.id);
-                            showToast(res.message || 'Đã phân giải Bảo Khí!');
-                            await refreshState({ force: true });
-                            ui.close();
-                            if (onDone) await onDone();
-                            await showRewardPopup(res, { title: 'PHÂN GIẢI BẢO KHÍ', subtitle: dispName });
-                        } catch (err) { showToast(err.message || 'Không phân giải được Bảo Khí', true); }
-                    });
-                }));
-            }
-            actionWrap.appendChild(row2);
-        }
-    };
-    redrawTips();
-}
+// 9. UITipsTreasure và các thao tác Bảo Khí: xem screens/relic-popups.js
+export { openNativeTreasureTips } from './relic-popups.js';
 
 // =====================================================================
 // 10. UIMyHeroTreasureAdd — Popup Tổng cộng dồn Bảo Khí gốc
@@ -1460,7 +1245,7 @@ export async function openNativeTreasureAdd(equippedRelics, activeBonuses) {
             ...(equippedRelics || []).map(r => [
                 r.originalName || `${r.slotName} (${r.setName})`,
                 `${r.baseStatText || `${r.gradeName} ${r.stars}★`}${r.subStatText ? ` • ${r.subStatText}` : ''}`,
-                2
+                /Công/.test(r.baseStatText || '') ? 3 : 2
             ]),
             ...(activeBonuses || []).map(b => ['Hiệu ứng bộ', b, 102]),
         ];

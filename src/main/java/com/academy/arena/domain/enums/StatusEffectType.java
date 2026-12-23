@@ -27,7 +27,48 @@ public enum StatusEffectType {
     HEAL_BLOCK("Cấm Hồi", "🚫", false, false, false),
     // Thiên phú gốc: Khiêu Khích (buộc đánh vào người khiêu khích) / Giáng Trị (giảm % trị liệu nhận)
     PROVOKED("Bị Khiêu Khích", "📢", false, true, false),
-    HEAL_REDUCE("Giảm Trị Liệu", "🥀", false, false, false);
+    HEAL_REDUCE("Giảm Trị Liệu", "🥀", false, false, false),
+    // TAB_Buffer Type 41 / 69 / 63
+    CRIT_DOWN("Giảm Bạo Kích", "📉", false, false, false),
+    MAGIC_GUARD_DOWN("Giảm Miễn ST Ma Pháp", "🔮", false, false, false),
+    BLIND("Mù", "🌫️", false, false, false),
+    // Trạng thái do Vũ Khí Độc Quyền thêm vào — TAB_Buffer Type 112 / 113 / 128 / 47 / 81 / 21
+    ACC_UP("Tăng Chính Xác", "🎯", true, false, false),
+    PHYS_GUARD_UP("Tăng Miễn Vật Lý", "🛡️", true, false, false),
+    PHYS_DMG_UP("Tăng ST Vật Lý", "⚔️", true, false, false),
+    GUARD_DOWN("Giảm Miễn S.Thương", "💢", false, false, false),
+    PHYS_GUARD_DOWN("Tăng Chịu ST Vật Lý", "💢", false, false, false),
+    INNER_BLEED("Nội Thương", "🩸", false, false, true),
+    // TAB_Buffer Type 77 / 70 / 1024 / 82 / 122 / 140
+    SHOCK("Cảm Điện", "⚡", false, false, false),
+    SEAL("Phong Ấn", "🔒", false, false, false),
+    ICE_FIELD("Kết Giới Hàn Băng", "❄️", false, false, false),
+    CRIT_RES_DRAIN("Hấp Thụ Kháng Bạo", "🎯", false, false, false),
+    REISHI_MARK("Ấn Ký Reishi", "✴️", false, false, false),
+    TIME_STOP("Dừng Thời Gian", "⏱️", false, true, false),
+    // Nội tại riêng của tướng (HeroPassiveKit) — TAB_Buffer Type 86 / 25 / 141 / 135 / 83 / 143 / 144 / 124 / 125 / 126 / 127 / 62
+    GUARD_ARMOR("Giáp Uy Trang", "🛡️", true, false, false),
+    LIFE_STEAL_UP("Tăng Hút HP", "🩸", true, false, false),
+    HIGH("HIGH", "🧛", true, false, false),
+    ABN_GUARD_UP("Tăng Phòng ST Khác Thường", "🛡️", true, false, false),
+    CROWN("Vương Miện Lấp Lánh", "👑", true, false, false),
+    DIVINE_RELEASE("Giải Phóng Thần Lực", "✨", true, false, false),
+    HAKI("Haki Vũ Trang", "🖤", true, false, false),
+    PIRATE_KING("Vua Hải Tặc", "🏴‍☠️", true, false, false),
+    HOLY_SEAL("Khắc Ấn Chữ Thánh", "✴️", true, false, false),
+    SOUL_TAKEN("Thu Hồi Linh Hồn", "👻", true, false, false),
+    HOLY_SLAY("Thánh Biệt", "☀️", true, false, false),
+    MAGIC_DMG_UP("Tăng ST Ma Pháp", "🔮", true, false, false),
+    DODGE_UP("Tăng Né Tránh", "💨", true, false, false),
+    // TAB_Buffer Type 133 / 116 / 65
+    DEATH_DELAY("Tử Vong Duyên Trì", "⏳", true, false, false),
+    GEASS("Geass", "👁️", false, false, false),
+    YOKAI_MARK("Ấn Ký Yêu Lực", "🌙", false, false, false),
+    // TAB_Buffer Type 75 / 74
+    MIKASA_MARK("Ấn Ký Mikasa", "🧣", true, false, false),
+    GOD_SLAYER_MARK("Ấn Ký Diệt Thần", "🔱", false, false, false),
+    // TAB_Buffer 11512110..11512180 (Mikasa — Bình Tĩnh Chống Địch): tăng bạo kích + miễn S.Thương, miễn dịch khống chế
+    CALM("Bình Tĩnh", "🧘", true, false, false);
 
     private final String displayName;
     private final String icon;
@@ -57,6 +98,11 @@ public enum StatusEffectType {
 
     public boolean isCrowdControl() {
         return crowdControl;
+    }
+
+    /** "Không thể thanh tẩy" (TAB_Buffer.BuffType = 3). */
+    public boolean isUncleansable() {
+        return this == ICE_FIELD || this == CRIT_RES_DRAIN || this == REISHI_MARK || this == TIME_STOP;
     }
 
     public boolean isDamageOverTime() {

@@ -787,9 +787,25 @@ export function heroItemCell(layout, o = {}) {
     const ic = q('Image_icon'); if (ic) ic.style.backgroundImage = o.icon ? `url('${o.icon}')` : '';
     const race = q('Image_race_type');
     if (race) { if (o.raceTex) race.style.backgroundImage = `url('${uiTex(o.raceTex)}')`; race.classList.toggle('hvu-hide', !o.raceTex); }
+    if (o.typeTex && race) {
+        // Icon phái ngay dưới icon hệ, cùng tâm x. common_28..31 ít viền trong suốt hơn common_33..37 (99/104 so với 47/60)
+        // nên khung 33 cho phần nhìn thấy cao bằng icon hệ khung 40.
+        const type = document.createElement('div');
+        type.className = 'hvu';
+        type.dataset.n = 'Image_hero_type';
+        type.title = o.typeName || '';
+        type.style.cssText = `left:2.5px;bottom:40px;width:33px;height:33px;background:url('${uiTex(o.typeTex)}') center/100% 100% no-repeat`;
+        race.after(type);
+    }
     const lv = q('Text_lv'); if (lv) lv.textContent = o.level ? String(o.level) : '';
-    ['Text_god_equip_quality', 'Text_num', 'Image_help', 'Image_help_player', 'Image_refer', 'Image_dead', 'Image_get', 'Image_line_team']
+    ['Text_god_equip_quality', 'Text_num', 'Image_help', 'Image_refer', 'Image_dead', 'Image_get', 'Image_line_team']
         .forEach(n => hide(n));
+    hide('Image_help_player', !o.relief);
+    const helpTag = q('Image_help_player');
+    if (o.relief && helpTag) {
+        // Cocos vẽ theo cỡ ảnh thật (common_204 = 29×25), tâm (84, 16); cỡ 113×31 trong CSB là của ảnh bản khác
+        Object.assign(helpTag.style, { left: '69.5px', bottom: '3.5px', width: '29px', height: '25px', zIndex: '6' });
+    }
     hide('Image_selected', !o.selected);
     hide('Image_lock_0', !o.locked);
     hide('Image_line', !o.deployed);

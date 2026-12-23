@@ -6,8 +6,9 @@ import { closeAllHvbvScreens, hasHvbvUi, hasOpenHvbvScreen, mountHvbvScreen, pre
 import { AudioEngine, openAudioSettings, playBgm, playButtonClick } from './engine/audio.js';
 import './engine/icon-pack.js';
 import { GameApi } from './core/api.js';
-import { initGuide, triggerFeatureGuide } from './core/guide.js';
+import { initGuide, isGuideActive, triggerFeatureGuide } from './core/guide.js';
 import { registerAllFeatureGuides } from './core/guide-catalog.js';
+import { initJourney, isJourneyGuiding } from './core/journey.js';
 import { fmtCompact, refreshHeader, refreshState, showToast, state } from './core/state.js';
 import { openHvbvSkillShop, renderHvbvBag } from './screens/bag.js';
 import { openHvbvRuneCompose, openHvbvSigilCraft } from './screens/sigil.js';
@@ -20,6 +21,7 @@ import { openGoldBuy, openMail, openShop, openShopCentre, openTasks, openWelfare
 import { openSpecialShop } from './screens/special-shop.js';
 import { openEightDays, openHunterLicense, openWarPass } from './screens/activity.js';
 import { openArena } from './screens/arena.js';
+import { openArenaMain, startChampionReminder } from './screens/arena-champion.js';
 import { openFriends } from './screens/friends.js';
 import { openRank } from './screens/rank.js';
 import { closeTower } from './screens/tower.js';
@@ -40,7 +42,13 @@ import { closeChat, openChat } from './screens/chat.js';
 import { closeVideo, openVideo } from './screens/video.js';
 import { closeStronger, openStronger, openStrongerRefer, openWorldLv, setStrongerNavigator } from './screens/stronger.js';
 import { setBattleNavigator } from './screens/battle.js';
+import { mountFpsMeter } from './engine/perf.js';
 import { openLoginModal, openSpaceProfile } from './screens/account.js';
+import { preloadBattleLoading } from './screens/battle-loading.js';
+import { warmTeam } from './screens/battle-preload.js';
+import { runLoginGate } from './screens/login.js';
+
+mountFpsMeter();
 
 const msgEl = document.getElementById('clMsg');
 const bagModal = document.getElementById('inventoryModal');
@@ -54,6 +62,7 @@ let lastCityDragAt = 0;
 let activeView = 'city';
 let openingView = null;
 const pendingPopups = new Set();
+let revealCityButton = () => {}; // kéo bản đồ Thành Chính tới một công trình
 
 function isElVisible(id) {
     const el = typeof id === 'string' ? document.getElementById(id) : id;
@@ -120,7 +129,9 @@ async function guardPopup(key, screenNames, openFn) {
 
 function scheduleIdlePrefetch() {
     const run = () => {
-        preloadHvbvLayouts(['UIHook', 'UIMyHeroBag', 'UIBag', 'UICall', 'UILine', 'UIArena', 'UISpace']);
+        preloadHvbvLayouts(['UIHook', 'UIMyHeroBag', 'UIBag', 'UICall', 'UILine', 'UIArena', 'UISpace', 'UIFight']);
+        preloadBattleLoading();
+        setTimeout(warmTeam, 1500); // sau khi sảnh đã vẽ xong
         GameApi.getOriginalHeroCollection().catch(() => {});
         GameApi.getChapter().catch(() => {});
     };
@@ -445,7 +456,10 @@ async function openGuildScreen() {
 }
 
 const openSummonScreen = () => guardPopup('summon', 'UICall', async () => { await openSummon(); triggerFeatureGuide('summon', { delayMs: 280 }); });
-const openArenaScreen = () => guardPopup('arena', ['UIArena', 'UIArenaMain'], async () => { await openArena(); triggerFeatureGuide('arena', { delayMs: 280 }); });
+const openArenaScreen = (page = 1) => guardPopup('arena', ['UIArena', 'UIArenaMain', 'UIArenaHigh'], () => openArenaMain({
+    page,
+    openQualifying: async () => { await openArena(); triggerFeatureGuide('arena', { delayMs: 280 }); },
+}));
 const openForgeScreen = () => guardPopup('forge', 'UIEquip', async () => { await openForge(); triggerFeatureGuide('forge', { delayMs: 280 }); });
 const openResonanceScreen = () => guardPopup('resonance', 'UIResonance', async () => { await openResonance(); triggerFeatureGuide('resonance', { delayMs: 280 }); });
 const openShopGuarded = () => guardPopup('shop', 'UIShop', openShop);
@@ -492,24 +506,32 @@ function labelAndWire(ui, isCity = false) {
         const suffix = f.btn.replace(/^Button_/, '');
         const nameEl = btn.querySelector('[data-n="Text_func_name"]') || btn.querySelector(`[data-n="Text_${suffix}"]`);
         if (nameEl) ui.text(nameEl, f.name);
-        const locked = playerLevel() < (f.openLv || 1);
-        btn.querySelectorAll('[data-n="Text_openlv"]').forEach(t => {
-            if (locked) {
-                ui.text(t, `Lv.${f.openLv} mở`);
-                t.classList.add('cl-lock-tag');
-                ui.show(t);
-            } else {
-                ui.hide(t);
+        // Khóa theo cấp phải vẽ lại khi lên cấp, nếu không người mới phải tải lại trang mới vào được chức năng vừa mở
+        let drawnLock = null;
+        const drawLock = () => {
+            const locked = playerLevel() < (f.openLv || 1);
+            if (locked === drawnLock) return;
+            drawnLock = locked;
+            btn.querySelectorAll('[data-n="Text_openlv"]').forEach(t => {
+                if (locked) {
+                    ui.text(t, `Lv.${f.openLv} mở`);
+                    t.classList.add('cl-lock-tag');
+                    ui.show(t);
+                } else {
+                    ui.hide(t);
+                }
+            });
+            // Khớp UICity.lua:791-876 — Image_lock (ui_city_9.png nền xám khóa) phải ẨN khi đã mở để hiện biển trắng viền vàng ui_city_8.png
+            btn.querySelectorAll('[data-n="Image_lock"]').forEach(img => {
+                ui.show(img, locked);
+            });
+            if (isCity && nameEl) {
+                nameEl.style.color = locked ? '#9c9c9c' : '#503132';
+                nameEl.style.fontWeight = '700';
             }
-        });
-        // Khớp UICity.lua:791-876 — Image_lock (ui_city_9.png nền xám khóa) phải ẨN khi đã mở để hiện biển trắng viền vàng ui_city_8.png
-        btn.querySelectorAll('[data-n="Image_lock"]').forEach(img => {
-            ui.show(img, locked);
-        });
-        if (isCity && nameEl) {
-            nameEl.style.color = locked ? '#9c9c9c' : '#503132';
-            nameEl.style.fontWeight = '700';
-        }
+        };
+        drawLock();
+        document.addEventListener('classic:state', drawLock);
         if (!isCity && f.ui === 'UIAdventure' && !btn.querySelector('.cl-adv-dot')) {
             const dot = document.createElement('span');
             dot.className = 'cl-adv-dot';
@@ -589,7 +611,7 @@ function labelAndWire(ui, isCity = false) {
         }
         ui.click(btn, () => {
             if (isCity && performance.now() - lastCityDragAt < 180) return;
-            if (locked) { showToast(`${f.name}: mở ở cấp ${f.openLv}.`, true); return; }
+            if (playerLevel() < (f.openLv || 1)) { showToast(`${f.name}: mở ở cấp ${f.openLv}.`, true); return; }
             const act = ACTIONS[f.btn] || (f.ui === 'UITower' ? openTowerScreen : f.ui === 'UIMagic' ? openMagicScreen : f.ui === 'UIAdventure' ? openAdventureScreen : f.ui === 'UIRisks' ? openRisksScreen : f.ui === 'UIChat' ? () => openChatGuarded() : f.ui === 'UIVideo' ? () => guardPopup('video', ['UIVideo', 'UIVideoRecords', 'UIVideoCollect'], openVideo) : f.ui === 'UIStronger' ? () => guardPopup('stronger', 'UIStronger', () => openStronger(2)) : f.ui === 'UIWorldLv' ? () => guardPopup('worldlv', 'UIWorldLv', openWorldLv) : f.ui === 'UILucky' ? openTreasureScreen : f.ui === 'UIHighCall' ? openFactionSummonScreen : f.ui === 'UISupport' ? openSupportScreen : f.ui === 'UIResonance' ? openResonanceScreen : f.ui === 'UIResearchChoice' ? () => guardPopup('research', 'UIResearchChoice', openResearchChoice) : f.ui === 'UIBackOff' ? () => guardPopup('backoff', 'UIBackOff', openBackOff) : f.ui === 'UIHeroUpload' ? () => guardPopup('hero_upload', 'UIHeroUpload', openHeroUpload) : f.ui === 'UIForceMain' ? openForceScreen : (f.ui === 'UIGuildHall' || f.ui === 'UIGuildHome') ? openGuildScreen : f.ui === 'UIFriend' ? openFriendsGuarded : f.ui === 'UIRank' ? openRankGuarded : f.ui === 'UIShopCentre' ? openShopCentreGuarded : null);
             if (f.ui !== 'UIGuildHall' && f.ui !== 'UIGuildHome') closeGuild();
             if (act) { act(); setActive(f.btn); }
@@ -631,7 +653,7 @@ function setupCitySubMenu(ui) {
         else if (target === 'hook') openBattle();
         else if (target === 'adventure') openAdventureScreen();
         else if (target === 'tasks') openTasksGuarded();
-        else if (target === 'arena') guardPopup('arena', 'UIArena', openArena);
+        else if (target === 'arena') openArenaScreen();
         else if (target === 'tower') openTowerScreen();
         else if (target === 'shop') openShopCentreGuarded();
         else if (target === 'welfare') guardPopup('welfare', 'UIWelfareTitleSign', openWelfare);
@@ -1051,18 +1073,21 @@ function renderTitle() {
 
 (async () => {
     window.__hvbvBootStarted = true;
+    let gate = null; // màn đăng nhập, che tới khi Thành Chính dựng xong
     try {
         if (!hasHvbvUi()) {
             setMsg('Không tải được gói giao diện gốc (/assets/hvbv-pack/ui). Vui lòng kiểm tra kết nối và tải lại trang.');
             return;
         }
+        const openShow = fetch('/assets/hvbv-pack/classic/openshow.json')
+            .then(r => (r.ok ? r.json() : null))
+            .catch(() => null);
+        gate = await runLoginGate(document.getElementById('classicRoot')).catch((e) => {
+            console.error('Không dựng được màn đăng nhập', e);
+            return null;
+        });
         setMsg('Đang kết nối máy chủ & tải cấu hình…');
-        const [openShowResult] = await Promise.all([
-            fetch('/assets/hvbv-pack/classic/openshow.json')
-                .then(r => (r.ok ? r.json() : null))
-                .catch(() => null),
-            refreshState(),
-        ]);
+        const [openShowResult] = await Promise.all([openShow, refreshState()]);
         functions = openShowResult?.functions || [];
 
         setMsg('Đang dựng Thành Chính…');
@@ -1077,6 +1102,7 @@ function renderTitle() {
         hudUi = hUi;
         titleUi = tUi;
     } catch (e) {
+        gate?.close();
         setMsg('Không khởi tạo được game: ' + (e?.message || e) + ' — hãy bấm tải lại trang.');
         return;
     }
@@ -1139,6 +1165,12 @@ function renderTitle() {
             });
         };
         applyPanT(panT);
+        revealCityButton = (el) => {
+            const shell = document.querySelector('.phone-shell').getBoundingClientRect();
+            const box = el.getBoundingClientRect();
+            const dx = (shell.left + shell.width / 2 - box.left - box.width / 2) * (720 / shell.width);
+            if (Math.abs(dx) > 40) applyPanT(panT + dx / CITY_SPAN_X);
+        };
         if (cityHost && parallaxLayers.length === 6) {
             let dragStartX = null;
             let startPanT = panT;
@@ -1313,13 +1345,28 @@ function renderTitle() {
             setTimeout(syncBagDot, 500);
         }
     }
-    if (cityUi && cityUi.el('Button_task')) cityUi.click('Button_task', () => openTasks());
     setCityMode(true);
     renderTitle();
     setActive('Button_btn_func6');
     playBgm('pick');
     registerAllFeatureGuides();
-    initGuide().then(() => triggerFeatureGuide('city', { delayMs: 450 }));
+    // Dẫn đường theo Nhiệm Vụ Chính trước; bài giới thiệu Thành Chính chỉ hiện khi không có gì để dẫn
+    initGuide()
+        .then(() => (cityUi ? initJourney({
+            ui: cityUi,
+            reveal: el => revealCityButton(el),
+            isOpen: (btn) => {
+                const f = functions.find(x => x.btn === btn || `Button_system_${x.ui}` === btn);
+                return !f || playerLevel() >= (f.openLv || 1);
+            },
+        }) : null))
+        .catch(() => {})
+        .then(() => triggerFeatureGuide('city', { delayMs: 450 }));
+    startChampionReminder({
+        canShow: () => activeView === 'city' && !hasOpenHvbvScreen() && !document.querySelector('.cb-root') && !isGuideActive() && !isJourneyGuiding()
+            && playerLevel() >= (functions.find(f => f.btn === 'Button_arena')?.openLv || 1),
+        go: () => openArenaScreen(2),
+    });
     document.addEventListener('classic:state', renderTitle);
     document.addEventListener('classic:city-visible', () => { activeView = 'city'; setCityMode(true); });
     document.addEventListener('classic:return-city', () => closeOverlays());
@@ -1336,5 +1383,6 @@ function renderTitle() {
         }
     });
     setMsg('');
+    gate?.close();
     scheduleIdlePrefetch();
 })();

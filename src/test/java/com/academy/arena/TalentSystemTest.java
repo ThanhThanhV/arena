@@ -132,7 +132,7 @@ class TalentSystemTest {
                 .andReturn();
         JsonNode equippedHero = objectMapper.readTree(equipRes.getResponse().getContentAsString());
         long hpGrade1 = equippedHero.get("stats").get("hp").asLong();
-        assertTrue(hpGrade1 > hpBefore);
+        assertEquals(hpBefore, hpGrade1, "Chậm Chạp chỉ tăng HP khi vào trận, không đổi HP màn tướng");
         assertTrue(equippedHero.get("stats").get("combatPower").asLong() > pwrBefore);
 
         // Cross-hero equip guard: equipping an item already worn by hero #1 onto hero #2 must return 409 Conflict
@@ -169,7 +169,7 @@ class TalentSystemTest {
         );
         assertEquals(totalBeforeMerge - 2, afterMerge.get("talentItems").size(), "3-to-1 merge must consume exactly 2 fodder copies");
         long hpGrade2 = findHeroNode(afterMerge, heroId).get("stats").get("hp").asLong();
-        assertTrue(hpGrade2 > hpGrade1, "Upgrading equipped SLUGGISH from Lv.1 to Lv.2 must increase HP");
+        assertEquals(hpGrade1, hpGrade2, "Nâng Chậm Chạp không đổi HP màn tướng");
 
         // Star up to 7★ and confirm equipping a second SLUGGISH in Slot 1 is blocked
         while (stars < 7) {

@@ -21,7 +21,7 @@ export function setStrongerNavigator(fn) {
     navigateHandler = typeof fn === 'function' ? fn : null;
 }
 
-function jumpTo(target, closeFn) {
+export function jumpTo(target, closeFn) {
     if (closeFn) closeFn();
     if (navigateHandler) navigateHandler(target);
 }

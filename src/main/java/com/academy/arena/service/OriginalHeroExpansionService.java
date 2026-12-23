@@ -3,6 +3,7 @@ package com.academy.arena.service;
 import com.academy.arena.domain.catalog.OriginalHeroCatalog;
 import com.academy.arena.domain.catalog.OriginalHeroExpansionCatalog;
 import com.academy.arena.domain.catalog.OriginalHeroExpansionCatalog.*;
+import com.academy.arena.domain.catalog.OriginalHeroProgressionCatalog;
 import com.academy.arena.domain.catalog.OriginalItemCatalog;
 import com.academy.arena.domain.entity.OriginalHeroExpansionState;
 import com.academy.arena.domain.entity.OriginalHeroInstance;
@@ -15,7 +16,9 @@ import com.academy.arena.service.OriginalDropService.ItemStack;
 import com.academy.arena.service.OriginalRewardService.GrantedItem;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,6 +42,7 @@ public class OriginalHeroExpansionService {
         }
     }
 
+    private OriginalHeroAwakeningService awakeningService;
     private final PlayerBootstrapService bootstrap;
     private final PlayerProfileRepository playerRepo;
     private final OriginalHeroInstanceRepository heroRepo;
@@ -47,8 +51,11 @@ public class OriginalHeroExpansionService {
     private final OriginalHeroCatalog heroCatalog;
     private final OriginalItemCatalog itemCatalog;
     private final OriginalRewardService rewards;
+    private final OriginalHeroProgressionCatalog progression;
     private final ObjectMapper mapper;
     private final boolean starterTestMode;
+    /** TAB_GlobleValue[10388]: số sao mở Cây Tà Ác. */
+    private static final int AID_EVIL_TREE_STAR = 23;
     private final boolean devKeepResources;
 
     public OriginalHeroExpansionService(
@@ -60,6 +67,7 @@ public class OriginalHeroExpansionService {
             OriginalHeroCatalog heroCatalog,
             OriginalItemCatalog itemCatalog,
             OriginalRewardService rewards,
+            OriginalHeroProgressionCatalog progression,
             ObjectMapper mapper,
             @Value("${academy.starter.test-mode:true}") boolean starterTestMode,
             @Value("${academy.dev.keep-resources:false}") boolean devKeepResources
@@ -72,9 +80,16 @@ public class OriginalHeroExpansionService {
         this.heroCatalog = heroCatalog;
         this.itemCatalog = itemCatalog;
         this.rewards = rewards;
+        this.progression = progression;
         this.mapper = mapper;
         this.starterTestMode = starterTestMode;
         this.devKeepResources = devKeepResources;
+    }
+
+    /** Lazy: OriginalHeroAwakeningService phụ thuộc vòng qua dịch vụ trang bị / chỉ số. */
+    @Autowired
+    public void setAwakeningService(@Lazy OriginalHeroAwakeningService awakeningService) {
+        this.awakeningService = awakeningService;
     }
 
     private PlayerProfile lockedPlayer() {
@@ -211,8 +226,7 @@ public class OriginalHeroExpansionService {
             return Map.of();
         }
         OriginalHeroInstance hero = heroRepo.findById(heroInstanceId).orElse(null);
-        int origHeroId = hero != null ? hero.getOriginalHeroId().intValue() : 0;
-        return collectAttrsFromState(st, origHeroId);
+        return hero == null ? Map.of() : collectAttrsFromState(st, hero);
     }
 
     public HeroExpansionBonus computeHeroBonus(Long heroInstanceId) {
@@ -224,11 +238,129 @@ public class OriginalHeroExpansionService {
             return new HeroExpansionBonus(0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         }
         OriginalHeroInstance hero = heroRepo.findById(heroInstanceId).orElse(null);
-        int origHeroId = hero != null ? hero.getOriginalHeroId().intValue() : 0;
-        return computeBonusFromState(st, origHeroId);
+        return hero == null ? new HeroExpansionBonus(0, 0, 0, 0, 0, 0, 0, 0, 0, 0) : computeBonusFromState(st, hero);
     }
 
-    private Map<Integer, Long> collectAttrsFromState(OriginalHeroExpansionState st, int origHeroId) {
+    /** Phần kỹ năng của các hệ mở rộng cần chạy trong trận (phần thuộc tính đã nằm trong computeHeroAttrMap). */
+    public record CombatExtras(Map<Integer, Integer> aidSkillLevels, double skill1ExtraCurseChance,
+                               List<Integer> exclusiveSkills) {
+        public CombatExtras(Map<Integer, Integer> aidSkillLevels, double skill1ExtraCurseChance) {
+            this(aidSkillLevels, skill1ExtraCurseChance, List.of());
+        }
+    }
+
+    /** Kỹ năng Vũ Khí Độc Quyền đang mở: mọi bậc đã đạt, khi vũ khí đủ cấp ghi trong u_Skill. */
+    private List<Integer> activeExclusiveSkills(OriginalHeroExpansionState st, int origHeroId) {
+        ExclusiveWeapon weapon = catalog.exclusiveForHero(origHeroId);
+        if (weapon == null || !st.isExclusiveActivated()) {
+            return List.of();
+        }
+        return catalog.exclusiveGrades(weapon.id()).stream()
+                .filter(g -> g.grade() <= st.getExclusiveGrade())
+                .flatMap(g -> g.skills().stream())
+                .filter(skill -> st.getExclusiveLevel() >= skill.val())
+                .map(Pair::id)
+                .toList();
+    }
+
+    /** Thor / Asuka Bậc 4: Thiên Phú Chậm Chạp không còn trừ tốc độ. */
+    public boolean ignoresSluggishSlow(Long heroInstanceId) {
+        return ExclusiveSkillCatalog.passives(computeCombatExtras(heroInstanceId).exclusiveSkills())
+                .contains(ExclusiveSkillCatalog.Passive.SLUGGISH_IMMUNE);
+    }
+
+    public CombatExtras computeCombatExtras(Long heroInstanceId) {
+        OriginalHeroExpansionState st = heroInstanceId == null ? null
+                : stateRepo.findByHeroInstanceId(heroInstanceId).orElse(null);
+        OriginalHeroInstance hero = st == null ? null : heroRepo.findById(heroInstanceId).orElse(null);
+        if (hero == null) {
+            return new CombatExtras(Map.of(), 0.0);
+        }
+        int origHeroId = hero.getOriginalHeroId().intValue();
+        Map<Integer, Integer> aid = new HashMap<>();
+        Integer aidGroup = catalog.aidGroupForHero(origHeroId);
+        if (aidGroup != null) {
+            for (AidSkill skill : activeAidSkills(st, aidGroup)) {
+                aid.put(skill.groupId(), skill.level());
+            }
+        }
+        List<Integer> exclusive = activeExclusiveSkills(st, origHeroId);
+        double extraCurse = exclusive.stream().mapToDouble(OriginalHeroExpansionService::exclusiveExtraCurseChance)
+                .max().orElse(0.0);
+        return new CombatExtras(aid, extraCurse, exclusive);
+    }
+
+    /** TAB_Skill Vũ Khí Độc Quyền Bậc 2: tỉ lệ kèm thêm 1 tầng Lời nguyền ở chiêu 1. */
+    private static double exclusiveExtraCurseChance(int skillId) {
+        return switch (skillId) {
+            case 15150221 -> 0.50; // Songoku: Kamehameha / Kaioken Kamehameha
+            case 15250121 -> 0.25; // Meliodas: Thần Thiên Trảm
+            case 15251321 -> 0.50; // Orochi: Trụ Linh Khí
+            default -> 0.0;
+        };
+    }
+
+    /**
+     * Mỗi nhóm kỹ năng hoàn thiện chỉ dùng 1 kỹ năng (UIAidProjectSkill.lua): mốc 5/19, 10/24, 14/28.
+     * Mốc Cây Tà Ác đã chọn thay cho mốc Cây Sự Sống cùng nhóm.
+     */
+    private List<AidSkill> activeAidSkills(OriginalHeroExpansionState st, int aidGroup) {
+        Map<Integer, Integer> chosen = readIntMap(st.getAidSkillsJson());
+        List<AidSkill> out = new ArrayList<>();
+        for (int[] pair : new int[][]{{19, 5}, {24, 10}, {28, 14}}) {
+            for (int starId : pair) {
+                AidNode node = aidSkillNode(aidGroup, starId);
+                int index = chosen.getOrDefault(starId, 0);
+                if (node == null || starId > st.getAidStarId() || index < 1 || index > node.skills().size()) continue;
+                AidSkill skill = catalog.aidSkill(node.skills().get(index - 1));
+                if (skill != null) out.add(skill);
+                break;
+            }
+        }
+        return out;
+    }
+
+    private AidNode aidSkillNode(int aidGroup, int starId) {
+        for (int tree = 1; tree <= 2; tree++) {
+            for (AidNode n : catalog.aidNodes(aidGroup, tree)) {
+                if (n.starId() == starId && !n.skills().isEmpty()) return n;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Thuộc tính 22–25 của Bổ Hoàn là "Tăng trưởng HP/Công/Thủ/Tốc", không phải điểm cộng thẳng.
+     * Quy đổi theo UIAidProject.lua: tăng trưởng × hệ số sao × hệ số đột phá × cấp (Thủ/Tốc chỉ nhân cấp).
+     */
+    private void addGrowthAttrs(Map<Integer, Long> sum, Map<Integer, Long> growth, OriginalHeroInstance hero) {
+        if (growth.isEmpty()) return;
+        List<Double> factors = growthFactors(hero);
+        double hp = factors.get(0);
+        double atk = factors.get(1);
+        double level = factors.get(2);
+        growth.forEach((attr, value) -> {
+            switch (attr) {
+                case 22 -> sum.merge(6, (long) (value * hp), Long::sum);
+                case 23 -> sum.merge(7, (long) (value * atk), Long::sum);
+                case 24 -> sum.merge(8, (long) (value * level), Long::sum);
+                case 25 -> sum.merge(9, (long) (value * level), Long::sum);
+                default -> sum.merge(attr, value, Long::sum);
+            }
+        });
+    }
+
+    private List<Double> growthFactors(OriginalHeroInstance hero) {
+        long id = hero.getOriginalHeroId();
+        var star = progression.getStarProgression(id, hero.getStars());
+        var brk = progression.getBreakthrough(id, hero.getBreakthrough());
+        double level = hero.getLevel() / 10000.0;
+        return List.of(level * star.racialLifeMultiple() / 10000.0 * brk.lifeMultiple() / 10000.0,
+                level * star.racialAttackMultiple() / 10000.0 * brk.attackMultiple() / 10000.0, level, level);
+    }
+
+    private Map<Integer, Long> collectAttrsFromState(OriginalHeroExpansionState st, OriginalHeroInstance hero) {
+        int origHeroId = hero.getOriginalHeroId().intValue();
         Map<Integer, Long> sum = new LinkedHashMap<>();
 
         // 1. Exclusive Weapon
@@ -238,15 +370,23 @@ public class OriginalHeroExpansionService {
             if (lv != null) addPairs(sum, lv.attributes());
             ExclusiveGrade gr = catalog.exclusiveGrade(ew.id(), st.getExclusiveGrade());
             if (gr != null) addPairs(sum, gr.attributes());
+            for (int skillId : activeExclusiveSkills(st, origHeroId)) {
+                addPairs(sum, catalog.exclusiveSkills().getOrDefault(skillId, List.of()));
+            }
         }
 
         // 2. AidProject
         Integer aidGroup = catalog.aidGroupForHero(origHeroId);
         if (aidGroup != null && st.getAidStarId() > 0) {
-            for (AidNode n : catalog.aidNodes(aidGroup, st.getAidTree())) {
+            Map<Integer, Long> growth = new LinkedHashMap<>();
+            for (AidNode n : catalog.aidNodes(aidGroup)) {
                 if (n.starId() <= st.getAidStarId()) {
-                    addPairs(sum, n.attributes());
+                    addPairs(growth, n.attributes());
                 }
+            }
+            addGrowthAttrs(sum, growth, hero);
+            for (AidSkill skill : activeAidSkills(st, aidGroup)) {
+                addPairs(sum, skill.attributes());
             }
         }
 
@@ -339,8 +479,8 @@ public class OriginalHeroExpansionService {
         return rewards.grant(p, stacks).items();
     }
 
-    private HeroExpansionBonus computeBonusFromState(OriginalHeroExpansionState st, int origHeroId) {
-        Map<Integer, Long> sum = collectAttrsFromState(st, origHeroId);
+    private HeroExpansionBonus computeBonusFromState(OriginalHeroExpansionState st, OriginalHeroInstance hero) {
+        Map<Integer, Long> sum = collectAttrsFromState(st, hero);
 
         long flatHp = sum.getOrDefault(2, 0L) + sum.getOrDefault(6, 0L) + sum.getOrDefault(22, 0L);
         long flatAtk = sum.getOrDefault(3, 0L) + sum.getOrDefault(7, 0L) + sum.getOrDefault(23, 0L);
@@ -371,18 +511,26 @@ public class OriginalHeroExpansionService {
         return buildOverview(p, hero, st);
     }
 
+    /** Hệ thống mở rộng của tướng thuộc người chơi khác: chỉ đọc, không tạo trạng thái mới. */
+    @Transactional(readOnly = true)
+    public OverviewDto viewOverview(PlayerProfile owner, OriginalHeroInstance hero) {
+        OriginalHeroExpansionState st = stateRepo.findByHeroInstanceId(hero.getId())
+                .orElseGet(() -> new OriginalHeroExpansionState(owner.getId(), hero.getId()));
+        return buildOverview(owner, hero, st);
+    }
+
     private OverviewDto buildOverview(PlayerProfile p, OriginalHeroInstance hero, OriginalHeroExpansionState st) {
         int origHeroId = hero.getOriginalHeroId().intValue();
         var heroJson = heroCatalog.getHero(origHeroId);
-        String heroName = heroJson != null ? heroJson.path("name").asText("Anh Hùng #" + origHeroId) : "Anh Hùng #" + origHeroId;
+        String heroName = heroJson != null ? heroJson.path("originalName").asText(heroJson.path("name").asText("Anh Hùng #" + origHeroId)) : "Anh Hùng #" + origHeroId;
 
         ExclusiveDto exclusiveDto = buildExclusiveDto(p, origHeroId, st);
-        AidProjectDto aidDto = buildAidDto(p, origHeroId, hero.getStars(), st);
+        AidProjectDto aidDto = buildAidDto(p, origHeroId, hero, st);
         FollowerDto followerDto = buildFollowerDto(p, st);
         StandDto standDto = buildStandDto(p, origHeroId, st);
         OrbmentDto orbmentDto = buildOrbmentDto(p, st);
         TotemDto totemDto = buildTotemDto(p, st);
-        HeroExpansionBonus b = computeBonusFromState(st, origHeroId);
+        HeroExpansionBonus b = computeBonusFromState(st, hero);
         BonusSummaryDto bonusDto = new BonusSummaryDto(
                 b.flatHp(), b.flatAtk(), b.flatDef(), b.flatSpd(),
                 b.hpPct(), b.atkPct(), b.critRate(), b.dmgBonus(), b.dmgReduct(), b.extraPower());
@@ -427,34 +575,49 @@ public class OriginalHeroExpansionService {
                 toAttrDtos(attrMap), actCost, lvCost, grCost, canLv, canGr, gradeDtos);
     }
 
-    private AidProjectDto buildAidDto(PlayerProfile p, int origHeroId, int heroStars, OriginalHeroExpansionState st) {
+    private AidProjectDto buildAidDto(PlayerProfile p, int origHeroId, OriginalHeroInstance hero, OriginalHeroExpansionState st) {
+        int heroStars = hero.getStars();
         Integer groupId = catalog.aidGroupForHero(origHeroId);
         if (groupId == null) {
             return new AidProjectDto(false, 0, catalog.aidUnlockStar(), heroStars >= catalog.aidUnlockStar(),
-                    st.getAidTree(), 0, 0, 0, List.of(), List.of());
+                    st.getAidTree(), 0, 0, 0, List.of(), List.of(), AID_EVIL_TREE_STAR, 0, List.of(), List.of());
         }
         int tree = st.getAidTree() == 2 ? 2 : 1;
-        List<AidNode> nodes = catalog.aidNodes(groupId, tree);
-        int maxStar = nodes.stream().mapToInt(AidNode::starId).max().orElse(0);
+        int maxStar = catalog.aidNodes(groupId).stream().mapToInt(AidNode::starId).max().orElse(0);
         int rate = 0;
         Map<Integer, Long> totalAttrs = new LinkedHashMap<>();
-        List<AidNodeDto> nodeDtos = new ArrayList<>();
-        for (AidNode n : nodes) {
-            boolean unlocked = n.starId() <= st.getAidStarId();
-            boolean isNext = n.starId() == st.getAidStarId() + 1;
-            if (unlocked) {
+        for (AidNode n : catalog.aidNodes(groupId)) {
+            if (n.starId() <= st.getAidStarId()) {
                 rate = Math.max(rate, n.rate());
                 addPairs(totalAttrs, n.attributes());
             }
+        }
+        List<AidNodeDto> nodeDtos = new ArrayList<>();
+        Map<Integer, Integer> chosen = readIntMap(st.getAidSkillsJson());
+        for (AidNode n : catalog.aidNodes(groupId)) {
+            boolean unlocked = n.starId() <= st.getAidStarId();
+            boolean isNext = n.starId() == st.getAidStarId() + 1;
             Map<Integer, Long> na = new LinkedHashMap<>();
             addPairs(na, n.attributes());
+            List<AidSkillDto> skillDtos = new ArrayList<>();
+            for (int i = 0; i < n.skills().size(); i++) {
+                AidSkill s = catalog.aidSkill(n.skills().get(i));
+                if (s != null) {
+                    skillDtos.add(new AidSkillDto(i + 1, s.id(), s.icon(), s.name(), s.desc(),
+                            chosen.getOrDefault(n.starId(), 0) == i + 1));
+                }
+            }
             nodeDtos.add(new AidNodeDto(
                     n.starId(), n.lineId(), n.round(), n.rate(), n.name(), n.iconId(), n.desc(),
-                    unlocked, isNext, toAttrDtos(na), toCostDtos(p, n.itemCost())
+                    unlocked, isNext, toAttrDtos(na), toCostDtos(p, n.itemCost()), skillDtos,
+                    n.tree(), n.heroCostStar(), n.heroCostCount()
             ));
         }
         return new AidProjectDto(true, groupId, catalog.aidUnlockStar(), heroStars >= catalog.aidUnlockStar(),
-                tree, st.getAidStarId(), maxStar, rate, toAttrDtos(totalAttrs), nodeDtos);
+                tree, st.getAidStarId(), maxStar, rate, toAttrDtos(totalAttrs),
+                nodeDtos.stream().filter(n -> n.tree() == tree).toList(),
+                AID_EVIL_TREE_STAR, nodeDtos.stream().filter(AidNodeDto::unlocked).mapToInt(AidNodeDto::round).max().orElse(0),
+                growthFactors(hero), nodeDtos);
     }
 
     private FollowerDto buildFollowerDto(PlayerProfile p, OriginalHeroExpansionState st) {
@@ -749,26 +912,64 @@ public class OriginalHeroExpansionService {
         OriginalHeroExpansionState st = ensureState(p, hero);
         st.setAidTree(tree);
         stateRepo.save(st);
-        return new ActionResultDto("Đã chọn Nhánh Bổ Hoàn #" + tree + ".", Map.of("tree", tree), buildOverview(p, hero, st));
+        return new ActionResultDto("Đã chuyển sang " + (tree == 2 ? "Cây Tà Ác" : "Cây Sự Sống") + ".", Map.of("tree", tree), buildOverview(p, hero, st));
     }
 
+    /** MSG_HERO_AID_REQ: thắp nút kế tiếp. Nút có u_Consume1 cần thêm bản thể (heroIds) của chính tướng này. */
     @Transactional
-    public ActionResultDto activateAidNode(long heroInstanceId) {
+    public ActionResultDto activateAidNode(long heroInstanceId, List<Long> heroIds) {
         PlayerProfile p = lockedPlayer();
         OriginalHeroInstance hero = requireOwnedHero(p, heroInstanceId);
         OriginalHeroExpansionState st = ensureState(p, hero);
         Integer groupId = catalog.aidGroupForHero(hero.getOriginalHeroId().intValue());
         if (groupId == null) throw new IllegalStateException("Anh Hùng này không có bảng Bổ Hoàn.");
-        List<AidNode> nodes = catalog.aidNodes(groupId, st.getAidTree());
         int nextId = st.getAidStarId() + 1;
-        AidNode target = nodes.stream().filter(n -> n.starId() == nextId).findFirst()
-                .orElseThrow(() -> new IllegalStateException("Đã hoàn thành 100% nhánh Bổ Hoàn hiện tại!"));
+        AidNode target = catalog.aidNodes(groupId).stream().filter(n -> n.starId() == nextId).findFirst()
+                .orElseThrow(() -> new IllegalStateException("Đã hoàn thành toàn bộ Kế Hoạch Bổ Hoàn!"));
+        int needStar = target.tree() == 2 ? AID_EVIL_TREE_STAR : catalog.aidUnlockStar();
+        if (hero.getStars() < needStar) {
+            throw new IllegalStateException("Anh Hùng cần đạt " + needStar + " sao để thắp sáng nút này.");
+        }
+        List<Long> copies = heroIds == null ? List.of() : heroIds;
+        if (copies.size() != target.heroCostCount()) {
+            throw new IllegalArgumentException(target.heroCostCount() == 0
+                    ? "Nút này không cần bản thể Anh Hùng."
+                    : "Cần chọn đúng " + target.heroCostCount() + " bản thể " + target.heroCostStar() + " sao của Anh Hùng này.");
+        }
         consumePairs(p, target.itemCost());
+        if (!copies.isEmpty()) {
+            awakeningService.consumeOwnCopies(p, hero, target.heroCostStar(), copies);
+        }
         st.setAidStarId(target.starId());
+        st.setAidTree(target.tree());
         playerRepo.save(p);
         stateRepo.save(st);
         return new ActionResultDto("Đã thắp sáng nút [" + target.name() + "] (" + target.rate() + "%)!",
                 Map.of("starId", target.starId(), "rate", target.rate()), buildOverview(p, hero, st));
+    }
+
+    /** MSG_HERO_AID_SLEECT_SKILL_REQ: chọn 1 kỹ năng hoàn thiện ở mốc đã thắp sáng, đổi lại miễn phí. */
+    @Transactional
+    public ActionResultDto selectAidSkill(long heroInstanceId, int starId, int index) {
+        PlayerProfile p = lockedPlayer();
+        OriginalHeroInstance hero = requireOwnedHero(p, heroInstanceId);
+        OriginalHeroExpansionState st = ensureState(p, hero);
+        Integer groupId = catalog.aidGroupForHero(hero.getOriginalHeroId().intValue());
+        AidNode node = groupId == null ? null : aidSkillNode(groupId, starId);
+        if (node == null) throw new IllegalArgumentException("Nút này không có kỹ năng hoàn thiện.");
+        if (starId > st.getAidStarId()) throw new IllegalStateException("Nút này chưa được thắp sáng.");
+        if (index < 1 || index > node.skills().size()) throw new IllegalArgumentException("Kỹ năng hoàn thiện không hợp lệ.");
+        Map<Integer, Integer> chosen = new java.util.TreeMap<>(readIntMap(st.getAidSkillsJson()));
+        chosen.put(starId, index);
+        try {
+            st.setAidSkillsJson(mapper.writeValueAsString(chosen));
+        } catch (com.fasterxml.jackson.core.JsonProcessingException ex) {
+            throw new IllegalStateException(ex);
+        }
+        stateRepo.save(st);
+        // TAB_Describe[3322]
+        return new ActionResultDto("Kỹ năng hoàn thiện đã cài lại", Map.of("starId", starId, "index", index),
+                buildOverview(p, hero, st));
     }
 
     // ==================== ACTIONS: E7c FOLLOWER ====================

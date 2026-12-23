@@ -32,6 +32,8 @@ class OriginalHeroExpansionIntegrationTest {
     @Autowired private OriginalHeroExpansionCatalog catalog;
     @Autowired private OriginalHeroInstanceRepository heroRepo;
     @Autowired private PlayerProfileRepository playerRepo;
+    @Autowired private com.academy.arena.repository.OriginalHeroExpansionStateRepository expansionStateRepo;
+    @Autowired private com.academy.arena.service.OriginalHeroExpansionService expansionService;
 
     private JsonNode getJson(MockHttpSession s, String url) throws Exception {
         return objectMapper.readTree(mockMvc.perform(get(url).session(s))
@@ -56,6 +58,131 @@ class OriginalHeroExpansionIntegrationTest {
         assertTrue(catalog.allOrbmentHoles().size() >= 6);
         assertEquals(40, catalog.allOrbmentGems().size());
         assertEquals(16, catalog.allTotems().size());
+    }
+
+    @Autowired private com.academy.arena.domain.catalog.OriginalHeroProgressionCatalog progression;
+
+    private long rawAid(int group, int attr, int upToStar) {
+        return catalog.aidNodes(group).stream().filter(n -> n.starId() <= upToStar)
+                .flatMap(n -> n.attributes().stream()).filter(p -> p.id() == attr).mapToLong(p -> p.val()).sum();
+    }
+
+    @Test
+    void aidProjectAccumulatesBothTreesAndConvertsGrowthLikeTheClient() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        long playerId = getJson(session, "/api/state").path("profile").path("id").asLong();
+        OriginalHeroInstance hero = new OriginalHeroInstance();
+        hero.setPlayerId(playerId);
+        hero.setOriginalHeroId(11514L);
+        hero.setLevel(200);
+        hero.setStars(18);
+        long hid = heroRepo.save(hero).getId();
+        String base = "/api/original-heroes/expansions/" + hid;
+        getJson(session, base);
+        var st = expansionStateRepo.findByHeroInstanceId(hid).orElseThrow();
+        st.setAidStarId(14);
+        expansionStateRepo.save(st);
+        int group = catalog.aidGroupForHero(11514);
+        var star = progression.getStarProgression(11514L, 18);
+        var brk = progression.getBreakthrough(11514L, 0);
+        double hpScale = 200 * (star.racialLifeMultiple() / 1e4) * (brk.lifeMultiple() / 1e4) / 1e4;
+
+        var before = expansionService.computeHeroAttrMap(hid);
+        assertEquals(rawAid(group, 22, 14) * hpScale, before.get(6), 2.0, "Tăng trưởng HP phải quy đổi theo cấp/sao/đột phá");
+        assertEquals(rawAid(group, 24, 14) * 200 / 10000.0, before.get(8), 2.0);
+        for (int growth = 22; growth <= 25; growth++) assertFalse(before.containsKey(growth));
+
+        // Xem Cây Tà Ác không được làm mất chỉ số Cây Sự Sống
+        JsonNode switched = postJson(session, base + "/aid/tree?tree=2").path("overview").path("aidProject");
+        assertEquals(before, expansionService.computeHeroAttrMap(hid));
+        assertEquals(300, switched.path("completionRate").asInt());
+        assertEquals(28, switched.path("maxStarId").asInt());
+        assertFalse(switched.path("totalAttributes").isEmpty());
+
+        // Nút 15 cần 23 sao (TAB_GlobleValue 10388)
+        assertNotEquals(200, mockMvc.perform(post(base + "/aid/activate").session(session).with(csrf()))
+                .andReturn().getResponse().getStatus());
+        st = expansionStateRepo.findByHeroInstanceId(hid).orElseThrow();
+        assertEquals(14, st.getAidStarId());
+        st.setAidStarId(20);
+        expansionStateRepo.save(st);
+        assertEquals(rawAid(group, 22, 20) * hpScale, expansionService.computeHeroAttrMap(hid).get(6), 2.0);
+    }
+
+    @Test
+    void exclusiveGradesAddTheirSkillAttributesAndReachCombat() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        long playerId = getJson(session, "/api/state").path("profile").path("id").asLong();
+        OriginalHeroInstance hero = new OriginalHeroInstance();
+        hero.setPlayerId(playerId);
+        hero.setOriginalHeroId(11512L); // Mikasa
+        hero.setLevel(100);
+        hero.setStars(18);
+        long hid = heroRepo.save(hero).getId();
+        getJson(session, "/api/original-heroes/expansions/" + hid);
+        var st = expansionStateRepo.findByHeroInstanceId(hid).orElseThrow();
+        st.setExclusiveActivated(true);
+        st.setExclusiveLevel(300);
+        st.setExclusiveGrade(2);
+        expansionStateRepo.save(st);
+        assertFalse(expansionService.computeCombatExtras(hid).exclusiveSkills().contains(11151231));
+        long physBefore = expansionService.computeHeroAttrMap(hid).getOrDefault(14, 0L);
+        st = expansionStateRepo.findByHeroInstanceId(hid).orElseThrow();
+        st.setExclusiveGrade(3);
+        expansionStateRepo.save(st);
+        assertTrue(expansionService.computeCombatExtras(hid).exclusiveSkills().containsAll(java.util.List.of(11151221, 11151231)));
+        assertEquals(1000L, expansionService.computeHeroAttrMap(hid).getOrDefault(14, 0L) - physBefore, "Bậc 3: ST vật lý +10%");
+    }
+
+    @Test
+    void everyExclusiveSkillIsEitherAnAttributeOrACombatEffect() {
+        java.util.Set<Integer> elsewhere = java.util.Set.of(15150221, 15250121, 15251321); // skill1ExtraCurseChance
+        assertEquals(237, catalog.exclusiveSkills().size());
+        java.util.Set<Integer> missing = new java.util.TreeSet<>();
+        catalog.exclusiveSkills().forEach((id, attrs) -> {
+            if (attrs.isEmpty() && !elsewhere.contains(id) && !com.academy.arena.service.ExclusiveSkillCatalog.isDefined(id)) missing.add(id);
+        });
+        assertEquals(java.util.Set.of(), missing);
+    }
+
+    @Test
+    void aidSkillSelectionAndExclusiveCurseReachCombat() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        long playerId = getJson(session, "/api/state").path("profile").path("id").asLong();
+        OriginalHeroInstance hero = new OriginalHeroInstance();
+        hero.setPlayerId(playerId);
+        hero.setOriginalHeroId(52501L); // Meliodas (Ác Ma)
+        hero.setLevel(100);
+        hero.setStars(18);
+        long hid = heroRepo.save(hero).getId();
+        String base = "/api/original-heroes/expansions/" + hid;
+        getJson(session, base);
+
+        // Nút chưa thắp sáng: từ chối
+        assertNotEquals(200, mockMvc.perform(post(base + "/aid/skill?starId=5&index=1").session(session).with(csrf()))
+                .andReturn().getResponse().getStatus());
+
+        var st = expansionStateRepo.findByHeroInstanceId(hid).orElseThrow();
+        st.setAidStarId(19);
+        st.setExclusiveActivated(true);
+        st.setExclusiveLevel(50);
+        st.setExclusiveGrade(2);
+        expansionStateRepo.save(st);
+
+        assertTrue(expansionService.computeCombatExtras(hid).aidSkillLevels().isEmpty(), "Chưa chọn thì chưa có hiệu lực");
+        JsonNode picked = postJson(session, base + "/aid/skill?starId=5&index=1");
+        JsonNode node5 = picked.path("overview").path("aidProject").path("nodes").get(4);
+        assertEquals("Thiên Sứ Mây Màu", node5.path("skills").get(0).path("name").asText());
+        assertTrue(node5.path("skills").get(0).path("selected").asBoolean());
+        postJson(session, base + "/aid/skill?starId=14&index=2");
+        assertEquals(java.util.Map.of(1405, 1, 1416, 1), expansionService.computeCombatExtras(hid).aidSkillLevels());
+        assertEquals(2000L, expansionService.computeHeroAttrMap(hid).getOrDefault(103, 0L),
+                "Thiên Sứ Thai +10% và Vũ Khí Độc Quyền Bậc 1 +10% kháng bạo");
+        postJson(session, base + "/aid/skill?starId=19&index=1");
+        assertEquals(2, expansionService.computeCombatExtras(hid).aidSkillLevels().get(1405), "Cây Tà Ác thay cho cấp 1");
+        assertEquals(0.25, expansionService.computeCombatExtras(hid).skill1ExtraCurseChance(), 1e-9);
+        assertNotEquals(200, mockMvc.perform(post(base + "/aid/skill?starId=5&index=9").session(session).with(csrf()))
+                .andReturn().getResponse().getStatus());
     }
 
     @Test
@@ -155,5 +282,94 @@ class OriginalHeroExpansionIntegrationTest {
         // 7. Lực chiến tổng của đội hình phải tăng rõ rệt sau khi kích hoạt 6 hệ thống!
         long powerAfter = getJson(session, "/api/state").path("totalTeamPower").asLong();
         assertTrue(powerAfter > powerBefore, "Lực chiến đội hình phải tăng sau khi bồi dưỡng 6 hệ thống mở rộng (" + powerBefore + " -> " + powerAfter + ")");
+    }
+
+    @Autowired private com.academy.arena.service.OriginalRewardService rewards;
+
+    private OriginalHeroInstance newHero(long playerId, long heroId, int level, int stars) {
+        OriginalHeroInstance h = new OriginalHeroInstance();
+        h.setPlayerId(playerId);
+        h.setOriginalHeroId(heroId);
+        h.setLevel(level);
+        h.setStars(stars);
+        return heroRepo.save(h);
+    }
+
+    private int activateStatus(MockHttpSession session, String base, String query) throws Exception {
+        return mockMvc.perform(post(base + "/aid/activate" + query).session(session).with(csrf())).andReturn().getResponse().getStatus();
+    }
+
+    /** u_Consume1 {0, 6, n}: nút 5/10/14/19/24/28 tốn n bản thể 6★ của chính tướng đó. */
+    @Test
+    void aidCrownNodesConsumeOwnSixStarCopies() throws Exception {
+        for (int group : new int[]{1001, 1002, 1003, 1004, 1005, 1007}) {
+            java.util.Map<Integer, Integer> need = new java.util.TreeMap<>();
+            catalog.aidNodes(group).stream().filter(n -> n.heroCostCount() > 0).forEach(n -> need.put(n.starId(), n.heroCostCount()));
+            assertEquals(java.util.Map.of(5, 1, 10, 1, 14, 2, 19, 1, 24, 1, 28, 2), need);
+        }
+        MockHttpSession session = new MockHttpSession();
+        long playerId = getJson(session, "/api/state").path("profile").path("id").asLong();
+        OriginalHeroInstance hero = newHero(playerId, 51502L, 100, 13);
+        long hid = hero.getId();
+        String base = "/api/original-heroes/expansions/" + hid;
+        getJson(session, base);
+        var st = expansionStateRepo.findByHeroInstanceId(hid).orElseThrow();
+        st.setAidStarId(4);
+        expansionStateRepo.save(st);
+        JsonNode aid = getJson(session, base).path("aidProject");
+        assertEquals(28, aid.path("allNodes").size());
+        assertEquals(1, aid.path("allNodes").get(4).path("heroCostCount").asInt());
+        assertEquals(4, aid.path("growthFactors").size());
+
+        long copy = newHero(playerId, 51502L, 1, 6).getId();
+        long fiveStar = newHero(playerId, 51502L, 1, 5).getId();
+        long other = newHero(playerId, 11514L, 1, 6).getId();
+        assertNotEquals(200, activateStatus(session, base, ""), "Thiếu bản thể");
+        assertNotEquals(200, activateStatus(session, base, "?heroIds=" + fiveStar), "Sai sao");
+        assertNotEquals(200, activateStatus(session, base, "?heroIds=" + other), "Sai tướng");
+        assertNotEquals(200, activateStatus(session, base, "?heroIds=" + hid), "Chính nó");
+        assertEquals(4, expansionStateRepo.findByHeroInstanceId(hid).orElseThrow().getAidStarId());
+        assertTrue(heroRepo.findById(copy).isPresent());
+
+        JsonNode done = postJson(session, base + "/aid/activate?heroIds=" + copy).path("overview").path("aidProject");
+        assertEquals(5, done.path("currentStarId").asInt());
+        assertEquals(1, done.path("round").asInt());
+        assertTrue(heroRepo.findById(copy).isEmpty(), "Bản thể đã bị tiêu hao");
+        assertTrue(heroRepo.findById(other).isPresent());
+        assertNotEquals(200, activateStatus(session, base, "?heroIds=" + other), "Nút 6 không nhận bản thể");
+    }
+
+    /** TAB_Describe[3324] mục 6: Giải Ước Cao Cấp hoàn trả toàn bộ tiêu hao hoàn thiện. */
+    @Test
+    void advancedReturnGivesBackAidProjectCosts() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        long playerId = getJson(session, "/api/state").path("profile").path("id").asLong();
+        OriginalHeroInstance hero = newHero(playerId, 51502L, 100, 13);
+        long hid = hero.getId();
+        getJson(session, "/api/original-heroes/expansions/" + hid);
+        var st = expansionStateRepo.findByHeroInstanceId(hid).orElseThrow();
+        st.setAidStarId(14);
+        st.setAidSkillsJson("{\"5\":1}");
+        expansionStateRepo.save(st);
+        JsonNode plain = getJson(session, "/api/original-heroes/backoff/return-preview/" + newHero(playerId, 51502L, 100, 13).getId());
+        JsonNode pv = getJson(session, "/api/original-heroes/backoff/return-preview/" + hid);
+        String self = "selfCopiesCount";
+        rewards.addStack(playerId, pv.path("costItemId").asInt(), pv.path("costCount").asLong());
+        assertEquals(plain.path("breakthroughStonesRefunded").asLong() + 22000, pv.path("breakthroughStonesRefunded").asLong());
+        assertEquals(plain.path(self).asInt() + 8, pv.path(self).asInt());
+        long fiveBefore = heroRepo.findByPlayerIdOrderByIdAsc(playerId).stream().filter(h -> h.getStars() == 5 && h.getOriginalHeroId() == 51502L).count();
+        long bleach = rewards.stackCount(playerId, 1032);
+        postJson(session, "/api/original-heroes/backoff/return/" + hid);
+        assertEquals(bleach + 40, rewards.stackCount(playerId, 1032) - (plainDoll(plain, 1032)));
+        assertEquals(fiveBefore + pv.path(self).asInt(), heroRepo.findByPlayerIdOrderByIdAsc(playerId).stream()
+                .filter(h -> h.getStars() == 5 && h.getOriginalHeroId() == 51502L).count());
+        st = expansionStateRepo.findByHeroInstanceId(hid).orElseThrow();
+        assertEquals(0, st.getAidStarId());
+        assertTrue(expansionService.computeCombatExtras(hid).aidSkillLevels().isEmpty());
+    }
+
+    private static long plainDoll(JsonNode preview, int itemId) {
+        for (JsonNode d : preview.path("dolls")) if (d.path("itemId").asInt() == itemId) return d.path("count").asLong();
+        return 0;
     }
 }

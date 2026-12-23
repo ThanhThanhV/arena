@@ -6,10 +6,12 @@
 import { itemCell, mountHvbvScreen, mountItem, openHvbvScreen, uiTex } from '../engine/csb-ui.js';
 import { FX_DIR, SpineStage, loadEffects } from '../engine/spine-stage.js';
 import { playBgm, playButtonClick, playUiSfx } from '../engine/audio.js';
+import { canvasRatio, nextFrame } from '../engine/perf.js';
 import { GameApi } from '../core/api.js';
 import { fmtCompact, refreshState, showToast, state } from '../core/state.js';
 import { openComicConfirmModal, openItemDetailModal, showRewardPopup } from '../core/confirm.js';
 import { playBattle } from './battle.js';
+import { warmFoes } from './battle-preload.js';
 import { openLine } from './line.js';
 import { openMap } from './map.js';
 import { openStageClearBox } from './stage-clear-box.js';
@@ -120,6 +122,7 @@ export async function openHook() {
     playBgm('afk');
     if (hook) {
         hook.host.style.display = '';
+        hook.stage?.wake('hidden');
         hook.resume();
         if (!hook.tick) hook.tick = setInterval(renderAfk, 1000);
         renderControls();
@@ -180,7 +183,7 @@ export async function openHook() {
     g8Rail.append(
         mkG8Pill('💪 Mạnh Hơn', 'linear-gradient(180deg,rgba(180,83,9,.94),rgba(124,45,18,.96))', () => openStronger(2)),
         mkG8Pill('🌍 Cấp Thế Giới', 'linear-gradient(180deg,rgba(29,78,216,.92),rgba(30,58,138,.96))', () => openWorldLv()),
-        mkG8Pill('🏆 Xếp Hạng Ải', 'linear-gradient(180deg,rgba(146,64,14,.94),rgba(92,38,10,.96))', () => openLevelRankPopup()),
+        mkG8Pill('🏆 Xếp Hạng Ải', 'linear-gradient(180deg,rgba(146,64,14,.94),rgba(92,38,10,.96))', async () => (await import('./rank.js')).openRankDetail('CAMPAIGN', 'Tiến độ ải')),
         mkG8Pill('🎁 Quà Online', 'linear-gradient(180deg,rgba(15,118,110,.94),rgba(17,94,89,.96))', () => openLineRewardPopup()),
     );
     (ui.el('Panel_root_1') || ui.root).appendChild(g8Rail);
@@ -252,6 +255,7 @@ export function closeHook() {
     }
     hook.host.style.display = 'none';
     hook.pause();
+    hook.stage?.suspend('hidden');
     playBgm('pick');
 }
 
@@ -318,6 +322,7 @@ async function challenge() {
     hook.pause();
     await playBattle(report, {
         host: document.getElementById('classicRoot'),
+        ground: 1000 + (Number(chapter?.currentChapter?.mapId) || 1),
         title: report.stageTitle,
         playerName: state.data?.profile?.username || 'Bạn',
         onClose: async () => {
@@ -750,115 +755,6 @@ async function openLineRewardPopup() {
     timer = setInterval(updateClock, 1000);
 }
 
-// ------------------------------------------------------------------ Xếp Hạng Ải chuẩn CSB gốc (UILevelRank — GET /api/ranks/CAMPAIGN)
-async function openLevelRankPopup() {
-    let board;
-    try {
-        board = await GameApi.getRankBoard('CAMPAIGN');
-    } catch (e) {
-        showToast(e.message || 'Không tải được Bảng Xếp Hạng Ải.', true);
-        return;
-    }
-    const ui = await openHvbvScreen('UILevelRank', { touchClose: true });
-    ui.click('Panel_touch', () => ui.close());
-    ui.hide('Panel_level_show');
-
-    const titleImg = ui.el('Image_title');
-    if (titleImg) {
-        titleImg.style.backgroundImage = `url('/classic-game/res/icon/UITitle/title_90.png')`;
-        titleImg.style.backgroundSize = 'contain';
-        titleImg.style.backgroundPosition = 'center';
-        titleImg.style.backgroundRepeat = 'no-repeat';
-    }
-    ui.text('Text_des_1', 'Hạng');
-    ui.text('Text_des_2', 'Người chơi');
-    ui.text('Text_des_3', 'Ải đã qua');
-
-    const entries = board?.entries || [];
-    ui.show('Image_no_list', entries.length === 0);
-    ui.text('Text_no_list_des', 'Chưa có dữ liệu xếp hạng');
-
-    const avatarUrl = (key) => {
-        const m = String(key || '').match(/(\d{5,6})/);
-        return `${HEAD_ICON}${m ? m[1] : '125161'}.png`;
-    };
-
-    for (let i = 1; i <= 3; i++) {
-        const pod = ui.el(`Panel_hero_${i}`);
-        if (!pod) continue;
-        const entry = entries[i - 1];
-        const nm = pod.querySelector('[data-n="Text_player_name"]');
-        if (nm) nm.textContent = entry ? `${entry.username} (${entry.scoreLabel || ('Ải ' + entry.score)})` : 'Chưa có';
-        const heroSlot = pod.querySelector('[data-n="Panel_hero"]');
-        if (heroSlot) {
-            heroSlot.innerHTML = entry
-                ? `<img src="${avatarUrl(entry.avatarKey)}" onerror="this.onerror=null;this.src='${HEAD_ICON}125161.png'" alt="" style="position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:88px;height:88px;border-radius:50%;border:3px solid #ffe873;object-fit:cover;box-shadow:0 4px 12px rgba(0,0,0,.6)">`
-                : '';
-        }
-    }
-
-    const list = ui.el('ListView_level_rank');
-    const rowTpl = ui.el('Panel_level_show');
-    if (list && rowTpl) {
-        list.innerHTML = '';
-        list.style.display = 'flex';
-        list.style.flexDirection = 'column';
-        list.style.gap = '6px';
-        list.style.overflowY = 'auto';
-        for (const e of entries) {
-            const row = rowTpl.cloneNode(true);
-            row.classList.remove('hvu-hide');
-            row.style.position = 'relative';
-            row.style.left = '';
-            row.style.bottom = '';
-            row.style.flex = '0 0 auto';
-            const rImg = row.querySelector('[data-n="Image_rank_all"]');
-            const rTxt = row.querySelector('[data-n="Text_rank_all"]');
-            if (e.rank <= 3) {
-                if (rImg) {
-                    ui.show(rImg);
-                    rImg.style.backgroundImage = `url('${uiTex(`number_${e.rank}.png`)}')`;
-                }
-                if (rTxt) ui.hide(rTxt);
-            } else {
-                if (rImg) ui.hide(rImg);
-                if (rTxt) { ui.show(rTxt); rTxt.textContent = String(e.rank); }
-            }
-            const head = row.querySelector('[data-n="Image_player_head"]');
-            if (head) {
-                head.style.backgroundImage = `url('${avatarUrl(e.avatarKey)}')`;
-                head.style.backgroundSize = 'cover';
-                head.style.borderRadius = '10px';
-            }
-            const nm = row.querySelector('[data-n="Text_all_name"]');
-            if (nm) nm.textContent = `${e.username} (Lv.${e.playerLevel || 1})`;
-            const lv = row.querySelector('[data-n="Text_level"]');
-            if (lv) lv.textContent = e.scoreLabel || `Ải ${e.score}`;
-            list.appendChild(row);
-        }
-    }
-
-    const myRank = Number(board?.myRank || 0);
-    const myRankImg = ui.el('Image_rank_my');
-    const myRankTxt = ui.el('Text_rank_my');
-    if (myRank >= 1 && myRank <= 3) {
-        if (myRankImg) { ui.show(myRankImg); myRankImg.style.backgroundImage = `url('${uiTex(`number_${myRank}.png`)}')`; }
-        if (myRankTxt) ui.hide(myRankTxt);
-    } else {
-        if (myRankImg) ui.hide(myRankImg);
-        if (myRankTxt) { ui.show(myRankTxt); myRankTxt.textContent = myRank > 0 ? String(myRank) : 'Ngoài hạng'; }
-    }
-    const myHead = ui.el('Image_my_head');
-    if (myHead) {
-        const myEntry = entries.find(x => x.mine);
-        myHead.style.backgroundImage = `url('${avatarUrl(myEntry?.avatarKey)}')`;
-        myHead.style.backgroundSize = 'cover';
-        myHead.style.borderRadius = '10px';
-    }
-    ui.text('Text_my_name', state.data?.profile?.username || 'Bạn');
-    ui.text('Text_mylevel', board?.myScoreLabel || `Ải ${chapter?.levelId || 0}`);
-}
-
 // ------------------------------------------------------------------ Tốc chiến (UIFastFighting / MSG_CHAPTER_FAST)
 async function openFastFight() {
     await loadChapter();
@@ -907,7 +803,7 @@ async function buildRun() {
     const run = hook.ui.el('Panel_run');
     if (!run || typeof spine === 'undefined') return;
     const canvas = document.createElement('canvas');
-    const dpr = Math.min(2, Math.max(1.5, window.devicePixelRatio || 1));
+    const dpr = canvasRatio();
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     canvas.style.cssText = `position:absolute;left:0;bottom:0;width:${W}px;height:${H}px;pointer-events:none`;
@@ -937,6 +833,7 @@ async function refreshFoes() {
     const lvl = chapter && (chapter.nextLevel || null);
     const foes = (lvl?.monsters || []).map(m => `sanim_${m.shapeId}`);
     hook.foes = foes.length ? foes : (hook.foes || ['sanim_131011']);
+    void warmFoes((lvl?.monsters || []).map(m => m.shapeId));
 }
 
 /** (Nạp lại) đội hình đang lưu lên sân chạy. */
@@ -1003,9 +900,13 @@ async function loop() {
                 enemies.push(e);
             } catch { /* bỏ qua */ }
         }
-        for (let t = 0; t <= 20; t++) {
-            enemies.forEach(e => { e.x = e.homeX - 320 * (t / 20); });
-            await waitRun(35);
+        // Quái chạy vào trong 2,1 giây như trước, cập nhật mỗi khung; tạm dừng khi rời màn (h.running = false)
+        for (let done = 0, last = performance.now(); done < 2100;) {
+            await nextFrame();
+            const now = performance.now();
+            if (h.running) done = Math.min(2100, done + Math.min(100, now - last));
+            last = now;
+            enemies.forEach(e => { e.x = e.homeX - 320 * (done / 2100); });
         }
         h.host.classList.add('hk-stop');
         enemies.forEach(e => { e.st.setAnimation(0, 'holdon', true); });

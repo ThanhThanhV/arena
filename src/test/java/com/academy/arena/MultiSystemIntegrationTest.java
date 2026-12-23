@@ -35,6 +35,8 @@ class MultiSystemIntegrationTest {
     @Autowired private MockMvc mockMvc;
     @Autowired private ObjectMapper objectMapper;
     @Autowired private OriginalArtifactCatalog artifactCatalog;
+    @Autowired private com.academy.arena.repository.PlayerProfileRepository playerRepo;
+    @Autowired private com.academy.arena.service.OriginalMissionService missionService;
 
     private JsonNode getJson(MockHttpSession s, String url) throws Exception {
         return objectMapper.readTree(mockMvc.perform(get(url).session(s))
@@ -119,7 +121,7 @@ class MultiSystemIntegrationTest {
         assertEquals(60001, artifactCatalog.artifacts().get(0).icon());
 
         MockHttpSession session = new MockHttpSession();
-        getJson(session, "/api/state");
+        long playerId = getJson(session, "/api/state").path("profile").path("id").asLong();
 
         // 1. Initial overview: #1 (Kiếm Thạch Trung) unlocked & equipped, #2 (Trảm Nguyệt) locked
         JsonNode ov = getJson(session, "/api/original/artifacts");
@@ -129,6 +131,14 @@ class MultiSystemIntegrationTest {
         assertFalse(ov.path("artifacts").get(1).path("unlocked").asBoolean());
 
         // 2. Unlock #2 -> equip #2 -> level-up (auto to Lv.4+ so maxSkillLv>=2) -> skill-up -> refine -> seal -> recast
+        mockMvc.perform(post("/api/original/artifacts/2/unlock").session(session).with(csrf()))
+                .andExpect(status().is4xxClientError()); // chưa xong nhiệm vụ mở khóa
+        var profile = playerRepo.findById(playerId).orElseThrow();
+        profile.setPlayerLevel(Math.max(10, profile.getPlayerLevel()));
+        profile.setHighestClearedStage(16);
+        playerRepo.save(profile);
+        missionService.recordProgress(playerId, com.academy.arena.service.OriginalMissionService.TYPE_ARENA_BATTLE, 3);
+        missionService.recordProgress(playerId, com.academy.arena.service.OriginalMissionService.TYPE_RISKS, 1);
         JsonNode unlocked = postJson(session, "/api/original/artifacts/2/unlock", null);
         assertTrue(unlocked.path("overview").path("artifacts").get(1).path("unlocked").asBoolean());
 

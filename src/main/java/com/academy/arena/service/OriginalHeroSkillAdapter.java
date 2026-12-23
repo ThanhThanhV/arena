@@ -48,6 +48,8 @@ public class OriginalHeroSkillAdapter {
     private static final Pattern HEAL_MAX_HP_PATTERN = Pattern.compile(
             "hồi(?:\\s*phục)?[^.;]{0,40}?(\\d+(?:[.,]\\d+)?)\\s*%\\s*(?:hp\\s*tối\\s*đa|sinh\\s*lực\\s*tối\\s*đa)",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+    private static final Pattern HEAL_SELF_HP_PATTERN = Pattern.compile(
+            "hồi hp bằng tối đa (\\d+(?:[.,]\\d+)?)\\s*% hp bản thân");
     private static final Pattern SHIELD_PCT_PATTERN = Pattern.compile(
             "khiên[^.;]{0,55}?(\\d+(?:[.,]\\d+)?)\\s*%",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
@@ -55,7 +57,7 @@ public class OriginalHeroSkillAdapter {
             "(?:hồi(?:\\s*phục)?[^.;]{0,35}?(\\d+(?:[.,]\\d+)?)\\s*%[^.;]{0,20}?(?:sát\\s*thương|s\\.thương|st)|dựa\\s*vào\\s*(\\d+(?:[.,]\\d+)?)\\s*%[^.;]{0,20}?(?:sát\\s*thương|s\\.thương|st)[^.;]{0,25}?hồi)",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
     private static final Pattern COUNTER_CHANCE_PATTERN = Pattern.compile(
-            "(\\d+(?:[.,]\\d+)?)\\s*%\\s*(?:tỉ\\s*lệ|tỷ\\s*lệ)?\\s*phản\\s*(?:kích|công)",
+            "(\\d+(?:[.,]\\d+)?)\\s*%\\s*(?:tỉ\\s*lệ|tỷ\\s*lệ|sẽ)?\\s*phản\\s*(?:kích|công)",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
     private static final Pattern CHANCE_PCT_PATTERN = Pattern.compile(
             "(\\d+(?:[.,]\\d+)?)\\s*%\\s*(?:tỉ\\s*lệ|tỷ\\s*lệ|xác\\s*suất|kèm|gây)",
@@ -64,6 +66,20 @@ public class OriginalHeroSkillAdapter {
             "(?:tăng|giảm)\\s*(\\d+(?:[.,]\\d+)?)\\s*%",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
     private static final Pattern ANY_PCT_PATTERN = Pattern.compile("(\\d+(?:[.,]\\d+)?)\\s*%");
+
+    /** TAB_EffectShow[23] = "Lời nguyền". */
+    private static final int EFFECT_SHOW_CURSE = 23;
+    /** TAB_EffectShow[6] = "Trầm mặc". */
+    private static final int EFFECT_SHOW_SILENCE = 6;
+    /** 30% lực công (TAB_EffectShow[23], TAB_Effect.u_ParamVal1). Meliodas cũng 30% theo mô tả kỹ năng (Q29). */
+    static final double CURSE_ATK_PCT = 0.30;
+    private static final Pattern CURSE_ATTACH_PATTERN = Pattern.compile(
+            "(?:(\\d+(?:[.,]\\d+)?)\\s*%\\s*(?:(?:tỉ|tỷ) lệ )?)?(?:gây|kèm|tăng|thêm)(?:(?!(?:tỉ|tỷ) lệ)[^%,.;]){0,30}?\\{?lời nguyền");
+    private static final Pattern DEBUFF_LAYER_PATTERN = Pattern.compile(
+            "cứ có 1 tầng[^%]*?tăng (\\d+)% hệ số kỹ năng, tối đa (\\d+)%");
+    private static final Pattern CURSE_SURGE_PATTERN = Pattern.compile(
+            "kỹ năng có (\\d+)% (?:tỉ|tỷ) lệ phát động[^%]*? x(\\d+(?:[.,]\\d+)?), kèm (?:tỉ|tỷ) lệ \\{lời nguyền\\} tăng (\\d+)%");
+    private static final Pattern SCRIPT_SECOND_WEIGHT_PATTERN = Pattern.compile("_\\d+\\)\\([^)]*_(\\d+)\\)");
 
     public record CompiledKit(
             String normalAttackName,
@@ -156,6 +172,12 @@ public class OriginalHeroSkillAdapter {
             return CompiledPassive.NONE;
         }
         for (OriginalHeroSkillLevel sk : passives) {
+            // Ainz 525114 chỉ tăng ST lời nguyền (CurseKitSpec), không phải tăng ST lên mục tiêu có debuff
+            if (sk.groupId() == 525114L) continue;
+            // Nội tại đã làm riêng (Saber 435032, DIO 625044, Hiei 325164...) không được nhận diện lại theo từ khóa
+            if (HeroPassiveKit.handles(sk.groupId())) continue;
+            // Asta 515194: +10% ST lên mục tiêu Thiêu Đốt đã tính trong TransformKit
+            if (sk.groupId() == 515194L) continue;
             String desc = sk.description() == null ? "" : sk.description();
             String lower = desc.toLowerCase(Locale.ROOT);
             String name = (sk.name() == null || sk.name().isBlank()) ? "Nội tại" : sk.name();
@@ -168,6 +190,8 @@ public class OriginalHeroSkillAdapter {
                 if (cm.find()) {
                     double p = parsePct(cm.group(1));
                     if (p >= 0.15 && p <= 1.0) chance = p;
+                } else if (lower.contains("chắn chắn") || lower.contains("chắc chắn")) {
+                    chance = 1.0;
                 }
                 double dmgMult = 0.80;
                 Matcher dm = DAMAGE_PCT_PATTERN.matcher(desc);
@@ -295,11 +319,21 @@ public class OriginalHeroSkillAdapter {
      */
     public double buildSoulBarrierExpireHealPct(OriginalHeroCombatProfileService.CombatProfileDto profile) {
         if (profile == null || profile.skills() == null) return 0.0;
-        return profile.skills().stream()
-                .filter(slot -> slot.unlocked() && slot.groupId() == 445063L && slot.sourceSkill() != null)
-                .max(java.util.Comparator.comparingInt(slot -> slot.sourceSkill().level()))
-                .map(slot -> parseSoulBarrierExpireHealPct(slot.sourceSkill().description()))
+        return buildSoulBarrierExpireHealPct(profile.skills().stream()
+                .filter(slot -> slot.unlocked() && slot.sourceSkill() != null)
+                .map(slot -> slot.sourceSkill()).toList());
+    }
+
+    public double buildSoulBarrierExpireHealPct(List<OriginalHeroSkillLevel> skills) {
+        return skills.stream().filter(s -> s != null && s.groupId() == 445063L)
+                .max(java.util.Comparator.comparingInt(OriginalHeroSkillLevel::level))
+                .map(s -> parseSoulBarrierExpireHealPct(s.description()))
                 .orElse(0.0);
+    }
+
+    /** Mikasa 115121 {Bình tĩnh}: "tăng X% bạo kích và Y% miễn S.Thương" — Y nằm ở effectPower, X đọc ở đây. */
+    static double parseCalmCrit(String desc) {
+        return desc == null ? 0.0 : firstPct(desc.toLowerCase(Locale.ROOT), "tăng (\\d+(?:[.,]\\d+)?)\\s*% bạo kích");
     }
 
     public static double parseSoulBarrierExpireHealPct(String desc) {
@@ -315,9 +349,14 @@ public class OriginalHeroSkillAdapter {
      */
     public CombatUnit.ThorAssistSpec buildThorAssistSpec(OriginalHeroCombatProfileService.CombatProfileDto profile) {
         if (profile == null || profile.originalHeroId() != 43513L || profile.skills() == null) return null;
-        int level = profile.skills().stream()
-                .filter(slot -> slot.unlocked() && slot.groupId() == 435134L && slot.sourceSkill() != null)
-                .mapToInt(slot -> slot.sourceSkill().level()).max().orElse(0);
+        return buildThorAssistSpec(profile.skills().stream()
+                .filter(slot -> slot.unlocked() && slot.sourceSkill() != null)
+                .map(slot -> slot.sourceSkill()).toList());
+    }
+
+    public CombatUnit.ThorAssistSpec buildThorAssistSpec(List<OriginalHeroSkillLevel> skills) {
+        int level = skills.stream().filter(s -> s != null && s.groupId() == 435134L)
+                .mapToInt(OriginalHeroSkillLevel::level).max().orElse(0);
         if (level <= 0) return null;
         level = Math.max(1, Math.min(8, level));
         double[] allyDr = {0.0, 0.10, 0.20, 0.208, 0.216, 0.224, 0.232, 0.24};
@@ -389,18 +428,19 @@ public class OriginalHeroSkillAdapter {
             double[] drPct = {0.10, 0.10, 0.20, 0.208, 0.216, 0.224, 0.232, 0.24};
             double[] dmgPct = {0.05, 0.05, 0.15, 0.156, 0.162, 0.168, 0.174, 0.18};
             double[] kameMult = {3.22, 3.85, 4.51, 4.69, 4.87, 5.05, 5.23, 5.41};
-            double[] curseChance = {0.30, 0.40, 0.50, 0.52, 0.54, 0.56, 0.58, 0.60};
+            // 515023: "có thêm 10% tỉ lệ lời nguyền" so với Kamehameha cùng cấp (20%..48%)
+            double[] curseChance = {0.30, 0.40, 0.50, 0.516, 0.532, 0.548, 0.564, 0.58};
             SkillDefinition kaioken = new SkillDefinition(
                     "Kaioken Kamehameha",
                     "Gây sát thương vật lý cực mạnh xuyên 1 hàng dọc địch, không CD, tăng tỉ lệ Lời Nguyền.",
                     SkillTargetType.LANE_PIERCE,
                     kameMult[lv1 - 1], 0.0,
-                    StatusEffectType.CURSE, curseChance[lv1 - 1], 2, 0.22,
+                    null, 0.0, 2, 0.0,
                     false, 0.0, 0.0,
                     1, 1,
                     false, false, false, 1,
                     0.0, true, false, false, 0.0, false
-            );
+            ).withCurse(SkillDefinition.CurseSpec.attach(CURSE_ATK_PCT, curseChance[lv1 - 1]));
             String targetModel = "sanim_5150211" + skinSuffix;
             return new CombatUnit.TransformKitSpec(
                     CombatUnit.TransformKind.GOKU_SUPER_SAIYAN,
@@ -485,31 +525,32 @@ public class OriginalHeroSkillAdapter {
             double[] magicAfter = {0.00, 0.05, 0.10, 0.104, 0.108, 0.112, 0.116, 0.12};
             double[] magicBefore = {0.10, 0.15, 0.20, 0.208, 0.216, 0.224, 0.232, 0.24};
             double[] s1Mult = {1.05, 1.25, 1.50, 1.56, 1.62, 1.68, 1.74, 1.80};
-            double[] s1Chance = {0.40, 0.60, 0.80, 0.80, 0.80, 0.80, 0.80, 0.80};
+            double[] s1Chance = {0.40, 0.60, 0.80, 0.83, 0.86, 0.90, 0.93, 0.96};
             double[] s3Mult = {1.04, 1.25, 1.50, 1.56, 1.62, 1.68, 1.74, 1.80};
-            double[] s3Ls = {0.15, 0.20, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25};
+            double[] s3Ls = {0.15, 0.20, 0.25, 0.26, 0.27, 0.28, 0.29, 0.30};
             SkillDefinition thanChiKinh = new SkillDefinition(
                     "Thần Chỉ Kính",
-                    "Gây sát thương ma pháp cho 3 mục tiêu phe địch, tỉ lệ kèm Lời Nguyền và Mê Hoặc.",
-                    SkillTargetType.RANDOM_3,
+                    "Gây sát thương ma pháp cho 3 mục tiêu có HP thấp nhất phe địch, tỉ lệ kèm Lời Nguyền và Mê Hoặc.",
+                    SkillTargetType.LOWEST_HP_ENEMIES_3,
                     s1Mult[lv1 - 1], 0.0,
                     StatusEffectType.STUN, Math.min(0.40, s1Chance[lv1 - 1] * 0.5), 2, 0.0,
                     false, 0.0, 0.0,
                     1, 2,
                     false, false, false, 1,
                     0.0, false, false, false, 0.0, false
-            );
+            ).withCurse(SkillDefinition.CurseSpec.attach(CURSE_ATK_PCT, s1Chance[lv1 - 1]));
             SkillDefinition thienChiTaiQuyet = new SkillDefinition(
                     "Thiên Chi Tài Quyết",
                     "Gây sát thương ma pháp lên toàn thể địch, kèm Lời Nguyền và hút HP.",
                     SkillTargetType.ALL_ENEMIES,
                     s3Mult[lv3 - 1], 0.0,
-                    StatusEffectType.CURSE, 0.85, 2, 0.22,
+                    null, 0.0, 2, 0.0,
                     false, 0.0, 0.0,
                     2, 4,
                     false, false, false, 1,
                     0.0, false, false, false, s3Ls[lv3 - 1], false
-            );
+            ).withCurse(new SkillDefinition.CurseSpec(List.of(1.0), CURSE_ATK_PCT, 2,
+                    true, lv3 >= 2 ? 0.10 : 0.0, 0.40, false, 0.0, 1.0, 0.0));
             String targetModel = "sanim_5251311" + skinSuffix;
             return new CombatUnit.TransformKitSpec(
                     CombatUnit.TransformKind.OROCHI_DUAL_FORM,
@@ -660,6 +701,11 @@ public class OriginalHeroSkillAdapter {
             if (maxHpM.find()) {
                 healMaxHpPct = Math.min(0.80, parsePct(maxHpM.group(1)));
             }
+            Matcher selfHpM = HEAL_SELF_HP_PATTERN.matcher(lower);
+            if (healMaxHpPct <= 0.0 && skill.hurtType() > 0 && selfHpM.find()) {
+                // Ainz 525113: "đồng thời hồi HP bằng tối đa 10%..18% HP bản thân" (TAB_Effect 52511312)
+                healMaxHpPct = Math.min(0.80, parsePct(selfHpM.group(1)));
+            }
             Matcher atkHealM = HEAL_ATK_PCT_PATTERN.matcher(desc);
             if (atkHealM.find()) {
                 String g = atkHealM.group(1) != null ? atkHealM.group(1) : atkHealM.group(2);
@@ -679,7 +725,10 @@ public class OriginalHeroSkillAdapter {
         boolean hasShieldBuffer = false;
         for (OriginalBufferCatalog.BufferEntry entry : buffers) {
             StatusEffectType mapped = OriginalBufferCatalog.mapToStatusEffect(entry);
-            if (mapped == null) continue;
+            // Lời nguyền đi qua CurseSpec để không tranh chỗ với khống chế / buff đi kèm (Menethil, Sasuke, Meliodas)
+            if (mapped == null || mapped == StatusEffectType.CURSE) continue;
+            // Excalibur: buffer Type 43 chỉ là "tăng ST lên mục tiêu Cảm Điện" (SkillExtraKit), không phải buff Tăng Công
+            if (skill.groupId() == 435031L && mapped == StatusEffectType.ATK_UP) continue;
             if (mapped == StatusEffectType.SHIELD) {
                 hasShieldBuffer = true;
                 if (entry.lastTime() > 0) effectDuration = Math.max(1, entry.lastTime());
@@ -695,14 +744,18 @@ public class OriginalHeroSkillAdapter {
                 }
             }
         }
-        // Fallback cho Rimuru 635011 Lv.1 (Choáng 30%) & Sasuke 535163 (Lời nguyền 100%)
+        // Fallback cho Rimuru 635011 Lv.1 (Choáng 30%)
         if (skill.groupId() == 635011L && skill.level() == 1 && effectType == null) {
             effectType = StatusEffectType.STUN;
             effectDuration = 2;
         }
-        if (selfMaxHpTrueDamagePct > 0.0 && effectType == null && lower.contains("lời nguyền")) {
-            effectType = StatusEffectType.CURSE;
-            effectDuration = 2;
+
+        SkillDefinition.CurseSpec curse = compileCurseSpec(skill, lower, script);
+        if (curse != null && effectType == null) {
+            // Sasuke 5351612..18 trỏ tới buffer không có trong TAB_Buffer → lấy khống chế đi kèm từ u_EffectShow
+            for (var id : skill.effectShow()) {
+                if (id.asInt() == EFFECT_SHOW_SILENCE) effectType = StatusEffectType.SILENCE;
+            }
         }
 
         double effectChance = 0.0;
@@ -710,7 +763,8 @@ public class OriginalHeroSkillAdapter {
         if (effectType != null) {
             boolean soulBarrier = buffers.stream().anyMatch(b -> b.id() >= 44506310L && b.id() <= 44506380L && b.id() % 10L == 0L);
             effectChance = soulBarrier ? 1.0 : ((skill.groupId() == 635011L && skill.level() == 1)
-                    ? 0.30 : (selfMaxHpTrueDamagePct > 0.0 ? 1.0 : resolveEffectChance(desc, effectType)));
+                    ? 0.30 : (selfMaxHpTrueDamagePct > 0.0 ? 1.0
+                    : (curse != null ? resolveChanceNextToEffect(lower, effectType) : resolveEffectChance(desc, effectType))));
             effectPower = resolveEffectPower(desc, effectType);
             if (soulBarrier) {
                 Matcher drMatcher = Pattern.compile("tăng\\s*(\\d+(?:[.,]\\d+)?)\\s*%\\s*miễn\\s*s\\.?thương\\s*ma\\s*pháp").matcher(lower);
@@ -789,8 +843,213 @@ public class OriginalHeroSkillAdapter {
                 skillLifeStealPct,
                 healSelfOnly,
                 ignoreControl,
-                selfMaxHpTrueDamagePct
+                selfMaxHpTrueDamagePct,
+                curse
         );
+    }
+
+    /**
+     * Cơ chế {Lời nguyền} của một dòng TAB_Skill. Nhận diện bằng u_EffectShow có 23 (TAB_EffectShow[23] = Lời nguyền);
+     * xác suất từng tầng đọc từ s_Describe vì TAB_Effect.EffectOdds của mọi dòng lời nguyền đều là 100.
+     */
+    static SkillDefinition.CurseSpec compileCurseSpec(OriginalHeroSkillLevel skill, String lower, String script) {
+        boolean attaches = false;
+        for (var id : skill.effectShow()) {
+            attaches |= id.asInt() == EFFECT_SHOW_CURSE;
+        }
+        boolean detonates = lower.contains("lời nguyền bộc phát ngay");
+        if (!attaches && !detonates) {
+            return null;
+        }
+        int surgeAt = lower.indexOf("; kỹ năng có");
+        String main = surgeAt >= 0 ? lower.substring(0, surgeAt) : lower;
+        List<Double> chances = new ArrayList<>();
+        if (attaches) {
+            if (skill.groupId() == 535053L && skill.level() == 1) {
+                // s_Describe Lv.1 chép nhầm hệ số ST (71%) vào tỉ lệ lời nguyền; src/datai ghi đúng 40% và Lv.1 không có Choáng.
+                chances.add(0.40);
+            } else {
+                Matcher m = CURSE_ATTACH_PATTERN.matcher(main);
+                while (m.find()) {
+                    chances.add(m.group(1) == null ? 1.0 : parsePct(m.group(1)));
+                }
+                if (chances.isEmpty()) chances.add(1.0);
+            }
+        }
+        double layerBonus = 0.0;
+        double layerCap = 0.0;
+        Matcher layer = DEBUFF_LAYER_PATTERN.matcher(main);
+        if (layer.find()) {
+            layerBonus = parsePct(layer.group(1));
+            layerCap = parsePct(layer.group(2));
+        }
+        double surgeChance = 0.0;
+        double surgeMult = 1.0;
+        double surgeCurse = 0.0;
+        Matcher surge = CURSE_SURGE_PATTERN.matcher(lower);
+        if (surge.find()) {
+            // s_Script "(..._70)(..._30)": trọng số thực thi; mô tả Lv.2 ghi 20% nhưng script vẫn là 30.
+            Matcher weight = SCRIPT_SECOND_WEIGHT_PATTERN.matcher(script);
+            surgeChance = weight.find() ? parsePct(weight.group(1)) : parsePct(surge.group(1));
+            surgeMult = Double.parseDouble(surge.group(2).replace(',', '.'));
+            surgeCurse = Math.min(1.0, parsePct(surge.group(3)));
+        }
+        return new SkillDefinition.CurseSpec(chances,
+                CURSE_ATK_PCT, 2,
+                lower.contains("nếu đơn vị mang hiệu quả debuff"), layerBonus, layerCap,
+                detonates, surgeChance, surgeMult, surgeCurse);
+    }
+
+    /** Nội tại dạng buff riêng của tướng (Sasuke, Gilgamesh, Tohka, Yhwach...); null nếu không có. */
+    public HeroPassiveKit buildPassiveKit(OriginalHeroCombatProfileService.CombatProfileDto profile) {
+        if (profile == null || profile.skills() == null) return null;
+        List<OriginalHeroSkillLevel> skills = new ArrayList<>(profile.skills().stream()
+                .filter(slot -> slot.unlocked() && slot.sourceSkill() != null)
+                .map(OriginalHeroCombatProfileService.SkillSlotDto::sourceSkill)
+                .toList());
+        skills.add(profile.normalAttack());
+        return HeroPassiveKit.of(skills);
+    }
+
+    public CombatUnit.CurseKitSpec buildCurseKit(OriginalHeroCombatProfileService.CombatProfileDto profile) {
+        if (profile == null || profile.skills() == null) return null;
+        return buildCurseKit(profile.skills().stream()
+                .filter(slot -> slot.unlocked() && slot.sourceSkill() != null)
+                .map(OriginalHeroCombatProfileService.SkillSlotDto::sourceSkill)
+                .toList());
+    }
+
+    /** Nội tại {Lời nguyền}, số liệu đọc thẳng từ s_Describe của cấp đang mở. Trả về null nếu tướng không có. */
+    public CombatUnit.CurseKitSpec buildCurseKit(List<OriginalHeroSkillLevel> skills) {
+        for (OriginalHeroSkillLevel sk : skills) {
+            if (sk == null || sk.type() != 3) continue;
+            String d = sk.description() == null ? "" : sk.description().toLowerCase(Locale.ROOT);
+            CombatUnit.CurseKitSpec kit = switch ((int) sk.groupId()) {
+                case 515024 -> new CombatUnit.CurseKitSpec(0, 0, 0, 0, 0, false, 0,
+                        firstPct(d, "(\\d+(?:[.,]\\d+)?)\\s*% tỉ lệ chuyển hóa"), 0, false);
+                case 525014 -> new CombatUnit.CurseKitSpec(
+                        firstPct(d, "(\\d+(?:[.,]\\d+)?)\\s*% tỉ lệ kèm trạng thái"), CURSE_ATK_PCT,
+                        firstPct(d, "s\\.thương tăng (\\d+(?:[.,]\\d+)?)\\s*%"), 0, 0, false, 0, 0, 0, false);
+                case 525114 -> new CombatUnit.CurseKitSpec(0, 0, 0,
+                        firstPct(d, "lời nguyền bằng (\\d+(?:[.,]\\d+)?)\\s*% lực công"),
+                        firstInt(d, "xóa ngẫu nhiên (\\d+) trạng thái debuff cho bản thân"),
+                        d.contains("làm nổ tất cả lời nguyền"), 0, 0, 0, false);
+                case 535054 -> new CombatUnit.CurseKitSpec(0, 0, 0, 0, 0, false,
+                        firstPct(d, "(\\d+(?:[.,]\\d+)?)\\s*% tỉ lệ kèm trạng thái"), 0, 0, false);
+                case 545144 -> new CombatUnit.CurseKitSpec(0, 0, 0, 0, 0, false, 0, 0,
+                        d.contains("tất cả đồng đội") ? 99 : firstInt(d, "(\\d+) đồng đội ngẫu nhiên"),
+                        d.contains("đối với tất cả kẻ địch"));
+                default -> null;
+            };
+            if (kit != null) return kit;
+        }
+        return null;
+    }
+
+    public SkillExtraKit buildSkillExtras(OriginalHeroCombatProfileService.CombatProfileDto profile) {
+        if (profile == null || profile.skills() == null) return null;
+        return buildSkillExtras(profile.skills().stream()
+                .filter(slot -> slot.unlocked() && slot.sourceSkill() != null)
+                .map(OriginalHeroCombatProfileService.SkillSlotDto::sourceSkill)
+                .toList());
+    }
+
+    /** Hiệu ứng nền của Saber, Esdese, Mikoto, Ishtar, Yhwach, DIO; số liệu đọc từ s_Describe của cấp đang mở. */
+    public SkillExtraKit buildSkillExtras(List<OriginalHeroSkillLevel> skills) {
+        SkillExtraKit.Slot s1 = SkillExtraKit.Slot.NONE;
+        SkillExtraKit.Slot ult = SkillExtraKit.Slot.NONE;
+        SkillExtraKit.HitEffect seal = null;
+        double airChance = 0.0, airMult = 0.0, frozenBonus = 0.0, openingSlow = 0.0, provokedCounter = 0.0;
+        boolean found = false;
+        final String num = "(\\d+(?:[.,]\\d+)?)\\s*%";
+        for (OriginalHeroSkillLevel sk : skills) {
+            if (sk == null) continue;
+            String d = sk.description() == null ? "" : sk.description().toLowerCase(Locale.ROOT);
+            boolean known = true;
+            switch ((int) sk.groupId()) {
+                case 435031 -> s1 = new SkillExtraKit.Slot(List.of(), firstPct(d, "bỏ qua " + num + " phòng thủ"), null,
+                        StatusEffectType.SHOCK, firstPct(d, "\\{cảm điện\\}[^%]*?" + num), false, false);
+                case 435033 -> {
+                    airChance = firstPct(d, "có " + num + " tỉ lệ kèm tấn công thêm");
+                    airMult = firstPct(d, "sát thương bằng " + num);
+                }
+                case 225161 -> {
+                    List<SkillExtraKit.HitEffect> list = new ArrayList<>();
+                    list.add(SkillExtraKit.HitEffect.of(StatusEffectType.SPD_DOWN, firstPct(d, num + " tỉ lệ kèm"),
+                            firstPct(d, num + " giảm tốc"), 2));
+                    double atkDown = firstPct(d, "giảm " + num + " tấn công");
+                    if (atkDown > 0.0) {
+                        list.add(new SkillExtraKit.HitEffect(StatusEffectType.ATK_DOWN, 0.0, atkDown, 2, null, 0.0, true));
+                    }
+                    s1 = SkillExtraKit.Slot.effects(list);
+                }
+                case 225163 -> {
+                    double chance = firstPct(d, num + " tỉ lệ kèm \\{giam cầm\\}");
+                    double slowed = firstPct(d, "tỉ lệ giam cầm tăng " + num);
+                    ult = SkillExtraKit.Slot.effects(List.of(new SkillExtraKit.HitEffect(StatusEffectType.FREEZE, chance, 0.0, 2,
+                            StatusEffectType.SPD_DOWN, chance + slowed, false)));
+                }
+                case 225164 -> {
+                    openingSlow = firstPct(d, "giảm " + num + " tốc độ");
+                    frozenBonus = firstPct(d, "sát thương tăng " + num);
+                }
+                case 425101 -> s1 = SkillExtraKit.Slot.effects(List.of(SkillExtraKit.HitEffect.of(StatusEffectType.SHOCK,
+                        firstPct(d, "có " + num + " tỉ lệ kèm trạng thái \\{cảm điện\\}"), SHOCK_ATK_PCT, 3)));
+                case 425103 -> ult = SkillExtraKit.Slot.effects(List.of(new SkillExtraKit.HitEffect(StatusEffectType.STUN,
+                        firstPct(d, "không ở trạng thái \\{cảm điện\\} có " + num), 0.0, 2,
+                        StatusEffectType.SHOCK, firstPct(d, "đang ở trạng thái \\{cảm điện\\} có " + num), false)));
+                case 425104 -> seal = SkillExtraKit.HitEffect.of(StatusEffectType.SEAL, firstPct(d, "có " + num + " tỉ lệ"), 0.0, 2);
+                case 415121 -> s1 = SkillExtraKit.Slot.effects(List.of(SkillExtraKit.HitEffect.of(StatusEffectType.PHYS_GUARD_DOWN,
+                        firstPct(d, num + " tỉ lệ tăng"), firstPct(d, "tỉ lệ tăng " + num), 4)));
+                case 415123 -> ult = SkillExtraKit.Slot.effects(List.of(SkillExtraKit.HitEffect.of(StatusEffectType.CRIT_RES_DRAIN,
+                        firstPct(d, num + " tỉ lệ hấp thu"), Math.max(0.01, firstPct(d, "tỉ lệ hấp thu " + num)), 99)));
+                case 615031 -> s1 = SkillExtraKit.Slot.effects(List.of(SkillExtraKit.HitEffect.of(StatusEffectType.REISHI_MARK,
+                        firstPct(d, "có " + num + " duy trì"), firstPct(d, "giảm " + num + " tấn công"), 2)));
+                case 615033 -> ult = new SkillExtraKit.Slot(List.of(), firstPct(d, "bỏ qua " + num + " phòng ngự"),
+                        StatusEffectType.REISHI_MARK, null, 0.0, true, d.contains("cấm hồi sinh"));
+                case 625041 -> {
+                    s1 = SkillExtraKit.Slot.effects(List.of(SkillExtraKit.HitEffect.of(StatusEffectType.PROVOKED,
+                            firstPct(d, "có " + num + " tỉ lệ khiêu khích"), 0.0, 1)));
+                    provokedCounter = firstPct(d, "bằng " + num + " giới hạn hp bản thân");
+                }
+                case 625043 -> ult = SkillExtraKit.Slot.effects(List.of(SkillExtraKit.HitEffect.of(StatusEffectType.TIME_STOP,
+                        firstPct(d, num + " tỉ lệ kèm trạng thái \\{dừng thời gian\\}"), 0.0, 1)));
+                default -> known = false;
+            }
+            found |= known;
+        }
+        if (!found) return null;
+        if (seal != null) {
+            List<SkillExtraKit.HitEffect> withSeal = new ArrayList<>(ult.effects());
+            withSeal.add(seal);
+            ult = SkillExtraKit.Slot.effects(withSeal);
+        }
+        return new SkillExtraKit(s1, ult, airChance, airMult, frozenBonus, openingSlow, provokedCounter);
+    }
+
+    /** TAB_Effect[42510111]: mỗi đòn trúng mục tiêu Cảm Điện thêm ST bằng 15% Công của người gây. */
+    static final double SHOCK_ATK_PCT = 0.15;
+
+    private static double firstPct(String text, String regex) {
+        Matcher m = Pattern.compile(regex).matcher(text);
+        return m.find() ? parsePct(m.group(1)) : 0.0;
+    }
+
+    private static int firstInt(String text, String regex) {
+        Matcher m = Pattern.compile(regex).matcher(text);
+        return m.find() ? Integer.parseInt(m.group(1)) : 0;
+    }
+
+    /** Kỹ năng vừa lời nguyền vừa khống chế: lấy đúng % đứng ngay trước tên khống chế thay vì % đầu tiên trong mô tả. */
+    private static double resolveChanceNextToEffect(String lower, StatusEffectType effectType) {
+        String keyword = switch (effectType) {
+            case STUN -> "choáng";
+            case SILENCE -> "trầm mặc";
+            default -> null;
+        };
+        double chance = keyword == null ? 0.0
+                : firstPct(lower, "(\\d+(?:[.,]\\d+)?)\\s*%[^%,.;]{0,40}?" + keyword);
+        return chance > 0.0 ? chance : resolveEffectChance(lower, effectType);
     }
 
     private List<OriginalBufferCatalog.BufferEntry> resolveBuffersFromScript(String script) {
@@ -939,6 +1198,9 @@ public class OriginalHeroSkillAdapter {
                 return Math.max(0.15, p);
             }
         }
+        if (effectType == StatusEffectType.MAGIC_GUARD_DOWN) {
+            return 1.0; // Gilgamesh 425021: mô tả không ghi tỉ lệ
+        }
         return effectType.isCrowdControl() ? 0.35 : 0.65;
     }
 
@@ -949,6 +1211,10 @@ public class OriginalHeroSkillAdapter {
         if (effectType.isDamageOverTime()) {
             return 0.35; // 35% Công mỗi lượt theo quy ước DoT của CombatEngineService
         }
+        if (effectType == StatusEffectType.DAMAGE_REDUCTION || effectType == StatusEffectType.CALM) {
+            double dr = firstPct(desc.toLowerCase(Locale.ROOT), "(\\d+(?:[.,]\\d+)?)\\s*%\\s*miễn s(?:át thương|\\.thương)");
+            if (dr > 0.0) return dr;
+        }
         Matcher m = BUFF_POWER_PCT_PATTERN.matcher(desc);
         if (m.find()) {
             double val = parsePct(m.group(1));
@@ -957,6 +1223,12 @@ public class OriginalHeroSkillAdapter {
             }
         }
         return 0.20;
+    }
+
+    /** Tướng gây sát thương ma pháp hay vật lý, để chọn đúng "ST vật lý" / "ST ma pháp" của Bảo Khí. */
+    static boolean isMagicHero(OriginalHeroCombatProfileService.CombatProfileDto profile) {
+        return resolveMagicDamage(profile, profile.skills() == null ? List.of() : profile.skills().stream()
+                .filter(sl -> sl.unlocked() && sl.sourceSkill() != null && sl.sourceSkill().type() == 2).map(OriginalHeroCombatProfileService.SkillSlotDto::sourceSkill).toList());
     }
 
     private static boolean resolveMagicDamage(

@@ -174,12 +174,13 @@ class OriginalHeroLoadoutServiceTest {
         player.setSigilShards(0L);
         playerRepo.saveAndFlush(player);
 
-        // 1. OriginalRewardService tự tạo bản thể thật cho 8028, 1401105 (Ấn Ký V), 1000901 (Chip), 102111 (Bảo Khí)
+        // 1. OriginalRewardService tự tạo bản thể thật cho 8028, 1401105 (Ấn Ký V), 1000901 (Chip), 102211 (Bảo Khí Ưu Tú)
         var granted = rewardService.grant(player, List.of(
                 new ItemStack(8028, 5000L),
                 new ItemStack(1401105, 1L),
                 new ItemStack(1000901, 1L),
-                new ItemStack(102111, 1L)
+                new ItemStack(102211, 1L),
+                new ItemStack(1059, 2L)
         ));
         playerRepo.saveAndFlush(player);
 
@@ -196,7 +197,7 @@ class OriginalHeroLoadoutServiceTest {
         var lo = loadoutService.equipRelic(tohka.getId(), relicGrant.instanceId());
 
         assertThat(lo.runeSlots().get(0).equipped().originalItemId()).isEqualTo(1401105);
-        assertThat(lo.equippedRelics().get(0).originalConfigId()).isEqualTo(102111);
+        assertThat(lo.equippedRelics().get(0).originalConfigId()).isEqualTo(102211);
         assertThat(lo.equippedRelics().get(0).originalSetName()).isEqualTo("Hỏa Diệm");
         assertThat(lo.equippedRelics().get(0).originalSlotName()).isEqualTo("Chủ Thủ");
 
@@ -211,7 +212,8 @@ class OriginalHeroLoadoutServiceTest {
         long powerAfterRefine = progressionService.getProgression(tohka.getId()).computedStats().combatPower();
         assertThat(powerAfterRefine).isGreaterThan(powerBefore);
 
-        var washed = loadoutService.washRelic(relicGrant.instanceId(), true);
+        var washed = loadoutService.washRelic(relicGrant.instanceId(), List.of());
+        assertThat(washed.relic().pendingSubStatText()).isNotBlank();
         assertThat(washed.relic().subStatType()).isNotNull();
         assertThat(washed.relic().subStatValue()).isPositive();
         assertThat(washed.relic().subStatText()).isNotBlank();

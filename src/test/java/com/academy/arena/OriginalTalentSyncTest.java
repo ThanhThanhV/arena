@@ -234,6 +234,8 @@ class OriginalTalentSyncTest {
     void ultRecastRecastsAtHalfEffect() {
         HeroTemplate kael = catalog.getHero("CMB_RENGO"); // Vật Công
         HeroTemplate bram = catalog.getHero("CMB_BRAM");
+        // Liên Phát lặp lại đúng đòn vừa dùng: đánh thường, kỹ năng hoặc tuyệt kỹ
+        Set<BattleEventType> casts = Set.of(BattleEventType.BASIC_ATTACK, BattleEventType.ACTIVE_SKILL, BattleEventType.ULTIMATE);
         boolean seen = false;
         for (long seed = 1; seed < 30 && !seen; seed++) {
             BattleReportDto r = engine.simulate(1, "T", "T", "bg",
@@ -246,19 +248,20 @@ class OriginalTalentSyncTest {
                 if (ev.get(i).type() == BattleEventType.PASSIVE_TRIGGER && "Liên Phát".equals(ev.get(i).skillName())) {
                     BattleEventDto first = null;
                     for (int k = i - 1; k >= 0; k--) {
-                        if (ev.get(k).type() == BattleEventType.ULTIMATE) {
+                        if ("P_0".equals(ev.get(k).actorUnitId()) && casts.contains(ev.get(k).type())) {
                             first = ev.get(k);
                             break;
                         }
                     }
                     BattleEventDto again = null;
                     for (int k = i + 1; k < ev.size(); k++) {
-                        if (ev.get(k).type() == BattleEventType.ULTIMATE) {
+                        if ("P_0".equals(ev.get(k).actorUnitId()) && casts.contains(ev.get(k).type())) {
                             again = ev.get(k);
                             break;
                         }
                     }
-                    if (first != null && again != null && !first.crit() && !again.crit()) {
+                    if (first != null && again != null && first.type() == again.type()
+                            && first.round() == again.round() && !first.crit() && !again.crit()) {
                         double ratio = (double) again.amount() / first.amount();
                         assertTrue(ratio > 0.40 && ratio < 0.60, "Lần liên phát ~50% sát thương (" + ratio + ")");
                         seen = true;

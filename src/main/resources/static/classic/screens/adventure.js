@@ -10,6 +10,7 @@ import { openRisks } from './risks.js';
 import { openRankDetail } from './rank.js';
 import { openVideo } from './video.js';
 import { openShopCentre } from './misc.js';
+import { closeGrail, openWar } from './grail.js';
 
 // Luật 5 — Phó Bản Ngày (TAB_Rule[5] -> TAB_Describe[1252, 782])
 const DAILY_INSTANCE_RULE_5_SECTIONS = [
@@ -42,6 +43,7 @@ const BOSS_RULE_SECTIONS = [
 let activeUi = null;
 let bossOverview = null;
 let risksOverview = null;
+let warOverview = null;
 let activeKey = 1; // TAB_Instance.Type (1..6) hoặc 'BOSS'
 let instances = [];
 let loaded = false;
@@ -89,7 +91,15 @@ function renderAdventure() {
             badgeCount: Number(risksOverview?.claimableCount || 0),
         },
     ];
-    const selectableTabs = tabs.filter(t => t.key !== 'RISKS');
+    // Trận Chiến Chén Thánh (TAB_Adventure[9]) mở màn riêng
+    tabs.push({
+        key: 'WAR',
+        label: 'Chén Thánh',
+        icon: '🏆',
+        iconUrl: `${ITEM_ICON}101111.png`,
+        badgeCount: Number(warOverview?.open ? warOverview.count : 0),
+    });
+    const selectableTabs = tabs.filter(t => t.key !== 'RISKS' && t.key !== 'WAR');
     if (selectableTabs.length && !selectableTabs.some(t => t.key === activeKey)) {
         activeKey = selectableTabs[0].key;
     }
@@ -138,6 +148,7 @@ function renderAdventure() {
                 btn.onclick = (ev) => {
                     ev.stopPropagation();
                     if (t.key === 'RISKS') { closeAdventure(); openRisks(); return; }
+                    if (t.key === 'WAR') { openWar(); return; }
                     activeKey = t.key;
                     renderAdventure();
                 };
@@ -163,6 +174,7 @@ function renderAdventure() {
             c.onclick = (ev) => {
                 ev.stopPropagation();
                 if (t.key === 'RISKS') { closeAdventure(); openRisks(); return; }
+                    if (t.key === 'WAR') { openWar(); return; }
                 activeKey = t.key;
                 renderAdventure();
             };
@@ -574,14 +586,16 @@ async function sweep(type, all, difficulty = null) {
 
 async function loadOverview() {
     try {
-        const [boss, inst, risks] = await Promise.all([
+        const [boss, inst, risks, war] = await Promise.all([
             GameApi.getOriginalBoss().catch(() => null),
             GameApi.getOriginalInstances(),
             GameApi.getOriginalRisks().catch(() => null),
+            GameApi.getGrailWar().catch(() => null),
         ]);
         bossOverview = boss;
         instances = inst || [];
         risksOverview = risks;
+        warOverview = war;
         loaded = true;
         renderAdventure();
         window.dispatchEvent(new Event('hvbv:refresh-adventure-dot'));
@@ -617,6 +631,7 @@ async function fightDungeon(type, tier) {
         const report = { ...battle, originalAward: res.award };
         await playBattle(report, {
             host: document.getElementById('classicRoot'),
+            ground: 3000,
             title: report.stageTitle || 'Phó Bản Ngày',
             playerName: state.data?.profile?.username || 'Bạn',
             onClose: async () => {
@@ -676,6 +691,7 @@ async function fightBoss() {
         const report = { ...battle, originalAward: res.award };
         await playBattle(report, {
             host: document.getElementById('classicRoot'),
+            ground: 6002,
             title: report.stageTitle || 'Tấn Công Thứ Nguyên',
             playerName: state.data?.profile?.username || 'Bạn',
             onClose: async () => {
@@ -792,6 +808,7 @@ export async function openAdventure() {
 }
 
 export function closeAdventure() {
+    closeGrail();
     if (activeUi) {
         activeUi.close();
         activeUi = null;

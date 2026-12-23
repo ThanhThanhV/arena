@@ -132,7 +132,17 @@ class F30OriginalFavorAndSupportVehicleIntegrationTest {
         assertTrue(rf1.path("success").asBoolean());
         assertEquals(1, rf1.path("reformLevel").asInt());
         assertEquals("Thiên Vương-Thần Giáp Cơ I", rf1.path("overview").path("currentName").asText());
-        assertEquals(50L, vehicleService.computeVehicleAttrMap(playerId).getOrDefault(11, 0L));
+        // TAB_Skill 202001: buff cải tạo chỉ duy trì 2 hiệp đầu trận, không cộng vĩnh viễn vào chỉ số/lực chiến
+        assertFalse(vehicleService.computeVehicleAttrMap(playerId).containsKey(11));
+        var spec1 = vehicleService.buildCombatSpec(playerId);
+        assertEquals(0.005, spec1.openingBuff().atkPct(), 1e-9);
+        assertEquals(0.12, spec1.reinforcementSpdBonusPct(), 1e-9);
+        // TAB_SupportAtt: 5 sao 1% ... 13 sao 9%, mã 18-22 10%, mã 23 11%
+        assertEquals(0.0, vehicleService.reliefTeamAtkPct(4), 1e-9);
+        assertEquals(0.01, vehicleService.reliefTeamAtkPct(5), 1e-9);
+        assertEquals(0.09, vehicleService.reliefTeamAtkPct(17), 1e-9);
+        assertEquals(0.10, vehicleService.reliefTeamAtkPct(18), 1e-9);
+        assertEquals(0.11, vehicleService.reliefTeamAtkPct(23), 1e-9);
 
         // 6. Kiểm thử Luật 100 #4 (Cải tạo thất bại ở Bậc 3 — 60% xác suất -> vật liệu không hoàn, Luck +1000 bps)
         for (int i = 0; i < 3; i++) {

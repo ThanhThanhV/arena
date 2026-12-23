@@ -936,7 +936,7 @@ class CombatEngineServiceTest {
 
 
     @Test
-    void curseStacksTicksAsItsOwnPassiveDotAndIsNotSharedBySoulBarrier() {
+    void curseLayersBurstTogetherAfterTwoTurnsAndAreNotSharedBySoulBarrier() {
         HeroTemplate hero = catalog.getHero("SCI_AEGIS");
         HeroStatsDto playerStats = new HeroStatsDto(500_000, 10, 100, 40, 0.0, 1_000);
         HeroStatsDto enemyStats = new HeroStatsDto(500_000, 10, 100, 50, 0.0, 1_000);
@@ -958,16 +958,15 @@ class CombatEngineServiceTest {
         );
 
         BattleEventDto curseTick = report.events().stream()
-                .filter(e -> e.round() == 1 && e.type() == BattleEventType.DOT_TICK
+                .filter(e -> e.type() == BattleEventType.DOT_TICK
                         && "E_0".equals(e.targetUnitId()) && e.appliedStatus() == StatusEffectType.CURSE)
                 .findFirst().orElse(null);
-        assertNotNull(curseTick, "CURSE must emit its own periodic damage event");
+        assertNotNull(curseTick, "CURSE must emit its own burst event");
+        assertEquals(2, curseTick.round(), "Curse bursts at the end of the second turn, not every turn");
         assertEquals(600L, curseTick.amount(), "Two curse applications must stack independently");
         int curseTickIndex = report.events().indexOf(curseTick);
-        assertTrue(report.events().subList(0, curseTickIndex).stream().noneMatch(e ->
-                        e.type() == BattleEventType.DAMAGE_SHARED
-                                && e.appliedStatus() == StatusEffectType.DAMAGE_SHARE
-                                && "Kết Giới Linh Hồn".equals(e.skillName())),
+        assertTrue(report.events().subList(curseTickIndex - 1, curseTickIndex).stream().noneMatch(e ->
+                        e.type() == BattleEventType.DAMAGE_SHARED),
                 "Passive curse damage must not be redistributed by Belldandy's barrier");
     }
 

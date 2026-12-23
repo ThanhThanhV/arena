@@ -3,10 +3,6 @@ package com.academy.arena;
 import com.academy.arena.domain.entity.OriginalHeroInstance;
 import com.academy.arena.domain.entity.OriginalLuckyState;
 import com.academy.arena.domain.entity.PlayerProfile;
-import com.academy.arena.domain.entity.RelicInstance;
-import com.academy.arena.domain.enums.RelicGrade;
-import com.academy.arena.domain.enums.RelicSetType;
-import com.academy.arena.domain.enums.RelicSlotType;
 import com.academy.arena.repository.OriginalHeroInstanceRepository;
 import com.academy.arena.repository.OriginalLuckyStateRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
@@ -116,70 +112,80 @@ class F11OriginalTreasureAndLuckyIntegrationTest {
         assertEquals(102311, relicInState.path("originalConfigId").asInt());
         assertFalse(relicInState.path("originalName").asText("").isBlank());
 
-        // 4. TREASURE_WASH (preview=true -> 50 KC, chưa ghi đè subStat hiện tại) + TREASURE_REPLACE (Lưu -> áp dụng subStat)
-        RelicInstance beforeWash = relicRepo.findById(mainRelicId).orElseThrow();
-        Integer oldSubType = beforeWash.getSubStatType();
-        Integer oldSubVal = beforeWash.getSubStatValue();
-        String washJson = mockMvc.perform(post("/api/original-heroes/loadout/relics/" + mainRelicId + "/wash")
-                        .param("highMode", "false")
-                        .param("preview", "true")
-                        .session(session).with(csrf()))
-                .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
-        JsonNode washNode = objectMapper.readTree(washJson).path("relic");
-        assertTrue(washNode.path("pendingSubStatValue").asInt() > 0, "preview=true phải sinh pendingSubStat");
-        assertEquals(1, washNode.path("washCount").asInt());
-        assertEquals(oldSubType, relicRepo.findById(mainRelicId).orElseThrow().getSubStatType());
-        assertEquals(oldSubVal, relicRepo.findById(mainRelicId).orElseThrow().getSubStatValue());
+        // 4. Tẩy luyện: thiếu đá thì chặn; đủ thì trừ u_Wash + 50 KC khóa 1 dòng, kết quả nằm chờ, Lưu mới áp dụng
+        String wash = "/api/original-heroes/loadout/relics/" + mainRelicId + "/wash";
+        mockMvc.perform(post(wash).session(session).with(csrf())).andExpect(status().isConflict());
+        rewardService.addStack(playerId, 1059, 100L);
+        long goldBefore = playerRepo.findById(playerId).orElseThrow().getGold();
+        long gemsBefore = playerRepo.findById(playerId).orElseThrow().getGems();
+        JsonNode before = json(get("/api/original-heroes/loadout/relics/" + mainRelicId), session);
+        assertEquals(2, before.path("props").size());
+        assertEquals(2, before.path("suitCount").asInt());
+        assertTrue(before.path("suitLines").get(0).path("active").asBoolean());
+        assertFalse(before.path("suitLines").get(1).path("active").asBoolean());
+        JsonNode washed = json(post(wash).param("lock", "0").with(csrf()), session).path("relic");
+        assertEquals(1, washed.path("washCount").asInt());
+        PlayerProfile afterWash = playerRepo.findById(playerId).orElseThrow();
+        assertEquals(goldBefore - 100_000L, afterWash.getGold());
+        assertEquals(gemsBefore - 50L, afterWash.getGems());
+        assertEquals(96L, rewardService.stackCount(playerId, 1059));
+        JsonNode pending = json(get("/api/original-heroes/loadout/relics/" + mainRelicId), session);
+        assertEquals(before.path("props"), pending.path("props"));
+        assertEquals(before.path("props").get(0).path("id"), pending.path("pendingProps").get(0).path("id"), "Dòng khóa giữ loại");
+        json(post("/api/original-heroes/loadout/relics/" + mainRelicId + "/replace").with(csrf()), session);
+        JsonNode saved = json(get("/api/original-heroes/loadout/relics/" + mainRelicId), session);
+        assertEquals(pending.path("pendingProps"), saved.path("props"));
+        assertEquals(0, saved.path("pendingProps").size());
+        List<Long> fodderIds = java.util.stream.StreamSupport.stream(saved.path("fodders").spliterator(), false).map(f -> f.path("id").asLong()).toList();
+        assertTrue(fodderIds.containsAll(relicIds.subList(1, 3)) && !fodderIds.contains(secondSlotRelicId));
+        mockMvc.perform(post("/api/original-heroes/loadout/relics/" + mainRelicId + "/replace").session(session).with(csrf()))
+                .andExpect(status().isConflict());
 
-        int expectedNewType = washNode.path("pendingSubStatType").asInt();
-        int expectedNewVal = washNode.path("pendingSubStatValue").asInt();
-        String repJson = mockMvc.perform(post("/api/original-heroes/loadout/relics/" + mainRelicId + "/replace")
-                        .session(session).with(csrf()))
-                .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
-        JsonNode repRelic = objectMapper.readTree(repJson).path("relic");
-        assertEquals(expectedNewType, repRelic.path("subStatType").asInt());
-        assertEquals(expectedNewVal, repRelic.path("subStatValue").asInt());
-        assertTrue(repRelic.path("pendingSubStatType").isNull());
-
-        // 5. TREASURE_SYNTHESIS (3→1: mainRelicId + 2 bản sao 102311 chưa mặc -> lên 2★, cập nhật originalConfigId)
-        String synthJson = mockMvc.perform(post("/api/original-heroes/loadout/relics/" + mainRelicId + "/synthesize")
-                        .session(session).with(csrf()))
-                .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
-        JsonNode synthNode = objectMapper.readTree(synthJson);
-        assertEquals(2, synthNode.path("foddersConsumed").asInt());
+        // 5. Ghép 3→1: tốn 1050×12 + 1051×60, chọn dòng giữ lại; chọn trùng thuộc tính hoặc thiếu vật liệu thì chặn
+        String synth = "/api/original-heroes/loadout/relics/" + mainRelicId + "/synthesize";
+        mockMvc.perform(post(synth).session(session).with(csrf())).andExpect(status().isConflict());
+        rewardService.addStack(playerId, 1050, 12L);
+        rewardService.addStack(playerId, 1051, 60L);
+        mockMvc.perform(post(synth).param("keep", mainRelicId + ":0").session(session).with(csrf())).andExpect(status().isConflict());
+        JsonNode synthNode = json(post(synth).param("fodders", relicIds.get(1) + "," + relicIds.get(2))
+                .param("keep", mainRelicId + ":0," + mainRelicId + ":1").with(csrf()), session);
         assertEquals(2, synthNode.path("relic").path("stars").asInt());
         assertEquals(102321, synthNode.path("relic").path("originalConfigId").asInt());
+        assertEquals(1, synthNode.path("relic").path("washCount").asInt());
+        assertEquals(0L, rewardService.stackCount(playerId, 1051));
+        assertTrue(relicRepo.findById(relicIds.get(1)).isEmpty());
+        JsonNode fused = json(get("/api/original-heroes/loadout/relics/" + mainRelicId), session);
+        assertEquals(saved.path("props").get(0).path("attType"), fused.path("props").get(0).path("attType"));
 
-        // 6. TREASURE_EXCHANGE (bậc 3 LEGENDARY/PERFECT: đổi sang bộ VOID_AEGIS tốn 100 KC)
+        // Ghép Bảo Khí thuộc bộ không có trong 4 bộ kiểu cũ vẫn giữ nguyên bộ (Ma Nữ 106)
+        profile = playerRepo.findById(playerId).orElseThrow();
+        List<Long> witch = rewardService.grant(profile, List.of(new ItemStack(106211, 3L), new ItemStack(1050, 6L), new ItemStack(1051, 30L)))
+                .items().stream().filter(g -> "relic".equals(g.target())).map(OriginalRewardService.GrantedItem::instanceId).toList();
+        playerRepo.save(profile);
+        assertEquals(106221, json(post("/api/original-heroes/loadout/relics/" + witch.get(0) + "/synthesize").with(csrf()), session)
+                .path("relic").path("originalConfigId").asInt());
+
+        // 6. Đổi: 48 món Hoàn Mỹ cùng sao, giá 200 KC ở 2 sao; đang mặc không đổi sang ô khác
+        assertEquals(48, json(get("/api/original-heroes/loadout/relics/" + mainRelicId + "/exchange-targets"), session).size());
+        String exchange = "/api/original-heroes/loadout/relics/" + mainRelicId + "/exchange";
+        mockMvc.perform(post(exchange).param("targetConfigId", "107322").session(session).with(csrf())).andExpect(status().isConflict());
+        mockMvc.perform(post(exchange).param("targetConfigId", "107331").session(session).with(csrf())).andExpect(status().isBadRequest());
         long gemsBeforeEx = playerRepo.findById(playerId).orElseThrow().getGems();
-        String exJson = mockMvc.perform(post("/api/original-heroes/loadout/relics/" + mainRelicId + "/exchange")
-                        .param("targetSet", "VOID_AEGIS")
-                        .session(session).with(csrf()))
-                .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
-        JsonNode exNode = objectMapper.readTree(exJson);
-        assertEquals("VOID_AEGIS", exNode.path("relic").path("setType").asText());
-        assertEquals(gemsBeforeEx - 100L, playerRepo.findById(playerId).orElseThrow().getGems());
+        assertEquals(107321, json(post(exchange).param("targetConfigId", "107321").with(csrf()), session)
+                .path("relic").path("originalConfigId").asInt());
+        assertEquals(gemsBeforeEx - 200L, playerRepo.findById(playerId).orElseThrow().getGems());
 
-        // 7. Bán / Phân giải Bảo Khí: đang mặc bị chặn 409; sau I13 unequipEverythingFromHero bán thành công (+Vàng & +1059)
+        // 7. Bán: đang mặc bị chặn; tháo ra bán được u_Sell + hoàn 1 lần tẩy (100.000 Vàng + 4 Đá Tẩy Luyện)
         mockMvc.perform(post("/api/original-heroes/loadout/relics/" + mainRelicId + "/sell")
                         .session(session).with(csrf()))
                 .andExpect(status().isConflict());
-
         loadoutService.unequipEverythingFromHero(playerId, hero.getId());
-        assertNull(relicRepo.findById(mainRelicId).orElseThrow().getEquippedOriginalHeroInstanceId());
-
-        long essenceBefore = rewardService.stackCount(playerId, 1059);
-        String sellJson = mockMvc.perform(post("/api/original-heroes/loadout/relics/" + mainRelicId + "/sell")
-                        .session(session).with(csrf()))
-                .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
-        long essenceGain = objectMapper.readTree(sellJson).path("essenceEarned").asLong();
-        assertTrue(essenceGain > 0);
-        assertEquals(essenceBefore + essenceGain, rewardService.stackCount(playerId, 1059));
+        long goldBeforeSell = playerRepo.findById(playerId).orElseThrow().getGold();
+        long stonesBefore = rewardService.stackCount(playerId, 1059);
+        JsonNode sold = json(post("/api/original-heroes/loadout/relics/" + mainRelicId + "/sell").with(csrf()), session);
+        assertEquals(goldBeforeSell + 100_000L, playerRepo.findById(playerId).orElseThrow().getGold());
+        assertTrue(rewardService.stackCount(playerId, 1059) >= stonesBefore + 4L);
+        assertTrue(sold.path("rewards").size() >= 4);
         assertTrue(relicRepo.findById(mainRelicId).isEmpty());
 
         // 8. Tầm Bảo + I9 (Cửa hàng Tầm Bảo #7 dùng Điểm TB 8017) + I7 (Reset vòng quay lúc 0h)
@@ -220,6 +226,11 @@ class F11OriginalTreasureAndLuckyIntegrationTest {
         assertTrue(guestCleanupService.purgeOrphanGuest(playerId));
         assertTrue(relicRepo.findByPlayerIdOrderByIdAsc(playerId).isEmpty());
         assertTrue(luckyStateRepo.findByPlayerId(playerId).isEmpty());
+    }
+
+    private JsonNode json(org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder req, MockHttpSession session) throws Exception {
+        return objectMapper.readTree(mockMvc.perform(req.session(session)).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
     }
 
     private long fetchCombatPower(MockHttpSession session, long heroInstanceId) throws Exception {

@@ -18,7 +18,7 @@ class AuthServicePasswordValidationTest {
         assertEquals(25, password.length());
         assertEquals(75, password.getBytes(StandardCharsets.UTF_8).length);
 
-        AuthService service = new AuthService(null, null, new BCryptPasswordEncoder());
+        AuthService service = new AuthService(null, null, new BCryptPasswordEncoder(), null);
 
         assertThrows(IllegalArgumentException.class, () ->
                 service.register("utf8_password_user", password, null, false, null, null));

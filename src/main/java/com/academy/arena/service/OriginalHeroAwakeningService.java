@@ -135,10 +135,16 @@ public class OriginalHeroAwakeningService {
 
     private OriginalMissionService missionService;
     private OriginalHeroExpansionStateRepository expansionRepo;
+    private OriginalAidRefundService aidRefundService;
 
     @Autowired(required = false)
     public void setMissionService(OriginalMissionService missionService) {
         this.missionService = missionService;
+    }
+
+    @Autowired(required = false)
+    public void setAidRefundService(OriginalAidRefundService aidRefundService) {
+        this.aidRefundService = aidRefundService;
     }
 
     @Autowired(required = false)
@@ -294,21 +300,7 @@ public class OriginalHeroAwakeningService {
             }
         }
 
-        List<OriginalHeroInstance> fodders = new ArrayList<>();
-        for (Long fid : ids) {
-            if (Objects.equals(fid, target.getId())) {
-                throw new IllegalArgumentException("Không thể dùng chính tướng đang thức tỉnh làm phôi.");
-            }
-            OriginalHeroInstance f = heroRepo.findByIdAndPlayerId(fid, p.getId())
-                    .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tướng phôi #" + fid));
-            if (f.isLocked()) {
-                throw new IllegalStateException("Anh Hùng này đã khóa"); // TAB_Describe 1724
-            }
-            if (Objects.equals(p.getPendingProphetInstanceId(), f.getId())) {
-                throw new IllegalStateException("Anh Hùng này đang chờ Chuyển Đổi, hãy Lưu hoặc Hủy trước.");
-            }
-            fodders.add(f);
-        }
+        List<OriginalHeroInstance> fodders = requireFodders(p, target, ids);
 
         // Mở rộng từng slot yêu cầu và khớp exact backtracking (ưu tiên khớp đúng bản thể / tướng chỉ định / cùng hệ / bất kỳ)
         List<FodderRequirementDto> expandedSlots = new ArrayList<>();
@@ -342,32 +334,11 @@ public class OriginalHeroAwakeningService {
             rewardService.addStack(p.getId(), e.getKey(), -e.getValue());
         }
 
-        long refGold = 0L;
-        long refExp = 0L;
-        long refStones = 0L;
-        for (OriginalHeroInstance f : fodders) {
-            // UISureAgainUnloads: gỡ phôi khỏi đội hình / ô Cộng Hưởng (trả cấp gốc) trước khi tiêu hao
-            unloadFromLineups(p.getId(), f);
-            loadoutService.unequipEverythingFromHero(p.getId(), f.getId());
-            if (expansionRepo != null) {
-                expansionRepo.deleteByHeroInstanceId(f.getId());
-            }
-            RefundSummaryDto r = computeInvestedRefund(f);
-            refGold += r.goldRefunded();
-            refExp += r.heroExpRefunded();
-            refStones += r.breakthroughStonesRefunded();
-            heroRepo.delete(f);
-        }
-
-        p.setGold(p.getGold() + refGold);
-        p.setHeroExp(p.getHeroExp() + refExp);
-        p.setBreakthroughStones(p.getBreakthroughStones() + refStones);
-        playerRepo.save(p);
+        RefundSummaryDto refund = consumeFodders(p, fodders);
 
         target.setStars(curStars + 1);
         heroRepo.save(target);
 
-        RefundSummaryDto refund = new RefundSummaryDto(refGold, refExp, refStones, 0L);
         return new AwakenResultDto(
                 target.getId(),
                 target.getOriginalHeroId(),
@@ -379,6 +350,68 @@ public class OriginalHeroAwakeningService {
                 refund,
                 "Thức tỉnh " + targetBase.name() + " lên " + target.getStars() + "★ thành công!"
         );
+    }
+
+    private List<OriginalHeroInstance> requireFodders(PlayerProfile p, OriginalHeroInstance target, List<Long> ids) {
+        List<OriginalHeroInstance> fodders = new ArrayList<>();
+        for (Long fid : ids) {
+            if (Objects.equals(fid, target.getId())) {
+                throw new IllegalArgumentException("Không thể dùng chính tướng đang thức tỉnh làm phôi.");
+            }
+            OriginalHeroInstance f = heroRepo.findByIdAndPlayerId(fid, p.getId())
+                    .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tướng phôi #" + fid));
+            if (f.isLocked()) {
+                throw new IllegalStateException("Anh Hùng này đã khóa"); // TAB_Describe 1724
+            }
+            if (Objects.equals(p.getPendingProphetInstanceId(), f.getId())) {
+                throw new IllegalStateException("Anh Hùng này đang chờ Chuyển Đổi, hãy Lưu hoặc Hủy trước.");
+            }
+            fodders.add(f);
+        }
+        return fodders;
+    }
+
+    /** Tiêu hao phôi: gỡ khỏi đội hình / Cộng Hưởng, tháo đồ, hoàn 100% Vàng, EXP, Đá đã đầu tư rồi xóa. */
+    private RefundSummaryDto consumeFodders(PlayerProfile p, List<OriginalHeroInstance> fodders) {
+        long refGold = 0L;
+        long refExp = 0L;
+        long refStones = 0L;
+        for (OriginalHeroInstance f : fodders) {
+            // UISureAgainUnloads: gỡ phôi khỏi đội hình / ô Cộng Hưởng (trả cấp gốc) trước khi tiêu hao
+            unloadFromLineups(p.getId(), f);
+            loadoutService.unequipEverythingFromHero(p.getId(), f.getId());
+            if (aidRefundService != null) {
+                aidRefundService.refund(p, f);
+            }
+            if (expansionRepo != null) {
+                expansionRepo.deleteByHeroInstanceId(f.getId());
+            }
+            RefundSummaryDto r = computeInvestedRefund(f);
+            refGold += r.goldRefunded();
+            refExp += r.heroExpRefunded();
+            refStones += r.breakthroughStonesRefunded();
+            heroRepo.delete(f);
+        }
+        p.setGold(p.getGold() + refGold);
+        p.setHeroExp(p.getHeroExp() + refExp);
+        p.setBreakthroughStones(p.getBreakthroughStones() + refStones);
+        playerRepo.save(p);
+        return new RefundSummaryDto(refGold, refExp, refStones, 0L);
+    }
+
+    /** u_Consume1 {0, sao, n}: tiêu hao đúng bản thể (cùng configid) đủ sao của {@code target} (UIMyHeroUp, needRace = 0). */
+    @Transactional
+    public RefundSummaryDto consumeOwnCopies(PlayerProfile p, OriginalHeroInstance target, int star, List<Long> ids) {
+        if (new HashSet<>(ids).size() != ids.size()) {
+            throw new IllegalArgumentException("Bản thể bị chọn trùng.");
+        }
+        List<OriginalHeroInstance> copies = requireFodders(p, target, ids);
+        for (OriginalHeroInstance c : copies) {
+            if (!Objects.equals(c.getOriginalHeroId(), target.getOriginalHeroId()) || c.getStars() != star) {
+                throw new IllegalStateException("Vật liệu phải là bản thể " + star + " sao của chính Anh Hùng này.");
+            }
+        }
+        return consumeFodders(p, copies);
     }
 
     @Transactional

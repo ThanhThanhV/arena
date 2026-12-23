@@ -7,7 +7,10 @@ import { itemCell, mountItem, openHvbvScreen, uiTex } from '../engine/csb-ui.js'
 import { GameApi } from '../core/api.js';
 import { openComicConfirmModal, openRuleModal } from '../core/confirm.js';
 import { escapeHtml, fmtCompact, refreshState, showToast, withActionLock } from '../core/state.js';
+import { createUiSpineOverlay } from '../engine/spine-stage.js';
 import { playBattle } from './battle.js';
+import { addArtifactModel, openArtifactSkins, openMagicActivate } from './magic-skins.js';
+import { jumpTo } from './stronger.js';
 
 const ICON_ITEM = '/classic-game/res/icon/Item/';
 const ICON_MAGIC = '/classic-game/res/icon/Magic/';
@@ -20,7 +23,7 @@ const attrTex = (icon) => uiTex(`icon_uiattribute_attribute_${icon || 2}.png`);
 
 function fmtAttrVal(a) {
     const v = Number(a?.value || 0);
-    if (Number(a?.percent || 0) > 0) {
+    if (Number(a?.percent || 0) === 2) { // TAB_Attribute.Percent: 1 = số phẳng, 2 = phần vạn
         const pct = v / 100;
         return `+${Number.isInteger(pct) ? pct : pct.toFixed(1)}%`;
     }
@@ -64,6 +67,63 @@ let activeUi = null;
 let overview = null;
 let selectedIdx = 0;
 let subTab = 'level'; // 'level' | 'skill' | 'refine'
+let modelFx = null;
+let modelShown = '';
+let modelActor = null;
+/** Nút "Đến" của nhiệm vụ mở khóa, theo loại nhiệm vụ gốc. */
+const TASK_TARGET = { 68: 'hook', 13: 'hook', 14: 'heroes', 67: 'summon', 3: 'arena', 9: 'risks', 4: 'hook', 57: 'shop', 79: 'treasure', 46: 'tower', 27: 'heroes', 18: 'heroes' };
+
+/** Thần Khí đứng trên đài bằng Spine sanim_<hình dáng> (theo Ảo Hóa đang mang); chưa mở thì dùng dáng đen. */
+async function showModel(ui, a) {
+    const key = `${a.shape}:${a.unlocked}`;
+    if (modelShown === key) return;
+    modelShown = key;
+    if (!modelFx) modelFx = createUiSpineOverlay(ui.root, 2, 1, { band: [740, 400] });
+    const actor = await addArtifactModel(modelFx, a.shape, 364, 882, { scale: 1, locked: !a.unlocked });
+    if (modelShown !== key) { if (actor) actor.done = true; return; }
+    if (modelActor) modelActor.done = true;
+    modelActor = actor;
+}
+
+function drawOpenTasks(ui, a) {
+    const tasks = a.openTasks || [];
+    const done = tasks.filter(t => t.claimed).length;
+    ui.bar('LoadingBar_progress', tasks.length ? done / tasks.length * 100 : 0);
+    ui.text('Text_progress_num', `${done}/${tasks.length}`);
+    const list = ui.el('ListView_task');
+    Object.assign(list.style, { display: 'flex', flexDirection: 'row', flexWrap: 'wrap', alignContent: 'flex-start', overflowY: 'auto' });
+    list.replaceChildren(...tasks.map((t) => {
+        const c = ui.clone('Panel_task');
+        Object.assign(c.root.style, { position: 'relative', left: '0', bottom: '0', flex: '0 0 auto' });
+        const text = c.show('Panel_task_content');
+        text.textContent = `${t.desc} (${fmtCompact(t.progress)}/${fmtCompact(t.target)})`;
+        text.style.cssText += ';font:700 16px HVBV-UTM,sans-serif;color:#3b1e0a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+        text.title = t.desc;
+        const cell = itemCell({ icon: itemIcon(t.rewardItemId), quality: 5, count: fmtCompact(t.rewardCount), size: 74 });
+        cell.style.cssText += ';position:absolute;left:24px;top:32px';
+        c.el('Panel_item').replaceWith(cell);
+        c.show('Button_go', !t.claimed && !t.claimable);
+        c.show('Button_get', t.claimable);
+        c.show('Image_get_over', t.claimed);
+        c.click('Button_go', () => jumpTo(TASK_TARGET[t.type] || 'hook', closeMagic));
+        c.click('Button_get', () => withActionLock(async () => {
+            try {
+                const res = await GameApi.claimArtifactOpenTask(a.id, t.id);
+                overview = res.overview;
+                await refreshState();
+                renderMagic();
+                window.dispatchEvent(new Event('hvbv:refresh-mission-dot'));
+                if (res.leveledUp) {
+                    const now = overview.artifacts.find(x => x.id === a.id);
+                    openMagicActivate({ name: now.name, shape: now.shape, attrs: now.lvAttrs, skin: false });
+                } else showToast(res.message);
+            } catch (e) {
+                showToast(e.message || 'Không nhận được thưởng.', true);
+            }
+        }));
+        return c.root;
+    }));
+}
 
 function renderCostSlots(ui, imgPrefix, numPrefix, costs) {
     const list = Array.isArray(costs) ? costs : [];
@@ -357,7 +417,7 @@ async function openAincradPopup(onUpdated) {
             const res = await GameApi.challengeOriginalAincrad();
             ain = res.overview || ain;
             if (res.battle) {
-                await playBattle(res.battle);
+                await playBattle(res.battle, { host: document.getElementById('classicRoot'), ground: 5006 });
             }
             renderAin();
             if (typeof onUpdated === 'function') await onUpdated();
@@ -512,27 +572,27 @@ function renderMagic() {
     const a = artifacts[selectedIdx];
     const owned = !!a.unlocked;
 
-    ui.text('Text_magic_name', `${a.name} (${selectedIdx + 1}/${artifacts.length})`);
+    ui.text('Text_magic_name', `${a.displayName || a.name}${owned && a.lv > 1 ? ` +${a.lv}` : ''}`);
+    showModel(ui, a);
 
     // Khung hiển thị ảnh Thần Khí chuẩn magic_60001..60005.png + huy hiệu Đang xuất chiến
     const stage = ui.el('Panel_model');
     if (stage) {
         stage.innerHTML = '';
-        const wrap = document.createElement('div');
-        wrap.style.cssText = 'position:absolute;left:-40px;top:-40px;width:280px;height:280px;'
-            + 'display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none';
-        const img = document.createElement('div');
-        img.style.cssText = `width:236px;height:236px;background:url('${ICON_MAGIC}magic_${a.icon}.png') center/contain no-repeat;`
-            + `filter:${owned ? 'drop-shadow(0 0 20px rgba(255,214,102,.85))' : 'grayscale(.85) brightness(.55)'}`;
-        wrap.appendChild(img);
-        if (a.equipped) {
+        if (owned) {
+            // Bản gốc chọn Thần Khí ra trận ở màn đội hình; giữ thêm lối tắt này ở đây
             const tag = document.createElement('div');
-            tag.style.cssText = 'margin-top:-12px;padding:4px 14px;border-radius:12px;background:linear-gradient(180deg,#f59e0b,#b45309);'
-                + 'border:2px solid #fff3c4;color:#fff;font:800 17px system-ui;box-shadow:0 2px 8px rgba(0,0,0,.55)';
-            tag.textContent = '★ Đang xuất chiến';
-            wrap.appendChild(tag);
+            tag.className = 'hvu-clickable';
+            tag.dataset.n = 'Button_magic_equip'; // journey-routes.js chỉ tới nút này
+            tag.style.cssText = `position:absolute;left:10px;bottom:-46px;width:180px;text-align:center;padding:5px 0;border-radius:12px;pointer-events:auto;cursor:pointer;z-index:6;`
+                + `background:${a.equipped ? 'linear-gradient(180deg,#f59e0b,#b45309)' : 'linear-gradient(180deg,#4b5563,#1f2937)'};`
+                + 'border:2px solid #fff3c4;color:#fff;font:800 17px HVBV-UTM,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.55)';
+            tag.textContent = a.equipped ? '★ Đang xuất chiến' : 'Cho ra trận';
+            tag.onclick = () => toggleEquip(a);
+            stage.appendChild(tag);
+            stage.style.pointerEvents = 'auto';
+            stage.style.zIndex = '6';
         }
-        stage.appendChild(wrap);
     }
 
     // Chế độ Chưa mở khóa vs Đã mở khóa
@@ -540,39 +600,14 @@ function renderMagic() {
     ui.show('Panel_culture', owned);
 
     if (!owned) {
-        ui.hide('ListView_task');
-        ui.hide('Image_4');
-        ui.hide('Text_progress_des');
-        ui.hide('Image_progress_bg');
-        ui.hide('LoadingBar_progress');
-        ui.hide('Text_progress_num');
+        ui.hide('Panel_obtain');
+        ui.hide('Panel_task');
+        ui.hide('Image_skill_bonus_bg');
+        drawOpenTasks(ui, a);
         ui.show('Panel_magic_skill');
-        ui.show('Panel_obtain');
         if (a.skillIcon) setBg(ui.el('Image_magic_skill'), `${ICON_SKILL}skill_${a.skillIcon}.png`);
         ui.text('Text_magic_skill_name', `${a.skillName} (Lv.1)`);
         ui.text('Text_magic_skill_des', a.skillDesc || '');
-        ui.text('Text_magic_att_ob', `Mở khóa Thần Khí ${a.name} để cộng vĩnh viễn chỉ số cho toàn đội và dùng kỹ năng trong chiến đấu!`);
-        ui.text('Text_go_on', `Mở (${fmt(a.unlockGemCost)} KC)`);
-        ui.click('Button_go_on', async () => {
-            const ok = await openComicConfirmModal({
-                title: `Mở khóa ${a.name}`,
-                desc: `Dùng ${fmt(a.unlockGemCost)} Kim Cương để mở khóa Thần Khí [${a.name}]?`,
-                confirmLabel: 'Mở khóa',
-            });
-            if (!ok) return;
-            await withActionLock(async () => {
-                try {
-                    const res = await GameApi.unlockOriginalArtifact(a.id);
-                    overview = res.overview;
-                    await refreshState();
-                    renderMagic();
-                    window.dispatchEvent(new Event('hvbv:refresh-mission-dot'));
-                    showToast(res.message || `Đã mở khóa ${a.name}!`);
-                } catch (e) {
-                    showToast(e.message || 'Không thể mở khóa Thần Khí.', true);
-                }
-            });
-        });
         return;
     }
 
@@ -586,7 +621,7 @@ function renderMagic() {
         }
     });
     ui.text('Text_recast', 'Đúc lại');
-    ui.text('Text_magically', a.equipped ? 'Tháo' : 'Ra trận');
+    ui.text('Text_magically', 'Ảo hóa');
     ui.text('Text_seal', 'Thần Ấn');
 
     // Khung cộng dồn Tinh Luyện / Tổng thuộc tính toàn đội phía trên 3 tab
@@ -783,18 +818,7 @@ function renderMagic() {
 
     // 3 nút phụ bên phải
     ui.click('Button_seal', () => openSealPopup(a));
-    ui.click('Button_magically', () => withActionLock(async () => {
-        try {
-            const res = await GameApi.equipOriginalArtifact(a.equipped ? 0 : a.id);
-            overview = res.overview;
-            await refreshState();
-            renderMagic();
-            window.dispatchEvent(new Event('hvbv:refresh-mission-dot'));
-            showToast(res.message);
-        } catch (e) {
-            showToast(e.message || 'Không thể đổi trạng thái trang bị.', true);
-        }
-    }));
+    ui.click('Button_magically', () => openSkins(a));
     ui.click('Button_recast', async () => {
         const ok = await openComicConfirmModal({
             title: `Đúc lại ${a.name}`,
@@ -816,6 +840,35 @@ function renderMagic() {
         });
     });
 }
+
+const toggleEquip = (a) => withActionLock(async () => {
+    try {
+        const res = await GameApi.equipOriginalArtifact(a.equipped ? 0 : a.id);
+        overview = res.overview;
+        await refreshState();
+        renderMagic();
+        window.dispatchEvent(new Event('hvbv:refresh-mission-dot'));
+        showToast(res.message);
+    } catch (e) {
+        showToast(e.message || 'Không thể đổi trạng thái trang bị.', true);
+    }
+});
+
+const reload = async () => {
+    overview = await GameApi.getOriginalArtifacts();
+    renderMagic();
+};
+
+const openSkins = (a) => openArtifactSkins(a, overview.artifacts, {
+    onChanged: reload,
+    openSmelt: async (done) => {
+        try {
+            openSmeltPopup(await GameApi.getOriginalArtifactWish(), done);
+        } catch (e) {
+            showToast(e.message || 'Không mở được Hồ Tôi Luyện.', true);
+        }
+    },
+});
 
 export async function openMagic() {
     closeMagic();
@@ -875,6 +928,10 @@ export async function openMagic() {
 }
 
 export function closeMagic() {
+    modelFx?.dispose();
+    modelFx = null;
+    modelActor = null;
+    modelShown = '';
     if (activeUi) {
         activeUi.close();
         activeUi = null;

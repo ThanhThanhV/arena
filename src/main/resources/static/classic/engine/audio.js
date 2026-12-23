@@ -418,6 +418,16 @@ async function playUrl(url, { volume = 1, channel = 'sfx', playbackRate = 1, met
     }
 }
 
+/** Mỗi bài nhạc nền giải nén tốn 30–65 MB PCM: chỉ giữ bài đang phát, bài khác giải nén lại khi cần. */
+function releaseOtherBgm(keepUrl) {
+    for (const key of [...bufferCache.keys()]) {
+        if (key !== keepUrl && key.includes('/bgm/')) {
+            bufferCache.delete(key);
+            resolvedBuffers.delete(key);
+        }
+    }
+}
+
 // ------------------------------------------------------------------ 1. NHẠC NỀN (BGM — WebAudio Loop + HTMLAudio Fallback)
 function stopActiveBgmNode() {
     if (!bgmNode) return;
@@ -445,6 +455,40 @@ function updateActiveBgmVolume() {
             bgmNode.audio.volume = v;
         }
     } catch { /* bỏ qua */ }
+}
+
+/**
+ * Phát nhạc nền kiểu giải nén dần (thẻ audio đọc từ blob, nối vào WebAudio) thay vì bung cả bài thành PCM: đỡ 30–65 MB mỗi bài.
+ * Dùng blob nên vẫn miễn nhiễm với header Content-Type / nosniff. Trình duyệt không cho phát thì trả null để dùng cách cũ.
+ */
+async function openBgmStream(ctx, url) {
+    let blobUrl = '';
+    let el = null;
+    try {
+        const res = await fetch(url, { cache: 'force-cache' });
+        if (!res.ok) return null;
+        blobUrl = URL.createObjectURL(new Blob([await res.arrayBuffer()], { type: 'audio/ogg' }));
+        el = new Audio(blobUrl);
+        el.loop = true;
+        const gain = ctx.createGain();
+        gain.gain.value = 0;
+        const node = ctx.createMediaElementSource(el);
+        node.connect(gain);
+        gain.connect(ctx.destination);
+        const close = () => {
+            el.pause();
+            el.removeAttribute('src');
+            el.load();
+            URL.revokeObjectURL(blobUrl);
+        };
+        await el.play();
+        return { gain, element: el, duration: el.duration || 0, source: { onended: null, stop: close, disconnect: () => node.disconnect() } };
+    } catch (err) {
+        lastPlayErr = `bgmStream: ${err?.name || err}`;
+        try { el?.pause(); } catch { /* bỏ qua */ }
+        if (blobUrl) URL.revokeObjectURL(blobUrl);
+        return null;
+    }
 }
 
 async function startBgmTrack(name, seq) {
@@ -475,6 +519,21 @@ async function startBgmTrack(name, seq) {
     const ctx = await ensureRunningAudioContext();
     if (seq !== bgmSeq || !settings.music || document.hidden) return false;
     if (ctx) {
+        const stream = ctx.state === 'running' ? await openBgmStream(ctx, url) : null;
+        if (seq !== bgmSeq || !settings.music || document.hidden) {
+            if (stream) { stream.source.stop(); stream.source.disconnect(); stream.gain.disconnect(); }
+            return false;
+        }
+        if (stream) {
+            stopActiveBgmNode();
+            stream.gain.gain.value = Math.max(0, Math.min(1, settings.musicVolume));
+            bgmNode = { type: 'webaudio', ...stream, key: name, url, stopped: false };
+            releaseOtherBgm('');
+            currentBgmKey = name;
+            lastPlayMode = 'webaudio';
+            syncAudioDomTelemetry();
+            return true;
+        }
         const buf = await decodeAudioUrl(url);
         if (seq !== bgmSeq || !settings.music || document.hidden) return false;
         if (buf && ctx.state === 'running') {
@@ -489,6 +548,7 @@ async function startBgmTrack(name, seq) {
                 gain.connect(ctx.destination);
                 bgmNode = { type: 'webaudio', source: src, gain, key: name, url, duration: buf.duration, stopped: false };
                 src.start(0);
+                releaseOtherBgm(url);
                 currentBgmKey = name;
                 lastPlayMode = 'webaudio';
                 syncAudioDomTelemetry();
@@ -921,7 +981,6 @@ export function preloadBattleAudio(units = [], fx = null) {
         // Ưu tiên nạp BigSound (voice hô chiêu) & StartSound của TOÀN BỘ tướng ra trận TRƯỚC để độ trễ = 0ms ở mọi lượt!
         const skillUrls = new Set();
         const secondaryUrls = new Set();
-        if (m.bgm?.fight) secondaryUrls.add(m.bgm.fight);
         if (m.ui?.win) secondaryUrls.add(m.ui.win);
         if (m.ui?.lose) secondaryUrls.add(m.ui.lose);
         if (m.hitSoundMap?.['1'] && m.effect?.[m.hitSoundMap['1']]) {
@@ -1139,6 +1198,7 @@ if (typeof window !== 'undefined') {
 
     document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
+            bgmNode?.element?.pause();
             if (audioCtx && audioCtx.state === 'running') {
                 audioCtx.suspend().catch(() => {});
             } else if (bgmNode?.type === 'html' && bgmNode.audio) {
@@ -1148,6 +1208,7 @@ if (typeof window !== 'undefined') {
             if (audioCtx && audioCtx.state === 'suspended') {
                 audioCtx.resume().catch(() => {});
             }
+            bgmNode?.element?.play().catch(() => {});
             if (settings.music && desiredBgmKey && !isBgmActuallyPlaying()) {
                 startBgmTrack(desiredBgmKey, ++bgmSeq);
             }

@@ -27,7 +27,11 @@ public class OriginalHeroExpansionCatalog {
 
     // E7b — AidProject
     public record AidNode(int id, int groupId, int tree, int starId, int lineId, int round, int rate,
-                          List<Pair> itemCost, List<Pair> attributes, List<Integer> skills, String name, int iconId, String desc) {}
+                          List<Pair> itemCost, List<Pair> attributes, List<Integer> skills, String name, int iconId, String desc,
+                          int heroCostStar, int heroCostCount, int returnSelfStar, int returnSelfNum, List<Pair> itemReturn) {}
+
+    /** Kỹ năng hoàn thiện (TAB_Skill 14xxx); groupId 1401..1422, level 1 = Cây Sự Sống, 2 = Cây Tà Ác. */
+    public record AidSkill(int id, int groupId, int level, int icon, String name, String desc, List<Pair> attributes) {}
 
     // E7c — Follower
     public record FollowerGrade(int grade, String name, List<Pair> baseAttrs, List<Integer> randomTypes,
@@ -68,7 +72,10 @@ public class OriginalHeroExpansionCatalog {
     private final Map<Integer, List<ExclusiveGrade>> exclusiveGradesByWeapon = new HashMap<>();
 
     private final Map<Integer, Integer> aidGroupByHero = new HashMap<>();
+    /** TAB_Skill.u_Attribute của kỹ năng mở ở từng bậc Vũ Khí Độc Quyền. */
+    private final Map<Integer, List<Pair>> exclusiveSkillAttributes = new HashMap<>();
     private final Map<String, List<AidNode>> aidNodesByGroupTree = new HashMap<>();
+    private final Map<Integer, AidSkill> aidSkills = new HashMap<>();
     private final int aidUnlockStar;
 
     private final Map<Integer, FollowerGrade> followerGrades = new LinkedHashMap<>();
@@ -130,6 +137,9 @@ public class OriginalHeroExpansionCatalog {
                         n.path("desc").asText(), n.path("score").asInt(0), n.path("quality").asInt(3), n.path("heroStar").asInt(9));
                 exclusiveGradesByWeapon.computeIfAbsent(g.weaponId(), k -> new ArrayList<>()).add(g);
             }
+            for (JsonNode n : ex.path("skills")) {
+                exclusiveSkillAttributes.put(n.path("id").asInt(), readPairs(n.path("attributes")));
+            }
             exclusiveGradesByWeapon.values().forEach(l -> l.sort(Comparator.comparingInt(ExclusiveGrade::grade)));
 
             // AidProject
@@ -142,8 +152,16 @@ public class OriginalHeroExpansionCatalog {
                         n.path("id").asInt(), n.path("groupId").asInt(), n.path("tree").asInt(1),
                         n.path("starId").asInt(1), n.path("lineId").asInt(1), n.path("round").asInt(0),
                         n.path("rate").asInt(0), readPairs(n.path("itemCost")), readPairs(n.path("attributes")),
-                        readInts(n.path("skills")), n.path("name").asText(), n.path("iconId").asInt(1), n.path("desc").asText());
+                        readInts(n.path("skills")), n.path("name").asText(), n.path("iconId").asInt(1), n.path("desc").asText(),
+                        n.path("heroCost").path(0).asInt(0), n.path("heroCost").path(1).asInt(0),
+                        n.path("selfReturn").path(0).asInt(0), n.path("selfReturn").path(1).asInt(0),
+                        readPairs(n.path("itemReturn")));
                 aidNodesByGroupTree.computeIfAbsent(node.groupId() + ":" + node.tree(), k -> new ArrayList<>()).add(node);
+            }
+            for (JsonNode s : aid.path("skills")) {
+                aidSkills.put(s.path("id").asInt(), new AidSkill(s.path("id").asInt(), s.path("groupId").asInt(),
+                        s.path("level").asInt(1), s.path("icon").asInt(), s.path("name").asText(), s.path("desc").asText(),
+                        readPairs(s.path("attributes"))));
             }
             aidNodesByGroupTree.values().forEach(l -> l.sort(Comparator.comparingInt(AidNode::starId)));
 
@@ -302,6 +320,20 @@ public class OriginalHeroExpansionCatalog {
 
     public int aidUnlockStar() { return aidUnlockStar; }
     public Integer aidGroupForHero(int heroId) { return aidGroupByHero.get(heroId); }
+    public AidSkill aidSkill(int id) { return aidSkills.get(id); }
+    public Map<Integer, List<Pair>> exclusiveSkills() { return Collections.unmodifiableMap(exclusiveSkillAttributes); }
+
+    /** Cả Cây Sự Sống (nút 1–14) lẫn Cây Tà Ác (nút 15–28): một hành trình liên tục theo starId. */
+    public List<AidNode> aidNodes(int groupId) {
+        List<AidNode> all = new ArrayList<>(aidNodes(groupId, 1));
+        all.addAll(aidNodes(groupId, 2));
+        return all;
+    }
+
+    public AidNode aidNode(int groupId, int starId) {
+        return aidNodes(groupId).stream().filter(n -> n.starId() == starId).findFirst().orElse(null);
+    }
+
     public List<AidNode> aidNodes(int groupId, int tree) { return aidNodesByGroupTree.getOrDefault(groupId + ":" + tree, List.of()); }
 
     public FollowerGrade followerGrade(int grade) { return followerGrades.get(grade); }

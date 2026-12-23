@@ -31,7 +31,7 @@ import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Shop Đặc Biệt tại Topmenu Thành Chính — cung cấp 10 danh mục vật phẩm cao cấp:
+ * Shop Đặc Biệt tại Topmenu Thành Chính — cung cấp 12 danh mục vật phẩm cao cấp:
  * 1. Hộp Duel Disk tự chọn thẻ Truyền Thuyết
  * 2. Búp bê 6 sao tự chọn (tất cả các hệ)
  * 3. Búp bê 9 sao tự chọn (tất cả các hệ)
@@ -41,6 +41,9 @@ import java.util.concurrent.ThreadLocalRandom;
  * 7. Máy Dẫn Lực tự chọn
  * 8. Đá cho Máy Dẫn Lực tự chọn (cấp tối đa Lv.10)
  * 9. Nguyên liệu Máy Dẫn Lực tự chọn
+ * 10. Trọn Bộ Thần Trang
+ * 11. Trọn Bộ Bảo Khí tự chọn (1 trong 12 bộ, đủ 4 món Hoàn Mỹ 1★)
+ * 12. Gói Huyễn Hồn Thần (đủ kích hoạt 1 Thần Khí Ảo Hóa)
  */
 @Service
 public class SpecialShopService {
@@ -55,6 +58,17 @@ public class SpecialShopService {
     public static final String CAT_ORBMENT_GEM_MAX = "orbment_gem_max";
     public static final String CAT_ORBMENT_MATERIAL = "orbment_material";
     public static final String CAT_RED_EQUIP_SET = "red_equip_set";
+    public static final String CAT_TREASURE_SET = "treasure_set";
+    public static final String CAT_ARTIFACT_SOUL = "artifact_soul";
+
+    /** Phẩm (3 = Hoàn Mỹ) và sao của gói Bảo Khí cả bộ. */
+    private static final int TREASURE_SET_GRADE = 3;
+    private static final int TREASURE_SET_STAR = 1;
+    private static final long TREASURE_SET_PRICE = 1_000L;
+
+    /** Gói Huyễn Hồn Thần: đúng số cần để kích hoạt 1 Ảo Hóa (TAB_ArtifactTrans.u_ActCost). */
+    private static final int ARTIFACT_SOUL_COUNT = 6_000;
+    private static final long ARTIFACT_SOUL_PRICE = 10_000L;
 
     private static final int[] DOLL_6_IDS = {10037, 10026, 10027, 10028, 10029, 10030};
     private static final int[] DOLL_9_IDS = {10031, 10032, 10033, 10034, 10035, 10036};
@@ -67,6 +81,7 @@ public class SpecialShopService {
     private final OriginalHeroExpansionCatalog expansionCatalog;
     private final OriginalRewardService rewards;
     private final SigilService sigilService;
+    private final OriginalC10Catalog treasureCatalog;
 
     public SpecialShopService(
             PlayerBootstrapService bootstrap,
@@ -75,7 +90,8 @@ public class SpecialShopService {
             OriginalDuelDiskCatalog duelDiskCatalog,
             OriginalHeroExpansionCatalog expansionCatalog,
             OriginalRewardService rewards,
-            SigilService sigilService) {
+            SigilService sigilService,
+            OriginalC10Catalog treasureCatalog) {
         this.bootstrap = bootstrap;
         this.playerRepo = playerRepo;
         this.itemCatalog = itemCatalog;
@@ -83,6 +99,7 @@ public class SpecialShopService {
         this.expansionCatalog = expansionCatalog;
         this.rewards = rewards;
         this.sigilService = sigilService;
+        this.treasureCatalog = treasureCatalog;
     }
 
     @Transactional(readOnly = true)
@@ -132,6 +149,14 @@ public class SpecialShopService {
                 ));
             }
             msg = "Đã nhận trọn bộ Thần Trang tối đa 6★ ×" + qty + "!";
+        } else if (CAT_ARTIFACT_SOUL.equals(req.categoryId())) {
+            p.setGems(p.getGems() - totalCost);
+            for (OriginalRewardService.GrantedItem item : rewards.grant(p, List.of(new OriginalDropService.ItemStack(
+                    OriginalArtifactSkinService.SOUL, (long) ARTIFACT_SOUL_COUNT * qty))).items()) {
+                granted.add(new SpecialGrantedItemDto(item.itemId(), item.name(), item.icon(), item.quality(), item.count()));
+            }
+            playerRepo.save(p);
+            msg = "Đã nhận Huyễn Hồn Thần ×" + ARTIFACT_SOUL_COUNT * qty + "!";
         } else if ("RANDOM_SIGIL".equals(product.mode())) {
             p.setGems(p.getGems() - totalCost);
             playerRepo.save(p);
@@ -167,6 +192,19 @@ public class SpecialShopService {
                     .orElseThrow(() -> new IllegalArgumentException("Lựa chọn #" + req.choiceId() + " không hợp lệ."));
 
             p.setGems(p.getGems() - totalCost);
+            if (CAT_TREASURE_SET.equals(product.categoryId())) {
+                List<OriginalDropService.ItemStack> set = treasureSet(choice.choiceId()).stream()
+                        .map(t -> new OriginalDropService.ItemStack(t.configId(), qty)).toList();
+                Map<Integer, SpecialGrantedItemDto> merged = new java.util.LinkedHashMap<>();
+                for (OriginalRewardService.GrantedItem g : rewards.grant(p, set).items()) {
+                    merged.merge(g.itemId(), new SpecialGrantedItemDto(g.itemId(), g.name(), g.icon(), g.quality(), g.count()),
+                            (a, b) -> new SpecialGrantedItemDto(a.itemId(), a.name(), a.icon(), a.quality(), a.count() + b.count()));
+                }
+                playerRepo.save(p);
+                granted.addAll(merged.values());
+                return new SpecialShopBuyResultDto("Đã nhận trọn bộ Bảo Khí " + choice.name() + " ×" + qty + "!",
+                        p.getGems(), p.getGold(), granted, mintedSigils, buildOverview(p));
+            }
             long totalGrantCount = (long) choice.packCount() * qty;
             if (choice.itemId() == OriginalRewardService.BREAK_STONE) {
                 p.setBreakthroughStones(p.getBreakthroughStones() + totalGrantCount);
@@ -437,7 +475,48 @@ public class SpecialShopService {
                 List.of()
         ));
 
+        // 11. Trọn bộ Bảo Khí tự chọn: mỗi lựa chọn là 1 trong 12 bộ, nhận đủ 4 ô
+        List<SpecialChoiceDto> suitChoices = treasureCatalog.getTreasureSets().stream().map(s -> {
+            List<OriginalC10Catalog.TreasureDef> set = treasureSet(s.setType());
+            String bonus = treasureCatalog.suitBonuses(s.setType(), TREASURE_SET_STAR).stream()
+                    .map(b -> b[0] + " món: " + treasureCatalog.suitBonusText(b)).collect(java.util.stream.Collectors.joining(" · "));
+            return new SpecialChoiceDto(s.setType(), set.get(0).configId(), s.name(), "Đủ 4 món Hoàn Mỹ 1★", bonus,
+                    set.get(0).icon(), set.get(0).quality(), 1, 0L);
+        }).toList();
+        products.add(new SpecialProductDto(
+                CAT_TREASURE_SET,
+                "Trọn Bộ Bảo Khí Tự Chọn",
+                "Tự Chọn 12 Bộ",
+                "Tự chọn 1 trong 12 bộ Bảo Khí, nhận đủ Chủ Thủ, Phụ Thủ, Lễ Trang, Trang Sức phẩm Hoàn Mỹ 1★.",
+                "SELECTOR",
+                suitChoices.get(suitChoices.size() - 1).icon(),
+                suitChoices.get(0).quality(),
+                TREASURE_SET_PRICE,
+                suitChoices
+        ));
+
+        // 12. Huyễn Hồn Thần để kích hoạt / tăng cấp Thần Khí Ảo Hóa; packCount cho client hiện số lượng mỗi gói
+        OriginalItemCatalog.Item soul = itemCatalog.get(OriginalArtifactSkinService.SOUL);
+        products.add(new SpecialProductDto(
+                CAT_ARTIFACT_SOUL,
+                "Gói Huyễn Hồn Thần",
+                "Mở 1 Ảo Hóa",
+                "Nhận 6.000 Huyễn Hồn Thần, đủ kích hoạt 1 Thần Khí Ảo Hóa hoặc 6 lần tăng cấp Ảo Hóa.",
+                "FIXED_PACK",
+                soul.icon(),
+                soul.quality(),
+                ARTIFACT_SOUL_PRICE,
+                List.of(new SpecialChoiceDto(soul.id(), soul.id(), soul.name().trim(), "Vật liệu Thần Khí Ảo Hóa", soul.describe(),
+                        soul.icon(), soul.quality(), ARTIFACT_SOUL_COUNT, stacks.getOrDefault(soul.id(), 0L)))
+        ));
+
         return new SpecialShopOverviewDto(p.getGems(), p.getGold(), products);
+    }
+
+    private List<OriginalC10Catalog.TreasureDef> treasureSet(int setType) {
+        return java.util.stream.IntStream.rangeClosed(1, 4)
+                .mapToObj(pos -> treasureCatalog.getTreasure((100 + setType) * 1000 + TREASURE_SET_GRADE * 100 + TREASURE_SET_STAR * 10 + pos))
+                .toList();
     }
 
     private List<SpecialChoiceDto> buildDollChoices(int[] ids, Map<Integer, Long> stacks) {

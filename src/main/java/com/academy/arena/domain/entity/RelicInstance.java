@@ -66,7 +66,31 @@ public class RelicInstance {
     @Column(name = "wash_count", nullable = false, columnDefinition = "int default 0")
     private int washCount = 0;
 
+    /** Các dòng thuộc tính ngẫu nhiên gốc, dạng "id:trị số:số lần tẩy;..." (id = TAB_TreasureRandomAtt). null = Bảo Khí cũ, xem OriginalC10Catalog.propsOf. */
+    @Column(name = "props", length = 120)
+    private String props;
+
+    /** Kết quả tẩy luyện chờ lưu, cùng định dạng với {@link #props}. */
+    @Column(name = "pending_props", length = 120)
+    private String pendingProps;
+
     public RelicInstance() {
+    }
+
+    public String getProps() {
+        return props;
+    }
+
+    public void setProps(String props) {
+        this.props = props;
+    }
+
+    public String getPendingProps() {
+        return pendingProps;
+    }
+
+    public void setPendingProps(String pendingProps) {
+        this.pendingProps = pendingProps;
     }
 
     public Long getId() {

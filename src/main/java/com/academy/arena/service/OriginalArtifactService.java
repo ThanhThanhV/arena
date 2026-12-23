@@ -2,8 +2,10 @@ package com.academy.arena.service;
 
 import com.academy.arena.domain.catalog.ArtifactDefinition;
 import com.academy.arena.domain.catalog.OriginalArtifactCatalog;
+import com.academy.arena.domain.catalog.OriginalArtifactSkinCatalog;
 import com.academy.arena.domain.catalog.OriginalArtifactWishCatalog;
 import com.academy.arena.domain.catalog.OriginalItemCatalog;
+import com.academy.arena.domain.catalog.OriginalMissionCatalog;
 import com.academy.arena.domain.catalog.OriginalPveCatalog;
 import com.academy.arena.domain.entity.OriginalArtifactState;
 import com.academy.arena.domain.entity.OriginalItemStack;
@@ -34,8 +36,7 @@ import java.util.concurrent.ThreadLocalRandom;
 @Service
 public class OriginalArtifactService {
 
-    // QUY ƯỚC Q15: Thần Khí #1 mở khóa sẵn; 4 Thần Khí còn lại mở bằng 500 KC (thay chuỗi nhiệm vụ server gốc).
-    public static final long UNLOCK_GEM_COST = 500L;
+    // QUY ƯỚC Q15: Thần Khí #1 mở khóa sẵn; 4 Thần Khí còn lại mở lần lượt bằng nhiệm vụ TAB_ArtifactOpen.
     public static final long RECAST_GEM_COST = 200L;
     private static final int MAX_SKILL_LV = 16;
 
@@ -51,6 +52,7 @@ public class OriginalArtifactService {
         public long spent1011 = 0L;
         public long spent1013 = 0L;
         public long spentGold = 0L;
+        public Set<Integer> claimedTasks = new LinkedHashSet<>();
     }
 
     private final OriginalArtifactCatalog catalog;
@@ -74,6 +76,8 @@ public class OriginalArtifactService {
     }
 
     private OriginalMissionService missionService;
+    private OriginalArtifactSkinService skinService;
+    private OriginalArtifactSkinCatalog skinCatalog;
     private OriginalArtifactWishCatalog wishCatalog;
     private OriginalRewardService rewardService;
     private OriginalDropService dropService;
@@ -104,6 +108,12 @@ public class OriginalArtifactService {
     @Autowired(required = false)
     public void setMissionService(OriginalMissionService missionService) {
         this.missionService = missionService;
+    }
+
+    @Autowired
+    public void setSkinDeps(OriginalArtifactSkinService skinService, OriginalArtifactSkinCatalog skinCatalog) {
+        this.skinService = skinService;
+        this.skinCatalog = skinCatalog;
     }
 
     @Autowired(required = false)
@@ -139,10 +149,46 @@ public class OriginalArtifactService {
         if (e.unlocked) {
             throw new IllegalStateException("Thần Khí [" + def.name() + "] đã được mở khóa rồi.");
         }
-        if (p.getGems() < UNLOCK_GEM_COST) {
-            throw new IllegalStateException("Cần " + UNLOCK_GEM_COST + " Kim Cương để mở khóa [" + def.name() + "].");
+        requirePreviousUnlocked(map, artifactId);
+        List<OpenTaskDto> tasks = openTasks(p, def, e);
+        tasks.stream().filter(t -> !t.claimed() && !t.claimable()).findFirst().ifPresent(t -> {
+            throw new IllegalStateException("Chưa xong nhiệm vụ mở khóa: " + t.desc() + " (" + t.progress() + "/" + t.target() + ")");
+        });
+        for (OpenTaskDto t : tasks) {
+            if (t.claimable()) claimTask(p, e, t);
         }
-        p.setGems(p.getGems() - UNLOCK_GEM_COST);
+        openArtifact(p, st, map, e);
+        return new ActionResultDto("Đã mở khóa Thần Khí [" + def.name() + "]!", false, buildOverview(p, st));
+    }
+
+    /** Nhận thưởng một nhiệm vụ mở khóa (TAB_ArtifactOpen); nhận đủ 4 nhiệm vụ thì Thần Khí tự mở (AutoOpen = 1). */
+    @Transactional
+    public ActionResultDto claimOpenTask(int artifactId, int taskId) {
+        OriginalArtifactCatalog.ArtifactDef def = requireDef(artifactId);
+        PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
+        OriginalArtifactState st = ensureInitialized(p);
+        Map<Integer, ArtEntry> map = parseEntries(st);
+        ArtEntry e = map.computeIfAbsent(artifactId, k -> new ArtEntry());
+        requirePreviousUnlocked(map, artifactId);
+        OpenTaskDto task = openTasks(p, def, e).stream().filter(t -> t.id() == taskId).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy nhiệm vụ #" + taskId));
+        if (task.claimed()) throw new IllegalStateException("Phần thưởng này đã nhận.");
+        if (!task.claimable()) throw new IllegalStateException("Chưa xong nhiệm vụ: " + task.desc());
+        claimTask(p, e, task);
+        boolean opened = !e.unlocked && e.claimedTasks.size() >= def.tasks().size();
+        if (opened) openArtifact(p, st, map, e);
+        else saveEntries(st, map);
+        return new ActionResultDto(opened ? "Đã mở khóa Thần Khí [" + def.name() + "]!" : "Đã nhận thưởng nhiệm vụ.", opened, buildOverview(p, st));
+    }
+
+    private void claimTask(PlayerProfile p, ArtEntry e, OpenTaskDto task) {
+        e.claimedTasks.add(task.id());
+        if (rewardService != null && task.rewardItemId() > 0) {
+            rewardService.grant(p, List.of(new OriginalDropService.ItemStack(task.rewardItemId(), task.rewardCount())));
+        }
+    }
+
+    private void openArtifact(PlayerProfile p, OriginalArtifactState st, Map<Integer, ArtEntry> map, ArtEntry e) {
         e.unlocked = true;
         e.lv = 1;
         e.skillLv = 1;
@@ -151,7 +197,37 @@ public class OriginalArtifactService {
         if (missionService != null) {
             missionService.recordProgress(p.getId(), OriginalMissionService.TYPE_ARTIFACT_UNLOCK, 1);
         }
-        return new ActionResultDto("Đã mở khóa Thần Khí [" + def.name() + "]!", false, buildOverview(p, st));
+    }
+
+    /** UIMagicShow.lua: chỉ mở được Thần Khí liền sau Thần Khí đã có. */
+    private void requirePreviousUnlocked(Map<Integer, ArtEntry> map, int artifactId) {
+        ArtEntry prev = map.get(artifactId - 1);
+        if (artifactId > 1 && (prev == null || !prev.unlocked)) {
+            throw new IllegalStateException("Cần mở khóa Thần Khí " + requireDef(artifactId - 1).name() + " trước.");
+        }
+    }
+
+    private List<OpenTaskDto> openTasks(PlayerProfile p, OriginalArtifactCatalog.ArtifactDef def, ArtEntry e) {
+        if (e.unlocked || missionService == null) return List.of();
+        List<OriginalMissionCatalog.MainTask> tasks = def.tasks().stream().map(t -> new OriginalMissionCatalog.MainTask(
+                t.id(), t.type(), skinCatalog.openTask(t.id()).params(), t.progress(), t.dropId(), t.desc(), 0)).toList();
+        List<int[]> progress = missionService.taskProgress(p, tasks);
+        List<OpenTaskDto> out = new ArrayList<>();
+        for (int i = 0; i < tasks.size(); i++) {
+            OriginalMissionCatalog.MainTask t = tasks.get(i);
+            int have = progress.get(i)[0];
+            int need = Math.max(1, progress.get(i)[1]);
+            boolean claimed = e.claimedTasks.contains(t.id());
+            OriginalDropService.ItemStack reward = dropService == null ? null : dropService.preview(t.dropId()).stream().findFirst().orElse(null);
+            out.add(new OpenTaskDto(t.id(), t.type(), t.description(), Math.min(have, need), need, claimed, !claimed && have >= need,
+                    reward == null ? 0 : reward.itemId(), reward == null ? 0L : reward.count()));
+        }
+        return out;
+    }
+
+    boolean isUnlocked(OriginalArtifactState st, int artifactId) {
+        ArtEntry e = parseEntries(st).get(artifactId);
+        return e != null && e.unlocked;
     }
 
     @Transactional
@@ -342,7 +418,7 @@ public class OriginalArtifactService {
         OriginalArtifactState st = stateRepo.findByPlayerId(playerId).orElse(null);
         if (st == null) return Map.of();
         Map<Integer, ArtEntry> map = parseEntries(st);
-        return computeAllTeamAttrs(map, parseWish(st));
+        return computeAllTeamAttrs(map, parseWish(st), st);
     }
 
     /** Hào quang phẳng tương thích ngược từ Thần Khí đã mở khóa (chỉ gồm thuộc tính phẳng 2/6, 3/7, 4/8, 5/9). */
@@ -356,6 +432,22 @@ public class OriginalArtifactService {
         long power = hp / 8L + atk * 3L + def * 2L + spd * 25L;
         if (hp == 0 && atk == 0 && def == 0 && spd == 0) return null;
         return new DuelDiskService.DuelDiskFlatAura(hp, atk, def, spd, power);
+    }
+
+    /** Thần Khí đang trang bị để người khác xem (UIChatAdd:drawMagic); null nếu chưa trang bị. */
+    public com.academy.arena.dto.OriginalPlayerViewDtos.ArtifactDto publicView(Long playerId) {
+        OriginalArtifactState st = stateRepo.findByPlayerId(playerId).orElse(null);
+        if (st == null || st.getEquippedArtifactId() <= 0) return null;
+        int id = st.getEquippedArtifactId();
+        ArtEntry e = parseEntries(st).get(id);
+        OriginalArtifactCatalog.ArtifactDef def = catalog.artifact(id);
+        if (e == null || !e.unlocked || def == null) return null;
+        OriginalArtifactCatalog.SkillDef sk = def.skillsByLv().getOrDefault(e.skillLv, def.skillsByLv().get(1));
+        OriginalArtifactSkinCatalog.Skin skin = skinService.wornBy(st, id);
+        return new com.academy.arena.dto.OriginalPlayerViewDtos.ArtifactDto(id, skin != null ? skin.name() : def.name(),
+                skin != null ? skin.shape() : def.icon(), def.quality(),
+                e.lv, e.skillLv, sk == null ? def.name() : sk.name(), sk == null ? def.icon() : sk.icon(),
+                sk == null ? "" : sk.desc());
     }
 
     /** Dựng ArtifactCombatSpec cho Thần Khí đang trang bị (kỹ năng chuẩn 5 Thần Khí gốc 60001..60005). */
@@ -392,7 +484,7 @@ public class OriginalArtifactService {
                     StatusEffectType.ATK_DOWN, Math.min(0.60, 0.30 + (slv - 1) * 0.02), 2, 0, 0.0, 0.0, 0, 0L, colorHex);
             case 3 -> new ArtifactDefinition("ORIG_ART_3", def.name(), skName, skDesc, 3,
                     SkillTargetType.RANDOM_2, 1.0, 0.0, 0.0,
-                    StatusEffectType.DEF_DOWN, Math.min(0.60, 0.30 + (slv - 1) * 0.02), 2, 0, 0.0, 0.0, 0, 0L, colorHex);
+                    StatusEffectType.BLIND, Math.min(0.60, 0.30 + (slv - 1) * 0.02), 2, 0, 0.0, 0.0, 0, 0L, colorHex);
             case 4 -> new ArtifactDefinition("ORIG_ART_4", def.name(), skName, skDesc, 3,
                     SkillTargetType.RANDOM_2, 1.0, 0.05 + (slv - 1) * 0.005, 0.0,
                     null, 0.0, 2, 0, 0.0, 0.0, 0, 0L, colorHex);
@@ -414,9 +506,10 @@ public class OriginalArtifactService {
                 extraTargetChance = wishCatalog.extraTargetBpsForMagic(wish.reopenLv, id) / 10000.0;
             }
         }
+        OriginalArtifactSkinCatalog.Skin skin = skinService.wornBy(st, id);
         return new CombatEngineService.ArtifactCombatSpec(
-                ad.code(), def.name(), colorHex, slv, ad,
-                refineDmgBonusPct, blessingAtkPct, extraTargetChance);
+                ad.code(), skin != null ? skin.name() : def.name(), colorHex, slv, ad,
+                refineDmgBonusPct, blessingAtkPct, extraTargetChance, skin != null ? skin.shape() : def.icon());
     }
 
     // ------------------------------------------------------------------ F22: Giải Phong Ấn / Chúc Phúc / Luyện Hóa / Ain Grande (Luật 116 & 117)
@@ -681,7 +774,7 @@ public class OriginalArtifactService {
     }
 
     // ------------------------------------------------------------------ nội bộ
-    private OriginalArtifactState ensureInitialized(PlayerProfile p) {
+    OriginalArtifactState ensureInitialized(PlayerProfile p) {
         OriginalArtifactState st = stateRepo.findByPlayerId(p.getId()).orElse(null);
         if (st == null) {
             st = new OriginalArtifactState();
@@ -748,9 +841,11 @@ public class OriginalArtifactService {
                     toAttrDto(7, e.sealCount * catalog.holySealAtkPerStone())
             );
 
+            OriginalArtifactSkinCatalog.Skin skin = skinService.wornBy(st, def.id());
             views.add(new ArtifactViewDto(
                     def.id(), def.name(), def.quality(), def.icon(),
-                    e.unlocked, e.unlocked && st.getEquippedArtifactId() == def.id(), UNLOCK_GEM_COST,
+                    e.unlocked, e.unlocked && st.getEquippedArtifactId() == def.id(),
+                    openTasks(p, def, e), skin != null ? skin.shape() : def.icon(), skin != null ? skin.name() : def.name(),
                     e.lv, catalog.maxLv(), e.exp, curU != null ? curU.exp() : 0,
                     e.skillLv, curU != null ? curU.maxSkillLv() : 1, MAX_SKILL_LV,
                     e.refineLv, curU != null ? curU.maxRefineLv() : 12, catalog.maxRefineLv(),
@@ -771,10 +866,10 @@ public class OriginalArtifactService {
                     sealAttrs
             ));
         }
-        return new OverviewDto(st.getEquippedArtifactId(), views, toAttrDtos(computeAllTeamAttrs(map, parseWish(st))));
+        return new OverviewDto(st.getEquippedArtifactId(), views, toAttrDtos(computeAllTeamAttrs(map, parseWish(st), st)));
     }
 
-    private Map<Integer, Long> computeAllTeamAttrs(Map<Integer, ArtEntry> map, WishState wish) {
+    private Map<Integer, Long> computeAllTeamAttrs(Map<Integer, ArtEntry> map, WishState wish, OriginalArtifactState st) {
         Map<Integer, Long> totals = new LinkedHashMap<>();
         for (OriginalArtifactCatalog.ArtifactDef def : catalog.artifacts()) {
             ArtEntry e = map.get(def.id());
@@ -804,6 +899,7 @@ public class OriginalArtifactService {
                 }
             }
         }
+        skinService.attrs(st).forEach((k, v) -> totals.merge(k, v, Long::sum)); // Ảo Hóa: đã mở là cộng, không cần đang mang
         return totals;
     }
 
@@ -819,8 +915,7 @@ public class OriginalArtifactService {
     }
 
     private AttrDto toAttrDto(int attrId, long val) {
-        OriginalArtifactCatalog.AttrMeta m = catalog.attrMeta(attrId);
-        return new AttrDto(attrId, m.name(), m.icon(), m.percent(), val);
+        return skinService.attrDto(attrId, val);
     }
 
     private List<AttrDto> toAttrDtos(List<OriginalArtifactCatalog.Pair> pairs) {

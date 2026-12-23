@@ -28,16 +28,16 @@ public enum TalentCode {
     // Chip gốc 1000902 + 1000903 (Pháp Liên)
     ULT_RECAST(
             "Liên Phát", "🔁", TalentCategory.OFFENSE,
-            "Tỉ lệ thi triển Tuyệt Kỹ thêm 1 lần, hiệu quả lần liên phát giảm 50% (gộp Vật Liên / Pháp Liên của bản gốc)",
+            "Tỉ lệ thi triển lại đòn tấn công vừa dùng (đánh thường, kỹ năng), hiệu quả lần liên phát giảm 50% (gộp Vật Liên / Pháp Liên của bản gốc)",
             new double[]{0.2, 0.3, 0.4, 0.5},
             new double[]{0.5, 0.5, 0.5, 0.5},
             new double[]{0.0, 0.0, 0.0, 0.0},
             false, 1000902, 2400L, 3000L,
             List.of(
-                    "Khi thi triển Tuyệt Kỹ có 20% tỉ lệ liên phát thêm 1 lần, hiệu quả sát thương, khống chế, hồi phục... của lần liên phát giảm 50%",
-                    "Khi thi triển Tuyệt Kỹ có 30% tỉ lệ liên phát thêm 1 lần, hiệu quả sát thương, khống chế, hồi phục... của lần liên phát giảm 50%",
-                    "Khi thi triển Tuyệt Kỹ có 40% tỉ lệ liên phát thêm 1 lần, hiệu quả sát thương, khống chế, hồi phục... của lần liên phát giảm 50%",
-                    "Khi thi triển Tuyệt Kỹ có 50% tỉ lệ liên phát thêm 1 lần, hiệu quả sát thương, khống chế, hồi phục... của lần liên phát giảm 50%"
+                    "Vật Công / Pháp Công có 20% phát động liên phát, thi triển lại kỹ năng, hiệu quả sát thương, khống chế, hồi phục... giảm 50%",
+                    "Vật Công / Pháp Công có 30% phát động liên phát, thi triển lại kỹ năng, hiệu quả sát thương, khống chế, hồi phục... giảm 50%",
+                    "Vật Công / Pháp Công có 40% phát động liên phát, thi triển lại kỹ năng, hiệu quả sát thương, khống chế, hồi phục... giảm 50%",
+                    "Vật Công / Pháp Công có 50% phát động liên phát, thi triển lại kỹ năng, hiệu quả sát thương, khống chế, hồi phục... giảm 50%"
             )
     ),
     // Chip gốc 1000904
@@ -180,14 +180,14 @@ public enum TalentCode {
             "Hộ Mệnh", "🕯️", TalentCategory.DEFENSE,
             "Khi tử vong có tỉ lệ cao hồi sinh với ít HP",
             new double[]{0.12, 0.36, 0.6, 0.84},
-            new double[]{0.1, 0.1, 0.1, 0.1},
+            new double[]{0.01, 0.01, 0.01, 0.01}, // TAB_Effect[1091310]: {1,1,18,100} = 1% HP tối đa
             new double[]{0.0, 0.0, 0.0, 0.0},
             false, 1000913, 2200L, 2750L,
             List.of(
-                    "Khi tử vong có 12% tỉ lệ hồi sinh, giữ lại ít HP (10%)",
-                    "Khi tử vong có 36% tỉ lệ hồi sinh, giữ lại ít HP (10%)",
-                    "Khi tử vong có 60% tỉ lệ hồi sinh, giữ lại ít HP (10%)",
-                    "Khi tử vong có 84% tỉ lệ hồi sinh, giữ lại ít HP (10%)"
+                    "Khi tử vong có 12% tỉ lệ hồi sinh, giữ lại ít HP (1%)",
+                    "Khi tử vong có 36% tỉ lệ hồi sinh, giữ lại ít HP (1%)",
+                    "Khi tử vong có 60% tỉ lệ hồi sinh, giữ lại ít HP (1%)",
+                    "Khi tử vong có 84% tỉ lệ hồi sinh, giữ lại ít HP (1%)"
             )
     ),
     // Chip gốc 1000914 — ĐỘC QUYỀN
@@ -781,6 +781,17 @@ public enum TalentCode {
             }
         }
         return SIGIL_POOL[0];
+    }
+
+    /**
+     * Kỹ năng 6109CCG trong TAB_Monster.u_SkillID → thiên phú (CC = chip 10009CC, G = cấp); null nếu không phải thiên phú.
+     * Vật Liên chỉ cho đòn vật lý, Pháp Liên chỉ cho đòn ma pháp (TAB_Trigger {19,1} / {19,2}).
+     */
+    public static TalentCode ofMonsterSkill(long skillId, boolean magicDamage) {
+        if (skillId / 1000L != 6109L) return null;
+        int chip = 1000900 + (int) (skillId % 1000L / 10L);
+        if (chip == 1000902 || chip == 1000903) return (chip == 1000903) == magicDamage ? ULT_RECAST : null;
+        return Arrays.stream(values()).filter(c -> c.originalChipId == chip).findFirst().orElse(null);
     }
 
     public String getDisplayName() {

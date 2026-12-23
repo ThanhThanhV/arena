@@ -588,6 +588,21 @@ public class OriginalDuelDiskService {
         );
     }
 
+    /** Cấp, tiến bậc và 4 ô bài để người khác xem (UIChatAdd:drawDueldisk). */
+    public com.academy.arena.dto.OriginalPlayerViewDtos.DuelDiskDto publicView(Long playerId) {
+        OriginalDuelDiskState st = stateRepo.findByPlayerId(playerId).orElse(null);
+        List<Integer> slots = st == null ? List.of(0, 0, 0, 0) : readIntList(st.getSlotsJson(), 4);
+        List<com.academy.arena.dto.OriginalPlayerViewDtos.DuelCardDto> cards = new ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            CardSpec c = slots.get(i) > 0 ? catalog.card(slots.get(i)) : null;
+            cards.add(c == null ? null : new com.academy.arena.dto.OriginalPlayerViewDtos.DuelCardDto(
+                    c.id(), c.name(), c.icon(), c.quality(), c.star(), c.evoLevel(),
+                    c.primarySkillName(), c.primarySkillIcon(), c.primarySkillDesc()));
+        }
+        return new com.academy.arena.dto.OriginalPlayerViewDtos.DuelDiskDto(
+                st == null ? 0 : st.getLevel(), st == null ? 0 : st.getGrade(), cards);
+    }
+
     /** Dựng DuelDiskCombatSpec từ các thẻ TAB_DuelCard đã gắn vào 4 ô Hole 1..4 cho CombatEngineService. */
     public CombatEngineService.DuelDiskCombatSpec buildCombatSpec(PlayerProfile profile, List<CombatUnit> units) {
         if (profile == null) return null;
@@ -625,7 +640,8 @@ public class OriginalDuelDiskService {
                     card.id(),
                     card.type(),
                     card.quality(),
-                    i
+                    i,
+                    card.primarySkillIcon()
             ));
         }
         if (combatSlots.isEmpty()) return null;

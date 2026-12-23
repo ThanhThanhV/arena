@@ -1264,6 +1264,14 @@ function tickCountdowns() {
     }
 }
 
+/** Ô nhiệm vụ đầu tiên mà Anh Hùng hiện có đủ điều kiện phái đi (dùng cho dẫn đường tân thủ); 0 = chưa có ô nào. */
+export async function findDispatchableSlot() {
+    const [ov, heroes] = await Promise.all([GameApi.getOriginalRisks(), loadOwnedCanonicalHeroes()]);
+    const busy = new Set((ov.busyHeroInstanceIds || []).map(Number));
+    const hit = (ov.missions || []).find(m => m.status === 'IDLE' && autoPickHeroes(m, heroes, busy));
+    return Number(hit?.slotId || 0);
+}
+
 export async function openRisks() {
     closeRisks();
 

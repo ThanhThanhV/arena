@@ -239,7 +239,7 @@ public class OriginalRewardService {
             if (td != null) {
                 List<GrantedItem> relics = new ArrayList<>();
                 ThreadLocalRandom rng = ThreadLocalRandom.current();
-                for (long i = 0; i < Math.min(count, 50); i++) {
+                for (long i = 0; i < Math.min(count, 1_000); i++) {
                     RelicInstance rl = new RelicInstance();
                     rl.setPlayerId(p.getId());
                     rl.setOriginalConfigId(td.configId());
@@ -248,11 +248,7 @@ public class OriginalRewardService {
                     rl.setGrade(OriginalC10Catalog.mapApkGradeToRelicGrade(td.grade(), td.quality()));
                     rl.setStars(Math.max(1, Math.min(rl.getGrade().getMaxStars(), td.star())));
                     rl.setEnhanceLevel(0);
-                    if (td.grade() >= 2) {
-                        int[] sub = c10Catalog.rollTreasureSubStat(rl.getGrade(), td.grade() >= 3, rng);
-                        rl.setSubStatType(sub[0]);
-                        rl.setSubStatValue(sub[1]);
-                    }
+                    rl.setProps(OriginalC10Catalog.formatProps(c10Catalog.rollTreasureProps(td, rng)));
                     rl = relicRepo.save(rl);
                     relics.add(new GrantedItem(itemId, name, q, icon, 1, "relic", rl.getId()));
                 }

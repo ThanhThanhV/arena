@@ -7,6 +7,10 @@ import com.academy.arena.repository.ChatMessageRepository;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.academy.arena.domain.entity.FormationSlot;
+import com.academy.arena.domain.entity.OriginalDuelDiskState;
+import com.academy.arena.domain.entity.OriginalHeroInstance;
+import com.academy.arena.domain.entity.OriginalSupportState;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -28,6 +32,18 @@ class Group3SocialApiIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;
+    @Autowired
+    private com.academy.arena.repository.OriginalHeroInstanceRepository heroRepo;
+    @Autowired
+    private com.academy.arena.repository.FormationSlotRepository slotRepo;
+    @Autowired
+    private com.academy.arena.repository.OriginalSupportStateRepository supportRepo;
+    @Autowired
+    private com.academy.arena.repository.OriginalDuelDiskStateRepository duelRepo;
+    @Autowired
+    private com.academy.arena.domain.catalog.OriginalDuelDiskCatalog duelCatalog;
+    @Autowired
+    private com.academy.arena.service.OriginalRewardService rewardService;
     @Autowired
     private ObjectMapper objectMapper;
     @Autowired
@@ -164,6 +180,58 @@ class Group3SocialApiIntegrationTest {
         JsonNode guild = getJson(b, "/api/chat?channel=GUILD");
         assertFalse(guild.get("guildAvailable").asBoolean());
         assertFalse(getJson(b, "/api/guild/members").get("inGuild").asBoolean());
+    }
+
+    /** So Tài phải lấy đủ Tiếp Ứng, Duel Disk, Chiến Xa và Viện Quân mà đối thủ đã trang bị. */
+    @Test
+    void sparUsesTheOpponentsSupportDuelDiskAndReinforcement() throws Exception {
+        MockHttpSession a = new MockHttpSession();
+        MockHttpSession b = new MockHttpSession();
+        getJson(a, "/api/state");
+        long idB = getJson(b, "/api/state").get("profile").get("id").asLong();
+        getJson(a, "/api/original-heroes/collection");
+        getJson(b, "/api/original-heroes/collection");
+        getJson(b, "/api/original/support");
+        getJson(b, "/api/original/duel-disk");
+
+        OriginalHeroInstance main = heroRepo.findByPlayerIdOrderByIdAsc(idB).stream().findFirst().orElseGet(() -> newHero(idB, 12516L));
+        OriginalHeroInstance relief = newHero(idB, main.getOriginalHeroId() == 11512L ? 12516L : 11512L);
+        slotRepo.deleteAll(slotRepo.findByPlayerIdOrderBySlotIndexAsc(idB));
+        FormationSlot slot = new FormationSlot();
+        slot.setPlayerId(idB);
+        slot.setSlotIndex(2);
+        slot.setOriginalHeroInstanceId(main.getId());
+        slotRepo.save(slot);
+
+        OriginalSupportState support = supportRepo.findByPlayerId(idB).orElseThrow();
+        support.setHeartensJson("{\"103\":{\"lv\":1,\"exp\":0,\"sealCount\":0,\"skillLv\":1,\"refineLv\":0}}");
+        support.setDeployedHeartenId(103);
+        support.setReliefOriginalHeroInstanceId(relief.getId());
+        supportRepo.save(support);
+
+        rewardService.addStack(idB, duelCatalog.card(1110).itemId(), 1L);
+        OriginalDuelDiskState disk = duelRepo.findByPlayerId(idB).orElseThrow();
+        disk.setSlotsJson("[1110,0,0,0]");
+        duelRepo.save(disk);
+
+        JsonNode report = postJson(a, "/api/friends/" + idB + "/spar");
+        assertEquals(103, report.path("enemyLoadout").path("supportId").asInt());
+        assertEquals(1110, report.path("enemyLoadout").path("duelSlots").path(0).path("cardId").asInt());
+        assertEquals("E_RELIEF", report.path("enemyReinforcement").path("unitId").asText());
+        assertFalse(report.path("enemyVehicle").isMissingNode() || report.path("enemyVehicle").isNull());
+        boolean enemyDuel = false;
+        for (JsonNode e : report.path("events")) {
+            String actor = e.path("actorUnitId").asText("");
+            enemyDuel |= actor.startsWith("DUEL_CARD:1110:") && actor.endsWith(":E");
+        }
+        assertTrue(enemyDuel, "Duel Disk của đối thủ phải thi triển từ hiệp 1");
+    }
+
+    private OriginalHeroInstance newHero(long playerId, long heroId) {
+        OriginalHeroInstance h = new OriginalHeroInstance();
+        h.setPlayerId(playerId);
+        h.setOriginalHeroId(heroId);
+        return heroRepo.save(h);
     }
 
     @Test

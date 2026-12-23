@@ -7,7 +7,8 @@ import { GameApi } from '../core/api.js';
 import { escapeHtml, fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
 import { openRewardModal, openRuleModal, openShopBuyModal, showRewardPopup } from '../core/confirm.js';
 import { playBattle } from './battle.js';
-import { openSpaceProfile } from './account.js';
+import { warmFoes } from './battle-preload.js';
+import { openPlayerDetail } from './player-detail.js';
 import { openLine } from './line.js';
 import { openShopCentre } from './misc.js';
 import { playVideoReplayById } from './video.js';
@@ -366,6 +367,7 @@ export async function openArena() {
     }
 
     async function openOpponentInfoPopup(o, canFight) {
+        void warmFoes((o.heroes || []).map(h => h.modelId));
         const pop = await openHvbvScreen('UIArenaInfor', { touchClose: true });
         pop.hide('Panel_hero');
         pop.text('Text_player_name', `${o.name}${o.title ? ' • ' + o.title : ''}`);
@@ -430,6 +432,7 @@ export async function openArena() {
             const report = { ...res.battle, originalAward: res.rewards };
             await playBattle(report, {
                 host: document.getElementById('classicRoot'),
+                ground: 5000,
                 title: `Đấu Trường • ${o.name}`,
                 playerName: ov?.myName || state.data?.profile?.username || 'Bạn',
                 enemyName: o.name,
@@ -455,8 +458,8 @@ export async function openArena() {
             lineupType: 6,
             titleOverride: 'Phòng Thủ Đấu Trường',
             initialSlots: ov?.defense?.slotHeroIds || null,
-            saveFn: async (slotHeroIds, pattern) => {
-                await load(() => GameApi.updateOriginalArenaDefense(pattern || ov?.defense?.formationPattern || 'APK_RING_WIND', slotHeroIds));
+            saveFn: async (slotHeroIds, pattern, reliefHeroId) => {
+                await load(() => GameApi.updateOriginalArenaDefense(pattern || ov?.defense?.formationPattern || 'APK_RING_WIND', slotHeroIds, reliefHeroId));
                 showToast('Đã lưu đội hình Phòng Thủ Đấu Trường!');
             },
         });
@@ -596,7 +599,7 @@ export async function openArena() {
                 if (!p.isSelf && p.realPlayer && typeof p.targetKey === 'string' && p.targetKey.startsWith('PLAYER_')) {
                     const pid = Number(p.targetKey.slice('PLAYER_'.length));
                     if (pid > 0) {
-                        const openOther = (ev) => { ev.stopPropagation(); openSpaceProfile({ playerId: pid }); };
+                        const openOther = (ev) => { ev.stopPropagation(); openPlayerDetail({ playerId: pid }); };
                         if (hb) { hb.style.pointerEvents = 'auto'; hb.style.cursor = 'pointer'; hb.onclick = openOther; hb.title = `Xem hồ sơ & So tài với ${p.name}`; }
                     }
                 }

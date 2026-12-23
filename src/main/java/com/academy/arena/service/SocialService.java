@@ -11,7 +11,6 @@ import com.academy.arena.domain.entity.HeroInstance;
 import com.academy.arena.domain.entity.OriginalHeroInstance;
 import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.dto.BattleReportDto;
-import com.academy.arena.dto.FactionAuraDto;
 import com.academy.arena.dto.SocialDtos.FriendSearchDto;
 import com.academy.arena.dto.SocialDtos.FriendsOverviewDto;
 import com.academy.arena.dto.SocialDtos.GuildMemberDto;
@@ -321,38 +320,29 @@ public class SocialService {
         if (atkTeam.units().isEmpty()) {
             throw new IllegalStateException("Chưa bày trận");
         }
-        List<CombatUnit> enemyUnits;
-        FactionAuraDto enemyAura;
         CombatTeamBuilderService.TeamBuild defTeam = null;
         try {
             defTeam = teamBuilder.buildActiveFormationTeam(target);
         } catch (RuntimeException ignored) {
         }
-        if (defTeam != null && !defTeam.units().isEmpty()) {
-            enemyUnits = defTeam.units().stream().map(CombatUnit::asEnemyCopy).toList();
-            enemyAura = defTeam.aura();
-        } else {
+        if (defTeam == null || defTeam.units().isEmpty()) {
             // Nếu bạn chưa bày trận, dựng đội hình bóng chiếu tương đương để vẫn so tài được
-            enemyUnits = atkTeam.units().stream().map(CombatUnit::asEnemyCopy).toList();
-            enemyAura = atkTeam.aura();
+            defTeam = atkTeam;
         }
 
         long seed = System.nanoTime() ^ (me.getId() * 31L + target.getId());
-        BattleReportDto report = combatEngine.simulate(
+        BattleReportDto report = combatEngine.simulateVersus(
                 900,
                 "SPAR",
                 "So tài vs " + target.getUsername(),
                 "fightground_1",
                 atkTeam.units(),
-                enemyUnits,
+                defTeam.units().stream().map(CombatUnit::asEnemyCopy).toList(),
                 atkTeam.aura(),
-                enemyAura,
+                defTeam.aura(),
                 seed,
-                atkTeam.artifactSpec(),
-                atkTeam.duelDiskSpec(),
-                atkTeam.supportSpec(),
-                atkTeam.vehicleSpec(),
-                atkTeam.reinforcementUnit()
+                CombatEngineService.SideLoadout.of(atkTeam),
+                CombatEngineService.SideLoadout.of(defTeam).asEnemy()
         );
         if (videoService != null) {
             videoService.recordBattle(me, "SPAR", "So tài vs " + target.getUsername(), target.getUsername(), report);

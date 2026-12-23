@@ -1,8 +1,10 @@
 package com.academy.arena.service;
 
+import com.academy.arena.domain.catalog.OriginalCampaignCatalog;
 import com.academy.arena.domain.catalog.OriginalRaceTowerCatalog;
 import com.academy.arena.domain.catalog.OriginalRankRewardCatalog;
 import com.academy.arena.domain.catalog.OriginalRankRewardCatalog.RankRewardDef;
+import com.academy.arena.domain.catalog.OriginalRoleCosmeticCatalog;
 import com.academy.arena.domain.entity.Guild;
 import com.academy.arena.domain.entity.GuildMember;
 import com.academy.arena.domain.entity.OriginalBossState;
@@ -17,6 +19,7 @@ import com.academy.arena.dto.RankDtos.RankBoardDetailDto;
 import com.academy.arena.dto.RankDtos.RankBoardRewardsDto;
 import com.academy.arena.dto.RankDtos.RankBoardSummaryDto;
 import com.academy.arena.dto.RankDtos.RankEntryDto;
+import com.academy.arena.dto.RankDtos.RankGuildDto;
 import com.academy.arena.dto.RankDtos.RankOverviewDto;
 import com.academy.arena.dto.RankDtos.RankRewardClaimResultDto;
 import com.academy.arena.dto.RankDtos.RankRewardMilestoneDto;
@@ -85,6 +88,15 @@ public class RankService {
     private OriginalRankRewardCatalog rankRewardCatalog;
     private OriginalRewardService rewardService;
 
+    private OriginalCampaignCatalog campaignCatalog;
+    private OriginalRoleCosmeticCatalog cosmeticCatalog;
+
+    @Autowired(required = false)
+    public void setDisplayCatalogs(OriginalCampaignCatalog campaignCatalog, OriginalRoleCosmeticCatalog cosmeticCatalog) {
+        this.campaignCatalog = campaignCatalog;
+        this.cosmeticCatalog = cosmeticCatalog;
+    }
+
     @Autowired(required = false)
     public void setRankRewardDeps(OriginalRankRewardCatalog rankRewardCatalog, OriginalRewardService rewardService) {
         this.rankRewardCatalog = rankRewardCatalog;
@@ -141,6 +153,16 @@ public class RankService {
         this.originalArenaService = originalArenaService;
     }
 
+    private com.academy.arena.repository.OriginalGrailStateRepository grailRepo;
+    private OriginalGrailService grailService;
+
+    @Autowired(required = false)
+    public void setGrailDeps(com.academy.arena.repository.OriginalGrailStateRepository grailRepo,
+                             @org.springframework.context.annotation.Lazy OriginalGrailService grailService) {
+        this.grailRepo = grailRepo;
+        this.grailService = grailService;
+    }
+
     @Autowired(required = false)
     public void setOriginalBossRepo(OriginalBossStateRepository originalBossRepo) {
         this.originalBossRepo = originalBossRepo;
@@ -157,7 +179,7 @@ public class RankService {
                 buildCampaignBoard(me, players, briefs),
                 buildTowerBoard(me, players, briefs),
                 buildArenaBoard(me),
-                buildGuildBoard(me)
+                buildGuildBoard(me, players, briefs)
         );
         Set<Integer> claimedRewardIds = parseClaimedRankRewardIds(me.getClaimedRankRewardsJson());
         int totalClaimable = 0;
@@ -206,12 +228,19 @@ public class RankService {
                 List<PlayerProfile> players = playerRepo.findAll();
                 yield buildRaceTowerBoard(me, raceType, players, computeBriefs(players, me.getId()));
             }
+            case "GRAIL" -> {
+                List<PlayerProfile> players = playerRepo.findAll();
+                yield buildGrailBoard(me, players, computeBriefs(players, me.getId()));
+            }
             case "ARENA" -> buildArenaBoard(me);
             case "BOSS" -> {
                 List<PlayerProfile> players = playerRepo.findAll();
                 yield buildBossBoard(me, players, computeBriefs(players, me.getId()));
             }
-            case "GUILD" -> buildGuildBoard(me);
+            case "GUILD" -> {
+                List<PlayerProfile> players = playerRepo.findAll();
+                yield buildGuildBoard(me, players, computeBriefs(players, me.getId()));
+            }
             default -> throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Bảng xếp hạng không tồn tại: " + rawType);
         };
     }
@@ -325,6 +354,7 @@ public class RankService {
 
         List<RankEntryDto> entries = new ArrayList<>();
         int myRank = 0;
+        RankEntryDto meRow = null;
         String myLabel = "0";
         for (int i = 0; i < sorted.size(); i++) {
             PlayerProfile p = sorted.get(i);
@@ -336,14 +366,13 @@ public class RankService {
                 myRank = rank;
                 myLabel = label;
             }
-            if (entries.size() < MAX_ENTRIES) {
-                entries.add(new RankEntryDto(
-                        rank, p.getId(), p.getUsername(), p.getPlayerLevel(),
-                        brief.power(), label, brief.titleName(), brief.avatarKey(), mine
-                ));
+            if (mine || entries.size() < MAX_ENTRIES) {
+                RankEntryDto row = playerRow(p, brief, rank, brief.power(), label, brief.titleName(), String.valueOf(brief.power()), mine);
+                if (mine) meRow = row;
+                if (entries.size() < MAX_ENTRIES) entries.add(row);
             }
         }
-        return new RankBoardDetailDto("POWER", "Bảng Lực Chiến", myRank, myLabel, entries);
+        return new RankBoardDetailDto("POWER", "Bảng Lực Chiến", myRank, myLabel, entries, meRow);
     }
 
     private RankBoardDetailDto buildCampaignBoard(PlayerProfile me, List<PlayerProfile> players, Map<Long, PlayerBriefDto> briefs) {
@@ -358,6 +387,7 @@ public class RankService {
 
         List<RankEntryDto> entries = new ArrayList<>();
         int myRank = 0;
+        RankEntryDto meRow = null;
         String myLabel = "Ải 0";
         for (int i = 0; i < sorted.size(); i++) {
             PlayerProfile p = sorted.get(i);
@@ -370,16 +400,13 @@ public class RankService {
                 myRank = rank;
                 myLabel = label;
             }
-            if (entries.size() < MAX_ENTRIES) {
-                entries.add(new RankEntryDto(
-                        rank, p.getId(), p.getUsername(), p.getPlayerLevel(),
-                        stage, label,
-                        "Lực chiến " + String.format("%,d", brief.power()),
-                        brief.avatarKey(), mine
-                ));
+            if (mine || entries.size() < MAX_ENTRIES) {
+                RankEntryDto row = playerRow(p, brief, rank, stage, label, "Lực chiến " + String.format("%,d", brief.power()), stageName(stage), mine);
+                if (mine) meRow = row;
+                if (entries.size() < MAX_ENTRIES) entries.add(row);
             }
         }
-        return new RankBoardDetailDto("CAMPAIGN", "Bảng Vượt Ải", myRank, myLabel, entries);
+        return new RankBoardDetailDto("CAMPAIGN", "Bảng Vượt Ải", myRank, myLabel, entries, meRow);
     }
 
     private RankBoardDetailDto buildTowerBoard(PlayerProfile me, List<PlayerProfile> players, Map<Long, PlayerBriefDto> briefs) {
@@ -397,6 +424,7 @@ public class RankService {
 
         List<RankEntryDto> entries = new ArrayList<>();
         int myRank = 0;
+        RankEntryDto meRow = null;
         String myLabel = "Tầng 0";
         for (int i = 0; i < sorted.size(); i++) {
             PlayerProfile p = sorted.get(i);
@@ -409,16 +437,13 @@ public class RankService {
                 myRank = rank;
                 myLabel = label;
             }
-            if (entries.size() < MAX_ENTRIES) {
-                entries.add(new RankEntryDto(
-                        rank, p.getId(), p.getUsername(), p.getPlayerLevel(),
-                        floor, label,
-                        "Lực chiến " + String.format("%,d", brief.power()),
-                        brief.avatarKey(), mine
-                ));
+            if (mine || entries.size() < MAX_ENTRIES) {
+                RankEntryDto row = playerRow(p, brief, rank, floor, label, "Lực chiến " + String.format("%,d", brief.power()), String.valueOf(floor), mine);
+                if (mine) meRow = row;
+                if (entries.size() < MAX_ENTRIES) entries.add(row);
             }
         }
-        return new RankBoardDetailDto("TOWER", "Tháp Vô Tận", myRank, myLabel, entries);
+        return new RankBoardDetailDto("TOWER", "Tháp Vô Tận", myRank, myLabel, entries, meRow);
     }
 
     private RankBoardDetailDto buildPurgatoryBoard(PlayerProfile me, List<PlayerProfile> players, Map<Long, PlayerBriefDto> briefs) {
@@ -440,6 +465,7 @@ public class RankService {
 
         List<RankEntryDto> entries = new ArrayList<>();
         int myRank = 0;
+        RankEntryDto meRow = null;
         String myLabel = "Tầng 0 (0★)";
         for (int i = 0; i < sorted.size(); i++) {
             PlayerProfile p = sorted.get(i);
@@ -454,16 +480,42 @@ public class RankService {
                 myRank = rank;
                 myLabel = label;
             }
-            if (entries.size() < MAX_ENTRIES) {
-                entries.add(new RankEntryDto(
-                        rank, p.getId(), p.getUsername(), p.getPlayerLevel(),
-                        layer, label,
-                        "Lực chiến " + String.format("%,d", brief.power()),
-                        brief.avatarKey(), mine
-                ));
+            if (mine || entries.size() < MAX_ENTRIES) {
+                RankEntryDto row = playerRow(p, brief, rank, layer, label, "Lực chiến " + String.format("%,d", brief.power()), String.valueOf(layer), mine);
+                if (mine) meRow = row;
+                if (entries.size() < MAX_ENTRIES) entries.add(row);
             }
         }
-        return new RankBoardDetailDto("PURGATORY", "BXH Cung Hades", myRank, myLabel, entries);
+        return new RankBoardDetailDto("PURGATORY", "BXH Cung Hades", myRank, myLabel, entries, meRow);
+    }
+
+    /** Bảng 22 của bản gốc (UIWarRank): tổng sao vượt ải Trận Chiến Chén Thánh; chưa có sao thì không lên bảng. */
+    private RankBoardDetailDto buildGrailBoard(PlayerProfile me, List<PlayerProfile> players, Map<Long, PlayerBriefDto> briefs) {
+        Map<Long, Integer> stars = new HashMap<>();
+        if (grailRepo != null) grailRepo.findAll().forEach(st -> stars.put(st.getPlayerId(), grailService.totalStars(st)));
+        List<PlayerProfile> sorted = players.stream()
+                .filter(p -> stars.getOrDefault(p.getId(), 0) > 0)
+                .sorted(Comparator.comparingInt((PlayerProfile p) -> stars.get(p.getId())).reversed()
+                        .thenComparing(Comparator.comparingLong((PlayerProfile p) -> briefs.get(p.getId()).power()).reversed())
+                        .thenComparingLong(PlayerProfile::getId))
+                .toList();
+        List<RankEntryDto> entries = new ArrayList<>();
+        int myRank = 0;
+        RankEntryDto meRow = playerRow(me, briefs.get(me.getId()), 0, 0, "0", "", "0", true);
+        for (int i = 0; i < sorted.size(); i++) {
+            PlayerProfile p = sorted.get(i);
+            boolean mine = p.getId().equals(me.getId());
+            if (!mine && entries.size() >= MAX_ENTRIES) continue;
+            int n = stars.get(p.getId());
+            PlayerBriefDto brief = briefs.get(p.getId());
+            RankEntryDto row = playerRow(p, brief, i + 1, n, String.valueOf(n), "Lực chiến " + String.format("%,d", brief.power()), String.valueOf(n), mine);
+            if (mine) {
+                myRank = i + 1;
+                meRow = row;
+            }
+            if (entries.size() < MAX_ENTRIES) entries.add(row);
+        }
+        return new RankBoardDetailDto("GRAIL", "Trận Chiến Chén Thánh", myRank, meRow.scoreLabel(), entries, meRow);
     }
 
     private RankBoardDetailDto buildRaceTowerBoard(PlayerProfile me, int raceType, List<PlayerProfile> players,
@@ -491,6 +543,7 @@ public class RankService {
 
         List<RankEntryDto> entries = new ArrayList<>();
         int myRank = 0;
+        RankEntryDto meRow = null;
         String myLabel = "Tầng 0";
         for (int i = 0; i < sorted.size(); i++) {
             PlayerProfile p = sorted.get(i);
@@ -503,16 +556,13 @@ public class RankService {
                 myRank = rank;
                 myLabel = label;
             }
-            if (entries.size() < MAX_ENTRIES) {
-                entries.add(new RankEntryDto(
-                        rank, p.getId(), p.getUsername(), p.getPlayerLevel(),
-                        floor, label,
-                        "Lực chiến " + String.format("%,d", brief.power()),
-                        brief.avatarKey(), mine
-                ));
+            if (mine || entries.size() < MAX_ENTRIES) {
+                RankEntryDto row = playerRow(p, brief, rank, floor, label, "Lực chiến " + String.format("%,d", brief.power()), String.valueOf(floor), mine);
+                if (mine) meRow = row;
+                if (entries.size() < MAX_ENTRIES) entries.add(row);
             }
         }
-        return new RankBoardDetailDto("RACE_TOWER_" + raceType, towerName, myRank, myLabel, entries);
+        return new RankBoardDetailDto("RACE_TOWER_" + raceType, towerName, myRank, myLabel, entries, meRow);
     }
 
     private Map<Integer, Integer> parseIntMap(String json) {
@@ -532,18 +582,18 @@ public class RankService {
         if (originalArenaService != null) {
             OriginalArenaDtos.ArenaOverviewDto orig = originalArenaService.getOverviewSnapshotForRank(me);
             List<RankEntryDto> entries = new ArrayList<>();
-            for (OriginalArenaDtos.LeaderboardRowDto e : orig.leaderboard()) {
-                if (entries.size() >= MAX_ENTRIES) break;
-                Long pid = null;
-                if (e.realPlayer() && e.targetKey() != null && e.targetKey().startsWith("PLAYER_")) {
-                    try {
-                        pid = Long.parseLong(e.targetKey().substring("PLAYER_".length()));
-                    } catch (NumberFormatException ignored) { }
-                }
+            List<OriginalArenaDtos.LeaderboardRowDto> top = orig.leaderboard().stream().limit(MAX_ENTRIES).toList();
+            Map<Long, PlayerProfile> profiles = playerRepo.findAllById(top.stream().map(RankService::arenaPlayerId)
+                            .filter(java.util.Objects::nonNull).toList()).stream()
+                    .collect(Collectors.toMap(PlayerProfile::getId, Function.identity()));
+            RankEntryDto meRow = null;
+            for (OriginalArenaDtos.LeaderboardRowDto e : top) {
+                Long pid = arenaPlayerId(e);
+                PlayerProfile profile = pid == null ? null : profiles.get(pid);
                 String avatarKey = (e.headModelId() != null && !e.headModelId().isBlank())
                         ? (e.headModelId().startsWith("herohead_") ? e.headModelId() : "herohead_" + e.headModelId())
                         : null;
-                entries.add(new RankEntryDto(
+                RankEntryDto row = new RankEntryDto(
                         e.rank(),
                         pid,
                         e.name(),
@@ -553,15 +603,27 @@ public class RankService {
                         (e.title() == null || e.title().isBlank() ? "" : e.title() + " • ")
                                 + "LC " + String.format("%,d", e.power()),
                         avatarKey,
-                        e.isSelf()
-                ));
+                        e.isSelf(),
+                        frameIconOf(profile),
+                        modelIdOf(profile, avatarKey),
+                        String.valueOf(e.score()),
+                        null
+                );
+                entries.add(row);
+                if (e.isSelf()) meRow = row;
+            }
+            if (meRow == null) {
+                PlayerBriefDto brief = socialService.brief(me, "NONE", false, false);
+                meRow = playerRow(me, brief, orig.rank(), orig.score(), orig.score() + " điểm", "",
+                        String.valueOf(orig.score()), true);
             }
             return new RankBoardDetailDto(
                     "ARENA",
                     "Đấu Trường",
                     orig.rank(),
                     orig.score() + " điểm",
-                    entries
+                    entries,
+                    meRow
             );
         }
         ArenaOverviewDto arena = arenaService.getOverview();
@@ -578,7 +640,11 @@ public class RankService {
                     (e.title() == null || e.title().isBlank() ? "" : e.title() + " • ")
                             + "LC " + String.format("%,d", e.combatPower()),
                     null,
-                    e.isPlayer()
+                    e.isPlayer(),
+                    1,
+                    null,
+                    String.valueOf(e.rating()),
+                    null
             ));
         }
         return new RankBoardDetailDto(
@@ -611,6 +677,7 @@ public class RankService {
 
         List<RankEntryDto> entries = new ArrayList<>();
         int myRank = 0;
+        RankEntryDto meRow = null;
         String myLabel = "0 ST";
         for (int i = 0; i < sorted.size(); i++) {
             PlayerProfile p = sorted.get(i);
@@ -625,62 +692,109 @@ public class RankService {
                 myRank = rank;
                 myLabel = label;
             }
-            if (entries.size() < MAX_ENTRIES) {
-                entries.add(new RankEntryDto(
-                        rank, p.getId(), p.getUsername(), p.getPlayerLevel(),
-                        dailyDmg, label,
-                        "Kỷ lục " + String.format("%,d", bestDmg) + " • LC " + String.format("%,d", brief.power()),
-                        brief.avatarKey(), mine
-                ));
+            if (mine || entries.size() < MAX_ENTRIES) {
+                RankEntryDto row = playerRow(p, brief, rank, dailyDmg, label, "Kỷ lục " + String.format("%,d", bestDmg) + " • LC " + String.format("%,d", brief.power()), String.valueOf(dailyDmg), mine);
+                if (mine) meRow = row;
+                if (entries.size() < MAX_ENTRIES) entries.add(row);
             }
         }
-        return new RankBoardDetailDto("BOSS", "BXH Tấn Công Thứ Nguyên", myRank, myLabel, entries);
+        return new RankBoardDetailDto("BOSS", "BXH Tấn Công Thứ Nguyên", myRank, myLabel, entries, meRow);
     }
 
-    private RankBoardDetailDto buildGuildBoard(PlayerProfile me) {
-        List<GuildMember> allMembers = guildMemberRepo.findAll();
+    /** UIRank.lua nhóm 16 / UIGuildRank.lua: xếp theo tổng lực chiến thành viên (QUY ƯỚC Q40). */
+    private RankBoardDetailDto buildGuildBoard(PlayerProfile me, List<PlayerProfile> players, Map<Long, PlayerBriefDto> briefs) {
+        Map<Long, PlayerProfile> profiles = players.stream().collect(Collectors.toMap(PlayerProfile::getId, Function.identity()));
         Map<Long, Integer> memberCounts = new HashMap<>();
-        Long myGuildId = null;
-        for (GuildMember gm : allMembers) {
-            memberCounts.merge(gm.getGuildId(), 1, Integer::sum);
-            if (me.getId().equals(gm.getPlayerId())) {
-                myGuildId = gm.getGuildId();
-            }
+        Map<Long, Long> powers = new HashMap<>();
+        Map<Long, Long> leaders = new HashMap<>();
+        Long found = null;
+        for (GuildMember gm : guildMemberRepo.findAll()) {
+            Long gid = gm.getGuildId();
+            if (gid == null) continue;
+            memberCounts.merge(gid, 1, Integer::sum);
+            PlayerBriefDto brief = briefs.get(gm.getPlayerId());
+            powers.merge(gid, brief == null ? 0L : brief.power(), Long::sum);
+            if ("Hội Trưởng".equals(gm.getRoleTitle())) leaders.put(gid, gm.getPlayerId());
+            if (me.getId().equals(gm.getPlayerId())) found = gid;
         }
-        final Long finalMyGuildId = myGuildId;
+        final Long myGuildId = found;
         List<Guild> guilds = guildRepo.findAllByOrderByLevelDescExpDescIdAsc().stream()
-                .filter(g -> (finalMyGuildId != null && finalMyGuildId.equals(g.getId()))
-                        || (g.getName() != null && !g.getName().startsWith("E2E_")))
+                .filter(g -> g.getId().equals(myGuildId) || (g.getName() != null && !g.getName().startsWith("E2E_")))
+                // sắp xếp ổn định: bằng lực chiến thì giữ thứ tự cấp/EXP của truy vấn
+                .sorted(Comparator.comparingLong((Guild g) -> powers.getOrDefault(g.getId(), 0L)).reversed())
                 .toList();
 
         List<RankEntryDto> entries = new ArrayList<>();
         int myRank = 0;
         String myLabel = "Chưa vào Bang";
+        RankEntryDto meRow = null;
         for (int i = 0; i < guilds.size(); i++) {
             Guild g = guilds.get(i);
-            int rank = i + 1;
-            boolean mine = myGuildId != null && myGuildId.equals(g.getId());
+            boolean mine = g.getId().equals(myGuildId);
+            if (!mine && entries.size() >= MAX_ENTRIES) continue;
             int memberCount = Math.max(g.getMemberCount(), memberCounts.getOrDefault(g.getId(), 0));
-            String label = "Lv." + g.getLevel() + " (" + String.format("%,d", g.getExp()) + " EXP)";
+            long power = powers.getOrDefault(g.getId(), 0L);
+            Long leaderId = leaders.get(g.getId());
+            PlayerProfile leader = leaderId == null ? null : profiles.get(leaderId);
+            PlayerBriefDto leaderBrief = leaderId == null ? null : briefs.get(leaderId);
+            RankEntryDto row = new RankEntryDto(
+                    i + 1,
+                    g.getId(),
+                    g.getName(),
+                    g.getLevel(),
+                    power,
+                    String.format("%,d", power),
+                    "Thành viên " + memberCount + "/" + GuildService.MAX_GUILD_MEMBERS + " • Boss " + g.getBossStage(),
+                    g.getBannerIcon(),
+                    mine,
+                    1,
+                    modelIdOf(leader, leaderBrief == null ? null : leaderBrief.avatarKey()),
+                    String.valueOf(power),
+                    new RankGuildDto(leaderId, leader == null ? null : leader.getUsername(), memberCount,
+                            GuildService.MAX_GUILD_MEMBERS, power)
+            );
             if (mine) {
-                myRank = rank;
+                myRank = i + 1;
                 myLabel = g.getName() + " • Lv." + g.getLevel();
+                meRow = row;
             }
-            if (entries.size() < MAX_ENTRIES) {
-                entries.add(new RankEntryDto(
-                        rank,
-                        g.getId(),
-                        g.getName(),
-                        g.getLevel(),
-                        g.getLevel() * 1_000_000L + g.getExp(),
-                        label,
-                        "Thành viên " + memberCount + "/" + GuildService.MAX_GUILD_MEMBERS + " • Boss " + g.getBossStage(),
-                        g.getBannerIcon(),
-                        mine
-                ));
-            }
+            if (entries.size() < MAX_ENTRIES) entries.add(row);
         }
-        return new RankBoardDetailDto("GUILD", "Bảng Bang Hội", myRank, myLabel, entries);
+        return new RankBoardDetailDto("GUILD", "Bảng Bang Hội", myRank, myLabel, entries, meRow);
+    }
+
+    private RankEntryDto playerRow(PlayerProfile p, PlayerBriefDto brief, int rank, long score, String label,
+                                   String subtitle, String valueText, boolean mine) {
+        return new RankEntryDto(rank, p.getId(), p.getUsername(), p.getPlayerLevel(), score, label, subtitle,
+                brief.avatarKey(), mine, frameIconOf(p), modelIdOf(p, brief.avatarKey()), valueText, null);
+    }
+
+    private static Long arenaPlayerId(OriginalArenaDtos.LeaderboardRowDto e) {
+        if (!e.realPlayer() || e.targetKey() == null || !e.targetKey().startsWith("PLAYER_")) return null;
+        try {
+            return Long.parseLong(e.targetKey().substring("PLAYER_".length()));
+        } catch (NumberFormatException ignored) {
+            return null;
+        }
+    }
+
+    /** TAB_RoleHeadFrame.HeadFrameIcon của khung đang đeo; 1 = khung mặc định của bản gốc. */
+    private int frameIconOf(PlayerProfile p) {
+        if (p == null || cosmeticCatalog == null) return 1;
+        return cosmeticCatalog.frames().stream().filter(f -> f.id() == p.getAvatarFrameId())
+                .map(OriginalRoleCosmeticCatalog.HeadFrameDef::icon).findFirst().orElse(1);
+    }
+
+    /** Hình tượng đã chọn, chưa chọn thì lấy theo đầu tướng (giống thẻ hồ sơ). */
+    private static String modelIdOf(PlayerProfile p, String avatarKey) {
+        if (p != null && p.getRoleModelId() != null && !p.getRoleModelId().isBlank()) return p.getRoleModelId();
+        return avatarKey != null && avatarKey.startsWith("herohead_") ? avatarKey.substring("herohead_".length()) : null;
+    }
+
+    /** UIRank.lua: tên ải lấy từ TAB_Level.s_Name. */
+    private String stageName(int stage) {
+        var level = campaignCatalog == null ? null : campaignCatalog.level(stage);
+        return level == null ? String.valueOf(stage) : level.name();
     }
 
     private Map<Long, PlayerBriefDto> computeBriefs(List<PlayerProfile> players, Long selfPlayerId) {

@@ -745,7 +745,7 @@ public class CombatTeamBuilderService {
                         stats = originalStatCalc.applyOriginalAttrMap(stats, hallowsMap, kit.magicDamage());
                     }
                 }
-                // F30 — Cộng thuộc tính Chiến Xa / Thần Giáp Cơ toàn đội (TAB_SupportUpgrade + TAB_SupportReform)
+                // F30 — Cộng HP/Công cường hóa Chiến Xa (TAB_SupportUpgrade); buff cải tạo chỉ có 2 hiệp đầu trong trận (Q32)
                 if (originalSupportVehicleService != null) {
                     Map<Integer, Long> vehicleMap = originalSupportVehicleService.computeVehicleAttrMap(profile.getId());
                     if (vehicleMap != null && !vehicleMap.isEmpty()) {
@@ -779,6 +779,10 @@ public class CombatTeamBuilderService {
                         0.0, 0.0, 0.0, 0.0, power);
             }
 
+            Map<TalentCode, Integer> skillMap = toSkillMap(heroTalents, heroSigils);
+            stats = StatCalculatorService.applyInBattleTalents(stats, skillMap, originalHeroExpansionService != null
+                    && originalHeroExpansionService.ignoresSluggishSlow(d.instance().getId()));
+
             String activeModelId = (d.instance().getSelectedModelId() != null && !d.instance().getSelectedModelId().isBlank())
                     ? d.instance().getSelectedModelId()
                     : d.heroJson().path("modelId").asText();
@@ -801,11 +805,17 @@ public class CombatTeamBuilderService {
             // Kỹ năng gốc đã lấy đúng dòng TAB_Skill theo cấp mở khóa nên skillLevel = 1 (không nhân chồng multiplier prototype).
             CombatUnit unit = new CombatUnit("P_" + gridCell, true, gridCell, originalCombatShell,
                     profileData.level(), tier, 1, false, stats,
-                    toSkillMap(heroTalents, heroSigils), true, kit.magicDamage());
+                    skillMap, true, kit.magicDamage());
             unit.setPassiveCounterChance(kit.passiveCounterChance());
             if (originalSkillAdapter != null) {
                 unit.setGojoKit(originalSkillAdapter.buildGojoKit(profileData));
+                if (originalHeroExpansionService != null) {
+                    unit.setExpansionSkills(originalHeroExpansionService.computeCombatExtras(d.instance().getId()));
+                }
+                unit.setCurseKit(originalSkillAdapter.buildCurseKit(profileData)); unit.setSkillExtras(originalSkillAdapter.buildSkillExtras(profileData));
                 unit.setThorAssistSpec(originalSkillAdapter.buildThorAssistSpec(profileData));
+                unit.setPassiveKit(originalSkillAdapter.buildPassiveKit(profileData));
+                if (originalStatCalc != null) unit.setTreasureSuitKit(originalStatCalc.buildTreasureSuitKit(heroRelics));
                 unit.setSoulBarrierExpireHealPct(originalSkillAdapter.buildSoulBarrierExpireHealPct(profileData));
                 unit.setTransformKit(originalSkillAdapter.buildTransformKit(profileData, "sanim_" + activeModelId));
             }
@@ -916,17 +926,9 @@ public class CombatTeamBuilderService {
                                 0.0, critDamage, accuracy, 0.0, 0.0, 0.0, 0.0,
                                 0.0, 0.0, 0.0, 0.0, power);
                     }
-                    // TAB_SupportReform.attributes[13]: +12%..30% tốc độ cho anh hùng Viện Quân
-                    double spdBonusPct = vehicleSpec != null ? vehicleSpec.reinforcementSpdBonusPct() : 0.0;
-                    if (spdBonusPct > 0.0) {
-                        int boostedSpd = (int) Math.max(1L, Math.round(rStats.spd() * (1.0 + spdBonusPct)));
-                        rStats = new HeroStatsDto(
-                                rStats.hp(), rStats.atk(), rStats.def(), boostedSpd, rStats.critRate(),
-                                rStats.critResist(), rStats.critDamage(), rStats.accuracy(), rStats.dodge(),
-                                rStats.armorPierce(), rStats.damageBonus(), rStats.damageReduction(),
-                                rStats.effectHit(), rStats.effectResist(), rStats.lifeSteal(), rStats.healBonus(),
-                                rStats.combatPower());
-                    }
+                    Map<TalentCode, Integer> rSkillMap = toSkillMap(rTalents, rSigils);
+                    rStats = StatCalculatorService.applyInBattleTalents(rStats, rSkillMap, originalHeroExpansionService != null
+                            && originalHeroExpansionService.ignoresSluggishSlow(reliefId));
                     String rModelId = (rInst.getSelectedModelId() != null && !rInst.getSelectedModelId().isBlank())
                             ? rInst.getSelectedModelId()
                             : rHeroJson.path("modelId").asText();
@@ -946,14 +948,23 @@ public class CombatTeamBuilderService {
                     int rTier = Math.max(1, rProfile.breakthrough() + 1);
                     reinforcementUnit = new CombatUnit("P_RELIEF", true, -1, rShell,
                             rProfile.level(), rTier, 1, false, rStats,
-                            toSkillMap(rTalents, rSigils), true, rKit.magicDamage());
+                            rSkillMap, true, rKit.magicDamage());
                     reinforcementUnit.setReinforcement(true);
+                    if (originalSupportVehicleService != null) {
+                        reinforcementUnit.setReliefTeamAtkPct(originalSupportVehicleService.reliefTeamAtkPct(rInst.getStars()));
+                    }
                     // Viện Quân là tướng thứ 6 được tính vào tổng lực chiến đội hình.
                     totalPower += rStats.combatPower();
                     reinforcementUnit.setPassiveCounterChance(rKit.passiveCounterChance());
                     if (originalSkillAdapter != null) {
                         reinforcementUnit.setGojoKit(originalSkillAdapter.buildGojoKit(rProfile));
+                        if (originalHeroExpansionService != null) {
+                            reinforcementUnit.setExpansionSkills(originalHeroExpansionService.computeCombatExtras(reliefId));
+                        }
+                        reinforcementUnit.setCurseKit(originalSkillAdapter.buildCurseKit(rProfile)); reinforcementUnit.setSkillExtras(originalSkillAdapter.buildSkillExtras(rProfile));
                         reinforcementUnit.setThorAssistSpec(originalSkillAdapter.buildThorAssistSpec(rProfile));
+                        reinforcementUnit.setPassiveKit(originalSkillAdapter.buildPassiveKit(rProfile));
+                        if (originalStatCalc != null) reinforcementUnit.setTreasureSuitKit(originalStatCalc.buildTreasureSuitKit(rRelics));
                         reinforcementUnit.setSoulBarrierExpireHealPct(originalSkillAdapter.buildSoulBarrierExpireHealPct(rProfile));
                         reinforcementUnit.setTransformKit(originalSkillAdapter.buildTransformKit(rProfile, "sanim_" + rModelId));
                     }
@@ -1006,12 +1017,21 @@ public class CombatTeamBuilderService {
 
     /** C1 — Dựng đội thủ Đấu Trường gốc (phe địch playerSide=false) từ danh sách ô tướng gốc hoặc đội hình chính. */
     public TeamBuild buildOriginalDefenseEnemyTeam(PlayerProfile defender, FormationPattern patternOverride, List<Long> customSlotIds) {
-        // PERF-2: bọc ngoài cùng để việc đổi tạm formationPattern của defender không bị auto-flush xuống DB
-        return PersistenceFlushScope.readMostly(flushScope,
-                () -> buildOriginalDefenseEnemyTeamInternal(defender, patternOverride, customSlotIds));
+        return buildOriginalDefenseEnemyTeam(defender, patternOverride, customSlotIds, null, false);
     }
 
-    private TeamBuild buildOriginalDefenseEnemyTeamInternal(PlayerProfile defender, FormationPattern patternOverride, List<Long> customSlotIds) {
+    /**
+     * @param reliefInstanceId Viện Quân đã lưu riêng cho đội thủ (null = đội thủ không xếp Viện Quân)
+     * @param ownRelief        false = chưa lưu đội thủ riêng, dùng Viện Quân của đội chính
+     */
+    public TeamBuild buildOriginalDefenseEnemyTeam(PlayerProfile defender, FormationPattern patternOverride,
+                                                   List<Long> customSlotIds, Long reliefInstanceId, boolean ownRelief) {
+        return PersistenceFlushScope.readMostly(flushScope, () -> buildOriginalDefenseEnemyTeamInternal(
+                defender, patternOverride, customSlotIds, reliefInstanceId, ownRelief));
+    }
+
+    private TeamBuild buildOriginalDefenseEnemyTeamInternal(PlayerProfile defender, FormationPattern patternOverride,
+                                                            List<Long> customSlotIds, Long reliefInstanceId, boolean ownRelief) {
         if (originalHeroRepo == null || originalHeroCatalog == null || originalCombatProfiles == null) {
             return null;
         }
@@ -1032,13 +1052,7 @@ public class CombatTeamBuilderService {
         }
         TeamBuild baseBuild;
         if (!defSlots.isEmpty()) {
-            FormationPattern savedPattern = defender.getFormationPattern();
-            if (patternOverride != null) defender.setFormationPattern(patternOverride);
-            try {
-                baseBuild = buildOriginalHeroFormationTeam(defender, defSlots);
-            } finally {
-                if (patternOverride != null) defender.setFormationPattern(savedPattern);
-            }
+            baseBuild = buildOriginalHeroFormationTeamInternal(defender, defSlots, patternOverride, reliefInstanceId, ownRelief);
         } else {
             baseBuild = buildActiveFormationTeam(defender);
         }
@@ -1049,7 +1063,9 @@ public class CombatTeamBuilderService {
         for (CombatUnit u : baseBuild.units()) {
             enemyUnits.add(u.asEnemyCopy());
         }
-        return new TeamBuild(enemyUnits, baseBuild.aura(), null, null, baseBuild.totalPower());
+        return new TeamBuild(enemyUnits, baseBuild.aura(), baseBuild.artifactSpec(), baseBuild.duelDiskSpec(),
+                baseBuild.totalPower(), baseBuild.supportSpec(), baseBuild.vehicleSpec(),
+                baseBuild.reinforcementUnit() == null ? null : baseBuild.reinforcementUnit().asEnemyCopy());
     }
 
     public TeamBuild buildTeamFromSlotHeroIds(PlayerProfile profile, List<Long> slotHeroIds, String emptyError) {
@@ -1106,7 +1122,9 @@ public class CombatTeamBuilderService {
             );
             totalPower += effective.combatPower();
             units.add(new CombatUnit((playerSide ? "P_" : "E_") + gridCell, playerSide, gridCell, d.tpl(), d.hero().getLevel(), d.hero().getTier(),
-                    statCalc.getSkillLevelForStars(d.hero().getStars()), false, effective, toSkillMap(heroTalents, heroSigils), true));
+                    statCalc.getSkillLevelForStars(d.hero().getStars()), false,
+                    StatCalculatorService.applyInBattleTalents(effective, toSkillMap(heroTalents, heroSigils), false),
+                    toSkillMap(heroTalents, heroSigils), true));
         }
         CombatEngineService.DuelDiskCombatSpec duelDiskSpec = playerSide ? duelDiskService.buildCombatSpec(profile, units) : null;
         CombatEngineService.SupportCombatSpec supportSpec = (playerSide && originalSupportService != null)
@@ -1161,7 +1179,9 @@ public class CombatTeamBuilderService {
             );
             totalPower += effective.combatPower();
             units.add(new CombatUnit("P_" + gridCell, true, gridCell, t, h.getLevel(), h.getTier(),
-                    statCalc.getSkillLevelForStars(h.getStars()), false, effective, toSkillMap(heroTalents, heroSigils), true));
+                    statCalc.getSkillLevelForStars(h.getStars()), false,
+                    StatCalculatorService.applyInBattleTalents(effective, toSkillMap(heroTalents, heroSigils), false),
+                    toSkillMap(heroTalents, heroSigils), true));
         }
         CombatEngineService.DuelDiskCombatSpec duelDiskSpec = duelDiskService.buildCombatSpec(profile, units);
         CombatEngineService.SupportCombatSpec supportSpec = originalSupportService != null

@@ -6,6 +6,7 @@ import { GameApi } from '../core/api.js';
 import { fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
 import { openComicConfirmModal, openRuleModal } from '../core/confirm.js';
 import { playBattle } from './battle.js';
+import { warmFoes } from './battle-preload.js';
 import { openLine } from './line.js';
 import { openRankDetail } from './rank.js';
 import { openStageClearBox } from './stage-clear-box.js';
@@ -162,6 +163,7 @@ async function openTowerMessagePopup(f) {
     if (!f || !overview) return;
     const t = overview;
     const highest = Number(t.floor || 0);
+    if (!f.cleared) void warmFoes((f.monsters || []).map(m => m.shapeId));
     const ui = await openHvbvScreen('UITowerMessage', { touchClose: true });
     ui.hide('Panel_goods');
     ui.img('Image_8', '/classic-game/res/icon/UITitle/title_33.png');
@@ -299,6 +301,7 @@ async function startBattle() {
         const report = { ...res.battle, originalAward: res.award };
         await playBattle(report, {
             host: document.getElementById('classicRoot'),
+            ground: 2000,
             title: report.stageTitle || 'Tháp Vô Tận',
             playerName: state.data?.profile?.username || 'Bạn',
             onClose: async () => {

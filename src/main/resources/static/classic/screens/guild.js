@@ -4,7 +4,7 @@ import { emojiIconKey, packIcon } from '../engine/icon-pack.js';
 import { GameApi } from '../core/api.js';
 import { openClassicInputModal, openComicConfirmModal, openRuleModal, openShopBuyModal, showRewardPopup } from '../core/confirm.js';
 import { fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
-import { openSpaceProfile } from './account.js';
+import { openPlayerDetail } from './player-detail.js';
 import { playBattle } from './battle.js';
 import { runSparWithPlayer } from './friends.js';
 import { openRankDetail } from './rank.js';
@@ -497,7 +497,7 @@ async function openGuildMain(ov, syncOverview) {
                     hd.style.pointerEvents = 'auto';
                     hd.onclick = (ev) => {
                         ev.stopPropagation();
-                        openSpaceProfile({
+                        openPlayerDetail({
                             playerId: p.playerId,
                             onSpar: !mem.me && p.playerId
                                 ? (card) => runSparWithPlayer(card || p.playerId, card?.username || p.username)
@@ -752,6 +752,7 @@ async function openGuildBoss(initialOv, syncOverview) {
                         const r = await GameApi.battleGuildBoss();
                         await playBattle(r.report, {
                             host: document.getElementById('classicRoot'),
+                            ground: 4003,
                             title: `Boss Bang Hội • Cấp ${r.bossStage}`,
                             playerName: state.data?.profile?.username || 'Bạn',
                             enemyName: 'Boss Bang Hội',

@@ -38,6 +38,10 @@ class OriginalArenaApiIntegrationTest {
     @Autowired private ObjectMapper mapper;
     @Autowired private OriginalArenaCatalog arenaCatalog;
     @Autowired private OriginalHeroInstanceRepository originalHeroRepo;
+    @Autowired private com.academy.arena.repository.OriginalSupportStateRepository supportRepo;
+    @Autowired private com.academy.arena.repository.OriginalDuelDiskStateRepository duelRepo;
+    @Autowired private com.academy.arena.domain.catalog.OriginalDuelDiskCatalog duelCatalog;
+    @Autowired private com.academy.arena.service.OriginalRewardService rewardService;
 
     @Test
     void catalogMatchesApkTables() {
@@ -54,6 +58,73 @@ class OriginalArenaApiIntegrationTest {
         assertEquals(50, arenaCatalog.thumbsup().topNum());
         assertEquals(10, arenaCatalog.thumbsup().limit());
         assertEquals(13901, arenaCatalog.thumbsup().dropId());
+    }
+
+    /** Đội thủ của người chơi thật dùng đủ trang bị ngoài tướng, Viện Quân lấy theo đội thủ đã lưu chứ không theo đội chính. */
+    @Test
+    void realDefenderBringsSupportDuelDiskAndItsOwnReinforcement() throws Exception {
+        MockHttpSession defender = new MockHttpSession();
+        long defId = getJson(defender, "/api/state").path("profile").path("id").asLong();
+        OriginalHeroInstance main = newHero(defId, 12516L);
+        OriginalHeroInstance mainRelief = newHero(defId, 11512L);
+        OriginalHeroInstance defRelief = newHero(defId, 43501L);
+        getJson(defender, "/api/original/arena");
+        getJson(defender, "/api/original/support");
+        getJson(defender, "/api/original/duel-disk");
+
+        var support = supportRepo.findByPlayerId(defId).orElseThrow();
+        support.setHeartensJson("{\"103\":{\"lv\":1,\"exp\":0,\"sealCount\":0,\"skillLv\":1,\"refineLv\":0}}");
+        support.setDeployedHeartenId(103);
+        support.setReliefOriginalHeroInstanceId(mainRelief.getId());
+        supportRepo.save(support);
+        rewardService.addStack(defId, duelCatalog.card(1110).itemId(), 1L);
+        var disk = duelRepo.findByPlayerId(defId).orElseThrow();
+        disk.setSlotsJson("[1110,0,0,0]");
+        duelRepo.save(disk);
+
+        MockHttpSession attacker = new MockHttpSession();
+        long atkId = getJson(attacker, "/api/state").path("profile").path("id").asLong();
+        newHero(atkId, 12516L);
+        getJson(attacker, "/api/original/arena");
+
+        // Chưa lưu đội thủ riêng → dùng đội chính và Viện Quân của đội chính
+        JsonNode battle = postJson(attacker, "/api/original/arena/challenge/PLAYER_" + defId, null).path("battle");
+        assertEquals("ORIGINAL_11512", battle.path("enemyReinforcement").path("templateCode").asText());
+
+        putJson(defender, "/api/original/arena/defense", Map.of("formationPattern", "APK_RING_WIND",
+                "slotHeroIds", List.of(main.getId()), "reliefHeroId", defRelief.getId()));
+        battle = postJson(attacker, "/api/original/arena/challenge/PLAYER_" + defId, null).path("battle");
+        assertEquals("ORIGINAL_43501", battle.path("enemyReinforcement").path("templateCode").asText());
+        assertEquals("E_RELIEF", battle.path("enemyReinforcement").path("unitId").asText());
+        assertEquals(103, battle.path("enemyLoadout").path("supportId").asInt());
+        assertEquals(1110, battle.path("enemyLoadout").path("duelSlots").path(0).path("cardId").asInt());
+        boolean enemyDuel = false;
+        for (JsonNode e : battle.path("events")) {
+            String actor = e.path("actorUnitId").asText("");
+            enemyDuel |= actor.startsWith("DUEL_CARD:1110:") && actor.endsWith(":E");
+        }
+        assertTrue(enemyDuel, "Duel Disk của đội thủ phải thi triển");
+
+        // Đội thủ lưu mà không xếp Viện Quân → không mượn Viện Quân của đội chính
+        putJson(defender, "/api/original/arena/defense", Map.of("formationPattern", "APK_RING_WIND",
+                "slotHeroIds", List.of(main.getId())));
+        battle = postJson(attacker, "/api/original/arena/challenge/PLAYER_" + defId, null).path("battle");
+        assertTrue(battle.path("enemyReinforcement").isNull());
+
+        // Bot không có trang bị ngoài tướng
+        battle = postJson(attacker, "/api/original/arena/challenge/BOT_12", null).path("battle");
+        assertTrue(battle.path("enemyLoadout").isNull());
+        assertTrue(battle.path("enemyReinforcement").isNull());
+    }
+
+    private OriginalHeroInstance newHero(long playerId, long heroId) {
+        OriginalHeroInstance h = new OriginalHeroInstance();
+        h.setPlayerId(playerId);
+        h.setOriginalHeroId(heroId);
+        h.setLevel(40);
+        h.setStars(5);
+        h.setBreakthrough(2);
+        return originalHeroRepo.save(h);
     }
 
     @Test

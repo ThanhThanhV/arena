@@ -32,6 +32,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
@@ -73,6 +74,7 @@ public class OriginalHeroBackOffService {
     private ResonanceSlotRepository resonanceRepo;
     private com.academy.arena.repository.OriginalModeLineupRepository modeLineupRepo;
     private OriginalHeroExpansionStateRepository expansionRepo;
+    private OriginalAidRefundService aidRefundService;
     private TalentItemRepository talentRepo;
 
     @Autowired(required = false)
@@ -83,6 +85,11 @@ public class OriginalHeroBackOffService {
     @Autowired(required = false)
     public void setModeLineupRepo(com.academy.arena.repository.OriginalModeLineupRepository modeLineupRepo) {
         this.modeLineupRepo = modeLineupRepo;
+    }
+
+    @Autowired(required = false)
+    public void setAidRefundService(OriginalAidRefundService aidRefundService) {
+        this.aidRefundService = aidRefundService;
     }
 
     @Autowired(required = false)
@@ -164,7 +171,10 @@ public class OriginalHeroBackOffService {
         int targetBrk = advanced ? Math.min(baseBrk, ADVANCED_RETURN_MAX_BREAKTHROUGH) : 0;
 
         long[] invested = computeInvestedBetween(hero.getOriginalHeroId(), baseLevel, baseBrk, targetLevel, targetBrk);
-        List<ReturnDollDto> dolls = mapDolls(spec.dolls());
+        // TAB_Describe[3324] mục 6: hoàn cả tiêu hao Kế Hoạch Hoàn Thiện
+        OriginalAidRefundService.AidReturn aid = aidRefundService == null
+                ? OriginalAidRefundService.AidReturn.NONE : aidRefundService.preview(hero);
+        List<ReturnDollDto> dolls = mapDolls(withAidItems(spec.dolls(), aid));
         String modelId = hero.getSelectedModelId() != null && !hero.getSelectedModelId().isBlank()
                 ? hero.getSelectedModelId() : meta.path("modelId").asText("");
         return new ReturnPreviewDto(
@@ -181,12 +191,12 @@ public class OriginalHeroBackOffService {
                 itemCatalog.name(spec.costItemId()),
                 spec.costCount(),
                 rewardService.stackCount(p.getId(), spec.costItemId()),
-                spec.selfNum(),
+                spec.selfNum() + aid.selfNum(),
                 modelId,
                 dolls,
                 invested[0],
                 invested[1],
-                invested[2]
+                invested[2] + aidStones(aid)
         );
     }
 
@@ -213,7 +223,9 @@ public class OriginalHeroBackOffService {
         }
 
         long currentHeroCount = heroRepo.countByPlayerId(p.getId());
-        int deltaHeroCount = advanced ? spec.selfNum() : (spec.selfNum() - 1);
+        OriginalAidRefundService.AidReturn aid = aidRefundService == null
+                ? OriginalAidRefundService.AidReturn.NONE : aidRefundService.preview(hero);
+        int deltaHeroCount = (advanced ? spec.selfNum() : (spec.selfNum() - 1)) + aid.selfNum();
         if (currentHeroCount + deltaHeroCount > OriginalHeroSummonService.MAX_HERO_SLOTS) {
             throw new IllegalStateException("Kho Anh Hùng không đủ chỗ để nhận " + spec.selfNum() + " bản thể 5★.");
         }
@@ -242,6 +254,10 @@ public class OriginalHeroBackOffService {
         int targetLevel = advanced ? Math.min(baseLevel, ADVANCED_RETURN_MAX_LEVEL) : 1;
         int targetBrk = advanced ? Math.min(baseBrk, ADVANCED_RETURN_MAX_BREAKTHROUGH) : 0;
         long[] invested = computeInvestedBetween(hero.getOriginalHeroId(), baseLevel, baseBrk, targetLevel, targetBrk);
+
+        if (!aid.isEmpty()) {
+            aidRefundService.refund(p, hero);
+        }
 
         int resultStars;
         int resultLevel;
@@ -304,15 +320,15 @@ public class OriginalHeroBackOffService {
                 : "Giải Ước thành công " + heroName + "! Nhận " + spec.selfNum() + " bản thể 5★, Búp Bê phôi và 100% tài nguyên dưỡng!";
 
         return new BackOffActionResultDto(
-                msg,
+                aid.isEmpty() ? msg : msg + " Đã hoàn toàn bộ tiêu hao Kế Hoạch Hoàn Thiện.",
                 hero.getId(),
                 resultStars,
                 resultLevel,
-                spec.selfNum(),
-                mapDolls(spec.dolls()),
+                spec.selfNum() + aid.selfNum(),
+                mapDolls(withAidItems(spec.dolls(), aid)),
                 invested[0],
                 invested[1],
-                invested[2],
+                invested[2] + aidStones(aid),
                 toState(p)
         );
     }
@@ -578,6 +594,20 @@ public class OriginalHeroBackOffService {
             } catch (IllegalArgumentException ignored) { }
         }
         return new long[]{gold, exp, stones};
+    }
+
+    /** Vật phẩm hoàn từ Kế Hoạch Hoàn Thiện (trừ Đá Tiến Bậc, đã cộng vào dòng Đá). */
+    private static List<int[]> withAidItems(List<int[]> dolls, OriginalAidRefundService.AidReturn aid) {
+        Map<Integer, Long> sum = new java.util.LinkedHashMap<>();
+        dolls.forEach(d -> sum.merge(d[0], (long) d[1], Long::sum));
+        aid.items().stream().filter(s -> s.itemId() != OriginalRewardService.BREAK_STONE)
+                .forEach(s -> sum.merge(s.itemId(), s.count(), Long::sum));
+        return sum.entrySet().stream().map(e -> new int[]{e.getKey(), e.getValue().intValue()}).toList();
+    }
+
+    private static long aidStones(OriginalAidRefundService.AidReturn aid) {
+        return aid.items().stream().filter(s -> s.itemId() == OriginalRewardService.BREAK_STONE)
+                .mapToLong(OriginalDropService.ItemStack::count).sum();
     }
 
     private List<ReturnDollDto> mapDolls(List<int[]> raw) {

@@ -2,6 +2,8 @@
 // Toạ độ thiết kế 720×1280 (gốc dưới-trái như Cocos); tướng & hiệu ứng tỉ lệ 0.3 như Hero.lua gốc.
 /* global spine */
 
+import { LOW_GFX, MAX_GFX, canvasRatio, queueLoad, shouldRender, textureScaleFor } from './perf.js';
+
 export const GAME = '/classic-game/res/sanim/';
 export const FX_DIR = '/classic-game/res/seffect/';
 export const BUFF_FX_DIR = '/classic-game/res/sbuff/';
@@ -63,8 +65,52 @@ export function tolerantLoader(atlas) {
     loader.newMeshAttachment = (skin, name, path) => (atlas.findRegion(path) ? mesh(skin, name, path) : null);
     return loader;
 }
+/**
+ * Nạp ảnh: giải nén + thu nhỏ ở luồng phụ, không giữ bản giải nén trong RAM (createImageBitmap) rồi đẩy lên GPU qua hàng đợi chia đều theo khung.
+ * page.width vẫn được loadData() chỉnh về cỡ khai báo trong .atlas nên UV và kích thước hình không đổi.
+ */
+function installTextureLoader(assets, gl, isRunning) {
+    const loadWithImage = assets.loadTexture.bind(assets);
+    if (typeof createImageBitmap !== 'function') return;
+    assets.loadTexture = (path) => {
+        (async () => {
+            const res = await fetch(path);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const blob = await res.blob();
+            const head = new DataView(await blob.slice(0, 24).arrayBuffer());
+            const w = head.getUint32(16);
+            const h = head.getUint32(20);
+            const scale = textureScaleFor(path);
+            const opts = { premultiplyAlpha: 'premultiply' };
+            if (scale < 1) Object.assign(opts, { resizeWidth: Math.round(w * scale), resizeHeight: Math.round(h * scale), resizeQuality: 'high' });
+            const bitmap = await createImageBitmap(blob, opts);
+            if (!isRunning()) { bitmap.close(); return; }
+            queueLoad(() => {
+                if (!isRunning()) { bitmap.close(); return; }
+                const texture = new spine.webgl.GLTexture(gl, bitmap);
+                texture._image = { width: bitmap.width, height: bitmap.height }; // runtime chỉ còn đọc kích thước
+                bitmap.close();
+                assets.assets[path] = texture;
+            });
+        })().catch(() => { if (isRunning()) loadWithImage(path); });
+    };
+}
+
+const liveStages = new Set();
+
+/** Tạm nghỉ mọi sân khấu đang mở (màn bị trận đánh che kín): ngừng vẽ và trả bộ đệm canvas. Trả về hàm đánh thức lại. */
+export function suspendLiveStages(reason) {
+    const list = [...liveStages];
+    list.forEach(s => s.suspend(reason));
+    return () => list.forEach(s => s.wake(reason));
+}
+
 export class SpineStage {
-    constructor(canvas, designW = W, designH = H) {
+    /**
+     * antialias mặc định tắt: viền tướng nằm sẵn trong kênh alpha của ảnh nên MSAA không làm đẹp hơn, mà tốn 4–8 ms mỗi khung trên card tích hợp.
+     * @param {{antialias?: boolean, originY?: number, overlay?: boolean}} opts originY: đáy của dải thiết kế mà canvas phủ; overlay: lớp phủ, rảnh thì ẩn
+     */
+    constructor(canvas, designW = W, designH = H, { antialias = false, originY = 0, overlay = false } = {}) {
         this.canvas = canvas;
         // Vá lỗi runtime Spine 3.5.51: BlendMode.Screen trả về gl.ONE_MINUS_SRC_ALPHA thay vì gl.ONE_MINUS_SRC_COLOR
         // khiến toàn bộ 235 slot blend="screen" (Duel Disk seffect_1211110, chiêu 1 Sesshomaru sanim_515091, ...) hiện viền/khung hộp vuông!
@@ -81,9 +127,12 @@ export class SpineStage {
         // 1. UNPACK_PREMULTIPLY_ALPHA_WEBGL = true nhân sẵn RGB*A khi nạp PNG → mọi pixel trong suốt mang rác RGB (71,112,76,0)
         //    đều về (0,0,0,0), triệt tiêu hoàn toàn khung xanh/xám trên slot screen/additive và viền xanh khi lọc tuyến tính.
         // 2. Kết hợp blendFuncSeparate giữ alpha canvas = dstA cho additive/screen/multiply để nền đen (0,0,0,255) hòa tan 100% lên nền trang.
-        const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true });
+        const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias, depth: false });
         if (!gl || typeof spine === 'undefined') throw new Error('WebGL / runtime Spine không khả dụng');
         gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+        // Runtime Spine 3.5.51 gửi đỉnh với cờ STATIC_DRAW dù dữ liệu đổi mỗi khung; trên Direct3D (card Intel) mỗi tướng mất khoảng 0,5 ms chỉ để tạo lại bộ đệm.
+        const rawBufferData = gl.bufferData.bind(gl);
+        gl.bufferData = (target, data) => rawBufferData(target, data, gl.STREAM_DRAW);
         const rawBlendFunc = gl.blendFunc.bind(gl);
         gl.blendFunc = (src, dst) => {
             if (src === gl.ONE && dst === gl.ONE_MINUS_SRC_ALPHA) {
@@ -106,25 +155,63 @@ export class SpineStage {
         this.renderer = new spine.webgl.SkeletonRenderer(gl);
         this.renderer.premultipliedAlpha = true; // khớp UNPACK_PREMULTIPLY_ALPHA_WEBGL & Cocos2d-x gốc
         this.mvp = new spine.webgl.Matrix4();
-        this.mvp.ortho2d(0, 0, designW, designH);
+        this.mvp.ortho2d(0, originY, designW, designH);
+        this.originY = originY;
+
         this.designW = designW;
         this.designH = designH;
         this.modelMat = new spine.webgl.Matrix4();
         this.actorMvp = new spine.webgl.Matrix4();
         this.assets = new spine.webgl.AssetManager(gl);
+        if (!MAX_GFX) installTextureLoader(this.assets, gl, () => this.running);
         this.dataCache = new Map();
         this.resolvedDataCache = new Map();
+        this.settledKeys = new Set(); // mẫu đã nạp xong (kể cả lỗi)
+        this.failedKeys = new Set();
+        this.wantedKeys = new Set(); // mẫu lượt dùng hiện tại (một trận) đã yêu cầu
+        this.keyPages = new Map(); // mẫu → các ảnh của nó trên card đồ họa
+        this.lastUse = new Map(); // mẫu → lượt dùng gần nhất
+        this.useTurn = 0;
         this.actors = [];
         this.speed = 1;
         this.running = true;
         this._idleCleared = false;
+        this.halfRate = false;
+        this.skipTurn = false;
+        this.covered = false; // màn chờ đang che kín: chỉ đẩy ảnh lên card đồ họa, không vẽ tướng
+        this.coldTextures = [];
+        this.hideWhenIdle = overlay; // lớp phủ rảnh thì ẩn (không trả bộ đệm) để trình duyệt khỏi ghép thêm một lớp toàn màn
         this.last = performance.now();
+        this.sleepReasons = new Set();
+        this.sleepSize = null;
+        liveStages.add(this);
         requestAnimationFrame((t) => this.frame(t));
+    }
+
+    /** Ngừng vẽ và thu canvas về 1×1 để trả bộ đệm hình; ảnh đã nạp vẫn giữ nên thức dậy không phải tải lại. */
+    suspend(reason) {
+        if (!this.running) return;
+        this.sleepReasons.add(reason);
+        if (this.sleepSize) return;
+        this.sleepSize = [this.canvas.width, this.canvas.height];
+        this.canvas.width = 1;
+        this.canvas.height = 1;
+    }
+
+    wake(reason) {
+        this.sleepReasons.delete(reason);
+        if (!this.running || !this.sleepSize || this.sleepReasons.size) return;
+        [this.canvas.width, this.canvas.height] = this.sleepSize;
+        this.sleepSize = null;
+        this._idleCleared = false;
+        this.last = performance.now();
     }
 
     /** Nạp SkeletonData của dir+model (.json/.atlas/.png) — dùng cho cả tướng (sanim) và hiệu ứng (seffect). */
     async loadData(model, dir = GAME) {
         const key = dir + model;
+        this.wantedKeys.add(key);
+        this.lastUse.set(key, this.useTurn);
         if (this.dataCache.has(key)) return this.dataCache.get(key);
         const p = new Promise((resolve, reject) => {
             const base = key;
@@ -133,6 +220,7 @@ export class SpineStage {
             const t0 = performance.now();
             const failed = (path) => { const e = this.assets.getErrors ? this.assets.getErrors() : null; return e && e[path]; };
             const step = () => {
+                if (!this.running) return; // sân khấu đã đóng: dừng vòng chờ để GC thu hồi được
                 if (failed(base + '.json') || failed(base + '.atlas')) { reject(new Error('Không tải được ' + model)); return; }
                 const json = this.assets.get(base + '.json');
                 const atlasText = this.assets.get(base + '.atlas');
@@ -143,10 +231,16 @@ export class SpineStage {
                 }
                 const pages = extractAtlasPages(atlasText);
                 const resolvedPages = pages.map(pg => resolveAtlasTexture(pg));
+                this.keyPages.set(key, resolvedPages.map(pg => dir + pg));
                 resolvedPages.forEach(pg => { if (this.assets.get(dir + pg) === undefined && !failed(dir + pg)) this.assets.loadTexture(dir + pg); });
                 const waitPages = () => {
+                    if (!this.running) return;
                     if (resolvedPages.some(pg => failed(dir + pg))) { reject(new Error('Không tải được ảnh ' + model)); return; }
                     if (!resolvedPages.every(pg => this.assets.get(dir + pg) !== undefined)) { requestAnimationFrame(waitPages); return; }
+                    queueLoad(build); // dựng xương tốn 5–100 ms: chia qua các khung, không dồn nhiều mẫu vào một khung
+                };
+                const build = () => {
+                    if (!this.running) return;
                     try {
                         const atlas = new spine.TextureAtlas(atlasText, (path) => this.assets.get(dir + resolveAtlasTexture(path)));
                         // spine-webgl-3.5.51 ghi đè page.width/height theo kích thước PNG thật, làm sai UV nếu PNG bị thu nhỏ so với size khai báo trong .atlas (vd: seffect_52510130111 1780 vs 1197).
@@ -170,6 +264,9 @@ export class SpineStage {
                         const sj = new spine.SkeletonJson(tolerantLoader(atlas));
                         const skData = sj.readSkeletonData(json);
                         this.resolvedDataCache.set(key, skData);
+                        for (const page of (atlas.pages || [])) if (page.texture) this.coldTextures.push(page.texture);
+                        delete this.assets.assets[base + '.json']; // đã dựng xong, không giữ văn bản gốc trong RAM
+                        delete this.assets.assets[base + '.atlas'];
                         resolve(skData);
                     } catch (e) {
                         reject(e);
@@ -179,9 +276,92 @@ export class SpineStage {
             };
             step();
         });
-        p.catch(() => {});
+        p.catch(() => { this.failedKeys.add(key); }).then(() => { this.settledKeys.add(key); });
         this.dataCache.set(key, p);
         return p;
+    }
+
+    /** Số mẫu đã nạp xong (kể cả mẫu lỗi) trên tổng số mẫu lượt dùng này đã yêu cầu. */
+    loadProgress() {
+        let loaded = 0;
+        this.wantedKeys.forEach((k) => { if (this.settledKeys.has(k)) loaded += 1; });
+        return { loaded, total: this.wantedKeys.size };
+    }
+
+    /** Bắt đầu lượt dùng mới trên cùng sân khấu: sân trống, tốc độ mặc định; mẫu đã nạp giữ nguyên, mẫu từng lỗi được thử lại. */
+    beginTurn() {
+        this.actors = [];
+        this.speed = 1;
+        this.halfRate = false;
+        this.skipTurn = false;
+        this.covered = false;
+        this._idleCleared = false;
+        this.useTurn += 1;
+        this.wantedKeys.clear();
+        this.failedKeys.forEach((k) => this.forget(k));
+        this.failedKeys.clear();
+        this.assets.errors = {};
+    }
+
+    /** Bỏ một mẫu đã nạp; ảnh dùng chung với mẫu khác thì giữ lại. */
+    forget(key) {
+        const pages = this.keyPages.get(key) || [];
+        this.keyPages.delete(key);
+        this.dataCache.delete(key);
+        this.resolvedDataCache.delete(key);
+        this.settledKeys.delete(key);
+        this.lastUse.delete(key);
+        const shared = new Set([...this.keyPages.values()].flat());
+        pages.filter(path => !shared.has(path)).forEach((path) => {
+            const texture = this.assets.assets[path];
+            if (texture?.dispose) {
+                this.coldTextures = this.coldTextures.filter(t => t !== texture);
+                texture.dispose();
+            }
+            delete this.assets.assets[path];
+        });
+    }
+
+    /** Đánh dấu mẫu còn cần cho lượt này dù chưa tới lúc dùng, để trim() không bỏ. */
+    touch(key) {
+        if (this.dataCache.has(key)) this.lastUse.set(key, this.useTurn);
+    }
+
+    textureBytes() {
+        let bytes = 0;
+        new Set([...this.keyPages.values()].flat()).forEach((path) => {
+            const image = this.assets.assets[path]?._image;
+            if (image) bytes += image.width * image.height * 4;
+        });
+        return bytes;
+    }
+
+    /** Dọn bớt mẫu cho tới khi ảnh trên card đồ họa ≤ limit byte: lâu không dùng bỏ trước; canDrop(key, turn) = false thì không đụng tới. */
+    trim(limit, canDrop = () => true, dropFirst = () => false) {
+        const keys = [...this.settledKeys]
+            .filter(k => canDrop(k, this.lastUse.get(k)))
+            .sort((a, b) => (Number(dropFirst(b)) - Number(dropFirst(a))) || (this.lastUse.get(a) - this.lastUse.get(b)));
+        let bytes = this.textureBytes();
+        while (bytes > limit && keys.length) {
+            this.forget(keys.shift());
+            bytes = this.textureBytes();
+        }
+        return bytes;
+    }
+
+    /** Chờ mọi mẫu đang nạp xong (kể cả mẫu lỗi). */
+    settled() {
+        return Promise.allSettled([...this.dataCache.values()]);
+    }
+
+    /** Vẽ một tam giác trong suốt cực nhỏ bằng ảnh vừa nạp: card đồ họa nhận ảnh ngay lúc này chứ không đợi tới lúc ra chiêu. */
+    warmTexture() {
+        const texture = this.coldTextures.shift();
+        if (!texture) return;
+        const y = this.originY;
+        this.batcher.begin(this.shader);
+        this.batcher.draw(texture, [0, y, 0, 0, 0, 0, 0, 0, 1, y, 0, 0, 0, 0, 1, 0, 0, y + 1, 0, 0, 0, 0, 0, 1], [0, 1, 2]);
+        this.batcher.end();
     }
 
     /** Lấy đồng bộ SkeletonData đã nạp sẵn (trả về null nếu chưa xong) để spawn hiệu ứng đúng khung hình t=0 không trễ microtask. */
@@ -309,6 +489,7 @@ export class SpineStage {
         });
         this.actors.push(a);
         this._idleCleared = false;
+        if (this.hideWhenIdle) this.canvas.style.visibility = '';
         return a;
     }
 
@@ -365,7 +546,7 @@ export class SpineStage {
             const cw = this.canvas.width;
             const ch = this.canvas.height;
             const sx0 = Math.max(0, Math.round((clip[0] / this.designW) * cw));
-            const sy0 = Math.max(0, Math.round((clip[1] / this.designH) * ch));
+            const sy0 = Math.max(0, Math.round(((clip[1] - this.originY) / this.designH) * ch));
             const sw = Math.max(0, Math.round((clip[2] / this.designW) * cw));
             const sh = Math.max(0, Math.round((clip[3] / this.designH) * ch));
             gl.enable(gl.SCISSOR_TEST);
@@ -379,16 +560,38 @@ export class SpineStage {
 
     frame(now) {
         if (!this.running) return;
+        if (this.sleepSize || !shouldRender(now)) {
+            requestAnimationFrame((t) => this.frame(t));
+            return;
+        }
+        // Đang bị nền tối che (Tiếp Ứng tung chiêu): vẽ cách khung, nhường card đồ họa cho lớp trên. dt vẫn tính theo thời gian thật.
+        this.skipTurn = this.halfRate && !this.skipTurn;
+        if (this.skipTurn) {
+            requestAnimationFrame((t) => this.frame(t));
+            return;
+        }
         const dt = Math.min(0.1, (now - this.last) / 1000) * this.speed;
         this.last = now;
+        if (this.covered) {
+            if (this.coldTextures.length) {
+                this.shader.bind();
+                this.shader.setUniformi(spine.webgl.Shader.SAMPLER, 0);
+                this.shader.setUniform4x4f(spine.webgl.Shader.MVP_MATRIX, this.mvp.values);
+                while (this.coldTextures.length) this.warmTexture();
+                this.shader.unbind();
+            }
+            requestAnimationFrame((t) => this.frame(t));
+            return;
+        }
         this.actors = this.actors.filter(a => !a.done);
-        if (this.actors.length === 0) {
+        if (this.actors.length === 0 && !this.coldTextures.length) {
             if (!this._idleCleared) {
                 const gl = this.gl;
                 gl.viewport(0, 0, this.canvas.width, this.canvas.height);
                 gl.clearColor(0, 0, 0, 0);
                 gl.clear(gl.COLOR_BUFFER_BIT);
                 this._idleCleared = true;
+                if (this.hideWhenIdle) this.canvas.style.visibility = 'hidden';
             }
             requestAnimationFrame((t) => this.frame(t));
             return;
@@ -401,6 +604,10 @@ export class SpineStage {
         gl.clear(gl.COLOR_BUFFER_BIT);
         this.shader.bind();
         this.shader.setUniformi(spine.webgl.Shader.SAMPLER, 0);
+        if (this.coldTextures.length) {
+            this.shader.setUniform4x4f(spine.webgl.Shader.MVP_MATRIX, this.mvp.values);
+            this.warmTexture();
+        }
         const fx = this.actors.filter(a => a.kind === 'fx');
         fx.filter(a => a.z < 0).sort((p, q) => p.z - q.z).forEach(a => this.draw(a, dt));
         // Tướng: theo z-order tăng dần (người đang tung chiêu z=10 đứng trước), cùng z thì hàng trên vẽ trước
@@ -414,22 +621,156 @@ export class SpineStage {
 
     dispose() {
         this.running = false;
+        liveStages.delete(this);
         try { this.assets.dispose(); } catch { /* bỏ qua */ }
+        this.actors = [];
+        this.coldTextures = [];
+        this.dataCache.clear();
+        this.resolvedDataCache.clear();
+        // Trả bộ nhớ GPU ngay thay vì chờ GC: mỗi context 1080×1920 giữ hàng trăm MB nếu trận sau mở trước khi GC chạy.
+        // Mọi màn đều tạo canvas mới cho sân khấu mới, không dùng lại canvas đã dispose.
+        try { this.gl.getExtension('WEBGL_lose_context')?.loseContext(); } catch { /* bỏ qua */ }
+        this.canvas.width = 1;
+        this.canvas.height = 1;
     }
 }
 
+// ---- Giữ sân khấu trận đấu giữa các trận (như SkeletonCache / TextureCache của bản gốc): đội của bạn không phải nạp lại từ đầu.
+// Bản gốc dọn khi ảnh vượt khoảng 2 GB; trình duyệt trên điện thoại chịu ít hơn nhiều nên đặt mức thấp.
+const KEEP_BYTES = (LOW_GFX ? 160 : 384) * 1024 * 1024;
+// Đang xem đối thủ: cho giữ thêm đội địch, vì vào trận cũng cần đúng chừng đó. Đánh xong lại dọn về KEEP_BYTES.
+const WARM_BYTES = (LOW_GFX ? 256 : 512) * 1024 * 1024;
+const KEEP_MS = 30 * 60 * 1000;
+let parked = null;
+let parkedTimer = 0;
+let inBattle = false;
+let teamKeys = new Set(); // mẫu của đội mình: bỏ sau cùng khi thiếu chỗ
+
+function dropParked() {
+    clearTimeout(parkedTimer);
+    parked?.dispose();
+    parked = null;
+}
+
+/** Lấy sân khấu cho một trận: dùng lại sân khấu đang giữ nếu còn sống, không thì tạo mới. */
+export function takeBattleStage(width, height) {
+    clearTimeout(parkedTimer);
+    inBattle = true;
+    const old = parked;
+    parked = null;
+    // Android có thể thu hồi WebGL khi app nằm nền lâu: bỏ và tạo lại
+    if (old?.running && !old.gl.isContextLost()) {
+        old.beginTurn();
+        old.sleepReasons.clear();
+        old.sleepSize = [width, height];
+        old.wake('parked');
+        return old;
+    }
+    old?.dispose();
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    return new SpineStage(canvas);
+}
+
+/**
+ * Mượn sân khấu cho đúng một trận. Sau end(), việc còn dở của trận cũ (hiệu ứng đang chờ nạp…) không chạm được vào sân khấu nữa,
+ * nếu không chúng sẽ hiện lạc sang trận sau.
+ */
+export function openStageSession(core) {
+    let ended = false;
+    const afterEnd = {
+        loadData: () => new Promise(() => {}), // như sân khấu đã đóng: không bao giờ xong
+        addEffect: () => null,
+        getCachedData: () => null,
+        swapActorData: () => false,
+        addActor: (...args) => {
+            const actor = core.addActor(...args);
+            core.actors = core.actors.filter(a => a !== actor);
+            return actor;
+        },
+    };
+    const stage = new Proxy(core, {
+        get(target, name) {
+            if (ended && afterEnd[name]) return afterEnd[name];
+            const value = target[name];
+            return typeof value === 'function' ? value.bind(target) : value;
+        },
+        set(target, name, value) {
+            if (!ended) target[name] = value;
+            return true;
+        },
+    });
+    return { stage, core, end() { ended = true; } };
+}
+
+/** Bỏ mẫu của các trận trước nếu cộng với trận này vượt mức giữ. Mẫu trận này đang dùng không bị đụng tới. */
+export function trimBattleStage(stage) {
+    stage.trim(KEEP_BYTES, (key, turn) => turn !== stage.useTurn);
+}
+
+function park(stage) {
+    dropParked();
+    stage.suspend('parked');
+    stage.canvas.remove();
+    parked = stage;
+    parkedTimer = setTimeout(dropParked, KEEP_MS);
+}
+
+/** Cất sân khấu sau trận: gỡ khỏi màn hình, ngừng vẽ, chỉ giữ ảnh trong mức cho phép (bỏ mẫu không thuộc đội mình trước). */
+export function parkBattleStage(stage, ownKeys) {
+    inBattle = false;
+    if (!stage.running) return;
+    if (stage.gl.isContextLost()) { stage.dispose(); return; }
+    teamKeys = ownKeys;
+    stage.actors = [];
+    stage.trim(KEEP_BYTES, () => true, k => !teamKeys.has(k));
+    park(stage);
+}
+
+/**
+ * Nạp trước vào sân khấu đang cất, lúc người chơi còn ở sảnh hoặc đang xem đối thủ. Dừng ngay khi trận bắt đầu (trận tự nạp nốt).
+ * @param {[string, string][]} items [thư mục, mẫu] theo thứ tự ưu tiên
+ */
+export async function warmBattleStage(items, { team = false } = {}) {
+    if (inBattle || !items.length || typeof spine === 'undefined') return;
+    if (parked && (!parked.running || parked.gl.isContextLost())) dropParked();
+    if (!parked) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1;
+        canvas.height = 1;
+        try { park(new SpineStage(canvas)); } catch { return; }
+    }
+    const stage = parked;
+    if (team) teamKeys = new Set(items.map(([dir, model]) => dir + model));
+    stage.useTurn += 1;
+    const queue = [...items];
+    const wanted = new Set(items.map(([dir, model]) => dir + model));
+    const lane = async () => {
+        while (queue.length && parked === stage) {
+            if (stage.textureBytes() > WARM_BYTES * 0.9
+                && stage.trim(WARM_BYTES * 0.6, k => !teamKeys.has(k) && !wanted.has(k)) > WARM_BYTES * 0.9) return; // hết chỗ: phần còn lại để trận tự nạp
+            const [dir, model] = queue.shift();
+            await stage.loadData(model, dir).catch(() => null);
+        }
+    };
+    await Promise.all(Array.from({ length: LOW_GFX && team ? 2 : 4 }, lane));
+}
+
 /** Gắn một lớp canvas Spine UI 720×1280 trong suốt lên màn CSB để phát các uieffect_* gốc của APK. */
-export function createUiSpineOverlay(rootEl, zIndex = 18, resScale = 1.0) {
+export function createUiSpineOverlay(rootEl, zIndex = 18, resScale = 1.0, stageOpts = {}) {
     if (!rootEl || typeof spine === 'undefined') return null;
     const canvas = document.createElement('canvas');
-    const dpr = Math.min(2, Math.max(1.5, window.devicePixelRatio || 1));
+    const dpr = canvasRatio({ overlay: Boolean(stageOpts.overlay) });
+    // band = [đáy, cao]: chỉ phủ một dải ngang của khung 720×1280 (cắt cảnh tuyệt kỹ), đỡ hai canvas toàn màn
+    const [bandY, bandH] = stageOpts.band || [0, H];
     canvas.width = Math.round(W * dpr * resScale);
-    canvas.height = Math.round(H * dpr * resScale);
-    canvas.style.cssText = `position:absolute;left:0;bottom:0;width:${W}px;height:${H}px;pointer-events:none;z-index:${zIndex}`;
+    canvas.height = Math.round(bandH * dpr * resScale);
+    canvas.style.cssText = `position:absolute;left:0;bottom:${bandY}px;width:${W}px;height:${bandH}px;pointer-events:none;z-index:${zIndex}`;
     rootEl.appendChild(canvas);
     let stage = null;
     try {
-        stage = new SpineStage(canvas, W, H);
+        stage = new SpineStage(canvas, W, bandH, { ...stageOpts, originY: bandY });
     } catch {
         canvas.remove();
         return null;

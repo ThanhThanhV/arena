@@ -291,6 +291,33 @@ function block(ui, name, title, text) {
 }
 
 /**
+ * Bảng thông tin chỉ để xem (UITipsItem): ô hình, tên, dòng phụ và các khối [tiêu đề, nội dung]; khối trống bị bỏ qua.
+ */
+export async function openInfoTips({ cell, name, sub = '', blocks = [] }) {
+    const ui = await openHvbvScreen('UITipsItem');
+    mountItem(ui.el('Panel_item_show'), cell);
+    ui.text('Text_item_name', name || '');
+    ui.hide('Panel_shards_type');
+    ui.hide('Text_num');
+    const subEl = ui.text('Text_num_title', sub);
+    if (subEl) Object.assign(subEl.style, { width: '260px', whiteSpace: 'nowrap' });
+    const items = blocks.filter(([, text]) => text).map(([title, text]) => {
+        const el = document.createElement('div');
+        el.style.cssText = 'position:relative;flex:0 0 auto;width:400px;box-sizing:border-box;padding:6px 4px 10px;'
+            + "font:600 18px/1.4 'HVBV-UTM',sans-serif;color:#5c3a16;white-space:pre-line";
+        const head = document.createElement('div');
+        head.style.cssText = 'color:#b04200;font-weight:800';
+        head.textContent = title || '';
+        el.append(head, document.createTextNode(text));
+        ui.el('Panel_tips_show').appendChild(el); // đo chiều cao thật để stackPanel co giãn khung
+        el.style.height = `${el.offsetHeight}px`;
+        return el;
+    }).filter(Boolean);
+    stackPanel({ panel: ui.el('Panel_tips_show'), bg: ui.el('Image_Sure_Gg'), list: ui.el('ListView_1'), items, padBottom: 18 });
+    return ui;
+}
+
+/**
  * Popup vật phẩm túi.
  * @param {object} it InventoryItemDto
  * @param {Function} after gọi sau khi dùng (vẽ lại túi)

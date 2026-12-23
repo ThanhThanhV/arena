@@ -92,6 +92,9 @@ public class OriginalBufferCatalog {
         if (entry.id() >= 44506310L && entry.id() <= 44506380L && entry.id() % 10L == 0L) {
             return StatusEffectType.DAMAGE_SHARE;
         }
+        if (entry.id() >= 11512110L && entry.id() <= 11512180L && entry.id() % 10L == 0L) {
+            return StatusEffectType.CALM;
+        }
         return switch (entry.type()) {
             case 21 -> (lower.contains("thiêu") || lower.contains("cháy") || lower.contains("hỏa") || lower.contains("lửa"))
                     ? StatusEffectType.BURN
@@ -106,11 +109,12 @@ public class OriginalBufferCatalog {
             case 33 -> StatusEffectType.SILENCE;
             case 38 -> StatusEffectType.HEAL_BLOCK;
             case 39 -> StatusEffectType.PROVOKED;
-            case 40 -> StatusEffectType.DEF_UP;
+            case 40 -> lower.contains("miễn s") ? StatusEffectType.DAMAGE_REDUCTION : StatusEffectType.DEF_UP;
             case 46 -> StatusEffectType.POISON;
-            case 48 -> StatusEffectType.CURSE; // Lời nguyền: trạng thái DoT riêng, không gộp với Thiêu Đốt
+            case 48 -> StatusEffectType.CURSE; // Lời nguyền: bộc phát trễ sau LastTime lượt, không trừ máu mỗi lượt
             case 56 -> StatusEffectType.FREEZE; // Giam cầm / Đóng băng
             case 63 -> StatusEffectType.ATK_DOWN; // Mù
+            case 69 -> StatusEffectType.MAGIC_GUARD_DOWN; // "Tăng ST ma pháp" phải chịu (TAB_EffectShow[47])
             case 72 -> StatusEffectType.SPD_UP;
             default -> mapByNameFallback(lower, entry.flag());
         };

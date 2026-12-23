@@ -12,6 +12,7 @@ let showcaseHeroLayout = null;
 import { AudioEngine } from '../engine/audio.js';
 import { GameApi } from '../core/api.js';
 import { openClassicInputModal, openComicConfirmModal, showRewardPopup } from '../core/confirm.js';
+import { dropToken, forgetLogin, rememberAccount } from '../core/remember.js';
 import { getGuideState, getRegisteredFeatureGuides, loadGuideState, resetAllGuides, setGuideEnabled } from '../core/guide.js';
 import { refreshState, showToast, state, withActionLock } from '../core/state.js';
 import { runSparWithPlayer } from './friends.js';
@@ -50,13 +51,15 @@ function makeInput(placeholder, type = 'text', value = '') {
 // =====================================================================
 // 1. UILogin — Đăng nhập / Đăng ký / Liên kết tài khoản Khách
 // =====================================================================
-export async function openLoginModal({ onAuthChanged = null } = {}) {
-    const authMe = await GameApi.getAuthMe().catch(() => ({ authenticated: false, guest: true }));
+/** `session` chỉ truyền từ màn đăng nhập: chưa vào game nên không nạp lại dữ liệu và không được gọi /me (sẽ tạo Khách). */
+export async function openLoginModal({ onAuthChanged = null, session = null, username = '' } = {}) {
+    const authMe = session || await GameApi.getAuthMe().catch(() => ({ authenticated: false, guest: true }));
+    const hasGuest = session ? !session.authenticated && session.hasGuest : !authMe?.authenticated;
     const ui = await openHvbvScreen('UILogin', { touchClose: false });
 
     const tfUser = ui.el('TextField_1');
     const tfPass = ui.el('TextField_2');
-    const authUname = authMe?.username || authMe?.accountUsername || authMe?.displayName || '';
+    const authUname = username || authMe?.username || authMe?.accountUsername || (session ? '' : authMe?.displayName) || '';
     const userInput = makeInput('Nhập tên đăng nhập (3–24 ký tự)', 'text', authUname);
     const passInput = makeInput('Nhập mật khẩu (từ 6 ký tự)', 'password', '');
 
@@ -100,7 +103,7 @@ export async function openLoginModal({ onAuthChanged = null } = {}) {
     keepWrap.style.cssText = 'display:flex;align-items:center;gap:8px;cursor:pointer;color:#4a2b0d;font:700 18px system-ui;';
     const keepCb = document.createElement('input');
     keepCb.type = 'checkbox';
-    keepCb.checked = true;
+    keepCb.checked = hasGuest;
     keepCb.style.cssText = 'width:20px;height:20px;accent-color:#d96b08;cursor:pointer';
     const keepSpan = document.createElement('span');
     keepSpan.textContent = authMe?.authenticated
@@ -109,17 +112,24 @@ export async function openLoginModal({ onAuthChanged = null } = {}) {
     if (authMe?.authenticated) keepCb.style.display = 'none';
     keepWrap.append(keepCb, keepSpan);
     statusRow.appendChild(keepWrap);
-    action.appendChild(statusRow);
+    if (!session || hasGuest) action.appendChild(statusRow);
 
     // Nút đóng góc trên phải + chạm nền để đóng
     const closeHint = document.createElement('div');
     closeHint.className = 'hvu hvu-clickable';
+    closeHint.dataset.n = 'Button_close';
     closeHint.style.cssText = `left:135px;bottom:340px;width:450px;height:48px;background:url('${uiTex('common_102.png')}') center/contain no-repeat;cursor:pointer;pointer-events:auto;z-index:20`;
     closeHint.onclick = () => ui.close();
     action.appendChild(closeHint);
     ui.click('Panel_touch', () => ui.close());
 
     const afterAuthSuccess = async (res, verb) => {
+        await rememberAccount(res.username);
+        if (session) {
+            ui.close();
+            onAuthChanged?.(res);
+            return;
+        }
         await refreshState();
         document.dispatchEvent(new CustomEvent('classic:original-heroes-changed'));
         document.dispatchEvent(new CustomEvent('classic:auth-changed', { detail: res }));
@@ -182,6 +192,9 @@ async function openChangePasswordModal() {
     await withActionLock(async () => {
         try {
             await GameApi.changeAccountPassword(oldPass, newPass);
+            // Máy chủ đã hủy mã ghi nhớ của mọi thiết bị: xin lại cho thiết bị này
+            dropToken();
+            await rememberAccount((await GameApi.getAuthSession()).username);
             showToast('Đổi mật khẩu thành công!');
         } catch (e) {
             showToast(e.message || 'Không thể đổi mật khẩu.', true);
@@ -440,11 +453,16 @@ export async function openSpaceSetup({ onAuthChanged = null } = {}) {
         if (!ok) return;
         await withActionLock(async () => {
             try {
+                if (authMe?.authenticated) await forgetLogin();
                 const res = await GameApi.logoutAccount();
+                if (authMe?.authenticated) {
+                    location.reload(); // về màn đăng nhập
+                    return;
+                }
                 await refreshState();
                 document.dispatchEvent(new CustomEvent('classic:original-heroes-changed'));
                 document.dispatchEvent(new CustomEvent('classic:auth-changed', { detail: res }));
-                showToast(authMe?.authenticated ? 'Đã đăng xuất về chế độ Khách.' : 'Đã tạo phiên Khách mới.');
+                showToast('Đã tạo phiên Khách mới.');
                 ui.close();
                 if (typeof onAuthChanged === 'function') await onAuthChanged(res);
             } catch (e) {

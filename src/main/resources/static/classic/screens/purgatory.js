@@ -826,6 +826,7 @@ async function startPurgatoryBattle(layer, layerName = '') {
         const report = { ...res.battle, originalAward: res.award };
         await playBattle(report, {
             host: document.getElementById('classicRoot'),
+            ground: 2001,
             title: report.stageTitle || `Cung Hades • Tầng ${layer}`,
             playerName: state.data?.profile?.username || 'Bạn',
             customWin: async (closeBattle) => {

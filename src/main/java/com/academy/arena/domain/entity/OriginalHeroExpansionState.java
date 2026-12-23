@@ -46,6 +46,10 @@ public class OriginalHeroExpansionState {
     @Column(name = "aid_star_id", nullable = false)
     private int aidStarId;
 
+    /** aid_skill_index gốc: {"mốc nút": thứ tự kỹ năng đã chọn, từ 1}. */
+    @Column(name = "aid_skills_json", length = 255)
+    private String aidSkillsJson;
+
     // E7c — Follower
     @Column(name = "follower_grade", nullable = false)
     private int followerGrade;
@@ -119,6 +123,9 @@ public class OriginalHeroExpansionState {
     public void setAidTree(int aidTree) { this.aidTree = aidTree; }
     public int getAidStarId() { return aidStarId; }
     public void setAidStarId(int aidStarId) { this.aidStarId = aidStarId; }
+
+    public String getAidSkillsJson() { return aidSkillsJson; }
+    public void setAidSkillsJson(String aidSkillsJson) { this.aidSkillsJson = aidSkillsJson; }
 
     public int getFollowerGrade() { return followerGrade; }
     public void setFollowerGrade(int followerGrade) { this.followerGrade = followerGrade; }

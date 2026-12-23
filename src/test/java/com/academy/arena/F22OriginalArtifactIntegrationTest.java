@@ -54,6 +54,7 @@ class F22OriginalArtifactIntegrationTest {
     @Autowired private OriginalItemStackRepository stackRepo;
     @Autowired private OriginalArtifactStateRepository artifactStateRepo;
     @Autowired private OriginalArtifactService artifactService;
+    @Autowired private OriginalMissionService missionService;
     @Autowired private GuestCleanupService guestCleanupService;
 
     private JsonNode getJson(MockHttpSession s, String url) throws Exception {
@@ -88,7 +89,11 @@ class F22OriginalArtifactIntegrationTest {
         p.setPlayerLevel(115);
         p.setGold(10_000_000L);
         p.setGems(5_000L);
+        p.setHighestClearedStage(16);
         playerRepo.save(p);
+        // Nhiệm vụ mở khóa Trảm Nguyệt (TAB_ArtifactOpen 5..8)
+        missionService.recordProgress(playerId, OriginalMissionService.TYPE_ARENA_BATTLE, 3);
+        missionService.recordProgress(playerId, OriginalMissionService.TYPE_RISKS, 1);
 
         addStack(playerId, 1192, 500L); // Thạch Anh Thủy Tinh
         addStack(playerId, 1193, 200L); // Thủy Tinh Hồng Ngọc

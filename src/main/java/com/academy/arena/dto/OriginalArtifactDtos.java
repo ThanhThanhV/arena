@@ -11,6 +11,11 @@ public final class OriginalArtifactDtos {
     public record AttrDto(int attrId, String name, int icon, int percent, long value) { }
     public record CostDto(int itemId, String name, int quality, long icon, long required, long owned) { }
 
+    /** Nhiệm vụ mở khóa Thần Khí (TAB_ArtifactOpen); đủ 4 lần nhận thưởng thì Thần Khí tự mở. */
+    public record OpenTaskDto(int id, int type, String desc, long progress, long target, boolean claimed, boolean claimable,
+                              int rewardItemId, long rewardCount) { }
+
+    /** shape / displayName là hình dáng và tên đang hiện (theo Ảo Hóa nếu có). */
     public record ArtifactViewDto(
             int id,
             String name,
@@ -18,7 +23,9 @@ public final class OriginalArtifactDtos {
             int icon,
             boolean unlocked,
             boolean equipped,
-            long unlockGemCost,
+            List<OpenTaskDto> openTasks,
+            int shape,
+            String displayName,
             int lv,
             int maxLv,
             int exp,

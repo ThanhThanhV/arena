@@ -4,7 +4,7 @@ import { GameApi } from '../core/api.js';
 import { showRewardPopup } from '../core/confirm.js';
 import { fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
 import { playBattle } from './battle.js';
-import { openSpaceProfile } from './account.js';
+import { openPlayerDetail } from './player-detail.js';
 
 const TAB_LABELS = ['Bạn bè', 'Nhận quà', 'Lời mời', 'Đã gửi'];
 const notifyFriendDots = () => {
@@ -75,6 +75,7 @@ export async function runSparWithPlayer(target, fallbackName = null) {
             const report = await GameApi.friendSpar(pid);
             await playBattle(report, {
                 host: document.getElementById('classicRoot'),
+                ground: 100,
                 title: `So tài • ${uname}`,
                 playerName: state.data?.profile?.username || 'Bạn',
                 enemyName: uname,
@@ -136,7 +137,7 @@ export async function openFriendFind(onChanged) {
             items.forEach(p => {
                 const row = tpl.cloneNode(true);
                 row.classList.remove('hvu-hide');
-                applyAvatar(row, p, () => openSpaceProfile({
+                applyAvatar(row, p, () => openPlayerDetail({
                 playerId: p.playerId,
                 onSpar: () => runSparBattle(p),
             }));
@@ -363,7 +364,7 @@ export async function openFriends() {
         cur.items.forEach(p => {
             const row = tpl.cloneNode(true);
             row.classList.remove('hvu-hide');
-            applyAvatar(row, p, () => openSpaceProfile({
+            applyAvatar(row, p, () => openPlayerDetail({
                 playerId: p.playerId,
                 onSpar: () => runSparBattle(p),
             }));

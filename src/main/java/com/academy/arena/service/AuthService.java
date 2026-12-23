@@ -2,6 +2,7 @@ package com.academy.arena.service;
 
 import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.domain.entity.UserAccount;
+import com.academy.arena.dto.AuthSessionDto;
 import com.academy.arena.dto.AuthStatusDto;
 import com.academy.arena.repository.UserAccountRepository;
 import com.academy.arena.security.AccountPrincipal;
@@ -33,14 +34,47 @@ public class AuthService {
     private final UserAccountRepository accountRepo;
     private final PlayerBootstrapService bootstrapService;
     private final PasswordEncoder passwordEncoder;
+    private final LoginTokenService loginTokens;
     private final SecurityContextRepository securityContextRepo = new HttpSessionSecurityContextRepository();
 
     public AuthService(UserAccountRepository accountRepo,
                        PlayerBootstrapService bootstrapService,
-                       PasswordEncoder passwordEncoder) {
+                       PasswordEncoder passwordEncoder,
+                       LoginTokenService loginTokens) {
         this.accountRepo = accountRepo;
         this.bootstrapService = bootstrapService;
         this.passwordEncoder = passwordEncoder;
+        this.loginTokens = loginTokens;
+    }
+
+    /** Phiên hiện tại là ai, KHÔNG tạo hồ sơ Khách: màn đăng nhập hỏi trước khi người chơi chọn cách vào game. */
+    @Transactional(readOnly = true)
+    public AuthSessionDto getSession() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.isAuthenticated() && auth.getPrincipal() instanceof AccountPrincipal principal) {
+            return new AuthSessionDto(true, principal.username(), false);
+        }
+        return new AuthSessionDto(false, null, bootstrapService.resolveCurrentPlayerId() != null);
+    }
+
+    /** Cấp mã ghi nhớ cho thiết bị đang đăng nhập. */
+    @Transactional
+    public String issueLoginToken() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated() || !(auth.getPrincipal() instanceof AccountPrincipal principal)) {
+            throw new IllegalStateException("Hãy đăng nhập trước khi ghi nhớ tài khoản.");
+        }
+        return loginTokens.issue(principal.accountId());
+    }
+
+    @Transactional
+    public AuthStatusDto loginWithToken(String token, HttpServletRequest request, HttpServletResponse response) {
+        UserAccount account = loginTokens.redeem(token)
+                .flatMap(accountRepo::findById)
+                .orElseThrow(() -> new IllegalArgumentException("Phiên ghi nhớ đã hết hạn, bạn hãy đăng nhập lại."));
+        persistSessionAuth(account, request, response);
+        PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
+        return new AuthStatusDto(true, account.getUsername(), profile.getUsername(), profile.getId(), false);
     }
 
     @Transactional
@@ -141,6 +175,7 @@ public class AuthService {
         }
         account.setPasswordHash(passwordEncoder.encode(newPassword));
         accountRepo.save(account);
+        loginTokens.revokeAll(account.getId()); // đổi mật khẩu thì mọi thiết bị đang ghi nhớ phải đăng nhập lại
         PlayerProfile profile = bootstrapService.getOrCreateDefaultPlayer();
         return new AuthStatusDto(true, account.getUsername(), profile.getUsername(), profile.getId(), false);
     }

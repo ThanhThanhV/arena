@@ -856,12 +856,14 @@ export async function openRewardModal(o = {}) {
     const ui = await openHvbvScreen(isLucky ? 'UILuckyReward' : 'UIReward', { touchClose: !isLucky, zIndex: Number(o.zIndex || 1650) });
     return new Promise((resolve) => {
         let settled = false;
+        const closeUi = ui.close;
         const done = (v = true) => {
             if (settled) return;
             settled = true;
-            ui.close();
+            closeUi();
             resolve(v);
         };
+        ui.close = () => done(true); // phím Esc / chạm nền cũng phải trả lời, nếu không nơi đang chờ bị khóa thao tác
 
         // Tiêu đề chúc mừng vào Panel_title_effect (bản gốc là Spine banner)
         const titleFx = ui.el('Panel_title_effect');

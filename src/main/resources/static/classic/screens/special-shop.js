@@ -78,7 +78,7 @@ export async function openSpecialShop() {
         lastLbl.style.textShadow = '-2px 0 #4a2204,2px 0 #4a2204,0 -2px #4a2204,0 2px #4a2204';
     }
     if (lastNum) {
-        ui.text(lastNum, '· 10 Gói Cao Cấp Tự Chọn');
+        ui.text(lastNum, `· ${data.products.length} Gói Cao Cấp Tự Chọn`);
         lastNum.style.left = '246px';
         lastNum.style.bottom = '18px';
         lastNum.style.width = '300px';
@@ -250,7 +250,7 @@ export async function openSpecialShop() {
                 mountItem(itemSlot, itemCell({
                     icon: `${ICON_ITEM}${p.icon}.png`,
                     quality: p.quality,
-                    count: p.mode === 'RANDOM_SIGIL' ? '1' : (p.mode === 'FIXED_PACK' ? '1 bộ' : 'Chọn'),
+                    count: p.mode === 'RANDOM_SIGIL' ? '1' : (p.mode === 'FIXED_PACK' ? (p.choices?.[0] ? fmtCompact(p.choices[0].packCount) : '1 bộ') : 'Chọn'),
                     size: 110,
                 }));
                 itemSlot.onclick = (ev) => {

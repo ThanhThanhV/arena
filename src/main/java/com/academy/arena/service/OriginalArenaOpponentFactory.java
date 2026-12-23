@@ -44,8 +44,14 @@ public class OriginalArenaOpponentFactory {
             RivalDto summary,
             List<CombatUnit> enemyUnits,
             FactionAuraDto enemyAura,
-            Long realPlayerId
-    ) { }
+            Long realPlayerId,
+            CombatEngineService.SideLoadout loadout
+    ) {
+        /** Bot và bản tóm tắt hiển thị: không có trang bị ngoài tướng. */
+        public BuiltOpponent(RivalDto summary, List<CombatUnit> enemyUnits, FactionAuraDto enemyAura, Long realPlayerId) {
+            this(summary, enemyUnits, enemyAura, realPlayerId, CombatEngineService.SideLoadout.NONE);
+        }
+    }
 
     private static final List<BotSeed> BOT_ROSTER = List.of(
             new BotSeed("BOT_1", "Đấu Sĩ Học Viện #1", "Quán Quân Mùa Trước", 1620, 120, 120, 8, 5, 5, 0),
@@ -115,6 +121,11 @@ public class OriginalArenaOpponentFactory {
     }
 
     public BuiltOpponent buildBotOpponent(BotSeed bot, int rank) {
+        return buildBotOpponent(bot, rank, false);
+    }
+
+    /** playerSide = true: đội bot đứng bên trái (Giải Vô Địch có trận bot gặp bot). */
+    public BuiltOpponent buildBotOpponent(BotSeed bot, int rank, boolean playerSide) {
         List<Long> pool = getPlayableHeroIds();
         FormationPattern pattern = FormationPattern.APK_RING_WIND;
         List<Faction> factions = new ArrayList<>();
@@ -160,14 +171,20 @@ public class OriginalArenaOpponentFactory {
                     kit.activeSkill1(), kit.ultimateSkill(),
                     kit.passiveName(), kit.passiveDesc(),
                     0.0, 0.0, 0.0, 0, 0.0,
-                    null, "", "", 0.0,
+                    kit.combatPassiveType(), kit.passive2Name(), kit.passive2Desc(), kit.passive2Value(),
                     "sanim_" + modelId, faction.getColorHex(), "#ef4444");
 
             CombatUnit unit = new CombatUnit(
-                    "E_" + gridCell, false, gridCell, shell,
+                    (playerSide ? "P_" : "E_") + gridCell, playerSide, gridCell, shell,
                     profile.level(), Math.max(1, profile.breakthrough() + 1), 1, false,
                     stats, Map.of(), true, kit.magicDamage());
+            unit.setPassiveCounterChance(kit.passiveCounterChance());
             unit.setGojoKit(skillAdapter.buildGojoKit(profile));
+            unit.setCurseKit(skillAdapter.buildCurseKit(profile)); unit.setSkillExtras(skillAdapter.buildSkillExtras(profile));
+            unit.setPassiveKit(skillAdapter.buildPassiveKit(profile));
+            unit.setThorAssistSpec(skillAdapter.buildThorAssistSpec(profile));
+            unit.setSoulBarrierExpireHealPct(skillAdapter.buildSoulBarrierExpireHealPct(profile));
+            unit.setTransformKit(skillAdapter.buildTransformKit(profile, "sanim_" + modelId));
             units.add(unit);
             totalPower += stats.combatPower();
             previews.add(new HeroPreviewDto(hid, base.name(), modelId, base.race(), profile.level(), stars, stats.combatPower()));
@@ -210,7 +227,8 @@ public class OriginalArenaOpponentFactory {
                 "PLAYER_" + defender.getId(), true, defender.getId(),
                 name, "Người chơi", defender.getPlayerLevel(), defState.getScore(), rank,
                 defBuild.totalPower(), leadModel, previews);
-        return new BuiltOpponent(summary, defBuild.units(), defBuild.aura(), defender.getId());
+        return new BuiltOpponent(summary, defBuild.units(), defBuild.aura(), defender.getId(),
+                CombatEngineService.SideLoadout.of(defBuild));
     }
 
     public List<String> pickFourRivalKeys(int myScore, List<RivalDto> candidates, Random rng) {

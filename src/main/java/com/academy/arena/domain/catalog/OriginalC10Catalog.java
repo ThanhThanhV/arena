@@ -1,5 +1,6 @@
 package com.academy.arena.domain.catalog;
 
+import com.academy.arena.domain.entity.RelicInstance;
 import com.academy.arena.domain.enums.RelicGrade;
 import com.academy.arena.domain.enums.RelicSetType;
 import com.academy.arena.domain.enums.RelicSlotType;
@@ -61,16 +62,36 @@ public class OriginalC10Catalog {
             int baseAttValue,
             List<int[]> sell,
             List<int[]> wash,
-            List<int[]> synthesis
+            List<int[]> synthesis,
+            List<List<Integer>> randomAtt,
+            List<int[]> exchange
     ) {
         public TreasureDef(int configId, String name, int icon, int quality, int setType, String setName,
                            int grade, int star, int position, String positionName, int baseAttType, int baseAttValue) {
             this(configId, name, icon, quality, setType, setName, grade, star, position, positionName,
-                    baseAttType, baseAttValue, List.of(), List.of(), List.of());
+                    baseAttType, baseAttValue, List.of(), List.of(), List.of(), List.of(), List.of());
+        }
+
+        /** Tên phẩm theo TAB_Describe 2773..2775. */
+        public String gradeName() {
+            return switch (grade) {
+                case 1 -> "Thường";
+                case 2 -> "Ưu Tú";
+                default -> "Hoàn Mỹ";
+            };
         }
     }
 
-    public record TreasureRandomAttDef(int id, int attType, int attMin, int attMax, int washAtt) { }
+    public record TreasureRandomAttDef(int id, int attType, int attMin, int attMax, int washAtt,
+                                       int randomMin, int randomMax, List<Integer> color, int nextStarAtt) { }
+
+    /** Một dòng thuộc tính ngẫu nhiên của Bảo Khí: {@code id} = dòng TAB_TreasureRandomAtt, {@code wash} = số lần tẩy đã tích trên dòng đó. */
+    public record TreasureProp(int id, int value, int wash) { }
+
+    public record TreasureSkillDef(int id, int group, int level, int icon, String name, String desc) { }
+
+    /** Bộ đang mặc: số món và cấp sao tính theo món thấp sao nhất cùng bộ (UIMyHeroTreasureAdd.lua:merge). */
+    public record TreasureSuit(int setType, String setName, int count, int star) { }
 
     public record TreasureSetDef(int setType, String name) { }
 
@@ -79,7 +100,13 @@ public class OriginalC10Catalog {
     private final Map<Integer, RuneRefineDef> runeRefines;
     private final Map<Integer, TreasureDef> treasuresById;
     private final List<TreasureRandomAttDef> randomAtts;
+    private final Map<Integer, TreasureRandomAttDef> randomAttById;
     private final List<TreasureSetDef> treasureSets;
+    private final Map<Integer, List<int[]>> suitAtts;
+    private final Map<Integer, TreasureSkillDef> treasureSkills;
+    private final int exchangeGrade;
+    private final int washGrade;
+    private final int treasureHeroStar;
     private final int normalWashGemCost;
     private final int highWashGemCost;
 
@@ -142,7 +169,9 @@ public class OriginalC10Catalog {
                     attVal,
                     List.copyOf(parseIntArrays(n.path("sell"))),
                     List.copyOf(parseIntArrays(n.path("wash"))),
-                    List.copyOf(parseIntArrays(n.path("synthesis")))
+                    List.copyOf(parseIntArrays(n.path("synthesis"))),
+                    parseIntArrays(n.path("randomAtt")).stream().map(a -> java.util.Arrays.stream(a).boxed().toList()).toList(),
+                    List.copyOf(parseIntArrays(n.path("exchange")))
             );
             tMap.put(td.configId(), td);
         }
@@ -155,10 +184,33 @@ public class OriginalC10Catalog {
                     n.path("attType").asInt(),
                     n.path("attMin").asInt(),
                     n.path("attMax").asInt(),
-                    n.path("washAtt").asInt()
+                    n.path("washAtt").asInt(),
+                    n.path("randomMin").asInt(10_000),
+                    n.path("randomMax").asInt(10_000),
+                    parseInts(n.path("color")),
+                    n.path("nextStarAtt").asInt()
             ));
         }
         this.randomAtts = List.copyOf(rAtts);
+        Map<Integer, TreasureRandomAttDef> byId = new LinkedHashMap<>();
+        rAtts.forEach(a -> byId.put(a.id(), a));
+        this.randomAttById = Collections.unmodifiableMap(byId);
+
+        Map<Integer, List<int[]>> suits = new LinkedHashMap<>();
+        for (JsonNode n : root.path("treasureSuitAtts")) {
+            suits.put(n.path("setType").asInt() * 10 + n.path("star").asInt(), List.copyOf(parseIntArrays(n.path("bonuses"))));
+        }
+        this.suitAtts = Collections.unmodifiableMap(suits);
+        Map<Integer, TreasureSkillDef> skills = new LinkedHashMap<>();
+        for (JsonNode n : root.path("treasureSkills")) {
+            skills.put(n.path("id").asInt(), new TreasureSkillDef(n.path("id").asInt(), n.path("group").asInt(),
+                    n.path("level").asInt(), n.path("icon").asInt(), n.path("name").asText(""), n.path("desc").asText("")));
+        }
+        this.treasureSkills = Collections.unmodifiableMap(skills);
+        JsonNode rule = root.path("treasureRule");
+        this.exchangeGrade = rule.path("exchangeGrade").asInt(3);
+        this.washGrade = rule.path("washGrade").asInt(2);
+        this.treasureHeroStar = rule.path("heroStar").asInt(6);
 
         List<TreasureSetDef> sets = new ArrayList<>();
         for (JsonNode n : root.path("treasureSets")) {
@@ -190,6 +242,12 @@ public class OriginalC10Catalog {
         } catch (IOException ex) {
             throw new IllegalStateException("Không đọc được static/classic/data/original-c10.json", ex);
         }
+    }
+
+    private static List<Integer> parseInts(JsonNode node) {
+        List<Integer> out = new ArrayList<>();
+        if (node != null && node.isArray()) node.forEach(e -> out.add(e.asInt()));
+        return List.copyOf(out);
     }
 
     private static List<int[]> parseIntArrays(JsonNode node) {
@@ -320,58 +378,259 @@ public class OriginalC10Catalog {
         };
     }
 
-    /** Roll thuộc tính ngẫu nhiên cho Bảo Khí từ TAB_TreasureRandomAtt (highMode = tỷ lệ cao hơn). */
-    public int[] rollTreasureSubStat(RelicGrade grade, boolean highMode, Random rng) {
-        return rollTreasureSubStat(grade, highMode, null, null, rng);
+    // ------------------------------------------------------------------ Bảo Khí: thuộc tính ngẫu nhiên, tẩy luyện, hiệu quả bộ
+
+    /** Số lần tẩy trung bình để một dòng đi từ trị số nhỏ nhất tới tối đa: (AttMax - AttMin) / (WashAtt / 10000). */
+    private static int washesToMax(TreasureRandomAttDef a) {
+        return a.washAtt() <= 0 ? 1 : Math.max(1, (int) Math.round((a.attMax() - a.attMin()) * 10_000.0 / a.washAtt()));
+    }
+
+    public TreasureDef resolveTreasure(RelicInstance r) {
+        return r == null ? null : resolveTreasure(r.getSetType(), r.getSlotType(), r.getGrade(), r.getStars(), r.getOriginalConfigId());
+    }
+
+    public TreasureRandomAttDef getRandomAtt(int id) { return randomAttById.get(id); }
+    public TreasureSkillDef getTreasureSkill(int id) { return treasureSkills.get(id); }
+    public int getExchangeGrade() { return exchangeGrade; }
+    public int getWashGrade() { return washGrade; }
+    public int getTreasureHeroStar() { return treasureHeroStar; }
+
+    /** Bảo Khí tạo mới: mỗi dòng rút ngẫu nhiên một thuộc tính khác nhau, trị số ở mức chưa tẩy. */
+    public List<TreasureProp> rollTreasureProps(TreasureDef def, Random rng) {
+        List<TreasureProp> out = new ArrayList<>();
+        for (int i = 0; i < def.randomAtt().size(); i++) {
+            TreasureRandomAttDef a = pickRandomAtt(def, i, out, rng);
+            if (a != null) out.add(new TreasureProp(a.id(), washValue(a, 0, rng), 0));
+        }
+        return List.copyOf(out);
+    }
+
+    private TreasureRandomAttDef pickRandomAtt(TreasureDef def, int line, List<TreasureProp> taken, Random rng) {
+        List<TreasureRandomAttDef> pool = def.randomAtt().get(line).stream().map(randomAttById::get)
+                .filter(a -> a != null && taken.stream().noneMatch(p -> p != null && p.id() == a.id())).toList();
+        return pool.isEmpty() ? null : pool.get(rng.nextInt(pool.size()));
+    }
+
+    /** Trị số sau {@code wash} lần tẩy: AttMin + wash × WashAtt/10000, dao động RandomMin..RandomMax, chặn trong AttMin..AttMax. */
+    private static int washValue(TreasureRandomAttDef a, int wash, Random rng) {
+        double base = a.attMin() + wash * (a.washAtt() / 10_000.0);
+        double swing = (a.randomMin() + rng.nextDouble() * Math.max(0, a.randomMax() - a.randomMin())) / 10_000.0;
+        return (int) Math.max(a.attMin(), Math.min(a.attMax(), Math.round(base * swing)));
     }
 
     /**
-     * Roll thuộc tính phụ Bảo Khí chuẩn TAB_Rule[74]:
-     * - Khi {@code lockedAttType != null}: giữ nguyên loại thuộc tính, chỉ roll lại trị số (Luật 74 #3).
-     * - Khi trùng loại thuộc tính hiện có: trị số mới không giảm so với {@code currentValue} (Luật 74 #2).
+     * Một lần tẩy (TAB_Rule 74): dòng khóa giữ loại và chỉ đổi trị số, dòng không khóa rút lại loại;
+     * mức hoàn thiện chỉ tăng chứ không giảm, kể cả khi đổi loại.
      */
-    public int[] rollTreasureSubStat(RelicGrade grade, boolean highMode, Integer lockedAttType, Integer currentValue, Random rng) {
-        if (randomAtts.isEmpty()) return new int[]{lockedAttType != null ? lockedAttType : 7, Math.max(currentValue != null ? currentValue : 0, 250)};
-        int tierBase = switch (grade == null ? RelicGrade.COMMON : grade) {
+    public List<TreasureProp> washTreasureProps(TreasureDef def, List<TreasureProp> current, java.util.Set<Integer> lockedLines, Random rng) {
+        List<TreasureProp> out = new ArrayList<>(Collections.nCopies(current.size(), null));
+        for (int pass = 0; pass < 2; pass++) { // dòng khóa trước, để dòng còn lại không rút trùng loại
+            for (int i = 0; i < current.size(); i++) {
+                TreasureProp old = current.get(i);
+                boolean locked = lockedLines.contains(i);
+                if (locked != (pass == 0)) continue;
+                TreasureRandomAttDef a = locked ? randomAttById.get(old.id()) : pickRandomAtt(def, i, out, rng);
+                int wash = old.wash() + 1;
+                int value = washValue(a, wash, rng);
+                value = Math.max(value, atRatio(a, propRatio(old)));
+                out.set(i, new TreasureProp(a.id(), value, wash));
+            }
+        }
+        return List.copyOf(out);
+    }
+
+    public boolean isMaxed(TreasureProp p) {
+        TreasureRandomAttDef a = randomAttById.get(p.id());
+        return a != null && p.value() >= a.attMax();
+    }
+
+    /** Mức hoàn thiện của một dòng, 0..1. */
+    public double propRatio(TreasureProp p) {
+        TreasureRandomAttDef a = randomAttById.get(p.id());
+        if (a == null || a.attMax() <= a.attMin()) return 1.0;
+        return Math.max(0.0, Math.min(1.0, (p.value() - a.attMin()) / (double) (a.attMax() - a.attMin())));
+    }
+
+    private static int atRatio(TreasureRandomAttDef a, double ratio) {
+        return (int) Math.round(a.attMin() + ratio * (a.attMax() - a.attMin()));
+    }
+
+    /** Chuyển các dòng sang cấu hình khác, giữ mức hoàn thiện và số lần tẩy. Ghép lên sao giữ loại; đổi Bảo Khí rút lại loại (UITreasureChoose hiện "???"). */
+    public List<TreasureProp> carryProps(List<TreasureProp> props, TreasureDef target, boolean keepType, Random rng) {
+        List<TreasureProp> out = new ArrayList<>();
+        for (int i = 0; i < target.randomAtt().size(); i++) {
+            TreasureProp old = i < props.size() ? props.get(i) : null;
+            TreasureRandomAttDef oldDef = old == null ? null : randomAttById.get(old.id());
+            TreasureRandomAttDef a = oldDef == null || !keepType ? null : target.randomAtt().get(i).stream().map(randomAttById::get)
+                    .filter(x -> x != null && x.attType() == oldDef.attType() && out.stream().noneMatch(p -> p.id() == x.id()))
+                    .findFirst().orElse(null);
+            if (a == null) a = pickRandomAtt(target, i, out, rng);
+            if (a == null) continue;
+            double ratio = old == null ? 0.0 : propRatio(old);
+            out.add(new TreasureProp(a.id(), atRatio(a, ratio), old == null ? 0 : old.wash()));
+        }
+        return List.copyOf(out);
+    }
+
+    /**
+     * Thuộc tính ngẫu nhiên hiện có. Bảo Khí cũ (chỉ có 1 dòng phụ kiểu trước đây hoặc chưa có dòng nào) được suy ra cố định theo id:
+     * dòng cũ giữ loại và mức hoàn thiện, dòng thiếu rút theo hạt giống là id nên lần đọc nào cũng như nhau.
+     */
+    public List<TreasureProp> propsOf(RelicInstance r, TreasureDef def) {
+        if (r == null || def == null || def.randomAtt().isEmpty()) return List.of();
+        List<TreasureProp> stored = parseProps(r.getProps());
+        if (stored.size() == def.randomAtt().size() && stored.stream().allMatch(p -> randomAttById.containsKey(p.id()))) return stored;
+        Random seeded = new Random((r.getId() == null ? 0L : r.getId()) * 1_000_003L + def.position());
+        List<TreasureProp> out = new ArrayList<>();
+        for (int i = 0; i < def.randomAtt().size(); i++) {
+            TreasureProp p = null;
+            if (i == 0 && r.getSubStatType() != null && r.getSubStatValue() != null) {
+                int tier = legacyTierBase(r.getGrade());
+                TreasureRandomAttDef from = randomAtts.stream().filter(a -> a.id() > tier && a.id() <= tier + 99
+                        && a.attType() == r.getSubStatType()).findFirst().orElse(null);
+                TreasureRandomAttDef to = def.randomAtt().get(0).stream().map(randomAttById::get)
+                        .filter(a -> a != null && a.attType() == r.getSubStatType()).findFirst().orElse(null);
+                if (from != null && to != null) {
+                    double ratio = propRatio(new TreasureProp(from.id(), r.getSubStatValue(), 0));
+                    p = new TreasureProp(to.id(), atRatio(to, ratio),
+                            (int) Math.round(ratio * washesToMax(to)));
+                }
+            }
+            if (p == null) {
+                TreasureRandomAttDef a = pickRandomAtt(def, i, out, seeded);
+                if (a == null) continue;
+                p = new TreasureProp(a.id(), washValue(a, 0, seeded), 0);
+            }
+            out.add(p);
+        }
+        return List.copyOf(out);
+    }
+
+    private static int legacyTierBase(RelicGrade grade) {
+        return switch (grade == null ? RelicGrade.COMMON : grade) {
             case COMMON, RARE -> 0;
             case EPIC -> 100;
             case LEGENDARY -> 200;
             case PERFECT -> 300;
         };
-        List<TreasureRandomAttDef> pool = randomAtts.stream()
-                .filter(a -> a.id() > tierBase && a.id() <= tierBase + 99)
-                .toList();
-        if (pool.isEmpty()) pool = randomAtts.subList(0, Math.min(12, randomAtts.size()));
-        if (lockedAttType != null) {
-            List<TreasureRandomAttDef> lockedPool = pool.stream()
-                    .filter(a -> a.attType() == lockedAttType)
-                    .toList();
-            if (lockedPool.isEmpty()) {
-                lockedPool = randomAtts.stream().filter(a -> a.attType() == lockedAttType).toList();
-            }
-            if (!lockedPool.isEmpty()) pool = lockedPool;
+    }
+
+    public static List<TreasureProp> parseProps(String raw) {
+        List<TreasureProp> out = new ArrayList<>();
+        if (raw == null || raw.isBlank()) return out;
+        for (String part : raw.split(";")) {
+            String[] f = part.split(":");
+            if (f.length == 3) out.add(new TreasureProp(Integer.parseInt(f[0]), Integer.parseInt(f[1]), Integer.parseInt(f[2])));
         }
-        TreasureRandomAttDef pick = pool.get(rng.nextInt(pool.size()));
-        int lo = Math.min(pick.attMin(), pick.attMax());
-        int hi = Math.max(pick.attMin(), pick.attMax());
-        int span = Math.max(1, hi - lo + 1);
-        int val = highMode
-                ? lo + (int) Math.round(span * (0.55 + rng.nextDouble() * 0.45))
-                : lo + rng.nextInt(span);
-        val = Math.max(lo, Math.min(hi, val));
-        if (currentValue != null && lockedAttType != null && pick.attType() == lockedAttType) {
-            int floorVal = Math.min(hi, Math.max(lo, currentValue));
-            if (val < floorVal) {
-                int step = Math.max(1, (hi - floorVal) / 4);
-                val = Math.min(hi, floorVal + (hi > floorVal ? rng.nextInt(step + 1) : 0));
+        return out;
+    }
+
+    public static String formatProps(List<TreasureProp> props) {
+        return props == null || props.isEmpty() ? null : props.stream()
+                .map(p -> p.id() + ":" + p.value() + ":" + p.wash()).collect(java.util.stream.Collectors.joining(";"));
+    }
+
+    public String propText(TreasureProp p) {
+        TreasureRandomAttDef a = randomAttById.get(p.id());
+        return a == null ? "" : formatAttribute(a.attType(), p.value());
+    }
+
+    public String propsText(List<TreasureProp> props) {
+        return props.isEmpty() ? null : props.stream().map(this::propText).collect(java.util.stream.Collectors.joining(" • "));
+    }
+
+    /** Gom các món đang mặc theo 12 bộ gốc. */
+    public List<TreasureSuit> suitsOf(List<RelicInstance> relics) {
+        Map<Integer, TreasureSuit> map = new LinkedHashMap<>();
+        if (relics != null) {
+            for (RelicInstance r : relics) {
+                TreasureDef d = resolveTreasure(r);
+                if (d == null) continue;
+                map.merge(d.setType(), new TreasureSuit(d.setType(), d.setName(), 1, d.star()),
+                        (a, b) -> new TreasureSuit(a.setType(), a.setName(), a.count() + 1, Math.min(a.star(), b.star())));
             }
         }
-        return new int[]{pick.attType(), val};
+        return List.copyOf(map.values());
+    }
+
+    /** Dòng hiệu quả {số món, 1=thuộc tính / 2=kỹ năng, ...} của TAB_TreasureSuitAtt. */
+    public List<int[]> suitBonuses(int setType, int star) {
+        return suitAtts.getOrDefault(setType * 10 + star, List.of());
+    }
+
+    /** Tổng thuộc tính của các món: cố định + ngẫu nhiên + hiệu quả bộ dạng thuộc tính. */
+    public Map<Integer, Long> treasureAttrMap(List<RelicInstance> relics) {
+        Map<Integer, Long> attrs = new LinkedHashMap<>();
+        if (relics == null) return attrs;
+        for (RelicInstance r : relics) {
+            TreasureDef d = resolveTreasure(r);
+            if (d == null) continue;
+            attrs.merge(d.baseAttType(), (long) d.baseAttValue(), Long::sum);
+            for (TreasureProp p : propsOf(r, d)) attrs.merge(randomAttById.get(p.id()).attType(), (long) p.value(), Long::sum);
+        }
+        for (TreasureSuit s : suitsOf(relics)) {
+            for (int[] b : suitBonuses(s.setType(), s.star())) {
+                if (b[1] == 1 && s.count() >= b[0]) attrs.merge(b[2], (long) b[3], Long::sum);
+            }
+        }
+        return attrs;
+    }
+
+    /** Id TAB_Skill của hiệu quả bộ 4 món đang kích hoạt. */
+    public List<Integer> treasureSkillIds(List<RelicInstance> relics) {
+        List<Integer> ids = new ArrayList<>();
+        for (TreasureSuit s : suitsOf(relics)) {
+            for (int[] b : suitBonuses(s.setType(), s.star())) {
+                if (b[1] == 2 && s.count() >= b[0]) ids.add(b[2]);
+            }
+        }
+        return ids;
+    }
+
+    /** Mô tả một dòng hiệu quả bộ. */
+    public String suitBonusText(int[] b) {
+        if (b[1] == 1) return formatAttribute(b[2], b[3]);
+        TreasureSkillDef sk = treasureSkills.get(b[2]);
+        return sk == null ? "Kỹ năng #" + b[2] : sk.name() + " — " + sk.desc();
+    }
+
+    public List<String> activeSuitLines(List<RelicInstance> relics) {
+        List<String> out = new ArrayList<>();
+        for (TreasureSuit s : suitsOf(relics)) {
+            for (int[] b : suitBonuses(s.setType(), s.star())) {
+                if (s.count() >= b[0]) out.add(s.setName() + " " + s.star() + "★ (" + b[0] + " món): " + suitBonusText(b));
+            }
+        }
+        return out;
+    }
+
+    /** Số hiệu icon UIAttribute theo cột Icon của TAB_Attribute. */
+    public static int attributeIcon(int attType) {
+        return switch (attType) {
+            case 3, 7, 11, 14, 15 -> 3;
+            case 4, 8, 12 -> 4;
+            case 5, 9, 13 -> 5;
+            case 16, 17, 110 -> 111;
+            case 102, 103, 104, 105, 106 -> attType;
+            case 107, 108, 109, 111 -> attType + 1;
+            case 112 -> 114;
+            default -> 2;
+        };
+    }
+
+    /** Trị số dạng "2.5%" hoặc "1.765". */
+    public static String attributeValue(int attType, int value) {
+        boolean pct = (attType >= 10 && attType <= 17) || attType >= 102;
+        return pct ? String.format(java.util.Locale.ROOT, "%.2f", value / 100.0).replaceAll("\\.?0+$", "") + "%"
+                : String.format(java.util.Locale.ROOT, "%,d", value).replace(',', '.');
     }
 
     public static String formatAttribute(int attType, int value) {
-        boolean pct = (attType >= 10 && attType <= 17) || attType >= 102;
-        String label = switch (attType) {
+        return "+" + attributeValue(attType, value) + " " + attributeLabel(attType);
+    }
+
+    public static String attributeLabel(int attType) {
+        return switch (attType) {
             case 2, 6, 10 -> "HP";
             case 3, 7, 11 -> "Công";
             case 4, 8, 12 -> "Thủ";
@@ -384,17 +643,14 @@ public class OriginalC10Catalog {
             case 103 -> "Kháng bạo";
             case 104 -> "Né tránh";
             case 105 -> "Chính xác";
-            case 106, 109 -> "Bạo thương";
+            case 106 -> "Bạo thương";
+            case 109 -> "Tăng sát thương";
             case 107 -> "Khống chế";
             case 108 -> "Kháng khống";
-            case 110 -> "Miễn thương";
+            case 110 -> "Miễn giảm ST";
             case 111 -> "Trị liệu";
-            case 112 -> "Miễn thương";
+            case 112 -> "Được trị liệu";
             default -> "Thuộc tính #" + attType;
         };
-        if (pct) {
-            return String.format("+%.1f%% %s", value / 100.0, label);
-        }
-        return "+" + String.format("%,d", value).replace(',', '.') + " " + label;
     }
 }

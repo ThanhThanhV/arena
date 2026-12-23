@@ -131,7 +131,8 @@ class Talent48CatalogAndStatRegressionTest {
                 TalentCode.DAMAGE_AMP,
                 TalentCode.ARCANE_POWER
         )) {
-            HeroStatsDto actual = calculator.applyTalentsAndSigils(base, List.of(talent(code, 4)), List.of());
+            HeroStatsDto actual = StatCalculatorService.applyInBattleTalents(
+                    calculator.applyTalentsAndSigils(base, List.of(talent(code, 4)), List.of()), Map.of(code, 4), false);
 
             switch (code) {
                 case SWIFT_WIND -> assertEquals(282, actual.spd(), code.name());
@@ -174,7 +175,8 @@ class Talent48CatalogAndStatRegressionTest {
                     TalentCode.DIVINE_PARDON, TalentCode.SOUL_BANISH,
                     TalentCode.DAMAGE_AMP, TalentCode.ARCANE_POWER
             )) {
-                HeroStatsDto actual = calculator.applyTalentsAndSigils(base, List.of(talent(code, grade)), List.of());
+                HeroStatsDto actual = StatCalculatorService.applyInBattleTalents(
+                    calculator.applyTalentsAndSigils(base, List.of(talent(code, grade)), List.of()), Map.of(code, grade), false);
                 double primary = code.getPrimaryValue(grade);
                 double secondary = code.getSecondaryValue(grade);
 

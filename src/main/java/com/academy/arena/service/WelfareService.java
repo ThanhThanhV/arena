@@ -125,11 +125,13 @@ public class WelfareService {
         this.inventoryService = inventoryService;
     }
 
-    @Transactional
+    /**
+     * Chỉ đọc: chưa có dòng phúc lợi thì là VIP 0. Không tạo dòng ở đây, vì nơi gọi thường đã nạp PlayerProfile
+     * không khóa, nâng lên FOR UPDATE giữa chừng sẽ ra 409 khi người chơi mới gọi nhiều API song song.
+     */
+    @Transactional(readOnly = true)
     public VipPerks getVipPerks(Long playerId) {
-        return welfareRepo.findByPlayerId(playerId)
-                .map(s -> toVipPerks(s.getVipExp()))
-                .orElseGet(() -> toVipPerks(getOrCreateState(playerId).getVipExp()));
+        return toVipPerks(welfareRepo.findByPlayerId(playerId).map(WelfareState::getVipExp).orElse(0L));
     }
 
     @Transactional
@@ -325,7 +327,7 @@ public class WelfareService {
 
     private WelfareState getOrCreateState(Long playerId) {
         // Serialize every WelfareState read/create/update path for this player, including
-        // addVipExp() and getVipPerks(), which may be called without a caller-held profile lock.
+        // addVipExp(), which may be called without a caller-held profile lock.
         playerRepo.findByIdForUpdate(playerId)
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
 

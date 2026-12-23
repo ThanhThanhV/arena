@@ -42,6 +42,7 @@ class ColdGuestBootConcurrencyIntegrationTest {
 
     @Autowired private MockMvc mockMvc;
     @Autowired private OriginalHeroInstanceRepository originalHeroRepo;
+    @Autowired private com.academy.arena.repository.WelfareStateRepository welfareRepo;
 
     private static final List<String> BOOT_ENDPOINTS = List.of(
             "/api/state",
@@ -80,6 +81,16 @@ class ColdGuestBootConcurrencyIntegrationTest {
 
         // Đợt 2: bắn lại toàn bộ song song lần 2 (mô phỏng F5 / nhiều tab cùng session)
         runParallelBurst(session, BOOT_ENDPOINTS);
+    }
+
+    /** Xem thẻ cá nhân là thao tác đọc: không được tạo dòng phúc lợi (từng khóa hồ sơ giữa chừng và ra 409). */
+    @Test
+    void profileCardDoesNotCreateWelfareState() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        MvcResult res = mockMvc.perform(get("/api/profile-card").session(session)).andReturn();
+        assertEquals(200, res.getResponse().getStatus());
+        Long guestId = (Long) session.getAttribute(PlayerBootstrapService.GUEST_PLAYER_ID_ATTR);
+        assertTrue(welfareRepo.findByPlayerId(guestId).isEmpty());
     }
 
     private void runParallelBurst(MockHttpSession session, List<String> endpoints) throws Exception {

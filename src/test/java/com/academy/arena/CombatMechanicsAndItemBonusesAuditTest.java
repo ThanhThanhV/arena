@@ -140,23 +140,25 @@ class CombatMechanicsAndItemBonusesAuditTest {
         relic109.setSlotType(RelicSlotType.CROWN);
         relic109.setSetType(RelicSetType.CRIMSON_FLAME);
         relic109.setGrade(RelicGrade.PERFECT);
-        relic109.setSubStatType(109);
-        relic109.setSubStatValue(800); // +8% damageBonus
+        relic109.setOriginalConfigId(107313); // Hoàn Mỹ 1 sao, ô 3
+        relic109.setProps("5:200:0;11:300:0"); // +2% bạo kích, +3% trị liệu
 
         RelicInstance relic112 = new RelicInstance();
         relic112.setPlayerId(1L);
         relic112.setSlotType(RelicSlotType.CHALICE);
         relic112.setSetType(RelicSetType.CRIMSON_FLAME);
         relic112.setGrade(RelicGrade.PERFECT);
-        relic112.setSubStatType(112);
-        relic112.setSubStatValue(700); // +7% healBonus (NOT damageReduction)
+        relic112.setOriginalConfigId(101312); // khác bộ nên không có hiệu quả bộ
+        relic112.setProps("16:200:0;14:200:0"); // +2% né, +2% kháng bạo
 
         HeroStatsDto noC10 = origStatCalc.computeHeroStats(profile, List.of(), List.of(), List.of(), List.of(), 0);
         HeroStatsDto withC10 = origStatCalc.computeHeroStats(profile, List.of(), List.of(), List.of(refinedSigil), List.of(relic109, relic112), 0);
 
-        assertEquals(noC10.damageBonus() + 0.13, withC10.damageBonus(), 1e-6, "RuneRefine Lv2 (+5%) + Relic subStat 109 (+8%) must add to damageBonus");
+        assertEquals(noC10.damageBonus() + 0.05, withC10.damageBonus(), 1e-6, "RuneRefine Lv2 (+5%) must add to damageBonus");
         assertEquals(noC10.critDamage(), withC10.critDamage(), 1e-6, "Attribute 109 must NOT leak into critDamage");
-        assertEquals(noC10.healBonus() + 0.07, withC10.healBonus(), 1e-6, "Attribute 112 must add to healBonus");
+        assertEquals(noC10.healBonus() + 0.03, withC10.healBonus(), 1e-6, "Bảo Khí 111 must add to healBonus");
+        assertEquals(noC10.dodge() + 0.02, withC10.dodge(), 1e-6, "Bảo Khí 104 must add to dodge");
+        assertEquals(noC10.critResist() + 0.02, withC10.critResist(), 1e-6, "Bảo Khí 103 must add to critResist");
         assertEquals(noC10.damageReduction(), withC10.damageReduction(), 1e-6, "Attribute 112 must NOT leak into damageReduction");
     }
 
@@ -351,16 +353,16 @@ class CombatMechanicsAndItemBonusesAuditTest {
                 || (reiKit.ultimateSkill().multiplier() > 0 && reiKit.ultimateSkill().healMultiplier() > 0);
         assertTrue(reiHasAttackHeal, "Rei hybrid skill must keep both attack multiplier and healMultiplier");
 
-        // 6. Canonical Combat Passives: Jotaro (23509) COUNTER_ATTACK 80%, Valkyrie (43501) START_ROUND_TEAM_SHIELD, Asuna (31514) BONUS_VS_DEBUFFED
+        // 6. Canonical Combat Passives: Jotaro (23509) COUNTER_ATTACK 80%; Valkyrie (43501) và Asuna (31514) do HeroPassiveKit xử lý riêng
         var jotaroKit = adapter.compile(profileSvc.getDefaultProfile(23509L));
         assertEquals(CombatPassiveType.COUNTER_ATTACK, jotaroKit.combatPassiveType());
         assertEquals(0.80, jotaroKit.passiveCounterChance(), 1e-6);
 
         var valkyrieKit = adapter.compile(profileSvc.getDefaultProfile(43501L));
-        assertEquals(CombatPassiveType.START_ROUND_TEAM_SHIELD, valkyrieKit.combatPassiveType());
+        assertNull(valkyrieKit.combatPassiveType());
 
         var asunaKit = adapter.compile(profileSvc.getDefaultProfile(31514L));
-        assertEquals(CombatPassiveType.BONUS_VS_DEBUFFED, asunaKit.combatPassiveType());
+        assertNull(asunaKit.combatPassiveType());
     }
 
     @Test
@@ -565,5 +567,24 @@ class CombatMechanicsAndItemBonusesAuditTest {
                 "Chén Thánh Lv.1 đồng thời phải hồi HP cho đồng minh HP thấp nhất");
         assertTrue(artEvs.stream().allMatch(e -> "ARTIFACT:4".equals(e.actorUnitId())),
                 "Sự kiện Thần Khí gốc phải gắn actorUnitId = ARTIFACT:<id> để UI trận đấu phát đúng Spine");
+    }
+
+    @Test
+    void bowArtifactLowersAccuracyAndCarriesSkinShape() {
+        HeroTemplate dummy = catalog.getHero("CMB_BRAM");
+        HeroStatsDto tanky = new HeroStatsDto(500_000, 100, 5_000, 100, 0.0, 10_000);
+        CombatUnit p0 = new CombatUnit("P_0", true, 0, dummy, 50, 1, false, tanky);
+        CombatUnit e0 = new CombatUnit("E_0", false, 0, dummy, 50, 1, false, tanky);
+        var def = new com.academy.arena.domain.catalog.ArtifactDefinition(
+                "ORIG_ART_3", "Cung Xạ Thủ", "Cung Xạ Thủ", "", 3,
+                com.academy.arena.domain.enums.SkillTargetType.RANDOM_2, 1.0, 0.0, 0.0,
+                com.academy.arena.domain.enums.StatusEffectType.BLIND, 1.0, 2, 0, 0.0, 0.0, 0, 0L, "#34d399");
+        var spec = new CombatEngineService.ArtifactCombatSpec("ORIG_ART_3", "Tessaiga", "#34d399", 16, def, 0.0, 0.0, 0.0, 60007);
+        BattleReportDto rep = combatEngine.simulate(1, "ART-3", "Bow", "bg",
+                List.of(p0), List.of(e0), NO_AURA, NO_AURA, 77L, spec, null, null);
+        BattleEventDto hit = rep.events().stream().filter(e -> e.type() == BattleEventType.ARTIFACT_SKILL).findFirst().orElseThrow();
+        assertEquals("ARTIFACT:3:60007", hit.actorUnitId(), "Thẻ nguồn mang hình dáng Ảo Hóa để UI phát đúng hiệu ứng");
+        assertEquals(com.academy.arena.domain.enums.StatusEffectType.BLIND, hit.appliedStatus(), "TAB_Skill 600003 giảm chính xác, không phải giảm thủ");
+        assertEquals(201_358L, hit.amount());
     }
 }

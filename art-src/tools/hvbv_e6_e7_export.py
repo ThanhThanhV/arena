@@ -105,6 +105,13 @@ def main():
             'heroStar': int(r.get('HeroStar', 9)),
         })
 
+    # Thuộc tính của kỹ năng mở ở từng bậc
+    excl_skill_ids = {sid for g in excl_grades for sid, _ in g['skills']}
+    excl_skills = sorted(
+        ({'id': r['id'], 'attributes': clean_pairs(r.get('u_Attribute', []))}
+         for r in load_dicts('TAB_Skill') if r['id'] in excl_skill_ids),
+        key=lambda s: s['id'])
+
     # --- E7b: Aid Project ---
     hero_aid_groups = {}
     for r in load_dicts('TAB_Hero'):
@@ -128,7 +135,26 @@ def main():
             'name': clean_text(r.get('s_Name', '')),
             'iconId': int(r.get('IconId', 1)),
             'desc': clean_text(r.get('s_Des', '')),
+            # u_Consume1 {0 = bản thể, sao, số lượng, _} · SelfStar/SelfNum + u_ItemReturn = phần hoàn trả cộng dồn
+            'heroCost': [int(x) for x in r['u_Consume1'][0][1:3]] if r.get('u_Consume1') else [],
+            'selfReturn': [int(r.get('SelfStar', 0)), int(r.get('SelfNum', 0))] if r.get('SelfNum') else [],
+            'itemReturn': clean_pairs(r.get('u_ItemReturn', [])),
         })
+
+    # Kỹ năng hoàn thiện được các nút tham chiếu
+    aid_skill_ids = {sid for n in aid_nodes for sid in n['skills']}
+    aid_skills = []
+    for r in load_dicts('TAB_Skill'):
+        if r['id'] in aid_skill_ids:
+            aid_skills.append({
+                'id': r['id'],
+                'groupId': int(r.get('GroupID', 0)),
+                'level': int(r.get('Level', 1)),
+                'icon': int(r.get('Icon', 0)),
+                'name': clean_text(r.get('s_Name', '')),
+                'desc': clean_text(r.get('s_Describe', '')),
+                'attributes': clean_pairs(r.get('u_Attribute', [])),
+            })
 
     # --- E7c: Follower (Grand Servant) ---
     follower_grades = []
@@ -331,11 +357,13 @@ def main():
             'weapons': excl_weapons,
             'levels': excl_levels,
             'grades': excl_grades,
+            'skills': excl_skills,
         },
         'aidProject': {
             'unlockStar': 13,
             'heroGroups': hero_aid_groups,
             'nodes': aid_nodes,
+            'skills': aid_skills,
         },
         'follower': {
             'unlockPlayerLevel': 150,

@@ -181,6 +181,15 @@ public class OriginalHeroFormationService {
             if (usedInstances.contains(reliefId)) {
                 throw new IllegalArgumentException("Không thể xếp trùng tướng Viện Quân với 5 tướng ra trận.");
             }
+            // UILine.lua haveSameConfig: Viện Quân không được cùng tướng gốc với người đã ra trận
+            Map<Long, Long> heroIdByInstance = new HashMap<>();
+            for (OriginalHeroInstance hero : heroRepository.findByPlayerIdOrderByIdAsc(player.getId())) {
+                heroIdByInstance.put(hero.getId(), hero.getOriginalHeroId());
+            }
+            Long reliefHeroId = heroIdByInstance.get(reliefId);
+            if (usedInstances.stream().anyMatch(id -> Objects.equals(heroIdByInstance.get(id), reliefHeroId))) {
+                throw new IllegalArgumentException("Tướng Viện Quân trùng với một tướng đang ra trận.");
+            }
         }
 
         if (usedInstances.isEmpty()) {

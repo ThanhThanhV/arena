@@ -56,7 +56,7 @@ class SpecialShopIntegrationTest {
                 .andReturn().getResponse().getContentAsString();
         JsonNode ov = mapper.readTree(ovJson);
         JsonNode products = ov.path("products");
-        assertEquals(10, products.size(), "Shop Đặc Biệt phải có đúng 10 danh mục");
+        assertEquals(12, products.size(), "Shop Đặc Biệt phải có đúng 12 danh mục");
 
         List<String> expectedCats = List.of(
                 SpecialShopService.CAT_DUEL_DISK_LEGENDARY,
@@ -188,6 +188,21 @@ class SpecialShopIntegrationTest {
             assertEquals(1L, grantedIds.stream().filter(grantedId -> grantedId == id).count(),
                     "Thiếu hoặc trùng Thần Trang max cấp #" + id);
         }
+
+        // 8. Gói Huyễn Hồn Thần: 10.000 KC / 6.000 viên, đủ kích hoạt 1 Ảo Hóa
+        long gemsBeforeSoul = playerRepo.findById(playerId).orElseThrow().getGems();
+        long soulBefore = rewards.stackCount(playerId, 1054);
+        mockMvc.perform(post("/api/original/special-shop/buy").session(session).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(mapper.writeValueAsString(Map.of(
+                                "categoryId", SpecialShopService.CAT_ARTIFACT_SOUL,
+                                "quantity", 2))))
+                .andExpect(status().isOk());
+        assertEquals(gemsBeforeSoul - 20_000L, playerRepo.findById(playerId).orElseThrow().getGems());
+        assertEquals(soulBefore + 12_000L, rewards.stackCount(playerId, 1054));
+        mockMvc.perform(post("/api/original/artifacts/skins/3/activate").session(session).with(csrf()))
+                .andExpect(status().isOk());
+        assertEquals(soulBefore + 6_000L, rewards.stackCount(playerId, 1054));
 
     }
 }

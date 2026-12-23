@@ -1,6 +1,6 @@
 // Classic — 6 hệ thống mở rộng trên màn tướng gốc UIMyHero:
 //  - E7a Vũ Khí Độc Quyền (Panel_hero_unique → UIHeroUniqueRaise)
-//  - E7b Bổ Hoàn Nhân Loại (Button_aidproject → UIAidProject)
+//  - E7b Kế Hoạch Hoàn Thiện (Button_aidproject → aid-project.js)
 //  - E7c Tùy Tùng / Quan Vị Tòng Giả (Button_follow → UIMyHeroFollower)
 //  - E6  Stand / Thế Thân (Panel_stand → UIStand)
 //  - E5  Máy Dẫn Lực (Panel_force → UIForceEquip)
@@ -11,6 +11,7 @@ import { openComicConfirmModal, openRewardModal, openRuleModal } from '../core/c
 import { escapeHtml, fmtCompact, refreshState, showToast, withActionLock } from '../core/state.js';
 import { itemCell, mountItem, openHvbvScreen, uiTex } from '../engine/csb-ui.js';
 import { playButtonClick, playLevelUpSfx, playRewardSfx } from '../engine/audio.js';
+import { drawGiftAid, openAidProject } from './aid-project.js';
 import { openForceEquip } from './force.js';
 import { openSpecialShop } from './special-shop.js';
 
@@ -92,12 +93,8 @@ function ensureCss() {
         .hve-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
         .hve-bar { width: 100%; height: 10px; background: #3b2714; border-radius: 99px; overflow: hidden; border: 1px solid #92400e; }
         .hve-bar > i { display: block; height: 100%; background: linear-gradient(90deg, #f59e0b, #facc15); }
-        .hve-slot-badge {
-            position: absolute; left: 0; right: 0; bottom: -2px; text-align: center;
-            font-size: 11px; font-weight: 800; color: #fef08a;
-            background: rgba(15,23,42,.82); border-radius: 4px; padding: 1px 2px;
-            pointer-events: none; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-        }
+        .hve-stand-spin { animation: hveStandSpin 12s linear infinite; }
+        @keyframes hveStandSpin { to { transform: rotate(360deg); } }
     `;
     document.head.appendChild(st);
 }
@@ -225,73 +222,6 @@ export async function openHeroExclusiveModal(instanceId, onChanged) {
         wrap.querySelector('[data-act="lv1"]')?.addEventListener('click', () => run(() => GameApi.levelUpHeroExclusive(instanceId, 1)));
         wrap.querySelector('[data-act="lv5"]')?.addEventListener('click', () => run(() => GameApi.levelUpHeroExclusive(instanceId, 5)));
         wrap.querySelector('[data-act="grade"]')?.addEventListener('click', () => run(() => GameApi.gradeUpHeroExclusive(instanceId)));
-    };
-    render();
-}
-
-// =====================================================================
-// E7b — BỔ HOÀN NHÂN LOẠI (UIAidProject)
-// =====================================================================
-export async function openHeroAidProjectModal(instanceId, onChanged) {
-    const ui = await openHvbvScreen('UIAidProject', { touchClose: true });
-    let data = await GameApi.getOriginalHeroExpansions(instanceId);
-
-    const render = () => {
-        const box = mountPanel(ui);
-        const aid = data.aidProject || {};
-        const nextNode = (aid.nodes || []).find((n) => n.next);
-        const wrap = document.createElement('div');
-        wrap.innerHTML = `
-            <div class="hve-head">
-                <div>
-                    <div class="hve-title">Kế Hoạch Bổ Hoàn · ${escapeHtml(data.heroName || '')}</div>
-                    <div class="hve-sub">Tiến độ: ${aid.currentStarId || 0}/${aid.maxStarId || 0} nút · Đồng bộ ${aid.completionRate || 0}% · Mốc gốc: ${aid.unlockStar || 13}★</div>
-                </div>
-            </div>
-            <div class="hve-actions">
-                <button type="button" class="hve-btn ${aid.tree === 1 ? '' : 'gray'}" data-tree="1">Nhánh 1 (Tấn Công / Sức Mạnh)</button>
-                <button type="button" class="hve-btn ${aid.tree === 2 ? 'blue' : 'gray'}" data-tree="2">Nhánh 2 (Sinh Tồn / Tinh Thần)</button>
-            </div>
-            <div class="hve-sec">
-                <div class="hve-sec-title">Tổng thuộc tính Bổ Hoàn</div>
-                <div class="hve-attrs">${(aid.totalAttributes || []).length ? aid.totalAttributes.map(fmtAttr).join('') : '<span style="color:#94a3b8">Chưa thắp sáng nút nào</span>'}</div>
-            </div>
-            ${nextNode ? `
-            <div class="hve-sec">
-                <div class="hve-sec-title">Nút kế tiếp: #${nextNode.starId} ${escapeHtml(nextNode.name)} (${nextNode.rate}%)</div>
-                <div class="hve-sub" style="margin-bottom:6px">${escapeHtml(nextNode.desc || '')}</div>
-                <div class="hve-attrs" style="margin-bottom:8px">${(nextNode.attributes || []).map(fmtAttr).join('')}</div>
-                <div class="hve-costs">${fmtCosts(nextNode.cost)}</div>
-                <div class="hve-actions"><button type="button" class="hve-btn green" data-act="activate">Thắp Sáng Nút #${nextNode.starId}</button></div>
-            </div>` : `<div class="hve-sec"><b style="color:#86efac">Đã hoàn thành toàn bộ nhánh Bổ Hoàn!</b></div>`}
-            <div class="hve-sec">
-                <div class="hve-sec-title">Sơ đồ nút Bổ Hoàn Nhân Loại</div>
-                <div class="hve-list">
-                    ${(aid.nodes || []).map((n) => `
-                        <div class="hve-row ${n.unlocked ? 'active' : ''}">
-                            <span><b>#${n.starId} ${escapeHtml(n.name)}</b> (${n.rate}%) ${(n.attributes || []).map((a) => `${a.name} +${fmt(a.value)}`).join(', ')}</span>
-                            <span style="color:${n.unlocked ? '#86efac' : n.next ? '#fde047' : '#94a3b8'};font-weight:700">${n.unlocked ? 'Đã mở' : n.next ? 'Kế tiếp' : 'Khóa'}</span>
-                        </div>
-                    `).join('')}
-                </div>
-            </div>
-        `;
-        box.appendChild(wrap);
-        const run = (fn) => withActionLock(async () => {
-            try {
-                const res = await fn();
-                data = res.overview || await GameApi.getOriginalHeroExpansions(instanceId);
-                showToast(res.message || 'Đã cập nhật Bổ Hoàn!');
-                render();
-                await refreshState();
-                if (onChanged) await onChanged();
-            } catch (e) { showToast(e.message || 'Không thực hiện được', true); }
-        });
-        wrap.querySelectorAll('[data-tree]').forEach((btn) => btn.addEventListener('click', () => {
-            const t = Number(btn.dataset.tree);
-            if (t !== aid.tree) run(() => GameApi.selectHeroAidTree(instanceId, t));
-        }));
-        wrap.querySelector('[data-act="activate"]')?.addEventListener('click', () => run(() => GameApi.activateHeroAidNode(instanceId)));
     };
     render();
 }
@@ -1071,140 +1001,99 @@ export async function openHeroTotemModal(instanceId, onChanged) {
 // =====================================================================
 // GẮN 6 Ô NATIVE TRÊN UIMyHero (UIMyHero.lua)
 // =====================================================================
-function setSlotBadge(el, text) {
-    if (!el) return;
-    let b = el.querySelector('.hve-slot-badge');
-    if (!text) { if (b) b.remove(); return; }
-    if (!b) {
-        b = document.createElement('div');
-        b.className = 'hve-slot-badge';
-        el.appendChild(b);
-    }
-    b.textContent = text;
-}
-
-export async function bindOriginalHeroExpansions(ui, instanceId, tab, onChanged) {
+export async function bindOriginalHeroExpansions(ui, instanceId, tab, onChanged, ctx = {}) {
     if (!ui || !Number.isSafeInteger(instanceId) || instanceId <= 0) {
         ['Panel_hero_unique', 'Button_aidproject', 'Button_follow', 'Panel_stand', 'Panel_force', 'Panel_card']
             .forEach((n) => ui?.hide?.(n));
         return;
     }
+    ui._expTab = `${instanceId}:${tab}`;
     let data;
     try {
         data = await GameApi.getOriginalHeroExpansions(instanceId);
     } catch {
         return;
     }
+    // Người dùng đã sang trang khác trong lúc chờ dữ liệu → để lượt vẽ mới xử lý
+    if (ui._expTab && ui._expTab !== `${instanceId}:${tab}`) return;
     ensureCss();
 
     const showOnEquip = tab === 'equip';
-    const showOnCulture = tab === 'culture';
     const showOnGift = tab === 'gift';
+    const heroStars = Number(data.heroStars || 0);
+    const playerLevel = Number(data.playerLevel || 1);
+    const fx = ctx.fxOverlay;
 
-    // E7a — Vũ Khí Độc Quyền (Panel_hero_unique: hiện trên tab Thông Tin & Trang Bị nếu tướng có trong TAB_Exclusive)
+    // E7a — Vũ Khí Độc Quyền (drawEeleExclusive): góc phải trên, ở mọi trang; mở từ Lv.70 (TAB_GlobleValue[10295])
     const ex = data.exclusive || {};
     const pUniq = ui.el('Panel_hero_unique');
     if (pUniq) {
-        const vis = !!ex.supported && (showOnCulture || showOnEquip);
+        const vis = !!ex.supported && (playerLevel >= 70 || !!ex.activated);
         ui.show(pUniq, vis);
         if (vis) {
             const img = ui.el('Image_unique_item') || pUniq.querySelector('[data-n="Image_unique_item"]');
             if (img && ex.icon) {
                 img.style.backgroundImage = `url('${ICON}UIHeroUnique/herounique_r_${ex.icon}.png')`;
-                img.style.filter = ex.activated ? '' : 'grayscale(1) brightness(.85)';
+                img.style.filter = ex.activated ? '' : 'grayscale(1)';
             }
             ui.show('Image_unique_lock', !ex.activated);
             ui.show('Image_unique_lock_bg', !ex.activated);
             ui.show('Image_unique_level', !!ex.activated);
-            ui.text('Text_level_num', ex.activated ? `Lv.${ex.level}` : '');
+            ui.text('Text_level_num', ex.activated ? `Lv ${ex.level}` : ''); // TAB_Describe[361]
             ui.show('Image_unique_class', !!ex.activated && ex.grade > 0);
             ui.text('Text_class_num', ex.grade > 0 ? String(ex.grade) : '');
+            pUniq.style.zIndex = '19'; // vũ khí nằm trên vòng bánh răng uieffect_212
+            if (ex.activated) fx?.play(212, 618, 1065, { anim: 'animation_1', loop: true, scale: 0.8, z: 1, tag: 'unique' });
+            else fx?.clearTag('unique');
             pUniq.style.pointerEvents = 'auto';
             pUniq.classList.add('hv-click');
             pUniq.title = ex.name || 'Vũ Khí Độc Quyền';
             pUniq.onclick = (ev) => { ev.stopPropagation(); openHeroExclusiveModal(instanceId, onChanged); };
-        }
+        } else fx?.clearTag('unique');
     }
 
-    // E7c — Tùy Tùng (Button_follow: đặt gọn gàng ở cột trái dưới Button_left, ẩn nền banner 345px gốc để chỉ hiện huy hiệu 76x76 sắc nét)
+    // E7c — Tùy Tùng (showFollower): huy hiệu góc trái trên, ở mọi trang. Người chơi Lv.150 (10383);
+    // tướng 18★ (10384) hoặc đã có bậc → huy hiệu màu, tướng Quality ≥ 15 chưa đủ sao → huy hiệu đen.
     const fol = data.follower || {};
     const btnFol = ui.el('Button_follow');
     if (btnFol) {
-        ui.show(btnFol, showOnCulture);
-        if (showOnCulture) {
-            btnFol.style.left = '18px';
-            btnFol.style.bottom = '954px';
-            btnFol.style.width = '76px';
-            btnFol.style.height = '76px';
-            btnFol.style.transform = 'none';
-            btnFol.style.backgroundImage = 'none';
-            btnFol.style.backgroundColor = 'transparent';
-            btnFol.style.overflow = 'visible';
-            const imgFol = ui.el('Image_follow_level') || btnFol.querySelector('[data-n="Image_follow_level"]');
-            for (const ch of btnFol.children) {
-                if (ch !== imgFol && !ch.classList.contains('hve-slot-badge')) {
-                    ch.style.display = 'none';
-                }
-            }
-            const idx = Math.min(7, Math.max(1, (fol.grade || 0) + 1));
-            if (imgFol) {
-                imgFol.style.display = '';
-                imgFol.style.backgroundImage = `url('${ICON}UIMyHeroFollower/myherofollower_btn_${idx}.png')`;
-                imgFol.style.backgroundSize = 'contain';
-                imgFol.style.backgroundRepeat = 'no-repeat';
-                imgFol.style.backgroundPosition = 'center';
-                imgFol.style.left = '0px';
-                imgFol.style.bottom = '0px';
-                imgFol.style.width = '76px';
-                imgFol.style.height = '76px';
-            }
-            setSlotBadge(btnFol, `Tùy Tùng`);
+        const grade = Number(fol.grade || 0);
+        const ready = grade > 0 || (playerLevel >= 150 && heroStars >= 18);
+        const vis = !!fol.supported && (ready || (playerLevel >= 150 && Number(ctx.quality || 0) >= 15));
+        ui.show(btnFol, vis);
+        if (vis) {
+            ui.img('Image_follow_level', `${ICON}UIMyHeroFollower/myherofollower_btn_${ready ? '' : 'black_'}${Math.min(7, grade + 1)}.png`);
             btnFol.style.pointerEvents = 'auto';
-            btnFol.title = `Tùy Tùng: ${fol.title || 'Servant Frame'} (Bậc ${fol.grade || 0}/6)`;
+            btnFol.title = `Tùy Tùng: ${fol.title || 'Servant Frame'} (Bậc ${grade}/6)`;
             btnFol.onclick = (ev) => { ev.stopPropagation(); openHeroFollowerModal(instanceId, onChanged); };
         }
     }
 
-    // E7b — Bổ Hoàn (Button_aidproject: trên tab Dưỡng đặt PHÍA TRÊN Button_rebirth ở bottom=952px — nằm gọn giữa ổ khóa và Tái sinh, KHÔNG đè tab Dưỡng hay Tái sinh!)
+    // E7b — Hoàn Thiện (showGift): nút + cột 3 kỹ năng ở trang Thiên Phú, tướng từ 13★ (TAB_GlobleValue[10284])
     const aid = data.aidProject || {};
-    const btnAid = ui.el('Button_aidproject');
-    if (btnAid) {
-        const vis = !!aid.supported && (showOnGift || showOnCulture);
-        ui.show(btnAid, vis);
-        if (vis) {
-            btnAid.style.left = '638px';
-            btnAid.style.bottom = showOnCulture ? '952px' : '858px';
-            btnAid.style.width = '56px';
-            btnAid.style.height = '56px';
-            btnAid.style.zIndex = '24';
-            btnAid.style.pointerEvents = 'auto';
-            btnAid.querySelectorAll('.hvu-text').forEach((t) => {
-                if (!t.classList.contains('hve-slot-badge')) t.style.display = 'none';
-            });
-            btnAid.title = `Kế Hoạch Bổ Hoàn (${aid.completionRate || 0}%)`;
-            setSlotBadge(btnAid, aid.completionRate ? `${aid.completionRate}%` : 'Bổ Hoàn');
-            btnAid.onclick = (ev) => { ev.stopPropagation(); openHeroAidProjectModal(instanceId, onChanged); };
-        }
+    const aidOn = !!aid.supported && showOnGift && heroStars >= Number(aid.unlockStar || 13);
+    const aidCtx = { onChanged, race: ctx.race, modelId: ctx.modelId, baseModelId: ctx.baseModelId };
+    ui.show('Button_aidproject', aidOn);
+    ui.show('Panel_aid', aidOn);
+    if (aidOn) {
+        ui.click('Button_aidproject', () => openAidProject(instanceId, aidCtx).catch(e => showToast(e.message, true)));
+        drawGiftAid(ui, instanceId, data, aidCtx);
     }
 
-    // E6 — Stand (Panel_stand: hiện trên tab Trang Bị khi tướng có Stand trong TAB_Stand)
+    // E6 — Stand (drawStand): trang Trang Bị, tướng có trong TAB_Stand, Lv.160 (10421) và 9★ (10271)
     const st = data.stand || {};
     const pStand = ui.el('Panel_stand');
     if (pStand) {
-        const vis = !!st.supported && showOnEquip;
+        const vis = !!st.supported && showOnEquip && ((playerLevel >= 160 && heroStars >= 9) || !!st.activated);
         ui.show(pStand, vis);
         if (vis) {
-            const itemBox = pStand.querySelector('[data-n="Panel_item"]');
-            if (itemBox && st.icon) {
-                itemBox.style.backgroundImage = `url('${ICON}Item/item_${st.icon}.png')`;
-                itemBox.style.backgroundSize = 'contain';
-                itemBox.style.backgroundRepeat = 'no-repeat';
-                itemBox.style.backgroundPosition = 'center';
-                itemBox.style.filter = st.activated ? '' : 'grayscale(1) brightness(.8)';
-            }
-            const tOpen = pStand.querySelector('[data-n="Text_stand_open"]');
-            if (tOpen) tOpen.textContent = '';
-            setSlotBadge(pStand, st.activated ? `Stand B.${st.grade}` : 'Stand');
+            // drawStand: chưa kích hoạt → dấu cộng ui_myhero_214 + kim lệch −35°; đã kích hoạt → đĩa Stand quay
+            const disc = pStand.querySelector('[data-n="Button_stand_add"]');
+            ui.hide(pStand.querySelector('[data-n="Image_stand_icon"]'));
+            ui.img(disc, st.activated ? `${ICON}Item/item_${st.icon}.png` : uiTex('ui_myhero_214.png'));
+            disc?.classList.toggle('hve-stand-spin', !!st.activated);
+            const needle = pStand.querySelector('[data-n="Image_stand_line"]');
+            if (needle) needle.style.transform = st.activated ? '' : 'rotate(-35deg)';
             pStand.style.pointerEvents = 'auto';
             pStand.classList.add('hv-click');
             pStand.title = `Stand: ${st.name}`;
@@ -1212,7 +1101,7 @@ export async function bindOriginalHeroExpansions(ui, instanceId, tab, onChanged)
         }
     }
 
-    // E5 — Máy Dẫn Lực (Panel_force: đặt đúng cột 2 hàng 4 ngay bên cạnh Panel_card tại (123.8, 349) hoàn thiện lưới 2×4, KHÔNG đè Rune 1!)
+    // E5 — Máy Dẫn Lực (drawOrb). CSB bản Việt để Panel_force ngoài màn hình (x = −1029) nên đặt vào ô trống cạnh Totem (Q36).
     const orb = data.orbment || {};
     const pForce = ui.el('Panel_force');
     if (pForce) {
@@ -1220,20 +1109,23 @@ export async function bindOriginalHeroExpansions(ui, instanceId, tab, onChanged)
         if (showOnEquip) {
             pForce.style.left = '123.8px';
             pForce.style.bottom = '349px';
-            pForce.style.width = '96px';
-            pForce.style.height = '96px';
-            ['Text_mosaic_num', 'Image_force_level_bg', 'Text_force_level', 'Panel_force_star', 'Image_force_mask', 'Text_force_open'].forEach((n) => {
-                const el = pForce.querySelector(`[data-n="${n}"]`);
-                if (el) el.classList.add('hvu-hide');
+            ['Text_mosaic_num', 'Image_force_mask', 'Image_force_icon', 'Image_force_level_bg'].forEach((n) => {
+                pForce.querySelector(`[data-n="${n}"]`)?.classList.add('hvu-hide');
             });
-            const itemBox = pForce.querySelector('[data-n="Panel_item"]');
-            if (itemBox) {
-                itemBox.style.backgroundImage = orb.equipped && orb.icon ? `url('${ICON}Item/item_${orb.icon}.png')` : '';
-                itemBox.style.backgroundSize = 'contain';
-                itemBox.style.backgroundRepeat = 'no-repeat';
-                itemBox.style.backgroundPosition = 'center';
+            const orbOn = !!orb.equipped && !!orb.icon;
+            const toggle = (n, on) => pForce.querySelector(`[data-n="${n}"]`)?.classList.toggle('hvu-hide', !on);
+            toggle('Button_force_add', !orbOn);
+            toggle('Panel_item', orbOn);
+            toggle('Panel_force_star', orbOn);
+            if (orbOn) {
+                mountItem(pForce.querySelector('[data-n="Panel_item"]'), itemCell({ icon: `${ICON}Item/item_${orb.icon}.png`, quality: 5 }));
+                for (let i = 1; i <= 7; i++) {
+                    const star = pForce.querySelector(`[data-n="Image_star_${i}"]`);
+                    star?.classList.toggle('hvu-hide', i > Number(orb.maxStar || 0));
+                    if (star) star.style.backgroundImage = `url('${uiTex(i <= Number(orb.star || 0) ? 'star_1.png' : 'star_0.png')}')`;
+                }
+                pForce.querySelector('[data-n="Panel_force_star"]').style.zIndex = '3';
             }
-            setSlotBadge(pForce, orb.equipped ? `Dẫn Lực ${orb.star}★` : 'Dẫn Lực');
             pForce.style.pointerEvents = 'auto';
             pForce.classList.add('hv-click');
             pForce.title = orb.equipped ? `${orb.name} (${orb.star}★)` : 'Máy Dẫn Lực';
@@ -1254,7 +1146,7 @@ export async function bindOriginalHeroExpansions(ui, instanceId, tab, onChanged)
             if (lvBg) lvBg.classList.toggle('hvu-hide', !tot.equipped);
             if (lvTxt) {
                 lvTxt.classList.toggle('hvu-hide', !tot.equipped);
-                if (tot.equipped) lvTxt.textContent = `Lv.${tot.level || 1}`;
+                if (tot.equipped) lvTxt.textContent = `Lv ${tot.level || 1}`;
             }
             const itemBox = pCard.querySelector('[data-n="Panel_item"]');
             if (itemBox) {
@@ -1263,13 +1155,13 @@ export async function bindOriginalHeroExpansions(ui, instanceId, tab, onChanged)
                     mountItem(itemBox, itemCell({
                         icon: `${ICON}Item/item_${tot.icon}.png`,
                         quality: Math.min(5, Math.max(3, Number(tot.quality || 3))),
-                        size: 92,
                     }));
                 } else {
                     itemBox.style.backgroundImage = '';
                 }
             }
-            setSlotBadge(pCard, tot.equipped ? '' : 'Thẻ Tarot');
+            pCard.querySelector('[data-n="Button_equ_add"]')?.classList.toggle('hvu-hide', !!tot.equipped);
+            if (lvBg) lvBg.style.zIndex = '3';
             pCard.style.pointerEvents = 'auto';
             pCard.classList.add('hv-click');
             pCard.title = tot.equipped ? `Thẻ Tarot ${tot.name} (${tot.qualityName || 'Sử Thi'} · Lv.${tot.level})` : 'Thẻ Tarot / Totem (Luật 86)';

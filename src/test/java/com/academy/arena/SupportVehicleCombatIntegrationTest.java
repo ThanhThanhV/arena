@@ -126,4 +126,58 @@ class SupportVehicleCombatIntegrationTest {
         assertEquals(4L, enter.amount());
         assertTrue(report.victory());
     }
+
+    /** Viện Quân vào sân ở đầu hiệp SAU khi có đồng đội gục, và phe địch phải đánh trúng được Viện Quân. */
+    @Test
+    void reinforcementEntersNextRoundAndCanBeAttacked() {
+        CombatUnit sole = makeUnit("P_4", true, 4, "Tướng lẻ", 50, 10, 0, 100);
+        CombatUnit relief = makeUnit("P_RELIEF", true, -1, "Viện Quân", 5000, 10, 0, 120);
+        relief.setReinforcement(true);
+        CombatUnit enemy = makeUnit("E_4", false, 4, "Kẻ địch", 100_000, 500, 0, 250);
+        FactionAuraDto aura = new FactionAuraDto("None", "", 0, 0, 0);
+
+        BattleReportDto report = engine.simulate(
+                1, "TEST4", "Test Viện Quân bị đánh", "fightground_1",
+                List.of(sole), List.of(enemy), aura, aura, 5L,
+                null, null, null, null, relief);
+
+        BattleEventDto death = report.events().stream()
+                .filter(e -> e.type() == BattleEventType.DEATH && "P_4".equals(e.targetUnitId()))
+                .findFirst().orElseThrow();
+        BattleEventDto enter = report.events().stream()
+                .filter(e -> e.type() == BattleEventType.REINFORCEMENT_ENTER)
+                .findFirst().orElseThrow();
+        assertEquals(death.round() + 1, enter.round());
+        assertTrue(report.events().stream().anyMatch(e -> e.type() == BattleEventType.BASIC_ATTACK
+                && "E_4".equals(e.actorUnitId()) && "P_RELIEF".equals(e.targetUnitId())));
+        assertTrue(report.events().stream().anyMatch(e -> e.type() == BattleEventType.DEATH
+                && "P_RELIEF".equals(e.targetUnitId())), "Viện Quân 5000 HP phải bị hạ sau nhiều hiệp chịu đòn");
+    }
+
+    /** Buff Thần Giáp Cơ + cấp sao Viện Quân chỉ có hiệu lực ở hiệp 1 và 2. */
+    @Test
+    void openingBuffLastsExactlyTwoRounds() {
+        List<Long> plain = damagePerRound(null, 0.0);
+        List<Long> buffed = damagePerRound(new CombatUnit.OpeningBuff(0.06, 0.0, 0.0, 0.0), 0.11);
+        assertTrue(buffed.get(0) > plain.get(0), "Hiệp 1 phải có buff");
+        assertTrue(buffed.get(1) > plain.get(1), "Hiệp 2 phải có buff");
+        assertEquals(plain.get(2), buffed.get(2), "Hiệp 3 buff phải hết");
+    }
+
+    private List<Long> damagePerRound(CombatUnit.OpeningBuff opening, double reliefAtkPct) {
+        CombatUnit ally = makeUnit("P_1", true, 1, "Ta", 1_000_000, 10_000, 0, 300);
+        CombatUnit relief = makeUnit("P_RELIEF", true, -1, "Viện Quân", 5000, 10, 0, 100);
+        relief.setReinforcement(true);
+        relief.setReliefTeamAtkPct(reliefAtkPct);
+        CombatUnit enemy = makeUnit("E_1", false, 1, "Địch", 10_000_000, 1, 0, 50);
+        FactionAuraDto aura = new FactionAuraDto("None", "", 0, 0, 0);
+        BattleReportDto report = engine.simulate(
+                1, "TEST5", "Test buff 2 hiệp", "fightground_1",
+                List.of(ally), List.of(enemy), aura, aura, 11L, null, null, null,
+                new CombatEngineService.SupportVehicleCombatSpec(110, 10, 239, "Dạ Xoa Vương", 4, "", 0.30, opening),
+                relief);
+        return java.util.stream.IntStream.rangeClosed(1, 3).mapToObj(r -> report.events().stream()
+                .filter(e -> e.round() == r && e.type() == BattleEventType.BASIC_ATTACK && "P_1".equals(e.actorUnitId()))
+                .mapToLong(BattleEventDto::amount).sum()).toList();
+    }
 }

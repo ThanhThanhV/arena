@@ -217,7 +217,7 @@ export async function openSupportVehicleModal(onChanged = null) {
                 showToast(res.message || 'Thành công!', res.success === false);
                 render();
                 await refreshState();
-                if (onChanged) await onChanged();
+                if (onChanged) await onChanged(data);
             } catch (err) {
                 showToast(err.message || 'Không thực hiện được', true);
             }
