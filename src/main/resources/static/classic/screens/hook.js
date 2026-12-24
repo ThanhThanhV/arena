@@ -1,47 +1,35 @@
 // Classic — màn Ra Trận / treo máy gốc (UIHook): nền chạy ngang, đội hình chạy + đánh quái liên tục,
 // thanh tích luỹ treo máy, nhận thưởng treo máy (UIHookReward), chiến đấu nhanh (UIFastFighting),
 // khiêu chiến ải tiếp theo → trận đánh thật theo TAB_Level gốc (POST /api/original/chapter/challenge/{levelId}).
-/* global spine */
 
 import { itemCell, mountHvbvScreen, mountItem, openHvbvScreen, uiTex } from '../engine/csb-ui.js';
-import { FX_DIR, SpineStage, loadEffects } from '../engine/spine-stage.js';
+import { createField, loadTeam, runField } from '../engine/run-field.js';
 import { playBgm, playButtonClick, playUiSfx } from '../engine/audio.js';
-import { canvasRatio, nextFrame } from '../engine/perf.js';
 import { GameApi } from '../core/api.js';
 import { fmtCompact, refreshState, showToast, state } from '../core/state.js';
 import { openComicConfirmModal, openItemDetailModal, showRewardPopup } from '../core/confirm.js';
 import { playBattle } from './battle.js';
+import { css } from '../core/mode-ui.js';
 import { warmFoes } from './battle-preload.js';
+import { openAntMan } from './antman.js';
+import { openExped } from './exped.js';
+import { openHunter } from './hunter.js';
 import { openLine } from './line.js';
 import { openMap } from './map.js';
 import { openStageClearBox } from './stage-clear-box.js';
+import { withMainStory } from './story.js';
 import { openStronger, openWorldLv } from './stronger.js';
 
-const W = 720;
-const H = 1280;
-const SCROLL_W = 2180;
-// Panel_hero_1..18 của UIHook.csb (chân tướng): 1–9 phe mình (cột trước → sau, hàng trên → dưới), 10–18 quái
-const HOOK_SLOTS = {
-    1: [257, 706], 2: [257, 604], 3: [257, 502], 4: [155, 706], 5: [155, 604], 6: [155, 502], 7: [54, 706], 8: [54, 604], 9: [54, 502],
-    10: [462, 706], 11: [462, 604], 12: [462, 502], 13: [565, 706], 14: [565, 604], 15: [565, 502], 16: [668, 706], 17: [668, 604], 18: [668, 502],
-};     // bề rộng một ô nền (Image_fight_down_1 → _2)
 const CSS = `
 #clHook{z-index:2}
 #clHook .hvu{pointer-events:none}
 #clHook .hvu-btn,#clHook .hvu-clickable,#clHook .hk-tap{pointer-events:auto}
-#clHook [data-n="Panel_down"],#clHook [data-n="Panel_up"]{animation:hkScroll 26s linear infinite}
-#clHook [data-n="Panel_up"]{animation-duration:40s}
-#clHook.hk-stop [data-n="Panel_down"],#clHook.hk-stop [data-n="Panel_up"]{animation-play-state:paused}
-@keyframes hkScroll{from{translate:0 0}to{translate:-${SCROLL_W}px 0}}
 .hk-stage{position:absolute;left:160px;right:160px;top:118px;text-align:center;pointer-events:none;z-index:3}
 .hk-stage b{display:inline-block;padding:6px 22px;border-radius:18px;background:rgba(10,8,30,.72);border:1px solid #c9a64a;
   font:800 26px 'HVBV-UTM',system-ui,sans-serif;color:#ffe9a6;text-shadow:0 0 3px #000}
 .hk-stage small{display:inline-block;margin-top:6px;padding:3px 14px;border-radius:12px;background:rgba(10,8,30,.78);font:700 18px system-ui;color:#d6ffcf;text-shadow:0 1px 3px #000}
 .hk-stage small.low{color:#ffb4a2}
 .hk-tap{position:absolute;pointer-events:auto;cursor:pointer}
-.hk-dmg{position:absolute;width:120px;margin-left:-60px;text-align:center;font:900 26px system-ui;color:#ffe14a;pointer-events:none;
-  text-shadow:0 0 3px #000,2px 2px 0 #000;animation:hkUp .9s ease-out forwards}
-@keyframes hkUp{0%{transform:translateY(0) scale(.6);opacity:0}20%{transform:translateY(-8px) scale(1.1);opacity:1}100%{transform:translateY(-60px);opacity:0}}
 .hk-goods{display:flex;flex-wrap:wrap;gap:14px;padding:10px;justify-content:center}
 .hk-goods > div{position:relative !important;width:110px;height:110px}`;
 
@@ -53,7 +41,6 @@ function ensureCss() {
     document.head.appendChild(st);
 }
 
-const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const fmt = (n) => Number(n || 0).toLocaleString('vi-VN');
 const hms = (sec) => {
     const s = Math.max(0, Math.floor(sec));
@@ -116,6 +103,15 @@ function awardToast(prefix, award) {
 
 let hook = null;
 
+/** Panel_ant_man: vòng nền, đầu hộ vệ và dải tên xếp chồng. */
+function antSide(mkSide) {
+    const b = mkSide('ui_hookfunction_108.png', 'Thảo Phạt × Vua Kiến', openAntMan);
+    const layer = (url, o) => b.appendChild(css(document.createElement('div'), { position: 'absolute', background: `url('${url}') center/contain no-repeat`, ...o }));
+    layer(`${HEAD_ICON}108.png`, { left: '26px', top: '17px', width: '63px', height: '63px', borderRadius: '50%' });
+    layer(uiTex('ui_hookfunction_109.png'), { inset: '0' });
+    return b;
+}
+
 /** Mở màn treo máy trong khung #classicRoot (nằm trên Thành Chính, dưới thanh HUD). */
 export async function openHook() {
     ensureCss();
@@ -133,7 +129,7 @@ export async function openHook() {
     }
     const host = document.createElement('div');
     host.id = 'clHook';
-    host.className = 'cl-layer';
+    host.className = 'cl-layer rf';
     document.getElementById('classicRoot').appendChild(host);
     const ui = await mountHvbvScreen('UIHook', host);
     hook = { host, ui, running: true };
@@ -163,7 +159,7 @@ export async function openHook() {
         if (b) { b.style.zIndex = '12'; b.style.pointerEvents = 'auto'; }
     });
     ui.click('Button_fast', () => openFastFight());
-    ui.click('Button_lineup', () => openLine({ onSaved: async () => { await loadTeam(); renderControls(); } }));
+    ui.click('Button_lineup', () => openLine({ onSaved: async () => { await loadTeam(hook); renderControls(); } }));
     ui.click('Button_challenge', () => { playUiSfx('ui_invasion'); challenge(); });
 
     // G8 — Nút Mạnh Hơn (UIStronger) & Cấp Thế Giới (UIWorldLv) gọn góc phải màn Ra Trận
@@ -187,6 +183,18 @@ export async function openHook() {
         mkG8Pill('🎁 Quà Online', 'linear-gradient(180deg,rgba(15,118,110,.94),rgba(17,94,89,.96))', () => openLineRewardPopup()),
     );
     (ui.el('Panel_root_1') || ui.root).appendChild(g8Rail);
+    // UIHookFunction: các lối chơi phụ của màn Ra Trận xếp dọc mép trái
+    const side = css(document.createElement('div'), { position: 'absolute', left: '26px', top: '205px', display: 'flex', flexDirection: 'column', gap: '4px', zIndex: '16', pointerEvents: 'auto' });
+    const mkSide = (tex, title, fn, caption) => {
+        const b = css(document.createElement('div'), { position: 'relative', width: '111px', height: '111px', cursor: 'pointer', background: `url('${uiTex(tex)}') center/contain no-repeat` });
+        if (caption) b.appendChild(css(document.createElement('div'), { position: 'absolute', left: '8px', bottom: '5px', width: '94px', height: '25px', background: `url('${uiTex(caption)}') center/contain no-repeat` }));
+        b.title = title;
+        b.onclick = (ev) => { ev.stopPropagation(); playButtonClick(); fn(); };
+        return b;
+    };
+    side.append(mkSide('ui_hookfunction_103.png', 'Viễn Chinh Bụi Sao', openExped, 'ui_hookfunction_104.png'),
+        mkSide('ui_hookfunction_107.png', 'Thợ Săn × Thí Luyện', openHunter), antSide(mkSide));
+    (ui.el('Panel_root_1') || ui.root).appendChild(side);
     // vùng bấm nhận thưởng treo máy (rương gốc đặt trên thanh đồng hồ, không chồng chữ)
     const tap = document.createElement('div');
     tap.className = 'hk-tap';
@@ -320,7 +328,9 @@ async function challenge() {
     }
     const report = { ...res.battle, originalAward: res.award };
     hook.pause();
+    const story = await withMainStory(report, n.id);
     await playBattle(report, {
+        ...story,
         host: document.getElementById('classicRoot'),
         ground: 1000 + (Number(chapter?.currentChapter?.mapId) || 1),
         title: report.stageTitle,
@@ -338,9 +348,6 @@ async function challenge() {
             challenge();
         },
     });
-    if (res.victory && res.playerLevelAfter > res.playerLevelBefore) {
-        showToast(`Lên cấp nhân vật ${res.playerLevelAfter}!`);
-    }
 }
 
 // ------------------------------------------------------------------ nhận thưởng treo máy (UIHookReward)
@@ -801,31 +808,11 @@ async function openFastFight() {
 // ------------------------------------------------------------------ đội hình chạy + đánh quái (Panel_run)
 async function buildRun() {
     const run = hook.ui.el('Panel_run');
-    if (!run || typeof spine === 'undefined') return;
-    const canvas = document.createElement('canvas');
-    const dpr = canvasRatio();
-    canvas.width = Math.round(W * dpr);
-    canvas.height = Math.round(H * dpr);
-    canvas.style.cssText = `position:absolute;left:0;bottom:0;width:${W}px;height:${H}px;pointer-events:none`;
-    run.insertBefore(canvas, run.firstChild);
-    const fxLayer = document.createElement('div');
-    fxLayer.style.cssText = `position:absolute;left:0;bottom:0;width:${W}px;height:${H}px;pointer-events:none`;
-    run.appendChild(fxLayer);
-    let stage;
-    try {
-        stage = new SpineStage(canvas);
-    } catch {
-        return;
-    }
-    hook.stage = stage;
-    const slotPos = (k) => HOOK_SLOTS[k] || [360, 600];
-    hook.slotPos = slotPos;
-    await loadTeam();
+    if (!run || !createField(hook, run)) return;
+    await loadTeam(hook);
     // quái: lấy đúng quái TAB_Level của ải kế tiếp (RoleShapesID gốc)
     await refreshFoes();
-    const foes = hook.foes;
-    hook.fxLayer = fxLayer;
-    loop();
+    void runField(hook);
 }
 
 async function refreshFoes() {
@@ -835,139 +822,3 @@ async function refreshFoes() {
     hook.foes = foes.length ? foes : (hook.foes || ['sanim_131011']);
     void warmFoes((lvl?.monsters || []).map(m => m.shapeId));
 }
-
-/** (Nạp lại) đội hình đang lưu lên sân chạy. */
-async function loadTeam() {
-    const stage = hook.stage;
-    if (!stage) return;
-    (hook.heroes || []).forEach(({ a }) => { a.done = true; });
-    const [collection, formation] = await Promise.all([
-        GameApi.getOriginalHeroCollection(), GameApi.getOriginalHeroFormation()
-    ]);
-    const fx = await loadEffects();
-    const byInstanceId = new Map();
-    (collection.heroes || []).forEach(entry => {
-        (entry.instances || []).forEach(instance => {
-            const id = Number(instance.instanceId ?? instance.id);
-            if (Number.isSafeInteger(id) && id > 0) {
-                byInstanceId.set(id, {
-                    ...entry.source,
-                    originalHeroId: entry.originalHeroId,
-                    activeModelId: instance.selectedModelId || entry.source?.modelId,
-                });
-            }
-        });
-    });
-    const team = (formation.slots || [])
-        .filter(slot => slot.originalHeroInstanceId && byInstanceId.has(Number(slot.originalHeroInstanceId)))
-        .map(slot => ({
-            cell: slot.gridCell ?? slot.slotIndex,
-            hero: byInstanceId.get(Number(slot.originalHeroInstanceId))
-        }));
-    const heroes = [];
-    await Promise.all(team.map(async ({ cell, hero }) => {
-        const activeModel = hero.activeModelId || hero.modelId;
-        const model = `sanim_${activeModel}`;
-        try {
-            const data = await stage.loadData(model);
-            const [x, y] = hook.slotPos(Math.max(0, Math.min(8, cell)) + 1);
-            const a = stage.addActor(data, x, y, false);
-            a.st.setAnimation(0, data.findAnimation('move') ? 'move' : 'holdon', true);
-            const heroId = Math.floor(Number(String(activeModel).split('_')[0]) / 10);
-            heroes.push({ a, perf: (fx[activeModel] || fx[heroId] || {}).att || fx.basic || {} });
-        } catch { /* thiếu mẫu: bỏ qua */ }
-    }));
-    hook.heroes = heroes;
-}
-async function loop() {
-    const h = hook;
-    const waitRun = async (ms) => { const t = performance.now(); while (performance.now() - t < ms || !h.running) await sleep(100); };
-    for (;;) {
-        // chạy
-        h.host.classList.remove('hk-stop');
-        h.heroes.forEach(({ a }) => a.st.setAnimation(0, a.data.findAnimation('move') ? 'move' : 'holdon', true));
-        await waitRun(5000);
-        // gặp quái: quái chạy vào từ phải
-        const n = Math.min(3, Math.max(1, h.foes.length));
-        const enemies = [];
-        for (let i = 0; i < n; i++) {
-            try {
-                const data = await h.stage.loadData(h.foes[i % h.foes.length]);
-                const [x, y] = h.slotPos(10 + i);
-                const e = h.stage.addActor(data, x + 320, y, true);
-                e.st.setAnimation(0, data.findAnimation('move') ? 'move' : 'holdon', true);
-                e.hp = 3;
-                enemies.push(e);
-            } catch { /* bỏ qua */ }
-        }
-        // Quái chạy vào trong 2,1 giây như trước, cập nhật mỗi khung; tạm dừng khi rời màn (h.running = false)
-        for (let done = 0, last = performance.now(); done < 2100;) {
-            await nextFrame();
-            const now = performance.now();
-            if (h.running) done = Math.min(2100, done + Math.min(100, now - last));
-            last = now;
-            enemies.forEach(e => { e.x = e.homeX - 320 * (done / 2100); });
-        }
-        h.host.classList.add('hk-stop');
-        enemies.forEach(e => { e.st.setAnimation(0, 'holdon', true); });
-        h.heroes.forEach(({ a }) => a.st.setAnimation(0, 'holdon', true));
-        // đánh: mỗi tướng ra đòn, trúng đòn ở sự kiện faqi/chufa gốc
-        for (let round = 0; round < 2 && enemies.some(e => !e.dead); round++) {
-            for (const hero of h.heroes) {
-                const alive = enemies.filter(e => !e.dead);
-                if (!alive.length) break;
-                const target = alive[Math.floor(Math.random() * alive.length)];
-                hit(h, hero, target);
-                await waitRun(650);
-            }
-        }
-        enemies.filter(e => !e.dead).forEach(e => kill(h, e));
-        h.heroes.forEach(({ a }) => { if (a.data.findAnimation('win')) { a.st.setAnimation(0, 'win', false); a.st.addAnimation(0, 'holdon', true, 0); } });
-        await waitRun(1600);
-        enemies.forEach(e => { e.done = true; });
-        if (!hook || hook !== h) return;
-    }
-}
-
-function hit(h, hero, target) {
-    const a = hero.a;
-    if (!a.data.findAnimation('att')) return;
-    a.st.setAnimation(0, 'att', false);
-    a.st.addAnimation(0, 'holdon', true, 0);
-    let done = false;
-    const land = () => {
-        if (done) return;
-        done = true;
-        const pf = hero.perf;
-        if (pf && pf.hit) {
-            const [id, z, idx] = pf.hit;
-            const hy = pf.ht === 2 ? target.y : (pf.ht === 3 ? target.y + (target.h || 140) * 0.85 : target.y + (target.h || 140) * 0.5);
-            h.stage.loadData(`seffect_${id}`, FX_DIR)
-                .then(d => h.stage.addEffect(d, `animation_${idx}`, target.x, hy, { scale: a.scale || 0.3, flip: false, z: z < 0 ? z : 15 }))
-                .catch(() => {});
-        }
-        if (target.dead) return;
-        target.st.setAnimation(0, 'behit', false);
-        target.st.addAnimation(0, 'holdon', true, 0);
-        const num = document.createElement('div');
-        num.className = 'hk-dmg';
-        num.textContent = `-${Math.round(300 + Math.random() * 900)}`;
-        num.style.left = `${target.x}px`;
-        num.style.bottom = `${target.y + 120}px`;
-        h.fxLayer.appendChild(num);
-        setTimeout(() => num.remove(), 950);
-        target.hp -= 1;
-        if (target.hp <= 0) kill(h, target);
-    };
-    const listener = { event: (_e, ev) => { if (/^(faqi|chufa)/.test(ev.data.name)) land(); } };
-    a.st.addListener(listener);
-    setTimeout(() => { land(); a.st.removeListener(listener); }, 900);
-}
-
-function kill(h, e) {
-    if (e.dead) return;
-    e.dead = true;
-    if (e.data.findAnimation('death')) e.st.setAnimation(0, 'death', false);
-    (async () => { await sleep(600); for (let i = 10; i >= 0; i--) { e.alpha = i / 10; await sleep(30); } })();
-}
-

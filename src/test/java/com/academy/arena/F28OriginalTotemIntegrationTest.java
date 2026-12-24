@@ -5,9 +5,11 @@ import com.academy.arena.domain.entity.OriginalHeroInstance;
 import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.repository.OriginalHeroExpansionStateRepository;
 import com.academy.arena.repository.OriginalHeroInstanceRepository;
+import com.academy.arena.repository.OriginalTotemCardRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
 import com.academy.arena.service.GuestCleanupService;
 import com.academy.arena.service.OriginalHeroExpansionService;
+import com.academy.arena.service.OriginalHeroLoadoutService;
 import com.academy.arena.service.OriginalRewardService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -32,7 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * - Cộng dồn thuộc tính chuẩn UICardRaise:att (Lv.1..lv + Grade 1..grade) vào cả DTO & I2 computeHeroAttrMap
  * - Luật 86 #2: Tính duy nhất toàn đội (chuyển thẻ giữa 2 tướng giữ nguyên Lv & Bậc, gỡ khỏi tướng cũ)
  * - Luật 86 #5: TOTEM_RESOLVE (/totem/reset) hoàn trả 100% vật liệu (1038, 1039, 8001) qua I1, chặn 409 ở Lv.1 Bậc 1
- * - Tháo / đổi thẻ khi đã nâng cấp cũng tự hoàn trả 100% vật liệu (không mất trắng)
+ * - Gỡ / đổi thẻ chỉ tháo, không hoàn trả; thẻ giữ nguyên Lv & Bậc (original_totem_cards)
  * - I10: GuestCleanupService dọn sạch original_hero_expansion_states
  */
 @SpringBootTest
@@ -48,6 +50,15 @@ class F28OriginalTotemIntegrationTest {
     @Autowired private PlayerProfileRepository playerRepo;
     @Autowired private OriginalRewardService rewardService;
     @Autowired private GuestCleanupService guestCleanupService;
+    @Autowired private OriginalHeroLoadoutService loadoutService;
+    @Autowired private OriginalTotemCardRepository cardRepo;
+
+    private JsonNode choice(JsonNode res, int totemId) {
+        for (JsonNode c : res.path("overview").path("totem").path("catalog")) {
+            if (c.path("id").asInt() == totemId) return c;
+        }
+        return fail("Không thấy thẻ " + totemId);
+    }
 
     private JsonNode getJson(MockHttpSession s, String url) throws Exception {
         return objectMapper.readTree(mockMvc.perform(get(url).session(s))
@@ -203,18 +214,46 @@ class F28OriginalTotemIntegrationTest {
         assertEquals(stone1038Before, rewardService.stackCount(playerId, 1038), "Hoàn 100% Đá Tiến Bậc Totem (1038)");
         assertEquals(stone1039Before, rewardService.stackCount(playerId, 1039), "Hoàn 100% Đá Cường Hóa Totem (1039)");
 
-        // 6. Tháo thẻ khi đã nâng cấp (+2 cấp) cũng tự hoàn trả 100% (không mất trắng)
+        // 6. Gỡ thẻ chỉ tháo, không hoàn trả; gắn lại vẫn đúng Lv cũ
         postJson(session, "/api/original-heroes/expansions/" + idB + "/totem/level-up?times=2");
-        assertTrue(rewardService.stackCount(playerId, 1039) < stone1039Before);
+        long goldAfterUp = playerRepo.findById(playerId).orElseThrow().getGold();
+        long stoneAfterUp = rewardService.stackCount(playerId, 1039);
+        assertTrue(stoneAfterUp < stone1039Before);
         JsonNode unequipRes = postJson(session, "/api/original-heroes/expansions/" + idB + "/totem/equip?totemId=0");
         assertFalse(unequipRes.path("overview").path("totem").path("equipped").asBoolean());
-        assertTrue(unequipRes.path("extra").path("rewards").size() >= 2);
+        assertTrue(unequipRes.path("extra").path("rewards").isMissingNode());
+        assertEquals(3, choice(unequipRes, 1).path("equippedLevel").asInt());
+        assertTrue(choice(unequipRes, 1).path("equippedByHeroInstanceId").isNull());
+        JsonNode back = postJson(session, "/api/original-heroes/expansions/" + idA + "/totem/equip?totemId=1");
+        assertEquals(3, back.path("overview").path("totem").path("level").asInt());
+
+        // 6b. Đổi sang thẻ khác cũng không hoàn trả; thẻ cũ giữ Lv
+        JsonNode swap = postJson(session, "/api/original-heroes/expansions/" + idA + "/totem/equip?totemId=2");
+        assertEquals(1, swap.path("overview").path("totem").path("level").asInt());
+        assertTrue(swap.path("extra").path("rewards").isMissingNode());
+        assertEquals(3, choice(swap, 1).path("equippedLevel").asInt());
+        assertEquals(goldAfterUp, playerRepo.findById(playerId).orElseThrow().getGold());
+        assertEquals(stoneAfterUp, rewardService.stackCount(playerId, 1039));
+
+        // 6c. Tướng bị tiêu hao: thẻ không mất Lv
+        postJson(session, "/api/original-heroes/expansions/" + idB + "/totem/equip?totemId=1");
+        postJson(session, "/api/original-heroes/expansions/" + idB + "/totem/level-up?times=1");
+        loadoutService.unequipEverythingFromHero(playerId, idB);
+        expansionRepo.delete(expansionRepo.findByHeroInstanceId(idB).orElseThrow());
+        heroRepo.deleteById(idB);
+        JsonNode again = postJson(session, "/api/original-heroes/expansions/" + idA + "/totem/equip?totemId=1");
+        assertEquals(4, again.path("overview").path("totem").path("level").asInt());
+
+        // 6d. Chỉ Cài Lại mới hoàn 100%
+        postJson(session, "/api/original-heroes/expansions/" + idA + "/totem/reset");
         assertEquals(goldBefore, playerRepo.findById(playerId).orElseThrow().getGold());
         assertEquals(stone1039Before, rewardService.stackCount(playerId, 1039));
 
         // 7. I10 GuestCleanupService dọn sạch bảng original_hero_expansion_states
         assertFalse(expansionRepo.findByPlayerId(playerId).isEmpty());
+        assertFalse(cardRepo.findByPlayerId(playerId).isEmpty());
         assertTrue(guestCleanupService.purgeOrphanGuest(playerId));
         assertTrue(expansionRepo.findByPlayerId(playerId).isEmpty());
+        assertTrue(cardRepo.findByPlayerId(playerId).isEmpty());
     }
 }

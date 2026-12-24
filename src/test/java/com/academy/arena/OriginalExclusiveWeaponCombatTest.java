@@ -135,7 +135,7 @@ class OriginalExclusiveWeaponCombatTest {
         u.addTimedMod(StatusEffectType.CRIT_UP, "A", 0.10, 3, 3);
         u.addTimedMod(StatusEffectType.CRIT_UP, "B", 0.05, 1, 1);
         assertEquals(0.45, u.getEffectiveCritRate(), 1e-9);
-        u.tickStatusesEndOfTurn();
+        u.tickStatusesEndOfRound();
         assertEquals(0.20, u.getEffectiveCritRate(), 1e-9, "Buff gốc và nguồn B hết lượt, 2 tầng nguồn A còn");
         assertTrue(u.hasStatus(StatusEffectType.CRIT_UP), "HUD vẫn hiện khi còn nguồn A");
         for (int i = 0; i < 4; i++) u.addTimedMod(StatusEffectType.CRIT_UP, "A", 0.10, 3, 3);
@@ -150,7 +150,7 @@ class OriginalExclusiveWeaponCombatTest {
         u.addTimedMod(StatusEffectType.ATK_DOWN, "K", 0.10, 3, 1);
         u.applyStatus(StatusEffectType.ATK_DOWN, 1, 0.20);
         assertEquals(700, u.getEffectiveAtk());
-        u.tickStatusesEndOfTurn();
+        u.tickStatusesEndOfRound();
         assertEquals(900, u.getEffectiveAtk());
         u.cleanseDebuffs(9);
         assertEquals(1_000, u.getEffectiveAtk());

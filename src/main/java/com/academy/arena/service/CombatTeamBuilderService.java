@@ -135,6 +135,13 @@ public class CombatTeamBuilderService {
         this.guildMemberRepo = guildMemberRepo;
     }
 
+    private OriginalRoleTitleService roleTitleService;
+
+    @Autowired(required = false)
+    public void setRoleTitleService(@org.springframework.context.annotation.Lazy OriginalRoleTitleService roleTitleService) {
+        this.roleTitleService = roleTitleService;
+    }
+
     @Autowired(required = false)
     public void setOriginalFavorService(@org.springframework.context.annotation.Lazy OriginalFavorService originalFavorService) {
         this.originalFavorService = originalFavorService;
@@ -645,9 +652,11 @@ public class CombatTeamBuilderService {
         if (guildActiveAura != null) {
             duelDiskAura = mergeFlatAura(duelDiskAura, guildActiveAura);
         }
-        Map<Integer, Long> favorAttrMap = originalFavorService != null
+        // Hảo Cảm và tôn hiệu đang đeo đều cộng cho cả đội
+        Map<Integer, Long> favorAttrMap = new HashMap<>(originalFavorService != null
                 ? originalFavorService.computeFavorAttrMap(profile.getId())
-                : Map.of();
+                : Map.of());
+        if (roleTitleService != null) roleTitleService.attrMap(profile).forEach((k, v) -> favorAttrMap.merge(k, v, Long::sum));
 
         record DeployedOriginal(
                 int slotIndex,

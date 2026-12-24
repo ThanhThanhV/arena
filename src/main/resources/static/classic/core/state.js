@@ -44,7 +44,13 @@ export function findHero(id) {
     return state.data?.heroes?.find(h => h.id === id) || null;
 }
 
+/** Tính năng liên server: game đang có một server nên mọi lối vào chỉ báo sắp ra mắt. */
+export const crossServerSoon = (name) => showToast(`${name} (liên server) sắp ra mắt.`);
+
 let toastTimer = null;
+let toastAction = null; // (nội dung lỗi) → {label, run} hoặc null: nút bấm kèm thông báo
+export function setToastAction(fn) { toastAction = fn; }
+
 export function showToast(message, isError = false) {
     const text = String(message || '').trim();
     if (!text) return;
@@ -61,6 +67,16 @@ export function showToast(message, isError = false) {
     box.appendChild(el);
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.remove(), isError ? 2800 : 1900);
+    const act = toastAction?.(text);
+    if (!act) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'toast-act';
+    btn.textContent = act.label;
+    btn.onclick = (ev) => { ev.stopPropagation(); el.remove(); act.run(); };
+    el.appendChild(btn);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.remove(), 5000);
 }
 
 export async function withActionLock(fn) {

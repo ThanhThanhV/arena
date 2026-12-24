@@ -42,8 +42,21 @@ public final class OriginalSupportVehicleDtos {
             long gold,
             long stone1148,
             long core1149,
-            List<ReformStageDto> stages
+            List<ReformStageDto> stages,
+            boolean reliefUnlocked,
+            int reliefNeedLevel,
+            int strengthenNeedLevel,
+            int playerLevel
     ) {}
+
+    /** Một nhiệm vụ mở khóa Viện Quân (TAB_SupportTask). */
+    public record ReliefTaskDto(int id, int type, String desc, int progress, int target, boolean claimed, boolean claimable,
+                                int rewardItemId, long rewardCount) {}
+
+    /** tasks rỗng khi đã mở khóa hoặc chưa đủ cấp. */
+    public record ReliefUnlockDto(boolean unlocked, int needLevel, int playerLevel, List<ReliefTaskDto> tasks) {}
+
+    public record ReliefClaimDto(boolean opened, List<com.academy.arena.service.OriginalRewardService.GrantedItem> award, ReliefUnlockDto state) {}
 
     public record VehicleActionResultDto(
             String message,

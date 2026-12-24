@@ -2,6 +2,7 @@ package com.academy.arena;
 
 import com.academy.arena.domain.catalog.OriginalFavorCatalog;
 import com.academy.arena.domain.catalog.OriginalSupportVehicleCatalog;
+import com.academy.arena.domain.entity.OriginalSupportState;
 import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.repository.OriginalFavorStateRepository;
 import com.academy.arena.repository.OriginalSupportStateRepository;
@@ -80,7 +81,11 @@ class F30OriginalFavorAndSupportVehicleIntegrationTest {
         PlayerProfile p = playerRepo.findById(playerId).orElseThrow();
         p.setGold(500_000_000L);
         p.setGems(50_000L);
+        p.setPlayerLevel(130); // cấp mở cường hóa Chiến Xa
         playerRepo.save(p);
+        OriginalSupportState support = OriginalSupportState.starter(playerId);
+        support.unlockRelief();
+        supportRepo.save(support);
         rewardService.addStack(playerId, 1212, 10); // Quà cao cấp Hảo Cảm
         rewardService.addStack(playerId, OriginalSupportVehicleService.ITEM_HARMONY_STONE, 50_000);
         rewardService.addStack(playerId, OriginalSupportVehicleService.ITEM_DARK_ENERGY, 1_000);

@@ -172,11 +172,11 @@ class TalentAndSigilCombatVerificationTest {
         assertEquals(5_200L, u.getEffectiveAtk());
 
         // Weaker GLORY (+10%) must NOT downgrade existing +30% ATK_UP
-        u.applyStatusKeepStronger(StatusEffectType.ATK_UP, 2, 0.10);
+        u.applyStatus(StatusEffectType.ATK_UP, 2, 0.10);
         assertEquals(5_200L, u.getEffectiveAtk());
 
         // Stronger buff (+45%) MUST upgrade potency
-        u.applyStatusKeepStronger(StatusEffectType.ATK_UP, 2, 0.45);
+        u.applyStatus(StatusEffectType.ATK_UP, 2, 0.45);
         assertEquals(5_800L, u.getEffectiveAtk());
     }
 

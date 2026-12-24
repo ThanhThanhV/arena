@@ -3,6 +3,7 @@ package com.academy.arena.service;
 import com.academy.arena.domain.catalog.HeroDamageType;
 import com.academy.arena.domain.catalog.HeroTemplate;
 import com.academy.arena.domain.catalog.SkillDefinition;
+import com.academy.arena.domain.enums.Faction;
 import com.academy.arena.domain.enums.StatusEffectType;
 import com.academy.arena.domain.enums.TalentCode;
 import com.academy.arena.dto.BattleUnitSnapshotDto;
@@ -19,74 +20,116 @@ import java.util.Set;
 
 public class CombatUnit {
 
+    /** Trạng thái đang mang nhìn từ ngoài: nhiều lớp cùng loại gộp thành một (giá trị cộng dồn, hiệp còn lại lớn nhất). */
     public static class ActiveStatus {
         private int remainingTurns;
         private double value;
         private int stacks = 1;
-        private boolean skipNextTick = false;
         private CombatUnit sourceUnit;
 
         public ActiveStatus(int remainingTurns, double value) {
-            this(remainingTurns, value, false, null);
+            this(remainingTurns, value, null);
         }
 
-        public ActiveStatus(int remainingTurns, double value, boolean skipNextTick) {
-            this(remainingTurns, value, skipNextTick, null);
-        }
-
-        public ActiveStatus(int remainingTurns, double value, boolean skipNextTick, CombatUnit sourceUnit) {
+        public ActiveStatus(int remainingTurns, double value, CombatUnit sourceUnit) {
             this.remainingTurns = remainingTurns;
             this.value = value;
-            this.stacks = 1;
-            this.skipNextTick = skipNextTick;
             this.sourceUnit = sourceUnit;
-        }
-
-        public boolean consumeSkipNextTick() {
-            if (skipNextTick) {
-                skipNextTick = false;
-                return true;
-            }
-            return false;
-        }
-
-        public void markSkipNextTick() {
-            this.skipNextTick = true;
         }
 
         public CombatUnit getSourceUnit() {
             return sourceUnit;
         }
 
-        public void setSourceUnit(CombatUnit sourceUnit) {
-            if (sourceUnit != null) {
-                this.sourceUnit = sourceUnit;
-            }
-        }
-
         public int getRemainingTurns() {
             return remainingTurns;
         }
 
-        public void setRemainingTurns(int remainingTurns) {
-            this.remainingTurns = remainingTurns;
-        }
-
+        /** Giá trị của một tầng với trạng thái rơi HP, tổng các lớp với trạng thái còn lại. */
         public double getValue() {
             return value;
-        }
-
-        public void setValue(double value) {
-            this.value = value;
         }
 
         public int getStacks() {
             return stacks;
         }
+    }
 
-        public void setStacks(int stacks) {
-            this.stacks = Math.max(1, Math.min(3, stacks));
+    /**
+     * Một thể TAB_Buffer đang mang. Hết ở cuối hiệp thứ {@code rounds} tính cả hiệp được gắn (LastTime);
+     * cùng tồn tại hay thay thế theo CoexistType của {@code def}.
+     */
+    static final class Layer {
+        final CombatScript.Buffer def;
+        final StatusEffectType show;
+        final CombatUnit source;
+        final Map<Stat, Double> stats;
+        double value;
+        int rounds;
+        int stacks = 1;
+        /** Chỉ có hiệu lực cho đòn đang đánh (điều kiện xét theo từng mục tiêu). */
+        boolean perHit;
+
+        Layer(CombatScript.Buffer def, StatusEffectType show, int rounds, double value, Map<Stat, Double> stats, CombatUnit source) {
+            this.def = def;
+            this.show = show;
+            this.rounds = rounds;
+            this.value = value;
+            this.stats = stats;
+            this.source = source;
         }
+
+        int type() { return def != null ? def.type() : typeCode(show); }
+
+        boolean debuff() { return show != null ? !show.isBuff() : def != null && def.flag() == 2; }
+
+        boolean cleansable() { return debuff() && (def == null || def.flag() == 2); }
+
+        boolean dispellable() { return !debuff() && (def == null || def.flag() == 1); }
+    }
+
+    /** TAB_Buffer.Type tương ứng của trạng thái dùng trong engine, 0 nếu không có. */
+    static int typeCode(StatusEffectType type) {
+        if (type == null) return 0;
+        return switch (type) {
+            case BURN, BLEED, INNER_BLEED -> 21;
+            case STUN -> 22;
+            case SPD_DOWN -> 24;
+            case DEF_DOWN -> 27;
+            case CRIT_UP -> 28;
+            case ATK_DOWN -> 30;
+            case ATK_UP, ATK_STOLEN -> 31;
+            case SHIELD -> 32;
+            case SILENCE -> 33;
+            case HEAL_BLOCK -> 38;
+            case PROVOKED -> 39;
+            case DAMAGE_REDUCTION -> 40;
+            case CRIT_DOWN -> 41;
+            case POISON -> 46;
+            case CURSE -> 48;
+            case REVIVE_BAN -> 52;
+            case HEAL_REDUCE -> 55;
+            case FREEZE -> 56;
+            case ACC_DOWN -> 58;
+            case BLIND -> 63;
+            case CHARM -> 64;
+            case YOKAI_MARK -> 65;
+            case MAGIC_GUARD_DOWN -> 69;
+            case SEAL -> 70;
+            case SPD_UP -> 72;
+            case GOD_SLAYER_MARK -> 74;
+            case MIKASA_MARK -> 75;
+            case SOUL_MARK -> 76;
+            case SHOCK -> 77;
+            case CRIT_RES_DRAIN -> 82;
+            case DAMAGE_GUARD -> 109;
+            case GEASS -> 116;
+            case REISHI_MARK -> 122;
+            case APOSTLE_MARK -> 132;
+            case TIME_STOP -> 140;
+            case ICE_FIELD -> 1024;
+            default -> 0;
+        };
     }
 
     /** Một tầng {Lời nguyền}: đếm ngược riêng, hết lượt thì bộc phát đúng một lần. */
@@ -94,12 +137,10 @@ public class CombatUnit {
         private final double value;
         private final CombatUnit source;
         private int remainingTurns;
-        private boolean skipNextTick;
 
-        CurseStack(double value, int remainingTurns, boolean skipNextTick, CombatUnit source) {
+        CurseStack(double value, int remainingTurns, CombatUnit source) {
             this.value = value;
             this.remainingTurns = remainingTurns;
-            this.skipNextTick = skipNextTick;
             this.source = source;
         }
 
@@ -173,8 +214,28 @@ public class CombatUnit {
             double asukaMarkCritResistDown,
             double asukaMarkDetonateHpPct,
             // Nội tại 4 liên quan biến hình (Asta Phản Ma Pháp / Songoku Chủng Tộc Hiếu Chiến)
-            boolean passive4Unlocked
-    ) { }
+            boolean passive4Unlocked,
+            TransformPassive passive4
+    ) {
+        public TransformKitSpec(TransformKind kind, boolean unlocked, String formName, String baseModelKey,
+                                String transformedModelKey, double triggerHpThreshold, int durationTurns,
+                                double healMaxHpPct, double shieldAtkMult, double atkBonusPct, double dmgBonusPct,
+                                double baseStanceDmgBonusPct, double dmgReductionPct, double lifeStealPct,
+                                boolean ccImmune, double reviveHpPct, SkillDefinition transformedSkill1,
+                                SkillDefinition transformedUltimate, double asukaBasicMult, double asukaMarkChance,
+                                double asukaMarkCritResistDown, double asukaMarkDetonateHpPct, boolean passive4Unlocked) {
+            this(kind, unlocked, formName, baseModelKey, transformedModelKey, triggerHpThreshold, durationTurns,
+                    healMaxHpPct, shieldAtkMult, atkBonusPct, dmgBonusPct, baseStanceDmgBonusPct, dmgReductionPct,
+                    lifeStealPct, ccImmune, reviveHpPct, transformedSkill1, transformedUltimate, asukaBasicMult,
+                    asukaMarkChance, asukaMarkCritResistDown, asukaMarkDetonateHpPct, passive4Unlocked, TransformPassive.NONE);
+        }
+    }
+
+    /** Số liệu theo cấp của nội tại 4: Asta 515194 (3 số đầu), Asuka 435174 (3 số sau). */
+    public record TransformPassive(double burnDamage, double critAtkPerStack, double critDamagePerStack,
+                                   double markChance, double markCritResistDown, double markDetonateHpPct) {
+        public static final TransformPassive NONE = new TransformPassive(0, 0, 0, 0, 0, 0);
+    }
 
     /** Phần cộng thẳng tạm thời ở đầu trận (tỉ lệ: 0.05 = 5%). */
     public record OpeningBuff(double atkPct, double accuracy, double critRate, double critResist) {
@@ -195,28 +256,37 @@ public class CombatUnit {
     private double entrySpdPct = 0.0;
     /** Buff đầu trận của Chiến Xa + Viện Quân: không thể thanh tẩy, không hiện icon (TAB_Buffer 201xxx/202xxx). */
     private OpeningBuff openingBuff = OpeningBuff.NONE;
+    /** Hiệu ứng sân suốt trận: % công cộng cho đúng hệ (Thế Giới Hỗn Loạn, TAB_Skill 51001..55001). */
+    private double fieldAtkPct = 0.0;
+    private Faction slayerFaction;
+    private double slayerPct;
+    private double healReceivedBonus;
     private final HeroTemplate template;
     private final int level;
     private final boolean boss;
 
-    private final long maxHp;
+    private long maxHp;
     private long currentHp;
-    private final long combatPower;
-    private final long baseAtk;
-    private final long baseDef;
-    private final int spd;
-    private final double critRate;
-    private final double critResist;
-    private final double critDamage;
-    private final double accuracy;
-    private final double dodge;
-    private final double armorPierce;
-    private final double damageBonus;
-    private final double damageReduction;
-    private final double effectHit;
-    private final double effectResist;
+    private long combatPower;
+    private long baseAtk;
+    private long baseDef;
+    private int spd;
+    private double critRate;
+    private double critResist;
+    private double critDamage;
+    private double accuracy;
+    private double dodge;
+    private double armorPierce;
+    private double damageBonus;
+    private double damageReduction;
+    private double effectHit;
+    private double effectResist;
     private final double lifeSteal;
-    private final double healBonus;
+    private double healBonus;
+    private final HeroStatsDto.Extra extra;
+    /** Trận giữa hai đội của người chơi: thuộc tính PvP (TAB_Attribute 121..126) có tác dụng. */
+    private boolean pvp;
+    private final HeroStatsDto initialStats;
     private final boolean talentsAppliedToStats;
     private final boolean passive2Unlocked;
     private final int skillLevel;
@@ -224,14 +294,14 @@ public class CombatUnit {
     private int skill2Cd;
     private int rampingAtkStacks;
     private double permanentAtkBonusPct;
-    private long shield;
 
     private final Map<StatusEffectType, ActiveStatus> statuses = new EnumMap<>(StatusEffectType.class);
+    /** Các thể buffer chạy từ kịch bản gốc, trạng thái rơi HP và khiên; giữ đúng thứ tự được gắn. */
+    private final List<Layer> layers = new ArrayList<>();
     private final Map<TalentCode, Integer> talents = new EnumMap<>(TalentCode.class);
     /** Các tầng Lời nguyền đang chờ bộc phát (TAB_Buffer Type 48, CoexistType 2 / CoexistValue 0: cộng dồn không giới hạn). */
     private final List<CurseStack> curseStacks = new ArrayList<>();
     private final List<CurseStack> expiredCurses = new ArrayList<>();
-    private boolean actingNow = false;
     private CurseKitSpec curseKit;
     private OriginalHeroExpansionService.CombatExtras expansionSkills;
     private Set<ExclusiveSkillCatalog.Passive> exclusivePassives = Set.of();
@@ -251,7 +321,6 @@ public class CombatUnit {
         final double value;
         int turns;
         int stacks = 1;
-        boolean skipNextTick;
 
         TimedMod(StatusEffectType type, String source, double value) {
             this.type = type;
@@ -262,7 +331,16 @@ public class CombatUnit {
     /** Chỉ số do nội tại riêng của tướng cộng thêm ({@link HeroPassiveEngine}). */
     public enum Stat {
         ATK, DEF, SPD, CRIT, CRIT_DMG, ACC, DODGE, DMG, PHYS_DMG, MAGIC_DMG, DR, PHYS_DR, MAGIC_DR,
-        CTRL_RES, CTRL_HIT, LIFE_STEAL, HEAL_RECV, ABN_GUARD, FLAT_GUARD_HP
+        CTRL_RES, CTRL_HIT, LIFE_STEAL, HEAL_RECV, ABN_GUARD, FLAT_GUARD_HP,
+        CRIT_RES, HEAL_OUT, HEAL_CRIT, HEAL_CRIT_DMG,
+        /** Giá trị cộng thẳng, không theo % chỉ số của người mang. */
+        ATK_FLAT, SPD_FLAT,
+        /** Phần tăng sát thương phải chịu: mọi loại / vật lý / ma pháp. */
+        TAKEN, PHYS_TAKEN, MAGIC_TAKEN,
+        /** Miễn giảm bạo thương, phản sát thương, hệ số kỹ năng cộng thêm khi đánh vào người mang. */
+        CRIT_GUARD, REFLECT, COEF_TAKEN,
+        /** Số lần mỗi hiệp không bị bạo kích (TAB_Effect Type 119). */
+        CRIT_BLOCK
     }
 
     /** Hiệu ứng nội tại không thể xua tan / thanh tẩy; trừ lượt khi sang hiệp mới. */
@@ -277,10 +355,13 @@ public class CombatUnit {
     public enum AttackKind { NONE, BASIC, SKILL1, ULTIMATE }
 
     static final String DEATH_DELAY_KEY = "DEATH_DELAY";
+    /** LastTime 99 / 9999 của bản gốc: giữ tới hết trận. */
+    static final int WHOLE_BATTLE_ROUNDS = 50;
 
     private AttackKind attackKind = AttackKind.NONE;
     private AttackKind lastCastKind = AttackKind.NONE;
     private final Set<CombatUnit> castTargets = new java.util.LinkedHashSet<>();
+    private final Map<CombatUnit, List<HeroPassiveEngine.HitDebuff>> hitDebuffs = new java.util.HashMap<>();
     private long castDamage;
     private int castHits;
     private long castSupportDamage;
@@ -289,7 +370,6 @@ public class CombatUnit {
     private boolean forceCrit;
     private long actionDamage;
     private boolean freyjaPending;
-    private boolean raphaelReviveUsed;
     /** Tử Vong Duyên Trì: phần HP âm phải trả khi hiệu quả kết thúc. */
     private long hpDebt;
 
@@ -301,21 +381,19 @@ public class CombatUnit {
     private boolean passivesOpened;
     private boolean passiveReviveUsed;
     private boolean firstSkill1Used;
-    private int nextRaphaelRound = 1;
+    private boolean battleSkillsOpened;
+    private boolean lastAttackCrit;
 
     private boolean resurrectionUsed = false;
     /** Đã phát DEATH và xử lý hạ gục (hồi sinh/Thánh Linh/Vinh Quang) — chặn xử lý lần 2 khi bị chia sát thương. */
     private boolean defeatResolved = false;
     /** Belldandy (445063 Lv2+): % lực công hồi cho cả đội khi Kết Giới Linh Hồn mất đi. */
     private double soulBarrierExpireHealPct = 0.0;
-    /** Mikasa {Bình tĩnh}: phần tăng bạo kích, chỉ có hiệu lực khi còn trạng thái CALM (giá trị trạng thái = miễn S.Thương). */
-    private double calmCritRate = 0.0;
     private boolean soulBarrierArmed = false;
     // ---- Trạng thái thiên phú gốc HVBV ----
     private final boolean magicDamage;
     /** Hiệu ứng thiên phú có thời hạn, không thể thanh tẩy / xóa (Miễn S.Thương, Anh Dũng, Chuyên Chú, Hồi Âm, Giáng Lâm). */
     private final Map<TalentCode, Integer> talentAuras = new EnumMap<>(TalentCode.class);
-    private final Set<TalentCode> talentAurasSkipNextTick = EnumSet.noneOf(TalentCode.class);
     private double passiveCounterChance = 0.50;
     private boolean guardianLifeUsed = false;
     private boolean holySpiritUsed = false;
@@ -343,11 +421,12 @@ public class CombatUnit {
     private int astaCritAtkTurns = 0;
     private int astaDevilDmgStacks = 0;
     private int astaDevilDmgTurns = 0;
-    // Ấn Ký Sứ Đồ của Asuka Langley (435173/435174): không thể thanh tẩy, tử vong không mất, tối đa 8 tầng
+    // Ấn Ký Sứ Đồ của Asuka Langley (435173/435174): không thể thanh tẩy, tử vong không mất, tối đa 10 tầng (TAB_Buffer.CoexistValue)
     private int apostleMarkStacks = 0;
     private double apostleCritResistDownPerStack = 0.0;
     private double apostleDetonateHpPct = 0.0;
     private long apostleSourceMaxHp = 0L;
+    /** Đang ở trong Lĩnh Vực của Gojo; phần tăng sát thương nằm ở chính Gojo (TAB_Effect Type 57), đồng đội không hưởng. */
     private double domainVulnerabilityBonus = 0.0;
     private int sixEyesDrTurns = 0;
     private double sixEyesDrTotal = 0.0;
@@ -410,6 +489,8 @@ public class CombatUnit {
         this.effectResist = stats.effectResist();
         this.lifeSteal = stats.lifeSteal();
         this.healBonus = stats.healBonus();
+        this.extra = stats.extra();
+        this.initialStats = stats;
         this.talentsAppliedToStats = talentsAppliedToStats;
         this.magicDamage = magicDamageOverride != null ? magicDamageOverride : HeroDamageType.isMagic(template);
         this.passive2Unlocked = tier >= 2;
@@ -418,11 +499,13 @@ public class CombatUnit {
         this.skill2Cd = 0;
         this.rampingAtkStacks = 0;
         this.permanentAtkBonusPct = 0.0;
-        this.shield = 0;
         if (unitTalents != null && !unitTalents.isEmpty()) {
             this.talents.putAll(unitTalents);
         }
     }
+
+    /** Chỉ số lúc vào trận, chưa tính hiệu ứng trong trận. */
+    public HeroStatsDto getInitialStats() { return initialStats; }
 
     public boolean isAlive() {
         return currentHp > 0;
@@ -448,7 +531,7 @@ public class CombatUnit {
         ActiveStatus atkUp = statuses.get(StatusEffectType.ATK_UP);
         ActiveStatus atkDown = statuses.get(StatusEffectType.ATK_DOWN);
         double upMult = 1.0 + (atkUp != null ? atkUp.getValue() : 0.0) + modValue(StatusEffectType.ATK_UP)
-                + openingBuff.atkPct() + Math.max(0.0, aura(Stat.ATK)) + HeroPassiveEngine.markAtkBonus(this);
+                + openingBuff.atkPct() + fieldAtkPct + Math.max(0.0, aura(Stat.ATK)) + HeroPassiveEngine.markAtkBonus(this);
         double downMult = Math.max(0.3, 1.0 - (atkDown != null ? atkDown.getValue() : 0.0) - modValue(StatusEffectType.ATK_DOWN)
                 - statusValue(StatusEffectType.REISHI_MARK) + Math.min(0.0, aura(Stat.ATK)));
         double auraMult = 1.0 + talentAuraValue(TalentCode.DESCEND);
@@ -459,16 +542,16 @@ public class CombatUnit {
             base = base * (1.0 + pctTalent) + flatTalent;
         }
         double transformAtk = (transformed && transformKit != null) ? transformKit.atkBonusPct() : 0.0;
-        double astaAtk = astaCritAtkTurns > 0 ? (astaCritAtkStacks * 0.04) : 0.0;
+        double astaAtk = astaCritAtkTurns > 0 ? (astaCritAtkStacks * transformKit.passive4().critAtkPerStack()) : 0.0;
         double mult = upMult * downMult * (1.0 + permanentAtkBonusPct + sixEyesAtkBonusTotal + transformAtk + astaAtk) * auraMult;
         double fromMaxHp = castEffect == null ? 0.0 : maxHp * castEffect.atkFromMaxHp;
-        return Math.round(base * mult + fromMaxHp);
+        return Math.round(base * mult + fromMaxHp + aura(Stat.ATK_FLAT));
     }
 
     public long getEffectiveDef() {
         ActiveStatus defUp = statuses.get(StatusEffectType.DEF_UP);
         ActiveStatus defDown = statuses.get(StatusEffectType.DEF_DOWN);
-        double upMult = 1.0 + (defUp != null ? defUp.getValue() : 0.0) + aura(Stat.DEF);
+        double upMult = Math.max(0.0, 1.0 + (defUp != null ? defUp.getValue() : 0.0) + aura(Stat.DEF));
         double downMult = Math.max(0.2, 1.0 - (defDown != null ? defDown.getValue() : 0.0) - modValue(StatusEffectType.DEF_DOWN));
         return Math.round(baseDef * upMult * downMult);
     }
@@ -476,18 +559,17 @@ public class CombatUnit {
     public int getEffectiveSpd() {
         ActiveStatus spdUp = statuses.get(StatusEffectType.SPD_UP);
         ActiveStatus spdDown = statuses.get(StatusEffectType.SPD_DOWN);
-        double upMult = 1.0 + (spdUp != null ? spdUp.getValue() : 0.0) + entrySpdPct + aura(Stat.SPD);
+        double upMult = Math.max(0.3, 1.0 + (spdUp != null ? spdUp.getValue() : 0.0) + entrySpdPct + aura(Stat.SPD));
         double downMult = spdDown != null ? Math.max(0.3, 1.0 - spdDown.getValue()) : 1.0;
         downMult = Math.max(0.3, downMult - statusValue(StatusEffectType.ICE_FIELD));
-        return (int) Math.max(1L, Math.round(spd * upMult * downMult + modValue(StatusEffectType.SPD_UP)));
+        return (int) Math.max(1L, Math.round(spd * upMult * downMult + modValue(StatusEffectType.SPD_UP) + aura(Stat.SPD_FLAT)));
     }
 
     public double getEffectiveCritRate() {
         ActiveStatus critUp = statuses.get(StatusEffectType.CRIT_UP);
         double val = critRate + openingBuff.critRate() + (critUp != null ? critUp.getValue() : 0.0) - statusValue(StatusEffectType.CRIT_DOWN)
                 + modValue(StatusEffectType.CRIT_UP) + (castEffect == null ? 0.0 : castEffect.crit)
-                + (hasCritWithPowerTalent() ? 0.15 : 0.0) + aura(Stat.CRIT)
-                + (hasStatus(StatusEffectType.CALM) ? calmCritRate : 0.0);
+                + (hasCritWithPowerTalent() ? 0.15 : 0.0) + aura(Stat.CRIT);
         for (CombatUnit foe : opponents) {
             if (foe.isAlive()) val += foe.critResistDrainedBy(this);
         }
@@ -498,7 +580,7 @@ public class CombatUnit {
     }
 
     public double getEffectiveCritResist() {
-        double val = critResist + openingBuff.critResist();
+        double val = critResist + openingBuff.critResist() + aura(Stat.CRIT_RES);
         if (!talentsAppliedToStats) {
             int g = getTalentGrade(TalentCode.CRIT_WARD);
             if (g > 0) val += TalentCode.CRIT_WARD.getPrimaryValue(g);
@@ -507,10 +589,11 @@ public class CombatUnit {
             val -= apostleMarkStacks * apostleCritResistDownPerStack;
         }
         for (StatusEffectType type : List.of(StatusEffectType.REISHI_MARK, StatusEffectType.CRIT_RES_DRAIN)) {
-            ActiveStatus drain = statuses.get(type);
+            ActiveStatus drain = getStatus(type);
             if (drain != null) val -= critResistDrainedBy(drain.getSourceUnit());
         }
-        return Math.max(0.0, Math.min(0.60, val));
+        // Bị giảm quá mức đang có thì thành dễ bị bạo kích hơn (415141 mô tả giảm 15% kháng bạo là "thêm 15% bạo kích")
+        return Math.max(Math.min(0.0, aura(Stat.CRIT_RES)), Math.min(0.60, val));
     }
 
     public double getEffectiveCritDamage() {
@@ -587,7 +670,7 @@ public class CombatUnit {
             }
         }
         if (astaDevilDmgTurns > 0 && astaDevilDmgStacks > 0) {
-            val += astaDevilDmgStacks * 0.06;
+            val += astaDevilDmgStacks * transformKit.passive4().critDamagePerStack();
         }
         return Math.max(0.0, Math.min(1.50, val));
     }
@@ -622,19 +705,45 @@ public class CombatUnit {
     }
 
     public double getEffectiveHealBonus() {
-        double val = healBonus + (castEffect == null ? 0.0 : castEffect.heal);
+        double val = healBonus + (castEffect == null ? 0.0 : castEffect.heal) + aura(Stat.HEAL_OUT);
         if (!talentsAppliedToStats) {
             int g = getTalentGrade(TalentCode.SACRED_MEND);
             if (g > 0) val += TalentCode.SACRED_MEND.getPrimaryValue(g);
         }
-        return Math.max(0.0, Math.min(1.00, val));
+        return Math.max(Math.min(0.0, aura(Stat.HEAL_OUT)), Math.min(1.00, val));
+    }
+
+    /** Phần chịu thêm sát thương theo loại đòn (TAB_Effect Type 16 / 51), Ấn Ký Yêu Lực gắn từ nội tại tính chung ở đây. */
+    double getTypedDamageTaken(boolean magic) {
+        return 1.0 + (magic ? aura(Stat.MAGIC_TAKEN) : aura(Stat.PHYS_TAKEN) + statusValue(StatusEffectType.YOKAI_MARK));
+    }
+
+    double getStat(Stat stat) { return aura(stat); }
+
+    /** Hiệp Trợ cùng loại chỉ một cái có hiệu lực (TAB_EffectShow[85]). */
+    ActiveStatus strongestGuard() {
+        ActiveStatus best = statuses.get(StatusEffectType.DAMAGE_GUARD);
+        for (Layer l : layers) {
+            if (l.show == StatusEffectType.DAMAGE_GUARD && l.source != null && l.source.isAlive() && (best == null || l.value >= best.value)) {
+                best = new ActiveStatus(l.rounds, l.value, l.source);
+            }
+        }
+        return best;
+    }
+
+    /** Thẻ {Tăng Kháng Bạo}: chặn một lần bị bạo kích mỗi hiệp. */
+    boolean blockCrit() {
+        for (Layer l : layers) {
+            if (l.stats.containsKey(Stat.CRIT_BLOCK)) {
+                layers.remove(l);
+                return true;
+            }
+        }
+        return false;
     }
 
     public double getDamageTakenMultiplier() {
-        double mult = hasStatus(StatusEffectType.FREEZE) ? 1.15 : 1.0;
-        if (domainVulnerabilityBonus > 0.0) {
-            mult *= (1.0 + domainVulnerabilityBonus);
-        }
+        double mult = Math.max(0.0, 1.0 + aura(Stat.TAKEN));
         return mult;
     }
 
@@ -649,16 +758,14 @@ public class CombatUnit {
     public double getDirectDamageReductionMultiplier(boolean magicDamageTaken, double extraReductionPct) {
         double dr = damageReduction + extraReductionPct + aura(Stat.DR)
                 + aura(magicDamageTaken ? Stat.MAGIC_DR : Stat.PHYS_DR);
-        if (magicDamageTaken) dr -= statusValue(StatusEffectType.MAGIC_GUARD_DOWN) + statusValue(StatusEffectType.GEASS);
+        if (magicDamageTaken) dr -= statusValue(StatusEffectType.MAGIC_GUARD_DOWN);
         ActiveStatus extraReduction = statuses.get(StatusEffectType.DAMAGE_REDUCTION);
         if (extraReduction != null) dr += extraReduction.getValue();
-        dr += statusValue(StatusEffectType.CALM);
         dr += modValue(StatusEffectType.DAMAGE_REDUCTION) - modValue(StatusEffectType.GUARD_DOWN);
         if (!magicDamageTaken) {
             dr += modValue(StatusEffectType.PHYS_GUARD_UP) - modValue(StatusEffectType.PHYS_GUARD_DOWN);
         }
-        ActiveStatus soulBarrier = statuses.get(StatusEffectType.DAMAGE_SHARE);
-        if (magicDamageTaken && soulBarrier != null) dr += soulBarrier.getValue();
+        if (magicDamageTaken) dr += statusValue(StatusEffectType.DAMAGE_SHARE);
         // Miễn S.Thương: đầu trận +Miễn sát thương 4 lượt, không thể thanh tẩy
         dr += talentAuraValue(TalentCode.START_GUARD);
         if (sixEyesDrTurns > 0 && sixEyesDrTotal > 0.0) {
@@ -699,15 +806,8 @@ public class CombatUnit {
 
     // ---- Hiệu ứng thiên phú có thời hạn (không thể thanh tẩy) ----
     public void startTalentAura(TalentCode code, int turns) {
-        startTalentAura(code, turns, false);
-    }
-
-    public void startTalentAura(TalentCode code, int turns, boolean skipNextTick) {
         if (getTalentGrade(code) > 0 && turns > 0) {
             talentAuras.put(code, turns);
-            if (skipNextTick) {
-                talentAurasSkipNextTick.add(code);
-            }
         }
     }
 
@@ -898,8 +998,8 @@ public class CombatUnit {
         this.transformRemainingTurns = 0;
     }
 
-    /** Giảm 1 lượt biến hình cuối lượt (Goku / Asta); trả về true nếu vừa hết thời hạn cần hồi nguyên dạng. */
-    public boolean tickTimedTransformEndOfTurn() {
+    /** Giảm 1 lượt biến hình ở cuối hiệp (Goku / Asta); trả về true nếu vừa hết thời hạn cần hồi nguyên dạng. */
+    public boolean tickTimedTransform() {
         if (!transformed || transformKit == null) {
             return false;
         }
@@ -937,7 +1037,7 @@ public class CombatUnit {
     }
 
     public int addApostleMark(CombatUnit asukaSource, double critResistDown, double detonateHpPct) {
-        this.apostleMarkStacks = Math.min(8, this.apostleMarkStacks + 1);
+        this.apostleMarkStacks = Math.min(10, this.apostleMarkStacks + 1);
         this.apostleCritResistDownPerStack = Math.max(this.apostleCritResistDownPerStack, critResistDown);
         this.apostleDetonateHpPct = Math.max(this.apostleDetonateHpPct, detonateHpPct);
         if (asukaSource != null) {
@@ -1013,8 +1113,6 @@ public class CombatUnit {
 
     public void markDefeatResolved() { this.defeatResolved = true; }
 
-    void setCalmCritRate(double rate) { this.calmCritRate = Math.max(0.0, rate); }
-
     public double getSoulBarrierExpireHealPct() { return soulBarrierExpireHealPct; }
 
     public void setSoulBarrierExpireHealPct(double pct) { this.soulBarrierExpireHealPct = Math.max(0.0, pct); }
@@ -1028,7 +1126,8 @@ public class CombatUnit {
         this.hpDebt = 0L;
         this.currentHp = Math.min(maxHp, Math.max(1L, hpAmount));
         this.soulPending = false;
-        cleanseDebuffs(10);
+        cleanseDebuffs(99);
+        layers.removeIf(l -> l.rounds < WHOLE_BATTLE_ROUNDS);
         // Chỉ hiệu ứng "duy trì đến khi trận đấu kết thúc" còn lại sau khi hồi sinh; Giải Phóng Thần Lực ghi rõ không kế thừa
         passiveAuras.values().removeIf(a -> a.rounds < 50 || a.show == StatusEffectType.DIVINE_RELEASE);
         for (StatusEffectType type : StatusEffectType.values()) {
@@ -1068,17 +1167,20 @@ public class CombatUnit {
 
     /** Tổng số tầng debuff đang mang (DoT và Lời nguyền tính theo tầng). */
     public int countDebuffLayers() {
-        int layers = 0;
+        int count = 0;
         for (Map.Entry<StatusEffectType, ActiveStatus> e : statuses.entrySet()) {
             if (e.getKey().isBuff()) continue;
-            layers += e.getKey() == StatusEffectType.CURSE ? curseStacks.size() : e.getValue().getStacks();
+            count += e.getKey() == StatusEffectType.CURSE ? curseStacks.size() : e.getValue().getStacks();
         }
-        return layers;
+        for (Layer l : layers) if (l.debuff()) count += l.stacks;
+        return count;
     }
 
     private double statusValue(StatusEffectType type) {
         ActiveStatus s = statuses.get(type);
-        return s == null ? 0.0 : s.getValue();
+        double sum = s == null ? 0.0 : s.getValue();
+        for (Layer l : layers) if (l.show == type) sum += l.value * l.stacks;
+        return sum;
     }
 
     public void setExpansionSkills(OriginalHeroExpansionService.CombatExtras extras) {
@@ -1094,9 +1196,9 @@ public class CombatUnit {
     private double critResistDrainedBy(CombatUnit caster) {
         if (caster == null || !caster.isAlive()) return 0.0;
         double sum = 0.0;
-        ActiveStatus drain = statuses.get(StatusEffectType.CRIT_RES_DRAIN);
+        ActiveStatus drain = getStatus(StatusEffectType.CRIT_RES_DRAIN);
         if (drain != null && drain.getSourceUnit() == caster) sum += drain.getValue() * drain.getStacks();
-        ActiveStatus mark = statuses.get(StatusEffectType.REISHI_MARK);
+        ActiveStatus mark = getStatus(StatusEffectType.REISHI_MARK);
         if (mark != null && mark.getSourceUnit() == caster) sum += 0.05; // TAB_Effect[61503113]
         return sum;
     }
@@ -1159,7 +1261,7 @@ public class CombatUnit {
      * khác nguồn thì cộng dồn. HUD vẫn thấy trạng thái cùng loại.
      */
     public boolean addTimedMod(StatusEffectType type, String source, double value, int turns, int stackCap) {
-        if (!type.isBuff() && hasStatus(StatusEffectType.IMMUNITY)) {
+        if (!type.isBuff() && blocksDebuff(type.isCrowdControl(), typeCode(type))) {
             return false;
         }
         TimedMod mod = timedMods.stream().filter(m -> m.type == type && m.source.equals(source)).findFirst().orElse(null);
@@ -1170,8 +1272,7 @@ public class CombatUnit {
             mod.stacks = Math.min(Math.max(1, stackCap), mod.stacks + 1);
         }
         mod.turns = turns;
-        mod.skipNextTick = actingNow;
-        statuses.putIfAbsent(type, new ActiveStatus(turns, 0.0, actingNow));
+        statuses.putIfAbsent(type, new ActiveStatus(turns, 0.0));
         return true;
     }
 
@@ -1181,12 +1282,7 @@ public class CombatUnit {
 
     private void tickTimedMods() {
         for (var it = timedMods.iterator(); it.hasNext(); ) {
-            TimedMod m = it.next();
-            if (m.skipNextTick) {
-                m.skipNextTick = false;
-            } else if (--m.turns <= 0) {
-                it.remove();
-            }
+            if (--it.next().turns <= 0) it.remove();
         }
     }
 
@@ -1210,9 +1306,34 @@ public class CombatUnit {
         return talentPrimary(TalentCode.ODD_GUARD) + aid + aura(Stat.ABN_GUARD);
     }
 
+    void setPvp(boolean pvp) { this.pvp = pvp; }
+
+    /** Thuộc tính gốc tách riêng, cộng cùng chỗ với buff cùng loại. */
+    private double innate(Stat stat) {
+        double v = switch (stat) {
+            case PHYS_DR -> extra.physReduction();
+            case MAGIC_DR -> extra.magicReduction();
+            case HEAL_RECV -> extra.healReceived();
+            case CRIT_GUARD -> extra.critGuard();
+            case ABN_GUARD -> extra.abnormalGuard();
+            default -> 0.0;
+        };
+        if (!pvp) return v;
+        return v + switch (stat) {
+            case DMG -> extra.pvpDamage();
+            case DR -> extra.pvpReduction();
+            case CTRL_HIT -> extra.pvpControl();
+            case CTRL_RES -> extra.pvpControlResist();
+            case CRIT -> extra.pvpCrit();
+            case CRIT_RES -> extra.pvpCritResist();
+            default -> 0.0;
+        };
+    }
+
     private double aura(Stat stat) {
-        double sum = 0.0;
+        double sum = innate(stat);
         for (PassiveAura a : passiveAuras.values()) sum += a.stats.getOrDefault(stat, 0.0) * a.stacks;
+        for (Layer l : layers) sum += l.stats.getOrDefault(stat, 0.0) * l.stacks;
         return sum;
     }
 
@@ -1231,7 +1352,21 @@ public class CombatUnit {
         return grew;
     }
 
+    /** Kỹ năng trận của Thẻ Tarot, Máy Dẫn Lực, Thế Thân (TAB_Skill.id). */
+    List<Integer> battleSkills() { return expansionSkills == null ? List.of() : expansionSkills.battleSkills(); }
+
+    boolean markBattleSkillsOpened() { return !battleSkillsOpened && (battleSkillsOpened = true); }
+
+    boolean lastAttackCrit() { return lastAttackCrit; }
+
     boolean hasFollowedUp(TalentCode code) { return followUpsThisTurn.contains(code); }
+
+    private RunRelicKit relicKit;
+
+    /** Vật phẩm của chặng (Chip Xeno, Di vật Mê Cung); null nếu không có. */
+    RunRelicKit getRelicKit() { return relicKit; }
+
+    void setRelicKit(RunRelicKit relicKit) { this.relicKit = relicKit; }
 
     AttackKind getAttackKind() { return attackKind; }
 
@@ -1239,12 +1374,20 @@ public class CombatUnit {
         attackKind = kind;
         lastCastKind = kind;
         castTargets.clear();
+        hitDebuffs.clear();
         castDamage = 0L;
         castHits = 0;
         castSupportDamage = 0L;
+        lastAttackCrit = false;
     }
 
     void endAttack() { attackKind = AttackKind.NONE; }
+
+    boolean hasHitDebuffs(CombatUnit target) { return hitDebuffs.containsKey(target); }
+
+    void putHitDebuffs(CombatUnit target, List<HeroPassiveEngine.HitDebuff> list) { hitDebuffs.put(target, list); }
+
+    List<HeroPassiveEngine.HitDebuff> takeHitDebuffs(CombatUnit target) { return hitDebuffs.remove(target); }
 
     AttackKind getLastCastKind() { return lastCastKind; }
 
@@ -1253,6 +1396,7 @@ public class CombatUnit {
         long effective = Math.min(damage, target.getCurrentHp() + target.getShield());
         if (crit) critDamageDealt += effective;
         if (attackKind == AttackKind.NONE) return;
+        lastAttackCrit |= crit;
         if (target.getTemplate().role() == com.academy.arena.domain.enums.HeroRole.SUPPORT) castSupportDamage += effective;
         castTargets.add(target);
         castDamage += damage;
@@ -1288,10 +1432,6 @@ public class CombatUnit {
         actionDamage = 0L;
         return d;
     }
-
-    boolean isRaphaelReviveUsed() { return raphaelReviveUsed; }
-
-    void markRaphaelReviveUsed() { raphaelReviveUsed = true; }
 
     boolean isFreyjaPending() { return freyjaPending; }
 
@@ -1334,12 +1474,6 @@ public class CombatUnit {
 
     boolean markFirstSkill1() { return !firstSkill1Used && (firstSkill1Used = true); }
 
-    boolean raphaelReady(int round, int interval) {
-        if (round < nextRaphaelRound) return false;
-        nextRaphaelRound = round + interval;
-        return true;
-    }
-
     /** Luffy — Haki Vũ Trang: mỗi đòn giảm cố định một lượng theo % HP tối đa. */
     long getFlatGuard() { return Math.round(maxHp * aura(Stat.FLAT_GUARD_HP)); }
 
@@ -1354,9 +1488,6 @@ public class CombatUnit {
 
     public void setCurseKit(CurseKitSpec curseKit) { this.curseKit = curseKit; }
 
-    /** Đánh dấu đơn vị đang trong lượt của mình: lời nguyền dính phải lúc này chưa tính lượt hiện tại. */
-    public void setActingNow(boolean actingNow) { this.actingNow = actingNow; }
-
     public int getCurseStackCount() { return curseStacks.size(); }
 
     /** Gỡ toàn bộ lời nguyền đang có để kích nổ ngay. */
@@ -1366,7 +1497,7 @@ public class CombatUnit {
         return taken;
     }
 
-    /** Các tầng vừa hết lượt sau {@link #tickStatusesEndOfTurn()}, chờ engine cho bộc phát. */
+    /** Các tầng vừa hết hiệp sau {@link #tickStatusesEndOfRound()}, chờ engine cho bộc phát. */
     public List<CurseStack> drainExpiredCurses() {
         List<CurseStack> due = List.copyOf(expiredCurses);
         expiredCurses.clear();
@@ -1376,9 +1507,7 @@ public class CombatUnit {
     private void tickCurses() {
         for (var it = curseStacks.iterator(); it.hasNext(); ) {
             CurseStack stack = it.next();
-            if (stack.skipNextTick) {
-                stack.skipNextTick = false;
-            } else if (--stack.remainingTurns <= 0) {
+            if (--stack.remainingTurns <= 0) {
                 it.remove();
                 expiredCurses.add(stack);
             }
@@ -1390,7 +1519,7 @@ public class CombatUnit {
 
     /** Xóa ngẫu nhiên tối đa {@code count} loại debuff. */
     public List<StatusEffectType> cleanseRandomDebuffs(int count, Random rng) {
-        return removeRandom(statuses.keySet().stream().filter(t -> !t.isBuff() && !t.isUncleansable()).toList(), count, rng);
+        return removeRandom(cleansableTypes(), count, rng);
     }
 
     /**
@@ -1398,9 +1527,8 @@ public class CombatUnit {
      * Danh sách loại buff gốc cũng không có 38 (Cấm Trị Liệu).
      */
     public List<StatusEffectType> cleanseOneNonControlDebuffExceptCurse(Random rng) {
-        return removeRandom(statuses.keySet().stream()
-                .filter(t -> !t.isBuff() && !t.isCrowdControl() && !t.isUncleansable()
-                        && t != StatusEffectType.CURSE && t != StatusEffectType.HEAL_BLOCK)
+        return removeRandom(cleansableTypes().stream()
+                .filter(t -> !t.isCrowdControl() && t != StatusEffectType.CURSE && t != StatusEffectType.HEAL_BLOCK)
                 .toList(), 1, rng);
     }
 
@@ -1408,12 +1536,13 @@ public class CombatUnit {
         List<StatusEffectType> pool = new ArrayList<>(candidates);
         Collections.shuffle(pool, rng);
         List<StatusEffectType> removed = new ArrayList<>(pool.subList(0, Math.min(count, pool.size())));
-        removed.forEach(this::removeStatus);
+        removed.forEach(this::cleanse);
         return removed;
     }
 
     public boolean hasAnyDebuff() {
         return statuses.keySet().stream().anyMatch(t -> !t.isBuff())
+                || layers.stream().anyMatch(Layer::debuff)
                 || passiveAuras.values().stream().anyMatch(a -> a.show != null && !a.show.isBuff());
     }
 
@@ -1429,16 +1558,15 @@ public class CombatUnit {
 
     public long applyDamage(long rawDamage, boolean ignoreShield) {
         long remaining = Math.max(1L, rawDamage);
-        if (shield > 0L && !ignoreShield) {
-            long absorbed = Math.min(shield, remaining);
-            shield -= absorbed;
+        for (Layer l : ignoreShield ? List.<Layer>of() : List.copyOf(layers)) {
+            if (l.show != StatusEffectType.SHIELD || remaining <= 0L) continue;
+            long absorbed = Math.min((long) l.value, remaining);
+            l.value -= absorbed;
             remaining -= absorbed;
-            if (shield == 0L) {
-                statuses.remove(StatusEffectType.SHIELD);
-            }
+            if (l.value < 1.0) layers.remove(l);
         }
         long hpLoss = Math.min(currentHp, remaining);
-        if (remaining >= currentHp && currentHp > 0L && hasAura(DEATH_DELAY_KEY)) {
+        if (remaining > 0L && remaining >= currentHp && currentHp > 0L && hasAura(DEATH_DELAY_KEY)) {
             hpLoss = currentHp - 1L;
             hpDebt += remaining - hpLoss;
         }
@@ -1451,7 +1579,7 @@ public class CombatUnit {
         if (!isAlive() || hasStatus(StatusEffectType.HEAL_BLOCK)) {
             return 0L;
         }
-        double mult = 1.0 + talentPrimary(TalentCode.SACRED_MEND) + aura(Stat.HEAL_RECV);
+        double mult = 1.0 + talentPrimary(TalentCode.SACRED_MEND) + aura(Stat.HEAL_RECV) + healReceivedBonus;
         ActiveStatus healReduce = statuses.get(StatusEffectType.HEAL_REDUCE);
         if (healReduce != null) {
             mult *= Math.max(0.0, 1.0 - healReduce.getValue());
@@ -1465,58 +1593,124 @@ public class CombatUnit {
         return gained;
     }
 
+    /** Mỗi lần tạo khiên là một lớp riêng (TAB_Buffer Type 32, CoexistType 2). */
     public void applyShield(long amount, int duration) {
-        applyShield(amount, duration, false);
-    }
-
-    public void applyShield(long amount, int duration, boolean skipNextTick) {
-        if (amount <= 0L) {
-            return;
-        }
-        this.shield = Math.max(this.shield, amount);
-        ActiveStatus existing = statuses.get(StatusEffectType.SHIELD);
-        if (existing != null) {
-            existing.setRemainingTurns(Math.max(existing.getRemainingTurns(), duration));
-            existing.setValue(this.shield);
-            if (skipNextTick) {
-                existing.markSkipNextTick();
-            }
-        } else {
-            statuses.put(StatusEffectType.SHIELD, new ActiveStatus(duration, this.shield, skipNextTick));
+        if (amount > 0L) {
+            layers.add(new Layer(null, StatusEffectType.SHIELD, duration, amount, Map.of(), null));
         }
     }
 
     public boolean applyStatus(StatusEffectType type, int duration, double value) {
-        return applyStatus(type, duration, value, false, null);
+        return applyStatus(type, duration, value, null);
     }
 
-    /** Áp dụng buff nhưng không ghi đè giá trị yếu hơn lên buff cùng loại đang tồn tại (VD: Vinh Quang). */
-    public boolean applyStatusKeepStronger(StatusEffectType type, int duration, double value) {
-        return applyStatus(type, duration, value, false, null);
+    /** Mất tác dụng vì miễn nhiễm, miễn khống chế, hoặc bị {Kháng} / {Triệt tiêu Debuff} chặn (tốn 1 lần chặn). */
+    private boolean blocksDebuff(boolean control, int typeCode) {
+        if (hasStatus(StatusEffectType.IMMUNITY)
+                || control && (isTransformCcImmune() || hasStatus(StatusEffectType.CALM))) {
+            return true;
+        }
+        for (Layer l : layers) {
+            if (l.show != StatusEffectType.NULLIFY || l.value < 1.0) continue;
+            int[] params = l.def.effect(135).params();
+            for (int i = 2; i < params.length; i++) {
+                if (params[i] == typeCode) {
+                    if (--l.value < 1.0) layers.remove(l);
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
-    public boolean applyStatus(StatusEffectType type, int duration, double value, boolean skipNextTick) {
-        return applyStatus(type, duration, value, skipNextTick, null);
+    /** Gắn một thể buffer theo CoexistType của bản gốc. */
+    boolean addLayer(Layer layer) {
+        if (layer.debuff() && layer.show != null
+                && blocksDebuff(layer.show.isCrowdControl(), layer.type())) {
+            return false;
+        }
+        CombatScript.Buffer def = layer.def;
+        if (def != null) {
+            switch (def.coexist()) {
+                case 1 -> layers.removeIf(l -> l.def != null && l.def.id() == def.id());
+                case 3, 6 -> layers.removeIf(l -> l.def != null && l.def.type() == def.type());
+                case 5 -> {
+                    Layer same = layers.stream().filter(l -> l.def != null && l.def.id() == def.id()).findFirst().orElse(null);
+                    if (same != null) {
+                        same.stacks = Math.min(Math.max(1, def.coexistValue()), same.stacks + 1);
+                        same.rounds = layer.rounds;
+                        return true;
+                    }
+                }
+                default -> {
+                    if (def.coexistValue() > 0) {
+                        List<Layer> same = layers.stream().filter(l -> l.def != null && l.def.id() == def.id()).toList();
+                        if (same.size() >= def.coexistValue()) layers.remove(same.get(0));
+                    }
+                }
+            }
+        }
+        layers.add(layer);
+        return true;
     }
 
-    public boolean applyStatus(StatusEffectType type, int duration, double value, boolean skipNextTick, CombatUnit sourceUnit) {
+    List<Layer> layers() { return layers; }
+
+    void removeLayer(Layer layer) { layers.remove(layer); }
+
+    /** Đang mang buffer thuộc TAB_Buffer.Type này. */
+    boolean carriesType(int type) {
+        return layers.stream().anyMatch(l -> l.type() == type)
+                || statuses.keySet().stream().anyMatch(t -> typeCode(t) == type)
+                || passiveAuras.values().stream().anyMatch(a -> typeCode(a.show) == type);
+    }
+
+    /** Số tầng của một trạng thái, kể cả ấn ký do nội tại gắn. */
+    int stacksOf(int type) {
+        int n = layers.stream().filter(l -> l.type() == type).mapToInt(l -> l.stacks).sum();
+        for (PassiveAura a : passiveAuras.values()) if (typeCode(a.show) == type) n += a.stacks;
+        return n;
+    }
+
+    /** Số tầng debuff thanh tẩy được (TAB_Buffer.Flag 2). */
+    int cleansableStacks() {
+        int n = curseStacks.size();
+        for (Map.Entry<StatusEffectType, ActiveStatus> e : statuses.entrySet()) {
+            if (e.getKey() != StatusEffectType.CURSE && !e.getKey().isBuff() && !uncleansable(e.getKey())) n += e.getValue().getStacks();
+        }
+        for (Layer l : layers) if (l.cleansable()) n += l.stacks;
+        return n;
+    }
+
+    /** TAB_Effect Type 52: gỡ mọi buffer thuộc loại này, kể cả loại không thể thanh tẩy. */
+    int removeType(int type) {
+        int before = layers.size() + statuses.size() + passiveAuras.size();
+        layers.removeIf(l -> l.type() == type);
+        for (StatusEffectType t : List.copyOf(statuses.keySet())) if (typeCode(t) == type) removeStatus(t);
+        passiveAuras.values().removeIf(a -> typeCode(a.show) == type);
+        return before - layers.size() - statuses.size() - passiveAuras.size();
+    }
+
+    public boolean applyStatus(StatusEffectType type, int duration, double value, CombatUnit sourceUnit) {
         if (type == null) {
             return false;
         }
-        if (!type.isBuff() && hasStatus(StatusEffectType.IMMUNITY)) {
-            return false;
-        }
-        if (!type.isBuff() && type.isCrowdControl() && (isTransformCcImmune() || hasStatus(StatusEffectType.CALM))) {
+        if (!type.isBuff() && blocksDebuff(type.isCrowdControl(), typeCode(type))) {
             return false;
         }
         if (type == StatusEffectType.SHIELD) {
-            applyShield(Math.round(value), duration, skipNextTick);
+            applyShield(Math.round(value), duration);
             return true;
         }
         if (type == StatusEffectType.CURSE) {
-            // Mỗi lần dính là một tầng riêng: giữ nguyên giá trị, nguồn và số lượt của các tầng cũ.
-            curseStacks.add(new CurseStack(value, Math.max(1, duration), skipNextTick || actingNow, sourceUnit));
-            statuses.putIfAbsent(type, new ActiveStatus(duration, value, false, sourceUnit));
+            // Mỗi lần dính là một tầng riêng: giữ nguyên giá trị, nguồn và số hiệp của các tầng cũ.
+            curseStacks.add(new CurseStack(value, Math.max(1, duration), sourceUnit));
+            statuses.putIfAbsent(type, new ActiveStatus(duration, value, sourceUnit));
+            return true;
+        }
+        if (type.isDamageOverTime() && type != StatusEffectType.INNER_BLEED) {
+            // TAB_Buffer Type 21 / 46, CoexistType 2: mỗi lần dính là một thể riêng, đếm hiệp riêng
+            layers.add(new Layer(null, type, duration, value, Map.of(), sourceUnit));
             return true;
         }
         ActiveStatus cur = statuses.get(type);
@@ -1531,41 +1725,37 @@ public class CombatUnit {
             cur.stacks = Math.min(5, cur.stacks + 1); // TAB_Skill 415123: tối đa bị hấp thu 5 lần
             return true;
         }
-        if (type == StatusEffectType.INNER_BLEED && cur != null) {
-            // TAB_EffectShow[3]: không thể cộng dồn
-            cur.setRemainingTurns(Math.max(cur.getRemainingTurns(), duration));
-            cur.setValue(Math.max(cur.getValue(), value));
-            return true;
-        }
-        if (type.isDamageOverTime()) {
-            if (cur != null) {
-                cur.setStacks(cur.getStacks() + 1);
-                cur.setRemainingTurns(Math.max(cur.getRemainingTurns(), duration));
-                if (value >= cur.getValue()) {
-                    cur.setValue(value);
-                    cur.setSourceUnit(sourceUnit);
-                } else if (cur.getSourceUnit() == null) {
-                    cur.setSourceUnit(sourceUnit);
-                }
-                return true;
-            }
-            statuses.put(type, new ActiveStatus(duration, value, skipNextTick, sourceUnit));
-            return true;
-        }
         if (cur != null) {
             // Không hạ cấp giá trị mạnh hơn hoặc rút ngắn thời gian của buff/debuff đang tồn tại
-            cur.setRemainingTurns(Math.max(cur.getRemainingTurns(), duration));
-            if (sourceUnit != null && (cur.getSourceUnit() == null || !cur.getSourceUnit().isAlive() || value >= cur.getValue())) {
-                cur.setSourceUnit(sourceUnit);
+            cur.remainingTurns = Math.max(cur.remainingTurns, duration);
+            if (sourceUnit != null && (cur.sourceUnit == null || !cur.sourceUnit.isAlive() || value >= cur.value)) {
+                cur.sourceUnit = sourceUnit;
             }
-            cur.setValue(Math.max(cur.getValue(), value));
-            if (skipNextTick) {
-                cur.markSkipNextTick();
-            }
+            cur.value = Math.max(cur.value, value);
             return true;
         }
-        statuses.put(type, new ActiveStatus(duration, value, skipNextTick, sourceUnit));
+        statuses.put(type, new ActiveStatus(duration, value, sourceUnit));
         return true;
+    }
+
+    /** Nội Thương của DIO (TAB_Buffer.Flag 0) không thể thanh tẩy; của Akuma (Flag 2) thì được. */
+    private boolean uncleansable(StatusEffectType type) {
+        if (type != StatusEffectType.INNER_BLEED) return type.isUncleansable();
+        CombatUnit source = statuses.get(type).getSourceUnit();
+        return source != null && source.passive(625044) != null;
+    }
+
+    private List<StatusEffectType> cleansableTypes() {
+        Set<StatusEffectType> types = EnumSet.noneOf(StatusEffectType.class);
+        for (StatusEffectType t : statuses.keySet()) if (!t.isBuff() && !uncleansable(t)) types.add(t);
+        for (Layer l : layers) if (l.show != null && l.cleansable()) types.add(l.show);
+        return List.copyOf(types);
+    }
+
+    /** Gỡ phần thanh tẩy được của một loại debuff; thể "không thể thanh tẩy" vẫn còn. */
+    private void cleanse(StatusEffectType type) {
+        layers.removeIf(l -> l.show == type && l.cleansable());
+        removeLegacy(type);
     }
 
     public List<StatusEffectType> cleanseDebuffs(int maxCount) {
@@ -1573,15 +1763,14 @@ public class CombatUnit {
             return List.of();
         }
         List<StatusEffectType> removed = new ArrayList<>();
-        List<StatusEffectType> debuffs = statuses.keySet().stream()
-                .filter(t -> !t.isBuff() && !t.isUncleansable())
+        List<StatusEffectType> debuffs = cleansableTypes().stream()
                 .sorted((a, b) -> Boolean.compare(b.isCrowdControl(), a.isCrowdControl()))
                 .toList();
         for (StatusEffectType t : debuffs) {
             if (removed.size() >= maxCount) {
                 break;
             }
-            removeStatus(t);
+            cleanse(t);
             removed.add(t);
         }
         return removed;
@@ -1592,76 +1781,82 @@ public class CombatUnit {
             return List.of();
         }
         List<StatusEffectType> removed = new ArrayList<>();
-        List<StatusEffectType> buffs = statuses.keySet().stream()
-                .filter(StatusEffectType::isBuff)
-                .toList();
+        // Mọi buffer Khiên (TAB_Buffer.Type 32) có Flag 0: không thể xua tan
+        Set<StatusEffectType> buffs = EnumSet.noneOf(StatusEffectType.class);
+        for (StatusEffectType t : statuses.keySet()) if (t.isBuff() && t != StatusEffectType.SHIELD) buffs.add(t);
+        for (Layer l : layers) if (l.show != null && l.dispellable()) buffs.add(l.show);
         for (StatusEffectType t : buffs) {
             if (removed.size() >= maxCount) {
                 break;
             }
-            statuses.remove(t);
-            clearMods(t);
-            if (t == StatusEffectType.SHIELD) {
-                this.shield = 0L;
-            }
+            layers.removeIf(l -> l.show == t && l.dispellable());
+            removeLegacy(t);
             removed.add(t);
         }
         return removed;
     }
 
     public boolean hasStatus(StatusEffectType type) {
-        return statuses.containsKey(type);
+        return statuses.containsKey(type) || layers.stream().anyMatch(l -> l.show == type);
     }
 
     public boolean removeStatus(StatusEffectType type) {
         if (type == null) return false;
-        ActiveStatus removed = statuses.remove(type);
+        return layers.removeIf(l -> l.show == type) | removeLegacy(type);
+    }
+
+    private boolean removeLegacy(StatusEffectType type) {
         clearMods(type);
-        if (removed != null && type == StatusEffectType.SHIELD) {
-            this.shield = 0L;
-        }
         if (type == StatusEffectType.CURSE) {
             curseStacks.clear();
         }
-        return removed != null;
+        return statuses.remove(type) != null;
     }
 
     public int countDebuffs() {
-        return (int) statuses.keySet().stream().filter(t -> !t.isBuff()).count();
+        Set<StatusEffectType> types = EnumSet.noneOf(StatusEffectType.class);
+        for (StatusEffectType t : statuses.keySet()) if (!t.isBuff()) types.add(t);
+        for (Layer l : layers) if (l.show != null && l.debuff()) types.add(l.show);
+        return types.size();
     }
 
     public ActiveStatus getStatus(StatusEffectType type) {
-        return statuses.get(type);
+        ActiveStatus legacy = statuses.get(type);
+        List<Layer> same = layers.stream().filter(l -> l.show == type).toList();
+        if (same.isEmpty()) return legacy;
+        ActiveStatus view = new ActiveStatus(0, 0.0, null);
+        double strongest = -1.0;
+        int stacks = 0;
+        for (Layer l : same) {
+            double v = l.value != 0.0 ? l.value : l.stats.values().stream().mapToDouble(Math::abs).max().orElse(0.0);
+            view.value += v * l.stacks;
+            view.remainingTurns = Math.max(view.remainingTurns, l.rounds);
+            stacks += l.stacks;
+            if (v > strongest) {
+                strongest = v;
+                view.sourceUnit = l.source;
+            }
+        }
+        if (type.isDamageOverTime()) view.value /= stacks;
+        if (legacy != null) {
+            view.value += legacy.value * legacy.stacks;
+            view.remainingTurns = Math.max(view.remainingTurns, legacy.remainingTurns);
+            stacks += legacy.stacks;
+        }
+        view.stacks = stacks;
+        return view;
     }
 
-    public void tickStatusesEndOfTurn() {
-        List<StatusEffectType> expired = new ArrayList<>();
+    /** Cuối hiệp: trừ 1 hiệp cho mọi hiệu ứng, bất kể đơn vị đã hành động hay chưa. */
+    public void tickStatusesEndOfRound() {
         tickCurses();
         tickTimedMods();
-        for (Map.Entry<StatusEffectType, ActiveStatus> entry : statuses.entrySet()) {
-            if (entry.getKey() == StatusEffectType.CURSE) {
-                continue;
-            }
-            if (entry.getValue().consumeSkipNextTick()) {
-                continue;
-            }
-            int next = entry.getValue().getRemainingTurns() - 1;
-            if (next <= 0) {
-                expired.add(entry.getKey());
-            } else {
-                entry.getValue().setRemainingTurns(next);
-            }
-        }
-        for (StatusEffectType t : expired) {
-            statuses.remove(t);
-            if (t == StatusEffectType.SHIELD) {
-                shield = 0;
-            }
-        }
+        statuses.entrySet().removeIf(e -> e.getKey() != StatusEffectType.CURSE && --e.getValue().remainingTurns <= 0);
         for (TimedMod m : timedMods) {
             statuses.putIfAbsent(m.type, new ActiveStatus(m.turns, 0.0));
         }
-        talentAuras.replaceAll((k, v) -> talentAurasSkipNextTick.remove(k) ? v : (v - 1));
+        layers.removeIf(l -> l.rounds < WHOLE_BATTLE_ROUNDS && --l.rounds <= 0);
+        talentAuras.replaceAll((k, v) -> v - 1);
         talentAuras.values().removeIf(v -> v <= 0);
         if (astaCritAtkTurns > 0) {
             astaCritAtkTurns--;
@@ -1677,19 +1872,43 @@ public class CombatUnit {
     public List<StatusEffectType> activeStatusList() {
         List<StatusEffectType> list = new ArrayList<>(statuses.keySet());
         // Kết Giới Linh Hồn là hào quang toàn đội: còn 1 đồng đội mang thì cả đội vẫn bị chia ST, nên cả đội cùng hiện
-        if (isAlive() && !statuses.containsKey(StatusEffectType.DAMAGE_SHARE)
+        if (isAlive() && !hasStatus(StatusEffectType.DAMAGE_SHARE)
                 && team.stream().anyMatch(u -> u != this && u.isAlive() && u.hasStatus(StatusEffectType.DAMAGE_SHARE))) {
             list.add(StatusEffectType.DAMAGE_SHARE);
         }
         for (int i = 1; i < curseStacks.size(); i++) {
             list.add(StatusEffectType.CURSE);
         }
+        for (Layer l : layers) {
+            for (int i = 0; l.show != null && i < l.stacks; i++) list.add(l.show);
+        }
+        for (int i = 0; isAlive() && i < apostleMarkStacks; i++) list.add(StatusEffectType.APOSTLE_MARK);
         ActiveStatus slayer = statuses.get(StatusEffectType.GOD_SLAYER_MARK);
         for (int i = 1; slayer != null && i < slayer.getStacks(); i++) list.add(StatusEffectType.GOD_SLAYER_MARK);
         for (PassiveAura a : passiveAuras.values()) {
             for (int i = 0; a.show != null && i < a.stacks; i++) list.add(a.show);
         }
+        // Gojo — Lục Nhãn (TAB_Buffer 52517331 / 52517332): 5 tầng Miễn S.Thương, tối đa 3 tầng Tăng Công
+        for (int i = 0; sixEyesDrTurns > 0 && sixEyesDrTotal > 0.0 && i < 5; i++) list.add(StatusEffectType.DAMAGE_REDUCTION);
+        for (int i = 0; i < sixEyesAtkStacks; i++) list.add(StatusEffectType.ATK_UP);
+        if (isAlive()) addFormStatuses(list);
+        // Gojo, Vũ Khí Độc Quyền Bậc 2 (152517211 / 152517212): biểu tượng nằm trên tướng bị hấp thu
+        if (absorbedControl < 0.0) list.add(StatusEffectType.CTRL_ABSORB);
+        if (absorbedHealReceived < 0.0) list.add(StatusEffectType.HEAL_ABSORB);
         return list;
+    }
+
+    /** Buff của dạng biến hình: chỉ số nằm ở transformKit, đây chỉ là biểu tượng theo TAB_Buffer. */
+    private void addFormStatuses(List<StatusEffectType> list) {
+        if (transformKit == null) return;
+        for (int i = 0; astaCritAtkTurns > 0 && i < astaCritAtkStacks; i++) list.add(StatusEffectType.ATK_UP);
+        for (int i = 0; astaDevilDmgTurns > 0 && i < astaDevilDmgStacks; i++) list.add(StatusEffectType.PHYS_DMG_UP);
+        if (!transformKit.unlocked()) return;
+        if (transformKit.kind() == TransformKind.OROCHI_DUAL_FORM) {
+            list.add(transformed ? StatusEffectType.FORM_AFTER : StatusEffectType.FORM_BEFORE);
+        } else if (transformed && transformKit.kind() == TransformKind.GOKU_SUPER_SAIYAN) {
+            list.addAll(List.of(StatusEffectType.SUPER_ARMOR, StatusEffectType.ATK_UP, StatusEffectType.DMG_UP, StatusEffectType.DAMAGE_REDUCTION));
+        }
     }
 
     public BattleUnitSnapshotDto toSnapshot() {
@@ -1713,10 +1932,11 @@ public class CombatUnit {
                 spd,
                 skill1Cd,
                 skill2Cd,
-                shield,
+                getShield(),
                 template.assetKey(),
                 template.primaryColor(),
-                template.accentColor()
+                template.accentColor(),
+                expansionSkills == null ? 0 : expansionSkills.aidRound()
         );
     }
 
@@ -1797,8 +2017,13 @@ public class CombatUnit {
     }
 
     public long getShield() {
-        return shield;
+        double sum = 0.0;
+        for (Layer l : layers) if (l.show == StatusEffectType.SHIELD) sum += l.value;
+        return (long) sum;
     }
+
+    /** Lực chiến hiển thị sau khi chế độ chỉnh chỉ số của đơn vị. */
+    void setCombatPower(long combatPower) { this.combatPower = combatPower; }
 
     public long getCombatPower() {
         return combatPower;
@@ -1828,6 +2053,57 @@ public class CombatUnit {
         this.entrySpdPct = Math.max(0.0, entrySpdPct);
     }
 
+    /** Trạng thái mang từ trận trước sang (Khiêu Chiến Giới Hạn, Mê Cung…): % HP còn lại và lượt hồi chiêu. */
+    public void carryIn(double hpPct, int cd1, int cd2) {
+        this.currentHp = Math.max(0L, Math.min(maxHp, (long) Math.ceil(maxHp * hpPct)));
+        setSkill1Cd(cd1);
+        setSkill2Cd(cd2);
+    }
+
+    /**
+     * Buff cả chặng của chế độ, cộng vào chỉ số gốc trước trận. attr là mã TAB_Attribute: 2 HP, 3 Công, 4 Thủ, 5 Tốc độ (nhân %),
+     * còn lại cộng thẳng: 102 bạo kích, 103 kháng bạo, 104 né, 105 chính xác, 106 bạo thương, 107 khống chế, 108 kháng khống,
+     * 109 tăng sát thương, 110 miễn giảm sát thương, 111 trị liệu, 112 được trị liệu.
+     */
+    public void boostStat(int attr, double v) {
+        switch (attr) {
+            case 2 -> {
+                double pct = maxHp > 0 ? (double) currentHp / maxHp : 1.0;
+                maxHp = Math.max(1L, Math.round(maxHp * (1.0 + v)));
+                currentHp = Math.min(maxHp, (long) Math.ceil(maxHp * pct));
+            }
+            case 3 -> baseAtk = Math.max(1L, Math.round(baseAtk * (1.0 + v)));
+            case 4 -> baseDef = Math.max(0L, Math.round(baseDef * (1.0 + v)));
+            case 5 -> spd = (int) Math.max(1L, Math.round(spd * (1.0 + v)));
+            case 102 -> critRate += v;
+            case 103 -> critResist += v;
+            case 104 -> dodge += v;
+            case 105 -> accuracy += v;
+            case 106 -> critDamage += v;
+            case 107 -> effectHit += v;
+            case 108 -> effectResist += v;
+            case 109 -> damageBonus += v;
+            case 110 -> damageReduction += v;
+            case 111 -> healBonus += v;
+            case 112 -> healReceivedBonus += v;
+            default -> throw new IllegalArgumentException("Chưa hỗ trợ thuộc tính " + attr);
+        }
+    }
+
+    public void setFieldAtkPct(double fieldAtkPct) { this.fieldAtkPct = fieldAtkPct; }
+
+    public double getFieldAtkPct() { return fieldAtkPct; }
+
+    public void setFactionSlayer(Faction faction, double pct) {
+        this.slayerFaction = faction;
+        this.slayerPct = pct;
+    }
+
+    /** % sát thương cộng thêm khi đánh đúng hệ (TAB_Skill 12511..12551 của Boss Hỗn Loạn). */
+    public double slayerBonusAgainst(CombatUnit target) {
+        return slayerFaction != null && target.getTemplate().faction() == slayerFaction ? slayerPct : 0.0;
+    }
+
     public void setOpeningBuff(OpeningBuff openingBuff) {
         this.openingBuff = openingBuff == null ? OpeningBuff.NONE : openingBuff;
     }
@@ -1838,7 +2114,7 @@ public class CombatUnit {
                 maxHp, baseAtk, baseDef, spd, critRate,
                 critResist, critDamage, accuracy, dodge, armorPierce,
                 damageBonus, damageReduction, effectHit, effectResist, lifeSteal, healBonus,
-                combatPower
+                combatPower, extra
         );
         CombatUnit copy = new CombatUnit(
                 reinforcement ? "E_RELIEF" : "E_" + slotIndex, false, slotIndex, template,
@@ -1857,6 +2133,9 @@ public class CombatUnit {
         copy.setPassiveCounterChance(passiveCounterChance);
         copy.setReinforcement(reinforcement);
         copy.setReliefTeamAtkPct(getReliefTeamAtkPct());
+        copy.setFieldAtkPct(fieldAtkPct);
+        copy.setPvp(pvp);
+        copy.healReceivedBonus = healReceivedBonus;
         return copy;
     }
 }

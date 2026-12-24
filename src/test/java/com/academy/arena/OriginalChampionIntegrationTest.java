@@ -116,6 +116,16 @@ class OriginalChampionIntegrationTest {
         assertEquals(1, read(API + "/logs").size());
         assertEquals(win, read(API + "/guesses").get(0).path("guess").path("award").asInt());
 
+        // Vòng 1 ghép theo lực chiến: đội mạnh hơn của mỗi cặp đều thuộc nửa mạnh
+        var day = tournamentRepo.findByPlayDay(open.toLocalDate()).orElseThrow();
+        var first = matchRepo.findByTournamentIdAndRoundIndexOrderByGroupNoAscSlotNoAsc(day.getId(), 0);
+        long weakestTop = Long.MAX_VALUE, strongestLow = 0;
+        for (var m : first) {
+            weakestTop = Math.min(weakestTop, Math.max(power(m.getAtkTeamJson()), power(m.getDefTeamJson())));
+            strongestLow = Math.max(strongestLow, Math.min(power(m.getAtkTeamJson()), power(m.getDefTeamJson())));
+        }
+        assertTrue(weakestTop >= strongestLow, "Nửa mạnh gặp nửa yếu");
+
         // Vào Top 32: 16 cặp chia 4 nhóm
         at(open.plusSeconds(6 * 180));
         JsonNode bracket = read(API + "/bracket");
@@ -138,6 +148,18 @@ class OriginalChampionIntegrationTest {
             }
             assertEquals(64, keys.size());
         }
+
+        // Hạt giống theo lực chiến: 4 đội mạnh nhất ở 4 nhóm; Bán kết là A–D và B–C
+        var top32 = matchRepo.findByTournamentIdAndRoundIndexOrderByGroupNoAscSlotNoAsc(t.getId(), 6);
+        long[] lead = new long[4];
+        for (var m : top32) if (m.getSlotNo() == 0) lead[m.getGroupNo()] = best(m);
+        assertTrue(lead[0] >= lead[1] && lead[1] >= lead[2] && lead[2] >= lead[3]);
+        for (var m : top32) assertTrue(m.getSlotNo() == 0 || best(m) <= lead[3]);
+        var quarter = matchRepo.findByTournamentIdAndRoundIndexOrderByGroupNoAscSlotNoAsc(t.getId(), 8);
+        var semi = matchRepo.findByTournamentIdAndRoundIndexOrderByGroupNoAscSlotNoAsc(t.getId(), 9);
+        List<String> won = quarter.stream().map(m -> m.getAtkWin() ? m.getAtkKey() : m.getDefKey()).toList();
+        assertEquals(List.of(Set.of(won.get(0), won.get(3)), Set.of(won.get(1), won.get(2))),
+                semi.stream().map(m -> Set.of(m.getAtkKey(), m.getDefKey())).toList());
 
         // Quán quân là người thắng chung kết
         JsonNode last = bracket.get(bracket.size() - 1);
@@ -163,6 +185,14 @@ class OriginalChampionIntegrationTest {
                 : read(API).path("top").get(0).path("key").asText();
         assertEquals(2, send(API + "/praise/" + key, 200).path("overview").path("praiseLeft").asInt());
         send(API + "/praise/" + key, 409);
+    }
+
+    private long best(com.academy.arena.domain.entity.OriginalChampionMatch m) throws Exception {
+        return Math.max(power(m.getAtkTeamJson()), power(m.getDefTeamJson()));
+    }
+
+    private long power(String teamJson) throws Exception {
+        return mapper.readTree(teamJson).path("power").asLong();
     }
 
     @Test

@@ -613,15 +613,17 @@ public class OriginalDuelDiskService {
         double ratio = (gs != null ? gs.attRatio() : 2000) / 10000.0;
         long[] base = sumDiskStats(catalog, st.getLevel(), st.getGrade());
 
-        long sumTeamHp = 0, sumTeamAtk = 0;
+        long sumTeamHp = 0, sumTeamAtk = 0, sumTeamSpd = 0;
         if (units != null) {
             for (CombatUnit u : units) {
                 sumTeamHp += u.getMaxHp();
                 sumTeamAtk += u.getEffectiveAtk();
+                sumTeamSpd += u.getEffectiveSpd();
             }
         }
         long duelHp = base[0] + Math.round(sumTeamHp * ratio);
         long duelAtk = base[1] + Math.round(sumTeamAtk * ratio);
+        long duelSpd = base[3] + Math.round(sumTeamSpd * ratio);
 
         List<CombatEngineService.DuelMonsterCombatSlot> combatSlots = new ArrayList<>();
         for (int i = 0; i < 4; i++) {
@@ -631,21 +633,27 @@ public class OriginalDuelDiskService {
             if (cid <= 0) continue;
             CardSpec card = catalog.card(cid);
             if (card == null || rewards.stackCount(profile.getId(), card.itemId()) <= 0) continue;
-            combatSlots.add(new CombatEngineService.DuelMonsterCombatSlot(
-                    mapLegacyFallbackCode(card.type()),
-                    card.name(),
-                    card.primarySkillName(),
-                    qualityColorHex(card.quality()),
-                    Math.min(10, card.star() + card.evoLevel()),
-                    card.id(),
-                    card.type(),
-                    card.quality(),
-                    i,
-                    card.primarySkillIcon()
-            ));
+            combatSlots.add(slotOf(card, i));
         }
         if (combatSlots.isEmpty()) return null;
-        return new CombatEngineService.DuelDiskCombatSpec(st.getLevel(), st.getGrade(), duelHp, duelAtk, combatSlots);
+        return new CombatEngineService.DuelDiskCombatSpec(st.getLevel(), st.getGrade(), duelHp, duelAtk, duelSpd, combatSlots);
+    }
+
+    /** Đĩa bài với các thẻ chế độ cho mượn (theo id vật phẩm); chỉ số đĩa là bình quân của các tướng ra trận (UIDuelKingdomChoose.Text_tips). */
+    public CombatEngineService.DuelDiskCombatSpec loanedSpec(List<Integer> itemIds, List<CombatUnit> units) {
+        if (itemIds.isEmpty() || units.isEmpty()) return null;
+        List<CombatEngineService.DuelMonsterCombatSlot> slots = new ArrayList<>();
+        for (int id : itemIds) {
+            CardSpec card = catalog.cardByItemId(id);
+            if (card != null) slots.add(slotOf(card, slots.size()));
+        }
+        return new CombatEngineService.DuelDiskCombatSpec(1, 1, units.stream().mapToLong(CombatUnit::getMaxHp).sum() / units.size(),
+                units.stream().mapToLong(CombatUnit::getEffectiveAtk).sum() / units.size(), slots);
+    }
+
+    private static CombatEngineService.DuelMonsterCombatSlot slotOf(CardSpec card, int slot) {
+        return new CombatEngineService.DuelMonsterCombatSlot(mapLegacyFallbackCode(card.type()), card.name(), card.primarySkillName(),
+                qualityColorHex(card.quality()), Math.min(10, card.star() + card.evoLevel()), card.id(), card.type(), card.quality(), slot, card.primarySkillIcon());
     }
 
     private static DuelMonsterCode mapLegacyFallbackCode(int cardType) {

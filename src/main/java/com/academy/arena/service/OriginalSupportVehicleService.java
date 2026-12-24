@@ -31,6 +31,8 @@ public class OriginalSupportVehicleService {
 
     public static final int ITEM_HARMONY_STONE = 1148; // Đá Điều Hòa (Cường hóa & Cải tạo)
     public static final int ITEM_DARK_ENERGY = 1149;   // Năng lượng đen (Cải tạo)
+    /** TAB_Source[114].s_Describe. */
+    public static final String RELIEF_LOCKED = "Hoàn thành nhiệm vụ mở khóa Viện Quân";
 
     private final PlayerBootstrapService bootstrap;
     private final PlayerProfileRepository playerRepo;
@@ -73,6 +75,7 @@ public class OriginalSupportVehicleService {
         int safeTimes = Math.max(1, Math.min(10, times));
         PlayerProfile p = bootstrap.getOrCreateDefaultPlayerForUpdate();
         OriginalSupportState st = ensureState(p);
+        requireStrengthenOpen(p, st);
         int maxLv = catalog.maxUpgradeLv();
         if (st.getVehicleStrengLevel() >= maxLv) {
             throw new IllegalStateException("Chiến Xa đã đạt cấp Cường Hóa tối đa (Lv." + maxLv + ").");
@@ -112,6 +115,7 @@ public class OriginalSupportVehicleService {
     public VehicleActionResultDto reformWithRoll(int forcedRollBps) {
         PlayerProfile p = bootstrap.getOrCreateDefaultPlayerForUpdate();
         OriginalSupportState st = ensureState(p);
+        requireStrengthenOpen(p, st);
         int curReform = st.getVehicleReformLevel();
         int maxReform = catalog.maxReformLv();
         if (curReform >= maxReform) {
@@ -170,7 +174,7 @@ public class OriginalSupportVehicleService {
     }
 
     /**
-     * Dựng đặc tả Chiến Xa đưa vào chiến đấu (UIFight.lua + TAB_SupportReform):
+     * null khi chưa mở khóa Viện Quân. Dựng đặc tả Chiến Xa đưa vào chiến đấu (UIFight.lua + TAB_SupportReform):
      * - modelId/name/animation cho Spine `uieffect_<modelId>` & hiệu ứng buff đầu trận `uieffect_241` (`animation_1..4`)
      * - reinforcementSpdBonusPct: thuộc tính 13 (`1200..3000` bps = `+12%..30%` tốc độ cho anh hùng Viện Quân thứ 6)
      * - openingBuff: Công/Chính xác/Bạo kích/Kháng bạo toàn đội trong 2 hiệp đầu (TAB_Skill 202001..202010)
@@ -179,8 +183,9 @@ public class OriginalSupportVehicleService {
     public CombatEngineService.SupportVehicleCombatSpec buildCombatSpec(Long playerId) {
         if (playerId == null) return null;
         OriginalSupportState st = stateRepo.findByPlayerId(playerId).orElse(null);
-        int sLv = st == null ? 0 : st.getVehicleStrengLevel();
-        int rLv = st == null ? 0 : st.getVehicleReformLevel();
+        if (st == null || !st.isReliefUnlocked()) return null; // chưa mở khóa Viện Quân thì không có Chiến Xa trong trận
+        int sLv = st.getVehicleStrengLevel();
+        int rLv = st.getVehicleReformLevel();
         ReformDef rf = catalog.reform(rLv);
         if (rf == null) rf = catalog.reform(0);
         int modelId = rf != null ? rf.modelId() : 160;
@@ -220,6 +225,19 @@ public class OriginalSupportVehicleService {
                 .orElse(null);
     }
 
+    @Transactional(readOnly = true)
+    public boolean isReliefUnlocked(Long playerId) {
+        return playerId != null && stateRepo.findByPlayerId(playerId).map(OriginalSupportState::isReliefUnlocked).orElse(false);
+    }
+
+    /** UIMyHeroBag.lua:89, UIMyHeroHelpUp.lua:102: đủ cấp TAB_GlobleValue[10353] và đã mở khóa Viện Quân. */
+    private void requireStrengthenOpen(PlayerProfile p, OriginalSupportState st) {
+        if (!st.isReliefUnlocked()) throw new IllegalStateException(RELIEF_LOCKED);
+        if (p.getPlayerLevel() < catalog.strengthenNeedLevel()) {
+            throw new IllegalStateException("Cấp " + catalog.strengthenNeedLevel() + " có thể cường hóa"); // TAB_Describe[3927]
+        }
+    }
+
     private Map<Integer, Long> collectVehicleAttrs(int strengLv) {
         Map<Integer, Long> acc = new LinkedHashMap<>();
         for (UpgradeDef u : catalog.upgrades()) {
@@ -231,15 +249,8 @@ public class OriginalSupportVehicleService {
     }
 
     private OriginalSupportState ensureState(PlayerProfile p) {
-        OriginalSupportState st = stateRepo.findByPlayerId(p.getId()).orElseGet(() -> {
-            OriginalSupportState created = new OriginalSupportState(p.getId());
-            created.setHeartensJson("{\"101\":{\"lv\":1,\"exp\":0,\"sealCount\":0,\"skillLv\":1,\"refineLv\":0}}");
-            created.setEquipsJson("{\"1\":0,\"2\":0,\"3\":0,\"4\":0}");
-            created.setDeployedHeartenId(101);
-            created.setFreeCount(5);
-            created.setLastFreeRegenAt(Instant.now());
-            return stateRepo.save(created);
-        });
+        OriginalSupportState st = stateRepo.findByPlayerId(p.getId())
+                .orElseGet(() -> stateRepo.save(OriginalSupportState.starter(p.getId())));
         if (devKeepResources || starterTestMode) {
             topUp(p.getId(), ITEM_HARMONY_STONE, 200, 1000);
             topUp(p.getId(), ITEM_DARK_ENERGY, 40, 200);
@@ -305,8 +316,9 @@ public class OriginalSupportVehicleService {
 
         int needSLv = curRf != null ? curRf.upgradeLv() : 0;
         int effProb = curRf != null ? Math.min(10_000, curRf.probability() + luck) : 10_000;
-        boolean canStreng = !upCosts.isEmpty() && canAfford(upCosts);
-        boolean canRf = !rfCosts.isEmpty() && sLv >= needSLv && canAfford(rfCosts);
+        boolean open = st.isReliefUnlocked() && p.getPlayerLevel() >= catalog.strengthenNeedLevel();
+        boolean canStreng = open && !upCosts.isEmpty() && canAfford(upCosts);
+        boolean canRf = open && !rfCosts.isEmpty() && sLv >= needSLv && canAfford(rfCosts);
 
         List<ReformStageDto> stages = catalog.reforms().stream().map(rf -> new ReformStageDto(
                 rf.lv(), rf.name(), rf.modelId(), rf.upgradeLv(), rf.probability(), rf.luck(),
@@ -325,7 +337,8 @@ public class OriginalSupportVehicleService {
                 p.getGold(),
                 rewards.stackCount(p.getId(), ITEM_HARMONY_STONE),
                 rewards.stackCount(p.getId(), ITEM_DARK_ENERGY),
-                stages
+                stages,
+                st.isReliefUnlocked(), catalog.reliefNeedLevel(), catalog.strengthenNeedLevel(), p.getPlayerLevel()
         );
     }
 

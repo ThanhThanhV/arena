@@ -87,6 +87,9 @@ public class GuildApiController {
         return guildService.renameGuild(name);
     }
 
+    @PostMapping("/shop/refresh")
+    public GuildOverviewDto refreshShop() { return guildService.refreshShop(); }
+
     @PostMapping("/shop/buy/{offerCode}")
     public ShopBuyResultDto buyShopOffer(@PathVariable String offerCode) {
         return guildService.buyShopOffer(offerCode);

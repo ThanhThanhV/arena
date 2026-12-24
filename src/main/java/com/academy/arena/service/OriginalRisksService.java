@@ -64,6 +64,8 @@ public class OriginalRisksService {
 
     public static final int DAILY_MISSION_COUNT = 6;
     public static final long DAILY_RISK_VALUE_FLOOR = 10_000L;
+    /** TAB_RandType: 3 là lượt làm mới thường. */
+    private static final int NORMAL_TYPE = 3;
     public static final int FREE_REFRESH_PER_DAY = 2;
     public static final int REFRESH_GEM_COST = 30;
     public static final int REFRESH_TICKET_ITEM_ID = 1006;
@@ -124,6 +126,11 @@ public class OriginalRisksService {
     }
 
     @Autowired(required = false)
+    public void setPrivilegeService(OriginalPrivilegeService privilegeService) { this.privilegeService = privilegeService; }
+
+    private OriginalPrivilegeService privilegeService;
+
+    @Autowired(required = false)
     public void setMissionService(OriginalMissionService missionService) {
         this.missionService = missionService;
     }
@@ -181,8 +188,9 @@ public class OriginalRisksService {
 
         Set<Integer> usedMissionIds = pinned.stream().map(s -> s.missionId).collect(Collectors.toSet());
         List<StoredSlot> nextSlots = new ArrayList<>(pinned);
+        int sure = usedFree || privilegeService == null ? 0 : privilegeService.guaranteedRiskType(me.getId(), st.getPaidRefreshUsedToday());
         for (int i = 0; i < needed; i++) {
-            MissionDef def = rollMission(usedMissionIds);
+            MissionDef def = rollMission(usedMissionIds, i == 0 && sure > 0 ? sure : NORMAL_TYPE);
             usedMissionIds.add(def.id());
             nextSlots.add(createIdleSlot(st, def.id()));
         }
@@ -458,8 +466,10 @@ public class OriginalRisksService {
         stackRepo.save(stack);
     }
 
-    private MissionDef rollMission(Set<Integer> excludeIds) {
-        RandTypeDef rt = catalog.getRandType(3);
+    private MissionDef rollMission(Set<Integer> excludeIds) { return rollMission(excludeIds, NORMAL_TYPE); }
+
+    private MissionDef rollMission(Set<Integer> excludeIds, int randType) {
+        RandTypeDef rt = catalog.getRandType(randType);
         int pickedRandType = 1;
         if (rt != null && !rt.weights().isEmpty()) {
             pickedRandType = pickWeighted(rt.weights());
@@ -656,8 +666,8 @@ public class OriginalRisksService {
                 st.getFreeRefreshUsedToday() + st.getPaidRefreshUsedToday(),
                 st.getTotalCompleted(),
                 claimable,
-                false,
-                false,
+                privilegeService != null && privilegeService.riskPurple(me.getId()),
+                privilegeService != null && privilegeService.riskOrange(me.getId()),
                 List.copyOf(busy),
                 dtos
         );

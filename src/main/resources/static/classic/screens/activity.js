@@ -3,6 +3,7 @@
 
 import { itemCell, openHvbvScreen, uiTex } from '../engine/csb-ui.js';
 import { GameApi } from '../core/api.js';
+import { goToSource } from './get-away.js';
 import { escapeHtml, fmtCompact, refreshState, showToast, withActionLock } from '../core/state.js';
 import { openComicConfirmModal, openRewardModal, openRuleModal } from '../core/confirm.js';
 
@@ -56,6 +57,8 @@ function showGrantedRewards(title, subtitle, rewards) {
 function jumpTargetForHunter(mission) {
     const j = Number(mission?.jumpId || 0);
     const t = Number(mission?.type || 0);
+    const mode = { 13: 'maze', 22: 'trial', 51: 'temple', 165: 'exped', 257: 'hunter' }[j];
+    if (mode) return mode;
     if (j === 2 || t === 46) return 'tower';
     if (j === 12 || t === 115) return 'magic';
     if (j === 16 || t === 14 || t === 18 || t === 89) return 'heroes';
@@ -261,7 +264,7 @@ export async function openHunterLicense() {
                     if (canJump) {
                         const target = jumpTargetForHunter(m);
                         ui.close();
-                        document.dispatchEvent(new CustomEvent('classic:goto', { detail: target }));
+                        goToSource(target);
                         return;
                     }
                     withActionLock(async () => {

@@ -171,19 +171,7 @@ public class CampaignService {
         }
         questService.recordBattle(profile.getId(), sim.victory(), false, false);
 
-        return new BattleReportDto(
-                sim.stageNumber(),
-                sim.stageCode(),
-                sim.stageTitle(),
-                sim.backgroundKey(),
-                sim.victory(),
-                sim.totalRounds(),
-                sim.playerAura(),
-                sim.enemyAura(),
-                sim.initialUnits(),
-                sim.events(),
-                rewards
-        );
+        return sim.withRewards(rewards);
     }
 
     public long estimateStagePower(StageDefinition stage) {

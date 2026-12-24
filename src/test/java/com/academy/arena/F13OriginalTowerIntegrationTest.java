@@ -40,6 +40,7 @@ class F13OriginalTowerIntegrationTest {
     @Autowired private MockMvc mockMvc;
     @Autowired private ObjectMapper objectMapper;
     @Autowired private PlayerProfileRepository playerRepo;
+    @Autowired private com.academy.arena.repository.OriginalHeroInstanceRepository heroRepo;
     @Autowired private OriginalPveStateRepository pveStateRepo;
     @Autowired private OriginalRaceTowerStateRepository raceTowerStateRepo;
     @Autowired private OriginalShopExtrasStateRepository shopExtrasStateRepo;
@@ -112,6 +113,24 @@ class F13OriginalTowerIntegrationTest {
 
         JsonNode purRank2 = getJson(session, "/api/ranks/PURGATORY");
         assertEquals("PURGATORY", purRank2.path("type").asText());
+    }
+
+    /** Một người chơi có tướng hỏng dữ liệu không được làm sập bảng xếp hạng của mọi người. */
+    @Test
+    void ranksSurviveAPlayerWithABrokenHero() throws Exception {
+        MockHttpSession broken = new MockHttpSession();
+        long brokenId = getJson(broken, "/api/state").path("profile").path("id").asLong();
+        ensureTutorialLineup(broken);
+        heroRepo.findByPlayerIdOrderByIdAsc(brokenId).forEach(h -> { h.setStars(99); heroRepo.save(h); });
+        MockHttpSession me = new MockHttpSession();
+        getJson(me, "/api/state");
+        ensureTutorialLineup(me);
+        // Hạng cao để chắc chắn được tính lực chiến đầy đủ
+        PlayerProfile p = playerRepo.findById(brokenId).orElseThrow();
+        p.setPlayerLevel(200);
+        playerRepo.save(p);
+        assertEquals("PURGATORY", getJson(me, "/api/ranks/PURGATORY").path("type").asText());
+        assertEquals("PURGATORY", getJson(broken, "/api/ranks/PURGATORY").path("type").asText());
     }
 
     @Test

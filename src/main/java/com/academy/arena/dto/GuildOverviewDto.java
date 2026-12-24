@@ -12,7 +12,10 @@ public record GuildOverviewDto(
         MemberStatusDto memberStatus,
         List<GuildInfoDto> directory,
         List<TechStatusDto> techs,
-        List<ShopStateDto.ShopOfferDto> shopOffers
+        List<ShopStateDto.ShopOfferDto> shopOffers,
+        int shopRefreshesToday,
+        int shopRefreshLimit,
+        int shopRefreshCost
 ) {
     public record GuildInfoDto(
             Long id,

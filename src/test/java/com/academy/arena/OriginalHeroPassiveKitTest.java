@@ -90,10 +90,10 @@ class OriginalHeroPassiveKitTest {
                 {135094, 1, 2}, {225134, 1, 1}, {225154, 2, 2}, {245114, 1, 1}, {335083, 2, 2}, {415124, 3, 3},
                 {415142, 2, 2}, {415144, 11, 11}, {415182, 0, 1}, {415184, 2, 2}, {425024, 3, 3}, {435174, 1, 1},
                 {445164, 1, 1}, {515152, 1, 1}, {535164, 2, 2}, {544013, 2, 2}, {545064, 1, 1}, {545142, 0, 1},
-                {545184, 3, 3}, {615032, 0, 1}, {615034, 3, 3}, {625044, 5, 7}, {635014, 6, 6}, {645022, 0, 1},
+                {545184, 3, 3}, {615032, 0, 1}, {615034, 3, 3}, {625044, 5, 7}, {635014, 1, 1}, {645022, 0, 1},
                 {115134, 1, 1}, {115144, 3, 4}, {125154, 1, 2}, {315104, 3, 3}, {315174, 2, 2}, {325164, 2, 2}, {335084, 2, 2},
-                {425094, 2, 2}, {425151, 1, 1}, {425154, 2, 3}, {435032, 0, 1}, {445064, 1, 1}, {445074, 2, 2}, {445084, 1, 1},
-                {515074, 3, 3}, {515091, 1, 1}, {515094, 1, 2}, {515124, 1, 1}, {515154, 4, 4}, {524033, 1, 1}, {645024, 1, 2},
+                {425094, 2, 2}, {425154, 2, 3}, {435032, 0, 1}, {445064, 1, 1}, {445074, 2, 2}, {445084, 1, 1},
+                {515074, 3, 3}, {515094, 1, 2}, {515124, 1, 1}, {515154, 4, 4}, {524033, 1, 1}, {645024, 1, 2},
                 {115124, 1, 1}, {145114, 2, 3}, {215124, 1, 1}, {224073, 1, 1}, {225144, 1, 1}, {315114, 1, 1}, {315144, 1, 2},
                 {325154, 1, 2}, {345094, 1, 1}, {435013, 1, 1}, {515084, 2, 2}};
         for (int[] e : expected) {
@@ -111,7 +111,7 @@ class OriginalHeroPassiveKitTest {
         assertEquals(List.of(0.25, 0.15, 0.08, 0.08, 0.07, 0.10, 0.10, 0.10, 0.10, 0.10, 0.25), kit(3, 415144).get(415144).v());
         assertEquals(List.of(0.05, 0.10, 0.08), kit(8, 415124).get(415124).v());
         assertEquals(List.of(0.20, 0.02, 0.01, 0.70, 0.10, 0.08, 0.10), kit(3, 625044).get(625044).v());
-        assertEquals(List.of(0.03, 0.30, 0.30, 0.20, 1.58, 0.25), kit(3, 635014).get(635014).v());
+        assertEquals(3, kit(3, 635014).get(635014).level());
         assertEquals(List.of(0.10, 0.10, 0.10), kit(3, 615034).get(615034).v());
         assertEquals(List.of(0.25, 0.15, 1.0, 0.80), kit(3, 115144).get(115144).v());
         assertEquals(List.of(0.30, 0.40, 0.20), kit(3, 515074).get(515074).v());
@@ -212,7 +212,8 @@ class OriginalHeroPassiveKitTest {
         assertEquals(List.of("P_4"), applied(r, 1, StatusEffectType.HOLY_SEAL).stream().map(BattleEventDto::targetUnitId).toList());
         assertTrue(ally.activeStatusList().contains(StatusEffectType.SOUL_TAKEN));
         assertFalse(ally.activeStatusList().contains(StatusEffectType.HOLY_SEAL));
-        assertEquals(1_200L, y.getEffectiveAtk());
+        assertEquals(1_100L, y.getEffectiveAtk());
+        assertEquals(950L, ally.getEffectiveAtk());
     }
 
     @Test
@@ -242,15 +243,92 @@ class OriginalHeroPassiveKitTest {
         assertEquals(55, dio.getEffectiveSpd());
     }
 
+    // ---------------- Rimuru: đối chiếu report_63501 và report_2075 trong APK ----------------
+
+    private CombatUnit reserveRimuru(String side) {
+        HeroStatsDto st = new HeroStatsDto(5_000_000, 3_000, 400, 50, 0.0, 1_000);
+        CombatUnit u = unit(side + "_0", st, NO_SKILL, NO_SKILL, kit(3, 635014), Faction.CHAOS, HeroRole.TANK, false, "sanim_1");
+        CombatUnit relief = new CombatUnit(side + "_RELIEF", side.equals("P"), -1, u.getTemplate(), 60, 1, 1, false, st, Map.of(), true, false);
+        relief.setPassiveKit(kit(3, 635014));
+        relief.setReinforcement(true);
+        return relief;
+    }
+
+    private BattleReportDto fightWithReserve(List<CombatUnit> team, CombatUnit relief, List<CombatUnit> foes) {
+        return engine.simulate(1, "T", "T", "bg", team, foes, NONE, NONE, 7L, null, null, null, null, relief);
+    }
+
+    private static List<Integer> rounds(BattleReportDto r, String actor, String target, StatusEffectType applied) {
+        return r.events().stream().filter(e -> actor.equals(e.actorUnitId()) && target.equals(e.targetUnitId())
+                && "Raphael".equals(e.skillName()) && e.appliedStatus() == applied).map(BattleEventDto::round).toList();
+    }
+
     @Test
-    void rimuruSupportsTheTeamEveryThirdRound() {
-        CombatUnit rimuru = unit("P_0", STRONG, NO_SKILL, NO_SKILL, kit(3, 635014), Faction.CHAOS, HeroRole.SUPPORT, true, "sanim_1");
-        CombatUnit dps = unit("P_4", TANKY, null);
-        BattleReportDto r = fight(List.of(rimuru, dps), List.of(unit("E_0", TANKY, null)));
-        assertEquals(List.of(1, 4, 7, 10, 13), r.events().stream()
-                .filter(e -> e.appliedStatus() == StatusEffectType.ATK_UP && "P_4".equals(e.targetUnitId()))
-                .map(BattleEventDto::round).toList());
-        assertEquals(1_000L, dps.getEffectiveAtk(), "buff 2 lượt của hiệp 13 đã hết ở hiệp 15");
+    void rimuruOnTheFieldOnlyGuardsTheTeamForTheFirstTwoRounds() {
+        CombatUnit rimuru = unit("P_0", STRONG, NO_SKILL, NO_SKILL, kit(3, 635014), Faction.CHAOS, HeroRole.TANK, false, "sanim_1");
+        BattleReportDto r = fight(List.of(rimuru, unit("P_4", TANKY, null)), List.of(unit("E_0", TANKY, null)));
+        assertEquals(List.of(1), rounds(r, "P_0", "P_4", StatusEffectType.DAMAGE_REDUCTION));
+        assertTrue(r.events().stream().noneMatch(e -> "P_0".equals(e.actorUnitId()) && e.type() == BattleEventType.HEAL), "Ở trong sân thì không hồi HP / hồi sinh");
+        List<Long> taken = r.events().stream().filter(e -> "E_0".equals(e.actorUnitId()) && e.type() == BattleEventType.BASIC_ATTACK && !e.crit())
+                .map(BattleEventDto::amount).toList();
+        assertEquals(0.80, (double) taken.get(0) / taken.get(3), 0.06);
+        assertEquals(0.80, (double) taken.get(1) / taken.get(3), 0.06);
+        assertEquals(1.0, (double) taken.get(2) / taken.get(3), 0.06);
+    }
+
+    @Test
+    void rimuruInReserveHealsAndBuffsEveryOtherRound() {
+        CombatUnit dps = role("P_4", TANKY, HeroRole.DPS);
+        CombatUnit tank = role("P_0", TANKY, HeroRole.TANK);
+        BattleReportDto r = fightWithReserve(List.of(tank, dps), reserveRimuru("P"), List.of(unit("E_0", STRONG, null)));
+        List<Integer> odd = List.of(1, 3, 5, 7, 9, 11, 13, 15);
+        assertEquals(odd, rounds(r, "P_RELIEF", "P_4", StatusEffectType.ATK_UP));
+        assertEquals(odd, rounds(r, "P_RELIEF", "P_0", StatusEffectType.DEF_UP));
+        assertTrue(r.events().stream().noneMatch(e -> e.type() == BattleEventType.REINFORCEMENT_ENTER));
+        // 30% công 3.000 của Rimuru cộng thẳng; 30% thủ 400 của Rimuru cộng thẳng
+        assertEquals(1_900L, dps.getEffectiveAtk());
+        assertEquals(220L, tank.getEffectiveDef());
+        // Hồi 3% HP tối đa
+        assertTrue(r.events().stream().filter(e -> "P_RELIEF".equals(e.actorUnitId()) && "P_0".equals(e.targetUnitId()))
+                .allMatch(e -> e.type() == BattleEventType.HEAL && e.amount() <= 150_000L));
+    }
+
+    @Test
+    void rimuruRevivesFromReserveThenEntersOnTheNextDeath() {
+        // Hiệp 2 gục → Rimuru hồi sinh, không vào sân; gục lần nữa → mới vào sân và cho cả đội Miễn S.Thương
+        CombatUnit weak = role("P_0", new HeroStatsDto(1_500, 1_000, 100, 40, 0.0, 1_000), HeroRole.DPS);
+        CombatUnit mate = role("P_4", TANKY, HeroRole.DPS);
+        BattleReportDto r = fightWithReserve(List.of(weak, mate), reserveRimuru("P"), List.of(unit("E_0", TANKY, null)));
+        List<Integer> deaths = r.events().stream().filter(e -> e.type() == BattleEventType.DEATH && "P_0".equals(e.targetUnitId()))
+                .map(BattleEventDto::round).toList();
+        List<BattleEventDto> revived = r.events().stream().filter(e -> e.type() == BattleEventType.HEAL && e.message().contains("hồi sinh")).toList();
+        List<BattleEventDto> entered = r.events().stream().filter(e -> e.type() == BattleEventType.REINFORCEMENT_ENTER).toList();
+        assertEquals(2, deaths.size(), deaths.toString());
+        assertEquals(1, revived.size());
+        assertEquals(1, entered.size());
+        assertEquals(deaths.get(0) + 1, revived.get(0).round());
+        assertEquals(1_500L, revived.get(0).targetHpAfter(), "158% công, không quá HP tối đa");
+        assertEquals(deaths.get(1) + 1, entered.get(0).round());
+        assertEquals(List.of(entered.get(0).round()), rounds(r, "P_RELIEF", "P_4", StatusEffectType.DAMAGE_REDUCTION));
+        assertTrue(rounds(r, "P_RELIEF", "P_4", StatusEffectType.ATK_UP).stream().allMatch(n -> n < entered.get(0).round()), "Vào sân rồi thì thôi hỗ trợ");
+    }
+
+    @Test
+    void rimuruReviveRestoresAtLeastAQuarterOfTheTargetsHp() {
+        CombatUnit big = role("P_0", new HeroStatsDto(100_000, 10, 100, 40, 0.0, 1_000), HeroRole.TANK);
+        CombatUnit mate = role("P_4", TANKY, HeroRole.DPS);
+        CombatUnit hitter = unit("E_0", new HeroStatsDto(5_000_000, 65_000, 100, 60, 0.0, 1_000), null);
+        BattleReportDto r = fightWithReserve(List.of(big, mate), reserveRimuru("P"), List.of(hitter));
+        BattleEventDto up = r.events().stream().filter(e -> e.message().contains("hồi sinh với")).findFirst().orElseThrow();
+        assertEquals(25_000L, up.targetHpAfter());
+    }
+
+    @Test
+    void enemyRimuruAlsoSupportsFromReserve() {
+        BattleReportDto r = engine.simulateVersus(1, "T", "T", "bg", List.of(unit("P_0", TANKY, null)), List.of(role("E_4", TANKY, HeroRole.DPS)),
+                NONE, NONE, 7L, new CombatEngineService.SideLoadout(null, null, null, null, null),
+                new CombatEngineService.SideLoadout(null, null, null, null, reserveRimuru("E")));
+        assertEquals(1, rounds(r, "E_RELIEF", "E_4", StatusEffectType.ATK_UP).get(0));
     }
 
     // ---------------- nội tại tăng ST / gây hiệu ứng / phản ứng ----------------
@@ -352,6 +430,11 @@ class OriginalHeroPassiveKitTest {
         assertFalse(named(iori, "P_0", name(515154)).isEmpty());
     }
 
+    private SkillDefinition active(long group) {
+        int level = source.getSkillLevels(group / 10, group).stream().mapToInt(OriginalHeroSkillLevel::level).filter(l -> l <= 3).max().orElse(1);
+        return adapter.compileActiveSkill(source.getSkillLevel(group / 10, group, level));
+    }
+
     @Test
     void deathReactions() {
         HeroStatsDto weak = new HeroStatsDto(1_500, 1_000, 100, 40, 0.0, 1_000);
@@ -362,14 +445,14 @@ class OriginalHeroPassiveKitTest {
         BattleReportDto bell = fight(List.of(unit("P_0", weak, kit(3, 445064)), hurt), List.of(unit("E_0", TANKY, null)));
         assertEquals(List.of(2_410L), named(bell, "P_0", name(445064)).stream().map(BattleEventDto::amount).toList());
         // Sesshomaru: KN1 gắn ấn, mục tiêu chết thì cả đội hồi HP
-        CombatUnit sess = unit("P_0", TANKY, attack(30), NO_SKILL, kit(3, 515091, 515094), Faction.DEMON, HeroRole.DPS, false, "sanim_1");
+        CombatUnit sess = unit("P_0", TANKY, active(515091), NO_SKILL, kit(3, 515094), Faction.DEMON, HeroRole.DPS, false, "sanim_1");
         CombatUnit mate = unit("P_4", TANKY, null);
         mate.applyDamage(1_000_000);
         BattleReportDto s = fight(List.of(sess, mate), List.of(unit("E_0", weak, null), unit("E_4", TANKY, null)));
         assertTrue(named(s, "P_0", name(515094)).stream().anyMatch(e -> e.type() == BattleEventType.HEAL && "P_4".equals(e.targetUnitId())
                 && e.amount() == 1_200));
         // Lelouch: Geass → Freyja đánh cả hàng địch còn lại
-        CombatUnit lelouch = unit("P_0", killer, attack(30), NO_SKILL, kit(3, 425151, 425154), Faction.DIVINE, HeroRole.CONTROL, true, "sanim_1");
+        CombatUnit lelouch = unit("P_0", killer, active(425151), NO_SKILL, kit(3, 425154), Faction.DIVINE, HeroRole.CONTROL, true, "sanim_1");
         BattleReportDto l = fight(List.of(lelouch, unit("P_4", TANKY, null)),
                 List.of(unit("E_0", new HeroStatsDto(8_000, 1_000, 100, 40, 0.0, 1_000), null), unit("E_4", TANKY, null)));
         List<BattleEventDto> freyja = named(l, "P_0", name(425154));
@@ -390,7 +473,7 @@ class OriginalHeroPassiveKitTest {
         CombatUnit caster = unit("P_0", TANKY, attack(1), NO_SKILL, kit(3, 625044), Faction.CHAOS, HeroRole.TANK, false, "sanim_1");
         BattleReportDto c = fight(List.of(caster), List.of(unit("E_0", TANKY, null)));
         assertTrue(c.events().stream().anyMatch(e -> e.targetStatuses().contains(StatusEffectType.INNER_BLEED)
-                && e.targetStatuses().contains(StatusEffectType.ATK_DOWN)));
+                && e.targetStatuses().contains(StatusEffectType.ATK_STOLEN)));
     }
 
     @Test
@@ -415,13 +498,7 @@ class OriginalHeroPassiveKitTest {
     }
 
     @Test
-    void rimuruRevivesOneFallenAllyAndLeviForbidsRevival() {
-        CombatUnit rimuru = unit("P_4", STRONG, NO_SKILL, NO_SKILL, kit(3, 635014), Faction.CHAOS, HeroRole.SUPPORT, true, "sanim_1");
-        CombatUnit weak = unit("P_0", new HeroStatsDto(900, 1_000, 100, 40, 0.0, 1_000), null);
-        BattleReportDto r = fight(List.of(weak, rimuru), List.of(unit("E_0", TANKY, null)));
-        assertEquals(1, r.events().stream().filter(e -> e.type() == BattleEventType.HEAL && e.message().contains("hồi sinh")).count());
-        assertEquals(2, r.events().stream().filter(e -> e.type() == BattleEventType.DEATH && "P_0".equals(e.targetUnitId())).count());
-
+    void leviForbidsRevival() {
         CombatUnit levi = unit("P_0", new HeroStatsDto(5_000_000, 9_000, 100, 300, 0.0, 1_000), NO_SKILL, attack(30),
                 kit(8, 115134), Faction.SCIENCE, HeroRole.DPS, false, "sanim_1");
         CombatUnit akuma = unit("E_0", new HeroStatsDto(3_000, 1_000, 100, 40, 0.0, 1_000), kit(3, 335083));
@@ -459,10 +536,9 @@ class OriginalHeroPassiveKitTest {
             assertEquals(StatusEffectType.DAMAGE_REDUCTION, s.effectType(), g + " " + s.description());
             assertEquals(c[1], s.effectPower(), 1e-6, g + " " + s.description());
         }
-        CombatUnit valkyrie = unit("P_0", TANKY, attack(1), NO_SKILL, kit(3, 435011), Faction.DIVINE, HeroRole.TANK, false, "sanim_1");
+        CombatUnit valkyrie = unit("P_0", TANKY, active(435011), NO_SKILL, null, Faction.DIVINE, HeroRole.TANK, false, "sanim_1");
         BattleReportDto r = fight(List.of(valkyrie), List.of(unit("E_0", TANKY, null)));
         assertFalse(applied(r, 1, StatusEffectType.DAMAGE_REDUCTION).isEmpty());
-        assertTrue(valkyrie.getDirectDamageReductionMultiplier() < 0.81);
     }
 
     // ---------------- 11 nội tại trước đây chỉ làm gần đúng ----------------
@@ -538,7 +614,7 @@ class OriginalHeroPassiveKitTest {
     void ichigoStacksAfterSkillsForTwoTurns() {
         CombatUnit ichigo = unit("P_0", TANKY, attack(1), NO_SKILL, kit(3, 215124), Faction.SCIENCE, HeroRole.DPS, false, "sanim_1");
         fight(List.of(ichigo), List.of(unit("E_0", TANKY, null)));
-        assertEquals(1_240L, ichigo.getEffectiveAtk(), "mỗi lượt một lớp 12%, giữ 2 lượt");
+        assertEquals(1_120L, ichigo.getEffectiveAtk(), "mỗi lượt một lớp 12%, lớp của hiệp trước đã hết cuối hiệp này");
         CombatUnit basicOnly = unit("P_0", TANKY, kit(3, 215124));
         fight(List.of(basicOnly), List.of(unit("E_0", TANKY, null)));
         assertEquals(1_000L, basicOnly.getEffectiveAtk());

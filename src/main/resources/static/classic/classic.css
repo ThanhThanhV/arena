@@ -1,5 +1,9 @@
 /* Classic — khung máy 720×1280 (co theo chiều cao màn hình) + các lớp màn gốc */
 html, body { margin: 0; height: 100%; background: #07080f; overflow: hidden; font-family: system-ui, "Segoe UI", sans-serif; }
+/* Điện thoại: không bôi đen chữ / hiện menu khi giữ lâu, không phóng to khi chạm nhanh hai lần, không kéo giật trang */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overscroll-behavior: none; }
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+input, textarea { -webkit-user-select: text; user-select: text; }
 .phone-shell {
     position: relative;
     height: 100vh; height: 100dvh;
@@ -46,8 +50,8 @@ html, body { margin: 0; height: 100%; background: #07080f; overflow: hidden; fon
 #clCity [data-n="ListView_sys_1"] .cl-sys-btn:active { transform: scale(.94); }
 /* Thanh hoạt động góc trên phải Thành Chính (UICityActivity.lua) */
 #clCityAct [data-n="ListView_activity"] {
-    display: flex !important; flex-direction: row-reverse !important; flex-wrap: nowrap !important;
-    align-items: center; gap: 6px; overflow: visible !important;
+    display: flex !important; flex-direction: row-reverse !important; flex-wrap: wrap !important;
+    align-items: center; align-content: flex-start; gap: 6px; overflow: visible !important;
     transition: transform .22s cubic-bezier(.22, .61, .36, 1), opacity .18s ease;
     pointer-events: none !important;
 }
@@ -125,8 +129,19 @@ html, body { margin: 0; height: 100%; background: #07080f; overflow: hidden; fon
     text-shadow: -1.5px 0 #1f0e04, 1.5px 0 #1f0e04, 0 -1.5px #1f0e04, 0 1.5px #1f0e04;
     animation: hvuTipIn .16s ease-out both;
 }
+#toastContainer .toast-act {
+    pointer-events: auto; cursor: pointer; flex: 0 0 auto; margin-left: 12px; padding: 0 12px; height: 34px; border: 0;
+    background: url('/assets/hvbv-pack/ui/tex/common_124.png') center / 100% 100% no-repeat;
+    color: #fff; font: inherit; text-shadow: inherit; white-space: nowrap;
+}
 #toastContainer .toast.error {
     color: #ff9c92;
     filter: drop-shadow(0 2px 8px rgba(160, 20, 20, .55));
 }
 #inventoryModal .hv-bag-sheet { position: absolute; inset: 0; }
+
+/* Tiết kiệm pin (engine/perf.js isEco): ánh sáng trang trí đứng yên, màn hình không phải vẽ lại liên tục */
+.gfx-eco .cl-fight-glow,
+.gfx-eco .jr-ready,
+.gfx-eco .cb-art-badge img,
+.gfx-eco .cl-box-ready { animation: none !important; }

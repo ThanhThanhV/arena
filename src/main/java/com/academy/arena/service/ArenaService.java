@@ -486,11 +486,7 @@ public class ArenaService {
 
         String note = "🏆 +" + coinsGained + " Xu Đấu Trường (" + (actualDelta >= 0 ? "+" : "") + actualDelta + " Điểm Rank)";
         RewardBundleDto rewards = new RewardBundleDto(goldGain, 0L, 0L, 0L, 0, false, null, note);
-        BattleReportDto reportWithRewards = new BattleReportDto(
-                sim.stageNumber(), sim.stageCode(), sim.stageTitle(), sim.backgroundKey(),
-                sim.victory(), sim.totalRounds(), sim.playerAura(), sim.enemyAura(),
-                sim.initialUnits(), sim.events(), rewards
-        );
+        BattleReportDto reportWithRewards = sim.withRewards(rewards);
         return new ArenaBattleReportDto(reportWithRewards, oppName, oldRating, newRating, actualDelta, coinsGained);
     }
 

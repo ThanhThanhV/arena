@@ -111,6 +111,11 @@ public class OriginalCampaignService {
     private final StatCalculatorService statCalc;
     private final OriginalMonsterBattleService monsterBattle;
     private OriginalMissionService missionService;
+
+    private OriginalPrivilegeService privileges;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setPrivileges(OriginalPrivilegeService privileges) { this.privileges = privileges; }
     private OriginalVideoService videoService;
 
     @Autowired(required = false)
@@ -217,9 +222,9 @@ public class OriginalCampaignService {
         HangupDto hangup = new HangupDto(levelId, st.getHangupChapterId(), elapsed, maxSec, rates,
                 cur == null ? List.of() : itemDtos(drops.preview(cur.hangUpDrop2())), RANDOM_DROP_INTERVAL_MINUTES);
 
-        int freeTotal = campaign.vip().fastFreeBase().get(0);
+        int freeTotal = campaign.vip().fastFreeBase().get(0) + (privileges == null ? 0 : privileges.fastFree(p.getId()));
         List<Integer> buyByVip = campaign.vip().fastBuyByVip();
-        int buyTotal = buyByVip.isEmpty() ? 0 : buyByVip.get(Math.max(0, Math.min(buyByVip.size() - 1, vip)));
+        int buyTotal = (buyByVip.isEmpty() ? 0 : buyByVip.get(Math.max(0, Math.min(buyByVip.size() - 1, vip)))) + (privileges == null ? 0 : privileges.fastBuy(p.getId()));
         int freeLeft = Math.max(0, freeTotal - st.getFastFreeUsed());
         int buyLeft = Math.max(0, buyTotal - st.getFastBuyUsed());
         long nextCost = freeLeft > 0 ? 0 : (buyLeft > 0 ? fastPrice(st.getFastBuyUsed()) : -1);
@@ -359,9 +364,7 @@ public class OriginalCampaignService {
             playerRepo.save(p);
         }
         stateRepo.save(st);
-        BattleReportDto report = new BattleReportDto(sim.stageNumber(), sim.stageCode(), sim.stageTitle(),
-                sim.backgroundKey(), sim.victory(), sim.totalRounds(), sim.playerAura(), sim.enemyAura(),
-                sim.initialUnits(), sim.events(), bundle(award, sim.victory()));
+        BattleReportDto report = sim.withRewards(bundle(award, sim.victory()));
         if (videoService != null) {
             videoService.recordBattle(p, "CAMPAIGN", level.name(), level.stageName(), report);
         }
@@ -446,9 +449,9 @@ public class OriginalCampaignService {
         PlayerProfile p = lockedPlayer();
         OriginalCampaignState st = stateOf(p);
         int vip = vipLevel(p);
-        int freeTotal = campaign.vip().fastFreeBase().get(0);
+        int freeTotal = campaign.vip().fastFreeBase().get(0) + (privileges == null ? 0 : privileges.fastFree(p.getId()));
         List<Integer> buyByVip = campaign.vip().fastBuyByVip();
-        int buyTotal = buyByVip.isEmpty() ? 0 : buyByVip.get(Math.max(0, Math.min(buyByVip.size() - 1, vip)));
+        int buyTotal = (buyByVip.isEmpty() ? 0 : buyByVip.get(Math.max(0, Math.min(buyByVip.size() - 1, vip)))) + (privileges == null ? 0 : privileges.fastBuy(p.getId()));
         long cost = 0;
         if (st.getFastFreeUsed() < freeTotal) {
             st.setFastFreeUsed(st.getFastFreeUsed() + 1);

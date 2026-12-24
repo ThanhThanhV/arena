@@ -319,6 +319,19 @@ for h in heroes:
         # DIO: phản kích Quỷ Hút HP (TAB_Effect 62504132) và trảm sát (62504435)
         pid_map['counter'] = [62504510]
         pid_map['execute'] = [62504415]
+    # Diễn hoạt riêng nằm ngoài ba mã 010 / 110 / 310 (TAB_Effect.PerforID)
+    extra_pids = {
+        54506: {'ultHeal': [54506315]},     # Homura chiêu 3, nhánh hồi máu đồng đội (54506338)
+        51515: {'banned': [51515410]},      # Iori đánh thêm {Banned} (51515431)
+        42515: {'freyja': [42515410]},      # Lelouch Freyja (42515420..)
+        64502: {'deathDelay': [64502410]},  # Kaguya trì hoãn tử vong (64502421..)
+        61503: {'seal': [61503410]},        # Yhwach {Khắc Ấn Chữ Thánh} (61503410..)
+    }
+    pid_map.update(extra_pids.get(hid, {}))
+    if hid == 63501:
+        # Rimuru (TAB_Hero.SpecialCase = 1) tung chiêu ngay từ ô Viện Quân: Hero.lua:helperskill
+        pid_map['aidRevive'] = [63501510]
+        pid_map['aidBuff'] = [63501511]
     e = {k: entry_chain(pids) for k, pids in pid_map.items() if pids}
     e = {k: v for k, v in e.items() if v}
     if e:
@@ -444,6 +457,11 @@ for (mk, act), heal_hit in HEAL_EMPTY_VFX_DEFAULTS.items():
         if str(heal_hit[0]) in have:
             ent['hit'] = heal_hit
             ent['ht'] = 2
+
+for ent in out.values():
+    for act in ('aidRevive', 'aidBuff'):
+        if act in ent:
+            ent[act]['anim'] = 'helper_skill'
 
 anchors = load_animation_anchors()
 out['anchors'] = anchors

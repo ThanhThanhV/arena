@@ -85,6 +85,11 @@ public class SocialService {
         this.videoService = videoService;
     }
 
+    private com.academy.arena.repository.ChatBlockRepository blockRepo;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setBlockRepo(com.academy.arena.repository.ChatBlockRepository blockRepo) { this.blockRepo = blockRepo; }
+
     public SocialService(PlayerBootstrapService bootstrapService,
                          PlayerProfileRepository playerRepo,
                          FriendshipRepository friendRepo,
@@ -171,6 +176,10 @@ public class SocialService {
         me = playerRepo.findById(me.getId()).orElseThrow();
         PlayerProfile target = playerRepo.findById(targetId)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy người chơi."));
+        if (blockRepo != null) {
+            if (blockRepo.existsByPlayerIdAndBlockedId(me.getId(), targetId)) throw new IllegalStateException("Hãy xóa " + target.getUsername() + " khỏi danh sách đen trước.");
+            if (blockRepo.existsByPlayerIdAndBlockedId(targetId, me.getId())) throw new IllegalStateException("Không gửi được lời mời cho người này.");
+        }
         var existing = friendRepo.findByPlayerIdAndFriendId(me.getId(), targetId);
         if (existing.isPresent()) {
             throw new IllegalStateException(Friendship.ACCEPTED.equals(existing.get().getStatus())

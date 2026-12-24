@@ -4,7 +4,7 @@ import { itemCell, mountItem, openHvbvScreen, uiTex } from '../engine/csb-ui.js'
 import { createUiSpineOverlay } from '../engine/spine-stage.js';
 import { GameApi } from '../core/api.js';
 import { openRewardModal } from '../core/confirm.js';
-import { refreshState, showToast, withActionLock } from '../core/state.js';
+import { crossServerSoon, refreshState, showToast, withActionLock } from '../core/state.js';
 import { openInfoTips } from './itemtips.js';
 import { openPlayerDetail } from './player-detail.js';
 import { runSparWithPlayer } from './friends.js';
@@ -42,7 +42,7 @@ function boardOf(type, name) {
 }
 
 /** g_setPlayerIcon: đầu tướng, khung đang đeo, cấp ở góc trên trái. */
-function paintHead(el, who) {
+export function paintHead(el, who) {
     if (!el) return;
     el.style.backgroundImage = `url('${ICON}HeroHead/${who?.avatarKey || 'herohead_112021'}.png')`;
     const frame = document.createElement('img');
@@ -318,7 +318,7 @@ export async function openRank() {
     };
     paintTab('Button_rank', true);
     paintTab('Button_all_rank', false);
-    ui.click('Button_all_rank', () => showToast('Bảng liên server chưa mở: game hiện chỉ có một server.'));
+    ui.click('Button_all_rank', () => crossServerSoon('Xếp hạng'));
 
     async function loadRanks() {
         let boards;

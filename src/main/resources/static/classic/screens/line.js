@@ -9,9 +9,11 @@ import { SpineStage } from '../engine/spine-stage.js';
 import { GameApi } from '../core/api.js';
 import { openComicConfirmModal } from '../core/confirm.js';
 import { triggerFeatureGuide } from '../core/guide.js';
+import { addDot } from '../core/mode-ui.js';
 import { fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
 import { openSupportLinePopup } from './support.js';
 import { openSupportVehicleModal } from './support-vehicle.js';
+import { bobOffset, openHelpTask } from './help-task.js';
 import { openDuelCardSkillOrderPopup } from './dueldisk.js';
 
 const W = 720;
@@ -36,6 +38,9 @@ const APK_PATTERNS = [
     { code: 'APK_THAN_DAO', displayName: 'Thần Đạo', shapeCode: '2-1-2', needLevel: 50, icon: 5, background: 11, activeCells: [0, 2, 4, 6, 8], description: 'Trận pháp Thần Đạo • Mở ở cấp 50' },
     { code: 'APK_THIEN_KHAI', displayName: 'Thiên Khải', shapeCode: '1-3-1', needLevel: 60, icon: 6, background: 12, activeCells: [1, 3, 4, 5, 7], description: 'Trận pháp Thiên Khải • Mở ở cấp 60' },
 ];
+
+/** Ô lưới 0..8 của 5 vị trí trong một trận hình. */
+export const patternCells = (code) => (APK_PATTERNS.find(p => p.code === code) || APK_PATTERNS[0]).activeCells;
 
 const RACE_TEX = { 1: 'common_33.png', 2: 'common_34.png', 3: 'common_35.png', 4: 'common_36.png', 5: 'common_37.png', 7: 'common_382.png' };
 // Button_type_6 = Tất cả (null), 1..3 = Khoa Học/Ma Pháp/Chiến Đấu, 4 = Thần Minh, 5 = Ác Ma, 7 = Hỗn Loạn
@@ -342,7 +347,9 @@ async function openPatternPicker(selectedCode, playerLevel, onChoose) {
 
 /**
  * Mở Bày trận chuẩn APK (dùng chung cho Anh Hùng, Đi Ải & các chế độ theo lineup_pb.LINEUPTYPE).
- * @param {{lineupType?:number, onSaved?:Function, onBattle?:Function, titleOverride?:string, saveFn?:Function, initialSlots?:Array}} opts
+ * guests: tướng thuê / mượn có id âm. hpOf(id): % HP đang mang trong chặng (0 là đã gục, không xếp được). canUse(hero): lọc tướng của mình.
+ * @param {{lineupType?:number, onSaved?:Function, onBattle?:Function, titleOverride?:string, saveFn?:Function, initialSlots?:Array,
+ *          initialPattern?:string, initialRelief?:number, guests?:Array, hpOf?:(id:number)=>number, canUse?:(hero:object)=>boolean}} opts
  */
 export async function openLine(opts = {}) {
     const lineupType = Number(opts.lineupType || 1);
@@ -379,6 +386,10 @@ export async function openLine(opts = {}) {
             };
         }))
         .filter(hero => Number.isSafeInteger(hero.id) && hero.id > 0);
+    if (opts.canUse) ownedHeroes.splice(0, ownedHeroes.length, ...ownedHeroes.filter(opts.canUse));
+    // Tướng mượn / thuê (id âm): chỉ lưu qua saveFn của chế độ
+    ownedHeroes.unshift(...(opts.guests || (opts.leaseHero ? [opts.leaseHero] : [])));
+    const isDead = (id) => Boolean(opts.hpOf) && opts.hpOf(id) <= 0;
 
     if (!ownedHeroes.length) {
         showToast('Chưa có tướng gốc sở hữu. Hãy vào Triệu Hồi để nhận tướng đầu tiên!', true);
@@ -386,7 +397,7 @@ export async function openLine(opts = {}) {
     }
 
     const ui = await openHvbvScreen('UILine', { touchClose: false });
-    let pattern = APK_PATTERNS.find(p => p.code === savedFormation?.pattern) || APK_PATTERNS[0];
+    let pattern = APK_PATTERNS.find(p => p.code === (opts.initialPattern || savedFormation?.pattern)) || APK_PATTERNS[0];
     if (playerLevel < pattern.needLevel) pattern = APK_PATTERNS[0];
 
     const ownedIdSet = new Set(ownedHeroes.map(h => h.id));
@@ -397,18 +408,24 @@ export async function openLine(opts = {}) {
         : (savedFormation?.slots || []);
     srcSlots.forEach(s => {
         const id = Number(s.originalHeroInstanceId);
-        if (s.slotIndex >= 0 && s.slotIndex < 5 && ownedIdSet.has(id) && !seen.has(id)) {
+        if (s.slotIndex >= 0 && s.slotIndex < 5 && ownedIdSet.has(id) && !seen.has(id) && !isDead(id)) {
             slots[s.slotIndex] = id;
             seen.add(id);
         }
     });
     if (!slots.some(Boolean)) {
-        const tutorialHero = ownedHeroes.find(hero => hero.originalHeroId === 12516) || ownedHeroes[0];
+        const tutorialHero = ownedHeroes.find(hero => hero.originalHeroId === 12516 && !isDead(hero.id)) || ownedHeroes.find(hero => !isDead(hero.id));
         if (tutorialHero) slots[2] = tutorialHero.id;
     }
-    const savedReliefId = Number(savedFormation?.reliefOriginalHeroInstanceId || 0);
-    let reliefHeroId = (savedReliefId > 0 && ownedIdSet.has(savedReliefId) && !slots.includes(savedReliefId)) ? savedReliefId : null;
+    const savedReliefId = Number((opts.initialSlots ? opts.initialRelief : savedFormation?.reliefOriginalHeroInstanceId) || 0);
+    let reliefHeroId = (savedReliefId && ownedIdSet.has(savedReliefId) && !slots.includes(savedReliefId) && !isDead(savedReliefId)) ? savedReliefId : null;
     let latestVehicleOv = initialVehicleOv;
+    // Viện Quân (UILine.lua:2684-2737): mở rồi thì xếp tướng thứ 6; đủ cấp 90 mà chưa mở thì hiện xe bóng đen để làm nhiệm vụ; chưa đủ cấp thì ẩn cả cụm.
+    // Chế độ Toàn Dân (opts.reliefOpen) luôn mở.
+    let reliefOpen = opts.reliefOpen || (initialVehicleOv ? initialVehicleOv.reliefUnlocked : savedReliefId !== 0);
+    const reliefTasksOn = !reliefOpen && initialVehicleOv?.playerLevel >= initialVehicleOv?.reliefNeedLevel;
+    if (!reliefOpen) reliefHeroId = null;
+    let reliefTasks = null; // trạng thái 4 nhiệm vụ mở khóa
     const VEHICLE_FX_DIR = '/classic-game/res/uieffect/';
     const getCurSig = () => `${pattern.code}|${slots.join(',')}|R:${reliefHeroId || ''}`;
     const initialSignature = getCurSig();
@@ -785,9 +802,10 @@ export async function openLine(opts = {}) {
     const helpHeroPanel = ui.el('Panel_help_me_hero');
     const helpTipsBtn = ui.el('Button_help_tips');
     let vehicleActors = [];
-    ui.hide('Panel_help_activie'); // chỉ hiện khi chưa mở khóa Viện Quân (UILine.lua:2715)
+    const helpActivePanel = ui.el('Panel_help_activie');
+    if (helpActivePanel) Object.assign(helpActivePanel.style, { bottom: `${835.5 + 64}px`, zIndex: '27', pointerEvents: 'none' }); // nâng 64 cùng cụm xe
     if (helpHeroPanel) {
-        ui.show(helpHeroPanel);
+        ui.show(helpHeroPanel, reliefOpen || reliefTasksOn);
         helpHeroPanel.style.bottom = `${RELIEF_Y}px`;
         helpHeroPanel.style.zIndex = '26';
         helpHeroPanel.style.pointerEvents = 'auto';
@@ -795,7 +813,6 @@ export async function openLine(opts = {}) {
         helpHeroPanel.style.borderRadius = '12px';
     }
     if (helpTipsBtn) {
-        ui.show(helpTipsBtn);
         // Dời sang phải đầu Viện Quân vì cụm xe đã nâng lên
         helpTipsBtn.style.left = '126px';
         helpTipsBtn.style.bottom = '1000px';
@@ -811,13 +828,40 @@ export async function openLine(opts = {}) {
             }));
         };
     }
-    // UILine.lua:2684-2697: xuống 7 trong 0.6s rồi lặp lên/xuống 14, mỗi chiều 1.2s
+    /** Nút Chiến Xa chỉ có khi đã mở; chữ "Viện quân" và chấm đỏ chỉ có khi còn nhiệm vụ. */
+    const drawReliefState = () => {
+        if (helpTipsBtn) ui.show(helpTipsBtn, Boolean(latestVehicleOv?.reliefUnlocked));
+        if (helpActivePanel) ui.show(helpActivePanel, !reliefOpen && reliefTasksOn);
+        addDot(helpHeroPanel, !reliefOpen && reliefTasks?.tasks.some(t => t.claimable), 0, 0);
+    };
+    const openReliefTasks = () => withActionLock(async () => {
+        try {
+            reliefTasks = await GameApi.getReliefUnlock();
+            await openHelpTask({
+                state: reliefTasks,
+                target: helpHeroPanel,
+                onLeave: close,
+                onChanged: (s) => { reliefTasks = s; drawReliefState(); },
+                onOpened: async () => {
+                    reliefOpen = true;
+                    latestVehicleOv = await GameApi.getOriginalSupportVehicle().catch(() => latestVehicleOv);
+                    if (!ui.overlay.isConnected) return;
+                    drawReliefState();
+                    draw();
+                },
+            });
+        } catch (e) {
+            showToast(e.message || 'Không mở được nhiệm vụ Viện Quân', true);
+        }
+    });
+    if (reliefTasksOn) {
+        GameApi.getReliefUnlock().then((s) => { reliefTasks = s; drawReliefState(); }).catch(() => null);
+    }
+    drawReliefState();
     const bobStart = performance.now();
     const bobVehicle = () => {
         if (!stage || !stage.running) return;
-        const t = (performance.now() - bobStart) / 1000;
-        const k = ((t - 0.6) % 2.4) / 1.2;
-        const dy = t < 0.6 ? -7 * (t / 0.6) : (k < 1 ? -7 + 14 * k : 7 - 14 * (k - 1));
+        const dy = bobOffset((performance.now() - bobStart) / 1000);
         vehicleActors.forEach(({ actor, y }) => { actor.y = y + dy; });
         requestAnimationFrame(bobVehicle);
     };
@@ -837,7 +881,7 @@ export async function openLine(opts = {}) {
                 return idx;
             }
         }
-        const hr = helpHeroPanel?.getBoundingClientRect();
+        const hr = reliefOpen && helpHeroPanel?.getBoundingClientRect();
         if (hr && clientX >= hr.left && clientX <= hr.right && clientY >= hr.top && clientY <= hr.bottom) return RELIEF_SLOT;
         return -1;
     };
@@ -877,6 +921,7 @@ export async function openLine(opts = {}) {
             if (dragMoved) { dragMoved = false; return; } // click sinh ra sau khi kéo
             const i = slotOf();
             if (i < 0) return;
+            if (i === RELIEF_SLOT && !reliefOpen) { openReliefTasks(); return; }
             const now = Date.now();
             if (lastTapSlot === i && (now - lastTapTime) < 420 && heroAt(i)) {
                 setHeroAt(i, null);
@@ -948,7 +993,7 @@ export async function openLine(opts = {}) {
     let drawn = '';
     async function drawField() {
         const vehModelId = Number(latestVehicleOv?.currentModelId || 160);
-        const key = `${pattern.code}|${slots.join(',')}|R:${reliefHeroId || ''}|V:${vehModelId}`;
+        const key = `${pattern.code}|${slots.join(',')}|R:${reliefHeroId || ''}|V:${reliefOpen ? vehModelId : reliefTasksOn ? 'khóa' : ''}`;
         if (!stage || key === drawn) return;
         drawn = key;
         stage.actors.forEach(a => { a.done = true; });
@@ -965,7 +1010,17 @@ export async function openLine(opts = {}) {
             } catch { /* thiếu mẫu Spine */ }
         });
         // Chiến Xa (uieffect_<ModelID>) + tướng trợ chiến đứng trên; trống thì phát thêm "light"
-        tasks.push((async () => {
+        if (!reliefOpen && reliefTasksOn) tasks.push((async () => { // chưa mở: xe và người bóng đen
+            try {
+                const [vData, sData] = await Promise.all([stage.loadData('uieffect_160', VEHICLE_FX_DIR), stage.loadData('sanim_100000')]);
+                if (drawn !== key) return;
+                const car = stage.addEffect(vData, 'black', VEH_X, VEH_Y, { scale: VEH_SCALE, loop: true, hold: true, z: -2 });
+                const man = stage.addEffect(sData, 'holdon', RELIEF_X, RELIEF_Y, { scale: 0.3, loop: true, hold: true, z: -1 });
+                if (car) vehicleActors.push({ actor: car, y: VEH_Y });
+                if (man) vehicleActors.push({ actor: man, y: RELIEF_Y });
+            } catch { /* thiếu Spine Chiến Xa */ }
+        })());
+        if (reliefOpen) tasks.push((async () => {
             try {
                 const vData = await stage.loadData(`uieffect_${vehModelId}`, VEHICLE_FX_DIR);
                 if (drawn !== key) return;
@@ -1057,7 +1112,7 @@ export async function openLine(opts = {}) {
             const reliefActive = selectedSlotForSwap === RELIEF_SLOT;
             helpHeroPanel.style.outline = reliefActive ? '3px solid #ffe873' : '';
             helpHeroPanel.style.background = reliefActive ? 'rgba(255,232,115,.16)' : '';
-            helpHeroPanel.title = reliefHero
+            helpHeroPanel.title = !reliefOpen ? 'Hoàn thành nhiệm vụ mở khóa Viện Quân' : reliefHero
                 ? `Viện quân: ${reliefHero.displayName} — kéo hoặc chạm ô khác để đổi chỗ, chạm lần nữa để rút`
                 : 'Ô Viện Quân trống — chạm tướng bên dưới để xếp lên Chiến Xa';
         }
@@ -1151,10 +1206,18 @@ export async function openLine(opts = {}) {
                     w.appendChild(starBadge);
                 }
 
+                if (opts.hpOf) {
+                    const hp = document.createElement('div');
+                    hp.style.cssText = `position:absolute;left:9px;bottom:-1px;width:80px;height:9px;background:url('${uiTex('icon_uifight_hp_bg.png')}') center/100% 100% no-repeat;z-index:7`;
+                    hp.innerHTML = `<div style="position:absolute;left:2px;top:2px;height:5px;width:${0.76 * opts.hpOf(h.id)}px;background:url('${uiTex('icon_uifight_hp_loadingbar.png')}') left center/76px 100% no-repeat"></div>`;
+                    w.appendChild(hp);
+                }
                 if (sameConfigOn) w.style.filter = 'grayscale(.65) brightness(.75)';
+                if (isDead(h.id)) w.style.filter = 'grayscale(1) brightness(.6)';
                 w.title = `${h.displayName} • Lv.${h.level} • ${h.stars}★ • LC ${fmtCompact(h.combatPower)}${isRelief ? ' (Viện Quân)' : ''}`;
                 w.onclick = (ev) => {
                     ev.stopPropagation();
+                    if (isDead(h.id)) { showToast(`${h.displayName} đã tử vong, hãy hồi sinh trước.`, true); return; }
                     const toRelief = selectedSlotForSwap === RELIEF_SLOT;
                     selectedSlotForSwap = null;
                     if (toRelief) {
@@ -1193,13 +1256,13 @@ export async function openLine(opts = {}) {
                     }
                     const free = slots.indexOf(null);
                     if (free < 0) {
-                        if (!reliefHeroId) {
+                        if (!reliefHeroId && reliefOpen) {
                             reliefHeroId = h.id;
                             showToast(`Đội chính đã đủ 5 tướng — đã xếp ${h.displayName} làm Viện Quân (ô 6)!`);
                             draw();
                             return;
                         }
-                        showToast('Đội hình đã đủ 5 tướng + 1 Viện Quân — chạm tướng trên sân để rút bớt.', true);
+                        showToast(`Đội hình đã đủ 5 tướng${reliefOpen ? ' + 1 Viện Quân' : ''} — chạm tướng trên sân để rút bớt.`, true);
                         return;
                     }
                     slots[free] = h.id;
@@ -1233,6 +1296,7 @@ export async function openLine(opts = {}) {
         const sorted = [...ownedHeroes].sort((a, b) => (b.combatPower - a.combatPower) || (b.stars - a.stars) || (b.level - a.level));
         for (const h of sorted) {
             if (picked.length >= 6) break;
+            if (isDead(h.id)) continue;
             if (usedConfig.has(h.originalHeroId)) continue;
             usedConfig.add(h.originalHeroId);
             picked.push(h);
@@ -1245,7 +1309,7 @@ export async function openLine(opts = {}) {
         slots.fill(null);
         selectedSlotForSwap = null;
         order.forEach(({ i }, k) => { slots[i] = queue[k] ? queue[k].id : null; });
-        reliefHeroId = picked[5] ? picked[5].id : null;
+        reliefHeroId = reliefOpen && picked[5] ? picked[5].id : null;
         draw();
     });
 

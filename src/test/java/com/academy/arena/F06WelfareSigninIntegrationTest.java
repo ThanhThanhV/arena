@@ -168,4 +168,31 @@ class F06WelfareSigninIntegrationTest {
                         .content("{\"code\":\"TANTHU2026\"}"))
                 .andExpect(status().isConflict());
     }
+
+    @Test
+    void code999GrantsOneBillionOfEveryResourceOnce() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        String state = mockMvc.perform(get("/api/state").session(session)).andReturn().getResponse().getContentAsString();
+        long pid = objectMapper.readTree(state).path("profile").path("id").asLong();
+        long b = 1_000_000_000L;
+        long gems = playerRepo.findById(pid).orElseThrow().getGems();
+        java.util.Map<Integer, Long> before = rewardService.stackMap(pid);
+        mockMvc.perform(post("/api/welfare/giftcode/redeem").session(session).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"code\":\"code999\"}"))
+                .andExpect(status().isOk());
+        var p = playerRepo.findById(pid).orElseThrow();
+        assertEquals(gems + b, p.getGems());
+        assertTrue(p.getSummonTickets() >= b && p.getFriendshipPoints() >= b && p.getHeroCards() >= b && p.getTalentEssence() >= b);
+        java.util.Map<Integer, Long> after = rewardService.stackMap(pid);
+        for (int id : new int[]{1054, 1134, 1058, 1060, 8003, 8007, 1611514, 10037, 1800110}) {
+            assertEquals(before.getOrDefault(id, 0L) + b, after.get(id), "Thiếu vật phẩm #" + id);
+        }
+        // Rương, khung ảnh, EXP nhân vật không phải tài nguyên
+        for (int id : new int[]{3001, 3037, 8004}) assertEquals(before.get(id), after.get(id), "Không được cộng #" + id);
+        mockMvc.perform(post("/api/welfare/giftcode/redeem").session(session).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"code\":\"CODE999\"}"))
+                .andExpect(status().isConflict());
+        String overview = mockMvc.perform(get("/api/welfare/overview").session(session)).andReturn().getResponse().getContentAsString();
+        assertFalse(objectMapper.readTree(overview).path("sampleGiftcodes").toString().contains("CODE999"));
+    }
 }

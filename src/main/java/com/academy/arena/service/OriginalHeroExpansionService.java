@@ -7,6 +7,7 @@ import com.academy.arena.domain.catalog.OriginalHeroProgressionCatalog;
 import com.academy.arena.domain.catalog.OriginalItemCatalog;
 import com.academy.arena.domain.entity.OriginalHeroExpansionState;
 import com.academy.arena.domain.entity.OriginalHeroInstance;
+import com.academy.arena.domain.entity.OriginalTotemCard;
 import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.dto.OriginalHeroExpansionDtos.*;
 import com.academy.arena.repository.OriginalHeroExpansionStateRepository;
@@ -47,6 +48,7 @@ public class OriginalHeroExpansionService {
     private final PlayerProfileRepository playerRepo;
     private final OriginalHeroInstanceRepository heroRepo;
     private final OriginalHeroExpansionStateRepository stateRepo;
+    private final OriginalTotemCardStore totemCards;
     private final OriginalHeroExpansionCatalog catalog;
     private final OriginalHeroCatalog heroCatalog;
     private final OriginalItemCatalog itemCatalog;
@@ -63,6 +65,7 @@ public class OriginalHeroExpansionService {
             PlayerProfileRepository playerRepo,
             OriginalHeroInstanceRepository heroRepo,
             OriginalHeroExpansionStateRepository stateRepo,
+            OriginalTotemCardStore totemCards,
             OriginalHeroExpansionCatalog catalog,
             OriginalHeroCatalog heroCatalog,
             OriginalItemCatalog itemCatalog,
@@ -76,6 +79,7 @@ public class OriginalHeroExpansionService {
         this.playerRepo = playerRepo;
         this.heroRepo = heroRepo;
         this.stateRepo = stateRepo;
+        this.totemCards = totemCards;
         this.catalog = catalog;
         this.heroCatalog = heroCatalog;
         this.itemCatalog = itemCatalog;
@@ -217,11 +221,60 @@ public class OriginalHeroExpansionService {
 
     // ==================== COMBAT BONUS AGGREGATION ====================
 
+    /** Cấp và bậc Vũ Khí Độc Quyền được một chế độ tăng tạm thời, chỉ dùng khi dựng đội trong {@link #withExclusives}. */
+    public record ExclusiveBoost(int level, int grade) { }
+
+    private final ThreadLocal<Map<Long, ExclusiveBoost>> exclusiveBoosts = new ThreadLocal<>();
+
+    /** Dựng đội với Vũ Khí Độc Quyền của các tướng trong boosts (theo id tướng) ở mức đã cho, không đổi dữ liệu đã lưu. */
+    public <T> T withExclusives(Map<Long, ExclusiveBoost> boosts, java.util.function.Supplier<T> body) {
+        exclusiveBoosts.set(boosts);
+        try {
+            return body.get();
+        } finally {
+            exclusiveBoosts.remove();
+        }
+    }
+
+    private OriginalHeroExpansionState combatState(Long heroInstanceId) {
+        OriginalHeroExpansionState st = stateRepo.findByHeroInstanceId(heroInstanceId).orElse(null);
+        Map<Long, ExclusiveBoost> boosts = exclusiveBoosts.get();
+        ExclusiveBoost b = boosts == null ? null : boosts.get(heroInstanceId);
+        if (b == null) return st;
+        OriginalHeroExpansionState copy = new OriginalHeroExpansionState();
+        if (st != null) org.springframework.beans.BeanUtils.copyProperties(st, copy);
+        copy.setExclusiveActivated(true);
+        copy.setExclusiveLevel(Math.max(b.level(), copy.getExclusiveLevel()));
+        copy.setExclusiveGrade(Math.max(b.grade(), copy.getExclusiveGrade()));
+        return copy;
+    }
+
+    /** Cấp và bậc vũ khí độc quyền hiện có; null nếu chưa kích hoạt. */
+    public ExclusiveBoost exclusiveOf(Long heroInstanceId) {
+        return stateRepo.findByHeroInstanceId(heroInstanceId).filter(OriginalHeroExpansionState::isExclusiveActivated)
+                .map(s -> new ExclusiveBoost(s.getExclusiveLevel(), s.getExclusiveGrade())).orElse(null);
+    }
+
+    /** UIChessHeroSure: mức cao nhất vũ khí đạt được khi tướng hơn hiện tại 1 sao (tối đa 13 sao); null nếu tướng không có vũ khí độc quyền. */
+    public ExclusiveBoost exclusiveAtNextStar(int originalHeroId, int stars) {
+        ExclusiveWeapon w = catalog.exclusiveForHero(originalHeroId);
+        if (w == null) return null;
+        int star = Math.min(stars + 1, 13);
+        int level = 0;
+        int grade = 0;
+        for (ExclusiveGrade g : catalog.exclusiveGrades(w.id())) {
+            if (g.heroStar() != star) continue;
+            level = Math.max(level, g.maxLevel());
+            grade = Math.max(grade, g.grade());
+        }
+        return new ExclusiveBoost(level, grade);
+    }
+
     public Map<Integer, Long> computeHeroAttrMap(Long heroInstanceId) {
         if (heroInstanceId == null) {
             return Map.of();
         }
-        OriginalHeroExpansionState st = stateRepo.findByHeroInstanceId(heroInstanceId).orElse(null);
+        OriginalHeroExpansionState st = combatState(heroInstanceId);
         if (st == null) {
             return Map.of();
         }
@@ -233,7 +286,7 @@ public class OriginalHeroExpansionService {
         if (heroInstanceId == null) {
             return new HeroExpansionBonus(0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         }
-        OriginalHeroExpansionState st = stateRepo.findByHeroInstanceId(heroInstanceId).orElse(null);
+        OriginalHeroExpansionState st = combatState(heroInstanceId);
         if (st == null) {
             return new HeroExpansionBonus(0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         }
@@ -243,9 +296,18 @@ public class OriginalHeroExpansionService {
 
     /** Phần kỹ năng của các hệ mở rộng cần chạy trong trận (phần thuộc tính đã nằm trong computeHeroAttrMap). */
     public record CombatExtras(Map<Integer, Integer> aidSkillLevels, double skill1ExtraCurseChance,
-                               List<Integer> exclusiveSkills) {
+                               List<Integer> exclusiveSkills, List<Integer> battleSkills, int aidRound) {
+        public CombatExtras(Map<Integer, Integer> aidSkillLevels, double skill1ExtraCurseChance,
+                            List<Integer> exclusiveSkills, List<Integer> battleSkills) {
+            this(aidSkillLevels, skill1ExtraCurseChance, exclusiveSkills, battleSkills, 0);
+        }
+
         public CombatExtras(Map<Integer, Integer> aidSkillLevels, double skill1ExtraCurseChance) {
-            this(aidSkillLevels, skill1ExtraCurseChance, List.of());
+            this(aidSkillLevels, skill1ExtraCurseChance, List.of(), List.of());
+        }
+
+        public CombatExtras(Map<Integer, Integer> aidSkillLevels, double skill1ExtraCurseChance, List<Integer> exclusiveSkills) {
+            this(aidSkillLevels, skill1ExtraCurseChance, exclusiveSkills, List.of());
         }
     }
 
@@ -271,7 +333,7 @@ public class OriginalHeroExpansionService {
 
     public CombatExtras computeCombatExtras(Long heroInstanceId) {
         OriginalHeroExpansionState st = heroInstanceId == null ? null
-                : stateRepo.findByHeroInstanceId(heroInstanceId).orElse(null);
+                : combatState(heroInstanceId);
         OriginalHeroInstance hero = st == null ? null : heroRepo.findById(heroInstanceId).orElse(null);
         if (hero == null) {
             return new CombatExtras(Map.of(), 0.0);
@@ -287,7 +349,31 @@ public class OriginalHeroExpansionService {
         List<Integer> exclusive = activeExclusiveSkills(st, origHeroId);
         double extraCurse = exclusive.stream().mapToDouble(OriginalHeroExpansionService::exclusiveExtraCurseChance)
                 .max().orElse(0.0);
-        return new CombatExtras(aid, extraCurse, exclusive);
+        AidNode star = aidGroup == null || st.getAidStarId() <= 0 ? null : catalog.aidNode(aidGroup, st.getAidStarId());
+        return new CombatExtras(aid, extraCurse, exclusive, activeBattleSkills(st, origHeroId), star == null ? 0 : star.round());
+    }
+
+    /** Kỹ năng trận của Thẻ Tarot (TAB_TotemGrade), Thế Thân (TAB_StandGrade) và Máy Dẫn Lực (TAB_OrbmentSkill). */
+    private List<Integer> activeBattleSkills(OriginalHeroExpansionState st, int origHeroId) {
+        List<Integer> out = new ArrayList<>();
+        if (st.getTotemId() > 0) {
+            TotemGrade grade = catalog.totemGrade(st.getTotemId(), Math.max(1, st.getTotemGrade()));
+            if (grade != null) out.addAll(grade.skills());
+        }
+        StandSpec stand = catalog.standForHero(origHeroId);
+        if (stand != null && st.isStandActivated()) {
+            // u_Skill của bậc đang đạt thay hẳn bậc trước (11151401 → 11151404)
+            catalog.standGrades(stand.id()).stream().filter(g -> g.grade() <= st.getStandGrade() && !g.skills().isEmpty())
+                    .max(Comparator.comparingInt(StandGrade::grade)).ifPresent(g -> out.addAll(g.skills()));
+        }
+        OrbmentSpec orbment = st.getOrbmentId() > 0 ? catalog.orbment(st.getOrbmentId()) : null;
+        if (orbment != null) {
+            int total = readIntMap(st.getOrbmentGemsJson()).values().stream().map(catalog::orbmentGem)
+                    .filter(java.util.Objects::nonNull).mapToInt(OrbmentGem::level).sum();
+            CombatScript.Skill skill = CombatScript.orbmentSkill(orbment.skillGroup(), total);
+            if (skill != null) out.add(skill.id());
+        }
+        return out;
     }
 
     /** TAB_Skill Vũ Khí Độc Quyền Bậc 2: tỉ lệ kèm thêm 1 tầng Lời nguyền ở chiêu 1. */
@@ -793,15 +879,17 @@ public class OriginalHeroExpansionService {
             }
         }
 
+        Map<Integer, OriginalTotemCard> stored = totemCards.byTotem(p.getId());
         List<TotemChoiceDto> choices = catalog.allTotems().stream()
                 .map(t -> {
                     OriginalHeroExpansionState holder = holderByTotem.get(t.id());
+                    OriginalTotemCard card = stored.get(t.id());
                     return new TotemChoiceDto(
                             t.id(), t.name(), t.desc(), t.icon(),
                             holder != null ? holder.getHeroInstanceId() : null,
                             holder != null ? heroNameById.get(holder.getHeroInstanceId()) : null,
-                            holder != null ? Math.max(1, holder.getTotemLevel()) : 1,
-                            holder != null ? Math.max(1, holder.getTotemGrade()) : 1
+                            holder != null ? Math.max(1, holder.getTotemLevel()) : card != null ? card.getLevel() : 1,
+                            holder != null ? Math.max(1, holder.getTotemGrade()) : card != null ? card.getGrade() : 1
                     );
                 })
                 .toList();
@@ -1282,22 +1370,10 @@ public class OriginalHeroExpansionService {
         PlayerProfile p = lockedPlayer();
         OriginalHeroInstance hero = requireOwnedHero(p, heroInstanceId);
         OriginalHeroExpansionState st = ensureState(p, hero);
+        // TOTEM_DETTACH: chỉ tháo, thẻ giữ nguyên Lv & Bậc. Hoàn vật liệu chỉ có ở TOTEM_RESOLVE (resetTotem).
         if (totemId <= 0) {
-            List<GrantedItem> refunded = List.of();
-            if (st.getTotemId() > 0 && (st.getTotemLevel() > 1 || st.getTotemGrade() > 1)) {
-                refunded = grantRefundPairs(p, computeTotemResetRefundPairs(st.getTotemId(), st.getTotemLevel(), st.getTotemGrade()));
-                playerRepo.save(p);
-            }
-            st.setTotemId(0);
-            st.setTotemLevel(1);
-            st.setTotemGrade(1);
-            stateRepo.save(st);
-            Map<String, Object> extra = new LinkedHashMap<>();
-            if (!refunded.isEmpty()) extra.put("rewards", refunded);
-            String msg = refunded.isEmpty()
-                    ? "Đã tháo Thẻ Tarot."
-                    : "Đã tháo Thẻ Tarot và hoàn trả 100% vật liệu đã cường hóa!";
-            return new ActionResultDto(msg, extra, buildOverview(p, hero, st));
+            detachTotem(st);
+            return new ActionResultDto("Đã tháo Thẻ Tarot.", Map.of(), buildOverview(p, hero, st));
         }
         TotemSpec ts = catalog.totem(totemId);
         if (ts == null) throw new IllegalArgumentException("Không tìm thấy Totem #" + totemId);
@@ -1306,29 +1382,19 @@ public class OriginalHeroExpansionService {
                     Map.of("totemId", totemId), buildOverview(p, hero, st));
         }
 
-        // 1. Nếu tướng hiện tại đang gắn một Thẻ Tarot khác đã nâng cấp/bậc -> hoàn trả 100% vật liệu (tránh mất trắng)
-        List<GrantedItem> refunded = List.of();
-        if (st.getTotemId() > 0 && (st.getTotemLevel() > 1 || st.getTotemGrade() > 1)) {
-            refunded = grantRefundPairs(p, computeTotemResetRefundPairs(st.getTotemId(), st.getTotemLevel(), st.getTotemGrade()));
-            playerRepo.save(p);
-        }
-
-        // 2. Luật 86 #2 & UICardSelect:wear — Thẻ Tarot là duy nhất: nếu tướng khác đang gắn thì chuyển sang (giữ nguyên Lv & Bậc)
-        int targetLevel = 1;
-        int targetGrade = 1;
+        // UICardSelect:wear — tháo thẻ cũ của tướng này, tháo thẻ mới khỏi tướng đang giữ (Luật 86 #2), rồi gắn
+        detachTotem(st);
         Long transferredFromHeroId = null;
         for (OriginalHeroExpansionState other : stateRepo.findByPlayerId(p.getId())) {
             if (!Objects.equals(other.getHeroInstanceId(), heroInstanceId) && other.getTotemId() == totemId) {
-                targetLevel = Math.max(1, other.getTotemLevel());
-                targetGrade = Math.max(1, other.getTotemGrade());
                 transferredFromHeroId = other.getHeroInstanceId();
-                other.setTotemId(0);
-                other.setTotemLevel(1);
-                other.setTotemGrade(1);
-                stateRepo.save(other);
+                detachTotem(other);
                 break;
             }
         }
+        var card = totemCards.find(p.getId(), totemId);
+        int targetLevel = card.map(OriginalTotemCard::getLevel).orElse(1);
+        int targetGrade = card.map(OriginalTotemCard::getGrade).orElse(1);
 
         st.setTotemId(totemId);
         st.setTotemLevel(targetLevel);
@@ -1340,15 +1406,20 @@ public class OriginalHeroExpansionService {
         extra.put("level", targetLevel);
         extra.put("grade", targetGrade);
         if (transferredFromHeroId != null) extra.put("transferredFromHeroId", transferredFromHeroId);
-        if (!refunded.isEmpty()) extra.put("rewards", refunded);
 
         String msg = transferredFromHeroId != null
                 ? "Đã chuyển Thẻ Tarot [" + ts.name() + "] (Lv." + targetLevel + ") sang Anh Hùng này!"
                 : "Đã trang bị Thẻ Tarot [" + ts.name() + "]!";
-        if (!refunded.isEmpty()) {
-            msg += " (Đã hoàn trả 100% vật liệu của thẻ cũ.)";
-        }
         return new ActionResultDto(msg, extra, buildOverview(p, hero, st));
+    }
+
+    /** Tháo thẻ khỏi tướng, cất Lv & Bậc vào kho thẻ. */
+    private void detachTotem(OriginalHeroExpansionState st) {
+        totemCards.keep(st);
+        st.setTotemId(0);
+        st.setTotemLevel(1);
+        st.setTotemGrade(1);
+        stateRepo.save(st);
     }
 
     @Transactional

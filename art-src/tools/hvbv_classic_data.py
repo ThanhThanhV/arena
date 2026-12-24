@@ -122,7 +122,7 @@ for hero_id, values in sorted(hero_rows.items()):
         'description': gi('s_Describe') or g('s_Describe'), 'originalDescription': g('s_Describe'),
         'race': g('HeroRace'), 'raceName': {1:'Phong',2:'Thủy',3:'Hỏa',4:'Quang',5:'Ám',6:'Khác',7:'Hỗn Loạn'}.get(g('HeroRace'),'Khác'),
         'type': g('HeroType'), 'typeName': {1:'Chiến Binh',2:'Pháp Sư',3:'Tank',4:'Hỗ Trợ'}.get(g('HeroType'),'Khác'),
-        'typeInfo': gi('s_HeroTypeInfo') or g('s_HeroTypeInfo'), 'typeShow': gi('s_HeroTypeShow') or g('s_HeroTypeShow'),
+        'typeInfo': g('s_HeroTypeInfo') or gi('s_HeroTypeInfo'), 'typeShow': gi('s_HeroTypeShow') or g('s_HeroTypeShow'),
         'heroGroup': g('HeroGroup'), 'initialStar': g('InitialStar'), 'quality': g('Quality'), 'sequence': g('Sequence'),
         'isCoreHero': g('IsCoreHero'),
         'playable': hero_id not in {12408, 52512},

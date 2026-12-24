@@ -2,7 +2,7 @@
 
 > Chỉ mở khi bắt đầu một tính năng mới; `grep -n "^### F"` rồi đọc đúng mục.
 > `G` = `C:\Users\ADMIN\Downloads\game\assets\src` (bản trong repo: `src/main/java/com/academy/arena/game/assets/src`).
-> Mục đã làm một phần: F50 (còn Thợ Săn, Ant-Man; phần Offline cần kiểm lại), F51 (quà 8 ngày đã có).
+> Còn lại: sự kiện 1038 Khám Phá Thánh Địa và nửa Hộp Ma Thuật của 1021 (F53). Liên server để "Sắp ra mắt". Đánh bán tự động và báo cáo người chơi không làm (Q70: bản gốc không có).
 
 ## 1. Quy trình làm một tính năng mới từ bản gốc
 
@@ -96,69 +96,32 @@ Chủ dự án duyệt bảng này rồi mới code.
 
 ## 3. Đặc tả từng tính năng
 
-### F38 — Khiêu Chiến Giới Hạn / Thí Luyện Vô Tận (P2)
-- **Gốc:** `G/app/adventure/UIAdventureTrial*.lua`. Message `INFINITETRIAL_*`, `RANKING_INFO`, `NFRIEND_LEASELIST` (mượn tướng bạn). Bảng `TAB_EndlessLevel`, `TAB_EndlessChose`, `TAB_EndlessReward`. Luật 10, 51, 60.
-- **Ảnh hưởng:** I3, I4, I6 (cấp 25), I11, F26 (mượn tướng).
+### F38 — Khiêu Chiến Giới Hạn: đã làm (v243, mục 3bs)
 
-### F39 — Xâm Lược Xeno (P2)
-- **Gốc:** `G/app/adventure/UIChampion*.lua`. Message `CONQUER_*` (info, khiêu chiến, tầng, hộp, thuê, hồi sinh, kỹ năng, vật phẩm, tiệm). Bảng `TAB_Conquer*`. Luật 19.
-- **Ảnh hưởng:** I1, I3, I4, I6 (cấp 30), I9, I13 (tướng thuê).
+### F39 — Xâm Lược Xeno: đã làm (v245, mục 3bt)
 
-### F40 — Thánh Điện Dũng Sĩ (P2)
-- **Gốc:** `G/app/adventure/UITemple*.lua` (`TEMPLE_*`, Boss, ghi chép). Bảng: đọc client (`TAB_RebornBoss*`?). Luật 16.
-- **Ảnh hưởng:** I3, I6 (cấp 35), I11.
+### F40 — Thánh Điện Dũng Sĩ: đã làm (v243, mục 3bs)
 
-### F41 — Đảo Di Tích + Mê Cung Ảo Cảnh (P2)
-- **Gốc:** `G/app/island/UIIsland.lua` (cửa vào chung), `UIMaze*` / `UIMazeLine`. Message `MAZE_*`. Bảng `TAB_Island`, `TAB_Labyrinth*`. Luật 20, 112.
-- **Ảnh hưởng:** I1, I3, **I4 (đội Mê Cung)**, I6 (cấp 40 / 80), I9, I13.
+### F41 — Mê Cung Ảo Cảnh, Đảo Di Tích, Edo Tensei, Suton Oshan: đã làm (v246, v249, v250, v251; mục 3bu, 3bx, 3by, 3bz)
 
-### F43 — Mê Cung Bàn Cờ (P2)
-- **Gốc:** `G/app/chess/UIChess*.lua`. Message `CHESSBOARD_*`. Bảng `TAB_ChessEvent`, `TAB_ChessFloor`, `TAB_ChessRank`. Luật 94.
-- **Ảnh hưởng:** I1, I3, I6 (cấp 70), I11.
+### F43 — Mê Cung Bàn Cờ: đã làm (v248, mục 3bw)
 
-### F44 — Thế Giới Hỗn Loạn (P2)
-- **Gốc:** `G/app/city/UIChaos*.lua`. Message `CHAOS_INIT` / `BATTLE` / `BUY_COUNT` / `RANK`. Luật 32.
-- **Ảnh hưởng:** I3, I6 (cấp 78), I7, I11.
+### F44 — Thế Giới Hỗn Loạn: đã làm (v242, mục 3br)
 
 ### F45 — Trận Chiến Chén Thánh: đã làm (v234, mục 3bl)
 
-### F46 — Duel Kingdom (P2)
-- **Gốc:** `G/app/island/UIDuelKing*` (tìm trong `island/`). Message `DUELKING_*`. Bảng `TAB_DuelLevel`, `TAB_DuelGrade`, `TAB_DuelgradeFloor`, `TAB_DuelAssistance`. Luật 93.
-- **Ảnh hưởng:** I3, I4, F23.
+### F46 — Duel Kingdom: đã làm (v249, mục 3bx)
 
-### F48 — Viễn Chinh (P2)
-- **Gốc:** `G/app/expedition/*`. Message `EXPEDITION_*`. Bảng `TAB_Expedition*`. Luật 87.
-- **Ảnh hưởng:** I1, I3, I4, I7.
+### F48 — Viễn Chinh: đã làm (v252; mục 3ca)
 
-### F49 — Toàn Anh Hùng / Competition (P2)
-- **Gốc:** `G/app/allHero/*`. Message `COMPETITION_*`. Bảng `TAB_NationalArena`, `TAB_NationalHero`, `TAB_NationalReward`.
-- Đối thủ có thể là bot (QUY ƯỚC).
-- **Ảnh hưởng:** I3, I4, I7, I11.
+### F49 — Đấu Trường Toàn Dân (UIAllHero): đã làm (v253; mục 3cb)
 
-### F50 — Phần phụ Ra Trận (P2)
-- **Gốc:**
-  - Thợ Săn: `G/app/hook/UIHookHunter*.lua` (`HUNTERTRIAL_*`).
-  - Ant-Man: `UIHookAntMan*` (`MULTIPLE_*`, luật 110).
-  - Cấp Thế Giới: `G/app/worldLv/UIWorldLv`.
-  - Offline: `G/app/offLine/UIOffLine`.
-  - Mạnh Hơn: `G/app/stronger/UIStronger` (`PLAYER_STRONG`).
-- **Ảnh hưởng:** I1, I3, I5.
+### F50 — Phần phụ Ra Trận: đã làm (Thợ Săn, Vua Kiến v255 mục 3cd; Cấp Thế Giới, Mạnh Hơn đã có trước; UIOffLine bản gốc không nơi nào mở)
 
-### F51 — Quà mở hệ thống / lên cấp / 7–8 ngày (P2)
-- **Gốc:**
-  - Quà mở hệ thống: `G/app/util/UIOpenSystem.lua` (`PLAYER_OPEN_FUN`, `TAB_OpenSystem.OpenReward`).
-  - Quà lên cấp: `UILevelRewardBox`, `UIPlayerLevelUp`.
-  - 7 ngày: `G/app/sign/UISevenDays.lua`.
-  - 8 ngày: `G/app/activity/UIActivityEight.lua` (`TAB_ActivityEightdays`).
-- **Ảnh hưởng:** I1, I6, I8.
+### F51 — Quà lên cấp: đã làm (v259; mục 3cf). Quà 8 ngày đã có trước; quà mở hệ thống bản gốc không dùng
 
-### F52 — Hướng dẫn tân thủ (P2)
-- **Gốc:** `G/app/guide/*`. Message `PLAYER_GUIDID`, `PLAYER_GETGUIDIDREWARD`, `PLAYER_FIRST_BATTLELOG`. Bảng `TAB_Guide`, `TAB_GuideTask`, `TAB_GuideWeak`, `TAB_MainStory`, `TAB_FirstFightDialogue`.
-- **Ảnh hưởng:** I1, I6, gần như mọi màn (điểm neo hướng dẫn).
-- **Đã làm (v235):** dẫn đường theo Nhiệm Vụ Chính, xem `BE_ORIGINAL_AUDIT.md` mục 3bm. Còn thiếu: trận mở đầu (`TAB_FirstFightDialogue`), cốt truyện (`TAB_MainStory`).
+### F52 — Hướng dẫn tân thủ: đã làm (dẫn đường v235 mục 3bm; trận mở đầu và cốt truyện v261 mục 3ch)
 
-### F53 — Sự kiện (P2)
-- **Gốc:** `G/app/activity/*` (148 màn). Message `ACTIVITY_*`. Bảng `TAB_ActivityDescribe` (~600 dòng), `TAB_Activity*`. Luật 28, 42, 43, 46–49, 51, 58, 65–67, 91, 104.
-- **Bước 1:** lập danh sách sự kiện (Activityid, tên, màn, có nạp tiền không) vào `docs/SU_KIEN_HVBV.md`, gửi chủ dự án chọn.
-- **Bước 2:** làm từng sự kiện như một mục riêng.
-- **Ảnh hưởng:** I1, I5, I7, I8.
+### F53 — Sự kiện: đã làm (v268–v273, mục 3cm, 3co, 3cp, 3cq)
+
+Bảng đối chiếu từng mã sự kiện ở `docs/SU_KIEN_HVBV.md`. Còn chưa làm: 1038 Khám Phá Thánh Địa (bàn xúc xắc 30 ô), nửa Hộp Ma Thuật của 1021, và các màn chỉ là quảng cáo, khảo sát hoặc trùng tính năng đang có. Liên server để "Sắp ra mắt".

@@ -4,9 +4,10 @@ import { GameApi } from '../core/api.js';
 import { showRewardPopup } from '../core/confirm.js';
 import { fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
 import { playBattle } from './battle.js';
+import { openPrivateChat } from './chat.js';
 import { openPlayerDetail } from './player-detail.js';
 
-const TAB_LABELS = ['Bạn bè', 'Nhận quà', 'Lời mời', 'Đã gửi'];
+const TAB_LABELS = ['Bạn bè', 'Nhận quà', 'Lời mời', 'Danh sách đen'];
 const notifyFriendDots = () => {
     window.dispatchEvent(new Event('hvbv:refresh-friend-dot'));
     window.dispatchEvent(new Event('hvbv:refresh-mission-dot'));
@@ -221,6 +222,7 @@ export async function openFriends() {
     let activeTab = 1;
     let deleteMode = false;
     let data = null;
+    let blocks = [];
 
     ui.all('Button_back').forEach(b => ui.click(b, () => ui.close()));
     ui.click('Panel_touch', () => ui.close());
@@ -248,7 +250,7 @@ export async function openFriends() {
 
     async function load() {
         try {
-            data = await GameApi.getFriends();
+            [data, blocks] = await Promise.all([GameApi.getFriends(), GameApi.getChatBlocks()]);
             render();
         } catch (e) {
             showToast(e.message || 'Không tải được danh sách bạn bè', true);
@@ -344,14 +346,14 @@ export async function openFriends() {
             giftNumEl.style.whiteSpace = 'nowrap';
         }
         ui.text('Text_friendly_coin', fmtCompact(data.friendshipPoints || 0));
-        ui.text('Text_apply_num', `Lời mời: ${incoming.length}`);
-        ui.text('Text_blacklist_num', `Đã gửi: ${outgoing.length}`);
+        ui.text('Text_apply_num', `Lời mời: ${incoming.length}${outgoing.length ? ` • Đã gửi: ${outgoing.length}` : ''}`);
+        ui.text('Text_blacklist_num', `Danh sách đen: ${blocks.length}/100`);
 
         const map = {
             1: { listEl: ui.el('ListView_myfriend'), items: friends, empty: 'Chưa có bạn bè. Bấm "Thêm bạn" để kết bạn!' },
             2: { listEl: ui.el('ListView_gift'), items: gifts, empty: 'Chưa có quà tình bạn chờ nhận.' },
-            3: { listEl: ui.el('ListView_apply'), items: incoming, empty: 'Không có lời mời kết bạn nào.' },
-            4: { listEl: ui.el('ListView_blacklist'), items: outgoing, empty: 'Không có lời mời đã gửi nào.' },
+            3: { listEl: ui.el('ListView_apply'), items: [...incoming, ...outgoing.map(p => ({ ...p, sent: true }))], empty: 'Không có lời mời kết bạn nào.' },
+            4: { listEl: ui.el('ListView_blacklist'), items: blocks, empty: 'Không có danh sách đen' },
         };
         const cur = map[activeTab];
         ui.show('Image_no_list', cur.items.length === 0);
@@ -405,6 +407,9 @@ export async function openFriends() {
                             runSparBattle(p);
                         };
                     }
+                    const chatBtn = showRowNode(row, 'Button_private', true);
+                    setRowText(row, 'Text_private', 'Chat');
+                    if (chatBtn) chatBtn.onclick = (ev) => { ev.stopPropagation(); ui.close(); openPrivateChat(p); };
                     const heartBtn = showRowNode(row, 'Button_heart', true);
                     if (heartBtn) {
                         heartBtn.classList.toggle('hvu-disabled', !!p.giftSentToday);
@@ -446,7 +451,7 @@ export async function openFriends() {
                         } catch (e) { showToast(e.message || 'Không nhận được quà', true); }
                     });
                 };
-            } else if (activeTab === 3) {
+            } else if (activeTab === 3 && !p.sent) {
                 const accBtn = showRowNode(row, 'Button_accept_apply', true);
                 const refBtn = showRowNode(row, 'Button_refuse_apply', true);
                 setRowText(row, 'Text_accept_apply', 'Đồng ý');
@@ -474,6 +479,20 @@ export async function openFriends() {
                     });
                 };
             } else if (activeTab === 4) {
+                ['Text_power', 'Image_65', 'Text_time'].forEach(n => showRowNode(row, n, false));
+                const unBtn = showRowNode(row, 'Button_remove', true);
+                setRowText(row, 'Text_remove', 'Xóa');
+                if (unBtn) unBtn.onclick = (ev) => {
+                    ev.stopPropagation();
+                    withActionLock(async () => {
+                        try {
+                            blocks = await GameApi.removeChatBlock(p.playerId);
+                            showToast(`Đã xóa ${p.username} khỏi danh sách đen`);
+                            render();
+                        } catch (e) { showToast(e.message || 'Không xóa được khỏi danh sách đen', true); }
+                    });
+                };
+            } else if (activeTab === 3) {
                 const remBtn = showRowNode(row, 'Button_remove', true);
                 setRowText(row, 'Text_remove', 'Hủy');
                 if (remBtn) remBtn.onclick = (ev) => {

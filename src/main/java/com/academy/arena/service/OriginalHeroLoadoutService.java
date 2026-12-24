@@ -632,8 +632,17 @@ public class OriginalHeroLoadoutService {
         return buildLoadout(p.getId(), hero);
     }
 
+    private OriginalTotemCardStore totemCards;
+
+    @Autowired
+    public void setTotemCards(OriginalTotemCardStore totemCards) {
+        this.totemCards = totemCards;
+    }
+
     /** Gỡ toàn bộ Trang bị / Rune / Thiên Phú / Bảo Khí của 1 bản thể (dùng khi Tái sinh / Điều trả / làm phôi). */
     public void unequipEverythingFromHero(long playerId, long originalHeroInstanceId) {
+        // Nơi gọi thường xóa luôn OriginalHeroExpansionState: cất Lv & Bậc Thẻ Tarot trước
+        totemCards.keepFromHero(originalHeroInstanceId);
         for (OriginalEquipmentInstance eq : equipRepo.findByPlayerIdAndEquippedOriginalHeroInstanceIdOrderByEquippedSlotIndexAsc(playerId, originalHeroInstanceId)) {
             eq.setEquippedOriginalHeroInstanceId(null);
             eq.setEquippedSlotIndex(null);
@@ -692,12 +701,7 @@ public class OriginalHeroLoadoutService {
         boolean canRef = gradeOk && curLv < 3;
         int nextLv = canRef ? curLv + 1 : curLv;
 
-        String nextBonusDesc = switch (nextLv) {
-            case 1 -> "Tinh luyện +1: +47.756 HP • +4.746 Công • +708 Thủ • +102 Tốc";
-            case 2 -> "Tinh luyện +2: +5% HP • +3% Công • +5% Thủ • +5% ST Bạo";
-            case 3 -> "Tinh luyện +3 (Tối đa): Nâng cấp toàn bộ kỹ năng Ấn Ký +1 bậc (tối đa IV)";
-            default -> "Ấn Ký không thể Tinh Luyện thêm.";
-        };
+        String nextBonusDesc = SigilRefine.preview(sg, canRef ? nextLv : 0);
 
         List<RuneRefineCostItemDto> costs = new ArrayList<>();
         boolean hasAllItems = false;
@@ -752,7 +756,7 @@ public class OriginalHeroLoadoutService {
     /**
      * C10 — Tinh Luyện Ấn Ký Đỏ/Vàng theo TAB_RuneRefine (Lv.1..3):
      * - Dùng Đá Tinh Luyện (1057) & Tinh Thạch (1056) nếu đủ trong túi gốc, ngược lại cho phép bù bằng Kim Cương (200/400/600 KC).
-     * - Lv.1: +47.756 HP, +4.746 Công, +708 Thủ, +102 Tốc; Lv.2: +5% HP, +3% Công, +5% Thủ, +5% ST Bạo; Lv.3: nâng cấp kỹ năng Ấn Ký +1 bậc (tối đa IV).
+     * - Lv.1: thay trị số dòng phẳng của ấn; Lv.2: thêm 1 dòng % ngẫu nhiên; Lv.3: nâng cấp kỹ năng Ấn Ký +1 bậc (tối đa IV).
      */
     @Transactional
     public RuneRefineResultDto refineRune(long sigilId) {
@@ -796,6 +800,7 @@ public class OriginalHeroLoadoutService {
         }
 
         sg.setRefineLevel(nextLv);
+        if (nextLv == 2) sg.setRefineAttr(SigilRefine.rollPercentAttr(RELIC_RNG));
         if (nextLv == 3) {
             sg.setSkill1Grade(Math.min(TalentCode.MAX_GRADE, sg.getSkill1Grade() + 1));
             if (sg.getSkill2Code() != null && sg.getSkill2Grade() != null) {
@@ -1600,9 +1605,7 @@ public class OriginalHeroLoadoutService {
         int refLv = sg.getRefineLevel();
         boolean canRef = (sg.getGrade() == SigilGrade.RED || sg.getGrade() == SigilGrade.GOLD) && refLv < 3;
         String refSum = switch (refLv) {
-            case 1 -> "Tinh luyện +1: +47.756 HP • +4.746 Công • +708 Thủ • +102 Tốc";
-            case 2 -> "Tinh luyện +2: +47.756 HP, +5% HP • +4.746 Công, +3% Công • +5% Thủ • +5% ST Bạo";
-            case 3 -> "Tinh luyện +3 (Tối đa): Toàn bộ chỉ số + kỹ năng Ấn Ký +1 bậc";
+            case 1, 2, 3 -> SigilRefine.summary(sg);
             default -> (sg.getGrade() == SigilGrade.RED || sg.getGrade() == SigilGrade.GOLD)
                     ? "Có thể Tinh Luyện (TAB_RuneRefine +1..+3)"
                     : "Tinh Luyện mở từ Ấn Ký Đỏ trở lên";

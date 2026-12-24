@@ -206,16 +206,16 @@ export const FEATURE_GUIDE_DEFINITIONS = {
     },
 
     adventure: {
-        title: 'Mạo Hiểm, Phó Bản & Phái Cử',
+        title: 'Mạo Hiểm & Phái Cử',
         steps: [
             {
-                title: '6 Phó Bản Tài Nguyên Hằng Ngày',
-                target: '[data-n="ListView_40"]',
-                text: 'Chọn từng **Phó Bản Ngày** (Vàng, EXP, Anh Hùng, Đột Phá, Trang Bị, Thiên Phú) để càn quét miễn phí mỗi ngày, hoặc khiêu chiến **Săn Boss Thứ Nguyên** lấy thưởng lớn.',
+                title: 'Các chế độ Mạo Hiểm',
+                target: '[data-n="ListView_Tran"]',
+                text: 'Vào **Phó Bản Ngày** để càn quét miễn phí mỗi ngày. Các chế độ khác mở dần theo cấp: **Khiêu Chiến Giới Hạn** cấp 25, **Săn Boss Thứ Nguyên** cấp 60, **Thế Giới Hỗn Loạn** cấp 78.',
             },
             {
                 title: 'Phái Cử Nhàn Rỗi',
-                text: 'Chuyển sang thẻ **Phái Cử** để cử Anh Hùng đi làm nhiệm vụ tự động nhận **Kim Cương**, **Vé Triệu Hồi** và nguyên liệu nâng cấp.',
+                text: 'Mở **Phái Cử** ở Thành Chính để cử Anh Hùng đi làm nhiệm vụ tự động nhận **Kim Cương**, **Vé Triệu Hồi** và nguyên liệu nâng cấp.',
             },
         ],
     },

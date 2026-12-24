@@ -532,10 +532,10 @@ export async function openCardSelectModal(instanceId, initialData = null, onChan
                     }));
                 }
 
-                // Huy hiệu cấp nếu thẻ đang được trang bị
+                // Huy hiệu cấp: thẻ giữ cấp cả khi chưa gắn
                 const lvBg = cell.el('Image_level_bg');
                 const lvTxt = cell.el('Text_level');
-                cell.show(lvBg, isSelf || heldByOther);
+                cell.show(lvBg, true);
                 if (lvTxt) cell.text(lvTxt, `Lv.${c.equippedLevel || 1}`);
 
                 // Tên, nhãn loại & mô tả ngắn (thay chữ Hoa mẫu "风牌" / "通关xxx获取")
@@ -579,20 +579,13 @@ export async function openCardSelectModal(instanceId, initialData = null, onChan
 
                 const handleEquip = async () => {
                     if (isSelf) return;
-                    if (heldByOther || t.canReset) {
-                        const notes = [];
-                        if (heldByOther) {
-                            notes.push(`Thẻ [${c.name}] đang gắn trên ${c.equippedByHeroName || 'Anh Hùng khác'} (Lv.${c.equippedLevel || 1}) sẽ được chuyển sang Anh Hùng này và giữ nguyên cấp/bậc.`);
-                        }
-                        if (t.canReset) {
-                            notes.push(`Thẻ cũ [${t.name}] (Lv.${t.level}) sẽ được tháo và hoàn trả 100% vật liệu.`);
-                        }
+                    if (heldByOther) {
                         const ok = await openComicConfirmModal({
                             ribbonPrefix: 'Trang bị',
                             ribbonAccent: 'Thẻ Tarot',
-                            title: heldByOther ? `Chuyển [${c.name}]` : 'Đổi Thẻ Tarot',
-                            desc: notes.join('\n'),
-                            confirmLabel: heldByOther ? 'Chuyển sang' : 'Xác nhận',
+                            title: `Chuyển [${c.name}]`,
+                            desc: `Thẻ [${c.name}] đang gắn trên ${c.equippedByHeroName || 'Anh Hùng khác'} (Lv.${c.equippedLevel || 1}) sẽ được chuyển sang Anh Hùng này và giữ nguyên cấp/bậc.`,
+                            confirmLabel: 'Chuyển sang',
                             cancelLabel: 'Hủy',
                         });
                         if (!ok) return;
@@ -606,7 +599,6 @@ export async function openCardSelectModal(instanceId, initialData = null, onChan
                             await refreshState();
                             if (onChanged) await onChanged();
                             ui.close();
-                            await showTotemRefundIfAny(res, 'HOÀN TRẢ THẺ TAROT');
                             await openCardRaiseModal(instanceId, data, onChanged);
                         } catch (e) {
                             showToast(e.message || 'Không thể trang bị Thẻ Tarot', true);
@@ -892,18 +884,8 @@ async function openCardRaiseModal(instanceId, initialData = null, onChanged = nu
                 btnOut.onclick = async (ev) => {
                     ev.stopPropagation();
                     playButtonClick();
-                    if (t.canReset) {
-                        const ok = await openComicConfirmModal({
-                            ribbonPrefix: 'Tháo',
-                            ribbonAccent: 'Thẻ Tarot',
-                            title: `Tháo [${t.name}]`,
-                            desc: `Tháo [${t.name}] (Lv.${t.level})? Toàn bộ 100% vật liệu đã cường hóa & tiến bậc sẽ được hoàn trả vào túi.`,
-                            confirmLabel: 'Tháo & Hoàn trả',
-                            cancelLabel: 'Hủy',
-                        });
-                        if (!ok) return;
-                    }
-                    await run(() => GameApi.equipHeroTotem(instanceId, 0), 'HOÀN TRẢ THẺ TAROT');
+                    // Bản gốc (UICardRaise:CardOut): gỡ là tháo ngay, thẻ giữ nguyên cấp và bậc
+                    await run(() => GameApi.equipHeroTotem(instanceId, 0));
                 };
             }
             if (btnChg) {

@@ -1,0 +1,26 @@
+{
+  "note": "Giá và nội dung do dự án tự đặt (QUY ƯỚC Q73): APK không có giá gói nạp. kind: privilege = đặc quyền có hạn, card = thẻ nhận hằng ngày, pack = gói mua có giới hạn. limit: week | month | once.",
+  "products": [
+    {"id": 22001, "kind": "privilege", "type": 2, "level": 6, "days": 30, "price": 6000, "icon": 1, "name": "Tốc chiến", "desc": "Mỗi ngày thêm 2 lần Tốc chiến miễn phí và 5 lần mua trong 30 ngày."},
+    {"id": 22006, "kind": "privilege", "type": 7, "level": 6, "days": 30, "price": 8000, "icon": 6, "name": "Đặc quyền Triệu Hồi", "desc": "Mỗi ngày nhận 2 Vé Triệu Hồi Cao Cấp trong 30 ngày.", "daily": [[1003, 2]]},
+    {"id": 22007, "kind": "privilege", "type": 8, "level": 70, "days": 30, "price": 7000, "icon": 8, "name": "Đặc Quyền Bàn Cờ", "desc": "0h, 12h hồi phục thêm 1 Xúc xắc Trắng, mỗi ngày thêm 6 lần mua trong 30 ngày."},
+    {"id": 22003, "kind": "privilege", "type": 4, "level": 80, "days": 30, "price": 8000, "icon": 3, "name": "Đặc quyền Hỗn Loạn", "desc": "Mỗi ngày Thế Giới Hỗn Loạn thêm 2 lần khiêu chiến miễn phí và 8 lần mua trong 30 ngày."},
+    {"id": 22002, "kind": "privilege", "type": 3, "level": 120, "days": 30, "price": 5000, "icon": 7, "name": "Đặc Quyền Giám Định", "desc": "Mỗi ngày nhận 2 Thẻ Di Tích trong 30 ngày.", "daily": [[3501, 2]]},
+    {"id": 22004, "kind": "privilege", "type": 5, "level": 6, "days": 0, "price": 980, "icon": 4, "name": "Lịch Luyện Cao Cấp", "desc": "Mỗi ngày lần đầu dùng KC hoặc Vé làm mới Lịch Luyện chắc chắn ra nhiệm vụ Tím."},
+    {"id": 22005, "kind": "privilege", "type": 6, "level": 6, "days": 0, "price": 1980, "icon": 5, "name": "Lịch Luyện Hào Hoa", "desc": "Mỗi ngày lần thứ 3 dùng KC hoặc Vé làm mới Lịch Luyện chắc chắn ra nhiệm vụ Cam."},
+
+    {"id": 1001, "kind": "card", "level": 6, "days": 30, "price": 5000, "name": "Thẻ Tháng", "items": [[8002, 500]], "daily": [[8002, 220], [1003, 1], [8001, 500000]]},
+    {"id": 1002, "kind": "card", "level": 6, "days": 30, "price": 10000, "name": "Thẻ Tháng Bạch Kim", "items": [[8002, 1000], [1003, 10]], "daily": [[8002, 420], [1003, 2], [8001, 1000000], [1012, 20]]},
+    {"id": 1003, "kind": "card", "level": 8, "days": 7, "price": 5000, "name": "Thẻ Tuần KC", "daily": [[8002, 900], [1003, 1]]},
+    {"id": 1004, "kind": "card", "level": 40, "days": 7, "price": 5000, "name": "Thẻ Tuần Ấn Ký", "daily": [[8028, 5000], [1001, 500], [8005, 500000]]},
+    {"id": 1005, "kind": "card", "level": 8, "days": 7, "price": 5000, "name": "Thẻ Tuần Ưu Đãi", "daily": [[1003, 4], [1012, 60], [1001, 300]]},
+
+    {"id": 2001, "kind": "pack", "level": 8, "price": 5000, "limit": "once", "times": 1, "name": "Quà Nạp Đầu", "items": [[1600056, 100], [1003, 20], [1001, 2000], [8001, 10000000]]},
+    {"id": 2002, "kind": "pack", "level": 8, "price": 5000, "limit": "week", "times": 1, "name": "Quà Tuần", "items": [[1003, 30], [1012, 200], [8005, 5000000]]},
+    {"id": 2003, "kind": "pack", "level": 15, "price": 8000, "limit": "week", "times": 1, "name": "Quà Anh Hùng", "items": [[1600056, 150], [1003, 30], [1001, 2000]]},
+    {"id": 2004, "kind": "pack", "level": 15, "price": 5000, "limit": "week", "times": 1, "name": "Quà Tranh Mua", "items": [[1011, 12], [1013, 50], [1012, 1200], [8001, 10000000]]},
+    {"id": 2005, "kind": "pack", "level": 80, "price": 5000, "limit": "week", "times": 1, "name": "Quà Thánh Văn", "items": [[1031, 25], [1030, 100], [3032, 1200]]},
+    {"id": 2006, "kind": "pack", "level": 120, "price": 5000, "limit": "week", "times": 1, "name": "Quà Tuần Quyết Đấu", "items": [[1017, 12], [1105, 300], [3502, 10]]},
+    {"id": 2007, "kind": "pack", "level": 30, "price": 10000, "limit": "month", "times": 1, "name": "Quà Chí Tôn", "items": [[1003, 60], [1600056, 100], [1011, 5], [8001, 30000000], [8005, 10000000]]}
+  ]
+}

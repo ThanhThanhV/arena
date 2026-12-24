@@ -201,7 +201,7 @@ class OriginalCurseMechanicTest {
             CombatUnit b = dummy("P_1");
             CombatUnit e = dummy("E_0");
             var slot = new CombatEngineService.DuelMonsterCombatSlot(null, "Hắc Ma Thuật Sư", "Hắc Ma Đạo", "#fff",
-                    lv, 3310, 33, 2, 0);
+                    lv, lv <= 5 ? 3300 + 10 * lv : 3345 + lv, 33, 2, 0);
             var disk = new CombatEngineService.DuelDiskCombatSpec(1, 1, 1_000L, 1_000L, List.of(slot));
             BattleReportDto r = engine.simulate(1, "DM", "DM", "academy_courtyard", List.of(a, b), List.of(e),
                     NONE, NONE, 7L, null, disk);
@@ -270,12 +270,12 @@ class OriginalCurseMechanicTest {
         for (int i = 0; i < 5; i++) u.applyStatus(StatusEffectType.CURSE, 2, 100.0);
         assertEquals(5, u.getCurseStackCount());
         assertEquals(5, Collections.frequency(u.activeStatusList(), StatusEffectType.CURSE), "HUD hiện 5 tầng");
-        u.tickStatusesEndOfTurn();
+        u.tickStatusesEndOfRound();
         u.applyStatus(StatusEffectType.CURSE, 2, 40.0);
-        u.tickStatusesEndOfTurn();
+        u.tickStatusesEndOfRound();
         assertEquals(5, u.drainExpiredCurses().size());
         assertEquals(1, u.getCurseStackCount(), "tầng dính sau vẫn đếm riêng");
-        u.tickStatusesEndOfTurn();
+        u.tickStatusesEndOfRound();
         assertEquals(1, u.drainExpiredCurses().size());
         assertFalse(u.hasStatus(StatusEffectType.CURSE));
     }
@@ -287,8 +287,8 @@ class OriginalCurseMechanicTest {
         u.applyStatus(StatusEffectType.CURSE, 2, 100.0);
         u.cleanseDebuffs(1);
         assertEquals(0, u.getCurseStackCount());
-        u.tickStatusesEndOfTurn();
-        u.tickStatusesEndOfTurn();
+        u.tickStatusesEndOfRound();
+        u.tickStatusesEndOfRound();
         assertTrue(u.drainExpiredCurses().isEmpty());
         u.applyStatus(StatusEffectType.IMMUNITY, 2, 0.0);
         assertFalse(u.applyStatus(StatusEffectType.CURSE, 2, 100.0));
@@ -368,13 +368,13 @@ class OriginalCurseMechanicTest {
     }
 
     @Test
-    void menethilCursesAttackersAndTheirCurrentTurnDoesNotCount() {
+    void menethilCursesAttackersAndTheCurseBurstsAtTheEndOfTheNextRound() {
         CombatUnit tank = dummy("P_0");
         tank.setCurseKit(new CombatUnit.CurseKitSpec(0, 0, 0, 0, 0, false, 1.0, 0, 0, false));
         BattleReportDto r = fight(List.of(tank), List.of(
                 unit("E_0", new HeroStatsDto(5_000_000, 10, 100, 300, 0.0, 1_000), NO_SKILL, NO_SKILL, Map.of())));
         List<Integer> rounds = rounds(bursts(r, "E_0"));
-        assertEquals(3, rounds.get(0), "dính trong lượt hiệp 1 → bộc phát sau lượt hiệp 2 và 3");
+        assertEquals(2, rounds.get(0), "dính trong hiệp 1 → bộc phát cuối hiệp 2");
         assertEquals(300L, bursts(r, "E_0").get(0).amount());
     }
 

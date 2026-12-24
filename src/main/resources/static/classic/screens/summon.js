@@ -704,6 +704,9 @@ async function openObtainSession(initialResult, { bannerKey, count, skipAnim, ge
     return ui;
 }
 
+/** Bảng 10 thẻ UIObtain cho nguồn tướng khác (Rút 1000): chỉ xem, không có nút "Thêm". */
+export const showHeroCards = (pulls, skipAnim = false) => openObtainSession({ pulls }, { bannerKey: null, count: pulls.length, skipAnim });
+
 // =====================================================================
 // MÀN CHÍNH TRIỆU HỒI (UICall.csb + uieffect_1 + uieffect_86)
 // =====================================================================

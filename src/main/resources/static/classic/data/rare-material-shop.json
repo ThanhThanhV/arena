@@ -1,0 +1,36 @@
+{
+ "schemaVersion": 1,
+ "note": "Q49: vật liệu có dùng trong game nhưng nguồn gốc chưa làm hoặc chỉ nhận được một lần; giá quy đổi từ TAB_Goods / TAB_ExtraGift",
+ "shop": {
+  "id": 9001,
+  "name": "Tiệm Vật Liệu Hiếm",
+  "costType": 8002
+ },
+ "goods": [
+  {"id": 900101, "groupId": 9001, "position": 1, "itemId": 1025, "num": 100, "priceItemId": 8002, "priceAmount": 300, "buyLimit": 10, "limitType": 2},
+  {"id": 900102, "groupId": 9001, "position": 2, "itemId": 1026, "num": 100, "priceItemId": 8002, "priceAmount": 300, "buyLimit": 10, "limitType": 2},
+  {"id": 900103, "groupId": 9001, "position": 3, "itemId": 1027, "num": 100, "priceItemId": 8002, "priceAmount": 300, "buyLimit": 10, "limitType": 2},
+  {"id": 900104, "groupId": 9001, "position": 4, "itemId": 1028, "num": 100, "priceItemId": 8002, "priceAmount": 300, "buyLimit": 10, "limitType": 2},
+  {"id": 900105, "groupId": 9001, "position": 5, "itemId": 1029, "num": 100, "priceItemId": 8002, "priceAmount": 300, "buyLimit": 10, "limitType": 2},
+  {"id": 900106, "groupId": 9001, "position": 6, "itemId": 1030, "num": 50, "priceItemId": 8002, "priceAmount": 420, "buyLimit": 5, "limitType": 2},
+  {"id": 900107, "groupId": 9001, "position": 7, "itemId": 1031, "num": 20, "priceItemId": 8002, "priceAmount": 2330, "buyLimit": 2, "limitType": 2},
+  {"id": 900108, "groupId": 9001, "position": 8, "itemId": 1013, "num": 25, "priceItemId": 8002, "priceAmount": 420, "buyLimit": 2, "limitType": 2},
+  {"id": 900109, "groupId": 9001, "position": 9, "itemId": 1011, "num": 10, "priceItemId": 8002, "priceAmount": 2330, "buyLimit": 2, "limitType": 2},
+  {"id": 900110, "groupId": 9001, "position": 10, "itemId": 1056, "num": 25, "priceItemId": 8002, "priceAmount": 420, "buyLimit": 5, "limitType": 2},
+  {"id": 900111, "groupId": 9001, "position": 11, "itemId": 1057, "num": 10, "priceItemId": 8002, "priceAmount": 2330, "buyLimit": 2, "limitType": 2},
+  {"id": 900112, "groupId": 9001, "position": 12, "itemId": 1036, "num": 25, "priceItemId": 8002, "priceAmount": 420, "buyLimit": 5, "limitType": 2},
+  {"id": 900113, "groupId": 9001, "position": 13, "itemId": 1035, "num": 10, "priceItemId": 8002, "priceAmount": 2330, "buyLimit": 2, "limitType": 2},
+  {"id": 900114, "groupId": 9001, "position": 14, "itemId": 1037, "num": 1, "priceItemId": 8002, "priceAmount": 300, "buyLimit": 2, "limitType": 2},
+  {"id": 900115, "groupId": 9001, "position": 15, "itemId": 1107, "num": 20, "priceItemId": 8002, "priceAmount": 200, "buyLimit": 10, "limitType": 2},
+  {"id": 900116, "groupId": 9001, "position": 16, "itemId": 1114, "num": 500, "priceItemId": 8002, "priceAmount": 300, "buyLimit": 20, "limitType": 2},
+  {"id": 900117, "groupId": 9001, "position": 17, "itemId": 1115, "num": 1, "priceItemId": 8002, "priceAmount": 2000, "buyLimit": 2, "limitType": 2},
+  {"id": 900118, "groupId": 9001, "position": 18, "itemId": 1134, "num": 100, "priceItemId": 8002, "priceAmount": 1670, "buyLimit": 5, "limitType": 2},
+  {"id": 900119, "groupId": 9001, "position": 19, "itemId": 1171, "num": 50, "priceItemId": 8002, "priceAmount": 500, "buyLimit": 0, "limitType": 2},
+  {"id": 900120, "groupId": 9001, "position": 20, "itemId": 1032, "num": 1, "priceItemId": 8002, "priceAmount": 200, "buyLimit": 5, "limitType": 2},
+  {"id": 900121, "groupId": 9001, "position": 21, "itemId": 1173, "num": 10, "priceItemId": 8002, "priceAmount": 360, "buyLimit": 10, "limitType": 2},
+  {"id": 900122, "groupId": 9001, "position": 22, "itemId": 1174, "num": 100, "priceItemId": 8002, "priceAmount": 350, "buyLimit": 5, "limitType": 2},
+  {"id": 900123, "groupId": 9001, "position": 23, "itemId": 1175, "num": 10, "priceItemId": 8002, "priceAmount": 500, "buyLimit": 3, "limitType": 2},
+  {"id": 900124, "groupId": 9001, "position": 24, "itemId": 1179, "num": 100, "priceItemId": 8002, "priceAmount": 1000, "buyLimit": 20, "limitType": 2},
+  {"id": 900125, "groupId": 9001, "position": 25, "itemId": 1105, "num": 75, "priceItemId": 8002, "priceAmount": 1500, "buyLimit": 2, "limitType": 2}
+ ]
+}

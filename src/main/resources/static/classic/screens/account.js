@@ -13,6 +13,7 @@ import { AudioEngine } from '../engine/audio.js';
 import { GameApi } from '../core/api.js';
 import { openClassicInputModal, openComicConfirmModal, showRewardPopup } from '../core/confirm.js';
 import { dropToken, forgetLogin, rememberAccount } from '../core/remember.js';
+import { isEco, setEco } from '../engine/perf.js';
 import { getGuideState, getRegisteredFeatureGuides, loadGuideState, resetAllGuides, setGuideEnabled } from '../core/guide.js';
 import { refreshState, showToast, state, withActionLock } from '../core/state.js';
 import { runSparWithPlayer } from './friends.js';
@@ -264,7 +265,8 @@ export async function openSpaceSetup({ onAuthChanged = null } = {}) {
     });
 
     // 2 checkbox đồ họa lưu localStorage
-    let lowGfx = localStorage.getItem('classic_low_gfx') === '1';
+    let lowGfx = isEco();
+    ui.text('Text_quality', 'Tiết kiệm pin, đỡ nóng máy (30 FPS)');
     let fitScr = localStorage.getItem('classic_fit_screen') !== '0';
     syncCheck('CheckBox_fit', fitScr);
     syncCheck('CheckBox_quality', lowGfx);
@@ -275,7 +277,7 @@ export async function openSpaceSetup({ onAuthChanged = null } = {}) {
     });
     ui.click('CheckBox_quality', () => {
         lowGfx = !lowGfx;
-        localStorage.setItem('classic_low_gfx', lowGfx ? '1' : '0');
+        setEco(lowGfx);
         syncCheck('CheckBox_quality', lowGfx);
     });
 
@@ -351,7 +353,7 @@ export async function openSpaceSetup({ onAuthChanged = null } = {}) {
     guideTextWrap.style.cssText = 'display:flex;flex-direction:column;gap:4px;min-width:0;';
     const guideTitle = document.createElement('div');
     guideTitle.style.cssText = "color:#4a2608;font:800 20px/1.15 'HVBV-UTM',system-ui;white-space:nowrap;";
-    guideTitle.textContent = 'Hướng dẫn từng chức năng';
+    guideTitle.textContent = 'Hướng dẫn người chơi';
     const guideStatus = document.createElement('div');
     guideStatus.dataset.n = 'Text_guide_status';
     guideStatus.style.cssText = "font:700 15px/1.25 'HVBV-UTM',system-ui;color:#6b553f;";
@@ -380,10 +382,10 @@ export async function openSpaceSetup({ onAuthChanged = null } = {}) {
             guideStatus.textContent = 'Máy chủ đang tắt hướng dẫn (academy.guide.enabled=false)';
             guideStatus.style.color = '#b91c1c';
         } else if (gs.playerEnabled) {
-            guideStatus.textContent = `Đang bật • Đã xem ${countLabel} chức năng (mỗi mục 1 lần)`;
+            guideStatus.textContent = `Đang bật: dẫn đường tân thủ và từng chức năng • Đã xem ${countLabel}`;
             guideStatus.style.color = '#15803d';
         } else {
-            guideStatus.textContent = `Đang tắt • Đã xem ${countLabel} chức năng`;
+            guideStatus.textContent = `Đang tắt • Tích vào ô để mở lại • Đã xem ${countLabel}`;
             guideStatus.style.color = '#6b553f';
         }
         guideResetBtn.style.opacity = doneCount > 0 ? '1' : '0.68';
@@ -398,7 +400,7 @@ export async function openSpaceSetup({ onAuthChanged = null } = {}) {
         try {
             const next = await setGuideEnabled(!gs.playerEnabled);
             syncGuideUi();
-            showToast(next.effectiveEnabled ? 'Đã bật hướng dẫn từng chức năng.' : 'Đã tắt hướng dẫn từng chức năng.');
+            showToast(next.effectiveEnabled ? 'Đã bật hướng dẫn.' : 'Đã tắt hướng dẫn.');
         } catch (e) {
             showToast(e.message || 'Không thể cập nhật cài đặt hướng dẫn.', true);
         }
@@ -406,19 +408,20 @@ export async function openSpaceSetup({ onAuthChanged = null } = {}) {
 
     guideResetBtn.onclick = async () => {
         const gs = getGuideState();
-        if (gs.completedFeatures.length === 0) {
+        if (gs.completedFeatures.length === 0 && gs.playerEnabled) {
             showToast('Tất cả hướng dẫn đã ở trạng thái chưa xem.');
             return;
         }
         const ok = await openComicConfirmModal({
             title: 'Xem lại hướng dẫn từ đầu',
-            desc: `Đặt lại tiến độ của ${gs.completedFeatures.length} chức năng đã xem để hiển thị lại hướng dẫn khi mở từng màn?`,
+            desc: 'Bật hướng dẫn và hiện lại từ đầu ở từng màn?',
             confirmLabel: 'Đặt lại',
         });
         if (!ok) return;
         await withActionLock(async () => {
             try {
                 await resetAllGuides();
+                if (!gs.playerEnabled) await setGuideEnabled(true); // muốn xem lại thì phải bật
                 syncGuideUi();
                 showToast('Đã đặt lại tiến độ hướng dẫn! Các màn sẽ hướng dẫn lại 1 lần.');
             } catch (e) {
@@ -711,8 +714,11 @@ async function openSpaceFigureModal(initialCard, initialTab = 1, onUpdated = nul
                     row.style.cssText = `flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;`
                         + `border-radius:10px;background:${active ? '#fff3c4' : '#f7efe0'};border:2px solid ${active ? '#d97706' : '#cfb898'};pointer-events:auto`;
                     const info = document.createElement('div');
+                    if (t.icon) row.insertAdjacentHTML('afterbegin', `<img src="/classic-game/res/icon/Honor/honor_${t.icon}.png" alt="" style="width:118px;height:52px;object-fit:contain;flex:0 0 118px;margin-right:10px${t.unlocked ? '' : ';filter:grayscale(1)'}">`);
+                    info.style.flex = '1 1 auto';
                     info.innerHTML = `<div style="font:800 19px HVBV-UTM,sans-serif;color:#5a2804">${t.name}${active ? ' (Đang đeo)' : ''}</div>`
-                        + `<div style="font:600 15px system-ui;color:#6b553f;margin-top:2px">Điều kiện: ${t.condition}</div>`;
+                        + `<div style="font:600 15px system-ui;color:#6b553f;margin-top:2px">Điều kiện: ${t.condition}</div>`
+                        + (t.attributes?.length ? `<div style="font:700 15px HVBV-UTM,sans-serif;color:#15803d;margin-top:2px">Cả đội ${t.attributes.join(', ')}</div>` : '');
                     const btn = document.createElement('button');
                     btn.type = 'button';
                     btn.disabled = !t.unlocked || active;

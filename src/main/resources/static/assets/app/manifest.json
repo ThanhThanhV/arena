@@ -1,0 +1,15 @@
+{
+  "name": "Học Viện Chiến Đấu",
+  "short_name": "Học Viện",
+  "lang": "vi",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07080f",
+  "theme_color": "#07080f",
+  "icons": [
+    { "src": "/assets/app/icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/assets/app/icon-192.png", "sizes": "192x192", "type": "image/png" }
+  ]
+}

@@ -300,7 +300,7 @@ async function openSmeltPopup(wishData, onSmelted) {
 }
 
 /** Màn Ain Grande / Aincrad (UIMagicWishFight.csb — TAB_AinGrandeLevel 100 tầng × 10 ải, Luật 117) */
-async function openAincradPopup(onUpdated) {
+export async function openAincradPopup(onUpdated) {
     let ain = null;
     try {
         ain = await GameApi.getOriginalAincrad();

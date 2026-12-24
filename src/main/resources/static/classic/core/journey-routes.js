@@ -126,7 +126,10 @@ export function routeFor(task, ctx) {
             return [...heroTab(ctx, 'Button_star', 'Mở Thức Tỉnh'),
                 { in: 'UIMyHero', el: r => named(r, 'Button_star_lv_cost') || named(r, 'Button_star_lv_up'), after: 'Button_star', say: 'Cần tướng làm phôi, thiếu thì triệu hồi thêm' }];
         case 82: // Phó bản ngày
-            return [HOME.adventure, { in: 'UIAdventureDaily', el: r => named(r, 'Button_challenge') || byText(r, /khiêu chiến/i), say: 'Khiêu chiến phó bản' }, LINE_GO];
+            return [HOME.adventure, { in: 'UIAdventure', el: r => all(r, '[data-mode="1"]')[0], say: 'Vào Phó Bản Ngày' }, { in: 'UIAdventureDaily', el: r => named(r, 'Button_challenge') || byText(r, /khiêu chiến/i), say: 'Khiêu chiến phó bản' }, LINE_GO];
+        case 8: // Khiêu Chiến Giới Hạn
+            return [HOME.adventure, { in: 'UIAdventure', el: r => all(r, '[data-mode="2"]')[0], say: 'Vào Khiêu Chiến Giới Hạn' },
+                { in: 'UIAdventureTrial', el: 'Button_again', say: 'Bắt đầu khiêu chiến' }, LINE_GO];
         case 93: return [{ in: 'act', el: 'Panel_activity_warpass', say: 'Mở Chiến Lệnh' }];
         default: return [];
     }

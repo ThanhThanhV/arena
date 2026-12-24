@@ -450,18 +450,25 @@ public class OriginalArtifactService {
                 sk == null ? "" : sk.desc());
     }
 
-    /** Dựng ArtifactCombatSpec cho Thần Khí đang trang bị (kỹ năng chuẩn 5 Thần Khí gốc 60001..60005). */
-    public CombatEngineService.ArtifactCombatSpec getEquippedCombatSpec(Long playerId) {
-        if (playerId == null) return null;
-        OriginalArtifactState st = stateRepo.findByPlayerId(playerId).orElse(null);
-        if (st == null || st.getEquippedArtifactId() <= 0) return null;
-        Map<Integer, ArtEntry> map = parseEntries(st);
-        int id = st.getEquippedArtifactId();
-        ArtEntry e = map.get(id);
-        OriginalArtifactCatalog.ArtifactDef def = catalog.artifact(id);
-        if (e == null || !e.unlocked || def == null) return null;
+    private static int skillLevel(int lv) { return Math.max(1, Math.min(MAX_SKILL_LV, lv)); }
 
-        int slv = Math.max(1, Math.min(MAX_SKILL_LV, e.skillLv));
+    /** Kỹ năng Thần Khí ở một cấp cố định, không cần sở hữu (Đấu Trường Toàn Dân). */
+    public CombatEngineService.ArtifactCombatSpec fixedSpec(int id, int skillLv, int refineLv) {
+        OriginalArtifactCatalog.ArtifactDef def = catalog.artifact(id);
+        ArtifactDefinition ad = definitionOf(def, skillLv);
+        return new CombatEngineService.ArtifactCombatSpec(ad.code(), def.name(), ad.colorHex(), skillLevel(skillLv), ad, Math.max(0, refineLv) * 0.02, 0, 0, def.icon());
+    }
+
+    /** Thuộc tính cả đội nhận từ một Thần Khí ở cấp cố định. */
+    public Map<Integer, Long> fixedAttrs(int id, int lv, int skillLv, int refineLv) {
+        Map<Integer, Long> totals = new LinkedHashMap<>();
+        addArtifactAttrs(totals, catalog.artifact(id), lv, skillLv, refineLv);
+        return totals;
+    }
+
+    private ArtifactDefinition definitionOf(OriginalArtifactCatalog.ArtifactDef def, int skillLv) {
+        int id = def.id();
+        int slv = skillLevel(skillLv);
         OriginalArtifactCatalog.SkillDef sk = def.skillsByLv().getOrDefault(slv, def.skillsByLv().get(1));
         String skName = sk != null ? sk.name() : def.name();
         String skDesc = sk != null ? sk.desc() : "";
@@ -475,7 +482,7 @@ public class OriginalArtifactService {
             case 4 -> "#fbbf24";
             default -> "#c084fc";
         };
-        ArtifactDefinition ad = switch (id) {
+        return switch (id) {
             case 1 -> new ArtifactDefinition("ORIG_ART_1", def.name(), skName, skDesc, 3,
                     SkillTargetType.RANDOM_2, 1.0, 0.0, 0.0,
                     StatusEffectType.BURN, 1.0, 2, 0, 0.0, 0.0, 0, 0L, colorHex);
@@ -492,6 +499,20 @@ public class OriginalArtifactService {
                     SkillTargetType.RANDOM_2, 1.0, 0.0, 0.0,
                     StatusEffectType.STUN, Math.min(0.40, 0.10 + (slv - 1) * 0.02), 2, 0, 0.0, 0.0, 0, 0L, colorHex);
         };
+    }
+
+    /** Dựng ArtifactCombatSpec cho Thần Khí đang trang bị (kỹ năng chuẩn 5 Thần Khí gốc 60001..60005). */
+    public CombatEngineService.ArtifactCombatSpec getEquippedCombatSpec(Long playerId) {
+        if (playerId == null) return null;
+        OriginalArtifactState st = stateRepo.findByPlayerId(playerId).orElse(null);
+        if (st == null || st.getEquippedArtifactId() <= 0) return null;
+        Map<Integer, ArtEntry> map = parseEntries(st);
+        int id = st.getEquippedArtifactId();
+        ArtEntry e = map.get(id);
+        OriginalArtifactCatalog.ArtifactDef def = catalog.artifact(id);
+        if (e == null || !e.unlocked || def == null) return null;
+
+        ArtifactDefinition ad = definitionOf(def, e.skillLv);
         // F22 (I3): Luật 6 #4 (Tinh Luyện tăng ST kỹ năng) + Luật 116 #2 (Chúc Phúc % Công tướng yếu nhất) + Luật 116 #3 (Giải Phong Ấn +1 mục tiêu)
         WishState wish = parseWish(st);
         double refineDmgBonusPct = Math.max(0, e.refineLv) * 0.02;
@@ -508,7 +529,7 @@ public class OriginalArtifactService {
         }
         OriginalArtifactSkinCatalog.Skin skin = skinService.wornBy(st, id);
         return new CombatEngineService.ArtifactCombatSpec(
-                ad.code(), skin != null ? skin.name() : def.name(), colorHex, slv, ad,
+                ad.code(), skin != null ? skin.name() : def.name(), ad.colorHex(), skillLevel(e.skillLv), ad,
                 refineDmgBonusPct, blessingAtkPct, extraTargetChance, skin != null ? skin.shape() : def.icon());
     }
 
@@ -874,17 +895,7 @@ public class OriginalArtifactService {
         for (OriginalArtifactCatalog.ArtifactDef def : catalog.artifacts()) {
             ArtEntry e = map.get(def.id());
             if (e == null || !e.unlocked) continue;
-            OriginalArtifactCatalog.UpgradeDef u = catalog.upgrade(e.lv);
-            if (u != null) {
-                for (OriginalArtifactCatalog.Pair pr : u.attrs()) totals.merge(pr.id(), pr.val(), Long::sum);
-            }
-            for (int lv = 1; lv <= e.skillLv; lv++) {
-                OriginalArtifactCatalog.SkillUpDef su = catalog.skillUp(def.skillGroup(), lv);
-                if (su != null) {
-                    for (OriginalArtifactCatalog.Pair pr : su.attrs()) totals.merge(pr.id(), pr.val(), Long::sum);
-                }
-            }
-            sumRefineAttrs(e.refineLv).forEach((k, v) -> totals.merge(k, v, Long::sum));
+            addArtifactAttrs(totals, def, e.lv, e.skillLv, e.refineLv);
             if (e.sealCount > 0) {
                 totals.merge(6, e.sealCount * catalog.holySealHpPerStone(), Long::sum);
                 totals.merge(7, e.sealCount * catalog.holySealAtkPerStone(), Long::sum);
@@ -901,6 +912,16 @@ public class OriginalArtifactService {
         }
         skinService.attrs(st).forEach((k, v) -> totals.merge(k, v, Long::sum)); // Ảo Hóa: đã mở là cộng, không cần đang mang
         return totals;
+    }
+
+    private void addArtifactAttrs(Map<Integer, Long> totals, OriginalArtifactCatalog.ArtifactDef def, int artLv, int skillLv, int refineLv) {
+        OriginalArtifactCatalog.UpgradeDef u = catalog.upgrade(artLv);
+        if (u != null) u.attrs().forEach(pr -> totals.merge(pr.id(), pr.val(), Long::sum));
+        for (int lv = 1; lv <= skillLv; lv++) {
+            OriginalArtifactCatalog.SkillUpDef su = catalog.skillUp(def.skillGroup(), lv);
+            if (su != null) su.attrs().forEach(pr -> totals.merge(pr.id(), pr.val(), Long::sum));
+        }
+        sumRefineAttrs(refineLv).forEach((k, v) -> totals.merge(k, v, Long::sum));
     }
 
     private Map<Integer, Long> sumRefineAttrs(int refineLv) {

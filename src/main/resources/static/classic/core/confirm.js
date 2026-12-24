@@ -7,6 +7,7 @@
 
 import { itemCell, mountItem, openHvbvScreen, stackPanel, uiTex } from '../engine/csb-ui.js';
 import { GameApi } from './api.js';
+import { attachSourceButton } from '../screens/get-away.js';
 import { escapeHtml, fmtCompact, showToast } from './state.js';
 
 const ITEM_TIPS_QUALITY_COLORS = ['#ffffff', '#22c55e', '#38bdf8', '#c084fc', '#f97316', '#ef4444', '#facc15'];
@@ -118,7 +119,7 @@ export async function openItemDetailModal(it = {}) {
         nm.style.color = ITEM_TIPS_QUALITY_COLORS[quality] || '#ffffff';
         nm.style.textShadow = '-1.5px 0 #2b1404,1.5px 0 #2b1404,0 -1.5px #2b1404,0 1.5px #2b1404';
     }
-    ui.hide('Panel_shards_type');
+    attachSourceButton(ui, itemId);
     if (ownedCount != null) {
         ui.text('Text_num_title', 'Đang có:');
         ui.text('Text_num', fmtCompact(ownedCount));

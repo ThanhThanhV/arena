@@ -97,7 +97,7 @@ class HeroTransformationCombatTest {
     }
 
     @Test
-    void songokuKaiokenKamehamehaTargetsVerticalLaneNotFrontRow() {
+    void songokuKaiokenKamehamehaPiercesHisLane() {
         HeroTemplate gokuTpl = dummyHero("ORIGINAL_51502", "Songoku", "sanim_515021",
                 simpleHit("Kamehameha", 2.0, 3), OriginalHeroSkillAdapter.unavailableSkill());
         CombatUnit goku = new CombatUnit("P_0", true, 0, gokuTpl, 100, 6, 1, false,

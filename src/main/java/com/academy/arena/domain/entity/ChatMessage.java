@@ -47,6 +47,19 @@ public class ChatMessage {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt = Instant.now();
 
+    /** Kênh PRIVATE: người nhận, đã đọc chưa, mỗi bên đã xóa cuộc trò chuyện ở phía mình chưa. */
+    @Column(name = "receiver_id")
+    private Long receiverId;
+
+    @Column(name = "seen")
+    private Boolean seen;
+
+    @Column(name = "hidden_by_sender")
+    private Boolean hiddenBySender;
+
+    @Column(name = "hidden_by_receiver")
+    private Boolean hiddenByReceiver;
+
     public ChatMessage() {
     }
 
@@ -69,4 +82,13 @@ public class ChatMessage {
     public String getSenderTitle() { return senderTitle; }
     public String getContent() { return content; }
     public Instant getCreatedAt() { return createdAt; }
+    public boolean isSeen() { return Boolean.TRUE.equals(seen); }
+    public void markSeen() { if (!isSeen()) seen = true; }
+    public Long peerOf(Long playerId) { return senderId.equals(playerId) ? receiverId : senderId; }
+
+    public static ChatMessage toPlayer(Long senderId, String senderName, int senderLevel, String senderTitle, Long receiverId, String content) {
+        ChatMessage m = new ChatMessage("PRIVATE", null, senderId, senderName, senderLevel, senderTitle, content);
+        m.receiverId = receiverId;
+        return m;
+    }
 }

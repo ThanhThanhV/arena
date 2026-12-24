@@ -32,7 +32,8 @@ public record SkillDefinition(
         boolean healSelfOnly,
         boolean ignoreControl,
         double selfMaxHpTrueDamagePct,
-        CurseSpec curse
+        CurseSpec curse,
+        String script
 ) {
     /**
      * Cơ chế {Lời nguyền} (TAB_Buffer.Type = 48) của một kỹ năng chủ động.
@@ -105,12 +106,12 @@ public record SkillDefinition(
             boolean ignoreControl,
             double selfMaxHpTrueDamagePct
     ) {
-        this(name, description, targetType, multiplier, healMultiplier, effectType, effectChance, effectDuration, effectPower, grantsTeamShield, teamShieldMult, selfShieldMult, firstCastRound, cooldown, cleansesAllies, dispelsEnemies, grantsTeamBuff, hitCount, healMaxHpPct, splitsDamageAcrossTargets, revivesAlly, shieldScalesWithHp, skillLifeStealPct, healSelfOnly, ignoreControl, selfMaxHpTrueDamagePct, null);
+        this(name, description, targetType, multiplier, healMultiplier, effectType, effectChance, effectDuration, effectPower, grantsTeamShield, teamShieldMult, selfShieldMult, firstCastRound, cooldown, cleansesAllies, dispelsEnemies, grantsTeamBuff, hitCount, healMaxHpPct, splitsDamageAcrossTargets, revivesAlly, shieldScalesWithHp, skillLifeStealPct, healSelfOnly, ignoreControl, selfMaxHpTrueDamagePct, null, null);
     }
 
     /** Bỏ hiệu ứng đơn khi SkillExtraKit đã mô tả đầy đủ hiệu ứng đó (điều kiện, tỉ lệ riêng). */
     public SkillDefinition withoutEffect() {
-        return new SkillDefinition(name, description, targetType, multiplier, healMultiplier, null, 0.0, effectDuration, 0.0, grantsTeamShield, teamShieldMult, selfShieldMult, firstCastRound, cooldown, cleansesAllies, dispelsEnemies, grantsTeamBuff, hitCount, healMaxHpPct, splitsDamageAcrossTargets, revivesAlly, shieldScalesWithHp, skillLifeStealPct, healSelfOnly, ignoreControl, selfMaxHpTrueDamagePct, curse);
+        return new SkillDefinition(name, description, targetType, multiplier, healMultiplier, null, 0.0, effectDuration, 0.0, grantsTeamShield, teamShieldMult, selfShieldMult, firstCastRound, cooldown, cleansesAllies, dispelsEnemies, grantsTeamBuff, hitCount, healMaxHpPct, splitsDamageAcrossTargets, revivesAlly, shieldScalesWithHp, skillLifeStealPct, healSelfOnly, ignoreControl, selfMaxHpTrueDamagePct, curse, script);
     }
 
     /** Bản kỹ năng đã cộng hiệu quả của Vũ Khí Độc Quyền cho đúng một lần thi triển. */
@@ -118,12 +119,17 @@ public record SkillDefinition(
                                    double effectChanceBonus, double lifeStealBonus) {
         double chance = effectType != null && !effectType.isBuff() && effectChance > 0.0
                 ? Math.min(1.0, effectChance + effectChanceBonus) : effectChance;
-        return new SkillDefinition(name, description, newTarget == null ? targetType : newTarget, multiplier * (1.0 + coefficientBonus), healMultiplier, effectType, chance, effectDuration, effectPower, grantsTeamShield, teamShieldMult, selfShieldMult, firstCastRound, cooldown, cleansesAllies, dispelsEnemies, grantsTeamBuff, hitCount, healMaxHpPct, splitsDamageAcrossTargets, revivesAlly, shieldScalesWithHp, skillLifeStealPct + lifeStealBonus, healSelfOnly, ignoreControl, selfMaxHpTrueDamagePct, curse);
+        return new SkillDefinition(name, description, newTarget == null ? targetType : newTarget, multiplier * (1.0 + coefficientBonus), healMultiplier, effectType, chance, effectDuration, effectPower, grantsTeamShield, teamShieldMult, selfShieldMult, firstCastRound, cooldown, cleansesAllies, dispelsEnemies, grantsTeamBuff, hitCount, healMaxHpPct, splitsDamageAcrossTargets, revivesAlly, shieldScalesWithHp, skillLifeStealPct + lifeStealBonus, healSelfOnly, ignoreControl, selfMaxHpTrueDamagePct, curse, script);
     }
 
     /** Gắn thêm cơ chế {Lời nguyền} cho kỹ năng. */
     public SkillDefinition withCurse(CurseSpec spec) {
-        return new SkillDefinition(name, description, targetType, multiplier, healMultiplier, effectType, effectChance, effectDuration, effectPower, grantsTeamShield, teamShieldMult, selfShieldMult, firstCastRound, cooldown, cleansesAllies, dispelsEnemies, grantsTeamBuff, hitCount, healMaxHpPct, splitsDamageAcrossTargets, revivesAlly, shieldScalesWithHp, skillLifeStealPct, healSelfOnly, ignoreControl, selfMaxHpTrueDamagePct, spec);
+        return new SkillDefinition(name, description, targetType, multiplier, healMultiplier, effectType, effectChance, effectDuration, effectPower, grantsTeamShield, teamShieldMult, selfShieldMult, firstCastRound, cooldown, cleansesAllies, dispelsEnemies, grantsTeamBuff, hitCount, healMaxHpPct, splitsDamageAcrossTargets, revivesAlly, shieldScalesWithHp, skillLifeStealPct, healSelfOnly, ignoreControl, selfMaxHpTrueDamagePct, spec, script);
+    }
+
+    /** Gắn TAB_Skill.s_Script: có script thì trận đấu chạy thẳng theo bảng gốc, các trường hiệu ứng ở trên chỉ để hiển thị. */
+    public SkillDefinition withScript(String value) {
+        return new SkillDefinition(name, description, targetType, multiplier, healMultiplier, effectType, effectChance, effectDuration, effectPower, grantsTeamShield, teamShieldMult, selfShieldMult, firstCastRound, cooldown, cleansesAllies, dispelsEnemies, grantsTeamBuff, hitCount, healMaxHpPct, splitsDamageAcrossTargets, revivesAlly, shieldScalesWithHp, skillLifeStealPct, healSelfOnly, ignoreControl, selfMaxHpTrueDamagePct, curse, value);
     }
 
     public SkillDefinition(

@@ -639,18 +639,6 @@ public class PveModeService {
     }
 
     private BattleReportDto withRewards(BattleReportDto sim, RewardBundleDto rewards) {
-        return new BattleReportDto(
-                sim.stageNumber(),
-                sim.stageCode(),
-                sim.stageTitle(),
-                sim.backgroundKey(),
-                sim.victory(),
-                sim.totalRounds(),
-                sim.playerAura(),
-                sim.enemyAura(),
-                sim.initialUnits(),
-                sim.events(),
-                rewards
-        );
+        return sim.withRewards(rewards);
     }
 }

@@ -2,7 +2,7 @@
 // Toạ độ thiết kế 720×1280 (gốc dưới-trái như Cocos); tướng & hiệu ứng tỉ lệ 0.3 như Hero.lua gốc.
 /* global spine */
 
-import { LOW_GFX, MAX_GFX, canvasRatio, queueLoad, shouldRender, textureScaleFor } from './perf.js';
+import { LOW_GFX, MAX_GFX, canvasRatio, isEco, queueLoad, shouldRender, textureScaleFor } from './perf.js';
 
 export const GAME = '/classic-game/res/sanim/';
 export const FX_DIR = '/classic-game/res/seffect/';
@@ -98,6 +98,64 @@ function installTextureLoader(assets, gl, isRunning) {
 
 const liveStages = new Set();
 
+// ---- Một vòng vẽ chung cho mọi sân khấu. Không sân khấu nào cần vẽ thì ngừng hẳn requestAnimationFrame để máy được nghỉ;
+// có tướng / hiệu ứng mới thì kick() chạy lại ngay, việc hiện lại sau khi bị ẩn do nhịp kiểm tra 250 ms lo.
+let pumpId = 0;
+let coveredAt = 0;
+let topOverlay = null;
+
+function pump(now) {
+    pumpId = 0;
+    const due = shouldRender(now);
+    let active = false;
+    for (const s of [...liveStages]) {
+        if (!s.wantsFrame(now)) continue;
+        active = true;
+        if (!due) continue;
+        try { s.frame(now); } catch (e) {
+            if (!s._warned) console.warn('Sân khấu Spine lỗi', e);
+            s._warned = true;
+        }
+    }
+    if (active) kick();
+}
+
+function kick() { if (!pumpId) pumpId = requestAnimationFrame(pump); }
+
+/** Tiết kiệm pin: sân khấu nằm sau một popup khác chỉ vẽ 1/3 số khung. */
+function isBehindPopup(canvas, now) {
+    const over = canvas.closest('.cb-root')?.querySelector('.cb-end');
+    if (over && !over.contains(canvas)) return true; // màn kết quả che kín sân đấu
+    if (now - coveredAt > 250) {
+        coveredAt = now;
+        topOverlay = [...document.querySelectorAll('.hvu-overlay')]
+            .reduce((top, o) => (!top || Number(o.style.zIndex || 0) >= Number(top.style.zIndex || 0) ? o : top), null);
+    }
+    if (!topOverlay?.isConnected || topOverlay.contains(canvas)) return false;
+    const own = canvas.closest('.hvu-overlay, .cb-root');
+    return !own || Number(getComputedStyle(own).zIndex || 0) <= Number(topOverlay.style.zIndex || 0);
+}
+
+setInterval(() => {
+    if (document.hidden) return;
+    const now = performance.now();
+    let active = false;
+    for (const s of [...liveStages]) {
+        if (s.closeBy && (now > s.closeBy || !s.isBusy())) { s.dispose(); continue; }
+        if (s.wantsFrame(now)) active = true;
+    }
+    if (active) kick();
+}, 250);
+
+/** Dọn mọi sân khấu nằm trong một màn vừa đóng, dù màn đó đóng bằng cách nào. Hiệu ứng còn đang được chờ thì cho chạy nốt (tối đa 10 giây). */
+export function disposeStagesIn(el) {
+    for (const s of [...liveStages]) {
+        if (!el.contains(s.canvas)) continue;
+        if (s.isBusy()) s.closeBy = performance.now() + 10000;
+        else s.dispose();
+    }
+}
+
 /** Tạm nghỉ mọi sân khấu đang mở (màn bị trận đánh che kín): ngừng vẽ và trả bộ đệm canvas. Trả về hàm đánh thức lại. */
 export function suspendLiveStages(reason) {
     const list = [...liveStages];
@@ -179,13 +237,45 @@ export class SpineStage {
         this.halfRate = false;
         this.skipTurn = false;
         this.covered = false; // màn chờ đang che kín: chỉ đẩy ảnh lên card đồ họa, không vẽ tướng
+        this.onScreenFilled = null; // báo khi hiệu ứng che kín / thôi che kín sân (trận đấu ẩn thanh máu)
+        this.screenFilled = false;
         this.coldTextures = [];
         this.hideWhenIdle = overlay; // lớp phủ rảnh thì ẩn (không trả bộ đệm) để trình duyệt khỏi ghép thêm một lớp toàn màn
         this.last = performance.now();
         this.sleepReasons = new Set();
         this.sleepSize = null;
+        this.closeBy = 0;
+        this.shownAt = -1000;
+        this.shown = true;
+        this.lazyTurn = 0;
         liveStages.add(this);
-        requestAnimationFrame((t) => this.frame(t));
+        kick();
+    }
+
+    /** Đổi dải thiết kế mà canvas phủ (điện thoại dài: trận đánh vẽ cao hơn mốc 1280). */
+    setView(originY, designH) {
+        this.mvp.ortho2d(0, originY, this.designW, designH);
+        this.originY = originY;
+        this.designH = designH;
+    }
+
+    /** Còn việc mà màn hình đang chờ: hiệu ứng chạy một lần có báo xong, hoặc mẫu đang nạp dở. */
+    isBusy() {
+        if (this.actors.some(a => !a.done && !a._loop && a._onComplete)) return true;
+        const { loaded, total } = this.loadProgress();
+        return loaded < total;
+    }
+
+    /** Có gì cần vẽ không: đang nghỉ, trống, hoặc nằm trong phần đang ẩn / đã gỡ khỏi trang thì không. */
+    wantsFrame(now) {
+        if (!this.running || this.sleepSize) return false;
+        if (this.covered) return this.coldTextures.length > 0;
+        if (!this.actors.length && !this.coldTextures.length && this._idleCleared) return false;
+        if (now - this.shownAt > 200) {
+            this.shownAt = now;
+            this.shown = this.canvas.isConnected && (!this.canvas.checkVisibility || this.canvas.checkVisibility());
+        }
+        return this.shown || this.actors.some(a => !a.done && !a._loop && a._onComplete);
     }
 
     /** Ngừng vẽ và thu canvas về 1×1 để trả bộ đệm hình; ảnh đã nạp vẫn giữ nên thức dậy không phải tải lại. */
@@ -205,6 +295,7 @@ export class SpineStage {
         this.sleepSize = null;
         this._idleCleared = false;
         this.last = performance.now();
+        kick();
     }
 
     /** Nạp SkeletonData của dir+model (.json/.atlas/.png) — dùng cho cả tướng (sanim) và hiệu ứng (seffect). */
@@ -263,8 +354,16 @@ export class SpineStage {
                         }
                         const sj = new spine.SkeletonJson(tolerantLoader(atlas));
                         const skData = sj.readSkeletonData(json);
+                        // Spine 3.5.51 lưu độ dài clip ở float32 nhưng mốc sự kiện ở float64: mốc trùng khung cuối thành "quá giờ" và bị bỏ
+                        // (qishou của {Banned} Iori, back của 72 clip khác)
+                        for (const an of skData.animations) {
+                            for (const tl of an.timelines) {
+                                if (tl instanceof spine.EventTimeline) tl.events.forEach((e) => { if (e) e.time = Math.fround(e.time); });
+                            }
+                        }
                         this.resolvedDataCache.set(key, skData);
                         for (const page of (atlas.pages || [])) if (page.texture) this.coldTextures.push(page.texture);
+                        kick();
                         delete this.assets.assets[base + '.json']; // đã dựng xong, không giữ văn bản gốc trong RAM
                         delete this.assets.assets[base + '.atlas'];
                         resolve(skData);
@@ -295,6 +394,8 @@ export class SpineStage {
         this.halfRate = false;
         this.skipTurn = false;
         this.covered = false;
+        this.onScreenFilled = null;
+        this.screenFilled = false;
         this._idleCleared = false;
         this.useTurn += 1;
         this.wantedKeys.clear();
@@ -395,7 +496,7 @@ export class SpineStage {
         sk.getBounds(off, size);
         const rawH = size.y > 0 ? size.y : (data.height || 500);
         a.h = Math.max(90, Math.min(260, rawH * HERO_SCALE));
-        this.actors.push(a);
+        this.enlist(a);
         return a;
     }
 
@@ -442,7 +543,7 @@ export class SpineStage {
      * Tự động fallback animation_0 / animation / animation đầu tiên nếu tên animation_<idx> không tồn tại trong file.
      * @returns {object|null}
      */
-    addEffect(data, anim, x, y, { scale = HERO_SCALE, flip = false, z = 5, onEvent = null, onComplete = null, loop = false, hold = false, rotation = 0, follow = null, ox = 0, oy = 0, skin = null, clipRect = null, rise = null } = {}) {
+    addEffect(data, anim, x, y, { scale = HERO_SCALE, flip = false, z = 5, onEvent = null, onComplete = null, loop = false, hold = false, rotation = 0, follow = null, ox = 0, oy = 0, skin = null, clipRect = null, rise = null, attach = false, copies = 1 } = {}) {
         if (!data) return null;
         let resolvedAnim = anim;
         if (!data.findAnimation(resolvedAnim)) {
@@ -465,6 +566,8 @@ export class SpineStage {
             y: follow ? (follow.y + oy) : y,
             scale, sx: 1, flip, alpha: 1, rot: rotation || 0,
             follow, ox, oy, clipRect,
+            attach: attach && Boolean(follow), // vẽ sát tướng (z < 0: ngay sau lưng), tướng đứng trước che được
+            copies, // số bản chồng khít nhau
             rise: rise ? { duration: Math.max(0.2, Number(rise.duration) || 1), distance: Number(rise.distance) || 140, elapsed: 0 } : null,
             _lastTrackEntry: entry,
             _onComplete: onComplete,
@@ -487,10 +590,17 @@ export class SpineStage {
                 }
             },
         });
-        this.actors.push(a);
+        this.enlist(a);
         this._idleCleared = false;
         if (this.hideWhenIdle) this.canvas.style.visibility = '';
         return a;
+    }
+
+    /** Sân đang trống thì đồng hồ đã đứng: đặt lại để diễn hoạt mới bắt đầu đúng khung đầu. */
+    enlist(a) {
+        if (!this.actors.length) this.last = performance.now();
+        this.actors.push(a);
+        kick();
     }
 
     draw(a, dt) {
@@ -553,24 +663,20 @@ export class SpineStage {
             gl.scissor(sx0, sy0, sw, sh);
         }
         this.batcher.begin(this.shader);
-        this.renderer.draw(this.batcher, a.sk);
+        for (let i = a.copies || 1; i > 0; i--) this.renderer.draw(this.batcher, a.sk);
         this.batcher.end();
         if (clip) gl.disable(gl.SCISSOR_TEST);
     }
 
     frame(now) {
-        if (!this.running) return;
-        if (this.sleepSize || !shouldRender(now)) {
-            requestAnimationFrame((t) => this.frame(t));
-            return;
-        }
         // Đang bị nền tối che (Tiếp Ứng tung chiêu): vẽ cách khung, nhường card đồ họa cho lớp trên. dt vẫn tính theo thời gian thật.
         this.skipTurn = this.halfRate && !this.skipTurn;
-        if (this.skipTurn) {
-            requestAnimationFrame((t) => this.frame(t));
-            return;
+        if (this.skipTurn) return;
+        if (isEco() && !this.covered && isBehindPopup(this.canvas, now)) {
+            this.lazyTurn = (this.lazyTurn + 1) % 3;
+            if (this.lazyTurn) return;
         }
-        const dt = Math.min(0.1, (now - this.last) / 1000) * this.speed;
+        const dt = Math.max(0, Math.min(0.1, (now - this.last) / 1000)) * this.speed;
         this.last = now;
         if (this.covered) {
             if (this.coldTextures.length) {
@@ -580,10 +686,10 @@ export class SpineStage {
                 while (this.coldTextures.length) this.warmTexture();
                 this.shader.unbind();
             }
-            requestAnimationFrame((t) => this.frame(t));
             return;
         }
         this.actors = this.actors.filter(a => !a.done);
+        if (this.actors.length === 0 && this.screenFilled) this.setScreenFilled(false);
         if (this.actors.length === 0 && !this.coldTextures.length) {
             if (!this._idleCleared) {
                 const gl = this.gl;
@@ -593,7 +699,6 @@ export class SpineStage {
                 this._idleCleared = true;
                 if (this.hideWhenIdle) this.canvas.style.visibility = 'hidden';
             }
-            requestAnimationFrame((t) => this.frame(t));
             return;
         }
         this._idleCleared = false;
@@ -608,18 +713,62 @@ export class SpineStage {
             this.shader.setUniform4x4f(spine.webgl.Shader.MVP_MATRIX, this.mvp.values);
             this.warmTexture();
         }
-        const fx = this.actors.filter(a => a.kind === 'fx');
+        const worn = new Map();
+        const fx = this.actors.filter((a) => {
+            if (a.kind !== 'fx') return false;
+            if (!a.attach) return true;
+            if (!worn.has(a.follow)) worn.set(a.follow, []);
+            worn.get(a.follow).push(a);
+            return false;
+        });
         fx.filter(a => a.z < 0).sort((p, q) => p.z - q.z).forEach(a => this.draw(a, dt));
         // Tướng: theo z-order tăng dần (người đang tung chiêu z=10 đứng trước), cùng z thì hàng trên vẽ trước
         this.actors.filter(a => a.kind === 'hero')
             .sort((p, q) => ((p.z || 0) - (q.z || 0)) || (q.y - p.y))
-            .forEach(a => this.draw(a, dt));
+            .forEach((a) => {
+                const own = worn.get(a);
+                if (!own) { this.draw(a, dt); return; }
+                worn.delete(a);
+                own.sort((p, q) => p.z - q.z);
+                own.forEach((e) => { if (e.z < 0) this.draw(e, dt); });
+                this.draw(a, dt);
+                own.forEach((e) => { if (e.z >= 0) this.draw(e, dt); });
+            });
+        worn.forEach(list => list.forEach((e) => { e.done = true; })); // tướng đã rời sân
         fx.filter(a => a.z >= 0).sort((p, q) => p.z - q.z).forEach(a => this.draw(a, dt));
         this.shader.unbind();
-        requestAnimationFrame((t) => this.frame(t));
+        if (this.onScreenFilled) this.setScreenFilled(fx.some(a => a.z >= 0 && this.isWide(a)) && this.isOpaque());
+    }
+
+    setScreenFilled(on) {
+        if (on === this.screenFilled) return;
+        this.screenFilled = on;
+        this.onScreenFilled?.(on);
+    }
+
+    /** Hiệu ứng đang vẽ có đủ lớn để phủ kín sân không (lọc trước, để khung hình thường không phải đọc điểm ảnh). */
+    isWide(a) {
+        if (a.done || a.hidden || a.alpha < 0.99 || a._loop) return false;
+        this._off ||= new spine.Vector2();
+        this._size ||= new spine.Vector2();
+        a.sk.getBounds(this._off, this._size);
+        return this._size.x * a.scale >= this.designW * 0.95 && this._size.y * a.scale >= this.designH * 0.7;
+    }
+
+    /** Sân có đặc kín không: đọc độ đục ở các điểm không có tướng đứng (mép và dải trời). */
+    isOpaque() {
+        const gl = this.gl;
+        const px = this._px || (this._px = new Uint8Array(4));
+        const at = (x, y) => {
+            gl.readPixels(Math.round((x / this.designW) * this.canvas.width),
+                Math.round(((y - this.originY) / this.designH) * this.canvas.height), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+            return px[3] >= 245;
+        };
+        return at(20, 1000) && at(700, 1000) && at(360, 1100) && at(20, 330) && at(700, 330) && at(360, 300);
     }
 
     dispose() {
+        if (!this.running) return;
         this.running = false;
         liveStages.delete(this);
         try { this.assets.dispose(); } catch { /* bỏ qua */ }
@@ -814,6 +963,7 @@ export function createUiSpineOverlay(rootEl, zIndex = 18, resScale = 1.0, stageO
             fx._lastTrackEntry = fx.st.setAnimation(0, animName, loop);
             fx.sk.setToSetupPose();
             stage._idleCleared = false;
+            kick();
             return true;
         },
         clearTag(tag) {

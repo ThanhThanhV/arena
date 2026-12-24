@@ -156,6 +156,20 @@ public class RankService {
     private com.academy.arena.repository.OriginalGrailStateRepository grailRepo;
     private OriginalGrailService grailService;
 
+    private com.academy.arena.repository.OriginalChaosStateRepository chaosRepo;
+    private com.academy.arena.repository.OriginalTrialStateRepository trialRepo;
+
+    @Autowired(required = false)
+    public void setTrialRepo(com.academy.arena.repository.OriginalTrialStateRepository trialRepo) { this.trialRepo = trialRepo; }
+
+    private com.academy.arena.repository.OriginalModeRunRepository modeRunRepo;
+
+    @Autowired(required = false)
+    public void setModeRunRepo(com.academy.arena.repository.OriginalModeRunRepository modeRunRepo) { this.modeRunRepo = modeRunRepo; }
+
+    @Autowired(required = false)
+    public void setChaosRepo(com.academy.arena.repository.OriginalChaosStateRepository chaosRepo) { this.chaosRepo = chaosRepo; }
+
     @Autowired(required = false)
     public void setGrailDeps(com.academy.arena.repository.OriginalGrailStateRepository grailRepo,
                              @org.springframework.context.annotation.Lazy OriginalGrailService grailService) {
@@ -231,6 +245,39 @@ public class RankService {
             case "GRAIL" -> {
                 List<PlayerProfile> players = playerRepo.findAll();
                 yield buildGrailBoard(me, players, computeBriefs(players, me.getId()));
+            }
+            case "CHAOS" -> {
+                List<PlayerProfile> players = playerRepo.findAll();
+                yield buildChaosBoard(me, players, computeBriefs(players, me.getId()));
+            }
+            case "TRIAL" -> {
+                List<PlayerProfile> players = playerRepo.findAll();
+                yield buildTrialBoard(me, players, computeBriefs(players, me.getId()));
+            }
+            case "MAZE" -> {
+                List<PlayerProfile> players = playerRepo.findAll();
+                yield buildModeRunBoard("MAZE", "Mê Cung Ảo Cảnh", OriginalMazeService.MODE, me, players, computeBriefs(players, me.getId()));
+            }
+            case "CHESS" -> {
+                List<PlayerProfile> players = playerRepo.findAll();
+                yield buildModeRunBoard("CHESS", "Mê Cung Bàn Cờ", OriginalChessService.MODE, me, players, computeBriefs(players, me.getId()));
+            }
+            case "DUELKING" -> {
+                List<PlayerProfile> players = playerRepo.findAll();
+                yield buildModeRunBoard("DUELKING", "Vương Quốc Quyết Đấu", OriginalDuelKingService.MODE, me, players, computeBriefs(players, me.getId()));
+            }
+            case "HUNTER", "ANTMAN" -> {
+                List<PlayerProfile> players = playerRepo.findAll();
+                boolean hunter = "HUNTER".equals(type);
+                yield buildModeRunBoard(type, hunter ? "Thợ Săn × Thí Luyện" : "Thảo Phạt × Vua Kiến", hunter ? OriginalHunterService.HUNTER : OriginalHunterService.ANT, me, players,
+                        computeBriefs(players, me.getId()));
+            }
+            case "OCEAN" -> {
+                List<PlayerProfile> players = playerRepo.findAll();
+                List<ModeScore> scores = modeRunRepo == null ? List.of() : modeRunRepo.findByModeAndPeriodDayAndScoreGreaterThanOrderByScoreDescScoreAtAsc(OriginalOceanService.MODE,
+                                OriginalOceanService.monthOf(com.academy.arena.util.GameTime.today()), 0).stream()
+                        .filter(r -> OriginalOceanService.starsOfScore(r.getScore()) >= OriginalOceanService.RANK_STARS).map(r -> new ModeScore(r.getPlayerId(), r.getScore())).toList();
+                yield buildModeBoard("OCEAN", "Suton Oshan", me, players, computeBriefs(players, me.getId()), scores);
             }
             case "ARENA" -> buildArenaBoard(me);
             case "BOSS" -> {
@@ -487,6 +534,55 @@ public class RankService {
             }
         }
         return new RankBoardDetailDto("PURGATORY", "BXH Cung Hades", myRank, myLabel, entries, meRow);
+    }
+
+    /** Một dòng điểm của bảng theo chế độ, đã xếp thứ tự. */
+    private record ModeScore(Long playerId, long score) { }
+
+    /** UIChaosRank: tổng số ải vượt lần đầu trong tuần này; chưa vượt ải nào thì không lên bảng. */
+    private RankBoardDetailDto buildChaosBoard(PlayerProfile me, List<PlayerProfile> players, Map<Long, PlayerBriefDto> briefs) {
+        java.time.LocalDate monday = com.academy.arena.util.GameTime.today().with(java.time.DayOfWeek.MONDAY);
+        return buildModeBoard("CHAOS", "Thế Giới Hỗn Loạn", me, players, briefs, chaosRepo == null ? List.of() : chaosRepo.findAll().stream()
+                .filter(s -> s.getWeekClears() > 0 && !s.getWeekStart().isBefore(monday)).sorted(OriginalChaosService.RANK_ORDER)
+                .map(s -> new ModeScore(s.getPlayerId(), s.getWeekClears())).toList());
+    }
+
+    /** UIAdventureTrialRank: ải cao nhất từng vượt trong Khiêu Chiến Giới Hạn. */
+    private RankBoardDetailDto buildTrialBoard(PlayerProfile me, List<PlayerProfile> players, Map<Long, PlayerBriefDto> briefs) {
+        return buildModeBoard("TRIAL", "Khiêu Chiến Giới Hạn", me, players, briefs, trialRepo == null ? List.of() : trialRepo.findAll().stream()
+                .filter(s -> s.getMaxLevel() > 0).sorted(OriginalTrialService.RANK_ORDER)
+                .map(s -> new ModeScore(s.getPlayerId(), s.getMaxLevel())).toList());
+    }
+
+    /** Bảng theo điểm của {@link com.academy.arena.domain.entity.OriginalModeRun}; mỗi chế độ tự quy định cách ghép điểm. */
+    private RankBoardDetailDto buildModeRunBoard(String type, String title, String mode, PlayerProfile me, List<PlayerProfile> players, Map<Long, PlayerBriefDto> briefs) {
+        return buildModeBoard(type, title, me, players, briefs, modeRunRepo == null ? List.of()
+                : modeRunRepo.findByModeAndScoreGreaterThanOrderByScoreDescScoreAtAsc(mode, 0).stream().map(s -> new ModeScore(s.getPlayerId(), s.getScore())).toList());
+    }
+
+    /** subtitle của mỗi dòng là lực chiến, valueText là điểm. */
+    private RankBoardDetailDto buildModeBoard(String type, String title, PlayerProfile me, List<PlayerProfile> players,
+                                              Map<Long, PlayerBriefDto> briefs, List<ModeScore> scores) {
+        Map<Long, PlayerProfile> byId = new HashMap<>();
+        players.forEach(p -> byId.put(p.getId(), p));
+        List<ModeScore> sorted = scores.stream().filter(s -> byId.containsKey(s.playerId())).toList();
+        List<RankEntryDto> entries = new ArrayList<>();
+        int myRank = 0;
+        RankEntryDto meRow = playerRow(me, briefs.get(me.getId()), 0, 0, "0", String.valueOf(briefs.get(me.getId()).power()), "0", true);
+        for (int i = 0; i < sorted.size(); i++) {
+            PlayerProfile p = byId.get(sorted.get(i).playerId());
+            boolean mine = p.getId().equals(me.getId());
+            if (!mine && entries.size() >= MAX_ENTRIES) continue;
+            String n = String.valueOf(sorted.get(i).score());
+            RankEntryDto row = playerRow(p, briefs.get(p.getId()), i + 1, sorted.get(i).score(), n,
+                    String.valueOf(briefs.get(p.getId()).power()), n, mine);
+            if (mine) {
+                myRank = i + 1;
+                meRow = row;
+            }
+            if (entries.size() < MAX_ENTRIES) entries.add(row);
+        }
+        return new RankBoardDetailDto(type, title, myRank, meRow.scoreLabel(), entries, meRow);
     }
 
     /** Bảng 22 của bản gốc (UIWarRank): tổng sao vượt ải Trận Chiến Chén Thánh; chưa có sao thì không lên bảng. */
@@ -761,6 +857,15 @@ public class RankService {
             if (entries.size() < MAX_ENTRIES) entries.add(row);
         }
         return new RankBoardDetailDto("GUILD", "Bảng Bang Hội", myRank, myLabel, entries, meRow);
+    }
+
+    /** Lực chiến dùng ở các bảng xếp hạng. */
+    public long powerOf(PlayerProfile p) { return computeBriefs(List.of(p), p.getId()).get(p.getId()).power(); }
+
+    /** Một dòng xếp hạng cho bảng riêng của chế độ. */
+    public RankEntryDto row(PlayerProfile p, int rank, long score, boolean mine) {
+        PlayerBriefDto brief = computeBriefs(List.of(p), p.getId()).get(p.getId());
+        return playerRow(p, brief, rank, score, String.valueOf(score), String.valueOf(brief.power()), String.valueOf(score), mine);
     }
 
     private RankEntryDto playerRow(PlayerProfile p, PlayerBriefDto brief, int rank, long score, String label,

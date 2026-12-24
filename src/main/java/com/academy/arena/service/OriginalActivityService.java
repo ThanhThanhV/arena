@@ -763,10 +763,26 @@ public class OriginalActivityService {
             int dailyEnliven,
             long friendCount,
             int maxArtifactSkillLv,
+            int mazeLayer,
+            int trialLevel,
+            int hunterFloor,
             List<OriginalHeroInstance> heroes,
             List<OriginalHeroInstance> deployedHeroes,
             Map<Integer, Long> lifetimeCounters
     ) { }
+
+    private com.academy.arena.repository.OriginalModeRunRepository modeRunRepo;
+    private com.academy.arena.repository.OriginalTrialStateRepository trialRepo;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setModeRepos(com.academy.arena.repository.OriginalModeRunRepository modeRunRepo, com.academy.arena.repository.OriginalTrialStateRepository trialRepo) {
+        this.modeRunRepo = modeRunRepo;
+        this.trialRepo = trialRepo;
+    }
+
+    private long modeScore(Long playerId, String mode) {
+        return modeRunRepo == null ? 0 : modeRunRepo.findByPlayerIdAndMode(playerId, mode).map(com.academy.arena.domain.entity.OriginalModeRun::getScore).orElse(0L);
+    }
 
     private ProgressSnapshot captureProgress(Long playerId) {
         int campaignLv = campaignRepo.findByPlayerId(playerId).map(OriginalCampaignState::getLevelId).orElse(0);
@@ -793,7 +809,10 @@ public class OriginalActivityService {
             }
         }
 
-        return new ProgressSnapshot(campaignLv, towerFloor, purLayer, dailyEnliven, friendCount, maxArtSkill, heroes, deployed, life);
+        return new ProgressSnapshot(campaignLv, towerFloor, purLayer, dailyEnliven, friendCount, maxArtSkill,
+                (int) (modeScore(playerId, OriginalMazeService.MODE) / OriginalMazeService.LAYER_SCORE),
+                trialRepo == null ? 0 : trialRepo.findByPlayerId(playerId).map(com.academy.arena.domain.entity.OriginalTrialState::getMaxLevel).orElse(0),
+                (int) modeScore(playerId, OriginalHunterService.HUNTER), heroes, deployed, life);
     }
 
     private int computeMissionProgress(HunterMissionDef m, ProgressSnapshot s) {
@@ -810,20 +829,12 @@ public class OriginalActivityService {
             case 9 -> (int) Math.min(Integer.MAX_VALUE, s.lifetimeCounters().getOrDefault(OriginalMissionService.TYPE_RISKS, 0L));
             case 57 -> (int) Math.min(Integer.MAX_VALUE, s.lifetimeCounters().getOrDefault(OriginalMissionService.TYPE_SHOP_BUY_COUNT, 0L));
             case 104 -> (int) Math.min(Integer.MAX_VALUE, s.lifetimeCounters().getOrDefault(OriginalMissionService.TYPE_WORLD_CHAT, 0L));
-            case 106 -> {
-                long directSpend = s.lifetimeCounters().getOrDefault(OriginalMissionService.TYPE_SHOP_DIAMOND_SPEND, 0L);
-                long fallback = directSpend > 0 ? directSpend : s.lifetimeCounters().getOrDefault(OriginalMissionService.TYPE_SHOP_BUY_COUNT, 0L) * 100L;
-                yield (int) Math.min(Integer.MAX_VALUE, fallback);
-            }
-            case 107 -> (int) Math.min(Integer.MAX_VALUE, s.lifetimeCounters().getOrDefault(OriginalMissionService.TYPE_DAILY_INSTANCE, 0L));
-            case 114 -> (int) Math.min(Integer.MAX_VALUE, s.lifetimeCounters().getOrDefault(OriginalMissionService.TYPE_GOLD_EXCHANGE, 0L)
-                    + s.lifetimeCounters().getOrDefault(OriginalMissionService.TYPE_GOLD_INSTANCE, 0L));
-            // Chế độ mở rộng G1 (Thánh Điện, Mê Cung, Giới Hạn, Thợ Săn x Thí Luyện, Viễn Chinh): quy đổi tương đương theo tiến độ PvE thật (QUY ƯỚC Q21)
-            case 28 -> s.towerFloor() > 0 || s.campaignLevel() >= 10 ? 1 : 0;
-            case 39 -> Math.max(s.purLayer(), s.towerFloor() / 10);
-            case 60 -> Math.max(s.towerFloor(), s.campaignLevel());
-            case 105 -> Math.max(s.campaignLevel(), s.towerFloor());
-            case 111 -> Math.max(1, s.campaignLevel() / 20);
+            // 28, 106, 107, 111, 114: bộ đếm tích lũy cùng mã loại, xem default
+            // Mê Cung Ảo Cảnh: việc đầu là "vượt 1 tầng", các việc sau là "đạt tầng N"
+            case 39 -> m.target() == 1 ? Math.min(1, Math.max(0, s.mazeLayer() - 1)) : s.mazeLayer();
+            // Khiêu Chiến Giới Hạn: việc đầu chỉ cần tham gia, các việc sau tính ải cao nhất
+            case 60 -> m.target() == 1 ? (int) Math.max(s.trialLevel(), Math.min(1L, s.lifetimeCounters().getOrDefault(8, 0L))) : s.trialLevel();
+            case 105 -> s.hunterFloor();
             default -> (int) Math.min(Integer.MAX_VALUE, s.lifetimeCounters().getOrDefault(m.type(), 0L));
         };
     }

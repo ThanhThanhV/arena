@@ -200,7 +200,7 @@ class OriginalSkillExtraKitTest {
 
         CombatUnit yhwach = unit("P_0", FAST, NO_SKILL, ult, k);
         CombatUnit marked = dummy("E_7");
-        marked.applyStatus(StatusEffectType.REISHI_MARK, 9, .10, false, yhwach);
+        marked.applyStatus(StatusEffectType.REISHI_MARK, 9, .10, yhwach);
         assertEquals(900, marked.getEffectiveAtk());
         List<BattleEventDto> hunted = fight(List.of(yhwach), List.of(dummy("E_0"), marked), 2)
                 .events().stream().filter(e -> e.type() == BattleEventType.ULTIMATE).toList();
@@ -213,7 +213,7 @@ class OriginalSkillExtraKitTest {
         CombatUnit ishtar = unit("P_0", FAST, NO_SKILL, NO_SKILL, null);
         CombatUnit foe = unit("E_0", new HeroStatsDto(1_000, 10, 0, 10, 0, .50, 1.5, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1), NO_SKILL, NO_SKILL, null);
         ishtar.setOpponents(List.of(foe));
-        for (int i = 0; i < 7; i++) foe.applyStatus(StatusEffectType.CRIT_RES_DRAIN, 99, .04, false, ishtar);
+        for (int i = 0; i < 7; i++) foe.applyStatus(StatusEffectType.CRIT_RES_DRAIN, 99, .04, ishtar);
         assertEquals(.20, ishtar.getEffectiveCritRate(), 1e-9);
         assertEquals(.30, foe.getEffectiveCritResist(), 1e-9);
         foe.applyDamage(10_000);

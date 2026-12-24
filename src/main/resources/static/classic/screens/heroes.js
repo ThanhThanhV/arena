@@ -279,6 +279,12 @@ export async function openHeroBag(initialPage = null) {
                 openStrongerRefer().catch(err => showToast(err.message || 'Không mở được Đội hình tiến cử', true));
             });
         }
+        // UIMyHeroBag.lua:89 — chỉ hiện khi đủ cấp 130 và đã mở khóa Viện Quân
+        let vehicleOpen = false;
+        GameApi.getOriginalSupportVehicle().then((v) => {
+            vehicleOpen = v.reliefUnlocked && v.playerLevel >= v.strengthenNeedLevel;
+            ui.show('Button_support_vehicle', vehicleOpen && bag.page === 'heroes');
+        }).catch(() => null);
         // F30: Nút Chiến Xa (UIMyHeroHelpUp / UIMyHeroHelpExchange — đặt dưới Panel_hero_num, dùng nút HVBV chuẩn)
         const vehicleBtn = document.createElement('button');
         vehicleBtn.type = 'button';
@@ -389,7 +395,7 @@ export async function openHeroBag(initialPage = null) {
             heroBagWidgets.forEach(n => ui.all(n).forEach(el => ui.show(el, !onSpecial)));
             // Chuẩn UIMyHeroBag.lua:1610-1715: Button_favor, Button_refer, Button_support_vehicle & Button_diamond_add chỉ hiện trên tab Anh Hùng
             ui.show('Button_favor', onHeroesOnly);
-            ui.show('Button_support_vehicle', onHeroesOnly);
+            ui.show('Button_support_vehicle', onHeroesOnly && vehicleOpen);
             ui.show('Button_refer', onHeroesOnly);
             ui.show('Button_diamond_add', onHeroesOnly);
             if (bag.page !== 'dueldisk') hideDuelDiskInHeroBag(ui);

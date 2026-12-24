@@ -120,6 +120,28 @@ public class OriginalRewardService {
         return new GrantResult(out, lvBefore, profile.getPlayerLevel());
     }
 
+    /** Tài nguyên lưu ở cột riêng của hồ sơ, phải đi qua grantOne. */
+    private static final java.util.Set<Integer> PROFILE_ITEMS = java.util.Set.of(GOLD, DIAMOND, HERO_EXP, BREAK_STONE, NORMAL_TICKET,
+            PREMIUM_TICKET, SUMMON_POINT, FRIENDSHIP_GIFT, SIGIL_SHARD, SOUL_COIN, MAGIC_CRYSTAL, TRANSMUTE_ORDER, HERO_CARD);
+
+    /** Cộng {@code amount} cho mọi tài nguyên trong bảng gốc, nạp và ghi túi một lượt. Trả về số loại đã cộng. */
+    @Transactional
+    public int grantAllResources(PlayerProfile profile, long amount) {
+        List<OriginalItemCatalog.Item> all = items.resources();
+        Map<Integer, OriginalItemStack> bag = new HashMap<>();
+        stackRepo.findByPlayerIdOrderByItemIdAsc(profile.getId()).forEach(s -> bag.put(s.getItemId(), s));
+        List<OriginalItemStack> changed = new ArrayList<>();
+        for (OriginalItemCatalog.Item it : all) {
+            if (PROFILE_ITEMS.contains(it.id())) continue;
+            OriginalItemStack st = bag.getOrDefault(it.id(), new OriginalItemStack(profile.getId(), it.id(), 0));
+            st.setCount(st.getCount() + amount);
+            changed.add(st);
+        }
+        stackRepo.saveAll(changed);
+        all.stream().filter(it -> PROFILE_ITEMS.contains(it.id())).forEach(it -> grantOne(profile, it.id(), amount));
+        return all.size();
+    }
+
     private List<GrantedItem> grantOne(PlayerProfile p, int itemId, long count) {
         OriginalItemCatalog.Item it = items.get(itemId);
         String name = it == null ? ("#" + itemId) : it.name();
@@ -309,6 +331,16 @@ public class OriginalRewardService {
         stackRepo.save(st);
     }
 
+    private com.academy.arena.domain.catalog.OriginalGrowthCatalog growth;
+    private OriginalDropService drops;
+
+    /** Thưởng lên cấp TAB_RoleExp.HeroLvDrop. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setLevelRewards(com.academy.arena.domain.catalog.OriginalGrowthCatalog growth, OriginalDropService drops) {
+        this.growth = growth;
+        this.drops = drops;
+    }
+
     /**
      * EXP nhân vật (8004): giữ phần EXP trong cấp hiện tại ở túi gốc, đủ TAB_RoleExp.Exp thì lên cấp
      * (giống player.exp/lv của client gốc). Đã cấp tối đa thì EXP vẫn cộng dồn.
@@ -322,11 +354,13 @@ public class OriginalRewardService {
             level++;
             need = campaign.expToNext(level);
         }
+        int from = p.getPlayerLevel();
         p.setPlayerLevel(level);
         OriginalItemStack st = stackRepo.findByPlayerIdAndItemId(p.getId(), PLAYER_EXP)
                 .orElseGet(() -> new OriginalItemStack(p.getId(), PLAYER_EXP, 0));
         st.setCount(cur);
         stackRepo.save(st);
+        for (int lv = Math.max(1, from) + 1; growth != null && lv <= level; lv++) grant(p, drops.roll(growth.levelDrop(lv), new java.util.Random()));
     }
 
     public List<OriginalItemStack> bag(Long playerId) {

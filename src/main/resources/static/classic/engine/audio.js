@@ -66,6 +66,8 @@ let lastPlayMode = 'none';
 let lastPlayErr = '';
 let sfxSuccessCount = 0;
 let canPlayOggResult = '';
+/** iPhone chuyển sang 'interrupted' (không phải 'suspended') khi có cuộc gọi hoặc khóa máy; cả hai đều phải resume(). */
+const isPaused = (ctx) => ctx.state === 'suspended' || ctx.state === 'interrupted';
 
 try {
     if (typeof Audio !== 'undefined') {
@@ -135,7 +137,7 @@ function ensureAudioContext() {
             }
         }
     }
-    if (audioCtx && audioCtx.state === 'suspended') {
+    if (audioCtx && isPaused(audioCtx)) {
         audioCtx.resume().then(() => syncAudioDomTelemetry()).catch(err => {
             lastPlayErr = `resume: ${err?.message || err}`;
             syncAudioDomTelemetry();
@@ -147,7 +149,7 @@ function ensureAudioContext() {
 async function ensureRunningAudioContext() {
     const ctx = ensureAudioContext();
     if (!ctx) return null;
-    if (ctx.state === 'suspended') {
+    if (isPaused(ctx)) {
         try {
             await ctx.resume();
         } catch (err) {
@@ -1178,7 +1180,7 @@ export async function openAudioSettings() {
 function handleUserGesture() {
     unlocked = true;
     const ctx = ensureAudioContext();
-    if (ctx && ctx.state === 'suspended') {
+    if (ctx && isPaused(ctx)) {
         ctx.resume().then(() => {
             if (settings.music && desiredBgmKey && (!isBgmActuallyPlaying() || bgmNode?.key !== desiredBgmKey || bgmNode?.type !== 'webaudio')) {
                 startBgmTrack(desiredBgmKey, ++bgmSeq);
@@ -1205,7 +1207,7 @@ if (typeof window !== 'undefined') {
                 try { bgmNode.audio.pause(); } catch { /* ignore */ }
             }
         } else if (unlocked) {
-            if (audioCtx && audioCtx.state === 'suspended') {
+            if (audioCtx && isPaused(audioCtx)) {
                 audioCtx.resume().catch(() => {});
             }
             bgmNode?.element?.play().catch(() => {});

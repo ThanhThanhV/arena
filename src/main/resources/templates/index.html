@@ -2,10 +2,20 @@
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="icon" href="data:,">
+<!-- maximum-scale: iPhone tự phóng to trang khi chạm ô nhập có chữ nhỏ hơn 16px và không thu lại -->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<!-- Thêm vào màn hình chính (iPhone, Android): mở toàn màn hình như app -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Học Viện">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#07080f">
+<link rel="apple-touch-icon" href="/assets/app/icon-180.png">
+<link rel="manifest" href="/assets/app/manifest.json">
+<link rel="icon" type="image/png" href="/assets/app/icon-192.png">
 <title th:text="${appTitle}">Học Viện Bá Vương</title>
-<link rel="stylesheet" href="/classic/v239/classic.css">
+<link rel="stylesheet" href="/classic/v282/classic.css">
 </head>
 <body>
 <div class="phone-shell" id="classicRoot">
@@ -18,7 +28,7 @@
 </div>
 <script data-cfasync="false">
 (function () {
-  var BASE_VER = 'v239';
+  var BASE_VER = 'v282';
   var el = document.getElementById('clMsg');
   window.__hvbvHardReload = function () {
     try {

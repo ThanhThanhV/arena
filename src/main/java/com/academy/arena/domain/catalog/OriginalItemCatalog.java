@@ -87,6 +87,26 @@ public class OriginalItemCatalog {
         return it == null ? ("#" + itemId) : it.name();
     }
 
+    /** Không phải tài nguyên: tướng, trang bị, Linh Thú, Ấn Ký, Chip, Bảo Khí (là bản thể), rương hộp, khung, danh hiệu, EXP và điểm sôi nổi. */
+    private static final java.util.Set<Integer> NOT_RESOURCE_TYPES = java.util.Set.of(3001, 3002, 3004, 4001, 4002, 4003, 4004,
+            4021, 4022, 4023, 4024, 4051, 4052, TYPE_HERO, 7001, 9001, 10001, 8004, 8008, 8012, 8013, 8014, 8038, 8045);
+    /** Dòng bỏ hoặc chưa dùng trong bảng gốc, gồm cả dòng còn chữ Hán. */
+    private static final java.util.regex.Pattern UNUSED_NAME =
+            java.util.regex.Pattern.compile("[\\u4e00-\\u9fff]|\\(bỏ\\)|Không dùng|Vô Hiệu|Vật phẩm ẩn");
+
+    /** Mọi vật phẩm cộng dồn được dùng làm tài nguyên: tiền tệ, vé, nguyên liệu, mảnh, Búp Bê, thẻ và đá khảm. */
+    public List<Item> resources() {
+        return items.values().stream().filter(OriginalItemCatalog::isResource)
+                .sorted(java.util.Comparator.comparingInt(Item::id)).toList();
+    }
+
+    private static boolean isResource(Item it) {
+        int id = it.id();
+        if (id < 1000 || NOT_RESOURCE_TYPES.contains(it.itemType()) || UNUSED_NAME.matcher(it.name()).find()) return false;
+        // ItemType 10000 lẫn danh hiệu (2001..3111), thẻ đặc quyền (80001..80007) và bản trưng bày Bảo Khí (từ 100001)
+        return it.itemType() != 10000 || !((id > 2000 && id < 3112) || (id >= 80001 && id <= 80007 && id != 80004) || id >= 100000);
+    }
+
     public int size() {
         return items.size();
     }

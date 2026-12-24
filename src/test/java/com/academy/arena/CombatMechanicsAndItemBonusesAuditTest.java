@@ -82,7 +82,7 @@ class CombatMechanicsAndItemBonusesAuditTest {
         attrs.put(15, 900L);      // +9% ST ma pháp
         attrs.put(102, 500L);     // +5% Bạo kích
         attrs.put(103, 400L);     // +4% Kháng bạo
-        attrs.put(120, 300L);     // +3% Miễn giảm bạo thương -> critResist
+        attrs.put(120, 300L);     // +3% Miễn giảm bạo thương -> extra.critGuard
         attrs.put(104, 500L);     // +5% Né
         attrs.put(105, 600L);     // +6% Chính xác
         attrs.put(106, 1000L);    // +10% Bạo thương
@@ -101,7 +101,9 @@ class CombatMechanicsAndItemBonusesAuditTest {
         assertEquals(2_600L, phys.def());
         assertEquals(575, phys.spd());
         assertEquals(0.15, phys.critRate(), 1e-6);
-        assertEquals(0.12, phys.critResist(), 1e-6);   // 0.05 + 0.04 (103) + 0.03 (120)
+        assertEquals(0.09, phys.critResist(), 1e-6);   // 0.05 + 0.04 (103); 120 là chỉ số riêng
+        assertEquals(0.03, phys.extra().critGuard(), 1e-9);
+        assertEquals(0.04, phys.extra().healReceived(), 1e-9);
         assertEquals(1.60, phys.critDamage(), 1e-6);
         assertEquals(0.07, phys.dodge(), 1e-6);
         assertEquals(1.06, phys.accuracy(), 1e-6);
@@ -110,7 +112,7 @@ class CombatMechanicsAndItemBonusesAuditTest {
         assertEquals(0.21, phys.damageBonus(), 1e-6);  // 0.05 + 0.10 (109) + 0.06 (14 phys)
         assertEquals(0.24, mag.damageBonus(), 1e-6);   // 0.05 + 0.10 (109) + 0.09 (15 mag)
         assertEquals(0.17, phys.damageReduction(), 1e-6);
-        assertEquals(0.14, phys.healBonus(), 1e-6);    // 0.05 + 0.05 (111) + 0.04 (112)
+        assertEquals(0.10, phys.healBonus(), 1e-6);    // 0.05 + 0.05 (111); 112 là được trị liệu
         assertTrue(phys.combatPower() > base.combatPower());
     }
 
@@ -133,7 +135,8 @@ class CombatMechanicsAndItemBonusesAuditTest {
         refinedSigil.setGrade(SigilGrade.GOLD);
         refinedSigil.setSkill1Code(TalentCode.FURY_CRIT);
         refinedSigil.setSkill1Grade(1);
-        refinedSigil.setRefineLevel(2); // Lv.2 gives [109, 500] = +5% damageBonus
+        refinedSigil.setRefineLevel(2);
+        refinedSigil.setRefineAttr(109); // dòng % rút được: +5% Tăng ST
 
         RelicInstance relic109 = new RelicInstance();
         relic109.setPlayerId(1L);
@@ -191,8 +194,13 @@ class CombatMechanicsAndItemBonusesAuditTest {
         assertEquals(0.30, u.getStatus(StatusEffectType.DEF_DOWN).getValue(), 1e-6);
 
         u.applyShield(5_000, 3);
-        u.applyShield(2_000, 1); // weaker & shorter shield
+        u.applyShield(2_000, 1); // TAB_Buffer Type 32, CoexistType 2: mỗi khiên một lớp, cộng dồn
+        assertEquals(7_000L, u.getShield());
+        u.tickStatusesEndOfRound();
         assertEquals(5_000L, u.getShield());
+        u.applyShield(1_000, 3);
+        u.applyDamage(5_500L);
+        assertEquals(500L, u.getShield(), "trừ lớp cũ trước");
         assertEquals(3, u.getStatus(StatusEffectType.SHIELD).getRemainingTurns());
     }
 
@@ -293,7 +301,7 @@ class CombatMechanicsAndItemBonusesAuditTest {
     }
 
     @Test
-    void sigilRefineLevel3UpgradesSigilTalentGradeByOne() {
+    void sigilRefineLevel3DoesNotAddTheGradeTwice() {
         SigilInstance s = new SigilInstance();
         s.setSigilType(SigilType.ATTACK);
         s.setGrade(SigilGrade.GOLD);
@@ -302,14 +310,14 @@ class CombatMechanicsAndItemBonusesAuditTest {
         s.setSkill2Code(TalentCode.BRUTAL_CRIT);
         s.setSkill2Grade(2);
         s.setRefineLevel(2);
+        // Lúc tinh luyện cấp 3, dịch vụ đã cộng bậc vào skill1Grade / skill2Grade: khi tính chỉ số không cộng lần nữa
         var before = StatCalculatorService.mergeTalentAndSigilSkills(List.of(), List.of(s));
         assertEquals(3, before.get(TalentCode.FURY_CRIT));
         assertEquals(2, before.get(TalentCode.BRUTAL_CRIT));
 
         s.setRefineLevel(3);
         var after = StatCalculatorService.mergeTalentAndSigilSkills(List.of(), List.of(s));
-        assertEquals(4, after.get(TalentCode.FURY_CRIT), "Refine Lv.3 must upgrade grade 3 -> 4");
-        assertEquals(3, after.get(TalentCode.BRUTAL_CRIT), "Refine Lv.3 must upgrade grade 2 -> 3");
+        assertEquals(before, after);
     }
 
     @Test

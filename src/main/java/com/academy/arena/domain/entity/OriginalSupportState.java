@@ -3,6 +3,9 @@ package com.academy.arena.domain.entity;
 import jakarta.persistence.*;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 /**
  * G5 — Trạng thái Hệ thống Tiếp Ứng gốc ({@code hearten_pb}) của mỗi người chơi.
@@ -58,6 +61,21 @@ public class OriginalSupportState {
     @Column(name = "relief_original_hero_instance_id")
     private Long reliefOriginalHeroInstanceId;
 
+    /** Nhiệm vụ mở khóa Viện Quân đã nhận thưởng (TAB_SupportTask), cách nhau dấu phẩy. */
+    @Column(name = "relief_tasks_claimed", length = 64)
+    private String reliefTasksClaimed;
+
+    @Column(name = "relief_unlocked")
+    private Boolean reliefUnlocked;
+
+    /** Trạng thái ban đầu của người chơi mới: có sẵn Tiếp Ứng 101. */
+    public static OriginalSupportState starter(Long playerId) {
+        OriginalSupportState st = new OriginalSupportState(playerId);
+        st.heartensJson = "{\"101\":{\"lv\":1,\"exp\":0,\"sealCount\":0,\"skillLv\":1,\"refineLv\":0}}";
+        st.lastFreeRegenAt = Instant.now();
+        return st;
+    }
+
     public OriginalSupportState() {
     }
 
@@ -88,5 +106,28 @@ public class OriginalSupportState {
     public int getVehicleReformLuck() { return vehicleReformLuck == null ? 0 : vehicleReformLuck; }
     public void setVehicleReformLuck(int vehicleReformLuck) { this.vehicleReformLuck = vehicleReformLuck; }
     public Long getReliefOriginalHeroInstanceId() { return reliefOriginalHeroInstanceId; }
-    public void setReliefOriginalHeroInstanceId(Long reliefOriginalHeroInstanceId) { this.reliefOriginalHeroInstanceId = reliefOriginalHeroInstanceId; }
+    public void setReliefOriginalHeroInstanceId(Long reliefOriginalHeroInstanceId) {
+        if (isReliefUnlocked()) unlockRelief(); // tài khoản cũ: ghi lại trước khi tướng Viện Quân bị rút
+        this.reliefOriginalHeroInstanceId = reliefOriginalHeroInstanceId;
+    }
+
+    /** Tài khoản đã dùng Viện Quân / Chiến Xa trước khi có nhiệm vụ mở khóa thì coi như đã mở (QUY ƯỚC Q65). */
+    public boolean isReliefUnlocked() {
+        return Boolean.TRUE.equals(reliefUnlocked)
+                || reliefOriginalHeroInstanceId != null || getVehicleStrengLevel() > 0 || getVehicleReformLevel() > 0;
+    }
+
+    public void unlockRelief() { this.reliefUnlocked = true; }
+
+    public Set<Integer> reliefTasksClaimed() {
+        Set<Integer> out = new TreeSet<>();
+        if (reliefTasksClaimed != null && !reliefTasksClaimed.isBlank()) {
+            for (String id : reliefTasksClaimed.split(",")) out.add(Integer.parseInt(id));
+        }
+        return out;
+    }
+
+    public void setReliefTasksClaimed(Set<Integer> ids) {
+        this.reliefTasksClaimed = ids.stream().map(String::valueOf).collect(Collectors.joining(","));
+    }
 }

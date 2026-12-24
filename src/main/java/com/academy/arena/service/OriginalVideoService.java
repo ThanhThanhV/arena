@@ -108,8 +108,6 @@ public class OriginalVideoService {
             String normCat = normalizeCategory(category);
             List<VideoUnitBriefDto> atkUnits = new ArrayList<>();
             List<VideoUnitBriefDto> defUnits = new ArrayList<>();
-            long atkPower = 0L;
-            long defPower = 0L;
             int enemyLv = 1;
 
             // Tra cứu số sao thực của đội hình người chơi (nếu có) để hiện đúng sao gốc trên Panel_hero
@@ -163,10 +161,8 @@ public class OriginalVideoService {
                     );
                     if (u.playerSide()) {
                         if (atkUnits.size() < 6) atkUnits.add(brief);
-                        atkPower += Math.max(0L, u.combatPower());
                     } else {
                         if (defUnits.size() < 6) defUnits.add(brief);
-                        defPower += Math.max(0L, u.combatPower());
                         if (u.level() > enemyLv) enemyLv = u.level();
                     }
                 }
@@ -176,10 +172,10 @@ public class OriginalVideoService {
             v.setOwnerPlayerId(player.getId());
             v.setOwnerName(trimLen(player.getUsername(), 64, "Học viên"));
             v.setOwnerLevel(Math.max(1, player.getPlayerLevel()));
-            v.setOwnerPower(atkPower);
+            v.setOwnerPower(report.teamPower(true));
             v.setEnemyName(trimLen(enemyName != null && !enemyName.isBlank() ? enemyName : report.stageTitle(), 96, "Đối thủ"));
             v.setEnemyLevel(enemyLv);
-            v.setEnemyPower(defPower);
+            v.setEnemyPower(report.teamPower(false));
             v.setCategory(normCat);
             v.setModeTitle(trimLen(modeTitle != null && !modeTitle.isBlank() ? modeTitle : report.stageTitle(), 128, categoryLabel(normCat)));
             v.setVictory(report.victory());
@@ -294,6 +290,11 @@ public class OriginalVideoService {
             report = objectMapper.readValue(v.getReportJson(), BattleReportDto.class);
         } catch (Exception ex) {
             throw new IllegalStateException("Dữ liệu phát lại trận đấu bị hỏng.", ex);
+        }
+        // Video lưu trước v276 chưa cộng Viện Quân: xem lại thì sửa cho trùng số trong trận
+        if (report.initialUnits() != null) {
+            v.setOwnerPower(report.teamPower(true));
+            v.setEnemyPower(report.teamPower(false));
         }
         return new VideoReplayDto(toSummary(v, parseIdSet(st.getPraisedIdsJson()), parseIdSet(st.getCollectedIdsJson())), report);
     }

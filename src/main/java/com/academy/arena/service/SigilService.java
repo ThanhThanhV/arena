@@ -221,9 +221,7 @@ public class SigilService {
         int refLv = s.getRefineLevel();
         boolean canRef = (g == SigilGrade.RED || g == SigilGrade.GOLD) && refLv < 3;
         String refSum = switch (refLv) {
-            case 1 -> "Tinh luyện +1: +47.756 HP • +4.746 Công • +708 Thủ • +102 Tốc";
-            case 2 -> "Tinh luyện +2: +47.756 HP, +5% HP • +4.746 Công, +3% Công • +5% Thủ • +5% ST Bạo";
-            case 3 -> "Tinh luyện +3 (Tối đa): Toàn bộ chỉ số + kỹ năng Ấn Ký +1 bậc";
+            case 1, 2, 3 -> SigilRefine.summary(s);
             default -> (g == SigilGrade.RED || g == SigilGrade.GOLD)
                     ? "Có thể Tinh Luyện (TAB_RuneRefine +1..+3)"
                     : "Tinh Luyện mở từ Ấn Ký Đỏ trở lên";

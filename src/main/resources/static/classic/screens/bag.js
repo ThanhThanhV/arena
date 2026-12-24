@@ -7,6 +7,7 @@ import { renderEquipIcon, renderItemIcon, renderRelicIcon, renderSigilIcon, rend
 import { growKeepTop, hasHvbvUi, itemCell, loadLayout, mountHvbvScreen, mountItem, openHvbvScreen, shardItemCell, stackPanel, uiTex } from '../engine/csb-ui.js';
 import { fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
 import { openComicConfirmModal, openShopBuyModal, openTipsSelectModal, showRewardPopup } from '../core/confirm.js';
+import { attachSourceButton } from './get-away.js';
 import { openHvbvRuneCompose, openHvbvRuneList, openHvbvRuneRecast, runeIconUrl, sigilQuality } from './sigil.js';
 import { talentQuality } from './talent.js';
 import { cardCell, openBulkResolveDuelCardsPopup, openDuelCardTipsPopup } from './dueldisk.js';
@@ -532,7 +533,7 @@ async function openOriginalBagItemTips(it, onChanged) {
     mountItem(ui.el('Panel_item_show'), itemCell({ icon: iconUrl, quality: q, count: fmtCompact(it.count) }));
     const nm = ui.text('Text_item_name', it.name);
     if (nm) nm.style.color = QUALITY_TEXT[q] || '#fff';
-    ui.hide('Panel_shards_type');
+    attachSourceButton(ui, it.itemId);
     ui.text('Text_num_title', 'Đang có:');
     ui.text('Text_num', fmtCompact(it.count));
 

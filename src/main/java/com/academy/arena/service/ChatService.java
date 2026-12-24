@@ -50,6 +50,11 @@ public class ChatService {
         this.missionService = missionService;
     }
 
+    private com.academy.arena.repository.ChatBlockRepository blockRepo;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setBlockRepo(com.academy.arena.repository.ChatBlockRepository blockRepo) { this.blockRepo = blockRepo; }
+
     public ChatService(PlayerBootstrapService bootstrapService,
                        ChatMessageRepository chatRepo,
                        GuildMemberRepository guildMemberRepo,
@@ -175,6 +180,11 @@ public class ChatService {
             rows = afterId > 0
                     ? chatRepo.findTop50ByChannelAndGuildIdIsNullAndIdGreaterThanOrderByIdAsc(WORLD, afterId)
                     : chatRepo.findTop50ByChannelAndGuildIdIsNullOrderByIdDesc(WORLD);
+        }
+        if (blockRepo != null) {
+            // tin của người trong danh sách đen không hiện
+            java.util.Set<Long> blocked = blockRepo.findByPlayerIdOrderByIdDesc(me.getId()).stream().map(com.academy.arena.domain.entity.ChatBlock::getBlockedId).collect(java.util.stream.Collectors.toSet());
+            if (!blocked.isEmpty()) rows = new ArrayList<>(rows.stream().filter(m -> !blocked.contains(m.getSenderId())).toList());
         }
         java.util.Set<Long> senderIds = new java.util.HashSet<>();
         for (ChatMessage m : rows) {

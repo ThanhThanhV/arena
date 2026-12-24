@@ -144,6 +144,7 @@ export async function openSupportVehicleModal(onChanged = null) {
     const render = () => {
         const probPct = Math.min(100, Math.round(Number(data.effectiveReformProbBps || 0) / 100));
         const luckPct = Math.round(Number(data.reformLuckBps || 0) / 100);
+        const lowLevel = Number(data.playerLevel) < Number(data.strengthenNeedLevel); // TAB_Describe[3927]
         const isMaxReform = Number(data.reformLevel || 0) >= Number(data.maxReformLevel || 10);
         const isMaxStreng = Number(data.strengLevel || 0) >= Number(data.maxStrengLevel || 110);
 
@@ -171,6 +172,7 @@ export async function openSupportVehicleModal(onChanged = null) {
                     <div class="hvv-sec-title">Cường Hóa Chiến Xa · Lv.${data.strengLevel}/${data.maxStrengLevel}</div>
                     ${(data.nextUpgradeDelta || []).length ? `<div style="font-size:13px;color:#15803d;font-weight:800;margin-bottom:4px">Cấp kế cộng thêm: ${data.nextUpgradeDelta.map(a => `${escapeHtml(a.label)} +${fmt(a.value)}`).join(' · ')}</div>` : ''}
                     <div class="hvv-costs">${fmtCosts(data.upgradeCosts)}</div>
+                    ${lowLevel ? `<div style="font-size:14px;font-weight:800;color:#b91c1c;margin-top:6px">Cấp ${data.strengthenNeedLevel} có thể cường hóa</div>` : ''}
                     <div class="hvv-actions">
                         <button type="button" class="hvv-btn" data-act="up1" ${(!isMaxStreng && data.canStrengthen) ? '' : 'disabled'}>Cường Hóa +1</button>
                         <button type="button" class="hvv-btn blue" data-act="up5" ${(!isMaxStreng && data.canStrengthen) ? '' : 'disabled'}>Cường Hóa +5</button>

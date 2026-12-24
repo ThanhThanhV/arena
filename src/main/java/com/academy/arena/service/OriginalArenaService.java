@@ -102,6 +102,7 @@ public class OriginalArenaService {
     private final boolean starterTestMode;
     private final Random rng = new SecureRandom();
     private OriginalMissionService missionService;
+    private OriginalSupportVehicleService vehicleService;
     private OriginalVideoService videoService;
     private OriginalMailService mailService;
     private OriginalModeLineupRepository modeLineupRepo;
@@ -159,6 +160,11 @@ public class OriginalArenaService {
         this.mapper = mapper;
         this.devKeepResources = devKeepResources;
         this.starterTestMode = starterTestMode;
+    }
+
+    @Autowired(required = false)
+    public void setVehicleService(OriginalSupportVehicleService vehicleService) {
+        this.vehicleService = vehicleService;
     }
 
     @Autowired(required = false)
@@ -288,7 +294,9 @@ public class OriginalArenaService {
                 opp.enemyAura(),
                 seed,
                 CombatEngineService.SideLoadout.of(myTeam),
-                opp.loadout()
+                opp.loadout(),
+                CombatEngineService.MAX_ROUNDS,
+                CombatEngineService.PVP_BALANCE_ROUND
         );
         final Long recordedVideoId = videoService != null
                 ? videoService.recordBattle(me, "ARENA", "Đấu Trường vs " + opp.summary().name(), opp.summary().name(), report)
@@ -557,7 +565,8 @@ public class OriginalArenaService {
         st.setDefenseSlotsJson(writeJson(cleanIds));
         stateRepo.save(st);
         Long reliefId = req.reliefHeroId();
-        if (reliefId != null && (!owned.contains(reliefId) || seen.contains(reliefId))) reliefId = null;
+        if (reliefId != null && (vehicleService == null || !vehicleService.isReliefUnlocked(me.getId())
+                || !owned.contains(reliefId) || seen.contains(reliefId))) reliefId = null;
         syncRankDefenseModeLineup(me.getId(), pattern, cleanIds, reliefId);
         return buildOverview(me, st);
     }

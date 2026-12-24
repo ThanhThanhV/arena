@@ -303,11 +303,18 @@ public class PlayerProfile {
         this.breakthroughStones = breakthroughStones;
     }
 
+    /** Tổng Kim Cương đã tiêu từ khi có cột này, dùng cho các sự kiện tính theo tiêu phí. */
+    @Column(name = "gems_spent")
+    private Long gemsSpent;
+
+    public long getGemsSpent() { return gemsSpent == null ? 0 : gemsSpent; }
+
     public long getGems() {
         return gems;
     }
 
     public void setGems(long gems) {
+        if (gems < this.gems) gemsSpent = getGemsSpent() + this.gems - gems;
         this.gems = gems;
     }
 

@@ -3,10 +3,11 @@ import { itemCell, mountItem, openHvbvScreen, uiTex } from '../engine/csb-ui.js'
 import { emojiIconKey, packIcon } from '../engine/icon-pack.js';
 import { GameApi } from '../core/api.js';
 import { openClassicInputModal, openComicConfirmModal, openRuleModal, openShopBuyModal, showRewardPopup } from '../core/confirm.js';
-import { fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
+import { crossServerSoon, fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
 import { openPlayerDetail } from './player-detail.js';
 import { playBattle } from './battle.js';
 import { runSparWithPlayer } from './friends.js';
+import { paintShopRefresh } from './misc.js';
 import { openRankDetail } from './rank.js';
 import {
     openGuildActive,
@@ -42,8 +43,8 @@ const GUILD_MANAGE_RULE = {
         {
             heading: 'Giao Đấu & Rương Guild Chiến (Quy tắc #26–#27)',
             lines: [
-                '• Bản gốc tổ chức Guild Chiến liên server vào 12:00 Thứ 2, 4, 6 (yêu cầu Guild cấp 3 trở lên & >8 thành viên sôi nổi).',
-                '• Phiên bản offline tập trung vào PB Guild 150 chương, Thủ Lĩnh Guild, Kỹ năng Bang, Sôi Nổi & Lì Xì.',
+                '• Guild Chiến là tính năng liên server, sắp ra mắt: đấu vào 12:00 Thứ 2, 4, 6, Guild cấp 3 trở lên và hơn 8 thành viên sôi nổi.',
+                '• Hiện có PB Guild 150 chương, Thủ Lĩnh Guild, Kỹ năng Bang, Sôi Nổi & Lì Xì.',
             ],
         },
     ],
@@ -443,7 +444,7 @@ async function openGuildHall(initialOverview) {
     ui.click('Button_skill', () => openGuildSkill(ov, syncOverview));
     ui.click('Button_shop', () => openGuildShop(ov, syncOverview));
     ui.click('Button_rank', () => openRankDetail('GUILD', 'Bảng Bang Hội'));
-    ui.click('Button_war', () => openRankDetail('GUILD', 'Bảng Bang Hội'));
+    ui.click('Button_war', () => crossServerSoon('Guild Chiến'));
 
     renderHall();
     return ui;
@@ -901,7 +902,7 @@ async function openGuildShop(initialOv, syncOverview) {
     ui.all('Button_back').forEach(b => ui.click(b, () => ui.close()));
     ['ListView_wide', 'ListView_shop', 'Panel_skin', 'Panel_hero_show', 'Panel_skin_show', 'Panel_prop_show',
         'Panel_skill_show', 'Panel_item_show', 'Image_btn_2', 'Image_btn_3', 'Image_btn_4', 'Image_btn_5', 'Image_btn_6',
-        'Image_cost_coin_2_bg', 'Button_refresh', 'Button_refresh_free', 'Text_refresh_time', 'Text_time', 'Text_des10', 'Panel_layers']
+        'Image_cost_coin_2_bg', 'Button_refresh_free', 'Text_refresh_time', 'Text_time', 'Text_des10', 'Panel_layers']
         .forEach(n => ui.all(n).forEach(e => ui.hide(e)));
     const coin1 = ui.el('Image_cost_coin_1');
     if (coin1) { coin1.style.backgroundImage = `url('/classic-game/res/icon/Item/item_8007.png')`; coin1.style.backgroundSize = 'contain'; }
@@ -922,6 +923,11 @@ async function openGuildShop(initialOv, syncOverview) {
     ui.root.appendChild(shopBannerTitle);
 
     function draw() {
+        paintShopRefresh(ui, { used: ov.shopRefreshesToday, limit: ov.shopRefreshLimit, cost: ov.shopRefreshCost }, async () => {
+            await GameApi.refreshGuildShop();
+            ov = await syncOverview() || ov;
+            draw();
+        });
         ui.text('Text_cost_coin_1', `${fmtCompact(ov.guildCoins)} Xu`);
         const list = ui.el('ListView_shop_integral');
         if (!list) return;
@@ -953,6 +959,7 @@ async function openGuildShop(initialOv, syncOverview) {
                 const nm = setTxt(cell, 'Text_item_name', o.name);
                 if (nm) {
                     nm.style.display = 'block';
+                    Object.assign(nm.style, { left: '-10px', bottom: '3px', height: '24px', lineHeight: '24px' }); // CSB để cao 0 nên tên bị cắt
                     nm.style.width = '164px';
                     nm.style.maxWidth = '164px';
                     nm.style.whiteSpace = 'nowrap';

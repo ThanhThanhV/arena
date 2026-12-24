@@ -16,14 +16,14 @@ import java.util.regex.Pattern;
 public record HeroPassiveKit(Map<Integer, Passive> passives) {
 
     /** @param v các con số theo thứ tự khai báo ở {@link #parse}; 0 nếu cấp này chưa có phần đó. */
-    public record Passive(int group, String name, List<Double> v) {
+    public record Passive(int group, int level, String name, List<Double> v) {
         public double at(int i) { return v.get(i); }
     }
 
     public Passive get(int group) { return passives.get(group); }
 
-    /** Kỹ năng chủ động có ấn ký mà nội tại của chính tướng đó cần: Geass, Phá Minh Đạo Tàn Nguyệt; hoặc có hiệu ứng thứ hai; và đánh thường của DIO. */
-    private static final java.util.Set<Long> ACTIVE_GROUPS = java.util.Set.of(425151L, 515091L, 435011L, 625040L);
+    /** Đánh thường của DIO nhắm địch HP thấp nhất. */
+    private static final java.util.Set<Long> ACTIVE_GROUPS = java.util.Set.of(625040L);
 
     /** Nội tại đã được xử lý riêng ở đây thì bộ nhận diện theo từ khóa phải bỏ qua. */
     public static boolean handles(long group) { return parse((int) group, "") != null; }
@@ -37,7 +37,7 @@ public record HeroPassiveKit(Map<Integer, Passive> passives) {
             List<Double> v = parse((int) s.groupId(),
                     s.description() == null ? "" : s.description().toLowerCase(Locale.ROOT));
             if (v != null && v.stream().anyMatch(x -> x > 0.0)) {
-                map.put((int) s.groupId(), new Passive((int) s.groupId(), s.name(), v));
+                map.put((int) s.groupId(), new Passive((int) s.groupId(), s.level(), s.name(), v));
             }
         });
         return map.isEmpty() ? null : new HeroPassiveKit(Map.copyOf(map));
@@ -97,10 +97,8 @@ public record HeroPassiveKit(Map<Integer, Passive> passives) {
             case 625044 -> List.of(pct(d, "tăng cho nó " + P + " hút hp"), pct(d, "mỗi tầng tăng " + P + " khống chế"),
                     pct(d, "khống chế và " + P + " tốc độ"), pct(d, "mục tiêu, " + P + " tỉ lệ"),
                     pct(d, "mục tiêu " + P + " công"), pct(d, "hp < " + P), pct(d, "vượt quá " + P + " giới hạn"));
-            // Rimuru: [hồi HP, công, thủ, miễn ST khi Viện Quân đã ra trận, HP hồi sinh theo công, HP hồi sinh tối thiểu]
-            case 635014 -> List.of(pct(d, "bằng " + P + " hp tối đa"), pct(d, "kèm " + P + " lực công"),
-                    pct(d, P + " thủ"), pct(d, "kèm " + P + " miễn giảm"),
-                    pct(d, "hồi phục hp bằng " + P + " lực công"), pct(d, "tối thiểu hồi phục " + P));
+            // Rimuru: số liệu nằm trong kịch bản TAB_Skill 635014 / 635015 / 635016, ở đây chỉ đánh dấu có nội tại
+            case 635014 -> List.of(1.0);
             // Kaguya: 1 = mỗi đầu lượt tự gỡ Choáng / Giam cầm
             case 645022 -> List.of(d.contains("xóa mọi hiệu quả") ? 1.0 : 0.0);
             // Mikasa: [công mỗi tầng ấn ký]
@@ -122,6 +120,8 @@ public record HeroPassiveKit(Map<Integer, Passive> passives) {
             case 345094 -> List.of(pct(d, "dựa vào " + P));
             // Valkyrie: [khiên theo công]
             case 435013 -> List.of(pct(d, "bằng " + P + " lực công"));
+            // Mikoto: [số địch bị {Phong ấn} sau Railgun] — script $16 ở Lv.1-2, $17 từ Lv.3
+            case 425104 -> List.of(1.0);
             // Beerus: [HP hồi khi hạ gục, công mỗi tầng]
             case 515084 -> List.of(pct(d, "hồi phục " + P + " hp"), pct(d, "mỗi tầng tăng " + P));
             // Levi: [cấm hồi sinh mục tiêu bị Đôi Cánh Tự Do hạ gục]
@@ -134,7 +134,6 @@ public record HeroPassiveKit(Map<Integer, Passive> passives) {
             // Akame: [bạo lên mục tiêu Mất HP, ST Chôn Vùi lên Hỗ Trợ, tỉ lệ Trầm Mặc]
             case 315104 -> List.of(pct(d, "mục tiêu tăng " + P), pct(d, "hỗ trợ " + P + " sát thương"), pct(d, "có " + P + " kèm"));
             // Valkyrie: KN1 [miễn ST cho bản thân] — ô hiệu ứng của chiêu đã dành cho Khiêu Khích
-            case 435011 -> List.of(pct(d, "bản thân " + P + " miễn s"));
             // Kirito: [tỉ lệ Mất HP toàn đội, ST thêm mỗi lần Mất HP theo công]
             case 315174 -> List.of(pct(d, "mất hp tăng " + P), pct(d, "bằng " + P + " lực công"));
             // Hiei: [bạo, bạo thương] lên mục tiêu Mất HP
@@ -144,7 +143,6 @@ public record HeroPassiveKit(Map<Integer, Passive> passives) {
             // Kurumi: [số mục tiêu lan, ST lan] của Zayin
             case 425094 -> List.of(num(d, "cho (\\d+) kẻ địch"), pct(d, "sát thương bằng " + P));
             // Lelouch: Geass [ST ma pháp phải chịu]
-            case 425151 -> List.of(pct(d, "mục tiêu tăng " + P));
             // Lelouch: [trần ST mỗi lần theo HP, ST khi địch > 60% HP, ST Freyja theo công]
             case 425154 -> List.of(pct(d, "vượt quá " + P + " giới hạn"), pct(d, "nhận thêm " + P + " tăng"), pct(d, "bằng " + P + " công"));
             // Saber: [trần ST mỗi lần theo HP]
@@ -158,7 +156,6 @@ public record HeroPassiveKit(Map<Integer, Passive> passives) {
             // Hades: [ST khi địch thấp HP, ngưỡng HP, ST lên Tank]
             case 515074 -> List.of(pct(d, "tăng " + P + " s\\.thương cho"), pct(d, "hp thấp hơn " + P), pct(d, "tăng " + P + " s\\.thương đối với"));
             // Sesshomaru: KN1 [giảm ST vật lý của mục tiêu mang Ấn Ký Yêu Lực]
-            case 515091 -> List.of(pct(d, "sát thương vật lý giảm " + P));
             // Sesshomaru: [HP hồi toàn đội khi địch mang ấn tử vong, tỉ lệ gắn ấn mỗi đòn]
             case 515094 -> List.of(pct(d, "bằng " + P + " lực công"), pct(d, "có " + P + " kèm"));
             // Ma Vương: [ST lên Hỗ Trợ / Pháp Sư]

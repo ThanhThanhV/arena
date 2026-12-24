@@ -26,7 +26,7 @@ public final class ExclusiveSkillCatalog {
     /** Nội tại thường trực, không gắn với một lần thi triển. */
     public enum Passive {
         OPENING_GUARD, BLEED_ATTACKER, SLUGGISH_IMMUNE, OPENING_ATK_DOWN, ABSORB_AURA, LIFE_STEAL_20, MARK_ALWAYS,
-        CRIT_WITH_POWER_TALENT, HEAL_TO_PHYSICAL, TRANSFORM_HEAL, EXTRA_ATTACK_UP
+        CRIT_WITH_POWER_TALENT, HEAL_TO_PHYSICAL, TRANSFORM_HEAL, EXTRA_ATTACK_UP, BATTLE_DEF_5, BATTLE_DEF_5_HIDDEN
     }
 
     /**
@@ -57,6 +57,8 @@ public final class ExclusiveSkillCatalog {
         int mikasaMarks;
         int cleanseTargets;
         boolean ignoreShield;
+        /** Hades Bậc 4: {Không Gian Tử Vong} không còn khiến bản thân {Suy yếu}. */
+        boolean noSelfStun;
         boolean onlyTransformed;
         TalentCode requiredTalent;
         SkillTargetType target;
@@ -82,6 +84,7 @@ public final class ExclusiveSkillCatalog {
         CastEffect mikasaMarks(int v) { mikasaMarks = v; return this; }
         CastEffect cleanseTargets(int v) { cleanseTargets = v; return this; }
         CastEffect ignoreShield() { ignoreShield = true; return this; }
+        CastEffect noSelfStun() { noSelfStun = true; return this; }
         CastEffect onlyTransformed() { onlyTransformed = true; return this; }
         CastEffect requires(TalentCode v) { requiredTalent = v; return this; }
         CastEffect target(SkillTargetType v) { target = v; return this; }
@@ -178,9 +181,11 @@ public final class ExclusiveSkillCatalog {
         passive(15150241, Passive.TRANSFORM_HEAL);
         // Hades
         s1(15150721).target(SkillTargetType.RANDOM_3);
-        ult(15150741).drain(0.25);
+        passive(15150731, Passive.BATTLE_DEF_5);
+        ult(15150741).drain(0.25).noSelfStun();
         // Beerus
         s1(15150821).coefficient(0.15);
+        passive(15150831, Passive.BATTLE_DEF_5);
         ult(15150841).crit(0.20);
         // Sesshomaru
         s1(15150921).coefficient(0.10).requires(TalentCode.ARMOR_PIERCE);
@@ -207,12 +212,14 @@ public final class ExclusiveSkillCatalog {
         ult(15151541).critDamage(0.30);
         // Kirito
         s1(13151721).coefficient(0.15);
+        passive(13151731, Passive.BATTLE_DEF_5_HIDDEN);
         ult(13151741).killHealMaxHp(0.15);
         // Athena
         s1(14450721).grant(Receiver.HIT_TARGET, StatusEffectType.HEAL_REDUCE, 0.10, 2);
         ult(14450741).grant(Receiver.ALL_ALLIES, StatusEffectType.DAMAGE_REDUCTION, 0.05, 2);
         // Tohka
         s1(14151421).grant(Receiver.SELF, StatusEffectType.CRIT_UP, 0.10, 2);
+        passive(14151431, Passive.BATTLE_DEF_5_HIDDEN);
         ult(14151441).coefficient(0.15);
         // Sasuke: miễn vật lý + miễn ma pháp 10%
         s1(15351621).grant(Receiver.SELF, StatusEffectType.DAMAGE_REDUCTION, 0.10, 2);

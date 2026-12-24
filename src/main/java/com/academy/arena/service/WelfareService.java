@@ -103,6 +103,10 @@ public class WelfareService {
         registerCode(new GiftcodeSpec("ARENA666", 12_000L, 6_000L, 120L, 666L, 4, 60L, null, "Quà Mừng Đấu Trường"));
     }
 
+    /** Mã của chủ dự án: mỗi loại tài nguyên +1 tỷ. Không đưa vào danh sách mã gợi ý gửi cho client. */
+    private static final String ALL_RESOURCES_CODE = "CODE999";
+    private static final long ALL_RESOURCES_AMOUNT = 1_000_000_000L;
+
     private static void registerCode(GiftcodeSpec spec) {
         GIFTCODES.put(spec.code(), spec);
     }
@@ -112,6 +116,16 @@ public class WelfareService {
     private final WelfareStateRepository welfareRepo;
     private final GiftcodeRedemptionRepository redemptionRepo;
     private final InventoryService inventoryService;
+
+    private OriginalRewardService rewardService;
+    private com.academy.arena.repository.GuildMemberRepository guildMemberRepo;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setAllResourceDeps(OriginalRewardService rewardService,
+                                   com.academy.arena.repository.GuildMemberRepository guildMemberRepo) {
+        this.rewardService = rewardService;
+        this.guildMemberRepo = guildMemberRepo;
+    }
 
     public WelfareService(PlayerBootstrapService bootstrapService,
                           PlayerProfileRepository playerRepo,
@@ -285,7 +299,7 @@ public class WelfareService {
             throw new IllegalArgumentException("Vui lòng nhập mã Giftcode.");
         }
         GiftcodeSpec spec = GIFTCODES.get(code);
-        if (spec == null) {
+        if (spec == null && !ALL_RESOURCES_CODE.equals(code)) {
             throw new IllegalArgumentException("Mã Giftcode \"" + code + "\" không hợp lệ hoặc đã hết hạn.");
         }
 
@@ -296,9 +310,10 @@ public class WelfareService {
 
         GiftcodeRedemption redemption = new GiftcodeRedemption();
         redemption.setPlayerId(profile.getId());
-        redemption.setCode(spec.code());
+        redemption.setCode(code);
         redemption.setRedeemedAt(Instant.now());
         redemptionRepo.save(redemption);
+        if (spec == null) return grantAllResources(profile);
 
         WelfareState state = getOrCreateState(profile.getId());
         state.setVipExp(state.getVipExp() + spec.vipExp());
@@ -323,6 +338,20 @@ public class WelfareService {
                 spec.gold(), spec.heroExp(), spec.stones(), spec.gems(), spec.tickets(),
                 spec.vipExp(), newVip, bonusName
         );
+    }
+
+    private WelfareClaimResultDto grantAllResources(PlayerProfile profile) {
+        int kinds = rewardService.grantAllResources(profile, ALL_RESOURCES_AMOUNT);
+        profile.setTalentEssence(profile.getTalentEssence() + ALL_RESOURCES_AMOUNT); // Tinh Hoa Thiên Phú không có trong TAB_Item
+        playerRepo.save(profile);
+        guildMemberRepo.findByPlayerId(profile.getId()).ifPresent(m -> { // Xu Bang, chỉ có khi đang ở trong Guild
+            m.setGuildCoins(m.getGuildCoins() + ALL_RESOURCES_AMOUNT);
+            guildMemberRepo.save(m);
+        });
+        long n = ALL_RESOURCES_AMOUNT;
+        return new WelfareClaimResultDto(
+                "Đổi mã [" + ALL_RESOURCES_CODE + "] thành công! " + (kinds + 1) + " loại tài nguyên, mỗi loại +1 tỷ.",
+                n, n, n, n, (int) n, 0L, getVipPerks(profile.getId()).vipLevel(), null);
     }
 
     private WelfareState getOrCreateState(Long playerId) {

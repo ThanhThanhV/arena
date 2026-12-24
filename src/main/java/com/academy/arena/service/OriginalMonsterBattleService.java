@@ -49,6 +49,14 @@ public class OriginalMonsterBattleService {
         return fightWithTeam(team, "Chưa bày trận", spawns, monsters, skills, stageNumber, stageCode, title, fightGround, bossShow, seed);
     }
 
+    /** Đội Ra Trận, số hiệp theo TAB_FightGround.Round. */
+    public BattleReportDto fight(PlayerProfile p, List<MonsterSpawn> spawns, LongFunction<Monster> monsters,
+                                 LongFunction<OriginalHeroSkillLevel> skills, int stageNumber, String stageCode,
+                                 String title, int fightGround, int maxRounds) {
+        return fightWithTeam(teamBuilder.buildActiveFormationTeam(p), "Chưa bày trận", spawns, monsters, skills, stageNumber, stageCode, title, fightGround, false,
+                System.nanoTime(), maxRounds, u -> { });
+    }
+
     /** Đánh theo loại đội hình chuẩn {@code lineup_pb.LINEUPTYPE} (tích hợp I4); đội trống trả lỗi "Chưa bày trận". */
     public BattleReportDto fightForLineupType(PlayerProfile p, int lineupType, List<MonsterSpawn> spawns,
                                               LongFunction<Monster> monsters, LongFunction<OriginalHeroSkillLevel> skills,
@@ -62,6 +70,16 @@ public class OriginalMonsterBattleService {
                                          List<MonsterSpawn> spawns, LongFunction<Monster> monsters,
                                          LongFunction<OriginalHeroSkillLevel> skills, int stageNumber, String stageCode,
                                          String title, int fightGround, boolean bossShow, long seed) {
+        return fightWithTeam(team, emptyTeamMessage, spawns, monsters, skills, stageNumber, stageCode, title, fightGround, bossShow,
+                seed, CombatEngineService.MAX_ROUNDS, u -> { });
+    }
+
+    /** maxRounds theo TAB_FightGround.Round; prepareEnemy chỉnh quái trước trận (máu còn lại, thuộc tính thêm). */
+    public BattleReportDto fightWithTeam(CombatTeamBuilderService.TeamBuild team, String emptyTeamMessage,
+                                         List<MonsterSpawn> spawns, LongFunction<Monster> monsters,
+                                         LongFunction<OriginalHeroSkillLevel> skills, int stageNumber, String stageCode,
+                                         String title, int fightGround, boolean bossShow, long seed, int maxRounds,
+                                         java.util.function.Consumer<CombatUnit> prepareEnemy) {
         if (team == null || team.units().isEmpty()) {
             throw new IllegalArgumentException(emptyTeamMessage != null ? emptyTeamMessage : "Chưa bày trận");
         }
@@ -78,10 +96,12 @@ public class OriginalMonsterBattleService {
             enemies.add(monsterUnit(m, s.position(), bossShow && m.monsterType() != 0, skills));
         }
         if (enemies.isEmpty()) throw new IllegalStateException(title + " không có quái trong bảng gốc.");
-        return combatEngine.simulate(stageNumber, stageCode, title, "fightground_" + fightGround,
+        enemies.forEach(prepareEnemy);
+        return combatEngine.simulateBattle(stageNumber, stageCode, title, "fightground_" + fightGround,
                 team.units(), enemies, team.aura(), enemyAura, seed,
-                team.artifactSpec(), team.duelDiskSpec(), team.supportSpec(),
-                team.vehicleSpec(), team.reinforcementUnit());
+                new CombatEngineService.SideLoadout(team.artifactSpec(), team.duelDiskSpec(), team.supportSpec(),
+                        team.vehicleSpec(), team.reinforcementUnit()),
+                CombatEngineService.SideLoadout.NONE, maxRounds);
     }
 
     /** Quái TAB_Monster → đơn vị chiến đấu: chỉ số u_InitialAttribute là chỉ số cuối (2 HP, 3 Công, 4 Thủ, 5 Tốc, 102.. mở rộng). */
@@ -143,6 +163,9 @@ public class OriginalMonsterBattleService {
         enemy.setSkillExtras(skillAdapter.buildSkillExtras(allSkills));
         enemy.setThorAssistSpec(skillAdapter.buildThorAssistSpec(allSkills));
         enemy.setSoulBarrierExpireHealPct(skillAdapter.buildSoulBarrierExpireHealPct(allSkills));
+        // Boss Hỗn Loạn 12511..12551: chữ số hàng chục là hệ bị nhắm, TAB_Effect[125x10] = 2500 (mô tả 12551 chép nhầm "Khoa Học")
+        m.skillIds().stream().filter(id -> id >= 12511 && id <= 12551 && id % 10 == 1).findFirst().ifPresent(id ->
+                enemy.setFactionSlayer(OriginalHeroStatCalculatorService.mapRaceToFaction((int) (id / 10 % 10)), 0.25));
         List<OriginalHeroSkillLevel> withNormal = new ArrayList<>(allSkills);
         withNormal.add(normal);
         enemy.setPassiveKit(HeroPassiveKit.of(withNormal));

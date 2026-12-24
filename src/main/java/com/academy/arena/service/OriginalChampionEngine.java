@@ -55,7 +55,6 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
 import java.util.Set;
 import java.util.function.Supplier;
 import java.util.zip.GZIPInputStream;
@@ -63,7 +62,7 @@ import java.util.zip.GZIPOutputStream;
 
 /**
  * Chạy Giải Vô Địch Chiến Đấu theo đồng hồ server: 11 vòng TAB_ChampionRule, mỗi vòng chuẩn bị 20s → dự đoán 60s → thi đấu 100s.
- * Trạng thái nằm trong DB nên khởi động lại server giữa giải vẫn chạy tiếp (QUY ƯỚC Q46).
+ * Trạng thái nằm trong DB nên khởi động lại server giữa giải vẫn chạy tiếp (QUY ƯỚC Q48).
  */
 @Component
 public class OriginalChampionEngine {
@@ -81,6 +80,7 @@ public class OriginalChampionEngine {
     private static final int GROUPS = 4;
     private static final int KEEP_DAYS = 7;
     /** Ghép hạt giống trong nhóm 8: 1–8, 4–5 gặp nhau trước, rồi 2–7, 3–6 (nhánh 1,2 → 5; 3,4 → 6; 5,6 → 7). */
+    private static final Comparator<Entrant> BY_POWER = Comparator.comparingLong(Entrant::power).reversed().thenComparing(Entrant::key);
     private static final int[][] GROUP_PAIRS = {{0, 7}, {3, 4}, {1, 6}, {2, 5}};
     private static final Set<String> DAMAGE = Set.of("BASIC_ATTACK", "ACTIVE_SKILL", "ULTIMATE", "DOT_TICK", "PASSIVE_TRIGGER");
     private static final List<String> BOT_NAMES = List.of(
@@ -314,7 +314,7 @@ public class OriginalChampionEngine {
                 byKey.computeIfPresent(key, (k, e) -> e.withTeam(s.power(), leadModel(s)));
             }
         }
-        // Trận dự đoán: ưu tiên có người chơi thật, rồi cặp ngang sức, rồi tổng lực chiến cao (Q46)
+        // Trận dự đoán: ưu tiên có người chơi thật, rồi cặp ngang sức, rồi tổng lực chiến cao (Q48)
         matches.stream().max(Comparator.<OriginalChampionMatch>comparingInt(m ->
                         (m.getAtkPlayerId() != null ? 1 : 0) + (m.getDefPlayerId() != null ? 1 : 0))
                 .thenComparingInt(m -> Math.abs(leftPercent(m) - 50) <= 20 ? 1 : 0)
@@ -349,7 +349,8 @@ public class OriginalChampionEngine {
             }
             BattleReportDto report = combatEngine.simulateVersus(0, "CHAMPION_" + m.getId(),
                     names.get(m.getAtkKey()) + " vs " + names.get(m.getDefKey()), "fightground_" + rule.fightGround(),
-                    atk.units(), def.units(), atk.aura(), def.aura(), 31L * m.getId() + 7L, atk.loadout(), def.loadout());
+                    atk.units(), def.units(), atk.aura(), def.aura(), 31L * m.getId() + 7L, atk.loadout(), def.loadout(),
+                    CombatEngineService.MAX_ROUNDS, CombatEngineService.PVP_BALANCE_ROUND);
             boolean win = report.victory();
             if (atk.units().stream().anyMatch(CombatUnit::isAlive) && def.units().stream().anyMatch(CombatUnit::isAlive)) {
                 win = damage(report, "P_") > damage(report, "E_"); // Luật 18 mục 4: quá giờ thì tổng sát thương cao hơn thắng
@@ -372,8 +373,11 @@ public class OriginalChampionEngine {
             boolean win = Boolean.TRUE.equals(m.getAtkWin());
             byKey.computeIfPresent(m.getAtkKey(), (k, e) -> e.plus(win ? winScore : 0, 1, win ? 1 : 0));
             byKey.computeIfPresent(m.getDefKey(), (k, e) -> e.plus(win ? 0 : winScore, 1, win ? 0 : 1));
-            fought.add(m.getAtkKey());
-            fought.add(m.getDefKey());
+            for (String key : List.of(m.getAtkKey(), m.getDefKey())) { // lực chiến của đội đã khóa ở vòng này, dùng để ghép vòng sau
+                TeamSnap s = readTeam(key.equals(m.getAtkKey()) ? m.getAtkTeamJson() : m.getDefTeamJson());
+                byKey.computeIfPresent(key, (k, e) -> e.withTeam(s.power(), leadModel(s)));
+                fought.add(key);
+            }
             if (m.isFeatured()) settle(t, m, win);
         }
         if (round < KNOCKOUT_FROM) { // số người lẻ: người lẻ cặp được tính thắng
@@ -437,16 +441,28 @@ public class OriginalChampionEngine {
             met.computeIfAbsent(h.atkKey(), k -> new HashSet<>()).add(h.defKey());
             met.computeIfAbsent(h.defKey(), k -> new HashSet<>()).add(h.atkKey());
         });
-        List<Entrant> queue = new ArrayList<>(entrants);
-        Collections.shuffle(queue, new Random(t.getPlayDay().toEpochDay() * 31 + round));
-        queue.sort(Comparator.comparingInt(Entrant::score).reversed());
         List<OriginalChampionMatch> out = new ArrayList<>();
+        for (Entrant[] p : qualifierPairs(entrants, met, round)) out.add(match(t, round, 0, out.size(), p[0], p[1]));
+        return out;
+    }
+
+    /** Q48: vòng 1 nửa mạnh gặp nửa yếu (1–33, 2–34…); vòng sau cùng điểm gặp nhau, trong đó ghép lực chiến sát nhau và tránh gặp lại. */
+    static List<Entrant[]> qualifierPairs(List<Entrant> entrants, Map<String, Set<String>> met, int round) {
+        List<Entrant> queue = new ArrayList<>(entrants);
+        List<Entrant[]> out = new ArrayList<>();
+        if (round == 0) {
+            queue.sort(BY_POWER);
+            int half = queue.size() / 2;
+            for (int i = 0; i < half; i++) out.add(new Entrant[]{queue.get(i), queue.get(i + half)});
+            return out;
+        }
+        queue.sort(Comparator.comparingInt(Entrant::score).reversed().thenComparing(BY_POWER));
         while (queue.size() > 1) {
             Entrant a = queue.remove(0);
             Set<String> old = met.getOrDefault(a.key(), Set.of());
             int j = 0;
             while (j < queue.size() - 1 && old.contains(queue.get(j).key())) j++;
-            out.add(match(t, round, 0, out.size(), a, queue.remove(j)));
+            out.add(new Entrant[]{a, queue.remove(j)});
         }
         return out;
     }
@@ -456,9 +472,12 @@ public class OriginalChampionEngine {
         Map<String, Entrant> byKey = new HashMap<>();
         ranked.forEach(e -> byKey.put(e.key(), e));
         if (round == KNOCKOUT_FROM) {
+            // 32 người điểm cao nhất đi tiếp, hạt giống xếp theo lực chiến đội (Q48)
+            List<Entrant> seeds = new ArrayList<>(ranked.subList(0, 32));
+            seeds.sort(BY_POWER);
             for (int g = 0; g < GROUPS; g++) {
                 List<Entrant> group = new ArrayList<>(); // hạt giống rải theo hình rắn: 1,8,9,16… / 2,7,10,15…
-                for (int row = 0; row < 8; row++) group.add(ranked.get(row * GROUPS + (row % 2 == 0 ? g : GROUPS - 1 - g)));
+                for (int row = 0; row < 8; row++) group.add(seeds.get(row * GROUPS + (row % 2 == 0 ? g : GROUPS - 1 - g)));
                 for (int s = 0; s < GROUP_PAIRS.length; s++) {
                     out.add(match(t, round, g, s, group.get(GROUP_PAIRS[s][0]), group.get(GROUP_PAIRS[s][1])));
                 }
@@ -467,6 +486,9 @@ public class OriginalChampionEngine {
         }
         List<Entrant> winners = matchRepo.findByTournamentIdAndRoundIndexOrderByGroupNoAscSlotNoAsc(t.getId(), round - 1).stream()
                 .map(m -> byKey.get(Boolean.TRUE.equals(m.getAtkWin()) ? m.getAtkKey() : m.getDefKey())).toList();
+        if (winners.size() == GROUPS) { // Bán kết A–D, B–C: hạt giống 1 và 2 chỉ gặp nhau ở Chung kết
+            winners = List.of(winners.get(0), winners.get(3), winners.get(1), winners.get(2));
+        }
         boolean inGroup = catalog.rounds().get(round).stage() == 2;
         int perGroup = winners.size() / 2 / GROUPS;
         for (int i = 0; i + 1 < winners.size(); i += 2) {
@@ -494,7 +516,7 @@ public class OriginalChampionEngine {
 
     private static List<Entrant> rank(List<Entrant> list) {
         List<Entrant> sorted = new ArrayList<>(list);
-        sorted.sort(Comparator.comparingInt(Entrant::score).thenComparingInt(Entrant::arenaScore).thenComparingLong(Entrant::power).reversed()
+        sorted.sort(Comparator.comparingInt(Entrant::score).thenComparingLong(Entrant::power).thenComparingInt(Entrant::arenaScore).reversed()
                 .thenComparing(Entrant::key));
         List<Entrant> out = new ArrayList<>(sorted.size());
         for (Entrant e : sorted) out.add(e.ranked(out.size() + 1));
@@ -619,7 +641,7 @@ public class OriginalChampionEngine {
         return sum;
     }
 
-    private static BattleReportDto withVictory(BattleReportDto r, boolean victory) {
+    static BattleReportDto withVictory(BattleReportDto r, boolean victory) {
         return new BattleReportDto(r.stageNumber(), r.stageCode(), r.stageTitle(), r.backgroundKey(), victory, r.totalRounds(),
                 r.playerAura(), r.enemyAura(), r.initialUnits(), r.events(), r.rewards(), r.playerVehicle(), r.playerReinforcement(),
                 r.enemyVehicle(), r.enemyReinforcement(), r.enemyLoadout());

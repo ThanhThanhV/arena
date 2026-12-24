@@ -200,11 +200,11 @@ class F11OriginalTreasureAndLuckyIntegrationTest {
         assertEquals(8017, shop7.path("currencyItemId").asInt());
         assertTrue(shop7.path("goods").size() > 0, "Cửa hàng Tầm Bảo #7 phải có danh sách mặt hàng TAB_Goods");
 
-        // Làm mới Cửa hàng Tầm Bảo #7 tốn 50 Điểm TB (8017)
+        // Làm mới Cửa hàng Tầm Bảo #7 tốn 20 Kim Cương (Q72), không trừ Điểm TB (8017)
         long ptsBeforeRef = rewardService.stackCount(playerId, 8017);
         mockMvc.perform(post("/api/original/shop/7/refresh").session(session).with(csrf()))
                 .andExpect(status().isOk());
-        assertEquals(ptsBeforeRef - 50L, rewardService.stackCount(playerId, 8017));
+        assertEquals(ptsBeforeRef, rewardService.stackCount(playerId, 8017));
 
         // I7: Giả lập trạng thái ngày hôm qua (đang khóa cooldown làm mới) -> gọi GET /api/original/lucky phải tự reset 0h
         mockMvc.perform(post("/api/original/lucky/refresh?type=1").session(session).with(csrf()))

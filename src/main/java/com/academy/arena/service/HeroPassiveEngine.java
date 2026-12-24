@@ -20,13 +20,13 @@ import java.util.Map;
 final class HeroPassiveEngine {
 
     static final int WHOLE_BATTLE = 99;
-    private static final int RAPHAEL_INTERVAL = 3;
 
     private HeroPassiveEngine() { }
 
     /** Đầu hiệp, gọi trước khi xếp lượt để buff tốc độ có tác dụng ngay. */
     static void roundStart(int round, List<CombatUnit> team, List<CombatUnit> foes, List<BattleEventDto> events) {
         for (CombatUnit u : List.copyOf(team)) {
+            if (u.passive(425024) != null) kingAura(round, u, team, events);
             if (!u.isAlive() || u.getPassiveKit() == null) continue;
             if (u.markPassivesOpened()) opening(round, u, team, foes, events);
             Passive p = u.passive(535164);
@@ -52,6 +52,16 @@ final class HeroPassiveEngine {
                     }
                 }
             }
+            Passive ishtar = u.passive(415124);
+            if (ishtar != null) {
+                // Trigger {12} chạy mỗi hiệp nên chiến binh vào sân sau cũng nhận {Vương Miện Lấp Lánh}
+                for (CombatUnit a : team) {
+                    if (a.isAlive() && a.getTemplate().role() == HeroRole.DPS && !a.hasAura(key(ishtar, u))) {
+                        aura(round, u, a, ishtar, StatusEffectType.CROWN, WHOLE_BATTLE,
+                                Map.of(Stat.ACC, ishtar.at(0), Stat.CRIT_DMG, ishtar.at(1)), events);
+                    }
+                }
+            }
             Passive valkyrie = u.passive(435013);
             if (valkyrie != null) {
                 // $52: đồng đội HP thấp nhất trừ bản thân
@@ -68,21 +78,33 @@ final class HeroPassiveEngine {
         }
     }
 
+    /**
+     * Gilgamesh 425024: trigger {12} gắn lại buff 1 hiệp mỗi đầu hiệp, nên người vào sân sau cũng nhận và Gilgamesh gục thì hiệp sau mất.
+     * Giữ một buff cả trận rồi gỡ khi cần, để màn hình không nhấp nháy mỗi hiệp.
+     */
+    private static void kingAura(int round, CombatUnit u, List<CombatUnit> team, List<BattleEventDto> events) {
+        Passive p = u.passive(425024);
+        if (!u.isAlive()) {
+            for (CombatUnit a : team) a.removeAura(key(p, u));
+            return;
+        }
+        if (!u.hasAura(key(p, u))) {
+            u.putAura(key(p, u) + "_CRIT", StatusEffectType.CRIT_DMG_UP, WHOLE_BATTLE, Map.of(Stat.CRIT_DMG, p.at(0)), 1);
+            aura(round, u, u, p, StatusEffectType.ATK_UP, WHOLE_BATTLE, Map.of(Stat.ATK, p.at(1)), events);
+        }
+        for (CombatUnit a : team) {
+            if (a != u && a.isAlive() && a.getTemplate().faction() == Faction.DIVINE && !a.hasAura(key(p, u))) {
+                aura(round, u, a, p, StatusEffectType.ATK_UP, WHOLE_BATTLE, Map.of(Stat.ATK, p.at(2)), events);
+            }
+        }
+    }
+
     private static void opening(int round, CombatUnit u, List<CombatUnit> team, List<CombatUnit> foes, List<BattleEventDto> events) {
         Passive p = u.passive(225134);
         if (p != null) {
             for (CombatUnit f : foes) {
                 if (f.isAlive() && f.applyStatus(StatusEffectType.HEAL_REDUCE, 4, p.at(0))) {
                     emit(round, u, f, p, StatusEffectType.HEAL_REDUCE, 0L, f.getTemplate().name() + " bị giảm trị liệu", events);
-                }
-            }
-        }
-        p = u.passive(425024);
-        if (p != null) {
-            aura(round, u, u, p, StatusEffectType.ATK_UP, WHOLE_BATTLE, Map.of(Stat.CRIT_DMG, p.at(0), Stat.ATK, p.at(1)), events);
-            for (CombatUnit a : team) {
-                if (a != u && a.isAlive() && a.getTemplate().faction() == Faction.DIVINE) {
-                    aura(round, u, a, p, StatusEffectType.ATK_UP, WHOLE_BATTLE, Map.of(Stat.ATK, p.at(2)), events);
                 }
             }
         }
@@ -120,15 +142,6 @@ final class HeroPassiveEngine {
             u.putAura(key(p, u), null, WHOLE_BATTLE, Map.of(Stat.CTRL_RES, p.at(0), Stat.CTRL_HIT, -p.at(1)), 1);
             emit(round, u, u, p, null, 0L, u.getTemplate().name() + " tăng kháng khống", events);
         }
-        p = u.passive(415124);
-        if (p != null) {
-            for (CombatUnit a : team) {
-                if (a.isAlive() && a.getTemplate().role() == HeroRole.DPS) {
-                    aura(round, u, a, p, StatusEffectType.CROWN, WHOLE_BATTLE,
-                            Map.of(Stat.ACC, p.at(0), Stat.CRIT_DMG, p.at(1)), events);
-                }
-            }
-        }
         p = u.passive(415182);
         if (p != null) aura(round, u, u, p, StatusEffectType.HAKI, WHOLE_BATTLE, Map.of(Stat.FLAT_GUARD_HP, p.at(0)), events);
         p = u.passive(415184);
@@ -151,7 +164,7 @@ final class HeroPassiveEngine {
     }
 
     /** Mất HP (TAB_Buffer Type 21). */
-    private static boolean losingHp(CombatUnit u) {
+    static boolean losingHp(CombatUnit u) {
         return u.hasStatus(StatusEffectType.BLEED) || u.hasStatus(StatusEffectType.BURN) || u.hasStatus(StatusEffectType.INNER_BLEED);
     }
 
@@ -261,66 +274,81 @@ final class HeroPassiveEngine {
                 .mapToDouble(u -> u.passive(315174).at(1) * u.getEffectiveAtk()).max().orElse(0.0);
     }
 
-    /** Hiệu ứng gắn lên mục tiêu còn sống sau mỗi đòn trúng. */
+    /** Sau mỗi đòn trúng mục tiêu còn sống: phản ứng của Akuma, rồi hiện các hiệu ứng đã gắn trước đòn. */
     static void onHit(int round, CombatUnit actor, CombatUnit target, java.util.Random rng, List<BattleEventDto> events) {
-        CombatUnit.AttackKind kind = actor.getAttackKind();
-        double scale = actor.getRecastScale();
         Passive p = target.passive(335084);
         if (p != null && rng.nextDouble() < p.at(0)
-                && actor.applyStatus(StatusEffectType.INNER_BLEED, 1, target.getMaxHp() * p.at(1), true, target)) {
+                && actor.applyStatus(StatusEffectType.INNER_BLEED, 1, target.getMaxHp() * p.at(1), target)) {
             emit(round, target, actor, p, StatusEffectType.INNER_BLEED, 0L, actor.getTemplate().name() + " bị Nội Thương", events);
         }
         if (actor.getPassiveKit() == null) return;
+        List<HitDebuff> shown = actor.takeHitDebuffs(target);
+        // Đòn chia đều (Gilgamesh, Songoku) không tính riêng từng mục tiêu nên tới đây mới gắn
+        if (shown == null) shown = rollHitDebuffs(actor, target, rng);
+        for (HitDebuff d : shown) {
+            emit(round, actor, target, d.passive(), d.type(), 0L,
+                    target.getTemplate().name() + " dính [" + d.type().getDisplayName() + "]", events);
+        }
+    }
+
+    /** Hiệu ứng "khi tấn công" đã gắn trước đòn, chờ đòn đánh hiện xong mới phát sự kiện. */
+    record HitDebuff(Passive passive, StatusEffectType type) { }
+
+    /** Trigger {2}: chạy ngay trước khi tính sát thương nên chính đòn đang đánh đã hưởng. Mỗi lần ra đòn chỉ xét một lần cho một mục tiêu. */
+    static void beforeHit(CombatUnit actor, CombatUnit target, java.util.Random rng) {
+        if (actor.getPassiveKit() != null && !actor.hasHitDebuffs(target)) actor.putHitDebuffs(target, rollHitDebuffs(actor, target, rng));
+    }
+
+    private static List<HitDebuff> rollHitDebuffs(CombatUnit actor, CombatUnit target, java.util.Random rng) {
+        CombatUnit.AttackKind kind = actor.getAttackKind();
+        double scale = actor.getRecastScale();
+        List<HitDebuff> shown = new java.util.ArrayList<>();
+        Passive p;
         p = actor.passive(125154);
         if (p != null && p.at(1) > 0.0 && hpRatio(target) < 0.70 && rng.nextDouble() < p.at(1)) {
-            debuff(round, actor, target, p, StatusEffectType.DEF_DOWN, 2, 0.30, events); // TAB_Effect[12515431]
+            add(shown, actor, target, p, StatusEffectType.DEF_DOWN, 2, 0.30); // TAB_Effect[12515431]
         }
         p = actor.passive(445074);
         if (p != null && kind == CombatUnit.AttackKind.BASIC && rng.nextDouble() < p.at(0)) {
-            debuff(round, actor, target, p, StatusEffectType.DEF_DOWN, (int) p.at(1), 0.20, events); // TAB_Effect[44507431]
+            add(shown, actor, target, p, StatusEffectType.DEF_DOWN, (int) p.at(1), 0.20); // TAB_Effect[44507431]
         }
         p = actor.passive(145114);
         if (p != null && rng.nextDouble() < p.at(0)) {
-            debuff(round, actor, target, p, StatusEffectType.GOD_SLAYER_MARK, WHOLE_BATTLE, p.at(2), events);
+            add(shown, actor, target, p, StatusEffectType.GOD_SLAYER_MARK, WHOLE_BATTLE, p.at(2));
         }
         p = actor.passive(524033);
         if (p != null && rng.nextDouble() < p.at(0)) {
             // TAB_Effect[52403311]: 5% HP tối đa của mục tiêu, không quá 1000% công
-            debuff(round, actor, target, p, StatusEffectType.POISON, 2,
-                    Math.min(target.getMaxHp() * 0.05, actor.getEffectiveAtk() * 10.0), events);
+            add(shown, actor, target, p, StatusEffectType.POISON, 2,
+                    Math.min(target.getMaxHp() * 0.05, actor.getEffectiveAtk() * 10.0));
         }
-        p = actor.passive(425151);
-        if (p != null && kind == CombatUnit.AttackKind.SKILL1) debuff(round, actor, target, p, StatusEffectType.GEASS, 2, p.at(0), events);
-        Passive mark = actor.passive(515091);
         p = actor.passive(515094);
-        if (mark != null && kind == CombatUnit.AttackKind.SKILL1) {
-            debuff(round, actor, target, mark, StatusEffectType.YOKAI_MARK, 2, mark.at(0), events);
-        } else if (p != null && rng.nextDouble() < p.at(1)) {
-            debuff(round, actor, target, p, StatusEffectType.YOKAI_MARK, 2, 0.20, events); // TAB_Effect[51509432]
+        if (p != null && rng.nextDouble() < p.at(1)) {
+            add(shown, actor, target, p, StatusEffectType.YOKAI_MARK, 2, 0.20); // TAB_Effect[51509432]
         }
         p = actor.passive(315104);
         if (p != null && kind == CombatUnit.AttackKind.ULTIMATE && target.getTemplate().role() == HeroRole.SUPPORT
-                && rng.nextDouble() < p.at(2) * scale) {
-            debuff(round, actor, target, p, StatusEffectType.SILENCE, 2, 0.0, events);
+                && rng.nextDouble() < (p.at(2) + actor.getEffectiveEffectHit() - target.getEffectiveEffectResist()) * scale) {
+            add(shown, actor, target, p, StatusEffectType.SILENCE, 2, 0.0);
         }
         p = actor.passive(625044);
         // Trigger {2} và report_62504 hiệp 4, 8: đánh thường cũng kích hoạt, không riêng kỹ năng
-        if (p != null && kind != CombatUnit.AttackKind.NONE && rng.nextDouble() < p.at(3)) {
-            debuff(round, actor, target, p, StatusEffectType.INNER_BLEED, 1, actor.getMaxHp() * 0.07, events); // TAB_Effect[62504430]
+        // OddsType 1: chịu Khống Chế của DIO và Kháng Khống Chế của mục tiêu
+        if (p != null && kind != CombatUnit.AttackKind.NONE
+                && rng.nextDouble() < (p.at(3) + actor.getEffectiveEffectHit() - target.getEffectiveEffectResist()) * scale) {
+            add(shown, actor, target, p, StatusEffectType.INNER_BLEED, 1, actor.getMaxHp() * 0.07); // TAB_Effect[62504430]
             double stolen = p.at(4) * target.getEffectiveAtk();
             String key = key(p, actor) + "_STEAL_" + target.getUnitId();
             if (!target.hasAura(key)) {
-                target.putAura(key, StatusEffectType.ATK_DOWN, 1, Map.of(Stat.ATK, -p.at(4)), 1);
+                target.putAura(key, StatusEffectType.ATK_STOLEN, 1, Map.of(Stat.ATK, -p.at(4)), 1);
                 actor.putAura(key, null, 1, Map.of(Stat.ATK, stolen / Math.max(1.0, actor.getBaseAtk())), 1);
             }
         }
+        return shown;
     }
 
-    private static void debuff(int round, CombatUnit actor, CombatUnit target, Passive p, StatusEffectType type, int turns,
-                               double value, List<BattleEventDto> events) {
-        if (target.applyStatus(type, turns, value, false, actor)) {
-            emit(round, actor, target, p, type, 0L, target.getTemplate().name() + " dính [" + type.getDisplayName() + "]", events);
-        }
+    private static void add(List<HitDebuff> shown, CombatUnit actor, CombatUnit target, Passive p, StatusEffectType type, int turns, double value) {
+        if (target.applyStatus(type, turns, value, actor)) shown.add(new HitDebuff(p, type));
     }
 
     static void heal(int round, CombatUnit source, CombatUnit target, Passive p, double amount, List<BattleEventDto> events) {
@@ -368,47 +396,29 @@ final class HeroPassiveEngine {
         }
     }
 
-    /** Rimuru 635014: chu kỳ hồi 2 hiệp, nhánh đổi theo việc Viện Quân đã ra trận hay chưa. */
-    static void raphael(int round, CombatUnit actor, List<CombatUnit> team, boolean reliefEntered, List<BattleEventDto> events) {
-        Passive p = actor.passive(635014);
-        if (p == null || !actor.raphaelReady(round, RAPHAEL_INTERVAL)) return;
-        for (CombatUnit a : team) {
-            if (!a.isAlive()) continue;
-            if (reliefEntered) {
-                a.addTimedMod(StatusEffectType.DAMAGE_REDUCTION, key(p, actor), p.at(3), 2, 1);
-                emit(round, actor, a, p, StatusEffectType.DAMAGE_REDUCTION, 0L, a.getTemplate().name() + " tăng Miễn S.Thương", events);
-                continue;
-            }
-            boolean attacker = a.getTemplate().role() == HeroRole.DPS || a.getTemplate().role() == HeroRole.CONTROL;
-            long healed = a.heal(Math.round(a.getMaxHp() * p.at(0)));
-            Map<Stat, Double> stats = attacker
-                    ? Map.of(Stat.ATK, p.at(1) * actor.getBaseAtk() / Math.max(1.0, a.getBaseAtk()))
-                    : Map.of(Stat.DEF, p.at(2) * actor.getBaseDef() / Math.max(1.0, a.getBaseDef()));
-            StatusEffectType show = attacker ? StatusEffectType.ATK_UP : StatusEffectType.DEF_UP;
-            a.putAura(key(p, actor), show, 2, stats, 1);
-            events.add(new BattleEventDto(round, BattleEventType.HEAL, actor.getUnitId(), a.getUnitId(), p.name(), healed,
-                    a.getShield(), a.getCurrentHp(), actor.getSkill1Cd(), actor.getSkill2Cd(), false, false, show,
-                    a.activeStatusList(), actor.activeStatusList(),
-                    "✨ [" + p.name() + "] hồi " + healed + " HP và cường hóa " + a.getTemplate().name()));
-        }
-    }
-
     /** Sau khi tung xong một kỹ năng chủ động. */
-    static void afterSkill(int round, CombatUnit actor, boolean ultimate, List<CombatUnit> team, List<BattleEventDto> events) {
+    static void afterSkill(int round, CombatUnit actor, boolean ultimate, List<CombatUnit> team, List<CombatUnit> foes, java.util.Random rng,
+                           List<BattleEventDto> events) {
         if (!actor.isAlive()) return;
-        Passive p = actor.passive(615032);
+        Passive p = actor.passive(425104);
+        if (p != null && ultimate) {
+            // Mikoto: TAB_Trigger[707] {10,425103} "$17?42510431" = 3 địch ngẫu nhiên, chắc chắn trúng (report_1133: đủ 3 / 3 / 2 địch còn sống)
+            List<CombatUnit> pool = new java.util.ArrayList<>(foes.stream().filter(CombatUnit::isAlive).toList());
+            java.util.Collections.shuffle(pool, rng);
+            for (CombatUnit f : pool.subList(0, Math.min(p.level() >= 3 ? 3 : 2, pool.size()))) {
+                if (f.applyStatus(StatusEffectType.SEAL, 2, 0.0, actor)) {
+                    emit(round, actor, f, p, StatusEffectType.SEAL, 0L, f.getTemplate().name() + " bị Phong Ấn", events);
+                }
+            }
+        }
+        p = actor.passive(615032);
         if (p != null && !ultimate && actor.markFirstSkill1()) {
             actor.addTimedMod(StatusEffectType.DAMAGE_REDUCTION, key(p, actor), p.at(0), 2, 1);
             emit(round, actor, actor, p, StatusEffectType.DAMAGE_REDUCTION, 0L, actor.getTemplate().name() + " tăng Miễn S.Thương", events);
         }
-        p = actor.passive(435011);
-        if (p != null && !ultimate) {
-            actor.applyStatus(StatusEffectType.DAMAGE_REDUCTION, 2, p.at(0), true);
-            emit(round, actor, actor, p, StatusEffectType.DAMAGE_REDUCTION, 0L, actor.getTemplate().name() + " tăng Miễn S.Thương", events);
-        }
         p = actor.passive(245114);
         if (p != null && !ultimate) {
-            for (CombatUnit a : topAtk(team, null, 2)) {
+            for (CombatUnit a : topAtk(team, null, p.level() >= 2 ? 3 : 2)) { // Rem: Lv.1 $39, từ Lv.2 $40
                 a.addTimedMod(StatusEffectType.CRIT_UP, key(p, actor), p.at(0), 2, 1);
                 emit(round, actor, a, p, StatusEffectType.CRIT_UP, 0L, a.getTemplate().name() + " tăng Bạo Kích", events);
             }
@@ -427,12 +437,13 @@ final class HeroPassiveEngine {
             double gained = 0.0;
             for (CombatUnit a : team) {
                 if (a == actor || !a.isAlive() || !a.removeAura(seal)) continue;
-                gained += 2.0 * p.at(1) * a.getEffectiveAtk();
-                a.putAura(seal + "_TAKEN", StatusEffectType.SOUL_TAKEN, WHOLE_BATTLE, Map.of(), 1);
+                // TAB_Effect[61503431] {3,3,100,20000}{2,1,19,500}: đồng đội mất 5% công, Yhwach nhận 200% phần đó = 10% ("x2" đã nằm trong số mô tả; report_61503)
+                gained += p.at(1) * a.getEffectiveAtk();
+                a.putAura(seal + "_TAKEN", StatusEffectType.SOUL_TAKEN, WHOLE_BATTLE, Map.of(Stat.ATK, -p.at(1) / 2.0), 1);
                 emit(round, actor, a, p, StatusEffectType.SOUL_TAKEN, 0L, "Thu hồi linh hồn từ " + a.getTemplate().name(), events);
             }
             if (gained > 0.0) {
-                actor.putAura(seal + "_ATK", StatusEffectType.ATK_UP, WHOLE_BATTLE,
+                actor.putAura(seal + "_ATK", null, WHOLE_BATTLE,
                         Map.of(Stat.ATK, gained / Math.max(1.0, actor.getBaseAtk())), 1);
                 emit(round, actor, actor, p, StatusEffectType.ATK_UP, 0L, actor.getTemplate().name() + " hấp thu lực công đồng đội", events);
             }
@@ -537,7 +548,7 @@ final class HeroPassiveEngine {
             p = u.passive(515084);
             if (p != null && dead.getLastAttacker() == u) {
                 heal(round, u, u, p, u.getMaxHp() * p.at(0), events);
-                u.putAura(key(p, u), StatusEffectType.ATK_UP, WHOLE_BATTLE, Map.of(Stat.ATK, p.at(1)), 99);
+                u.putAura(key(p, u), null, WHOLE_BATTLE, Map.of(Stat.ATK, p.at(1)), 99); // 51508411: IsShow 0
                 emit(round, u, u, p, StatusEffectType.ATK_UP, 0L, u.getTemplate().name() + " nhận 1 tầng Sức mạnh phá hủy", events);
             }
             p = u.passive(425154);
@@ -552,7 +563,7 @@ final class HeroPassiveEngine {
             if (p == null) continue;
             String seal = key(p, u);
             if (dead.removeAura(seal) | dead.removeAura(seal + "_TAKEN")) {
-                u.putAura(seal + "_SLAY", StatusEffectType.HOLY_SLAY, WHOLE_BATTLE, Map.of(Stat.DMG, p.at(2)), 99);
+                u.putAura(seal + "_SLAY", StatusEffectType.HOLY_SLAY, WHOLE_BATTLE, Map.of(Stat.DMG, p.at(2)), 4); // 61503434: CoexistType 5, tối đa 4
                 emit(round, u, u, p, StatusEffectType.HOLY_SLAY, 0L, u.getTemplate().name() + " phát động Thánh Biệt", events);
             }
         }

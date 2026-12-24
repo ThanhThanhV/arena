@@ -20,6 +20,9 @@ import java.util.Map;
 public class OriginalShopExtrasCatalog {
 
     public static final String RESOURCE = "classpath:static/classic/data/original-shop-extras.json";
+    /** Q49: vật liệu mà chế độ gốc cấp ra chưa có trong game. */
+    public static final String RARE_RESOURCE = "classpath:static/classic/data/rare-material-shop.json";
+    public static final int SHOP_ID_RARE = 9001;
 
     public record ShopDef(int id, int shopType, String name, int subType, String subName,
                           int manualRenovate, int costType, long costBase, long costGrow) { }
@@ -44,6 +47,8 @@ public class OriginalShopExtrasCatalog {
     private final Map<Integer, GoldTierDef> goldTiersById;
     private final List<OnlineRewardDef> onlineRewards;
     private final Map<Integer, OnlineRewardDef> onlineById;
+    private final ShopDef rareShop;
+    private final Map<Integer, GoodsDef> rareGoods;
 
     public OriginalShopExtrasCatalog(ObjectMapper mapper, ResourceLoader resourceLoader) {
         try (var in = resourceLoader.getResource(RESOURCE).getInputStream()) {
@@ -109,12 +114,29 @@ public class OriginalShopExtrasCatalog {
         } catch (IOException ex) {
             throw new IllegalStateException("Không đọc được " + RESOURCE, ex);
         }
+        try (var in = resourceLoader.getResource(RARE_RESOURCE).getInputStream()) {
+            JsonNode root = mapper.readTree(in);
+            this.rareShop = new ShopDef(SHOP_ID_RARE, 0, root.path("shop").path("name").asText(), 0, "",
+                    0, root.path("shop").path("costType").asInt(), 0L, 0L);
+            Map<Integer, GoodsDef> rare = new LinkedHashMap<>();
+            for (JsonNode n : root.path("goods")) {
+                rare.put(n.path("id").asInt(), new GoodsDef(
+                        n.path("id").asInt(), SHOP_ID_RARE, n.path("position").asInt(), n.path("itemId").asInt(),
+                        n.path("num").asInt(1), 1, n.path("priceItemId").asInt(), n.path("priceAmount").asLong(),
+                        n.path("buyLimit").asInt(), 10000, n.path("limitType").asInt(), 0));
+            }
+            this.rareGoods = Collections.unmodifiableMap(rare);
+        } catch (IOException ex) {
+            throw new IllegalStateException("Không đọc được " + RARE_RESOURCE, ex);
+        }
     }
 
-    public ShopDef shop(int shopId) { return shopsById.get(shopId); }
+    public ShopDef shop(int shopId) { return shopId == SHOP_ID_RARE ? rareShop : shopsById.get(shopId); }
     public List<ShopDef> allShops() { return List.copyOf(shopsById.values()); }
-    public GoodsDef goods(int goodsId) { return goodsById.get(goodsId); }
-    public List<GoodsDef> goodsInGroup(int groupId) { return goodsByGroup.getOrDefault(groupId, List.of()); }
+    public GoodsDef goods(int goodsId) { return goodsById.getOrDefault(goodsId, rareGoods.get(goodsId)); }
+    public List<GoodsDef> goodsInGroup(int groupId) {
+        return groupId == SHOP_ID_RARE ? List.copyOf(rareGoods.values()) : goodsByGroup.getOrDefault(groupId, List.of());
+    }
     public int goodsCount() { return goodsById.size(); }
     public List<GoldTierDef> goldTiers() { return goldTiers; }
     public GoldTierDef goldTier(int id) { return goldTiersById.get(id); }

@@ -165,6 +165,7 @@ public class GuestCleanupService {
     private com.academy.arena.repository.OriginalRisksStateRepository originalRisksRepo;
     private com.academy.arena.repository.OriginalLuckyStateRepository originalLuckyRepo;
     private com.academy.arena.repository.OriginalGrailStateRepository originalGrailRepo;
+    private com.academy.arena.repository.OriginalChaosStateRepository originalChaosRepo;
     private com.academy.arena.repository.OriginalTreasureDrawLogRepository treasureDrawLogRepo;
     private com.academy.arena.repository.OriginalHallowsStateRepository originalHallowsRepo;
     private com.academy.arena.repository.OriginalArenaStateRepository originalArenaRepo;
@@ -193,6 +194,11 @@ public class GuestCleanupService {
         this.originalResonanceStateRepo = repo;
     }
     private com.academy.arena.repository.ChatMessageRepository chatMessageRepo;
+    private com.academy.arena.repository.ChatBlockRepository chatBlockRepo;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setChatBlockRepo(com.academy.arena.repository.ChatBlockRepository chatBlockRepo) { this.chatBlockRepo = chatBlockRepo; }
+
     private com.academy.arena.repository.OriginalEquipComposeLogRepository originalEquipComposeLogRepo;
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
@@ -281,6 +287,34 @@ public class GuestCleanupService {
     public void setOriginalLuckyRepo(com.academy.arena.repository.OriginalLuckyStateRepository luckyRepo) {
         this.originalLuckyRepo = luckyRepo;
     }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setOriginalChaosRepo(com.academy.arena.repository.OriginalChaosStateRepository chaosRepo) {
+        this.originalChaosRepo = chaosRepo;
+    }
+
+    private final java.util.List<java.util.function.Consumer<Long>> modeCleaners = new java.util.ArrayList<>();
+
+    /** Bảng của các chế độ Mạo Hiểm làm từ v243. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setTrialRepos(com.academy.arena.repository.OriginalTrialStateRepository trialRepo,
+                              com.academy.arena.repository.OriginalHeroLeaseRepository leaseRepo) {
+        modeCleaners.add(trialRepo::deleteByPlayerId);
+        modeCleaners.add(leaseRepo::deleteByPlayerId);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setTempleRepos(com.academy.arena.repository.OriginalTempleSeatRepository seatRepo,
+                               com.academy.arena.repository.OriginalTempleStateRepository stateRepo) {
+        modeCleaners.add(seatRepo::releaseHolder);
+        modeCleaners.add(stateRepo::deleteByPlayerId);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setTotemCardRepo(com.academy.arena.repository.OriginalTotemCardRepository cardRepo) { modeCleaners.add(cardRepo::deleteByPlayerId); }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setModeRunRepo(com.academy.arena.repository.OriginalModeRunRepository runRepo) { modeCleaners.add(runRepo::deleteByPlayerId); }
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     public void setGrailRepos(com.academy.arena.repository.OriginalGrailStateRepository grailRepo,
@@ -415,6 +449,8 @@ public class GuestCleanupService {
         if (originalRisksRepo != null) originalRisksRepo.deleteByPlayerId(playerId);
         if (originalLuckyRepo != null) originalLuckyRepo.deleteByPlayerId(playerId);
         if (originalGrailRepo != null) originalGrailRepo.deleteByPlayerId(playerId);
+        if (originalChaosRepo != null) originalChaosRepo.deleteByPlayerId(playerId);
+        modeCleaners.forEach(c -> c.accept(playerId));
         if (treasureDrawLogRepo != null) treasureDrawLogRepo.deleteByPlayerId(playerId);
         if (originalHallowsRepo != null) originalHallowsRepo.deleteByPlayerId(playerId);
         if (originalArenaRepo != null) originalArenaRepo.deleteByPlayerId(playerId);
@@ -426,7 +462,11 @@ public class GuestCleanupService {
         if (originalHeroExpansionRepo != null) originalHeroExpansionRepo.deleteByPlayerId(playerId);
         if (originalBattleVideoRepo != null) originalBattleVideoRepo.deleteByOwnerPlayerId(playerId);
         if (originalVideoUserStateRepo != null) originalVideoUserStateRepo.deleteByPlayerId(playerId);
-        if (chatMessageRepo != null) chatMessageRepo.deleteBySenderId(playerId);
+        if (chatMessageRepo != null) {
+            chatMessageRepo.deleteBySenderId(playerId);
+            chatMessageRepo.deleteByReceiverId(playerId);
+        }
+        if (chatBlockRepo != null) chatBlockRepo.deleteByPlayerIdOrBlockedId(playerId, playerId);
         if (originalEquipComposeLogRepo != null) originalEquipComposeLogRepo.deleteByPlayerId(playerId);
         if (originalResonanceStateRepo != null) originalResonanceStateRepo.deleteByPlayerId(playerId);
         playerRepo.delete(profile);

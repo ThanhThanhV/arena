@@ -385,7 +385,7 @@
 - **FE (`core/api.js`, `screens/activity.js`, `main.js`):**
   - Gắn 3 biểu tượng `Quà 8 Ngày`, `Chiến Lệnh`, `Thợ Săn` trực tiếp lên thanh hoạt động `UICityActivity` góc trên-phải Thành Chính (đủ 5 biểu tượng + `Quà VIP`).
 - **QUY ƯỚC Q21:**
-  1. Các nhiệm vụ `TAB_MainQuestAdv` thuộc chế độ mở rộng G1 chưa có (`Type 28/39/60/105/111`: Thánh Điện, Mê Cung, Giới Hạn, Thợ Săn x Thí Luyện, Viễn Chinh) được ánh xạ sang tiến độ PvE thật tương đương (`towerFloor`, `purLayer`, `campaignLevel`) để người chơi có thể hoàn thành đủ cả 32 bậc Huy Hiệu Thợ Săn mà không bị kẹt mềm.
+  1. (Đã thay ở v266, mục 3cl.) Các nhiệm vụ `TAB_MainQuestAdv` thuộc chế độ mở rộng G1 chưa có (`Type 28/39/60/105/111`: Thánh Điện, Mê Cung, Giới Hạn, Thợ Săn x Thí Luyện, Viễn Chinh) được ánh xạ sang tiến độ PvE thật tương đương (`towerFloor`, `purLayer`, `campaignLevel`) để người chơi có thể hoàn thành đủ cả 32 bậc Huy Hiệu Thợ Săn mà không bị kẹt mềm.
   2. Chiến Lệnh Cao Cấp mở khóa bằng `1.280 Kim Cương` (tặng kèm `+200 EXP` / `+2 bậc`), mua thêm bậc tốn `100 Kim Cương/bậc` (thay gói nạp tiền thật); mỗi rương sôi nổi ngày (`+50 EXP`), nhiệm vụ Thợ Săn (`+50 EXP`), thăng bậc Thợ Săn (`+100 EXP`) và nhận Quà 8 Ngày (`+100 EXP`) đều tự động cộng EXP Chiến Lệnh.
 
 ## 3n. Giải Phóng tướng 13★ → 23★ chuẩn `TAB_ElevateStar` (E1, 2026-12-18, Gemini)
@@ -523,7 +523,7 @@
     - `8`, `60`: Khiêu Chiến Giới Hạn → gắn ở **F38**.
     - `28`: Thánh Điện Dũng Sĩ → gắn ở **F40**.
     - `40`: Mê Cung Ảo Cảnh → gắn ở **F41**.
-    - `72`: Thế Giới Hỗn Loạn → gắn ở **F44**.
+    - `72`: Thế Giới Hỗn Loạn → mục 3br.
     - `96`, `97`: Vương Quốc Quyết Đấu (Duel Kingdom) → gắn ở **F46**.
     - `98`, `99`: Mê Cung Bàn Cờ → gắn ở **F43**.
 - **Chấm đỏ (`I8`):** gắn chấm đỏ động `.cl-mission-dot` trên nút `Button_system_UIDaily` (`Nhiệm vụ`) tại Thành Chính trong `static/classic/main.js` (`v139`).
@@ -886,7 +886,7 @@
 
 ### QUY ƯỚC — Phạm vi chia sát thương của Kết Giới Linh Hồn (2026-12-21)
 - Mô tả gốc: "chia đều ST TẤN CÔNG tất cả đơn vị phe ta chịu". Được chia: đánh thường, kỹ năng/tuyệt kỹ, Thần Khí, Duel Disk, phản kích bị động, đòn đánh thêm của thiên phú, Gojo Phản Chuyển-Hách và Lục Nhãn truy kích.
-- Không chia (không phải đòn tấn công): DoT theo lượt, phản sát thương (Gai), Ấn Ký Sứ Đồ phát nổ.
+- Không chia (không phải đòn tấn công): phản sát thương (Gai), Ấn Ký Sứ Đồ phát nổ. Rơi HP cuối hiệp và Lời Nguyền có chia khi Kết Giới còn (sửa 2026-12-23, mục 3cc).
 - Hiệp Trợ của Thor chặn 50% mọi sát thương vào mục tiêu được bảo hộ, trước khi Kết Giới chia phần còn lại; riêng ST thực (Viêm Độn-Sasuke, nổ Ấn Ký Sứ Đồ) không chuyển được, theo `TAB_EffectShow[85]`.
 
 ## 3aw. Lời Nguyền (`TAB_Buffer.Type = 48`, `TAB_EffectShow[23]`) (2026-12-22)
@@ -912,7 +912,7 @@
 Killua `224071`: mô tả chép nhầm từ Ainz; `TAB_Buffer[22407110]` và `u_EffectShow = {8}` là Choáng nên không gắn lời nguyền.
 
 **QUY ƯỚC Q29 (phần server gốc không có trong APK)**
-- "Sau 2 lượt" = cuối lượt thứ 2 của đơn vị mang lời nguyền (chủ dự án chốt 2026-12-22); dính ngay trong lượt của chính mình thì lượt đó không tính. Bị khống chế vẫn đếm lượt và bộc phát.
+- "Sau 2 lượt" = cuối hiệp thứ 2 tính cả hiệp bị gắn, như mọi buffer `LastTime = 2` (chủ dự án chốt lại theo bản gốc 2026-12-23, thay cách tính theo lượt của người mang). Bị khống chế vẫn đếm và bộc phát.
 - Sát thương chốt lúc gắn theo Công hiện tại và Tăng ST chung của người thi triển; không xét phòng ngự, bạo kích; không chia qua Kết Giới Linh Hồn. Các tầng hết hạn cùng lúc gộp thành một lần mất HP.
 - Thanh tẩy gỡ mọi tầng và không gây bộc phát.
 - Meliodas dùng 30% Công theo mô tả kỹ năng (chủ dự án chốt 2026-12-22), dù `TAB_Effect[52501112/113/411].u_ParamVal1 = 2000`.
@@ -948,7 +948,7 @@ Killua `224071`: mô tả chép nhầm từ Ainz; `TAB_Buffer[22407110]` và `u_
 - Buff/debuff từ vũ khí cộng dồn với trạng thái cùng loại từ nguồn khác; cùng một chiêu thi triển lại thì làm mới số lượt (Ichigo cộng tới 3 tầng). Giới hạn chung của engine (miễn ST tối đa 60%...) vẫn áp dụng.
 - "Không thể thanh tẩy" chưa phân biệt: các phần này vẫn bị thanh tẩy / giải buff.
 - "Chiến binh" của Belldandy = nghề DPS. Gojo Bậc 2 chỉ hấp thu từ phe địch, tính lại mỗi đầu hiệp.
-- Asuna Bậc 3: Mất HP 20% Công mỗi lượt (`TAB_Effect[31514131]`). Nội Thương: 7% HP tối đa người gây (`TAB_Effect[33508430]`), trừ ở đầu lượt như các loại rơi HP khác.
+- Asuna Bậc 3: Mất HP 20% Công mỗi lượt (`TAB_Effect[31514131]`). Nội Thương: 7% HP tối đa người gây (`TAB_Effect[33508430]`), trừ ở cuối hiệp như các loại rơi HP khác (mục 3cc).
 - Mikasa Bậc 2 dùng bộ tầng tăng Công sẵn có của engine (tối đa 5 tầng, bản gốc 10).
 - Tăng trưởng Bổ Hoàn cộng thành điểm phẳng ở bước hệ mở rộng, chưa được các hệ số % của trang bị / Ấn Ký nhân thêm như mục 3 của `TAB_Describe[3324]`.
 
@@ -973,7 +973,7 @@ Số liệu đọc từ `s_Describe` của cấp đang mở (`OriginalHeroSkillA
 
 **QUY ƯỚC Q31 (phần server gốc không có trong APK)**
 - Chỉ hiệu ứng có `TAB_Effect.EffectOddsType = 1` (Choáng, Giam cầm, Khiêu khích, Dừng thời gian) chịu Khống Chế / Kháng Khống Chế.
-- Giam cầm dùng chung trạng thái Đóng Băng (`TAB_Buffer` Type 56) của engine.
+- Giam cầm là `FREEZE` trong code (`TAB_Buffer` Type 56), hiển thị "Giam Cầm" từ v247.
 - Cảm Điện không cộng tầng, gắn lại thì làm mới số lượt; đòn vừa gắn không tự kích. ST thêm tính như đòn ma pháp của người gây nên có thể bạo kích.
 - {Kết Giới Hàn Băng} (Type 1024) không tính là {Giảm tốc} (Type 24).
 - Phong Ấn: không thể bạo kích và tắt nội tại chiến đấu chung, {Invisible Air}, phần tăng ST của Esdese; các bộ nội tại riêng (lời nguyền, biến hình, Gojo, Thor) chưa bị tắt.
@@ -1001,7 +1001,7 @@ Số liệu đọc từ `s_Describe` của cấp đang mở (`OriginalHeroSkillA
   - Bạo kích của Garuda: `TAB_Effect[2020071]` ghi 500 (5%), chữ trong `TAB_Skill` ghi 3%. Dùng 3%.
   - "Tăng tốc độ Viện Quân, sau khi ra trận không còn hiệu lực": tốc độ cộng thêm chỉ dùng để xếp lượt ở hiệp vào sân, sau đó bỏ.
   - Nếu cả đội gục mà Viện Quân chưa vào sân thì trận chưa kết thúc. Ô có linh hồn (Thánh Linh) chờ hồi sinh thì không bị thế chỗ.
-- **Chưa làm:** mở khóa Viện Quân (`TAB_Source[114]` cấp 90 + 4 nhiệm vụ `TAB_SupportTask`, `UIHelpTask`), cấp 130 mới cường hóa Chiến Xa (`TAB_GlobleValue[10353]`), Viện Quân và Chiến Xa bên phòng thủ.
+- Mở khóa Viện Quân và mốc cấp 130 của Chiến Xa: xem mục 3ce. **Chưa làm:** Viện Quân và Chiến Xa bên phòng thủ.
 
 ## 3ba. Thiên phú Liên Phát (Vật Liên / Pháp Liên) (2026-12-22)
 
@@ -1046,7 +1046,7 @@ Rà 74 nội tại có `s_Script` (`TAB_Skill.Type = 3`) của 97 tướng. 24 n
 - Trigger `{12}` = đầu hiệp. Bản gốc gắn lại buff `LastTime = 1` ở mỗi trigger `{12}` kể cả với buff ghi "đến khi trận đấu kết thúc" (Gilgamesh `42502481`), nên 1 lượt của các buff này kéo dài hết hiệp, không hết ngay khi tướng ra tay xong.
 - `TAB_Buffer.Flag` 0 / 3 = không thể xua tan / thanh tẩy → `CombatUnit.putAura`; Flag 1 / 2 → trạng thái thường.
 - `$101` (Sasuke) = bản thân + đồng đội công cao nhất không tính bản thân.
-- Rimuru: "hồi 2 lượt" = hiệp 1, 4, 7...; % công / thủ là của Rimuru, cộng thẳng cho đồng đội.
+- Rimuru: xem mục 3ci (đã làm lại).
 - Yhwach thu hồi linh hồn: cộng 2 × X% công của từng đồng đội cho bản thân, đồng đội không bị trừ công (bảng gốc không ghi rõ).
 - Luffy: Haki trừ 1 lần trên tổng sát thương của mỗi chiêu lên anh ta (backend tính gộp các hit).
 - `[Chúc Phúc Ngai Vàng]` của Luffy: trigger gốc xét đội có hero `41512` hoặc `41514`.
@@ -1062,7 +1062,7 @@ Rà 74 nội tại có `s_Script` (`TAB_Skill.Type = 3`) của 97 tướng. 24 n
 - Banned của Iori: theo mô tả 30% (script ghi 25%).
 - Freyja: mỗi đợt mục tiêu Geass tử vong phát 1 lần ở cuối lượt, dù chết nhiều mục tiêu cùng lúc.
 - Kaguya: mỗi đồng đội hồi X% tổng sát thương chủ động của lượt vừa rồi. Tử Vong Duyên Trì giữ HP ở 1 và ghi nợ phần âm, hết hiệp chưa hồi đủ thì tử vong.
-- Rimuru hồi sinh 1 lần mỗi trận, ở đầu hiệp sau khi có đồng đội tử vong; Viện Quân khi đó đứng vào ô trống bất kỳ.
+- Rimuru hồi sinh: xem mục 3ci (đã làm lại).
 - DIO trộm công: mục tiêu mất đúng phần công đó đến hết hiệp; Nội thương = 7% HP tối đa của DIO.
 
 **Sửa kèm:** `TAB_Buffer` Type 40 tên "Tăng miễn S.Thương" trước đây bị ánh xạ thành Tăng Thủ; nay là Miễn Sát Thương (`13509`, `23405`, `23508`, `23509`, `33405`, `43501`, `53505`).
@@ -1174,9 +1174,9 @@ Rà 74 nội tại có `s_Script` (`TAB_Skill.Type = 3`) của 97 tướng. 24 n
 
 **QUY ƯỚC Q42**
 - Viện Quân nhận Miễn S.Thương, Anh Dũng, Chuyên Chú, Khiên lúc vào sân; bảng gốc không ghi rõ mốc này.
-- Giảm Tốc nhân hệ số Khống Chế / Kháng Khống Chế như Khiêu Khích, vì cùng `OddsType = 1` trong `TAB_Trigger`.
+- Giảm Tốc nhân hệ số Khống Chế / Kháng Khống Chế như Khiêu Khích, vì cùng `OddsType = 1` trong `TAB_Trigger`; khi Liên Phát thì tỉ lệ cũng còn một nửa.
 
-**Kiểm chứng:** `OriginalTalentIntegrityTest`, `Talent48CatalogAndStatRegressionTest`.
+**Kiểm chứng:** `OriginalTalentIntegrityTest`, `Talent48CatalogAndStatRegressionTest`, `Talent48CombatTriggerTest` (đánh trận thật, đo đủ 48 thiên phú × 4 cấp).
 
 ## 3bk. Bảo Khí theo bảng gốc: chỉ số, 12 bộ, tẩy / ghép / đổi / bán (v232, 2026-12-23)
 
@@ -1238,7 +1238,8 @@ Bản gốc có đúng ba nguồn (`TAB_Describe` 2619). Dữ liệu xuất bằ
 
 **QUY ƯỚC Q45** (khác hoặc không có trong bảng gốc)
 - Tự dẫn (khóa màn, chỉ bấm được nút đang chỉ) tới khi qua ải 30; sau đó bấm thanh nhiệm vụ mới dẫn và không khóa. Gốc phân theo `JumpType`.
-- Nút bỏ qua hiện sau 4 giây (gốc 10 giây).
+- Nút bỏ qua hiện sau 4 giây (gốc 10 giây), chỉ bỏ nhiệm vụ đang dẫn.
+- Ô tích "Bỏ qua tất cả hướng dẫn" (v256, không có trong gốc) ở thoại Emi, lớp tay chỉ và thẻ từng chức năng: tắt `guide_enabled`, gồm cả dẫn đường. Mở lại ở Cài đặt; "Xem lại từ đầu" cũng tự bật lại.
 - Việc chưa làm được (chưa đủ cấp mở, chưa có tướng đủ điều kiện phái, có bạn, đăng nhập 2 ngày, Khiêu Chiến Giới Hạn) nhường chỗ cho việc kế; bấm 4 lần không tiến triển thì để lại, thử lại sau 2 nhiệm vụ.
 - Thua ải hoặc nhiệm vụ đòi lực chiến: dẫn đi nâng cấp theo thứ tự đủ người → trang bị → tăng cấp / tiến bậc → Ấn Ký → Thiên Phú → Bảo Khí → triệu hồi 1 lần. Thua ải thì sau 6 việc quay lại đánh.
 - Bài thêm ngoài chuỗi, chỉ hiện khi làm được ngay: đưa tướng mới vào đội, Ấn Ký, Thiên Phú, Bảo Khí, Tháp Cộng Hưởng (`jr_*` trong `completed_guides_csv`).
@@ -1292,6 +1293,7 @@ Dữ liệu xuất bằng `art-src/tools/hvbv_artifact_skin_export.py` → `orig
 - `academy.dev.keep-resources` hoặc `starter.test-mode` bật thì tự bù 60.000 `1054`, 1.000 `1134` và mỗi loại 1 thẻ khi mở màn Ảo Hóa.
 - Tinh Luyện tăng 2% sát thương kỹ năng mỗi cấp là số có từ mục 3al, bảng gốc không ghi con số.
 - Nút "Cho ra trận" trên màn Thần Khí là lối tắt thêm; bản gốc chọn ở màn đội hình.
+- Điện thoại dài (v275): canvas trận phủ tới mép trên màn hình thay vì dừng ở mốc 1280. Vị trí hiệu ứng theo `Weapon.lua:startEffect` là y = 633 − 50 = 583 (trừ nửa chiều cao `Panel_artifact_effect`), trước đây đặt nhầm 633. Theo `UIFight.csb`, thanh VS và dải đen phía trên nằm đè lên hiệu ứng nên che đầu nhân vật Gậy Thần Quang (60012); chủ dự án muốn thấy trọn hình, nên 6 Ảo Hóa vươn cao (`tall`) tạm ẩn thanh VS khi thi triển, và 60012 tự hạ xuống trên màn ngắn hơn (`headY`).
 - Gói Huyễn Hồn Thần trong Shop Đặc Biệt (v239, giá do chủ dự án đặt): 10.000 KC nhận 6.000 `1054`, đổi ở hằng `ARTIFACT_SOUL_*` trong `SpecialShopService`. Bản gốc phát vật phẩm này qua sự kiện, không có trong APK.
 
 **Kiểm chứng:** `OriginalArtifactSkinIntegrationTest`, `CombatMechanicsAndItemBonusesAuditTest`, `F22OriginalArtifactIntegrationTest`, `MultiSystemIntegrationTest`.
@@ -1312,8 +1314,9 @@ API gốc: `/api/original/arena/champion`. Bảng mới `original_champion_tourn
 
 **QUY ƯỚC Q48** (phần server gốc không có trong APK)
 - Bản gốc chỉ mở ngày 3 và 6 của mùa giải; ở đây mở **mỗi ngày** theo yêu cầu chủ dự án.
-- Người dự là Top 128 Đấu Trường, thiếu thì thêm đội máy cho đủ 64 (`academy.champion.min-entrants`). Điểm vào giải bằng 2% điểm Đấu Trường.
-- Vòng loại ghép theo điểm, không gặp lại đối thủ cũ; lẻ người thì người lẻ được tính thắng. Hạt giống mỗi nhóm: 1–8, 4–5, 2–7, 3–6.
+- Người dự là Top 128 Đấu Trường, thiếu thì thêm đội máy cho đủ 64 (`academy.champion.min-entrants`). Hết vòng loại cộng thêm 2% điểm Đấu Trường vào tổng điểm.
+- Ghép cặp so bằng **lực chiến đội** (chủ dự án chốt). Vòng 1: nửa mạnh gặp nửa yếu (1–33, 2–34…). Vòng 2–6: cùng điểm gặp nhau, trong đó lực chiến sát nhau, tránh gặp lại đối thủ cũ; lẻ người thì người thừa được tính thắng.
+- 32 người điểm cao nhất đi tiếp (bằng điểm thì xét lực chiến), hạt giống 1–32 xếp theo lực chiến, rải hình rắn vào 4 nhóm; trong nhóm 1–8, 4–5, 2–7, 3–6. Bán kết A–D, B–C nên hạt giống 1 và 2 chỉ gặp nhau ở Chung kết.
 - Hết giờ trận: bên gây nhiều sát thương hơn thắng. Kết quả chỉ trả về trong 60s cuối của vòng.
 - Trận dự đoán ưu tiên người chơi thật, rồi lực chiến sát nhau, rồi lực chiến cao. Xu phát từ vòng đầu tiên người chơi mở màn.
 - Server bật sau khi giải đã hết giờ thì bỏ ngày đó; tắt giữa chừng thì bật lại chạy tiếp. Giữ 7 ngày lịch sử. Bình luận chạy chỉ ở bộ nhớ.
@@ -1321,3 +1324,709 @@ API gốc: `/api/original/arena/champion`. Bảng mới `original_champion_tourn
 - Cấu hình: `academy.champion.enabled`, `min-entrants`, `tick-ms`.
 
 **Kiểm chứng:** `OriginalChampionIntegrationTest`.
+
+## 3bq. Cách nhận vật phẩm và Tiệm Vật Liệu Hiếm (v240, 2026-12-23)
+
+Popup `UIGetAway` cho mọi vật phẩm (`screens/get-away.js`). Dữ liệu xuất bằng `art-src/tools/hvbv_item_source_export.py` → `original-item-sources.json` (`TAB_Item.u_SourceID`, `TAB_Source`).
+
+| Nơi mở | Cài đặt |
+|---|---|
+| Nút kính lúp "Cách nhận" trên `UITipsItem` (Túi, ô thưởng) | `attachSourceButton` |
+| Thông báo thiếu ("Không đủ …") có nút "Cách nhận" | `setToastAction` trong `core/state.js`, dò tên vật phẩm trong câu báo |
+| Chạm biểu tượng chi phí hoặc ô vật phẩm chưa có thao tác riêng | `initGetAway` |
+| "Đi tới" mở đúng màn / đúng thẻ tiệm | `TARGET_BY_ID`, `sourceScreens` trong `main.js` |
+
+- `UIShopCentre` thêm năm thẻ: Vật Phẩm (tiệm gốc #2), Guild (#6, trả bằng Cống Hiến, v241), Bậc (#8), Võ Đạo (#14), Hiếm (#9001); dải thẻ cuộn ngang. Tên món trước đây bị cắt mất, nay đã hiện.
+- `TAB_Goods.LimitType`: 1 theo ngày, 2 theo tuần, 3 theo tháng. Trước đây tiệm nào cũng trả lại lượt mua mỗi ngày.
+- Tiệm Bậc ghi trùng dòng trong `TAB_Goods`, chỉ bày một lần.
+
+**QUY ƯỚC Q49**
+- Nguồn game chưa làm hiện nhãn "Chưa mở", và chỉ hiện khi vật phẩm không còn nguồn nào khác. Nguồn chưa đủ cấp hiện "Lv.X mở"; bản gốc ẩn hẳn.
+- Tiệm Vật Liệu Hiếm (`rare-material-shop.json`, 25 món, trả bằng Kim Cương) thay cho nguồn chưa làm (Mê Cung Bàn Cờ, Ma Thuật Chiến, gói Tự chọn…) hoặc chỉ nhận được một lần.
+- Giá quy đổi qua món bán chung giữa các tiệm gốc: 5 điểm Bàn Cờ / Quyết Đấu / Ma Thuật / Suton = 1 KC, 12 điểm Xeno = 1 KC. Đối chiếu: Thiên Niên Tích Mộc và Chìa Khóa Ngàn Năm ra đúng giá KC gốc; vật liệu Thần Khí, Thánh Văn khớp gói `TAB_ExtraGift` 21, 28. Món cùng rương tự chọn 3611 / 3612 thì cùng giá trị.
+- Giá tự đặt vì không có số để quy đổi: Lệnh Chú, Xu Bảo Kiếm. Ảo Hồn khuyết thiếu tính theo tỉ lệ 1 : 10 với Huyễn Hồn Thần. Hạn mua mỗi tuần của món không có trong tiệm gốc cũng tự đặt.
+- Chưa có nguồn: Huyễn Lệnh Thần và 9 vật phẩm sự kiện chỉ dùng để Luyện Hóa ra Huyễn Hồn Thần.
+
+**Chạy thử kinh tế** (tắt `academy.dev.keep-resources` và `player-level`, bot chơi 45 ngày qua API): ngày 1 Lv.26, ngày 30 Lv.80, ngày 45 Lv.92 và ải 286, có tướng 8★. Tốc độ qua ải do cấp mở ải quyết định, không do thiếu nguyên liệu. Kim Cương miễn phí khoảng 11.000 trong 7 ngày đầu (gồm 1.500 có sẵn), sau đó còn dư khoảng 570 mỗi ngày sau khi trừ lượt Tốc chiến trả tiền (đo 30 ngày). Khi đó Đá Thánh Văn chỉ có nguồn mua, cần tổng 25.134 viên mỗi hệ tới cấp tối đa; từ v242 có nguồn miễn phí ở Thế Giới Hỗn Loạn (mục 3br).
+
+**Kiểm chứng:** `ItemSourceIntegrationTest`.
+
+## 3br. Thế Giới Hỗn Loạn (F44, v242, 2026-12-23)
+
+Vào từ thẻ "Hỗn Loạn" ở Mạo Hiểm, hoặc "Cách nhận" của Đá Thánh Văn. Bảng `TAB_ChaosType`, `TAB_ChaosLevel`, `TAB_ChaosReward`, xuất bằng `art-src/tools/hvbv_chaos_export.py` → `original-chaos.json` và 106 nhóm thưởng thêm vào `original-drops.json`.
+
+| Phần | Cài đặt |
+|---|---|
+| Mở cấp 78; 5 thế giới × 10 tầng; mỗi thế giới mở một ngày trong tuần và cuối tuần | `OriginalChaosService`, `/api/original/chaos` |
+| 10 lượt mỗi ngày dùng chung, mua thêm 2 (20, 30 Kim Cương); thua không mất lượt | `challenge`, `buy` |
+| Vượt lần đầu trong tuần: 30–106 Đá Thánh Văn và 2–20 Đá Tiến Bậc; càn quét: 6–21 và 1 | `firstDrop`, `sweepDrop` |
+| Khiêu chiến nhanh: từng vượt đủ 10 tầng thì dùng hết lượt, dư thì càn quét tầng 10 | `fast` |
+| Tướng phe ta đúng hệ +50% công suốt trận (kỹ năng 51001…55001) | `CombatUnit.fieldAtkPct` |
+| Boss gây thêm 25% sát thương lên một hệ (kỹ năng 12511…12551) | `CombatUnit.slayerBonusAgainst` |
+| 0h thứ Hai: thưởng hạng 1–50 qua thư 36, xóa tiến độ tuần; tầng cao nhất từng đạt giữ lại | `settleWeek` |
+| Đội hình riêng loại 13; thành tựu loại 72 | |
+| `UIChaos`, `UIChaosMain`, `UIChaosTips`, `UIMartialArtsBuy`, `UIChaosRank` | `screens/chaos.js` |
+
+**QUY ƯỚC Q50**
+- Số tầng theo bảng là 10; luật gốc ghi 12 nên câu chữ sửa thành 10.
+- Bằng số ải thì ai đạt trước xếp trên. Chỉ người chơi thật lên bảng, không tính bot.
+- Tổng kết chạy mỗi phút và trước mỗi yêu cầu, nên server tắt qua thứ Hai vẫn phát đủ thưởng khi bật lại.
+- Mô tả kỹ năng 12551 ghi "Khoa Học" (chép nhầm), hiểu là Ác Ma theo số thứ tự.
+- Đặc quyền Hỗn Loạn (gói nạp, thêm lượt) không làm.
+- Trận 20 hiệp theo `TAB_FightGround.Round` (từ v243, `fightWithTeam(…, maxRounds, …)`); chế độ khác vẫn 15.
+
+**Kiểm chứng:** `OriginalChaosIntegrationTest`.
+
+## 3bs. Cổng Mạo Hiểm, Khiêu Chiến Giới Hạn, Thánh Điện Dũng Sĩ (v243, 2026-12-23)
+
+**Cổng Mạo Hiểm** (`UIAdventure`, `screens/adventure-hub.js`): danh sách chế độ theo `TAB_Adventure`; thay dải thẻ gộp trong màn Phó Bản Ngày. Phái Cử vào từ Thành Chính.
+
+**Khiêu Chiến Giới Hạn** (F38, `OriginalTrialService`, `/api/original/trial`, `screens/trial.js`; dữ liệu `hvbv_trial_export.py`)
+
+| Phần | Cài đặt |
+|---|---|
+| 1.500 ải, không giới hạn lượt; HP, người đã gục và hồi chiêu giữ sang ải sau | `RunTeamService` (dùng lại cho các chế độ nhiều trận), `CombatUnit.carryIn` |
+| Vào chặng và sau mỗi 5 ải chọn 1 trong 3 buff, cộng dồn hết chặng | `CombatUnit.boostStat` |
+| Thưởng ngày mỗi ải một lần, trả khi chặng kết thúc; thưởng vượt lần đầu mỗi 5 ải; thưởng hạng 0h qua thư 12 | `settleRun`, `claimFirst`, `settleDay` |
+| Mượn tướng bạn bè không quá 120% tướng mạnh nhất; chủ tướng nhận thư 17 | `OriginalHeroLeaseService` |
+
+**Thánh Điện Dũng Sĩ** (F40, `OriginalTempleService`, `/api/original/temple`, `screens/temple.js`; dữ liệu `hvbv_temple_export.py`)
+- 6 thần vị chung cả server; điều kiện hạng Đấu Trường 10 / 20 / 20 / 50 / 100 / không giới hạn. Thắng thì chiếm ghế, Boss tiến hóa thêm 1, 10 hoặc 50 lần; thua chờ 20 phút.
+- Tôn hiệu gốc `TAB_RoleTitle` 101–106 (`OriginalRoleTitleService`): 101–103 theo ghế đang giữ, 104–106 cho hạng 1–3 Giải Vô Địch gần nhất. Đeo ở Hồ sơ › Tôn hiệu, cả đội được cộng thuộc tính; hết điều kiện thì hết hiệu lực ngay.
+
+**QUY ƯỚC Q51** (Khiêu Chiến Giới Hạn)
+- Ải khởi điểm = kỷ lục − 10. Bản dịch luật 10 ghi "cộng thêm 10 ải", hiểu là lùi lại vì cộng thêm thì bỏ qua thưởng và không đánh nổi.
+- Buff né ghi 5% ở chữ và 10% ở bảng: theo chữ.
+- Chỉ người có đánh trong ngày mới nhận thưởng hạng; hạng tính theo kỷ lục, bằng nhau thì ai đạt trước.
+- Thư cảm ơn cho chủ tướng gồm 20 Quà Bạn Bè, mỗi người mượn một lần mỗi ngày. Kích hệ chỉ tính tướng của mình.
+
+**QUY ƯỚC Q52** (Thánh Điện)
+- Thuộc tính Boss nhân lũy tiến `(hệ số / 10000)^số lần tiến hóa` với HP, Công, Tốc Độ. Đội Boss luôn là đội trong bảng, không phải đội của người giữ ghế.
+- Tài khoản giữ ghế bị xóa thì ghế về thủ vệ, giữ nguyên số lần tiến hóa.
+
+**Kiểm chứng:** `OriginalTrialIntegrationTest`, `OriginalTempleIntegrationTest`.
+
+## 3bt. Xâm Lược Xeno (v245, 2026-12-23)
+
+F39, `OriginalConquerService`, `/api/original/conquer`, `screens/xeno.js`; dữ liệu `hvbv_conquer_export.py` → `original-conquer.json`.
+
+| Phần | Cài đặt |
+|---|---|
+| Kỳ 48 giờ, 3 tầng × 19 ô theo `TAB_ConquerMap` / `ConquerPoint`; đi tới ô kề, các ô cùng hàng vỡ | `drawFloor`, `occupy`, `claimRow` |
+| 8 độ khó D → ACE: vượt 3 tầng +1, có đánh mà chưa vượt tầng 1 thì −1, càn quét giữ nguyên | `nextDifficulty` |
+| Thủ Vệ = 30–89% lực chiến phe ta; Thủ Lĩnh theo cấp tướng; trận 20 hiệp; HP hai bên giữ lại sau trận | `RivalSquadService`, `RunTeamService.build` |
+| 108 Chip Khuếch Đại, thắng Thủ Vệ chọn 1 trong 3 | `RunRelicKit` (phần chỉ số cộng trước trận, phần còn lại kích hoạt trong trận) |
+| Đánh thuê, suối, hộp hồi sinh, máy bán hàng, Đá HP, càn quét VIP 8, Tiệm Xeno (tiệm #4) | cùng service; thẻ Xeno trong Cửa Hàng |
+
+Dữ liệu chặng lưu ở `original_mode_runs` (`ModeRunStore`), dùng chung cho các chế độ bản đồ sau này.
+
+**QUY ƯỚC Q53**
+- Lực chiến phe ta là đội 5 tướng từ cấp 20 mạnh nhất, chốt ở đầu mỗi tầng. Đội Thủ Vệ lấy tên và tướng của người chơi trong Đấu Trường (thiếu người thì tướng ngẫu nhiên), nhân đều HP / Công / Thủ cho đúng lực chiến.
+- `TAB_ConquerEmploy` là thứ hạng: tướng thuê ngang cấp, sao, lực chiến với tướng mạnh thứ N của mình; chỉ xếp vào đội chính.
+- Cấp Thủ Lĩnh = cấp trung bình 5 tướng mạnh nhất + `ReviseLv`.
+- Suối hồi 50% theo `TAB_GlobleValue[10046]` (chữ gốc ghi 30%), chữ trên màn sửa theo số.
+- Máy bán hàng: mỗi ô mua một lần. Chip đã có thì không ra lại. Kỳ không tham gia thì giữ nguyên độ khó.
+- Chip 1007x (Bạo Truy) chỉ cho Chiến Binh theo mô tả. Chip 1012x: đầu lượt có tỉ lệ tăng 20% sát thương của lượt đó.
+
+**Kiểm chứng:** `OriginalConquerIntegrationTest`.
+
+## 3bu. Mê Cung Ảo Cảnh (v246, 2026-12-23)
+
+F41 phần 1, `OriginalMazeService`, `/api/original/maze`, `screens/maze.js`; dữ liệu `hvbv_maze_export.py` → `original-maze.json`.
+
+| Phần | Cài đặt |
+|---|---|
+| 180 tầng × 25 ô theo `TAB_LabyrinthMap` / `Mould`; hạ Thủ Vệ thì mở các ô nó canh, đủ 4 thì hiện Boss | `Ctx.open`, `killed` |
+| Vòng 2 ngày, chọn 5 tướng, đánh 1 đấu 1 tối đa 15 hiệp, HP hai bên giữ lại; vòng sau lùi 5 tầng từ kỷ lục | `duel`, `Ctx` |
+| Ô tự nhận: thưởng, 8 loại buff, thuốc, Tiệm; ô phải bấm: Đố Vui, Poker, kho báu và chìa khóa | `collect`, `answer`, `divine`, `openBox` |
+| Thuốc HP 50% và Thanh Tẩy, mỗi loại 5 lần / vòng (Thanh Tẩy mua 30 KC); 5 mốc hạ Thủ Vệ; thành tựu loại 40 | `usePotion`, `usePoison`, `claimGoal` |
+| Tự trả lời từ 2.000.000 lực chiến, càn quét từ 4.000.000 (6 lượt / vòng), bỏ qua trận sau tầng 2 | `sweep`, `fight(skip)` |
+| Bảng xếp hạng 15: tầng cao nhất, sau đó số ô khám phá | `RankService` board `MAZE` |
+
+`ModeItemService` gom phần phát thưởng, trả giá và tiệm trong chế độ cho các chế độ mới.
+
+**QUY ƯỚC Q54**
+- Lực chiến mở tự trả lời / càn quét là lực chiến đội đang ra trận.
+- Mỗi món trong Tiệm Ảo Cảnh mua một lần. Tự đặt cược chọn mức cao nhất còn đủ tiền.
+- `TAB_LabyrinthProblem.correct` luôn bằng 1 nên màn hình xáo thứ tự đáp án.
+- Bảng xếp hạng không có thưởng vì bảng gốc không có dòng thưởng cho bảng 15.
+
+**Kiểm chứng:** `OriginalMazeIntegrationTest`.
+
+## 3bv. Rà soát tác dụng chiêu chủ động của 97 tướng (v247, 2026-12-23)
+
+Đối chiếu từng cấp của mọi `TAB_Skill` Type 2 với `TAB_Effect`, `TAB_Buffer`, `TAB_EffectShow` và 53 biên bản trận gốc `report_*`. Trước đó khoảng 100 chiêu bị thiếu hoặc sai một phần.
+
+**Cài đặt:** từ v254 các chiêu chạy thẳng kịch bản gốc (mục 3cc), `ActiveSkillBook` và `ActiveSkillKit` đã bỏ. Bảng chọn mục tiêu dưới đây vẫn dùng (`SkillScriptRunner.targets`, `CombatEngineService.resolveTargets`).
+
+**Mục tiêu theo mã `$`** (số lần khớp trong biên bản gốc)
+
+| Mã | Mục tiêu | Khớp |
+|---|---|---|
+| `$1` | Hàng dọc của mình trước, từ trước ra sau, hết mới sang hàng bên | 175/180, còn lại do Khiêu Khích |
+| `$2` | Hàng ngang đầu trước | 633/639 |
+| `$3` | Hàng cuối, làn gần nhất | 64/65 |
+| `$4` | Cả hàng dọc của mục tiêu `$1` | 10/10 |
+| `$6` | Hàng ngang cuối còn người | 24/24 |
+| `$7` | 1 địch ngẫu nhiên ở hàng đầu hoặc hàng ngay sau | có |
+| `$10` / `$12` | Hàng đầu và hàng ngay sau / hàng cuối và hàng ngay trước (2 địch ngẫu nhiên) | có |
+| `$24` / `$26` | 1 / 3 địch có tỉ lệ HP thấp nhất | có |
+| `$76` | Hàng dọc đông địch nhất | có |
+| `$5` | Không có biên bản, giữ hàng ngang đầu | không |
+
+**Còn giữ từ đợt này**
+- Số theo cấp của Asta (hút HP, hồi sinh, Phản Ma Pháp) và Asuka (Sứ Đồ Hóa): `CombatUnit.TransformPassive`.
+- Khiên không thể xua tan: mọi buffer Khiên có `Flag` 0. Giam Cầm không tăng sát thương phải chịu.
+- Bản chiêu riêng của boss (`TAB_Monster`) chạy theo dòng `TAB_Skill` của chính nó; chiêu "tiêu diệt" của boss Saitama không bị khiên đỡ.
+- `buff_82.png` (Chúc Phúc Ngai Vàng) và `buff_84.png` (Phục Hồi Chậm) không có trong APK; HUD hiện dấu chấm.
+
+**QUY ƯỚC Q55**
+- Mê Hoặc: đánh thường 1 đơn vị ngẫu nhiên trên sân, trừ chính mình.
+- Mệnh Lệnh Chiến Thuật: mục tiêu mang ấn luôn nằm trong danh sách bị đánh, thay chỗ mục tiêu cuối.
+- Homura và Akuma: mỗi nhánh 50% vì hai nhánh có trọng số bằng nhau.
+
+**Kiểm chứng:** `OriginalActiveSkillCombatTest`.
+
+## 3bw. Mê Cung Bàn Cờ (v248, 2026-12-23)
+
+F43, `OriginalChessService`, `/api/original/chess`, `screens/chess.js`; dữ liệu `hvbv_chess_export.py` → `original-chess.json`.
+
+| Phần gốc | Đã dựng |
+|---|---|
+| Mở cấp 70, từ 5:00 thứ Hai đến 23:00 Chủ Nhật (`TAB_GlobleValue` 10303, 10313, 10314) | có |
+| 17 ô, quân cờ, rương, ô 666, Thủ Vệ (`TAB_ChessFloor`, `TAB_ChessEvent`) | 500 tầng theo bảng |
+| Xúc xắc trắng: đầu 5, 0:00 và 12:00 mỗi lần 5, chứa 20, mua 100 KC mỗi viên, 6 lượt mỗi ngày, VIP 8 thêm 6 | có |
+| Xúc xắc đỏ (vật phẩm 1123) dùng khi hết xúc xắc trắng | có; chỗ mua đỏ là hoạt động nạp nên ẩn |
+| Ô 666: tướng từ 10 sao có vũ khí chuyên thuộc, tính như tướng hơn 1 sao tới hết tuần | `OriginalHeroExpansionService.withExclusives`, chỉ áp khi dựng đội của chế độ này |
+| Trận: FightGround 18000, 10 hiệp, nền 128 | có |
+| Bảng xếp hạng, thư 64 lúc 23:00 Chủ Nhật, lùi tầng tuần sau (`TAB_ChessRank`, `TAB_ChessGoback`) | board `CHESS` |
+| Tiệm Bàn Cờ (tiệm #39, Điểm Bàn Cờ 1120) | thẻ Bàn Cờ trong Cửa Hàng |
+| Nhiệm vụ loại 98 (tung xúc xắc), 99 (hạ Thủ Vệ) | có |
+
+**QUY ƯỚC Q56** (server gốc không có trong APK):
+- Mặt xúc xắc đều 1..6; quá ô 17 thì dừng ở ô 17.
+- Thua Thủ Vệ: về ô đầu, bàn cài lại, buff quân cờ của các lượt trước cộng dồn như cách `UIChessResultList` đếm `challenge_count`.
+- Điểm xếp hạng là số tầng đã vượt; chỉ tính người đã vượt ít nhất 1 tầng trong tuần. Tuần sau lùi tính từ tầng đang đứng.
+- Máy chủ tắt lúc 23:00 Chủ Nhật thì phát bù khi chạy lại, mỗi tuần một lần (`original_mode_run.settled_day`, cột mới cho phép null).
+
+**Kiểm chứng:** `OriginalChessIntegrationTest`.
+
+## 3bx. Đảo Di Tích và Vương Quốc Quyết Đấu (v249, 2026-12-23)
+
+F41 phần 2, F46. Đảo Di Tích: `screens/island.js` (UIIsland, `TAB_Island`), mở từ nút Đảo Di Tích ở Thành Chính; Ain Grande dùng lại màn có sẵn, Edo Tensei và Suton Oshan chưa mở.
+Vương Quốc Quyết Đấu: `OriginalDuelKingService`, `/api/original/duelking`, `screens/duelking.js`; dữ liệu `hvbv_duelking_export.py` → `original-duelking.json`.
+
+| Phần gốc | Đã dựng |
+|---|---|
+| Cấp 120, 11 tầng × 5 thủ vệ, 1 đến 3 đội mỗi thủ vệ (`TAB_DuelgradeFloor`, `DuelGrade`, `DuelLevel`) | đội i đánh đội i, phải thắng hết |
+| Tướng chỉ tính theo sao, trần sao theo tầng | cấp theo sao lấy từ `TAB_DuelAssistance`; không tính trang bị, thần khí, tiếp ứng, chiến xa |
+| Anh hùng trợ chiến, mỗi tầng chọn 1 | có, xếp vào đội chính |
+| Thắng thì chọn 1 trong 2 thẻ (tối đa 4), thủ vệ còn lại nhận buff | `OriginalDuelDiskService.loanedSpec`; chỉ số đĩa là bình quân tướng ra trận |
+| Điểm = 16.000 − 1.000 × lượt − 100 × tử vong cho mỗi đội | có |
+| Cài lại tầng, thưởng vượt tầng mỗi tuần một lần, thư 63 theo `TAB_DuelPrice` | có |
+| Càn quét đầu tuần tới tầng (kỷ lục tuần trước − 1) khi tuần trước đạt từ tầng 3 (`TAB_GlobleValue` 10414, 10415) | có |
+| Bảng tổng và bảng từng tầng kèm đội hình, buff địch | board `DUELKING`, `/floor-rank` |
+| Tiệm Quyết Đấu (#38, 1118), nhiệm vụ loại 96, 97 | có |
+
+`ModeWeek` là tuần chơi chung (5:00 thứ Hai đến 23:00 Chủ Nhật) của Bàn Cờ và Quyết Đấu.
+
+**QUY ƯỚC Q57**
+- Mỗi tầng chọn ngẫu nhiên 1 trong 5 bộ thủ vệ khi mở, giữ nguyên tới hết tuần (kể cả khi cài lại).
+- Sao nằm giữa hai mốc của `TAB_DuelAssistance` (14–17, 19–22, dưới 5) thì nội suy cấp.
+- Một tướng gốc chỉ ra trận ở một đội; xếp vào đội này thì tự rời đội khác. Điều chỉnh đội hình được giữa các thủ vệ.
+- Điểm cao nhất của tầng chỉ ghi khi hạ đủ 5 thủ vệ. Xếp hạng theo tổng điểm các tầng.
+- Luật gốc ghi đóng lúc 11:00 Chủ Nhật ở một dòng và 23:00 ở dòng khác; dùng 23:00 như phần phát thưởng.
+
+**Kiểm chứng:** `OriginalDuelKingIntegrationTest`.
+
+## 3by. Edo Tensei (v250, 2026-12-23)
+
+F41 phần 3, `OriginalRebornService`, `/api/original/reborn`, `screens/reborn.js`; dữ liệu `hvbv_reborn_export.py` → `original-reborn.json`. Bảng mới `original_reborn_bosses` (9 dòng, cả server dùng chung).
+
+| Phần gốc | Đã dựng |
+|---|---|
+| Cấp 150, 9 Boss theo Cấp Thế Giới (`TAB_RebornBoss`) | có; Cấp Thế Giới dùng lại của Mạnh Hơn |
+| HP chung cả server, tự hồi trong trận không tính lại vào HP chung | có, khóa dòng khi đánh |
+| 5 lượt, 3 giờ hồi 1 lượt (`TAB_GlobleValue` 10360, 10361); đánh lại cùng Boss sau 60 giây | có |
+| Thưởng tham gia mỗi trận, thưởng kích sát qua thư 71 | có |
+| Thưởng hạng tổng sát thương (`TAB_RebornBossRank`) qua thư 72 khi Boss gục hoặc 18:00 | có |
+| Hồi sinh sau 2 đến 4 giờ (`RebornCD`) | có |
+
+**QUY ƯỚC Q58**
+- Luật ghi liên server; ở đây là cả server. Kỳ tính từ 18:00 tới 18:00 hôm sau, lúc làm mới lấy lại bộ Boss theo Cấp Thế Giới hiện tại.
+- Boss gục thì phát thưởng hạng ngay rồi xóa bảng sát thương.
+- Sát thương tính theo sát thương gây ra, tối đa bằng HP còn lại của Boss.
+
+**Kiểm chứng:** `OriginalRebornIntegrationTest`.
+
+## 3bz. Suton Oshan (v251, 2026-12-23)
+
+F41 phần cuối, `OriginalOceanService`, `/api/original/ocean`, `screens/ocean.js`; dữ liệu `hvbv_ocean_export.py` → `original-ocean.json.gz` (2360 quái, nén vì lớn; `OriginalMonsterBook` đọc được `.gz`). Tiến độ lưu ở `original_mode_runs` với mode `OCEAN`.
+
+| Phần gốc | Đã dựng |
+|---|---|
+| Cấp 160, 10 tầng, mỗi tầng 3 đường 4 ải và 1 Boss | có |
+| Độ khó chốt theo lực chiến đầu tháng, cài lại 0h ngày 1 | có |
+| Đường giữa mở trước, vượt xong mới mở hai bên và Boss | có |
+| Giới hạn đội hình từng ải, Hỗn Độn tối đa 2 | có, server kiểm tra |
+| 5 lượt mỗi ngày, tối đa 15, 3 ngày cuối tháng không giới hạn; Boss không tốn lượt | có |
+| Mọi tướng ra trận phải sống mới tính vượt ải | có |
+| Chọn kỹ năng cho Boss để tăng sao, mỗi mốc sao thưởng 1 lần, JOJO hỗ trợ | có |
+| Xếp hạng từ 10 sao, theo độ khó rồi số sao | có, bảng `OCEAN` |
+| Tiệm #42 (khóa món theo số sao), tiệm SAO #44 | có, thêm thẻ trong Tiệm |
+
+**QUY ƯỚC Q59**
+- Lượt chỉ trừ khi vượt được ải lần đầu; thua không mất lượt.
+- Điểm xếp hạng = độ khó × 1000 + tổng sao trong tháng.
+- `limitType` 4 của tiệm hiểu là giới hạn trọn đời.
+- Nhân vật đứng trên bản đồ là tướng đầu đội PvE, đứng thẳng tại ải cao nhất (không dựng đoạn chạy giữa các ải).
+
+**Kiểm chứng:** `OriginalOceanIntegrationTest`.
+
+## 3ca. Viễn Chinh Bụi Sao (v252, 2026-12-23)
+
+F48, `OriginalExpedCatalog` + `OriginalExpedService`, `/api/original/exped`, `screens/exped.js`; dữ liệu `hvbv_exped_export.py` (TAB_Expedition* và bản đồ `res/maps/*.tmx`) → `original-exped.json.gz`. Tiến độ ở `original_mode_runs` mode `EXPED`. Nút vào nằm ở mép trái màn Ra Trận (UIHookFunction).
+
+| Phần gốc | Đã dựng |
+|---|---|
+| 15 bản đồ lục giác, 3 quyển, mở theo ải chính (76 trở lên) | có, vẽ đúng gạch của file tmx |
+| Đi trên bản đồ, địch chặn đường, HP hai bên giữ giữa các trận | có, đường đi do server tìm |
+| Hạ địch chọn 1 chiến lợi phẩm, cộng dồn tới khi rút lui | có, 150 loại |
+| Bệnh viện, suối hồi sinh, điện thoại mời tướng, Ninja, nút và chướng ngại, cơ quan mở cổng, bẫy tăng sức Thủ Vệ Cuối | có |
+| Song Sinh Ám Ảnh hồi sinh khi bản thể còn sống, phục binh, lính gác mở chướng ngại | có |
+| Rương mở 1 lần trọn đời, rút lui cài lại phần còn lại, địch từng hạ được bỏ qua chiến đấu | có |
+| Lời thoại bản đồ và sự kiện | có |
+
+**QUY ƯỚC Q60**
+- Mỗi trận thắng đưa ra 3 chiến lợi phẩm khác nhau, bốc theo Weight.
+- Tướng mời qua điện thoại có cấp, sao và lực chiến ngang tướng mạnh nhất của người chơi; mỗi máy bốc 1 nhóm trong u_Param.
+- Suối hồi sinh cứu tướng nguy kịch có lực chiến cao nhất. Bệnh viện và suối không cho dùng khi không ai cần.
+- Phi tiêu của Ninja trừ 25% HP tối đa nhưng chừa lại 1%.
+- Đường đi ưu tiên né bẫy và cổng; chỉ giẫm bẫy khi không còn lối khác hoặc người chơi chạm thẳng vào bẫy.
+- Rương 38 của bảng thưởng không có trên bản đồ 4 nên không tính vào tiến độ.
+
+**Chưa dựng:** hiệu ứng ModelAdd dưới chân một số địch.
+
+**Sửa kèm:** ô thưởng là mảnh tướng trong các chế độ Mạo Hiểm từng để trống icon, nay dùng ảnh đầu tướng; danh sách thưởng sao của Boss Suton Oshan từng gộp nhầm các món thành một.
+
+**Kiểm chứng:** `OriginalExpedIntegrationTest` (7 ca).
+
+## 3cb. Đấu Trường Toàn Dân (v253, 2026-12-23)
+
+F49, `OriginalNationalCatalog` + `OriginalNationalService`, `/api/original/national`, `screens/national.js`; dữ liệu `hvbv_national_export.py` → `original-national.json`. Trạng thái ở `original_mode_runs` mode `NATIONAL`. Vào từ thanh hoạt động ở Thành Chính, nút "Toàn Dân", mở cấp 50.
+
+| Phần gốc | Đã dựng |
+|---|---|
+| 63 tướng mượn, cấp, sao, thiên phú và Thần Khí theo 9 bậc | có |
+| 1, 2 rồi 3 đội theo bậc, đánh luân phiên giữ HP và hồi chiêu | có |
+| 20 hiệp, hết hiệp thì bên sát thương cao hơn thắng | có |
+| Bắt cặp theo điểm (TAB_NationalSearch), bắt cặp lại 3 lần, 180 giây tự vào trận | có |
+| Điểm công và thủ theo TAB_NationalFight, bên thủ mỗi ngày đổi tối đa 600 mỗi chiều | có |
+| Thua liền 3 trận thì công, thủ +5% | có |
+| 5 lượt miễn phí, mua thêm 15 lượt theo TAB_PurchaseTimes[17] | có |
+| Rương bậc, thưởng ngày, thưởng cuối mùa theo %, thư 51 và 52 | có |
+| Chiến báo, xem lại, thư viện tướng, danh sách người theo bậc | có |
+
+**QUY ƯỚC Q61**
+- Bản gốc là sự kiện do vận hành mở. Ở đây mỗi mùa dài một tuần: 5:00 thứ Hai đến 23:00 Chủ Nhật, mùa mới về 1200 điểm.
+- Thiếu người chơi cùng số đội thì máy bù cho đủ 30 ứng viên; người thật cùng bậc được ưu tiên.
+- Nhiệm vụ ngày do server gốc gửi nên không có trong bảng: tự đặt đánh 1/3/5 trận và thắng 1/3/5 trận, thưởng Đá Tiến Bậc.
+- Thuộc tính cộng từ cả 5 Thần Khí ở cấp của bậc; kỹ năng dùng Thần Khí chọn cho từng đội.
+- Bản ghi trận chỉ lưu đội hình và seed, xem lại thì dựng lại trận. Sửa cơ chế chiến đấu có thể làm bản ghi cũ ra kết quả khác.
+- Tên 9 bậc lấy theo Luật 78 vì cột s_Name lặp tên.
+
+**Sửa kèm (ảnh hưởng Đấu Trường, Giải Vô Địch):** thêm BalanceRound của TAB_FightGround cho các trận người với người: từ hiệp 12, mỗi hiệp hai bên tăng thêm 20% sát thương (Buffer 1112005).
+
+**Kiểm chứng:** `OriginalNationalIntegrationTest` (4 ca).
+
+## 3cc. Buff và kỹ năng chạy thẳng từ bảng gốc (v254, 2026-12-23)
+
+Kỹ năng không còn được dịch từ câu mô tả mà chạy kịch bản `TAB_Skill.s_Script` → `TAB_Trigger` → `TAB_Buffer` → `TAB_Effect`.
+
+- Xuất dữ liệu: `art-src/tools/hvbv_combat_script_export.py` → `data/original-combat-script.json`. Nạp: `CombatScript`. Chạy: `SkillScriptRunner`. Buffer thành chỉ số: `ScriptBuffs`.
+- Áp dụng cho: chiêu và tuyệt kỹ của tướng (cả dạng biến hình; quái dùng chung), thẻ Duel Disk, Tiếp Ứng, Linh Sủng, Thẻ Tarot, Máy Dẫn Lực, Thế Thân. Nội tại vẫn ở `HeroPassiveKit`, trừ 425151, 515091, 435011 nay do kịch bản lo.
+
+**Cơ chế chung**
+- Thời hạn = số hiệp, tính cả hiệp vừa gắn, hết ở cuối hiệp (`LastTime`). Rơi HP, Phục Hồi Chậm và Lời Nguyền tính ở cuối hiệp; Kết Giới Linh Hồn còn thì chia.
+- Cộng dồn theo `CoexistType`: 1 cùng buffer thì thay; 2 mỗi lần một thể (`CoexistValue` > 0 là số thể tối đa); 3 và 6 mỗi loại một thể; 5 cộng tầng tới `CoexistValue`.
+- Kháng khống chỉ xét khi `OddsType = 1`. Thanh tẩy và xóa buff theo `Flag` (3 là không thể thanh tẩy).
+- Thứ tự một đòn: trigger `[2]` → sát thương → `[41,1]` → hạ gục `[7]` → `[4,k,0,20]` từng mục tiêu → `[4,k,0,1]` một lần.
+- {Mê Hoặc}: đánh thường vào một đơn vị bất kỳ trên sân. Bỏ các số tự đặt trước đây (Đóng Băng +15% ST, bạo kích của chiêu +15%).
+- Khiên cộng nhiều lớp, mỗi lớp thời hạn riêng. `FREEZE` trên màn hình nay ghi "Giam Cầm", đúng `TAB_Buffer.Type = 56`.
+
+**Trang bị**
+- Thẻ Duel Disk: sát thương, hồi HP và tốc độ = % trong mô tả × công / HP / tốc độ của Duel Disk (`duelSpd` mới có); bỏ công thức tự đặt. `$45` = 4 đơn vị HP thấp nhất (đối chiếu `itemDescribe` thẻ 3850).
+- Tiếp Ứng: `700000 + thứ tự` theo cấp; Linh Sủng 10 / 20 / 40% theo sao. Không có gì để thanh tẩy thì vẫn hiện lượt xuất chiêu.
+- Thẻ Tarot (`TAB_TotemGrade.u_Skill`): buffer nền cả trận, đầu mỗi hiệp cộng một tầng, tối đa 10. Phẩm Thần Thoại có thêm hiệu quả riêng.
+- Máy Dẫn Lực (`TAB_OrbmentSkill`): cấp kỹ năng theo tổng cấp ngọc; ra đòn sau khi tướng hành động ở hiệp 2, 5, 8…
+- Thế Thân (`TAB_StandGrade.u_Skill`): 30 / 60% đánh thêm sau đánh thường. Kỹ năng của bậc cao thay hẳn bậc thấp.
+- Tinh luyện Ấn Ký (`TAB_RuneRefine`, `UITipsRunes.lua`): cấp 1 thay trị số dòng phẳng của ấn; cấp 2 thêm đúng 1 dòng % theo trọng số (cột mới `refine_attr`); cấp 3 cộng bậc kỹ năng một lần. Trước đây cộng cả 4 dòng và cộng bậc hai lần.
+- Thuộc tính 16, 17, 112, 120–127 tách riêng (`HeroStatsDto.Extra`): miễn vật lý, miễn ma pháp, được trị liệu, miễn giảm bạo thương, phòng ST khác thường. 121–126 chỉ có tác dụng trong `simulateVersus` (Đấu Trường, Giải Vô Địch, So Tài); PvE và đội đối thủ dựng sẵn (Xeno) gọi `simulateBattle`.
+
+**QUY ƯỚC Q62** — cấu trúc (hiệu ứng, mục tiêu, cộng dồn) theo bảng. Con số mà mô tả ghi rõ khác bảng thì theo mô tả; danh sách sửa nằm trong `hvbv_combat_script_export.py`. Ví dụ: Venom Vamdemon 255% (bảng 122%), Kaminote Blow +5% mỗi debuff, Star Platinum bậc 4 chịu thêm 5% ST.
+
+**QUY ƯỚC Q63** — Ấn Bạo Kích và Khống Chế không có dòng phẳng: tinh luyện cấp 1 nhận Công 4.746 và HP 47.756. Ấn đã tinh luyện cấp 2 trước v254 lấy dòng % cố định theo mã ấn.
+
+**Chỗ mô tả và bảng khác nhau về cấu trúc, đang theo bảng:** Thẻ Tarot 1315 và 1316 mô tả "tất cả mục tiêu của phe ta" nhưng `TAB_Trigger` chỉ gắn cho người mang.
+
+**Không làm, đúng bản gốc:** ghép Tiếp Ứng phụ (`TAB_HeartenCombination`, `TAB_Hearten.CombinationSkill`, kỹ năng 710001–710010). Client gốc không có màn hình, giao thức (`hearten_pb.lua`) hay dòng Lua nào dùng tới các bảng này.
+
+**Độ khó sau khi đổi** (46 ải chính tuyến × 3 đội mẫu, không tính nội tại và trang bị): sức mạnh cần để thắng lệch trung bình −8% đến +4% so với v253, từng ải trong khoảng −26% đến +23%.
+
+**Bảng xếp hạng:** `OriginalHeroCombatProfileService.getOwnedProfile` có `noRollbackFor`. Trước đó một người chơi có tướng hỏng dữ liệu làm mọi bảng xếp hạng trả 500 cho tất cả người chơi. Kiểm chứng: `F13OriginalTowerIntegrationTest.ranksSurviveAPlayerWithABrokenHero`.
+
+## 3cd. Thợ Săn × Thí Luyện và Thảo Phạt × Vua Kiến (v255, 2026-12-23)
+
+F50, `OriginalHunterCatalog` + `OriginalHunterService`, `/api/original/hunter` và `/api/original/antman`, `screens/hunter.js` và `screens/antman.js`; dữ liệu `hvbv_hunter_export.py` → `original-hunter.json.gz`. Trạng thái ở `original_mode_runs` mode `HUNTER` và `ANTMAN`, `score` là số ải đã vượt. Vào từ mép trái màn Ra Trận.
+
+| Phần gốc | Đã dựng |
+|---|---|
+| 1500 ải Thợ Săn, đội Ra Trận, 20 hiệp, thưởng lần đầu | có |
+| 30 lượt mỗi ngày, sau ải 600 không hạn chế | có |
+| Càn quét 2 lần mỗi ngày theo ải cao nhất đã vượt | có |
+| Sân chạy, trạng thái cắm trại khi hết lượt, "Bỏ qua bày trận" | có |
+| Tiệm #40: 120 món mở theo số ải (TAB_GoodsLimit) | có |
+| 90 ải Vua Kiến, 3 đội đều phải thắng, Buff ba hộ vệ theo ải | có |
+| 5 AVA Vua Kiến ở ải 30/45/60/75/90 | có |
+| Xếp hạng cả hai lối chơi | có |
+| Quà nạp ở tiệm, Chiến Lệnh Thí Luyện / Vua Kiến | không, thuộc sự kiện nạp tiền |
+
+**QUY ƯỚC Q64**
+- Chỉ lần thắng mới trừ lượt ngày của Thợ Săn; bảng gốc chỉ ghi "số lần khiêu chiến".
+- Hộ vệ thứ i chỉ cộng Buff cho đội địch thứ i, theo cách màn gốc xếp cột.
+- Vua Kiến dừng ở đội thua đầu tiên, vì thua một đội là không vượt ải.
+- Luật 110 nói mở sau Viễn Chinh, nút và bảng lại đòi số ải Thợ Săn (NeedLv, từ 550). Ở đây theo bảng.
+
+**Sửa kèm:** sân chạy treo máy tách sang `engine/run-field.js`, dùng chung với Ra Trận; bảng xếp hạng theo ải tách sang `screens/level-rank.js`, dùng chung với Suton Oshan; tiệm mở hàng theo mốc không còn bị cắt ở 30 món.
+
+**Kiểm chứng:** `OriginalHunterIntegrationTest` (6 ca).
+
+## 3ce. Mở khóa Viện Quân (v257, 2026-12-23)
+
+`OriginalReliefUnlockService`, `/api/original/support-vehicle/relief-unlock`, `screens/help-task.js` (`UIHelpTask`, `UISupportOpen`); số liệu ở khối `reliefUnlock` của `original-support-vehicle.json`. Trạng thái ở cột `relief_tasks_claimed`, `relief_unlocked` của `original_support_states`.
+
+| Bản gốc | Nguồn | Đã dựng |
+|---|---|---|
+| Dưới cấp 90 ẩn cả cụm Chiến Xa / Viện Quân ở màn Bày Trận | `TAB_Source[114]`, `UILine.lua` | có |
+| Từ cấp 90: xe và người bóng đen, chữ "Viện quân", chấm đỏ khi có thưởng, chạm để mở nhiệm vụ | `UILine.lua:2684-2737` | có |
+| 4 nhiệm vụ: cấp 100, Tháp 300 tầng, vượt 305 ải, Triệu Hồi Hệ 10 lần; mỗi cái 50 Kim Cương | `TAB_SupportTask`, gói rơi 29100 | có |
+| Nhận đủ 4 thưởng thì mở ô, hiện màn Viện Quân rồi hình bay về ô | `MissionCache.isRelieferOpen`, `UISupportOpen.lua` | có |
+| Cấp 130 mới cường hóa Chiến Xa, nút Chiến Xa ở túi tướng chỉ hiện khi đủ cấp và đã mở | `TAB_GlobleValue[10353]`, `UIMyHeroHelpUp.lua`, `UIMyHeroBag.lua` | có |
+| Đấu Trường Toàn Dân luôn có ô Viện Quân | `FIGHT_TYPE_10002` | có |
+
+**QUY ƯỚC Q65**
+- Tài khoản đã xếp Viện Quân, hoặc đã cường hóa / cải tạo Chiến Xa trước khi có nhiệm vụ này thì coi như đã mở.
+- Chưa mở khóa thì trong trận không có Chiến Xa. Lưu đội hình kèm Viện Quân bị từ chối; các chế độ có đội riêng và đội thủ Đấu Trường chỉ bỏ ô thứ 6.
+- Cải tạo Chiến Xa cũng cần cấp 130, vì màn cải tạo mở từ màn cường hóa.
+
+**Kiểm chứng:** `OriginalReliefUnlockIntegrationTest` (3 ca); đã chạy cả luồng trên trình duyệt với backend H2.
+
+## 3cf. Lên cấp nhân vật (v259, 2026-12-23)
+
+F51, `OriginalGrowthCatalog`, `OriginalRewardService.addPlayerExp`, `screens/growth.js` (`UILevelUp`); dữ liệu `hvbv_growth_export.py` → `original-growth.json`.
+
+- Lên mỗi cấp nhận TAB_RoleExp.HeroLvDrop: 10 Kim Cương ở cấp 2–10, cứ thêm 10 cấp thì tăng 10. Server cộng ngay lúc lên cấp.
+- Màn UILevelUp hiện cấp cũ → mới, thưởng và 2 chức năng sắp mở (TAB_Source.LevelShow). Bỏ các giải liên server chưa có.
+- `UIOpenSystem`, `UILevelRewardBox`, `UIPlayerLevelUp`, `UIOffLine` không làm: client gốc không nơi nào mở; `TAB_OpenSystem` còn là dữ liệu tiếng Trung của game khác.
+
+**QUY ƯỚC Q66** — lên nhiều cấp một lúc thì cộng thưởng từng cấp và hiện một bảng tổng.
+
+**Kiểm chứng:** `OriginalLevelRewardIntegrationTest`.
+
+## 3cg. Diễn hoạt hồi sinh và khiên kèm đòn (v259, 2026-12-23)
+
+Chỉ sửa giao diện: `battle.js` (`releaseWithRebirth`, `rebirth`, `isCastExtra`), `battle-preload.js`.
+
+| Bản gốc | Nguồn | Đã dựng |
+|---|---|---|
+| Thần Hộ, Hộ Mệnh, Bảo Hộ, Akuma: ngã xuống, `seffect_100180111` `animation_0` chạy hết ở chân, rồi mới hiện lại và có HP | `TAB_Effect` loại 96 → `TAB_EffectPerfor[1091110]`, `Hero.lua:rebirth` | có |
+| Khiên / buff / hồi máu kèm đòn sát thương (Homura `545061`) là hệ quả của đòn, không phải lần ra chiêu mới | `TAB_Trigger[54506110]` loại `{4,2,0,1}` | có |
+| Asta hồi sinh bằng động tác riêng (`TAB_EffectPerfor[51519211]`, ActionType 9) | | chưa, đang dùng hiệu ứng chung |
+
+- Thánh Linh không thấy mã diễn hoạt hồi sinh trong bảng, nên dùng chung `1091110`.
+
+## 3ch. Trận mở đầu và cốt truyện Đi Ải (v261, 2026-12-23)
+
+F52, `screens/story.js`, dữ liệu `hvbv_story_export.py` → `original-story.json`. Không có API mới.
+
+| Phần gốc | Đã dựng |
+|---|---|
+| UITheFirst: 3 trận theo kịch bản TAB_FirstFightPlay, lời thoại, câu nói trên đầu tướng, giọng đọc | có, chạy bằng màn chiến đấu chung |
+| Super Saiyan, Thần Khí Kiếm Thạch Trung kết trận | có |
+| Bỏ qua | có ở cả lời thoại lẫn trận (bản gốc chỉ hiện từ trận 3) |
+| TAB_MainStory: lời thoại trước và sau khi thắng ở ải 1, 4, 6, 8, 10 | có |
+| TAB_DueldiskStory | không: chỉ dùng cho bài tập Duel Disk của bản gốc |
+
+**QUY ƯỚC Q67**
+- Trận mở đầu chỉ hiện một lần, cho tài khoản chưa qua ải nào, chưa xem hướng dẫn Thành Chính và chưa tắt hướng dẫn. Trạng thái dùng chung với hướng dẫn tân thủ, khóa `prologue`.
+- Lời thoại là sự kiện `STORY` chèn vào danh sách sự kiện của trận ở client. Bấm Bỏ qua trận thì bỏ luôn lời thoại sau trận.
+
+**Sửa kèm:** Thợ Săn và Vua Kiến dùng đúng nền sân 6 và 142; lời thoại Suton Oshan dùng chung `openStory`.
+
+**Kiểm chứng:** diễn 3 trận mở đầu trên trình duyệt với backend H2 tới đoạn Ainz nói ở hiệp 2 trận 3.
+
+## 3ci. Rimuru ở ô Viện Quân (v260, 2026-12-23)
+
+Trước đây hiểu nhầm là Rimuru đứng trong sân thì hỗ trợ. Đối chiếu `report_63501`, `report_2075`, `UIFight.lua` (`SpecialCase = 1` → `helperskill`): Rimuru là tướng duy nhất tung chiêu ngay từ ô Viện Quân.
+
+| Lúc nào | Việc | Nguồn |
+|---|---|---|
+| Đang ở ô Viện Quân, hiệp 1, 3, 5..., tới lượt theo tốc độ | Hồi % HP tối đa; Chiến Binh / Pháp Sư tăng công, Tank / Hỗ Trợ tăng thủ theo chỉ số của Rimuru, 2 lượt, xua tan được | `TAB_Skill` 635016 |
+| Có đồng đội tử vong, tới lượt Viện Quân | Hồi sinh 1 người thay vì vào sân, mỗi trận 1 lần, từ hiệp 2 (`StartRound` 2) | 635015 |
+| Có người tử vong lần nữa | Rimuru vào sân như Viện Quân thường | `atype` 3 |
+| Ở trong sân từ đầu trận hoặc vừa vào sân | Cả đội Miễn S.Thương 2 lượt, chỉ một lần; không hồi HP, không hồi sinh | 635014 |
+
+- Số liệu chạy thẳng từ kịch bản gốc (`SkillScriptRunner.castExternal`), gọi trong `CombatEngineService` (`castRaphael`, `raphaelRevives`). Diễn hoạt 63501510 / 63501511, động tác `helper_skill`, chờ bằng `helper_holdon`. Buff công / thủ kèm hào quang `sbuff_33` (v264).
+- Hào quang buff riêng của từng tướng nằm ở `HERO_AURAS` trong `screens/battle.js` (v265, `TAB_Buffer.u_BuffEffect`): Rimuru 33, Beerus 31 (51508411), Madoka 5 (44508134), Gojo 42 (52517311). Lục Nhãn của Gojo nay có biểu tượng 5 tầng Miễn S.Thương trong 4 hiệp và tối đa 3 tầng Tăng Công, khớp `report_52517`.
+
+**QUY ƯỚC Q68**
+- Đồng đội gục ngay hiệp 1 thì Rimuru vào sân luôn, vì chiêu hồi sinh có `StartRound` 2; không có biên bản gốc cho trường hợp này.
+- Tốc độ cộng thêm của Chiến Xa có tính khi xếp lượt cho Rimuru ở ô Viện Quân.
+- Lượt Viện Quân của bản gốc nằm cuối hiệp, ở đây là đầu hiệp sau (như Q32).
+
+## 3cj. Asuka Langley: Bạo tẩu, Ấn Ký Sứ Đồ, khiên Vách Tim (v262, 2026-12-23)
+
+Bổ sung và thay phần Asuka ở mục 3av.
+
+| Bản gốc | Nguồn | Trước đây | Nay |
+|---|---|---|---|
+| Đánh thường cường hóa có động tác `superskill`, EVA hiện trên sân | `TAB_EffectPerfor[43517050]` | phát động tác đánh thường | đúng `perf.ult` |
+| Khiên Vách Tim có hình riêng, phần Bảo vệ không có hình | `TAB_Buffer[435171x1]` → `sbuff_46`; `[43517110]` | dùng khiên xanh và tia sét của Thor | đúng |
+| {Ấn Ký Sứ Đồ} hiện icon, số tầng, hình ở chân | `TAB_Buffer` Type 132, icon 132, `sbuff_47` | không hiện gì | `StatusEffectType.APOSTLE_MARK` |
+| Tỉ lệ, giảm kháng bạo, % nổ của Bạo tẩu theo cấp kỹ năng 3 | `TAB_Trigger[435175x0]` | lấy nhầm theo cấp nội tại 4 | theo cấp kỹ năng 3 |
+| Từ 8 tầng: đòn Bạo tẩu kế tiếp kích nổ trước khi trúng | `TAB_Trigger[435175x0]` mốc `[2]`, điều kiện `{132, 8}` | nổ ngay khi đủ 8, kể cả do bị đánh | đúng |
+| Tối đa 10 tầng | `CoexistValue` 10 | 8 | 10 |
+| Không có màn biến hình | `TAB_Buffer[435173x0]`, `IsShow` 0 | tự thêm động tác, rung màn | chỉ hiện chữ |
+
+- Mô tả kỹ năng 435173 ghi "3 mục tiêu ngẫu nhiên", mô tả đòn 435175x ghi "hàng có số người nhiều nhất". Đang theo 3 mục tiêu ngẫu nhiên, vì mã `$17` ở mọi kỹ năng khác đều là 3 mục tiêu ngẫu nhiên.
+
+**Kiểm chứng:** `AsukaCombatTest` (4 ca); đã xem Vách Tim, Bạo tẩu, ấn ký và lúc nổ trên trình duyệt bằng trận mẫu.
+
+## 3ck. Chat riêng và danh sách đen (v263, 2026-12-23)
+
+`PrivateChatService`, `/api/chat/private`, `/api/chat/blocks`, `screens/chat.js` (thẻ "Chat riêng" của UIChat), `screens/friends.js` (thẻ thứ 4 của UIFriend), `screens/player-detail.js`. Bảng mới `chat_blocks`; `chat_messages` thêm cột null được `receiver_id`, `seen`, `hidden_by_sender`, `hidden_by_receiver`.
+
+| Phần gốc | Đã dựng |
+|---|---|
+| Hàng đầu người đã nhắn, khung tin, xóa cuộc trò chuyện, chấm đỏ tin chưa đọc | có |
+| Mở từ danh sách bạn, từ Chi tiết người chơi | có |
+| Cấp 10, chênh không quá 30 cấp, ải 131 hoặc VIP3 (TAB_Chat[5], TAB_GlobleValue 10055, 10170, 10171), giữ 50 tin | có |
+| Danh sách đen 100 người, chặn thì hủy bạn bè | có |
+| Chat liên server, cùng tỉnh, báo cáo người chơi | không |
+
+**QUY ƯỚC Q69**
+- Bạn bè nhắn cho nhau chỉ cần cấp 10; các điều kiện còn lại dành cho người lạ, để chống làm phiền.
+- Chặn là một chiều: mình không thấy tin của họ ở mọi kênh, họ không nhắn và không kết bạn với mình được.
+- Xóa cuộc trò chuyện chỉ ẩn ở phía mình.
+- Lời mời đã gửi chuyển sang thẻ Lời mời, nhường thẻ thứ 4 cho danh sách đen như bản gốc.
+- CSB không có nút chat ở Chi tiết người chơi (mã gốc gọi `Button_sparring_0`), nên dựng thêm nút "Nhắn tin" cạnh So tài.
+
+**Kiểm chứng:** `PrivateChatIntegrationTest` (3 ca), `Group3SocialApiIntegrationTest`.
+
+## 3cl. Nối tiến độ chế độ mới, liên server, mảnh nhỏ (v266, 2026-12-23)
+
+**Huy Hiệu Thợ Săn (`TAB_MainQuestAdv`) đọc đúng nguồn, bỏ quy đổi ở Q21 điểm 1:**
+
+| Loại | Nhiệm vụ | Nguồn |
+|---|---|---|
+| 28 | Khiêu chiến Thánh Điện | bộ đếm tích lũy 28 |
+| 39 | Mê Cung Ảo Cảnh | tầng cao nhất (`original_mode_runs` MAZE); việc "vượt 1 tầng" tính khi đã sang tầng 2 |
+| 60 | Khiêu Chiến Giới Hạn | ải cao nhất (`OriginalTrialState.maxLevel`); việc "tham gia 1 lần" tính bộ đếm 8 |
+| 105 | Thợ Săn x Thí Luyện | ải cao nhất (HUNTER) |
+| 106 | Tiêu Kim Cương ở tiệm | bộ đếm 106, bỏ ước lượng 100 KC mỗi lần mua |
+| 107 | Phụ bản EXP | bộ đếm 107 mới (trước đếm chung mọi phụ bản) |
+| 111 | Viễn Chinh vượt N bản đồ | số bản đồ mở hết rương, ghi khi mở rương và khi vào màn |
+| 114 | Mua Vàng | bộ đếm 114 (trước cộng cả phụ bản Vàng) |
+
+`TAB_MainTask` loại 82: tham số 2 là phụ bản EXP, còn lại là phụ bản Vàng. Nút "Đi ngay" trước phát sự kiện không ai nghe nên không chuyển màn; nay mở đúng màn.
+
+**Liên server ("Sắp ra mắt"):** Võ Đạo ở Thành Chính, Guild Chiến, Xếp hạng liên server, kênh Liên SV trong Chat, các nguồn 68/96/115/121/154/163/340/343/374/375 ở "Cách nhận". Tiệm Võ Đạo vẫn mở vì Điểm Võ Đạo nhận được từ Giải Vô Địch.
+
+**Mảnh nhỏ:** vòng sáng dưới chân thủ vệ Viễn Chinh (`ModelAdd` → `sbuff_21`, `sbuff_33`); tiệm mỗi ô một món bày đủ hàng (Đổi Thứ Nguyên 53 món).
+
+**QUY ƯỚC Q70**
+- Người đã nhận thưởng theo cách tính cũ giữ nguyên phần thưởng; nhiệm vụ chưa nhận tính lại theo nguồn đúng nên số đang hiện có thể giảm.
+- Báo cáo người chơi không làm: nút gốc luôn xám và hàm xử lý rỗng (`UIChatAdd:reporting`).
+- Đánh bán tự động (BL-47) không làm: bản gốc không có, trận do server tính xong rồi phát lại.
+
+**Kiểm chứng:** `HunterBadgeModeProgressIntegrationTest` và các bộ test Viễn Chinh, Mê Cung, nhiệm vụ, phụ bản, tiệm.
+
+## 3cm. Sự kiện có đủ số liệu trong APK (v268, 2026-12-23)
+
+`OriginalEventCatalog/Service/ApiController`, `OriginalPrivilegeService`, `screens/events.js`, `original-events.json.gz` (xuất bằng `art-src/tools/hvbv_event_export.py`). Tiến trình lưu ở `original_mode_runs` (`EVENT_GIFT`, `EVENT_TRAINING`, `EVENT_THOUSAND`, `PRIVILEGE`), không thêm bảng. Danh sách toàn bộ sự kiện gốc và phần còn thiếu: `docs/SU_KIEN_HVBV.md`.
+
+| Sự kiện | Bảng gốc | Luật |
+|---|---|---|
+| Mạnh Hơn (502, cấp 30) | `TAB_ExtraGift` 57 dòng | 8 loại, mỗi loại 7 gói mua lần lượt bằng Kim Cương, cài lại mỗi ngày; loại Bồi dưỡng có gói miễn phí lúc 0h, 12h, 18h |
+| Huấn Luyện Cực Hạn (6001, cấp 20) | `TAB_ExtremeTraining` 14 ải × 3 boss | Ải i mở và hết hạn theo giờ trong bảng, hạ lần lượt Thường, Khó, Ác Mộng; 20 hiệp, nền trận 106 |
+| Rút 1000 (6008, cấp 9) | `TAB_Thousand` | Mỗi vòng rút 3 lượt × 10 tướng, giữ một lượt; nhận khi đủ cấp của vòng |
+| Đặc quyền Lịch Luyện (501, cấp 6) | `TAB_ActivityChargegift` 22004, 22005; `TAB_GlobleValue` 10037, 10038; `TAB_RandType` 4, 5 | 980 / 1.980 KC, vĩnh viễn: lượt làm mới trả phí thứ 1 chắc chắn có nhiệm vụ Tím, thứ 3 chắc chắn có nhiệm vụ Cam |
+
+**QUY ƯỚC Q71**
+- Huấn Luyện Cực Hạn tính giờ riêng cho từng người, từ lần đầu mở màn (server gốc mở theo lịch chung).
+- Rút 1000: cặp `u_Drop` đọc là 1 tướng ở nhóm 5★ và 9 tướng ở nhóm 3–4★. Chỉ mở các vòng tới cấp nhân vật tối đa 200; số lượt hiện trên bảng vẫn tính theo 1.020 của bản gốc.
+- Lượt rút ở Rút 1000 không tính vào nhiệm vụ triệu hồi (Luật 91).
+- Các sự kiện nằm sau một nút "Sự Kiện" ở Thành Chính (bản gốc mỗi sự kiện một nút) để không che bản đồ.
+- Sáu đặc quyền còn lại bán bằng tiền thật, APK không có giá nên chưa làm.
+
+**Kiểm chứng:** `OriginalEventIntegrationTest` (4 ca), `F16OriginalRisksIntegrationTest`.
+
+## 3cn. Làm mới mọi cửa hàng trong Tiệm (v269, 2026-12-23)
+
+**QUY ƯỚC Q72** (chủ dự án yêu cầu, khác bản gốc: `TAB_Shop` chỉ cho tiệm 1, 3, 7 làm mới)
+- Cả 17 thẻ của màn Tiệm (tiệm 1–8, 14, 19, 23, 38, 39, 42, 44, Hiếm 9001 và Tiệm Xu Bang) làm mới riêng từng tiệm: 100 lượt mỗi ngày, 20 Kim Cương mỗi lượt. Tiệm 3 và 7 trước đây tốn Xu Hồn / Điểm Tầm Bảo, nay cũng 20 Kim Cương.
+- Làm mới là bày lại hàng: hạn mua ngày, tuần, tháng của tiệm đó tính lại từ đầu. Hàng giới hạn trọn đời (`LimitType` 4) và món theo tuần 696 của Tiệm Điều Trả không tính lại.
+- Tiệm Cung Hades (21, 22) và Tiệm Thí Luyện (40) nằm ngoài màn Tiệm nên không có nút này.
+- Lượt làm mới Tiệm Xu Bang đếm chung ở `shop_refresh_json` với mã 9002.
+
+**Kiểm chứng:** `ShopRefreshIntegrationTest` (3 ca), `F11OriginalTreasureAndLuckyIntegrationTest`.
+
+## 3co. Đặc quyền, thẻ và gói quà bán bằng Kim Cương (v270, 2026-12-23)
+
+`EventStoreCatalog`, `OriginalPrivilegeService`, `/api/original/events/store`, `screens/events.js` (`openPrivileges`, layout UIRechargeTitle), dữ liệu `static/classic/data/event-store.json`. Sửa giá hoặc nội dung chỉ cần sửa tệp JSON.
+
+| Đặc quyền | Hiệu lực (`TAB_Vip` loại 2–8) |
+|---|---|
+| Tốc chiến | +2 lượt miễn phí, +5 lượt mua mỗi ngày |
+| Hỗn Loạn | +2 lượt miễn phí (cộng ngay khi mua), +8 lượt mua |
+| Bàn Cờ | +1 xúc xắc mỗi 0h và 12h, +6 lượt mua |
+| Triệu Hồi / Giám Định | mỗi ngày 2 Vé Triệu Hồi Cao Cấp / 2 Thẻ Di Tích |
+| Lịch Luyện Cao Cấp / Hào Hoa | như mục 3cm, vĩnh viễn |
+
+**QUY ƯỚC Q73** (chủ dự án cho tự đặt, khung 5.000–10.000 KC)
+- Mọi gói nạp tiền thật của bản gốc đổi thành Kim Cương. Hai đặc quyền Lịch Luyện giữ giá gốc 980 / 1.980 KC.
+- Đặc quyền có hạn 30 ngày (bản gốc Triệu Hồi và Giám Định chỉ 7 ngày) cho xứng giá. Mua khi còn hạn thì cộng dồn ngày.
+- Thẻ Tháng 5.000, Bạch Kim 10.000, ba Thẻ Tuần 5.000: phải vào nhận mỗi ngày, bỏ ngày nào mất ngày đó.
+- Gói quà giới hạn theo tuần, tháng hoặc một lần; nội dung quy theo giá Kim Cương của `TAB_ExtraGift` và các tiệm, lời khoảng 1,3–2 lần.
+- Đặc quyền Tiếp Ứng (Độ Thiện Cảm Emilia) không bán vì Emilia đã mở sẵn (Q14).
+
+**Kiểm chứng:** `OriginalEventIntegrationTest` (6 ca), các bộ test Hỗn Loạn, Bàn Cờ, chính tuyến, Lịch Luyện.
+
+## 3cp. Sự kiện theo mốc và sự kiện quay thưởng (v271, 2026-12-24)
+
+**Theo mốc:** `EventGoalCatalog`, `EventGoalService`, `/api/original/events/goals`, `openEventGoals` trong `screens/events.js`, dữ liệu `event-goals.json` (28 sự kiện). Dùng chung một khung cho các màn UIActivityTitle*. Tiến độ là phần tăng thêm của bộ đếm nhiệm vụ kể từ lần đầu vào game trong kỳ.
+
+**QUY ƯỚC Q74** (chủ dự án cho tự đặt mốc và quà)
+- Luôn mở: Quà Tăng Cấp, Tiêu KC Mỗi Ngày, Đổi Hạn Giờ; Mục Tiêu 7 Ngày mở 10 ngày từ lúc đạt cấp.
+- Xoay vòng 4 tuần, mỗi tuần 3 sự kiện; thêm một chủ đề Đoạt Bảo trong vòng 12 tuần. Tuần tính từ 0h thứ Hai giờ Việt Nam.
+- Sự kiện tích nạp của bản gốc đổi thành tích tiêu Kim Cương (cột mới `gems_spent`, cho phép rỗng).
+
+**Quay thưởng:** `EventPlayCatalog`, `EventPlayService`, `/api/original/events/play`, `screens/event-play.js`; phần bảng gốc ở `original-events.json.gz`, giá và quà ở `event-play.json`.
+
+| Sự kiện | Theo bản gốc | Tự đặt (QUY ƯỚC Q75) |
+|---|---|---|
+| 1067 Xem Bói | 28 ô, tỉ lệ, ô ×N thắp thêm N ô, giải lớn 10–40 ô, 500 điểm mở rương (`TAB_ActivityLottery`, `TAB_ActivityLotteryTimes`, `TAB_GlobleValue` 10425–10429) | Thủy Tinh Xem Bói 50 KC, 100 viên/ngày |
+| 1066 Luân Hồi | giá = chênh lệch giá trị × (1 + bản thể đã dùng), tối thiểu 20 (`TAB_ActivityHeroExchange`, 10436–10438) | 1183 giá 100 KC, 200 cái/ngày; mỗi tháng 6 tướng đích giá trị từ 100; nguồn 5★–13★, không khóa, chưa làm Kế Hoạch Hoàn Thiện. Giữ nguyên sao, cấp, bậc, trang bị |
+| 1030 Lật Thẻ | 9 mẫu bàn, 7 tổ hợp trúng, 4 hạng (`TAB_ActivityHeartenCard`, `TAB_ActivityHeartenPrice`) | 50 KC một thẻ, 20 bàn/ngày, cài lại 20 KC tối đa 100 lượt; mẫu bốc đều nhau |
+| 6004 Lật Trứng | 35 ô, chọn trước quà lớn, 18 chủ đề | 80 KC một ô, 5 vòng/ngày, đổi chủ đề mỗi tuần |
+| 1040 Cầu Nguyện | chọn tướng, có mốc chắc chắn | 200 KC một lượt; 5★ 6% (một phần tư là tướng chọn), 10 lượt chắc 5★, 100 lượt chắc tướng chọn; 6 tướng mỗi tuần |
+
+**Kiểm chứng:** `EventGoalIntegrationTest` (4 ca), `EventPlayIntegrationTest` (6 ca).
+
+## 3cq. Đơn Ước Nguyện, Quẻ, Quà Mừng, Game Quốc Vương (v273, 2026-12-24)
+
+`EventBoardCatalog`, `EventBoardService`, `/api/original/events/play`, `screens/event-board.js`, dữ liệu `event-play.json`. Thêm hai sự kiện đếm tướng vào `event-goals.json`: Tăng Sao Có Quà (1064), Sự Kiện Thu Thập (1047).
+
+| Sự kiện | Theo bản gốc | Tự đặt (QUY ƯỚC Q76) |
+|---|---|---|
+| 6002 Đơn Ước Nguyện | chọn năm món, chốt rồi không đổi, đủ điểm thì nhận, ngày cuối mua bù; 24 chủ đề lễ | kỳ một tuần; điểm từ nhiệm vụ hằng ngày thay cho vật phẩm rơi khi treo máy; mốc 30 / 90 / 180 / 300 / 450; mua bù 20 KC một điểm |
+| 6003 Quẻ | tám quẻ bốn hạng (1, 1, 3, 3), có mốc chắc chắn, có làm mới | 80 KC một lượt, 50 lượt chắc Quẻ Cực Phẩm, 3 lần làm mới miễn phí rồi 20 KC, tối đa 100 |
+| 6009, 1058 Quà Mừng | mười món xếp tháp, rút không lặp, lượt đầu miễn phí | tổng 3.150 KC cho cả mười món, làm mới mỗi tuần |
+| 1062 Game Quốc Vương | tám quân, Quốc Vương được giữ lại, thưởng theo số Quốc Vương | 20% mỗi quân, ba ván một ngày, hai lượt miễn phí rồi 60 KC |
+
+**Kiểm chứng:** `EventBoardIntegrationTest` (5 ca).
+
+## 3cr. Rà từng tướng 5 sao (v274–v278, 2026-12-24)
+
+Đối chiếu script, `TAB_Trigger`, `TAB_Buffer`, `TAB_Effect`, mô tả mọi cấp, Vũ Khí Độc Quyền và biên bản `report_*` của 64 tướng 5 sao. Kế hoạch và phần còn lại: `docs/KE_HOACH_RA_TUONG_5_SAO.md`.
+
+**Chung cho mọi tướng**
+- Đòn chia sát thương (`TAB_Effect` Type 101 `{19, trần, phạm vi}`): phạm vi 1 = mọi địch (Gilgamesh `425023`), 2 = cùng hàng dọc (Songoku `51502x`). Tính một lần trên mục tiêu chính `$1`, mọi con chịu cùng con số và cùng bạo kích (report_1065, 1068, 1061).
+- Buff chính xác +200% (`TAB_Effect[108200]`) có hiệu lực trước lúc xét né của mục tiêu đầu tiên.
+- Mọi mục tiêu đều né thì vẫn có sự kiện ra chiêu (sát thương 0, "nhưng bị né").
+- `battle.js`: phần kèm của chiêu bị sự kiện khác chen giữa (Bảo Vệ, Ấn Ký Sứ Đồ, biến hình...) chỉ hiện buff, không diễn lại chiêu (`lastCast`); hai chiêu khác tên liền nhau không gộp.
+- Hiệu ứng "khi tấn công" (trigger `{2}`: Angemon, Athena, Rei, Sebastian, Sesshomaru, Akame, DIO) gắn trước khi tính sát thương nên chính đòn đó đã hưởng; sự kiện vẫn hiện sau đòn (`HeroPassiveEngine.beforeHit`).
+- Hiệu ứng phủ kín sân (Kaguya, Yhwach, Gojo...) che luôn thanh máu như `Panel_up_effect_layer` z 999 của bản gốc (`SpineStage.onScreenFilled`).
+- Chờ hiệu ứng chỉ tới lúc hết hình (`animVisibleEnd`): Railgun của Mikoto tắt ở 0,7 giây nhưng clip dài 3,2 giây, trước đây cả sân đứng yên chờ.
+
+| Tướng | Trước | Nay |
+|---|---|---|
+| Gilgamesh | Enuma Elish đánh 1 hàng dọc; buff công chỉ phát đầu trận; khiên hiện là Khiên Lửa | mọi địch; Viện Quân vào sau cũng nhận, Gilgamesh gục thì hiệp sau hết; {Dáng Dấp Vương Giả} (`KING_GUARD`, sbuff_34) |
+| Gojo | Lĩnh Vực tăng sát thương cho cả đội | chỉ cho Gojo (`TAB_Trigger[525174]` đích 2, Type 57); chữ nổi trên địch hiện màu debuff |
+| DIO, Akame | Nội Thương / Trầm Mặc của nội tại bỏ qua kháng khống | tính Khống Chế và Kháng Khống Chế (`OddsType` 1) |
+| DIO | Nội Thương thanh tẩy được | không thể thanh tẩy (cờ 0); của Akuma vẫn thanh tẩy được |
+| Ishtar | Viện Quân vào sau không có {Vương Miện Lấp Lánh} | có |
+| Hades | Vũ Khí Bậc 4 vẫn bị {Suy yếu} | hết |
+| Iori | Yatagarasu +10% bạo kích ở mọi cấp | +10% / +15% / +20% từ Lv.3 |
+| Yhwach | hút 20% công mỗi đồng đội, đồng đội không mất gì | hút 10%, đồng đội mất 5% |
+| Sasuke | Viêm Độn kích hoạt truy kích | không |
+| Kuroki Gai | không bao giờ được +35% Choáng lên địch Thiêu Đốt | có |
+| Madoka | +10% trị liệu mỗi Ấn Ký Linh Hồn | +15% |
+| Angemon | Cấm Trị Liệu 100% ở Lv.1, Lv.2 | 60% / 80% |
+| Tsunade | sát thương phải chịu Lv.4–8 dừng ở 31–35% | 32–40% |
+| Rem | nội tại tăng bạo kích 2 người ở mọi cấp | từ Lv.2 là 3 người |
+| Rei | tốc độ và công có thể vào hai nhóm khác nhau | cùng 2 người (report_1086, 1117) |
+| Hiei | không ưu tiên địch {Mất HP} | có |
+| Titania | phản kích 80% công | 100% |
+
+**QUY ƯỚC Q77** — ba chỗ bảng và mô tả lệch, đã phân xử:
+- Yhwach `615034`: theo bảng. `TAB_Effect[61503431]` = `{3,3,100,20000}{2,1,19,500}`: mỗi đồng đội mất 5% công, Yhwach nhận 200% phần đó = 10% công của họ; mô tả "10% x2" đã tính sẵn hệ số 2. `report_61503`: sát thương Kurumi còn đúng 0,9500 lần sau khi bị thu hồn; Yhwach tăng 1,159 lần nhờ Ishtar và Kurumi (nếu là 20% thì riêng Kurumi đã hơn mức này). Trước đây code cộng 20% và không trừ công đồng đội.
+- Esdese `225161` Lv.4–8: theo bảng (62 / 65 / 67 / 70 / 72%). 69 / 70 kỹ năng có tỉ lệ tăng theo cấp ghi số tăng trong mô tả, riêng Esdese chữ đứng yên ở 60%, tức mô tả chưa cập nhật.
+- Iori `515153` Lv.1–2: theo mô tả (10% / 15%, từ Lv.3 là 20%) như Q62. Bảng cho mọi cấp chung buffer `51515310`; exporter tách buffer riêng và ghi vào `scriptFixes`. Các biên bản chỉ có Iori Lv.3 nên không kiểm chứng được Lv.1–2 trên server gốc.
+
+**Buff và debuff (v278):** đối chiếu 239 buffer hiện hình của 64 tướng, danh sách và các lỗi đã sửa ở `docs/DOI_CHIEU_BUFF_5_SAO.md`. Tên trạng thái đổi về `TAB_Buffer.s_Show`; buff cùng loại mà chiêu có tên, icon, hình riêng thì khai trong `SKILL_BUFF_LOOK` (`battle.js`).
+
+**Cỡ và chỗ đặt hình buff (v279):** theo `Hero:changeBuffEffectPoint` (`Hero.lua` 2380–2420): hình `sbuff_*` là con của skeleton tướng nên cỡ bằng cỡ tướng (0,30), đặt đúng `BuffPoint` (1 đầu, 2 thân, 3 chân), không dịch thêm. Trước đó 11 trạng thái (Khiên, Khiêu Khích, Bị khiêu khích, Choáng, Trầm Mặc, Thiêu Đốt, Mất HP, Nội Thương Mất HP, Trúng Độc, Lời Nguyền, Cấm Trị Liệu) bị thu nhỏ 13–43%, đa số còn bị dịch chỗ; hào quang Hình thái Ác Ma của Asta nhỏ 8%. `STATUS_META` không còn `sc`, `dx`, `dy`. Lời Nguyền vẫn một hình, ở chân. Chưa làm: quái có `Size` 125 / 150 (`TAB_Monster` 7 con, `TAB_MonsterEX` 260 con) web vẫn vẽ cỡ 100 (chủ dự án quyết định không làm).
+
+**Hiệu ứng trong trận (v280),** đối chiếu cỡ, chỗ đặt, chiều lật và lớp với `Hero.lua`, `Weapon.lua`, `Hearten.lua`, `UIFight.lua`:
+
+| Chỗ | Trước | Nay (theo bản gốc) |
+|---|---|---|
+| Cánh Bổ Hoàn (`Hero:addAidEffect`) | không có | hiệp 1, trước lượt đầu: tướng có `TAB_AidProject.Round` > 0 xòe cánh sau lưng một lần; mức 1–3 `uieffect_187`, 4–6 `uieffect_246`. BE gửi `BattleUnitSnapshotDto.aidRound` |
+| Vòng Chiến Xa mở trận (`uieffect_241`) | hai phe chồng nhau giữa sân, cỡ 0,95 | mỗi phe một bên (360 ± 200, 1040), cỡ 1, chạy hết mới đánh |
+| Hình buff bám theo tướng | nổi trên mọi tướng | nằm sát tướng mang buff, tướng đứng trước che được (`attach` trong `spine-stage.js`) |
+| Lớp hiệu ứng chiêu | trúng đòn đè lên khởi phát, cảnh nền nằm dưới | trúng đòn < khởi phát < cảnh nền (5 / 990 / 999) |
+
+Hình chiêu, đạn, trúng đòn, Thần Khí, Tiếp Ứng: cỡ và chỗ đặt đã khớp. Khác bản gốc và giữ nguyên: hồi máu không có `u_HitEffect` web vẫn hiện `seffect_24510110111`.
+
+**Diễn nhầm buff thành đòn (v281):** cho 4.352 trận thử (96 tướng) chạy qua bộ phát biên bản của `battle.js`, ghi lại mọi lần diễn chiêu rồi so với `TAB_Effect.PerforID`.
+
+| Chỗ | Trước | Nay (theo bảng) |
+|---|---|---|
+| Homura chiêu 3, nhánh hồi máu (`54506338`) | diễn nhánh đánh, nổ giữa đội địch | `54506315`, ở đội mình |
+| Sát thương kèm thêm Type 41 (Orochi, Luffy, Iori, Asuna, Shinsuke), đòn lan Mikasa (103), trảm sát Sesshomaru (107): `PerforID = 0` | mỗi mục tiêu thêm một cú đánh thường | chỉ nhảy số |
+| Iori {Banned} | đánh thường lần nữa | `51515410` |
+| Lelouch Freyja | hình của chiêu 1 / chiêu 3 | `42515410` |
+| Kaguya trì hoãn tử vong | chỉ có chữ | `64502410` |
+| Yhwach {Khắc Ấn Chữ Thánh} | chỉ có chữ | `61503410` |
+| Phần buff đi kèm khi Gojo truy kích chen giữa chiêu (Kaguya, Sasuke) | diễn lại cả chiêu cho đội mình | chỉ hiện buff (`lastCasts` nhớ theo từng tướng) |
+| Mốc sự kiện trùng khung cuối clip | runtime Spine bỏ qua (sai số float32), 73 clip | được phát (`spine-stage.js`) |
+
+**Chia sát thương của Belldandy và Thor (v282):** trong biên bản gốc phần chia (`44506331`, `43513410`) mang `byeffectid` = đòn gốc, client trừ máu cả đội ngay nhịp trúng đòn (`Hero:runChufaEffectById`) và chỉ nhảy số.
+
+| Chỗ | Trước | Nay |
+|---|---|---|
+| Thứ tự sự kiện (`applyDirectDamage`) | phần chia và phản ứng của người gánh ghi trước đòn gốc | ghi ngay sau đòn gốc; số liệu trận không đổi |
+| Phát trận (`gatherShares` trong `battle.js`) | gặp phản ứng (Khiên Lửa, Ấn Ký, Mất HP...) là xả phần chia, từng tướng một | cả đội nhảy số cùng nhịp trúng đòn, phản ứng dồn ra sau |
+| Rơi HP cuối hiệp có chia | từng tướng một | cùng một nhịp |
+| Người gánh | nổ hình trúng đòn, đạn bay tới, nhảy chữ tên buff | chỉ nhảy số |
+| Thanh máu | có lúc nhảy ngược lên giữa đòn | chỉ giảm |
+
+Video ghi trước v282 giữ cách phát cũ (`sharesFollow`).
+
+Diễn hoạt thêm nằm ở `extra_pids` của `hvbv_classic_effects.py`. Chưa làm: nhịp phụ trong chuỗi đòn của Mikasa (`11512311`, `11512312`), Akuma (`33508115`), Yhwach (`61503315`).
+
+**Kiểm chứng:** `FiveStarHeroAuditTest` (18 ca); phát lại trận mẫu của đủ 64 tướng trên Chrome và xem ảnh chụp từng chiêu: 0 ảnh thiếu, 0 lỗi JS.
+
+## 3cs. Lực chiến gồm Viện Quân ở mọi nơi (v277, 2026-12-24)
+
+Lực chiến đội = tướng trên sân + Viện Quân, một nguồn là `TeamBuild.totalPower`; trong biên bản trận là `BattleReportDto.teamPower(phe)`, client cộng bằng `sidePower` (`battle.js`).
+
+| Chỗ sai | Trước | Nay |
+|---|---|---|
+| Thanh VS trong mọi trận (So tài, Đấu Trường, ải…) | chỉ cộng `initialUnits` | cộng cả `playerReinforcement` / `enemyReinforcement` |
+| Video | lưu thiếu Viện Quân | đủ; video cũ tự sửa số khi có người xem lại |
+| Đánh ải và các API trận đời cũ | gắn thưởng thì rơi Viện Quân, Chiến Xa khỏi biên bản | `BattleReportDto.withRewards` giữ nguyên mọi trường |
+| `RunTeamService.build`, Đấu Trường Toàn Dân | không cộng Viện Quân | có |
+
+**Kiểm chứng:** `FormationPowerPreviewIntegrationTest` (sảnh = bày trận = So tài hai phe = video = đánh ải).

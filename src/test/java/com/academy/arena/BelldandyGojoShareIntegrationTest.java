@@ -80,9 +80,9 @@ class BelldandyGojoShareIntegrationTest {
             if (e.round() > ev.get(barrierIdx).round()) break; // barrier lasts this round for sure
             if (!"Thuật thức Phản Chuyển-Hách".equals(e.skillName()) || e.type() == BattleEventType.DAMAGE_SHARED) continue;
             countersWhileBarrier++;
-            // recipient events are emitted right before the counter event
+            // recipient events are emitted right after the counter event
             boolean shared = false;
-            for (int j = i - 1; j > barrierIdx && ev.get(j).type() == BattleEventType.DAMAGE_SHARED || (j > barrierIdx && ev.get(j).type() == BattleEventType.DEATH); j--) {
+            for (int j = i + 1; j < ev.size() && (ev.get(j).type() == BattleEventType.DAMAGE_SHARED || ev.get(j).type() == BattleEventType.DEATH); j++) {
                 if (ev.get(j).type() == BattleEventType.DAMAGE_SHARED && "Kết Giới Linh Hồn".equals(ev.get(j).skillName())) shared = true;
             }
             if (shared) sharedCounters++;
@@ -121,8 +121,9 @@ class BelldandyGojoShareIntegrationTest {
         for (int i = 0; i < ev.size(); i++) {
             BattleEventDto e = ev.get(i);
             if (e.type() != BattleEventType.DAMAGE_SHARED || !"Tia Chớp Hiệp Trợ".equals(e.skillName())) continue;
-            BattleEventDto hit = ev.subList(i + 1, ev.size()).stream()
-                    .filter(x -> x.type() != BattleEventType.DAMAGE_SHARED && x.type() != BattleEventType.DEATH).findFirst().orElseThrow();
+            int source = i - 1;
+            while (ev.get(source).type() == BattleEventType.DAMAGE_SHARED || ev.get(source).type() == BattleEventType.DEATH) source--;
+            BattleEventDto hit = ev.get(source);
             double thorSelfDr = thorUnit.getThorAssistSpec().selfDamageReduction();
             long expectedThor = Math.round(hit.amount() * (1.0 - thorSelfDr));
             assertTrue(Math.abs(e.amount() - expectedThor) <= 2,

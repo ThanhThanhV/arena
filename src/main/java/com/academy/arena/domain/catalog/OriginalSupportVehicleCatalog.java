@@ -57,6 +57,9 @@ public class OriginalSupportVehicleCatalog {
 
     /** {@code TAB_SupportAtt[mã sao]} → {@code TAB_Buffer 201001..201011}: % công toàn đội theo cấp sao tướng Viện Quân. */
     private final NavigableMap<Integer, Long> reliefAtkBpsByStar;
+    private final List<OriginalMissionCatalog.MainTask> reliefTasks;
+    private final int reliefNeedLevel;
+    private final int strengthenNeedLevel;
     private final List<UpgradeDef> upgrades;
     private final Map<Integer, UpgradeDef> upgradeByLv;
     private final List<ReformDef> reforms;
@@ -119,7 +122,29 @@ public class OriginalSupportVehicleCatalog {
             reliefAtk.put(n.path("star").asInt(), n.path("atkBps").asLong());
         }
         this.reliefAtkBpsByStar = Collections.unmodifiableNavigableMap(reliefAtk);
+
+        JsonNode unlock = root.path("reliefUnlock");
+        this.reliefNeedLevel = unlock.path("needLevel").asInt();
+        this.strengthenNeedLevel = unlock.path("strengthenNeedLevel").asInt();
+        List<OriginalMissionCatalog.MainTask> tasks = new ArrayList<>();
+        for (JsonNode n : unlock.path("tasks")) {
+            tasks.add(new OriginalMissionCatalog.MainTask(n.path("id").asInt(), n.path("type").asInt(), readInts(n.path("params")),
+                    n.path("progress").asInt(), n.path("dropId").asInt(), n.path("desc").asText(), n.path("jump").asInt()));
+        }
+        if (tasks.isEmpty() || reliefNeedLevel <= 0 || strengthenNeedLevel <= 0) {
+            throw new IllegalStateException("original-support-vehicle.json thiếu phần reliefUnlock");
+        }
+        this.reliefTasks = List.copyOf(tasks);
     }
+
+    /** {@code TAB_SupportTask}: nhiệm vụ mở khóa Viện Quân. */
+    public List<OriginalMissionCatalog.MainTask> reliefTasks() { return reliefTasks; }
+
+    /** {@code TAB_Source[114].NeedPlayerLv}. */
+    public int reliefNeedLevel() { return reliefNeedLevel; }
+
+    /** {@code TAB_GlobleValue[10353]}: cấp người chơi để cường hóa, cải tạo Chiến Xa. */
+    public int strengthenNeedLevel() { return strengthenNeedLevel; }
 
     private static List<Pair> readPairs(JsonNode arr) {
         if (arr == null || !arr.isArray()) return List.of();

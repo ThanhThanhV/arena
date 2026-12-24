@@ -6,13 +6,15 @@ import { closeAllHvbvScreens, hasHvbvUi, hasOpenHvbvScreen, mountHvbvScreen, pre
 import { AudioEngine, openAudioSettings, playBgm, playButtonClick } from './engine/audio.js';
 import './engine/icon-pack.js';
 import { GameApi } from './core/api.js';
+import { addDot } from './core/mode-ui.js';
 import { initGuide, isGuideActive, triggerFeatureGuide } from './core/guide.js';
 import { registerAllFeatureGuides } from './core/guide-catalog.js';
 import { initJourney, isJourneyGuiding } from './core/journey.js';
-import { fmtCompact, refreshHeader, refreshState, showToast, state } from './core/state.js';
+import { crossServerSoon, fmtCompact, refreshHeader, refreshState, showToast, state } from './core/state.js';
 import { openHvbvSkillShop, renderHvbvBag } from './screens/bag.js';
+import { initGetAway, setGetAwayNavigator } from './screens/get-away.js';
 import { openHvbvRuneCompose, openHvbvSigilCraft } from './screens/sigil.js';
-import { openComicConfirmModal } from './core/confirm.js';
+import { openComicConfirmModal, openItemDetailModal } from './core/confirm.js';
 import { openForge } from './screens/forge.js';
 import { closeHook, openHook } from './screens/hook.js';
 import { closeHeroBag, openHeroBag } from './screens/heroes.js';
@@ -26,9 +28,28 @@ import { openFriends } from './screens/friends.js';
 import { openRank } from './screens/rank.js';
 import { closeTower } from './screens/tower.js';
 import { closeRaceTower } from './screens/race-tower.js';
-import { closePurgatory, closeTowerChoice, openTowerChoice } from './screens/purgatory.js';
-import { closeMagic, openMagic } from './screens/magic.js';
+import { closePurgatory, closeTowerChoice, openPurgatory, openTowerChoice } from './screens/purgatory.js';
+import { closeMagic, openAincradPopup, openMagic } from './screens/magic.js';
 import { closeAdventure, openAdventure } from './screens/adventure.js';
+import { adventureHasWork } from './screens/adventure-hub.js';
+import { openChaos } from './screens/chaos.js';
+import { openTemple } from './screens/temple.js';
+import { openChess } from './screens/chess.js';
+import { openMaze } from './screens/maze.js';
+import { openTrial } from './screens/trial.js';
+import { openXeno } from './screens/xeno.js';
+import { openIsland } from './screens/island.js';
+import { openDuelKing } from './screens/duelking.js';
+import { openAntMan } from './screens/antman.js';
+import { openEventGifts, openEvents } from './screens/events.js';
+import { openExped } from './screens/exped.js';
+import { openHunter } from './screens/hunter.js';
+import { maybePrologue } from './screens/story.js';
+import { initLevelUp } from './screens/growth.js';
+import { openNational } from './screens/national.js';
+import { openOcean } from './screens/ocean.js';
+import { openReborn } from './screens/reborn.js';
+import { openRelicShop, openTreasureFete, openWar } from './screens/grail.js';
 import { closeTreasure, openTreasure } from './screens/treasure.js';
 import { closeFactionSummon, openFactionSummon } from './screens/faction-summon.js';
 import { closeGuild, openGuild } from './screens/guild.js';
@@ -43,12 +64,14 @@ import { closeVideo, openVideo } from './screens/video.js';
 import { closeStronger, openStronger, openStrongerRefer, openWorldLv, setStrongerNavigator } from './screens/stronger.js';
 import { setBattleNavigator } from './screens/battle.js';
 import { mountFpsMeter } from './engine/perf.js';
+import { initReadableText } from './engine/readable-text.js';
 import { openLoginModal, openSpaceProfile } from './screens/account.js';
 import { preloadBattleLoading } from './screens/battle-loading.js';
 import { warmTeam } from './screens/battle-preload.js';
 import { runLoginGate } from './screens/login.js';
 
 mountFpsMeter();
+initReadableText();
 
 const msgEl = document.getElementById('clMsg');
 const bagModal = document.getElementById('inventoryModal');
@@ -82,7 +105,7 @@ function isViewCurrentlyOpen(viewKey) {
         case 'tower':
             return hasOpenHvbvScreen(['UITowerChoice', 'UITower', 'UITowerRace', 'UITowerPurgatory']);
         case 'adventure':
-            return hasOpenHvbvScreen('UIAdventureDaily');
+            return hasOpenHvbvScreen(['UIAdventure', 'UIAdventureDaily']);
         case 'treasure':
             return hasOpenHvbvScreen('UILucky');
         case 'faction_summon':
@@ -298,7 +321,7 @@ async function openTowerScreen() {
     }
 }
 
-async function openAdventureScreen() {
+async function openAdventureScreen(key = null) {
     if (skipIfSameView('adventure')) return;
     openingView = 'adventure';
     bagModal.style.display = 'none';
@@ -307,7 +330,7 @@ async function openAdventureScreen() {
     try {
         activeView = 'adventure';
         void refreshHeader();
-        await openAdventure();
+        await openAdventure(key);
         triggerFeatureGuide('adventure', { delayMs: 320 });
     } catch (e) {
         showToast('Không mở được Mạo Hiểm: ' + e.message, true);
@@ -333,7 +356,7 @@ async function openTreasureScreen() {
     }
 }
 
-async function openFactionSummonScreen() {
+async function openFactionSummonScreen(tab = 'call') {
     if (skipIfSameView('faction_summon')) return;
     openingView = 'faction_summon';
     bagModal.style.display = 'none';
@@ -342,7 +365,7 @@ async function openFactionSummonScreen() {
     try {
         activeView = 'faction_summon';
         void refreshHeader();
-        await openFactionSummon();
+        await openFactionSummon(tab);
         triggerFeatureGuide('faction_summon', { delayMs: 320 });
     } catch (e) {
         showToast('Không mở được Triệu Hồi Hệ: ' + e.message, true);
@@ -488,8 +511,8 @@ const ACTIONS = {
     Button_treasure: () => guardPopup('hero_upload', 'UIHeroUpload', openHeroUpload),
     Button_force: () => openForceScreen(),                         // Máy Dẫn Lực (UIForceMain gốc — TAB_OpenShow[30])
     Button_trial: () => openSupportScreen(),                       // Tiếp Ứng (UISupport gốc)
-    Button_violent: () => openArenaScreen(),                       // Võ Đạo → Đấu Trường Liên Server
-    Button_vestiges: () => openAdventureScreen(),                  // Đảo Di Tích → Mạo Hiểm & Phó Bản
+    Button_violent: () => crossServerSoon('Võ Đạo'),               // Võ Đạo (UISeverFightMain gốc, liên server)
+    Button_vestiges: () => guardPopup('island', 'UIIsland', openIsland), // Đảo Di Tích (UIIsland gốc)
 };
 
 function setActive(btnName) {
@@ -539,10 +562,7 @@ function labelAndWire(ui, isCity = false) {
                 + 'background:#ef4444;border:2px solid #fff;box-shadow:0 0 6px rgba(239,68,68,.9);pointer-events:none;z-index:10';
             btn.appendChild(dot);
             const syncAdvDot = () => {
-                GameApi.getOriginalInstances().then(list => {
-                    const hasFree = Array.isArray(list) && list.some(x => Number(x?.freeLeft || 0) > 0);
-                    dot.style.display = hasFree ? 'block' : 'none';
-                }).catch(() => {});
+                adventureHasWork().then((on) => { dot.style.display = on ? 'block' : 'none'; }).catch(() => {});
             };
             syncAdvDot();
             window.addEventListener('hvbv:refresh-adventure-dot', syncAdvDot);
@@ -665,6 +685,41 @@ function setupCitySubMenu(ui) {
         else openCity();
     };
     setStrongerNavigator(navigateShortcut);
+    // "Cách nhận" → Đi tới: về Thành Chính rồi mở đúng màn (UIGetAway.lua đóng các màn đang mở trước khi chuyển)
+    const sourceScreens = {
+        shop: tab => guardPopup('shop_centre', 'UIShopCentre', () => openShopCentre(tab)),
+        faction: tab => openFactionSummonScreen(tab),
+        adventure: key => openAdventureScreen(key),
+        research: () => guardPopup('research', 'UIResearchChoice', openResearchChoice),
+        skillShop: () => openHvbvSkillShop(),
+        specialShop: () => openSpecialShop(),
+        champion: () => openArenaScreen(2),
+        purgatory: () => openPurgatory(),
+        ain: async () => { await openMagicScreen(); await openAincradPopup(); },
+        war: async () => { await openAdventureScreen(); await openWar(); },
+        temple: async () => { await openAdventureScreen(); await openTemple(); },
+        maze: async () => { await openAdventureScreen(); await openMaze(); },
+        chess: async () => { await openAdventureScreen(); await openChess(); },
+        ocean: () => openOcean(),
+        exped: () => openExped(),
+        eventGift: () => openEventGifts(),
+        hunter: () => openHunter(),
+        antman: () => openAntMan(),
+        national: () => openNational(),
+        reborn: () => openReborn(),
+        duelKing: () => openDuelKing(),
+        xeno: async () => { await openAdventureScreen(); await openXeno(); },
+        trial: async () => { await openAdventureScreen(); await openTrial(); },
+        chaos: async () => { await openAdventureScreen(); await openChaos(); },
+        treasureFete: () => openTreasureFete(),
+        relicShop: () => openRelicShop(),
+    };
+    initLevelUp();
+    setGetAwayNavigator((target, arg) => {
+        closeOverlays();
+        (sourceScreens[target] || (() => navigateShortcut(target)))(arg);
+    });
+    initGetAway(openItemDetailModal);
     setBattleNavigator(navigateShortcut);
 
     const subActions = {
@@ -839,6 +894,7 @@ function setupCitySubMenu(ui) {
 }
 
 /** Thanh hoạt động góc trên phải Thành Chính chuẩn UICityActivity.csb / UICityActivity.lua. */
+const ACT_PER_ROW = 6;
 function setupCityActivityBar(ui) {
     if (!ui) return;
     ['Panel_activity', 'Panel_limit', 'Panel_item', 'Panel_duelcard', 'Panel_equip', 'Panel_goldequip',
@@ -901,7 +957,7 @@ function setupCityActivityBar(ui) {
             cell.text(timeEl, '');
             cell.hide(timeEl);
         }
-        if (item.id === 'welfare' || item.id === 'online' || item.id === 'vip'
+        if (item.event || item.id === 'welfare' || item.id === 'online' || item.id === 'vip'
                 || item.id === 'eightdays' || item.id === 'warpass' || item.id === 'hunter') {
             const dot = document.createElement('span');
             dot.className = `cl-act-dot cl-act-dot-${item.id}`;
@@ -981,18 +1037,32 @@ function setupCityActivityBar(ui) {
         { id: 'online', label: 'Quà Online', icon: '/classic-game/res/icon/UIActivity/activity_11.png', fn: () => openWelfare('online') },
         { id: 'eightdays', label: 'Quà 8 Ngày', icon: '/classic-game/res/icon/UIActivity/activity_10.png', fn: () => openEightDays() },
         { id: 'warpass', label: 'Chiến Lệnh', icon: '/classic-game/res/icon/UIActivity/activity_12.png', fn: () => openWarPass() },
+        { id: 'national', label: 'Toàn Dân', icon: '/classic-game/res/icon/UIActivity/activity_187.png', fn: () => openNational() },
         { id: 'hunter', label: 'Thợ Săn', icon: '/classic-game/res/icon/UIActivity/activity_100.png', fn: () => openHunterLicense() },
+        { id: 'events', label: 'Sự Kiện', icon: '/classic-game/res/icon/UIActivity/activity_2.png', fn: () => openEvents(), event: true },
     ];
     for (const item of actEntries) {
         const node = buildActCell(item);
+        item.node = node;
+        if (item.event) node.style.display = 'none'; // hiện khi server báo sự kiện đang mở
         if (node) listAct.appendChild(node);
     }
+
+    const syncEvents = () => GameApi.getEvents().then((list) => {
+        const { node } = actEntries.find(x => x.event);
+        const live = list.filter(e => e.open);
+        node.style.display = live.length ? '' : 'none';
+        node.querySelector('.cl-act-dot').style.display = live.some(e => e.ready) ? 'block' : 'none';
+        syncActBar();
+    }).catch(() => {});
+    document.addEventListener('classic:events-changed', syncEvents);
 
     let actExpanded = true;
     const syncActBar = () => {
         listAct.classList.toggle('cl-act-closed', !actExpanded);
         if (btnIn) {
-            const leftPos = Math.max(8, 614 - actEntries.length * 96 - 32);
+            const shown = actEntries.filter(e => e.node && e.node.style.display !== 'none').length;
+            const leftPos = Math.max(8, 614 - Math.min(ACT_PER_ROW, shown) * 96 - 32);
             btnIn.style.left = `${leftPos}px`;
             btnIn.style.bottom = '1097px';
             ui.show(btnIn, actExpanded);
@@ -1004,6 +1074,7 @@ function setupCityActivityBar(ui) {
         }
     };
     syncActBar();
+    void syncEvents();
     if (btnIn) {
         btnIn.title = 'Thu gọn hoạt động';
         ui.click(btnIn, () => { actExpanded = false; syncActBar(); });
@@ -1252,6 +1323,12 @@ function renderTitle() {
                 openChatGuarded('WORLD');
             };
             titleUi.root.appendChild(chatBtn);
+            // chấm đỏ khi có tin riêng chưa đọc
+            const paint = n => addDot(chatBtn, n > 0);
+            const check = () => { if (!document.hidden) GameApi.getPrivateInbox().then(d => paint(d.unread)).catch(() => {}); };
+            check();
+            setInterval(check, 60000);
+            window.addEventListener('hvbv:chat-unread', ev => paint(ev.detail));
         }
         // Nút mở nhanh Đăng nhập / Tài khoản (UILogin) cạnh nút Âm thanh
         if (!titleUi.root.querySelector('[data-n="Button_account_quick"]')) {
@@ -1352,6 +1429,8 @@ function renderTitle() {
     registerAllFeatureGuides();
     // Dẫn đường theo Nhiệm Vụ Chính trước; bài giới thiệu Thành Chính chỉ hiện khi không có gì để dẫn
     initGuide()
+        .then(() => maybePrologue())
+        .catch(() => {})
         .then(() => (cityUi ? initJourney({
             ui: cityUi,
             reveal: el => revealCityButton(el),

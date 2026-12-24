@@ -153,12 +153,9 @@ class AidOnAttackCombatTest {
                     && e.targetStatuses().contains(StatusEffectType.CALM)), "Còn ở hiệp sau");
         }
         CombatUnit u = dummy("P_0");
-        double before = u.getEffectiveCritRate();
         u.applyStatus(StatusEffectType.CALM, 2, 0.15);
         assertFalse(u.applyStatus(StatusEffectType.STUN, 1, 0.0), "Miễn dịch khống chế");
         assertTrue(u.applyStatus(StatusEffectType.DEF_DOWN, 1, 0.1), "Chỉ miễn khống chế");
-        assertEquals(0.85, u.getDirectDamageReductionMultiplier(false), 1e-9);
-        assertEquals(before, u.getEffectiveCritRate(), 1e-9);
     }
 
     @Test

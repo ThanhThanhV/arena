@@ -192,7 +192,10 @@ public class GuildService {
                 memberDto,
                 directory,
                 techs,
-                offers
+                offers,
+                shopExtras == null ? 0 : shopExtras.guildRefreshes(member.getPlayerId()),
+                OriginalShopExtrasService.REFRESH_LIMIT,
+                OriginalShopExtrasService.REFRESH_COST
         );
     }
 
@@ -494,11 +497,7 @@ public class GuildService {
                 ? "💥 HẠ GỤC BOSS BANG! +150 Xu Bang thưởng kết liễu & +150 💎!"
                 : "🏅 +" + coinsGain + " Xu Bang Hội (" + String.format("%,d", damageDealt) + " ST)";
         RewardBundleDto rewards = new RewardBundleDto(goldGain, expGain, 0L, gemsGain, 0, defeated, null, note);
-        BattleReportDto reportWithRewards = new BattleReportDto(
-                sim.stageNumber(), sim.stageCode(), sim.stageTitle(), sim.backgroundKey(),
-                sim.victory(), sim.totalRounds(), sim.playerAura(), sim.enemyAura(),
-                sim.initialUnits(), sim.events(), rewards
-        );
+        BattleReportDto reportWithRewards = sim.withRewards(rewards);
 
         return new GuildBossBattleReportDto(
                 reportWithRewards,
@@ -613,6 +612,24 @@ public class GuildService {
             throw new IllegalStateException("Chưa có cấp kỹ năng Bang nào để đặt lại.");
         }
         member.setGuildCoins(member.getGuildCoins() + refund);
+        memberRepo.save(member);
+        return getOverview();
+    }
+
+    private OriginalShopExtrasService shopExtras;
+
+    @Autowired(required = false)
+    public void setShopExtras(OriginalShopExtrasService shopExtras) { this.shopExtras = shopExtras; }
+
+    /** Làm mới Tiệm Xu Bang: các gói đã đổi trong ngày đổi lại được. */
+    @Transactional
+    public GuildOverviewDto refreshShop() {
+        PlayerProfile profile = playerRepo.findByIdForUpdate(bootstrapService.getOrCreateDefaultPlayer().getId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy hồ sơ người chơi."));
+        GuildMember member = getOrCreateMember(profile.getId());
+        requirePlayerGuild(member);
+        shopExtras.payGuildRefresh(profile);
+        member.setShopPurchasedCodes("");
         memberRepo.save(member);
         return getOverview();
     }

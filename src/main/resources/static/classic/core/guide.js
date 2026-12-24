@@ -2,7 +2,8 @@
 // Đồng bộ trạng thái bật/tắt & tiến độ với backend (/api/guide), tôn trọng công tắc server (`academy.guide.enabled`).
 
 import { GameApi } from './api.js';
-import { escapeHtml } from './state.js';
+import { escapeHtml, showToast } from './state.js';
+import { uiTex } from '../engine/csb-ui.js';
 import { playButtonClick } from '../engine/audio.js';
 
 const KEY_RE = /^[a-z0-9_-]{1,40}$/;
@@ -116,6 +117,46 @@ export async function setGuideEnabled(enabled) {
         closeActiveGuide({ markComplete: false });
     }
     return getGuideState();
+}
+
+/**
+ * Ô tích "Bỏ qua tất cả hướng dẫn": tích là tắt mọi hướng dẫn (dẫn đường tân thủ + từng chức năng), lưu theo người chơi.
+ * Mở lại ở Cài đặt (UISpaceSetUp). `onOff` chạy sau khi đã tắt xong.
+ */
+export function createGuideOffBox(onOff = null) {
+    ensureGuideCss();
+    const box = document.createElement('div');
+    box.className = 'hvg-off hvu-clickable';
+    box.dataset.n = 'CheckBox_guide_off';
+    box.setAttribute('role', 'checkbox');
+    const icon = document.createElement('i');
+    const text = document.createElement('span');
+    text.textContent = 'Bỏ qua tất cả hướng dẫn';
+    box.append(icon, text);
+    const draw = (on) => {
+        icon.style.backgroundImage = `url('${uiTex(on ? 'common_42.png' : 'common_43.png')}')`;
+        box.setAttribute('aria-checked', String(on));
+    };
+    draw(false);
+    let busy = false;
+    box.addEventListener('click', async (ev) => {
+        ev.stopPropagation();
+        if (busy) return;
+        busy = true;
+        playButtonClick();
+        draw(true);
+        try {
+            await setGuideEnabled(false);
+            showToast('Đã tắt hướng dẫn. Mở lại: ảnh đại diện → Cài đặt.');
+            onOff?.();
+        } catch (e) {
+            showToast(e.message || 'Không thể tắt hướng dẫn.', true);
+        } finally {
+            busy = false;
+            draw(false); // ô được dùng lại khi mở hướng dẫn lần sau
+        }
+    });
+    return box;
 }
 
 export async function markGuideCompleted(featureKey) {
@@ -349,6 +390,27 @@ const GUIDE_CSS = `
     border: 1.5px solid #c28832;
     background: #fff4d6;
     color: #7c4208;
+}
+.hvg-off {
+    display: inline-flex;
+    align-items: center;
+    gap: .4em;
+    padding: .3em .7em .3em .4em;
+    border-radius: .5em;
+    font: 700 1em/1.2 'HVBV-UTM', system-ui, sans-serif;
+    white-space: nowrap;
+    cursor: pointer;
+    pointer-events: auto;
+}
+.hvg-off i {
+    width: 1.8em;
+    height: 1.8em;
+    background: center / 100% 100% no-repeat;
+}
+.hvg-card .hvg-off {
+    margin: -4px 0 8px;
+    font-size: 14px;
+    color: #6b4622;
 }
 .hvg-btn-next {
     border: 1.5px solid #ffe799;
@@ -679,6 +741,7 @@ export async function showFeatureGuide(featureKey, stepsOrConfig, options = {}) 
             }
         });
 
+        card.querySelector('.hvg-actions').before(createGuideOffBox());
         cardWrap.appendChild(card);
 
         spotlight.onclick = (ev) => {

@@ -28,6 +28,7 @@ class FormationPowerPreviewIntegrationTest {
     @Autowired private MockMvc mockMvc;
     @Autowired private ObjectMapper objectMapper;
     @Autowired private OriginalHeroInstanceRepository originalHeroRepo;
+    @Autowired private com.academy.arena.repository.OriginalSupportStateRepository supportRepo;
 
     private JsonNode json(org.springframework.test.web.servlet.ResultActions r) throws Exception {
         return objectMapper.readTree(r.andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
@@ -60,6 +61,10 @@ class FormationPowerPreviewIntegrationTest {
         // Màn Bày Trận luôn nạp Tiếp Ứng trước khi xem lực chiến; lần nạp đầu tạo sẵn Tiếp Ứng 101 cho tài khoản mới
         json(mockMvc.perform(get("/api/original/support").session(session)));
 
+        var support = supportRepo.findByPlayerId(playerId).orElseThrow();
+        support.unlockRelief();
+        supportRepo.save(support);
+
         String payload = """
                 {"pattern":"APK_RING_WIND","slots":[
                   {"slotIndex":0,"originalHeroInstanceId":%d},
@@ -83,6 +88,31 @@ class FormationPowerPreviewIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON).content(payload)));
         long mainPower = json(mockMvc.perform(get("/api/state").session(session))).path("totalTeamPower").asLong();
         assertEquals(mainPower, previewPower, "Màn bày trận và màn hình chính phải cùng một lực chiến");
+
+        // So tài: thanh VS cộng tướng trên sân + Viện Quân, phải trùng số ở sảnh (cả hai phe)
+        MockHttpSession other = new MockHttpSession();
+        json(mockMvc.perform(get("/api/state").session(other)));
+        long otherId = ((Number) other.getAttribute(PlayerBootstrapService.GUEST_PLAYER_ID_ATTR)).longValue();
+        JsonNode spar = json(mockMvc.perform(post("/api/friends/" + otherId + "/spar").session(session).with(csrf())));
+        assertFalse(spar.path("playerReinforcement").isMissingNode() || spar.path("playerReinforcement").isNull());
+        assertEquals(mainPower, sidePower(spar, true), "Lực chiến phe mình khi So tài phải gồm Viện Quân");
+        long foePower = json(mockMvc.perform(get("/api/state").session(other))).path("totalTeamPower").asLong();
+        assertEquals(foePower > 0 ? foePower : mainPower, sidePower(spar, false));
+
+        // Video lưu lại trận So tài ghi cùng số
+        JsonNode video = json(mockMvc.perform(get("/api/original/videos").param("tab", "SPAR").session(session))).path("videos").get(0);
+        assertEquals(mainPower, video.path("ownerPower").asLong());
+
+        // Đánh ải: biên bản kèm thưởng không được làm rơi Viện Quân
+        JsonNode stage = json(mockMvc.perform(post("/api/original/chapter/challenge/1").session(session).with(csrf()))).path("battle");
+        assertEquals(mainPower, sidePower(stage, true), "Lực chiến phe mình khi đánh ải phải gồm Viện Quân");
+    }
+
+    /** Cùng cách cộng với sidePower trong battle.js. */
+    private static long sidePower(JsonNode report, boolean mine) {
+        long sum = 0;
+        for (JsonNode u : report.path("initialUnits")) if (u.path("playerSide").asBoolean() == mine) sum += u.path("combatPower").asLong();
+        return sum + report.path(mine ? "playerReinforcement" : "enemyReinforcement").path("combatPower").asLong();
     }
 
     /** UILine.lua haveSameConfig: Viện Quân không được là bản sao của tướng đang ra trận. */
@@ -100,6 +130,9 @@ class FormationPowerPreviewIntegrationTest {
         copy.setBreakthrough(0);
         copy.setShards(0);
         long copyId = originalHeroRepo.save(copy).getId();
+        var support = com.academy.arena.domain.entity.OriginalSupportState.starter(playerId);
+        support.unlockRelief();
+        supportRepo.save(support);
         mockMvc.perform(put("/api/original-heroes/formation").session(session).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content("""
                         {"pattern":"APK_RING_WIND","slots":[{"slotIndex":2,"originalHeroInstanceId":%d}],

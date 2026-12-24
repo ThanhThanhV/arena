@@ -365,9 +365,8 @@ public class OriginalPveService {
             playerRepo.save(p);
             if (missionService != null) {
                 missionService.recordProgress(p.getId(), OriginalMissionService.TYPE_DAILY_INSTANCE, 1);
-                if (type == 1 || type == 2) {
-                    missionService.recordProgress(p.getId(), OriginalMissionService.TYPE_GOLD_INSTANCE, 1);
-                }
+                if (type == 1) missionService.recordProgress(p.getId(), OriginalMissionService.TYPE_GOLD_INSTANCE, 1);
+                if (type == 2) missionService.recordProgress(p.getId(), OriginalMissionService.TYPE_EXP_INSTANCE, 1);
             }
         }
         writeInstances(st, inst);
@@ -395,6 +394,7 @@ public class OriginalPveService {
         Random rng = new Random(System.nanoTime());
         int totalSweeps = 0;
         int goldSweeps = 0;
+        int expSweeps = 0;
         for (int t : types) {
             int[] s = inst.computeIfAbsent(t, k -> new int[3]);
             if (s[0] <= 0) {
@@ -414,7 +414,8 @@ public class OriginalPveService {
                         .orElseThrow(() -> new IllegalArgumentException("Không có Phó bản loại " + t + " độ khó " + diff));
                 loot = OriginalDropService.merge(loot, drops.roll(lv.resDrop(), rng));
                 totalSweeps++;
-                if (t == 1 || t == 2) goldSweeps++;
+                if (t == 1) goldSweeps++;
+                if (t == 2) expSweeps++;
             }
         }
         if (loot.isEmpty()) throw new IllegalStateException("Không có Phó bản nào để càn quét.");
@@ -424,9 +425,8 @@ public class OriginalPveService {
         stateRepo.save(st);
         if (missionService != null && totalSweeps > 0) {
             missionService.recordProgress(p.getId(), OriginalMissionService.TYPE_DAILY_INSTANCE, totalSweeps);
-            if (goldSweeps > 0) {
-                missionService.recordProgress(p.getId(), OriginalMissionService.TYPE_GOLD_INSTANCE, goldSweeps);
-            }
+            missionService.recordProgress(p.getId(), OriginalMissionService.TYPE_GOLD_INSTANCE, goldSweeps);
+            missionService.recordProgress(p.getId(), OriginalMissionService.TYPE_EXP_INSTANCE, expSweeps);
         }
         return new AwardDto(award, cost);
     }

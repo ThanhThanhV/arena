@@ -27,6 +27,8 @@ public record BattleUnitSnapshotDto(
         long shield,
         String assetKey,
         String primaryColor,
-        String accentColor
+        String accentColor,
+        /** Mức cánh Bổ Hoàn lúc mở trận (TAB_AidProject.Round, 0 = không có). */
+        int aidRound
 ) {
 }

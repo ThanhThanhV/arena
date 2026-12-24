@@ -6,11 +6,21 @@ import { fmtCompact, refreshState, showToast, state } from '../core/state.js';
 import { openComicConfirmModal, openRewardModal, openRuleModal, showRewardPopup } from '../core/confirm.js';
 import { playBattle } from './battle.js';
 import { openLine } from './line.js';
-import { openRisks } from './risks.js';
 import { openRankDetail } from './rank.js';
 import { openVideo } from './video.js';
 import { openShopCentre } from './misc.js';
-import { closeGrail, openWar } from './grail.js';
+import { closeAdventureHub, openAdventureHub } from './adventure-hub.js';
+import { closeChaos } from './chaos.js';
+import { closeGrail } from './grail.js';
+import { closeTemple } from './temple.js';
+import { closeChess } from './chess.js';
+import { closeIsland } from './island.js';
+import { closeDuelKing } from './duelking.js';
+import { closeOcean } from './ocean.js';
+import { closeReborn } from './reborn.js';
+import { closeMaze } from './maze.js';
+import { closeTrial } from './trial.js';
+import { closeXeno } from './xeno.js';
 
 // Luật 5 — Phó Bản Ngày (TAB_Rule[5] -> TAB_Describe[1252, 782])
 const DAILY_INSTANCE_RULE_5_SECTIONS = [
@@ -42,8 +52,6 @@ const BOSS_RULE_SECTIONS = [
 
 let activeUi = null;
 let bossOverview = null;
-let risksOverview = null;
-let warOverview = null;
 let activeKey = 1; // TAB_Instance.Type (1..6) hoặc 'BOSS'
 let instances = [];
 let loaded = false;
@@ -82,24 +90,8 @@ function renderAdventure() {
             bannerUrl: `${ADV_DAILY_DIR}ui_adventuredaily_3.png`,
             badgeCount: Number(boss.attemptsLeft || 0) + (boss.milestones || []).filter(m => m.claimable).length,
         }] : []),
-        {
-            key: 'RISKS',
-            label: 'Phái Cử',
-            icon: '🧭',
-            iconUrl: `${ADV_DAILY_DIR}ui_adventuredaily_icon_6.png`,
-            bannerUrl: `${ADV_DAILY_DIR}ui_adventuredaily_6.png`,
-            badgeCount: Number(risksOverview?.claimableCount || 0),
-        },
     ];
-    // Trận Chiến Chén Thánh (TAB_Adventure[9]) mở màn riêng
-    tabs.push({
-        key: 'WAR',
-        label: 'Chén Thánh',
-        icon: '🏆',
-        iconUrl: `${ITEM_ICON}101111.png`,
-        badgeCount: Number(warOverview?.open ? warOverview.count : 0),
-    });
-    const selectableTabs = tabs.filter(t => t.key !== 'RISKS' && t.key !== 'WAR');
+    const selectableTabs = tabs;
     if (selectableTabs.length && !selectableTabs.some(t => t.key === activeKey)) {
         activeKey = selectableTabs[0].key;
     }
@@ -147,8 +139,6 @@ function renderAdventure() {
                 btn.innerHTML = `<img src="${t.iconUrl}" alt="" style="position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);object-fit:contain;pointer-events:none">`;
                 btn.onclick = (ev) => {
                     ev.stopPropagation();
-                    if (t.key === 'RISKS') { closeAdventure(); openRisks(); return; }
-                    if (t.key === 'WAR') { openWar(); return; }
                     activeKey = t.key;
                     renderAdventure();
                 };
@@ -173,8 +163,6 @@ function renderAdventure() {
             }
             c.onclick = (ev) => {
                 ev.stopPropagation();
-                if (t.key === 'RISKS') { closeAdventure(); openRisks(); return; }
-                    if (t.key === 'WAR') { openWar(); return; }
                 activeKey = t.key;
                 renderAdventure();
             };
@@ -586,16 +574,12 @@ async function sweep(type, all, difficulty = null) {
 
 async function loadOverview() {
     try {
-        const [boss, inst, risks, war] = await Promise.all([
+        const [boss, inst] = await Promise.all([
             GameApi.getOriginalBoss().catch(() => null),
             GameApi.getOriginalInstances(),
-            GameApi.getOriginalRisks().catch(() => null),
-            GameApi.getGrailWar().catch(() => null),
         ]);
         bossOverview = boss;
         instances = inst || [];
-        risksOverview = risks;
-        warOverview = war;
         loaded = true;
         renderAdventure();
         window.dispatchEvent(new Event('hvbv:refresh-adventure-dot'));
@@ -781,8 +765,16 @@ async function claimBossMilestone(threshold) {
     }
 }
 
-export async function openAdventure() {
+/** @param {number|string|null} key  bỏ trống mở danh sách chế độ; có thì mở thẳng loại phó bản (TAB_Instance.Type) hoặc 'BOSS' */
+export async function openAdventure(key = null) {
     closeAdventure();
+    if (!key) return openAdventureHub({ daily: k => openDaily(k) });
+    return openDaily(key);
+}
+
+async function openDaily(key) {
+    closeDaily();
+    activeKey = key || (activeKey === 'BOSS' ? 1 : activeKey);
     const ui = await openHvbvScreen('UIAdventureDaily', { touchClose: false });
     activeUi = ui;
     // Căn Image_2 gốc (đặt lệch ở 3481,1973 trong CSB) vào chính giữa khung 720×1280
@@ -793,7 +785,7 @@ export async function openAdventure() {
     }
     ['Panel_type', 'Panel_copies', 'Panel_item', 'Button_free', 'Button_hero_favor']
         .forEach(n => ui.hide(n));
-    ui.all('Button_back').forEach(b => ui.click(b, () => closeAdventure()));
+    ui.all('Button_back').forEach(b => ui.click(b, closeDaily));
     ui.click('Button_tips', () => openRuleModal(
         activeKey === 'BOSS'
             ? { title: 'Luật Săn Boss Thứ Nguyên', sections: BOSS_RULE_SECTIONS }
@@ -807,10 +799,23 @@ export async function openAdventure() {
     return ui;
 }
 
+function closeDaily() {
+    activeUi?.close();
+    activeUi = null;
+}
+
 export function closeAdventure() {
     closeGrail();
-    if (activeUi) {
-        activeUi.close();
-        activeUi = null;
-    }
+    closeChaos();
+    closeTrial();
+    closeXeno();
+    closeMaze();
+    closeChess();
+    closeIsland();
+    closeDuelKing();
+    closeReborn();
+    closeOcean();
+    closeTemple();
+    closeDaily();
+    closeAdventureHub();
 }

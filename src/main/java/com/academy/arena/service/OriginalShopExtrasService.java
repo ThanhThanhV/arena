@@ -63,6 +63,17 @@ public class OriginalShopExtrasService {
     private static final int SHOP_RESEARCH_WEEKLY_GOODS_ID = 696;
     private static final int SHOP_ID_PURGATORY_LIFETIME = 21;
     private static final int SHOP_ID_PURGATORY_DAILY = 22;
+    private static final int SHOP_ID_OCEAN = 42;
+    private static final int SHOP_ID_HUNTER = 40;
+    /** Các thẻ của màn Tiệm (UIShopCentre): làm mới tối đa 100 lượt mỗi ngày, 20 Kim Cương một lượt. Quy ước Q72. */
+    private static final Set<Integer> CENTRE_SHOPS = Set.of(1, 2, 3, 4, 5, 6, 7, 8, 14, 19, 23, 38, 39, 42, 44, OriginalShopExtrasCatalog.SHOP_ID_RARE);
+    /** Tiệm Xu Bang không nằm trong TAB_Shop, chỉ dùng mã này để đếm lượt làm mới. */
+    static final int GUILD_COIN_SHOP = 9002;
+    static final int REFRESH_LIMIT = 100;
+    static final int REFRESH_COST = 20;
+    private static final int LIMIT_LIFETIME = 4;
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.academy.arena.repository.OriginalModeRunRepository modeRunRepo;
 
     private final PlayerBootstrapService bootstrapService;
     private final PlayerProfileRepository playerRepo;
@@ -135,26 +146,17 @@ public class OriginalShopExtrasService {
     public OriginalShopViewDto refreshShop(int shopId) {
         PlayerProfile player = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         ShopDef shop = requireShop(shopId);
-        if (shop.manualRenovate() <= 0) {
+        if (!CENTRE_SHOPS.contains(shopId)) {
             throw new IllegalStateException(shop.name() + " không hỗ trợ làm mới thủ công.");
         }
         OriginalShopExtrasState st = getOrResetState(player.getId());
-        Map<Integer, Integer> refreshes = parseIntMap(st.getShopRefreshJson());
-        int used = refreshes.getOrDefault(shopId, 0);
-        long cost = shop.costBase() + shop.costGrow() * used;
-        if (cost > 0) {
-            deductCurrency(player, shop.costType(), cost);
-        }
-        refreshes.put(shopId, used + 1);
-        st.setShopRefreshJson(writeJson(refreshes));
+        payRefresh(player, st, shopId);
 
-        // Xóa lượt đã mua của các ô cũ trong shop này để bộ hàng mới mua lại được (Shop 3 giữ hạn tuần cho goodsId=696)
-        Map<Integer, List<Integer>> stockMap = parseListMap(st.getShopStockJson());
-        List<Integer> oldIds = stockMap.getOrDefault(shopId, List.of());
+        // Bày lại hàng: mọi hạn mua ngày, tuần, tháng của tiệm tính lại từ đầu, trừ hàng trọn đời và món theo tuần của Tiệm Điều Trả
         Map<Integer, Integer> bought = parseIntMap(st.getShopBoughtJson());
-        oldIds.forEach(gid -> {
-            if (shopId == SHOP_ID_RESEARCH && gid == SHOP_RESEARCH_WEEKLY_GOODS_ID) return;
-            bought.remove(gid);
+        bought.keySet().removeIf(gid -> {
+            GoodsDef g = catalog.goods(gid);
+            return g != null && g.groupId() == shopId && g.limitType() != LIMIT_LIFETIME && gid != SHOP_RESEARCH_WEEKLY_GOODS_ID;
         });
         st.setShopBoughtJson(writeJson(bought));
 
@@ -165,6 +167,31 @@ public class OriginalShopExtrasService {
             missionService.recordProgress(player.getId(), OriginalMissionService.TYPE_SHOP_REFRESH, 1);
         }
         return buildShopView(player, shop, st, stock);
+    }
+
+    private void payRefresh(PlayerProfile player, OriginalShopExtrasState st, int shopId) {
+        Map<Integer, Integer> refreshes = parseIntMap(st.getShopRefreshJson());
+        int used = refreshes.getOrDefault(shopId, 0);
+        if (used >= REFRESH_LIMIT) throw new IllegalStateException("Hôm nay đã làm mới đủ " + REFRESH_LIMIT + " lượt.");
+        deductCurrency(player, ITEM_DIAMOND, REFRESH_COST);
+        refreshes.put(shopId, used + 1);
+        st.setShopRefreshJson(writeJson(refreshes));
+    }
+
+    /** Trừ một lượt làm mới Tiệm Xu Bang; người gọi tự bày lại hàng. */
+    @Transactional
+    public void payGuildRefresh(PlayerProfile player) {
+        OriginalShopExtrasState st = getOrResetState(player.getId());
+        payRefresh(player, st, GUILD_COIN_SHOP);
+        playerRepo.save(player);
+        stateRepo.save(st);
+        if (missionService != null) missionService.recordProgress(player.getId(), OriginalMissionService.TYPE_SHOP_REFRESH, 1);
+    }
+
+    /** Số lượt đã làm mới Tiệm Xu Bang hôm nay. */
+    public int guildRefreshes(Long playerId) {
+        return stateRepo.findByPlayerId(playerId).filter(s -> com.academy.arena.util.GameTime.today().equals(s.getResetDate()))
+                .map(s -> parseIntMap(s.getShopRefreshJson()).getOrDefault(GUILD_COIN_SHOP, 0)).orElse(0);
     }
 
     @Transactional
@@ -183,10 +210,11 @@ public class OriginalShopExtrasService {
         GoodsDef g = stock.stream().filter(x -> x.id() == goodsId).findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Mặt hàng #" + goodsId + " không có trong " + shop.name() + "."));
 
-        if ((shopId == SHOP_ID_PURGATORY_LIFETIME || shopId == SHOP_ID_PURGATORY_DAILY) && g.buyStarMin() > 0) {
-            int totalStars = purgatoryTotalStars(player.getId());
+        if (g.buyStarMin() > 0 && starSource(shopId) != null) {
+            int totalStars = starsOf(shopId, player.getId());
             if (totalStars < g.buyStarMin()) {
-                throw new IllegalStateException("Cần đạt tổng " + g.buyStarMin() + " sao Cung Hades để mua (hiện có " + totalStars + " sao).");
+                if (shopId == SHOP_ID_HUNTER) throw new IllegalStateException("Thợ Săn × Thí Luyện " + g.buyStarMin() + " ải mở khóa");
+                throw new IllegalStateException("Cần đạt tổng " + g.buyStarMin() + " sao " + starSource(shopId) + " để mua (hiện có " + totalStars + " sao).");
             }
         }
 
@@ -274,13 +302,17 @@ public class OriginalShopExtrasService {
             return rolled;
         }
 
-        // Cửa hàng cố định: Cung Hades (Shop 21/22) hiển thị toàn bộ mốc sao; các shop khác giới hạn 30 mặt hàng
+        // Cửa hàng cố định: tiệm mở hàng theo mốc sao / mốc ải và tiệm mỗi ô một món bày toàn bộ; tiệm nhiều món chung một ô giới hạn 30
         var stream = pool.stream()
                 .sorted(Comparator.comparingInt(GoodsDef::position).thenComparingInt(GoodsDef::id));
-        if (shop.id() == SHOP_ID_PURGATORY_LIFETIME || shop.id() == SHOP_ID_PURGATORY_DAILY) {
+        if (starSource(shop.id()) != null) {
             return stream.toList();
         }
-        return stream.limit(30).toList();
+        // TAB_Goods ghi trùng nguyên dòng ở vài tiệm (vd Tiệm Bậc): cùng ô, cùng món, cùng giá thì bày một lần
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        List<GoodsDef> all = stream.filter(g -> seen.add(g.position() + ":" + g.itemId() + ":" + g.num() + ":" + g.priceItemId() + ":" + g.priceAmount())).toList();
+        boolean onePerSlot = all.stream().map(GoodsDef::position).distinct().count() == all.size();
+        return onePerSlot ? all : all.stream().limit(30).toList();
     }
 
     private OriginalShopViewDto buildShopView(
@@ -288,17 +320,17 @@ public class OriginalShopExtrasService {
         Map<Integer, Integer> bought = parseIntMap(st.getShopBoughtJson());
         Map<Integer, Integer> refreshes = parseIntMap(st.getShopRefreshJson());
         int usedRefresh = refreshes.getOrDefault(shop.id(), 0);
-        long refreshCost = shop.manualRenovate() > 0 ? shop.costBase() + shop.costGrow() * usedRefresh : 0L;
+        boolean canRefresh = CENTRE_SHOPS.contains(shop.id());
 
-        boolean isPurShop = shop.id() == SHOP_ID_PURGATORY_LIFETIME || shop.id() == SHOP_ID_PURGATORY_DAILY;
-        int purTotalStars = isPurShop ? purgatoryTotalStars(player.getId()) : 0;
+        boolean starShop = starSource(shop.id()) != null;
+        int totalStars = starShop ? starsOf(shop.id(), player.getId()) : 0;
 
         List<ShopGoodsItemDto> items = new ArrayList<>(stock.size());
         for (GoodsDef g : stock) {
             OriginalItemCatalog.Item it = itemCatalog.get(g.itemId());
             int bc = bought.getOrDefault(g.id(), 0);
             boolean soldOut = g.buyLimit() > 0 && bc >= g.buyLimit();
-            boolean starUnlocked = !isPurShop || g.buyStarMin() <= 0 || purTotalStars >= g.buyStarMin();
+            boolean starUnlocked = !starShop || g.buyStarMin() <= 0 || totalStars >= g.buyStarMin();
             items.add(new ShopGoodsItemDto(
                     g.id(), g.position(), g.itemId(),
                     it != null ? it.name() : ("#" + g.itemId()),
@@ -323,10 +355,10 @@ public class OriginalShopExtrasService {
                 : (!stock.isEmpty() ? stock.get(0).priceItemId() : ITEM_DIAMOND);
         long primaryBalance = readCurrencyBalance(player, primaryCurrencyId);
         return new OriginalShopViewDto(
-                shop.id(), shop.name(), shop.manualRenovate() > 0,
-                shop.costType(), refreshCost, usedRefresh,
+                shop.id(), shop.name(), canRefresh,
+                ITEM_DIAMOND, canRefresh ? REFRESH_COST : 0, usedRefresh,
                 player.getGold(), player.getGems(), player.getSoulCoins(),
-                primaryCurrencyId, primaryBalance,
+                primaryCurrencyId, primaryBalance, canRefresh ? REFRESH_LIMIT : 0,
                 List.copyOf(items)
         );
     }
@@ -637,7 +669,8 @@ public class OriginalShopExtrasService {
         };
     }
 
-    private void deductCurrency(PlayerProfile player, int itemId, long amount) {
+    /** Trừ tiền tệ hoặc vật phẩm theo id gốc, thiếu thì báo lỗi. */
+    public void deductCurrency(PlayerProfile player, int itemId, long amount) {
         if (amount <= 0) return;
         switch (itemId) {
             case ITEM_GOLD -> {
@@ -704,9 +737,11 @@ public class OriginalShopExtrasService {
                 }
             }
             // Giữ nguyên lượt đã mua trọn đời của Cửa Hàng Cung Hades (Shop 21 — LimitType = 0)
+            // và lượt mua theo tuần / tháng của các tiệm cố định (TAB_Goods.LimitType 2 / 3)
             for (var entry : oldBought.entrySet()) {
                 GoodsDef gd = catalog.goods(entry.getKey());
-                if (gd != null && gd.groupId() == SHOP_ID_PURGATORY_LIFETIME) {
+                if (gd != null && (gd.groupId() == SHOP_ID_PURGATORY_LIFETIME
+                        || (gd.groupId() != SHOP_ID_RESEARCH && sameLimitPeriod(gd.limitType(), st.getResetDate(), today)))) {
                     keptBought.put(entry.getKey(), entry.getValue());
                 }
             }
@@ -721,6 +756,34 @@ public class OriginalShopExtrasService {
             st = stateRepo.save(st);
         }
         return st;
+    }
+
+    /** TAB_Goods.LimitType: 2 = theo tuần (thứ Hai), 3 = theo tháng, 4 = trọn đời; loại khác tính theo ngày. */
+    static boolean sameLimitPeriod(int limitType, LocalDate from, LocalDate today) {
+        if (from == null) return false;
+        return switch (limitType) {
+            case 2 -> from.with(java.time.DayOfWeek.MONDAY).equals(today.with(java.time.DayOfWeek.MONDAY));
+            case 3 -> java.time.YearMonth.from(from).equals(java.time.YearMonth.from(today));
+            case 4 -> true;
+            default -> false;
+        };
+    }
+
+    /** Chế độ tính sao mở khóa hàng của tiệm (TAB_Goods.BuyStarMin); null nếu tiệm không cần sao. */
+    private static String starSource(int shopId) {
+        return switch (shopId) {
+            case SHOP_ID_PURGATORY_LIFETIME, SHOP_ID_PURGATORY_DAILY -> "Cung Hades";
+            case SHOP_ID_OCEAN -> "Suton Oshan";
+            case SHOP_ID_HUNTER -> "Thợ Săn × Thí Luyện";
+            default -> null;
+        };
+    }
+
+    private int starsOf(int shopId, long playerId) {
+        if (shopId == SHOP_ID_HUNTER) return modeRunRepo == null ? 0 : modeRunRepo.findByPlayerIdAndMode(playerId, OriginalHunterService.HUNTER).map(r -> (int) r.getScore()).orElse(0);
+        if (shopId != SHOP_ID_OCEAN) return purgatoryTotalStars(playerId);
+        return modeRunRepo == null ? 0 : modeRunRepo.findByPlayerIdAndMode(playerId, OriginalOceanService.MODE)
+                .filter(r -> r.getPeriodDay() == OriginalOceanService.monthOf(LocalDate.now(com.academy.arena.util.GameTime.zone()))).map(r -> OriginalOceanService.starsOfScore(r.getScore())).orElse(0);
     }
 
     private int purgatoryTotalStars(long playerId) {

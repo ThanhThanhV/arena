@@ -372,9 +372,32 @@ public class PlayerExtrasService {
         return cardDto(p);
     }
 
+    /** Hình tượng đại diện: AVA đang chọn, chưa chọn thì tướng đầu đội Ra Trận. */
+    public String headModelOf(PlayerProfile p) {
+        if (p.getAvatarModelId() != null && !p.getAvatarModelId().isBlank()) return p.getAvatarModelId().replace("herohead_", "");
+        List<OriginalHeroInstance> heroes = originalHeroRepo.findByPlayerIdOrderByIdAsc(p.getId());
+        OriginalHeroInstance h = (formationSlotRepo == null ? java.util.stream.Stream.<Long>empty()
+                : formationSlotRepo.findByPlayerIdOrderBySlotIndexAsc(p.getId()).stream().map(s -> s.getOriginalHeroInstanceId()))
+                .flatMap(id -> heroes.stream().filter(x -> x.getId().equals(id))).findFirst().orElse(heroes.isEmpty() ? null : heroes.get(0));
+        return h == null ? "112021" : RunTeamService.modelOf(h, originalHeroCatalog.getHero(h.getOriginalHeroId()));
+    }
+
+    private OriginalRoleTitleService roleTitles;
+    private OriginalHunterService hunterService;
+
+    @Autowired(required = false)
+    public void setHunterService(@org.springframework.context.annotation.Lazy OriginalHunterService hunterService) { this.hunterService = hunterService; }
+
+    @Autowired(required = false)
+    public void setRoleTitles(@org.springframework.context.annotation.Lazy OriginalRoleTitleService roleTitles) { this.roleTitles = roleTitles; }
+
     /** Nhóm 3: tên tôn hiệu đang đeo của một người chơi. */
     public String titleNameOf(PlayerProfile p) {
         String code = p.getTitleCode() == null ? "NEWBIE" : p.getTitleCode();
+        if (roleTitles != null && roleTitles.byCode(code) != null) {
+            var t = roleTitles.worn(p);
+            return t == null ? "Tân Binh" : t.name();
+        }
         return TITLES.stream().filter(t -> t.code().equals(code)).map(Title::name).findFirst().orElse("Tân Binh");
     }
 
@@ -413,6 +436,7 @@ public class PlayerExtrasService {
         if (!clean.matches("^[0-9]{3,10}$")) {
             throw new IllegalArgumentException("Mã ảnh đại diện không hợp lệ.");
         }
+        if (hunterService != null) hunterService.checkHead(p.getId(), clean);
         p.setAvatarModelId(clean);
         return cardDto(playerRepo.save(p));
     }
@@ -473,6 +497,12 @@ public class PlayerExtrasService {
     @Transactional
     public ProfileCardDto setTitle(String code) {
         PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
+        var origin = roleTitles == null ? null : roleTitles.byCode(code);
+        if (origin != null) {
+            if (!roleTitles.ownedIds(p.getId()).contains(origin.id())) throw new IllegalStateException("Chưa mở tôn hiệu: " + origin.condition());
+            p.setTitleCode(code);
+            return cardDto(playerRepo.save(p));
+        }
         Title t = TITLES.stream().filter(x -> x.code().equals(code)).findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Tôn hiệu không tồn tại."));
         if (t.metric().applyAsLong(p) < t.need()) {
@@ -483,11 +513,17 @@ public class PlayerExtrasService {
     }
 
     private ProfileCardDto cardDto(PlayerProfile p) {
-        List<TitleDto> titles = TITLES.stream()
-                .map(t -> new TitleDto(t.code(), t.name(), t.condition(), t.metric().applyAsLong(p) >= t.need()))
-                .toList();
+        List<TitleDto> titles = new java.util.ArrayList<>();
+        if (roleTitles != null) {
+            var owned = roleTitles.ownedIds(p.getId());
+            for (var t : roleTitles.all()) {
+                titles.add(new TitleDto(OriginalRoleTitleService.codeOf(t.id()), t.name(), t.condition(), owned.contains(t.id()), t.icon(),
+                        t.attributes().stream().map(a -> a.name() + (a.id() >= 10 ? " +" + a.value() / 100 + "%" : " +" + a.value())).toList()));
+            }
+        }
+        TITLES.forEach(t -> titles.add(new TitleDto(t.code(), t.name(), t.condition(), t.metric().applyAsLong(p) >= t.need(), 0, List.of())));
         String code = p.getTitleCode() == null ? "NEWBIE" : p.getTitleCode();
-        String titleName = TITLES.stream().filter(t -> t.code().equals(code)).map(Title::name).findFirst().orElse("Tân Binh");
+        String titleName = titleNameOf(p);
         String guildName = guildMemberRepo.findByPlayerId(p.getId())
                 .map(m -> m.getGuildId() == null ? null : guildRepo.findById(m.getGuildId()).map(g -> g.getName()).orElse(null))
                 .orElse(null);

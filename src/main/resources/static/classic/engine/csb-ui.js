@@ -3,6 +3,7 @@
 // Toạ độ giữ nguyên đơn vị gốc (khung 720×1280, gốc toạ độ dưới-trái như Cocos); cả màn được co theo .phone-shell.
 
 import { playButtonClick, playRewardSfx } from './audio.js';
+import { disposeStagesIn } from './spine-stage.js';
 
 const UI_BASE = '/assets/hvbv-pack/ui/';
 const REWARD_SCREENS = new Set([
@@ -553,6 +554,7 @@ export async function openHvbvScreen(name, opts = {}) {
             document.dispatchEvent(new Event('classic:all-overlays-closed'));
         }
         if (typeof opts.onClose === 'function') opts.onClose();
+        disposeStagesIn(ov);
     };
     // Panel_touch = nền mờ của popup gốc; chạm vào để đóng ("Nhấp vào chỗ trống để đóng")
     const touch = ui.el('Panel_touch');

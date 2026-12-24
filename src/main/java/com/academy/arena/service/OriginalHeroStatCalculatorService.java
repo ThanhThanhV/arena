@@ -229,7 +229,7 @@ public class OriginalHeroStatCalculatorService {
     }
 
     /**
-     * C10 — Cộng trực tiếp chỉ số Tinh Luyện Ấn Ký (TAB_RuneRefine Lv.1..3)
+     * C10 — Chỉ số Tinh Luyện Ấn Ký (TAB_RuneRefine Lv.1..3, xem SigilRefine)
      * vào HeroStatsDto & combatPower. Bảo Khí tính riêng bằng OriginalC10Catalog.treasureAttrMap.
      */
     private HeroStatsDto applyC10Bonuses(HeroStatsDto s, List<SigilInstance> sigils) {
@@ -253,18 +253,25 @@ public class OriginalHeroStatCalculatorService {
 
         if (sigils != null) {
             for (SigilInstance sg : sigils) {
-                int lv = sg == null ? 0 : sg.getRefineLevel();
+                int lv = sg == null || sg.getSigilType() == null ? 0 : sg.getRefineLevel();
                 if (lv >= 1) {
-                    hpAdd += 47_756L;
-                    atkAdd += 4_746L;
-                    defAdd += 708L;
-                    spdAdd += 102;
+                    // UITipsRunes.lua: v.value = p[2] — thay trị số dòng phẳng sẵn có chứ không cộng cả bốn dòng
+                    long gain = SigilRefine.FLAT_VALUES.get(SigilRefine.flatAttr(sg.getSigilType())) - SigilRefine.oldFlat(sg);
+                    switch (SigilRefine.flatAttr(sg.getSigilType())) {
+                        case 6 -> hpAdd += gain;
+                        case 7 -> atkAdd += gain;
+                        case 8 -> defAdd += gain;
+                        default -> spdAdd += (int) gain;
+                    }
                 }
                 if (lv >= 2) {
-                    hpPct += 0.05;
-                    atkPct += 0.03;
-                    defPct += 0.05;
-                    dmgBonusAdd += 0.05; // TAB_RuneRefine Lv.2: [109, 500] = +5% Tăng sát thương
+                    // Đúng một dòng % ngẫu nhiên theo trọng số
+                    switch (SigilRefine.percentAttr(sg)) {
+                        case 10 -> hpPct += 0.05;
+                        case 11 -> atkPct += 0.03;
+                        case 12 -> defPct += 0.05;
+                        default -> dmgBonusAdd += 0.05;
+                    }
                 }
             }
         }
@@ -301,7 +308,7 @@ public class OriginalHeroStatCalculatorService {
                 s.lifeSteal(),
                 Math.min(1.00, s.healBonus() + healAdd),
                 Math.max(s.combatPower(), newPower)
-        );
+        ).withExtra(s.extra());
     }
 
     /**
@@ -329,27 +336,30 @@ public class OriginalHeroStatCalculatorService {
         long physOrMagDmg = magicHero == null
                 ? Math.max(attrs.getOrDefault(14, 0L), attrs.getOrDefault(15, 0L))
                 : (magicHero ? attrs.getOrDefault(15, 0L) : attrs.getOrDefault(14, 0L));
-        long physOrMagRed = Math.max(attrs.getOrDefault(16, 0L), attrs.getOrDefault(17, 0L));
 
-        double critRateAdd = (attrs.getOrDefault(102, 0L) + attrs.getOrDefault(125, 0L)) / MULT_SCALE;
-        double critResAdd = (attrs.getOrDefault(103, 0L) + attrs.getOrDefault(120, 0L)
-                + attrs.getOrDefault(126, 0L)) / MULT_SCALE;
+        // 16, 17, 112, 120..127 nằm riêng trong HeroStatsDto.Extra; lực chiến vẫn tính như cũ
+        double separate = (Math.max(attrs.getOrDefault(16, 0L), attrs.getOrDefault(17, 0L)) + attrs.getOrDefault(112, 0L)
+                + java.util.stream.IntStream.rangeClosed(120, 126).mapToLong(i -> attrs.getOrDefault(i, 0L)).sum()) / MULT_SCALE;
+        HeroStatsDto.Extra extra = s.extra().plus(i -> attrs.getOrDefault(i, 0L));
+
+        double critRateAdd = attrs.getOrDefault(102, 0L) / MULT_SCALE;
+        double critResAdd = attrs.getOrDefault(103, 0L) / MULT_SCALE;
         double dodgeAdd = attrs.getOrDefault(104, 0L) / MULT_SCALE;
         double accAdd = attrs.getOrDefault(105, 0L) / MULT_SCALE;
         double critDmgAdd = attrs.getOrDefault(106, 0L) / MULT_SCALE;
-        double effHitAdd = (attrs.getOrDefault(107, 0L) + attrs.getOrDefault(123, 0L)) / MULT_SCALE;
-        double effResAdd = (attrs.getOrDefault(108, 0L) + attrs.getOrDefault(124, 0L)) / MULT_SCALE;
-        double dmgBonusAdd = (attrs.getOrDefault(109, 0L) + attrs.getOrDefault(121, 0L) + physOrMagDmg) / MULT_SCALE;
-        double dmgRedAdd = (attrs.getOrDefault(110, 0L) + attrs.getOrDefault(122, 0L) + physOrMagRed) / MULT_SCALE;
-        double healAdd = (attrs.getOrDefault(111, 0L) + attrs.getOrDefault(112, 0L)) / MULT_SCALE;
+        double effHitAdd = attrs.getOrDefault(107, 0L) / MULT_SCALE;
+        double effResAdd = attrs.getOrDefault(108, 0L) / MULT_SCALE;
+        double dmgBonusAdd = (attrs.getOrDefault(109, 0L) + physOrMagDmg) / MULT_SCALE;
+        double dmgRedAdd = attrs.getOrDefault(110, 0L) / MULT_SCALE;
+        double healAdd = attrs.getOrDefault(111, 0L) / MULT_SCALE;
 
         if (hpAdd == 0L && atkAdd == 0L && defAdd == 0L && spdAdd == 0
                 && hpPct == 0.0 && atkPct == 0.0 && defPct == 0.0 && spdPct == 0.0
                 && critRateAdd == 0.0 && critResAdd == 0.0 && critDmgAdd == 0.0
                 && accAdd == 0.0 && dodgeAdd == 0.0
                 && dmgBonusAdd == 0.0 && dmgRedAdd == 0.0
-                && effHitAdd == 0.0 && effResAdd == 0.0 && healAdd == 0.0) {
-            return s;
+                && effHitAdd == 0.0 && effResAdd == 0.0 && healAdd == 0.0 && separate == 0.0) {
+            return s.withExtra(extra);
         }
 
         long preservedExtra = Math.max(0L, s.combatPower()
@@ -360,7 +370,7 @@ public class OriginalHeroStatCalculatorService {
         int newSpd = (int) Math.max(1L, Math.round(s.spd() * (1.0 + spdPct)) + spdAdd);
         double newCrit = Math.max(0.0, Math.min(0.95, s.critRate() + critRateAdd));
         long secondaryPower = Math.max(0L, Math.round(
-                (critResAdd + critDmgAdd + accAdd + dodgeAdd + dmgBonusAdd + dmgRedAdd + effHitAdd + effResAdd + healAdd) * 6000.0));
+                (critResAdd + critDmgAdd + accAdd + dodgeAdd + dmgBonusAdd + dmgRedAdd + effHitAdd + effResAdd + healAdd + separate) * 6000.0));
         long newPower = Math.min(StatCalculatorService.MAX_SAFE_STAT,
                 statCalc.computeCombatPower(newHp, newAtk, newDef, newSpd, newCrit) + preservedExtra + secondaryPower);
         return new HeroStatsDto(
@@ -377,7 +387,7 @@ public class OriginalHeroStatCalculatorService {
                 s.lifeSteal(),
                 Math.max(0.0, Math.min(1.00, s.healBonus() + healAdd)),
                 Math.max(s.combatPower(), newPower)
-        );
+        ).withExtra(extra);
     }
 
     /**
@@ -399,9 +409,12 @@ public class OriginalHeroStatCalculatorService {
         if (duelDiskAura != null) {
             stats = statCalc.applyDuelDiskAura(stats, duelDiskAura);
         }
-        if (artifactSpec != null) {
-            stats = statCalc.applyArtifactPassive(stats, artifactSpec.definition(), artifactSpec.level());
-        }
+        return finishStats(stats, artifactSpec, gridCell, pattern, aura);
+    }
+
+    /** Bước cuối: nội tại Thần Khí, vị trí đứng và hào quang hệ. */
+    public HeroStatsDto finishStats(HeroStatsDto stats, CombatEngineService.ArtifactCombatSpec artifactSpec, int gridCell, FormationPattern pattern, FactionAuraDto aura) {
+        if (artifactSpec != null) stats = statCalc.applyArtifactPassive(stats, artifactSpec.definition(), artifactSpec.level());
         return statCalc.applyFormationAndAura(stats, gridCell, pattern, aura);
     }
 
@@ -410,7 +423,7 @@ public class OriginalHeroStatCalculatorService {
             OriginalHeroCombatProfileService.CombatProfileDto profile,
             List<OriginalEquipmentInstance> equipments) {
         OriginalHeroBaseProfile base = profile.base();
-        Map<Integer, Long> raw;
+        final Map<Integer, Long> raw;
         if (profile.starProgression() == null && profile.breakthroughData() == null) {
             // Fallback an toàn cho unit test mock không nạp đủ progression tables
             raw = new LinkedHashMap<>(base.initialAttributes());
@@ -440,7 +453,7 @@ public class OriginalHeroStatCalculatorService {
         double effectHit = raw.getOrDefault(107, 0L) / MULT_SCALE;
         double effectResist = raw.getOrDefault(108, 0L) / MULT_SCALE;
         double damageBonus = (raw.getOrDefault(109, 0L) + Math.max(raw.getOrDefault(14, 0L), raw.getOrDefault(15, 0L))) / MULT_SCALE;
-        double damageReduction = (raw.getOrDefault(110, 0L) + Math.max(raw.getOrDefault(16, 0L), raw.getOrDefault(17, 0L))) / MULT_SCALE;
+        double damageReduction = raw.getOrDefault(110, 0L) / MULT_SCALE;
         double healBonus = raw.getOrDefault(111, 0L) / MULT_SCALE;
         double armorPierce = 0.0;
         double lifeSteal = 0.0;
@@ -539,8 +552,7 @@ public class OriginalHeroStatCalculatorService {
         effectResist += bonusAttr.getOrDefault(108, 0.0) / MULT_SCALE;
         damageBonus += (bonusAttr.getOrDefault(109, 0.0)
                 + Math.max(bonusAttr.getOrDefault(14, 0.0), bonusAttr.getOrDefault(15, 0.0))) / MULT_SCALE;
-        damageReduction += (bonusAttr.getOrDefault(110, 0.0)
-                + Math.max(bonusAttr.getOrDefault(16, 0.0), bonusAttr.getOrDefault(17, 0.0))) / MULT_SCALE;
+        damageReduction += bonusAttr.getOrDefault(110, 0.0) / MULT_SCALE;
         healBonus += bonusAttr.getOrDefault(111, 0.0) / MULT_SCALE;
 
         long finalHp = Math.min(StatCalculatorService.MAX_SAFE_STAT, Math.max(1L, Math.round(hpBase * (1.0 + hpPct))));
@@ -570,7 +582,8 @@ public class OriginalHeroStatCalculatorService {
                 Math.max(0.0, Math.min(0.50, lifeSteal)),
                 Math.max(0.0, Math.min(1.00, healBonus)),
                 power
-        );
+        )
+                .withExtra(HeroStatsDto.Extra.NONE.plus(i -> raw.getOrDefault(i, 0L) + bonusAttr.getOrDefault(i, 0.0)));
     }
 
     private static void addAttributePairs(Map<Integer, Long> target, JsonNode pairs) {

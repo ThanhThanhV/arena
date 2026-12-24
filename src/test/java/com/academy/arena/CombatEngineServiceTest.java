@@ -139,7 +139,8 @@ class CombatEngineServiceTest {
                 .filter(e -> e.type() == BattleEventType.STUNNED && "E_0".equals(e.actorUnitId()))
                 .findFirst()
                 .orElseThrow();
-        assertFalse(stunnedEv.targetStatuses().contains(StatusEffectType.STUN));
+        assertTrue(stunnedEv.targetStatuses().contains(StatusEffectType.STUN), "Choáng 1 lượt còn tới cuối hiệp");
+        assertEquals(1, stunnedEv.round());
         assertTrue(report.totalRounds() <= CombatEngineService.MAX_ROUNDS);
     }
 
@@ -408,7 +409,7 @@ class CombatEngineServiceTest {
 
         CombatUnit eBram = new CombatUnit("E_0", false, 0, bram, 20, 2, false, slowStats);
         eBram.applyStatus(StatusEffectType.FREEZE, 2, 0.0);
-        assertEquals(1.15, eBram.getDamageTakenMultiplier(), 1e-6, "FREEZE must increase incoming damage by +15%");
+        assertEquals(1.0, eBram.getDamageTakenMultiplier(), 1e-6, "TAB_EffectShow[5]: Giam cầm chỉ làm mất lượt, không tăng sát thương");
 
         FactionAuraDto none = new FactionAuraDto("None", "", 0, 0, 0);
         BattleReportDto report = combatEngine.simulate(
@@ -503,10 +504,10 @@ class CombatEngineServiceTest {
         eTarget.applyStatus(StatusEffectType.POISON, 2, 200.0);
         eTarget.applyStatus(StatusEffectType.POISON, 2, 200.0);
         eTarget.applyStatus(StatusEffectType.POISON, 2, 200.0);
-        eTarget.applyStatus(StatusEffectType.POISON, 2, 200.0); // capped at 3 stacks -> 600 dmg
+        eTarget.applyStatus(StatusEffectType.POISON, 2, 200.0); // 4 thể riêng, không có trần (CoexistType 2)
 
         assertEquals(2, eTarget.getStatus(StatusEffectType.BLEED).getStacks());
-        assertEquals(3, eTarget.getStatus(StatusEffectType.POISON).getStacks());
+        assertEquals(4, eTarget.getStatus(StatusEffectType.POISON).getStacks());
 
         FactionAuraDto none = new FactionAuraDto("None", "", 0, 0, 0);
         BattleReportDto report = combatEngine.simulate(
@@ -526,7 +527,7 @@ class CombatEngineServiceTest {
                 .sum();
 
         assertEquals(600L, bleedR1, "2-stack BLEED (300 each) must deal 600 DoT");
-        assertEquals(600L, poisonR1, "3-stack capped POISON (200 each) must deal 600 DoT");
+        assertEquals(800L, poisonR1, "4 tầng Trúng Độc, mỗi tầng 200");
     }
 
     @Test
@@ -615,8 +616,7 @@ class CombatEngineServiceTest {
             if (immuneHit.message().contains("[Miễn Nhiễm!]")) {
                 sawImmunityMessage = true;
             }
-            assertEquals(Math.round(normalHit.amount() * 1.15), frozenHit.amount(),
-                    "Artifact must deal +15% damage to FREEZE target");
+            assertEquals(normalHit.amount(), frozenHit.amount(), "Giam cầm không làm tăng sát thương phải chịu");
         }
         assertTrue(sawImmunityMessage, "Artifact must emit [Miễn Nhiễm!] when IMMUNITY blocks BURN");
     }
@@ -692,16 +692,18 @@ class CombatEngineServiceTest {
 
     @Test
     void selfAppliedBuffsKeepFullDurationAndBossSelfPassiveIsNotCountedAsPlayerDamage() {
-        // 1. Unit-level check: 1-turn self-buff applied with skipNextTick survives cast-turn end-of-turn tick
+        // 1. TAB_Buffer.LastTime tính cả hiệp được gắn: buff 1 lượt hết ngay cuối hiệp đó, 2 lượt còn trọn hiệp sau
         HeroTemplate tohka = catalog.getHero("DIV_TOHKA");
         HeroStatsDto stats = new HeroStatsDto(100_000, 500, 200, 180, 0.20, 5000);
         CombatUnit unit = new CombatUnit("P_0", true, 0, tohka, 20, 2, false, stats);
 
-        unit.applyStatus(StatusEffectType.TAUNT, 1, 0.0, true);
-        unit.tickStatusesEndOfTurn(); // End of cast turn
-        assertTrue(unit.hasStatus(StatusEffectType.TAUNT), "1-turn self-buff must survive end of cast turn");
-        unit.tickStatusesEndOfTurn(); // End of next turn
-        assertFalse(unit.hasStatus(StatusEffectType.TAUNT), "1-turn self-buff must expire at end of next turn");
+        unit.applyStatus(StatusEffectType.TAUNT, 1, 0.0);
+        unit.applyStatus(StatusEffectType.CRIT_UP, 2, 0.1);
+        unit.tickStatusesEndOfRound();
+        assertFalse(unit.hasStatus(StatusEffectType.TAUNT));
+        assertTrue(unit.hasStatus(StatusEffectType.CRIT_UP));
+        unit.tickStatusesEndOfRound();
+        assertFalse(unit.hasStatus(StatusEffectType.CRIT_UP));
 
         // 2. Full combat check: Tohka casts Skill 1 (2-turn CRIT_UP) in Round 1 -> must still have CRIT_UP after Round 2 ends!
         HeroTemplate aegis = catalog.getHero("SCI_AEGIS");
@@ -865,7 +867,7 @@ class CombatEngineServiceTest {
         back1.applyDamage(1_000L);
         back2.applyDamage(2_000L);
         thor.setThorAssistSpec(new CombatUnit.ThorAssistSpec(1, 0.10, 0.02));
-        front.applyStatus(StatusEffectType.DAMAGE_GUARD, 1, 0.50, true, thor);
+        front.applyStatus(StatusEffectType.DAMAGE_GUARD, 1, 0.50, thor);
 
         CombatUnit attacker = new CombatUnit("E_0", false, 0, attackerTemplate, 20, 1, false,
                 new HeroStatsDto(5_000_000, 8_000, 100, 500, 0.0, 1_000));
@@ -894,7 +896,7 @@ class CombatEngineServiceTest {
                 "A shared recipient result must not identify Belldandy/the original attacker as attacking an ally");
     }
     @Test
-    void belldandyBarrierDoesNotSharePassiveBurnDotDamage() {
+    void belldandyBarrierSharesBurnTicksWithTheTeam() {
         HeroTemplate hero = catalog.getHero("SCI_AEGIS");
         HeroStatsDto playerStats = new HeroStatsDto(500_000, 10, 100, 40, 0.0, 1_000);
         HeroStatsDto enemyStats = new HeroStatsDto(500_000, 10, 100, 50, 0.0, 1_000);
@@ -903,7 +905,7 @@ class CombatEngineServiceTest {
         CombatUnit burned = new CombatUnit("E_0", false, 0, hero, 20, 1, false, enemyStats);
         CombatUnit ally1 = new CombatUnit("E_1", false, 1, hero, 20, 1, false, enemyStats);
         CombatUnit ally2 = new CombatUnit("E_2", false, 2, hero, 20, 1, false, enemyStats);
-        // A team barrier must not split passive damage-over-time ticks.
+        // report_1068, report_1061: rơi HP và Lời Nguyền được chia khi Kết Giới còn
         for (CombatUnit unit : List.of(burned, ally1, ally2)) {
             unit.applyStatus(StatusEffectType.DAMAGE_SHARE, 2, 0.10);
         }
@@ -924,19 +926,19 @@ class CombatEngineServiceTest {
                 break;
             }
         }
-        assertTrue(dotTickIndex >= 0, "The burned unit must emit its start-of-turn DoT event");
-        assertTrue(report.events().subList(0, dotTickIndex).stream().noneMatch(e ->
-                        e.type() == BattleEventType.DAMAGE_SHARED
-                                && e.appliedStatus() == StatusEffectType.DAMAGE_SHARE
-                                && "Kết Giới Linh Hồn".equals(e.skillName())),
-                "The passive DoT resolver must not emit any shared-recipient event before the DoT tick");
-        assertEquals(300L, report.events().get(dotTickIndex).amount(),
-                "The original target must receive the full passive DoT amount");
+        assertTrue(dotTickIndex >= 0);
+        assertEquals(List.of(100L, 100L), report.events().subList(dotTickIndex + 1, report.events().size()).stream()
+                .takeWhile(e -> e.type() == BattleEventType.DAMAGE_SHARED && "Kết Giới Linh Hồn".equals(e.skillName()))
+                .map(BattleEventDto::amount).toList(), "Phần chia ghi ngay sau đòn gốc");
+        assertEquals(100L, report.events().get(dotTickIndex).amount());
+        assertTrue(report.events().subList(dotTickIndex, report.events().size()).stream()
+                .takeWhile(e -> e.round() == 1).noneMatch(e -> e.type() == BattleEventType.BASIC_ATTACK || e.type() == BattleEventType.ACTIVE_SKILL),
+                "Rơi HP xảy ra ở cuối hiệp, sau mọi hành động");
     }
 
 
     @Test
-    void curseLayersBurstTogetherAfterTwoTurnsAndAreNotSharedBySoulBarrier() {
+    void curseLayersBurstTogetherAtTheEndOfTheSecondRoundAfterTheBarrierFades() {
         HeroTemplate hero = catalog.getHero("SCI_AEGIS");
         HeroStatsDto playerStats = new HeroStatsDto(500_000, 10, 100, 40, 0.0, 1_000);
         HeroStatsDto enemyStats = new HeroStatsDto(500_000, 10, 100, 50, 0.0, 1_000);
@@ -967,7 +969,7 @@ class CombatEngineServiceTest {
         int curseTickIndex = report.events().indexOf(curseTick);
         assertTrue(report.events().subList(curseTickIndex - 1, curseTickIndex).stream().noneMatch(e ->
                         e.type() == BattleEventType.DAMAGE_SHARED),
-                "Passive curse damage must not be redistributed by Belldandy's barrier");
+                "Kết Giới tan cùng hiệp thì tan trước, Lời Nguyền không còn được chia");
     }
 
     @Test

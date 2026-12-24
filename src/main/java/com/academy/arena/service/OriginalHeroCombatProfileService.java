@@ -98,7 +98,8 @@ public class OriginalHeroCombatProfileService {
      * Resolves an owned instance against the player whose team is being built.
      * Combat callers must not silently fall back to the default account context.
      */
-    @Transactional(readOnly = true)
+    /** Chỉ đọc: nơi gọi có thể bỏ qua một tướng lỗi dữ liệu (bảng xếp hạng, so tài) nên không được hủy cả giao dịch của họ. */
+    @Transactional(readOnly = true, noRollbackFor = RuntimeException.class)
     public CombatProfileDto getOwnedProfile(long heroInstanceId, long playerId) {
         OriginalHeroInstance instance = instanceRepository.findByIdAndPlayerId(heroInstanceId, playerId)
                 .orElseThrow(() -> new IllegalArgumentException(

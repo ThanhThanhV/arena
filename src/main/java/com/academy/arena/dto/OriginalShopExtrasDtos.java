@@ -62,6 +62,8 @@ public final class OriginalShopExtrasDtos {
             long playerSoulCoins,
             int currencyItemId,
             long currencyBalance,
+            /** 0 khi tiệm không có nút làm mới. */
+            int refreshLimit,
             List<ShopGoodsItemDto> goods
     ) { }
 

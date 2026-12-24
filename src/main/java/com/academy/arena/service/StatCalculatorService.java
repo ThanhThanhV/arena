@@ -548,7 +548,7 @@ public class StatCalculatorService {
                 critResist, critDamage, stats.accuracy(), stats.dodge(), armorPierce,
                 stats.damageBonus(), damageReduction, effectHit, effectResist, stats.lifeSteal(), healBonus,
                 power
-        );
+        ).withExtra(stats.extra());
     }
 
     public HeroStatsDto applyTalents(HeroStatsDto stats, List<TalentItemInstance> talents) {
@@ -567,13 +567,12 @@ public class StatCalculatorService {
         if (sigils != null) {
             for (SigilInstance s : sigils) {
                 if (s == null) continue;
-                // C10 TAB_RuneRefine Lv.3: nâng cấp kỹ năng trên Ấn Ký thêm +1 bậc (tối đa MAX_GRADE)
-                int refineBonus = s.getRefineLevel() >= 3 ? 1 : 0;
+                // TAB_RuneRefine Lv.3 đã cộng bậc vào skill1Grade / skill2Grade lúc tinh luyện
                 if (s.getSkill1Code() != null) {
-                    bestByCode.merge(s.getSkill1Code(), Math.max(1, Math.min(TalentCode.MAX_GRADE, s.getSkill1Grade() + refineBonus)), Math::max);
+                    bestByCode.merge(s.getSkill1Code(), Math.max(1, Math.min(TalentCode.MAX_GRADE, s.getSkill1Grade())), Math::max);
                 }
                 if (s.getSkill2Code() != null && s.getSkill2Grade() != null) {
-                    bestByCode.merge(s.getSkill2Code(), Math.max(1, Math.min(TalentCode.MAX_GRADE, s.getSkill2Grade() + refineBonus)), Math::max);
+                    bestByCode.merge(s.getSkill2Code(), Math.max(1, Math.min(TalentCode.MAX_GRADE, s.getSkill2Grade())), Math::max);
                 }
             }
         }
@@ -685,7 +684,7 @@ public class StatCalculatorService {
                 critResist, critDamage, accuracy, dodge, armorPierce,
                 damageBonus, damageReduction, effectHit, effectResist, lifeSteal, healBonus,
                 power
-        );
+        ).withExtra(stats.extra());
     }
 
     /**
@@ -708,7 +707,7 @@ public class StatCalculatorService {
                 s.def(), (int) Math.max(1L, Math.round(s.spd() * spdMult)), s.critRate(),
                 s.critResist(), s.critDamage(), s.accuracy(), s.dodge(), s.armorPierce(),
                 s.damageBonus(), s.damageReduction(), s.effectHit(), s.effectResist(), s.lifeSteal(), s.healBonus(),
-                s.combatPower());
+                s.combatPower()).withExtra(s.extra());
     }
 
     private static double primaryOf(Map<TalentCode, Integer> skills, TalentCode code) {
@@ -831,7 +830,7 @@ public class StatCalculatorService {
                 critResist, critDamage, accuracy, dodge, armorPierce,
                 damageBonus, damageReduction, effectHit, effectResist, lifeSteal, healBonus,
                 power
-        );
+        ).withExtra(stats.extra());
     }
 
     public HeroStatsDto applyDuelDiskAura(HeroStatsDto stats, DuelDiskService.DuelDiskFlatAura aura) {
@@ -851,7 +850,7 @@ public class StatCalculatorService {
                 stats.damageBonus(), stats.damageReduction(), stats.effectHit(), stats.effectResist(),
                 stats.lifeSteal(), stats.healBonus(),
                 power
-        );
+        ).withExtra(stats.extra());
     }
 
     private long gradePowerBonus(int grade) {

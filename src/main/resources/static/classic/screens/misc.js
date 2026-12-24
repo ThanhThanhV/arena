@@ -594,6 +594,7 @@ export async function openShop() {
         if (nm) {
             nm.textContent = o.name;
             nm.style.display = 'block';
+                    Object.assign(nm.style, { left: '-10px', bottom: '3px', height: '24px', lineHeight: '24px' }); // CSB để cao 0 nên tên bị cắt
             nm.style.width = '166px';
             nm.style.maxWidth = '166px';
             nm.style.fontSize = '16px';
@@ -1318,6 +1319,42 @@ export async function openGoldBuy() {
     return ui;
 }
 
+/** Nút Làm mới và dòng "Lượt đã làm mới" của UIShopCentre. view: {used, limit, cost}, null thì ẩn. */
+export function paintShopRefresh(ui, view, onRefresh) {
+    const btn = ui.el('Button_refresh');
+    const labels = ui.all('Text_refresh').filter(e => !btn.contains(e));
+    const times = ui.el('Text_refresh_times');
+    [btn, times, ...labels].forEach(e => ui.show(e, Boolean(view)));
+    // Dòng đếm lượt nằm trong Panel_skill_show, chỉ mượn hai ô chữ của khung này
+    const panel = ui.el('Panel_skill_show');
+    ui.show(panel, Boolean(view));
+    [...panel.children].forEach(e => { if (e !== times && !labels.includes(e)) ui.hide(e); });
+    panel.style.pointerEvents = 'none';
+    ui.all('Text_refresh_free').forEach(e => ui.hide(e));
+    if (!view) return;
+    const left = view.limit - view.used;
+    labels.forEach((e) => { e.textContent = 'Lượt đã làm mới:'; e.style.whiteSpace = 'nowrap'; });
+    times.textContent = `${view.used}/${view.limit}`;
+    times.style.whiteSpace = 'nowrap';
+    const cost = btn.querySelector('[data-n="Text_refresh_cost"]');
+    cost.textContent = String(view.cost);
+    Object.assign(cost.style, { left: '50px', width: '42px', justifyContent: 'flex-start', fontSize: '17px' });
+    const text = btn.querySelector('[data-n="Text_refresh"]');
+    text.textContent = 'Làm mới';
+    Object.assign(text.style, { left: '90px', width: '92px', justifyContent: 'center', fontSize: '17px' });
+    const icon = btn.querySelector('[data-n="Image_coin"], [data-n="Image_refresh_icon"], [data-n="Image_diamond"]');
+    if (icon) Object.assign(icon.style, { backgroundImage: "url('/classic-game/res/icon/Item/item_8002.png')", backgroundSize: 'contain', left: '12px' });
+    btn.style.filter = left > 0 ? '' : 'grayscale(1)';
+    ui.click(btn, () => withActionLock(async () => {
+        if (left <= 0) { showToast(`Hôm nay đã làm mới đủ ${view.limit} lượt.`, true); return; }
+        try {
+            await onRefresh();
+            showToast('Đã làm mới cửa hàng!');
+            await refreshState();
+        } catch (e) { showToast(e.message || 'Không làm mới được', true); }
+    }));
+}
+
 // ------------------------------------------------------------------ Cửa Hàng trung tâm (UIShopCentre): Tiệm Đấu Trường, Bang Hội & Tiệm Gốc TAB_Shop
 export async function openShopCentre(initialTab = 'spirit', opts = {}) {
     const ui = await openHvbvScreen('UIShopCentre', { touchClose: false });
@@ -1331,7 +1368,10 @@ export async function openShopCentre(initialTab = 'spirit', opts = {}) {
         if (!el.children.length && /[\u4e00-\u9fff]|%s/.test(el.textContent || '')) el.textContent = '';
     });
 
-    let tab = ['spirit', 'hero', 'summon', 'arena', 'guild', 'lucky'].includes(initialTab) ? initialTab : 'spirit'; // 'spirit' (#1) | 'hero' (#3) | 'summon' (#19) | 'arena' (#5) | 'guild' | 'lucky' (#7)
+    /** Tiệm gốc mở theo thẻ, chỉ tải khi bấm vào: Vật Phẩm (#2), Guild (#6, trả bằng Cống Hiến), Bậc (#8), Võ Đạo (#14), Xeno (#4), Bàn Cờ (#39), Quyết Đấu (#38), Suton Oshan (#42), SAO (#44), Vật Liệu Hiếm (Q49). */
+    const LAZY_SHOPS = { item: 2, rare: 9001, contrib: 6, rank: 8, sever: 14, xeno: 4, chess: 39, duel: 38, ocean: 42, sao: 44 };
+    const lazy = {};
+    let tab = ['spirit', 'hero', 'summon', 'arena', 'guild', 'lucky', 'boss'].includes(initialTab) || LAZY_SHOPS[initialTab] ? initialTab : 'spirit'; // 'spirit' (#1) | 'hero' (#3) | 'summon' (#19) | 'arena' (#5) | 'guild' | 'lucky' (#7)
     let spiritShop = null;
     let heroShop = null;
     let summonShop = null;
@@ -1362,6 +1402,7 @@ export async function openShopCentre(initialTab = 'spirit', opts = {}) {
         bossShop = bsShop;
         arenaData = arOv;
         guildData = g;
+        if (LAZY_SHOPS[tab]) await loadLazy(tab);
         loaded = true;
         if (tab === 'spirit' && !(spiritShop?.goods?.length)) {
             if (heroShop?.goods?.length) tab = 'hero';
@@ -1370,28 +1411,44 @@ export async function openShopCentre(initialTab = 'spirit', opts = {}) {
         draw();
     }
 
+    async function loadLazy(key) {
+        lazy[key] = await GameApi.getOriginalShop(LAZY_SHOPS[key]).catch(() => null);
+    }
+
     function draw() {
-        const btn6 = ui.el('Image_btn_6');
-        if (btn6 && btn6.parentElement && !ui.el('Image_btn_7')) {
-            const btn7 = btn6.cloneNode(true);
-            btn7.setAttribute('data-n', 'Image_btn_7');
-            btn6.parentElement.appendChild(btn7);
+        const btn6 = ui.el('Image_btn_6') || ui.el('Image_btn_5');
+        const strip = btn6?.parentElement;
+        for (let i = 6; strip && i <= 17; i++) {
+            if (ui.el(`Image_btn_${i}`)) continue;
+            const b = btn6.cloneNode(true);
+            b.setAttribute('data-n', `Image_btn_${i}`);
+            strip.appendChild(b);
         }
         const tabDefs = [
             ['Image_btn_1', 'Tinh Linh', 'spirit'],
-            ['Image_btn_2', 'Điều Trả', 'hero'],
-            ['Image_btn_3', 'Triệu Hồi', 'summon'],
-            ['Image_btn_4', 'Đấu Trường', 'arena'],
-            ['Image_btn_5', 'Bang Hội', 'guild'],
-            ['Image_btn_6', 'Tầm Bảo', 'lucky'],
-            ['Image_btn_7', 'Tấn Công', 'boss'],
+            ['Image_btn_2', 'Vật Phẩm', 'item'],
+            ['Image_btn_3', 'Hiếm', 'rare'],
+            ['Image_btn_4', 'Điều Trả', 'hero'],
+            ['Image_btn_5', 'Triệu Hồi', 'summon'],
+            ['Image_btn_6', 'Đấu Trường', 'arena'],
+            ['Image_btn_7', 'Guild', 'contrib'],
+            ['Image_btn_8', 'Xu Bang', 'guild'],
+            ['Image_btn_9', 'Tầm Bảo', 'lucky'],
+            ['Image_btn_10', 'Tấn Công', 'boss'],
+            ['Image_btn_11', 'Xeno', 'xeno'],
+            ['Image_btn_12', 'Võ Đạo', 'sever'],
+            ['Image_btn_13', 'Bậc', 'rank'],
+            ['Image_btn_14', 'Bàn Cờ', 'chess'],
+            ['Image_btn_15', 'Quyết Đấu', 'duel'],
+            ['Image_btn_16', 'Suton', 'ocean'],
+            ['Image_btn_17', 'SAO', 'sao'],
         ];
         tabDefs.forEach(([n, label, key], idx) => {
             const b = ui.el(n);
             if (!b) return;
             b.classList.remove('hvu-hide');
-            b.style.width = '87px';
-            b.style.left = `${4 + idx * 89}px`;
+            b.style.width = '80px';
+            b.style.left = `${4 + idx * 83}px`;
             b.style.backgroundImage = `url('${uiTex(key === tab ? 'ui_shopcentre_4.png' : 'ui_shopcentre_5.png')}')`;
             b.style.cursor = 'pointer';
             b.classList.add('hvu-clickable');
@@ -1400,7 +1457,7 @@ export async function openShopCentre(initialTab = 'spirit', opts = {}) {
             const t = b.querySelector('[data-n="Text_btn"]');
             if (t) {
                 t.textContent = label;
-                t.style.width = '87px';
+                t.style.width = '80px';
                 t.style.left = '0px';
                 t.style.justifyContent = 'center';
                 t.style.color = key === tab ? '#4a2204' : '#f7edd4';
@@ -1408,10 +1465,21 @@ export async function openShopCentre(initialTab = 'spirit', opts = {}) {
                 t.style.fontWeight = '800';
                 t.style.fontSize = '13px';
             }
-            b.onclick = (ev) => { ev.stopPropagation(); tab = key; draw(); };
+            b.onclick = async (ev) => {
+                ev.stopPropagation();
+                tab = key;
+                if (LAZY_SHOPS[key] && !lazy[key]) await loadLazy(key);
+                draw();
+            };
         });
+        if (strip && !strip.dataset.scroll) { // 17 thẻ: dải thẻ cuộn ngang, luôn thấy thẻ đang chọn
+            strip.dataset.scroll = '1';
+            Object.assign(strip.style, { left: '48px', width: '628px', overflowX: 'auto', overflowY: 'hidden', scrollbarWidth: 'none', pointerEvents: 'auto' });
+            strip.addEventListener('wheel', (e) => { strip.scrollLeft += e.deltaY || e.deltaX; }, { passive: true });
+        }
+        if (strip) strip.scrollLeft = Math.max(0, tabDefs.findIndex(t => t[2] === tab) * 83 - 270);
 
-        const origView = tab === 'spirit' ? spiritShop
+        const origView = LAZY_SHOPS[tab] ? lazy[tab] : tab === 'spirit' ? spiritShop
             : (tab === 'hero' ? heroShop
                 : (tab === 'summon' ? summonShop
                     : (tab === 'lucky' ? luckyShop
@@ -1426,53 +1494,32 @@ export async function openShopCentre(initialTab = 'spirit', opts = {}) {
             8037: 'Điểm TC',
             1009: 'Lệnh Xuyên Không',
             8020: 'Thẻ Anh Hùng',
+            8036: 'Điểm VĐ',
+            8011: 'Huy Chương',
+            8010: 'HC Xeno',
+            1120: 'Điểm BC',
+            1118: 'Điểm QĐ',
+            8048: 'Điểm Suton',
+            1198: 'Xu SAO',
+            8007: 'Cống Hiến',
         }[Number(itemId)] || fallback || 'Xu');
 
-        const refBtn = ui.el('Button_refresh');
-        if (refBtn) {
-            const canRef = Boolean(origView && origView.canRefresh);
-            refBtn.classList.toggle('hvu-hide', !canRef);
-            if (canRef) {
-                const costEl = refBtn.querySelector('[data-n="Text_refresh_cost"]');
-                const refIcon = refBtn.querySelector('[data-n="Image_coin"], [data-n="Image_refresh_icon"], [data-n="Image_diamond"]');
-                const txtEl = refBtn.querySelector('[data-n="Text_refresh"]');
-                if (refIcon) {
-                    refIcon.classList.remove('hvu-hide');
-                    refIcon.style.backgroundImage = `url('/classic-game/res/icon/Item/item_${origView.refreshCostItemId || 8002}.png')`;
-                    refIcon.style.backgroundSize = 'contain';
-                    refIcon.style.left = '12px';
-                }
-                if (costEl) {
-                    costEl.classList.remove('hvu-hide');
-                    costEl.textContent = fmtCompact(origView.refreshCostAmount);
-                    costEl.style.left = '50px';
-                    costEl.style.width = '42px';
-                    costEl.style.justifyContent = 'flex-start';
-                    costEl.style.fontSize = '17px';
-                }
-                if (txtEl) {
-                    txtEl.textContent = 'Làm mới';
-                    txtEl.style.left = '90px';
-                    txtEl.style.width = '92px';
-                    txtEl.style.justifyContent = 'center';
-                    txtEl.style.fontSize = '17px';
-                }
-                ui.click(refBtn, () => withActionLock(async () => {
-                    try {
-                        const updated = await GameApi.refreshOriginalShop(origView.shopId);
-                        if (tab === 'spirit') spiritShop = updated;
-                        else if (tab === 'hero') heroShop = updated;
-                        else if (tab === 'summon') summonShop = updated;
-                        else if (tab === 'arena') arenaShop = updated;
-                        else if (tab === 'lucky') luckyShop = updated;
-                        else if (tab === 'boss') bossShop = updated;
-                        showToast('Đã làm mới cửa hàng!');
-                        await refreshState();
-                        draw();
-                    } catch (e) { showToast(e.message || 'Không làm mới được', true); }
-                }));
-            }
-        }
+        const store = (updated) => {
+            if (LAZY_SHOPS[tab]) lazy[tab] = updated;
+            else if (tab === 'spirit') spiritShop = updated;
+            else if (tab === 'hero') heroShop = updated;
+            else if (tab === 'summon') summonShop = updated;
+            else if (tab === 'arena') arenaShop = updated;
+            else if (tab === 'lucky') luckyShop = updated;
+            else if (tab === 'boss') bossShop = updated;
+        };
+        const guildRefresh = tab === 'guild' && guildData?.inGuild
+            ? { used: guildData.shopRefreshesToday, limit: guildData.shopRefreshLimit, cost: guildData.shopRefreshCost } : null;
+        paintShopRefresh(ui, origView?.canRefresh ? { used: origView.refreshesToday, limit: origView.refreshLimit, cost: origView.refreshCostAmount } : guildRefresh, async () => {
+            if (origView) store(await GameApi.refreshOriginalShop(origView.shopId));
+            else guildData = await GameApi.refreshGuildShop();
+            draw();
+        });
 
         const isArena = tab === 'arena';
         const isGuild = tab === 'guild';
@@ -1537,7 +1584,7 @@ export async function openShopCentre(initialTab = 'spirit', opts = {}) {
                         const showLimit = g.buyLimit > 0;
                         purchEl.classList.toggle('hvu-hide', !showLimit);
                         if (showLimit) {
-                            purchEl.textContent = `Còn ${remaining}/${g.buyLimit}`;
+                            purchEl.textContent = g.starUnlocked === false ? `Cần ${g.buyStarMin} sao` : `Còn ${remaining}/${g.buyLimit}`;
                             purchEl.style.fontSize = '13px';
                             purchEl.style.color = remaining > 0 ? '#fde68a' : '#f87171';
                             purchEl.style.whiteSpace = 'nowrap';
@@ -1563,8 +1610,10 @@ export async function openShopCentre(initialTab = 'spirit', opts = {}) {
                     if (nm) {
                         nm.textContent = g.itemName;
                         nm.style.display = 'block';
-                        nm.style.width = '164px';
-                        nm.style.maxWidth = '164px';
+                        // CSB để cao 0 nên tên bị cắt mất: trả lại chiều cao và canh giữa bảng giá
+                        Object.assign(nm.style, { left: '-10px', bottom: '3px', height: '24px', lineHeight: '24px' });
+                        nm.style.width = '160px';
+                        nm.style.maxWidth = '160px';
                         nm.style.whiteSpace = 'nowrap';
                         nm.style.overflow = 'hidden';
                         nm.style.textOverflow = 'ellipsis';

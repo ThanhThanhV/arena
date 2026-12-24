@@ -174,6 +174,10 @@ public class OriginalHeroFormationService {
 
         Long reliefId = request.reliefOriginalHeroInstanceId();
         if (reliefId != null) {
+            if (supportStateRepository != null && !supportStateRepository.findByPlayerId(player.getId())
+                    .map(OriginalSupportState::isReliefUnlocked).orElse(false)) {
+                throw new IllegalStateException(OriginalSupportVehicleService.RELIEF_LOCKED);
+            }
             if (!ownedInstanceIds.contains(reliefId)) {
                 throw new IllegalArgumentException(
                         "Tướng Viện Quân instance #" + reliefId + " không thuộc sở hữu của bạn.");

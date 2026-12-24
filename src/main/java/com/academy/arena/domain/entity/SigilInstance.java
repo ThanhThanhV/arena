@@ -82,6 +82,10 @@ public class SigilInstance {
     @Column(name = "refine_level")
     private Integer refineLevel = 0;
 
+    /** TAB_RuneRefine[2]: thuộc tính % nhận được ở cấp 2 (10, 11, 12, 109). */
+    @Column(name = "refine_attr")
+    private Integer refineAttr;
+
     public SigilInstance() {
     }
 
@@ -239,6 +243,14 @@ public class SigilInstance {
 
     public void setOriginalItemId(Integer originalItemId) {
         this.originalItemId = originalItemId;
+    }
+
+    public Integer getRefineAttr() {
+        return refineAttr;
+    }
+
+    public void setRefineAttr(Integer refineAttr) {
+        this.refineAttr = refineAttr;
     }
 
     public int getRefineLevel() {

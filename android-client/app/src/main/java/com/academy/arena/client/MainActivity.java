@@ -3,21 +3,17 @@ package com.academy.arena.client;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
-import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.content.pm.ApplicationInfo;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
-import android.text.InputType;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
-import android.view.inputmethod.InputMethodManager;
 import android.webkit.CookieManager;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
@@ -29,31 +25,38 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
 
 /** Vỏ Android của game: mở client classic từ server trong WebView toàn màn hình. Mọi logic game vẫn ở server. */
 public class MainActivity extends Activity {
 
-    private static final String PREFS = "client";
-    private static final String KEY_SERVER = "server";
+    /** Địa chỉ game, dạng https://host không có dấu / cuối. Đổi địa chỉ thì build lại APK. */
+    private static final String SERVER = "https://arena-academy.ap.vn";
     /** Có trong templates/index.html; dùng để nhận ra đúng server game trước khi mở. */
     private static final String GAME_MARKER = "classicRoot";
     private static final int CHECK_TIMEOUT_MS = 8000;
+    private static final int LIST_TIMEOUT_MS = 30000;
+    private static final long SPARE_BYTES = 100L << 20;
 
-    private SharedPreferences prefs;
     private FrameLayout root;
     private WebView web;
-    private String server;
     private String backScript;
+    /** Tài nguyên có trong máy; nạp ở luồng kiểm tra server. */
+    private volatile LocalPack pack;
+    private PackStore.Download download;
     /** Tăng mỗi lần đổi màn; kết quả kiểm tra server về trễ của màn cũ sẽ bị bỏ qua. */
     private int screenSeq;
     private boolean exitDialogOpen;
@@ -62,7 +65,6 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         root = new FrameLayout(this);
         root.setBackgroundColor(Color.rgb(7, 8, 15));
         setContentView(root);
@@ -70,28 +72,33 @@ public class MainActivity extends Activity {
             WebView.setWebContentsDebuggingEnabled(true);
         }
         backScript = readAsset("back.js");
-        server = prefs.getString(KEY_SERVER, null);
-        if (server == null) {
-            showServerForm(null);
-        } else {
-            connect(server);
-        }
+        connect();
     }
 
     // ------------------------------------------------------------------ kết nối server
 
-    private void connect(final String address) {
+    private void connect() {
         final int seq = switchScreen();
         LinearLayout box = column();
-        box.addView(text("Đang kết nối tới server…", 18, Color.WHITE));
-        box.addView(text(address, 14, Color.LTGRAY));
+        final TextView status = text("Đang kết nối tới server…", 18, Color.WHITE);
+        box.addView(status);
         root.addView(box, fill());
         final String userAgent = WebSettings.getDefaultUserAgent(this);
-        // Hỏi trang "/" trước: WebView tự chờ rất lâu khi gõ sai IP. Không gọi /api/** vì server sẽ tạo hồ sơ Khách mới.
+        // Hỏi trang "/" trước: WebView tự chờ rất lâu khi server không trả lời. Không gọi /api/** vì server sẽ tạo hồ sơ Khách mới.
         new Thread(new Runnable() {
             @Override
             public void run() {
-                final String problem = checkServer(address, userAgent);
+                final String problem = checkServer(userAgent);
+                if (problem == null) {
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            status.setText("Đang kiểm tra bản cập nhật…");
+                        }
+                    });
+                }
+                final List<PackStore.Item> missing = problem == null
+                        ? checkUpdate(userAgent) : Collections.<PackStore.Item>emptyList();
                 runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
@@ -99,12 +106,14 @@ public class MainActivity extends Activity {
                             return;
                         }
                         if (problem != null) {
-                            showError(address, problem);
+                            showError(problem);
                             return;
                         }
-                        server = address;
-                        prefs.edit().putString(KEY_SERVER, address).apply();
-                        openGame();
+                        if (missing.isEmpty()) {
+                            openGame();
+                        } else {
+                            showUpdate(userAgent, missing);
+                        }
                     }
                 });
             }
@@ -112,28 +121,145 @@ public class MainActivity extends Activity {
     }
 
     /** @return null nếu đúng là server game, ngược lại là lý do để hiện cho người chơi. */
-    private static String checkServer(String address, String userAgent) {
+    private static String checkServer(String userAgent) {
         HttpURLConnection c = null;
         try {
-            c = (HttpURLConnection) new URL(address + "/").openConnection();
+            c = (HttpURLConnection) new URL(SERVER + "/").openConnection();
             c.setConnectTimeout(CHECK_TIMEOUT_MS);
             c.setReadTimeout(CHECK_TIMEOUT_MS);
             c.setRequestProperty("User-Agent", userAgent);
             int code = c.getResponseCode();
+            if (code >= 500) {
+                return "Server đang tắt hoặc bảo trì, bạn thử lại sau ít phút nhé.";
+            }
             if (code != 200) {
                 return "Server trả về lỗi " + code + ".";
             }
             if (!read(c.getInputStream()).contains(GAME_MARKER)) {
-                return "Địa chỉ này có phản hồi nhưng không phải server của game.";
+                return "Server trả lời không đúng. Nếu đang dùng Wi-Fi công cộng, bạn hãy đăng nhập Wi-Fi trước.";
             }
             return null;
         } catch (IOException e) {
-            return "Không kết nối được. Hãy kiểm tra server đang chạy, điện thoại cùng mạng với server và địa chỉ đã đúng.";
+            return "Không kết nối được. Bạn kiểm tra mạng của điện thoại rồi thử lại nhé.";
         } finally {
             if (c != null) {
                 c.disconnect();
             }
         }
+    }
+
+    /** So tài nguyên trong máy với server. @return các file cần tải; không so được thì rỗng, vẫn vào game được. */
+    private List<PackStore.Item> checkUpdate(String userAgent) {
+        LocalPack p = pack == null ? new LocalPack(getAssets(), new File(getFilesDir(), "pack")) : pack;
+        List<PackStore.Item> missing = Collections.emptyList();
+        HttpURLConnection c = null;
+        try {
+            if (!p.empty) {
+                p.store.plan(null);
+                c = (HttpURLConnection) new URL(SERVER + LocalPack.SERVER_LIST).openConnection();
+                c.setConnectTimeout(CHECK_TIMEOUT_MS);
+                c.setReadTimeout(LIST_TIMEOUT_MS);
+                c.setRequestProperty("User-Agent", userAgent);
+                if (c.getResponseCode() == 200) {
+                    missing = p.store.plan(PackStore.read(c.getInputStream()));
+                }
+            }
+        } catch (IOException ignored) {
+            // Giữ kết quả plan(null): dùng tài nguyên gốc đang có, phần còn lại WebView tải từ server
+        } finally {
+            if (c != null) {
+                c.disconnect();
+            }
+        }
+        pack = p;
+        return missing;
+    }
+
+    private void showUpdate(final String userAgent, final List<PackStore.Item> items) {
+        final int seq = switchScreen();
+        final PackStore.Download d = new PackStore.Download(items);
+        download = d;
+        LinearLayout box = column();
+        box.addView(text("Đang tải bản cập nhật", 20, Color.WHITE));
+        final ProgressBar bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        bar.setMax(1000);
+        box.addView(bar, row());
+        final TextView detail = text("", 14, Color.LTGRAY);
+        box.addView(detail);
+        box.addView(text("Chỉ tải một lần, lần sau vào thẳng game.", 13, Color.GRAY));
+        box.addView(button("Vào game luôn, tải sau", enterGame()), row());
+        root.addView(box, fill());
+
+        root.post(new Runnable() {
+            @Override
+            public void run() {
+                if (seq != screenSeq) {
+                    return;
+                }
+                long done = Math.min(d.totalBytes, Math.max(0, d.doneBytes.get()));
+                bar.setProgress(d.totalBytes == 0 ? 0 : (int) (done * 1000 / d.totalBytes));
+                detail.setText(megabytes(done) + " / " + megabytes(d.totalBytes) + " MB");
+                root.postDelayed(this, 150);
+            }
+        });
+        final PackStore store = pack.store;
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                String problem;
+                try {
+                    if (store.freeBytes() < d.totalBytes + SPARE_BYTES) {
+                        problem = "Điện thoại không đủ chỗ trống. Bản cập nhật cần " + megabytes(d.totalBytes + SPARE_BYTES) + " MB.";
+                    } else {
+                        int left = store.download(SERVER, userAgent, d);
+                        problem = left == 0 ? null : "Mạng bị ngắt, còn " + left + " file chưa tải. Phần đã tải vẫn được giữ.";
+                    }
+                } catch (IOException e) {
+                    problem = "Không lưu được bản cập nhật vào điện thoại.";
+                }
+                final String result = problem;
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (seq != screenSeq || isFinishing()) {
+                            return;
+                        }
+                        if (result == null) {
+                            openGame();
+                        } else {
+                            showUpdateProblem(result);
+                        }
+                    }
+                });
+            }
+        }, "pack-update").start();
+    }
+
+    private void showUpdateProblem(String message) {
+        switchScreen();
+        LinearLayout box = column();
+        box.addView(text(message, 17, Color.WHITE));
+        box.addView(button("Tải tiếp", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                connect();
+            }
+        }), row());
+        box.addView(button("Vào game luôn, tải sau", enterGame()), row());
+        root.addView(box, fill());
+    }
+
+    private View.OnClickListener enterGame() {
+        return new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openGame();
+            }
+        };
+    }
+
+    private static String megabytes(long bytes) {
+        return String.format(new Locale("vi"), "%.1f", bytes / 1048576.0);
     }
 
     // ------------------------------------------------------------------ game trong WebView
@@ -168,7 +294,7 @@ public class MainActivity extends Activity {
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new GameWebClient());
         root.addView(web, fill());
-        web.loadUrl(server + "/");
+        web.loadUrl(SERVER + "/");
         web.requestFocus();
         hideSystemBars();
     }
@@ -176,9 +302,15 @@ public class MainActivity extends Activity {
     private final class GameWebClient extends WebViewClient {
 
         @Override
+        public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+            LocalPack p = pack;
+            return p == null ? null : p.open(SERVER, request);
+        }
+
+        @Override
         @SuppressWarnings("deprecation")
         public boolean shouldOverrideUrlLoading(WebView view, String url) {
-            if (ServerAddress.sameServer(server, url)) {
+            if (ServerAddress.sameServer(SERVER, url)) {
                 return false;
             }
             // Liên kết ra ngoài mở bằng trình duyệt của máy, không để trang lạ chạy trong app.
@@ -222,7 +354,7 @@ public class MainActivity extends Activity {
             @Override
             public void run() {
                 if (seq == screenSeq && !isFinishing()) {
-                    showError(server, message);
+                    showError(message);
                 }
             }
         });
@@ -230,54 +362,14 @@ public class MainActivity extends Activity {
 
     // ------------------------------------------------------------------ màn của vỏ app
 
-    private void showServerForm(String current) {
-        switchScreen();
-        LinearLayout box = column();
-        box.addView(text("Địa chỉ server", 22, Color.WHITE));
-        box.addView(text("Ví dụ: 192.168.1.5 (server trong mạng nhà, cổng 8080) hoặc tên miền HTTPS", 14, Color.LTGRAY));
-        final EditText input = new EditText(this);
-        input.setSingleLine(true);
-        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        input.setTextColor(Color.WHITE);
-        input.setHintTextColor(Color.GRAY);
-        input.setHint("192.168.1.5");
-        if (current != null) {
-            input.setText(current);
-        }
-        box.addView(input, row());
-        final TextView warn = text("", 14, Color.rgb(255, 140, 120));
-        box.addView(button("Vào game", new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                String address = ServerAddress.normalize(input.getText().toString());
-                if (address == null) {
-                    warn.setText("Địa chỉ chưa đúng, bạn kiểm tra lại nhé.");
-                    return;
-                }
-                InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
-                imm.hideSoftInputFromWindow(input.getWindowToken(), 0);
-                connect(address);
-            }
-        }), row());
-        box.addView(warn);
-        root.addView(box, fill());
-    }
-
-    private void showError(final String address, String message) {
+    private void showError(String message) {
         switchScreen();
         LinearLayout box = column();
         box.addView(text(message, 17, Color.WHITE));
-        box.addView(text(address, 14, Color.LTGRAY));
         box.addView(button("Thử lại", new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                connect(address);
-            }
-        }), row());
-        box.addView(button("Đổi server", new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                showServerForm(address);
+                connect();
             }
         }), row());
         root.addView(box, fill());
@@ -297,12 +389,6 @@ public class MainActivity extends Activity {
                     }
                 })
                 .setNegativeButton("Ở lại", null)
-                .setNeutralButton("Đổi server", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface d, int which) {
-                        showServerForm(server);
-                    }
-                })
                 .create();
         dialog.setOnDismissListener(new DialogInterface.OnDismissListener() {
             @Override
@@ -381,6 +467,10 @@ public class MainActivity extends Activity {
 
     /** Dọn màn hiện tại (hủy hẳn WebView để trả RAM) và trả về số thứ tự của màn mới. */
     private int switchScreen() {
+        if (download != null) {
+            download.cancelled = true; // đã xong thì không ảnh hưởng gì
+            download = null;
+        }
         root.removeAllViews();
         if (web != null) {
             WebView old = web;

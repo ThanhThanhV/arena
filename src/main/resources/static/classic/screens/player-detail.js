@@ -4,9 +4,10 @@
 import { heroItemCell, itemCell, loadLayout, openHvbvScreen, originalStarBadge, uiTex } from '../engine/csb-ui.js';
 import { createUiSpineOverlay } from '../engine/spine-stage.js';
 import { GameApi } from '../core/api.js';
+import { openComicConfirmModal } from '../core/confirm.js';
 import { showToast, withActionLock } from '../core/state.js';
 import { openSpaceProfile } from './account.js';
-import { openChat } from './chat.js';
+import { openPrivateChat } from './chat.js';
 import { runSparWithPlayer } from './friends.js';
 import { warmFoes } from './battle-preload.js';
 import { openNativeSkillTips } from './original-hero-popups.js';
@@ -121,14 +122,38 @@ export async function openPlayerDetail({ playerId, onSpar = null } = {}) {
     // ---- nút bên phải (UIChatAdd.lua:onInit)
     const isSelf = view.relation === 'SELF';
     ['Button_add_friend', 'Button_sparring', 'Button_space'].forEach(n => ui.show(n, !isSelf));
-    ui.hide('Button_blacklist'); // dự án chưa có danh sách đen
+    const self = { playerId: view.playerId, username: view.username, level: view.level };
+    ui.show('Button_blacklist', !isSelf);
+    if (!isSelf) {
+        // Button_sparring_0 của UIChatAdd.lua không có trong CSB này: dựng từ nút So tài
+        const src = ui.el('Button_sparring');
+        const chat = src.cloneNode(true);
+        chat.dataset.n = 'Button_chat';
+        chat.style.left = `${parseFloat(src.style.left) - 90}px`;
+        src.after(chat);
+        chat.querySelector('[data-n^="Image_"]').style.backgroundImage = `url('${ICON}UIOpenSystem/open_system_icon_29.png')`;
+        chat.querySelector('[data-n^="Text_"]').textContent = 'Nhắn tin';
+        ui.click(chat, () => { ui.close(); openPrivateChat(self); });
+    }
+    ui.click('Button_blacklist', async () => {
+        const ok = await openComicConfirmModal({ title: 'Danh sách đen',
+            desc: `Bị đưa vào danh sách đen sẽ không thể nhận tin nhắn từ người chơi này, xác nhận đưa ${view.username} vào danh sách đen? (Nếu là bạn bè sẽ xóa người chơi này ra khỏi danh sách bạn bè)` });
+        if (!ok) return;
+        withActionLock(async () => {
+            try {
+                await GameApi.addChatBlock(view.playerId);
+                view.relation = 'NONE';
+                paintFriend();
+                showToast(`Đã đưa ${view.username} vào danh sách đen.`);
+            } catch (e) { showToast(e.message || 'Không thêm được vào danh sách đen.', true); }
+        });
+    });
     const paintFriend = () => ui.text('Text_add_friend', { FRIEND: 'Chat', OUTGOING: 'Đã mời', INCOMING: 'Đồng ý' }[view.relation] || 'Thêm bạn');
     paintFriend();
     ui.click('Button_add_friend', () => {
         if (view.relation === 'FRIEND') {
             ui.close();
-            openChat('WORLD');
-            showToast('Chưa có kênh chat riêng, đang mở kênh Thế Giới.');
+            openPrivateChat(self);
             return;
         }
         if (view.relation === 'OUTGOING') { showToast('Đã gửi lời mời, hãy chờ đối phương đồng ý.'); return; }

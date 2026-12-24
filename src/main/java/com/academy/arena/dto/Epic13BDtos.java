@@ -25,7 +25,8 @@ public final class Epic13BDtos {
     public record MailboxDto(List<MailDto> mails, int unread, int unclaimed) {
     }
 
-    public record TitleDto(String code, String name, String condition, boolean unlocked) {
+    /** icon: ảnh Honor/honor_<icon> của tôn hiệu gốc, 0 nếu không có; attributes: thuộc tính cộng cho cả đội khi đeo. */
+    public record TitleDto(String code, String name, String condition, boolean unlocked, int icon, List<String> attributes) {
     }
 
     public record HeadFrameDto(int id, int icon, String name, String description, boolean unlocked, boolean equipped) {

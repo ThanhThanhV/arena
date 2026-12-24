@@ -22,6 +22,28 @@ export const MAX_GFX = forced === 'high';
 export const LOW_GFX = forced === 'low' || (forced !== 'high'
     && typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches);
 
+/** iPhone / iPad (iPadOS tự nhận là Mac): chỉ chơi được bằng Safari nên dễ nóng máy hơn app Android. */
+const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const ECO_KEY = 'classic_low_gfx';
+let eco = IS_IOS;
+try {
+    const saved = localStorage.getItem(ECO_KEY);
+    if (saved !== null) eco = saved === '1';
+} catch { /* localStorage bị chặn: dùng mặc định theo máy */ }
+
+/** Tiết kiệm pin (ô "Đỡ nóng máy" trong Cài đặt): 30 FPS thay vì 60, tắt ánh sáng nhấp nháy trang trí. iPhone bật sẵn. */
+export function isEco() { return eco; }
+
+export function setEco(on) {
+    eco = Boolean(on);
+    try { localStorage.setItem(ECO_KEY, eco ? '1' : '0'); } catch { /* chỉ có tác dụng tới lúc tải lại */ }
+    divider = dividerFor(tickMs);
+    nextDivider = divider;
+    applyEcoClass();
+}
+
+function applyEcoClass() { document.documentElement.classList.toggle('gfx-eco', eco); }
+
 /** Số điểm ảnh thật của màn hình trên mỗi đơn vị thiết kế (khung 720×1280 co theo cửa sổ). */
 function screenRatio() {
     return Math.min(window.innerWidth / 720, window.innerHeight / 1280) * (window.devicePixelRatio || 1);
@@ -48,14 +70,16 @@ export function textureScaleFor(path) {
     return 1;
 }
 
-// ---- Giới hạn FPS theo nhịp đều: vẽ mỗi N nhịp màn hình, N lớn nhất mà vẫn đủ 60 FPS
+// ---- Giới hạn FPS theo nhịp đều: vẽ mỗi N nhịp màn hình, N lớn nhất mà vẫn đủ 60 FPS (tiết kiệm pin: 30 FPS)
 // (60→60, 75→75, 90→90, 120→60, 144→72, 165→82, 240→60). Không ép đúng 60 trên màn 75/90/144 Hz:
 // muốn ra 60 phải bỏ khung không đều (lúc 8 ms, lúc 25 ms), số trung bình đẹp nhưng mắt thấy giật.
 let lastTick = -1;
 let lastAnswer = true;
 let tickMs = 1000 / 60;
-let divider = 1;
-let nextDivider = 1;
+const dividerFor = ms => Math.max(1, Math.floor((1000 / ms + 3) / (eco ? 30 : 60)));
+let divider = dividerFor(tickMs);
+let nextDivider = divider;
+applyEcoClass();
 let ticksSinceDraw = 0;
 const gaps = [];
 const renderedAt = [];
@@ -67,7 +91,7 @@ function measureRefresh(gap) {
     gaps.sort((a, b) => a - b);
     tickMs = gaps[12]; // lấy phía nhanh: khung trễ do máy bận không làm sai tần số màn hình
     gaps.length = 0;
-    const n = Math.max(1, Math.floor((1000 / tickMs + 3) / 60));
+    const n = dividerFor(tickMs);
     if (n === nextDivider) divider = n; // hai lần đo liền nhau giống nhau mới đổi nhịp
     nextDivider = n;
 }
@@ -156,8 +180,9 @@ export function mountFpsMeter() {
             let worst = 0;
             for (let i = 1; i < recent.length; i++) worst = Math.max(worst, recent[i] - recent[i - 1]);
             const fps = Math.round((recent.length * 1000) / (now - last));
-            box.style.color = fps >= 55 ? '#7CFC9A' : (fps >= 40 ? '#ffd45e' : '#ff7b6b');
-            box.textContent = `${fps} FPS  chậm nhất ${Math.round(worst)}ms\n${LOW_GFX ? 'Đồ họa: điện thoại' : 'Đồ họa: máy tính'}  ${Math.round(1000 / tickMs)}Hz`
+            const want = eco ? 30 : 60;
+            box.style.color = fps >= want * 0.92 ? '#7CFC9A' : (fps >= want * 0.67 ? '#ffd45e' : '#ff7b6b');
+            box.textContent = `${fps} FPS  chậm nhất ${Math.round(worst)}ms\n${LOW_GFX ? 'Đồ họa: điện thoại' : 'Đồ họa: máy tính'}${eco ? ', tiết kiệm pin' : ''}  ${Math.round(1000 / tickMs)}Hz`
                 + (battleOpenMs ? `\nVào trận: ${(battleOpenMs / 1000).toFixed(1)} giây` : '');
             last = now;
         }

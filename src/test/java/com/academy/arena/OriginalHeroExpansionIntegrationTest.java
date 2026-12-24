@@ -168,6 +168,7 @@ class OriginalHeroExpansionIntegrationTest {
         st.setExclusiveLevel(50);
         st.setExclusiveGrade(2);
         expansionStateRepo.save(st);
+        assertEquals(4, expansionService.computeCombatExtras(hid).aidRound(), "Mức cánh mở trận theo TAB_AidProject.Round");
 
         assertTrue(expansionService.computeCombatExtras(hid).aidSkillLevels().isEmpty(), "Chưa chọn thì chưa có hiệu lực");
         JsonNode picked = postJson(session, base + "/aid/skill?starId=5&index=1");

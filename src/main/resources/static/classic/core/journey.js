@@ -3,7 +3,7 @@
 import { itemCell, mountItem, openHvbvScreen, uiTex } from '../engine/csb-ui.js';
 import { GameApi } from './api.js';
 import { openRewardModal } from './confirm.js';
-import { isGuideActive, isGuideCompleted, isGuideEnabled, loadGuideState, markGuideCompleted, setGuideGate } from './guide.js';
+import { createGuideOffBox, isGuideActive, isGuideCompleted, isGuideEnabled, loadGuideState, markGuideCompleted, setGuideGate } from './guide.js';
 import { loadTeam, pickGrowth } from './journey-growth.js';
 import { EXTRA_LESSONS, LOSE_TALK, TASK_TALK, named, routeFor, shown } from './journey-routes.js';
 import { fmtCompact, refreshState, showToast, withActionLock } from './state.js';
@@ -31,6 +31,7 @@ const CSS = `
   font-size:19px;line-height:1.25;font-weight:700;color:#1d2a3a;text-align:center;background:#a9dcf8;border:4px solid #0c0c0c;border-radius:4px;box-shadow:4px 5px 0 rgba(0,0,0,.35);transform:skewX(-4deg)}
 .jr-bubble img{position:absolute;left:-58px;bottom:-6px;width:92px;height:auto;transform:skewX(4deg)}
 .jr-skip{position:absolute;right:14px;top:96px;width:200px;height:52px;background:url('${SKIP_IMG}') center/contain no-repeat;pointer-events:auto;cursor:pointer}
+.jr-root .hvg-off,.jr-talk-off{position:absolute;font-size:22px;color:#fff;background:rgba(12,14,28,.82);border:2px solid #ffd36b}
 #clCity [data-n="Panel_task"]{z-index:15}
 #clCity [data-n="Panel_task"] .jr-ready{animation:jrReady 1s ease-in-out infinite}
 @keyframes jrReady{50%{filter:brightness(1.35) drop-shadow(0 0 8px #ffe27a)}}
@@ -149,14 +150,17 @@ function shellRect() {
     return (document.querySelector('.phone-shell') || document.documentElement).getBoundingClientRect();
 }
 
+function ensureCss() {
+    if (document.getElementById('jr-css')) return;
+    const st = document.createElement('style');
+    st.id = 'jr-css';
+    st.textContent = CSS;
+    document.head.appendChild(st);
+}
+
 function ensureRoot() {
     if (root) return;
-    if (!document.getElementById('jr-css')) {
-        const st = document.createElement('style');
-        st.id = 'jr-css';
-        st.textContent = CSS;
-        document.head.appendChild(st);
-    }
+    ensureCss();
     root = document.createElement('div');
     root.className = 'jr-root';
     root.innerHTML = '<div class="jr-mask"></div><div class="jr-mask"></div><div class="jr-mask"></div><div class="jr-mask"></div>'
@@ -164,6 +168,7 @@ function ensureRoot() {
         + '<div class="jr-bubble"><img alt=""><span></span></div><div class="jr-skip" title="Bỏ qua hướng dẫn"></div>';
     root.querySelector('.jr-bubble img').src = uiTex('bubbletext_2.png');
     root.querySelector('.jr-skip').onclick = skip;
+    root.appendChild(createGuideOffBox());
     document.body.appendChild(root);
 }
 
@@ -204,6 +209,18 @@ function drawPointer(hit) {
         const above = box.t > 150;
         bubble.style.left = `${Math.min(W - 262, Math.max(70, cx - 125))}px`;
         bubble.style.top = above ? `${box.t - 104}px` : `${Math.min(H - 100, Math.max(box.b, cy + 92) + 8)}px`;
+    }
+    // ô "Bỏ qua tất cả hướng dẫn": đặt ở góc không che nút đang chỉ và lời nhắc
+    const off = root.querySelector('.hvg-off');
+    off.style.display = mode === 'auto' ? '' : 'none';
+    if (mode === 'auto') {
+        const w = off.offsetWidth;
+        const h = off.offsetHeight;
+        const bt = hit.step.say ? parseFloat(bubble.style.top) : -999;
+        const bl = hit.step.say ? parseFloat(bubble.style.left) - 60 : -999;
+        const hits = (x, y, l, t, r2, b2) => x < r2 && x + w > l && y < b2 && y + h > t;
+        const y = [96, H * 0.3, H * 0.55, H - 190].find(v => !hits(14, v, box.l, box.t, box.r + 90, box.b + 90) && !hits(14, v, bl, bt, bl + 320, bt + 100)) ?? 96;
+        Object.assign(off.style, { left: '14px', top: `${y}px` });
     }
     root.querySelector('.jr-skip').style.display = mode === 'auto' && performance.now() - shownAt > SKIP_AFTER_MS ? 'block' : 'none';
 }
@@ -281,6 +298,11 @@ async function talk(text) {
         const main = ui.el('Panel_main');
         ui.text(main?.querySelector('[data-n="Text_guide_name"]'), 'Emi');
         ui.text(main?.querySelector('[data-n="Text_guide_des"]'), text);
+        ensureCss();
+        const off = createGuideOffBox(() => { if (ui.overlay.isConnected) ui.close(); });
+        off.classList.add('jr-talk-off');
+        Object.assign(off.style, { left: '24px', bottom: '84px', zIndex: '50', fontSize: '26px' });
+        ui.root.appendChild(off);
         await new Promise((done) => {
             const close = ui.close;
             ui.close = () => { close(); done(); };
@@ -498,7 +520,7 @@ export async function initJourney(host) {
     document.addEventListener('classic:guide-changed', () => {
         if (!isGuideEnabled()) {
             skipped = ''; // tắt rồi bật lại trong Cài đặt thì dẫn lại từ nhiệm vụ hiện tại
-            if (mode === 'auto') { mode = 'off'; hidePointer(); }
+            if (mode === 'auto') { mode = 'off'; detour = 0; hidePointer(); }
         }
     });
     setInterval(() => {

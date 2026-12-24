@@ -93,6 +93,8 @@ public class OriginalMissionService {
     public static final int TYPE_TREASURE_SPIN = 79;
     public static final int TYPE_ADD_FRIEND = 80;
     public static final int TYPE_GOLD_INSTANCE = 82;
+    /** TAB_MainQuestAdv loại 107; TAB_MainTask loại 82 tham số 2 cũng là PB EXP. */
+    public static final int TYPE_EXP_INSTANCE = 107;
     public static final int TYPE_WAR_PASS_CLAIM = 93;
     public static final int TYPE_SHOP_BUY_COUNT = 57;
     public static final int TYPE_WORLD_CHAT = 104;
@@ -234,6 +236,11 @@ public class OriginalMissionService {
         lifetime.merge(missionType, delta, Integer::sum);
         st.setLifetimeCountersJson(writeCounters(lifetime));
         stateRepo.save(st);
+    }
+
+    /** Bộ đếm tích lũy theo loại nhiệm vụ, chỉ đọc. */
+    public Map<Integer, Integer> lifetimeCounters(long playerId) {
+        return stateRepo.findByPlayerId(playerId).map(s -> parseCounters(s.getLifetimeCountersJson())).orElseGet(HashMap::new);
     }
 
     @Transactional
@@ -705,6 +712,7 @@ public class OriginalMissionService {
             case 81 -> new int[]{s.loginDays, mt.progress()};
             // TAB_GuideTask 5110 → 5111: bấm Phái đi xong là đóng UIRisks về nhận thưởng, tức tính ngay lúc nhận nhiệm vụ
             case TYPE_RISKS -> new int[]{Math.max(lifetimeCount(s, TYPE_RISKS), hasDispatchedRisks(s.player.getId()) ? 1 : 0), mt.progress()};
+            case TYPE_GOLD_INSTANCE -> new int[]{lifetimeCount(s, p0 == 2 ? TYPE_EXP_INSTANCE : TYPE_GOLD_INSTANCE), mt.progress()};
             case 83 -> new int[]{s.equippedGearCount, mt.progress()};
             case 89 -> new int[]{s.deployedHeroes, mt.progress()};
             case TYPE_WAR_PASS_CLAIM -> new int[]{Math.max(lifetimeCount(s, TYPE_WAR_PASS_CLAIM), s.highestStage >= 1 ? 1 : 0), mt.progress()};

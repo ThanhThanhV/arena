@@ -1,7 +1,9 @@
-// Classic — G9 Trò chuyện Thế giới / Bang hội / Hệ thống chuẩn CSB gốc (UIChat.json + /api/chat).
+// Classic — Trò chuyện Thế giới / Bang hội / Chat riêng / Hệ thống chuẩn CSB gốc (UIChat.json + /api/chat).
 import { openHvbvScreen, uiTex } from '../engine/csb-ui.js';
 import { GameApi } from '../core/api.js';
-import { showToast, state } from '../core/state.js';
+import { openComicConfirmModal } from '../core/confirm.js';
+import { act, addDot, css, rowClone } from '../core/mode-ui.js';
+import { crossServerSoon, showToast, state } from '../core/state.js';
 import { openPlayerDetail } from './player-detail.js';
 import { runSparWithPlayer } from './friends.js';
 import { openVideoStatsById, playVideoReplayById } from './video.js';
@@ -10,9 +12,12 @@ const ICON_HEAD = '/classic-game/res/icon/HeroHead/herohead_';
 
 let activeUi = null;
 let pollTimer = null;
-let activeChannel = 'WORLD'; // WORLD | GUILD | SYSTEM
-let feedCache = { WORLD: [], GUILD: [] };
+let activeChannel = 'WORLD'; // WORLD | GUILD | PRIVATE | SYSTEM
+let feedCache = { WORLD: [], GUILD: [], PRIVATE: [] };
 let lastIds = { WORLD: 0, GUILD: 0 };
+let inbox = { peers: [], unread: 0 };
+let peer = null; // người đang trò chuyện riêng
+let peerNote = '';
 let hasGuild = false;
 let guildName = '';
 let sending = false;
@@ -54,8 +59,11 @@ function renderChatList(ui) {
     const listMap = {
         WORLD: ui.el('ListView_world'),
         GUILD: ui.el('ListView_sociaty'),
+        PRIVATE: ui.el('ListView_private'),
         SYSTEM: ui.el('ListView_system'),
     };
+    ui.show('Panel_private', activeChannel === 'PRIVATE');
+    if (activeChannel === 'PRIVATE') drawPeers(ui);
     Object.entries(listMap).forEach(([ch, el]) => {
         if (el) ui.show(el, ch === activeChannel);
     });
@@ -66,19 +74,20 @@ function renderChatList(ui) {
     activeList.style.left = '38px';
     activeList.style.bottom = '322px';
     activeList.style.width = '644px';
-    activeList.style.height = '650px';
+    activeList.style.height = activeChannel === 'PRIVATE' ? '496px' : '650px';
     activeList.style.flexDirection = 'column';
     activeList.style.flexWrap = 'nowrap';
     activeList.style.gap = '10px';
     activeList.style.padding = '8px 6px';
 
     // Cập nhật khung nhập liệu (Panel_input vs Image_can_not_say)
-    const canSend = activeChannel === 'WORLD' || (activeChannel === 'GUILD' && hasGuild);
+    const canSend = activeChannel === 'WORLD' || (activeChannel === 'GUILD' && hasGuild) || (activeChannel === 'PRIVATE' && peer && !peerNote);
     ui.show('Panel_input', canSend);
     ui.show('Image_can_not_say', !canSend);
     if (!canSend) {
         const msg = activeChannel === 'SYSTEM'
             ? 'Kênh Hệ thống chỉ nhận thông báo từ Học Viện'
+            : activeChannel === 'PRIVATE' ? (peerNote || 'Chọn một người bạn để bắt đầu trò chuyện')
             : 'Bạn chưa gia nhập Bang hội nào — hãy vào Bang hội để trò chuyện';
         ui.text('Text_can_say', msg);
         const csEl = ui.el('Text_can_say');
@@ -110,7 +119,8 @@ function renderChatList(ui) {
     const rows = feedCache[activeChannel] || [];
     ui.show('Image_no_list', rows.length === 0);
     if (rows.length === 0) {
-        const emptyText = activeChannel === 'GUILD' && !hasGuild
+        const emptyText = activeChannel === 'PRIVATE' ? (peer ? `Chưa có tin nhắn với ${peer.username}` : inbox.peers.length ? 'Chọn một người để xem tin nhắn' : 'Chưa có cuộc trò chuyện riêng nào')
+            : activeChannel === 'GUILD' && !hasGuild
             ? 'Chưa gia nhập Bang hội'
             : (activeChannel === 'GUILD'
                 ? `Bang ${guildName || ''} chưa có tin nhắn — hãy gửi lời chào đầu tiên!`
@@ -229,8 +239,74 @@ function renderChatList(ui) {
     activeList.scrollTop = activeList.scrollHeight;
 }
 
+async function fetchPrivate() {
+    if (peer) {
+        const thread = await GameApi.getPrivateChat(peer.playerId);
+        applyThread(thread);
+    } else feedCache.PRIVATE = [];
+    inbox = await GameApi.getPrivateInbox();
+    if (!inbox.open) peerNote = inbox.note;
+    window.dispatchEvent(new CustomEvent('hvbv:chat-unread', { detail: inbox.unread }));
+}
+
+function applyThread(thread) {
+    if (Number(thread.peer.playerId) !== Number(peer?.playerId)) return;
+    peer = thread.peer;
+    peerNote = thread.note || '';
+    feedCache.PRIVATE = thread.messages || [];
+}
+
+/** ListView_private_list: hàng đầu người đã nhắn, ô cuối là nút chọn bạn. */
+function drawPeers(ui) {
+    const list = css(ui.el('ListView_private_list'), { display: 'flex', flexDirection: 'row', overflowX: 'auto', overflowY: 'hidden', gap: '4px' });
+    const peers = [...inbox.peers];
+    if (peer && !peers.some(p => p.playerId === peer.playerId)) peers.unshift({ ...peer, unread: 0 });
+    list.replaceChildren(...peers.map((p) => {
+        const row = rowClone(ui, 'Panel_chat_private_item');
+        row.hide('Button_add_chat');
+        row.show('Image_mask', p.playerId !== peer?.playerId);
+        css(row.img('Image_head', `/classic-game/res/icon/HeroHead/${p.avatarKey}.png`) || row.el('Image_head'), { backgroundSize: 'cover' });
+        row.text('Text_friend_lv', String(p.level));
+        css(row.text('Text_chat_form', p.username), { whiteSpace: 'nowrap', justifyContent: 'center', fontSize: '16px' });
+        addDot(row.root, p.unread > 0, 14, 4);
+        row.root.title = p.last || p.username;
+        row.click('Button_del', async () => {
+            if (!await openComicConfirmModal({ title: 'Xóa trò chuyện', desc: `Xóa cuộc trò chuyện với ${p.username} ở phía bạn?` })) return;
+            act(async () => {
+                await GameApi.deletePrivateChat(p.playerId);
+                if (peer?.playerId === p.playerId) { peer = null; peerNote = ''; }
+                await fetchPrivate();
+                renderChatList(ui);
+            }, 'Không xóa được cuộc trò chuyện');
+        });
+        row.click(row.root, () => pickPeer(ui, p));
+        return row.root;
+    }), addPeerCell(ui));
+}
+
+function addPeerCell(ui) {
+    const row = rowClone(ui, 'Panel_chat_private_item');
+    ['Image_head', 'Text_friend_lv', 'Text_chat_form', 'Image_mask', 'Button_del'].forEach(n => row.hide(n));
+    row.click('Button_add_chat', async () => (await import('./friends.js')).openFriends());
+    return row.root;
+}
+
+function pickPeer(ui, p) {
+    peer = p;
+    peerNote = '';
+    act(async () => { await fetchPrivate(); if (activeUi === ui) renderChatList(ui); }, 'Không mở được cuộc trò chuyện');
+}
+
+/** Mở thẳng cuộc trò chuyện với một người (UIChat:selectPrivatePlayer). */
+export function openPrivateChat(target) {
+    peer = { playerId: Number(target.playerId), username: target.username, level: target.level || 1, avatarKey: target.avatarKey || 'herohead_0' };
+    peerNote = '';
+    return openChat('PRIVATE');
+}
+
 async function fetchChannel(channel, incremental = false) {
     if (channel === 'SYSTEM') return;
+    if (channel === 'PRIVATE') { await fetchPrivate(); return; }
     const afterId = incremental ? (lastIds[channel] || 0) : 0;
     const feed = await GameApi.getChat(channel, afterId);
     hasGuild = Boolean(feed?.guildAvailable ?? feed?.hasGuild);
@@ -255,7 +331,7 @@ async function fetchChannel(channel, incremental = false) {
 
 export async function openChat(initialChannel = 'WORLD') {
     closeChat();
-    activeChannel = ['WORLD', 'GUILD', 'SYSTEM'].includes(initialChannel) ? initialChannel : 'WORLD';
+    activeChannel = ['WORLD', 'GUILD', 'PRIVATE', 'SYSTEM'].includes(initialChannel) ? initialChannel : 'WORLD';
 
     const ui = await openHvbvScreen('UIChat', { touchClose: false });
     activeUi = ui;
@@ -272,12 +348,12 @@ export async function openChat(initialChannel = 'WORLD') {
     chatTitle.textContent = 'TRÒ CHUYỆN HỌC VIỆN';
     ui.root.appendChild(chatTitle);
 
-    // Ẩn các node template & kênh chưa mở (liên server / chat riêng / khu vực / emoji)
+    // Ẩn các node template & kênh chưa mở (liên server / khu vực / emoji)
     [
         'Panel_chat_info', 'Panel_chat_info_self', 'Panel_share_info', 'Panel_share_info_self',
         'Panel_guild_log', 'Panel_chat_private_item', 'Panel_system_info', 'Panel_guild_pack',
         'Panel_item', 'Panel_face_img', 'Panel_private', 'Panel_cut',
-        'Button_crossing', 'Button_private', 'Button_province',
+        'Button_province',
         'ListView_crossing', 'ListView_province', 'Image_no_list', 'Image_can_not_say',
     ].forEach(n => ui.hide(n));
 
@@ -289,12 +365,13 @@ export async function openChat(initialChannel = 'WORLD') {
     const touch = ui.el('Panel_touth');
     if (touch) touch.onclick = (ev) => { if (ev.target === touch) doClose(); };
 
-    // Cấu hình 3 tab kênh chính: Thế giới / Bang hội / Hệ thống
     const tabs = [
-        { btn: 'Button_world', ch: 'WORLD', label: 'Thế giới', left: 54 },
-        { btn: 'Button_sociaty', ch: 'GUILD', label: 'Bang hội', left: 266 },
-        { btn: 'Button_system', ch: 'SYSTEM', label: 'Hệ thống', left: 478 },
-    ];
+        { btn: 'Button_crossing', label: 'Liên SV' },
+        { btn: 'Button_world', ch: 'WORLD', label: 'Thế giới' },
+        { btn: 'Button_sociaty', ch: 'GUILD', label: 'Bang hội' },
+        { btn: 'Button_private', ch: 'PRIVATE', label: 'Chat riêng' },
+        { btn: 'Button_system', ch: 'SYSTEM', label: 'Hệ thống' },
+    ].map((t, i) => ({ ...t, left: 42 + i * 128 }));
 
     const syncTabs = () => {
         for (const t of tabs) {
@@ -303,9 +380,9 @@ export async function openChat(initialChannel = 'WORLD') {
             const active = t.ch === activeChannel;
             b.style.left = `${t.left}px`;
             b.style.bottom = '1020px';
-            b.style.width = '188px';
+            b.style.width = '124px';
             b.style.height = '62px';
-            b.style.filter = active ? 'brightness(1.18) drop-shadow(0 0 8px rgba(255,215,96,.8))' : 'brightness(.82)';
+            b.style.filter = !t.ch ? 'grayscale(1) brightness(.7)' : active ? 'brightness(1.18) drop-shadow(0 0 8px rgba(255,215,96,.8))' : 'brightness(.82)';
             const lk = b.querySelector('[data-n="Image_lock"]');
             if (lk) lk.classList.add('hvu-hide');
             const tx = b.querySelector('[data-n="Text_btn"]');
@@ -313,11 +390,12 @@ export async function openChat(initialChannel = 'WORLD') {
                 tx.textContent = t.label;
                 tx.style.left = '0px';
                 tx.style.bottom = '0px';
-                tx.style.width = '188px';
+                tx.style.width = '124px';
                 tx.style.height = '62px';
                 tx.style.justifyContent = 'center';
                 tx.style.alignItems = 'center';
-                tx.style.fontSize = '22px';
+                tx.style.fontSize = '20px';
+                tx.style.whiteSpace = 'nowrap';
                 tx.style.fontWeight = '700';
                 tx.style.color = active ? '#ffe873' : '#e6d8c3';
                 tx.style.textShadow = '0 1px 3px rgba(0,0,0,.85)';
@@ -327,6 +405,7 @@ export async function openChat(initialChannel = 'WORLD') {
 
     for (const t of tabs) {
         ui.click(t.btn, async () => {
+            if (!t.ch) { crossServerSoon('Kênh trò chuyện'); return; }
             if (activeChannel === t.ch) return;
             activeChannel = t.ch;
             syncTabs();
@@ -390,6 +469,14 @@ export async function openChat(initialChannel = 'WORLD') {
         }
         sending = true;
         try {
+            if (activeChannel === 'PRIVATE') {
+                if (!peer) return;
+                applyThread(await GameApi.sendPrivateChat(peer.playerId, text));
+                inputEl.value = '';
+                inbox = await GameApi.getPrivateInbox();
+                if (activeUi === ui) renderChatList(ui);
+                return;
+            }
             const feed = await GameApi.sendChat(activeChannel, text, 0);
             inputEl.value = '';
             hasGuild = Boolean(feed?.guildAvailable ?? feed?.hasGuild);
@@ -454,9 +541,10 @@ export async function openChat(initialChannel = 'WORLD') {
     pollTimer = setInterval(async () => {
         if (activeUi !== ui || activeChannel === 'SYSTEM') return;
         try {
-            const beforeLen = (feedCache[activeChannel] || []).length;
+            const mark = () => `${feedCache[activeChannel]?.length}|${feedCache[activeChannel]?.at(-1)?.id}|${activeChannel === 'PRIVATE' ? inbox.unread + inbox.peers.length : ''}`;
+            const before = mark();
             await fetchChannel(activeChannel, true);
-            if (activeUi === ui && (feedCache[activeChannel] || []).length !== beforeLen) {
+            if (activeUi === ui && mark() !== before) {
                 renderChatList(ui);
             }
         } catch { /* bỏ qua lỗi mạng tạm thời */ }

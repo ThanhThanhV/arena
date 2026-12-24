@@ -5,6 +5,8 @@ import { GameApi } from '../core/api.js';
 import { fmtCompact, refreshState, showToast, state, withActionLock } from '../core/state.js';
 import { openComicConfirmModal, openRewardModal, openRuleModal } from '../core/confirm.js';
 
+import { openPrivileges } from './events.js';
+
 const ICON_ITEM = '/classic-game/res/icon/Item/item_';
 const ICON_HEAD = '/classic-game/res/icon/HeroHead/herohead_';
 const ICON_DRAW = '/classic-game/res/icon/HeroDraw/herodraw_';
@@ -1378,6 +1380,15 @@ export async function openRisks() {
     // Chỉnh nhãn "Chạm chỗ trống để đóng" & vùng đóng chuẩn CSB
     ui.click('Panel_guide_close', () => closeRisks());
     ui.click('Image_111', () => closeRisks());
+
+    ['Text_not_active_1', 'Text_not_active_2'].forEach((n) => {
+        const el = ui.el(n);
+        if (!el) return;
+        el.textContent = 'Kích hoạt';
+        el.style.color = '#c2410c';
+        el.style.textDecoration = 'underline';
+        ui.click(el, () => openPrivileges(() => GameApi.getOriginalRisks().then((d) => { overview = d; if (activeUi) renderRisks(); }).catch(() => {})));
+    });
 
     ui.click('Button_privilege', () => {
         if (!privPanel) return;

@@ -4,10 +4,12 @@ import com.academy.arena.domain.catalog.HeroTemplate;
 import com.academy.arena.domain.catalog.OriginalHeroCatalog;
 import com.academy.arena.domain.entity.OriginalArenaState;
 import com.academy.arena.domain.entity.PlayerProfile;
+import com.academy.arena.domain.entity.TalentItemInstance;
 import com.academy.arena.domain.enums.Faction;
 import com.academy.arena.domain.enums.FormationPattern;
 import com.academy.arena.domain.enums.HeroRole;
 import com.academy.arena.domain.enums.Rarity;
+import com.academy.arena.domain.enums.TalentCode;
 import com.academy.arena.dto.FactionAuraDto;
 import com.academy.arena.dto.HeroStatsDto;
 import com.academy.arena.dto.OriginalArenaDtos.HeroPreviewDto;
@@ -17,6 +19,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -149,45 +152,12 @@ public class OriginalArenaOpponentFactory {
             int maxStar = heroJson.path("maxStar").asInt(Math.max(initStar, 10));
             int stars = Math.min(maxStar, Math.max(initStar, bot.heroStars()));
             int gridCell = pattern.getGridCellForSlot(i);
-            var profile = combatProfiles.buildSyntheticProfile(hid, bot.heroLevel(), stars, bot.heroBreakthrough());
-            var base = profile.base();
-            HeroStatsDto stats = statCalc.computeFullCombatStats(
-                    profile, List.of(), List.of(), List.of(), List.of(),
-                    0, null, null, gridCell, pattern, aura);
-            OriginalHeroSkillAdapter.CompiledKit kit = skillAdapter.compile(profile);
-            Faction faction = OriginalHeroStatCalculatorService.mapRaceToFaction(base.race());
-            HeroRole role = OriginalHeroStatCalculatorService.mapHeroTypeToRole(base.type());
+            CombatUnit unit = heroUnit(hid, bot.heroLevel(), stars, bot.heroBreakthrough(), gridCell, pattern, aura, playerSide);
             String modelId = heroJson.path("modelId").asText("");
             if (leadModel.isEmpty()) leadModel = modelId;
-
-            HeroTemplate shell = new HeroTemplate(
-                    "ORIGINAL_" + hid,
-                    base.name(), base.description(), faction, role,
-                    base.quality() >= 16 ? Rarity.SSR : base.quality() >= 12 ? Rarity.SR : Rarity.R,
-                    (int) Math.min(Integer.MAX_VALUE, stats.hp()),
-                    (int) Math.min(Integer.MAX_VALUE, stats.atk()),
-                    (int) Math.min(Integer.MAX_VALUE, stats.def()),
-                    stats.spd(), stats.critRate(), kit.normalAttackName(),
-                    kit.activeSkill1(), kit.ultimateSkill(),
-                    kit.passiveName(), kit.passiveDesc(),
-                    0.0, 0.0, 0.0, 0, 0.0,
-                    kit.combatPassiveType(), kit.passive2Name(), kit.passive2Desc(), kit.passive2Value(),
-                    "sanim_" + modelId, faction.getColorHex(), "#ef4444");
-
-            CombatUnit unit = new CombatUnit(
-                    (playerSide ? "P_" : "E_") + gridCell, playerSide, gridCell, shell,
-                    profile.level(), Math.max(1, profile.breakthrough() + 1), 1, false,
-                    stats, Map.of(), true, kit.magicDamage());
-            unit.setPassiveCounterChance(kit.passiveCounterChance());
-            unit.setGojoKit(skillAdapter.buildGojoKit(profile));
-            unit.setCurseKit(skillAdapter.buildCurseKit(profile)); unit.setSkillExtras(skillAdapter.buildSkillExtras(profile));
-            unit.setPassiveKit(skillAdapter.buildPassiveKit(profile));
-            unit.setThorAssistSpec(skillAdapter.buildThorAssistSpec(profile));
-            unit.setSoulBarrierExpireHealPct(skillAdapter.buildSoulBarrierExpireHealPct(profile));
-            unit.setTransformKit(skillAdapter.buildTransformKit(profile, "sanim_" + modelId));
             units.add(unit);
-            totalPower += stats.combatPower();
-            previews.add(new HeroPreviewDto(hid, base.name(), modelId, base.race(), profile.level(), stars, stats.combatPower()));
+            totalPower += unit.getCombatPower();
+            previews.add(new HeroPreviewDto(hid, unit.getTemplate().name(), modelId, heroJson.path("race").asInt(1), unit.getLevel(), stars, unit.getCombatPower()));
         }
 
         RivalDto summary = new RivalDto(
@@ -196,6 +166,68 @@ public class OriginalArenaOpponentFactory {
                 totalPower, leadModel, previews);
         return new BuiltOpponent(summary, units, aura, null);
     }
+
+    /** Tướng gốc không trang bị, dựng theo cấp / sao / đột phá; cell là ô 0..8. */
+    public CombatUnit heroUnit(long hid, int level, int stars, int breakthrough, int gridCell, FormationPattern pattern, FactionAuraDto aura,
+                               boolean playerSide) {
+        return heroUnit(hid, level, stars, breakthrough, List.of(), Map.of(), null, gridCell, pattern, aura, playerSide);
+    }
+
+    /** talentSkills: id thiên phú 6109xxx; attrs, artifact: thuộc tính và nội tại Thần Khí cộng cho tướng (Đấu Trường Toàn Dân). */
+    public CombatUnit heroUnit(long hid, int level, int stars, int breakthrough, List<Integer> talentSkills, Map<Integer, Long> attrs,
+                               CombatEngineService.ArtifactCombatSpec artifact, int gridCell, FormationPattern pattern, FactionAuraDto aura, boolean playerSide) {
+        var profile = combatProfiles.buildSyntheticProfile(hid, level, stars, breakthrough);
+        var base = profile.base();
+        OriginalHeroSkillAdapter.CompiledKit kit = skillAdapter.compile(profile);
+        Map<TalentCode, Integer> talents = new EnumMap<>(TalentCode.class);
+        for (int id : talentSkills) {
+            TalentCode code = TalentCode.ofMonsterSkill(id, kit.magicDamage());
+            if (code != null) talents.merge(code, Math.max(1, Math.min(TalentCode.MAX_GRADE, id % 10)), Math::max);
+        }
+        List<TalentItemInstance> chips = talents.entrySet().stream().map(e -> {
+            TalentItemInstance t = new TalentItemInstance();
+            t.setTalentCode(e.getKey());
+            t.setGrade(e.getValue());
+            return t;
+        }).toList();
+        HeroStatsDto stats = statCalc.computeHeroStats(profile, List.of(), chips, List.of(), List.of(), 0);
+        if (!attrs.isEmpty()) stats = statCalc.applyOriginalAttrMap(stats, attrs, kit.magicDamage());
+        stats = statCalc.finishStats(stats, artifact, gridCell, pattern, aura);
+        stats = StatCalculatorService.applyInBattleTalents(stats, talents, false);
+        Faction faction = OriginalHeroStatCalculatorService.mapRaceToFaction(base.race());
+        HeroRole role = OriginalHeroStatCalculatorService.mapHeroTypeToRole(base.type());
+        String modelId = heroCatalog.getHero(hid).path("modelId").asText("");
+
+        HeroTemplate shell = new HeroTemplate(
+                "ORIGINAL_" + hid,
+                base.name(), base.description(), faction, role,
+                base.quality() >= 16 ? Rarity.SSR : base.quality() >= 12 ? Rarity.SR : Rarity.R,
+                (int) Math.min(Integer.MAX_VALUE, stats.hp()),
+                (int) Math.min(Integer.MAX_VALUE, stats.atk()),
+                (int) Math.min(Integer.MAX_VALUE, stats.def()),
+                stats.spd(), stats.critRate(), kit.normalAttackName(),
+                kit.activeSkill1(), kit.ultimateSkill(),
+                kit.passiveName(), kit.passiveDesc(),
+                0.0, 0.0, 0.0, 0, 0.0,
+                kit.combatPassiveType(), kit.passive2Name(), kit.passive2Desc(), kit.passive2Value(),
+                "sanim_" + modelId, faction.getColorHex(), "#ef4444");
+
+        CombatUnit unit = new CombatUnit(
+                (playerSide ? "P_" : "E_") + gridCell, playerSide, gridCell, shell,
+                profile.level(), Math.max(1, profile.breakthrough() + 1), 1, false,
+                stats, talents, true, kit.magicDamage());
+        unit.setPassiveCounterChance(kit.passiveCounterChance());
+        unit.setGojoKit(skillAdapter.buildGojoKit(profile));
+        unit.setCurseKit(skillAdapter.buildCurseKit(profile)); unit.setSkillExtras(skillAdapter.buildSkillExtras(profile));
+        unit.setPassiveKit(skillAdapter.buildPassiveKit(profile));
+        unit.setThorAssistSpec(skillAdapter.buildThorAssistSpec(profile));
+        unit.setSoulBarrierExpireHealPct(skillAdapter.buildSoulBarrierExpireHealPct(profile));
+        unit.setTransformKit(skillAdapter.buildTransformKit(profile, "sanim_" + modelId));
+        return unit;
+    }
+
+    /** Id tướng gốc dùng được cho đội máy (ưu tiên từ 5 sao). */
+    public List<Long> playableHeroes() { return getPlayableHeroIds(); }
 
     public BuiltOpponent buildRealOpponent(
             PlayerProfile defender,

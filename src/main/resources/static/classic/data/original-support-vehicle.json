@@ -3187,5 +3187,15 @@
     { "star": 21, "bufferId": 201010, "atkBps": 1000, "rounds": 2 },
     { "star": 22, "bufferId": 201010, "atkBps": 1000, "rounds": 2 },
     { "star": 23, "bufferId": 201011, "atkBps": 1100, "rounds": 2 }
-  ]
+  ],
+  "reliefUnlock": {
+    "needLevel": 90,
+    "strengthenNeedLevel": 130,
+    "tasks": [
+      { "id": 1, "type": 13, "params": [100], "progress": 1, "dropId": 29100, "desc": "Cấp người chơi đạt Lv100", "jump": 1 },
+      { "id": 2, "type": 46, "params": [0], "progress": 300, "dropId": 29100, "desc": "Tháp Vô Tận đạt 300 tầng", "jump": 2 },
+      { "id": 3, "type": 68, "params": [0], "progress": 305, "dropId": 29100, "desc": "Vượt 305 ải", "jump": 1 },
+      { "id": 4, "type": 23, "params": [0], "progress": 10, "dropId": 29100, "desc": "Triệu Hồi Hệ 10 lần", "jump": 7 }
+    ]
+  }
 }

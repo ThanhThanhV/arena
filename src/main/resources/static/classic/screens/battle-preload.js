@@ -4,6 +4,8 @@
 import { BUFF_FX_DIR, FX_DIR, GAME, loadEffects, warmBattleStage } from '../engine/spine-stage.js';
 
 const HEAL_FX = 24510110111;
+/** TAB_EffectPerfor[1091110] "Hồi sinh thường". */
+export const REBIRTH_FX = 100180111;
 
 /** Mô hình, heroId và bảng hiệu ứng của một tướng trong trận. */
 export function unitProfile(u, fx, fallbackModels) {
@@ -44,6 +46,8 @@ export function planBattleEffects({ report, fx, duelTable, fallbackModels, actio
     const units = new Map();
     const enlist = (u, id = u?.unitId) => { if (u && id) units.set(id, { ...unitProfile(u, fx, fallbackModels), foe: !u.playerSide }); };
     (report.initialUnits || []).forEach(u => enlist(u));
+    // Rimuru tung chiêu ngay từ ô Viện Quân, trước khi vào sân
+    [report.playerReinforcement, report.enemyReinforcement].forEach((u, i) => { if (u) enlist({ ...u, playerSide: i === 0 }); });
 
     let cast = 0;
     let lastCast = '';
@@ -70,7 +74,10 @@ export function planBattleEffects({ report, fx, duelTable, fallbackModels, actio
             if (snap) enlist({ ...snap, playerSide: !foe }, tag || snap.unitId);
             continue;
         }
-        if (ev.type === 'HEAL') addFx([HEAL_FX], Boolean(unit?.foe));
+        if (ev.type === 'HEAL') {
+            const reborn = !supportCastKind(ev) && /hồi sinh|\[Bảo Hộ\]/.test(ev.message || '');
+            addFx([reborn ? REBIRTH_FX : HEAL_FX], Boolean(unit?.foe));
+        }
         if (tag.startsWith('SUPPORT:')) {
             const s = supports[Math.max(1, Math.min(10, Number(parts[2] || 1)))] || supports[1];
             s.start.forEach(([id, order]) => addFx([id], foeTag, Number(order) >= 0));

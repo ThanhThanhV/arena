@@ -1,0 +1,4005 @@
+{
+ "note": "Mốc và phần thưởng do dự án tự đặt (QUY ƯỚC Q74). when: always | newbie:<ngày> | week:<k> (vòng 4 tuần) | week:<k>/<n>. c: loại nhiệm vụ của OriginalMissionService, hoặc LEVEL, SPEND, LOGIN, STAR<hệ>, HEROES.",
+ "events": [
+  {
+   "id": "level",
+   "act": 1004,
+   "name": "Quà Tăng Cấp",
+   "layout": "UIActivityTitleLv",
+   "banner": 2,
+   "icon": 11,
+   "level": 8,
+   "when": "always",
+   "kind": "goal",
+   "desc": "Đạt cấp để nhận quà, mỗi mốc một lần.",
+   "rows": [
+    {
+     "c": "LEVEL",
+     "n": 20,
+     "text": "Đạt cấp {n}",
+     "jump": "hook",
+     "award": [
+      [
+       1003,
+       5
+      ],
+      [
+       8001,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": "LEVEL",
+     "n": 30,
+     "text": "Đạt cấp {n}",
+     "jump": "hook",
+     "award": [
+      [
+       1003,
+       5
+      ],
+      [
+       1001,
+       200
+      ]
+     ]
+    },
+    {
+     "c": "LEVEL",
+     "n": 40,
+     "text": "Đạt cấp {n}",
+     "jump": "hook",
+     "award": [
+      [
+       1003,
+       10
+      ],
+      [
+       1012,
+       50
+      ]
+     ]
+    },
+    {
+     "c": "LEVEL",
+     "n": 50,
+     "text": "Đạt cấp {n}",
+     "jump": "hook",
+     "award": [
+      [
+       1003,
+       10
+      ],
+      [
+       8002,
+       500
+      ]
+     ]
+    },
+    {
+     "c": "LEVEL",
+     "n": 60,
+     "text": "Đạt cấp {n}",
+     "jump": "hook",
+     "award": [
+      [
+       1600056,
+       20
+      ],
+      [
+       8005,
+       1000000
+      ]
+     ]
+    },
+    {
+     "c": "LEVEL",
+     "n": 70,
+     "text": "Đạt cấp {n}",
+     "jump": "hook",
+     "award": [
+      [
+       1003,
+       10
+      ],
+      [
+       8002,
+       500
+      ]
+     ]
+    },
+    {
+     "c": "LEVEL",
+     "n": 80,
+     "text": "Đạt cấp {n}",
+     "jump": "hook",
+     "award": [
+      [
+       1600056,
+       30
+      ],
+      [
+       1001,
+       500
+      ]
+     ]
+    },
+    {
+     "c": "LEVEL",
+     "n": 90,
+     "text": "Đạt cấp {n}",
+     "jump": "hook",
+     "award": [
+      [
+       1003,
+       15
+      ],
+      [
+       8002,
+       800
+      ]
+     ]
+    },
+    {
+     "c": "LEVEL",
+     "n": 100,
+     "text": "Đạt cấp {n}",
+     "jump": "hook",
+     "award": [
+      [
+       1600056,
+       50
+      ],
+      [
+       8002,
+       1000
+      ]
+     ]
+    },
+    {
+     "c": "LEVEL",
+     "n": 120,
+     "text": "Đạt cấp {n}",
+     "jump": "hook",
+     "award": [
+      [
+       1003,
+       20
+      ],
+      [
+       1011,
+       2
+      ]
+     ]
+    },
+    {
+     "c": "LEVEL",
+     "n": 140,
+     "text": "Đạt cấp {n}",
+     "jump": "hook",
+     "award": [
+      [
+       1600056,
+       50
+      ],
+      [
+       8002,
+       1000
+      ]
+     ]
+    },
+    {
+     "c": "LEVEL",
+     "n": 160,
+     "text": "Đạt cấp {n}",
+     "jump": "hook",
+     "award": [
+      [
+       1003,
+       20
+      ],
+      [
+       8002,
+       1500
+      ]
+     ]
+    },
+    {
+     "c": "LEVEL",
+     "n": 180,
+     "text": "Đạt cấp {n}",
+     "jump": "hook",
+     "award": [
+      [
+       1600056,
+       50
+      ],
+      [
+       1011,
+       3
+      ]
+     ]
+    },
+    {
+     "c": "LEVEL",
+     "n": 200,
+     "text": "Đạt cấp {n}",
+     "jump": "hook",
+     "award": [
+      [
+       1600056,
+       100
+      ],
+      [
+       1003,
+       30
+      ],
+      [
+       8002,
+       3000
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "spend-day",
+   "act": 1031,
+   "name": "Tiêu KC Mỗi Ngày",
+   "layout": "UIActivityTitleHaoCum",
+   "banner": 5,
+   "icon": 23,
+   "level": 8,
+   "when": "always",
+   "reset": "day",
+   "kind": "goal",
+   "desc": "Tính Kim Cương tiêu trong ngày, 0h cài lại.",
+   "rows": [
+    {
+     "c": "SPEND",
+     "n": 300,
+     "text": "Tiêu {n} Kim Cương trong ngày",
+     "jump": "shop",
+     "award": [
+      [
+       8001,
+       300000
+      ],
+      [
+       1001,
+       30
+      ]
+     ]
+    },
+    {
+     "c": "SPEND",
+     "n": 1000,
+     "text": "Tiêu {n} Kim Cương trong ngày",
+     "jump": "shop",
+     "award": [
+      [
+       1003,
+       1
+      ],
+      [
+       1012,
+       20
+      ]
+     ]
+    },
+    {
+     "c": "SPEND",
+     "n": 3000,
+     "text": "Tiêu {n} Kim Cương trong ngày",
+     "jump": "shop",
+     "award": [
+      [
+       1003,
+       3
+      ],
+      [
+       1001,
+       200
+      ]
+     ]
+    },
+    {
+     "c": "SPEND",
+     "n": 6000,
+     "text": "Tiêu {n} Kim Cương trong ngày",
+     "jump": "shop",
+     "award": [
+      [
+       1003,
+       5
+      ],
+      [
+       1600056,
+       10
+      ]
+     ]
+    },
+    {
+     "c": "SPEND",
+     "n": 10000,
+     "text": "Tiêu {n} Kim Cương trong ngày",
+     "jump": "shop",
+     "award": [
+      [
+       1003,
+       8
+      ],
+      [
+       1600056,
+       20
+      ],
+      [
+       1185,
+       5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "newbie",
+   "act": 1002,
+   "name": "Mục Tiêu 7 Ngày",
+   "layout": "UIActivityTitleRally",
+   "banner": 11,
+   "icon": 52,
+   "level": 10,
+   "when": "newbie:10",
+   "kind": "goal",
+   "desc": "Mỗi ngày mở thêm một nhóm mục tiêu, làm trong 10 ngày kể từ lần đầu vào.",
+   "rows": [
+    {
+     "c": 67,
+     "n": 10,
+     "text": "Triệu Hồi Cao Cấp {n} lần",
+     "jump": "summon",
+     "day": 1,
+     "award": [
+      [
+       1003,
+       5
+      ],
+      [
+       1001,
+       100
+      ]
+     ]
+    },
+    {
+     "c": 5,
+     "n": 10,
+     "text": "Khiêu chiến Tháp Vô Tận {n} lần",
+     "jump": "tower",
+     "day": 1,
+     "award": [
+      [
+       8001,
+       500000
+      ],
+      [
+       8005,
+       300000
+      ]
+     ]
+    },
+    {
+     "c": 21,
+     "n": 5,
+     "text": "Đúc trang bị {n} lần",
+     "jump": "forge",
+     "day": 2,
+     "award": [
+      [
+       8002,
+       200
+      ],
+      [
+       8001,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": 9,
+     "n": 6,
+     "text": "Phái đi Lịch Luyện {n} lần",
+     "jump": "risks",
+     "day": 2,
+     "award": [
+      [
+       1003,
+       3
+      ],
+      [
+       1006,
+       5
+      ]
+     ]
+    },
+    {
+     "c": 10,
+     "n": 10,
+     "text": "Đánh phụ bản {n} lần",
+     "jump": "adventure",
+     "day": 3,
+     "award": [
+      [
+       8002,
+       200
+      ],
+      [
+       1001,
+       200
+      ]
+     ]
+    },
+    {
+     "c": 3,
+     "n": 10,
+     "text": "Đấu Trường {n} trận",
+     "jump": "arena",
+     "day": 3,
+     "award": [
+      [
+       1003,
+       3
+      ],
+      [
+       8001,
+       1000000
+      ]
+     ]
+    },
+    {
+     "c": 114,
+     "n": 5,
+     "text": "Mua Vàng {n} lần",
+     "jump": "gold",
+     "day": 4,
+     "award": [
+      [
+       8002,
+       200
+      ],
+      [
+       8005,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": 67,
+     "n": 50,
+     "text": "Triệu Hồi Cao Cấp {n} lần",
+     "jump": "summon",
+     "day": 4,
+     "award": [
+      [
+       1600056,
+       20
+      ],
+      [
+       1003,
+       5
+      ]
+     ]
+    },
+    {
+     "c": 79,
+     "n": 10,
+     "text": "Tầm Bảo {n} lần",
+     "jump": "treasure",
+     "day": 5,
+     "award": [
+      [
+       1004,
+       5
+      ],
+      [
+       8002,
+       300
+      ]
+     ]
+    },
+    {
+     "c": 4,
+     "n": 10,
+     "text": "Tốc chiến {n} lần",
+     "jump": "hook",
+     "day": 5,
+     "award": [
+      [
+       1003,
+       3
+      ],
+      [
+       8005,
+       1000000
+      ]
+     ]
+    },
+    {
+     "c": 23,
+     "n": 10,
+     "text": "Triệu Hồi Hệ {n} lần",
+     "jump": "faction",
+     "day": 6,
+     "award": [
+      [
+       1012,
+       100
+      ],
+      [
+       8002,
+       300
+      ]
+     ]
+    },
+    {
+     "c": 57,
+     "n": 20,
+     "text": "Mua hàng ở Tiệm {n} lần",
+     "jump": "shop",
+     "day": 6,
+     "award": [
+      [
+       1003,
+       5
+      ],
+      [
+       8001,
+       2000000
+      ]
+     ]
+    },
+    {
+     "c": "SPEND",
+     "n": 5000,
+     "text": "Tiêu {n} Kim Cương",
+     "jump": "shop",
+     "day": 7,
+     "award": [
+      [
+       1600056,
+       30
+      ],
+      [
+       1003,
+       10
+      ]
+     ]
+    },
+    {
+     "c": "LOGIN",
+     "n": 7,
+     "text": "Vào game {n} ngày",
+     "jump": "",
+     "day": 7,
+     "award": [
+      [
+       1600056,
+       50
+      ],
+      [
+       8002,
+       1000
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hero-star",
+   "act": 1064,
+   "name": "Tăng Sao Có Quà",
+   "layout": "UIActivityTitleRally",
+   "banner": 9,
+   "icon": 251,
+   "level": 20,
+   "when": "always",
+   "kind": "goal",
+   "desc": "Mỗi hệ dưỡng một tướng có thể nhanh chóng nâng cao lực chiến. Mỗi mốc nhận một lần.",
+   "rows": [
+    {
+     "c": "STAR1",
+     "n": 6,
+     "text": "Nuôi một tướng hệ Phong lên 6★",
+     "jump": "",
+     "award": [
+      [
+       1003,
+       5
+      ],
+      [
+       8001,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": "STAR2",
+     "n": 6,
+     "text": "Nuôi một tướng hệ Thủy lên 6★",
+     "jump": "",
+     "award": [
+      [
+       1003,
+       5
+      ],
+      [
+       8001,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": "STAR3",
+     "n": 6,
+     "text": "Nuôi một tướng hệ Hỏa lên 6★",
+     "jump": "",
+     "award": [
+      [
+       1003,
+       5
+      ],
+      [
+       8001,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": "STAR4",
+     "n": 6,
+     "text": "Nuôi một tướng hệ Quang lên 6★",
+     "jump": "",
+     "award": [
+      [
+       1003,
+       5
+      ],
+      [
+       8001,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": "STAR5",
+     "n": 6,
+     "text": "Nuôi một tướng hệ Ám lên 6★",
+     "jump": "",
+     "award": [
+      [
+       1003,
+       5
+      ],
+      [
+       8001,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": "STAR7",
+     "n": 6,
+     "text": "Nuôi một tướng hệ Hỗn Loạn lên 6★",
+     "jump": "",
+     "award": [
+      [
+       1003,
+       5
+      ],
+      [
+       8001,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": "STAR1",
+     "n": 8,
+     "text": "Nuôi một tướng hệ Phong lên 8★",
+     "jump": "",
+     "award": [
+      [
+       1003,
+       10
+      ],
+      [
+       1600056,
+       25
+      ]
+     ]
+    },
+    {
+     "c": "STAR2",
+     "n": 8,
+     "text": "Nuôi một tướng hệ Thủy lên 8★",
+     "jump": "",
+     "award": [
+      [
+       1003,
+       10
+      ],
+      [
+       1600056,
+       25
+      ]
+     ]
+    },
+    {
+     "c": "STAR3",
+     "n": 8,
+     "text": "Nuôi một tướng hệ Hỏa lên 8★",
+     "jump": "",
+     "award": [
+      [
+       1003,
+       10
+      ],
+      [
+       1600056,
+       25
+      ]
+     ]
+    },
+    {
+     "c": "STAR4",
+     "n": 8,
+     "text": "Nuôi một tướng hệ Quang lên 8★",
+     "jump": "",
+     "award": [
+      [
+       1003,
+       10
+      ],
+      [
+       1600056,
+       25
+      ]
+     ]
+    },
+    {
+     "c": "STAR5",
+     "n": 8,
+     "text": "Nuôi một tướng hệ Ám lên 8★",
+     "jump": "",
+     "award": [
+      [
+       1003,
+       10
+      ],
+      [
+       1600056,
+       25
+      ]
+     ]
+    },
+    {
+     "c": "STAR7",
+     "n": 8,
+     "text": "Nuôi một tướng hệ Hỗn Loạn lên 8★",
+     "jump": "",
+     "award": [
+      [
+       1003,
+       10
+      ],
+      [
+       1600056,
+       25
+      ]
+     ]
+    },
+    {
+     "c": "STAR1",
+     "n": 9,
+     "text": "Nuôi một tướng hệ Phong lên 9★",
+     "jump": "",
+     "award": [
+      [
+       1003,
+       15
+      ],
+      [
+       1600056,
+       50
+      ]
+     ]
+    },
+    {
+     "c": "STAR2",
+     "n": 9,
+     "text": "Nuôi một tướng hệ Thủy lên 9★",
+     "jump": "",
+     "award": [
+      [
+       1003,
+       15
+      ],
+      [
+       1600056,
+       50
+      ]
+     ]
+    },
+    {
+     "c": "STAR3",
+     "n": 9,
+     "text": "Nuôi một tướng hệ Hỏa lên 9★",
+     "jump": "",
+     "award": [
+      [
+       1003,
+       15
+      ],
+      [
+       1600056,
+       50
+      ]
+     ]
+    },
+    {
+     "c": "STAR4",
+     "n": 9,
+     "text": "Nuôi một tướng hệ Quang lên 9★",
+     "jump": "",
+     "award": [
+      [
+       1003,
+       15
+      ],
+      [
+       1600056,
+       50
+      ]
+     ]
+    },
+    {
+     "c": "STAR5",
+     "n": 9,
+     "text": "Nuôi một tướng hệ Ám lên 9★",
+     "jump": "",
+     "award": [
+      [
+       1003,
+       15
+      ],
+      [
+       1600056,
+       50
+      ]
+     ]
+    },
+    {
+     "c": "STAR7",
+     "n": 9,
+     "text": "Nuôi một tướng hệ Hỗn Loạn lên 9★",
+     "jump": "",
+     "award": [
+      [
+       1003,
+       15
+      ],
+      [
+       1600056,
+       50
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hero-collect",
+   "act": 1047,
+   "name": "Sự Kiện Thu Thập",
+   "layout": "UIActivityTitleRally",
+   "banner": 22,
+   "icon": 101,
+   "level": 20,
+   "when": "always",
+   "kind": "goal",
+   "desc": "Sưu tập tướng 5★ khác nhau để nhận quà. Mỗi mốc nhận một lần.",
+   "rows": [
+    {
+     "c": "HEROES",
+     "n": 5,
+     "text": "Có {n} tướng 5★ khác nhau",
+     "jump": "summon",
+     "award": [
+      [
+       1003,
+       5
+      ]
+     ]
+    },
+    {
+     "c": "HEROES",
+     "n": 10,
+     "text": "Có {n} tướng 5★ khác nhau",
+     "jump": "summon",
+     "award": [
+      [
+       1003,
+       8
+      ],
+      [
+       1012,
+       20
+      ]
+     ]
+    },
+    {
+     "c": "HEROES",
+     "n": 15,
+     "text": "Có {n} tướng 5★ khác nhau",
+     "jump": "summon",
+     "award": [
+      [
+       1003,
+       12
+      ],
+      [
+       1600056,
+       20
+      ]
+     ]
+    },
+    {
+     "c": "HEROES",
+     "n": 20,
+     "text": "Có {n} tướng 5★ khác nhau",
+     "jump": "summon",
+     "award": [
+      [
+       1003,
+       15
+      ],
+      [
+       1183,
+       5
+      ]
+     ]
+    },
+    {
+     "c": "HEROES",
+     "n": 30,
+     "text": "Có {n} tướng 5★ khác nhau",
+     "jump": "summon",
+     "award": [
+      [
+       1003,
+       20
+      ],
+      [
+       1600056,
+       50
+      ]
+     ]
+    },
+    {
+     "c": "HEROES",
+     "n": 40,
+     "text": "Có {n} tướng 5★ khác nhau",
+     "jump": "summon",
+     "award": [
+      [
+       1003,
+       30
+      ],
+      [
+       1183,
+       10
+      ]
+     ]
+    },
+    {
+     "c": "HEROES",
+     "n": 50,
+     "text": "Có {n} tướng 5★ khác nhau",
+     "jump": "summon",
+     "award": [
+      [
+       1003,
+       40
+      ],
+      [
+       1600056,
+       100
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gold",
+   "act": 1006,
+   "name": "Tích Kim",
+   "layout": "UIActivityTitleGold",
+   "banner": 3,
+   "icon": 9,
+   "level": 10,
+   "when": "week:0",
+   "kind": "goal",
+   "desc": "Đếm số lần Mua Vàng trong tuần.",
+   "rows": [
+    {
+     "c": 114,
+     "n": 3,
+     "text": "Mua Vàng {n} lần",
+     "jump": "gold",
+     "award": [
+      [
+       8001,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": 114,
+     "n": 8,
+     "text": "Mua Vàng {n} lần",
+     "jump": "gold",
+     "award": [
+      [
+       1003,
+       2
+      ],
+      [
+       1001,
+       100
+      ]
+     ]
+    },
+    {
+     "c": 114,
+     "n": 15,
+     "text": "Mua Vàng {n} lần",
+     "jump": "gold",
+     "award": [
+      [
+       1003,
+       3
+      ],
+      [
+       8001,
+       2000000
+      ]
+     ]
+    },
+    {
+     "c": 114,
+     "n": 25,
+     "text": "Mua Vàng {n} lần",
+     "jump": "gold",
+     "award": [
+      [
+       1600056,
+       10
+      ],
+      [
+       1012,
+       50
+      ]
+     ]
+    },
+    {
+     "c": 114,
+     "n": 40,
+     "text": "Mua Vàng {n} lần",
+     "jump": "gold",
+     "award": [
+      [
+       1600056,
+       20
+      ],
+      [
+       1003,
+       5
+      ],
+      [
+       1185,
+       5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rally",
+   "act": 1005,
+   "name": "Tập Kết",
+   "layout": "UIActivityTitleRally",
+   "banner": 1,
+   "icon": 12,
+   "level": 15,
+   "when": "week:0",
+   "kind": "goal",
+   "desc": "Đếm số lần Triệu Hồi Cao Cấp trong tuần.",
+   "rows": [
+    {
+     "c": 67,
+     "n": 10,
+     "text": "Triệu Hồi Cao Cấp {n} lần",
+     "jump": "summon",
+     "award": [
+      [
+       1001,
+       100
+      ],
+      [
+       8001,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": 67,
+     "n": 30,
+     "text": "Triệu Hồi Cao Cấp {n} lần",
+     "jump": "summon",
+     "award": [
+      [
+       1003,
+       3
+      ],
+      [
+       1012,
+       50
+      ]
+     ]
+    },
+    {
+     "c": 67,
+     "n": 60,
+     "text": "Triệu Hồi Cao Cấp {n} lần",
+     "jump": "summon",
+     "award": [
+      [
+       1003,
+       6
+      ],
+      [
+       1600056,
+       10
+      ]
+     ]
+    },
+    {
+     "c": 67,
+     "n": 100,
+     "text": "Triệu Hồi Cao Cấp {n} lần",
+     "jump": "summon",
+     "award": [
+      [
+       1003,
+       10
+      ],
+      [
+       1600056,
+       30
+      ]
+     ]
+    },
+    {
+     "c": 67,
+     "n": 200,
+     "text": "Triệu Hồi Cao Cấp {n} lần",
+     "jump": "summon",
+     "award": [
+      [
+       1003,
+       20
+      ],
+      [
+       1600056,
+       50
+      ],
+      [
+       1183,
+       10
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sign",
+   "act": 1028,
+   "name": "Ký Tên Rinh Quà",
+   "layout": "UIActivityTitleSign",
+   "banner": 6,
+   "icon": 14,
+   "level": 15,
+   "when": "week:0",
+   "kind": "goal",
+   "desc": "Vào game mỗi ngày để nhận quà.",
+   "rows": [
+    {
+     "c": "LOGIN",
+     "n": 1,
+     "text": "Vào game {n} ngày",
+     "jump": "",
+     "award": [
+      [
+       1003,
+       1
+      ],
+      [
+       8001,
+       200000
+      ]
+     ]
+    },
+    {
+     "c": "LOGIN",
+     "n": 2,
+     "text": "Vào game {n} ngày",
+     "jump": "",
+     "award": [
+      [
+       8002,
+       100
+      ],
+      [
+       1001,
+       50
+      ]
+     ]
+    },
+    {
+     "c": "LOGIN",
+     "n": 3,
+     "text": "Vào game {n} ngày",
+     "jump": "",
+     "award": [
+      [
+       1003,
+       2
+      ],
+      [
+       8005,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": "LOGIN",
+     "n": 4,
+     "text": "Vào game {n} ngày",
+     "jump": "",
+     "award": [
+      [
+       8002,
+       200
+      ],
+      [
+       1012,
+       30
+      ]
+     ]
+    },
+    {
+     "c": "LOGIN",
+     "n": 5,
+     "text": "Vào game {n} ngày",
+     "jump": "",
+     "award": [
+      [
+       1003,
+       3
+      ],
+      [
+       1001,
+       200
+      ]
+     ]
+    },
+    {
+     "c": "LOGIN",
+     "n": 6,
+     "text": "Vào game {n} ngày",
+     "jump": "",
+     "award": [
+      [
+       8002,
+       300
+      ],
+      [
+       1600056,
+       10
+      ]
+     ]
+    },
+    {
+     "c": "LOGIN",
+     "n": 7,
+     "text": "Vào game {n} ngày",
+     "jump": "",
+     "award": [
+      [
+       1003,
+       5
+      ],
+      [
+       1600056,
+       30
+      ],
+      [
+       1185,
+       3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "risk",
+   "act": 1013,
+   "name": "Vương Giả Lịch Luyện",
+   "layout": "UIActivityTitleExp",
+   "banner": 4,
+   "icon": 32,
+   "level": 15,
+   "when": "week:1",
+   "kind": "goal",
+   "desc": "Đếm số nhiệm vụ Lịch Luyện đã phái đi trong tuần.",
+   "rows": [
+    {
+     "c": 9,
+     "n": 5,
+     "text": "Phái đi Lịch Luyện {n} lần",
+     "jump": "risks",
+     "award": [
+      [
+       1006,
+       2
+      ],
+      [
+       8001,
+       300000
+      ]
+     ]
+    },
+    {
+     "c": 9,
+     "n": 15,
+     "text": "Phái đi Lịch Luyện {n} lần",
+     "jump": "risks",
+     "award": [
+      [
+       1006,
+       5
+      ],
+      [
+       1003,
+       2
+      ]
+     ]
+    },
+    {
+     "c": 9,
+     "n": 30,
+     "text": "Phái đi Lịch Luyện {n} lần",
+     "jump": "risks",
+     "award": [
+      [
+       1003,
+       4
+      ],
+      [
+       8002,
+       200
+      ]
+     ]
+    },
+    {
+     "c": 9,
+     "n": 45,
+     "text": "Phái đi Lịch Luyện {n} lần",
+     "jump": "risks",
+     "award": [
+      [
+       1003,
+       6
+      ],
+      [
+       1600056,
+       20
+      ]
+     ]
+    },
+    {
+     "c": 9,
+     "n": 60,
+     "text": "Phái đi Lịch Luyện {n} lần",
+     "jump": "risks",
+     "award": [
+      [
+       1600056,
+       30
+      ],
+      [
+       8002,
+       500
+      ],
+      [
+       1185,
+       5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "speed",
+   "act": 1014,
+   "name": "Tác Chiến Nhanh",
+   "layout": "UIActivityTitleSpeed",
+   "banner": 43,
+   "icon": 8,
+   "level": 15,
+   "when": "week:1",
+   "kind": "goal",
+   "desc": "Đếm số lần Tốc chiến trong tuần.",
+   "rows": [
+    {
+     "c": 4,
+     "n": 3,
+     "text": "Tốc chiến {n} lần",
+     "jump": "hook",
+     "award": [
+      [
+       8005,
+       300000
+      ]
+     ]
+    },
+    {
+     "c": 4,
+     "n": 8,
+     "text": "Tốc chiến {n} lần",
+     "jump": "hook",
+     "award": [
+      [
+       1003,
+       2
+      ],
+      [
+       8005,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": 4,
+     "n": 15,
+     "text": "Tốc chiến {n} lần",
+     "jump": "hook",
+     "award": [
+      [
+       1003,
+       3
+      ],
+      [
+       1001,
+       200
+      ]
+     ]
+    },
+    {
+     "c": 4,
+     "n": 25,
+     "text": "Tốc chiến {n} lần",
+     "jump": "hook",
+     "award": [
+      [
+       1003,
+       5
+      ],
+      [
+       1600056,
+       15
+      ]
+     ]
+    },
+    {
+     "c": 4,
+     "n": 40,
+     "text": "Tốc chiến {n} lần",
+     "jump": "hook",
+     "award": [
+      [
+       1600056,
+       30
+      ],
+      [
+       8002,
+       500
+      ],
+      [
+       1183,
+       5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "newhero",
+   "act": 1045,
+   "name": "Thu Thập Tân Anh Hùng",
+   "layout": "UIActivityTitleRally",
+   "banner": 22,
+   "icon": 101,
+   "level": 15,
+   "when": "week:1",
+   "kind": "goal",
+   "desc": "Đếm số lần Triệu Hồi Hệ trong tuần.",
+   "rows": [
+    {
+     "c": 23,
+     "n": 5,
+     "text": "Triệu Hồi Hệ {n} lần",
+     "jump": "faction",
+     "award": [
+      [
+       1012,
+       20
+      ],
+      [
+       8001,
+       300000
+      ]
+     ]
+    },
+    {
+     "c": 23,
+     "n": 20,
+     "text": "Triệu Hồi Hệ {n} lần",
+     "jump": "faction",
+     "award": [
+      [
+       1003,
+       3
+      ],
+      [
+       1012,
+       50
+      ]
+     ]
+    },
+    {
+     "c": 23,
+     "n": 40,
+     "text": "Triệu Hồi Hệ {n} lần",
+     "jump": "faction",
+     "award": [
+      [
+       1003,
+       5
+      ],
+      [
+       1600056,
+       20
+      ]
+     ]
+    },
+    {
+     "c": 23,
+     "n": 80,
+     "text": "Triệu Hồi Hệ {n} lần",
+     "jump": "faction",
+     "award": [
+      [
+       1003,
+       10
+      ],
+      [
+       1600056,
+       40
+      ],
+      [
+       1183,
+       10
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "spend",
+   "act": 1027,
+   "name": "Tích Tiêu Kim Cương",
+   "layout": "UIActivityTitleCumRecharge",
+   "banner": 12,
+   "icon": 25,
+   "level": 8,
+   "when": "week:2",
+   "kind": "goal",
+   "desc": "Tính Kim Cương tiêu trong tuần.",
+   "rows": [
+    {
+     "c": "SPEND",
+     "n": 1000,
+     "text": "Tiêu {n} Kim Cương",
+     "jump": "shop",
+     "award": [
+      [
+       1003,
+       2
+      ],
+      [
+       8001,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": "SPEND",
+     "n": 5000,
+     "text": "Tiêu {n} Kim Cương",
+     "jump": "shop",
+     "award": [
+      [
+       1003,
+       5
+      ],
+      [
+       1012,
+       100
+      ]
+     ]
+    },
+    {
+     "c": "SPEND",
+     "n": 10000,
+     "text": "Tiêu {n} Kim Cương",
+     "jump": "shop",
+     "award": [
+      [
+       1003,
+       10
+      ],
+      [
+       1600056,
+       20
+      ]
+     ]
+    },
+    {
+     "c": "SPEND",
+     "n": 20000,
+     "text": "Tiêu {n} Kim Cương",
+     "jump": "shop",
+     "award": [
+      [
+       1003,
+       15
+      ],
+      [
+       1600056,
+       40
+      ],
+      [
+       1183,
+       10
+      ]
+     ]
+    },
+    {
+     "c": "SPEND",
+     "n": 50000,
+     "text": "Tiêu {n} Kim Cương",
+     "jump": "shop",
+     "award": [
+      [
+       1003,
+       30
+      ],
+      [
+       1600056,
+       100
+      ],
+      [
+       1183,
+       20
+      ],
+      [
+       1185,
+       20
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "chess",
+   "act": 1061,
+   "name": "Bứt Phá Bàn Cờ",
+   "layout": "UIActivityTitleGold",
+   "banner": 49,
+   "icon": 211,
+   "level": 70,
+   "when": "week:2",
+   "kind": "goal",
+   "desc": "Đếm số lần ném xúc xắc ở Mê Cung Bàn Cờ trong tuần.",
+   "rows": [
+    {
+     "c": 98,
+     "n": 10,
+     "text": "Ném xúc xắc {n} lần",
+     "jump": "chess",
+     "award": [
+      [
+       1123,
+       2
+      ],
+      [
+       8001,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": 98,
+     "n": 25,
+     "text": "Ném xúc xắc {n} lần",
+     "jump": "chess",
+     "award": [
+      [
+       1123,
+       3
+      ],
+      [
+       1003,
+       3
+      ]
+     ]
+    },
+    {
+     "c": 98,
+     "n": 50,
+     "text": "Ném xúc xắc {n} lần",
+     "jump": "chess",
+     "award": [
+      [
+       1123,
+       5
+      ],
+      [
+       1003,
+       5
+      ]
+     ]
+    },
+    {
+     "c": 98,
+     "n": 80,
+     "text": "Ném xúc xắc {n} lần",
+     "jump": "chess",
+     "award": [
+      [
+       1600056,
+       30
+      ],
+      [
+       8002,
+       500
+      ],
+      [
+       1185,
+       5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sign2",
+   "act": 1028,
+   "name": "7 Ngày Nhận Quà",
+   "layout": "UIActivityTitleSign",
+   "banner": 42,
+   "icon": 179,
+   "level": 15,
+   "when": "week:2",
+   "kind": "goal",
+   "desc": "Vào game mỗi ngày để nhận quà.",
+   "rows": [
+    {
+     "c": "LOGIN",
+     "n": 1,
+     "text": "Vào game {n} ngày",
+     "jump": "",
+     "award": [
+      [
+       1003,
+       1
+      ],
+      [
+       8001,
+       200000
+      ]
+     ]
+    },
+    {
+     "c": "LOGIN",
+     "n": 2,
+     "text": "Vào game {n} ngày",
+     "jump": "",
+     "award": [
+      [
+       1004,
+       2
+      ],
+      [
+       8002,
+       100
+      ]
+     ]
+    },
+    {
+     "c": "LOGIN",
+     "n": 3,
+     "text": "Vào game {n} ngày",
+     "jump": "",
+     "award": [
+      [
+       1003,
+       2
+      ],
+      [
+       1001,
+       100
+      ]
+     ]
+    },
+    {
+     "c": "LOGIN",
+     "n": 4,
+     "text": "Vào game {n} ngày",
+     "jump": "",
+     "award": [
+      [
+       1005,
+       1
+      ],
+      [
+       8002,
+       200
+      ]
+     ]
+    },
+    {
+     "c": "LOGIN",
+     "n": 5,
+     "text": "Vào game {n} ngày",
+     "jump": "",
+     "award": [
+      [
+       1003,
+       3
+      ],
+      [
+       1012,
+       50
+      ]
+     ]
+    },
+    {
+     "c": "LOGIN",
+     "n": 6,
+     "text": "Vào game {n} ngày",
+     "jump": "",
+     "award": [
+      [
+       8002,
+       300
+      ],
+      [
+       1600056,
+       10
+      ]
+     ]
+    },
+    {
+     "c": "LOGIN",
+     "n": 7,
+     "text": "Vào game {n} ngày",
+     "jump": "",
+     "award": [
+      [
+       1003,
+       5
+      ],
+      [
+       1600056,
+       30
+      ],
+      [
+       1183,
+       3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "maze",
+   "act": 1016,
+   "name": "Lỗ Hổng Xuyên Không",
+   "layout": "UIActivityTitleMaze",
+   "banner": 59,
+   "icon": 35,
+   "level": 40,
+   "when": "week:3",
+   "kind": "goal",
+   "desc": "Đếm số hộ vệ đã hạ ở Mê Cung Ảo Cảnh trong tuần.",
+   "rows": [
+    {
+     "c": 40,
+     "n": 5,
+     "text": "Hạ {n} hộ vệ Mê Cung",
+     "jump": "maze",
+     "award": [
+      [
+       1001,
+       100
+      ],
+      [
+       8001,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": 40,
+     "n": 15,
+     "text": "Hạ {n} hộ vệ Mê Cung",
+     "jump": "maze",
+     "award": [
+      [
+       1003,
+       2
+      ],
+      [
+       1012,
+       50
+      ]
+     ]
+    },
+    {
+     "c": 40,
+     "n": 30,
+     "text": "Hạ {n} hộ vệ Mê Cung",
+     "jump": "maze",
+     "award": [
+      [
+       1003,
+       5
+      ],
+      [
+       8002,
+       300
+      ]
+     ]
+    },
+    {
+     "c": 40,
+     "n": 60,
+     "text": "Hạ {n} hộ vệ Mê Cung",
+     "jump": "maze",
+     "award": [
+      [
+       1600056,
+       30
+      ],
+      [
+       1003,
+       8
+      ],
+      [
+       1185,
+       5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ruins",
+   "act": 1015,
+   "name": "Mê Cung Tàn Tích",
+   "layout": "UIActivityTitleRisk",
+   "banner": 63,
+   "icon": 37,
+   "level": 20,
+   "when": "week:3",
+   "kind": "goal",
+   "desc": "Đếm số lần đánh phụ bản trong tuần.",
+   "rows": [
+    {
+     "c": 10,
+     "n": 10,
+     "text": "Đánh phụ bản {n} lần",
+     "jump": "adventure",
+     "award": [
+      [
+       8001,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": 10,
+     "n": 25,
+     "text": "Đánh phụ bản {n} lần",
+     "jump": "adventure",
+     "award": [
+      [
+       1003,
+       2
+      ],
+      [
+       8005,
+       1000000
+      ]
+     ]
+    },
+    {
+     "c": 10,
+     "n": 45,
+     "text": "Đánh phụ bản {n} lần",
+     "jump": "adventure",
+     "award": [
+      [
+       1003,
+       4
+      ],
+      [
+       1001,
+       300
+      ]
+     ]
+    },
+    {
+     "c": 10,
+     "n": 70,
+     "text": "Đánh phụ bản {n} lần",
+     "jump": "adventure",
+     "award": [
+      [
+       1600056,
+       20
+      ],
+      [
+       8002,
+       500
+      ],
+      [
+       1183,
+       5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "treasure",
+   "act": 1021,
+   "name": "Ghi Chép Thám Hiểm",
+   "layout": "UIActivityTitleRally",
+   "banner": 73,
+   "icon": 41,
+   "level": 20,
+   "when": "week:3",
+   "kind": "goal",
+   "desc": "Đếm số lần Tầm Bảo trong tuần.",
+   "rows": [
+    {
+     "c": 79,
+     "n": 5,
+     "text": "Tầm Bảo {n} lần",
+     "jump": "treasure",
+     "award": [
+      [
+       1004,
+       2
+      ]
+     ]
+    },
+    {
+     "c": 79,
+     "n": 20,
+     "text": "Tầm Bảo {n} lần",
+     "jump": "treasure",
+     "award": [
+      [
+       1004,
+       5
+      ],
+      [
+       1003,
+       2
+      ]
+     ]
+    },
+    {
+     "c": 79,
+     "n": 50,
+     "text": "Tầm Bảo {n} lần",
+     "jump": "treasure",
+     "award": [
+      [
+       1005,
+       3
+      ],
+      [
+       1003,
+       5
+      ]
+     ]
+    },
+    {
+     "c": 79,
+     "n": 100,
+     "text": "Tầm Bảo {n} lần",
+     "jump": "treasure",
+     "award": [
+      [
+       1600056,
+       40
+      ],
+      [
+       1005,
+       5
+      ],
+      [
+       1185,
+       5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lord0",
+   "act": 1020,
+   "name": "Đoạt Bảo",
+   "layout": "UIActivityTitleRally",
+   "banner": 16,
+   "icon": 64,
+   "level": 15,
+   "when": "week:0/12",
+   "kind": "goal",
+   "desc": "Hoàn thành nhiệm vụ trong tuần, nhận Thủy Tinh Xem Bói và Trung Tâm Luân Hồi.",
+   "rows": [
+    {
+     "c": 3,
+     "n": 15,
+     "text": "Đấu Trường {n} trận",
+     "jump": "arena",
+     "award": [
+      [
+       1185,
+       3
+      ],
+      [
+       8001,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": 10,
+     "n": 20,
+     "text": "Đánh phụ bản {n} lần",
+     "jump": "adventure",
+     "award": [
+      [
+       1185,
+       3
+      ],
+      [
+       1001,
+       100
+      ]
+     ]
+    },
+    {
+     "c": 9,
+     "n": 12,
+     "text": "Phái đi Lịch Luyện {n} lần",
+     "jump": "risks",
+     "award": [
+      [
+       1183,
+       3
+      ],
+      [
+       1006,
+       3
+      ]
+     ]
+    },
+    {
+     "c": 67,
+     "n": 20,
+     "text": "Triệu Hồi Cao Cấp {n} lần",
+     "jump": "summon",
+     "award": [
+      [
+       1183,
+       5
+      ],
+      [
+       1003,
+       2
+      ]
+     ]
+    },
+    {
+     "c": 5,
+     "n": 15,
+     "text": "Khiêu chiến Tháp Vô Tận {n} lần",
+     "jump": "tower",
+     "award": [
+      [
+       1185,
+       3
+      ],
+      [
+       8005,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": 57,
+     "n": 30,
+     "text": "Mua hàng ở Tiệm {n} lần",
+     "jump": "shop",
+     "award": [
+      [
+       1183,
+       3
+      ],
+      [
+       8002,
+       200
+      ]
+     ]
+    },
+    {
+     "c": "SPEND",
+     "n": 3000,
+     "text": "Tiêu {n} Kim Cương",
+     "jump": "shop",
+     "award": [
+      [
+       1185,
+       5
+      ],
+      [
+       1183,
+       5
+      ]
+     ]
+    },
+    {
+     "c": "LOGIN",
+     "n": 5,
+     "text": "Vào game {n} ngày",
+     "jump": "",
+     "award": [
+      [
+       1185,
+       5
+      ],
+      [
+       1003,
+       3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lord1",
+   "act": 1020,
+   "name": "Hades Đoạt Bảo",
+   "layout": "UIActivityTitleRally",
+   "banner": 17,
+   "icon": 64,
+   "level": 15,
+   "when": "week:1/12",
+   "kind": "goal",
+   "desc": "Hoàn thành nhiệm vụ trong tuần, nhận Thủy Tinh Xem Bói và Trung Tâm Luân Hồi.",
+   "rows": [
+    {
+     "c": 3,
+     "n": 15,
+     "text": "Đấu Trường {n} trận",
+     "jump": "arena",
+     "award": [
+      [
+       1185,
+       3
+      ],
+      [
+       8001,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": 10,
+     "n": 20,
+     "text": "Đánh phụ bản {n} lần",
+     "jump": "adventure",
+     "award": [
+      [
+       1185,
+       3
+      ],
+      [
+       1001,
+       100
+      ]
+     ]
+    },
+    {
+     "c": 9,
+     "n": 12,
+     "text": "Phái đi Lịch Luyện {n} lần",
+     "jump": "risks",
+     "award": [
+      [
+       1183,
+       3
+      ],
+      [
+       1006,
+       3
+      ]
+     ]
+    },
+    {
+     "c": 67,
+     "n": 20,
+     "text": "Triệu Hồi Cao Cấp {n} lần",
+     "jump": "summon",
+     "award": [
+      [
+       1183,
+       5
+      ],
+      [
+       1003,
+       2
+      ]
+     ]
+    },
+    {
+     "c": 5,
+     "n": 15,
+     "text": "Khiêu chiến Tháp Vô Tận {n} lần",
+     "jump": "tower",
+     "award": [
+      [
+       1185,
+       3
+      ],
+      [
+       8005,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": 57,
+     "n": 30,
+     "text": "Mua hàng ở Tiệm {n} lần",
+     "jump": "shop",
+     "award": [
+      [
+       1183,
+       3
+      ],
+      [
+       8002,
+       200
+      ]
+     ]
+    },
+    {
+     "c": "SPEND",
+     "n": 3000,
+     "text": "Tiêu {n} Kim Cương",
+     "jump": "shop",
+     "award": [
+      [
+       1185,
+       5
+      ],
+      [
+       1183,
+       5
+      ]
+     ]
+    },
+    {
+     "c": "LOGIN",
+     "n": 5,
+     "text": "Vào game {n} ngày",
+     "jump": "",
+     "award": [
+      [
+       1185,
+       5
+      ],
+      [
+       1003,
+       3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lord2",
+   "act": 1020,
+   "name": "Orochi Nổi Dậy",
+   "layout": "UIActivityTitleRally",
+   "banner": 23,
+   "icon": 104,
+   "level": 15,
+   "when": "week:2/12",
+   "kind": "goal",
+   "desc": "Hoàn thành nhiệm vụ trong tuần, nhận Thủy Tinh Xem Bói và Trung Tâm Luân Hồi.",
+   "rows": [
+    {
+     "c": 3,
+     "n": 15,
+     "text": "Đấu Trường {n} trận",
+     "jump": "arena",
+     "award": [
+      [
+       1185,
+       3
+      ],
+      [
+       8001,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": 10,
+     "n": 20,
+     "text": "Đánh phụ bản {n} lần",
+     "jump": "adventure",
+     "award": [
+      [
+       1185,
+       3
+      ],
+      [
+       1001,
+       100
+      ]
+     ]
+    },
+    {
+     "c": 9,
+     "n": 12,
+     "text": "Phái đi Lịch Luyện {n} lần",
+     "jump": "risks",
+     "award": [
+      [
+       1183,
+       3
+      ],
+      [
+       1006,
+       3
+      ]
+     ]
+    },
+    {
+     "c": 67,
+     "n": 20,
+     "text": "Triệu Hồi Cao Cấp {n} lần",
+     "jump": "summon",
+     "award": [
+      [
+       1183,
+       5
+      ],
+      [
+       1003,
+       2
+      ]
+     ]
+    },
+    {
+     "c": 5,
+     "n": 15,
+     "text": "Khiêu chiến Tháp Vô Tận {n} lần",
+     "jump": "tower",
+     "award": [
+      [
+       1185,
+       3
+      ],
+      [
+       8005,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": 57,
+     "n": 30,
+     "text": "Mua hàng ở Tiệm {n} lần",
+     "jump": "shop",
+     "award": [
+      [
+       1183,
+       3
+      ],
+      [
+       8002,
+       200
+      ]
+     ]
+    },
+    {
+     "c": "SPEND",
+     "n": 3000,
+     "text": "Tiêu {n} Kim Cương",
+     "jump": "shop",
+     "award": [
+      [
+       1185,
+       5
+      ],
+      [
+       1183,
+       5
+      ]
+     ]
+    },
+    {
+     "c": "LOGIN",
+     "n": 5,
+     "text": "Vào game {n} ngày",
+     "jump": "",
+     "award": [
+      [
+       1185,
+       5
+      ],
+      [
+       1003,
+       3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lord3",
+   "act": 1020,
+   "name": "Huyết Chiến Nghìn Năm",
+   "layout": "UIActivityTitleRally",
+   "banner": 24,
+   "icon": 109,
+   "level": 15,
+   "when": "week:3/12",
+   "kind": "goal",
+   "desc": "Hoàn thành nhiệm vụ trong tuần, nhận Thủy Tinh Xem Bói và Trung Tâm Luân Hồi.",
+   "rows": [
+    {
+     "c": 3,
+     "n": 15,
+     "text": "Đấu Trường {n} trận",
+     "jump": "arena",
+     "award": [
+      [
+       1185,
+       3
+      ],
+      [
+       8001,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": 10,
+     "n": 20,
+     "text": "Đánh phụ bản {n} lần",
+     "jump": "adventure",
+     "award": [
+      [
+       1185,
+       3
+      ],
+      [
+       1001,
+       100
+      ]
+     ]
+    },
+    {
+     "c": 9,
+     "n": 12,
+     "text": "Phái đi Lịch Luyện {n} lần",
+     "jump": "risks",
+     "award": [
+      [
+       1183,
+       3
+      ],
+      [
+       1006,
+       3
+      ]
+     ]
+    },
+    {
+     "c": 67,
+     "n": 20,
+     "text": "Triệu Hồi Cao Cấp {n} lần",
+     "jump": "summon",
+     "award": [
+      [
+       1183,
+       5
+      ],
+      [
+       1003,
+       2
+      ]
+     ]
+    },
+    {
+     "c": 5,
+     "n": 15,
+     "text": "Khiêu chiến Tháp Vô Tận {n} lần",
+     "jump": "tower",
+     "award": [
+      [
+       1185,
+       3
+      ],
+      [
+       8005,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": 57,
+     "n": 30,
+     "text": "Mua hàng ở Tiệm {n} lần",
+     "jump": "shop",
+     "award": [
+      [
+       1183,
+       3
+      ],
+      [
+       8002,
+       200
+      ]
+     ]
+    },
+    {
+     "c": "SPEND",
+     "n": 3000,
+     "text": "Tiêu {n} Kim Cương",
+     "jump": "shop",
+     "award": [
+      [
+       1185,
+       5
+      ],
+      [
+       1183,
+       5
+      ]
+     ]
+    },
+    {
+     "c": "LOGIN",
+     "n": 5,
+     "text": "Vào game {n} ngày",
+     "jump": "",
+     "award": [
+      [
+       1185,
+       5
+      ],
+      [
+       1003,
+       3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lord4",
+   "act": 1020,
+   "name": "Nữ Thần Thủ Hộ",
+   "layout": "UIActivityTitleRally",
+   "banner": 25,
+   "icon": 113,
+   "level": 15,
+   "when": "week:4/12",
+   "kind": "goal",
+   "desc": "Hoàn thành nhiệm vụ trong tuần, nhận Thủy Tinh Xem Bói và Trung Tâm Luân Hồi.",
+   "rows": [
+    {
+     "c": 3,
+     "n": 15,
+     "text": "Đấu Trường {n} trận",
+     "jump": "arena",
+     "award": [
+      [
+       1185,
+       3
+      ],
+      [
+       8001,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": 10,
+     "n": 20,
+     "text": "Đánh phụ bản {n} lần",
+     "jump": "adventure",
+     "award": [
+      [
+       1185,
+       3
+      ],
+      [
+       1001,
+       100
+      ]
+     ]
+    },
+    {
+     "c": 9,
+     "n": 12,
+     "text": "Phái đi Lịch Luyện {n} lần",
+     "jump": "risks",
+     "award": [
+      [
+       1183,
+       3
+      ],
+      [
+       1006,
+       3
+      ]
+     ]
+    },
+    {
+     "c": 67,
+     "n": 20,
+     "text": "Triệu Hồi Cao Cấp {n} lần",
+     "jump": "summon",
+     "award": [
+      [
+       1183,
+       5
+      ],
+      [
+       1003,
+       2
+      ]
+     ]
+    },
+    {
+     "c": 5,
+     "n": 15,
+     "text": "Khiêu chiến Tháp Vô Tận {n} lần",
+     "jump": "tower",
+     "award": [
+      [
+       1185,
+       3
+      ],
+      [
+       8005,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": 57,
+     "n": 30,
+     "text": "Mua hàng ở Tiệm {n} lần",
+     "jump": "shop",
+     "award": [
+      [
+       1183,
+       3
+      ],
+      [
+       8002,
+       200
+      ]
+     ]
+    },
+    {
+     "c": "SPEND",
+     "n": 3000,
+     "text": "Tiêu {n} Kim Cương",
+     "jump": "shop",
+     "award": [
+      [
+       1185,
+       5
+      ],
+      [
+       1183,
+       5
+      ]
+     ]
+    },
+    {
+     "c": "LOGIN",
+     "n": 5,
+     "text": "Vào game {n} ngày",
+     "jump": "",
+     "award": [
+      [
+       1185,
+       5
+      ],
+      [
+       1003,
+       3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lord5",
+   "act": 1020,
+   "name": "Servant Hạn Giờ",
+   "layout": "UIActivityTitleRally",
+   "banner": 26,
+   "icon": 116,
+   "level": 15,
+   "when": "week:5/12",
+   "kind": "goal",
+   "desc": "Hoàn thành nhiệm vụ trong tuần, nhận Thủy Tinh Xem Bói và Trung Tâm Luân Hồi.",
+   "rows": [
+    {
+     "c": 3,
+     "n": 15,
+     "text": "Đấu Trường {n} trận",
+     "jump": "arena",
+     "award": [
+      [
+       1185,
+       3
+      ],
+      [
+       8001,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": 10,
+     "n": 20,
+     "text": "Đánh phụ bản {n} lần",
+     "jump": "adventure",
+     "award": [
+      [
+       1185,
+       3
+      ],
+      [
+       1001,
+       100
+      ]
+     ]
+    },
+    {
+     "c": 9,
+     "n": 12,
+     "text": "Phái đi Lịch Luyện {n} lần",
+     "jump": "risks",
+     "award": [
+      [
+       1183,
+       3
+      ],
+      [
+       1006,
+       3
+      ]
+     ]
+    },
+    {
+     "c": 67,
+     "n": 20,
+     "text": "Triệu Hồi Cao Cấp {n} lần",
+     "jump": "summon",
+     "award": [
+      [
+       1183,
+       5
+      ],
+      [
+       1003,
+       2
+      ]
+     ]
+    },
+    {
+     "c": 5,
+     "n": 15,
+     "text": "Khiêu chiến Tháp Vô Tận {n} lần",
+     "jump": "tower",
+     "award": [
+      [
+       1185,
+       3
+      ],
+      [
+       8005,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": 57,
+     "n": 30,
+     "text": "Mua hàng ở Tiệm {n} lần",
+     "jump": "shop",
+     "award": [
+      [
+       1183,
+       3
+      ],
+      [
+       8002,
+       200
+      ]
+     ]
+    },
+    {
+     "c": "SPEND",
+     "n": 3000,
+     "text": "Tiêu {n} Kim Cương",
+     "jump": "shop",
+     "award": [
+      [
+       1185,
+       5
+      ],
+      [
+       1183,
+       5
+      ]
+     ]
+    },
+    {
+     "c": "LOGIN",
+     "n": 5,
+     "text": "Vào game {n} ngày",
+     "jump": "",
+     "award": [
+      [
+       1185,
+       5
+      ],
+      [
+       1003,
+       3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lord6",
+   "act": 1020,
+   "name": "Vòng Quay Vô Tận",
+   "layout": "UIActivityTitleRally",
+   "banner": 27,
+   "icon": 120,
+   "level": 15,
+   "when": "week:6/12",
+   "kind": "goal",
+   "desc": "Hoàn thành nhiệm vụ trong tuần, nhận Thủy Tinh Xem Bói và Trung Tâm Luân Hồi.",
+   "rows": [
+    {
+     "c": 3,
+     "n": 15,
+     "text": "Đấu Trường {n} trận",
+     "jump": "arena",
+     "award": [
+      [
+       1185,
+       3
+      ],
+      [
+       8001,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": 10,
+     "n": 20,
+     "text": "Đánh phụ bản {n} lần",
+     "jump": "adventure",
+     "award": [
+      [
+       1185,
+       3
+      ],
+      [
+       1001,
+       100
+      ]
+     ]
+    },
+    {
+     "c": 9,
+     "n": 12,
+     "text": "Phái đi Lịch Luyện {n} lần",
+     "jump": "risks",
+     "award": [
+      [
+       1183,
+       3
+      ],
+      [
+       1006,
+       3
+      ]
+     ]
+    },
+    {
+     "c": 67,
+     "n": 20,
+     "text": "Triệu Hồi Cao Cấp {n} lần",
+     "jump": "summon",
+     "award": [
+      [
+       1183,
+       5
+      ],
+      [
+       1003,
+       2
+      ]
+     ]
+    },
+    {
+     "c": 5,
+     "n": 15,
+     "text": "Khiêu chiến Tháp Vô Tận {n} lần",
+     "jump": "tower",
+     "award": [
+      [
+       1185,
+       3
+      ],
+      [
+       8005,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": 57,
+     "n": 30,
+     "text": "Mua hàng ở Tiệm {n} lần",
+     "jump": "shop",
+     "award": [
+      [
+       1183,
+       3
+      ],
+      [
+       8002,
+       200
+      ]
+     ]
+    },
+    {
+     "c": "SPEND",
+     "n": 3000,
+     "text": "Tiêu {n} Kim Cương",
+     "jump": "shop",
+     "award": [
+      [
+       1185,
+       5
+      ],
+      [
+       1183,
+       5
+      ]
+     ]
+    },
+    {
+     "c": "LOGIN",
+     "n": 5,
+     "text": "Vào game {n} ngày",
+     "jump": "",
+     "award": [
+      [
+       1185,
+       5
+      ],
+      [
+       1003,
+       3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lord7",
+   "act": 1020,
+   "name": "Liên Kết Hư Ảo",
+   "layout": "UIActivityTitleRally",
+   "banner": 30,
+   "icon": 132,
+   "level": 15,
+   "when": "week:7/12",
+   "kind": "goal",
+   "desc": "Hoàn thành nhiệm vụ trong tuần, nhận Thủy Tinh Xem Bói và Trung Tâm Luân Hồi.",
+   "rows": [
+    {
+     "c": 3,
+     "n": 15,
+     "text": "Đấu Trường {n} trận",
+     "jump": "arena",
+     "award": [
+      [
+       1185,
+       3
+      ],
+      [
+       8001,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": 10,
+     "n": 20,
+     "text": "Đánh phụ bản {n} lần",
+     "jump": "adventure",
+     "award": [
+      [
+       1185,
+       3
+      ],
+      [
+       1001,
+       100
+      ]
+     ]
+    },
+    {
+     "c": 9,
+     "n": 12,
+     "text": "Phái đi Lịch Luyện {n} lần",
+     "jump": "risks",
+     "award": [
+      [
+       1183,
+       3
+      ],
+      [
+       1006,
+       3
+      ]
+     ]
+    },
+    {
+     "c": 67,
+     "n": 20,
+     "text": "Triệu Hồi Cao Cấp {n} lần",
+     "jump": "summon",
+     "award": [
+      [
+       1183,
+       5
+      ],
+      [
+       1003,
+       2
+      ]
+     ]
+    },
+    {
+     "c": 5,
+     "n": 15,
+     "text": "Khiêu chiến Tháp Vô Tận {n} lần",
+     "jump": "tower",
+     "award": [
+      [
+       1185,
+       3
+      ],
+      [
+       8005,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": 57,
+     "n": 30,
+     "text": "Mua hàng ở Tiệm {n} lần",
+     "jump": "shop",
+     "award": [
+      [
+       1183,
+       3
+      ],
+      [
+       8002,
+       200
+      ]
+     ]
+    },
+    {
+     "c": "SPEND",
+     "n": 3000,
+     "text": "Tiêu {n} Kim Cương",
+     "jump": "shop",
+     "award": [
+      [
+       1185,
+       5
+      ],
+      [
+       1183,
+       5
+      ]
+     ]
+    },
+    {
+     "c": "LOGIN",
+     "n": 5,
+     "text": "Vào game {n} ngày",
+     "jump": "",
+     "award": [
+      [
+       1185,
+       5
+      ],
+      [
+       1003,
+       3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lord8",
+   "act": 1020,
+   "name": "Ragnarok",
+   "layout": "UIActivityTitleRally",
+   "banner": 33,
+   "icon": 144,
+   "level": 15,
+   "when": "week:8/12",
+   "kind": "goal",
+   "desc": "Hoàn thành nhiệm vụ trong tuần, nhận Thủy Tinh Xem Bói và Trung Tâm Luân Hồi.",
+   "rows": [
+    {
+     "c": 3,
+     "n": 15,
+     "text": "Đấu Trường {n} trận",
+     "jump": "arena",
+     "award": [
+      [
+       1185,
+       3
+      ],
+      [
+       8001,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": 10,
+     "n": 20,
+     "text": "Đánh phụ bản {n} lần",
+     "jump": "adventure",
+     "award": [
+      [
+       1185,
+       3
+      ],
+      [
+       1001,
+       100
+      ]
+     ]
+    },
+    {
+     "c": 9,
+     "n": 12,
+     "text": "Phái đi Lịch Luyện {n} lần",
+     "jump": "risks",
+     "award": [
+      [
+       1183,
+       3
+      ],
+      [
+       1006,
+       3
+      ]
+     ]
+    },
+    {
+     "c": 67,
+     "n": 20,
+     "text": "Triệu Hồi Cao Cấp {n} lần",
+     "jump": "summon",
+     "award": [
+      [
+       1183,
+       5
+      ],
+      [
+       1003,
+       2
+      ]
+     ]
+    },
+    {
+     "c": 5,
+     "n": 15,
+     "text": "Khiêu chiến Tháp Vô Tận {n} lần",
+     "jump": "tower",
+     "award": [
+      [
+       1185,
+       3
+      ],
+      [
+       8005,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": 57,
+     "n": 30,
+     "text": "Mua hàng ở Tiệm {n} lần",
+     "jump": "shop",
+     "award": [
+      [
+       1183,
+       3
+      ],
+      [
+       8002,
+       200
+      ]
+     ]
+    },
+    {
+     "c": "SPEND",
+     "n": 3000,
+     "text": "Tiêu {n} Kim Cương",
+     "jump": "shop",
+     "award": [
+      [
+       1185,
+       5
+      ],
+      [
+       1183,
+       5
+      ]
+     ]
+    },
+    {
+     "c": "LOGIN",
+     "n": 5,
+     "text": "Vào game {n} ngày",
+     "jump": "",
+     "award": [
+      [
+       1185,
+       5
+      ],
+      [
+       1003,
+       3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lord9",
+   "act": 1020,
+   "name": "Con Đường Đại Yêu",
+   "layout": "UIActivityTitleRally",
+   "banner": 35,
+   "icon": 149,
+   "level": 15,
+   "when": "week:9/12",
+   "kind": "goal",
+   "desc": "Hoàn thành nhiệm vụ trong tuần, nhận Thủy Tinh Xem Bói và Trung Tâm Luân Hồi.",
+   "rows": [
+    {
+     "c": 3,
+     "n": 15,
+     "text": "Đấu Trường {n} trận",
+     "jump": "arena",
+     "award": [
+      [
+       1185,
+       3
+      ],
+      [
+       8001,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": 10,
+     "n": 20,
+     "text": "Đánh phụ bản {n} lần",
+     "jump": "adventure",
+     "award": [
+      [
+       1185,
+       3
+      ],
+      [
+       1001,
+       100
+      ]
+     ]
+    },
+    {
+     "c": 9,
+     "n": 12,
+     "text": "Phái đi Lịch Luyện {n} lần",
+     "jump": "risks",
+     "award": [
+      [
+       1183,
+       3
+      ],
+      [
+       1006,
+       3
+      ]
+     ]
+    },
+    {
+     "c": 67,
+     "n": 20,
+     "text": "Triệu Hồi Cao Cấp {n} lần",
+     "jump": "summon",
+     "award": [
+      [
+       1183,
+       5
+      ],
+      [
+       1003,
+       2
+      ]
+     ]
+    },
+    {
+     "c": 5,
+     "n": 15,
+     "text": "Khiêu chiến Tháp Vô Tận {n} lần",
+     "jump": "tower",
+     "award": [
+      [
+       1185,
+       3
+      ],
+      [
+       8005,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": 57,
+     "n": 30,
+     "text": "Mua hàng ở Tiệm {n} lần",
+     "jump": "shop",
+     "award": [
+      [
+       1183,
+       3
+      ],
+      [
+       8002,
+       200
+      ]
+     ]
+    },
+    {
+     "c": "SPEND",
+     "n": 3000,
+     "text": "Tiêu {n} Kim Cương",
+     "jump": "shop",
+     "award": [
+      [
+       1185,
+       5
+      ],
+      [
+       1183,
+       5
+      ]
+     ]
+    },
+    {
+     "c": "LOGIN",
+     "n": 5,
+     "text": "Vào game {n} ngày",
+     "jump": "",
+     "award": [
+      [
+       1185,
+       5
+      ],
+      [
+       1003,
+       3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lord10",
+   "act": 1020,
+   "name": "Lệnh Thợ Săn",
+   "layout": "UIActivityTitleRally",
+   "banner": 36,
+   "icon": 153,
+   "level": 15,
+   "when": "week:10/12",
+   "kind": "goal",
+   "desc": "Hoàn thành nhiệm vụ trong tuần, nhận Thủy Tinh Xem Bói và Trung Tâm Luân Hồi.",
+   "rows": [
+    {
+     "c": 3,
+     "n": 15,
+     "text": "Đấu Trường {n} trận",
+     "jump": "arena",
+     "award": [
+      [
+       1185,
+       3
+      ],
+      [
+       8001,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": 10,
+     "n": 20,
+     "text": "Đánh phụ bản {n} lần",
+     "jump": "adventure",
+     "award": [
+      [
+       1185,
+       3
+      ],
+      [
+       1001,
+       100
+      ]
+     ]
+    },
+    {
+     "c": 9,
+     "n": 12,
+     "text": "Phái đi Lịch Luyện {n} lần",
+     "jump": "risks",
+     "award": [
+      [
+       1183,
+       3
+      ],
+      [
+       1006,
+       3
+      ]
+     ]
+    },
+    {
+     "c": 67,
+     "n": 20,
+     "text": "Triệu Hồi Cao Cấp {n} lần",
+     "jump": "summon",
+     "award": [
+      [
+       1183,
+       5
+      ],
+      [
+       1003,
+       2
+      ]
+     ]
+    },
+    {
+     "c": 5,
+     "n": 15,
+     "text": "Khiêu chiến Tháp Vô Tận {n} lần",
+     "jump": "tower",
+     "award": [
+      [
+       1185,
+       3
+      ],
+      [
+       8005,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": 57,
+     "n": 30,
+     "text": "Mua hàng ở Tiệm {n} lần",
+     "jump": "shop",
+     "award": [
+      [
+       1183,
+       3
+      ],
+      [
+       8002,
+       200
+      ]
+     ]
+    },
+    {
+     "c": "SPEND",
+     "n": 3000,
+     "text": "Tiêu {n} Kim Cương",
+     "jump": "shop",
+     "award": [
+      [
+       1185,
+       5
+      ],
+      [
+       1183,
+       5
+      ]
+     ]
+    },
+    {
+     "c": "LOGIN",
+     "n": 5,
+     "text": "Vào game {n} ngày",
+     "jump": "",
+     "award": [
+      [
+       1185,
+       5
+      ],
+      [
+       1003,
+       3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lord11",
+   "act": 1020,
+   "name": "Kế Hoạch Nữ Hầu",
+   "layout": "UIActivityTitleRally",
+   "banner": 37,
+   "icon": 159,
+   "level": 15,
+   "when": "week:11/12",
+   "kind": "goal",
+   "desc": "Hoàn thành nhiệm vụ trong tuần, nhận Thủy Tinh Xem Bói và Trung Tâm Luân Hồi.",
+   "rows": [
+    {
+     "c": 3,
+     "n": 15,
+     "text": "Đấu Trường {n} trận",
+     "jump": "arena",
+     "award": [
+      [
+       1185,
+       3
+      ],
+      [
+       8001,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": 10,
+     "n": 20,
+     "text": "Đánh phụ bản {n} lần",
+     "jump": "adventure",
+     "award": [
+      [
+       1185,
+       3
+      ],
+      [
+       1001,
+       100
+      ]
+     ]
+    },
+    {
+     "c": 9,
+     "n": 12,
+     "text": "Phái đi Lịch Luyện {n} lần",
+     "jump": "risks",
+     "award": [
+      [
+       1183,
+       3
+      ],
+      [
+       1006,
+       3
+      ]
+     ]
+    },
+    {
+     "c": 67,
+     "n": 20,
+     "text": "Triệu Hồi Cao Cấp {n} lần",
+     "jump": "summon",
+     "award": [
+      [
+       1183,
+       5
+      ],
+      [
+       1003,
+       2
+      ]
+     ]
+    },
+    {
+     "c": 5,
+     "n": 15,
+     "text": "Khiêu chiến Tháp Vô Tận {n} lần",
+     "jump": "tower",
+     "award": [
+      [
+       1185,
+       3
+      ],
+      [
+       8005,
+       500000
+      ]
+     ]
+    },
+    {
+     "c": 57,
+     "n": 30,
+     "text": "Mua hàng ở Tiệm {n} lần",
+     "jump": "shop",
+     "award": [
+      [
+       1183,
+       3
+      ],
+      [
+       8002,
+       200
+      ]
+     ]
+    },
+    {
+     "c": "SPEND",
+     "n": 3000,
+     "text": "Tiêu {n} Kim Cương",
+     "jump": "shop",
+     "award": [
+      [
+       1185,
+       5
+      ],
+      [
+       1183,
+       5
+      ]
+     ]
+    },
+    {
+     "c": "LOGIN",
+     "n": 5,
+     "text": "Vào game {n} ngày",
+     "jump": "",
+     "award": [
+      [
+       1185,
+       5
+      ],
+      [
+       1003,
+       3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "trade",
+   "act": 1063,
+   "name": "Đổi Hạn Giờ",
+   "layout": "UIActivityTitleRally",
+   "banner": 50,
+   "icon": 42,
+   "level": 30,
+   "when": "always",
+   "reset": "week",
+   "kind": "trade",
+   "desc": "Dùng Thủy Tinh May Mắn nhận ở Xem Bói để đổi, mỗi tuần tính lại lượt.",
+   "rows": [
+    {
+     "text": "Đổi tối đa {n} lần",
+     "n": 5,
+     "cost": [
+      [
+       1184,
+       2
+      ]
+     ],
+     "award": [
+      [
+       1003,
+       3
+      ]
+     ]
+    },
+    {
+     "text": "Đổi tối đa {n} lần",
+     "n": 5,
+     "cost": [
+      [
+       1184,
+       3
+      ]
+     ],
+     "award": [
+      [
+       1600056,
+       20
+      ]
+     ]
+    },
+    {
+     "text": "Đổi tối đa {n} lần",
+     "n": 3,
+     "cost": [
+      [
+       1184,
+       5
+      ]
+     ],
+     "award": [
+      [
+       1011,
+       2
+      ]
+     ]
+    },
+    {
+     "text": "Đổi tối đa {n} lần",
+     "n": 3,
+     "cost": [
+      [
+       1184,
+       5
+      ]
+     ],
+     "award": [
+      [
+       1013,
+       20
+      ]
+     ]
+    },
+    {
+     "text": "Đổi tối đa {n} lần",
+     "n": 2,
+     "cost": [
+      [
+       1184,
+       10
+      ]
+     ],
+     "award": [
+      [
+       1183,
+       10
+      ]
+     ]
+    },
+    {
+     "text": "Đổi tối đa {n} lần",
+     "n": 10,
+     "cost": [
+      [
+       1184,
+       1
+      ]
+     ],
+     "award": [
+      [
+       8001,
+       1000000
+      ]
+     ]
+    },
+    {
+     "text": "Đổi tối đa {n} lần",
+     "n": 1,
+     "cost": [
+      [
+       1184,
+       30
+      ]
+     ],
+     "award": [
+      [
+       1600056,
+       250
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

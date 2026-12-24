@@ -193,7 +193,7 @@ public class OriginalHeroSkillAdapter {
                 } else if (lower.contains("chắn chắn") || lower.contains("chắc chắn")) {
                     chance = 1.0;
                 }
-                double dmgMult = 0.80;
+                double dmgMult = sk.groupId() == 235082L ? 1.00 : 0.80; // Titania: mô tả không ghi hệ số, TAB_Effect 23508210 = 100%
                 Matcher dm = DAMAGE_PCT_PATTERN.matcher(desc);
                 if (dm.find()) {
                     String g = dm.group(1) != null ? dm.group(1) : dm.group(2);
@@ -432,7 +432,7 @@ public class OriginalHeroSkillAdapter {
             double[] curseChance = {0.30, 0.40, 0.50, 0.516, 0.532, 0.548, 0.564, 0.58};
             SkillDefinition kaioken = new SkillDefinition(
                     "Kaioken Kamehameha",
-                    "Gây sát thương vật lý cực mạnh xuyên 1 hàng dọc địch, không CD, tăng tỉ lệ Lời Nguyền.",
+                    CombatScript.skill(515025, lv1).describe(),
                     SkillTargetType.LANE_PIERCE,
                     kameMult[lv1 - 1], 0.0,
                     null, 0.0, 2, 0.0,
@@ -440,7 +440,7 @@ public class OriginalHeroSkillAdapter {
                     1, 1,
                     false, false, false, 1,
                     0.0, true, false, false, 0.0, false
-            ).withCurse(SkillDefinition.CurseSpec.attach(CURSE_ATK_PCT, curseChance[lv1 - 1]));
+            ).withCurse(SkillDefinition.CurseSpec.attach(CURSE_ATK_PCT, curseChance[lv1 - 1])).withScript(CombatScript.skill(515025, lv1).script());
             String targetModel = "sanim_5150211" + skinSuffix;
             return new CombatUnit.TransformKitSpec(
                     CombatUnit.TransformKind.GOKU_SUPER_SAIYAN,
@@ -468,31 +468,37 @@ public class OriginalHeroSkillAdapter {
 
         if (hid == 51519L) {
             // Asta — TAB_Skill[5151921..5151928], [5151951..5151958], [5151971..5151978]
-            double[] saoBangMult = {1.45, 1.63, 1.85, 1.91, 1.96, 2.02, 2.08, 2.14}; // 105..174% ST vật lý + 40% ST thực
-            double[] saoBangBurn = {0.50, 0.65, 0.80, 0.80, 0.80, 0.80, 0.80, 0.80};
-            double[] biNganMult = {3.10, 3.65, 4.30, 4.47, 4.64, 4.81, 4.98, 5.16};
+            double[] saoBangMult = {1.05, 1.23, 1.45, 1.51, 1.56, 1.62, 1.68, 1.74};
+            double[] saoBangBurn = {0.50, 0.65, 0.80, 0.83, 0.86, 0.90, 0.93, 0.96};
+            double[] biNganMult = {3.10, 3.65, 4.30, 4.47, 4.64, 4.82, 4.99, 5.16};
+            double[] lifeSteal = {0.10, 0.15, 0.20, 0.20, 0.20, 0.20, 0.20, 0.20};
+            double[] reviveHp = {0.15, 0.20, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25};
+            double[] burnDamage = {0.03, 0.07, 0.10, 0.11, 0.12, 0.13, 0.14, 0.15};
+            double[] critAtk = {0.01, 0.02, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04};
+            double[] critDamage = {0.02, 0.04, 0.06, 0.06, 0.06, 0.06, 0.06, 0.06};
+            // Thiêu Đốt 15% lực công mỗi tầng: TAB_Effect[51519511], [51519711]
             SkillDefinition saoBangDen = new SkillDefinition(
                     "Sao Băng Đen",
-                    "Chém 2 lần (ST vật lý + ST thực) lên 3 mục tiêu phe địch, không CD, tỉ lệ cao kèm Thiêu Đốt.",
-                    SkillTargetType.RANDOM_3,
+                    "Gây ST vật lý rồi ST thực bằng 40% công lên 3 địch có HP thấp nhất, không CD, mỗi lần đánh có tỉ lệ kèm Thiêu Đốt.",
+                    SkillTargetType.LOWEST_HP_ENEMIES_3,
                     saoBangMult[lv1 - 1], 0.0,
-                    StatusEffectType.BURN, saoBangBurn[lv1 - 1], 2, 0.22,
+                    StatusEffectType.BURN, saoBangBurn[lv1 - 1], 2, 0.15,
                     false, 0.0, 0.0,
                     1, 1,
-                    false, false, false, 2,
+                    false, false, false, 1,
                     0.0, false, false, false, 0.0, false
-            );
+            ).withScript(CombatScript.skill(515195, lv1).script());
             SkillDefinition tramMaBiNgan = new SkillDefinition(
                     "Trảm Ma Vô Hạn-Bỉ Ngạn",
                     "Gây 5 lần sát thương vật lý lên mục tiêu HP thấp nhất phe địch, 100% kèm Thiêu Đốt.",
                     SkillTargetType.LOWEST_HP_ENEMY,
                     biNganMult[lv3 - 1], 0.0,
-                    StatusEffectType.BURN, 1.00, 2, 0.25,
+                    StatusEffectType.BURN, 1.00, 2, 0.15,
                     false, 0.0, 0.0,
                     2, 4,
                     false, false, false, 5,
                     0.0, false, false, false, 0.0, false
-            );
+            ).withScript(CombatScript.skill(515197, lv3).script());
             String targetModel = "sanim_5151911" + skinSuffix;
             return new CombatUnit.TransformKitSpec(
                     CombatUnit.TransformKind.ASTA_DEVIL_UNION,
@@ -508,13 +514,15 @@ public class OriginalHeroSkillAdapter {
                     0.0,
                     0.0,
                     0.0,
-                    0.20,
+                    lifeSteal[lv2 - 1],
                     true,
-                    0.25,
+                    reviveHp[lv2 - 1],
                     saoBangDen,
                     u3 ? tramMaBiNgan : null,
                     0.0, 0.0, 0.0, 0.0,
-                    u4
+                    u4,
+                    new CombatUnit.TransformPassive(burnDamage[lv4 - 1], critAtk[lv4 - 1], critDamage[lv4 - 1],
+                            0.0, 0.0, 0.0)
             );
         }
 
@@ -526,6 +534,7 @@ public class OriginalHeroSkillAdapter {
             double[] magicBefore = {0.10, 0.15, 0.20, 0.208, 0.216, 0.224, 0.232, 0.24};
             double[] s1Mult = {1.05, 1.25, 1.50, 1.56, 1.62, 1.68, 1.74, 1.80};
             double[] s1Chance = {0.40, 0.60, 0.80, 0.83, 0.86, 0.90, 0.93, 0.96};
+            double[] s1Charm = {0.20, 0.30, 0.40, 0.40, 0.40, 0.40, 0.40, 0.40};
             double[] s3Mult = {1.04, 1.25, 1.50, 1.56, 1.62, 1.68, 1.74, 1.80};
             double[] s3Ls = {0.15, 0.20, 0.25, 0.26, 0.27, 0.28, 0.29, 0.30};
             SkillDefinition thanChiKinh = new SkillDefinition(
@@ -533,12 +542,12 @@ public class OriginalHeroSkillAdapter {
                     "Gây sát thương ma pháp cho 3 mục tiêu có HP thấp nhất phe địch, tỉ lệ kèm Lời Nguyền và Mê Hoặc.",
                     SkillTargetType.LOWEST_HP_ENEMIES_3,
                     s1Mult[lv1 - 1], 0.0,
-                    StatusEffectType.STUN, Math.min(0.40, s1Chance[lv1 - 1] * 0.5), 2, 0.0,
+                    StatusEffectType.CHARM, s1Charm[lv1 - 1], 2, 0.0,
                     false, 0.0, 0.0,
                     1, 2,
                     false, false, false, 1,
                     0.0, false, false, false, 0.0, false
-            ).withCurse(SkillDefinition.CurseSpec.attach(CURSE_ATK_PCT, s1Chance[lv1 - 1]));
+            ).withCurse(SkillDefinition.CurseSpec.attach(CURSE_ATK_PCT, s1Chance[lv1 - 1])).withScript(CombatScript.skill(525135, lv1).script());
             SkillDefinition thienChiTaiQuyet = new SkillDefinition(
                     "Thiên Chi Tài Quyết",
                     "Gây sát thương ma pháp lên toàn thể địch, kèm Lời Nguyền và hút HP.",
@@ -550,7 +559,7 @@ public class OriginalHeroSkillAdapter {
                     false, false, false, 1,
                     0.0, false, false, false, s3Ls[lv3 - 1], false
             ).withCurse(new SkillDefinition.CurseSpec(List.of(1.0), CURSE_ATK_PCT, 2,
-                    true, lv3 >= 2 ? 0.10 : 0.0, 0.40, false, 0.0, 1.0, 0.0));
+                    true, lv3 >= 2 ? 0.10 : 0.0, 0.40, false, 0.0, 1.0, 0.0)).withScript(CombatScript.skill(525137, lv3).script());
             String targetModel = "sanim_5251311" + skinSuffix;
             return new CombatUnit.TransformKitSpec(
                     CombatUnit.TransformKind.OROCHI_DUAL_FORM,
@@ -579,8 +588,10 @@ public class OriginalHeroSkillAdapter {
         // Asuka Langley (43517) — TAB_Skill[4351731..4351738]: Bạo tẩu
         double[] asukaMult = {0.60, 0.80, 1.00, 1.04, 1.08, 1.12, 1.16, 1.20};
         double[] markChance = {0.40, 0.50, 0.60, 0.60, 0.60, 0.60, 0.60, 0.60};
-        double[] critResDown = {0.01, 0.02, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03};
-        double[] detonateHp = {0.02, 0.03, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05};
+        double[] critResDown = {0.01, 0.02, 0.03, 0.03, 0.03, 0.03, 0.03, 0.04};
+        double[] detonateHp = {0.02, 0.03, 0.05, 0.06, 0.06, 0.07, 0.07, 0.08};
+        // TAB_Skill[4351741..4351748]: Sứ Đồ Hóa (bị tấn công thì gắn ấn ký; phần Phòng ST khác thường của cả đội nằm ở HeroPassiveEngine)
+        double[] counterMark = {0.40, 0.50, 0.60, 0.62, 0.65, 0.67, 0.70, 0.72};
         return new CombatUnit.TransformKitSpec(
                 CombatUnit.TransformKind.ASUKA_BERSERK,
                 u3,
@@ -596,7 +607,9 @@ public class OriginalHeroSkillAdapter {
                 markChance[lv3 - 1],
                 critResDown[lv3 - 1],
                 detonateHp[lv3 - 1],
-                u4
+                u4,
+                new CombatUnit.TransformPassive(0.0, 0.0, 0.0, counterMark[lv4 - 1], critResDown[lv4 - 1],
+                        detonateHp[lv4 - 1])
         );
     }
 
@@ -629,6 +642,9 @@ public class OriginalHeroSkillAdapter {
         // CD=3 -> Hiệp 1 tung, Hiệp 2-4 nghỉ, Hiệp 5 tung lại). Trong CombatEngineService, tickCooldownsForNewRound()
         // giảm CD đi 1 vào đầu mỗi hiệp sau nên chu kỳ chính xác = CoolDown + 1 (nếu CoolDown > 0).
         int cooldown = skill.cooldown() > 0 ? skill.cooldown() + 1 : 1;
+
+        // Kamehameha: script ghi $1 nhưng biên bản gốc chia sát thương cho cả hàng dọc của mục tiêu
+        if (targetType == SkillTargetType.LANE_SINGLE && lower.contains("mỗi mục tiêu không vượt quá")) targetType = SkillTargetType.LANE_PIERCE;
 
         // 1. Sát thương & số hit
         double multiplier = 0.0;
@@ -675,7 +691,7 @@ public class OriginalHeroSkillAdapter {
             if (multiplier <= 0.0) {
                 multiplier = 1.25 + Math.max(0, skill.level() - 1) * 0.15;
             }
-            double maxCap = splitsDamage ? 9.00 : 5.50;
+            double maxCap = splitsDamage ? 12.00 : 5.50; // Enuma Elish Lv.8 = 902%
             multiplier = Math.max(0.30, Math.min(maxCap, multiplier));
         }
 
@@ -769,6 +785,7 @@ public class OriginalHeroSkillAdapter {
             if (soulBarrier) {
                 Matcher drMatcher = Pattern.compile("tăng\\s*(\\d+(?:[.,]\\d+)?)\\s*%\\s*miễn\\s*s\\.?thương\\s*ma\\s*pháp").matcher(lower);
                 if (drMatcher.find()) effectPower = parsePct(drMatcher.group(1));
+                healMultiplier = 0.0; // chỉ hồi khi Kết Giới mất đi (buildSoulBarrierExpireHealPct)
             }
         }
 
@@ -844,7 +861,8 @@ public class OriginalHeroSkillAdapter {
                 healSelfOnly,
                 ignoreControl,
                 selfMaxHpTrueDamagePct,
-                curse
+                curse,
+                script
         );
     }
 
@@ -1109,19 +1127,26 @@ public class OriginalHeroSkillAdapter {
 
     private static SkillTargetType mapOperatorToTarget(int op) {
         return switch (op) {
-            case 1, 2, 60, 103 -> SkillTargetType.FRONT_SINGLE;
+            case 1, 103 -> SkillTargetType.LANE_SINGLE;
+            case 2 -> SkillTargetType.FRONT_SINGLE;
+            case 60 -> SkillTargetType.ANY_FIGHTER_FIRST;
+            case 73 -> SkillTargetType.ANY_FIGHTER_MAGE_FIRST;
+            case 74 -> SkillTargetType.RANDOM_2_FIGHTER_MAGE_FIRST;
             case 3 -> SkillTargetType.BACK_SINGLE;
-            case 4, 5 -> SkillTargetType.FRONT_ROW;
+            case 4 -> SkillTargetType.LANE_PIERCE;
+            case 5 -> SkillTargetType.FRONT_ROW;
             case 6 -> SkillTargetType.BACK_ROW;
             case 7 -> SkillTargetType.FRONT_MID_SINGLE;
             case 10 -> SkillTargetType.FRONT_AND_MID;
             case 76 -> SkillTargetType.MOST_CROWDED_ROW;
             case 12 -> SkillTargetType.MID_BACK_RANDOM_2;
-            case 16, 87 -> SkillTargetType.RANDOM_2;
+            case 16 -> SkillTargetType.RANDOM_2;
+            case 87 -> SkillTargetType.RANDOM_2_FIGHTER_FIRST;
             case 17 -> SkillTargetType.RANDOM_3;
             case 18 -> SkillTargetType.RANDOM_4;
             case 19 -> SkillTargetType.ALL_ENEMIES;
-            case 20, 67 -> SkillTargetType.HIGHEST_ATK_ENEMY;
+            case 20 -> SkillTargetType.HIGHEST_ATK_ENEMY;
+            case 67 -> SkillTargetType.HIGHEST_ATK_SUPPORT_FIRST;
             case 21 -> SkillTargetType.HIGHEST_ATK_ENEMIES_2;
             case 22 -> SkillTargetType.HIGHEST_ATK_ENEMIES_3;
             case 24 -> SkillTargetType.LOWEST_HP_ENEMY;
@@ -1129,10 +1154,15 @@ public class OriginalHeroSkillAdapter {
             case 30 -> SkillTargetType.HIGHEST_SPD_ENEMIES_3;
             case 32 -> SkillTargetType.SELF;
             case 35 -> SkillTargetType.RANDOM_ALLIES_3;
-            case 37, 41, 51, 58 -> SkillTargetType.ALL_ALLIES;
-            case 38, 115, 116 -> SkillTargetType.HIGHEST_ATK_ALLY;
-            case 39, 40 -> SkillTargetType.HIGHEST_ATK_ALLIES_2;
-            case 42, 43, 59 -> SkillTargetType.LOWEST_HP_ALLY;
+            case 37, 51 -> SkillTargetType.ALL_ALLIES;
+            case 38 -> SkillTargetType.HIGHEST_ATK_ALLY;
+            case 115, 116 -> SkillTargetType.HIGHEST_CRIT_ALLY;
+            case 58 -> SkillTargetType.SELF_AND_FASTEST_ALLY;
+            case 39 -> SkillTargetType.HIGHEST_ATK_ALLIES_2;
+            case 40 -> SkillTargetType.HIGHEST_ATK_ALLIES_3;
+            case 41 -> SkillTargetType.HIGHEST_ATK_ALLIES_4;
+            case 42, 59 -> SkillTargetType.LOWEST_HP_ALLY;
+            case 43 -> SkillTargetType.LOWEST_HP_ALLIES_2;
             case 44 -> SkillTargetType.LOWEST_HP_ALLIES_3;
             case 111 -> SkillTargetType.BACK_ROW_ALLIES;
             default -> null;
@@ -1176,15 +1206,7 @@ public class OriginalHeroSkillAdapter {
     }
 
     private static boolean isAllyTarget(SkillTargetType targetType) {
-        return targetType == SkillTargetType.SELF
-                || targetType == SkillTargetType.ALL_ALLIES
-                || targetType == SkillTargetType.BACK_ROW_ALLIES
-                || targetType == SkillTargetType.RANDOM_ALLIES_3
-                || targetType == SkillTargetType.LOWEST_HP_ALLY
-                || targetType == SkillTargetType.LOWEST_HP_ALLIES_2
-                || targetType == SkillTargetType.LOWEST_HP_ALLIES_3
-                || targetType == SkillTargetType.HIGHEST_ATK_ALLY
-                || targetType == SkillTargetType.HIGHEST_ATK_ALLIES_2;
+        return targetType.isAlly();
     }
 
     private static double resolveEffectChance(String desc, StatusEffectType effectType) {
