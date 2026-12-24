@@ -2,13 +2,13 @@ package com.heroidle.battle;
 
 import com.heroidle.battle.model.HeroDef;
 import com.heroidle.battle.support.Json;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /** Trận ngẫu nhiên: không lỗi, cùng seed cùng biên bản, phát lại khớp kết quả. */
 public class RandomBattleTest extends BattleFixture {

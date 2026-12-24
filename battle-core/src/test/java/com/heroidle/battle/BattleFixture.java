@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /** Dựng tướng và trận nhỏ cho test. Tướng mặc định: Thủ 0, không chí mạng, để tính nhẩm được. */
 abstract class BattleFixture {

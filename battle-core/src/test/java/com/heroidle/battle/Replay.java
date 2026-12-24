@@ -5,8 +5,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Dựng lại trận chỉ từ biên bản như client sẽ làm, rồi so với kết quả thật. */
 final class Replay {
@@ -37,7 +37,7 @@ final class Replay {
             boolean moving = e.get("t").equals("MOVE") && i + 1 < r.events().size() && r.events().get(i + 1).get("t").equals("MOVE");
             if (!moving) for (String side : List.of("A", "D")) {
                 List<Integer> cells = cell.entrySet().stream().filter(x -> x.getKey().startsWith(side)).map(Map.Entry::getValue).toList();
-                assertEquals("hai tướng chung ô", cells.size(), new HashSet<>(cells).size());
+                assertEquals(cells.size(), new HashSet<>(cells).size(), "hai tướng chung ô");
             }
         }
         assertEquals(r.finalHp(), hp);

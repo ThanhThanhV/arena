@@ -6,20 +6,20 @@ import com.heroidle.battle.model.AreaDef;
 import com.heroidle.battle.model.BattleData;
 import com.heroidle.battle.model.HeroDef;
 import com.heroidle.battle.model.PassiveDef.Trigger;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Cấu hình sai phải báo ngay lúc nạp, và mở rộng được mà không sửa core. */
 public class ConfigTest extends BattleFixture {
     private static void rejected(String why, Build b) {
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class, b::hero);
-        assertTrue(e.getMessage() + " phải nhắc tới " + why, e.getMessage().contains(why));
+        assertTrue(e.getMessage().contains(why), e.getMessage() + " phải nhắc tới " + why);
     }
 
     @Test public void cauHinhSaiBiTuChoi() {

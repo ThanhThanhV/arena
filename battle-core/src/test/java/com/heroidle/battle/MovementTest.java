@@ -1,13 +1,13 @@
 package com.heroidle.battle;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 public class MovementTest extends BattleFixture {
     private static final List<BattleSlot> TEAM = List.of(dummy().at(0), dummy().at(2), dummy().at(7), dummy().at(8));

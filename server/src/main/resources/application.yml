@@ -1,0 +1,12 @@
+server:
+  port: 8090
+  # Chỉ máy này mở được. Muốn mở bằng điện thoại cùng wifi thì chạy với --server.address=0.0.0.0
+  address: 127.0.0.1
+
+spring:
+  application:
+    name: hero-idle
+  web:
+    resources:
+      # Client đã build bằng "npm run build". Đường dẫn tính từ thư mục gốc dự án.
+      static-locations: file:./client/dist/

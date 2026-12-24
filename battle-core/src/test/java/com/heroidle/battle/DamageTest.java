@@ -1,11 +1,11 @@
 package com.heroidle.battle;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Công thức sát thương, khiên, hồi máu, hồi sinh. */
 public class DamageTest extends BattleFixture {
@@ -48,7 +48,7 @@ public class DamageTest extends BattleFixture {
     @Test public void phaKhienTruocKhiDanh() {
         BattleReport r = duel(unit().spd(50).skill1(1, 99, NEAREST, HIT + ",{'type':'BREAK_SHIELD'}").skill2(2, 99, NEAREST, "{'type':'BREAK_SHIELD'}," + HIT),
                 once(SELF, "{'type':'SHIELD','ratio':9,'rounds':5}"));
-        assertTrue("khai báo sau thì vỡ sau", (Long) events(r, "HIT", "actor", "A1").get(0).get("shield") > 0);
+        assertTrue((Long) events(r, "HIT", "actor", "A1").get(0).get("shield") > 0, "khai báo sau thì vỡ sau");
         assertEquals(0L, events(r, "HIT", "actor", "A1").get(1).get("shield"));
     }
     @Test public void hoiMau() {

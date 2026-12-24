@@ -1,11 +1,11 @@
 package com.heroidle.battle;
 
 import com.heroidle.battle.model.PassiveDef.Trigger;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /** Mỗi thời điểm kích hoạt nội tại có một test. */
 public class PassiveTest extends BattleFixture {
@@ -21,7 +21,7 @@ public class PassiveTest extends BattleFixture {
     @Test public void ON_HURT() {
         Build counter = unit().passive(passive("ON_HURT", "", HIT));
         BattleReport r = duel(counter, counter);
-        assertEquals("phản kích không kích hoạt phản kích", 24, fired(r));
+        assertEquals(24, fired(r), "phản kích không kích hoạt phản kích");
         assertEquals(48, events(r, "HIT").size());
     }
     @Test public void ON_KILL() { assertEquals(2, fired(fight(List.of(with("ON_KILL", "").atk(1000).at(1)), List.of(dummy().hp(1).at(0), dummy().hp(1).at(1))))); }

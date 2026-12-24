@@ -1,13 +1,13 @@
 package com.heroidle.battle;
 
 import com.heroidle.battle.model.StatusDef;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Mỗi buff, debuff có một test chứng minh nó thay đổi trận đúng như khai báo. */
 public class StatusTest extends BattleFixture {
@@ -117,7 +117,7 @@ public class StatusTest extends BattleFixture {
         Build hide = unit().spd(300).skill1(1, 99, SELF, status("STEALTH", "'rounds':1"));
         BattleReport r = fight(List.of(unit().at(1)), List.of(hide.at(1), dummy().at(8)));
         assertEquals(List.of(List.of("D2"), List.of("D1")), values(events(r, "CAST", "actor", "A1"), "targets").subList(0, 2));
-        assertEquals("một mình thì vẫn bị nhắm", List.of("D1"), events(duel(unit(), hide), "CAST", "actor", "A1").get(0).get("targets"));
+        assertEquals(List.of("D1"), events(duel(unit(), hide), "CAST", "actor", "A1").get(0).get("targets"), "một mình thì vẫn bị nhắm");
     }
     @Test public void UNDYING() {
         BattleReport r = duel(once(SELF, status("UNDYING", "'rounds':2")).hp(50), unit().spd(50).skill1(1, 99, NEAREST, "{'type':'DISPEL','count':9}," + HIT));
@@ -157,6 +157,6 @@ public class StatusTest extends BattleFixture {
         for (StatusDef d : DATA.statuses().values()) {
             try { StatusTest.class.getMethod(d.id()); } catch (NoSuchMethodException e) { missing.add(d.id()); }
         }
-        assertEquals("mỗi mục trong statuses.json cần một test cùng tên", List.of(), missing);
+        assertEquals(List.of(), missing, "mỗi mục trong statuses.json cần một test cùng tên");
     }
 }

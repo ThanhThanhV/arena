@@ -1,11 +1,11 @@
 package com.heroidle.battle;
 
 import com.heroidle.battle.model.ComboDef;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class ComboTest extends BattleFixture {
     /** A1 để dấu, A2 đánh 3 đòn vào mục tiêu có khiên và buff, đứng giữa 3 đồng đội. */
@@ -15,7 +15,7 @@ public class ComboTest extends BattleFixture {
         Build target = unit().element(by).atk(1).spd(400).skill1(1, 99, SELF, "{'type':'SHIELD','ratio':50000,'rounds':9}," + status("RES_UP", "'value':0,'rounds':9"));
         Build near = dummy().element(by);
         BattleReport r = fight(List.of(first.at(1), second.at(4)), List.of(target.at(1), near.at(0), near.at(2), near.at(4)));
-        assertEquals("nổ đúng một lần dù đánh nhiều đòn", 1, events(r, "COMBO").size());
+        assertEquals(1, events(r, "COMBO").size(), "nổ đúng một lần dù đánh nhiều đòn");
         return r;
     }
 
