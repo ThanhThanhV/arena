@@ -1,0 +1,36 @@
+{
+  "id": "night_tailor",
+  "name": "Thợ May Màn Đêm",
+  "element": "DARK",
+  "role": "CONTROL",
+  "base": { "hp": 920, "atk": 116, "def": 65, "spd": 115, "effHit": 0.1 },
+  "basic": {
+    "area": { "side": "ENEMY", "shape": "CELL", "anchor": "NEAREST" },
+    "effects": [{ "type": "DAMAGE", "ratio": 1.0 }]
+  },
+  "skill1": {
+    "id": "needle",
+    "startTurn": 1,
+    "cycle": 3,
+    "area": { "side": "ENEMY", "shape": "CELL", "anchor": "HIGHEST_ATK" },
+    "effects": [{ "type": "DAMAGE", "ratio": 1.2 }, { "type": "STATUS", "status": "STUN", "chance": 0.5, "rounds": 1 }]
+  },
+  "skill2": {
+    "id": "turn_inside_out",
+    "startTurn": 2,
+    "cycle": 5,
+    "area": { "side": "ENEMY", "shape": "ALL", "anchor": "FIXED" },
+    "effects": [
+      { "type": "DAMAGE", "ratio": 0.7 },
+      { "type": "STATUS", "status": "DEF_DOWN", "value": 0.2, "rounds": 2 },
+      { "type": "MOVE", "mode": "FLIP_ROWS", "rounds": 2 }
+    ]
+  },
+  "passive": {
+    "id": "loose_thread",
+    "trigger": "ON_HIT",
+    "chance": 0.3,
+    "perTurn": 1,
+    "effects": [{ "type": "DAMAGE", "ratio": 0.6 }]
+  }
+}

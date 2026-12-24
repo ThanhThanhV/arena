@@ -1,0 +1,31 @@
+{
+  "id": "lighthouse_keeper",
+  "name": "Người Giữ Hải Đăng",
+  "element": "WATER",
+  "role": "CONTROL",
+  "base": { "hp": 960, "atk": 108, "def": 70, "spd": 112 },
+  "basic": {
+    "area": { "side": "ENEMY", "shape": "CELL", "anchor": "NEAREST" },
+    "effects": [{ "type": "DAMAGE", "ratio": 1.0 }]
+  },
+  "skill1": {
+    "id": "high_tide",
+    "startTurn": 1,
+    "cycle": 3,
+    "area": { "side": "ENEMY", "shape": "ROW", "anchor": "NEAREST" },
+    "effects": [{ "type": "DAMAGE", "ratio": 0.9 }]
+  },
+  "skill2": {
+    "id": "whirlpool",
+    "startTurn": 2,
+    "cycle": 4,
+    "area": { "side": "ENEMY", "shape": "ALL", "anchor": "FIXED", "cell": 4 },
+    "effects": [{ "type": "DAMAGE", "ratio": 0.6 }, { "type": "MOVE", "mode": "GATHER", "rounds": 2 }]
+  },
+  "passive": {
+    "id": "salt_mist",
+    "trigger": "ON_CAST",
+    "area": { "side": "ALLY", "shape": "CELL", "anchor": "LOWEST_HP" },
+    "effects": [{ "type": "SHIELD", "ratio": 0.8, "rounds": 2 }]
+  }
+}

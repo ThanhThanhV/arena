@@ -1,0 +1,32 @@
+{
+  "id": "ember_smith",
+  "name": "Thợ Rèn Than Hồng",
+  "element": "FIRE",
+  "role": "DAMAGE",
+  "base": { "hp": 880, "atk": 115, "def": 70, "spd": 100, "crit": 0.12 },
+  "basic": {
+    "area": { "side": "ENEMY", "shape": "CELL", "anchor": "NEAREST" },
+    "effects": [{ "type": "DAMAGE", "ratio": 1.0 }]
+  },
+  "skill1": {
+    "id": "hammer_line",
+    "startTurn": 1,
+    "cycle": 3,
+    "area": { "side": "ENEMY", "shape": "LANE", "anchor": "NEAREST" },
+    "effects": [{ "type": "DAMAGE", "ratio": 1.05 }, { "type": "STATUS", "status": "BURN", "ratio": 0.2, "rounds": 2 }]
+  },
+  "skill2": {
+    "id": "furnace",
+    "startTurn": 3,
+    "cycle": 4,
+    "area": { "side": "ENEMY", "shape": "BLOCK_2X2", "anchor": "MOST_TARGETS" },
+    "effects": [{ "type": "DAMAGE", "ratio": 1.0 }, { "type": "GROUND", "status": "BURN", "ratio": 0.35, "rounds": 2 }]
+  },
+  "passive": {
+    "id": "white_heat",
+    "trigger": "HP_BELOW",
+    "hpBelow": 0.5,
+    "area": { "side": "ALLY", "shape": "CELL", "anchor": "SELF" },
+    "effects": [{ "type": "STATUS", "status": "ATK_UP", "value": 0.3, "rounds": 3 }]
+  }
+}

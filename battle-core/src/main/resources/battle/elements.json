@@ -1,0 +1,23 @@
+{
+  "elements": [
+    { "id": "FIRE",  "counters": ["WOOD"] },
+    { "id": "WOOD",  "counters": ["WATER"] },
+    { "id": "WATER", "counters": ["FIRE"] },
+    { "id": "LIGHT", "counters": ["DARK"] },
+    { "id": "DARK",  "counters": ["LIGHT"] }
+  ],
+  "combos": [
+    { "id": "CONDUCT", "name": "Dẫn điện", "mark": "WATER", "by": "LIGHT",
+      "after": [{ "type": "SHARE_DAMAGE", "share": 0.4, "max": 2, "to": "AROUND" }] },
+    { "id": "WILDFIRE", "name": "Cháy lan", "mark": "WOOD", "by": "FIRE",
+      "after": [{ "type": "STATUS", "status": "BURN", "ratio": 0.3, "rounds": 2 },
+                { "type": "STATUS", "status": "BURN", "ratio": 0.3, "rounds": 2, "to": "AROUND" }] },
+    { "id": "THERMAL", "name": "Sốc nhiệt", "mark": "FIRE", "by": "WATER", "damageBonus": 0.5 },
+    { "id": "ROOT", "name": "Trói rễ", "mark": "WATER", "by": "WOOD",
+      "after": [{ "type": "STATUS", "status": "SPD_DOWN", "value": 0.3, "rounds": 2 }] },
+    { "id": "PURIFY", "name": "Thanh tẩy", "mark": "DARK", "by": "LIGHT",
+      "before": [{ "type": "BREAK_SHIELD" }, { "type": "DISPEL", "count": 1 }] },
+    { "id": "DEVOUR", "name": "Nuốt sáng", "mark": "LIGHT", "by": "DARK",
+      "after": [{ "type": "SHARE_HEAL", "share": 0.3, "to": "SELF" }] }
+  ]
+}
