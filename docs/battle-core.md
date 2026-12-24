@@ -18,12 +18,12 @@ Trong `engine`, mỗi class một việc: `BattleEngine` (hiệp và lượt), `
 |---|---|
 | `statuses.json` | 19 buff, 20 debuff |
 | `elements.json` | Hệ, khắc hệ, combo |
-| `heroes/*.json` | Tướng |
+| `heroes/*.json` | 10 tướng mẫu; `index.json` là danh sách, nạp qua `HeroRoster` |
 
 ## Muốn thêm thì làm gì
 | Thêm | Sửa ở đâu |
 |---|---|
-| Tướng | Một file trong `heroes/` |
+| Tướng | Một file trong `heroes/`, id trong `index.json`, và hình ở `client/src/data/heroes.ts` |
 | Buff, debuff đổi chỉ số, mất máu, hồi máu, hoặc ghép các cờ có sẵn | Một mục trong `statuses.json` và một test cùng tên |
 | Hệ hoặc combo | `elements.json` và một test cùng tên |
 | Loại hiệu ứng mới | Một class trong `effect/` và một dòng ở `EffectRegistry.standard()` |

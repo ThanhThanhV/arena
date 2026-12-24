@@ -1,0 +1,40 @@
+{
+  "id": "kael",
+  "name": "Kael",
+  "element": "LIGHT",
+  "role": "DAMAGE",
+  "base": { "hp": 850, "atk": 126, "def": 60, "spd": 110, "crit": 0.15 },
+  "basic": {
+    "area": { "side": "ENEMY", "shape": "CELL", "anchor": "NEAREST" },
+    "effects": [{ "type": "DAMAGE", "ratio": 1.0 }]
+  },
+  "skill1": {
+    "id": "rail_shot",
+    "startTurn": 1,
+    "cycle": 3,
+    "area": { "side": "ENEMY", "shape": "LANE", "anchor": "NEAREST" },
+    "effects": [
+      { "type": "DAMAGE", "ratio": 1.15, "pierce": 0.3 },
+      { "type": "STATUS", "status": "DEF_DOWN", "value": 0.2, "rounds": 2 },
+      { "type": "STATUS", "status": "HIT_DOWN", "value": 0.15, "rounds": 2 }
+    ]
+  },
+  "skill2": {
+    "id": "gravity_mine",
+    "startTurn": 3,
+    "cycle": 4,
+    "area": { "side": "ENEMY", "shape": "ALL", "anchor": "FIXED", "cell": 4 },
+    "effects": [
+      { "type": "DAMAGE", "ratio": 0.6 },
+      { "type": "STATUS", "status": "TIME_BOMB", "ratio": 0.4, "rounds": 2 },
+      { "type": "MOVE", "mode": "GATHER", "rounds": 2 }
+    ]
+  },
+  "passive": {
+    "id": "overclock",
+    "trigger": "ON_COMBO",
+    "perRound": 1,
+    "area": { "side": "ALLY", "shape": "CELL", "anchor": "SELF" },
+    "effects": [{ "type": "COOLDOWN", "turns": -1, "to": "SELF" }]
+  }
+}

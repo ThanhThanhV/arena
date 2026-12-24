@@ -14,8 +14,14 @@ Trả lời, tài liệu và chú thích bằng tiếng Việt. Tên class, bi�
 - Mọi may rủi lấy từ `BattleContext`, để cùng seed luôn ra cùng biên bản.
 - Mỗi buff, debuff, combo, thời điểm nội tại phải có test cùng tên; thiếu thì test tự báo hỏng.
 
+## Luật client
+- Client chỉ diễn lại biên bản, không tính luật. Máu, khiên, vị trí luôn lấy từ sự kiện.
+- Mọi hoạt cảnh trong trận chạy qua `Clock`; không dùng `setTimeout`, để tạm dừng, đổi tốc độ và bỏ qua luôn đúng.
+- Hình tướng nằm sau interface `HeroView`; đổi sang Spine thì chỉ sửa `HeroView.ts`.
+- Mô tả chiêu sinh từ JSON của core (`lib/describe.ts`), không viết tay con số.
+
 ## Trước khi báo xong
-1. `mvn -B test` không có lỗi.
+1. `mvn -B test` không có lỗi; sửa client thì `npm run build` không có lỗi hay cảnh báo, và xem thử trên trình duyệt.
 2. Có đổi số hoặc thêm tướng thì chạy `Simulation` và báo tỷ lệ thắng.
 3. Bước nào chưa làm được thì nói rõ.
 

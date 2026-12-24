@@ -1,0 +1,41 @@
+{
+  "id": "aegis",
+  "name": "Aegis",
+  "element": "WATER",
+  "role": "TANK",
+  "base": { "hp": 1220, "atk": 108, "def": 115, "spd": 92 },
+  "basic": {
+    "area": { "side": "ENEMY", "shape": "CELL", "anchor": "NEAREST" },
+    "effects": [{ "type": "DAMAGE", "ratio": 1.0 }]
+  },
+  "skill1": {
+    "id": "tow_hook",
+    "startTurn": 1,
+    "cycle": 3,
+    "area": { "side": "ENEMY", "shape": "LANE", "anchor": "NEAREST" },
+    "effects": [
+      { "type": "BREAK_SHIELD" },
+      { "type": "DAMAGE", "ratio": 1.1 },
+      { "type": "STATUS", "status": "WEAKEN", "value": 0.2, "rounds": 2 },
+      { "type": "MOVE", "mode": "PULL", "rounds": 2 }
+    ]
+  },
+  "skill2": {
+    "id": "glass_dome",
+    "startTurn": 3,
+    "cycle": 4,
+    "area": { "side": "ALLY", "shape": "ALL", "anchor": "FIXED" },
+    "effects": [
+      { "type": "SHIELD", "ratio": 0.7, "rounds": 2 },
+      { "type": "STATUS", "status": "DEF_UP", "value": 0.2, "rounds": 2 },
+      { "type": "STATUS", "status": "RES_UP", "value": 0.25, "rounds": 2 }
+    ]
+  },
+  "passive": {
+    "id": "last_core",
+    "trigger": "HP_BELOW",
+    "hpBelow": 0.35,
+    "area": { "side": "ALLY", "shape": "CELL", "anchor": "SELF" },
+    "effects": [{ "type": "STATUS", "status": "UNDYING", "rounds": 1 }]
+  }
+}

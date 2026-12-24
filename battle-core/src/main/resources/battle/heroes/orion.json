@@ -1,0 +1,43 @@
+{
+  "id": "orion",
+  "name": "Orion",
+  "element": "WATER",
+  "role": "CONTROL",
+  "base": { "hp": 940, "atk": 108, "def": 68, "spd": 116, "effHit": 0.1 },
+  "basic": {
+    "area": { "side": "ENEMY", "shape": "CELL", "anchor": "NEAREST" },
+    "effects": [{ "type": "DAMAGE", "ratio": 1.0 }]
+  },
+  "skill1": {
+    "id": "frozen_second",
+    "startTurn": 1,
+    "cycle": 3,
+    "area": { "side": "ENEMY", "shape": "CELL", "anchor": "HIGHEST_ATK" },
+    "effects": [
+      { "type": "DAMAGE", "ratio": 1.1 },
+      { "type": "STATUS", "status": "FREEZE", "chance": 0.5, "rounds": 1 },
+      { "type": "COOLDOWN", "turns": 1, "chance": 0.5 }
+    ]
+  },
+  "skill2": {
+    "id": "hourglass_flip",
+    "startTurn": 2,
+    "cycle": 5,
+    "area": { "side": "ENEMY", "shape": "ALL", "anchor": "FIXED", "cell": 4 },
+    "effects": [
+      { "type": "DAMAGE", "ratio": 0.5 },
+      { "type": "DISPEL", "count": 1 },
+      { "type": "STATUS", "status": "SPD_DOWN", "value": 0.2, "rounds": 2 },
+      { "type": "MOVE", "mode": "FLIP_ROWS", "rounds": 2 }
+    ]
+  },
+  "passive": {
+    "id": "head_start",
+    "trigger": "BATTLE_START",
+    "area": { "side": "ALLY", "shape": "ALL", "anchor": "FIXED" },
+    "effects": [
+      { "type": "STATUS", "status": "SPD_UP", "value": 0.1, "rounds": 2 },
+      { "type": "STATUS", "status": "HIT_UP", "value": 0.15, "rounds": 3 }
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "morvus",
+  "name": "Morvus",
+  "element": "DARK",
+  "role": "CONTROL",
+  "base": { "hp": 930, "atk": 112, "def": 68, "spd": 114, "effHit": 0.1 },
+  "basic": {
+    "area": { "side": "ENEMY", "shape": "CELL", "anchor": "NEAREST" },
+    "effects": [{ "type": "DAMAGE", "ratio": 1.0 }]
+  },
+  "skill1": {
+    "id": "soul_chain",
+    "startTurn": 2,
+    "cycle": 3,
+    "area": { "side": "ENEMY", "shape": "CELL", "anchor": "RANDOM" },
+    "effects": [
+      { "type": "DAMAGE", "ratio": 1.35 },
+      { "type": "STEAL_BUFF", "count": 1 },
+      { "type": "STATUS", "status": "STUN", "chance": 0.5, "rounds": 1 },
+      { "type": "STATUS", "status": "SEAL", "rounds": 2 }
+    ]
+  },
+  "skill2": {
+    "id": "nightmare",
+    "startTurn": 3,
+    "cycle": 5,
+    "area": { "side": "ENEMY", "shape": "ALL", "anchor": "FIXED", "cell": 4 },
+    "effects": [
+      { "type": "DAMAGE", "ratio": 0.6 },
+      { "type": "STATUS", "status": "ATK_DOWN", "value": 0.15, "rounds": 2 },
+      { "type": "STATUS", "status": "SILENCE", "chance": 0.3, "rounds": 2 },
+      { "type": "MOVE", "mode": "SHUFFLE", "rounds": 2 }
+    ]
+  },
+  "passive": {
+    "id": "last_curse",
+    "trigger": "ON_DEATH",
+    "area": { "side": "ENEMY", "shape": "ALL", "anchor": "FIXED", "cell": 4 },
+    "effects": [
+      { "type": "STATUS", "status": "DOOM", "rounds": 3 },
+      { "type": "STATUS", "status": "CRIT_DOWN", "value": 0.1, "rounds": 3 }
+    ]
+  }
+}

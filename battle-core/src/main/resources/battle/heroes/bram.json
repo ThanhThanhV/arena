@@ -1,0 +1,34 @@
+{
+  "id": "bram",
+  "name": "Bram",
+  "element": "FIRE",
+  "role": "TANK",
+  "base": { "hp": 1240, "atk": 92, "def": 118, "spd": 94 },
+  "basic": {
+    "area": { "side": "ENEMY", "shape": "CELL", "anchor": "NEAREST" },
+    "effects": [{ "type": "DAMAGE", "ratio": 1.0 }]
+  },
+  "skill1": {
+    "id": "war_hammer",
+    "startTurn": 1,
+    "cycle": 3,
+    "area": { "side": "ENEMY", "shape": "ROW", "anchor": "NEAREST" },
+    "effects": [
+      { "type": "DAMAGE", "ratio": 0.75 },
+      { "type": "STATUS", "status": "TAUNT", "chance": 0.65, "rounds": 2 },
+      { "type": "SHIELD", "ratio": 1.3, "rounds": 2, "to": "SELF" }
+    ]
+  },
+  "skill2": {
+    "id": "iron_wall",
+    "startTurn": 2,
+    "cycle": 4,
+    "area": { "side": "ALLY", "shape": "ROW", "anchor": "SELF" },
+    "effects": [
+      { "type": "STATUS", "status": "GUARD", "value": 0.2, "rounds": 2 },
+      { "type": "STATUS", "status": "BRACE", "value": 0.25, "rounds": 2 },
+      { "type": "STATUS", "status": "THORNS", "value": 0.25, "rounds": 2, "to": "SELF" }
+    ]
+  },
+  "passive": { "id": "hit_back", "trigger": "ON_HURT", "chance": 0.35, "effects": [{ "type": "DAMAGE", "ratio": 0.8 }] }
+}

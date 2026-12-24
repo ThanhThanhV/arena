@@ -1,0 +1,39 @@
+{
+  "id": "rengo",
+  "name": "Rengo",
+  "element": "FIRE",
+  "role": "DAMAGE",
+  "base": { "hp": 880, "atk": 126, "def": 68, "spd": 108, "crit": 0.15 },
+  "basic": {
+    "area": { "side": "ENEMY", "shape": "CELL", "anchor": "NEAREST" },
+    "effects": [{ "type": "DAMAGE", "ratio": 1.0 }]
+  },
+  "skill1": {
+    "id": "fire_combo",
+    "startTurn": 1,
+    "cycle": 3,
+    "area": { "side": "ENEMY", "shape": "CELL", "anchor": "NEAREST" },
+    "effects": [
+      { "type": "DAMAGE", "ratio": 0.5, "hits": 3 },
+      { "type": "STATUS", "status": "BURN", "ratio": 0.2, "rounds": 2 },
+      { "type": "STATUS", "status": "CRIT_UP", "value": 0.2, "rounds": 2, "to": "SELF" }
+    ]
+  },
+  "skill2": {
+    "id": "quake_punch",
+    "startTurn": 3,
+    "cycle": 4,
+    "area": { "side": "ENEMY", "shape": "ROW", "anchor": "NEAREST" },
+    "effects": [
+      { "type": "DAMAGE", "ratio": 1.25 },
+      { "type": "STATUS", "status": "VULNERABLE", "value": 0.15, "rounds": 2 },
+      { "type": "MOVE", "mode": "PUSH", "rounds": 2 }
+    ]
+  },
+  "passive": {
+    "id": "warming_up",
+    "trigger": "ON_CAST",
+    "area": { "side": "ALLY", "shape": "CELL", "anchor": "SELF" },
+    "effects": [{ "type": "STATUS", "status": "MOMENTUM", "value": 0.08, "rounds": 4 }]
+  }
+}

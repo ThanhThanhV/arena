@@ -1,0 +1,35 @@
+{
+  "id": "seraphina",
+  "name": "Seraphina",
+  "element": "LIGHT",
+  "role": "SUPPORT",
+  "base": { "hp": 920, "atk": 126, "def": 78, "spd": 112 },
+  "basic": {
+    "area": { "side": "ENEMY", "shape": "CELL", "anchor": "NEAREST" },
+    "effects": [{ "type": "DAMAGE", "ratio": 1.0 }]
+  },
+  "skill1": {
+    "id": "dawn_blessing",
+    "startTurn": 1,
+    "cycle": 3,
+    "area": { "side": "ALLY", "shape": "CROSS", "anchor": "HIGHEST_ATK" },
+    "effects": [
+      { "type": "STATUS", "status": "ATK_UP", "value": 0.25, "rounds": 2 },
+      { "type": "STATUS", "status": "CRIT_DMG_UP", "value": 0.25, "rounds": 2 },
+      { "type": "STATUS", "status": "IMMUNITY", "rounds": 1 }
+    ]
+  },
+  "skill2": {
+    "id": "morning_choir",
+    "startTurn": 3,
+    "cycle": 5,
+    "area": { "side": "ALLY", "shape": "ALL", "anchor": "FIXED" },
+    "effects": [{ "type": "HEAL", "ratio": 0.45 }, { "type": "STATUS", "status": "MIGHT", "value": 0.15, "rounds": 2 }]
+  },
+  "passive": {
+    "id": "warm_light",
+    "trigger": "ROUND_START",
+    "area": { "side": "ALLY", "shape": "CELL", "anchor": "LOWEST_HP" },
+    "effects": [{ "type": "HEAL", "ratio": 0.2 }]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "vex",
+  "name": "Vex",
+  "element": "DARK",
+  "role": "DAMAGE",
+  "base": { "hp": 860, "atk": 112, "def": 66, "spd": 106 },
+  "basic": {
+    "area": { "side": "ENEMY", "shape": "CELL", "anchor": "NEAREST" },
+    "effects": [{ "type": "DAMAGE", "ratio": 1.0 }]
+  },
+  "skill1": {
+    "id": "blood_cross",
+    "startTurn": 1,
+    "cycle": 3,
+    "area": { "side": "ENEMY", "shape": "CROSS", "anchor": "MOST_TARGETS" },
+    "effects": [
+      { "type": "DAMAGE", "ratio": 0.75, "lifesteal": 0.15 },
+      { "type": "STATUS", "status": "BLEED", "ratio": 0.12, "rounds": 2 }
+    ]
+  },
+  "skill2": {
+    "id": "crimson_pool",
+    "startTurn": 3,
+    "cycle": 4,
+    "area": { "side": "ENEMY", "shape": "BLOCK_2X2", "anchor": "MOST_TARGETS" },
+    "effects": [
+      { "type": "DAMAGE", "ratio": 0.8 },
+      { "type": "GROUND", "status": "BLEED", "ratio": 0.18, "rounds": 2 },
+      { "type": "STATUS", "status": "HEAL_BLOCK", "value": 0.4, "rounds": 2 },
+      { "type": "STATUS", "status": "DRAIN", "value": 0.2, "rounds": 2, "to": "SELF" }
+    ]
+  },
+  "passive": {
+    "id": "second_cut",
+    "trigger": "ON_HIT",
+    "chance": 0.3,
+    "perTurn": 1,
+    "effects": [{ "type": "DAMAGE", "ratio": 0.5, "splash": 0.4 }]
+  }
+}

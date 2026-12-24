@@ -1,9 +1,14 @@
 package com.heroidle.battle;
 
 import com.heroidle.battle.effect.EffectRegistry;
+import com.heroidle.battle.effect.MoveEffect;
+import com.heroidle.battle.model.AreaDef;
 import com.heroidle.battle.model.BattleData;
+import com.heroidle.battle.model.HeroDef;
+import com.heroidle.battle.model.PassiveDef.Trigger;
 import org.junit.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
@@ -49,5 +54,17 @@ public class ConfigTest extends BattleFixture {
         assertEquals(2, events(r, "HIT", "damage", 777L).size());
     }
 
-    @Test public void sauTuongMauNapDuoc() { assertEquals(6, Simulation.heroes(DATA).size()); }
+    /** Dàn tướng mẫu dùng để thử bản chơi được, nên gộp lại phải có đủ mọi cơ chế. */
+    @Test public void muoiTuongMauPhuDuCoChe() {
+        assertEquals(10, Simulation.heroes(DATA).size());
+        String all = String.join("", HeroRoster.ids().stream().map(HeroRoster::source).toList());
+        List<String> needed = new ArrayList<>(DATA.statuses().keySet());
+        needed.addAll(DATA.elements());
+        for (Object[] values : List.of(MoveEffect.Mode.values(), AreaDef.Shape.values(), AreaDef.Anchor.values(), Trigger.values(), HeroDef.Role.values()))
+            for (Object v : values) needed.add(v.toString());
+        // Loại hiệu ứng chỉ dùng trong combo, và thời điểm chưa tướng nào dùng vì mỗi tướng chỉ có một nội tại
+        needed.addAll(EffectRegistry.standard().types());
+        needed.removeAll(List.of("SHARE_DAMAGE", "SHARE_HEAL", "ROUND_END"));
+        assertEquals(List.of(), needed.stream().filter(n -> !all.contains("\"" + n + "\"")).toList());
+    }
 }

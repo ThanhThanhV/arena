@@ -1,0 +1,40 @@
+{
+  "id": "nyx",
+  "name": "Nyx",
+  "element": "WOOD",
+  "role": "DAMAGE",
+  "base": { "hp": 860, "atk": 128, "def": 60, "spd": 120, "crit": 0.15 },
+  "basic": {
+    "area": { "side": "ENEMY", "shape": "CELL", "anchor": "NEAREST" },
+    "effects": [{ "type": "DAMAGE", "ratio": 1.0 }]
+  },
+  "skill1": {
+    "id": "venom_dash",
+    "startTurn": 1,
+    "cycle": 3,
+    "area": { "side": "ENEMY", "shape": "CELL", "anchor": "LOWEST_HP" },
+    "effects": [
+      { "type": "DAMAGE", "ratio": 1.45 },
+      { "type": "STATUS", "status": "POISON", "ratio": 0.25, "rounds": 2 },
+      { "type": "STATUS", "status": "RES_DOWN", "value": 0.15, "rounds": 2 },
+      { "type": "STATUS", "status": "STEALTH", "rounds": 1, "to": "SELF" }
+    ]
+  },
+  "skill2": {
+    "id": "body_switch",
+    "startTurn": 3,
+    "cycle": 4,
+    "area": { "side": "ENEMY", "shape": "CELL", "anchor": "NEAREST" },
+    "effects": [
+      { "type": "DAMAGE", "ratio": 1.75, "execute": { "below": 0.4, "bonus": 0.3 } },
+      { "type": "STATUS", "status": "ISOLATED", "value": 0.25, "rounds": 2 },
+      { "type": "MOVE", "mode": "SWAP", "rounds": 2 }
+    ]
+  },
+  "passive": {
+    "id": "next_target",
+    "trigger": "ON_KILL",
+    "area": { "side": "ALLY", "shape": "CELL", "anchor": "SELF" },
+    "effects": [{ "type": "EXTRA_TURN" }]
+  }
+}

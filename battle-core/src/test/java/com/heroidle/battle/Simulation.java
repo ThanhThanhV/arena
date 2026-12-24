@@ -12,13 +12,11 @@ import java.util.TreeMap;
 
 /** Công cụ cân bằng: cho các đội ngẫu nhiên đánh nhau. Tham số: số trận, seed. */
 public final class Simulation {
-    /** Thêm tướng vào mô phỏng thì thêm id ở đây. */
-    private static final List<String> IDS = List.of("lighthouse_keeper", "bell_guard", "spark_runner", "ember_smith", "moss_healer", "night_tailor");
     private static final int LEVEL = 10;
 
     private Simulation() { }
 
-    static List<HeroDef> heroes(BattleData data) { return IDS.stream().map(id -> data.hero(BattleData.resource("/battle/heroes/" + id + ".json"))).toList(); }
+    static List<HeroDef> heroes(BattleData data) { return List.copyOf(HeroRoster.standard(data).all()); }
 
     /** 5 tướng, được trùng, đặt vào 5 ô ngẫu nhiên. */
     static List<BattleSlot> team(List<HeroDef> heroes, Random r) {
