@@ -24,10 +24,10 @@ class OriginalHeroSourceCatalogTest {
         var profiles = catalog.getAllBaseProfiles();
         var ids = catalog.getOriginalHeroIds();
 
-        assertEquals(97, catalog.size());
-        assertEquals(97, profiles.size());
-        assertEquals(97, ids.size());
-        assertEquals(97, new HashSet<>(ids).size());
+        assertEquals(99, catalog.size());
+        assertEquals(99, profiles.size());
+        assertEquals(99, ids.size());
+        assertEquals(99, new HashSet<>(ids).size());
         assertEquals(ids, profiles.stream().map(OriginalHeroBaseProfile::originalHeroId).toList());
     }
 

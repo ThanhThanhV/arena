@@ -77,6 +77,9 @@ public record HeroPassiveKit(Map<Integer, Passive> passives) {
             case 445164 -> List.of(pct(d, "chuyển hóa " + P));
             // Iori: [thủ]
             case 515152 -> List.of(pct(d, "phòng thủ tăng thêm " + P));
+            // Naruto: số liệu nằm trong kịch bản TAB_Skill 515182 / 515184; Áo Vĩ Thú chỉ có phần cộng dồn từ Lv.3
+            case 515182 -> List.of(d.contains("mỗi hiệp bản thân") ? 1.0 : 0.0);
+            case 515184 -> List.of(1.0);
             // Sasuke: [kháng khống, miễn ST]
             case 535164 -> List.of(pct(d, "tăng " + P + " kháng khống"), pct(d, P + " miễn sát thương"));
             // Kaneki: [miễn ST, hút HP] khi HP < 50%
@@ -126,6 +129,7 @@ public record HeroPassiveKit(Map<Integer, Passive> passives) {
             case 515084 -> List.of(pct(d, "hồi phục " + P + " hp"), pct(d, "mỗi tầng tăng " + P));
             // Levi: [cấm hồi sinh mục tiêu bị Đôi Cánh Tự Do hạ gục]
             case 115134 -> List.of(pct(d, "có " + P + " tỉ lệ không thể"));
+            case 115154 -> List.of(pct(d, "đang \\{mất hp\\} tăng " + P));
             // Saitama: [ST, bạo khi nhanh nhất phe, tỉ lệ đánh lan, ST lan]
             case 115144 -> List.of(pct(d, "kèm thêm " + P + " sát thương"), pct(d, "và " + P + " tỉ lệ bạo kích"),
                     pct(d, "tấn công có " + P + " tỉ lệ"), pct(d, "gây " + P + " sát thương"));

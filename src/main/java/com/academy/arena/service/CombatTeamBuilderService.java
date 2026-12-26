@@ -710,13 +710,12 @@ public class CombatTeamBuilderService {
             // F20 (I3): áp dụng Kế Thừa Trang Bị (Luật 108) vào chiến đấu thật
             if (resonanceServiceProvider != null) {
                 ResonanceService rs = resonanceServiceProvider.getIfAvailable();
-                ResonanceService.InheritedLoadoutOverlay inh = rs != null
-                        ? rs.resolveInheritedLoadout(profile.getId(), d.instance().getId()) : null;
-                if (inh != null) {
-                    if (inh.equips() != null && !inh.equips().isEmpty()) eqs = inh.equips();
-                    if (inh.sigils() != null) heroSigils = inh.sigils();
-                    if (inh.talents() != null) heroTalents = inh.talents();
-                    if (inh.relics() != null) heroRelics = inh.relics();
+                if (rs != null) {
+                    ResonanceService.EffectiveLoadout eff = rs.resolveEffectiveLoadout(profile.getId(), d.instance().getId(), eqs, heroTalents, heroSigils, heroRelics);
+                    eqs = eff.equipments();
+                    heroSigils = eff.sigils();
+                    heroTalents = eff.talents();
+                    heroRelics = eff.relics();
                 }
             }
 
@@ -863,13 +862,12 @@ public class CombatTeamBuilderService {
                     List<RelicInstance> rRelics = origRelicsByHero.getOrDefault(reliefId, List.of());
                     if (resonanceServiceProvider != null) {
                         ResonanceService rs = resonanceServiceProvider.getIfAvailable();
-                        ResonanceService.InheritedLoadoutOverlay inh = rs != null
-                                ? rs.resolveInheritedLoadout(profile.getId(), reliefId) : null;
-                        if (inh != null) {
-                            if (inh.equips() != null && !inh.equips().isEmpty()) rEqs = inh.equips();
-                            if (inh.sigils() != null) rSigils = inh.sigils();
-                            if (inh.talents() != null) rTalents = inh.talents();
-                            if (inh.relics() != null) rRelics = inh.relics();
+                        if (rs != null) {
+                            ResonanceService.EffectiveLoadout eff = rs.resolveEffectiveLoadout(profile.getId(), reliefId, rEqs, rTalents, rSigils, rRelics);
+                            rEqs = eff.equipments();
+                            rSigils = eff.sigils();
+                            rTalents = eff.talents();
+                            rRelics = eff.relics();
                         }
                     }
                     OriginalHeroSkillAdapter.CompiledKit rKit = originalSkillAdapter != null

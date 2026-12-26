@@ -154,8 +154,8 @@ public class OriginalHeroLoadoutApiController {
     }
 
     @GetMapping("/relics/{relicId}")
-    public RelicDetailDto relicDetail(@PathVariable long relicId) {
-        return service.getRelicDetail(relicId);
+    public RelicDetailDto relicDetail(@PathVariable long relicId, @RequestParam(required = false) Long inheritorId) {
+        return service.getRelicDetail(relicId, inheritorId);
     }
 
     @GetMapping("/relics/{relicId}/exchange-targets")

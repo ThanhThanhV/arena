@@ -13,6 +13,10 @@ const HOME = {
     adventure: { in: 'hud', el: 'Button_btn_func10', say: 'Mở Mạo Hiểm' },
 };
 const city = (el, say) => ({ in: 'city', el, say });
+const hub = (hubBtn, hubSay, childBtn, childSay) => [
+    city(hubBtn, hubSay),
+    { in: 'UICityHub', el: childBtn, say: childSay },
+];
 
 /** Màn xếp đội mở ngay trước trận: vào đánh luôn. */
 const LINE_GO = { in: 'UILine', el: 'Button_challenge', say: 'Vào trận' };
@@ -51,7 +55,7 @@ export const heroTab = (ctx, btn, say, opts) => [
 ];
 
 export const summonRoute = () => [
-    city('Button_call', 'Triệu hồi Anh Hùng mới'),
+    ...hub('Button_hub_summon', 'Mở cổng Triệu Hồi', 'Button_call', 'Triệu hồi Anh Hùng mới'),
     { in: 'UICall', el: 'Button_select_high', say: 'Chọn cổng Cao cấp' },
     { in: 'UICall', el: 'Button_call_one', after: 'Button_select_high', say: 'Triệu hồi 1 lần' },
 ];
@@ -83,9 +87,9 @@ export function routeFor(task, ctx) {
             return [...heroTab(ctx, 'Button_equip', 'Mở Trang bị'),
                 { in: 'UIMyHero', el: 'Button_equip_up', after: 'Button_equip', say: 'Mặc nhanh đồ tốt nhất' }];
         case 21: // Ghép trang bị
-            return [city('Button_equip', 'Mở Lò Đúc'), { in: 'UIEquip', el: 'Button_compose', say: 'Ghép trang bị mạnh hơn' }];
+            return [...hub('Button_hub_power', 'Mở Rèn & Phụ Trợ', 'Button_equip', 'Mở Đúc Trang Bị'), { in: 'UIEquip', el: 'Button_compose', say: 'Ghép trang bị mạnh hơn' }];
         case 22: // Ghép Ấn Ký
-            return [city('Button_equip', 'Mở Lò Đúc'),
+            return [...hub('Button_hub_power', 'Mở Rèn & Phụ Trợ', 'Button_equip', 'Mở Đúc Trang Bị'),
                 { in: 'UIEquip', el: r => byText(r, /^Ấn Ký$/i), say: 'Chọn thẻ Ấn Ký' },
                 { in: 'UIEquip', el: 'Button_oneclick', say: 'Đặt nhanh 3 Ấn Ký cùng loại' },
                 { in: 'UIEquip', el: 'Button_compose', after: 'Button_oneclick', say: 'Hợp thành Ấn Ký' }];
@@ -101,7 +105,7 @@ export function routeFor(task, ctx) {
                 { in: 'UIRisksDispatch', el: r => (oneKeyOn(r) ? null : named(r, 'CheckBox_onekey')), say: 'Phái nhanh: tự chọn tướng phù hợp' },
                 { in: 'UIRisksDispatch', el: 'Button_battle', after: oneKeyOn, say: 'Tướng được phái vẫn ra trận bình thường' }];
         case 3: // Đấu Trường
-            return [city('Button_arena', 'Mở Đấu Trường'),
+            return [...hub('Button_hub_battle', 'Mở cổng Khiêu Chiến', 'Button_arena', 'Mở Đấu Trường'),
                 { in: 'UIArenaMain', el: 'Button_challenge', say: 'Vào Giải Xếp Hạng' },
                 { in: 'UIArena', el: r => named(r, 'Button_free_challenge') || named(r, 'Button_cost_challenge'), say: 'Khiêu chiến một đối thủ' }, LINE_GO];
         case 78: // Nhận thưởng thành tựu
@@ -113,15 +117,15 @@ export function routeFor(task, ctx) {
             return [HOME.guild, { in: 'UIGuildCreate', el: r => byText(r, /^(Gia nhập|Xin vào|Vào)/i) || named(r, 'Button_create_buy'), say: 'Chọn một Guild để vào' }];
         case 5:
         case 46: // Tháp Vô Tận
-            return [city('Button_tower', 'Mở Tháp Vô Tận'),
+            return [...hub('Button_hub_battle', 'Mở cổng Khiêu Chiến', 'Button_tower', 'Mở Tháp Vô Tận'),
                 { in: 'UITowerChoice', el: r => all(r, '.hvu-clickable').find(e => /Vô Tận|Thí Luyện/i.test(e.textContent)) || all(r, '[data-n="Panel_Tran"]')[0], say: 'Chọn Tháp Vô Tận' },
                 { in: 'UITower', el: 'Button_challenge', say: 'Vượt tầng nhận Đá Tiến Bậc' },
                 { in: 'UITowerMessage', el: 'Button_challenge' }, LINE_GO];
         case 79: // Tầm Bảo
-            return [city('Button_lucky', 'Mở Tầm Bảo'), { in: 'UILucky', el: 'Button_ordinary', say: 'Chọn vòng Thường' },
+            return [...hub('Button_hub_summon', 'Mở cổng Triệu Hồi', 'Button_lucky', 'Mở Tầm Bảo'), { in: 'UILucky', el: 'Button_ordinary', say: 'Chọn vòng Thường' },
                 { in: 'UILucky', el: 'Button_one', after: 'Button_ordinary', say: 'Quay 1 lần' }];
         case 23: // Triệu Hồi Hệ
-            return [city('Button_call_high', 'Mở Triệu Hồi Hệ'), { in: 'UIHighCall', el: r => named(r, 'Button_call') || byText(r, /triệu hồi/i), say: 'Triệu hồi đúng hệ mong muốn' }];
+            return [...hub('Button_hub_summon', 'Mở cổng Triệu Hồi', 'Button_call_high', 'Mở Triệu Hồi Hệ'), { in: 'UIHighCall', el: r => named(r, 'Button_call') || byText(r, /triệu hồi/i), say: 'Triệu hồi đúng hệ mong muốn' }];
         case 18: // Tăng sao
             return [...heroTab(ctx, 'Button_star', 'Mở Thức Tỉnh'),
                 { in: 'UIMyHero', el: r => named(r, 'Button_star_lv_cost') || named(r, 'Button_star_lv_up'), after: 'Button_star', say: 'Cần tướng làm phôi, thiếu thì triệu hồi thêm' }];

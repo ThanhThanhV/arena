@@ -2,7 +2,7 @@
 import { ICON, css } from '../core/mode-ui.js';
 import { markGuideCompleted, shouldShowGuide } from '../core/guide.js';
 import { state } from '../core/state.js';
-import { playUiSfx, stopVoice } from '../engine/audio.js';
+import { playStoryVoice, stopVoice } from '../engine/audio.js';
 import { openHvbvScreen } from '../engine/csb-ui.js';
 import { playBattle } from './battle.js';
 
@@ -17,24 +17,27 @@ let story = null;
 const loadStory = () => (story ||= fetch('/classic/data/original-story.json').then(r => r.json()).catch((e) => { story = null; throw e; }));
 
 /** lines: [{name, text, drawing, left, voice}]. Chạm để sang câu, hết thì đóng. canSkip: hiện nút bỏ qua, bấm thì trả về 'skip'. */
-export function openStory(lines, { canSkip = false } = {}) {
+export function openStory(lines, { canSkip = false, onMount = null } = {}) {
     return new Promise((resolve) => {
         let result = '';
-        openHvbvScreen('UIGuideFirst', { touchClose: false, onClose: () => { stopVoice(); resolve(result); } }).then((ui) => {
+        let closed = false;
+        openHvbvScreen('UIGuideFirst', { touchClose: false, onClose: () => { closed = true; stopVoice(); resolve(result); } }).then((ui) => {
             // nằm trên màn chiến đấu (.cb-root z-index 1400)
             ui.overlay.style.zIndex = String(Math.max(1500, Number(ui.overlay.style.zIndex)));
             ['ListView_history', 'Panel_main_history', 'Panel_anim'].forEach(n => ui.hide(n));
+            onMount?.(() => { if (!closed) { stopVoice(); result = 'skip'; ui.close(); } });
             let i = 0;
             const show = () => {
+                if (closed) return;
                 const l = lines[i];
-                if (!l) { ui.close(); return; }
+                if (!l) { stopVoice(); ui.close(); return; }
                 ui.show('Image_left', Boolean(l.left));
                 ui.show('Image_right', !l.left);
                 ui.img(l.left ? 'Image_left' : 'Image_right', `${ICON}HeroMvp/heromvp_${l.drawing}.png`);
                 css(ui.text('Text_guide_name', l.name), { whiteSpace: 'nowrap', justifyContent: 'center' });
                 css(ui.text('Text_guide_des', l.text), { whiteSpace: 'normal', alignItems: 'flex-start' });
                 stopVoice();
-                if (l.voice) playUiSfx(l.voice);
+                if (l.voice) playStoryVoice(l.voice);
                 i += 1;
             };
             ui.click('Panel_touch_2', show);
@@ -42,11 +45,11 @@ export function openStory(lines, { canSkip = false } = {}) {
                 const b = css(document.createElement('div'), { position: 'absolute', right: '30px', top: '60px', width: '150px', height: '60px', zIndex: 20, cursor: 'pointer', pointerEvents: 'auto',
                     background: `url('${ICON}UIMain/first_jump.png') center/contain no-repeat` });
                 b.title = 'Bỏ qua';
-                b.onclick = (ev) => { ev.stopPropagation(); result = 'skip'; ui.close(); };
+                b.onclick = (ev) => { ev.stopPropagation(); stopVoice(); result = 'skip'; ui.close(); };
                 ui.root.appendChild(b);
             }
             show();
-        }).catch(resolve);
+        }).catch(() => { stopVoice(); resolve(result); });
     });
 }
 
@@ -62,7 +65,7 @@ export async function withMainStory(report, levelId) {
     if (after) events.splice(events.findIndex(e => e.type === 'BATTLE_END'), 0, { type: 'STORY', lines: after });
     if (before) events.unshift({ type: 'STORY', lines: before });
     report.events = events;
-    return { onStory: ev => openStory(ev.lines) };
+    return { onStory: (ev, ctx) => openStory(ev.lines, { canSkip: true, onMount: ctx?.registerStoryClose }).then(() => '') };
 }
 
 // ------------------------------------------------------------------ trận mở đầu
@@ -132,7 +135,7 @@ export async function playPrologue() {
             playBattle(report, {
                 host: document.getElementById('classicRoot'), ground: PROLOGUE_GROUND, title: report.stageTitle, enemyName: 'Đại Lăng Tẩm Nazarick', playerName: state.data?.profile?.username || 'Bạn', scripted: { artifacts: artifactsOf(fight.artifact) },
                 customWin: close => close(), onClose: resolve, onSkip: () => { skipped = true; },
-                onStory: (ev, { unit, field }) => (ev.lines ? openStory(ev.lines, { canSkip: true }) : unit && showBubble(ev.bubble, unit, field)),
+                onStory: (ev, ctx) => (ev.lines ? openStory(ev.lines, { canSkip: true, onMount: ctx?.registerStoryClose }) : ctx?.unit && showBubble(ev.bubble, ctx.unit, ctx.field)),
             }).catch(resolve);
         });
     }

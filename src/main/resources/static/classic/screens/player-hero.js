@@ -48,7 +48,7 @@ export async function openPlayerHero(playerId, instanceId) {
     }
     let fx = null;
     const ui = await openHvbvScreen('UISpaceHeroMessage', { touchClose: true, onClose: () => fx?.dispose() });
-    ['Image_Sure_Gg_0', 'Image_frame', 'Image_icon', 'Panel_102', 'Image_follow_level', 'Text_advanced_des', 'Button_comment', 'Panel_1',
+    ['Image_Sure_Gg_0', 'Image_frame', 'Image_icon', 'Panel_102', 'Text_advanced_des', 'Button_comment', 'Panel_1',
         'Panel_main_star_high', 'Panel_skill', 'Panel_line', 'Text_aptitude_des', 'Text_aptitude_num'].forEach(n => ui.all(n).forEach(e => ui.hide(e)));
     // Khuôn của danh sách nằm ngoài màn hình: lấy bản sao xong thì ẩn
     const templates = ['Panel_equip', 'Panel_skill_1', 'Panel_treasure', 'Panel_aid'];
@@ -62,6 +62,8 @@ export async function openPlayerHero(playerId, instanceId) {
     ui.img('Image_culture_attribute', uiTex(TYPE_TEX[h.heroType] || TYPE_TEX[2]));
     ui.img('Image_att', uiTex(RACE_TEX[h.race] || RACE_TEX[1]));
     ui.text('Text_level_num', String(h.level));
+    ui.show('Image_follow_level', h.followerRank > 0); // hạng 1..10 của bảng Xếp hạng Grand
+    if (h.followerRank > 0) ui.text('Text_follow_level_num', `Grand No.${h.followerRank}`); // TAB_Describe[4339]
     for (let i = 1; i <= 6; i++) {
         ui.show(`Image_step_bg_${i}`, i <= h.maxBreakthrough);
         ui.show(`Image_step_${i}`, i <= h.maxBreakthrough && i <= h.breakthrough);
@@ -76,7 +78,7 @@ export async function openPlayerHero(playerId, instanceId) {
         if (numEl) numEl.textContent = String(Math.round(val || 0));
     });
     ui.click('Button_culture_mark', () => openNativeAttributePopup({ name: h.name }, {
-        computedStats: { ...s, dodgeRate: s.dodge, controlRate: s.effectHit, controlResist: s.effectResist, healingBonus: s.healBonus },
+        computedStats: s,
     }));
 
     for (let i = 1; i <= 4; i++) {

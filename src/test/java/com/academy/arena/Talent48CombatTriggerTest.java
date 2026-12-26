@@ -322,7 +322,7 @@ class Talent48CombatTriggerTest {
             near(1 + p(TENACITY, g), inBattle(TENACITY, g).hp() / 10_000.0, 0.0001, TENACITY, g);
             near(10_000 * (1 - s(TENACITY, g)), burnTick(Map.of(TENACITY, g)), 1, TENACITY, g);
         });
-        checks.put(ODD_GUARD, g -> near(10_000 - p(ODD_GUARD, g), burnTick(Map.of(ODD_GUARD, g)), 1, ODD_GUARD, g));
+        checks.put(ODD_GUARD, g -> near(10_000 * 1500.0 / (1500.0 + p(ODD_GUARD, g)), burnTick(Map.of(ODD_GUARD, g)), 1, ODD_GUARD, g));
     }
 
     private double dodgeRate(Map<TalentCode, Integer> mine, Map<TalentCode, Integer> foe, double dodge) {

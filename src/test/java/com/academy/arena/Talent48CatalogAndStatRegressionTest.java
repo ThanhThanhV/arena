@@ -191,7 +191,7 @@ class Talent48CatalogAndStatRegressionTest {
                     case TENACITY -> assertEquals(
                             Math.round(base.hp() * (1.0 + primary)), actual.hp(), code + " grade " + grade);
                     case FURY_CRIT -> assertEquals(
-                            Math.min(0.95, base.critRate() + primary), actual.critRate(), 0.000001, code + " grade " + grade);
+                            base.critRate() + primary, actual.critRate(), 0.000001, code + " grade " + grade);
                     case BRUTAL_CRIT -> assertEquals(
                             Math.min(3.40, base.critDamage() + primary), actual.critDamage(), 0.000001, code + " grade " + grade);
                     case ARMOR_PIERCE -> assertEquals(

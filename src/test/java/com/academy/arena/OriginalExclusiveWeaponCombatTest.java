@@ -194,7 +194,7 @@ class OriginalExclusiveWeaponCombatTest {
         assertEquals(0.30, human.getEffectiveEffectHit(), 1e-9);
     }
 
-    /** 47 tướng với bộ chiêu thật, mở hết các bậc: trận chạy trọn và mọi trạng thái kèm theo 100% đều xuất hiện. */
+    /** 48 tướng với bộ chiêu thật, mở hết các bậc: trận chạy trọn và mọi trạng thái kèm theo 100% đều xuất hiện. */
     @Test
     void allFortySevenWeaponsRunWithTheRealKits() {
         int weapons = 0;
@@ -211,7 +211,7 @@ class OriginalExclusiveWeaponCombatTest {
             assertEquals(BattleEventType.BATTLE_END, r.events().get(r.events().size() - 1).type(), hero.name());
             weapons++;
         }
-        assertEquals(47, weapons);
+        assertEquals(48, weapons);
     }
 
     private OriginalHeroCombatProfileService.CombatProfileDto profile(long heroId) {

@@ -48,8 +48,16 @@ public final class ResonanceDtos {
             String modelId,
             int race,
             int level,
-            int stars
-    ) { }
+            int stars,
+            boolean locked
+    ) {
+        public CandidateHeroDto(long instanceId, long originalHeroId, String name, String modelId, int race, int level, int stars) {
+            this(instanceId, originalHeroId, name, modelId, race, level, stars, false);
+        }
+    }
+
+    /** RESONATE_LVCHANGE / UIResonanceBoost: cực hạn biên độ vừa tăng nhờ tướng mới trong Tháp. */
+    public record CapRaiseDto(int from, int to, int star12, int star13) { }
 
     public record AmplifyLevelCostDto(
             int currentLevel,
@@ -69,7 +77,6 @@ public final class ResonanceDtos {
             int unlockedSlots,
             int maxSlots,
             int usedSlots,
-            long nextSlotGemCost,
             long playerGems,
             List<PillarHeroDto> pillars,
             List<ResonanceSlotDto> slots,
@@ -88,7 +95,8 @@ public final class ResonanceDtos {
             String amplifyRequirementText,
             AmplifyLevelCostDto nextLevelCost,
             List<ResonanceSlotDto> amplifiedBonusSlots,
-            boolean hasRedDot
+            boolean hasRedDot,
+            CapRaiseDto capRaise
     ) { }
 
     /** RESONATE_PRE_DEATTACH: xem trước tháo tướng khỏi ô Cộng Hưởng. */
@@ -137,11 +145,7 @@ public final class ResonanceDtos {
             int race,
             int heroType,
             int level,
-            int stars,
-            int qualifyingEquipCount,
-            int qualifyingSigilCount,
-            int qualifyingTalentCount,
-            int qualifyingRelicCount
+            int stars
     ) { }
 
     public record EquipInheritChildDto(
@@ -152,9 +156,9 @@ public final class ResonanceDtos {
             int unlockCostItemId,
             int unlockCostAmount,
             InheritHeroBriefDto childHero,
-            boolean inheritRune,
-            boolean inheritTalent,
-            boolean inheritTreasure,
+            int runeOwn,
+            int talentOwn,
+            int treasureOwn,
             boolean canUnlockNow
     ) { }
 
@@ -164,29 +168,6 @@ public final class ResonanceDtos {
             boolean levelMet,
             InheritHeroBriefDto parentHero,
             List<EquipInheritChildDto> children
-    ) { }
-
-    public record InheritDetailItemDto(
-            String name,
-            boolean inherited,
-            String note
-    ) { }
-
-    public record EquipInheritDetailDto(
-            int position,
-            int childIndex,
-            long parentHeroInstanceId,
-            String parentName,
-            long childHeroInstanceId,
-            String childName,
-            boolean crossClassConverted,
-            boolean inheritRune,
-            boolean inheritTalent,
-            boolean inheritTreasure,
-            List<InheritDetailItemDto> equips,
-            List<InheritDetailItemDto> runes,
-            List<InheritDetailItemDto> talents,
-            List<InheritDetailItemDto> relics
     ) { }
 
     public record ResonanceEquipOverviewDto(

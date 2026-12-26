@@ -4,8 +4,8 @@
   "TAB_Hero",
   "TAB_Skill"
  ],
- "heroCount": 97,
- "skillRecordCount": 4545,
+ "heroCount": 99,
+ "skillRecordCount": 4614,
  "missingSkillGroups": [],
  "missingNormalAttacks": [],
  "heroes": [
@@ -5180,6 +5180,1493 @@
         0,
         0,
         "Giác Ngộ Anh Hùng",
+        [
+         5,
+         0
+        ],
+        4,
+        0,
+        10000
+       ]
+      }
+     ]
+    }
+   ],
+   "extraSkills": []
+  },
+  {
+   "id": 11515,
+   "source": {
+    "s_Name": "Roronoa Zoro",
+    "s_Describe": "Thẻ 5 Sao (Phong) Cao Cấp",
+    "HeroRace": 1,
+    "HeroType": 1,
+    "s_HeroTypeInfo": "Chiến Binh (Tam Kiếm Phái, truy kích)",
+    "s_HeroTypeShow": "Chiến Binh",
+    "HeroGroup": 11515,
+    "InitialStar": 5,
+    "StarID": 11515,
+    "BreakID": 11515,
+    "NormalAttID": 115150,
+    "u_SkillID": [
+     115151,
+     115152,
+     115153,
+     115154
+    ],
+    "u_ExtraSkillID": [],
+    "RacialLife": 1032000,
+    "RacialAtt": 225400,
+    "RacialDef": 58900,
+    "RacialSpeed": 54700,
+    "u_InitialAttribute": [
+     [
+      2,
+      704
+     ],
+     [
+      3,
+      145
+     ],
+     [
+      4,
+      49
+     ],
+     [
+      5,
+      101
+     ],
+     [
+      105,
+      10000
+     ],
+     [
+      106,
+      15000
+     ]
+    ],
+    "s_BossShow": "Chiêu mộ",
+    "u_Equip": [
+     4001,
+     4002,
+     4003,
+     4004
+    ],
+    "u_Rune": [
+     [
+      7001,
+      100,
+      0
+     ],
+     [
+      7001,
+      0,
+      7
+     ]
+    ],
+    "u_Talent": [
+     [
+      9001,
+      6
+     ],
+     [
+      9001,
+      11
+     ],
+     [
+      9002,
+      13
+     ]
+    ],
+    "Voice": 0,
+    "Maxlv": 999,
+    "u_Sacrifice": [
+     [
+      8001,
+      1000
+     ],
+     [
+      1001,
+      50
+     ]
+    ],
+    "u_PositionLoop": [
+     1,
+     3,
+     1,
+     0
+    ],
+    "SkinId": 0,
+    "IsCoreHero": 0,
+    "Quality": 15,
+    "Sequence": 153008,
+    "AidProject": 1001,
+    "SpecialCase": 0,
+    "s_ShowQuality": "15"
+   },
+   "normalAttack": {
+    "groupId": 115150,
+    "referenceId": 115150,
+    "levels": [
+     {
+      "tableKey": 1151501,
+      "values": [
+       115150,
+       2,
+       [
+        []
+       ],
+       10002,
+       1,
+       1,
+       1,
+       1,
+       0,
+       1,
+       0,
+       0,
+       "$2#11515010",
+       [],
+       "Roronoa Zoro",
+       [
+        0
+       ],
+       0,
+       0,
+       "Roronoa Zoro-Đánh Thường",
+       [
+        0,
+        0
+       ],
+       0,
+       0,
+       10000
+      ]
+     }
+    ]
+   },
+   "skills": [
+    {
+     "groupId": 115151,
+     "referenceId": 115151,
+     "levels": [
+      {
+       "tableKey": 1151511,
+       "values": [
+        115151,
+        2,
+        [
+         []
+        ],
+        1151511,
+        1,
+        2,
+        2,
+        1,
+        2,
+        1,
+        1,
+        0,
+        "$10#11515110&11515110",
+        [],
+        "Zoro lao vào chém toàn bộ địch hàng trước và hàng giữa gây 90% S.Thương vật lý; nếu hạ gục mục tiêu, dùng 50% lực công truy kích 1 địch có HP thấp nhất, tối đa truy kích 1 lần",
+        [
+         0
+        ],
+        0,
+        0,
+        "Quỷ Trảm",
+        [
+         0,
+         6
+        ],
+        1,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 1151512,
+       "values": [
+        115151,
+        2,
+        [
+         []
+        ],
+        1151511,
+        2,
+        2,
+        2,
+        1,
+        2,
+        1,
+        1,
+        0,
+        "$10#11515120&11515120",
+        [],
+        "Zoro lao vào chém toàn bộ địch hàng trước và hàng giữa gây 108% S.Thương vật lý; nếu hạ gục mục tiêu, dùng 50% lực công truy kích 1 địch có HP thấp nhất, tối đa truy kích 1 lần",
+        [
+         0
+        ],
+        0,
+        0,
+        "Quỷ Trảm",
+        [
+         0,
+         7
+        ],
+        1,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 1151513,
+       "values": [
+        115151,
+        2,
+        [
+         []
+        ],
+        1151511,
+        3,
+        2,
+        2,
+        1,
+        2,
+        1,
+        1,
+        0,
+        "$10#11515130&11515130",
+        [],
+        "Zoro lao vào chém toàn bộ địch hàng trước và hàng giữa gây 130% S.Thương vật lý; nếu hạ gục mục tiêu, dùng 50% lực công truy kích 1 địch có HP thấp nhất, tối đa truy kích 1 lần",
+        [
+         0
+        ],
+        0,
+        0,
+        "Quỷ Trảm",
+        [
+         0,
+         101
+        ],
+        1,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 1151514,
+       "values": [
+        115151,
+        2,
+        [
+         []
+        ],
+        1151511,
+        4,
+        2,
+        2,
+        1,
+        2,
+        1,
+        1,
+        0,
+        "$10#11515140&11515140",
+        [],
+        "Zoro lao vào chém toàn bộ địch hàng trước và hàng giữa gây 135.2% S.Thương vật lý; nếu hạ gục mục tiêu, dùng 50% lực công truy kích 1 địch có HP thấp nhất, tối đa truy kích 1 lần",
+        [
+         0
+        ],
+        0,
+        0,
+        "Quỷ Trảm",
+        [
+         0,
+         102
+        ],
+        1,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 1151515,
+       "values": [
+        115151,
+        2,
+        [
+         []
+        ],
+        1151511,
+        5,
+        2,
+        2,
+        1,
+        2,
+        1,
+        1,
+        0,
+        "$10#11515150&11515150",
+        [],
+        "Zoro lao vào chém toàn bộ địch hàng trước và hàng giữa gây 140.4% S.Thương vật lý; nếu hạ gục mục tiêu, dùng 50% lực công truy kích 1 địch có HP thấp nhất, tối đa truy kích 1 lần",
+        [
+         0
+        ],
+        0,
+        0,
+        "Quỷ Trảm",
+        [
+         0,
+         103
+        ],
+        1,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 1151516,
+       "values": [
+        115151,
+        2,
+        [
+         []
+        ],
+        1151511,
+        6,
+        2,
+        2,
+        1,
+        2,
+        1,
+        1,
+        0,
+        "$10#11515160&11515160",
+        [],
+        "Zoro lao vào chém toàn bộ địch hàng trước và hàng giữa gây 145.6% S.Thương vật lý; nếu hạ gục mục tiêu, dùng 50% lực công truy kích 1 địch có HP thấp nhất, tối đa truy kích 1 lần",
+        [
+         0
+        ],
+        0,
+        0,
+        "Quỷ Trảm",
+        [
+         0,
+         104
+        ],
+        1,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 1151517,
+       "values": [
+        115151,
+        2,
+        [
+         []
+        ],
+        1151511,
+        7,
+        2,
+        2,
+        1,
+        2,
+        1,
+        1,
+        0,
+        "$10#11515170&11515170",
+        [],
+        "Zoro lao vào chém toàn bộ địch hàng trước và hàng giữa gây 150.8% S.Thương vật lý; nếu hạ gục mục tiêu, dùng 50% lực công truy kích 1 địch có HP thấp nhất, tối đa truy kích 1 lần",
+        [
+         0
+        ],
+        0,
+        0,
+        "Quỷ Trảm",
+        [
+         0,
+         105
+        ],
+        1,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 1151518,
+       "values": [
+        115151,
+        2,
+        [
+         []
+        ],
+        1151511,
+        8,
+        2,
+        2,
+        1,
+        2,
+        1,
+        1,
+        0,
+        "$10#11515180&11515180",
+        [],
+        "Zoro lao vào chém toàn bộ địch hàng trước và hàng giữa gây 156% S.Thương vật lý; nếu hạ gục mục tiêu, dùng 50% lực công truy kích 1 địch có HP thấp nhất, tối đa truy kích 1 lần",
+        [
+         0
+        ],
+        0,
+        0,
+        "Quỷ Trảm",
+        [
+         0,
+         0
+        ],
+        1,
+        0,
+        10000
+       ]
+      }
+     ]
+    },
+    {
+     "groupId": 115152,
+     "referenceId": 115152,
+     "levels": [
+      {
+       "tableKey": 1151521,
+       "values": [
+        115152,
+        2,
+        [
+         []
+        ],
+        1151521,
+        1,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        "null",
+        [
+         [
+          11,
+          1500
+         ],
+         [
+          102,
+          500
+         ],
+         [
+          106,
+          1000
+         ]
+        ],
+        "Kiếm thuật Tam Kiếm Phái đạt tới cực hạn, lực công tăng 15%, tỉ lệ bạo kích tăng 5%, bạo thương tăng 10%",
+        [
+         0
+        ],
+        0,
+        0,
+        "Tam Kiếm Phái",
+        [
+         1,
+         6
+        ],
+        2,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 1151522,
+       "values": [
+        115152,
+        2,
+        [
+         []
+        ],
+        1151521,
+        2,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        "null",
+        [
+         [
+          11,
+          2500
+         ],
+         [
+          102,
+          1000
+         ],
+         [
+          106,
+          1000
+         ]
+        ],
+        "Kiếm thuật Tam Kiếm Phái đạt tới cực hạn, lực công tăng 25%, tỉ lệ bạo kích tăng 10%, bạo thương tăng 10%",
+        [
+         0
+        ],
+        0,
+        0,
+        "Tam Kiếm Phái",
+        [
+         1,
+         8
+        ],
+        2,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 1151523,
+       "values": [
+        115152,
+        2,
+        [
+         []
+        ],
+        1151521,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        "null",
+        [
+         [
+          11,
+          3500
+         ],
+         [
+          102,
+          1500
+         ],
+         [
+          106,
+          1000
+         ],
+         [
+          9,
+          10
+         ]
+        ],
+        "Kiếm thuật Tam Kiếm Phái đạt tới cực hạn, lực công tăng 35%, tỉ lệ bạo kích tăng 15%, bạo thương tăng 10%, tốc độ tăng 10",
+        [
+         0
+        ],
+        0,
+        0,
+        "Tam Kiếm Phái",
+        [
+         1,
+         101
+        ],
+        2,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 1151524,
+       "values": [
+        115152,
+        2,
+        [
+         []
+        ],
+        1151521,
+        4,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        "null",
+        [
+         [
+          11,
+          3500
+         ],
+         [
+          102,
+          1500
+         ],
+         [
+          106,
+          3000
+         ],
+         [
+          9,
+          10
+         ],
+         [
+          10,
+          400
+         ]
+        ],
+        "Kiếm thuật Tam Kiếm Phái đạt tới cực hạn, lực công tăng 35%, tỉ lệ bạo kích tăng 15%, bạo thương tăng 30%, tốc độ tăng 10, HP tăng 4%",
+        [
+         0
+        ],
+        0,
+        0,
+        "Tam Kiếm Phái",
+        [
+         1,
+         102
+        ],
+        2,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 1151525,
+       "values": [
+        115152,
+        2,
+        [
+         []
+        ],
+        1151521,
+        5,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        "null",
+        [
+         [
+          11,
+          3500
+         ],
+         [
+          102,
+          1500
+         ],
+         [
+          106,
+          3000
+         ],
+         [
+          9,
+          10
+         ],
+         [
+          10,
+          800
+         ]
+        ],
+        "Kiếm thuật Tam Kiếm Phái đạt tới cực hạn, lực công tăng 35%, tỉ lệ bạo kích tăng 15%, bạo thương tăng 30%, tốc độ tăng 10, HP tăng 8%",
+        [
+         0
+        ],
+        0,
+        0,
+        "Tam Kiếm Phái",
+        [
+         1,
+         103
+        ],
+        2,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 1151526,
+       "values": [
+        115152,
+        2,
+        [
+         []
+        ],
+        1151521,
+        6,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        "null",
+        [
+         [
+          11,
+          3500
+         ],
+         [
+          102,
+          1500
+         ],
+         [
+          106,
+          3000
+         ],
+         [
+          9,
+          10
+         ],
+         [
+          10,
+          1200
+         ]
+        ],
+        "Kiếm thuật Tam Kiếm Phái đạt tới cực hạn, lực công tăng 35%, tỉ lệ bạo kích tăng 15%, bạo thương tăng 30%, tốc độ tăng 10, HP tăng 12%",
+        [
+         0
+        ],
+        0,
+        0,
+        "Tam Kiếm Phái",
+        [
+         1,
+         104
+        ],
+        2,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 1151527,
+       "values": [
+        115152,
+        2,
+        [
+         []
+        ],
+        1151521,
+        7,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        "null",
+        [
+         [
+          11,
+          3500
+         ],
+         [
+          102,
+          1500
+         ],
+         [
+          106,
+          3000
+         ],
+         [
+          9,
+          10
+         ],
+         [
+          10,
+          1600
+         ]
+        ],
+        "Kiếm thuật Tam Kiếm Phái đạt tới cực hạn, lực công tăng 35%, tỉ lệ bạo kích tăng 15%, bạo thương tăng 30%, tốc độ tăng 10, HP tăng 16%",
+        [
+         0
+        ],
+        0,
+        0,
+        "Tam Kiếm Phái",
+        [
+         1,
+         105
+        ],
+        2,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 1151528,
+       "values": [
+        115152,
+        2,
+        [
+         []
+        ],
+        1151521,
+        8,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        "null",
+        [
+         [
+          11,
+          3500
+         ],
+         [
+          102,
+          1500
+         ],
+         [
+          106,
+          3000
+         ],
+         [
+          9,
+          10
+         ],
+         [
+          10,
+          2000
+         ]
+        ],
+        "Kiếm thuật Tam Kiếm Phái đạt tới cực hạn, lực công tăng 35%, tỉ lệ bạo kích tăng 15%, bạo thương tăng 30%, tốc độ tăng 10, HP tăng 20%",
+        [
+         0
+        ],
+        0,
+        0,
+        "Tam Kiếm Phái",
+        [
+         1,
+         0
+        ],
+        2,
+        0,
+        10000
+       ]
+      }
+     ]
+    },
+    {
+     "groupId": 115153,
+     "referenceId": 115153,
+     "levels": [
+      {
+       "tableKey": 1151531,
+       "values": [
+        115153,
+        2,
+        [
+         []
+        ],
+        1151531,
+        1,
+        2,
+        2,
+        1,
+        3,
+        2,
+        3,
+        0,
+        "$4#11515310&11515310",
+        [],
+        "Zoro xoay kiếm lướt xuyên một hàng ngang phe địch gây 170% S.Thương vật lý, có 60% tỉ lệ kèm {Mất HP} gây sát thương bằng 40% lực công mỗi lượt, duy trì 2 lượt",
+        [
+         21
+        ],
+        0,
+        0,
+        "Tam Thiên Thế Giới",
+        [
+         3,
+         6
+        ],
+        3,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 1151532,
+       "values": [
+        115153,
+        2,
+        [
+         []
+        ],
+        1151531,
+        2,
+        2,
+        2,
+        1,
+        3,
+        2,
+        3,
+        0,
+        "$4#11515320&11515320",
+        [],
+        "Zoro xoay kiếm lướt xuyên một hàng ngang phe địch gây 204% S.Thương vật lý, có 60% tỉ lệ kèm {Mất HP} gây sát thương bằng 40% lực công mỗi lượt, duy trì 2 lượt",
+        [
+         21
+        ],
+        0,
+        0,
+        "Tam Thiên Thế Giới",
+        [
+         3,
+         9
+        ],
+        3,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 1151533,
+       "values": [
+        115153,
+        2,
+        [
+         []
+        ],
+        1151531,
+        3,
+        2,
+        2,
+        1,
+        3,
+        2,
+        3,
+        0,
+        "$4#11515330&11515330",
+        [],
+        "Zoro xoay kiếm lướt xuyên một hàng ngang phe địch gây 245% S.Thương vật lý, có 60% tỉ lệ kèm {Mất HP} gây sát thương bằng 40% lực công mỗi lượt, duy trì 2 lượt",
+        [
+         21
+        ],
+        0,
+        0,
+        "Tam Thiên Thế Giới",
+        [
+         3,
+         101
+        ],
+        3,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 1151534,
+       "values": [
+        115153,
+        2,
+        [
+         []
+        ],
+        1151531,
+        4,
+        2,
+        2,
+        1,
+        3,
+        2,
+        3,
+        0,
+        "$4#11515340&11515340",
+        [],
+        "Zoro xoay kiếm lướt xuyên một hàng ngang phe địch gây 254.8% S.Thương vật lý, có 60% tỉ lệ kèm {Mất HP} gây sát thương bằng 40% lực công mỗi lượt, duy trì 2 lượt",
+        [
+         21
+        ],
+        0,
+        0,
+        "Tam Thiên Thế Giới",
+        [
+         3,
+         102
+        ],
+        3,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 1151535,
+       "values": [
+        115153,
+        2,
+        [
+         []
+        ],
+        1151531,
+        5,
+        2,
+        2,
+        1,
+        3,
+        2,
+        3,
+        0,
+        "$4#11515350&11515350",
+        [],
+        "Zoro xoay kiếm lướt xuyên một hàng ngang phe địch gây 264.6% S.Thương vật lý, có 60% tỉ lệ kèm {Mất HP} gây sát thương bằng 40% lực công mỗi lượt, duy trì 2 lượt",
+        [
+         21
+        ],
+        0,
+        0,
+        "Tam Thiên Thế Giới",
+        [
+         3,
+         103
+        ],
+        3,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 1151536,
+       "values": [
+        115153,
+        2,
+        [
+         []
+        ],
+        1151531,
+        6,
+        2,
+        2,
+        1,
+        3,
+        2,
+        3,
+        0,
+        "$4#11515360&11515360",
+        [],
+        "Zoro xoay kiếm lướt xuyên một hàng ngang phe địch gây 274.4% S.Thương vật lý, có 60% tỉ lệ kèm {Mất HP} gây sát thương bằng 40% lực công mỗi lượt, duy trì 2 lượt",
+        [
+         21
+        ],
+        0,
+        0,
+        "Tam Thiên Thế Giới",
+        [
+         3,
+         104
+        ],
+        3,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 1151537,
+       "values": [
+        115153,
+        2,
+        [
+         []
+        ],
+        1151531,
+        7,
+        2,
+        2,
+        1,
+        3,
+        2,
+        3,
+        0,
+        "$4#11515370&11515370",
+        [],
+        "Zoro xoay kiếm lướt xuyên một hàng ngang phe địch gây 284.2% S.Thương vật lý, có 60% tỉ lệ kèm {Mất HP} gây sát thương bằng 40% lực công mỗi lượt, duy trì 2 lượt",
+        [
+         21
+        ],
+        0,
+        0,
+        "Tam Thiên Thế Giới",
+        [
+         3,
+         105
+        ],
+        3,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 1151538,
+       "values": [
+        115153,
+        2,
+        [
+         []
+        ],
+        1151531,
+        8,
+        2,
+        2,
+        1,
+        3,
+        2,
+        3,
+        0,
+        "$4#11515380&11515380",
+        [],
+        "Zoro xoay kiếm lướt xuyên một hàng ngang phe địch gây 294% S.Thương vật lý, có 60% tỉ lệ kèm {Mất HP} gây sát thương bằng 40% lực công mỗi lượt, duy trì 2 lượt",
+        [
+         21
+        ],
+        0,
+        0,
+        "Tam Thiên Thế Giới",
+        [
+         3,
+         0
+        ],
+        3,
+        0,
+        10000
+       ]
+      }
+     ]
+    },
+    {
+     "groupId": 115154,
+     "referenceId": 115154,
+     "levels": [
+      {
+       "tableKey": 1151541,
+       "values": [
+        115154,
+        2,
+        [
+         []
+        ],
+        1151541,
+        1,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        "null",
+        [
+         [
+          109,
+          500
+         ]
+        ],
+        "Zoro phủ Haki Vũ Trang lên ba thanh kiếm, sát thương tăng 5%, sát thương lên mục tiêu đang {Mất HP} tăng 10%",
+        [
+         21
+        ],
+        0,
+        0,
+        "Haki Vũ Trang",
+        [
+         5,
+         6
+        ],
+        4,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 1151542,
+       "values": [
+        115154,
+        2,
+        [
+         []
+        ],
+        1151541,
+        2,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        "null",
+        [
+         [
+          109,
+          1000
+         ]
+        ],
+        "Zoro phủ Haki Vũ Trang lên ba thanh kiếm, sát thương tăng 10%, sát thương lên mục tiêu đang {Mất HP} tăng 15%",
+        [
+         21
+        ],
+        0,
+        0,
+        "Haki Vũ Trang",
+        [
+         5,
+         10
+        ],
+        4,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 1151543,
+       "values": [
+        115154,
+        2,
+        [
+         []
+        ],
+        1151541,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        "null",
+        [
+         [
+          109,
+          1500
+         ]
+        ],
+        "Zoro phủ Haki Vũ Trang lên ba thanh kiếm, sát thương tăng 15%, sát thương lên mục tiêu đang {Mất HP} tăng 20%",
+        [
+         21
+        ],
+        0,
+        0,
+        "Haki Vũ Trang",
+        [
+         5,
+         101
+        ],
+        4,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 1151544,
+       "values": [
+        115154,
+        2,
+        [
+         []
+        ],
+        1151541,
+        4,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        "null",
+        [
+         [
+          109,
+          1600
+         ]
+        ],
+        "Zoro phủ Haki Vũ Trang lên ba thanh kiếm, sát thương tăng 16%, sát thương lên mục tiêu đang {Mất HP} tăng 20%",
+        [
+         21
+        ],
+        0,
+        0,
+        "Haki Vũ Trang",
+        [
+         5,
+         102
+        ],
+        4,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 1151545,
+       "values": [
+        115154,
+        2,
+        [
+         []
+        ],
+        1151541,
+        5,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        "null",
+        [
+         [
+          109,
+          1700
+         ]
+        ],
+        "Zoro phủ Haki Vũ Trang lên ba thanh kiếm, sát thương tăng 17%, sát thương lên mục tiêu đang {Mất HP} tăng 20%",
+        [
+         21
+        ],
+        0,
+        0,
+        "Haki Vũ Trang",
+        [
+         5,
+         103
+        ],
+        4,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 1151546,
+       "values": [
+        115154,
+        2,
+        [
+         []
+        ],
+        1151541,
+        6,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        "null",
+        [
+         [
+          109,
+          1800
+         ]
+        ],
+        "Zoro phủ Haki Vũ Trang lên ba thanh kiếm, sát thương tăng 18%, sát thương lên mục tiêu đang {Mất HP} tăng 20%",
+        [
+         21
+        ],
+        0,
+        0,
+        "Haki Vũ Trang",
+        [
+         5,
+         104
+        ],
+        4,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 1151547,
+       "values": [
+        115154,
+        2,
+        [
+         []
+        ],
+        1151541,
+        7,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        "null",
+        [
+         [
+          109,
+          1900
+         ]
+        ],
+        "Zoro phủ Haki Vũ Trang lên ba thanh kiếm, sát thương tăng 19%, sát thương lên mục tiêu đang {Mất HP} tăng 20%",
+        [
+         21
+        ],
+        0,
+        0,
+        "Haki Vũ Trang",
+        [
+         5,
+         105
+        ],
+        4,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 1151548,
+       "values": [
+        115154,
+        2,
+        [
+         []
+        ],
+        1151541,
+        8,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        "null",
+        [
+         [
+          109,
+          2100
+         ]
+        ],
+        "Zoro phủ Haki Vũ Trang lên ba thanh kiếm, sát thương tăng 21%, sát thương lên mục tiêu đang {Mất HP} tăng 20%",
+        [
+         21
+        ],
+        0,
+        0,
+        "Haki Vũ Trang",
         [
          5,
          0
@@ -77019,6 +78506,1417 @@
         0,
         0,
         "Banned",
+        [
+         5,
+         0
+        ],
+        4,
+        0,
+        10000
+       ]
+      }
+     ]
+    }
+   ],
+   "extraSkills": []
+  },
+  {
+   "id": 51518,
+   "source": {
+    "s_Name": "Uzumaki Naruto",
+    "s_Describe": "Thẻ 5 Sao (Ám) Thần Cấp",
+    "HeroRace": 5,
+    "HeroType": 1,
+    "s_HeroTypeInfo": "Chiến Binh (Truy kích)",
+    "s_HeroTypeShow": "Chiến Binh",
+    "HeroGroup": 51518,
+    "InitialStar": 5,
+    "StarID": 51518,
+    "BreakID": 51518,
+    "NormalAttID": 515180,
+    "u_SkillID": [
+     515181,
+     515182,
+     515183,
+     515184
+    ],
+    "u_ExtraSkillID": [],
+    "RacialLife": 1247100,
+    "RacialAtt": 250000,
+    "RacialDef": 65327,
+    "RacialSpeed": 56718,
+    "u_InitialAttribute": [
+     [
+      2,
+      880
+     ],
+     [
+      3,
+      170
+     ],
+     [
+      4,
+      50
+     ],
+     [
+      5,
+      112
+     ],
+     [
+      105,
+      10000
+     ],
+     [
+      106,
+      15000
+     ]
+    ],
+    "s_BossShow": "Chiêu mộ",
+    "u_Equip": [
+     4001,
+     4002,
+     4003,
+     4004
+    ],
+    "u_Rune": [
+     [
+      7001,
+      100,
+      0
+     ],
+     [
+      7001,
+      0,
+      7
+     ]
+    ],
+    "u_Talent": [
+     [
+      9001,
+      6
+     ],
+     [
+      9001,
+      13
+     ],
+     [
+      9002,
+      19
+     ]
+    ],
+    "Voice": 51518,
+    "Maxlv": 999,
+    "u_Sacrifice": [
+     [
+      8001,
+      1000
+     ],
+     [
+      1001,
+      50
+     ]
+    ],
+    "u_PositionLoop": [
+     1,
+     3,
+     1,
+     0
+    ],
+    "SkinId": 0,
+    "IsCoreHero": 1,
+    "Quality": 19,
+    "Sequence": 515181,
+    "AidProject": 1005,
+    "SpecialCase": 0,
+    "s_ShowQuality": "18"
+   },
+   "normalAttack": {
+    "groupId": 515180,
+    "referenceId": 515180,
+    "levels": [
+     {
+      "tableKey": 5151801,
+      "values": [
+       515180,
+       2,
+       [
+        []
+       ],
+       10002,
+       1,
+       1,
+       1,
+       1,
+       0,
+       1,
+       0,
+       0,
+       "$2#51518010",
+       [],
+       "Uzumaki Naruto",
+       [
+        0
+       ],
+       0,
+       0,
+       "Đánh Thường",
+       [
+        0,
+        0
+       ],
+       0,
+       0,
+       10000
+      ]
+     }
+    ]
+   },
+   "skills": [
+    {
+     "groupId": 515181,
+     "referenceId": 515181,
+     "levels": [
+      {
+       "tableKey": 5151811,
+       "values": [
+        515181,
+        2,
+        [
+         []
+        ],
+        5151811,
+        1,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        0,
+        "$24#51518110&51518110",
+        [],
+        "Gây 185% ST vật lý lên kẻ địch có HP thấp nhất, lần tấn công này bỏ qua 10% phòng thủ cho mục tiêu",
+        [
+         0
+        ],
+        0,
+        0,
+        "Rasengan",
+        [
+         0,
+         6
+        ],
+        1,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 5151812,
+       "values": [
+        515181,
+        2,
+        [
+         []
+        ],
+        5151811,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        0,
+        "$24#51518120&51518120",
+        [],
+        "Gây 220% ST vật lý lên kẻ địch có HP thấp nhất, lần tấn công này bỏ qua 20% phòng thủ cho mục tiêu",
+        [
+         0
+        ],
+        0,
+        0,
+        "Rasengan",
+        [
+         0,
+         7
+        ],
+        1,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 5151813,
+       "values": [
+        515181,
+        2,
+        [
+         []
+        ],
+        5151811,
+        3,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        0,
+        "$24#51518130&51518130",
+        [],
+        "Gây 260% ST vật lý lên kẻ địch có HP thấp nhất, lần tấn công này bỏ qua 30% phòng thủ cho mục tiêu, nếu tiêu diệt mục tiêu, thì dùng 50% lực công để phát động truy kích đặc thù, gây ST vật lý bằng nữa hệ số kỹ năng hiện tại",
+        [
+         0
+        ],
+        0,
+        0,
+        "Rasengan",
+        [
+         0,
+         101
+        ],
+        1,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 5151814,
+       "values": [
+        515181,
+        2,
+        [
+         []
+        ],
+        5151811,
+        4,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        0,
+        "$24#51518140&51518140",
+        [],
+        "Gây 270% ST vật lý lên kẻ địch có HP thấp nhất, lần tấn công này bỏ qua 30% phòng thủ cho mục tiêu, nếu tiêu diệt mục tiêu, thì dùng 50% lực công để phát động truy kích đặc thù, gây ST vật lý bằng nữa hệ số kỹ năng hiện tại",
+        [
+         0
+        ],
+        0,
+        0,
+        "Rasengan",
+        [
+         0,
+         102
+        ],
+        1,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 5151815,
+       "values": [
+        515181,
+        2,
+        [
+         []
+        ],
+        5151811,
+        5,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        0,
+        "$24#51518150&51518150",
+        [],
+        "Gây 280% ST vật lý lên kẻ địch có HP thấp nhất, lần tấn công này bỏ qua 30% phòng thủ cho mục tiêu, nếu tiêu diệt mục tiêu, thì dùng 50% lực công để phát động truy kích đặc thù, gây ST vật lý bằng nữa hệ số kỹ năng hiện tại",
+        [
+         0
+        ],
+        0,
+        0,
+        "Rasengan",
+        [
+         0,
+         103
+        ],
+        1,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 5151816,
+       "values": [
+        515181,
+        2,
+        [
+         []
+        ],
+        5151811,
+        6,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        0,
+        "$24#51518160&51518160",
+        [],
+        "Gây 291% ST vật lý lên kẻ địch có HP thấp nhất, lần tấn công này bỏ qua 30% phòng thủ cho mục tiêu, nếu tiêu diệt mục tiêu, thì dùng 50% lực công để phát động truy kích đặc thù, gây ST vật lý bằng nữa hệ số kỹ năng hiện tại",
+        [
+         0
+        ],
+        0,
+        0,
+        "Rasengan",
+        [
+         0,
+         104
+        ],
+        1,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 5151817,
+       "values": [
+        515181,
+        2,
+        [
+         []
+        ],
+        5151811,
+        7,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        0,
+        "$24#51518170&51518170",
+        [],
+        "Gây 301% ST vật lý lên kẻ địch có HP thấp nhất, lần tấn công này bỏ qua 30% phòng thủ cho mục tiêu, nếu tiêu diệt mục tiêu, thì dùng 50% lực công để phát động truy kích đặc thù, gây ST vật lý bằng nữa hệ số kỹ năng hiện tại",
+        [
+         0
+        ],
+        0,
+        0,
+        "Rasengan",
+        [
+         0,
+         105
+        ],
+        1,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 5151818,
+       "values": [
+        515181,
+        2,
+        [
+         []
+        ],
+        5151811,
+        8,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        0,
+        "$24#51518180&51518180",
+        [],
+        "Gây 312% ST vật lý lên kẻ địch có HP thấp nhất, lần tấn công này bỏ qua 30% phòng thủ cho mục tiêu, nếu tiêu diệt mục tiêu, thì dùng 50% lực công để phát động truy kích đặc thù, gây ST vật lý bằng nữa hệ số kỹ năng hiện tại",
+        [
+         0
+        ],
+        0,
+        0,
+        "Rasengan",
+        [
+         0,
+         0
+        ],
+        1,
+        0,
+        10000
+       ]
+      }
+     ]
+    },
+    {
+     "groupId": 515182,
+     "referenceId": 515182,
+     "levels": [
+      {
+       "tableKey": 5151821,
+       "values": [
+        515182,
+        2,
+        [
+         []
+        ],
+        5151821,
+        1,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        "null",
+        [
+         [
+          11,
+          2000
+         ],
+         [
+          102,
+          1000
+         ],
+         [
+          10,
+          1000
+         ]
+        ],
+        "HP tăng 10%, Công tăng 20%, bạo kích tăng 10%",
+        [
+         0
+        ],
+        0,
+        0,
+        "Áo Vĩ Thú",
+        [
+         1,
+         6
+        ],
+        2,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 5151822,
+       "values": [
+        515182,
+        2,
+        [
+         []
+        ],
+        5151821,
+        2,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        "null",
+        [
+         [
+          11,
+          3000
+         ],
+         [
+          102,
+          1500
+         ],
+         [
+          10,
+          1500
+         ]
+        ],
+        "HP tăng 15%, Công tăng 30%, bạo kích tăng 15%",
+        [
+         0
+        ],
+        0,
+        0,
+        "Áo Vĩ Thú",
+        [
+         1,
+         8
+        ],
+        2,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 5151823,
+       "values": [
+        515182,
+        2,
+        [
+         []
+        ],
+        5151821,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        "$32?51518230",
+        [
+         [
+          11,
+          4000
+         ],
+         [
+          102,
+          2000
+         ],
+         [
+          10,
+          2000
+         ]
+        ],
+        "HP tăng 20%, Công tăng 40%, bạo kích tăng 20%; Mỗi hiệp bản thân tăng 2% công và st vật lý",
+        [
+         0
+        ],
+        0,
+        0,
+        "Áo Vĩ Thú",
+        [
+         1,
+         101
+        ],
+        2,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 5151824,
+       "values": [
+        515182,
+        2,
+        [
+         []
+        ],
+        5151821,
+        4,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        "$32?51518230",
+        [
+         [
+          11,
+          4000
+         ],
+         [
+          102,
+          2000
+         ],
+         [
+          10,
+          2400
+         ]
+        ],
+        "HP tăng 24%, công tăng 40%, bạo kích tăng 20%; Mỗi hiệp bản thân tăng 2% công và st vật lý",
+        [
+         0
+        ],
+        0,
+        0,
+        "Áo Vĩ Thú",
+        [
+         1,
+         102
+        ],
+        2,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 5151825,
+       "values": [
+        515182,
+        2,
+        [
+         []
+        ],
+        5151821,
+        5,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        "$32?51518230",
+        [
+         [
+          11,
+          4000
+         ],
+         [
+          102,
+          2000
+         ],
+         [
+          10,
+          2800
+         ]
+        ],
+        "HP tăng 28%, công tăng 40%, bạo kích tăng 20%; Mỗi hiệp bản thân tăng 2% công và st vật lý",
+        [
+         0
+        ],
+        0,
+        0,
+        "Áo Vĩ Thú",
+        [
+         1,
+         103
+        ],
+        2,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 5151826,
+       "values": [
+        515182,
+        2,
+        [
+         []
+        ],
+        5151821,
+        6,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        "$32?51518230",
+        [
+         [
+          11,
+          4000
+         ],
+         [
+          102,
+          2000
+         ],
+         [
+          10,
+          3200
+         ]
+        ],
+        "HP tăng 32%, công tăng 40%, bạo kích tăng 20%; Mỗi hiệp bản thân tăng 2% công và st vật lý",
+        [
+         0
+        ],
+        0,
+        0,
+        "Áo Vĩ Thú",
+        [
+         1,
+         104
+        ],
+        2,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 5151827,
+       "values": [
+        515182,
+        2,
+        [
+         []
+        ],
+        5151821,
+        7,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        "$32?51518230",
+        [
+         [
+          11,
+          4000
+         ],
+         [
+          102,
+          2000
+         ],
+         [
+          10,
+          3600
+         ]
+        ],
+        "HP tăng 36%, công tăng 40%, bạo kích tăng 20%; Mỗi hiệp bản thân tăng 2% công và st vật lý",
+        [
+         0
+        ],
+        0,
+        0,
+        "Áo Vĩ Thú",
+        [
+         1,
+         105
+        ],
+        2,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 5151828,
+       "values": [
+        515182,
+        2,
+        [
+         []
+        ],
+        5151821,
+        8,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        "$32?51518230",
+        [
+         [
+          11,
+          4000
+         ],
+         [
+          102,
+          2000
+         ],
+         [
+          10,
+          4000
+         ]
+        ],
+        "HP tăng 40%, công tăng 40%, bạo kích tăng 20%; Mỗi hiệp bản thân tăng 2% công và st vật lý",
+        [
+         0
+        ],
+        0,
+        0,
+        "Áo Vĩ Thú",
+        [
+         1,
+         0
+        ],
+        2,
+        0,
+        10000
+       ]
+      }
+     ]
+    },
+    {
+     "groupId": 515183,
+     "referenceId": 515183,
+     "levels": [
+      {
+       "tableKey": 5151831,
+       "values": [
+        515183,
+        2,
+        [
+         []
+        ],
+        5151831,
+        1,
+        2,
+        2,
+        1,
+        2,
+        2,
+        3,
+        0,
+        "$19#51518310&51518310",
+        [],
+        "Gây 105% S.Thương vật lý cho toàn thể địch, 40% kèm trạng thái {Thiêu Đốt}, duy trì 3 lượt",
+        [
+         4
+        ],
+        0,
+        0,
+        "Bom Vĩ Thú",
+        [
+         3,
+         6
+        ],
+        3,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 5151832,
+       "values": [
+        515183,
+        2,
+        [
+         []
+        ],
+        5151831,
+        2,
+        2,
+        2,
+        1,
+        2,
+        2,
+        3,
+        0,
+        "$19#51518320&51518320",
+        [],
+        "Bạo thương tăng 10%, gây 127% S.Thương vật lý cho toàn thể địch, 50% kèm trạng thái {Thiêu Đốt}, duy trì 3 lượt",
+        [
+         4
+        ],
+        0,
+        0,
+        "Bom Vĩ Thú",
+        [
+         3,
+         9
+        ],
+        3,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 5151833,
+       "values": [
+        515183,
+        2,
+        [
+         []
+        ],
+        5151831,
+        3,
+        2,
+        2,
+        1,
+        2,
+        2,
+        3,
+        0,
+        "$19#51518330&51518330",
+        [],
+        "Bạo thương tăng 15%, gây 150% S.Thương vật lý cho toàn thể địch, 60% kèm trạng thái {Thiêu Đốt}, duy trì 3 lượt",
+        [
+         4
+        ],
+        0,
+        0,
+        "Bom Vĩ Thú",
+        [
+         3,
+         101
+        ],
+        3,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 5151834,
+       "values": [
+        515183,
+        2,
+        [
+         []
+        ],
+        5151831,
+        4,
+        2,
+        2,
+        1,
+        2,
+        2,
+        3,
+        0,
+        "$19#51518340&51518340",
+        [],
+        "Bạo thương tăng 20%, gây 156% S.Thương vật lý cho toàn thể địch, 62% kèm trạng thái {Thiêu Đốt}, duy trì 3 lượt",
+        [
+         4
+        ],
+        0,
+        0,
+        "Bom Vĩ Thú",
+        [
+         3,
+         102
+        ],
+        3,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 5151835,
+       "values": [
+        515183,
+        2,
+        [
+         []
+        ],
+        5151831,
+        5,
+        2,
+        2,
+        1,
+        2,
+        2,
+        3,
+        0,
+        "$19#51518350&51518350",
+        [],
+        "Bạo thương tăng 25%, gây 162% S.Thương vật lý cho toàn thể địch, 64% kèm trạng thái {Thiêu Đốt}, duy trì 3 lượt",
+        [
+         4
+        ],
+        0,
+        0,
+        "Bom Vĩ Thú",
+        [
+         3,
+         103
+        ],
+        3,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 5151836,
+       "values": [
+        515183,
+        2,
+        [
+         []
+        ],
+        5151831,
+        6,
+        2,
+        2,
+        1,
+        2,
+        2,
+        3,
+        0,
+        "$19#51518360&51518360",
+        [],
+        "Bạo thương tăng 30%, gây 168% S.Thương vật lý cho toàn thể địch, 67% kèm trạng thái {Thiêu Đốt}, duy trì 3 lượt",
+        [
+         4
+        ],
+        0,
+        0,
+        "Bom Vĩ Thú",
+        [
+         3,
+         104
+        ],
+        3,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 5151837,
+       "values": [
+        515183,
+        2,
+        [
+         []
+        ],
+        5151831,
+        7,
+        2,
+        2,
+        1,
+        2,
+        2,
+        3,
+        0,
+        "$19#51518370&51518370",
+        [],
+        "Bạo thương tăng 35%, gây 174% S.Thương vật lý cho toàn thể địch, 69% kèm trạng thái {Thiêu Đốt}, duy trì 3 lượt",
+        [
+         4
+        ],
+        0,
+        0,
+        "Bom Vĩ Thú",
+        [
+         3,
+         105
+        ],
+        3,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 5151838,
+       "values": [
+        515183,
+        2,
+        [
+         []
+        ],
+        5151831,
+        8,
+        2,
+        2,
+        1,
+        2,
+        2,
+        3,
+        0,
+        "$19#51518380&51518380",
+        [],
+        "Bạo thương tăng 40%, gây 180% S.Thương vật lý cho toàn thể địch, 72% kèm trạng thái {Thiêu Đốt}, duy trì 3 lượt",
+        [
+         4
+        ],
+        0,
+        0,
+        "Bom Vĩ Thú",
+        [
+         3,
+         0
+        ],
+        3,
+        0,
+        10000
+       ]
+      }
+     ]
+    },
+    {
+     "groupId": 515184,
+     "referenceId": 515184,
+     "levels": [
+      {
+       "tableKey": 5151841,
+       "values": [
+        515184,
+        2,
+        [
+         []
+        ],
+        5151841,
+        1,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        "$32?51518410",
+        [],
+        "Khi trận chiến bắt đầu, bản thân tăng tấn công 10%, 8% hút HP, 5% được trị liệu, duy trì cả trận chiến; Đồng đội phe ta tăng 10% công, duy trì cả trận chiến",
+        [
+         515184,
+         4
+        ],
+        0,
+        0,
+        "Trạng thái Tiên Nhân",
+        [
+         5,
+         6
+        ],
+        4,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 5151842,
+       "values": [
+        515184,
+        2,
+        [
+         []
+        ],
+        5151841,
+        2,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        "$32?51518420",
+        [],
+        "Khi trận chiến bắt đầu, bản thân tăng tấn công 15%, 8% hút HP, 8% được trị liệu, duy trì cả trận chiến; Đồng đội phe ta tăng 15% công, 3% được trị liệu, duy trì cả trận chiến; Gây cho toàn bộ địch trạng thái {Thiêu đốt}, duy trì 2 hiệp, không thể thanh tẩy",
+        [
+         515184,
+         4
+        ],
+        0,
+        0,
+        "Trạng thái Tiên Nhân",
+        [
+         5,
+         10
+        ],
+        4,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 5151843,
+       "values": [
+        515184,
+        2,
+        [
+         []
+        ],
+        5151841,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        "$32?51518430",
+        [],
+        "Khi trận chiến bắt đầu, bản thân tăng tấn công 20%, 10% hút HP, 10% được trị liệu, duy trì cả trận chiến; Đồng đội phe ta tăng 20% công, 5% được trị liệu, duy trì cả trận chiến; Gây cho toàn bộ địch trạng thái {Thiêu đốt}, duy trì 2 hiệp, không thể thanh tẩy",
+        [
+         515184,
+         4
+        ],
+        0,
+        0,
+        "Trạng thái Tiên Nhân",
+        [
+         5,
+         101
+        ],
+        4,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 5151844,
+       "values": [
+        515184,
+        2,
+        [
+         []
+        ],
+        5151841,
+        4,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        "$32?51518440",
+        [],
+        "Khi trận chiến bắt đầu, bản thân tăng tấn công 20.8%, 10.4% hút HP, 10.4% được trị liệu, duy trì cả trận chiến; Đồng đội phe ta tăng 20.8% công, 5.2% được trị liệu, duy trì cả trận chiến; Gây cho toàn bộ địch trạng thái {Thiêu đốt}, duy trì 2 hiệp, không thể thanh tẩy",
+        [
+         515184,
+         4
+        ],
+        0,
+        0,
+        "Trạng thái Tiên Nhân",
+        [
+         5,
+         102
+        ],
+        4,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 5151845,
+       "values": [
+        515184,
+        2,
+        [
+         []
+        ],
+        5151841,
+        5,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        "$32?51518450",
+        [],
+        "Khi trận chiến bắt đầu, bản thân tăng tấn công 21.6%, 10.8% hút HP, 10.8% được trị liệu, duy trì cả trận chiến; Đồng đội phe ta tăng 21.6% công, 5.4% được trị liệu, duy trì cả trận chiến; Gây cho toàn bộ địch trạng thái {Thiêu đốt}, duy trì 2 hiệp, không thể thanh tẩy",
+        [
+         515184,
+         4
+        ],
+        0,
+        0,
+        "Trạng thái Tiên Nhân",
+        [
+         5,
+         103
+        ],
+        4,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 5151846,
+       "values": [
+        515184,
+        2,
+        [
+         []
+        ],
+        5151841,
+        6,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        "$32?51518460",
+        [],
+        "Khi trận chiến bắt đầu, bản thân tăng tấn công 22.4%, 11.2% hút HP, 11.2% được trị liệu, duy trì cả trận chiến; Đồng đội phe ta tăng 22.4% công, 5.6% được trị liệu, duy trì cả trận chiến; Gây cho toàn bộ địch trạng thái {Thiêu đốt}, duy trì 2 hiệp, không thể thanh tẩy",
+        [
+         515184,
+         4
+        ],
+        0,
+        0,
+        "Trạng thái Tiên Nhân",
+        [
+         5,
+         104
+        ],
+        4,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 5151847,
+       "values": [
+        515184,
+        2,
+        [
+         []
+        ],
+        5151841,
+        7,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        "$32?51518470",
+        [],
+        "Khi trận chiến bắt đầu, bản thân tăng tấn công 23.2%, 11.6% hút HP, 11.6% được trị liệu, duy trì cả trận chiến; Đồng đội phe ta tăng 23.2% công, 5.8% được trị liệu, duy trì cả trận chiến; Gây cho toàn bộ địch trạng thái {Thiêu đốt}, duy trì 2 hiệp, không thể thanh tẩy",
+        [
+         515184,
+         4
+        ],
+        0,
+        0,
+        "Trạng thái Tiên Nhân",
+        [
+         5,
+         105
+        ],
+        4,
+        0,
+        10000
+       ]
+      },
+      {
+       "tableKey": 5151848,
+       "values": [
+        515184,
+        2,
+        [
+         []
+        ],
+        5151841,
+        8,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        "$32?51518480",
+        [],
+        "Khi trận chiến bắt đầu, bản thân tăng tấn công 24%, 12% hút HP, 12% được trị liệu, duy trì cả trận chiến; Đồng đội phe ta tăng 24% công, 6% được trị liệu, duy trì cả trận chiến; Gây cho toàn bộ địch trạng thái {Thiêu đốt}, duy trì 2 hiệp, không thể thanh tẩy",
+        [
+         515184,
+         4
+        ],
+        0,
+        0,
+        "Trạng thái Tiên Nhân",
         [
          5,
          0

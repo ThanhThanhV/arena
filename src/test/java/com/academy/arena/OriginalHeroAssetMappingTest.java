@@ -34,10 +34,10 @@ class OriginalHeroAssetMappingTest {
             catalog = mapper.readTree(input);
         }
 
-        assertEquals(97, catalog.path("heroCount").asInt());
+        assertEquals(99, catalog.path("heroCount").asInt());
         JsonNode heroes = catalog.path("heroes");
         assertTrue(heroes.isArray());
-        assertEquals(97, heroes.size());
+        assertEquals(99, heroes.size());
         Path apkRoot = configuredApkRoot();
         Assumptions.assumeTrue(apkRoot != null && Files.isDirectory(apkRoot.resolve("res")),
                 "Set academy.classic.game-dir or ACADEMY_CLASSIC_GAME_DIR to the extracted APK assets directory.");
@@ -94,12 +94,12 @@ class OriginalHeroAssetMappingTest {
             }
         }
 
-        assertEquals(97, heroIds.size());
-        assertEquals(95, defaultSpineCount);
-        assertEquals(96, headCount);
-        assertEquals(96, drawCount);
-        assertEquals(128, modelVariantCount);
-        assertEquals(126, availableModelVariantCount);
+        assertEquals(99, heroIds.size());
+        assertEquals(97, defaultSpineCount);
+        assertEquals(98, headCount);
+        assertEquals(98, drawCount);
+        assertEquals(129, modelVariantCount);
+        assertEquals(127, availableModelVariantCount);
 
         JsonNode bossGuild = findHero(heroes, 52512);
         assertFalse(bossGuild.path("modelAvailable").asBoolean());
@@ -110,6 +110,11 @@ class OriginalHeroAssetMappingTest {
         assertFalse(gojo.path("modelAvailable").asBoolean());
         assertTrue(gojo.path("headAvailable").asBoolean());
         assertTrue(gojo.path("drawAvailable").asBoolean());
+
+        JsonNode zoro = findHero(heroes, 11515);
+        assertTrue(zoro.path("modelAvailable").asBoolean());
+        assertTrue(zoro.path("headAvailable").asBoolean());
+        assertTrue(zoro.path("drawAvailable").asBoolean());
 
         JsonNode sharedModelHero = findHero(heroes, 12408);
         assertEquals("114071", sharedModelHero.path("modelId").asText());

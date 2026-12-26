@@ -23,6 +23,8 @@ class ResonanceServiceTest {
     @Autowired
     private PlayerBootstrapService bootstrapService;
     @Autowired
+    private com.academy.arena.service.OriginalRewardService rewardService;
+    @Autowired
     private PlayerProfileRepository playerRepo;
     @Autowired
     private OriginalHeroInstanceRepository heroRepo;
@@ -62,7 +64,7 @@ class ResonanceServiceTest {
         ResonanceOverviewDto ov = resonanceService.getOverview();
         assertEquals(6, ov.pillarCount());
         assertEquals(80, ov.resonanceLevel(), "Cấp Cộng Hưởng phải bằng cấp thấp nhất trong 6 trụ (80)");
-        assertEquals(6, ov.unlockedSlots());
+        assertEquals(1, ov.unlockedSlots(), "TAB_Resonance[1] miễn phí, các ô sau mở bằng Đá Cộng Hưởng");
         assertEquals(1, ov.candidates().size());
         assertEquals(trainee.getId(), ov.candidates().get(0).instanceId());
 
@@ -80,9 +82,12 @@ class ResonanceServiceTest {
         assertEquals(1, restored.getLevel());
         assertEquals(0, restored.getBreakthrough());
 
-        // Mở khóa thêm ô #7 bằng 500 Kim Cương
+        // Ô 2 cần 40 Đá Cộng Hưởng; không đủ thì không mở được, không trừ Kim Cương
+        assertThrows(IllegalStateException.class, () -> resonanceService.unlockNextSlot());
+        rewardService.addStack(player.getId(), 1014, 40L);
         ResonanceOverviewDto afterUnlock = resonanceService.unlockNextSlot();
-        assertEquals(7, afterUnlock.unlockedSlots());
-        assertEquals(1500L, afterUnlock.playerGems());
+        assertEquals(2, afterUnlock.unlockedSlots());
+        assertEquals(0L, afterUnlock.playerResonanceStones());
+        assertEquals(2000L, afterUnlock.playerGems());
     }
 }

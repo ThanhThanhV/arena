@@ -1384,6 +1384,7 @@ export async function openNativeAttributePopup(hero, progression, sourceData) {
     ensurePopupCss();
     const ui = await openHvbvScreen('UIMyHeroAttribute');
     const cs = progression?.computedStats || {};
+    const extra = cs.extra || {}; // HeroStatsDto.Extra
     const attrs = progression?.attributes || {};
     const initAttrs = new Map(
         (sourceData?.source?.u_InitialAttribute || [])
@@ -1402,14 +1403,11 @@ export async function openNativeAttributePopup(hero, progression, sourceData) {
         const nm = row.querySelector('[data-n="Text_att_name"]') || row.querySelector('[data-n^="Panel_att_name"]');
         if (nm) {
             nm.textContent = label;
-            nm.style.color = '#fff4d6';
             nm.style.fontSize = '18px';
         }
         const vl = row.querySelector('[data-n="Text_att_num"]');
         if (vl) {
             vl.textContent = val;
-            vl.style.color = '#fff4c2';
-            vl.style.textShadow = '0 1px 3px #000';
             vl.style.fontSize = '18px';
         }
     };
@@ -1422,9 +1420,9 @@ export async function openNativeAttributePopup(hero, progression, sourceData) {
 
     const bgCard = ui.el('Image_Sure_Gg');
     if (bgCard) {
-        // Thu gọn chiều cao khung từ 897px → 496px vừa đúng 2 phần Cơ bản + Đặc biệt, nền kem đặc tránh xuyên thấu
+        // Thu gọn chiều cao khung từ 897px → 584px vừa đúng 2 phần Cơ bản + Đặc biệt, nền kem đặc tránh xuyên thấu
         const topEdge = (parseFloat(bgCard.style.bottom) || 230.8) + (parseFloat(bgCard.style.height) || 897);
-        const newH = 496;
+        const newH = 584;
         bgCard.style.height = `${newH}px`;
         bgCard.style.bottom = `${topEdge - newH}px`;
         bgCard.style.backgroundColor = '#f4f1df';
@@ -1467,15 +1465,36 @@ export async function openNativeAttributePopup(hero, progression, sourceData) {
     fillRow('Panel_att_102', 102, 'Bạo kích', pct(cs.critRate));
     fillRow('Panel_att_103', 103, 'Kháng bạo', pct(cs.critResist));
     fillRow('Panel_att_106', 106, 'ST Bạo kích', pct(cs.critDamage ?? 1.5));
-    fillRow('Panel_att_120', 103, 'Kháng ST Bạo', pct(cs.critDamageResist));
+    fillRow('Panel_att_120', 120, 'Kháng ST Bạo', pct(extra.critGuard));
     fillRow('Panel_att_109', 109, 'Tăng ST', pct(cs.damageBonus));
     fillRow('Panel_att_110', 110, 'Miễn thương', pct(cs.damageReduction));
-    fillRow('Panel_att_107', 108, 'Khống chế', pct(cs.controlRate));
-    fillRow('Panel_att_108', 108, 'Kháng KC', pct(cs.controlResist));
+    fillRow('Panel_att_107', 108, 'Khống chế', pct(cs.effectHit));
+    fillRow('Panel_att_108', 108, 'Kháng KC', pct(cs.effectResist));
     fillRow('Panel_att_105', 105, 'Chính xác', pct(cs.accuracy ?? 1.0));
-    fillRow('Panel_att_104', 104, 'Né tránh', pct(cs.dodgeRate));
-    fillRow('Panel_att_111', 111, 'Hiệu ứng trị liệu', pct(cs.healingBonus));
-    fillRow('Panel_att_112', 111, 'Được trị liệu', pct(cs.healingReceivedBonus));
+    fillRow('Panel_att_104', 104, 'Né tránh', pct(cs.dodge));
+    fillRow('Panel_att_111', 111, 'Hiệu ứng trị liệu', pct(cs.healBonus));
+    fillRow('Panel_att_112', 112, 'Được trị liệu', pct(extra.healReceived));
+
+    // Ô 14, 15 (Tăng ST vật lý / ma pháp) đang gộp vào Tăng ST nên ẩn; dồn ba dòng phòng thủ vào hai hàng cuối
+    const [left, right] = ['Panel_att_111', 'Panel_att_112'].map(n => ui.el(n)?.style.left);
+    [['Panel_att_16', left, 'Panel_att_14'], ['Panel_att_17', right, 'Panel_att_14'], ['Panel_att_127', left, 'Panel_att_15']].forEach(([n, x, rowOf]) => {
+        const el = ui.el(n);
+        if (!el || !ui.el(rowOf)) return;
+        el.style.left = x;
+        el.style.bottom = ui.el(rowOf).style.bottom;
+    });
+    fillRow('Panel_att_16', 114, 'Miễn vật lý', pct(extra.physReduction));
+    fillRow('Panel_att_17', 114, 'Miễn ma pháp', pct(extra.magicReduction));
+    fillRow('Panel_att_127', 127, 'Phòng ST khác thường', num(extra.abnormalGuard));
+    // Tên dài hơn nửa bảng nên dòng này trải hết hai cột
+    const wide = ui.el('Panel_att_127');
+    const bg = wide?.querySelector('[data-n="Image_att_bg"]');
+    const val127 = wide?.querySelector('[data-n="Text_att_num"]');
+    if (bg && val127) {
+        const span = parseFloat(right) - parseFloat(left);
+        bg.style.width = `${parseFloat(bg.style.width) + span}px`;
+        val127.style.left = `${parseFloat(val127.style.left) + span}px`;
+    }
 
     ui.click('Button_explain', () => showToast(`${hero?.originalName || hero?.name || 'Anh Hùng'}: Thuộc tính tổng hợp từ cấp, sao, trang bị, ấn ký, thiên phú và bảo khí.`));
 }

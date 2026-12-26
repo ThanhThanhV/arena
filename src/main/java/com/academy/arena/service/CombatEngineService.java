@@ -478,6 +478,8 @@ public class CombatEngineService {
             triggerExclusiveRoundStart(round, activePlayerUnits, activeEnemyUnits, events);
             HeroPassiveEngine.roundStart(round, activePlayerUnits, activeEnemyUnits, events);
             HeroPassiveEngine.roundStart(round, activeEnemyUnits, activePlayerUnits, events);
+            narutoRoundStart(round, activePlayerUnits, activeEnemyUnits, rng, events);
+            narutoRoundStart(round, activeEnemyUnits, activePlayerUnits, rng, events);
             TreasureSuitKit.roundStart(round, activePlayerUnits, events);
             TreasureSuitKit.roundStart(round, activeEnemyUnits, events);
             RunRelicKit.roundStart(round, activePlayerUnits, rng, events);
@@ -722,13 +724,14 @@ public class CombatEngineService {
         due.forEach((u, curses) -> burstCurses(round, u, curses, false, rng, events));
     }
 
-    /** Mỗi lớp một phần sát thương, gộp thành một lần hiện; không tính thủ và bạo kích, được Kết Giới Linh Hồn chia (report_1068). */
+    /** Mỗi lớp một phần sát thương, gộp thành một lần hiện; không tính thủ và bạo kích, chịu Miễn thương chung, được Kết Giới Linh Hồn chia (report_1068). */
     private void tickDamageOverTime(int round, CombatUnit unit, StatusEffectType type, Random rng, List<BattleEventDto> events) {
         CombatUnit.ActiveStatus dot = unit.getStatus(type);
         int stacks = Math.max(1, dot.getStacks());
         double kirito = type == StatusEffectType.BLEED ? HeroPassiveEngine.bleedTickBonus(unit) : 0.0;
         double raw = (dot.getValue() * stacks + kirito) * unit.getDamageTakenMultiplier()
-                * (1.0 - unit.talentSecondary(TalentCode.TENACITY)) - unit.getAbnormalGuard();
+                * unit.getAbnormalDamageReductionMultiplier()
+                * (1.0 - unit.talentSecondary(TalentCode.TENACITY)) * unit.getAbnormalTakenMultiplier();
         CombatUnit source = dot.getSourceUnit();
         if (source != null) unit.setLastAttacker(source);
         List<BattleEventDto> shared = new ArrayList<>(); // phần chia, phản ứng của người gánh: ghi ngay sau đòn gốc
@@ -1583,9 +1586,10 @@ public class CombatEngineService {
                 StatusEffectType applied = null;
                 long appliedShieldAmt = 0L;
                 if (teamShieldAppliedInSupportLoop && supportTeamShieldVal > 0L) {
-                    target.applyShield(supportTeamShieldVal, supportTeamShieldDur);
-                    appliedShieldAmt = supportTeamShieldVal;
-                    applied = StatusEffectType.SHIELD;
+                    if (target.applyShield(supportTeamShieldVal, supportTeamShieldDur)) {
+                        appliedShieldAmt = supportTeamShieldVal;
+                        applied = StatusEffectType.SHIELD;
+                    }
                 }
                 if (skill.effectType() != null && skill.effectType().isBuff()
                         && !(skill.effectType() == StatusEffectType.SHIELD && skill.grantsTeamShield())
@@ -1596,8 +1600,7 @@ public class CombatEngineService {
                                     : actor.getEffectiveAtk() * skill.effectPower()
                                             * StatCalculatorService.getSkillLevelMultiplier(actor.getSkillLevel()) * effectScale)
                             : skill.effectPower() * effectScale;
-                    target.applyStatus(skill.effectType(), skill.effectDuration(), val);
-                    if (applied == null) {
+                    if (target.applyStatus(skill.effectType(), skill.effectDuration(), val) && applied == null) {
                         applied = skill.effectType();
                     }
                 }
@@ -2348,7 +2351,7 @@ public class CombatEngineService {
         if (g <= 0 || !actor.isAlive() || rng.nextDouble() >= TalentCode.CLEAR_HEART.getPrimaryValue(g)) {
             return;
         }
-        List<CombatUnit> debuffed = allies.stream().filter(a -> a.isAlive() && a.hasAnyDebuff()).toList();
+        List<CombatUnit> debuffed = allies.stream().filter(a -> a.isAlive() && a.hasCleansableDebuff()).toList();
         if (debuffed.isEmpty()) {
             return;
         }
@@ -3156,7 +3159,7 @@ public class CombatEngineService {
                 long shieldAmt = 0L;
                 if (actor.getOrochiShieldCd() == 0 && kit.shieldAtkMult() > 0.0) {
                     shieldAmt = Math.max(1L, Math.round(actor.getEffectiveAtk() * kit.shieldAtkMult()));
-                    actor.applyShield(shieldAmt, 2);
+                    if (!actor.applyShield(shieldAmt, 2)) shieldAmt = 0L;
                     actor.setOrochiShieldCd(3);
                 }
                 if (newlyTransformed) {
@@ -3671,6 +3674,33 @@ public class CombatEngineService {
         }
     }
 
+    // ==================== NARUTO ====================
+
+    private static final int TAILED_CLOAK = 515182;
+    private static final int SAGE_MODE = 515184;
+
+    /** {Trạng thái Tiên Nhân} một lần khi vào trận (TAB_Buffer 51518410: LastTime 1); {Áo Vĩ Thú} thêm một tầng mỗi hiệp, tối đa 5. */
+    private void narutoRoundStart(int round, List<CombatUnit> team, List<CombatUnit> foes, Random rng, List<BattleEventDto> events) {
+        for (CombatUnit u : List.copyOf(team)) {
+            if (!u.isAlive()) continue;
+            if (u.passive(SAGE_MODE) != null && !u.hasAura("SAGE_OPENED")) {
+                u.putAura("SAGE_OPENED", null, WHOLE_BATTLE, Map.of(), 1);
+                castNaruto(round, u, SAGE_MODE, team, foes, rng, events);
+            }
+            if (u.passive(TAILED_CLOAK) != null) castNaruto(round, u, TAILED_CLOAK, team, foes, rng, events);
+        }
+    }
+
+    private void castNaruto(int round, CombatUnit u, int group, List<CombatUnit> team, List<CombatUnit> foes, Random rng,
+                            List<BattleEventDto> events) {
+        CombatScript.Skill skill = CombatScript.skill(group, u.passive(group).level());
+        scripts.roundStartPassive(round, u, skill.script(), team, foes, rng, events,
+                (target, kind, amount, applied, crit, counter, msg, hits, out) -> out.add(new BattleEventDto(round,
+                        BattleEventType.PASSIVE_TRIGGER, u.getUnitId(), target.getUnitId(), skill.name(), amount, target.getShield(),
+                        target.getCurrentHp(), u.getSkill1Cd(), u.getSkill2Cd(), false, false, applied, target.activeStatusList(),
+                        u.activeStatusList(), "✨ " + u.getTemplate().name() + " [" + skill.name() + "]" + msg)));
+    }
+
     // ==================== RIMURU Ở Ô VIỆN QUÂN ====================
 
     /** Nội tại Raphael chia ba kỹ năng gốc: miễn S.Thương khi ở trong sân, hồi sinh và hồi HP + buff từ ô Viện Quân. */
@@ -3881,7 +3911,6 @@ public class CombatEngineService {
             case ALL_ALLIES -> alive;
             case ALLIES_NOT_FIGHTER -> alive.stream().filter(u -> u.getTemplate().role() != HeroRole.DPS).toList();
             case TOP_ATK_ALLY -> alive.stream().sorted(byAtk).limit(1).toList();
-            case TOP_ATK_ALLIES_3 -> alive.stream().sorted(byAtk).limit(3).toList();
             case BACK_ROW_ALLIES -> alive.stream().filter(CombatUnit::isBackRow).toList();
         };
     }
@@ -3911,6 +3940,10 @@ public class CombatEngineService {
             events.add(curseEvent(round, actor, receiver, skill.name(), type,
                     type.getIcon() + " " + receiver.getTemplate().name() + " nhận [" + type.getDisplayName() + "] "
                             + g.turns() + " lượt"));
+        } else if (type.isBuff()) {
+            events.add(curseEvent(round, actor, receiver, skill.name(), null,
+                    StatusEffectType.BUFF_BLOCK.getIcon() + " " + receiver.getTemplate().name() + " bị ["
+                            + StatusEffectType.BUFF_BLOCK.getDisplayName() + "], [" + type.getDisplayName() + "] không sinh hiệu lực"));
         }
     }
 
@@ -3946,9 +3979,9 @@ public class CombatEngineService {
                 .max(Comparator.comparingDouble(CombatUnit.CurseStack::value))
                 .map(CombatUnit.CurseStack::source).orElse(null);
         long raw = Math.max(10L, Math.round(sum * target.getDamageTakenMultiplier()
-                * target.getDirectDamageReductionMultiplier()
+                * target.getAbnormalDamageReductionMultiplier()
                 * (1.0 - target.talentSecondary(TalentCode.TENACITY))
-                - target.getAbnormalGuard()));
+                * target.getAbnormalTakenMultiplier()));
         List<BattleEventDto> shared = new ArrayList<>(); // phần chia, phản ứng của người gánh: ghi ngay sau đòn gốc
         long dealt = applyDirectDamage(round, source, target, raw, false, rng, shared, false, true, true).primaryDamage();
         events.add(new BattleEventDto(
@@ -4097,6 +4130,7 @@ public class CombatEngineService {
     /** Khắc hệ theo bản gốc: +25% sát thương và +20% chính xác (giảm tỉ lệ bị né). */
     static final double COUNTER_DAMAGE_MULT = 1.25;
     static final double COUNTER_ACCURACY_BONUS = 0.20;
+    static final double MAX_CRIT_CHANCE = 0.95;
 
     record DamageResult(long damage, boolean crit, boolean counter) {
     }
@@ -4161,7 +4195,8 @@ public class CombatEngineService {
         boolean forcedCrit = actor.consumeForcedCrit();
         // TAB_Effect Type 29 trị số 200% = "nhất định bạo kích"
         forcedCrit |= actor.getStat(CombatUnit.Stat.CRIT) >= 1.0;
-        boolean crit = (rng.nextDouble() < Math.min(0.85, critChance) || forcedCrit) && !actor.hasStatus(StatusEffectType.SEAL);
+        // Bạo kích trừ kháng bạo trước, trần 95% áp sau cùng (QUY ƯỚC Q83)
+        boolean crit = (rng.nextDouble() < Math.min(MAX_CRIT_CHANCE, critChance) || forcedCrit) && !actor.hasStatus(StatusEffectType.SEAL);
         if (crit && target.blockCrit()) crit = false;
         double critMult = crit ? Math.max(1.0, actor.getEffectiveCritDamage() + HeroPassiveEngine.critDamageBonus(actor, target)
                 + RunRelicKit.critDamageBonus(actor, target) - target.getStat(CombatUnit.Stat.CRIT_GUARD)) : 1.0;

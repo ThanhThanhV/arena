@@ -48,6 +48,8 @@ final class SkillScriptRunner {
                   String msg, List<Long> hits, List<BattleEventDto> out);
     }
 
+    private static final String BUFF_BLOCKED = " [" + StatusEffectType.BUFF_BLOCK.getDisplayName() + "!]";
+
     private final CombatEngineService engine;
 
     SkillScriptRunner(CombatEngineService engine) { this.engine = engine; }
@@ -86,6 +88,8 @@ final class SkillScriptRunner {
         /** Trạng thái vừa gắn trong lúc xử lý một mục tiêu, để ghi vào sự kiện của mục tiêu đó. */
         List<StatusEffectType> applied = new ArrayList<>();
         boolean blocked;
+        /** Buff bị {Triệt tiêu} của mục tiêu nuốt mất. */
+        boolean buffBlocked;
 
         Cast(int round, Source source, List<CombatUnit> allies, List<CombatUnit> foes, Random rng,
              List<BattleEventDto> events, double scale, Emitter emitter) {
@@ -325,6 +329,7 @@ final class SkillScriptRunner {
             }
             c.applied = new ArrayList<>();
             c.blocked = false;
+            c.buffBlocked = false;
             long total = 0L;
             long hp = 0L;
             DamageResult shown = null;
@@ -380,7 +385,8 @@ final class SkillScriptRunner {
             c.emitter.emit(target, BattleEventType.ACTIVE_SKILL, total, first, shown.crit(), shown.counter(),
                     " vào " + target.getTemplate().name() + " gây " + total + " ST" + (recipients > 1 ? " (đã chia sẻ sát thương)" : "")
                             + (parts.size() > 1 ? " (" + parts.size() + " hit)" : "") + (shown.crit() ? " [BẠO KÍCH!]" : "")
-                            + (names.isEmpty() ? "" : " (+" + names + ")") + (c.blocked ? " [Miễn Nhiễm!]" : ""),
+                            + (names.isEmpty() ? "" : " (+" + names + ")") + (c.blocked ? " [Miễn Nhiễm!]" : "")
+                            + (c.buffBlocked ? BUFF_BLOCKED : ""),
                     parts.size() > 1 ? parts : List.of(), c.events);
             c.hits.add(new Hit(target, shown, total, hp));
             if (!target.isAlive()) killed.add(target);
@@ -560,6 +566,7 @@ final class SkillScriptRunner {
             if (!target.isAlive() && !revives) continue;
             c.applied = new ArrayList<>();
             c.blocked = false;
+            c.buffBlocked = false;
             c.supported.add(target);
             BattleEventType kind = BattleEventType.BUFF;
             long amount = 0L;
@@ -595,8 +602,9 @@ final class SkillScriptRunner {
             if (kind == BattleEventType.BUFF && amount == 0L && first == StatusEffectType.SHIELD) amount = target.getShield();
             for (StatusEffectType a : new LinkedHashSet<>(c.applied)) if (a != null) msg.append(" (+").append(a.getDisplayName()).append(')');
             if (c.blocked) msg.append(" [Miễn Nhiễm!]");
+            if (c.buffBlocked) msg.append(BUFF_BLOCKED);
             // Buffer theo dõi ẩn (Madoka 445081) không có gì để hiện
-            if (kind != BattleEventType.BUFF || !step.effects().isEmpty() || first != null || c.blocked) {
+            if (kind != BattleEventType.BUFF || !step.effects().isEmpty() || first != null || c.blocked || c.buffBlocked) {
                 c.emitter.emit(target, kind, amount, first, false, false, msg.toString(), List.of(), out);
             }
         }
@@ -831,6 +839,17 @@ final class SkillScriptRunner {
         }
     }
 
+    /** Nội tại gắn bằng buffer theo dõi ẩn: chạy các trigger {12} (đầu hiệp) của nó, vd Naruto {@code $32?51518230}. */
+    void roundStartPassive(int round, CombatUnit owner, String script, List<CombatUnit> allies, List<CombatUnit> foes, Random rng,
+                           List<BattleEventDto> events, Emitter emitter) {
+        Cast c = new Cast(round, Source.of(owner), allies, foes, rng, events, 1.0, emitter);
+        for (Branch b : CombatScript.program(script).branches()) for (Step s : b.steps()) for (Node n : s.nodes()) {
+            if (n.kind() != NodeKind.BUFFER) continue;
+            for (Trigger t : n.buffer().triggers()) if (t.on(12)) fire(c, t, null, null);
+        }
+        flush(c);
+    }
+
     /** Lượng HP {Bảo hộ} giữ lại khi tử vong, 0 nếu không mang (TAB_Buffer 1235110, trigger {1,1}). */
     static long protectedHp(CombatUnit unit) {
         for (Layer l : unit.layers()) {
@@ -1014,7 +1033,8 @@ final class SkillScriptRunner {
             if (ok && temporary != null && b.endsAfterAction()) temporary.add(layer);
         }
         if (!ok) {
-            c.blocked = true;
+            if (b.flag() == 2 || show != null && !show.isBuff()) c.blocked = true;
+            else c.buffBlocked = true;
         } else if (show != null) {
             if (noted) {
                 c.applied.add(show);
@@ -1053,6 +1073,8 @@ final class SkillScriptRunner {
 
     /** {Mệnh Lệnh Chiến Thuật} "Khóa": địch mang ấn luôn là một trong các mục tiêu. */
     List<CombatUnit> targets(Cast c, int op) {
+        ExclusiveSkillCatalog.CastEffect fx = c.actor == null ? null : c.actor.getCastEffect();
+        if (fx != null && fx.swapFrom == op) op = fx.swapTo;
         List<CombatUnit> chosen = chooseTargets(c, op);
         if (op == 89 || op == 116 || chosen.isEmpty() || c.foes.isEmpty() || !c.foes.contains(chosen.get(0))) return chosen;
         return CombatEngineService.includeTacticalMark(chosen, c.foes.stream().filter(CombatUnit::isAlive).toList());

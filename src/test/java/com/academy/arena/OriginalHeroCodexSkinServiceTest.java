@@ -61,7 +61,7 @@ class OriginalHeroCodexSkinServiceTest {
     @Test
     void codexTracks95PlayableHeroesAndAwardsGemsOncePerOwnedHero() {
         OriginalCodexOverviewDto initial = codexSkinService.getCodex();
-        assertThat(initial.totalPlayable()).isEqualTo(95);
+        assertThat(initial.totalPlayable()).isEqualTo(97);
         assertThat(initial.unlockedCount()).isEqualTo(0);
 
         assertThatThrownBy(() -> codexSkinService.claimCodex(41514L))

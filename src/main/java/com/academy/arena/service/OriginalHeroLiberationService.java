@@ -436,8 +436,12 @@ public class OriginalHeroLiberationService {
         final Integer selShape = effectiveShapeId;
         List<LiberationShapeDto> shapes = unlockedRunes.stream().map(rid -> {
             var def = OriginalHeroLiberationCatalog.getShape(rid);
+            int baseGroup = (rid / 10) * 10;
+            var moonDef = OriginalHeroLiberationCatalog.getShape(baseGroup + 1);
+            var sunDef = OriginalHeroLiberationCatalog.getShape(baseGroup + 2);
             return new LiberationShapeDto(def.shapeId(), def.name(), def.tierLabel(), def.description(),
-                    def.bankai(), selShape != null && selShape == def.shapeId());
+                    def.bankai(), selShape != null && selShape == def.shapeId(),
+                    moonDef.description(), sunDef.description());
         }).toList();
 
         String msg;

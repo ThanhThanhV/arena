@@ -62,8 +62,8 @@ class TalentDebuffAndDotRegressionTest {
                 .findFirst()
                 .orElseThrow(() -> new AssertionError("Expected a BURN DOT_TICK for P_0"));
 
-        assertEquals(7_200L, tickDamage,
-                "10,000 BURN × (1 - 20% TENACITY) - 800 ODD_GUARD must equal 7,200");
+        assertEquals(5_217L, tickDamage,
+                "10,000 BURN × (1 - 20% TENACITY) × 1500/2300 ODD_GUARD must equal 5,217");
     }
 
     @Test

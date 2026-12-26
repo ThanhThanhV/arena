@@ -82,7 +82,7 @@ class OriginalHeroCollectionServiceTest {
         assertSame(collection, cachedCollection);
         verify(repository, times(1)).findByPlayerIdOrderByIdAsc(77L);
         assertEquals(3, collection.schemaVersion());
-        assertEquals(97, collection.totalHeroes());
+        assertEquals(99, collection.totalHeroes());
         assertEquals(1, collection.ownedHeroes());
         var entry = collection.heroes().stream()
                 .filter(hero -> hero.originalHeroId() == 41514L)

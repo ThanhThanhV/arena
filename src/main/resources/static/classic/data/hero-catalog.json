@@ -7,10 +7,10 @@
   "TAB_Skill",
   "TAB_Skill(datai)"
  ],
- "heroCount": 97,
+ "heroCount": 99,
  "skinCount": 139,
  "summary": {
-  "withSpine": 95,
+  "withSpine": 97,
   "missingSpine": [
    {
     "id": 52512,
@@ -23,13 +23,13 @@
     "modelId": "525171"
    }
   ],
-  "withHead": 96,
-  "withDraw": 96,
+  "withHead": 98,
+  "withDraw": 98,
   "skinWithSpine": 131,
-  "skillCount": 334,
+  "skillCount": 342,
   "extraSkillCount": 3,
-  "skillIconsAvailable": 334,
-  "playableHeroCount": 95,
+  "skillIconsAvailable": 342,
+  "playableHeroCount": 97,
   "nonPlayableHeroIds": [
    12408,
    52512
@@ -54,6 +54,13 @@
    "quality": 6,
    "sequence": 120201,
    "isCoreHero": 0,
+   "showQuality": "6",
+   "handbook": {
+    "star": 2,
+    "level": 50,
+    "quality": 1,
+    "order": 2101
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -112,6 +119,13 @@
    "quality": 12,
    "sequence": 140601,
    "isCoreHero": 0,
+   "showQuality": "12",
+   "handbook": {
+    "star": 4,
+    "level": 80,
+    "quality": 3,
+    "order": 4104
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -179,6 +193,13 @@
    "quality": 16,
    "sequence": 156005,
    "isCoreHero": 1,
+   "showQuality": "16",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10143
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -266,6 +287,13 @@
    "quality": 15,
    "sequence": 153006,
    "isCoreHero": 0,
+   "showQuality": "15",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10112
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -342,6 +370,13 @@
    "quality": 16,
    "sequence": 156007,
    "isCoreHero": 1,
+   "showQuality": "16",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10144
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -413,6 +448,89 @@
    ]
   },
   {
+   "id": 11515,
+   "name": "Roronoa Zoro",
+   "originalName": "Roronoa Zoro",
+   "description": "Thẻ 5 Sao (Phong) Cao Cấp",
+   "originalDescription": "Thẻ 5 Sao (Phong) Cao Cấp",
+   "race": 1,
+   "raceName": "Phong",
+   "type": 1,
+   "typeName": "Chiến Binh",
+   "typeInfo": "Chiến Binh (Tam Kiếm Phái, truy kích)",
+   "typeShow": "Chiến Binh",
+   "heroGroup": 11515,
+   "initialStar": 5,
+   "quality": 15,
+   "sequence": 153008,
+   "isCoreHero": 0,
+   "showQuality": "15",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10114
+   },
+   "playable": true,
+   "playableKind": null,
+   "skinId": 0,
+   "normalAttackId": 115150,
+   "skillIds": [
+    115151,
+    115152,
+    115153,
+    115154
+   ],
+   "skills": [
+    {
+     "id": 115151,
+     "groupId": 115151,
+     "name": "Quỷ Trảm",
+     "description": "Zoro lao vào chém toàn bộ địch hàng trước và hàng giữa gây 90% S.Thương vật lý; nếu hạ gục mục tiêu, dùng 50% lực công truy kích 1 địch có HP thấp nhất, tối đa truy kích 1 lần",
+     "icon": 1151511,
+     "iconAvailable": true
+    },
+    {
+     "id": 115152,
+     "groupId": 115152,
+     "name": "Tam Kiếm Phái",
+     "description": "Kiếm thuật Tam Kiếm Phái đạt tới cực hạn, lực công tăng 15%, tỉ lệ bạo kích tăng 5%, bạo thương tăng 10%",
+     "icon": 1151521,
+     "iconAvailable": true
+    },
+    {
+     "id": 115153,
+     "groupId": 115153,
+     "name": "Tam Thiên Thế Giới",
+     "description": "Zoro xoay kiếm lướt xuyên một hàng ngang phe địch gây 170% S.Thương vật lý, có 60% tỉ lệ kèm {Mất HP} gây sát thương bằng 40% lực công mỗi lượt, duy trì 2 lượt",
+     "icon": 1151531,
+     "iconAvailable": true
+    },
+    {
+     "id": 115154,
+     "groupId": 115154,
+     "name": "Haki Vũ Trang",
+     "description": "Zoro phủ Haki Vũ Trang lên ba thanh kiếm, sát thương tăng 5%, sát thương lên mục tiêu đang {Mất HP} tăng 10%",
+     "icon": 1151541,
+     "iconAvailable": true
+    }
+   ],
+   "extraSkillIds": [],
+   "extraSkills": [],
+   "modelId": "115151",
+   "model": "sanim_115151",
+   "modelAvailable": true,
+   "headAvailable": true,
+   "drawAvailable": true,
+   "models": [
+    {
+     "id": "115151",
+     "available": true
+    }
+   ],
+   "skins": []
+  },
+  {
    "id": 12408,
    "name": "Anh Hùng Vô Hiệu",
    "originalName": "Anh Hùng Vô Hiệu",
@@ -429,6 +547,8 @@
    "quality": 10,
    "sequence": 0,
    "isCoreHero": 0,
+   "showQuality": "10",
+   "handbook": null,
    "playable": false,
    "playableKind": "placeholder",
    "skinId": 0,
@@ -496,6 +616,13 @@
    "quality": 15,
    "sequence": 154008,
    "isCoreHero": 0,
+   "showQuality": "15",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10113
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -572,6 +699,13 @@
    "quality": 13,
    "sequence": 151609,
    "isCoreHero": 0,
+   "showQuality": "13",
+   "handbook": {
+    "star": 6,
+    "level": 145,
+    "quality": 5,
+    "order": 6102
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -639,6 +773,13 @@
    "quality": 3,
    "sequence": 110101,
    "isCoreHero": 0,
+   "showQuality": "3",
+   "handbook": {
+    "star": 1,
+    "level": 40,
+    "quality": 0,
+    "order": 1101
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -688,6 +829,13 @@
    "quality": 8,
    "sequence": 130301,
    "isCoreHero": 0,
+   "showQuality": "8",
+   "handbook": {
+    "star": 3,
+    "level": 60,
+    "quality": 2,
+    "order": 3101
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -746,6 +894,13 @@
    "quality": 10,
    "sequence": 140402,
    "isCoreHero": 0,
+   "showQuality": "10",
+   "handbook": {
+    "star": 4,
+    "level": 80,
+    "quality": 3,
+    "order": 4102
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -813,6 +968,13 @@
    "quality": 15,
    "sequence": 154002,
    "isCoreHero": 0,
+   "showQuality": "15",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10111
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -889,6 +1051,13 @@
    "quality": 10,
    "sequence": 140401,
    "isCoreHero": 0,
+   "showQuality": "10",
+   "handbook": {
+    "star": 4,
+    "level": 80,
+    "quality": 3,
+    "order": 4101
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -956,6 +1125,13 @@
    "quality": 10,
    "sequence": 140403,
    "isCoreHero": 0,
+   "showQuality": "10",
+   "handbook": {
+    "star": 4,
+    "level": 80,
+    "quality": 3,
+    "order": 4103
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -1023,6 +1199,13 @@
    "quality": 15,
    "sequence": 155003,
    "isCoreHero": 0,
+   "showQuality": "15",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10141
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -1099,6 +1282,13 @@
    "quality": 16,
    "sequence": 156004,
    "isCoreHero": 1,
+   "showQuality": "16",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10142
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 14511,
@@ -1186,6 +1376,13 @@
    "quality": 6,
    "sequence": 220202,
    "isCoreHero": 0,
+   "showQuality": "6",
+   "handbook": {
+    "star": 2,
+    "level": 50,
+    "quality": 1,
+    "order": 2202
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -1244,6 +1441,13 @@
    "quality": 16,
    "sequence": 256018,
    "isCoreHero": 1,
+   "showQuality": "16",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10247
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -1331,6 +1535,13 @@
    "quality": 3,
    "sequence": 210102,
    "isCoreHero": 0,
+   "showQuality": "3",
+   "handbook": {
+    "star": 1,
+    "level": 40,
+    "quality": 0,
+    "order": 1202
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -1380,6 +1591,13 @@
    "quality": 8,
    "sequence": 230302,
    "isCoreHero": 0,
+   "showQuality": "8",
+   "handbook": {
+    "star": 3,
+    "level": 60,
+    "quality": 2,
+    "order": 3202
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -1438,6 +1656,13 @@
    "quality": 10,
    "sequence": 240406,
    "isCoreHero": 0,
+   "showQuality": "10",
+   "handbook": {
+    "star": 4,
+    "level": 80,
+    "quality": 3,
+    "order": 4205
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -1505,6 +1730,13 @@
    "quality": 10,
    "sequence": 240409,
    "isCoreHero": 0,
+   "showQuality": "10",
+   "handbook": {
+    "star": 4,
+    "level": 80,
+    "quality": 3,
+    "order": 4208
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -1572,6 +1804,13 @@
    "quality": 15,
    "sequence": 255015,
    "isCoreHero": 0,
+   "showQuality": "15",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10215
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -1648,6 +1887,13 @@
    "quality": 15,
    "sequence": 255016,
    "isCoreHero": 0,
+   "showQuality": "15",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10216
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -1724,6 +1970,13 @@
    "quality": 16,
    "sequence": 256017,
    "isCoreHero": 1,
+   "showQuality": "16",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10248
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -1800,6 +2053,13 @@
    "quality": 16,
    "sequence": 256017,
    "isCoreHero": 1,
+   "showQuality": "16",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10249
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -1887,6 +2147,13 @@
    "quality": 10,
    "sequence": 240407,
    "isCoreHero": 0,
+   "showQuality": "10",
+   "handbook": {
+    "star": 4,
+    "level": 80,
+    "quality": 3,
+    "order": 4206
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -1954,6 +2221,13 @@
    "quality": 13,
    "sequence": 251610,
    "isCoreHero": 0,
+   "showQuality": "13",
+   "handbook": {
+    "star": 6,
+    "level": 145,
+    "quality": 5,
+    "order": 6203
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -2021,6 +2295,13 @@
    "quality": 16,
    "sequence": 255011,
    "isCoreHero": 1,
+   "showQuality": "16",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10246
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -2097,6 +2378,13 @@
    "quality": 10,
    "sequence": 240408,
    "isCoreHero": 0,
+   "showQuality": "10",
+   "handbook": {
+    "star": 4,
+    "level": 80,
+    "quality": 3,
+    "order": 4207
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -2164,6 +2452,13 @@
    "quality": 15,
    "sequence": 254012,
    "isCoreHero": 0,
+   "showQuality": "15",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10214
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -2240,6 +2535,13 @@
    "quality": 15,
    "sequence": 255013,
    "isCoreHero": 0,
+   "showQuality": "15",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10245
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -2327,6 +2629,13 @@
    "quality": 3,
    "sequence": 310103,
    "isCoreHero": 0,
+   "showQuality": "3",
+   "handbook": {
+    "star": 1,
+    "level": 40,
+    "quality": 0,
+    "order": 1303
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -2376,6 +2685,13 @@
    "quality": 10,
    "sequence": 340412,
    "isCoreHero": 0,
+   "showQuality": "10",
+   "handbook": {
+    "star": 4,
+    "level": 80,
+    "quality": 3,
+    "order": 4311
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -2443,6 +2759,13 @@
    "quality": 16,
    "sequence": 356046,
    "isCoreHero": 1,
+   "showQuality": "16",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10359
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -2530,6 +2853,13 @@
    "quality": 15,
    "sequence": 354020,
    "isCoreHero": 0,
+   "showQuality": "15",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10318
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -2606,6 +2936,13 @@
    "quality": 13,
    "sequence": 354621,
    "isCoreHero": 0,
+   "showQuality": "13",
+   "handbook": {
+    "star": 6,
+    "level": 145,
+    "quality": 5,
+    "order": 6304
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -2673,6 +3010,13 @@
    "quality": 13,
    "sequence": 351622,
    "isCoreHero": 0,
+   "showQuality": "13",
+   "handbook": {
+    "star": 6,
+    "level": 145,
+    "quality": 5,
+    "order": 6305
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -2740,6 +3084,13 @@
    "quality": 16,
    "sequence": 356023,
    "isCoreHero": 1,
+   "showQuality": "16",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10350
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -2827,6 +3178,13 @@
    "quality": 16,
    "sequence": 353024,
    "isCoreHero": 1,
+   "showQuality": "16",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10372
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -2903,6 +3261,13 @@
    "quality": 6,
    "sequence": 320203,
    "isCoreHero": 0,
+   "showQuality": "6",
+   "handbook": {
+    "star": 2,
+    "level": 50,
+    "quality": 1,
+    "order": 2303
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -2961,6 +3326,13 @@
    "quality": 10,
    "sequence": 340410,
    "isCoreHero": 0,
+   "showQuality": "10",
+   "handbook": {
+    "star": 4,
+    "level": 80,
+    "quality": 3,
+    "order": 4309
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -3028,6 +3400,13 @@
    "quality": 10,
    "sequence": 340413,
    "isCoreHero": 0,
+   "showQuality": "10",
+   "handbook": {
+    "star": 4,
+    "level": 80,
+    "quality": 3,
+    "order": 4312
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -3095,6 +3474,13 @@
    "quality": 15,
    "sequence": 353024,
    "isCoreHero": 0,
+   "showQuality": "15",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10319
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -3171,6 +3557,13 @@
    "quality": 15,
    "sequence": 355025,
    "isCoreHero": 0,
+   "showQuality": "15",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10320
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -3247,6 +3640,13 @@
    "quality": 8,
    "sequence": 330303,
    "isCoreHero": 0,
+   "showQuality": "8",
+   "handbook": {
+    "star": 3,
+    "level": 60,
+    "quality": 2,
+    "order": 3303
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -3305,6 +3705,13 @@
    "quality": 10,
    "sequence": 340411,
    "isCoreHero": 0,
+   "showQuality": "10",
+   "handbook": {
+    "star": 4,
+    "level": 80,
+    "quality": 3,
+    "order": 4310
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -3372,6 +3779,13 @@
    "quality": 15,
    "sequence": 356018,
    "isCoreHero": 0,
+   "showQuality": "15",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10317
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -3448,6 +3862,13 @@
    "quality": 16,
    "sequence": 356019,
    "isCoreHero": 1,
+   "showQuality": "16",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10349
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -3524,6 +3945,13 @@
    "quality": 8,
    "sequence": 430304,
    "isCoreHero": 0,
+   "showQuality": "8",
+   "handbook": {
+    "star": 3,
+    "level": 60,
+    "quality": 2,
+    "order": 3404
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -3582,6 +4010,13 @@
    "quality": 10,
    "sequence": 440416,
    "isCoreHero": 0,
+   "showQuality": "10",
+   "handbook": {
+    "star": 4,
+    "level": 80,
+    "quality": 3,
+    "order": 4415
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -3649,6 +4084,13 @@
    "quality": 15,
    "sequence": 452026,
    "isCoreHero": 0,
+   "showQuality": "15",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10422
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -3725,6 +4167,13 @@
    "quality": 17,
    "sequence": 452026,
    "isCoreHero": 1,
+   "showQuality": "17",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10468
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -3812,6 +4261,13 @@
    "quality": 17,
    "sequence": 452026,
    "isCoreHero": 1,
+   "showQuality": "17",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10478
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -3899,6 +4355,13 @@
    "quality": 18,
    "sequence": 452026,
    "isCoreHero": 1,
+   "showQuality": "17+",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10487
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -3975,6 +4438,13 @@
    "quality": 10,
    "sequence": 440415,
    "isCoreHero": 0,
+   "showQuality": "10",
+   "handbook": {
+    "star": 4,
+    "level": 80,
+    "quality": 3,
+    "order": 4414
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -4042,6 +4512,13 @@
    "quality": 17,
    "sequence": 456040,
    "isCoreHero": 1,
+   "showQuality": "17",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10463
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -4139,6 +4616,13 @@
    "quality": 16,
    "sequence": 455033,
    "isCoreHero": 0,
+   "showQuality": "16",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10452
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -4226,6 +4710,13 @@
    "quality": 16,
    "sequence": 455034,
    "isCoreHero": 0,
+   "showQuality": "16",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10453
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -4313,6 +4804,13 @@
    "quality": 18,
    "sequence": 456040,
    "isCoreHero": 1,
+   "showQuality": "17+",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10480
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -4393,6 +4891,13 @@
    "quality": 13,
    "sequence": 451627,
    "isCoreHero": 0,
+   "showQuality": "13",
+   "handbook": {
+    "star": 6,
+    "level": 145,
+    "quality": 5,
+    "order": 6406
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -4460,6 +4965,13 @@
    "quality": 16,
    "sequence": 455029,
    "isCoreHero": 0,
+   "showQuality": "16",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10451
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -4547,6 +5059,13 @@
    "quality": 17,
    "sequence": 455029,
    "isCoreHero": 1,
+   "showQuality": "17",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10470
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -4634,6 +5153,13 @@
    "quality": 18,
    "sequence": 435171,
    "isCoreHero": 1,
+   "showQuality": "17+",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10484
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -4710,6 +5236,13 @@
    "quality": 10,
    "sequence": 440414,
    "isCoreHero": 0,
+   "showQuality": "10",
+   "handbook": {
+    "star": 4,
+    "level": 80,
+    "quality": 3,
+    "order": 4413
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -4777,6 +5310,13 @@
    "quality": 10,
    "sequence": 440417,
    "isCoreHero": 0,
+   "showQuality": "10",
+   "handbook": {
+    "star": 4,
+    "level": 80,
+    "quality": 3,
+    "order": 4416
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -4844,6 +5384,13 @@
    "quality": 17,
    "sequence": 456030,
    "isCoreHero": 1,
+   "showQuality": "17",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10462
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -4941,6 +5488,13 @@
    "quality": 15,
    "sequence": 454031,
    "isCoreHero": 0,
+   "showQuality": "15",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10421
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -5017,6 +5571,13 @@
    "quality": 17,
    "sequence": 456032,
    "isCoreHero": 1,
+   "showQuality": "17",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10461
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -5114,6 +5675,13 @@
    "quality": 18,
    "sequence": 445161,
    "isCoreHero": 1,
+   "showQuality": "17+",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10482
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -5190,6 +5758,13 @@
    "quality": 8,
    "sequence": 530305,
    "isCoreHero": 0,
+   "showQuality": "8",
+   "handbook": {
+    "star": 3,
+    "level": 60,
+    "quality": 2,
+    "order": 3505
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -5248,6 +5823,13 @@
    "quality": 17,
    "sequence": 556037,
    "isCoreHero": 1,
+   "showQuality": "17",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10564
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -5335,6 +5917,13 @@
    "quality": 16,
    "sequence": 554040,
    "isCoreHero": 0,
+   "showQuality": "16",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10557
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -5422,6 +6011,13 @@
    "quality": 16,
    "sequence": 554041,
    "isCoreHero": 0,
+   "showQuality": "16",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10558
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -5498,6 +6094,13 @@
    "quality": 17,
    "sequence": 556042,
    "isCoreHero": 1,
+   "showQuality": "17",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10565
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -5589,6 +6192,13 @@
    "quality": 15,
    "sequence": 552035,
    "isCoreHero": 0,
+   "showQuality": "15",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10523
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -5665,6 +6275,13 @@
    "quality": 17,
    "sequence": 556047,
    "isCoreHero": 1,
+   "showQuality": "17",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10571
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -5736,6 +6353,89 @@
    ]
   },
   {
+   "id": 51518,
+   "name": "Uzumaki Naruto",
+   "originalName": "Uzumaki Naruto",
+   "description": "Thẻ 5 Sao (Ám) Thần Cấp",
+   "originalDescription": "Thẻ 5 Sao (Ám) Thần Cấp",
+   "race": 5,
+   "raceName": "Ám",
+   "type": 1,
+   "typeName": "Chiến Binh",
+   "typeInfo": "Chiến Binh (Truy kích)",
+   "typeShow": "Chiến Binh",
+   "heroGroup": 51518,
+   "initialStar": 5,
+   "quality": 19,
+   "sequence": 515181,
+   "isCoreHero": 1,
+   "showQuality": "18",
+   "handbook": {
+    "star": 19,
+    "level": 340,
+    "quality": 5,
+    "order": 10587
+   },
+   "playable": true,
+   "playableKind": null,
+   "skinId": 0,
+   "normalAttackId": 515180,
+   "skillIds": [
+    515181,
+    515182,
+    515183,
+    515184
+   ],
+   "skills": [
+    {
+     "id": 515181,
+     "groupId": 515181,
+     "name": "Rasengan",
+     "description": "Gây 185% ST vật lý lên kẻ địch có HP thấp nhất, lần tấn công này bỏ qua 10% phòng thủ cho mục tiêu",
+     "icon": 5151811,
+     "iconAvailable": true
+    },
+    {
+     "id": 515182,
+     "groupId": 515182,
+     "name": "Áo Vĩ Thú",
+     "description": "HP tăng 10%, Công tăng 20%, bạo kích tăng 10%",
+     "icon": 5151821,
+     "iconAvailable": true
+    },
+    {
+     "id": 515183,
+     "groupId": 515183,
+     "name": "Bom Vĩ Thú",
+     "description": "Gây 105% S.Thương vật lý cho toàn thể địch, 40% kèm trạng thái {Thiêu Đốt}, duy trì 3 lượt",
+     "icon": 5151831,
+     "iconAvailable": true
+    },
+    {
+     "id": 515184,
+     "groupId": 515184,
+     "name": "Trạng thái Tiên Nhân",
+     "description": "Khi trận chiến bắt đầu, bản thân tăng tấn công 10%, 8% hút HP, 5% được trị liệu, duy trì cả trận chiến; Đồng đội phe ta tăng 10% công, duy trì cả trận chiến",
+     "icon": 5151841,
+     "iconAvailable": true
+    }
+   ],
+   "extraSkillIds": [],
+   "extraSkills": [],
+   "modelId": "515181",
+   "model": "sanim_515181",
+   "modelAvailable": true,
+   "headAvailable": true,
+   "drawAvailable": true,
+   "models": [
+    {
+     "id": "515181",
+     "available": true
+    }
+   ],
+   "skins": []
+  },
+  {
    "id": 51519,
    "name": "Asta",
    "originalName": "Asta",
@@ -5752,6 +6452,13 @@
    "quality": 18,
    "sequence": 515191,
    "isCoreHero": 1,
+   "showQuality": "17+",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10586
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -5828,6 +6535,13 @@
    "quality": 10,
    "sequence": 540420,
    "isCoreHero": 0,
+   "showQuality": "10",
+   "handbook": {
+    "star": 4,
+    "level": 80,
+    "quality": 3,
+    "order": 4518
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -5895,6 +6609,13 @@
    "quality": 10,
    "sequence": 540421,
    "isCoreHero": 0,
+   "showQuality": "10",
+   "handbook": {
+    "star": 4,
+    "level": 80,
+    "quality": 3,
+    "order": 4520
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -5962,6 +6683,13 @@
    "quality": 16,
    "sequence": 554036,
    "isCoreHero": 0,
+   "showQuality": "16",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10554
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -6038,6 +6766,13 @@
    "quality": 13,
    "sequence": 551643,
    "isCoreHero": 0,
+   "showQuality": "13",
+   "handbook": {
+    "star": 6,
+    "level": 145,
+    "quality": 5,
+    "order": 6507
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -6105,6 +6840,13 @@
    "quality": 17,
    "sequence": 556044,
    "isCoreHero": 1,
+   "showQuality": "17",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10566
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 52511,
@@ -6192,6 +6934,8 @@
    "quality": 15,
    "sequence": 552035,
    "isCoreHero": 0,
+   "showQuality": "15",
+   "handbook": null,
    "playable": false,
    "playableKind": "npc",
    "skinId": 0,
@@ -6250,6 +6994,13 @@
    "quality": 17,
    "sequence": 556045,
    "isCoreHero": 1,
+   "showQuality": "17",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10567
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -6337,6 +7088,13 @@
    "quality": 18,
    "sequence": 525170,
    "isCoreHero": 1,
+   "showQuality": "17+",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10580
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -6413,6 +7171,13 @@
    "quality": 10,
    "sequence": 540419,
    "isCoreHero": 0,
+   "showQuality": "10",
+   "handbook": {
+    "star": 4,
+    "level": 80,
+    "quality": 3,
+    "order": 4518
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -6480,6 +7245,13 @@
    "quality": 16,
    "sequence": 555038,
    "isCoreHero": 0,
+   "showQuality": "16",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10555
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -6556,6 +7328,13 @@
    "quality": 17,
    "sequence": 455029,
    "isCoreHero": 1,
+   "showQuality": "17",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10579
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -6643,6 +7422,13 @@
    "quality": 10,
    "sequence": 540418,
    "isCoreHero": 0,
+   "showQuality": "10",
+   "handbook": {
+    "star": 4,
+    "level": 80,
+    "quality": 3,
+    "order": 4517
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -6710,6 +7496,13 @@
    "quality": 16,
    "sequence": 556039,
    "isCoreHero": 0,
+   "showQuality": "16",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10556
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -6797,6 +7590,13 @@
    "quality": 17,
    "sequence": 556039,
    "isCoreHero": 1,
+   "showQuality": "17",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10569
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -6894,6 +7694,13 @@
    "quality": 18,
    "sequence": 556039,
    "isCoreHero": 1,
+   "showQuality": "17+",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10583
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -6970,6 +7777,13 @@
    "quality": 18,
    "sequence": 556047,
    "isCoreHero": 1,
+   "showQuality": "???",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10581
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -7046,6 +7860,13 @@
    "quality": 18,
    "sequence": 557047,
    "isCoreHero": 1,
+   "showQuality": "???",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10585
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -7122,6 +7943,13 @@
    "quality": 18,
    "sequence": 555038,
    "isCoreHero": 1,
+   "showQuality": "???",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10555
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,
@@ -7238,6 +8066,13 @@
    "quality": 18,
    "sequence": 555040,
    "isCoreHero": 1,
+   "showQuality": "???",
+   "handbook": {
+    "star": 10,
+    "level": 255,
+    "quality": 5,
+    "order": 10556
+   },
    "playable": true,
    "playableKind": null,
    "skinId": 0,

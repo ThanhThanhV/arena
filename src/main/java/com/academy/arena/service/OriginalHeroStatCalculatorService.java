@@ -289,7 +289,7 @@ public class OriginalHeroStatCalculatorService {
         long newAtk = Math.min(StatCalculatorService.MAX_SAFE_STAT, Math.max(1L, Math.round((s.atk() + atkAdd) * (1.0 + atkPct))));
         long newDef = Math.min(StatCalculatorService.MAX_SAFE_STAT, Math.max(0L, Math.round((s.def() + defAdd) * (1.0 + defPct))));
         int newSpd = Math.max(1, s.spd() + spdAdd);
-        double newCrit = Math.min(0.95, s.critRate() + critRateAdd);
+        double newCrit = s.critRate() + critRateAdd; // trần áp sau khi trừ kháng bạo (QUY ƯỚC Q83)
         long secondaryPower = Math.max(0L, Math.round(
                 (critResAdd + critDmgAdd + accAdd + dodgeAdd + dmgBonusAdd + dmgRedAdd + effHitAdd + effResAdd + healAdd) * 6000.0));
         long newPower = Math.min(StatCalculatorService.MAX_SAFE_STAT,
@@ -368,7 +368,7 @@ public class OriginalHeroStatCalculatorService {
         long newAtk = Math.min(StatCalculatorService.MAX_SAFE_STAT, Math.max(1L, Math.round(s.atk() * (1.0 + atkPct)) + atkAdd));
         long newDef = Math.min(StatCalculatorService.MAX_SAFE_STAT, Math.max(0L, Math.round(s.def() * (1.0 + defPct)) + defAdd));
         int newSpd = (int) Math.max(1L, Math.round(s.spd() * (1.0 + spdPct)) + spdAdd);
-        double newCrit = Math.max(0.0, Math.min(0.95, s.critRate() + critRateAdd));
+        double newCrit = Math.max(0.0, s.critRate() + critRateAdd);
         long secondaryPower = Math.max(0L, Math.round(
                 (critResAdd + critDmgAdd + accAdd + dodgeAdd + dmgBonusAdd + dmgRedAdd + effHitAdd + effResAdd + healAdd + separate) * 6000.0));
         long newPower = Math.min(StatCalculatorService.MAX_SAFE_STAT,
@@ -559,7 +559,7 @@ public class OriginalHeroStatCalculatorService {
         long finalAtk = Math.min(StatCalculatorService.MAX_SAFE_STAT, Math.max(1L, Math.round(atkBase * (1.0 + atkPct))));
         long finalDef = Math.min(StatCalculatorService.MAX_SAFE_STAT, Math.max(0L, Math.round(defBase * (1.0 + defPct))));
         int finalSpd = (int) Math.max(1L, Math.round(spdBase * (1.0 + spdPct)));
-        double finalCrit = Math.max(0.0, Math.min(0.95, critRate));
+        double finalCrit = Math.max(0.0, critRate);
 
         long power = Math.min(StatCalculatorService.MAX_SAFE_STAT,
                 statCalc.computeCombatPower(finalHp, finalAtk, finalDef, finalSpd, finalCrit) + skillFightAdd);

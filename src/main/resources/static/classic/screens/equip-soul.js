@@ -457,7 +457,7 @@ export async function openOriginalEquipSoul(instanceId, hero, onChanged) {
                 rt.style.justifyContent = 'center';
                 rt.style.fontSize = '18px';
                 rt.textContent = resonating
-                    ? 'Đang kế thừa Cộng Hưởng, không thể thao tác'
+                    ? 'Đang kế thừa trang bị không thể thao tác'
                     : 'Tướng cần đạt tối thiểu 10★ mới mở Phụ Linh';
             }
         }

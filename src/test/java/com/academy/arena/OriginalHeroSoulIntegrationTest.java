@@ -6,13 +6,13 @@ import com.academy.arena.domain.catalog.OriginalHeroSourceCatalog;
 import com.academy.arena.domain.entity.OriginalEquipmentInstance;
 import com.academy.arena.domain.entity.OriginalHeroInstance;
 import com.academy.arena.domain.entity.PlayerProfile;
-import com.academy.arena.domain.entity.ResonanceSlot;
+import com.academy.arena.domain.entity.OriginalResonanceState;
 import com.academy.arena.dto.HeroStatsDto;
 import com.academy.arena.dto.OriginalHeroSoulDtos.SoulOverviewDto;
 import com.academy.arena.repository.OriginalEquipmentInstanceRepository;
 import com.academy.arena.repository.OriginalHeroInstanceRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
-import com.academy.arena.repository.ResonanceSlotRepository;
+import com.academy.arena.repository.OriginalResonanceStateRepository;
 import com.academy.arena.service.OriginalHeroCombatProfileService;
 import com.academy.arena.service.OriginalHeroSoulService;
 import com.academy.arena.service.OriginalHeroStatCalculatorService;
@@ -39,7 +39,7 @@ class OriginalHeroSoulIntegrationTest {
     @Autowired private PlayerProfileRepository playerRepo;
     @Autowired private OriginalHeroInstanceRepository heroRepo;
     @Autowired private OriginalEquipmentInstanceRepository equipRepo;
-    @Autowired private ResonanceSlotRepository resonanceRepo;
+    @Autowired private OriginalResonanceStateRepository resonanceRepo;
     @Autowired private OriginalEquipmentCatalog equipmentCatalog;
     @Autowired private OriginalForgeCatalog forgeCatalog;
     @Autowired private OriginalHeroSourceCatalog sourceCatalog;
@@ -170,11 +170,10 @@ class OriginalHeroSoulIntegrationTest {
         long fodderId = lockedFodder.getId();
         assertThrows(IllegalStateException.class, () -> soulService.openHole(heroId, 1, fodderId, null));
 
-        // Tướng đang ở ô Cộng Hưởng (sunData) bị khóa thao tác Phụ Linh
-        ResonanceSlot rs = new ResonanceSlot();
-        rs.setPlayerId(p.getId());
-        rs.setSlotIndex(99);
-        rs.setOriginalHeroInstanceId(heroId);
+        // Tướng đang nhận Kế Thừa Trang Bị (sunData = ResonanceCache.isSunHero) bị khóa thao tác Phụ Linh
+        OriginalResonanceState rs = resonanceRepo.findByPlayerId(p.getId()).orElseGet(() -> new OriginalResonanceState(p.getId()));
+        rs.setEquipInheritanceJson("{\"groups\":[{\"position\":1,\"parentHeroId\":" + fodderId
+                + ",\"children\":[{\"childIndex\":1,\"unlocked\":true,\"childHeroId\":" + heroId + "}]}]}");
         resonanceRepo.save(rs);
 
         SoulOverviewDto ov = soulService.getOverview(heroId);

@@ -53,7 +53,7 @@ SPEC = [
  (46, 'SOUL_SEVER', 'Diệt Hồn', '💀', 'UTILITY', 'Khi tấn công có tỉ lệ cấm hồi sinh mục tiêu 2 lượt; tăng sát thương lên đơn vị mang Thần Hộ / Hộ Mệnh', [.10,.20,.30,.40], [.05,.10,.15,.21], None, 1800, 2000),
  (47, 'SHOCK_STUN', 'Xung Kích', '💫', 'UTILITY', 'Đòn đánh vượt ngưỡng % HP của mục tiêu có tỉ lệ gây Choáng 2 lượt', [.30,.28,.26,.24], [.20,.30,.40,.50], None, 1800, 2000),
  (48, 'SLOW_STRIKE', 'Giảm Tốc', '🐌', 'UTILITY', 'Khi tấn công có tỉ lệ giảm 10% Tốc độ của mục tiêu trong 2 lượt', [.20,.30,.40,.50], [.10]*4, None, 1800, 2000),
- (49, 'ODD_GUARD', 'Dị Phòng', '🧿', 'DEFENSE', 'Tăng phòng sát thương khác thường (giảm thẳng sát thương duy trì mỗi lượt)', [200,400,600,800], None, None, 1800, 2000),
+ (49, 'ODD_GUARD', 'Dị Phòng', '🧿', 'DEFENSE', 'Tăng phòng sát thương khác thường (giảm theo tỉ lệ Lời Nguyền và sát thương duy trì)', [200,400,600,800], None, None, 1800, 2000),
 ]
 
 LIEN_PHAT = [f"Khi thi triển Tuyệt Kỹ có {p}% tỉ lệ liên phát thêm 1 lần, hiệu quả sát thương, khống chế, hồi phục... của lần liên phát giảm 50%" for p in (20, 30, 40, 50)]
@@ -64,7 +64,7 @@ OVERRIDE = {
     23: [f"Khi gây ra ST ma pháp, ST cuối dao động ngẫu nhiên từ {p}% đến 110%" for p in (90, 95, 100)] + ["Khi gây ra ST ma pháp, ST cuối luôn ở 110%"],
     32: [f"HP cứ giảm 1%, sát thương tăng {p}%" for p in ('0.1', '0.2', '0.3', '0.35')],
     38: [f"Khi tấn công có {p}% tỉ lệ khiêu khích mục tiêu (lượt kế tiếp buộc đánh vào bản thân)" for p in (4, 8, 12, 16)],
-    49: [f"Phòng ST khác thường tăng {p} (mỗi lượt giảm thẳng {p} sát thương Thiêu Đốt/Chảy Máu/Trúng Độc)" for p in (200, 400, 600, 800)],
+    49: [f"Phòng ST khác thường tăng {p} (Lời Nguyền/Thiêu Đốt/Mất HP/Trúng Độc phải chịu giảm {v}%)" for p, v in ((200, '11,8'), (400, '21,1'), (600, '28,6'), (800, '34,8'))],
 }
 
 assert len(SPEC) == 48

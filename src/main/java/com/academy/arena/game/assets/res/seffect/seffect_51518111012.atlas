@@ -1,0 +1,1174 @@
+
+seffect_51518111012.png
+size: 2040,2040
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+effect/ult/skill_c1/0_00003
+  rotate: true
+  xy: 1903, 323
+  size: 140, 135
+  orig: 250, 250
+  offset: 52, 55
+  index: -1
+effect/ult/skill_c1/0_00011
+  rotate: true
+  xy: 1274, 1474
+  size: 87, 51
+  orig: 250, 250
+  offset: 101, 148
+  index: -1
+effect/ult/skill_c3/0_00008
+  rotate: true
+  xy: 1902, 987
+  size: 105, 109
+  orig: 250, 250
+  offset: 70, 55
+  index: -1
+effect/ult/ultimateskill_c1/0_00001
+  rotate: false
+  xy: 874, 1195
+  size: 40, 22
+  orig: 300, 300
+  offset: 89, 155
+  index: -1
+effect/ult/ultimateskill_c1/0_00043
+  rotate: false
+  xy: 840, 23
+  size: 146, 144
+  orig: 300, 300
+  offset: 62, 119
+  index: -1
+effect/ult/ultimateskill_c1/0_00051
+  rotate: true
+  xy: 1983, 251
+  size: 70, 55
+  orig: 300, 300
+  offset: 76, 196
+  index: -1
+effect/ult/ultimateskill_c2/0_00003
+  rotate: false
+  xy: 442, 1720
+  size: 436, 318
+  orig: 600, 400
+  offset: 23, 74
+  index: -1
+effect/ult/ultimateskill_c2/0_00004
+  rotate: false
+  xy: 442, 1403
+  size: 435, 315
+  orig: 600, 400
+  offset: 22, 85
+  index: -1
+effect/ult/ultimateskill_c2/0_00006
+  rotate: false
+  xy: 2, 1058
+  size: 434, 319
+  orig: 600, 400
+  offset: 21, 81
+  index: -1
+effect/ult/ultimateskill_c2/0_00008
+  rotate: false
+  xy: 2, 1709
+  size: 438, 329
+  orig: 600, 400
+  offset: 15, 71
+  index: -1
+effect/ult/ultimateskill_c2/0_00010
+  rotate: false
+  xy: 2, 1379
+  size: 438, 328
+  orig: 600, 400
+  offset: 17, 72
+  index: -1
+effect/ult/ultimateskill_c3/0_00000
+  rotate: false
+  xy: 1344, 1458
+  size: 394, 297
+  orig: 500, 500
+  offset: 53, 90
+  index: -1
+effect/ult/ultimateskill_c3/0_00002
+  rotate: false
+  xy: 2, 446
+  size: 410, 311
+  orig: 500, 500
+  offset: 43, 90
+  index: -1
+effect/ult/ultimateskill_c3/0_00004
+  rotate: false
+  xy: 916, 1136
+  size: 372, 266
+  orig: 500, 500
+  offset: 62, 125
+  index: -1
+effect/ult/ultimateskill_c3/0_00006
+  rotate: true
+  xy: 1001, 260
+  size: 373, 277
+  orig: 500, 500
+  offset: 50, 123
+  index: -1
+effect/ult/ultimateskill_c3/0_00008
+  rotate: false
+  xy: 1658, 6
+  size: 323, 263
+  orig: 500, 500
+  offset: 79, 131
+  index: -1
+effect/ult/ultimateskill_c3/0_00010
+  rotate: false
+  xy: 1280, 266
+  size: 337, 224
+  orig: 500, 500
+  offset: 71, 157
+  index: -1
+effect/ult/ultimateskill_c3/0_00012
+  rotate: false
+  xy: 1619, 271
+  size: 282, 192
+  orig: 500, 500
+  offset: 110, 177
+  index: -1
+effect/ult/ultimateskill_c4/0_00006
+  rotate: false
+  xy: 1324, 2
+  size: 332, 262
+  orig: 450, 400
+  offset: 64, 72
+  index: -1
+effect/ult/ultimateskill_c4/0_00008
+  rotate: false
+  xy: 1001, 2
+  size: 321, 256
+  orig: 450, 400
+  offset: 60, 80
+  index: -1
+effect/ult/ultimateskill_dl
+  rotate: false
+  xy: 442, 1302
+  size: 472, 99
+  orig: 500, 128
+  offset: 28, 14
+  index: -1
+effect/ult/ultimateskill_dl2/0_00001
+  rotate: false
+  xy: 849, 754
+  size: 382, 144
+  orig: 400, 200
+  offset: 18, 46
+  index: -1
+effect/ult/ultimateskill_dl2/0_00003
+  rotate: true
+  xy: 1902, 1094
+  size: 370, 115
+  orig: 400, 200
+  offset: 30, 43
+  index: -1
+effect/ult/ultimateskill_dl2/0_00005
+  rotate: false
+  xy: 840, 635
+  size: 361, 117
+  orig: 400, 200
+  offset: 39, 43
+  index: -1
+effect/ult/ultimateskill_dl2/0_00025
+  rotate: false
+  xy: 1619, 465
+  size: 25, 25
+  orig: 400, 200
+  offset: 375, 62
+  index: -1
+effect/ult/ultimateskill_dm2/0_00004
+  rotate: true
+  xy: 414, 447
+  size: 125, 86
+  orig: 250, 250
+  offset: 55, 92
+  index: -1
+effect/ult/ultimateskill_hit1/0_00000
+  rotate: false
+  xy: 1290, 1203
+  size: 410, 253
+  orig: 450, 400
+  offset: 40, 73
+  index: -1
+effect/ult/ultimateskill_hit1/0_00002
+  rotate: false
+  xy: 438, 828
+  size: 409, 236
+  orig: 450, 400
+  offset: 41, 86
+  index: -1
+effect/ult/ultimateskill_hit1/0_00004
+  rotate: false
+  xy: 1290, 964
+  size: 410, 237
+  orig: 450, 400
+  offset: 40, 80
+  index: -1
+effect/ult/ultimateskill_hit1/0_00006
+  rotate: true
+  xy: 514, 164
+  size: 408, 245
+  orig: 450, 400
+  offset: 42, 72
+  index: -1
+effect/ult/ultimateskill_hit1/0_00008
+  rotate: false
+  xy: 429, 574
+  size: 409, 252
+  orig: 450, 400
+  offset: 41, 72
+  index: -1
+effect/ult/ultimateskill_hit2/0_00007
+  rotate: false
+  xy: 1233, 731
+  size: 42, 167
+  orig: 250, 250
+  offset: 149, 58
+  index: -1
+effect/ult/ultimateskill_hit3/0_00000
+  rotate: true
+  xy: 1744, 1618
+  size: 420, 288
+  orig: 450, 400
+  offset: 30, 91
+  index: -1
+effect/ult/ultimateskill_hit3/0_00002
+  rotate: true
+  xy: 2, 20
+  size: 424, 296
+  orig: 450, 400
+  offset: 26, 91
+  index: -1
+effect/ult/ultimateskill_hit3/0_00004
+  rotate: false
+  xy: 2, 759
+  size: 425, 297
+  orig: 450, 400
+  offset: 25, 92
+  index: -1
+effect/ult/ultimateskill_hit3/0_00006
+  rotate: false
+  xy: 880, 1746
+  size: 431, 292
+  orig: 450, 400
+  offset: 19, 96
+  index: -1
+effect/ult/ultimateskill_hit3/0_00008
+  rotate: false
+  xy: 1313, 1757
+  size: 429, 281
+  orig: 450, 400
+  offset: 21, 95
+  index: -1
+effect/ult/ultimateskill_hit4/0_00006
+  rotate: false
+  xy: 1718, 825
+  size: 320, 160
+  orig: 450, 200
+  offset: 81, 19
+  index: -1
+effect/ult/ultimateskill_hit4/0_00008
+  rotate: false
+  xy: 514, 13
+  size: 324, 149
+  orig: 450, 200
+  offset: 89, 22
+  index: -1
+effect/ult/ultimateskill_hit4/0_00010
+  rotate: false
+  xy: 1718, 669
+  size: 316, 154
+  orig: 450, 200
+  offset: 107, 24
+  index: -1
+effect/ult/ultimateskill_hit4/0_00012
+  rotate: false
+  xy: 1740, 1466
+  size: 277, 150
+  orig: 450, 200
+  offset: 150, 22
+  index: -1
+effect/ult/ultimateskill_hit4/0_00018
+  rotate: true
+  xy: 874, 1219
+  size: 81, 39
+  orig: 450, 200
+  offset: 344, 46
+  index: -1
+effect/ult/ultimateskill_hit6/0_00002
+  rotate: false
+  xy: 879, 1404
+  size: 393, 157
+  orig: 500, 300
+  offset: 15, 31
+  index: -1
+effect/ult/ultimateskill_hit6/0_00004
+  rotate: false
+  xy: 880, 1563
+  size: 462, 181
+  orig: 500, 300
+  offset: 16, 28
+  index: -1
+effect/ult/ultimateskill_hit6/0_00006
+  rotate: true
+  xy: 1702, 987
+  size: 469, 198
+  orig: 500, 300
+  offset: 31, 29
+  index: -1
+effect/ult/ultimateskill_hit6/0_00008
+  rotate: true
+  xy: 300, 7
+  size: 437, 212
+  orig: 500, 300
+  offset: 63, 31
+  index: -1
+effect/ult/ultimateskill_hit6/0_00010
+  rotate: false
+  xy: 438, 1066
+  size: 434, 234
+  orig: 500, 300
+  offset: 66, 27
+  index: -1
+effect/ult/ultimateskill_hit6/0_00012
+  rotate: false
+  xy: 1288, 730
+  size: 428, 232
+  orig: 500, 300
+  offset: 72, 28
+  index: -1
+effect/ult/ultimateskill_hit6/0_00014
+  rotate: false
+  xy: 874, 900
+  size: 412, 234
+  orig: 500, 300
+  offset: 88, 27
+  index: -1
+effect/ult/ultimateskill_hit6/0_00016
+  rotate: true
+  xy: 761, 169
+  size: 403, 238
+  orig: 500, 300
+  offset: 97, 29
+  index: -1
+effect/ult/ultimateskill_hit6/0_00018
+  rotate: false
+  xy: 1280, 492
+  size: 373, 236
+  orig: 500, 300
+  offset: 127, 31
+  index: -1
+effect/ult/ultimateskill_hit6/0_00020
+  rotate: false
+  xy: 1655, 465
+  size: 347, 202
+  orig: 500, 300
+  offset: 153, 34
+  index: -1
+effect/ult/ultimateskill_hit6/0_00026
+  rotate: true
+  xy: 1203, 650
+  size: 79, 71
+  orig: 500, 300
+  offset: 305, 82
+  index: -1
+effect/ult/ultimateskill_lz
+  rotate: false
+  xy: 840, 585
+  size: 48, 48
+  orig: 64, 64
+  offset: 8, 8
+  index: -1
+
+seffect_515181110122.png
+size: 1733,1733
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+effect/ult/skill_c1/0_00000
+  rotate: true
+  xy: 1462, 38
+  size: 76, 119
+  orig: 250, 250
+  offset: 82, 40
+  index: -1
+effect/ult/skill_c1/0_00001
+  rotate: false
+  xy: 733, 629
+  size: 133, 169
+  orig: 250, 250
+  offset: 53, 38
+  index: -1
+effect/ult/skill_c1/0_00002
+  rotate: false
+  xy: 900, 481
+  size: 137, 146
+  orig: 250, 250
+  offset: 53, 40
+  index: -1
+effect/ult/skill_c1/0_00005
+  rotate: true
+  xy: 1213, 754
+  size: 139, 132
+  orig: 250, 250
+  offset: 55, 63
+  index: -1
+effect/ult/skill_c1/0_00007
+  rotate: false
+  xy: 1156, 635
+  size: 137, 117
+  orig: 250, 250
+  offset: 54, 82
+  index: -1
+effect/ult/skill_c1/0_00009
+  rotate: true
+  xy: 1450, 245
+  size: 127, 74
+  orig: 250, 250
+  offset: 61, 126
+  index: -1
+effect/ult/skill_c3/0_00000
+  rotate: false
+  xy: 498, 809
+  size: 106, 118
+  orig: 250, 250
+  offset: 75, 46
+  index: -1
+effect/ult/skill_c3/0_00002
+  rotate: true
+  xy: 1501, 416
+  size: 105, 104
+  orig: 250, 250
+  offset: 74, 54
+  index: -1
+effect/ult/skill_c3/0_00004
+  rotate: true
+  xy: 1622, 1621
+  size: 110, 109
+  orig: 250, 250
+  offset: 71, 48
+  index: -1
+effect/ult/skill_c3/0_00006
+  rotate: false
+  xy: 1501, 701
+  size: 113, 121
+  orig: 250, 250
+  offset: 70, 41
+  index: -1
+effect/ult/skill_c3/0_00010
+  rotate: false
+  xy: 1580, 174
+  size: 95, 97
+  orig: 250, 250
+  offset: 76, 55
+  index: -1
+effect/ult/skill_c3/0_00012
+  rotate: false
+  xy: 1607, 479
+  size: 102, 105
+  orig: 250, 250
+  offset: 74, 48
+  index: -1
+effect/ult/skill_c3/0_00014
+  rotate: true
+  xy: 1616, 698
+  size: 102, 111
+  orig: 250, 250
+  offset: 75, 47
+  index: -1
+effect/ult/ultimateskill_c1/0_00003
+  rotate: true
+  xy: 1657, 972
+  size: 133, 74
+  orig: 300, 300
+  offset: 84, 116
+  index: -1
+effect/ult/ultimateskill_c1/0_00005
+  rotate: true
+  xy: 1213, 482
+  size: 151, 89
+  orig: 300, 300
+  offset: 76, 113
+  index: -1
+effect/ult/ultimateskill_c1/0_00007
+  rotate: true
+  xy: 1617, 802
+  size: 168, 108
+  orig: 300, 300
+  offset: 63, 114
+  index: -1
+effect/ult/ultimateskill_c1/0_00009
+  rotate: true
+  xy: 868, 629
+  size: 180, 133
+  orig: 300, 300
+  offset: 56, 102
+  index: -1
+effect/ult/ultimateskill_c1/0_00011
+  rotate: false
+  xy: 303, 318
+  size: 189, 127
+  orig: 300, 300
+  offset: 48, 102
+  index: -1
+effect/ult/ultimateskill_c1/0_00013
+  rotate: false
+  xy: 1535, 1481
+  size: 196, 138
+  orig: 300, 300
+  offset: 42, 102
+  index: -1
+effect/ult/ultimateskill_c1/0_00015
+  rotate: false
+  xy: 699, 481
+  size: 199, 146
+  orig: 300, 300
+  offset: 38, 105
+  index: -1
+effect/ult/ultimateskill_c1/0_00017
+  rotate: true
+  xy: 901, 280
+  size: 199, 149
+  orig: 300, 300
+  offset: 33, 109
+  index: -1
+effect/ult/ultimateskill_c1/0_00019
+  rotate: false
+  xy: 494, 325
+  size: 204, 153
+  orig: 300, 300
+  offset: 26, 110
+  index: -1
+effect/ult/ultimateskill_c1/0_00021
+  rotate: false
+  xy: 900, 128
+  size: 205, 150
+  orig: 300, 300
+  offset: 22, 112
+  index: -1
+effect/ult/ultimateskill_c1/0_00023
+  rotate: true
+  xy: 1107, 91
+  size: 201, 150
+  orig: 300, 300
+  offset: 20, 110
+  index: -1
+effect/ult/ultimateskill_c1/0_00025
+  rotate: false
+  xy: 1259, 1181
+  size: 201, 153
+  orig: 300, 300
+  offset: 19, 109
+  index: -1
+effect/ult/ultimateskill_c1/0_00027
+  rotate: false
+  xy: 689, 146
+  size: 209, 151
+  orig: 300, 300
+  offset: 22, 110
+  index: -1
+effect/ult/ultimateskill_c1/0_00029
+  rotate: true
+  xy: 1036, 927
+  size: 209, 151
+  orig: 300, 300
+  offset: 28, 111
+  index: -1
+effect/ult/ultimateskill_c1/0_00031
+  rotate: true
+  xy: 536, 109
+  size: 214, 151
+  orig: 300, 300
+  offset: 27, 106
+  index: -1
+effect/ult/ultimateskill_c1/0_00033
+  rotate: false
+  xy: 285, 661
+  size: 212, 133
+  orig: 300, 300
+  offset: 27, 105
+  index: -1
+effect/ult/ultimateskill_c1/0_00035
+  rotate: false
+  xy: 831, 906
+  size: 203, 143
+  orig: 300, 300
+  offset: 30, 104
+  index: -1
+effect/ult/ultimateskill_c1/0_00037
+  rotate: true
+  xy: 1003, 635
+  size: 174, 151
+  orig: 300, 300
+  offset: 58, 103
+  index: -1
+effect/ult/ultimateskill_c1/0_00039
+  rotate: false
+  xy: 1039, 482
+  size: 172, 151
+  orig: 300, 300
+  offset: 60, 107
+  index: -1
+effect/ult/ultimateskill_c1/0_00041
+  rotate: false
+  xy: 1483, 1074
+  size: 169, 146
+  orig: 300, 300
+  offset: 61, 115
+  index: -1
+effect/ult/ultimateskill_c1/0_00045
+  rotate: false
+  xy: 735, 2
+  size: 137, 142
+  orig: 300, 300
+  offset: 68, 121
+  index: -1
+effect/ult/ultimateskill_c1/0_00047
+  rotate: false
+  xy: 1304, 504
+  size: 129, 132
+  orig: 300, 300
+  offset: 72, 123
+  index: -1
+effect/ult/ultimateskill_c1/0_00049
+  rotate: true
+  xy: 1430, 645
+  size: 74, 62
+  orig: 300, 300
+  offset: 73, 191
+  index: -1
+effect/ult/ultimateskill_c2/0_00000
+  rotate: true
+  xy: 1225, 316
+  size: 164, 97
+  orig: 600, 400
+  offset: 225, 82
+  index: -1
+effect/ult/ultimateskill_c2/0_00002
+  rotate: false
+  xy: 490, 480
+  size: 207, 173
+  orig: 600, 400
+  offset: 186, 87
+  index: -1
+effect/ult/ultimateskill_c2/0_00012
+  rotate: false
+  xy: 2, 975
+  size: 266, 220
+  orig: 600, 400
+  offset: 168, 92
+  index: -1
+effect/ult/ultimateskill_c2/0_00014
+  rotate: false
+  xy: 325, 1289
+  size: 248, 203
+  orig: 600, 400
+  offset: 171, 99
+  index: -1
+effect/ult/ultimateskill_c2/0_00016
+  rotate: false
+  xy: 270, 995
+  size: 226, 189
+  orig: 600, 400
+  offset: 172, 104
+  index: -1
+effect/ult/ultimateskill_c2/0_00018
+  rotate: true
+  xy: 303, 447
+  size: 212, 185
+  orig: 600, 400
+  offset: 179, 107
+  index: -1
+effect/ult/ultimateskill_c2/0_00020
+  rotate: false
+  xy: 700, 299
+  size: 199, 180
+  orig: 600, 400
+  offset: 188, 112
+  index: -1
+effect/ult/ultimateskill_c2/0_00022
+  rotate: true
+  xy: 1052, 294
+  size: 186, 171
+  orig: 600, 400
+  offset: 198, 122
+  index: -1
+effect/ult/ultimateskill_c3/0_00014
+  rotate: true
+  xy: 1347, 819
+  size: 168, 133
+  orig: 500, 500
+  offset: 186, 180
+  index: -1
+effect/ult/ultimateskill_c3/0_00016
+  rotate: true
+  xy: 1462, 116
+  size: 127, 116
+  orig: 500, 500
+  offset: 195, 189
+  index: -1
+effect/ult/ultimateskill_c3/0_00018
+  rotate: false
+  xy: 1607, 377
+  size: 105, 100
+  orig: 500, 500
+  offset: 200, 200
+  index: -1
+effect/ult/ultimateskill_c3/0_00020
+  rotate: false
+  xy: 1630, 273
+  size: 100, 102
+  orig: 500, 500
+  offset: 200, 199
+  index: -1
+effect/ult/ultimateskill_c3/0_00022
+  rotate: false
+  xy: 1526, 273
+  size: 102, 102
+  orig: 500, 500
+  offset: 199, 199
+  index: -1
+effect/ult/ultimateskill_c4/0_00000
+  rotate: false
+  xy: 325, 1494
+  size: 250, 237
+  orig: 450, 400
+  offset: 142, 81
+  index: -1
+effect/ult/ultimateskill_c4/0_00002
+  rotate: false
+  xy: 2, 1197
+  size: 315, 262
+  orig: 450, 400
+  offset: 78, 72
+  index: -1
+effect/ult/ultimateskill_c4/0_00004
+  rotate: false
+  xy: 2, 1461
+  size: 321, 270
+  orig: 450, 400
+  offset: 71, 69
+  index: -1
+effect/ult/ultimateskill_c4/0_00010
+  rotate: false
+  xy: 606, 1030
+  size: 215, 177
+  orig: 450, 400
+  offset: 59, 112
+  index: -1
+effect/ult/ultimateskill_c5/0_00000
+  rotate: false
+  xy: 1189, 997
+  size: 156, 182
+  orig: 300, 300
+  offset: 94, 85
+  index: -1
+effect/ult/ultimateskill_c5/0_00002
+  rotate: true
+  xy: 606, 906
+  size: 122, 223
+  orig: 300, 300
+  offset: 132, 49
+  index: -1
+effect/ult/ultimateskill_c5/0_00004
+  rotate: true
+  xy: 835, 811
+  size: 93, 194
+  orig: 300, 300
+  offset: 140, 41
+  index: -1
+effect/ult/ultimateskill_c5/0_00006
+  rotate: false
+  xy: 1512, 1338
+  size: 215, 141
+  orig: 300, 300
+  offset: 53, 41
+  index: -1
+effect/ult/ultimateskill_c5/0_00008
+  rotate: false
+  xy: 285, 796
+  size: 211, 197
+  orig: 300, 300
+  offset: 42, 40
+  index: -1
+effect/ult/ultimateskill_c5/0_00010
+  rotate: true
+  xy: 1511, 1222
+  size: 114, 202
+  orig: 300, 300
+  offset: 100, 34
+  index: -1
+effect/ult/ultimateskill_c5/0_00012
+  rotate: false
+  xy: 1583, 78
+  size: 81, 94
+  orig: 300, 300
+  offset: 117, 52
+  index: -1
+effect/ult/ultimateskill_c5/0_00014
+  rotate: true
+  xy: 1483, 974
+  size: 98, 172
+  orig: 300, 300
+  offset: 121, 95
+  index: -1
+effect/ult/ultimateskill_dl2/0_00007
+  rotate: false
+  xy: 577, 1615
+  size: 356, 116
+  orig: 400, 200
+  offset: 44, 44
+  index: -1
+effect/ult/ultimateskill_dl2/0_00009
+  rotate: false
+  xy: 577, 1524
+  size: 347, 89
+  orig: 400, 200
+  offset: 53, 45
+  index: -1
+effect/ult/ultimateskill_dl2/0_00011
+  rotate: false
+  xy: 935, 1642
+  size: 342, 89
+  orig: 400, 200
+  offset: 58, 46
+  index: -1
+effect/ult/ultimateskill_dl2/0_00013
+  rotate: true
+  xy: 142, 315
+  size: 342, 87
+  orig: 400, 200
+  offset: 58, 47
+  index: -1
+effect/ult/ultimateskill_dl2/0_00015
+  rotate: false
+  xy: 1279, 1647
+  size: 341, 84
+  orig: 400, 200
+  offset: 59, 49
+  index: -1
+effect/ult/ultimateskill_dl2/0_00017
+  rotate: true
+  xy: 231, 318
+  size: 339, 70
+  orig: 400, 200
+  offset: 61, 54
+  index: -1
+effect/ult/ultimateskill_dl2/0_00019
+  rotate: false
+  xy: 577, 1459
+  size: 334, 63
+  orig: 400, 200
+  offset: 66, 61
+  index: -1
+effect/ult/ultimateskill_dl2/0_00021
+  rotate: false
+  xy: 935, 1577
+  size: 330, 63
+  orig: 400, 200
+  offset: 70, 62
+  index: -1
+effect/ult/ultimateskill_dl2/0_00023
+  rotate: false
+  xy: 926, 1514
+  size: 328, 61
+  orig: 400, 200
+  offset: 72, 62
+  index: -1
+effect/ult/ultimateskill_dm/0_00000
+  rotate: false
+  xy: 319, 1186
+  size: 254, 101
+  orig: 400, 250
+  offset: 78, 64
+  index: -1
+effect/ult/ultimateskill_dm/0_00002
+  rotate: false
+  xy: 913, 1264
+  size: 254, 100
+  orig: 400, 250
+  offset: 78, 64
+  index: -1
+effect/ult/ultimateskill_dm/0_00004
+  rotate: false
+  xy: 1279, 1545
+  size: 254, 100
+  orig: 400, 250
+  offset: 78, 64
+  index: -1
+effect/ult/ultimateskill_dm/0_00006
+  rotate: false
+  xy: 1256, 1336
+  size: 253, 101
+  orig: 400, 250
+  offset: 78, 63
+  index: -1
+effect/ult/ultimateskill_dm/0_00008
+  rotate: false
+  xy: 1256, 1439
+  size: 254, 104
+  orig: 400, 250
+  offset: 78, 60
+  index: -1
+effect/ult/ultimateskill_dm/0_00010
+  rotate: false
+  xy: 575, 1209
+  size: 255, 106
+  orig: 400, 250
+  offset: 77, 59
+  index: -1
+effect/ult/ultimateskill_dm/0_00012
+  rotate: true
+  xy: 498, 929
+  size: 255, 106
+  orig: 400, 250
+  offset: 77, 58
+  index: -1
+effect/ult/ultimateskill_dm/0_00014
+  rotate: true
+  xy: 433, 61
+  size: 255, 101
+  orig: 400, 250
+  offset: 77, 63
+  index: -1
+effect/ult/ultimateskill_dm2/0_00000
+  rotate: false
+  xy: 1347, 721
+  size: 152, 96
+  orig: 250, 250
+  offset: 52, 94
+  index: -1
+effect/ult/ultimateskill_dm2/0_00002
+  rotate: true
+  xy: 1377, 76
+  size: 128, 83
+  orig: 250, 250
+  offset: 53, 94
+  index: -1
+effect/ult/ultimateskill_dm2/0_00006
+  rotate: true
+  xy: 1435, 523
+  size: 120, 87
+  orig: 250, 250
+  offset: 61, 91
+  index: -1
+effect/ult/ultimateskill_dm2/0_00008
+  rotate: false
+  xy: 1138, 1182
+  size: 119, 80
+  orig: 250, 250
+  offset: 61, 92
+  index: -1
+effect/ult/ultimateskill_dm2/0_00010
+  rotate: true
+  xy: 1654, 1107
+  size: 113, 77
+  orig: 250, 250
+  offset: 62, 94
+  index: -1
+effect/ult/ultimateskill_dm2/0_00012
+  rotate: true
+  xy: 834, 1333
+  size: 124, 77
+  orig: 250, 250
+  offset: 62, 93
+  index: -1
+effect/ult/ultimateskill_dm2/0_00014
+  rotate: true
+  xy: 1421, 374
+  size: 128, 78
+  orig: 250, 250
+  offset: 63, 90
+  index: -1
+effect/ult/ultimateskill_dm2/0_00016
+  rotate: false
+  xy: 1295, 638
+  size: 133, 81
+  orig: 250, 250
+  offset: 60, 89
+  index: -1
+effect/ult/ultimateskill_dm2/0_00018
+  rotate: false
+  xy: 1031, 811
+  size: 140, 82
+  orig: 250, 250
+  offset: 58, 89
+  index: -1
+effect/ult/ultimateskill_dm2/0_00020
+  rotate: true
+  xy: 1361, 206
+  size: 144, 87
+  orig: 250, 250
+  offset: 56, 90
+  index: -1
+effect/ult/ultimateskill_dm2/0_00022
+  rotate: true
+  xy: 1324, 352
+  size: 150, 95
+  orig: 250, 250
+  offset: 52, 92
+  index: -1
+effect/ult/ultimateskill_dm2/0_00024
+  rotate: true
+  xy: 1274, 3
+  size: 154, 101
+  orig: 250, 250
+  offset: 49, 90
+  index: -1
+effect/ult/ultimateskill_dm2/0_00026
+  rotate: false
+  xy: 1189, 895
+  size: 156, 100
+  orig: 250, 250
+  offset: 48, 90
+  index: -1
+effect/ult/ultimateskill_dm2/0_00028
+  rotate: true
+  xy: 1259, 159
+  size: 155, 100
+  orig: 250, 250
+  offset: 50, 90
+  index: -1
+effect/ult/ultimateskill_glow
+  rotate: false
+  xy: 1603, 586
+  size: 110, 110
+  orig: 128, 128
+  offset: 9, 9
+  index: -1
+effect/ult/ultimateskill_hit2/0_00000
+  rotate: false
+  xy: 1482, 824
+  size: 133, 148
+  orig: 250, 250
+  offset: 20, 26
+  index: -1
+effect/ult/ultimateskill_hit2/0_00001
+  rotate: false
+  xy: 1347, 989
+  size: 134, 190
+  orig: 250, 250
+  offset: 54, 28
+  index: -1
+effect/ult/ultimateskill_hit2/0_00003
+  rotate: true
+  xy: 874, 3
+  size: 123, 197
+  orig: 250, 250
+  offset: 83, 28
+  index: -1
+effect/ult/ultimateskill_hit2/0_00005
+  rotate: true
+  xy: 536, 2
+  size: 105, 197
+  orig: 250, 250
+  offset: 106, 28
+  index: -1
+effect/ult/ultimateskill_hit4/0_00000
+  rotate: false
+  xy: 606, 800
+  size: 227, 104
+  orig: 450, 200
+  offset: 23, 22
+  index: -1
+effect/ult/ultimateskill_hit4/0_00002
+  rotate: true
+  xy: 2, 642
+  size: 331, 138
+  orig: 450, 200
+  offset: 26, 22
+  index: -1
+effect/ult/ultimateskill_hit4/0_00004
+  rotate: true
+  xy: 142, 659
+  size: 314, 141
+  orig: 450, 200
+  offset: 66, 23
+  index: -1
+effect/ult/ultimateskill_hit4/0_00014
+  rotate: true
+  xy: 186, 34
+  size: 279, 95
+  orig: 450, 200
+  offset: 158, 26
+  index: -1
+effect/ult/ultimateskill_hit4/0_00016
+  rotate: true
+  xy: 1524, 600
+  size: 99, 77
+  orig: 450, 200
+  offset: 319, 24
+  index: -1
+effect/ult/ultimateskill_hit5/0_00000
+  rotate: true
+  xy: 1184, 1397
+  size: 115, 70
+  orig: 400, 200
+  offset: 47, 26
+  index: -1
+effect/ult/ultimateskill_hit5/0_00002
+  rotate: false
+  xy: 901, 1138
+  size: 235, 124
+  orig: 400, 200
+  offset: 20, 16
+  index: -1
+effect/ult/ultimateskill_hit5/0_00004
+  rotate: false
+  xy: 575, 1317
+  size: 257, 140
+  orig: 400, 200
+  offset: 49, 21
+  index: -1
+effect/ult/ultimateskill_hit5/0_00006
+  rotate: false
+  xy: 913, 1366
+  size: 269, 146
+  orig: 400, 200
+  offset: 69, 22
+  index: -1
+effect/ult/ultimateskill_hit5/0_00008
+  rotate: true
+  xy: 283, 47
+  size: 269, 148
+  orig: 400, 200
+  offset: 88, 22
+  index: -1
+effect/ult/ultimateskill_hit5/0_00010
+  rotate: false
+  xy: 499, 655
+  size: 232, 143
+  orig: 400, 200
+  offset: 123, 26
+  index: -1
+effect/ult/ultimateskill_hit5/0_00012
+  rotate: false
+  xy: 1073, 2
+  size: 199, 87
+  orig: 400, 200
+  offset: 157, 28
+  index: -1
+effect/ult/ultimateskill_hit6/0_00000
+  rotate: true
+  xy: 2, 312
+  size: 328, 138
+  orig: 500, 300
+  offset: 14, 27
+  index: -1
+effect/ult/ultimateskill_hit6/0_00022
+  rotate: true
+  xy: 2, 24
+  size: 286, 182
+  orig: 500, 300
+  offset: 214, 53
+  index: -1
+effect/ult/ultimateskill_hit6/0_00024
+  rotate: false
+  xy: 823, 1051
+  size: 205, 85
+  orig: 500, 300
+  offset: 295, 71
+  index: -1

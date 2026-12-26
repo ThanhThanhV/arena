@@ -1,0 +1,2 @@
+local animation_config = {[115151]={["ultimateskill"]={[1]={["eventName"]="faqi",["x"]=0,["y"]=0,["effectId"]=""}},["att"]={[1]={["eventName"]="faqi",["x"]=0,["y"]=0,["effectId"]=""}},["holdon"]={[1]={["eventName"]="head",["x"]=8,["y"]=375,["effectId"]=""},[2]={["eventName"]="body",["x"]=5,["y"]=200,["effectId"]=""},[3]={["eventName"]="foot",["x"]=0,["y"]=0,["effectId"]=""}},["skill"]={[1]={["eventName"]="faqi",["x"]=0,["y"]=0,["effectId"]=""}}}}
+return animation_config

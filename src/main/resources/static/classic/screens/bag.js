@@ -2,6 +2,7 @@
 // và Tiệm Kỹ Năng (UIShopCentre › trang Kỹ năng) theo bản gốc HVBV (gói UI cục bộ).
 // Ô Trang bị / Bảo Khí / Mảnh / Vật phẩm thường: chuyển lệnh bấm sang ô cũ (dựng ẩn bên dưới) để giữ nguyên hành vi.
 
+import { inheritedNotice } from './inherit-lock.js';
 import { GameApi } from '../core/api.js';
 import { renderEquipIcon, renderItemIcon, renderRelicIcon, renderSigilIcon, renderTalentIcon } from '../engine/icons.js';
 import { growKeepTop, hasHvbvUi, itemCell, loadLayout, mountHvbvScreen, mountItem, openHvbvScreen, shardItemCell, stackPanel, uiTex } from '../engine/csb-ui.js';
@@ -875,7 +876,9 @@ export async function confirmAndRefineOriginalRune(sigilId, sg = null, onSuccess
  */
 export async function openHvbvRuneTips(sigilId, ctx = {}) {
     const targetId = Number(sigilId);
-    let sg = (state.data?.sigils || []).find(s => Number(s.id) === targetId) || null;
+    // Ấn Ký kế thừa có thể đã đổi loại theo nghề nên dùng bản server tính, không lấy bản trong túi
+    const source = (state.data?.sigils || []).find(s => Number(s.id) === targetId) || null;
+    let sg = ctx.inherited ? ctx.sigil : source;
     if (!sg) {
         await refreshState({ force: true }).catch(() => {});
         sg = (state.data?.sigils || []).find(s => Number(s.id) === targetId) || ctx.sigil || null;
@@ -938,7 +941,11 @@ export async function openHvbvRuneTips(sigilId, ctx = {}) {
     if (skills.length) {
         const sp = ui.clone('Panel_runes_skill');
         sp.text('Text_runes_des', 'Kỹ năng Ấn Ký');
-        sp.hide('Text_reson_1');
+        // UITipsRunes: báo kỹ năng đã đổi loại theo nghề
+        sp.show('Text_reson_1', Boolean(ctx.inherited && source
+            && (source.skill1Code !== sg.skill1Code || source.skill2Code !== sg.skill2Code)));
+        const converted = sp.el('Text_reson_1');
+        if (converted) Object.assign(converted.style, { left: '150px', width: '240px', justifyContent: 'flex-end', whiteSpace: 'nowrap' });
         sp.hide('Button_runes_show');
         const sl = sp.el('ListView_runes_skill');
         sl.innerHTML = '';
@@ -1067,7 +1074,7 @@ export async function openHvbvRuneTips(sigilId, ctx = {}) {
             });
         });
     }
-    items.push(bp.root);
+    items.push(ctx.inherited ? inheritedNotice(ui) : bp.root);
     // Ẩn toàn bộ template ngoài khung để không rò text placeholder ("Xem Thiên Phú", "99%", "Đang kế thừa...")
     ['Panel_basic', 'Panel_runes_skill', 'Panel_basic_att', 'Panel_skill_att',
         'Panel_puton_btn', 'Panel_unloads_btn', 'Panel_unloads_btn_1', 'Panel_unloads_btn_2',

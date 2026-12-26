@@ -4,7 +4,7 @@
     python3 tools/add_assets.py <apk vào> <apk ra>
 
 Chọn file: /assets/hvbv-pack toàn bộ; /classic-game chỉ những thư mục mà client có nhắc tới. Thiếu file nào thì app tự
-tải file đó từ server, nên bỏ sót không làm hỏng game. Bản sao trong repo thiếu 223 file giọng hô chiêu .mp3; muốn kèm luôn
+tải file đó từ server, nên bỏ sót không làm hỏng game. Bản sao trong repo thiếu 70 file giọng hô chiêu .mp3; muốn kèm luôn
 thì đặt biến GAME_DIR trỏ tới thư mục academy.classic.game-dir của server. PNG/OGG để nguyên không nén (đọc nhanh), JSON/atlas thì nén.
 """
 import os

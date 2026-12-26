@@ -22,7 +22,7 @@ import java.util.Map;
 public class OriginalHeroSourceCatalog {
 
     private static final String RESOURCE = "classpath:static/classic/data/original-hero-source.json";
-    private static final int EXPECTED_HERO_COUNT = 97;
+    private static final int EXPECTED_HERO_COUNT = 99;
 
     private final Map<Long, JsonNode> heroesById;
 

@@ -118,10 +118,16 @@ def entry(pid):
 
 
 def load_animation_anchors():
+    """Gộp animation_config.lua với các file bổ sung animation_config_<heroId>.lua (hvbv_hero_patch.py)."""
+    anchors = {}
+    for fn in sorted(os.listdir(os.path.join(GAME, 'src'))):
+        if re.fullmatch(r'animation_config(_\d+)?\.lua', fn):
+            anchors.update(read_animation_anchors(os.path.join(GAME, 'src', fn)))
+    return anchors
+
+
+def read_animation_anchors(cfg_path):
     """Đọc src/animation_config.lua (head/body/foot trong holdon và điểm faqi của từng động tác) theo chuẩn Hero.lua."""
-    cfg_path = os.path.join(GAME, 'src', 'animation_config.lua')
-    if not os.path.exists(cfg_path):
-        return {}
     text = open(cfg_path, encoding='utf-8', errors='replace').read()
     m = re.search(r'local\s+animation_config\s*=\s*(\{.*\})\s*return', text, re.S)
     if not m:

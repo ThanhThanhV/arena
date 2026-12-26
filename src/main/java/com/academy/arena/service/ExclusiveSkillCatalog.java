@@ -21,7 +21,7 @@ public final class ExclusiveSkillCatalog {
     private ExclusiveSkillCatalog() { }
 
     /** Nhóm nhận trạng thái kèm theo sau khi thi triển. */
-    public enum Receiver { HIT_TARGET, SELF, ALL_ALLIES, ALLIES_NOT_FIGHTER, TOP_ATK_ALLY, TOP_ATK_ALLIES_3, BACK_ROW_ALLIES }
+    public enum Receiver { HIT_TARGET, SELF, ALL_ALLIES, ALLIES_NOT_FIGHTER, TOP_ATK_ALLY, BACK_ROW_ALLIES }
 
     /** Nội tại thường trực, không gắn với một lần thi triển. */
     public enum Passive {
@@ -62,6 +62,9 @@ public final class ExclusiveSkillCatalog {
         boolean onlyTransformed;
         TalentCode requiredTalent;
         SkillTargetType target;
+        /** TAB_Effect Type 125 {nhóm kỹ năng, $op cũ, $op mới}: đổi nhóm mục tiêu của một bước trong kịch bản. */
+        int swapFrom;
+        int swapTo;
         final List<Grant> grants = new ArrayList<>();
 
         CastEffect coefficient(double v) { coefficient = v; return this; }
@@ -88,6 +91,7 @@ public final class ExclusiveSkillCatalog {
         CastEffect onlyTransformed() { onlyTransformed = true; return this; }
         CastEffect requires(TalentCode v) { requiredTalent = v; return this; }
         CastEffect target(SkillTargetType v) { target = v; return this; }
+        CastEffect swapTargets(int from, int to) { swapFrom = from; swapTo = to; return this; }
         CastEffect grant(Receiver r, StatusEffectType t, double value, int turns) { return grant(r, t, 1.0, value, turns); }
         CastEffect grant(Receiver r, StatusEffectType t, double chance, double value, int turns) {
             grants.add(new Grant(r, t, chance, value, turns, 1));
@@ -236,8 +240,8 @@ public final class ExclusiveSkillCatalog {
         // Yhwach
         s1(16150321).coefficient(0.10).effectChance(0.10);
         ult(16150341).drain(0.25);
-        // Orihime
-        s1(14451621).grant(Receiver.TOP_ATK_ALLIES_3, StatusEffectType.CRIT_UP, 0.20, 2);
+        // Orihime: TAB_Effect[144516210] {445161, 38, 40}, cùng một buff bạo của chiêu mở từ 1 lên 3 đồng đội công cao nhất
+        s1(14451621).swapTargets(38, 40);
         passive(14451641, Passive.HEAL_TO_PHYSICAL);
         // Bayonetta
         s1(15451821).grant(Receiver.HIT_TARGET, StatusEffectType.ATK_DOWN, 0.10, 2);
@@ -249,6 +253,9 @@ public final class ExclusiveSkillCatalog {
         // DIO
         ult(16250441).talentChance(0.15);
         s1(16250421).effectChance(0.10).grant(Receiver.SELF, StatusEffectType.DAMAGE_REDUCTION, 0.10, 2);
+        // Naruto
+        s1(15151821).grant(Receiver.SELF, StatusEffectType.CRIT_UP, 0.10, 3);
+        ult(15151841).coefficient(0.10);
         // Asta
         s1(15151921).crit(0.15);
         passive(15151941, Passive.CRIT_WITH_POWER_TALENT);
@@ -275,6 +282,7 @@ public final class ExclusiveSkillCatalog {
                 both.drain += part.drain;
                 both.extraTargets += part.extraTargets;
                 if (part.target != null) both.target = part.target;
+                if (part.swapFrom != 0) both.swapTargets(part.swapFrom, part.swapTo);
                 both.grants.addAll(part.grants);
             }
             merged = both;

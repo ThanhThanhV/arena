@@ -58,11 +58,12 @@ public final class SocialDtos {
             String content,
             long epochMillis,
             boolean mine,
-            String senderAvatar
+            String senderAvatar,
+            int senderFrame
     ) {
         public ChatMessageDto(Long id, Long senderId, String senderName, int senderLevel,
                               String senderTitle, String content, long epochMillis, boolean mine) {
-            this(id, senderId, senderName, senderLevel, senderTitle, content, epochMillis, mine, null);
+            this(id, senderId, senderName, senderLevel, senderTitle, content, epochMillis, mine, null, 1);
         }
     }
 
@@ -72,6 +73,10 @@ public final class SocialDtos {
             String guildName,
             List<ChatMessageDto> messages
     ) {
+    }
+
+    /** Tin chưa đọc của nút trò chuyện nổi; *Latest = id tin mới nhất của kênh, 0 = kênh chưa có tin. */
+    public record ChatUnreadDto(int world, long worldLatest, int guild, long guildLatest, int privateUnread) {
     }
 
     public record ChatSendRequest(String channel, String content) {

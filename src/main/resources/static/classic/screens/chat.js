@@ -2,13 +2,20 @@
 import { openHvbvScreen, uiTex } from '../engine/csb-ui.js';
 import { GameApi } from '../core/api.js';
 import { openComicConfirmModal } from '../core/confirm.js';
-import { act, addDot, css, rowClone } from '../core/mode-ui.js';
+import { act, addDot, column, css, rowClone } from '../core/mode-ui.js';
+import { markChatRead, paintUnread, setPrivateUnread, unreadOf } from './chat-bubble.js';
 import { crossServerSoon, showToast, state } from '../core/state.js';
 import { openPlayerDetail } from './player-detail.js';
 import { runSparWithPlayer } from './friends.js';
+import { paintHead } from './rank.js';
 import { openVideoStatsById, playVideoReplayById } from './video.js';
 
-const ICON_HEAD = '/classic-game/res/icon/HeroHead/herohead_';
+const FACE_DIR = '/classic-game/res/icon/UIChat/chat_img_';
+const FACE_COUNT = 24;
+const FACE_RE = /#0?([1-9]|1\d|2[0-4])#/; // cả tin thành một biểu cảm (UIChat:createChatInfo)
+const COOLDOWN_SECONDS = 3; // ChatService.COOLDOWN_SECONDS
+const EMPTY_TEXT = 'Chưa có người trò chuyện'; // TAB_Describe[313]
+const CLOSED_TEXT = 'Kênh này không thể trò chuyện'; // TAB_Describe[328]
 
 let activeUi = null;
 let pollTimer = null;
@@ -19,8 +26,8 @@ let inbox = { peers: [], unread: 0 };
 let peer = null; // người đang trò chuyện riêng
 let peerNote = '';
 let hasGuild = false;
-let guildName = '';
 let sending = false;
+let sentAt = 0;
 
 export function closeChat() {
     if (pollTimer) {
@@ -34,11 +41,11 @@ export function closeChat() {
     }
 }
 
+/** "[MM-dd HH:mm]" như UIChat:createChatInfo. */
 function fmtClock(epochMs) {
-    if (!epochMs) return '';
-    const d = new Date(Number(epochMs));
+    const d = new Date(Number(epochMs) || Date.now());
     const pad = (n) => String(n).padStart(2, '0');
-    return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    return `[${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}]`;
 }
 
 function systemNotices() {
@@ -49,194 +56,106 @@ function systemNotices() {
     const now = Date.now();
     return [
         { id: -1, tag: 'Hệ thống', text: `Chào mừng ${uname} (Lv.${lv} • VIP ${vip}) đến với Học Viện Bá Vương!`, ts: now },
-        { id: -2, tag: 'Gợi ý', text: 'Bấm vào tên người chơi ở kênh Thế giới hoặc Bang hội để xem Hồ sơ & So tài trực tiếp.', ts: now },
+        { id: -2, tag: 'Gợi ý', text: 'Bấm vào ảnh đại diện ở kênh Thế giới hoặc Guild để xem Hồ sơ & So tài trực tiếp.', ts: now },
         { id: -3, tag: 'Thám Hiểm', text: 'Hoàn thành nhiệm vụ Phái Cử (Thám Hiểm) mỗi ngày để nhận Ấn Ký, Mảnh Anh Hùng và Kim Cương.', ts: now },
         { id: -4, tag: 'Quy tắc', text: 'Tin nhắn tối đa 120 ký tự, giãn cách 3 giây/tin để giữ kênh trò chuyện văn minh.', ts: now },
     ];
 }
 
+const LISTS = { WORLD: 'ListView_world', GUILD: 'ListView_sociaty', PRIVATE: 'ListView_private', SYSTEM: 'ListView_system' };
+
+/** Hàng mẫu cao theo chữ: khung chữ và nền nở xuống dưới, đầu tướng và tên giữ ở mép trên. */
+function stretch(row, bg, extra) {
+    if (extra <= 0) return;
+    row.style.height = `${parseFloat(row.style.height) + extra}px`;
+    [...row.children].forEach((e) => { if (e !== bg) e.style.bottom = `${parseFloat(e.style.bottom) + extra}px`; });
+}
+
+function chatRow(ui, list, m) {
+    const mine = Boolean(m.mine);
+    const row = rowClone(ui, mine ? 'Panel_chat_info_self' : 'Panel_chat_info');
+    ['Image_sex', 'Image_family_pos', 'Text_family_pos', 'BitmapFontLabel_vip'].forEach(n => row.hide(n));
+    paintHead(row.el('Image_head'), { avatarKey: m.senderAvatar, avatarFrameIcon: m.senderFrame });
+    row.text('Text_chat_info_name', m.senderName || 'Học viên');
+    row.text('Text_chat_info_time', fmtClock(m.epochMillis));
+    if (!mine && m.senderId) {
+        row.click('Image_head', () => openPlayerDetail({
+            playerId: m.senderId,
+            onSpar: (card) => runSparWithPlayer(card || m.senderId, m.senderName),
+        }));
+    }
+    const bg = row.el('Image_bg');
+    const text = row.el('Text_chat_info_content');
+    const content = String(m.content || '');
+    const face = content.match(FACE_RE);
+    const replay = content.match(/^\[REPLAY:(\d+)\]\s*(.*)$/i);
+    text.replaceChildren();
+    css(text, { display: 'block', width: 'max-content', maxWidth: '346px', height: 'auto', whiteSpace: 'pre-wrap', wordBreak: 'break-word', textAlign: 'left', lineHeight: '25px' });
+    if (face) {
+        css(text, { width: '64px', height: '64px', background: `url('${FACE_DIR}${face[1]}.png') center/contain no-repeat` });
+    } else if (replay) {
+        text.append(`Chia sẻ chiến báo • ${replay[2] || `Bản phát lại #${replay[1]}`}\n`);
+        [['Xem lại', () => playVideoReplayById(Number(replay[1]))], ['Số liệu', () => openVideoStatsById(Number(replay[1]))]].forEach(([label, fn], i) => {
+            const link = document.createElement('span');
+            link.textContent = label;
+            link.style.cssText = `color:#1fa84e;text-decoration:underline;cursor:pointer;pointer-events:auto;margin-left:${i ? 22 : 0}px`;
+            link.onclick = (ev) => { ev.stopPropagation(); fn(); };
+            text.appendChild(link);
+        });
+    } else text.textContent = content;
+    list.appendChild(row.root);
+
+    // Nền ôm chữ, dư 10 điểm mỗi phía; mép trên của nền đứng yên
+    const w = text.offsetWidth;
+    const h = text.offsetHeight;
+    const top = parseFloat(bg.style.bottom) + parseFloat(bg.style.height);
+    const extra = h + 20 - parseFloat(bg.style.height);
+    const right = parseFloat(bg.style.left) + parseFloat(bg.style.width);
+    stretch(row.root, bg, extra);
+    const bottom = top + Math.max(0, extra) - (h + 20);
+    css(bg, { width: `${w + 20}px`, height: `${h + 20}px`, bottom: `${bottom}px`, ...(mine ? { left: `${right - w - 20}px` } : {}) });
+    css(text, { left: `${parseFloat(bg.style.left) + 10}px`, bottom: `${bottom + 10}px` });
+    if (face) row.hide('Image_bg');
+    return row.root;
+}
+
+function systemRow(ui, list, n) {
+    const row = rowClone(ui, 'Panel_system_info');
+    const bg = row.el('Image_bg');
+    const text = row.el('Text_chat_info_content');
+    row.text('Text_system_info', n.tag);
+    css(text, { display: 'block', width: '500px', height: 'auto', whiteSpace: 'pre-wrap', lineHeight: '25px', textAlign: 'left' });
+    text.textContent = n.text;
+    list.appendChild(row.root);
+    const extra = text.offsetHeight - 25;
+    stretch(row.root, bg, extra);
+    css(bg, { width: '628px', height: `${58 + extra}px` });
+    css(text, { bottom: `${64 + extra - 20 - text.offsetHeight}px` });
+    css(row.el('Image_system_info'), { bottom: `${(64 + extra - 52) / 2}px` });
+}
+
 function renderChatList(ui) {
-    const listMap = {
-        WORLD: ui.el('ListView_world'),
-        GUILD: ui.el('ListView_sociaty'),
-        PRIVATE: ui.el('ListView_private'),
-        SYSTEM: ui.el('ListView_system'),
-    };
     ui.show('Panel_private', activeChannel === 'PRIVATE');
     if (activeChannel === 'PRIVATE') drawPeers(ui);
-    Object.entries(listMap).forEach(([ch, el]) => {
-        if (el) ui.show(el, ch === activeChannel);
-    });
+    Object.entries(LISTS).forEach(([ch, n]) => ui.show(n, ch === activeChannel));
 
-    const activeList = listMap[activeChannel];
-    if (!activeList) return;
-    activeList.innerHTML = '';
-    activeList.style.left = '38px';
-    activeList.style.bottom = '322px';
-    activeList.style.width = '644px';
-    activeList.style.height = activeChannel === 'PRIVATE' ? '496px' : '650px';
-    activeList.style.flexDirection = 'column';
-    activeList.style.flexWrap = 'nowrap';
-    activeList.style.gap = '10px';
-    activeList.style.padding = '8px 6px';
-
-    // Cập nhật khung nhập liệu (Panel_input vs Image_can_not_say)
     const canSend = activeChannel === 'WORLD' || (activeChannel === 'GUILD' && hasGuild) || (activeChannel === 'PRIVATE' && peer && !peerNote);
     ui.show('Panel_input', canSend);
     ui.show('Image_can_not_say', !canSend);
     if (!canSend) {
-        const msg = activeChannel === 'SYSTEM'
-            ? 'Kênh Hệ thống chỉ nhận thông báo từ Học Viện'
-            : activeChannel === 'PRIVATE' ? (peerNote || 'Chọn một người bạn để bắt đầu trò chuyện')
-            : 'Bạn chưa gia nhập Bang hội nào — hãy vào Bang hội để trò chuyện';
-        ui.text('Text_can_say', msg);
-        const csEl = ui.el('Text_can_say');
-        if (csEl) {
-            csEl.style.left = '24px';
-            csEl.style.width = '616px';
-            csEl.style.justifyContent = 'center';
-            csEl.style.fontSize = '19px';
-        }
+        ui.hide('Panel_images');
+        ui.text('Text_can_say', activeChannel === 'PRIVATE' ? (peerNote || 'Chọn một người bạn để bắt đầu trò chuyện')
+            : activeChannel === 'GUILD' ? 'Chưa gia nhập Guild' : CLOSED_TEXT); // 324, 328
     }
 
-    if (activeChannel === 'SYSTEM') {
-        ui.hide('Image_no_list');
-        for (const n of systemNotices()) {
-            const row = document.createElement('div');
-            row.className = 'hvu';
-            row.style.cssText = 'position:relative;width:100%;padding:12px 14px;border-radius:12px;'
-                + 'background:rgba(46,28,16,.78);border:1px solid rgba(255,211,107,.45);display:flex;flex-direction:column;gap:4px';
-            row.innerHTML = `<div style="display:flex;align-items:center;gap:8px">`
-                + `<span style="padding:2px 8px;border-radius:6px;background:#b94a1c;color:#fff7d6;font-size:14px;font-weight:700">${n.tag}</span>`
-                + `<span style="font-size:14px;color:#d6bfa0">${fmtClock(n.ts)}</span>`
-                + `</div>`
-                + `<div style="font-size:19px;line-height:1.35;color:#fff6e5;white-space:pre-wrap;word-break:break-word">${n.text}</div>`;
-            activeList.appendChild(row);
-        }
-        return;
-    }
-
-    const rows = feedCache[activeChannel] || [];
+    const list = column(ui.el(LISTS[activeChannel]), []);
+    list.style.gap = '6px';
+    const rows = activeChannel === 'SYSTEM' ? systemNotices() : feedCache[activeChannel] || [];
     ui.show('Image_no_list', rows.length === 0);
-    if (rows.length === 0) {
-        const emptyText = activeChannel === 'PRIVATE' ? (peer ? `Chưa có tin nhắn với ${peer.username}` : inbox.peers.length ? 'Chọn một người để xem tin nhắn' : 'Chưa có cuộc trò chuyện riêng nào')
-            : activeChannel === 'GUILD' && !hasGuild
-            ? 'Chưa gia nhập Bang hội'
-            : (activeChannel === 'GUILD'
-                ? `Bang ${guildName || ''} chưa có tin nhắn — hãy gửi lời chào đầu tiên!`
-                : 'Chưa có tin nhắn nào — hãy gửi lời chào lên Kênh Thế giới!');
-        ui.text('Text_no_list_des', emptyText);
-        const noEl = ui.el('Text_no_list_des');
-        if (noEl) {
-            noEl.style.left = '24px';
-            noEl.style.width = '546px';
-            noEl.style.justifyContent = 'center';
-            noEl.style.fontSize = '19px';
-        }
-        return;
-    }
-
-    for (const m of rows) {
-        const isSelf = Boolean(m.mine ?? m.self);
-        const row = document.createElement('div');
-        row.className = 'hvu';
-        row.style.cssText = `position:relative;width:100%;display:flex;flex-direction:${isSelf ? 'row-reverse' : 'row'};`
-            + 'align-items:flex-start;gap:12px;padding:6px 4px;box-sizing:border-box';
-
-        const avatar = document.createElement('div');
-        avatar.className = isSelf ? '' : 'hvu-clickable';
-        const titleHeadBg = isSelf
-            ? (document.querySelector('#clTitle [data-n="Image_head"]')?.style.backgroundImage || '')
-            : '';
-        const senderAvatarBg = m.senderAvatar
-            ? `url('/classic-game/res/icon/HeroHead/${m.senderAvatar.startsWith('herohead_') ? m.senderAvatar : ('herohead_' + m.senderAvatar)}.png')`
-            : '';
-        const fallbackAvatarBg = `url('${uiTex('common_239.png')}')`;
-        avatar.style.cssText = 'position:relative;width:54px;height:54px;border-radius:50%;flex:0 0 54px;overflow:hidden;margin-top:2px;'
-            + `border:2px solid ${isSelf ? '#6be8ff' : '#ffd36b'};background-color:#20162d;`
-            + `background-image:${senderAvatarBg || titleHeadBg || fallbackAvatarBg};background-size:cover;background-position:center;pointer-events:auto`;
-
-        const body = document.createElement('div');
-        body.style.cssText = `position:relative;flex:1;min-width:0;max-width:520px;display:flex;flex-direction:column;align-items:${isSelf ? 'flex-end' : 'flex-start'};gap:4px`;
-
-        const meta = document.createElement('div');
-        meta.style.cssText = `display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:${isSelf ? 'flex-end' : 'flex-start'}`;
-
-        const nameSpan = document.createElement('span');
-        nameSpan.textContent = m.senderName || 'Học viên';
-        nameSpan.style.cssText = `font-size:17px;font-weight:800;color:${isSelf ? '#0b5a78' : '#5e2c06'};cursor:${isSelf ? 'default' : 'pointer'};pointer-events:auto`;
-        const lvBadge = document.createElement('span');
-        lvBadge.textContent = `Lv.${m.senderLevel || 1}`;
-        lvBadge.style.cssText = 'padding:1px 6px;border-radius:6px;background:rgba(0,0,0,.45);color:#f3dfc1;font-size:13px;font-weight:700';
-        const timeSpan = document.createElement('span');
-        timeSpan.textContent = fmtClock(m.epochMillis ?? m.createdAt);
-        timeSpan.style.cssText = 'font-size:13px;color:#c7b296';
-
-        meta.appendChild(nameSpan);
-        meta.appendChild(lvBadge);
-        if (m.senderTitle) {
-            const titleBadge = document.createElement('span');
-            titleBadge.textContent = m.senderTitle;
-            titleBadge.style.cssText = 'padding:1px 6px;border-radius:6px;background:rgba(166,74,21,.75);color:#fff2c6;font-size:13px;font-weight:700';
-            meta.appendChild(titleBadge);
-        }
-        meta.appendChild(timeSpan);
-
-        const bubble = document.createElement('div');
-        const rawText = String(m.content || '');
-        const replayMatch = rawText.match(/^\[REPLAY:(\d+)\]\s*(.*)$/i);
-        bubble.style.cssText = `padding:10px 14px;border-radius:14px;font-size:19px;line-height:1.32;`
-            + `white-space:pre-wrap;word-break:break-word;max-width:100%;`
-            + (isSelf
-                ? 'background:rgba(28,104,138,.9);border:1px solid #72dbff;color:#fff'
-                : 'background:rgba(58,36,20,.88);border:1px solid #d5a662;color:#fff8ea');
-        if (replayMatch) {
-            const vid = Number(replayMatch[1]);
-            const desc = replayMatch[2] || `Bản phát lại #${vid}`;
-            const titleEl = document.createElement('div');
-            titleEl.style.cssText = 'font-weight:800;color:#ffe680;margin-bottom:6px';
-            titleEl.textContent = `Chia sẻ chiến báo • ${desc}`;
-            const actions = document.createElement('div');
-            actions.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;pointer-events:auto';
-            const btnPlay = document.createElement('button');
-            btnPlay.type = 'button';
-            btnPlay.textContent = 'Xem lại';
-            btnPlay.style.cssText = `height:36px;padding:0 14px;border:0;border-radius:8px;cursor:pointer;color:#fff6d6;font:800 16px HVBV-UTM,sans-serif;text-shadow:0 1px 2px #000;`
-                + `background:url('${uiTex('common_124.png')}') center/100% 100% no-repeat`;
-            btnPlay.onclick = (ev) => { ev.stopPropagation(); playVideoReplayById(vid); };
-            const btnStats = document.createElement('button');
-            btnStats.type = 'button';
-            btnStats.textContent = 'Số liệu';
-            btnStats.style.cssText = `height:36px;padding:0 14px;border:0;border-radius:8px;cursor:pointer;color:#fff6d6;font:800 16px HVBV-UTM,sans-serif;text-shadow:0 1px 2px #000;`
-                + `background:url('${uiTex('common_9.png')}') center/100% 100% no-repeat`;
-            btnStats.onclick = (ev) => { ev.stopPropagation(); openVideoStatsById(vid); };
-            actions.append(btnPlay, btnStats);
-            bubble.append(titleEl, actions);
-        } else {
-            bubble.textContent = rawText;
-        }
-
-        if (!isSelf && m.senderId) {
-            const openSender = (ev) => {
-                ev.stopPropagation();
-                openPlayerDetail({
-                    playerId: m.senderId,
-                    onSpar: (card) => runSparWithPlayer(card || m.senderId, m.senderName),
-                });
-            };
-            avatar.onclick = openSender;
-            nameSpan.onclick = openSender;
-            nameSpan.title = 'Xem hồ sơ & So tài';
-        }
-
-        body.appendChild(meta);
-        body.appendChild(bubble);
-        row.appendChild(avatar);
-        row.appendChild(body);
-        activeList.appendChild(row);
-    }
-
-    activeList.scrollTop = activeList.scrollHeight;
+    ui.text('Text_no_list_des', EMPTY_TEXT);
+    rows.forEach(m => (activeChannel === 'SYSTEM' ? systemRow(ui, list, m) : chatRow(ui, list, m)));
+    list.scrollTop = list.scrollHeight;
+    if (activeChannel === 'WORLD' || activeChannel === 'GUILD') markChatRead(activeChannel, lastIds[activeChannel]);
 }
 
 async function fetchPrivate() {
@@ -246,7 +165,7 @@ async function fetchPrivate() {
     } else feedCache.PRIVATE = [];
     inbox = await GameApi.getPrivateInbox();
     if (!inbox.open) peerNote = inbox.note;
-    window.dispatchEvent(new CustomEvent('hvbv:chat-unread', { detail: inbox.unread }));
+    setPrivateUnread(inbox.unread);
 }
 
 function applyThread(thread) {
@@ -310,7 +229,6 @@ async function fetchChannel(channel, incremental = false) {
     const afterId = incremental ? (lastIds[channel] || 0) : 0;
     const feed = await GameApi.getChat(channel, afterId);
     hasGuild = Boolean(feed?.guildAvailable ?? feed?.hasGuild);
-    guildName = feed?.guildName || '';
     const incoming = Array.isArray(feed?.messages) ? feed.messages : [];
     if (!incremental) {
         feedCache[channel] = incoming;
@@ -329,33 +247,30 @@ async function fetchChannel(channel, incremental = false) {
     }
 }
 
-export async function openChat(initialChannel = 'WORLD') {
+/** Không chỉ định kênh thì mở kênh đầu tiên có tin chưa đọc (UIChat:onInit). */
+export async function openChat(initialChannel = null) {
     closeChat();
-    activeChannel = ['WORLD', 'GUILD', 'PRIVATE', 'SYSTEM'].includes(initialChannel) ? initialChannel : 'WORLD';
+    activeChannel = LISTS[initialChannel] ? initialChannel : ['WORLD', 'GUILD', 'PRIVATE'].find(ch => unreadOf(ch) > 0) || 'WORLD';
 
-    const ui = await openHvbvScreen('UIChat', { touchClose: false });
+    const ui = await openHvbvScreen('UIChat', {
+        touchClose: false, animate: false,
+        onClose: () => {
+            if (activeUi === ui) { activeUi = null; clearInterval(pollTimer); pollTimer = null; }
+            window.dispatchEvent(new CustomEvent('hvbv:chat-toggle', { detail: false }));
+        },
+    });
     activeUi = ui;
+    window.dispatchEvent(new CustomEvent('hvbv:chat-toggle', { detail: true }));
+    const action = css(ui.el('Panel_aciton'), { left: '0px', bottom: '0px' });
+    action.animate([{ transform: 'translateX(-540px)' }, { transform: 'none' }], { duration: 100, easing: 'ease-out' }); // windows_action
 
-    const action = ui.el('Panel_aciton');
-    if (action) {
-        action.style.left = '0px';
-        action.style.bottom = '0px';
-    }
-    const chatTitle = document.createElement('div');
-    chatTitle.className = 'hvu hvu-text';
-    chatTitle.style.cssText = 'left:160px;bottom:1092px;width:400px;height:40px;justify-content:center;align-items:center;'
-        + 'font:900 22px HVBV-UTM,sans-serif;color:#5b2c06;text-shadow:0 1px 0 rgba(255,255,255,.75);pointer-events:none;z-index:12';
-    chatTitle.textContent = 'TRÒ CHUYỆN HỌC VIỆN';
-    ui.root.appendChild(chatTitle);
-
-    // Ẩn các node template & kênh chưa mở (liên server / khu vực / emoji)
-    [
-        'Panel_chat_info', 'Panel_chat_info_self', 'Panel_share_info', 'Panel_share_info_self',
-        'Panel_guild_log', 'Panel_chat_private_item', 'Panel_system_info', 'Panel_guild_pack',
-        'Panel_item', 'Panel_face_img', 'Panel_private', 'Panel_cut',
-        'Button_province',
-        'ListView_crossing', 'ListView_province', 'Image_no_list', 'Image_can_not_say',
+    // Hàng mẫu nằm ngoài khung và phần chưa có: chia sẻ vật phẩm, Lì Xì, kênh Cùng tỉnh
+    ['Panel_chat_info', 'Panel_chat_info_self', 'Panel_share_info', 'Panel_share_info_self', 'Panel_guild_log', 'Panel_guild_pack',
+        'Panel_chat_private_item', 'Panel_system_info', 'Panel_item', 'Panel_face_img', 'Panel_private', 'Panel_images',
+        'Button_province', 'ListView_crossing', 'ListView_province', 'Image_no_list', 'Image_can_not_say',
+        'ListView_item', 'ListView_equip', 'ListView_other', 'Button_item', 'Button_equip', 'Button_other',
     ].forEach(n => ui.hide(n));
+    ui.all('Image_lock').forEach(e => ui.hide(e));
 
     const doClose = () => {
         closeChat();
@@ -363,173 +278,123 @@ export async function openChat(initialChannel = 'WORLD') {
     };
     ui.click('Button_back', doClose);
     const touch = ui.el('Panel_touth');
-    if (touch) touch.onclick = (ev) => { if (ev.target === touch) doClose(); };
+    if (touch) {
+        touch.style.pointerEvents = 'auto';
+        touch.onclick = (ev) => { if (ev.target === touch) doClose(); };
+    }
 
     const tabs = [
-        { btn: 'Button_crossing', label: 'Liên SV' },
-        { btn: 'Button_world', ch: 'WORLD', label: 'Thế giới' },
-        { btn: 'Button_sociaty', ch: 'GUILD', label: 'Bang hội' },
-        { btn: 'Button_private', ch: 'PRIVATE', label: 'Chat riêng' },
-        { btn: 'Button_system', ch: 'SYSTEM', label: 'Hệ thống' },
-    ].map((t, i) => ({ ...t, left: 42 + i * 128 }));
-
-    const syncTabs = () => {
-        for (const t of tabs) {
-            const b = ui.el(t.btn);
-            if (!b) continue;
-            const active = t.ch === activeChannel;
-            b.style.left = `${t.left}px`;
-            b.style.bottom = '1020px';
-            b.style.width = '124px';
-            b.style.height = '62px';
-            b.style.filter = !t.ch ? 'grayscale(1) brightness(.7)' : active ? 'brightness(1.18) drop-shadow(0 0 8px rgba(255,215,96,.8))' : 'brightness(.82)';
-            const lk = b.querySelector('[data-n="Image_lock"]');
-            if (lk) lk.classList.add('hvu-hide');
-            const tx = b.querySelector('[data-n="Text_btn"]');
-            if (tx) {
-                tx.textContent = t.label;
-                tx.style.left = '0px';
-                tx.style.bottom = '0px';
-                tx.style.width = '124px';
-                tx.style.height = '62px';
-                tx.style.justifyContent = 'center';
-                tx.style.alignItems = 'center';
-                tx.style.fontSize = '20px';
-                tx.style.whiteSpace = 'nowrap';
-                tx.style.fontWeight = '700';
-                tx.style.color = active ? '#ffe873' : '#e6d8c3';
-                tx.style.textShadow = '0 1px 3px rgba(0,0,0,.85)';
-            }
+        { btn: 'Button_crossing' },
+        { btn: 'Button_world', ch: 'WORLD' },
+        { btn: 'Button_sociaty', ch: 'GUILD' },
+        { btn: 'Button_private', ch: 'PRIVATE' },
+        { btn: 'Button_system', ch: 'SYSTEM' },
+    ];
+    const syncTabs = () => tabs.forEach((t) => {
+        const b = ui.el(t.btn);
+        const on = t.ch === activeChannel;
+        ui.img(b, uiTex(on ? 'common_103.png' : 'common_104.png'));
+        b.querySelector('[data-n="Text_btn"]').style.color = on ? '#71310b' : '#f2e2b0';
+        paintUnread(b, on ? 0 : unreadOf(t.ch));
+    });
+    const onUnread = () => { if (activeUi === ui) syncTabs(); else window.removeEventListener('hvbv:chat-unread', onUnread); };
+    window.addEventListener('hvbv:chat-unread', onUnread);
+    tabs.forEach(t => ui.click(t.btn, async () => {
+        if (!t.ch) { crossServerSoon('Kênh trò chuyện'); return; }
+        if (activeChannel === t.ch) return;
+        activeChannel = t.ch;
+        ui.hide('Panel_images');
+        syncTabs();
+        try {
+            await fetchChannel(t.ch, false);
+        } catch (e) {
+            showToast('Không tải được kênh trò chuyện: ' + e.message, true);
         }
-    };
-
-    for (const t of tabs) {
-        ui.click(t.btn, async () => {
-            if (!t.ch) { crossServerSoon('Kênh trò chuyện'); return; }
-            if (activeChannel === t.ch) return;
-            activeChannel = t.ch;
-            syncTabs();
-            try {
-                await fetchChannel(activeChannel, false);
-            } catch (e) {
-                showToast('Không tải được kênh trò chuyện: ' + e.message, true);
-            }
-            if (activeUi === ui) renderChatList(ui);
-        });
-    }
+        if (activeUi === ui && activeChannel === t.ch) renderChatList(ui);
+    }));
     syncTabs();
 
-    // Khung nhập liệu thật trong TextField_content
-    const inputHost = ui.el('TextField_content');
     const inputEl = document.createElement('input');
     inputEl.type = 'text';
     inputEl.maxLength = 120;
-    inputEl.placeholder = 'Nhập tin nhắn (tối đa 120 ký tự)...';
+    inputEl.placeholder = 'Vui lòng nhập nội dung trò chuyện'; // TAB_Describe[323]
     inputEl.dataset.n = 'Chat_input';
     inputEl.style.cssText = 'width:100%;height:100%;box-sizing:border-box;border:none;outline:none;background:transparent;'
-        + "color:#2a190a;font:700 20px/1.2 'HVBV-UTM',system-ui,sans-serif;padding:0 12px;pointer-events:auto";
+        + "color:#555756;font:22px/1.2 'HVBV-UTM',system-ui,sans-serif;padding:0 6px;pointer-events:auto";
+    css(ui.el('TextField_content'), { pointerEvents: 'auto' }).replaceChildren(inputEl);
 
-    if (inputHost) {
-        inputHost.innerHTML = '';
-        inputHost.style.left = '44px';
-        inputHost.style.bottom = '24px';
-        inputHost.style.width = '396px';
-        inputHost.style.height = '48px';
-        inputHost.style.pointerEvents = 'auto';
-        inputHost.appendChild(inputEl);
-    }
-    const bg241 = ui.el('Image_241');
-    if (bg241) {
-        bg241.style.left = '36px';
-        bg241.style.width = '412px';
-    }
-    const lookBtn = ui.el('Button_look');
-    if (lookBtn) {
-        lookBtn.style.left = '454px';
-        lookBtn.style.bottom = '18px';
-        lookBtn.style.zIndex = '15';
-    }
-
-    ui.text('Text_send_chat', 'Gửi');
-    const sendTxt = ui.el('Text_send_chat');
-    if (sendTxt) {
-        sendTxt.style.left = '0px';
-        sendTxt.style.width = '162px';
-        sendTxt.style.justifyContent = 'center';
-        sendTxt.style.fontSize = '24px';
-        sendTxt.style.textShadow = '0 2px 3px rgba(0,0,0,.6)';
-    }
+    // Nút Gửi đếm lùi thời gian chờ giữa hai tin (UIChat:update)
+    let shown = null;
+    const tick = () => {
+        const left = Math.ceil((sentAt + COOLDOWN_SECONDS * 1000 - Date.now()) / 1000);
+        const wait = left > 0 ? left : 0;
+        if (wait === shown) return;
+        shown = wait;
+        ui.img('Button_send_chat', uiTex(wait ? 'common_11.png' : 'common_10.png'));
+        ui.text('Text_send_chat', wait ? `${wait}s` : 'Gửi'); // 314
+    };
+    tick();
+    const ticker = setInterval(() => { if (activeUi === ui) tick(); else clearInterval(ticker); }, 200);
 
     const doSend = async () => {
         if (sending || activeChannel === 'SYSTEM') return;
-        const text = (inputEl.value || '').trim();
-        if (!text) {
-            showToast('Hãy nhập nội dung tin nhắn.', true);
-            return;
-        }
+        const channel = activeChannel;
+        const text = inputEl.value.trim();
+        if (!text) { showToast('Vui lòng nhập nội dung trò chuyện', true); return; }
+        if (Date.now() - sentAt < COOLDOWN_SECONDS * 1000) { showToast('Tốc độ trò chuyện quá nhanh', true); return; } // 325
+        ui.hide('Panel_images');
         sending = true;
         try {
-            if (activeChannel === 'PRIVATE') {
+            if (channel === 'PRIVATE') {
                 if (!peer) return;
                 applyThread(await GameApi.sendPrivateChat(peer.playerId, text));
+                sentAt = Date.now();
                 inputEl.value = '';
                 inbox = await GameApi.getPrivateInbox();
-                if (activeUi === ui) renderChatList(ui);
-                return;
+            } else {
+                const feed = await GameApi.sendChat(channel, text, 0);
+                sentAt = Date.now();
+                inputEl.value = '';
+                hasGuild = Boolean(feed?.guildAvailable);
+                feedCache[channel] = feed?.messages || [];
+                lastIds[channel] = Math.max(0, ...feedCache[channel].map(m => Number(m.id || 0)));
+                if (channel === 'WORLD') {
+                    window.dispatchEvent(new Event('hvbv:refresh-mission-dot'));
+                    window.dispatchEvent(new Event('hvbv:refresh-activity-dot'));
+                }
             }
-            const feed = await GameApi.sendChat(activeChannel, text, 0);
-            inputEl.value = '';
-            hasGuild = Boolean(feed?.guildAvailable ?? feed?.hasGuild);
-            guildName = feed?.guildName || '';
-            feedCache[activeChannel] = Array.isArray(feed?.messages) ? feed.messages : [];
-            if (feedCache[activeChannel].length) {
-                lastIds[activeChannel] = Math.max(...feedCache[activeChannel].map(m => Number(m.id || 0)));
-            }
-            if (activeChannel === 'WORLD') {
-                window.dispatchEvent(new Event('hvbv:refresh-mission-dot'));
-                window.dispatchEvent(new Event('hvbv:refresh-activity-dot'));
-            }
-            if (activeUi === ui) renderChatList(ui);
+            if (activeUi === ui && activeChannel === channel) renderChatList(ui);
         } catch (e) {
             showToast(e.message || 'Không gửi được tin nhắn.', true);
         } finally {
             sending = false;
         }
     };
-
     ui.click('Button_send_chat', doSend);
-    // Nút biểu cảm / câu chào nhanh (Button_look)
-    const quickBar = document.createElement('div');
-    quickBar.className = 'hvu hvu-hide';
-    quickBar.dataset.n = 'Panel_quick_phrases';
-    quickBar.style.cssText = 'left:38px;bottom:294px;width:644px;padding:8px 10px;border-radius:12px;'
-        + 'background:rgba(46,28,16,.95);border:2px solid #ffd36b;display:flex;flex-wrap:wrap;gap:8px;z-index:25;pointer-events:auto';
-    ['Xin chào mọi người!', 'Kết bạn tặng quà nhé!', 'Giao lưu so tài nào!', 'Chiêu mộ thành viên Bang!', 'Chúc cả nhà triệu hồi nổ vàng!'].forEach(phrase => {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.textContent = phrase;
-        chip.style.cssText = 'padding:6px 12px;border-radius:8px;border:1px solid #d97706;background:#f7efe0;color:#4a280a;font:700 15px HVBV-UTM,sans-serif;cursor:pointer';
-        chip.onclick = (ev) => {
-            ev.stopPropagation();
-            inputEl.value = phrase;
-            quickBar.classList.add('hvu-hide');
-            inputEl.focus();
-        };
-        quickBar.appendChild(chip);
-    });
-    ui.root.appendChild(quickBar);
-    ui.click('Button_look', () => {
-        if (activeChannel === 'SYSTEM') return;
-        quickBar.classList.toggle('hvu-hide');
-    });
-    inputEl.addEventListener('keydown', (ev) => {
-        if (ev.key === 'Enter') {
-            ev.preventDefault();
-            doSend();
-        }
-    });
+    inputEl.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); doSend(); } });
 
-    // Tải lần đầu
+    // Bảng biểu cảm trượt lên từ dưới (Panel_images trong khung cắt Panel_cut)
+    css(ui.el('Panel_cut'), { overflow: 'hidden', zIndex: '6' });
+    const faces = css(ui.el('Panel_images'), { bottom: '14px', pointerEvents: 'auto' });
+    ui.img('Button_face', uiTex('ui_chat_16.png'));
+    ui.img(ui.el('Button_face').querySelector('[data-n="Image_btn"]'), uiTex('ui_chat_18.png'));
+    ui.el('Button_face').querySelector('[data-n="Text_item"]').style.color = '#71310b';
+    const slide = [{ transform: 'translateY(428px)' }, { transform: 'none' }];
+    ui.click('Button_look', () => {
+        if (!faces.classList.contains('hvu-hide')) return;
+        ui.show(faces);
+        faces.animate(slide, { duration: 200 });
+    });
+    ui.click('Button_retracted', () => faces.animate([...slide].reverse(), { duration: 200 }).finished.then(() => ui.hide(faces)).catch(() => {}));
+    const grid = css(ui.el('ListView_face'), { display: 'flex', flexFlow: 'row wrap', alignContent: 'flex-start', overflowY: 'auto' });
+    grid.replaceChildren(...Array.from({ length: FACE_COUNT }, (_, i) => {
+        const cell = rowClone(ui, 'Panel_face_img');
+        css(cell.root, { background: `url('${FACE_DIR}${i + 1}.png') center/64px 64px no-repeat`, width: '97px' });
+        cell.click(cell.root, () => { inputEl.value = `#${String(i + 1).padStart(2, '0')}#`; });
+        return cell.root;
+    }));
+
+    await document.fonts?.load("20px 'HVBV-UTM'").catch(() => {}); // đo chữ sau khi có phông, nếu không nền chữ sai cỡ
     try {
         await fetchChannel(activeChannel, false);
     } catch (e) {
@@ -537,16 +402,15 @@ export async function openChat(initialChannel = 'WORLD') {
     }
     if (activeUi === ui) renderChatList(ui);
 
-    // Polling tin mới mỗi 4 giây khi đang mở
+    // Tin mới mỗi 4 giây khi đang mở
     pollTimer = setInterval(async () => {
         if (activeUi !== ui || activeChannel === 'SYSTEM') return;
+        const channel = activeChannel;
+        const mark = () => `${feedCache[channel]?.length}|${feedCache[channel]?.at(-1)?.id}|${channel === 'PRIVATE' ? inbox.unread + inbox.peers.length : ''}`;
         try {
-            const mark = () => `${feedCache[activeChannel]?.length}|${feedCache[activeChannel]?.at(-1)?.id}|${activeChannel === 'PRIVATE' ? inbox.unread + inbox.peers.length : ''}`;
             const before = mark();
-            await fetchChannel(activeChannel, true);
-            if (activeUi === ui && mark() !== before) {
-                renderChatList(ui);
-            }
-        } catch { /* bỏ qua lỗi mạng tạm thời */ }
+            await fetchChannel(channel, true);
+            if (activeUi === ui && activeChannel === channel && mark() !== before) renderChatList(ui);
+        } catch { /* lỗi mạng tạm thời: lần sau hỏi lại */ }
     }, 4000);
 }

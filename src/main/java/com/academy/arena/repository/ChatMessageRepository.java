@@ -24,6 +24,15 @@ public interface ChatMessageRepository extends JpaRepository<ChatMessage, Long> 
     @Query("DELETE FROM ChatMessage c WHERE c.createdAt < :cutoff")
     int deleteOlderThan(@Param("cutoff") Instant cutoff);
 
+    @Query("SELECT COALESCE(MAX(c.id), 0) FROM ChatMessage c WHERE c.channel = 'WORLD' AND c.guildId IS NULL")
+    long latestWorldId();
+
+    @Query("SELECT COALESCE(MAX(c.id), 0) FROM ChatMessage c WHERE c.channel = 'GUILD' AND c.guildId = :guildId")
+    long latestGuildId(@Param("guildId") Long guildId);
+
+    @Query("SELECT COUNT(c) FROM ChatMessage c WHERE c.channel = 'PRIVATE' AND c.receiverId = :me AND c.hiddenByReceiver IS NULL AND (c.seen IS NULL OR c.seen = FALSE)")
+    long countUnreadPrivate(@Param("me") Long me);
+
     void deleteBySenderId(Long senderId);
 
     void deleteByReceiverId(Long receiverId);

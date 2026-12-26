@@ -119,7 +119,8 @@ public class OriginalFactionSummonCatalog {
                 if (cost <= 0) throw new IllegalStateException("Invalid cost in TAB_ActivityHeroExchange");
                 shopByHeroId.put(hid, new ShopEntry(s.path("id").asInt(), hid, cost));
             }
-            if (crystalsById.size() != 4 || exchangesByRaceStar.size() != 6 || shopByHeroId.size() != 64) {
+            // 64 dòng TAB_ActivityHeroExchange + Naruto (QUY ƯỚC Q81) + Roronoa Zoro (11515)
+            if (crystalsById.size() != 4 || exchangesByRaceStar.size() != 6 || shopByHeroId.size() != 66) {
                 throw new IllegalStateException("Unexpected original faction summon counts: crystals="
                         + crystalsById.size() + " exchanges=" + exchangesByRaceStar.size() + " shop=" + shopByHeroId.size());
             }

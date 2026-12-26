@@ -1,0 +1,3708 @@
+{
+"skeleton": { "hash": "PRv79G+Cfa3ztgJPYLg6i99Ae2w", "spine": "3.5.35", "width": 0, "height": 0 },
+"bones": [
+	{ "name": "root" },
+	{ "name": "effect", "parent": "root" },
+	{ "name": "ut", "parent": "effect" },
+	{ "name": "ultimateskill_hit", "parent": "ut" },
+	{ "name": "ultimateskill_hit2", "parent": "ultimateskill_hit" },
+	{ "name": "2-1", "parent": "ultimateskill_hit2" },
+	{ "name": "2-2", "parent": "ultimateskill_hit2" },
+	{ "name": "2-3", "parent": "ultimateskill_hit2" },
+	{ "name": "ultimateskill_hit4", "parent": "ultimateskill_hit" },
+	{ "name": "4-1", "parent": "ultimateskill_hit4" },
+	{ "name": "4-2", "parent": "ultimateskill_hit4" },
+	{ "name": "4-3", "parent": "ultimateskill_hit4" },
+	{ "name": "4-4", "parent": "ultimateskill_hit4" },
+	{ "name": "4-5", "parent": "ultimateskill_hit4" },
+	{ "name": "ultimateskill_hit5", "parent": "ultimateskill_hit" },
+	{ "name": "5-1", "parent": "ultimateskill_hit5" },
+	{ "name": "5-2", "parent": "ultimateskill_hit5" },
+	{ "name": "5-3", "parent": "ultimateskill_hit5" },
+	{ "name": "5-4", "parent": "ultimateskill_hit5" },
+	{ "name": "5-5", "parent": "ultimateskill_hit5" },
+	{ "name": "5-6", "parent": "ultimateskill_hit5" },
+	{ "name": "5-7", "parent": "ultimateskill_hit5" },
+	{ "name": "5-8", "parent": "ultimateskill_hit5" },
+	{ "name": "skill_c1", "parent": "ut" },
+	{ "name": "skill_c3", "parent": "ut" },
+	{ "name": "ult/ultimateskill_dl", "parent": "ut" },
+	{ "name": "ultimateskill_c1", "parent": "ut" },
+	{ "name": "ultimateskill_c2", "parent": "ut" },
+	{ "name": "ultimateskill_c3", "parent": "ut" },
+	{ "name": "ultimateskill_c4", "parent": "ut" },
+	{ "name": "ultimateskill_c5", "parent": "ut" },
+	{ "name": "ultimateskill_dl2", "parent": "ut" },
+	{ "name": "ultimateskill_dm", "parent": "ut" },
+	{ "name": "ultimateskill_dm2", "parent": "ut" },
+	{ "name": "ultimateskill_glow", "parent": "ut" },
+	{ "name": "ultimateskill_hit1", "parent": "ultimateskill_hit" },
+	{ "name": "ultimateskill_hit3", "parent": "ultimateskill_hit" },
+	{ "name": "ultimateskill_hit6", "parent": "ultimateskill_hit" },
+	{ "name": "ultimateskill_lz", "parent": "ut" }
+],
+"slots": [
+	{ "name": "effect/ult/ultimateskill_dl", "bone": "ult/ultimateskill_dl" },
+	{ "name": "effect/ult/ultimateskill_dm/0_00000", "bone": "ultimateskill_dm" },
+	{ "name": "effect/ult/skill_c1/0_00000", "bone": "skill_c1", "blend": "additive" },
+	{ "name": "effect/ult/skill_c3/0_00000", "bone": "skill_c3", "blend": "additive" },
+	{ "name": "effect/ult/ultimateskill_c1/0_00001", "bone": "ultimateskill_c1", "blend": "additive" },
+	{ "name": "effect/ult/ultimateskill_c2/0_00000", "bone": "ultimateskill_c2" },
+	{ "name": "effect/ult/ultimateskill_c3/0_00000", "bone": "ultimateskill_c3" },
+	{ "name": "effect/ult/ultimateskill_c4/0_00000", "bone": "ultimateskill_c4" },
+	{ "name": "effect/ult/ultimateskill_c5/0_00000", "bone": "ultimateskill_c5", "blend": "additive" },
+	{ "name": "effect/ult/ultimateskill_dl2/0_00001", "bone": "ultimateskill_dl2", "blend": "additive" },
+	{ "name": "effect/ult/ultimateskill_dm2/0_00000", "bone": "ultimateskill_dm2", "blend": "additive" },
+	{ "name": "effect/ult/ultimateskill_glow", "bone": "ultimateskill_glow", "color": "ff7f08ff", "blend": "additive" },
+	{ "name": "effect/ult/ultimateskill_lz", "bone": "ultimateskill_lz", "blend": "additive" },
+	{ "name": "effect/ult/ultimateskill_hit1/0_00000", "bone": "ultimateskill_hit1" },
+	{ "name": "effect/ult/ultimateskill_hit2/0_00000", "bone": "2-1" },
+	{ "name": "effect/ult/ultimateskill_hit2/0_0", "bone": "2-2" },
+	{ "name": "effect/ult/ultimateskill_hit2/0_1", "bone": "2-3" },
+	{ "name": "effect/ult/ultimateskill_hit3/0_00000", "bone": "ultimateskill_hit3", "blend": "additive" },
+	{ "name": "effect/ult/ultimateskill_hit4/0_00000", "bone": "4-1" },
+	{ "name": "effect/ult/ultimateskill_hit4/0_0", "bone": "4-2" },
+	{ "name": "effect/ult/ultimateskill_hit4/0_1", "bone": "4-3" },
+	{ "name": "effect/ult/ultimateskill_hit4/0_2", "bone": "4-4" },
+	{ "name": "effect/ult/ultimateskill_hit4/0_3", "bone": "4-5" },
+	{ "name": "effect/ult/ultimateskill_hit5/0_00000", "bone": "5-1" },
+	{ "name": "effect/ult/ultimateskill_hit5/0_0", "bone": "5-2" },
+	{ "name": "effect/ult/ultimateskill_hit5/0_1", "bone": "5-3" },
+	{ "name": "effect/ult/ultimateskill_hit5/0_2", "bone": "5-4" },
+	{ "name": "effect/ult/ultimateskill_hit5/0_3", "bone": "5-5" },
+	{ "name": "effect/ult/ultimateskill_hit5/0_4", "bone": "5-6" },
+	{ "name": "effect/ult/ultimateskill_hit5/0_5", "bone": "5-7" },
+	{ "name": "effect/ult/ultimateskill_hit5/0_6", "bone": "5-8" },
+	{ "name": "effect/ult/ultimateskill_hit6/0_00000", "bone": "ultimateskill_hit6" }
+],
+"skins": {
+	"default": {
+		"effect/ult/skill_c1/0_00000": {
+			"effect/ult/skill_c1/0_00000": { "width": 250, "height": 250 },
+			"effect/ult/skill_c1/0_00001": { "width": 250, "height": 250 },
+			"effect/ult/skill_c1/0_00002": { "width": 250, "height": 250 },
+			"effect/ult/skill_c1/0_00003": { "width": 250, "height": 250 },
+			"effect/ult/skill_c1/0_00005": { "width": 250, "height": 250 },
+			"effect/ult/skill_c1/0_00007": { "width": 250, "height": 250 },
+			"effect/ult/skill_c1/0_00009": { "width": 250, "height": 250 },
+			"effect/ult/skill_c1/0_00011": { "width": 250, "height": 250 }
+		},
+		"effect/ult/skill_c3/0_00000": {
+			"effect/ult/skill_c3/0_00000": { "width": 250, "height": 250 },
+			"effect/ult/skill_c3/0_00002": { "width": 250, "height": 250 },
+			"effect/ult/skill_c3/0_00004": { "width": 250, "height": 250 },
+			"effect/ult/skill_c3/0_00006": { "width": 250, "height": 250 },
+			"effect/ult/skill_c3/0_00008": { "width": 250, "height": 250 },
+			"effect/ult/skill_c3/0_00010": { "width": 250, "height": 250 },
+			"effect/ult/skill_c3/0_00012": { "width": 250, "height": 250 },
+			"effect/ult/skill_c3/0_00014": { "width": 250, "height": 250 }
+		},
+		"effect/ult/ultimateskill_c1/0_00001": {
+			"effect/ult/ultimateskill_c1/0_00001": { "width": 300, "height": 300 },
+			"effect/ult/ultimateskill_c1/0_00003": { "width": 300, "height": 300 },
+			"effect/ult/ultimateskill_c1/0_00005": { "width": 300, "height": 300 },
+			"effect/ult/ultimateskill_c1/0_00007": { "width": 300, "height": 300 },
+			"effect/ult/ultimateskill_c1/0_00009": { "width": 300, "height": 300 },
+			"effect/ult/ultimateskill_c1/0_00011": { "width": 300, "height": 300 },
+			"effect/ult/ultimateskill_c1/0_00013": { "width": 300, "height": 300 },
+			"effect/ult/ultimateskill_c1/0_00015": { "width": 300, "height": 300 },
+			"effect/ult/ultimateskill_c1/0_00017": { "width": 300, "height": 300 },
+			"effect/ult/ultimateskill_c1/0_00019": { "width": 300, "height": 300 },
+			"effect/ult/ultimateskill_c1/0_00021": { "width": 300, "height": 300 },
+			"effect/ult/ultimateskill_c1/0_00023": { "width": 300, "height": 300 },
+			"effect/ult/ultimateskill_c1/0_00025": { "width": 300, "height": 300 },
+			"effect/ult/ultimateskill_c1/0_00027": { "width": 300, "height": 300 },
+			"effect/ult/ultimateskill_c1/0_00029": { "width": 300, "height": 300 },
+			"effect/ult/ultimateskill_c1/0_00031": { "width": 300, "height": 300 },
+			"effect/ult/ultimateskill_c1/0_00033": { "width": 300, "height": 300 },
+			"effect/ult/ultimateskill_c1/0_00035": { "width": 300, "height": 300 },
+			"effect/ult/ultimateskill_c1/0_00037": { "width": 300, "height": 300 },
+			"effect/ult/ultimateskill_c1/0_00039": { "width": 300, "height": 300 },
+			"effect/ult/ultimateskill_c1/0_00041": { "width": 300, "height": 300 },
+			"effect/ult/ultimateskill_c1/0_00043": { "width": 300, "height": 300 },
+			"effect/ult/ultimateskill_c1/0_00045": { "width": 300, "height": 300 },
+			"effect/ult/ultimateskill_c1/0_00047": { "width": 300, "height": 300 },
+			"effect/ult/ultimateskill_c1/0_00049": { "width": 300, "height": 300 },
+			"effect/ult/ultimateskill_c1/0_00051": { "width": 300, "height": 300 }
+		},
+		"effect/ult/ultimateskill_c2/0_00000": {
+			"effect/ult/ultimateskill_c2/0_00000": { "width": 600, "height": 400 },
+			"effect/ult/ultimateskill_c2/0_00002": { "width": 600, "height": 400 },
+			"effect/ult/ultimateskill_c2/0_00003": { "width": 600, "height": 400 },
+			"effect/ult/ultimateskill_c2/0_00004": { "width": 600, "height": 400 },
+			"effect/ult/ultimateskill_c2/0_00006": { "width": 600, "height": 400 },
+			"effect/ult/ultimateskill_c2/0_00008": { "width": 600, "height": 400 },
+			"effect/ult/ultimateskill_c2/0_00010": { "width": 600, "height": 400 },
+			"effect/ult/ultimateskill_c2/0_00012": { "width": 600, "height": 400 },
+			"effect/ult/ultimateskill_c2/0_00014": { "width": 600, "height": 400 },
+			"effect/ult/ultimateskill_c2/0_00016": { "width": 600, "height": 400 },
+			"effect/ult/ultimateskill_c2/0_00018": { "width": 600, "height": 400 },
+			"effect/ult/ultimateskill_c2/0_00020": { "width": 600, "height": 400 },
+			"effect/ult/ultimateskill_c2/0_00022": { "width": 600, "height": 400 }
+		},
+		"effect/ult/ultimateskill_c3/0_00000": {
+			"effect/ult/ultimateskill_c3/0_00000": { "width": 500, "height": 500 },
+			"effect/ult/ultimateskill_c3/0_00002": { "width": 500, "height": 500 },
+			"effect/ult/ultimateskill_c3/0_00004": { "width": 500, "height": 500 },
+			"effect/ult/ultimateskill_c3/0_00006": { "width": 500, "height": 500 },
+			"effect/ult/ultimateskill_c3/0_00008": { "width": 500, "height": 500 },
+			"effect/ult/ultimateskill_c3/0_00010": { "width": 500, "height": 500 },
+			"effect/ult/ultimateskill_c3/0_00012": { "width": 500, "height": 500 },
+			"effect/ult/ultimateskill_c3/0_00014": { "width": 500, "height": 500 },
+			"effect/ult/ultimateskill_c3/0_00016": { "width": 500, "height": 500 },
+			"effect/ult/ultimateskill_c3/0_00018": { "width": 500, "height": 500 },
+			"effect/ult/ultimateskill_c3/0_00020": { "width": 500, "height": 500 },
+			"effect/ult/ultimateskill_c3/0_00022": { "width": 500, "height": 500 }
+		},
+		"effect/ult/ultimateskill_c4/0_00000": {
+			"effect/ult/ultimateskill_c4/0_00000": { "width": 450, "height": 400 },
+			"effect/ult/ultimateskill_c4/0_00002": { "width": 450, "height": 400 },
+			"effect/ult/ultimateskill_c4/0_00004": { "width": 450, "height": 400 },
+			"effect/ult/ultimateskill_c4/0_00006": { "width": 450, "height": 400 },
+			"effect/ult/ultimateskill_c4/0_00008": { "width": 450, "height": 400 },
+			"effect/ult/ultimateskill_c4/0_00010": { "width": 450, "height": 400 }
+		},
+		"effect/ult/ultimateskill_c5/0_00000": {
+			"effect/ult/ultimateskill_c5/0_00000": { "width": 300, "height": 300 },
+			"effect/ult/ultimateskill_c5/0_00002": { "width": 300, "height": 300 },
+			"effect/ult/ultimateskill_c5/0_00004": { "width": 300, "height": 300 },
+			"effect/ult/ultimateskill_c5/0_00006": { "width": 300, "height": 300 },
+			"effect/ult/ultimateskill_c5/0_00008": { "width": 300, "height": 300 },
+			"effect/ult/ultimateskill_c5/0_00010": { "width": 300, "height": 300 },
+			"effect/ult/ultimateskill_c5/0_00012": { "width": 300, "height": 300 },
+			"effect/ult/ultimateskill_c5/0_00014": { "width": 300, "height": 300 }
+		},
+		"effect/ult/ultimateskill_dl": {
+			"effect/ult/ultimateskill_dl": { "width": 500, "height": 128 }
+		},
+		"effect/ult/ultimateskill_dl2/0_00001": {
+			"effect/ult/ultimateskill_dl2/0_00001": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_dl2/0_00003": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_dl2/0_00005": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_dl2/0_00007": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_dl2/0_00009": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_dl2/0_00011": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_dl2/0_00013": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_dl2/0_00015": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_dl2/0_00017": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_dl2/0_00019": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_dl2/0_00021": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_dl2/0_00023": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_dl2/0_00025": { "width": 400, "height": 200 }
+		},
+		"effect/ult/ultimateskill_dm/0_00000": {
+			"effect/ult/ultimateskill_dm/0_00000": { "width": 400, "height": 250 },
+			"effect/ult/ultimateskill_dm/0_00002": { "width": 400, "height": 250 },
+			"effect/ult/ultimateskill_dm/0_00004": { "width": 400, "height": 250 },
+			"effect/ult/ultimateskill_dm/0_00006": { "width": 400, "height": 250 },
+			"effect/ult/ultimateskill_dm/0_00008": { "width": 400, "height": 250 },
+			"effect/ult/ultimateskill_dm/0_00010": { "width": 400, "height": 250 },
+			"effect/ult/ultimateskill_dm/0_00012": { "width": 400, "height": 250 },
+			"effect/ult/ultimateskill_dm/0_00014": { "width": 400, "height": 250 }
+		},
+		"effect/ult/ultimateskill_dm2/0_00000": {
+			"effect/ult/ultimateskill_dm2/0_00000": { "width": 250, "height": 250 },
+			"effect/ult/ultimateskill_dm2/0_00002": { "width": 250, "height": 250 },
+			"effect/ult/ultimateskill_dm2/0_00004": { "width": 250, "height": 250 },
+			"effect/ult/ultimateskill_dm2/0_00006": { "width": 250, "height": 250 },
+			"effect/ult/ultimateskill_dm2/0_00008": { "width": 250, "height": 250 },
+			"effect/ult/ultimateskill_dm2/0_00010": { "width": 250, "height": 250 },
+			"effect/ult/ultimateskill_dm2/0_00012": { "width": 250, "height": 250 },
+			"effect/ult/ultimateskill_dm2/0_00014": { "width": 250, "height": 250 },
+			"effect/ult/ultimateskill_dm2/0_00016": { "width": 250, "height": 250 },
+			"effect/ult/ultimateskill_dm2/0_00018": { "width": 250, "height": 250 },
+			"effect/ult/ultimateskill_dm2/0_00020": { "width": 250, "height": 250 },
+			"effect/ult/ultimateskill_dm2/0_00022": { "width": 250, "height": 250 },
+			"effect/ult/ultimateskill_dm2/0_00024": { "width": 250, "height": 250 },
+			"effect/ult/ultimateskill_dm2/0_00026": { "width": 250, "height": 250 },
+			"effect/ult/ultimateskill_dm2/0_00028": { "width": 250, "height": 250 }
+		},
+		"effect/ult/ultimateskill_glow": {
+			"effect/ult/ultimateskill_glow": { "width": 128, "height": 128 }
+		},
+		"effect/ult/ultimateskill_hit1/0_00000": {
+			"effect/ult/ultimateskill_hit1/0_00000": { "width": 450, "height": 400 },
+			"effect/ult/ultimateskill_hit1/0_00002": { "width": 450, "height": 400 },
+			"effect/ult/ultimateskill_hit1/0_00004": { "width": 450, "height": 400 },
+			"effect/ult/ultimateskill_hit1/0_00006": { "width": 450, "height": 400 },
+			"effect/ult/ultimateskill_hit1/0_00008": { "width": 450, "height": 400 }
+		},
+		"effect/ult/ultimateskill_hit2/0_0": {
+			"effect/ult/ultimateskill_hit2/0_00000": { "width": 250, "height": 250 },
+			"effect/ult/ultimateskill_hit2/0_00001": { "width": 250, "height": 250 },
+			"effect/ult/ultimateskill_hit2/0_00003": { "width": 250, "height": 250 },
+			"effect/ult/ultimateskill_hit2/0_00005": { "width": 250, "height": 250 },
+			"effect/ult/ultimateskill_hit2/0_00007": { "width": 250, "height": 250 }
+		},
+		"effect/ult/ultimateskill_hit2/0_00000": {
+			"effect/ult/ultimateskill_hit2/0_00000": { "width": 250, "height": 250 },
+			"effect/ult/ultimateskill_hit2/0_00001": { "width": 250, "height": 250 },
+			"effect/ult/ultimateskill_hit2/0_00003": { "width": 250, "height": 250 },
+			"effect/ult/ultimateskill_hit2/0_00005": { "width": 250, "height": 250 },
+			"effect/ult/ultimateskill_hit2/0_00007": { "width": 250, "height": 250 }
+		},
+		"effect/ult/ultimateskill_hit2/0_1": {
+			"effect/ult/ultimateskill_hit2/0_00000": { "width": 250, "height": 250 },
+			"effect/ult/ultimateskill_hit2/0_00001": { "width": 250, "height": 250 },
+			"effect/ult/ultimateskill_hit2/0_00003": { "width": 250, "height": 250 },
+			"effect/ult/ultimateskill_hit2/0_00005": { "width": 250, "height": 250 },
+			"effect/ult/ultimateskill_hit2/0_00007": { "width": 250, "height": 250 }
+		},
+		"effect/ult/ultimateskill_hit3/0_00000": {
+			"effect/ult/ultimateskill_hit3/0_00000": { "width": 450, "height": 400 },
+			"effect/ult/ultimateskill_hit3/0_00002": { "width": 450, "height": 400 },
+			"effect/ult/ultimateskill_hit3/0_00004": { "width": 450, "height": 400 },
+			"effect/ult/ultimateskill_hit3/0_00006": { "width": 450, "height": 400 },
+			"effect/ult/ultimateskill_hit3/0_00008": { "width": 450, "height": 400 }
+		},
+		"effect/ult/ultimateskill_hit4/0_0": {
+			"effect/ult/ultimateskill_hit4/0_00000": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00002": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00004": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00006": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00008": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00010": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00012": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00014": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00016": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00018": { "width": 450, "height": 200 }
+		},
+		"effect/ult/ultimateskill_hit4/0_00000": {
+			"effect/ult/ultimateskill_hit4/0_00000": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00002": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00004": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00006": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00008": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00010": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00012": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00014": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00016": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00018": { "width": 450, "height": 200 }
+		},
+		"effect/ult/ultimateskill_hit4/0_1": {
+			"effect/ult/ultimateskill_hit4/0_00000": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00002": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00004": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00006": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00008": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00010": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00012": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00014": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00016": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00018": { "width": 450, "height": 200 }
+		},
+		"effect/ult/ultimateskill_hit4/0_2": {
+			"effect/ult/ultimateskill_hit4/0_00000": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00002": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00004": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00006": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00008": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00010": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00012": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00014": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00016": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00018": { "width": 450, "height": 200 }
+		},
+		"effect/ult/ultimateskill_hit4/0_3": {
+			"effect/ult/ultimateskill_hit4/0_00000": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00002": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00004": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00006": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00008": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00010": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00012": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00014": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00016": { "width": 450, "height": 200 },
+			"effect/ult/ultimateskill_hit4/0_00018": { "width": 450, "height": 200 }
+		},
+		"effect/ult/ultimateskill_hit5/0_0": {
+			"effect/ult/ultimateskill_hit5/0_00000": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00002": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00004": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00006": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00008": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00010": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00012": { "width": 400, "height": 200 }
+		},
+		"effect/ult/ultimateskill_hit5/0_00000": {
+			"effect/ult/ultimateskill_hit5/0_00000": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00002": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00004": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00006": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00008": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00010": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00012": { "width": 400, "height": 200 }
+		},
+		"effect/ult/ultimateskill_hit5/0_1": {
+			"effect/ult/ultimateskill_hit5/0_00000": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00002": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00004": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00006": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00008": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00010": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00012": { "width": 400, "height": 200 }
+		},
+		"effect/ult/ultimateskill_hit5/0_2": {
+			"effect/ult/ultimateskill_hit5/0_00000": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00002": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00004": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00006": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00008": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00010": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00012": { "width": 400, "height": 200 }
+		},
+		"effect/ult/ultimateskill_hit5/0_3": {
+			"effect/ult/ultimateskill_hit5/0_00000": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00002": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00004": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00006": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00008": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00010": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00012": { "width": 400, "height": 200 }
+		},
+		"effect/ult/ultimateskill_hit5/0_4": {
+			"effect/ult/ultimateskill_hit5/0_00000": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00002": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00004": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00006": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00008": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00010": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00012": { "width": 400, "height": 200 }
+		},
+		"effect/ult/ultimateskill_hit5/0_5": {
+			"effect/ult/ultimateskill_hit5/0_00000": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00002": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00004": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00006": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00008": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00010": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00012": { "width": 400, "height": 200 }
+		},
+		"effect/ult/ultimateskill_hit5/0_6": {
+			"effect/ult/ultimateskill_hit5/0_00000": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00002": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00004": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00006": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00008": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00010": { "width": 400, "height": 200 },
+			"effect/ult/ultimateskill_hit5/0_00012": { "width": 400, "height": 200 }
+		},
+		"effect/ult/ultimateskill_hit6/0_00000": {
+			"effect/ult/ultimateskill_hit6/0_00000": { "width": 500, "height": 300 },
+			"effect/ult/ultimateskill_hit6/0_00002": { "width": 500, "height": 300 },
+			"effect/ult/ultimateskill_hit6/0_00004": { "width": 500, "height": 300 },
+			"effect/ult/ultimateskill_hit6/0_00006": { "width": 500, "height": 300 },
+			"effect/ult/ultimateskill_hit6/0_00008": { "width": 500, "height": 300 },
+			"effect/ult/ultimateskill_hit6/0_00010": { "width": 500, "height": 300 },
+			"effect/ult/ultimateskill_hit6/0_00012": { "width": 500, "height": 300 },
+			"effect/ult/ultimateskill_hit6/0_00014": { "width": 500, "height": 300 },
+			"effect/ult/ultimateskill_hit6/0_00016": { "width": 500, "height": 300 },
+			"effect/ult/ultimateskill_hit6/0_00018": { "width": 500, "height": 300 },
+			"effect/ult/ultimateskill_hit6/0_00020": { "width": 500, "height": 300 },
+			"effect/ult/ultimateskill_hit6/0_00022": { "width": 500, "height": 300 },
+			"effect/ult/ultimateskill_hit6/0_00024": { "width": 500, "height": 300 },
+			"effect/ult/ultimateskill_hit6/0_00026": { "width": 500, "height": 300 }
+		},
+		"effect/ult/ultimateskill_lz": {
+			"effect/ult/ultimateskill_lz": { "width": 64, "height": 64 }
+		}
+	}
+},
+"events": {
+	"qishou_21_5_1": {},
+	"qishou_21_5_2": {},
+	"qishou_21_5_3": {},
+	"qishou_21_5_4": {},
+	"qishou_21_5_5": {}
+},
+"animations": {
+	"ultimateskill": {
+		"slots": {
+			"effect/ult/skill_c1/0_00000": {
+				"attachment": [
+					{ "time": 0.5, "name": "effect/ult/skill_c1/0_00000" },
+					{ "time": 0.5333, "name": "effect/ult/skill_c1/0_00001" },
+					{ "time": 0.5667, "name": "effect/ult/skill_c1/0_00002" },
+					{ "time": 0.6, "name": "effect/ult/skill_c1/0_00003" },
+					{ "time": 0.6667, "name": "effect/ult/skill_c1/0_00005" },
+					{ "time": 0.7333, "name": "effect/ult/skill_c1/0_00007" },
+					{ "time": 0.8, "name": "effect/ult/skill_c1/0_00009" },
+					{ "time": 0.8667, "name": "effect/ult/skill_c1/0_00011" },
+					{ "time": 0.9, "name": null }
+				]
+			},
+			"effect/ult/skill_c3/0_00000": {
+				"attachment": [
+					{ "time": 0.5, "name": "effect/ult/skill_c3/0_00000" },
+					{ "time": 0.5667, "name": "effect/ult/skill_c3/0_00002" },
+					{ "time": 0.6333, "name": "effect/ult/skill_c3/0_00004" },
+					{ "time": 0.7, "name": "effect/ult/skill_c3/0_00006" },
+					{ "time": 0.7667, "name": "effect/ult/skill_c3/0_00008" },
+					{ "time": 0.8333, "name": "effect/ult/skill_c3/0_00010" },
+					{ "time": 0.9, "name": "effect/ult/skill_c3/0_00012" },
+					{ "time": 0.9667, "name": "effect/ult/skill_c3/0_00014" },
+					{ "time": 1.0333, "name": "effect/ult/skill_c3/0_00000" },
+					{ "time": 1.1, "name": "effect/ult/skill_c3/0_00002" },
+					{ "time": 1.1667, "name": "effect/ult/skill_c3/0_00004" },
+					{ "time": 1.2333, "name": "effect/ult/skill_c3/0_00006" },
+					{ "time": 1.3, "name": "effect/ult/skill_c3/0_00008" },
+					{ "time": 1.3667, "name": "effect/ult/skill_c3/0_00010" },
+					{ "time": 1.4333, "name": "effect/ult/skill_c3/0_00012" },
+					{ "time": 1.5, "name": "effect/ult/skill_c3/0_00014" },
+					{ "time": 1.5667, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_c1/0_00001": {
+				"attachment": [
+					{ "time": 0.5667, "name": "effect/ult/ultimateskill_c1/0_00001" },
+					{ "time": 0.6333, "name": "effect/ult/ultimateskill_c1/0_00003" },
+					{ "time": 0.7, "name": "effect/ult/ultimateskill_c1/0_00005" },
+					{ "time": 0.7667, "name": "effect/ult/ultimateskill_c1/0_00007" },
+					{ "time": 0.8333, "name": "effect/ult/ultimateskill_c1/0_00009" },
+					{ "time": 0.9, "name": "effect/ult/ultimateskill_c1/0_00011" },
+					{ "time": 0.9667, "name": "effect/ult/ultimateskill_c1/0_00013" },
+					{ "time": 1.0333, "name": "effect/ult/ultimateskill_c1/0_00015" },
+					{ "time": 1.1, "name": "effect/ult/ultimateskill_c1/0_00017" },
+					{ "time": 1.1667, "name": "effect/ult/ultimateskill_c1/0_00019" },
+					{ "time": 1.2333, "name": "effect/ult/ultimateskill_c1/0_00021" },
+					{ "time": 1.3, "name": "effect/ult/ultimateskill_c1/0_00023" },
+					{ "time": 1.3667, "name": "effect/ult/ultimateskill_c1/0_00025" },
+					{ "time": 1.4333, "name": "effect/ult/ultimateskill_c1/0_00027" },
+					{ "time": 1.5, "name": "effect/ult/ultimateskill_c1/0_00029" },
+					{ "time": 1.5667, "name": "effect/ult/ultimateskill_c1/0_00031" },
+					{ "time": 1.6333, "name": "effect/ult/ultimateskill_c1/0_00033" },
+					{ "time": 1.7, "name": "effect/ult/ultimateskill_c1/0_00035" },
+					{ "time": 1.7667, "name": "effect/ult/ultimateskill_c1/0_00037" },
+					{ "time": 1.8333, "name": "effect/ult/ultimateskill_c1/0_00039" },
+					{ "time": 1.9, "name": "effect/ult/ultimateskill_c1/0_00041" },
+					{ "time": 1.9667, "name": "effect/ult/ultimateskill_c1/0_00043" },
+					{ "time": 2.0333, "name": "effect/ult/ultimateskill_c1/0_00045" },
+					{ "time": 2.1, "name": "effect/ult/ultimateskill_c1/0_00047" },
+					{ "time": 2.1667, "name": "effect/ult/ultimateskill_c1/0_00049" },
+					{ "time": 2.2333, "name": "effect/ult/ultimateskill_c1/0_00051" },
+					{ "time": 2.3, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_c2/0_00000": {
+				"attachment": [
+					{ "time": 1.3333, "name": "effect/ult/ultimateskill_c2/0_00000" },
+					{ "time": 1.4, "name": "effect/ult/ultimateskill_c2/0_00002" },
+					{ "time": 1.4667, "name": "effect/ult/ultimateskill_c2/0_00003" },
+					{ "time": 1.5333, "name": "effect/ult/ultimateskill_c2/0_00004" },
+					{ "time": 1.6, "name": "effect/ult/ultimateskill_c2/0_00006" },
+					{ "time": 1.6667, "name": "effect/ult/ultimateskill_c2/0_00008" },
+					{ "time": 1.7333, "name": "effect/ult/ultimateskill_c2/0_00010" },
+					{ "time": 1.8, "name": "effect/ult/ultimateskill_c2/0_00012" },
+					{ "time": 1.8667, "name": "effect/ult/ultimateskill_c2/0_00014" },
+					{ "time": 1.9333, "name": "effect/ult/ultimateskill_c2/0_00016" },
+					{ "time": 2, "name": "effect/ult/ultimateskill_c2/0_00018" },
+					{ "time": 2.0667, "name": "effect/ult/ultimateskill_c2/0_00020" },
+					{ "time": 2.1333, "name": "effect/ult/ultimateskill_c2/0_00022" },
+					{ "time": 2.2, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_c3/0_00000": {
+				"attachment": [
+					{ "time": 1.6333, "name": "effect/ult/ultimateskill_c3/0_00000" },
+					{ "time": 1.7, "name": "effect/ult/ultimateskill_c3/0_00002" },
+					{ "time": 1.7667, "name": "effect/ult/ultimateskill_c3/0_00004" },
+					{ "time": 1.8333, "name": "effect/ult/ultimateskill_c3/0_00006" },
+					{ "time": 1.9, "name": "effect/ult/ultimateskill_c3/0_00008" },
+					{ "time": 1.9667, "name": "effect/ult/ultimateskill_c3/0_00010" },
+					{ "time": 2.0333, "name": "effect/ult/ultimateskill_c3/0_00012" },
+					{ "time": 2.1, "name": "effect/ult/ultimateskill_c3/0_00014" },
+					{ "time": 2.1667, "name": "effect/ult/ultimateskill_c3/0_00016" },
+					{ "time": 2.2333, "name": "effect/ult/ultimateskill_c3/0_00018" },
+					{ "time": 2.3, "name": "effect/ult/ultimateskill_c3/0_00020" },
+					{ "time": 2.3667, "name": "effect/ult/ultimateskill_c3/0_00022" },
+					{ "time": 2.5, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_c4/0_00000": {
+				"attachment": [
+					{ "time": 2.3667, "name": "effect/ult/ultimateskill_c4/0_00000" },
+					{ "time": 2.4333, "name": "effect/ult/ultimateskill_c4/0_00002" },
+					{ "time": 2.5, "name": "effect/ult/ultimateskill_c4/0_00004" },
+					{ "time": 2.5667, "name": "effect/ult/ultimateskill_c4/0_00006" },
+					{ "time": 2.6333, "name": "effect/ult/ultimateskill_c4/0_00008" },
+					{ "time": 2.7, "name": "effect/ult/ultimateskill_c4/0_00010" },
+					{ "time": 2.7667, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_c5/0_00000": {
+				"attachment": [
+					{ "time": 2.4333, "name": "effect/ult/ultimateskill_c5/0_00000" },
+					{ "time": 2.5, "name": "effect/ult/ultimateskill_c5/0_00002" },
+					{ "time": 2.5667, "name": "effect/ult/ultimateskill_c5/0_00004" },
+					{ "time": 2.6333, "name": "effect/ult/ultimateskill_c5/0_00006" },
+					{ "time": 2.7, "name": "effect/ult/ultimateskill_c5/0_00008" },
+					{ "time": 2.7667, "name": "effect/ult/ultimateskill_c5/0_00010" },
+					{ "time": 2.8333, "name": "effect/ult/ultimateskill_c5/0_00012" },
+					{ "time": 2.9, "name": "effect/ult/ultimateskill_c5/0_00014" },
+					{ "time": 2.9667, "name": "effect/ult/ultimateskill_c5/0_00000" },
+					{ "time": 3.0333, "name": "effect/ult/ultimateskill_c5/0_00002" },
+					{ "time": 3.1, "name": "effect/ult/ultimateskill_c5/0_00004" },
+					{ "time": 3.1667, "name": "effect/ult/ultimateskill_c5/0_00006" },
+					{ "time": 3.2333, "name": "effect/ult/ultimateskill_c5/0_00008" },
+					{ "time": 3.3, "name": "effect/ult/ultimateskill_c5/0_00010" },
+					{ "time": 3.3667, "name": "effect/ult/ultimateskill_c5/0_00012" },
+					{ "time": 3.4333, "name": "effect/ult/ultimateskill_c5/0_00014" },
+					{ "time": 3.5, "name": "effect/ult/ultimateskill_c5/0_00000" },
+					{ "time": 3.5667, "name": "effect/ult/ultimateskill_c5/0_00002" },
+					{ "time": 3.6333, "name": "effect/ult/ultimateskill_c5/0_00004" },
+					{ "time": 3.7, "name": "effect/ult/ultimateskill_c5/0_00006" },
+					{ "time": 3.7667, "name": "effect/ult/ultimateskill_c5/0_00008" },
+					{ "time": 3.8333, "name": "effect/ult/ultimateskill_c5/0_00010" },
+					{ "time": 3.9, "name": "effect/ult/ultimateskill_c5/0_00012" },
+					{ "time": 3.9667, "name": "effect/ult/ultimateskill_c5/0_00014" },
+					{ "time": 4.0333, "name": "effect/ult/ultimateskill_c5/0_00000" },
+					{ "time": 4.1, "name": "effect/ult/ultimateskill_c5/0_00002" },
+					{ "time": 4.1667, "name": "effect/ult/ultimateskill_c5/0_00004" },
+					{ "time": 4.2333, "name": "effect/ult/ultimateskill_c5/0_00006" },
+					{ "time": 4.3, "name": "effect/ult/ultimateskill_c5/0_00008" },
+					{ "time": 4.3667, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_dl": {
+				"color": [
+					{ "time": 3.3, "color": "ffffff00" },
+					{ "time": 3.9, "color": "ffffffff", "curve": "stepped" },
+					{ "time": 4.1667, "color": "ffffffff" },
+					{ "time": 4.7667, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 3.3, "name": "effect/ult/ultimateskill_dl" }
+				]
+			},
+			"effect/ult/ultimateskill_dl2/0_00001": {
+				"attachment": [
+					{ "time": 3.8333, "name": "effect/ult/ultimateskill_dl2/0_00001" },
+					{ "time": 3.9, "name": "effect/ult/ultimateskill_dl2/0_00003" },
+					{ "time": 3.9667, "name": "effect/ult/ultimateskill_dl2/0_00005" },
+					{ "time": 4.0333, "name": "effect/ult/ultimateskill_dl2/0_00007" },
+					{ "time": 4.1, "name": "effect/ult/ultimateskill_dl2/0_00009" },
+					{ "time": 4.1667, "name": "effect/ult/ultimateskill_dl2/0_00011" },
+					{ "time": 4.2333, "name": "effect/ult/ultimateskill_dl2/0_00013" },
+					{ "time": 4.3, "name": "effect/ult/ultimateskill_dl2/0_00015" },
+					{ "time": 4.3667, "name": "effect/ult/ultimateskill_dl2/0_00017" },
+					{ "time": 4.4333, "name": "effect/ult/ultimateskill_dl2/0_00019" },
+					{ "time": 4.5, "name": "effect/ult/ultimateskill_dl2/0_00021" },
+					{ "time": 4.5667, "name": "effect/ult/ultimateskill_dl2/0_00023" },
+					{ "time": 4.6333, "name": "effect/ult/ultimateskill_dl2/0_00025" },
+					{ "time": 4.7, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_dm/0_00000": {
+				"color": [
+					{ "time": 1.4333, "color": "ffffff00" },
+					{ "time": 1.7333, "color": "ffffffff", "curve": "stepped" },
+					{ "time": 4.2333, "color": "ffffffff" },
+					{ "time": 4.6, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 1.4333, "name": "effect/ult/ultimateskill_dm/0_00000" },
+					{ "time": 1.5, "name": "effect/ult/ultimateskill_dm/0_00002" },
+					{ "time": 1.5667, "name": "effect/ult/ultimateskill_dm/0_00004" },
+					{ "time": 1.6333, "name": "effect/ult/ultimateskill_dm/0_00006" },
+					{ "time": 1.7, "name": "effect/ult/ultimateskill_dm/0_00008" },
+					{ "time": 1.7667, "name": "effect/ult/ultimateskill_dm/0_00010" },
+					{ "time": 1.8333, "name": "effect/ult/ultimateskill_dm/0_00012" },
+					{ "time": 1.9, "name": "effect/ult/ultimateskill_dm/0_00014" },
+					{ "time": 1.9667, "name": "effect/ult/ultimateskill_dm/0_00000" },
+					{ "time": 2.0333, "name": "effect/ult/ultimateskill_dm/0_00002" },
+					{ "time": 2.1, "name": "effect/ult/ultimateskill_dm/0_00004" },
+					{ "time": 2.1667, "name": "effect/ult/ultimateskill_dm/0_00006" },
+					{ "time": 2.2333, "name": "effect/ult/ultimateskill_dm/0_00008" },
+					{ "time": 2.3, "name": "effect/ult/ultimateskill_dm/0_00010" },
+					{ "time": 2.3667, "name": "effect/ult/ultimateskill_dm/0_00012" },
+					{ "time": 2.4333, "name": "effect/ult/ultimateskill_dm/0_00014" },
+					{ "time": 2.5, "name": "effect/ult/ultimateskill_dm/0_00000" },
+					{ "time": 2.5667, "name": "effect/ult/ultimateskill_dm/0_00002" },
+					{ "time": 2.6333, "name": "effect/ult/ultimateskill_dm/0_00004" },
+					{ "time": 2.7, "name": "effect/ult/ultimateskill_dm/0_00006" },
+					{ "time": 2.7667, "name": "effect/ult/ultimateskill_dm/0_00008" },
+					{ "time": 2.8333, "name": "effect/ult/ultimateskill_dm/0_00010" },
+					{ "time": 2.9, "name": "effect/ult/ultimateskill_dm/0_00012" },
+					{ "time": 2.9667, "name": "effect/ult/ultimateskill_dm/0_00014" },
+					{ "time": 3.0333, "name": "effect/ult/ultimateskill_dm/0_00000" },
+					{ "time": 3.1, "name": "effect/ult/ultimateskill_dm/0_00002" },
+					{ "time": 3.1667, "name": "effect/ult/ultimateskill_dm/0_00004" },
+					{ "time": 3.2333, "name": "effect/ult/ultimateskill_dm/0_00006" },
+					{ "time": 3.3, "name": "effect/ult/ultimateskill_dm/0_00008" },
+					{ "time": 3.3667, "name": "effect/ult/ultimateskill_dm/0_00010" },
+					{ "time": 3.4333, "name": "effect/ult/ultimateskill_dm/0_00012" },
+					{ "time": 3.5, "name": "effect/ult/ultimateskill_dm/0_00014" },
+					{ "time": 3.5667, "name": "effect/ult/ultimateskill_dm/0_00000" },
+					{ "time": 3.6333, "name": "effect/ult/ultimateskill_dm/0_00002" },
+					{ "time": 3.7, "name": "effect/ult/ultimateskill_dm/0_00004" },
+					{ "time": 3.7667, "name": "effect/ult/ultimateskill_dm/0_00006" },
+					{ "time": 3.8333, "name": "effect/ult/ultimateskill_dm/0_00008" },
+					{ "time": 3.9, "name": "effect/ult/ultimateskill_dm/0_00010" },
+					{ "time": 3.9667, "name": "effect/ult/ultimateskill_dm/0_00012" },
+					{ "time": 4.0333, "name": "effect/ult/ultimateskill_dm/0_00014" },
+					{ "time": 4.1, "name": "effect/ult/ultimateskill_dm/0_00000" },
+					{ "time": 4.1667, "name": "effect/ult/ultimateskill_dm/0_00002" },
+					{ "time": 4.2333, "name": "effect/ult/ultimateskill_dm/0_00004" },
+					{ "time": 4.3, "name": "effect/ult/ultimateskill_dm/0_00006" },
+					{ "time": 4.3667, "name": "effect/ult/ultimateskill_dm/0_00008" },
+					{ "time": 4.4333, "name": "effect/ult/ultimateskill_dm/0_00010" },
+					{ "time": 4.5, "name": "effect/ult/ultimateskill_dm/0_00012" },
+					{ "time": 4.5667, "name": "effect/ult/ultimateskill_dm/0_00014" },
+					{ "time": 4.6, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_dm2/0_00000": {
+				"color": [
+					{ "time": 4, "color": "ffffffff" },
+					{ "time": 4.4333, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 1.4333, "name": "effect/ult/ultimateskill_dm2/0_00000" },
+					{ "time": 1.5, "name": "effect/ult/ultimateskill_dm2/0_00002" },
+					{ "time": 1.5667, "name": "effect/ult/ultimateskill_dm2/0_00004" },
+					{ "time": 1.6333, "name": "effect/ult/ultimateskill_dm2/0_00006" },
+					{ "time": 1.7, "name": "effect/ult/ultimateskill_dm2/0_00008" },
+					{ "time": 1.7667, "name": "effect/ult/ultimateskill_dm2/0_00010" },
+					{ "time": 1.8333, "name": "effect/ult/ultimateskill_dm2/0_00012" },
+					{ "time": 1.9, "name": "effect/ult/ultimateskill_dm2/0_00014" },
+					{ "time": 1.9667, "name": "effect/ult/ultimateskill_dm2/0_00016" },
+					{ "time": 2.0333, "name": "effect/ult/ultimateskill_dm2/0_00018" },
+					{ "time": 2.1, "name": "effect/ult/ultimateskill_dm2/0_00020" },
+					{ "time": 2.1667, "name": "effect/ult/ultimateskill_dm2/0_00022" },
+					{ "time": 2.2333, "name": "effect/ult/ultimateskill_dm2/0_00024" },
+					{ "time": 2.3, "name": "effect/ult/ultimateskill_dm2/0_00026" },
+					{ "time": 2.3667, "name": "effect/ult/ultimateskill_dm2/0_00028" },
+					{ "time": 2.4333, "name": "effect/ult/ultimateskill_dm2/0_00000" },
+					{ "time": 2.5, "name": "effect/ult/ultimateskill_dm2/0_00002" },
+					{ "time": 2.5667, "name": "effect/ult/ultimateskill_dm2/0_00004" },
+					{ "time": 2.6333, "name": "effect/ult/ultimateskill_dm2/0_00006" },
+					{ "time": 2.7, "name": "effect/ult/ultimateskill_dm2/0_00008" },
+					{ "time": 2.7667, "name": "effect/ult/ultimateskill_dm2/0_00010" },
+					{ "time": 2.8333, "name": "effect/ult/ultimateskill_dm2/0_00012" },
+					{ "time": 2.9, "name": "effect/ult/ultimateskill_dm2/0_00014" },
+					{ "time": 2.9667, "name": "effect/ult/ultimateskill_dm2/0_00016" },
+					{ "time": 3.0333, "name": "effect/ult/ultimateskill_dm2/0_00018" },
+					{ "time": 3.1, "name": "effect/ult/ultimateskill_dm2/0_00020" },
+					{ "time": 3.1667, "name": "effect/ult/ultimateskill_dm2/0_00022" },
+					{ "time": 3.2333, "name": "effect/ult/ultimateskill_dm2/0_00024" },
+					{ "time": 3.3, "name": "effect/ult/ultimateskill_dm2/0_00026" },
+					{ "time": 3.3667, "name": "effect/ult/ultimateskill_dm2/0_00028" },
+					{ "time": 3.4333, "name": "effect/ult/ultimateskill_dm2/0_00000" },
+					{ "time": 3.5, "name": "effect/ult/ultimateskill_dm2/0_00002" },
+					{ "time": 3.5667, "name": "effect/ult/ultimateskill_dm2/0_00004" },
+					{ "time": 3.6333, "name": "effect/ult/ultimateskill_dm2/0_00006" },
+					{ "time": 3.7, "name": "effect/ult/ultimateskill_dm2/0_00008" },
+					{ "time": 3.7667, "name": "effect/ult/ultimateskill_dm2/0_00010" },
+					{ "time": 3.8333, "name": "effect/ult/ultimateskill_dm2/0_00012" },
+					{ "time": 3.9, "name": "effect/ult/ultimateskill_dm2/0_00014" },
+					{ "time": 3.9667, "name": "effect/ult/ultimateskill_dm2/0_00016" },
+					{ "time": 4.0333, "name": "effect/ult/ultimateskill_dm2/0_00018" },
+					{ "time": 4.1, "name": "effect/ult/ultimateskill_dm2/0_00020" },
+					{ "time": 4.1667, "name": "effect/ult/ultimateskill_dm2/0_00022" },
+					{ "time": 4.2333, "name": "effect/ult/ultimateskill_dm2/0_00024" },
+					{ "time": 4.3, "name": "effect/ult/ultimateskill_dm2/0_00026" },
+					{ "time": 4.3667, "name": "effect/ult/ultimateskill_dm2/0_00028" },
+					{ "time": 4.4333, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_glow": {
+				"attachment": [
+					{ "time": 2.4333, "name": "effect/ult/ultimateskill_glow" },
+					{ "time": 4.5, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit1/0_00000": {
+				"attachment": [
+					{ "time": 2.4333, "name": "effect/ult/ultimateskill_hit1/0_00000" },
+					{ "time": 2.5, "name": "effect/ult/ultimateskill_hit1/0_00002" },
+					{ "time": 2.5667, "name": "effect/ult/ultimateskill_hit1/0_00004" },
+					{ "time": 2.6333, "name": "effect/ult/ultimateskill_hit1/0_00006" },
+					{ "time": 2.7, "name": "effect/ult/ultimateskill_hit1/0_00008" },
+					{ "time": 2.7667, "name": "effect/ult/ultimateskill_hit1/0_00000" },
+					{ "time": 2.8333, "name": "effect/ult/ultimateskill_hit1/0_00002" },
+					{ "time": 2.9, "name": "effect/ult/ultimateskill_hit1/0_00004" },
+					{ "time": 2.9667, "name": "effect/ult/ultimateskill_hit1/0_00006" },
+					{ "time": 3.0333, "name": "effect/ult/ultimateskill_hit1/0_00008" },
+					{ "time": 3.1, "name": "effect/ult/ultimateskill_hit1/0_00000" },
+					{ "time": 3.1667, "name": "effect/ult/ultimateskill_hit1/0_00002" },
+					{ "time": 3.2333, "name": "effect/ult/ultimateskill_hit1/0_00004" },
+					{ "time": 3.3, "name": "effect/ult/ultimateskill_hit1/0_00006" },
+					{ "time": 3.3667, "name": "effect/ult/ultimateskill_hit1/0_00008" },
+					{ "time": 3.4333, "name": "effect/ult/ultimateskill_hit1/0_00000" },
+					{ "time": 3.5, "name": "effect/ult/ultimateskill_hit1/0_00002" },
+					{ "time": 3.5667, "name": "effect/ult/ultimateskill_hit1/0_00004" },
+					{ "time": 3.6333, "name": "effect/ult/ultimateskill_hit1/0_00006" },
+					{ "time": 3.7, "name": "effect/ult/ultimateskill_hit1/0_00008" },
+					{ "time": 3.7667, "name": "effect/ult/ultimateskill_hit1/0_00000" },
+					{ "time": 3.8333, "name": "effect/ult/ultimateskill_hit1/0_00002" },
+					{ "time": 3.9, "name": "effect/ult/ultimateskill_hit1/0_00004" },
+					{ "time": 3.9667, "name": "effect/ult/ultimateskill_hit1/0_00006" },
+					{ "time": 4.0333, "name": "effect/ult/ultimateskill_hit1/0_00008" },
+					{ "time": 4.1, "name": "effect/ult/ultimateskill_hit1/0_00000" },
+					{ "time": 4.1667, "name": "effect/ult/ultimateskill_hit1/0_00002" },
+					{ "time": 4.2333, "name": "effect/ult/ultimateskill_hit1/0_00004" },
+					{ "time": 4.3, "name": "effect/ult/ultimateskill_hit1/0_00006" },
+					{ "time": 4.3667, "name": "effect/ult/ultimateskill_hit1/0_00008" },
+					{ "time": 4.4333, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit2/0_00000": {
+				"color": [
+					{ "time": 3.8667, "color": "ffffffff" },
+					{ "time": 4.2333, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 2.4333, "name": "effect/ult/ultimateskill_hit2/0_00005" },
+					{ "time": 2.5, "name": "effect/ult/ultimateskill_hit2/0_00007" },
+					{ "time": 2.5667, "name": null },
+					{ "time": 2.6, "name": "effect/ult/ultimateskill_hit2/0_00000" },
+					{ "time": 2.6333, "name": "effect/ult/ultimateskill_hit2/0_00001" },
+					{ "time": 2.7, "name": "effect/ult/ultimateskill_hit2/0_00003" },
+					{ "time": 2.7667, "name": "effect/ult/ultimateskill_hit2/0_00005" },
+					{ "time": 2.8333, "name": "effect/ult/ultimateskill_hit2/0_00007" },
+					{ "time": 2.9, "name": null },
+					{ "time": 2.9333, "name": "effect/ult/ultimateskill_hit2/0_00000" },
+					{ "time": 2.9667, "name": "effect/ult/ultimateskill_hit2/0_00001" },
+					{ "time": 3.0333, "name": "effect/ult/ultimateskill_hit2/0_00003" },
+					{ "time": 3.1, "name": "effect/ult/ultimateskill_hit2/0_00005" },
+					{ "time": 3.1667, "name": "effect/ult/ultimateskill_hit2/0_00007" },
+					{ "time": 3.2333, "name": null },
+					{ "time": 3.2667, "name": "effect/ult/ultimateskill_hit2/0_00000" },
+					{ "time": 3.3, "name": "effect/ult/ultimateskill_hit2/0_00001" },
+					{ "time": 3.3667, "name": "effect/ult/ultimateskill_hit2/0_00003" },
+					{ "time": 3.4333, "name": "effect/ult/ultimateskill_hit2/0_00005" },
+					{ "time": 3.5, "name": "effect/ult/ultimateskill_hit2/0_00007" },
+					{ "time": 3.5667, "name": null },
+					{ "time": 3.6, "name": "effect/ult/ultimateskill_hit2/0_00000" },
+					{ "time": 3.6333, "name": "effect/ult/ultimateskill_hit2/0_00001" },
+					{ "time": 3.7, "name": "effect/ult/ultimateskill_hit2/0_00003" },
+					{ "time": 3.7667, "name": "effect/ult/ultimateskill_hit2/0_00005" },
+					{ "time": 3.8333, "name": "effect/ult/ultimateskill_hit2/0_00007" },
+					{ "time": 3.9, "name": null },
+					{ "time": 3.9333, "name": "effect/ult/ultimateskill_hit2/0_00000" },
+					{ "time": 3.9667, "name": "effect/ult/ultimateskill_hit2/0_00001" },
+					{ "time": 4.0333, "name": "effect/ult/ultimateskill_hit2/0_00003" },
+					{ "time": 4.1, "name": "effect/ult/ultimateskill_hit2/0_00005" },
+					{ "time": 4.1667, "name": "effect/ult/ultimateskill_hit2/0_00007" },
+					{ "time": 4.2333, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit2/0_0": {
+				"color": [
+					{ "time": 4, "color": "ffffffff" },
+					{ "time": 4.2667, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 2.4333, "name": "effect/ult/ultimateskill_hit2/0_00000" },
+					{ "time": 2.4667, "name": "effect/ult/ultimateskill_hit2/0_00001" },
+					{ "time": 2.5333, "name": "effect/ult/ultimateskill_hit2/0_00003" },
+					{ "time": 2.6, "name": "effect/ult/ultimateskill_hit2/0_00005" },
+					{ "time": 2.6667, "name": "effect/ult/ultimateskill_hit2/0_00007" },
+					{ "time": 2.7333, "name": null },
+					{ "time": 2.7667, "name": "effect/ult/ultimateskill_hit2/0_00000" },
+					{ "time": 2.8, "name": "effect/ult/ultimateskill_hit2/0_00001" },
+					{ "time": 2.8667, "name": "effect/ult/ultimateskill_hit2/0_00003" },
+					{ "time": 2.9333, "name": "effect/ult/ultimateskill_hit2/0_00005" },
+					{ "time": 3, "name": "effect/ult/ultimateskill_hit2/0_00007" },
+					{ "time": 3.0667, "name": null },
+					{ "time": 3.1, "name": "effect/ult/ultimateskill_hit2/0_00000" },
+					{ "time": 3.1333, "name": "effect/ult/ultimateskill_hit2/0_00001" },
+					{ "time": 3.2, "name": "effect/ult/ultimateskill_hit2/0_00003" },
+					{ "time": 3.2667, "name": "effect/ult/ultimateskill_hit2/0_00005" },
+					{ "time": 3.3333, "name": "effect/ult/ultimateskill_hit2/0_00007" },
+					{ "time": 3.4, "name": null },
+					{ "time": 3.4333, "name": "effect/ult/ultimateskill_hit2/0_00000" },
+					{ "time": 3.4667, "name": "effect/ult/ultimateskill_hit2/0_00001" },
+					{ "time": 3.5333, "name": "effect/ult/ultimateskill_hit2/0_00003" },
+					{ "time": 3.6, "name": "effect/ult/ultimateskill_hit2/0_00005" },
+					{ "time": 3.6667, "name": "effect/ult/ultimateskill_hit2/0_00007" },
+					{ "time": 3.7333, "name": null },
+					{ "time": 3.7667, "name": "effect/ult/ultimateskill_hit2/0_00000" },
+					{ "time": 3.8, "name": "effect/ult/ultimateskill_hit2/0_00001" },
+					{ "time": 3.8667, "name": "effect/ult/ultimateskill_hit2/0_00003" },
+					{ "time": 3.9333, "name": "effect/ult/ultimateskill_hit2/0_00005" },
+					{ "time": 4, "name": "effect/ult/ultimateskill_hit2/0_00007" },
+					{ "time": 4.0667, "name": null },
+					{ "time": 4.1, "name": "effect/ult/ultimateskill_hit2/0_00000" },
+					{ "time": 4.1333, "name": "effect/ult/ultimateskill_hit2/0_00001" },
+					{ "time": 4.2, "name": "effect/ult/ultimateskill_hit2/0_00003" },
+					{ "time": 4.2667, "name": "effect/ult/ultimateskill_hit2/0_00005" },
+					{ "time": 4.3, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit2/0_1": {
+				"color": [
+					{ "time": 4, "color": "ffffffff" },
+					{ "time": 4.3, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 2.4333, "name": "effect/ult/ultimateskill_hit2/0_00003" },
+					{ "time": 2.5, "name": "effect/ult/ultimateskill_hit2/0_00005" },
+					{ "time": 2.5667, "name": "effect/ult/ultimateskill_hit2/0_00007" },
+					{ "time": 2.6333, "name": null },
+					{ "time": 2.6667, "name": "effect/ult/ultimateskill_hit2/0_00000" },
+					{ "time": 2.7, "name": "effect/ult/ultimateskill_hit2/0_00001" },
+					{ "time": 2.7667, "name": "effect/ult/ultimateskill_hit2/0_00003" },
+					{ "time": 2.8333, "name": "effect/ult/ultimateskill_hit2/0_00005" },
+					{ "time": 2.9, "name": "effect/ult/ultimateskill_hit2/0_00007" },
+					{ "time": 2.9667, "name": null },
+					{ "time": 3, "name": "effect/ult/ultimateskill_hit2/0_00000" },
+					{ "time": 3.0333, "name": "effect/ult/ultimateskill_hit2/0_00001" },
+					{ "time": 3.1, "name": "effect/ult/ultimateskill_hit2/0_00003" },
+					{ "time": 3.1667, "name": "effect/ult/ultimateskill_hit2/0_00005" },
+					{ "time": 3.2333, "name": "effect/ult/ultimateskill_hit2/0_00007" },
+					{ "time": 3.3, "name": null },
+					{ "time": 3.3333, "name": "effect/ult/ultimateskill_hit2/0_00000" },
+					{ "time": 3.3667, "name": "effect/ult/ultimateskill_hit2/0_00001" },
+					{ "time": 3.4333, "name": "effect/ult/ultimateskill_hit2/0_00003" },
+					{ "time": 3.5, "name": "effect/ult/ultimateskill_hit2/0_00005" },
+					{ "time": 3.5667, "name": "effect/ult/ultimateskill_hit2/0_00007" },
+					{ "time": 3.6333, "name": null },
+					{ "time": 3.6667, "name": "effect/ult/ultimateskill_hit2/0_00000" },
+					{ "time": 3.7, "name": "effect/ult/ultimateskill_hit2/0_00001" },
+					{ "time": 3.7667, "name": "effect/ult/ultimateskill_hit2/0_00003" },
+					{ "time": 3.8333, "name": "effect/ult/ultimateskill_hit2/0_00005" },
+					{ "time": 3.9, "name": "effect/ult/ultimateskill_hit2/0_00007" },
+					{ "time": 3.9667, "name": null },
+					{ "time": 4, "name": "effect/ult/ultimateskill_hit2/0_00000" },
+					{ "time": 4.0333, "name": "effect/ult/ultimateskill_hit2/0_00001" },
+					{ "time": 4.1, "name": "effect/ult/ultimateskill_hit2/0_00003" },
+					{ "time": 4.1667, "name": "effect/ult/ultimateskill_hit2/0_00005" },
+					{ "time": 4.2333, "name": "effect/ult/ultimateskill_hit2/0_00007" },
+					{ "time": 4.3, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit3/0_00000": {
+				"color": [
+					{ "time": 4.0333, "color": "ffffffff" },
+					{ "time": 4.4333, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 2.4333, "name": "effect/ult/ultimateskill_hit3/0_00000" },
+					{ "time": 2.5, "name": "effect/ult/ultimateskill_hit3/0_00002" },
+					{ "time": 2.5667, "name": "effect/ult/ultimateskill_hit3/0_00004" },
+					{ "time": 2.6333, "name": "effect/ult/ultimateskill_hit3/0_00006" },
+					{ "time": 2.7, "name": "effect/ult/ultimateskill_hit3/0_00008" },
+					{ "time": 2.7667, "name": "effect/ult/ultimateskill_hit3/0_00000" },
+					{ "time": 2.8333, "name": "effect/ult/ultimateskill_hit3/0_00002" },
+					{ "time": 2.9, "name": "effect/ult/ultimateskill_hit3/0_00004" },
+					{ "time": 2.9667, "name": "effect/ult/ultimateskill_hit3/0_00006" },
+					{ "time": 3.0333, "name": "effect/ult/ultimateskill_hit3/0_00008" },
+					{ "time": 3.1, "name": "effect/ult/ultimateskill_hit3/0_00000" },
+					{ "time": 3.1667, "name": "effect/ult/ultimateskill_hit3/0_00002" },
+					{ "time": 3.2333, "name": "effect/ult/ultimateskill_hit3/0_00004" },
+					{ "time": 3.3, "name": "effect/ult/ultimateskill_hit3/0_00006" },
+					{ "time": 3.3667, "name": "effect/ult/ultimateskill_hit3/0_00008" },
+					{ "time": 3.4333, "name": "effect/ult/ultimateskill_hit3/0_00000" },
+					{ "time": 3.5, "name": "effect/ult/ultimateskill_hit3/0_00002" },
+					{ "time": 3.5667, "name": "effect/ult/ultimateskill_hit3/0_00004" },
+					{ "time": 3.6333, "name": "effect/ult/ultimateskill_hit3/0_00006" },
+					{ "time": 3.7, "name": "effect/ult/ultimateskill_hit3/0_00008" },
+					{ "time": 3.7667, "name": "effect/ult/ultimateskill_hit3/0_00000" },
+					{ "time": 3.8333, "name": "effect/ult/ultimateskill_hit3/0_00002" },
+					{ "time": 3.9, "name": "effect/ult/ultimateskill_hit3/0_00004" },
+					{ "time": 3.9667, "name": "effect/ult/ultimateskill_hit3/0_00006" },
+					{ "time": 4.0333, "name": "effect/ult/ultimateskill_hit3/0_00008" },
+					{ "time": 4.1, "name": "effect/ult/ultimateskill_hit3/0_00000" },
+					{ "time": 4.1667, "name": "effect/ult/ultimateskill_hit3/0_00002" },
+					{ "time": 4.2333, "name": "effect/ult/ultimateskill_hit3/0_00004" },
+					{ "time": 4.3, "name": "effect/ult/ultimateskill_hit3/0_00006" },
+					{ "time": 4.3667, "name": "effect/ult/ultimateskill_hit3/0_00008" },
+					{ "time": 4.4333, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit4/0_00000": {
+				"attachment": [
+					{ "time": 2.4333, "name": "effect/ult/ultimateskill_hit4/0_00000" },
+					{ "time": 2.5, "name": "effect/ult/ultimateskill_hit4/0_00002" },
+					{ "time": 2.5667, "name": "effect/ult/ultimateskill_hit4/0_00004" },
+					{ "time": 2.6333, "name": "effect/ult/ultimateskill_hit4/0_00006" },
+					{ "time": 2.7, "name": "effect/ult/ultimateskill_hit4/0_00008" },
+					{ "time": 2.7667, "name": "effect/ult/ultimateskill_hit4/0_00010" },
+					{ "time": 2.8333, "name": "effect/ult/ultimateskill_hit4/0_00012" },
+					{ "time": 2.9, "name": "effect/ult/ultimateskill_hit4/0_00014" },
+					{ "time": 2.9667, "name": "effect/ult/ultimateskill_hit4/0_00016" },
+					{ "time": 3.0333, "name": "effect/ult/ultimateskill_hit4/0_00018" },
+					{ "time": 3.1, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit4/0_0": {
+				"attachment": [
+					{ "time": 2.7, "name": "effect/ult/ultimateskill_hit4/0_00000" },
+					{ "time": 2.7667, "name": "effect/ult/ultimateskill_hit4/0_00002" },
+					{ "time": 2.8333, "name": "effect/ult/ultimateskill_hit4/0_00004" },
+					{ "time": 2.9, "name": "effect/ult/ultimateskill_hit4/0_00006" },
+					{ "time": 2.9667, "name": "effect/ult/ultimateskill_hit4/0_00008" },
+					{ "time": 3.0333, "name": "effect/ult/ultimateskill_hit4/0_00010" },
+					{ "time": 3.1, "name": "effect/ult/ultimateskill_hit4/0_00012" },
+					{ "time": 3.1667, "name": "effect/ult/ultimateskill_hit4/0_00014" },
+					{ "time": 3.2333, "name": "effect/ult/ultimateskill_hit4/0_00016" },
+					{ "time": 3.3, "name": "effect/ult/ultimateskill_hit4/0_00018" },
+					{ "time": 3.3667, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit4/0_1": {
+				"attachment": [
+					{ "time": 3, "name": "effect/ult/ultimateskill_hit4/0_00000" },
+					{ "time": 3.0667, "name": "effect/ult/ultimateskill_hit4/0_00002" },
+					{ "time": 3.1333, "name": "effect/ult/ultimateskill_hit4/0_00004" },
+					{ "time": 3.2, "name": "effect/ult/ultimateskill_hit4/0_00006" },
+					{ "time": 3.2667, "name": "effect/ult/ultimateskill_hit4/0_00008" },
+					{ "time": 3.3333, "name": "effect/ult/ultimateskill_hit4/0_00010" },
+					{ "time": 3.4, "name": "effect/ult/ultimateskill_hit4/0_00012" },
+					{ "time": 3.4667, "name": "effect/ult/ultimateskill_hit4/0_00014" },
+					{ "time": 3.5333, "name": "effect/ult/ultimateskill_hit4/0_00016" },
+					{ "time": 3.6, "name": "effect/ult/ultimateskill_hit4/0_00018" },
+					{ "time": 3.6667, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit4/0_2": {
+				"attachment": [
+					{ "time": 3.2333, "name": "effect/ult/ultimateskill_hit4/0_00000" },
+					{ "time": 3.3, "name": "effect/ult/ultimateskill_hit4/0_00002" },
+					{ "time": 3.3667, "name": "effect/ult/ultimateskill_hit4/0_00004" },
+					{ "time": 3.4333, "name": "effect/ult/ultimateskill_hit4/0_00006" },
+					{ "time": 3.5, "name": "effect/ult/ultimateskill_hit4/0_00008" },
+					{ "time": 3.5667, "name": "effect/ult/ultimateskill_hit4/0_00010" },
+					{ "time": 3.6333, "name": "effect/ult/ultimateskill_hit4/0_00012" },
+					{ "time": 3.7, "name": "effect/ult/ultimateskill_hit4/0_00014" },
+					{ "time": 3.7667, "name": "effect/ult/ultimateskill_hit4/0_00016" },
+					{ "time": 3.8333, "name": "effect/ult/ultimateskill_hit4/0_00018" },
+					{ "time": 3.9, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit4/0_3": {
+				"attachment": [
+					{ "time": 3.5667, "name": "effect/ult/ultimateskill_hit4/0_00000" },
+					{ "time": 3.6333, "name": "effect/ult/ultimateskill_hit4/0_00002" },
+					{ "time": 3.7, "name": "effect/ult/ultimateskill_hit4/0_00004" },
+					{ "time": 3.7667, "name": "effect/ult/ultimateskill_hit4/0_00006" },
+					{ "time": 3.8333, "name": "effect/ult/ultimateskill_hit4/0_00008" },
+					{ "time": 3.9, "name": "effect/ult/ultimateskill_hit4/0_00010" },
+					{ "time": 3.9667, "name": "effect/ult/ultimateskill_hit4/0_00012" },
+					{ "time": 4.0333, "name": "effect/ult/ultimateskill_hit4/0_00014" },
+					{ "time": 4.1, "name": "effect/ult/ultimateskill_hit4/0_00016" },
+					{ "time": 4.1667, "name": "effect/ult/ultimateskill_hit4/0_00018" },
+					{ "time": 4.2333, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit5/0_00000": {
+				"attachment": [
+					{ "time": 2.6667, "name": "effect/ult/ultimateskill_hit5/0_00000" },
+					{ "time": 2.7333, "name": "effect/ult/ultimateskill_hit5/0_00002" },
+					{ "time": 2.8, "name": "effect/ult/ultimateskill_hit5/0_00004" },
+					{ "time": 2.8667, "name": "effect/ult/ultimateskill_hit5/0_00006" },
+					{ "time": 2.9333, "name": "effect/ult/ultimateskill_hit5/0_00008" },
+					{ "time": 3, "name": "effect/ult/ultimateskill_hit5/0_00010" },
+					{ "time": 3.0667, "name": "effect/ult/ultimateskill_hit5/0_00012" },
+					{ "time": 3.1333, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit5/0_0": {
+				"attachment": [
+					{ "time": 2.8333, "name": "effect/ult/ultimateskill_hit5/0_00000" },
+					{ "time": 2.9, "name": "effect/ult/ultimateskill_hit5/0_00002" },
+					{ "time": 2.9667, "name": "effect/ult/ultimateskill_hit5/0_00004" },
+					{ "time": 3.0333, "name": "effect/ult/ultimateskill_hit5/0_00006" },
+					{ "time": 3.1, "name": "effect/ult/ultimateskill_hit5/0_00008" },
+					{ "time": 3.1667, "name": "effect/ult/ultimateskill_hit5/0_00010" },
+					{ "time": 3.2333, "name": "effect/ult/ultimateskill_hit5/0_00012" },
+					{ "time": 3.3, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit5/0_1": {
+				"attachment": [
+					{ "time": 3, "name": "effect/ult/ultimateskill_hit5/0_00000" },
+					{ "time": 3.0667, "name": "effect/ult/ultimateskill_hit5/0_00002" },
+					{ "time": 3.1333, "name": "effect/ult/ultimateskill_hit5/0_00004" },
+					{ "time": 3.2, "name": "effect/ult/ultimateskill_hit5/0_00006" },
+					{ "time": 3.2667, "name": "effect/ult/ultimateskill_hit5/0_00008" },
+					{ "time": 3.3333, "name": "effect/ult/ultimateskill_hit5/0_00010" },
+					{ "time": 3.4, "name": "effect/ult/ultimateskill_hit5/0_00012" },
+					{ "time": 3.4667, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit5/0_2": {
+				"attachment": [
+					{ "time": 3.1667, "name": "effect/ult/ultimateskill_hit5/0_00000" },
+					{ "time": 3.2333, "name": "effect/ult/ultimateskill_hit5/0_00002" },
+					{ "time": 3.3, "name": "effect/ult/ultimateskill_hit5/0_00004" },
+					{ "time": 3.3667, "name": "effect/ult/ultimateskill_hit5/0_00006" },
+					{ "time": 3.4333, "name": "effect/ult/ultimateskill_hit5/0_00008" },
+					{ "time": 3.5, "name": "effect/ult/ultimateskill_hit5/0_00010" },
+					{ "time": 3.5667, "name": "effect/ult/ultimateskill_hit5/0_00012" },
+					{ "time": 3.6333, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit5/0_3": {
+				"attachment": [
+					{ "time": 3.3333, "name": "effect/ult/ultimateskill_hit5/0_00000" },
+					{ "time": 3.4, "name": "effect/ult/ultimateskill_hit5/0_00002" },
+					{ "time": 3.4667, "name": "effect/ult/ultimateskill_hit5/0_00004" },
+					{ "time": 3.5333, "name": "effect/ult/ultimateskill_hit5/0_00006" },
+					{ "time": 3.6, "name": "effect/ult/ultimateskill_hit5/0_00008" },
+					{ "time": 3.6667, "name": "effect/ult/ultimateskill_hit5/0_00010" },
+					{ "time": 3.7333, "name": "effect/ult/ultimateskill_hit5/0_00012" },
+					{ "time": 3.8, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit5/0_4": {
+				"attachment": [
+					{ "time": 3.5, "name": "effect/ult/ultimateskill_hit5/0_00000" },
+					{ "time": 3.5667, "name": "effect/ult/ultimateskill_hit5/0_00002" },
+					{ "time": 3.6333, "name": "effect/ult/ultimateskill_hit5/0_00004" },
+					{ "time": 3.7, "name": "effect/ult/ultimateskill_hit5/0_00006" },
+					{ "time": 3.7667, "name": "effect/ult/ultimateskill_hit5/0_00008" },
+					{ "time": 3.8333, "name": "effect/ult/ultimateskill_hit5/0_00010" },
+					{ "time": 3.9, "name": "effect/ult/ultimateskill_hit5/0_00012" },
+					{ "time": 3.9667, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit5/0_5": {
+				"attachment": [
+					{ "time": 3.6667, "name": "effect/ult/ultimateskill_hit5/0_00000" },
+					{ "time": 3.7333, "name": "effect/ult/ultimateskill_hit5/0_00002" },
+					{ "time": 3.8, "name": "effect/ult/ultimateskill_hit5/0_00004" },
+					{ "time": 3.8667, "name": "effect/ult/ultimateskill_hit5/0_00006" },
+					{ "time": 3.9333, "name": "effect/ult/ultimateskill_hit5/0_00008" },
+					{ "time": 4, "name": "effect/ult/ultimateskill_hit5/0_00010" },
+					{ "time": 4.0667, "name": "effect/ult/ultimateskill_hit5/0_00012" },
+					{ "time": 4.1333, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit5/0_6": {
+				"attachment": [
+					{ "time": 3.8333, "name": "effect/ult/ultimateskill_hit5/0_00000" },
+					{ "time": 3.9, "name": "effect/ult/ultimateskill_hit5/0_00002" },
+					{ "time": 3.9667, "name": "effect/ult/ultimateskill_hit5/0_00004" },
+					{ "time": 4.0333, "name": "effect/ult/ultimateskill_hit5/0_00006" },
+					{ "time": 4.1, "name": "effect/ult/ultimateskill_hit5/0_00008" },
+					{ "time": 4.1667, "name": "effect/ult/ultimateskill_hit5/0_00010" },
+					{ "time": 4.2333, "name": "effect/ult/ultimateskill_hit5/0_00012" },
+					{ "time": 4.3, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit6/0_00000": {
+				"attachment": [
+					{ "time": 2.4333, "name": "effect/ult/ultimateskill_hit6/0_00000" },
+					{ "time": 2.5, "name": "effect/ult/ultimateskill_hit6/0_00002" },
+					{ "time": 2.5667, "name": "effect/ult/ultimateskill_hit6/0_00004" },
+					{ "time": 2.6333, "name": "effect/ult/ultimateskill_hit6/0_00006" },
+					{ "time": 2.7, "name": "effect/ult/ultimateskill_hit6/0_00008" },
+					{ "time": 2.7667, "name": "effect/ult/ultimateskill_hit6/0_00010" },
+					{ "time": 2.8333, "name": "effect/ult/ultimateskill_hit6/0_00012" },
+					{ "time": 2.9, "name": "effect/ult/ultimateskill_hit6/0_00014" },
+					{ "time": 2.9667, "name": "effect/ult/ultimateskill_hit6/0_00016" },
+					{ "time": 3.0333, "name": "effect/ult/ultimateskill_hit6/0_00018" },
+					{ "time": 3.1, "name": "effect/ult/ultimateskill_hit6/0_00020" },
+					{ "time": 3.1667, "name": "effect/ult/ultimateskill_hit6/0_00022" },
+					{ "time": 3.2333, "name": "effect/ult/ultimateskill_hit6/0_00024" },
+					{ "time": 3.3, "name": "effect/ult/ultimateskill_hit6/0_00026" },
+					{ "time": 3.3667, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_lz": {
+				"attachment": [
+					{ "time": 2.4333, "name": "effect/ult/ultimateskill_lz" },
+					{ "time": 4.5, "name": null }
+				]
+			}
+		},
+		"bones": {
+			"root": {
+				"rotate": [
+					{ "time": 0, "angle": 0 }
+				],
+				"translate": [
+					{ "time": 0, "x": 0, "y": 0 }
+				]
+			},
+			"effect": {
+				"translate": [
+					{ "time": 0, "x": -24.25, "y": -0.73 }
+				]
+			},
+			"skill_c1": {
+				"rotate": [
+					{ "time": 0.5, "angle": 0 }
+				],
+				"translate": [
+					{ "time": 0.5, "x": 37.72, "y": 254.14 }
+				],
+				"scale": [
+					{ "time": 0.5, "x": 4, "y": 4 }
+				]
+			},
+			"skill_c3": {
+				"translate": [
+					{ "time": 0.5, "x": 41.43, "y": 270.68 }
+				],
+				"scale": [
+					{ "time": 0.5, "x": 4, "y": 4 }
+				]
+			},
+			"ultimateskill_c1": {
+				"translate": [
+					{ "time": 0.5667, "x": 40.45, "y": 28.89 }
+				],
+				"scale": [
+					{ "time": 0.5667, "x": 5, "y": 5 }
+				]
+			},
+			"ultimateskill_c2": {
+				"translate": [
+					{ "time": 1.3333, "x": 0, "y": 312 }
+				],
+				"scale": [
+					{ "time": 1.3333, "x": 4, "y": 4 }
+				]
+			},
+			"ultimateskill_c3": {
+				"translate": [
+					{ "time": 1.6333, "x": 474, "y": 354, "curve": "stepped" },
+					{ "time": 2.3667, "x": 474, "y": 354 },
+					{ "time": 2.4333, "x": 515.73, "y": 267.33 }
+				],
+				"scale": [
+					{ "time": 1.6333, "x": 4, "y": 4 }
+				]
+			},
+			"ultimateskill_c4": {
+				"translate": [
+					{ "time": 2.3667, "x": -156.72, "y": 414.18 }
+				],
+				"scale": [
+					{ "time": 2.3667, "x": 4, "y": 4 }
+				]
+			},
+			"ultimateskill_c5": {
+				"translate": [
+					{ "time": 2.4333, "x": 0, "y": 346.98 }
+				],
+				"scale": [
+					{ "time": 2.4333, "x": 4, "y": 4 }
+				]
+			},
+			"ultimateskill_dl2": {
+				"translate": [
+					{ "time": 3.8333, "x": 1165.91, "y": 42.74 }
+				],
+				"scale": [
+					{ "time": 3.8333, "x": 4, "y": 4 }
+				]
+			},
+			"ultimateskill_dm": {
+				"translate": [
+					{ "time": 1.4333, "x": 0, "y": 0 }
+				],
+				"scale": [
+					{ "time": 1.4333, "x": 4, "y": 4 }
+				]
+			},
+			"ultimateskill_dm2": {
+				"translate": [
+					{ "time": 1.4333, "x": 0, "y": 0 }
+				],
+				"scale": [
+					{ "time": 1.4333, "x": 4, "y": 4 }
+				]
+			},
+			"ultimateskill_glow": {
+				"translate": [
+					{ "time": 2.4333, "x": 489.78, "y": 272.1 }
+				],
+				"scale": [
+					{ "time": 2.4333, "x": 16, "y": 16 },
+					{ "time": 2.4667, "x": 12, "y": 12 },
+					{ "time": 2.5, "x": 18, "y": 18 },
+					{ "time": 2.5333, "x": 10, "y": 10 },
+					{ "time": 2.5667, "x": 14.8, "y": 14.8 },
+					{ "time": 2.6, "x": 12, "y": 12 },
+					{ "time": 2.6333, "x": 16, "y": 16 },
+					{ "time": 2.6667, "x": 12, "y": 12 },
+					{ "time": 2.7, "x": 14.8, "y": 14.8 },
+					{ "time": 2.7333, "x": 12.8, "y": 12.8 },
+					{ "time": 2.7667, "x": 20, "y": 20 },
+					{ "time": 2.8, "x": 12, "y": 12 },
+					{ "time": 2.8333, "x": 16, "y": 16 },
+					{ "time": 2.8667, "x": 12, "y": 12 },
+					{ "time": 2.9, "x": 18, "y": 18 },
+					{ "time": 2.9333, "x": 10, "y": 10 },
+					{ "time": 2.9667, "x": 14.8, "y": 14.8 },
+					{ "time": 3, "x": 12, "y": 12 },
+					{ "time": 3.0333, "x": 16, "y": 16 },
+					{ "time": 3.0667, "x": 12, "y": 12 },
+					{ "time": 3.1, "x": 14.8, "y": 14.8 },
+					{ "time": 3.1333, "x": 12.8, "y": 12.8 },
+					{ "time": 3.1667, "x": 20, "y": 20 },
+					{ "time": 3.2, "x": 12, "y": 12 },
+					{ "time": 3.2333, "x": 16, "y": 16 },
+					{ "time": 3.2667, "x": 12, "y": 12 },
+					{ "time": 3.3, "x": 18, "y": 18 },
+					{ "time": 3.3333, "x": 10, "y": 10 },
+					{ "time": 3.3667, "x": 14.8, "y": 14.8 },
+					{ "time": 3.4, "x": 12, "y": 12 },
+					{ "time": 3.4333, "x": 16, "y": 16 },
+					{ "time": 3.4667, "x": 12, "y": 12 },
+					{ "time": 3.5, "x": 14.8, "y": 14.8 },
+					{ "time": 3.5333, "x": 12.8, "y": 12.8 },
+					{ "time": 3.5667, "x": 20, "y": 20 },
+					{ "time": 3.6, "x": 12, "y": 12 },
+					{ "time": 3.6333, "x": 16, "y": 16 },
+					{ "time": 3.6667, "x": 12, "y": 12 },
+					{ "time": 3.7, "x": 18, "y": 18 },
+					{ "time": 3.7333, "x": 10, "y": 10 },
+					{ "time": 3.7667, "x": 14.8, "y": 14.8 },
+					{ "time": 3.8, "x": 12, "y": 12 },
+					{ "time": 3.8333, "x": 16, "y": 16 },
+					{ "time": 3.8667, "x": 12, "y": 12 },
+					{ "time": 3.9, "x": 14.8, "y": 14.8 },
+					{ "time": 3.9333, "x": 12.8, "y": 12.8 },
+					{ "time": 3.9667, "x": 20, "y": 20 },
+					{ "time": 4, "x": 12, "y": 12 },
+					{ "time": 4.0333, "x": 16, "y": 16 },
+					{ "time": 4.0667, "x": 12, "y": 12 },
+					{ "time": 4.1, "x": 18, "y": 18 },
+					{ "time": 4.1333, "x": 10, "y": 10 },
+					{ "time": 4.1667, "x": 14.8, "y": 14.8 },
+					{ "time": 4.2, "x": 12, "y": 12 },
+					{ "time": 4.4667, "x": 0, "y": 0 }
+				]
+			},
+			"ultimateskill_lz": {
+				"translate": [
+					{ "time": 2.4333, "x": 502.16, "y": 260.96 }
+				],
+				"scale": [
+					{ "time": 2.4333, "x": 10, "y": 10 },
+					{ "time": 2.4667, "x": 7.2, "y": 7.2 },
+					{ "time": 2.5, "x": 8.8, "y": 8.8 },
+					{ "time": 2.5333, "x": 6.8, "y": 6.8 },
+					{ "time": 2.5667, "x": 10.8, "y": 10.8 },
+					{ "time": 2.6, "x": 8, "y": 8 },
+					{ "time": 2.6333, "x": 10, "y": 10 },
+					{ "time": 2.6667, "x": 7.2, "y": 7.2 },
+					{ "time": 2.7, "x": 8.8, "y": 8.8 },
+					{ "time": 2.7333, "x": 6.8, "y": 6.8 },
+					{ "time": 2.7667, "x": 10.8, "y": 10.8 },
+					{ "time": 2.8, "x": 8, "y": 8 },
+					{ "time": 2.8333, "x": 10, "y": 10 },
+					{ "time": 2.8667, "x": 7.2, "y": 7.2 },
+					{ "time": 2.9, "x": 8.8, "y": 8.8 },
+					{ "time": 2.9333, "x": 6.8, "y": 6.8 },
+					{ "time": 2.9667, "x": 10.8, "y": 10.8 },
+					{ "time": 3, "x": 8, "y": 8 },
+					{ "time": 3.0333, "x": 10, "y": 10 },
+					{ "time": 3.0667, "x": 7.2, "y": 7.2 },
+					{ "time": 3.1, "x": 8.8, "y": 8.8 },
+					{ "time": 3.1333, "x": 6.8, "y": 6.8 },
+					{ "time": 3.1667, "x": 10.8, "y": 10.8 },
+					{ "time": 3.2, "x": 8, "y": 8 },
+					{ "time": 3.2333, "x": 10, "y": 10 },
+					{ "time": 3.2667, "x": 7.2, "y": 7.2 },
+					{ "time": 3.3, "x": 8.8, "y": 8.8 },
+					{ "time": 3.3333, "x": 6.8, "y": 6.8 },
+					{ "time": 3.3667, "x": 10.8, "y": 10.8 },
+					{ "time": 3.4, "x": 8, "y": 8 },
+					{ "time": 3.4333, "x": 10, "y": 10 },
+					{ "time": 3.4667, "x": 7.2, "y": 7.2 },
+					{ "time": 3.5, "x": 8.8, "y": 8.8 },
+					{ "time": 3.5333, "x": 6.8, "y": 6.8 },
+					{ "time": 3.5667, "x": 10.8, "y": 10.8 },
+					{ "time": 3.6, "x": 8, "y": 8 },
+					{ "time": 3.6333, "x": 10, "y": 10 },
+					{ "time": 3.6667, "x": 7.2, "y": 7.2 },
+					{ "time": 3.7, "x": 8.8, "y": 8.8 },
+					{ "time": 3.7333, "x": 6.8, "y": 6.8 },
+					{ "time": 3.7667, "x": 10.8, "y": 10.8 },
+					{ "time": 3.8, "x": 8, "y": 8 },
+					{ "time": 3.8333, "x": 10, "y": 10 },
+					{ "time": 3.8667, "x": 7.2, "y": 7.2 },
+					{ "time": 3.9, "x": 8.8, "y": 8.8 },
+					{ "time": 3.9333, "x": 6.8, "y": 6.8 },
+					{ "time": 3.9667, "x": 10.8, "y": 10.8 },
+					{ "time": 4, "x": 8, "y": 8 },
+					{ "time": 4.0333, "x": 10, "y": 10 },
+					{ "time": 4.0667, "x": 7.2, "y": 7.2 },
+					{ "time": 4.1, "x": 8.8, "y": 8.8 },
+					{ "time": 4.1333, "x": 6.8, "y": 6.8 },
+					{ "time": 4.1667, "x": 10.8, "y": 10.8 },
+					{ "time": 4.2, "x": 8, "y": 8 },
+					{ "time": 4.4667, "x": 0, "y": 0 }
+				]
+			},
+			"ultimateskill_hit1": {
+				"translate": [
+					{ "time": 2.4333, "x": 1071.14, "y": 277.18, "curve": "stepped" },
+					{ "time": 4.1333, "x": 1071.14, "y": 277.18 }
+				],
+				"scale": [
+					{ "time": 2.4333, "x": 4, "y": 4, "curve": "stepped" },
+					{ "time": 4.1333, "x": 4, "y": 4 },
+					{ "time": 4.3667, "x": 4, "y": 0.2 },
+					{ "time": 4.4333, "x": 4, "y": 0 }
+				]
+			},
+			"2-1": {
+				"translate": [
+					{ "time": 2.4333, "x": 771.55, "y": 418.88 }
+				],
+				"scale": [
+					{ "time": 2.4333, "x": 3.2, "y": 3.2 }
+				]
+			},
+			"2-2": {
+				"translate": [
+					{ "time": 2.4333, "x": 1186.88, "y": 392.84 }
+				],
+				"scale": [
+					{ "time": 2.4333, "x": 3.6, "y": 3.6 }
+				]
+			},
+			"2-3": {
+				"translate": [
+					{ "time": 2.4333, "x": 1548, "y": 381.77 }
+				],
+				"scale": [
+					{ "time": 2.4333, "x": 4, "y": 4 }
+				]
+			},
+			"ultimateskill_hit3": {
+				"translate": [
+					{ "time": 2.4333, "x": 1065.26, "y": 238.37 }
+				],
+				"scale": [
+					{ "time": 2.4333, "x": 4, "y": 4 }
+				]
+			},
+			"4-1": {
+				"translate": [
+					{ "time": 2.4333, "x": 1233.83, "y": 227.16 }
+				],
+				"scale": [
+					{ "time": 2.4333, "x": 4, "y": 4 }
+				]
+			},
+			"4-2": {
+				"translate": [
+					{ "time": 2.7, "x": 1291.83, "y": 273.26 }
+				],
+				"scale": [
+					{ "time": 2.7, "x": 4, "y": 4 }
+				]
+			},
+			"4-3": {
+				"translate": [
+					{ "time": 3, "x": 1063.74, "y": 258.67 }
+				],
+				"scale": [
+					{ "time": 3, "x": 4, "y": 4 }
+				]
+			},
+			"4-4": {
+				"translate": [
+					{ "time": 3.2333, "x": 1452.33, "y": 275.94 }
+				],
+				"scale": [
+					{ "time": 3.2333, "x": 4, "y": 4 }
+				]
+			},
+			"4-5": {
+				"translate": [
+					{ "time": 3.5667, "x": 1330.76, "y": 316.25 }
+				],
+				"scale": [
+					{ "time": 3.5667, "x": 4, "y": 4 }
+				]
+			},
+			"5-1": {
+				"translate": [
+					{ "time": 2.6667, "x": 1274.21, "y": 275.76 }
+				],
+				"scale": [
+					{ "time": 2.6667, "x": 4, "y": 4 }
+				]
+			},
+			"5-2": {
+				"translate": [
+					{ "time": 2.8333, "x": 1477.91, "y": 254.43 }
+				],
+				"scale": [
+					{ "time": 2.8333, "x": 4, "y": 4 }
+				]
+			},
+			"5-3": {
+				"translate": [
+					{ "time": 3, "x": 1216.06, "y": 255.34 }
+				],
+				"scale": [
+					{ "time": 3, "x": 4, "y": 4 }
+				]
+			},
+			"5-4": {
+				"translate": [
+					{ "time": 3.1667, "x": 1610.49, "y": 256.62 }
+				],
+				"scale": [
+					{ "time": 3.1667, "x": 4, "y": 4 }
+				]
+			},
+			"5-5": {
+				"translate": [
+					{ "time": 3.3333, "x": 1232.41, "y": 264.47 }
+				],
+				"scale": [
+					{ "time": 3.3333, "x": 4, "y": 4 }
+				]
+			},
+			"5-6": {
+				"translate": [
+					{ "time": 3.5, "x": 1340.91, "y": 255.59 }
+				],
+				"scale": [
+					{ "time": 3.5, "x": 4, "y": 4 }
+				]
+			},
+			"5-7": {
+				"translate": [
+					{ "time": 3.6667, "x": 1679.76, "y": 275.99 }
+				],
+				"scale": [
+					{ "time": 3.6667, "x": 4, "y": 4 }
+				]
+			},
+			"5-8": {
+				"translate": [
+					{ "time": 3.8333, "x": 1305.54, "y": 260.07 }
+				],
+				"scale": [
+					{ "time": 3.8333, "x": 4, "y": 4 }
+				]
+			},
+			"ultimateskill_hit6": {
+				"translate": [
+					{ "time": 2.4333, "x": 1376.05, "y": 390.87 }
+				],
+				"scale": [
+					{ "time": 2.4333, "x": 4, "y": 4 }
+				]
+			},
+			"ult/ultimateskill_dl": {
+				"translate": [
+					{ "time": 3.3, "x": 2190.93, "y": -35.26 }
+				],
+				"scale": [
+					{ "time": 3.3, "x": 7.7, "y": 7.7 }
+				]
+			},
+			"ultimateskill_hit": {
+				"translate": [
+					{ "time": 2.4333, "x": -376.38, "y": -270.53 }
+				],
+				"scale": [
+					{ "time": 2.4333, "x": 1.9, "y": 1.9 }
+				]
+			}
+		},
+		"drawOrder": [
+			{ "time": 4.3 },
+			{ "time": 4.5333 }
+		]
+	},
+	"animation_0": {
+		"slots": {
+			"effect/ult/skill_c1/0_00000": {
+				"attachment": [
+					{ "time": 0.5, "name": "effect/ult/skill_c1/0_00000" },
+					{ "time": 0.5333, "name": "effect/ult/skill_c1/0_00001" },
+					{ "time": 0.5667, "name": "effect/ult/skill_c1/0_00002" },
+					{ "time": 0.6, "name": "effect/ult/skill_c1/0_00003" },
+					{ "time": 0.6667, "name": "effect/ult/skill_c1/0_00005" },
+					{ "time": 0.7333, "name": "effect/ult/skill_c1/0_00007" },
+					{ "time": 0.8, "name": "effect/ult/skill_c1/0_00009" },
+					{ "time": 0.8667, "name": "effect/ult/skill_c1/0_00011" },
+					{ "time": 0.9, "name": null }
+				]
+			},
+			"effect/ult/skill_c3/0_00000": {
+				"attachment": [
+					{ "time": 0.5, "name": "effect/ult/skill_c3/0_00000" },
+					{ "time": 0.5667, "name": "effect/ult/skill_c3/0_00002" },
+					{ "time": 0.6333, "name": "effect/ult/skill_c3/0_00004" },
+					{ "time": 0.7, "name": "effect/ult/skill_c3/0_00006" },
+					{ "time": 0.7667, "name": "effect/ult/skill_c3/0_00008" },
+					{ "time": 0.8333, "name": "effect/ult/skill_c3/0_00010" },
+					{ "time": 0.9, "name": "effect/ult/skill_c3/0_00012" },
+					{ "time": 0.9667, "name": "effect/ult/skill_c3/0_00014" },
+					{ "time": 1.0333, "name": "effect/ult/skill_c3/0_00000" },
+					{ "time": 1.1, "name": "effect/ult/skill_c3/0_00002" },
+					{ "time": 1.1667, "name": "effect/ult/skill_c3/0_00004" },
+					{ "time": 1.2333, "name": "effect/ult/skill_c3/0_00006" },
+					{ "time": 1.3, "name": "effect/ult/skill_c3/0_00008" },
+					{ "time": 1.3667, "name": "effect/ult/skill_c3/0_00010" },
+					{ "time": 1.4333, "name": "effect/ult/skill_c3/0_00012" },
+					{ "time": 1.5, "name": "effect/ult/skill_c3/0_00014" },
+					{ "time": 1.5667, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_c1/0_00001": {
+				"attachment": [
+					{ "time": 0.5667, "name": "effect/ult/ultimateskill_c1/0_00001" },
+					{ "time": 0.6333, "name": "effect/ult/ultimateskill_c1/0_00003" },
+					{ "time": 0.7, "name": "effect/ult/ultimateskill_c1/0_00005" },
+					{ "time": 0.7667, "name": "effect/ult/ultimateskill_c1/0_00007" },
+					{ "time": 0.8333, "name": "effect/ult/ultimateskill_c1/0_00009" },
+					{ "time": 0.9, "name": "effect/ult/ultimateskill_c1/0_00011" },
+					{ "time": 0.9667, "name": "effect/ult/ultimateskill_c1/0_00013" },
+					{ "time": 1.0333, "name": "effect/ult/ultimateskill_c1/0_00015" },
+					{ "time": 1.1, "name": "effect/ult/ultimateskill_c1/0_00017" },
+					{ "time": 1.1667, "name": "effect/ult/ultimateskill_c1/0_00019" },
+					{ "time": 1.2333, "name": "effect/ult/ultimateskill_c1/0_00021" },
+					{ "time": 1.3, "name": "effect/ult/ultimateskill_c1/0_00023" },
+					{ "time": 1.3667, "name": "effect/ult/ultimateskill_c1/0_00025" },
+					{ "time": 1.4333, "name": "effect/ult/ultimateskill_c1/0_00027" },
+					{ "time": 1.5, "name": "effect/ult/ultimateskill_c1/0_00029" },
+					{ "time": 1.5667, "name": "effect/ult/ultimateskill_c1/0_00031" },
+					{ "time": 1.6333, "name": "effect/ult/ultimateskill_c1/0_00033" },
+					{ "time": 1.7, "name": "effect/ult/ultimateskill_c1/0_00035" },
+					{ "time": 1.7667, "name": "effect/ult/ultimateskill_c1/0_00037" },
+					{ "time": 1.8333, "name": "effect/ult/ultimateskill_c1/0_00039" },
+					{ "time": 1.9, "name": "effect/ult/ultimateskill_c1/0_00041" },
+					{ "time": 1.9667, "name": "effect/ult/ultimateskill_c1/0_00043" },
+					{ "time": 2.0333, "name": "effect/ult/ultimateskill_c1/0_00045" },
+					{ "time": 2.1, "name": "effect/ult/ultimateskill_c1/0_00047" },
+					{ "time": 2.1667, "name": "effect/ult/ultimateskill_c1/0_00049" },
+					{ "time": 2.2333, "name": "effect/ult/ultimateskill_c1/0_00051" },
+					{ "time": 2.3, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_c2/0_00000": {
+				"attachment": [
+					{ "time": 1.3333, "name": "effect/ult/ultimateskill_c2/0_00000" },
+					{ "time": 1.4, "name": "effect/ult/ultimateskill_c2/0_00002" },
+					{ "time": 1.4667, "name": "effect/ult/ultimateskill_c2/0_00003" },
+					{ "time": 1.5333, "name": "effect/ult/ultimateskill_c2/0_00004" },
+					{ "time": 1.6, "name": "effect/ult/ultimateskill_c2/0_00006" },
+					{ "time": 1.6667, "name": "effect/ult/ultimateskill_c2/0_00008" },
+					{ "time": 1.7333, "name": "effect/ult/ultimateskill_c2/0_00010" },
+					{ "time": 1.8, "name": "effect/ult/ultimateskill_c2/0_00012" },
+					{ "time": 1.8667, "name": "effect/ult/ultimateskill_c2/0_00014" },
+					{ "time": 1.9333, "name": "effect/ult/ultimateskill_c2/0_00016" },
+					{ "time": 2, "name": "effect/ult/ultimateskill_c2/0_00018" },
+					{ "time": 2.0667, "name": "effect/ult/ultimateskill_c2/0_00020" },
+					{ "time": 2.1333, "name": "effect/ult/ultimateskill_c2/0_00022" },
+					{ "time": 2.2, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_c3/0_00000": {
+				"attachment": [
+					{ "time": 1.6333, "name": "effect/ult/ultimateskill_c3/0_00000" },
+					{ "time": 1.7, "name": "effect/ult/ultimateskill_c3/0_00002" },
+					{ "time": 1.7667, "name": "effect/ult/ultimateskill_c3/0_00004" },
+					{ "time": 1.8333, "name": "effect/ult/ultimateskill_c3/0_00006" },
+					{ "time": 1.9, "name": "effect/ult/ultimateskill_c3/0_00008" },
+					{ "time": 1.9667, "name": "effect/ult/ultimateskill_c3/0_00010" },
+					{ "time": 2.0333, "name": "effect/ult/ultimateskill_c3/0_00012" },
+					{ "time": 2.1, "name": "effect/ult/ultimateskill_c3/0_00014" },
+					{ "time": 2.1667, "name": "effect/ult/ultimateskill_c3/0_00016" },
+					{ "time": 2.2333, "name": "effect/ult/ultimateskill_c3/0_00018" },
+					{ "time": 2.3, "name": "effect/ult/ultimateskill_c3/0_00020" },
+					{ "time": 2.3667, "name": "effect/ult/ultimateskill_c3/0_00022" },
+					{ "time": 2.5, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_c4/0_00000": {
+				"attachment": [
+					{ "time": 2.3667, "name": "effect/ult/ultimateskill_c4/0_00000" },
+					{ "time": 2.4333, "name": "effect/ult/ultimateskill_c4/0_00002" },
+					{ "time": 2.5, "name": "effect/ult/ultimateskill_c4/0_00004" },
+					{ "time": 2.5667, "name": "effect/ult/ultimateskill_c4/0_00006" },
+					{ "time": 2.6333, "name": "effect/ult/ultimateskill_c4/0_00008" },
+					{ "time": 2.7, "name": "effect/ult/ultimateskill_c4/0_00010" },
+					{ "time": 2.7667, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_c5/0_00000": {
+				"attachment": [
+					{ "time": 2.4333, "name": "effect/ult/ultimateskill_c5/0_00000" },
+					{ "time": 2.5, "name": "effect/ult/ultimateskill_c5/0_00002" },
+					{ "time": 2.5667, "name": "effect/ult/ultimateskill_c5/0_00004" },
+					{ "time": 2.6333, "name": "effect/ult/ultimateskill_c5/0_00006" },
+					{ "time": 2.7, "name": "effect/ult/ultimateskill_c5/0_00008" },
+					{ "time": 2.7667, "name": "effect/ult/ultimateskill_c5/0_00010" },
+					{ "time": 2.8333, "name": "effect/ult/ultimateskill_c5/0_00012" },
+					{ "time": 2.9, "name": "effect/ult/ultimateskill_c5/0_00014" },
+					{ "time": 2.9667, "name": "effect/ult/ultimateskill_c5/0_00000" },
+					{ "time": 3.0333, "name": "effect/ult/ultimateskill_c5/0_00002" },
+					{ "time": 3.1, "name": "effect/ult/ultimateskill_c5/0_00004" },
+					{ "time": 3.1667, "name": "effect/ult/ultimateskill_c5/0_00006" },
+					{ "time": 3.2333, "name": "effect/ult/ultimateskill_c5/0_00008" },
+					{ "time": 3.3, "name": "effect/ult/ultimateskill_c5/0_00010" },
+					{ "time": 3.3667, "name": "effect/ult/ultimateskill_c5/0_00012" },
+					{ "time": 3.4333, "name": "effect/ult/ultimateskill_c5/0_00014" },
+					{ "time": 3.5, "name": "effect/ult/ultimateskill_c5/0_00000" },
+					{ "time": 3.5667, "name": "effect/ult/ultimateskill_c5/0_00002" },
+					{ "time": 3.6333, "name": "effect/ult/ultimateskill_c5/0_00004" },
+					{ "time": 3.7, "name": "effect/ult/ultimateskill_c5/0_00006" },
+					{ "time": 3.7667, "name": "effect/ult/ultimateskill_c5/0_00008" },
+					{ "time": 3.8333, "name": "effect/ult/ultimateskill_c5/0_00010" },
+					{ "time": 3.9, "name": "effect/ult/ultimateskill_c5/0_00012" },
+					{ "time": 3.9667, "name": "effect/ult/ultimateskill_c5/0_00014" },
+					{ "time": 4.0333, "name": "effect/ult/ultimateskill_c5/0_00000" },
+					{ "time": 4.1, "name": "effect/ult/ultimateskill_c5/0_00002" },
+					{ "time": 4.1667, "name": "effect/ult/ultimateskill_c5/0_00004" },
+					{ "time": 4.2333, "name": "effect/ult/ultimateskill_c5/0_00006" },
+					{ "time": 4.3, "name": "effect/ult/ultimateskill_c5/0_00008" },
+					{ "time": 4.3667, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_dl": {
+				"color": [
+					{ "time": 3.3, "color": "ffffff00" },
+					{ "time": 3.9, "color": "ffffffff", "curve": "stepped" },
+					{ "time": 4.1667, "color": "ffffffff" },
+					{ "time": 4.7667, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 3.3, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_dl2/0_00001": {
+				"attachment": [
+					{ "time": 3.8333, "name": "effect/ult/ultimateskill_dl2/0_00001" },
+					{ "time": 3.9, "name": "effect/ult/ultimateskill_dl2/0_00003" },
+					{ "time": 3.9667, "name": "effect/ult/ultimateskill_dl2/0_00005" },
+					{ "time": 4.0333, "name": "effect/ult/ultimateskill_dl2/0_00007" },
+					{ "time": 4.1, "name": "effect/ult/ultimateskill_dl2/0_00009" },
+					{ "time": 4.1667, "name": "effect/ult/ultimateskill_dl2/0_00011" },
+					{ "time": 4.2333, "name": "effect/ult/ultimateskill_dl2/0_00013" },
+					{ "time": 4.3, "name": "effect/ult/ultimateskill_dl2/0_00015" },
+					{ "time": 4.3667, "name": "effect/ult/ultimateskill_dl2/0_00017" },
+					{ "time": 4.4333, "name": "effect/ult/ultimateskill_dl2/0_00019" },
+					{ "time": 4.5, "name": "effect/ult/ultimateskill_dl2/0_00021" },
+					{ "time": 4.5667, "name": "effect/ult/ultimateskill_dl2/0_00023" },
+					{ "time": 4.6333, "name": "effect/ult/ultimateskill_dl2/0_00025" },
+					{ "time": 4.7, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_dm/0_00000": {
+				"color": [
+					{ "time": 1.4333, "color": "ffffff00" },
+					{ "time": 1.7333, "color": "ffffffff", "curve": "stepped" },
+					{ "time": 4.2333, "color": "ffffffff" },
+					{ "time": 4.6, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 1.4333, "name": null },
+					{ "time": 1.5, "name": null },
+					{ "time": 1.5667, "name": null },
+					{ "time": 1.6333, "name": null },
+					{ "time": 1.7, "name": null },
+					{ "time": 1.7667, "name": null },
+					{ "time": 1.8333, "name": null },
+					{ "time": 1.9, "name": null },
+					{ "time": 1.9667, "name": null },
+					{ "time": 2.0333, "name": null },
+					{ "time": 2.1, "name": null },
+					{ "time": 2.1667, "name": null },
+					{ "time": 2.2333, "name": null },
+					{ "time": 2.3, "name": null },
+					{ "time": 2.3667, "name": null },
+					{ "time": 2.4333, "name": null },
+					{ "time": 2.5, "name": null },
+					{ "time": 2.5667, "name": null },
+					{ "time": 2.6333, "name": null },
+					{ "time": 2.7, "name": null },
+					{ "time": 2.7667, "name": null },
+					{ "time": 2.8333, "name": null },
+					{ "time": 2.9, "name": null },
+					{ "time": 2.9667, "name": null },
+					{ "time": 3.0333, "name": null },
+					{ "time": 3.1, "name": null },
+					{ "time": 3.1667, "name": null },
+					{ "time": 3.2333, "name": null },
+					{ "time": 3.3, "name": null },
+					{ "time": 3.3667, "name": null },
+					{ "time": 3.4333, "name": null },
+					{ "time": 3.5, "name": null },
+					{ "time": 3.5667, "name": null },
+					{ "time": 3.6333, "name": null },
+					{ "time": 3.7, "name": null },
+					{ "time": 3.7667, "name": null },
+					{ "time": 3.8333, "name": null },
+					{ "time": 3.9, "name": null },
+					{ "time": 3.9667, "name": null },
+					{ "time": 4.0333, "name": null },
+					{ "time": 4.1, "name": null },
+					{ "time": 4.1667, "name": null },
+					{ "time": 4.2333, "name": null },
+					{ "time": 4.3, "name": null },
+					{ "time": 4.3667, "name": null },
+					{ "time": 4.4333, "name": null },
+					{ "time": 4.5, "name": null },
+					{ "time": 4.5667, "name": null },
+					{ "time": 4.6, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_dm2/0_00000": {
+				"color": [
+					{ "time": 4, "color": "ffffffff" },
+					{ "time": 4.4333, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 1.4333, "name": null },
+					{ "time": 1.5, "name": null },
+					{ "time": 1.5667, "name": null },
+					{ "time": 1.6333, "name": null },
+					{ "time": 1.7, "name": null },
+					{ "time": 1.7667, "name": null },
+					{ "time": 1.8333, "name": null },
+					{ "time": 1.9, "name": null },
+					{ "time": 1.9667, "name": null },
+					{ "time": 2.0333, "name": null },
+					{ "time": 2.1, "name": null },
+					{ "time": 2.1667, "name": null },
+					{ "time": 2.2333, "name": null },
+					{ "time": 2.3, "name": null },
+					{ "time": 2.3667, "name": null },
+					{ "time": 2.4333, "name": null },
+					{ "time": 2.5, "name": null },
+					{ "time": 2.5667, "name": null },
+					{ "time": 2.6333, "name": null },
+					{ "time": 2.7, "name": null },
+					{ "time": 2.7667, "name": null },
+					{ "time": 2.8333, "name": null },
+					{ "time": 2.9, "name": null },
+					{ "time": 2.9667, "name": null },
+					{ "time": 3.0333, "name": null },
+					{ "time": 3.1, "name": null },
+					{ "time": 3.1667, "name": null },
+					{ "time": 3.2333, "name": null },
+					{ "time": 3.3, "name": null },
+					{ "time": 3.3667, "name": null },
+					{ "time": 3.4333, "name": null },
+					{ "time": 3.5, "name": null },
+					{ "time": 3.5667, "name": null },
+					{ "time": 3.6333, "name": null },
+					{ "time": 3.7, "name": null },
+					{ "time": 3.7667, "name": null },
+					{ "time": 3.8333, "name": null },
+					{ "time": 3.9, "name": null },
+					{ "time": 3.9667, "name": null },
+					{ "time": 4.0333, "name": null },
+					{ "time": 4.1, "name": null },
+					{ "time": 4.1667, "name": null },
+					{ "time": 4.2333, "name": null },
+					{ "time": 4.3, "name": null },
+					{ "time": 4.3667, "name": null },
+					{ "time": 4.4333, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_glow": {
+				"attachment": [
+					{ "time": 2.4333, "name": "effect/ult/ultimateskill_glow" },
+					{ "time": 4.5, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit1/0_00000": {
+				"attachment": [
+					{ "time": 2.4333, "name": "effect/ult/ultimateskill_hit1/0_00000" },
+					{ "time": 2.5, "name": "effect/ult/ultimateskill_hit1/0_00002" },
+					{ "time": 2.5667, "name": "effect/ult/ultimateskill_hit1/0_00004" },
+					{ "time": 2.6333, "name": "effect/ult/ultimateskill_hit1/0_00006" },
+					{ "time": 2.7, "name": "effect/ult/ultimateskill_hit1/0_00008" },
+					{ "time": 2.7667, "name": "effect/ult/ultimateskill_hit1/0_00000" },
+					{ "time": 2.8333, "name": "effect/ult/ultimateskill_hit1/0_00002" },
+					{ "time": 2.9, "name": "effect/ult/ultimateskill_hit1/0_00004" },
+					{ "time": 2.9667, "name": "effect/ult/ultimateskill_hit1/0_00006" },
+					{ "time": 3.0333, "name": "effect/ult/ultimateskill_hit1/0_00008" },
+					{ "time": 3.1, "name": "effect/ult/ultimateskill_hit1/0_00000" },
+					{ "time": 3.1667, "name": "effect/ult/ultimateskill_hit1/0_00002" },
+					{ "time": 3.2333, "name": "effect/ult/ultimateskill_hit1/0_00004" },
+					{ "time": 3.3, "name": "effect/ult/ultimateskill_hit1/0_00006" },
+					{ "time": 3.3667, "name": "effect/ult/ultimateskill_hit1/0_00008" },
+					{ "time": 3.4333, "name": "effect/ult/ultimateskill_hit1/0_00000" },
+					{ "time": 3.5, "name": "effect/ult/ultimateskill_hit1/0_00002" },
+					{ "time": 3.5667, "name": "effect/ult/ultimateskill_hit1/0_00004" },
+					{ "time": 3.6333, "name": "effect/ult/ultimateskill_hit1/0_00006" },
+					{ "time": 3.7, "name": "effect/ult/ultimateskill_hit1/0_00008" },
+					{ "time": 3.7667, "name": "effect/ult/ultimateskill_hit1/0_00000" },
+					{ "time": 3.8333, "name": "effect/ult/ultimateskill_hit1/0_00002" },
+					{ "time": 3.9, "name": "effect/ult/ultimateskill_hit1/0_00004" },
+					{ "time": 3.9667, "name": "effect/ult/ultimateskill_hit1/0_00006" },
+					{ "time": 4.0333, "name": "effect/ult/ultimateskill_hit1/0_00008" },
+					{ "time": 4.1, "name": "effect/ult/ultimateskill_hit1/0_00000" },
+					{ "time": 4.1667, "name": "effect/ult/ultimateskill_hit1/0_00002" },
+					{ "time": 4.2333, "name": "effect/ult/ultimateskill_hit1/0_00004" },
+					{ "time": 4.3, "name": "effect/ult/ultimateskill_hit1/0_00006" },
+					{ "time": 4.3667, "name": "effect/ult/ultimateskill_hit1/0_00008" },
+					{ "time": 4.4333, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit2/0_00000": {
+				"color": [
+					{ "time": 3.8667, "color": "ffffffff" },
+					{ "time": 4.2333, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 2.4333, "name": "effect/ult/ultimateskill_hit2/0_00005" },
+					{ "time": 2.5, "name": "effect/ult/ultimateskill_hit2/0_00007" },
+					{ "time": 2.5667, "name": null },
+					{ "time": 2.6, "name": "effect/ult/ultimateskill_hit2/0_00000" },
+					{ "time": 2.6333, "name": "effect/ult/ultimateskill_hit2/0_00001" },
+					{ "time": 2.7, "name": "effect/ult/ultimateskill_hit2/0_00003" },
+					{ "time": 2.7667, "name": "effect/ult/ultimateskill_hit2/0_00005" },
+					{ "time": 2.8333, "name": "effect/ult/ultimateskill_hit2/0_00007" },
+					{ "time": 2.9, "name": null },
+					{ "time": 2.9333, "name": "effect/ult/ultimateskill_hit2/0_00000" },
+					{ "time": 2.9667, "name": "effect/ult/ultimateskill_hit2/0_00001" },
+					{ "time": 3.0333, "name": "effect/ult/ultimateskill_hit2/0_00003" },
+					{ "time": 3.1, "name": "effect/ult/ultimateskill_hit2/0_00005" },
+					{ "time": 3.1667, "name": "effect/ult/ultimateskill_hit2/0_00007" },
+					{ "time": 3.2333, "name": null },
+					{ "time": 3.2667, "name": "effect/ult/ultimateskill_hit2/0_00000" },
+					{ "time": 3.3, "name": "effect/ult/ultimateskill_hit2/0_00001" },
+					{ "time": 3.3667, "name": "effect/ult/ultimateskill_hit2/0_00003" },
+					{ "time": 3.4333, "name": "effect/ult/ultimateskill_hit2/0_00005" },
+					{ "time": 3.5, "name": "effect/ult/ultimateskill_hit2/0_00007" },
+					{ "time": 3.5667, "name": null },
+					{ "time": 3.6, "name": "effect/ult/ultimateskill_hit2/0_00000" },
+					{ "time": 3.6333, "name": "effect/ult/ultimateskill_hit2/0_00001" },
+					{ "time": 3.7, "name": "effect/ult/ultimateskill_hit2/0_00003" },
+					{ "time": 3.7667, "name": "effect/ult/ultimateskill_hit2/0_00005" },
+					{ "time": 3.8333, "name": "effect/ult/ultimateskill_hit2/0_00007" },
+					{ "time": 3.9, "name": null },
+					{ "time": 3.9333, "name": "effect/ult/ultimateskill_hit2/0_00000" },
+					{ "time": 3.9667, "name": "effect/ult/ultimateskill_hit2/0_00001" },
+					{ "time": 4.0333, "name": "effect/ult/ultimateskill_hit2/0_00003" },
+					{ "time": 4.1, "name": "effect/ult/ultimateskill_hit2/0_00005" },
+					{ "time": 4.1667, "name": "effect/ult/ultimateskill_hit2/0_00007" },
+					{ "time": 4.2333, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit2/0_0": {
+				"color": [
+					{ "time": 4, "color": "ffffffff" },
+					{ "time": 4.2667, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 2.4333, "name": "effect/ult/ultimateskill_hit2/0_00000" },
+					{ "time": 2.4667, "name": "effect/ult/ultimateskill_hit2/0_00001" },
+					{ "time": 2.5333, "name": "effect/ult/ultimateskill_hit2/0_00003" },
+					{ "time": 2.6, "name": "effect/ult/ultimateskill_hit2/0_00005" },
+					{ "time": 2.6667, "name": "effect/ult/ultimateskill_hit2/0_00007" },
+					{ "time": 2.7333, "name": null },
+					{ "time": 2.7667, "name": "effect/ult/ultimateskill_hit2/0_00000" },
+					{ "time": 2.8, "name": "effect/ult/ultimateskill_hit2/0_00001" },
+					{ "time": 2.8667, "name": "effect/ult/ultimateskill_hit2/0_00003" },
+					{ "time": 2.9333, "name": "effect/ult/ultimateskill_hit2/0_00005" },
+					{ "time": 3, "name": "effect/ult/ultimateskill_hit2/0_00007" },
+					{ "time": 3.0667, "name": null },
+					{ "time": 3.1, "name": "effect/ult/ultimateskill_hit2/0_00000" },
+					{ "time": 3.1333, "name": "effect/ult/ultimateskill_hit2/0_00001" },
+					{ "time": 3.2, "name": "effect/ult/ultimateskill_hit2/0_00003" },
+					{ "time": 3.2667, "name": "effect/ult/ultimateskill_hit2/0_00005" },
+					{ "time": 3.3333, "name": "effect/ult/ultimateskill_hit2/0_00007" },
+					{ "time": 3.4, "name": null },
+					{ "time": 3.4333, "name": "effect/ult/ultimateskill_hit2/0_00000" },
+					{ "time": 3.4667, "name": "effect/ult/ultimateskill_hit2/0_00001" },
+					{ "time": 3.5333, "name": "effect/ult/ultimateskill_hit2/0_00003" },
+					{ "time": 3.6, "name": "effect/ult/ultimateskill_hit2/0_00005" },
+					{ "time": 3.6667, "name": "effect/ult/ultimateskill_hit2/0_00007" },
+					{ "time": 3.7333, "name": null },
+					{ "time": 3.7667, "name": "effect/ult/ultimateskill_hit2/0_00000" },
+					{ "time": 3.8, "name": "effect/ult/ultimateskill_hit2/0_00001" },
+					{ "time": 3.8667, "name": "effect/ult/ultimateskill_hit2/0_00003" },
+					{ "time": 3.9333, "name": "effect/ult/ultimateskill_hit2/0_00005" },
+					{ "time": 4, "name": "effect/ult/ultimateskill_hit2/0_00007" },
+					{ "time": 4.0667, "name": null },
+					{ "time": 4.1, "name": "effect/ult/ultimateskill_hit2/0_00000" },
+					{ "time": 4.1333, "name": "effect/ult/ultimateskill_hit2/0_00001" },
+					{ "time": 4.2, "name": "effect/ult/ultimateskill_hit2/0_00003" },
+					{ "time": 4.2667, "name": "effect/ult/ultimateskill_hit2/0_00005" },
+					{ "time": 4.3, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit2/0_1": {
+				"color": [
+					{ "time": 4, "color": "ffffffff" },
+					{ "time": 4.3, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 2.4333, "name": "effect/ult/ultimateskill_hit2/0_00003" },
+					{ "time": 2.5, "name": "effect/ult/ultimateskill_hit2/0_00005" },
+					{ "time": 2.5667, "name": "effect/ult/ultimateskill_hit2/0_00007" },
+					{ "time": 2.6333, "name": null },
+					{ "time": 2.6667, "name": "effect/ult/ultimateskill_hit2/0_00000" },
+					{ "time": 2.7, "name": "effect/ult/ultimateskill_hit2/0_00001" },
+					{ "time": 2.7667, "name": "effect/ult/ultimateskill_hit2/0_00003" },
+					{ "time": 2.8333, "name": "effect/ult/ultimateskill_hit2/0_00005" },
+					{ "time": 2.9, "name": "effect/ult/ultimateskill_hit2/0_00007" },
+					{ "time": 2.9667, "name": null },
+					{ "time": 3, "name": "effect/ult/ultimateskill_hit2/0_00000" },
+					{ "time": 3.0333, "name": "effect/ult/ultimateskill_hit2/0_00001" },
+					{ "time": 3.1, "name": "effect/ult/ultimateskill_hit2/0_00003" },
+					{ "time": 3.1667, "name": "effect/ult/ultimateskill_hit2/0_00005" },
+					{ "time": 3.2333, "name": "effect/ult/ultimateskill_hit2/0_00007" },
+					{ "time": 3.3, "name": null },
+					{ "time": 3.3333, "name": "effect/ult/ultimateskill_hit2/0_00000" },
+					{ "time": 3.3667, "name": "effect/ult/ultimateskill_hit2/0_00001" },
+					{ "time": 3.4333, "name": "effect/ult/ultimateskill_hit2/0_00003" },
+					{ "time": 3.5, "name": "effect/ult/ultimateskill_hit2/0_00005" },
+					{ "time": 3.5667, "name": "effect/ult/ultimateskill_hit2/0_00007" },
+					{ "time": 3.6333, "name": null },
+					{ "time": 3.6667, "name": "effect/ult/ultimateskill_hit2/0_00000" },
+					{ "time": 3.7, "name": "effect/ult/ultimateskill_hit2/0_00001" },
+					{ "time": 3.7667, "name": "effect/ult/ultimateskill_hit2/0_00003" },
+					{ "time": 3.8333, "name": "effect/ult/ultimateskill_hit2/0_00005" },
+					{ "time": 3.9, "name": "effect/ult/ultimateskill_hit2/0_00007" },
+					{ "time": 3.9667, "name": null },
+					{ "time": 4, "name": "effect/ult/ultimateskill_hit2/0_00000" },
+					{ "time": 4.0333, "name": "effect/ult/ultimateskill_hit2/0_00001" },
+					{ "time": 4.1, "name": "effect/ult/ultimateskill_hit2/0_00003" },
+					{ "time": 4.1667, "name": "effect/ult/ultimateskill_hit2/0_00005" },
+					{ "time": 4.2333, "name": "effect/ult/ultimateskill_hit2/0_00007" },
+					{ "time": 4.3, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit3/0_00000": {
+				"color": [
+					{ "time": 4.0333, "color": "ffffffff" },
+					{ "time": 4.4333, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 2.4333, "name": "effect/ult/ultimateskill_hit3/0_00000" },
+					{ "time": 2.5, "name": "effect/ult/ultimateskill_hit3/0_00002" },
+					{ "time": 2.5667, "name": "effect/ult/ultimateskill_hit3/0_00004" },
+					{ "time": 2.6333, "name": "effect/ult/ultimateskill_hit3/0_00006" },
+					{ "time": 2.7, "name": "effect/ult/ultimateskill_hit3/0_00008" },
+					{ "time": 2.7667, "name": "effect/ult/ultimateskill_hit3/0_00000" },
+					{ "time": 2.8333, "name": "effect/ult/ultimateskill_hit3/0_00002" },
+					{ "time": 2.9, "name": "effect/ult/ultimateskill_hit3/0_00004" },
+					{ "time": 2.9667, "name": "effect/ult/ultimateskill_hit3/0_00006" },
+					{ "time": 3.0333, "name": "effect/ult/ultimateskill_hit3/0_00008" },
+					{ "time": 3.1, "name": "effect/ult/ultimateskill_hit3/0_00000" },
+					{ "time": 3.1667, "name": "effect/ult/ultimateskill_hit3/0_00002" },
+					{ "time": 3.2333, "name": "effect/ult/ultimateskill_hit3/0_00004" },
+					{ "time": 3.3, "name": "effect/ult/ultimateskill_hit3/0_00006" },
+					{ "time": 3.3667, "name": "effect/ult/ultimateskill_hit3/0_00008" },
+					{ "time": 3.4333, "name": "effect/ult/ultimateskill_hit3/0_00000" },
+					{ "time": 3.5, "name": "effect/ult/ultimateskill_hit3/0_00002" },
+					{ "time": 3.5667, "name": "effect/ult/ultimateskill_hit3/0_00004" },
+					{ "time": 3.6333, "name": "effect/ult/ultimateskill_hit3/0_00006" },
+					{ "time": 3.7, "name": "effect/ult/ultimateskill_hit3/0_00008" },
+					{ "time": 3.7667, "name": "effect/ult/ultimateskill_hit3/0_00000" },
+					{ "time": 3.8333, "name": "effect/ult/ultimateskill_hit3/0_00002" },
+					{ "time": 3.9, "name": "effect/ult/ultimateskill_hit3/0_00004" },
+					{ "time": 3.9667, "name": "effect/ult/ultimateskill_hit3/0_00006" },
+					{ "time": 4.0333, "name": "effect/ult/ultimateskill_hit3/0_00008" },
+					{ "time": 4.1, "name": "effect/ult/ultimateskill_hit3/0_00000" },
+					{ "time": 4.1667, "name": "effect/ult/ultimateskill_hit3/0_00002" },
+					{ "time": 4.2333, "name": "effect/ult/ultimateskill_hit3/0_00004" },
+					{ "time": 4.3, "name": "effect/ult/ultimateskill_hit3/0_00006" },
+					{ "time": 4.3667, "name": "effect/ult/ultimateskill_hit3/0_00008" },
+					{ "time": 4.4333, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit4/0_00000": {
+				"attachment": [
+					{ "time": 2.4333, "name": "effect/ult/ultimateskill_hit4/0_00000" },
+					{ "time": 2.5, "name": "effect/ult/ultimateskill_hit4/0_00002" },
+					{ "time": 2.5667, "name": "effect/ult/ultimateskill_hit4/0_00004" },
+					{ "time": 2.6333, "name": "effect/ult/ultimateskill_hit4/0_00006" },
+					{ "time": 2.7, "name": "effect/ult/ultimateskill_hit4/0_00008" },
+					{ "time": 2.7667, "name": "effect/ult/ultimateskill_hit4/0_00010" },
+					{ "time": 2.8333, "name": "effect/ult/ultimateskill_hit4/0_00012" },
+					{ "time": 2.9, "name": "effect/ult/ultimateskill_hit4/0_00014" },
+					{ "time": 2.9667, "name": "effect/ult/ultimateskill_hit4/0_00016" },
+					{ "time": 3.0333, "name": "effect/ult/ultimateskill_hit4/0_00018" },
+					{ "time": 3.1, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit4/0_0": {
+				"attachment": [
+					{ "time": 2.7, "name": "effect/ult/ultimateskill_hit4/0_00000" },
+					{ "time": 2.7667, "name": "effect/ult/ultimateskill_hit4/0_00002" },
+					{ "time": 2.8333, "name": "effect/ult/ultimateskill_hit4/0_00004" },
+					{ "time": 2.9, "name": "effect/ult/ultimateskill_hit4/0_00006" },
+					{ "time": 2.9667, "name": "effect/ult/ultimateskill_hit4/0_00008" },
+					{ "time": 3.0333, "name": "effect/ult/ultimateskill_hit4/0_00010" },
+					{ "time": 3.1, "name": "effect/ult/ultimateskill_hit4/0_00012" },
+					{ "time": 3.1667, "name": "effect/ult/ultimateskill_hit4/0_00014" },
+					{ "time": 3.2333, "name": "effect/ult/ultimateskill_hit4/0_00016" },
+					{ "time": 3.3, "name": "effect/ult/ultimateskill_hit4/0_00018" },
+					{ "time": 3.3667, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit4/0_1": {
+				"attachment": [
+					{ "time": 3, "name": "effect/ult/ultimateskill_hit4/0_00000" },
+					{ "time": 3.0667, "name": "effect/ult/ultimateskill_hit4/0_00002" },
+					{ "time": 3.1333, "name": "effect/ult/ultimateskill_hit4/0_00004" },
+					{ "time": 3.2, "name": "effect/ult/ultimateskill_hit4/0_00006" },
+					{ "time": 3.2667, "name": "effect/ult/ultimateskill_hit4/0_00008" },
+					{ "time": 3.3333, "name": "effect/ult/ultimateskill_hit4/0_00010" },
+					{ "time": 3.4, "name": "effect/ult/ultimateskill_hit4/0_00012" },
+					{ "time": 3.4667, "name": "effect/ult/ultimateskill_hit4/0_00014" },
+					{ "time": 3.5333, "name": "effect/ult/ultimateskill_hit4/0_00016" },
+					{ "time": 3.6, "name": "effect/ult/ultimateskill_hit4/0_00018" },
+					{ "time": 3.6667, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit4/0_2": {
+				"attachment": [
+					{ "time": 3.2333, "name": "effect/ult/ultimateskill_hit4/0_00000" },
+					{ "time": 3.3, "name": "effect/ult/ultimateskill_hit4/0_00002" },
+					{ "time": 3.3667, "name": "effect/ult/ultimateskill_hit4/0_00004" },
+					{ "time": 3.4333, "name": "effect/ult/ultimateskill_hit4/0_00006" },
+					{ "time": 3.5, "name": "effect/ult/ultimateskill_hit4/0_00008" },
+					{ "time": 3.5667, "name": "effect/ult/ultimateskill_hit4/0_00010" },
+					{ "time": 3.6333, "name": "effect/ult/ultimateskill_hit4/0_00012" },
+					{ "time": 3.7, "name": "effect/ult/ultimateskill_hit4/0_00014" },
+					{ "time": 3.7667, "name": "effect/ult/ultimateskill_hit4/0_00016" },
+					{ "time": 3.8333, "name": "effect/ult/ultimateskill_hit4/0_00018" },
+					{ "time": 3.9, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit4/0_3": {
+				"attachment": [
+					{ "time": 3.5667, "name": "effect/ult/ultimateskill_hit4/0_00000" },
+					{ "time": 3.6333, "name": "effect/ult/ultimateskill_hit4/0_00002" },
+					{ "time": 3.7, "name": "effect/ult/ultimateskill_hit4/0_00004" },
+					{ "time": 3.7667, "name": "effect/ult/ultimateskill_hit4/0_00006" },
+					{ "time": 3.8333, "name": "effect/ult/ultimateskill_hit4/0_00008" },
+					{ "time": 3.9, "name": "effect/ult/ultimateskill_hit4/0_00010" },
+					{ "time": 3.9667, "name": "effect/ult/ultimateskill_hit4/0_00012" },
+					{ "time": 4.0333, "name": "effect/ult/ultimateskill_hit4/0_00014" },
+					{ "time": 4.1, "name": "effect/ult/ultimateskill_hit4/0_00016" },
+					{ "time": 4.1667, "name": "effect/ult/ultimateskill_hit4/0_00018" },
+					{ "time": 4.2333, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit5/0_00000": {
+				"attachment": [
+					{ "time": 2.6667, "name": "effect/ult/ultimateskill_hit5/0_00000" },
+					{ "time": 2.7333, "name": "effect/ult/ultimateskill_hit5/0_00002" },
+					{ "time": 2.8, "name": "effect/ult/ultimateskill_hit5/0_00004" },
+					{ "time": 2.8667, "name": "effect/ult/ultimateskill_hit5/0_00006" },
+					{ "time": 2.9333, "name": "effect/ult/ultimateskill_hit5/0_00008" },
+					{ "time": 3, "name": "effect/ult/ultimateskill_hit5/0_00010" },
+					{ "time": 3.0667, "name": "effect/ult/ultimateskill_hit5/0_00012" },
+					{ "time": 3.1333, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit5/0_0": {
+				"attachment": [
+					{ "time": 2.8333, "name": "effect/ult/ultimateskill_hit5/0_00000" },
+					{ "time": 2.9, "name": "effect/ult/ultimateskill_hit5/0_00002" },
+					{ "time": 2.9667, "name": "effect/ult/ultimateskill_hit5/0_00004" },
+					{ "time": 3.0333, "name": "effect/ult/ultimateskill_hit5/0_00006" },
+					{ "time": 3.1, "name": "effect/ult/ultimateskill_hit5/0_00008" },
+					{ "time": 3.1667, "name": "effect/ult/ultimateskill_hit5/0_00010" },
+					{ "time": 3.2333, "name": "effect/ult/ultimateskill_hit5/0_00012" },
+					{ "time": 3.3, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit5/0_1": {
+				"attachment": [
+					{ "time": 3, "name": "effect/ult/ultimateskill_hit5/0_00000" },
+					{ "time": 3.0667, "name": "effect/ult/ultimateskill_hit5/0_00002" },
+					{ "time": 3.1333, "name": "effect/ult/ultimateskill_hit5/0_00004" },
+					{ "time": 3.2, "name": "effect/ult/ultimateskill_hit5/0_00006" },
+					{ "time": 3.2667, "name": "effect/ult/ultimateskill_hit5/0_00008" },
+					{ "time": 3.3333, "name": "effect/ult/ultimateskill_hit5/0_00010" },
+					{ "time": 3.4, "name": "effect/ult/ultimateskill_hit5/0_00012" },
+					{ "time": 3.4667, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit5/0_2": {
+				"attachment": [
+					{ "time": 3.1667, "name": "effect/ult/ultimateskill_hit5/0_00000" },
+					{ "time": 3.2333, "name": "effect/ult/ultimateskill_hit5/0_00002" },
+					{ "time": 3.3, "name": "effect/ult/ultimateskill_hit5/0_00004" },
+					{ "time": 3.3667, "name": "effect/ult/ultimateskill_hit5/0_00006" },
+					{ "time": 3.4333, "name": "effect/ult/ultimateskill_hit5/0_00008" },
+					{ "time": 3.5, "name": "effect/ult/ultimateskill_hit5/0_00010" },
+					{ "time": 3.5667, "name": "effect/ult/ultimateskill_hit5/0_00012" },
+					{ "time": 3.6333, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit5/0_3": {
+				"attachment": [
+					{ "time": 3.3333, "name": "effect/ult/ultimateskill_hit5/0_00000" },
+					{ "time": 3.4, "name": "effect/ult/ultimateskill_hit5/0_00002" },
+					{ "time": 3.4667, "name": "effect/ult/ultimateskill_hit5/0_00004" },
+					{ "time": 3.5333, "name": "effect/ult/ultimateskill_hit5/0_00006" },
+					{ "time": 3.6, "name": "effect/ult/ultimateskill_hit5/0_00008" },
+					{ "time": 3.6667, "name": "effect/ult/ultimateskill_hit5/0_00010" },
+					{ "time": 3.7333, "name": "effect/ult/ultimateskill_hit5/0_00012" },
+					{ "time": 3.8, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit5/0_4": {
+				"attachment": [
+					{ "time": 3.5, "name": "effect/ult/ultimateskill_hit5/0_00000" },
+					{ "time": 3.5667, "name": "effect/ult/ultimateskill_hit5/0_00002" },
+					{ "time": 3.6333, "name": "effect/ult/ultimateskill_hit5/0_00004" },
+					{ "time": 3.7, "name": "effect/ult/ultimateskill_hit5/0_00006" },
+					{ "time": 3.7667, "name": "effect/ult/ultimateskill_hit5/0_00008" },
+					{ "time": 3.8333, "name": "effect/ult/ultimateskill_hit5/0_00010" },
+					{ "time": 3.9, "name": "effect/ult/ultimateskill_hit5/0_00012" },
+					{ "time": 3.9667, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit5/0_5": {
+				"attachment": [
+					{ "time": 3.6667, "name": "effect/ult/ultimateskill_hit5/0_00000" },
+					{ "time": 3.7333, "name": "effect/ult/ultimateskill_hit5/0_00002" },
+					{ "time": 3.8, "name": "effect/ult/ultimateskill_hit5/0_00004" },
+					{ "time": 3.8667, "name": "effect/ult/ultimateskill_hit5/0_00006" },
+					{ "time": 3.9333, "name": "effect/ult/ultimateskill_hit5/0_00008" },
+					{ "time": 4, "name": "effect/ult/ultimateskill_hit5/0_00010" },
+					{ "time": 4.0667, "name": "effect/ult/ultimateskill_hit5/0_00012" },
+					{ "time": 4.1333, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit5/0_6": {
+				"attachment": [
+					{ "time": 3.8333, "name": "effect/ult/ultimateskill_hit5/0_00000" },
+					{ "time": 3.9, "name": "effect/ult/ultimateskill_hit5/0_00002" },
+					{ "time": 3.9667, "name": "effect/ult/ultimateskill_hit5/0_00004" },
+					{ "time": 4.0333, "name": "effect/ult/ultimateskill_hit5/0_00006" },
+					{ "time": 4.1, "name": "effect/ult/ultimateskill_hit5/0_00008" },
+					{ "time": 4.1667, "name": "effect/ult/ultimateskill_hit5/0_00010" },
+					{ "time": 4.2333, "name": "effect/ult/ultimateskill_hit5/0_00012" },
+					{ "time": 4.3, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit6/0_00000": {
+				"attachment": [
+					{ "time": 2.4333, "name": "effect/ult/ultimateskill_hit6/0_00000" },
+					{ "time": 2.5, "name": "effect/ult/ultimateskill_hit6/0_00002" },
+					{ "time": 2.5667, "name": "effect/ult/ultimateskill_hit6/0_00004" },
+					{ "time": 2.6333, "name": "effect/ult/ultimateskill_hit6/0_00006" },
+					{ "time": 2.7, "name": "effect/ult/ultimateskill_hit6/0_00008" },
+					{ "time": 2.7667, "name": "effect/ult/ultimateskill_hit6/0_00010" },
+					{ "time": 2.8333, "name": "effect/ult/ultimateskill_hit6/0_00012" },
+					{ "time": 2.9, "name": "effect/ult/ultimateskill_hit6/0_00014" },
+					{ "time": 2.9667, "name": "effect/ult/ultimateskill_hit6/0_00016" },
+					{ "time": 3.0333, "name": "effect/ult/ultimateskill_hit6/0_00018" },
+					{ "time": 3.1, "name": "effect/ult/ultimateskill_hit6/0_00020" },
+					{ "time": 3.1667, "name": "effect/ult/ultimateskill_hit6/0_00022" },
+					{ "time": 3.2333, "name": "effect/ult/ultimateskill_hit6/0_00024" },
+					{ "time": 3.3, "name": "effect/ult/ultimateskill_hit6/0_00026" },
+					{ "time": 3.3667, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_lz": {
+				"attachment": [
+					{ "time": 2.4333, "name": "effect/ult/ultimateskill_lz" },
+					{ "time": 4.5, "name": null }
+				]
+			}
+		},
+		"bones": {
+			"root": {
+				"rotate": [
+					{ "time": 0, "angle": 0 }
+				],
+				"translate": [
+					{ "time": 0, "x": 0, "y": 0 }
+				]
+			},
+			"effect": {
+				"translate": [
+					{ "time": 0, "x": -24.25, "y": -0.73 }
+				]
+			},
+			"skill_c1": {
+				"rotate": [
+					{ "time": 0.5, "angle": 0 }
+				],
+				"translate": [
+					{ "time": 0.5, "x": 37.72, "y": 254.14 }
+				],
+				"scale": [
+					{ "time": 0.5, "x": 4, "y": 4 }
+				]
+			},
+			"skill_c3": {
+				"translate": [
+					{ "time": 0.5, "x": 41.43, "y": 270.68 }
+				],
+				"scale": [
+					{ "time": 0.5, "x": 4, "y": 4 }
+				]
+			},
+			"ultimateskill_c1": {
+				"translate": [
+					{ "time": 0.5667, "x": 40.45, "y": 28.89 }
+				],
+				"scale": [
+					{ "time": 0.5667, "x": 5, "y": 5 }
+				]
+			},
+			"ultimateskill_c2": {
+				"translate": [
+					{ "time": 1.3333, "x": 0, "y": 312 }
+				],
+				"scale": [
+					{ "time": 1.3333, "x": 4, "y": 4 }
+				]
+			},
+			"ultimateskill_c3": {
+				"translate": [
+					{ "time": 1.6333, "x": 474, "y": 354, "curve": "stepped" },
+					{ "time": 2.3667, "x": 474, "y": 354 },
+					{ "time": 2.4333, "x": 515.73, "y": 267.33 }
+				],
+				"scale": [
+					{ "time": 1.6333, "x": 4, "y": 4 }
+				]
+			},
+			"ultimateskill_c4": {
+				"translate": [
+					{ "time": 2.3667, "x": -156.72, "y": 414.18 }
+				],
+				"scale": [
+					{ "time": 2.3667, "x": 4, "y": 4 }
+				]
+			},
+			"ultimateskill_c5": {
+				"translate": [
+					{ "time": 2.4333, "x": 0, "y": 346.98 }
+				],
+				"scale": [
+					{ "time": 2.4333, "x": 4, "y": 4 }
+				]
+			},
+			"ultimateskill_dl2": {
+				"translate": [
+					{ "time": 3.8333, "x": 1165.91, "y": 42.74 }
+				],
+				"scale": [
+					{ "time": 3.8333, "x": 4, "y": 4 }
+				]
+			},
+			"ultimateskill_dm": {
+				"translate": [
+					{ "time": 1.4333, "x": 0, "y": 0 }
+				],
+				"scale": [
+					{ "time": 1.4333, "x": 4, "y": 4 }
+				]
+			},
+			"ultimateskill_dm2": {
+				"translate": [
+					{ "time": 1.4333, "x": 0, "y": 0 }
+				],
+				"scale": [
+					{ "time": 1.4333, "x": 4, "y": 4 }
+				]
+			},
+			"ultimateskill_glow": {
+				"translate": [
+					{ "time": 2.4333, "x": 489.78, "y": 272.1 }
+				],
+				"scale": [
+					{ "time": 2.4333, "x": 16, "y": 16 },
+					{ "time": 2.4667, "x": 12, "y": 12 },
+					{ "time": 2.5, "x": 18, "y": 18 },
+					{ "time": 2.5333, "x": 10, "y": 10 },
+					{ "time": 2.5667, "x": 14.8, "y": 14.8 },
+					{ "time": 2.6, "x": 12, "y": 12 },
+					{ "time": 2.6333, "x": 16, "y": 16 },
+					{ "time": 2.6667, "x": 12, "y": 12 },
+					{ "time": 2.7, "x": 14.8, "y": 14.8 },
+					{ "time": 2.7333, "x": 12.8, "y": 12.8 },
+					{ "time": 2.7667, "x": 20, "y": 20 },
+					{ "time": 2.8, "x": 12, "y": 12 },
+					{ "time": 2.8333, "x": 16, "y": 16 },
+					{ "time": 2.8667, "x": 12, "y": 12 },
+					{ "time": 2.9, "x": 18, "y": 18 },
+					{ "time": 2.9333, "x": 10, "y": 10 },
+					{ "time": 2.9667, "x": 14.8, "y": 14.8 },
+					{ "time": 3, "x": 12, "y": 12 },
+					{ "time": 3.0333, "x": 16, "y": 16 },
+					{ "time": 3.0667, "x": 12, "y": 12 },
+					{ "time": 3.1, "x": 14.8, "y": 14.8 },
+					{ "time": 3.1333, "x": 12.8, "y": 12.8 },
+					{ "time": 3.1667, "x": 20, "y": 20 },
+					{ "time": 3.2, "x": 12, "y": 12 },
+					{ "time": 3.2333, "x": 16, "y": 16 },
+					{ "time": 3.2667, "x": 12, "y": 12 },
+					{ "time": 3.3, "x": 18, "y": 18 },
+					{ "time": 3.3333, "x": 10, "y": 10 },
+					{ "time": 3.3667, "x": 14.8, "y": 14.8 },
+					{ "time": 3.4, "x": 12, "y": 12 },
+					{ "time": 3.4333, "x": 16, "y": 16 },
+					{ "time": 3.4667, "x": 12, "y": 12 },
+					{ "time": 3.5, "x": 14.8, "y": 14.8 },
+					{ "time": 3.5333, "x": 12.8, "y": 12.8 },
+					{ "time": 3.5667, "x": 20, "y": 20 },
+					{ "time": 3.6, "x": 12, "y": 12 },
+					{ "time": 3.6333, "x": 16, "y": 16 },
+					{ "time": 3.6667, "x": 12, "y": 12 },
+					{ "time": 3.7, "x": 18, "y": 18 },
+					{ "time": 3.7333, "x": 10, "y": 10 },
+					{ "time": 3.7667, "x": 14.8, "y": 14.8 },
+					{ "time": 3.8, "x": 12, "y": 12 },
+					{ "time": 3.8333, "x": 16, "y": 16 },
+					{ "time": 3.8667, "x": 12, "y": 12 },
+					{ "time": 3.9, "x": 14.8, "y": 14.8 },
+					{ "time": 3.9333, "x": 12.8, "y": 12.8 },
+					{ "time": 3.9667, "x": 20, "y": 20 },
+					{ "time": 4, "x": 12, "y": 12 },
+					{ "time": 4.0333, "x": 16, "y": 16 },
+					{ "time": 4.0667, "x": 12, "y": 12 },
+					{ "time": 4.1, "x": 18, "y": 18 },
+					{ "time": 4.1333, "x": 10, "y": 10 },
+					{ "time": 4.1667, "x": 14.8, "y": 14.8 },
+					{ "time": 4.2, "x": 12, "y": 12 },
+					{ "time": 4.4667, "x": 0, "y": 0 }
+				]
+			},
+			"ultimateskill_lz": {
+				"translate": [
+					{ "time": 2.4333, "x": 502.16, "y": 260.96 }
+				],
+				"scale": [
+					{ "time": 2.4333, "x": 10, "y": 10 },
+					{ "time": 2.4667, "x": 7.2, "y": 7.2 },
+					{ "time": 2.5, "x": 8.8, "y": 8.8 },
+					{ "time": 2.5333, "x": 6.8, "y": 6.8 },
+					{ "time": 2.5667, "x": 10.8, "y": 10.8 },
+					{ "time": 2.6, "x": 8, "y": 8 },
+					{ "time": 2.6333, "x": 10, "y": 10 },
+					{ "time": 2.6667, "x": 7.2, "y": 7.2 },
+					{ "time": 2.7, "x": 8.8, "y": 8.8 },
+					{ "time": 2.7333, "x": 6.8, "y": 6.8 },
+					{ "time": 2.7667, "x": 10.8, "y": 10.8 },
+					{ "time": 2.8, "x": 8, "y": 8 },
+					{ "time": 2.8333, "x": 10, "y": 10 },
+					{ "time": 2.8667, "x": 7.2, "y": 7.2 },
+					{ "time": 2.9, "x": 8.8, "y": 8.8 },
+					{ "time": 2.9333, "x": 6.8, "y": 6.8 },
+					{ "time": 2.9667, "x": 10.8, "y": 10.8 },
+					{ "time": 3, "x": 8, "y": 8 },
+					{ "time": 3.0333, "x": 10, "y": 10 },
+					{ "time": 3.0667, "x": 7.2, "y": 7.2 },
+					{ "time": 3.1, "x": 8.8, "y": 8.8 },
+					{ "time": 3.1333, "x": 6.8, "y": 6.8 },
+					{ "time": 3.1667, "x": 10.8, "y": 10.8 },
+					{ "time": 3.2, "x": 8, "y": 8 },
+					{ "time": 3.2333, "x": 10, "y": 10 },
+					{ "time": 3.2667, "x": 7.2, "y": 7.2 },
+					{ "time": 3.3, "x": 8.8, "y": 8.8 },
+					{ "time": 3.3333, "x": 6.8, "y": 6.8 },
+					{ "time": 3.3667, "x": 10.8, "y": 10.8 },
+					{ "time": 3.4, "x": 8, "y": 8 },
+					{ "time": 3.4333, "x": 10, "y": 10 },
+					{ "time": 3.4667, "x": 7.2, "y": 7.2 },
+					{ "time": 3.5, "x": 8.8, "y": 8.8 },
+					{ "time": 3.5333, "x": 6.8, "y": 6.8 },
+					{ "time": 3.5667, "x": 10.8, "y": 10.8 },
+					{ "time": 3.6, "x": 8, "y": 8 },
+					{ "time": 3.6333, "x": 10, "y": 10 },
+					{ "time": 3.6667, "x": 7.2, "y": 7.2 },
+					{ "time": 3.7, "x": 8.8, "y": 8.8 },
+					{ "time": 3.7333, "x": 6.8, "y": 6.8 },
+					{ "time": 3.7667, "x": 10.8, "y": 10.8 },
+					{ "time": 3.8, "x": 8, "y": 8 },
+					{ "time": 3.8333, "x": 10, "y": 10 },
+					{ "time": 3.8667, "x": 7.2, "y": 7.2 },
+					{ "time": 3.9, "x": 8.8, "y": 8.8 },
+					{ "time": 3.9333, "x": 6.8, "y": 6.8 },
+					{ "time": 3.9667, "x": 10.8, "y": 10.8 },
+					{ "time": 4, "x": 8, "y": 8 },
+					{ "time": 4.0333, "x": 10, "y": 10 },
+					{ "time": 4.0667, "x": 7.2, "y": 7.2 },
+					{ "time": 4.1, "x": 8.8, "y": 8.8 },
+					{ "time": 4.1333, "x": 6.8, "y": 6.8 },
+					{ "time": 4.1667, "x": 10.8, "y": 10.8 },
+					{ "time": 4.2, "x": 8, "y": 8 },
+					{ "time": 4.4667, "x": 0, "y": 0 }
+				]
+			},
+			"ultimateskill_hit1": {
+				"translate": [
+					{ "time": 2.4333, "x": 1071.14, "y": 277.18, "curve": "stepped" },
+					{ "time": 4.1333, "x": 1071.14, "y": 277.18 }
+				],
+				"scale": [
+					{ "time": 2.4333, "x": 4, "y": 4, "curve": "stepped" },
+					{ "time": 4.1333, "x": 4, "y": 4 },
+					{ "time": 4.3667, "x": 4, "y": 0.2 },
+					{ "time": 4.4333, "x": 4, "y": 0 }
+				]
+			},
+			"2-1": {
+				"translate": [
+					{ "time": 2.4333, "x": 771.55, "y": 418.88 }
+				],
+				"scale": [
+					{ "time": 2.4333, "x": 3.2, "y": 3.2 }
+				]
+			},
+			"2-2": {
+				"translate": [
+					{ "time": 2.4333, "x": 1186.88, "y": 392.84 }
+				],
+				"scale": [
+					{ "time": 2.4333, "x": 3.6, "y": 3.6 }
+				]
+			},
+			"2-3": {
+				"translate": [
+					{ "time": 2.4333, "x": 1548, "y": 381.77 }
+				],
+				"scale": [
+					{ "time": 2.4333, "x": 4, "y": 4 }
+				]
+			},
+			"ultimateskill_hit3": {
+				"translate": [
+					{ "time": 2.4333, "x": 1065.26, "y": 238.37 }
+				],
+				"scale": [
+					{ "time": 2.4333, "x": 4, "y": 4 }
+				]
+			},
+			"4-1": {
+				"translate": [
+					{ "time": 2.4333, "x": 1233.83, "y": 227.16 }
+				],
+				"scale": [
+					{ "time": 2.4333, "x": 4, "y": 4 }
+				]
+			},
+			"4-2": {
+				"translate": [
+					{ "time": 2.7, "x": 1291.83, "y": 273.26 }
+				],
+				"scale": [
+					{ "time": 2.7, "x": 4, "y": 4 }
+				]
+			},
+			"4-3": {
+				"translate": [
+					{ "time": 3, "x": 1063.74, "y": 258.67 }
+				],
+				"scale": [
+					{ "time": 3, "x": 4, "y": 4 }
+				]
+			},
+			"4-4": {
+				"translate": [
+					{ "time": 3.2333, "x": 1452.33, "y": 275.94 }
+				],
+				"scale": [
+					{ "time": 3.2333, "x": 4, "y": 4 }
+				]
+			},
+			"4-5": {
+				"translate": [
+					{ "time": 3.5667, "x": 1330.76, "y": 316.25 }
+				],
+				"scale": [
+					{ "time": 3.5667, "x": 4, "y": 4 }
+				]
+			},
+			"5-1": {
+				"translate": [
+					{ "time": 2.6667, "x": 1274.21, "y": 275.76 }
+				],
+				"scale": [
+					{ "time": 2.6667, "x": 4, "y": 4 }
+				]
+			},
+			"5-2": {
+				"translate": [
+					{ "time": 2.8333, "x": 1477.91, "y": 254.43 }
+				],
+				"scale": [
+					{ "time": 2.8333, "x": 4, "y": 4 }
+				]
+			},
+			"5-3": {
+				"translate": [
+					{ "time": 3, "x": 1216.06, "y": 255.34 }
+				],
+				"scale": [
+					{ "time": 3, "x": 4, "y": 4 }
+				]
+			},
+			"5-4": {
+				"translate": [
+					{ "time": 3.1667, "x": 1610.49, "y": 256.62 }
+				],
+				"scale": [
+					{ "time": 3.1667, "x": 4, "y": 4 }
+				]
+			},
+			"5-5": {
+				"translate": [
+					{ "time": 3.3333, "x": 1232.41, "y": 264.47 }
+				],
+				"scale": [
+					{ "time": 3.3333, "x": 4, "y": 4 }
+				]
+			},
+			"5-6": {
+				"translate": [
+					{ "time": 3.5, "x": 1340.91, "y": 255.59 }
+				],
+				"scale": [
+					{ "time": 3.5, "x": 4, "y": 4 }
+				]
+			},
+			"5-7": {
+				"translate": [
+					{ "time": 3.6667, "x": 1679.76, "y": 275.99 }
+				],
+				"scale": [
+					{ "time": 3.6667, "x": 4, "y": 4 }
+				]
+			},
+			"5-8": {
+				"translate": [
+					{ "time": 3.8333, "x": 1305.54, "y": 260.07 }
+				],
+				"scale": [
+					{ "time": 3.8333, "x": 4, "y": 4 }
+				]
+			},
+			"ultimateskill_hit6": {
+				"translate": [
+					{ "time": 2.4333, "x": 1376.05, "y": 390.87 }
+				],
+				"scale": [
+					{ "time": 2.4333, "x": 4, "y": 4 }
+				]
+			},
+			"ult/ultimateskill_dl": {
+				"translate": [
+					{ "time": 3.3, "x": 2190.93, "y": -35.26 }
+				],
+				"scale": [
+					{ "time": 3.3, "x": 7.7, "y": 7.7 }
+				]
+			},
+			"ultimateskill_hit": {
+				"translate": [
+					{ "time": 2.4333, "x": -376.38, "y": -270.53 }
+				],
+				"scale": [
+					{ "time": 2.4333, "x": 1.9, "y": 1.9 }
+				]
+			}
+		},
+		"drawOrder": [
+			{ "time": 4.3 },
+			{ "time": 4.5333 }
+		],
+		"events": [
+			{ "time": 2.4333, "name": "qishou_21_5_5" },
+			{ "time": 2.8, "name": "qishou_21_5_4" },
+			{ "time": 3.1667, "name": "qishou_21_5_3" },
+			{ "time": 3.5333, "name": "qishou_21_5_2" },
+			{ "time": 3.9, "name": "qishou_21_5_1" }
+		]
+	},
+	"animation_1": {
+		"slots": {
+			"effect/ult/skill_c1/0_00000": {
+				"attachment": [
+					{ "time": 0.5, "name": null },
+					{ "time": 0.5333, "name": null },
+					{ "time": 0.5667, "name": null },
+					{ "time": 0.6, "name": null },
+					{ "time": 0.6667, "name": null },
+					{ "time": 0.7333, "name": null },
+					{ "time": 0.8, "name": null },
+					{ "time": 0.8667, "name": null },
+					{ "time": 0.9, "name": null }
+				]
+			},
+			"effect/ult/skill_c3/0_00000": {
+				"attachment": [
+					{ "time": 0.5, "name": null },
+					{ "time": 0.5667, "name": null },
+					{ "time": 0.6333, "name": null },
+					{ "time": 0.7, "name": null },
+					{ "time": 0.7667, "name": null },
+					{ "time": 0.8333, "name": null },
+					{ "time": 0.9, "name": null },
+					{ "time": 0.9667, "name": null },
+					{ "time": 1.0333, "name": null },
+					{ "time": 1.1, "name": null },
+					{ "time": 1.1667, "name": null },
+					{ "time": 1.2333, "name": null },
+					{ "time": 1.3, "name": null },
+					{ "time": 1.3667, "name": null },
+					{ "time": 1.4333, "name": null },
+					{ "time": 1.5, "name": null },
+					{ "time": 1.5667, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_c1/0_00001": {
+				"attachment": [
+					{ "time": 0.5667, "name": null },
+					{ "time": 0.6333, "name": null },
+					{ "time": 0.7, "name": null },
+					{ "time": 0.7667, "name": null },
+					{ "time": 0.8333, "name": null },
+					{ "time": 0.9, "name": null },
+					{ "time": 0.9667, "name": null },
+					{ "time": 1.0333, "name": null },
+					{ "time": 1.1, "name": null },
+					{ "time": 1.1667, "name": null },
+					{ "time": 1.2333, "name": null },
+					{ "time": 1.3, "name": null },
+					{ "time": 1.3667, "name": null },
+					{ "time": 1.4333, "name": null },
+					{ "time": 1.5, "name": null },
+					{ "time": 1.5667, "name": null },
+					{ "time": 1.6333, "name": null },
+					{ "time": 1.7, "name": null },
+					{ "time": 1.7667, "name": null },
+					{ "time": 1.8333, "name": null },
+					{ "time": 1.9, "name": null },
+					{ "time": 1.9667, "name": null },
+					{ "time": 2.0333, "name": null },
+					{ "time": 2.1, "name": null },
+					{ "time": 2.1667, "name": null },
+					{ "time": 2.2333, "name": null },
+					{ "time": 2.3, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_c2/0_00000": {
+				"attachment": [
+					{ "time": 1.3333, "name": null },
+					{ "time": 1.4, "name": null },
+					{ "time": 1.4667, "name": null },
+					{ "time": 1.5333, "name": null },
+					{ "time": 1.6, "name": null },
+					{ "time": 1.6667, "name": null },
+					{ "time": 1.7333, "name": null },
+					{ "time": 1.8, "name": null },
+					{ "time": 1.8667, "name": null },
+					{ "time": 1.9333, "name": null },
+					{ "time": 2, "name": null },
+					{ "time": 2.0667, "name": null },
+					{ "time": 2.1333, "name": null },
+					{ "time": 2.2, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_c3/0_00000": {
+				"attachment": [
+					{ "time": 1.6333, "name": null },
+					{ "time": 1.7, "name": null },
+					{ "time": 1.7667, "name": null },
+					{ "time": 1.8333, "name": null },
+					{ "time": 1.9, "name": null },
+					{ "time": 1.9667, "name": null },
+					{ "time": 2.0333, "name": null },
+					{ "time": 2.1, "name": null },
+					{ "time": 2.1667, "name": null },
+					{ "time": 2.2333, "name": null },
+					{ "time": 2.3, "name": null },
+					{ "time": 2.3667, "name": null },
+					{ "time": 2.5, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_c4/0_00000": {
+				"attachment": [
+					{ "time": 2.3667, "name": null },
+					{ "time": 2.4333, "name": null },
+					{ "time": 2.5, "name": null },
+					{ "time": 2.5667, "name": null },
+					{ "time": 2.6333, "name": null },
+					{ "time": 2.7, "name": null },
+					{ "time": 2.7667, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_c5/0_00000": {
+				"attachment": [
+					{ "time": 2.4333, "name": null },
+					{ "time": 2.5, "name": null },
+					{ "time": 2.5667, "name": null },
+					{ "time": 2.6333, "name": null },
+					{ "time": 2.7, "name": null },
+					{ "time": 2.7667, "name": null },
+					{ "time": 2.8333, "name": null },
+					{ "time": 2.9, "name": null },
+					{ "time": 2.9667, "name": null },
+					{ "time": 3.0333, "name": null },
+					{ "time": 3.1, "name": null },
+					{ "time": 3.1667, "name": null },
+					{ "time": 3.2333, "name": null },
+					{ "time": 3.3, "name": null },
+					{ "time": 3.3667, "name": null },
+					{ "time": 3.4333, "name": null },
+					{ "time": 3.5, "name": null },
+					{ "time": 3.5667, "name": null },
+					{ "time": 3.6333, "name": null },
+					{ "time": 3.7, "name": null },
+					{ "time": 3.7667, "name": null },
+					{ "time": 3.8333, "name": null },
+					{ "time": 3.9, "name": null },
+					{ "time": 3.9667, "name": null },
+					{ "time": 4.0333, "name": null },
+					{ "time": 4.1, "name": null },
+					{ "time": 4.1667, "name": null },
+					{ "time": 4.2333, "name": null },
+					{ "time": 4.3, "name": null },
+					{ "time": 4.3667, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_dl": {
+				"color": [
+					{ "time": 3.3, "color": "ffffff00" },
+					{ "time": 3.9, "color": "ffffffff", "curve": "stepped" },
+					{ "time": 4.1667, "color": "ffffffff" },
+					{ "time": 4.7667, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 3.3, "name": "effect/ult/ultimateskill_dl" }
+				]
+			},
+			"effect/ult/ultimateskill_dl2/0_00001": {
+				"attachment": [
+					{ "time": 3.8333, "name": null },
+					{ "time": 3.9, "name": null },
+					{ "time": 3.9667, "name": null },
+					{ "time": 4.0333, "name": null },
+					{ "time": 4.1, "name": null },
+					{ "time": 4.1667, "name": null },
+					{ "time": 4.2333, "name": null },
+					{ "time": 4.3, "name": null },
+					{ "time": 4.3667, "name": null },
+					{ "time": 4.4333, "name": null },
+					{ "time": 4.5, "name": null },
+					{ "time": 4.5667, "name": null },
+					{ "time": 4.6333, "name": null },
+					{ "time": 4.7, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_dm/0_00000": {
+				"color": [
+					{ "time": 1.4333, "color": "ffffff00" },
+					{ "time": 1.7333, "color": "ffffffff", "curve": "stepped" },
+					{ "time": 4.2333, "color": "ffffffff" },
+					{ "time": 4.6, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 1.4333, "name": "effect/ult/ultimateskill_dm/0_00000" },
+					{ "time": 1.5, "name": "effect/ult/ultimateskill_dm/0_00002" },
+					{ "time": 1.5667, "name": "effect/ult/ultimateskill_dm/0_00004" },
+					{ "time": 1.6333, "name": "effect/ult/ultimateskill_dm/0_00006" },
+					{ "time": 1.7, "name": "effect/ult/ultimateskill_dm/0_00008" },
+					{ "time": 1.7667, "name": "effect/ult/ultimateskill_dm/0_00010" },
+					{ "time": 1.8333, "name": "effect/ult/ultimateskill_dm/0_00012" },
+					{ "time": 1.9, "name": "effect/ult/ultimateskill_dm/0_00014" },
+					{ "time": 1.9667, "name": "effect/ult/ultimateskill_dm/0_00000" },
+					{ "time": 2.0333, "name": "effect/ult/ultimateskill_dm/0_00002" },
+					{ "time": 2.1, "name": "effect/ult/ultimateskill_dm/0_00004" },
+					{ "time": 2.1667, "name": "effect/ult/ultimateskill_dm/0_00006" },
+					{ "time": 2.2333, "name": "effect/ult/ultimateskill_dm/0_00008" },
+					{ "time": 2.3, "name": "effect/ult/ultimateskill_dm/0_00010" },
+					{ "time": 2.3667, "name": "effect/ult/ultimateskill_dm/0_00012" },
+					{ "time": 2.4333, "name": "effect/ult/ultimateskill_dm/0_00014" },
+					{ "time": 2.5, "name": "effect/ult/ultimateskill_dm/0_00000" },
+					{ "time": 2.5667, "name": "effect/ult/ultimateskill_dm/0_00002" },
+					{ "time": 2.6333, "name": "effect/ult/ultimateskill_dm/0_00004" },
+					{ "time": 2.7, "name": "effect/ult/ultimateskill_dm/0_00006" },
+					{ "time": 2.7667, "name": "effect/ult/ultimateskill_dm/0_00008" },
+					{ "time": 2.8333, "name": "effect/ult/ultimateskill_dm/0_00010" },
+					{ "time": 2.9, "name": "effect/ult/ultimateskill_dm/0_00012" },
+					{ "time": 2.9667, "name": "effect/ult/ultimateskill_dm/0_00014" },
+					{ "time": 3.0333, "name": "effect/ult/ultimateskill_dm/0_00000" },
+					{ "time": 3.1, "name": "effect/ult/ultimateskill_dm/0_00002" },
+					{ "time": 3.1667, "name": "effect/ult/ultimateskill_dm/0_00004" },
+					{ "time": 3.2333, "name": "effect/ult/ultimateskill_dm/0_00006" },
+					{ "time": 3.3, "name": "effect/ult/ultimateskill_dm/0_00008" },
+					{ "time": 3.3667, "name": "effect/ult/ultimateskill_dm/0_00010" },
+					{ "time": 3.4333, "name": "effect/ult/ultimateskill_dm/0_00012" },
+					{ "time": 3.5, "name": "effect/ult/ultimateskill_dm/0_00014" },
+					{ "time": 3.5667, "name": "effect/ult/ultimateskill_dm/0_00000" },
+					{ "time": 3.6333, "name": "effect/ult/ultimateskill_dm/0_00002" },
+					{ "time": 3.7, "name": "effect/ult/ultimateskill_dm/0_00004" },
+					{ "time": 3.7667, "name": "effect/ult/ultimateskill_dm/0_00006" },
+					{ "time": 3.8333, "name": "effect/ult/ultimateskill_dm/0_00008" },
+					{ "time": 3.9, "name": "effect/ult/ultimateskill_dm/0_00010" },
+					{ "time": 3.9667, "name": "effect/ult/ultimateskill_dm/0_00012" },
+					{ "time": 4.0333, "name": "effect/ult/ultimateskill_dm/0_00014" },
+					{ "time": 4.1, "name": "effect/ult/ultimateskill_dm/0_00000" },
+					{ "time": 4.1667, "name": "effect/ult/ultimateskill_dm/0_00002" },
+					{ "time": 4.2333, "name": "effect/ult/ultimateskill_dm/0_00004" },
+					{ "time": 4.3, "name": "effect/ult/ultimateskill_dm/0_00006" },
+					{ "time": 4.3667, "name": "effect/ult/ultimateskill_dm/0_00008" },
+					{ "time": 4.4333, "name": "effect/ult/ultimateskill_dm/0_00010" },
+					{ "time": 4.5, "name": "effect/ult/ultimateskill_dm/0_00012" },
+					{ "time": 4.5667, "name": "effect/ult/ultimateskill_dm/0_00014" },
+					{ "time": 4.6, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_dm2/0_00000": {
+				"color": [
+					{ "time": 4, "color": "ffffffff" },
+					{ "time": 4.4333, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 1.4333, "name": "effect/ult/ultimateskill_dm2/0_00000" },
+					{ "time": 1.5, "name": "effect/ult/ultimateskill_dm2/0_00002" },
+					{ "time": 1.5667, "name": "effect/ult/ultimateskill_dm2/0_00004" },
+					{ "time": 1.6333, "name": "effect/ult/ultimateskill_dm2/0_00006" },
+					{ "time": 1.7, "name": "effect/ult/ultimateskill_dm2/0_00008" },
+					{ "time": 1.7667, "name": "effect/ult/ultimateskill_dm2/0_00010" },
+					{ "time": 1.8333, "name": "effect/ult/ultimateskill_dm2/0_00012" },
+					{ "time": 1.9, "name": "effect/ult/ultimateskill_dm2/0_00014" },
+					{ "time": 1.9667, "name": "effect/ult/ultimateskill_dm2/0_00016" },
+					{ "time": 2.0333, "name": "effect/ult/ultimateskill_dm2/0_00018" },
+					{ "time": 2.1, "name": "effect/ult/ultimateskill_dm2/0_00020" },
+					{ "time": 2.1667, "name": "effect/ult/ultimateskill_dm2/0_00022" },
+					{ "time": 2.2333, "name": "effect/ult/ultimateskill_dm2/0_00024" },
+					{ "time": 2.3, "name": "effect/ult/ultimateskill_dm2/0_00026" },
+					{ "time": 2.3667, "name": "effect/ult/ultimateskill_dm2/0_00028" },
+					{ "time": 2.4333, "name": "effect/ult/ultimateskill_dm2/0_00000" },
+					{ "time": 2.5, "name": "effect/ult/ultimateskill_dm2/0_00002" },
+					{ "time": 2.5667, "name": "effect/ult/ultimateskill_dm2/0_00004" },
+					{ "time": 2.6333, "name": "effect/ult/ultimateskill_dm2/0_00006" },
+					{ "time": 2.7, "name": "effect/ult/ultimateskill_dm2/0_00008" },
+					{ "time": 2.7667, "name": "effect/ult/ultimateskill_dm2/0_00010" },
+					{ "time": 2.8333, "name": "effect/ult/ultimateskill_dm2/0_00012" },
+					{ "time": 2.9, "name": "effect/ult/ultimateskill_dm2/0_00014" },
+					{ "time": 2.9667, "name": "effect/ult/ultimateskill_dm2/0_00016" },
+					{ "time": 3.0333, "name": "effect/ult/ultimateskill_dm2/0_00018" },
+					{ "time": 3.1, "name": "effect/ult/ultimateskill_dm2/0_00020" },
+					{ "time": 3.1667, "name": "effect/ult/ultimateskill_dm2/0_00022" },
+					{ "time": 3.2333, "name": "effect/ult/ultimateskill_dm2/0_00024" },
+					{ "time": 3.3, "name": "effect/ult/ultimateskill_dm2/0_00026" },
+					{ "time": 3.3667, "name": "effect/ult/ultimateskill_dm2/0_00028" },
+					{ "time": 3.4333, "name": "effect/ult/ultimateskill_dm2/0_00000" },
+					{ "time": 3.5, "name": "effect/ult/ultimateskill_dm2/0_00002" },
+					{ "time": 3.5667, "name": "effect/ult/ultimateskill_dm2/0_00004" },
+					{ "time": 3.6333, "name": "effect/ult/ultimateskill_dm2/0_00006" },
+					{ "time": 3.7, "name": "effect/ult/ultimateskill_dm2/0_00008" },
+					{ "time": 3.7667, "name": "effect/ult/ultimateskill_dm2/0_00010" },
+					{ "time": 3.8333, "name": "effect/ult/ultimateskill_dm2/0_00012" },
+					{ "time": 3.9, "name": "effect/ult/ultimateskill_dm2/0_00014" },
+					{ "time": 3.9667, "name": "effect/ult/ultimateskill_dm2/0_00016" },
+					{ "time": 4.0333, "name": "effect/ult/ultimateskill_dm2/0_00018" },
+					{ "time": 4.1, "name": "effect/ult/ultimateskill_dm2/0_00020" },
+					{ "time": 4.1667, "name": "effect/ult/ultimateskill_dm2/0_00022" },
+					{ "time": 4.2333, "name": "effect/ult/ultimateskill_dm2/0_00024" },
+					{ "time": 4.3, "name": "effect/ult/ultimateskill_dm2/0_00026" },
+					{ "time": 4.3667, "name": "effect/ult/ultimateskill_dm2/0_00028" },
+					{ "time": 4.4333, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_glow": {
+				"attachment": [
+					{ "time": 2.4333, "name": null },
+					{ "time": 4.5, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit1/0_00000": {
+				"attachment": [
+					{ "time": 2.4333, "name": null },
+					{ "time": 2.5, "name": null },
+					{ "time": 2.5667, "name": null },
+					{ "time": 2.6333, "name": null },
+					{ "time": 2.7, "name": null },
+					{ "time": 2.7667, "name": null },
+					{ "time": 2.8333, "name": null },
+					{ "time": 2.9, "name": null },
+					{ "time": 2.9667, "name": null },
+					{ "time": 3.0333, "name": null },
+					{ "time": 3.1, "name": null },
+					{ "time": 3.1667, "name": null },
+					{ "time": 3.2333, "name": null },
+					{ "time": 3.3, "name": null },
+					{ "time": 3.3667, "name": null },
+					{ "time": 3.4333, "name": null },
+					{ "time": 3.5, "name": null },
+					{ "time": 3.5667, "name": null },
+					{ "time": 3.6333, "name": null },
+					{ "time": 3.7, "name": null },
+					{ "time": 3.7667, "name": null },
+					{ "time": 3.8333, "name": null },
+					{ "time": 3.9, "name": null },
+					{ "time": 3.9667, "name": null },
+					{ "time": 4.0333, "name": null },
+					{ "time": 4.1, "name": null },
+					{ "time": 4.1667, "name": null },
+					{ "time": 4.2333, "name": null },
+					{ "time": 4.3, "name": null },
+					{ "time": 4.3667, "name": null },
+					{ "time": 4.4333, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit2/0_00000": {
+				"color": [
+					{ "time": 3.8667, "color": "ffffffff" },
+					{ "time": 4.2333, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 2.4333, "name": null },
+					{ "time": 2.5, "name": null },
+					{ "time": 2.5667, "name": null },
+					{ "time": 2.6, "name": null },
+					{ "time": 2.6333, "name": null },
+					{ "time": 2.7, "name": null },
+					{ "time": 2.7667, "name": null },
+					{ "time": 2.8333, "name": null },
+					{ "time": 2.9, "name": null },
+					{ "time": 2.9333, "name": null },
+					{ "time": 2.9667, "name": null },
+					{ "time": 3.0333, "name": null },
+					{ "time": 3.1, "name": null },
+					{ "time": 3.1667, "name": null },
+					{ "time": 3.2333, "name": null },
+					{ "time": 3.2667, "name": null },
+					{ "time": 3.3, "name": null },
+					{ "time": 3.3667, "name": null },
+					{ "time": 3.4333, "name": null },
+					{ "time": 3.5, "name": null },
+					{ "time": 3.5667, "name": null },
+					{ "time": 3.6, "name": null },
+					{ "time": 3.6333, "name": null },
+					{ "time": 3.7, "name": null },
+					{ "time": 3.7667, "name": null },
+					{ "time": 3.8333, "name": null },
+					{ "time": 3.9, "name": null },
+					{ "time": 3.9333, "name": null },
+					{ "time": 3.9667, "name": null },
+					{ "time": 4.0333, "name": null },
+					{ "time": 4.1, "name": null },
+					{ "time": 4.1667, "name": null },
+					{ "time": 4.2333, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit2/0_0": {
+				"color": [
+					{ "time": 4, "color": "ffffffff" },
+					{ "time": 4.2667, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 2.4333, "name": null },
+					{ "time": 2.4667, "name": null },
+					{ "time": 2.5333, "name": null },
+					{ "time": 2.6, "name": null },
+					{ "time": 2.6667, "name": null },
+					{ "time": 2.7333, "name": null },
+					{ "time": 2.7667, "name": null },
+					{ "time": 2.8, "name": null },
+					{ "time": 2.8667, "name": null },
+					{ "time": 2.9333, "name": null },
+					{ "time": 3, "name": null },
+					{ "time": 3.0667, "name": null },
+					{ "time": 3.1, "name": null },
+					{ "time": 3.1333, "name": null },
+					{ "time": 3.2, "name": null },
+					{ "time": 3.2667, "name": null },
+					{ "time": 3.3333, "name": null },
+					{ "time": 3.4, "name": null },
+					{ "time": 3.4333, "name": null },
+					{ "time": 3.4667, "name": null },
+					{ "time": 3.5333, "name": null },
+					{ "time": 3.6, "name": null },
+					{ "time": 3.6667, "name": null },
+					{ "time": 3.7333, "name": null },
+					{ "time": 3.7667, "name": null },
+					{ "time": 3.8, "name": null },
+					{ "time": 3.8667, "name": null },
+					{ "time": 3.9333, "name": null },
+					{ "time": 4, "name": null },
+					{ "time": 4.0667, "name": null },
+					{ "time": 4.1, "name": null },
+					{ "time": 4.1333, "name": null },
+					{ "time": 4.2, "name": null },
+					{ "time": 4.2667, "name": null },
+					{ "time": 4.3, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit2/0_1": {
+				"color": [
+					{ "time": 4, "color": "ffffffff" },
+					{ "time": 4.3, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 2.4333, "name": null },
+					{ "time": 2.5, "name": null },
+					{ "time": 2.5667, "name": null },
+					{ "time": 2.6333, "name": null },
+					{ "time": 2.6667, "name": null },
+					{ "time": 2.7, "name": null },
+					{ "time": 2.7333, "name": null },
+					{ "time": 2.7667, "name": null },
+					{ "time": 2.8333, "name": null },
+					{ "time": 2.9, "name": null },
+					{ "time": 2.9667, "name": null },
+					{ "time": 3, "name": null },
+					{ "time": 3.0333, "name": null },
+					{ "time": 3.1, "name": null },
+					{ "time": 3.1667, "name": null },
+					{ "time": 3.2333, "name": null },
+					{ "time": 3.3, "name": null },
+					{ "time": 3.3333, "name": null },
+					{ "time": 3.3667, "name": null },
+					{ "time": 3.4333, "name": null },
+					{ "time": 3.5, "name": null },
+					{ "time": 3.5667, "name": null },
+					{ "time": 3.6333, "name": null },
+					{ "time": 3.6667, "name": null },
+					{ "time": 3.7, "name": null },
+					{ "time": 3.7667, "name": null },
+					{ "time": 3.8333, "name": null },
+					{ "time": 3.9, "name": null },
+					{ "time": 3.9667, "name": null },
+					{ "time": 4, "name": null },
+					{ "time": 4.0333, "name": null },
+					{ "time": 4.1, "name": null },
+					{ "time": 4.1667, "name": null },
+					{ "time": 4.2333, "name": null },
+					{ "time": 4.3, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit3/0_00000": {
+				"color": [
+					{ "time": 4.0333, "color": "ffffffff" },
+					{ "time": 4.4333, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 2.4333, "name": null },
+					{ "time": 2.5, "name": null },
+					{ "time": 2.5667, "name": null },
+					{ "time": 2.6333, "name": null },
+					{ "time": 2.7, "name": null },
+					{ "time": 2.7667, "name": null },
+					{ "time": 2.8333, "name": null },
+					{ "time": 2.9, "name": null },
+					{ "time": 2.9667, "name": null },
+					{ "time": 3.0333, "name": null },
+					{ "time": 3.1, "name": null },
+					{ "time": 3.1667, "name": null },
+					{ "time": 3.2333, "name": null },
+					{ "time": 3.3, "name": null },
+					{ "time": 3.3667, "name": null },
+					{ "time": 3.4333, "name": null },
+					{ "time": 3.5, "name": null },
+					{ "time": 3.5667, "name": null },
+					{ "time": 3.6333, "name": null },
+					{ "time": 3.7, "name": null },
+					{ "time": 3.7667, "name": null },
+					{ "time": 3.8333, "name": null },
+					{ "time": 3.9, "name": null },
+					{ "time": 3.9667, "name": null },
+					{ "time": 4.0333, "name": null },
+					{ "time": 4.1, "name": null },
+					{ "time": 4.1667, "name": null },
+					{ "time": 4.2333, "name": null },
+					{ "time": 4.3, "name": null },
+					{ "time": 4.3667, "name": null },
+					{ "time": 4.4333, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit4/0_00000": {
+				"attachment": [
+					{ "time": 2.4333, "name": null },
+					{ "time": 2.5, "name": null },
+					{ "time": 2.5667, "name": null },
+					{ "time": 2.6333, "name": null },
+					{ "time": 2.7, "name": null },
+					{ "time": 2.7667, "name": null },
+					{ "time": 2.8333, "name": null },
+					{ "time": 2.9, "name": null },
+					{ "time": 2.9667, "name": null },
+					{ "time": 3.0333, "name": null },
+					{ "time": 3.1, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit4/0_0": {
+				"attachment": [
+					{ "time": 2.7, "name": null },
+					{ "time": 2.7667, "name": null },
+					{ "time": 2.8333, "name": null },
+					{ "time": 2.9, "name": null },
+					{ "time": 2.9667, "name": null },
+					{ "time": 3.0333, "name": null },
+					{ "time": 3.1, "name": null },
+					{ "time": 3.1667, "name": null },
+					{ "time": 3.2333, "name": null },
+					{ "time": 3.3, "name": null },
+					{ "time": 3.3667, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit4/0_1": {
+				"attachment": [
+					{ "time": 3, "name": null },
+					{ "time": 3.0667, "name": null },
+					{ "time": 3.1333, "name": null },
+					{ "time": 3.2, "name": null },
+					{ "time": 3.2667, "name": null },
+					{ "time": 3.3333, "name": null },
+					{ "time": 3.4, "name": null },
+					{ "time": 3.4667, "name": null },
+					{ "time": 3.5333, "name": null },
+					{ "time": 3.6, "name": null },
+					{ "time": 3.6667, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit4/0_2": {
+				"attachment": [
+					{ "time": 3.2333, "name": null },
+					{ "time": 3.3, "name": null },
+					{ "time": 3.3667, "name": null },
+					{ "time": 3.4333, "name": null },
+					{ "time": 3.5, "name": null },
+					{ "time": 3.5667, "name": null },
+					{ "time": 3.6333, "name": null },
+					{ "time": 3.7, "name": null },
+					{ "time": 3.7667, "name": null },
+					{ "time": 3.8333, "name": null },
+					{ "time": 3.9, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit4/0_3": {
+				"attachment": [
+					{ "time": 3.5667, "name": null },
+					{ "time": 3.6333, "name": null },
+					{ "time": 3.7, "name": null },
+					{ "time": 3.7667, "name": null },
+					{ "time": 3.8333, "name": null },
+					{ "time": 3.9, "name": null },
+					{ "time": 3.9667, "name": null },
+					{ "time": 4.0333, "name": null },
+					{ "time": 4.1, "name": null },
+					{ "time": 4.1667, "name": null },
+					{ "time": 4.2333, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit5/0_00000": {
+				"attachment": [
+					{ "time": 2.6667, "name": null },
+					{ "time": 2.7333, "name": null },
+					{ "time": 2.8, "name": null },
+					{ "time": 2.8667, "name": null },
+					{ "time": 2.9333, "name": null },
+					{ "time": 3, "name": null },
+					{ "time": 3.0667, "name": null },
+					{ "time": 3.1333, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit5/0_0": {
+				"attachment": [
+					{ "time": 2.8333, "name": null },
+					{ "time": 2.9, "name": null },
+					{ "time": 2.9667, "name": null },
+					{ "time": 3, "name": null },
+					{ "time": 3.0333, "name": null },
+					{ "time": 3.1, "name": null },
+					{ "time": 3.1667, "name": null },
+					{ "time": 3.2333, "name": null },
+					{ "time": 3.3, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit5/0_1": {
+				"attachment": [
+					{ "time": 3, "name": null },
+					{ "time": 3.0667, "name": null },
+					{ "time": 3.1333, "name": null },
+					{ "time": 3.2, "name": null },
+					{ "time": 3.2667, "name": null },
+					{ "time": 3.3333, "name": null },
+					{ "time": 3.4, "name": null },
+					{ "time": 3.4667, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit5/0_2": {
+				"attachment": [
+					{ "time": 3.1667, "name": null },
+					{ "time": 3.2333, "name": null },
+					{ "time": 3.3, "name": null },
+					{ "time": 3.3667, "name": null },
+					{ "time": 3.4333, "name": null },
+					{ "time": 3.5, "name": null },
+					{ "time": 3.5667, "name": null },
+					{ "time": 3.6333, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit5/0_3": {
+				"attachment": [
+					{ "time": 3.3333, "name": null },
+					{ "time": 3.4, "name": null },
+					{ "time": 3.4667, "name": null },
+					{ "time": 3.5333, "name": null },
+					{ "time": 3.6, "name": null },
+					{ "time": 3.6667, "name": null },
+					{ "time": 3.7333, "name": null },
+					{ "time": 3.8, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit5/0_4": {
+				"attachment": [
+					{ "time": 3.5, "name": null },
+					{ "time": 3.5667, "name": null },
+					{ "time": 3.6333, "name": null },
+					{ "time": 3.7, "name": null },
+					{ "time": 3.7667, "name": null },
+					{ "time": 3.8333, "name": null },
+					{ "time": 3.9, "name": null },
+					{ "time": 3.9667, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit5/0_5": {
+				"attachment": [
+					{ "time": 3.6667, "name": null },
+					{ "time": 3.7333, "name": null },
+					{ "time": 3.8, "name": null },
+					{ "time": 3.8667, "name": null },
+					{ "time": 3.9333, "name": null },
+					{ "time": 4, "name": null },
+					{ "time": 4.0667, "name": null },
+					{ "time": 4.1333, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit5/0_6": {
+				"attachment": [
+					{ "time": 3.8333, "name": null },
+					{ "time": 3.9, "name": null },
+					{ "time": 3.9667, "name": null },
+					{ "time": 4.0333, "name": null },
+					{ "time": 4.1, "name": null },
+					{ "time": 4.1667, "name": null },
+					{ "time": 4.2333, "name": null },
+					{ "time": 4.3, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_hit6/0_00000": {
+				"attachment": [
+					{ "time": 2.4333, "name": null },
+					{ "time": 2.5, "name": null },
+					{ "time": 2.5667, "name": null },
+					{ "time": 2.6333, "name": null },
+					{ "time": 2.7, "name": null },
+					{ "time": 2.7667, "name": null },
+					{ "time": 2.8333, "name": null },
+					{ "time": 2.9, "name": null },
+					{ "time": 2.9667, "name": null },
+					{ "time": 3.0333, "name": null },
+					{ "time": 3.1, "name": null },
+					{ "time": 3.1667, "name": null },
+					{ "time": 3.2333, "name": null },
+					{ "time": 3.3, "name": null },
+					{ "time": 3.3667, "name": null }
+				]
+			},
+			"effect/ult/ultimateskill_lz": {
+				"attachment": [
+					{ "time": 2.4333, "name": null },
+					{ "time": 4.5, "name": null }
+				]
+			}
+		},
+		"bones": {
+			"root": {
+				"rotate": [
+					{ "time": 0, "angle": 0 }
+				],
+				"translate": [
+					{ "time": 0, "x": 0, "y": 0 }
+				]
+			},
+			"effect": {
+				"translate": [
+					{ "time": 0, "x": -24.25, "y": -0.73 }
+				]
+			},
+			"skill_c1": {
+				"rotate": [
+					{ "time": 0.5, "angle": 0 }
+				],
+				"translate": [
+					{ "time": 0.5, "x": 37.72, "y": 254.14 }
+				],
+				"scale": [
+					{ "time": 0.5, "x": 4, "y": 4 }
+				]
+			},
+			"skill_c3": {
+				"translate": [
+					{ "time": 0.5, "x": 41.43, "y": 270.68 }
+				],
+				"scale": [
+					{ "time": 0.5, "x": 4, "y": 4 }
+				]
+			},
+			"ultimateskill_c1": {
+				"translate": [
+					{ "time": 0.5667, "x": 40.45, "y": 28.89 }
+				],
+				"scale": [
+					{ "time": 0.5667, "x": 5, "y": 5 }
+				]
+			},
+			"ultimateskill_c2": {
+				"translate": [
+					{ "time": 1.3333, "x": 0, "y": 312 }
+				],
+				"scale": [
+					{ "time": 1.3333, "x": 4, "y": 4 }
+				]
+			},
+			"ultimateskill_c3": {
+				"translate": [
+					{ "time": 1.6333, "x": 474, "y": 354, "curve": "stepped" },
+					{ "time": 2.3667, "x": 474, "y": 354 },
+					{ "time": 2.4333, "x": 515.73, "y": 267.33 }
+				],
+				"scale": [
+					{ "time": 1.6333, "x": 4, "y": 4 }
+				]
+			},
+			"ultimateskill_c4": {
+				"translate": [
+					{ "time": 2.3667, "x": -156.72, "y": 414.18 }
+				],
+				"scale": [
+					{ "time": 2.3667, "x": 4, "y": 4 }
+				]
+			},
+			"ultimateskill_c5": {
+				"translate": [
+					{ "time": 2.4333, "x": 0, "y": 346.98 }
+				],
+				"scale": [
+					{ "time": 2.4333, "x": 4, "y": 4 }
+				]
+			},
+			"ultimateskill_dl2": {
+				"translate": [
+					{ "time": 3.8333, "x": 1165.91, "y": 42.74 }
+				],
+				"scale": [
+					{ "time": 3.8333, "x": 4, "y": 4 }
+				]
+			},
+			"ultimateskill_dm": {
+				"translate": [
+					{ "time": 1.4333, "x": 0, "y": 0 }
+				],
+				"scale": [
+					{ "time": 1.4333, "x": 4, "y": 4 }
+				]
+			},
+			"ultimateskill_dm2": {
+				"translate": [
+					{ "time": 1.4333, "x": 0, "y": 0 }
+				],
+				"scale": [
+					{ "time": 1.4333, "x": 4, "y": 4 }
+				]
+			},
+			"ultimateskill_glow": {
+				"translate": [
+					{ "time": 2.4333, "x": 489.78, "y": 272.1 }
+				],
+				"scale": [
+					{ "time": 2.4333, "x": 16, "y": 16 },
+					{ "time": 2.4667, "x": 12, "y": 12 },
+					{ "time": 2.5, "x": 18, "y": 18 },
+					{ "time": 2.5333, "x": 10, "y": 10 },
+					{ "time": 2.5667, "x": 14.8, "y": 14.8 },
+					{ "time": 2.6, "x": 12, "y": 12 },
+					{ "time": 2.6333, "x": 16, "y": 16 },
+					{ "time": 2.6667, "x": 12, "y": 12 },
+					{ "time": 2.7, "x": 14.8, "y": 14.8 },
+					{ "time": 2.7333, "x": 12.8, "y": 12.8 },
+					{ "time": 2.7667, "x": 20, "y": 20 },
+					{ "time": 2.8, "x": 12, "y": 12 },
+					{ "time": 2.8333, "x": 16, "y": 16 },
+					{ "time": 2.8667, "x": 12, "y": 12 },
+					{ "time": 2.9, "x": 18, "y": 18 },
+					{ "time": 2.9333, "x": 10, "y": 10 },
+					{ "time": 2.9667, "x": 14.8, "y": 14.8 },
+					{ "time": 3, "x": 12, "y": 12 },
+					{ "time": 3.0333, "x": 16, "y": 16 },
+					{ "time": 3.0667, "x": 12, "y": 12 },
+					{ "time": 3.1, "x": 14.8, "y": 14.8 },
+					{ "time": 3.1333, "x": 12.8, "y": 12.8 },
+					{ "time": 3.1667, "x": 20, "y": 20 },
+					{ "time": 3.2, "x": 12, "y": 12 },
+					{ "time": 3.2333, "x": 16, "y": 16 },
+					{ "time": 3.2667, "x": 12, "y": 12 },
+					{ "time": 3.3, "x": 18, "y": 18 },
+					{ "time": 3.3333, "x": 10, "y": 10 },
+					{ "time": 3.3667, "x": 14.8, "y": 14.8 },
+					{ "time": 3.4, "x": 12, "y": 12 },
+					{ "time": 3.4333, "x": 16, "y": 16 },
+					{ "time": 3.4667, "x": 12, "y": 12 },
+					{ "time": 3.5, "x": 14.8, "y": 14.8 },
+					{ "time": 3.5333, "x": 12.8, "y": 12.8 },
+					{ "time": 3.5667, "x": 20, "y": 20 },
+					{ "time": 3.6, "x": 12, "y": 12 },
+					{ "time": 3.6333, "x": 16, "y": 16 },
+					{ "time": 3.6667, "x": 12, "y": 12 },
+					{ "time": 3.7, "x": 18, "y": 18 },
+					{ "time": 3.7333, "x": 10, "y": 10 },
+					{ "time": 3.7667, "x": 14.8, "y": 14.8 },
+					{ "time": 3.8, "x": 12, "y": 12 },
+					{ "time": 3.8333, "x": 16, "y": 16 },
+					{ "time": 3.8667, "x": 12, "y": 12 },
+					{ "time": 3.9, "x": 14.8, "y": 14.8 },
+					{ "time": 3.9333, "x": 12.8, "y": 12.8 },
+					{ "time": 3.9667, "x": 20, "y": 20 },
+					{ "time": 4, "x": 12, "y": 12 },
+					{ "time": 4.0333, "x": 16, "y": 16 },
+					{ "time": 4.0667, "x": 12, "y": 12 },
+					{ "time": 4.1, "x": 18, "y": 18 },
+					{ "time": 4.1333, "x": 10, "y": 10 },
+					{ "time": 4.1667, "x": 14.8, "y": 14.8 },
+					{ "time": 4.2, "x": 12, "y": 12 },
+					{ "time": 4.4667, "x": 0, "y": 0 }
+				]
+			},
+			"ultimateskill_lz": {
+				"translate": [
+					{ "time": 2.4333, "x": 502.16, "y": 260.96 }
+				],
+				"scale": [
+					{ "time": 2.4333, "x": 10, "y": 10 },
+					{ "time": 2.4667, "x": 7.2, "y": 7.2 },
+					{ "time": 2.5, "x": 8.8, "y": 8.8 },
+					{ "time": 2.5333, "x": 6.8, "y": 6.8 },
+					{ "time": 2.5667, "x": 10.8, "y": 10.8 },
+					{ "time": 2.6, "x": 8, "y": 8 },
+					{ "time": 2.6333, "x": 10, "y": 10 },
+					{ "time": 2.6667, "x": 7.2, "y": 7.2 },
+					{ "time": 2.7, "x": 8.8, "y": 8.8 },
+					{ "time": 2.7333, "x": 6.8, "y": 6.8 },
+					{ "time": 2.7667, "x": 10.8, "y": 10.8 },
+					{ "time": 2.8, "x": 8, "y": 8 },
+					{ "time": 2.8333, "x": 10, "y": 10 },
+					{ "time": 2.8667, "x": 7.2, "y": 7.2 },
+					{ "time": 2.9, "x": 8.8, "y": 8.8 },
+					{ "time": 2.9333, "x": 6.8, "y": 6.8 },
+					{ "time": 2.9667, "x": 10.8, "y": 10.8 },
+					{ "time": 3, "x": 8, "y": 8 },
+					{ "time": 3.0333, "x": 10, "y": 10 },
+					{ "time": 3.0667, "x": 7.2, "y": 7.2 },
+					{ "time": 3.1, "x": 8.8, "y": 8.8 },
+					{ "time": 3.1333, "x": 6.8, "y": 6.8 },
+					{ "time": 3.1667, "x": 10.8, "y": 10.8 },
+					{ "time": 3.2, "x": 8, "y": 8 },
+					{ "time": 3.2333, "x": 10, "y": 10 },
+					{ "time": 3.2667, "x": 7.2, "y": 7.2 },
+					{ "time": 3.3, "x": 8.8, "y": 8.8 },
+					{ "time": 3.3333, "x": 6.8, "y": 6.8 },
+					{ "time": 3.3667, "x": 10.8, "y": 10.8 },
+					{ "time": 3.4, "x": 8, "y": 8 },
+					{ "time": 3.4333, "x": 10, "y": 10 },
+					{ "time": 3.4667, "x": 7.2, "y": 7.2 },
+					{ "time": 3.5, "x": 8.8, "y": 8.8 },
+					{ "time": 3.5333, "x": 6.8, "y": 6.8 },
+					{ "time": 3.5667, "x": 10.8, "y": 10.8 },
+					{ "time": 3.6, "x": 8, "y": 8 },
+					{ "time": 3.6333, "x": 10, "y": 10 },
+					{ "time": 3.6667, "x": 7.2, "y": 7.2 },
+					{ "time": 3.7, "x": 8.8, "y": 8.8 },
+					{ "time": 3.7333, "x": 6.8, "y": 6.8 },
+					{ "time": 3.7667, "x": 10.8, "y": 10.8 },
+					{ "time": 3.8, "x": 8, "y": 8 },
+					{ "time": 3.8333, "x": 10, "y": 10 },
+					{ "time": 3.8667, "x": 7.2, "y": 7.2 },
+					{ "time": 3.9, "x": 8.8, "y": 8.8 },
+					{ "time": 3.9333, "x": 6.8, "y": 6.8 },
+					{ "time": 3.9667, "x": 10.8, "y": 10.8 },
+					{ "time": 4, "x": 8, "y": 8 },
+					{ "time": 4.0333, "x": 10, "y": 10 },
+					{ "time": 4.0667, "x": 7.2, "y": 7.2 },
+					{ "time": 4.1, "x": 8.8, "y": 8.8 },
+					{ "time": 4.1333, "x": 6.8, "y": 6.8 },
+					{ "time": 4.1667, "x": 10.8, "y": 10.8 },
+					{ "time": 4.2, "x": 8, "y": 8 },
+					{ "time": 4.4667, "x": 0, "y": 0 }
+				]
+			},
+			"ultimateskill_hit1": {
+				"translate": [
+					{ "time": 2.4333, "x": 1071.14, "y": 277.18, "curve": "stepped" },
+					{ "time": 4.1333, "x": 1071.14, "y": 277.18 }
+				],
+				"scale": [
+					{ "time": 2.4333, "x": 4, "y": 4, "curve": "stepped" },
+					{ "time": 4.1333, "x": 4, "y": 4 },
+					{ "time": 4.3667, "x": 4, "y": 0.2 },
+					{ "time": 4.4333, "x": 4, "y": 0 }
+				]
+			},
+			"2-1": {
+				"translate": [
+					{ "time": 2.4333, "x": 771.55, "y": 418.88 }
+				],
+				"scale": [
+					{ "time": 2.4333, "x": 3.2, "y": 3.2 }
+				]
+			},
+			"2-2": {
+				"translate": [
+					{ "time": 2.4333, "x": 1186.88, "y": 392.84 }
+				],
+				"scale": [
+					{ "time": 2.4333, "x": 3.6, "y": 3.6 }
+				]
+			},
+			"2-3": {
+				"translate": [
+					{ "time": 2.4333, "x": 1548, "y": 381.77 }
+				],
+				"scale": [
+					{ "time": 2.4333, "x": 4, "y": 4 }
+				]
+			},
+			"ultimateskill_hit3": {
+				"translate": [
+					{ "time": 2.4333, "x": 1065.26, "y": 238.37 }
+				],
+				"scale": [
+					{ "time": 2.4333, "x": 4, "y": 4 }
+				]
+			},
+			"4-1": {
+				"translate": [
+					{ "time": 2.4333, "x": 1233.83, "y": 227.16 }
+				],
+				"scale": [
+					{ "time": 2.4333, "x": 4, "y": 4 }
+				]
+			},
+			"4-2": {
+				"translate": [
+					{ "time": 2.7, "x": 1291.83, "y": 273.26 }
+				],
+				"scale": [
+					{ "time": 2.7, "x": 4, "y": 4 }
+				]
+			},
+			"4-3": {
+				"translate": [
+					{ "time": 3, "x": 1063.74, "y": 258.67 }
+				],
+				"scale": [
+					{ "time": 3, "x": 4, "y": 4 }
+				]
+			},
+			"4-4": {
+				"translate": [
+					{ "time": 3.2333, "x": 1452.33, "y": 275.94 }
+				],
+				"scale": [
+					{ "time": 3.2333, "x": 4, "y": 4 }
+				]
+			},
+			"4-5": {
+				"translate": [
+					{ "time": 3.5667, "x": 1330.76, "y": 316.25 }
+				],
+				"scale": [
+					{ "time": 3.5667, "x": 4, "y": 4 }
+				]
+			},
+			"5-1": {
+				"translate": [
+					{ "time": 2.6667, "x": 1274.21, "y": 275.76 }
+				],
+				"scale": [
+					{ "time": 2.6667, "x": 4, "y": 4 }
+				]
+			},
+			"5-2": {
+				"translate": [
+					{ "time": 2.8333, "x": 1477.91, "y": 254.43 }
+				],
+				"scale": [
+					{ "time": 2.8333, "x": 4, "y": 4 }
+				]
+			},
+			"5-3": {
+				"translate": [
+					{ "time": 3, "x": 1216.06, "y": 255.34 }
+				],
+				"scale": [
+					{ "time": 3, "x": 4, "y": 4 }
+				]
+			},
+			"5-4": {
+				"translate": [
+					{ "time": 3.1667, "x": 1610.49, "y": 256.62 }
+				],
+				"scale": [
+					{ "time": 3.1667, "x": 4, "y": 4 }
+				]
+			},
+			"5-5": {
+				"translate": [
+					{ "time": 3.3333, "x": 1232.41, "y": 264.47 }
+				],
+				"scale": [
+					{ "time": 3.3333, "x": 4, "y": 4 }
+				]
+			},
+			"5-6": {
+				"translate": [
+					{ "time": 3.5, "x": 1340.91, "y": 255.59 }
+				],
+				"scale": [
+					{ "time": 3.5, "x": 4, "y": 4 }
+				]
+			},
+			"5-7": {
+				"translate": [
+					{ "time": 3.6667, "x": 1679.76, "y": 275.99 }
+				],
+				"scale": [
+					{ "time": 3.6667, "x": 4, "y": 4 }
+				]
+			},
+			"5-8": {
+				"translate": [
+					{ "time": 3.8333, "x": 1305.54, "y": 260.07 }
+				],
+				"scale": [
+					{ "time": 3.8333, "x": 4, "y": 4 }
+				]
+			},
+			"ultimateskill_hit6": {
+				"translate": [
+					{ "time": 2.4333, "x": 1376.05, "y": 390.87 }
+				],
+				"scale": [
+					{ "time": 2.4333, "x": 4, "y": 4 }
+				]
+			},
+			"ult/ultimateskill_dl": {
+				"translate": [
+					{ "time": 3.3, "x": 2190.93, "y": -35.26 }
+				],
+				"scale": [
+					{ "time": 3.3, "x": 7.7, "y": 7.7 }
+				]
+			},
+			"ultimateskill_hit": {
+				"translate": [
+					{ "time": 2.4333, "x": -376.38, "y": -270.53 }
+				],
+				"scale": [
+					{ "time": 2.4333, "x": 1.9, "y": 1.9 }
+				]
+			}
+		},
+		"drawOrder": [
+			{ "time": 4.3 },
+			{ "time": 4.5333 }
+		]
+	}
+}
+}

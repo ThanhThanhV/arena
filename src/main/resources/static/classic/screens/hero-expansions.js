@@ -6,13 +6,16 @@
 //  - E5  Máy Dẫn Lực (Panel_force → UIForceEquip)
 //  - E3  Totem / Thẻ Bài (Panel_card → UICardRaise)
 
+import { markInherited } from './inherit-lock.js';
 import { GameApi } from '../core/api.js';
-import { openComicConfirmModal, openRewardModal, openRuleModal } from '../core/confirm.js';
+import { openComicConfirmModal, openRuleModal } from '../core/confirm.js';
 import { escapeHtml, fmtCompact, refreshState, showToast, withActionLock } from '../core/state.js';
 import { itemCell, mountItem, openHvbvScreen, uiTex } from '../engine/csb-ui.js';
 import { playButtonClick, playLevelUpSfx, playRewardSfx } from '../engine/audio.js';
 import { drawGiftAid, openAidProject } from './aid-project.js';
 import { openForceEquip } from './force.js';
+import { openGetAway } from './get-away.js';
+import { openHeroExclusiveModal, openHeroFollowerModal, openRefundPopup, showRefund } from './hero-raise.js';
 import { openSpecialShop } from './special-shop.js';
 
 const ICON = '/classic-game/res/icon/';
@@ -108,11 +111,6 @@ function scrubCjk(ui) {
     });
 }
 
-function fmtAttr(a) {
-    const val = a.percent ? `+${(Number(a.value || 0) / 100).toFixed(1)}%` : `+${fmt(a.value)}`;
-    return `<span class="hve-chip">${escapeHtml(a.name)} <b>${val}</b></span>`;
-}
-
 function fmtCosts(costs) {
     if (!costs || !costs.length) return '<span style="color:#94a3b8;font-size:13px">Không tốn thêm nguyên liệu</span>';
     return costs.map((c) => {
@@ -155,159 +153,6 @@ function mountPanel(ui) {
     box.appendChild(closeBtn);
     ui.root.appendChild(box);
     return box;
-}
-
-// =====================================================================
-// E7a — VŨ KHÍ ĐỘC QUYỀN (UIHeroUniqueRaise)
-// =====================================================================
-export async function openHeroExclusiveModal(instanceId, onChanged) {
-    const ui = await openHvbvScreen('UIHeroUniqueRaise', { touchClose: true });
-    let data = await GameApi.getOriginalHeroExpansions(instanceId);
-
-    const render = () => {
-        const box = mountPanel(ui);
-        const ex = data.exclusive || {};
-        const iconUrl = ex.icon ? `${ICON}UIHeroUnique/herounique_${ex.icon}.png` : '';
-        const wrap = document.createElement('div');
-        wrap.innerHTML = `
-            <div class="hve-head">
-                <div class="hve-icon" style="background-image:url('${iconUrl}')"></div>
-                <div>
-                    <div class="hve-title">${escapeHtml(ex.name || 'Vũ Khí Độc Quyền')}</div>
-                    <div class="hve-sub">${ex.activated
-                        ? `Bậc ${ex.grade}/${ex.maxGrade} · Cấp ${ex.level}/${ex.maxLevel}`
-                        : 'Chưa kích hoạt — Kích hoạt để mở khóa sức mạnh độc quyền'}</div>
-                    <div class="hve-sub">${escapeHtml(ex.desc || '')}</div>
-                </div>
-            </div>
-            <div class="hve-sec">
-                <div class="hve-sec-title">Thuộc tính cộng thêm</div>
-                <div class="hve-attrs">${(ex.attributes || []).length ? ex.attributes.map(fmtAttr).join('') : '<span style="color:#94a3b8">Kích hoạt để nhận thuộc tính</span>'}</div>
-            </div>
-            <div class="hve-sec">
-                <div class="hve-sec-title">Nguyên liệu yêu cầu</div>
-                <div class="hve-costs">${fmtCosts(!ex.activated ? ex.activateCost : (ex.canGradeUp ? ex.gradeUpCost : ex.levelUpCost))}</div>
-                <div class="hve-actions">
-                    ${!ex.activated
-                        ? `<button type="button" class="hve-btn green" data-act="activate">Kích Hoạt Vũ Khí</button>`
-                        : `<button type="button" class="hve-btn" data-act="lv1" ${ex.canLevelUp ? '' : 'disabled'}>Cường Hóa +1</button>
-                           <button type="button" class="hve-btn blue" data-act="lv5" ${ex.canLevelUp ? '' : 'disabled'}>Cường Hóa +5</button>
-                           <button type="button" class="hve-btn green" data-act="grade" ${ex.canGradeUp ? '' : 'disabled'}>Tiến Bậc (${ex.grade}→${ex.grade + 1})</button>`}
-                </div>
-            </div>
-            <div class="hve-sec">
-                <div class="hve-sec-title">Kỹ năng tiến bậc Vũ Khí Độc Quyền</div>
-                <div class="hve-list">
-                    ${(ex.grades || []).map((g) => `
-                        <div class="hve-row ${g.unlocked ? 'active' : ''}">
-                            <span><b>Bậc ${g.grade}</b> (Max Lv.${g.maxLevel}): ${escapeHtml(g.desc)}</span>
-                            <span style="color:${g.unlocked ? '#86efac' : '#94a3b8'};font-weight:700;flex-shrink:0">${g.unlocked ? 'Đã mở' : 'Khóa'}</span>
-                        </div>
-                    `).join('')}
-                </div>
-            </div>
-        `;
-        box.appendChild(wrap);
-        const run = (fn) => withActionLock(async () => {
-            try {
-                const res = await fn();
-                data = res.overview || await GameApi.getOriginalHeroExpansions(instanceId);
-                showToast(res.message || 'Thao tác thành công!');
-                render();
-                await refreshState();
-                if (onChanged) await onChanged();
-            } catch (e) { showToast(e.message || 'Không thực hiện được', true); }
-        });
-        wrap.querySelector('[data-act="activate"]')?.addEventListener('click', () => run(() => GameApi.activateHeroExclusive(instanceId)));
-        wrap.querySelector('[data-act="lv1"]')?.addEventListener('click', () => run(() => GameApi.levelUpHeroExclusive(instanceId, 1)));
-        wrap.querySelector('[data-act="lv5"]')?.addEventListener('click', () => run(() => GameApi.levelUpHeroExclusive(instanceId, 5)));
-        wrap.querySelector('[data-act="grade"]')?.addEventListener('click', () => run(() => GameApi.gradeUpHeroExclusive(instanceId)));
-    };
-    render();
-}
-
-// =====================================================================
-// E7c — TÙY TÙNG / QUAN VỊ TÒNG GIẢ (UIMyHeroFollower)
-// =====================================================================
-export async function openHeroFollowerModal(instanceId, onChanged) {
-    const ui = await openHvbvScreen('UIMyHeroFollower', { touchClose: true });
-    let data = await GameApi.getOriginalHeroExpansions(instanceId);
-    const locked = new Set();
-
-    const render = () => {
-        const box = mountPanel(ui);
-        const f = data.follower || {};
-        const badgeUrl = `${ICON}UIMyHeroFollower/myherofollower_btn_${Math.min(7, (f.grade || 0) + 1)}.png`;
-        const wrap = document.createElement('div');
-        wrap.innerHTML = `
-            <div class="hve-head">
-                <div class="hve-icon" style="background-image:url('${badgeUrl}')"></div>
-                <div>
-                    <div class="hve-title">${escapeHtml(f.title || 'Servant Frame')} (Bậc ${f.grade}/${f.maxGrade})</div>
-                    <div class="hve-sub">Bậc kế: ${escapeHtml(f.nextTitle || '')} · Mốc gốc: Lv.150 & 18★</div>
-                </div>
-            </div>
-            <div class="hve-sec">
-                <div class="hve-sec-title">Thuộc tính nền Quan Vị</div>
-                <div class="hve-attrs">${(f.baseAttributes || []).length ? f.baseAttributes.map(fmtAttr).join('') : '<span style="color:#94a3b8">Nâng bậc để mở thuộc tính PVP</span>'}</div>
-            </div>
-            <div class="hve-sec">
-                <div class="hve-sec-title">Nâng bậc Tùy Tùng</div>
-                <div class="hve-costs">${fmtCosts(f.upgradeCost)}</div>
-                <div class="hve-actions">
-                    <button type="button" class="hve-btn green" data-act="up" ${f.canUpgrade ? '' : 'disabled'}>Thăng Bậc (${f.grade}→${Math.min(f.maxGrade, f.grade + 1)})</button>
-                </div>
-            </div>
-            <div class="hve-sec">
-                <div class="hve-sec-title">Dòng thuộc tính ngẫu nhiên (chạm 🔒 để khóa khi tẩy)</div>
-                <div class="hve-list">
-                    ${(f.randomStats || []).length ? f.randomStats.map((s) => `
-                        <div class="hve-row active">
-                            <span><b style="color:#${escapeHtml(s.color || 'fff')}">[${escapeHtml(s.qualityLabel)}]</b> ${escapeHtml(s.name)}: <b>+${(s.value / 100).toFixed(1)}%</b></span>
-                            <button type="button" class="hve-btn ${locked.has(s.slot) ? '' : 'gray'}" style="flex:0 0 auto;padding:4px 10px;font-size:12px" data-lock="${s.slot}">${locked.has(s.slot) ? '🔒 Đã khóa' : '🔓 Khóa'}</button>
-                        </div>
-                    `).join('') : '<span style="color:#94a3b8;font-size:13px">Mở từ Bậc 2 trở lên (tối đa 5 dòng)</span>'}
-                </div>
-                ${(f.pendingStats || []).length ? `
-                    <div class="hve-sec-title" style="margin-top:8px;color:#fde047">Kết quả tẩy luyện mới (chờ Lưu)</div>
-                    <div class="hve-list">
-                        ${f.pendingStats.map((s) => `
-                            <div class="hve-row" style="border-color:#4ade80">
-                                <span><b style="color:#${escapeHtml(s.color || 'fff')}">[${escapeHtml(s.qualityLabel)}]</b> ${escapeHtml(s.name)}: <b>+${(s.value / 100).toFixed(1)}%</b></span>
-                            </div>
-                        `).join('')}
-                    </div>
-                ` : ''}
-                ${f.canRefresh ? `
-                    <div class="hve-costs" style="margin-top:8px">${fmtCosts(f.refreshCost)}</div>
-                    <div class="hve-actions">
-                        <button type="button" class="hve-btn blue" data-act="roll">Tẩy Luyện Thuộc Tính</button>
-                        ${(f.pendingStats || []).length ? `<button type="button" class="hve-btn green" data-act="save">Lưu Thuộc Tính Mới</button>` : ''}
-                    </div>
-                ` : ''}
-            </div>
-        `;
-        box.appendChild(wrap);
-        const run = (fn) => withActionLock(async () => {
-            try {
-                const res = await fn();
-                data = res.overview || await GameApi.getOriginalHeroExpansions(instanceId);
-                showToast(res.message || 'Thành công!');
-                render();
-                await refreshState();
-                if (onChanged) await onChanged();
-            } catch (e) { showToast(e.message || 'Không thực hiện được', true); }
-        });
-        wrap.querySelectorAll('[data-lock]').forEach((b) => b.addEventListener('click', () => {
-            const slot = Number(b.dataset.lock);
-            if (locked.has(slot)) locked.delete(slot); else locked.add(slot);
-            render();
-        }));
-        wrap.querySelector('[data-act="up"]')?.addEventListener('click', () => run(() => GameApi.upgradeHeroFollower(instanceId)));
-        wrap.querySelector('[data-act="roll"]')?.addEventListener('click', () => run(() => GameApi.rollHeroFollower(instanceId, [...locked])));
-        wrap.querySelector('[data-act="save"]')?.addEventListener('click', () => run(() => GameApi.saveHeroFollower(instanceId)));
-    };
-    render();
 }
 
 // =====================================================================
@@ -412,32 +257,9 @@ const TOTEM_RULE_86_SECTIONS = [
     },
 ];
 
+/** TAB_Color[Quality + 1]. */
 function totemQualityColor(quality) {
-    if (quality >= 5) return '#dc2626'; // Thần Thoại
-    if (quality === 4) return '#ea580c'; // Truyền Thuyết
-    return '#9333ea'; // Sử Thi
-}
-
-function fmtAttrPlain(a) {
-    const val = a.percent ? `+${(Number(a.value || 0) / 100).toFixed(1)}%` : `+${fmt(a.value)}`;
-    return `${a.name}: ${val}`;
-}
-
-async function showTotemRefundIfAny(res, title = 'HOÀN TRẢ VẬT LIỆU 100%') {
-    const list = res?.extra?.rewards;
-    if (Array.isArray(list) && list.length > 0) {
-        await openRewardModal({
-            title,
-            subtitle: '100% vật liệu cường hóa & tiến bậc Thẻ Tarot',
-            items: list.map((it) => ({
-                itemId: it.itemId,
-                name: it.name,
-                icon: `${ICON}Item/item_${it.icon || it.itemId}.png`,
-                quality: it.quality,
-                count: it.count,
-            })),
-        });
-    }
+    return { 2: '#49c5ff', 3: '#be69ff', 4: '#f69d1e', 5: '#ff2c5e', 6: '#ffde00' }[quality] || '#be69ff';
 }
 
 /** Màn chọn / đổi Thẻ Tarot chuẩn CSB gốc UICardSelect (UICardSelect.lua). */
@@ -649,325 +471,160 @@ export async function openCardSelectModal(instanceId, initialData = null, onChan
 
 /** Màn dưỡng / cường hóa / tiến bậc Thẻ Tarot chuẩn CSB gốc UICardRaise (UICardRaise.lua). */
 async function openCardRaiseModal(instanceId, initialData = null, onChanged = null) {
-    ensureCss();
     let data = initialData || await GameApi.getOriginalHeroExpansions(instanceId);
     const ui = await openHvbvScreen('UICardRaise', { touchClose: true, zIndex: 1390 });
     let mode = 'view'; // 'view' (Panel_no_cost) | 'upgrade' (Panel_cost)
-
     ['Panel_skill', 'Panel_rule', 'Panel_up', 'Text_card'].forEach((n) => ui.hide(n));
+    const part = (panel, name) => ui.el(panel)?.querySelector(`[data-n="${name}"]`);
+    // Bố cục CSB lưu tâm nút; Lua dời nút ngang khi chưa có gì để cài lại
+    const centerX = (el, x) => { el.style.left = `${x - parseFloat(el.style.width) / 2}px`; };
+    const plain = (a) => `${a.name}:${a.percent ? `${Number(a.value) / 100}%` : a.value}`;
 
-    const openTotemRule = () => openRuleModal({
-        title: 'Quy tắc Thẻ Tarot',
-        sections: TOTEM_RULE_86_SECTIONS,
+    const update = async (res) => {
+        data = res.overview || await GameApi.getOriginalHeroExpansions(instanceId);
+        render();
+    };
+    const run = async (fn) => {
+        let out = null;
+        await withActionLock(async () => {
+            try {
+                out = await fn();
+                await update(out);
+                await refreshState();
+                await onChanged?.();
+            } catch (e) { out = null; showToast(e.message || 'Không thực hiện được', true); }
+        });
+        return out;
+    };
+    const openReset = () => openRefundPopup({
+        csb: 'UICardRaiseSell',
+        items: [...(data.totem.resetRefundPreview || [])].sort((a, b) => b.quality - a.quality),
+        onSure: async () => {
+            const res = await run(() => GameApi.resetHeroTotem(instanceId));
+            if (res) { playRewardSfx(); showRefund(res, 'CÀI LẠI THẺ TAROT'); }
+            return Boolean(res);
+        },
     });
 
-    const render = () => {
+    function render() {
         const t = data?.totem || {};
-        if (!t.equipped) {
-            ui.close();
-            openCardSelectModal(instanceId, data, onChanged);
-            return;
-        }
-
-        const isMaxed = !t.canLevelUp && !t.canGradeUp;
-        if (isMaxed && mode === 'upgrade') mode = 'view';
-
-        const cardArtUrl = `${ICON}UICard/card_${t.icon}.png`;
-        const qNum = Math.min(5, Math.max(3, Number(t.quality || 3)));
-        const qColor = totemQualityColor(qNum);
+        if (!t.equipped) { ui.close(); return; }
+        const maxed = !t.canLevelUp && !t.canGradeUp;
+        if (maxed) mode = 'view';
+        const upgrading = mode === 'upgrade';
         const grades = t.grades || [];
-        const nextGradeObj = grades.find((g) => g.grade === (t.grade || 1) + 1) || null;
-        const showGradePreview = mode === 'upgrade' && Boolean(t.canGradeUp && nextGradeObj);
+        const next = grades.find(g => g.grade === t.grade + 1);
+        const art = `${ICON}UICard/card_${t.icon}.png`;
+        const compare = upgrading && t.canGradeUp && Boolean(next);
 
-        // Chế độ đầu: Panel_head_1 (1 lá Tarot lớn) vs Panel_head_2 (so sánh trước -> sau khi Tiến Bậc)
-        ui.show('Panel_head_1', !showGradePreview);
-        ui.show('Panel_head_2', showGradePreview);
-
-        if (!showGradePreview) {
-            const circle = ui.el('Image_circle');
-            if (circle) circle.style.backgroundImage = `url('${uiTex(`ui_cardraise_${qNum}.png`)}')`;
-            const pCard = ui.el('Panel_card');
-            const img1 = pCard?.querySelector('[data-n="Image_1"]');
-            if (img1) {
-                img1.style.backgroundImage = `url('${cardArtUrl}')`;
-                img1.style.backgroundSize = 'contain';
-                img1.style.backgroundRepeat = 'no-repeat';
-                img1.style.backgroundPosition = 'center';
-            }
-            const nm = ui.el('Text_card_name');
-            if (nm) {
-                ui.text(nm, t.name);
-                nm.style.left = '172px';
-                nm.style.width = '260px';
-                nm.style.transform = 'none';
-                nm.style.justifyContent = 'center';
-                nm.style.textAlign = 'center';
-            }
-            const qua = ui.el('Text_card_qua');
-            if (qua) {
-                ui.text(qua, t.qualityName || 'Sử Thi');
-                qua.style.color = qColor;
-                qua.style.width = '140px';
-                qua.style.textAlign = 'left';
-                qua.style.justifyContent = 'flex-start';
-                qua.style.left = '210px';
-            }
-            const lvEl = ui.el('Text_card_level');
-            if (lvEl) {
-                ui.text(lvEl, `Lv.${t.level}/${t.maxLevel}`);
-                lvEl.style.width = '110px';
-                lvEl.style.textAlign = 'left';
-                lvEl.style.justifyContent = 'flex-start';
-            }
-            ui.show('Image_max', isMaxed);
+        // Đầu màn: một lá bài, hoặc hai lá trước → sau khi sắp tăng bậc
+        ui.show('Panel_head_1', !compare);
+        ui.show('Panel_head_2', compare);
+        if (compare) {
+            const nextQ = next.quality || t.quality + 1;
+            [[1, t.quality, t.qualityName], [2, nextQ, next.qualityName]].forEach(([i, q, label]) => {
+                ui.img(`Image_circle_${i}`, uiTex(`ui_cardraise_${q}.png`));
+                ui.img(part(`Panel_card_${i}`, 'Image_1'), art);
+                ui.text(`Text_name_${i}`, t.name);
+                ui.text(`Text_data_${i}`, label).style.color = totemQualityColor(q);
+            });
         } else {
-            const p2 = ui.el('Panel_head_2');
-            const nextQ = Math.min(5, qNum + 1);
-            const c1 = p2?.querySelector('[data-n="Image_circle_1"]');
-            const c2 = p2?.querySelector('[data-n="Image_circle_2"]');
-            if (c1) c1.style.backgroundImage = `url('${uiTex(`ui_cardraise_${qNum}.png`)}')`;
-            if (c2) c2.style.backgroundImage = `url('${uiTex(`ui_cardraise_${nextQ}.png`)}')`;
-            const imgA = p2?.querySelector('[data-n="Panel_card_1"] [data-n="Image_1"]');
-            const imgB = p2?.querySelector('[data-n="Panel_card_2"] [data-n="Image_1"]');
-            [imgA, imgB].forEach((im) => {
-                if (!im) return;
-                im.style.backgroundImage = `url('${cardArtUrl}')`;
-                im.style.backgroundSize = 'contain';
-                im.style.backgroundRepeat = 'no-repeat';
-                im.style.backgroundPosition = 'center';
-            });
-            const n1 = p2?.querySelector('[data-n="Text_name_1"]');
-            const n2 = p2?.querySelector('[data-n="Text_name_2"]');
-            if (n1) { ui.text(n1, t.name); n1.style.width = '220px'; }
-            if (n2) { ui.text(n2, t.name); n2.style.width = '220px'; }
-            const d1 = p2?.querySelector('[data-n="Text_data_1"]');
-            const d2 = p2?.querySelector('[data-n="Text_data_2"]');
-            if (d1) {
-                ui.text(d1, t.qualityName || 'Sử Thi');
-                d1.style.color = qColor;
-                d1.style.left = '206px';
-                d1.style.width = '120px';
-            }
-            if (d2) {
-                ui.text(d2, nextGradeObj.qualityName || 'Thần Thoại');
-                d2.style.color = totemQualityColor(nextQ);
-                d2.style.width = '130px';
-            }
+            ui.img('Image_circle', uiTex(`ui_cardraise_${t.quality}.png`));
+            ui.img(part('Panel_card', 'Image_1'), art);
+            ui.text('Text_card_name', t.name);
+            ui.text('Text_card_qua', t.qualityName).style.color = totemQualityColor(t.quality);
+            ui.text('Text_card_level', `Lv ${t.level}`); // TAB_Describe[361]
+            ui.show('Image_max', maxed);
         }
 
-        // Quy tắc 86
-        ui.click('Button_tips', () => { playButtonClick(); openTotemRule(); });
-
-        // Thuộc tính cơ bản (Image_now > ListView_now_data, clone từ Panel_skill gốc CSB)
-        const nowLv = ui.el('ListView_now_data');
-        if (nowLv) {
-            nowLv.innerHTML = '';
-            nowLv.style.display = 'flex';
-            nowLv.style.flexDirection = 'column';
-            nowLv.style.gap = '6px';
-            nowLv.style.padding = '6px 4px';
-            nowLv.style.overflowY = 'auto';
-            (t.attributes || []).forEach((a) => {
-                const cell = ui.clone('Panel_skill');
-                if (!cell) return;
-                const row = cell.root;
-                row.style.position = 'relative';
-                row.style.left = '0px';
-                row.style.bottom = 'auto';
-                row.style.top = 'auto';
-                row.style.width = '540px';
-                row.style.height = '36px';
-                row.style.flex = '0 0 auto';
-                const ic = cell.el('Image_attribute');
-                if (ic && a.icon) ic.style.backgroundImage = `url('${ICON}UIAttribute/attribute_${a.icon}.png')`;
-                const txt = cell.el('Text_data_head');
-                if (txt) {
-                    cell.text(txt, fmtAttrPlain(a));
-                    txt.style.width = '420px';
-                    txt.style.textAlign = 'left';
-                    txt.style.justifyContent = 'flex-start';
-                    txt.style.color = '#4a2508';
-                    txt.style.textShadow = 'none';
-                    txt.style.fontSize = '21px';
-                }
-                cell.hide('Panel_att_up');
-                nowLv.appendChild(row);
-            });
-        }
-
-        // Hiệu quả Thẻ Tarot theo Phẩm (Image_after > ListView_rules, clone từ Panel_rule gốc CSB)
-        const rulesLv = ui.el('ListView_rules');
-        if (rulesLv) {
-            rulesLv.innerHTML = '';
-            rulesLv.style.display = 'flex';
-            rulesLv.style.flexDirection = 'column';
-            rulesLv.style.gap = '2px';
-            rulesLv.style.padding = '2px 0 6px';
-            rulesLv.style.overflowY = 'auto';
-            grades.forEach((g) => {
-                const cell = ui.clone('Panel_rule');
-                if (!cell) return;
-                const row = cell.root;
-                row.style.position = 'relative';
-                row.style.left = '0px';
-                row.style.bottom = 'auto';
-                row.style.top = 'auto';
-                row.style.width = '625px';
-                row.style.minHeight = '52px';
-                row.style.height = 'auto';
-                row.style.flex = '0 0 auto';
-
-                const isNextReady = Boolean(t.canGradeUp && nextGradeObj && g.grade === nextGradeObj.grade);
-                cell.show('Image_rule_1', Boolean(g.unlocked || isNextReady));
-                cell.show('Image_will_1', isNextReady);
-                cell.show('Image_light', isNextReady);
-                cell.hide('Panel_text');
-
-                const lv1 = cell.el('ListView_1');
-                if (lv1) {
-                    lv1.innerHTML = '';
-                    lv1.style.overflowY = 'auto';
-                    lv1.style.display = 'flex';
-                    lv1.style.alignItems = 'center';
-                    const p = document.createElement('div');
-                    p.style.cssText = `font:700 13.5px/1.22 HVBV-UTM,sans-serif;text-shadow:none;white-space:normal;`
-                        + `color:${isNextReady ? '#c2410c' : (g.unlocked ? '#5c3a1e' : '#9c8b65')}`;
-                    p.textContent = `[${g.qualityName} · Max Lv.${g.maxLevel}] ${g.desc}`;
-                    lv1.appendChild(p);
-                }
-                rulesLv.appendChild(row);
-            });
-        }
-
-        const run = (fn, rewardTitle = null, isUpgrade = false) => withActionLock(async () => {
-            try {
-                const res = await fn();
-                data = res.overview || await GameApi.getOriginalHeroExpansions(instanceId);
-                if (isUpgrade) playLevelUpSfx(true); else playRewardSfx();
-                showToast(res.message || 'Thành công!');
-                render();
-                await refreshState();
-                if (onChanged) await onChanged();
-                if (rewardTitle) await showTotemRefundIfAny(res, rewardTitle);
-            } catch (e) { showToast(e.message || 'Không thực hiện được', true); }
+        const attrs = ui.el('ListView_now_data');
+        attrs.replaceChildren();
+        Object.assign(attrs.style, { flexDirection: 'column', flexWrap: 'nowrap' });
+        (t.attributes || []).forEach((a) => {
+            const row = ui.clone('Panel_skill');
+            row.root.classList.remove('hvu-hide');
+            row.img('Image_attribute', `${ICON}UIAttribute/attribute_${a.icon}.png`);
+            row.text('Text_data_head', plain(a));
+            const up = upgrading ? (t.nextAttributes || []).find(n => n.attrId === a.attrId) : null;
+            row.show('Panel_att_up', Boolean(up));
+            if (up) row.text('Text_data_head_0', plain(up));
+            attrs.appendChild(row.root);
         });
 
-        const doReset = async () => {
-            if (!t.canReset) return;
-            const previewStr = (t.resetRefundPreview || [])
-                .map((c) => `${c.name} ×${fmt(c.need)}`)
-                .join(' · ');
-            const ok = await openComicConfirmModal({
-                ribbonPrefix: 'Cài lại',
-                ribbonAccent: 'Thẻ Tarot',
-                title: `Cài lại [${t.name}]`,
-                desc: `Cài lại [${t.name}] (Lv.${t.level} · ${t.qualityName}) về Lv.1 và hoàn trả 100% vật liệu?\n${previewStr ? `Nhận lại: ${previewStr}` : ''}`,
-                confirmLabel: 'Cài lại',
-                cancelLabel: 'Hủy',
-            });
-            if (ok) await run(() => GameApi.resetHeroTotem(instanceId), 'CÀI LẠI THẺ TAROT');
-        };
+        const rules = ui.el('ListView_rules');
+        const keep = rules.scrollTop;
+        rules.replaceChildren();
+        Object.assign(rules.style, { flexDirection: 'column', flexWrap: 'nowrap' });
+        grades.forEach((g) => {
+            const row = ui.clone('Panel_rule');
+            row.root.classList.remove('hvu-hide');
+            const will = t.canGradeUp && g.grade === t.grade + 1; // đủ cấp, bậc kế tiếp được làm nổi
+            row.show('Image_rule_1', g.unlocked || will);
+            row.show('Image_will_1', will);
+            row.show('Image_light', will);
+            row.hide('Panel_text');
+            const box = row.el('ListView_1');
+            const text = document.createElement('div');
+            text.style.cssText = `width:100%;font-size:18px;line-height:1.2;white-space:normal;color:${will ? '#e1842a' : g.unlocked ? '#755d41' : '#c8bd82'}`;
+            text.textContent = g.desc;
+            box.replaceChildren(text);
+            rules.appendChild(row.root);
+        });
+        rules.scrollTop = keep;
 
-        // 2 thanh nút dưới gốc CSB: Panel_no_cost (Gỡ / Đổi / Tăng cấp) vs Panel_cost (Tiêu hao + Hủy / Cài lại / Tăng cấp hoặc Tăng bậc)
-        const pNoCost = ui.el('Panel_no_cost');
-        const pCost = ui.el('Panel_cost');
-        ui.show(pNoCost, mode === 'view');
-        ui.show(pCost, mode === 'upgrade');
-
-        if (pNoCost && mode === 'view') {
-            const btnOut = pNoCost.querySelector('[data-n="Button_out"]');
-            const btnChg = pNoCost.querySelector('[data-n="Button_change"]');
-            const btnUp = pNoCost.querySelector('[data-n="Button_up"]');
-            if (btnOut) {
-                const tx = btnOut.querySelector('[data-n="Text_1"]');
-                if (tx) ui.text(tx, 'Gỡ');
-                btnOut.onclick = async (ev) => {
-                    ev.stopPropagation();
-                    playButtonClick();
-                    // Bản gốc (UICardRaise:CardOut): gỡ là tháo ngay, thẻ giữ nguyên cấp và bậc
-                    await run(() => GameApi.equipHeroTotem(instanceId, 0));
-                };
-            }
-            if (btnChg) {
-                const tx = btnChg.querySelector('[data-n="Text_1"]');
-                if (tx) ui.text(tx, 'Đổi');
-                btnChg.onclick = (ev) => {
-                    ev.stopPropagation();
-                    playButtonClick();
-                    ui.close();
-                    openCardSelectModal(instanceId, data, onChanged);
-                };
-            }
-            if (btnUp) {
-                const tx = btnUp.querySelector('[data-n="Text_1"]');
-                if (tx) ui.text(tx, isMaxed ? 'Cài lại' : (t.canGradeUp ? 'Tăng bậc' : 'Tăng cấp'));
-                btnUp.onclick = (ev) => {
-                    ev.stopPropagation();
-                    playButtonClick();
-                    if (isMaxed) {
-                        doReset();
-                    } else {
-                        mode = 'upgrade';
-                        render();
-                    }
-                };
-            }
+        ui.show('Panel_no_cost', !upgrading);
+        ui.show('Panel_cost', upgrading);
+        const action = t.canGradeUp ? 'Tăng bậc' : 'Tăng cấp'; // 3110, 132
+        ui.text(part('Panel_no_cost', 'Button_up').querySelector('[data-n="Text_1"]'), maxed ? 'Cài lại' : action); // 254
+        if (!upgrading) return;
+        const costs = t.canGradeUp ? t.gradeUpCost : t.levelUpCost;
+        for (let i = 1; i <= 2; i++) {
+            const c = costs[i - 1];
+            ui.show(`Image_use_${i}`, Boolean(c));
+            if (!c) continue;
+            ui.img(`Image_item_${i}`, `${ICON}Item/item_${c.icon || c.itemId}.png`);
+            ui.click(`Image_item_${i}`, () => openGetAway(c.itemId));
+            ui.text(`Text_num_${i}`, `${fmtCompact(c.owned)}/${fmtCompact(c.need)}`).style.color = Number(c.owned) >= Number(c.need) ? '#fff' : '#f00';
         }
+        const [back, reset, sure] = ['Button_out', 'Button_change', 'Button_up'].map(n => part('Panel_cost', n));
+        ui.show(reset, Boolean(t.canReset));
+        centerX(back, t.canReset ? 75.2 : 164);
+        centerX(sure, t.canReset ? 487 : 395);
+        ui.text(sure.querySelector('[data-n="Text_1"]'), action);
+    }
 
-        if (pCost && mode === 'upgrade') {
-            pCost.style.bottom = '166px';
-            const txtUse = pCost.querySelector('[data-n="Text_use"]');
-            if (txtUse) { txtUse.style.left = '24px'; txtUse.style.width = '110px'; }
-            const costs = t.canGradeUp ? (t.gradeUpCost || []) : (t.levelUpCost || []);
-            for (let i = 1; i <= 2; i++) {
-                const uBox = pCost.querySelector(`[data-n="Image_use_${i}"]`);
-                const c = costs[i - 1];
-                ui.show(uBox, Boolean(c));
-                if (uBox && c) {
-                    uBox.style.left = i === 1 ? '176px' : '388px';
-                    const ic = uBox.querySelector(`[data-n="Image_item_${i}"]`);
-                    const num = uBox.querySelector(`[data-n="Text_num_${i}"]`);
-                    if (ic) ic.style.backgroundImage = `url('${ICON}Item/item_${c.icon || c.itemId}.png')`;
-                    if (num) {
-                        const ok = Number(c.owned || 0) >= Number(c.need || 0);
-                        ui.text(num, `${fmtCompact(c.owned)}/${fmtCompact(c.need)}`);
-                        num.style.color = ok ? '#ffffff' : '#ff4d4d';
-                    }
-                }
-            }
-            const btnBack = pCost.querySelector('[data-n="Button_out"]');
-            const btnReset = pCost.querySelector('[data-n="Button_change"]');
-            const btnConfirm = pCost.querySelector('[data-n="Button_up"]');
-            if (btnBack) {
-                const tx = btnBack.querySelector('[data-n="Text_1"]');
-                if (tx) ui.text(tx, 'Quay lại');
-                btnBack.style.left = t.canReset ? '75px' : '164px';
-                btnBack.onclick = (ev) => { ev.stopPropagation(); playButtonClick(); mode = 'view'; render(); };
-            }
-            if (btnReset) {
-                ui.show(btnReset, Boolean(t.canReset));
-                const tx = btnReset.querySelector('[data-n="Text_1"]');
-                if (tx) ui.text(tx, 'Cài lại');
-                btnReset.onclick = (ev) => { ev.stopPropagation(); playButtonClick(); doReset(); };
-            }
-            if (btnConfirm) {
-                const tx = btnConfirm.querySelector('[data-n="Text_1"]');
-                if (tx) ui.text(tx, t.canGradeUp ? 'Tăng bậc' : 'Tăng cấp');
-                btnConfirm.style.left = t.canReset ? '487px' : '395px';
-                const canDo = t.canGradeUp ? Boolean(t.canGradeUp) : Boolean(t.canLevelUp);
-                ui.enable(btnConfirm, canDo);
-                btnConfirm.onclick = (ev) => {
-                    ev.stopPropagation();
-                    if (t.canGradeUp) {
-                        run(() => GameApi.gradeUpHeroTotem(instanceId), null, true);
-                    } else {
-                        run(() => GameApi.levelUpHeroTotem(instanceId, 1), null, true);
-                    }
-                };
-            }
-        }
-    };
-
+    ui.click('Button_tips', () => openRuleModal({ title: 'Quy tắc Thẻ Tarot', sections: TOTEM_RULE_86_SECTIONS }));
+    // Gỡ là tháo ngay, thẻ giữ nguyên cấp và bậc (UICardRaise:CardDel)
+    ui.click(part('Panel_no_cost', 'Button_out'), () => run(() => GameApi.equipHeroTotem(instanceId, 0)));
+    ui.click(part('Panel_no_cost', 'Button_change'), () => { ui.close(); openCardSelectModal(instanceId, data, onChanged); });
+    ui.click(part('Panel_no_cost', 'Button_up'), () => {
+        if (!data.totem.canLevelUp && !data.totem.canGradeUp) { openReset(); return; }
+        mode = 'upgrade';
+        render();
+    });
+    ui.click(part('Panel_cost', 'Button_out'), () => { mode = 'view'; render(); });
+    ui.click(part('Panel_cost', 'Button_change'), openReset);
+    ui.click(part('Panel_cost', 'Button_up'), async () => {
+        const t = data.totem;
+        const grade = t.canGradeUp;
+        const lack = (grade ? t.gradeUpCost : t.levelUpCost).find(c => Number(c.owned) < Number(c.need));
+        if (lack) { showToast(`${lack.name} không đủ`, true); openGetAway(lack.itemId); return; }
+        const res = await run(() => (grade ? GameApi.gradeUpHeroTotem(instanceId) : GameApi.levelUpHeroTotem(instanceId, 1)));
+        if (!res) return;
+        playLevelUpSfx(true);
+        // Dải chữ báo thành công của chính bố cục (up_action)
+        ui.show('Panel_up', true);
+        ui.show('Image_jie', grade);
+        ui.show('Image_ji', !grade);
+        const band = ui.el('Panel_up');
+        band.style.pointerEvents = 'none';
+        band.style.zIndex = '20';
+        band.getAnimations().forEach(a => a.cancel());
+        band.animate([
+            { transform: 'translateY(0) scale(.1)', opacity: 0 }, { transform: 'translateY(-50px) scale(1.05)', opacity: 1, offset: 0.3 },
+            { transform: 'translateY(-60px) scale(1.05)', opacity: 1, offset: 0.8 }, { transform: 'translateY(-60px) scale(1.05)', opacity: 0 },
+        ], { duration: 700 }).finished.then(() => ui.hide('Panel_up')).catch(() => {});
+    });
     render();
     return ui;
 }
@@ -1000,6 +657,10 @@ export async function bindOriginalHeroExpansions(ui, instanceId, tab, onChanged,
     if (ui._expTab && ui._expTab !== `${instanceId}:${tab}`) return;
     ensureCss();
 
+    const lockedByInherit = () => {
+        if (data.gearInherited) showToast('Đang kế thừa trang bị không thể thao tác'); // UITips*.Text_reson
+        return data.gearInherited;
+    };
     const showOnEquip = tab === 'equip';
     const showOnGift = tab === 'gift';
     const heroStars = Number(data.heroStars || 0);
@@ -1030,7 +691,7 @@ export async function bindOriginalHeroExpansions(ui, instanceId, tab, onChanged,
             pUniq.style.pointerEvents = 'auto';
             pUniq.classList.add('hv-click');
             pUniq.title = ex.name || 'Vũ Khí Độc Quyền';
-            pUniq.onclick = (ev) => { ev.stopPropagation(); openHeroExclusiveModal(instanceId, onChanged); };
+            pUniq.onclick = (ev) => { ev.stopPropagation(); openHeroExclusiveModal(instanceId, onChanged, ctx); };
         } else fx?.clearTag('unique');
     }
 
@@ -1047,7 +708,7 @@ export async function bindOriginalHeroExpansions(ui, instanceId, tab, onChanged,
             ui.img('Image_follow_level', `${ICON}UIMyHeroFollower/myherofollower_btn_${ready ? '' : 'black_'}${Math.min(7, grade + 1)}.png`);
             btnFol.style.pointerEvents = 'auto';
             btnFol.title = `Tùy Tùng: ${fol.title || 'Servant Frame'} (Bậc ${grade}/6)`;
-            btnFol.onclick = (ev) => { ev.stopPropagation(); openHeroFollowerModal(instanceId, onChanged); };
+            btnFol.onclick = (ev) => { ev.stopPropagation(); openHeroFollowerModal(instanceId, onChanged, ctx); };
         }
     }
 
@@ -1111,7 +772,9 @@ export async function bindOriginalHeroExpansions(ui, instanceId, tab, onChanged,
             pForce.style.pointerEvents = 'auto';
             pForce.classList.add('hv-click');
             pForce.title = orb.equipped ? `${orb.name} (${orb.star}★)` : 'Máy Dẫn Lực';
-            pForce.onclick = (ev) => { ev.stopPropagation(); openHeroOrbmentModal(instanceId, onChanged); };
+            markInherited(pForce, data.gearInherited, orbOn);
+            if (data.gearInherited) toggle('Button_force_add', false);
+            pForce.onclick = (ev) => { ev.stopPropagation(); if (!lockedByInherit()) openHeroOrbmentModal(instanceId, onChanged); };
         }
     }
 
@@ -1147,7 +810,9 @@ export async function bindOriginalHeroExpansions(ui, instanceId, tab, onChanged,
             pCard.style.pointerEvents = 'auto';
             pCard.classList.add('hv-click');
             pCard.title = tot.equipped ? `Thẻ Tarot ${tot.name} (${tot.qualityName || 'Sử Thi'} · Lv.${tot.level})` : 'Thẻ Tarot / Totem (Luật 86)';
-            pCard.onclick = (ev) => { ev.stopPropagation(); openHeroTotemModal(instanceId, onChanged); };
+            markInherited(pCard, data.gearInherited, !!tot.equipped);
+            if (data.gearInherited) pCard.querySelector('[data-n="Button_equ_add"]')?.classList.add('hvu-hide');
+            pCard.onclick = (ev) => { ev.stopPropagation(); if (!lockedByInherit()) openHeroTotemModal(instanceId, onChanged); };
         }
     }
 }

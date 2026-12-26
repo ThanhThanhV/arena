@@ -102,12 +102,16 @@ public class OriginalArenaOpponentFactory {
         return null;
     }
 
+    /** Tướng thêm sau bộ APK đầu: đội máy chọn theo vị trí trong danh sách, thêm vào sẽ xê dịch đội hình của mọi đội máy. */
+    private static final java.util.Set<Long> ADDED_LATER = java.util.Set.of(11515L, 51518L);
+
     private List<Long> getPlayableHeroIds() {
         List<Long> cached = playableHeroIds;
         if (cached != null) return cached;
         List<Long> ids = new ArrayList<>();
         for (JsonNode n : heroCatalog.getAllHeroes()) {
-            if (n.path("playable").asBoolean(false) && n.path("initialStar").asInt(1) >= 5) {
+            if (n.path("playable").asBoolean(false) && n.path("initialStar").asInt(1) >= 5
+                    && !ADDED_LATER.contains(n.path("id").asLong())) {
                 ids.add(n.path("id").asLong());
             }
         }

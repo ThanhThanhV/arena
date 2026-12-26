@@ -12,6 +12,8 @@
 |---|---|---|---|---|---|
 | 231 | 0 | 0 | 4 | 4 | 239 |
 
+**Lời nguyền:** cột "Gỡ được" ghi theo bảng gốc (`Flag = 2`). Trong game, chủ dự án chốt ngày 2026-12-26 là không giải được bằng bất cứ hình thức nào (Q85, `BE_ORIGINAL_AUDIT.md` mục 3da).
+
 ## Còn lại
 
 | Tướng | Buff / debuff | Từ | Vấn đề |

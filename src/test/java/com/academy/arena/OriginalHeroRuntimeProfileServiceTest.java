@@ -21,7 +21,7 @@ class OriginalHeroRuntimeProfileServiceTest {
     void exposesAllNinetySevenOriginalProfilesWithoutPrototypeEnums() {
         var profiles = service.getAll();
 
-        assertEquals(97, profiles.size());
+        assertEquals(99, profiles.size());
         assertTrue(profiles.stream().anyMatch(profile -> profile.originalHeroId() == 41514L));
         assertTrue(profiles.stream().allMatch(profile -> profile.modelId() != null
                 && !profile.modelId().isBlank()));

@@ -26,7 +26,7 @@ public class OriginalHeroCatalog {
 
     private static final String CATALOG_RESOURCE =
             "classpath:static/classic/data/hero-catalog.json";
-    private static final int EXPECTED_HERO_COUNT = 97;
+    private static final int EXPECTED_HERO_COUNT = 99;
 
     private final Map<Long, JsonNode> heroesById;
 

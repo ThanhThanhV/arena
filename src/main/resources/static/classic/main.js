@@ -6,7 +6,6 @@ import { closeAllHvbvScreens, hasHvbvUi, hasOpenHvbvScreen, mountHvbvScreen, pre
 import { AudioEngine, openAudioSettings, playBgm, playButtonClick } from './engine/audio.js';
 import './engine/icon-pack.js';
 import { GameApi } from './core/api.js';
-import { addDot } from './core/mode-ui.js';
 import { initGuide, isGuideActive, triggerFeatureGuide } from './core/guide.js';
 import { registerAllFeatureGuides } from './core/guide-catalog.js';
 import { initJourney, isJourneyGuiding } from './core/journey.js';
@@ -60,6 +59,8 @@ import { closeForceMain, openForceMain } from './screens/force.js';
 import { closeSupport, openSupport } from './screens/support.js';
 import { closeRisks, openRisks } from './screens/risks.js';
 import { closeChat, openChat } from './screens/chat.js';
+import { closeCityHubModal, mountCityHub } from './screens/city-hub.js';
+import { mountChatBubble } from './screens/chat-bubble.js';
 import { closeVideo, openVideo } from './screens/video.js';
 import { closeStronger, openStronger, openStrongerRefer, openWorldLv, setStrongerNavigator } from './screens/stronger.js';
 import { setBattleNavigator } from './screens/battle.js';
@@ -105,7 +106,7 @@ function isViewCurrentlyOpen(viewKey) {
         case 'tower':
             return hasOpenHvbvScreen(['UITowerChoice', 'UITower', 'UITowerRace', 'UITowerPurgatory']);
         case 'adventure':
-            return hasOpenHvbvScreen(['UIAdventure', 'UIAdventureDaily']);
+            return hasOpenHvbvScreen(['UIAdventure', 'UIAdventureDaily', 'UIReverse', 'UIReverseHurtReward']);
         case 'treasure':
             return hasOpenHvbvScreen('UILucky');
         case 'faction_summon':
@@ -440,6 +441,7 @@ async function openForceScreen() {
     }
 }
 function closeOverlays() {
+    closeCityHubModal();
     if (activeView === 'city' && isViewCurrentlyOpen('city')) {
         return;
     }
@@ -491,7 +493,7 @@ const openTasksGuarded = () => guardPopup('tasks', 'UIDaily', openTasks);
 const openFriendsGuarded = () => guardPopup('friends', 'UIFriend', openFriends);
 const openRankGuarded = () => guardPopup('rank', 'UIRank', openRank);
 const openMailGuarded = () => guardPopup('mail', 'UIMail', openMail);
-const openChatGuarded = (ch = 'WORLD') => guardPopup('chat', 'UIChat', () => openChat(ch));
+const openChatGuarded = (ch = null) => guardPopup('chat', 'UIChat', () => openChat(ch));
 
 // ------------------------------------------------------------------ chức năng theo TAB_OpenShow
 const ACTIONS = {
@@ -514,6 +516,68 @@ const ACTIONS = {
     Button_violent: () => crossServerSoon('Võ Đạo'),               // Võ Đạo (UISeverFightMain gốc, liên server)
     Button_vestiges: () => guardPopup('island', 'UIIsland', openIsland), // Đảo Di Tích (UIIsland gốc)
 };
+
+function openCityFeature(btn, uiName) {
+    const act = ACTIONS[btn]
+        || (uiName === 'UITower' ? openTowerScreen
+            : uiName === 'UIMagic' ? openMagicScreen
+                : uiName === 'UIAdventure' ? openAdventureScreen
+                    : uiName === 'UIRisks' ? openRisksScreen
+                        : uiName === 'UIChat' ? () => openChatGuarded()
+                            : uiName === 'UIVideo' ? () => guardPopup('video', ['UIVideo', 'UIVideoRecords', 'UIVideoCollect'], openVideo)
+                                : uiName === 'UIStronger' ? () => guardPopup('stronger', 'UIStronger', () => openStronger(2))
+                                    : uiName === 'UIWorldLv' ? () => guardPopup('worldlv', 'UIWorldLv', openWorldLv)
+                                        : uiName === 'UILucky' ? openTreasureScreen
+                                            : uiName === 'UIHighCall' ? openFactionSummonScreen
+                                                : uiName === 'UISupport' ? openSupportScreen
+                                                    : uiName === 'UIResonance' ? openResonanceScreen
+                                                        : uiName === 'UIResearchChoice' ? () => guardPopup('research', 'UIResearchChoice', openResearchChoice)
+                                                            : uiName === 'UIBackOff' ? () => guardPopup('backoff', 'UIBackOff', openBackOff)
+                                                                : uiName === 'UIHeroUpload' ? () => guardPopup('hero_upload', 'UIHeroUpload', openHeroUpload)
+                                                                    : uiName === 'UIForceMain' ? openForceScreen
+                                                                        : (uiName === 'UIGuildHall' || uiName === 'UIGuildHome') ? openGuildScreen
+                                                                            : uiName === 'UIFriend' ? openFriendsGuarded
+                                                                                : uiName === 'UIRank' ? openRankGuarded
+                                                                                    : uiName === 'UIShopCentre' ? openShopCentreGuarded : null);
+    if (uiName !== 'UIGuildHall' && uiName !== 'UIGuildHome') closeGuild();
+    if (act) { act(); setActive(btn); }
+    else showToast(`${uiName || btn} chưa được tái hiện.`);
+}
+
+const hubDotState = { arena: false, resonance: false, heroUpload: false };
+
+function startHubDotSync() {
+    const notify = () => window.dispatchEvent(new Event('hvbv:refresh-hub-dots'));
+    const lvOf = (btn, fb) => Number(functions.find(x => x.btn === btn)?.openLv || fb);
+    const syncArena = () => {
+        if (playerLevel() < lvOf('Button_arena', 8)) { hubDotState.arena = false; notify(); return; }
+        GameApi.getOriginalArena().then(ov => {
+            const readyChest = (ov?.seasonChests || []).some(c => c.unlocked && !c.claimed);
+            hubDotState.arena = Number(ov?.freeAttemptsLeft || 0) > 0 || readyChest || !ov?.dailyRewardClaimed;
+            notify();
+        }).catch(() => {});
+    };
+    const syncHeroUpload = () => {
+        if (playerLevel() < lvOf('Button_treasure', 110)) { hubDotState.heroUpload = false; notify(); return; }
+        GameApi.getHeroUploadOverview().then(ov => {
+            hubDotState.heroUpload = Boolean(ov?.hasRedDot);
+            notify();
+        }).catch(() => {});
+    };
+    const syncResonance = () => {
+        if (playerLevel() < lvOf('Button_resonance', 110)) { hubDotState.resonance = false; notify(); return; }
+        GameApi.getResonance().then(ov => {
+            hubDotState.resonance = Boolean(ov?.hasRedDot);
+            notify();
+        }).catch(() => {});
+    };
+    setTimeout(syncArena, 700);
+    setTimeout(syncHeroUpload, 900);
+    setTimeout(syncResonance, 950);
+    window.addEventListener('hvbv:refresh-arena-dot', syncArena);
+    window.addEventListener('hvbv:refresh-hero-upload-dot', syncHeroUpload);
+    window.addEventListener('hvbv:refresh-resonance-dot', syncResonance);
+}
 
 function setActive(btnName) {
     if (!hudUi) return;
@@ -1220,56 +1284,17 @@ function renderTitle() {
                 tx.style.fontSize = '24px';
             }
         }
-        // Kéo ngang 6 lớp parallax chuẩn TAB_CityMove[1] (Layer 1 tiền cảnh nhanh nhất → Layer 6 nền trời chậm nhất)
-        const cityHost = document.getElementById('clCity');
+        // Khóa nền Thành Chính ở góc nhìn chính giữa (bỏ kéo ngang vì 5 cổng Hub đã gói gọn trong 1 màn hình)
         const parallaxLayers = [1, 2, 3, 4, 5, 6].map(i => cityUi.el(`Panel_layer_${i}`)).filter(Boolean);
-        const CITY_MOVE_MAX = [-253.47, -178.57, -260.96, -409.27, -557.58, -713.30];
-        const CITY_MOVE_MIN = [-1576.53, -1633.93, -1570.79, -1457.13, -1343.47, -1224.13];
-        const CITY_BASE_X = -1002.5;
-        const CITY_SPAN_X = CITY_MOVE_MAX[0] - CITY_MOVE_MIN[0]; // 1323.06px
-        let panT = (CITY_BASE_X - CITY_MOVE_MIN[0]) / CITY_SPAN_X; // ~0.4342 (vị trí mặc định UICity.csb)
-        const applyPanT = (t) => {
-            panT = Math.max(0, Math.min(1, t));
-            parallaxLayers.forEach((l, idx) => {
-                const targetX = CITY_MOVE_MIN[idx] + panT * (CITY_MOVE_MAX[idx] - CITY_MOVE_MIN[idx]);
-                l.style.translate = `${Math.round((targetX - CITY_BASE_X) * 10) / 10}px 0`;
-            });
-        };
-        applyPanT(panT);
-        revealCityButton = (el) => {
-            const shell = document.querySelector('.phone-shell').getBoundingClientRect();
-            const box = el.getBoundingClientRect();
-            const dx = (shell.left + shell.width / 2 - box.left - box.width / 2) * (720 / shell.width);
-            if (Math.abs(dx) > 40) applyPanT(panT + dx / CITY_SPAN_X);
-        };
-        if (cityHost && parallaxLayers.length === 6) {
-            let dragStartX = null;
-            let startPanT = panT;
-            let moved = false;
-            cityHost.style.touchAction = 'pan-y';
-            cityHost.addEventListener('pointerdown', (ev) => {
-                if (ev.target.closest('[data-n="Button_keep"],[data-n="Panel_sys_1"]')) return;
-                dragStartX = ev.clientX;
-                startPanT = panT;
-                moved = false;
-            });
-            window.addEventListener('pointermove', (ev) => {
-                if (dragStartX == null) return;
-                const dxPx = (ev.clientX - dragStartX) * 1.45;
-                if (Math.abs(dxPx) > 6) {
-                    moved = true;
-                    lastCityDragAt = performance.now();
-                }
-                if (moved) applyPanT(startPanT + dxPx / CITY_SPAN_X);
-            });
-            window.addEventListener('pointerup', () => { dragStartX = null; });
-            window.addEventListener('pointercancel', () => { dragStartX = null; });
-            cityHost.addEventListener('wheel', (ev) => {
-                if (Math.abs(ev.deltaX) + Math.abs(ev.deltaY) > 0) {
-                    applyPanT(panT - ((ev.deltaX || ev.deltaY) * 0.65) / CITY_SPAN_X);
-                }
-            }, { passive: true });
-        }
+        parallaxLayers.forEach(l => { l.style.translate = '0px 0'; });
+        revealCityButton = () => {};
+        mountCityHub(cityUi, {
+            functions,
+            playerLevel,
+            openFeature: (btn, uiName) => openCityFeature(btn, uiName),
+            dotState: hubDotState,
+        });
+        startHubDotSync();
         setupCitySubMenu(cityUi);
     }
     setupCityActivityBar(cityActUi);
@@ -1305,80 +1330,9 @@ function renderTitle() {
             headImg.title = 'Hồ sơ cá nhân & Tài khoản';
             titleUi.click(headImg, () => guardPopup('space', 'UISpace', () => openSpaceProfile()));
         }
-        // Nút mở nhanh Trò chuyện (UIChat) cạnh nút Tài khoản & Âm thanh
-        if (!titleUi.root.querySelector('[data-n="Button_chat_quick"]')) {
-            const chatBtn = document.createElement('button');
-            chatBtn.type = 'button';
-            chatBtn.dataset.n = 'Button_chat_quick';
-            chatBtn.className = 'hvu hvu-btn hvu-clickable';
-            chatBtn.style.cssText = 'left:564px;bottom:1174px;width:44px;height:44px;border-radius:50%;'
-                + 'border:2px solid #ffd36b;background:rgba(18,14,32,.86);color:#ffe873;'
-                + 'font:700 19px/1 system-ui;display:grid;place-items:center;z-index:20;box-shadow:0 2px 6px rgba(0,0,0,.55)';
-            chatBtn.textContent = '💬';
-            chatBtn.title = 'Trò chuyện (Thế giới / Bang hội / Hệ thống)';
-            chatBtn.setAttribute('aria-label', 'Trò chuyện');
-            chatBtn.onclick = (ev) => {
-                ev.stopPropagation();
-                playButtonClick();
-                openChatGuarded('WORLD');
-            };
-            titleUi.root.appendChild(chatBtn);
-            // chấm đỏ khi có tin riêng chưa đọc
-            const paint = n => addDot(chatBtn, n > 0);
-            const check = () => { if (!document.hidden) GameApi.getPrivateInbox().then(d => paint(d.unread)).catch(() => {}); };
-            check();
-            setInterval(check, 60000);
-            window.addEventListener('hvbv:chat-unread', ev => paint(ev.detail));
-        }
-        // Nút mở nhanh Đăng nhập / Tài khoản (UILogin) cạnh nút Âm thanh
-        if (!titleUi.root.querySelector('[data-n="Button_account_quick"]')) {
-            const accBtn = document.createElement('button');
-            accBtn.type = 'button';
-            accBtn.dataset.n = 'Button_account_quick';
-            accBtn.className = 'hvu hvu-btn hvu-clickable';
-            accBtn.style.cssText = 'left:614px;bottom:1174px;width:44px;height:44px;border-radius:50%;'
-                + 'border:2px solid #ffd36b;background:rgba(18,14,32,.86);color:#ffe873;'
-                + 'font:700 18px/1 system-ui;display:grid;place-items:center;z-index:20;box-shadow:0 2px 6px rgba(0,0,0,.55)';
-            const syncAccBtn = async () => {
-                const me = await GameApi.getAuthMe().catch(() => null);
-                accBtn.textContent = me?.authenticated ? '👤' : '🔑';
-                const uname = me?.username || me?.accountUsername || me?.displayName || '';
-                accBtn.title = me?.authenticated
-                    ? `Tài khoản: ${uname} — bấm để xem hồ sơ`
-                    : 'Đang chơi Khách — bấm để Đăng nhập / Đăng ký';
-            };
-            syncAccBtn();
-            accBtn.onclick = (ev) => {
-                ev.stopPropagation();
-                playButtonClick();
-                guardPopup('login', 'UILogin', () => openLoginModal({ onAuthChanged: syncAccBtn }));
-            };
-            document.addEventListener('classic:auth-changed', syncAccBtn);
-            titleUi.root.appendChild(accBtn);
-        }
-        // Nút mở nhanh Cài Đặt Âm Thanh (UISpaceSetUp) ở góc phải thanh trên, đồng bộ trạng thái loa
-        if (!titleUi.root.querySelector('[data-n="Button_audio_quick"]')) {
-            const audioBtn = document.createElement('button');
-            audioBtn.type = 'button';
-            audioBtn.dataset.n = 'Button_audio_quick';
-            audioBtn.className = 'hvu hvu-btn hvu-clickable';
-            audioBtn.style.cssText = 'left:664px;bottom:1174px;width:44px;height:44px;border-radius:50%;'
-                + 'border:2px solid #ffd36b;background:rgba(18,14,32,.86);color:#ffe873;'
-                + 'font:700 20px/1 system-ui;display:grid;place-items:center;z-index:20;box-shadow:0 2px 6px rgba(0,0,0,.55)';
-            const syncAudioQuick = () => {
-                const muted = AudioEngine.isMutedAll();
-                audioBtn.textContent = muted ? '🔇' : '🔊';
-                audioBtn.title = muted ? 'Âm thanh đang tắt — bấm để cài đặt' : 'Cài đặt âm thanh (Nhạc / Hiệu ứng / Ngữ âm)';
-            };
-            syncAudioQuick();
-            audioBtn.onclick = (ev) => {
-                ev.stopPropagation();
-                playButtonClick();
-                openAudioSettings();
-            };
-            document.addEventListener('classic:audio-settings', syncAudioQuick);
-            titleUi.root.appendChild(audioBtn);
-        }
+        // Nút trò chuyện nổi, kéo được (UIMainHomeChat)
+        mountChatBubble(() => openChatGuarded()).catch(e => console.warn('Không dựng được nút trò chuyện:', e));
+        // Tài khoản & Cài đặt âm thanh đã có sẵn trong Hồ Sơ (bấm Avatar) — không gắn thêm nút nổi che dropdown trên-phải
         syncTitleAvatar();
         document.addEventListener('classic:original-heroes-changed', () => { syncTitleAvatar(); });
     }

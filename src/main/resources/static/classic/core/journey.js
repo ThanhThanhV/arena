@@ -330,8 +330,10 @@ const postponed = new Map(); // việc đang kẹt → số nhiệm vụ phải 
 const postponeKey = t => (t.type === 68 ? 'stage' : t.id);
 const postpone = t => postponed.set(postponeKey(t), tasks.filter(x => x.claimed).length + 2);
 
-/** Cổng vào (nút Thành Chính / thanh dưới) của kịch bản đã đủ cấp mở chưa. */
-const routeOpen = route => !route.length || typeof route[0].el !== 'string' || city.isOpen(route[0].el);
+/** Cổng vào (nút Thành Chính / Hub / thanh dưới) của kịch bản đã đủ cấp mở chưa. */
+const routeOpen = route => !route.length
+    || ((typeof route[0].el !== 'string' || city.isOpen(route[0].el))
+        && (route[1]?.in !== 'UICityHub' || typeof route[1].el !== 'string' || city.isOpen(route[1].el)));
 
 async function pickLesson() {
     const open = tasks.filter(t => !t.claimed).sort((a, b) => a.id - b.id);

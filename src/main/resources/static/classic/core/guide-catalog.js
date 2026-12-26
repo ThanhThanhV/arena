@@ -14,9 +14,9 @@ export const FEATURE_GUIDE_DEFINITIONS = {
                 text: 'Thanh đáy là nơi chuyển nhanh giữa **Thành Chính**, **Anh Hùng**, **Túi** và **Ra Trận**. Nút **Ra Trận** giúp bạn treo máy nhận thưởng và vượt ải chính tuyến.',
             },
             {
-                title: 'Khám Phá Công Trình Thành Chính',
-                target: '#clCity [data-n="Button_call"]',
-                text: 'Vuốt ngang màn hình Thành Chính để mở **Triệu Hồi**, **Đấu Trường**, **Lò Rèn**, **Cộng Hưởng**, **Tiếp Ứng** và nhiều công trình khác. Chạm nút mũi tên góc dưới-trái để mở menu phụ.',
+                title: '5 Cổng Chức Năng Sảnh Chính',
+                target: '#clCity [data-n="Button_hub_summon"]',
+                text: 'Mọi công trình Thành Chính được gom gọn vào **5 cổng chính**: **Triệu Hồi**, **Khiêu Chiến**, **Rèn & Phụ Trợ**, **Nghiên Cứu** và **Cửa Hàng** — thao tác nhanh ngay trên 1 màn hình.',
             },
             {
                 title: 'Hồ Sơ & Bật/Tắt Hướng Dẫn',

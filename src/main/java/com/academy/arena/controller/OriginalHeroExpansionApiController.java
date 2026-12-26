@@ -41,6 +41,11 @@ public class OriginalHeroExpansionApiController {
         return service.gradeUpExclusive(heroInstanceId);
     }
 
+    @PostMapping("/{heroInstanceId}/exclusive/reset")
+    public ActionResultDto resetExclusive(@PathVariable long heroInstanceId) {
+        return service.resetExclusive(heroInstanceId);
+    }
+
     // E7b — Bổ Hoàn
     @PostMapping("/{heroInstanceId}/aid/tree")
     public ActionResultDto selectAidTree(@PathVariable long heroInstanceId,
@@ -76,6 +81,11 @@ public class OriginalHeroExpansionApiController {
     @PostMapping("/{heroInstanceId}/follower/save")
     public ActionResultDto saveFollower(@PathVariable long heroInstanceId) {
         return service.saveFollowerRoll(heroInstanceId);
+    }
+
+    @PostMapping("/{heroInstanceId}/follower/recycle")
+    public ActionResultDto recycleFollower(@PathVariable long heroInstanceId) {
+        return service.recycleFollower(heroInstanceId);
     }
 
     // E6 — Stand

@@ -1,0 +1,2 @@
+TAB_HeroFavorGift = TAB_HeroFavorGift or {}
+TAB_HeroFavorGift[51518] = {{{1,5},{2,8},{3,10},{4,40},{5,80},{6,100}},6212,{3682,3683,3684},{3685,3686,3687},{"Tôi sẽ trở thành Hokage! Và một Hokage vượt qua tất cả các Hokage trước đó! Hãy tiến thẳng về phía trước! Tôi sẽ không bao giờ phá bỏ lời thề của mình!","Đồng hành là quan trọng nhất đối với tôi, vì vậy tôi sẽ không để bất kỳ đồng đội nào của mình chết kết thúc!","Tôi đã quyết định rằng kể từ hôm nay, tôi sẽ chọn một con đường mà tôi sẽ không hối hận, và tôi sẽ tạo ra con đường bao dung của riêng mình!"}}

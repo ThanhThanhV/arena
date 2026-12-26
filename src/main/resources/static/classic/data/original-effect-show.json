@@ -1,5 +1,5 @@
 {
-  "count": 156,
+  "count": 157,
   "byId": {
     "1": {
       "id": 1,
@@ -936,6 +936,12 @@
       "name": "Tinh Hoa Quỷ Hút HP",
       "desc": "Đơn vị mang trạng thái này nhận ban ơn của DIO trở thành Quỷ Hút HP, khi tấn công sẽ hồi phục HP bằng 20% sát thương, không thể thanh tẩy",
       "type": "Dạng Trạng Thái"
+    },
+    "515184": {
+      "id": 515184,
+      "name": "Trạng thái Tiên Nhân",
+      "desc": "Khi mang trạng thái này sẽ được tăng tấn công, hút HP tăng, được trị liệu-tăng, công đồng đội tăng",
+      "type": "Dạng Trạng Thái"
     }
   },
   "byName": {
@@ -1055,6 +1061,7 @@
     "thiên chi tài quyết (sau khi biến hình)": 51331,
     "tinh hoa quỷ hút hp": 6250440,
     "sao băng đen": 5151951,
-    "trảm ma vô hạn-bỉ ngạn": 5151971
+    "trảm ma vô hạn-bỉ ngạn": 5151971,
+    "trạng thái tiên nhân": 515184
   }
 }

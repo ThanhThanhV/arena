@@ -1,0 +1,2455 @@
+{
+"skeleton": { "hash": "1MBk4X+BtecGFmmAoWSGm7TpwTc", "spine": "3.5.35", "width": 0, "height": 0 },
+"bones": [
+	{ "name": "root" },
+	{ "name": "effect", "parent": "root" },
+	{ "name": "att", "parent": "effect" },
+	{ "name": "att_baodian", "parent": "att" },
+	{ "name": "att_c1", "parent": "att" },
+	{ "name": "att_hit", "parent": "att" },
+	{ "name": "att_qiliu", "parent": "att" },
+	{ "name": "att_yan1", "parent": "att" },
+	{ "name": "skill", "parent": "effect" },
+	{ "name": "bai", "parent": "skill" },
+	{ "name": "baozha", "parent": "skill" },
+	{ "name": "di_yan1", "parent": "skill" },
+	{ "name": "di_yan2", "parent": "skill" },
+	{ "name": "di_yan3", "parent": "skill" },
+	{ "name": "dilie", "parent": "skill" },
+	{ "name": "glow_bai", "parent": "skill" },
+	{ "name": "glow_lan1", "parent": "skill" },
+	{ "name": "glow_lan2", "parent": "skill" },
+	{ "name": "juqi", "parent": "skill" },
+	{ "name": "juqi2", "parent": "skill" },
+	{ "name": "juqi3", "parent": "skill" },
+	{ "name": "lan_yanwu", "parent": "skill" },
+	{ "name": "lxw", "parent": "skill" },
+	{ "name": "qiliu_lxw", "parent": "skill" },
+	{ "name": "qiliu_shenhou", "parent": "skill" },
+	{ "name": "qiliu_shenhou2", "parent": "skill" },
+	{ "name": "shitou", "parent": "skill" },
+	{ "name": "suduxian", "parent": "skill" },
+	{ "name": "wuqi", "parent": "att" },
+	{ "name": "yan_huan", "parent": "skill" },
+	{ "name": "yan_huan2", "parent": "skill" },
+	{ "name": "yan_jiaodi", "parent": "skill" },
+	{ "name": "yuanhuan", "parent": "skill" }
+],
+"slots": [
+	{ "name": "effect/skill/dilie_039", "bone": "dilie" },
+	{ "name": "effect/skill/di_yan1/di_yan1_00000", "bone": "di_yan1" },
+	{ "name": "effect/skill/di_yan2/di_yan2_00000", "bone": "di_yan2" },
+	{ "name": "effect/att/att_qiliu/att_qiliu_00000", "bone": "att_qiliu", "blend": "additive" },
+	{ "name": "effect/att/att_baodian/att_baodian_00000", "bone": "att_baodian" },
+	{ "name": "effect/att/att_yan1/att_yan1_00000", "bone": "att_yan1" },
+	{ "name": "effect/skill/di_yan3/di_yan3_00000", "bone": "di_yan3" },
+	{ "name": "effect/skill/glow_bai/glow_bai_00000", "bone": "glow_bai", "blend": "additive" },
+	{ "name": "effect/skill/glow_lan1/glow_lan1_00000", "bone": "glow_lan1", "blend": "additive" },
+	{ "name": "effect/skill/glow_lan2/glow_lan2_00000", "bone": "glow_lan2", "blend": "additive" },
+	{ "name": "effect/skill/juqi/juqi_00000", "bone": "juqi" },
+	{ "name": "effect/skill/juqi/juqi_0", "bone": "juqi2" },
+	{ "name": "effect/skill/juqi/juqi_1", "bone": "juqi3" },
+	{ "name": "effect/skill/lan_yanwu/lan_yanwu_00001", "bone": "lan_yanwu", "blend": "additive" },
+	{ "name": "effect/skill/lxw/lxw_00000", "bone": "lxw" },
+	{ "name": "effect/skill/qiliu_lxw/qiliu_lxw_00000", "bone": "qiliu_lxw", "blend": "additive" },
+	{ "name": "effect/skill/qiliu_shenhou/qiliu_shenhou_00000", "bone": "qiliu_shenhou", "blend": "additive" },
+	{ "name": "effect/skill/qiliu_shenhou/qiliu_shenhou_0", "bone": "qiliu_shenhou2", "blend": "additive" },
+	{ "name": "effect/skill/shitou/shitou_00000", "bone": "shitou" },
+	{ "name": "effect/skill/suduxian/suduxian_00000", "bone": "suduxian", "blend": "additive" },
+	{ "name": "effect/skill/yan_huan/yan_huan_00000", "bone": "yan_huan", "color": "ffffffc2" },
+	{ "name": "effect/skill/yan_huan/yan_huan_0", "bone": "yan_huan2", "color": "ffffffc2" },
+	{ "name": "effect/skill/yan_jiaodi/yan_jiaodi_00000", "bone": "yan_jiaodi" },
+	{ "name": "effect/skill/yuanhuan/yuanhuan_00000", "bone": "yuanhuan" },
+	{ "name": "effect/skill/baozha/baozha_00035", "bone": "baozha" },
+	{ "name": "effect/skill/bai", "bone": "bai", "blend": "additive" },
+	{ "name": "effect/att/atk_c1/0_00006", "bone": "att_c1" },
+	{ "name": "effect/att/atk_hit/0_00000", "bone": "att_hit" },
+	{ "name": "wuqiB", "bone": "wuqi" }
+],
+"skins": {
+	"default": {
+		"effect/att/atk_c1/0_00006": {
+			"effect/att/atk_c1/0_00006": { "width": 250, "height": 250 },
+			"effect/att/atk_c1/0_00007": { "width": 250, "height": 250 },
+			"effect/att/atk_c1/0_00008": { "width": 250, "height": 250 },
+			"effect/att/atk_c1/0_00009": { "width": 250, "height": 250 },
+			"effect/att/atk_c1/0_00011": { "width": 250, "height": 250 },
+			"effect/att/atk_c1/0_00012": { "width": 250, "height": 250 },
+			"effect/att/atk_c1/0_00013": { "width": 250, "height": 250 },
+			"effect/att/atk_c1/0_00015": { "width": 250, "height": 250 },
+			"effect/att/atk_c1/0_00017": { "width": 250, "height": 250 },
+			"effect/att/atk_c1/0_00018": { "width": 250, "height": 250 }
+		},
+		"effect/att/atk_hit/0_00000": {
+			"effect/att/atk_hit/0_00000": { "width": 150, "height": 150 },
+			"effect/att/atk_hit/0_00001": { "width": 150, "height": 150 },
+			"effect/att/atk_hit/0_00003": { "width": 150, "height": 150 },
+			"effect/att/atk_hit/0_00005": { "width": 150, "height": 150 },
+			"effect/att/atk_hit/0_00007": { "width": 150, "height": 150 },
+			"effect/att/atk_hit/0_00008": { "width": 150, "height": 150 }
+		},
+		"effect/att/att_baodian/att_baodian_00000": {
+			"effect/att/att_baodian/att_baodian_00000": { "rotation": 2.51, "width": 200, "height": 191 },
+			"effect/att/att_baodian/att_baodian_00001": { "rotation": 2.51, "width": 200, "height": 191 },
+			"effect/att/att_baodian/att_baodian_00002": { "rotation": 2.51, "width": 200, "height": 191 },
+			"effect/att/att_baodian/att_baodian_00003": { "rotation": 2.51, "width": 200, "height": 191 },
+			"effect/att/att_baodian/att_baodian_00004": { "rotation": 2.51, "width": 200, "height": 191 },
+			"effect/att/att_baodian/att_baodian_00005": { "rotation": 2.51, "width": 200, "height": 191 },
+			"effect/att/att_baodian/att_baodian_00006": { "rotation": 2.51, "width": 200, "height": 191 },
+			"effect/att/att_baodian/att_baodian_00007": { "rotation": 2.51, "width": 200, "height": 191 },
+			"effect/att/att_baodian/att_baodian_00008": { "rotation": 2.51, "width": 200, "height": 191 },
+			"effect/att/att_baodian/att_baodian_00009": { "rotation": 2.51, "width": 200, "height": 191 }
+		},
+		"effect/att/att_qiliu/att_qiliu_00000": {
+			"effect/att/att_qiliu/att_qiliu_00000": { "width": 175, "height": 72 },
+			"effect/att/att_qiliu/att_qiliu_00001": { "width": 175, "height": 72 },
+			"effect/att/att_qiliu/att_qiliu_00002": { "width": 175, "height": 72 },
+			"effect/att/att_qiliu/att_qiliu_00003": { "width": 175, "height": 72 },
+			"effect/att/att_qiliu/att_qiliu_00004": { "width": 175, "height": 72 },
+			"effect/att/att_qiliu/att_qiliu_00005": { "width": 175, "height": 72 },
+			"effect/att/att_qiliu/att_qiliu_00006": { "width": 175, "height": 72 },
+			"effect/att/att_qiliu/att_qiliu_00007": { "width": 175, "height": 72 },
+			"effect/att/att_qiliu/att_qiliu_00008": { "width": 175, "height": 72 }
+		},
+		"effect/att/att_yan1/att_yan1_00000": {
+			"effect/att/att_yan1/att_yan1_00000": { "x": -32.17, "y": 31.01, "width": 127, "height": 88 },
+			"effect/att/att_yan1/att_yan1_00001": { "x": -32.17, "y": 31.01, "width": 127, "height": 88 },
+			"effect/att/att_yan1/att_yan1_00002": { "x": -32.17, "y": 31.01, "width": 127, "height": 88 },
+			"effect/att/att_yan1/att_yan1_00003": { "x": -32.17, "y": 31.01, "width": 127, "height": 88 },
+			"effect/att/att_yan1/att_yan1_00004": { "x": -32.17, "y": 31.01, "width": 127, "height": 88 },
+			"effect/att/att_yan1/att_yan1_00005": { "x": -32.17, "y": 31.01, "width": 127, "height": 88 },
+			"effect/att/att_yan1/att_yan1_00006": { "x": -32.17, "y": 31.01, "width": 127, "height": 88 },
+			"effect/att/att_yan1/att_yan1_00007": { "x": -32.17, "y": 31.01, "width": 127, "height": 88 }
+		},
+		"effect/skill/bai": {
+			"effect/skill/bai": { "width": 256, "height": 256 }
+		},
+		"effect/skill/baozha/baozha_00035": {
+			"effect/skill/baozha/baozha_00035": { "width": 375, "height": 325 },
+			"effect/skill/baozha/baozha_00036": { "width": 375, "height": 325 },
+			"effect/skill/baozha/baozha_00037": { "width": 375, "height": 325 },
+			"effect/skill/baozha/baozha_00038": { "width": 375, "height": 325 },
+			"effect/skill/baozha/baozha_00039": { "width": 375, "height": 325 },
+			"effect/skill/baozha/baozha_00040": { "width": 375, "height": 325 },
+			"effect/skill/baozha/baozha_00041": { "width": 375, "height": 325 },
+			"effect/skill/baozha/baozha_00042": { "width": 375, "height": 325 },
+			"effect/skill/baozha/baozha_00043": { "width": 375, "height": 325 },
+			"effect/skill/baozha/baozha_00044": { "width": 375, "height": 325 },
+			"effect/skill/baozha/baozha_00045": { "width": 375, "height": 325 },
+			"effect/skill/baozha/baozha_00046": { "width": 375, "height": 325 },
+			"effect/skill/baozha/baozha_00047": { "width": 375, "height": 325 },
+			"effect/skill/baozha/baozha_00048": { "width": 375, "height": 325 },
+			"effect/skill/baozha/baozha_00049": { "width": 375, "height": 325 },
+			"effect/skill/baozha/baozha_00050": { "width": 375, "height": 325 }
+		},
+		"effect/skill/di_yan1/di_yan1_00000": {
+			"effect/skill/di_yan1/di_yan1_00000": { "width": 117, "height": 61 },
+			"effect/skill/di_yan1/di_yan1_00001": { "width": 117, "height": 61 },
+			"effect/skill/di_yan1/di_yan1_00002": { "width": 117, "height": 61 },
+			"effect/skill/di_yan1/di_yan1_00003": { "width": 117, "height": 61 }
+		},
+		"effect/skill/di_yan2/di_yan2_00000": {
+			"effect/skill/di_yan2/di_yan2_00000": { "width": 248, "height": 121 },
+			"effect/skill/di_yan2/di_yan2_00001": { "width": 248, "height": 121 },
+			"effect/skill/di_yan2/di_yan2_00002": { "width": 248, "height": 121 },
+			"effect/skill/di_yan2/di_yan2_00003": { "width": 248, "height": 121 },
+			"effect/skill/di_yan2/di_yan2_00004": { "width": 248, "height": 121 }
+		},
+		"effect/skill/di_yan3/di_yan3_00000": {
+			"effect/skill/di_yan3/di_yan3_00000": { "width": 248, "height": 121 },
+			"effect/skill/di_yan3/di_yan3_00001": { "width": 248, "height": 121 },
+			"effect/skill/di_yan3/di_yan3_00002": { "width": 248, "height": 121 },
+			"effect/skill/di_yan3/di_yan3_00003": { "width": 248, "height": 121 },
+			"effect/skill/di_yan3/di_yan3_00004": { "width": 248, "height": 121 }
+		},
+		"effect/skill/dilie_039": {
+			"effect/skill/dilie_039": { "width": 512, "height": 256 }
+		},
+		"effect/skill/glow_bai/glow_bai_00000": {
+			"effect/skill/glow_bai/glow_bai_00000": { "width": 256, "height": 256 }
+		},
+		"effect/skill/glow_lan1/glow_lan1_00000": {
+			"effect/skill/glow_lan1/glow_lan1_00000": { "width": 504, "height": 518 }
+		},
+		"effect/skill/glow_lan2/glow_lan2_00000": {
+			"effect/skill/glow_lan2/glow_lan2_00000": { "width": 231, "height": 230 }
+		},
+		"effect/skill/juqi/juqi_0": {
+			"effect/skill/juqi/juqi_00000": {
+				"type": "mesh",
+				"uvs": [ 0.85062, 0.48619, 0.48804, 0.45059, 0.22716, 1, 0, 1, 0, 0.45351, 0.20673, 0.18399, 0.40182, 0.00394, 0.84047, 0.00825 ],
+				"triangles": [ 1, 6, 7, 5, 6, 1, 4, 5, 1, 1, 7, 0, 2, 3, 4, 1, 2, 4 ],
+				"vertices": [ 225.8, 4.7, -7.7, 16.8, -175.71, -170, -322, -170, -322, 15.81, -188.87, 107.44, -63.23, 168.66, 219.26, 167.19 ],
+				"hull": 8
+			},
+			"effect/skill/juqi/juqi_00001": {
+				"type": "mesh",
+				"uvs": [ 1, 0.56261, 0.87571, 0.67124, 0.65781, 0.36074, 0.33638, 0.49671, 0.15423, 0.8965, 0, 1, 0, 0.52811, 0.18321, 0.21512, 0.38245, 0, 0.72316, 0, 0.90679, 0.18874 ],
+				"triangles": [ 2, 8, 9, 2, 9, 10, 7, 8, 2, 3, 7, 2, 6, 7, 3, 2, 10, 0, 1, 2, 0, 4, 6, 3, 5, 6, 4 ],
+				"vertices": [ 322, -21.29, 241.96, -58.22, 101.63, 47.35, -105.37, 1.12, -222.67, -134.81, -322, -170, -322, -9.56, -204.01, 96.86, -75.7, 170, 143.72, 170, 261.97, 105.83 ],
+				"hull": 11
+			},
+			"effect/skill/juqi/juqi_00002": {
+				"type": "mesh",
+				"uvs": [ 1, 0.50108, 0.93348, 0.90775, 0.76275, 0.8965, 0.66296, 0.30475, 0.14195, 0.9041, 1.0E-5, 0.92102, 0, 0.61358, 0.1568, 0.225, 0.41351, 1.2E-4, 0.73305, 0.009, 0.89309, 0.20925 ],
+				"triangles": [ 3, 8, 9, 3, 9, 10, 7, 8, 3, 3, 10, 0, 2, 3, 0, 3, 4, 6, 3, 6, 7, 1, 2, 0, 5, 6, 4 ],
+				"vertices": [ 322, -0.37, 279.16, -138.64, 169.21, -134.81, 104.95, 66.38, -230.59, -137.39, -321.99, -143.15, -322, -38.62, -221.02, 93.5, -55.7, 169.96, 150.08, 166.94, 253.15, 98.85 ],
+				"hull": 11
+			},
+			"effect/skill/juqi/juqi_00003": {
+				"type": "mesh",
+				"uvs": [ 0.98729, 0.41887, 0.97171, 0.93231, 0.74689, 0.97552, 0.66572, 0.86179, 0.82948, 0.51866, 0.65232, 0.29485, 0.35151, 0.49511, 0.13559, 1, 0, 1, 0, 0.59988, 0.15189, 0.2877, 0.38874, 0, 0.7089, 0, 0.90023, 0.17206 ],
+				"triangles": [ 5, 11, 12, 5, 12, 13, 6, 10, 11, 5, 13, 0, 5, 6, 11, 4, 5, 0, 9, 10, 6, 1, 4, 0, 3, 4, 1, 2, 3, 1, 7, 8, 9, 6, 7, 9 ],
+				"vertices": [ 313.81, 27.58, 303.78, -146.98, 159, -161.68, 106.72, -123.01, 212.18, -6.35, 98.09, 69.75, -95.63, 1.66, -234.68, -170, -322, -170, -322, -33.96, -224.18, 72.18, -71.65, 170, 134.53, 170, 257.75, 111.5 ],
+				"hull": 14
+			},
+			"effect/skill/juqi/juqi_00004": {
+				"type": "mesh",
+				"uvs": [ 1, 0.47351, 0.908, 0.9754, 0.62824, 1, 0.69751, 0.28045, 0.53083, 0.25995, 0.25268, 0.6679, 0.12713, 1, 0, 1, 0, 0.61291, 0.1894, 0.2706, 0.51676, 0, 0.71482, 0.03895, 0.88095, 0.2337 ],
+				"triangles": [ 4, 10, 11, 3, 4, 11, 9, 10, 4, 12, 3, 11, 5, 9, 4, 8, 9, 5, 0, 3, 12, 0, 2, 3, 6, 7, 8, 5, 6, 8, 2, 0, 1 ],
+				"vertices": [ 322, 9.01, 262.76, -161.64, 82.59, -170, 127.19, 74.65, 19.86, 81.62, -159.27, -57.09, -240.13, -170, -322, -170, -322, -38.39, -200.03, 78, 10.79, 170, 138.35, 156.76, 245.33, 90.54 ],
+				"hull": 13
+			},
+			"effect/skill/juqi/juqi_00005": {
+				"type": "mesh",
+				"uvs": [ 0.98491, 0.46965, 0.9267, 0.93306, 0.6531, 0.96033, 0.63202, 0.68338, 0.68076, 0.29598, 0.3194, 0.47436, 0.25787, 0.22067, 0.40322, 0, 0.71715, 0.02573, 0.87322, 0.18868 ],
+				"triangles": [ 4, 7, 8, 4, 8, 9, 6, 7, 4, 4, 9, 0, 5, 6, 4, 3, 4, 0, 1, 3, 0, 2, 3, 1 ],
+				"vertices": [ 312.28, 10.32, 274.79, -147.24, 98.59, -156.51, 85.02, -62.35, 116.41, 69.37, -116.31, 8.72, -155.93, 94.97, -62.33, 170, 139.85, 161.25, 240.35, 105.85 ],
+				"hull": 10
+			},
+			"effect/skill/juqi/juqi_00006": {
+				"type": "mesh",
+				"uvs": [ 1, 1, 0.55971, 1, 0.52741, 0, 1, 0 ],
+				"triangles": [ 1, 2, 3, 0, 1, 3 ],
+				"vertices": [ 322, -170, 38.45, -170, 17.65, 170, 322, 170 ],
+				"hull": 4
+			},
+			"effect/skill/juqi/juqi_00007": {
+				"type": "mesh",
+				"uvs": [ 1, 1, 0.58825, 1, 0.59175, 0, 1, 0 ],
+				"triangles": [ 2, 3, 0, 1, 2, 0 ],
+				"vertices": [ 322, -170, 56.83, -170, 59.09, 170, 322, 170 ],
+				"hull": 4
+			},
+			"effect/skill/juqi/juqi_00008": {
+				"type": "mesh",
+				"uvs": [ 1, 1, 0.61507, 1, 0.60341, 0, 1, 0 ],
+				"triangles": [ 1, 2, 3, 0, 1, 3 ],
+				"vertices": [ 322, -170, 74.11, -170, 66.6, 170, 322, 170 ],
+				"hull": 4
+			},
+			"effect/skill/juqi/juqi_00009": {
+				"type": "mesh",
+				"uvs": [ 1, 1, 0.64189, 1, 0.6279, 0, 1, 0 ],
+				"triangles": [ 1, 2, 3, 0, 1, 3 ],
+				"vertices": [ 322, -170, 91.38, -170, 82.37, 170, 322, 170 ],
+				"hull": 4
+			}
+		},
+		"effect/skill/juqi/juqi_00000": {
+			"effect/skill/juqi/juqi_00000": {
+				"type": "mesh",
+				"uvs": [ 0.85062, 0.48619, 0.48804, 0.45059, 0.22716, 1, 0, 1, 0, 0.45351, 0.20673, 0.18399, 0.40182, 0.00394, 0.84047, 0.00825 ],
+				"triangles": [ 1, 6, 7, 5, 6, 1, 4, 5, 1, 1, 7, 0, 2, 3, 4, 1, 2, 4 ],
+				"vertices": [ 225.8, 4.7, -7.7, 16.8, -175.71, -170, -322, -170, -322, 15.81, -188.87, 107.44, -63.23, 168.66, 219.26, 167.19 ],
+				"hull": 8
+			},
+			"effect/skill/juqi/juqi_00001": {
+				"type": "mesh",
+				"uvs": [ 1, 0.56261, 0.87571, 0.67124, 0.65781, 0.36074, 0.33638, 0.49671, 0.15423, 0.8965, 0, 1, 0, 0.52811, 0.18321, 0.21512, 0.38245, 0, 0.72316, 0, 0.90679, 0.18874 ],
+				"triangles": [ 2, 8, 9, 2, 9, 10, 7, 8, 2, 3, 7, 2, 6, 7, 3, 2, 10, 0, 1, 2, 0, 4, 6, 3, 5, 6, 4 ],
+				"vertices": [ 322, -21.29, 241.96, -58.22, 101.63, 47.35, -105.37, 1.12, -222.67, -134.81, -322, -170, -322, -9.56, -204.01, 96.86, -75.7, 170, 143.72, 170, 261.97, 105.83 ],
+				"hull": 11
+			},
+			"effect/skill/juqi/juqi_00002": {
+				"type": "mesh",
+				"uvs": [ 1, 0.50108, 0.93348, 0.90775, 0.76275, 0.8965, 0.66296, 0.30475, 0.14195, 0.9041, 1.0E-5, 0.92102, 0, 0.61358, 0.1568, 0.225, 0.41351, 1.2E-4, 0.73305, 0.009, 0.89309, 0.20925 ],
+				"triangles": [ 3, 8, 9, 3, 9, 10, 7, 8, 3, 3, 10, 0, 2, 3, 0, 3, 4, 6, 3, 6, 7, 1, 2, 0, 5, 6, 4 ],
+				"vertices": [ 322, -0.37, 279.16, -138.64, 169.21, -134.81, 104.95, 66.38, -230.59, -137.39, -321.99, -143.15, -322, -38.62, -221.02, 93.5, -55.7, 169.96, 150.08, 166.94, 253.15, 98.85 ],
+				"hull": 11
+			},
+			"effect/skill/juqi/juqi_00003": {
+				"type": "mesh",
+				"uvs": [ 0.98729, 0.41887, 0.97171, 0.93231, 0.74689, 0.97552, 0.66572, 0.86179, 0.82948, 0.51866, 0.65232, 0.29485, 0.35151, 0.49511, 0.13559, 1, 0, 1, 0, 0.59988, 0.15189, 0.2877, 0.38874, 0, 0.7089, 0, 0.90023, 0.17206 ],
+				"triangles": [ 5, 11, 12, 5, 12, 13, 6, 10, 11, 5, 13, 0, 5, 6, 11, 4, 5, 0, 9, 10, 6, 1, 4, 0, 3, 4, 1, 2, 3, 1, 7, 8, 9, 6, 7, 9 ],
+				"vertices": [ 313.81, 27.58, 303.78, -146.98, 159, -161.68, 106.72, -123.01, 212.18, -6.35, 98.09, 69.75, -95.63, 1.66, -234.68, -170, -322, -170, -322, -33.96, -224.18, 72.18, -71.65, 170, 134.53, 170, 257.75, 111.5 ],
+				"hull": 14
+			},
+			"effect/skill/juqi/juqi_00004": {
+				"type": "mesh",
+				"uvs": [ 1, 0.47351, 0.908, 0.9754, 0.62824, 1, 0.69751, 0.28045, 0.53083, 0.25995, 0.25268, 0.6679, 0.12713, 1, 0, 1, 0, 0.61291, 0.1894, 0.2706, 0.51676, 0, 0.71482, 0.03895, 0.88095, 0.2337 ],
+				"triangles": [ 4, 10, 11, 3, 4, 11, 9, 10, 4, 12, 3, 11, 5, 9, 4, 8, 9, 5, 0, 3, 12, 0, 2, 3, 6, 7, 8, 5, 6, 8, 2, 0, 1 ],
+				"vertices": [ 322, 9.01, 262.76, -161.64, 82.59, -170, 127.19, 74.65, 19.86, 81.62, -159.27, -57.09, -240.13, -170, -322, -170, -322, -38.39, -200.03, 78, 10.79, 170, 138.35, 156.76, 245.33, 90.54 ],
+				"hull": 13
+			},
+			"effect/skill/juqi/juqi_00005": {
+				"type": "mesh",
+				"uvs": [ 0.98491, 0.46965, 0.9267, 0.93306, 0.6531, 0.96033, 0.63202, 0.68338, 0.68076, 0.29598, 0.3194, 0.47436, 0.25787, 0.22067, 0.40322, 0, 0.71715, 0.02573, 0.87322, 0.18868 ],
+				"triangles": [ 4, 7, 8, 4, 8, 9, 6, 7, 4, 4, 9, 0, 5, 6, 4, 3, 4, 0, 1, 3, 0, 2, 3, 1 ],
+				"vertices": [ 312.28, 10.32, 274.79, -147.24, 98.59, -156.51, 85.02, -62.35, 116.41, 69.37, -116.31, 8.72, -155.93, 94.97, -62.33, 170, 139.85, 161.25, 240.35, 105.85 ],
+				"hull": 10
+			},
+			"effect/skill/juqi/juqi_00006": {
+				"type": "mesh",
+				"uvs": [ 1, 1, 0.55971, 1, 0.52741, 0, 1, 0 ],
+				"triangles": [ 1, 2, 3, 0, 1, 3 ],
+				"vertices": [ 322, -170, 38.45, -170, 17.65, 170, 322, 170 ],
+				"hull": 4
+			},
+			"effect/skill/juqi/juqi_00007": {
+				"type": "mesh",
+				"uvs": [ 1, 1, 0.58825, 1, 0.59175, 0, 1, 0 ],
+				"triangles": [ 2, 3, 0, 1, 2, 0 ],
+				"vertices": [ 322, -170, 56.83, -170, 59.09, 170, 322, 170 ],
+				"hull": 4
+			},
+			"effect/skill/juqi/juqi_00008": {
+				"type": "mesh",
+				"uvs": [ 1, 1, 0.61507, 1, 0.60341, 0, 1, 0 ],
+				"triangles": [ 1, 2, 3, 0, 1, 3 ],
+				"vertices": [ 322, -170, 74.11, -170, 66.6, 170, 322, 170 ],
+				"hull": 4
+			},
+			"effect/skill/juqi/juqi_00009": {
+				"type": "mesh",
+				"uvs": [ 1, 1, 0.64189, 1, 0.6279, 0, 1, 0 ],
+				"triangles": [ 1, 2, 3, 0, 1, 3 ],
+				"vertices": [ 322, -170, 91.38, -170, 82.37, 170, 322, 170 ],
+				"hull": 4
+			}
+		},
+		"effect/skill/juqi/juqi_1": {
+			"effect/skill/juqi/juqi_00000": {
+				"type": "mesh",
+				"uvs": [ 0.85062, 0.48619, 0.48804, 0.45059, 0.22716, 1, 0, 1, 0, 0.45351, 0.20673, 0.18399, 0.40182, 0.00394, 0.84047, 0.00825 ],
+				"triangles": [ 1, 6, 7, 5, 6, 1, 4, 5, 1, 1, 7, 0, 2, 3, 4, 1, 2, 4 ],
+				"vertices": [ 225.8, 4.7, -7.7, 16.8, -175.71, -170, -322, -170, -322, 15.81, -188.87, 107.44, -63.23, 168.66, 219.26, 167.19 ],
+				"hull": 8
+			},
+			"effect/skill/juqi/juqi_00001": {
+				"type": "mesh",
+				"uvs": [ 1, 0.56261, 0.87571, 0.67124, 0.65781, 0.36074, 0.33638, 0.49671, 0.15423, 0.8965, 0, 1, 0, 0.52811, 0.18321, 0.21512, 0.38245, 0, 0.72316, 0, 0.90679, 0.18874 ],
+				"triangles": [ 2, 8, 9, 2, 9, 10, 7, 8, 2, 3, 7, 2, 6, 7, 3, 2, 10, 0, 1, 2, 0, 4, 6, 3, 5, 6, 4 ],
+				"vertices": [ 322, -21.29, 241.96, -58.22, 101.63, 47.35, -105.37, 1.12, -222.67, -134.81, -322, -170, -322, -9.56, -204.01, 96.86, -75.7, 170, 143.72, 170, 261.97, 105.83 ],
+				"hull": 11
+			},
+			"effect/skill/juqi/juqi_00002": {
+				"type": "mesh",
+				"uvs": [ 1, 0.50108, 0.93348, 0.90775, 0.76275, 0.8965, 0.66296, 0.30475, 0.14195, 0.9041, 1.0E-5, 0.92102, 0, 0.61358, 0.1568, 0.225, 0.41351, 1.2E-4, 0.73305, 0.009, 0.89309, 0.20925 ],
+				"triangles": [ 3, 8, 9, 3, 9, 10, 7, 8, 3, 3, 10, 0, 2, 3, 0, 3, 4, 6, 3, 6, 7, 1, 2, 0, 5, 6, 4 ],
+				"vertices": [ 322, -0.37, 279.16, -138.64, 169.21, -134.81, 104.95, 66.38, -230.59, -137.39, -321.99, -143.15, -322, -38.62, -221.02, 93.5, -55.7, 169.96, 150.08, 166.94, 253.15, 98.85 ],
+				"hull": 11
+			},
+			"effect/skill/juqi/juqi_00003": {
+				"type": "mesh",
+				"uvs": [ 0.98729, 0.41887, 0.97171, 0.93231, 0.74689, 0.97552, 0.66572, 0.86179, 0.82948, 0.51866, 0.65232, 0.29485, 0.35151, 0.49511, 0.13559, 1, 0, 1, 0, 0.59988, 0.15189, 0.2877, 0.38874, 0, 0.7089, 0, 0.90023, 0.17206 ],
+				"triangles": [ 5, 11, 12, 5, 12, 13, 6, 10, 11, 5, 13, 0, 5, 6, 11, 4, 5, 0, 9, 10, 6, 1, 4, 0, 3, 4, 1, 2, 3, 1, 7, 8, 9, 6, 7, 9 ],
+				"vertices": [ 313.81, 27.58, 303.78, -146.98, 159, -161.68, 106.72, -123.01, 212.18, -6.35, 98.09, 69.75, -95.63, 1.66, -234.68, -170, -322, -170, -322, -33.96, -224.18, 72.18, -71.65, 170, 134.53, 170, 257.75, 111.5 ],
+				"hull": 14
+			},
+			"effect/skill/juqi/juqi_00004": {
+				"type": "mesh",
+				"uvs": [ 1, 0.47351, 0.908, 0.9754, 0.62824, 1, 0.69751, 0.28045, 0.53083, 0.25995, 0.25268, 0.6679, 0.12713, 1, 0, 1, 0, 0.61291, 0.1894, 0.2706, 0.51676, 0, 0.71482, 0.03895, 0.88095, 0.2337 ],
+				"triangles": [ 4, 10, 11, 3, 4, 11, 9, 10, 4, 12, 3, 11, 5, 9, 4, 8, 9, 5, 0, 3, 12, 0, 2, 3, 6, 7, 8, 5, 6, 8, 2, 0, 1 ],
+				"vertices": [ 322, 9.01, 262.76, -161.64, 82.59, -170, 127.19, 74.65, 19.86, 81.62, -159.27, -57.09, -240.13, -170, -322, -170, -322, -38.39, -200.03, 78, 10.79, 170, 138.35, 156.76, 245.33, 90.54 ],
+				"hull": 13
+			},
+			"effect/skill/juqi/juqi_00005": {
+				"type": "mesh",
+				"uvs": [ 0.98491, 0.46965, 0.9267, 0.93306, 0.6531, 0.96033, 0.63202, 0.68338, 0.68076, 0.29598, 0.3194, 0.47436, 0.25787, 0.22067, 0.40322, 0, 0.71715, 0.02573, 0.87322, 0.18868 ],
+				"triangles": [ 4, 7, 8, 4, 8, 9, 6, 7, 4, 4, 9, 0, 5, 6, 4, 3, 4, 0, 1, 3, 0, 2, 3, 1 ],
+				"vertices": [ 312.28, 10.32, 274.79, -147.24, 98.59, -156.51, 85.02, -62.35, 116.41, 69.37, -116.31, 8.72, -155.93, 94.97, -62.33, 170, 139.85, 161.25, 240.35, 105.85 ],
+				"hull": 10
+			},
+			"effect/skill/juqi/juqi_00006": {
+				"type": "mesh",
+				"uvs": [ 1, 1, 0.55971, 1, 0.52741, 0, 1, 0 ],
+				"triangles": [ 1, 2, 3, 0, 1, 3 ],
+				"vertices": [ 322, -170, 38.45, -170, 17.65, 170, 322, 170 ],
+				"hull": 4
+			},
+			"effect/skill/juqi/juqi_00007": {
+				"type": "mesh",
+				"uvs": [ 1, 1, 0.58825, 1, 0.59175, 0, 1, 0 ],
+				"triangles": [ 2, 3, 0, 1, 2, 0 ],
+				"vertices": [ 322, -170, 56.83, -170, 59.09, 170, 322, 170 ],
+				"hull": 4
+			},
+			"effect/skill/juqi/juqi_00008": {
+				"type": "mesh",
+				"uvs": [ 1, 1, 0.61507, 1, 0.60341, 0, 1, 0 ],
+				"triangles": [ 1, 2, 3, 0, 1, 3 ],
+				"vertices": [ 322, -170, 74.11, -170, 66.6, 170, 322, 170 ],
+				"hull": 4
+			},
+			"effect/skill/juqi/juqi_00009": {
+				"type": "mesh",
+				"uvs": [ 1, 1, 0.64189, 1, 0.6279, 0, 1, 0 ],
+				"triangles": [ 1, 2, 3, 0, 1, 3 ],
+				"vertices": [ 322, -170, 91.38, -170, 82.37, 170, 322, 170 ],
+				"hull": 4
+			}
+		},
+		"effect/skill/lan_yanwu/lan_yanwu_00001": {
+			"effect/skill/lan_yanwu/lan_yanwu_00001": { "width": 200, "height": 218 },
+			"effect/skill/lan_yanwu/lan_yanwu_00002": { "width": 200, "height": 218 },
+			"effect/skill/lan_yanwu/lan_yanwu_00003": { "width": 200, "height": 218 },
+			"effect/skill/lan_yanwu/lan_yanwu_00004": { "width": 200, "height": 218 },
+			"effect/skill/lan_yanwu/lan_yanwu_00005": { "width": 200, "height": 218 },
+			"effect/skill/lan_yanwu/lan_yanwu_00006": { "width": 200, "height": 218 },
+			"effect/skill/lan_yanwu/lan_yanwu_00007": { "width": 200, "height": 218 },
+			"effect/skill/lan_yanwu/lan_yanwu_00008": { "width": 200, "height": 218 },
+			"effect/skill/lan_yanwu/lan_yanwu_00009": { "width": 200, "height": 218 },
+			"effect/skill/lan_yanwu/lan_yanwu_00010": { "width": 200, "height": 218 },
+			"effect/skill/lan_yanwu/lan_yanwu_00011": { "width": 200, "height": 218 },
+			"effect/skill/lan_yanwu/lan_yanwu_00012": { "width": 200, "height": 218 }
+		},
+		"effect/skill/lxw/lxw_00000": {
+			"effect/skill/lxw/lxw_00000": { "width": 600, "height": 600 },
+			"effect/skill/lxw/lxw_00001": { "width": 600, "height": 600 },
+			"effect/skill/lxw/lxw_00002": { "width": 600, "height": 600 },
+			"effect/skill/lxw/lxw_00003": { "width": 600, "height": 600 },
+			"effect/skill/lxw/lxw_00004": { "width": 600, "height": 600 },
+			"effect/skill/lxw/lxw_00005": { "width": 600, "height": 600 },
+			"effect/skill/lxw/lxw_00006": { "width": 600, "height": 600 },
+			"effect/skill/lxw/lxw_00007": { "width": 600, "height": 600 },
+			"effect/skill/lxw/lxw_00008": { "width": 600, "height": 600 },
+			"effect/skill/lxw/lxw_00009": { "width": 600, "height": 600 },
+			"effect/skill/lxw/lxw_00010": { "width": 600, "height": 600 },
+			"effect/skill/lxw/lxw_00011": { "width": 600, "height": 600 },
+			"effect/skill/lxw/lxw_00012": { "width": 600, "height": 600 },
+			"effect/skill/lxw/lxw_00013": { "width": 600, "height": 600 },
+			"effect/skill/lxw/lxw_00014": { "width": 600, "height": 600 },
+			"effect/skill/lxw/lxw_00015": { "width": 600, "height": 600 },
+			"effect/skill/lxw/lxw_00016": { "width": 600, "height": 600 },
+			"effect/skill/lxw/lxw_00017": { "width": 600, "height": 600 },
+			"effect/skill/lxw/lxw_00018": { "width": 600, "height": 600 },
+			"effect/skill/lxw/lxw_00019": { "width": 600, "height": 600 },
+			"effect/skill/lxw/lxw_00020": { "width": 600, "height": 600 },
+			"effect/skill/lxw/lxw_00021": { "width": 600, "height": 600 },
+			"effect/skill/lxw/lxw_00022": { "width": 600, "height": 600 },
+			"effect/skill/lxw/lxw_00023": { "width": 600, "height": 600 }
+		},
+		"effect/skill/qiliu_lxw/qiliu_lxw_00000": {
+			"effect/skill/qiliu_lxw/qiliu_lxw_00000": { "width": 309, "height": 338 },
+			"effect/skill/qiliu_lxw/qiliu_lxw_00001": { "width": 309, "height": 338 },
+			"effect/skill/qiliu_lxw/qiliu_lxw_00002": { "width": 309, "height": 338 },
+			"effect/skill/qiliu_lxw/qiliu_lxw_00003": { "width": 309, "height": 338 },
+			"effect/skill/qiliu_lxw/qiliu_lxw_00004": { "width": 309, "height": 338 },
+			"effect/skill/qiliu_lxw/qiliu_lxw_00005": { "width": 309, "height": 338 },
+			"effect/skill/qiliu_lxw/qiliu_lxw_00006": { "width": 309, "height": 338 },
+			"effect/skill/qiliu_lxw/qiliu_lxw_00007": { "width": 309, "height": 338 },
+			"effect/skill/qiliu_lxw/qiliu_lxw_00008": { "width": 309, "height": 338 },
+			"effect/skill/qiliu_lxw/qiliu_lxw_00009": { "width": 309, "height": 338 },
+			"effect/skill/qiliu_lxw/qiliu_lxw_00010": { "width": 309, "height": 338 }
+		},
+		"effect/skill/qiliu_shenhou/qiliu_shenhou_0": {
+			"effect/skill/qiliu_shenhou/qiliu_shenhou_00000": { "x": -74.13, "y": -8.71, "width": 346, "height": 466 },
+			"effect/skill/qiliu_shenhou/qiliu_shenhou_00001": { "x": -74.13, "y": -8.71, "width": 346, "height": 466 },
+			"effect/skill/qiliu_shenhou/qiliu_shenhou_00002": { "x": -74.13, "y": -8.71, "width": 346, "height": 466 },
+			"effect/skill/qiliu_shenhou/qiliu_shenhou_00003": { "x": -74.13, "y": -8.71, "width": 346, "height": 466 },
+			"effect/skill/qiliu_shenhou/qiliu_shenhou_00004": { "x": -74.13, "y": -8.71, "width": 346, "height": 466 }
+		},
+		"effect/skill/qiliu_shenhou/qiliu_shenhou_00000": {
+			"effect/skill/qiliu_shenhou/qiliu_shenhou_00000": { "x": -74.13, "y": -8.71, "width": 346, "height": 466 },
+			"effect/skill/qiliu_shenhou/qiliu_shenhou_00001": { "x": -74.13, "y": -8.71, "width": 346, "height": 466 },
+			"effect/skill/qiliu_shenhou/qiliu_shenhou_00002": { "x": -74.13, "y": -8.71, "width": 346, "height": 466 },
+			"effect/skill/qiliu_shenhou/qiliu_shenhou_00003": { "x": -74.13, "y": -8.71, "width": 346, "height": 466 },
+			"effect/skill/qiliu_shenhou/qiliu_shenhou_00004": { "x": -74.13, "y": -8.71, "width": 346, "height": 466 }
+		},
+		"effect/skill/shitou/shitou_00000": {
+			"effect/skill/shitou/shitou_00000": { "width": 208, "height": 127 },
+			"effect/skill/shitou/shitou_00001": { "width": 208, "height": 127 },
+			"effect/skill/shitou/shitou_00002": { "width": 208, "height": 127 },
+			"effect/skill/shitou/shitou_00003": { "width": 208, "height": 127 },
+			"effect/skill/shitou/shitou_00004": { "width": 208, "height": 127 },
+			"effect/skill/shitou/shitou_00005": { "width": 208, "height": 127 },
+			"effect/skill/shitou/shitou_00006": { "width": 208, "height": 127 },
+			"effect/skill/shitou/shitou_00007": { "width": 208, "height": 127 },
+			"effect/skill/shitou/shitou_00008": { "width": 208, "height": 127 }
+		},
+		"effect/skill/suduxian/suduxian_00000": {
+			"effect/skill/suduxian/suduxian_00000": { "width": 522, "height": 154 },
+			"effect/skill/suduxian/suduxian_00001": { "width": 522, "height": 154 },
+			"effect/skill/suduxian/suduxian_00002": { "width": 522, "height": 154 },
+			"effect/skill/suduxian/suduxian_00003": { "width": 522, "height": 154 },
+			"effect/skill/suduxian/suduxian_00004": { "width": 522, "height": 154 },
+			"effect/skill/suduxian/suduxian_00005": { "width": 522, "height": 154 }
+		},
+		"effect/skill/yan_huan/yan_huan_0": {
+			"effect/skill/yan_huan/yan_huan_00000": { "width": 116, "height": 174 },
+			"effect/skill/yan_huan/yan_huan_00001": { "width": 116, "height": 174 },
+			"effect/skill/yan_huan/yan_huan_00002": { "width": 116, "height": 174 },
+			"effect/skill/yan_huan/yan_huan_00003": { "width": 116, "height": 174 }
+		},
+		"effect/skill/yan_huan/yan_huan_00000": {
+			"effect/skill/yan_huan/yan_huan_00000": { "width": 116, "height": 174 },
+			"effect/skill/yan_huan/yan_huan_00001": { "width": 116, "height": 174 },
+			"effect/skill/yan_huan/yan_huan_00002": { "width": 116, "height": 174 },
+			"effect/skill/yan_huan/yan_huan_00003": { "width": 116, "height": 174 }
+		},
+		"effect/skill/yan_jiaodi/yan_jiaodi_00000": {
+			"effect/skill/yan_jiaodi/yan_jiaodi_00000": { "width": 442, "height": 221 },
+			"effect/skill/yan_jiaodi/yan_jiaodi_00001": { "width": 442, "height": 221 },
+			"effect/skill/yan_jiaodi/yan_jiaodi_00002": { "width": 442, "height": 221 },
+			"effect/skill/yan_jiaodi/yan_jiaodi_00003": { "width": 442, "height": 221 },
+			"effect/skill/yan_jiaodi/yan_jiaodi_00004": { "width": 442, "height": 221 },
+			"effect/skill/yan_jiaodi/yan_jiaodi_00005": { "width": 442, "height": 221 },
+			"effect/skill/yan_jiaodi/yan_jiaodi_00006": { "width": 442, "height": 221 }
+		},
+		"effect/skill/yuanhuan/yuanhuan_00000": {
+			"effect/skill/yuanhuan/yuanhuan_00000": { "width": 256, "height": 256 }
+		},
+		"wuqiB": {
+			"wuqiB": {
+				"type": "mesh",
+				"uvs": [ 1, 1, 0, 1, 0, 0, 1, 0 ],
+				"triangles": [ 1, 2, 3, 1, 3, 0 ],
+				"vertices": [ 70.69, -1.89, -42.12, -56.8, -70.69, 1.89, 42.12, 56.8 ],
+				"hull": 4
+			}
+		}
+	}
+},
+"events": {
+	"hit_1_1_1": {},
+	"qishou_11_1_1": {},
+	"qishou_1_1_1": {}
+},
+"animations": {
+	"animation_0": {
+		"slots": {
+			"effect/att/atk_c1/0_00006": {
+				"attachment": [
+					{ "time": 0.4333, "name": "effect/att/atk_c1/0_00006" },
+					{ "time": 0.4667, "name": "effect/att/atk_c1/0_00007" },
+					{ "time": 0.5, "name": "effect/att/atk_c1/0_00008" },
+					{ "time": 0.5333, "name": "effect/att/atk_c1/0_00009" },
+					{ "time": 0.5667, "name": "effect/att/atk_c1/0_00011" },
+					{ "time": 0.6, "name": "effect/att/atk_c1/0_00012" },
+					{ "time": 0.6333, "name": "effect/att/atk_c1/0_00013" },
+					{ "time": 0.6667, "name": "effect/att/atk_c1/0_00015" },
+					{ "time": 0.7, "name": "effect/att/atk_c1/0_00017" },
+					{ "time": 0.7333, "name": "effect/att/atk_c1/0_00018" },
+					{ "time": 0.7667, "name": null }
+				]
+			},
+			"effect/att/atk_hit/0_00000": {
+				"attachment": [
+					{ "time": 0.6667, "name": null },
+					{ "time": 0.7, "name": null },
+					{ "time": 0.7333, "name": null },
+					{ "time": 0.7667, "name": null },
+					{ "time": 0.8, "name": null },
+					{ "time": 0.8333, "name": null },
+					{ "time": 0.8667, "name": null }
+				]
+			}
+		},
+		"bones": {
+			"root": {
+				"rotate": [
+					{ "time": 0, "angle": 0, "curve": "stepped" },
+					{ "time": 1.5, "angle": 0 }
+				],
+				"translate": [
+					{ "time": 0, "x": 0, "y": 0, "curve": "stepped" },
+					{ "time": 1.5, "x": 0, "y": 0 }
+				]
+			},
+			"att_c1": {
+				"rotate": [
+					{ "time": 1.5, "angle": 58.64 }
+				],
+				"translate": [
+					{ "time": 0.4333, "x": 98.5, "y": 253.86 }
+				],
+				"scale": [
+					{ "time": 0.4333, "x": 4, "y": 4 }
+				]
+			},
+			"att_hit": {
+				"translate": [
+					{ "time": 0.6667, "x": 943.06, "y": 286.03 }
+				],
+				"scale": [
+					{ "time": 0.6667, "x": 4, "y": 4 }
+				]
+			}
+		},
+		"drawOrder": [
+			{ "time": 0.1 },
+			{ "time": 0.5 }
+		],
+		"events": [
+			{ "time": 0.5667, "name": "qishou_1_1_1" }
+		]
+	},
+	"animation_1": {
+		"slots": {
+			"effect/att/atk_c1/0_00006": {
+				"attachment": [
+					{ "time": 0, "name": null },
+					{ "time": 0.0333, "name": null },
+					{ "time": 0.0667, "name": null },
+					{ "time": 0.1, "name": null }
+				]
+			},
+			"effect/att/atk_hit/0_00000": {
+				"attachment": [
+					{ "time": 0.1, "name": "effect/att/atk_hit/0_00000" },
+					{ "time": 0.1333, "name": "effect/att/atk_hit/0_00001" },
+					{ "time": 0.1667, "name": "effect/att/atk_hit/0_00003" },
+					{ "time": 0.2, "name": "effect/att/atk_hit/0_00005" },
+					{ "time": 0.2333, "name": "effect/att/atk_hit/0_00007" },
+					{ "time": 0.2667, "name": "effect/att/atk_hit/0_00008" },
+					{ "time": 0.3, "name": null }
+				]
+			},
+			"wuqiB": {
+				"attachment": [
+					{ "time": 0, "name": "wuqiB" },
+					{ "time": 0.1, "name": null }
+				]
+			}
+		},
+		"bones": {
+			"root": {
+				"rotate": [
+					{ "time": 0, "angle": 0, "curve": "stepped" },
+					{ "time": 0.2, "angle": 0 }
+				],
+				"translate": [
+					{ "time": 0, "x": -943.49, "y": -263.42 }
+				]
+			},
+			"att_hit": {
+				"translate": [
+					{ "time": 0.1, "x": 943.06, "y": 273.46 }
+				],
+				"scale": [
+					{ "time": 0.1, "x": 4, "y": 4 }
+				]
+			},
+			"wuqi": {
+				"translate": [
+					{ "time": 0, "x": 618.69, "y": 260.52 },
+					{ "time": 0.1, "x": 942.54, "y": 260.52 }
+				],
+				"scale": [
+					{ "time": 0, "x": 1, "y": 1.394 }
+				]
+			}
+		},
+		"drawOrder": [
+			{ "time": 0.2 }
+		],
+		"events": [
+			{ "time": 0.1, "name": "hit_1_1_1" }
+		]
+	},
+	"skill": {
+		"slots": {
+			"effect/skill/bai": {
+				"color": [
+					{
+						"time": 1.1667,
+						"color": "ffffff00",
+						"curve": [ 0, 0.05, 0.75, 1 ]
+					},
+					{ "time": 1.2333, "color": "ffffff51", "curve": "stepped" },
+					{
+						"time": 1.2667,
+						"color": "ffffff51",
+						"curve": [ 0.25, 0, 1, 0.95 ]
+					},
+					{ "time": 1.3333, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 1.1667, "name": "effect/skill/bai" }
+				]
+			},
+			"effect/skill/baozha/baozha_00035": {
+				"attachment": [
+					{ "time": 1.1667, "name": "effect/skill/baozha/baozha_00035" },
+					{ "time": 1.2, "name": "effect/skill/baozha/baozha_00036" },
+					{ "time": 1.2333, "name": "effect/skill/baozha/baozha_00037" },
+					{ "time": 1.2667, "name": "effect/skill/baozha/baozha_00038" },
+					{ "time": 1.3, "name": "effect/skill/baozha/baozha_00039" },
+					{ "time": 1.3333, "name": "effect/skill/baozha/baozha_00040" },
+					{ "time": 1.3667, "name": "effect/skill/baozha/baozha_00041" },
+					{ "time": 1.4, "name": "effect/skill/baozha/baozha_00042" },
+					{ "time": 1.4333, "name": "effect/skill/baozha/baozha_00043" },
+					{ "time": 1.4667, "name": "effect/skill/baozha/baozha_00044" },
+					{ "time": 1.5, "name": "effect/skill/baozha/baozha_00045" },
+					{ "time": 1.5333, "name": "effect/skill/baozha/baozha_00046" },
+					{ "time": 1.5667, "name": "effect/skill/baozha/baozha_00047" },
+					{ "time": 1.6, "name": "effect/skill/baozha/baozha_00048" },
+					{ "time": 1.6333, "name": "effect/skill/baozha/baozha_00049" },
+					{ "time": 1.6667, "name": "effect/skill/baozha/baozha_00050" },
+					{ "time": 1.7, "name": null }
+				]
+			},
+			"effect/skill/di_yan1/di_yan1_00000": {
+				"attachment": [
+					{ "time": 0.5333, "name": "effect/skill/di_yan1/di_yan1_00000" },
+					{ "time": 0.5667, "name": "effect/skill/di_yan1/di_yan1_00001" },
+					{ "time": 0.6, "name": "effect/skill/di_yan1/di_yan1_00002" },
+					{ "time": 0.6333, "name": "effect/skill/di_yan1/di_yan1_00003" },
+					{ "time": 0.6667, "name": null }
+				]
+			},
+			"effect/skill/di_yan2/di_yan2_00000": {
+				"attachment": [
+					{ "time": 0.8, "name": "effect/skill/di_yan2/di_yan2_00000" },
+					{ "time": 0.8333, "name": "effect/skill/di_yan2/di_yan2_00001" },
+					{ "time": 0.8667, "name": "effect/skill/di_yan2/di_yan2_00002" },
+					{ "time": 0.9, "name": "effect/skill/di_yan2/di_yan2_00003" },
+					{ "time": 0.9333, "name": "effect/skill/di_yan2/di_yan2_00004" },
+					{ "time": 0.9667, "name": "effect/skill/di_yan2/di_yan2_00000" },
+					{ "time": 1, "name": "effect/skill/di_yan2/di_yan2_00001" },
+					{ "time": 1.0333, "name": "effect/skill/di_yan2/di_yan2_00002" },
+					{ "time": 1.0667, "name": "effect/skill/di_yan2/di_yan2_00003" },
+					{ "time": 1.1, "name": "effect/skill/di_yan2/di_yan2_00004" },
+					{ "time": 1.1333, "name": null }
+				]
+			},
+			"effect/skill/di_yan3/di_yan3_00000": {
+				"attachment": [
+					{ "time": 0.8667, "name": "effect/skill/di_yan3/di_yan3_00000" },
+					{ "time": 0.9, "name": "effect/skill/di_yan3/di_yan3_00001" },
+					{ "time": 0.9333, "name": "effect/skill/di_yan3/di_yan3_00002" },
+					{ "time": 0.9667, "name": "effect/skill/di_yan3/di_yan3_00003" },
+					{ "time": 1, "name": "effect/skill/di_yan3/di_yan3_00004" },
+					{ "time": 1.0333, "name": "effect/skill/di_yan3/di_yan3_00000" },
+					{ "time": 1.0667, "name": "effect/skill/di_yan3/di_yan3_00001" },
+					{ "time": 1.1, "name": "effect/skill/di_yan3/di_yan3_00002" },
+					{ "time": 1.1333, "name": "effect/skill/di_yan3/di_yan3_00003" },
+					{ "time": 1.1667, "name": "effect/skill/di_yan3/di_yan3_00004" },
+					{ "time": 1.2, "name": null }
+				]
+			},
+			"effect/skill/dilie_039": {
+				"color": [
+					{ "time": 1.5, "color": "ffffffff" },
+					{ "time": 1.8667, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 1.3, "name": "effect/skill/dilie_039" },
+					{ "time": 1.8667, "name": null }
+				]
+			},
+			"effect/skill/glow_bai/glow_bai_00000": {
+				"attachment": [
+					{ "time": 1.1667, "name": "effect/skill/glow_bai/glow_bai_00000" },
+					{ "time": 1.3, "name": null }
+				]
+			},
+			"effect/skill/glow_lan1/glow_lan1_00000": {
+				"color": [
+					{ "time": 1.2333, "color": "ffffffff" },
+					{ "time": 1.4, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 1.2333, "name": "effect/skill/glow_lan1/glow_lan1_00000" },
+					{ "time": 1.4, "name": null }
+				]
+			},
+			"effect/skill/glow_lan2/glow_lan2_00000": {
+				"color": [
+					{ "time": 1.3, "color": "ffffffff" },
+					{ "time": 1.4667, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 1.2333, "name": "effect/skill/glow_lan2/glow_lan2_00000" },
+					{ "time": 1.4667, "name": null }
+				]
+			},
+			"effect/skill/juqi/juqi_00000": {
+				"attachment": [
+					{ "time": 0.0667, "name": "effect/skill/juqi/juqi_00000" },
+					{ "time": 0.1, "name": "effect/skill/juqi/juqi_00001" },
+					{ "time": 0.1333, "name": "effect/skill/juqi/juqi_00002" },
+					{ "time": 0.1667, "name": "effect/skill/juqi/juqi_00003" },
+					{ "time": 0.2, "name": "effect/skill/juqi/juqi_00004" },
+					{ "time": 0.2333, "name": "effect/skill/juqi/juqi_00005" },
+					{ "time": 0.2667, "name": "effect/skill/juqi/juqi_00006" },
+					{ "time": 0.3, "name": "effect/skill/juqi/juqi_00007" },
+					{ "time": 0.3333, "name": "effect/skill/juqi/juqi_00008" },
+					{ "time": 0.3667, "name": "effect/skill/juqi/juqi_00009" },
+					{ "time": 0.4, "name": null }
+				]
+			},
+			"effect/skill/juqi/juqi_0": {
+				"attachment": [
+					{ "time": 0.0667, "name": "effect/skill/juqi/juqi_00000" },
+					{ "time": 0.1, "name": "effect/skill/juqi/juqi_00001" },
+					{ "time": 0.1333, "name": "effect/skill/juqi/juqi_00002" },
+					{ "time": 0.1667, "name": "effect/skill/juqi/juqi_00003" },
+					{ "time": 0.2, "name": "effect/skill/juqi/juqi_00004" },
+					{ "time": 0.2333, "name": "effect/skill/juqi/juqi_00005" },
+					{ "time": 0.2667, "name": "effect/skill/juqi/juqi_00006" },
+					{ "time": 0.3, "name": "effect/skill/juqi/juqi_00007" },
+					{ "time": 0.3333, "name": "effect/skill/juqi/juqi_00008" },
+					{ "time": 0.3667, "name": "effect/skill/juqi/juqi_00009" },
+					{ "time": 0.4, "name": null }
+				]
+			},
+			"effect/skill/juqi/juqi_1": {
+				"attachment": [
+					{ "time": 0.0667, "name": "effect/skill/juqi/juqi_00000" },
+					{ "time": 0.1, "name": "effect/skill/juqi/juqi_00001" },
+					{ "time": 0.1333, "name": "effect/skill/juqi/juqi_00002" },
+					{ "time": 0.1667, "name": "effect/skill/juqi/juqi_00003" },
+					{ "time": 0.2, "name": "effect/skill/juqi/juqi_00004" },
+					{ "time": 0.2333, "name": "effect/skill/juqi/juqi_00005" },
+					{ "time": 0.2667, "name": "effect/skill/juqi/juqi_00006" },
+					{ "time": 0.3, "name": "effect/skill/juqi/juqi_00007" },
+					{ "time": 0.3333, "name": "effect/skill/juqi/juqi_00008" },
+					{ "time": 0.3667, "name": "effect/skill/juqi/juqi_00009" },
+					{ "time": 0.4, "name": null }
+				]
+			},
+			"effect/skill/lan_yanwu/lan_yanwu_00001": {
+				"attachment": [
+					{ "time": 1.2333, "name": "effect/skill/lan_yanwu/lan_yanwu_00001" },
+					{ "time": 1.2667, "name": "effect/skill/lan_yanwu/lan_yanwu_00002" },
+					{ "time": 1.3, "name": "effect/skill/lan_yanwu/lan_yanwu_00003" },
+					{ "time": 1.3333, "name": "effect/skill/lan_yanwu/lan_yanwu_00004" },
+					{ "time": 1.3667, "name": "effect/skill/lan_yanwu/lan_yanwu_00005" },
+					{ "time": 1.4, "name": "effect/skill/lan_yanwu/lan_yanwu_00006" },
+					{ "time": 1.4333, "name": "effect/skill/lan_yanwu/lan_yanwu_00007" },
+					{ "time": 1.4667, "name": "effect/skill/lan_yanwu/lan_yanwu_00008" },
+					{ "time": 1.5, "name": "effect/skill/lan_yanwu/lan_yanwu_00009" },
+					{ "time": 1.5333, "name": "effect/skill/lan_yanwu/lan_yanwu_00010" },
+					{ "time": 1.5667, "name": "effect/skill/lan_yanwu/lan_yanwu_00011" },
+					{ "time": 1.6, "name": "effect/skill/lan_yanwu/lan_yanwu_00012" },
+					{ "time": 1.6333, "name": null }
+				]
+			},
+			"effect/skill/lxw/lxw_00000": {
+				"attachment": [
+					{ "time": 0.0667, "name": "effect/skill/lxw/lxw_00000" },
+					{ "time": 0.1, "name": "effect/skill/lxw/lxw_00001" },
+					{ "time": 0.1333, "name": "effect/skill/lxw/lxw_00002" },
+					{ "time": 0.1667, "name": "effect/skill/lxw/lxw_00003" },
+					{ "time": 0.2, "name": "effect/skill/lxw/lxw_00004" },
+					{ "time": 0.2333, "name": "effect/skill/lxw/lxw_00005" },
+					{ "time": 0.2667, "name": "effect/skill/lxw/lxw_00006" },
+					{ "time": 0.3, "name": "effect/skill/lxw/lxw_00007" },
+					{ "time": 0.3333, "name": "effect/skill/lxw/lxw_00008" },
+					{ "time": 0.3667, "name": "effect/skill/lxw/lxw_00009" },
+					{ "time": 0.4, "name": "effect/skill/lxw/lxw_00010" },
+					{ "time": 0.4333, "name": "effect/skill/lxw/lxw_00011" },
+					{ "time": 0.4667, "name": "effect/skill/lxw/lxw_00012" },
+					{ "time": 0.5, "name": "effect/skill/lxw/lxw_00013" },
+					{ "time": 0.5333, "name": "effect/skill/lxw/lxw_00014" },
+					{ "time": 0.5667, "name": "effect/skill/lxw/lxw_00015" },
+					{ "time": 0.6, "name": "effect/skill/lxw/lxw_00016" },
+					{ "time": 0.6333, "name": "effect/skill/lxw/lxw_00017" },
+					{ "time": 0.6667, "name": "effect/skill/lxw/lxw_00018" },
+					{ "time": 0.7, "name": "effect/skill/lxw/lxw_00019" },
+					{ "time": 0.7333, "name": "effect/skill/lxw/lxw_00020" },
+					{ "time": 0.7667, "name": "effect/skill/lxw/lxw_00021" },
+					{ "time": 0.8, "name": "effect/skill/lxw/lxw_00022" },
+					{ "time": 0.8333, "name": "effect/skill/lxw/lxw_00023" },
+					{ "time": 0.8667, "name": "effect/skill/lxw/lxw_00000" },
+					{ "time": 0.9, "name": "effect/skill/lxw/lxw_00001" },
+					{ "time": 0.9333, "name": "effect/skill/lxw/lxw_00002" },
+					{ "time": 0.9667, "name": "effect/skill/lxw/lxw_00003" },
+					{ "time": 1, "name": "effect/skill/lxw/lxw_00004" },
+					{ "time": 1.0333, "name": "effect/skill/lxw/lxw_00005" },
+					{ "time": 1.0667, "name": "effect/skill/lxw/lxw_00006" },
+					{ "time": 1.1, "name": "effect/skill/lxw/lxw_00007" },
+					{ "time": 1.1333, "name": "effect/skill/lxw/lxw_00008" },
+					{ "time": 1.1667, "name": "effect/skill/lxw/lxw_00009" },
+					{ "time": 1.2, "name": null }
+				]
+			},
+			"effect/skill/qiliu_lxw/qiliu_lxw_00000": {
+				"attachment": [
+					{ "time": 0.7333, "name": "effect/skill/qiliu_lxw/qiliu_lxw_00000" },
+					{ "time": 0.7667, "name": "effect/skill/qiliu_lxw/qiliu_lxw_00001" },
+					{ "time": 0.8, "name": "effect/skill/qiliu_lxw/qiliu_lxw_00002" },
+					{ "time": 0.8333, "name": "effect/skill/qiliu_lxw/qiliu_lxw_00003" },
+					{ "time": 0.8667, "name": "effect/skill/qiliu_lxw/qiliu_lxw_00004" },
+					{ "time": 0.9, "name": "effect/skill/qiliu_lxw/qiliu_lxw_00005" },
+					{ "time": 0.9333, "name": "effect/skill/qiliu_lxw/qiliu_lxw_00006" },
+					{ "time": 0.9667, "name": "effect/skill/qiliu_lxw/qiliu_lxw_00007" },
+					{ "time": 1, "name": "effect/skill/qiliu_lxw/qiliu_lxw_00008" },
+					{ "time": 1.0333, "name": "effect/skill/qiliu_lxw/qiliu_lxw_00009" },
+					{ "time": 1.0667, "name": "effect/skill/qiliu_lxw/qiliu_lxw_00010" },
+					{ "time": 1.1, "name": "effect/skill/qiliu_lxw/qiliu_lxw_00000" },
+					{ "time": 1.1333, "name": "effect/skill/qiliu_lxw/qiliu_lxw_00001" },
+					{ "time": 1.1667, "name": "effect/skill/qiliu_lxw/qiliu_lxw_00002" },
+					{ "time": 1.2, "name": null }
+				]
+			},
+			"effect/skill/qiliu_shenhou/qiliu_shenhou_00000": {
+				"color": [
+					{ "time": 0.7667, "color": "ffffff7f" },
+					{ "time": 1.1, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 0.7667, "name": "effect/skill/qiliu_shenhou/qiliu_shenhou_00000" },
+					{ "time": 0.8333, "name": "effect/skill/qiliu_shenhou/qiliu_shenhou_00001" },
+					{ "time": 0.9, "name": "effect/skill/qiliu_shenhou/qiliu_shenhou_00002" },
+					{ "time": 0.9667, "name": "effect/skill/qiliu_shenhou/qiliu_shenhou_00003" },
+					{ "time": 1.0333, "name": "effect/skill/qiliu_shenhou/qiliu_shenhou_00004" },
+					{ "time": 1.1, "name": null }
+				]
+			},
+			"effect/skill/qiliu_shenhou/qiliu_shenhou_0": {
+				"color": [
+					{ "time": 0.9667, "color": "ffffff7f" },
+					{ "time": 1.3, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 0.9667, "name": "effect/skill/qiliu_shenhou/qiliu_shenhou_00000" },
+					{ "time": 1.0333, "name": "effect/skill/qiliu_shenhou/qiliu_shenhou_00001" },
+					{ "time": 1.1, "name": "effect/skill/qiliu_shenhou/qiliu_shenhou_00002" },
+					{ "time": 1.1667, "name": "effect/skill/qiliu_shenhou/qiliu_shenhou_00003" },
+					{ "time": 1.2333, "name": "effect/skill/qiliu_shenhou/qiliu_shenhou_00004" },
+					{ "time": 1.3, "name": null }
+				]
+			},
+			"effect/skill/shitou/shitou_00000": {
+				"attachment": [
+					{ "time": 1.1, "name": "effect/skill/shitou/shitou_00000" },
+					{ "time": 1.1333, "name": "effect/skill/shitou/shitou_00001" },
+					{ "time": 1.1667, "name": "effect/skill/shitou/shitou_00002" },
+					{ "time": 1.2, "name": "effect/skill/shitou/shitou_00003" },
+					{ "time": 1.2333, "name": "effect/skill/shitou/shitou_00004" },
+					{ "time": 1.2667, "name": "effect/skill/shitou/shitou_00005" },
+					{ "time": 1.3, "name": "effect/skill/shitou/shitou_00006" },
+					{ "time": 1.3333, "name": "effect/skill/shitou/shitou_00007" },
+					{ "time": 1.3667, "name": "effect/skill/shitou/shitou_00008" },
+					{ "time": 1.4, "name": null }
+				]
+			},
+			"effect/skill/suduxian/suduxian_00000": {
+				"attachment": [
+					{ "time": 0.6, "name": "effect/skill/suduxian/suduxian_00000" },
+					{ "time": 0.6333, "name": "effect/skill/suduxian/suduxian_00001" },
+					{ "time": 0.6667, "name": "effect/skill/suduxian/suduxian_00002" },
+					{ "time": 0.7, "name": "effect/skill/suduxian/suduxian_00003" },
+					{ "time": 0.7333, "name": "effect/skill/suduxian/suduxian_00004" },
+					{ "time": 0.7667, "name": "effect/skill/suduxian/suduxian_00005" },
+					{ "time": 0.8, "name": null }
+				]
+			},
+			"effect/skill/yan_huan/yan_huan_00000": {
+				"attachment": [
+					{ "time": 0.6333, "name": "effect/skill/yan_huan/yan_huan_00000" },
+					{ "time": 0.7, "name": "effect/skill/yan_huan/yan_huan_00001" },
+					{ "time": 0.7667, "name": "effect/skill/yan_huan/yan_huan_00002" },
+					{ "time": 0.8333, "name": "effect/skill/yan_huan/yan_huan_00003" },
+					{ "time": 0.8667, "name": null },
+					{ "time": 0.9667, "name": "effect/skill/yan_huan/yan_huan_00000" },
+					{ "time": 1.0333, "name": "effect/skill/yan_huan/yan_huan_00001" },
+					{ "time": 1.1, "name": "effect/skill/yan_huan/yan_huan_00002" },
+					{ "time": 1.1667, "name": "effect/skill/yan_huan/yan_huan_00003" },
+					{ "time": 1.2, "name": null }
+				]
+			},
+			"effect/skill/yan_huan/yan_huan_0": {
+				"attachment": [
+					{ "time": 0.7667, "name": "effect/skill/yan_huan/yan_huan_00000" },
+					{ "time": 0.8333, "name": "effect/skill/yan_huan/yan_huan_00001" },
+					{ "time": 0.9, "name": "effect/skill/yan_huan/yan_huan_00002" },
+					{ "time": 0.9667, "name": "effect/skill/yan_huan/yan_huan_00003" },
+					{ "time": 1, "name": null },
+					{ "time": 1.1667, "name": "effect/skill/yan_huan/yan_huan_00000" },
+					{ "time": 1.2333, "name": "effect/skill/yan_huan/yan_huan_00001" },
+					{ "time": 1.3, "name": "effect/skill/yan_huan/yan_huan_00002" },
+					{ "time": 1.3667, "name": "effect/skill/yan_huan/yan_huan_00003" },
+					{ "time": 1.4, "name": null }
+				]
+			},
+			"effect/skill/yan_jiaodi/yan_jiaodi_00000": {
+				"attachment": [
+					{ "time": 0.5333, "name": "effect/skill/yan_jiaodi/yan_jiaodi_00000" },
+					{ "time": 0.5667, "name": "effect/skill/yan_jiaodi/yan_jiaodi_00001" },
+					{ "time": 0.6, "name": "effect/skill/yan_jiaodi/yan_jiaodi_00002" },
+					{ "time": 0.6333, "name": "effect/skill/yan_jiaodi/yan_jiaodi_00003" },
+					{ "time": 0.6667, "name": "effect/skill/yan_jiaodi/yan_jiaodi_00004" },
+					{ "time": 0.7, "name": "effect/skill/yan_jiaodi/yan_jiaodi_00005" },
+					{ "time": 0.7333, "name": "effect/skill/yan_jiaodi/yan_jiaodi_00006" },
+					{ "time": 0.7667, "name": null }
+				]
+			}
+		},
+		"bones": {
+			"root": {
+				"rotate": [
+					{ "time": 0, "angle": 0, "curve": "stepped" },
+					{ "time": 1.9667, "angle": 0, "curve": "stepped" },
+					{ "time": 2.1, "angle": 0 }
+				],
+				"translate": [
+					{ "time": 0, "x": 0, "y": 0, "curve": "stepped" },
+					{ "time": 1.9667, "x": 0, "y": 0, "curve": "stepped" },
+					{ "time": 2.1, "x": 0, "y": 0 }
+				]
+			},
+			"baozha": {
+				"rotate": [
+					{ "time": 1.1667, "angle": 0 }
+				],
+				"translate": [
+					{ "time": 1.1667, "x": 912.99, "y": 270.22 }
+				],
+				"scale": [
+					{ "time": 1.1667, "x": 3.289, "y": 3.289 }
+				]
+			},
+			"di_yan1": {
+				"translate": [
+					{ "time": 0.5333, "x": -137.34, "y": 4.29 }
+				],
+				"scale": [
+					{ "time": 0.5333, "x": 3, "y": 3 }
+				]
+			},
+			"di_yan2": {
+				"translate": [
+					{ "time": 0.8, "x": 925, "y": 28, "curve": "stepped" },
+					{ "time": 1, "x": 925, "y": 28 }
+				],
+				"scale": [
+					{ "time": 0.8, "x": 1.5, "y": 1.5 },
+					{ "time": 0.9333, "x": 2.5, "y": 2.5, "curve": "stepped" },
+					{ "time": 0.9667, "x": 1.5, "y": 1.5 },
+					{ "time": 1.1, "x": 2.5, "y": 2.5, "curve": "stepped" },
+					{ "time": 1.1333, "x": 2, "y": 2 }
+				]
+			},
+			"di_yan3": {
+				"translate": [
+					{ "time": 0.8667, "x": 928.62, "y": 26.46 }
+				],
+				"scale": [
+					{ "time": 0.8667, "x": 1.5, "y": 1.5 },
+					{ "time": 1, "x": 3, "y": 2, "curve": "stepped" },
+					{ "time": 1.0333, "x": 1.5, "y": 1.5 },
+					{ "time": 1.1667, "x": 3, "y": 2 }
+				]
+			},
+			"juqi": {
+				"rotate": [
+					{ "time": 0.0667, "angle": 0 }
+				],
+				"translate": [
+					{ "time": 0.0667, "x": -315.41, "y": 208.98 }
+				],
+				"scale": [
+					{ "time": 0.0667, "x": 1, "y": 1 }
+				]
+			},
+			"juqi2": {
+				"rotate": [
+					{ "time": 0.0667, "angle": -144.15 }
+				],
+				"translate": [
+					{ "time": 0.0667, "x": 15.55, "y": 257.31 }
+				],
+				"scale": [
+					{ "time": 0.0667, "x": 1, "y": 1 }
+				]
+			},
+			"juqi3": {
+				"rotate": [
+					{ "time": 0.0667, "angle": 129.97 }
+				],
+				"translate": [
+					{ "time": 0.0667, "x": -92.06, "y": 20.81 }
+				],
+				"scale": [
+					{ "time": 0.0667, "x": 1, "y": 1 }
+				]
+			},
+			"lan_yanwu": {
+				"translate": [
+					{ "time": 1.2333, "x": 954, "y": 144.2 }
+				],
+				"scale": [
+					{ "time": 1.2333, "x": 4, "y": 4 }
+				]
+			},
+			"lxw": {
+				"rotate": [
+					{ "time": 0.0667, "angle": 0 }
+				],
+				"translate": [
+					{ "time": 0.0667, "x": -122.94, "y": 152.99, "curve": "stepped" },
+					{ "time": 0.5, "x": -122.94, "y": 152.99 },
+					{ "time": 0.5667, "x": -88.36, "y": 193.67 },
+					{ "time": 0.7, "x": 228.38, "y": 179.43 },
+					{ "time": 0.7333, "x": 356.52, "y": 179.43 },
+					{ "time": 0.7667, "x": 698.78, "y": 172.69 },
+					{ "time": 0.8, "x": 898.74, "y": 172.69 }
+				],
+				"scale": [
+					{ "time": 0.0667, "x": 0.141, "y": 0.141 },
+					{ "time": 0.5, "x": 0.555, "y": 0.555 }
+				]
+			},
+			"qiliu_lxw": {
+				"translate": [
+					{ "time": 0.7333, "x": 296.81, "y": 184.23 },
+					{ "time": 0.7667, "x": 606.43, "y": 184.23 },
+					{ "time": 0.8, "x": 732.58, "y": 184.23 }
+				],
+				"scale": [
+					{ "time": 0.7333, "x": 1.166, "y": 1.166 },
+					{ "time": 0.8, "x": 2, "y": 2 }
+				]
+			},
+			"qiliu_shenhou": {
+				"translate": [
+					{ "time": 0.7667, "x": 693.16, "y": 250.11 },
+					{ "time": 1.0333, "x": 628, "y": 250.11 }
+				],
+				"scale": [
+					{ "time": 0.7667, "x": 1.3, "y": 1.3 },
+					{ "time": 1.0333, "x": 1.6, "y": 1.6 }
+				]
+			},
+			"qiliu_shenhou2": {
+				"translate": [
+					{ "time": 0.9667, "x": 677.62, "y": 253.5 },
+					{ "time": 1.2333, "x": 603.94, "y": 253.5 }
+				],
+				"scale": [
+					{ "time": 0.9667, "x": 1.3, "y": 1.3 },
+					{ "time": 1.2333, "x": 1.6, "y": 1.6 }
+				]
+			},
+			"shitou": {
+				"translate": [
+					{ "time": 1.1, "x": 693.79, "y": 152.89 }
+				],
+				"scale": [
+					{ "time": 1.1, "x": 3, "y": 3 }
+				]
+			},
+			"suduxian": {
+				"translate": [
+					{ "time": 0.6, "x": -194.01, "y": 231.78 }
+				],
+				"scale": [
+					{ "time": 0.6, "x": 2, "y": 3 },
+					{ "time": 0.7667, "x": 3, "y": 3 }
+				]
+			},
+			"yan_huan": {
+				"translate": [
+					{ "time": 0.6333, "x": -75.85, "y": 151.7 },
+					{ "time": 0.8667, "x": -303.81, "y": 207.47, "curve": "stepped" },
+					{ "time": 0.9667, "x": 537.67, "y": 169.7 },
+					{ "time": 1.2, "x": 273.67, "y": 199.7 }
+				],
+				"scale": [
+					{ "time": 0.6333, "x": 3, "y": 3 },
+					{ "time": 0.8667, "x": 4, "y": 4, "curve": "stepped" },
+					{ "time": 0.9667, "x": 3, "y": 3 },
+					{ "time": 1.2, "x": 4, "y": 4 }
+				]
+			},
+			"yan_jiaodi": {
+				"rotate": [
+					{ "time": 0.5333, "angle": 0 }
+				],
+				"translate": [
+					{ "time": 0.5333, "x": -365.38, "y": 187.05 }
+				],
+				"scale": [
+					{ "time": 0.5333, "x": -2.5, "y": 2.5 }
+				]
+			},
+			"dilie": {
+				"translate": [
+					{ "time": 1.3, "x": 906.25, "y": -21.75 }
+				],
+				"scale": [
+					{ "time": 1.3, "x": 2, "y": 2 }
+				]
+			},
+			"bai": {
+				"translate": [
+					{ "time": 1.1667, "x": 0, "y": 0 }
+				],
+				"scale": [
+					{ "time": 1.1667, "x": 30, "y": 30 }
+				]
+			},
+			"yan_huan2": {
+				"translate": [
+					{ "time": 0.7667, "x": 537.67, "y": 169.7 },
+					{ "time": 1, "x": 273.67, "y": 199.7, "curve": "stepped" },
+					{ "time": 1.1667, "x": 537.67, "y": 169.7 },
+					{ "time": 1.4, "x": 273.67, "y": 199.7 }
+				],
+				"scale": [
+					{ "time": 0.7667, "x": 3, "y": 3 },
+					{ "time": 1, "x": 4, "y": 4, "curve": "stepped" },
+					{ "time": 1.1667, "x": 3, "y": 3 },
+					{ "time": 1.4, "x": 4, "y": 4 }
+				]
+			},
+			"glow_bai": {
+				"translate": [
+					{ "time": 1.1667, "x": 877.63, "y": 170.49 },
+					{ "time": 1.2333, "x": 932.06, "y": 246.09 }
+				],
+				"scale": [
+					{ "time": 1.1667, "x": 1.855, "y": 1.855 },
+					{ "time": 1.2333, "x": 6.39, "y": 6.39 },
+					{ "time": 1.2667, "x": 8, "y": 8 }
+				]
+			},
+			"glow_lan2": {
+				"translate": [
+					{ "time": 1.2333, "x": 945.66, "y": 231.07 }
+				],
+				"scale": [
+					{ "time": 1.2333, "x": 7, "y": 7 },
+					{ "time": 1.4667, "x": 12, "y": 12 }
+				]
+			},
+			"glow_lan1": {
+				"translate": [
+					{ "time": 1.2333, "x": 911.76, "y": 242.78 }
+				],
+				"scale": [
+					{ "time": 1.2333, "x": 4, "y": 4 },
+					{ "time": 1.4, "x": 6, "y": 6 }
+				]
+			}
+		},
+		"drawOrder": [
+			{ "time": 0.6 },
+			{ "time": 0.8 },
+			{ "time": 1.1667 }
+		]
+	},
+	"animation_2": {
+		"slots": {
+			"effect/skill/bai": {
+				"color": [
+					{
+						"time": 1.1667,
+						"color": "ffffff00",
+						"curve": [ 0, 0.05, 0.75, 1 ]
+					},
+					{ "time": 1.2333, "color": "ffffff51", "curve": "stepped" },
+					{
+						"time": 1.2667,
+						"color": "ffffff51",
+						"curve": [ 0.25, 0, 1, 0.95 ]
+					},
+					{ "time": 1.3333, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 1.1667, "name": "effect/skill/bai" }
+				]
+			},
+			"effect/skill/baozha/baozha_00035": {
+				"attachment": [
+					{ "time": 1.1667, "name": "effect/skill/baozha/baozha_00035" },
+					{ "time": 1.2, "name": "effect/skill/baozha/baozha_00036" },
+					{ "time": 1.2333, "name": "effect/skill/baozha/baozha_00037" },
+					{ "time": 1.2667, "name": "effect/skill/baozha/baozha_00038" },
+					{ "time": 1.3, "name": "effect/skill/baozha/baozha_00039" },
+					{ "time": 1.3333, "name": "effect/skill/baozha/baozha_00040" },
+					{ "time": 1.3667, "name": "effect/skill/baozha/baozha_00041" },
+					{ "time": 1.4, "name": "effect/skill/baozha/baozha_00042" },
+					{ "time": 1.4333, "name": "effect/skill/baozha/baozha_00043" },
+					{ "time": 1.4667, "name": "effect/skill/baozha/baozha_00044" },
+					{ "time": 1.5, "name": "effect/skill/baozha/baozha_00045" },
+					{ "time": 1.5333, "name": "effect/skill/baozha/baozha_00046" },
+					{ "time": 1.5667, "name": "effect/skill/baozha/baozha_00047" },
+					{ "time": 1.6, "name": "effect/skill/baozha/baozha_00048" },
+					{ "time": 1.6333, "name": "effect/skill/baozha/baozha_00049" },
+					{ "time": 1.6667, "name": "effect/skill/baozha/baozha_00050" },
+					{ "time": 1.7, "name": null }
+				]
+			},
+			"effect/skill/di_yan1/di_yan1_00000": {
+				"attachment": [
+					{ "time": 0.5333, "name": null },
+					{ "time": 0.5667, "name": null },
+					{ "time": 0.6, "name": null },
+					{ "time": 0.6333, "name": null },
+					{ "time": 0.6667, "name": null }
+				]
+			},
+			"effect/skill/di_yan2/di_yan2_00000": {
+				"attachment": [
+					{ "time": 0.8, "name": null },
+					{ "time": 0.8333, "name": null },
+					{ "time": 0.8667, "name": null },
+					{ "time": 0.9, "name": null },
+					{ "time": 0.9333, "name": null },
+					{ "time": 0.9667, "name": null },
+					{ "time": 1, "name": null },
+					{ "time": 1.0333, "name": null },
+					{ "time": 1.0667, "name": null },
+					{ "time": 1.1, "name": null },
+					{ "time": 1.1333, "name": null }
+				]
+			},
+			"effect/skill/di_yan3/di_yan3_00000": {
+				"attachment": [
+					{ "time": 0.8667, "name": null },
+					{ "time": 0.9, "name": null },
+					{ "time": 0.9333, "name": null },
+					{ "time": 0.9667, "name": null },
+					{ "time": 1, "name": null },
+					{ "time": 1.0333, "name": null },
+					{ "time": 1.0667, "name": null },
+					{ "time": 1.1, "name": null },
+					{ "time": 1.1333, "name": null },
+					{ "time": 1.1667, "name": null },
+					{ "time": 1.2, "name": null }
+				]
+			},
+			"effect/skill/dilie_039": {
+				"color": [
+					{ "time": 1.5, "color": "ffffffff" },
+					{ "time": 1.8667, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 1.3, "name": null },
+					{ "time": 1.8667, "name": null }
+				]
+			},
+			"effect/skill/glow_bai/glow_bai_00000": {
+				"attachment": [
+					{ "time": 1.1667, "name": "effect/skill/glow_bai/glow_bai_00000" },
+					{ "time": 1.3, "name": null }
+				]
+			},
+			"effect/skill/glow_lan1/glow_lan1_00000": {
+				"color": [
+					{ "time": 1.2333, "color": "ffffffff" },
+					{ "time": 1.4, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 1.2333, "name": "effect/skill/glow_lan1/glow_lan1_00000" },
+					{ "time": 1.4, "name": null }
+				]
+			},
+			"effect/skill/glow_lan2/glow_lan2_00000": {
+				"color": [
+					{ "time": 1.3, "color": "ffffffff" },
+					{ "time": 1.4667, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 1.2333, "name": "effect/skill/glow_lan2/glow_lan2_00000" },
+					{ "time": 1.4667, "name": null }
+				]
+			},
+			"effect/skill/juqi/juqi_00000": {
+				"attachment": [
+					{ "time": 0.0667, "name": "effect/skill/juqi/juqi_00000" },
+					{ "time": 0.1, "name": "effect/skill/juqi/juqi_00001" },
+					{ "time": 0.1333, "name": "effect/skill/juqi/juqi_00002" },
+					{ "time": 0.1667, "name": "effect/skill/juqi/juqi_00003" },
+					{ "time": 0.2, "name": "effect/skill/juqi/juqi_00004" },
+					{ "time": 0.2333, "name": "effect/skill/juqi/juqi_00005" },
+					{ "time": 0.2667, "name": "effect/skill/juqi/juqi_00006" },
+					{ "time": 0.3, "name": "effect/skill/juqi/juqi_00007" },
+					{ "time": 0.3333, "name": "effect/skill/juqi/juqi_00008" },
+					{ "time": 0.3667, "name": "effect/skill/juqi/juqi_00009" },
+					{ "time": 0.4, "name": null },
+					{ "time": 0.8, "name": "effect/skill/juqi/juqi_00000" },
+					{ "time": 0.8333, "name": "effect/skill/juqi/juqi_00001" },
+					{ "time": 0.8667, "name": "effect/skill/juqi/juqi_00002" },
+					{ "time": 0.9, "name": "effect/skill/juqi/juqi_00003" },
+					{ "time": 0.9333, "name": "effect/skill/juqi/juqi_00004" },
+					{ "time": 0.9667, "name": "effect/skill/juqi/juqi_00005" },
+					{ "time": 1, "name": "effect/skill/juqi/juqi_00006" },
+					{ "time": 1.0333, "name": "effect/skill/juqi/juqi_00007" },
+					{ "time": 1.0667, "name": "effect/skill/juqi/juqi_00008" },
+					{ "time": 1.1, "name": "effect/skill/juqi/juqi_00009" },
+					{ "time": 1.1333, "name": null }
+				]
+			},
+			"effect/skill/juqi/juqi_0": {
+				"attachment": [
+					{ "time": 0.0667, "name": "effect/skill/juqi/juqi_00000" },
+					{ "time": 0.1, "name": "effect/skill/juqi/juqi_00001" },
+					{ "time": 0.1333, "name": "effect/skill/juqi/juqi_00002" },
+					{ "time": 0.1667, "name": "effect/skill/juqi/juqi_00003" },
+					{ "time": 0.2, "name": "effect/skill/juqi/juqi_00004" },
+					{ "time": 0.2333, "name": "effect/skill/juqi/juqi_00005" },
+					{ "time": 0.2667, "name": "effect/skill/juqi/juqi_00006" },
+					{ "time": 0.3, "name": "effect/skill/juqi/juqi_00007" },
+					{ "time": 0.3333, "name": "effect/skill/juqi/juqi_00008" },
+					{ "time": 0.3667, "name": "effect/skill/juqi/juqi_00009" },
+					{ "time": 0.4, "name": null },
+					{ "time": 0.9, "name": "effect/skill/juqi/juqi_00000" },
+					{ "time": 0.9333, "name": "effect/skill/juqi/juqi_00001" },
+					{ "time": 0.9667, "name": "effect/skill/juqi/juqi_00002" },
+					{ "time": 1, "name": "effect/skill/juqi/juqi_00003" },
+					{ "time": 1.0333, "name": "effect/skill/juqi/juqi_00004" },
+					{ "time": 1.0667, "name": "effect/skill/juqi/juqi_00005" },
+					{ "time": 1.1, "name": "effect/skill/juqi/juqi_00006" },
+					{ "time": 1.1333, "name": "effect/skill/juqi/juqi_00007" },
+					{ "time": 1.1667, "name": "effect/skill/juqi/juqi_00008" },
+					{ "time": 1.2, "name": "effect/skill/juqi/juqi_00009" },
+					{ "time": 1.2333, "name": null }
+				]
+			},
+			"effect/skill/juqi/juqi_1": {
+				"attachment": [
+					{ "time": 0.0667, "name": "effect/skill/juqi/juqi_00000" },
+					{ "time": 0.1, "name": "effect/skill/juqi/juqi_00001" },
+					{ "time": 0.1333, "name": "effect/skill/juqi/juqi_00002" },
+					{ "time": 0.1667, "name": "effect/skill/juqi/juqi_00003" },
+					{ "time": 0.2, "name": "effect/skill/juqi/juqi_00004" },
+					{ "time": 0.2333, "name": "effect/skill/juqi/juqi_00005" },
+					{ "time": 0.2667, "name": "effect/skill/juqi/juqi_00006" },
+					{ "time": 0.3, "name": "effect/skill/juqi/juqi_00007" },
+					{ "time": 0.3333, "name": "effect/skill/juqi/juqi_00008" },
+					{ "time": 0.3667, "name": "effect/skill/juqi/juqi_00009" },
+					{ "time": 0.4, "name": null },
+					{ "time": 1, "name": "effect/skill/juqi/juqi_00000" },
+					{ "time": 1.0333, "name": "effect/skill/juqi/juqi_00001" },
+					{ "time": 1.0667, "name": "effect/skill/juqi/juqi_00002" },
+					{ "time": 1.1, "name": "effect/skill/juqi/juqi_00003" },
+					{ "time": 1.1333, "name": "effect/skill/juqi/juqi_00004" },
+					{ "time": 1.1667, "name": "effect/skill/juqi/juqi_00005" },
+					{ "time": 1.2, "name": "effect/skill/juqi/juqi_00006" },
+					{ "time": 1.2333, "name": "effect/skill/juqi/juqi_00007" },
+					{ "time": 1.2667, "name": "effect/skill/juqi/juqi_00008" },
+					{ "time": 1.3, "name": "effect/skill/juqi/juqi_00009" },
+					{ "time": 1.3333, "name": null }
+				]
+			},
+			"effect/skill/lan_yanwu/lan_yanwu_00001": {
+				"attachment": [
+					{ "time": 1.2333, "name": "effect/skill/lan_yanwu/lan_yanwu_00001" },
+					{ "time": 1.2667, "name": "effect/skill/lan_yanwu/lan_yanwu_00002" },
+					{ "time": 1.3, "name": "effect/skill/lan_yanwu/lan_yanwu_00003" },
+					{ "time": 1.3333, "name": "effect/skill/lan_yanwu/lan_yanwu_00004" },
+					{ "time": 1.3667, "name": "effect/skill/lan_yanwu/lan_yanwu_00005" },
+					{ "time": 1.4, "name": "effect/skill/lan_yanwu/lan_yanwu_00006" },
+					{ "time": 1.4333, "name": "effect/skill/lan_yanwu/lan_yanwu_00007" },
+					{ "time": 1.4667, "name": "effect/skill/lan_yanwu/lan_yanwu_00008" },
+					{ "time": 1.5, "name": "effect/skill/lan_yanwu/lan_yanwu_00009" },
+					{ "time": 1.5333, "name": "effect/skill/lan_yanwu/lan_yanwu_00010" },
+					{ "time": 1.5667, "name": "effect/skill/lan_yanwu/lan_yanwu_00011" },
+					{ "time": 1.6, "name": "effect/skill/lan_yanwu/lan_yanwu_00012" },
+					{ "time": 1.6333, "name": null }
+				]
+			},
+			"effect/skill/lxw/lxw_00000": {
+				"attachment": [
+					{ "time": 0.0667, "name": "effect/skill/lxw/lxw_00000" },
+					{ "time": 0.1, "name": "effect/skill/lxw/lxw_00001" },
+					{ "time": 0.1333, "name": "effect/skill/lxw/lxw_00002" },
+					{ "time": 0.1667, "name": "effect/skill/lxw/lxw_00003" },
+					{ "time": 0.2, "name": "effect/skill/lxw/lxw_00004" },
+					{ "time": 0.2333, "name": "effect/skill/lxw/lxw_00005" },
+					{ "time": 0.2667, "name": "effect/skill/lxw/lxw_00006" },
+					{ "time": 0.3, "name": "effect/skill/lxw/lxw_00007" },
+					{ "time": 0.3333, "name": "effect/skill/lxw/lxw_00008" },
+					{ "time": 0.3667, "name": "effect/skill/lxw/lxw_00009" },
+					{ "time": 0.4, "name": "effect/skill/lxw/lxw_00010" },
+					{ "time": 0.4333, "name": "effect/skill/lxw/lxw_00011" },
+					{ "time": 0.4667, "name": "effect/skill/lxw/lxw_00012" },
+					{ "time": 0.5, "name": "effect/skill/lxw/lxw_00013" },
+					{ "time": 0.5333, "name": "effect/skill/lxw/lxw_00014" },
+					{ "time": 0.5667, "name": "effect/skill/lxw/lxw_00015" },
+					{ "time": 0.6, "name": "effect/skill/lxw/lxw_00016" },
+					{ "time": 0.6333, "name": "effect/skill/lxw/lxw_00017" },
+					{ "time": 0.6667, "name": "effect/skill/lxw/lxw_00018" },
+					{ "time": 0.7, "name": "effect/skill/lxw/lxw_00019" },
+					{ "time": 0.7333, "name": "effect/skill/lxw/lxw_00020" },
+					{ "time": 0.7667, "name": "effect/skill/lxw/lxw_00021" },
+					{ "time": 0.8, "name": "effect/skill/lxw/lxw_00022" },
+					{ "time": 0.8333, "name": "effect/skill/lxw/lxw_00023" },
+					{ "time": 0.8667, "name": "effect/skill/lxw/lxw_00000" },
+					{ "time": 0.9, "name": "effect/skill/lxw/lxw_00001" },
+					{ "time": 0.9333, "name": "effect/skill/lxw/lxw_00002" },
+					{ "time": 0.9667, "name": "effect/skill/lxw/lxw_00003" },
+					{ "time": 1, "name": "effect/skill/lxw/lxw_00004" },
+					{ "time": 1.0333, "name": "effect/skill/lxw/lxw_00005" },
+					{ "time": 1.0667, "name": "effect/skill/lxw/lxw_00006" },
+					{ "time": 1.1, "name": "effect/skill/lxw/lxw_00007" },
+					{ "time": 1.1333, "name": "effect/skill/lxw/lxw_00008" },
+					{ "time": 1.1667, "name": "effect/skill/lxw/lxw_00009" },
+					{ "time": 1.2, "name": null }
+				]
+			},
+			"effect/skill/qiliu_lxw/qiliu_lxw_00000": {
+				"attachment": [
+					{ "time": 0.7333, "name": "effect/skill/qiliu_lxw/qiliu_lxw_00000" },
+					{ "time": 0.7667, "name": "effect/skill/qiliu_lxw/qiliu_lxw_00001" },
+					{ "time": 0.8, "name": "effect/skill/qiliu_lxw/qiliu_lxw_00002" },
+					{ "time": 0.8333, "name": "effect/skill/qiliu_lxw/qiliu_lxw_00003" },
+					{ "time": 0.8667, "name": "effect/skill/qiliu_lxw/qiliu_lxw_00004" },
+					{ "time": 0.9, "name": "effect/skill/qiliu_lxw/qiliu_lxw_00005" },
+					{ "time": 0.9333, "name": "effect/skill/qiliu_lxw/qiliu_lxw_00006" },
+					{ "time": 0.9667, "name": "effect/skill/qiliu_lxw/qiliu_lxw_00007" },
+					{ "time": 1, "name": "effect/skill/qiliu_lxw/qiliu_lxw_00008" },
+					{ "time": 1.0333, "name": "effect/skill/qiliu_lxw/qiliu_lxw_00009" },
+					{ "time": 1.0667, "name": "effect/skill/qiliu_lxw/qiliu_lxw_00010" },
+					{ "time": 1.1, "name": "effect/skill/qiliu_lxw/qiliu_lxw_00000" },
+					{ "time": 1.1333, "name": "effect/skill/qiliu_lxw/qiliu_lxw_00001" },
+					{ "time": 1.1667, "name": "effect/skill/qiliu_lxw/qiliu_lxw_00002" },
+					{ "time": 1.2, "name": null }
+				]
+			},
+			"effect/skill/qiliu_shenhou/qiliu_shenhou_00000": {
+				"color": [
+					{ "time": 0.7667, "color": "ffffff7f" },
+					{ "time": 1.1, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 0.7667, "name": "effect/skill/qiliu_shenhou/qiliu_shenhou_00000" },
+					{ "time": 0.8333, "name": "effect/skill/qiliu_shenhou/qiliu_shenhou_00001" },
+					{ "time": 0.9, "name": "effect/skill/qiliu_shenhou/qiliu_shenhou_00002" },
+					{ "time": 0.9667, "name": "effect/skill/qiliu_shenhou/qiliu_shenhou_00003" },
+					{ "time": 1.0333, "name": "effect/skill/qiliu_shenhou/qiliu_shenhou_00004" },
+					{ "time": 1.1, "name": null }
+				]
+			},
+			"effect/skill/qiliu_shenhou/qiliu_shenhou_0": {
+				"color": [
+					{ "time": 0.9667, "color": "ffffff7f" },
+					{ "time": 1.3, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 0.9667, "name": "effect/skill/qiliu_shenhou/qiliu_shenhou_00000" },
+					{ "time": 1.0333, "name": "effect/skill/qiliu_shenhou/qiliu_shenhou_00001" },
+					{ "time": 1.1, "name": "effect/skill/qiliu_shenhou/qiliu_shenhou_00002" },
+					{ "time": 1.1667, "name": "effect/skill/qiliu_shenhou/qiliu_shenhou_00003" },
+					{ "time": 1.2333, "name": "effect/skill/qiliu_shenhou/qiliu_shenhou_00004" },
+					{ "time": 1.3, "name": null }
+				]
+			},
+			"effect/skill/shitou/shitou_00000": {
+				"attachment": [
+					{ "time": 1.1, "name": "effect/skill/shitou/shitou_00000" },
+					{ "time": 1.1333, "name": "effect/skill/shitou/shitou_00001" },
+					{ "time": 1.1667, "name": "effect/skill/shitou/shitou_00002" },
+					{ "time": 1.2, "name": "effect/skill/shitou/shitou_00003" },
+					{ "time": 1.2333, "name": "effect/skill/shitou/shitou_00004" },
+					{ "time": 1.2667, "name": "effect/skill/shitou/shitou_00005" },
+					{ "time": 1.3, "name": "effect/skill/shitou/shitou_00006" },
+					{ "time": 1.3333, "name": "effect/skill/shitou/shitou_00007" },
+					{ "time": 1.3667, "name": "effect/skill/shitou/shitou_00008" },
+					{ "time": 1.4, "name": null }
+				]
+			},
+			"effect/skill/suduxian/suduxian_00000": {
+				"attachment": [
+					{ "time": 0.6, "name": "effect/skill/suduxian/suduxian_00000" },
+					{ "time": 0.6333, "name": "effect/skill/suduxian/suduxian_00001" },
+					{ "time": 0.6667, "name": "effect/skill/suduxian/suduxian_00002" },
+					{ "time": 0.7, "name": "effect/skill/suduxian/suduxian_00003" },
+					{ "time": 0.7333, "name": "effect/skill/suduxian/suduxian_00004" },
+					{ "time": 0.7667, "name": "effect/skill/suduxian/suduxian_00005" },
+					{ "time": 0.8, "name": null }
+				]
+			},
+			"effect/skill/yan_huan/yan_huan_00000": {
+				"attachment": [
+					{ "time": 0.6333, "name": "effect/skill/yan_huan/yan_huan_00000" },
+					{ "time": 0.7, "name": "effect/skill/yan_huan/yan_huan_00001" },
+					{ "time": 0.7667, "name": "effect/skill/yan_huan/yan_huan_00002" },
+					{ "time": 0.8333, "name": "effect/skill/yan_huan/yan_huan_00003" },
+					{ "time": 0.8667, "name": null },
+					{ "time": 0.9667, "name": "effect/skill/yan_huan/yan_huan_00000" },
+					{ "time": 1.0333, "name": "effect/skill/yan_huan/yan_huan_00001" },
+					{ "time": 1.1, "name": "effect/skill/yan_huan/yan_huan_00002" },
+					{ "time": 1.1667, "name": "effect/skill/yan_huan/yan_huan_00003" },
+					{ "time": 1.2, "name": null }
+				]
+			},
+			"effect/skill/yan_huan/yan_huan_0": {
+				"attachment": [
+					{ "time": 0.7667, "name": "effect/skill/yan_huan/yan_huan_00000" },
+					{ "time": 0.8333, "name": "effect/skill/yan_huan/yan_huan_00001" },
+					{ "time": 0.9, "name": "effect/skill/yan_huan/yan_huan_00002" },
+					{ "time": 0.9667, "name": "effect/skill/yan_huan/yan_huan_00003" },
+					{ "time": 1, "name": null },
+					{ "time": 1.1667, "name": "effect/skill/yan_huan/yan_huan_00000" },
+					{ "time": 1.2333, "name": "effect/skill/yan_huan/yan_huan_00001" },
+					{ "time": 1.3, "name": "effect/skill/yan_huan/yan_huan_00002" },
+					{ "time": 1.3667, "name": "effect/skill/yan_huan/yan_huan_00003" },
+					{ "time": 1.4, "name": null }
+				]
+			},
+			"effect/skill/yan_jiaodi/yan_jiaodi_00000": {
+				"attachment": [
+					{ "time": 0.5333, "name": "effect/skill/yan_jiaodi/yan_jiaodi_00000" },
+					{ "time": 0.5667, "name": "effect/skill/yan_jiaodi/yan_jiaodi_00001" },
+					{ "time": 0.6, "name": "effect/skill/yan_jiaodi/yan_jiaodi_00002" },
+					{ "time": 0.6333, "name": "effect/skill/yan_jiaodi/yan_jiaodi_00003" },
+					{ "time": 0.6667, "name": "effect/skill/yan_jiaodi/yan_jiaodi_00004" },
+					{ "time": 0.7, "name": "effect/skill/yan_jiaodi/yan_jiaodi_00005" },
+					{ "time": 0.7333, "name": "effect/skill/yan_jiaodi/yan_jiaodi_00006" },
+					{ "time": 0.7667, "name": null }
+				]
+			}
+		},
+		"bones": {
+			"root": {
+				"rotate": [
+					{ "time": 0, "angle": 0, "curve": "stepped" },
+					{ "time": 1.9667, "angle": 0, "curve": "stepped" },
+					{ "time": 2.1, "angle": 0 }
+				],
+				"translate": [
+					{ "time": 0, "x": 0, "y": 0, "curve": "stepped" },
+					{ "time": 1.9667, "x": 0, "y": 0, "curve": "stepped" },
+					{ "time": 2.1, "x": 0, "y": 0 }
+				]
+			},
+			"baozha": {
+				"rotate": [
+					{ "time": 1.1667, "angle": 0 }
+				],
+				"translate": [
+					{ "time": 1.1667, "x": 912.99, "y": 270.22 }
+				],
+				"scale": [
+					{ "time": 1.1667, "x": 3.289, "y": 3.289 }
+				]
+			},
+			"di_yan1": {
+				"translate": [
+					{ "time": 0.5333, "x": -137.34, "y": 4.29 }
+				],
+				"scale": [
+					{ "time": 0.5333, "x": 3, "y": 3 }
+				]
+			},
+			"di_yan2": {
+				"rotate": [
+					{ "time": 0.8, "angle": 0 }
+				],
+				"translate": [
+					{ "time": 0.8, "x": 925, "y": 28, "curve": "stepped" },
+					{ "time": 1, "x": 925, "y": 28 }
+				],
+				"scale": [
+					{ "time": 0.8, "x": 1.5, "y": 1.5 },
+					{ "time": 0.9333, "x": 2.5, "y": 2.5, "curve": "stepped" },
+					{ "time": 0.9667, "x": 1.5, "y": 1.5 },
+					{ "time": 1.1, "x": 2.5, "y": 2.5, "curve": "stepped" },
+					{ "time": 1.1333, "x": 2, "y": 2 }
+				]
+			},
+			"di_yan3": {
+				"translate": [
+					{ "time": 0.8667, "x": 928.62, "y": 26.46 }
+				],
+				"scale": [
+					{ "time": 0.8667, "x": 1.5, "y": 1.5 },
+					{ "time": 1, "x": 3, "y": 2, "curve": "stepped" },
+					{ "time": 1.0333, "x": 1.5, "y": 1.5 },
+					{ "time": 1.1667, "x": 3, "y": 2 }
+				]
+			},
+			"juqi": {
+				"rotate": [
+					{ "time": 0.0667, "angle": 0, "curve": "stepped" },
+					{ "time": 0.8, "angle": 0 }
+				],
+				"translate": [
+					{ "time": 0.0667, "x": -315.41, "y": 208.98, "curve": "stepped" },
+					{ "time": 0.8, "x": 791.13, "y": 173.52 }
+				],
+				"scale": [
+					{ "time": 0.0667, "x": 1, "y": 1, "curve": "stepped" },
+					{ "time": 0.8, "x": 0.8, "y": 1.576 }
+				]
+			},
+			"juqi2": {
+				"rotate": [
+					{ "time": 0.0667, "angle": -144.15 },
+					{ "time": 0.9, "angle": -114.69 }
+				],
+				"translate": [
+					{ "time": 0.0667, "x": 15.55, "y": 257.31, "curve": "stepped" },
+					{ "time": 0.9, "x": 986.84, "y": 258.69 }
+				],
+				"scale": [
+					{ "time": 0.0667, "x": 1, "y": 1, "curve": "stepped" },
+					{ "time": 0.9, "x": 0.8, "y": 1.3 }
+				]
+			},
+			"juqi3": {
+				"rotate": [
+					{ "time": 0.0667, "angle": 129.97, "curve": "stepped" },
+					{ "time": 1, "angle": 88.36 }
+				],
+				"translate": [
+					{ "time": 0.0667, "x": -92.06, "y": 20.81, "curve": "stepped" },
+					{ "time": 1, "x": 875.21, "y": 27.09 }
+				],
+				"scale": [
+					{ "time": 0.0667, "x": 1, "y": 1, "curve": "stepped" },
+					{ "time": 1, "x": 0.8, "y": 1.3 }
+				]
+			},
+			"lan_yanwu": {
+				"translate": [
+					{ "time": 1.2333, "x": 954, "y": 144.2 }
+				],
+				"scale": [
+					{ "time": 1.2333, "x": 4, "y": 4 }
+				]
+			},
+			"lxw": {
+				"rotate": [
+					{ "time": 0.0667, "angle": 0 }
+				],
+				"translate": [
+					{ "time": 0.0667, "x": -122.94, "y": 152.99, "curve": "stepped" },
+					{ "time": 0.5, "x": -122.94, "y": 152.99 },
+					{ "time": 0.5667, "x": -88.36, "y": 193.67 },
+					{ "time": 0.7, "x": 228.38, "y": 179.43 },
+					{ "time": 0.7333, "x": 356.52, "y": 179.43 },
+					{ "time": 0.7667, "x": 698.78, "y": 172.69 },
+					{ "time": 0.8, "x": 898.74, "y": 172.69 }
+				],
+				"scale": [
+					{ "time": 0.0667, "x": 0.141, "y": 0.141 },
+					{ "time": 0.5, "x": 0.555, "y": 0.555 }
+				]
+			},
+			"qiliu_lxw": {
+				"translate": [
+					{ "time": 0.7333, "x": 296.81, "y": 184.23 },
+					{ "time": 0.7667, "x": 606.43, "y": 184.23 },
+					{ "time": 0.8, "x": 732.58, "y": 184.23 }
+				],
+				"scale": [
+					{ "time": 0.7333, "x": 1.166, "y": 1.166 },
+					{ "time": 0.8, "x": 2, "y": 2 }
+				]
+			},
+			"qiliu_shenhou": {
+				"translate": [
+					{ "time": 0.7667, "x": 693.16, "y": 250.11 },
+					{ "time": 1.0333, "x": 628, "y": 250.11 }
+				],
+				"scale": [
+					{ "time": 0.7667, "x": 1.3, "y": 1.3 },
+					{ "time": 1.0333, "x": 1.6, "y": 1.6 }
+				]
+			},
+			"qiliu_shenhou2": {
+				"translate": [
+					{ "time": 0.9667, "x": 677.62, "y": 253.5 },
+					{ "time": 1.2333, "x": 603.94, "y": 253.5 }
+				],
+				"scale": [
+					{ "time": 0.9667, "x": 1.3, "y": 1.3 },
+					{ "time": 1.2333, "x": 1.6, "y": 1.6 }
+				]
+			},
+			"shitou": {
+				"translate": [
+					{ "time": 1.1, "x": 693.79, "y": 152.89 }
+				],
+				"scale": [
+					{ "time": 1.1, "x": 3, "y": 3 }
+				]
+			},
+			"suduxian": {
+				"translate": [
+					{ "time": 0.6, "x": -194.01, "y": 231.78 }
+				],
+				"scale": [
+					{ "time": 0.6, "x": 2, "y": 3 },
+					{ "time": 0.7667, "x": 3, "y": 3 }
+				]
+			},
+			"yan_huan": {
+				"translate": [
+					{ "time": 0.6333, "x": -75.85, "y": 151.7 },
+					{ "time": 0.8667, "x": -303.81, "y": 207.47, "curve": "stepped" },
+					{ "time": 0.9667, "x": 537.67, "y": 169.7 },
+					{ "time": 1.2, "x": 273.67, "y": 199.7 }
+				],
+				"scale": [
+					{ "time": 0.6333, "x": 3, "y": 3 },
+					{ "time": 0.8667, "x": 4, "y": 4, "curve": "stepped" },
+					{ "time": 0.9667, "x": 3, "y": 3 },
+					{ "time": 1.2, "x": 4, "y": 4 }
+				]
+			},
+			"yan_jiaodi": {
+				"rotate": [
+					{ "time": 0.5333, "angle": 0 }
+				],
+				"translate": [
+					{ "time": 0.5333, "x": -365.38, "y": 187.05 }
+				],
+				"scale": [
+					{ "time": 0.5333, "x": -2.5, "y": 2.5 }
+				]
+			},
+			"dilie": {
+				"translate": [
+					{ "time": 1.3, "x": 906.25, "y": -21.75 }
+				],
+				"scale": [
+					{ "time": 1.3, "x": 2, "y": 2 }
+				]
+			},
+			"bai": {
+				"translate": [
+					{ "time": 1.1667, "x": 0, "y": 0 }
+				],
+				"scale": [
+					{ "time": 1.1667, "x": 30, "y": 30 }
+				]
+			},
+			"yan_huan2": {
+				"translate": [
+					{ "time": 0.7667, "x": 537.67, "y": 169.7 },
+					{ "time": 1, "x": 273.67, "y": 199.7, "curve": "stepped" },
+					{ "time": 1.1667, "x": 537.67, "y": 169.7 },
+					{ "time": 1.4, "x": 273.67, "y": 199.7 }
+				],
+				"scale": [
+					{ "time": 0.7667, "x": 3, "y": 3 },
+					{ "time": 1, "x": 4, "y": 4, "curve": "stepped" },
+					{ "time": 1.1667, "x": 3, "y": 3 },
+					{ "time": 1.4, "x": 4, "y": 4 }
+				]
+			},
+			"glow_bai": {
+				"translate": [
+					{ "time": 1.1667, "x": 877.63, "y": 170.49 },
+					{ "time": 1.2333, "x": 932.06, "y": 246.09 }
+				],
+				"scale": [
+					{ "time": 1.1667, "x": 1.855, "y": 1.855 },
+					{ "time": 1.2333, "x": 6.39, "y": 6.39 },
+					{ "time": 1.2667, "x": 8, "y": 8 }
+				]
+			},
+			"glow_lan2": {
+				"translate": [
+					{ "time": 1.2333, "x": 945.66, "y": 231.07 }
+				],
+				"scale": [
+					{ "time": 1.2333, "x": 7, "y": 7 },
+					{ "time": 1.4667, "x": 12, "y": 12 }
+				]
+			},
+			"glow_lan1": {
+				"translate": [
+					{ "time": 1.2333, "x": 911.76, "y": 242.78 }
+				],
+				"scale": [
+					{ "time": 1.2333, "x": 4, "y": 4 },
+					{ "time": 1.4, "x": 6, "y": 6 }
+				]
+			}
+		},
+		"drawOrder": [
+			{ "time": 0.6 },
+			{ "time": 0.8 },
+			{ "time": 1.1667 }
+		],
+		"events": [
+			{ "time": 1.1667, "name": "qishou_11_1_1" }
+		]
+	},
+	"animation_3": {
+		"slots": {
+			"effect/skill/bai": {
+				"color": [
+					{
+						"time": 1.1667,
+						"color": "ffffff00",
+						"curve": [ 0, 0.05, 0.75, 1 ]
+					},
+					{ "time": 1.2333, "color": "ffffff51", "curve": "stepped" },
+					{
+						"time": 1.2667,
+						"color": "ffffff51",
+						"curve": [ 0.25, 0, 1, 0.95 ]
+					},
+					{ "time": 1.3333, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 1.1667, "name": null }
+				]
+			},
+			"effect/skill/baozha/baozha_00035": {
+				"attachment": [
+					{ "time": 1.1667, "name": null },
+					{ "time": 1.2, "name": null },
+					{ "time": 1.2333, "name": null },
+					{ "time": 1.2667, "name": null },
+					{ "time": 1.3, "name": null },
+					{ "time": 1.3333, "name": null },
+					{ "time": 1.3667, "name": null },
+					{ "time": 1.4, "name": null },
+					{ "time": 1.4333, "name": null },
+					{ "time": 1.4667, "name": null },
+					{ "time": 1.5, "name": null },
+					{ "time": 1.5333, "name": null },
+					{ "time": 1.5667, "name": null },
+					{ "time": 1.6, "name": null },
+					{ "time": 1.6333, "name": null },
+					{ "time": 1.6667, "name": null },
+					{ "time": 1.7, "name": null }
+				]
+			},
+			"effect/skill/di_yan1/di_yan1_00000": {
+				"attachment": [
+					{ "time": 0.5333, "name": "effect/skill/di_yan1/di_yan1_00000" },
+					{ "time": 0.5667, "name": "effect/skill/di_yan1/di_yan1_00001" },
+					{ "time": 0.6, "name": "effect/skill/di_yan1/di_yan1_00002" },
+					{ "time": 0.6333, "name": "effect/skill/di_yan1/di_yan1_00003" },
+					{ "time": 0.6667, "name": null }
+				]
+			},
+			"effect/skill/di_yan2/di_yan2_00000": {
+				"attachment": [
+					{ "time": 0.8, "name": "effect/skill/di_yan2/di_yan2_00000" },
+					{ "time": 0.8333, "name": "effect/skill/di_yan2/di_yan2_00001" },
+					{ "time": 0.8667, "name": "effect/skill/di_yan2/di_yan2_00002" },
+					{ "time": 0.9, "name": "effect/skill/di_yan2/di_yan2_00003" },
+					{ "time": 0.9333, "name": "effect/skill/di_yan2/di_yan2_00004" },
+					{ "time": 0.9667, "name": "effect/skill/di_yan2/di_yan2_00000" },
+					{ "time": 1, "name": "effect/skill/di_yan2/di_yan2_00001" },
+					{ "time": 1.0333, "name": "effect/skill/di_yan2/di_yan2_00002" },
+					{ "time": 1.0667, "name": "effect/skill/di_yan2/di_yan2_00003" },
+					{ "time": 1.1, "name": "effect/skill/di_yan2/di_yan2_00004" },
+					{ "time": 1.1333, "name": null }
+				]
+			},
+			"effect/skill/di_yan3/di_yan3_00000": {
+				"attachment": [
+					{ "time": 0.8667, "name": "effect/skill/di_yan3/di_yan3_00000" },
+					{ "time": 0.9, "name": "effect/skill/di_yan3/di_yan3_00001" },
+					{ "time": 0.9333, "name": "effect/skill/di_yan3/di_yan3_00002" },
+					{ "time": 0.9667, "name": "effect/skill/di_yan3/di_yan3_00003" },
+					{ "time": 1, "name": "effect/skill/di_yan3/di_yan3_00004" },
+					{ "time": 1.0333, "name": "effect/skill/di_yan3/di_yan3_00000" },
+					{ "time": 1.0667, "name": "effect/skill/di_yan3/di_yan3_00001" },
+					{ "time": 1.1, "name": "effect/skill/di_yan3/di_yan3_00002" },
+					{ "time": 1.1333, "name": "effect/skill/di_yan3/di_yan3_00003" },
+					{ "time": 1.1667, "name": "effect/skill/di_yan3/di_yan3_00004" },
+					{ "time": 1.2, "name": null }
+				]
+			},
+			"effect/skill/dilie_039": {
+				"color": [
+					{ "time": 1.5, "color": "ffffffff" },
+					{ "time": 1.8667, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 1.3, "name": "effect/skill/dilie_039" },
+					{ "time": 1.8667, "name": null }
+				]
+			},
+			"effect/skill/glow_bai/glow_bai_00000": {
+				"attachment": [
+					{ "time": 1.1667, "name": null },
+					{ "time": 1.3, "name": null }
+				]
+			},
+			"effect/skill/glow_lan1/glow_lan1_00000": {
+				"color": [
+					{ "time": 1.2333, "color": "ffffffff" },
+					{ "time": 1.4, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 1.2333, "name": null },
+					{ "time": 1.4, "name": null }
+				]
+			},
+			"effect/skill/glow_lan2/glow_lan2_00000": {
+				"color": [
+					{ "time": 1.3, "color": "ffffffff" },
+					{ "time": 1.4667, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 1.2333, "name": null },
+					{ "time": 1.4667, "name": null }
+				]
+			},
+			"effect/skill/juqi/juqi_00000": {
+				"attachment": [
+					{ "time": 0.0667, "name": null },
+					{ "time": 0.1, "name": null },
+					{ "time": 0.1333, "name": null },
+					{ "time": 0.1667, "name": null },
+					{ "time": 0.2, "name": null },
+					{ "time": 0.2333, "name": null },
+					{ "time": 0.2667, "name": null },
+					{ "time": 0.3, "name": null },
+					{ "time": 0.3333, "name": null },
+					{ "time": 0.3667, "name": null },
+					{ "time": 0.4, "name": null }
+				]
+			},
+			"effect/skill/juqi/juqi_0": {
+				"attachment": [
+					{ "time": 0.0667, "name": null },
+					{ "time": 0.1, "name": null },
+					{ "time": 0.1333, "name": null },
+					{ "time": 0.1667, "name": null },
+					{ "time": 0.2, "name": null },
+					{ "time": 0.2333, "name": null },
+					{ "time": 0.2667, "name": null },
+					{ "time": 0.3, "name": null },
+					{ "time": 0.3333, "name": null },
+					{ "time": 0.3667, "name": null },
+					{ "time": 0.4, "name": null }
+				]
+			},
+			"effect/skill/juqi/juqi_1": {
+				"attachment": [
+					{ "time": 0.0667, "name": null },
+					{ "time": 0.1, "name": null },
+					{ "time": 0.1333, "name": null },
+					{ "time": 0.1667, "name": null },
+					{ "time": 0.2, "name": null },
+					{ "time": 0.2333, "name": null },
+					{ "time": 0.2667, "name": null },
+					{ "time": 0.3, "name": null },
+					{ "time": 0.3333, "name": null },
+					{ "time": 0.3667, "name": null },
+					{ "time": 0.4, "name": null }
+				]
+			},
+			"effect/skill/lan_yanwu/lan_yanwu_00001": {
+				"attachment": [
+					{ "time": 1.2333, "name": null },
+					{ "time": 1.2667, "name": null },
+					{ "time": 1.3, "name": null },
+					{ "time": 1.3333, "name": null },
+					{ "time": 1.3667, "name": null },
+					{ "time": 1.4, "name": null },
+					{ "time": 1.4333, "name": null },
+					{ "time": 1.4667, "name": null },
+					{ "time": 1.5, "name": null },
+					{ "time": 1.5333, "name": null },
+					{ "time": 1.5667, "name": null },
+					{ "time": 1.6, "name": null },
+					{ "time": 1.6333, "name": null }
+				]
+			},
+			"effect/skill/lxw/lxw_00000": {
+				"attachment": [
+					{ "time": 0.0667, "name": null },
+					{ "time": 0.1, "name": null },
+					{ "time": 0.1333, "name": null },
+					{ "time": 0.1667, "name": null },
+					{ "time": 0.2, "name": null },
+					{ "time": 0.2333, "name": null },
+					{ "time": 0.2667, "name": null },
+					{ "time": 0.3, "name": null },
+					{ "time": 0.3333, "name": null },
+					{ "time": 0.3667, "name": null },
+					{ "time": 0.4, "name": null },
+					{ "time": 0.4333, "name": null },
+					{ "time": 0.4667, "name": null },
+					{ "time": 0.5, "name": null },
+					{ "time": 0.5333, "name": null },
+					{ "time": 0.5667, "name": null },
+					{ "time": 0.6, "name": null },
+					{ "time": 0.6333, "name": null },
+					{ "time": 0.6667, "name": null },
+					{ "time": 0.7, "name": null },
+					{ "time": 0.7333, "name": null },
+					{ "time": 0.7667, "name": null },
+					{ "time": 0.8, "name": null },
+					{ "time": 0.8333, "name": null },
+					{ "time": 0.8667, "name": null },
+					{ "time": 0.9, "name": null },
+					{ "time": 0.9333, "name": null },
+					{ "time": 0.9667, "name": null },
+					{ "time": 1, "name": null },
+					{ "time": 1.0333, "name": null },
+					{ "time": 1.0667, "name": null },
+					{ "time": 1.1, "name": null },
+					{ "time": 1.1333, "name": null },
+					{ "time": 1.1667, "name": null },
+					{ "time": 1.2, "name": null }
+				]
+			},
+			"effect/skill/qiliu_lxw/qiliu_lxw_00000": {
+				"attachment": [
+					{ "time": 0.7333, "name": null },
+					{ "time": 0.7667, "name": null },
+					{ "time": 0.8, "name": null },
+					{ "time": 0.8333, "name": null },
+					{ "time": 0.8667, "name": null },
+					{ "time": 0.9, "name": null },
+					{ "time": 0.9333, "name": null },
+					{ "time": 0.9667, "name": null },
+					{ "time": 1, "name": null },
+					{ "time": 1.0333, "name": null },
+					{ "time": 1.0667, "name": null },
+					{ "time": 1.1, "name": null },
+					{ "time": 1.1333, "name": null },
+					{ "time": 1.1667, "name": null },
+					{ "time": 1.2, "name": null }
+				]
+			},
+			"effect/skill/qiliu_shenhou/qiliu_shenhou_00000": {
+				"color": [
+					{ "time": 0.7667, "color": "ffffff7f" },
+					{ "time": 1.1, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 0.7667, "name": null },
+					{ "time": 0.8333, "name": null },
+					{ "time": 0.9, "name": null },
+					{ "time": 0.9667, "name": null },
+					{ "time": 1.0333, "name": null },
+					{ "time": 1.1, "name": null }
+				]
+			},
+			"effect/skill/qiliu_shenhou/qiliu_shenhou_0": {
+				"color": [
+					{ "time": 0.9667, "color": "ffffff7f" },
+					{ "time": 1.3, "color": "ffffff00" }
+				],
+				"attachment": [
+					{ "time": 0.9667, "name": null },
+					{ "time": 1.0333, "name": null },
+					{ "time": 1.1, "name": null },
+					{ "time": 1.1667, "name": null },
+					{ "time": 1.2333, "name": null },
+					{ "time": 1.3, "name": null }
+				]
+			},
+			"effect/skill/shitou/shitou_00000": {
+				"attachment": [
+					{ "time": 1.1, "name": null },
+					{ "time": 1.1333, "name": null },
+					{ "time": 1.1667, "name": null },
+					{ "time": 1.2, "name": null },
+					{ "time": 1.2333, "name": null },
+					{ "time": 1.2667, "name": null },
+					{ "time": 1.3, "name": null },
+					{ "time": 1.3333, "name": null },
+					{ "time": 1.3667, "name": null },
+					{ "time": 1.4, "name": null }
+				]
+			},
+			"effect/skill/suduxian/suduxian_00000": {
+				"attachment": [
+					{ "time": 0.6, "name": null },
+					{ "time": 0.6333, "name": null },
+					{ "time": 0.6667, "name": null },
+					{ "time": 0.7, "name": null },
+					{ "time": 0.7333, "name": null },
+					{ "time": 0.7667, "name": null },
+					{ "time": 0.8, "name": null }
+				]
+			},
+			"effect/skill/yan_huan/yan_huan_00000": {
+				"attachment": [
+					{ "time": 0.6333, "name": null },
+					{ "time": 0.7, "name": null },
+					{ "time": 0.7667, "name": null },
+					{ "time": 0.8333, "name": null },
+					{ "time": 0.8667, "name": null },
+					{ "time": 0.9667, "name": null },
+					{ "time": 1.0333, "name": null },
+					{ "time": 1.1, "name": null },
+					{ "time": 1.1667, "name": null },
+					{ "time": 1.2, "name": null }
+				]
+			},
+			"effect/skill/yan_huan/yan_huan_0": {
+				"attachment": [
+					{ "time": 0.7667, "name": null },
+					{ "time": 0.8333, "name": null },
+					{ "time": 0.9, "name": null },
+					{ "time": 0.9667, "name": null },
+					{ "time": 1, "name": null },
+					{ "time": 1.1667, "name": null },
+					{ "time": 1.2333, "name": null },
+					{ "time": 1.3, "name": null },
+					{ "time": 1.3667, "name": null },
+					{ "time": 1.4, "name": null }
+				]
+			},
+			"effect/skill/yan_jiaodi/yan_jiaodi_00000": {
+				"attachment": [
+					{ "time": 0.5333, "name": null },
+					{ "time": 0.5667, "name": null },
+					{ "time": 0.6, "name": null },
+					{ "time": 0.6333, "name": null },
+					{ "time": 0.6667, "name": null },
+					{ "time": 0.7, "name": null },
+					{ "time": 0.7333, "name": null },
+					{ "time": 0.7667, "name": null }
+				]
+			}
+		},
+		"bones": {
+			"root": {
+				"rotate": [
+					{ "time": 0, "angle": 0, "curve": "stepped" },
+					{ "time": 1.9667, "angle": 0, "curve": "stepped" },
+					{ "time": 2.1, "angle": 0 }
+				],
+				"translate": [
+					{ "time": 0, "x": 0, "y": 0, "curve": "stepped" },
+					{ "time": 1.9667, "x": 0, "y": 0, "curve": "stepped" },
+					{ "time": 2.1, "x": 0, "y": 0 }
+				]
+			},
+			"baozha": {
+				"rotate": [
+					{ "time": 1.1667, "angle": 0 }
+				],
+				"translate": [
+					{ "time": 1.1667, "x": 912.99, "y": 270.22 }
+				],
+				"scale": [
+					{ "time": 1.1667, "x": 3.289, "y": 3.289 }
+				]
+			},
+			"di_yan1": {
+				"translate": [
+					{ "time": 0.5333, "x": -137.34, "y": 4.29 }
+				],
+				"scale": [
+					{ "time": 0.5333, "x": 3, "y": 3 }
+				]
+			},
+			"di_yan2": {
+				"translate": [
+					{ "time": 0.8, "x": 925, "y": 28, "curve": "stepped" },
+					{ "time": 1, "x": 925, "y": 28 }
+				],
+				"scale": [
+					{ "time": 0.8, "x": 1.5, "y": 1.5 },
+					{ "time": 0.9333, "x": 2.5, "y": 2.5, "curve": "stepped" },
+					{ "time": 0.9667, "x": 1.5, "y": 1.5 },
+					{ "time": 1.1, "x": 2.5, "y": 2.5, "curve": "stepped" },
+					{ "time": 1.1333, "x": 2, "y": 2 }
+				]
+			},
+			"di_yan3": {
+				"translate": [
+					{ "time": 0.8667, "x": 928.62, "y": 26.46 }
+				],
+				"scale": [
+					{ "time": 0.8667, "x": 1.5, "y": 1.5 },
+					{ "time": 1, "x": 3, "y": 2, "curve": "stepped" },
+					{ "time": 1.0333, "x": 1.5, "y": 1.5 },
+					{ "time": 1.1667, "x": 3, "y": 2 }
+				]
+			},
+			"juqi": {
+				"rotate": [
+					{ "time": 0.0667, "angle": 0 }
+				],
+				"translate": [
+					{ "time": 0.0667, "x": -315.41, "y": 208.98 }
+				],
+				"scale": [
+					{ "time": 0.0667, "x": 1, "y": 1 }
+				]
+			},
+			"juqi2": {
+				"rotate": [
+					{ "time": 0.0667, "angle": -144.15 }
+				],
+				"translate": [
+					{ "time": 0.0667, "x": 15.55, "y": 257.31 }
+				],
+				"scale": [
+					{ "time": 0.0667, "x": 1, "y": 1 }
+				]
+			},
+			"juqi3": {
+				"rotate": [
+					{ "time": 0.0667, "angle": 129.97 }
+				],
+				"translate": [
+					{ "time": 0.0667, "x": -92.06, "y": 20.81 }
+				],
+				"scale": [
+					{ "time": 0.0667, "x": 1, "y": 1 }
+				]
+			},
+			"lan_yanwu": {
+				"translate": [
+					{ "time": 1.2333, "x": 954, "y": 144.2 }
+				],
+				"scale": [
+					{ "time": 1.2333, "x": 4, "y": 4 }
+				]
+			},
+			"lxw": {
+				"rotate": [
+					{ "time": 0.0667, "angle": 0 }
+				],
+				"translate": [
+					{ "time": 0.0667, "x": -122.94, "y": 152.99, "curve": "stepped" },
+					{ "time": 0.5, "x": -122.94, "y": 152.99 },
+					{ "time": 0.5667, "x": -88.36, "y": 193.67 },
+					{ "time": 0.7, "x": 228.38, "y": 179.43 },
+					{ "time": 0.7333, "x": 356.52, "y": 179.43 },
+					{ "time": 0.7667, "x": 698.78, "y": 172.69 },
+					{ "time": 0.8, "x": 898.74, "y": 172.69 }
+				],
+				"scale": [
+					{ "time": 0.0667, "x": 0.141, "y": 0.141 },
+					{ "time": 0.5, "x": 0.555, "y": 0.555 }
+				]
+			},
+			"qiliu_lxw": {
+				"translate": [
+					{ "time": 0.7333, "x": 296.81, "y": 184.23 },
+					{ "time": 0.7667, "x": 606.43, "y": 184.23 },
+					{ "time": 0.8, "x": 732.58, "y": 184.23 }
+				],
+				"scale": [
+					{ "time": 0.7333, "x": 1.166, "y": 1.166 },
+					{ "time": 0.8, "x": 2, "y": 2 }
+				]
+			},
+			"qiliu_shenhou": {
+				"translate": [
+					{ "time": 0.7667, "x": 693.16, "y": 250.11 },
+					{ "time": 1.0333, "x": 628, "y": 250.11 }
+				],
+				"scale": [
+					{ "time": 0.7667, "x": 1.3, "y": 1.3 },
+					{ "time": 1.0333, "x": 1.6, "y": 1.6 }
+				]
+			},
+			"qiliu_shenhou2": {
+				"translate": [
+					{ "time": 0.9667, "x": 677.62, "y": 253.5 },
+					{ "time": 1.2333, "x": 603.94, "y": 253.5 }
+				],
+				"scale": [
+					{ "time": 0.9667, "x": 1.3, "y": 1.3 },
+					{ "time": 1.2333, "x": 1.6, "y": 1.6 }
+				]
+			},
+			"shitou": {
+				"translate": [
+					{ "time": 1.1, "x": 693.79, "y": 152.89 }
+				],
+				"scale": [
+					{ "time": 1.1, "x": 3, "y": 3 }
+				]
+			},
+			"suduxian": {
+				"translate": [
+					{ "time": 0.6, "x": -194.01, "y": 231.78 }
+				],
+				"scale": [
+					{ "time": 0.6, "x": 2, "y": 3 },
+					{ "time": 0.7667, "x": 3, "y": 3 }
+				]
+			},
+			"yan_huan": {
+				"translate": [
+					{ "time": 0.6333, "x": -75.85, "y": 151.7 },
+					{ "time": 0.8667, "x": -303.81, "y": 207.47, "curve": "stepped" },
+					{ "time": 0.9667, "x": 537.67, "y": 169.7 },
+					{ "time": 1.2, "x": 273.67, "y": 199.7 }
+				],
+				"scale": [
+					{ "time": 0.6333, "x": 3, "y": 3 },
+					{ "time": 0.8667, "x": 4, "y": 4, "curve": "stepped" },
+					{ "time": 0.9667, "x": 3, "y": 3 },
+					{ "time": 1.2, "x": 4, "y": 4 }
+				]
+			},
+			"yan_jiaodi": {
+				"rotate": [
+					{ "time": 0.5333, "angle": 0 }
+				],
+				"translate": [
+					{ "time": 0.5333, "x": -365.38, "y": 187.05 }
+				],
+				"scale": [
+					{ "time": 0.5333, "x": -2.5, "y": 2.5 }
+				]
+			},
+			"dilie": {
+				"translate": [
+					{ "time": 1.3, "x": 906.25, "y": -21.75 }
+				],
+				"scale": [
+					{ "time": 1.3, "x": 2, "y": 2 }
+				]
+			},
+			"bai": {
+				"translate": [
+					{ "time": 1.1667, "x": 0, "y": 0 }
+				],
+				"scale": [
+					{ "time": 1.1667, "x": 30, "y": 30 }
+				]
+			},
+			"yan_huan2": {
+				"translate": [
+					{ "time": 0.7667, "x": 537.67, "y": 169.7 },
+					{ "time": 1, "x": 273.67, "y": 199.7, "curve": "stepped" },
+					{ "time": 1.1667, "x": 537.67, "y": 169.7 },
+					{ "time": 1.4, "x": 273.67, "y": 199.7 }
+				],
+				"scale": [
+					{ "time": 0.7667, "x": 3, "y": 3 },
+					{ "time": 1, "x": 4, "y": 4, "curve": "stepped" },
+					{ "time": 1.1667, "x": 3, "y": 3 },
+					{ "time": 1.4, "x": 4, "y": 4 }
+				]
+			},
+			"glow_bai": {
+				"translate": [
+					{ "time": 1.1667, "x": 877.63, "y": 170.49 },
+					{ "time": 1.2333, "x": 932.06, "y": 246.09 }
+				],
+				"scale": [
+					{ "time": 1.1667, "x": 1.855, "y": 1.855 },
+					{ "time": 1.2333, "x": 6.39, "y": 6.39 },
+					{ "time": 1.2667, "x": 8, "y": 8 }
+				]
+			},
+			"glow_lan2": {
+				"translate": [
+					{ "time": 1.2333, "x": 945.66, "y": 231.07 }
+				],
+				"scale": [
+					{ "time": 1.2333, "x": 7, "y": 7 },
+					{ "time": 1.4667, "x": 12, "y": 12 }
+				]
+			},
+			"glow_lan1": {
+				"translate": [
+					{ "time": 1.2333, "x": 911.76, "y": 242.78 }
+				],
+				"scale": [
+					{ "time": 1.2333, "x": 4, "y": 4 },
+					{ "time": 1.4, "x": 6, "y": 6 }
+				]
+			}
+		},
+		"drawOrder": [
+			{ "time": 0.6 },
+			{ "time": 0.8 },
+			{ "time": 1.1667 }
+		]
+	}
+}
+}

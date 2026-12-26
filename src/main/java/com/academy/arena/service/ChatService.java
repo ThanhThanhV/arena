@@ -5,6 +5,7 @@ import com.academy.arena.domain.entity.Guild;
 import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.dto.SocialDtos.ChatFeedDto;
 import com.academy.arena.dto.SocialDtos.ChatMessageDto;
+import com.academy.arena.dto.SocialDtos.ChatUnreadDto;
 import com.academy.arena.repository.ChatMessageRepository;
 import com.academy.arena.repository.GuildMemberRepository;
 import com.academy.arena.repository.GuildRepository;
@@ -181,18 +182,18 @@ public class ChatService {
                     ? chatRepo.findTop50ByChannelAndGuildIdIsNullAndIdGreaterThanOrderByIdAsc(WORLD, afterId)
                     : chatRepo.findTop50ByChannelAndGuildIdIsNullOrderByIdDesc(WORLD);
         }
-        if (blockRepo != null) {
-            // tin của người trong danh sách đen không hiện
-            java.util.Set<Long> blocked = blockRepo.findByPlayerIdOrderByIdDesc(me.getId()).stream().map(com.academy.arena.domain.entity.ChatBlock::getBlockedId).collect(java.util.stream.Collectors.toSet());
-            if (!blocked.isEmpty()) rows = new ArrayList<>(rows.stream().filter(m -> !blocked.contains(m.getSenderId())).toList());
-        }
+        // tin của người trong danh sách đen không hiện
+        java.util.Set<Long> blocked = blockedBy(me);
+        if (!blocked.isEmpty()) rows = new ArrayList<>(rows.stream().filter(m -> !blocked.contains(m.getSenderId())).toList());
         java.util.Set<Long> senderIds = new java.util.HashSet<>();
         for (ChatMessage m : rows) {
             if (m.getSenderId() != null) senderIds.add(m.getSenderId());
         }
         java.util.Map<Long, String> avatarBySender = new java.util.HashMap<>();
+        java.util.Map<Long, Integer> frameBySender = new java.util.HashMap<>();
         if (!senderIds.isEmpty()) {
             for (PlayerProfile p : playerRepo.findAllById(senderIds)) {
+                frameBySender.put(p.getId(), extras.frameIconOf(p));
                 if (p.getAvatarModelId() != null && !p.getAvatarModelId().isBlank()) {
                     avatarBySender.put(p.getId(), "herohead_" + p.getAvatarModelId());
                 }
@@ -202,12 +203,41 @@ public class ChatService {
         for (ChatMessage m : rows) {
             out.add(new ChatMessageDto(m.getId(), m.getSenderId(), m.getSenderName(), m.getSenderLevel(),
                     m.getSenderTitle(), m.getContent(), m.getCreatedAt().toEpochMilli(),
-                    m.getSenderId().equals(me.getId()), avatarBySender.get(m.getSenderId())));
+                    m.getSenderId().equals(me.getId()), avatarBySender.get(m.getSenderId()),
+                    frameBySender.getOrDefault(m.getSenderId(), 1)));
         }
         if (afterId <= 0) {
             Collections.reverse(out);
         }
         return new ChatFeedDto(ch, guild != null, guild == null ? null : guild.getName(), out);
+    }
+
+    /**
+     * Số đỏ trên nút trò chuyện (ChatCahe.reddotUnreadAllNum). worldSeen / guildSeen: id tin cuối client đã đọc,
+     * âm = client chưa có mốc nên chỉ trả id mới nhất. Mỗi kênh đếm tối đa 50 tin, không tính tin của mình.
+     */
+    @Transactional
+    public ChatUnreadDto unread(long worldSeen, long guildSeen) {
+        PlayerProfile me = bootstrapService.getOrCreateDefaultPlayer();
+        java.util.Set<Long> blocked = blockedBy(me);
+        Guild guild = currentGuild(me);
+        long worldLatest = chatRepo.latestWorldId();
+        long guildLatest = guild == null ? 0L : chatRepo.latestGuildId(guild.getId());
+        int world = worldSeen < 0 || worldLatest <= worldSeen ? 0 : countOthers(me, blocked,
+                chatRepo.findTop50ByChannelAndGuildIdIsNullAndIdGreaterThanOrderByIdAsc(WORLD, worldSeen));
+        int inGuild = guild == null || guildSeen < 0 || guildLatest <= guildSeen ? 0 : countOthers(me, blocked,
+                chatRepo.findTop50ByChannelAndGuildIdAndIdGreaterThanOrderByIdAsc(GUILD, guild.getId(), guildSeen));
+        return new ChatUnreadDto(world, worldLatest, inGuild, guildLatest, (int) chatRepo.countUnreadPrivate(me.getId()));
+    }
+
+    private static int countOthers(PlayerProfile me, java.util.Set<Long> blocked, List<ChatMessage> rows) {
+        return (int) rows.stream().filter(m -> !m.getSenderId().equals(me.getId()) && !blocked.contains(m.getSenderId())).count();
+    }
+
+    private java.util.Set<Long> blockedBy(PlayerProfile me) {
+        if (blockRepo == null) return java.util.Set.of();
+        return blockRepo.findByPlayerIdOrderByIdDesc(me.getId()).stream()
+                .map(com.academy.arena.domain.entity.ChatBlock::getBlockedId).collect(java.util.stream.Collectors.toSet());
     }
 
     private Guild currentGuild(PlayerProfile me) {

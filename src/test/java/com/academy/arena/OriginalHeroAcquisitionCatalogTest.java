@@ -47,10 +47,10 @@ class OriginalHeroAcquisitionCatalogTest {
         var catalog = new OriginalHeroAcquisitionCatalog(mapper, loader, heroCatalog, summonCatalog);
 
         var coverage = catalog.getAcquisitionCoverage();
-        assertEquals(95, coverage.path("playableHeroCount").asInt());
-        assertEquals(95, coverage.path("coveredPlayableHeroIds").size());
+        assertEquals(97, coverage.path("playableHeroCount").asInt());
+        assertEquals(97, coverage.path("coveredPlayableHeroIds").size());
         assertEquals(0, coverage.path("uncoveredPlayableHeroIds").size());
-        assertEquals(64, catalog.getActivityHeroExchange().size());
+        assertEquals(65, catalog.getActivityHeroExchange().size());
         assertEquals(6, catalog.getProphetExchange().size());
         assertEquals(39, catalog.getHeroSoulRules().size());
 
@@ -70,7 +70,7 @@ class OriginalHeroAcquisitionCatalogTest {
                 "classpath:static/classic/data/original-hero-getaway.json");
         var data = mapper.readTree(resource.getInputStream());
 
-        assertEquals(97, data.path("heroCount").asInt());
+        assertEquals(99, data.path("heroCount").asInt());
         assertEquals(4, data.path("sources").size());
 
         var heroes = data.path("heroes");

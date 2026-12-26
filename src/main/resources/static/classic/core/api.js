@@ -323,9 +323,7 @@ export const GameApi = {
     cleanResonanceSlotCd: (slotIndex) => requestJson(
         `/api/resonance/slots/${slotIndex}/clean-cd`, { method: 'POST' }
     ),
-    unlockResonanceSlot: (useGems = false) => requestJson(
-        `/api/resonance/slots/unlock?useGems=${useGems === true || useGems === 'GEMS' ? 'true' : 'false'}`, { method: 'POST' }
-    ),
+    unlockResonanceSlot: () => requestJson('/api/resonance/slots/unlock', { method: 'POST' }),
     activateResonanceBoost: () => requestJson('/api/resonance/amplify', { method: 'POST' }),
     upgradeResonanceBoost: () => requestJson('/api/resonance/level-up', { method: 'POST' }),
     getResonanceBoostHistory: () => requestJson('/api/resonance/history'),
@@ -339,23 +337,18 @@ export const GameApi = {
     unlockResonanceInheritChild: (position, childIndex) => requestJson(
         `/api/resonance/equip/groups/${position}/children/${childIndex}/unlock`, { method: 'POST' }
     ),
-    assignResonanceInheritChild: (position, childIndex, instanceId) => requestJson(
-        `/api/resonance/equip/groups/${position}/children/${childIndex}?instanceId=${instanceId}`, { method: 'POST' }
+    checkResonanceInheritLineups: (position, instanceId) => requestJson(
+        `/api/resonance/equip/groups/${position}/lineup-check?instanceId=${instanceId}`),
+    assignResonanceInheritChild: (position, childIndex, instanceId, unload = false) => requestJson(
+        `/api/resonance/equip/groups/${position}/children/${childIndex}?instanceId=${instanceId}&unload=${unload}`, { method: 'POST' }
     ),
     removeResonanceInheritChild: (position, childIndex) => requestJson(
         `/api/resonance/equip/groups/${position}/children/${childIndex}`, { method: 'DELETE' }
     ),
-    getResonanceInheritDetail: (position, childIndex) => requestJson(
-        `/api/resonance/equip/groups/${position}/children/${childIndex}/detail`
+    /** kind: RUNE | TALENT | TREASURE; slot từ 1; own = dùng đồ của bản thân. */
+    toggleResonanceInheritSlot: (position, childIndex, kind, slot, own) => requestJson(
+        `/api/resonance/equip/groups/${position}/children/${childIndex}/toggle?kind=${kind}&slot=${slot}&own=${own}`, { method: 'PUT' }
     ),
-    updateResonanceInheritToggles: (position, childIndex, { inheritRune, inheritTalent, inheritTreasure, inheritRelic }) => {
-        const qs = new URLSearchParams();
-        if (inheritRune !== undefined) qs.set('inheritRune', String(Boolean(inheritRune)));
-        if (inheritTalent !== undefined) qs.set('inheritTalent', String(Boolean(inheritTalent)));
-        const tr = inheritTreasure !== undefined ? inheritTreasure : inheritRelic;
-        if (tr !== undefined) qs.set('inheritTreasure', String(Boolean(tr)));
-        return requestJson(`/api/resonance/equip/groups/${position}/children/${childIndex}/toggle?${qs}`, { method: 'PUT' });
-    },
     // GĐ 6.0c: Nhiệm vụ gốc (mission_pb: Daily / DailyActive / Achievement / MainTask)
     getOriginalMissions: () => requestJson('/api/original/missions'),
     claimOriginalDailyMission: (id) => requestJson(`/api/original/missions/daily/${id}/claim`, { method: 'POST' }),
@@ -749,10 +742,12 @@ export const GameApi = {
     friendSpar: (id) => requestJson(`/api/friends/${id}/spar`, { method: 'POST' }),
     getGuildMembers: () => requestJson('/api/guild/members'),
     getRanks: () => requestJson('/api/ranks'),
+    getFollowerRank: () => requestJson('/api/original/follower-rank'),
     getRankBoard: (type) => requestJson(`/api/ranks/${encodeURIComponent(type)}`),
     getRankRewards: (type) => requestJson(`/api/ranks/${encodeURIComponent(type)}/rewards`),
     claimRankReward: (type, rewardId) => requestJson(`/api/ranks/${encodeURIComponent(type)}/rewards/${rewardId}/claim`, { method: 'POST' }),
     getChat: (channel, afterId = 0) => requestJson(`/api/chat?channel=${channel}&afterId=${afterId}`),
+    getChatUnread: (world, guild) => requestJson(`/api/chat/unread?world=${world}&guild=${guild}`),
     getPrivateInbox: () => requestJson('/api/chat/private'),
     getPrivateChat: (playerId) => requestJson(`/api/chat/private/${playerId}`),
     sendPrivateChat: (playerId, content) => requestJson(`/api/chat/private/${playerId}`, { method: 'POST', body: JSON.stringify({ channel: 'PRIVATE', content }) }),
@@ -1113,7 +1108,8 @@ export const GameApi = {
         `/api/original-heroes/loadout/runes/${sigilId}/refine`,
         { method: 'POST' }
     ),
-    getOriginalRelic: (relicId) => requestJson(`/api/original-heroes/loadout/relics/${relicId}`),
+    getOriginalRelic: (relicId, inheritorId = null) => requestJson(
+        `/api/original-heroes/loadout/relics/${relicId}${inheritorId ? `?inheritorId=${inheritorId}` : ''}`),
     getOriginalRelicExchangeTargets: (relicId) => requestJson(`/api/original-heroes/loadout/relics/${relicId}/exchange-targets`),
     washOriginalRelic: (relicId, lockedLines = []) => requestJson(
         `/api/original-heroes/loadout/relics/${relicId}/wash${lockedLines.length ? `?lock=${lockedLines.join(',')}` : ''}`,
@@ -1184,6 +1180,7 @@ export const GameApi = {
     activateHeroExclusive: (heroInstanceId) => requestJson(`/api/original-heroes/expansions/${heroInstanceId}/exclusive/activate`, { method: 'POST' }),
     levelUpHeroExclusive: (heroInstanceId, times = 1) => requestJson(`/api/original-heroes/expansions/${heroInstanceId}/exclusive/level-up?times=${times}`, { method: 'POST' }),
     gradeUpHeroExclusive: (heroInstanceId) => requestJson(`/api/original-heroes/expansions/${heroInstanceId}/exclusive/grade-up`, { method: 'POST' }),
+    resetHeroExclusive: (heroInstanceId) => requestJson(`/api/original-heroes/expansions/${heroInstanceId}/exclusive/reset`, { method: 'POST' }),
     selectHeroAidTree: (heroInstanceId, tree) => requestJson(`/api/original-heroes/expansions/${heroInstanceId}/aid/tree?tree=${tree}`, { method: 'POST' }),
     activateHeroAidNode: (heroInstanceId, heroIds = []) => requestJson(`/api/original-heroes/expansions/${heroInstanceId}/aid/activate${heroIds.length ? `?heroIds=${heroIds.join(',')}` : ''}`, { method: 'POST' }),
     selectHeroAidSkill: (heroInstanceId, starId, index) => requestJson(`/api/original-heroes/expansions/${heroInstanceId}/aid/skill?starId=${starId}&index=${index}`, { method: 'POST' }),
@@ -1193,6 +1190,7 @@ export const GameApi = {
         { method: 'POST', body: JSON.stringify({ lockedSlots }) }
     ),
     saveHeroFollower: (heroInstanceId) => requestJson(`/api/original-heroes/expansions/${heroInstanceId}/follower/save`, { method: 'POST' }),
+    recycleHeroFollower: (heroInstanceId) => requestJson(`/api/original-heroes/expansions/${heroInstanceId}/follower/recycle`, { method: 'POST' }),
     activateHeroStand: (heroInstanceId) => requestJson(`/api/original-heroes/expansions/${heroInstanceId}/stand/activate`, { method: 'POST' }),
     trainHeroStand: (heroInstanceId) => requestJson(`/api/original-heroes/expansions/${heroInstanceId}/stand/train`, { method: 'POST' }),
     gradeUpHeroStand: (heroInstanceId) => requestJson(`/api/original-heroes/expansions/${heroInstanceId}/stand/grade-up`, { method: 'POST' }),

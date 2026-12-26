@@ -1,14 +1,11 @@
-// Classic — Mạo Hiểm (UIAdventureDaily CSB gốc): Phó Bản Ngày theo TAB_Instance gốc (/api/original/instances/**)
-// & Săn Boss gốc — Tấn Công Thứ Nguyên theo TAB_BossLevel / TAB_BossLevelReward (/api/original/boss/**).
+// Classic — Mạo Hiểm (UIAdventureDaily CSB gốc): Phó Bản Ngày theo TAB_Instance gốc (/api/original/instances/**).
+// Tấn Công Thứ Nguyên (Săn Boss) đã tách riêng sang screens/reverse.js (UIReverse.csb).
 import { itemCell, openHvbvScreen, uiTex } from '../engine/csb-ui.js';
 import { GameApi } from '../core/api.js';
 import { fmtCompact, refreshState, showToast, state } from '../core/state.js';
-import { openComicConfirmModal, openRewardModal, openRuleModal, showRewardPopup } from '../core/confirm.js';
+import { openComicConfirmModal, openRuleModal, showRewardPopup } from '../core/confirm.js';
 import { playBattle } from './battle.js';
 import { openLine } from './line.js';
-import { openRankDetail } from './rank.js';
-import { openVideo } from './video.js';
-import { openShopCentre } from './misc.js';
 import { closeAdventureHub, openAdventureHub } from './adventure-hub.js';
 import { closeChaos } from './chaos.js';
 import { closeGrail } from './grail.js';
@@ -21,6 +18,7 @@ import { closeReborn } from './reborn.js';
 import { closeMaze } from './maze.js';
 import { closeTrial } from './trial.js';
 import { closeXeno } from './xeno.js';
+import { closeReverse, openReverse } from './reverse.js';
 
 // Luật 5 — Phó Bản Ngày (TAB_Rule[5] -> TAB_Describe[1252, 782])
 const DAILY_INSTANCE_RULE_5_SECTIONS = [
@@ -35,28 +33,11 @@ const DAILY_INSTANCE_RULE_5_SECTIONS = [
     },
 ];
 
-// Luật 33 — Tấn Công Thứ Nguyên (TAB_Rule[33] -> TAB_Describe[1252, 1546])
-const BOSS_RULE_SECTIONS = [
-    {
-        heading: 'Quy tắc Tấn Công Thứ Nguyên (Luật 33)',
-        lines: [
-            '1. Từ ngày 7 mở server, người chơi cấp 60 trở lên có thể tham gia thí luyện Tấn Công Thứ Nguyên (bản chơi đơn mở tự do để trải nghiệm).',
-            '2. Sau khi làm mới BOSS, mỗi người mỗi ngày được miễn phí khiêu chiến 2 lần Tấn Công Thứ Nguyên và có thể dùng Kim Cương mua thêm 2 lượt (100 / 200 KC).',
-            '3. Tổng sát thương tạo thành với BOSS trong ngày sẽ tính gộp ở BXH; tổng kết ngày sẽ gửi thưởng xếp hạng qua Thư hệ thống (TAB_Mail[26]).',
-            '4. Sau khi qua ngày mới (00:00), lượt đánh, sát thương ngày và 11 mốc thưởng sát thương sẽ làm mới.',
-            '5. Điểm Tấn Công (8037) nhận được có thể đổi các vật phẩm quý ở Tiệm Tấn Công Thứ Nguyên (Shop #23).',
-            '6. Đạt các mốc sát thương tích lũy trong ngày sẽ mở khóa 11 rương thưởng ngày theo TAB_BossLevelReward.',
-        ],
-    },
-];
-
 let activeUi = null;
-let bossOverview = null;
-let activeKey = 1; // TAB_Instance.Type (1..6) hoặc 'BOSS'
+let activeKey = 1; // TAB_Instance.Type (1..6)
 let instances = [];
 let loaded = false;
 const ITEM_ICON = '/classic-game/res/icon/Item/item_';
-const HERO_HEAD = '/classic-game/res/icon/HeroHead/herohead_';
 const ADV_DAILY_DIR = '/classic-game/res/icon/UIAdventureDaily/';
 const INSTANCE_ICON = { 1: '🪙', 2: '📘', 3: '🦸', 4: '🔮', 5: '💠', 6: '🎁' };
 const awardText = (award) => (award || []).slice(0, 6).map(a => `${a.name} ×${fmt(a.count)}`).join(' • ') || 'không có vật phẩm';
@@ -68,32 +49,20 @@ const fmt = (v) => Number(v || 0).toLocaleString('vi-VN');
 function renderAdventure() {
     if (!activeUi) return;
     const ui = activeUi;
-    const boss = bossOverview;
 
-    const tabs = [
-        ...instances.map((d, i) => {
-            const idx = Math.min(6, Math.max(1, Number(d.type) || (i + 1)));
-            return {
-                key: d.type,
-                label: d.typeName.replace(/^PB\s*/i, ''),
-                icon: INSTANCE_ICON[d.type] || '⚔',
-                iconUrl: `${ADV_DAILY_DIR}ui_adventuredaily_icon_${idx}.png`,
-                bannerUrl: `${ADV_DAILY_DIR}ui_adventuredaily_${idx}.png`,
-                badgeCount: Number(d.freeLeft || 0),
-            };
-        }),
-        ...(boss ? [{
-            key: 'BOSS',
-            label: 'Săn Boss',
-            icon: '🐉',
-            iconUrl: `${ADV_DAILY_DIR}ui_adventuredaily_icon_3.png`,
-            bannerUrl: `${ADV_DAILY_DIR}ui_adventuredaily_3.png`,
-            badgeCount: Number(boss.attemptsLeft || 0) + (boss.milestones || []).filter(m => m.claimable).length,
-        }] : []),
-    ];
-    const selectableTabs = tabs;
-    if (selectableTabs.length && !selectableTabs.some(t => t.key === activeKey)) {
-        activeKey = selectableTabs[0].key;
+    const tabs = instances.map((d, i) => {
+        const idx = Math.min(6, Math.max(1, Number(d.type) || (i + 1)));
+        return {
+            key: d.type,
+            label: d.typeName.replace(/^PB\s*/i, ''),
+            icon: INSTANCE_ICON[d.type] || '⚔',
+            iconUrl: `${ADV_DAILY_DIR}ui_adventuredaily_icon_${idx}.png`,
+            bannerUrl: `${ADV_DAILY_DIR}ui_adventuredaily_${idx}.png`,
+            badgeCount: Number(d.freeLeft || 0),
+        };
+    });
+    if (tabs.length && !tabs.some(t => t.key === activeKey)) {
+        activeKey = tabs[0].key;
     }
 
     const tabList = ui.el('ListView_40');
@@ -170,44 +139,12 @@ function renderAdventure() {
         });
     }
 
-    const activeTab = selectableTabs.find(t => t.key === activeKey) || selectableTabs[0];
+    const activeTab = tabs.find(t => t.key === activeKey) || tabs[0];
     const bannerEl = ui.el('Image_copies');
-    if (bannerEl) {
-        bannerEl.querySelector('.cl-adv-boss-banner')?.remove();
-        if (activeKey === 'BOSS') {
-            ui.img(bannerEl, '');
-            bannerEl.style.pointerEvents = 'auto';
-            const bossOverlay = document.createElement('div');
-            bossOverlay.className = 'cl-adv-boss-banner';
-            bossOverlay.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-radius:10px;'
-                + 'background:linear-gradient(120deg,#4a0e1d 0%,#8c1d24 55%,#c75d16 100%);border:2px solid #ffd36b;box-sizing:border-box;pointer-events:auto';
-            bossOverlay.innerHTML = `<div style="display:flex;flex-direction:column;gap:6px">`
-                + `<div style="font:900 28px/1.05 HVBV-Cafeta,HVBV-UTM,sans-serif;color:#ffe873;text-shadow:0 2px 5px #000">TẤN CÔNG THỨ NGUYÊN</div>`
-                + `<div style="font:700 15px/1.25 HVBV-UTM,sans-serif;color:#ffe9cc;text-shadow:0 1px 3px #000">Săn Boss Kurumi • Gây sát thương nhận 11 mốc thưởng ngày</div>`
-                + `<div style="display:flex;gap:8px;margin-top:2px">`
-                + `<button type="button" class="cl-boss-act-btn" data-act="rank" style="padding:4px 12px;border-radius:8px;border:1.5px solid #ffd36b;background:rgba(45,14,18,.82);color:#ffe873;font:800 14px HVBV-UTM,sans-serif;cursor:pointer">🏆 BXH Boss</button>`
-                + `<button type="button" class="cl-boss-act-btn" data-act="video" style="padding:4px 12px;border-radius:8px;border:1.5px solid #ffd36b;background:rgba(45,14,18,.82);color:#fff2cc;font:800 14px HVBV-UTM,sans-serif;cursor:pointer">🎬 Video</button>`
-                + `<button type="button" class="cl-boss-act-btn" data-act="shop" style="padding:4px 12px;border-radius:8px;border:1.5px solid #ffd36b;background:rgba(124,45,18,.92);color:#fef08a;font:800 14px HVBV-UTM,sans-serif;cursor:pointer">🛒 Tiệm TC</button>`
-                + `</div></div>`
-                + `<img src="${HERO_HEAD}${boss?.shapeId || 425091}.png" alt="" style="width:92px;height:92px;border-radius:14px;border:2px solid #ffe36b;object-fit:cover;box-shadow:0 4px 12px rgba(0,0,0,.6);pointer-events:none">`;
-            bossOverlay.querySelector('[data-act="rank"]').onclick = (ev) => {
-                ev.stopPropagation();
-                openRankDetail('BOSS', 'BXH Tấn Công Thứ Nguyên');
-            };
-            bossOverlay.querySelector('[data-act="video"]').onclick = (ev) => {
-                ev.stopPropagation();
-                openVideo('BOSS');
-            };
-            bossOverlay.querySelector('[data-act="shop"]').onclick = (ev) => {
-                ev.stopPropagation();
-                openShopCentre('boss');
-            };
-            bannerEl.appendChild(bossOverlay);
-        } else if (activeTab) {
-            ui.img(bannerEl, activeTab.bannerUrl);
-            bannerEl.style.backgroundSize = '100% 100%';
-            bannerEl.style.backgroundPosition = 'center';
-        }
+    if (bannerEl && activeTab) {
+        ui.img(bannerEl, activeTab.bannerUrl);
+        bannerEl.style.backgroundSize = '100% 100%';
+        bannerEl.style.backgroundPosition = 'center';
     }
 
     const list = ui.el('ListView_copies');
@@ -222,147 +159,12 @@ function renderAdventure() {
         const loading = document.createElement('div');
         loading.className = 'hvu hvu-text';
         loading.style.cssText = 'position:relative;width:100%;height:140px;justify-content:center;align-items:center;font-size:22px;color:#6e3a10;text-shadow:none';
-        loading.textContent = 'Đang tải dữ liệu Mạo Hiểm...';
+        loading.textContent = 'Đang tải dữ liệu Phó Bản Ngày...';
         list.appendChild(loading);
         return;
     }
 
     const sweepAll = ui.el('Button_onesweep');
-    if (activeKey === 'BOSS' && boss) {
-        if (sweepAll) sweepAll.classList.add('hvu-hide');
-        const attemptsLeft = Math.max(0, Number(boss.attemptsLeft || 0));
-        const buyLeft = Math.max(0, Number(boss.buyLimit || 0) - Number(boss.buyUsed || 0));
-        const nextBuyCost = Number(boss.nextBuyCost || -1);
-        const resEl = ui.text(
-            'Text_residuals',
-            `Săn Boss • Còn ${attemptsLeft} lượt${buyLeft > 0 ? ` (+${buyLeft} mua)` : ''} • ST: ${fmtCompact(boss.dailyDamage)}`
-        );
-        if (resEl) {
-            resEl.style.left = '38px';
-            resEl.style.width = '520px';
-            resEl.style.fontSize = '17px';
-            resEl.style.whiteSpace = 'nowrap';
-            resEl.style.overflow = 'hidden';
-            resEl.style.textOverflow = 'ellipsis';
-        }
-        const tipBtn = ui.el('Button_tips');
-        if (tipBtn) { tipBtn.style.left = '602px'; tipBtn.style.bottom = '826px'; }
-
-        // Thẻ Khiêu chiến Boss Thứ Nguyên (Kurumi — TAB_BossLevel)
-        const bossRow = rowTpl.cloneNode(true);
-        bossRow.classList.remove('hvu-hide');
-        bossRow.style.position = 'relative'; bossRow.style.left = ''; bossRow.style.bottom = '';
-        const q = (n) => bossRow.querySelector(`[data-n="${n}"]`);
-        const diffImg = q('Image_difficulty');
-        if (diffImg) diffImg.style.backgroundImage = `url('${uiTex('icon_uiadventuredaily_ui_adventuredaily_level_4.png')}')`;
-        const diff = q('Text_difficulty');
-        if (diff) {
-            diff.textContent = `${boss.bossName || 'Kurumi'} Lv.${boss.boss?.level || 205}`;
-            diff.style.fontSize = '15px';
-            diff.style.whiteSpace = 'nowrap';
-        }
-        const fo = q('Text_fight_open');
-        if (fo) {
-            fo.textContent = `LC: ${fmtCompact(boss.boss?.fightValue)} • Kỷ lục: ${fmtCompact(boss.bestDamage)}`;
-            fo.style.color = '#6e3a10';
-            fo.style.textShadow = 'none';
-        }
-        ['Button_raiding', 'Button_notopen', 'Image_forward'].forEach(n => { const e = q(n); if (e) e.classList.add('hvu-hide'); });
-        const bList = q('ListView_item');
-        if (bList) {
-            bList.innerHTML = '';
-            bList.style.flexWrap = 'nowrap';
-            bList.style.alignItems = 'center';
-            bList.style.gap = '6px';
-            const bossHead = itemCell({
-                icon: `${HERO_HEAD}${boss.shapeId || 425091}.png`,
-                quality: 5,
-                count: `Bậc ${boss.bracketId || 1}`,
-                size: 78,
-            });
-            bossHead.style.position = 'relative'; bossHead.style.left = ''; bossHead.style.top = '';
-            bossHead.title = `${boss.bossName} (Lv.${boss.boss?.level || 205}) • ${boss.description || ''}`;
-            bList.appendChild(bossHead);
-            (boss.everyReward || []).slice(0, 2).forEach(it => {
-                const cell = itemCell({ icon: `${ITEM_ICON}${it.icon}.png`, quality: it.quality, count: fmtCompact(it.count), size: 78 });
-                cell.style.position = 'relative'; cell.style.left = ''; cell.style.top = '';
-                cell.title = `Thưởng mỗi lượt: ${it.name} ×${fmt(it.count)}`;
-                bList.appendChild(cell);
-            });
-        }
-        const btn = q('Button_challenge');
-        if (btn) {
-            const canFight = attemptsLeft > 0;
-            const canBuy = !canFight && buyLeft > 0 && nextBuyCost >= 0;
-            btn.classList.remove('hvu-hide');
-            btn.classList.toggle('hvu-disabled', busy || (!canFight && !canBuy));
-            btn.querySelectorAll('.hvu-text').forEach(x => { x.textContent = ''; });
-            const t = btn.querySelector('.hvu-text') || (() => {
-                const x = document.createElement('div'); x.className = 'hvu hvu-text';
-                x.style.cssText = 'inset:0;width:100%;height:100%;justify-content:center;font-size:21px;color:#fff;text-shadow:0 1px 3px #000';
-                btn.appendChild(x); return x;
-            })();
-            t.style.left = '0px';
-            t.style.width = '100%';
-            t.style.justifyContent = 'center';
-            t.textContent = canFight ? 'Săn Boss' : canBuy ? `Mua (${nextBuyCost} KC)` : 'Hết lượt';
-            btn.onclick = (ev) => {
-                ev.stopPropagation();
-                if (busy) return;
-                if (canFight) openBossLine();
-                else if (canBuy) buyBossAttempt();
-            };
-        }
-        list.appendChild(bossRow);
-
-        // 11 mốc thưởng sát thương ngày theo TAB_BossLevelReward
-        (boss.milestones || []).forEach((m) => {
-            const row = rowTpl.cloneNode(true);
-            row.classList.remove('hvu-hide');
-            row.style.position = 'relative'; row.style.left = ''; row.style.bottom = '';
-            const rq = (n) => row.querySelector(`[data-n="${n}"]`);
-            const rImg = rq('Image_difficulty');
-            if (rImg) rImg.style.backgroundImage = `url('${uiTex(`icon_uiadventuredaily_ui_adventuredaily_level_${Math.min(4, Math.floor(m.index / 3) + 1)}.png`)}')`;
-            const rd = rq('Text_difficulty'); if (rd) rd.textContent = `Mốc ${m.index + 1}`;
-            const rf = rq('Text_fight_open');
-            if (rf) {
-                rf.textContent = `${fmt(m.damageThreshold)} ST`;
-                rf.style.color = m.reached ? '#207a2f' : '#6e3a10';
-                rf.style.textShadow = 'none';
-            }
-            ['Button_raiding', 'Button_notopen', 'Image_forward'].forEach(n => { const e = rq(n); if (e) e.classList.add('hvu-hide'); });
-            const rl = rq('ListView_item');
-            if (rl) {
-                rl.innerHTML = '';
-                rl.style.flexWrap = 'nowrap';
-                rl.style.alignItems = 'center';
-                rl.style.gap = '6px';
-                (m.rewards || []).slice(0, 3).forEach(it => {
-                    const cell = itemCell({ icon: `${ITEM_ICON}${it.icon}.png`, quality: it.quality, count: fmtCompact(it.count), size: 78 });
-                    cell.style.position = 'relative'; cell.style.left = ''; cell.style.top = '';
-                    cell.title = `${it.name} ×${fmt(it.count)}`;
-                    rl.appendChild(cell);
-                });
-            }
-            const cbtn = rq('Button_challenge');
-            if (cbtn) {
-                const canClaim = !!m.claimable;
-                cbtn.classList.remove('hvu-hide');
-                cbtn.classList.toggle('hvu-disabled', busy || !canClaim);
-                cbtn.querySelectorAll('.hvu-text').forEach(x => { x.textContent = ''; });
-                const t = cbtn.querySelector('.hvu-text') || (() => {
-                    const x = document.createElement('div'); x.className = 'hvu hvu-text';
-                    x.style.cssText = 'inset:0;width:100%;height:100%;justify-content:center;font-size:21px;color:#fff;text-shadow:0 1px 3px #000';
-                    cbtn.appendChild(x); return x;
-                })();
-                t.textContent = m.claimed ? 'Đã nhận' : canClaim ? 'Nhận thưởng' : 'Chưa đạt';
-                cbtn.onclick = (ev) => { ev.stopPropagation(); if (!busy && canClaim) claimBossMilestone(m.damageThreshold); };
-            }
-            list.appendChild(row);
-        });
-        return;
-    }
-
     const d = instances.find(x => x.type === activeKey) || instances[0];
     if (!d) return;
     const rem = d.freeLeft + d.buyLeft;
@@ -574,11 +376,7 @@ async function sweep(type, all, difficulty = null) {
 
 async function loadOverview() {
     try {
-        const [boss, inst] = await Promise.all([
-            GameApi.getOriginalBoss().catch(() => null),
-            GameApi.getOriginalInstances(),
-        ]);
-        bossOverview = boss;
+        const inst = await GameApi.getOriginalInstances();
         instances = inst || [];
         loaded = true;
         renderAdventure();
@@ -586,7 +384,7 @@ async function loadOverview() {
         window.dispatchEvent(new Event('hvbv:refresh-mail-dot'));
     } catch (e) {
         loaded = true;
-        showToast(e.message || 'Không tải được dữ liệu Mạo Hiểm', true);
+        showToast(e.message || 'Không tải được dữ liệu Phó Bản Ngày', true);
         renderAdventure();
     }
 }
@@ -647,134 +445,18 @@ async function fightDungeon(type, tier) {
     }
 }
 
-async function openBossLine() {
-    if (busy) return;
-    try {
-        await openLine({
-            lineupType: 10,
-            titleOverride: 'Đội Hình Săn Boss Thứ Nguyên',
-            onBattle: () => fightBoss(),
-        });
-    } catch (e) {
-        showToast(e.message || 'Không mở được đội hình Săn Boss', true);
-    }
-}
-
-async function fightBoss() {
-    if (busy) return;
-    busy = true;
-    const runId = ++battleRun;
-    renderAdventure();
-    try {
-        const res = await GameApi.challengeOriginalBoss();
-        const battle = res?.battle;
-        if (!battle || !Array.isArray(battle.initialUnits) || !Array.isArray(battle.events)) {
-            throw new Error('Dữ liệu trận Săn Boss không hợp lệ.');
-        }
-        if (res.overview) bossOverview = res.overview;
-        const report = { ...battle, originalAward: res.award };
-        await playBattle(report, {
-            host: document.getElementById('classicRoot'),
-            ground: 6002,
-            title: report.stageTitle || 'Tấn Công Thứ Nguyên',
-            playerName: state.data?.profile?.username || 'Bạn',
-            onClose: async () => {
-                await refreshState();
-                await loadOverview();
-                window.dispatchEvent(new Event('hvbv:refresh-adventure-dot'));
-                window.dispatchEvent(new Event('hvbv:refresh-mission-dot'));
-                showToast(`Gây ${fmt(res.damageDealt)} ST • Thưởng: ${awardText(res.award)}`);
-            },
-            onReplay: async () => {
-                await refreshState();
-                if (runId !== battleRun) return;
-                busy = false;
-                await fightBoss();
-            },
-        });
-    } catch (e) {
-        if (String(e?.message || '').includes('Chưa bày trận')) {
-            showToast('Chưa bày trận — hãy xếp đội hình trước khi săn Boss.', true);
-            await openLine({ onBattle: () => fightBoss() });
-        } else {
-            showToast(e.message || 'Không thể săn Boss', true);
-        }
-    } finally {
-        if (runId === battleRun) {
-            busy = false;
-            renderAdventure();
-        }
-    }
-}
-
-async function buyBossAttempt() {
-    if (busy) return;
-    const cost = Number(bossOverview?.nextBuyCost || 0);
-    const buyLeft = Math.max(0, Number(bossOverview?.buyLimit || 0) - Number(bossOverview?.buyUsed || 0));
-    const ok = await openComicConfirmModal({
-        title: 'Mua lượt Săn Boss',
-        desc: `Tốn ${fmt(cost)} Kim Cương để mua thêm 1 lượt khiêu chiến Tấn Công Thứ Nguyên? (Còn ${buyLeft} lượt mua hôm nay)`,
-        confirmLabel: `Mua (${fmt(cost)} KC)`,
-        cancelLabel: 'Huỷ',
-    });
-    if (!ok) return;
-    busy = true;
-    renderAdventure();
-    try {
-        const res = await GameApi.buyOriginalBossAttempt();
-        if (res?.overview) bossOverview = res.overview;
-        await refreshState();
-        window.dispatchEvent(new Event('hvbv:refresh-adventure-dot'));
-        showToast(`Đã mua +1 lượt Săn Boss (-${fmt(res?.gemsSpent)} KC).`);
-    } catch (e) {
-        showToast(e.message || 'Không thể mua lượt Săn Boss', true);
-    } finally {
-        busy = false;
-        renderAdventure();
-    }
-}
-
-async function claimBossMilestone(threshold) {
-    if (busy) return;
-    busy = true;
-    renderAdventure();
-    try {
-        const res = await GameApi.claimOriginalBossMilestone(Number(threshold));
-        if (res?.overview) bossOverview = res.overview;
-        await refreshState();
-        window.dispatchEvent(new Event('hvbv:refresh-adventure-dot'));
-        if (res?.award?.length) {
-            await openRewardModal({
-                title: `Thưởng Mốc ${fmt(threshold)} Sát Thương`,
-                items: res.award.map(a => ({
-                    itemId: a.itemId,
-                    name: a.name,
-                    count: a.count,
-                    quality: a.quality || 3,
-                    icon: `${ITEM_ICON}${a.icon || a.itemId}.png`,
-                })),
-            });
-        } else {
-            showToast(`Đã nhận mốc ${fmt(threshold)} ST: ${awardText(res?.award)}`);
-        }
-    } catch (e) {
-        showToast(e.message || 'Không nhận được thưởng mốc Boss', true);
-    } finally {
-        busy = false;
-        renderAdventure();
-    }
-}
-
-/** @param {number|string|null} key  bỏ trống mở danh sách chế độ; có thì mở thẳng loại phó bản (TAB_Instance.Type) hoặc 'BOSS' */
+/** @param {number|string|null} key  bỏ trống mở danh sách chế độ; 'BOSS' mở Tấn Công Thứ Nguyên; số (1..6) mở thẳng Phó Bản Ngày */
 export async function openAdventure(key = null) {
     closeAdventure();
     if (!key) return openAdventureHub({ daily: k => openDaily(k) });
+    if (key === 'BOSS') return openReverse();
     return openDaily(key);
 }
 
 async function openDaily(key) {
     closeDaily();
-    activeKey = key || (activeKey === 'BOSS' ? 1 : activeKey);
+    const numKey = Number(key);
+    activeKey = Number.isFinite(numKey) && numKey >= 1 ? numKey : (activeKey || 1);
     const ui = await openHvbvScreen('UIAdventureDaily', { touchClose: false });
     activeUi = ui;
     // Căn Image_2 gốc (đặt lệch ở 3481,1973 trong CSB) vào chính giữa khung 720×1280
@@ -786,13 +468,8 @@ async function openDaily(key) {
     ['Panel_type', 'Panel_copies', 'Panel_item', 'Button_free', 'Button_hero_favor']
         .forEach(n => ui.hide(n));
     ui.all('Button_back').forEach(b => ui.click(b, closeDaily));
-    ui.click('Button_tips', () => openRuleModal(
-        activeKey === 'BOSS'
-            ? { title: 'Luật Săn Boss Thứ Nguyên', sections: BOSS_RULE_SECTIONS }
-            : { title: 'Luật Phó Bản Ngày', sections: DAILY_INSTANCE_RULE_5_SECTIONS }
-    ));
+    ui.click('Button_tips', () => openRuleModal({ title: 'Luật Phó Bản Ngày', sections: DAILY_INSTANCE_RULE_5_SECTIONS }));
 
-    bossOverview = null;
     loaded = false;
     renderAdventure();
     await loadOverview();
@@ -816,6 +493,7 @@ export function closeAdventure() {
     closeReborn();
     closeOcean();
     closeTemple();
+    closeReverse();
     closeDaily();
     closeAdventureHub();
 }

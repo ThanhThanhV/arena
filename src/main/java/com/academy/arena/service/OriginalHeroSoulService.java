@@ -50,7 +50,7 @@ import java.util.Set;
  * A13 — Hệ thống Phụ Linh / Đúc Hồn gốc (UIEquipSoul, MSG_HERO_OPEN_SOUL / UPLEVEL_SOUL / RESET_SOUL).
  * Bám sát 100% TAB_ForgeOpen_1.lua & TAB_ForgeLevel_1.lua:
  *  - Chỉ mở cho tướng đạt ≥10★ và có đủ 4 kỹ năng cố định.
- *  - Tướng đang ở ô Cộng Hưởng (sunData) bị khóa thao tác Phụ Linh theo UIEquipSoul.lua.
+ *  - Tướng nhận Kế Thừa Trang Bị (sunData) xem Phụ Linh của tướng Cha và bị khóa thao tác theo UIEquipSoul.lua.
  *  - Mở ô: yêu cầu trang bị tại vị trí đạt Phẩm Đỏ trở lên (Quality ≥ 5) + 1 tướng cùng hệ 5★ (hoặc Búp Bê 5★ ItemType 1023).
  *  - Tăng cấp (0→5): tiêu hao 1018 (Ma Tinh Phụ Linh) & 1019 (Đá Phụ Linh) theo hàng cấp hiện tại;
  *    điều kiện EffQuality/EffStar của trang bị lấy từ hàng cấp kế tiếp.
@@ -108,6 +108,13 @@ public class OriginalHeroSoulService {
         this.forgeCatalog = forgeCatalog;
         this.rewardService = rewardService;
         this.loadoutService = loadoutService;
+    }
+
+    private org.springframework.beans.factory.ObjectProvider<ResonanceService> resonanceServiceProvider;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setResonanceServiceProvider(org.springframework.beans.factory.ObjectProvider<ResonanceService> resonanceServiceProvider) {
+        this.resonanceServiceProvider = resonanceServiceProvider;
     }
 
     @Transactional(readOnly = true)
@@ -228,7 +235,7 @@ public class OriginalHeroSoulService {
         PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(p.getId(), instanceId);
         OriginalHeroBaseProfile base = sourceCatalog.getBaseProfile(hero.getOriginalHeroId());
-        if (isResonating(p.getId(), hero.getId())) {
+        if (inheritLink(p.getId(), hero.getId()) != null) {
             throw new IllegalStateException("Tướng đang kế thừa Cộng Hưởng, không thể thao tác Phụ Linh.");
         }
 
@@ -277,13 +284,17 @@ public class OriginalHeroSoulService {
         String modelId = hero.getSelectedModelId() != null && !hero.getSelectedModelId().isBlank()
                 ? hero.getSelectedModelId() : heroJson.path("modelId").asText("");
         boolean eligible = hero.getStars() >= MIN_STARS && base.skillGroupIds().size() >= 4;
-        boolean resonating = isResonating(p.getId(), hero.getId());
-        int[] holes = hero.parseSoulHoles();
+        ResonanceService.InheritLink link = inheritLink(p.getId(), hero.getId());
+        boolean resonating = link != null;
+        OriginalHeroInstance owner = link == null ? hero
+                : heroRepo.findByIdAndPlayerId(link.parentHeroId(), p.getId()).orElse(hero);
+        int[] holes = owner.parseSoulHoles();
 
         Map<Integer, OriginalEquipmentInstance> equipByPos = new LinkedHashMap<>();
         for (OriginalEquipmentInstance eq : equipRepo
-                .findByPlayerIdAndEquippedOriginalHeroInstanceIdOrderByEquippedSlotIndexAsc(p.getId(), hero.getId())) {
+                .findByPlayerIdAndEquippedOriginalHeroInstanceIdOrderByEquippedSlotIndexAsc(p.getId(), owner.getId())) {
             OriginalEquipmentCatalog.EquipmentItem def = equipmentCatalog.get(eq.getConfigId());
+            if (link != null && !ResonanceService.isQualifyingEquipment(def)) continue;
             int pos = def.itemType() - 4000;
             if (pos >= 1 && pos <= 4) equipByPos.put(pos, eq);
         }
@@ -521,7 +532,7 @@ public class OriginalHeroSoulService {
     }
 
     private void assertMutableEligible(Long playerId, OriginalHeroInstance hero, OriginalHeroBaseProfile base) {
-        if (isResonating(playerId, hero.getId())) {
+        if (inheritLink(playerId, hero.getId()) != null) {
             throw new IllegalStateException("Đang kế thừa Cộng Hưởng, không thể thao tác Phụ Linh.");
         }
         if (hero.getStars() < MIN_STARS || base.skillGroupIds().size() < 4) {
@@ -529,9 +540,9 @@ public class OriginalHeroSoulService {
         }
     }
 
-    private boolean isResonating(Long playerId, Long heroInstanceId) {
-        return resonanceRepo != null
-                && resonanceRepo.findByPlayerIdAndOriginalHeroInstanceId(playerId, heroInstanceId).isPresent();
+    private ResonanceService.InheritLink inheritLink(long playerId, long heroInstanceId) {
+        ResonanceService rs = resonanceServiceProvider == null ? null : resonanceServiceProvider.getIfAvailable();
+        return rs == null ? null : rs.findInheritLink(playerId, heroInstanceId);
     }
 
     private OriginalHeroInstance ownHeroOr404(Long playerId, long instanceId) {

@@ -1,6 +1,7 @@
 // Classic — Bảo Khí theo bản gốc: UITipsTreasure (chi tiết), UITreasureWash (tẩy luyện), UIEquip/Panel_treasure (ghép),
 // UITreasureMixChoose (chọn vật liệu), UITreasureChange + UITreasureChoose (đổi), UITreasureSell (bán).
 
+import { inheritedNotice } from './inherit-lock.js';
 import { GameApi } from '../core/api.js';
 import { openRuleModal, showRewardPopup } from '../core/confirm.js';
 import { fmtCompact, refreshState, showToast, withActionLock } from '../core/state.js';
@@ -104,8 +105,9 @@ async function act(fn, fallback) {
  * @param {Function|null} onSwap mở danh sách để thay món khác
  * @param {Function|null} onDone gọi sau mỗi thay đổi
  */
-export async function openNativeTreasureTips(instanceId, relic, _bonuses, onSwap, onDone) {
-    let d = await GameApi.getOriginalRelic(relic.id);
+/** inherited: instanceId đang kế thừa Bảo Khí này, chỉ xem. */
+export async function openNativeTreasureTips(instanceId, relic, _bonuses, onSwap, onDone, inherited = false) {
+    let d = await GameApi.getOriginalRelic(relic.id, inherited ? instanceId : null);
     const ui = await openHvbvScreen('UITipsTreasure');
     const list = ui.el('ListView_2');
     const tpl = {};
@@ -196,6 +198,14 @@ export async function openNativeTreasureTips(instanceId, relic, _bonuses, onSwap
         // Nút theo UITipsTreasure.lua:264-302 — Bán/Tháo, Tẩy, Mặc/Thay, Ghép, Đổi
         const old = list.parentElement.querySelector(':scope > [data-clone-bar]');
         if (old) old.remove();
+        if (inherited) {
+            const note = inheritedNotice(ui);
+            note.dataset.cloneBar = '1';
+            css(note, { position: 'absolute', left: '13px', bottom: '24px' });
+            list.parentElement.appendChild(note);
+            css(list, { height: '300px', bottom: '140px' });
+            return;
+        }
         const panel = d.canExchange ? 'Panel_five_button' : 'Panel_four_button';
         const bar = tpl[panel].cloneNode(true);
         bar.dataset.clone = '1';

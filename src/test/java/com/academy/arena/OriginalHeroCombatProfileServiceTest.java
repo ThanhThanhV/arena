@@ -30,7 +30,7 @@ class OriginalHeroCombatProfileServiceTest {
     void buildsSourceBackedProfilesForAllNinetySevenHeroes() {
         var profiles = service().getAll();
 
-        assertEquals(97, profiles.size());
+        assertEquals(99, profiles.size());
         assertTrue(profiles.stream().allMatch(profile -> profile.normalAttack() != null));
         assertTrue(profiles.stream().allMatch(profile ->
                 profile.skills().size() == profile.base().skillGroupIds().size()));

@@ -393,7 +393,7 @@ public class StatCalculatorService {
         long finalHp = Math.min(MAX_SAFE_STAT, Math.max(1L, Math.round(hp)));
         long finalAtk = Math.min(MAX_SAFE_STAT, Math.max(1L, Math.round(atk)));
         long finalDef = Math.min(MAX_SAFE_STAT, Math.max(0L, Math.round(def)));
-        double finalCrit = Math.min(0.85, crit);
+        double finalCrit = crit; // không chặn trần trước khi trừ kháng bạo (QUY ƯỚC Q83)
 
         long power = computeCombatPower(finalHp, finalAtk, finalDef, spd, finalCrit);
         return new HeroStatsDto(
@@ -541,7 +541,7 @@ public class StatCalculatorService {
         long atk = Math.min(MAX_SAFE_STAT, Math.max(1L, Math.round(stats.atk() * atkMult)));
         long def = Math.min(MAX_SAFE_STAT, Math.max(0L, Math.round(stats.def() * defMult)));
         int spd = stats.spd() + spdFlat;
-        double crit = Math.min(0.95, stats.critRate() + critFlat);
+        double crit = stats.critRate() + critFlat;
         long power = Math.min(MAX_SAFE_STAT, computeCombatPower(hp, atk, def, spd, crit) + preservedExtra);
         return new HeroStatsDto(
                 hp, atk, def, spd, crit,
@@ -577,6 +577,19 @@ public class StatCalculatorService {
             }
         }
         return bestByCode;
+    }
+
+    /**
+     * Bảng thuộc tính chi tiết: cộng phần Miễn vật lý (Thiết Giáp, 16), Miễn ma pháp (Ma Miễn, 17), Phòng ST khác thường
+     * (Dị Phòng, 127) mà trong trận tính riêng từ thiên phú. Chỉ dùng để hiển thị, không đưa vào trận kẻo tính hai lần.
+     */
+    public static HeroStatsDto withDisplayedGuards(HeroStatsDto stats, Map<TalentCode, Integer> skills) {
+        return stats.withExtra(stats.extra().plus(id -> switch (id) {
+            case 16 -> primaryOf(skills, TalentCode.IRON_WALL) * 10_000.0;
+            case 17 -> primaryOf(skills, TalentCode.MAGIC_WARD) * 10_000.0;
+            case 127 -> primaryOf(skills, TalentCode.ODD_GUARD);
+            default -> 0.0;
+        }));
     }
 
     public HeroStatsDto applyTalentsAndSigils(HeroStatsDto stats,
@@ -675,7 +688,7 @@ public class StatCalculatorService {
         long atk = Math.min(MAX_SAFE_STAT, Math.max(1L, Math.round(stats.atk() * atkMult) + atkFlat));
         long def = Math.min(MAX_SAFE_STAT, Math.max(0L, Math.round(stats.def() * defMult)));
         int spd = (int) Math.max(1L, Math.round(stats.spd() * Math.max(0.3, spdMult)) + spdFlat);
-        double crit = Math.min(0.95, stats.critRate() + critFlat);
+        double crit = stats.critRate() + critFlat;
         long baseBefore = computeCombatPower(stats.hp(), stats.atk(), stats.def(), stats.spd(), stats.critRate());
         long preservedExtra = Math.max(0L, stats.combatPower() - baseBefore);
         long power = Math.min(MAX_SAFE_STAT, computeCombatPower(hp, atk, def, spd, crit) + preservedExtra + extraPower);
@@ -823,7 +836,7 @@ public class StatCalculatorService {
         long atk = Math.min(MAX_SAFE_STAT, Math.max(1L, Math.round(stats.atk() * atkMult) + atkFlat));
         long def = Math.min(MAX_SAFE_STAT, Math.max(0L, Math.round(stats.def() * defMult)));
         int spd = stats.spd() + spdFlat;
-        double crit = Math.min(0.95, stats.critRate() + critFlat);
+        double crit = stats.critRate() + critFlat;
         long power = Math.min(MAX_SAFE_STAT, computeCombatPower(hp, atk, def, spd, crit) + extraPower);
         return new HeroStatsDto(
                 hp, atk, def, spd, crit,

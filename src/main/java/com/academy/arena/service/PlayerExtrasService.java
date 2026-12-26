@@ -391,6 +391,13 @@ public class PlayerExtrasService {
     @Autowired(required = false)
     public void setRoleTitles(@org.springframework.context.annotation.Lazy OriginalRoleTitleService roleTitles) { this.roleTitles = roleTitles; }
 
+    /** Icon khung đầu tướng đang đeo (headframe_<icon>.png). */
+    public int frameIconOf(PlayerProfile p) {
+        if (cosmeticCatalog == null) return 1;
+        return cosmeticCatalog.frames().stream().filter(f -> f.id() == p.getAvatarFrameId())
+                .mapToInt(HeadFrameDef::icon).findFirst().orElse(1);
+    }
+
     /** Nhóm 3: tên tôn hiệu đang đeo của một người chơi. */
     public String titleNameOf(PlayerProfile p) {
         String code = p.getTitleCode() == null ? "NEWBIE" : p.getTitleCode();

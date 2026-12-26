@@ -28,7 +28,13 @@ public final class OriginalHeroExpansionDtos {
             List<CostDto> gradeUpCost,
             boolean canLevelUp,
             boolean canGradeUp,
-            List<ExclusiveGradeDto> grades
+            List<ExclusiveGradeDto> grades,
+            List<AttrDto> startAttributes,
+            List<AttrDto> finalAttributes,
+            List<AttrDto> levelGain,
+            List<AttrDto> gradeGain,
+            List<CostDto> resetRefund,
+            long resetCost
     ) {}
 
     // E7b — Bổ Hoàn
@@ -59,6 +65,8 @@ public final class OriginalHeroExpansionDtos {
 
     // E7c — Tùy Tùng
     public record FollowerStatDto(int slot, int attrId, String name, int value, int quality, String qualityLabel, String color) {}
+    /** Phần hiển thị của một dòng ngẫu nhiên, cùng thứ tự với randomStats / pendingStats; max = mức cao nhất của phẩm SS. */
+    public record FollowerStatMetaDto(int icon, boolean percent, int max) {}
     public record FollowerDto(
             boolean supported,
             int grade,
@@ -72,7 +80,13 @@ public final class OriginalHeroExpansionDtos {
             List<CostDto> refreshCost,
             List<CostDto> lockCostPerSlot,
             boolean canUpgrade,
-            boolean canRefresh
+            boolean canRefresh,
+            List<AttrDto> nextAttributes,
+            List<FollowerStatMetaDto> randomMeta,
+            List<FollowerStatMetaDto> pendingMeta,
+            List<List<CostDto>> lockCosts,
+            List<CostDto> recycleRefund,
+            long recycleCost
     ) {}
 
     // E6 — Stand
@@ -137,7 +151,7 @@ public final class OriginalHeroExpansionDtos {
             int equippedLevel,
             int equippedGrade
     ) {}
-    public record TotemGradeDto(int grade, int maxLevel, String qualityName, String desc, boolean unlocked) {}
+    public record TotemGradeDto(int grade, int maxLevel, String qualityName, String desc, boolean unlocked, int quality) {}
     public record TotemDto(
             boolean equipped,
             int totemId,
@@ -158,7 +172,8 @@ public final class OriginalHeroExpansionDtos {
             boolean canReset,
             List<CostDto> resetRefundPreview,
             List<TotemGradeDto> grades,
-            List<TotemChoiceDto> catalog
+            List<TotemChoiceDto> catalog,
+            List<AttrDto> nextAttributes
     ) {}
 
     public record BonusSummaryDto(long flatHp, long flatAtk, long flatDef, int flatSpd,
@@ -176,7 +191,8 @@ public final class OriginalHeroExpansionDtos {
             StandDto stand,
             OrbmentDto orbment,
             TotemDto totem,
-            BonusSummaryDto totalBonus
+            BonusSummaryDto totalBonus,
+            boolean gearInherited
     ) {}
 
     public record ActionResultDto(String message, Map<String, Object> extra, OverviewDto overview) {}

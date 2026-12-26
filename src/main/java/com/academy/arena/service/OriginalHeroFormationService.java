@@ -201,7 +201,8 @@ public class OriginalHeroFormationService {
         }
         Set<Long> conflictCheckSet = new HashSet<>(usedInstances);
         if (reliefId != null) conflictCheckSet.add(reliefId);
-        if (resonanceServiceProvider != null) {
+        // TAB_Arrang.IsResonance = 1: Tháp Phe, Edo Tensei... cho cả chuỗi kế thừa ra trận chung
+        if (resonanceServiceProvider != null && !com.academy.arena.domain.catalog.OriginalResonanceCatalog.lineupAllowsChain(type.getCode())) {
             ResonanceService rs = resonanceServiceProvider.getIfAvailable();
             String conflict = rs != null ? rs.findInheritLineupConflict(player.getId(), conflictCheckSet) : null;
             if (conflict != null) {

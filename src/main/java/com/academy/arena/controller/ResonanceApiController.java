@@ -1,6 +1,5 @@
 package com.academy.arena.controller;
 
-import com.academy.arena.dto.ResonanceDtos.EquipInheritDetailDto;
 import com.academy.arena.dto.ResonanceDtos.RemoveSlotPreviewDto;
 import com.academy.arena.dto.ResonanceDtos.ResonanceEquipOverviewDto;
 import com.academy.arena.dto.ResonanceDtos.ResonanceHistoryDto;
@@ -52,8 +51,8 @@ public class ResonanceApiController {
     }
 
     @PostMapping("/slots/unlock")
-    public ResonanceOverviewDto unlockSlot(@RequestParam(defaultValue = "false") boolean useGems) {
-        return service.unlockNextSlot(useGems);
+    public ResonanceOverviewDto unlockSlot() {
+        return service.unlockNextSlot();
     }
 
     @PostMapping("/amplify")
@@ -97,8 +96,9 @@ public class ResonanceApiController {
 
     @PostMapping("/equip/groups/{position}/children/{childIndex}")
     public ResonanceEquipOverviewDto assignEquipChild(
-            @PathVariable int position, @PathVariable int childIndex, @RequestParam long instanceId) {
-        return service.assignEquipChild(position, childIndex, instanceId);
+            @PathVariable int position, @PathVariable int childIndex, @RequestParam long instanceId,
+            @RequestParam(defaultValue = "false") boolean unload) {
+        return service.assignEquipChild(position, childIndex, instanceId, unload);
     }
 
     @DeleteMapping("/equip/groups/{position}/children/{childIndex}")
@@ -107,19 +107,19 @@ public class ResonanceApiController {
         return service.removeEquipChild(position, childIndex);
     }
 
-    @GetMapping("/equip/groups/{position}/children/{childIndex}/detail")
-    public EquipInheritDetailDto getEquipChildDetail(
-            @PathVariable int position, @PathVariable int childIndex) {
-        return service.getEquipChildDetail(position, childIndex);
+    /** Các đội hình đơn mà tướng này đang ra trận cùng chuỗi, cần gỡ trước khi nhận kế thừa. */
+    @GetMapping("/equip/groups/{position}/lineup-check")
+    public java.util.List<String> checkChildLineups(@PathVariable int position, @RequestParam long instanceId) {
+        return service.checkChildLineups(position, instanceId);
     }
 
     @PutMapping("/equip/groups/{position}/children/{childIndex}/toggle")
     public ResonanceEquipOverviewDto toggleEquipChild(
             @PathVariable int position,
             @PathVariable int childIndex,
-            @RequestParam(required = false) Boolean inheritRune,
-            @RequestParam(required = false) Boolean inheritTalent,
-            @RequestParam(required = false) Boolean inheritTreasure) {
-        return service.toggleEquipChildInheritance(position, childIndex, inheritRune, inheritTalent, inheritTreasure);
+            @RequestParam ResonanceService.InheritKind kind,
+            @RequestParam int slot,
+            @RequestParam boolean own) {
+        return service.toggleEquipChildInheritance(position, childIndex, kind, slot, own);
     }
 }

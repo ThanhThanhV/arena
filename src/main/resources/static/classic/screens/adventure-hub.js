@@ -6,6 +6,7 @@ import { openChaos } from './chaos.js';
 import { openChess } from './chess.js';
 import { openTreasureFete, openWar } from './grail.js';
 import { openMaze } from './maze.js';
+import { openReverse } from './reverse.js';
 import { openTemple } from './temple.js';
 import { openTrial } from './trial.js';
 import { openXeno } from './xeno.js';
@@ -26,7 +27,7 @@ const MODES = [
     { id: 5, name: 'Mê Cung Ảo Cảnh', lv: 40, des: 'Vượt nhiều tầng Mê Cung', items: [[1003, 4], [8028, 4]],
         load: () => GameApi.getMaze(), badge: d => !d.started || d.goalReady || (d.canSweep && d.sweepLeft > 0), open: () => openMaze() },
     { id: 6, name: 'Tấn Công Thứ Nguyên', lv: 60, des: 'Săn Boss tích lũy sát thương', items: [[1600056, 4], [8028, 4]],
-        load: () => GameApi.getOriginalBoss(), badge: d => Number(d.attemptsLeft) > 0 || (d.milestones || []).some(m => m.claimable), open: hub => hub.daily('BOSS') },
+        load: () => GameApi.getOriginalBoss(), badge: d => Number(d.attemptsLeft) > 0 || (d.milestones || []).some(m => m.claimable), open: () => openReverse() },
     { id: 7, name: 'Mê Cung Bàn Cờ', lv: 70, des: '5:00 mỗi sáng T2 cài lại', items: [[1114, 4], [1120, 4]],
         load: () => GameApi.getChess(), badge: d => d.running && !d.finished && (d.dice > 0 || d.cell === 17), open: () => openChess() },
     { id: 8, name: 'Thế Giới Hỗn Loạn', lv: 78, des: 'Lần lượt mở từ T2 đến T6, cuối tuần mở toàn bộ', items: [[1030, 4], [1025, 3]],

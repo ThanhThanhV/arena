@@ -1,26 +1,33 @@
 package com.academy.arena.service;
 
+import com.academy.arena.domain.catalog.OriginalC10Catalog;
 import com.academy.arena.domain.catalog.OriginalEquipmentCatalog;
 import com.academy.arena.domain.catalog.OriginalHeroBaseProfile;
 import com.academy.arena.domain.catalog.OriginalHeroCatalog;
 import com.academy.arena.domain.catalog.OriginalHeroProgressionCatalog;
 import com.academy.arena.domain.catalog.OriginalHeroSourceCatalog;
 import com.academy.arena.domain.catalog.OriginalResonanceCatalog;
+import com.academy.arena.domain.entity.FormationSlot;
 import com.academy.arena.domain.entity.OriginalEquipmentInstance;
 import com.academy.arena.domain.entity.OriginalHeroInstance;
 import com.academy.arena.domain.entity.OriginalItemStack;
+import com.academy.arena.domain.entity.OriginalModeLineup;
 import com.academy.arena.domain.entity.OriginalResonanceState;
+import com.academy.arena.domain.entity.OriginalSupportState;
 import com.academy.arena.domain.entity.PlayerProfile;
 import com.academy.arena.domain.entity.RelicInstance;
 import com.academy.arena.domain.entity.ResonanceSlot;
 import com.academy.arena.domain.entity.SigilInstance;
 import com.academy.arena.domain.entity.TalentItemInstance;
+import com.academy.arena.domain.enums.FormationPattern;
+import com.academy.arena.domain.enums.OriginalLineupType;
+import com.academy.arena.domain.enums.SigilGrade;
+import com.academy.arena.domain.enums.TalentCode;
 import com.academy.arena.dto.ResonanceDtos.AmplifyLevelCostDto;
 import com.academy.arena.dto.ResonanceDtos.CandidateHeroDto;
+import com.academy.arena.dto.ResonanceDtos.CapRaiseDto;
 import com.academy.arena.dto.ResonanceDtos.EquipInheritChildDto;
-import com.academy.arena.dto.ResonanceDtos.EquipInheritDetailDto;
 import com.academy.arena.dto.ResonanceDtos.EquipInheritGroupDto;
-import com.academy.arena.dto.ResonanceDtos.InheritDetailItemDto;
 import com.academy.arena.dto.ResonanceDtos.InheritHeroBriefDto;
 import com.academy.arena.dto.ResonanceDtos.PillarHeroDto;
 import com.academy.arena.dto.ResonanceDtos.RemoveSlotPreviewDto;
@@ -29,10 +36,13 @@ import com.academy.arena.dto.ResonanceDtos.ResonanceHistoryDto;
 import com.academy.arena.dto.ResonanceDtos.ResonanceHistoryHeroDto;
 import com.academy.arena.dto.ResonanceDtos.ResonanceOverviewDto;
 import com.academy.arena.dto.ResonanceDtos.ResonanceSlotDto;
+import com.academy.arena.repository.FormationSlotRepository;
 import com.academy.arena.repository.OriginalEquipmentInstanceRepository;
 import com.academy.arena.repository.OriginalHeroInstanceRepository;
 import com.academy.arena.repository.OriginalItemStackRepository;
+import com.academy.arena.repository.OriginalModeLineupRepository;
 import com.academy.arena.repository.OriginalResonanceStateRepository;
+import com.academy.arena.repository.OriginalSupportStateRepository;
 import com.academy.arena.repository.PlayerProfileRepository;
 import com.academy.arena.repository.RelicRepository;
 import com.academy.arena.repository.ResonanceSlotRepository;
@@ -41,6 +51,7 @@ import com.academy.arena.repository.TalentItemRepository;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -59,18 +70,18 @@ import java.util.Set;
 /**
  * F20 — Hệ thống Tháp Cộng Hưởng chuẩn APK ({@code UIResonance.lua}, Luật 21 & Luật 108):
  * <ul>
- *   <li>Tab 1 — Cấp Cộng Hưởng ({@code TAB_Resonance} 35 ô, CD 24h & xóa CD 100 KC, mở ô bằng Đá Cộng Hưởng 1014 hoặc fallback 500 KC).</li>
+ *   <li>Tab 1 — Cấp Cộng Hưởng ({@code TAB_Resonance} 35 ô, ô 1 miễn phí, ô sau mở bằng Đá Cộng Hưởng 1014, CD 24h & xóa CD 100 KC).</li>
  *   <li>Tăng Biên Độ Cộng Hưởng ({@code TAB_ResonanceLevel} 340..440, {@code TAB_ResonanceStar} 12★..23★, mở khóa ở Lv.140 + 6 trụ 13★ Lv.340, chuyển 6 trụ thành 6 ô thưởng #36..#41).</li>
- *   <li>Tab 2 — Kế Thừa Trang Bị ({@code TAB_ResonanceEquipopen} 6 Cha × 3 Con, {@code TAB_ResonanceEquip} lọc phẩm chất Đỏ 3★ / Hoàn Mỹ 3★ / Ấn V / Thiên Phú Cao Cấp, công tắc bật/tắt Ấn/Thiên Phú/Bảo Khí, chặn xếp trùng chuỗi vào 1 đội hình I4, tích hợp chỉ số I2 & chiến đấu I3).</li>
+ *   <li>Tab 2 — Kế Thừa Trang Bị ({@code TAB_ResonanceEquipopen} 6 Cha × 3 Con, {@code TAB_ResonanceEquip} lọc phẩm chất Đỏ 3★ / Hoàn Mỹ 3★ / Ấn V / Thiên Phú Cao Cấp).
+ *       Con dùng toàn bộ Trang bị, Phụ Linh, Ấn Ký, Thiên Phú, Bảo Khí, Thẻ Tarot, Máy Dẫn Lực của Cha; riêng từng ô Ấn Ký / Thiên Phú / Bảo Khí
+ *       có thể chuyển về đồ của mình. Khác nghề thì đổi loại theo {@code TAB_ResonanceSkill} / {@code TAB_ResonanceAtt}.</li>
  * </ul>
  */
 @Service
 public class ResonanceService {
 
     public static final int PILLAR_COUNT = OriginalResonanceCatalog.PILLAR_COUNT;
-    public static final int BASE_UNLOCKED_SLOTS = OriginalResonanceCatalog.BASE_UNLOCKED_SLOTS;
     public static final int MAX_SLOTS = OriginalResonanceCatalog.MAX_BASE_SLOTS;
-    public static final long UNLOCK_SLOT_GEM_COST = OriginalResonanceCatalog.UNLOCK_SLOT_GEM_FALLBACK;
 
     private final PlayerBootstrapService bootstrapService;
     private final PlayerProfileRepository playerRepo;
@@ -89,6 +100,10 @@ public class ResonanceService {
     private TalentItemRepository talentRepo;
     private RelicRepository relicRepo;
     private ObjectMapper objectMapper = new ObjectMapper();
+    private OriginalC10Catalog c10Catalog;
+    private FormationSlotRepository formationRepo;
+    private OriginalModeLineupRepository modeLineupRepo;
+    private OriginalSupportStateRepository supportStateRepo;
 
     public ResonanceService(
             PlayerBootstrapService bootstrapService,
@@ -129,6 +144,18 @@ public class ResonanceService {
         if (objectMapper != null) this.objectMapper = objectMapper;
     }
 
+    @Autowired(required = false)
+    public void setInheritanceDependencies(
+            OriginalC10Catalog c10Catalog,
+            FormationSlotRepository formationRepo,
+            OriginalModeLineupRepository modeLineupRepo,
+            OriginalSupportStateRepository supportStateRepo) {
+        this.c10Catalog = c10Catalog;
+        this.formationRepo = formationRepo;
+        this.modeLineupRepo = modeLineupRepo;
+        this.supportStateRepo = supportStateRepo;
+    }
+
     // ======================== Tab 1: Cấp Cộng Hưởng & Tăng Biên Độ ========================
 
     @Transactional
@@ -141,7 +168,7 @@ public class ResonanceService {
     public ResonanceOverviewDto assignSlot(int slotIndex, long instanceId) {
         PlayerProfile player = lockDefaultPlayer();
         OriginalResonanceState state = getOrCreateState(player.getId());
-        int unlockedSlots = resolveUnlockedSlots(player);
+        int unlockedSlots = resolveUnlockedSlots(player, state);
         boolean isBonusSlot = state.isAmplified()
                 && slotIndex >= MAX_SLOTS
                 && slotIndex < MAX_SLOTS + OriginalResonanceCatalog.AMPLIFIED_BONUS_SLOTS;
@@ -266,41 +293,25 @@ public class ResonanceService {
         return buildAndSync(player, "Đã làm mới hồi chiêu ô Cộng Hưởng #" + (slotIndex + 1) + "!");
     }
 
-    /**
-     * Mở rộng ô Cộng Hưởng kế tiếp (tối đa 35 ô theo TAB_Resonance):
-     * ưu tiên tiêu hao Đá Cộng Hưởng (1014) đúng Luật 21 #6 nếu đủ; nếu chưa đủ (hoặc chọn Kim Cương) cho phép dùng 500 Kim Cương.
-     */
+    /** RESONATE_OPENBOX: mở ô kế tiếp bằng Đá Cộng Hưởng (1014) theo TAB_Resonance.u_ClearKey, tối đa 35 ô. */
     @Transactional
     public ResonanceOverviewDto unlockNextSlot() {
-        return unlockNextSlot(false);
-    }
-
-    @Transactional
-    public ResonanceOverviewDto unlockNextSlot(boolean forceGems) {
         PlayerProfile player = lockDefaultPlayer();
-        int unlocked = resolveUnlockedSlots(player);
+        OriginalResonanceState state = getOrCreateState(player.getId());
+        int unlocked = resolveUnlockedSlots(player, state);
         if (unlocked >= MAX_SLOTS) {
             throw new IllegalStateException("Đã mở khóa tối đa " + MAX_SLOTS + " ô Cộng Hưởng.");
         }
         int nextOneBased = unlocked + 1;
         int stoneCost = resonanceCatalog.getSlotStoneCost(nextOneBased);
-        long ownedStones = getItemCount(player.getId(), OriginalResonanceCatalog.ITEM_RESONANCE_STONE);
-        if (!forceGems && stoneCost > 0 && ownedStones >= stoneCost) {
-            consumeItem(player.getId(), OriginalResonanceCatalog.ITEM_RESONANCE_STONE, stoneCost);
-            player.setResonanceExtraSlots(player.getResonanceExtraSlots() + 1);
-            playerRepo.save(player);
-            return buildAndSync(player, "Đã dùng " + stoneCost + " Đá Cộng Hưởng mở khóa ô #" + nextOneBased + "!");
+        long owned = getItemCount(player.getId(), OriginalResonanceCatalog.ITEM_RESONANCE_STONE);
+        if (owned < stoneCost) {
+            throw new IllegalStateException("Không đủ Đá Cộng Hưởng (cần " + stoneCost + ", hiện có " + owned + ").");
         }
-        if (player.getGems() < UNLOCK_SLOT_GEM_COST) {
-            String needMsg = stoneCost > 0
-                    ? "Cần " + stoneCost + " Đá Cộng Hưởng hoặc " + UNLOCK_SLOT_GEM_COST + " Kim Cương."
-                    : "Không đủ Kim Cương (cần " + UNLOCK_SLOT_GEM_COST + ").";
-            throw new IllegalStateException("Không đủ tài nguyên mở ô Cộng Hưởng (" + needMsg + ")");
-        }
-        player.setGems(player.getGems() - UNLOCK_SLOT_GEM_COST);
+        consumeItem(player.getId(), OriginalResonanceCatalog.ITEM_RESONANCE_STONE, stoneCost);
         player.setResonanceExtraSlots(player.getResonanceExtraSlots() + 1);
         playerRepo.save(player);
-        return buildAndSync(player, "Đã mở khóa ô Cộng Hưởng #" + nextOneBased + "!");
+        return buildAndSync(player, "Đã mở ô Cộng Hưởng #" + nextOneBased + "!");
     }
 
     /**
@@ -331,6 +342,7 @@ public class ResonanceService {
 
         state.setAmplified(true);
         state.setAmplifiedLevel(OriginalResonanceCatalog.AMPLIFY_BASE_LEVEL);
+        state.setTowerHistoryJson("[]");
         saveState(state);
 
         // Luật 21: 6 chủ tháp trở về cấp gốc 1 & đặt vào 6 ô biên độ mở rộng (slotIndex 35..40)
@@ -363,16 +375,15 @@ public class ResonanceService {
         if (!state.isAmplified()) {
             throw new IllegalStateException("Cần kích hoạt Tăng Biên Độ Tháp Cộng Hưởng trước khi nâng cấp.");
         }
-        List<OriginalHeroInstance> allOwned = heroRepo.findByPlayerIdOrderByIdAsc(player.getId());
         int currentLv = Math.max(OriginalResonanceCatalog.AMPLIFY_BASE_LEVEL, state.getAmplifiedLevel());
-        int maxLv = computeMaxAmplifiedLevel(allOwned);
+        int maxLv = maxAmplifiedLevel(state);
         if (currentLv >= OriginalResonanceCatalog.AMPLIFY_ABSOLUTE_MAX_LEVEL) {
             throw new IllegalStateException("Tháp Cộng Hưởng đã đạt giới hạn tối đa Lv."
                     + OriginalResonanceCatalog.AMPLIFY_ABSOLUTE_MAX_LEVEL + ".");
         }
         if (currentLv >= maxLv) {
             throw new IllegalStateException("Đã chạm cực hạn hiện tại (Lv." + maxLv
-                    + "). Hãy thức tỉnh thêm anh hùng 12★ trở lên để tăng giới hạn cấp Cộng Hưởng.");
+                    + "). Hãy đặt thêm anh hùng 12★ trở lên vào Tháp để tăng giới hạn.");
         }
         OriginalResonanceCatalog.LevelUpCost cost = resonanceCatalog.getLevelUpCost(currentLv);
         if (cost == null) {
@@ -400,55 +411,40 @@ public class ResonanceService {
         return buildAndSync(player, "Tăng cấp thành công! Cấp mọi anh hùng trong Tháp Cộng Hưởng đạt Lv." + newLv + "!");
     }
 
-    /** RESONATE_HISTORY / UIResonanceIncrease: danh sách anh hùng 12★+ tăng cực hạn cấp Cộng Hưởng. */
-    @Transactional(readOnly = true)
+    /** RESONATE_HISTORY / UIResonanceIncrease: anh hùng 12★+ từng ở trong Tháp và phần tăng cực hạn (TAB_Describe 3936, 3938). */
+    @Transactional
     public ResonanceHistoryDto getHistory() {
-        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayer();
-        OriginalResonanceState state = findStateReadOnly(player.getId());
-        List<OriginalHeroInstance> allOwned = heroRepo.findByPlayerIdOrderByIdAsc(player.getId());
+        PlayerProfile player = lockDefaultPlayer();
+        OriginalResonanceState state = getOrCreateState(player.getId());
+        syncTowerHistory(player.getId(), state);
 
         int count12 = 0;
         int count13Plus = 0;
         int count18Plus = 0;
         int count23 = 0;
-        int totalBonus = 0;
         List<ResonanceHistoryHeroDto> list = new ArrayList<>();
-        for (OriginalHeroInstance h : allOwned) {
-            int bonus = resonanceCatalog.getStarMaxLevelBonus(h.getStars());
+        for (TowerRecord r : parseTowerHistory(state).values()) {
+            int bonus = resonanceCatalog.getStarMaxLevelBonus(r.star);
             if (bonus <= 0) continue;
-            if (h.getStars() == 12) count12++;
-            else if (h.getStars() >= 23) count23++;
-            else if (h.getStars() >= 18) count18Plus++;
+            if (r.star == 12) count12++;
+            else if (r.star >= 23) count23++;
+            else if (r.star >= 18) count18Plus++;
             else count13Plus++;
-            totalBonus += bonus;
-            OriginalHeroBaseProfile base = sourceCatalog.getBaseProfile(h.getOriginalHeroId());
+            OriginalHeroBaseProfile base = sourceCatalog.getBaseProfile(r.heroId);
             list.add(new ResonanceHistoryHeroDto(
-                    h.getId(), h.getOriginalHeroId(), base.name(), resolveModelId(h),
-                    base.race(), h.getStars(), Math.max(1, h.getLevel()), bonus
+                    r.instanceId, r.heroId, base.name(), heroCatalog.getHero(r.heroId).path("modelId").asText(""),
+                    base.race(), r.star, Math.max(1, r.lv), bonus
             ));
         }
         list.sort(Comparator.comparingInt(ResonanceHistoryHeroDto::stars).reversed()
                 .thenComparing(Comparator.comparingInt(ResonanceHistoryHeroDto::level).reversed()));
-
-        int maxLv = Math.min(
-                OriginalResonanceCatalog.AMPLIFY_ABSOLUTE_MAX_LEVEL,
-                OriginalResonanceCatalog.AMPLIFY_BASE_LEVEL + totalBonus
-        );
-        int curLv = state != null && state.isAmplified()
+        int curLv = state.isAmplified()
                 ? Math.max(OriginalResonanceCatalog.AMPLIFY_BASE_LEVEL, state.getAmplifiedLevel())
                 : getEffectiveResonanceLevel(player.getId());
-
         return new ResonanceHistoryDto(
-                state != null && state.isAmplified(),
-                curLv,
-                maxLv,
-                OriginalResonanceCatalog.AMPLIFY_ABSOLUTE_MAX_LEVEL,
-                count12,
-                count13Plus,
-                count18Plus,
-                count23,
-                totalBonus,
-                List.copyOf(list)
+                state.isAmplified(), curLv, maxAmplifiedLevel(state), OriginalResonanceCatalog.AMPLIFY_ABSOLUTE_MAX_LEVEL,
+                count12, count13Plus, count18Plus, count23,
+                list.stream().mapToInt(ResonanceHistoryHeroDto::capBonus).sum(), List.copyOf(list)
         );
     }
 
@@ -535,7 +531,7 @@ public class ResonanceService {
     }
 
     @Transactional
-    public ResonanceEquipOverviewDto assignEquipChild(int position, int childIndex, long instanceId) {
+    public ResonanceEquipOverviewDto assignEquipChild(int position, int childIndex, long instanceId, boolean unload) {
         PlayerProfile player = lockDefaultPlayer();
         OriginalResonanceCatalog.EquipOpenRule rule = resonanceCatalog.getChildOpenRule(position, childIndex);
         if (player.getPlayerLevel() < rule.openLv()) {
@@ -566,7 +562,17 @@ public class ResonanceService {
         if (isHeroInAnyEquipChain(eqState, hero.getId())) {
             throw new IllegalStateException("Anh hùng này đang tham gia một chuỗi Kế Thừa Trang Bị khác.");
         }
+        List<String> lineups = lineupsSharedWithChain(player.getId(), g, hero.getId(), false);
+        if (!lineups.isEmpty()) {
+            if (!unload) {
+                throw new IllegalStateException("Anh hùng đang ra trận cùng chuỗi kế thừa này: " + String.join(", ", lineups) + ".");
+            }
+            lineupsSharedWithChain(player.getId(), g, hero.getId(), true);
+        }
         slot.childHeroId = hero.getId();
+        slot.runeOwn = 0;
+        slot.talentOwn = 0;
+        slot.treasureOwn = 0;
         saveEquipState(state, eqState);
         OriginalHeroBaseProfile base = sourceCatalog.getBaseProfile(hero.getOriginalHeroId());
         return buildEquipOverview(player, "Đã liên kết " + base.name() + " kế thừa trang bị ở nhóm #" + position + "!");
@@ -587,104 +593,37 @@ public class ResonanceService {
         return buildEquipOverview(player, "Đã hủy liên kết anh hùng kế thừa khỏi nhóm #" + position + ".");
     }
 
-    /** RESONATE_CHANGE: bật/tắt kế thừa riêng cho Ấn Ký, Thiên Phú, Bảo Khí (Luật 108 #5). */
+    /** UISureAgainUnloads.checkIsLineBase: các đội hình đơn mà tướng sắp nhận kế thừa đang ra trận cùng chuỗi. */
+    @Transactional(readOnly = true)
+    public List<String> checkChildLineups(int position, long instanceId) {
+        resonanceCatalog.getParentOpenLevel(position);
+        long playerId = bootstrapService.getOrCreateDefaultPlayer().getId();
+        OriginalResonanceState state = findStateReadOnly(playerId);
+        return state == null ? List.of() : lineupsSharedWithChain(playerId, parseEquipState(state).group(position), instanceId, false);
+    }
+
+    /** RESONATE_CHANGE: chuyển một ô Ấn Ký / Thiên Phú / Bảo Khí giữa kế thừa và đồ của bản thân (Luật 108 #5). */
     @Transactional
-    public ResonanceEquipOverviewDto toggleEquipChildInheritance(
-            int position, int childIndex, Boolean inheritRune, Boolean inheritTalent, Boolean inheritTreasure) {
+    public ResonanceEquipOverviewDto toggleEquipChildInheritance(int position, int childIndex, InheritKind kind, int slotNumber, boolean own) {
         PlayerProfile player = lockDefaultPlayer();
         resonanceCatalog.getChildOpenRule(position, childIndex);
+        if (slotNumber < 1 || slotNumber > kind.slots) {
+            throw new IllegalArgumentException("Ô kế thừa không hợp lệ: " + slotNumber);
+        }
         OriginalResonanceState state = getOrCreateState(player.getId());
         EquipState eqState = parseEquipState(state);
         EquipChildSlot slot = eqState.group(position).child(childIndex);
         if (slot.childHeroId == null) {
             throw new IllegalStateException("Ô kế thừa chưa có anh hùng.");
         }
-        if (inheritRune != null) slot.inheritRune = inheritRune;
-        if (inheritTalent != null) slot.inheritTalent = inheritTalent;
-        if (inheritTreasure != null) slot.inheritTreasure = inheritTreasure;
+        int bit = 1 << (slotNumber - 1);
+        switch (kind) {
+            case RUNE -> slot.runeOwn = own ? slot.runeOwn | bit : slot.runeOwn & ~bit;
+            case TALENT -> slot.talentOwn = own ? slot.talentOwn | bit : slot.talentOwn & ~bit;
+            case TREASURE -> slot.treasureOwn = own ? slot.treasureOwn | bit : slot.treasureOwn & ~bit;
+        }
         saveEquipState(state, eqState);
-        return buildEquipOverview(player, "Đã cập nhật tùy chọn kế thừa (Ấn Ký / Thiên Phú / Bảo Khí).");
-    }
-
-    /** UIResonanceShow (Luật 108 #3-#5): trả về chi tiết Trang bị / Ấn Ký / Thiên Phú / Bảo Khí được kế thừa. */
-    @Transactional(readOnly = true)
-    public EquipInheritDetailDto getEquipChildDetail(int position, int childIndex) {
-        PlayerProfile player = bootstrapService.getOrCreateDefaultPlayer();
-        resonanceCatalog.getChildOpenRule(position, childIndex);
-        OriginalResonanceState state = findStateReadOnly(player.getId());
-        if (state == null) {
-            throw new IllegalStateException("Chưa có dữ liệu Kế Thừa Trang Bị.");
-        }
-        EquipState eqState = parseEquipState(state);
-        EquipGroup group = eqState.group(position);
-        EquipChildSlot slot = group.child(childIndex);
-        if (group.parentHeroId == null || slot.childHeroId == null) {
-            throw new IllegalStateException("Ô kế thừa chưa gắn đủ tướng nguồn và tướng nhận.");
-        }
-        OriginalHeroInstance parent = heroRepo.findByIdAndPlayerId(group.parentHeroId, player.getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy tướng nguồn kế thừa."));
-        OriginalHeroInstance child = heroRepo.findByIdAndPlayerId(slot.childHeroId, player.getId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy tướng nhận kế thừa."));
-
-        OriginalHeroBaseProfile pm = sourceCatalog.getBaseProfile(parent.getOriginalHeroId());
-        OriginalHeroBaseProfile cm = sourceCatalog.getBaseProfile(child.getOriginalHeroId());
-        boolean parentMagic = pm.type() == 2 || pm.type() == 4;
-        boolean childMagic = cm.type() == 2 || cm.type() == 4;
-        boolean crossClass = parentMagic != childMagic;
-
-        List<InheritDetailItemDto> equips = new ArrayList<>();
-        if (equipRepo != null && equipmentCatalog != null) {
-            for (OriginalEquipmentInstance eq : equipRepo
-                    .findByPlayerIdAndEquippedOriginalHeroInstanceIdOrderByEquippedSlotIndexAsc(player.getId(), parent.getId())) {
-                OriginalEquipmentCatalog.EquipmentItem def = equipmentCatalog.get(eq.getConfigId());
-                if (def == null) continue;
-                boolean ok = isQualifyingEquipment(def);
-                equips.add(new InheritDetailItemDto(
-                        def.name(), ok, ok ? "Đang kế thừa" : "Cần Đỏ 3★+"));
-            }
-        }
-        List<InheritDetailItemDto> runes = new ArrayList<>();
-        if (sigilRepo != null) {
-            for (SigilInstance s : sigilRepo
-                    .findByPlayerIdAndEquippedOriginalHeroInstanceIdOrderByEquippedSlotIndexAsc(player.getId(), parent.getId())) {
-                boolean qual = isQualifyingSigil(s);
-                boolean active = qual && slot.inheritRune;
-                String nm = (s.getGrade() != null ? s.getGrade().getDisplayName() : "Ấn Ký")
-                        + (s.getSkill1Code() != null ? " • " + s.getSkill1Code().getDisplayName() : "");
-                runes.add(new InheritDetailItemDto(
-                        nm, active, !qual ? "Cần Ấn Ký V (Đỏ)+" : (slot.inheritRune ? "Đang kế thừa" : "Đang tắt (dùng của mình)")));
-            }
-        }
-        List<InheritDetailItemDto> talents = new ArrayList<>();
-        if (talentRepo != null) {
-            for (TalentItemInstance t : talentRepo
-                    .findByPlayerIdAndEquippedOriginalHeroInstanceIdOrderByEquippedSlotIndexAsc(player.getId(), parent.getId())) {
-                boolean qual = isQualifyingTalent(t);
-                boolean active = qual && slot.inheritTalent;
-                String nm = (t.getTalentCode() != null ? t.getTalentCode().getDisplayName() : "Thiên Phú")
-                        + " (Lv." + t.getGrade() + ")";
-                talents.add(new InheritDetailItemDto(
-                        nm, active, !qual ? "Cần Cao Cấp (Lv.4)" : (slot.inheritTalent ? "Đang kế thừa" : "Đang tắt (dùng của mình)")));
-            }
-        }
-        List<InheritDetailItemDto> relics = new ArrayList<>();
-        if (relicRepo != null) {
-            for (RelicInstance r : relicRepo
-                    .findByPlayerIdAndEquippedOriginalHeroInstanceId(player.getId(), parent.getId())) {
-                boolean qual = isQualifyingRelic(r);
-                boolean active = qual && slot.inheritTreasure;
-                String nm = (r.getGrade() != null ? r.getGrade().getDisplayName() : "Bảo Khí")
-                        + (r.getSlotType() != null ? " • " + r.getSlotType().getDisplayName() : "")
-                        + " (" + r.getStars() + "★)";
-                relics.add(new InheritDetailItemDto(
-                        nm, active, !qual ? "Cần Hoàn Mỹ 3★+" : (slot.inheritTreasure ? (crossClass ? "Đang kế thừa (chuyển nghề)" : "Đang kế thừa") : "Đang tắt (dùng của mình)")));
-            }
-        }
-        return new EquipInheritDetailDto(
-                position, childIndex, parent.getId(), pm.name(), child.getId(), cm.name(),
-                crossClass, slot.inheritRune, slot.inheritTalent, slot.inheritTreasure,
-                List.copyOf(equips), List.copyOf(runes), List.copyOf(talents), List.copyOf(relics)
-        );
+        return buildEquipOverview(player, null);
     }
 
     // ======================== Tích hợp I2 / I3 / I4 / I13 / F12 / Luật 21 #3 ========================
@@ -783,78 +722,58 @@ public class ResonanceService {
         releaseHeroFromEquipInheritance(playerId, instanceId);
     }
 
-    /** Lớp phủ Kế Thừa Trang Bị cho tướng Con (I2 & I3). */
-    public record InheritedLoadoutOverlay(
-            Long parentHeroId,
-            List<OriginalEquipmentInstance> equips,
-            List<SigilInstance> sigils,
-            List<TalentItemInstance> talents,
-            List<RelicInstance> relics
-    ) { }
+    /** Ba nhóm chuyển được từng ô trong UIResonanceShow, kèm số ô. */
+    public enum InheritKind {
+        RUNE(2), TALENT(3), TREASURE(4);
 
-    /** Trả về lớp phủ trang bị/ấn/thiên phú/bảo khí kế thừa từ Cha (null nếu tướng không phải Con trong chuỗi). */
+        private final int slots;
+
+        InheritKind(int slots) {
+            this.slots = slots;
+        }
+    }
+
+    /** Tướng Con: tướng Cha và các ô đang dùng đồ của mình (bit 0 = ô 1). Trang bị, Phụ Linh, Thẻ Tarot, Máy Dẫn Lực luôn theo Cha. */
+    public record InheritLink(long parentHeroId, int runeOwn, int talentOwn, int treasureOwn) {
+        /** Ô đang kế thừa, tức là bị khóa ở màn chi tiết tướng. slotIndex tính từ 0. */
+        public boolean inherits(InheritKind kind, int slotIndex) {
+            int own = switch (kind) {
+                case RUNE -> runeOwn;
+                case TALENT -> talentOwn;
+                case TREASURE -> treasureOwn;
+            };
+            return (own & (1 << slotIndex)) == 0;
+        }
+    }
+
+    /** null nếu tướng không nhận kế thừa. */
     @Transactional(readOnly = true)
-    public InheritedLoadoutOverlay resolveInheritedLoadout(long playerId, long heroInstanceId) {
+    public InheritLink findInheritLink(long playerId, long heroInstanceId) {
         OriginalResonanceState state = findStateReadOnly(playerId);
         if (state == null) return null;
-        EquipState eqState = parseEquipState(state);
-        Long parentId = null;
-        EquipChildSlot matchedChild = null;
-        for (EquipGroup g : eqState.groups) {
+        for (EquipGroup g : parseEquipState(state).groups) {
             if (g.parentHeroId == null) continue;
             for (EquipChildSlot c : g.children) {
                 if (Objects.equals(c.childHeroId, heroInstanceId)) {
-                    parentId = g.parentHeroId;
-                    matchedChild = c;
-                    break;
+                    return new InheritLink(g.parentHeroId, c.runeOwn, c.talentOwn, c.treasureOwn);
                 }
             }
-            if (parentId != null) break;
         }
-        if (parentId == null || matchedChild == null) return null;
-
-        List<OriginalEquipmentInstance> parentEqs = List.of();
-        if (equipRepo != null && equipmentCatalog != null) {
-            parentEqs = equipRepo
-                    .findByPlayerIdAndEquippedOriginalHeroInstanceIdOrderByEquippedSlotIndexAsc(playerId, parentId)
-                    .stream().filter(eq -> isQualifyingEquipment(equipmentCatalog.get(eq.getConfigId()))).toList();
-        }
-        List<SigilInstance> parentSigils = null;
-        if (matchedChild.inheritRune && sigilRepo != null) {
-            List<SigilInstance> qual = sigilRepo
-                    .findByPlayerIdAndEquippedOriginalHeroInstanceIdOrderByEquippedSlotIndexAsc(playerId, parentId)
-                    .stream().filter(ResonanceService::isQualifyingSigil).toList();
-            if (!qual.isEmpty()) parentSigils = qual;
-        }
-        List<TalentItemInstance> parentTalents = null;
-        if (matchedChild.inheritTalent && talentRepo != null) {
-            List<TalentItemInstance> qual = talentRepo
-                    .findByPlayerIdAndEquippedOriginalHeroInstanceIdOrderByEquippedSlotIndexAsc(playerId, parentId)
-                    .stream().filter(ResonanceService::isQualifyingTalent).toList();
-            if (!qual.isEmpty()) parentTalents = qual;
-        }
-        List<RelicInstance> parentRelics = null;
-        if (matchedChild.inheritTreasure && relicRepo != null) {
-            List<RelicInstance> qual = relicRepo
-                    .findByPlayerIdAndEquippedOriginalHeroInstanceId(playerId, parentId)
-                    .stream().filter(ResonanceService::isQualifyingRelic).toList();
-            if (!qual.isEmpty()) parentRelics = qual;
-        }
-        return new InheritedLoadoutOverlay(parentId, parentEqs, parentSigils, parentTalents, parentRelics);
+        return null;
     }
 
-    /** Kết quả trang bị/ấn/thiên phú/bảo khí sau khi áp dụng Kế Thừa Trang Bị (I2 & I3). */
+    /** Đồ tướng thật sự dùng; link = null nếu tướng không nhận kế thừa (đồ giữ nguyên). */
     public record EffectiveLoadout(
             List<OriginalEquipmentInstance> equipments,
             List<TalentItemInstance> talents,
             List<SigilInstance> sigils,
             List<RelicInstance> relics,
-            Long inheritedFromParentId
+            InheritLink link
     ) { }
 
     /**
-     * I2 & I3 (Luật 108 #3, #5): nếu {@code heroInstanceId} là anh hùng Con trong chuỗi Kế Thừa Trang Bị,
-     * tự động hòa trộn trang bị Đỏ 3★+, Ấn Ký V+ (nếu bật), Thiên Phú Cao Cấp+ (nếu bật), Bảo Khí Hoàn Mỹ 3★+ (nếu bật) từ anh hùng Cha.
+     * I2 & I3 (Luật 108): thay đồ của tướng Con bằng đồ đạt phẩm chất của tướng Cha, từng ô một.
+     * Khác nghề (Vật Công ↔ Pháp Công) thì đổi loại Ấn Ký, Thiên Phú, thuộc tính Bảo Khí. Bản đã đổi loại là bản sao, không được lưu xuống DB.
      */
     @Transactional(readOnly = true)
     public EffectiveLoadout resolveEffectiveLoadout(
@@ -864,85 +783,236 @@ public class ResonanceService {
             List<TalentItemInstance> ownTalents,
             List<SigilInstance> ownSigils,
             List<RelicInstance> ownRelics) {
-        List<OriginalEquipmentInstance> safeEq = ownEqs == null ? List.of() : ownEqs;
-        List<TalentItemInstance> safeTal = ownTalents == null ? List.of() : ownTalents;
-        List<SigilInstance> safeSig = ownSigils == null ? List.of() : ownSigils;
-        List<RelicInstance> safeRel = ownRelics == null ? List.of() : ownRelics;
-
-        OriginalResonanceState state = findStateReadOnly(playerId);
-        if (state == null) {
-            return new EffectiveLoadout(safeEq, safeTal, safeSig, safeRel, null);
+        InheritLink link = findInheritLink(playerId, heroInstanceId);
+        OriginalHeroInstance child = link == null ? null : heroRepo.findByIdAndPlayerId(heroInstanceId, playerId).orElse(null);
+        OriginalHeroInstance parent = child == null ? null : heroRepo.findByIdAndPlayerId(link.parentHeroId(), playerId).orElse(null);
+        if (parent == null) {
+            return new EffectiveLoadout(ownEqs, ownTalents, ownSigils, ownRelics, null);
         }
-        EquipState eqState = parseEquipState(state);
-        Long parentId = null;
-        EquipChildSlot matchedChild = null;
-        for (EquipGroup g : eqState.groups) {
-            if (g.parentHeroId == null) continue;
-            for (EquipChildSlot c : g.children) {
-                if (Objects.equals(c.childHeroId, heroInstanceId)) {
-                    parentId = g.parentHeroId;
-                    matchedChild = c;
-                    break;
+        long parentId = parent.getId();
+        OriginalHeroBaseProfile childBase = sourceCatalog.getBaseProfile(child.getOriginalHeroId());
+        int from = sourceCatalog.getBaseProfile(parent.getOriginalHeroId()).type();
+        int to = childBase.type();
+
+        List<OriginalEquipmentInstance> eqs = equipRepo
+                .findByPlayerIdAndEquippedOriginalHeroInstanceIdOrderByEquippedSlotIndexAsc(playerId, parentId)
+                .stream().filter(eq -> isQualifyingEquipment(equipmentCatalog.get(eq.getConfigId()))).toList();
+
+        List<SigilInstance> sigils = new ArrayList<>();
+        for (SigilInstance s : ownSigils) {
+            if (!link.inherits(InheritKind.RUNE, slotOf(s.getEquippedSlotIndex()))) sigils.add(s);
+        }
+        for (SigilInstance s : sigilRepo
+                .findByPlayerIdAndEquippedOriginalHeroInstanceIdOrderByEquippedSlotIndexAsc(playerId, parentId)) {
+            int i = slotOf(s.getEquippedSlotIndex());
+            if (!link.inherits(InheritKind.RUNE, i) || !isQualifyingSigil(s) || i >= childBase.runeSlots().size()) continue;
+            OriginalHeroBaseProfile.RuneSlot rule = childBase.runeSlots().get(i);
+            if (child.getLevel() >= rule.requiredHeroLevel() && child.getStars() >= rule.requiredHeroStars()) {
+                sigils.add(convertSigil(s, from, to));
+            }
+        }
+
+        List<TalentItemInstance> talents = new ArrayList<>();
+        for (TalentItemInstance t : ownTalents) {
+            if (!link.inherits(InheritKind.TALENT, slotOf(t.getEquippedSlotIndex()))) talents.add(t);
+        }
+        for (TalentItemInstance t : talentRepo
+                .findByPlayerIdAndEquippedOriginalHeroInstanceIdOrderByEquippedSlotIndexAsc(playerId, parentId)) {
+            int i = slotOf(t.getEquippedSlotIndex());
+            if (link.inherits(InheritKind.TALENT, i) && isQualifyingTalent(t) && i < childBase.talentSlots().size()
+                    && child.getStars() >= childBase.talentSlots().get(i).requiredHeroStars()) {
+                talents.add(convertTalent(t, from, to));
+            }
+        }
+
+        List<RelicInstance> relics = new ArrayList<>();
+        for (RelicInstance r : ownRelics) {
+            if (!link.inherits(InheritKind.TREASURE, relicSlot(r))) relics.add(r);
+        }
+        for (RelicInstance r : relicRepo.findByPlayerIdAndEquippedOriginalHeroInstanceId(playerId, parentId)) {
+            if (link.inherits(InheritKind.TREASURE, relicSlot(r)) && isQualifyingRelic(r)) relics.add(convertRelic(r, from, to));
+        }
+        return new EffectiveLoadout(eqs, talents, sigils, relics, link);
+    }
+
+    private static int slotOf(Integer slotIndex) {
+        return slotIndex == null ? 0 : slotIndex;
+    }
+
+    private static int relicSlot(RelicInstance r) {
+        return OriginalC10Catalog.mapSlotTypeToApkPosition(r.getSlotType()) - 1;
+    }
+
+    /** TAB_ResonanceSkill: nhóm kỹ năng = mã chip gốc bỏ tiền tố 1.000.000. */
+    private TalentCode convertCode(TalentCode code, int from, int to) {
+        if (code == null) return null;
+        int group = resonanceCatalog.convertSkillGroup(from, to, code.getOriginalChipId() - 990_000);
+        for (TalentCode c : TalentCode.values()) {
+            if (c.getOriginalChipId() - 990_000 == group) return c;
+        }
+        return code;
+    }
+
+    private TalentItemInstance convertTalent(TalentItemInstance t, int from, int to) {
+        TalentCode code = convertCode(t.getTalentCode(), from, to);
+        if (code == t.getTalentCode()) return t;
+        TalentItemInstance copy = new TalentItemInstance();
+        BeanUtils.copyProperties(t, copy);
+        copy.setTalentCode(code);
+        return copy;
+    }
+
+    private SigilInstance convertSigil(SigilInstance s, int from, int to) {
+        TalentCode c1 = convertCode(s.getSkill1Code(), from, to);
+        TalentCode c2 = convertCode(s.getSkill2Code(), from, to);
+        if (c1 == s.getSkill1Code() && c2 == s.getSkill2Code()) return s;
+        SigilInstance copy = new SigilInstance();
+        BeanUtils.copyProperties(s, copy);
+        copy.setRefineLevel(s.getRefineLevel()); // getter int, setter Integer nên BeanUtils bỏ qua
+        copy.setSkill1Code(c1);
+        copy.setSkill2Code(c2);
+        return copy;
+    }
+
+    /** TAB_ResonanceAtt: 14 ↔ 15. Bảo Khí đã có sẵn thuộc tính đích thì không cộng dồn, chỉ giữ dòng cao hơn. */
+    private RelicInstance convertRelic(RelicInstance r, int from, int to) {
+        OriginalC10Catalog.TreasureDef def = c10Catalog == null ? null : c10Catalog.resolveTreasure(r);
+        if (def == null) return r;
+        List<OriginalC10Catalog.TreasureProp> props = new ArrayList<>(c10Catalog.propsOf(r, def));
+        boolean changed = false;
+        for (int i = 0; i < props.size(); i++) {
+            OriginalC10Catalog.TreasureProp p = props.get(i);
+            int att = c10Catalog.getRandomAtt(p.id()).attType();
+            int want = resonanceCatalog.convertAttribute(from, to, att);
+            if (want == att) continue;
+            int same = -1;
+            for (int j = 0; j < props.size(); j++) {
+                if (c10Catalog.getRandomAtt(props.get(j).id()).attType() == want) same = j;
+            }
+            if (same >= 0) {
+                OriginalC10Catalog.TreasureProp o = props.get(same);
+                if (p.value() <= o.value()) continue;
+                props.set(same, new OriginalC10Catalog.TreasureProp(o.id(), p.value(), o.wash()));
+            } else {
+                int target = c10Catalog.getRandomAtts().stream()
+                        .filter(a -> a.attType() == want && a.id() / 100 == p.id() / 100)
+                        .mapToInt(OriginalC10Catalog.TreasureRandomAttDef::id).findFirst().orElse(p.id());
+                props.set(i, new OriginalC10Catalog.TreasureProp(target, p.value(), p.wash()));
+            }
+            changed = true;
+        }
+        if (!changed) return r;
+        RelicInstance copy = new RelicInstance();
+        BeanUtils.copyProperties(r, copy);
+        copy.setProps(OriginalC10Catalog.formatProps(props));
+        return copy;
+    }
+
+    /** Tên các đội hình đơn có cả heroId lẫn một tướng khác trong chuỗi; unload = true thì gỡ heroId khỏi các đội đó. */
+    private List<String> lineupsSharedWithChain(long playerId, EquipGroup g, long heroId, boolean unload) {
+        Set<Long> chain = new HashSet<>();
+        if (g.parentHeroId != null) chain.add(g.parentHeroId);
+        g.children.forEach(c -> { if (c.childHeroId != null) chain.add(c.childHeroId); });
+        chain.remove(heroId);
+        List<String> names = new ArrayList<>();
+        if (chain.isEmpty()) return names;
+
+        if (formationRepo != null) {
+            List<FormationSlot> slots = formationRepo.findByPlayerIdOrderBySlotIndexAsc(playerId);
+            OriginalSupportState support = supportStateRepo == null ? null : supportStateRepo.findByPlayerId(playerId).orElse(null);
+            List<Long> ids = new ArrayList<>(slots.stream().map(FormationSlot::getOriginalHeroInstanceId).filter(Objects::nonNull).toList());
+            if (support != null && support.getReliefOriginalHeroInstanceId() != null) ids.add(support.getReliefOriginalHeroInstanceId());
+            if (ids.contains(heroId) && ids.stream().anyMatch(chain::contains)) {
+                names.add(OriginalLineupType.LEVEL.getDisplayName());
+                if (unload) {
+                    for (FormationSlot s : slots) {
+                        if (Objects.equals(s.getOriginalHeroInstanceId(), heroId)) {
+                            s.setOriginalHeroInstanceId(null);
+                            formationRepo.save(s);
+                        }
+                    }
+                    if (support != null && Objects.equals(support.getReliefOriginalHeroInstanceId(), heroId)) {
+                        support.setReliefOriginalHeroInstanceId(null);
+                        supportStateRepo.save(support);
+                    }
                 }
             }
-            if (parentId != null) break;
         }
-        if (parentId == null || matchedChild == null) {
-            return new EffectiveLoadout(safeEq, safeTal, safeSig, safeRel, null);
-        }
-
-        // 1. Trang bị: lấy các món đạt Đỏ 3★+ (TAB_ResonanceEquip[1] = {5, 3}) của Cha, ô nào Cha không đạt thì giữ đồ riêng của Con
-        List<OriginalEquipmentInstance> effectiveEqs = safeEq;
-        if (equipRepo != null && equipmentCatalog != null) {
-            Map<Integer, OriginalEquipmentInstance> bySlot = new LinkedHashMap<>();
-            for (OriginalEquipmentInstance eq : safeEq) {
-                OriginalEquipmentCatalog.EquipmentItem def = equipmentCatalog.get(eq.getConfigId());
-                bySlot.put(def.itemType(), eq);
-            }
-            for (OriginalEquipmentInstance peq : equipRepo
-                    .findByPlayerIdAndEquippedOriginalHeroInstanceIdOrderByEquippedSlotIndexAsc(playerId, parentId)) {
-                OriginalEquipmentCatalog.EquipmentItem def = equipmentCatalog.get(peq.getConfigId());
-                if (isQualifyingEquipment(def)) {
-                    bySlot.put(def.itemType(), peq);
+        if (modeLineupRepo != null) {
+            for (OriginalModeLineup l : modeLineupRepo.findByPlayerIdOrderByLineupTypeAsc(playerId)) {
+                if (l.getLineupType() == OriginalLineupType.LEVEL.getCode()
+                        || OriginalResonanceCatalog.lineupAllowsChain(l.getLineupType())) continue;
+                List<Long> ids = new ArrayList<>();
+                for (int i = 0; i < FormationPattern.MAX_TEAM_SIZE; i++) ids.add(l.getSlotInstanceId(i));
+                ids.add(l.getReliefInstanceId());
+                if (!ids.contains(heroId) || ids.stream().noneMatch(chain::contains)) continue;
+                names.add(OriginalLineupType.fromCode(l.getLineupType()).getDisplayName());
+                if (unload) {
+                    for (int i = 0; i < FormationPattern.MAX_TEAM_SIZE; i++) {
+                        if (Objects.equals(l.getSlotInstanceId(i), heroId)) l.setSlotInstanceId(i, null);
+                    }
+                    if (Objects.equals(l.getReliefInstanceId(), heroId)) l.setReliefInstanceId(null);
+                    modeLineupRepo.save(l);
                 }
             }
-            effectiveEqs = List.copyOf(bySlot.values());
         }
+        return names;
+    }
 
-        // 2. Ấn Ký: nếu bật inheritRune → kế thừa Ấn Ký bậc V trở lên (tier >= 5) của Cha (Luật 108 #3, #5)
-        List<SigilInstance> effectiveSigils = safeSig;
-        if (matchedChild.inheritRune && sigilRepo != null) {
-            List<SigilInstance> parentQual = sigilRepo
-                    .findByPlayerIdAndEquippedOriginalHeroInstanceIdOrderByEquippedSlotIndexAsc(playerId, parentId)
-                    .stream().filter(ResonanceService::isQualifyingSigil).toList();
-            if (!parentQual.isEmpty()) {
-                effectiveSigils = parentQual;
+    // -------- Lịch sử Tháp (cực hạn Tăng Biên Độ)
+
+    /** Bản ghi một anh hùng 12★+ từng ở trong Tháp sau khi Tăng Biên Độ. */
+    private static final class TowerRecord {
+        public long instanceId;
+        public long heroId;
+        public int star;
+        public int lv;
+    }
+
+    private Map<Long, TowerRecord> parseTowerHistory(OriginalResonanceState state) {
+        Map<Long, TowerRecord> out = new LinkedHashMap<>();
+        if (state == null || state.getTowerHistoryJson() == null) return out;
+        try {
+            for (TowerRecord r : objectMapper.readValue(state.getTowerHistoryJson(), TowerRecord[].class)) out.put(r.instanceId, r);
+        } catch (Exception ignored) { }
+        return out;
+    }
+
+    /** Ghi thêm tướng 12★+ đang ở trong Tháp. Tháp đã Tăng Biên Độ từ trước khi có lịch sử: tính cả tướng đang sở hữu như cách cũ. */
+    private void syncTowerHistory(long playerId, OriginalResonanceState state) {
+        if (!state.isAmplified()) return;
+        Map<Long, TowerRecord> history = parseTowerHistory(state);
+        boolean legacy = state.getTowerHistoryJson() == null;
+        Set<Long> inTower = new HashSet<>();
+        for (ResonanceSlot s : slotRepo.findByPlayerIdOrderBySlotIndexAsc(playerId)) inTower.add(s.getOriginalHeroInstanceId());
+        boolean changed = legacy;
+        for (OriginalHeroInstance h : heroRepo.findByPlayerIdOrderByIdAsc(playerId)) {
+            if (resonanceCatalog.getStarMaxLevelBonus(h.getStars()) <= 0 || !(legacy || inTower.contains(h.getId()))) continue;
+            TowerRecord r = history.get(h.getId());
+            if (r != null && r.star >= h.getStars() && r.lv == h.getLevel()) continue;
+            if (r == null) {
+                r = new TowerRecord();
+                r.instanceId = h.getId();
+                history.put(h.getId(), r);
             }
+            r.heroId = h.getOriginalHeroId();
+            r.star = Math.max(r.star, h.getStars());
+            r.lv = h.getLevel();
+            changed = true;
         }
-
-        // 3. Thiên Phú: nếu bật inheritTalent → kế thừa Thiên Phú Cao Cấp+ (grade >= 3) của Cha (Luật 108 #3, #5)
-        List<TalentItemInstance> effectiveTalents = safeTal;
-        if (matchedChild.inheritTalent && talentRepo != null) {
-            List<TalentItemInstance> parentQual = talentRepo
-                    .findByPlayerIdAndEquippedOriginalHeroInstanceIdOrderByEquippedSlotIndexAsc(playerId, parentId)
-                    .stream().filter(ResonanceService::isQualifyingTalent).toList();
-            if (!parentQual.isEmpty()) {
-                effectiveTalents = parentQual;
-            }
+        if (!changed) return;
+        try {
+            state.setTowerHistoryJson(objectMapper.writeValueAsString(history.values()));
+        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+            throw new IllegalStateException("Không lưu được lịch sử Tháp Cộng Hưởng.", e);
         }
+        saveState(state);
+    }
 
-        // 4. Bảo Khí: nếu bật inheritTreasure → kế thừa Bảo Khí Hoàn Mỹ / Truyền Thuyết 3★+ (tier >= 4 && stars >= 3) của Cha
-        List<RelicInstance> effectiveRelics = safeRel;
-        if (matchedChild.inheritTreasure && relicRepo != null) {
-            List<RelicInstance> parentQual = relicRepo
-                    .findByPlayerIdAndEquippedOriginalHeroInstanceId(playerId, parentId)
-                    .stream().filter(ResonanceService::isQualifyingRelic).toList();
-            if (!parentQual.isEmpty()) {
-                effectiveRelics = parentQual;
-            }
-        }
-
-        return new EffectiveLoadout(effectiveEqs, effectiveTalents, effectiveSigils, effectiveRelics, parentId);
+    private int maxAmplifiedLevel(OriginalResonanceState state) {
+        int bonus = parseTowerHistory(state).values().stream().mapToInt(r -> resonanceCatalog.getStarMaxLevelBonus(r.star)).sum();
+        return Math.max(state == null ? 0 : state.getAmplifiedLevel(), Math.min(
+                OriginalResonanceCatalog.AMPLIFY_ABSOLUTE_MAX_LEVEL, OriginalResonanceCatalog.AMPLIFY_BASE_LEVEL + bonus));
     }
 
     // ======================== Internal builders & helpers ========================
@@ -993,6 +1063,20 @@ public class ResonanceService {
             }
         }
 
+        CapRaiseDto capRaise = null;
+        if (state.isAmplified()) {
+            Map<Long, TowerRecord> before = parseTowerHistory(state);
+            int oldMax = maxAmplifiedLevel(state);
+            syncTowerHistory(player.getId(), state);
+            int newMax = maxAmplifiedLevel(state);
+            if (!before.isEmpty() && newMax > oldMax) {
+                List<TowerRecord> added = parseTowerHistory(state).values().stream()
+                        .filter(r -> !before.containsKey(r.instanceId) || before.get(r.instanceId).star < r.star).toList();
+                capRaise = new CapRaiseDto(oldMax, newMax, (int) added.stream().filter(r -> r.star == 12).count(),
+                        (int) added.stream().filter(r -> r.star >= 13).count());
+            }
+        }
+
         List<PillarHeroDto> pillarDtos = new ArrayList<>(pillars.size());
         for (OriginalHeroInstance p : pillars) {
             OriginalHeroBaseProfile base = sourceCatalog.getBaseProfile(p.getOriginalHeroId());
@@ -1002,7 +1086,7 @@ public class ResonanceService {
             ));
         }
 
-        int unlockedSlots = resolveUnlockedSlots(player);
+        int unlockedSlots = resolveUnlockedSlots(player, state);
         List<ResonanceSlotDto> slotDtos = new ArrayList<>(MAX_SLOTS);
         int usedBaseSlots = 0;
         for (int i = 0; i < MAX_SLOTS; i++) {
@@ -1067,7 +1151,7 @@ public class ResonanceService {
 
         int nextSlotStoneCost = unlockedSlots < MAX_SLOTS ? resonanceCatalog.getSlotStoneCost(unlockedSlots + 1) : 0;
         long playerStones = getItemCount(player.getId(), OriginalResonanceCatalog.ITEM_RESONANCE_STONE);
-        int maxAmplifiedLv = computeMaxAmplifiedLevel(allOwned);
+        int maxAmplifiedLv = maxAmplifiedLevel(state);
         boolean canAmplify = !state.isAmplified()
                 && player.getPlayerLevel() >= OriginalResonanceCatalog.AMPLIFY_REQUIRED_PLAYER_LEVEL
                 && meetsAmplifyPillarRequirement(pillars);
@@ -1109,7 +1193,6 @@ public class ResonanceService {
                 unlockedSlots,
                 MAX_SLOTS,
                 usedBaseSlots + usedBonusSlots,
-                unlockedSlots < MAX_SLOTS ? UNLOCK_SLOT_GEM_COST : 0L,
                 player.getGems(),
                 List.copyOf(pillarDtos),
                 List.copyOf(slotDtos),
@@ -1127,7 +1210,8 @@ public class ResonanceService {
                 ampReqText,
                 nextCostDto,
                 List.copyOf(bonusSlotDtos),
-                hasRedDot
+                hasRedDot,
+                capRaise
         );
     }
 
@@ -1174,27 +1258,30 @@ public class ResonanceService {
                         rule.costItemId(),
                         rule.costAmount(),
                         childBrief,
-                        c.inheritRune,
-                        c.inheritTalent,
-                        c.inheritTreasure,
+                        c.runeOwn,
+                        c.talentOwn,
+                        c.treasureOwn,
                         canUnlockNow
                 ));
             }
             groupDtos.add(new EquipInheritGroupDto(pos, parentOpenLv, parentLvMet, parentBrief, List.copyOf(childDtos)));
         }
 
-        Set<Long> usedInChain = collectAllEquipChainHeroIds(eqState);
+        // UIResonanceHeroSelect: chọn Cha thì ẩn tướng đang là Con và khóa tướng đang là Cha; chọn Con thì ngược lại
+        Set<Long> parentIds = new HashSet<>();
+        Set<Long> childIds = new HashSet<>();
+        for (EquipGroup g : eqState.groups) {
+            if (g.parentHeroId != null) parentIds.add(g.parentHeroId);
+            g.children.forEach(c -> { if (c.childHeroId != null) childIds.add(c.childHeroId); });
+        }
         List<CandidateHeroDto> parentCands = new ArrayList<>();
         List<CandidateHeroDto> childCands = new ArrayList<>();
         for (OriginalHeroInstance h : allOwned) {
-            if (usedInChain.contains(h.getId())) continue;
+            boolean isParent = parentIds.contains(h.getId());
+            boolean isChild = childIds.contains(h.getId());
             OriginalHeroBaseProfile base = sourceCatalog.getBaseProfile(h.getOriginalHeroId());
-            CandidateHeroDto dto = new CandidateHeroDto(
-                    h.getId(), h.getOriginalHeroId(), base.name(), resolveModelId(h),
-                    base.race(), Math.max(1, h.getLevel()), Math.max(1, h.getStars())
-            );
-            if (h.getStars() >= OriginalResonanceCatalog.EQUIP_PARENT_MIN_STAR) parentCands.add(dto);
-            if (h.getStars() >= OriginalResonanceCatalog.EQUIP_CHILD_MIN_STAR) childCands.add(dto);
+            if (!isChild && h.getStars() >= OriginalResonanceCatalog.EQUIP_PARENT_MIN_STAR) parentCands.add(candidate(h, base, isParent));
+            if (!isParent && h.getStars() >= OriginalResonanceCatalog.EQUIP_CHILD_MIN_STAR) childCands.add(candidate(h, base, isChild));
         }
         Comparator<CandidateHeroDto> candSort = Comparator.comparingInt(CandidateHeroDto::stars).reversed()
                 .thenComparing(Comparator.comparingInt(CandidateHeroDto::level).reversed());
@@ -1216,29 +1303,16 @@ public class ResonanceService {
         );
     }
 
+    private CandidateHeroDto candidate(OriginalHeroInstance h, OriginalHeroBaseProfile base, boolean locked) {
+        return new CandidateHeroDto(h.getId(), h.getOriginalHeroId(), base.name(), resolveModelId(h),
+                base.race(), Math.max(1, h.getLevel()), Math.max(1, h.getStars()), locked);
+    }
+
     private InheritHeroBriefDto toInheritBrief(long playerId, OriginalHeroInstance hero) {
         OriginalHeroBaseProfile base = sourceCatalog.getBaseProfile(hero.getOriginalHeroId());
-        int qualEq = 0;
-        if (equipRepo != null && equipmentCatalog != null) {
-            for (OriginalEquipmentInstance eq : equipRepo
-                    .findByPlayerIdAndEquippedOriginalHeroInstanceIdOrderByEquippedSlotIndexAsc(playerId, hero.getId())) {
-                if (isQualifyingEquipment(equipmentCatalog.get(eq.getConfigId()))) qualEq++;
-            }
-        }
-        int qualSigil = sigilRepo == null ? 0 : (int) sigilRepo
-                .findByPlayerIdAndEquippedOriginalHeroInstanceIdOrderByEquippedSlotIndexAsc(playerId, hero.getId())
-                .stream().filter(ResonanceService::isQualifyingSigil).count();
-        int qualTalent = talentRepo == null ? 0 : (int) talentRepo
-                .findByPlayerIdAndEquippedOriginalHeroInstanceIdOrderByEquippedSlotIndexAsc(playerId, hero.getId())
-                .stream().filter(ResonanceService::isQualifyingTalent).count();
-        int qualRelic = relicRepo == null ? 0 : (int) relicRepo
-                .findByPlayerIdAndEquippedOriginalHeroInstanceId(playerId, hero.getId())
-                .stream().filter(ResonanceService::isQualifyingRelic).count();
         return new InheritHeroBriefDto(
                 hero.getId(), hero.getOriginalHeroId(), base.name(), resolveModelId(hero),
-                base.race(), base.type(), Math.max(1, hero.getLevel()), Math.max(1, hero.getStars()),
-                qualEq, qualSigil, qualTalent, qualRelic
-        );
+                base.race(), base.type(), Math.max(1, hero.getLevel()), Math.max(1, hero.getStars()));
     }
 
     /** TAB_ResonanceEquip[1] = {5, 3}: Trang bị Đỏ 3★ trở lên. */
@@ -1252,25 +1326,14 @@ public class ResonanceService {
                 && relic.getGrade().getTier() >= 4 && relic.getStars() >= 3;
     }
 
-    /** TAB_ResonanceEquip[3] = {5, 0}: Ấn Ký V (Vàng, tier >= 5) trở lên. */
+    /** TAB_ResonanceEquip[3] = {5, 0}: Ấn Ký V (Đỏ, TAB_Item 1401105 Quality 5) trở lên. */
     public static boolean isQualifyingSigil(SigilInstance sigil) {
-        return sigil != null && sigil.getGrade() != null && sigil.getGrade().getTier() >= 5;
+        return sigil != null && sigil.getGrade() != null && sigil.getGrade().getTier() >= SigilGrade.RED.getTier();
     }
 
     /** TAB_ResonanceEquip[4] = {4, 0}: Thiên Phú Cao Cấp (grade >= 3) trở lên. */
     public static boolean isQualifyingTalent(TalentItemInstance talent) {
         return talent != null && talent.getGrade() >= 3;
-    }
-
-    private int computeMaxAmplifiedLevel(List<OriginalHeroInstance> allOwned) {
-        int bonus = 0;
-        for (OriginalHeroInstance h : allOwned) {
-            bonus += resonanceCatalog.getStarMaxLevelBonus(h.getStars());
-        }
-        return Math.min(
-                OriginalResonanceCatalog.AMPLIFY_ABSOLUTE_MAX_LEVEL,
-                OriginalResonanceCatalog.AMPLIFY_BASE_LEVEL + bonus
-        );
     }
 
     private static boolean meetsAmplifyPillarRequirement(List<OriginalHeroInstance> pillars) {
@@ -1359,8 +1422,10 @@ public class ResonanceService {
         return heroCatalog.getHero(h.getOriginalHeroId()).path("modelId").asText("");
     }
 
-    private static int resolveUnlockedSlots(PlayerProfile player) {
-        return Math.min(MAX_SLOTS, BASE_UNLOCKED_SLOTS + Math.max(0, player.getResonanceExtraSlots()));
+    private static int resolveUnlockedSlots(PlayerProfile player, OriginalResonanceState state) {
+        // Trạng thái có từ trước (null) đã được mở sẵn 6 ô: giữ nguyên, không thu lại
+        int base = state.getBaseSlots() == null ? OriginalResonanceCatalog.LEGACY_BASE_SLOTS : state.getBaseSlots();
+        return Math.min(MAX_SLOTS, base + Math.max(0, player.getResonanceExtraSlots()));
     }
 
     private PlayerProfile lockDefaultPlayer() {
@@ -1369,8 +1434,14 @@ public class ResonanceService {
 
     private OriginalResonanceState getOrCreateState(long playerId) {
         if (stateRepo == null) return new OriginalResonanceState(playerId);
-        return stateRepo.findByPlayerId(playerId)
-                .orElseGet(() -> stateRepo.save(new OriginalResonanceState(playerId)));
+        return stateRepo.findByPlayerId(playerId).orElseGet(() -> {
+            OriginalResonanceState created = new OriginalResonanceState(playerId);
+            // TAB_Resonance[1] không tốn Đá Cộng Hưởng: tài khoản mới có sẵn đúng 1 ô
+            if (slotRepo.findByPlayerIdOrderBySlotIndexAsc(playerId).isEmpty()) {
+                created.setBaseSlots(OriginalResonanceCatalog.FREE_SLOTS);
+            }
+            return stateRepo.save(created);
+        });
     }
 
     private OriginalResonanceState findStateReadOnly(long playerId) {
@@ -1497,9 +1568,15 @@ public class ResonanceService {
         public int childIndex;
         public boolean unlocked;
         public Long childHeroId;
-        public boolean inheritRune = true;
-        public boolean inheritTalent = true;
-        public boolean inheritTreasure = true;
+        /** Bit 0 = ô 1; bit bật = ô dùng đồ của bản thân (resonate_pb: Rune / Fixed_skill / Treasure). */
+        public int runeOwn;
+        public int talentOwn;
+        public int treasureOwn;
+
+        /** Dữ liệu cũ lưu một công tắc cho cả nhóm. */
+        public void setInheritRune(boolean on) { if (!on) runeOwn = (1 << InheritKind.RUNE.slots) - 1; }
+        public void setInheritTalent(boolean on) { if (!on) talentOwn = (1 << InheritKind.TALENT.slots) - 1; }
+        public void setInheritTreasure(boolean on) { if (!on) treasureOwn = (1 << InheritKind.TREASURE.slots) - 1; }
     }
 
     private EquipState parseEquipState(OriginalResonanceState state) {

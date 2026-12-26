@@ -188,7 +188,7 @@ final class HeroPassiveEngine {
         if (p != null && (role == HeroRole.SUPPORT || role == HeroRole.CONTROL)) bonus += p.at(0);
         p = actor.passive(515154);
         if (p != null && hpRatio(actor) > 0.40) bonus += p.at(0);
-        for (int group : new int[]{315144, 325154}) {
+        for (int group : new int[]{315144, 325154, 115154}) {
             p = actor.passive(group);
             if (p != null && losingHp(target)) bonus += p.at(0);
         }
@@ -581,6 +581,7 @@ final class HeroPassiveEngine {
     private static void aura(int round, CombatUnit source, CombatUnit target, Passive p, StatusEffectType show, int rounds,
                              Map<Stat, Double> stats, List<BattleEventDto> events) {
         target.putAura(key(p, source), show, rounds, stats, 1);
+        if (!target.hasAura(key(p, source))) return; // bị {Triệt tiêu} chặn
         emit(round, source, target, p, show, 0L, target.getTemplate().name() + " nhận [" + show.getDisplayName() + "]", events);
     }
 

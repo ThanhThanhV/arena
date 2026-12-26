@@ -1,0 +1,62 @@
+
+sanim_115151.png
+size: 1024,869
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+head
+  rotate: false
+  xy: 8, 8
+  size: 410, 223
+  orig: 410, 223
+  offset: 0, 0
+  index: -1
+torso
+  rotate: false
+  xy: 426, 8
+  size: 314, 308
+  orig: 314, 308
+  offset: 0, 0
+  index: -1
+coat_back
+  rotate: false
+  xy: 8, 324
+  size: 276, 201
+  orig: 276, 201
+  offset: 0, 0
+  index: -1
+arm_back
+  rotate: false
+  xy: 292, 324
+  size: 251, 276
+  orig: 251, 276
+  offset: 0, 0
+  index: -1
+arm_front
+  rotate: false
+  xy: 551, 324
+  size: 324, 200
+  orig: 324, 200
+  offset: 0, 0
+  index: -1
+leg_back
+  rotate: false
+  xy: 8, 608
+  size: 150, 253
+  orig: 150, 253
+  offset: 0, 0
+  index: -1
+leg_front
+  rotate: false
+  xy: 166, 608
+  size: 167, 235
+  orig: 167, 235
+  offset: 0, 0
+  index: -1
+shadow
+  rotate: false
+  xy: 341, 608
+  size: 220, 56
+  orig: 220, 56
+  offset: 0, 0
+  index: -1

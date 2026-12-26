@@ -17,7 +17,7 @@
   {"id": 900108, "groupId": 9001, "position": 8, "itemId": 1013, "num": 25, "priceItemId": 8002, "priceAmount": 420, "buyLimit": 2, "limitType": 2},
   {"id": 900109, "groupId": 9001, "position": 9, "itemId": 1011, "num": 10, "priceItemId": 8002, "priceAmount": 2330, "buyLimit": 2, "limitType": 2},
   {"id": 900110, "groupId": 9001, "position": 10, "itemId": 1056, "num": 25, "priceItemId": 8002, "priceAmount": 420, "buyLimit": 5, "limitType": 2},
-  {"id": 900111, "groupId": 9001, "position": 11, "itemId": 1057, "num": 10, "priceItemId": 8002, "priceAmount": 2330, "buyLimit": 2, "limitType": 2},
+  {"id": 900111, "groupId": 9001, "position": 11, "itemId": 1057, "num": 10, "priceItemId": 8002, "priceAmount": 2330, "buyLimit": 10, "limitType": 2},
   {"id": 900112, "groupId": 9001, "position": 12, "itemId": 1036, "num": 25, "priceItemId": 8002, "priceAmount": 420, "buyLimit": 5, "limitType": 2},
   {"id": 900113, "groupId": 9001, "position": 13, "itemId": 1035, "num": 10, "priceItemId": 8002, "priceAmount": 2330, "buyLimit": 2, "limitType": 2},
   {"id": 900114, "groupId": 9001, "position": 14, "itemId": 1037, "num": 1, "priceItemId": 8002, "priceAmount": 300, "buyLimit": 2, "limitType": 2},

@@ -63,6 +63,12 @@ function splitLuaRow(body) {
   return out;
 }
 
+/** Nối TAB_X_1.lua với các file bổ sung TAB_X_<heroId>.lua (hvbv_hero_patch.py). */
+function readTab(name) {
+  return fs.readdirSync(DATA_DIR).filter(f => new RegExp(`^${name}_\\d+\\.lua$`).test(f)).sort()
+    .map(f => fs.readFileSync(path.join(DATA_DIR, f), 'utf8')).join('\n');
+}
+
 function stripStr(v) {
   const s = String(v || '').trim();
   if ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'"))) {
@@ -96,7 +102,7 @@ for (const [k, f] of [...guideMap.entries()].sort((a, b) => a[0].localeCompare(b
 
 // 4. Hero voices from TAB_Hero_1.lua (only files verified on disk)
 const heroVoices = {};
-const heroLua = fs.readFileSync(path.join(DATA_DIR, 'TAB_Hero_1.lua'), 'utf8');
+const heroLua = readTab('TAB_Hero');
 for (const line of heroLua.split(/\r?\n/)) {
   const m = line.match(/^TAB_Hero\[(\d+)\]\s*=\s*\{(.+)\}\s*$/);
   if (!m) continue;
@@ -134,6 +140,11 @@ const hitSoundMap = {};
 for (const [hid, key] of Object.entries(RAW_HIT_SOUND_MAP)) {
   if (effMap.has(key)) hitSoundMap[hid] = key;
 }
+// Có HitSound_*.ogg gốc (lấy từ APK 2.2121.4) thì luôn dùng, bảng mượn tiếng ở trên chỉ để dự phòng khi thiếu file
+for (const key of effMap.keys()) {
+  const own = key.match(/^HitSound_(\d+)$/);
+  if (own) hitSoundMap[own[1]] = key;
+}
 
 // Bổ sung ngoại lệ đánh thường có StartSound=0 & HitSound=0 trong TAB_EffectPerfor gốc
 const EXTRA_PERFOR_HIT_IDS = {
@@ -149,7 +160,7 @@ const EXTRA_PERFOR_HIT_IDS = {
 const perforStartSounds = {};
 const perforHitSounds = {};
 const perforMeta = {};
-const epLua = fs.readFileSync(path.join(DATA_DIR, 'TAB_EffectPerfor_1.lua'), 'utf8');
+const epLua = readTab('TAB_EffectPerfor');
 for (const line of epLua.split(/\r?\n/)) {
   const m = line.match(/^TAB_EffectPerfor\[(\d+)\]\s*=\s*\{(.+)\}\s*$/);
   if (!m) continue;

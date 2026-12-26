@@ -808,6 +808,8 @@
 
 ## 3aq. F20 — Tháp Cộng Hưởng & Kế Thừa Trang Bị (`UIResonance*`, `TAB_Resonance*`, `TAB_ResonanceLevel`, `TAB_ResonanceStar`, `TAB_ResonanceEquip(open)`, Luật 21 & 108) (2026-12-20, Antigravity)
 
+> **Đã thay bằng mục 3db (v303).** Cách mở ô bằng 500 KC, 6 ô mở sẵn, `GET /children/{c}/detail` và bật/tắt cả loại trong bảng dưới không còn đúng.
+
 | Message gốc | Endpoint | Kiểm tra | Xử lý | Nguồn |
 |---|---|---|---|---|
 | `RESONATE_INIT` / `ATTACHE` / `PRE_DEATTACH` / `DEATTACH` / `CLEAN_CD` / `OPENBOX` | `GET /api/resonance`, `POST /slots/{i}/assign`, `GET /slots/{i}/remove-preview`, `DELETE /slots/{i}`, `POST /slots/{i}/clean-cd`, `POST /slots/unlock?useGems=` | 6 Chủ Tháp tự động; `35` ô `TAB_Resonance` mở bằng Đá `1014` hoặc `500` KC; tháo chủ động hoàn cấp gốc & vào CD `24h` (`409` khi gán lại trong CD); xóa CD `100` KC; chặn nâng cấp trực tiếp tướng trong ô (Luật 21 #3) | Lưu `slot_cooldowns_json` trên `original_resonance_states` (dọn Guest `I10`), trả `hasRedDot` (`I8`) nối `.cl-resonance-dot` trên Thành Chính | `UIResonance.lua`, `UIResonanceUnloads.lua`, `ResonanceService` |
@@ -914,7 +916,7 @@ Killua `224071`: mô tả chép nhầm từ Ainz; `TAB_Buffer[22407110]` và `u_
 **QUY ƯỚC Q29 (phần server gốc không có trong APK)**
 - "Sau 2 lượt" = cuối hiệp thứ 2 tính cả hiệp bị gắn, như mọi buffer `LastTime = 2` (chủ dự án chốt lại theo bản gốc 2026-12-23, thay cách tính theo lượt của người mang). Bị khống chế vẫn đếm và bộc phát.
 - Sát thương chốt lúc gắn theo Công hiện tại và Tăng ST chung của người thi triển; không xét phòng ngự, bạo kích; không chia qua Kết Giới Linh Hồn. Các tầng hết hạn cùng lúc gộp thành một lần mất HP.
-- Thanh tẩy gỡ mọi tầng và không gây bộc phát.
+- Không gì giải được Lời Nguyền (Q85, mục 3da; thay quy ước cũ "thanh tẩy gỡ mọi tầng").
 - Meliodas dùng 30% Công theo mô tả kỹ năng (chủ dự án chốt 2026-12-22), dù `TAB_Effect[52501112/113/411].u_ParamVal1 = 2000`.
 - Ainz: +% Công chỉ áp cho lời nguyền do Ainz gắn; chiêu cuối chỉ kích nổ tầng có từ trước. "Tỉ lệ lời nguyền tăng 80%/100%" hiểu là tăng lên mức đó. Lv.2 dùng trọng số 30 trong `s_Script` (mô tả ghi 20%).
 - `5350531` (Menethil Lv.1): mô tả ghi nhầm 71%, dùng 40% theo `src/datai`.
@@ -929,7 +931,7 @@ Killua `224071`: mô tả chép nhầm từ Ainz; `TAB_Buffer[22407110]` và `u_
 
 **Chưa có trong trận:** Đao Lời Nguyền `10262/10263` (thuộc chế độ Mạo Hiểm chưa làm).
 
-**Kiểm chứng:** `OriginalCurseMechanicTest` (20 test), `OriginalHeroExpansionIntegrationTest.aidSkillSelectionAndExclusiveCurseReachCombat`.
+**Kiểm chứng:** `OriginalCurseMechanicTest` (24 test), `OriginalHeroExpansionIntegrationTest.aidSkillSelectionAndExclusiveCurseReachCombat`.
 
 ## 3ax. Vũ Khí Độc Quyền đủ bậc 0–5 và Kế Hoạch Bổ Hoàn hai cây (2026-12-22)
 
@@ -1138,7 +1140,7 @@ Rà 74 nội tại có `s_Script` (`TAB_Skill.Type = 3`) của 97 tướng. 24 n
 
 **QUY ƯỚC Q39**
 - Bấm Ấn Ký, Bảo Khí, Totem, Máy Dẫn Lực, Vũ Khí Độc Quyền, Stand mở bảng thông tin chung (`openInfoTips`) thay cho các bảng riêng của bản gốc.
-- Chưa có nhãn hạng Tùy Tùng "Grand No.x".
+- Nhãn hạng Tùy Tùng "Grand No.x": có từ v283, mục 3ct.
 
 ## 3bh. Bảng Xếp Hạng theo UIRank gốc (2026-12-22)
 
@@ -1342,7 +1344,7 @@ Popup `UIGetAway` cho mọi vật phẩm (`screens/get-away.js`). Dữ liệu xu
 
 **QUY ƯỚC Q49**
 - Nguồn game chưa làm hiện nhãn "Chưa mở", và chỉ hiện khi vật phẩm không còn nguồn nào khác. Nguồn chưa đủ cấp hiện "Lv.X mở"; bản gốc ẩn hẳn.
-- Tiệm Vật Liệu Hiếm (`rare-material-shop.json`, 25 món, trả bằng Kim Cương) thay cho nguồn chưa làm (Mê Cung Bàn Cờ, Ma Thuật Chiến, gói Tự chọn…) hoặc chỉ nhận được một lần.
+- Tiệm Vật Liệu Hiếm (`rare-material-shop.json`, 25 món, trả bằng Kim Cương) thay cho nguồn chưa làm (Mê Cung Bàn Cờ, Ma Thuật Chiến, gói Tự chọn…) hoặc chỉ nhận được một lần. Linh Hồn Ấn Ký (1057) mua 10 lượt mỗi kỳ, chủ dự án nâng từ 2 (2026-12-25).
 - Giá quy đổi qua món bán chung giữa các tiệm gốc: 5 điểm Bàn Cờ / Quyết Đấu / Ma Thuật / Suton = 1 KC, 12 điểm Xeno = 1 KC. Đối chiếu: Thiên Niên Tích Mộc và Chìa Khóa Ngàn Năm ra đúng giá KC gốc; vật liệu Thần Khí, Thánh Văn khớp gói `TAB_ExtraGift` 21, 28. Món cùng rương tự chọn 3611 / 3612 thì cùng giá trị.
 - Giá tự đặt vì không có số để quy đổi: Lệnh Chú, Xu Bảo Kiếm. Ảo Hồn khuyết thiếu tính theo tỉ lệ 1 : 10 với Huyễn Hồn Thần. Hạn mua mỗi tuần của món không có trong tiệm gốc cũng tự đặt.
 - Chưa có nguồn: Huyễn Lệnh Thần và 9 vật phẩm sự kiện chỉ dùng để Luyện Hóa ra Huyễn Hồn Thần.
@@ -1987,6 +1989,8 @@ Bổ sung và thay phần Asuka ở mục 3av.
 | Hình buff bám theo tướng | nổi trên mọi tướng | nằm sát tướng mang buff, tướng đứng trước che được (`attach` trong `spine-stage.js`) |
 | Lớp hiệu ứng chiêu | trúng đòn đè lên khởi phát, cảnh nền nằm dưới | trúng đòn < khởi phát < cảnh nền (5 / 990 / 999) |
 
+**Chữ buff, debuff (v286, chủ dự án yêu cầu):** mỗi tướng một hàng chờ (`bubble` trong `battle.js`); từng dòng nổi từ người lên một điểm cố định trên đầu rồi dừng, dòng sau tới thì dòng trước tan, cách nhau 0,32 giây (gốc: chung một chỗ, cách 0,3 giây, `Hero:playBuffActionText`). Tướng đứng sát nhau có điểm dừng lệch cao thấp.
+
 Hình chiêu, đạn, trúng đòn, Thần Khí, Tiếp Ứng: cỡ và chỗ đặt đã khớp. Khác bản gốc và giữ nguyên: hồi máu không có `u_HitEffect` web vẫn hiện `seffect_24510110111`.
 
 **Diễn nhầm buff thành đòn (v281):** cho 4.352 trận thử (96 tướng) chạy qua bộ phát biên bản của `battle.js`, ghi lại mọi lần diễn chiêu rồi so với `TAB_Effect.PerforID`.
@@ -2030,3 +2034,141 @@ Lực chiến đội = tướng trên sân + Viện Quân, một nguồn là `Te
 | `RunTeamService.build`, Đấu Trường Toàn Dân | không cộng Viện Quân | có |
 
 **Kiểm chứng:** `FormationPowerPreviewIntegrationTest` (sảnh = bày trận = So tài hai phe = video = đánh ải).
+
+## 3ct. Xếp hạng Grand của Tùy Tùng (v283, 2026-12-25)
+
+`OriginalFollowerRankService`, `GET /api/original/follower-rank`, `screens/follower-rank.js` (`UIMyHeroFollowerRank`, `UIMyHeroFollowerRankList`).
+
+**Theo bản gốc**
+- Vào bảng: tướng có Tùy Tùng bậc 6 (Grand Servant). Hạng tính riêng trong từng tướng, theo lực chiến giảm dần (`RankCache.getFollowerRankbyHeroid`).
+- Bảng chính: mỗi tướng hiện người mạnh nhất, lọc theo hệ, tối đa 60 ô, ô trống là bóng đen `sbody_100000`. Nút "Grand dự khuyết" mở danh sách của tướng đó.
+- Nhãn chỉ có ở hạng 1–10 (`TAB_GlobleValue[10418]`): "Hạng x Toàn SV" (`TAB_Describe` 4473–4482) dưới ô tướng của mình, "Grand No.x" (4339) khi xem tướng.
+
+**QUY ƯỚC Q78** (phần server không có trong APK)
+- Lực chiến là lực chiến riêng của tướng, cùng số với màn xem tướng; tính lại mỗi lần mở bảng. Bằng nhau thì tướng có trước đứng trước.
+- Tướng Grand xem được chi tiết dù không nằm trong đội hình nào.
+- Có một máy chủ nên không ghi tên máy chủ trước tên người chơi.
+- Có nhiều bản cùng một tướng Grand thì hàng "Bản thân" hiện bản hạng cao nhất (client gốc lấy bản duyệt sau cùng).
+
+**Kiểm chứng:** `OriginalFollowerRankIntegrationTest` (1 ca, chưa chạy); xem hai màn và hai loại nhãn trên Chrome với dữ liệu giả.
+
+## 3cu. Màn nâng cấp Vũ Khí Độc Quyền, Tùy Tùng, Thẻ Tarot theo bố cục gốc (v284, 2026-12-25)
+
+| Màn | Trước | Nay |
+|---|---|---|
+| Vũ Khí Độc Quyền | khung tự dựng | `UIHeroUniqueRaise`, `UIHeroUniqueUp`, `UIHeroUniqueOpen`, `UIHeroUniqueRaiseSuc`, `UIHeroUniqueSell`, `UIHeroUniqueDataList` (`screens/hero-raise.js`); giữ nút Tăng cấp để lên liên tục |
+| Tùy Tùng | khung tự dựng | `UIMyHeroFollower` hai trang, `UIMyHeroFollowerUp`, `UIMyHeroFollowerResolve` (`screens/hero-raise.js`) |
+| Thẻ Tarot | đúng CSB nhưng dời chữ, nút khỏi chỗ gốc | giữ vị trí CSB, thêm số xanh của cấp / bậc sau; cài lại bằng `UICardRaiseSell` |
+
+- Bố cục CSB chỉ lưu vị trí bắt đầu hoạt cảnh; vị trí cuối của `UIMyHeroFollower` lấy từ `windows_action` trong tệp `.csb`.
+- PVP tăng / giảm ST của Tùy Tùng cộng dồn 1% mỗi bậc, bậc 6 là 6% (`UIMyHeroFollower.getPvPbasic`). Trước đây mọi bậc chỉ được 1%, trong trận cũng vậy.
+- Tăng bậc Vũ Khí Độc Quyền đòi đủ sao của tướng (`TAB_ExclusiveGrade.HeroStar`), trước đây server không kiểm.
+- API mới: `POST …/exclusive/reset` (100 KC, `TAB_GlobleValue[10301]`, hoàn 100% vật liệu), `POST …/follower/recycle` (`u_ReturnCost` 100 KC mỗi bậc, hoàn `u_Return`, không hoàn phần xây dựng khế ước).
+
+**Kiểm chứng:** `OriginalHeroExpansionIntegrationTest.raiseScreensPreviewNextStepAndRefundInFull` (chưa chạy); xem mọi màn trên Chrome với dữ liệu giả.
+
+## 3cv. Nút trò chuyện nổi và màn UIChat theo bố cục gốc (v285, 2026-12-25)
+
+- **Nút nổi** (`UIMainHomeChat`, `screens/chat-bubble.js`): từ Lv.10 (`TAB_Source[74]`), mặc định ở (135, 640), kéo được, lệch dưới 5 điểm tính là bấm, nhớ vị trí theo từng người chơi trên máy. Số đỏ = tin Thế giới + Guild + riêng chưa đọc, quá 99 hiện "...". Ẩn khi màn trò chuyện đang mở; nằm dưới các popup và trận đấu.
+- **Màn trò chuyện** (`screens/chat.js`): thẻ kênh, hàng tin, đầu tướng kèm khung, bảng 24 biểu cảm (`#01#`..`#24#`, cả tin thành một hình), số đỏ từng thẻ, nút Gửi đếm lùi đều theo CSB. Mở từ nút nổi thì vào kênh đầu tiên có tin chưa đọc.
+- `GET /api/chat/unread?world=&guild=` trả số tin sau mốc đã đọc; mốc Thế giới và Guild lưu ở máy người chơi như bản gốc, tin riêng dùng cột `seen`.
+
+**QUY ƯỚC Q79:** hỏi tin mới mỗi 8 giây (bản gốc server đẩy); mỗi kênh đếm tối đa 50 tin. Thời gian chờ giữ 3 giây cho mọi kênh (gốc 5 giây ở Thế giới). Chưa có chia sẻ vật phẩm, trang bị nên ẩn ba thẻ đó trong bảng biểu cảm; kênh Liên SV báo "Sắp ra mắt".
+
+**Kiểm chứng:** `PrivateChatIntegrationTest.bubbleCountsOnlyNewMessagesFromOthers` (chưa chạy); xem trên Chrome với dữ liệu giả.
+
+## 3cw. Thêm tướng Uzumaki Naruto 51518 từ APK 2.2121.4 (v287, 2026-12-25)
+
+- **Tách dữ liệu:** `art-src/tools/hvbv_hero_patch.py <assets APK mới> <assets cũ> <heroId>` ghi bảng bổ sung `TAB_*_51518.lua`, `animation_config_51518.lua` và 37 tệp hình / Spine / âm thanh vào bộ assets cũ, không sửa bảng gốc. Phải chạy cho cả `Downloads\game\assets` (nơi server phục vụ `/classic-game/**`) lẫn bản sao trong repo.
+- **Chiêu chủ động:** Rasengan (515181), Bom Vĩ Thú (515183) chạy thẳng từ script gốc.
+- **Nội tại:** `CombatEngineService.narutoRoundStart` chạy trigger {12} của Trạng thái Tiên Nhân (515184, một lần khi vào trận) và Áo Vĩ Thú (515182, từ Lv.3 mỗi hiệp một tầng, tối đa 5).
+- **Nguồn nhận:** APK chỉ có `TAB_WishTotal`, nên vào danh sách sự kiện Ước Nguyện (`event-play.json`); không có trong triệu hồi thường, đổi tướng.
+
+**QUY ƯỚC Q80:** chỗ bảng lệch mô tả thì theo mô tả: Rasengan bỏ qua 10% / 20% thủ ở Lv.1 / Lv.2 (bảng 30%); Tiên Nhân Lv.1 hút HP 8% (bảng 5%) và đồng đội chưa tăng được trị liệu. Vũ khí Băng Đeo Trán: bậc 0 và 5 trỏ tới kỹ năng không có trong bảng, bậc 1 trỏ nhầm "Công +3%"; đã đặt theo mô tả (công 3%, miễn vật lý / ma pháp 10%, kháng bạo 10%). "Rasengan tăng 10% bạo kích, 3 lượt" cộng sau khi thi triển, như các vũ khí khác. Đội máy không dùng tướng này để giữ nguyên đội hình cũ. Hai trạng thái mới dùng chung ảnh `buff_31` vì APK không có ảnh `buff_112`.
+
+**Kiểm chứng:** `NarutoHeroTest`; chưa xem trên trình duyệt.
+
+**QUY ƯỚC Q81 (v288):** Naruto bán ở Tiệm hệ giá 110 Thẻ Anh Hùng theo yêu cầu chủ dự án. `TAB_ActivityHeroExchange` không có dòng này; giá lấy bằng Asta, Gojo, Bayonetta (cùng Ám, Thần Cấp). Chỉ thêm ở `original-faction-summon.json` (id 66), xuất lại file từ bảng gốc thì phải thêm lại.
+
+## 3cx. Âm thanh chiến đấu gốc từ APK 2.2121.4 (v289, 2026-12-25)
+
+- Thêm 256 tệp `.ogg` gốc vào `res/music/effect` (cả `Downloads\game\assets` lẫn bản sao trong repo): 153 giọng chiêu thay cho bản `.mp3` chủ dự án tự thêm, 103 tệp trước đây thiếu (`StartSound_*`, `HitSound_*`, giọng 60012–60014, 70001–70010...). Đủ mọi mã mà `TAB_EffectPerfor` trỏ tới.
+- Bản `.mp3` đã thay cất ở `Downloads\game\assets\_voice_tu_them`. Muốn dùng lại thì chép về `res/music/effect`, bỏ tệp `.ogg` cùng tên rồi chạy `hvbv_audio_map.mjs`.
+- `HitSound` dùng tệp gốc, không mượn `StartSound` của tướng khác nữa.
+- Còn 70 `.mp3` tự thêm, phần lớn là giọng chiêu 1: bảng gốc để `BigSound = 0`, tức bản gốc không có giọng ở các chiêu đó.
+- **Ngoại lệ Songoku (v290, chủ dự án yêu cầu):** `515021`, `515022` dùng lại bản `.mp3` tự thêm; bản `.ogg` gốc cất ở `Downloads\game\assets\_voice_goc`. Đừng chép lại `.ogg` vào `res/music/effect`, vì `hvbv_audio_map.mjs` ưu tiên `.ogg`.
+
+## 3cy. Phòng ST khác thường giảm theo tỉ lệ (2026-12-25)
+
+**QUY ƯỚC Q82:** ST khác thường (Lời Nguyền, Thiêu Đốt, Mất HP, Trúng Độc) nhân với `1500 / (1500 + tổng điểm phòng ST khác thường)`, trước đây trừ thẳng số điểm nên gần như vô dụng khi sát thương lên hàng triệu. `TAB_Describe[4443]` chỉ ghi "Cách tính tương tự phòng", công thức nằm ở server gốc; số 1500 do chủ dự án chốt, không phải số gốc. Dị Phòng I–IV (200 / 400 / 600 / 800 điểm, đúng bảng) giảm 11,8% / 21,1% / 28,6% / 34,8%. Asuka, Bổ Hoàn Thiên Sứ Sa Ngã, ngọc Máy Dẫn Lực cộng chung điểm.
+
+**Bảng thuộc tính chi tiết (v291):** `UIMyHeroAttribute` hiện thêm Miễn vật lý (16), Miễn ma pháp (17), Phòng ST khác thường (127), gồm cả phần từ thiên phú (`StatCalculatorService.withDisplayedGuards`, chỉ để hiển thị). Sửa các dòng Khống chế, Kháng khống, Né, Trị liệu, Được trị liệu, Kháng ST bạo đọc sai tên trường nên luôn là 0%.
+
+**Miễn thương với ST khác thường (2026-12-25):** theo `TAB_Describe[4411]`, `[4420]`, `[4428]`, `[4430]`, Lời Nguyền và mọi loại rơi HP cuối hiệp chịu Miễn thương chung (tối đa 60%), không chịu miễn vật lý / ma pháp. Trước đây rơi HP bỏ qua Miễn thương, còn Lời Nguyền bị miễn vật lý giảm (`CombatUnit.getAbnormalDamageReductionMultiplier`).
+
+**Thẻ trung tâm (v292):** biểu tượng vàng `attribute_1001` và hiệu ứng `uieffect_107` ở màn tướng, Thư Viện chỉ theo `TAB_Hero.IsCoreHero` (`UIMyHero.lua:1142`, `UIHandbook.lua:322`), 36 tướng. Trước đây 5 sao hoặc tư chất từ 14 cũng bị tính.
+
+**Danh sách tướng và dấu "Thẻ Trung Tâm" (v293):** lưới `UIMyHeroBag` 5 cột trải hết 640px như `g_createListViewItemNew`, huy hiệu "Trận" và nhãn hạng về đúng chỗ CSB. Dấu "Thẻ Trung Tâm" ở màn tướng luôn hiện với thẻ trung tâm; bản gốc ẩn từ Lv.150 để nhường chỗ huy hiệu Tùy Tùng, ở đây dời xuống dưới huy hiệu (khác bản gốc, chủ dự án yêu cầu).
+
+**Thư Viện (v294):** dựng theo `UIMyHeroBag.lua:updateHeroBookType` / `updateHeroBook`: ô lớn `Panel_heroitem_big`, 4 ô mỗi hàng, chia nhóm độ hiếm (`getQualityLevel`), sao / cấp / nền / thứ tự lấy từ dòng `TAB_StarModel` có `HandbookDisplay` (trường `handbook`, `showQuality` trong `hero-catalog.json`). Khác bản gốc: tab Tất cả vẫn hiện nhóm Hỗn Loạn để khớp số đếm và phần thưởng; giữ nhãn thưởng Kim Cương; chưa có hiệu ứng viền động `uieffect_303` / `uieffect_100`.
+
+## 3cz. Trần bạo kích, {Triệt tiêu} của thẻ Hamon, vũ khí Orihime Bậc 2 (2026-12-26)
+
+**QUY ƯỚC Q83:** tỉ lệ bạo trong trận = bạo kích (cộng đủ mọi buff, không chặn trần) − kháng bạo của mục tiêu, sau đó mới giới hạn tối đa 95% (`CombatEngineService.MAX_CRIT_CHANCE`). Trước đây chặn 95% (cả chỉ số ngoài trận lẫn trong trận), trừ kháng bạo rồi chặn tiếp 85%, nên phần vượt trần bị mất. Bảng gốc không ghi trần bạo kích; các chỉ số đối kháng có trong bảng đều trừ trước, giới hạn sau (`TAB_GlobleValue[5]`, `[10]`). Số 95% do chủ dự án chốt, không phải số gốc. Kháng bạo vẫn tối đa 60%. Chỉ số ngoài trận (`OriginalHeroStatCalculatorService`, `StatCalculatorService`) không chặn trần, bảng thuộc tính có thể hiện trên 95%; lực chiến chỉ cộng 5 điểm cho mỗi 1% bạo.
+
+**Thẻ Hamon (`TAB_DuelCard` 3910–3955):** `TAB_Buffer` 1239110 / 1239120 → `TAB_Effect` 1239111 / 1239121 (Type 135) nuốt 1 / 2 buff nhận sau đó, thuộc các `TAB_Buffer.Type` ghi trong bảng (28 bạo kích, 31 công, 32 khiên, 34, 40 miễn thương / thủ, 43, 45, 49, 50, 62, 66, 72 tốc độ, 75–79). Trước đây chỉ hiện biểu tượng.
+
+| Thẻ | Sát thương | Tỉ lệ | Số buff bị nuốt | Mục tiêu |
+|---|---|---|---|---|
+| 1–4 sao (3910–3940) | 190 / 243 / 312 / 399% | 60 / 70 / 80 / 90% | 1 | công cao nhất |
+| 5 sao (3950) | 510% | 100% | 2 | công cao nhất |
+| Tiến hóa 1–3 (3951–3953) | ST thực 110 / 118 / 126% | 100% | 2 | công cao nhất |
+| Tiến hóa 4–5 (3954, 3955) | ST thực 134 / 142% | 100% | 2 | 2 người công cao nhất |
+
+**QUY ƯỚC Q84:** {Triệt tiêu} chỉ nuốt buff người chơi nhìn thấy. Buffer ẩn (`IsShow = 0`, phần cộng nội bộ của một đòn như "Chắc chắn Bạo Kích") không bị nuốt và không trừ lượt chặn. Bản đồ loại cho buff gắn thẳng bằng trạng thái: `CombatUnit.buffTypeCode`.
+
+**Orihime Bậc 2 (14451621):** `TAB_Effect[144516210]` Type 125 `{445161, 38, 40}` đổi nhóm mục tiêu của chính buff bạo trong chiêu từ 1 lên 3 đồng đội công cao nhất (`CastEffect.swapTargets`). Trước đây cộng thêm một buff 20% riêng, nên người công cao nhất nhận hai lần.
+
+**Kiểm chứng:** `HamonBuffBlockAndCritTest` (đủ 10 cấp thẻ Hamon).
+
+## 3da. Lời Nguyền không thể giải (v295, 2026-12-26)
+
+**QUY ƯỚC Q85 (chủ dự án chốt 2026-12-26):** không hình thức giải nào gỡ được Lời Nguyền. Khác bảng gốc: mọi dòng `TAB_Buffer.Type = 48` có `Flag = 2` (thanh tẩy được), và mô tả Inori `545144` phải ghi riêng "ngoại trừ {Lời nguyền}".
+
+- Lời Nguyền chỉ mất khi bộc phát cuối hiệp thứ 2, bị kích nổ (Meliodas, Ainz), hoặc người mang tử vong rồi hồi sinh.
+- Chặn ở một chỗ: `StatusEffectType.isUncleansable()`. Áp dụng cho Tịnh Hóa, Thanh Tâm, Thiên Sứ Mưa, biến hình của Songoku / Asta, `TAB_Effect` Type 53, chiêu 1 của Ainz, thẻ Rồng Tinh Quang, Vũ Khí Độc Quyền, thánh vật xóa debuff.
+- Lời Nguyền không chiếm lượt: "xóa 1 debuff" chọn trong các debuff còn lại. Thanh Tâm chỉ chọn đồng đội còn debuff giải được (`hasCleansableDebuff`), trước đây có thể báo "xóa 0 trạng thái xấu".
+- Chặn được, không giải được (chủ dự án chốt): Miễn Nhiễm và Kháng / Triệt Tiêu Debuff chặn Lời Nguyền lúc gắn; đã dính rồi thì các hiệu ứng này không gỡ.
+- Không đổi: chiêu cuối của Orochi vẫn tính Lời Nguyền là debuff để tăng hệ số (`cleansableStacks`).
+
+**Kiểm chứng:** `OriginalCurseMechanicTest.noCleanseEverRemovesTheCurse`, `purifyTalentLeavesTheCurseToBurst`, `deathStillClearsTheCurse`.
+
+## 3db. Kế Thừa Trang Bị và Tháp Cộng Hưởng theo bản gốc (v303, 2026-12-26)
+
+Nguồn: `UIResonance.lua`, `UIResonanceSelect`, `UIResonanceEquip`, `UIResonanceShow`, `UIResonanceUnloads`, `UIResonanceIncrease`, `ResonanceCache.lua`, `TAB_Resonance*`, `TAB_Arrang.IsResonance`.
+
+**Kế thừa trang bị**
+- Tướng Con dùng đồ của tướng Cha theo từng ô: trang bị, Ấn Ký, Phụ Linh, Thiên Phú, Bảo Khí. Mỗi ô Ấn Ký / Thiên Phú / Bảo Khí có thể đổi riêng sang đồ của Con (bitmask `Rune` / `Fixed_skill` / `Treasure`, bit bật = dùng đồ của Con).
+- Chỉ đồ đạt phẩm chất trong `TAB_ResonanceEquip` mới truyền: trang bị đỏ 3★, Bảo Khí `{4,3}`, Ấn Ký V, Thiên Phú cao cấp. Trước đây đòi nhầm Ấn Ký VI.
+- Đổi loại khi Cha và Con khác nhóm sát thương (`HeroType` 1, 3 vật lý; 2, 4 phép), giữ nguyên bậc:
+  - Thiên Phú và kỹ năng Ấn Ký theo `TAB_ResonanceSkill`: 10902 ↔ 10903, 10905 ↔ 10914, 10917 ↔ 10922, 10924 ↔ 10918.
+  - Thuộc tính theo `TAB_ResonanceAtt`: 14 ↔ 15.
+  - Đổi trên bản sao lúc tính, không ghi vào đồ của Cha.
+- Cha và Con không ra trận chung, trừ chế độ có `TAB_Arrang.IsResonance = 1`.
+- API: `GET /api/resonance/equip/groups/{p}/lineup-check`, `PUT .../children/{c}/toggle?kind=&slot=&own=`. Mọi API mặc, tháo, nâng cấp ở ô đang kế thừa đều bị chặn. Loadout trả `inherited`, `inheritParentId`, `inheritedRelicSlots`, `gearInherited`.
+
+**Tháp Cộng Hưởng**
+- Ô mở bằng Đá Cộng Hưởng `1014` theo `TAB_Resonance`, bỏ cách mở 500 KC. Tài khoản mới có 1 ô.
+- Trần biên độ tính theo sao trong lịch sử của Tháp (`tower_history_json`), không tính theo tướng đang có.
+
+**QUY ƯỚC Q86 (khác bản gốc hoặc server gốc không có trong APK):**
+1. Thẻ Tarot và Máy Dẫn Lực cũng kế thừa (chủ dự án yêu cầu 2026-12-26). Bản gốc chỉ có 5 loại ở trên.
+2. Ô kế thừa có thêm ổ khóa `common_194`, ngoài khung gốc `common_394`.
+3. Đồ riêng của Con được giữ nguyên, tạm ẩn và khóa, tự trở lại khi gỡ kế thừa; không tốn KC cài lại như `TAB_Describe[1326]`.
+4. Ô Cha để trống hoặc không đạt phẩm chất thì ô của Con trống và vẫn khóa.
+5. Tài khoản có từ trước giữ 6 ô mở sẵn (`base_slots`). Tháp đã Tăng Biên Độ từ trước được ghi các tướng 12★ trở lên đang có vào lịch sử một lần.
+6. Chủ Tháp cùng cấp xếp theo sao; bản gốc xếp theo lực chiến. Chưa sửa.
+
+**Chưa làm:** viền sáng `uieffect_26` ở màn Cài kế thừa.
+
+**Kiểm chứng:** `OriginalEquipInheritanceIntegrationTest`, `F20OriginalResonanceIntegrationTest`, `ResonanceServiceTest`, `OriginalHeroSoulIntegrationTest`.

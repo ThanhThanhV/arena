@@ -718,16 +718,16 @@ public enum TalentCode {
     // Chip gốc 1000949
     ODD_GUARD(
             "Dị Phòng", "🧿", TalentCategory.DEFENSE,
-            "Tăng phòng sát thương khác thường (giảm thẳng sát thương duy trì mỗi lượt)",
+            "Tăng phòng sát thương khác thường (giảm theo tỉ lệ Lời Nguyền và sát thương duy trì)",
             new double[]{200.0, 400.0, 600.0, 800.0},
             new double[]{0.0, 0.0, 0.0, 0.0},
             new double[]{0.0, 0.0, 0.0, 0.0},
             false, 1000949, 1800L, 2000L,
             List.of(
-                    "Phòng ST khác thường tăng 200 (mỗi lượt giảm thẳng 200 sát thương Thiêu Đốt/Chảy Máu/Trúng Độc)",
-                    "Phòng ST khác thường tăng 400 (mỗi lượt giảm thẳng 400 sát thương Thiêu Đốt/Chảy Máu/Trúng Độc)",
-                    "Phòng ST khác thường tăng 600 (mỗi lượt giảm thẳng 600 sát thương Thiêu Đốt/Chảy Máu/Trúng Độc)",
-                    "Phòng ST khác thường tăng 800 (mỗi lượt giảm thẳng 800 sát thương Thiêu Đốt/Chảy Máu/Trúng Độc)"
+                    "Phòng ST khác thường tăng 200 (Lời Nguyền/Thiêu Đốt/Mất HP/Trúng Độc phải chịu giảm 11,8%)",
+                    "Phòng ST khác thường tăng 400 (Lời Nguyền/Thiêu Đốt/Mất HP/Trúng Độc phải chịu giảm 21,1%)",
+                    "Phòng ST khác thường tăng 600 (Lời Nguyền/Thiêu Đốt/Mất HP/Trúng Độc phải chịu giảm 28,6%)",
+                    "Phòng ST khác thường tăng 800 (Lời Nguyền/Thiêu Đốt/Mất HP/Trúng Độc phải chịu giảm 34,8%)"
             )
     );
 

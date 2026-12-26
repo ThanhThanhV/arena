@@ -78,7 +78,7 @@ class OriginalHeroSkillCombatTest {
                 assertTrue(kit.activeSkill1().cooldown() >= 1);
             }
         }
-        assertEquals(95, compiledPlayable);
+        assertEquals(97, compiledPlayable);
         assertTrue(heroesWithActiveSkill >= 90,
                 "Almost all 95 playable heroes must have unlocked active skills at initial star, got " + heroesWithActiveSkill);
     }

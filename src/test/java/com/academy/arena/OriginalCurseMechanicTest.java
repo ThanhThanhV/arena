@@ -281,17 +281,53 @@ class OriginalCurseMechanicTest {
     }
 
     @Test
-    void cleansingRemovesTheCurseWithoutBursting() {
+    void noCleanseEverRemovesTheCurse() {
         CombatUnit u = dummy("E_0");
         u.applyStatus(StatusEffectType.CURSE, 2, 100.0);
         u.applyStatus(StatusEffectType.CURSE, 2, 100.0);
-        u.cleanseDebuffs(1);
-        assertEquals(0, u.getCurseStackCount());
+        assertFalse(u.hasCleansableDebuff());
+        u.applyStatus(StatusEffectType.ATK_DOWN, 9, 0.1);
+        u.applyStatus(StatusEffectType.POISON, 9, 1.0);
+        assertTrue(u.hasCleansableDebuff());
+        // Lời Nguyền không chiếm lượt thanh tẩy của debuff khác
+        assertEquals(1, u.cleanseDebuffs(1).size());
+        assertEquals(1, u.cleanseRandomDebuffs(2, new java.util.Random(1)).size());
+        assertTrue(u.cleanseDebuffs(99).isEmpty());
+        assertTrue(u.cleanseRandomDebuffs(99, new java.util.Random(1)).isEmpty());
+        assertTrue(u.cleanseOneNonControlDebuffExceptCurse(new java.util.Random(1)).isEmpty());
+        assertEquals(List.of(StatusEffectType.CURSE, StatusEffectType.CURSE), u.activeStatusList());
         u.tickStatusesEndOfRound();
         u.tickStatusesEndOfRound();
-        assertTrue(u.drainExpiredCurses().isEmpty());
+        assertEquals(2, u.drainExpiredCurses().size(), "vẫn bộc phát đủ 2 tầng");
         u.applyStatus(StatusEffectType.IMMUNITY, 2, 0.0);
         assertFalse(u.applyStatus(StatusEffectType.CURSE, 2, 100.0));
+    }
+
+    @Test
+    void purifyTalentLeavesTheCurseToBurst() {
+        for (long seed = 1; seed <= 20; seed++) {
+            CombatUnit e = unit("E_0", TANKY, NO_SKILL, NO_SKILL, Map.of(TalentCode.PURIFY_MIND, 4));
+            e.applyStatus(StatusEffectType.CURSE, 2, 700.0);
+            e.applyStatus(StatusEffectType.ATK_DOWN, 9, 0.1);
+            BattleReportDto r = engine.simulate(1, "CURSE", "Curse", "academy_courtyard", List.of(dummy("P_0")), List.of(e),
+                    NONE, NONE, seed);
+            assertEquals(List.of(700L), bursts(r, "E_0").stream().map(BattleEventDto::amount).toList(), "seed " + seed);
+            r.events().stream().filter(x -> TalentCode.PURIFY_MIND.getDisplayName().equals(x.skillName()) && x.round() == 1)
+                    .forEach(x -> {
+                        assertTrue(x.targetStatuses().contains(StatusEffectType.CURSE));
+                        assertFalse(x.targetStatuses().contains(StatusEffectType.ATK_DOWN));
+                    });
+        }
+    }
+
+    @Test
+    void deathStillClearsTheCurse() {
+        CombatUnit u = dummy("E_0");
+        u.applyStatus(StatusEffectType.CURSE, 2, 100.0);
+        u.applyDamage(u.getMaxHp());
+        u.revive(1_000L);
+        assertEquals(0, u.getCurseStackCount());
+        assertFalse(u.hasStatus(StatusEffectType.CURSE));
     }
 
     @Test
@@ -308,8 +344,40 @@ class OriginalCurseMechanicTest {
                         0.0, 0.10, 0.0, 0.0, 0.0, 0.0, 1_000),
                 NO_SKILL, NO_SKILL, Map.of(TalentCode.TENACITY, 4, TalentCode.ODD_GUARD, 4));
         e.applyStatus(StatusEffectType.CURSE, 2, 10_000.0);
-        assertEquals(6_400L, bursts(fight(List.of(dummy("P_0")), List.of(e)), "E_0").get(0).amount(),
-                "10.000 × 90% × 80% − 800; phòng ngự không ảnh hưởng");
+        assertEquals(4_696L, bursts(fight(List.of(dummy("P_0")), List.of(e)), "E_0").get(0).amount(),
+                "10.000 × 90% × 80% × 1500/2300; phòng ngự không ảnh hưởng");
+    }
+
+    /** TAB_Describe[4411]: ST khác thường chịu Miễn thương chung, không chịu miễn vật lý / ma pháp. */
+    @Test
+    void abnormalDamageUsesGeneralReductionOnly() {
+        HeroStatsDto plain = new HeroStatsDto(5_000_000, 1_000, 100, 50, 0.0, 0.0, 1.5, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1_000);
+        HeroStatsDto general = new HeroStatsDto(5_000_000, 1_000, 100, 50, 0.0, 0.0, 1.5, 1.0, 0.0, 0.0, 0.0, 0.25, 0.0, 0.0, 0.0, 0.0, 1_000);
+        HeroStatsDto typed = plain.withExtra(plain.extra().plus(id -> id == 16 || id == 17 ? 3_000 : 0));
+        for (StatusEffectType type : List.of(StatusEffectType.CURSE, StatusEffectType.BURN, StatusEffectType.BLEED, StatusEffectType.POISON)) {
+            assertEquals(10_000L, firstTick(plain, type), type + " không miễn thương");
+            assertEquals(7_500L, firstTick(general, type), type + " Miễn thương 25%");
+            assertEquals(10_000L, firstTick(typed, type), type + " miễn vật lý / ma pháp 30% không có tác dụng");
+        }
+    }
+
+    private long firstTick(HeroStatsDto stats, StatusEffectType type) {
+        CombatUnit e = unit("E_0", stats, NO_SKILL, NO_SKILL, Map.of());
+        e.applyStatus(type, 2, 10_000.0);
+        return fight(List.of(dummy("P_0")), List.of(e)).events().stream()
+                .filter(x -> x.type() == BattleEventType.DOT_TICK && "E_0".equals(x.targetUnitId())).findFirst().orElseThrow().amount();
+    }
+
+    /** Q82: Dị Phòng giảm theo tỉ lệ nên Lời Nguyền hàng triệu vẫn giảm cùng số %. */
+    @Test
+    void oddGuardCutsTheSameShareOfHugeCurses() {
+        HeroStatsDto huge = new HeroStatsDto(50_000_000, 1_000, 100, 50, 0.0, 1_000);
+        double[] taken = {1.0, 1500.0 / 1700, 1500.0 / 1900, 1500.0 / 2100, 1500.0 / 2300};
+        for (int g = 0; g <= 4; g++) {
+            CombatUnit e = unit("E_0", huge, NO_SKILL, NO_SKILL, g == 0 ? Map.of() : Map.of(TalentCode.ODD_GUARD, g));
+            e.applyStatus(StatusEffectType.CURSE, 2, 1_000_000.0);
+            assertEquals(1_000_000 * taken[g], bursts(fight(List.of(dummy("P_0")), List.of(e)), "E_0").get(0).amount(), 1.0, "cấp " + g);
+        }
     }
 
     @Test

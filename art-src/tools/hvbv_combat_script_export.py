@@ -12,6 +12,7 @@ from hvbv_original_tables import rows
 
 TRANSFORM_GROUPS = {515025, 515195, 515197, 525135, 525137}
 RAPHAEL_GROUPS = {635014, 635015, 635016}  # Rimuru: miễn S.Thương khi ở trong sân, hồi sinh và hồi HP + buff từ ô Viện Quân
+NARUTO_GROUPS = {515182, 515184}  # Naruto: nội tại chạy đầu hiệp bằng chính script gốc
 SPRITE_IDS = range(70000011, 70000104)
 SHARE_MARK = 101  # u_Params của đòn chia sát thương: [101, phạm vi]
 
@@ -36,6 +37,7 @@ def main(datadir, outdir):
     add(k for k, d in skills.items() if d['GroupID'] in hearten)
     add(SPRITE_IDS)
     add(k for k, d in skills.items() if d['GroupID'] in RAPHAEL_GROUPS)
+    add(k for k, d in skills.items() if d['GroupID'] in NARUTO_GROUPS)
     add(s for d in t('TAB_TotemGrade').values() for s in lst(d['u_Skill']))
     orbment = {d['SkillGroup'] for d in t('TAB_OrbmentSkill').values()}
     add(k for k, d in skills.items() if d['GroupID'] in orbment)
@@ -164,6 +166,13 @@ def main(datadir, outdir):
     for b in list(buffers):
         if str(b).startswith('324041') and buffers[b]['Type'] == 21:        # Ace: 2 lượt, như mọi Mất HP khác
             buffers[b] = dict(buffers[b], LastTime=2, IsShow=1, CoexistType=2, u_OverValue=[])
+
+    for lv in (1, 2):                                                      # Naruto: bỏ qua 10% / 20% thủ, bảng ghi 30% ở mọi cấp
+        i = int('515181%d1' % lv)
+        if i in effects: effects[i]['u_ParamVal1'] = [2, 1, 4, int(num(desc(515181, lv), r'bỏ qua ' + P) * 100)]
+    if 51518411 in effects:                                                # Naruto Lv.1: 8% hút HP (bảng 5%), đồng đội chưa có phần được trị liệu
+        effects[51518411]['u_Params'] = [int(num(desc(515184, 1), P + r' hút hp') * 100)]
+        effects[51518415]['FixedValue'] = 0
 
     # Thẻ Duel Disk, Thế Thân, Máy Dẫn Lực
     group = lambda sid: skills[sid]['GroupID']

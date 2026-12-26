@@ -27,7 +27,8 @@ import {
 } from './original-hero-popups.js';
 import { TREASURE_RULES } from './relic-popups.js';
 import { openOriginalEquipSoul } from './equip-soul.js';
-import { openNextStarRaisePopup, openNextStarShapePopup, openNextStarUpPopup } from './liberation-next.js';
+import { inheritedNotice, markInherited } from './inherit-lock.js';
+import { openNextStarRaisePopup, openNextStarShapePopup, openNextStarUpPopup, syncHeroShapeBadge } from './liberation-next.js';
 
 const ICON = '/classic-game/res/icon/';
 const fmt = (n) => Number(n || 0).toLocaleString('vi-VN');
@@ -208,6 +209,40 @@ export async function renderOriginalCanonicalTab({ ui, tab, instanceId, hero, pr
 }
 
 // =====================================================================
+// Chạm vào một ô: dùng chung cho màn tướng và màn Cài kế thừa. Ô đang kế thừa chỉ xem được, không thao tác.
+// =====================================================================
+export function openEquipSlot(instanceId, data, slot, done) {
+    if (slot.equipped) return openOriginalEquipTipsPopup(slot.inherited ? null : instanceId, slot, data.equipSuiteBonuses || [], done, slot.inherited);
+    return slot.inherited ? null : openOriginalEquipPopup(instanceId, slot, done);
+}
+
+export function openRuneSlot(instanceId, data, slot, done) {
+    const pick = () => openOriginalRunePopup(instanceId, slot, data.availableRunes || [], done);
+    if (!slot.equipped) return slot.inherited ? null : pick();
+    return openHvbvRuneTips(slot.equipped.id, {
+        hero: { id: instanceId }, slotIndex: slot.slotIndex, equipped: true, sigil: slot.equipped,
+        inherited: slot.inherited, onChange: pick, onChanged: done,
+    });
+}
+
+export function openTalentSlot(instanceId, data, slot, done) {
+    if (slot.inherited) {
+        if (!slot.talentCode) return null;
+        return openNativeSkillTips({ name: slot.talentName, description: slot.description, skillType: 'PASSIVE',
+            iconUrl: talentSkillIconUrl(slot.talentCode, slot.grade) }, slot.grade, null);
+    }
+    return slot.equippedItemId != null ? openNativeTalentSkillUp(instanceId, slot, done) : openOriginalTalentPopup(instanceId, slot, data, done);
+}
+
+export function openRelicSlot(instanceId, data, slotType, done) {
+    const relic = (data.equippedRelics || []).find(x => x.slotType === slotType) || null;
+    const inherited = (data.inheritedRelicSlots || []).includes(slotType);
+    if (inherited) return relic ? openNativeTreasureTips(instanceId, relic, [], null, done, true) : null;
+    const pick = () => openNativeTreasureList(instanceId, slotType, relic, (data.availableRelics || []).filter(x => x.slotType === slotType), done);
+    return relic ? openNativeTreasureTips(instanceId, relic, data.activeRelicSetBonuses || [], pick, done) : pick();
+}
+
+// =====================================================================
 // TAB 2: TRANG BỊ + ẤN KÝ (Panel_use_2 gốc)
 // =====================================================================
 async function renderNativeEquipTab(ui, instanceId, hero, progression, onHeroChanged, fxOverlay = null) {
@@ -238,7 +273,7 @@ async function renderNativeEquipTab(ui, instanceId, hero, progression, onHeroCha
             const p = ui.el(`Panel_equip_${i + 1}`);
             if (!p) return;
             const q = (sel) => p.querySelector(`[data-n="${sel}"]`);
-            ['Image_reson', 'Image_unlock', 'Panel_equ_star', 'Image_equ_icon'].forEach(n => { const e = q(n); if (e) e.classList.add('hvu-hide'); });
+            ['Panel_equ_star', 'Image_equ_icon'].forEach(n => { const e = q(n); if (e) e.classList.add('hvu-hide'); });
             const eq = slot.equipped;
             const holder = q('Panel_item');
             const add = q('Button_equ_add');
@@ -249,10 +284,11 @@ async function renderNativeEquipTab(ui, instanceId, hero, progression, onHeroCha
             } else {
                 if (holder) holder.innerHTML = '';
                 if (add) {
-                    add.style.opacity = '1';
-                    add.style.filter = (slot.available || []).length > 0 ? 'drop-shadow(0 0 6px #ff5b3a)' : '';
+                    add.style.opacity = slot.inherited ? '0' : '1';
+                    add.style.filter = !slot.inherited && (slot.available || []).length > 0 ? 'drop-shadow(0 0 6px #ff5b3a)' : '';
                 }
             }
+            markInherited(p, slot.inherited, Boolean(eq));
             const openSlot = (ev) => {
                 ev.stopPropagation();
                 const onAfterChange = async () => {
@@ -264,11 +300,7 @@ async function renderNativeEquipTab(ui, instanceId, hero, progression, onHeroCha
                     if (onHeroChanged) await onHeroChanged();
                 };
                 // Chuẩn UIMyHero.lua + UITipsEquip.lua: ô đang mặc mở UITipsEquip (xem chỉ số + bộ 2/3/4 món + Thay/Tháo), ô trống mở UIMyHeroEquip
-                if (eq) {
-                    openOriginalEquipTipsPopup(instanceId, slot, data.equipSuiteBonuses || [], onAfterChange);
-                } else {
-                    openOriginalEquipPopup(instanceId, slot, onAfterChange);
-                }
+                openEquipSlot(instanceId, data, slot, onAfterChange);
             };
             p.classList.add('hv-click', 'hvu-clickable');
             p.style.pointerEvents = 'auto';
@@ -281,7 +313,7 @@ async function renderNativeEquipTab(ui, instanceId, hero, progression, onHeroCha
             const p = ui.el(`Panel_equip_sp_${i + 1}`);
             if (!p) return;
             const q = (sel) => p.querySelector(`[data-n="${sel}"]`);
-            ['Image_reson', 'Image_unlock', 'Image_sp_icon', 'Text_sp_lv'].forEach(n => { const e = q(n); if (e) e.classList.add('hvu-hide'); });
+            ['Image_sp_icon', 'Text_sp_lv'].forEach(n => { const e = q(n); if (e) e.classList.add('hvu-hide'); });
             const mask = q('Image_sp_mask');
             if (mask) mask.classList.toggle('hvu-hide', !!sl.unlocked);
             const open = q('Text_sp_open');
@@ -304,8 +336,9 @@ async function renderNativeEquipTab(ui, instanceId, hero, progression, onHeroCha
                 cellHost.appendChild(c);
                 if (btn) btn.style.opacity = '0';
             } else if (btn) {
-                btn.style.opacity = sl.unlocked ? '1' : '0';
+                btn.style.opacity = sl.unlocked && !sl.inherited ? '1' : '0';
             }
+            markInherited(p, sl.inherited && sl.unlocked, Boolean(sl.equipped));
             const reloadRuneLoadout = async () => {
                 data = await GameApi.getOriginalHeroLoadout(instanceId);
                 apply();
@@ -318,18 +351,7 @@ async function renderNativeEquipTab(ui, instanceId, hero, progression, onHeroCha
                     showToast(`Ấn Ký ô ${i + 1} mở ở Lv.${sl.requiredHeroLevel} & ${sl.requiredHeroStars}★`, true);
                     return;
                 }
-                if (sl.equipped) {
-                    openHvbvRuneTips(sl.equipped.id, {
-                        hero: { id: instanceId, name: hero?.name || '' },
-                        slotIndex: sl.slotIndex,
-                        equipped: true,
-                        sigil: sl.equipped,
-                        onChange: () => openOriginalRunePopup(instanceId, sl, data.availableRunes || [], reloadRuneLoadout),
-                        onChanged: reloadRuneLoadout,
-                    });
-                    return;
-                }
-                openOriginalRunePopup(instanceId, sl, data.availableRunes || [], reloadRuneLoadout);
+                openRuneSlot(instanceId, data, sl, reloadRuneLoadout);
             };
             p.classList.add('hv-click', 'hvu-clickable');
             p.style.pointerEvents = 'auto';
@@ -337,7 +359,7 @@ async function renderNativeEquipTab(ui, instanceId, hero, progression, onHeroCha
             if (btn) { btn.classList.add('hv-click', 'hvu-clickable'); btn.style.pointerEvents = 'auto'; btn.onclick = openRune; }
         });
 
-        ui.show('Button_equip_up');
+        ui.show('Button_equip_up', data.inheritParentId == null);
         ui.click('Button_equip_up', () => withActionLock(async () => {
             try {
                 data = await GameApi.quickEquipOriginalEquipment(instanceId);
@@ -360,7 +382,7 @@ async function renderNativeEquipTab(ui, instanceId, hero, progression, onHeroCha
 
 /** Popup UITipsEquip CSB gốc (UITipsEquip.lua:46-530): hiển thị chỉ số cơ bản, hiệu ứng bộ 2/3/4 món TAB_EquipSuite & nút Thay / Tháo. */
 /** instanceId = null: chỉ xem (đồ của người chơi khác), không có nút Thay / Tháo. */
-export async function openOriginalEquipTipsPopup(instanceId, slotState, activeSuites, onDone) {
+export async function openOriginalEquipTipsPopup(instanceId, slotState, activeSuites, onDone, inherited = false) {
     const eq = slotState?.equipped;
     if (!eq) {
         return openOriginalEquipPopup(instanceId, slotState, onDone);
@@ -525,6 +547,11 @@ export async function openOriginalEquipTipsPopup(instanceId, slotState, activeSu
             }
             list.appendChild(btnRow);
             totalH += 84;
+        }
+
+        if (inherited) {
+            list.appendChild(inheritedNotice(ui));
+            totalH += 86;
         }
 
         list.style.height = `${totalH}px`;
@@ -866,7 +893,6 @@ async function renderNativeGiftTab(ui, instanceId, _hero, onHeroChanged) {
             }
             p.classList.remove('hvu-hide');
             const q = (sel) => p.querySelector(`[data-n="${sel}"]`);
-            ['Image_reson', 'Image_unlock'].forEach(n => { const e = q(n); if (e) e.classList.add('hvu-hide'); });
             const mask = q('Image_gift_mask'); if (mask) mask.classList.toggle('hvu-hide', !!sl.unlocked);
             const nameBg = q('Image_gift_name_bg'); if (nameBg) nameBg.classList.toggle('hvu-hide', !!sl.unlocked);
             const icon = q('Image_gift_icon');
@@ -889,9 +915,10 @@ async function renderNativeGiftTab(ui, instanceId, _hero, onHeroChanged) {
                 if (name) name.textContent = `${sl.requiredStars} sao mở khóa`; // TAB_Describe[23]
                 p.title = '';
                 if (add) {
-                    add.style.opacity = sl.unlocked ? '1' : '0';
+                    add.style.opacity = sl.unlocked && !sl.inherited ? '1' : '0';
                 }
             }
+            markInherited(p, sl.inherited && sl.unlocked, equipped);
             // Chấm đỏ báo đủ nguyên liệu thăng cấp Thiên Phú theo TAB_LearnSkill
             let dot = p.querySelector('.hv-gift-dot');
             const showDot = Boolean(equipped && sl.canLearnUpgrade);
@@ -916,8 +943,7 @@ async function renderNativeGiftTab(ui, instanceId, _hero, onHeroChanged) {
                     await refreshState({ force: true });
                     if (onHeroChanged) await onHeroChanged();
                 };
-                if (equipped) openNativeTalentSkillUp(instanceId, sl, reload);
-                else openOriginalTalentPopup(instanceId, sl, data, reload);
+                openTalentSlot(instanceId, data, sl, reload);
             };
             p.classList.add('hv-click', 'hvu-clickable');
             p.style.pointerEvents = 'auto';
@@ -1575,7 +1601,7 @@ async function renderNativeTreasureTab(ui, instanceId, _hero, onHeroChanged, fxO
             const p = ui.el(`Panel_treasure_${i + 1}`);
             if (!p) return;
             const q = (n) => p.querySelector(`[data-n="${n}"]`);
-            ['Image_reson', 'Image_unlock'].forEach(n => { const e = q(n); if (e) e.classList.add('hvu-hide'); });
+            const inherited = (data.inheritedRelicSlots || []).includes(slot);
             const r = mine.find(x => x.slotType === slot);
             // Sáng tia năng lượng vòng tròn Image_suitlight_1..4 khi đã trang bị đúng ô Bảo Khí
             ui.show(`Image_suitlight_${i + 1}`, Boolean(r));
@@ -1586,19 +1612,13 @@ async function renderNativeTreasureTab(ui, instanceId, _hero, onHeroChanged, fxO
             } else if (holder) {
                 holder.innerHTML = '';
             }
+            markInherited(p, inherited, Boolean(r));
             p.classList.add('hv-click');
-            p.style.filter = !r && free.some(x => x.slotType === slot) ? 'drop-shadow(0 0 6px #ff5b3a)' : '';
-            p.title = r ? `${r.originalName || `${r.setName} • ${r.slotName}`} [${r.gradeName}] ${r.stars}★${r.subStatText ? ` (${r.subStatText})` : ''}` : 'Chạm để mặc Bảo Khí';
+            p.style.filter = !r && !inherited && free.some(x => x.slotType === slot) ? 'drop-shadow(0 0 6px #ff5b3a)' : '';
+            p.title = r ? `${r.originalName || `${r.setName} • ${r.slotName}`} [${r.gradeName}] ${r.stars}★${r.subStatText ? ` (${r.subStatText})` : ''}` : inherited ? 'Đang kế thừa' : 'Chạm để mặc Bảo Khí';
             p.onclick = (ev) => {
                 ev.stopPropagation();
-                const slotCandidates = free.filter(x => x.slotType === slot);
-                const onSlotDone = () => reload(p);
-                if (r) {
-                    openNativeTreasureTips(instanceId, r, data.activeRelicSetBonuses || [],
-                        () => openNativeTreasureList(instanceId, slot, r, slotCandidates, onSlotDone), onSlotDone);
-                } else {
-                    openNativeTreasureList(instanceId, slot, null, slotCandidates, onSlotDone);
-                }
+                openRelicSlot(instanceId, data, slot, () => reload(p));
             };
         });
 
@@ -1609,8 +1629,9 @@ async function renderNativeTreasureTab(ui, instanceId, _hero, onHeroChanged, fxO
         ui.click('Button_rule', () => openRuleModal({ title: 'Quy tắc Bảo Khí', sections: TREASURE_RULES }));
 
         const setBtnText = (btn, t) => { const b = ui.el(btn); const e = b && b.querySelector('.hvu-text'); if (e) e.textContent = t; };
-        ui.show('Button_tre_list');
-        ui.show('Button_tre_get');
+        const allInherited = (data.inheritedRelicSlots || []).length === RELIC_SLOTS.length;
+        ui.show('Button_tre_list', !allInherited);
+        ui.show('Button_tre_get', !allInherited);
         setBtnText('Button_tre_list', 'Tháo hết');
         setBtnText('Button_tre_get', 'Mặc nhanh');
         ui.click('Button_tre_list', () => withActionLock(async () => {
@@ -1812,6 +1833,15 @@ async function renderNativeLiberationTab(ui, instanceId, hero, onHeroChanged, fx
             summary.style.cssText = 'left:20px;bottom:308px;width:324px;padding:7px 10px;border-radius:8px;background:rgba(15,10,28,.85);border:1px solid rgba(251,191,36,.52);color:#f8fafc;font:700 14px/1.35 HVBV-UTM,sans-serif;text-shadow:0 1px 2px #000;white-space:normal';
             infoHost.appendChild(summary);
         }
+        syncHeroShapeBadge(ui, {
+            instanceId,
+            status: data,
+            onChanged: async (updated) => {
+                data = updated;
+                apply();
+                if (onHeroChanged) await onHeroChanged();
+            },
+        });
         if (summary) {
             const activeShape = (data.availableShapes || []).find(s => s.selected) || (data.availableShapes || [])[0] || null;
             summary.innerHTML =
@@ -1819,7 +1849,7 @@ async function renderNativeLiberationTab(ui, instanceId, hero, onHeroChanged, fx
                 + `<div>Trần cấp: <span style="color:#4ade80">Lv.${data.maxLevel}</span> • Giai đoạn ${data.stage}/2</div>`
                 + `<div style="opacity:.88;font-size:13px">Cộng Hưởng tham chiếu: Lv.${data.resonanceLevel}/${data.requiredResonanceLevel}</div>`
                 + (activeShape
-                    ? `<button type="button" class="oht-shape-btn" style="margin-top:6px;width:100%;padding:5px 10px;border-radius:8px;border:1px solid #fde047;background:linear-gradient(180deg,#b45309,#78350f);color:#fff6d6;font:800 13.5px HVBV-UTM,sans-serif;cursor:pointer;pointer-events:auto">✦ Tư thế: ${escapeHtml(activeShape.name)} (Đổi)</button>`
+                    ? `<button type="button" class="oht-shape-btn" style="margin-top:6px;width:100%;padding:5px 10px;border-radius:8px;border:1px solid #fde047;background:linear-gradient(180deg,#b45309,#78350f);color:#fff6d6;font:800 13.5px HVBV-UTM,sans-serif;cursor:pointer;pointer-events:auto">✦ Hình thái: ${escapeHtml(activeShape.name)} (Đổi)</button>`
                     : '');
             const shapeBtn = summary.querySelector('.oht-shape-btn');
             if (shapeBtn) {

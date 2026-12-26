@@ -33,6 +33,9 @@ import java.util.concurrent.ThreadLocalRandom;
 @Service
 public class OriginalHeroExpansionService {
 
+    /** TAB_GlobleValue[10301]: Kim Cương để cài lại Vũ Khí Độc Quyền. */
+    private static final long EXCLUSIVE_RESET_GEMS = 100;
+
     public record HeroExpansionBonus(
             long flatHp, long flatAtk, long flatDef, int flatSpd,
             double hpPct, double atkPct, double critRate, double dmgBonus, double dmgReduct, long extraPower
@@ -94,6 +97,40 @@ public class OriginalHeroExpansionService {
     @Autowired
     public void setAwakeningService(@Lazy OriginalHeroAwakeningService awakeningService) {
         this.awakeningService = awakeningService;
+    }
+
+    private org.springframework.beans.factory.ObjectProvider<ResonanceService> resonanceServiceProvider;
+
+    @Autowired(required = false)
+    public void setResonanceServiceProvider(org.springframework.beans.factory.ObjectProvider<ResonanceService> resonanceServiceProvider) {
+        this.resonanceServiceProvider = resonanceServiceProvider;
+    }
+
+    private ResonanceService.InheritLink inheritLink(long playerId, long heroInstanceId) {
+        ResonanceService rs = resonanceServiceProvider == null ? null : resonanceServiceProvider.getIfAvailable();
+        return rs == null ? null : rs.findInheritLink(playerId, heroInstanceId);
+    }
+
+    /** Thẻ Tarot và Máy Dẫn Lực của tướng nhận kế thừa lấy theo tướng Cha (Q86). Bản trả về là bản sao, không lưu xuống DB. */
+    private OriginalHeroExpansionState withInheritedGear(OriginalHeroExpansionState own, long playerId, long heroInstanceId) {
+        ResonanceService.InheritLink link = inheritLink(playerId, heroInstanceId);
+        if (link == null) return own;
+        OriginalHeroExpansionState parent = stateRepo.findByHeroInstanceId(link.parentHeroId()).orElse(null);
+        OriginalHeroExpansionState copy = new OriginalHeroExpansionState(playerId, heroInstanceId);
+        if (own != null) org.springframework.beans.BeanUtils.copyProperties(own, copy);
+        copy.setTotemId(parent == null ? 0 : parent.getTotemId());
+        copy.setTotemLevel(parent == null ? 1 : parent.getTotemLevel());
+        copy.setTotemGrade(parent == null ? 1 : parent.getTotemGrade());
+        copy.setOrbmentId(parent == null ? 0 : parent.getOrbmentId());
+        copy.setOrbmentStar(parent == null ? 1 : parent.getOrbmentStar());
+        copy.setOrbmentGemsJson(parent == null ? "{}" : parent.getOrbmentGemsJson());
+        return copy;
+    }
+
+    private void assertGearNotInherited(PlayerProfile p, long heroInstanceId) {
+        if (inheritLink(p.getId(), heroInstanceId) != null) {
+            throw new IllegalStateException("Đang kế thừa Cộng Hưởng, không thể thao tác.");
+        }
     }
 
     private PlayerProfile lockedPlayer() {
@@ -200,6 +237,24 @@ public class OriginalHeroExpansionService {
         return out;
     }
 
+    /** UIMyHeroFollower.getPvPbasic: u_Pvpbasic cộng dồn từ bậc 1 tới bậc hiện tại. */
+    private Map<Integer, Long> followerBaseAttrs(int grade) {
+        Map<Integer, Long> sum = new LinkedHashMap<>();
+        for (int g = 0; g <= grade; g++) {
+            FollowerGrade fg = catalog.followerGrade(g);
+            if (fg != null) addPairs(sum, fg.baseAttrs());
+        }
+        return sum;
+    }
+
+    /** Phần tăng thêm giữa hai mức thuộc tính. */
+    private List<AttrDto> gainOf(List<Pair> next, List<Pair> cur) {
+        Map<Integer, Long> gain = new LinkedHashMap<>();
+        addPairs(gain, next);
+        for (Pair c : cur) gain.computeIfPresent(c.id(), (id, val) -> val - c.val());
+        return toAttrDtos(gain);
+    }
+
     private List<AttrDto> toAttrDtos(Map<Integer, Long> attrMap) {
         List<AttrDto> out = new ArrayList<>();
         for (var e : attrMap.entrySet()) {
@@ -238,6 +293,8 @@ public class OriginalHeroExpansionService {
 
     private OriginalHeroExpansionState combatState(Long heroInstanceId) {
         OriginalHeroExpansionState st = stateRepo.findByHeroInstanceId(heroInstanceId).orElse(null);
+        Long owner = heroRepo.findById(heroInstanceId).map(OriginalHeroInstance::getPlayerId).orElse(null);
+        if (owner != null) st = withInheritedGear(st, owner, heroInstanceId);
         Map<Long, ExclusiveBoost> boosts = exclusiveBoosts.get();
         ExclusiveBoost b = boosts == null ? null : boosts.get(heroInstanceId);
         if (b == null) return st;
@@ -478,8 +535,7 @@ public class OriginalHeroExpansionService {
 
         // 3. Follower
         if (st.getFollowerGrade() > 0) {
-            FollowerGrade fg = catalog.followerGrade(st.getFollowerGrade());
-            if (fg != null) addPairs(sum, fg.baseAttrs());
+            followerBaseAttrs(st.getFollowerGrade()).forEach((id, val) -> sum.merge(id, val, Long::sum));
             for (FollowerStatDto fs : readFollowerStats(st.getFollowerStatsJson())) {
                 sum.merge(fs.attrId(), (long) fs.value(), Long::sum);
             }
@@ -614,23 +670,25 @@ public class OriginalHeroExpansionService {
         AidProjectDto aidDto = buildAidDto(p, origHeroId, hero, st);
         FollowerDto followerDto = buildFollowerDto(p, st);
         StandDto standDto = buildStandDto(p, origHeroId, st);
-        OrbmentDto orbmentDto = buildOrbmentDto(p, st);
-        TotemDto totemDto = buildTotemDto(p, st);
-        HeroExpansionBonus b = computeBonusFromState(st, hero);
+        OriginalHeroExpansionState eff = withInheritedGear(st, p.getId(), hero.getId());
+        OrbmentDto orbmentDto = buildOrbmentDto(p, eff);
+        TotemDto totemDto = buildTotemDto(p, eff);
+        HeroExpansionBonus b = computeBonusFromState(eff, hero);
         BonusSummaryDto bonusDto = new BonusSummaryDto(
                 b.flatHp(), b.flatAtk(), b.flatDef(), b.flatSpd(),
                 b.hpPct(), b.atkPct(), b.critRate(), b.dmgBonus(), b.dmgReduct(), b.extraPower());
 
         return new OverviewDto(
                 hero.getId(), origHeroId, heroName, hero.getStars(), p.getPlayerLevel(),
-                exclusiveDto, aidDto, followerDto, standDto, orbmentDto, totemDto, bonusDto);
+                exclusiveDto, aidDto, followerDto, standDto, orbmentDto, totemDto, bonusDto, eff != st);
     }
 
     private ExclusiveDto buildExclusiveDto(PlayerProfile p, int origHeroId, OriginalHeroExpansionState st) {
         ExclusiveWeapon w = catalog.exclusiveForHero(origHeroId);
         if (w == null) {
             return new ExclusiveDto(false, 0, 0, "", "", false, 0, 0, 0, 0,
-                    List.of(), List.of(), List.of(), List.of(), false, false, List.of());
+                    List.of(), List.of(), List.of(), List.of(), false, false, List.of(),
+                    List.of(), List.of(), List.of(), List.of(), List.of(), 0);
         }
         List<ExclusiveGrade> grades = catalog.exclusiveGrades(w.id());
         int maxGrade = grades.stream().mapToInt(ExclusiveGrade::grade).max().orElse(5);
@@ -658,7 +716,39 @@ public class OriginalHeroExpansionService {
 
         return new ExclusiveDto(true, w.id(), w.icon(), w.name(), w.desc(),
                 st.isExclusiveActivated(), st.getExclusiveLevel(), curMaxLv, st.getExclusiveGrade(), maxGrade,
-                toAttrDtos(attrMap), actCost, lvCost, grCost, canLv, canGr, gradeDtos);
+                toAttrDtos(attrMap), actCost, lvCost, grCost, canLv, canGr, gradeDtos,
+                toAttrDtos(exclusiveAttrs(w, 1, 0)), toAttrDtos(exclusiveAttrs(w, exclusiveLevelCap(w), maxGrade)),
+                canLv ? gainOf(catalog.exclusiveLevel(w.lvType(), st.getExclusiveLevel() + 1).attributes(), lvSpec.attributes()) : List.of(),
+                canGr ? gainOf(catalog.exclusiveGrade(w.id(), st.getExclusiveGrade() + 1).attributes(), curG.attributes()) : List.of(),
+                st.isExclusiveActivated() ? toCostDtos(p, exclusiveRefundPairs(w, st)) : List.of(), EXCLUSIVE_RESET_GEMS);
+    }
+
+    private Map<Integer, Long> exclusiveAttrs(ExclusiveWeapon w, int level, int grade) {
+        Map<Integer, Long> sum = new LinkedHashMap<>();
+        ExclusiveLevel lv = catalog.exclusiveLevel(w.lvType(), level);
+        if (lv != null) addPairs(sum, lv.attributes());
+        ExclusiveGrade g = catalog.exclusiveGrade(w.id(), grade);
+        if (g != null) addPairs(sum, g.attributes());
+        return sum;
+    }
+
+    /** Cấp cuối cùng có trong TAB_ExclusiveLevel của loại vũ khí này. */
+    private int exclusiveLevelCap(ExclusiveWeapon w) {
+        return catalog.exclusiveGrades(w.id()).stream().mapToInt(ExclusiveGrade::maxLevel).max().orElse(1);
+    }
+
+    /** UIHeroUniqueSell: hoàn vật liệu kích hoạt, mọi cấp và mọi bậc đã lên. */
+    private List<Pair> exclusiveRefundPairs(ExclusiveWeapon w, OriginalHeroExpansionState st) {
+        Map<Integer, Long> sum = new LinkedHashMap<>();
+        addPairs(sum, w.activateCost());
+        for (int lv = 1; lv < st.getExclusiveLevel(); lv++) {
+            ExclusiveLevel spec = catalog.exclusiveLevel(w.lvType(), lv);
+            if (spec != null) addPairs(sum, spec.cost());
+        }
+        for (ExclusiveGrade g : catalog.exclusiveGrades(w.id())) {
+            if (g.grade() < st.getExclusiveGrade()) addPairs(sum, g.cost());
+        }
+        return sum.entrySet().stream().map(e -> new Pair(e.getKey(), e.getValue())).toList();
     }
 
     private AidProjectDto buildAidDto(PlayerProfile p, int origHeroId, OriginalHeroInstance hero, OriginalHeroExpansionState st) {
@@ -710,21 +800,38 @@ public class OriginalHeroExpansionService {
         int grade = Math.max(0, Math.min(6, st.getFollowerGrade()));
         FollowerGrade cur = catalog.followerGrade(grade);
         FollowerGrade next = catalog.followerGrade(grade + 1);
-        Map<Integer, Long> baseMap = new LinkedHashMap<>();
-        if (cur != null) addPairs(baseMap, cur.baseAttrs());
-
         List<FollowerStatDto> activeStats = readFollowerStats(st.getFollowerStatsJson());
         List<FollowerStatDto> pendingStats = readFollowerStats(st.getFollowerPendingJson());
         List<CostDto> upCost = (cur != null && grade < 6) ? toCostDtos(p, cur.upCost()) : List.of();
         List<CostDto> refCost = (cur != null && grade >= 2) ? toCostDtos(p, cur.refreshCost()) : List.of();
-        FollowerLock l1 = catalog.followerLock(1);
-        List<CostDto> lockCost = l1 != null ? toCostDtos(p, l1.cost()) : List.of();
+        List<List<CostDto>> lockCosts = new ArrayList<>();
+        for (int n = 1; catalog.followerLock(n) != null; n++) lockCosts.add(toCostDtos(p, catalog.followerLock(n).cost()));
 
         return new FollowerDto(true, grade, 6,
                 cur != null ? cur.name() : "Servant Frame",
                 next != null ? next.name() : "Đạt tối đa",
-                toAttrDtos(baseMap), activeStats, pendingStats,
-                upCost, refCost, lockCost, grade < 6, grade >= 2);
+                toAttrDtos(followerBaseAttrs(grade)), activeStats, pendingStats,
+                upCost, refCost, lockCosts.isEmpty() ? List.of() : lockCosts.get(0), grade < 6, grade >= 2,
+                next != null ? toAttrDtos(followerBaseAttrs(grade + 1)) : List.of(),
+                followerMeta(cur, activeStats), followerMeta(cur, pendingStats), lockCosts,
+                grade > 0 ? toCostDtos(p, cur.returnItems()) : List.of(), grade > 0 ? recycleCost(cur) : 0);
+    }
+
+    private static long recycleCost(FollowerGrade grade) {
+        return grade.returnCost().stream().filter(c -> c.id() == OriginalRewardService.DIAMOND).mapToLong(Pair::val).sum();
+    }
+
+    private List<FollowerStatMetaDto> followerMeta(FollowerGrade grade, List<FollowerStatDto> stats) {
+        List<FollowerStatMetaDto> out = new ArrayList<>();
+        for (int i = 0; i < stats.size(); i++) {
+            FollowerStatDto s = stats.get(i);
+            int type = grade != null && i < grade.randomTypes().size() ? grade.randomTypes().get(i) : i + 1;
+            int max = catalog.followerRandoms(type).stream().filter(r -> r.attrId() == s.attrId())
+                    .flatMap(r -> r.tiers().stream()).mapToInt(FollowerTier::max).max().orElse(s.value());
+            AttrMeta m = catalog.attr(s.attrId());
+            out.add(new FollowerStatMetaDto(m.icon(), m.percent(), max));
+        }
+        return out;
     }
 
     private StandDto buildStandDto(PlayerProfile p, int origHeroId, OriginalHeroExpansionState st) {
@@ -862,7 +969,7 @@ public class OriginalHeroExpansionService {
         List<CostDto> refundPreview = canReset ? toCostDtos(p, computeTotemResetRefundPairs(equipped.id(), level, grade)) : List.of();
 
         List<TotemGradeDto> gradeDtos = grades.stream().map(g -> new TotemGradeDto(
-                g.grade(), g.maxLevel(), g.qualityName(), g.desc(), grade >= g.grade()
+                g.grade(), g.maxLevel(), g.qualityName(), g.desc(), grade >= g.grade(), g.quality()
         )).toList();
 
         // Luật 86 #2: Mỗi Thẻ Tarot là duy nhất trên toàn đội — tra cứu tướng đang gắn từng lá bài
@@ -908,8 +1015,21 @@ public class OriginalHeroExpansionService {
                 equipped != null && level >= maxLv && grade < maxGrade,
                 canReset,
                 refundPreview,
-                gradeDtos, choices
+                gradeDtos, choices, equipped != null ? totemGain(equipped.id(), level, grade, maxLv) : List.of()
         );
+    }
+
+    /** UICardRaise.drawUI: số xanh = thuộc tính của cấp kế tiếp, hoặc của bậc kế tiếp khi đã chạm trần cấp. */
+    private List<AttrDto> totemGain(int totemId, int level, int grade, int maxLevel) {
+        Map<Integer, Long> gain = new LinkedHashMap<>();
+        if (level >= maxLevel) {
+            TotemGrade next = catalog.totemGrade(totemId, grade + 1);
+            if (next != null) addPairs(gain, next.attributes());
+        } else {
+            TotemLevel next = catalog.totemLevel(totemId, level + 1);
+            if (next != null) addPairs(gain, next.attributes());
+        }
+        return toAttrDtos(gain);
     }
 
     // ==================== ACTIONS: E7a EXCLUSIVE ====================
@@ -982,12 +1102,36 @@ public class OriginalHeroExpansionService {
         if (st.getExclusiveLevel() < curG.maxLevel()) {
             throw new IllegalStateException("Cần đạt Lv." + curG.maxLevel() + " để Tiến Bậc.");
         }
+        if (hero.getStars() < curG.heroStar()) {
+            throw new IllegalStateException("Cần anh hùng đạt " + curG.heroStar() + " sao"); // TAB_Describe[3558]
+        }
         consumePairs(p, curG.cost());
         st.setExclusiveGrade(st.getExclusiveGrade() + 1);
         playerRepo.save(p);
         stateRepo.save(st);
         return new ActionResultDto("Tiến bậc [" + w.name() + "] lên Bậc " + st.getExclusiveGrade() + "!",
                 Map.of("grade", st.getExclusiveGrade()), buildOverview(p, hero, st));
+    }
+
+    /** MSG_EXCLUSIVE_RESOLVE (UIHeroUniqueSell): tốn Kim Cương, vũ khí về chưa kích hoạt, hoàn 100% vật liệu. */
+    @Transactional
+    public ActionResultDto resetExclusive(long heroInstanceId) {
+        PlayerProfile p = lockedPlayer();
+        OriginalHeroInstance hero = requireOwnedHero(p, heroInstanceId);
+        OriginalHeroExpansionState st = ensureState(p, hero);
+        ExclusiveWeapon w = catalog.exclusiveForHero(hero.getOriginalHeroId().intValue());
+        if (w == null || !st.isExclusiveActivated()) {
+            throw new IllegalStateException("Cần kích hoạt Vũ Khí Độc Quyền trước.");
+        }
+        consumePairs(p, List.of(new Pair(OriginalRewardService.DIAMOND, EXCLUSIVE_RESET_GEMS)));
+        List<GrantedItem> granted = grantRefundPairs(p, exclusiveRefundPairs(w, st));
+        st.setExclusiveActivated(false);
+        st.setExclusiveLevel(1);
+        st.setExclusiveGrade(0);
+        playerRepo.save(p);
+        stateRepo.save(st);
+        return new ActionResultDto("Đã cài lại [" + w.name() + "], hoàn trả 100% vật liệu!",
+                Map.of("rewards", granted), buildOverview(p, hero, st));
     }
 
     // ==================== ACTIONS: E7b AID PROJECT ====================
@@ -1140,6 +1284,24 @@ public class OriginalHeroExpansionService {
         return new ActionResultDto("Đã lưu thuộc tính Tùy Tùng mới!", Map.of(), buildOverview(p, hero, st));
     }
 
+    /** MSG_HERO_ATTENDANT_RECYCLE (UIMyHeroFollowerResolve): về chưa kích hoạt, hoàn u_Return, không hoàn phần xây dựng khế ước. */
+    @Transactional
+    public ActionResultDto recycleFollower(long heroInstanceId) {
+        PlayerProfile p = lockedPlayer();
+        OriginalHeroInstance hero = requireOwnedHero(p, heroInstanceId);
+        OriginalHeroExpansionState st = ensureState(p, hero);
+        FollowerGrade cur = catalog.followerGrade(st.getFollowerGrade());
+        if (st.getFollowerGrade() <= 0 || cur == null) throw new IllegalStateException("Tùy Tùng chưa kích hoạt.");
+        consumePairs(p, cur.returnCost());
+        List<GrantedItem> granted = grantRefundPairs(p, cur.returnItems());
+        st.setFollowerGrade(0);
+        st.setFollowerStatsJson("[]");
+        st.setFollowerPendingJson("[]");
+        playerRepo.save(p);
+        stateRepo.save(st);
+        return new ActionResultDto("Đã thu hồi thứ hạng Tùy Tùng!", Map.of("rewards", granted), buildOverview(p, hero, st));
+    }
+
     private FollowerStatDto rollFollowerSlot(int slot, int randomType) {
         List<FollowerRandom> pool = catalog.followerRandoms(randomType);
         ThreadLocalRandom rng = ThreadLocalRandom.current();
@@ -1257,6 +1419,7 @@ public class OriginalHeroExpansionService {
     public ActionResultDto equipOrbment(long heroInstanceId, int orbmentId) {
         PlayerProfile p = lockedPlayer();
         OriginalHeroInstance hero = requireOwnedHero(p, heroInstanceId);
+        assertGearNotInherited(p, heroInstanceId);
         OriginalHeroExpansionState st = ensureState(p, hero);
         if (orbmentId <= 0) {
             st.setOrbmentId(0);
@@ -1283,6 +1446,7 @@ public class OriginalHeroExpansionService {
     public ActionResultDto starUpOrbment(long heroInstanceId) {
         PlayerProfile p = lockedPlayer();
         OriginalHeroInstance hero = requireOwnedHero(p, heroInstanceId);
+        assertGearNotInherited(p, heroInstanceId);
         OriginalHeroExpansionState st = ensureState(p, hero);
         if (st.getOrbmentId() <= 0) throw new IllegalStateException("Chưa trang bị Máy Dẫn Lực.");
         OrbmentSpec os = catalog.orbment(st.getOrbmentId());
@@ -1305,6 +1469,7 @@ public class OriginalHeroExpansionService {
     public ActionResultDto socketGem(long heroInstanceId, int holePos, int gemId) {
         PlayerProfile p = lockedPlayer();
         OriginalHeroInstance hero = requireOwnedHero(p, heroInstanceId);
+        assertGearNotInherited(p, heroInstanceId);
         OriginalHeroExpansionState st = ensureState(p, hero);
         if (st.getOrbmentId() <= 0) throw new IllegalStateException("Chưa trang bị Máy Dẫn Lực.");
         OrbmentSpec os = catalog.orbment(st.getOrbmentId());
@@ -1369,6 +1534,7 @@ public class OriginalHeroExpansionService {
     public ActionResultDto equipTotem(long heroInstanceId, int totemId) {
         PlayerProfile p = lockedPlayer();
         OriginalHeroInstance hero = requireOwnedHero(p, heroInstanceId);
+        assertGearNotInherited(p, heroInstanceId);
         OriginalHeroExpansionState st = ensureState(p, hero);
         // TOTEM_DETTACH: chỉ tháo, thẻ giữ nguyên Lv & Bậc. Hoàn vật liệu chỉ có ở TOTEM_RESOLVE (resetTotem).
         if (totemId <= 0) {
@@ -1426,6 +1592,7 @@ public class OriginalHeroExpansionService {
     public ActionResultDto resetTotem(long heroInstanceId) {
         PlayerProfile p = lockedPlayer();
         OriginalHeroInstance hero = requireOwnedHero(p, heroInstanceId);
+        assertGearNotInherited(p, heroInstanceId);
         OriginalHeroExpansionState st = ensureState(p, hero);
         if (st.getTotemId() <= 0) {
             throw new IllegalStateException("Chưa trang bị Thẻ Tarot.");
@@ -1453,6 +1620,7 @@ public class OriginalHeroExpansionService {
         int safeTimes = Math.max(1, Math.min(10, times));
         PlayerProfile p = lockedPlayer();
         OriginalHeroInstance hero = requireOwnedHero(p, heroInstanceId);
+        assertGearNotInherited(p, heroInstanceId);
         OriginalHeroExpansionState st = ensureState(p, hero);
         if (st.getTotemId() <= 0) throw new IllegalStateException("Chưa trang bị Totem.");
         TotemGrade curG = catalog.totemGrade(st.getTotemId(), st.getTotemGrade());
@@ -1483,6 +1651,7 @@ public class OriginalHeroExpansionService {
     public ActionResultDto gradeUpTotem(long heroInstanceId) {
         PlayerProfile p = lockedPlayer();
         OriginalHeroInstance hero = requireOwnedHero(p, heroInstanceId);
+        assertGearNotInherited(p, heroInstanceId);
         OriginalHeroExpansionState st = ensureState(p, hero);
         if (st.getTotemId() <= 0) throw new IllegalStateException("Chưa trang bị Totem.");
         TotemGrade curG = catalog.totemGrade(st.getTotemId(), st.getTotemGrade());

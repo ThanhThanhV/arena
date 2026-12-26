@@ -233,6 +233,7 @@ public class OriginalHeroLoadoutService {
     public OriginalHeroLoadoutDto equipEquipment(long instanceId, int slotIndex, long equipmentId) {
         PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(p.getId(), instanceId);
+        assertNotInherited(p, hero, null, 0);
         OriginalHeroBaseProfile base = sourceCatalog.getBaseProfile(hero.getOriginalHeroId());
         if (slotIndex < 0 || slotIndex >= base.equipmentTypes().size()) {
             throw new IllegalArgumentException("Ô trang bị không hợp lệ: " + slotIndex);
@@ -269,6 +270,7 @@ public class OriginalHeroLoadoutService {
     public OriginalHeroLoadoutDto unequipEquipment(long instanceId, int slotIndex) {
         PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(p.getId(), instanceId);
+        assertNotInherited(p, hero, null, 0);
         equipRepo.findByPlayerIdAndEquippedOriginalHeroInstanceIdAndEquippedSlotIndex(p.getId(), hero.getId(), slotIndex)
                 .ifPresent(prev -> {
                     prev.setEquippedOriginalHeroInstanceId(null);
@@ -282,6 +284,7 @@ public class OriginalHeroLoadoutService {
     public OriginalHeroLoadoutDto quickEquipEquipment(long instanceId) {
         PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(p.getId(), instanceId);
+        assertNotInherited(p, hero, null, 0);
         OriginalHeroBaseProfile base = sourceCatalog.getBaseProfile(hero.getOriginalHeroId());
         List<OriginalEquipmentInstance> allItems = equipRepo.findByPlayerIdOrderByIdAsc(p.getId());
 
@@ -317,6 +320,7 @@ public class OriginalHeroLoadoutService {
     public OriginalHeroLoadoutDto unequipAllEquipment(long instanceId) {
         PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(p.getId(), instanceId);
+        assertNotInherited(p, hero, null, 0);
         for (OriginalEquipmentInstance eq : equipRepo.findByPlayerIdAndEquippedOriginalHeroInstanceIdOrderByEquippedSlotIndexAsc(p.getId(), hero.getId())) {
             eq.setEquippedOriginalHeroInstanceId(null);
             eq.setEquippedSlotIndex(null);
@@ -331,6 +335,7 @@ public class OriginalHeroLoadoutService {
     public OriginalHeroLoadoutDto equipRune(long instanceId, int slotIndex, long sigilId) {
         PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(p.getId(), instanceId);
+        assertNotInherited(p, hero, ResonanceService.InheritKind.RUNE, slotIndex);
         OriginalHeroBaseProfile base = sourceCatalog.getBaseProfile(hero.getOriginalHeroId());
         if (slotIndex < 0 || slotIndex >= base.runeSlots().size()) {
             throw new IllegalArgumentException("Ô Ấn Ký không hợp lệ: " + slotIndex);
@@ -364,6 +369,7 @@ public class OriginalHeroLoadoutService {
     public OriginalHeroLoadoutDto unequipRune(long instanceId, int slotIndex) {
         PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(p.getId(), instanceId);
+        assertNotInherited(p, hero, ResonanceService.InheritKind.RUNE, slotIndex);
         sigilRepo.findByPlayerIdAndEquippedOriginalHeroInstanceIdAndEquippedSlotIndex(p.getId(), hero.getId(), slotIndex)
                 .ifPresent(prev -> {
                     prev.setEquippedOriginalHeroInstanceId(null);
@@ -379,6 +385,7 @@ public class OriginalHeroLoadoutService {
     public OriginalHeroLoadoutDto equipTalent(long instanceId, int slotIndex, long talentItemId) {
         PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(p.getId(), instanceId);
+        assertNotInherited(p, hero, ResonanceService.InheritKind.TALENT, slotIndex);
         OriginalHeroBaseProfile base = sourceCatalog.getBaseProfile(hero.getOriginalHeroId());
         List<OriginalHeroBaseProfile.TalentSlot> slots = base.talentSlots();
         if (slots.isEmpty()) {
@@ -429,6 +436,7 @@ public class OriginalHeroLoadoutService {
     public TalentUpgradeResultDto upgradeTalent(long instanceId, int slotIndex) {
         PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(p.getId(), instanceId);
+        assertNotInherited(p, hero, ResonanceService.InheritKind.TALENT, slotIndex);
         TalentItemInstance eq = talentRepo
                 .findByPlayerIdAndEquippedOriginalHeroInstanceIdAndEquippedSlotIndex(p.getId(), hero.getId(), slotIndex)
                 .orElseThrow(() -> new IllegalStateException("Ô Thiên Phú " + (slotIndex + 1) + " đang trống."));
@@ -499,6 +507,7 @@ public class OriginalHeroLoadoutService {
     public TalentForgetResultDto forgetTalent(long instanceId, int slotIndex) {
         PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(p.getId(), instanceId);
+        assertNotInherited(p, hero, ResonanceService.InheritKind.TALENT, slotIndex);
         TalentItemInstance eq = talentRepo
                 .findByPlayerIdAndEquippedOriginalHeroInstanceIdAndEquippedSlotIndex(p.getId(), hero.getId(), slotIndex)
                 .orElseThrow(() -> new IllegalStateException("Ô Thiên Phú " + (slotIndex + 1) + " đang trống."));
@@ -551,6 +560,7 @@ public class OriginalHeroLoadoutService {
     public OriginalHeroLoadoutDto unequipTalent(long instanceId, int slotIndex) {
         PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(p.getId(), instanceId);
+        assertNotInherited(p, hero, ResonanceService.InheritKind.TALENT, slotIndex);
         talentRepo.findByPlayerIdAndEquippedOriginalHeroInstanceIdAndEquippedSlotIndex(p.getId(), hero.getId(), slotIndex)
                 .ifPresent(prev -> {
                     prev.setEquippedOriginalHeroInstanceId(null);
@@ -568,6 +578,7 @@ public class OriginalHeroLoadoutService {
         OriginalHeroInstance hero = ownHeroOr404(p.getId(), instanceId);
         RelicInstance relic = relicRepo.findByIdAndPlayerId(relicId, p.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy Bảo Khí."));
+        assertNotInherited(p, hero, ResonanceService.InheritKind.TREASURE, relicSlotIndex(relic.getSlotType()));
         if (relic.getEquippedHeroId() != null || (relic.getEquippedOriginalHeroInstanceId() != null
                 && !Objects.equals(relic.getEquippedOriginalHeroInstanceId(), hero.getId()))) {
             throw new IllegalStateException("Bảo Khí này đang được tướng khác trang bị.");
@@ -589,6 +600,7 @@ public class OriginalHeroLoadoutService {
         OriginalHeroInstance hero = ownHeroOr404(p.getId(), instanceId);
         RelicInstance relic = relicRepo.findByIdAndPlayerId(relicId, p.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy Bảo Khí."));
+        assertNotInherited(p, hero, ResonanceService.InheritKind.TREASURE, relicSlotIndex(relic.getSlotType()));
         if (Objects.equals(relic.getEquippedOriginalHeroInstanceId(), hero.getId())) {
             relic.setEquippedOriginalHeroInstanceId(null);
             relicRepo.save(relic);
@@ -600,8 +612,10 @@ public class OriginalHeroLoadoutService {
     public OriginalHeroLoadoutDto quickEquipRelics(long instanceId) {
         PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(p.getId(), instanceId);
+        ResonanceService.InheritLink link = inheritLink(p.getId(), hero.getId());
         List<RelicInstance> all = relicRepo.findByPlayerIdOrderByIdAsc(p.getId());
         for (RelicSlotType slotType : RelicSlotType.values()) {
+            if (link != null && link.inherits(ResonanceService.InheritKind.TREASURE, relicSlotIndex(slotType))) continue;
             RelicInstance current = all.stream()
                     .filter(r -> Objects.equals(r.getEquippedOriginalHeroInstanceId(), hero.getId()) && r.getSlotType() == slotType)
                     .findFirst().orElse(null);
@@ -625,7 +639,9 @@ public class OriginalHeroLoadoutService {
     public OriginalHeroLoadoutDto unequipAllRelics(long instanceId) {
         PlayerProfile p = bootstrapService.getOrCreateDefaultPlayerForUpdate();
         OriginalHeroInstance hero = ownHeroOr404(p.getId(), instanceId);
+        ResonanceService.InheritLink link = inheritLink(p.getId(), hero.getId());
         for (RelicInstance r : relicRepo.findByPlayerIdAndEquippedOriginalHeroInstanceId(p.getId(), hero.getId())) {
+            if (link != null && link.inherits(ResonanceService.InheritKind.TREASURE, relicSlotIndex(r.getSlotType()))) continue;
             r.setEquippedOriginalHeroInstanceId(null);
             relicRepo.save(r);
         }
@@ -905,8 +921,18 @@ public class OriginalHeroLoadoutService {
 
     @Transactional(readOnly = true)
     public RelicDetailDto getRelicDetail(long relicId) {
+        return getRelicDetail(relicId, null);
+    }
+
+    /** inheritorId = tướng đang kế thừa Bảo Khí này: thuộc tính hiện theo nghề của tướng đó (UITipsTreasure.getChildAtt). */
+    @Transactional(readOnly = true)
+    public RelicDetailDto getRelicDetail(long relicId, Long inheritorId) {
         PlayerProfile p = bootstrapService.getOrCreateDefaultPlayer();
-        RelicInstance r = ownRelicOr404(p.getId(), relicId);
+        RelicInstance own = ownRelicOr404(p.getId(), relicId);
+        ResonanceService rs = resonanceServiceProvider == null ? null : resonanceServiceProvider.getIfAvailable();
+        RelicInstance r = inheritorId == null || rs == null ? own
+                : rs.resolveEffectiveLoadout(p.getId(), inheritorId, List.of(), List.of(), List.of(), List.of()).relics().stream()
+                        .filter(x -> Objects.equals(x.getId(), relicId)).findFirst().orElse(own);
         OriginalC10Catalog.TreasureDef def = treasureOf(r);
         List<RelicInstance> worn = r.getEquippedOriginalHeroInstanceId() == null ? List.of()
                 : relicRepo.findByPlayerIdAndEquippedOriginalHeroInstanceId(p.getId(), r.getEquippedOriginalHeroInstanceId());
@@ -1404,45 +1430,59 @@ public class OriginalHeroLoadoutService {
      */
     @Transactional(readOnly = true)
     public OriginalHeroLoadoutDto viewLoadout(long ownerId, OriginalHeroInstance hero) {
-        OriginalHeroLoadoutDto own = buildLoadout(ownerId, hero);
-        ResonanceService rs = resonanceServiceProvider == null ? null : resonanceServiceProvider.getIfAvailable();
-        ResonanceService.InheritedLoadoutOverlay inh = rs == null ? null : rs.resolveInheritedLoadout(ownerId, hero.getId());
-        List<EquipmentSlotStateDto> equips = own.equipmentSlots();
-        List<RuneSlotStateDto> runes = own.runeSlots();
-        List<TalentSlotStateDto> talents = own.talentSlots();
-        List<RelicBriefDto> relics = own.equippedRelics();
-        List<String> relicBonuses = own.activeRelicSetBonuses();
-        List<EquipSuiteBonusDto> suites = own.equipSuiteBonuses();
-        OriginalHeroInstance parent = inh == null ? null : heroRepo.findById(inh.parentHeroId()).orElse(null);
-        if (parent != null) {
-            OriginalHeroLoadoutDto from = buildLoadout(ownerId, parent);
-            if (inh.equips() != null && !inh.equips().isEmpty()) {
-                equips = from.equipmentSlots();
-                suites = from.equipSuiteBonuses();
-            }
-            if (inh.sigils() != null) runes = from.runeSlots();
-            if (inh.talents() != null) talents = from.talentSlots();
-            if (inh.relics() != null) {
-                relics = from.equippedRelics();
-                relicBonuses = from.activeRelicSetBonuses();
-            }
-        }
-        equips = equips.stream().map(s -> new EquipmentSlotStateDto(s.slotIndex(), s.itemType(), s.slotLabel(),
-                s.equipped(), List.of())).toList();
-        return new OriginalHeroLoadoutDto(own.instanceId(), own.originalHeroId(), own.heroName(), own.level(), own.stars(),
-                equips, runes, List.of(), talents, List.of(), relics, List.of(), relicBonuses, suites);
+        OriginalHeroLoadoutDto l = buildLoadout(ownerId, hero);
+        return new OriginalHeroLoadoutDto(l.instanceId(), l.originalHeroId(), l.heroName(), l.level(), l.stars(),
+                l.equipmentSlots().stream().map(s -> new EquipmentSlotStateDto(s.slotIndex(), s.itemType(), s.slotLabel(),
+                        s.equipped(), List.of(), s.inherited())).toList(),
+                l.runeSlots(), List.of(), l.talentSlots(), List.of(), l.equippedRelics(), List.of(),
+                l.activeRelicSetBonuses(), l.equipSuiteBonuses(), l.inheritParentId(), l.inheritedRelicSlots());
     }
 
+    private ResonanceService.InheritLink inheritLink(long playerId, long heroInstanceId) {
+        ResonanceService rs = resonanceServiceProvider == null ? null : resonanceServiceProvider.getIfAvailable();
+        return rs == null ? null : rs.findInheritLink(playerId, heroInstanceId);
+    }
+
+    /** UIMyHero: ô đang kế thừa thì không mặc, tháo, thay hay nâng được; kind = null là 4 ô trang bị. */
+    private void assertNotInherited(PlayerProfile p, OriginalHeroInstance hero, ResonanceService.InheritKind kind, int slotIndex) {
+        ResonanceService.InheritLink link = inheritLink(p.getId(), hero.getId());
+        if (link != null && (kind == null || link.inherits(kind, slotIndex))) {
+            throw new IllegalStateException("Đang kế thừa Cộng Hưởng, không thể thao tác.");
+        }
+    }
+
+    private static int relicSlotIndex(RelicSlotType type) {
+        return OriginalC10Catalog.mapSlotTypeToApkPosition(type) - 1;
+    }
+
+    /** Đồ tướng đang dùng (tính cả Kế Thừa Trang Bị) và đồ rảnh trong túi. */
     private OriginalHeroLoadoutDto buildLoadout(long playerId, OriginalHeroInstance hero) {
         OriginalHeroBaseProfile base = sourceCatalog.getBaseProfile(hero.getOriginalHeroId());
         List<OriginalEquipmentInstance> allEquip = equipRepo.findByPlayerIdOrderByIdAsc(playerId);
+        List<SigilInstance> allSigils = sigilRepo.findByPlayerIdOrderByIdAsc(playerId);
+        List<TalentItemInstance> allTalents = talentRepo.findByPlayerIdOrderByIdAsc(playerId);
+        List<RelicInstance> allRelics = relicRepo.findByPlayerIdOrderByIdAsc(playerId);
+        List<OriginalEquipmentInstance> wornEquip = allEquip.stream().filter(i -> Objects.equals(i.getEquippedOriginalHeroInstanceId(), hero.getId())).toList();
+        List<SigilInstance> wornSigils = allSigils.stream().filter(i -> Objects.equals(i.getEquippedOriginalHeroInstanceId(), hero.getId())).toList();
+        List<TalentItemInstance> wornTalents = allTalents.stream().filter(i -> Objects.equals(i.getEquippedOriginalHeroInstanceId(), hero.getId())).toList();
+        List<RelicInstance> wornRelics = allRelics.stream().filter(i -> Objects.equals(i.getEquippedOriginalHeroInstanceId(), hero.getId())).toList();
+        ResonanceService rs = resonanceServiceProvider == null ? null : resonanceServiceProvider.getIfAvailable();
+        ResonanceService.InheritLink link = null;
+        if (rs != null) {
+            ResonanceService.EffectiveLoadout eff = rs.resolveEffectiveLoadout(playerId, hero.getId(), wornEquip, wornTalents, wornSigils, wornRelics);
+            wornEquip = eff.equipments();
+            wornSigils = eff.sigils();
+            wornTalents = eff.talents();
+            wornRelics = eff.relics();
+            link = eff.link();
+        }
 
         List<EquipmentSlotStateDto> equipSlots = new ArrayList<>();
         for (int slot = 0; slot < base.equipmentTypes().size(); slot++) {
             int type = base.equipmentTypes().get(slot);
             final int s = slot;
-            OriginalEquipmentItemDto equipped = allEquip.stream()
-                    .filter(i -> Objects.equals(i.getEquippedOriginalHeroInstanceId(), hero.getId()) && Objects.equals(i.getEquippedSlotIndex(), s))
+            OriginalEquipmentItemDto equipped = wornEquip.stream()
+                    .filter(i -> Objects.equals(i.getEquippedSlotIndex(), s))
                     .findFirst().map(this::toEquipDto).orElse(null);
             List<OriginalEquipmentItemDto> avail = allEquip.stream()
                     .filter(i -> i.getEquippedOriginalHeroInstanceId() == null)
@@ -1450,25 +1490,24 @@ public class OriginalHeroLoadoutService {
                     .sorted(Comparator.comparingInt(this::equipmentScore).reversed())
                     .map(this::toEquipDto)
                     .toList();
-            equipSlots.add(new EquipmentSlotStateDto(slot, type, slotLabelForType(type), equipped, avail));
+            equipSlots.add(new EquipmentSlotStateDto(slot, type, slotLabelForType(type), equipped, avail, link != null));
         }
 
-        List<SigilInstance> allSigils = sigilRepo.findByPlayerIdOrderByIdAsc(playerId);
         List<RuneSlotStateDto> runeSlots = new ArrayList<>();
         for (int idx = 0; idx < base.runeSlots().size(); idx++) {
             OriginalHeroBaseProfile.RuneSlot r = base.runeSlots().get(idx);
             final int s = idx;
-            RuneItemBriefDto eq = allSigils.stream()
-                    .filter(sg -> Objects.equals(sg.getEquippedOriginalHeroInstanceId(), hero.getId()) && Objects.equals(sg.getEquippedSlotIndex(), s))
+            RuneItemBriefDto eq = wornSigils.stream()
+                    .filter(sg -> Objects.equals(sg.getEquippedSlotIndex(), s))
                     .findFirst().map(this::toRuneBrief).orElse(null);
             runeSlots.add(new RuneSlotStateDto(idx, r.runeType(), r.requiredHeroLevel(), r.requiredHeroStars(),
-                    isRuneSlotUnlocked(hero, r), eq));
+                    isRuneSlotUnlocked(hero, r), eq,
+                    link != null && link.inherits(ResonanceService.InheritKind.RUNE, idx)));
         }
         List<RuneItemBriefDto> availRunes = allSigils.stream()
                 .filter(sg -> sg.getEquippedHeroId() == null && sg.getEquippedOriginalHeroInstanceId() == null)
                 .map(this::toRuneBrief).toList();
 
-        List<TalentItemInstance> allTalents = talentRepo.findByPlayerIdOrderByIdAsc(playerId);
         PlayerProfile profileSnap = playerRepo.findById(playerId).orElse(null);
         long playerGold = profileSnap != null ? profileSnap.getGold() : 0L;
         long playerSigilShards = profileSnap != null ? profileSnap.getSigilShards() : 0L;
@@ -1479,8 +1518,9 @@ public class OriginalHeroLoadoutService {
         for (int idx = 0; idx < heroTalentRules.size(); idx++) {
             OriginalHeroBaseProfile.TalentSlot rule = heroTalentRules.get(idx);
             final int s = idx;
-            TalentItemInstance eq = allTalents.stream()
-                    .filter(t -> Objects.equals(t.getEquippedOriginalHeroInstanceId(), hero.getId()) && Objects.equals(t.getEquippedSlotIndex(), s))
+            boolean inherited = link != null && link.inherits(ResonanceService.InheritKind.TALENT, idx);
+            TalentItemInstance eq = wornTalents.stream()
+                    .filter(t -> Objects.equals(t.getEquippedSlotIndex(), s))
                     .findFirst().orElse(null);
             boolean unlocked = hero.getStars() >= rule.requiredHeroStars();
             if (eq == null) {
@@ -1490,7 +1530,7 @@ public class OriginalHeroLoadoutService {
                         TalentCode.MAX_GRADE, null, 0, TalentService.MERGE_REQUIRED_FODDER, 0L, false, false,
                         rule.talentType(), 0, 0, 0, 0, null, 0L, 0L, false,
                         DEFAULT_FORGET_COST_ITEM_ID, DEFAULT_FORGET_COST_AMOUNT,
-                        OriginalRewardService.SIGIL_SHARD, 0L
+                        OriginalRewardService.SIGIL_SHARD, 0L, inherited
                 ));
             } else {
                 var dto = TalentService.toItemDto(eq, playerGold, unequippedTalentCounts);
@@ -1524,9 +1564,9 @@ public class OriginalHeroLoadoutService {
                         dto.availableMergeCopies(), dto.requiredMergeCopies(),
                         dto.mergeGoldCost(), dto.canMerge(), canQuick,
                         rule.talentType(), chipId, nextChipNeed, availBaseChips,
-                        nextMatId, nextMatName, nextMatNeed, nextMatOwned, canLearnUp,
+                        nextMatId, nextMatName, nextMatNeed, nextMatOwned, canLearnUp && !inherited,
                         fgSpec.costItemId(), fgSpec.costAmount(),
-                        fgSpec.refundItemId(), fgSpec.refundAmount()
+                        fgSpec.refundItemId(), fgSpec.refundAmount(), inherited
                 ));
             }
         }
@@ -1537,10 +1577,13 @@ public class OriginalHeroLoadoutService {
                         t.getGrade(), t.getTalentCode().getDescription(t.getGrade())))
                 .toList();
 
-        List<RelicInstance> allRelics = relicRepo.findByPlayerIdOrderByIdAsc(playerId);
-        List<RelicInstance> eqRelics = allRelics.stream()
-                .filter(r -> Objects.equals(r.getEquippedOriginalHeroInstanceId(), hero.getId()))
-                .toList();
+        List<RelicInstance> eqRelics = wornRelics;
+        List<String> inheritedRelicSlots = new ArrayList<>();
+        if (link != null) {
+            for (RelicSlotType t : RelicSlotType.values()) {
+                if (link.inherits(ResonanceService.InheritKind.TREASURE, relicSlotIndex(t))) inheritedRelicSlots.add(t.name());
+            }
+        }
         List<RelicBriefDto> availRelics = allRelics.stream()
                 .filter(r -> r.getEquippedHeroId() == null && r.getEquippedOriginalHeroInstanceId() == null)
                 .map(this::toRelicBrief).toList();
@@ -1580,7 +1623,9 @@ public class OriginalHeroLoadoutService {
                 eqRelics.stream().map(this::toRelicBrief).toList(),
                 availRelics,
                 setBonuses,
-                equipSuiteBonuses
+                equipSuiteBonuses,
+                link == null ? null : link.parentHeroId(),
+                inheritedRelicSlots
         );
     }
 

@@ -70,6 +70,7 @@ public class OriginalPlayerViewService {
     private final OriginalHeroInstanceProgressionService progressionService;
     private final OriginalHeroLoadoutService loadoutService;
     private final OriginalHeroExpansionService expansionService;
+    private final OriginalFollowerRankService followerRankService;
 
     public OriginalPlayerViewService(PlayerBootstrapService bootstrapService, PlayerProfileRepository playerRepo,
                                      PlayerExtrasService extras, FriendshipRepository friendRepo,
@@ -81,7 +82,8 @@ public class OriginalPlayerViewService {
                                      OriginalHeroCombatProfileService combatProfiles,
                                      OriginalHeroInstanceProgressionService progressionService,
                                      OriginalHeroLoadoutService loadoutService,
-                                     OriginalHeroExpansionService expansionService) {
+                                     OriginalHeroExpansionService expansionService,
+                                     OriginalFollowerRankService followerRankService) {
         this.bootstrapService = bootstrapService;
         this.playerRepo = playerRepo;
         this.extras = extras;
@@ -99,6 +101,7 @@ public class OriginalPlayerViewService {
         this.progressionService = progressionService;
         this.loadoutService = loadoutService;
         this.expansionService = expansionService;
+        this.followerRankService = followerRankService;
     }
 
     @Transactional
@@ -127,14 +130,14 @@ public class OriginalPlayerViewService {
                 supportService.publicView(playerId), lineups);
     }
 
-    /** Chi tiết một tướng (UISpaceHeroMessage.lua); chỉ xem được tướng đang nằm trong một đội hình đã lưu. */
+    /** Chi tiết một tướng (UISpaceHeroMessage.lua); chỉ xem được tướng nằm trong một đội hình đã lưu hoặc có tên trên bảng Xếp hạng Grand. */
     @Transactional
     public HeroViewDto hero(Long playerId, Long heroInstanceId) {
         bootstrapService.getOrCreateDefaultPlayer();
         PlayerProfile owner = playerRepo.findById(playerId)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy người chơi."));
         OriginalHeroInstance h = heroRepo.findByIdAndPlayerId(heroInstanceId, playerId)
-                .filter(x -> isDeployed(playerId, heroInstanceId))
+                .filter(x -> isDeployed(playerId, heroInstanceId) || followerRankService.isGrand(heroInstanceId))
                 .orElseThrow(() -> new IllegalArgumentException("Tướng này không còn trong đội hình của người chơi."));
         var profile = combatProfiles.getOwnedProfile(heroInstanceId, playerId);
         var loadout = loadoutService.viewLoadout(playerId, h);
@@ -159,7 +162,7 @@ public class OriginalPlayerViewService {
                 profile.base().type(), h.getLevel(), h.getStars(), h.getBreakthrough(),
                 profile.starProgression() == null ? 0 : profile.starProgression().maxBreakLevel(),
                 progressionService.statsOf(playerId, h, profile), skills,
-                loadout.equipmentSlots(), Arrays.stream(h.parseSoulHoles()).boxed().toList(), loadout.equipSuiteBonuses(),
+                loadout.equipmentSlots(), profile.soulHoles(), loadout.equipSuiteBonuses(),
                 loadout.runeSlots(), talents, loadout.equippedRelics(), loadout.activeRelicSetBonuses(),
                 aidSkills(exp.aidProject().allNodes().stream().filter(n -> n.unlocked() && !n.skills().isEmpty())
                         .map(n -> n.skills().stream().filter(AidSkillDto::selected).findFirst().orElse(null)).toList()),
@@ -170,7 +173,8 @@ public class OriginalPlayerViewService {
                 or.equipped() ? new HeroGearDto(true, or.orbmentId(), or.name(), or.groupName(), or.icon(), 5,
                         0, 0, or.star(), or.maxStar(), or.totalAttributes()) : null,
                 st.supported() && st.activated() ? new HeroGearDto(true, st.standId(), st.name(), "", st.icon(), 5,
-                        st.level(), st.grade(), 0, 0, List.<AttrDto>of()) : null);
+                        st.level(), st.grade(), 0, 0, List.<AttrDto>of()) : null,
+                followerRankService.labelRankOf(h));
     }
 
     /** UISpaceHeroMessage.lua: 3 ô theo nút vương miện; kỹ năng Cây Tà Ác (nút 4–6) đã chọn thì thay ô tương ứng. */

@@ -29,14 +29,14 @@ public final class OriginalPlayerViewDtos {
                           long power, boolean relief) {
     }
 
-    /** Màn UISpaceHeroMessage. talents / aidSkills luôn đủ 3 phần tử, null = ô trống. */
+    /** Màn UISpaceHeroMessage. talents / aidSkills luôn đủ 3 phần tử, null = ô trống. followerRank: nhãn "Grand No.x", 0 = không có. */
     public record HeroViewDto(long instanceId, long originalHeroId, String name, String modelId, int race, int heroType,
                               int level, int stars, int breakthrough, int maxBreakthrough, HeroStatsDto stats,
                               List<HeroSkillDto> skills, List<EquipmentSlotStateDto> equips, List<Integer> soulLevels,
                               List<EquipSuiteBonusDto> equipSuites, List<RuneSlotStateDto> runes,
                               List<HeroTalentDto> talents, List<RelicBriefDto> relics, List<String> relicBonuses,
                               List<HeroSkillDto> aidSkills, HeroGearDto exclusive, HeroGearDto totem,
-                              HeroGearDto orbment, HeroGearDto stand) {
+                              HeroGearDto orbment, HeroGearDto stand, int followerRank) {
     }
 
     public record HeroSkillDto(String name, long icon, int quality, int level, boolean unlocked, int type,

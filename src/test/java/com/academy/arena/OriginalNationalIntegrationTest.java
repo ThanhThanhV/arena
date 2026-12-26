@@ -111,7 +111,7 @@ class OriginalNationalIntegrationTest {
         assertEquals(5, v.path("tries").asInt());
         assertEquals(9, v.path("tiers").size());
         JsonNode heroes = json(get(API + "/heroes"));
-        assertEquals(63, heroes.size());
+        assertEquals(64, heroes.size());
         JsonNode h = json(get(API + "/hero?id=11512"));
         assertEquals(5, h.path("hero").path("stars").asInt());
         assertEquals(2, h.path("talents").size());

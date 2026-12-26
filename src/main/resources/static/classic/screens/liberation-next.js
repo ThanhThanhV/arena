@@ -384,7 +384,57 @@ export async function openNextStarUpPopup({ heroName, modelId, beforeStats, afte
 }
 
 // =====================================================================
-// 3. Popup Chọn / Chuyển Tư Thế Giải Phóng — UIMyHeroNextSelect.json (HERO_STAR_SHAPE)
+// 3. Biểu tượng Hình Thái gốc trên tab Chi Tiết Tướng (UIMyHero.lua:1404-1432)
+//    Image_next_puls_bg + Button_next_att (ui_myhero_208 / ui_myhero_207 / common_402)
+// =====================================================================
+export function syncHeroShapeBadge(ui, { instanceId, status, onChanged }) {
+    const bg = ui?.el('Image_next_puls_bg');
+    if (!bg) return;
+    const shapes = status?.availableShapes || [];
+    const selId = Number(status?.selectedShapeId || 0);
+    if (!shapes.length || !selId) {
+        ui.hide(bg);
+        return;
+    }
+    ui.show(bg, true);
+    bg.style.zIndex = '18';
+    const des = bg.querySelector('[data-n="Text_next_des"]');
+    if (des) {
+        des.textContent = 'Hình thái:';
+        des.style.whiteSpace = 'nowrap';
+        des.style.width = '120px';
+    }
+    const selIdx = Math.max(0, shapes.findIndex(s => Number(s.shapeId) === selId));
+    const activeShape = shapes[selIdx] || shapes[0];
+    const isBankai = activeShape ? Boolean(activeShape.bankai) : (selIdx === 0);
+    const isQuincy = Number(status?.originalHeroId) === 61503;
+    const tex = isBankai ? 'ui_myhero_208.png' : (isQuincy ? 'common_402.png' : 'ui_myhero_207.png');
+
+    const btn = bg.querySelector('[data-n="Button_next_att"]');
+    if (btn) {
+        btn.style.backgroundImage = `url('${uiTex(tex)}')`;
+        btn.style.backgroundSize = '100% 100%';
+        btn.style.backgroundPosition = 'center';
+        btn.style.pointerEvents = 'auto';
+        btn.style.cursor = 'pointer';
+        btn.classList.add('hvu-clickable', 'hv-click');
+        btn.title = `${activeShape?.name || 'Hình thái Giải Phóng'} — chạm để chuyển đổi`;
+        btn.onclick = (ev) => {
+            ev.stopPropagation();
+            openNextStarShapePopup({
+                instanceId,
+                status,
+                onChanged: async (updated) => {
+                    syncHeroShapeBadge(ui, { instanceId, status: updated, onChanged });
+                    if (onChanged) await onChanged(updated);
+                },
+            });
+        };
+    }
+}
+
+// =====================================================================
+// 4. Popup Chọn / Chuyển Tư Thế Giải Phóng — UIMyHeroNextSelect.json (UIMyHeroNextSelect.lua)
 // =====================================================================
 export async function openNextStarShapePopup({ instanceId, status, onChanged }) {
     const shapes = status?.availableShapes || [];
@@ -393,84 +443,36 @@ export async function openNextStarShapePopup({ instanceId, status, onChanged }) 
         return null;
     }
     const ui = await openHvbvScreen('UIMyHeroNextSelect', { touchClose: true });
-    // Ẩn toàn bộ template ngoài khung tránh rò text mẫu
-    ['Text_skill_1', 'Text_skill_2', 'Button_next_skill_3', 'Button_next_skill_4', 'Image_change'].forEach(n => ui.hide(n));
+    // Chỉ ẩn 2 template text gốc nằm ngoài khung (x=-1873 / x=2847); giữ nguyên toàn bộ bố cục CSB gốc
+    ['Text_skill_1', 'Text_skill_2'].forEach(n => ui.hide(n));
 
-    let curSelectedId = status.selectedShapeId || shapes.find(s => s.selected)?.shapeId || shapes[0].shapeId;
+    let curSelectedId = Number(status.selectedShapeId || shapes.find(s => s.selected)?.shapeId || shapes[0].shapeId);
+    const heroStars = Number(status.currentStars || 18);
     const isQuincy = Number(status.originalHeroId) === 61503;
+    const bankaiShape = shapes.find(s => s.bankai) || shapes[0];
+    const resurShape = shapes.find(s => !s.bankai) || shapes[1] || shapes[0];
+    const hasTwo = Boolean(resurShape && resurShape.shapeId !== bankaiShape.shapeId);
 
-    const renderView = () => {
-        const s1 = shapes[0];
-        const s2 = shapes[1] || shapes[0];
-        const activeShape = shapes.find(s => s.shapeId === curSelectedId) || s1;
+    const b1 = ui.el('Button_next_skill_1'); // Vạn Giải (trước, x=360 y=826)
+    const b2 = ui.el('Button_next_skill_2'); // Quy Nhận (sau, x=430 y=880)
+    const b3 = ui.el('Button_next_skill_3'); // Quy Nhận (trước, x=360 y=826)
+    const b4 = ui.el('Button_next_skill_4'); // Vạn Giải (sau, x=430 y=880)
+    const changeIc = ui.el('Image_change');  // Mũi tên đổi common_258.png (x=402 y=857)
 
-        const b1 = ui.el('Button_next_skill_1');
-        const b2 = ui.el('Button_next_skill_2');
-        if (b1) {
-            b1.classList.remove('hvu-hide');
-            b1.style.left = '196px';
-            b1.style.bottom = '768px';
-            b1.style.filter = activeShape.shapeId === s1.shapeId ? 'brightness(1.18) drop-shadow(0 0 10px #fde047)' : 'brightness(.72)';
-            b1.title = s1.name;
-            b1.onclick = (ev) => { ev.stopPropagation(); chooseShape(s1); };
-        }
-        if (b2 && s2 && s2.shapeId !== s1.shapeId) {
-            b2.classList.remove('hvu-hide');
-            b2.style.left = '382px';
-            b2.style.bottom = '768px';
-            b2.style.filter = activeShape.shapeId === s2.shapeId ? 'brightness(1.18) drop-shadow(0 0 10px #fde047)' : 'brightness(.72)';
-            b2.title = s2.name;
-            b2.onclick = (ev) => { ev.stopPropagation(); chooseShape(s2); };
-        } else if (b2) {
-            b2.classList.add('hvu-hide');
-        }
+    // Quincy (61503): thay biểu tượng Quy Nhận thành Thể Hoàn Hảo (common_402.png) chuẩn UIMyHeroNextSelect.lua:69-74
+    if (isQuincy) {
+        if (b2) b2.style.backgroundImage = `url('${uiTex('common_402.png')}')`;
+        if (b3) b3.style.backgroundImage = `url('${uiTex('common_402.png')}')`;
+    }
 
-        const fillDesc = (titleName, listName, sh) => {
-            const titleEl = ui.text(titleName, `${sh.name}${sh.shapeId === curSelectedId ? ' (Đang dùng)' : ''}`);
-            if (titleEl) {
-                titleEl.style.width = '380px';
-                titleEl.style.justifyContent = 'flex-start';
-                titleEl.style.fontSize = '18px';
-                titleEl.style.color = sh.shapeId === curSelectedId ? '#15803d' : '#7c2d12';
-                titleEl.style.textShadow = 'none';
-                titleEl.style.fontWeight = '800';
-            }
-            const lv = ui.el(listName);
-            if (lv) {
-                lv.innerHTML = '';
-                lv.style.overflowY = 'auto';
-                const box = document.createElement('div');
-                box.style.cssText = 'position:relative;width:410px;padding:4px 6px;font:600 15px/1.35 HVBV-UTM,sans-serif;color:#3b220b;text-shadow:none;white-space:pre-wrap';
-                box.textContent = sh.description || '';
-                lv.appendChild(box);
-            }
-        };
-
-        fillDesc('Text_tips_1', 'ListView_1', s1);
-        if (s2 && s2.shapeId !== s1.shapeId) {
-            fillDesc('Text_tips_2', 'ListView_2', s2);
-        }
-        const tipEl = ui.text('Text_tips', 'Chạm vào biểu tượng Vạn Giải hoặc Quy Nhận ở trên để chuyển đổi Tư Thế chiến đấu.');
-        if (tipEl) {
-            tipEl.style.color = '#5a2804';
-            tipEl.style.textShadow = 'none';
-            tipEl.style.fontSize = '15px';
-            tipEl.style.lineHeight = '1.25';
-            tipEl.style.whiteSpace = 'normal';
-            tipEl.style.textAlign = 'center';
-        }
-    };
-
-    const chooseShape = (shape) => {
-        if (!shape || shape.shapeId === curSelectedId) {
-            showToast(`Đang sử dụng tư thế [${shape?.name || ''}]!`);
-            return;
-        }
+    const toggleShape = () => {
+        if (!hasTwo) return;
+        const target = Number(curSelectedId) === Number(bankaiShape.shapeId) ? resurShape : bankaiShape;
         withActionLock(async () => {
             try {
-                const updated = await GameApi.selectOriginalNextStarShape(instanceId, shape.shapeId);
-                curSelectedId = updated.selectedShapeId || shape.shapeId;
-                showToast(updated.message || `Đã chuyển sang tư thế [${shape.name}]!`);
+                const updated = await GameApi.selectOriginalNextStarShape(instanceId, target.shapeId);
+                curSelectedId = Number(updated.selectedShapeId || target.shapeId);
+                showToast(updated.message || `Đã chuyển sang ${target.bankai ? 'Vạn Giải' : (isQuincy ? 'Thể Hoàn Hảo' : 'Quy Nhận')}!`);
                 await refreshState({ force: true });
                 renderView();
                 if (onChanged) await onChanged(updated);
@@ -478,6 +480,78 @@ export async function openNextStarShapePopup({ instanceId, status, onChanged }) 
                 showToast(err.message || 'Không chuyển được Tư Thế Giải Phóng', true);
             }
         });
+    };
+
+    const wireEmblem = (el, isFront) => {
+        if (!el) return;
+        el.style.zIndex = isFront ? '4' : '2';
+        el.style.transform = isFront ? 'scale(1)' : 'scale(0.65)';
+        el.style.filter = isFront ? 'none' : 'brightness(0.82)';
+        el.style.transition = 'transform .18s ease, filter .18s ease';
+        el.style.cursor = 'pointer';
+        el.style.pointerEvents = 'auto';
+        el.classList.add('hvu-clickable', 'hv-click');
+        el.onclick = (ev) => { ev.stopPropagation(); toggleShape(); };
+    };
+    wireEmblem(b1, true);
+    wireEmblem(b2, false);
+    wireEmblem(b3, true);
+    wireEmblem(b4, false);
+
+    if (changeIc) {
+        changeIc.style.zIndex = '6';
+        changeIc.style.cursor = 'pointer';
+        changeIc.style.pointerEvents = 'auto';
+        changeIc.classList.add('hvu-clickable', 'hv-click');
+        changeIc.title = 'Chuyển đổi Tư Thế';
+        changeIc.onclick = (ev) => { ev.stopPropagation(); toggleShape(); };
+    }
+
+    const renderView = () => {
+        const activeShape = shapes.find(s => Number(s.shapeId) === curSelectedId) || bankaiShape;
+        const isFirst = Boolean(activeShape.bankai);
+
+        // Khớp UIMyHeroNextSelect.lua:25-55 — nút 1+2 khi chọn Vạn Giải, nút 3+4 khi chọn Quy Nhận
+        ui.show(b1, isFirst);
+        ui.show(b2, isFirst && hasTwo);
+        ui.show(b3, !isFirst);
+        ui.show(b4, !isFirst && hasTwo);
+        ui.show(changeIc, hasTwo);
+
+        // Khớp UIMyHeroNextSelect.lua:98-127 — ListView_1 là Linh Nguyệt (18★), ListView_2 là Linh Nhật (23★) của tư thế đang chọn
+        const t1 = ui.text('Text_tips_1', 'Cảnh giới: Linh Nguyệt');
+        const t2 = ui.text('Text_tips_2', 'Cảnh giới: Linh Nhật');
+        [t1, t2].forEach(el => {
+            if (!el) return;
+            el.style.width = '340px';
+            el.style.justifyContent = 'flex-start';
+            el.style.whiteSpace = 'nowrap';
+        });
+
+        const fillRealm = (listName, descText, unlocked) => {
+            const lv = ui.el(listName);
+            if (!lv) return;
+            lv.innerHTML = '';
+            lv.style.overflowY = 'auto';
+            lv.style.overflowX = 'hidden';
+            const box = document.createElement('div');
+            box.style.cssText = `position:relative;width:416px;padding:2px 4px;font:700 18px/1.3 HVBV-UTM,sans-serif;`
+                + `color:${unlocked ? '#964B12' : '#4D4D4D'};text-shadow:none;white-space:pre-wrap`;
+            box.textContent = descText || '';
+            lv.appendChild(box);
+        };
+
+        fillRealm('ListView_1', activeShape.moonDescription || activeShape.description || '', true);
+        fillRealm('ListView_2', activeShape.sunDescription || activeShape.description || '', heroStars >= 23);
+
+        const tipEl = ui.text('Text_tips', isQuincy
+            ? 'Chọn 1 loại {Vạn Giải} và {Thể Hoàn Hảo} để dùng'
+            : 'Chọn 1 loại {Vạn Giải} và {Quy Nhận} để dùng');
+        if (tipEl) {
+            tipEl.style.whiteSpace = 'normal';
+            tipEl.style.textAlign = 'center';
+            tipEl.style.lineHeight = '1.25';
+        }
     };
 
     renderView();

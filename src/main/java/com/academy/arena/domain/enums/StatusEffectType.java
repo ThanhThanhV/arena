@@ -57,6 +57,9 @@ public enum StatusEffectType {
     DIVINE_RELEASE("Giải Phóng Thần Lực", "✨", true, false, false),
     HAKI("Haki Vũ Trang", "🖤", true, false, false),
     PIRATE_KING("Vua Hải Tặc", "🏴‍☠️", true, false, false),
+    // TAB_Buffer Type 144 / 515184 (Naruto)
+    TAILED_CLOAK("Áo Vĩ Thú", "🦊", true, false, false),
+    SAGE_MODE("Trạng thái Tiên Nhân", "🐸", true, false, false),
     HOLY_SEAL("Khắc Ấn Chữ Thánh", "✴️", true, false, false),
     SOUL_TAKEN("Thu Hồi Linh Hồn", "👻", true, false, false),
     HOLY_SLAY("Thánh Biệt", "☀️", true, false, false),
@@ -136,9 +139,12 @@ public enum StatusEffectType {
         return crowdControl;
     }
 
-    /** "Không thể thanh tẩy" (TAB_Buffer.BuffType = 3). */
+    /**
+     * "Không thể thanh tẩy" (TAB_Buffer.BuffType = 3). Riêng Lời Nguyền là QUY ƯỚC Q85 của chủ dự án
+     * (bảng gốc ghi Flag 2): chỉ mất khi bộc phát, bị kích nổ hoặc người mang tử vong.
+     */
     public boolean isUncleansable() {
-        return this == ICE_FIELD || this == CRIT_RES_DRAIN || this == REISHI_MARK || this == TIME_STOP;
+        return this == CURSE || this == ICE_FIELD || this == CRIT_RES_DRAIN || this == REISHI_MARK || this == TIME_STOP;
     }
 
     public boolean isDamageOverTime() {

@@ -112,7 +112,8 @@ class OriginalHeroFactionSummonServiceTest {
 
     @Test
     void shopPurchaseSupportsAll64ApkHeroesIncludingTohkaAndChaos() {
-        assertThat(factionService.getState().shop()).hasSize(64);
+        assertThat(factionService.getState().shop()).hasSize(66);
+        assertThat(factionService.getState().shop()).anyMatch(e -> e.originalHeroId() == 11515L && e.costCards() == 60);
 
         // Tohka 41514 giá 100 Thẻ Anh Hùng theo TAB_ActivityHeroExchange[54]
         OriginalFactionSummonResultDto tohka = factionService.buyShopHero(41514L);
@@ -135,5 +136,13 @@ class OriginalHeroFactionSummonServiceTest {
                 .isInstanceOf(IllegalArgumentException.class);
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> factionService.buyShopHero(11512L, 100))
                 .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    /** Naruto 51518 bán 110 Thẻ Anh Hùng (QUY ƯỚC Q81). */
+    @Test
+    void shopSellsNaruto() {
+        OriginalFactionSummonResultDto naruto = factionService.buyShopHero(51518L);
+        assertThat(naruto.pulls().get(0).originalHeroId()).isEqualTo(51518L);
+        assertThat(naruto.state().heroCards()).isEqualTo(390);
     }
 }

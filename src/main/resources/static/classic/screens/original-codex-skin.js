@@ -165,9 +165,7 @@ export async function openOriginalCodex(initialHeroId = null, onClaimed = null) 
         ui.img('Image_culture_attribute', uiTex(HERO_TYPE_ICONS[heroType] || 'common_29.png'));
         ui.text('Text_cul_attribute_des', raw.s_HeroTypeInfo || hero.typeName || HERO_TYPE_NAMES[heroType] || 'Chiến sĩ');
         const showQual = raw.s_ShowQuality || raw.Quality || '';
-        const isCoreHero = Number(raw.IsCoreHero || 0) === 1
-            || Number(raw.Quality || hero.quality || 0) >= 14
-            || Number(entry.initialStar || hero.initialStar || 0) >= 5;
+        const isCoreHero = Number(raw.IsCoreHero ?? hero.isCoreHero ?? 0) === 1; // UIHandbook.lua:322
         ui.show('Image_aptitude', Boolean(showQual));
         if (showQual) ui.img('Image_aptitude', `${ICON}UIAttribute/attribute_${isCoreHero ? '1001' : '1000'}.png`);
         ui.show('Text_aptitude_des', Boolean(showQual));

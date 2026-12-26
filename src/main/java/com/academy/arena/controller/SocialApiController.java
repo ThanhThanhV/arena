@@ -3,6 +3,7 @@ package com.academy.arena.controller;
 import com.academy.arena.dto.BattleReportDto;
 import com.academy.arena.dto.SocialDtos.ChatFeedDto;
 import com.academy.arena.dto.SocialDtos.ChatSendRequest;
+import com.academy.arena.dto.SocialDtos.ChatUnreadDto;
 import com.academy.arena.dto.SocialDtos.FriendSearchDto;
 import com.academy.arena.dto.SocialDtos.FriendsOverviewDto;
 import com.academy.arena.dto.SocialDtos.GuildMembersDto;
@@ -93,6 +94,12 @@ public class SocialApiController {
     public ChatFeedDto chat(@RequestParam(defaultValue = "WORLD") String channel,
                             @RequestParam(defaultValue = "0") Long afterId) {
         return chat.feed(channel, afterId);
+    }
+
+    /** Tin chưa đọc cho nút trò chuyện nổi (UIMainHomeChat). */
+    @GetMapping("/chat/unread")
+    public ChatUnreadDto unread(@RequestParam(defaultValue = "-1") long world, @RequestParam(defaultValue = "-1") long guild) {
+        return chat.unread(world, guild);
     }
 
     @PostMapping("/chat")

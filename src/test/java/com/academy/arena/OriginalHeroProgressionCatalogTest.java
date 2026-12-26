@@ -29,7 +29,7 @@ class OriginalHeroProgressionCatalogTest {
 
     @Test
     void loadsProgressionForAllNinetySevenOriginalHeroes() {
-        assertEquals(97, catalog.size());
+        assertEquals(99, catalog.size());
         assertEquals(41514, catalog.getHero(41514L).path("id").asInt());
         var starModel = catalog.getStarModel(41514L, 5);
         assertEquals(12923L, starModel.attributes().get(18));

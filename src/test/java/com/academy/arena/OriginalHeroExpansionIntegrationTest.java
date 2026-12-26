@@ -47,7 +47,7 @@ class OriginalHeroExpansionIntegrationTest {
 
     @Test
     void catalogMatchesOriginalApkExpansionTables() {
-        assertEquals(47, catalog.allExclusives().size());
+        assertEquals(48, catalog.allExclusives().size());
         assertNotNull(catalog.exclusiveForHero(11514)); // Saitama — Găng Tay Cự Nhân
         assertEquals("Găng Tay Cự Nhân", catalog.exclusiveForHero(11514).name());
         assertEquals(7, catalog.allFollowerGrades().size());
@@ -137,7 +137,7 @@ class OriginalHeroExpansionIntegrationTest {
     @Test
     void everyExclusiveSkillIsEitherAnAttributeOrACombatEffect() {
         java.util.Set<Integer> elsewhere = java.util.Set.of(15150221, 15250121, 15251321); // skill1ExtraCurseChance
-        assertEquals(237, catalog.exclusiveSkills().size());
+        assertEquals(243, catalog.exclusiveSkills().size());
         java.util.Set<Integer> missing = new java.util.TreeSet<>();
         catalog.exclusiveSkills().forEach((id, attrs) -> {
             if (attrs.isEmpty() && !elsewhere.contains(id) && !com.academy.arena.service.ExclusiveSkillCatalog.isDefined(id)) missing.add(id);
@@ -372,5 +372,57 @@ class OriginalHeroExpansionIntegrationTest {
     private static long plainDoll(JsonNode preview, int itemId) {
         for (JsonNode d : preview.path("dolls")) if (d.path("itemId").asInt() == itemId) return d.path("count").asLong();
         return 0;
+    }
+
+    /** Số xem trước của UIHeroUniqueRaise / UIMyHeroFollower, cài lại vũ khí và thu hồi thứ hạng. */
+    @Test
+    void raiseScreensPreviewNextStepAndRefundInFull() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        long playerId = getJson(session, "/api/state").path("profile").path("id").asLong();
+        PlayerProfile p = playerRepo.findById(playerId).orElseThrow();
+        p.setGold(50_000_000L);
+        p.setGems(100_000L);
+        playerRepo.save(p);
+        OriginalHeroInstance hero = new OriginalHeroInstance();
+        hero.setPlayerId(playerId);
+        hero.setOriginalHeroId(11514L);
+        hero.setLevel(100);
+        hero.setStars(9);
+        hero = heroRepo.save(hero);
+        String url = "/api/original-heroes/expansions/" + hero.getId();
+        var state = new com.academy.arena.domain.entity.OriginalHeroExpansionState(playerId, hero.getId());
+        state.setExclusiveActivated(true);
+        state.setExclusiveLevel(50);
+        state.setExclusiveGrade(1);
+        state.setFollowerGrade(6);
+        state.setFollowerStatsJson("[]");
+        expansionStateRepo.save(state);
+
+        JsonNode ov = getJson(session, url);
+        JsonNode ex = ov.path("exclusive");
+        assertTrue(ex.path("canGradeUp").asBoolean());
+        assertEquals(200, ex.path("gradeGain").get(0).path("value").asLong(), "TAB_ExclusiveGrade: 400 - 200 HP");
+        assertTrue(ex.path("finalAttributes").get(0).path("value").asLong() > ex.path("attributes").get(0).path("value").asLong());
+        // Bậc 1 lên 2 cần tướng 10 sao
+        mockMvc.perform(post(url + "/exclusive/grade-up").session(session).with(csrf())).andExpect(status().is4xxClientError());
+
+        // Tùy Tùng: PVP tăng / giảm ST cộng dồn 1% mỗi bậc
+        JsonNode fol = ov.path("follower");
+        assertEquals(600, fol.path("baseAttributes").get(0).path("value").asLong());
+        assertEquals(4, fol.path("lockCosts").size());
+        assertEquals(600, fol.path("recycleCost").asLong());
+
+        long gems = playerRepo.findById(playerId).orElseThrow().getGems();
+        JsonNode reset = postJson(session, url + "/exclusive/reset");
+        assertFalse(reset.path("overview").path("exclusive").path("activated").asBoolean());
+        long returned = 0;
+        for (JsonNode c : ex.path("resetRefund")) if (c.path("itemId").asInt() == 1114) returned = c.path("need").asLong();
+        assertTrue(returned > 1000, "gồm cả vật liệu kích hoạt và tăng cấp");
+        assertFalse(reset.path("extra").path("rewards").isEmpty());
+
+        JsonNode back = postJson(session, url + "/follower/recycle");
+        assertEquals(0, back.path("overview").path("follower").path("grade").asInt());
+        assertEquals(gems - 100 - 600, playerRepo.findById(playerId).orElseThrow().getGems());
+        mockMvc.perform(post(url + "/follower/recycle").session(session).with(csrf())).andExpect(status().is4xxClientError());
     }
 }

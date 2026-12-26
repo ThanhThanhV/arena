@@ -121,10 +121,12 @@ public class PrivateChatService {
         Collections.reverse(rows);
         String mine = avatar(me);
         String theirs = avatar(peer);
+        int myFrame = extras.frameIconOf(me);
+        int theirFrame = extras.frameIconOf(peer);
         List<ChatMessageDto> out = rows.stream().map(m -> {
             boolean own = m.getSenderId().equals(me.getId());
             if (!own) m.markSeen();
-            return new ChatMessageDto(m.getId(), m.getSenderId(), m.getSenderName(), m.getSenderLevel(), m.getSenderTitle(), m.getContent(), m.getCreatedAt().toEpochMilli(), own, own ? mine : theirs);
+            return new ChatMessageDto(m.getId(), m.getSenderId(), m.getSenderName(), m.getSenderLevel(), m.getSenderTitle(), m.getContent(), m.getCreatedAt().toEpochMilli(), own, own ? mine : theirs, own ? myFrame : theirFrame);
         }).toList();
         return new ThreadDto(peer(peer, 0, "", Instant.EPOCH), blockReason(me, peer), out);
     }

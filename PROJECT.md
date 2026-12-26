@@ -1,7 +1,7 @@
 # PROJECT.md — Bản đồ nhanh & trạng thái hiện tại
 
 > Đọc đầu mỗi chat. Giữ dưới ~100 dòng: ghi đè mục cũ, không viết nhật ký.
-> Quy tắc và lệnh chạy: `CLAUDE.md`. Cập nhật lần cuối: 2026-12-23.
+> Quy tắc và lệnh chạy: `CLAUDE.md`. Cập nhật lần cuối: 2026-12-26.
 
 ## 1. Tài liệu
 | File | Dùng khi |
@@ -31,6 +31,7 @@
 | Shop Đặc Biệt | `screens/special-shop.js`, `service/SpecialShopService.java` |
 | Màn tướng | `screens/heroes.js`, `original-hero-tabs.js`, `original-hero-popups.js` |
 | Bảo Khí (`screens/treasure.js` là Tầm Bảo) | `screens/relic-popups.js`, `domain/catalog/OriginalC10Catalog.java`, `service/TreasureSuitKit.java` |
+| Tháp Cộng Hưởng, Kế Thừa Trang Bị | `screens/resonance.js`, `screens/inherit-lock.js`, `service/ResonanceService.java`, `domain/catalog/OriginalResonanceCatalog.java` |
 | Dựng giao diện CSB gốc | `engine/csb-ui.js` |
 | Đăng nhập, ghi nhớ thiết bị | `screens/login.js`, `screens/account.js`, `core/remember.js`, `service/AuthService.java`, `LoginTokenService.java` |
 | Gọi API, trạng thái FE | `core/api.js`, `core/state.js` |
@@ -87,6 +88,7 @@ Tổng hợp từ tài liệu cũ và git log ngày 2026-12-22; chưa chạy l�
 - Cổng Mạo Hiểm, Khiêu Chiến Giới Hạn, Thánh Điện Dũng Sĩ, tôn hiệu gốc (v243, mục 3bs, Q51–Q52); `RunTeamService` giữ HP giữa các trận, `core/mode-ui.js` là phần giao diện chung của các chế độ
 - Xâm Lược Xeno (v245, mục 3bt, Q53); `ModeRunStore` lưu chặng của các chế độ bản đồ, `RivalSquadService` dựng đội đối thủ theo lực chiến, `RunRelicKit` là vật phẩm chỉ có tác dụng trong chặng
 - Mê Cung Ảo Cảnh (v246, mục 3bu, Q54); `ModeItemService` là phần thưởng / giá / tiệm chung của các chế độ
+- Bạo kích chỉ còn một trần 95%, áp sau khi trừ kháng bạo (chỉ số ngoài trận không chặn trước); thẻ Hamon nuốt buff thật ở mọi cấp; vũ khí Orihime Bậc 2 mở buff bạo ra 3 đồng đội (mục 3cz, Q83–Q84, chỉ sửa server); test đã qua, chưa thử với server thật
 - Buff và kỹ năng trong trận chạy thẳng từ bảng gốc (v254, mục 3cc, Q62–Q63; chọn mục tiêu theo biên bản gốc ở mục 3bv): tướng, boss, thẻ Duel Disk, Tiếp Ứng, Linh Sủng, Thẻ Tarot, Máy Dẫn Lực, Thế Thân. Thời hạn, rơi HP và Lời Nguyền tính cuối hiệp; tinh luyện Ấn Ký và thuộc tính PvP đúng bảng. Sửa số thì sửa script xuất, không sửa JSON tay. Thiếu ảnh `buff_82`, `buff_84`
 - Mê Cung Bàn Cờ (v248, mục 3bw, Q56); `ModeRunStore.settle` phát thưởng hạng đúng một lần mỗi kỳ
 - Đảo Di Tích và Vương Quốc Quyết Đấu (v249, mục 3bx, Q57)
@@ -110,7 +112,22 @@ Tổng hợp từ tài liệu cũ và git log ngày 2026-12-22; chưa chạy l�
 - Đơn Ước Nguyện, Quẻ, Quà Mừng, Game Quốc Vương: `EventBoardService`, `screens/event-board.js` (v273, mục 3cq, Q76)
 - Chữ to hơn trên điện thoại (v272, `engine/readable-text.js`): chữ gốc dưới 34px phóng tới 1,3 lần, tự dừng khi chạm mép khung, chữ hoặc icon bên cạnh; chỉ chạy khi con trỏ là ngón tay và khung hẹp ≤ 560px. Trong trận đặt cỡ bằng `@media` ở `screens/battle.js`. So sánh bằng `?text=normal` / `?text=big` / `?text=auto`. Đã xem trên trình duyệt cỡ điện thoại 390×844, chưa xem trên điện thoại thật
 - Rà 64 tướng 5 sao so với bảng gốc (v282, mục 3cr, Q77): sửa lỗi trong trận, đối chiếu 239 buff, debuff với bảng gốc, đưa cỡ và chỗ đặt hình buff về đúng bản gốc, thêm cánh Bổ Hoàn đầu trận. Đã chạy các bộ test trận bằng khung rút gọn và xem trận mẫu của đủ 64 tướng trên Chrome; chưa chạy `mvn test`, chưa đánh trên server dự án
+- Nút trò chuyện nổi kéo được, có số tin chưa đọc, và màn trò chuyện theo bố cục gốc (v285, mục 3cv, Q79): `screens/chat-bubble.js`, `screens/chat.js`. Đã xem trên Chrome với dữ liệu giả; chưa chạy `mvn test`, chưa thử trên server dự án
+- Màn nâng cấp Vũ Khí Độc Quyền, Tùy Tùng, Thẻ Tarot theo bố cục gốc (v284, mục 3cu): `screens/hero-raise.js`, `openCardRaiseModal` trong `screens/hero-expansions.js`; thêm cài lại vũ khí, thu hồi thứ hạng. Đã xem trên Chrome với dữ liệu giả; chưa chạy `mvn test`, chưa thử trên server dự án
+- Xếp hạng Grand của Tùy Tùng (v283, mục 3ct, Q78): `OriginalFollowerRankService`, `screens/follower-rank.js`, nhãn "Hạng x Toàn SV" ở danh sách tướng và "Grand No.x" khi xem tướng. Đã xem trên Chrome với dữ liệu giả; chưa chạy `mvn test`, chưa thử trên server dự án
+- Tướng mới Uzumaki Naruto 51518 (v287, mục 3cw, Q80), lấy từ APK 2.2121.4 bằng `art-src/tools/hvbv_hero_patch.py`; nhận ở sự kiện Ước Nguyện và Tiệm hệ (110 thẻ, v288, Q81). Test đã qua, chưa xem trên trình duyệt
+- Tướng tự thêm Roronoa Zoro 11515 (không có trong bản gốc, chủ dự án yêu cầu; hình mới, hiệu ứng lấy từ kho gốc): bảng `TAB_*_11515.lua`, test `ZoroHeroTest`. Cách thêm tướng, các chỗ JSON chỉnh tay không được ghi đè: `docs/tuong-moi/HUONG_DAN.md`; kiểm bằng `art-src/tools/check_new_hero.py`. Đã chạy đủ bộ test bằng JUnit; chưa xem trận thật trên trình duyệt
+- Giọng chiêu và tiếng trúng đòn gốc từ APK 2.2121.4 (v289, mục 3cx): thay 153 bản `.mp3` tự thêm, bù 103 tệp thiếu; còn 70 `.mp3` cho chiêu mà bản gốc không có giọng. Chưa nghe thử trong trận
+- Lời Nguyền không thể giải bằng bất cứ hình thức nào (v295, mục 3da, Q85, chủ dự án chốt; khác bảng gốc). Đã chạy test trận bằng khung rút gọn và 3.000 trận mô phỏng; chưa chạy `mvn test`, chưa xem trên trình duyệt
+- Dị Phòng và phòng ST khác thường giảm theo tỉ lệ `1500 / (1500 + điểm)`, gồm cả Lời Nguyền (mục 3cy, Q82); test đã qua
+- Danh sách tướng, Thư Viện, bảng thuộc tính và dấu "Thẻ Trung Tâm" theo bố cục gốc (v291–v294, mục 3cy). Đã xem trên Chrome với dữ liệu mẫu, chưa xem với server thật
 - Lực chiến gồm Viện Quân ở mọi nơi (v277, mục 3cs): thanh VS trong trận, video, đánh ải, đội mang HP giữa các trận, Đấu Trường Toàn Dân. Nguồn chung `TeamBuild.totalPower` / `BattleReportDto.teamPower`, gắn thưởng vào biên bản bằng `withRewards` để không rơi Viện Quân; test đã qua, chưa xem trên trình duyệt
+- Quy hoạch Sảnh Chính 5 cổng Hub & checkbox Lưu kho (v298, `screens/city-hub.js`, `core/summon-storage.js`, `screens/summon.js`, `main.js`, `classic.css`, `screens/misc.js`): 5 biển gốc `ui_city_8.png` không icon đặt trên 5 công trình Thành Chính; popup `UIGetAway.json` tự co giãn hiện trọn mục con không cần kéo, nút "Vào"; `UIShopCentre` thêm tab Tiệm Ngày; giữ nguyên Bottom menu + 2 dropdown; ẩn Võ Đạo & 2 nút nổi Tài khoản/Loa; nút Lưu kho ở Triệu Hồi & Triệu Hồi Hệ đổi thành checkbox giống "Bỏ qua hoạt ảnh". Đã kiểm tra cú pháp JS; chưa xem trên trình duyệt / server thật
+- UI chọn Vạn Giải / Quy Nhận theo đúng bản gốc `UIMyHero.lua` & `UIMyHeroNextSelect.lua` (v299, `screens/liberation-next.js`, `screens/heroes.js`, `screens/original-hero-tabs.js`, `OriginalHeroLiberationService.java`): hiện biểu tượng `Image_next_puls_bg` / `Button_next_att` (`ui_myhero_208.png` / `ui_myhero_207.png` / `common_402.png`) ngay tab chi tiết tướng cho tướng 18★+; popup `UIMyHeroNextSelect` giữ nguyên xếp chồng trước/sau `Button_next_skill_1..4` + nút mũi tên đổi `Image_change`, `ListView_1` hiện Linh Nguyệt (18★, `#964B12`) và `ListView_2` hiện Linh Nhật (23★, `#4D4D4D` khi < 23★). Đã kiểm tra cú pháp JS & test BE; chưa xem trên trình duyệt / server thật
+- Tách riêng Phó Bản Ngày (`UIAdventureDaily`, `screens/adventure.js`) và Tấn Công Thứ Nguyên / Săn Boss (`UIReverse` + `UIReverseHurtReward`, `screens/reverse.js`, v300): Phó Bản Ngày chỉ còn 6 tab phó bản ngày; Tấn Công Thứ Nguyên mở màn riêng theo CSB gốc gồm Săn Boss, mô hình Spine Kurumi, 4 kỹ năng Boss, BXH, Tiệm TC, Xem Video, mua lượt và popup 11 mốc thưởng sát thương. Đã kiểm tra cú pháp JS và xem cả 3 màn trên trình duyệt cục bộ (0 lỗi Console/HTTP, 0 ảnh vỡ)
+- Sửa trận đấu & thoại ải chính (v301, `engine/audio.js`, `screens/story.js`, `screens/battle.js`, `UICombat.json`): chuyển lồng tiếng cốt truyện sang kênh `voice` (`playStoryVoice`) kèm khóa `voiceChannelSeq` để khi skip/thoát ải hoặc đóng thoại thì tắt ngay voice; bổ sung hiển thị Tổng sát thương / Tổng trị liệu / Liên kích (`UICombat.csb` + `uieffect_58` + `Panel_total_hurt` cho chế độ Boss `ShowDamage=1`); thu nhỏ chữ buff/debuff (`16px` PC / `20px` mobile); đổi màu sát thương thường sang trắng nhạt (`#f1f5f9`). Đã kiểm tra cú pháp JS
+- Voice & SFX Thần Khí theo bản gốc từ APK 2.2121.4 (v302, `engine/audio.js`, `screens/battle.js`): nối `AudioEngine.playSkillCastAudio` (`StartSound_60001..60014.ogg` + `BigSound` `60012..60014.ogg`), `AudioEngine.playPerforHitSound` (`HitSound_2.ogg` cho `60008..60013` theo `Weapon.lua:238-246`) và nạp trước âm thanh Thần Khí trong `preloadBattleAudio` / `ensureSkillAudioLoaded`. Đã kiểm tra cú pháp JS và đối chiếu đủ 17 tệp `.ogg` gốc; chưa nghe thử trên trình duyệt / server thật
+- Kế Thừa Trang Bị và Tháp Cộng Hưởng theo bản gốc (v303, mục 3db, Q86): kế thừa đủ 7 loại, tự đổi Ấn Ký / Thiên Phú theo nghề, khóa ô ở màn chi tiết tướng. Đã chạy đủ bộ test bằng JUnit và xem trên trình duyệt với server H2; chưa chạy `mvn test`, chưa thử trên server dự án
 
 **Chưa làm** (đặc tả trong `docs/TINH_NANG_CHUA_LAM.md`):
 - Sự kiện

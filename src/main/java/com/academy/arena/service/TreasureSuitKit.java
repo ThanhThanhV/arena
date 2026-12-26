@@ -109,9 +109,10 @@ final class TreasureSuitKit {
         int lv = kit == null || healAmount <= 0L || !target.isAlive() ? 0 : kit.level(HEAL_SHIELD);
         if (lv == 0) return;
         long shield = Math.max(1L, Math.round(healAmount * (0.19 + lv * 0.01)));
-        target.applyShield(shield, 2);
-        note(round, healer, target, kit.base.get(HEAL_SHIELD), StatusEffectType.SHIELD,
-                target.getTemplate().name() + " nhận khiên " + shield, events);
+        if (target.applyShield(shield, 2)) {
+            note(round, healer, target, kit.base.get(HEAL_SHIELD), StatusEffectType.SHIELD,
+                    target.getTemplate().name() + " nhận khiên " + shield, events);
+        }
         TreasureSkillDef bless = kit.extra.get(HEAL_SHIELD);
         if (bless != null && rng.nextDouble() < 0.20) {
             target.putAura(BLESS_KEY, null, 2, Map.of(), 1);

@@ -37,6 +37,14 @@ public class OriginalResonanceState {
     @Column(name = "equip_inheritance_json", nullable = false, columnDefinition = "TEXT")
     private String equipInheritanceJson = "{}";
 
+    /** Số ô có sẵn trước khi mở thêm bằng Đá Cộng Hưởng; null = tài khoản cũ được mở sẵn 6 ô. */
+    @Column(name = "base_slots")
+    private Integer baseSlots;
+
+    /** JSON: anh hùng 12★+ từng ở trong Tháp sau khi Tăng Biên Độ; null = chưa ghi lần nào. */
+    @Column(name = "tower_history_json", columnDefinition = "TEXT")
+    private String towerHistoryJson;
+
     public OriginalResonanceState() {
     }
 
@@ -65,4 +73,10 @@ public class OriginalResonanceState {
     public void setEquipInheritanceJson(String equipInheritanceJson) {
         this.equipInheritanceJson = (equipInheritanceJson == null || equipInheritanceJson.isBlank()) ? "{}" : equipInheritanceJson;
     }
+
+    public Integer getBaseSlots() { return baseSlots; }
+    public void setBaseSlots(Integer baseSlots) { this.baseSlots = baseSlots; }
+
+    public String getTowerHistoryJson() { return towerHistoryJson; }
+    public void setTowerHistoryJson(String towerHistoryJson) { this.towerHistoryJson = towerHistoryJson; }
 }

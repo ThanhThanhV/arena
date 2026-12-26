@@ -7,3 +7,5 @@ target/
 Thumbs.db
 
 
+_to_delete/
+__pycache__/

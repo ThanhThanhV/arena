@@ -145,3 +145,55 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .gfx-eco .jr-ready,
 .gfx-eco .cb-art-badge img,
 .gfx-eco .cl-box-ready { animation: none !important; }
+
+/* Quy hoạch Sảnh Chính 5 Cổng Hub (PA1) — 5 biển tên gốc ui_city_8.png phân bổ trực tiếp trên công trình */
+.cl-hub-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none !important;
+}
+.cl-city-sign {
+    position: absolute;
+    width: 210px;
+    height: 58px;
+    padding: 0 18px;
+    box-sizing: border-box;
+    border: 0;
+    background-color: transparent;
+    background-position: center;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    pointer-events: auto !important;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .48));
+    transition: transform .12s ease, filter .12s ease;
+    font-family: 'HVBV-UTM', system-ui, sans-serif;
+}
+.cl-city-sign:hover { transform: scale(1.05); filter: brightness(1.06) drop-shadow(0 6px 12px rgba(0, 0, 0, .55)); }
+.cl-city-sign:active { transform: scale(.95); }
+.cl-city-sign-txt {
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1;
+    color: #503132;
+    white-space: nowrap;
+    letter-spacing: .2px;
+    pointer-events: none;
+}
+.cl-hub-dot {
+    position: absolute;
+    right: 6px;
+    top: -4px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #ef4444;
+    border: 2.5px solid #fff;
+    box-shadow: 0 0 8px rgba(239, 68, 68, .95);
+    pointer-events: none;
+    z-index: 6;
+}

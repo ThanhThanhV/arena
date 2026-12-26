@@ -101,6 +101,16 @@ for skin_id, values in sorted(skin_rows.items()):
         'type': lua_value(skin.get('type', '')), 'name': lua_value(skin.get('s_tips', '')),
         'hasSpine': model_id in sanims and os.path.isfile(os.path.join(SANIM, f'sanim_{model_id}.atlas')) and os.path.isfile(os.path.join(SANIM, f'sanim_{model_id}.png'))})
 
+# Thư Viện (UIMyHeroBag trang 2): mỗi tướng một dòng TAB_StarModel có HandbookDisplay khác 0
+star_header, star_rows = load_tab('StarModel')
+star_columns = {name: i for i, name in enumerate(star_header or [])}
+handbook = {}
+for values in star_rows.values():
+    if field(values, star_columns, 'HandbookDisplay'):
+        handbook[field(values, star_columns, 'HeroId')] = {
+            key: field(values, star_columns, column)
+            for key, column in (('star', 'Star'), ('level', 'Level'), ('quality', 'Quality'), ('order', 'HandbookOrder'))}
+
 out = []
 for hero_id, values in sorted(hero_rows.items()):
     local_values = hero_local_rows.get(hero_id, [])
@@ -124,7 +134,7 @@ for hero_id, values in sorted(hero_rows.items()):
         'type': g('HeroType'), 'typeName': {1:'Chiến Binh',2:'Pháp Sư',3:'Tank',4:'Hỗ Trợ'}.get(g('HeroType'),'Khác'),
         'typeInfo': g('s_HeroTypeInfo') or gi('s_HeroTypeInfo'), 'typeShow': gi('s_HeroTypeShow') or g('s_HeroTypeShow'),
         'heroGroup': g('HeroGroup'), 'initialStar': g('InitialStar'), 'quality': g('Quality'), 'sequence': g('Sequence'),
-        'isCoreHero': g('IsCoreHero'),
+        'isCoreHero': g('IsCoreHero'), 'showQuality': g('s_ShowQuality'), 'handbook': handbook.get(hero_id),
         'playable': hero_id not in {12408, 52512},
         'playableKind': 'placeholder' if hero_id == 12408 else 'npc' if hero_id == 52512 else None,
         'skinId': g('SkinId'), 'normalAttackId': g('NormalAttID'), 'skillIds': skill_ids, 'skills': skills,
@@ -476,13 +486,16 @@ non_playable_heroes = [
     {'originalHeroId': 52512, 'kind': 'npc', 'name': 'Boss Guild',
      'reason': 'Boss/NPC source entry without player acquisition route or playable character assets.'}
 ]
+# Bể Ước Nguyện (TAB_WishTotal): nguồn duy nhất của tướng chỉ ra trong sự kiện, vd Naruto 51518
+wish_header, wish_rows = load_tab('WishTotal')
+wish_hero_ids = {int(lua_value(v[2])) for v in wish_rows.values()} & set(hero_rows)
 non_playable_ids = {row['originalHeroId'] for row in non_playable_heroes}
 playable_hero_ids = set(int(hero_id) for hero_id in hero_rows) - non_playable_ids
 covered_playable_ids = playable_hero_ids & (
-    standard_summon_hero_ids | activity_hero_ids | prophet_hero_ids
+    standard_summon_hero_ids | activity_hero_ids | prophet_hero_ids | wish_hero_ids
 )
 uncovered_playable_ids = sorted(playable_hero_ids - covered_playable_ids)
-if len(playable_hero_ids) != 95 or uncovered_playable_ids:
+if len(playable_hero_ids) != 97 or uncovered_playable_ids:
     raise ValueError(f'Original playable hero acquisition coverage incomplete: {uncovered_playable_ids}')
 
 acquisition_catalog = {
@@ -500,6 +513,7 @@ acquisition_catalog = {
         'standardSummonHeroIds': sorted(standard_summon_hero_ids),
         'activityHeroExchangeHeroIds': sorted(activity_hero_ids),
         'prophetExchangeHeroIds': sorted(prophet_hero_ids),
+        'wishHeroIds': sorted(wish_hero_ids),
         'playableHeroIds': sorted(playable_hero_ids),
         'coveredPlayableHeroIds': sorted(covered_playable_ids),
         'uncoveredPlayableHeroIds': uncovered_playable_ids

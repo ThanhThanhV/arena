@@ -576,7 +576,8 @@ public class CombatUnit {
         if (!talentsAppliedToStats) {
             val += talentPrimary(TalentCode.FURY_CRIT);
         }
-        return Math.min(0.95, val);
+        // Không chặn trần ở đây: phần vượt 100% phải còn để bù kháng bạo của mục tiêu (QUY ƯỚC Q83)
+        return val;
     }
 
     public double getEffectiveCritResist() {
@@ -756,16 +757,26 @@ public class CombatUnit {
     }
 
     public double getDirectDamageReductionMultiplier(boolean magicDamageTaken, double extraReductionPct) {
-        double dr = damageReduction + extraReductionPct + aura(Stat.DR)
-                + aura(magicDamageTaken ? Stat.MAGIC_DR : Stat.PHYS_DR);
-        if (magicDamageTaken) dr -= statusValue(StatusEffectType.MAGIC_GUARD_DOWN);
+        double dr = generalDamageReduction() + extraReductionPct + aura(magicDamageTaken ? Stat.MAGIC_DR : Stat.PHYS_DR);
+        if (magicDamageTaken) {
+            dr += statusValue(StatusEffectType.DAMAGE_SHARE) - statusValue(StatusEffectType.MAGIC_GUARD_DOWN);
+        } else {
+            dr += modValue(StatusEffectType.PHYS_GUARD_UP) - modValue(StatusEffectType.PHYS_GUARD_DOWN);
+        }
+        return remainingAfter(dr);
+    }
+
+    /** ST khác thường chỉ chịu Miễn thương chung, không tính miễn vật lý / ma pháp (TAB_Describe[4411]). */
+    double getAbnormalDamageReductionMultiplier() { return remainingAfter(generalDamageReduction()); }
+
+    private static double remainingAfter(double dr) { return Math.max(0.40, 1.0 - Math.min(0.60, dr)); }
+
+    /** Miễn thương áp cho mọi loại sát thương. */
+    private double generalDamageReduction() {
+        double dr = damageReduction + aura(Stat.DR);
         ActiveStatus extraReduction = statuses.get(StatusEffectType.DAMAGE_REDUCTION);
         if (extraReduction != null) dr += extraReduction.getValue();
         dr += modValue(StatusEffectType.DAMAGE_REDUCTION) - modValue(StatusEffectType.GUARD_DOWN);
-        if (!magicDamageTaken) {
-            dr += modValue(StatusEffectType.PHYS_GUARD_UP) - modValue(StatusEffectType.PHYS_GUARD_DOWN);
-        }
-        if (magicDamageTaken) dr += statusValue(StatusEffectType.DAMAGE_SHARE);
         // Miễn S.Thương: đầu trận +Miễn sát thương 4 lượt, không thể thanh tẩy
         dr += talentAuraValue(TalentCode.START_GUARD);
         if (sixEyesDrTurns > 0 && sixEyesDrTotal > 0.0) {
@@ -774,7 +785,7 @@ public class CombatUnit {
         if (transformed && transformKit != null) {
             dr += transformKit.dmgReductionPct();
         }
-        return Math.max(0.40, 1.0 - Math.min(0.60, dr));
+        return dr;
     }
 
     public int getTalentGrade(TalentCode code) {
@@ -1264,6 +1275,9 @@ public class CombatUnit {
         if (!type.isBuff() && blocksDebuff(type.isCrowdControl(), typeCode(type))) {
             return false;
         }
+        if (type.isBuff() && blocksBuff(buffTypeCode(type))) {
+            return false;
+        }
         TimedMod mod = timedMods.stream().filter(m -> m.type == type && m.source.equals(source)).findFirst().orElse(null);
         if (mod == null) {
             mod = new TimedMod(type, source, value);
@@ -1306,6 +1320,14 @@ public class CombatUnit {
         return talentPrimary(TalentCode.ODD_GUARD) + aid + aura(Stat.ABN_GUARD);
     }
 
+    /** Chủ dự án chốt 1500 (QUY ƯỚC Q82): Dị Phòng IV (800 điểm) giảm 34,8%. */
+    private static final double ABNORMAL_GUARD_BASE = 1500.0;
+
+    /** Phần ST khác thường còn phải chịu, giảm theo tỉ lệ như Thủ (TAB_Describe[4443]). */
+    double getAbnormalTakenMultiplier() {
+        return ABNORMAL_GUARD_BASE / (ABNORMAL_GUARD_BASE + Math.max(0.0, getAbnormalGuard()));
+    }
+
     void setPvp(boolean pvp) { this.pvp = pvp; }
 
     /** Thuộc tính gốc tách riêng, cộng cùng chỗ với buff cùng loại. */
@@ -1339,6 +1361,7 @@ public class CombatUnit {
 
     /** Gắn / làm mới hiệu ứng nội tại; trả về true nếu là hiệu ứng mới hoặc vừa thêm được tầng. */
     boolean putAura(String key, StatusEffectType show, int rounds, Map<Stat, Double> stats, int stackCap) {
+        if (show != null && show.isBuff() && blocksBuff(buffTypeCode(show))) return false;
         PassiveAura a = passiveAuras.get(key);
         boolean grew = a == null || a.stacks < stackCap;
         if (a == null) {
@@ -1546,6 +1569,9 @@ public class CombatUnit {
                 || passiveAuras.values().stream().anyMatch(a -> a.show != null && !a.show.isBuff());
     }
 
+    /** Còn debuff thanh tẩy được; Lời Nguyền và các loại "không thể thanh tẩy" không tính. */
+    public boolean hasCleansableDebuff() { return !cleansableTypes().isEmpty(); }
+
     private long lastHpDamageDealt = 0L;
 
     public long getLastHpDamageDealt() {
@@ -1594,10 +1620,10 @@ public class CombatUnit {
     }
 
     /** Mỗi lần tạo khiên là một lớp riêng (TAB_Buffer Type 32, CoexistType 2). */
-    public void applyShield(long amount, int duration) {
-        if (amount > 0L) {
-            layers.add(new Layer(null, StatusEffectType.SHIELD, duration, amount, Map.of(), null));
-        }
+    public boolean applyShield(long amount, int duration) {
+        if (amount <= 0L || blocksBuff(typeCode(StatusEffectType.SHIELD))) return false;
+        layers.add(new Layer(null, StatusEffectType.SHIELD, duration, amount, Map.of(), null));
+        return true;
     }
 
     public boolean applyStatus(StatusEffectType type, int duration, double value) {
@@ -1610,8 +1636,17 @@ public class CombatUnit {
                 || control && (isTransformCcImmune() || hasStatus(StatusEffectType.CALM))) {
             return true;
         }
+        return consumesBlock(StatusEffectType.NULLIFY, typeCode);
+    }
+
+    /** {Triệt tiêu} của thẻ Hamon (TAB_Buffer 1239110 / 1239120): nuốt lần lượt 1 / 2 buff nhận sau đó, buff không sinh hiệu lực. */
+    private boolean blocksBuff(int typeCode) { return consumesBlock(StatusEffectType.BUFF_BLOCK, typeCode); }
+
+    /** TAB_Effect Type 135 {số lần chặn, _, các TAB_Buffer.Type bị chặn...}. */
+    private boolean consumesBlock(StatusEffectType shield, int typeCode) {
+        if (typeCode == 0) return false;
         for (Layer l : layers) {
-            if (l.show != StatusEffectType.NULLIFY || l.value < 1.0) continue;
+            if (l.show != shield || l.value < 1.0) continue;
             int[] params = l.def.effect(135).params();
             for (int i = 2; i < params.length; i++) {
                 if (params[i] == typeCode) {
@@ -1623,6 +1658,18 @@ public class CombatUnit {
         return false;
     }
 
+    /** TAB_Buffer.Type của buff gắn thẳng bằng trạng thái, chỉ dùng để xét {Triệt tiêu}. */
+    private static int buffTypeCode(StatusEffectType type) {
+        return switch (type) {
+            case CTRL_RES_UP -> 34;
+            case DEF_UP -> 40;
+            case DMG_UP -> 43;
+            case FLAME_SHIELD, KING_GUARD -> 45;
+            case DODGE_UP -> 62;
+            default -> typeCode(type);
+        };
+    }
+
     /** Gắn một thể buffer theo CoexistType của bản gốc. */
     boolean addLayer(Layer layer) {
         if (layer.debuff() && layer.show != null
@@ -1630,6 +1677,10 @@ public class CombatUnit {
             return false;
         }
         CombatScript.Buffer def = layer.def;
+        // Buffer ẩn là phần cộng nội bộ của một đòn, người chơi không thấy nên không tính là buff nhận được (Q84)
+        if (!layer.debuff() && def != null && def.visible() && blocksBuff(def.type())) {
+            return false;
+        }
         if (def != null) {
             switch (def.coexist()) {
                 case 1 -> layers.removeIf(l -> l.def != null && l.def.id() == def.id());
@@ -1672,7 +1723,10 @@ public class CombatUnit {
         return n;
     }
 
-    /** Số tầng debuff thanh tẩy được (TAB_Buffer.Flag 2). */
+    /**
+     * Số tầng debuff Flag 2 theo TAB_Buffer, dùng cho điều kiện chiêu của Orochi. Vẫn tính Lời Nguyền
+     * theo bảng gốc dù Q85 không cho thanh tẩy.
+     */
     int cleansableStacks() {
         int n = curseStacks.size();
         for (Map.Entry<StatusEffectType, ActiveStatus> e : statuses.entrySet()) {
@@ -1699,8 +1753,10 @@ public class CombatUnit {
             return false;
         }
         if (type == StatusEffectType.SHIELD) {
-            applyShield(Math.round(value), duration);
-            return true;
+            return applyShield(Math.round(value), duration);
+        }
+        if (type.isBuff() && blocksBuff(buffTypeCode(type))) {
+            return false;
         }
         if (type == StatusEffectType.CURSE) {
             // Mỗi lần dính là một tầng riêng: giữ nguyên giá trị, nguồn và số hiệp của các tầng cũ.

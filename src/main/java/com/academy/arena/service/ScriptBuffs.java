@@ -172,6 +172,8 @@ final class ScriptBuffs {
             case 130 -> StatusEffectType.WITCH_BLESS;
             case 140 -> StatusEffectType.TIME_STOP;
             case 142 -> StatusEffectType.RUBBER;
+            case 144 -> StatusEffectType.TAILED_CLOAK;
+            case 515184 -> StatusEffectType.SAGE_MODE;
             case 12351 -> StatusEffectType.PROTECT;
             default -> b.effect(80) != null ? StatusEffectType.CALM : b.effect(102) != null ? StatusEffectType.DAMAGE_SHARE : byEffect(b.effects());
         };

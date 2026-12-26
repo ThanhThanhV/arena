@@ -170,8 +170,10 @@ export class SpineStage {
      */
     constructor(canvas, designW = W, designH = H, { antialias = false, originY = 0, overlay = false } = {}) {
         this.canvas = canvas;
-        // Vá lỗi runtime Spine 3.5.51: BlendMode.Screen trả về gl.ONE_MINUS_SRC_ALPHA thay vì gl.ONE_MINUS_SRC_COLOR
-        // khiến toàn bộ 235 slot blend="screen" (Duel Disk seffect_1211110, chiêu 1 Sesshomaru sanim_515091, ...) hiện viền/khung hộp vuông!
+        // Vá lỗi runtime Spine 3.5.51:
+        // 1. BlendMode.Screen trả về gl.ONE_MINUS_SRC_ALPHA thay vì gl.ONE_MINUS_SRC_COLOR
+        //    khiến toàn bộ 235 slot blend="screen" (Duel Disk seffect_1211110, chiêu 1 Sesshomaru sanim_515091, ...) hiện viền/khung hộp vuông!
+        // 2. SkeletonRenderer.draw vẫn skinning & đẩy đỉnh của slot có alpha = 0 lên GPU; bỏ qua slot ẩn giúp giảm mạnh tải CPU/GPU ở chiêu nhiều mesh (Kaguya/Yhwach).
         if (typeof spine !== 'undefined' && spine.webgl && !spine.webgl.__hvbvScreenBlendPatched) {
             const origDest = spine.webgl.getDestGLBlendMode;
             spine.webgl.getDestGLBlendMode = (glCtx, blendMode) => (
@@ -179,6 +181,48 @@ export class SpineStage {
                     ? glCtx.ONE_MINUS_SRC_COLOR
                     : origDest(glCtx, blendMode)
             );
+            const SR = spine.webgl.SkeletonRenderer;
+            if (SR?.prototype?.draw) {
+                SR.prototype.draw = function drawSkippingInvisible(batcher, skeleton) {
+                    const skAlpha = skeleton.color.a;
+                    if (skAlpha <= 0.001) return;
+                    const pma = this.premultipliedAlpha;
+                    let blendMode = null;
+                    const drawOrder = skeleton.drawOrder;
+                    for (let i = 0, n = drawOrder.length; i < n; i++) {
+                        const slot = drawOrder[i];
+                        if (slot.color.a <= 0.001) continue;
+                        const att = slot.getAttachment();
+                        if (!att) continue;
+                        if (att.color && att.color.a <= 0.001) continue;
+                        let vertices = null;
+                        let triangles = null;
+                        let texture = null;
+                        if (att instanceof spine.RegionAttachment) {
+                            vertices = att.updateWorldVertices(slot, pma);
+                            triangles = SR.QUAD_TRIANGLES;
+                            texture = att.region?.renderObject?.texture || null;
+                        } else if (att instanceof spine.MeshAttachment) {
+                            vertices = att.updateWorldVertices(slot, pma);
+                            triangles = att.triangles;
+                            texture = att.region?.renderObject?.texture || null;
+                        } else {
+                            continue;
+                        }
+                        if (texture != null) {
+                            const slotBlend = slot.data.blendMode;
+                            if (slotBlend !== blendMode) {
+                                blendMode = slotBlend;
+                                batcher.setBlendMode(
+                                    spine.webgl.getSourceGLBlendMode(this.gl, blendMode, pma),
+                                    spine.webgl.getDestGLBlendMode(this.gl, blendMode),
+                                );
+                            }
+                            batcher.draw(texture, vertices, triangles);
+                        }
+                    }
+                };
+            }
             spine.webgl.__hvbvScreenBlendPatched = true;
         }
         // Dùng Premultiplied Alpha (PMA = true) giống hệt Cocos2d-x gốc của APK:
@@ -543,7 +587,7 @@ export class SpineStage {
      * Tự động fallback animation_0 / animation / animation đầu tiên nếu tên animation_<idx> không tồn tại trong file.
      * @returns {object|null}
      */
-    addEffect(data, anim, x, y, { scale = HERO_SCALE, flip = false, z = 5, onEvent = null, onComplete = null, loop = false, hold = false, rotation = 0, follow = null, ox = 0, oy = 0, skin = null, clipRect = null, rise = null, attach = false, copies = 1 } = {}) {
+    addEffect(data, anim, x, y, { scale = HERO_SCALE, flip = false, z = 5, onEvent = null, onComplete = null, loop = false, hold = false, rotation = 0, follow = null, ox = 0, oy = 0, skin = null, clipRect = null, rise = null, attach = false, copies = 1, points = null } = {}) {
         if (!data) return null;
         let resolvedAnim = anim;
         if (!data.findAnimation(resolvedAnim)) {
@@ -568,6 +612,7 @@ export class SpineStage {
             follow, ox, oy, clipRect,
             attach: attach && Boolean(follow), // vẽ sát tướng (z < 0: ngay sau lưng), tướng đứng trước che được
             copies, // số bản chồng khít nhau
+            points: Array.isArray(points) && points.length > 1 ? points : null, // vẽ cùng 1 skeleton tại nhiều tọa độ (hit FX đa mục tiêu)
             rise: rise ? { duration: Math.max(0.2, Number(rise.duration) || 1), distance: Number(rise.distance) || 140, elapsed: 0 } : null,
             _lastTrackEntry: entry,
             _onComplete: onComplete,
@@ -649,7 +694,6 @@ export class SpineStage {
         m[12] = a.x;      m[13] = a.y;      m[14] = 0; m[15] = 1;
         this.actorMvp.set(this.mvp.values).multiply(this.modelMat);
 
-        this.shader.setUniform4x4f(spine.webgl.Shader.MVP_MATRIX, this.actorMvp.values);
         const gl = this.gl;
         const clip = Array.isArray(a.clipRect) && a.clipRect.length >= 4 ? a.clipRect : null;
         if (clip) {
@@ -662,9 +706,57 @@ export class SpineStage {
             gl.enable(gl.SCISSOR_TEST);
             gl.scissor(sx0, sy0, sw, sh);
         }
-        this.batcher.begin(this.shader);
-        for (let i = a.copies || 1; i > 0; i--) this.renderer.draw(this.batcher, a.sk);
-        this.batcher.end();
+        if (a.points && a.points.length > 1) {
+            // Tính đỉnh thế giới 1 lần duy nhất rồi vẽ lại ở từng tọa độ mục tiêu (tránh skinning lặp 5–6× ở Yhwach seffect_61503111015)
+            const cmds = this._recCmds || (this._recCmds = []);
+            const seenVerts = this._recSeen || (this._recSeen = new Set());
+            cmds.length = 0;
+            seenVerts.clear();
+            const recorder = this._recorder || (this._recorder = {
+                src: gl.SRC_ALPHA,
+                dst: gl.ONE_MINUS_SRC_ALPHA,
+                setBlendMode(src, dst) { this.src = src; this.dst = dst; },
+                draw(texture, vertices, triangles) {
+                    const verts = seenVerts.has(vertices) ? new Float32Array(vertices) : vertices;
+                    seenVerts.add(vertices);
+                    cmds.push({ texture, vertices: verts, triangles, src: this.src, dst: this.dst });
+                },
+            });
+            recorder.src = gl.SRC_ALPHA;
+            recorder.dst = gl.ONE_MINUS_SRC_ALPHA;
+            this.renderer.draw(recorder, a.sk);
+            if (cmds.length) {
+                const copies = a.copies || 1;
+                for (let p = 0; p < a.points.length; p++) {
+                    m[12] = a.points[p][0];
+                    m[13] = a.points[p][1];
+                    this.actorMvp.set(this.mvp.values).multiply(this.modelMat);
+                    this.shader.setUniform4x4f(spine.webgl.Shader.MVP_MATRIX, this.actorMvp.values);
+                    this.batcher.begin(this.shader);
+                    for (let c = copies; c > 0; c--) {
+                        let lastSrc = -1;
+                        let lastDst = -1;
+                        for (let i = 0; i < cmds.length; i++) {
+                            const cmd = cmds[i];
+                            if (cmd.src !== lastSrc || cmd.dst !== lastDst) {
+                                lastSrc = cmd.src;
+                                lastDst = cmd.dst;
+                                this.batcher.setBlendMode(lastSrc, lastDst);
+                            }
+                            this.batcher.draw(cmd.texture, cmd.vertices, cmd.triangles);
+                        }
+                    }
+                    this.batcher.end();
+                }
+            }
+            cmds.length = 0;
+            seenVerts.clear();
+        } else {
+            this.shader.setUniform4x4f(spine.webgl.Shader.MVP_MATRIX, this.actorMvp.values);
+            this.batcher.begin(this.shader);
+            for (let i = a.copies || 1; i > 0; i--) this.renderer.draw(this.batcher, a.sk);
+            this.batcher.end();
+        }
         if (clip) gl.disable(gl.SCISSOR_TEST);
     }
 
@@ -737,7 +829,7 @@ export class SpineStage {
         worn.forEach(list => list.forEach((e) => { e.done = true; })); // tướng đã rời sân
         fx.filter(a => a.z >= 0).sort((p, q) => p.z - q.z).forEach(a => this.draw(a, dt));
         this.shader.unbind();
-        if (this.onScreenFilled) this.setScreenFilled(fx.some(a => a.z >= 0 && this.isWide(a)) && this.isOpaque());
+        if (this.onScreenFilled) this.setScreenFilled(fx.some(a => a.z >= 0 && this.isCoveringScreen(a)));
     }
 
     setScreenFilled(on) {
@@ -746,25 +838,48 @@ export class SpineStage {
         this.onScreenFilled?.(on);
     }
 
-    /** Hiệu ứng đang vẽ có đủ lớn để phủ kín sân không (lọc trước, để khung hình thường không phải đọc điểm ảnh). */
-    isWide(a) {
-        if (a.done || a.hidden || a.alpha < 0.99 || a._loop) return false;
-        this._off ||= new spine.Vector2();
-        this._size ||= new spine.Vector2();
-        a.sk.getBounds(this._off, this._size);
-        return this._size.x * a.scale >= this.designW * 0.95 && this._size.y * a.scale >= this.designH * 0.7;
-    }
-
-    /** Sân có đặc kín không: đọc độ đục ở các điểm không có tướng đứng (mép và dải trời). */
-    isOpaque() {
-        const gl = this.gl;
-        const px = this._px || (this._px = new Uint8Array(4));
-        const at = (x, y) => {
-            gl.readPixels(Math.round((x / this.designW) * this.canvas.width),
-                Math.round(((y - this.originY) / this.designH) * this.canvas.height), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
-            return px[3] >= 245;
-        };
-        return at(20, 1000) && at(700, 1000) && at(360, 1100) && at(20, 330) && at(700, 330) && at(360, 300);
+    /** Kiểm tra thuần CPU xem hiệu ứng có slot bình thường, không trong suốt đang phủ kín sân không (không gọi gl.readPixels gây nghẽn GPU). */
+    isCoveringScreen(a) {
+        if (a.done || a.hidden || a.alpha < 0.95 || a._loop) return false;
+        const drawOrder = a.sk?.drawOrder;
+        if (!drawOrder) return false;
+        const skAlpha = a.sk.color.a;
+        if (skAlpha < 0.95) return false;
+        const sx = a.scale * a.sx * (a.flip ? -1 : 1);
+        const sy = a.scale;
+        const ax = a.x;
+        const ay = a.y;
+        const minCoverW = this.designW * 0.92;
+        const minCoverH = this.designH * 0.65;
+        for (let i = 0, n = drawOrder.length; i < n; i++) {
+            const slot = drawOrder[i];
+            if (slot.data.blendMode !== spine.BlendMode.Normal) continue;
+            if (slot.color.a * skAlpha < 0.92) continue;
+            const att = slot.getAttachment();
+            if (!att) continue;
+            if (att.color && att.color.a * slot.color.a * skAlpha < 0.92) continue;
+            let verts = null;
+            if (att instanceof spine.RegionAttachment) verts = att.vertices;
+            else if (att instanceof spine.MeshAttachment) verts = att.worldVertices;
+            if (!verts || verts.length < 32) continue;
+            let minX = Infinity;
+            let maxX = -Infinity;
+            let minY = Infinity;
+            let maxY = -Infinity;
+            for (let v = 0; v < verts.length; v += 8) {
+                const vx = ax + verts[v] * sx;
+                const vy = ay + verts[v + 1] * sy;
+                if (vx < minX) minX = vx;
+                if (vx > maxX) maxX = vx;
+                if (vy < minY) minY = vy;
+                if (vy > maxY) maxY = vy;
+            }
+            if ((maxX - minX) >= minCoverW && (maxY - minY) >= minCoverH
+                && minX <= 40 && maxX >= this.designW - 40 && minY <= 350 && maxY >= 980) {
+                return true;
+            }
+        }
+        return false;
     }
 
     dispose() {

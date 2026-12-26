@@ -51,6 +51,13 @@ public class OriginalHeroCombatProfileService {
         this.forgeCatalog = forgeCatalog;
     }
 
+    private org.springframework.beans.factory.ObjectProvider<ResonanceService> resonanceServiceProvider;
+
+    @Autowired(required = false)
+    public void setResonanceServiceProvider(org.springframework.beans.factory.ObjectProvider<ResonanceService> resonanceServiceProvider) {
+        this.resonanceServiceProvider = resonanceServiceProvider;
+    }
+
     public OriginalHeroCombatProfileService(
             OriginalHeroCatalog heroCatalog,
             OriginalHeroSourceCatalog sourceCatalog,
@@ -108,13 +115,19 @@ public class OriginalHeroCombatProfileService {
         int stars = instance.getStars() > 0 ? instance.getStars() : canonical.path("initialStar").asInt(1);
         int level = Math.max(1, instance.getLevel());
         int breakthrough = Math.max(0, instance.getBreakthrough());
-        int[] soulHoles = instance.parseSoulHoles();
+        // Kế Thừa Trang Bị: Phụ Linh đi theo trang bị của tướng Cha (UIResonanceShow.drawSoul)
+        ResonanceService rs = resonanceServiceProvider == null ? null : resonanceServiceProvider.getIfAvailable();
+        ResonanceService.InheritLink link = rs == null ? null : rs.findInheritLink(playerId, instance.getId());
+        OriginalHeroInstance soulOwner = link == null ? instance
+                : instanceRepository.findByIdAndPlayerId(link.parentHeroId(), playerId).orElse(instance);
+        int[] soulHoles = soulOwner.parseSoulHoles();
         Map<Integer, OriginalEquipmentCatalog.EquipmentItem> equippedBySlot = Map.of();
         if (equipRepository != null && equipmentCatalog != null && hasAnyOpenedSoul(soulHoles)) {
             Map<Integer, OriginalEquipmentCatalog.EquipmentItem> bySlot = new LinkedHashMap<>();
             for (OriginalEquipmentInstance eq : equipRepository
-                    .findByPlayerIdAndEquippedOriginalHeroInstanceIdOrderByEquippedSlotIndexAsc(playerId, instance.getId())) {
+                    .findByPlayerIdAndEquippedOriginalHeroInstanceIdOrderByEquippedSlotIndexAsc(playerId, soulOwner.getId())) {
                 OriginalEquipmentCatalog.EquipmentItem def = equipmentCatalog.get(eq.getConfigId());
+                if (soulOwner != instance && !ResonanceService.isQualifyingEquipment(def)) continue;
                 int pos = def.itemType() - 4000; // 4001..4004 -> 1..4
                 if (pos >= 1 && pos <= 4) bySlot.put(pos, def);
             }

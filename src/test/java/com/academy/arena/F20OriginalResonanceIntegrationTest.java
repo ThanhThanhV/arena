@@ -134,10 +134,11 @@ class F20OriginalResonanceIntegrationTest {
         assertEquals(0L, cleaned.path("slots").get(0).path("cooldownRemainingSeconds").asLong());
         assertEquals(gemsBeforeCd - 100L, playerRepo.findById(playerId).orElseThrow().getGems());
 
-        // 3. Unlock slot 7 using Đá Cộng Hưởng (1014, useGems=false) -> gems unchanged, unlockedSlots=7
+        // 3. Tài khoản mới có 1 ô (TAB_Resonance[1]); mở ô 2 tốn 40 Đá Cộng Hưởng, không tốn Kim Cương
         long gemsBeforeUnlock = playerRepo.findById(playerId).orElseThrow().getGems();
-        JsonNode unlocked = postJson(session, "/api/resonance/slots/unlock?useGems=false");
-        assertEquals(7, unlocked.path("unlockedSlots").asInt());
+        JsonNode unlocked = postJson(session, "/api/resonance/slots/unlock");
+        assertEquals(2, unlocked.path("unlockedSlots").asInt());
+        assertEquals(9_960L, unlocked.path("playerResonanceStones").asLong());
         assertEquals(gemsBeforeUnlock, playerRepo.findById(playerId).orElseThrow().getGems());
 
         // 4. Activate Tăng Biên Độ (340 -> 440) -> amplified=true, amplifiedLevel=340, levelUp -> 341
@@ -188,23 +189,19 @@ class F20OriginalResonanceIntegrationTest {
         assertTrue(unlockedChild2.path("groups").get(0).path("children").get(1).path("unlocked").asBoolean());
         assertTrue(unlockedChild2.path("playerInheritCrystals").asLong() < 50L);
 
-        // Detail endpoint (UIResonanceShow) + toggle (PUT /toggle) + I2/I3 resolveInheritedLoadout
-        JsonNode detailBefore = getJson(session, "/api/resonance/equip/groups/1/children/1/detail");
-        assertEquals(pillars.get(0).getId().longValue(), detailBefore.path("parentHeroInstanceId").asLong());
-        assertEquals(child11.getId().longValue(), detailBefore.path("childHeroInstanceId").asLong());
-        assertTrue(detailBefore.path("inheritRune").asBoolean());
-        assertEquals(1, detailBefore.path("equips").size());
-        assertTrue(detailBefore.path("equips").get(0).path("inherited").asBoolean());
-        var overlay = resonanceService.resolveInheritedLoadout(playerId, child11.getId());
-        assertNotNull(overlay);
-        assertEquals(1, overlay.equips().size());
+        // Con dùng trang bị đỏ 3★ của Cha, ô bị khóa
+        JsonNode childLoadout = getJson(session, "/api/original-heroes/loadout/" + child11.getId());
+        assertEquals(pillars.get(0).getId().longValue(), childLoadout.path("inheritParentId").asLong());
+        assertTrue(childLoadout.path("equipmentSlots").get(0).path("inherited").asBoolean());
+        assertEquals(qualEquipConfigId, childLoadout.path("equipmentSlots").get(0).path("equipped").path("configId").asInt());
 
-        mockMvc.perform(put("/api/resonance/equip/groups/1/children/1/toggle?inheritRune=false&inheritTreasure=false")
+        // Chuyển riêng ô Ấn Ký 1 về đồ của mình, ô 2 vẫn kế thừa
+        mockMvc.perform(put("/api/resonance/equip/groups/1/children/1/toggle?kind=RUNE&slot=1&own=true")
                         .session(session).with(csrf()))
                 .andExpect(status().isOk());
-        JsonNode detailAfter = getJson(session, "/api/resonance/equip/groups/1/children/1/detail");
-        assertFalse(detailAfter.path("inheritRune").asBoolean());
-        assertFalse(detailAfter.path("inheritTreasure").asBoolean());
+        childLoadout = getJson(session, "/api/original-heroes/loadout/" + child11.getId());
+        assertFalse(childLoadout.path("runeSlots").get(0).path("inherited").asBoolean());
+        assertTrue(childLoadout.path("runeSlots").get(1).path("inherited").asBoolean());
 
         // Lineup conflict (Luật 108 #1): parent & child cannot deploy in same single-team formation
         assertNotNull(resonanceService.findInheritLineupConflict(playerId, Set.of(pillars.get(0).getId(), child11.getId())));

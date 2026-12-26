@@ -312,11 +312,14 @@ public class OriginalHeroInstanceProgressionService {
                 ? combatProfile.unlockedSkillLevels()
                 : resolveSkillLevels(originalHeroId, starProgression);
         HeroStatsDto computedStats = computeInstanceStats(player.getId(), instance, combatProfile);
+        ResonanceService rs = resonanceServiceProvider == null ? null : resonanceServiceProvider.getIfAvailable();
+        boolean resonating = rs != null && rs.isHeroInResonance(player.getId(), instance.getId());
         return new InstanceProgressionDto(
                 instance.getId(), originalHeroId, level, maxLevel, breakthroughLevel, stars, instance.getShards(),
                 Map.copyOf(attributes), Map.copyOf(skillLevels), starModel, starProgression, breakthrough,
                 source.path("starProgression").size(), source.path("breakthroughs").size(),
-                computedStats
+                computedStats,
+                resonating
         );
     }
 
@@ -364,13 +367,12 @@ public class OriginalHeroInstanceProgressionService {
         // F20 (I2): áp dụng Kế Thừa Trang Bị (Luật 108) nếu tướng là con trong chuỗi kế thừa
         if (resonanceServiceProvider != null) {
             ResonanceService rs = resonanceServiceProvider.getIfAvailable();
-            ResonanceService.InheritedLoadoutOverlay inh = rs != null
-                    ? rs.resolveInheritedLoadout(playerId, instance.getId()) : null;
-            if (inh != null) {
-                if (inh.equips() != null && !inh.equips().isEmpty()) eqs = inh.equips();
-                if (inh.sigils() != null) sigils = inh.sigils();
-                if (inh.talents() != null) talents = inh.talents();
-                if (inh.relics() != null) relics = inh.relics();
+            if (rs != null) {
+                ResonanceService.EffectiveLoadout eff = rs.resolveEffectiveLoadout(playerId, instance.getId(), eqs, talents, sigils, relics);
+                eqs = eff.equipments();
+                sigils = eff.sigils();
+                talents = eff.talents();
+                relics = eff.relics();
             }
         }
         HeroRole role = OriginalHeroStatCalculatorService.mapHeroTypeToRole(combatProfile.base().type());
@@ -433,7 +435,7 @@ public class OriginalHeroInstanceProgressionService {
             Map<Integer, Long> expMap = expSvc.computeHeroAttrMap(instance.getId());
             if (!expMap.isEmpty()) stats = statCalculatorService.applyOriginalAttrMap(stats, expMap, isMagicHero);
         }
-        return stats;
+        return StatCalculatorService.withDisplayedGuards(stats, StatCalculatorService.mergeTalentAndSigilSkills(talents, sigils));
     }
 
     /**
@@ -473,7 +475,8 @@ public class OriginalHeroInstanceProgressionService {
             OriginalHeroBreakthrough currentBreakthroughData,
             int availableStarLevels,
             int availableBreakthroughLevels,
-            HeroStatsDto computedStats
+            HeroStatsDto computedStats,
+            boolean inResonance
     ) { }
 
     /** Kept for API compatibility while old clients may still send a retired prototype instance ID. */

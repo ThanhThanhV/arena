@@ -729,8 +729,8 @@ export async function openSummon() {
     ui.text('Text_rate', '0/1.000');
     ui.hide('Panel_first_reward');
 
-    // Nút chuyển chế độ nhận tướng: Kho Anh Hùng / Lưu Kho (mảnh) — tính năng thêm, không có trong bản gốc
-    mountSummonStorageToggle(ui.root, { left: 12, bottom: 628, width: 196, toast: showToast });
+    // Checkbox "Lưu kho" thẳng hàng ngay trên checkbox "Bỏ qua hoạt ảnh"
+    mountSummonStorageToggle(ui.root, { left: 7, bottom: 618, toast: showToast });
 
     let selectedBanner = 'PREMIUM';
     let skipAnim = localStorage.getItem(SKIP_STORAGE_KEY) === '1';

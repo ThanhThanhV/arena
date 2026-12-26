@@ -19,7 +19,7 @@ class OriginalHeroSourceCatalogTest {
 
     @Test
     void loadsSourceRowsForAllNinetySevenOriginalHeroes() {
-        assertEquals(97, catalog.size());
+        assertEquals(99, catalog.size());
         assertTrue(catalog.contains(41514L));
         assertFalse(catalog.contains(999999L));
         assertEquals(14406, catalog.getHero(12408L).path("source").path("HeroGroup").asInt());

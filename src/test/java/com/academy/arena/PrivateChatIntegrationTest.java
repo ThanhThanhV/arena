@@ -74,6 +74,32 @@ class PrivateChatIntegrationTest {
 
     private void waitCooldown() { jdbc.update("UPDATE chat_messages SET created_at = DATEADD('SECOND', -60, created_at)"); }
 
+    /** Số đỏ trên nút trò chuyện: chỉ đếm tin người khác gửi sau mốc đã đọc, bỏ người trong danh sách đen. */
+    @Test
+    void bubbleCountsOnlyNewMessagesFromOthers() throws Exception {
+        JsonNode first = json(b, get("/api/chat/unread"));
+        assertThat(first.path("world").asInt()).isZero();
+        long mark = first.path("worldLatest").asLong();
+        String unread = "/api/chat/unread?world=" + mark + "&guild=0";
+        json(a, post("/api/chat").contentType(MediaType.APPLICATION_JSON).content("{\"channel\":\"WORLD\",\"content\":\"Tin moi " + mark + "\"}"));
+        assertThat(json(a, get(unread)).path("world").asInt()).isZero();
+        JsonNode after = json(b, get(unread));
+        assertThat(after.path("world").asInt()).isEqualTo(1);
+        assertThat(after.path("worldLatest").asLong()).isGreaterThan(mark);
+        assertThat(json(b, get("/api/chat/unread?world=" + after.path("worldLatest").asLong())).path("world").asInt()).isZero();
+
+        int before = after.path("privateUnread").asInt();
+        waitCooldown();
+        json(a, say(idB, "Tin rieng " + mark));
+        assertThat(json(b, get(unread)).path("privateUnread").asInt()).isEqualTo(before + 1);
+        json(b, get("/api/chat/private/" + idA));
+        assertThat(json(b, get(unread)).path("privateUnread").asInt()).isZero();
+
+        json(b, post("/api/chat/blocks/" + idA));
+        assertThat(json(b, get(unread)).path("world").asInt()).isZero();
+        json(b, delete("/api/chat/blocks/" + idA));
+    }
+
     @Test
     void messagesReachOnlyTheTwoPlayers() throws Exception {
         assertThat(json(a, say(idB, "Chào bạn")).path("messages").get(0).path("mine").asBoolean()).isTrue();

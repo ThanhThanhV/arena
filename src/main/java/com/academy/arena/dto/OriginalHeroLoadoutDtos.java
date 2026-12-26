@@ -26,12 +26,14 @@ public final class OriginalHeroLoadoutDtos {
     ) {
     }
 
+    /** inherited = ô đang khóa vì dùng trang bị kế thừa của tướng Cha. */
     public record EquipmentSlotStateDto(
             int slotIndex,
             int itemType,
             String slotLabel,
             OriginalEquipmentItemDto equipped,
-            List<OriginalEquipmentItemDto> available
+            List<OriginalEquipmentItemDto> available,
+            boolean inherited
     ) {
     }
 
@@ -63,7 +65,8 @@ public final class OriginalHeroLoadoutDtos {
             int requiredHeroLevel,
             int requiredHeroStars,
             boolean unlocked,
-            RuneItemBriefDto equipped
+            RuneItemBriefDto equipped,
+            boolean inherited
     ) {
     }
 
@@ -95,7 +98,8 @@ public final class OriginalHeroLoadoutDtos {
             int forgetCostItemId,
             long forgetCostAmount,
             int forgetRefundItemId,
-            long forgetRefundAmount
+            long forgetRefundAmount,
+            boolean inherited
     ) {
         public TalentSlotStateDto(
                 int slotIndex,
@@ -117,7 +121,7 @@ public final class OriginalHeroLoadoutDtos {
             this(slotIndex, requiredStars, unlocked, equippedItemId, talentCode, talentName,
                     grade, description, maxGrade, nextGradeDescription, availableMergeCopies,
                     requiredMergeCopies, mergeGoldCost, canMerge, canQuickMerge,
-                    9001, 0, 0, 0, 0, null, 0L, 0L, false, 8002, 50L, 8028, 0L);
+                    9001, 0, 0, 0, 0, null, 0L, 0L, false, 8002, 50L, 8028, 0L, false);
         }
     }
 
@@ -416,7 +420,9 @@ public final class OriginalHeroLoadoutDtos {
             List<RelicBriefDto> equippedRelics,
             List<RelicBriefDto> availableRelics,
             List<String> activeRelicSetBonuses,
-            List<EquipSuiteBonusDto> equipSuiteBonuses
+            List<EquipSuiteBonusDto> equipSuiteBonuses,
+            Long inheritParentId,
+            List<String> inheritedRelicSlots
     ) {
     }
 }

@@ -25,7 +25,7 @@ class OriginalHeroCatalogTest {
 
     @Test
     void loadsAllNinetySevenOriginalHeroesWithoutLegacyTemplateAliases() {
-        assertEquals(97, catalog.size());
+        assertEquals(99, catalog.size());
         assertTrue(catalog.contains(41514L));
 
         var tohka = catalog.getHero(41514L);
@@ -39,7 +39,7 @@ class OriginalHeroCatalogTest {
 
     @Test
     void distinguishesNinetyFivePlayableHeroesFromPlaceholderAndNpcCatalogEntries() {
-        assertEquals(95, catalog.getAllHeroes().stream()
+        assertEquals(97, catalog.getAllHeroes().stream()
                 .filter(hero -> hero.path("playable").asBoolean()).count());
         for (var hero : catalog.getAllHeroes()) {
             assertTrue(hero.path("playable").isBoolean(),
@@ -98,8 +98,8 @@ class OriginalHeroCatalogTest {
         var roster = api().getRoster(null, null, null, null);
 
         assertEquals(1, roster.schemaVersion());
-        assertEquals(97, roster.heroCount());
-        assertEquals(97, roster.heroes().size());
+        assertEquals(99, roster.heroCount());
+        assertEquals(99, roster.heroes().size());
         assertTrue(roster.heroes().stream().anyMatch(hero -> hero.path("id").asLong() == 41514L));
         assertFalse(roster.heroes().stream().anyMatch(hero -> hero.path("name").asText().equalsIgnoreCase("Kael")));
     }
@@ -111,7 +111,7 @@ class OriginalHeroCatalogTest {
         assertEquals(41514L, tohka.get(0).path("id").asLong());
 
         assertTrue(catalog.searchHeroes("tohka", 1, null, null).isEmpty());
-        assertEquals(97, catalog.searchHeroes(" ", null, null, null).size());
+        assertEquals(99, catalog.searchHeroes(" ", null, null, null).size());
         assertEquals(1, catalog.searchHeroes(null, null, null, 17).stream()
                 .filter(hero -> hero.path("id").asLong() == 41514L).count());
     }

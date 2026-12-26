@@ -22,7 +22,8 @@ import java.util.Map;
 public class OriginalResonanceCatalog {
 
     public static final int PILLAR_COUNT = 6;
-    public static final int BASE_UNLOCKED_SLOTS = 6;
+    public static final int FREE_SLOTS = 1;         // TAB_Resonance[1].u_ClearKey = {}
+    public static final int LEGACY_BASE_SLOTS = 6;  // tài khoản có trước khi mở ô theo đúng bảng gốc
     public static final int MAX_BASE_SLOTS = 35;       // TAB_Resonance[1..35]
     public static final int AMPLIFIED_BONUS_SLOTS = 6; // addConfigid = {36..41} trong UIResonance.lua
     public static final int SLOT_COOLDOWN_MINUTES = 1440; // TAB_Resonance.ColdDown = 1440 phút (24h)
@@ -30,7 +31,6 @@ public class OriginalResonanceCatalog {
     public static final int ITEM_RESONANCE_STONE = 1014;  // Đá Cộng Hưởng
     public static final int ITEM_INHERIT_CRYSTAL = 1171;  // Thủy Tinh Kế Thừa
     public static final long CLEAN_CD_GEM_COST = 100L;    // TAB_Resonance.u_CdClear = {8002, 100}
-    public static final long UNLOCK_SLOT_GEM_FALLBACK = 500L;
 
     public static final int AMPLIFY_REQUIRED_PLAYER_LEVEL = 140; // TAB_GlobleValue[10355]
     public static final int AMPLIFY_REQUIRED_PILLAR_STAR = 13;
@@ -110,6 +110,37 @@ public class OriginalResonanceCatalog {
             return 0;
         }
         return SLOT_STONE_COSTS[oneBasedSlot - 1];
+    }
+
+    /** TAB_ResonanceSkill: {nhóm kỹ năng của tướng Vật Công, nhóm tương ứng của tướng Pháp Công}. */
+    private static final int[][] SKILL_PAIRS = {{10902, 10903}, {10905, 10914}, {10917, 10922}, {10924, 10918}};
+
+    /** HeroType 1, 3 = Vật Công; 2, 4 = Pháp Công (u_HeroTypeA / u_HeroTypeB). */
+    private static boolean isMagic(int heroType) {
+        return heroType == 2 || heroType == 4;
+    }
+
+    /** Nhóm kỹ năng Ấn Ký / Thiên Phú sau khi kế thừa từ tướng nghề {@code from} sang tướng nghề {@code to}. */
+    public int convertSkillGroup(int from, int to, int group) {
+        if (isMagic(from) == isMagic(to)) return group;
+        for (int[] pair : SKILL_PAIRS) {
+            if (group == pair[isMagic(from) ? 1 : 0]) return pair[isMagic(to) ? 1 : 0];
+        }
+        return group;
+    }
+
+    /** TAB_ResonanceAtt: ST vật lý (14) ↔ ST ma pháp (15). */
+    public int convertAttribute(int from, int to, int attribute) {
+        if (isMagic(from) == isMagic(to)) return attribute;
+        return attribute == (isMagic(from) ? 15 : 14) ? (isMagic(to) ? 15 : 14) : attribute;
+    }
+
+    /** TAB_Arrang.IsResonance = 1: chế độ cho các tướng cùng chuỗi kế thừa ra trận chung. */
+    private static final java.util.Set<Integer> CHAIN_FREE_LINEUPS =
+            java.util.Set.of(18, 23, 24, 25, 26, 27, 28, 30, 31, 32, 33, 34, 35, 36, 37);
+
+    public static boolean lineupAllowsChain(int lineupType) {
+        return CHAIN_FREE_LINEUPS.contains(lineupType);
     }
 
     /** Mức tăng cực hạn cấp Cộng Hưởng theo sao anh hùng (TAB_ResonanceStar_1.lua). */

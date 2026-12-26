@@ -130,13 +130,16 @@ public class OriginalHeroAcquisitionCatalog {
         root.path("prophetExchange").forEach(row -> row.path("heroes").forEach(candidate ->
                 acquiredIds.add(candidate.path("originalHeroId").asLong())));
 
+        // Bể Ước Nguyện (TAB_WishTotal): nguồn duy nhất của Naruto
+        acquiredIds.addAll(readIds(root.path("acquisitionCoverage").path("wishHeroIds")));
+
         Set<Long> union = new HashSet<>(playableIds);
         union.addAll(nonPlayableIds);
-        if (allHeroIds.size() != 97 || playableIds.size() != 95 || nonPlayableIds.size() != 2
+        if (allHeroIds.size() != 99 || playableIds.size() != 97 || nonPlayableIds.size() != 2
                 || !union.equals(allHeroIds) || !java.util.Collections.disjoint(playableIds, nonPlayableIds)
                 || !acquiredIds.containsAll(playableIds)
                 || !readIds(root.path("acquisitionCoverage").path("uncoveredPlayableHeroIds")).isEmpty()) {
-            throw new IllegalStateException("Original hero acquisition coverage does not cover the 95 playable heroes.");
+            throw new IllegalStateException("Original hero acquisition coverage does not cover the 97 playable heroes.");
         }
     }
 

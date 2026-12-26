@@ -79,8 +79,14 @@ public final class OriginalHeroLiberationDtos {
             String tierLabel,
             String description,
             boolean bankai,
-            boolean selected
-    ) { }
+            boolean selected,
+            String moonDescription,
+            String sunDescription
+    ) {
+        public LiberationShapeDto(int shapeId, String name, String tierLabel, String description, boolean bankai, boolean selected) {
+            this(shapeId, name, tierLabel, description, bankai, selected, description, description);
+        }
+    }
 
     public record NextStarStatusDto(
             long heroInstanceId,
