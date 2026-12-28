@@ -1764,7 +1764,7 @@ export async function playBattle(report, opts) {
         GUARD_ARMOR: { name: 'Giáp Uy Trang', cat: 'Tăng Ích', icon: 'buff_86.png', sbuff: 39, pt: 3, z: 5, buff: true, desc: 'Tăng Miễn S.Thương và Kháng Khống Chế, không thể thanh tẩy.' },
         LIFE_STEAL_UP: { name: 'Tăng Hút HP', cat: 'Tăng Ích', icon: 'buff_6250440.png', sbuff: null, pt: 3, z: -1, buff: true, desc: 'Hồi HP theo % sát thương gây ra, không thể thanh tẩy.' },
         HIGH: { name: 'HIGH', cat: 'Tăng Ích', icon: 'buff_6250441.png', sbuff: null, pt: 3, z: -1, buff: true, desc: 'Mỗi tầng tăng 2% khống chế và 1% tốc độ, tối đa 10 tầng.' },
-        ABN_GUARD_UP: { name: 'Phòng ST khác thường tăng', cat: 'Tăng Ích', icon: 'buff_135.png', sbuff: null, pt: 3, z: -1, buff: true, desc: 'Giảm sát thương khác thường phải chịu mỗi lần.' },
+        ABN_GUARD_UP: { name: 'Phòng ST khác thường tăng', cat: 'Tăng Ích', icon: 'buff_135.png', sbuff: null, pt: 3, z: -1, buff: true, desc: 'Giảm ST khác thường anh hùng phải chịu (Cách tính tương tự phòng)' },
         CROWN: { name: 'Vương Miện Lấp Lánh', cat: 'Tăng Ích', icon: 'buff_83.png', sbuff: null, pt: 3, z: -1, buff: true, desc: 'Tăng chính xác và bạo thương cho Chiến Binh.' },
         DIVINE_RELEASE: { name: 'Giải Phóng Thần Lực', cat: 'Tăng Ích', icon: 'buff_83.png', sbuff: 37, pt: 3, z: 5, buff: true, desc: 'Tăng miễn sát thương, kháng khống, chính xác, bạo thương và hút HP cả trận.' },
         HAKI: { name: 'Haki Vũ Trang', cat: 'Tăng Ích', icon: 'buff_4151842.png', sbuff: null, pt: 3, z: -1, buff: true, desc: 'Mỗi đòn phải chịu giảm cố định 1% giới hạn HP bản thân.' },

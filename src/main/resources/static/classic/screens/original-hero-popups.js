@@ -1088,7 +1088,7 @@ export async function openNativeTalentCodex() {
                     const fullDesc = `${gradeDesc || item.summary || item.description || 'Kỹ năng bị động Thiên Phú'}`
                         + (item.exclusive ? '\n\n(Kỹ năng Thiên Phú chuyên thuộc — chỉ nhận qua Lĩnh Hội Thiên Phú, không xuất hiện trên Ấn Ký)' : '');
                     openNativeSkillTips({
-                        name: `${name} ${ROMAN[grade] || ''}`.trim(),
+                        name,
                         skillType: 'PASSIVE',
                         description: fullDesc,
                         iconUrl: talentSkillIconUrl(code, grade),

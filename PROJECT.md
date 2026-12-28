@@ -1,7 +1,7 @@
 # PROJECT.md — Bản đồ nhanh & trạng thái hiện tại
 
 > Đọc đầu mỗi chat. Giữ dưới ~100 dòng: ghi đè mục cũ, không viết nhật ký.
-> Quy tắc và lệnh chạy: `CLAUDE.md`. Cập nhật lần cuối: 2026-12-26.
+> Quy tắc và lệnh chạy: `CLAUDE.md`. Cập nhật lần cuối: 2026-12-28.
 
 ## 1. Tài liệu
 | File | Dùng khi |
@@ -43,6 +43,7 @@
 Tổng hợp từ tài liệu cũ và git log ngày 2026-12-22; chưa chạy lại để kiểm chứng.
 
 **Đã code, chờ CI hoặc xem trên trình duyệt:**
+- Kiểm tra Dị Phòng (mục 3dd). Thiên Sứ Sa Ngã chỉ cộng 200/280 điểm Phòng ST khác thường một lần. Vạn Giải 18★/23★ cộng đủ 100/200 điểm vào bảng thuộc tính và trong trận.
 - Bày trận, Chiến Xa, Viện Quân làm lại theo bản gốc (v208, mục 3az, Q32): icon phái đúng và bằng cỡ icon hệ, Chiến Xa ở màn bày trận nâng cao hơn CSB để không che đội hình, nút Thoát / loa trong trận dời xuống góc phải dưới, kéo-thả ô Viện Quân, buff 2 hiệp đầu, vào sân hiệp sau; test đã qua, đã xem màn bày trận và trận mẫu trên trình duyệt, chưa đánh trận thật với backend mới
 - Shop Đặc Biệt: gói trọn bộ 4 trang bị đỏ
 - Nguyên liệu Phụ Linh dev 99.999

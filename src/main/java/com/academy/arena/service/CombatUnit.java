@@ -1310,14 +1310,9 @@ public class CombatUnit {
         return expansionSkills == null ? 0.0 : expansionSkills.skill1ExtraCurseChance();
     }
 
-    /** Phòng ST khác thường: Dị Phòng + Thiên Sứ Sa Ngã (thuộc tính 127). */
+    /** Phòng ST khác thường gồm Dị Phòng và tổng điểm 127 từ các nguồn khác, kể cả Bổ Hoàn. */
     public double getAbnormalGuard() {
-        double aid = switch (aidLevel(1418)) {
-            case 1 -> 200.0;
-            case 2 -> 280.0;
-            default -> 0.0;
-        };
-        return talentPrimary(TalentCode.ODD_GUARD) + aid + aura(Stat.ABN_GUARD);
+        return talentPrimary(TalentCode.ODD_GUARD) + aura(Stat.ABN_GUARD);
     }
 
     /** Chủ dự án chốt 1500 (QUY ƯỚC Q82): Dị Phòng IV (800 điểm) giảm 34,8%. */

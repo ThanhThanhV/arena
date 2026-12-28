@@ -517,6 +517,9 @@ public class OriginalHeroStatCalculatorService {
                 damageBonus += shape.dmgBonus();
                 damageReduction += shape.dmgReduction();
                 effectResist += shape.effectResist();
+                if (shape.abnormalDef() > 0) {
+                    bonusAttr.merge(127, (double) shape.abnormalDef(), Double::sum);
+                }
                 skillFightAdd += 10_000L + shape.abnormalDef() * 15L;
             }
         }

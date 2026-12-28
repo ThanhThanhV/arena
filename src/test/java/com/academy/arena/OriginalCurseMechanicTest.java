@@ -191,7 +191,7 @@ class OriginalCurseMechanicTest {
         assertEquals(1.10, u.getDirectDamageReductionMultiplier(true), 1e-9);
         assertEquals(1.00, u.getDirectDamageReductionMultiplier(false), 1e-9);
         u.setExpansionSkills(aid(1418, 2));
-        assertEquals(280.0, u.getAbnormalGuard(), 1e-9);
+        assertEquals(0.0, u.getAbnormalGuard(), 1e-9, "Aid level alone grants no attribute 127");
     }
 
     @Test

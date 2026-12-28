@@ -2172,3 +2172,16 @@ Nguồn: `UIResonance.lua`, `UIResonanceSelect`, `UIResonanceEquip`, `UIResonanc
 **Chưa làm:** viền sáng `uieffect_26` ở màn Cài kế thừa.
 
 **Kiểm chứng:** `OriginalEquipInheritanceIntegrationTest`, `F20OriginalResonanceIntegrationTest`, `ResonanceServiceTest`, `OriginalHeroSoulIntegrationTest`.
+
+## 3dd. Kiểm tra thiên phú Dị Phòng (2026-12-28)
+
+Theo bảng gốc trong APK, Chip Dị Phòng (`TAB_Item[1000949]`, SkillID 10949) có bốn cấp bị động (`TAB_Skill[6109491..6109494]`). Mỗi cấp I–IV lần lượt cho 200, 400, 600, 800 điểm Phòng ST khác thường (`TAB_Attribute[127]`). Khi Chip và Ấn Ký cùng có Dị Phòng, chỉ cấp cao nhất có hiệu lực. Đội thủ giữ nguyên cấp này.
+
+Theo Q82, hệ số sát thương khác thường phải chịu là `1500 / (1500 + tổng điểm 127)`. Riêng Dị Phòng IV cho hệ số `1500 / 2300` khi Trúng Độc, Chảy Máu, Nội Thương và khi kích nổ Lời Nguyền. Sát thương thường giữ nguyên.
+
+Đã sửa hai nguồn điểm cộng chung với Dị Phòng.
+
+- Thiên Sứ Sa Ngã (Bổ Hoàn 14181/14182) đã cộng 200/280 điểm qua thuộc tính kỹ năng. Bỏ phần cộng lần hai theo cấp Bổ Hoàn trong `CombatUnit.getAbnormalGuard()`, đưa 400/560 điểm trong trận về đúng 200/280.
+- Tư Thế Vạn Giải 18★/23★ (ví dụ `TAB_Skill[30111/30112]`) trước đây chỉ tính điểm này vào lực chiến. `OriginalHeroStatCalculatorService` nay cộng 100/200 điểm vào thuộc tính 127 dùng chung cho bảng thuộc tính và trận đấu. Công thức lực chiến giữ nguyên.
+
+**Kiểm chứng:** `OddGuardTalentOriginalTest` dựng đội từ tướng và trang bị lưu trong H2. `OriginalCurseMechanicTest` kiểm tra riêng trường hợp chỉ có cấp Bổ Hoàn mà chưa có thuộc tính 127.
