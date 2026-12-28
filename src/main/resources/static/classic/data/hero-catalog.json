@@ -486,7 +486,7 @@
      "id": 115151,
      "groupId": 115151,
      "name": "Quỷ Trảm",
-     "description": "Zoro lao vào chém toàn bộ địch hàng trước và hàng giữa gây 90% S.Thương vật lý; nếu hạ gục mục tiêu, dùng 50% lực công truy kích 1 địch có HP thấp nhất, tối đa truy kích 1 lần",
+     "description": "Zoro xoay kiếm phóng 3 cơn lốc xoáy vào toàn bộ địch hàng trước và hàng giữa, gây 90% S.Thương vật lý; nếu hạ gục mục tiêu, dùng 50% lực công truy kích 1 địch có HP thấp nhất, tối đa truy kích 1 lần",
      "icon": 1151511,
      "iconAvailable": true
     },
@@ -502,7 +502,7 @@
      "id": 115153,
      "groupId": 115153,
      "name": "Tam Thiên Thế Giới",
-     "description": "Zoro xoay kiếm lướt xuyên một hàng ngang phe địch gây 170% S.Thương vật lý, có 60% tỉ lệ kèm {Mất HP} gây sát thương bằng 40% lực công mỗi lượt, duy trì 2 lượt",
+     "description": "Zoro nhảy lên không trung, vung song kiếm phóng sóng xung kích vào toàn thể địch, gây 105% S.Thương vật lý, có 40% tỉ lệ kèm {Mất HP} gây sát thương bằng 40% lực công mỗi lượt, duy trì 2 lượt",
      "icon": 1151531,
      "iconAvailable": true
     },

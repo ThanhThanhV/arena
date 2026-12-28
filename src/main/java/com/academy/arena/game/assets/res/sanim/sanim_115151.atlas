@@ -1,61 +1,110 @@
 
 sanim_115151.png
-size: 1024,869
+size: 2048,1080
 format: RGBA8888
 filter: Linear,Linear
 repeat: none
-head
+pose_ult_midswing
   rotate: false
   xy: 8, 8
-  size: 410, 223
-  orig: 410, 223
+  size: 369, 379
+  orig: 369, 379
   offset: 0, 0
   index: -1
-torso
+pose_idle
   rotate: false
-  xy: 426, 8
-  size: 314, 308
-  orig: 314, 308
+  xy: 385, 8
+  size: 209, 370
+  orig: 209, 370
   offset: 0, 0
   index: -1
-coat_back
+pose_idle_lower
   rotate: false
-  xy: 8, 324
-  size: 276, 201
-  orig: 276, 201
+  xy: 602, 8
+  size: 209, 370
+  orig: 209, 370
   offset: 0, 0
   index: -1
-arm_back
+pose_idle_upper
   rotate: false
-  xy: 292, 324
-  size: 251, 276
-  orig: 251, 276
+  xy: 819, 8
+  size: 209, 370
+  orig: 209, 370
   offset: 0, 0
   index: -1
-arm_front
+pose_ult_charge
   rotate: false
-  xy: 551, 324
-  size: 324, 200
-  orig: 324, 200
+  xy: 1036, 8
+  size: 364, 365
+  orig: 364, 365
   offset: 0, 0
   index: -1
-leg_back
+pose_ult_takeoff
   rotate: false
-  xy: 8, 608
-  size: 150, 253
-  orig: 150, 253
+  xy: 1408, 8
+  size: 446, 354
+  orig: 446, 354
   offset: 0, 0
   index: -1
-leg_front
+pose_s2_spin_b
   rotate: false
-  xy: 166, 608
-  size: 167, 235
-  orig: 167, 235
+  xy: 8, 395
+  size: 346, 351
+  orig: 346, 351
+  offset: 0, 0
+  index: -1
+pose_s2_finish
+  rotate: false
+  xy: 362, 395
+  size: 335, 338
+  orig: 335, 338
+  offset: 0, 0
+  index: -1
+pose_draw
+  rotate: false
+  xy: 705, 395
+  size: 254, 330
+  orig: 254, 330
+  offset: 0, 0
+  index: -1
+pose_run_1
+  rotate: false
+  xy: 967, 395
+  size: 377, 324
+  orig: 377, 324
+  offset: 0, 0
+  index: -1
+pose_s2_spin
+  rotate: false
+  xy: 1352, 395
+  size: 450, 320
+  orig: 450, 320
+  offset: 0, 0
+  index: -1
+pose_ult_cleave
+  rotate: false
+  xy: 8, 754
+  size: 420, 318
+  orig: 420, 318
+  offset: 0, 0
+  index: -1
+pose_run_2
+  rotate: false
+  xy: 436, 754
+  size: 383, 317
+  orig: 383, 317
+  offset: 0, 0
+  index: -1
+pose_s2_charge
+  rotate: false
+  xy: 827, 754
+  size: 339, 314
+  orig: 339, 314
   offset: 0, 0
   index: -1
 shadow
   rotate: false
-  xy: 341, 608
+  xy: 1174, 754
   size: 220, 56
   orig: 220, 56
   offset: 0, 0

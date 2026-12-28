@@ -1,0 +1,83 @@
+
+seffect_11515110111.png
+size: 2048,1937
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+loc_xoay
+  rotate: false
+  xy: 4, 4
+  size: 448, 582
+  orig: 448, 582
+  offset: 0, 0
+  index: -1
+chem_cong
+  rotate: false
+  xy: 456, 4
+  size: 1024, 512
+  orig: 1024, 512
+  offset: 0, 0
+  index: -1
+no_tia
+  rotate: false
+  xy: 1484, 4
+  size: 512, 512
+  orig: 512, 512
+  offset: 0, 0
+  index: -1
+muc_ban
+  rotate: false
+  xy: 4, 590
+  size: 512, 512
+  orig: 512, 512
+  offset: 0, 0
+  index: -1
+muc_cong
+  rotate: false
+  xy: 520, 590
+  size: 768, 384
+  orig: 768, 384
+  offset: 0, 0
+  index: -1
+vong_loc
+  rotate: false
+  xy: 4, 1106
+  size: 896, 336
+  orig: 896, 336
+  offset: 0, 0
+  index: -1
+quang_sang
+  rotate: false
+  xy: 904, 1106
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+dam_thang
+  rotate: false
+  xy: 4, 1446
+  size: 1280, 213
+  orig: 1280, 213
+  offset: 0, 0
+  index: -1
+muc_thang
+  rotate: false
+  xy: 4, 1663
+  size: 1024, 170
+  orig: 1024, 170
+  offset: 0, 0
+  index: -1
+vet_gio
+  rotate: false
+  xy: 1032, 1663
+  size: 768, 128
+  orig: 768, 128
+  offset: 0, 0
+  index: -1
+manh_gio
+  rotate: false
+  xy: 4, 1837
+  size: 256, 96
+  orig: 256, 96
+  offset: 0, 0
+  index: -1

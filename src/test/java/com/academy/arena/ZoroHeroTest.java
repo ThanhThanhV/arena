@@ -129,15 +129,15 @@ class ZoroHeroTest {
     }
 
     @Test
-    void tamThienTheGioiPiercesRowScalesLevels1_3_8AndAppliesBleed2Turns() {
+    void tamThienTheGioiHitsEveryFoeScalesLevels1_3_8AndAppliesBleed2Turns() {
         SkillDefinition lv1 = skill(ZORO, 115153, 1);
         SkillDefinition lv3 = skill(ZORO, 115153, 3);
         SkillDefinition lv8 = skill(ZORO, 115153, 8);
-        assertEquals(1.70, lv1.multiplier(), 0.001);
-        assertEquals(2.45, lv3.multiplier(), 0.001);
-        assertEquals(2.94, lv8.multiplier(), 0.001);
+        assertEquals(1.05, lv1.multiplier(), 0.001);
+        assertEquals(1.50, lv3.multiplier(), 0.001);
+        assertEquals(1.80, lv8.multiplier(), 0.001);
 
-        // $4: xuyên hàng ngang (cùng hàng ngang 0-3-6, không trúng hàng 1)
+        // $19: sóng xung kích trúng toàn thể địch
         boolean sawBleed = false;
         for (long seed = 1; seed <= 12; seed++) {
             BattleReportDto r = fight(
@@ -151,12 +151,12 @@ class ZoroHeroTest {
                     .filter(e -> e.round() == 2 && e.type() == BattleEventType.ULTIMATE && "P_0".equals(e.actorUnitId()))
                     .map(BattleEventDto::targetUnitId)
                     .collect(Collectors.toSet());
-            assertEquals(Set.of("E_0", "E_3", "E_6"), ultTargets, "Tam Thiên Thế Giới ($4) phải xuyên 1 hàng ngang");
+            assertEquals(Set.of("E_0", "E_1", "E_3", "E_6"), ultTargets, "Tam Thiên Thế Giới ($19) phải trúng toàn thể địch");
             if (r.events().stream().anyMatch(e -> e.round() == 2 && e.appliedStatus() == StatusEffectType.BLEED)) {
                 sawBleed = true;
             }
         }
-        assertTrue(sawBleed, "Tam Thiên Thế Giới phải có 60% tỉ lệ kèm {Mất HP}");
+        assertTrue(sawBleed, "Tam Thiên Thế Giới phải có 40% tỉ lệ kèm {Mất HP}");
     }
 
     @Test

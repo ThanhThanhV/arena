@@ -5,7 +5,7 @@ Phiếu của từng tướng: chép `mau-yeu-cau.md`. Ví dụ đã điền: `z
 
 ## 0. Luật
 
-1. **Chỉ được vẽ mới hình tướng.** Mọi hiệu ứng kỹ năng (chém, nổ, đạn, hào quang, cảnh nền) lấy từ `res/seffect` có sẵn. Không vẽ, không tô lại màu, không nhét vệt chém vào rig. Đây là ngoại lệ duy nhất của quy tắc 1, 4, 5 trong `CLAUDE.md`; các quy tắc khác giữ nguyên.
+1. **Chỉ được vẽ mới hình tướng.** Mọi hiệu ứng kỹ năng (chém, nổ, đạn, hào quang, cảnh nền) lấy từ `res/seffect` có sẵn. Không vẽ, không tô lại màu, không nhét vệt chém vào rig. Đây là ngoại lệ duy nhất của quy tắc 1, 4, 5 trong `CLAUDE.md`; các quy tắc khác giữ nguyên. Riêng Zoro có bộ hiệu ứng vẽ riêng, làm theo `zoro-hieu-ung.md`.
 2. **Chọn hiệu ứng bằng mắt.** Mở `hieu-ung/trang-XX.webp`, nhìn hình rồi mới ghi mã. Không đoán theo tên. Hiệu ứng có hình nhân vật khác bên trong (ví dụ `43503010111#5` có Saber) thì không dùng.
 3. **Không chép tướng khác rồi đổi tên.** Được mượn cách viết script của tướng tương tự, nhưng mục tiêu, số liệu, điều kiện phải đúng mô tả của chủ dự án.
 4. **Nguồn thật là bảng `TAB_*_<heroId>.lua`.** Không sửa tay `effects.json`, `hero-catalog.json`, `original-*.json`: chúng được sinh ra và sẽ bị ghi đè. `run-local.ps1` sinh lại `effects.json` mỗi lần chạy game.
